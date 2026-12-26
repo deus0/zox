@@ -1,5 +1,6 @@
 // tst: levels_raise, an npc above its kind's level has all of its stats raised, once (sys/levels_raise.c)
 //  - a character with a level, health and damage and a stat of its own, raised by 3
+//  - stat layouts (fun/layout.c): every seed's shares add up to an even one's, and they differ between seeds
 //  - run: bash bsh/tst.sh levels_raise
 static byte zox_tst_levels_raise_ready(ecs* world) {
     const entity e = zox_new();
@@ -26,6 +27,15 @@ static byte zox_tst_levels_raise_ready(ecs* world) {
         zox_getv(stats[2], StatValue));
     zox_tst_check(zox_getv(stats[3], StatValue) == 2, "a stat with no level changed to [%.1f]", zox_getv(stats[3], StatValue));
     zox_tst_check(!zox_has(e, LevelsRaise), "it is still to be raised");
+    float least = 1, most = 1;
+    for (uint seed = 0; seed < 100; seed++) {
+        const StatLayout l = stat_layout(seed);
+        zox_tst_check(float_abs(l.body + l.strength + l.quickness + l.mind - 4) < 0.001f, "seed [%u] shares out [%.3f], not 4", seed,
+            l.body + l.strength + l.quickness + l.mind);
+        least = float_min(least, l.body);
+        most = float_max(most, l.body);
+    }
+    zox_tst_check(least < 0.7f && most > 1.3f, "health shares are all alike, [%.2f] to [%.2f]", least, most);
     zox_delete(e);
     return 1;
 }

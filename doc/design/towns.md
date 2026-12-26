@@ -22,6 +22,9 @@
 - each town has a theme and a level, and its own industries and local specialty (what it makes, sells and eats)
 - clothing cultures: a town's people dress in its own styles
 - villages are poorer than towns and cities: torches on their streets, not lamps
+- the bigger a place the stronger its people: about level 8 in a village, 16 in a town, 32 in a city, each a quarter more or
+  less, its guards a few levels over them
+- two people of a level are not alike: one is tough, one strong, one quick, one clever, what one has more of another has less
 
 ## Guards
 

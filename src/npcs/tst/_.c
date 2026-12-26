@@ -14,6 +14,7 @@ static inline byte zox_tst_npc_zone_changing(ecs* world, entity chunk) {
 #include "body_drops.c"
 #include "dungeon_monsters.c"
 #include "town_villagers.c"
+#include "town_levels.c"
 #include "region_generate.c"
 #include "block_vox_hits.c"
 #include "furniture_rotation.c"
@@ -123,6 +124,8 @@ void zox_tsts_npcs(ecs* world) {
     zox_tst_add("population", zox_tst_population_ready, zox_tst_population_check, 30);
     zox_tst_add("npc_spawn_locks", zox_tst_npc_spawn_locks_ready, zox_tst_npc_spawn_locks_check, 30);
     zox_tst_set_setup("npc_spawn_locks", NULL, 1);
+    zox_tst_add("town_levels", zox_tst_town_levels_ready, NULL, 10);
+    zox_tst_set_setup("town_levels", NULL, 1);
     zox_tsts_links(world);
     zox_tsts_npc_attacks(world);
     zox_tsts_region_generate(world);

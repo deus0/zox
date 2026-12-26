@@ -83,3 +83,15 @@ static byte region_settled_at(ecs* world, entity terrain, lint seed, int2 region
     *danger = settled == settled_wild ? danger_wild + (byte) (danger_harsh * (1 - clampf(here, 0, 1)) + 0.5f) : settled_city - settled;
     return settled;
 }
+
+// a town's: a village, or its region's town or city
+static inline byte town_settled(ecs* world, entity town) {
+    if (zox_has(town, Village)) {
+        return settled_village;
+    }
+    const entity region = zox_get_parent(world, town);
+    return zox_valid(region) && zox_has(region, RegionSettled) ? zox_getv(region, RegionSettled) : settled_village;
+}
+
+// levels a place's people are over their kind's, about: the bigger it is, the stronger
+static const byte settled_levels[] = { [settled_wild] = 0, [settled_village] = 4, [settled_town] = 12, [settled_city] = 28 };

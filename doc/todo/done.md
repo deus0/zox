@@ -5,6 +5,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-26
+- 2026-12-26 [npcs] a town's people are as strong as it is big: about level 8 in a village, 16 in a town, 32 in a city, each its own level and its own mix of health, damage, speed and mind (tst town_levels levels_raise)
 - 2026-12-26 [bones] a crash, or a link given to another npc, as one went far the frame it was the first ever in a chunk: its grips came off it in an observer while its other changes merged (tst body_far, seen in network_join_game and end_game_cleanup)
 - 2026-12-26 [nodes] the nodegraph tool runs block graphs (its model had no colour to shade, a crash), and floats read 360, not 3.6e+02
 - 2026-12-26 [characters] bodies have bones: every part grows its own inside its flesh, in the realm's bone colour, seen once the flesh is gone (tst model_decay)

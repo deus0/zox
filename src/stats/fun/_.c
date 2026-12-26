@@ -2,4 +2,5 @@
 #include "links.c"
 #include "bonus.c"
 #include "speed.c"
+#include "layout.c"
 #include "state.c"
