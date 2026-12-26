@@ -2,6 +2,34 @@
 Rendering, XR, cutscenes, sounds: features to do, by module. The near queue is in [next.md](next.md).
 
 ## Rendering, Lights and Cameras
+- Light as soft as MagicaVoxel's render (2026-12-27, [design](../design/lighting.md)): shade that's soft at its edge, corners
+  that darken, colour that comes off what's beside it. In compute (2026-12-27): the spread and the bounce are steps over the
+  voxels, not maths added to the shaders that draw. A plan first, as light is the cpu's octrees now ([gpu meshing](../features/gpu_meshing.md)):
+	- what draws reads it on the gpu and waits for nothing: terrain's meshes do already, characters and block models are
+	  given theirs by the cpu (`character_light_system`, vodes' `lights.c`) and would look it up where they are drawn
+	- the rules of the game can use it (2026-12-27): a chunk whose light changed has it copied back when the gpu's done (its
+	  fences), into the light octree it has now, a few frames later. Light changes on an edit, not every frame, so it's little:
+	  8KB a chunk 16 wide. They ask as now (`chunk_light_at`) and never know where it was worked out
+	- for npcs' sight first (src/ai/sys/sight.c): how far one sees is by the light where the other stands, each race with its own eyes,
+	  some good in the dark, some blinded by day. So whoever keeps to the shade is seen late, a torch is seen from far
+	- then creatures that hunt in the dark or flee light, plants that grow by it, spawns
+	- light spreads with its direction: a voxel holds how much goes each of the six ways, not one number. So a bounce leaves a wall
+	  the way it faces, a table shades what's behind it from the lamp and not all round, and dark takes back what went that way
+	- finer than a block near the camera, 2 or 4 a side, a level of the octree deeper: shade in the shape of the table, not its
+	  block. Coarser further out, as the land's lods. A level finer is 8 times the voxels and directions 6 times the numbers, so
+	  one block a voxel with directions is tried first and measured
+	- light is taken away as now: a dark flood clears what's dimmer than the one before it, and whatever is lit another way fills
+	  back in ([lighting](../features/lighting.md), sys/dark.c). The same rule a step at a time in compute, never the area redone
+	- web has no compute and keeps the cpu's flood, into the same octree: a test holds the two alike, as the meshers'
+	- nothing in it knows what a model is, a tree or a lamp (2026-12-27): it's by what fills a block, whatever put it there
+	- [ ] a block dims light by how full it is, not only solid or open: the share of its voxels filled, by any model standing in
+	  it, turned and moved ones too. The sky's and lamps' light lose that much through it. So a crown shades the ground, thin
+	  leaves dapple it, a table is dark under, and it's light again once they're gone
+	- [ ] the light's colour: lamps, fire and glowing blocks in their own (a channel each, or packed)
+	- [ ] light that comes off a lit block, its colour in it: a red wall warms the floor beside it. One bounce of the flood, first
+	  tried on a still room and compared with the same room rendered in MagicaVoxel
+	- [ ] the sun from a side: what stands in its way is in shade, longer in the evening ([lighting](../plans/lighting.md))
+	- each measured: the light's time a chunk, its memory, fps, on the headset too
 - Settings that suit the device (2026-12-24): on a first run the game times a few seconds of play, then sets Downscale and the
   view distance by it. A slider moved by hand stays as it was put. Slow phones on web need it most, web draws at full
   resolution now

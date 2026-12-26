@@ -12,6 +12,8 @@
   axes)
 - voxel to voxel: voxel bodies (characters, items, doors, chests) collide by their voxels against the terrain's
   blocks and each other's voxels, the best we can do (oriented boxes first, voxel shapes where it matters)
+- in two steps: a box swept along the move finds what may touch, then the voxels inside say what does. A voxel's material says if
+  it stops anything: wood does, leaves don't
 - a body fits where its shape fits: a 1 block wide body turned in a 1 block wide door slides through as its real
   footprint allows
 

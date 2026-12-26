@@ -40,8 +40,16 @@ First: lit blocks then mossy dirt (doc/plans/lit_blocks.md), xr hands and contro
   release; realistic flames; grass and enemies catch fire (spreading a later upgrade)
 - gear slots finished, held weapons included (a weapon held in a hand slot, drawn and swung), with their animation:
   on the active ragdoll bodies (the dynamic bodies drive the swing, less hand made animation)
-- chop (doc/design/skills.md), after the gear slots and held weapons: a sharp weapon equipped, trees knocked down and
-  cut up into logs; better as a lumberjack (jobs)
+- chop ([design](../design/skills.md#chop)), once the voxel trees are placed (2026-12-27). On what smashing blocks does already
+  ([vodes](../modules/vodes.md#smashable-blocks): gaps that grow, chips, pieces with bodies), a tree's voxels in place of a block's:
+	- [ ] a hit cuts where it lands: a notch in the trunk's own voxels, chips of its wood, health at that height, healing if left
+	- [ ] cut through, all above comes off as one body, by its limbs (each voxel knows its own): it tips away from the notch, falls
+	  and lands. The stump stays
+	- [ ] a branch cut off by itself the same way
+	- [ ] lying down it's chopped again into logs, its leaves smash off as pieces and are gone
+	- [ ] a sharp weapon cuts, others only knock leaves off; a lumberjack is faster and gets more wood (jobs)
+	- needs voxel colliders for the fall to rest on its branches ([characters](characters.md#physics-and-movement)); on the trunk's
+	  box till then
 - perf tests that automate settings: each rendering setting (post effects, view distance, shadows, refresh rate)
   stepped through on a fixed scene, its frame time recorded per setting and device (desktop, Quest), so settings'
   costs are measured, never guessed (later: presets picked from the numbers). Outlines, bloom and hdr on the desktop done
