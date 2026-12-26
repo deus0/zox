@@ -136,9 +136,9 @@ void chunk_frustum_system(iter* it) {
     it2 = ecs_query_iter(world, query);
     while (zox_sys_query_loop()) {
         zox_sys_begin_2();
+        zox_sys_in_2(ProjectionMatrix);
         zox_sys_in_2(Position3D);
         zox_sys_in_2(Rotation3D);
-        zox_sys_in_2(ProjectionMatrix);
         for (int j = 0; j < it2.count; j++) {
             zox_sys_i_2(Position3D, position);
             zox_sys_i_2(Rotation3D, rotation);

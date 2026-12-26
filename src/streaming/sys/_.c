@@ -18,9 +18,9 @@ void zox_systems_streaming(ecs* world) {
     );
     zox_filter(
         frustum_cameras,
+        [in] cameras.ProjectionMatrix,      // the fewest first: flecs goes over every table with it
         [in] transforms3.Position3D,
         [in] transforms3.Rotation3D,
-        [in] cameras.ProjectionMatrix,
         [none] cameras.CameraPlanes,
         [none] streaming.Streamer
     );
