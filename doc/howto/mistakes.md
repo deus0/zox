@@ -99,6 +99,10 @@ One review found these in a day's work; each makes a second way of doing somethi
   `zox_setv(node_variable_write(...), ...)` made two variables and the value landed on the wrong one. Store it first.
 - **Set a process's variables on `ProcessStart`, not where it's spawned.** In the spawning system its links aren't
   there yet (an observer on a tag added there saw graph 0). `ProcessStart` is added by `node_start_system`, links set.
+- An observer of a removal adds or removes nothing on the entity it's for: flecs is part way through moving it, and writes
+  the rest of its changes where it was (another entity's place, or none: an abort, or a link given to a stranger). Take
+  both off together, where it's decided. Other entities are fine. Found as a far npc's grips went with its
+  `SimulationNear` (`body_simulation_set`, tst body_far)
 - **Check a value's type both ways.** An override from a texture of another type than its graph variable, or a pin
   read as the wrong type, silently drew the wrong colour; `node_input_typed` and the override check log an error.
 - **A process waits on its entity: delete one, delete the other.** A texture deleted mid run left its process waiting

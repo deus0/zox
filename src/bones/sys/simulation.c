@@ -17,6 +17,7 @@ static inline void body_simulation_set(ecs* world, entity e, byte distance) {
         zox_add(e, SimulationNear);
     } else {
         zox_remove(e, SimulationNear);
+        zox_remove(e, Grips3D);     // here, not as it's seen gone (on_body_far): that moved it while its other changes merged (tst body_far)
     }
 }
 
