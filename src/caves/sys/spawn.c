@@ -96,8 +96,8 @@ void caves_spawn_system(iter* it) {
         TerrainHeights heights;
         const byte room = int_min(size->value.x, size->value.y) / cave_edge_joints > cave_joint_reach * 4;
         if (!zox_disable_caves && room && terrain_heights_begin(world, terrain, &heights)) {
-            const CavePlan plan = { &heights, seed_of(heights.seed, "cave joint", 0), terrain_sea_height * render_distance_y,
-                1 - render_distance_y * heights.terrain_length, position->value, size->value };
+            const CavePlan plan = { &heights, seed_of(heights.seed, "cave joint", 0), terrain_sea_height * world_height(world, terrain),
+                1 - world_height(world, terrain) * heights.terrain_length, position->value, size->value };
             cave_worms_spawn(world, e, seed->value, &plan);
         }
         generate_step_end(world, e, zox_id(GenerateCaves), counter);

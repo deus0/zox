@@ -1,5 +1,5 @@
 // a realm's info, realm.txt in its save folder: its seed, name, seconds played, when last played (unix time), its
-//  clock (ClockTime: its time of day, its suns' days)
+//  clock (ClockTime: its time of day, its suns' days), its WorldHeight (0 none kept: a new realm's)
 //  - lines of "key value"
 #define realm_name_length 32
 typedef struct {
@@ -8,6 +8,7 @@ typedef struct {
     uint played;
     int64_t last;
     double time;
+    byte height;
 } RealmInfo;
 
 byte load_realm_info(const char* folder, RealmInfo* info) {
@@ -31,6 +32,8 @@ byte load_realm_info(const char* folder, RealmInfo* info) {
             info->last = strtoll(line + 5, NULL, 10);
         } else if (!strncmp(line, "time ", 5)) {
             info->time = strtod(line + 5, NULL);
+        } else if (!strncmp(line, "height ", 7)) {
+            info->height = (byte) strtoul(line + 7, NULL, 10);
         }
     }
     fclose(file);
@@ -44,7 +47,8 @@ byte save_realm_info(const char* folder, const RealmInfo* info) {
     if (!file) {
         return 0;
     }
-    fprintf(file, "seed %u\nname %s\nplayed %u\nlast %lld\ntime %.2f\n", info->seed, info->name, info->played, (long long) info->last, info->time);
+    fprintf(file, "seed %u\nname %s\nplayed %u\nlast %lld\ntime %.2f\nheight %u\n", info->seed, info->name, info->played, (long long) info->last,
+        info->time, info->height);
     fclose(file);
     return 1;
 }

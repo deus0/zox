@@ -33,6 +33,7 @@ void mountain_map_system(iter* it) {
         }
         const entity region = rt.region;
         const byte terrain_length = rt.terrain_length;
+        const int top = world_height(world, zox_get_parent(world, e)) * terrain_length - 1;
         const int2 map_size = rt.map_size;
 #ifdef zox_safety_checks
         if (!made_HeightMap(height_map, lod->value)) {
@@ -79,8 +80,7 @@ void mountain_map_system(iter* it) {
                         continue;
                     }
                     const int index = int2_array_index(position, map_size);
-                    heights[index] = mountain_ground_at(&mountain, global_position, heights[index],
-                        render_distance_y * terrain_length - 1);
+                    heights[index] = mountain_ground_at(&mountain, global_position, heights[index], top);
                     // Clear Vegetation for middle of mountains
                     if (!zox_disable_vegetation && mountain_clears_vegetation(distance, mountain.radius)) {
                         vegetation[index] = 0;

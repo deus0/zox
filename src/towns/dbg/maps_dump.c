@@ -56,8 +56,8 @@ void maps_dump_write(ecs* world, entity terrain) {
     const int length = octree_size(zox_getv(terrain, NodeDepth));
     const int rb = maps_dump_region_blocks(world, terrain);
     const int side = rb * maps_dump_regions;
-    const int sea = terrain_sea_height * render_distance_y;
-    const int max_height = int_min(render_distance_y * (length - 1), 255);
+    const int sea = terrain_sea_height * world_height(world, terrain);
+    const int max_height = int_min(world_height(world, terrain) * (length - 1), 255);
     byte* images[maps_dump_count];
     for (byte m = 0; m < maps_dump_count; m++) {
         images[m] = calloc((size_t) side * side * 3, 1);

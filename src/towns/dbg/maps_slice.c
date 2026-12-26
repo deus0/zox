@@ -64,8 +64,8 @@ static void maps_slice_zone(ecs* world, entity region, int2 at, char* name, int 
 }
 
 void maps_slice_write(ecs* world, entity terrain) {
-    const int length = octree_size(zox_getv(terrain, NodeDepth)), top = render_distance_y * length;
-    MapsPlan p = { .world = world, .terrain = terrain, .scale = 1, .sea = terrain_sea_height * render_distance_y, .top = top - 1 };
+    const int length = octree_size(zox_getv(terrain, NodeDepth)), top = world_height(world, terrain) * length;
+    MapsPlan p = { .world = world, .terrain = terrain, .scale = 1, .sea = terrain_sea_height * world_height(world, terrain), .top = top - 1 };
     zox_mkdirs(maps_dump_out);
     maps_legend_write(world, terrain, 1, 0, p.top);
     FILE* columns = maps_plan_table("slice", "along\tx\tz\tground\twater\tmap");

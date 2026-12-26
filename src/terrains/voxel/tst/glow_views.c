@@ -41,7 +41,7 @@ static inline byte zox_tst_gviews_post_ready(ecs* world) {
 
 void zox_tst_gviews_setup() {
     terrain_lod_far = 1;
-    render_distance_y = 1;
+    world_height_default = 1;
 }
 
 static inline byte zox_tst_gviews_mesh_ready(ecs* world, entity chunk) {

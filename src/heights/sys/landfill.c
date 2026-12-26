@@ -45,10 +45,6 @@ void landfill_chunk_system(iter* it) {
     byte disable_biome_changes = 1;
     uint pcount = 0;
     byte max_process = !zox_disable_process_skips ? terrain_depth : 0;
-    short sand_height = terrain_sand_height * render_distance_y;
-    short stone_height = terrain_stone_height * render_distance_y;
-    const short snow_height = terrain_snow_height * render_distance_y;
-    const short sea_height = terrain_sea_height * render_distance_y;
     zox_sys_world();
     zox_sys_begin();
     zox_sys_in(ChunkPosition);
@@ -147,12 +143,17 @@ void landfill_chunk_system(iter* it) {
         }
 #endif
         byte terrain_depth = zox_getv(terrain, NodeDepth);
+        const byte tall = world_height(world, terrain);
+        const short sand_height = terrain_sand_height * tall;
+        const short stone_height = terrain_stone_height * tall;
+        const short snow_height = terrain_snow_height * tall;
+        const short sea_height = terrain_sea_height * tall;
         byte shift = terrain_depth - build_depth;
         short length = octree_size(build_depth);
         // byte hmultiplier = octree_size(shift);
         int3 chunk_block_position = chunk_position_to_block_position(chunk_position->value, terrain_depth);
         // NOTE: Shouldnt this use terrain depth?? Tests failed
-        byte is_bottom_chunk = chunk_position->value.y == -render_distance_y;
+        byte is_bottom_chunk = chunk_position->value.y == -tall;
         byte3 position;
         // We using lod depths now
         byte stone_dig = 4 >> shift;

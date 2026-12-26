@@ -1,5 +1,6 @@
 
 // todo: we really should fadeoout first before generating realm!
+#include "set/_.c"
 #include "com/_.c"
 #include "pre/_.c"
 #include "fun/_.c"

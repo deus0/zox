@@ -43,7 +43,7 @@ byte zox_tst_xr_sim_land_ready(ecs* world) {
     if (!zox_tst_xr_sim_started) {
         zox_tst_xr_sim_started = 1;
         // stood six units above the flat ground, whose height scales with the vertical range, looking level
-        const int ground = render_distance_y * (octree_size(zox_getv(terrain, NodeDepth)) - 1) / 2;
+        const int ground = world_height(world, terrain) * (octree_size(zox_getv(terrain, NodeDepth)) - 1) / 2;
         const float eye_height = (ground + 12) * zox_getv(terrain, BlockScale);
         zox_tst_xr_sim_stand(world, (float3) { 0, eye_height, 0 });
         prefab_add_streamer(world, xr_camera);

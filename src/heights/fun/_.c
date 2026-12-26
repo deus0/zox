@@ -27,7 +27,7 @@ static inline byte terrain_heights_begin(ecs* world, entity terrain, TerrainHeig
     th->terrain = terrain;
     th->seed = zox_getv(terrain, Seed);
     th->terrain_length = octree_size(zox_getv(terrain, NodeDepth));
-    th->max_height = int_min(render_distance_y * (th->terrain_length - 1), 255);
+    th->max_height = int_min(world_height(world, terrain) * (th->terrain_length - 1), 255);
     // each biome's height frequency, heights blend between them near their edges
     const byte biomes_count = zox_disable_biomes ? 1 : (byte) int_min(realm_biomes->length, zox_biomes_max);
     for (byte b = 0; b < biomes_count; b++) {
@@ -52,19 +52,18 @@ static inline int terrain_height_base(TerrainHeights* th, int2 global_position) 
         return th->max_height / 2;
     }
     return get_terrain_height(&th->climate, global_position, th->frequencies, &th->climates,
-        th->max_height, zox_biome_blend, terrain_land_lift(terrain_land(th, global_position)));
+        th->max_height, zox_biome_blend, terrain_land_lift(terrain_land(th, global_position), th->climate.scale));
 }
 
-// Lakes: a cell of zox_lake_cell blocks may hold one, a bowl carved into the land, filled with water up to a block
+// Lakes: a cell of terrain_lake_cell blocks may hold one, a bowl carved into the land, filled with water up to a block
 //  under its rim's lowest point, so it stays in its bowl (doc/features/water.md)
 //  - its centre is seeded, far enough in that the bowl stays in its cell: a column only asks its own cell
 //  - one under the sea is only a dip: the sea fills it
 #define zox_lake_cell_base 64
 // a lake's cell, radius and depth grow with the land (terrain_world_scale)
-static inline int zox_lake_cell_size() {
-    return (int) (zox_lake_cell_base * terrain_world_scale());
+static inline int terrain_lake_cell(const TerrainHeights* th) {
+    return (int) (zox_lake_cell_base * th->climate.scale);
 }
-#define zox_lake_cell zox_lake_cell_size()
 #define zox_lake_chance 30          // percent of cells
 #define zox_lake_rim_samples 16
 typedef struct {
@@ -84,16 +83,17 @@ static inline byte terrain_lake_in_cell(TerrainHeights* th, int2 global_position
     if (zox_flatlands) {
         return 0;
     }
-    const int cx = floor_div(global_position.x, zox_lake_cell), cy = floor_div(global_position.y, zox_lake_cell);
+    const int cell = terrain_lake_cell(th);
+    const int cx = floor_div(global_position.x, cell), cy = floor_div(global_position.y, cell);
     if (lake_hash(cx, cy, th->seed, 1) % 100 >= zox_lake_chance) {
         return 0;
     }
-    const float scale = terrain_world_scale();
+    const float scale = th->climate.scale;
     lake->radius = (byte) ((8 + lake_hash(cx, cy, th->seed, 2) % 8) * scale);
     lake->depth = (byte) ((3 + lake_hash(cx, cy, th->seed, 3) % 3) * scale);
-    const int margin = lake->radius + 2, span = zox_lake_cell - margin * 2;
-    lake->centre = (int2) { cx * zox_lake_cell + margin + (int) (lake_hash(cx, cy, th->seed, 4) % span),
-        cy * zox_lake_cell + margin + (int) (lake_hash(cx, cy, th->seed, 5) % span) };
+    const int margin = lake->radius + 2, span = cell - margin * 2;
+    lake->centre = (int2) { cx * cell + margin + (int) (lake_hash(cx, cy, th->seed, 4) % span),
+        cy * cell + margin + (int) (lake_hash(cx, cy, th->seed, 5) % span) };
     return 1;
 }
 
@@ -171,12 +171,13 @@ static inline void region_zones_add_lakes(ecs* world, entity terrain, int2 regio
         return;
     }
     // a cell more round it: a lake in a cell beside the region reaches into it
+    const int cell = terrain_lake_cell(&th);
     const int4 cells = {
-        floor_div(region_position.x, zox_lake_cell) - 1, floor_div(region_position.x + region_size.x, zox_lake_cell) + 1,
-        floor_div(region_position.y, zox_lake_cell) - 1, floor_div(region_position.y + region_size.y, zox_lake_cell) + 1 };
+        floor_div(region_position.x, cell) - 1, floor_div(region_position.x + region_size.x, cell) + 1,
+        floor_div(region_position.y, cell) - 1, floor_div(region_position.y + region_size.y, cell) + 1 };
     for (int cx = cells.x; cx <= cells.y; cx++) for (int cy = cells.z; cy <= cells.w; cy++) {
         TerrainLake lake;
-        if (zones->circles < region_zones_max && terrain_lake_in_cell(&th, (int2) { cx * zox_lake_cell, cy * zox_lake_cell }, &lake)) {
+        if (zones->circles < region_zones_max && terrain_lake_in_cell(&th, (int2) { cx * cell, cy * cell }, &lake)) {
             zones->circle_positions[zones->circles] = lake.centre;
             zones->circle_radii[zones->circles++] = lake.radius + 2;
         }

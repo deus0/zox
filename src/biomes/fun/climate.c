@@ -20,13 +20,15 @@ typedef struct {
     entity terrain;     // 0 none: planned from the seed alone
     lint seed;
     byte terrain_length;
+    float scale;        // the land's (terrain_world_scale)
     int2 first;         // the region the lowest cell read is
     byte2 cells[4];     // the 4 last read, a tunk's columns are all between the same
     byte made;
 } TerrainClimate;
 
 static inline TerrainClimate terrain_climate_begin(ecs* world, entity terrain, lint seed, byte terrain_length) {
-    return (TerrainClimate) { .world = world, .terrain = terrain, .seed = seed, .terrain_length = terrain_length };
+    return (TerrainClimate) { .world = world, .terrain = terrain, .seed = seed, .terrain_length = terrain_length,
+        .scale = terrain_world_scale(world_height(world, terrain)) };
 }
 
 static inline float2 get_biome_climate(TerrainClimate* c, int2 column) {
@@ -40,7 +42,7 @@ static inline float2 get_biome_climate(TerrainClimate* c, int2 column) {
         c->made = 1;
     }
     const byte2* cells = c->cells;
-    const float spread = c->terrain_length * terrain_world_scale();
+    const float spread = c->terrain_length * c->scale;
     const double x = noise_positiver2 + (column.x / spread);
     const double y = noise_positiver2 + (column.y / spread);
     return (float2) {

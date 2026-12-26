@@ -278,11 +278,6 @@ void terrain_stream_queue_system(iter* it) {
     //  since what it starts costs more later. Always attempt one update, even if getting to the loop spent the budget.
     const uint max_process = stream_updates_max_per_frame;
     const double budget_start = get_time_ms();
-    int3 size = (int3) {
-        terrain_lod_far,
-        render_distance_y,
-        terrain_lod_far
-    };
     zox_sys_on_begin();
     zox_sys_world();
     zox_sys_begin();
@@ -315,6 +310,7 @@ void terrain_stream_queue_system(iter* it) {
             );
         }
         entity realm = zox_get_parent(world, e);
+        const int height = realm_world_height(world, realm);
         entity tilemap = zox_get_link(world, e, Tilemap);
         uint processed = 0;
         byte attempted = 0;
@@ -405,9 +401,9 @@ void terrain_stream_queue_system(iter* it) {
             }
             // Spawn chunks per Tunk, if new!
             Chunk3Stack stack = (Chunk3Stack) { 0 };
-            initialize_Chunk3Stack(&stack, size.y * 2 + 1);
+            initialize_Chunk3Stack(&stack, height * 2 + 1);
             int stack_i = 0;
-            for (int y = - size.y; y <= size.y; y++, stack_i++) {
+            for (int y = -height; y <= height; y++, stack_i++) {
                 int3 chunk_position = (int3) {
                     update.position.x,
                     y,
@@ -426,9 +422,9 @@ void terrain_stream_queue_system(iter* it) {
                     update.distance,
                     new_depth);
                 zox_link(world, chunk, TunkLink, tunk);
-                if (y == render_distance_y) {
+                if (y == height) {
                     zox_add(chunk, SunnyChunk);
-                } else if (y == -render_distance_y) {
+                } else if (y == -height) {
                     zox_add(chunk, BottomChunk);
                 }
                 int3_hashmap_add(chunks->value, chunk_position, chunk);

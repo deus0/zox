@@ -22,7 +22,7 @@ byte zox_tst_place_mesh_top_ready(ecs* world) {
     const entity terrain = zox_tst_world_terrain;
     const int length = octree_size(zox_getv(terrain, NodeDepth));
     if (zox_tst_ptop_stage == 0) {
-        const entity chunk = int3_hashmap_get(zox_get(terrain, ChunkLinks)->value, (int3) { 0, render_distance_y, 0 });
+        const entity chunk = int3_hashmap_get(zox_get(terrain, ChunkLinks)->value, (int3) { 0, world_height(world, terrain), 0 });
         if (!zox_valid(chunk) || !zox_has(chunk, VoxelNodeQueue) || zox_getv(chunk, NodeDepth) != zox_getv(terrain, NodeDepth) ||
             zox_has(chunk, Generating)) {
             return 0;
@@ -31,7 +31,7 @@ byte zox_tst_place_mesh_top_ready(ecs* world) {
         const entity bricks = zox_tst_air_block(world, zox_id(BlockBricks));
         a_VoxelNodeQueue(zox_getm(chunk, VoxelNodeQueue), (VoxelNodeUpdate) { .value = zox_getv(bricks, BlockIndex),
             .position = { length / 2, length - 1, length / 2 } });
-        zox_tst_ptop_target = render_distance_y * length + length - 1;
+        zox_tst_ptop_target = world_height(world, terrain) * length + length - 1;
         zox_tst_ptop_stage = 1;
         zox_tst_ptop_time = zox_current_time;
         return 0;

@@ -21,7 +21,7 @@ no camera sees; the end pass drops `Loading` once the near chunks are done. It u
 | `StreamerFar` | byte, chunk columns it streams round it when fewer than terrain_lod_far, 0 all of those |
 | `StreamEndEvent` | function component, called when a terrain's near chunks are done |
 | `TerrainSpawnQueue` | a growable array plus an open-addressed hash of queued positions: `TerrainSpawnUpdate` (int2 position on its level's grid, int distance to the closest streamer in tunks, entity tunk, byte level, byte lod, double time, double queued) |
-| `SettingNearRD`, `SettingFarRD`, `SettingVerticalRD`, `SettingNoLods`, `SettingNoFrustums` | tags, one per setting so an observer finds it by it, not its name |
+| `SettingNearRD`, `SettingFarRD`, `SettingNoLods`, `SettingNoFrustums` | tags, one per setting so an observer finds it by it, not its name |
 
 ## Systems and events
 

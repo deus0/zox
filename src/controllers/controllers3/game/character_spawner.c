@@ -9,6 +9,7 @@ byte find_position_in_terrain(
 {
     float block_scale = zox_getv(terrain, BlockScale);
     byte terrain_depth = zox_getv(terrain, NodeDepth);
+    const sbyte height = (sbyte) world_height(world, terrain);
     int3 chunk_position = block_position_to_chunk_position(block_position, terrain_depth);
     const ChunkLinks* chunks = zox_get(terrain, ChunkLinks);
     entity chunk;
@@ -22,7 +23,7 @@ byte find_position_in_terrain(
     for (byte pass = 0; pass < 2 && !found_position; pass++) {
         const byte exact = !pass;
         voxel_node_above = NULL;
-        for (sbyte y = render_distance_y; y >= -render_distance_y; y--) {
+        for (sbyte y = height; y >= -height; y--) {
             chunk_position.y = y;
             chunk = int3_hashmap_get(chunks->value, chunk_position);
             // NOTE: a missing chunk may still be streaming in, search lower ones
@@ -111,14 +112,15 @@ byte game_start_place_ready(
     float terrain_scale = zox_getv(terrain, BlockScale);
     const ChunkLinks* chunks = zox_get(terrain, ChunkLinks);
     byte depth = terrain_depth;
+    const sbyte height = (sbyte) world_height(world, terrain);
     int3 chunk_position = real_position_to_chunk_position(position, powers_of_two[depth], terrain_scale);
-    if (chunk_position.y < -render_distance_y) {
-        zox_log("Load Position Y out of Bounds [%i] of [%i]", chunk_position.y, render_distance_y);
-        chunk_position.y = render_distance_y - 1;
+    if (chunk_position.y < -height) {
+        zox_log("Load Position Y out of Bounds [%i] of [%i]", chunk_position.y, height);
+        chunk_position.y = height - 1;
     }
-    if (chunk_position.y > render_distance_y) {
-        zox_log("Load Position Y out of Bounds [%i] of [%i]", chunk_position.y, render_distance_y);
-        chunk_position.y = render_distance_y - 1;
+    if (chunk_position.y > height) {
+        zox_log("Load Position Y out of Bounds [%i] of [%i]", chunk_position.y, height);
+        chunk_position.y = height - 1;
     }
     const entity chunk = int3_hashmap_get(chunks->value, chunk_position);
     // Still loading

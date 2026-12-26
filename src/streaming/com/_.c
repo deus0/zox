@@ -16,14 +16,12 @@ zoxc_function(StreamEndEvent, void, ecs*, const entity);
 // its settings, each its own tag (a setting's observer finds it by it, not its name)
 zox_tag(SettingNearRD);
 zox_tag(SettingFarRD);
-zox_tag(SettingVerticalRD);
 zox_tag(SettingNoLods);
 zox_tag(SettingNoFrustums);
 
 void zox_components_streaming(ecs *world) {
     zoxd_tag(SettingNearRD);
     zoxd_tag(SettingFarRD);
-    zoxd_tag(SettingVerticalRD);
     zoxd_tag(SettingNoLods);
     zoxd_tag(SettingNoFrustums);
 

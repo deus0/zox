@@ -79,9 +79,7 @@ byte zox_tst_perf_terrain_ready(ecs* world) {
     if (zox_tst_perf_terrain_stage == 0) {
         if (!zox_settings_is_from_args("Far RD")) {
             terrain_lod_far = 1;
-        }
-        if (!zox_settings_is_from_args("Vertical RD")) {
-            render_distance_y = 1;
+            zox_setv(zox_get_parent(world, terrain), WorldHeight, 1);
         }
         zox_tst_perf_terrain_streamer = spawn_streamer(world, prefab_streamer, terrain, (float3) { chunk * 0.5f, chunk, chunk * 0.5f });
         zox_setv(zox_tst_perf_terrain_streamer, StreamerLevel, stream_level_tunk);

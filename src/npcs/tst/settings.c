@@ -7,7 +7,7 @@
 //  - run: bash bsh/tst.sh settings_spawn (settings_drag, settings_load, settings_persist)
 const char* zox_tst_settings_names[] = {
     "Fog", "Downscale", "Volume", "Music", "SFX", "UI Scale", "Block Res", "Outlines", "Near RD",
-    "Far RD", "Vertical RD", "No Lods", "No Frustums", "Npc Spawn", "Npc Range", "No Npcs", "No Humans", "GPU Meshing", "No Saves",
+    "Far RD", "No Lods", "No Frustums", "Npc Spawn", "Npc Range", "No Npcs", "No Humans", "GPU Meshing", "No Saves",
 };
 #define zox_tst_settings_names_count (int) (sizeof(zox_tst_settings_names) / sizeof(zox_tst_settings_names[0]))
 #define zox_tst_settings_drag_frames 8

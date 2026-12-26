@@ -101,8 +101,8 @@ void maps_regions_write(ecs* world, entity terrain) {
     byte* humidities = calloc(size, 1);
     byte* raised = calloc(size, 1);
     MapsPlan p = { .world = world, .terrain = terrain, .image = heights, .side = side, .low = int2_single(-blocks * maps_regions),
-        .scale = maps_regions_scale, .sea = terrain_sea_height * render_distance_y,
-        .top = render_distance_y * octree_size(zox_getv(terrain, NodeDepth)) - 1 };
+        .scale = maps_regions_scale, .sea = terrain_sea_height * world_height(world, terrain),
+        .top = world_height(world, terrain) * octree_size(zox_getv(terrain, NodeDepth)) - 1 };
     zox_mkdirs(maps_dump_out);
     maps_legend_write(world, terrain, p.scale, p.low.x, p.top);
     FILE* table = maps_plan_table("regions", "region_x\tregion_z\tlod\ttowns\tmountains\tcaves\tothers\tsettled\tdanger");

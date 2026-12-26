@@ -79,7 +79,7 @@ void zox_tst_spawn_dump_column(ecs* world, entity terrain, int3 column) {
         const TerrainSpawnUpdate u = queue->ptr[k];
         zox_log("[tst]   queued [%ix%i] distance [%i] level [%i] tunk [%llu]", u.position.x, u.position.y, u.distance, u.level, (unsigned long long) u.tunk);
     }
-    for (int y = render_distance_y; y >= -render_distance_y; y--) {
+    for (int y = world_height_default; y >= -world_height_default; y--) {
         const entity chunk = int3_hashmap_get(chunks->value, (int3) { column.x, y, column.z });
         if (!zox_valid(chunk)) {
             zox_log("[tst]   chunk y [%i] missing (hashmap [%llu])", y, (unsigned long long) chunk);
@@ -175,7 +175,7 @@ byte zox_tst_player_spawn_ready(ecs* world) {
                 zox_tst_stream_dirty(world, camera),
                 zox_getv(camera, StreamerLevel),
                 zox_getv(dbg_player, PlayerState),
-                zox_player_spawn_blocked, terrain_lod_far, render_distance_y, zox_stream_end_status);
+                zox_player_spawn_blocked, terrain_lod_far, world_height_default, zox_stream_end_status);
             zox_tst_waiting = waiting;
             // once, when streaming stopped: why the camera's column has no spawn position
             //  - once per test, 15s in (a stall fails the test 20s after its last progress)
@@ -332,7 +332,7 @@ void zox_tst_player_spawn_check(ecs* world) {
     const float scale = zox_getv(terrain, BlockScale);
     const byte depth = zox_getv(terrain, NodeDepth);
     const int length = octree_size(depth);
-    const float lowest = -(render_distance_y + 1) * length * scale;
+    const float lowest = -(world_height_default + 1) * length * scale;
     zox_log("[tst] character [%s] at [%.6fx%.6fx%.6f], world bottom [%.1f]",
         zox_getn(character), position.x, position.y, position.z, lowest);
     zox_tst_check(isfinite(position.x) && isfinite(position.y) && isfinite(position.z), "character position isn't finite");

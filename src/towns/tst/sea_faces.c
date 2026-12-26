@@ -119,7 +119,7 @@ byte zox_tst_sea_faces_ready(ecs* world) {
         return 0;
     }
     const float scale = zox_getv(terrain, BlockScale);
-    const int sea = terrain_sea_height * render_distance_y;
+    const int sea = terrain_sea_height * world_height_default;
     if (!zox_tst_seaf_begin) {
         zox_tst_seaf_begin = zox_current_time;
         if (!zox_tst_sea_find(world, &th, sea, scale, &zox_tst_seaf_spot)) {

@@ -21,7 +21,7 @@ static void zox_tst_cave_mouths_check(ecs* world) {
         zox_tst_check(0, "the terrain has no heights");
         return;
     }
-    const int sea = terrain_sea_height * render_distance_y;
+    const int sea = terrain_sea_height * world_height_default;
     int mouths = 0, without = 0, closed = 0, wet = 0, breaks = 0, mouth_breaks = 0, tops = 0;
     for (byte r = 0; r < zox_tst_cave_regions_count - 1; r++) {
         entity worms[zox_children_capacity];

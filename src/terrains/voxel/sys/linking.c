@@ -138,7 +138,7 @@ void chunk_link_system(iter* it) {
         }
         if (zox_valid(linked_chunk)) {
             movement_unlock(world, e, movement_lock_chunk);
-        } else if (new_chunk_position.y <= render_distance_y) {
+        } else if (new_chunk_position.y <= world_height(world, terrain)) {
             movement_lock(world, e, movement_lock_chunk);
         }
     }

@@ -16,7 +16,7 @@ entity zox_tst_sea_camera = 0;
 
 void zox_tst_sea_level_setup() {
     terrain_lod_far = 1;
-    render_distance_y = 1;
+    world_height_default = 1;
 }
 
 // the nearest open water to the origin, from the terrain's heights: the spot and 4 blocks round it under the sea (so it
@@ -49,8 +49,7 @@ byte zox_tst_sea_level_ready(ecs* world) {
     }
     const float scale = zox_getv(terrain, BlockScale);
     terrain_lod_far = 1;
-    render_distance_y = 1;
-    const int sea = terrain_sea_height * render_distance_y;
+    const int sea = terrain_sea_height * world_height(world, terrain);
     if (!zox_tst_sea_begin) {
         zox_tst_sea_begin = zox_current_time;
         zox_tst_sea_found = zox_tst_sea_find(world, &th, sea, scale, &zox_tst_sea_spot);
@@ -152,9 +151,9 @@ void zox_tst_sea_level_check(ecs* world) {
     }
     const byte depth = zox_getv(terrain, NodeDepth);
     const int length = octree_size(depth);
-    const int sea = terrain_sea_height * render_distance_y;
+    const int sea = terrain_sea_height * world_height_default;
     const int3 center = real_position_to_chunk_position(zox_tst_sea_spot, length, zox_getv(terrain, BlockScale));
-    for (int cx = -2; cx <= 2; cx++) for (int cz = -2; cz <= 2; cz++) for (int cy = -render_distance_y; cy <= render_distance_y; cy++) {
+    for (int cx = -2; cx <= 2; cx++) for (int cz = -2; cz <= 2; cz++) for (int cy = -world_height_default; cy <= world_height_default; cy++) {
         const int3 at = { center.x + cx, cy, center.z + cz };
         const entity chunk = int3_hashmap_get(zox_get(terrain, ChunkLinks)->value, at);
         if (!zox_valid(chunk) || !zox_has(chunk, NodeDepth) || zox_getv(chunk, NodeDepth) != depth ||
@@ -279,11 +278,12 @@ byte zox_tst_lakes_ready(ecs* world) {
         return 0;
     }
     const float scale = zox_getv(terrain, BlockScale);
-    const int sea = terrain_sea_height * render_distance_y;
+    const int sea = terrain_sea_height * world_height_default;
     if (!zox_tst_lake_begin) {
         zox_tst_lake_begin = zox_current_time;
         remove(zox_tst_path("lake.bmp"));
         // the nearest cell with a lake above the sea, its middle under water
+        const int cell = terrain_lake_cell(&th);
         for (int r = 0; r <= 12 && !zox_tst_lake_found; r++)
         for (int x = -r; x <= r && !zox_tst_lake_found; x++)
         for (int z = -r; z <= r && !zox_tst_lake_found; z++) {
@@ -291,7 +291,7 @@ byte zox_tst_lakes_ready(ecs* world) {
                 continue;
             }
             TerrainLake lake;
-            if (!terrain_lake_in_cell(&th, (int2) { x * zox_lake_cell, z * zox_lake_cell }, &lake)) {
+            if (!terrain_lake_in_cell(&th, (int2) { x * cell, z * cell }, &lake)) {
                 continue;
             }
             const int level = terrain_lake_level(&th, &lake);

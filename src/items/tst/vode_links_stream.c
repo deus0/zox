@@ -18,7 +18,7 @@ void zox_tst_vode_links_stream_setup() {
     zox_tst_world_setup();
     mesh_fade_time = 2;     // fades long enough to be seen at a test's frame rate
     terrain_lod_far = 1;
-    render_distance_y = 1;
+    world_height_default = 1;
 }
 
 static inline byte zox_tst_vls_settle(ecs* world, entity terrain) {

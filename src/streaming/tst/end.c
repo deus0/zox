@@ -18,9 +18,9 @@ static byte zox_tst_stream_end_gate_ready(ecs* world) {
     zox_tst_progress(stage);
     if (stage == 0) {
         zox_tst_stream_gate_old_near = terrain_lod_near;
-        zox_tst_stream_gate_old_y = render_distance_y;
+        zox_tst_stream_gate_old_y = world_height_default;
         terrain_lod_near = 2;
-        render_distance_y = 0;
+        world_height_default = 0;
         terrain = zox_new();
         zox_add(terrain, Loading);
         zox_setv(terrain, StreamEndEvent, NULL);
@@ -44,7 +44,7 @@ static byte zox_tst_stream_end_gate_ready(ecs* world) {
     zox_tst_check(!zox_has(terrain, Loading), "the loading gate did not end with all 25 near chunks visible");
     zox_delete(terrain);
     terrain_lod_near = zox_tst_stream_gate_old_near;
-    render_distance_y = zox_tst_stream_gate_old_y;
+    world_height_default = zox_tst_stream_gate_old_y;
     return 1;
 }
 
@@ -57,9 +57,9 @@ static byte zox_tst_stream_end_meshes_ready(ecs* world) {
     zox_tst_progress(stage);
     if (stage == 0) {
         zox_tst_stream_gate_old_near = terrain_lod_near;
-        zox_tst_stream_gate_old_y = render_distance_y;
+        zox_tst_stream_gate_old_y = world_height_default;
         terrain_lod_near = 0;
-        render_distance_y = 0;
+        world_height_default = 0;
         terrain = zox_new();
         zox_add(terrain, Loading);
         zox_setv(terrain, StreamEndEvent, NULL);
@@ -98,7 +98,7 @@ static byte zox_tst_stream_end_meshes_ready(ecs* world) {
     zox_tst_check(zox_stream_end_loaded == 1, "the enabled built mesh wasn't counted visible");
     zox_delete(terrain);
     terrain_lod_near = zox_tst_stream_gate_old_near;
-    render_distance_y = zox_tst_stream_gate_old_y;
+    world_height_default = zox_tst_stream_gate_old_y;
     return 1;
 }
 

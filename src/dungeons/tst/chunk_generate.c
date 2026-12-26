@@ -74,9 +74,9 @@ byte zox_tst_chunk_generate_ready(ecs* world) {
     }
     if (!zox_tst_cg_chunk) {
         zox_tst_cg_frames = 0;
-        zox_tst_cg_chunk = zox_tst_cg_spawn(world, terrain, zox_tst_cg_tunk, render_distance_y, 0);
-        zox_tst_cg_loaded = zox_tst_cg_spawn(world, terrain, zox_tst_cg_tunk, render_distance_y - 1, 1);
-        zox_tst_cg_raised = zox_tst_cg_spawn(world, terrain, zox_tst_cg_raised_tunk, render_distance_y, 0);
+        zox_tst_cg_chunk = zox_tst_cg_spawn(world, terrain, zox_tst_cg_tunk, world_height(world, terrain), 0);
+        zox_tst_cg_loaded = zox_tst_cg_spawn(world, terrain, zox_tst_cg_tunk, world_height(world, terrain) - 1, 1);
+        zox_tst_cg_raised = zox_tst_cg_spawn(world, terrain, zox_tst_cg_raised_tunk, world_height(world, terrain), 0);
         zox_tst_waiting = "the chunks' modules' work";
         return 0;
     }

@@ -8,8 +8,8 @@
 //  - only the climate's own noise bends: the blend of its continent's cells is the corners' mix, a square is never over two
 //  - a perlin noise's second slope is 9 at most a lattice cell (its fades' 6 over values 2 apart and twice their slope
 //    1.5 over gradients 2 apart, halved into 0 to 1), an octave has twice the last's and the first half of one
-static inline float biome_climate_bend(float blocks, byte terrain_length) {
-    const float cells = blocks * zox_biome_climate_frequency / (terrain_length * terrain_world_scale());
+static inline float biome_climate_bend(float blocks, byte terrain_length, float scale) {
+    const float cells = blocks * zox_biome_climate_frequency / (terrain_length * scale);
     const float slope2 = 9 * 0.5f * ((1 << zox_biome_climate_octaves) - 1);
     return zox_biome_climate_rough * sqrtf(2) * cells * cells / 8 * slope2 * 2 + 0.00001f;
 }
@@ -27,7 +27,7 @@ typedef struct {
 } BiomeGrid;
 
 static void draw_biome_square(BiomeGrid* g, int2 corner, int size) {
-    const float bend = biome_climate_bend((size - 1) * g->step, g->climate->terrain_length);
+    const float bend = biome_climate_bend((size - 1) * g->step, g->climate->terrain_length, g->climate->scale);
     byte biome = 0, one = 1;
     for (byte i = 0; i < (size == 1 ? 1 : 4) && one; i++) {
         const int2 column = { corner.x + (i & 1) * (size - 1), corner.y + (i >> 1) * (size - 1) };

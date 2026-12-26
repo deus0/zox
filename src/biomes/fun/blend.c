@@ -49,8 +49,7 @@ static inline byte get_biome_index(TerrainClimate* climate, int2 global_position
 }
 
 // one biome's height at a column, unclamped
-static inline float get_biome_height(int2 global_position, byte terrain_length, lint seed, float frequency) {
-    const float scale = terrain_world_scale();
+static inline float get_biome_height(int2 global_position, byte terrain_length, float scale, lint seed, float frequency) {
     const double perlin_x = noise_positiver2 + (global_position.x / (terrain_length * scale));
     const double perlin_y = noise_positiver2 + (global_position.y / (terrain_length * scale));
     const double perlin_value = perlin_octaves(perlin_x, perlin_y, frequency, seed, zox_terrain_octaves);
@@ -73,7 +72,7 @@ static inline int get_terrain_height(
     const lint seed = climate_at->seed;
     float height = 0;
     if (climates->count == 1) {
-        height = get_biome_height(global_position, terrain_length, seed, frequencies[0]);
+        height = get_biome_height(global_position, terrain_length, climate_at->scale, seed, frequencies[0]);
     } else if (climates->count) {
         const float2 climate = get_biome_climate(climate_at, global_position);
         float distances[zox_biomes_max];
@@ -87,7 +86,7 @@ static inline int get_terrain_height(
             }
         }
         if (blend <= 0) {
-            height = get_biome_height(global_position, terrain_length, seed, frequencies[nearest_biome]);
+            height = get_biome_height(global_position, terrain_length, climate_at->scale, seed, frequencies[nearest_biome]);
         } else {
             // weights fade to 0 at 4 blends farther than the nearest, so only biomes close by cost a height
             const float cutoff = expf(-4.0f);
@@ -97,7 +96,7 @@ static inline int get_terrain_height(
                 if (weight <= 0) {
                     continue;
                 }
-                height += weight * get_biome_height(global_position, terrain_length, seed, frequencies[b]);
+                height += weight * get_biome_height(global_position, terrain_length, climate_at->scale, seed, frequencies[b]);
                 weights += weight;
             }
             height /= weights;

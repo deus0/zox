@@ -86,7 +86,7 @@ void zox_tst_biome_heights_check(ecs* world) {
     const BiomeClimates climates = zox_tst_biome_climates(world, &climate);
     const int2 middle = (int2) { 123, 456 };
     const byte biome = get_biome_index(&climate, middle, &climates);
-    const int expected = (int) floorf(get_biome_height(middle, zox_tst_biome_length, zox_tst_biome_seed, zox_tst_biome_frequencies[biome]));
+    const int expected = (int) floorf(get_biome_height(middle, zox_tst_biome_length, climate.scale, zox_tst_biome_seed, zox_tst_biome_frequencies[biome]));
     const int unblended_height = get_terrain_height(&climate, middle,
         zox_tst_biome_frequencies, &climates, 255, 0, 0);
     zox_tst_check(unblended_height == (expected < 0 ? 0 : (expected > 255 ? 255 : expected)),

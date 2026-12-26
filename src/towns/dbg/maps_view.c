@@ -62,7 +62,7 @@ static byte maps_view_step(ecs* world, entity terrain) {
     }
     if (!zox_valid(maps_view_camera)) {
         const float scale = zox_getv(terrain, BlockScale), turn = yaw * degreesToRadians;
-        const int ground = int_max(terrain_height_at(&th, (int2) { x, z }), terrain_sea_height * render_distance_y);
+        const int ground = int_max(terrain_height_at(&th, (int2) { x, z }), terrain_sea_height * world_height(world, terrain));
         const float3 eye = { (x + 0.5f) * scale, (ground + above) * scale, (z + 0.5f) * scale };
         maps_view_camera = spawn_viewport_camera(world, main_app, eye,
             camera_look_at(eye, float3_add(eye, (float3) { sinf(turn), -maps_view_pitch, cosf(turn) })), 70, viewport_grid_cell(0, 1, 1));

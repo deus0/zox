@@ -33,7 +33,7 @@ static void zox_tst_terrain_arguments_parse(ecs* world) {
     char* independent[] = { "zoxel", "--near", "1" };
     process_arguments_terrain(world, independent, 3);
     zox_tst_check(terrain_lod_near == 1 && zox_settings_is_from_args("Near RD") &&
-        !zox_settings_is_from_args("Far RD") && !zox_settings_is_from_args("Vertical RD"),
+        !zox_settings_is_from_args("Far RD"),
         "near must override only the saved near distance");
 }
 
@@ -49,7 +49,7 @@ static byte zox_tst_terrain_arguments_ready(ecs* world) {
             zox_tst_check(0, "could not create temporary terrain settings");
             return 1;
         }
-        fputs("Near RD:byte:4\nFar RD:byte:24\nVertical RD:byte:6\n", file);
+        fputs("Near RD:byte:4\nFar RD:byte:24\n", file);
         fclose(file);
         zox_setv(main_app, LoadSettings, zox_load_settings_run);
         started = 1;
@@ -60,6 +60,6 @@ static byte zox_tst_terrain_arguments_ready(ecs* world) {
 
 static void zox_tst_terrain_arguments_check(ecs* world) {
     (void) world;
-    zox_tst_check(terrain_lod_near == 1 && terrain_lod_far == 24 && render_distance_y == 6,
-        "after loading settings, near [%i] far [%i] vertical [%i]", terrain_lod_near, terrain_lod_far, render_distance_y);
+    zox_tst_check(terrain_lod_near == 1 && terrain_lod_far == 24,
+        "after loading settings, near [%i] far [%i]", terrain_lod_near, terrain_lod_far);
 }

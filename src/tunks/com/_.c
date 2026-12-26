@@ -14,8 +14,7 @@ zoxc_int2(TunkPosition);
 zoxc_packed_quadtree(BiomeMap);
 zoxc_packed_quadtree(HeightMap);
 zoxc_hashmap(TunkLinks, int2);
-// a tunk's chunks bottom to top, render_distance_y * 2 + 1 of them when it spawned (its own length, the setting can
-//  change after): index k is chunk y k - length / 2
+// a tunk's chunks bottom to top, its realm's WorldHeight * 2 + 1 of them: index k is chunk y k - length / 2
 zoxc_arrayd(Chunk3Stack, entity);
 zoxc_byte(Chunk3Stacked);
 // a tunk's top down colours (the first block from the top in each column, shaded by height), a side a power of two

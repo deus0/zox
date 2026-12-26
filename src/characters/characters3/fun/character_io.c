@@ -41,7 +41,7 @@ void load_character_player(ecs *world, entity realm, entity e, float3* position,
         } else {
             zox_remove(e, HomePosition);
         }
-        float map_bounds_y = render_distance_y * octree_size(terrain_depth);
+        float map_bounds_y = realm_world_height(world, realm) * octree_size(terrain_depth);
         if (position->y < -map_bounds_y || position->y > map_bounds_y) {
             zox_loge("Character was saved out of map bounds Y [%f]", position->y);
             position->y = 42;

@@ -62,7 +62,7 @@ static inline void maps_legend_name(ecs* world, entity e, char* name, int size) 
 // scale: blocks a pixel; low: the first block; top: the height its colours reach
 void maps_legend_write(ecs* world, entity terrain, int scale, int low, int top) {
     const char* map = scale > 1 ? "regions_height" : "height";
-    const int sea = terrain_sea_height * render_distance_y, middle = maps_dump_region_blocks(world, terrain) / 2;
+    const int sea = terrain_sea_height * world_height(world, terrain), middle = maps_dump_region_blocks(world, terrain) / 2;
     FILE* file = maps_plan_table("legend", "map\tvalue\tname\tr\tg\tb");
     if (file) {
         for (int height = 0; height <= top; height++) {

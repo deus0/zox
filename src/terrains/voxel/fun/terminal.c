@@ -18,7 +18,6 @@ static inline void zox_terrain_size_set_by_args() {
     }
     zox_settings_set_by_args("Far RD");
     zox_settings_set_by_args("Near RD");
-    zox_settings_set_by_args("Vertical RD");
 }
 
 void process_arguments_terrain(ecs *world, char* args[], int count) {
@@ -52,14 +51,14 @@ void process_arguments_terrain(ecs *world, char* args[], int count) {
             if (!zox_settings_is_from_args("Near RD")) {
                 terrain_lod_near = 1;
             }
-            render_distance_y = 3;
-            zox_logv("+ [tiny terrain] [%ix%i]", terrain_lod_far, render_distance_y)
+            world_height_default = 3;
+            zox_logv("+ [tiny terrain] [%ix%i]", terrain_lod_far, world_height_default)
             zox_terrain_size_set_by_args();
         } else if (strcmp(args[i], "--medium") == 0) {
             terrain_size_tiny = 0;
             terrain_lod_far = 6;
-            render_distance_y = 3;
-            zox_logv("+ [medium terrain] [%ix%i]", terrain_lod_far, render_distance_y)
+            world_height_default = 3;
+            zox_logv("+ [medium terrain] [%ix%i]", terrain_lod_far, world_height_default)
             zox_terrain_size_set_by_args();
         } else if (strcmp(args[i], "--near") == 0) {
             const char* value = i + 1 < count ? args[i + 1] : "";
@@ -79,16 +78,16 @@ void process_arguments_terrain(ecs *world, char* args[], int count) {
             zox_terrain_size_set_by_args();
         } else if (strcmp(args[i], "--vertical") == 0 && i + 1 < count) {
             terrain_size_tiny = 0;
-            // chunks streamed up and down, the land's highest is this many chunks tall (heights/fun, heights are bytes:
+            // a new realm's WorldHeight, the land's highest is this many chunks tall (heights/fun, heights are bytes:
             //  past 255 blocks only more sky)
-            render_distance_y = (byte) atoi(args[++i]);
-            zox_logv("+ [vertical terrain] [%i]", render_distance_y)
+            world_height_default = (byte) atoi(args[++i]);
+            zox_logv("+ [vertical terrain] [%i]", world_height_default)
             zox_terrain_size_set_by_args();
         } else if (strcmp(args[i], "--large") == 0) {
             terrain_size_tiny = 0;
             terrain_lod_far = 12;
-            render_distance_y = 4;
-            zox_logv("+ [large terrain] [%ix%i]", terrain_lod_far, render_distance_y)
+            world_height_default = 4;
+            zox_logv("+ [large terrain] [%ix%i]", terrain_lod_far, world_height_default)
             zox_terrain_size_set_by_args();
         }
     }

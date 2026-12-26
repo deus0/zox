@@ -33,7 +33,7 @@ void cave_chunk_system(iter* it) {
                 spinlock* lock = zox_octree_lock(world, e);
                 zox_octree_lock_begin(lock);
                 cave_carve(voctree, depth->value, low, octree_size(terrain_depth - depth->value),
-                    cposition->value.y == -render_distance_y, &segments);
+                    cposition->value.y == -world_height(world, terrain), &segments);
                 zox_octree_lock_end(lock);
             }
             dispose_CaveSegments(&segments);

@@ -389,14 +389,14 @@ void zox_tst_perf_meshing_check(ecs* world) {
     // each lod with its neighbours at the same lod (most chunks: a ring of land at one lod), then the coarser lods
     //  beside neighbours drawn at full detail (where lods meet, every side here: the worst case)
     // a streamed world's chunks at each lod: columns in its circle (terrain_lod_far, int2_distance as the stream),
-    //  each render_distance_y * 2 + 1 chunks, their lod as the stream picks it (camera_distance_to_terrain_render_depth)
+    //  each world_height_default * 2 + 1 chunks, their lod as the stream picks it (camera_distance_to_terrain_render_depth)
     int lod_chunks[8] = { 0 };
     //  - the game's defaults (chunks3/set/lod.c: near 3, far 16), not the test's --tiny
     const byte far_lod = 16, near_lod = 3;
     for (int x = -far_lod; x <= far_lod; x++) for (int z = -far_lod; z <= far_lod; z++) {
         const int distance = int2_distance(int2_zero, (int2) { x, z });
         if (distance <= far_lod) {
-            lod_chunks[camera_distance_to_render_depth(distance, depth, near_lod, far_lod)] += render_distance_y * 2 + 1;
+            lod_chunks[camera_distance_to_render_depth(distance, depth, near_lod, far_lod)] += world_height_default * 2 + 1;
         }
     }
     double lod_grid_ms[8] = { 0 };

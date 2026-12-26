@@ -40,7 +40,7 @@ static int zox_tst_cave_seams(ecs* world, const CaveSegments* s, int2 low, int2 
         for (int cz = floor_div(from.z, 16); cz <= floor_div(to.z, 16); cz++) for (int i = 0; i < 4096; i++) {
             const int3 p = { cx * 16 + i % 16, cy * 16 + i / 16 % 16, cz * 16 + i / 256 };
             if (p.x < from.x || p.y < from.y || p.z < from.z || p.x > to.x || p.y > to.y || p.z > to.z ||
-                p.y <= -render_distance_y * 16) {
+                p.y <= -world_height_default * 16) {
                 continue;
             }
             const byte air = zox_tst_cave_open(world, p, zox_tst_cave_regions_count - 1);

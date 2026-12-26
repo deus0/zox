@@ -34,7 +34,7 @@ publication lets HUDs emit `ScreenReady`; render-texture creation still uses its
 
 | File | What | Written | Read |
 |---|---|---|---|
-| `realm.txt` | seed, name, seconds played, last played | a new realm, loading it, ending a game | the load menu, loading |
+| `realm.txt` | seed, name, seconds played, last played, time of day, height | a new realm, loading it, ending a game | the load menu, loading |
 | `blocks.txt` | each block index's persistent ID, a line each | after the realm's blocks generate | the same, to remap chunks |
 | `chunk_<x>_<y>_<z>.dat` | a chunk's voxels and block data | edited chunks, on save | the chunk streaming in |
 | `player.journal` | the player's character tree: place, seed, bed, stats, skills, quests, items, slots, portals | its changes, each save phase | a continued game |
@@ -50,6 +50,8 @@ seed 2105344050
 name Zokamel
 played 3600
 last 1763200000
+time 4321.50
+height 3
 ```
 
 - `played` adds the time since entering or loading the realm when a game ends (`realm_info_played`).

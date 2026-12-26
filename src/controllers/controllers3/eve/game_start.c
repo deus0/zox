@@ -14,10 +14,11 @@ void game_start_camera_at(
         position.y,
         terrain_chunk_length,
         terrain_scale);
-    if (!(chunk_position_y >= -render_distance_y && chunk_position_y <= render_distance_y)) {
+    const sbyte height = (sbyte) world_height(world, terrain);
+    if (!(chunk_position_y >= -height && chunk_position_y <= height)) {
         zox_logw("Player was out of Terrain Bounds on load");
         position.y = chunk_position_to_real_position1(
-            (render_distance_y - 1),
+            (height - 1),
             terrain_chunk_length,
             terrain_scale);
     }

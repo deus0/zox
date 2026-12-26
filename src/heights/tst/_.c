@@ -257,7 +257,7 @@ static byte zox_tst_land_heights_ready(ecs* world) {
         zox_tst_check(0, "the terrain has no heights");
         return 1;
     }
-    const int blocks = region_dividor * planned.terrain_length, sea = terrain_sea_height * render_distance_y;
+    const int blocks = region_dividor * planned.terrain_length, sea = terrain_sea_height * world_height_default;
     const int2 first = continent_first_region(int2_zero);
     int heights[32 * 32], differ = 0;
     for (byte pass = 0; pass < 2; pass++) {
@@ -301,6 +301,7 @@ static void zox_tst_land_heights_check(ecs* world) {
 
 #include "lakes.c"
 #include "land_lift.c"
+#include "world_height.c"
 
 void zox_tsts_heights(ecs* world) {
     (void) world;
@@ -315,5 +316,6 @@ void zox_tsts_heights(ecs* world) {
     zox_tst_add("landfill_ores", zox_tst_landfill_ores_ready, zox_tst_landfill_ores_check, 10);
     zox_tst_set_setup("landfill_ores", NULL, 1);
     zox_tst_add("land_lift", zox_tst_land_lift_ready, zox_tst_land_lift_check, 10);
+    zox_tst_add("world_height", zox_tst_world_height_ready, zox_tst_world_height_check, 10);
     zox_tst_set_setup("land_lift", NULL, 1);
 }

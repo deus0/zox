@@ -22,7 +22,7 @@ int zox_tst_unload_wait = 1;        // frames away, then back
 void zox_tst_stream_unload_setup() {
     zox_tst_world_setup();
     terrain_lod_far = 1;
-    render_distance_y = 1;
+    world_height_default = 1;
 }
 
 static inline entity zox_tst_unload_tunk_at(ecs* world, entity terrain, int2 position) {
@@ -201,13 +201,13 @@ void zox_tst_terrain_delete_setup() {
     zox_tst_renderer_setup();
     zox_tst_world_setup();
     terrain_lod_far = 1;
-    render_distance_y = 1;
+    world_height_default = 1;
 }
 
 void zox_tst_terrain_delete_large_setup() {
     zox_tst_world_setup();
     terrain_lod_far = 32;
-    render_distance_y = 3;
+    world_height_default = 3;
     zox_tst_tdelete_minimum = 512;
 }
 

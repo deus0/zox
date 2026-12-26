@@ -15,7 +15,7 @@ entity zox_tst_air_chunk(ecs* world) {
     }
     zox_tst_waiting = "the all air chunks to initialize";
     if (!zox_tst_air_found) {
-        const int3 center = { 0, render_distance_y, 0 };
+        const int3 center = { 0, world_height(world, terrain), 0 };
         zox_tst_air_found = spawn_chunk3_parent_chunk(world, prefab_chunk_terrain, terrain, center,
             zox_getv(terrain, NodeDepth));
         zox_setv(zox_tst_air_found, ChunkEntities, 0);

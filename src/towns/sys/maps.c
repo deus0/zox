@@ -253,7 +253,7 @@ void town_map_system(iter* it) {
         if (highways_count) {
             TerrainHeights th;
             const byte has_heights = terrain_heights_begin(world, terrain, &th);
-            const int sea = terrain_sea_height * render_distance_y;
+            const int sea = terrain_sea_height * world_height(world, terrain);
             int3 segments[highway_ends_max_tunk];
             for (int j = 0; j < highways_count; j++) {
                 segments[j] = (int3) { highway_ends[j].x, has_heights ? highway_ground(&th, sea, highway_ends[j]) : -1, highway_ends[j].y };

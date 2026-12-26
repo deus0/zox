@@ -20,8 +20,9 @@ static void zox_tst_lake_bowls_check(ecs* world) {
             dip == terrain_lake_dip(&lake, (int2) { 100, 100 - i }), "[%i] from its centre it isn't as deep each way", i);
         last = dip;
     }
-    TerrainHeights heights = { .seed = 666 }, others = { .seed = 667 };
-    const int cell = zox_lake_cell;
+    const float scale = terrain_world_scale(world_height_default);
+    TerrainHeights heights = { .seed = 666, .climate.scale = scale }, others = { .seed = 667, .climate.scale = scale };
+    const int cell = terrain_lake_cell(&heights);
     int lakes = 0, outside = 0, unlike = 0, moved = 0;
     for (int y = -20; y < 20; y++) for (int x = -20; x < 20; x++) {
         const int2 low = { x * cell, y * cell }, high = { low.x + cell - 1, low.y + cell - 1 };

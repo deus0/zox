@@ -45,9 +45,7 @@ void zox_tst_level_terrain() {
     zox_flatlands = 1;
     if (terrain_size_tiny || !zox_settings_is_from_args("Far RD")) {
         terrain_lod_far = 1;
-    }
-    if (terrain_size_tiny || !zox_settings_is_from_args("Vertical RD")) {
-        render_distance_y = 1;
+        world_height_default = 1;
     }
     zox_terrain_size_set_by_args();
 }

@@ -52,7 +52,7 @@ static inline void zox_tst_frames_label(char* label, int size) {
     const char* build = "release";
 #endif
     snprintf(label, size, "[%s] far [%i] vertical [%i] meshing [%s] build [%s]",
-        render_backend == zox_render_backend_vulkan ? "vulkan" : "opengl", terrain_lod_far, render_distance_y,
+        render_backend == zox_render_backend_vulkan ? "vulkan" : "opengl", terrain_lod_far, world_height_default,
         zox_chunks3_gpu_meshing ? "gpu" : "cpu", build);
 }
 

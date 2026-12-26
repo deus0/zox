@@ -50,7 +50,7 @@ static inline void xr_lower_graphics_defaults(ecs* world) {
     character_spawn_rate_max = 3;
     terrain_lod_near = 2;
     terrain_lod_far = xr_terrain_far;
-    render_distance_y = 2;
+    world_height_default = 2;
     zox_grass_animation = 0;
 }
 

@@ -5,14 +5,14 @@ uint zox_stream_end_near = 0;       // of these near chunks (the load ui's Chunk
 
 // chunks streaming keeps within terrain_lod_near, a circle of columns (int2_distance, like terrain_stream_system)
 //  - used to be the full square, its 4 corners never spawn, so Loading never ended for some positions
-static inline uint get_stream_near_chunks_count() {
+static inline uint get_stream_near_chunks_count(byte height) {
     uint columns = 0;
     for (int x = -terrain_lod_near; x <= terrain_lod_near; x++) {
         for (int z = -terrain_lod_near; z <= terrain_lod_near; z++) {
             columns += int2_distance(int2_zero, (int2) { x, z }) <= terrain_lod_near;
         }
     }
-    return columns * (2 * render_distance_y + 1);
+    return columns * (2 * height + 1);
 }
 
 // A state checker for stream loading
@@ -87,7 +87,7 @@ void stream_end_system(iter* it) {
                 meshes_loading);
         }
         zox_stream_end_loaded = chunks_loaded;
-        const uint near_count = get_stream_near_chunks_count();
+        const uint near_count = get_stream_near_chunks_count(world_height(world, e));
         zox_stream_end_loaded = chunks_loaded;
         zox_stream_end_near = near_count;
         snprintf(zox_stream_end_status, sizeof(zox_stream_end_status),

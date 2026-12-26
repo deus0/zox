@@ -108,6 +108,9 @@ entity load_save_realm(ecs* world, entity game, const char* path) {
     const entity realm = spawn_realm(world, game, info.seed);
     zox_set_ptr(realm, FolderPath, path_copy);
     zox_setv(realm, ClockTime, info.time);     // its time of day where it was left
+    if (info.height) {
+        zox_setv(realm, WorldHeight, info.height);
+    }
     return realm;
 }
 

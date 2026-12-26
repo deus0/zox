@@ -35,7 +35,6 @@ void town_walls_system(iter* it) {
     zox_sys_out(GenerateCounter);
     zox_sys_out(VoxelNode);
     zox_sys_out(BlockDatas);
-    const int sea = terrain_sea_height * render_distance_y;
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(NodeDepth, depth);
@@ -48,6 +47,7 @@ void town_walls_system(iter* it) {
             continue;
         }
         entity terrain = zox_get_parent(world, e);
+        const int sea = terrain_sea_height * world_height(world, terrain);
         entity realm = zox_get_parent(world, terrain);
 #ifdef zox_safety_checks
         if (!zox_valid(realm)) {

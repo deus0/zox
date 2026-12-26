@@ -37,7 +37,6 @@ void dungeons_spawn_system(iter* it) {
     zox_sys_in(BlockPosition2);
     zox_sys_in(BlockSize2);
     zox_sys_out(GenerateCounter);
-    const int sea = terrain_sea_height * render_distance_y;
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(Seed, seed);
@@ -52,7 +51,9 @@ void dungeons_spawn_system(iter* it) {
         // the ground over each dungeon, if the terrain has heights (a bare terrain has none: no shaft, floor at 0)
         TerrainHeights th;
         const byte has_heights = terrain_heights_begin(world, terrain, &th);
-        const int bottom = zox_has(terrain, NodeDepth) ? -render_distance_y * octree_size(zox_getv(terrain, NodeDepth)) + 2 : INT_MIN / 2;
+        const byte height = world_height(world, terrain);
+        const int sea = terrain_sea_height * height;
+        const int bottom = zox_has(terrain, NodeDepth) ? -height * octree_size(zox_getv(terrain, NodeDepth)) + 2 : INT_MIN / 2;
         // the region's placement zones (mountains, towns, earlier dungeons), each dungeon a rect apart from them
         RegionZones zones;
         region_zones_find(world, e, &zones);

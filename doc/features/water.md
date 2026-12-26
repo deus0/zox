@@ -29,7 +29,7 @@ How water works now: the block, how it's drawn, the sea and lakes, swimming, the
 
 ## The sea
 
-- Ground below `terrain_sea_height` (6, times `render_distance_y`: 18) is under water up to it
+- Ground below `terrain_sea_height` (6, times its realm's height, 18 at 3) is under water up to it
   (src/heights/sys/landfill.c). The land is mostly 17 to 30 high, so about a tenth is under it; sand reaches 21 for
   its shores. Vegetation never grows under 21.
 

@@ -73,7 +73,7 @@ On boards without desktop GL (i.e. the Mali boards), the game falls back to ES b
 | `--greedy_meshing` / `--no_greedy_meshing` | vox models' faces merged where they draw the same (on by default), the Video setting "Greedy Meshing", [chunks3.md](../modules/chunks3.md) | terrain |
 | `--near <n>` | terrain high-detail radius (1–8, capped by far distance); smaller values reduce near octree and meshing work | terrain |
 | `--far <n>` | terrain stream distance n (height as set) | terrain |
-| `--vertical <n>` | terrain stream height n: the land scales with it (n / 4: taller, hills and lakes wider, the sea with them), heights are bytes (255 at most) | terrain |
+| `--vertical <n>` | a new realm's height n ([World height](../modules/realms.md#world-height)): the land scales with it (n / 4: taller, hills and lakes wider, the sea with them), heights are bytes (255 at most) | terrain |
 | `--freeroam` | free camera, not attached to the player character | [games](../../src/games/dat/rules.c) |
 | `--nonpc` `--nonpcs` | no npcs spawn | [characters](../../src/characters/set/_.c) |
 | `--noblockvoxes` `--nominivoxes` | no block voxes (minivoxes) | [models](../../src/models/fun/_.c) |

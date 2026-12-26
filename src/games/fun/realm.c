@@ -9,6 +9,7 @@ entity spawn_realm(
     snprintf(name, sizeof(name), "realm_%lld", (long long) seed);
     zox_set_persistent_name(world, e, name);
     zox_setv(e, Seed, seed);
+    zox_setv(e, WorldHeight, world_height_default);
 #ifdef zox_tests
     // a test on a random world that fails runs again on it: zox_tst_seed=<seed> bash bsh/tst.sh <name>
     zox_log("[tst] world seed [%lld]", (long long) seed);

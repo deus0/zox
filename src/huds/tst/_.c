@@ -31,6 +31,7 @@
 #include "split_screen.c"
 #include "coop_fixture.c"
 #include "realm_name.c"
+#include "realm_height.c"
 
 #include "terminal.c"
 #include "terminal_wheel.c"
@@ -65,6 +66,9 @@ void zox_tsts_huds(ecs* world) {
     zox_tst_add("realm_name_input", zox_tst_realm_name_input_ready, zox_tst_realm_name_input_check, 60);
     zox_tst_set_args("realm_name_input", "--window 640x360");    // its layout needs the room
     zox_tst_huds_set_app("realm_name_input");
+    zox_tst_add("realm_height", zox_tst_realm_height_ready, zox_tst_realm_height_check, 30);
+    zox_tst_set_args("realm_height", "--window 640x360");
+    zox_tst_huds_set_app("realm_height");
 #ifndef zox_module_universe
     // a game's level, two players: the full app's
     zox_tst_add("split_screen", zox_tst_split_screen_ready, zox_tst_split_screen_check, 180);

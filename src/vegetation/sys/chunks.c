@@ -2,8 +2,6 @@
 //  starts generating: the observer below), after its landfill and caves (its query's !GenerateLandfill, !GenerateCaves)
 void vegetation_chunk3_system(iter* it) {
     zox_sys_on_begin();
-    short grass_height = terrain_grass_height * render_distance_y;
-    short stone_height = terrain_stone_height * render_distance_y;
     byte max_process = 0; // 16;
     byte max_veggie_height = 16;    // max tree height / veggies
     zox_sys_world();
@@ -27,6 +25,9 @@ void vegetation_chunk3_system(iter* it) {
             continue;
         }
         entity terrain = zox_get_parent(world, e);
+        const byte tall = world_height(world, terrain);
+        const short grass_height = terrain_grass_height * tall;
+        const short stone_height = terrain_stone_height * tall;
         entity realm = zox_get_parent(world, terrain);
 #ifdef zox_safety_checks
         if (!zox_valid(realm)) {

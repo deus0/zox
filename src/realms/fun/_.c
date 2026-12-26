@@ -13,3 +13,19 @@ void realm_generate_start(ecs* world, entity realm) {
     }
     zox_add(realm, Generating);
 }
+
+// a realm's WorldHeight; one without (none, or a test's bare one) is as a new realm's
+static inline byte realm_world_height(ecs* world, entity realm) {
+    return zox_valid(realm) && zox_has(realm, WorldHeight) ? zox_getv(realm, WorldHeight) : world_height_default;
+}
+
+// a terrain's, its realm's
+static inline byte world_height(ecs* world, entity terrain) {
+    return realm_world_height(world, zox_valid(terrain) ? zox_get_parent(world, terrain) : 0);
+}
+
+// the land's scale: its heights, hills' spread, biomes and lakes grow with its world's height, the sea with them
+//  (heights/sys/landfill.c), so a taller world feels the same, bigger; 1 at 4
+static inline float terrain_world_scale(byte height) {
+    return height / 4.0f;
+}

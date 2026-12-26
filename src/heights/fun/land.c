@@ -6,18 +6,18 @@ typedef struct {
     byte made;
 } TerrainLand;          // the 4 cells last read, a tunk's columns are all between the same
 
-// blocks up or down by a LandMap's height, at terrain_world_scale 1. The noise is about 23 high, 3 over the sea
+// blocks up or down by a LandMap's height, at a scale of 1 (terrain_world_scale). The noise is about 23 high, 3 over the sea
 static const byte terrain_lift_lands[] = { 0, 64, 86, 104, 130, 170, 255 };
 static const float terrain_lift_blocks[] = { -18, -14, -7, 2, 4, 11, 21 };
 #define terrain_land_open_sea 88    // under this no ground comes near the surface: no roads or towns
 
-static inline float terrain_land_lift(float land) {
+static inline float terrain_land_lift(float land, float scale) {
     byte i = 1;
     while (i < sizeof(terrain_lift_lands) - 1 && land > terrain_lift_lands[i]) {
         i++;
     }
     const float t = (land - terrain_lift_lands[i - 1]) / (terrain_lift_lands[i] - terrain_lift_lands[i - 1]);
-    return float_lerp(terrain_lift_blocks[i - 1], terrain_lift_blocks[i], t) * terrain_world_scale();
+    return float_lerp(terrain_lift_blocks[i - 1], terrain_lift_blocks[i], t) * scale;
 }
 
 static inline float terrain_land_at(ecs* world, entity terrain, lint seed, TerrainLand* cells, int region_blocks, int2 column) {

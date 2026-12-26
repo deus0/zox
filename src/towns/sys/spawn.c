@@ -68,7 +68,7 @@ void region_towns_system(iter* it) {
         const TownsPlan* plan = &towns_plans[settled];
         const byte first = settled >= settled_town || (settled == settled_wild && !seed_range(seed->value + seed_shift, 0, town_lone_chance));
         const byte spawn_count = first + seed_range(seed->value, plan->villages.x, plan->villages.y);
-        const int sea = terrain_sea_height * render_distance_y;
+        const int sea = terrain_sea_height * world_height(world, terrain);
         // its city's or town's portal, a village's if there was no room for that: the other end counts on one here
         byte portal_due = settled >= settled_town && has_heights && !zox_disable_homes;
         for (int j = 0; j < spawn_count; j++) {

@@ -10,7 +10,7 @@ uint debug_label_lods(
     index += snprintf(buffer + index, size - index, " - vox near [%i]\n", vox_lod_near);
     index += snprintf(buffer + index, size - index, " - terrain near [%i]\n", terrain_lod_near);
     index += snprintf(buffer + index, size - index, " - terrain far [%i]]\n", terrain_lod_far);
-    index += snprintf(buffer + index, size - index, " - terrain vertical [%i]\n", render_distance_y);
+    index += snprintf(buffer + index, size - index, " - world height [%i]\n", world_height(world, local_terrain));
     index += snprintf(buffer + index, size - index, " - npcs [%i]\n", count_entities_npc(world));
     return index;
 }

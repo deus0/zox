@@ -9,14 +9,14 @@
  *  A game in a room, on networking's rooms:
  *
  *      - a hosting player's room opens once its game plays (NetHosting), named as its realm, in its realm
- *      - each peer joining is sent the realm's seed (zox_packet_realm, reliable)
+ *      - each peer joining is sent the realm's seed and height (zox_packet_realm, reliable)
  *      - a client's game loads that realm, not saved (it has no folder)
  *      - the game's end leaves the room (a host closes it)
  *
  *  Off with zox_disable_net.
  */
 zox_tag(NetRealmSent);      // a peer the host sent its realm to
-byte zox_packet_realm = 0;  // reliable [type][seq][realm seed 8]
+byte zox_packet_realm = 0;  // reliable [type][seq][realm seed 8] [its height]
 
 // the realm a player's game is in, 0 if none
 static inline entity net_player_realm(ecs* world, entity player) {
@@ -49,6 +49,7 @@ void net_realm_send_system(iter* it) {
             }
             PacketWriter w = packet_writer_reliable(zox_packet_realm);
             packet_write_lint(&w, zox_getv(realm, Seed));
+            packet_write_byte(&w, realm_world_height(world, realm));
             net_send_reliable(socket->value, reliables, sequence, zox_getv(peers[j], TargetNetAddress),
                 zox_getv(peers[j], TargetNetPort), &w);
             zox_add(peers[j], NetRealmSent);
@@ -70,6 +71,7 @@ void net_join_game_event(ecs* world, entity net_player) {
         return;
     }
     const entity realm = spawn_realm(world, game, zox_getv(net_player, Seed));
+    zox_setv(realm, WorldHeight, zox_getv(net_player, WorldHeight));
     zox_set_parent(world, net_player, realm);   // its peers, and what stands for them, go with the realm
     zox_setv(game, GameStateTarget, zox_game_load_start);
 }
@@ -101,10 +103,12 @@ void net_realm_receive_system(iter* it) {
             packet_read_byte(&r);
             packet_read_ushort(&r);
             const lint seed = packet_read_lint(&r);
-            if (!r.ok || zox_has(e, Seed)) {
+            const byte height = packet_read_byte(&r);
+            if (!r.ok || height < world_height_min || zox_has(e, Seed)) {
                 continue;   // broken, or had already
             }
             zox_setv(e, Seed, seed);
+            zox_setv(e, WorldHeight, height);
             zox_logv("[net] the room's realm seed [%lld]", (long long) seed);
             if (zox_valid(zox_get_link(world, e, NetLink))) {
                 delay_event(world, &net_join_game_event, e, 0);

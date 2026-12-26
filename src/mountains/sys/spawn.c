@@ -39,7 +39,7 @@ void region_mountain_system(iter* it) {
         region_zones_find(world, e, &zones);
         // the region's lakes too, so no mountain fills one (tst lakes)
         region_zones_add_lakes(world, terrain, block_position->value, block_size->value, &zones);
-        const int top = render_distance_y * th.terrain_length - 1;
+        const int top = world_height(world, terrain) * th.terrain_length - 1;
         for (byte j = 0; j < count; j++) {
             int2 position;
             byte radius;

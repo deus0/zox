@@ -214,7 +214,7 @@ vignette. It goes back when the camera comes out.
 **Test:** src/controllers/tst/underwater.c, test name `underwater`. Use the camera only setup of tst `sea_level`
 (src/controllers/tst/water.c, `zox_tst_sea_level_ready`): a realm of its own, one viewport camera.
 - Put the camera at the nearest open water's middle, 1 block under the sea (`terrain_sea_height` times
-  `render_distance_y`, minus 1, times the block scale). Wait for its land to stream (as sea_level does).
+  its realm's height (`world_height`), minus 1, times the block scale). Wait for its land to stream (as sea_level does).
 - Checks: the camera has `CameraUnderwater`; its `FogColor` is the water fog; after 0.5 seconds its
   `CameraVignette` is over 1.8.
 - Take a screenshot (`tst/underwater.bmp`, as sea_level does), then move the camera 3 blocks over the sea: after

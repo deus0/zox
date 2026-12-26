@@ -247,7 +247,7 @@ static FILE* maps_plan_table(const char* name, const char* columns) {
 void maps_plan_write(ecs* world, entity terrain, byte* image, int side) {
     const int blocks = maps_dump_region_blocks(world, terrain);
     MapsPlan p = { .world = world, .terrain = terrain, .image = image, .side = side, .low = int2_single(-blocks), .scale = 1,
-        .sea = terrain_sea_height * render_distance_y, .top = render_distance_y * octree_size(zox_getv(terrain, NodeDepth)) - 1 };
+        .sea = terrain_sea_height * world_height(world, terrain), .top = world_height(world, terrain) * octree_size(zox_getv(terrain, NodeDepth)) - 1 };
     FILE* zones = maps_plan_table("zones", maps_plan_zones_columns);
     FILE* caves = maps_plan_table("caves", maps_plan_caves_columns);
     FILE* nodes = maps_plan_table("nodes", maps_plan_nodes_columns);

@@ -18,7 +18,7 @@ static entity zox_tst_cc_chunk(ecs* world, int x, byte depth, byte loaded) {
     zox_add(e, TerrainChunk);
     zox_set_parent(world, e, zox_tst_cc_terrain);
     zox_setv(e, NodeDepth, depth);
-    zox_setv(e, ChunkPosition, ((int3) { x, -render_distance_y, 0 }));
+    zox_setv(e, ChunkPosition, ((int3) { x, -world_height_default, 0 }));
     initialize_voxel_lock(world, e);
     zox_add(e, VoxelNode);
     octree_create(zox_getm(e, VoxelNode), sizeof(VoxelNode), 1);
@@ -50,7 +50,7 @@ static int zox_tst_cc_wrong(ecs* world, entity chunk, const CaveSegments* segmen
 
 static byte zox_tst_cave_carve_ready(ecs* world) {
     if (!zox_tst_cc_terrain) {
-        const float y = -render_distance_y * 16;
+        const float y = -world_height_default * 16;
         zox_tst_cc_terrain = zox_new();
         zox_setv(zox_tst_cc_terrain, NodeDepth, 4);
         zox_tst_cc_region = zox_new();

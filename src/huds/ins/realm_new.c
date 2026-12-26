@@ -21,7 +21,7 @@ void enter_new_realm(ecs *world, entity player, const char* name) {
     zox_set(game, GameStateTarget, { zox_game_load_start });
     // zox_logv("game_path [%s]", game_path);
     // zox_log("confirm new realm [%s] [%lu]", game_name, seed);
-    RealmInfo info = { .seed = (uint) seed, .last = (int64_t) time(NULL) };
+    RealmInfo info = { .seed = (uint) seed, .last = (int64_t) time(NULL), .height = zox_getv(realm, WorldHeight) };
     if (name && name[0]) {
         snprintf(info.name, sizeof(info.name), "%s", name);
     } else {
@@ -88,8 +88,10 @@ void on_confirmed_new_realm(ecs *world, ClickEventData event) {
     }
     // a different seed typed: its realm made again with it, entered once it's linked
     if (zox_valid(realm) && seed != (uint) zox_getv(realm, Seed)) {
+        const byte height = zox_getv(realm, WorldHeight);
         zox_delete(realm);
-        spawn_realm(world, game, seed);
+        const entity again = spawn_realm(world, game, seed);
+        zox_setv(again, WorldHeight, height);
         delay_event(world, &delay_enter_named_realm, player, 0.01);
         return;
     }
@@ -140,6 +142,25 @@ void on_cancelled_new_realm(ecs *world, ClickEventData event) {
         game_name);
 }
 
+#define new_realm_height_label "World Height [%i]"
+
+// its slider sets the realm the menu is for: its land isn't made till it's entered
+void on_slide_new_realm_height(ecs* world, const SlideEventData* data) {
+    const entity game = zox_get_link(world, data->player, GameLink);
+    const entity realm = zox_valid(game) ? zox_get_link(world, game, RealmLink) : 0;
+    const entity text = zox_get_child_by_id(world, zox_get_parent(world, data->dragged), zox_id(Text));
+    const byte height = (byte) roundf(data->value);
+    if (!zox_valid(realm) || !zox_valid(text) || zox_getv(realm, WorldHeight) == height) {
+        return;
+    }
+    zox_setv(realm, WorldHeight, height);
+    char label[32];
+    snprintf(label, sizeof(label), new_realm_height_label, height);
+    set_zext(zox_getm(text, TextData), label);
+    zox_add(text, Refresh);
+}
+
+// tabs: Realm, its name (one from its seed to start) and its seed, typed or randomised; World, how its land's made
 entity spawn_menu_new_realm(
     ecs *world,
     entity player)
@@ -152,14 +173,13 @@ entity spawn_menu_new_realm(
     const lint seed = zox_getv(realm, Seed);
     const byte header_font_size = zox_huds_header_font_size * ui_scale;
     const byte list_font_size = zox_huds_element_font_size * ui_scale;
-    // half the usual gap: its six rows fit a small screen (enter scrolled out of view at 460 pixels)
+    // half the usual gap: its rows fit a small screen (enter scrolled out of view at 460 pixels)
     const byte2 padding = byte2_single(zox_huds_list_padding * ui_scale / 2);
-    // its name (one from its seed to start) and its seed, typed or randomised; the window fits its list
     char name[realm_name_length];
     realm_default_name((uint) seed, name, sizeof(name));
     char seed_text[16];
     snprintf(seed_text, sizeof(seed_text), "%u", (uint) seed);
-    SpawnListElement elements[] = {
+    SpawnListElement realm_elements[] = {
         { .type = list_element_type_label, .text = "Name" },
         { .type = list_element_type_input, .text = name },
         { .type = list_element_type_label, .text = "Seed" },
@@ -167,25 +187,25 @@ entity spawn_menu_new_realm(
         { .type = list_element_type_button, .text = "Randomise", .on_click = { &on_randomise_new_realm_seed } },
         { .type = list_element_type_button, .text = "Enter", .on_click = { &on_confirmed_new_realm } },
     };
-    const int elements_count = sizeof(elements) / sizeof(elements[0]);
-    entity e = spawn_window_list(
-        world,
-        prefab_window,
-        player,
-        "Where",
-        header_font_size,
-        list_font_size,
-        (ClickEvent) { &on_cancelled_new_realm },
-        1,
-        0,
-        0,
-        zox_alignment_centre,
-        zox_huds_window_anchor,
-        padding,
-        NULL,
-        elements,
-        elements_count,
-        elements_count).x;
+    // the slider's end is --vertical's if that's past it
+    const byte height = zox_getv(realm, WorldHeight);
+    char height_label[32];
+    snprintf(height_label, sizeof(height_label), new_realm_height_label, height);
+    SpawnListElement world_elements[] = {
+        { .type = list_element_type_slider, .text = height_label, .value = height,
+            .value_bounds = { world_height_min, int_max(world_height_max, height) }, .on_slide = { &on_slide_new_realm_height },
+            .tooltip = "How tall its land is, its hills and seas grow with it" },
+        { .type = list_element_type_button, .text = "Enter", .on_click = { &on_confirmed_new_realm } },
+    };
+    const char* names[] = { "Realm", "World" };
+    SpawnListElement* tabs[] = { realm_elements, world_elements };
+    const byte counts[] = { sizeof(realm_elements) / sizeof(realm_elements[0]), sizeof(world_elements) / sizeof(world_elements[0]) };
+    const entity e = spawn_window_tabs(world, prefab_window, zox_get_link(world, player, CanvasLink), "Where", header_font_size,
+        list_font_size, (ClickEvent) { &on_cancelled_new_realm }, zox_alignment_centre, zox_huds_window_anchor, padding,
+        2, names, tabs, counts, counts[0], 0, (ClickEvent) { NULL }, NULL).x;
+    if (!e) {
+        return 0;
+    }
     zox_add(e, MenuNewRealm);
     zox_setv(e, Seed, seed);    // the seed it shows: a game can preview its realm's look by it
     return e;

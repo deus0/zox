@@ -1,6 +1,6 @@
 // tst: vegetation_chunks, a tunk's vegetation drawn into its chunks stacked vertically (vegetation_chunk3_system)
 //  - one real realm (a biome with its vegetation blocks), terrain, tunk and 2 chunks, no world generation or player:
-//      the tunk's maps set by hand, columns between the grass and stone heights (render_distance_y 1)
+//      the tunk's maps set by hand, columns between the grass and stone heights (world_height_default 1)
 //  - a tree low enough to cross the chunk above: wood every trunk height (get_tree_height), from whichever chunk, leaves
 //      over its top, no soil under it
 //  - weeds: soil at the ground, grass on it; flowers: a flower on it; dirt, and a column under the grass height: nothing
@@ -36,7 +36,7 @@ static byte zox_tst_vc_at(ecs* world, int x, int y, int z) {
 }
 
 static void zox_tst_vc_spawn(ecs* world) {
-    render_distance_y = 1;
+    world_height_default = 1;
     const entity realm = zox_tst_blocks_manager(world);
     const entity biome = zox_ins(world, prefab_biome);
     zox_set_parent(world, biome, realm);

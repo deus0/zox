@@ -120,7 +120,7 @@ entity zox_tst_tables_streamer = 0;
 void zox_tst_tables_stream_setup() {
     zox_tst_world_setup();
     terrain_lod_far = 1;
-    render_distance_y = 1;
+    world_height_default = 1;
 }
 
 byte zox_tst_tables_stream_ready(ecs* world) {
@@ -131,7 +131,6 @@ byte zox_tst_tables_stream_ready(ecs* world) {
     const float chunk = octree_size(zox_getv(terrain, NodeDepth)) * zox_getv(terrain, BlockScale);
     if (!zox_valid(zox_tst_tables_streamer)) {
         terrain_lod_far = 1;
-        render_distance_y = 1;
         zox_tst_tables_streamer = spawn_streamer(world, prefab_streamer, terrain,
             (float3) { chunk * 0.5f, chunk, chunk * 0.5f });
         zox_setv(zox_tst_tables_streamer, StreamerLevel, stream_level_tunk);

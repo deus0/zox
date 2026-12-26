@@ -10,7 +10,7 @@ static void zox_tst_disabled_setup() {
     zox_tst_world_setup();
     zox_lighting = 0;
     terrain_lod_far = 1;
-    render_distance_y = 1;
+    world_height_default = 1;
     zox_flatlands = 1;
 }
 
