@@ -1,4 +1,3 @@
-byte using_sdl_gamecontrollers = 1;
 int2 static_mouse_wheel;
 #include "wrp/_.c"
 #include "dat/_.c"

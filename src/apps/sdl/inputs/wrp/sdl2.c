@@ -1,7 +1,3 @@
-void zox_sdl_joystick_close(SDL_Joystick *joystick) {
-    SDL_JoystickClose(joystick);
-}
-
 const char* zox_sdl_gamepad_name(SDL_GameController* ptr) {
     return SDL_GameControllerName(ptr);
 }

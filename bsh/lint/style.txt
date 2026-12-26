@@ -128,9 +128,8 @@ globals src/apps/fun/power.c 2
 globals src/apps/pre/_.c 1
 globals src/apps/sdl/_.c 1
 globals src/apps/sdl/fun/opengl.c 1
-globals src/apps/sdl/inputs/_.c 2
+globals src/apps/sdl/inputs/_.c 1
 globals src/apps/sdl/inputs/dat/settings.c 1
-globals src/apps/sdl/inputs/fun/gamepad.c 4
 globals src/apps/sdl/inputs/sys/touchscreen.c 2
 globals src/apps/sdl/sys/events.c 1
 globals src/apps/sdl/wrp/audio.c 3
