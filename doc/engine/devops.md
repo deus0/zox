@@ -142,8 +142,10 @@ from the other.
   or flecs script change rebuilds them. The `libs` job makes them once before the modules' jobs, only modules with tests
   that draw take SDL
 - android: android_prepare.sh downloads the sdk, ndk and gradle into and/ (cached until bsh/android/prepare.sh changes), android.sh signs the apk
-	- with your key once it's saved as github secrets: bash bsh/android/keys.sh --github (needs gh, github-cli)
-		- android_keys.sh makes the key once in ~/.config/zox_keys (android.sh calls it too), back those files up:
+	- with your key once it's saved as the host's secrets: `bash bsh/android/keys.sh --github --codeberg`, any games named first
+	  (`all` is every key there is), `--check` only says which are saved, `--github=owner/repo` another repo: a game's own takes the
+	  names without its suffix. It needs gh or fj logged in, how is at the script's top
+		- it makes a key once in ~/.config/zox_keys (a signed build calls it too), back those files up:
 		  a lost key means installed apks can't be updated, only reinstalled
 	- without the secrets each run makes a new key: the apk installs, but uninstall the old one before updating
 - android.sh patches SDL's android-project (copied to and/<game>/) for each build:
