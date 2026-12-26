@@ -49,6 +49,7 @@ void import_skills(ecs* world) {
     zox_tsts_skill_pounce(world);
     zox_tsts_debuff_refresh();
     zox_tsts_dots();
+    zox_tsts_pounce_touch();
     zox_tst_add("burn_death", zox_tst_burn_death_ready, zox_tst_burn_death_check, 60);
     zox_tst_set_manual("burn_death");
     zox_tst_set_setup("burn_death", zox_tst_world_setup, 1);

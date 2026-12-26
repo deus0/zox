@@ -7,6 +7,7 @@
 //      coward's target is 4 away, level, away from its attacker
 #include "look_around.c"
 #include "step.c"
+#include "pounce_aim.c"
 #include "play_dead.c"
 #include "summon.c"
 #include "home.c"
@@ -106,6 +107,8 @@ void zox_tsts_ai() {
     zox_tst_set_setup("npc_look_around", NULL, 1);
     zox_tst_add("npc_step", zox_tst_maths_ready, zox_tst_step_check, 10);
     zox_tst_set_setup("npc_step", NULL, 1);
+    zox_tst_add("npc_pounce_aim", zox_tst_maths_ready, zox_tst_pounce_aim_check, 10);
+    zox_tst_set_setup("npc_pounce_aim", NULL, 1);
     zox_tst_add("npc_route", zox_tst_route_ready, zox_tst_route_check, 10);
     zox_tst_set_setup("npc_route", NULL, 1);
     zox_tst_add("npc_behaviours", zox_tst_npc_behaviours_ready, zox_tst_npc_behaviours_check, 10);

@@ -133,7 +133,7 @@ void tentacle_system(iter* it) {
         const uint count = zox_get_children_by_id(world, e, bits, tentacle_bits, zox_id(Particle3D));
         // out and held, not hit yet: its particles touching its attacker hit them
         const entity target = zox_get_link(world, e, AttackerLink);
-        const byte hits = !zox_has(e, SkillHit) && t >= tentacle_windup && !back && zox_valid(target) &&
+        const byte hits = !zox_get_link(world, e, SkillHit) && t >= tentacle_windup && !back && zox_valid(target) &&
             zox_has(target, Character3) && !zox_has(target, Dead);
         const float3 target_centre = hits ? zox_getv(target, Position3D) : float3_zero;
         const float3 target_bounds = hits ? zox_getv(target, Bounds3D) : float3_zero;
@@ -166,10 +166,10 @@ void tentacle_system(iter* it) {
             touched |= hits && tentacle_touches(p, target_centre, target_bounds);
         }
         if (touched) {
-            zox_add(e, SkillHit);
+            zox_link(world, e, SkillHit, target);
             const float damage = get_skill_damage(world, skill->value, e,
                 zox_getv(skill->value, SkillDamage), zox_getv(skill->value, SkillDamageMax));
-            damage_character(world, e, target, skill->value, damage, float3_normalize(along));
+            skill_hit_character(world, skill->value, e, target, damage, float3_normalize(along));
         }
         if (t >= tentacle_time) {
             skill_using_end(world, e);

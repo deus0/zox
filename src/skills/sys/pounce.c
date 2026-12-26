@@ -1,11 +1,10 @@
 // a pounce (fun/pounce.c, a melee SkillUsing): it squashes down, springs at what it aims at (RaycastAim, else ahead) stretched up, hits
-//  the first character its ray finds close in the air (melee_hit, once), and is round again as it lands
+//  the first character it touches in the air (pounce_touch), once, and is round again as it lands
 //  - by its speed stat (character_speed): a slow one (a low level slime) squashes longer, a tell, and leaps slower
 #define pounce_crouch 0.3           // seconds squashing down
 #define pounce_air 0.7              // seconds in the air at most
 #define pounce_leap 5.0f            // its speed at its target
 #define pounce_jump 4.5f            // its speed up
-#define pounce_hit_reach 0.6f       // its ray to its target's side, its hit lands
 
 void pounce_system(iter* it) {
     zox_sys_on_begin();
@@ -49,15 +48,19 @@ void pounce_system(iter* it) {
             const float3 leap = { ahead.x * pounce_leap * speed, pounce_jump, ahead.z * pounce_leap * speed };
             physics3_kick(world, e, float3_sub(leap, float3_scale(velocity->value, physics3_body_step(world, e).keep)));
             zox_add(e, SkillReleased);
+            zox_set(e, OverlapEvent, { pounce_touch });
             continue;
         }
         // in the air: stretched up, easing back round
         const float k = float_min((t - crouch) / pounce_air, 1);
         scale->value = (float3) { 1 - 0.15f * (1 - k), 1 + 0.3f * (1 - k), 1 - 0.15f * (1 - k) };
-        const RaycastVoxelData* ray = raycast_of(world, e);
-        if (!zox_has(e, SkillHit) && ray && ray->result == rayhit_character && ray->distance <= pounce_hit_reach) {
-            melee_hit(world, skill->value, e);
-            zox_add(e, SkillHit);
+        // it listens (OverlapEvent) till it has hit
+        const entity hit = zox_has(e, OverlapEvent) && !zox_has(e, Dead) ? zox_get_link(world, e, SkillHit) : 0;
+        if (zox_valid(hit)) {
+            const float damage = get_skill_damage(world, skill->value, e,
+                zox_getv(skill->value, SkillDamage), zox_getv(skill->value, SkillDamageMax));
+            skill_hit_character(world, skill->value, e, hit, damage, float3_normalize(float3_sub(zox_getv(hit, Position3D), position->value)));
+            zox_remove(e, OverlapEvent);
         }
         if (k >= 1 || (grounded->value && t > crouch + 0.2f)) {
             skill_using_end(world, e);

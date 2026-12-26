@@ -132,7 +132,7 @@ void melee_hit(ecs* world, entity e, entity user) {
         damage_max->value);
     // Hitting NPC
     if (zox_has(hit, Character3)) {
-        if (!damage_character(world, user, hit, e, skill_damage, raycast->normal)) {
+        if (!skill_hit_character(world, e, user, hit, skill_damage, raycast->normal)) {
             return;
         }
     }

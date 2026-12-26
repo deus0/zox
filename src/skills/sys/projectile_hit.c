@@ -23,8 +23,7 @@ static void projectile_damage_character(ecs* world, entity projectile, entity hi
     }
     const entity user = zox_get_link(world, projectile, ProjectileUser);
     const entity skill = zox_get_link(world, projectile, ProjectileSkill);
-    damage_character(world, user, hit, skill, zox_getv(projectile, Damage), normal);
-    skill_on_hit(world, skill, user, hit);
+    skill_hit_character(world, skill, user, hit, zox_getv(projectile, Damage), normal);
 }
 
 void projectile_hit_system(iter* it) {

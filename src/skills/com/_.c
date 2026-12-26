@@ -29,7 +29,7 @@ zox_tag(OnHitLinks);         // skill -> its realm's debuffs it puts on who it h
 zoxc_entity(SkillUsing);     // a user's skill in progress over time (a pounce, a tentacle), one at a time
 zoxc_double(SkillUsedAt);    // its start
 zox_tag(SkillReleased);      // a skill in use let go (a pounce leapt)
-zox_tag(SkillHit);           // a skill in use tried its hit, once
+zox_tag(SkillHit);           // a skill in use -> who it hit, once
 zoxc_float3(SkillTarget);
 zox_tag(PlayDead);           // a skill: its user plays dead (pre/play_dead.c)
 zox_tag(PlayingDead);        // a character playing dead: a state of its own (not Sleeping, Dead), its add and remove the
@@ -65,7 +65,7 @@ void zox_components_skills(ecs* world) {
     zoxd_entity(SkillUsing);
     zoxd_double(SkillUsedAt);
     zoxd_tag(SkillReleased);
-    zoxd_tag(SkillHit);
+    zoxd_nf_link(SkillHit);
     zoxd_float3(SkillTarget);
     zoxd_byte(SkillActive);
     zoxd_tag(PlayDead);

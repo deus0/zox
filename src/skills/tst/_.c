@@ -11,4 +11,5 @@
 #include "damage_resolution.c"
 #include "dots.c"
 #include "pounce.c"
+#include "pounce_touch.c"
 #endif

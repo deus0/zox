@@ -1,6 +1,7 @@
 // an attacking npc moves into its skill's reach of its threat and aims at it (RaycastAim): its turning lags a moving
 //  player, its punches missed them (tst npc_attacks)
-//  - melee: after a swing it steps back and to a side till near its next (AttackAt), then lunges in, a beat to dodge in
+//  - melee: after a swing it steps back and to a side till near its next (AttackAt), then lunges in, a beat to dodge in.
+//    Not while its skill's still on: backing off, a pounce steered past whoever it leapt at (tst npc_pounce_aim)
 //  - ranged (a reach with a min): it stops in its reach (MoveToBuffer), facing its threat, too close it picks punch
 #define npc_attack_lunge 0.5            // seconds before its next swing it comes in
 #define npc_attack_step_back 2.0f       // how far it backs off
@@ -41,7 +42,7 @@ void attack_system(iter* it) {
         if (reach.x > 0) {
             buffer->value = 0.5f * (reach.x + reach.y);
             target->value = threat;
-        } else if (now->value < attack_at->value - npc_attack_lunge) {
+        } else if (now->value < attack_at->value - npc_attack_lunge && !zox_has(e, SkillUsing)) {
             buffer->value = default_npc_follow_distance;
             // back and to its side (each npc its own, by its id), it circles as it backs off
             float3 away = float3_sub(position->value, threat);

@@ -207,7 +207,7 @@ byte zox_tst_slime_pounce_ready(ecs* world) {
         const RaycastVoxelData* ray = raycast_of(world, e);
         zox_log("[tst] slime pounce miss: distance [%.3f], velocity [%.2f %.2f %.2f], using [%i] released [%i] hit [%i], ray [%i] at [%.3f], target [%s], player [%i], melee hits [%u]",
             float3_distance(position, player), velocity.x, velocity.y, velocity.z, zox_has(e, SkillUsing),
-            zox_has(e, SkillReleased), zox_has(e, SkillHit), ray ? ray->result : 0, ray ? ray->distance : 0,
+            zox_has(e, SkillReleased), zox_valid(zox_get_link(world, e, SkillHit)), ray ? ray->result : 0, ray ? ray->distance : 0,
             ray && zox_valid(ray->chunk) ? zox_getn(ray->chunk) : "none",
             ray && ray->chunk == zox_tst_player_character(world), zox_melee_hits - zox_tst_monsters_hits_from);
     }

@@ -14,8 +14,19 @@ static inline void skill_using_end(ecs* world, entity user) {
     zox_remove(user, SkillUsing);
     zox_remove(user, SkillUsedAt);
     zox_remove(user, SkillReleased);
-    zox_remove(user, SkillHit);
+    zox_remove(user, OverlapEvent);      // cut short in the air (caught in a ball) too
+    zox_unlink_all(world, user, SkillHit);
     zox_remove(user, SkillTarget);
+}
+
+// in the air it touches a character it can hurt: that's who it hits (sys/pounce.c). It only says who, on a worker (OverlapEvent)
+byte pounce_touch(ecs* world, entity e, entity other) {
+    if (zox_has(other, Character3) && !zox_has(other, Dead) && !combat_allies(world, e, other) &&
+        !zox_valid(zox_get_link(world, e, SkillHit)))
+    {
+        zox_link(world, e, SkillHit, other);
+    }
+    return 0;
 }
 
 // a melee user without a skeleton (a slime) pounces, not swings: it squashes, springs at its aim and hits what it

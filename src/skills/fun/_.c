@@ -1,6 +1,6 @@
 #include "label.c"
 #include "damage.c"
 #include "cost.c"
-#include "pounce.c"
 #include "on_hit.c"
+#include "pounce.c"
 #include "projectile.c"

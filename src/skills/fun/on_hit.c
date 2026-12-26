@@ -52,3 +52,12 @@ void skill_on_hit(ecs* world, entity skill, entity user, entity target) {
         }
     }
 }
+
+// a skill hits a character, however it got there: its damage, then what it puts on who it hits. 0 for one it can't hurt
+byte skill_hit_character(ecs* world, entity skill, entity user, entity hit, float damage, float3 way) {
+    if (!damage_character(world, user, hit, skill, damage, way)) {
+        return 0;
+    }
+    skill_on_hit(world, skill, user, hit);
+    return 1;
+}
