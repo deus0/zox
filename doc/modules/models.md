@@ -262,7 +262,13 @@ additional pass did not change the results.
 ## Poly models
 `src/models/poly`: triangles from a seed, no voxels, each face its own colour for the lit material. `spawn_rock_mesh` makes a boulder that
 fills a box (`rock_generate`, pure: a ball of 80 faces, its corners pushed in, its sides cut flat); the same seed is the same rock.
-Tst: `rock_shape`.
+
+`spawn_tree_mesh` stands a tree on its foot's middle, by a seed and a `tree_form`: its kind, height, crown and trunk radius, how far up
+its leaves start and its two colours. `tree_form_new(kind, height)` gives a kind's usual one, any of it changed after. `tree_generate`
+(pure, up to 504 triangles) builds it of closed pieces pushed into each other: a five ring trunk that leans and bows, up to four branches,
+then leaves by kind (`tree_fir` tiers of cones, `tree_broad` a ball on the trunk and each branch, `tree_tall` one long ball), and last
+fits it to its height and crown. The mesh is the entity's own, gone with it, as a rock's; one draw each. Tst: `rock_shape`, `tree_shape`.
+Pictures: `bash bsh/tool.sh view_trees`.
 
 ## Scaling and writes
 

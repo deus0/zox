@@ -51,9 +51,3 @@ static void zox_tst_rock_check(ecs* world) {
         zox_tst_check(memcmp(rock.points, other.points, sizeof(rock.points)), "rocks [%i] and the next are the same", seed);
     }
 }
-
-static void zox_tsts_poly_models(void) {
-    zox_tst_add("rock_shape", zox_tst_rock_ready, zox_tst_rock_check, 10);
-    zox_tst_set_manual("rock_shape");
-    zox_tst_set_setup("rock_shape", NULL, 1);
-}
