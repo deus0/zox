@@ -23,20 +23,14 @@ void set_camera_free(
     zox_add(e, CanRoam);
 }
 
-void attach_camera_to_character(
-    ecs *world,
-    entity e,
-    entity character)
-{
+// a camera seated on a character, seeing as it does: a player's on its own, or on any npc's (the main menu's). On its
+//  middle till its body's built, then on its head, over every rebuild (place_camera_head_system). It lets go before the
+//  character's deleted (camera_detach), or it goes with it
+void seat_camera_on_character(ecs* world, entity e, entity character) {
     if (zox_has(e, CanRoam)) {
         zox_remove(e, CanRoam);
     }
-    if (!zox_valid(character)) {
-        zox_loge("Invalid Character [attach_camera_to_character]");
-        return;
-    }
-    float3 euler = (float3) { 0, 180, 0 };
-    // Initial Linking
+    const float3 euler = { 0, 180, 0 };
     zox_link(world, e, CharacterLink, character);
     zox_link(world, e, CameraTarget, character);
     zox_link(world, character, CameraLink, e);
@@ -46,9 +40,8 @@ void attach_camera_to_character(
     zox_setv(e, Euler, euler);
     zox_setv(e, LocalRotation3D,
         quaternion_from_euler(float3_scale(euler, degreesToRadians)));
-    // set_camera_locked(world, e, character);
     // TODO: Add CameraDirty to Character for headbone adjustment system
-    entity skeleton = get_skeleton(world, character);
+    const entity skeleton = get_skeleton(world, character);
     if (zox_valid(skeleton)) {
         zox_add(skeleton, SkeletonDirty);
         if (zox_has(skeleton, LookHeld)) {
@@ -56,10 +49,23 @@ void attach_camera_to_character(
             zox_remove(skeleton, LookHeldEye);
         }
     }
+    zox_set_parent(world, e, character);
+}
+
+// a player's camera back on its character, the mouse its look
+void attach_camera_to_character(
+    ecs *world,
+    entity e,
+    entity character)
+{
+    if (!zox_valid(character)) {
+        zox_loge("Invalid Character [attach_camera_to_character]");
+        return;
+    }
+    seat_camera_on_character(world, e, character);
     if (local_mouse) {
         zox_setv(local_mouse, MouseLock, 1);
     }
-    zox_set_parent(world, e, character);
 }
 
 void free_roam_toggle_system(iter* it) {

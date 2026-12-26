@@ -10,6 +10,10 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-26 [engine] an engine module is built alone and loaded into the headless program that is running, any but core ([tool](../engine/tools.md#reload-a-module-tried-in-a-running-program))
 - 2026-12-26 [engine] a new build of a module whose components changed is refused as it loads ([plan](../plans/dynamic_modules.md) step 3, test library_refused)
 - 2026-12-26 [engine] a module is loaded again while the program runs, its world kept, on linux x64 ([how](../engine/modules.md#loaded-again-while-it-runs), test library_swap)
+- 2026-12-26 [menu] the menu's halls are seen from a humanoid's own head as it walks and looks around (`seat_camera_on_character`, any character's)
+- 2026-12-26 [ai] npcs look around with no one to look at (tst npc_look_around), and hop at solid blocks alone, not at every plant and bone in their way (tst npc_step)
+- 2026-12-26 [lights] blocks' light falls quick by its lamp then slow into the dark, bent as it's drawn
+- 2026-12-26 [particles] a torch's fire is a hot core, redder tongues, sparks and smoke
 - 2026-12-26 [nodes] a node's settings are input pins, on and off ones too, set down as the pattern ([nodes.md](../patterns/nodes.md#a-nodes-settings-are-input-pins))
 - 2026-12-26 [blocks] vines trail over walls, floor and ceiling and hang down, their stems going on round corners from block to block (`BlockClinging`, [how](../modules/vodes.md#one-of-a-kind-up-close), test creepers)
 - 2026-12-26 [models] bones, decay and toss nodes: bones grown in a body part, a percent of its flesh rotted off, what's left dropped on the floor. Their settings are input pins ([nodes.md](../modules/nodes.md), test model_decay)

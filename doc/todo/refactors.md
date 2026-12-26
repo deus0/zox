@@ -122,6 +122,13 @@ is next, 50 at a time). Smallest first, an item is open only while live code sti
   - each one moved is checked to fail with its code broken; statbars_hide failed on the stats fixture
   - tests that span modules sit where the build order lets them, a tst module last in the build: mirror_hat (now in
     gam/zoxel/tst/actions), vodes/doors/tst/door_sky.c and door_light.c use terrain/tst/glow_relight.c's room helpers
+- Attached without being owned (agreed 2026-12-26, after the merges' second round): an `AttachLink` to what it's on and an
+  `Attached` tag, in transforms3
+	- one system once its target is placed: `set_position_rotation_scale_recursive` from the target's pose, so its
+	  `LocalPosition3D` and `LocalRotation3D` are its place on it as a child's are
+	- for a player's camera, the menu's and any npc watched. `camera_detach` and its three callers go, and the commented
+	  `shadow_position_system` (sys/shadow.c) it replaces
+	- its micro test: at its target's pose the same frame, still there once its target is deleted
 - Thread safety (doc/engine/thread_safety.md, tst pipeline_syncs):
 	- 12 merges a game's frame (systems.md Audit). The pals' journals could be off till a slot changes (`DataDirty`), one less
 	- `head_steady_system` walks heads, its skeleton's worker leans and turns the chest it reads in the same phase: walk it by
