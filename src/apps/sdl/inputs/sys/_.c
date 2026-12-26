@@ -3,6 +3,7 @@
 #include "keyboard.c"
 #include "touchscreen.c"
 #include "controller.c"
+#include "rumble.c"
 
 void zox_systems_sdl_inputs(ecs* world) {
     zox_system_1(
@@ -39,4 +40,5 @@ void zox_systems_sdl_inputs(ecs* world) {
         [out] inputs.DeviceHasInput,
         [none] inputs.Gamepad
     );
+    zox_observer(gamepad_rumble_event, EcsOnSet, [in] inputs.Rumble, [in] SdlGameController);
 }

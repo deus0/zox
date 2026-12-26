@@ -5,3 +5,4 @@
 #include "zevice.c"
 #include "device.c"
 #include "actions.c"
+#include "rumble.c"

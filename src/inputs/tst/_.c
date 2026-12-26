@@ -1,6 +1,7 @@
 #include "keyboard.c"
 #include "actions.c"
 #include "click_state.c"
+#include "rumble.c"
 
 static byte zox_tst_touch_finger_id_ready(ecs* world) {
     return zox_alive(prefab_finger);
@@ -24,5 +25,6 @@ void zox_tsts_inputs(ecs* world) {
     zox_tst_add("keyboard_events", zox_tst_keyboard_events_ready, zox_tst_keyboard_events_check, 10);
     zox_tst_add("button_click_state", zox_tst_button_click_state_ready, zox_tst_button_click_state_check, 10);
     zox_tst_set_setup("button_click_state", NULL, 1);
+    zox_tst_add("player_rumble", zox_tst_player_rumble_ready, zox_tst_player_rumble_check, 10);
     zox_tst_add("touch_finger_id", zox_tst_touch_finger_id_ready, zox_tst_touch_finger_id_check, 10);
 }

@@ -40,6 +40,12 @@ zox_tag(DeviceLink);       // links to a device, i.e. from its zevices
 zox_tag(ZeviceLink);       // links to a zevice, i.e. a pointer
 zox_tag(VirtualZeviceLink);
 zox_tag(GamepadLink);      // a player's gamepad, the one it switched to gamepad with (more can join as players)
+typedef struct {
+    float low, high;        // its slow, heavy motor and its fast, light one, 0 to 1
+    float seconds;
+} Rumble;                  // a gamepad's last shake (fun/rumble.c)
+zoxc_custom(Rumble);
+zox_tag(SettingVibration);
 #include "keyboard.c"
 #include "actions.c"
 
@@ -85,5 +91,7 @@ void zox_components_inputs(ecs *world) {
     zoxd_nf_link(ZeviceLink);
     zoxd_nf_link(VirtualZeviceLink);
     zoxd_nf_link(GamepadLink);
+    zoxd(Rumble);
+    zoxd_tag(SettingVibration);
     zox_components_input_actions(world);
 }

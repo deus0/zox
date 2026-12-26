@@ -97,6 +97,7 @@ Rendering, XR, cutscenes, sounds: features to do, by module. The near queue is i
   orbiting the hand otherwise. Polish the orbit and head/hand following with `transforms/motion` lerp/slerp rather than
   snapping or adding UI-specific rotation code. Follow-up design, separate from the current actionbar follow and XR minimap removal
 - XR body, what's left (xr/fun/body.c): confirm on a headset
+- XR controllers vibrate: a `Rumble` on one (inputs, `rumble_player`) sent as OpenXR haptics, a hand's own hit on that hand
 - XR scale: the voxel character is about 1m tall, the player's real arms and height aren't: controllers sit out of
   the character's arm reach (its arms point at them, straight). Scale the tracking space to the character (the
   world feels bigger), or the hands' offsets from the head by its arm length, or the character to the player

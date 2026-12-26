@@ -19,6 +19,14 @@
 - `action_data_ui` covers selection and paused hold transfers. `touch_actions` must enter the paused state before its hold
   fixture rather than expecting gameplay holds to move items.
 
+## Vibration
+
+- `rumble_player(world, player, rumble)` shakes a player's gamepad: only while it plays on one, with the Vibration setting on
+  (Inputs). A `Rumble` is how hard its slow and its fast motor run, 0 to 1, and for how long; one at a time, the last asked for.
+- It's set on the gamepad and SDL's observer runs its motors (`gamepad_rumble_event`). A headset's controllers don't yet.
+- What shakes it says so where it happens, its strength in its module's `set/`: hurt and hitting someone (combat), landing
+  (characters' jump), hitting and breaking a block (vodes).
+
 ## 3D pointing uses the shared UI caster
 
 `ui3_raycast_system` casts a tracked device at the nearest visible `Canvas3`, converts the hit to canvas pixels and sets

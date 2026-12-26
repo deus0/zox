@@ -20,6 +20,7 @@ zoxc_double(Jump);
 zoxc_double(JumpPressed);    // when a player last pressed jump, 0 once it's jumped (kept a moment: controllers3/sys/jump.c)
 zoxc_byte(FlyMode);
 
+#include "set/_.c"
 #include "sys/_.c"
 
 // TODO: Falling - FallSounds, FallDamage! Count Height

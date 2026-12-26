@@ -8,6 +8,11 @@ void zox_events_combat(ecs* world) {
         [none] combat.JustHit,
         [none] players.PlayerCharacter,
     );
+    zox_on_add(
+        hit_rumble_event,
+        [none] combat.JustHit,
+        [none] players.PlayerCharacter,
+    );
     zox_on_add(battle_over_event, [none] combat.BattleOver);
     // a character dies: it sounds its own death, not only its last hit's
     zox_on_add(death_sound_event, [none] core.Dead, [none] characters.Character);

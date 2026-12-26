@@ -43,6 +43,7 @@ byte zox_sdl_gamepad_is_open(SDL_JoystickID id) {
 #define zox_sdl_gamepad_open SDL_OpenGamepad
 #define zox_sdl_gamepad_close SDL_CloseGamepad
 #define zox_sdl_gamepad_connected SDL_GamepadConnected
+#define zox_sdl_gamepad_rumble SDL_RumbleGamepad
 
 uint sdl_get_touch_device_count() {
     int count = 0;

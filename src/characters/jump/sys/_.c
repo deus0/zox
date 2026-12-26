@@ -5,6 +5,7 @@
 #include "jump_begin.c"
 #include "jump_sound.c"
 #include "land_sound.c"
+#include "land_rumble.c"
 #include "footsteps.c"
 // zox_increment_system_with_reset(JumpState, zox_dirty_end);
 // zox_increment_system_with_reset(LandState, zox_dirty_end);
@@ -76,6 +77,12 @@ void zox_systems_jump(ecs* world) {
         zoxp_spawn,
         [in] jumps.LandState,
         [none] !jumps.SilentJumper
+    );
+    zox_system(
+        land_rumble_system,
+        zoxp_update,
+        [in] jumps.LandState,
+        [none] players.PlayerCharacter,
     );
     /*zox_system(
         can_jump_system,

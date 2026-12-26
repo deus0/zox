@@ -23,6 +23,7 @@ void zox_components_combat(ecs* world) {
     zoxd_double(BattleTime);
 }
 
+#include "set/_.c"
 #include "sta/_.c"
 #include "pre/_.c"
 #include "sys/_.c"

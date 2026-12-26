@@ -27,6 +27,7 @@ byte zox_is_gamepad(SDL_JoystickID index) {
 #define zox_sdl_gamepad_open SDL_GameControllerOpen
 #define zox_sdl_gamepad_close SDL_GameControllerClose
 #define zox_sdl_gamepad_connected SDL_GameControllerGetAttached
+#define zox_sdl_gamepad_rumble SDL_GameControllerRumble
 
 
 // SDL2

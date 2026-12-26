@@ -30,6 +30,7 @@ void combat_present_hit(ecs* world, entity hit, entity user, float damage, float
     const color popup_color = { 255, 0, 0, 255 };
     if (zox_valid(user)) {
         combat_on_hit(world, hit, user);
+        rumble_player(world, zox_get_link(world, user, PlayerLink), combat_rumble_hit);
     }
     zox_add(hit, JustHit);
     // hit sound

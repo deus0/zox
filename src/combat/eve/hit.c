@@ -16,6 +16,15 @@ void hit_camera_shake_event(iter* it) {
     }
 }
 
+// and its gamepad shakes
+void hit_rumble_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_e();
+        rumble_player(world, zox_get_link(world, e, PlayerLink), combat_rumble_hurt);
+    }
+}
+
 // Cleaner - removes the JustHit event tag after hit observers have run
 void hit_cleanup_event(iter* it) {
     zox_sys_world();
