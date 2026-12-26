@@ -11,26 +11,126 @@ a hit block's health and its cracks.
 - The cracks' data and textures: [textures/gen/crack.c](../../src/textures/gen/crack.c); a crack vox's frames:
   [models/fun/crack.c](../../src/models/fun/crack.c)
 
+## The parts
+
+| Part | What | Code, lines |
+|---|---|---|
+| [vodes3](../../src/vodes/vodes3) | block voxes spawned, lit, shown and let go; one of a kind up close; health, cracks, smashing, fire | 2370 |
+| [chests](../../src/vodes/chests) | the lid, its window, its loot | 610 |
+| [signs](../../src/vodes/signs) | words on a board or a side | 320 |
+| [beds](../../src/vodes/beds) | sleeping, waking, the respawn point | 310 |
+| [doors](../../src/vodes/doors) | opening, the swing about a hinge | 250 |
+| [activations](../../src/vodes/activations) | a right click on a block, by its kind | 90 |
+
+About 4,300 lines and 4,800 more of tests and tools (2026-12-26). `bash bsh/stats/module.sh vodes` counts it now.
+
 ## Block voxes
 
-A block with a model of its own (grass, a bed, a door) is drawn by an entity, not its chunk's mesh: its block's
-`BlockModel` isn't a cube, its `BlockMaterial` none, so the chunk meshes no faces for it.
+A block with a model of its own (grass, a bed, a door, vines) is drawn by an entity, not its chunk's mesh: its block's
+`BlockModel` isn't a cube, its `BlockMaterial` none, so the chunk meshes no faces for it. The voxel is still the truth: the
+entity only shows it, and nothing on it is saved.
 
-- Spawned by `vodes_spawn_system` while a game plays, for a chunk at full detail: `spawned_block_vox` makes one from
-  its block's `BlockPrefabLink`, a clone of its model (`spawn_block_vox`: `CloneVox`, `CloneVoxLink`, the clone in
-  `clone_vox_system`) or an instance (`spawn_block_vox_instanced`, `RendererInstance`)
-- Linked from its voxel's node (`link_node_VoxelNode`, the node's entity), a child of its chunk (non fragmenting),
-  its place in it `VoxelLocalPosition`
-- Lit like the terrain round it: `Brightness` (the sky's light) and `BlockBrightness` (blocks'), the brightest of
+### From a voxel to a picture
+
+1. **Can it?** `can_have_vodes_system` tags a chunk `CanVodes` while it's at full detail.
+2. **Spawn**: `vodes_spawn_system` walks the chunk's octree. Each voxel whose block has a `BlockPrefabLink` and no entity yet
+   gets one (`spawned_block_vox`). Two new chunks a frame, the rest wait; a chunk that changed goes at once.
+3. **Which model**: the block's `ModelLink` is a model, or a group of variants (`ModelGroup`): `block_vox_model` picks one
+   by the place, so it's the same one each time.
+4. **Which way**: from the voxel's block data ([blocks.md](blocks.md#blockdatas)). Furniture and doors face a direction,
+   a clinging block (`BlockClinging`: vines) turns its back to the side it holds.
+5. **Drawn**: it links its model's mesh at its level of detail (`InstanceLink`), and every one of the same mesh is one
+   instanced draw (`vox_instance_render_system`). `vodes_lod_system` sets a coarser mesh as the chunk gets further.
+6. **Changed or gone**: its voxel turned to air (`vodes_remove_system`), or its chunk past full detail
+   (`vodes_despawn_system`).
+
+What a block's prefab is decides what its entity is:
+
+| Prefab | Entity | For |
+|---|---|---|
+| `prefab_block_vox_instanced` (`RendererInstance`) | shares its model's meshes, drawn together | all of them |
+| `prefab_block_vox` (`BlockVox`) | a clone of its model with a mesh of its own (`CloneVox`, `clone_vox_system`) | none today: a crack vox is made so (`spawn_block_vox`) |
+| `WorldBlock` | no model, only an entity at the voxel | a dungeon's core |
+
+- **Linked** from its voxel's node (`link_node_VoxelNode`), a child of its chunk (non fragmenting), its place in it
+  `VoxelLocalPosition`, its block `BlockLink`
+- **Lit** like the terrain round it: `Brightness` (the sky's light) and `BlockBrightness` (blocks'), the brightest of
   its own voxel and its 6 sides (`set_block_vox_brightness`), again when its chunk's lights change
   (`block_vox_lights_system`, `relight_block_voxes`, its neighbours' too)
-- Gone once its chunk drops below full detail (`vodes_despawn_system`), or its voxel turns to air
-  (`vodes_remove_system`); nothing on it is saved
-- Faded in as it spawns (`MeshFade`, rendering's `mesh_fade_system`); streamed out it lets go of its voxel at once
+- **Faded** in as it spawns (`MeshFade`, rendering's `mesh_fade_system`); streamed out it lets go of its voxel at once
   and fades out under its chunk, deleted once hidden (`vode_fade_out`: `MeshFadeOut`, `DestroyInTime`). Loaded again
   first, the same one is linked again and fades back in from where it was (`vode_fade_back`); its chunk deleted (a
   teleport) takes it at once
+- **Animated** (`ModelAnimated`, a gravity cube): `vode_animate_system` shows the frame for the time, switched on or off by its
+  voxel's active bit
+- **Another module's part** (a door's hinge, a chest's lid) starts from an observer on `BlockSpawned`, there for one frame
 - The test level has none (`zox_tst_level_vodes`), the debug setting No Vodes turns them off
+
+### Its systems
+
+| System | Phase | Runs for |
+|---|---|---|
+| `can_have_vodes_system` | update | a chunk at a new level of detail (`ChunkLodDirty`) |
+| `vodes_spawn_system` | spawn, main thread | chunks with `CanVodes`, new or changed |
+| `vodes_remove_system` | octree write | a chunk changed (`VoxelNodePostDirty`) |
+| `vodes_despawn_system` | octree write | `DespawnVodes` |
+| `vodes_lod_system` | update | `UpdateVodesLod`, its distance changed |
+| `vodes_unique_system` | spawn, main thread | `UpdateVodesUnique`, two models a frame |
+| `vode_unique_show_system` | update | `UniqueModelNew`, once meshed |
+| `block_vox_lights_system` | update | a chunk's lights changed (`LightOctreeUpdate`) |
+| `vode_animate_system` | update | `ModelAnimated` |
+| `block_damage_queue_system` | spawn, main thread | hits waiting (`BlockDamageQueue`) |
+
+A chunk that nothing happens to costs a check of its tags.
+
+### What it costs
+
+Measured 2026-12-26 in release on the desktop's gpu, Vulkan, 1280x720:
+
+| What | Number |
+|---|---|
+| spawning 1,000 instanced ones of one mesh | 0.32 ms, 4,000 in 1.1 ms |
+| deleting 1,000 | 0.83 ms, 4,000 in 3 ms |
+| drawing them, the cpu's side | 0.06 ms for 1,000, 0.29 ms for 4,000 |
+| `vodes_spawn_system` in a played game | 0.01 to 0.02 ms a frame ([profile.md](../stats/profile.md)) |
+| the main menu's halls, 628 vines and bones each its own model | 360 fps average, 90 at its lowest low |
+
+- One mesh for many is one draw (1,024 instances a call); a model of its own is a mesh and a draw each
+- Vertices are what the gpu pays: 1,000 of an 8,480 triangle model take 6 ms, so a level of detail matters more than a count
+- Again: `bash bsh/tst.sh vox_instances_stress --gpu --vulkan --release`
+
+## A right click on one (activations)
+
+`block_activate_system` takes the block the ray is on, in reach, the frame `TriggerActionB` starts, and `block_use` does what
+its kind's tag says:
+
+| Tag | Does |
+|---|---|
+| `BlockDoor` | `door_toggle`: every part's active bit, its light let through or shut out, its vode swings |
+| `BlockBed` | `character_sleep` |
+| `BlockChest` | `chest_use` |
+| `BlockSign` `BlockSignMounted` | `sign_use`, its words changed |
+| `BlockGravity` | switched on or off, the field round it worked out again |
+
+It runs on a worker: block data is written under its chunk's lock, what spawns (a window, a sound) waits for the main thread
+behind a tag. A new kind of usable block is a tag, a line here and a module of its own.
+
+## Doors
+
+A door is a 1 x 2 x 1 block, its base and a filler over it. Open or shut is its bit in the chunk's `ActiveOctree`, saved, and
+terrain collisions skip an open one.
+
+- `door_on_spawned` keeps where it rests, its turn and its hinge, and has it already swung if it's open
+- `door_swing_system` eases `DoorSwing` to `DoorOpen` in 0.4 seconds, a quarter turn about the hinge. Mid swing it's wider than
+  its cell, so it's moved back into it (`door_into_cell`)
+- Open all the way it has no collider (`CollisionDisabled`)
+
+## Beds
+
+- `Sleeping` on a character (`on_sleeping`): it climbs on (`SleepMotion`), lies on its back with its head on the pillow and keeps still.
+  A player's eyes close and a window with "Wake" shows
+- `Waking` (the button, dying) stands it beside the bed, on ground with room for it if there's any
+- A bed is a player's respawn point (`HomePosition`), and it heals faster asleep
 
 ## Chests
 
@@ -164,13 +264,19 @@ A crack vox is lit as the terrain lights its block's faces, so it doesn't show b
 
 ## One of a kind up close
 
-A block with a `BlockUniqueGraph` (flowers, debris, vines: gam/zoxel/blocks/ins) is one of a kind up close, a shared shape
+A block with a `BlockUniqueGraph` (flowers, debris, vines, bones: gam/zoxel/blocks/ins) is one of a kind up close, a shared shape
 further off ([design](../design/blocks.md#variety), [sys/unique.c](../../src/vodes/vodes3/sys/unique.c)).
 
 - Within `vodes_unique_distance` chunks of the camera a vode gets a model of its own (`UniqueModelLink`, its child), its graph
   run on a seed from its place in the world: the same each time, nothing saved. Two are begun a frame
 - It shows the shared model until its own is meshed (`UniqueModelNew`), and again once it's further off, its own deleted
 - `BlockUniqueColor`: how much one's colours vary too. None on vines, which join from block to block in one colour
+- It has one mesh, its finest (`spawn_vox_lods_from`): it's only seen up close. An instance asking for a coarser one than its
+  model has gets the next finer (`get_model_lod_mesh`)
+- **Clinging ones join** (`BlockClinging`: vines): what's placed writes, in the voxel's block data, the side it holds and which
+  edges it goes on over ([block_joins.c](../../src/chunks/chunks3/fun/block_joins.c): `block_joins`, `set_block_joins`).
+  Its own model gets them as `ModelJoins`, so its stems cross an edge where its neighbour's do, along a wall, into an
+  inside corner or round an outside one. The shared shapes only join along one flat side
 - A chunk that has some is `VodesUnique`, one with some to change `UpdateVodesUnique`: as one spawns, its `RenderDistance`
   changes, or the setting does
 - Each is a mesh and a draw of its own. The instance renderer finds a mesh's command by its `InstanceCommand`, not a search,
@@ -208,6 +314,7 @@ lines fall away: set in gam/zoxel/blocks/ins), `BlockInvinsible`.
 | `texture_crack` | the textured faces: cracks bleed round edges, every pixel black on the last (no world) |
 | `block_break` | breaking blocks across a chunk seam, the faces left |
 | `vode_fade_out` | a block vox streamed out fades out let go of its voxel, turns back loaded again mid fade, is deleted once hidden, and goes at once with its chunk |
+| `block_joins` (chunks3) | what a clinging block holds and joins: beside it, up a wall, round a corner, over nothing; its data read back |
 | `vode_unique` | two side by side each their own shape, the shared one further off, the same as before once back, shared with the setting at 0 |
 | `chest_mask` | the chest's body and lid split its whole exactly at the lid's line, the latch's top on the lid (a lid cut low fails) |
 | `chest_lid` | its lid's hinge fixed as it swings, each way at two scales; shut at rest, open its front up and back (a lid off its pose fails) |

@@ -10,6 +10,25 @@ A node is a function with:
 Model and texture graphs run as stacks: the chain compiles to steps and the module's runner calls each kind's step
 function (models/sys/stack.c, textures/sys/draw.c), nothing added per run. Dialogue and quests run as processes (below).
 
+## A node's settings are input pins
+
+What a user may change on a node is an input pin, never a component the step reads off the node or the model. A pin holds its
+own value or is wired to a graph variable, so one graph serves many: a race's decay is one variable, not a graph each.
+
+```c
+// spawned: PinA, named, a byte of its own (models/ins/node.c)
+const entity decay = spawn_node_model_byte(world, zox_id(ModelDecayNode), "decay", 100);
+// its step reads it: the run's own, else the graph's variable, else the pin's
+const byte percent = model_byte_input(s, zox_id(PinA));
+```
+
+- A shared role where there is one (`PinColor`, `PinShape`), else `PinA`, `PinB`, `PinC` with a name (`spawn_node_input_named`)
+- On and off settings too, a byte pin of 0 or 1, not a tag on the node: the editor can switch it, and a graph compiles its pins to
+  steps once (`GraphStack`), so they cost a run nothing
+- Each kind has a default for the editor's create menu (`add_graph_node_kind`, `models/_.c`)
+- What the graph works out as it runs (the palette's range, its seed) is the run's (`ModelRun`), not a pin
+- Older model nodes still read `Count`, `NodeVoxel` and others as components: [being moved](../todo/refactors.md)
+
 ## Processes
 
 Use a graph when several runs share a blueprint. The graph owns nodes, pin wiring and default variables.

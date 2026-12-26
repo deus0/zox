@@ -9,6 +9,8 @@ the relevant change for `git show`. Check the old behavior and its tests before 
 | Register a callback with `add_to_InitializeEvent` | Observe `apps.App` and `core.Initialize` with `zox_on_add` |
 | Collect rows into a fixed array | Walk matching rows or collect with `zox_each_collect` before moving them |
 | Set a shared generation byte and scan for its value | Add the generic `Generate` tag (or a GenerateX tag where one entity has several generators) and query it with the entity's kind in the owning system |
+| `#ifdef zox_safety_checks` round `if (!zox_valid(e)) { zox_loge(...); continue; }` | `zox_assume(e, T);`, `zox_assume_value(e, T, 0);` or `zox_iter_assume(e, T);` ([components](../patterns/components.md)), swapped as a file is worked on, not in a sweep (2026-12-26) |
+| A model node's step reading its settings as components or tags of the node | Input pins ([nodes](../patterns/nodes.md#a-nodes-settings-are-input-pins)) |
 
 ## Entity reference components
 

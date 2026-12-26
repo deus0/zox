@@ -133,6 +133,13 @@ is next, 50 at a time). Smallest first, an item is open only while live code sti
 - A features.md listing every feature by module, and what's missing against other game engines
 - Node pins generic, later (decided 2026-12-22, not now): generic `PinA`, `PinB`, `PinC` (a node has a set number of
   pins and knows what each means) in place of the 25 role tags (~220 uses); the scatter and repeat nodes use them first
+- Model nodes' settings as input pins ([pattern](../patterns/nodes.md#a-nodes-settings-are-input-pins), started 2026-12-26 with bones,
+  decay and toss). Left, each read as a component of the node: `Count` (sprinkle, speckle, stripes, ramp, pebbles, roots, traces,
+  leds), `NodeVoxel` (fill, box, paint, sprinkle, stripes, traces, rune), `NodeThickness` (hollow), `NodeEdges` (creepers), `Brightness`
+  and `HueComplement` (tint), `NodeBulge` and `NodeBlocks` (block box), `NodeGlow`, `ColorHSV` and `NodeColors` (colors),
+  `ModelRatio` (size), `ColorMutation` (mutate). And of the model: `VRegions`, `VoxPebbles`, `RubbleHeight`, `RubbleCount`,
+  `VoxUniqueColors`, `VoxColorRange`. On and off tags become byte pins: `ShadeSorted`, `ShadeSecondary`, `HueComplement`, `SameXZ`,
+  `SameXY`, `EndCubeSize`
 
 ### Large (a week or more)
 
