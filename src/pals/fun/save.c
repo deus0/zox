@@ -125,7 +125,9 @@ static void pal_restore(ecs* world, entity pal, entity owner, entity realm, enti
     if (out) {
         zox_add(pal, PalCalled);        // out again once its owner's standing there (sys/journal.c)
     }
-    zox_add(pal, PalIconWanted);
+    if (zox_has(pal, PalSlot) && zox_getv(pal, PalSlot)) {
+        zox_add(pal, PalIconWanted);    // one in the box has no body to come, till it is looked at (pal_dress)
+    }
     pal_tree_enable(world, pal, 0);
 }
 

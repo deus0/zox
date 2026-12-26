@@ -70,6 +70,9 @@ void pals_slots_keep(ecs* world, entity owner) {
         if (slot != (zox_has(pal, PalSlot) ? zox_getv(pal, PalSlot) : 0)) {
             zox_setv(pal, PalSlot, slot);
             zox_add(pal, PalStored);
+            if (slot) {
+                zox_add(pal, PalIconWanted);    // one in the bar is dressed for it
+            }
         }
     }
     dispose_entity_array_d(pals);

@@ -29,7 +29,7 @@ the one before:
 | `zoxp_render` | drawing, main thread |
 | `zoxp_end` | time, presenting the frame (`zoxp_time`, `zoxp_render_end`), main thread: one run with `zoxp_render` |
 | `zoxp_cleanup` | removing states, destroying (`zoxp_reset`, `zoxp_remove`, `zoxp_destroy`, `zoxp_inputs_reset`) |
-| `zoxp_writable` | the frame's writable world steps (saves' identify and the player's journal when asked for, the pals'), immediate |
+| `zoxp_writable` | the frame's writable world steps (saves' identify, the player's journal and the pals' when asked for), immediate |
 | `zoxp_dbg_end` | debug, end of the frame |
 
 The aliases (`zoxp_state` is `zoxp_update` and so on) are names for what a system does, use them.
@@ -41,8 +41,8 @@ The aliases (`zoxp_state` is `zoxp_update` and so on) are names for what a syste
 
 ## Audit (2026-12-26)
 
-Active systems by phase in a game (`tst pipeline_syncs`), and the merges each ends with. 13 merges in tests, 12 in games
-(`zox_tst_system` is test only), one more with a headset, and one more on a frame that gives IDs or loads or saves the
+Active systems by phase in a game (`tst pipeline_syncs`), and the merges each ends with. 12 merges in tests, 11 in games
+(`zox_tst_system` is test only), one more with a headset, and one more on a frame that gives IDs, keeps a pal, or loads or saves the
 player's character.
 
 | Phase | Systems | Main thread | Merges | For |
@@ -59,14 +59,14 @@ player's character.
 | `zoxp_cameras` | 7 | 5 | 1 | view matrices, culling; its main thread systems start the render run |
 | `zoxp_render`, `zoxp_end` | 15 | all | 1 | drawing, time, present |
 | `zoxp_cleanup` | 39 | | 1 | resets, destroys |
-| `zoxp_writable` | 1 | `[!]` | 1 | the pals' journals; saves' identify and the player's journal are off till asked for |
+| `zoxp_writable` | 0 | `[!]` | | saves' identify, the player's journal and the pals' are off till asked for |
 | `zoxp_dbg_end` | 1 | `[!]` | 1 | tests |
 
 - Main thread systems are all in runs together, none between multi threaded ones (`lint_systems` clean).
-- What a merge is for, asked of each (17 to 13): culling works out its frustums itself, so it's threaded beside the cameras; an
+- What a merge is for, asked of each (17 to 12): culling works out its frustums itself, so it's threaded beside the cameras; an
   immediate system with nothing asked of it is off (a tag's observer turns it on, the same frame); a skeleton's worker
   poses its limbs and turns its bones. The two round the contacts were there by accident and are needed, so they're barriers now.
-- The pals' journals look at their slots a few times a second, so theirs stays.
+- The pals' journals are off till one is asked for or a slot takes or lets go of a pal (tst `pals_journal_frame`).
 - `zoxp_end` before `zoxp_cleanup`: render and end are one main thread run.
 - `zoxp_billboards` stays a barrier step: folded into `zoxp_matrices`, a billboard writes its subtree's matrices
   and the matrix systems must skip it; a `!ElementBillboard(self|up)` term in multi threaded systems crashed

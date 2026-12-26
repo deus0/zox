@@ -66,6 +66,17 @@ void zox_systems_pals(ecs* world) {
         [none] !pals.PalReleased);
     // writable, beside the other journals' (after its owner's character's own, controllers3)
     zox_system_immediate(pals_journal_system, zoxp_writable, 0);
+    zox_disable(zox_id(pals_journal_system));
+    // those put away are disabled
+    zox_observe_disabled(pals_journal_asked, EcsOnAdd, [none] pals.PalJournalBind);
+    zox_observe_disabled(pals_journal_asked, EcsOnAdd, [none] pals.PalStored);
+    zox_observe_disabled(pals_journal_asked, EcsOnAdd, [none] pals.PalIconWanted);
+    zox_observe_disabled(pals_journal_asked, EcsOnAdd, [none] pals.PalCalled);
+    zox_observe_disabled(pals_journal_asked, EcsOnAdd, [none] pals.PalDressing);
+    zox_observe_disabled(pals_journal_asked, EcsOnAdd, [none] pals.PalsUnload);
+    zox_on_add(pals_journal_asked, [none] (characters.CharacterLink, *), [none] players.Player);
+    zox_on_add(pal_held_asked, [none] (slots.DataLink, *));
+    zox_observer(pal_held_asked, EcsOnRemove, [none] (slots.DataLink, *));
     pals_settings_events(world);
     zox_system_1(zoxball_pose_system, zoxp_spawn,
         [in] pals.ZoxballOpen, [in] pals.ZoxballTilt, [out] pals.ZoxballGlow, [none] pals.Zoxball);

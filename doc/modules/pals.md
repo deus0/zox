@@ -119,6 +119,7 @@ A pal doesn't die: at no health it faints (stats `Faints`, `Fainted`) and goes i
 
 A pal's journal is `<realm>/pals/<player>/<its ID>.journal`, begun when it's owned (sys/journal.c, fun/save.c). It's the
 character's own save, no second record: its `ID`, its kind, `Seed`, stats, skills, items, `PalOrder` and `PalSummoned`.
+The journals' system is off till one is asked for, or a slot takes or lets go of a pal (tst `pals_journal_frame`).
 It's written as it's put away and when the game ends. Loaded, it's its player's again, and one that was out comes out.
 A realm's kinds are named by their name and seed, the same each session, so a journal finds its kind.
 Its body isn't saved: it's made again the first time it's out. What it wore it wears again, its stats counting it once.

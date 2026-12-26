@@ -130,7 +130,7 @@ is next, 50 at a time). Smallest first, an item is open only while live code sti
 	  `shadow_position_system` (sys/shadow.c) it replaces
 	- its micro test: at its target's pose the same frame, still there once its target is deleted
 - Thread safety (doc/engine/thread_safety.md, tst pipeline_syncs):
-	- 12 merges a game's frame (systems.md Audit). The pals' journals could be off till a slot changes (`DataDirty`), one less
+	- 11 merges a game's frame (systems.md Audit)
 	- `head_steady_system` walks heads, its skeleton's worker leans and turns the chest it reads in the same phase: walk it by
 	  skeleton as the limbs' ik
 	- stream_npcs segfaulted once in a full suite run (before the octree barrier), watch for it

@@ -52,6 +52,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-26 [settings] Near RD, Far RD, Lighting, Ambient Occlusion and Greedy Meshing change the world already there, before only land and models made after took them ([settings.md](../modules/settings.md#in-a-world-already-there), settings_live, render_distance)
 - 2026-12-26 [blocks] torches stand on the ground or lean from a wall with block light and flame particles, villages have them on their streets where towns have lamps ([torches.md](../features/torches.md), block_fire, street_lights)
 - 2026-12-26 [ui] Settings on the pause menu, below Resume and above Leave, for every player: the options open over it and closing them comes back (pause_settings)
+- 2026-12-27 [ecs] the pals' journals are off till asked for, 12 merges a frame in a game to 11 (pals_journal_frame, pipeline_syncs)
 - 2026-12-26 [ecs] pipeline_syncs passes, 17 merges a frame to 13 and none of them for a main thread system between threads: each merge asked what it is for. Culling is threaded, ids and the player's journal are worked on when asked for, a skeleton's worker poses its limbs and turns its bones, and loose bodies are solved between two barriers that say so (thread_safety.md)
 - 2026-12-26 [tests] the test level's realm makes one of each block and no instruments, not 900 textures and models
 - 2026-12-26 [bug] a body combining read its parts with no lock, a part written on another core crashed it (body_death on Codeberg, combine_locks)
