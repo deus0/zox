@@ -4,10 +4,8 @@
 //  - after each round it counts, leaving out ui (the main menu's labels are random) and what deletes
 //      itself (DestroyInTime debug lines, AnimationTarget menu fades):
 //      live entities, gpu buffers and textures, and the process's resident memory
-//  - the first rounds warm up (caches, pools, allocators, prefabs made on first use), the last must end where
-//      the one before it did:
-//      the same entities, buffers and textures, heap in use grown by less than zox_tst_end_game_heap_mb
-//      in one of the last two games at least
+//  - the first rounds warm up (caches, pools, allocators, prefabs made on first use); entities, buffers and textures that
+//      grew in both of the last two games fail, and heap in use grown by zox_tst_end_game_heap_mb in both
 //      (heap, not resident memory, which counts what allocators keep after freeing)
 //  - logs each round's counts while playing and after, to find what leaked
 //  - the screen fades out before the realm goes (it vanished first)
@@ -308,16 +306,16 @@ void zox_tst_end_game_check(ecs* world) {
     }
     const ZoxTstEndGameCounts warm = zox_tst_end_game_after[zox_tst_end_game_rounds - 2];
     const ZoxTstEndGameCounts last = zox_tst_end_game_after[zox_tst_end_game_rounds - 1];
-    zox_tst_check(last.entities <= warm.entities, "entities left after ending a game [%i], the game before [%i] (+%i)",
-        last.entities, warm.entities, last.entities - warm.entities);
-    // fewer left is the round before's late frees, not a leak
-    zox_tst_check(last.buffers <= warm.buffers, "gpu buffers left after ending a game [%i], the game before [%i]",
-        last.buffers, warm.buffers);
-    zox_tst_check(last.textures <= warm.textures, "gpu textures left after ending a game [%i], the game before [%i]",
-        last.textures, warm.textures);
-    // what a game leaves it leaves every time: one that grew alone is a cache or the round before's late frees
-    const float before = warm.heap_mb - zox_tst_end_game_after[zox_tst_end_game_rounds - 3].heap_mb;
-    const float grew = fminf(last.heap_mb - warm.heap_mb, before);
+    // what a game leaves it leaves every time: one that grew alone is a cache, the round before's late frees, or a menu
+    //  chunk's hidden spare mesh (chunk_mesh_prepare: made or not by the order its neighbours load, an entity and 6 buffers)
+    const ZoxTstEndGameCounts first = zox_tst_end_game_after[zox_tst_end_game_rounds - 3];
+    zox_tst_check(last.entities <= warm.entities || warm.entities <= first.entities, "entities left after ending each of two games [%i] [%i] [%i]",
+        first.entities, warm.entities, last.entities);
+    zox_tst_check(last.buffers <= warm.buffers || warm.buffers <= first.buffers, "gpu buffers left after ending each of two games [%i] [%i] [%i]",
+        first.buffers, warm.buffers, last.buffers);
+    zox_tst_check(last.textures <= warm.textures || warm.textures <= first.textures, "gpu textures left after ending each of two games [%i] [%i] [%i]",
+        first.textures, warm.textures, last.textures);
+    const float grew = fminf(last.heap_mb - warm.heap_mb, warm.heap_mb - first.heap_mb);
     zox_tst_check(grew < zox_tst_end_game_heap_mb, "heap grew [%.1fmb] or more in each of two games, over [%i]mb",
         grew, zox_tst_end_game_heap_mb);
     zox_log("[tst] [metric] end_game_cleanup a game left heap [%+.1fmb] resident [%+.1fmb]",
