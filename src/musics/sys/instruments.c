@@ -10,6 +10,9 @@ void instruments_realm_spawn_system(iter* it) {
         zox_sys_o(GenerateCounter, counter);
         generate_step_end(world, e, zox_id(GenerateInstruments), counter);
         if (!zox_disable_instruments) {
+            zox_each_child(world, e, zox_id(Instruments), old) {
+                zox_delete(old);        // it's generated again
+            }
             sound_instruments = spawn_instruments(world, e);
         }
     }

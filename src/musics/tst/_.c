@@ -589,6 +589,7 @@ void zox_tst_sound_balance_check(ecs* world) {
 #include "levels.c"
 #include "instruments.c"
 #include "crossfade.c"
+#include "music_realm_restart.c"
 
 void zox_tsts_musics(ecs* world) {
     zox_tst_add("music_timing", zox_tst_music_timing_ready, zox_tst_music_timing_check, 30);
@@ -611,6 +612,8 @@ void zox_tsts_musics(ecs* world) {
     zox_tst_set_setup("music_crossfade", NULL, 1);
     zox_tst_add("music_instruments", zox_tst_music_instruments_ready, zox_tst_music_instruments_check, 120);
     zox_tst_set_setup("music_instruments", NULL, 1);
+    zox_tst_add("music_realm_restart", zox_tst_music_realm_restart_ready, zox_tst_music_realm_restart_check, 10);
+    zox_tst_set_setup("music_realm_restart", NULL, 1);
     zox_tsts_sound_levels();
     zox_tst_add("sound_costs", zox_tst_sound_costs_ready, zox_tst_sound_costs_check, 120);
     zox_tst_set_setup("sound_costs", NULL, 1);

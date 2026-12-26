@@ -118,7 +118,7 @@ From playing the game: confirm, reproduce in a test, then fix. Fixed ones go to 
 - play test 2026-12-13 (zoxel, F1 then the editor):
 	- the hud's stat bars ("soul Lvl 1") draw over the editor menubar's open popup (New > Graph), though the popup's
 	  layer is 240 and theirs ~50; the popup is clickable, it just looks covered
-	- HUD text shows faintly through editor window bodies; step icons tiny at the graph's fitted zoom (0.5)
+	- step icons tiny at the graph's fitted zoom (0.5)
 - not reproduced, need how (2026-11-19, 11-20): the crack overlay missing in coop; the second player flying off
   the minimap crashed; a crash switching windows (tests coop_block_crack, coop_map_markers, navigator_inventory pass)
 
@@ -157,8 +157,8 @@ From playing the game: confirm, reproduce in a test, then fix. Fixed ones go to 
   passes on workers (src/lights/lights3); tst settings_live lights it afresh first
 - [lights] Smooth Lights off (a debug setting) stops new chunks showing: `build_smooth_lights_system` returns before their colours are
   marked done, so their meshes never upload (2026-12-26, read not run)
-- [realms] a realm generated again (the editor, tests) makes its stats and instruments a second time beside the old ones (skills and items not checked),
-  its sun and biomes don't: clear or keep them the same way (tst realm_restart, 2026-12-22). Only a test
+- [realms] a realm generated again (the editor, tests) makes its stats a second time beside the old ones (skills and items not checked),
+  its sun, biomes and instruments don't: clear or keep them the same way (tst realm_restart, 2026-12-22). Only a test
   does it: the game and the editor delete a realm and make a new one, so it can wait
 - [towns] the aesthetic_town tool (readme shots, bsh/tools/view_town.sh) stalls loading at "near loaded 38/153" (far 16,
   vertical 8, seeds 375758414 and 666); the same on 90790d94a, so from earlier work (found 2026-12-22)
