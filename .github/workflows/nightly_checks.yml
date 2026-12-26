@@ -1,0 +1,59 @@
+# the long whole game tests, too slow for a push: once a night on master when it has a commit of the last day (2026-12-27)
+#  - saves, two players, a game left and ended (bsh/tests/game_flows.sh)
+#   by hand: gh workflow run nightly_checks
+name: nightly_checks
+
+on:
+  schedule:
+    - cron: '17 17 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: nightly_checks
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.check.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: check
+        run: |
+          changed=true
+          if [[ "${{ github.event_name }}" == "schedule" && -z "$(git log -1 --since=25.hours --format=%h)" ]]; then
+            changed=false
+          fi
+          echo "changed=${changed}" >> "$GITHUB_OUTPUT"
+
+  game_flows:
+    needs: check
+    if: needs.check.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    container: ubuntu:24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - name: packages
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: bash bsh/devops/ci_packages.sh $(bash bsh/deps.sh --tests --vulkan)
+      - uses: ./.github/actions/libs
+        with:
+          sdl: linux_x64
+          build: 'yes'
+      - name: whole game flows
+        env:
+          SDL_AUDIODRIVER: dummy
+          zox_tst_timeout: 750
+        run: bash bsh/tests/game_flows.sh
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: game-flows-logs
+          path: |
+            tst/**/*_failed_*.log
+            tst/build.log
+          if-no-files-found: ignore
+          retention-days: 14

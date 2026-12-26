@@ -212,12 +212,12 @@ its own query (a filter, `zox_system_ctx`) needs a merge after its writer (`pipe
 `zox_tst_pipeline_ordered` pairs check them; `cull_frame` sees this one on bare chunks). Stand still too: `tst play_still` fails on any chunk beside the camera
 that stops drawing.
 
-## Run lint_builds before every push, 2026-12-21
+## Run lint_builds when a build changes, 2026-12-21
 
 `make run` broke twice in a day and nothing caught it: the profile's own systems used the `--timings` macros before
 their components were declared (only `make run` builds with `--timings`), and moving the scripts renamed a path inside
 a flecs patch's comment, so it no longer matched any `flecs.c` already patched. The test run skips `lint_builds`, so
-run it by hand before a push: `bash bsh/tst.sh lint_builds`. It checks `make run`'s flags (`--logs --timings`) and
+run it by hand when build flags, a build script or a flecs patch changed: `bash bsh/tst.sh lint_builds`. It checks `make run`'s flags (`--logs --timings`) and
 the flecs patches as well as each platform. A path rename never edits a patch's text: patches match code already applied.
 
 ## Reproduce the reported path before fixing or minimizing it, 2026-12-08

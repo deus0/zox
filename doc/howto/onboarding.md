@@ -284,8 +284,8 @@ The loop:
 5. Run the tests that cover the change and the modules it affects, in the open program as you go, `--fresh` once before the commit (section 7).
 6. Move the item to [done.md](../todo/done.md), then commit the task: its code, tests and docs in one commit.
 
-Before pushing, run `bash bsh/tst.sh lint_builds`. This also checks the `make run` timing flags and
-Flecs patch application. See [past build failures](mistakes.md#run-lint_builds-before-every-push-2026-12-21).
+When build flags, a build script or a flecs patch changed, run `bash bsh/tst.sh lint_builds`: `make run`'s timing flags and
+the flecs patches too. See [past build failures](mistakes.md#run-lint_builds-when-a-build-changes-2026-12-21).
 
 ## 9. Git
 
@@ -293,6 +293,11 @@ Flecs patch application. See [past build failures](mistakes.md#run-lint_builds-b
   per fix along the way (fold those into the task's commit before pushing). Short lower case messages (`fixed windows
   build errors`). Several people commit here: check `git status` and `git log` first, and only commit your own
   files, by path.
+- **Before a push** (2026-12-27): `bash bsh/tst.sh lint` (reads the source, 7 seconds) and the tests of what changed, no more.
+  The whole suites run in CI after it, the slowest every night: watch them, and fix what goes red.
+- **A mistake got through** (a red CI, a review, a play test): fix it, then make this page say it where it would have been
+  read in time, a line reworded over a line added, its story in [mistakes.md](mistakes.md). What the source shows, a lint
+  checks (`bsh/lint/`). Not one more slow check before a push.
 - **Commit messages:**
   - The header (first line) is one contained idea or task, not a list: usually under 5 words, lower case
     (`jumping into doors`, `gravity any direction`). No commas or "and" joining several changes: those go in the

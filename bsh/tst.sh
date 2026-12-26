@@ -56,7 +56,7 @@ case "${1:-}" in
 esac
 
 # --record: its videos need ffmpeg, asked for now, once, not after the test
-if [[ -z ${zox_tst_slot:-} && " $* " == *" --record "* && ! ${1:-all} =~ ^(all|list|stress|lint_.*)$ ]]; then
+if [[ -z ${zox_tst_slot:-} && " $* " == *" --record "* && ! ${1:-all} =~ ^(all|list|stress|lint.*)$ ]]; then
     source "$(dirname "${BASH_SOURCE[0]}")/shared/install_lib.sh"
     if ! zox_require_command ffmpeg "to make a recording an mp4" ffmpeg ffmpeg ffmpeg-free ffmpeg Gyan.FFmpeg ffmpeg; then
         echo "> no ffmpeg, the recording stays a gif"
@@ -65,14 +65,14 @@ if [[ -z ${zox_tst_slot:-} && " $* " == *" --record "* && ! ${1:-all} =~ ^(all|l
 fi
 
 # a few test runs at once on a machine, across worktrees (bsh/tests/slot.sh); the whole suite and speed tests alone
-if [[ -z ${zox_tst_slot:-} && ${1:-list} != list ]]; then
+if [[ -z ${zox_tst_slot:-} && ${1:-list} != list && ${1:-} != lint ]]; then
     slot=(bash "$(dirname "${BASH_SOURCE[0]}")/tests/slot.sh")
     [[ $1 == perf_* || $1 == stress || ( $1 == all && " $* " != *" --module "* ) ]] && slot+=(--alone)
     exec "${slot[@]}" bash "${BASH_SOURCE[0]}" "$@"
 fi
 
 # a program is open in this worktree (bsh/reload.sh): a test by name runs in it, or is said why not and is fresh
-if [[ -z ${zox_tst_fresh:-} && ! ${1:-all} =~ ^(all|list|stress|code_stats|module_builds|lint_.*|-.*)$ ]] && compgen -G "tst/reload/*/pid" > /dev/null; then
+if [[ -z ${zox_tst_fresh:-} && ! ${1:-all} =~ ^(all|list|stress|code_stats|module_builds|lint.*|-.*)$ ]] && compgen -G "tst/reload/*/pid" > /dev/null; then
     code=0
     bash "$(dirname "${BASH_SOURCE[0]}")/tests/open.sh" "$@" || code=$?
     [[ ${code} == 75 ]] || exit "${code}"
@@ -225,7 +225,7 @@ for arg in "$@"; do
     fi
 done
 
-if [[ ${record} == "1" && ( ${name} == all || ${name} == list || ${name} == stress || ${name} == lint_* ) ]]; then
+if [[ ${record} == "1" && ( ${name} == all || ${name} == list || ${name} == stress || ${name} == lint* ) ]]; then
     echo "!! --record is for a test by its name" >&2
     exit 2
 fi
@@ -366,6 +366,15 @@ run_lint() {
 }
 
 if [[ -n $module_name ]] || (( xr_suite || vulkan_suite )); then lints=(); fi
+# lint: every lint that only reads the source, a few seconds, before a push
+if [[ ${name} == lint ]]; then
+    code=0
+    for lint in "${lints[@]}"; do
+        [[ ${lint} == lint_builds ]] && continue
+        run_timed run_lint "${lint}" && echo "${lint} passed" || { echo "!! ${lint} failed"; code=1; }
+    done
+    exit ${code}
+fi
 if [[ -z $module_name && "${name}" == lint_* ]]; then
     run_timed run_lint "${name}"
     exit $?

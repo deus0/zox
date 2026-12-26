@@ -6,7 +6,8 @@ bash bsh/reload.sh                        a program kept open that takes in what
 bash bsh/tst.sh list                      every test's name
 bash bsh/tst.sh all --module <module>     one module's tests
 bash bsh/tst.sh all                       everything (slow)
-bash bsh/tst.sh lint_builds               every build compiles, before a push
+bash bsh/tst.sh lint                      every lint of the source, seconds, before a push
+bash bsh/tst.sh lint_builds               every build compiles, when a build changed
 
 I want to..
   rerun without building                  <name> --nobuild

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# The long whole game tests, manual ones out of every suite: saves, two players, a game left and ended. Run before a push
+# The long whole game tests, manual ones out of every suite: saves, two players, a game left and ended. Run when one of
+#  those changed, and every night on github (nightly_checks.yml)
 #   bash bsh/tests/game_flows.sh [any bsh/tst.sh arguments]
 set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."

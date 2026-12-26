@@ -5,6 +5,8 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-27
+- 2026-12-27 [meshing] missing faces in the menu on Windows were an old gpu driver, not the meshes: `mesh_faces` told them apart
+- 2026-12-27 [tests] `bash bsh/tst.sh lint` runs every source lint in 7 seconds, before a push; `game_flows.sh` runs every night on github (nightly_checks.yml), and a push compiles the `make run` build too
 - 2026-12-27 [tools] `bash bsh/tool.sh mesh_faces` checks every chunk face a world really draws, and `--export` writes any entities you pick to a file ([how](../howto/export.md))
 - 2026-12-27 [tests] a run of all tests ends with those over 5 seconds, and over 10 (bsh/tests/all.sh)
 - 2026-12-27 [meshing] hidden faces (or holes) left beside a chunk after it came closer: its neighbours are meshed again whenever its voxels are ([why](../features/chunk_lods.md#holes-that-stayed-2026-12-27), tst refine_faces)

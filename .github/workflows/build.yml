@@ -116,6 +116,27 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+  # what make run builds, each system timed: no other build has its macros (it broke twice unseen, 2026-12-20). Nothing
+  #  waits for it, the builds and the nightly release go on without it
+  make_run:
+    name: make run's build
+    needs: check
+    if: needs.check.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    container: ubuntu:24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: packages
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: bash bsh/devops/ci_packages.sh $(bash bsh/deps.sh)
+      - uses: ./.github/actions/libs
+        with:
+          sdl: linux_x64
+      - name: compile
+        run: bash bsh/build.sh zoxel --release --check --linux --x64 --logs --timings --out lint_timings
+
   # the full test program, built once for the shards (tst.sh list builds it and runs no test)
   test_build:
     name: tests build

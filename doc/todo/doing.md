@@ -12,7 +12,6 @@ Every task taken from a doc/todo file, its file named (decided 2026-12-22); done
 
 ## Workers
 - trees of fine voxels placed in the world: unique near, shared further, their trunks solid blocks
-- missing faces in the menu and the world on Windows
 - the frame's merges: places and matrices in one phase, billboards after the one wait
 - the tests over 10 seconds made short ([tests.md](tests.md))
 - biomes ([refactors.md](refactors.md) Blocks): their node graphs from the seed too. How they work now: [biomes.md](../features/biomes.md)

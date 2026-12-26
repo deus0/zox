@@ -30,10 +30,12 @@ The whole suite and `perf_` tests wait for the others and run alone, so nothing 
 - `bash bsh/tst.sh all --shard 2/8` runs the second of eight even parts (by the times in [tests.md](../stats/tests.md)),
   `--skip <name>` leaves one out. `--engine-suite` and `--game-suite` are its two halves: src/'s tests, and gam/<game>/'s own. `all` writes each result to `tst/results.tsv`: name, seconds, PASSED or FAILED,
   and why a failure failed (its timeout or stall, else its first error, else how it was killed).
+- `bash bsh/tst.sh lint` runs every lint that reads the source (conventions, raw flecs, globals, links, maps), 7 seconds,
+  before a push.
 - `bash bsh/tst.sh lint_builds` checks compilation and linking. On Windows it checks OpenGL and Vulkan.
   On Linux it checks headless, OpenGL, and Vulkan for each available Linux architecture, plus Windows
   through MinGW when installed. The Linux runner reports when Vulkan headers are missing. It also checks `make run`'s
-  build (`--logs --timings`) and that the flecs patches apply, its first step. Run it before every push: the test
+  build (`--logs --timings`) and that the flecs patches apply, its first step. Run it when one of those changed: the test
   run skips it.
 - `bash bsh/build.sh zoxel --check --vulkan --out lint_local` uses the release defines with optimization
   and link-time optimization disabled. It links an executable without staging runtime files.

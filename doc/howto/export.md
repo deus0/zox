@@ -25,6 +25,7 @@ Each side of each voxel is checked against the triangles drawn there. It exits 1
 - *Between lods* is a border where two details meet, *between chunks* one where they're the same
 - A release build on this computer's gpu. `--software` draws on the cpu instead: wrong on one and right on the other is the
   driver's or the shader's
+- Holes on screen while every settled face is right: update the gpu driver first (the menu on Windows, 2026-12-27)
 - The files stay in `tst/mesh_faces`. One from another computer: `bash bsh/tool.sh mesh_faces <file>`
 
 ## Writing what you need
