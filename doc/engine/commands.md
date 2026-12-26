@@ -147,6 +147,7 @@ Usually run through `bash bsh/tst.sh`, see [Onboarding](../howto/onboarding.md#7
 | `--dungeon-map` | writes 16 dungeon layouts as an image and quits: pure, no world (`bash bsh/tools/dungeon_map.sh [--seed n]`, into `tst/dungeons`) | [dungeons](../../src/dungeons/dbg/map.c) |
 | `--dungeon-seed <n>` / `--dungeon-out <folder>` | `--dungeon-map`'s first seed (666, the same seed draws the same image) and where it writes (dungeons) | dungeons |
 | `--zeland-looks <folder>` | zeland alone: pictures of its looks from the same places (bsh/tools/view_zeland.sh), then quits | [zeland](../../gam/zeland/dbg/looks.c) |
+| `--zeland-trees <folder>` | zeland alone: pictures of its trees and forest (bsh/tools/view_trees.sh), then quits | [zeland](../../gam/zeland/dbg/trees.c) |
 | `--poly-map` | writes a poly terrain's heights as an image (bsh/tools/poly_terrain.sh) and quits | terrains/poly |
 | `--poly-seed <n>` / `--poly-out <folder>` | `--poly-map`'s seed (666) and where it writes (poly) | terrains/poly |
 | `--tst-errors <n>` | fails a test once it logs this many errors (default 100) | _/tst |

@@ -26,7 +26,6 @@ static const zeland_view zeland_views[] = {
     { "4_ground", 4, 0.9f, 2.4f, 1 },
 };
 #define zeland_views_count (int) (sizeof(zeland_views) / sizeof(*zeland_views))
-static const char* zeland_look_names[4] = { "1_neither", "2_grading", "3_pixelation", "4_both" };   // bit 0 grading, 1 pixelation
 
 // the character stood by the nearest of the biggest rocks, on the ground there
 static void zeland_looks_by_rock(ecs* world, entity character) {
@@ -57,6 +56,7 @@ void zeland_looks_system(iter* it) {
     zox_sys_world();
     zox_sys_begin();
     zox_sys_out(ZelandLooks);
+    static const char* names[4] = { "1_neither", "2_grading", "3_pixelation", "4_both" };    // bit 0 grading, 1 pixelation
     for (int i = 0; i < it->count; i++) {
         zox_sys_o(ZelandLooks, looks);
         const double now = get_time_ms();
@@ -106,8 +106,8 @@ void zeland_looks_system(iter* it) {
         } else if (looks->frames == zeland_looks_settle) {
             looks->from = now;
         } else if (looks->frames == zeland_looks_settle + zeland_looks_timed) {
-            zox_log("[looks] %s %s [%.2f] ms a frame", view->name, zeland_look_names[looks->look], (now - looks->from) / zeland_looks_timed);
-            snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s/%s_%s.bmp", looks->out, view->name, zeland_look_names[looks->look]);
+            zox_log("[looks] %s %s [%.2f] ms a frame", view->name, names[looks->look], (now - looks->from) / zeland_looks_timed);
+            snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s/%s_%s.bmp", looks->out, view->name, names[looks->look]);
             looks->frames = -1;     // the next look's first is 0
             if (++looks->look == 4) {
                 looks->look = -1;

@@ -1,6 +1,6 @@
 // the island's rocks, by its seed: one of each size by the start, the rest scattered on land that isn't steep
 //  - pebbles for one hand, boulders for two arms, and some too heavy to lift; their mass from their size
-#define zeland_rocks 600         // places tried: those in the sea or too steep get none
+#define zeland_rocks 2000        // places tried: those in the sea or too steep get none
 #define zeland_rock_density 700.0f      // kg a cubic metre of its box: stone's 2600, light to carry
 #define zeland_rock_sizes 3
 static const float2 zeland_rock_size[zeland_rock_sizes] = { { 0.04f, 0.048f }, { 0.11f, 0.15f }, { 0.3f, 0.55f } };  // half, metres

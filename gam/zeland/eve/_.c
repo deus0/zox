@@ -1,5 +1,6 @@
 
 #include "rocks.c"
+#include "trees.c"
 
 // the game's state changed (its core Dirty): at boot, the start menu
 void game_state_zeland(iter* it) {
@@ -49,7 +50,7 @@ static void zeland_action(iter* it) {
     }
 }
 
-// a player loading into a game: its character on the island's middle (capsules), the island's rocks, the orbit camera on it, then plays
+// a player loading into a game: its character on the island's middle (capsules), the island's rocks and trees, the orbit camera on it, then plays
 void player_state_zeland(iter* it) {
     const float radius = 0.25f;
     const float height = 1.0f;
@@ -99,6 +100,7 @@ void player_state_zeland(iter* it) {
         zox_setv(character, GenerateCharacter, 0);     // its body's made here, not from parts
         spawn_capsule_body(world, character, height, 30, (color_rgb) { 235, 130, 70 });
         zeland_rocks_scatter(world, terrain, zox_getv(realm, Seed), position);
+        zeland_trees_scatter(world, terrain, zox_getv(realm, Seed), position);
         zox_setv(e, PlayerStateTarget, zox_player_state_play_trigger);
     }
 }

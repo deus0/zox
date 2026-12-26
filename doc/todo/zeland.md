@@ -28,11 +28,13 @@ Each its own state over the base movement, which stays as it is without them.
 - **Land in chunks**: the smooth terrain is one mesh and one grid of heights. In chunks, as voxel land is, bodies would be kept by the chunk
   they're in, so each looks for neighbours in its own and those beside it, not among all of the island's (`loose_near_system` asks
   everyone now); far chunks could rest and draw simpler, and the island grow
+  back from 256m to 512 (a quarter of the land since 2026-12-27, so it can be full of trees and rocks)
 
 ## The land
 What's on the island to see, after A Short Hike's: flat colours in big pixels, olive and yellow greens against orange paths and teal
 water, shadows warm and never black. Colour Grading and Pixelation are on ([rendering.md](../modules/rendering.md#colour-grading)).
-- **Trees**: low poly firs, a few flat shaded tiers on a red brown trunk, thick in the valleys and sparse up high, some to climb
+- **Trees**: they stand but aren't solid, bodies walk through them: a trunk to bump into, brace on and climb
+- **The sea from afar** is covered in outlines (stripes in big pixels, all dark without): flat water seen at a low angle isn't an edge
 - **Bushes, flowers and tufts of grass**: small bright spots (yellow, white) to break up the green
 - **Ground colours**: patches of light and dark grass, bare rock where it's steep, sand by the sea
 - **Paths**: trodden orange earth that leads the eye from the start to the peak

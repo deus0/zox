@@ -579,6 +579,16 @@ Zeland played off the screen, a picture from each of four places (as it's played
 with neither, one and both of Colour Grading and Pixelation, and each look's frame time. The same places every time: run it before
 and after a change to the land or its look. The game's `--zeland-looks`: [looks.c](../../gam/zeland/dbg/looks.c).
 
+## view_trees: the low poly trees
+
+```bash
+bash bsh/tool.sh view_trees              # into out/trees, seed 1
+bash bsh/tool.sh view_trees --seed 666   # another island
+```
+
+Each kind of tree small to tall, all of them, then zeland's forest by the start and from above. The game's `--zeland-trees`:
+[trees.c](../../gam/zeland/dbg/trees.c).
+
 ## poly_terrain: a poly terrain's heights as an image
 
 ```bash

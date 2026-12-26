@@ -7,6 +7,8 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 ## 2026-12-27
 - 2026-12-27 [tests] `bash bsh/tst.sh lint` runs every source lint in 7 seconds, before a push; `game_flows.sh` runs every night on github (nightly_checks.yml), and a push compiles the `make run` build too
 - 2026-12-27 [meshing] tops missing, and hidden ones drawn, on Windows with an NVIDIA card (the menu's halls, every world): its driver took a neighbour's byte by the wrong shift, now read another way ([driver faults](../modules/vulkan.md), lint_style catches the old one). `mesh_faces` runs on Windows
+- 2026-12-27 [zeland] a forest over the island, groves of firs, broad and tall trees, and twice the rocks on a quarter of the land
+- 2026-12-27 [models] low poly trees from a seed: three kinds, any height and proportions ([models.md](../modules/models.md#poly-models), tst tree_shape, `view_trees`)
 - 2026-12-27 [zeland] its look, after A Short Hike: its own colour grade and big pixels, on from the start ([design](../design/zeland.md))
 - 2026-12-27 [rendering] pixelation: a camera's view in big pixels, so many rows high, a Pixelation setting under Post Processing ([rendering.md](../modules/rendering.md#pixelation), tst pixelation_setting, pixelation_views)
 - 2026-12-27 [tests] `bash bsh/tst.sh lint` runs every source lint in 7 seconds, before a push; `game_flows.sh` runs every night on github (nightly_checks.yml), and a push compiles the timed build (`--logs --timings`) too
