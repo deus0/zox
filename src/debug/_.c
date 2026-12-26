@@ -29,6 +29,8 @@ static void process_launch_debug(iter* it) {
         }
         if (!strcmp(argv[1], "--camera-gizmos")) {
             zox_camera_gizmos = 1;
+        } else if (!strcmp(argv[1], "--grid")) {
+            zox_add(zox_lookup(world, "debug"), ViewGrid);
         } else if (!strcmp(argv[1], "--control") && argv[2][0]) {
             control_pipe_open(world, argv[2]);
         } else if (!strcmp(argv[1], "--export") && argv[2][0]) {
@@ -43,6 +45,7 @@ void import_debug(ecs* world) {
     zox_components_debug(world);
     spawn_launch_arg(world, zox_lookup(world, "debug"), "--camera-gizmos");
     spawn_launch_arg(world, zox_lookup(world, "debug"), "--control");
+    spawn_launch_arg(world, zox_lookup(world, "debug"), "--grid");
     zox_on_add(process_launch_debug, [none] args.ArgInvoke);
 #ifdef zox_debug
     zox_on_add(sound_debug_event, [in] sounds.SoundData, [none] sounds.Sound, [none] core.Dirty);

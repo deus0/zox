@@ -12,6 +12,8 @@ its `.bmp`s into `.png`s if imagemagick is there.
 
 Its script sources bsh/devops/pictures.sh, which builds and runs the game with no display and leaves pngs (bsh/tools/color_themes.sh
 with src/colors/dbg/themes_view.c is the shortest example).
+A grid round what a new viewer pictures, a cell a block: `spawn_view_grid` with its box and its camera, deleted with the page, and `view_grid_size` for its label ([src/debug/dbg](../../src/debug/dbg/view_grid.c)); behind `view_grid_on` it's the tool's `--grid`.
+
 Older captures still run through the test runner (`zox_tst_set_tool`, listed as `[tst] tool: <name>`, in no suite): screenshot,
 flyby, view_town, view_particles, view_dungeon and others. They move to `dbg/` ([refactors](../todo/refactors.md)).
 
@@ -475,7 +477,7 @@ then inside its tunnel with glow stones set in its walls. It saves `cave_mouth.p
 made by its node graph (models/ins/block_graphs.c), drawn by the game. A screenshot a kind,
 `tst/debug/block_views/<kind>.png`, and all of them on one sheet, `blocks.png`. A shot is a grid of 12 views: a row a
 depth (4, 5, 6: 16, 32, 64 voxels a side), a column an angle (4 corners, from above), a label in each view's bottom
-right naming its kind and depth. The kinds are tst block_vox_graphs'. Tool `block_views`
+right naming its kind and depth. `--grid` draws a grid round each, a cell a block, its size in blocks beside its depth. The kinds are tst block_vox_graphs'. Tool `block_views`
 ([src/debug/tol](../../src/debug/tol/block_views.c)), the graphs: [block_vox_nodes.md](../plans/block_vox_nodes.md).
 
 ## view_realm_blocks: a realm's blocks or items
@@ -493,6 +495,7 @@ same down the realms, the colours change ([blocks.md](../design/blocks.md)). See
 and one after a change compare.
 
 - Writes `realm_<seed>.png`, 7 a row, into `tst/realm_blocks`, and `realms.png` with all of them when each is one row
+- `--grid`: a grid round each, a cell a block, and its size in blocks on its label
 - About 20 seconds a realm for all, `--nobuild` for the last build
 - The game does it, hidden, with `--blocks` ([src/debug/dbg](../../src/debug/dbg/realm_blocks.c)) and quits
 

@@ -142,6 +142,7 @@ Usually run through `bash bsh/tst.sh`, see [Onboarding](../howto/onboarding.md#7
 | `--blocks <names>` | pictures of a realm's blocks and quits: a list of names, `all` or `items` (`bash bsh/tool.sh view_realm_blocks`, [tools.md](tools.md)) | [debug](../../src/debug/dbg/realm_blocks.c) |
 | `--trees <realm seed>:<tree seeds>:<folder>` | zoxel: pictures of its voxel trees in a grid, a cell a block, and quits (`bash bsh/tool.sh view_voxel_trees`, [tools.md](tools.md)) | [trees](../../gam/zoxel/trees/dbg/view.c) |
 | `--blocks-realms <n>` / `--blocks-out <folder>` | `--blocks`' realms, seeds 1 to n, and where it writes | debug |
+| `--grid` | `--blocks` and `view_blocks` draw a grid round each thing, a cell a block, its size in blocks written on | debug |
 | `--model-slices <seed>:<axes>:<names>:<folder>` | pictures of a realm's models cut into slices, and quits (`bash bsh/tool.sh model_slices`, [tools.md](tools.md)) | [models](../../src/models/dbg/slices.c) |
 | `--smash-view <folder>` | pictures of a new realm's smashable blocks being broken, with `--autostart`, and quits (`bash bsh/tool.sh view_smash`, [tools.md](tools.md)) | [vodes](../../src/vodes/dbg/smash_view.c) |
 | `--hit-view <folder>` | the same of its solid blocks placed, hit and broken (`bash bsh/tool.sh view_hits`, [tools.md](tools.md)) | [vodes](../../src/vodes/dbg/smash_view.c) |

@@ -144,6 +144,7 @@ static byte realm_blocks_view_copy(ecs* world, realm_blocks_view* view) {
         const entity e = realm_blocks_view_pick(world, view, view->page * realm_blocks_row + i, view->texts[i],
             sizeof(view->texts[i]));
         sources[i] = e ? realm_blocks_view_vox(world, e) : 0;
+        view->blocks[i] = block_cube_blocks(world, e);
         if (sources[i] && zox_has(sources[i], Generating)) {
             return 0;
         }
@@ -172,17 +173,22 @@ static byte realm_blocks_view_copy(ecs* world, realm_blocks_view* view) {
 // each a copy of its mesh at the spot, its camera from a corner far enough it fits, and its label
 static void realm_blocks_view_show(ecs* world, realm_blocks_view* view) {
     const entity canvas = zox_get_link(world, zox_players[0], CanvasLink);
-    const int cell = zox_getv(main_app, WindowSize).x / realm_blocks_row, margin = 6 * ui_scale, half = 7 * ui_scale;
+    const int window_cell = zox_getv(main_app, WindowSize).x / realm_blocks_row, margin = 6 * ui_scale, half = 7 * ui_scale;
     const float3 direction = float3_normalize((float3) { 1, 1.2f, 1 });
     for (int i = 0; i < realm_blocks_row; i++) {
         const entity mesh = realm_blocks_view_mesh(world, view->models[i]), camera = view->cameras[i];
-        view->clones[i] = view->labels[i] = 0;
+        view->clones[i] = view->labels[i] = view->grids[i] = 0;
         if (!mesh) {
             continue;
         }
-        float3 centre;
+        float3 centre, lower, upper;
         float radius;
-        mesh_bounds(world, mesh, &centre, &radius);
+        mesh_box(world, mesh, &lower, &upper);
+        const float side = octree_size(zox_getv(view->models[i], NodeDepth)) * vox_model_scale, cell = side / view->blocks[i];
+        if (view_grid_on(world)) {
+            view_grid_fit(&lower, &upper, float3_single(-side * 0.5f), cell);
+        }
+        box_sphere(lower, upper, &centre, &radius);
         const entity clone = spawn_mesh3_clone(world, mesh);
         zox_add(clone, VoxMesh);
         zox_set_unique_name(clone, "realm_blocks_model");
@@ -201,10 +207,16 @@ static void realm_blocks_view_show(ecs* world, realm_blocks_view* view) {
         zox_setv(camera, Rotation3D, camera_look_at(position, dbg_view_spot));
         zox_setv(camera, CameraNearDistance, distance - radius * 1.2f);
         zox_setv(camera, CameraFarDistance, distance + radius * 1.2f);
-        char text[40];
-        snprintf(text, sizeof(text), "%s %i", view->texts[i], view->seed);
-        const byte font_size = int_min(7 * ui_scale, (cell - margin * 3) / (int) strlen(text));     // a long name fits
-        view->labels[i] = spawn_view_label(world, canvas, (int2) { (i + 1) * cell - margin, margin + half }, text,
+        char text[64], blocks[24] = "";
+        if (view_grid_on(world)) {
+            const float3 to_spot = float3_sub(dbg_view_spot, centre);
+            view->grids[i] = spawn_view_grid(world, camera, float3_add(lower, to_spot), float3_add(upper, to_spot), cell,
+                float3_scale(direction, distance));
+            view_grid_size(lower, upper, cell, blocks, sizeof(blocks));
+        }
+        snprintf(text, sizeof(text), blocks[0] ? "%s %i  %s" : "%s %i", view->texts[i], view->seed, blocks);
+        const byte font_size = int_min(7 * ui_scale, (window_cell - margin * 3) / (int) strlen(text));     // a long name fits
+        view->labels[i] = spawn_view_label(world, canvas, (int2) { (i + 1) * window_cell - margin, margin + half }, text,
             font_size, zox_alignment_right);
     }
 }
@@ -214,6 +226,7 @@ static void realm_blocks_view_clear(ecs* world, const realm_blocks_view* view) {
         zox_delete_safe(view->models[i]);
         zox_delete_safe(view->clones[i]);
         zox_delete_safe(view->labels[i]);
+        zox_delete_safe(view->grids[i]);
     }
 }
 

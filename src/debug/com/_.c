@@ -14,13 +14,17 @@ typedef struct {
     entity models[realm_blocks_row];
     entity clones[realm_blocks_row];
     entity labels[realm_blocks_row];
+    entity grids[realm_blocks_row];     // with --grid
+    float blocks[realm_blocks_row];     // of a model's cube, a side
     char texts[realm_blocks_row][24];
 } realm_blocks_view;
 
+zox_tag(ViewGrid);              // on the debug module: its picture tools draw a grid round what they picture (--grid)
 zox_tag(ViewRealmBlocks);       // drawing its pictures (--blocks), until the last
 zoxc(RealmBlocksView, realm_blocks_view);
 
 void zox_components_debug(ecs* world) {
+    zoxd_tag(ViewGrid);
     zoxd_tag(ViewRealmBlocks);
     zoxd(RealmBlocksView);
 }

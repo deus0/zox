@@ -143,9 +143,17 @@ static void dbg_block_views_spawn_views(ecs* world, int kind) {
     for (int i = 0; i < dbg_block_views_count; i++) {
         const byte d = i / dbg_block_views_angles;
         const entity mesh = dbg_block_views_mesh(world, d);
-        float3 centre;
+        float3 centre, lower, upper;
         float radius;
-        mesh_bounds(world, mesh, &centre, &radius);
+        mesh_box(world, mesh, &lower, &upper);
+        const float side = octree_size(dbg_block_views_vox_depth(kind, d)) * vox_model_scale;
+        const float block = side / (1 << dbg_block_views_extra(kind));
+        char blocks[24] = "";
+        if (view_grid_on(world)) {
+            view_grid_fit(&lower, &upper, float3_single(-side * 0.5f), block);
+            view_grid_size(lower, upper, block, blocks, sizeof(blocks));
+        }
+        box_sphere(lower, upper, &centre, &radius);
         const entity clone = spawn_mesh3_clone(world, mesh);
         zox_add(clone, VoxMesh);
         zox_set_unique_name(clone, "block_views_model");
@@ -162,17 +170,23 @@ static void dbg_block_views_spawn_views(ecs* world, int kind) {
         zox_setv(camera, CameraFarDistance, distance + radius * 1.2f);
         zox_link(world, clone, CameraRenderer, camera);
         dbg_block_views_clones[i] = clone;
+        if (blocks[0]) {        // goes with its clone
+            zox_set_parent(world, spawn_view_grid(world, camera, float3_sub(lower, centre), float3_sub(upper, centre), block,
+                float3_sub(position, dbg_view_spot)), clone);
+        }
         // its bottom right, from the screen's bottom left (y up), its text right aligned, over the views (layer 10)
         //  its kind bottom right, its depth top left
-        char name[48], depth[16];
+        char name[48], depth[48];
         dbg_block_views_label(world, kind, name, sizeof(name));
-        snprintf(depth, sizeof(depth), "depth %i", dbg_block_views_vox_depth(kind, d) - dbg_block_views_extra(kind));
+        snprintf(depth, sizeof(depth), blocks[0] ? "depth %i  %s" : "depth %i",
+            dbg_block_views_vox_depth(kind, d) - dbg_block_views_extra(kind), blocks);
         const int column = i % dbg_block_views_angles, row = dbg_block_views_depths - 1 - d;
         const int half = 7 * ui_scale;  // to a label's middle
         dbg_block_views_labels[i] = spawn_view_label(world, canvas,
             (int2) { (column + 1) * cell.x - margin, row * cell.y + margin + half }, name, 7 * ui_scale, zox_alignment_right);
         dbg_block_views_depth_labels[i] = spawn_view_label(world, canvas,
-            (int2) { column * cell.x + margin, (row + 1) * cell.y - margin - half }, depth, 7 * ui_scale, zox_alignment_left);
+            (int2) { column * cell.x + margin, (row + 1) * cell.y - margin - half }, depth,
+            int_min(7 * ui_scale, (cell.x - margin * 3) / (int) strlen(depth)), zox_alignment_left);
     }
 }
 

@@ -5,6 +5,7 @@
 #   - names: a list ("grass,dirt,sand,stone,wood,leaves,road" unless said; a second of a name by its ID, block_dirt_2),
 #     all (every block the realm has, up to two of a name) or items (its items that aren't blocks)
 #   - --realms <n>: realms of seeds 1 to n (4)
+#   - --grid: a grid round each, a cell a block, its size in blocks written on
 #   - writes realm_<seed>.png, 7 a row, into --out (tst/realm_blocks); realms.png, all of them, when each is one row
 set -uo pipefail
 cd "$(dirname "$0")/../.."
