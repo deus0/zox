@@ -112,30 +112,20 @@ static inline void chunk_frustum_set(ecs* world, entity e, byte hidden) {
     }
 }
 
-// TODO: Optimize this, perhaps with MegaChunks? Need to reduce the overall calls for >= 10k chunks
-// this sets Invisible for chunks and their children, for those that turned
-//  - by the cameras' places and lenses, still since zoxp_matrices_sync: it works their frustums out itself, their CameraPlanes
-//    are written beside it by another worker
-//  - its tags land at the merge before the main thread's draws, this frame's (tst cull_frame)
-void chunk_frustum_system(iter* it) {
-    // TODO: We can cache the cameras here
-    byte ignore_low_lods = 0;
-    zox_sys_on_begin();
-    zox_sys_query();
-    zox_sys_world();
-    uint cameras_count = 0;
+// how many cameras a query has
+static uint query_count(ecs* world, query* query) {
+    uint count = 0;
     zox_sys_query_begin();
     while (zox_sys_query_loop()) {
-        cameras_count += it2.count;
+        count += it2.count;
     }
-    if (!cameras_count) {
-        // none streams (a test with no player, its own camera): nothing culled
-        return;
-    }
-    float6 camera_bounds[cameras_count];
-    plane camera_planes[cameras_count * zox_camera_planes];
-    uint camera_count = 0;
-    it2 = ecs_query_iter(world, query);
+    return count;
+}
+
+// their frustums, worked out once for all that asks: zox_camera_planes each, and the box round each
+static void camera_frustums(ecs* world, query* query, plane* planes, float6* boxes) {
+    uint count = 0;
+    zox_sys_query_begin();
     while (zox_sys_query_loop()) {
         zox_sys_begin_2();
         zox_sys_in_2(ProjectionMatrix);
@@ -147,10 +137,31 @@ void chunk_frustum_system(iter* it) {
             zox_sys_i_2(ProjectionMatrix, projection);
             double3 corners[8];
             camera_frustum_get(float4x4_transform(position->value, rotation->value), projection->value, corners,
-                &camera_bounds[camera_count], &camera_planes[camera_count * zox_camera_planes]);
-            camera_count++;
+                &boxes[count], &planes[count * zox_camera_planes]);
+            count++;
         }
     }
+}
+
+// TODO: Optimize this, perhaps with MegaChunks? Need to reduce the overall calls for >= 10k chunks
+// this sets Invisible for chunks and their children, for those that turned
+//  - by the cameras' places and lenses, still since zoxp_matrices_sync: it works their frustums out itself, their CameraPlanes
+//    are written beside it by another worker
+//  - its tags land at the merge before the main thread's draws, this frame's (tst cull_frame)
+void chunk_frustum_system(iter* it) {
+    // TODO: We can cache the cameras here
+    byte ignore_low_lods = 0;
+    zox_sys_on_begin();
+    zox_sys_query();
+    zox_sys_world();
+    const uint cameras_count = query_count(world, query);
+    if (!cameras_count) {
+        // none streams (a test with no player, its own camera): nothing culled
+        return;
+    }
+    float6 camera_bounds[cameras_count];
+    plane camera_planes[cameras_count * zox_camera_planes];
+    camera_frustums(world, query, camera_planes, camera_bounds);
     zox_sys_begin();
     zox_sys_in(Position3D);
     zox_sys_in(Bounds3D);
@@ -174,7 +185,7 @@ void chunk_frustum_system(iter* it) {
         if (ignore_low_lods && voxels->value && is_closed_VoxelNode(voxels)) {
             is_viewed = 1;
         }
-        for (uint k = 0; k < camera_count && !is_viewed; k++) {
+        for (uint k = 0; k < cameras_count && !is_viewed; k++) {
             is_viewed = camera_sees_bounds(&camera_planes[k * zox_camera_planes], camera_bounds[k], chunk_bounds);
         }
         zox_sys_increment();
