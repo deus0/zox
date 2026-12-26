@@ -16,13 +16,15 @@ typedef struct {
     const ActiveOctree* neighbor_actives[6];
     byte solidity[zox_light_solidity_length];
     byte depth;
+    spinlock* locks[14];                       // the chunk's and its neighbors' LightLock and VoxelNodeLock, each once
+    byte lock_count;
 } block_vox_lighting;
 
 static inline byte block_vox_lighting_begin(ecs* world, entity chunk, block_vox_lighting* l) {
+    memset(l, 0, sizeof(block_vox_lighting));
     if (!zox_lighting || !zox_valid(chunk) || !zox_has(chunk, LightOctree) || !zox_has(chunk, NodeDepth)) {
         return 0;
     }
-    memset(l, 0, sizeof(block_vox_lighting));
     l->lights = zox_get(chunk, LightOctree);
     l->block_lights = chunk_lights(world, chunk, zox_light_block);
     l->depth = zox_getv(chunk, NodeDepth);
@@ -35,6 +37,22 @@ static inline byte block_vox_lighting_begin(ecs* world, entity chunk, block_vox_
         fetch_neightbor_voxel_nodes(world, neighbors, l->neighbor_voxels);
         fetch_neighbor_actives(world, neighbors, l->neighbor_actives);
     }
+    // read under the trees' locks, the lights' writers rebuild them on other workers (tst combine_locks)
+    l->lock_count = zox_octree_locks_add(l->locks, 0, zox_octree_lock(world, chunk));
+    if (zox_has(chunk, LightLock)) {
+        l->lock_count = zox_octree_locks_add(l->locks, l->lock_count, &(zox_getm(chunk, LightLock)->value));
+    }
+    if (zox_has(chunk, ChunkNeighbors)) {
+        const ChunkNeighbors* neighbors = zox_get(chunk, ChunkNeighbors);
+        for (int i = 0; i < 6; i++) {
+            const entity e = neighbors->value[i];
+            l->lock_count = zox_octree_locks_add(l->locks, l->lock_count, zox_octree_lock(world, e));
+            if (zox_valid(e) && zox_has(e, LightLock)) {
+                l->lock_count = zox_octree_locks_add(l->locks, l->lock_count, &(zox_getm(e, LightLock)->value));
+            }
+        }
+    }
+    zox_octree_locks_read_begin(l->locks, l->lock_count);
     entity cached = 0;
     update_light_solidity(world, zox_get_link(world, chunk, BlockManagerLink), &cached, l->solidity);
     return 1;
@@ -104,7 +122,9 @@ float get_block_vox_brightness(ecs* world, entity chunk, byte3 position, byte ch
     if (!block_vox_lighting_begin(world, chunk, &l)) {
         return channel == zox_light_block ? 0 : 1;
     }
-    return block_vox_light_to_brightness(get_block_vox_light(&l, position, channel));
+    const float brightness = block_vox_light_to_brightness(get_block_vox_light(&l, position, channel));
+    zox_octree_locks_read_end(l.locks, l.lock_count);
+    return brightness;
 }
 
 // a block vox at position in chunk lit: its Brightness (the sky's light) and BlockBrightness (blocks'), the sky's
@@ -114,6 +134,7 @@ void set_block_vox_brightness(ecs* world, entity chunk, byte3 position, entity e
     const byte lit = block_vox_lighting_begin(world, chunk, &l);
     zox_setv(e, Brightness, lit ? block_vox_light_to_brightness(get_block_vox_light(&l, position, zox_light_sky)) : 1);
     zox_setv(e, BlockBrightness, lit ? block_vox_light_to_brightness(get_block_vox_light(&l, position, zox_light_block)) : 0);
+    zox_octree_locks_read_end(l.locks, l.lock_count);
 }
 
 // a cracked block's vox lit as the terrain lights that block's faces (rendering3 colored3D_faces): each face's 4 corner
@@ -172,20 +193,13 @@ void relight_block_voxes(ecs* world, entity chunk) {
     if (!zox_valid(chunk)) {
         return;
     }
+    // all but the cracks
     iter it2 = zox_children(world, chunk);
     while (zox_children_next(it2)) {
         for (int j = 0; j < it2.count; j++) {
             const entity e2 = it2.entities[j];
             // a cracked block's vox (under its block's health, or under the chunk as it hands back) lit by face
-            if (zox_has(e2, WorldBlock)) {
-                const entity crack = zox_get_child_by_id(world, e2, zox_id(VoxCracks));
-                if (zox_valid(crack) && zox_has(crack, FaceLights)) {
-                    relight_block_crack(world, chunk, crack, zox_getv(e2, VoxelLocalPosition));
-                }
-                continue;
-            }
-            if (zox_has(e2, FaceLights) && zox_has(e2, VoxelLocalPosition)) {
-                relight_block_crack(world, chunk, e2, zox_getv(e2, VoxelLocalPosition));
+            if (zox_has(e2, WorldBlock) || (zox_has(e2, FaceLights) && zox_has(e2, VoxelLocalPosition))) {
                 continue;
             }
             if (!zox_has(e2, VoxelLocalPosition) || !zox_has(e2, Brightness)) {
@@ -199,6 +213,22 @@ void relight_block_voxes(ecs* world, entity chunk) {
             const float glow = lit ? block_vox_light_to_brightness(get_block_vox_light(&l, at, zox_light_block)) : 0;
             if (zox_has(e2, BlockBrightness) && zox_getv(e2, BlockBrightness) != glow) {
                 zox_setv(e2, BlockBrightness, glow);
+            }
+        }
+    }
+    zox_octree_locks_read_end(l.locks, l.lock_count);
+    // then the cracks, which take the locks themselves
+    it2 = zox_children(world, chunk);
+    while (zox_children_next(it2)) {
+        for (int j = 0; j < it2.count; j++) {
+            const entity e2 = it2.entities[j];
+            if (zox_has(e2, WorldBlock)) {
+                const entity crack = zox_get_child_by_id(world, e2, zox_id(VoxCracks));
+                if (zox_valid(crack) && zox_has(crack, FaceLights)) {
+                    relight_block_crack(world, chunk, crack, zox_getv(e2, VoxelLocalPosition));
+                }
+            } else if (zox_has(e2, FaceLights) && zox_has(e2, VoxelLocalPosition)) {
+                relight_block_crack(world, chunk, e2, zox_getv(e2, VoxelLocalPosition));
             }
         }
     }
