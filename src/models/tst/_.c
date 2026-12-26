@@ -26,11 +26,13 @@
 #include "vox_size.c"
 #include "sword.c"
 #include "icons.c"
+#include "slices.c"
 
 void zox_tsts_models() {
     zox_tsts_wfc();
     zox_tst_add("vox_crack", zox_tst_vox_crack_ready, zox_tst_vox_crack_check, 30);
     zox_tst_add("vox_gaps", zox_tst_maths_ready, zox_tst_vox_gaps_check, 30);
+    zox_tst_add("model_slices", zox_tst_model_slices_ready, zox_tst_model_slices_check, 30);
     zox_tst_add("model_nodes", zox_tst_model_nodes_ready, zox_tst_model_nodes_check, 30);
     zox_tst_add("model_shape_node", zox_tst_model_shape_node_ready, zox_tst_model_shape_node_check, 30);
     zox_tst_add("model_scatter_node", zox_tst_model_scatter_node_ready, zox_tst_model_scatter_node_check, 30);

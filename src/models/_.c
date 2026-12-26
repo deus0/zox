@@ -48,6 +48,7 @@ byte zox_block_outlines = 1;
 #include "poly/_.c"
 #include "sys/_.c"
 #include "tool/_.c"
+#include "dbg/_.c"
 #ifdef zox_tests
 #include "tst/_.c"
 #endif
@@ -63,6 +64,8 @@ static void process_launch_models(iter* it) {
         if (launch_argument(world, it->entities[i], zox_lookup(world, "models"), argv)) {
             if (!strcmp(argv[1], "--nodegraph-tool") || !strcmp(argv[1], "--models-nodegraph-tool")) {
                 nodegraph_tool_launch(world, &nodegraph_tool, zox_id(NodegraphTool), argv[2]);
+            } else if (!strcmp(argv[1], "--model-slices")) {
+                model_slices_launch(world, argv[2]);
             } else if (!strcmp(argv[1], "--block-res")) {
                 const int depth = argv[2] ? atoi(argv[2]) : 0;
                 if (depth >= block_depth_limits.x && depth <= block_depth_limits.y) {
@@ -91,6 +94,7 @@ void import_models(ecs* world) {
         [none] models.NodegraphTool
     );
     zox_systems_models(world);
+    zox_debug_models(world);
     spawn_prefabs_models(world);
     spawn_block_graphs(world);
     add_graph_node_kind("shape3", zox_id(ModelGraph), spawn_node_model_shape_default);
@@ -107,8 +111,9 @@ void import_models(ecs* world) {
     spawn_file_type_voxes(world);
     zox_on_add(vox_file_initialize_event, [none] models.VoxFile, [none] core.Initialize);
     zox_on_add(vox_file_register_event, [none] models.VoxFile, [none] saves.Loaded);
-    static const char* launch_args[] = { "--noblockvoxes", "--nominivoxes", "--nodegraph-tool", "--models-nodegraph-tool", "--block-res" };
-    spawn_launch_args(world, zox_lookup(world, "models"), launch_args, 5);
+    static const char* launch_args[] = { "--noblockvoxes", "--nominivoxes", "--nodegraph-tool", "--models-nodegraph-tool", "--block-res",
+        "--model-slices" };
+    spawn_launch_args(world, zox_lookup(world, "models"), launch_args, 6);
     zox_on_add(process_launch_models, [none] args.ArgInvoke);
 #ifdef zox_tests
     zox_tsts_models();

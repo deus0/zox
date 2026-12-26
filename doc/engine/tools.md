@@ -485,6 +485,26 @@ A patch of the named blocks, taken in turn, on a floor over the player in the wo
 Use it to see how blocks look together, or how many of one differ ([blocks.md](../design/blocks.md#variety)). The game's
 `--block-shot` ([src/vodes/dbg](../../src/vodes/dbg/block_shot.c)), drawn in software.
 
+## model_slices: a model's inside
+
+```bash
+bash bsh/tool.sh model_slices                                   # the names there are to choose from
+bash bsh/tool.sh model_slices "head,thigh,grass.3" --axis x     # these, the third of the grass's group, cut along x
+bash bsh/tool.sh model_slices "head,bookshelf" --res 5          # all three axes, a Block Res finer
+```
+
+Each model of a realm (a body part, an item, a block) cut into its slices, as `<seed>_<name>_<axis>.png` in `out/model_slices`.
+Use it to look for hollows, gaps and thin walls that can't be seen from outside.
+
+- A cell a slice with its place along the axis over it, at the model's full depth: 16, 32 or 64 of them
+- A voxel is a flat square of its palette colour, magenta if it has none. Air is a fine checker, so a dark or a grey voxel
+  isn't taken for it: look at 64 slices at full size, shrunk the checker blurs to a grey
+- Seen from the axis' high end: `x` has y up and z to the left, `y` has x right and z down, `z` has x right and y up
+- Two things of one name (a chest is a block and a body part) are listed apart, the second by its ID (`block_chest`)
+- `--seed <n>` for another realm. About 10 seconds, over a minute at `--res 6`
+- Written from the voxels, nothing's drawn on the gpu: the game's `--model-slices`
+  ([src/models/dbg](../../src/models/dbg/slices.c), test model_slices)
+
 ## view_smash: smashable blocks being broken
 
 ```bash

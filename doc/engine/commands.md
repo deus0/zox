@@ -138,6 +138,7 @@ Usually run through `bash bsh/tst.sh`, see [Onboarding](../howto/onboarding.md#7
 | `--portals-map <folder>` | which towns' portals lead to each other, as images, and quits (`bash bsh/tool.sh portals`, [tools.md](tools.md)); the seed is `zox_tst_seed` | [towns](../../src/towns/dbg/portals_map.c) |
 | `--blocks <names>` | pictures of a realm's blocks and quits: a list of names, `all` or `items` (`bash bsh/tool.sh view_realm_blocks`, [tools.md](tools.md)) | [debug](../../src/debug/dbg/realm_blocks.c) |
 | `--blocks-realms <n>` / `--blocks-out <folder>` | `--blocks`' realms, seeds 1 to n, and where it writes | debug |
+| `--model-slices <seed>:<axes>:<names>:<folder>` | pictures of a realm's models cut into slices, and quits (`bash bsh/tool.sh model_slices`, [tools.md](tools.md)) | [models](../../src/models/dbg/slices.c) |
 | `--smash-view <folder>` | pictures of a new realm's smashable blocks being broken, with `--autostart`, and quits (`bash bsh/tool.sh view_smash`, [tools.md](tools.md)) | [vodes](../../src/vodes/dbg/smash_view.c) |
 | `--view-music <seed>` | pictures of a realm's songs in the music editor and a summary, and quits (`bash bsh/tool.sh view_music`, [tools.md](tools.md)); `--view-music-out <folder>` where | [editor](../../src/editor/dbg/music_view.c) |
 | `--dungeon-map` | writes 16 dungeon layouts as an image and quits: pure, no world (`bash bsh/tools/dungeon_map.sh [--seed n]`, into `tst/dungeons`) | [dungeons](../../src/dungeons/dbg/map.c) |
