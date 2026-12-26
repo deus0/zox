@@ -10,4 +10,5 @@
 #include "burn_death.c"
 #include "damage_resolution.c"
 #include "dots.c"
+#include "pounce.c"
 #endif

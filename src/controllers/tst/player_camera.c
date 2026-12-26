@@ -5,7 +5,7 @@
 //  - back in first person the camera's on the head bone at its eyes, looking the body's way (it was left at the
 //    preset's place, on the body its look didn't pitch)
 //  - run: bash bsh/tst.sh player_camera
-#define zox_tst_pc_back 2.5     // seconds S is held
+#define zox_tst_pc_back (orbit_auto_delay + 0.6)     // seconds S is held: past the orbit delay, a metre or so
 static int zox_tst_pc_round = 0;
 static byte zox_tst_pc_stage = 0;
 static double zox_tst_pc_time = 0;
@@ -46,7 +46,7 @@ static byte zox_tst_player_camera_ready(ecs* world) {
     }
     if (zox_tst_pc_stage == 4) {
         zox_tst_waiting = "the body turned, at rest";
-        if (t < 0.5) {
+        if (t < 0.1) {
             return 0;
         }
         set_player_camera_mode(world, dbg_player, zox_camera_state_third_person);
@@ -54,7 +54,7 @@ static byte zox_tst_player_camera_ready(ecs* world) {
     }
     if (zox_tst_pc_stage == 1) {
         zox_tst_waiting = "third person";
-        if (t < 0.2) {
+        if (t < 0.1) {
             return 0;
         }
         const float off = zox_tst_pc_between(camera_yaw, body_yaw);
@@ -86,7 +86,7 @@ static byte zox_tst_player_camera_ready(ecs* world) {
         return zox_tst_pc_next(3);
     }
     zox_tst_waiting = "first person";
-    if (t < 0.2) {
+    if (t < 0.1) {
         return 0;
     }
     const entity skeleton = get_skeleton(world, character);

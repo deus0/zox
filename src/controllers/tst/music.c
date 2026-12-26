@@ -1,8 +1,8 @@
-// tst: music_crossfade, the main menu plays its theme, it crossfades with the game's music
+// tst: music_crossfade_game, a manual test: starting and ending a game crossfades the music (music_crossfade has it on bare entities)
 //  - from boot the game plays its menu music, the synth theme (compose_menu_theme)
 //  - starting a game crossfades to the realm's music: the menu music fades out and stops
 //  - ending the game crossfades back to the menu music, the theme composed anew (a new seed, its notes again)
-//  - run: bash bsh/tst.sh music_crossfade
+//  - run: bash bsh/tst.sh music_crossfade_game
 int zox_tst_music_stage = 0;
 int zox_tst_music_frames = 0;
 double zox_tst_music_time = 0;
@@ -22,7 +22,7 @@ static inline byte zox_tst_music_stopped(ecs* world, entity music) {
     return zox_valid(music) && !zox_getv(music, MusicEnabled) && zox_getv(music, MusicVolume) <= 0;
 }
 
-byte zox_tst_music_crossfade_ready(ecs* world) {
+byte zox_tst_music_crossfade_game_ready(ecs* world) {
     const entity player = dbg_player;
     const entity canvas = zox_valid(player) ? zox_get_link(world, player, CanvasLink) : 0;
     const entity game = zox_valid(player) ? zox_get_link(world, player, GameLink) : 0;
@@ -110,11 +110,12 @@ byte zox_tst_music_crossfade_ready(ecs* world) {
     return 0;
 }
 
-void zox_tst_music_crossfade_check(ecs* world) {
+void zox_tst_music_crossfade_game_check(ecs* world) {
     (void) world;
 }
 
-void zox_tsts_music(ecs* world) {
-    zox_tst_add("music_crossfade", zox_tst_music_crossfade_ready, zox_tst_music_crossfade_check, 120);
-    zox_tst_set_setup("music_crossfade", zox_tst_level_setup, 1);   // its new game on the level: the music only
+void zox_tsts_music_game(ecs* world) {
+    zox_tst_add("music_crossfade_game", zox_tst_music_crossfade_game_ready, zox_tst_music_crossfade_game_check, 120);
+    zox_tst_set_setup("music_crossfade_game", zox_tst_level_setup, 1);   // its new game on the level: the music only
+    zox_tst_set_manual("music_crossfade_game");
 }

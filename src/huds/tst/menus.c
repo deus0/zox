@@ -11,11 +11,12 @@
 //  - measures the canvas while options is open (its contents are always the same,
 //      main menu labels are random), the first cycles warm up, then the baseline is
 //      the first two consecutive settled samples with identical counts, required by cycle 6
-//  - each of the next nine cycles must match the baseline's canvas entities, live gpu buffers and textures
+//  - each of the next three cycles must match the baseline's canvas entities, live gpu buffers and textures
+//  - ui_leaks_long (manual) the same through nine
 //  - run: bash bsh/tst.sh ui_leaks
 #define zox_tst_menus_settle_frames 5
 #define zox_tst_leaks_warmup 3
-#define zox_tst_leaks_samples 9
+int zox_tst_leaks_samples = 3;     // ui_leaks_long (manual) goes through 9
 #define zox_tst_leaks_baseline_by 6
 int zox_tst_menus_stage = 0;
 int zox_tst_menus_frames = 0;
@@ -497,4 +498,11 @@ byte zox_tst_ui_leaks_ready(ecs* world) {
 
 void zox_tst_ui_leaks_check(ecs* world) {
     (void) world;
+}
+
+void zox_tst_ui_leaks_long_setup() {
+    zox_tst_leaks_samples = 9;
+#ifdef zox_tst_huds_fixture
+    zox_tst_huds_setup();
+#endif
 }

@@ -2,9 +2,8 @@
 - all test todos go here
 
 - [ ] a test over 10 seconds fails the run: `bsh/tests/all.sh` only prints them till these are shorter or manual (CI 2026-12-26):
-  coop_join_continue 35, gpu_restore_game 28, music_crossfade 19, find_quest 18, touch_actions 16, ui_leaks 14, xr_multiview 13,
-  xr_stick 13, quest_dialogue 12, taskbar_lifecycle 12, network_join_game 12, xr_icons 11, sea_level 11, player_camera 11,
-  slime_pounce 10
+  coop_join_continue 35, gpu_restore_game 28, touch_actions 16, xr_multiview 13, taskbar_lifecycle 12, network_join_game 12,
+  xr_icons 11, player_camera 11 (2026-12-27 here: taskbar_lifecycle 6, player_camera 13, its void player takes 7 of them)
 - go through each module, by module, and look at tests
     - do they test design or engine mechanics?
     - are they minimal and asserting useful things?

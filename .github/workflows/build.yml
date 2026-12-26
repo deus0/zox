@@ -116,10 +116,10 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-  # what make run builds, each system timed: no other build has its macros (it broke twice unseen, 2026-12-20). Nothing
-  #  waits for it, the builds and the nightly release go on without it
-  make_run:
-    name: make run's build
+  # build.sh with --logs --timings, each system timed: no other build has its macros (it broke twice unseen, 2026-12-20).
+  #  Nothing waits for it, the builds and the nightly release go on without it
+  timed_build:
+    name: timed build
     needs: check
     if: needs.check.outputs.changed == 'true'
     runs-on: ubuntu-latest
@@ -130,7 +130,7 @@ jobs:
       - name: packages
         env:
           DEBIAN_FRONTEND: noninteractive
-        run: bash bsh/devops/ci_packages.sh $(bash bsh/deps.sh)
+        run: bash bsh/devops/ci_packages.sh $(bash bsh/deps.sh --vulkan)
       - uses: ./.github/actions/libs
         with:
           sdl: linux_x64

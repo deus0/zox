@@ -10,6 +10,7 @@
 //  - in water (a voxel whose collider is air, over the floor): the view walks at its top speed as on land, the body
 //    after it (any voxel stopped the view's lead, in a lake it couldn't walk or swim)
 //  - the body and its head camera are checked every frame: a dead body or detached view fails instead of measuring air
+//  - xr_stick goes through the 72 fps phase and the wall, xr_stick_all (manual) through every one
 //  - run: bash bsh/tst.sh xr_stick
 #define zox_tst_xs_phases 7
 #define zox_tst_xs_knock_frame 30
@@ -19,6 +20,8 @@
 const char* zox_tst_xs_names[zox_tst_xs_phases] = { "72fps", "90fps", "turning", "turning still", "wall", "knocked", "water" };
 const double zox_tst_xs_dts[zox_tst_xs_phases] = { 1.0 / 72.0, 1.0 / 90.0, 1.0 / 72.0, 1.0 / 72.0, 1.0 / 72.0, 1.0 / 72.0, 1.0 / 72.0 };
 #define zox_tst_xs_water_phase 6
+// the phases it goes through: xr_stick the 72 fps one and the wall, xr_stick_all every one (its manual one)
+int zox_tst_xs_mask = (1 << 0) | (1 << 4);
 int zox_tst_xs_phase = 0;
 int zox_tst_xs_frame = 0;
 int zox_tst_xs_walk_end = 0;
@@ -98,7 +101,9 @@ static byte zox_tst_xs_knocked(ecs* world, entity character, int f) {
 }
 
 static inline void zox_tst_xs_next_phase() {
-    zox_tst_xs_phase++;
+    do {
+        zox_tst_xs_phase++;
+    } while (zox_tst_xs_phase < zox_tst_xs_phases && !(zox_tst_xs_mask >> zox_tst_xs_phase & 1));
     zox_tst_xs_frame = 0;
     zox_tst_xs_settled = 0;
     xr_sim_script_left_stick = float2_zero;
@@ -227,10 +232,12 @@ byte zox_tst_xr_stick_ready(ecs* world) {
 
 void zox_tst_xr_stick_check(ecs* world) {
     (void) world;
-    zox_log("[tst] [metric] xr_stick [turning still]: the eyes moved at most [%.3f] m/s", zox_tst_xs_max[3]);
-    zox_tst_check(zox_tst_xs_max[3] < 0.05f, "turning on the spot the eyes moved [%.3f] m/s", zox_tst_xs_max[3]);
+    if (zox_tst_xs_mask >> 3 & 1) {
+        zox_log("[tst] [metric] xr_stick [turning still]: the eyes moved at most [%.3f] m/s", zox_tst_xs_max[3]);
+        zox_tst_check(zox_tst_xs_max[3] < 0.05f, "turning on the spot the eyes moved [%.3f] m/s", zox_tst_xs_max[3]);
+    }
     for (int p = 0; p < zox_tst_xs_phases; p++) {
-        if (p == 4 || p == 5) {
+        if (!(zox_tst_xs_mask >> p & 1) || p == 4 || p == 5) {
             continue;   // the wall and knocked: their own checks below
         }
         zox_log("[tst] [metric] xr_stick [%s]: speed [%.3f to %.3f] of [%.3f], stopped [%.3f], lead after [%.3f]",
@@ -244,6 +251,7 @@ void zox_tst_xr_stick_check(ecs* world) {
         zox_tst_check(zox_tst_xs_recentered[p] && zox_tst_xs_lead_after[p] < 0.03f,
             "[%s] the physics body didn't recentre, lead [%.3f]", zox_tst_xs_names[p], zox_tst_xs_lead_after[p]);
     }
+    if (zox_tst_xs_mask >> 4 & 1) {
     zox_log("[tst] [metric] xr_stick [wall]: face [%.3f], eyes [%.3f], body [%.3f], lead [%.3f], eyes in [%i], contact [%i]",
         zox_tst_xs_face, zox_tst_xs_eyes_most, zox_tst_xs_body_moved, zox_tst_xs_lead_most, zox_tst_xs_eyes_in, zox_tst_xs_wall_contact);
     zox_tst_check(zox_valid(zox_tst_xs_walls) && zox_tst_xs_face > 0, "no wall found ahead (built [%i])", zox_valid(zox_tst_xs_walls));
@@ -251,6 +259,8 @@ void zox_tst_xr_stick_check(ecs* world) {
     zox_tst_check(zox_tst_xs_body_moved > 0.1f && zox_tst_xs_body_moved < 1.0f, "the body went [%.3f] at a wall 1m ahead", zox_tst_xs_body_moved);
     zox_tst_check(zox_tst_xs_eyes_in == 0, "the eyes saw into the wall [%i] frames", zox_tst_xs_eyes_in);
     zox_tst_check(zox_tst_xs_lead_most <= 0.251f, "the view led the body by [%.3f], past its max", zox_tst_xs_lead_most);
+    }
+    if (zox_tst_xs_mask >> 5 & 1) {
     zox_log("[tst] [metric] xr_stick [knocked]: down [%i] frames, the view turned [%.4f] tilted [%.4f], the eyes moved [%.3f], walked after [%.3f]",
         zox_tst_xs_knock_up, zox_tst_xs_knock_turned, zox_tst_xs_knock_tilt, zox_tst_xs_knock_moved, zox_tst_xs_knock_walked);
     zox_tst_check(zox_tst_xs_knock_up > 0 && zox_tst_xs_knock_up < 216, "knocked, it never got up (down [%i] frames)", zox_tst_xs_knock_up);
@@ -258,10 +268,19 @@ void zox_tst_xr_stick_check(ecs* world) {
     zox_tst_check(zox_tst_xs_knock_tilt >= 0 && zox_tst_xs_knock_tilt < 0.001f, "knocked, the view tilted [%f]", zox_tst_xs_knock_tilt);
     zox_tst_check(zox_tst_xs_knock_moved >= 0 && zox_tst_xs_knock_moved < 0.05f, "knocked, the eyes moved [%f] while it was down", zox_tst_xs_knock_moved);
     zox_tst_check(zox_tst_xs_knock_walked > 0.3f, "knocked, up again it didn't walk [%f]", zox_tst_xs_knock_walked);
+    }
+}
+
+void zox_tst_xr_stick_all_setup() {
+    zox_tst_xs_mask = (1 << zox_tst_xs_phases) - 1;
+    zox_tst_xr_stick_setup();
 }
 
 void zox_tsts_xr_stick(ecs* world) {
     (void) world;
     zox_tst_add("xr_stick", zox_tst_xr_stick_ready, zox_tst_xr_stick_check, 60);
     zox_tst_set_setup("xr_stick", zox_tst_xr_stick_setup, 1);
+    zox_tst_add("xr_stick_all", zox_tst_xr_stick_ready, zox_tst_xr_stick_check, 120);
+    zox_tst_set_setup("xr_stick_all", zox_tst_xr_stick_all_setup, 1);
+    zox_tst_set_manual("xr_stick_all");
 }

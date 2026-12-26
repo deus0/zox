@@ -129,7 +129,7 @@ from the other.
 - every push: then builds vulkan first, windows x64, linux x64, linux arm (github's arm runner,
   natively), android arm and android xr (--xr --vulkan); then opengl, windows x64, linux x64, linux arm, android arm and
   android xr (--xr, OpenXR from bsh/devops/xr.sh);
-  a job nothing waits for (`make_run`) also compiles what `make run` does (`--logs --timings`);
+  a job nothing waits for (`timed_build`) also compiles `build.sh --logs --timings`;
   uploads the zips and apks as artifacts, and on master replaces the nightly release
 	- the other games (jobs `games`, `games_android` and `games_web`) build with the same steps, and `games_nightly` replaces a game's
 	  release once all four of its builds are there; zoxel's nightly never waits for them. A new game is a name in

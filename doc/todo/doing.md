@@ -13,7 +13,7 @@ Every task taken from a doc/todo file, its file named (decided 2026-12-22); done
 ## Workers
 - trees of fine voxels placed in the world: unique near, shared further, their trunks solid blocks
 - the frame's merges: places and matrices in one phase, billboards after the one wait
-- the tests over 10 seconds made short ([tests.md](tests.md))
+- Block Res changes the blocks already there, the menu realm's too, and whole number sliders snap to points ([ui.md](ui.md))
 - biomes ([refactors.md](refactors.md) Blocks): their node graphs from the seed too. How they work now: [biomes.md](../features/biomes.md)
 - sounds (doc/plans/sounds.md): the length made ahead from how long recent frames took (100ms at least, about 500 at most: less work in
   play, no gaps while a world loads), then step 5, noise, vibrato and breath as effects on a playing sound

@@ -1,4 +1,4 @@
-// tst: quest_dialogue, a quest giver offers its quest to a character without it, then remembers it gave it
+// tst: quest_dialogue, a manual test (quest_choice, quest_collect and quest_found_town have the rules on bare entities): a quest giver offers its quest to a character without it, then remembers it gave it
 //  - talks to a quest giving npc the way dialogue_begin_system does, pressing next as each line finishes
 //  - the first talk: "Welcome traveler." then "I have a quest you may like.", and the character gets the quest
 //      (it said "You did well..." to a character without the quest: NodeLink was exclusive, a branch kept
@@ -452,5 +452,6 @@ void zox_tst_quest_dialogue_check(ecs* world) {
 
 void zox_tsts_quest_dialogue(ecs* world) {
     zox_tst_add("quest_dialogue", zox_tst_quest_dialogue_ready, zox_tst_quest_dialogue_check, 120);
+    zox_tst_set_manual("quest_dialogue");
     zox_tst_set_setup("quest_dialogue", zox_tst_level_setup, 0);
 }

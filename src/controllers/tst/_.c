@@ -521,7 +521,7 @@ void zox_tsts_controllers(ecs* world) {
     zox_on_add(zox_tst_spawn_mesh_work_event, [none] rendering.MeshDirty);
     zox_tsts_third_person_moves(world);
     zox_tsts_move_feel(world);
-    zox_tsts_music(world);
+    zox_tsts_music_game(world);
     zox_tsts_crouch(world);
     zox_tsts_walk_bob(world);
     zox_tsts_walk_view(world);
@@ -631,7 +631,7 @@ void zox_tsts_controllers(ecs* world) {
     static const char* app_tests[] = {
         "action_wheel", "auto_jump", "coop_continue", "coop_gamepad_reconnect", "coop_join_continue", "coop_skybox",
         "crouch", "free_roam_pose", "gamepad_reconnect_keyboard", "gpu_restore_game", "move_feel",
-        "move_feel_10fps", "music_crossfade", "pipeline_syncs", "player_camera", "player_spawn", "player_states", "screenshot",
+        "move_feel_10fps", "music_crossfade_game", "pipeline_syncs", "player_camera", "player_spawn", "player_states", "screenshot",
         "spawn_particles", "third_person_moves", "tooltip_flick",
     };
     for (uint i = 0; i < sizeof(app_tests) / sizeof(*app_tests); i++) {

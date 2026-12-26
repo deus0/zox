@@ -46,6 +46,7 @@ void import_skills(ecs* world) {
     zox_tsts_aura_particles(world);
     zox_tsts_punch_wind_up(world);
     zox_tsts_play_dead(world);
+    zox_tsts_skill_pounce(world);
     zox_tsts_debuff_refresh();
     zox_tsts_dots();
     zox_tst_add("burn_death", zox_tst_burn_death_ready, zox_tst_burn_death_check, 60);

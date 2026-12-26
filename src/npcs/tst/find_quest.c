@@ -1,4 +1,4 @@
-// tst: find_quest, the starting quest: find a town, talk to someone there, 3 cookies (quests/fun/reward.c)
+// tst: find_quest, a manual test of the starting quest in a whole game (quest_found_town has its rules on bare entities): find a town, talk to someone there, 3 cookies (quests/fun/reward.c)
 //  - the player starts with it tracked (it wasn't), the tracker says what to do (it said Find [???]), a panel behind
 //    its text (play test: none at the start)
 //  - talking (quests_found_town) to a villager outside a town, or to a critter in one, doesn't finish it
@@ -166,4 +166,5 @@ void zox_tst_find_quest_check(ecs* world) {
 
 void zox_tsts_find_quest(ecs* world) {
     zox_tst_add("find_quest", zox_tst_find_quest_ready, zox_tst_find_quest_check, 120);
+    zox_tst_set_manual("find_quest");
 }

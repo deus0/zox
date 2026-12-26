@@ -55,18 +55,17 @@ static void zox_tst_music_battle_check(ecs* world) {
         zox_tst_check(notes > others * 2, "realm [%i]'s [%s] plays [%.1f] notes a second, its overworld [%.1f]", i + 1, name,
             notes, others);
         if (used[style]++ < zox_tst_battle_listened) {
-            uint length;
-            float* mix = zox_tst_mix_song(&song, 1, &length);
-            loudness[style] += (float) zox_tst_theme_rms(mix, length) / zox_tst_battle_listened / ballad;
+            static Song sliced;
+            memcpy(&sliced, &song, sizeof(Song));
+            loudness[style] += zox_tst_song_loudness(&sliced) / zox_tst_battle_listened / ballad;
             zox_log("[tst] realm [%i]: [%s] of [%.0fs], [%.0f] beats a minute, [%u] notes, [%.1f] a second to [%.1f], lead [%s]",
                 i + 1, name, song.seconds, 30 / song.step_seconds, song.events_count, notes, others,
                 instruments[song.theme_lead].name);
             if (zox_tst_listening()) {
                 char path[64];
                 snprintf(path, sizeof(path), "battle_%s_%i.wav", name, i + 1);
-                zox_tst_write_song(mix, length, path);
+                zox_tst_render_song(&song, path);
             }
-            free(mix);
         }
     }
     for (byte style = 0; style < song_battle_styles_count; style++) {

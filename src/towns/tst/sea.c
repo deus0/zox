@@ -1,22 +1,32 @@
 // tst: sea_level, ground below the sea is under water up to it (heights/sys/landfill.c terrain_sea_height)
-//  - no player: a realm and terrain of its own (world_only.c), one camera over the nearest open water to the
-//      origin, streaming the land round it, looking down at it, drawn alone
+//  - no player: a fixture realm and terrain of its own (world_only.c), one camera over the nearest open water to the
+//      origin, streaming the land round it
 //  - every generated chunk at full detail round there, against its tunk's heights: a column whose ground is
 //      below the sea holds water from just over its ground up to the sea, and nothing over the sea is water
-//  - screenshots it twice half a second apart (tst/sea.bmp, sea_later.bmp):
-//      the view's middle is mostly water, and it moves
 //  - logs how much of the land is at or below each height (over 2048 blocks), to set the sea's level by
 //  - run: bash bsh/tst.sh sea_level
-int zox_tst_sea_town_air = 0, zox_tst_sea_lowest = 255, zox_tst_sea_columns = 0, zox_tst_sea_wrong = 0, zox_tst_sea_above = 0, zox_tst_sea_chunks = 0;
+// tst: sea_level_view, a manual test of what sea_level shows on screen, the land meshed and drawn
+//  - the same on a generated realm (its water drawn as the game does), the camera looking down at the water, drawn alone,
+//      the land waited for till its water has a mesh
+//  - screenshots it twice half a second apart (tst/sea.bmp, sea_later.bmp):
+//      the view's middle is mostly water, and it moves
+//  - run: bash bsh/tst.sh sea_level_view
+int zox_tst_sea_town_air = 0, zox_tst_sea_lowest = 255, zox_tst_sea_columns = 0, zox_tst_sea_wrong = 0, zox_tst_sea_above = 0, zox_tst_sea_chunks = 0, zox_tst_sea_present = 0;
 
 double zox_tst_sea_begin = 0, zox_tst_sea_streamed = 0;
 float3 zox_tst_sea_spot;
 byte zox_tst_sea_found = 0;
 entity zox_tst_sea_camera = 0;
+byte zox_tst_sea_view = 0;     // sea_level_view: the screen too
 
 void zox_tst_sea_level_setup() {
     terrain_lod_far = 1;
     world_height_default = 1;
+}
+
+void zox_tst_sea_level_view_setup() {
+    zox_tst_sea_view = 1;
+    zox_tst_sea_level_setup();
 }
 
 // the nearest open water to the origin, from the terrain's heights: the spot and 4 blocks round it under the sea (so it
@@ -42,7 +52,7 @@ static inline byte zox_tst_sea_find(ecs* world, TerrainHeights* th, int sea, flo
 // a camera of its own (no player): over the nearest open water, looking down at it, streaming the land round it
 byte zox_tst_sea_level_ready(ecs* world) {
     // no player: a realm and terrain of its own (world_only.c), streamed only round this camera
-    const entity terrain = zox_tst_generated_world_ready(world);
+    const entity terrain = zox_tst_sea_view ? zox_tst_generated_world_ready(world) : zox_tst_world_ready(world);
     TerrainHeights th;
     if (!terrain || !terrain_heights_begin(world, terrain, &th)) {
         return 0;
@@ -91,7 +101,11 @@ byte zox_tst_sea_level_ready(ecs* world) {
     if (!zox_tst_sea_streamed) {
         int water = 0, solid = 0, meshes = 0;
         if (zox_valid(chunk)) {
-            zox_tst_water_vertices(world, chunk, &water, &solid, &meshes);
+            if (zox_tst_sea_view) {
+                zox_tst_water_vertices(world, chunk, &water, &solid, &meshes);
+            } else {
+                water = !zox_has(chunk, Generating);    // its land is made, not drawn
+            }
         }
         if (!water) {
             if (zox_current_time - zox_tst_sea_begin > 60) {
@@ -112,12 +126,16 @@ byte zox_tst_sea_level_ready(ecs* world) {
         }
         zox_tst_sea_streamed = zox_current_time;
     }
-    // the land round it all in, and drawn a moment (a mesh fades in)
-    if (zox_get(terrain, TerrainSpawnQueue)->count || zox_tst_chunks_busy(world, terrain)) {
+    // the land round it all in (the view's drawn a moment too: a mesh fades in), without the view only made
+    const int busy = zox_tst_chunks_busy(world, terrain);
+    if (zox_get(terrain, TerrainSpawnQueue)->count || (zox_tst_sea_view ? busy : zox_tst_perf_generating)) {
         zox_tst_sea_streamed = zox_current_time;
     }
-    if (zox_current_time - zox_tst_sea_streamed < 1) {
+    if (zox_current_time - zox_tst_sea_streamed < (zox_tst_sea_view ? 1 : 0.2)) {
         return 0;
+    }
+    if (!zox_tst_sea_view) {
+        return 1;
     }
     // a look at it: tst/sea.bmp, and another half a second later (sea_later.bmp) to see it move
     static byte shot = 0;
@@ -156,8 +174,9 @@ void zox_tst_sea_level_check(ecs* world) {
     for (int cx = -2; cx <= 2; cx++) for (int cz = -2; cz <= 2; cz++) for (int cy = -world_height_default; cy <= world_height_default; cy++) {
         const int3 at = { center.x + cx, cy, center.z + cz };
         const entity chunk = int3_hashmap_get(zox_get(terrain, ChunkLinks)->value, at);
-        if (!zox_valid(chunk) || !zox_has(chunk, NodeDepth) || zox_getv(chunk, NodeDepth) != depth ||
-            zox_has(chunk, Generating) || zox_has(chunk, Edited)) {
+        const byte there = zox_valid(chunk) && zox_has(chunk, NodeDepth) && zox_getv(chunk, NodeDepth) == depth;
+        zox_tst_sea_present += there;
+        if (!there || zox_has(chunk, Generating) || zox_has(chunk, Edited)) {
             continue;
         }
         const entity tunk = zox_get_link(world, chunk, TunkLink);
@@ -221,7 +240,7 @@ void zox_tst_sea_level_check(ecs* world) {
     zox_log("[tst] [metric] sea_level [%i] chunks checked, sea at [%i], lowest ground [%i], [%i] columns under it, [%i] air under the sea, [%i] water over it",
         zox_tst_sea_chunks, sea, zox_tst_sea_lowest, zox_tst_sea_columns, zox_tst_sea_wrong, zox_tst_sea_above);
     // the water moves on screen: the two screenshots' middles (looking down at the sea) differ
-    {
+    if (zox_tst_sea_view) {
         int2 a_size, b_size;
         byte* a = zox_load_bmp(zox_tst_path("sea.bmp"), &a_size);
         byte* b = zox_load_bmp(zox_tst_path("sea_later.bmp"), &b_size);
@@ -252,6 +271,7 @@ void zox_tst_sea_level_check(ecs* world) {
     }
     zox_tst_check(zox_tst_sea_found, "no ground under the sea within 8192 blocks");
     zox_tst_check(zox_tst_sea_chunks > 10, "only [%i] generated chunks were found to check", zox_tst_sea_chunks);
+    zox_tst_check(zox_tst_sea_chunks == zox_tst_sea_present, "[%i] of the [%i] chunks round the spot were read, the rest unmade or without heights", zox_tst_sea_chunks, zox_tst_sea_present);
     zox_tst_check(zox_tst_sea_columns > 0, "no water at the sea's level by ground under it");
     zox_log("[tst] [metric] sea_level [%i] air voxels under the sea in towns", zox_tst_sea_town_air);
     zox_tst_check(!zox_tst_sea_town_air, "[%i] air voxels under the sea in towns: a town stands in the sea", zox_tst_sea_town_air);

@@ -5,12 +5,13 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-27
-- 2026-12-27 [meshing] missing faces in the menu on Windows were an old gpu driver, not the meshes: `mesh_faces` told them apart
 - 2026-12-27 [tests] `bash bsh/tst.sh lint` runs every source lint in 7 seconds, before a push; `game_flows.sh` runs every night on github (nightly_checks.yml), and a push compiles the `make run` build too
 - 2026-12-27 [meshing] tops missing, and hidden ones drawn, on Windows with an NVIDIA card (the menu's halls, every world): its driver took a neighbour's byte by the wrong shift, now read another way ([driver faults](../modules/vulkan.md), lint_style catches the old one). `mesh_faces` runs on Windows
 - 2026-12-27 [zeland] its look, after A Short Hike: its own colour grade and big pixels, on from the start ([design](../design/zeland.md))
 - 2026-12-27 [rendering] pixelation: a camera's view in big pixels, so many rows high, a Pixelation setting under Post Processing ([rendering.md](../modules/rendering.md#pixelation), tst pixelation_setting, pixelation_views)
+- 2026-12-27 [tests] `bash bsh/tst.sh lint` runs every source lint in 7 seconds, before a push; `game_flows.sh` runs every night on github (nightly_checks.yml), and a push compiles the timed build (`--logs --timings`) too
 - 2026-12-27 [tools] `bash bsh/tool.sh mesh_faces` checks every chunk face a world really draws, and `--export` writes any entities you pick to a file ([how](../howto/export.md))
+- 2026-12-27 [tests] shorter: music_battle 14 to 4, music_styles 12 to 5, music_instruments 10 to 5, music_crossfade 19 to 3 (bare entities), sea_level 11 to 4 (fixture realm, no drawing), ui_leaks 14 to 8, xr_stick 13 to 10, find_quest, quest_dialogue, slime_pounce, music_crossfade_game and sea_level_view manual with micro tests quest_found_town and skill_pounce
 - 2026-12-27 [tests] a run of all tests ends with those over 5 seconds, and over 10 (bsh/tests/all.sh)
 - 2026-12-27 [meshing] hidden faces (or holes) left beside a chunk after it came closer: its neighbours are meshed again whenever its voxels are ([why](../features/chunk_lods.md#holes-that-stayed-2026-12-27), tst refine_faces)
 - 2026-12-27 [engine] a changed inline function, `#define` or constant of a module reaches every other that uses it in the running program ([how](../engine/modules.md#loaded-again-while-it-runs), test library_inlines)

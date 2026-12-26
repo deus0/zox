@@ -249,6 +249,13 @@ broad for every run: it goes through many cases to find where something breaks. 
 
 | Manual test | Goes through | Checks | Run |
 |---|---|---|---|
+| `music_crossfade_game` | a whole game started and ended from the menus | the menu music fades out as the realm's fades in, and back (the rules alone are `music_crossfade`) | `bash bsh/tst.sh music_crossfade_game` |
+| `sea_level_view` | a generated realm's land meshed and drawn, the camera over open water, two shots | the view's middle is mostly water and it moves (the water in the voxels is `sea_level`) | `bash bsh/tst.sh sea_level_view` |
+| `find_quest` | a whole game's starting quest: its tracker, panel, a villager outside and inside a town | tracked at the start, its text and panel shown, done only in a town, 3 cookies (the rules alone are `quest_found_town`) | `bash bsh/tst.sh find_quest` |
+| `quest_dialogue` | a quest giver talked to four times in a level, its quest slain, handed in, the talk closed two ways | each talk's lines, the quest given once and rewarded once, gaze released, xr heads (the data is `quest_choice`, `quest_collect`, `quest_found_town`) | `bash bsh/tst.sh quest_dialogue` |
+| `slime_pounce` | a slime beside the player in battle in a whole level | it squashes, leaps and hurts the player (the squash and leap alone are `skill_pounce`, its hit runs at night) | `bash bsh/tst.sh slime_pounce` |
+| `xr_stick_all` | the xr stick walk at 72 and 90 fps, turning, turning still, the wall, knocked, in water | steady top speed, no coasting, the body recentres, the wall, getting up (`xr_stick` has the 72 fps and the wall) | `bash bsh/tst.sh xr_stick_all` |
+| `ui_leaks_long` | the options menu opened and closed, nine cycles past the baseline | the canvas entities, gpu buffers and textures match the baseline each time (`ui_leaks` has three) | `bash bsh/tst.sh ui_leaks_long` |
 | `vox_size` | a vox model at every depth, 1 to 7 | as big at each, filled to its bounds, no gap under it | `bash bsh/tst.sh vox_size` |
 | `trail_stack` | uis of 4 heights over one head, one gone, one resized, then its owner dead | none overlap, in their order, the rest close up; the dead's stay put | `bash bsh/tst.sh trail_stack` |
 | `dialogue_choices` | a dialogue's line with two choices, a gamepad on Next | the pad's on the first choice, back on Next once they go | `bash bsh/tst.sh dialogue_choices` |

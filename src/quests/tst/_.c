@@ -3,6 +3,7 @@
 #include "quest.c"
 #include "tracker_text.c"
 #include "collect.c"
+#include "found_town.c"
 #include "reward_drop.c"
 #include "map_marker.c"
 #include "quest_log.c"
@@ -11,6 +12,7 @@
 void zox_tsts_quests(ecs* world) {
     zox_tsts_quest(world);
     zox_tsts_quest_collect(world);
+    zox_tsts_quest_found_town(world);
     zox_tsts_quest_reward_drop(world);
     zox_tsts_quest_log(world);
     zox_tst_add("quest_tracker_text", zox_tst_quest_tracker_text_ready, zox_tst_quest_tracker_text_check, 30);

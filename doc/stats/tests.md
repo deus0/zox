@@ -250,6 +250,7 @@ Sorted by duration, longest first. A test run by itself updates its own row (bsh
 | `gravity_cube_model` | 4.81 | Pass | 2026-12-05 | linux |
 | `mouse_click` | 4.81 | Pass | 2026-12-05 | linux |
 | `options_disabled` | 4.79 | Pass | 2026-12-05 | linux |
+| `music_styles` | 4.78 | Pass | 2026-12-27 | linux |
 | `physics2_perf` | 4.76 | Pass | 2026-12-05 | linux |
 | `hdr_bloom` | 4.74 | Pass | 2026-12-05 | linux |
 | `npc_skeletons` | 4.67 | Pass | 2026-12-05 | linux |
@@ -303,6 +304,7 @@ Sorted by duration, longest first. A test run by itself updates its own row (bsh
 | `save_prefab_stress` | 3.11 | Pass | 2026-12-25 | windows |
 | `music_compose` | 3.10 | Pass | 2026-12-05 | linux |
 | `save_prefab_removals` | 3.05 | Pass | 2026-12-25 | windows |
+| `music_battle` | 2.91 | Pass | 2026-12-27 | linux |
 | `tables_stream` | 2.74 | Pass | 2026-12-25 | windows |
 | `day_night` | 2.70 | Pass | 2026-12-05 | linux |
 | `eyelids` | 2.68 | Pass | 2026-12-05 | linux |
