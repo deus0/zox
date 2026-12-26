@@ -19,6 +19,9 @@ int test_in_copy(ecs* world, const char* name, const char* output) {
     dup2(file, STDERR_FILENO);
     close(file);
     setvbuf(stdout, NULL, _IOLBF, 0);
+    // saves of its own: the test before's world was loaded
+    set_no_saves(0);
+    set_no_saves(1);
     char* arguments[] = { "", "--tst", strdup(name) };      // the test's as long as the copy
     process_arguments_tst(world, arguments, 3);
     if (zox_tst_selected) {
