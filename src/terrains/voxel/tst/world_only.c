@@ -26,7 +26,7 @@ static entity zox_tst_world_block(ecs* world, entity biome, entity tag, byte mat
     add_to_BlockLinks(zox_getm(biome, BlockLinks), block);
     if (tag == zox_id(BlockGlowStone)) {
         zox_setv(block, BlockGlow, 85);
-        zox_setv(block, BlockLight, 230);
+        zox_setv(block, BlockLight, 255);
     }
     if (tag == zox_id(BlockWater)) {
         const entity texture = zox_get_child_by_id(world, block, zox_id(Texture));

@@ -2,8 +2,7 @@
 //  to the glow's light (lights3/sys/dark.c, lights3/sys/emitters.c)
 //  - an all air chunk in the void (terrain tst air_chunk.c, no player), sunlit: a sealed brick hall (inside x 2 to its
 //    end, the chunk's length - 3, y 4 to 6, z 6 to 8), a shut door in its +z wall at x 4, a glow stone at its far end
-//    (end, 4, 7), where its light outshines the sun's from the door (the sky's loses light_sky_decay a voxel of air,
-//    blocks' light_air_decay)
+//    (end, 4, 7), where its light outshines the sun's from the door (light_step, each its own)
 //  - built: lit by the glow alone; opened (door_toggle): brighter by the door, the glow's last 2 voxels as they were
 //    (the sun's light there under the glow's); shut: by the door darker again, and every voxel inside as the glow lit it, its whole reach checked
 //    (was: the dark took the glow's light at the edge of its reach and nothing lit it again)

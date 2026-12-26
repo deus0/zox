@@ -103,7 +103,7 @@ entity zox_tst_chunk3_parent_ready(ecs* world) {
         zox_tst_blocks_add(world, zox_tst_chunks_realm, zox_block_material_solid, color_white);
         const entity glow = zox_tst_blocks_add(world, zox_tst_chunks_realm, zox_block_material_solid, color_yellow);
         zox_add(glow, BlockGlowStone);
-        zox_setv(glow, BlockLight, 230);
+        zox_setv(glow, BlockLight, 255);
         zox_setv(glow, BlockGlow, 85);  // drawn 2x white, as the game's (gam/zoxel/blocks/ins/glow_stone.c)
         const entity lamp = zox_tst_blocks_add(world, zox_tst_chunks_realm, zox_block_material_solid, color_yellow);
         zox_add(lamp, BlockLamp);

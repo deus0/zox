@@ -120,12 +120,12 @@ void chunk_relight_from_neighbors(ecs* world, entity chunk) {
                 mine[a] = u;
                 mine[b] = v;
                 mine[axis] = positive ? length - 1 : 0;
-                const byte light = border[u * length + v];
-                if (light <= darklight + light_channel_decay(channel)) {
+                const byte light = light_step(border[u * length + v], channel);
+                if (light <= darklight) {
                     continue;
                 }
                 a_LightQueue(light_queue, (LightUpdate) {
-                    .light = light - light_channel_decay(channel),
+                    .light = light,
                     .pos = (byte3) { mine[0], mine[1], mine[2] },
                     .depth = depth,
                     .distance = light_propogation_distance,

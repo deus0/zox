@@ -10,11 +10,18 @@ part is in [Water](water.md) (Light).
 |---|---|---|
 | `sunlight` | 255 | full sunlight, a sunbeam in air |
 | `darklight` | 16 | the least light: solids, unlit air |
-| `light_air_decay` | 32 | lost a block as light floods through air |
+| `light_sky_decay` | 16 | the sky's light lost a block as it floods through air |
+| `light_block_decay` | 12 | the least blocks' light (lamps, glow stones) loses a block |
+| `light_block_curve` | 0.7 | how much more it loses midway |
 | `light_water_decay` | 24 | lost on top of that in a liquid, and a sunbeam loses it in each liquid block |
 | `light_propogation_distance` | 12 | how many steps a flood may take |
 
 (lights3/set/_.c.) Brightness is `light / 255`, the same for terrain vertex colors and block voxes.
+
+A step through air is `light_step(light, channel)` (fun/solidity.c). The sky's light loses as much each step. Blocks'
+light falls in an s curve, so what's by a lamp stays bright and it eases into the dark: 255 243 223 191 145 89 36. The
+curve is in the octree, so shaders draw the light as it is and everything that reads it sees the same. Two things must
+hold for flood and dark to work: a step is always dimmer, and brighter light is always brighter a step on.
 
 ## What stops light: solidity
 
@@ -39,9 +46,9 @@ edge (`fetch_neighbor_actives`).
   beam's: walled in before they ran, the stale 255 relit the sealed room (tst sealed_dark). There's no marker: a
   beam is known by its light (`light_beam_above` walks up a column while each voxel's light is what a beam would give
   it).
-- **Flood** (sys/flood.c): a breadth first fill from a `LightQueue`. Each step goes to the 6 sides, minus
-  `light_flood_decay` (air, plus water in a liquid). It stops at a voxel that `light_stops`, and only writes where it
-  makes a voxel brighter. A side past the chunk edge is queued on the neighbour chunk's queue, unless that chunk is
+- **Flood** (sys/flood.c): a breadth first fill from a `LightQueue`. Each step goes to the 6 sides, dimmed
+  by `light_flood_decay` (a `light_step`, dimmer again in a liquid). It stops at a voxel that `light_stops`, and only
+  writes where it makes a voxel brighter. A side past the chunk edge is queued on the neighbour chunk's queue, unless that chunk is
   still being made (`chunk_unmade`: Initialize, or Generating with steps left before its light): light flooded
   through its air before its walls were written came back out round them and stayed, half a home lit inside
   (tst home_light_border). It's lit

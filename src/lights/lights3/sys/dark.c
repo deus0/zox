@@ -33,7 +33,6 @@ static inline byte dark_flood_light(
     byte old_light,                       // the light we’re extinguishing
     byte distance,
     byte min_light,
-    byte air_decay,
     const byte* solidity,
     const byte* glows,
     byte channel)       // the light going dark: zox_light_sky or zox_light_block, the trees given are its
@@ -159,24 +158,18 @@ static inline byte dark_flood_light(
                 old_light,
                 distance - 1,
                 min_light,
-                air_decay,
                 solidity,
                 glows,
                 channel
             );
         } else {
             if (light_queue) {
-                byte decayed_light =
-                    (current_light > air_decay) ?
-                        (byte) (current_light - air_decay) :
-                        darklight;
-                zox_logv("     + Dark Flood Light Source [%ix%ix%i] new [%i] old [%i] decayed [%i]",
+                zox_logv("     + Dark Flood Light Source [%ix%ix%i] new [%i] old [%i]",
                     pos.x,
                     pos.y,
                     pos.z,
                     current_light,
-                    old_light,
-                    decayed_light);
+                    old_light);
                 spin_lock(&light_queue->lock);
                 a_LightQueue(light_queue, (LightUpdate) {
                     // .type  = zox_light_type_flood,
@@ -220,7 +213,6 @@ byte dark_sunbeam(
     byte3 pos,
     byte light,
     byte min_light,
-    byte air_decay,
     byte type,
     const byte* solidity,
     const byte* liquids,
@@ -290,10 +282,9 @@ byte dark_sunbeam(
             dark_queue,
             depth,
             pos,
-            removed[y] > air_decay ? removed[y] - air_decay + 1 : min_light,
+            light_step(removed[y], zox_light_sky) + 1,
             darklight_propogation_distance,
             min_light,
-            air_decay,
             solidity,
             glows,
             zox_light_sky))
@@ -453,7 +444,6 @@ void dark_light_system(iter* it) {
                     update.light,
                     update.distance,
                     darklight,
-                    light_channel_decay(update.channel),
                     solidity,
                     glows,
                     update.channel))
@@ -487,7 +477,6 @@ void dark_light_system(iter* it) {
                     update.pos,
                     update.light,
                     darklight,
-                    light_sky_decay,
                     update.type,
                     solidity,
                     liquids,

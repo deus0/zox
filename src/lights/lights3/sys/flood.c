@@ -23,7 +23,6 @@ static inline byte flood_light(
     byte light,
     byte distance,
     byte min_light,
-    byte air_decay,
     const byte* solidity,
     const byte* liquids,
     uint* flooded,
@@ -76,7 +75,7 @@ static inline byte flood_light(
                 continue; // solid: hard stop
             }
             // air decay, more into water
-            byte decayed_light = light_flood_decay(light, neighbor_voxel, liquids, air_decay, min_light);
+            byte decayed_light = light_flood_decay(light, neighbor_voxel, liquids, channel, min_light);
             if (decayed_light <= min_light) {
                 continue;
             }
@@ -109,7 +108,7 @@ static inline byte flood_light(
         if (light_stops(solidity, actives, depth, voxel, pos)) {
             continue;
         }
-        byte decayed_light = light_flood_decay(light, voxel, liquids, air_decay, min_light);
+        byte decayed_light = light_flood_decay(light, voxel, liquids, channel, min_light);
         spin_lock_read(lightlock);
         byte current_light = getv_LightOctree(
             lights,
@@ -145,7 +144,6 @@ static inline byte flood_light(
             decayed_light,
             distance - 1,
             min_light,
-            air_decay,
             solidity,
             liquids,
             flooded,
@@ -283,7 +281,7 @@ void light_flood_system(iter* it) {
                 if (source_lock) {
                     spin_unlock_read(source_lock);
                 }
-                const byte now = light_flood_decay(source_light, voxel, liquids, light_channel_decay(update.channel), darklight);
+                const byte now = light_flood_decay(source_light, voxel, liquids, update.channel, darklight);
                 if (now < spread_light) {
                     spread_light = now;
                 }
@@ -326,7 +324,6 @@ void light_flood_system(iter* it) {
                 spread_light,
                 update.distance,
                 darklight,
-                light_channel_decay(update.channel),
                 solidity,
                 liquids,
                 &flooded,

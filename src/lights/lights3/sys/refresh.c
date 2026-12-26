@@ -10,8 +10,8 @@
         return 0;
     }
     byte neighbor_light = getv_LightOctree(neighbor_lights, depth, neighbor_position);
-    neighbor_light -= light_air_decay;
-    return flood_light(voxels, lights, nvoxels, nlights, nqueues, depth, position, neighbor_light, light_propogation_distance, darklight, light_air_decay, solidity);
+    neighbor_light = light_step(neighbor_light, zox_light_block);
+    return flood_light(voxels, lights, nvoxels, nlights, nqueues, depth, position, neighbor_light, light_propogation_distance, darklight, solidity);
 }
 
 void refresh_lights_system(iter* it) {

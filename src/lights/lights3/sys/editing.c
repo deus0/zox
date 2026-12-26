@@ -135,7 +135,7 @@ void voxel_light_system(iter* it) {
                     if (sides > max_nlight) {
                         max_nlight = sides;
                     }
-                    byte decayed_light = (max_nlight > light_sky_decay) ? (byte) (max_nlight - light_sky_decay) : darklight;
+                    byte decayed_light = light_step(max_nlight, zox_light_sky);
                     if (dbg_log) {
                         zox_log("[%s] Removed Block: + Light Flood at [%ix%ix%i] max nlight [%i]",
                             zox_sys_e_name,
@@ -155,12 +155,13 @@ void voxel_light_system(iter* it) {
                     });
                 }
                 // blocks' light floods in from its sides too (not a removed emitter's: its dark refills them)
-                const byte block_sides = emitted ? 0 : edit_side_light(block_lnode, nnodesl_block, update.position, depth->value, 0);
-                if (block_sides > darklight + light_air_decay) {
+                const byte block_light = emitted ? darklight :
+                    light_step(edit_side_light(block_lnode, nnodesl_block, update.position, depth->value, 0), zox_light_block);
+                if (block_light > darklight) {
                     a_LightQueue(light_queue, (LightUpdate) {
                         .pos = update.position,
                         .depth = depth->value,
-                        .light = block_sides - light_air_decay,
+                        .light = block_light,
                         .distance = light_propogation_distance,
                         .channel = zox_light_block
                     });

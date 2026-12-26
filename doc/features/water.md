@@ -60,7 +60,7 @@ How water works now: the block, how it's drawn, the sea and lakes, swimming, the
 - Water placed in a beam (flowing too): a `zox_light_type_dim_start` dark beam from it down, then each voxel relit a
   liquid dimmer (a flood at its new light); it carries on into the chunk below (`zox_light_type_dim`). Water taken
   out (drained): a sunbeam from it down at the beam over it, brighter.
-- Light flooding sideways into a liquid loses `light_water_decay` on top of the air's (32 + 24 a block,
+- Light flooding sideways into a liquid loses `light_water_decay` on top of its step through air (24 a block,
   `light_flood_decay`): a lake lit from its side darkens fast.
 - A chunk's beams wait until it's generated (`Generating`, steps left before its light): the top
   chunk's beams went down into chunks still empty and lit them as air, their water too.

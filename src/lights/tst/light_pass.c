@@ -1,7 +1,7 @@
 // tst: light_pass, a block's BlockLightPass: 0 stops light, 1 passes it, 2 (block_light_pass_open) passes it only
 //  while the block is switched on in its chunk's ActiveOctree (lights3: light_stops, light_voxel_opened, light_voxel_shut)
 //  - no terrain or player: a sealed box of solid blocks in the middle chunk { 0, 0, 0 } (chunk3_parent.c), the
-//    inside x 3 to 9, y 5, z 7, a glow stone (light 230) at x 9, the tested block at x 6 dividing it
+//    inside x 3 to 9, y 5, z 7, a glow stone (light 255) at x 9, the tested block at x 6 dividing it
 //  - each step waits for its chunks to settle (lit, meshed), not a time
 //  - the tested block at x 6: solid, then broken and a window (BlockLightPass 1), then the gate (block_light_pass_open) shut,
 //    opened (set_ActiveOctree, light_voxel_opened) and shut again (light_voxel_shut)
@@ -47,7 +47,7 @@ byte zox_tst_light_pass_ready(ecs* world) {
     }
     zox_tst_progress(zox_tst_lpass_stage);
     const byte solids = zox_tst_chunks_block(world, zox_block_material_solid, 0);
-    const byte glow = zox_tst_chunks_block(world, zox_block_material_solid, 230);
+    const byte glow = zox_tst_chunks_block(world, zox_block_material_solid, 255);
     switch (zox_tst_lpass_stage) {
         case 0: {
             zox_tst_lpass_chunk = zox_tst_chunk_at(world, (int3) { 0, 0, 0 });

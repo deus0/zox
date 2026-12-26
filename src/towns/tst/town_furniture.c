@@ -101,7 +101,7 @@ byte zox_tst_lamp_light_ready(ecs* world) {
     }
     if (zox_tst_ll_stage == 2) {
         zox_tst_waiting = "the lamps to light";
-        const int head = zox_tst_ll_emits - light_air_decay;
+        const int head = light_step(zox_tst_ll_emits, zox_light_block);
         byte lit = 1;
         for (int l = 0; l < zox_tst_ll_lamps; l++) {
             const int3 b = zox_tst_ll_bases[l];
@@ -155,7 +155,7 @@ byte zox_tst_lamp_light_ready(ecs* world) {
 
 void zox_tst_lamp_light_check(ecs* world) {
     (void) world;
-    const int head = zox_tst_ll_emits - light_air_decay;
+    const int head = light_step(zox_tst_ll_emits, zox_light_block);
     zox_log("[tst] [metric] lamp_light over the heads: lit [%i %i] (from the head [%i]) dark [%i %i]",
         zox_tst_ll_lit[0], zox_tst_ll_lit[1], head, zox_tst_ll_dark[0], zox_tst_ll_dark[1]);
     zox_tst_check(zox_tst_ll_lit[0] >= head, "over the lamp's head is [%i], not [%i]: not lit from its head", zox_tst_ll_lit[0], head);
@@ -213,7 +213,7 @@ byte zox_tst_window_light_ready(ecs* world) {
         return 0;
     }
     const byte solid = zox_tst_chunks_block(world, zox_block_material_solid, 0);
-    const byte glow = zox_tst_chunks_block(world, zox_block_material_solid, 230);
+    const byte glow = zox_tst_chunks_block(world, zox_block_material_solid, 255);
     const byte window = zox_tst_block_id(world, realm, zox_id(BlockWindow));
     zox_tst_progress(zox_tst_wl_stage * 1000 + zox_tst_wl_lit[0]);
     if (zox_tst_wl_stage == 0) {
@@ -271,14 +271,14 @@ byte zox_tst_window_light_ready(ecs* world) {
         const int3 b = zox_tst_wl_bases[l];
         zox_tst_wl_lit[l] = zox_tst_ll_light(world, terrain, (int3) { b.x + 2, b.y, b.z });
     }
-    return zox_tst_wl_lit[0] >= zox_tst_wl_emits - 2 * light_air_decay;
+    return zox_tst_wl_lit[0] >= light_step(light_step(zox_tst_wl_emits, zox_light_block), zox_light_block);
 }
 
 void zox_tst_window_light_check(ecs* world) {
     (void) world;
     zox_log("[tst] [metric] window_light behind a window [%i], behind a wall [%i], the glow stone [%i]",
         zox_tst_wl_lit[0], zox_tst_wl_lit[1], zox_tst_wl_emits);
-    zox_tst_check(zox_tst_wl_lit[0] >= zox_tst_wl_emits - 2 * light_air_decay, "behind the window is [%i], not lit through it",
+    zox_tst_check(zox_tst_wl_lit[0] >= light_step(light_step(zox_tst_wl_emits, zox_light_block), zox_light_block), "behind the window is [%i], not lit through it",
         zox_tst_wl_lit[0]);
     zox_tst_check(zox_tst_wl_lit[1] <= darklight + 4 && zox_tst_wl_lit[1] < zox_tst_wl_lit[0],
         "behind the wall is [%i], lit as if it passed light", zox_tst_wl_lit[1]);

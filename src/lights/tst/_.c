@@ -9,6 +9,7 @@
 #include "gpu.c"
 #include "gpu_neighbours.c"
 #include "dark_last_step.c"
+#include "light_step.c"
 #include "chunk_cull.c"
 #include "seal.c"
 #include "settings_live.c"
@@ -660,6 +661,7 @@ void zox_tsts_lights() {
     zox_tst_add("light_seal", zox_tst_light_seal_ready, zox_tst_light_seal_check, 10);
     zox_tst_set_setup("light_seal", NULL, 1);
     zox_tst_add("dark_last_step", zox_tst_dark_last_step_ready, zox_tst_dark_last_step_check, 10);
+    zox_tst_add("light_step", zox_tst_maths_ready, zox_tst_light_step_check, 10);
     zox_tst_add("settings_live", zox_tst_settings_live_ready, zox_tst_settings_live_check, 60);
     zox_tst_set_args("settings_live", "--window 128x128");
     zox_tst_set_setup("settings_live", zox_tst_settings_live_setup, 1);

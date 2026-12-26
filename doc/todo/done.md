@@ -5,6 +5,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-27
+- 2026-12-27 [lights] lamplight falls in an s curve: walls by a torch are brighter, the far end eases into the dark, worked out as it spreads through the light octree
 - 2026-12-27 [realms] a realm has its own World Height, picked in the new realm menu's World tab and saved with it, not a setting every world shared: changing it no longer moved the sea and snow of a world being played ([how](../modules/realms.md#world-height), tst world_height realm_height)
 
 ## 2026-12-26

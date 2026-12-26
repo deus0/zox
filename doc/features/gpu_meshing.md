@@ -215,7 +215,7 @@ A held torch moving:
 
 1. It crosses into another voxel (not every frame: a few times a second at walking speed).
 2. Dark flood its old light out, flood its new light in (the existing dark and light queues), in the few chunks its
-   reach touches (255 losing `light_air_decay` 32 a step is ~7 voxels: its chunk and maybe a neighbour or two).
+   reach touches (255 is dark in ~7 steps, `light_step`: its chunk and maybe a neighbour or two).
 3. Those chunks re-mesh lights only: their voxel nodes stay uploaded, only their flat light octrees are uploaded, the
    mesh is rerun (`gpu_mesh_flat_lit`, ~1.9ms a chunk on the Mali in `gpu_light_stress`, less batched).
 

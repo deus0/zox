@@ -94,15 +94,19 @@ static inline byte light_dim(byte light, byte min_light) {
     return light > light_water_decay + min_light ? light - light_water_decay : min_light;
 }
 
-// light lost a step through air by a channel (zox_light_sky, zox_light_block)
-static inline byte light_channel_decay(byte channel) {
-    return channel == zox_light_sky ? light_sky_decay : light_air_decay;
+// light a step on through air, by its channel (zox_light_sky, zox_light_block): the sky's loses as much each step, blocks'
+//  little by its lamp, most midway, little again as it nears the dark. Brighter light is always brighter a step on
+//  (light_block_curve under 1) and always dimmer than it was, as flood and dark need
+static inline byte light_step(byte light, byte channel) {
+    const int decay = channel == zox_light_sky ? light_sky_decay :
+        light_block_decay + (int) (light_block_curve * light * (255 - light) / 255);
+    return light > decay + darklight ? light - decay : darklight;
 }
 
-// light flooding into a voxel, a step from light: less air_decay, and light_water_decay more into a liquid
-static inline byte light_flood_decay(byte light, byte voxel, const byte* liquids, byte air_decay, byte min_light) {
-    const byte decay = air_decay + (voxel && liquids[voxel - 1] ? light_water_decay : 0);
-    return light > decay + min_light ? light - decay : min_light;
+// light flooding into a voxel, a step from light (light_step), light_water_decay less into a liquid
+static inline byte light_flood_decay(byte light, byte voxel, const byte* liquids, byte channel, byte min_light) {
+    light = light_step(light, channel);
+    return voxel && liquids[voxel - 1] ? light_dim(light, min_light) : light;
 }
 
 // the light a sunbeam brings down into pos from above, 0 if none reaches it

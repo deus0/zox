@@ -5,7 +5,7 @@
 
 // the light on an emitter's sides
 static inline byte emitter_side_light(byte emitted) {
-    return emitted > light_air_decay ? emitted - light_air_decay : darklight;
+    return light_step(emitted, zox_light_block);
 }
 
 // which chunk a position from this one is in: -1 itself, a side (direction_*) a step past one face, -2 further

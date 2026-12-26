@@ -47,7 +47,7 @@ static inline void zox_tst_gpu_scene_voxels(VoxelNode* voxels, byte depth, float
     optimize_reduce_VoxelNode(voxels);
 }
 
-// a chunk's lights: sky light down each open column, torches, spreading through air losing light_air_decay a step
+// a chunk's lights: sky light down each open column, torches, spreading through air a light_step each
 //  (as flood fills do, simpler), solids darklight
 static inline void zox_tst_gpu_scene_lights(LightOctree* lights, byte depth, const byte* solid, byte sky, const int3* torches, int torches_count, byte torch_light) {
     const int length = octree_size(depth);
@@ -77,7 +77,7 @@ static inline void zox_tst_gpu_scene_lights(LightOctree* lights, byte depth, con
     while (head < tail && tail < cells * 7 - 6) {
         const int i = queue[head++];
         const int x = i / (length * length), y = (i / length) % length, z = i % length;
-        const int next = light[i] - light_air_decay;
+        const int next = light_step(light[i], zox_light_block);
         if (next <= darklight) {
             continue;
         }

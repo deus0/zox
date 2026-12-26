@@ -197,7 +197,7 @@ entity zox_tst_sf_ready(ecs* world) {
             const entity glow = zox_tst_blocks_add(world, zox_tst_sf_manager, zox_block_material_solid,
                 (color) { 220, 180, 90, 255 });
             zox_setv(glow, BlockGlow, 85);
-            zox_setv(glow, BlockLight, 230);
+            zox_setv(glow, BlockLight, 255);
             zox_tst_sf_glow = zox_getv(glow, BlockIndex);
         }
         return 0;

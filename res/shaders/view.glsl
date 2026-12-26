@@ -52,10 +52,10 @@ const float FOG_HAZE = 0.1;     // a little even close by
 
 
 // a lit thing's light from its sky's and blocks' (0 to 1, src/lights: two trees): the brighter of the sky's, in its
-//  light now (dark at night), and blocks' (glow stones, lamps: as bright at night). Blocks' is kept as steps from its
-//  light, even ones: bent here it falls as a flame's does, faster by it then slowly into the dark
+//  light now (dark at night), and blocks' (glow stones, lamps: as bright at night). Both as
+//  they are in their trees: how blocks' falls off is worked out as it spreads (lights3 light_step), not here
 vec3 zox_light(float sky, float block) {
-    return max(sky * sky_tint.xyz, vec3(block * (0.5 + 0.5 * block)));
+    return max(sky * sky_tint.xyz, vec3(block));
 }
 
 // a lit colour's light, glow its glow (0 to 1, its colour's alpha): a glowing colour keeps its own, at night too

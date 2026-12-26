@@ -92,8 +92,8 @@ void zox_tst_water_light_check(ecs* world) {
     const byte side[3] = { sunlight, light_dim(sunlight, darklight), light_dim(light_dim(sunlight, darklight), darklight) };
     for (byte i = 1; i < 4; i++) {
         const byte water = i == 1 ? 0 : 1;
-        const byte beside = light_flood_decay(side[i - 1], water, (const byte[]) { 1 }, light_sky_decay, darklight);
-        const byte over = i == 1 ? 0 : light_flood_decay(c[i - 1], water, (const byte[]) { 1 }, light_sky_decay, darklight);
+        const byte beside = light_flood_decay(side[i - 1], water, (const byte[]) { 1 }, zox_light_sky, darklight);
+        const byte over = i == 1 ? 0 : light_flood_decay(c[i - 1], water, (const byte[]) { 1 }, zox_light_sky, darklight);
         const byte expected = beside > over ? beside : over;
         zox_tst_check(c[i] == expected, "covered: [%i] under the brick is lit [%i], not [%i] (a flood step from beside or over it)",
             i, c[i], expected);
