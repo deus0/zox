@@ -1,5 +1,5 @@
 # Next
-After this week's list ([current.md](current.md)): the features next, in order. Every other feature, by area: [world](world.md) · [characters](characters.md) · [gameplay](gameplay.md) · [ui](ui.md) · [rendering](rendering.md) · [engine](engine.md) · [ideas](ideas.md).
+After this week's list ([current.md](current.md)): the features next, in order. Every other feature, by area: [world](world.md) · [dungeons](dungeons.md) · [characters](characters.md) · [gameplay](gameplay.md) · [ui](ui.md) · [rendering](rendering.md) · [engine](engine.md) · [ideas](ideas.md).
 Bugs are in [bugs.md](bugs.md), refactors and optimizations in [refactors.md](refactors.md), finished work in
 [done.md](done.md).
 

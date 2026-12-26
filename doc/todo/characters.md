@@ -3,6 +3,8 @@ Characters, bodies, physics, combat: features to do, by module. The near queue i
 
 ## Characters and Npcs
 - Block Res changes bodies in play too: built again with their clothes and gear (blocks do it by their models alone, bodies wait for a load)
+- A party (2026-12-27): npcs can join a player's party. With it, a character's icon and portrait made general from the pals'
+  (src/pals/fun/icon.c, ui/portrait.c), so any character has one and pals just use it
 - Npcs in towns wear random hats (a third none), hats generated per realm with node graphs
 - More variation in town humanoids; female humanoids
 - Shirts and shorts look too samey: an art pass, more distinct silhouettes, trims and patterns, adding blueprint

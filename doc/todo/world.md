@@ -54,12 +54,7 @@ alone. Its prototype is on the `terrain-shapes` branch.
 - Meaningful names (later, 2026-12-23): towns, people and places named for what they are (a port, a founder, a race's
   language), over the names module's seeded ones
 - More natural grass and mushroom placement
-- Dungeon zones: a zone like mountains and towns, where a dungeon core spawns and slowly builds its dungeon
-	- its blocks later: a mossy look, patterns grown from a texture (wfc)
-	- its layout (rooms, corridors, a shaft) is generated and carved into chunks ([dungeons.md](../modules/dungeons.md)):
-	  monster rooms and treasure chests placed, chests open (lid, items window, loot); next, chest contents saved,
-	  other room shapes and levels, stairs, light, doors, traps and the core's growth
-	- a dungeon entity exists only inside a region at SimulationLod 0 (the player's region and those next to it)
+- Dungeons: [dungeons.md](dungeons.md)
 - Structures across chunks: trees stay in their tunk by design (cells line up with tunks), their trunks and
   canopies cross chunks vertically fine (tst vegetation_across), but anything bigger than a cell (big trees,
   ruins, houses) needs planning before chunks draw it: place it in its region (regions/fun/place.c), each chunk

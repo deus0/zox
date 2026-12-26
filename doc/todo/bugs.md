@@ -26,8 +26,8 @@ Current nightly/release blockers; keep intermittent entries here until a full gi
 - xr_door (2026-12-25, four at once): about 1 run in 16 never starts playing, still loading at its limit. The same before balance
 - walk_bob (2026-12-25, busy machine): now and then the view bobs 1.31cm running, not 1.23. The same before balance
 - stream_seams_world (2026-12-22, debug build): ends at its 480s limit, still loading land; passes in release (vulkan, 2026-12-27)
-- quest play test (scripted, 2026-12-16, unverified): no HUD in the world (no taskbar, stats or action bar); menu
-  titles clipped by their panel ("Which", "Come"); the control pipe's `aim right yaw pitch` pitch unreliable.
+- quest play test (scripted, 2026-12-16, unverified): no HUD in the world (no taskbar, stats or action bar); the control
+  pipe's `aim right yaw pitch` pitch unreliable.
   The headset dropped off adb before the icon and 7th tab checks
 ### Test fixes
 Failing tests from full runs, worked through slowly; making tests smaller and faster is ongoing too (onboarding
