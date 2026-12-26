@@ -669,6 +669,8 @@ static void block_node_voxels(ecs* world, ModelRun* run, entity node, entity vox
         const byte height = zox_has(vox, RubbleHeight) ? zox_getv(vox, RubbleHeight) : 4;
         const uint count = zox_has(vox, RubbleCount) ? zox_getv(vox, RubbleCount) : 200;
         build_vox_tufts(voxels, depth, range, height, count, (uint) zox_getv(vox, Seed));
+    } else if (zox_has(node, ModelCreepersNode)) {
+        build_vox_creepers(voxels, depth, range, zox_getv(node, NodeEdges), &random);
     } else if (zox_has(node, ModelRubbleNode)) {
         block_node_rubble(voxels, depth, range, dark, &random);
     } else if (zox_has(node, ModelFallNode)) {
@@ -693,7 +695,7 @@ byte block_node(ecs* world, entity node) {
         zox_has(node, ModelSunNode) || zox_has(node, ModelGrainNode) || zox_has(node, ModelVeinsNode) ||
         zox_has(node, ModelOutlineNode) || zox_has(node, ModelTintNode) || zox_has(node, ModelSwatchNode) ||
         zox_has(node, ModelBlockBoxNode) || zox_has(node, ModelRubbleNode) || zox_has(node, ModelGrowthRingsNode) ||
-        zox_has(node, ModelBarkNode) || zox_has(node, ModelFallNode);
+        zox_has(node, ModelBarkNode) || zox_has(node, ModelFallNode) || zox_has(node, ModelCreepersNode);
 }
 
 // a block node's step on its run's vox: a palette (shades, ramp, tint, swatch), a box, or its voxels

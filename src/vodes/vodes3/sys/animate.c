@@ -1,7 +1,7 @@
 // block voxes whose block's models are VoxAnimations (ModelAnimated, spawn_blueprint_animation): each shows its block's
 //  animation for its state, its ActiveModelLink's while its voxel is on in its chunk's ActiveOctree (a gravity cube
 //  switched on), its ModelLink's while off; the frame by zox_current_time at the animation's AnimationFps, so every one
-//  shows the same frame at once (one of each drawn at a time, the instance renderer holds 64 meshes)
+//  shows the same frame at once (one of each drawn at a time, the instance renderer holds zox_instance_meshes_max meshes)
 //  - its model and its mesh at its depth swapped
 
 void vode_animate_system(iter* it) {

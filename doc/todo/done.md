@@ -5,6 +5,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-26
+- 2026-12-26 [menu] the main menu's halls are longer, a little wider and darker, with mossy walls, vines and debris. Vines are a node (`creepers`, a cellular automaton whose edges a realm's seed picks, so blocks join): [growth](../design/blocks.md#dungeon-growth). A block's models can be a group of shapes (gam/zoxel/blocks/fun/variants.c)
 - 2026-12-26 [vulkan] the compute mesher counts blocks' faces in a loop of its own, the one that writes them has no branch on the stage, as when a phone last drew it right ([rules](../modules/rendering.md#compute-shaders)). To be looked at on the Xiaomi (bugs.md)
 - 2026-12-26 [devops] any games' android keys are saved to github's and codeberg's secrets with one script, or only checked ([devops.md](../engine/devops.md), bsh/android/keys.sh). zoxel's are on both
 - 2026-12-26 [menu] the main menu's halls have torches on their walls, 16 of them, burning. Block models spawn and are lit in any chunk allowed them (`CanVodes`), not only a terrain's ([games.md](../design/games.md#zoxels-main-menu), tst menu_halls menu_realm)

@@ -51,7 +51,7 @@ static int zox_tst_entity_compare(const void* a, const void* b) {
 //  too, taken off twice the count went down by a label's letters)
 static inline byte zox_tst_end_game_left_out(ecs* world, entity e) {
     return zox_has(e, Element) || zox_has(e, GlyphIndex) || zox_has(e, DestroyInTime) || zox_has(e, AnimationTarget) ||
-        zox_has(e, Note);
+        zox_has(e, Note) || zox_has(e, Particle);     // the menu's torches throw sparks
 }
 
 static inline int zox_tst_end_game_entities(ecs* world) {
@@ -275,7 +275,7 @@ byte zox_tst_end_game_ready(ecs* world) {
             {
                 static int last[3] = { -1, -1, -1 };
                 static int still = 0;
-                const int now[3] = { ecs_get_entities(world).alive_count, zox_gpu_buffers_live, zox_gpu_textures_live };
+                const int now[3] = { zox_tst_end_game_entities(world), zox_gpu_buffers_live, zox_gpu_textures_live };
                 still = memcmp(now, last, sizeof(now)) ? 0 : still + 1;
                 memcpy(last, now, sizeof(now));
                 if (still < zox_tst_end_game_still_frames) {

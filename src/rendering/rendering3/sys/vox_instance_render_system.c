@@ -5,7 +5,7 @@
 //    its farthest vertex from its centre, once a frame
 //  - the commands and their matrix lists are kept between frames (rendering is on the main thread), not made and
 //    freed every frame
-#define zox_instance_meshes_max 64
+#define zox_instance_meshes_max 256     // a mesh a lod of each shape: past it they aren't drawn
 InstanceRenderCommand zox_instance_commands[zox_instance_meshes_max];
 float zox_instance_radius[zox_instance_meshes_max];
 int zox_instance_commands_count = 0;
@@ -38,7 +38,7 @@ static inline int instance_command_of(ecs* world, entity mesh, byte sway, float 
     const int i = zox_instance_commands_count++;
     InstanceRenderCommand* command = &zox_instance_commands[i];
     if (!command->transforms) {
-        command->transforms = create_float4x4_array_d(256);
+        command->transforms = create_float4x4_array_d(32);
     }
     command->transforms->size = 0;
     command->mesh = mesh;

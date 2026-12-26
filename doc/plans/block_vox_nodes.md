@@ -42,6 +42,7 @@ work on the latest range. Every random draw is from the process's state.
 | tufts | `RubbleCount` stalks up to `RubbleHeight` (tall grass) |
 | rubble | 2 or 3 piles of small stones on the floor, each dropped onto the column under it, broken flat on a side, a shade each (lighter on top), chips of the dark around |
 | fall | gravity: each voxel falls onto what's under it, then slides off heaps' edges (45 at most) till they settle |
+| creepers | vines on the back (a wall's), a cellular automaton: they cross the sides where `NodeEdges` says, so blocks of one seed join, and branch between, leaves on them |
 | growth rings | rings about the y axis, light wood and a dark late-wood line by turns, wavering (a log's ends) |
 | bark | 3 bark shades of `Color` and a groove's added; a shell on the 4 sides: plates a shade each, vertical grooves wavering up them, now and then a plate cracked across |
 | strata | bands across the cube a shade lighter or darker, their edges wavering |
