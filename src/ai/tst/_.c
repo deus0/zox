@@ -4,6 +4,8 @@
 //  - a frame on: the healthy attacks (its first swing after observing, AttackAt), the hurt and the coward flee, the
 //      calm wander again, the follower follows, at their behaviour's speeds
 //  - a frame more: all but the idle move and turn; the coward's target is 4 away, level, away from its attacker
+#include "look_around.c"
+#include "step.c"
 #include "play_dead.c"
 #include "summon.c"
 #include "home.c"
@@ -97,6 +99,10 @@ static void zox_tst_npc_behaviours_check(ecs* world) {
 }
 
 void zox_tsts_ai() {
+    zox_tst_add("npc_look_around", zox_tst_maths_ready, zox_tst_look_around_check, 10);
+    zox_tst_set_setup("npc_look_around", NULL, 1);
+    zox_tst_add("npc_step", zox_tst_maths_ready, zox_tst_step_check, 10);
+    zox_tst_set_setup("npc_step", NULL, 1);
     zox_tst_add("npc_route", zox_tst_route_ready, zox_tst_route_check, 10);
     zox_tst_set_setup("npc_route", NULL, 1);
     zox_tst_add("npc_behaviours", zox_tst_npc_behaviours_ready, zox_tst_npc_behaviours_check, 10);

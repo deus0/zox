@@ -1,4 +1,4 @@
-// a block in front of its feet (the step) with air above it, so it can climb it
+// a solid block in front of its feet (the step), room above it, so it can climb it: not plants or bones it walks through
 static inline byte npc_step_ahead(ecs* world, entity e, float3 position, float3 forward, float3 bounds) {
     const entity terrain = zox_get_link(world, e, TerrainLink);
     if (!zox_valid(terrain)) {
@@ -12,8 +12,9 @@ static inline byte npc_step_ahead(ecs* world, entity e, float3 position, float3 
         position.z + forward.z * reach
     };
     const float3 above = { step.x, step.y + scale, step.z };
-    return terrain_voxel_at(world, terrain, real_position_to_block_position(step, scale)) > 0 &&
-        terrain_voxel_at(world, terrain, real_position_to_block_position(above, scale)) == 0;
+    const entity realm = zox_get_link(world, terrain, RealmLink);
+    return block_is_solid_at(world, terrain, realm, real_position_to_block_position(step, scale)) &&
+        !block_is_solid_at(world, terrain, realm, real_position_to_block_position(above, scale));
 }
 
 void move_forward_system(iter* it) {

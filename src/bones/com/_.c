@@ -75,6 +75,7 @@ zox_tag(HoldingItem);      // on a skeleton: its hand holds an item (actions/sys
 zoxc_float4(LookHeld);     // on a skeleton: its first person look held while its camera roams (free roam), the body keeps its pose
 zoxc_float3(LookHeldEye);  // on a skeleton: its camera's place on its head, held with LookHeld (the eyes it posed from)
 zoxc_entity(LookTarget);    // on a skeleton: its head turns to look at it (its head, if it has one), 0 looks ahead
+zoxc_float2(LookAround);    // on a skeleton: its head's turn (yaw, pitch, radians) with nothing to look at (ai/sys/glance.c), 0 ahead
 zoxc_entity(BoneSlot);      // the slot a bone is from: a rebuild keeps its index (parts/sys/bones.c)
 #define zox_bones_max 64    // bone_rows[64 * 3] in res/shaders/bone.vert
 
@@ -136,6 +137,7 @@ void zox_components_bones(ecs* world) {
     zoxd_float(SpineTwistHead);
     zoxd_float4(SpineLeanHead);
     zoxd_entity(LookTarget);
+    zoxd_float2(LookAround);
     zoxd_entity(BoneSlot);
     zoxd_byte(RaiseShoulder);
     zoxd_byte(WalkState);

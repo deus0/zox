@@ -66,6 +66,8 @@ In `src/npcs/tst`, registered in `tst/_.c` and the test files.
 - `npc_stats` — every npc gets the realm's base stats (bulk spawned, character_stats_system)
 - `npc_speed` — a slime is slow and slow witted at the start, a villager quicker (stats/fun/speed.c)
 - `npc_glance` — a humanoid npc's head turns to the player walking by (ai/sys/glance.c, bones/sys/head_look.c)
+- `npc_look_around` — with no one to look at its head turns about, half the time ahead: from the time and who it is, nothing kept
+- `npc_step` — it hops at a solid block at its feet with room above, not at plants, vines or bones
 - `dialogue_aim` — in a dialogue the player's view aims at the middle of the speaker's head (bones/sys/head_look.c)
 - `hit_sound_links` — blocks and npcs link what they sound like hit (sounds/bop/hits.c, sounds.md)
 - `links_cleanup` — deleting a link's target removes the link, and owned links delete their holder

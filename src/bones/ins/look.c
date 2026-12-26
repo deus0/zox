@@ -42,3 +42,8 @@ entity looking_at(ecs* world, entity character) {
     const entity skeleton = get_skeleton(world, character);
     return zox_valid(skeleton) ? zox_getv(skeleton, LookTarget) : 0;
 }
+
+// a head's turn as it looks around (LookAround: yaw, pitch)
+static inline float4 look_around_rotation(float2 around) {
+    return quaternion_from_euler((float3) { around.y, around.x, 0 });
+}

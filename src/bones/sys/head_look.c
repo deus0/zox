@@ -1,5 +1,6 @@
 // A first person skeleton's head (LookLean: its camera on it; the rest's are ik/sys/head_steady.c's), and a bare head without one
-// Heads turn to their skeleton's LookTarget (a speaker in a dialogue), eased, and back ahead without one (the body's twist off)
+// Heads turn to their skeleton's LookTarget (a speaker in a dialogue), eased, and back ahead without one (the body's twist off),
+//  or as they look around (LookAround)
 //  - placing a block the head turns part way to it (SwingTarget, head_place_nudge); not a first person head: the
 //    camera on it already aims there, turning it would move the view
 //  - camera_look_at turns -z to a point, so it's given the point mirrored: the face (+z) turns to the target
@@ -52,7 +53,9 @@ void head_look_system(iter* it) {
             own = quaternion_rotate(leaned->value, quaternion_rotate(quaternion_inverse(untwist), rotation->value));
             leaned->value = lean;
         }
-        float4 look = ahead;
+        const float2 around = zox_valid(skeleton) ? zox_getv(skeleton, LookAround) : float2_zero;
+        const float4 idle = quaternion_rotate(ahead, look_around_rotation(around));
+        float4 look = idle;
         float3 point;
         float share = 1;
         byte has_point = zox_valid(target);
@@ -74,7 +77,7 @@ void head_look_system(iter* it) {
             if (float4_rotate_float3(local, float3_forward).z > head_look_reach) {
                 look = quaternion_slerp(ahead, local, share);
             }
-        } else if (!has_point && float4_equals(rotation->value, ahead)) {
+        } else if (!has_point && float4_equals(rotation->value, idle)) {
             continue;
         }
         rotation->value = quaternion_normalize2(quaternion_rotate(ahead,

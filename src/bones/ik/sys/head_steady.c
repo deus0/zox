@@ -4,7 +4,8 @@
 //    balance) or its twist (a punch's): its neck takes them off the same frame they come, by head_level_share. A body lying
 //    down lets it go (its head's on its pillow)
 //  - its look (HeadLook) is on top: LookTarget's or a place's (head_place_point), eased. With one to look at it's held in the
-//    world while it eases, so its body turning or stepping never takes it off it; with none it goes with its body
+//    world while it eases, so its body turning or stepping never takes it off it; with none it goes with its body, turned as it
+//    looks around (LookAround)
 //  - its neck's reach is its joint's (sys/bodies.c); behind it (head_look_reach) it looks ahead
 //  - last in zoxp_follow: after physics moved its body and the spine's writers leaned and turned its chest
 #define head_level_share 0.92f
@@ -36,7 +37,8 @@ void head_steady_system(iter* it) {
         const float4 level = share > 0 ? quaternion_rotate(quaternion_from_to(body_up, up), now.now_rotation) : chest;
         const float4 stand = share > 0 ? quaternion_normalize2(quaternion_slerp(chest, level, share)) : chest;
         HeadLook* looks = zox_getm(skeleton, HeadLook);
-        float4 look = quaternion_identity;
+        const float2 around = zox_getv(skeleton, LookAround);
+        float4 look = look_around_rotation(around);
         float4 own = looks->value;
         float3 point;
         float turned = 1;
