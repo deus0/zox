@@ -45,6 +45,7 @@ byte zox_block_outlines = 1;
 #include "ins/potion.c"     // runs its graph (fun/run.c)
 #include "eve/_.c"
 #include "wfc/_.c"
+#include "limbs/_.c"
 #include "poly/_.c"
 #include "sys/_.c"
 #include "tool/_.c"
@@ -105,6 +106,8 @@ void import_models(ecs* world) {
     add_graph_node_kind("decay", zox_id(ModelGraph), spawn_node_model_decay_default);
     add_graph_node_kind("toss", zox_id(ModelGraph), spawn_node_model_toss_default);
     add_graph_node_kind("stripes", zox_id(ModelGraph), spawn_node_model_stripes_default);
+    add_graph_node_kind("limbs", zox_id(ModelGraph), spawn_node_model_limbs_default);
+    add_graph_node_kind("clumps", zox_id(ModelGraph), spawn_node_model_clumps_default);
     add_graph_node_kind("end", zox_id(ModelGraph), spawn_node_model_end);
     add_node_preview(spawn_model_preview);                      // and its previews (eve/snapshot.c)
     node_graph_spawn_new = spawn_model_graph_new;               // and its New > Graph

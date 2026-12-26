@@ -121,6 +121,8 @@ editor name from the tag's: `ModelFillShapeNode` is "fill shape").
 | `sprinkle` | Adds seeded raised dots to a surface |
 | `speckle` | Adds seeded spots within the existing surface |
 | `stripes` | Paints "count" upright stripes down the front of its box, on the surface there (a shirt's) |
+| `limbs` | Tapered limbs from its "source" limbs, or one from the floor without one ([limbs](../modules/models.md#limbs)) |
+| `clumps` | A rough round at the end of each of its "source" limbs (leaves) |
 | `wfc` | Generates from a source model with `WfcRules`, using wave function collapse |
 | `wfc2` | Learns patches from two model inputs in Blend or Shaped mode. Set the graph's `mode` variable to `0` or `1` respectively. |
 | `end` | Computes bounds, finishes and reduces `MaskOctree`, marks voxels dirty, and removes `Generating` |

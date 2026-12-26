@@ -259,6 +259,24 @@ kept the head closer to the source (98.7% IoU and 86.3% retention) while making 
 produced 21 distinct hat grids at 95.3% IoU. Keep hierarchy off for the flower configuration above, where the
 additional pass did not change the results.
 
+## Limbs
+
+`src/models/limbs`: two nodes any graph can use for what branches (a tree, a root, a coral, antlers), as wfc in the
+models scope. A tree is five of them (gam/zoxel/trees/ins/tree.c).
+
+- **limbs** grows tapered limbs from its "source", another limbs node's output, or one up from the floor's middle with
+  none wired. Its pins (limbs/com says each): count, length, width, from, spread, curve, pieces. Lengths and widths are
+  its parent limb's times these, so a graph is any size. A range is picked once a model, then varied a little a limb
+- **clumps** puts a rough round at the end of each of its source's limbs. A voxel's only drawn if every one from it in to
+  the middle is, so none floats
+- Both draw in the latest shades (`shades`, then limbs, then `shades` with "secondary", then clumps), and only into air:
+  where two limbs meet the first keeps its voxels
+- A model keeps its pieces (`ModelLimbs`, parents first) and each voxel's piece (`BoneNode`, its place + 1; past 254 its
+  parent's). `CombineBones` says each piece's bone, as a body's parts do. The run adds and clears these itself
+  (`model_limbs_begin`), nothing to add to a model by hand
+- A limb is never thinner than 0.87 of a voxel (half its diagonal), else it had gaps
+- Tst: `model_limbs` (a seed's voxels are the same each time, each limb starts on its parent, no voxel is loose)
+
 ## Poly models
 `src/models/poly`: triangles from a seed, no voxels, each face its own colour for the lit material. `spawn_rock_mesh` makes a boulder that
 fills a box (`rock_generate`, pure: a ball of 80 faces, its corners pushed in, its sides cut flat); the same seed is the same rock.
@@ -303,6 +321,7 @@ bash bsh/tst.sh model_shape_node
 bash bsh/tst.sh model_wfc_node
 bash bsh/tst.sh model_wfc2_node
 bash bsh/tst.sh perf_wfc
+bash bsh/tst.sh model_limbs
 bash bsh/tst.sh model_snapshots
 bash bsh/tst.sh all --module shapes
 bash bsh/tst.sh model_views

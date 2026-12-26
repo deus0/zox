@@ -71,6 +71,8 @@ static byte model_step(ecs* world, ModelRun* run, const StackRun* s, entity vox)
         model_block_pattern_step(world, run, s, vox);
     } else if (zox_has(node, ModelSurfaceNode)) {
         model_surface_step(world, run, s, vox);
+    } else if (limb_node(world, node)) {
+        model_limbs_step(world, run, s, vox);
     } else if (zox_has(node, ModelEndNode)) {
         model_end_step(world, s, vox);
     } else {
@@ -122,6 +124,9 @@ void model_stack_system(iter* it) {
         }
         if (valid && !run->step && !run->waiting && model_run_link(world, e, run->graph)) {
             continue;   // its own values linked this frame
+        }
+        if (valid && !run->step && !run->waiting && model_limbs_begin(world, e, graph_stack(world, run->graph))) {
+            continue;   // what its limbs write added this frame
         }
         if (!valid || model_stack_run(world, e, run, graph_stack(world, run->graph))) {
             zox_remove(e, ModelRun);

@@ -1,4 +1,5 @@
 #include "../wfc/com/_.c"
+#include "../limbs/com/_.c"
 
 zox_tag(Model);
 zox_tag(PinCutout);
@@ -184,6 +185,7 @@ void zox_components_models(ecs* world) {
 
     zoxd_tag(Model);
     zox_components_wfc(world);
+    zox_components_limbs(world);
     zoxd_tag(PinCutout);
     zoxd_tag(ModelGroup);
     zoxd_tag(ModelCharacter);

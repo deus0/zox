@@ -19,5 +19,6 @@ void model_end_step(ecs* world, const StackRun* s, entity vox) {
     zox_octree_lock_end(lock);
     zox_setv(vox, ChunkSize, size);
     model_finish_mask(world, vox);
+    model_limbs_end(world, vox);
     zox_add(vox, VoxelNodeDirty);
 }
