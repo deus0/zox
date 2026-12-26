@@ -4,6 +4,8 @@
 - [ ] a test over 10 seconds fails the run: `bsh/tests/all.sh` only prints them till these are shorter or manual (CI 2026-12-26):
   coop_join_continue 35, gpu_restore_game 28, touch_actions 16, xr_multiview 13, taskbar_lifecycle 12, network_join_game 12,
   xr_icons 11, player_camera 11 (2026-12-27 here: taskbar_lifecycle 6, player_camera 13, its void player takes 7 of them)
+- [ ] waits for seconds or frames, 343 in 152 files (2026-12-27, `grep ^waits bsh/lint/style.txt`): each waits for the thing itself
+  instead, a file at a time, its count saved down (`bash bsh/lint/style.sh --save`)
 - go through each module, by module, and look at tests
     - do they test design or engine mechanics?
     - are they minimal and asserting useful things?

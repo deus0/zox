@@ -1,18 +1,19 @@
-// Four rules read from the source (doc/engine/architecture.md), each problem counted per file against a baseline
+// Five rules read from the source (doc/engine/architecture.md), each problem counted per file against a baseline
 //  - ecs: a raw ecs_ name outside the flecs layer (src/_), zox_ wrappers are for that
 //  - globals: a variable outside a function, or a static one inside it. State is in ECS. Not counted: tests, const tables,
 //    module settings (set/) and prefabs (prefab_*)
 //  - shaders: a compute shader storing its vertices in a loop, phones lose them, or shifting a byte out by (i & 3) * 8, NVIDIA
 //    takes another cell's (check_shader_text)
 //  - setm: a value set through zox_getm(e, T)->value = v, that is zox_setm(e, T, v)
+//  - waits: a test waiting for seconds or frames (t < 2, zox_current_time - start < 1.5, frames < 60), it waits for the thing itself
 //  - style <baseline> [--save] < files, a path a line (they are too many for a windows command line): fails for a file over its count, --save writes today's counts
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-typedef enum { check_ecs, check_globals, check_shaders, check_setm, checks_count } Check;
-static const char* const check_names[checks_count] = { "ecs", "globals", "shaders", "setm" };
+typedef enum { check_ecs, check_globals, check_shaders, check_setm, check_waits, checks_count } Check;
+static const char* const check_names[checks_count] = { "ecs", "globals", "shaders", "setm", "waits" };
 
 typedef struct {
     const char* path;
@@ -225,6 +226,30 @@ static void check_setm_calls(File* file, const char* text) {
     }
 }
 
+// a word at the end of text, its start
+static const char* word_back(const char* text, const char* end) {
+    while (end > text && is_word(end[-1])) end--;
+    return end;
+}
+
+// a clock or a count of frames under a number: t < 2, zox_current_time - start < 1.5, zox_tst_x_frames < 60
+static void check_test_waits(File* file, const char* text) {
+    int line = 1;
+    for (const char* c = text; *c; c++) {
+        line += *c == '\n';
+        if (strncmp(c, " < ", 3) || !isdigit((unsigned char) c[3])) continue;
+        const char* name = word_back(text, c);
+        const int length = (int) (c - name);
+        const char* clock = name - 3 > text ? word_back(text, name - 3) : name;
+        if ((length == 1 && *name == 't' && name[-1] != '.' && name[-1] != '>') || (length >= 6 && !strncmp(c - 6, "frames", 6)) ||
+            (!strncmp(clock, "zox_current_time - ", 19) && clock + 19 == name)) {
+            const char* end = c + 3;
+            while (is_word(*end) || *end == '.') end++;
+            problem(file, check_waits, line, name, (int) (end - name));
+        }
+    }
+}
+
 static char* read_text(const char* path) {
     FILE* in = fopen(path, "rb");
     if (!in) return NULL;
@@ -241,13 +266,16 @@ static char* read_text(const char* path) {
 static int read_file(File* file) {
     memset(file->counts, 0, sizeof(file->counts));
     for (int i = 0; i < checks_count; i++) {
-        if (i == check_ecs || i == check_setm ? !strncmp(file->path, "src/_/", 6) : strstr(file->path, "/set/") || strstr(file->path, "/tst/")) continue;
+        const int in_tests = strstr(file->path, "/tst/") != NULL;
+        if (i == check_waits ? !in_tests : i == check_ecs || i == check_setm ? !strncmp(file->path, "src/_/", 6) :
+            in_tests || strstr(file->path, "/set/")) continue;
         char* text = read_text(file->path);
         if (!text) return 0;
         if (i != check_shaders) blank(text, i == check_globals);    // a shader is its strings
         if (i == check_ecs) check_ecs_names(file, text);
         else if (i == check_globals) check_variables(file, text);
         else if (i == check_setm) check_setm_calls(file, text);
+        else if (i == check_waits) check_test_waits(file, text);
         else check_shader_text(file, text);
         free(text);
     }
@@ -318,7 +346,7 @@ int main(int argc, char** argv) {
     for (int i = 0; i < files_count; i++) free(files[i]);
     free(files);
     if (under) printf("[%d] files have fewer than their baseline: bash bsh/lint/style.sh --save\n", under);
-    printf("[tst] [lint_style] %s [%d] raw ecs names, [%d] globals, [%d] shader faults, [%d] values set by getm, [%d] files over their baseline\n",
-        over ? "FAILED" : "PASSED", totals[check_ecs], totals[check_globals], totals[check_shaders], totals[check_setm], over);
+    printf("[tst] [lint_style] %s [%d] raw ecs names, [%d] globals, [%d] shader faults, [%d] values set by getm, [%d] timed waits, [%d] files over their baseline\n",
+        over ? "FAILED" : "PASSED", totals[check_ecs], totals[check_globals], totals[check_shaders], totals[check_setm], totals[check_waits], over);
     return over != 0;
 }
