@@ -7,6 +7,7 @@
     #include "core.c"
     #include "window_mode.c"
     #include "hdr.c"
+    #include "gamepad_plug.c"
 #endif
 #include "vulkan_surface.c"
 
@@ -23,6 +24,8 @@ void zox_tsts_sdl() {
     zox_tst_add("sdl_resize", zox_tst_sdl_resize_ready, zox_tst_sdl_resize_check, 60);
     zox_tst_set_setup("sdl_resize", zox_tst_app_setup_or(NULL), 1);
     zox_tsts_sdl_hdr();
+    zox_tst_add("sdl_gamepad_plug", zox_tst_sdl_gamepad_plug_ready, NULL, 30);
+    zox_tst_set_setup("sdl_gamepad_plug", zox_tst_app_setup_or(NULL), 1);
     zox_tst_add("sdl_window_mode", zox_tst_sdl_window_mode_ready, zox_tst_sdl_window_mode_check, 60);
     zox_tst_set_setup("sdl_window_mode", zox_tst_app_setup_or(NULL), 1);
     zox_tst_add("sdl_window_restore", zox_tst_sdl_window_mode_ready, zox_tst_sdl_window_mode_check, 60);
@@ -37,7 +40,7 @@ void zox_tsts_sdl() {
     zox_tst_add("sdl_vulkan_surface", zox_tst_sdl_vulkan_surface_ready, zox_tst_sdl_vulkan_surface_check, 60);
 #endif
     static const char* app_tests[] = {
-        "sdl_alt_tab", "sdl_hdr_events", "sdl_mouse_focus", "sdl_quit", "sdl_resize", "sdl_touch", "sdl_window", "sdl_window_mode",
+        "sdl_alt_tab", "sdl_gamepad_plug", "sdl_hdr_events", "sdl_mouse_focus", "sdl_quit", "sdl_resize", "sdl_touch", "sdl_window", "sdl_window_mode",
         "sdl_window_restore",
     };
     for (uint i = 0; i < sizeof(app_tests) / sizeof(*app_tests); i++) {

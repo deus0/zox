@@ -4,6 +4,7 @@
 //  - a game's loading (game_state_split_screen): each player's cameras and canvas in their half
 //  - its end (end_split_screen): the first player's fill the window again
 //  - its B leaves: the gamepad is the first player's, alone on the join ui
+//  - another plugged in: its B (not A, which joins) takes the first player onto it
 static int zox_tst_sjoin_stage = 0;
 
 // the join ui's player labels (P1, P2..)
@@ -89,6 +90,8 @@ static byte zox_tst_split_join_ready(ecs* world) {
             }
             zox_tst_pad = zox_tst_spawn_pad(world, player);
             zox_set_parent(world, zox_tst_pad, main_app);
+            // on the keyboard: with no device used yet the gamepad would be the first player's own
+            zox_setv(player, DeviceMode, zox_device_mode_keyboardmouse);
             break;
         case 1:
             zox_tst_waiting = "the gamepad's A to join a second player";
@@ -130,6 +133,18 @@ static byte zox_tst_split_join_ready(ecs* world) {
             }
             zox_tst_pad_held[zox_btn_b] = 0;
             zox_tst_check(zox_get_parent(world, zox_tst_pad) == player, "the gamepad isn't the first player's again");
+            zox_delete(zox_tst_pad);
+            zox_tst_pad = zox_tst_spawn_pad(world, main_app);
+            break;
+        case 5:
+            zox_tst_waiting = "the plugged in gamepad's B to switch the first player to it";
+            zox_tst_pad_held[zox_btn_b] = 1;
+            if (zox_getv(player, DeviceMode) != zox_device_mode_gamepad) {
+                return 0;
+            }
+            zox_tst_pad_held[zox_btn_b] = 0;
+            zox_tst_check(players_playing == 1 && zox_get_parent(world, zox_tst_pad) == player &&
+                zox_get_link(world, player, GamepadLink) == zox_tst_pad, "the plugged in gamepad isn't the first player's");
             return 1;
     }
     zox_tst_sjoin_stage++;

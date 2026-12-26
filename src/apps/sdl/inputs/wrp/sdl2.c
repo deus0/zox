@@ -23,6 +23,7 @@ byte zox_is_gamepad(SDL_JoystickID index) {
 }
 
 // SDL2
+#define zox_sdl_init_gamepads SDL_INIT_GAMECONTROLLER
 #define zox_sdl_gamepad_open SDL_GameControllerOpen
 #define zox_sdl_gamepad_close SDL_GameControllerClose
 #define zox_sdl_gamepad_connected SDL_GameControllerGetAttached
@@ -55,4 +56,9 @@ byte sdl_get_gamepad_button(SDL_GameController* controller, SDL_GameControllerBu
 
 int16_t sdl_get_gamepad_axis(SDL_GameController* controller, SDL_GameControllerAxis axis) {
     return SDL_GameControllerGetAxis(controller, axis);
+}
+
+// one opened already: by its device index
+byte zox_sdl_gamepad_is_open(int index) {
+    return SDL_GameControllerFromInstanceID(SDL_JoystickGetDeviceInstanceID(index)) != NULL;
 }

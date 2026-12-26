@@ -5,6 +5,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-27
+- 2026-12-27 [inputs] a gamepad plugged in after the start works: only sdl's joysticks were started, never its gamepads, so nothing said one was plugged in. On the menus it's the first player's as in a game (tst sdl_gamepad_plug, split_join)
 - 2026-12-27 [ui] a slot grid's rows have the gap its size counts, no empty strip under them (tst grid_rows)
 - 2026-12-27 [meshing] tops missing, and hidden ones drawn, on Windows with an NVIDIA card (the menu's halls, every world): its driver took a neighbour's byte by the wrong shift, now read another way ([driver faults](../modules/vulkan.md), lint_style catches the old one). `mesh_faces` runs on Windows
 - 2026-12-27 [zeland] a forest over the island, groves of firs, broad and tall trees, and twice the rocks on a quarter of the land

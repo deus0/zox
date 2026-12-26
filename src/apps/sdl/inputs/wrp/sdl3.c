@@ -33,7 +33,13 @@ byte zox_is_gamepad(SDL_JoystickID i) {
     return SDL_IsGamepad(i);
 }
 
+// one opened already: by its instance id
+byte zox_sdl_gamepad_is_open(SDL_JoystickID id) {
+    return SDL_GetGamepadFromID(id) != NULL;
+}
+
 // SDL3
+#define zox_sdl_init_gamepads SDL_INIT_GAMEPAD
 #define zox_sdl_gamepad_open SDL_OpenGamepad
 #define zox_sdl_gamepad_close SDL_CloseGamepad
 #define zox_sdl_gamepad_connected SDL_GamepadConnected

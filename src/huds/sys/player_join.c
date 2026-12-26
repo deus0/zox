@@ -93,9 +93,9 @@ void spawn_player_join_ui(ecs* world, entity canvas, byte can_join) {
     }
 }
 
-// in game, a gamepad plugged in (the app's) goes to a player without one: one that lost its gamepad (unplugged,
+// a gamepad plugged in (the app's) goes to a player without one: one that lost its gamepad (unplugged,
 //  on_gamepad_disconnected), the joined players first, then the first if it has no device (it has the keyboard too)
-//  - it went to the app, only joining on the main menu took it: an unplugged player's gamepad back did nothing
+//  - on the menus as in a game: the first player's as one there at boot, its A still joins on the main menu
 void reclaim_gamepads(ecs* world) {
     entity gamepads[16];
     uint count = 0;
@@ -160,12 +160,12 @@ void player_join_system(iter* it) {
             zox_valid(zox_get_child_by_id(world, canvas, zox_id(MenuMain)));
         gamepad_a_joins = on_main_menu;
         device_switch_coop = players_playing > 1;
+        if (zox_valid(game)) {
+            reclaim_gamepads(world);
+        }
         if (!on_main_menu) {
             if (player_join_ui_shown != -1) {
                 despawn_player_join_ui(world, canvas);
-            }
-            if (zox_valid(game) && zox_getv(game, GameState) != zox_game_none) {
-                reclaim_gamepads(world);
             }
             continue;
         }
