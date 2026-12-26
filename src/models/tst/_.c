@@ -1,3 +1,4 @@
+#include "model_variant.c"
 #include "model_views.c"
 #include "nodes.c"
 #include "shape_node.c"
@@ -46,6 +47,7 @@ void zox_tsts_models() {
     zox_tst_add("model_graph_save", zox_tst_model_graph_save_ready, zox_tst_model_graph_save_check, 30);
     zox_tst_set_setup("model_graph_save", NULL, 1);
     zox_tst_set_setup("model_nodes", NULL, 1);
+    zox_tst_add("model_variant", zox_tst_model_variant_ready, zox_tst_model_variant_check, 10);
     zox_tst_add("model_views", zox_tst_model_views_ready, zox_tst_model_views_check, 60);
     zox_tst_set_args("model_views", "--window 128x128");
     zox_tst_add("instance_views", zox_tst_instance_views_ready, zox_tst_model_views_check, 60);

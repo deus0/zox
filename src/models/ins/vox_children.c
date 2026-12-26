@@ -56,7 +56,8 @@ entity spawn_vox_cloned_child(
     return e;
 }
 
-// Picks a variant from a ModelGroup's children (Model), or returns the model itself
+// one of a group's models by a number: the one whose seed goes best with it, whatever order the group's in (theirs changes
+//  as they generate), the same each time
 entity get_model_variant(
     ecs* world,
     entity e,
@@ -65,10 +66,22 @@ entity get_model_variant(
     if (!zox_valid(e) || !zox_has(e, ModelGroup)) {
         return e;
     }
-    entity models[64];
-    uint count = zox_get_children_by_id(world, e, models, 64, zox_id(Model));
-    if (!count) {
-        return e;
+    entity best = 0;
+    uint most = 0, place = 0;
+    iter it = zox_children(world, e);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            const entity model = it.entities[i];
+            if (!zox_has(model, Model)) {
+                continue;
+            }
+            const uint seed = zox_has(model, Seed) ? (uint) zox_getv(model, Seed) : 0;
+            const uint score = seed_stream(random, seed ? seed : ++place);
+            if (!best || score > most) {
+                best = model;
+                most = score;
+            }
+        }
     }
-    return models[random % count];
+    return best ? best : e;
 }

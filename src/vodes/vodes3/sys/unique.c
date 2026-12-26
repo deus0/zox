@@ -5,12 +5,17 @@
 //  - vodes_unique_a_frame begun a frame
 //  - work to do (UpdateVodesUnique) is on a chunk that has some (VodesUnique), as one spawns or its distance changes
 
+// a block vox's block in the world
+static inline int3 vode_place(ecs* world, entity vode, entity chunk) {
+    const int length = octree_size(zox_getv(chunk, NodeDepth));
+    return int3_add(int3_scale(zox_getv(chunk, ChunkPosition), length), byte3_to_int3(zox_getv(vode, VoxelLocalPosition)));
+}
+
 // how one looks: its shared model's colours, varied by its block's BlockUniqueColor, its graph's shapes by its DNA
 static entity spawn_vode_own_model(ecs* world, entity vode, entity chunk, entity graph) {
     const entity shared = zox_get_link(world, vode, ModelLink);
     zox_assume_value(shared, Seed, 0);
-    const int length = octree_size(zox_getv(chunk, NodeDepth));
-    const int3 place = int3_add(int3_scale(zox_getv(chunk, ChunkPosition), length), byte3_to_int3(zox_getv(vode, VoxelLocalPosition)));
+    const int3 place = vode_place(world, vode, chunk);
     const lint dna = position_seed((uint) zox_getv(shared, Seed), place);
     const entity block = zox_get_link(world, vode, BlockLink);
     const float vary = zox_has(block, BlockUniqueColor) ? zox_getv(block, BlockUniqueColor) : 0;
@@ -41,7 +46,7 @@ static void vode_show_shared(ecs* world, entity vode) {
     const entity model = zox_get_link(world, zox_get_link(world, vode, BlockLink), ModelLink);
     zox_delete(zox_get_link(world, vode, UniqueModelLink));
     zox_unlink_all(world, vode, UniqueModelLink);
-    zox_set_link(world, vode, ModelLink, block_vox_model(world, model, zox_getv(vode, Position3D)));
+    zox_set_link(world, vode, ModelLink, block_vox_model(world, model, vode_place(world, vode, zox_get_link(world, vode, ChunkLink))));
     zox_add(vode, UpdateInstanceLod);
 }
 
