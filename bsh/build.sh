@@ -120,6 +120,9 @@ os="${host_os}"
 # --libraries: each of the game's sub modules a library beside the program, loaded as it starts (doc/plans/dynamic_modules.md)
 libraries=0
 [[ " $* " == *" --libraries "* ]] && libraries=1
+# --reload: a module built again is taken in while it runs (doc/engine/modules.md, bsh/devops/library.sh)
+reload=0
+[[ " $* " == *" --reload "* ]] && reload=1
 
 
 # Change based on Parsed Args #
@@ -142,6 +145,8 @@ if [[ -n $module_name ]]; then
         window_lib=headless
     fi
     target_name="module_$module_name"
+    # its own tests do
+    [[ $module_name == reload && $os == linux && $arc == x64 && " $* " != *" --release "* ]] && reload=1
     sources="src/module_main.c inc/flecs/flecs.c"
     dflags+=" -Dzox_module_universe=$module_name"
 else
@@ -476,6 +481,10 @@ if [[ ${libraries} == 1 && ( ${os} != linux || ${debug} != 1 || -n ${module_name
     echo "!! --libraries is for a game's debug build on linux"
     exit 1
 fi
+if [[ ${reload} == 1 && ( ${os} != linux || ${arc} != x64 || ${debug} != 1 || ${is_fast_dev} == 1 ) ]]; then
+    echo "!! --reload is for a debug build on linux x64"
+    exit 1
+fi
 source bsh/devops/objects.sh
 
 build_engine() {
@@ -532,11 +541,24 @@ build_engine() {
     # another program from the same objects
     local engine_name=engine library
     [[ ${libraries} == 0 ]] || engine_name=engine_libraries
+    # its libraries find what they use in it (-rdynamic), built as it was (library.env)
+    if [[ ${reload} == 1 ]]; then
+        engine_name=engine_reload
+        libs+=" -rdynamic"
+        mkdir -p "$target"
+        bash bsh/devops/library.sh --texts "$game_name" > "$target/library_texts.new"
+        cmp -s "$target/library_texts.new" "$target/library_texts.c" || cp "$target/library_texts.new" "$target/library_texts.c"
+        sources+=" $target/library_texts.c"
+    fi
     compile_engine_objects
     # beside it, none left from another build of it
     for library in "${bin_folder}"/libgame_*.so; do [[ ! -f ${library} ]] || unlink "${library}"; done
     if [[ ${libraries} == 1 ]]; then
         for library in $(game_modules "$game_name"); do cp "${target}/libgame_${library}.so" "${bin_folder}/"; done
+    fi
+    if [[ ${reload} == 1 ]]; then
+        for library in "${bin_folder}"/libraries/*.so; do [[ ! -f ${library} ]] || unlink "${library}"; done
+        declare -p compiler compile_launcher flags shared_flags cache target > "${bin_folder}/library.env"
     fi
     local staged="${bin_path}.tmp.$$"
     cp "${target}/${engine_name}" "${staged}"

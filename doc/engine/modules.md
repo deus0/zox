@@ -43,6 +43,31 @@ What a module shares has to be public: a `static` function or variable another m
 Run `bash bsh/tools/test_headers.sh` to check the generator on a probe module: what its header keeps and leaves out,
 and a second unit linking against it.
 
+## Loaded again while it runs
+A debug program on linux x64 built with `bash bsh/build.sh <game> --reload` takes a module's new build in with its world
+open ([the tool](tools.md#reload-a-module-tried-in-a-running-program), [plan](../plans/dynamic_modules.md)). Its objects are any
+other build's, only linked so libraries find its functions. Without the flag nothing changes.
+
+1. `bash bsh/devops/library.sh pals <program's folder>` builds that one module's header and unit, with the program's flags, into
+   a library with a name of its own
+2. `spawn_library(world, path)` ([reload](../../src/reload/_.c)) opens it as its entity merges, an observer: on the main thread,
+   between systems. The entity holds its handle and it stays open
+3. Each function the program has of that module, static ones too, is made to jump to the new one of its name: its first bytes
+   are written over. So systems, observers, hooks, tests, function pointers and calls from other modules all run the new code.
+   Nothing is registered again, so nothing is doubled, and the modules using it aren't loaded with it
+
+What the new build takes, and what it doesn't:
+
+| Changed | |
+|---|---|
+| a function, a `#define`, a `const` value | the new one |
+| a variable's first value | the program's goes on as it is, static or shared. A static one in a function starts over |
+| a component: a field, one added or gone | refused with an error line, the old build goes on (a hash of them as the header has them) |
+| what the `_.c` files register: a system, its query, an observer, a prefab, a test | a warning: as it was till a restart |
+| a `static inline` function or a `#define` other modules use | the module's own calls have the new one, the others' the old |
+
+Core (`src/_`) can't be loaded again.
+
 ## Verify a module change
 
 Keep engine compilation in the existing Bash build and let the compiler report dependencies. When changing the build,

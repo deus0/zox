@@ -1,5 +1,5 @@
 # Modules loaded while it runs
-Steps 1 and 2 agreed 2026-12-26 ([todo](../todo/engine.md)), the rest a proposal.
+Steps 1, 2 and 5 are done on linux x64, 3 and 6 begun, 4 and 7 a proposal. How it works: [modules.md](../engine/modules.md#loaded-again-while-it-runs).
 
 Change a module, only it builds, and the running program takes the new one with its world still
 open. The goal: every module but core (`src/_`) can be loaded again, so a change in one is tried in seconds. For desktop debug
@@ -13,26 +13,34 @@ builds only: releases, web and phones stay one program.
   and docs. The engine builds whichever is there
 
 ## What can be swapped
-- **What functions do** (systems, spawns, events): the systems and observers of the module are pointed at the new functions.
-  The world goes on. Most changes are these
+- **What functions do** (systems, spawns, events): the old functions are made to jump to the new ones, so whatever points at
+  them follows. The world goes on. Most changes are these
 - **What a module holds** (a component's fields, one added or gone): flecs can't take a component out, and what is stored has
   the old shape. The world is restarted, by the program itself, back into the same save
 - The loader has to tell the two apart: a hash of the module's components as its header has them
 
 ## Steps, each with its test
-1. One module of a game built as a library and loaded at boot in place of the linked one, the game's tests the same
-2. Loaded again while it runs: a test module's system adds 1, its new build adds 2, the world and its entities kept
-3. Changed components are seen and refused, then the world restarted into its save
-4. The build watches the sources and loads what it built, a line in the log for each
-5. A test asked of the running program by name, on a world it keeps: load the module, run its test, no boot in between
-6. The engine's modules, from the top of `src/modules.h` down: one is loaded again with those that use it, in their order
-   (they hold its functions' addresses and its inline ones). Core stays: it has flecs, the world and the loader
-7. Later, less of a priority (2026-12-26): the editor lists the modules, with load and unload, and swaps the game it has open
+1. [x] One module of a game built as a library and loaded at boot in place of the linked one, the game's tests the same
+2. [x] Loaded again while it runs: a test module's system adds 1, its new build adds 2, the world and its entities kept (`library_swap`)
+3. [ ] Changed components
+   - [x] are seen and refused (`library_refused`)
+   - [ ] then the world restarted into its save
+4. [ ] The build watches the sources and loads what it built, a line in the log for each
+5. [x] A test asked of the running program by name: the module loaded, its test run in a copy of the program, no boot in between
+   ([reload](../engine/tools.md#reload-a-module-tried-in-a-running-program))
+6. [ ] The engine's modules: each one is loaded alone, those that use it reach its new functions too, so no order is needed.
+   Core stays: it has flecs, the world and the loader
+   - [x] pals, the top one no other uses, its tests passing in the running program
+   - [ ] the others: every one loads as it is (2026-12-26). Left for each is what a change in its header does: a `static inline`
+     function or a `#define` its users have built in. The next up, by how few use them: dungeons, crafting, vodes, npcs, quests
+   - [ ] what a module registers, new or changed (a system, its query, an observer, a test), taken without a restart
+7. [ ] Later, less of a priority (2026-12-26): the editor lists the modules, with load and unload, and swaps the game it has open
 
 ## To watch
-- A function pointer kept anywhere but in flecs still points at the old code: the old library stays open, or those are found
-- `static` state in a module starts again with it. State belongs in components
-- Windows can't overwrite a library in use: each build has its own name
+- A function's first bytes are written over, so the program's own code is writable for that moment: a kernel can forbid it
+- `static` variables in a function start over with it, a file's go on. State belongs in components
+- Windows can't overwrite a library in use: each build has its own name. Nothing is done there yet
+  (a program's symbols are read another way), nor on arm (its jump is another)
 - The engine's functions have to be seen by the library (`-rdynamic`, an export list on windows)
 - A test on a kept world can pass on what the one before left: a full, fresh run still decides before a commit
-- The lower a module, the more is loaded again with it: colors or maths is most of the engine, no better than a restart
+- The lower a module, the more have its header built in

@@ -77,6 +77,24 @@ of [web_view.sh](../../bsh/tools/web_view.sh). Drawing is in software there, so 
 played through its control pipe (`--control`), a screenshot after each batch in `tst/play/`. It keeps running until
 `play stop`. See [playtest.md](../howto/playtest.md).
 
+## reload: a module tried in a running program
+A headless program stays open, a change in a module is built alone, loaded into it and tested, about 2 seconds for an edited
+line ([how](modules.md#loaded-again-while-it-runs), linux x64).
+
+```bash
+bash bsh/tool.sh reload start             # builds the whole game headless (minutes the first time), starts it
+bash bsh/tool.sh reload pals pal_rules    # pals built and loaded, then the test; more names, or all: its own headless ones
+bash bsh/tool.sh reload zoxel/blocks      # a game's own module, no test
+bash bsh/tool.sh reload stop
+```
+
+Each test runs in a copy of the program (a fork), so it begins on the world as it was started and leaves nothing to the next.
+Its output is `tst/reload/<test>.log`. Exit 0 if the module was taken and every test passed.
+
+- After a change it refuses, or warns about, or one in another module's header: `start` again
+- Only headless tests: a gpu's threads aren't in the copy
+- `bash bsh/tst.sh` still decides before a commit: a fresh program, from everything as it is
+
 ## view_graph: a realm's graph in the editor
 
 ```bash

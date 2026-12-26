@@ -2,6 +2,7 @@
 # Writes each split module's _.h from its own sources (bsh/devops/header.c, split_modules in bsh/devops/objects.sh).
 # Skips the work when nothing changed: obj/headers.key line 1 is the key of the sources the headers were made from,
 # line 2 the hashes of the headers as written; when both match and every header is on disk there is nothing to do.
+#   bash bsh/devops/headers.sh <folder>   only that module's: src/pals, gam/zoxel/blocks
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.."
 source bsh/devops/objects.sh
@@ -39,6 +40,22 @@ sources_key() {
 
 # the hashes of the headers on disk, in header_list's order
 own_key() { xargs -d '\n' sha256sum < <(header_list) | sha256sum; }
+
+# one module's alone, after a build made the rest: those before it as they are on disk. A copy of one (another folder with
+#  its name) too, its header beside it
+if [[ -n ${1:-} ]]; then
+    lower=(-Iinc/flecs -include flecs.h)
+    for header in $(header_list); do
+        module=${header%/_.h}
+        if [[ $module == "$1" || ( $module == src/* && $1 != gam/* && ${module##*/} == "${1##*/}" ) ]]; then
+            exec "obj/header${host_exe}" "$1" "${lower[@]}"
+        elif [[ $module == src/* || $module == "${1%/*}"/* ]]; then
+            lower+=(-include "$header")
+        fi
+    done
+    echo "headers.sh: no module [$1]" >&2
+    exit 2
+fi
 
 mkdir -p obj
 key=$(sources_key)

@@ -18,6 +18,8 @@
 //    head's room: head heading pitch), pitch, distance | goto <the same> [radius]: the character walks itself to the
 //    nearest (control_goto.c) | goto off
 //  - profile <name>: the profiler started, its raw data into tst/profile/<name>/ | profile end | profile log: its report
+//  - load <library>: a module's new build taken in (src/reload) | test <name> <file>: a test run in a copy of the program,
+//    its output there, the reply its process (bsh/tools/reload.sh sends both)
 //  - its mouse and keyboard are the pipe's from then on (zox_mouse_fake, zox_keyboard_fake)
 //  - a dev tool, not a player's: none of these are terminal commands (doc/howto/remote_playtest.md)
 zox_tag(ControlPipe);
@@ -246,6 +248,24 @@ static void control_setting(ecs* world, char* rest) {
     control_reply(set_app_setting_byte(world, main_app, rest, (byte) atoi(space + 1)) ? "set" : "no such setting");
 }
 
+#if defined(zox_reload) && defined(zox_tests)
+// test <name> <file>
+static void control_test(ecs* world, const char* rest) {
+    char name[128] = "", output[256] = "", text[160];
+    if (sscanf(rest, "%127s %255s", name, output) != 2) {
+        control_reply("test <name> <file>");
+        return;
+    }
+    const int process = test_in_copy(world, name, output);
+    if (!process) {
+        control_pipe.e = 0;     // the copy: the pipe's the program's
+        return;
+    }
+    snprintf(text, sizeof(text), "test %s process %i", name, process);
+    control_reply(text);
+}
+#endif
+
 static void control_run(ecs* world, entity e, char* line) {
     char reply[1100];
     snprintf(reply, sizeof(reply), "> %s", line);
@@ -410,6 +430,14 @@ static void control_run(ecs* world, entity e, char* line) {
         control_reply(said);
     } else if (!strcmp(verb, "setting")) {
         control_setting(world, rest);
+#ifdef zox_reload
+    } else if (!strcmp(verb, "load")) {
+        spawn_library(world, rest);
+#ifdef zox_tests
+    } else if (!strcmp(verb, "test")) {
+        control_test(world, rest);
+#endif
+#endif
     } else if (strcmp(verb, "mouse")) {
         control_reply("unknown");
     }

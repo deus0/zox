@@ -79,6 +79,7 @@ this machine's OS, with vulkan graphics.
 - `--syntax` — syntax check only, no binary staged.
 - `--check-modules` — check every source unit compiles standalone.
 - `--libraries` — debug linux only: each of the game's sub modules is a library beside the program (`libgame_blocks.so`), loaded as it starts.
+- `--reload` — debug linux x64 only: a module built again can be loaded while it runs ([modules.md](../engine/modules.md#loaded-again-while-it-runs)).
 - `--module <name>` — build one module's tests.
 - `--nonet` — build without network.
 - `--profiler` — build with the profiler hooks.
