@@ -3,13 +3,7 @@
 //    (zox_get_safe_ubo_size: past it the buffer overflowed, gl errors and missing instances, tst vox_instances_stress)
 //  - instances outside the camera's view aren't sent (a sphere against its planes, CameraPlanes), each mesh's radius
 //    its farthest vertex from its centre, once a frame
-//  - the commands and their matrix lists are kept between frames (rendering is on the main thread), not made and
-//    freed every frame
-
-InstanceRenderCommand* zox_instance_commands = NULL;     // a mesh a lod of each shape, grown as there are more
-int zox_instance_commands_capacity = 0;
-int zox_instance_commands_count = 0;
-int zox_instance_ubo_max = 0;
+//  - the commands are its material's (InstanceCommands)
 
 // a mesh's bounding radius: its farthest vertex from its centre (instances are placed by it), 1 if it has none
 static inline float instance_mesh_radius(ecs* world, entity mesh) {
@@ -27,31 +21,21 @@ static inline float instance_mesh_radius(ecs* world, entity mesh) {
 
 // the command for a mesh at an alpha this frame, a new one if it has none
 //  - a mesh keeps its command's place (InstanceCommand): blocks one of a kind are a mesh each, a search of all of them each
-static inline int instance_command_of(ecs* world, entity mesh, byte sway, float alpha) {
+static inline int instance_command_of(ecs* world, InstanceCommands* commands, entity mesh, byte sway, float alpha) {
     InstanceCommand* place = zox_has(mesh, InstanceCommand) ? zox_getm(mesh, InstanceCommand) : NULL;
     const int at = place ? place->value : 0;
     // its place holds it, or it has none yet this frame
-    const byte is_placed = place && at < zox_instance_commands_count && zox_instance_commands[at].mesh == mesh;
-    if (is_placed && zox_instance_commands[at].alpha == alpha) {
+    const byte is_placed = place && at < commands->length && commands->value[at].mesh == mesh;
+    if (is_placed && commands->value[at].alpha == alpha) {
         return at;
     }
-    for (int i = 0; (!place || is_placed) && i < zox_instance_commands_count; i++) {
-        if (zox_instance_commands[i].mesh == mesh && zox_instance_commands[i].alpha == alpha) {
+    for (int i = 0; (!place || is_placed) && i < commands->length; i++) {
+        if (commands->value[i].mesh == mesh && commands->value[i].alpha == alpha) {
             return i;
         }
     }
-    if (zox_instance_commands_count == zox_instance_commands_capacity) {
-        const int more = int_max(64, zox_instance_commands_capacity);
-        zox_instance_commands = realloc(zox_instance_commands, sizeof(InstanceRenderCommand) * (zox_instance_commands_capacity + more));
-        memset(zox_instance_commands + zox_instance_commands_capacity, 0, sizeof(InstanceRenderCommand) * more);
-        zox_instance_commands_capacity += more;
-    }
-    const int i = zox_instance_commands_count++;
-    InstanceRenderCommand* command = &zox_instance_commands[i];
-    if (!command->transforms) {
-        command->transforms = create_float4x4_array_d(32);
-    }
-    command->transforms->size = 0;
+    const int i = commands->length;
+    InstanceRenderCommand* command = add_instance_command(commands);
     command->mesh = mesh;
     command->sway = sway && alpha >= 1;
     command->alpha = alpha;
@@ -69,7 +53,8 @@ static inline void render_vox_instance_command(
     InstanceRenderCommand command,
     gint vertex_position,
     gint vertex_color,
-    guint ubo)
+    guint ubo,
+    int most)
 {
     entity mesh = command.mesh;
     if (!command.transforms || !command.transforms->size || !zox_valid(mesh)) {
@@ -81,7 +66,7 @@ static inline void render_vox_instance_command(
     }
     // a uniform buffer's worth a draw
     const int count = command.transforms->size;
-    const int batch = zox_instance_ubo_max > 0 ? zox_instance_ubo_max : count;
+    const int batch = most > 0 ? most : count;
     for (int start = 0; start < count; start += batch) {
         const int render_count = count - start < batch ? count - start : batch;
         zox_gpu_ubo_stream_matricies(ubo, render_count, batch, command.transforms->data + start);
@@ -116,9 +101,6 @@ void vox_instance_render_system(iter* it) {
     if (!ubo->value) {
         return;
     }
-    if (!zox_instance_ubo_max) {
-        zox_instance_ubo_max = zox_get_safe_ubo_size();
-    }
     const MaterialVoxInstance* material_attributes = zox_get(material_vox_instance, MaterialVoxInstance);
     // the camera's view to cull by; one without planes (XR's eyes: renderer_camera is 0) by its view projection's
     plane view_planes[6];
@@ -128,7 +110,8 @@ void vox_instance_render_system(iter* it) {
         planes_from_view_projection(render_view_cull(), view_planes);
         planes = view_planes;
     }
-    zox_instance_commands_count = 0;
+    InstanceCommands* commands = zox_getm(material_vox_instance, InstanceCommands);
+    commands->length = 0;
     entity last_mesh = 0;
     float last_alpha = 1;
     int index = -1;
@@ -146,7 +129,7 @@ void vox_instance_render_system(iter* it) {
         if (instance != last_mesh || alpha != last_alpha) {
             // NOTE: sway meshes (grass) use the sway material, if animation is on
             const byte sway = zox_grass_animation && material_vox_instance_sway && zox_has(instance, SwayMesh);
-            index = instance_command_of(world, instance, sway, alpha);
+            index = instance_command_of(world, commands, instance, sway, alpha);
             last_mesh = instance;
             last_alpha = alpha;
         }
@@ -154,7 +137,7 @@ void vox_instance_render_system(iter* it) {
         if (planes) {
             const float3 center = { matrix->value.w.x, matrix->value.w.y, matrix->value.w.z };
             const float scale = float3_length((float3) { matrix->value.x.x, matrix->value.x.y, matrix->value.x.z });
-            if (!is_sphere_in_frustum(planes, center, zox_instance_commands[index].radius * scale)) {
+            if (!is_sphere_in_frustum(planes, center, commands->value[index].radius * scale)) {
                 continue;
             }
         }
@@ -164,7 +147,7 @@ void vox_instance_render_system(iter* it) {
         instance_matrix.x.w = brightness->value;
         instance_matrix.y.w = block_brightness->value;
         instance_matrix.z.w = MeshFade_ ? MeshFade_[i].value : 0;   // appearing (MeshFade), 0 once in
-        float4x4_array_d_add(zox_instance_commands[index].transforms, instance_matrix);
+        float4x4_array_d_add(commands->value[index].transforms, instance_matrix);
     }
     // Static vox instances
     zox_gpu_material(material_link);
@@ -174,8 +157,8 @@ void vox_instance_render_system(iter* it) {
     outline_mask_begin(material_attributes->outline);
     byte has_sway = 0;
     byte has_see_through = 0;
-    for (int i = 0; i < zox_instance_commands_count; i++) {
-        InstanceRenderCommand command = zox_instance_commands[i];
+    for (int i = 0; i < commands->length; i++) {
+        InstanceRenderCommand command = commands->value[i];
         has_see_through |= command.see_through != 0 || command.alpha < 1;
         if (command.alpha < 1) {
             continue;
@@ -189,7 +172,7 @@ void vox_instance_render_system(iter* it) {
             command,
             material_attributes->vertex_position,
             material_attributes->vertex_color,
-            ubo->value);
+            ubo->value, material_attributes->batch);
     }
     outline_mask_end();
     // Swaying vox instances (grass)
@@ -205,8 +188,8 @@ void vox_instance_render_system(iter* it) {
         zox_gpu_float(sway_attributes->alpha, 1);
         zox_gpu_float4x4(sway_attributes->camera_matrix, render_camera_matrix);
         outline_mask_begin(sway_attributes->outline);
-        for (int i = 0; i < zox_instance_commands_count; i++) {
-            InstanceRenderCommand command = zox_instance_commands[i];
+        for (int i = 0; i < commands->length; i++) {
+            InstanceRenderCommand command = commands->value[i];
             if (!command.sway) {
                 continue;
             }
@@ -224,7 +207,7 @@ void vox_instance_render_system(iter* it) {
                 command,
                 sway_attributes->vertex_position,
                 sway_attributes->vertex_color,
-                ubo->value);
+                ubo->value, material_attributes->batch);
         }
         outline_mask_end();
     }
@@ -237,8 +220,8 @@ void vox_instance_render_system(iter* it) {
         zox_gpu_enable_blend();
         zox_gpu_set_depth_mask(0);
         outline_mask_begin(material_attributes->outline);
-        for (int i = 0; i < zox_instance_commands_count; i++) {
-            InstanceRenderCommand command = zox_instance_commands[i];
+        for (int i = 0; i < commands->length; i++) {
+            InstanceRenderCommand command = commands->value[i];
             if (command.alpha < 1) {
                 zox_gpu_float(material_attributes->alpha, command.alpha);
             } else if (command.see_through) {
@@ -248,7 +231,7 @@ void vox_instance_render_system(iter* it) {
                 continue;
             }
             render_vox_instance_command(world, command, material_attributes->vertex_position,
-                material_attributes->vertex_color, ubo->value);
+                material_attributes->vertex_color, ubo->value, material_attributes->batch);
         }
         outline_mask_end();
         zox_gpu_set_depth_mask(1);

@@ -12,6 +12,7 @@ typedef struct {
     guint camera_matrix;
     guint alpha;
     gint outline;           // its outline id in the mask (doc/features/outlines.md)
+    int batch;              // the most matrices its uniform buffer holds, 0 with no limit
 } MaterialVoxInstance;
 zoxc_custom(MaterialVoxInstance);
 
@@ -27,7 +28,8 @@ MaterialVoxInstance create_MaterialVoxInstance(const uint material) {
         zox_gpu_get_material_property(material, "brightness"),
         zox_gpu_get_material_property(material, "camera_matrix"),
         zox_gpu_get_material_property(material, "alpha"),
-        zox_gpu_get_material_property(material, "outline")
+        zox_gpu_get_material_property(material, "outline"),
+        zox_get_safe_ubo_size()
     };
 }
 
@@ -65,6 +67,7 @@ entity spawn_material_vox_instance(ecs* world) {
     if (material_vox_instance) {
         shader_vox_instance = zox_get_link(world, material_vox_instance, ShaderLink);
         zox_add(material_vox_instance, MaterialVoxInstance);
+        zox_add(material_vox_instance, InstanceCommands);
     }
     return material_vox_instance;
 }

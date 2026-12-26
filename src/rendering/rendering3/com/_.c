@@ -37,6 +37,8 @@ void zox_components_rendering3(ecs* world) {
     zoxd(MaterialColoredFaces3D);
     zoxd(FaceLights);
     zoxd(MaterialVoxInstance);
+    zoxd(InstanceCommands);
+    zox_define_hooks(InstanceCommands);
     zoxd(MaterialVoxInstanceSway);
     zoxd(MaterialBasic3D);
     zoxd_guint_dest(BoneIndexGPULink);
