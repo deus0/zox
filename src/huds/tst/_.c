@@ -17,6 +17,7 @@
 #include "list.c"
 #include "layout.c"
 #include "ui_scale_slider.c"
+#include "setting_release.c"
 #include "pause_settings.c"
 #include "font.c"
 #include "crosshair.c"
@@ -125,6 +126,8 @@ void zox_tsts_huds(ecs* world) {
     zox_tst_huds_set_app("ui_layout");
     zox_tst_add("ui_scale_slider", zox_tst_ui_scale_slider_ready, zox_tst_ui_scale_slider_check, 60);
     zox_tst_huds_set_app("ui_scale_slider");
+    zox_tst_add("setting_release", zox_tst_maths_ready, zox_tst_setting_release_check, 10);
+    zox_tst_set_setup("setting_release", NULL, 1);
     zox_tst_add("pause_settings", zox_tst_pause_settings_ready, zox_tst_pause_settings_check, 30);
     zox_tst_huds_set_app("pause_settings");
     zox_tst_add("options_disabled", zox_tst_options_disabled_ready, zox_tst_options_disabled_check, 60);

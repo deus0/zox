@@ -19,6 +19,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-27 [tests] `bash bsh/tst.sh lint` runs every source lint in 7 seconds, before a push; `game_flows.sh` runs every night on github (nightly_checks.yml), and a push compiles the timed build (`--logs --timings`) too
 - 2026-12-27 [skills] a slime's pounce hurts the first it touches in the air, not who its ray saw (`OverlapEvent`, [touches](../modules/colliders.md#touches), tst pounce_touch)
 - 2026-12-27 [physics] characters no longer stand in or walk through each other: pushed apart softly by their masses, slipping past, one stepping back out of a narrow way ([how](../modules/physics.md#those-that-stand), tst crowd_apart crowd_way)
+- 2026-12-27 [settings] a slider whose setting makes work (Block Res, Terrain Res, Near RD, Far RD, UI Scale) applies as it's let go ([how](../modules/settings.md), test setting_release)
 - 2026-12-27 [ui] sliders of whole numbers sit only on them, dragged too, and show their points ([how](../modules/uis.md#sliders), test slider_whole)
 - 2026-12-27 [meshing] missing faces in the menu on Windows were an old gpu driver, not the meshes: `mesh_faces` told them apart
 - 2026-12-27 [tests] `bash bsh/tst.sh lint` runs every source lint in 7 seconds, before a push; `game_flows.sh` runs every night on github (nightly_checks.yml), and a push compiles the `make run` build too

@@ -33,6 +33,11 @@ and [terminal](../../src/settings/eve/arg.c) write the value before adding two t
 - `Refresh` schedules `Update` for the save system. Repeated refreshes can keep `Update` present,
   so observing its addition would miss later slider values. See [core update logic](../../src/_/sys/update.c).
 
+- `SettingOnRelease`, added where a setting is spawned, says its change makes work (Block Res, Terrain Res, Near RD,
+  Far RD, UI Scale): slid, its value and number follow the handle, its `Dirty` comes once it's let go or its menu
+  closes (`SettingHandleLink`, the handle sliding it). Its owner's code checks nothing. The d-pad, files, the
+  terminal and VR have no drag, so they apply at once. Test `setting_release`.
+
 ### In a world already there
 
 A setting shows in the world as it's changed, nothing to restart:

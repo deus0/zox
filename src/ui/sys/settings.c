@@ -14,6 +14,7 @@ void ui_settings(ecs* world, entity app) {
     const entity e = spawn_setting_float(world, app, "UI Scale", ui_scale, ui_scale_bounds(fits));
     zox_setv(e, SettingDefault, fits);
     setting_tags(world, e, zox_id(SettingTabVideo), zox_id(SettingUIScale));
+    zox_add(e, SettingOnRelease);
 }
 
 // an app's window changed: what fits it now

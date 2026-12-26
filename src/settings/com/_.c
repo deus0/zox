@@ -27,11 +27,22 @@ zox_tag(SettingLink);
 zox_tag(SettingPrefabLink);
 // shown under another, a toggle (its group): the options menu lists it in the toggle's group, shown while it's on
 zox_tag(SettingGroupLink);
+// one whose change makes work (chunks, models): its slider's drag is applied (Dirty) as it's let go, not as it slides
+zox_tag(SettingOnRelease);
+zox_tag(SettingHandleLink);     // one slid and not let go yet -> its slider's handle
 zoxc_byte(LoadSettings);
 #define zox_load_settings_start 1
 #define zox_load_settings_spawn 2
 #define zox_load_settings_run 3
 #define zox_load_settings_end 0
+
+// its handle let go, or gone with its menu: applied
+void on_unlink_SettingHandleLink(ecs* world, entity e, entity handle) {
+    (void) handle;
+    if (zox_valid(e)) {
+        zox_add(e, Dirty);
+    }
+}
 
 void zox_components_settings(ecs* world) {
     zoxd_tag(Setting);
@@ -58,5 +69,8 @@ void zox_components_settings(ecs* world) {
     zoxd_nf_link(SettingLink);
     zoxd_nf_link(SettingPrefabLink);
     zoxd_nf_link(SettingGroupLink);
+    zoxd_tag(SettingOnRelease);
+    zoxd_nf_link(SettingHandleLink);
+    zox_on_unlink(on_unlink_SettingHandleLink, SettingHandleLink);
     zoxd_byte(LoadSettings);
 }

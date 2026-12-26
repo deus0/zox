@@ -48,7 +48,11 @@ void on_settings_slide(
         zox_set(e2, SettingFloat, { data->value });
         snprintf(new_text, 128, "%s [%.2f]", name->value, data->value);
     }
-    zox_add(e2, Dirty);
+    if (zox_has(e2, SettingOnRelease) && zox_getv(data->dragged, DraggableState)) {
+        zox_link(world, e2, SettingHandleLink, data->dragged);  // applied as it's let go
+    } else {
+        zox_add(e2, Dirty);
+    }
     zox_add(e2, Refresh);   // the save (setting_save_system on Update), once a frame
     TextData* text_data = zox_getm(text, TextData);
     if (!is_zext(text_data, new_text)) {
@@ -228,9 +232,9 @@ void reopen_menu_options(ecs* world, entity player) {
     spawn_menu_options(world, player, canvas, int2_zero, float2_half);
 }
 
-// the UI Scale slider let go (its handle's Dirty, its drag over): the menu again at the new scale, not while it's
-//  dragged, the slider would leave the pointer
-void ui_scale_released_event(iter* it) {
+// a slider let go (its handle's Dirty, its drag over): a setting that waited for it (SettingOnRelease) is applied; the
+//  UI Scale's, the menu again at the new scale
+void setting_released_event(iter* it) {
     zox_sys_world();
     zox_sys_begin();
     zox_sys_in(DraggableState);
@@ -238,9 +242,14 @@ void ui_scale_released_event(iter* it) {
         zox_sys_e();
         zox_sys_i(DraggableState, state);
         const entity setting = zox_get_link(world, zox_get_parent(world, e), SettingLink);
-        if (state->value || !zox_valid(setting) || !zox_has(setting, SettingUIScale)) {
+        if (state->value || !zox_valid(setting) || zox_get_link(world, setting, SettingHandleLink) != e) {
             continue;
         }
+        zox_unlink(world, setting, SettingHandleLink, e);
+        if (!zox_has(setting, SettingUIScale)) {
+            continue;
+        }
+        ui_scale = zox_getv(setting, SettingFloat);     // its Dirty comes after this
         entity canvas = e;
         while (zox_valid(canvas) && !zox_has(canvas, Canvas)) {
             canvas = zox_get_parent(world, canvas);

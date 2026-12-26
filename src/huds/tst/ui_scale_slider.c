@@ -48,12 +48,12 @@ static byte zox_tst_ui_scale_slider_ready(ecs* world) {
             zox_setv(handle, DraggableState, 1);
             break;
         case 2:
-            zox_tst_waiting = "the slider to set the scale";
-            if (ui_scale == before) {
+            zox_tst_waiting = "the slider to set its setting";
+            const entity setting = zox_get_link(world, zox_get_parent(world, handle), SettingLink);
+            if (zox_getv(setting, SettingFloat) == before) {
                 return 0;
             }
-            zox_tst_check(fabsf(ui_scale - before * 0.75f) < 0.05f, "slid from [%f] to its middle, the scale is [%f]", before, ui_scale);
-            zox_tst_check(options == menu, "the menu opened again while its slider was dragged");
+            zox_tst_check(ui_scale == before && options == menu, "the scale was set or the menu opened again while its slider was dragged");
             zox_setv(handle, DraggableState, 0);
             zox_add(handle, Dirty);
             break;
@@ -62,6 +62,7 @@ static byte zox_tst_ui_scale_slider_ready(ecs* world) {
             if (!zox_valid(options) || options == menu || !zox_valid(zox_tst_scale_slider(world, options))) {
                 return 0;
             }
+            zox_tst_check(fabsf(ui_scale - before * 0.75f) < 0.05f, "slid from [%f] to its middle, the scale is [%f]", before, ui_scale);
             zox_tst_check(!zox_valid(menu), "the old menu is still there");
             set_app_setting_float(world, main_app, "UI Scale", before);
             return 1;
