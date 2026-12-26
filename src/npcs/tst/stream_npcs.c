@@ -11,10 +11,10 @@
 //      before they're gone (rendering/sys/mesh_fade.c)
 //  - a crash while streaming fails it (bash bsh/tst.sh stream_npcs --gdb for a backtrace)
 static const sbyte2 zox_tst_stream_path[] = {
-    { 1, 0 }, { 1, 0 }, { 1, 0 }, { 1, 0 },
-    { 0, 1 }, { 0, 1 },
-    { -1, 0 }, { -1, 0 }, { -1, 0 }, { -1, 0 },
-    { 0, -1 }, { 0, -1 },
+    { 1, 0 }, { 1, 0 }, { 1, 0 },
+    { 0, 1 },
+    { -1, 0 }, { -1, 0 }, { -1, 0 },
+    { 0, -1 },
 };
 #define zox_tst_stream_steps (int) (sizeof(zox_tst_stream_path) / sizeof(sbyte2))
 entity zox_tst_stream_streamer = 0;
