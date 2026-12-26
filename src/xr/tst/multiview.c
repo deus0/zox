@@ -7,10 +7,14 @@
 //  - its setup asks for multiview: it needs GL_OVR_multiview2 (mesa's llvmpipe has it)
 //  - post processing on (outlines, the eyes' targets): both eyes' post in one multiview pass (xr_views_post_drawn);
 //    xr_multiview_nopost the same drawn straight into the eyes' image
-#define zox_tst_xr_mv_wait 4    // frames drawn after a switch before its shot
-#define zox_tst_xr_mv_settle 90 // frames more after the head turns
+#define zox_tst_xr_mv_wait 4         // frames drawn after a switch before its shot
+#define zox_tst_xr_mv_cap 90         // frames at most after the head turns, waiting its rotation to settle
+#define zox_tst_xr_mv_still 0.0005f // a frame's change in the head camera's rotation counted as settled
+#define zox_tst_xr_mv_still_for 3    // frames in a row settled: the head taken as still
 int zox_tst_xr_mv_stage = 0;    // 0 the world settling, 1 each eye alone, 2 both in one pass, 3 done
 int zox_tst_xr_mv_frames = 0;
+float4 zox_tst_xr_mv_prev = { 0 }; // the head camera's rotation the frame before
+int zox_tst_xr_mv_still_run = 0;   // frames in a row its rotation changed less than still
 static inline int zox_tst_terrain_busy(ecs* world, entity terrain);
 
 static inline const char* zox_tst_xr_mv_path(byte views) {
@@ -31,7 +35,17 @@ byte zox_tst_xr_multiview_ready(ecs* world) {
         // the head turned and tipped: on a headset multiview's world moved with the head (an eye's matrices
         //  wrong only once it turns), the passes must still match; the uis that follow the head settled first
         xr_script_head_euler = (float3) { -0.3f, 0.5f, 0.15f };
-        zox_tst_xr_mv_frames = -zox_tst_xr_mv_settle;
+        zox_tst_xr_mv_frames = -zox_tst_xr_mv_cap;
+    }
+    if (zox_tst_xr_mv_stage == 1) {
+        // on once the head camera's rotation holds still: changed less than still for 3 frames in a row, 90 at most
+        const float4 rotation = zox_getv(xr_camera, Rotation3D);
+        if (float4_length(float4_subtract(rotation, zox_tst_xr_mv_prev)) < zox_tst_xr_mv_still) {
+            if (++zox_tst_xr_mv_still_run == zox_tst_xr_mv_still_for) zox_tst_xr_mv_frames = 0;
+        } else {
+            zox_tst_xr_mv_still_run = 0;
+        }
+        zox_tst_xr_mv_prev = rotation;
     }
     zox_setv(xr_camera, CameraVignette, 1);
     zox_tst_waiting = "the two shots";
