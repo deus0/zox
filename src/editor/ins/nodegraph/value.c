@@ -51,7 +51,7 @@ static NodegraphPinInfo nodegraph_pin_info(ecs* world, entity pin) {
     if (zox_has(value, ColorValue)) {
         return (NodegraphPinInfo) { "RGBA", { 235, 145, 200, 255 }, source, editable };
     }
-    if (zox_has(value, Int3Value) || zox_has(value, Byte3Value) || zox_has(value, Float3Value)) {
+    if (zox_has(value, Int3Value) || zox_has(value, Byte3Value) || zox_has(value, Float2Value) || zox_has(value, Float3Value)) {
         return (NodegraphPinInfo) { "Vec3", { 174, 149, 248, 255 }, source, editable };
     }
     if (zox_has(value, PinSound)) {

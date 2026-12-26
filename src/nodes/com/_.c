@@ -10,6 +10,7 @@ zox_tag(StackSnapshots);    // a stack run's entity (an editor's preview): each 
 zox_tag(SnapshotOfLink);    // a snapshot's node
 zox_tag(NodeInput);         // a node's named input (ZoxName its role): a graph variable (VariableLink), or its own value
 zox_tag(NodeRun);
+zoxc_float2(Float2Value);   // a pin's range, least and most (one value otherwise: core's FloatValue..)
 zoxc_byte(NodeStart);       // pending start, 1 as spawned: node_start_system starts it, whenever in a frame it spawned
 zoxc_byte(NodeBegin);       // pending entry; node_begin_system emits Begin after the previous one clears
 zoxc_byte(NodeEnd);         // a node's delayed work finished; next_node_system clears and consumes it
@@ -30,7 +31,7 @@ zox_tag(ProcessStart);      // event: a process starts (node_start_system), its 
 zox_tag(InPlaceLink);       // an output that is its node's input changed in place (a texture drawn on): read through it
 // stacks (fun/stack.c): a graph run all at once, its nodes in order, no process
 zox_tag(NodeGraphStacked);  // a graph its NodeGraphLinkers run by its stack (GraphStack), a module's system, not processes
-#define node_step_inputs 8
+#define node_step_inputs 8      // what a step keeps: a node with more finds the rest as it reads them
 typedef struct {
     entity pin;             // its input pin (its role a tag on it)
     entity source;          // what it reads: a graph variable, a pin holding its own value
@@ -38,7 +39,7 @@ typedef struct {
 } StackInput;
 typedef struct {
     entity node;
-    byte count;
+    byte count, more;       // the inputs it keeps, and has it more
     StackInput inputs[node_step_inputs];
 } StackStep;
 #define node_stack_max 64
@@ -77,6 +78,7 @@ void zox_components_nodes(ecs* world) {
     zoxd_nf_link(SnapshotOfLink);
     zoxd_tag(NodeOutput);
     zoxd_tag(NodeRun);
+    zoxd_float2(Float2Value);
     zoxd_byte(NodeStart);
     zoxd_byte(NodeBegin);
     zoxd_byte(NodeEnd);

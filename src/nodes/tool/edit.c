@@ -1,6 +1,6 @@
 // Node values as text: one table of kinds for the editor's fields, a node's properties and the command line's edits
 typedef enum {
-    tool_byte, tool_byte3, tool_ushort, tool_int, tool_int3, tool_float, tool_float3, tool_color, tool_float6
+    tool_byte, tool_byte3, tool_ushort, tool_int, tool_int3, tool_float, tool_float2, tool_float3, tool_color, tool_float6
 } NodegraphPropertyType;
 
 typedef enum { tool_bytes, tool_ushorts, tool_ints, tool_floats } NodegraphEntryType;
@@ -27,6 +27,7 @@ static const NodegraphPropertyKind nodegraph_property_kinds[] = {
     [tool_int] = { "int", 1, tool_ints, INT_MIN, INT_MAX },
     [tool_int3] = { "int3", 3, tool_ints, INT_MIN, INT_MAX },
     [tool_float] = { "float", 1, tool_floats, -FLT_MAX, FLT_MAX },
+    [tool_float2] = { "float2", 2, tool_floats, -FLT_MAX, FLT_MAX },
     [tool_float3] = { "float3", 3, tool_floats, -FLT_MAX, FLT_MAX },
     [tool_color] = { "rgba", 4, tool_bytes, 0, UINT8_MAX },
     [tool_float6] = { "float6", 6, tool_floats, -FLT_MAX, FLT_MAX },
@@ -46,6 +47,7 @@ byte nodegraph_value_property(ecs* world, entity e, NodegraphProperty* property)
         { "FloatValue", zox_id(FloatValue), tool_float },
         { "Byte3Value", zox_id(Byte3Value), tool_byte3 },
         { "Int3Value", zox_id(Int3Value), tool_int3 },
+        { "Float2Value", zox_id(Float2Value), tool_float2 },
         { "Float3Value", zox_id(Float3Value), tool_float3 },
         { "ColorValue", zox_id(ColorValue), tool_color },
     };

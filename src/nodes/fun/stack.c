@@ -42,15 +42,20 @@ static byte graph_stack_variable(const GraphStack* stack, entity variable) {
     return 0;
 }
 
+// pin's source found, and its place in stack's variables
+static StackInput graph_stack_input(ecs* world, const GraphStack* stack, entity pin) {
+    // an output with no value of its own (a model's create shape node's) the output: its run keeps its value
+    const entity found = node_input_pin(world, 0, pin);
+    const entity source = found ? found : zox_get_link(world, pin, VariableLink);
+    return (StackInput) { pin, source, graph_stack_variable(stack, source) };
+}
+
 static void graph_stack_step(ecs* world, const GraphStack* stack, entity node, StackStep* step) {
     entity pins[node_variables_max];
     const uint count = zox_get_children_by_id(world, node, pins, node_variables_max, zox_id(NodeInput));
-    *step = (StackStep) { .node = node };
+    *step = (StackStep) { .node = node, .more = count > node_step_inputs };
     for (uint i = 0; i < count && step->count < node_step_inputs; i++) {
-        // an output with no value of its own (a model's create shape node's) the output: its run keeps its value
-        const entity found = node_input_pin(world, 0, pins[i]);
-        const entity source = found ? found : zox_get_link(world, pins[i], VariableLink);
-        step->inputs[step->count++] = (StackInput) { pins[i], source, graph_stack_variable(stack, source) };
+        step->inputs[step->count++] = graph_stack_input(world, stack, pins[i]);
     }
 }
 
@@ -99,21 +104,22 @@ byte stack_slot_set(const GraphStack* stack, StackSlot* slots, entity variable, 
     return place;
 }
 
-// run's step's input role, NULL if it has none
-static const StackInput* stack_input_find(const StackRun* run, entity role) {
+// run's step's input role, no pin if it has none; one of a node with more than its step keeps (more) looked up
+static StackInput stack_input_find(const StackRun* run, entity role) {
     ecs* world = run->world;
     for (byte i = 0; i < run->step->count; i++) {
         if (zox_has_id(run->step->inputs[i].pin, role)) {
-            return &run->step->inputs[i];
+            return run->step->inputs[i];
         }
     }
-    return NULL;
+    const entity pin = run->step->more ? find_node_pin(world, run->step->node, zox_id(NodeInput), role) : 0;
+    return pin ? graph_stack_input(world, run->stack, pin) : (StackInput) { 0 };
 }
 
 // the source of run's step's input role, 0 if it has none
 entity stack_input_source(const StackRun* run, entity role) {
-    const StackInput* input = stack_input_find(run, role);
-    return input ? input->source : 0;
+    const StackInput input = stack_input_find(run, role);
+    return input.source;
 }
 
 // run's own value of input (its slot, set), NULL if it has none
@@ -132,38 +138,38 @@ static entity stack_input_own(const StackRun* run, const StackInput* input) {
 //  wired to it)
 const void* stack_input(const StackRun* run, entity role, entity type) {
     ecs* world = run->world;
-    const StackInput* input = stack_input_find(run, role);
-    if (!input || !input->source) {
+    const StackInput input = stack_input_find(run, role);
+    if (!input.source) {
         return NULL;
     }
-    if (!zox_has_id(input->source, type)) {
+    if (!zox_has_id(input.source, type)) {
         zox_loge("[stack_input] [%s]'s input [%s] isn't a [%s]", zox_getn(run->step->node), zox_get_name(role),
             zox_get_name(type));
         return NULL;
     }
-    const StackData* slot = stack_input_slot(run, input);
+    const StackData* slot = stack_input_slot(run, &input);
     if (slot) {
         return slot;
     }
-    const entity own = stack_input_own(run, input);
-    return own && zox_has_id(own, type) ? zox_get_id(own, type) : zox_get_id(input->source, type);
+    const entity own = stack_input_own(run, &input);
+    return own && zox_has_id(own, type) ? zox_get_id(own, type) : zox_get_id(input.source, type);
 }
 
 // the entity run's step's input role references (ValueLink: a shape), 0 if none: the run's own (.e), its holder's
 //  own, else its source's, as stack_input
 entity stack_input_link(const StackRun* run, entity role) {
     ecs* world = run->world;
-    const StackInput* input = stack_input_find(run, role);
-    if (!input || !input->source) {
+    const StackInput input = stack_input_find(run, role);
+    if (!input.source) {
         return 0;
     }
-    const StackData* slot = stack_input_slot(run, input);
+    const StackData* slot = stack_input_slot(run, &input);
     if (slot) {
         return slot->e;
     }
-    const entity own = stack_input_own(run, input);
+    const entity own = stack_input_own(run, &input);
     const entity link = own ? zox_get_link(world, own, ValueLink) : 0;
-    return link ? link : zox_get_link(world, input->source, ValueLink);
+    return link ? link : zox_get_link(world, input.source, ValueLink);
 }
 
 // a stack system past its budget (seconds) this frame, by its own clock (frame, began): the rest go on next frame

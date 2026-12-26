@@ -25,6 +25,7 @@ const byte percent = model_byte_input(s, zox_id(PinA));
 - A shared role where there is one (`PinColor`, `PinShape`), else `PinA`, `PinB`, `PinC` with a name (`spawn_node_input_named`)
 - On and off settings too, a byte pin of 0 or 1, not a tag on the node: the editor can switch it, and a graph compiles its pins to
   steps once (`GraphStack`), so they cost a run nothing
+- One value a pin, named for it. A range is a `Float2Value`, least and most: nothing else shares a pin
 - Each kind has a default for the editor's create menu (`add_graph_node_kind`, `models/_.c`)
 - What the graph works out as it runs (the palette's range, its seed) is the run's (`ModelRun`), not a pin
 
