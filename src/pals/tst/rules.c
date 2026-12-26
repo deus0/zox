@@ -66,7 +66,6 @@ byte zox_tst_pal_rules_ready(ecs* world) {
                 pals[i] = zox_tst_zc_character(world, (float3) { 1.5f + i, 2.5f, 5 });
                 zox_setv(pals[i], Behaviour, zox_behaviour_idle);
                 zox_setv(pals[i], TargetPosition, float3_zero);     // as an npc has, to follow with
-                zox_setv(pals[i], MoveSpeed, 0);
                 zox_setv(pals[i], MoveToBuffer, 0);
             }
             zox_setv(zox_tst_pr_owner, PalLimit, 1);

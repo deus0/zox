@@ -1,6 +1,5 @@
 #include "labels.c"
 #include "third_person.c"
-#include "move.c"
 #include "dialogue3.c"
 
 // returns success

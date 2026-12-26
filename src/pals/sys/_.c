@@ -60,7 +60,7 @@ void zox_systems_pals(ecs* world) {
         [out] transforms.Scale1);
     zox_system_1(pal_follow_system, zoxp_spawn,
         [in] transforms3.Position3D, [in] physics3.Velocity3D, [in] ai.Behaviour, [out] ai.TargetPosition,
-        [out] ai.MoveSpeed, [out] ai.MoveToBuffer, [out] pals.PalStuck, [none] pals.PalSummoned, [none] !pals.PalReleased);
+        [out] ai.MoveToBuffer, [out] pals.PalStuck, [none] pals.PalSummoned, [none] !pals.PalReleased);
     zox_system_1(pal_guard_system, zoxp_spawn,
         [in] transforms3.Position3D, [in] combat.CombatState, [out] ai.Behaviour, [none] pals.PalSummoned,
         [none] !pals.PalReleased);

@@ -1,6 +1,6 @@
 // the control pipe's goto <word> [radius] (control.c): the player's character walks itself to the nearest match (near's,
 //  control_rays.c), by a scripted stick and turn (player_script_stick, player_script_turn: as a player would, the
-//  body in a headset, the view following by the room); a moving character followed; a step ahead hopped (npc_step_ahead)
+//  body in a headset, the view following by the room); a moving character followed; a step ahead hopped (step_ahead)
 //  - reached: within control_goto_reach blocks, facing it; stuck: under half a block in control_goto_stuck seconds;
 //    given up after control_goto_limit seconds; goto off stops it. Each replies once
 #define control_goto_reach 1.5f
@@ -85,7 +85,7 @@ static const char* control_goto_step(ecs* world, entity player) {
     player_script_stick = (float2) { 0, !there && fabsf(error) < 0.6f };
     const float3 flat = { forward.x, 0, forward.z };
     if (player_script_stick.y && zox_getv(character, CanJump) && !zox_getv(character, JumpState) &&
-        npc_step_ahead(world, character, position, float3_normalize(flat), zox_getv(character, Bounds3D))) {
+        step_ahead(world, character, float3_normalize(flat))) {
         zox_setv(character, JumpState, zox_dirty_trigger);
     }
     if (float3_distance(position, control_go.moved_from) > scale * 0.5f) {

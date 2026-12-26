@@ -1,3 +1,4 @@
+#include "move.c"
 #include "saving.c"
 #include "children.c"
 #include "debug_types.c"
@@ -10,6 +11,22 @@ void character_placed_event(iter* it) {
     for (int i = 0; i < it->count; i++) {
         zox_remove(it->entities[i], Placed);
     }
+}
+
+// after what says how a character moves (its player's input, its ai), so that moves it the same frame: the last to say it
+//  registers this after its own (controllers3), a system runs in its phase in the order it was made
+void zox_system_character3_move(ecs* world) {
+    zox_system(
+        character3_move_system,
+        zoxp_update,
+        [in] characters3.MoveDirection,
+        [in] characters3.FaceDirection,
+        [in] physics3.Velocity3D,
+        [in] physics3.Omega3D,
+        [out] transforms3.Rotation3D,
+        [out] physics3.Acceleration3D,
+        [out] physics3.Alpha3D
+    );
 }
 
 void zox_systems_characters3(ecs *world) {

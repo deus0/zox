@@ -30,14 +30,7 @@ entity spawn_prefab_character3_player(
     zox_setv(e, CollisionDisabled, 0);
     // Debug
     if (auto_player) {
-        zox_add(e, Npc);
-        zox_add(e, Jumper);
-        zox_set(e, Behaviour, { zox_behaviour_idle });
-        zox_set(e, DefaultBehaviour, { zox_behaviour_wander });
-        zox_set(e, MoveForwards, { 0 });
-        zox_set(e, RotateTowards, { 0 });
-        zox_set(e, MoveSpeed, { 4 });
-        zox_set(e, TargetPosition, { float3_zero });
+        set_character3_npc(world, e, 1);
     }
     // Spawn Actionbar slots
     entity actionbar = spawn_slots(world, e, 10);

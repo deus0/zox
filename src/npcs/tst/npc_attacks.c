@@ -35,9 +35,6 @@ static byte zox_tst_npc_attack_void_ready(ecs* world) {
         zox_add(zox_tst_void_npc, Npc);
         zox_setv(zox_tst_void_npc, Behaviour, zox_behaviour_idle);
         zox_setv(zox_tst_void_npc, DefaultBehaviour, zox_behaviour_idle);
-        zox_setv(zox_tst_void_npc, MoveForwards, 0);
-        zox_setv(zox_tst_void_npc, RotateTowards, 0);
-        zox_setv(zox_tst_void_npc, MoveSpeed, 0);
         zox_setv(zox_tst_void_npc, TargetPosition, float3_zero);
         zox_setv(zox_tst_void_npc, AttackAt, 0);
         zox_setv(zox_tst_void_npc, MoveToBuffer, 0);
@@ -364,8 +361,8 @@ byte zox_tst_npc_leash_ready(ecs* world) {
     if ((int) zox_tst_leash_elapsed > logged) {
         logged = (int) zox_tst_leash_elapsed;
         const float3 v = zox_getv(npc, Velocity3D);
-        zox_log("[tst] leash [%is] home [%.1f] behaviour [%i] move [%i] velocity [%.2f %.2f %.2f]", logged,
-            zox_tst_leash_distance(world, npc), zox_getv(npc, Behaviour), zox_getv(npc, MoveForwards), v.x, v.y, v.z);
+        zox_log("[tst] leash [%is] home [%.1f] behaviour [%i] move [%.2f] velocity [%.2f %.2f %.2f]", logged,
+            zox_tst_leash_distance(world, npc), zox_getv(npc, Behaviour), float3_length(zox_getv(npc, MoveDirection)), v.x, v.y, v.z);
     }
     // until it's headed home past the check's margin, 6 simulated seconds at most
     const byte home = zox_tst_leash_distance(world, npc) < zox_tst_leash_start - 1.5f && zox_getv(npc, Velocity3D).x > 0;
@@ -380,7 +377,6 @@ void zox_tst_npc_leash_check(ecs* world) {
     }
     const float now = zox_tst_leash_distance(world, npc);
     zox_log("[tst] [metric] npc_leash home [%.1f] away, now [%.1f]", zox_tst_leash_start, now);
-    // npcs walk about half a unit a second at peace
     zox_tst_check(now < zox_tst_leash_start - 1.5f, "the npc didn't head home, [%.1f] to [%.1f] away", zox_tst_leash_start, now);
     const float3 v = zox_getv(npc, Velocity3D);
     zox_tst_check(v.x > 0, "the npc isn't walking towards its home (+x), velocity x [%.2f]", v.x);

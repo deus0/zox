@@ -4,5 +4,6 @@ static inline void place_character(ecs* world, entity e, float3 position) {
     zox_add(e, Placed);
 }
 
+#include "move.c"
 #include "character_io.c"
 #include "debug.c"

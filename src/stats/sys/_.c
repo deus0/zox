@@ -4,6 +4,7 @@
 #include "level_up.c"
 #include "experience.c"
 #include "character.c"
+#include "speed.c"
 #include "levels_raise.c"
 #include "world_labels.c"
 #include "character_player.c"
@@ -23,6 +24,12 @@ void zox_systems_stats(ecs *world) {
         [in] stats.StatValue,
         [none] stats.Stat,
         [none] stats.StatHealth,
+    );
+    zox_system(
+        character_speed_system,
+        zoxp_update,
+        [in] stats.StatValue,
+        [none] stats.StatSpeed
     );
     // last frame's deaths before this one's: after a merge the pipeline goes on past death_system, and one after it would
     //  take DeathDirty away the frame it was given, before the rest saw it

@@ -117,7 +117,7 @@ byte zox_tst_step_gap_ready(ecs* world) {
         zox_tst_step_gap_jumps++;
     }
     // pushed forward as the player's controls do (player3d_move_system): a force, up to its top speed
-    //  (controllers3/set: max_velocity3D.y 1.4, player_movement_power.y 19, a later module)
+    //  (characters3/set/move.c: max_velocity3D.y 1.4, move_power.y 19)
     if (zox_getv(e, Velocity3D).x < 1.4f) {
         zox_getm(e, Acceleration3D)->value.x += 19;
     }

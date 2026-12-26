@@ -1,7 +1,7 @@
 # Movement: input apart from the move (2026-11-27)
 
 Players' devices and npcs' ai both say where a character wants to go; one system moves every character from that, by
-the same rules. Today they share nothing:
+the same rules. Before, they shared nothing:
 
 - **Players** (`controllers3/sys/movement.c`, `player3d_move_system`, ~260 lines): reads the devices (WASD, stick, run,
   crouch), turns the stick into a direction by the camera, sets the character's rotation at once, adds acceleration
@@ -20,14 +20,14 @@ On the character, generic (core or controllers), one value each:
 Who writes it, nothing else:
 - `player3_move_input_system`: the player's devices (keyboard, stick) through the camera (first person: the
   character's facing; third person: `third_person_move_rotation`), the same maths as now.
-- the ai: `move_forward_system` writes the direction to its target instead of an acceleration.
+- the ai: `npc_move_system` (ai/sys/move.c), the direction to its target.
 - tests: set `MoveDirection` (or hold keys, the fake keyboard).
 
 ## The move
 
 `character3_move_system`, every character with a `MoveDirection`:
-- turns it to face the direction at a turn rate (a setting; players today turn at once, npcs by torque)
-- accelerates along it to its top speed (`max_velocity3D` for players, `MoveSpeed` for npcs till they're one stat)
+- turns it to face its `FaceDirection` by a torque, at a turn rate (a setting)
+- accelerates along it to its top speed (`max_velocity3D`, scaled by its speed stat)
 - run, crouch and water scale it, as now
 - steps and auto jump stay their own systems, reading `MoveDirection` (auto jump: voxel terrains only, as now)
 
@@ -42,9 +42,9 @@ Who writes it, nothing else:
    frame's push near its top speed held back till friction stopped it: the old move depends on frame rate.
 2. [x] **Players.** The input (`player3d_move_system`, controllers3/sys/movement.c) writes `MoveDirection`,
    `FaceDirection` (camera facing modes; zero in first person, the mouse turns it) and `Running`, zero when it skips;
-   `character3_move_system` (move.c) turns and pushes every `PlayerCharacter` (npcs in step 3). With it:
+   `character3_move_system` (move.c, in characters3 since step 3) turns and pushes the character. With it:
    - **turning by physics** (a torque on its spin to `FaceDirection`, as npcs turn): the torque that lands its spin on
-     the gap times `player_turn_rate` (15, at most the whole gap a frame), its spin drag counted, `_max` 800: steady at
+     the gap times `turn_rate` (15, at most `turn_gap_max` of the gap a frame), its spin drag counted, `turn_torque_max` 800: steady at
      any frame rate (the spring before, 400 and 30 damping, spun up past 0.07s frames, tst physics_turn); a 90 degree
      turn of the orbit camera faced in ~0.3s, most of it the camera easing round (by hand; tst physics_turn tests the turn)
    - **first person's mouse by physics, an option** (setting "Physics Turn", `player_physics_turn`, off: the old
@@ -58,9 +58,12 @@ Who writes it, nothing else:
    - tests: `move_feel` (the test level, zoxel's speeds, the old numbers), `move_feel_10fps` (the same numbers at 0.1s
      frames: top speeds within 5%, times two frames later), `move_feel_turn` (zeland, third person), and zoxel's
      movement tests (crouch, walk_bob, auto_jump, step_gap, footsteps, gravity_flip, underwater, xr_body)
-3. **Npcs.** The ai writes `MoveDirection`; `move_forward_system`'s push and `rotate_towards_system`'s torque go.
-   Npcs then turn and accelerate like players; tune with step 1's npc numbers and play tests (it changes how they
-   feel: decide together).
+3. [x] **Npcs** (2026-12-26). The move is every character's, in characters3. The behaviours aim an npc at a target, `npc_move_system`
+   writes `MoveDirection`, `FaceDirection` and `Running` from it ([npcs.md](../modules/npcs.md#how-they-move)). The old push and
+   turn are gone, with `MoveForwards`, `RotateTowards` and `MoveSpeed`. The speed stat is kept on the character (`CharacterSpeed`).
+   - with a speed stat of 1, before and after (zoxel's speeds): in peace 0.50 to 1.28 metres a second, attacking 1.00 and fleeing
+     1.33 to 2.14; a quarter turn settled in 2.7 seconds, 7 degrees past, to 0.2 and none past
+   - tests: `npc_feel`, `npc_walks_by_stat`, `npc_turn`, `npc_behaviours`, `npc_step`
 4. [x] **XR** (2026-11-27, doc/features/vr.md, Moving by the stick; the head into a wall fading not done yet). The body moves by the move like any character (physics, turning, the speed stat); the view stays
    comfortable and the camera stays the real head, never smoothed or lagged:
    - the view (the play space) still moves straight from the stick, steady, no speeding up or sliding (accelerating
@@ -77,5 +80,5 @@ before and after.
 ## Decided (2026-11-27)
 
 - Players turn by physics by default, like npcs; instant turning kept as a setting to fall back to.
-- Players' speed from the speed stat, scaled well (a setting). Npcs' `MoveSpeed` joins it in step 3.
-- Steps 1 and 2 now; 3 (npcs) and 4 (XR) later, in todo.
+- Players' speed from the speed stat, scaled well (a setting).
+- 2026-12-26: npcs move by their speed stat as players do, the game is balanced by stats. No npc speed setting.

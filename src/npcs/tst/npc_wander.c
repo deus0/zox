@@ -66,10 +66,10 @@ byte zox_tst_npc_wander_ready(ecs* world) {
         if (watch->elapsed >= watch->next_log) {
             const float3 at = zox_getv(npc, Position3D);
             const float3 velocity = zox_getv(npc, Velocity3D);
-            zox_log("[tst] npc [%s] t [%.1f] behaviour [%i] locks [%i] disabled [%i] move [%i] speed [%.2f] velocity [%.2f %.2f %.2f] at [%.2f %.2f %.2f]",
+            zox_log("[tst] npc [%s] t [%.1f] behaviour [%i] locks [%i] disabled [%i] move [%.2f] speed stat [%.2f] velocity [%.2f %.2f %.2f] at [%.2f %.2f %.2f]",
                 zox_getn(npc), watch->elapsed, zox_getv(npc, Behaviour),
                 zox_has(npc, MovementLocks) ? zox_getv(npc, MovementLocks) : 0, zox_has(npc, DisableMovement),
-                zox_getv(npc, MoveForwards), zox_getv(npc, MoveSpeed), velocity.x, velocity.y, velocity.z, at.x, at.y, at.z);
+                float3_length(zox_getv(npc, MoveDirection)), character_speed(world, npc), velocity.x, velocity.y, velocity.z, at.x, at.y, at.z);
             watch->next_log += 1;
         }
         finished += watch->elapsed >= 4;
@@ -101,8 +101,8 @@ void zox_tst_npc_wander_check(ecs* world) {
             moved += distance > 0.05f;
         }
         const entity vox = zox_get_link(world, npc, VoxLink);
-        zox_log("[tst] npc_wander [%s] behaviour [%i] locks [%i] move [%i] displacement [%.3f] unique [%i] skeleton [%i] generate [%i] vox [%i] dirty [%i/%i] clone [%i]",
-            zox_getn(npc), zox_getv(npc, Behaviour), locks, zox_getv(npc, MoveForwards), distance,
+        zox_log("[tst] npc_wander [%s] behaviour [%i] locks [%i] move [%.2f] displacement [%.3f] unique [%i] skeleton [%i] generate [%i] vox [%i] dirty [%i/%i] clone [%i]",
+            zox_getn(npc), zox_getv(npc, Behaviour), locks, float3_length(zox_getv(npc, MoveDirection)), distance,
             zox_has(npc, CharacterUnique), zox_has(npc, SkeletonOwner), zox_getv(npc, GenerateCharacter), zox_valid(vox),
             zox_valid(vox) && zox_has(vox, VoxelNodeDirty), zox_valid(vox) && zox_has(vox, VoxelNodePostDirty),
             zox_valid(vox) && zox_has(vox, CloneVox) ? zox_getv(vox, CloneVox) : -1);

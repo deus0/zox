@@ -215,7 +215,7 @@ static inline float3 xr_body_eyes(ecs* world, entity camera, entity head, float4
 }
 
 // the body's heading eases after the head (the player turning round in the room): from xr_body_follow_start off it,
-//  at once past xr_body_follow_angle; the body steers to it by torque (FaceDirection: controllers3 move.c), a knock
+//  at once past xr_body_follow_angle; the body steers to it by torque (FaceDirection: characters3 move.c), a knock
 //  turning it, it turns back
 static void xr_body_follow(ecs* world, entity character, float delta) {
     if (!zox_has(character, FaceDirection)) {

@@ -1,7 +1,7 @@
-// The move (doc/plans/movement.md): every player character walks by its MoveDirection and turns to its FaceDirection,
-//  written by its player's input (movement.c), later its ai: by the same rules whoever wants it
-//  - turning: by physics (a torque on its spin, as npcs turn)
-//  - the push: along its move in its own frame, each axis its power (player_movement_power), held back while that
+// The move (doc/plans/movement.md): a character walks by its MoveDirection and turns to its FaceDirection, written by its
+//  player's input (controllers3/sys/movement.c) or its ai (ai/sys/move.c): by the same rules whoever wants it
+//  - turning: by physics (a torque on its spin)
+//  - the push: along its move in its own frame, each axis its power (move_power), held back while that
 //    axis would pass its top speed (max_velocity3D); running, crouching, water and flying scale them; the speed stat
 //    raises both, curved (fun/move.c speed_stat_curve)
 //  - each axis's push trimmed to what lands it on its top speed, its drag counted (exact at any frame rate), not dropped
@@ -11,7 +11,7 @@
 //    forward runs on its top speed alone
 
 // turns it to face a direction by a torque on its spin, never its rotation: the spin that closes the gap at
-//  player_turn_rate (never more than all of it in a frame), the torque that lands its spin there this frame with its
+//  turn_rate (never more than turn_gap_max of it in a frame), the torque that lands its spin there this frame with its
 //  spin's drag (spin3_damped_system, physics/fun: w' = w keep + a g); steady at any frame rate (a spring, 400 and 30
 //  damping, spun up past 0.07s frames: tst physics_turn spun at 25 radians a second)
 static inline void character3_turn(float4 rotation, Alpha3D* alpha, float3 omega, float3 face, float3 up) {
@@ -32,9 +32,9 @@ static inline void character3_turn(float4 rotation, Alpha3D* alpha, float3 omega
         return;
     }
     const physics_step step = physics_step_new(omega_dissipation3, dt);
-    const float spin = error * float_min(player_turn_rate, 1 / dt);
+    const float spin = error * float_min(turn_rate, turn_gap_max / dt);
     const float torque = (spin - omega_up * step.keep) / step.g;
-    alpha->value = float3_add(alpha->value, float3_scale(body_up, clampf(torque, -player_turn_max, player_turn_max)));
+    alpha->value = float3_add(alpha->value, float3_scale(body_up, clampf(torque, -turn_torque_max, turn_torque_max)));
 }
 
 // an axis's push this frame, trimmed so its velocity reaches its top speed and no further, with the drag it has
@@ -97,7 +97,7 @@ void character3_move_system(iter* it) {
         // its move in its own frame (as it now faces), each axis its power
         const float4 frame = rotation->value;
         const float3 local = float4_rotate_float3(float4_inverse(frame), move->value);
-        float3 movement = { local.x * player_movement_power.x * speed, 0, local.z * player_movement_power.y * speed };
+        float3 movement = { local.x * move_power.x * speed, 0, local.z * move_power.y * speed };
         if (running) {
             const float acceleration_scale = flying ? fly_run_acc_xz : run_accceleration;
             movement.x *= acceleration_scale;

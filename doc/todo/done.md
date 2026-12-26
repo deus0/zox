@@ -15,6 +15,10 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-26 [ai] npcs look around with no one to look at (tst npc_look_around), and hop at solid blocks alone, not at every plant and bone in their way (tst npc_step)
 - 2026-12-26 [lights] blocks' light falls quick by its lamp then slow into the dark, bent as it's drawn
 - 2026-12-26 [particles] a torch's fire is a hot core, redder tongues, sparks and smoke
+- 2026-12-26 [npcs] npcs move by the move players do: their ai says where to, which way to face and if they run, one system in characters walks and turns everyone, as fast as their speed stat ([how](../modules/npcs.md#how-they-move), [plan](../plans/movement.md))
+- 2026-12-26 [bug] an npc walked at its prefab's speed until its first fight, its stat read only as its behaviour changed: kept on it as the stat changes (npc_walks_by_stat)
+- 2026-12-26 [bug] a slime swung past you as it turned, its turn a weak spring: it turns as players do, and nobody swings past at few frames a second either (npc_turn)
+- 2026-12-26 [npcs] the hop up a step and the player's auto jump are one rule (`step_ahead`)
 - 2026-12-26 [nodes] a node's settings are input pins, on and off ones too, set down as the pattern ([nodes.md](../patterns/nodes.md#a-nodes-settings-are-input-pins))
 - 2026-12-26 [blocks] vines trail over walls, floor and ceiling and hang down, their stems going on round corners from block to block (`BlockClinging`, [how](../modules/vodes.md#one-of-a-kind-up-close), test creepers)
 - 2026-12-26 [models] bones, decay and toss nodes: bones grown in a body part, a percent of its flesh rotted off, what's left dropped on the floor. Their settings are input pins ([nodes.md](../modules/nodes.md), test model_decay)

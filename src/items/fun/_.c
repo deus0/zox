@@ -78,6 +78,7 @@ byte add_one_item(ecs* world, entity to, entity from) {
     return 1;
 }
 #include "multi_block.c"
+#include "step.c"
 
 // how many of a realm item (its prefab) a user holds, all its stacks
 uint count_user_items(ecs* world, entity user, entity item) {

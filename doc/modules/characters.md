@@ -83,6 +83,26 @@ Module order matters: `chunks → physics → models → bones → characters �
 
 ---
 
+## The move
+
+`character3_move_system` ([sys/move.c](../../src/characters/characters3/sys/move.c)) walks and turns every character the same. Whoever
+runs one says what it wants, nothing else pushes it: a player's input ([movement.c](../../src/controllers/controllers3/sys/movement.c)) or
+an npc's ai ([npcs.md](npcs.md#how-they-move)).
+
+| Component | Says |
+|---|---|
+| `MoveDirection` | where it wants to go, world, flat. In its own frame each axis is -1 to 1, a shorter one walks slower |
+| `FaceDirection` | the way it wants to face, zero for no turn |
+| `Running` | tag, it runs |
+| `CharacterSpeed` | its speed stat, 1 a player's start, kept by `character_speed_system` (stats). The move scales its top speed and push by it, curved (`speed_stat_curve`) |
+
+- turning closes at most a third of the gap in a frame, so it never swings past, at 10 frames a second either
+- top speeds, power and turning are in [set/move.c](../../src/characters/characters3/set/move.c), a game sets its own
+- it runs after the input, so a key moves its character the same frame: `zox_system_character3_move`, called by the last module
+  to say how a character moves (controllers3)
+
+---
+
 ## Skeleton Meshes
 
 - A mesh per render depth is spawned **only when needed**, then cached, like terrain chunk meshes.

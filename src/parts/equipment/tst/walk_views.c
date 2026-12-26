@@ -12,10 +12,10 @@
 //  - with zox_tst_course set (bsh/tools/walk.sh sets it) last a course, to look at, 10 seconds more: it walks, stops, turns as it walks, runs, stops and turns on the spot: walk_views/course.gif
 #define zox_tst_walk_views_settle 0.6       // seconds walking before the gif
 #define zox_tst_walk_views_seconds 2.5      // the gif
-#define zox_tst_walk_views_speed 1.4f       // metres a second, the player's walk (controllers3 max_velocity3D, a module above)
+#define zox_tst_walk_views_speed 1.4f       // metres a second, the player's walk (characters3 max_velocity3D)
 int zox_tst_walk_views_stage = 0;
 double zox_tst_walk_views_time = 0;
-#define zox_tst_walk_views_crouch_speed 0.6f    // crouched (controllers3 crouch_speed of the walk)
+#define zox_tst_walk_views_crouch_speed 0.6f    // crouched (characters3 crouch_speed of the walk)
 // the course: seconds of each, its speed ahead, degrees a second round
 static const float3 zox_tst_walk_views_course[] = { { 0.8f, 0, 0 }, { 1.2f, 1.4f, 0 }, { 1.0f, 0, 0 }, { 1.2f, 1.4f, 90 }, { 1.0f, 2.8f, 0 }, { 1.0f, 0, 0 }, { 0.6f, 0, 150 }, { 0.8f, 0, 0 } };
 float zox_tst_walk_views_yaw = 0, zox_tst_walk_views_pace = 0;

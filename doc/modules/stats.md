@@ -117,10 +117,12 @@ It has no `CombatState`, so it regenerates at the full rate.
 ## Who reads them
 
 - combat: damage adds `StatDamage`, defence takes off `StatDefence`
-- ai: an npc's movement speed scales its attack and flee speeds and a slime's pounce (it squashes longer and leaps
-  slower when slow); its intelligence how long it watches its threat before each attack (`npc_observe_time`,
-  ai/sys/behaviour_system.c). `character_speed` and `character_intelligence` ([fun/speed.c](../../src/stats/fun/speed.c))
-  read them, on a change, not every frame.
+- movement: `character_speed_system` keeps the speed stat on its character (`CharacterSpeed`, read by `character_speed`), a player's and an
+  npc's: the move goes by it ([characters.md](characters.md#the-move)), a slime's pounce too (it squashes longer and leaps
+  slower when slow)
+- ai: an npc's intelligence says how long it watches its threat before each attack (`npc_observe_time`,
+  ai/sys/behaviour_system.c), `character_intelligence` ([fun/speed.c](../../src/stats/fun/speed.c))
+  reads it, on a change, not every frame.
 - ui: statbars (health over heads, the player's), the stats window, its icons and tooltips (src/stats/ui)
 
 ## Tests

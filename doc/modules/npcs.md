@@ -36,6 +36,19 @@ All registered in `sys/_.c` (`zox_systems_characters3_terrain`).
 | `ghost_hover_system` | `sys/ghost.c` | zoxp_update: eases a ghost's `Velocity3D` so its bottom hovers over the ground under it (no gravity) |
 | `npcs_settings_event`, `npcs_settings_on_dirty` | `sys/settings.c` | observers: apply the settings, `SettingNpcSpawn` sets `character_spawn_rate_max` to its value + 1, `SettingNpcRange` sets `character_spawn_distance`, `SettingNoNpcs` sets `disable_npcs` |
 
+## How they move
+
+As players do: an npc's ai says what it wants, the move every character has walks and turns it by that
+([characters.md](characters.md#the-move)).
+
+- the behaviours (wander, attack, flee, follow: `src/ai/sys`) aim it at a `TargetPosition`, to stop `MoveToBuffer` from it
+- `npc_move_system` ([ai/sys/move.c](../../src/ai/sys/move.c)) runs after them and turns that into what the move reads: `MoveDirection` to the
+  target, shorter over the last metre, `FaceDirection` that way (its threat in a fight), `Running` at its threat or to flee (it backs off at a walk)
+- how fast is its speed stat, as a player's: nothing sets an npc's speed. `Stroll` shortens its walk (the main menu's walker)
+- a follower walks, unless who leads it says it runs (a pal far behind, `pal_follow_system`)
+- a step in its way it hops up by the rule of the player's auto jump: `step_ahead` ([items/fun/step.c](../../src/items/fun/step.c))
+- wandering bends its way as it looks around (`npc_look_around`), smooth at any frame rate
+
 ## Functions others use
 
 The rest of `fun/` is `static inline` in its own file (population.c: none exported).
@@ -65,9 +78,12 @@ In `src/npcs/tst`, registered in `tst/_.c` and the test files.
 - `npc_skeletons` — humanoid npcs get their bodies (they were invisible)
 - `npc_stats` — every npc gets the realm's base stats (bulk spawned, character_stats_system)
 - `npc_speed` — a slime is slow and slow witted at the start, a villager quicker (stats/fun/speed.c)
+- `npc_feel` — how it moves in numbers, wandering, fleeing and attacking: as fast as a player, stopping by its target (`npc_move_system`, the move), bare npcs at 60 and 10 frames a second
+- `npc_walks_by_stat` — half the speed stat is half the walk, before any fight too
+- `npc_turn` — a quarter and a half turn end on its target, not swung past it
 - `npc_glance` — a humanoid npc's head turns to the player walking by (ai/sys/glance.c, bones/sys/head_look.c)
 - `npc_look_around` — with no one to look at its head turns about, half the time ahead: from the time and who it is, nothing kept
-- `npc_step` — it hops at a solid block at its feet with room above, not at plants, vines or bones
+- `npc_step` (src/ai/tst) — it hops (`step_ahead`) at a solid block at its feet with room above, not at plants, vines or bones
 - `dialogue_aim` — in a dialogue the player's view aims at the middle of the speaker's head (bones/sys/head_look.c)
 - `hit_sound_links` — blocks and npcs link what they sound like hit (sounds/bop/hits.c, sounds.md)
 - `links_cleanup` — deleting a link's target removes the link, and owned links delete their holder

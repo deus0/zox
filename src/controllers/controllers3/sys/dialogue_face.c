@@ -22,7 +22,7 @@ void dialogue_face_system(iter* it) {
         if (!zox_valid(target)) {
             continue;
         }
-        // the body's yaw, to the speaker (+z ahead, as ai/sys/rotate_towards_system.c)
+        // the body's yaw, to the speaker (+z ahead)
         const float3 to = float3_sub(zox_getv(target, Position3D), zox_getv(character, Position3D));
         //  - by a torque, as the move turns it (character3_turn): it has DisableMovement, so the move skips it
         if (to.x * to.x + to.z * to.z > 0.0001f && zox_has(character, Alpha3D) && zox_has(character, Omega3D)) {

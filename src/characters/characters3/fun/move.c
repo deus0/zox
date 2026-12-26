@@ -1,8 +1,13 @@
-// what the move (sys/move.c) and a headset's view (xr/fun/body.c) share: a character's up, how fast it may go
+// what the move (sys/move.c) shares: a character's up, how fast it may go (a headset's view goes as fast, xr/fun/body.c)
 
 // a character's up, against its gravity (any direction: a gravity cube's flip), +y without one
 static inline float3 character_up(ecs* world, entity character) {
     return physics3_up(zox_has(character, Gravity3D) ? zox_getv(character, Gravity3D) : float3_zero);
+}
+
+// its speed stat, 1 a player's start (CharacterSpeed: stats/sys/speed.c keeps it), 1 without one
+static inline float character_speed(ecs* world, entity e) {
+    return zox_has(e, CharacterSpeed) ? zox_getv(e, CharacterSpeed) : 1;
 }
 
 // the speed stat (1 a player's start) as its real speed, of its top speed and push: curved, each point gains less
@@ -11,7 +16,7 @@ static inline float speed_stat_curve(float stat) {
         return stat;
     }
     const float over = stat - 1;
-    return 1 + player_speed_bonus_max * over / (over + player_speed_bonus_half);
+    return 1 + speed_bonus_max * over / (over + speed_bonus_half);
 }
 
 static inline float character3_speed_scale(ecs* world, entity e) {

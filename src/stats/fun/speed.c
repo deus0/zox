@@ -1,13 +1,10 @@
-// a character's movement speed (StatSpeed, 1 a player's) and intelligence (StatIntelligence), from its stats
+// a character's intelligence (StatIntelligence) from its stats
 //  - a slime (level 1) moves and pounces at about 0.6 a player's speed, and watches longer between attacks
-//  - read on changes (a battle starting, an attack, a pounce), not every frame: it walks its children
+//  - read on changes (a battle starting, an attack), not every frame: it walks its children. Its speed is kept on it
+//    (CharacterSpeed: sys/speed.c)
 static inline float character_stat_tagged(ecs* world, entity e, entity tag, float none) {
     const entity stat = zox_valid(e) ? zox_get_child_by_id(world, e, tag) : 0;
     return zox_valid(stat) && zox_has(stat, StatValue) ? zox_getv(stat, StatValue) : none;
-}
-
-static inline float character_speed(ecs* world, entity e) {
-    return float_max(0.1f, character_stat_tagged(world, e, zox_id(StatSpeed), 1));
 }
 
 static inline float character_intelligence(ecs* world, entity e) {

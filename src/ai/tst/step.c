@@ -1,4 +1,4 @@
-// tst: npc_step, an npc hops up only a solid block at its feet with room above it (npc_step_ahead, sys/move_forward_system.c)
+// tst: npc_step, an npc hops up only a solid block at its feet with room above it (step_ahead, items/fun/step.c)
 //  - bare: a terrain of one chunk, a stone and a plant (walked through) its realm's; the npc a block before each
 //  - it hopped at every plant, vine and bone in its way
 //  - run: bash bsh/tst.sh npc_step
@@ -21,6 +21,9 @@ static void zox_tst_step_check(ecs* world) {
     int3_hashmap_add(zox_getm(terrain, ChunkLinks)->value, int3_zero, chunk);
     const entity e = zox_new();
     zox_link(world, e, TerrainLink, terrain);
+    zox_setv(e, Position3D, ((float3) { 1.5f, 0.9f, 1.5f }));
+    zox_setv(e, Bounds3D, ((float3) { 0.3f, 0.9f, 0.3f }));
+    zox_setv(e, Velocity3D, float3_zero);
     const struct { const char* name; byte step, above, hops; } cases[] = {
         { "nothing", 0, 0, 0 }, { "a stone", 1, 0, 1 }, { "a plant", 2, 0, 0 }, { "two stones", 1, 1, 0 },
         { "a stone with a plant on it", 1, 2, 1 },
@@ -29,7 +32,7 @@ static void zox_tst_step_check(ecs* world) {
         VoxelNode* voxels = zox_getm(chunk, VoxelNode);
         set_VoxelNode(voxels, depth, (byte3) { 1, 0, 2 }, cases[i].step);
         set_VoxelNode(voxels, depth, (byte3) { 1, 1, 2 }, cases[i].above);
-        const byte hops = npc_step_ahead(world, e, (float3) { 1.5f, 0.9f, 1.5f }, (float3) { 0, 0, 1 }, (float3) { 0.3f, 0.9f, 0.3f });
+        const byte hops = step_ahead(world, e, (float3) { 0, 0, 1 });
         zox_tst_check(hops == cases[i].hops, "before [%s] it hops [%i]", cases[i].name, hops);
     }
 }

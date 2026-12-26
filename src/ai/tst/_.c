@@ -2,8 +2,9 @@
 //  - bare npcs, no sight or bodies: in battle healthy, in battle hurt, in battle a coward (an attacker 5 away),
 //      at peace after attacking (it wanders by default), at peace following, at peace idle
 //  - a frame on: the healthy attacks (its first swing after observing, AttackAt), the hurt and the coward flee, the
-//      calm wander again, the follower follows, at their behaviour's speeds
-//  - a frame more: all but the idle move and turn; the coward's target is 4 away, level, away from its attacker
+//      calm wander again, the follower follows
+//  - a frame more: all but the idle want to move and face that way, who fights or flees running (npc_move_system); the
+//      coward's target is 4 away, level, away from its attacker
 #include "look_around.c"
 #include "step.c"
 #include "play_dead.c"
@@ -24,9 +25,9 @@ static const struct { byte combat, behaviour, default_behaviour; float health; b
     { zox_combat_peace, zox_behaviour_follow, zox_behaviour_wander, 0, 0 },
     { zox_combat_peace, zox_behaviour_idle, zox_behaviour_idle, 0, 0 },
 };
-static const struct { byte behaviour; float speed; } zox_tst_npc_expected[npc_count] = {
-    { zox_behaviour_attack, npc_speed_attack }, { zox_behaviour_flee, npc_speed_flee },
-    { zox_behaviour_flee, npc_speed_flee }, { zox_behaviour_wander, npc_speed_peace },
+static const struct { byte behaviour, runs; } zox_tst_npc_expected[npc_count] = {
+    { zox_behaviour_attack, 1 }, { zox_behaviour_flee, 1 },
+    { zox_behaviour_flee, 1 }, { zox_behaviour_wander, 0 },
     { zox_behaviour_follow, 0 }, { zox_behaviour_idle, 0 },
 };
 
@@ -36,9 +37,13 @@ static void zox_tst_npc_spawn(ecs* world, int i) {
     zox_setv(e, CombatState, zox_tst_npc_fixtures[i].combat);
     zox_setv(e, Behaviour, zox_tst_npc_fixtures[i].behaviour);
     zox_setv(e, DefaultBehaviour, zox_tst_npc_fixtures[i].default_behaviour);
-    zox_setv(e, MoveForwards, 0);
-    zox_setv(e, RotateTowards, 0);
-    zox_setv(e, MoveSpeed, 0);
+    zox_setv(e, Position3D, float3_zero);
+    zox_setv(e, TargetPosition, ((float3) { 0, 0, 5 }));
+    zox_setv(e, MoveToBuffer, 0);
+    zox_setv(e, CanJump, 0);
+    zox_setv(e, JumpState, 0);
+    zox_setv(e, MoveDirection, float3_zero);
+    zox_setv(e, FaceDirection, float3_zero);
     zox_setv(e, AttackAt, 0);
     if (zox_tst_npc_fixtures[i].health) {
         const entity health = zox_new();
@@ -49,8 +54,6 @@ static void zox_tst_npc_spawn(ecs* world, int i) {
     }
     if (zox_tst_npc_fixtures[i].coward) {
         zox_add(e, Coward);
-        zox_setv(e, Position3D, float3_zero);
-        zox_setv(e, TargetPosition, float3_zero);
         zox_set_link(world, e, AttackerLink, zox_tst_npc_attacker);
     }
     zox_tst_npcs[i] = e;
@@ -72,8 +75,6 @@ static byte zox_tst_npc_behaviours_ready(ecs* world) {
             const byte behaviour = zox_getv(e, Behaviour);
             zox_tst_check(behaviour == zox_tst_npc_expected[i].behaviour, "npc [%i]'s behaviour is [%i], not [%i]",
                 i, behaviour, zox_tst_npc_expected[i].behaviour);
-            zox_tst_check(zox_getv(e, MoveSpeed) == zox_tst_npc_expected[i].speed, "npc [%i]'s speed is [%.1f], not [%.1f]",
-                i, zox_getv(e, MoveSpeed), zox_tst_npc_expected[i].speed);
         }
         const double attack_at = zox_getv(zox_tst_npcs[npc_healthy], AttackAt) - zox_tst_npc_spawned;
         zox_tst_check(attack_at > npc_observe_max - 0.5 && attack_at <= npc_observe_max + 0.5,
@@ -85,9 +86,11 @@ static byte zox_tst_npc_behaviours_ready(ecs* world) {
 
 static void zox_tst_npc_behaviours_check(ecs* world) {
     for (int i = 0; i < npc_count; i++) {
+        const entity e = zox_tst_npcs[i];
         const byte moves = i != npc_idle;
-        zox_tst_check(zox_getv(zox_tst_npcs[i], MoveForwards) == moves && zox_getv(zox_tst_npcs[i], RotateTowards) == moves,
+        zox_tst_check((float3_length(zox_getv(e, MoveDirection)) > 0) == moves && (float3_length(zox_getv(e, FaceDirection)) > 0) == moves,
             "npc [%i] %s", i, moves ? "stood still" : "moved while idle");
+        zox_tst_check(zox_has(e, Running) == zox_tst_npc_expected[i].runs, "npc [%i] %s", i, zox_has(e, Running) ? "ran" : "didn't run");
     }
     const float3 target = zox_getv(zox_tst_npcs[npc_coward], TargetPosition);
     const float3 away = float3_normalize(float3_sub(float3_zero, zox_getv(zox_tst_npc_attacker, Position3D)));

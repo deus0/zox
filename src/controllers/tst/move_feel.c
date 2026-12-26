@@ -126,7 +126,7 @@ void zox_tst_move_feel_check(ecs* world) {
     zox_tst_check(speed_stat_curve(1) == 1 && speed_stat_curve(0.5f) == 0.5f, "speed curve under 1 changed");
     zox_tst_check(fabsf(speed_stat_curve(2) - 1.5f) < 0.001f, "speed stat 2 is [%.3f]x, not 1.5x", speed_stat_curve(2));
     zox_tst_check(speed_stat_curve(3) - speed_stat_curve(2) < speed_stat_curve(2) - speed_stat_curve(1) &&
-        speed_stat_curve(100) < 1 + player_speed_bonus_max, "speed curve not diminishing");
+        speed_stat_curve(100) < 1 + speed_bonus_max, "speed curve not diminishing");
     for (int m = 0; m < zox_tst_mf_moves; m++) {
         const float top = zox_tst_mf_sum[m] / int_max(1, zox_tst_mf_samples[m]);
         zox_log("[tst] [metric] move_feel [%s]: top speed [%.3f] m/s, to 90%% in [%.3f]s, slid [%.3f]m stopping",

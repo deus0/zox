@@ -103,9 +103,9 @@ Everything is in `zoxp_physics`, in this order:
 - **Push** (walk, swim, wind): add to `Acceleration3D` each frame you want it pushed. It's cleared every frame.
 - **Kick** (jump, knockback, an explosion, a leap): one frame's push, `Acceleration3D += dv / g` (the frame's step,
   `character3_step`) changes its velocity by `dv` exactly: `v' = v keep + a g`.
-- **Turn**: a torque, `Alpha3D` (`character3_turn`, `rotate_towards_system`), or say where it wants to face.
+- **Turn**: a torque, `Alpha3D` (`character3_turn`), or say where it wants to face.
 - **Characters walking**: don't push them yourself, say where they want to go: `MoveDirection` (and `FaceDirection`,
-  `Running`), the move (`character3_move_system`, controllers3/sys/move.c) pushes each axis to land on its top speed
+  `Running`), the move (`character3_move_system`, characters3/sys/move.c) pushes each axis to land on its top speed
   with its drag counted, the same at any frame rate, and turns it by a torque (doc/plans/movement.md).
 - **Gravity**: give it a `Gravity3D` (`zox_default_gravity`), any direction. The `DisableGravity` tag turns it off
   (its direction still says which way is up, for rolling and the ground).
@@ -345,5 +345,5 @@ khadas board: about 150ns a 2D body a frame, 470ns a 3D body (2026-11-12).
 - Spin about a changing axis (alpha not along omega) is very close, not exact.
 - Bodies against each other: loose ones answer each other and whoever stands ([Loose bodies](#loose-bodies)), characters
   don't each other: only sphere overlap events (colliders, O(n²)).
-- Npcs' turning toward a target (ai rotate_towards) and the third person camera's offset still take up as +y.
+- The third person camera's offset still takes up as +y.
 - Tumbling: collisions never make spin, so a cube can't tip, rock or roll over its edges (in doc/todo/next.md, Physics).

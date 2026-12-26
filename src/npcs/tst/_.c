@@ -26,6 +26,7 @@ static inline byte zox_tst_npc_zone_changing(ecs* world, entity chunk) {
 #include "npc_attacks.c"
 #include "monsters.c"
 #include "npc_speed.c"
+#include "npc_feel.c"
 
 #include "npc_glance.c"
 
@@ -125,6 +126,7 @@ void zox_tsts_npcs(ecs* world) {
     zox_tsts_links(world);
     zox_tsts_npc_attacks(world);
     zox_tsts_region_generate(world);
+    zox_tsts_npc_feel(world);
 #ifndef zox_module_universe
     zox_tsts_settings_apply(world);
     zox_tsts_settings(world);

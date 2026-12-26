@@ -69,7 +69,8 @@ skills and items stay on it, so nothing else records them. Stored, summoned and 
 - `pal_summon` brings it out near its owner, or says why not (`pal_summon_refusal`); `pal_dismiss` calls it in;
   `pals_call` calls all of them in, or out as many as can be
 - how many at once: the Active Pals setting (2, up to 6), an owner's `PalLimit` over it
-- `pal_follow_system` aims it at its place behind its owner, the npcs' own movement walks it there. Stuck, or
+- `pal_follow_system` aims it at its place behind its owner, the npcs' own movement walks it there, running once it's
+  `pal_run_distance` behind till it's caught up. Stuck, or
   `pal_lost_distance` off, it's fetched; no room by its owner, it's called in, and none's summoned there
 - in its ball it gets back 2% of its health a second
 

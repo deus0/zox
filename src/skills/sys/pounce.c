@@ -31,7 +31,7 @@ void pounce_system(iter* it) {
             continue;
         }
         const float t = zox_current_time - start->value;
-        const float speed = character_speed(world, e);    // its children walked, only while it pounces
+        const float speed = character_speed(world, e);
         const float crouch = pounce_crouch / speed;
         if (!zox_has(e, SkillReleased)) {
             // squashing down, wider

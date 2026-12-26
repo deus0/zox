@@ -46,7 +46,8 @@ void player3d_move_system(iter* it) {
         zox_sys_e();
         zox_sys_i(PlayerState, state);
         entity character = zox_get_link(world, e, CharacterLink);
-        if (!zox_valid(character) || !zox_has(character, Character3) || !zox_has(character, MoveDirection)) {
+        if (!zox_valid(character) || !zox_has(character, Character3) || !zox_has(character, MoveDirection) ||
+            zox_has(character, Behaviour)) {      // its ai says (dbg/autoroam.c, auto_player)
             continue;
         }
         // written in place, once a frame: two deferred sets in one pass lost the stick's (tst walk_bob stood still)

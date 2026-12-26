@@ -21,7 +21,7 @@ void zox_tst_npc_speed_check(ecs* world) {
     const float villager_wits = character_stat_tagged(world, villager, zox_id(StatIntelligence), -1);
     const float slime_watch = npc_observe_time(world, slime), villager_watch = npc_observe_time(world, villager);
     zox_log("[tst] npc_speed slime speed [%.2f] intelligence [%.1f] watches [%.2fs] squashes [%.2fs], villager [%.2f] [%.1f] [%.2fs]",
-        slime_speed, slime_wits, slime_watch, pounce_crouch / character_speed(world, slime), villager_speed, villager_wits,
+        slime_speed, slime_wits, slime_watch, pounce_crouch / slime_speed, villager_speed, villager_wits,
         villager_watch);
     zox_tst_check(slime_speed > 0 && slime_speed < 0.7f, "the slime's speed is [%.2f], not slow", slime_speed);
     zox_tst_check(villager_speed > slime_speed, "the villager [%.2f] isn't quicker than the slime [%.2f]", villager_speed, slime_speed);

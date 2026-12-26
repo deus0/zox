@@ -11,9 +11,8 @@ Characters, bodies, physics, combat: features to do, by module. The near queue i
 - Noticing (post mvp, close by is fine for now): npcs notice you by hearing your footsteps (louder running, nearer)
   or seeing you in a vision cone (in front, in range, not behind walls); their glance (ai/sys/glance.c) and turning
   come after noticing
-- Boneless npcs (slimes, critters) turn their body to a player they notice (rotate_towards), steadily:
-  rotate_towards' PD is underdamped (kP 4, kD 0.5), measure the overshoot first; a tumble or hop fights
-  stay_upright_system
+- Boneless npcs (slimes, critters) turn their body to a player they notice (`FaceDirection`, modules/characters.md);
+  a tumble or hop fights stay_upright_system
 - Npcs remember where they were and walk back home: a despawned npc returns at its home now (NpcHome, its seed),
   it should come back where it was and path home. Needs pathfinding (doc/plans/pathfinding.md):
 	- pathing octrees: walkable space from the voxel octrees, coarse nodes for long paths
@@ -92,7 +91,7 @@ Characters, bodies, physics, combat: features to do, by module. The near queue i
 - Gravity fields (terrain/gravity, 2026-11-23), more:
 	- particles and water flow pulled by the field too, driven top down (from the chunk's field to what's in it, not
 	  each particle looking it up) so it scales
-	- npcs turning toward a target (ai rotate_towards) and the third person camera along a character's up
+	- the third person camera along a character's up
 	- a test of walking on a wall (sideways gravity, a player's controls: only a ceiling's flip is tested)
 	- dropped items, pickups and npcs with TerrainGravity (npcs have it: characters), check they cope
 	- a sound for a gravity cube switched on, and its model showing which way it pulls (an arrow, the core's side)
@@ -116,5 +115,4 @@ Characters, bodies, physics, combat: features to do, by module. The near queue i
 - Slime difficulty, after level 1 slimes were made weaker:
 	- they're hard to hit
 	- curve difficulty by stats, scaled by level too (speed and intelligence are, 2026-11-23)
-	- npcs wander at the prefab's speed till their first battle (their speed stat is read as their behaviour changes)
 	- the tentacle stops at other characters on its way too (blocks stop it now)

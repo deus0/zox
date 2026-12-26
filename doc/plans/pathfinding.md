@@ -6,7 +6,7 @@ instead of straight at it.
 ## Why
 
 - Npcs steer straight at a target: wander, attack, follow, and the home leash (`wander_system`) all set
-  `TargetPosition`, `rotate_towards` and `move_forward` head at it.
+  `TargetPosition`, `npc_move_system` heads at it.
 - A hill, a wall or a cave between them leaves an npc stuck.
 - Npcs should remember where they were and walk home (doc/todo/next.md, Characters and Npcs).
 

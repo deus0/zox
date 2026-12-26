@@ -1,10 +1,9 @@
-// an npc wandering: its heading (to its TargetPosition, set wander_length ahead each frame) turned a little at random,
+// an npc wandering: its heading (to its TargetPosition, set wander_length ahead each frame) turned as it looks around,
 //  its target set ahead along it again; past its leash it heads home
 //  - by its clock (ClockDelta, its realm's): paused it doesn't turn
 void wander_system(iter* it) {
     zox_sys_on_begin();
     const float wander_length    = 5.0f;  // units per second
-    const float vertical_bias   = 0.0f;   // how much to allow vertical wandering (usually 0 in flatland)
     const float leash = 12.0f;          // units from home before it turns back (no pathing yet, it walks straight)
     zox_sys_world()
     zox_sys_begin()
@@ -22,26 +21,16 @@ void wander_system(iter* it) {
         if (behaviour->value != zox_behaviour_wander || clock->value <= 0) {
             continue;
         }
-        const float jitter_power = 15 * clock->value;   // chaos factor
-        // Jittery direction vector
-        float2 jitter = {
-            ((zox_rand() % 100) * 0.01f - 0.5f) * jitter_power,
-            ((zox_rand() % 100) * 0.01f - 0.5f) * jitter_power
-        };
-
-        float3 jitter_vec = {
-            jitter.x,
-            vertical_bias,
-            jitter.y
-        };
-        // its heading: to its target, set ahead last frame (none, or one from another behaviour far off: any way)
+        // its heading: to its target, set ahead last frame (none, or one from another behaviour far off: any way), turned
+        //  the way it looks as it looks around (npc_look_around): it bends its way for a while, else goes straight on
         float3 heading = float3_sub(target->value, position->value);
         heading.y = 0;
         const float ahead = float3_length(heading);
         if (ahead < 0.01f || ahead > wander_length * 2) {
             heading = (float3) { (zox_rand() % 100) * 0.01f - 0.5f, 0, (zox_rand() % 100) * 0.01f - 0.5f };
         }
-        heading = float3_normalize(float3_add(float3_normalize(heading), jitter_vec));
+        const float turn = npc_look_around((uint) e, zox_current_time).x * clock->value;
+        heading = float3_normalize(float4_rotate_float3(quaternion_from_euler((float3) { 0, turn, 0 }), heading));
         // leashed: past it, it heads home (until A* and pathing octrees, todo)
         if (zox_has(e, HomePosition)) {
             const float3 home = zox_getv(e, HomePosition);

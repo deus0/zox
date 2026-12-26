@@ -1,7 +1,7 @@
 void flee_system(iter* it) {
     zox_sys_on_begin();
     const float flee_distance    = 4.0f;  // how far we want to flee
-    const float jitter_power     = 0.4f;
+    const float flee_turn        = 0.4f;  // of its look to a side
     zox_sys_world();
     zox_sys_begin();
     zox_sys_in(Behaviour);
@@ -17,24 +17,11 @@ void flee_system(iter* it) {
         if (behaviour->value != zox_behaviour_flee || !npc_threat_position(world, e, &threat)) {
             continue;
         }
-        // Compute flee direction
+        // away, level, a little to the side it looks (npc_look_around)
         float3 away = float3_sub(position->value, threat);
-        float dist = float3_length(away) + 0.001f;
-        float3 dir = float3_scale(away, 1.0f / dist);
-
-        // Add chaos
-        float2 jitter = {
-            ((zox_rand() % 100) * 0.01f - 0.5f) * jitter_power,
-            ((zox_rand() % 100) * 0.01f - 0.5f) * jitter_power
-        };
-
-        float3 flee_direction = {
-            dir.x + jitter.x,
-            0,
-            dir.z + jitter.y
-        };
-
-        flee_direction = float3_normalize(flee_direction);
+        away.y = 0;
+        const float turn = npc_look_around((uint) e, zox_current_time).x * flee_turn;
+        const float3 flee_direction = float3_normalize(float4_rotate_float3(quaternion_from_euler((float3) { 0, turn, 0 }), away));
         float3 flee_target = float3_add(position->value, float3_scale(flee_direction, flee_distance));
 
         // Set new target position

@@ -55,7 +55,7 @@ const byte2 pal_limit_bounds = { 1, 6 };
 #define pal_beam_hand_time (pal_beam_wait + pal_recall_time + 0.1f + pal_beam_end)    // the held ball's hidden for it
 #define pal_beam_end 0.4f           // the shut ball's seen this long
 #define pal_follow_distance 1.7f    // its place by its owner
-#define pal_speed_run 9.0f          // catching up
+#define pal_run_distance 3.0f       // so far behind, it runs to catch up
 #define pal_lost_distance 16.0f     // further off than this it's fetched to them
 #define pal_stuck_time 2.5f
 #define pal_guard_distance 12.0f    // foes this near its owner are its business

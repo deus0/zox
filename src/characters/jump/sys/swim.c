@@ -1,7 +1,7 @@
 // swimming, while InWater (src/terrains/voxel/collisions/eve/water_splash.c, its lower body in water)
 //  - water holds it up against most of its gravity (it sinks slowly) and drags its velocity (it slows, falls in softly)
 //  - a jump in water is a stroke up (jump_state_swim, or the trigger itself: the player's jump runs after jump_system)
-//  - walking is slower (player3d_move_system: swim_speed)
+//  - walking is slower (character3_top_speed: swim_speed)
 //  - at the surface beside a shore, jump jumps out (swim_at_shore)
 #define swim_buoyancy 0.85f     // of its gravity held up
 #define swim_drag 3.0f          // velocity lost a second, per meter a second

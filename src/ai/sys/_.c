@@ -1,23 +1,20 @@
 // debugs need systems to be _1 main thread
 byte is_debug_behaviour = 0;
-byte is_debug_rotate_towards = 0;
-byte is_debug_move_forwards = 0;
 byte is_debug_wander = 0;
 byte is_debug_flee = 0;
 byte is_debug_attack = 0;
+#include "glance.c"   // before what turns as it looks around (npc_look_around)
 #include "wander_system.c"
 #include "flee_system.c"
 #include "follow_system.c"
 #include "route.c"
 #include "behaviour_system.c"
-#include "rotate_towards_system.c"
-#include "move_forward_system.c"
+#include "move.c"
 #include "attack.c"
 #include "attack_trigger.c"
 #include "stay_upright_system.c"
 #include "random_jumping.c"
 #include "sight.c"
-#include "glance.c"
 
 void zox_systems_npcs(ecs *world) {
     zox_system(
@@ -48,39 +45,7 @@ void zox_systems_npcs(ecs *world) {
         [in] combat.CombatState,
         [in] ai.DefaultBehaviour,
         [out] ai.Behaviour,
-        [out] ai.MoveForwards,
-        [out] ai.RotateTowards,
-        [out] ai.MoveSpeed,
         [none] ai.Npc
-    );
-    zox_system_m(
-        rotate_towards_system,
-        !is_debug_rotate_towards,
-        [in] ai.RotateTowards,
-        [in] transforms3.Position3D,
-        [in] transforms3.Rotation3D,
-        [in] physics3.Omega3D,
-        [in] ai.TargetPosition,
-        [out] physics3.Alpha3D,
-        [none] ai.Npc,
-        [none] !physics.DisableMovement,
-    );
-    zox_system_m(
-        move_forward_system,
-        !is_debug_move_forwards,
-        [in] ai.MoveForwards,
-        [in] transforms3.Position3D,
-        [in] transforms3.Rotation3D,
-        // [in] physics3.Velocity3D,
-        [in] ai.TargetPosition,
-        [in] ai.MoveSpeed,
-        [in] ai.MoveToBuffer,
-        [in] transforms3.Bounds3D,
-        [in] jumps.CanJump,
-        [out] physics3.Acceleration3D,
-        [out] jumps.JumpState,
-        [none] ai.Npc,
-        [none] !physics.DisableMovement,
     );
     zox_system_m(
         wander_system,
@@ -155,6 +120,21 @@ void zox_systems_npcs(ecs *world) {
         zoxp_update,
         [in] Behaviour,
         [out] ai.TargetPosition,
+        [none] ai.Npc,
+        [none] !physics.DisableMovement,
+    );
+    // last: every other says where it goes first
+    zox_system(
+        npc_move_system,
+        zoxp_update,
+        [in] ai.Behaviour,
+        [in] transforms3.Position3D,
+        [in] ai.TargetPosition,
+        [in] ai.MoveToBuffer,
+        [in] jumps.CanJump,
+        [out] characters3.MoveDirection,
+        [out] characters3.FaceDirection,
+        [out] jumps.JumpState,
         [none] ai.Npc,
         [none] !physics.DisableMovement,
     );

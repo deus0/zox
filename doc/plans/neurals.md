@@ -356,9 +356,9 @@ Use the shared multi-action policy and eligibility traces. Apply outcomes from p
 
 ## Route the input through characters3
 
-The 3D character prefab already initializes both directions. Player devices write those fields in `player3d_move_system`. Their consumer, `character3_move_system` in controllers3, currently selects only `PlayerCharacter`. Extend its selection to players and Smart NPCs and run the neural input writer before that consumer. The existing motor then applies turning, acceleration and speed limits. [Character prefab](../../src/characters/characters3/pre/character.c) · [Motor registration](../../src/controllers/controllers3/sys/_.c)
+The 3D character prefab already initializes both directions. Player devices write those fields in `player3d_move_system`. Their consumer, `character3_move_system` in characters3, moves every character by them, npcs too (2026-12-26). Run the neural input writer before it: it applies turning, acceleration and speed limits. [Character prefab](../../src/characters/characters3/pre/character.c) · [Motor](../../src/characters/characters3/sys/move.c)
 
-For Smart NPCs, exclude the old forward push and target-turn torque so each body receives one movement command. Keep goal selection, upright balance and physics active. The old forward system also requests jumps at steps. Preserve that check using the commanded heading when enabling Smart movement on terrain. Ordinary NPCs continue through their current AI movement path until the later refactor. [NPC forward movement](../../src/ai/sys/move_forward_system.c)
+For Smart NPCs, leave out `npc_move_system`, which writes the same fields from the target, so each body receives one movement command. Keep goal selection, upright balance and physics active. That system also asks for a jump at a step (`step_ahead`): keep that check along the commanded heading on terrain. [Npc movement](../../src/ai/sys/move.c)
 
 ## Speech as a brain output
 
