@@ -25,15 +25,15 @@ builds only: releases, web and phones stay one program.
 3. [ ] Changed components
    - [x] are seen and refused (`library_refused`)
    - [ ] then the world restarted into its save
-4. [ ] The build watches the sources and loads what it built, a line in the log for each
+4. [ ] The build watches the sources and loads what it built, a line in the log for each (`bsh/reload.sh` does when asked)
 5. [x] A test asked of the running program by name: the module loaded, its test run in a copy of the program, no boot in between
-   ([reload](../engine/tools.md#reload-a-module-tried-in-a-running-program))
-6. [ ] The engine's modules: each one is loaded alone, those that use it reach its new functions too, so no order is needed.
+   ([reload](../engine/tools.md#bshreloadsh-a-program-kept-open))
+6. [x] The engine's modules: each one is loaded alone, those that use it reach its new functions too, so no order is needed.
    Core stays: it has flecs, the world and the loader
    - [x] pals, the top one no other uses, its tests passing in the running program
-   - [ ] the others: every one loads as it is (2026-12-26). Left for each is what a change in its header does: a `static inline`
-     function or a `#define` its users have built in. The next up, by how few use them: dungeons, crafting, vodes, npcs, quests
-   - [ ] what a module registers, new or changed (a system, its query, an observer, a test), taken without a restart
+   - [x] the others: every one loads, all of them in one go too (2026-12-27)
+   - [x] a changed header reaches its users: `static inline` functions, `#define`s, constants (`library_inlines`)
+   - [x] what a module registers, new, changed or gone (a system, its query, an observer, a test), taken without a restart (`library_registers`)
 7. [ ] Later, less of a priority (2026-12-26): the editor lists the modules, with load and unload, and swaps the game it has open
 
 ## To watch

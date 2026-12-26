@@ -7,7 +7,8 @@
  * +------------------------------------------------------------------+
  *
  *      - a module built as a library (bsh/devops/library.sh), opened, each function the program has of it made to jump
- *        to the new one: systems, observers, hooks, spawners, whoever holds or calls it. Nothing is registered again
+ *        to the new one: systems, observers, hooks, spawners, whoever holds or calls it
+ *      - the systems, observers and tests it registers that its last build didn't are added, those gone are removed
  *      - debug builds on linux x64, linked with build.sh --reload; elsewhere the module is empty
  *      - doc/engine/modules.md
  *

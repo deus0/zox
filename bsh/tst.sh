@@ -4,6 +4,8 @@
 #   zox_tst_jobs=<n> overrides the worker count; --shard i/n runs only that shard
 #   as many runs at once as the machine has room for, whatever the worktree, others wait (bsh/tests/slot.sh)
 #   bash bsh/tst.sh <name> [--nobuild] [extra game args]  (make test name=<name>)
+#   bash bsh/tst.sh <name> [--fresh]   (with a program open here, bsh/reload.sh, it runs in that when it can: the first line
+#     says which. --fresh: always one of its own; --game <game>: that game's)
 #   bash bsh/tst.sh help   (which command for what)
 #   bash bsh/tst.sh list
 #   bash bsh/tst.sh <list|all> --xr-suite   (native XR simulator checks; its game flows are game tests, bsh/game_tests/run.sh)
@@ -69,6 +71,14 @@ if [[ -z ${zox_tst_slot:-} && ${1:-list} != list ]]; then
     exec "${slot[@]}" bash "${BASH_SOURCE[0]}" "$@"
 fi
 
+# a program is open in this worktree (bsh/reload.sh): a test by name runs in it, or is said why not and is fresh
+if [[ -z ${zox_tst_fresh:-} && ! ${1:-all} =~ ^(all|list|stress|code_stats|module_builds|lint_.*|-.*)$ ]] && compgen -G "tst/reload/*/pid" > /dev/null; then
+    code=0
+    bash "$(dirname "${BASH_SOURCE[0]}")/tests/open.sh" "$@" || code=$?
+    [[ ${code} == 75 ]] || exit "${code}"
+    export zox_tst_fresh=1      # said once, it may ask for itself again
+fi
+
 module_name=""
 xr_suite=0
 vulkan_suite=0
@@ -94,6 +104,11 @@ while (( $# )); do
             echo "Expected --module <source module name>" >&2
             exit 2
         fi
+        shift 2
+    elif [[ $1 == --fresh ]]; then
+        shift
+    elif [[ $1 == --game ]]; then
+        export zox_tst_game=${2-}
         shift 2
     elif [[ $1 == --xr-suite ]]; then
         xr_suite=1

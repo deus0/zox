@@ -5,6 +5,9 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-27
+- 2026-12-27 [engine] a changed inline function, `#define` or constant of a module reaches every other that uses it in the running program ([how](../engine/modules.md#loaded-again-while-it-runs), test library_inlines)
+- 2026-12-27 [engine] `bash bsh/reload.sh` takes whatever changed into the program open here and `bash bsh/tst.sh <test>` runs in that when it can, half a second with nothing changed, any number of callers at once, one program a game ([how to](../engine/tools.md#bshreloadsh-a-program-kept-open))
+- 2026-12-27 [engine] a module loaded again brings its new, changed and removed tests, systems and observers, no restart ([how](../engine/modules.md#loaded-again-while-it-runs), test library_registers)
 - 2026-12-27 [lights] lamplight falls in an s curve: walls by a torch are brighter, the far end eases into the dark, worked out as it spreads through the light octree
 - 2026-12-27 [realms] a realm has its own World Height, picked in the new realm menu's World tab and saved with it, not a setting every world shared: changing it no longer moved the sea and snow of a world being played ([how](../modules/realms.md#world-height), tst world_height realm_height)
 
@@ -14,8 +17,8 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-26 [nodes] the nodegraph tool runs block graphs (its model had no colour to shade, a crash), and floats read 360, not 3.6e+02
 - 2026-12-26 [characters] bodies have bones: every part grows its own inside its flesh, in the realm's bone colour, seen once the flesh is gone (tst model_decay)
 - 2026-12-26 [nodes] model nodes' settings are input pins, seen and edited in the graph editor, 18 components and tags gone ([nodes.md](../modules/nodes.md#model-nodes))
-- 2026-12-26 [engine] a test is run by name in the program that is running, 2 seconds after an edit of its module, each in a copy of the program so the next begins on the same world ([tool](../engine/tools.md#reload-a-module-tried-in-a-running-program))
-- 2026-12-26 [engine] an engine module is built alone and loaded into the headless program that is running, any but core ([tool](../engine/tools.md#reload-a-module-tried-in-a-running-program))
+- 2026-12-26 [engine] a test is run by name in the program that is running, 2 seconds after an edit of its module, each in a copy of the program so the next begins on the same world ([tool](../engine/tools.md#bshreloadsh-a-program-kept-open))
+- 2026-12-26 [engine] an engine module is built alone and loaded into the headless program that is running, any but core ([tool](../engine/tools.md#bshreloadsh-a-program-kept-open))
 - 2026-12-26 [engine] a new build of a module whose components changed is refused as it loads ([plan](../plans/dynamic_modules.md) step 3, test library_refused)
 - 2026-12-26 [engine] a module is loaded again while the program runs, its world kept, on linux x64 ([how](../engine/modules.md#loaded-again-while-it-runs), test library_swap)
 - 2026-12-26 [menu] the menu's halls are seen from a humanoid's own head as it walks and looks around (`seat_camera_on_character`, any character's)

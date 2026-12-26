@@ -46,6 +46,9 @@ ecs src/particles/particles3/sys/emit.c 10
 ecs src/platforms/steam/fun/game_store.c 3
 ecs src/platforms/steam/tst/_.c 3
 ecs src/plots/prof/delta_log.c 10
+ecs src/reload/eve/load.c 1
+ecs src/reload/eve/registers.c 5
+ecs src/reload/fun/registers.c 8
 ecs src/rendering/cameras/post_processing/eve/_.c 1
 ecs src/rendering/cameras/post_processing/fun/output.c 2
 ecs src/rendering/cameras/sys/camera_render_ui_system.c 1

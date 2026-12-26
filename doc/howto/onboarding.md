@@ -212,6 +212,17 @@ Use the following levels in builds with logging enabled.
 Before committing a code change, run the tests that cover the changed behavior and affected modules.
 Use the automated test harness to run a focused test or a module's suite.
 
+The everyday loop on linux keeps a headless program open, so a test's result is about a second away:
+
+```bash
+bash bsh/reload.sh                    # once: builds and opens it, a minute or more
+bash bsh/tst.sh player_spawn          # after each edit: what changed goes into it, then the test runs there
+bash bsh/tst.sh player_spawn --fresh  # once before a commit: a program of its own
+```
+
+The first line says where it ran, `fresh` and why when it can't be the open one ([more](../engine/tools.md#bshreloadsh-a-program-kept-open)).
+With none open every test builds and boots its own.
+
 ```bash
 bash bsh/tst.sh list            # list tests
 bash bsh/tst.sh player_spawn    # build debug + run one test
@@ -270,7 +281,7 @@ The loop:
 2. Find the module: search for a component or system name from the task (`rg -n NpcSpawnZone src`).
 3. Read that module's `_.c` and `sys/_.c` first, to see what it owns and what runs.
 4. Make the change in the module's style. Logs help: `zox_log` behind a `dbg_log` flag in a debug build (section 6).
-5. Run the tests that cover the change and the modules it affects.
+5. Run the tests that cover the change and the modules it affects, in the open program as you go, `--fresh` once before the commit (section 7).
 6. Move the item to [done.md](../todo/done.md), then commit the task: its code, tests and docs in one commit.
 
 Before pushing, run `bash bsh/tst.sh lint_builds`. This also checks the `make run` timing flags and

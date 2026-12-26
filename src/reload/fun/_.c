@@ -1,4 +1,6 @@
 #include "symbols.c"
+#include "inlines.c"
 #include "jumps.c"
 #include "statics.c"
+#include "registers.c"
 #include "test.c"

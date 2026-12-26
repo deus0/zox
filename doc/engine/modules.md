@@ -45,16 +45,18 @@ and a second unit linking against it.
 
 ## Loaded again while it runs
 A debug program on linux x64 built with `bash bsh/build.sh <game> --reload` takes a module's new build in with its world
-open ([the tool](tools.md#reload-a-module-tried-in-a-running-program), [plan](../plans/dynamic_modules.md)). Its objects are any
+open ([the tool](tools.md#bshreloadsh-a-program-kept-open), [plan](../plans/dynamic_modules.md)). Its objects are any
 other build's, only linked so libraries find its functions. Without the flag nothing changes.
 
-1. `bash bsh/devops/library.sh pals <program's folder>` builds that one module's header and unit, with the program's flags, into
-   a library with a name of its own
-2. `spawn_library(world, path)` ([reload](../../src/reload/_.c)) opens it as its entity merges, an observer: on the main thread,
-   between systems. The entity holds its handle and it stays open
+1. `bash bsh/devops/library.sh <program's folder> pals` builds that one module's header and unit, with the program's flags, into
+   a library with a name of its own. More than one changed are built together and taken in together
+2. `spawn_library(world, path)` ([reload](../../src/reload/_.c)) has it opened between two frames, on the main thread. Its entity
+   holds its handle and it stays open
 3. Each function the program has of that module, static ones too, is made to jump to the new one of its name: its first bytes
    are written over. So systems, observers, hooks, tests, function pointers and calls from other modules all run the new code.
-   Nothing is registered again, so nothing is doubled, and the modules using it aren't loaded with it
+4. What it registers is read by running its import, the last build's and the new one's, each in a copy of the program (a fork)
+   where flecs' own functions jump to ones that write it down ([registers.c](../../src/reload/fun/registers.c)). The program
+   itself is given what differs, so a spawn or a setting in an import doesn't happen twice and no module does anything for it
 
 What the new build takes, and what it doesn't:
 
@@ -63,8 +65,11 @@ What the new build takes, and what it doesn't:
 | a function, a `#define`, a `const` value | the new one |
 | a variable's first value | the program's goes on as it is, static or shared. A static one in a function starts over |
 | a component: a field, one added or gone | refused with an error line, the old build goes on (a hash of them as the header has them) |
-| what the `_.c` files register: a system, its query, an observer, a prefab, a test | a warning: as it was till a restart |
-| a `static inline` function or a `#define` other modules use | the module's own calls have the new one, the others' the old |
+| a test, a system, an observer: a new one, one gone, a timeout, a query, a phase | as the new one has it. A new system is the last in its phase till a restart |
+| what else an import does: a prefab, a launch argument, a module in it | a warning: as it was till a restart |
+| a `static inline` function other modules use | the new one everywhere: each unit's copy is a real function in a debug build, made to jump to it ([inlines.c](../../src/reload/fun/inlines.c)) |
+| a `#define`, a constant or what a function takes, that other modules use | the modules that mention it are built and taken in with it, found by name ([header_changes.c](../../bsh/devops/header_changes.c)) |
+| one of those that a struct or a shared array is made with, or that core's files use | refused: it needs a restart |
 
 Core (`src/_`) can't be loaded again.
 

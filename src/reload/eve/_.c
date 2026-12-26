@@ -1,3 +1,4 @@
+#include "registers.c"
 #include "load.c"
 
 void zox_events_reload(ecs* world) {

@@ -46,8 +46,8 @@ static byte map_library_file(library_symbols* symbols, const char* path) {
 }
 
 // type: STT_FUNC, its functions: the static ones of the module's own source file (unit) and every shared one, names are
-//  the program's. STT_OBJECT, that file's static variables, not those in functions (their names are numbered, step.3)
-static library_symbols read_library_symbols(void* handle, const char* unit, byte type) {
+//  the program's. inlines: static ones of these names are too, in any file. STT_OBJECT, that file's static variables, not those in functions (their names are numbered, step.3)
+static library_symbols read_library_symbols(void* handle, const char* unit, byte type, const library_symbols* inlines) {
     library_symbols symbols = { 0 };
     const struct link_map* image = handle;      // what glibc's handles are
     if (!map_library_file(&symbols, image->l_name[0] ? image->l_name : "/proc/self/exe")) {
@@ -78,7 +78,7 @@ static library_symbols read_library_symbols(void* handle, const char* unit, byte
             continue;
         }
         const byte is_static = ELF64_ST_BIND(list[i].st_info) == STB_LOCAL;
-        if (type == STT_FUNC && is_static && !is_unit) {
+        if (type == STT_FUNC && is_static && !is_unit && !(inlines && find_library_symbol(inlines, &(library_symbol) { .name = name }))) {
             continue;
         }
         if (type == STT_OBJECT) {

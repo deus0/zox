@@ -557,8 +557,11 @@ build_engine() {
         for library in $(game_modules "$game_name"); do cp "${target}/libgame_${library}.so" "${bin_folder}/"; done
     fi
     if [[ ${reload} == 1 ]]; then
+        mkdir -p "${bin_folder}/headers"      # as it was built of them (bsh/devops/library.sh)
         for library in "${bin_folder}"/libraries/*.so; do [[ ! -f ${library} ]] || unlink "${library}"; done
-        declare -p compiler compile_launcher flags shared_flags cache target > "${bin_folder}/library.env"
+        cp --parents src/*/_.h gam/"$game_name"/_.h "${bin_folder}/headers"
+        [[ ! -f gam/$game_name/modules.h ]] || cp --parents gam/"$game_name"/*/_.h "${bin_folder}/headers"
+        declare -p compiler compile_launcher flags shared_flags cache target game_name > "${bin_folder}/library.env"
     fi
     local staged="${bin_path}.tmp.$$"
     cp "${target}/${engine_name}" "${staged}"

@@ -18,8 +18,8 @@
 //    head's room: head heading pitch), pitch, distance | goto <the same> [radius]: the character walks itself to the
 //    nearest (control_goto.c) | goto off
 //  - profile <name>: the profiler started, its raw data into tst/profile/<name>/ | profile end | profile log: its report
-//  - load <library>: a module's new build taken in (src/reload) | test <name> <file>: a test run in a copy of the program,
-//    its output there, the reply its process (bsh/tools/reload.sh sends both)
+//  - load <file>: modules' new builds, a library's path a line, taken in together (src/reload) | test <name> <file>: a test
+//    run in a copy of the program, its output there, the reply that and its process (bsh/devops/open_program.sh sends both)
 //  - its mouse and keyboard are the pipe's from then on (zox_mouse_fake, zox_keyboard_fake)
 //  - a dev tool, not a player's: none of these are terminal commands (doc/howto/remote_playtest.md)
 zox_tag(ControlPipe);
@@ -212,7 +212,7 @@ static void control_aim_ui(ecs* world, byte hand) {
     const float3 way = float4_rotate_float3(quaternion_rotate(turn, quaternion_inverse(world_turn)), float3_sub(target, origin));
     xr_script_point_on[hand] = 1;
     xr_script_point_euler[hand] = (float3) { atan2f(way.y, sqrtf(way.x * way.x + way.z * way.z)), atan2f(-way.x, -way.z), 0 };
-    char text[160];
+    char text[320];
     snprintf(text, sizeof(text), "aim ui: %s at %.2fm", zox_get_name(closest), nearest);
     control_reply(text);
 }
@@ -261,7 +261,7 @@ static void control_test(ecs* world, const char* rest) {
         control_pipe.e = 0;     // the copy: the pipe's the program's
         return;
     }
-    snprintf(text, sizeof(text), "test %s process %i", name, process);
+    snprintf(text, sizeof(text), "test %s process %i", output, process);
     control_reply(text);
 }
 #endif
@@ -432,7 +432,7 @@ static void control_run(ecs* world, entity e, char* line) {
         control_setting(world, rest);
 #ifdef zox_reload
     } else if (!strcmp(verb, "load")) {
-        spawn_library(world, rest);
+        spawn_libraries(world, rest);
 #ifdef zox_tests
     } else if (!strcmp(verb, "test")) {
         control_test(world, rest);

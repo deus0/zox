@@ -2,6 +2,10 @@
 //  system, observer, constructor, a function it holds (the program's, then the second build's), one called from outside
 //  the module and a prefab's spawner are the new build's, each once. Its static variable goes on
 // library_refused: a build with a component's type changed isn't taken, the old one goes on
+// library_registers: what the second build registers is in the program, what only the first did is gone: a system, an
+//  observer, a test, a system's query, a test's timeout
+// library_inlines: another module's copy of an inline function (user.c) is the second build's, though that module isn't
+//  built or loaded again
 //  - each is a changed copy of this module's source, built and loaded as anyone's is (bsh/devops/library.sh)
 typedef struct {
     entity probe;
@@ -12,6 +16,8 @@ typedef struct {
     int frames;
     int probe_frames;
     uint errors;
+    int (*user)(void);      // another module's
+    int old, new, query;    // counted by then
 } ZoxTstLibrary;
 ZoxTstLibrary zox_tst_library;      // not static: this file is loaded again too, a static starts over in each build
 
@@ -20,7 +26,7 @@ ZoxTstLibrary zox_tst_library;      // not static: this file is loaded again too
 static entity zox_tst_library_build(ecs* world, const char* name, const char* edit) {
     char command[2048], path[512] = "";
     snprintf(command, sizeof(command), "from=\"%s/%s\"; program=$PWD; cd \"%s\" && until [ -d src/reload ] || [ \"$PWD\" = / ]; do cd ..; done && mkdir -p \"$from\" && cp -r src/reload \"$from\" && "
-        "sed -i '%s' \"$from\"/reload/tst/probe/*.c && zox_module_root=\"$from\" bash bsh/devops/library.sh reload \"$program\"",
+        "sed -i '%s' \"$from\"/reload/tst/probe/*.c && zox_module_root=\"$from\" bash bsh/devops/library.sh \"$program\" reload",
         getenv("zox_tst_dir"), name, getenv("zox_tst_dir"), edit);
     FILE* built = popen(command, "r");
     if (built) {
@@ -40,6 +46,9 @@ static byte zox_tst_library_begin(ecs* world) {
         const entity e = zox_new();
         zox_setv(e, ProbeCount, 0);
         zox_setv(e, ProbeSeen, 0);
+        zox_setv(e, ProbeOld, 0);
+        zox_setv(e, ProbeNew, 0);
+        zox_setv(e, ProbeQuery, 0);
         zox_setv(e, ProbeHeld, probe_held);
         zox_add(e, Dirty);
         zox_tst_library.probe = e;
@@ -120,4 +129,92 @@ static byte zox_tst_library_refused_ready(ecs* world) {
 static void zox_tst_library_refused_check(ecs* world) {
     zox_tst_check(!zox_valid(zox_tst_library.library), "a build with another component was taken");
     zox_tst_check(zox_log_errors_count == zox_tst_library.errors + 1, "refused with [%u] lines", zox_log_errors_count - zox_tst_library.errors);
+}
+
+static const zox_tst* zox_tst_library_find(const char* name) {
+    for (int i = 0; i < zox_tsts_count; i++) {
+        if (!strcmp(zox_tsts[i].name, name)) {
+            return &zox_tsts[i];
+        }
+    }
+    return NULL;
+}
+
+static byte zox_tst_library_registers_ready(ecs* world) {
+    if (!zox_tst_library_begin(world)) {
+        return 0;
+    }
+    const entity e = zox_tst_library.probe;
+    if (!zox_tst_library.library) {
+        zox_tst_check(zox_getv(e, ProbeOld) && !zox_getv(e, ProbeNew) && !zox_getv(e, ProbeQuery), "before, old [%i] new [%i] query [%i]",
+            zox_getv(e, ProbeOld), zox_getv(e, ProbeNew), zox_getv(e, ProbeQuery));
+        zox_tst_check(zox_tst_library_find("library_probe_old") && !zox_tst_library_find("library_probe_new"), "the first build's tests");
+        zox_tst_library.library = zox_tst_library_build(world, "library_registers", "s/probe_step 1/probe_step 2/");
+        zox_tst_check(zox_tst_library.library, "it wasn't built");
+        return !zox_tst_library.library;
+    }
+    zox_tst_waiting = "the second build taken in";
+    if (!zox_has(zox_tst_library.library, LibraryHandle)) {
+        return !zox_valid(zox_tst_library.library);
+    }
+    // from here one frame's systems, then the observers'
+    const int frame = zox_tst_library.frames++;
+    if (frame == 1 || frame == 2) {
+        const int old = zox_getv(e, ProbeOld) - zox_tst_library.old, new = zox_getv(e, ProbeNew) - zox_tst_library.new;
+        const int query = zox_getv(e, ProbeQuery) - zox_tst_library.query;
+        // the observer adds one more as Dirty is added
+        zox_tst_check(!old && new == frame && query == 1, "frame [%i] the old added [%i], the new [%i], the changed query's [%i]", frame, old, new, query);
+    }
+    zox_tst_library.old = zox_getv(e, ProbeOld);
+    zox_tst_library.new = zox_getv(e, ProbeNew);
+    zox_tst_library.query = zox_getv(e, ProbeQuery);
+    if (frame == 1) {
+        zox_add(e, Dirty);
+    }
+    return frame == 2;
+}
+
+static void zox_tst_library_registers_check(ecs* world) {
+    (void) world;
+    zox_tst_check(zox_tst_library.frames == 3, "it ended at frame [%i]", zox_tst_library.frames);
+    const zox_tst* kept = zox_tst_library_find("library_probe_kept");
+    zox_tst_check(kept && kept->timeout == 2, "the kept test's timeout is [%f]", kept ? kept->timeout : 0);
+    zox_tst_check(zox_tst_library_find("library_probe_new") && !zox_tst_library_find("library_probe_old"), "its tests aren't the second build's");
+    zox_tst_check(!strcmp(zox_tst_active->name, "library_registers"), "the test running is [%s]", zox_tst_active->name);
+}
+
+// another module's library, opened as one taken in before is
+static byte zox_tst_library_open_user(ecs* world) {
+    char command[2048], path[600];
+    const char* folder = getenv("zox_tst_dir");
+    snprintf(path, sizeof(path), "%s/library_inlines.so", folder);
+    snprintf(command, sizeof(command), "program=$PWD; cd \"%s\" && until [ -d src/reload ] || [ \"$PWD\" = / ]; do cd ..; done && "
+        "bash -c 'source \"$0/library.env\"; $compiler $flags -Isrc -shared src/reload/tst/user.c -o \"$1\"' \"$program\" \"%s\"", folder, path);
+    void* handle = system(command) ? NULL : dlopen(path, RTLD_NOW);
+    zox_tst_check(handle, "the other module's library wasn't built or opened");
+    if (!handle) {
+        return 0;
+    }
+    zox_tst_library.user = (int (*)(void)) dlsym(handle, "reload_user_step");
+    const entity e = zox_new();
+    zox_setv(e, LibraryHandle, handle);
+    return 1;
+}
+
+static byte zox_tst_library_inlines_ready(ecs* world) {
+    if (!zox_tst_library.library) {
+        if (!zox_tst_library_open_user(world)) {
+            return 1;
+        }
+        zox_tst_check(zox_tst_library.user() == 1, "before, the other module's is [%i]", zox_tst_library.user());
+        zox_tst_library.library = zox_tst_library_build(world, "library_inlines", "s/probe_step 1/probe_step 2/");
+        return !zox_tst_library.library;
+    }
+    zox_tst_waiting = "the second build taken in";
+    return !zox_valid(zox_tst_library.library) || zox_has(zox_tst_library.library, LibraryHandle);
+}
+
+static void zox_tst_library_inlines_check(ecs* world) {
+    zox_tst_check(zox_valid(zox_tst_library.library), "it wasn't built or taken in");
+    zox_tst_check(zox_tst_library.user && zox_tst_library.user() == 2, "the other module's is [%i], not [2]", zox_tst_library.user ? zox_tst_library.user() : 0);
 }

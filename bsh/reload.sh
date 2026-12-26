@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# The headless program kept open here takes in whatever changed, only those modules built. None open: it's built and started
+#   bash bsh/reload.sh                 what changed since it was built or last loaded. Exit 0 if the program has it all
+#   bash bsh/reload.sh --restart       built and started again: core, a component, whatever can't be taken in
+#   bash bsh/reload.sh --stop
+#   bash bsh/reload.sh --game <name>   with any of those: this game's (zoxel), each has its own
+#   then bash bsh/tst.sh <test> runs in it. How: doc/engine/modules.md
+set -euo pipefail
+cd "$(dirname "$0")/.."
+source bsh/devops/objects.sh
+source bsh/devops/open_program.sh
+game=zoxel
+action=reload
+while (( $# )); do
+    case $1 in
+        --restart|--stop) action=${1#--} ;;
+        --game)
+            shift
+            game=${1-}
+            [[ ${game} =~ ^[a-z_0-9]+$ && -f gam/${game}/_.c ]] || { echo "!! no game [${game}]" >&2; exit 2; }
+            ;;
+        *) sed -n '2,7s/^# \?//p' "$0" >&2; exit 2 ;;
+    esac
+    shift
+done
+lock_program "${game}"
+if [[ ${action} == stop ]]; then
+    stop_program "${game}"
+elif [[ ${action} == restart ]] || ! is_open "${game}"; then
+    start_program "${game}"
+else
+    began=${EPOCHREALTIME/[^0-9]/}
+    if ! reload_program "${game}"; then
+        echo "!! ${open_why}"
+        [[ ${open_why} == "it doesn't build" ]] || echo "   bash bsh/reload.sh --restart"
+        exit 1
+    fi
+    if (( ${#open_changed[@]} )); then
+        echo "+ reloaded [${open_changed[*]}] in [$(( (${EPOCHREALTIME/[^0-9]/} - began) / 1000 ))] ms"
+    else
+        echo "+ nothing changed"
+    fi
+fi

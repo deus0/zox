@@ -45,11 +45,14 @@ own_key() { xargs -d '\n' sha256sum < <(header_list) | sha256sum; }
 #  its name) too, its header beside it
 if [[ -n ${1:-} ]]; then
     lower=(-Iinc/flecs -include flecs.h)
+    # a game's sub modules are under it and each other
+    beside=$1
+    [[ $1 != gam/*/* ]] || beside=${1%/*}
     for header in $(header_list); do
         module=${header%/_.h}
         if [[ $module == "$1" || ( $module == src/* && $1 != gam/* && ${module##*/} == "${1##*/}" ) ]]; then
             exec "obj/header${host_exe}" "$1" "${lower[@]}"
-        elif [[ $module == src/* || $module == "${1%/*}"/* ]]; then
+        elif [[ $module == src/* || $module == "$beside"/* ]]; then
             lower+=(-include "$header")
         fi
     done

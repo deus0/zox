@@ -77,23 +77,27 @@ of [web_view.sh](../../bsh/tools/web_view.sh). Drawing is in software there, so 
 played through its control pipe (`--control`), a screenshot after each batch in `tst/play/`. It keeps running until
 `play stop`. See [playtest.md](../howto/playtest.md).
 
-## reload: a module tried in a running program
-A headless program stays open, a change in a module is built alone, loaded into it and tested, about 2 seconds for an edited
-line ([how](modules.md#loaded-again-while-it-runs), linux x64).
+## bsh/reload.sh: a program kept open
+A headless program stays open, a change is built alone and loaded into it, and `bsh/tst.sh` runs its tests there: about a second
+from an edited line to its test's result ([how](modules.md#loaded-again-while-it-runs), linux x64).
 
 ```bash
-bash bsh/tool.sh reload start             # builds the whole game headless (minutes the first time), starts it
-bash bsh/tool.sh reload pals pal_rules    # pals built and loaded, then the test; more names, or all: its own headless ones
-bash bsh/tool.sh reload zoxel/blocks      # a game's own module, no test
-bash bsh/tool.sh reload stop
+bash bsh/reload.sh                     # what changed is taken in; none open: it's built and started, a minute or more
+bash bsh/tst.sh pal_rules              # what changed is taken in, then the test runs in a copy of it
+bash bsh/tst.sh pal_rules --fresh      # a program of its own, as with none open
+bash bsh/reload.sh --restart           # a component or core changed: it says when
+bash bsh/reload.sh --stop
 ```
 
-Each test runs in a copy of the program (a fork), so it begins on the world as it was started and leaves nothing to the next.
-Its output is `tst/reload/<test>.log`. Exit 0 if the module was taken and every test passed.
-
-- After a change it refuses, or warns about, or one in another module's header: `start` again
-- Only headless tests: a gpu's threads aren't in the copy
-- `bash bsh/tst.sh` still decides before a commit: a fresh program, from everything as it is
+- `--game <name>` with any of them: each game has its own open, zoxel unless said. A test runs in the newest built that has it
+- `tst.sh` says which first, `in the open program` or `fresh` and why: a test that isn't headless, an option that needs a program of
+  its own (`--vulkan`, `--gdb`, `--repeat`), core's tests, a change that couldn't be taken. Suites and lints are always fresh
+- Changes are found by the sources' content against what the program was built of, so a commit or a checkout is no different
+- Each test's copy (a fork) begins on the world as it was started and leaves nothing to the next. Its output is in
+  `tst/reload/<game>/tests/`
+- Several callers at once are fine: one takes the changes in, the others wait for that, then their copies run side by side
+  (`bash bsh/tests/open_callers.sh` checks it with ten)
+- `--fresh` decides before a commit: everything built as it is, a world of its own
 
 ## view_graph: a realm's graph in the editor
 
