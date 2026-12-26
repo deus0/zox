@@ -17,3 +17,8 @@ static inline color_rgb color_to_color_rgb(const color input) {
 static inline byte color_equals(const color a, const color b) {
     return (a.r == b.r && a.g == b.g && a.b == b.b && a.a == b.a);
 }
+
+// a colour seen through another's tint: white leaves it as it is, each part (alpha too) less by the tint's
+static inline color color_tinted(const color c, const color tint) {
+    return (color) { c.r * tint.r / 255, c.g * tint.g / 255, c.b * tint.b / 255, c.a * tint.a / 255 };
+}

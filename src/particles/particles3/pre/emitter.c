@@ -43,6 +43,7 @@ entity add_prefab_particle3_streamer(ecs* world, entity parent, int rate, float 
     zox_add(e, ParticleStreamer);
     zox_set(e, ParticleEmitRate, { rate });
     zox_set(e, ParticleLife, { life });
+    zox_setv(e, LocalScale1, 1);    // its particles' size, its own: Scale1 is its parent's by the hierarchy
     zox_set(e, Gravity3D, { (float3) { 0, rise, 0 } });    // its particles': up, they rise
     zox_set(e, Bounds3D, { bounds });
     zox_set_parent(world, e, parent);

@@ -19,6 +19,7 @@ void zox_systems_particles3(ecs* world) {
         [in] particles.ParticleLife,
         [in] physics3.Gravity3D,
         [in] rendering.Brightness,
+        [in] transforms.LocalScale1,
         [none] particles3.ParticleStreamer
     );
     zox_system_1(

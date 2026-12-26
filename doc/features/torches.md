@@ -14,9 +14,10 @@ A stick with a burning head, stood on the ground or leaned from a block's side. 
 
 ## Light and fire
 
-- `BlockLight` 210, a little under a lamp's: a block emitter as any ([lighting.md](lighting.md)).
+- `BlockLight` 245, a little under a lamp's: a block emitter as any ([lighting.md](lighting.md)).
 - `BlockFire` on a block is where its flames are, in blocks from its middle, turned as the block is. `BlockFireColor` is
-  their colour. Any block vox with them burns: as it spawns, a small particle streamer is made its child
+  their colour. Any block vox with them burns: as it spawns, its fire is made its child, four particle streams (a hot core,
+  redder tongues, sparks and smoke), each a tint of that colour
   ([vodes3/eve/fire.c](../../src/vodes/vodes3/eve/fire.c)) and goes with it.
 
 ## Villages

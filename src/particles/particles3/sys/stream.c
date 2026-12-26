@@ -1,6 +1,7 @@
 // a streamer: an emitter (ParticleStreamer) letting out ParticleEmitRate a second, not a frame: in its parent's Color
 //  (a shot's, a burn's skill's: an instance's copy of its prefab's streamer, made in a system, can't be coloured
-//  then), else its own; as bright as it (Brightness: past 1 they glow); each living ParticleLife, in its Bounds3D (half extents), falling by its Gravity3D (up rises)
+//  then), its own a tint of it (white: as it is), or just its own without one; as big and as bright as it (LocalScale1, Brightness: past
+//  1 they glow); each living ParticleLife, in its Bounds3D (half extents), falling by its Gravity3D (up rises)
 //  - a child, it follows its parent (a projectile's trail, a burn's flames)
 //  - how many a frame from the time (its rate's whole steps passed), no carried part kept
 void particle3_stream_system(iter* it) {
@@ -17,6 +18,7 @@ void particle3_stream_system(iter* it) {
     zox_sys_in(ParticleLife);
     zox_sys_in(Gravity3D);
     zox_sys_in(Brightness);
+    zox_sys_in(LocalScale1);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(Position3D, position);
@@ -26,13 +28,14 @@ void particle3_stream_system(iter* it) {
         zox_sys_i(ParticleLife, life);
         zox_sys_i(Gravity3D, gravity);
         zox_sys_i(Brightness, brightness);
+        zox_sys_i(LocalScale1, scale);
         const double phase = (double) (e % 97) / 97.0;     // each its own offset
         const int count = (int) (floor(now * rate->value + phase) - floor(before * rate->value + phase));
         if (count <= 0) {
             continue;
         }
         const entity parent = zox_get_parent(world, e);
-        const color particle_color = zox_valid(parent) && zox_has(parent, Color) ? zox_getv(parent, Color) : c->value;
+        const color particle_color = zox_valid(parent) && zox_has(parent, Color) ? color_tinted(zox_getv(parent, Color), c->value) : c->value;
         const float3 s = bounds->value;
         const entity prefab = get_particle3_prefab(world, e);
         for (int j = 0; j < count; j++) {
@@ -42,6 +45,7 @@ void particle3_stream_system(iter* it) {
             zox_setv(particle, Gravity3D, gravity->value);
             zox_setv(particle, DestroyInTime, life->value * randf_range(0.7f, 1.0f));
             zox_setv(particle, Brightness, brightness->value);
+            zox_setv(particle, Scale1, scale->value * zox_getv(prefab, Scale1));
         }
     }
     zox_sys_on_end();

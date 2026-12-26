@@ -53,7 +53,18 @@ entity spawn_prefab_block_crack_textured(ecs* world, entity prefab) {
     return e;
 }
 
-// a burning block's flames (eve/fire.c): their colour on it, its streamer lets them out where it is
+// a burning block's fire (eve/fire.c): its flames' colour on it, its streams where it is, each a tint of that colour
+//  - a white hot core close to its head, tongues redder and higher, a spark now and then, smoke on up out of it
+static void block_fire_stream(ecs* world, entity fire, color tint, float size, float brightness, int rate, float life,
+    float wide, float rise)
+{
+    const entity e = add_prefab_particle3_streamer(world, fire, rate, life, (float3) { wide, wide * 0.5f, wide }, rise);
+    zox_setv(e, Color, tint);
+    zox_setv(e, LocalScale1, size);
+    zox_setv(e, Brightness, brightness);    // past white they bloom
+    zox_link(world, e, ParticlePrefabLink, prefab_particle3_cube);
+}
+
 entity spawn_prefab_block_fire(ecs* world) {
     zox_prefab();
     zox_prefab_name("block_fire");
@@ -62,9 +73,10 @@ entity spawn_prefab_block_fire(ecs* world) {
     zox_setv(e, Position3D, float3_zero);
     zox_setv(e, Rotation3D, quaternion_identity);
     zox_setv(e, Color, color_white);
-    const entity flames = add_prefab_particle3_streamer(world, e, 24, 0.5f, float3_single(0.05f), 1.6f);
-    zox_setv(flames, Brightness, 2);    // flames glow, past white they bloom
-    zox_link(world, flames, ParticlePrefabLink, prefab_particle3_cube);
+    block_fire_stream(world, e, color_white, 4, 2.5f, 34, 0.35f, 0.045f, 2);
+    block_fire_stream(world, e, (color) { 255, 130, 80, 230 }, 3, 2, 36, 0.6f, 0.06f, 2.6f);
+    block_fire_stream(world, e, (color) { 255, 170, 90, 255 }, 1, 3, 5, 1.1f, 0.08f, 1.8f);
+    block_fire_stream(world, e, (color) { 90, 100, 140, 90 }, 5, 1, 9, 1.8f, 0.05f, 0.6f);
     return e;
 }
 

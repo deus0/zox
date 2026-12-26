@@ -10,6 +10,8 @@ Short lived entities that move, fade and go: points by default, or instanced mes
   its colour's alpha, which is its see through.
 - `spawn_particle3_burst` makes many in a vox's colours, `prefab` what they are (0: points). An emitter's
   `ParticlePrefabLink` picks its particles the same way.
+- A streamer (`add_prefab_particle3_streamer`) lets out so many a second in its parent's `Color`, its own a tint of it, as big
+  as its `LocalScale1` and as bright as its `Brightness`. Several on one parent make a fire ([torches](../features/torches.md)).
 
 ## Meshes
 

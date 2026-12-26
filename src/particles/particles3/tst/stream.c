@@ -1,4 +1,5 @@
-// tst: particle_stream, the prefab child follows its parent and emits per second at two update rates.
+// tst: particle_stream, the prefab child follows its parent and emits per second at two update rates, its colour a tint of
+//  its parent's, its particles its size
 static void zox_tst_particle_stream_ticks(ecs* world, int steps, double time) {
     const double old_time = zox_current_time;
     const double old_delta = zox_delta_time;
@@ -22,6 +23,9 @@ static void zox_tst_particle_stream_check(ecs* world) {
     const int rate = 24;
     const float rise = 2;
     add_prefab_particle3_streamer(world, prefab, rate, life, bounds, rise);
+    const entity tinted = zox_get_child_by_id(world, prefab, zox_id(ParticleStreamer));
+    zox_setv(tinted, Color, ((color) { 255, 128, 0, 255 }));
+    zox_setv(tinted, LocalScale1, 2);
     const entity parent = zox_ins(world, prefab);
     const entity streamer = get_particle3_streamer(world, parent);
     zox_tst_check(zox_valid(streamer) && zox_get_parent(world, streamer) == parent, "the instance did not copy its streamer child");
@@ -51,7 +55,9 @@ static void zox_tst_particle_stream_check(ecs* world) {
         }
         counts[pass]++;
         const double made_life = zox_getv(e, DestroyInTime);
-        wrong += !color_equals(zox_getv(e, Color), parent_colors[pass]);
+        wrong += !color_equals(zox_getv(e, Color), color_tinted(parent_colors[pass], (color) { 255, 128, 0, 255 }));
+        wrong += zox_getv(e, Color).b != 0 || zox_getv(e, Color).r != parent_colors[pass].r;
+        wrong += zox_getv(e, Scale1) != 2 * zox_getv(get_particle3_prefab(world, streamer), Scale1);
         wrong += !float3_equals(zox_getv(e, Gravity3D), ((float3) { 0, rise, 0 }));
         wrong += made_life < life * 0.7f || made_life > life || fabs(made_life - zox_getv(e, FadeOutTime)) > 1e-6;
     zox_each_end();
