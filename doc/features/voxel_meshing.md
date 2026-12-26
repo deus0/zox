@@ -222,6 +222,10 @@ drawn pixels, 187,523 in the centre) pass. Normal `perf_terrain` also passes wit
 opaque terrain is visibly intact. Host Vulkan passes the minimal oracle, 86 full mesh/reference checks, 13 UV checks,
 both LOD suites, `terrain_gpu_mesh`, `terrain_smoke` and `perf_terrain`.
 
+**Follow-up (2026-12-26):** half of the start scene's cube showed on a phone's Vulkan build. Models are meshed greedily by
+another emitter of the same shader (`greedy_emit`), which still stored its corners in a loop. It calls `greedy_vertex` a corner
+now. Not looked at on a phone yet.
+
 The large cyan water wall was a separate renderer bug, also reported on the Retroid Pocket Mini. The four-chunk
 `liquids_smoke` fixture reproduced it on host Vulkan and OpenGL, so it is not Adreno-specific. The GPU water buffers,
 indices, transforms and shader uniforms were all correct; skipping `chunk_gpu_transparent_render_system` did not remove

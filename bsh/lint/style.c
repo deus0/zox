@@ -1,15 +1,16 @@
-// Two rules read from the source (doc/engine/architecture.md), each problem counted per file against a baseline
+// Three rules read from the source (doc/engine/architecture.md), each problem counted per file against a baseline
 //  - ecs: a raw ecs_ name outside the flecs layer (src/_), zox_ wrappers are for that
 //  - globals: a variable outside a function, or a static one inside it. State is in ECS. Not counted: tests, const tables,
 //    module settings (set/) and prefabs (prefab_*)
+//  - shaders: a compute shader storing its vertices in a loop, phones lose them (check_shader_loops)
 //  - style <baseline> [--save] < files, a path a line (they are too many for a windows command line): fails for a file over its count, --save writes today's counts
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-typedef enum { check_ecs, check_globals, checks_count } Check;
-static const char* const check_names[checks_count] = { "ecs", "globals" };
+typedef enum { check_ecs, check_globals, check_shaders, checks_count } Check;
+static const char* const check_names[checks_count] = { "ecs", "globals", "shaders" };
 
 typedef struct {
     const char* path;
@@ -168,6 +169,36 @@ static void check_variables(File* file, const char* text) {
     }
 }
 
+// a compute shader's text (a quoted line each) that stores vertices[..] inside a loop of its own function: Adreno phones
+//  lose them (doc/modules/rendering.md, Compute shaders). A loop ends at a line indented no deeper than it
+static void check_shader_loops(File* file, const char* text) {
+    int loop = -1, line = 1;
+    for (const char* c = text; *c; line++) {
+        const char* end = strchr(c, '\n');
+        end = end ? end : c + strlen(c);
+        while (c < end && isspace((unsigned char) *c)) c++;
+        if (c < end && *c == '"') {
+            const char* code = ++c;
+            while (c < end && *c == ' ') c++;
+            const int indent = (int) (c - code);
+            if (loop >= 0 && indent <= loop && *c != '\\') {
+                loop = -1;
+            }
+            if (loop < 0 && (!strncmp(c, "for (", 5) || !strncmp(c, "while (", 7))) {
+                loop = indent;
+            }
+            const char* store = strstr(c, "vertices[");
+            const char* set = store && store < end ? strstr(store, "] = ") : NULL;
+            if (loop >= 0 && set && set < end && !is_word(store[-1])) {
+                problem(file, check_shaders, line, "vertices[", 9);
+            }
+        } else if (c < end) {
+            loop = -1;      // the text ended
+        }
+        c = *end ? end + 1 : end;
+    }
+}
+
 static char* read_text(const char* path) {
     FILE* in = fopen(path, "rb");
     if (!in) return NULL;
@@ -187,9 +218,10 @@ static int read_file(File* file) {
         if (i == check_ecs ? !strncmp(file->path, "src/_/", 6) : strstr(file->path, "/set/") || strstr(file->path, "/tst/")) continue;
         char* text = read_text(file->path);
         if (!text) return 0;
-        blank(text, i == check_globals);
+        if (i != check_shaders) blank(text, i == check_globals);    // a shader is its strings
         if (i == check_ecs) check_ecs_names(file, text);
-        else check_variables(file, text);
+        else if (i == check_globals) check_variables(file, text);
+        else check_shader_loops(file, text);
         free(text);
     }
     return 1;
@@ -259,7 +291,7 @@ int main(int argc, char** argv) {
     for (int i = 0; i < files_count; i++) free(files[i]);
     free(files);
     if (under) printf("[%d] files have fewer than their baseline: bash bsh/lint/style.sh --save\n", under);
-    printf("[tst] [lint_style] %s [%d] raw ecs names, [%d] globals, [%d] files over their baseline\n",
-        over ? "FAILED" : "PASSED", totals[check_ecs], totals[check_globals], over);
+    printf("[tst] [lint_style] %s [%d] raw ecs names, [%d] globals, [%d] vertices stored in a shader loop, [%d] files over their baseline\n",
+        over ? "FAILED" : "PASSED", totals[check_ecs], totals[check_globals], totals[check_shaders], over);
     return over != 0;
 }

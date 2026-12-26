@@ -116,6 +116,18 @@ The camera's view, one uniform block every 3D shader gets as it loads ([view.gls
 - Tests: sky/tst day_night (the sky's light through a day, paused), sky_day (screenshots at dawn, noon, dusk and
   midnight from a bare realm and camera), terrains underwater, the view tests (body_views, gpu_mesh_views, instance_views).
 
+## Compute shaders
+Rules for a shader that writes a mesh, i.e. [gpu_mesh.c](../../src/meshing/meshing3/fun/gpu_mesh.c)'s:
+
+- **Never store vertices in a loop over a face's corners.** The Adreno 750's compiler (Xiaomi 14, Vulkan) loses the places of
+  corners 1 to 3, so half of what's drawn is missing or bent. A function owns one corner, and is called four times by hand:
+  `emit_vertex` (blocks), `greedy_vertex` (models)
+- A PC, an emulator and Waydroid draw the bad shader right, so passing there says nothing about a phone: look at it on one
+- One shader has more than one emitter. A fault found in one is looked for in the others: the blocks' was fixed on 2026-12-06,
+  the models' kept its loop till 2026-12-26
+- `bash bsh/tst.sh lint_style` fails on a `vertices[..]` stored in a loop
+- How the fault was found: [voxel_meshing.md, Android bugs](../features/voxel_meshing.md#android-bugs)
+
 ## Notes
 
 - Particles, points and instanced meshes: [particles.md](particles.md).

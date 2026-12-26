@@ -16,6 +16,8 @@ Tests: [src/meshing/meshing3/tst/gpu_mesh.c](../../src/meshing/meshing3/tst/gpu_
 
 ## How it works
 
+Before changing the shader: [the rules for compute shaders](../modules/rendering.md#compute-shaders), a phone breaks what a PC draws right.
+
 1. **Grid** (`smooth_grid_fill`, the same one cpu smooth lighting fills): the chunk's voxels and lights at the meshed
    depth as bytes, `(2^depth + 2)³` of them, a voxel of border read from its 26 neighbours (`octree_fill_grid`). A
    node above the depth is its value for its whole cube, as `walk_octree` reads it, so meshing at a lower depth is a
