@@ -95,6 +95,38 @@ happen later in the same frame. Direct output writes change their fields in plac
 - **A just deleted entity still looks alive in the same code**: hide an element and reuse it (the search bar) rather
   than delete and relayout around it at once.
 
+### A system's order, its worker and its merge are three things
+
+Flecs runs a system on every worker at once, each on its share of the entities it matches. So one system being after another
+doesn't say the first is done. Three things decide what a system may read:
+
+- **Order**: `DependsOn` (`zox_phase_after`) says which a worker runs first. It makes no worker wait for another
+- **Worker**: between two merges an entity is the same worker's in every system that matches it. Those systems do its work in
+  order, with no merge ([when that holds](thread_safety.md#how-flecs-runs-systems-on-workers))
+- **Merge**: all workers stop, and what they wrote and queued is there for all. Only this makes another entity's data safe to
+  read (`zox_phase_barrier`, [where they are](thread_safety.md#barriers))
+
+The transforms show all three. `transform3_children_system` matches a tree's root and places all under it, so a hand is
+written by its body's worker, not by the one the hand itself would be given:
+
+```c
+// by each entity: the hand's worker writes its matrix while the body's worker may still be placing it. Needs a merge
+[in] Position3D, [in] Rotation3D, [out] TransformMatrix
+// by the tree's root, down its children as the placing goes: the same worker, after it. Needs only the order
+[in] Position3D, [in] Rotation3D, [none] !LocalPosition3D, [none] !LocalRotation3D
+```
+
+To save that merge the children system was tried writing the matrices as well (2026-12-26, not kept). It ran right, but it broke the
+design: one function knew of places, matrices and billboards, and as it took the merge out for everyone, whatever read a camera
+had to work out by itself where that was. A system of their own by the root gives matrices the same without either
+([the mistake](../howto/mistakes.md#two-systems-made-one-to-spare-a-merge-2026-12-27)).
+
+Asking in this order finds the simplest that is right:
+
+1. Does it read only what it matches, or what's under it? Match by the same entity as the system that wrote it: order is enough
+2. Does it read another entity's, as culling reads a camera's `TransformMatrix`? It goes after a merge
+3. Is that merge too dear? Measure it: one is about 0.01 ms. Never have each reader work the value out instead
+
 ### Code goes where it belongs
 
 - **A feature lives in the module that owns that kind of thing, with its tests there**: docking in `src/ui/docks`, the search bar

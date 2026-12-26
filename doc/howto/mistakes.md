@@ -1,5 +1,17 @@
 # Mistakes to avoid
 
+## Two systems made one to spare a merge, 2026-12-27
+
+To take out the merge between transforms and matrices, the system that places a tree was made to write its matrices too, and
+to turn billboards as it went. One merge less (~0.01 ms a frame, no fps), but one function now knew of places, matrices and
+cameras, each entity asked whether it has a matrix, and whatever else moves a transform would have had to go inside it or be
+drawn a frame late. Data that belongs to two systems was tied together.
+
+Keep a system to one job. Order comes of `DependsOn` (`zox_phase_after`). Between merges flecs gives an entity to the same
+thread in every system ([thread_safety.md](../engine/thread_safety.md)), so two systems need no merge when they go by the same
+entity: both by the tree's root, the second walking down as the first did. If they can't, the merge stays: measure what it
+costs before giving up a clean system for it.
+
 ## An icon given its own pixel size to solve a problem, 2026-12-25
 
 A villager's whole body came out small in its 32 pixel icon, so its texture was made bigger, as large as the body needed.
