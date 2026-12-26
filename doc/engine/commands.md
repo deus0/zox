@@ -136,6 +136,7 @@ Usually run through `bash bsh/tst.sh`, see [Onboarding](../howto/onboarding.md#7
 | `--maps-slice <x,z,x,z>` | `--maps` of a line through the land from the side, its chunks at full detail | towns |
 | `--maps-seed <n>` / `--maps-out <folder>` | `--maps`' seed (666, the same seed draws the same maps) and where it writes | towns |
 | `--portals-map <folder>` | which towns' portals lead to each other, as images, and quits (`bash bsh/tool.sh portals`, [tools.md](tools.md)); the seed is `zox_tst_seed` | [towns](../../src/towns/dbg/portals_map.c) |
+| `--export <file>` | writes picked entities with their children to files at set times, and quits ([how](../howto/export.md)) | [debug](../../src/debug/dbg/export.c) |
 | `--blocks <names>` | pictures of a realm's blocks and quits: a list of names, `all` or `items` (`bash bsh/tool.sh view_realm_blocks`, [tools.md](tools.md)) | [debug](../../src/debug/dbg/realm_blocks.c) |
 | `--blocks-realms <n>` / `--blocks-out <folder>` | `--blocks`' realms, seeds 1 to n, and where it writes | debug |
 | `--model-slices <seed>:<axes>:<names>:<folder>` | pictures of a realm's models cut into slices, and quits (`bash bsh/tool.sh model_slices`, [tools.md](tools.md)) | [models](../../src/models/dbg/slices.c) |

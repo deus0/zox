@@ -73,6 +73,8 @@ bash bsh/tool.sh play stop
 | `shot <file.bmp>` | a screenshot (the play tool asks for one after each batch) |
 | `target` | replies with the element under the mouse, its layer and parent, the mouse's lock; in XR the right hand's ray's too, and each hand's voxel ray and trigger (held, its device, disabled), the character's triggers and reach; then each game ray (left, right, and the head's while no hands are tracked): the block's name, position and distance, the character's name and kind, or nothing |
 | `near <word> [radius]` | the 5 closest blocks (door, bed) or characters (villager, slime, quest giver, a name or an entity number) within radius blocks (8): `yaw` from the body's facing (`aim` with the head at 0 0), `heading` in the head's room (`head <heading> <pitch>` looks at it), `pitch`, distance |
+| `move x y z` | the character put that many blocks away at once, so chunks stream in |
+| `export <from> <parts> <file>` | entities and their children written to a file ([export.md](export.md)) |
 | `goto <word> [radius]` / `goto off` | the character walks itself to the nearest match (`near`'s), a moving one followed, a step hopped, till within a block and a half and facing it (in XR the body, the view following); replies `goto: reached ...`, or `goto: stuck at ...` (4s without half a block, 40s at most); no pathing yet |
 | `setting <name> <value>` | an app setting by its name, as the options set it: `setting Camera Outlines 0`, `setting Tonemap 2` (a slider's step); replies `set` or `no such setting` |
 | `pad <button> [frames]` | a gamepad button held (3 frames): a b x y select guide start ls rs lb rb up down left right lt rt; in XR the controllers' (A, B, Y, menu as start, grips lb rb, triggers lt rt) |

@@ -47,6 +47,12 @@ static byte nodegraph_plain_data(const ecs_type_info_t* info) {
     return !info->hooks.ctor && !info->hooks.copy && !info->hooks.dtor;
 }
 
+// a component by its id whose bytes are all of it, no pointers
+byte component_plain_data(ecs* world, entity id) {
+    const ecs_type_info_t* info = ecs_get_type_info(world, id);
+    return info && nodegraph_plain_data(info);
+}
+
 static byte nodegraph_transient_id(entity id) {
     return id == zox_id(GraphStack) || id == zox_id(Generating) || id == zox_id(Dirty) ||
         id == zox_id(Begin) || id == zox_id(End) || id == zox_id(Exit) || id == zox_id(NodeStart) ||
@@ -80,11 +86,11 @@ entity clone_nodegraph_for_preview(ecs* world, entity graph, entity holder) {
             if (ecs_id_is_pair(id) || id == ecs_id(EcsParent) || id == EcsPrefab || nodegraph_transient_id(id)) {
                 continue;
             }
-            const ecs_type_info_t* info = ecs_get_type_info(world, id);
-            if (!info || !info->size) {
+            const uint size = zox_component_size(world, id);
+            if (!size) {
                 ecs_add_id(world, copy, id);
-            } else if (nodegraph_plain_data(info)) {
-                ecs_set_id(world, copy, id, info->size, ecs_get_id(world, source, id));
+            } else if (component_plain_data(world, id)) {
+                ecs_set_id(world, copy, id, size, ecs_get_id(world, source, id));
             } else {
                 zox_logw("[clone_nodegraph_for_preview] [%s] isn't plain data, not in the preview", ecs_get_name(world, id));
             }

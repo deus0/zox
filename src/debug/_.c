@@ -2,9 +2,9 @@
 // TODO: Remove this module, just use module dbg folders
 #include "com/_.c"
 #include "fun/_.c"
+#include "dbg/_.c"
 #include "ins/_.c"
 #include "sys/_.c"
-#include "dbg/_.c"
 #ifdef zox_tests
 #include "ins/visual_tests_tst.c"
 #include "ins/gizmos_tst.c"
@@ -12,6 +12,7 @@
 #include "ins/map_markers_tst.c"
 #include "ins/control_tst.c"
 #include "ins/name_labels_tst.c"
+#include "dbg/export_tst.c"
 #include "tol/_.c"
 #endif
 
@@ -30,6 +31,8 @@ static void process_launch_debug(iter* it) {
             zox_camera_gizmos = 1;
         } else if (!strcmp(argv[1], "--control") && argv[2][0]) {
             control_pipe_open(world, argv[2]);
+        } else if (!strcmp(argv[1], "--export") && argv[2][0]) {
+            entity_export_launch(world, argv[2]);
         }
         realm_blocks_view_argument(world, argv[1], argv[2]);
     }
@@ -51,6 +54,7 @@ void import_debug(ecs* world) {
         [in] raycasts.RaycastNormal
     );
     spawn_realm_blocks_view(world);
+    register_entity_export(world);
     zoxd_systems_light3_debug(world);
     zox_systems_tunks_debug(world);
     initialize_amd();
@@ -60,6 +64,8 @@ void import_debug(ecs* world) {
     register_debug_commands(world);
     register_control_pipe(world);
 #ifdef zox_tests
+    zox_tst_add("entity_export", zox_tst_maths_ready, zox_tst_export_check, 10);
+    zox_tst_set_setup("entity_export", NULL, 1);
     zox_tols_debug(world);
 #ifndef zox_module_universe
     zox_tst_add("visual_tests", zox_tst_visual_tests_ready, zox_tst_ui_fixture_check, 30);

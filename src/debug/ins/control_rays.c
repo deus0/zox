@@ -31,10 +31,10 @@ static const char* control_block_name(ecs* world, entity block) {
     return zox_valid(block) && zox_has(block, ZoxName) ? zox_get(block, ZoxName)->value : "";
 }
 
-// a word in a name, its case ignored
+// a word in a name, its case ignored; a release build's entities can have no name
 static byte control_name_has(const char* name, const char* word) {
     const size_t length = strlen(word);
-    for (const char* p = name; length && *p; p++) {
+    for (const char* p = name; length && p && *p; p++) {
         size_t i = 0;
         while (i < length && p[i] && tolower((unsigned char) p[i]) == tolower((unsigned char) word[i])) {
             i++;

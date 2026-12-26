@@ -17,7 +17,9 @@
 //    name or entity number; town: a town's middle, house: a home's), each's yaw from the body's facing, heading (the
 //    head's room: head heading pitch), pitch, distance | goto <the same> [radius]: the character walks itself to the
 //    nearest (control_goto.c) | goto off
+//  - move x y z: the character put that many blocks away at once, i.e. to make chunks stream in
 //  - profile <name>: the profiler started, its raw data into tst/profile/<name>/ | profile end | profile log: its report
+//  - export <from> <parts> <file>: entities and their children written to a file for a tool (dbg/export.c)
 //  - load <file>: modules' new builds, a library's path a line, taken in together (src/reload) | test <name> <file>: a test
 //    run in a copy of the program, its output there, the reply that and its process (bsh/devops/open_program.sh sends both)
 //  - its mouse and keyboard are the pipe's from then on (zox_mouse_fake, zox_keyboard_fake)
@@ -218,12 +220,18 @@ static void control_aim_ui(ecs* world, byte hand) {
 }
 
 // the element under the player's mouse, and in XR what the right hand's ray selected, its canvas, the navigator on or off
-static void control_target(ecs* world, entity player) {
+// what's under a player's mouse, 0 nothing
+static entity control_mouse_target(ecs* world, entity player) {
     const entity mouse = zox_get_child_by_id(world, player, zox_id(Mouse));
     const entity pointer = mouse ? zox_get_child_by_id(world, mouse, zox_id(ZevicePointer)) : 0;
+    return pointer && zox_has(pointer, Target) ? zox_getv(pointer, Target) : 0;
+}
+
+static void control_target(ecs* world, entity player) {
+    const entity mouse = zox_get_child_by_id(world, player, zox_id(Mouse));
     char after[96];
     snprintf(after, sizeof(after), ", mouse lock %i", mouse ? zox_getv(mouse, MouseLock) : -1);
-    control_target_reply(world, "target", pointer && zox_has(pointer, Target) ? zox_getv(pointer, Target) : 0, after);
+    control_target_reply(world, "target", control_mouse_target(world, player), after);
     const entity hand = xr_controllers[xr_hand_right];
     if (zox_valid(hand)) {
         const entity ray = zox_get_child_by_id(world, hand, zox_id(ZevicePointer));
@@ -420,6 +428,12 @@ static void control_run(ecs* world, entity e, char* line) {
         snprintf(control_pipe.shot, sizeof(control_pipe.shot), "%s", rest);
     } else if (!strcmp(verb, "target")) {
         control_target(world, player);
+    } else if (!strcmp(verb, "export")) {
+        char from[64] = "", parts[256] = "", file[256] = "", said[512] = "[export] expected <from> <parts> <file>";
+        if (sscanf(rest, "%63s %255s %255[^\n]", from, parts, file) == 3) {
+            export_entities(world, control_mouse_target(world, player), from, parts, file, said, sizeof(said));
+        }
+        control_reply(said);
     } else if (!strcmp(verb, "near")) {
         char found[1100] = "";
         control_near(world, player, rest, found, sizeof(found));
@@ -428,6 +442,16 @@ static void control_run(ecs* world, entity e, char* line) {
         char said[200] = "";
         control_goto(world, player, rest, said, sizeof(said));
         control_reply(said);
+    } else if (!strcmp(verb, "move")) {
+        const entity character = zox_valid(player) ? zox_get_link(world, player, CharacterLink) : 0;
+        float3 blocks;
+        if (sscanf(rest, "%f %f %f", &blocks.x, &blocks.y, &blocks.z) == 3 && zox_valid(character) && zox_valid(local_terrain)) {
+            const float3 off = float3_scale(blocks, zox_getv(local_terrain, BlockScale));
+            const float3 at = float3_add(zox_getv(character, Position3D), off);
+            place_character(world, character, at);
+        } else {
+            control_reply("move x y z (blocks), a character in a world");
+        }
     } else if (!strcmp(verb, "setting")) {
         control_setting(world, rest);
 #ifdef zox_reload

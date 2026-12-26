@@ -5,6 +5,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-27
+- 2026-12-27 [tools] `bash bsh/tool.sh mesh_faces` checks every chunk face a world really draws, and `--export` writes any entities you pick to a file ([how](../howto/export.md))
 - 2026-12-27 [tests] a run of all tests ends with those over 5 seconds, and over 10 (bsh/tests/all.sh)
 - 2026-12-27 [engine] a changed inline function, `#define` or constant of a module reaches every other that uses it in the running program ([how](../engine/modules.md#loaded-again-while-it-runs), test library_inlines)
 - 2026-12-27 [engine] `bash bsh/reload.sh` takes whatever changed into the program open here and `bash bsh/tst.sh <test>` runs in that when it can, half a second with nothing changed, any number of callers at once, one program a game ([how to](../engine/tools.md#bshreloadsh-a-program-kept-open))

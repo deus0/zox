@@ -527,6 +527,15 @@ Use it to look for hollows, gaps and thin walls that can't be seen from outside.
 - Written from the voxels, nothing's drawn on the gpu: the game's `--model-slices`
   ([src/models/dbg](../../src/models/dbg/slices.c), test model_slices)
 
+## mesh_faces: is every chunk face there
+
+```bash
+bash bsh/tool.sh mesh_faces --seed 6 --move
+```
+
+Missing, hidden and turned faces of a world as it's really drawn, by chunk: [howto/export.md](../howto/export.md), which also
+has `--export` for writing any entities you pick to a file.
+
 ## view_smash: smashable blocks being broken
 
 ```bash

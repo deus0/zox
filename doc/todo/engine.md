@@ -152,6 +152,7 @@ Design and examples are in [Engine arguments and terminal commands](../engine/ar
 - 2D rendering tests
 
 ## Gizmos, Debug and Tools
+- `--export` as an .obj for Blender, its uvs and colours too, when it is needed ([export](../howto/export.md))
 - A skeletons gizmo in the "gizmos" ui: toggle the bones, their transparency, a face view to debug the meshes; F6
   toggles the bone debugs
 - A mode showing block ids in item tooltips
