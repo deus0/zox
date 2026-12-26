@@ -16,7 +16,9 @@ void post_voxel_node_dirty_system(iter* it) {
     zox_sys_world();
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_remove(e, VoxelNodePostDirty);
+        if (!zox_has(e, VoxelNodeDirty)) {      // edited again this frame: marked again as this is cleared, it stays
+            zox_remove(e, VoxelNodePostDirty);
+        }
         zox_add(e, ChunkUpdate);
     }
     zox_sys_on_end();
@@ -28,7 +30,9 @@ void voxel_node_update_system(iter* it) {
     zox_sys_world();
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_remove(e, ChunkUpdate);
+        if (!zox_has(e, VoxelNodePostDirty)) {
+            zox_remove(e, ChunkUpdate);
+        }
     }
     zox_sys_on_end();
 } zoxd_system(voxel_node_update_system);
