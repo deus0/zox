@@ -13,12 +13,28 @@ entity 2
 parent 0
 name colors
 add nodes.Node
-set colorz.Color ae795eff
 add models.ModelColorsNode
-set models.NodeColors 01
 is prefab_node_model
-link nodes.NodeLink 3
+link nodes.NodeLink 6
 entity 3
+parent 2
+name Color
+add nodes.NodeInput
+add nodes.PinColor
+set core.ColorValue ae795eff
+entity 4
+parent 2
+name count
+add nodes.NodeInput
+add nodes.PinCount
+set core.ByteValue 01
+entity 5
+parent 2
+name complement
+add nodes.NodeInput
+add nodes.PinA
+set core.ByteValue 00
+entity 6
 parent 2
 name fill
 set shapes3.Shape3Position 080907
@@ -27,17 +43,22 @@ add shapes3.Shape3
 add nodes.Node
 set chunks.NodeDepth 05
 add models.ModelFillNode
-set models.NodeVoxel 01
 is prefab_node_model
-link nodes.NodeLink 5
-entity 4
-parent 3
+link nodes.NodeLink 9
+entity 7
+parent 6
 name Shape
 add nodes.NodeInput
 add nodes.PinShape
-link core.ValueLink 3
-entity 5
-parent 3
+link core.ValueLink 6
+entity 8
+parent 6
+name voxel
+add nodes.NodeInput
+add nodes.PinA
+set core.ByteValue 01
+entity 9
+parent 6
 name fill
 set shapes3.Shape3Position 080608
 set shapes3.Shape3Size 09060b
@@ -45,17 +66,22 @@ add shapes3.Shape3
 add nodes.Node
 set chunks.NodeDepth 05
 add models.ModelFillNode
-set models.NodeVoxel 01
 is prefab_node_model
-link nodes.NodeLink 7
-entity 6
-parent 5
+link nodes.NodeLink 12
+entity 10
+parent 9
 name Shape
 add nodes.NodeInput
 add nodes.PinShape
-link core.ValueLink 5
-entity 7
-parent 5
+link core.ValueLink 9
+entity 11
+parent 9
+name voxel
+add nodes.NodeInput
+add nodes.PinA
+set core.ByteValue 01
+entity 12
+parent 9
 name fill
 set shapes3.Shape3Position 080007
 set shapes3.Shape3Size 050a05
@@ -63,52 +89,8 @@ add shapes3.Shape3
 add nodes.Node
 set chunks.NodeDepth 05
 add models.ModelFillNode
-set models.NodeVoxel 01
 is prefab_node_model
-link nodes.NodeLink 9
-entity 8
-parent 7
-name Shape
-add nodes.NodeInput
-add nodes.PinShape
-link core.ValueLink 7
-entity 9
-parent 7
-name colors
-add nodes.Node
-set colorz.Color 1e1e1eff
-add models.ModelColorsNode
-set models.NodeColors 01
-is prefab_node_model
-link nodes.NodeLink 10
-entity 10
-parent 9
-name paint
-set shapes3.Shape3Position 050908
-set shapes3.Shape3Size 020208
-add shapes3.Shape3
-add nodes.Node
-add models.ModelPaintNode
-set models.NodeVoxel 02
-is prefab_node_model
-link nodes.NodeLink 12
-entity 11
-parent 10
-name Shape
-add nodes.NodeInput
-add nodes.PinShape
-link core.ValueLink 10
-entity 12
-parent 10
-name paint
-set shapes3.Shape3Position 090908
-set shapes3.Shape3Size 020208
-add shapes3.Shape3
-add nodes.Node
-add models.ModelPaintNode
-set models.NodeVoxel 02
-is prefab_node_model
-link nodes.NodeLink 14
+link nodes.NodeLink 15
 entity 13
 parent 12
 name Shape
@@ -117,6 +99,81 @@ add nodes.PinShape
 link core.ValueLink 12
 entity 14
 parent 12
+name voxel
+add nodes.NodeInput
+add nodes.PinA
+set core.ByteValue 01
+entity 15
+parent 12
+name colors
+add nodes.Node
+add models.ModelColorsNode
+is prefab_node_model
+link nodes.NodeLink 19
+entity 16
+parent 15
+name Color
+add nodes.NodeInput
+add nodes.PinColor
+set core.ColorValue 1e1e1eff
+entity 17
+parent 15
+name count
+add nodes.NodeInput
+add nodes.PinCount
+set core.ByteValue 01
+entity 18
+parent 15
+name complement
+add nodes.NodeInput
+add nodes.PinA
+set core.ByteValue 00
+entity 19
+parent 15
+name paint
+set shapes3.Shape3Position 050908
+set shapes3.Shape3Size 020208
+add shapes3.Shape3
+add nodes.Node
+add models.ModelPaintNode
+is prefab_node_model
+link nodes.NodeLink 22
+entity 20
+parent 19
+name Shape
+add nodes.NodeInput
+add nodes.PinShape
+link core.ValueLink 19
+entity 21
+parent 19
+name voxel
+add nodes.NodeInput
+add nodes.PinA
+set core.ByteValue 02
+entity 22
+parent 19
+name paint
+set shapes3.Shape3Position 090908
+set shapes3.Shape3Size 020208
+add shapes3.Shape3
+add nodes.Node
+add models.ModelPaintNode
+is prefab_node_model
+link nodes.NodeLink 25
+entity 23
+parent 22
+name Shape
+add nodes.NodeInput
+add nodes.PinShape
+link core.ValueLink 22
+entity 24
+parent 22
+name voxel
+add nodes.NodeInput
+add nodes.PinA
+set core.ByteValue 02
+entity 25
+parent 22
 name end
 add nodes.Node
 add models.ModelEndNode

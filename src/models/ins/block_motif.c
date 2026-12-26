@@ -27,13 +27,12 @@ BlockMotif block_motif(const BlockMotifs* kind, byte motif, lint seed, byte* glo
 entity spawn_model_motif_colored(ecs* world, const char* name, entity parent, lint seed, color fill, color second, color third,
     BlockMotif motif, byte glow)
 {
-    entity nodes[3];
-    const entity kinds[] = { zox_id(ModelMotifNode), zox_id(ModelOutlineNode), zox_id(ModelEndNode) };
-    const entity graph = block_graph(world, "block motif", kinds, 3, nodes);
-    zox_setv(nodes[0], NodeMotif, motif);
-    if (glow) {
-        zox_setv(nodes[0], NodeGlow, glow);
-    }
+    entity last = 0;
+    const entity first = block_graph_node_set(world, &last, zox_id(ModelMotifNode), (byte3) { glow });
+    zox_setv(first, NodeMotif, motif);
+    block_graph_node(world, &last, zox_id(ModelOutlineNode));
+    block_graph_node(world, &last, zox_id(ModelEndNode));
+    const entity graph = spawn_model_graph(world, 0, "block motif", first);
     const entity model = spawn_model_soil(world, name, parent, seed, fill, 0, graph);
     zox_set_parent_non_fragment(world, graph, model);
     if (motif.second) {

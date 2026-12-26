@@ -1,4 +1,4 @@
-// a rune node: a seeded rune lit on each face's middle, its NodeVoxel painted on the first solid voxel in from the
+// a rune node: a seeded rune lit on each face's middle, its "voxel" painted on the first solid voxel in from the
 //  face (through a window, onto the core), only on the frames shown while its block is on (ModelActive)
 //  - a 5 x 5 glyph from the model's Seed (each realm its own): a spine down its middle, an arm, a short arm, a
 //    diagonal or nothing off each row, mirrored left to right (rune like), each cell rune_cell sixteenths of the box
@@ -26,7 +26,7 @@ static inline void rune_glyph(uint seed, byte glyph[rune_size][rune_size]) {
     }
 }
 
-void model_rune_step(ecs* world, entity node, entity model) {
+void model_rune_step(ecs* world, const StackRun* s, entity model) {
     if (!zox_has(model, ModelActive) || !zox_has(model, VoxelNode) || !zox_has(model, NodeDepth)) {
         return;
     }
@@ -34,7 +34,7 @@ void model_rune_step(ecs* world, entity node, entity model) {
     const int length = octree_size(depth);
     const int cell = int_max(1, length * rune_cell / 16);
     const int start = length / 2 - rune_size * cell / 2;
-    const byte voxel = zox_getv(node, NodeVoxel);
+    const byte voxel = model_byte_input(s, zox_id(PinA));
     byte glyph[rune_size][rune_size];
     rune_glyph(seed_rand((uint) zox_getv(model, Seed) + 9311), glyph);
     spinlock* lock = zox_octree_lock(world, model);

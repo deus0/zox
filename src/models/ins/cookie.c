@@ -11,14 +11,9 @@ entity spawn_model_nodegraph_cookie(
     // Set random cookie size
     float3 size_min = float3_scale((float3) { 0.55f, 0.55f, 0.18f }, small_model_ratio);
     float3 size_max = float3_scale((float3) { 0.95f, 0.95f, 0.32f }, small_model_ratio);
-    entity root_node = spawn_node_model_size(
-        world,
-        size_min,
-        size_max);
-    zox_add(root_node, SameXY);
+    entity root_node = spawn_node_model_size_same(world, size_min, size_max, 0, 1);
     // dough: two shades of its colour (crumbs the second)
-    entity dough_color = spawn_node_model_colors_seed(world, 2);
-    zox_setv(dough_color, Color, dough);
+    entity dough_color = spawn_node_model_colors(world, dough, 2);
     new_link_single_node(world, root_node, dough_color);
     // Cookie body
     entity cookie_fill = spawn_node_model_at(
@@ -34,8 +29,7 @@ entity spawn_model_nodegraph_cookie(
         (byte3) { size.x * 13 / 16, size.y * 13 / 16, center.z }, (byte3) { size.x / 3, size.y / 3, size.z }, 0);
     new_link_single_node(world, cookie_fill, bite);
     // chips: two shades of theirs
-    entity chocolate_color = spawn_node_model_colors_seed(world, 2);
-    zox_setv(chocolate_color, Color, chips);
+    entity chocolate_color = spawn_node_model_colors(world, chips, 2);
     new_link_single_node(
         world,
         bite,

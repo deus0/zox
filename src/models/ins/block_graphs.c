@@ -27,105 +27,136 @@ entity block_graph_stone = 0;
 entity block_graph_leaves = 0;
 entity block_graph_ore = 0;
 
-entity block_graph_node(ecs* world, entity* last, entity kind) {
+// a node of kind after last, no input pins yet
+static entity block_graph_add(ecs* world, entity* last, entity kind) {
     const entity e = spawn_node_model(world, prefab_node_model, kind);
     if (*last) {
         new_link_single_node(world, *last, e);
     }
     *last = e;
-    // its end: the vox's ChunkSize its cube (EndCubeSize), its mesh centred on its block, not on its voxels' bounds
-    //  (grass, flowers and debris floated over their block's bottom)
-    if (kind == zox_id(ModelEndNode)) {
-        zox_add(e, EndCubeSize);
+    return e;
+}
+
+// a palette colour: the vox's Color times brightness, or that one's complement
+static void block_graph_tint_of(ecs* world, entity* last, float brightness, byte complement) {
+    const entity e = block_graph_add(world, last, zox_id(ModelTintNode));
+    spawn_node_model_input(world, e, zox_id(PinA), "brightness", zox_id(FloatValue), &brightness);
+    spawn_node_model_input_byte(world, e, zox_id(PinB), "complement", complement);
+    spawn_node_model_input_byte(world, e, zox_id(PinC), "glow", 0);
+}
+
+void block_graph_tint(ecs* world, entity* last, float brightness) {
+    block_graph_tint_of(world, last, brightness, 0);
+}
+
+// a node of kind after last, settings its inputs' (PinA to PinC, those its kind has)
+//  - shades sorted: darkest first, the nodes after shade lighter and darker along it
+//  - veins 0: more as their vox is rarer
+entity block_graph_node_set(ecs* world, entity* last, entity kind, byte3 settings) {
+    const struct { entity kind; const char* names[3]; } kinds[] = {
+        { zox_id(ModelShadesNode), { "sorted", "secondary", "glow" } },
+        { zox_id(ModelRampNode), { "steps" } },
+        { zox_id(ModelVoronoiNode), { "regions" } },
+        { zox_id(ModelPebblesNode), { "count", "secondary" } },
+        { zox_id(ModelRootsNode), { "count" } },
+        { zox_id(ModelVeinsNode), { "count" } },
+        { zox_id(ModelMotifNode), { "glow" } },
+        { zox_id(ModelEndNode), { "cube" } } };
+    const entity roles[] = { zox_id(PinA), zox_id(PinB), zox_id(PinC) };
+    const byte values[] = { settings.x, settings.y, settings.z };
+    const entity e = block_graph_add(world, last, kind);
+    for (byte i = 0; i < sizeof(kinds) / sizeof(*kinds); i++) {
+        for (byte j = 0; kinds[i].kind == kind && j < 3 && kinds[i].names[j]; j++) {
+            spawn_node_model_input_byte(world, e, roles[j], kinds[i].names[j], values[j]);
+        }
     }
     return e;
 }
 
-// a graph of nodes of kinds, one after another; nodes, if given, gets them: their settings (Count, ShadeSorted)
-static entity block_graph(ecs* world, const char* name, const entity* kinds, byte count, entity* nodes) {
+// as above, its settings 0, but an end: the vox's ChunkSize its cube, its mesh centred on its block, not on its
+//  voxels' bounds (grass, flowers and debris floated over their block's bottom)
+entity block_graph_node(ecs* world, entity* last, entity kind) {
+    if (kind == zox_id(ModelTintNode)) {
+        block_graph_tint(world, last, 1);
+        return *last;
+    }
+    return block_graph_node_set(world, last, kind, (byte3) { kind == zox_id(ModelEndNode) });
+}
+
+typedef struct {
+    entity kind;
+    byte3 settings; // block_graph_node_set's
+} BlockGraphNode;
+
+// a graph of nodes, one after another, then its end
+static entity block_graph(ecs* world, const char* name, const BlockGraphNode* nodes, byte count) {
     entity last = 0, first = 0;
     for (byte i = 0; i < count; i++) {
-        const entity e = block_graph_node(world, &last, kinds[i]);
+        const entity e = block_graph_node_set(world, &last, nodes[i].kind, nodes[i].settings);
         first = first ? first : e;
-        if (nodes) {
-            nodes[i] = e;
-        }
-        if (kinds[i] == zox_id(ModelShadesNode)) {
-            zox_add(e, ShadeSorted);   // darkest first: the nodes after shade lighter and darker along it
-        }
     }
+    block_graph_node(world, &last, zox_id(ModelEndNode));
     return spawn_model_graph(world, 0, name, first);
 }
 
-// dirt (VRegions 0: no voronoi): layered, pebbles and roots in it, lit from above
+// dirt: cracked into regions, layered, pebbles and roots in it, lit from above
 entity spawn_block_graph_soil(ecs* world) {
-    entity nodes[10];
-    const entity kinds[] = { zox_id(ModelShadesNode), zox_id(ModelVoronoiNode), zox_id(ModelNoiseNode),
-        zox_id(ModelStrataNode), zox_id(ModelPebblesNode), zox_id(ModelRootsNode), zox_id(ModelGrainNode),
-        zox_id(ModelSunNode), zox_id(ModelOutlineNode), zox_id(ModelEndNode) };
-    const entity graph = block_graph(world, "block soil", kinds, sizeof(kinds) / sizeof(entity), nodes);
-    zox_setv(nodes[4], Count, 10);
-    return graph;
+    const BlockGraphNode nodes[] = { { zox_id(ModelShadesNode), { 1 } }, { zox_id(ModelVoronoiNode), { 16 } },
+        { zox_id(ModelNoiseNode) }, { zox_id(ModelStrataNode) }, { zox_id(ModelPebblesNode), { 10 } },
+        { zox_id(ModelRootsNode), { 3 } }, { zox_id(ModelGrainNode) }, { zox_id(ModelSunNode) },
+        { zox_id(ModelOutlineNode) } };
+    return block_graph(world, "block soil", nodes, sizeof(nodes) / sizeof(*nodes));
 }
 
-// stone (VRegions: cracked into regions), layered, lit from above
+// stone: cracked into more regions, layered, lit from above
 entity spawn_block_graph_stone(ecs* world) {
-    const entity kinds[] = { zox_id(ModelShadesNode), zox_id(ModelVoronoiNode), zox_id(ModelNoiseNode),
-        zox_id(ModelStrataNode), zox_id(ModelGrainNode), zox_id(ModelSunNode), zox_id(ModelOutlineNode),
-        zox_id(ModelEndNode) };
-    return block_graph(world, "block stone", kinds, sizeof(kinds) / sizeof(entity), 0);
+    const BlockGraphNode nodes[] = { { zox_id(ModelShadesNode), { 1 } }, { zox_id(ModelVoronoiNode), { 80 } },
+        { zox_id(ModelNoiseNode) }, { zox_id(ModelStrataNode) }, { zox_id(ModelGrainNode) }, { zox_id(ModelSunNode) },
+        { zox_id(ModelOutlineNode) } };
+    return block_graph(world, "block stone", nodes, sizeof(nodes) / sizeof(*nodes));
 }
 
-// an ore: stone, then the ore's shades (SecondaryColor) in veins through it, more and glinting as it's rarer (its
-//  vox's rarity tag)
+// an ore: stone, then the ore's shades (SecondaryColor) in veins through it, glowing a little, more and
+//  glinting as it's rarer (its vox's rarity tag)
 entity spawn_block_graph_ore(ecs* world) {
-    entity nodes[10];
-    const entity kinds[] = { zox_id(ModelShadesNode), zox_id(ModelVoronoiNode), zox_id(ModelNoiseNode),
-        zox_id(ModelStrataNode), zox_id(ModelGrainNode), zox_id(ModelSunNode), zox_id(ModelShadesNode),
-        zox_id(ModelVeinsNode), zox_id(ModelOutlineNode), zox_id(ModelEndNode) };
-    const entity graph = block_graph(world, "block ore", kinds, sizeof(kinds) / sizeof(entity), nodes);
-    zox_add(nodes[6], ShadeSecondary);
-    zox_setv(nodes[6], NodeGlow, 50);   // the veins glow a little, more as they're rarer
-    return graph;
+    const BlockGraphNode nodes[] = { { zox_id(ModelShadesNode), { 1 } }, { zox_id(ModelVoronoiNode), { 80 } },
+        { zox_id(ModelNoiseNode) }, { zox_id(ModelStrataNode) }, { zox_id(ModelGrainNode) }, { zox_id(ModelSunNode) },
+        { zox_id(ModelShadesNode), { 1, 1, 50 } }, { zox_id(ModelVeinsNode) }, { zox_id(ModelOutlineNode) } };
+    return block_graph(world, "block ore", nodes, sizeof(nodes) / sizeof(*nodes));
 }
 
-// leaves: clumps (VRegions), gaps eaten into the sides, lit from above
+// leaves (its voronoi's "regions" 0: no clumps), gaps eaten into the sides, lit from above
 entity spawn_block_graph_leaves(ecs* world) {
-    const entity kinds[] = { zox_id(ModelShadesNode), zox_id(ModelVoronoiNode), zox_id(ModelNoiseNode),
-        zox_id(ModelErodeNode), zox_id(ModelGrainNode), zox_id(ModelSunNode), zox_id(ModelOutlineNode),
-        zox_id(ModelEndNode) };
-    return block_graph(world, "block leaves", kinds, sizeof(kinds) / sizeof(entity), 0);
+    const BlockGraphNode nodes[] = { { zox_id(ModelShadesNode), { 1 } }, { zox_id(ModelVoronoiNode) },
+        { zox_id(ModelNoiseNode) }, { zox_id(ModelErodeNode) }, { zox_id(ModelGrainNode) }, { zox_id(ModelSunNode) },
+        { zox_id(ModelOutlineNode) } };
+    return block_graph(world, "block leaves", nodes, sizeof(nodes) / sizeof(*nodes));
 }
 
 // a crumbling block: layered, eaten into its sides
 entity spawn_block_graph_noisey(ecs* world) {
-    const entity kinds[] = { zox_id(ModelShadesNode), zox_id(ModelNoiseNode), zox_id(ModelStrataNode),
-        zox_id(ModelErodeNode), zox_id(ModelSunNode), zox_id(ModelOutlineNode), zox_id(ModelEndNode) };
-    return block_graph(world, "block noisey", kinds, sizeof(kinds) / sizeof(entity), 0);
+    const BlockGraphNode nodes[] = { { zox_id(ModelShadesNode), { 1 } }, { zox_id(ModelNoiseNode) },
+        { zox_id(ModelStrataNode) }, { zox_id(ModelErodeNode) }, { zox_id(ModelSunNode) },
+        { zox_id(ModelOutlineNode) } };
+    return block_graph(world, "block noisey", nodes, sizeof(nodes) / sizeof(*nodes));
 }
 
 // a ramp's waves, grain, a few darker stones, lit from above
 entity spawn_block_graph_sand(ecs* world) {
-    entity nodes[7];
-    const entity kinds[] = { zox_id(ModelRampNode), zox_id(ModelFieldNode), zox_id(ModelGrainNode),
-        zox_id(ModelPebblesNode), zox_id(ModelSunNode), zox_id(ModelOutlineNode), zox_id(ModelEndNode) };
-    const entity graph = block_graph(world, "block sand", kinds, sizeof(kinds) / sizeof(entity), nodes);
-    zox_setv(nodes[3], Count, 2);
-    return graph;
+    const BlockGraphNode nodes[] = { { zox_id(ModelRampNode), { 10 } }, { zox_id(ModelFieldNode) },
+        { zox_id(ModelGrainNode) }, { zox_id(ModelPebblesNode), { 2 } }, { zox_id(ModelSunNode) },
+        { zox_id(ModelOutlineNode) } };
+    return block_graph(world, "block sand", nodes, sizeof(nodes) / sizeof(*nodes));
 }
 
-// soil (SecondaryColor) as dirt, then a grass band over it lit from above, a dark seam between
+// soil (SecondaryColor) as dirt, its stones of its colour, then a grass band over it lit from above, a dark seam between
 entity spawn_block_graph_blended(ecs* world) {
-    entity nodes[13];
-    const entity kinds[] = { zox_id(ModelShadesNode), zox_id(ModelVoronoiNode), zox_id(ModelNoiseNode),
-        zox_id(ModelStrataNode), zox_id(ModelPebblesNode), zox_id(ModelRootsNode), zox_id(ModelShadesNode),
-        zox_id(ModelLayerNode), zox_id(ModelGrainNode), zox_id(ModelSunNode), zox_id(ModelBorderNode),
-        zox_id(ModelOutlineNode), zox_id(ModelEndNode) };
-    const entity graph = block_graph(world, "block blended", kinds, sizeof(kinds) / sizeof(entity), nodes);
-    zox_add(nodes[0], ShadeSecondary);
-    zox_add(nodes[4], ShadeSecondary);     // its stones from the soil's colour
-    zox_setv(nodes[4], Count, 3);
-    return graph;
+    const BlockGraphNode nodes[] = { { zox_id(ModelShadesNode), { 1, 1 } }, { zox_id(ModelVoronoiNode) },
+        { zox_id(ModelNoiseNode) }, { zox_id(ModelStrataNode) }, { zox_id(ModelPebblesNode), { 3, 1 } },
+        { zox_id(ModelRootsNode), { 3 } }, { zox_id(ModelShadesNode), { 1 } }, { zox_id(ModelLayerNode) },
+        { zox_id(ModelGrainNode) }, { zox_id(ModelSunNode) }, { zox_id(ModelBorderNode) },
+        { zox_id(ModelOutlineNode) } };
+    return block_graph(world, "block blended", nodes, sizeof(nodes) / sizeof(*nodes));
 }
 
 // shades, the dark its mortar colour (SecondaryColor), staggered cells (CellGrid), outline
@@ -142,9 +173,9 @@ entity spawn_block_graph_bricks(ecs* world) {
 
 // shades, growth rings (its ends), bark (its 4 sides), outline
 entity spawn_block_graph_wood(ecs* world) {
-    const entity kinds[] = { zox_id(ModelShadesNode), zox_id(ModelGrowthRingsNode), zox_id(ModelBarkNode),
-        zox_id(ModelOutlineNode), zox_id(ModelEndNode) };
-    return block_graph(world, "block wood", kinds, sizeof(kinds) / sizeof(entity), 0);
+    const BlockGraphNode nodes[] = { { zox_id(ModelShadesNode), { 1 } }, { zox_id(ModelGrowthRingsNode) },
+        { zox_id(ModelBarkNode) }, { zox_id(ModelOutlineNode) } };
+    return block_graph(world, "block wood", nodes, sizeof(nodes) / sizeof(*nodes));
 }
 
 // shades, tufts, outline: tall grass
@@ -159,9 +190,9 @@ entity spawn_block_graph_rubble(ecs* world) {
 
 // shades, piles of small stones on the floor: debris (no outline: it isn't a cube)
 entity spawn_block_graph_debris(ecs* world) {
-    const entity kinds[] = { zox_id(ModelShadesNode), zox_id(ModelRubbleNode), zox_id(ModelFallNode),
-        zox_id(ModelEndNode) };
-    return block_graph(world, "block debris", kinds, sizeof(kinds) / sizeof(entity), 0);
+    const BlockGraphNode nodes[] = { { zox_id(ModelShadesNode), { 1 } }, { zox_id(ModelRubbleNode) },
+        { zox_id(ModelFallNode) } };
+    return block_graph(world, "block debris", nodes, sizeof(nodes) / sizeof(*nodes));
 }
 
 // shades, cells (cobbles: a tone each, the dark between), outline
@@ -188,43 +219,36 @@ entity spawn_block_graph_flowers(ecs* world) {
 // furniture (doc/plans/block_vox_nodes.md): its graph first (spawn_model_graph, its nodes after it: last the graph), a
 //  palette colour a node, then a box a node in u, a 16th of a block, its cube blocks a side (bed and door 2, lamp 4,
 //  chest, table, table lamp, stairs and window 1)
-// a palette colour: the vox's Color times brightness (a plain ModelTintNode is its Color)
-void block_graph_tint(ecs* world, entity* last, float brightness) {
-    const entity e = block_graph_node(world, last, zox_id(ModelTintNode));
-    zox_setv(e, Brightness, brightness);
-}
-
 // a palette colour, its graph's input name (a variable, white till a model sets its own: model_run_set, its realm's
 //  pick), glowing if glow
 void block_graph_swatch(ecs* world, entity graph, entity* last, const char* name, byte glow) {
     const entity input = spawn_node_variable(world, graph, name);
     zox_setv(input, ColorValue, color_white);
-    const entity e = block_graph_node(world, last, zox_id(ModelSwatchNode));
+    const entity e = block_graph_add(world, last, zox_id(ModelSwatchNode));
     spawn_node_input(world, e, zox_id(PinColor), input, 0);
-    if (glow) {
-        zox_setv(e, NodeGlow, glow);
-    }
+    spawn_node_model_input_byte(world, e, zox_id(PinA), "glow", glow);
 }
 
-// a box of voxel: its corner (position) and its size, not two corners; inside the block's 16 cubed
+// a box of voxel: its corner (position) and its size, not two corners; inside the block's 16 cubed; its cube "blocks" a
+//  side (1, a bed's 2, a lamp's 4)
 void block_graph_box(ecs* world, entity* last, byte blocks, byte3 position, byte3 size, byte voxel) {
     const entity e = block_graph_node(world, last, zox_id(ModelBlockBoxNode));
-    zox_setv(e, NodeBlocks, blocks);
+    spawn_node_model_input_byte(world, e, zox_id(PinA), "voxel", voxel);
+    spawn_node_model_input_byte(world, e, zox_id(PinB), "blocks", blocks);
     zox_setv(e, Shape3Position, position);
     zox_setv(e, Shape3Size, size);
-    zox_setv(e, NodeVoxel, voxel);
 }
 
 // a box of voxel drawn round, up it: its ends bulge u narrower all round than its middle (a barrel), 0 straight
 void block_graph_round(ecs* world, entity* last, byte blocks, byte3 position, byte3 size, byte bulge, byte voxel) {
     block_graph_box(world, last, blocks, position, size, voxel);
-    zox_setv(*last, NodeBulge, bulge);
+    spawn_node_model_input_byte(world, *last, zox_id(PinC), "bulge", bulge);
 }
 
 // what a palette colour is made of (surface_type: gen/surfaces.c), its boxes before this drawn so
 void block_graph_surface(ecs* world, entity* last, byte voxel, byte surface) {
     const entity e = block_graph_node(world, last, zox_id(ModelSurfaceNode));
-    zox_setv(e, NodeVoxel, voxel);
+    spawn_node_model_input_byte(world, e, zox_id(PinA), "voxel", voxel);
     zox_setv(e, NodeSurface, surface);
 }
 
@@ -234,8 +258,7 @@ static void block_graph_wood_palette(ecs* world, entity graph, entity* last) {
     block_graph_tint(world, last, fracture_dark_multiplier);
     block_graph_swatch(world, graph, last, "sheet", 0);
     block_graph_swatch(world, graph, last, "pillow", 0);
-    const entity blanket = block_graph_node(world, last, zox_id(ModelTintNode));
-    zox_add(blanket, HueComplement);
+    block_graph_tint_of(world, last, 1, 1);
     block_graph_swatch(world, graph, last, "metal", 0);
 }
 

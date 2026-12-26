@@ -79,7 +79,7 @@ exception: union and scale nodes produce separate shape entities, which Fill Sha
   `MaskOctree` and cuts the linked inner geometry from the model.
 - Parent any private geometry explicitly. Realm geometry can be linked from multiple blueprints.
   See [Shapes ownership](shapes.md#ownership).
-- A hollow with no "cutout" input cuts its box's inside `NodeThickness` voxels in, after scaling (the gear's hollows).
+- A hollow with no "cutout" input cuts its box's inside its "thickness" (PinA) voxels in, after scaling (the gear's hollows).
 
 The shirt uses one outer union for its torso and sleeves and one centred scaled output for its inner cutout. This avoids
 cutting each overlapping piece independently. Its outer mask still covers shell and enclosed empty cells for bone

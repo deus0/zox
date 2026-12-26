@@ -1,5 +1,5 @@
 // tst: block_vox_graphs, each block kind's vox from its node graph (models/ins/block_graphs.c, doc/plans/block_vox_nodes.md)
-//  - each case: a vox of its kind (set_block_vox_graph), its settings its own components (colour, seed, range, regions)
+//  - each case: a vox of its kind (set_block_vox_graph), its settings its own components (colour, seed, range)
 //  - it has voxels, another of the same seed is the same voxel for voxel (its nodes draw from their process's random
 //    state, not the thread's), and one of another seed differs (but furniture: its boxes the same)
 //  - its look checked if it has one: road's cobbles, flowers and rubble on the ground, a lamp's glowing glass, an ore's veins (a
@@ -22,7 +22,6 @@ typedef struct {
     color fill;
     lint seed;
     float range;
-    byte regions;
     color secondary;    // SecondaryColor if its alpha isn't 0 (bricks' mortar)
     byte depth;         // furniture: its depth (the game's, block_depth_limits.y 5 and up)
     byte (*look)(ecs* world, entity vox);   // its vox checked by this
@@ -120,26 +119,26 @@ byte zox_tst_block_vox_stairs(ecs* world, entity vox) {
 }
 
 const zox_tst_block_vox_case zox_tst_block_vox_cases_data[zox_tst_block_vox_cases] = {
-    { "dirt", &block_graph_soil, { 120, 80, 50, 255 }, 1234, 0.34f, 0 },
-    { "stone", &block_graph_stone, { 110, 110, 120, 255 }, 0, 0.15f, 80 },
-    { "leaves", &block_graph_leaves, { 40, 140, 50, 255 }, 777, 0.34f, 16 },
-    { "noisey", &block_graph_noisey, { 90, 70, 60, 255 }, 4242, 0.3f, 0 },
-    { "sand", &block_graph_sand, { 200, 180, 120, 255 }, 99, 0.34f, 0 },
-    { "bricks", &block_graph_bricks, { 140, 60, 50, 255 }, 31, 0.2f, 0, { 20, 15, 25, 255 } },
-    { "wood", &block_graph_wood, { 120, 80, 40, 255 }, 55, 0.34f, 0 },
-    { "road", &block_graph_road, { 110, 105, 100, 255 }, 71, 0.24f, 0, { 0 }, 0, zox_tst_block_vox_road },
-    { "flowers", &block_graph_flowers, { 60, 150, 50, 255 }, 13, 0.34f, 0, { 0 }, 0, zox_tst_block_vox_flowers },
-    { "rubble", &block_graph_debris, { 120, 100, 80, 255 }, 31, 0.34f, 0, { 0 }, 0, zox_tst_block_vox_flowers },
-    { "bed", &block_graph_bed, { 140, 90, 50, 255 }, 666, 0, 0, { 0 }, 6 },
-    { "door", &block_graph_door, { 120, 80, 45, 255 }, 667, 0, 0, { 0 }, 6 },
-    { "street lamp", &block_graph_lamp, { 70, 65, 60, 255 }, 668, 0, 0, { 0 }, 7, zox_tst_block_vox_lamp },
-    { "chest", &block_graph_chest, { 110, 75, 45, 255 }, 669, 0, 0, { 0 }, 5 },
-    { "blended", &block_graph_blended, { 60, 150, 50, 255 }, 0, 0.2f, 0, { 120, 80, 50, 255 } },
-    { "ore", &block_graph_ore, { 110, 110, 120, 255 }, 4321, 0.15f, 80, { 60, 200, 220, 255 }, 0, zox_tst_block_vox_ore, 1 },
-    { "ore legendary", &block_graph_ore, { 110, 110, 120, 255 }, 4321, 0.15f, 80, { 60, 200, 220, 255 }, 0,
+    { "dirt", &block_graph_soil, { 120, 80, 50, 255 }, 1234, 0.34f },
+    { "stone", &block_graph_stone, { 110, 110, 120, 255 }, 0, 0.15f },
+    { "leaves", &block_graph_leaves, { 40, 140, 50, 255 }, 777, 0.34f },
+    { "noisey", &block_graph_noisey, { 90, 70, 60, 255 }, 4242, 0.3f },
+    { "sand", &block_graph_sand, { 200, 180, 120, 255 }, 99, 0.34f },
+    { "bricks", &block_graph_bricks, { 140, 60, 50, 255 }, 31, 0.2f, { 20, 15, 25, 255 } },
+    { "wood", &block_graph_wood, { 120, 80, 40, 255 }, 55, 0.34f },
+    { "road", &block_graph_road, { 110, 105, 100, 255 }, 71, 0.24f, { 0 }, 0, zox_tst_block_vox_road },
+    { "flowers", &block_graph_flowers, { 60, 150, 50, 255 }, 13, 0.34f, { 0 }, 0, zox_tst_block_vox_flowers },
+    { "rubble", &block_graph_debris, { 120, 100, 80, 255 }, 31, 0.34f, { 0 }, 0, zox_tst_block_vox_flowers },
+    { "bed", &block_graph_bed, { 140, 90, 50, 255 }, 666, 0, { 0 }, 6 },
+    { "door", &block_graph_door, { 120, 80, 45, 255 }, 667, 0, { 0 }, 6 },
+    { "street lamp", &block_graph_lamp, { 70, 65, 60, 255 }, 668, 0, { 0 }, 7, zox_tst_block_vox_lamp },
+    { "chest", &block_graph_chest, { 110, 75, 45, 255 }, 669, 0, { 0 }, 5 },
+    { "blended", &block_graph_blended, { 60, 150, 50, 255 }, 0, 0.2f, { 120, 80, 50, 255 } },
+    { "ore", &block_graph_ore, { 110, 110, 120, 255 }, 4321, 0.15f, { 60, 200, 220, 255 }, 0, zox_tst_block_vox_ore, 1 },
+    { "ore legendary", &block_graph_ore, { 110, 110, 120, 255 }, 4321, 0.15f, { 60, 200, 220, 255 }, 0,
         zox_tst_block_vox_ore, 5 },
-    { "grass", &block_graph_rubble, { 60, 150, 50, 255 }, 31, 0.34f, 0 },
-    { "stairs", &block_graph_stairs, { 120, 80, 45, 255 }, 670, 0, 0, { 0 }, 5, zox_tst_block_vox_stairs },
+    { "grass", &block_graph_rubble, { 60, 150, 50, 255 }, 31, 0.34f },
+    { "stairs", &block_graph_stairs, { 120, 80, 45, 255 }, 670, 0, { 0 }, 5, zox_tst_block_vox_stairs },
 };
 
 // a case's settings on a vox (its own components), then its graph run on it (the block_views tool's too)
@@ -147,7 +146,6 @@ void zox_tst_block_vox_set(ecs* world, entity e, const zox_tst_block_vox_case* c
     zox_setv(e, Seed, seed);
     zox_setv(e, VoxUniqueColors, 8);
     zox_setv(e, VoxColorRange, c->range);
-    zox_setv(e, VRegions, c->regions);
     if (c->secondary.a) {
         zox_setv(e, SecondaryColor, c->secondary);
     }

@@ -20,7 +20,6 @@ entity spawn_model_soil(
     zox_setv(e, Seed, seed);
     zox_setv(e, VoxUniqueColors, 8);
     zox_setv(e, VoxColorRange, 0.34f);
-    zox_setv(e, VRegions, 0);    // TODO: Remove property
     zox_set_parent(world, e, parent);
     set_block_vox_graph(world, e, graph);
     return e;
@@ -45,7 +44,6 @@ entity spawn_model_soil_grass(
     zox_setv(e, SecondaryColor, soil_color);
     zox_setv(e, VoxUniqueColors, 6);
     zox_setv(e, VoxColorRange, noise);
-    zox_setv(e, VRegions, 0);
     set_block_vox_graph(world, e, block_graph_blended);
     return e;
 }
@@ -83,7 +81,6 @@ entity spawn_model_stone(
     zox_set_unique_name(e, "model_stone");
     zox_add(e, BakeModel);
     zox_setv(e, Seed, seed);   // its own pattern (its block's seed), not the prefab's
-    zox_setv(e, VRegions, 80);
     zox_setv(e, VoxColorRange, 0.15f);
     zox_set_parent(world, e, parent);   // the realm owns it, it leaked ending a game (tst end_game_cleanup)
     set_block_vox_graph(world, e, block_graph_stone);
@@ -96,7 +93,6 @@ entity spawn_model_ore(ecs* world, entity parent, lint seed, color stone_color, 
     zox_set_unique_name(e, "model_ore");
     zox_add(e, BakeModel);
     zox_setv(e, Seed, seed);
-    zox_setv(e, VRegions, 80);
     zox_setv(e, VoxColorRange, 0.15f);
     zox_setv(e, SecondaryColor, ore_color);
     zox_add_id(e, rarity);

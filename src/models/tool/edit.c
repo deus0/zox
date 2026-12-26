@@ -1,4 +1,4 @@
-#define nodegraph_tool_property_max 26
+#define nodegraph_tool_property_max 19
 
 static byte2 nodegraph_tool_byte_range(entity component) {
     if (component == zox_id(NodeDepth)) return (byte2) { 1, 7 };
@@ -18,11 +18,7 @@ static int nodegraph_tool_properties(NodegraphProperty* properties) {
     const NodegraphProperty supported[] = {
         { "Shape3Position", zox_id(Shape3Position), tool_byte3 },
         { "Shape3Size", zox_id(Shape3Size), tool_byte3 },
-        { "NodeVoxel", zox_id(NodeVoxel), tool_byte },
         { "NodeDepth", zox_id(NodeDepth), tool_byte },
-        { "NodeThickness", zox_id(NodeThickness), tool_byte },
-        { "NodeColors", zox_id(NodeColors), tool_byte },
-        { "Count", zox_id(Count), tool_int },
         { "WfcRules", zox_id(WfcRules), tool_ushort },
         { "WfcAutoFeatures", zox_id(WfcAutoFeatures), tool_byte },
         { "WfcFeatureStrength", zox_id(WfcFeatureStrength), tool_byte },
@@ -34,14 +30,11 @@ static int nodegraph_tool_properties(NodegraphProperty* properties) {
         { "WfcHierarchyLevels", zox_id(WfcHierarchyLevels), tool_byte },
         { "WfcPatternScale", zox_id(WfcPatternScale), tool_byte },
         { "WfcStructureStrength", zox_id(WfcStructureStrength), tool_byte },
-        { "Color", zox_id(Color), tool_color },
         { "ColorValue", zox_id(ColorValue), tool_color },
         { "ByteValue", zox_id(ByteValue), tool_byte },
         { "Byte3Value", zox_id(Byte3Value), tool_byte3 },
         { "IntValue", zox_id(IntValue), tool_int },
         { "FloatValue", zox_id(FloatValue), tool_float },
-        { "ModelRatio", zox_id(ModelRatio), tool_float6 },
-        { "ColorHSV", zox_id(ColorHSV), tool_float6 },
     };
     memcpy(properties, supported, sizeof(supported));
     return sizeof(supported) / sizeof(*supported);
@@ -88,7 +81,32 @@ const char* const* model_nodegraph_pin_options(ecs* world, entity pin, byte* cou
     return NULL;
 }
 
+// "node:4:PinA=3": a step's input's own value, by its role
+static byte nodegraph_tool_set_pin(ecs* world, entity graph, const char* edit) {
+    const entity roles[] = { zox_id(PinA), zox_id(PinB), zox_id(PinC), zox_id(PinColor), zox_id(PinCount), zox_id(PinPosition), zox_id(PinSize) };
+    int step, value = 0;
+    char name[32];
+    if (sscanf(edit, "node:%i:%31[^=]=%n", &step, name, &value) != 2 || !value || step < 1) {
+        return 0;
+    }
+    entity node = graph;
+    for (; step && node; step--) {
+        node = zox_get_link(world, node, NodeLink);
+    }
+    for (byte i = 0; node && i < sizeof(roles) / sizeof(*roles); i++) {
+        const entity pin = strcmp(name, zox_get_name(roles[i])) ? 0 : find_node_pin(world, node, zox_id(NodeInput), roles[i]);
+        NodegraphProperty property;
+        if (pin && nodegraph_value_property(world, pin, &property)) {
+            return nodegraph_set_property_value(world, pin, property, edit + value, NULL) != 0;
+        }
+    }
+    return 0;
+}
+
 static byte nodegraph_tool_set(ecs* world, entity graph, char* edit) {
+    if (nodegraph_tool_set_pin(world, graph, edit)) {
+        return 1;
+    }
     NodegraphProperty list[nodegraph_tool_property_max];
     const int count = nodegraph_tool_properties(list);
     return nodegraph_tool_set_property(world, graph, edit, list, count, nodegraph_tool_byte_range);

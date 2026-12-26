@@ -1,4 +1,4 @@
-// a surface node (ModelSurfaceNode): the voxels seen of its NodeVoxel, a palette colour, drawn as its NodeSurface
+// a surface node (ModelSurfaceNode): the voxels seen of its "voxel", a palette colour, drawn as its NodeSurface
 //  (gen/surfaces.c) in shades of that colour, added to the palette
 //  - a voxel is of the last box drawn over it (the block box nodes before it), so each box is a piece of its own
 //  - the voxel under a seen one takes its shade: half detail, the commonest of 2 x 2 x 2, keeps the grain. The rest
@@ -62,7 +62,7 @@ static void surface_box(VoxelNode* voxels, byte depth, byte colour, surface_type
     }
 }
 
-// a round box's (NodeBulge) voxels of colour, seen from outside it, in its surface's shades: its side's pattern runs round
+// a round box's ("bulge") voxels of colour, seen from outside it, in its surface's shades: its side's pattern runs round
 //  it, measured at a block's width, so the staves of rounds over each other line up; staves run on up the whole block
 static void surface_round(VoxelNode* voxels, byte depth, byte colour, surface_type surface, const byte* shades, uint salt,
     int3 lower, int3 upper, float bulge, float u)
@@ -128,7 +128,7 @@ static void surface_colors(ColorRGBs* colors, byte colour, surface_type surface,
 
 static void model_surface_step(ecs* world, ModelRun* run, const StackRun* s, entity vox) {
     const entity node = s->step->node;
-    const byte colour = zox_getv(node, NodeVoxel), surface = zox_getv(node, NodeSurface);
+    const byte colour = model_byte_input(s, zox_id(PinA)), surface = zox_getv(node, NodeSurface);
     if (!zox_has(vox, VoxelNode) || !zox_has(vox, ColorRGBs)) {
         zox_loge("[surface] model [%s] has no vox", zox_getn(vox));
         return;
@@ -148,11 +148,12 @@ static void model_surface_step(ecs* world, ModelRun* run, const StackRun* s, ent
     spinlock* write_lock = zox_octree_lock(world, vox);
     zox_octree_lock_begin(write_lock);
     for (int i = run->step - 2; i >= 0; i--) {     // the boxes before it, the last first (run->step: the next)
-        const entity box = s->stack->steps[i].node;
-        if (zox_has(box, ModelBlockBoxNode) && zox_getv(box, NodeVoxel) == colour) {
+        StackRun box = *s;
+        box.step = &s->stack->steps[i];
+        if (zox_has(box.step->node, ModelBlockBoxNode) && model_byte_input(&box, zox_id(PinA)) == colour) {
             int3 lower, upper;
-            const int block = block_box_bounds(world, box, depth, &lower, &upper);
-            const float u = 16.0f / block, bulge = block_box_bulge(world, box, block);
+            const int block = block_box_bounds(world, &box, depth, &lower, &upper);
+            const float u = 16.0f / block, bulge = block_box_bulge(&box, block);
             if (bulge >= 0) {
                 surface_round(voxels, depth, colour, surface, shades, salt, lower, upper, bulge, u);
                 continue;

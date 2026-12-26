@@ -14,57 +14,110 @@ parent 0
 name size
 add nodes.Node
 add models.ModelSizeNode
-add models.SameXY
-set models.ModelRatio cdcc4c3fcdcc4c3fcdcc4c3fcdcc4c3f0ad7233e0ad7233e
 is prefab_node_model
-link nodes.NodeLink 3
+link nodes.NodeLink 7
 entity 3
+parent 2
+name min
+add nodes.NodeInput
+add nodes.PinSize
+set core.Float3Value cdcc4c3fcdcc4c3f0ad7233e
+entity 4
+parent 2
+name max
+add nodes.NodeInput
+add nodes.PinA
+set core.Float3Value cdcc4c3fcdcc4c3f0ad7233e
+entity 5
+parent 2
+name same xz
+add nodes.NodeInput
+add nodes.PinB
+set core.ByteValue 00
+entity 6
+parent 2
+name same xy
+add nodes.NodeInput
+add nodes.PinC
+set core.ByteValue 01
+entity 7
 parent 2
 name colors
 add nodes.Node
-set colorz.Color e6bd60ff
 add models.ModelColorsNode
-set models.NodeColors 02
 is prefab_node_model
-link nodes.NodeLink 4
-entity 4
-parent 3
+link nodes.NodeLink 11
+entity 8
+parent 7
+name Color
+add nodes.NodeInput
+add nodes.PinColor
+set core.ColorValue e6bd60ff
+entity 9
+parent 7
+name count
+add nodes.NodeInput
+add nodes.PinCount
+set core.ByteValue 02
+entity 10
+parent 7
+name complement
+add nodes.NodeInput
+add nodes.PinA
+set core.ByteValue 00
+entity 11
+parent 7
 name fill
 set shapes3.Shape3Position 101010
 set shapes3.Shape3Size 202020
 add shapes3.Shape3
 add nodes.Node
 add models.ModelFillNode
-set models.NodeVoxel 01
 is prefab_node_model
-link nodes.NodeLink 6
-entity 5
-parent 4
+link nodes.NodeLink 14
+entity 12
+parent 11
 name Shape
 add nodes.NodeInput
 add nodes.PinShape
-link core.ValueLink 4
-entity 6
-parent 4
+link core.ValueLink 11
+entity 13
+parent 11
+name voxel
+add nodes.NodeInput
+add nodes.PinA
+set core.ByteValue 01
+entity 14
+parent 11
 name speckle
-set core.Count 06
 set shapes3.Shape3Position 000000
 set shapes3.Shape3Size 202020
 add shapes3.Shape3
 add nodes.Node
 set chunks.NodeDepth 04
 add models.ModelSpeckleNode
-set models.NodeVoxel 02
 is prefab_node_model
-link nodes.NodeLink 8
-entity 7
-parent 6
+link nodes.NodeLink 18
+entity 15
+parent 14
 name Shape
 add nodes.NodeInput
 add nodes.PinShape
-link core.ValueLink 6
-entity 8
-parent 6
+link core.ValueLink 14
+entity 16
+parent 14
+name voxel
+add nodes.NodeInput
+add nodes.PinA
+set core.ByteValue 02
+entity 17
+parent 14
+name count
+add nodes.NodeInput
+add nodes.PinB
+set core.ByteValue 06
+entity 18
+parent 14
 name end
 add nodes.Node
 add models.ModelEndNode

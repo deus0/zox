@@ -52,9 +52,33 @@ entity spawn_node_model(
     return e;
 }
 
+// node's input role, name its label, holding a value of its own of type (a value component: FloatValue) till it's wired to
+//  a variable (wire_node_input): a node's setting, its step reads it with stack_input
+void spawn_node_model_input(ecs* world, entity node, entity role, const char* name, entity type, const void* value) {
+    const entity input = spawn_node_input_named(world, node, role, name, 0, 0);
+    zox_set_id_bytes(input, type, zox_id_size(type), value);
+}
+
+// as above, a byte: model_byte_input reads it
+void spawn_node_model_input_byte(ecs* world, entity node, entity role, const char* name, byte value) {
+    spawn_node_model_input(world, node, role, name, zox_id(ByteValue), &value);
+}
+
 // a node of type on its own box: it's a box shape itself (Shape3), its "shape" input referencing it (a pin holding its
 //  own value: rewire it to a shape node's output or a graph variable with wire_node_input); itself, not a shape of its
 //  own: an entity less a node (a game's graphs have hundreds)
+static entity spawn_node_model_in(ecs* world, entity prefab, entity kind, byte3 position, byte3 size) {
+    zox_instance(prefab);
+    zox_name("node_modelt");
+    set_model_node_kind(world, e, kind);
+    zox_add(e, Shape3);
+    zox_setv(e, Shape3Position, position);
+    zox_setv(e, Shape3Size, size);
+    spawn_node_input(world, e, zox_id(PinShape), 0, e);
+    return e;
+}
+
+// one that draws a voxel: its PinA "voxel"
 entity spawn_node_model_at(
     ecs* world,
     entity prefab,
@@ -63,14 +87,8 @@ entity spawn_node_model_at(
     byte3 size,
     byte voxel)
 {
-    zox_instance(prefab);
-    zox_name("node_modelt");
-    set_model_node_kind(world, e, kind);
-    zox_set(e, NodeVoxel, { voxel });
-    zox_add(e, Shape3);
-    zox_setv(e, Shape3Position, position);
-    zox_setv(e, Shape3Size, size);
-    spawn_node_input(world, e, zox_id(PinShape), 0, e);
+    const entity e = spawn_node_model_in(world, prefab, kind, position, size);
+    spawn_node_model_input_byte(world, e, zox_id(PinA), "voxel", voxel);
     return e;
 }
 
@@ -84,23 +102,32 @@ entity spawn_node_model_fit(ecs* world, entity kind, entity shape, byte3 positio
 }
 
 // a node of type on a shape it doesn't own (a union, a scaled output, a shape node's): its "shape" input
-static entity spawn_node_model_on(ecs* world, entity kind, entity shape, byte voxel, byte depth) {
+static entity spawn_node_model_on(ecs* world, entity kind, entity shape, byte depth) {
     zox_instance(prefab_node_model);
     zox_name("node_model");
     set_model_node_kind(world, e, kind);
-    zox_setv(e, NodeVoxel, voxel);
     zox_setv(e, NodeDepth, depth);
     spawn_node_input(world, e, zox_id(PinShape), 0, shape);
     return e;
 }
 
 entity spawn_node_model_fill_shape(ecs* world, entity shape, byte voxel, byte depth) {
-    return spawn_node_model_on(world, zox_id(ModelFillShapeNode), shape, voxel, depth);
+    const entity e = spawn_node_model_on(world, zox_id(ModelFillShapeNode), shape, depth);
+    spawn_node_model_input_byte(world, e, zox_id(PinA), "voxel", voxel);
+    return e;
+}
+
+// a box hollowed: its inside cut "thickness" (PinA) in, in the model's voxels, after scaling
+entity spawn_node_model_hollow(ecs* world, byte3 corner, byte3 size, byte thickness, byte depth) {
+    const entity e = spawn_node_model_in(world, prefab_node_model, zox_id(ModelHollowNode), corner, size);
+    spawn_node_model_input_byte(world, e, zox_id(PinA), "thickness", thickness);
+    zox_setv(e, NodeDepth, depth);
+    return e;
 }
 
 // fills its outer "shape" into MaskOctree, cuts its "cutout"
 entity spawn_node_model_hollow_shape(ecs* world, entity shape, entity cutout, byte depth) {
-    const entity e = spawn_node_model_on(world, zox_id(ModelHollowNode), shape, 0, depth);
+    const entity e = spawn_node_model_on(world, zox_id(ModelHollowNode), shape, depth);
     spawn_node_input(world, e, zox_id(PinCutout), 0, cutout);
     return e;
 }
@@ -122,28 +149,21 @@ entity spawn_node_model_shape(ecs* world, byte3 position, byte3 size) {
     return e;
 }
 
-entity spawn_node_model_size(
-    ecs* world,
-    float3 min,
-    float3 max)
-{
+// a size node: a seeded box between "min" and "max" (ratios of the model's length), "same xz" and "same xy" 1: those 2
+//  sides alike, their middle
+entity spawn_node_model_size_same(ecs* world, float3 min, float3 max, byte same_xz, byte same_xy) {
     zox_instance(prefab_node_model);
     zox_name("node_model_size");
     set_model_node_kind(world, e, zox_id(ModelSizeNode));
-    float6 bounds = {
-        .x = min.x, .y = max.x,
-        .z = min.y, .w = max.y,
-        .u = min.z, .v = max.z
-    };
-    zox_setv(e, ModelRatio, bounds);
+    spawn_node_model_input(world, e, zox_id(PinSize), "min", zox_id(Float3Value), &min);
+    spawn_node_model_input(world, e, zox_id(PinA), "max", zox_id(Float3Value), &max);
+    spawn_node_model_input_byte(world, e, zox_id(PinB), "same xz", same_xz);
+    spawn_node_model_input_byte(world, e, zox_id(PinC), "same xy", same_xy);
     return e;
 }
 
-entity spawn_node_model_end(ecs* world) {
-    return spawn_node_model(
-        world,
-        prefab_node_model,
-        zox_id(ModelEndNode));
+entity spawn_node_model_size(ecs* world, float3 min, float3 max) {
+    return spawn_node_model_size_same(world, min, max, 0, 0);
 }
 
 
@@ -161,7 +181,7 @@ entity spawn_node_model_sprinkle(
 {
     entity e = spawn_node_model_at(world, prefab_node_model, kind, position, size, voxel);
     zox_name("node_model_sprinkle");
-    zox_setv(e, Count, count);
+    spawn_node_model_input_byte(world, e, zox_id(PinB), "count", count);
     zox_setv(e, NodeDepth, dot_depth);  // a dot is one voxel at this depth
     return e;
 }
@@ -169,7 +189,7 @@ entity spawn_node_model_sprinkle(
 // a stripes node: count upright stripes of voxel down the front of a box (from the corner, blueprint voxels)
 entity spawn_node_model_stripes(ecs* world, byte voxel, byte count, byte3 position, byte3 size) {
     const entity e = spawn_node_model_at(world, prefab_node_model, zox_id(ModelStripesNode), position, size, voxel);
-    zox_setv(e, Count, count);
+    spawn_node_model_input_byte(world, e, zox_id(PinB), "count", count);
     return e;
 }
 
@@ -191,7 +211,7 @@ static entity spawn_node_model_mutate(ecs* world, float3 range) {
     zox_instance(prefab_node_model);
     zox_name("node_model_mutate");
     set_model_node_kind(world, e, zox_id(ModelMutateNode));
-    zox_setv(e, ColorMutation, range);
+    spawn_node_model_input(world, e, zox_id(PinA), "range", zox_id(Float3Value), &range);
     return e;
 }
 
@@ -201,10 +221,8 @@ entity spawn_node_model_scatter(ecs* world, byte voxel, byte chance) {
     zox_instance(prefab_node_model);
     zox_name("node_model_scatter");
     set_model_node_kind(world, e, zox_id(ModelScatterNode));
-    const entity v = spawn_node_input_named(world, e, zox_id(PinA), "voxel", 0, 0);    // locals: zox_setv uses its entity more than once
-    zox_setv(v, ByteValue, voxel);
-    const entity c = spawn_node_input_named(world, e, zox_id(PinB), "chance", 0, 0);
-    zox_setv(c, ByteValue, chance);
+    spawn_node_model_input_byte(world, e, zox_id(PinA), "voxel", voxel);
+    spawn_node_model_input_byte(world, e, zox_id(PinB), "chance", chance);
     return e;
 }
 
@@ -215,9 +233,13 @@ entity spawn_node_model_scatter_default(ecs* world) {
 // a node of kind with one input, PinA name, a byte of its own (or wired to a variable: wire_node_input)
 entity spawn_node_model_byte(ecs* world, entity kind, const char* name, byte value) {
     const entity e = spawn_node_model(world, prefab_node_model, kind);
-    const entity input = spawn_node_input_named(world, e, zox_id(PinA), name, 0, 0);
-    zox_setv(input, ByteValue, value);
+    spawn_node_model_input_byte(world, e, zox_id(PinA), name, value);
     return e;
+}
+
+// an end node: its model's size its voxels' bounds, or with "cube" 1 its whole cube
+entity spawn_node_model_end(ecs* world) {
+    return spawn_node_model_byte(world, zox_id(ModelEndNode), "cube", 0);
 }
 
 // the graph editor's create menu

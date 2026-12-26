@@ -110,7 +110,7 @@ bash bsh/tool.sh nodegraph --input head.graph --depth 6 --seed 666 --seeds 2 \
 ```
 
 Use an editable property on the specified step or target a named graph variable
-with `--set var:NAME:PROPERTY=VALUE`. Model graphs accept MagicaVoxel (`.vox`),
+with `--set var:NAME:PROPERTY=VALUE`, a step's input by its role with `--set node:STEP:PinA=VALUE`. Model graphs accept MagicaVoxel (`.vox`),
 native octree (`.zvox`), and Shape3 graph bindings. Texture graphs accept Shape2
 graph bindings. Replay
 bindings from `settings.txt` when reopening a resolved graph that uses external

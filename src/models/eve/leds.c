@@ -1,5 +1,5 @@
-// a leds node: lights chasing along the box's 12 edges (its outer voxels), every Count'th voxel along each lit with
-//  its NodeVoxel, a step further along each frame (the model's ModelFrame in its VoxAnimation): with Count frames
+// a leds node: lights chasing along the box's 12 edges (its outer voxels), every "spacing"'th voxel along each lit
+//  with its "voxel", a step further along each frame (the model's ModelFrame in its VoxAnimation): with "spacing" frames
 //  they go round and back to the start
 //  - only on solid voxels (an edge it has), the edges' outermost voxels
 
@@ -9,14 +9,14 @@ static inline void leds_paint(VoxelNode* voxels, byte depth, byte3 p, byte voxel
     }
 }
 
-void model_leds_step(ecs* world, entity node, entity model) {
+void model_leds_step(ecs* world, const StackRun* s, entity model) {
     if (!zox_has(model, VoxelNode) || !zox_has(model, NodeDepth)) {
         return;
     }
     const byte depth = zox_getv(model, NodeDepth);
     const int length = octree_size(depth);
-    const byte voxel = zox_getv(node, NodeVoxel);
-    const int spacing = int_max(1, zox_getv(node, Count));
+    const byte voxel = model_byte_input(s, zox_id(PinA));
+    const int spacing = int_max(1, model_byte_input(s, zox_id(PinB)));
     const int frame = zox_has(model, ModelFrame) ? zox_getv(model, ModelFrame) : 0;
     const byte last = (byte) (length - 1);
     spinlock* lock = zox_octree_lock(world, model);

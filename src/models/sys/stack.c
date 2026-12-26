@@ -52,27 +52,27 @@ static byte model_step(ecs* world, ModelRun* run, const StackRun* s, entity vox)
     } else if (zox_has(node, ModelScatterNode)) {
         model_scatter_step(world, run, s, vox);
     } else if (zox_has(node, ModelColorsNode)) {
-        model_colors_step(world, run, node, vox);
+        model_colors_step(world, run, s, vox);
     } else if (zox_has(node, ModelSizeNode)) {
-        model_size_step(world, run, node, vox);
+        model_size_step(world, run, s, vox);
     } else if (zox_has(node, ModelShapeNode)) {
         model_shape_step(world, s);
     } else if (zox_has(node, ModelMutateNode)) {
-        model_mutate_step(world, node, vox);
+        model_mutate_step(world, s, vox);
     } else if (zox_has(node, ModelTracesNode)) {
-        model_traces_step(world, node, vox);
+        model_traces_step(world, s, vox);
     } else if (zox_has(node, ModelLedsNode)) {
-        model_leds_step(world, node, vox);
+        model_leds_step(world, s, vox);
     } else if (zox_has(node, ModelRuneNode)) {
-        model_rune_step(world, node, vox);
+        model_rune_step(world, s, vox);
     } else if (block_node(world, node)) {
         model_block_step(world, run, s, vox);
     } else if (block_pattern_node(world, node)) {
-        model_block_pattern_step(world, run, node, vox);
+        model_block_pattern_step(world, run, s, vox);
     } else if (zox_has(node, ModelSurfaceNode)) {
         model_surface_step(world, run, s, vox);
     } else if (zox_has(node, ModelEndNode)) {
-        model_end_step(world, node, vox);
+        model_end_step(world, s, vox);
     } else {
         return model_wfc_start(world, node, vox);
     }

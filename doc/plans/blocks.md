@@ -28,7 +28,7 @@ the proposed ones below: each node earns its place by being used by several.
 | Node | Does | Settings (vox's components or the node's) | Used by |
 |---|---|---|---|
 | shades | the palette: shades of `Color`, the dark, the outline | `VoxUniqueColors`, `VoxColorRange`, `SecondaryColor` | all |
-| voronoi | seeded regions, their borders the dark | `VRegions` | stone, dirt, cobblestone, gravel, ice, magma |
+| voronoi | seeded regions, their borders the dark | "regions" | stone, dirt, cobblestone, gravel, ice, magma |
 | noise | a random shade a voxel | | all |
 | outline | the cube's 12 edges | | all (optional, see Look) |
 | cells | a grid of boxes with gaps between them (the gaps the dark), rows staggered or not | cell size, gap, stagger | bricks, stone bricks, tiles, planks, cobbles, metal plate |

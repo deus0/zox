@@ -14,10 +14,33 @@ parent 0
 name size
 add nodes.Node
 add models.ModelSizeNode
-set models.ModelRatio 0000803f0000803f0000803f0000803f0000803f0000803f
 is prefab_node_model
-link nodes.NodeLink 3
+link nodes.NodeLink 7
 entity 3
+parent 2
+name min
+add nodes.NodeInput
+add nodes.PinSize
+set core.Float3Value 0000803f0000803f0000803f
+entity 4
+parent 2
+name max
+add nodes.NodeInput
+add nodes.PinA
+set core.Float3Value 0000803f0000803f0000803f
+entity 5
+parent 2
+name same xz
+add nodes.NodeInput
+add nodes.PinB
+set core.ByteValue 00
+entity 6
+parent 2
+name same xy
+add nodes.NodeInput
+add nodes.PinC
+set core.ByteValue 00
+entity 7
 parent 2
 name wfc
 set shapes3.Shape3Size 101010
@@ -35,40 +58,40 @@ set models.WfcHierarchyLevels 02
 set models.WfcPatternScale 02
 set models.WfcStructureStrength 4b
 is prefab_node_model
-link nodes.NodeLink 8
-entity 4
-parent 3
+link nodes.NodeLink 12
+entity 8
+parent 7
 name Shape
 add nodes.NodeInput
 add nodes.PinShape
-entity 5
-parent 3
+entity 9
+parent 7
 name WfcContain
 add nodes.NodeInput
 add models.PinWfcContain
-entity 6
-parent 3
+entity 10
+parent 7
 name Cutout
 add nodes.NodeInput
 add models.PinCutout
-entity 7
-parent 3
+entity 11
+parent 7
 name WfcFill
 add nodes.NodeInput
 add models.PinWfcFill
-entity 8
-parent 3
+entity 12
+parent 7
 name end
 add nodes.Node
 add models.ModelEndNode
 is prefab_node_model
-entity 9
-parent 3
+entity 13
+parent 7
 name Source
 add nodes.NodeInput
 add models.PinSource
-link nodes.VariableLink 10
-entity 10
+link nodes.VariableLink 14
+entity 14
 parent 0
 name source
 add nodes.NodeVariable

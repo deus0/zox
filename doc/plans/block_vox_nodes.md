@@ -10,8 +10,9 @@ bed, door, lamp, chest), then an art pass on the soil kinds.
 
 - **One graph per kind** (no copies per block or style), built once at boot (`spawn_block_graphs`, as
   `spawn_texture_graphs`), each a global (`block_graph_bricks`..), no ids.
-- **A block's settings are its vox's own components**: `Color`, `SecondaryColor`, `Seed`, `VoxUniqueColors`,
-  `VoxColorRange`, `VRegions` (stone 80, dirt 0). Nodes read them through their process's `ModelLink`.
+- **What differs between blocks of a graph is their voxes' own components**: `Color`, `SecondaryColor`, `Seed`,
+  `VoxUniqueColors`, `VoxColorRange` (read by many nodes after the palette), grass's `RubbleHeight` and `RubbleCount`.
+  What's the graph's are its nodes' input pins ([pattern](../patterns/nodes.md#a-nodes-settings-are-input-pins)).
 - **Running**: a spawn function passes its kind's graph, `set_block_vox_graph(world, vox, block_graph_bricks)`: it
   runs it (`model_graph_run`, which adds core `Generating`; it goes as the run ends). A block's 6 face
   textures are generating from their spawn and wait on the model's `Generating`, so a tilemap waits on them.
@@ -31,9 +32,9 @@ work on the latest range. Every random draw is from the process's state.
 
 | Node | Does |
 |---|---|
-| shades | `VoxUniqueColors` shades of `Color` (`ShadeSecondary`: `SecondaryColor`), their dark; `ShadeSorted`: darkest first, all in its range |
-| ramp | `Count` brightening steps of `Color`, warm and cool by turns (sand) |
-| voronoi | `VRegions` seeded regions, their borders the dark (0 regions: none) |
+| shades | `VoxUniqueColors` shades of `Color` ("secondary", PinB: `SecondaryColor`), their dark; "sorted" (PinA): darkest first, all in its range; "glow" (PinC) lit, more as its vox is rarer |
+| ramp | "steps" (PinA) brightening steps of `Color`, warm and cool by turns (sand) |
+| voronoi | "regions" (PinA) seeded regions, their borders the dark (0 regions: none) |
 | noise | a random shade per voxel, not on the dark |
 | erode | air eaten 1 to 5 deep into every side but the bottom |
 | field | waves through the cube, a voxel's height along the range (sand) |
@@ -42,22 +43,22 @@ work on the latest range. Every random draw is from the process's state.
 | tufts | `RubbleCount` stalks up to `RubbleHeight` (tall grass) |
 | rubble | 2 or 3 piles of small stones on the floor, each dropped onto the column under it, broken flat on a side, a shade each (lighter on top), chips of the dark around |
 | fall | gravity: each voxel falls onto what's under it, then slides off heaps' edges (45 at most) till they settle |
-| creepers | vines over what the block holds (`ModelJoins`, its back alone without): stems wander in from where `NodeEdges` says they cross its sides, so neighbours join, shoots and leaves on them, strands hanging under a ceiling |
+| creepers | vines over what the block holds (`ModelJoins`, its back alone without): stems wander in from where its "edges" (PinA, a seed) say they cross its sides, so neighbours join, shoots and leaves on them, strands hanging under a ceiling |
 | bones, decay, toss | a body part to the bones it leaves on a floor: [nodes.md](../modules/nodes.md) |
 | growth rings | rings about the y axis, light wood and a dark late-wood line by turns, wavering (a log's ends) |
 | bark | 3 bark shades of `Color` and a groove's added; a shell on the 4 sides: plates a shade each, vertical grooves wavering up them, now and then a plate cracked across |
 | strata | bands across the cube a shade lighter or darker, their edges wavering |
-| pebbles | `Count` stones, a greyed lighter colour added, darker rims |
-| roots | `Count` thin dark roots down from the top |
+| pebbles | "count" (PinA) stones, a greyed lighter colour added, darker rims |
+| roots | "count" (PinA) thin dark roots down from the top |
 | grain | each voxel a shade up or down at random |
 | sun | lit from above: the top third lighter, the bottom darker, a voxel under air lighter |
 | veins | ore on the faces: winding plus shaped strokes of the range's shades, one a face first, more and longer as its vox is rarer (`rarity_level`), from Rare a glint at each tip |
 | outline | the cube's 12 edges black |
-| tint | a colour: the vox's `Color` times its `Brightness` (`HueComplement`: its complement) (furniture) |
-| swatch | a colour: its input (`PinColor`), a graph variable its model sets its own of (its realm's pick), `NodeGlow` its glow (furniture's sheets, metal, a lamp's glass) |
-| block box | a box of `NodeVoxel` at `Shape3Position`, `Shape3Size` in 16ths of a block, its cube `NodeBlocks` a side |
+| tint | a colour: the vox's `Color` times its "brightness" (PinA), or that one's "complement" (PinB) (furniture) |
+| swatch | a colour: its input (`PinColor`), a graph variable its model sets its own of (its realm's pick), "glow" (PinA) its glow (furniture's sheets, metal, a lamp's glass) |
+| block box | a box of its "voxel" (PinA) at `Shape3Position`, `Shape3Size` in 16ths of a block, its cube "blocks" (PinB) a side; with a "bulge" (PinC) round, its ends that much narrower |
 
-An end node with `EndCubeSize` gives its vox the whole cube as its `ChunkSize` (furniture sits in its cube's low
+An end node with "cube" 1 gives its vox the whole cube as its `ChunkSize` (furniture sits in its cube's low
 corner).
 
 ## Graphs (models/ins/block_graphs.c)
@@ -75,7 +76,7 @@ corner).
 | skull, bones | a body part'"'"'s own nodes (parts/ins/remains.c), bones, decay 100, toss |
 | wood | shades, growth rings, bark, outline |
 | ore | stone's nodes, then shades of `SecondaryColor` (the ore), veins, outline |
-| bed, door, lamp, chest | tints and swatches, then a box a part, end (`EndCubeSize`) |
+| bed, door, lamp, chest | tints and swatches, then a box a part, end ("cube" 1) |
 
 Bricks, road and flowers: see [blocks.md](blocks.md).
 

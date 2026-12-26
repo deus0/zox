@@ -113,7 +113,6 @@ static void dbg_block_views_spawn_models(ecs* world, int kind) {
             zox_setv(model, Color, zox_getv(source, Color));
             zox_setv(model, SecondaryColor, zox_getv(source, SecondaryColor));
             zox_setv(model, Seed, zox_getv(source, Seed));
-            zox_setv(model, VRegions, zox_getv(source, VRegions));
             zox_setv(model, VoxColorRange, zox_getv(source, VoxColorRange));
             zox_add_id(model, rarity_tag(rarity_level(world, block)));
             set_block_vox_graph(world, model, block_graph_ore);

@@ -1,10 +1,11 @@
 // blocks whose model is a blueprint (a model node graph, doc/modules/nodes.md), seeded by their realm: each realm's
 //  its own (a gravity cube now; the base blocks later)
 
-// a colors node: count shades of a colour seeded in a hue, saturation and value range (0 to 360, 100, 100)
-entity spawn_node_model_colors_hsv(ecs* world, byte count, float6 hsv) {
-    entity e = spawn_node_model_colors_seed(world, count);
-    zox_setv(e, ColorHSV, hsv);
+// a colors node: count shades of a colour seeded from low to high: hue, saturation and value (0 to 360, 100, 100)
+entity spawn_node_model_colors_hsv(ecs* world, byte count, float3 low, float3 high) {
+    const entity e = spawn_node_model_colors_seed(world, count);
+    spawn_node_model_input(world, e, zox_id(PinB), "low", zox_id(Float3Value), &low);
+    spawn_node_model_input(world, e, zox_id(PinC), "high", zox_id(Float3Value), &high);
     return e;
 }
 
@@ -12,8 +13,8 @@ entity spawn_node_model_colors_hsv(ecs* world, byte count, float6 hsv) {
 entity spawn_node_model_traces(ecs* world, byte voxel, byte count) {
     entity e = spawn_node_model(world, prefab_node_model, zox_id(ModelTracesNode));
     zox_name("node_model_traces");
-    zox_setv(e, NodeVoxel, voxel);
-    zox_setv(e, Count, count);
+    spawn_node_model_input_byte(world, e, zox_id(PinA), "voxel", voxel);
+    spawn_node_model_input_byte(world, e, zox_id(PinB), "count", count);
     return e;
 }
 
@@ -21,8 +22,8 @@ entity spawn_node_model_traces(ecs* world, byte voxel, byte count) {
 entity spawn_node_model_leds(ecs* world, byte voxel, byte spacing) {
     entity e = spawn_node_model(world, prefab_node_model, zox_id(ModelLedsNode));
     zox_name("node_model_leds");
-    zox_setv(e, NodeVoxel, voxel);
-    zox_setv(e, Count, spacing);
+    spawn_node_model_input_byte(world, e, zox_id(PinA), "voxel", voxel);
+    spawn_node_model_input_byte(world, e, zox_id(PinB), "spacing", spacing);
     return e;
 }
 
@@ -30,7 +31,7 @@ entity spawn_node_model_leds(ecs* world, byte voxel, byte spacing) {
 entity spawn_node_model_rune(ecs* world, byte voxel) {
     entity e = spawn_node_model(world, prefab_node_model, zox_id(ModelRuneNode));
     zox_name("node_model_rune");
-    zox_setv(e, NodeVoxel, voxel);
+    spawn_node_model_input_byte(world, e, zox_id(PinA), "voxel", voxel);
     return e;
 }
 
@@ -59,11 +60,11 @@ entity spawn_model_nodegraph_gravity_cube(ecs* world, entity parent) {
     const byte t = l / 16;      // edges 2 thick
     entity root = spawn_node_model_size(world, float3_one, float3_one);
     entity n = root;
-    n = node_chain(world, n, spawn_node_model_colors_hsv(world, 2, (float6) { 0, 360, 5, 22, 12, 24 }));
-    n = node_chain(world, n, spawn_node_model_colors_hsv(world, 2, (float6) { 0, 360, 85, 100, 88, 100 }));
-    n = node_chain(world, n, spawn_node_model_colors_hsv(world, 1, (float6) { 0, 360, 60, 95, 95, 100 }));
-    n = node_chain(world, n, spawn_node_model_colors_hsv(world, 1, (float6) { 0, 360, 0, 25, 100, 100 }));
-    n = node_chain(world, n, spawn_node_model_colors_hsv(world, 1, (float6) { 0, 360, 25, 55, 100, 100 }));
+    n = node_chain(world, n, spawn_node_model_colors_hsv(world, 2, (float3) { 0, 5, 12 }, (float3) { 360, 22, 24 }));
+    n = node_chain(world, n, spawn_node_model_colors_hsv(world, 2, (float3) { 0, 85, 88 }, (float3) { 360, 100, 100 }));
+    n = node_chain(world, n, spawn_node_model_colors_hsv(world, 1, (float3) { 0, 60, 95 }, (float3) { 360, 95, 100 }));
+    n = node_chain(world, n, spawn_node_model_colors_hsv(world, 1, (float3) { 0, 0, 100 }, (float3) { 360, 25, 100 }));
+    n = node_chain(world, n, spawn_node_model_colors_hsv(world, 1, (float3) { 0, 25, 100 }, (float3) { 360, 55, 100 }));
     n = node_chain(world, n, spawn_node_model_box(world, byte3_zero, size, 1));
     // panel seams: slabs through it at a third and two thirds, lines across every face
     for (byte axis = 0; axis < 3; axis++) {

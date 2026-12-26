@@ -22,7 +22,7 @@ static inline entity spawn_node_model_potion_liquid(ecs* world, entity graph, en
     zox_setv(at, Byte3Value, ((byte3) { 2, 0, 2 }));
     spawn_node_input(world, shape, zox_id(PinSize), level, 0);
     const entity box = spawn_node_model(world, prefab_node_model, zox_id(ModelBoxNode));
-    zox_setv(box, NodeVoxel, 2);
+    spawn_node_model_input_byte(world, box, zox_id(PinA), "voxel", 2);
     spawn_node_input(world, box, zox_id(PinShape), spawn_node_output(world, shape, zox_id(PinShape)), 0);
     *last = node_chain(world, shape, box);
     return shape;

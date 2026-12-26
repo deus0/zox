@@ -1,4 +1,4 @@
-// a traces node: Count circuit traces of its NodeVoxel over the model's surface, seeded by the model's Seed
+// a traces node: "count" circuit traces of its "voxel" over the model's surface, seeded by the model's Seed
 //  - each starts on a face: a seeded spot on one of the box's 6 sides, marched in to the first solid voxel
 //  - it walks along that face in straight runs (2 to a quarter of the model's length), turning a quarter between
 //    them, painting each voxel it crosses while the voxel stays solid with air (or the box's side) over it
@@ -64,13 +64,13 @@ static inline void traces_walk(VoxelNode* voxels, byte depth, byte voxel, uint* 
     }
 }
 
-void model_traces_step(ecs* world, entity node, entity model) {
+void model_traces_step(ecs* world, const StackRun* s, entity model) {
     if (!zox_has(model, VoxelNode) || !zox_has(model, NodeDepth)) {
         return;
     }
     const byte depth = zox_getv(model, NodeDepth);
-    const byte voxel = zox_getv(node, NodeVoxel);
-    const int count = zox_getv(node, Count);
+    const byte voxel = model_byte_input(s, zox_id(PinA));
+    const int count = model_byte_input(s, zox_id(PinB));
     uint seed = seed_rand((uint) zox_getv(model, Seed) + 4099 + voxel * 131u);
     spinlock* lock = zox_octree_lock(world, model);
     zox_octree_lock_begin(lock);

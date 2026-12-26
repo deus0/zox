@@ -64,6 +64,12 @@ byte3 model_run_size(const ModelRun* run) {
     return run->sized ? run->size : byte3_zero;
 }
 
+// a step's byte input, 0 without one
+byte model_byte_input(const StackRun* s, entity role) {
+    const byte* value = stack_input(s, role, zox_id(ByteValue));
+    return value ? *value : 0;
+}
+
 // A create-shape node publishes its box in the run, independent of the graph.
 static const ModelRunShape* model_run_shape(ecs* world, entity model, entity source) {
     const ModelRunShapes* shapes = source && model && zox_has(model, ModelRunShapes) ?

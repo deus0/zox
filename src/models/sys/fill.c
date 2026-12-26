@@ -105,8 +105,8 @@ static void model_write_shape(ecs* world, entity node, ModelFillInput input, Mod
 // a fill, box, fill shape or hollow node on its run's model: each box of its "shape" input, scaled to the run's size
 void model_fill_step(ecs* world, ModelRun* run, const StackRun* s, entity vox) {
     const entity node = s->step->node;
-    if (!zox_has(node, NodeVoxel) || !zox_has(vox, NodeDepth) || !zox_has(vox, ColorRGBs) || !zox_has(vox, VoxelNode)) {
-        zox_loge("[fill] node [%s] or model [%s] has invalid components", zox_getn(node), zox_getn(vox));
+    if (!zox_has(vox, NodeDepth) || !zox_has(vox, ColorRGBs) || !zox_has(vox, VoxelNode)) {
+        zox_loge("[fill] model [%s] has invalid components", zox_getn(vox));
         return;
     }
     const ModelFillInput input = model_fill_input(run, s, zox_id(PinShape));
@@ -114,7 +114,8 @@ void model_fill_step(ecs* world, ModelRun* run, const StackRun* s, entity vox) {
         zox_loge("[fill] node [%s] has no shape input", zox_getn(node));
         return;
     }
-    byte fill_type = zox_getv(node, NodeVoxel);
+    const byte hollow = zox_has(node, ModelHollowNode);
+    byte fill_type = hollow ? 0 : model_byte_input(s, zox_id(PinA));
     const byte model_depth = zox_getv(vox, NodeDepth);
     const ColorRGBs* colors = zox_get(vox, ColorRGBs);
     if (!colors->length) {
@@ -126,12 +127,11 @@ void model_fill_step(ecs* world, ModelRun* run, const StackRun* s, entity vox) {
         fill_type = 0;
     }
     const byte3 bounds = model_run_size(run);
-    const byte hollow = zox_has(node, ModelHollowNode);
     ModelShapeWrite write = { model_depth, bounds, fill_type, zox_has(node, ModelFillNode) ? shape3_ellipsoid : shape3_box, 0, zox_getm(vox, VoxelNode), NULL };
     const ModelFillInput cutout = hollow ? model_fill_input(run, s, zox_id(PinCutout)) : (ModelFillInput) { 0 };
     if (hollow) {
         write.mask = zox_getm(vox, MaskOctree);
-        write.thickness = !cutout.local && !cutout.shape && zox_has(node, NodeThickness) ? zox_getv(node, NodeThickness) : 0;
+        write.thickness = !cutout.local && !cutout.shape ? model_byte_input(s, zox_id(PinA)) : 0;
     }
     spinlock* write_lock = zox_octree_lock(world, vox);
     zox_octree_lock_begin(write_lock);

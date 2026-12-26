@@ -27,7 +27,6 @@ const byte percent = model_byte_input(s, zox_id(PinA));
   steps once (`GraphStack`), so they cost a run nothing
 - Each kind has a default for the editor's create menu (`add_graph_node_kind`, `models/_.c`)
 - What the graph works out as it runs (the palette's range, its seed) is the run's (`ModelRun`), not a pin
-- Older model nodes still read `Count`, `NodeVoxel` and others as components: [being moved](../todo/refactors.md)
 
 ## Processes
 

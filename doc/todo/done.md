@@ -5,6 +5,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-26
+- 2026-12-26 [nodes] model nodes' settings are input pins, seen and edited in the graph editor, 18 components and tags gone ([nodes.md](../modules/nodes.md#model-nodes))
 - 2026-12-26 [nodes] a node's settings are input pins, on and off ones too, set down as the pattern ([nodes.md](../patterns/nodes.md#a-nodes-settings-are-input-pins))
 - 2026-12-26 [blocks] vines trail over walls, floor and ceiling and hang down, their stems going on round corners from block to block (`BlockClinging`, [how](../modules/vodes.md#one-of-a-kind-up-close), test creepers)
 - 2026-12-26 [models] bones, decay and toss nodes: bones grown in a body part, a percent of its flesh rotted off, what's left dropped on the floor. Their settings are input pins ([nodes.md](../modules/nodes.md), test model_decay)

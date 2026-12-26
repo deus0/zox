@@ -109,22 +109,22 @@ editor name from the tag's: `ModelFillShapeNode` is "fill shape").
 | Type | Data and behaviour |
 |---|---|
 | `none` | Unset/invalid; not an operation |
-| `colors` | Adds `NodeColors` palette entries from a fixed `Color`, `ColorHSV` range, or seed; `HueComplement` derives a contrasting colour |
-| `fill` | Fills an ellipsoid round `Shape3Position` of `Shape3Size` with `NodeVoxel`; a linked cylinder or cone definition fills that instead |
+| `colors` | Adds "count" palette entries from its "color", a "low" to "high" range, or its seed; "complement" derives a contrasting colour |
+| `fill` | Fills an ellipsoid round `Shape3Position` of `Shape3Size` with its "voxel"; a linked cylinder or cone definition fills that instead |
 | `paint` | Paints existing solid voxels in a box; cannot paint air or add voxels |
-| `size` | Chooses a seeded `ModelRatio` size; `SameXZ` or `SameXY` constrains axes |
+| `size` | Chooses a seeded size from "min" to "max"; "same xz" or "same xy" constrains axes |
 | `box` | Fills a box from a corner; voxel 0 cuts air |
 | `fill shape` | Fills every box produced by its "shape" input, including a union or scaled output |
 | `shape` | A create shape node: a box from its "position" and "size" inputs, out of its "shape" output |
 | `motif` | A solid block's bold pattern (`NodeMotif`): cobbles, columns, scales and others, in its vox's first, second and third colours |
-| `surface` | Draws the voxels seen of a palette colour (`NodeVoxel`) as a material (`NodeSurface`: wood, staves, rings, metal, cloth, straw or clay), in four shades of that colour it adds. Each block box before it is a piece of its own, its grain along its longer way; a round one (`NodeBulge`: a cylinder, its ends narrower by that much) has it run up round its side. It never adds or removes a voxel |
+| `surface` | Draws the voxels seen of a palette colour (its "voxel") as a material (`NodeSurface`: wood, staves, rings, metal, cloth, straw or clay), in four shades of that colour it adds. Each block box before it is a piece of its own, its grain along its longer way; a round one ("bulge": a cylinder, its ends narrower by that much) has it run up round its side. It never adds or removes a voxel |
 | `sprinkle` | Adds seeded raised dots to a surface |
 | `speckle` | Adds seeded spots within the existing surface |
-| `stripes` | Paints `Count` upright stripes down the front of its box, on the surface there (a shirt's) |
+| `stripes` | Paints "count" upright stripes down the front of its box, on the surface there (a shirt's) |
 | `wfc` | Generates from a source model with `WfcRules`, using wave function collapse |
 | `wfc2` | Learns patches from two model inputs in Blend or Shaped mode. Set the graph's `mode` variable to `0` or `1` respectively. |
 | `end` | Computes bounds, finishes and reduces `MaskOctree`, marks voxels dirty, and removes `Generating` |
-| `mutate` | Mutates palette colours from the model seed using `ColorMutation` |
+| `mutate` | Mutates palette colours from the model seed in its "range" |
 | `traces` | Places seeded circuit traces over the surface |
 | `leds` | Places lights along box edges, advancing them by `ModelFrame` |
 | `rune` | Places a seeded rune on active `ModelActive` frames |

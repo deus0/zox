@@ -1,6 +1,6 @@
 // a zoxball's halves, a model each: a hollow shell of its kind's colour, lined dark, a glowing band where they meet, and
 //  a latch on the base's front (+z) the lid shuts behind
-//  - each in its whole ball's cube (EndCubeSize), so both sit on the ball's middle; the lid turns on its back edge
+//  - each in its whole ball's cube (its end's "cube"), so both sit on the ball's middle; the lid turns on its back edge
 #define zoxball_model_size 30       // the ball's width in its blueprint's 32
 
 entity spawn_model_nodegraph_zoxball(ecs* world, entity parent, color shell, color band, byte lid) {
@@ -18,9 +18,7 @@ entity spawn_model_nodegraph_zoxball(ecs* world, entity parent, color shell, col
     if (!lid) {
         n = node_chain(world, n, spawn_node_model_box(world, (byte3) { 12, 12, 28 }, (byte3) { 8, 8, 4 }, 4));
     }
-    const entity end = spawn_node_model_end(world);
-    zox_add(end, EndCubeSize);
-    node_chain(world, n, end);
+    node_chain(world, n, spawn_node_model_byte(world, zox_id(ModelEndNode), "cube", 1));
     return spawn_model_graph(world, parent, lid ? "zoxball lid" : "zoxball base", root);
 }
 
@@ -36,9 +34,7 @@ entity spawn_model_nodegraph_zoxball_whole(ecs* world, entity parent, color shel
     n = node_chain(world, n, spawn_node_model_at(world, prefab_node_model, zox_id(ModelPaintNode), (byte3) { 0, 16, 0 }, (byte3) { 32, 16, 32 }, 2));
     n = node_chain(world, n, spawn_node_model_at(world, prefab_node_model, zox_id(ModelPaintNode), (byte3) { 0, 14, 0 }, (byte3) { 32, 4, 32 }, 3));
     n = node_chain(world, n, spawn_node_model_box(world, (byte3) { 12, 12, 28 }, (byte3) { 8, 8, 4 }, 4));
-    const entity end = spawn_node_model_end(world);
-    zox_add(end, EndCubeSize);
-    node_chain(world, n, end);
+    node_chain(world, n, spawn_node_model_byte(world, zox_id(ModelEndNode), "cube", 1));
     return spawn_model_graph(world, parent, "zoxball", root);
 }
 

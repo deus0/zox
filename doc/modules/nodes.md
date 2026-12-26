@@ -130,23 +130,23 @@ variant. Nodes go between the first (size) and the last (end): more nodes there 
 
 | Node | Does |
 |---|---|
-| size | the variant's box, a seeded ratio of the blueprint's length (its process's "size" variable) |
-| colors | adds seeded colours: any, a fixed `Color`, or in a hue, saturation and value range (`ColorHSV`: dark metal, neon) |
-| fill / box / paint | an ellipsoid or box of a voxel, or paints solid voxels |
-| fill shape | fills every box from its "shape" input, including unions and scaled outputs |
+| size | the variant's box, a seeded ratio of the blueprint's length from its "min" (`PinSize`) to its "max" (PinA), its process's "size" variable; "same xz" and "same xy" (PinB, PinC) 1 for those two sides alike |
+| colors | adds "count" (`PinCount`) shades of a colour: its "color" (`PinColor`), one seeded from "low" to "high" (PinB, PinC: hue, saturation, value; dark metal, neon), or with neither any seeded one; "complement" (PinA) 1 the contrast of the model's first |
+| fill / box / paint | an ellipsoid or box of its "voxel" (PinA), or paints solid voxels |
+| fill shape | fills every box from its "shape" input with its "voxel" (PinA), including unions and scaled outputs |
 | shape | a create shape node: a box from its "position" and "size" inputs out of its "shape" output (wire a fill to it) |
-| hollow | writes its outer shape to `MaskOctree` and cuts its linked inner shape; legacy nodes use `NodeThickness` |
-| sprinkle / speckle | seeded dots on or in the surface |
+| hollow | writes its outer shape to `MaskOctree` and cuts its linked inner shape ("cutout"), or its inside "thickness" voxels in (PinA) |
+| sprinkle / speckle | seeded dots of its "voxel" (PinA), "count" (PinB) at most, on or in the surface |
 | scatter | each voxel its "voxel" (PinA) by its "chance" (PinB, a percent), seeded by its run (a repeat's target: other voxels each round) |
 | bones | bones inside a body part, a 16th of the block under its skin, in shades of its "color" (`PinColor`, none: the model's own). What's painted on the skin (eyes) stays flesh, so the bone has sockets (gen/decay.c) |
 | decay | its "decay" percent (PinA) of the flesh gone, in patches: 0 alive, part way a zombie, 100 only the bones. Hollows in the bone go dark. Bone is told from flesh by its colour, pale and barely coloured, till voxels say what they are |
 | toss | what's made dropped on the floor its "count" times (PinA), each turned its own way, a long one lying (gen/toss.c) |
 | wfc | a new model from a source model's patches (wave function collapse), its source's colours |
-| mutate | the model's colours by its seed: one hue turn for all, greys tint, each lighter or darker (`ColorMutation`) |
-| traces | `Count` circuit traces of its voxel walked over the model's surface, seeded: straight runs turning a quarter, only where the surface stays facing the same way (eve/traces.c) |
-| leds | lights of its voxel along the box's 12 edges, every `Count`'th, a step further each frame (`ModelFrame`): with `Count` frames they go round (eve/leds.c) |
-| rune | a seeded 5 x 5 rune (a spine, arms, mirrored) of its voxel on the first solid voxel in from each face's middle, only on `ModelActive` frames (eve/rune.c) |
-| end | marks the model built |
+| mutate | the model's colours by its seed: one hue turn for all, greys tint, each lighter or darker, in its "range" (PinA: hue degrees, saturation, value) |
+| traces | "count" (PinB) circuit traces of its "voxel" (PinA) walked over the model's surface, seeded: straight runs turning a quarter, only where the surface stays facing the same way (eve/traces.c) |
+| leds | lights of its "voxel" (PinA) along the box's 12 edges, every "spacing"'th (PinB), a step further each frame (`ModelFrame`): with "spacing" frames they go round (eve/leds.c) |
+| rune | a seeded 5 x 5 rune (a spine, arms, mirrored) of its "voxel" (PinA) on the first solid voxel in from each face's middle, only on `ModelActive` frames (eve/rune.c) |
+| end | marks the model built, its size its voxels' bounds, or with "cube" (PinA) 1 its whole cube |
 
 ### Blocks from blueprints
 

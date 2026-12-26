@@ -192,8 +192,8 @@ static void block_node_stems(VoxelNode* voxels, byte depth, byte2 stem, byte2 to
 }
 
 // its palette, even shades of the vox's Color, the gaps', its SecondaryColor's and TertiaryColor's, then each voxel in its NodeMotif's pattern
-static void block_node_motif(ecs* world, ModelRun* run, entity node, entity vox, VoxelNode* voxels, byte depth, uint* random) {
-    const BlockMotif* m = &zox_get(node, NodeMotif)->value;
+static void block_node_motif(ecs* world, ModelRun* run, const StackRun* s, entity vox, VoxelNode* voxels, byte depth, uint* random) {
+    const BlockMotif* m = &zox_get(s->step->node, NodeMotif)->value;
     const color_rgb fill = color_to_color_rgb(zox_getv(vox, Color));
     const color_rgb second = zox_has(vox, SecondaryColor) ? color_to_color_rgb(zox_getv(vox, SecondaryColor)) : fill;
     const color_rgb third = zox_has(vox, TertiaryColor) ? color_to_color_rgb(zox_getv(vox, TertiaryColor)) : second;
@@ -206,7 +206,7 @@ static void block_node_motif(ecs* world, ModelRun* run, entity node, entity vox,
     for (byte i = 0; i < motif_accents * 2; i++) {
         add_to_ColorRGBs(colors, block_shade(i < motif_accents ? second : third, 0.8f + 0.2f * (i % motif_accents)));
     }
-    block_shades_glow(world, node, vox, first + motif_gap + motif_accents, motif_accents);
+    block_shades_glow(world, model_byte_input(s, zox_id(PinA)), vox, first + motif_gap + motif_accents, motif_accents);
     model_run_range(run, (byte2) { first + 1, first + motif_shades });
     model_run_dark(run, first + motif_gap);
     const byte length = octree_size(depth);
@@ -225,7 +225,8 @@ byte block_pattern_node(ecs* world, entity node) {
 }
 
 // a block pattern node's step on its run's vox (sys/block.c's)
-void model_block_pattern_step(ecs* world, ModelRun* run, entity node, entity vox) {
+void model_block_pattern_step(ecs* world, ModelRun* run, const StackRun* s, entity vox) {
+    const entity node = s->step->node;
     if (!zox_has(vox, VoxelNode) || !zox_has(vox, ColorRGBs)) {
         zox_loge("[block_pattern] model [%s] has no vox", zox_getn(vox));
         return;
@@ -244,7 +245,7 @@ void model_block_pattern_step(ecs* world, ModelRun* run, entity node, entity vox
         const byte3 grid = zox_has(node, CellGrid) ? zox_getv(node, CellGrid) : (byte3) { 4, 8, 4 };
         block_node_cells(voxels, depth, grid, shades, block_vox_dark(world, vox), &random);
     } else if (zox_has(node, ModelMotifNode)) {
-        block_node_motif(world, run, node, vox, voxels, depth, &random);
+        block_node_motif(world, run, s, vox, voxels, depth, &random);
     } else if (zox_has(node, ModelHueNode)) {
         const byte tinted = zox_has(vox, SecondaryColor);  // its own, set where it's spawned (a realm's petals)
         const color tint = tinted ? zox_getv(vox, SecondaryColor) : color_white;

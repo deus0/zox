@@ -1,5 +1,5 @@
 // A block's vox from its graph (doc/plans/block_vox_nodes.md): its settings the vox's own components (Color,
-//  SecondaryColor, Seed, VoxUniqueColors, VoxColorRange, VRegions, RubbleHeight, RubbleCount)
+//  SecondaryColor, Seed, VoxUniqueColors, VoxColorRange, RubbleHeight, RubbleCount)
 //  - a palette node (shades, ramp) adds colours and keeps their range on its run (ModelRun range, dark): the
 //    nodes after it use the latest (voronoi, noise, field, layer, border, tufts)
 //  - furniture: a palette colour a node (tint, swatch), then a box a node, in u (a 16th of a block)
@@ -49,14 +49,14 @@ static void block_shades_sort(color_rgb* shades, byte count) {
     }
 }
 
-// a tint or swatch node's colour added, the latest palette range; its NodeGlow its glow (ColorGlows, the colours
-//  before it none)
-static void block_node_color(ecs* world, ModelRun* run, entity node, entity vox, color_rgb c) {
+// a tint or swatch node's colour added, the latest palette range, glowing if glow (ColorGlows, the colours before it
+//  none)
+static void block_node_color(ecs* world, ModelRun* run, entity vox, color_rgb c, byte glow) {
     ColorRGBs* colors = block_node_palette(world, run, vox);
     add_to_ColorRGBs(colors, c);
     const byte n = colors->length;
     model_run_range(run, (byte2) { n, n });
-    if (!zox_has(node, NodeGlow) || !zox_has(vox, ColorGlows)) {
+    if (!glow || !zox_has(vox, ColorGlows)) {
         return;
     }
     ColorGlows* glows = zox_getm(vox, ColorGlows);
@@ -65,38 +65,40 @@ static void block_node_color(ecs* world, ModelRun* run, entity node, entity vox,
     for (int i = start; i < n - 1; i++) {
         glows->value[i] = 0;
     }
-    glows->value[n - 1] = zox_getv(node, NodeGlow);
+    glows->value[n - 1] = glow;
 }
 
-// the vox's Color times the node's Brightness (none: as is); HueComplement: its complement, the hue turned 180 +-30
+// the vox's Color times its "brightness" (none: as is); with "complement" its complement, the hue turned 180 +-30
 //  (zox_srand of the vox's Seed), 20 more saturated, 10 brighter (a bed's blanket on its wood)
-static void block_node_tint(ecs* world, ModelRun* run, entity node, entity vox) {
+static void block_node_tint(ecs* world, ModelRun* run, const StackRun* s, entity vox) {
     color_rgb c = color_to_color_rgb(zox_getv(vox, Color));
-    if (zox_has(node, Brightness)) {
-        color_rgb_multiply_float(&c, zox_getv(node, Brightness));
+    const float* brightness = stack_input(s, zox_id(PinA), zox_id(FloatValue));
+    if (brightness) {
+        color_rgb_multiply_float(&c, *brightness);
     }
-    if (zox_has(node, HueComplement)) {
+    if (model_byte_input(s, zox_id(PinB))) {
         zox_srand(zox_getv(vox, Seed));
         c = hsv_to_color_rgb(hsv_shift(color_rgb_to_hsv(c), 180 + frand_range(-30, 30), 20, 10));
     }
-    block_node_color(world, run, node, vox, c);
+    block_node_color(world, run, vox, c, model_byte_input(s, zox_id(PinC)));
 }
 
 // a box node's voxels, lower up to upper, clipped to the cube: its Shape3Position and Shape3Size in u, a 16th of a
-//  block, the cube NodeBlocks blocks a side; returns a block's voxels a side
-static int block_box_bounds(ecs* world, entity node, byte depth, int3* lower, int3* upper) {
-    const int blocks = zox_has(node, NodeBlocks) ? int_max(1, zox_getv(node, NodeBlocks)) : 1;
+//  block, the cube "blocks" blocks a side; returns a block's voxels a side
+static int block_box_bounds(ecs* world, const StackRun* s, byte depth, int3* lower, int3* upper) {
+    const entity node = s->step->node;
+    const int blocks = int_max(1, model_byte_input(s, zox_id(PinB)));
     const int length = octree_size(depth), block = length / blocks;
-    const byte3 p = zox_getv(node, Shape3Position), s = zox_getv(node, Shape3Size);
+    const byte3 p = zox_getv(node, Shape3Position), size = zox_getv(node, Shape3Size);
     // u in voxels, scaled down under 16 voxels a block (depth 4's door, 8 a block), each side at least a voxel
     *lower = (int3) { p.x * block / 16, p.y * block / 16, p.z * block / 16 };
-    *upper = (int3) { int_min(length, int_max(lower->x + 1, (p.x + s.x) * block / 16)),
-        int_min(length, int_max(lower->y + 1, (p.y + s.y) * block / 16)),
-        int_min(length, int_max(lower->z + 1, (p.z + s.z) * block / 16)) };
+    *upper = (int3) { int_min(length, int_max(lower->x + 1, (p.x + size.x) * block / 16)),
+        int_min(length, int_max(lower->y + 1, (p.y + size.y) * block / 16)),
+        int_min(length, int_max(lower->z + 1, (p.z + size.z) * block / 16)) };
     return block;
 }
 
-// a box node's round shape (NodeBulge), up its box: is a voxel in it, its middle wider than its ends by its bulge (voxels)
+// a box node's round shape (its "bulge" input), up its box: is a voxel in it, its middle wider than its ends by its bulge (voxels)
 static inline byte block_round_has(float bulge, int3 lower, int3 upper, int3 p) {
     const float up = 2 * (p.y + 0.5f - lower.y) / (upper.y - lower.y) - 1, narrow = bulge * up * up;
     const float x = (p.x + 0.5f - (lower.x + upper.x) * 0.5f) / fmaxf(0.5f, (upper.x - lower.x) * 0.5f - narrow);
@@ -104,20 +106,21 @@ static inline byte block_round_has(float bulge, int3 lower, int3 upper, int3 p) 
     return x * x + z * z <= 1;
 }
 
-// its bulge in voxels, block a block's voxels a side, -1 for a box
-static inline float block_box_bulge(ecs* world, entity node, int block) {
-    return zox_has(node, NodeBulge) ? zox_getv(node, NodeBulge) * block / 16.0f : -1;
+// its bulge in voxels, block a block's voxels a side, -1 for a box (no "bulge")
+static inline float block_box_bulge(const StackRun* s, int block) {
+    const byte* bulge = stack_input(s, zox_id(PinC), zox_id(ByteValue));
+    return bulge ? *bulge * block / 16.0f : -1;
 }
 
-// a box of NodeVoxel, or a round one (NodeBulge)
-static void block_node_box(ecs* world, entity node, entity vox) {
+// a box of its "voxel", or a round one
+static void block_node_box(ecs* world, const StackRun* s, entity vox) {
     const byte depth = zox_getv(vox, NodeDepth);
     int3 lower, upper;
-    const float bulge = block_box_bulge(world, node, block_box_bounds(world, node, depth, &lower, &upper));
+    const float bulge = block_box_bulge(s, block_box_bounds(world, s, depth, &lower, &upper));
     spinlock* write_lock = zox_octree_lock(world, vox);
     zox_octree_lock_begin(write_lock);
     VoxelNode* voxels = zox_getm(vox, VoxelNode);
-    const byte voxel = zox_getv(node, NodeVoxel);
+    const byte voxel = model_byte_input(s, zox_id(PinA));
     if (bulge < 0) {
         furniture_fill(voxels, depth, lower, upper, voxel);
     } else {
@@ -130,7 +133,7 @@ static void block_node_box(ecs* world, entity node, entity vox) {
     zox_octree_lock_end(write_lock);
 }
 
-// VoxUniqueColors shades of Color (ShadeSecondary: SecondaryColor), each times 1 +- VoxColorRange, then their dark;
+// VoxUniqueColors shades of Color ("secondary": SecondaryColor), each times 1 +- VoxColorRange, then their dark;
 //  its range is all but its last shade (the old builders')
 // a shade of a colour by factor (0.5 to 1.5): its OKLCH lightness scaled, its hue toward blue as it darkens and toward
 //  yellow as it lightens (painters' ramps, doc/plans/colors.md), not every channel scaled (a muddy ramp)
@@ -142,46 +145,46 @@ static inline color_rgb block_shade(const color_rgb fill, float factor) {
     return oklch_to_color_rgb(lch);
 }
 
-// a shades node's NodeGlow: its count shades, the last added (to length), glow it, more as the vox is rarer (an
-//  ore's veins); the colours before none
-static void block_shades_glow(ecs* world, entity node, entity vox, byte length, byte count) {
-    if (!zox_has(node, NodeGlow) || !zox_has(vox, ColorGlows)) {
+// a node's "glow": its count shades, the last added (to length), glow it, more as the vox is rarer (an ore's veins);
+//  the colours before none
+static void block_shades_glow(ecs* world, byte glow, entity vox, byte length, byte count) {
+    if (!glow || !zox_has(vox, ColorGlows)) {
         return;
     }
     ColorGlows* glows = zox_getm(vox, ColorGlows);
     const int start = glows->length;
     resize_ColorGlows(glows, length);
-    const byte glow = int_min(255, zox_getv(node, NodeGlow) + rarity_level(world, vox) * 30);
+    glow = int_min(255, glow + rarity_level(world, vox) * 30);
     for (int i = start; i < length; i++) {
         glows->value[i] = i >= length - count ? glow : 0;
     }
 }
 
-static void block_node_shades(ecs* world, ModelRun* run, entity node, entity vox) {
+static void block_node_shades(ecs* world, ModelRun* run, const StackRun* s, entity vox) {
     const byte count = zox_has(vox, VoxUniqueColors) ? zox_getv(vox, VoxUniqueColors) : default_unique_colors;
     const float range = zox_has(vox, VoxColorRange) ? zox_getv(vox, VoxColorRange) : default_color_range;
-    const color_rgb fill = color_to_color_rgb(zox_has(node, ShadeSecondary) ? zox_getv(vox, SecondaryColor) : zox_getv(vox, Color));
+    const color_rgb fill = color_to_color_rgb(model_byte_input(s, zox_id(PinB)) ? zox_getv(vox, SecondaryColor) : zox_getv(vox, Color));
     ColorRGBs* colors = block_node_palette(world, run, vox);
     const byte first = colors->length + 1;
     zox_srand(zox_getv(vox, Seed));
     for (int i = 0; i < count; i++) {
         add_to_ColorRGBs(colors, block_shade(fill, randf_range(1 - range, 1 + range)));
     }
-    const byte sorted = zox_has(node, ShadeSorted);
+    const byte sorted = model_byte_input(s, zox_id(PinA));
     if (sorted) {
         block_shades_sort(colors->value + first - 1, count);
     }
-    block_shades_glow(world, node, vox, colors->length, count);
+    block_shades_glow(world, model_byte_input(s, zox_id(PinC)), vox, colors->length, count);
     add_to_ColorRGBs(colors, block_shade(fill, fracture_dark_multiplier));
     // sorted: every shade, else all but the last (the old builders')
     model_run_range(run, (byte2) { first, first + count - 1 - !sorted });
     model_run_dark(run, colors->length);
 }
 
-// Count brightening steps of Color up to 1.3, from 1.3 less 2.2 times its VoxColorRange (0.34: 0.55; snow's less, near
+// "steps" brightening steps of Color up to 1.3, from 1.3 less 2.2 times its VoxColorRange (0.34: 0.55; snow's less, near
 //  white with little speckle), +-0.04, warm and cool by turns: sand's
-static void block_node_ramp(ecs* world, ModelRun* run, entity node, entity vox) {
-    const byte count = zox_has(node, Count) && zox_getv(node, Count) > 1 ? zox_getv(node, Count) : 10;
+static void block_node_ramp(ecs* world, ModelRun* run, const StackRun* s, entity vox) {
+    const byte count = int_max(2, model_byte_input(s, zox_id(PinA)));
     const float range = 2.2f * (zox_has(vox, VoxColorRange) ? zox_getv(vox, VoxColorRange) : default_color_range);
     const color_rgb fill = color_to_color_rgb(zox_getv(vox, Color));
     ColorRGBs* colors = block_node_palette(world, run, vox);
@@ -355,9 +358,8 @@ static void block_node_grain(VoxelNode* voxels, byte depth, byte2 range, uint* r
     }
 }
 
-// its Count, else n
 // count veins (6 and up: one a face first) wandering over the cube's faces (where they're seen), steps each, a voxel or two deep, of the range's
-//  shades; glint: each vein's end its lightest (the range's last, ShadeSorted)
+//  shades; glint: each vein's end its lightest (the range's last, sorted shades)
 static void block_node_veins(VoxelNode* voxels, byte depth, byte2 range, byte count, byte steps, byte glint, uint* random) {
     const int length = octree_size(depth);
     // as wide and long for any depth: made for 16 voxels a side, its strokes' radius and moves scaled up past it
@@ -621,10 +623,6 @@ static void block_node_bark(VoxelNode* voxels, byte depth, byte2 bark, uint* ran
     }
 }
 
-static inline byte block_node_count(ecs* world, entity node, byte n) {
-    return zox_has(node, Count) && zox_getv(node, Count) ? zox_getv(node, Count) : n;
-}
-
 // 4 shades of bone added, darkest first
 static byte2 block_bone_colors(ColorRGBs* colors, color_rgb fill) {
     const byte first = colors->length + 1;
@@ -660,7 +658,7 @@ static void block_node_voxels(ecs* world, ModelRun* run, const StackRun* s, enti
     spinlock* write_lock = zox_octree_lock(world, vox);
     zox_octree_lock_begin(write_lock);
     if (zox_has(node, ModelVoronoiNode)) {
-        voronoi3(voxels, depth, range, dark, zox_has(vox, VRegions) ? zox_getv(vox, VRegions) : 16, &random);
+        voronoi3(voxels, depth, range, dark, model_byte_input(s, zox_id(PinA)), &random);
     } else if (zox_has(node, ModelNoiseNode)) {
         vnoise3(voxels, depth, range, dark, &random);
     } else if (zox_has(node, ModelErodeNode)) {
@@ -678,25 +676,26 @@ static void block_node_voxels(ecs* world, ModelRun* run, const StackRun* s, enti
     } else if (zox_has(node, ModelStrataNode)) {
         block_node_strata(voxels, depth, range, &random);
     } else if (zox_has(node, ModelPebblesNode)) {
-        const color fill = zox_has(node, ShadeSecondary) ? zox_getv(vox, SecondaryColor) : zox_getv(vox, Color);
+        const color fill = model_byte_input(s, zox_id(PinB)) ? zox_getv(vox, SecondaryColor) : zox_getv(vox, Color);
         const byte stone = block_pebble_colors(colors, color_to_color_rgb(fill));
-        block_node_pebbles(voxels, depth, stone, zox_has(vox, VoxPebbles) ? zox_getv(vox, VoxPebbles) : block_node_count(world, node, 6), &random);
+        block_node_pebbles(voxels, depth, stone, model_byte_input(s, zox_id(PinA)), &random);
     } else if (zox_has(node, ModelRootsNode)) {
-        block_node_roots(voxels, depth, dark, block_node_count(world, node, 3), &random);
+        block_node_roots(voxels, depth, dark, model_byte_input(s, zox_id(PinA)), &random);
     } else if (zox_has(node, ModelSunNode)) {
         block_node_sun(voxels, depth, range);
     } else if (zox_has(node, ModelGrainNode)) {
         block_node_grain(voxels, depth, range, &random);
     } else if (zox_has(node, ModelVeinsNode)) {
-        const byte rarity = rarity_level(world, vox);
-        block_node_veins(voxels, depth, range, block_node_count(world, node, 6 + rarity * 2), 6 + rarity * 3, rarity >= 2, &random);
+        const byte rarity = rarity_level(world, vox), count = model_byte_input(s, zox_id(PinA));
+        block_node_veins(voxels, depth, range, count ? count : 6 + rarity * 2, 6 + rarity * 3, rarity >= 2, &random);
     } else if (zox_has(node, ModelTuftsNode)) {
         const byte height = zox_has(vox, RubbleHeight) ? zox_getv(vox, RubbleHeight) : 4;
         const uint count = zox_has(vox, RubbleCount) ? zox_getv(vox, RubbleCount) : 200;
         build_vox_tufts(voxels, depth, range, height, count, (uint) zox_getv(vox, Seed));
     } else if (zox_has(node, ModelCreepersNode)) {
         const ModelJoins alone = { .side = 4 };
-        build_vox_creepers(voxels, depth, range, zox_getv(node, NodeEdges), zox_has(vox, ModelJoins) ? zox_get(vox, ModelJoins) : &alone, &random);
+        const int* edges = stack_input(s, zox_id(PinA), zox_id(IntValue));
+        build_vox_creepers(voxels, depth, range, edges ? *edges : 0, zox_has(vox, ModelJoins) ? zox_get(vox, ModelJoins) : &alone, &random);
     } else if (zox_has(node, ModelBonesNode)) {
         const color* input = stack_input(s, zox_id(PinColor), zox_id(ColorValue));   // none: the vox's own
         build_vox_bones(voxels, depth, block_bone_colors(colors, color_to_color_rgb(input ? *input : zox_getv(vox, Color))), &random);
@@ -740,16 +739,16 @@ void model_block_step(ecs* world, ModelRun* run, const StackRun* s, entity vox) 
     if (!zox_has(vox, VoxelNode) || !zox_has(vox, ColorRGBs)) {
         zox_loge("[block] model [%s] has no vox", zox_getn(vox));
     } else if (zox_has(node, ModelShadesNode)) {
-        block_node_shades(world, run, node, vox);
+        block_node_shades(world, run, s, vox);
     } else if (zox_has(node, ModelRampNode)) {
-        block_node_ramp(world, run, node, vox);
+        block_node_ramp(world, run, s, vox);
     } else if (zox_has(node, ModelTintNode)) {
-        block_node_tint(world, run, node, vox);
+        block_node_tint(world, run, s, vox);
     } else if (zox_has(node, ModelSwatchNode)) {
         const color* input = stack_input(s, zox_id(PinColor), zox_id(ColorValue));   // its model's own, else its graph's
-        block_node_color(world, run, node, vox, color_to_color_rgb(input ? *input : color_white));
+        block_node_color(world, run, vox, color_to_color_rgb(input ? *input : color_white), model_byte_input(s, zox_id(PinA)));
     } else if (zox_has(node, ModelBlockBoxNode)) {
-        block_node_box(world, node, vox);
+        block_node_box(world, s, vox);
     } else {
         block_node_voxels(world, run, s, vox);
     }

@@ -34,7 +34,7 @@ static entity zox_tst_ms_lobes_graph(ecs* world, entity holder, entity cylinder,
     for (byte i = 0; i < count; i++) {
         const entity shape = spawn_node_model_shape(world, centres[i], sizes[i]);
         const entity fill = spawn_node_model(world, prefab_node_model, zox_id(ModelFillNode));
-        zox_setv(fill, NodeVoxel, 1);
+        spawn_node_model_input_byte(world, fill, zox_id(PinA), "voxel", 1);
         zox_setv(fill, NodeDepth, nodegraph_max_depth);
         if (i == 2) {
             zox_link(world, fill, Shape3InputLink, cylinder);

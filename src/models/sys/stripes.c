@@ -1,6 +1,5 @@
-// Runs stripes nodes (voctree_stripes): Count stripes of its NodeVoxel, each a blueprint voxel wide at any depth
-void process_node_model_stripes(ecs* world, entity node, entity vox, byte3 position, byte3 size) {
-    const byte value = zox_getv(node, NodeVoxel);
+// Runs stripes nodes (voctree_stripes): "count" stripes of its "voxel", each a blueprint voxel wide at any depth
+void process_node_model_stripes(ecs* world, entity node, entity vox, byte value, byte count, byte3 position, byte3 size) {
     const byte model_depth = zox_getv(vox, NodeDepth);
     const ColorRGBs* colors = zox_get(vox, ColorRGBs);
     if (!value || value > colors->length) {
@@ -12,6 +11,6 @@ void process_node_model_stripes(ecs* world, entity node, entity vox, byte3 posit
     VoxelNode* voctree = zox_getm(vox, VoxelNode);
     spinlock* write_lock = zox_octree_lock(world, vox);
     zox_octree_lock_begin(write_lock);
-    voctree_stripes(voctree, model_depth, value, position, size, zox_has(node, Count) ? zox_getv(node, Count) : 1, width);
+    voctree_stripes(voctree, model_depth, value, position, size, count, width);
     zox_octree_lock_end(write_lock);
 }

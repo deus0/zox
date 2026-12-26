@@ -23,7 +23,7 @@ if cmp -s "$work/first/seed-666-step-01.zvox" "$work/first/seed-666-step-03.zvox
     exit 1
 fi
 
-"${tool[@]}" --input "$work/first/resolved.graph" --depth 6 --set node:2:Color=120,24,40,255 \
+"${tool[@]}" --input "$work/first/resolved.graph" --depth 6 --set node:2:PinColor=120,24,40,255 \
     --nobuild --output "$work/edit"
 if cmp -s "$work/first/seed-666.png" "$work/edit/seed-666.png"; then
     echo 'Color edit did not change the rendered model' >&2

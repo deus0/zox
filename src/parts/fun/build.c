@@ -77,7 +77,7 @@ entity spawn_blueprint_build_lobes(ecs* world, const char* name, color skin_colo
         spawn_node_input(world, shape, zox_id(PinPosition), place, 0);
         spawn_node_input(world, shape, zox_id(PinSize), size, 0);
         const entity fill = spawn_node_model(world, prefab_node_model, zox_id(ModelFillNode));
-        zox_setv(fill, NodeVoxel, 1);
+        spawn_node_model_input_byte(world, fill, zox_id(PinA), "voxel", 1);
         zox_setv(fill, NodeDepth, depth);
         if (shapes[i]) {
             zox_link(world, fill, Shape3InputLink, shapes[i]);

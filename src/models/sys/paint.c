@@ -5,22 +5,17 @@ void process_node_model_paint(
     ecs* world,
     entity node,
     entity vox,
-    lint seed,
+    byte paint_type,
     byte3 position,
     byte3 size)
 {
     if (!zox_valid(node) || !zox_valid(vox)) {
         return;
     }
-    if (!zox_has(node, NodeVoxel)) {
-        zox_loge("[process_node_model_paint] Node [%s] has invalid components.", zox_getn(node));
-        return;
-    }
     if (!zox_has(vox, NodeDepth) || !zox_has(vox, ColorRGBs) || !zox_has(vox, VoxelNode)) {
         zox_loge("[process_node_model_paint] Vox [%s] has invalid components.", zox_get_name(vox));
         return;
     }
-    byte paint_type = zox_getv(node, NodeVoxel);
     byte model_depth = zox_getv(vox, NodeDepth);
     const ColorRGBs* colors = zox_get(vox, ColorRGBs);
     VoxelNode* voctree = zox_getm(vox, VoxelNode);
@@ -47,8 +42,8 @@ void process_node_model_paint(
 void model_paint_step(ecs* world, ModelRun* run, const StackRun* s, entity vox) {
     const entity node = s->step->node;
     byte3 position, size;
-    if (!zox_has(node, NodeVoxel) || !model_node_box(world, run, s, &position, &size)) {
-        zox_loge("[paint] node [%s] has no voxel or shape input", zox_getn(node));
+    if (!model_node_box(world, run, s, &position, &size)) {
+        zox_loge("[paint] node [%s] has no shape input", zox_getn(node));
         return;
     }
     if (!zox_has(vox, NodeDepth) || !zox_has(vox, ColorRGBs) || !zox_has(vox, VoxelNode)) {
@@ -56,11 +51,12 @@ void model_paint_step(ecs* world, ModelRun* run, const StackRun* s, entity vox) 
         return;
     }
     const lint seed = zox_has(vox, Seed) ? zox_getv(vox, Seed) : 0;
+    const byte voxel = model_byte_input(s, zox_id(PinA));
     if (zox_has(node, ModelPaintNode)) {
-        process_node_model_paint(world, node, vox, seed, position, size);
+        process_node_model_paint(world, node, vox, voxel, position, size);
     } else if (zox_has(node, ModelStripesNode)) {
-        process_node_model_stripes(world, node, vox, position, size);
+        process_node_model_stripes(world, node, vox, voxel, model_byte_input(s, zox_id(PinB)), position, size);
     } else {
-        process_node_model_sprinkle(world, node, vox, seed, position, size);
+        process_node_model_sprinkle(world, node, vox, voxel, model_byte_input(s, zox_id(PinB)), seed, position, size);
     }
 }

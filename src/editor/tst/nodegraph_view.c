@@ -349,6 +349,11 @@ static void zox_tst_nodegraph_pins_check(ecs* world) {
     zox_delete(graph);
 }
 
+// a colors node's "count" input
+static entity zox_tst_nodegraph_count(ecs* world, entity colors) {
+    return find_node_pin(world, colors, zox_id(NodeInput), zox_id(PinCount));
+}
+
 static void zox_tst_nodegraph_entries_check(ecs* world) {
     const entity graph = spawn_nodegraph(world, 0, "multiple entries");
     const entity first = spawn_node_leaf(world, prefab_node);
@@ -370,9 +375,10 @@ static void zox_tst_nodegraph_entries_check(ecs* world) {
         nodegraph_change_entry(world, model, end) && zox_get_links_count(world, model, NodeLink) == 1 &&
         zox_get_link(world, model, NodeLink) == end && !zox_get_link(world, colors, NodeLink) &&
         zox_get_parent(world, colors) == model, "the replacement entry did not preserve graph ownership");
-    zox_tst_check(model_nodegraph_edit_property(world, colors, zox_id(NodeColors), "3") == 2 &&
-        model_nodegraph_edit_property(world, colors, zox_id(NodeColors), "3") == 1 &&
-        !model_nodegraph_edit_property(world, colors, zox_id(NodeColors), "256") && zox_getv(colors, NodeColors) == 3,
+    const entity count = zox_tst_nodegraph_count(world, colors);
+    zox_tst_check(model_nodegraph_edit_property(world, count, zox_id(ByteValue), "3") == 2 &&
+        model_nodegraph_edit_property(world, count, zox_id(ByteValue), "3") == 1 &&
+        !model_nodegraph_edit_property(world, count, zox_id(ByteValue), "256") && zox_getv(count, ByteValue) == 3,
         "property validation or change detection failed");
     zox_setv(end, NodegraphPlace, ((int2) { 167, -52 }));
     const entity copy = clone_nodegraph_for_preview(world, model, 0);
@@ -415,11 +421,13 @@ static byte zox_tst_nodegraph_regeneration_ready(ecs* world) {
         before = preview;
         before_copy = copy;
         began = get_time_ms();
-        nodegraph_commit_value(world, window, node, zox_id(NodeColors), "3");
-        nodegraph_commit_value(world, window, node, zox_id(NodeColors), "4");
+        const entity count = zox_tst_nodegraph_count(world, node);
+        nodegraph_commit_value(world, window, count, 0, "3");
+        nodegraph_commit_value(world, window, count, 0, "4");
         edits_ms = get_time_ms() - began;
         const entity copied = zox_get_link(world, copy, NodeLink);
-        zox_tst_check(zox_getv(node, NodeColors) == 4 && zox_getv(copied, NodeColors) == 2 &&
+        const entity copied_count = zox_tst_nodegraph_count(world, copied);
+        zox_tst_check(zox_getv(count, ByteValue) == 4 && zox_getv(copied_count, ByteValue) == 2 &&
             zox_valid(before) && zox_getv(window, NodegraphPreviewPending),
             "the edit changed the active run or did not queue its replacement");
         step++;
@@ -443,8 +451,9 @@ static byte zox_tst_nodegraph_regeneration_ready(ecs* world) {
         if (!start) {
             return 0;
         }
+        const entity copied_count = zox_tst_nodegraph_count(world, zox_get_link(world, copy, NodeLink));
         zox_tst_check(!zox_valid(before) && !zox_valid(before_copy) &&
-            zox_getv(zox_get_link(world, copy, NodeLink), NodeColors) == 4 && find_node_snapshot(world, preview, node),
+            zox_getv(copied_count, ByteValue) == 4 && find_node_snapshot(world, preview, node),
             "the replacement run did not bake the latest edit for the authored node");
         zox_log("nodegraph two edits %.3f ms, preview refreshed in %.1f ms", edits_ms, get_time_ms() - began);
         on_element_clicked(world, dbg_player, start);
