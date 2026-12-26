@@ -120,6 +120,9 @@ From playing the game: confirm, reproduce in a test, then fix. Fixed ones go to 
   the minimap crashed; a crash switching windows (tests coop_block_crack, coop_map_markers, navigator_inventory pass)
 
 ## Engine bugs
+- Xiaomi 14 (2026-12-26, a Codeberg build of `7361038df`, vulkan): terrain shows half its faces from the start, and a new game
+  crashes. The Retroid is fine. Six new worlds of that commit ran on a PC (release, vulkan). What may have done it is in
+  [voxel_meshing.md](../features/voxel_meshing.md#android-bugs); the phone's crash log is needed
 - A near body whose spine snaps over in a frame (SpineLean, 23 degrees) has its hips lag it 4 frames, 5cm at most, its planted
   feet carried with them: its chest's place is the full lean's at once (ik/sys/spine.c), its turn catches up (sys/bodies.c).
   tst feet_planted logs it (2026-12-25)

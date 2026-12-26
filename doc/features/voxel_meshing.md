@@ -222,9 +222,11 @@ drawn pixels, 187,523 in the centre) pass. Normal `perf_terrain` also passes wit
 opaque terrain is visibly intact. Host Vulkan passes the minimal oracle, 86 full mesh/reference checks, 13 UV checks,
 both LOD suites, `terrain_gpu_mesh`, `terrain_smoke` and `perf_terrain`.
 
-**Follow-up (2026-12-26):** half of the start scene's cube showed on a phone's Vulkan build. Models are meshed greedily by
-another emitter of the same shader (`greedy_emit`), which still stored its corners in a loop. It calls `greedy_vertex` a corner
-now. Not looked at on a phone yet.
+**Follow-up (2026-12-26), open:** half the faces are missing on the Xiaomi 14 again, on terrain, from a build of `7361038df`.
+`emit_vertex` is the same as fixed on 2026-12-06. What changed round it since: `cdaafdd16` (faces counted, written, then the
+draw set, in three dispatches) and `8cc8a1276` (a draw's place as a vertex constant). Neither is shown to be the cause: a PC
+draws both right. Models' `greedy_emit` still had the corner loop, taken out the same day as a precaution. The start scene's
+cube isn't meshed by the shader but on the cpu.
 
 The large cyan water wall was a separate renderer bug, also reported on the Retroid Pocket Mini. The four-chunk
 `liquids_smoke` fixture reproduced it on host Vulkan and OpenGL, so it is not Adreno-specific. The GPU water buffers,
