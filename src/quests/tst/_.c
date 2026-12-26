@@ -17,6 +17,8 @@ void zox_tsts_quests(ecs* world) {
     zox_tst_set_setup("quest_tracker_text", NULL, 1);
     zox_tst_add("quest_tooltip_long", zox_tst_quest_tooltip_long_ready, zox_tst_quest_tooltip_long_check, 30);
     zox_tst_set_setup("quest_tooltip_long", NULL, 1);
+    zox_tst_add("quest_tooltip_name", zox_tst_quest_tooltip_name_ready, zox_tst_quest_tooltip_name_check, 30);
+    zox_tst_set_setup("quest_tooltip_name", NULL, 1);
     zox_tst_add("map_quest_marker", zox_tst_map_quest_marker_ready, zox_tst_map_quest_marker_check, 10);
     zox_tst_set_setup("map_quest_marker", NULL, 1);
 }

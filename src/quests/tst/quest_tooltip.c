@@ -32,3 +32,32 @@ void zox_tst_quest_tooltip_long_check(ecs* world) {
     zox_tst_check(!strcmp(buf, "Slimes\n- Quest Handed In"), "the text is [%s]", buf);
     zox_delete(quest);
 }
+
+// tst: quest_tooltip_name, a 300 letter name never writes past the room
+//  - the text ends inside the room's 256, the guard byte after it is untouched
+//  - run: bash bsh/tst.sh quest_tooltip_name
+byte zox_tst_quest_tooltip_name_ready(ecs* world) {
+    (void) world;
+    return 1;
+}
+
+void zox_tst_quest_tooltip_name_check(ecs* world) {
+    char name[301];
+    memset(name, 'a', 300);
+    name[300] = '\0';
+    const entity quest = zox_new();
+    zox_add(quest, Quest);
+    // a 256 byte room inside a 320 byte array, set to 7
+    char buf[320];
+    memset(buf, 7, sizeof(buf));
+    quest_tooltip_text(world, quest, name, buf, 256);
+    zox_tst_check(strlen(buf) <= 255, "the text is %i letters long, past the room's 256", (int) strlen(buf));
+    byte untouched = 1;
+    for (int i = 256; i < 320; i++) {
+        if ((byte) buf[i] != 7) {
+            untouched = 0;
+        }
+    }
+    zox_tst_check(untouched, "the tooltip wrote past the room");
+    zox_delete(quest);
+}

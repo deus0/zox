@@ -22,7 +22,7 @@ void quest_icon_label_event(iter* it) {
         if (zox_has(data, SlayQuest) || zox_has(data, CollectQuest)) {
             byte value = zox_getv(data, QuestValue);
             byte target = zox_getv(data, QuestTarget);
-            sprintf(result, "%i/%i", value, target);
+            snprintf(result, sizeof(result), "%i/%i", value, target);
         } else {
             result[0] = '\0';
         }
