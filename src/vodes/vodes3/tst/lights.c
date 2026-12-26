@@ -324,7 +324,9 @@ void zox_tsts_vodes3(ecs* world) {
     zox_tst_add("block_vox_lights", zox_tst_block_vox_lights_ready, zox_tst_block_vox_lights_check, 30);
     zox_tst_set_setup("block_vox_lights", NULL, 1);
     zox_tsts_grass_reload();
-    static const char* app_tests[] = { "block_crack_textured", "block_health", "block_vox_lights", "grass_reload" };
+    zox_tst_add("block_res", zox_tst_block_res_ready, zox_tst_block_res_check, 30);
+    zox_tst_set_setup("block_res", NULL, 1);
+    static const char* app_tests[] = { "block_crack_textured", "block_health", "block_vox_lights", "grass_reload", "block_res" };
     for (uint i = 0; i < sizeof(app_tests) / sizeof(*app_tests); i++) {
         zox_tst_set_app(app_tests[i]);
     }

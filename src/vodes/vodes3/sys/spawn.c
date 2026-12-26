@@ -131,7 +131,7 @@ static inline byte vode_fade_back(ecs* world, const UpdateBlockEntities* data, V
         zox_setv(e, DestroyInTime, 0);
         mesh_fade_in(world, e);
         zox_set_tag(e, Invisible, data->render_disabled);
-        zox_setv(e, RenderDepth, block_model_render_depth(world, zox_get_link(world, e, ModelLink), data->render_depth));
+        zox_setv(e, RenderDepth, block_model_render_depth(world, block, zox_get_link(world, e, ModelLink), data->render_depth));
         return 1;
     }
     return 0;

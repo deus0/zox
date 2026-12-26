@@ -15,8 +15,10 @@ static entity spawn_vode_own_model(ecs* world, entity vode, entity chunk, entity
     const entity block = zox_get_link(world, vode, BlockLink);
     const float vary = zox_has(block, BlockUniqueColor) ? zox_getv(block, BlockUniqueColor) : 0;
     const color fill = zox_getv(shared, Color);
-    const byte depth = zox_getv(shared, MaxRenderDepth);
+    // at Block Res now, the shared one can be finer; as big as it
+    const byte finest = zox_getv(shared, MaxRenderDepth), depth = byte_min(finest, block_model_depth());
     const entity e = spawn_vox_lods_from(world, vode, "unique", depth, depth, NULL);     // only seen up close: its finest mesh alone
+    zox_setv(e, BlockScale, zox_getv(shared, BlockScale) * octree_size(finest - depth));
     zox_setv(e, Seed, dna);
     zox_setv(e, Color, vary > 0 ? vary_color(fill, dna, vary) : fill);
     set_block_vox_graph(world, e, graph);
@@ -122,4 +124,12 @@ void vodes_unique_refresh(ecs* world) {
     zox_each_begin(VodesUnique);
         zox_add(e, UpdateVodesUnique);
     zox_each_end();
+}
+
+// all of them made again (Block Res changed), the shared one shown meanwhile
+void vodes_unique_again(ecs* world) {
+    zox_each_begin(UniqueModel);
+        vode_show_shared(world, zox_get_parent(world, e));
+    zox_each_end();
+    vodes_unique_refresh(world);
 }

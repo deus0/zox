@@ -276,6 +276,20 @@ A model-size node can scale blueprint coordinates to a variant's bounds. The mod
 blueprint depth to the model depth. Linked shape boxes receive the same transforms per leaf. Octree writes hold the
 model's write lock, matching other generation paths.
 
+## Block Res changed
+
+`block_depth_set` (sys/settings.c) sets the depth, then `block_models_refresh` (ins/refine.c) goes over every block there:
+
+- **Lower**: no model is touched. The vodes' chunks get `UpdateVodesLod`, so what's placed is drawn at a coarser lod.
+- **Higher**: a model coarser than it's now drawn at gets its new depth and its graph runs again on it
+  (`model_graph_run` keeps it, `NodeGraphLink`), within the usual budget a frame. It's the same entity, so placed
+  blocks, their state and what they hold stay. Its lod meshes stand for finer depths and draw as they were till meshed
+  again. Its voxels shrink as they grow in number, so it's as big in the world. Changed again meanwhile, its run
+  starts over at the last depth.
+- **Solid blocks**: their faces bake again at the new size, then the tilemap from them.
+- A model with no graph (a `.vox` file's) keeps its depth. A cracked block keeps its cracks at the depth it was hit at.
+- A bigger block's lods shift by its size (`block_extra_depth`), not by its model's depth against Block Res.
+
 ## Ownership and tests
 
 Node links own the operation graph through non-fragmenting parents. Shape ownership is described in

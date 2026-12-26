@@ -120,7 +120,10 @@ void vox_texture_system(iter* it) {
         const ColorRGBs* colors = zox_get(vox, ColorRGBs);
         int3 vox_size = zox_getv(vox, ChunkSize);
         // max depth tho
-        byte bake_depth = next_power_of_two_root(int_max(size->value.x, size->value.y));
+        byte bake_depth = 0;
+        while (octree_size(bake_depth) < int_max(size->value.x, size->value.y)) {
+            bake_depth++;
+        }
         byte vox_depth = zox_getv(vox, NodeDepth);
         // NOTE: We reduce bake depth if its greater than our models depth; a small model fits at its own
         if (bake_depth > vox_depth ||

@@ -6,7 +6,7 @@ void set_vode_lods(ecs *world, const VoxelNode *node, byte render_depth) {
         if (zox_valid(e) && zox_has(e, RenderDepth)) {
             byte current_render_depth = zox_getv(e, RenderDepth);
             // a model bigger than a block keeps its extra depths (block_model_render_depth)
-            const byte depth = block_model_render_depth(world, zox_get_link(world, e, ModelLink), render_depth);
+            const byte depth = block_model_render_depth(world, zox_get_link(world, e, BlockLink), zox_get_link(world, e, ModelLink), render_depth);
             if (current_render_depth != depth) {
                 zox_set(e, RenderDepth, { depth });
                 if (zox_has(e, Chunk3)) {

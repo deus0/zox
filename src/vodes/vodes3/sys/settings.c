@@ -1,4 +1,15 @@
 
+// Block Res changed: every chunk's block voxes drawn at it, those with a model of their own given one at it; damaged
+//  ones' gaps (as many as their model's voxels) gone till hit again
+static void vodes_depth_refresh(ecs* world) {
+    zox_each_add(BlocksSpawned, UpdateVodesLod);
+    vodes_unique_again(world);
+    zox_each_begin(VoxGaps);
+        zox_remove(zox_get_parent(world, e), Invisible);
+        zox_delete(e);
+    zox_each_end();
+}
+
 // a setting changed (its Dirty, added again each frame it changes: a slider dragged)
 void vodes_settings_on_dirty(iter* it) {
     byte dbg_log = 0;
@@ -13,7 +24,9 @@ void vodes_settings_on_dirty(iter* it) {
             if (dbg_log) {
                 zox_log("Float Setting [%s] Set [%f]", name->value, value);
             }
-            if (zox_has(e, SettingNoVodes)) {
+            if (zox_has(e, SettingBlockRes)) {
+                vodes_depth_refresh(world);
+            } else if (zox_has(e, SettingNoVodes)) {
                 zox_disable_vodes = value;
             } else if (zox_has(e, SettingVoxCracks)) {
                 block_vox_cracks = value;

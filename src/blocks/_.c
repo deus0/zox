@@ -22,7 +22,7 @@ byte block_depth = 4;
 byte2 block_depth_limits = { 1, 6 };
 
 // a realm's block models' and bodies' depth: a depth finer than Block Res, at most its finest (VR's 6: Block Res 6, its
-//  hands close to the eyes); a model bigger than a block more (block_model_extra_depth)
+//  hands close to the eyes); a model bigger than a block more (block_extra_depth)
 static inline byte block_model_depth() {
     return block_depth + 1 < block_depth_limits.y ? block_depth + 1 : block_depth_limits.y;
 }

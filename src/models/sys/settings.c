@@ -7,7 +7,7 @@ void models_settings(ecs* world, entity e) {
 #endif
 }
 
-// Block Res: blocks' depth, their prefabs' sizes to it (bodies follow, parts/fun/depth.c)
+// Block Res: blocks' depth, their prefabs' sizes to it, then the blocks already made (bodies made after follow, parts/fun/depth.c)
 void block_depth_set(ecs* world, byte depth) {
     block_depth = depth;
     const int2 size = int2_single(powers_of_two[block_depth]);
@@ -20,6 +20,7 @@ void block_depth_set(ecs* world, byte depth) {
     zox_set(prefab_vox_generated, ChunkSize, { size3 });
     zox_set(prefab_block_vox, NodeDepth, { block_depth });
     zox_set(prefab_block_vox, ChunkSize, { size3 });
+    block_models_refresh(world);
 }
 
 // Outlines: every block's, its model's dark edges and its plain texture's border; a game sets its default (import_zoxgame)
@@ -28,7 +29,7 @@ void block_outlines_set(ecs* world, byte on) {
     set_block_texture_outline(world, on);
 }
 
-// a setting changed (its Dirty, added again each frame it changes: a slider dragged)
+// a setting changed (its Dirty; Block Res and Terrain Res as their slider is let go)
 void models_settings_on_dirty(iter* it) {
     byte dbg_log = 0;
     zox_sys_world();

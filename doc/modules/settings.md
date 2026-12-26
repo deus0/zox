@@ -45,7 +45,9 @@ A setting shows in the world as it's changed, nothing to restart:
 - Near RD, Far RD and No Lods stream again round each player, standing still or not (`streaming_restream`).
 - Lighting lights every chunk again when it's turned on (`chunks_relight`), and builds the land's meshes again either way.
   Ambient Occlusion and Greedy Meshing build models' meshes again (`voxel_meshes_refresh`).
-- These wait: GPU Meshing (a chunk mesh takes it as it spawns) and Block Res (blocks made after).
+- Block Res draws the blocks already there at it, their models made finer when they're too coarse
+  ([models](models.md#block-res-changed)). Bodies keep the depth they were made at.
+- GPU Meshing waits: a chunk mesh takes it as it spawns.
 
 ## Save and load
 

@@ -19,6 +19,15 @@ static inline byte block_cube_blocks(ecs* world, entity block) {
     return cube;
 }
 
+// how many depths past a block's its model is: a bed's 1, two blocks a side
+static inline byte block_extra_depth(ecs* world, entity block) {
+    byte extra = 0;
+    while (1 << extra < block_cube_blocks(world, block)) {
+        extra++;
+    }
+    return extra;
+}
+
 // a block's persistent ID, its entity's name under its realm: its name, numbered past the first of it (block_dirt,
 //  block_dirt_2..), so it's the same each load whatever its seed or look (saves: chunks3/io/sys/block_table.c)
 #define block_id_max 64

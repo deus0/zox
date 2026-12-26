@@ -74,7 +74,7 @@ What a block's prefab is decides what its entity is:
 | `vodes_spawn_system` | spawn, main thread | chunks with `CanVodes`, new or changed |
 | `vodes_remove_system` | octree write | a chunk changed (`VoxelNodePostDirty`) |
 | `vodes_despawn_system` | octree write | `DespawnVodes` |
-| `vodes_lod_system` | update | `UpdateVodesLod`, its distance changed |
+| `vodes_lod_system` | update | `UpdateVodesLod`, its distance or Block Res changed |
 | `vodes_unique_system` | spawn, main thread | `UpdateVodesUnique`, two models a frame |
 | `vode_unique_show_system` | update | `UniqueModelNew`, once meshed |
 | `block_vox_lights_system` | update | a chunk's lights changed (`LightOctreeUpdate`) |
@@ -271,6 +271,7 @@ further off ([design](../design/blocks.md#variety), [sys/unique.c](../../src/vod
   run on a seed from its place in the world: the same each time, nothing saved. Two are begun a frame
 - It shows the shared model until its own is meshed (`UniqueModelNew`), and again once it's further off, its own deleted
 - `BlockUniqueColor`: how much one's colours vary too. None on vines, which join from block to block in one colour
+- Block Res changed, they're all made again at it (`vodes_unique_again`), as big as the shared one whatever its depth
 - It has one mesh, its finest (`spawn_vox_lods_from`): it's only seen up close. An instance asking for a coarser one than its
   model has gets the next finer (`get_model_lod_mesh`)
 - **Clinging ones join** (`BlockClinging`: vines): what's placed writes, in the voxel's block data, the side it holds and which

@@ -2,6 +2,7 @@
 #include "block_smash.c"
 #include "smash_chips.c"
 #include "reload.c"
+#include "block_res.c"
 #include "world_block.c"
 #include "lights.c"
 #include "vode_overlap.c"

@@ -2,12 +2,14 @@
 //  - the fixture's single vox block given debris' graph, two of them in the all air chunk (air_chunk.c), near: each shows a
 //    model of its own, the two not the same
 //  - their chunk further off: both show the shared model again, their own deleted; near again: grown the same as before
+//  - Block Res lowered: models of their own again, at it and as big as the shared one
 //  - the setting off: the shared model
 //  - run: bash bsh/tst.sh vode_unique
 static byte zox_tst_vu_stage = 0;
 static int zox_tst_vu_frames = 0;
 static entity zox_tst_vu_chunk = 0, zox_tst_vu_own[2];
 static byte3 zox_tst_vu_at[2];
+static byte zox_tst_vu_before;
 static uint zox_tst_vu_hash[2];
 
 static uint zox_tst_vu_hash_of(ecs* world, entity model) {
@@ -36,6 +38,12 @@ static byte zox_tst_vu_shown(ecs* world) {
         own += zox_valid(model) && model == zox_get_link(world, vode, UniqueModelLink);
     }
     return own == 2 ? 1 : shared == 2 ? 0 : 2;
+}
+
+static void zox_tst_vu_res(ecs* world, byte res) {
+    const entity setting = spawn_setting_byte_slider(world, zox_tst_world_realm, "Block Res", res, block_depth_limits);
+    zox_add(setting, SettingBlockRes);
+    zox_add(setting, Dirty);
 }
 
 byte zox_tst_vode_unique_ready(ecs* world) {
@@ -88,6 +96,20 @@ byte zox_tst_vode_unique_ready(ecs* world) {
                 const uint hash = zox_tst_vu_hash_of(world, zox_get_link(world, zox_tst_vu_vode(world, i), ModelLink));
                 zox_tst_check(hash == zox_tst_vu_hash[i], "near again [%i] grew another way", i);
             }
+            zox_tst_vu_before = block_depth;
+            zox_tst_vu_res(world, 2);
+            break;
+        case 3:
+            zox_tst_waiting = "their own models at the lower Block Res";
+            if (shown != 1) {
+                return 0;
+            }
+            const entity own = zox_get_link(world, zox_tst_vu_vode(world, 0), ModelLink), shared = zox_tst_vox_models[zox_tst_vox_single];
+            const float size = zox_getv(own, BlockScale) * octree_size(zox_getv(own, NodeDepth));
+            const float shared_size = zox_getv(shared, BlockScale) * octree_size(zox_getv(shared, NodeDepth));
+            zox_tst_check(zox_getv(own, NodeDepth) == 3 && fabsf(size - shared_size) < 0.0001f,
+                "at Block Res 2 its own is [%i] deep, [%f] big, the shared [%f]", zox_getv(own, NodeDepth), size, shared_size);
+            zox_tst_vu_res(world, zox_tst_vu_before);
             vodes_unique_distance = 0;
             vodes_unique_refresh(world);
             break;
@@ -100,7 +122,7 @@ byte zox_tst_vode_unique_ready(ecs* world) {
 }
 
 void zox_tst_vode_unique_check(ecs* world) {
-    zox_tst_check(zox_tst_vu_stage == 3 && !zox_tst_vu_shown(world), "it stopped at stage [%i]", zox_tst_vu_stage);
+    zox_tst_check(zox_tst_vu_stage == 4 && !zox_tst_vu_shown(world), "it stopped at stage [%i]", zox_tst_vu_stage);
 }
 
 void zox_tsts_vode_unique(ecs* world) {

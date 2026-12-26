@@ -9,6 +9,7 @@
 // models
 #include "node.c"
 #include "process.c"
+#include "refine.c"
 #include "block_graphs.c"
 #include "blocks_solids.c"
 #include "block_motif.c"
