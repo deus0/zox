@@ -57,7 +57,7 @@
 - Mushrooms
 
 ## Variety
-* What grows doesn't all look the same
+* No two that grow look the same up close, and nothing far away costs for it
 * Every vox block comes in a few shapes of its own, made from the realm's seed: which one a place has is its place's
 - Debris: small chunks of ground rock, piled another way each
 * What's organic varies most: how it grows, not only its colour
@@ -65,6 +65,10 @@
 - Flowers
 * What grows over more than one block joins: the realm's seed says where it crosses a block's edges, so vines run on from
   one block to the next
+* Up close a flower, a vine or a pile of debris is one of a kind, grown from its own DNA: a seed from its place in the world, so it's
+  the same each time you come back and nothing is saved. Further off it shows one of the shared shapes
+* Tall grass keeps to its shared shapes for now (2026-12-26)
+* A video setting says how far out that goes, in chunks: a slider, 0 for none on low end machines
 
 ## Dungeon growth
 * Old halls are overgrown in patches, bare stone between: moss over some of the wall's stones, vines down from the ceiling

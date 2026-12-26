@@ -61,6 +61,7 @@ zoxc_byte(RenderOrder);
 zoxc_byte(RenderDepth);
 zoxc_byte(MaxRenderDepth);
 zoxc_byte(RenderDistance);
+zoxc_int(InstanceCommand);  // a mesh's place in the instance renderer's commands (vox_instance_render_system)
 // Links
 zox_tag(MaterialLink);
 zox_tag(ShaderLink);
@@ -168,6 +169,7 @@ void zox_components_rendering(ecs *world) {
     zoxd_byte(RenderDepth);
     zoxd_byte(MaxRenderDepth);
     zoxd_byte(RenderDistance);
+    zoxd_int(InstanceCommand);
     zoxd_float(Brightness);
     zoxd_float(BlockBrightness);
     zoxd_float(Alpha);

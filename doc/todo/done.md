@@ -5,6 +5,9 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-26
+- 2026-12-26 [blocks] flowers, vines and debris are one of a kind up close, each grown from its place, a shared shape further off. A video slider says how far, 0 for none ([vodes.md](../modules/vodes.md#one-of-a-kind-up-close), vode_unique). The instance renderer has no most meshes any more, past 256 they were not drawn (instance_commands)
+- 2026-12-26 [bug] a block placed the frame after another edit of its chunk stayed unseen, the first edit's mark cleared took the second's (edits_in_a_row)
+- 2026-12-26 [tools] block_shot pictures any blocks by name in a world, or used as a player does, in place of the chest's own tool ([tools.md](../engine/tools.md))
 - 2026-12-26 [menu] the main menu's halls are longer, a little wider and darker, with mossy walls, vines and debris. Vines are a node (`creepers`, a cellular automaton whose edges a realm's seed picks, so blocks join): [growth](../design/blocks.md#dungeon-growth). A block's models can be a group of shapes (gam/zoxel/blocks/fun/variants.c)
 - 2026-12-26 [vulkan] the compute mesher counts blocks' faces in a loop of its own, the one that writes them has no branch on the stage, as when a phone last drew it right ([rules](../modules/rendering.md#compute-shaders)). To be looked at on the Xiaomi (bugs.md)
 - 2026-12-26 [devops] any games' android keys are saved to github's and codeberg's secrets with one script, or only checked ([devops.md](../engine/devops.md), bsh/android/keys.sh). zoxel's are on both

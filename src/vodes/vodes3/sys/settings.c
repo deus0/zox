@@ -17,6 +17,9 @@ void vodes_settings_on_dirty(iter* it) {
                 zox_disable_vodes = value;
             } else if (zox_has(e, SettingVoxCracks)) {
                 block_vox_cracks = value;
+            } else if (zox_has(e, SettingUniqueBlocks)) {
+                vodes_unique_distance = value;
+                vodes_unique_refresh(world);
             }
         }
     }

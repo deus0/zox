@@ -86,6 +86,8 @@ zoxc_float(BlockScale);
 zox_tag(BlockSideLink);     // a block -> the one it's placed as on a block's side, its front (+z) out from it (a sign, a sign hung)
 zox_tag(BlockLink);
 zox_tag(BlockPrefabLink);
+zox_tag(BlockUniqueGraph);  // a block of a kind of its own up close (a flower): the model graph run for each, its seed the place's (vodes3 unique.c)
+zoxc_float(BlockUniqueColor);  // how much the colours of one vary from its shared shape's (vary_color), none without: vines join in one colour
 zoxc_entities(BlockLinks)
 zox_tag(BlockManagerLink);
 zoxc_byte(InsideBlock);
@@ -201,6 +203,8 @@ void zox_components_blocks(ecs *world) {
     zoxd_nf_link(BlockSideLink);
     zoxd_nf_link(BlockLink);
     zoxd_nf_link(BlockPrefabLink);
+    zoxd_nf_link(BlockUniqueGraph);
+    zoxd_float(BlockUniqueColor);
     zoxd_nf_link(BlockManagerLink);
     zoxd_entity(BlockSound);
     zoxd_entities(BlockLinks);

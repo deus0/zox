@@ -54,6 +54,9 @@ void vodes_distance_event(iter* it) {
             continue;
         }
         zox_add(e, UpdateVodesLod);
+        if (zox_has(e, VodesUnique)) {
+            zox_add(e, UpdateVodesUnique);
+        }
         const entity terrain = zox_get_parent(world, e);
         if (zox_getv(e, RenderDepth) != zox_getv(terrain, NodeDepth)) {
             zox_add(e, DespawnVodes);

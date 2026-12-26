@@ -80,6 +80,10 @@ void spawned_block_vox(
         set_block_vox_brightness(world, chunk, positionl, e2);
     }
     zox_add(e2, BlockSpawned);
+    if (zox_is_linked_any(world, block, BlockUniqueGraph)) {
+        zox_add(chunk, VodesUnique);
+        zox_add(chunk, UpdateVodesUnique);
+    }
     // spawn_line3(world, spawn_data.positionf, float3_add(spawn_data.positionf, (float3) { 0, 2, 0 }), 2, 3);
 }
 

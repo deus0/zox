@@ -5,6 +5,11 @@ float block_health_regen = 2.5f;        // its health regen stat (health a secon
 // setting "Vox Cracks" (video): a hit block's cracks a vox of its model in its place (on), or a see through textured cube
 //  over it (off, the low option: flat, no remesh); cracks already there keep their kind
 byte block_vox_cracks = 1;
+// setting "Unique Blocks" (video): flowers, vines and debris one of a kind up close (vodes3: sys/unique.c), chunks out from the
+//  camera's: 0 none (low end machines), 1 its own; a draw each
+byte vodes_unique_distance = 2;
+byte vodes_unique_distance_max = 4;
+byte vodes_unique_a_frame = 2;          // begun a frame
 // smashed blocks (vodes3: fun/smash.c)
 byte smash_pieces_max = 72;             // pieces lying about at once, the oldest go first
 float smash_piece_life = 9;             // seconds a piece lies there

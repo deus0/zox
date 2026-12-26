@@ -2,6 +2,7 @@
 #include "despawn.c"
 #include "spawn.c"
 #include "spawn_events.c"
+#include "unique.c"
 #include "lods.c"
 #include "block_damage.c"
 #include "block_crack.c"
@@ -70,6 +71,20 @@ void zox_systems_vodes3(ecs* world) {
         [none] vodes3.UpdateVodesLod
     );
     zox_observer(vodes_distance_event, EcsOnSet, [in] rendering.RenderDistance);
+    zox_system_1(
+        vodes_unique_system,
+        zoxp_spawn,
+        [in] rendering.RenderDistance,
+        [in] chunks3.VoxelNode,
+        [none] chunks3.BlocksSpawned,
+        [none] vodes3.UpdateVodesUnique
+    );
+    zox_system(
+        vode_unique_show_system,
+        zoxp_update,
+        [none] vodes3.UniqueModelNew,
+        [none] !core.Generating
+    );
     zox_system(
         can_have_vodes_system,
         zoxp_update,

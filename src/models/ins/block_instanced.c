@@ -25,6 +25,12 @@ static inline float block_model_scale(ecs* world, entity model, float block, byt
     return block * cube / (octree_size(zox_getv(model, MaxRenderDepth)) * zox_getv(model, BlockScale));
 }
 
+// the model a place shows of a block's: one of its group (ModelGroup) by where it is
+entity block_vox_model(ecs* world, entity vox, float3 position) {
+    zox_srand(position.x * position.z * position.y);
+    return get_model_variant(world, vox, zox_rand());
+}
+
 entity spawn_block_vox_instanced(
     ecs* world,
     entity prefab,
@@ -46,10 +52,7 @@ entity spawn_block_vox_instanced(
             block_index);
         return 0;
     }
-    // NOTE: Picks a random Model based on position seed
-    // srand - pick the model randomly, off our position in world
-    zox_srand(positionf.x * positionf.z * positionf.y);
-    entity model = get_model_variant(world, vox, zox_rand());
+    const entity model = block_vox_model(world, vox, positionf);
     if (!zox_valid(model)) {
         zox_loge("Spawned BlockVoxInstance [%s::%lu] with Invalid Model [%lu] - block index [%i]",
             zox_get_name(prefab),

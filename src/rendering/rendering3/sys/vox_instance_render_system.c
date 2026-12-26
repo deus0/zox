@@ -5,9 +5,9 @@
 //    its farthest vertex from its centre, once a frame
 //  - the commands and their matrix lists are kept between frames (rendering is on the main thread), not made and
 //    freed every frame
-#define zox_instance_meshes_max 256     // a mesh a lod of each shape: past it they aren't drawn
-InstanceRenderCommand zox_instance_commands[zox_instance_meshes_max];
-float zox_instance_radius[zox_instance_meshes_max];
+
+InstanceRenderCommand* zox_instance_commands = NULL;     // a mesh a lod of each shape, grown as there are more
+int zox_instance_commands_capacity = 0;
 int zox_instance_commands_count = 0;
 int zox_instance_ubo_max = 0;
 
@@ -25,15 +25,26 @@ static inline float instance_mesh_radius(ecs* world, entity mesh) {
     return sqrtf(most) + 0.1f;  // and the sway (grass tips move zox_grass_sway_strength)
 }
 
-// the command for a mesh at an alpha this frame, a new one if it has none (-1 when full)
+// the command for a mesh at an alpha this frame, a new one if it has none
+//  - a mesh keeps its command's place (InstanceCommand): blocks one of a kind are a mesh each, a search of all of them each
 static inline int instance_command_of(ecs* world, entity mesh, byte sway, float alpha) {
-    for (int i = 0; i < zox_instance_commands_count; i++) {
+    InstanceCommand* place = zox_has(mesh, InstanceCommand) ? zox_getm(mesh, InstanceCommand) : NULL;
+    const int at = place ? place->value : 0;
+    // its place holds it, or it has none yet this frame
+    const byte is_placed = place && at < zox_instance_commands_count && zox_instance_commands[at].mesh == mesh;
+    if (is_placed && zox_instance_commands[at].alpha == alpha) {
+        return at;
+    }
+    for (int i = 0; (!place || is_placed) && i < zox_instance_commands_count; i++) {
         if (zox_instance_commands[i].mesh == mesh && zox_instance_commands[i].alpha == alpha) {
             return i;
         }
     }
-    if (zox_instance_commands_count == zox_instance_meshes_max) {
-        return -1;
+    if (zox_instance_commands_count == zox_instance_commands_capacity) {
+        const int more = int_max(64, zox_instance_commands_capacity);
+        zox_instance_commands = realloc(zox_instance_commands, sizeof(InstanceRenderCommand) * (zox_instance_commands_capacity + more));
+        memset(zox_instance_commands + zox_instance_commands_capacity, 0, sizeof(InstanceRenderCommand) * more);
+        zox_instance_commands_capacity += more;
     }
     const int i = zox_instance_commands_count++;
     InstanceRenderCommand* command = &zox_instance_commands[i];
@@ -45,7 +56,10 @@ static inline int instance_command_of(ecs* world, entity mesh, byte sway, float 
     command->sway = sway && alpha >= 1;
     command->alpha = alpha;
     command->see_through = mesh_see_through_of(world, mesh);
-    zox_instance_radius[i] = instance_mesh_radius(world, mesh);
+    command->radius = instance_mesh_radius(world, mesh);
+    if (place) {
+        place->value = i;
+    }
     return i;
 }
 
@@ -136,14 +150,11 @@ void vox_instance_render_system(iter* it) {
             last_mesh = instance;
             last_alpha = alpha;
         }
-        if (index < 0) {
-            continue;
-        }
         // outside the view: not sent (its radius scaled as the instance is, a column of its matrix)
         if (planes) {
             const float3 center = { matrix->value.w.x, matrix->value.w.y, matrix->value.w.z };
             const float scale = float3_length((float3) { matrix->value.x.x, matrix->value.x.y, matrix->value.x.z });
-            if (!is_sphere_in_frustum(planes, center, zox_instance_radius[index] * scale)) {
+            if (!is_sphere_in_frustum(planes, center, zox_instance_commands[index].radius * scale)) {
                 continue;
             }
         }

@@ -162,6 +162,20 @@ A crack vox is lit as the terrain lights its block's faces, so it doesn't show b
 - Vox ambient occlusion only darkens (meshing3 dat/_.c): an open face is its palette's colour, as its block's texture
   bakes it, so a vox of a block matches it.
 
+## One of a kind up close
+
+A block with a `BlockUniqueGraph` (flowers, debris, vines: gam/zoxel/blocks/ins) is one of a kind up close, a shared shape
+further off ([design](../design/blocks.md#variety), [sys/unique.c](../../src/vodes/vodes3/sys/unique.c)).
+
+- Within `vodes_unique_distance` chunks of the camera a vode gets a model of its own (`UniqueModelLink`, its child), its graph
+  run on a seed from its place in the world: the same each time, nothing saved. Two are begun a frame
+- It shows the shared model until its own is meshed (`UniqueModelNew`), and again once it's further off, its own deleted
+- `BlockUniqueColor`: how much one's colours vary too. None on vines, which join from block to block in one colour
+- A chunk that has some is `VodesUnique`, one with some to change `UpdateVodesUnique`: as one spawns, its `RenderDistance`
+  changes, or the setting does
+- Each is a mesh and a draw of its own. The instance renderer finds a mesh's command by its `InstanceCommand`, not a search,
+  and has room for any number. 1684 flowers in view at 1280x720: 67 to 76 fps, 90 all shared (2026-12-26)
+
 ## Settings
 
 [src/vodes/set/_.c](../../src/vodes/set/_.c):
@@ -172,6 +186,7 @@ A crack vox is lit as the terrain lights its block's faces, so it doesn't show b
 | `block_crack_frame_rate` | frames a second its cracks grow or heal by |
 | `block_health_regen` | its health regen stat's starting value (health a second times `regen_rate`) |
 | `block_vox_cracks` | the Vox Cracks setting (video): a crack vox, or textured cracks |
+| `vodes_unique_distance` | the Unique Blocks setting (video), a slider: chunks out from the camera's, 0 none, 1 its own |
 | `smash_pieces_max` | the most smashed pieces lying about, 72: the oldest go for new ones |
 | `smash_piece_life` `smash_piece_shrink` | seconds a piece stays, 9, and of those the last it shrinks over |
 | `smash_chips_max` | the most chips a frame of a block's gaps throws |
@@ -193,12 +208,13 @@ lines fall away: set in gam/zoxel/blocks/ins), `BlockInvinsible`.
 | `texture_crack` | the textured faces: cracks bleed round edges, every pixel black on the last (no world) |
 | `block_break` | breaking blocks across a chunk seam, the faces left |
 | `vode_fade_out` | a block vox streamed out fades out let go of its voxel, turns back loaded again mid fade, is deleted once hidden, and goes at once with its chunk |
+| `vode_unique` | two side by side each their own shape, the shared one further off, the same as before once back, shared with the setting at 0 |
 | `chest_mask` | the chest's body and lid split its whole exactly at the lid's line, the latch's top on the lid (a lid cut low fails) |
 | `chest_lid` | its lid's hinge fixed as it swings, each way at two scales; shut at rest, open its front up and back (a lid off its pose fails) |
 | `chest_loot` | 256 chests: the same block the same loot, in its ranges, every kind; other blocks and realms other loot |
 | `chest_open` | the player opens a chest: its windows, its loot its contents', looted, the player looting, its lid open and lit as its body; an item taken becomes the character's (unkept, it stays the contents'); shut, playing again; opened again, no new loot |
 
-`bash bsh/tools/view_chest.sh`: a chest on the test level shut, its lid half way and open, then with its windows.
+`bash bsh/tool.sh block_shot chest --use`: a chest shut, opening and open with its windows ([tools.md](../engine/tools.md)).
 
 ## Things that caught us
 

@@ -3,6 +3,7 @@ typedef struct {
     byte sway;      // uses sway material, transforms are model matrices not mvp
     entity see_through; // its model's see through mesh at the same lod (TransparentMesh), drawn after, blended; 0 none
     float alpha;    // under 1 its instances are faint (their Alpha: a ghost hand), drawn after, blended
+    float radius;   // its mesh's, its instances culled by it
     float4x4_array_d* transforms;
 } InstanceRenderCommand;
 zoxel_dynamic_array(InstanceRenderCommand)

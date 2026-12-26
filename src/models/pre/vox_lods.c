@@ -24,6 +24,7 @@ entity spawn_prefab_vox_mesh(ecs *world) {
     zox_setv(e, Brightness, 1);
     zox_setv(e, MeshIndicies, 0);
     zox_setv(e, MeshRenderCount, 0);
+    zox_setv(e, InstanceCommand, 0);
     zox_setv(e, MeshVertices, 0);
     zox_setv(e, MeshGPULink, guint2_zero);
     zox_setv(e, MeshColors, 0);
