@@ -122,6 +122,8 @@ Rules for a shader that writes a mesh, i.e. [gpu_mesh.c](../../src/meshing/meshi
 - **Never store vertices in a loop over a face's corners.** The Adreno 750's compiler (Xiaomi 14, Vulkan) loses the places of
   corners 1 to 3, so half of what's drawn is missing or bent. A function owns one corner, and is called four times by hand:
   `emit_vertex` (blocks), `greedy_vertex` (models)
+- The loop that writes faces has no other work in it: what's counted first (stage 0) is counted in a loop of its own, not by a
+  branch on the stage inside the writing one
 - A PC, an emulator and Waydroid draw the bad shader right, so passing there says nothing about a phone: look at it on one
 - One shader has more than one emitter. A fault found in one is looked for in the others: the blocks' was fixed on 2026-12-06,
   the models' kept its loop till 2026-12-26

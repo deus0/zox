@@ -226,7 +226,8 @@ both LOD suites, `terrain_gpu_mesh`, `terrain_smoke` and `perf_terrain`.
 `emit_vertex` is the same as fixed on 2026-12-06. What changed round it since: `cdaafdd16` (faces counted, written, then the
 draw set, in three dispatches) and `8cc8a1276` (a draw's place as a vertex constant). Neither is shown to be the cause: a PC
 draws both right. Models' `greedy_emit` still had the corner loop, taken out the same day as a precaution. The start scene's
-cube isn't meshed by the shader but on the cpu.
+cube isn't meshed by the shader but on the cpu. The writing loop is
+as it was on 2026-12-06 again, the counting in its own: to be looked at on the phone.
 
 The large cyan water wall was a separate renderer bug, also reported on the Retroid Pocket Mini. The four-chunk
 `liquids_smoke` fixture reproduced it on host Vulkan and OpenGL, so it is not Adreno-specific. The GPU water buffers,
