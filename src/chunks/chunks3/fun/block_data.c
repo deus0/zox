@@ -232,3 +232,11 @@ static inline byte block_place_data(ecs* world, entity block, float3 forward) {
     }
     return 0;
 }
+
+// from a filler to what its block data leads to: its base, or for one of a stack (a tree's trunk) the filler under it. So past
+//  its first step (led) it only goes down, and ends. 0 if it leads nowhere
+static inline byte block_filler_step(byte data, byte led, int3* at) {
+    const int3 offset = block_offset_decode(data);
+    *at = int3_add(*at, offset);
+    return data && (!led || offset.y < 0);
+}

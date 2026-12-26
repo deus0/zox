@@ -1,9 +1,10 @@
 // a model's mesh at a lod: its child mesh at that RenderDepth, its solid one (a see through one is TransparentMesh); its
-//  next finer if it has none so coarse (one made for up close), 0 if none; read when an instance's lod changes, not
-//  every frame
+//  next finer if it has none so coarse (one made for up close), its finest if it has none so fine, 0 if none; read when
+//  an instance's lod changes, not every frame
 static inline entity get_model_lod_mesh(ecs* world, entity model, byte depth) {
     entity finer = 0;
-    byte finer_depth = 255;
+    entity finest = 0;
+    byte finer_depth = 255, finest_depth = 0;
     iter it = zox_children(world, model);
     while (zox_children_next(it)) {
         for (int i = 0; i < it.count; i++) {
@@ -15,13 +16,16 @@ static inline entity get_model_lod_mesh(ecs* world, entity model, byte depth) {
             if (at == depth) {
                 zox_children_end(it);
                 return child;
+            } else if (at < depth && at >= finest_depth) {
+                finest = child;
+                finest_depth = at;
             } else if (at > depth && at < finer_depth) {
                 finer = child;
                 finer_depth = at;
             }
         }
     }
-    return finer;
+    return finer ? finer : finest;
 }
 
 // an instance links its model's mesh at its lod (get_model_lod_mesh) when its lod changes

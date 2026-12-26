@@ -85,6 +85,9 @@ static void block_faces_bake(ecs* world, entity block) {
 // every realm's blocks at Block Res now
 void block_models_refresh(ecs* world) {
     zox_each_begin(Block);
+        if (zox_has(e, BlockTree)) {
+            continue;       // its voxels are as big at any Block Res
+        }
         const byte extra = block_extra_depth(world, e);
         block_model_refine(world, zox_get_link(world, e, ModelLink), extra);
         block_model_refine(world, zox_get_link(world, e, ActiveModelLink), extra);

@@ -15,7 +15,9 @@ void set_chunk_block_spawns_render_disabled(
             return;
         }
 #endif
-        zox_set_tag(e, Invisible, state);
+        if (!zox_has(e, BlockTree)) {        // by its own bounds (tree_frustum_system)
+            zox_set_tag(e, Invisible, state);
+        }
     } else if (has_children_VoxelNode(node)) {
         VoxelNode* kids = get_children_VoxelNode(node);
         for (int i = 0; i < octree_length; i++) {

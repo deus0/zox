@@ -80,6 +80,10 @@ void spawned_block_vox(
         set_block_vox_brightness(world, chunk, positionl, e2);
     }
     zox_add(e2, BlockSpawned);
+    if (zox_has(block, BlockTree)) {        // it reaches out of its chunk
+        zox_setv(e2, Bounds3D, float3_single(scale * block_cube_blocks(world, block) * 0.5f));
+        zox_add(e2, BlockTree);
+    }
     if (zox_is_linked_any(world, block, BlockUniqueGraph)) {
         zox_add(chunk, VodesUnique);
         zox_add(chunk, UpdateVodesUnique);
@@ -234,6 +238,7 @@ void spawn_vodes_dive(
     //  turned about the base to its direction (its block data, items/fun/multi_block.c); a facing one (BlockFacing, a
     //  chest) a block a side turned about its middle, a clinging one (vines) to the side it lies on
     //  - its cube from its size (block_cube_blocks), not its model's depth (capped at the lods' last: a lamp's at Res 5)
+    //  - a tree (BlockTree): its cube's middle over the voxel
     const byte cube = block_cube_blocks(world, block);
     float4 rotation = quaternion_identity;
     if (cube > 1 || zox_has(block, BlockFacing)) {
@@ -244,7 +249,10 @@ void spawn_vodes_dive(
         rotation = block_side_rotation(get_block_joins(zox_get(chunk, BlockDatas), position, &joins));
     }
     if (cube > 1) {
-        const float3 to_centre = float3_single((cube - 1) * 0.5f * data->terrain_block_scale);
+        float3 to_centre = float3_single((cube - 1) * 0.5f * data->terrain_block_scale);
+        if (zox_has(block, BlockTree)) {
+            to_centre.x = to_centre.z = 0;
+        }
         positionf = float3_add(positionf, float4_rotate_float3(rotation, to_centre));
     }
     spawned_block_vox(

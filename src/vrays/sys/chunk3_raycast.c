@@ -265,21 +265,25 @@ byte raycast_voxel_node(ecs *world, entity caster, const BlockLinks* voxels, con
             if (raycasting_terrain) {
                 data->hit_block = hit_block;
             }
-            // a filler (a bed's other half): into its base's model, by its offset (block data), when its base is in this
-            //  chunk at full detail; else it stops it like a cube
+            // a filler (a bed's other half, a tree's trunk): into its base's model, by its offset (block data) or those under
+            //  it, when they're in this chunk at full detail; else it stops it like a cube
             if (zox_has(hit_block, BlockFiller) && !chunk_depth_reduction && zox_has(chunk, BlockDatas)) {
-                const byte offset_data = get_block_data(zox_get(chunk, BlockDatas), positionl);
-                const int3 offset = block_offset_decode(offset_data);
-                const int3 base = { positionl.x + offset.x, positionl.y + offset.y, positionl.z + offset.z };
-                if (offset_data && int3_in_bounds(base, byte3_to_int3(chunk_size))) {
-                    VoxelNode* base_node = getm_VoxelNode((VoxelNode*) root_voctree, chunk_depth, int3_to_byte3(base));
+                const BlockDatas* datas = zox_get(chunk, BlockDatas);
+                int3 base = byte3_to_int3(positionl);
+                VoxelNode* base_node = NULL;
+                entity base_block = hit_block;
+                for (byte led = 0; base_block && zox_has(base_block, BlockFiller); led = 1) {
+                    const byte leads = block_filler_step(get_block_data(datas, int3_to_byte3(base)), led, &base);
+                    base_node = leads && int3_in_bounds(base, byte3_to_int3(chunk_size)) ?
+                        getm_VoxelNode((VoxelNode*) root_voctree, chunk_depth, int3_to_byte3(base)) : NULL;
                     const byte base_voxel = base_node ? base_node->value : 0;
-                    if (base_voxel && base_voxel <= voxels->length && zox_has(voxels->value[base_voxel - 1], BlockVox)) {
-                        node_voxel = base_node;
-                        hit_block = voxels->value[base_voxel - 1];
-                        if (raycasting_terrain) {
-                            data->hit_block = hit_block;
-                        }
+                    base_block = base_voxel && base_voxel <= voxels->length ? voxels->value[base_voxel - 1] : 0;
+                }
+                if (base_block && zox_has(base_block, BlockVox)) {
+                    node_voxel = base_node;
+                    hit_block = base_block;
+                    if (raycasting_terrain) {
+                        data->hit_block = hit_block;
                     }
                 }
             }
@@ -322,6 +326,9 @@ byte raycast_voxel_node(ecs *world, entity caster, const BlockLinks* voxels, con
                     if (zox_valid(vox) && zox_has(vox, VoxLodMesh)) {
                         vox = zox_get_parent(world, vox);
                     }
+                } else if (zox_has(block_spawn, SkeletonOwner)) {
+                    block_type = 1;     // drawn on a skeleton (a tree up close): its own voxels
+                    vox = zox_get_link(world, block_spawn, ModelLink);
                 } else if (zox_is_linked_any(world, hit_block, ModelLink)) {
                     block_type = 2;
                     vox = zox_get_link(world, hit_block, ModelLink);

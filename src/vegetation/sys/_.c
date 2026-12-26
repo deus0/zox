@@ -23,6 +23,7 @@ void zox_systems_vegetation(ecs* world) {
         [in] chunks3.ChunkPosition,
         [out] core.GenerateCounter,
         [out] chunks3.VoxelNode,
+        [out] ?chunks3.BlockDatas,
         [none] voxel_terrains.TerrainChunk,
         [none] vegetation.GenerateVegetation,
         [none] !heights.GenerateLandfill,

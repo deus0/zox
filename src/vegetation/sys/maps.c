@@ -62,6 +62,7 @@ void vegetation_map_system(iter* it) {
         // the biome's ground cover shares and tree chance (vegetation/fun)
         float shares[4] = { 0 };
         float tree_chance = 0;
+        byte tree_reach = 0;    // its crown's (biome_tree_reach)
         int2 global_position_start = (int2) {
             tunk_position->value.x * terrain_length,
             tunk_position->value.y * terrain_length
@@ -103,8 +104,10 @@ void vegetation_map_system(iter* it) {
                     shares[2] = zox_getv(biome, WeedsChance);
                     shares[3] = zox_getv(biome, FlowerChance);
                     tree_chance = zox_getv(biome, TreeChance);
+                    tree_reach = biome_tree_reach(world, biome);
                 }
-                map[index] = is_tree_at(global_position, seed, tree_chance) ?
+                map[index] = is_tree_at(global_position, seed, tree_chance) &&
+                    (!tree_reach || tree_has_room(global_position, seed, tree_chance, tree_reach * 2)) ?
                     zox_vegetation_trees :
                     get_ground_cover(global_position, terrain_length, seed, shares);
             }

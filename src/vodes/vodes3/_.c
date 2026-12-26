@@ -22,6 +22,7 @@ void import_vodes3(ecs* world) {
     zox_tsts_vode_overlap(world);
     zox_tsts_vode_fade_out(world);
     zox_tsts_vode_unique(world);
+    zox_tsts_tree_vode(world);
     zox_tsts_block_fire(world);
     zox_tsts_vox_instances_stress();
 #endif

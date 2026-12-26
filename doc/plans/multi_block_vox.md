@@ -73,8 +73,7 @@ Nothing in drawing ties the model to its block's cube: the instance is a transfo
 
 ## Still open
 
-- Finding the base from a shared filler id: straight down for tall models; wide models need a small search or
-  the offset kept in per block data (the same store doors would use).
+- Answered (2026-12-27): a filler's block data leads to its base, or for one taller than its range (a tree) to the filler under it
 - Rotated models (a door on any wall): with doors.
 
 ## Build order: bed and door first (2026-11-15)

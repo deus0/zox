@@ -480,6 +480,13 @@ depth (4, 5, 6: 16, 32, 64 voxels a side), a column an angle (4 corners, from ab
 right naming its kind and depth. `--grid` draws a grid round each, a cell a block, its size in blocks beside its depth. The kinds are tst block_vox_graphs'. Tool `block_views`
 ([src/debug/tol](../../src/debug/tol/block_views.c)), the graphs: [block_vox_nodes.md](../plans/block_vox_nodes.md).
 
+## view_forest: a world's trees
+
+`bash bsh/tools/view_forest.sh --gpu --vulkan --release` finds the wood nearest the player and saves four pictures under
+`tst/forest/`: from the ground, from above, under a tree, and one near a town. Then it times standing in the wood and walking
+through it: fps, lowest low, draws, triangles, memory, and how long the world took to load. `zox_tst_seed=<n>` for another
+world (666), `zox_tst_block_trees=1` for the same land with trees of whole blocks.
+
 ## view_realm_blocks: a realm's blocks or items
 
 ```bash

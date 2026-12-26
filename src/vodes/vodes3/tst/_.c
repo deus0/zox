@@ -13,4 +13,5 @@
 #include "block_break_manual.c"
 #include "fade_out.c"
 #include "unique.c"
+#include "tree_vode.c"
 #include "block_fire.c"

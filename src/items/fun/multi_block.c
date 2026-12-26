@@ -3,6 +3,7 @@
 //  - placing one turns it to the placer's facing: its box turned about its base, its base's block data its direction,
 //    each filler's its offset back to its base (chunks3/fun/block_data.c); refused unless its box is all air (grass
 //    isn't replaced) and solid ground is under each of its bottom cells
+//  - a tree's trunk is fillers in a stack: each leads to the one under it, the last to the tree (vegetation/fun/trees.c)
 //  - removing any part removes the rest (multi_block_removed): a filler its base, a base its fillers, the base drops it;
 //    so does removing the ground under one, or under grass and flowers (block_needs_ground)
 //  - main thread only: they write other chunks' queues
@@ -61,16 +62,15 @@ static inline byte block_is_multi(int3 size) {
     return size.x > 1 || size.y > 1 || size.z > 1;
 }
 
-// a sized block's base from any of its parts (itself, or a filler back by its offset): its block kind, 0 if none
+// a sized block's base from any of its parts (itself, or a filler back by its offset, a tree's trunk filler by filler): its
+//  block kind, 0 if none
 static inline entity multi_block_base_at(ecs* world, entity terrain, entity realm, int3 block, int3* base) {
     entity b = realm_voxel_block(world, realm, terrain_voxel_at(world, terrain, block));
     *base = block;
-    if (zox_valid(b) && zox_has(b, BlockFiller)) {
-        const byte data = terrain_block_data_at(world, terrain, block);
-        if (!data) {
+    for (byte led = 0; zox_valid(b) && zox_has(b, BlockFiller); led = 1) {
+        if (!block_filler_step(terrain_block_data_at(world, terrain, *base), led, base)) {
             return 0;
         }
-        *base = int3_add(block, block_offset_decode(data));
         b = realm_voxel_block(world, realm, terrain_voxel_at(world, terrain, *base));
     }
     return zox_valid(b) ? b : 0;
@@ -210,32 +210,34 @@ void multi_block_removed(ecs* world, entity terrain, entity realm, int3 position
     if (!zox_valid(block)) {
         return;
     }
-    if (zox_has(block, BlockFiller)) {
-        // its base, back by its offset
-        if (old_data) {
-            const int3 base = int3_add(position, block_offset_decode(old_data));
-            if (block_is_multi(block_size_of(world, realm_voxel_block(world, realm, terrain_voxel_at(world, terrain, base))))) {
-                terrain_queue_voxel(world, terrain, base, 0, 0);
-            }
+    const byte part = zox_has(block, BlockFiller);
+    if (part) {
+        // what it leads to, by its offset
+        if (!old_data) {
+            return;
         }
+        const int3 base = int3_add(position, block_offset_decode(old_data));
+        const entity b = realm_voxel_block(world, realm, terrain_voxel_at(world, terrain, base));
+        if (zox_valid(b) && (zox_has(b, BlockFiller) || block_is_multi(block_size_of(world, b)))) {
+            terrain_queue_voxel(world, terrain, base, 0, 0);
+        }
+    }
+    if (!part && !block_is_multi(block_size_of(world, block))) {
         return;
     }
-    if (!block_is_multi(block_size_of(world, block))) {
-        return;
-    }
-    // its fillers: those round it whose offsets lead back here
-    const byte filler = block_filler_voxel(world, realm, block);
+    // the parts round it whose offsets lead back here
     const int r = block_offset_range;
     for (int x = -r; x <= r; x++)
     for (int y = -r; y <= r; y++)
     for (int z = -r; z <= r; z++) {
-        const int3 part = { position.x + x, position.y + y, position.z + z };
-        if (!(x || y || z) || terrain_voxel_at(world, terrain, part) != filler) {
+        const int3 at = { position.x + x, position.y + y, position.z + z };
+        const entity b = x || y || z ? realm_voxel_block(world, realm, terrain_voxel_at(world, terrain, at)) : 0;
+        if (!zox_valid(b) || !zox_has(b, BlockFiller)) {
             continue;
         }
-        const byte data = terrain_block_data_at(world, terrain, part);
-        if (data && int3_equals(int3_add(part, block_offset_decode(data)), position)) {
-            terrain_queue_voxel(world, terrain, part, 0, 0);
+        const byte data = terrain_block_data_at(world, terrain, at);
+        if (data && int3_equals(int3_add(at, block_offset_decode(data)), position)) {
+            terrain_queue_voxel(world, terrain, at, 0, 0);
         }
     }
 }

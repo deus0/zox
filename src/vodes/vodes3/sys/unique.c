@@ -1,7 +1,9 @@
-// blocks one of a kind up close (doc/design/blocks.md, Variety): a block with a BlockUniqueGraph (flowers, debris, vines)
+// blocks one of a kind up close (doc/design/blocks.md, Variety): a block with a BlockUniqueGraph (flowers, debris, vines, trees)
 //  - within vodes_unique_distance chunks each of its block voxes gets a model of its own, its child: the graph run on
 //    its DNA, a seed from its place in the world, so it's the same each time and nothing is saved
 //  - it shows the shared model till its own is meshed, and again once it's further off (its own deleted)
+//  - one of limbs (a tree) is drawn on a skeleton of them, bending in the wind, a depth finer than the shared one:
+//    its limbs are the shared one's, turned a little (LimbsLike), its leaves its own, so the change is hardly seen
 //  - vodes_unique_a_frame begun a frame
 //  - work to do (UpdateVodesUnique) is on a chunk that has some (VodesUnique), as one spawns or its distance changes
 
@@ -20,12 +22,22 @@ static entity spawn_vode_own_model(ecs* world, entity vode, entity chunk, entity
     const entity block = zox_get_link(world, vode, BlockLink);
     const float vary = zox_has(block, BlockUniqueColor) ? zox_getv(block, BlockUniqueColor) : 0;
     const color fill = zox_getv(shared, Color);
-    // at Block Res now, the shared one can be finer; as big as it
-    const byte finest = zox_getv(shared, MaxRenderDepth), depth = byte_min(finest, block_model_depth());
-    const entity e = spawn_vox_lods_from(world, vode, "unique", depth, depth, NULL);     // only seen up close: its finest mesh alone
-    zox_setv(e, BlockScale, zox_getv(shared, BlockScale) * octree_size(finest - depth));
+    // only seen up close: its finest mesh alone, at Block Res now (the shared one can be finer), as big as it; none if its
+    //  skeleton draws it, a depth finer
+    const byte finest = zox_getv(shared, MaxRenderDepth), limbs = zox_has(shared, ModelLimbs);
+    const byte depth = limbs ? finest + 1 : byte_min(finest, block_model_depth());
+    const entity e = limbs ? spawn_vox_unmeshed(world, vode, "unique", depth) :
+        spawn_vox_lods_from(world, vode, "unique", depth, depth, NULL);
+    zox_setv(e, BlockScale, zox_getv(shared, BlockScale) * octree_size(finest) / octree_size(depth));
     zox_setv(e, Seed, dna);
     zox_setv(e, Color, vary > 0 ? vary_color(fill, dna, vary) : fill);
+    if (limbs) {
+        zox_setv(e, LimbsLike, zox_getv(shared, Seed));
+    }
+    if (zox_has(shared, VoxUniqueColors)) {
+        zox_setv(e, VoxUniqueColors, zox_getv(shared, VoxUniqueColors));
+        zox_setv(e, VoxColorRange, zox_getv(shared, VoxColorRange));
+    }
     set_block_vox_graph(world, e, graph);
     if (zox_has(shared, SecondaryColor)) {
         const color second = zox_getv(shared, SecondaryColor);
@@ -43,10 +55,18 @@ static entity spawn_vode_own_model(ecs* world, entity vode, entity chunk, entity
 }
 
 static void vode_show_shared(ecs* world, entity vode) {
-    const entity model = zox_get_link(world, zox_get_link(world, vode, BlockLink), ModelLink);
+    const entity block = zox_get_link(world, vode, BlockLink);
+    const entity model = zox_get_link(world, block, ModelLink);
+    const entity shared = block_vox_model(world, model, vode_place(world, vode, zox_get_link(world, vode, ChunkLink)));
+    if (zox_has(vode, SkeletonOwner)) {
+        limbs_body_end(world, vode);
+        zox_add(vode, RendererInstance);
+        zox_setv(vode, RenderDepth, block_model_render_depth(world, block, shared,
+            camera_distance_to_block_depth(zox_getv(zox_get_link(world, vode, ChunkLink), RenderDistance))));
+    }
     zox_delete(zox_get_link(world, vode, UniqueModelLink));
     zox_unlink_all(world, vode, UniqueModelLink);
-    zox_set_link(world, vode, ModelLink, block_vox_model(world, model, vode_place(world, vode, zox_get_link(world, vode, ChunkLink))));
+    zox_set_link(world, vode, ModelLink, shared);
     zox_add(vode, UpdateInstanceLod);
 }
 
@@ -106,6 +126,21 @@ void vodes_unique_system(iter* it) {
     zox_sys_on_end();
 } zoxd_system(vodes_unique_system);
 
+// one of limbs: its skeleton begun, 1 once it's meshed: it's drawn instead of the shared model's instance
+static byte vode_unique_body(ecs* world, entity vode, entity model) {
+    if (!zox_has(vode, SkeletonOwner)) {
+        zox_setv(vode, RenderDepth, zox_getv(model, MaxRenderDepth));
+        limbs_body_begin(world, vode, model);
+        return 0;
+    }
+    const entity skeleton = zox_get_link(world, vode, SkeletonLink);
+    if (!zox_valid(skeleton) || !zox_is_linked_any(world, skeleton, ActiveMesh)) {
+        return 0;
+    }
+    zox_remove(vode, RendererInstance);
+    return 1;
+}
+
 // one's own model meshed at the depth it's seen at: shown
 void vode_unique_show_system(iter* it) {
     zox_sys_on_begin();
@@ -113,6 +148,13 @@ void vode_unique_show_system(iter* it) {
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         const entity vode = zox_get_parent(world, e);
+        if (zox_valid(vode) && zox_has(e, ModelLimbs)) {
+            if (vode_unique_body(world, vode, e)) {
+                zox_set_link(world, vode, ModelLink, e);
+                zox_remove(e, UniqueModelNew);
+            }
+            continue;
+        }
         const entity mesh = zox_valid(vode) ? get_model_lod_mesh(world, e, zox_getv(vode, RenderDepth)) : 0;
         if (!mesh || !zox_getv(mesh, MeshRenderCount)) {
             continue;

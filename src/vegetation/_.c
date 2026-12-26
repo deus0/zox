@@ -10,6 +10,7 @@ byte zox_disable_vegetation = 0;
 #include "com/_.c"
 #include "pre/_.c"
 #include "fun/_.c"
+#include "fun/trees.c"
 #include "sys/_.c"
 #ifdef zox_tests
 #include "tst/_.c"

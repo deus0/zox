@@ -29,6 +29,7 @@ no camera sees; the end pass drops `Loading` once the near chunks are done. It u
 |---|---|---|
 | `stream_position_system` | `sys/stream_point.c` | update: turns each streamer's world position into its terrain's chunk grid position, keeping the old cell within a half block of an edge; adds Stream / Stream2 when it changes |
 | `chunk_frustum_system` | `sys/frustum.c` | cameras pass: tests each chunk's bounds against every streaming camera's frustum, worked out from its place and lens, and sets `Invisible` on the turned ones, their meshes, block spawns and entities |
+| `tree_frustum_system` | `sys/frustum_trees.c` | cameras pass: a tree (`BlockTree`) reaches out of its chunk, so it's seen or hidden by its own bounds |
 | `stream_end_system` | `sys/stream_end.c` | spawn: ends a terrain's `Loading` once every near chunk (RenderDistance <= terrain_lod_near) is loaded and the closest queued column is past it, then calls its StreamEndEvent |
 | `streaming_settings_events` | `sys/settings.c` | on add: spawns the streaming settings on the app, and applies them when one is dragged (near/far RD, vertical RD, lods, frustums) |
 

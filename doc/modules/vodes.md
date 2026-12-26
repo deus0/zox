@@ -277,7 +277,7 @@ A crack vox is lit as the terrain lights its block's faces, so it doesn't show b
 
 ## One of a kind up close
 
-A block with a `BlockUniqueGraph` (flowers, debris, vines, bones: gam/zoxel/blocks/ins) is one of a kind up close, a shared shape
+A block with a `BlockUniqueGraph` (flowers, debris, vines, bones, trees: gam/zoxel/blocks/ins) is one of a kind up close, a shared shape
 further off ([design](../design/blocks.md#variety), [sys/unique.c](../../src/vodes/vodes3/sys/unique.c)).
 
 - Within `vodes_unique_distance` chunks of the camera a vode gets a model of its own (`UniqueModelLink`, its child), its graph
@@ -287,6 +287,9 @@ further off ([design](../design/blocks.md#variety), [sys/unique.c](../../src/vod
 - Block Res changed, they're all made again at it (`vodes_unique_again`), as big as the shared one whatever its depth
 - It has one mesh, its finest (`spawn_vox_lods_from`): it's only seen up close. An instance asking for a coarser one than its
   model has gets the next finer (`get_model_lod_mesh`)
+- **One of limbs** (a tree) is drawn on a skeleton of them, a depth finer than the shared one, so it sways in the wind
+  ([limbs](models.md#limbs)). Its limbs are the shared one's by its seed, each turned a little (`LimbsLike`), its leaves its
+  own: the shared one shows till the skeleton's mesh is up, and the change is hardly seen. Tst `tree_vode`
 - **Clinging ones join** (`BlockClinging`: vines): what's placed writes, in the voxel's block data, the side it holds and which
   edges it goes on over ([block_joins.c](../../src/chunks/chunks3/fun/block_joins.c): `block_joins`, `set_block_joins`).
   Its own model gets them as `ModelJoins`, so its stems cross an edge where its neighbour's do, along a wall, into an
@@ -334,6 +337,7 @@ lines fall away: set in gam/zoxel/blocks/ins), `BlockInvinsible`.
 | `vode_fade_out` | a block vox streamed out fades out let go of its voxel, turns back loaded again mid fade, is deleted once hidden, and goes at once with its chunk |
 | `block_joins` (chunks3) | what a clinging block holds and joins: beside it, up a wall, round a corner, over nothing; its data read back |
 | `vode_unique` | two side by side each their own shape, the shared one further off, the same as before once back, shared with the setting at 0 |
+| `tree_vode` | a tree on its own skeleton up close, the shared one's instance further off; its trunk stops a body, its crown doesn't; a block of its trunk broken, all of it goes for its trunk's wood; gone with its chunk |
 | `chest_mask` | the chest's body and lid split its whole exactly at the lid's line, the latch's top on the lid (a lid cut low fails) |
 | `chest_lid` | its lid's hinge fixed as it swings, each way at two scales; shut at rest, open its front up and back (a lid off its pose fails) |
 | `chest_loot` | 256 chests: the same block the same loot, in its ranges, every kind; other blocks and realms other loot |

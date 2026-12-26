@@ -62,7 +62,6 @@ ecs src/sky/tst/clouds.c 2
 ecs src/stats/sys/world_labels.c 2
 ecs src/stats/ui/eve/_.c 1
 ecs src/stats/ui/eve/icon.c 3
-ecs src/streaming/sys/frustum.c 1
 ecs src/streaming/sys/settings.c 5
 ecs src/terrains/voxel/tst/seams.c 1
 ecs src/towns/fun/town.c 4

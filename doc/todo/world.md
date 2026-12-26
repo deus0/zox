@@ -56,9 +56,10 @@ alone. Its prototype is on the `terrain-shapes` branch.
 - More natural grass and mushroom placement
 - Dungeons: [dungeons.md](dungeons.md)
 - Structures across chunks: trees stay in their tunk by design (cells line up with tunks), their trunks and
-  canopies cross chunks vertically fine (tst vegetation_across), but anything bigger than a cell (big trees,
+  crowns cross chunks fine (tst vegetation_across), but anything bigger than a cell (giant trees,
   ruins, houses) needs planning before chunks draw it: place it in its region (regions/fun/place.c), each chunk
   draws the voxels of the structures overlapping it, like towns into tunks (regions/fun/tunk.c)
+- A chopped tree falls: its limbs are bones already ([limbs](../modules/models.md#limbs)). Now it's gone at once, its wood dropped
 - `--findtree`: the player character walks to the nearest tree on its own, with the npc ai's move to a target, so
   npcs can use it too (find a tree, a home, food) and a test can watch it get there
 - Caves ([modules/caves.md](../modules/caves.md), Next): cheese and spaghetti noise carving, then water, lava, ores and

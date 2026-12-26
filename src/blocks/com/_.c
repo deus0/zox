@@ -5,6 +5,8 @@ zox_tag(BlockVox);
 zox_tag(BlockDungeon);
 zox_tag(BlockWood);
 zox_tag(BlockLeaves);
+zox_tag(BlockTree);           // a tree grown of fine voxels: its trunk's lowest block, its model's middle over it, the rest of its
+                              //  trunk fillers (vegetation/fun/trees.c), its Radius its crown's in blocks. Its block vox too
 zox_tag(BlockBed);
 zox_tag(BlockChest);         // a chest, 1 x 1 x 1, its direction in its block data (dungeons' treasure rooms)
 zox_tag(BlockDoor);
@@ -118,6 +120,7 @@ void zox_components_blocks(ecs *world) {
     zoxd_tag(BlockDungeon);
     zoxd_tag(BlockWood);
     zoxd_tag(BlockLeaves);
+    zoxd_tag(BlockTree);
     zoxd_tag(BlockBed);
     zoxd_tag(BlockChest);
     zoxd_tag(BlockDoor);

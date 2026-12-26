@@ -128,3 +128,22 @@ static inline byte get_ground_cover(int2 global_position, byte terrain_length, l
     }
     return zox_vegetation_grass;
 }
+
+// has a tree the room round it: none within room blocks of it that goes before it (a seeded order), so of a clump of them
+//  some stay. Trees of chance tree_chance all round (another biome's beside it may have more or fewer)
+static byte tree_has_room(int2 tree, lint seed, float tree_chance, int room) {
+    const uint order = vegetation_hash(tree.x, tree.y, seed, 7);
+    const int cells = (room + zox_tree_cell - 1) / zox_tree_cell;
+    for (int x = -cells; x <= cells; x++)
+    for (int y = -cells; y <= cells; y++) {
+        int2 other;
+        if (!(x || y) || !get_cell_tree((int2) { tree.x + x * zox_tree_cell, tree.y + y * zox_tree_cell }, seed, tree_chance, &other)) {
+            continue;
+        }
+        const int2 apart = int2_sub(other, tree);
+        if (apart.x * apart.x + apart.y * apart.y < room * room && vegetation_hash(other.x, other.y, seed, 7) > order) {
+            return 0;
+        }
+    }
+    return 1;
+}

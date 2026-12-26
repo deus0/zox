@@ -224,7 +224,9 @@ void terrain_item_drop_system(iter* it) {
                 positionf,
                 item_pickup_scale).x;*/
             if (pickup) {
-                zox_setv(pickup, Quantity, 1);
+                // a tree the wood of its whole trunk, as one of blocks would be
+                zox_setv(pickup, Quantity, !zox_has(block, BlockTree) ? 1 :
+                    grown_tree_height(world, block, chunk_block_position(world, e, update.position)));
                 zox_link(world, pickup, ItemLink, block_item);
             }
             if (dbg_log) {

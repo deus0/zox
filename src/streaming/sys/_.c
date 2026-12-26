@@ -1,5 +1,6 @@
 #include "stream_point.c"
 #include "frustum.c"
+#include "frustum_trees.c"
 #include "stream_end.c"
 #include "settings.c"
 zoxc_system_dirty(Stream);
@@ -34,6 +35,14 @@ void zox_systems_streaming(ecs* world) {
         [in] transforms3.Bounds3D,
         [in] chunks3.VoxelNode,
         [none] streaming.StreamedChunk
+    );
+    zox_system_ctx(
+        tree_frustum_system,
+        zoxp_cameras,
+        frustum_cameras,
+        [in] transforms3.Position3D,
+        [in] transforms3.Bounds3D,
+        [none] blocks.BlockTree
     );
     // add_system_process_counter(world, zox_id(chunk_frustum_system));
     // zox_set(zox_id(chunk_frustum_system), SystemDeltaMax, {  zox_lag_cutoff * 2 });

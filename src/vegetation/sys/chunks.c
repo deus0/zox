@@ -10,12 +10,14 @@ void vegetation_chunk3_system(iter* it) {
     zox_sys_in(ChunkPosition);
     zox_sys_out(GenerateCounter);
     zox_sys_out(VoxelNode);
+    zox_sys_out(BlockDatas);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(NodeDepth, depth);
         zox_sys_i(ChunkPosition, chunk_position);
         zox_sys_o(GenerateCounter, counter);
         zox_sys_o(VoxelNode, voctree);
+        BlockDatas* datas = BlockDatas_ ? &BlockDatas_[i] : NULL;
         if (zox_disable_vegetation) {
             generate_step_end(world, e, zox_id(GenerateVegetation), counter);
             continue;
@@ -56,6 +58,9 @@ void vegetation_chunk3_system(iter* it) {
         byte terrain_depth = zox_getv(terrain, NodeDepth);
         byte is_max_depth = build_depth == terrain_depth;
         byte length = octree_size(build_depth);
+        if (is_max_depth && datas && grown_trees_wait(world, realm, tunk, realm_biomes, build_depth)) {
+            continue;       // where their trunks go isn't known yet
+        }
         int3 chunk_block_position = chunk_position_to_block_position(chunk_position->value, terrain_depth);
         // lakes' bowls grow nothing (heights/fun lakes): no trees out of the water
         TerrainHeights lake_th;
@@ -84,6 +89,7 @@ void vegetation_chunk3_system(iter* it) {
         byte wood_id = 0;
         byte flower_id = 0;
         byte leaves_id = 0;
+        GrownTree grown = { 0 };
         // its octree locked while written, readers can run alongside (thread_safety.md)
         spinlock* write_lock = zox_octree_lock(world, e);
         zox_octree_lock_begin(write_lock);
@@ -140,6 +146,7 @@ void vegetation_chunk3_system(iter* it) {
                     wood_id = biome_block_index(world, biome, zox_id(BlockWood));
                     flower_id = biome_block_index(world, biome, zox_id(BlockFlower));
                     leaves_id = biome_block_index(world, biome, zox_id(BlockLeaves));
+                    grown = grown_tree_of(world, realm, biome);
                 }
                 // NOTE: All Vegetation has grass underneath except wood
                 if (veggie != zox_vegetation_trees) {
@@ -178,10 +185,15 @@ void vegetation_chunk3_system(iter* it) {
                         }
                     }
                 } else if (veggie == zox_vegetation_trees) {
-                    // a trunk, seeded height, and leaves around its top (vegetation/fun), the canopy stays in the
-                    //  tree's cell, so in this chunk's columns
                     const int2 column = (int2) { chunk_block_position.x + position.x * hmultiplier,
                         chunk_block_position.z + position.z * hmultiplier };
+                    if (grown.tree && datas) {
+                        grown_tree_draw(world, voctree, datas, build_depth, chunk_block_position,
+                            (int3) { column.x, height + 1, column.y }, &grown);
+                        continue;
+                    }
+                    // a trunk, seeded height, and leaves around its top (vegetation/fun), the canopy stays in the
+                    //  tree's cell, so in this chunk's columns
                     const int trunk = get_tree_height(column, zox_getv(terrain, Seed));
                     vegetation_draw_tree(voctree, build_depth, position, chunk_block_position.y, hmultiplier, height,
                         trunk, wood_id, leaves_id);
