@@ -45,6 +45,17 @@ void app_initialize_post_processing(ecs* world, entity app) {
     const entity vignette = spawn_setting_byte(world, app, "Vignette", zox_vignette);
     setting_tags(world, vignette, zox_id(SettingTabVideo), zox_id(SettingVignette));
     zox_set_link(world, vignette, SettingGroupLink, post_processing);
+    const entity grading = spawn_setting_byte(world, app, "Colour Grading", zox_color_grading);
+    setting_tags(world, grading, zox_id(SettingTabVideo), zox_id(SettingColorGrading));
+    zox_set_link(world, grading, SettingGroupLink, post_processing);
+    // xr: its eyes have no render texture's pass (the 3D uis are in theirs, xr/fun/eye_target.c)
+    const entity pixelation = spawn_setting_byte(world, app, "Pixelation", zox_pixelation);
+    setting_tags(world, pixelation, zox_id(SettingTabVideo), zox_id(SettingPixelation));
+    zox_set_link(world, pixelation, SettingGroupLink, post_processing);
+    if (zox_xr_active) {
+        zox_add(grading, SettingUnsupported);
+        zox_add(pixelation, SettingUnsupported);
+    }
 }
 
 void post_processing_settings_on_dirty(iter* it) {
@@ -70,12 +81,37 @@ void post_processing_settings_on_dirty(iter* it) {
             zox_set_bloom(world, value);
         } else if (zox_has(e, SettingVignette)) {
             zox_vignette = value;
+        } else if (zox_has(e, SettingColorGrading)) {
+            zox_set_color_grading(world, value);
+        } else if (zox_has(e, SettingPixelation)) {
+            zox_set_pixelation(world, value);
         } else if (zox_has(e, SettingHdr) && zox_xr_active) {
             zox_set_post_setting(world, &zox_xr_hdr, value && !zox_has(e, SettingUnsupported));
         } else if (zox_has(e, SettingHdr) && zox_hdr_output_asked != zox_hdr_output_canvas) {
             // unsupported (greyed): kept off, a saved or passed on value ignored
             const byte supported = !zox_has(e, SettingUnsupported);
             zox_gpu_set_hdr_output(value && supported ? zox_hdr_output_hdr10 : zox_hdr_output_off);
+        }
+    }
+}
+
+// a camera given a grade (spawned from its prefab, or by its game) is graded if the setting's on: read as it merges, so
+//  one spawning in the merge the setting changes in is too
+static void camera_grading_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        if (zox_color_grading) {
+            zox_add(it->entities[i], CameraGraded);
+        }
+    }
+}
+
+// the same for its pixels
+static void camera_pixelation_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        if (zox_pixelation) {
+            zox_add(it->entities[i], CameraPixelated);
         }
     }
 }
@@ -100,6 +136,8 @@ static void post_processing_viewport_camera_event(iter* it) {
 
 void zox_events_post_processing(ecs* world) {
     zox_on_add(app_initialize_post_processing_event, [none] apps.App, [none] core.Initialize);
+    zox_on_add(camera_grading_event, [none] post_processing.CameraGrading);
+    zox_on_add(camera_pixelation_event, [none] post_processing.CameraPixelRows);
     zox_on_add(post_processing_viewport_camera_event, [none] (cameras.ViewportCamera, *));
     zox_on_add(
         post_processing_settings_on_dirty,

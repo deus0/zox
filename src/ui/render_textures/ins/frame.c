@@ -39,6 +39,8 @@ entity spawn_render_frame(
     zox_setv(camera, Color, background);
     zox_setv(camera, CameraVignette, 0);
     zox_setv(camera, CameraBlur, 0);
+    zox_setv(camera, CameraGrading, 0);     // a picture in the ui, its own colours and pixels
+    zox_setv(camera, CameraPixelRows, 0);
     // Create Render Texture
     entity ui = spawn_render_texture(
         world,

@@ -1,5 +1,8 @@
 #include "hdr.c"
 #include "outlines.c"
+#include "effects.c"
+#include "grading.c"
+#include "pixelation.c"
 #include "pass.c"
 #include "output.c"
 #include "toggle.c"

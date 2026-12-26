@@ -48,6 +48,8 @@ and add it to this doc and to `--help` too.
 | `--outlines` / `--nooutlines` | the Camera Outlines setting (outlined vox models, doc/features/outlines.md), over the settings file's | [post_processing](../../src/rendering/cameras/post_processing/fun/terminal.c) |
 | `--tonemap <n>` | the Tonemap setting: how a render camera's colours past 1 reach the screen, 0 clamp, 1 soft, 2 filmic (doc/plans/hdr.md), over the settings file's | [post_processing](../../src/rendering/cameras/post_processing/fun/terminal.c) |
 | `--bloom` / `--nobloom` | the Bloom setting: bright colours glow into their surroundings (doc/plans/hdr.md), over the settings file's | [post_processing](../../src/rendering/cameras/post_processing/fun/terminal.c) |
+| `--grading` / `--nograding` | the Colour Grading setting: each camera's own exposure, contrast, saturation and temperature (doc/modules/rendering.md), over the settings file's | [post_processing](../../src/rendering/cameras/post_processing/fun/terminal.c) |
+| `--pixelation` / `--nopixelation` | the Pixelation setting: each camera's view in big pixels, so many rows high (doc/modules/rendering.md), over the settings file's | [post_processing](../../src/rendering/cameras/post_processing/fun/terminal.c) |
 | `--hdr` / `--nohdr` | the HDR setting: the screen itself in hdr (hdr10 or scrgb), vulkan only, doc/plans/hdr.md B | [post_processing](../../src/rendering/cameras/post_processing/fun/terminal.c) |
 | `--hdr-canvas` | hdr output's canvas and encode over an 8 bit swapchain, passed through (a test, looks as off) | [post_processing](../../src/rendering/cameras/post_processing/fun/terminal.c) |
 | `--portal-scale <n>` `--portal-distance <n>` `--portal-rate <n>` `--portal-views <n>` `--portal-depth <n>` `--portal-far <n>` | [portals](../modules/portals.md)' views: their resolution to the screen's (0.1 to 1), the metres they show from (0 never), frames to a picture, how many a camera has at once, how many portals deep, and the chunks streamed round a way out | [portals](../../src/portals/fun/args.c) |
@@ -144,6 +146,7 @@ Usually run through `bash bsh/tst.sh`, see [Onboarding](../howto/onboarding.md#7
 | `--view-music <seed>` | pictures of a realm's songs in the music editor and a summary, and quits (`bash bsh/tool.sh view_music`, [tools.md](tools.md)); `--view-music-out <folder>` where | [editor](../../src/editor/dbg/music_view.c) |
 | `--dungeon-map` | writes 16 dungeon layouts as an image and quits: pure, no world (`bash bsh/tools/dungeon_map.sh [--seed n]`, into `tst/dungeons`) | [dungeons](../../src/dungeons/dbg/map.c) |
 | `--dungeon-seed <n>` / `--dungeon-out <folder>` | `--dungeon-map`'s first seed (666, the same seed draws the same image) and where it writes (dungeons) | dungeons |
+| `--zeland-looks <folder>` | zeland alone: pictures of its looks from the same places (bsh/tools/view_zeland.sh), then quits | [zeland](../../gam/zeland/dbg/looks.c) |
 | `--poly-map` | writes a poly terrain's heights as an image (bsh/tools/poly_terrain.sh) and quits | terrains/poly |
 | `--poly-seed <n>` / `--poly-out <folder>` | `--poly-map`'s seed (666) and where it writes (poly) | terrains/poly |
 | `--tst-errors <n>` | fails a test once it logs this many errors (default 100) | _/tst |

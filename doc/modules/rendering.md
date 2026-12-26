@@ -25,14 +25,14 @@ GPU work belongs in its explicit phase, not in importer callbacks. GPU loss and 
 
 A render camera (the game's, each split screen player's, each viewport camera's: doc/plans/hdr.md A5) draws its 3D
 view into a render texture, and the canvas draws that texture through one pass
-(res/shaders/render_texture_rgb.frag and _rgba.frag): outlines, blur, bloom, the tonemap, noise, under water tint,
-vignette and eyelids.
+(res/shaders/render_texture_rgb.frag and _rgba.frag): outlines, blur, bloom, colour grading, the tonemap, noise,
+under water tint, vignette, eyelids and pixelation.
 
 - [post_processing](../../src/rendering/cameras/post_processing/_.c), a submodule of render cameras, holds it all:
   the effects' values on a camera (`CameraBlur`, `CameraVignette`, `CameraTint`, `CameraLids`, set on the camera3
-  prefab by its pre), the Post Processing, Camera Outlines, Tonemap, Bloom, Noise, HDR and Vignette settings and flags, and
+  prefab by its pre), the Post Processing, Camera Outlines, Tonemap, Bloom, Noise, HDR, Vignette, Colour Grading and Pixelation settings and flags, and
   the colour target's format (half floats while a tonemap or bloom is on, with mips for bloom, doc/plans/hdr.md).
-- **Post Processing** on the Video tab, a toggle group (doc/modules/uis.md): the other six are under it
+- **Post Processing** on the Video tab, a toggle group (doc/modules/uis.md): the others are under it
   (`SettingGroupLink`), shown while it's on. It switches live: its setting observer updates the camera prefabs and existing
   screen cameras, deletes their render textures and draws direct when off, or uses the same screen-texture helper as
   the boot path when on. `RenderCameraDirty` scopes gpu buffer creation to that change; the same window and camera
@@ -42,6 +42,52 @@ vignette and eyelids.
 - The pass' material: [rendering2](../../src/rendering/rendering2/mat/render_texture.c), a material per render
   texture.
 - Tests: ui/render_textures/tst (eyelids, hdr_target, post_processing_toggle and its raw-boot variant), they need geometry's cube.
+
+### Colour grading
+
+A camera's own look over its whole view ([grading.c](../../src/rendering/cameras/post_processing/fun/grading.c)), a
+component a value:
+
+| On the camera | Range | As drawn at |
+|---|---|---|
+| `CameraGrading`: how much of its grade shows | 0 to 1 | 0 |
+| `CameraExposure`: stops, each doubles the light | any | 0 |
+| `CameraContrast`: round middle grey | 0 up | 1 |
+| `CameraSaturation` | 0 (grey) up | 1 |
+| `CameraTemperature` | -1 (cool) to 1 (warm) | 0 |
+
+- The **Colour Grading** setting (`--grading` / `--nograding`, off by default, on in zeland) puts the tag
+  `CameraGraded` on every camera with a grade, or takes it off. Its values stay, so it comes back as it was.
+- Every game camera has a grade: warm and rich, for outdoors (post_processing/set). A game gives its camera, or the prefab, its
+  own: `camera_set_grading(world, camera, 1, 0.1f, 1.1f, 1.3f, 0.35f)`, or sets one value alone (`zox_lerp_float` eases it).
+  On from the start: the game sets `zox_color_grading = 1` as it's imported, as zeland does. What a player saved goes over it.
+- A camera without `CameraGrading` (an extra viewport's), or with 0 (a render frame in the ui), is drawn as it is.
+- The pass reads its camera's as it draws and calls `zox_grade` (view.glsl) in both shaders: after the bloom and before the
+  tonemap, so what it brightens past 1 rolls off with the rest. The ui and alpha aren't graded.
+- Not in XR (the setting's greyed): an eye's 3D uis are in the picture its pass draws.
+- Tests, by name: `grading_setting`, `grading_views` and `grading_views_alpha` (the rgb and rgba shaders).
+
+### Pixelation
+
+A camera's view in big square pixels ([pixelation.c](../../src/rendering/cameras/post_processing/fun/pixelation.c)). The 3D view is
+drawn as ever, its geometry, light and depth whole; the pass that puts it on the canvas reads it a big pixel at a time.
+
+- **On the camera**: `CameraPixelRows`, how many of them high its view is (270, 4 pixels each at 1080p; zeland's 216, 5 each), 0 none.
+  Rows, not a size, so it looks the same at any window size, Downscale or split screen. Each is a whole number of the texture's pixels
+  (`pixelation_cells`), so 270 rows at 720p are 240. A game sets the prefab's, or one camera's, at any time.
+- **The setting**: **Pixelation** (`--pixelation` / `--nopixelation`, off by default, on in zeland) puts the tag `CameraPixelated` on every
+  camera with rows, as Colour Grading does its own; neither touches the other. Both are saved by the settings file as any setting.
+- **The defaults**: both effects' values are on the prefabs a game's cameras come from (`add_prefab_post_processing`), their tags are
+  not: an observer on the values tags each as it spawns if its setting's on.
+- **In both shaders** (rgb and rgba): `zox_pixel_at` (view.glsl) moves the place read to its big pixel's middle, and everything after
+  reads there. The colour is 4 taps in it (one flickers as the view moves), read past the derivatives, which jump between big pixels
+  (they'd pick a bloom mip there). Alpha goes with it.
+- **Outlines** are a big pixel wide at least. A step that far off is much nearer on a slope too, so what counts is nearer than the surface
+  goes on to (`zox_outline_slope`): without it hills smeared dark.
+- **Gpu**: nothing of its own, no texture, target or pass: one uniform (`pixel_cells`), so nothing to make, resize or restore.
+- The ui is on the canvas over it, sharp. Not in XR (greyed), as Colour Grading.
+- Tests, by name: `pixelation_setting`, `pixelation_views` and `pixelation_views_alpha`, `effects_saved` (a saved choice over a game's
+  default, any game). To see them: `bash bsh/tool.sh view_zeland`.
 
 ## Vertex colours and glow
 

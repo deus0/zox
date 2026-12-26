@@ -11,6 +11,12 @@ void process_arguments_post_processing(ecs *world, char* args[], int count) {
         } else if (strcmp(args[i], "--bloom") == 0 || strcmp(args[i], "--nobloom") == 0) {
             zox_bloom = args[i][2] == 'b';
             zox_settings_set_by_args("Bloom");
+        } else if (strcmp(args[i], "--grading") == 0 || strcmp(args[i], "--nograding") == 0) {
+            zox_color_grading = args[i][2] == 'g';
+            zox_settings_set_by_args("Colour Grading");
+        } else if (strcmp(args[i], "--pixelation") == 0 || strcmp(args[i], "--nopixelation") == 0) {
+            zox_pixelation = args[i][2] == 'p';
+            zox_settings_set_by_args("Pixelation");
         } else if (strcmp(args[i], "--hdr") == 0 || strcmp(args[i], "--nohdr") == 0) {
             // the HDR setting: hdr10 or scrgb if the screen offers either (fun/output.c), asked before the window's made
             zox_hdr_output_asked = args[i][2] == 'h' ? zox_hdr_output_hdr10 : zox_hdr_output_off;

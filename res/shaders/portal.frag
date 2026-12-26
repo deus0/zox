@@ -37,7 +37,7 @@ vec3 picture() {
     vec3 color = texture(view_texture, at).rgb;
 #ifdef zox_outlines
     if (outline_data.x > 0.0) {
-        color = zox_outline(view_texture, depth_texture, mask_texture, at, color, view_plane, outline_data.w);
+        color = zox_outline(view_texture, depth_texture, mask_texture, at, color, view_plane, outline_data.w, vec2(0.0));
     }
 #endif
     return color;

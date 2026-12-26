@@ -6,6 +6,9 @@ void add_prefab_post_processing(ecs* world, entity e) {
     zox_setv(e, CameraVignette, main_menu_vignette);
     zox_setv(e, CameraTint, 0);
     zox_setv(e, CameraLids, 0);
+    camera_set_grading(world, e, camera_grading_default, camera_exposure_default, camera_contrast_default,
+        camera_saturation_default, camera_temperature_default);
+    zox_setv(e, CameraPixelRows, camera_pixel_rows_default);
 }
 
 static void camera_set_post_processing(ecs* world, entity camera, byte enabled, byte effects, byte prefab) {

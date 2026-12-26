@@ -11,6 +11,20 @@ float zox_bloom_strength = 1.0f;
 float zox_noise_strength = 0.1f;
 // setting "Vignette": the view's edges darkened (a camera's CameraVignette, eased by the player's state), off none
 byte zox_vignette = 1;
+// setting "Colour Grading", --grading / --nograding: cameras drawn with their own grade (CameraGraded, fun/grading.c).
+//  Off by default: a game that wants it on sets this as it's imported, or its player turns it on
+byte zox_color_grading = 0;
+// the grade a camera has till its game sets its own (camera_set_grading): sunny, outdoors, rich warm colours
+const float camera_grading_default = 1;
+const float camera_exposure_default = 0.1f;
+const float camera_contrast_default = 1.1f;
+const float camera_saturation_default = 1.3f;
+const float camera_temperature_default = 0.35f;
+// setting "Pixelation", --pixelation / --nopixelation: cameras' views drawn in big pixels (CameraPixelated,
+//  fun/pixelation.c). Off by default, as Colour Grading
+byte zox_pixelation = 0;
+// how many a view is high till its game says (its CameraPixelRows): 4 pixels each at 1080p
+const int camera_pixel_rows_default = 270;
 // setting "HDR" in xr: a headset's images are sdr, so the eyes' colours kept past white in half floats (the tonemap
 //  and bloom read them; they ask for half floats themselves too), xr/fun/eye_target.c
 byte zox_xr_hdr = 0;

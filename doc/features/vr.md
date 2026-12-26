@@ -23,6 +23,7 @@ colour, and only runs when there's one. Each eye works out the vignette from its
 - left out for comfort: the blur. The whole view blurs with the head, the eyes try to focus it and strain. The noise is
   left out too: a grain stuck to the lenses at one depth in both eyes
 - the Post Processing setting turns it on and off, the desktop's defaults; its Vignette toggle the vignette alone
+- not in VR: Colour Grading and Pixelation (greyed), the 3D uis are in an eye's picture by its pass
 - tst xr_post: each effect alone in the simulator's eyes
 
 Camera Outlines, Bloom, Tonemap and HDR work in VR as on the desktop once Post Processing is on, by the same defaults

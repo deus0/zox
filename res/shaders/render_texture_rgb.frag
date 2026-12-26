@@ -27,6 +27,10 @@ uniform float lids;     // the eyes closing, 0 open to 1 shut
 uniform float noiseless;    // 1: no grain (a headset's eyes: a grain stuck on the lenses, src/xr/fun/eye_target.c)
 uniform float noise;    // the grain over the whole picture, 0 to 1 (setting "Noise")
 out vec4 frag_color;    // alpha 1: the ui draws it blended (a vec3 left alpha undefined, the view black)
+// the camera's pixelation: how many big pixels its view is across and up, 0 as it is (view.glsl's zox_pixel_at)
+uniform vec2 pixel_cells;
+// past its derivatives, which jump from one big pixel to the next: the picture's own size, not a smaller mip of it
+float pixel_bias = 0.0;
 #ifdef zox_outlines
 // outlines (doc/features/outlines.md): the render camera's depth, and its mask (outlined models' id and own depth)
 #if defined(zox_views_pass) && defined(zox_multiview)
@@ -63,8 +67,21 @@ float outline_model(vec2 at, float scene) {
 
 // the line from any outlined model nearer than this pixel, in 8 directions: its width by its depth, the gap and
 //  the light's side, near black (a dark shade of the model's colour), as the blocks' baked outlines
-vec3 outline(vec3 color) {
+//  - pixelated, a line is a big pixel wide at least, or it'd fall between their middles. That far off a slope is much
+//    nearer too: what counts is nearer than the surface here goes on to (view.glsl's zox_outline_slope)
+float outline_depth(vec2 at) {
+    float scene = texture(depth_texture, zox_at(at)).r;
+    float model = outline_model(at, scene);
+    return model > 0.0 ? model : outline_linear(scene);
+}
+
+vec3 outline(vec2 uv, vec3 color) {
     vec2 texel = 1.0 / vec2(zox_size(depth_texture, 0));
+    float wide = outline_data.w;
+    if (pixel_cells.x > 0.0) {
+        wide *= pixel_cells.y * texel.y;
+        texel = 1.0 / pixel_cells;
+    }
     float scene = texture(depth_texture, zox_at(uv)).r;
     float model = outline_model(uv, scene);
     float here = model > 0.0 ? model : outline_linear(scene);
@@ -74,19 +91,24 @@ vec3 outline(vec3 color) {
         float angle = float(i) * 0.7853982;
         vec2 direction = vec2(cos(angle), sin(angle));
         float side = 1.0 + 0.2 * dot(direction, OUTLINE_LIGHT_AWAY);
+        float slope = 0.0;
+        if (pixel_cells.x > 0.0) {
+            direction = floor(direction + 0.5);     // whole big pixels
+            slope = zox_outline_slope(here, outline_depth(uv + direction * texel), outline_depth(uv - direction * texel));
+        }
         for (int r = 1; r <= 8; r++) {
             vec2 at = uv + direction * float(r) * texel;
             float there = outline_model(at, texture(depth_texture, zox_at(at)).r);
-            float gap = here - there;
+            float gap = (slope > 0.0 ? 1.0 / (1.0 / here + slope * float(r)) : here) - there;
             if (there <= 0.0 || gap < OUTLINE_GAP_MIN) {
                 continue;
             }
             float g = smoothstep(OUTLINE_GAP_MIN, OUTLINE_GAP_FULL, gap);
-            float width = clamp(outline_data.w / there, 1.0, 5.0) * (0.6 + 0.4 * g) * side;
+            float width = clamp(wide / there, 1.0, 5.0) * (0.6 + 0.4 * g) * side;
             float coverage = (0.5 + 0.5 * g) * (1.0 - smoothstep(width - 0.5, width + 0.5, float(r)));
             if (coverage > best) {
                 best = coverage;
-                line = texture(zexture, zox_at(at)).rgb * 0.12;
+                line = textureLod(zexture, zox_at(at), 0.0).rgb * 0.12;
             }
         }
     }
@@ -113,6 +135,13 @@ vec3 bloom_light(vec2 at) {
 }
 #endif
 
+// the camera's colour grade (view.glsl's zox_grade)
+uniform float grading;      // how much of it, 0 none to 1
+uniform float exposure;     // stops
+uniform float contrast;     // 1 as drawn
+uniform float saturation;   // 1 as drawn
+uniform float temperature;  // -1 cool to 1 warm
+
 uniform float tonemap;  // colours past 1 (a camera's half float target) back to the screen's: 0 clamp, 1 soft shoulder
                         //  past 0.8, 2 filmic (doc/plans/hdr.md)
 const float TONEMAP_KNEE = 0.8;
@@ -138,6 +167,15 @@ vec3 tone(vec3 c) {
     }
     // the aces fit (Narkowicz 2015)
     return clamp((c * (2.51 * c + 0.03)) / (c * (2.43 * c + 0.59) + 0.14), 0.0, 1.0);
+}
+
+// a big pixel's colour, 4 taps of what's in it: one alone would flicker as the view moves
+vec3 pixel_color(vec2 at) {
+    vec2 off = 0.25 / pixel_cells;
+    return (texture(zexture, zox_at(at + vec2(-off.x, -off.y)), pixel_bias).rgb +
+        texture(zexture, zox_at(at + vec2(off.x, -off.y)), pixel_bias).rgb +
+        texture(zexture, zox_at(at + vec2(-off.x, off.y)), pixel_bias).rgb +
+        texture(zexture, zox_at(at + vec2(off.x, off.y)), pixel_bias).rgb) * 0.25;
 }
 
 // === constants ===
@@ -170,7 +208,7 @@ vec3 gaussian_blur_rgb(zox_sampler image, vec2 uv, float radius) {
     vec3 sum = vec3(0.0);
     float weightSum = 0.0;
     for (int i = 0; i < 9; i++) {
-        vec3 s = texture(image, zox_at(uv + offsets[i])).rgb;
+        vec3 s = texture(image, zox_at(uv + offsets[i]), pixel_bias).rgb;
         sum += s * GAUSS_KERNEL[i];
         weightSum += GAUSS_KERNEL[i];
     }
@@ -179,13 +217,18 @@ vec3 gaussian_blur_rgb(zox_sampler image, vec2 uv, float radius) {
 
 void main() {
     vec3 color;
-    vec3 base = texture(zexture, zox_at(uv)).rgb;
+    // pixelated: all of it from the middle of the big pixel it's in, the grain, the vignette and the lids too
+    vec2 at = zox_pixel_at(uv, pixel_cells);
+    if (pixel_cells.x > 0.0) {
+        pixel_bias = -16.0;
+    }
+    vec3 base = pixel_cells.x > 0.0 ? pixel_color(at) : texture(zexture, zox_at(uv)).rgb;
     // Blur
     if (blur > 0.0) {
         // above 1 it widens: a second ring blur times wider (the pause's), 18 taps
-        vec3 blurred = gaussian_blur_rgb(zexture, uv, BLUR_RADIUS);
+        vec3 blurred = gaussian_blur_rgb(zexture, at, BLUR_RADIUS);
         if (blur > 1.0) {
-            blurred = (blurred + gaussian_blur_rgb(zexture, uv, BLUR_RADIUS * blur)) * 0.5;
+            blurred = (blurred + gaussian_blur_rgb(zexture, at, BLUR_RADIUS * blur)) * 0.5;
         }
         color = mix(base, blurred, min(blur, 1.0));
     } else {
@@ -194,18 +237,22 @@ void main() {
     // outlines after the blur: sharp over a blurred view (a pause), the blur's taps had none
 #ifdef zox_outlines
     if (outline_data.x > 0.0) {
-        color = outline(color);
+        color = outline(at, color);
     }
 #endif
 #ifdef zox_glsl300
     if (bloom > 0.0) {
-        color += bloom_light(uv) * bloom;
+        color += bloom_light(at) * bloom;
     }
 #endif
+    // before the tonemap: what it pushes past 1 rolls off with the rest
+    if (grading > 0.0) {
+        color = zox_grade(color, grading, exposure, contrast, saturation, temperature);
+    }
     color = tone(color);
 
     // Noise
-    float grain = random(uv);
+    float grain = random(at);
     color = mix(
         color,
         vec3(grain),
@@ -216,17 +263,17 @@ void main() {
 
     // Vignette
     float vignette_smoothness = 0.8;
-    float vignette_mask = smoothstep(1.0 - vignette_smoothness, 1.0, length(uv - vec2(0.5, 0.5)));
+    float vignette_mask = smoothstep(1.0 - vignette_smoothness, 1.0, length(at - vec2(0.5, 0.5)));
     color *= 1.0 - vignette_mask * (vignette);
 
     // Eyelids: dark from the top (0.6 of the way) and the bottom (0.4), the corners first, an eye's shape (as xr/fun/eye_render.c)
     if (lids > 0.0) {
-        float u = uv.x * 2.0 - 1.0;
+        float u = at.x * 2.0 - 1.0;
         float bulge = 1.0 + 0.8 * u * u;  // the corners further in: an eye's almond opening
         float top = min(1.0, 0.6 * lids * bulge);
         float bottom = min(1.0, 0.4 * lids * bulge);
         float edge = 0.015;
-        float lid = max(smoothstep(1.0 - top - edge, 1.0 - top, uv.y), 1.0 - smoothstep(bottom, bottom + edge, uv.y));
+        float lid = max(smoothstep(1.0 - top - edge, 1.0 - top, at.y), 1.0 - smoothstep(bottom, bottom + edge, at.y));
         color *= lids >= 1.0 ? 0.0 : 1.0 - lid;
     }
 

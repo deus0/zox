@@ -143,6 +143,22 @@ bool zox_faded(float fade) {
     return fade > 0.0 ? d >= 1.0 - fade : d < -fade;
 }
 
+// a camera's colour grade (rendering/cameras/post_processing/fun/grading.c), both render texture passes', before the
+//  tonemap: it brings what's past 1 back to the screen
+//  - amount: 0 as drawn to 1 all graded; exposure in stops; contrast and saturation 1 as drawn; temperature -1 to 1
+const vec3 GRADE_LUMA = vec3(0.2126, 0.7152, 0.0722);
+const float GRADE_MIDDLE = 0.5;     // the grey contrast leaves as it is
+const float GRADE_WARMTH = 0.25;    // red's gain at temperature 1, blue's loss
+vec3 zox_grade(vec3 color, float amount, float exposure, float contrast, float saturation, float temperature) {
+    vec3 c = max(color, vec3(0.0)) * exp2(exposure);
+    vec3 warmth = vec3(1.0 + GRADE_WARMTH * temperature, 1.0, 1.0 - GRADE_WARMTH * temperature);
+    c *= warmth / dot(warmth, GRADE_LUMA);      // a grey keeps its brightness
+    // a curve through black and the middle grey: darks never fall under 0, a flat line's would
+    c = pow(max(c / GRADE_MIDDLE, vec3(0.0001)), vec3(contrast)) * GRADE_MIDDLE;
+    c = max(mix(vec3(dot(c, GRADE_LUMA)), c, saturation), vec3(0.0));
+    return mix(color, c, amount);
+}
+
 // a ui mask's pixel coloured (textures' TextureMask): red its fill, green its outline, each 180 (MASK_BASE) shaded by
 //  the graph's gradient and bevel; its colours' alphas by which it is, premultiplied
 const float MASK_BASE = 180.0 / 255.0;
@@ -158,6 +174,12 @@ vec4 zox_ui_masked(vec4 m, float mask, vec4 fill, vec4 outline) {
     vec4 c = zox_ui_mask(m, fill, outline);
     float b = mask - 1.0;
     return c + vec4(outline.rgb * b, b) * (1.0 - c.a);
+}
+
+// pixelation (post_processing/fun/pixelation.c): the middle of the big pixel this is in, cells of them across and up the
+//  view (0: as it is). Under 1: the last column or row may be cut, its middle past the edge
+vec2 zox_pixel_at(vec2 at, vec2 cells) {
+    return cells.x > 0.0 ? min((floor(at * cells) + 0.5) / cells, vec2(0.9999)) : at;
 }
 
 #ifdef zox_outlines
@@ -184,8 +206,25 @@ float zox_outline_model(highp usampler2D masks, vec2 at, highp float scene, high
 
 // the line from any outlined model nearer than this pixel, in 8 directions: its width by its depth (width: pixels at a
 //  metre), the gap and the light's side, near black (a dark shade of the model's colour), as the blocks' baked outlines
-vec3 zox_outline(sampler2D picture, sampler2D depths, highp usampler2D masks, vec2 uv, vec3 color, highp vec4 plane, float width) {
+//  - cells: pixelated, a line is a big pixel wide at least, or it'd fall between their middles; 0 not. That far off a slope
+//    is much nearer too: what counts is nearer than the surface here goes on to (1 / depth is straight over a plane)
+float zox_outline_slope(highp float here, highp float ahead, highp float behind) {
+    float on = 1.0 / ahead - 1.0 / here, back = 1.0 / here - 1.0 / behind;
+    return abs(on) < abs(back) ? on : back;    // the other's over an edge
+}
+
+float zox_outline_depth(sampler2D depths, highp usampler2D masks, vec2 at, highp vec4 plane) {
+    highp float scene = texture(depths, at).r;
+    float model = zox_outline_model(masks, at, scene, plane);
+    return model > 0.0 ? model : zox_outline_linear(at, scene, plane);
+}
+
+vec3 zox_outline(sampler2D picture, sampler2D depths, highp usampler2D masks, vec2 uv, vec3 color, highp vec4 plane, float width, vec2 cells) {
     vec2 texel = 1.0 / vec2(textureSize(depths, 0));
+    if (cells.x > 0.0) {
+        width *= cells.y * texel.y;
+        texel = 1.0 / cells;
+    }
     highp float scene = texture(depths, uv).r;
     float model = zox_outline_model(masks, uv, scene, plane);
     float here = model > 0.0 ? model : zox_outline_linear(uv, scene, plane);
@@ -195,10 +234,16 @@ vec3 zox_outline(sampler2D picture, sampler2D depths, highp usampler2D masks, ve
         float angle = float(i) * 0.7853982;
         vec2 direction = vec2(cos(angle), sin(angle));
         float side = 1.0 + 0.2 * dot(direction, ZOX_OUTLINE_LIGHT_AWAY);
+        float slope = 0.0;
+        if (cells.x > 0.0) {
+            direction = floor(direction + 0.5);     // whole big pixels
+            slope = zox_outline_slope(here, zox_outline_depth(depths, masks, uv + direction * texel, plane),
+                zox_outline_depth(depths, masks, uv - direction * texel, plane));
+        }
         for (int r = 1; r <= 8; r++) {
             vec2 at = uv + direction * float(r) * texel;
             float there = zox_outline_model(masks, at, texture(depths, at).r, plane);
-            float gap = here - there;
+            float gap = (slope > 0.0 ? 1.0 / (1.0 / here + slope * float(r)) : here) - there;
             if (there <= 0.0 || gap < ZOX_OUTLINE_GAP_MIN) {
                 continue;
             }
@@ -207,7 +252,7 @@ vec3 zox_outline(sampler2D picture, sampler2D depths, highp usampler2D masks, ve
             float coverage = (0.5 + 0.5 * g) * (1.0 - smoothstep(wide - 0.5, wide + 0.5, float(r)));
             if (coverage > best) {
                 best = coverage;
-                line = texture(picture, at).rgb * 0.12;
+                line = textureLod(picture, at, 0.0).rgb * 0.12;
             }
         }
     }
