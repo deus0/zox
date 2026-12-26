@@ -1,42 +1,56 @@
-// a limbs node's settings, its pins' (com/_.c says what each is)
+// a limbs node's settings, a pin each (com/_.c says what each is): a range is picked in once a model, its vary up to that
+//  much more or less a limb
 typedef struct {
-    float3 count, length, width, from, spread, curve;
-    byte3 pieces;
+    float2 count, length, from, spread;
+    float count_vary, length_vary, spread_vary;
+    float radius, tip, flare, shorter, rise, wander, bark;
+    byte pieces, bones;
 } LimbsLook;
 
 // limbs grown from source, another limbs node's output (0: up from the floor's middle); its own output
 entity block_graph_limbs(ecs* world, entity* last, entity source, const LimbsLook* look) {
     const entity e = block_graph_add(world, last, zox_id(ModelLimbsNode));
-    const entity type = zox_id(Float3Value);
+    const entity range = zox_id(Float2Value), number = zox_id(FloatValue);
     spawn_node_input_named(world, e, zox_id(PinSource), "source", source, 0);
-    spawn_node_model_input(world, e, zox_id(PinCount), "count", type, &look->count);
-    spawn_node_model_input(world, e, zox_id(PinLimbLength), "length", type, &look->length);
-    spawn_node_model_input(world, e, zox_id(PinLimbWidth), "width", type, &look->width);
-    spawn_node_model_input(world, e, zox_id(PinLimbFrom), "from", type, &look->from);
-    spawn_node_model_input(world, e, zox_id(PinLimbSpread), "spread", type, &look->spread);
-    spawn_node_model_input(world, e, zox_id(PinLimbCurve), "curve", type, &look->curve);
-    spawn_node_model_input(world, e, zox_id(PinLimbPieces), "pieces", zox_id(Byte3Value), &look->pieces);
+    spawn_node_model_input(world, e, zox_id(PinCount), "count", range, &look->count);
+    spawn_node_model_input(world, e, zox_id(PinCountVary), "count vary", number, &look->count_vary);
+    spawn_node_model_input(world, e, zox_id(PinLength), "length", range, &look->length);
+    spawn_node_model_input(world, e, zox_id(PinLengthVary), "length vary", number, &look->length_vary);
+    spawn_node_model_input(world, e, zox_id(PinShorter), "shorter", number, &look->shorter);
+    spawn_node_model_input(world, e, zox_id(PinLimbRadius), "radius", number, &look->radius);
+    spawn_node_model_input(world, e, zox_id(PinLimbTip), "tip", number, &look->tip);
+    spawn_node_model_input(world, e, zox_id(PinLimbFlare), "flare", number, &look->flare);
+    spawn_node_model_input(world, e, zox_id(PinLimbFrom), "from", range, &look->from);
+    spawn_node_model_input(world, e, zox_id(PinSpread), "spread", range, &look->spread);
+    spawn_node_model_input(world, e, zox_id(PinSpreadVary), "spread vary", number, &look->spread_vary);
+    spawn_node_model_input(world, e, zox_id(PinLimbRise), "rise", number, &look->rise);
+    spawn_node_model_input(world, e, zox_id(PinLimbWander), "wander", number, &look->wander);
+    spawn_node_model_input(world, e, zox_id(PinLimbBark), "bark", number, &look->bark);
+    spawn_node_model_input_byte(world, e, zox_id(PinLimbPieces), "pieces", look->pieces);
+    spawn_node_model_input_byte(world, e, zox_id(PinLimbBones), "bones", look->bones);
     return spawn_node_output(world, e, zox_id(PinLimbs));
 }
 
-// a clump at each of source's limbs' ends: size its radius (a range) of the cube's side, rough its edge and height
-void block_graph_clumps(ecs* world, entity* last, entity source, float3 size, float3 rough) {
+// a clump at each of source's limbs' ends: size its radius (a range) of the cube's side, rough its edge, height of its width
+void block_graph_clumps(ecs* world, entity* last, entity source, float2 size, float rough, float height) {
     const entity e = block_graph_add(world, last, zox_id(ModelClumpsNode));
     spawn_node_input_named(world, e, zox_id(PinSource), "source", source, 0);
-    spawn_node_model_input(world, e, zox_id(PinSize), "size", zox_id(Float3Value), &size);
-    spawn_node_model_input(world, e, zox_id(PinRough), "rough", zox_id(Float3Value), &rough);
+    spawn_node_model_input(world, e, zox_id(PinSize), "size", zox_id(Float2Value), &size);
+    spawn_node_model_input(world, e, zox_id(PinRough), "rough", zox_id(FloatValue), &rough);
+    spawn_node_model_input(world, e, zox_id(PinClumpHeight), "height", zox_id(FloatValue), &height);
 }
 
 // the graph editor's create menu
 static entity spawn_node_model_limbs_default(ecs* world) {
     entity e = 0;
-    const LimbsLook look = { .count = { 1, 1 }, .length = { 0.5f, 0.6f }, .width = { 0.05f, 0.4f, 0.4f }, .pieces = { 4, 4 } };
+    const LimbsLook look = { .count = { 1, 1 }, .length = { 0.5f, 0.6f }, .radius = 0.05f, .tip = 0.4f, .flare = 0.4f,
+        .pieces = 4, .bones = 4 };
     block_graph_limbs(world, &e, 0, &look);
     return e;
 }
 
 static entity spawn_node_model_clumps_default(ecs* world) {
     entity e = 0;
-    block_graph_clumps(world, &e, 0, (float3) { 0.06f, 0.08f }, (float3) { 0.4f, 0.8f });
+    block_graph_clumps(world, &e, 0, (float2) { 0.06f, 0.08f }, 0.4f, 0.8f);
     return e;
 }

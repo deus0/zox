@@ -1,11 +1,19 @@
 // limb nodes' steps on their model: its pieces (ModelLimbs) and their voxels, each voxel's piece in BoneNode
+//  - a limbs node grows its pieces at once, no voxels yet; they're then drawn a piece at a time, a clumps node's clumps one at
+//    a time, so a frame's budget (sys/stack.c) is passed by one of them at most (ModelRun's part: which is next)
+//  - one like another (LimbsLike) grows by that one's seed, its limbs past the first turned a little by its own
 //  - its bones (CombineBones: a piece's bone) as its end step runs
 #define model_limb_voxels_max 254       // BoneNode's a byte: pieces past it are their parent's voxels
 #define model_limb_thinnest 0.87f       // half a voxel's diagonal: a limb thinner had gaps
 
-static float3 limb_pin(const StackRun* s, entity role) {
-    const float3* value = stack_input(s, role, zox_id(Float3Value));
-    return value ? *value : float3_zero;
+static float limb_pin(const StackRun* s, entity role) {
+    const float* value = stack_input(s, role, zox_id(FloatValue));
+    return value ? *value : 0;
+}
+
+static float2 limb_range(const StackRun* s, entity role) {
+    const float2* value = stack_input(s, role, zox_id(Float2Value));
+    return value ? *value : float2_zero;
 }
 
 // the output its "source" is wired to, 0 if it isn't
@@ -15,13 +23,18 @@ static entity limb_source(ecs* world, const StackRun* s) {
 }
 
 // a range's value for this model
-static inline float limb_pick(uint* random, float3 range) {
+static inline float limb_pick(uint* random, float2 range) {
     return range.x + (range.y - range.x) * motif_unit(seed_next(random));
 }
 
 // a limb's own, up to more either way
 static inline float limb_vary(uint* random, float value, float more) {
     return value + more * (2 * motif_unit(seed_next(random)) - 1);
+}
+
+// a model's limbs' seed: its own, or the one's it's like (LimbsLike)
+static inline uint limbs_seed(ecs* world, entity vox) {
+    return (uint) (zox_has(vox, LimbsLike) ? zox_getv(vox, LimbsLike) : zox_getv(vox, Seed));
 }
 
 // a model about to run a graph with limbs: what they write, its last run's cleared; 1 if it was added now
@@ -40,18 +53,22 @@ static byte model_limbs_begin(ecs* world, entity model, const GraphStack* stack)
         return 1;
     }
     resize_ModelLimbs(zox_getm(model, ModelLimbs), 0);
+    spinlock* lock = zox_octree_lock(world, model);
+    zox_octree_lock_begin(lock);
     VoxelNode* voxels = zox_getm(model, VoxelNode);
     close_VoxelNode(voxels);
     voxels->value = 0;
     BoneNode* bones = zox_getm(model, BoneNode);
     close_BoneNode(bones);
     bones->value = 0;
+    zox_octree_lock_end(lock);
     return 0;
 }
 
-static LimbDraw limb_draw_begin(ecs* world, const ModelRun* run, entity vox, uint salt) {
+static LimbDraw limb_draw_begin(ecs* world, const ModelRun* run, entity vox) {
     const byte depth = zox_getv(vox, NodeDepth);
-    return (LimbDraw) { zox_getm(vox, VoxelNode), zox_getm(vox, BoneNode), depth, octree_size(depth), run->range, salt };
+    return (LimbDraw) { zox_getm(vox, VoxelNode), zox_getm(vox, BoneNode), depth, octree_size(depth), run->range,
+        seed_stream((uint) zox_getv(vox, Seed), run->step) };
 }
 
 // a piece's place in BoneNode, its nearest parent's that has one past the byte
@@ -75,41 +92,47 @@ static float3 limb_at(const ModelLimbs* limbs, int first, float t, int* piece, f
 
 typedef struct {
     float3 at, way;
-    float length, radius, tip, flare, rise, wander, bark;
+    float length, radius, tip, flare, rise, wander;
     entity pin;
     int parent;
-    byte3 pieces;
+    int pieces, bones;
 } LimbGrow;
 
 // its radius t along it: from its foot, flared, to its tip
-static inline float limb_radius(const LimbGrow* g, float t) {
-    return fmaxf(model_limb_thinnest, g->radius * (1 + (g->tip - 1) * t + g->flare * expf(-t * 12)));
+static inline float limb_radius(float radius, float tip, float flare, float t) {
+    return fmaxf(model_limb_thinnest, radius * (1 + (tip - 1) * t + flare * expf(-t * 12)));
 }
 
 // a limb grown a piece at a time, each turned a little from the last, its pieces added
-static void limb_grow(ModelLimbs* limbs, const LimbDraw* draw, uint* random, LimbGrow g) {
-    const int count = int_max(1, g.pieces.x);
+static void limb_grow(ModelLimbs* limbs, uint* random, LimbGrow g) {
+    const int count = int_max(1, g.pieces);
     for (int i = 0; i < count; i++) {
         const float3 wander = { limb_vary(random, 0, 1), limb_vary(random, 0, 0.5f), limb_vary(random, 0, 1) };
         if (i) {
             g.way = float3_normalize(float3_add(g.way, float3_add((float3) { 0, g.rise, 0 }, float3_scale(wander, g.wander))));
         }
         const float start = (float) i / count, end = (i + 1.0f) / count;
-        ModelLimb limb = { .pin = g.pin, .parent = g.parent, .from = g.at, .radius = { limb_radius(&g, start), limb_radius(&g, end) },
-            .place = i, .count = count, .bone = i < g.pieces.y };
+        ModelLimb limb = { .pin = g.pin, .parent = g.parent, .from = g.at, .width = g.radius, .along = start * g.length,
+            .radius = { limb_radius(g.radius, g.tip, g.flare, start), limb_radius(g.radius, g.tip, g.flare, end) },
+            .place = i, .count = count, .bone = i < g.bones };
         limb.to = float3_add(g.at, float3_scale(g.way, g.length / count));
         limb.to.y = fmaxf(limb.to.y, 0);      // roots lie on the floor
         add_to_ModelLimbs(limbs, limb);
         g.parent = limbs->length - 1;
-        // drawn in parts a voxel wider at most: its foot's flare is a curve
-        const int parts = int_max(1, (int) ceilf(limb.radius.x - limb.radius.y));
-        for (int j = 0; j < parts; j++) {
-            const float a = (float) j / parts, b = (j + 1.0f) / parts, t = start + a / count;
-            const float2 radius = { limb_radius(&g, t), limb_radius(&g, start + b / count) };
-            limb_draw(draw, float3_lerp(limb.from, limb.to, a), float3_lerp(limb.from, limb.to, b), radius,
-                fminf(g.bark, radius.x * 0.3f), t * g.length, limb_bone_value(limbs, g.parent));
-        }
         g.at = limb.to;
+    }
+}
+
+// a piece's voxels, drawn in parts a voxel wider at most: its limb's foot's flare is a curve
+static void limb_piece_draw(const LimbDraw* draw, const ModelLimbs* limbs, int piece, float tip, float flare, float bark) {
+    const ModelLimb* limb = &limbs->value[piece];
+    const float start = (float) limb->place / limb->count, length = float3_length(float3_sub(limb->to, limb->from)) * limb->count;
+    const int parts = int_max(1, (int) ceilf(limb->radius.x - limb->radius.y));
+    for (int j = 0; j < parts; j++) {
+        const float a = (float) j / parts, b = (j + 1.0f) / parts, t = start + a / limb->count;
+        const float2 radius = { limb_radius(limb->width, tip, flare, t), limb_radius(limb->width, tip, flare, start + b / limb->count) };
+        limb_draw(draw, float3_lerp(limb->from, limb->to, a), float3_lerp(limb->from, limb->to, b), radius,
+            fminf(bark, radius.x * 0.3f), limb->along + a * length / limb->count, limb_bone_value(limbs, piece));
     }
 }
 
@@ -122,26 +145,29 @@ static float3 limb_way(float3 parent, float spread, float turn) {
     return float3_normalize(float3_add(float3_scale(parent, cosf(angle)), float3_scale(out, sinf(angle))));
 }
 
-static void model_limbs_grow(ecs* world, ModelRun* run, const StackRun* s, entity vox) {
-    uint random = seed_stream((uint) zox_getv(vox, Seed), run->step);
+// a limbs node's pieces, on each of its source's limbs
+static void model_limbs_grow(ecs* world, const ModelRun* run, const StackRun* s, entity vox, entity pin) {
+    uint random = seed_stream(limbs_seed(world, vox), run->step), own = seed_stream((uint) zox_getv(vox, Seed), run->step);
+    const float unlike = zox_has(vox, LimbsLike) ? model_limb_unlike : 0;
     ModelLimbs* limbs = zox_getm(vox, ModelLimbs);
-    const LimbDraw draw = limb_draw_begin(world, run, vox, seed_next(&random));
-    const float3 length = limb_pin(s, zox_id(PinLimbLength)), width = limb_pin(s, zox_id(PinLimbWidth));
-    const float3 from = limb_pin(s, zox_id(PinLimbFrom)), spread = limb_pin(s, zox_id(PinLimbSpread));
-    const float3 curve = limb_pin(s, zox_id(PinLimbCurve)), count = limb_pin(s, zox_id(PinCount));
-    const byte3* pieces = stack_input(s, zox_id(PinLimbPieces), zox_id(Byte3Value));
+    const int side = octree_size(zox_getv(vox, NodeDepth));
+    const float2 length = limb_range(s, zox_id(PinLength)), spread = limb_range(s, zox_id(PinSpread));
+    const float2 from = limb_range(s, zox_id(PinLimbFrom)), count = limb_range(s, zox_id(PinCount));
+    const float width = limb_pin(s, zox_id(PinLimbRadius)), spread_vary = limb_pin(s, zox_id(PinSpreadVary));
+    const float count_vary = limb_pin(s, zox_id(PinCountVary)), length_vary = limb_pin(s, zox_id(PinLengthVary));
     const float each_length = limb_pick(&random, length), each_spread = limb_pick(&random, spread);
-    const float shorter = from.z * motif_unit(seed_next(&random));
+    const float shorter = limb_pin(s, zox_id(PinShorter)) * motif_unit(seed_next(&random));
     const entity source = limb_source(world, s);
-    LimbGrow g = { .tip = width.y, .flare = width.z, .rise = curve.x, .wander = curve.y, .bark = curve.z,
-        .pin = find_node_pin(world, s->step->node, zox_id(NodeOutput), zox_id(PinLimbs)), .pieces = pieces ? *pieces : (byte3) { 1 } };
+    LimbGrow g = { .tip = limb_pin(s, zox_id(PinLimbTip)), .flare = limb_pin(s, zox_id(PinLimbFlare)),
+        .rise = limb_pin(s, zox_id(PinLimbRise)), .wander = limb_pin(s, zox_id(PinLimbWander)), .pin = pin,
+        .pieces = model_byte_input(s, zox_id(PinLimbPieces)), .bones = model_byte_input(s, zox_id(PinLimbBones)) };
     if (!source) {
-        g.at = (float3) { draw.length * 0.5f, 0, draw.length * 0.5f };
-        g.way = limb_way((float3) { 0, 1, 0 }, limb_vary(&random, each_spread, spread.z), 6.2831853f * motif_unit(seed_next(&random)));
-        g.length = each_length * draw.length;
-        g.radius = width.x * draw.length;
+        g.at = (float3) { side * 0.5f, 0, side * 0.5f };
+        g.way = limb_way((float3) { 0, 1, 0 }, limb_vary(&random, each_spread, spread_vary), M_PI * 2 * motif_unit(seed_next(&random)));
+        g.length = each_length * side;
+        g.radius = width * side;
         g.parent = -1;
-        limb_grow(limbs, &draw, &random, g);
+        limb_grow(limbs, &random, g);
         return;
     }
     const int parents = limbs->length;
@@ -153,57 +179,72 @@ static void model_limbs_grow(ecs* world, ModelRun* run, const StackRun* s, entit
         for (int j = 0; j < limbs->value[i].count; j++) {
             parent_length += float3_length(float3_sub(limbs->value[i + j].to, limbs->value[i + j].from));
         }
-        const int grown = (int) roundf(limb_vary(&random, limb_pick(&random, count), count.z));
-        const float turned = 6.2831853f * motif_unit(seed_next(&random));
+        const int grown = (int) roundf(limb_vary(&random, limb_pick(&random, count), count_vary));
+        const float turned = M_PI * 2 * motif_unit(seed_next(&random));
         for (int j = 0; j < grown; j++) {
             const float along = (j + 0.15f + 0.7f * motif_unit(seed_next(&random))) / grown;
             float3 way;
             float radius;
             g.at = limb_at(limbs, i, from.x + (from.y - from.x) * along, &g.parent, &way, &radius);
             // the golden angle round it, so no two are over each other
-            g.way = limb_way(way, limb_vary(&random, each_spread, spread.z), limb_vary(&random, turned + j * 2.3999632f, 0.35f));
-            g.length = parent_length * fmaxf(0.05f, limb_vary(&random, each_length, length.z)) * (1 - shorter * along);
-            g.radius = width.x * radius;
-            limb_grow(limbs, &draw, &random, g);
+            g.way = limb_way(way, limb_vary(&random, each_spread, spread_vary), limb_vary(&random, turned + j * 2.3999632f, 0.35f));
+            if (unlike) {
+                g.way = limb_way(g.way, limb_vary(&own, 0, unlike), M_PI * 2 * motif_unit(seed_next(&own)));
+            }
+            g.length = parent_length * fmaxf(0.05f, limb_vary(&random, each_length, length_vary)) * (1 - shorter * along);
+            g.radius = width * radius;
+            limb_grow(limbs, &random, g);
         }
     }
 }
 
-static void model_clumps_grow(ecs* world, ModelRun* run, const StackRun* s, entity vox) {
-    uint random = seed_stream((uint) zox_getv(vox, Seed), run->step);
-    const ModelLimbs* limbs = zox_get(vox, ModelLimbs);
-    const LimbDraw draw = limb_draw_begin(world, run, vox, seed_next(&random));
-    const float3 size = limb_pin(s, zox_id(PinSize)), rough = limb_pin(s, zox_id(PinRough));
-    const entity source = limb_source(world, s);
-    for (int i = 0; source && i < limbs->length; i++) {
-        const ModelLimb* limb = &limbs->value[i];
-        if (limb->pin != source || limb->place + 1 != limb->count) {
-            continue;
-        }
-        const float radius = limb_pick(&random, size) * draw.length;
-        const float3 around = { radius * limb_vary(&random, 1, 0.15f), radius * rough.y, radius * limb_vary(&random, 1, 0.15f) };
-        const LimbClump clump = { limb->to, around, rough.x, seed_next(&random) };
-        clump_draw(&draw, &clump, limb_vary(&random, 0, 0.12f), limb_bone_value(limbs, i));
-    }
+// a clump at a limb's end, its own seed the piece's place
+static void model_clump_grow(const StackRun* s, const LimbDraw* draw, const ModelLimbs* limbs, int piece) {
+    uint random = seed_stream(draw->salt, piece);
+    const float2 size = limb_range(s, zox_id(PinSize));
+    const float radius = limb_pick(&random, size) * draw->length;
+    const float3 around = { radius * limb_vary(&random, 1, 0.15f), radius * limb_pin(s, zox_id(PinClumpHeight)), radius * limb_vary(&random, 1, 0.15f) };
+    const LimbClump clump = { limbs->value[piece].to, around, limb_pin(s, zox_id(PinRough)), seed_next(&random) };
+    clump_draw(draw, &clump, limb_vary(&random, 0, 0.12f), limb_bone_value(limbs, piece));
 }
 
 static byte limb_node(ecs* world, entity node) {
     return zox_has(node, ModelLimbsNode) || zox_has(node, ModelClumpsNode);
 }
 
+// one part of a limbs or clumps node: its pieces grown, or the next of them drawn (run's part: 1 + where it looks from)
 static void model_limbs_step(ecs* world, ModelRun* run, const StackRun* s, entity vox) {
     if (!zox_has(vox, ModelLimbs) || !zox_has(vox, VoxelNode)) {
         zox_loge("[limbs] model [%s] has no limbs to grow, its graph needs a limbs node", zox_getn(vox));
         return;
     }
+    const byte clumps = zox_has(s->step->node, ModelClumpsNode);
+    const entity pin = clumps ? limb_source(world, s) : find_node_pin(world, s->step->node, zox_id(NodeOutput), zox_id(PinLimbs));
+    if (!clumps && !run->part) {
+        model_limbs_grow(world, run, s, vox, pin);
+    }
+    const ModelLimbs* limbs = zox_get(vox, ModelLimbs);
+    int piece = run->part ? run->part - 1 : 0;
+    while (piece < limbs->length && (!pin || limbs->value[piece].pin != pin ||
+        (clumps && limbs->value[piece].place + 1 != limbs->value[piece].count)))
+    {
+        piece++;
+    }
+    run->part = 0;
+    if (piece >= limbs->length) {
+        return;
+    }
+    const LimbDraw draw = limb_draw_begin(world, run, vox);
     spinlock* lock = zox_octree_lock(world, vox);
     zox_octree_lock_begin(lock);
-    if (zox_has(s->step->node, ModelLimbsNode)) {
-        model_limbs_grow(world, run, s, vox);
+    if (clumps) {
+        model_clump_grow(s, &draw, limbs, piece);
     } else {
-        model_clumps_grow(world, run, s, vox);
+        limb_piece_draw(&draw, limbs, piece, limb_pin(s, zox_id(PinLimbTip)), limb_pin(s, zox_id(PinLimbFlare)),
+            limb_pin(s, zox_id(PinLimbBark)));
     }
     zox_octree_lock_end(lock);
+    run->part = piece + 2;
 }
 
 // a grown model done: BoneNode's voxels small as its own, each piece's bone, in the pieces' order; its own if it's one
@@ -212,7 +253,10 @@ static void model_limbs_end(ecs* world, entity vox) {
     if (!zox_has(vox, ModelLimbs)) {
         return;
     }
+    spinlock* lock = zox_octree_lock(world, vox);
+    zox_octree_lock_begin(lock);
     optimize_reduce_BoneNode(zox_getm(vox, BoneNode));
+    zox_octree_lock_end(lock);
     const ModelLimbs* limbs = zox_get(vox, ModelLimbs);
     CombineBones* bones = zox_getm(vox, CombineBones);
     resize_CombineBones(bones, limbs->length);

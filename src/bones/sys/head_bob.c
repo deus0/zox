@@ -8,8 +8,7 @@ void head_animate_system(iter* it) {
         zox_sys_e();
         entity head_bone = zox_get_link(world, e, HeadBoneLink);
         if (!zox_valid(head_bone)) {
-            zox_loge("Head bone invalid.");
-            continue;
+            continue;   // none, a tree's
         }
         zox_set_unique_name(head_bone, "bone_head");
         zox_add(head_bone, HeadBone);

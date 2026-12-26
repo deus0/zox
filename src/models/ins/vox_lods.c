@@ -9,6 +9,26 @@ static inline entity vox_lod_mesh_prefab() {
     return zox_vox_gpu_meshing && zox_gpu_compute_supported() ? prefab_vox_mesh_gpu : prefab_vox_mesh;
 }
 
+// a model without meshes, its voxels max_depth deep: a skeleton's (it meshes them with its bones), or lods added to it
+entity spawn_vox_unmeshed(ecs* world, entity parent, const char* name, byte max_depth) {
+    zox_instance(prefab_vox_lods);
+    {
+        char name2[64];
+        snprintf(name2, sizeof(name2), "model_%s", name);
+        zox_name(name2);
+    }
+    zox_setv(e, NodeDepth, max_depth);
+    zox_setv(e, RenderDepth, max_depth);
+    zox_setv(e, MaxRenderDepth, max_depth);
+    zox_setv(e, ChunkSize, int3_single(octree_size(max_depth)));
+    zox_setv(e, BlockScale, vox_model_scale);
+    initialize_voxel_lock(world, e);
+    if (parent) {
+        zox_set_parent_non_fragment(world, e, parent);
+    }
+    return e;
+}
+
 // Spawns a single max detail vox, with a lod mesh per render depth
 //  - voxels are only generated / set at max_depth
 //  - its meshes are its children (get_model_lod_mesh finds one by depth, for instancing); out_lods returns them now,
@@ -29,22 +49,7 @@ entity spawn_vox_lods_from(
             model_lods_max_length);
         max_depth = model_lods_max_length - 1;
     }
-    ushort length = octree_size(max_depth);
-    zox_instance(prefab_vox_lods);
-    {
-        char name2[64];
-        snprintf(name2, sizeof(name2), "model_%s", name);
-        zox_name(name2);
-    }
-    zox_setv(e, NodeDepth, max_depth);
-    zox_setv(e, RenderDepth, max_depth);
-    zox_setv(e, MaxRenderDepth, max_depth);
-    zox_setv(e, ChunkSize, int3_single(length));
-    zox_setv(e, BlockScale, vox_model_scale);
-    initialize_voxel_lock(world, e);
-    if (parent) {
-        zox_set_parent_non_fragment(world, e, parent);
-    }
+    const entity e = spawn_vox_unmeshed(world, parent, name, max_depth);
     ModelLods lods = { 0 };
     for (byte depth = byte_min(min_depth, max_depth); depth <= max_depth; depth++) {
         entity mesh = zox_ins(world, vox_lod_mesh_prefab());

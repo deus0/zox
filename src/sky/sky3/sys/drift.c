@@ -1,5 +1,4 @@
-// Clouds drift with the wind, wrapping round their realm's CloudCentre (the listening camera)
-const float3 cloud_wind = { 1.6f, 0, 0.7f };    // units a second
+// Clouds drift with the wind (zox_wind), wrapping round their realm's CloudCentre (the listening camera)
 
 void cloud_drift_system(iter* it) {
     zox_sys_on_begin();
@@ -16,8 +15,8 @@ void cloud_drift_system(iter* it) {
             continue;
         }
         float3* p = &position->value;
-        p->x += cloud_wind.x * delta;
-        p->z += cloud_wind.z * delta;
+        p->x += zox_wind.x * delta;
+        p->z += zox_wind.z * delta;
         if (p->x - centre->value.x > clouds_field) {
             p->x -= width;
         } else if (p->x - centre->value.x < -clouds_field) {

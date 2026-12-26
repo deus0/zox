@@ -29,10 +29,12 @@ static byte model_repeat_step(ecs* world, ModelRun* run, const StackRun* s, enti
     StackRun round = *s;
     round.step = &target;
     for (byte i = 0; i < count; i++) {
-        if (model_step(world, run, &round, vox)) {
-            zox_loge("[repeat] [%s]'s target waits: it isn't repeated", zox_getn(s->step->node));
-            return 1;
-        }
+        do {
+            if (model_step(world, run, &round, vox)) {
+                zox_loge("[repeat] [%s]'s target waits: it isn't repeated", zox_getn(s->step->node));
+                return 1;
+            }
+        } while (run->part);
     }
     return 0;
 }
@@ -101,6 +103,10 @@ static byte model_stack_run(ecs* world, entity model, ModelRun* run, const Graph
         if (model_step(world, run, &s, model)) {
             run->waiting = 1;
             return 0;
+        }
+        if (run->part) {
+            run->step--;        // more of it, this frame or the next
+            continue;
         }
         if (snapshots) {
             spawn_model_snapshot(world, model, s.step->node);

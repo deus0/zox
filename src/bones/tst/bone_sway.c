@@ -19,11 +19,11 @@ void zox_tst_bone_sway_check(ecs* world) {
     for (int i = 0; i < zox_tst_sway_bones; i++) {
         const float3 at = { 0, i * zox_tst_sway_apart, 0 };
         bones[i] = spawn_body_bone(world, prefab_bone, skeleton, i ? bones[i - 1] : skeleton, at,
-            i ? (float3) { 0, zox_tst_sway_apart, 0 } : float3_zero, float3_zero);
+            i ? (float3) { 0, zox_tst_sway_apart, 0 } : float3_zero, float3_single(bone_sway_bend / (0.03f * (i + 1))));
         zox_setv(bones[i], JointAxis, ((float3) { 0, 1, 0 }));
         zox_setv(bones[i], JointLimits, ((float2) { -0.2f, 0.2f }));
         zox_setv(bones[i], JointCone, 0.1f);
-        zox_setv(bones[i], BoneSway, 0.03f * (i + 1));     // the last would bend past its cone
+        zox_add(bones[i], BoneSway);     // the last would bend past its cone
         low[i] = float3_single(100);
         high[i] = float3_single(-100);
     }

@@ -9,13 +9,10 @@ typedef struct {
     uint salt;
 } LimbDraw;
 
-static inline float unit_clamp(float value) {
-    return value < 0 ? 0 : value > 1 ? 1 : value;
-}
 
 // a shade of range by how light it is, 0 to 1
 static inline byte limb_shade(byte2 range, float light) {
-    return range.x + (int) (unit_clamp(light) * (range.y - range.x) + 0.5f);
+    return range.x + (int) (clampf(light, 0, 1) * (range.y - range.x) + 0.5f);
 }
 
 static inline void limb_voxel_set(const LimbDraw* draw, byte3 p, byte voxel, byte bone) {
@@ -45,7 +42,7 @@ static void limb_draw(const LimbDraw* draw, float3 from, float3 to, float2 radiu
     for (int y = limb_bound(fminf(from.y, to.y) - widest, n); y <= limb_bound(fmaxf(from.y, to.y) + widest, n); y++)
     for (int z = limb_bound(fminf(from.z, to.z) - widest, n); z <= limb_bound(fmaxf(from.z, to.z) + widest, n); z++) {
         const float3 off = float3_sub((float3) { x + 0.5f, y + 0.5f, z + 0.5f }, from);
-        const float t = unit_clamp(float3_dot(off, up) / length);
+        const float t = clampf(float3_dot(off, up) / length, 0, 1);
         const float3 out = float3_sub(off, float3_scale(line, t));
         const float distance = float3_length(out), r = radius.x + (radius.y - radius.x) * t;
         if (distance > r + bark) {

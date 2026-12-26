@@ -175,8 +175,8 @@ puts down a pebble and a boulder on flat ground.
 
 ## Swaying in the wind
 
-`bone_sway_system` ([sway.c](../../src/bones/sys/sway.c)) turns every bone with a `BoneSway`, radians it bends in the wind:
-leaned a little with it (`zox_wind`), then swaying along it and a little across, later downwind and further up, thin bones
+`bone_sway_system` ([sway.c](../../src/bones/sys/sway.c)) turns every bone tagged `BoneSway` that's seen, by how thin it is (`BoneSize`):
+leaned a little with the wind (`zox_wind`, src/weathers), then swaying along it and a little across, later downwind and further up, thin bones
 quicker. It needs a joint (`JointAxis`, `JointLimits`, `JointCone`) and stays within it. Only turns are written, so bones keep
 their lengths and the skin stays closed. A tree's limbs use it ([limbs](models.md#limbs)). Tst: `bone_sway`.
 

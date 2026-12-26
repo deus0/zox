@@ -1,5 +1,6 @@
 // a bone bent by the wind (BoneSway): leaned a little with it, then swaying about that, along it and a little across
 //  - only turned, about its joint and within its limits, so nothing stretches and what's on it goes with it
+//  - how much from how thin it is (BoneSize, bone_sway_bend)
 //  - each out of step with the rest: a gust passes over them by where they are, a stiff bone slower than a thin one
 //  - the wind's one way for all (zox_wind), turned into the skeleton's own space
 
@@ -20,15 +21,16 @@ void bone_sway_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
     zox_sys_begin();
-    zox_sys_in(BoneSway);
+    zox_sys_in(BoneSize);
     zox_sys_in(BonePosition);
     zox_sys_in(JointAxis);
     zox_sys_in(JointLimits);
     zox_sys_in(JointCone);
     zox_sys_out(LocalRotation3D);
+    const float3 way = float3_normalize(zox_wind);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_sys_i(BoneSway, sway);
+        zox_sys_i(BoneSize, half);
         zox_sys_i(BonePosition, at);
         zox_sys_i(JointAxis, axis);
         zox_sys_i(JointLimits, limits);
@@ -39,9 +41,9 @@ void bone_sway_system(iter* it) {
             continue;
         }
         const float3 stands = zox_getv(skeleton, Position3D);
-        const float3 wind = float4_rotate_float3(quaternion_inverse(zox_getv(skeleton, Rotation3D)), zox_wind);
-        const double time = zox_current_time - float3_dot(stands, zox_wind) * 0.55f;
-        turn->value = joint_limit(bone_sway_turn(sway->value, at->value, wind, time), axis->value, limits->value, cone->value);
+        const float3 wind = float4_rotate_float3(quaternion_inverse(zox_getv(skeleton, Rotation3D)), way);
+        const double time = zox_current_time - float3_dot(stands, way) * 0.55f;
+        turn->value = joint_limit(bone_sway_turn(bone_sway_bend / half->value.x, at->value, wind, time), axis->value, limits->value, cone->value);
     }
     zox_sys_on_end();
 } zoxd_system(bone_sway_system);

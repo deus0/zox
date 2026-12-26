@@ -166,12 +166,14 @@ void zox_systems_bones(ecs *world) {
     zox_system(
         bone_sway_system,
         zoxp_update,
-        [in] bones.BoneSway,
+        [in] bones.BoneSize,
         [in] rendering3.BonePosition,
         [in] physics3.JointAxis,
         [in] physics3.JointLimits,
         [in] physics3.JointCone,
         [out] transforms3.LocalRotation3D,
+        [none] bones.BoneSway,
+        [none] !core.Invisible,
     );
     zox_system_1(
         bone_gizmo_system,

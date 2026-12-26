@@ -6,16 +6,16 @@
 static entity zox_tst_grown_models[zox_tst_grown_count];
 
 static entity zox_tst_grown_graph(ecs* world, entity holder) {
-    const LimbsLook trunk = { .length = { 0.4f, 0.55f }, .width = { 0.05f, 0.5f, 0.4f }, .spread = { 0, 10 },
-        .curve = { 0, 0.1f, 1 }, .pieces = { 3, 1 } };
-    const LimbsLook branches = { .count = { 3, 6 }, .length = { 0.4f, 0.6f }, .width = { 0.6f, 0.5f }, .from = { 0.4f, 1 },
-        .spread = { 40, 70, 10 }, .curve = { 0.1f, 0.1f }, .pieces = { 2 } };
+    const LimbsLook trunk = { .length = { 0.4f, 0.55f }, .radius = 0.05f, .tip = 0.5f, .flare = 0.4f, .spread = { 0, 10 },
+        .wander = 0.1f, .bark = 1, .pieces = 3, .bones = 1 };
+    const LimbsLook branches = { .count = { 3, 6 }, .length = { 0.4f, 0.6f }, .radius = 0.6f, .tip = 0.5f, .from = { 0.4f, 1 },
+        .spread = { 40, 70 }, .spread_vary = 10, .rise = 0.1f, .wander = 0.1f, .pieces = 2 };
     const entity graph = spawn_model_graph(world, holder, "tst limbs", 0);
     entity last = graph;
     block_graph_node_set(world, &last, zox_id(ModelShadesNode), (byte3) { 1 });
     const entity first = block_graph_limbs(world, &last, 0, &trunk);
     const entity ends = block_graph_limbs(world, &last, first, &branches);
-    block_graph_clumps(world, &last, ends, (float3) { 0.08f, 0.12f }, (float3) { 0.4f, 0.8f });
+    block_graph_clumps(world, &last, ends, (float2) { 0.08f, 0.12f }, 0.4f, 0.8f);
     block_graph_node(world, &last, zox_id(ModelEndNode));
     return graph;
 }
@@ -58,6 +58,9 @@ void zox_tst_model_limbs_check(ecs* world) {
     zox_tst_check(memcmp(grids[0], grids[2], cells), "two seeds have the same voxels");
     for (int i = 0; i < zox_tst_grown_count; i++) {
         const ModelLimbs* limbs = zox_get(zox_tst_grown_models[i], ModelLimbs);
+        // its last pins too: a node has more than its step keeps (node_step_inputs)
+        zox_tst_check(limbs->length > 3 && limbs->value[0].count == 3 && limbs->value[3].count == 2, "its trunk is [%i] pieces, not 3",
+            limbs->value[0].count);
         const CombineBones* bones = zox_get(zox_tst_grown_models[i], CombineBones);
         zox_tst_check(limbs->length > 3 && bones->length == limbs->length, "model [%i] has [%i] pieces, [%i] bones", i,
             limbs->length, bones->length);
@@ -65,7 +68,7 @@ void zox_tst_model_limbs_check(ecs* world) {
             const ModelLimb* limb = &limbs->value[j];
             const ModelLimb* parent = &limbs->value[limb->parent];
             const float3 line = float3_sub(parent->to, parent->from), off = float3_sub(limb->from, parent->from);
-            const float along = unit_clamp(float3_dot(off, line) / float3_dot(line, line));
+            const float along = clampf(float3_dot(off, line) / float3_dot(line, line), 0, 1);
             const float apart = float3_length(float3_sub(off, float3_scale(line, along)));
             zox_tst_check(limb->parent < j && apart < 0.01f, "piece [%i] starts [%f] voxels off its parent [%i]", j, apart, limb->parent);
         }

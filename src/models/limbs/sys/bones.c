@@ -1,8 +1,5 @@
 // a grown model's skeleton: a bone a piece that has its own (CombineBones), on a ball joint along it
-//  - how easily each bends (BoneSway) from how thin it is: a trunk hardly, twigs most
-#define limb_sway 0.01f                 // radians a bone bends in the wind, a metre thick
-static const float2 limb_twist = { -0.2f, 0.2f };
-static const float limb_cone = 0.35f;   // the most it bends off the piece before it
+//  - it bends in the wind (BoneSway): a trunk hardly, twigs most
 
 static void limb_bones_spawn(ecs* world, entity owner, entity model) {
     const ModelLimbs* limbs = zox_get(model, ModelLimbs);
@@ -30,7 +27,7 @@ static void limb_bones_spawn(ecs* world, entity owner, entity model) {
         zox_setv(bone, JointAxis, float3_normalize(float3_sub(end, pivots[place])));
         zox_setv(bone, JointLimits, limb_twist);
         zox_setv(bone, JointCone, limb_cone);
-        zox_setv(bone, BoneSway, limb_sway / thick);
+        zox_add(bone, BoneSway);
         add_to_BoneLinks(&links, bone);
     }
     zox_set_ptr(skeleton, BoneLinks, links);

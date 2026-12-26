@@ -265,8 +265,8 @@ additional pass did not change the results.
 models scope. A tree is five of them (gam/zoxel/trees/ins/tree.c).
 
 - **limbs** grows tapered limbs from its "source", another limbs node's output, or one up from the floor's middle with
-  none wired. Its pins (limbs/com says each): count, length, width, from, spread, curve, pieces. Lengths and widths are
-  its parent limb's times these, so a graph is any size. A range is picked once a model, then varied a little a limb
+  none wired. A pin a value (limbs/com says each). Lengths and radii are its parent limb's times these, so a graph is any
+  size. A range (`Float2Value`) is picked once a model, then varied a limb by the same pin's "vary"
 - **clumps** puts a rough round at the end of each of its source's limbs. A voxel's only drawn if every one from it in to
   the middle is, so none floats
 - Both draw in the latest shades (`shades`, then limbs, then `shades` with "secondary", then clumps), and only into air:
@@ -274,7 +274,12 @@ models scope. A tree is five of them (gam/zoxel/trees/ins/tree.c).
 - A model keeps its pieces (`ModelLimbs`, parents first) and each voxel's piece (`BoneNode`, its place + 1; past 254 its
   parent's). `CombineBones` says each piece's bone, as a body's parts do. The run adds and clears these itself
   (`model_limbs_begin`), nothing to add to a model by hand
-- `spawn_limbs_body(world, model, position, rotation)` stands one in the world by itself with its limbs as bones
+- They're drawn a limb's piece or a clump a step, so a frame's budget is passed by one at most. A model with `LimbsLike`
+  grows another's limbs by its seed, turned a little by its own
+- `limbs_trunk_block` says which block the first limb goes through at a height, up to its first fork: what's solid of a
+  tree. Each limb's way and thickness is in `ModelLimbs`, each voxel's piece in `BoneNode`
+- `limbs_body_begin` draws an entity on a skeleton of a grown model, `limbs_body_end` ends it.
+  `spawn_limbs_body(world, model, position, rotation)` stands one in the world by itself with its limbs as bones
   (`limb_bones_system`, once the model is done): a ball joint along each piece the graph made a bone, bending as easily as
   it's thin ([sway](bones.md#swaying-in-the-wind)). Past `zox_bones_max` bones a piece moves with its parent
 - A limb is never thinner than 0.87 of a voxel (half its diagonal), else it had gaps
