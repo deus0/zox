@@ -1,5 +1,6 @@
 // tst: slider_dpad, a gamepad's held dpad right steps a selected slider (navigation_slider_system)
 //  - a navigator in gamepad mode, its target a slider's handle, a dpad right held: the handle moves right a step
+//  - the same slider of whole numbers 0 to 5: a step is its next one's place, however small a step would be
 //  - the dpad released: the handle stays where the step left it
 //  - run: bash bsh/tst.sh slider_dpad
 static byte zox_tst_slider_dpad_ready(ecs* world) {
@@ -32,10 +33,17 @@ static void zox_tst_slider_dpad_check(ecs* world) {
     zox_run(world, zox_id(navigation_slider_system));
     const int stepped = zox_getv(handle, LayoutPosition).x;
     zox_tst_check(stepped > 50, "the held dpad right didn't step the handle right [%i]", stepped);
+    zox_setv(handle, SlideWhole, 0);
+    zox_setv(handle, SlideBounds, ((float2) { 0, 5 }));
+    zox_setv(handle, LayoutPosition, ((int2) { 40, 0 }));
+    zox_setv(pad, SlideTimer, 0);
+    zox_run(world, zox_id(navigation_slider_system));
+    const int stepped_whole = zox_getv(handle, LayoutPosition).x;
+    zox_tst_check(stepped_whole == 60, "a whole number slider stepped from 2 to [%i], 3 is at 60", stepped_whole);
     zox_setv(dpad, ZeviceButton, 0);
     zox_run(world, zox_id(navigation_slider_system));
     const int stayed = zox_getv(handle, LayoutPosition).x;
-    zox_tst_check(stayed == stepped, "the released dpad moved the handle to [%i], it stays at %i", stayed, stepped);
+    zox_tst_check(stayed == stepped_whole, "the released dpad moved the handle to [%i], it stays at %i", stayed, stepped_whole);
     zox_delete(player);
     zox_delete(slider);
 }

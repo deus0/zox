@@ -2,6 +2,7 @@
 #include "toggle_group.c"
 #include "debug.c"
 #include "list.c"
+#include "slide.c"
 #include "scroll.c"
 #include "input.c"
 #include "virtual_list.c"

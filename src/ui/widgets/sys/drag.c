@@ -20,6 +20,9 @@ void element_drag_system(iter* it) {
         zox_sys_i(DraggingDelta, delta);
         //zox_sys_i(DraggedLink, dragged);
         if (!state->value) {
+            if (zox_has(e, SlideWhole)) {
+                zox_setm(e, SlideWhole, 0);
+            }
             continue;
         }
         if (!delta->value.x && !delta->value.y) {
@@ -64,7 +67,7 @@ void element_drag_system(iter* it) {
         // TODO: We should check new position equals before setting
         LayoutPosition* position = zox_getm(e2, LayoutPosition);
         int2 new_position = position->value;
-        new_position.x += delta->value.x;
+        new_position.x += delta->value.x + (zox_has(e2, SlideWhole) ? zox_getv(e2, SlideWhole) : 0);
         new_position.y += delta->value.y;
         // Limits position
         if (zox_has(e2, BoundToParent)) {
@@ -78,6 +81,12 @@ void element_drag_system(iter* it) {
         } else if (zox_has(e2, LayoutConstraints)) {
             int4 constraints = zox_getv(e2, LayoutConstraints);
             bound_position2(&new_position, constraints);
+            if (zox_has(e2, SlideWhole)) {
+                const float2 bounds = zox_getv(e2, SlideBounds);
+                const int at = slide_place(bounds, constraints, slide_value(bounds, constraints, new_position.x, 1));
+                zox_setm(e2, SlideWhole, new_position.x - at);
+                new_position.x = at;
+            }
             if (dbg_log) {
                 zox_log("   - bounded by [%s] by x[%i-%i] y[%i-%i]", zox_getn(e2), constraints.x, constraints.y, constraints.z, constraints.w);
             }

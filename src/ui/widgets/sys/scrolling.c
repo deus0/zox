@@ -261,6 +261,10 @@ static inline void slide_handle_to_pointer(ecs* world, entity pointer, entity ba
     int2 position = zox_getv(handle, LayoutPosition);
     if (zox_has(bar, HorizontalScrollbar) || zox_has(bar, SliderLabel)) {
         position.x = int_clamp(point.x - (bounds.x + bounds.y) / 2, limits.x, limits.y);
+        if (zox_has(handle, SlideWhole)) {
+            const float2 values = zox_getv(handle, SlideBounds);
+            position.x = slide_place(values, limits, slide_value(values, limits, position.x, 1));
+        }
     } else {
         position.y = int_clamp(point.y - (bounds.z + bounds.w) / 2, limits.z, limits.w);
     }

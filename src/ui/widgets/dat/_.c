@@ -13,6 +13,7 @@ typedef struct {
     // sliders
     float value;
     float2 value_bounds;
+    byte whole;              // its values are whole numbers: it snaps to them and shows them
     // todo: consolidate ui events using void*
     ClickEvent on_click;
     ToggleEvent on_toggle;

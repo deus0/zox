@@ -34,8 +34,7 @@ void on_settings_slide(
     char new_text[128];
     const ZoxName* name = zox_get(e2, ZoxName);
     if (zox_has(e2, SettingByte)) {
-        // byte2 bounds = zox_getv(e2, SettingByteBounds);
-        byte value = round(data->value); // bounds.x + round(data->value * (bounds.y - bounds.x));
+        const byte value = (byte) data->value;
         SettingByte* setting = zox_getm(e2, SettingByte);
         if (setting->value == value) {
             return;
@@ -164,6 +163,7 @@ static inline byte menu_options_tab_elements(ecs* world, entity app, entity tab,
                 .text = labels[k],
                 .value = (float) value,
                 .value_bounds = byte2_to_float2(zox_getv(e2, SettingByteBounds)),
+                .whole = 1,
                 .disabled = unsupported,
                 .tooltip = unsupported ? "Not supported on this device" : NULL,
             };

@@ -19,6 +19,9 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-27 [tests] `bash bsh/tst.sh lint` runs every source lint in 7 seconds, before a push; `game_flows.sh` runs every night on github (nightly_checks.yml), and a push compiles the timed build (`--logs --timings`) too
 - 2026-12-27 [skills] a slime's pounce hurts the first it touches in the air, not who its ray saw (`OverlapEvent`, [touches](../modules/colliders.md#touches), tst pounce_touch)
 - 2026-12-27 [physics] characters no longer stand in or walk through each other: pushed apart softly by their masses, slipping past, one stepping back out of a narrow way ([how](../modules/physics.md#those-that-stand), tst crowd_apart crowd_way)
+- 2026-12-27 [ui] sliders of whole numbers sit only on them, dragged too, and show their points ([how](../modules/uis.md#sliders), test slider_whole)
+- 2026-12-27 [meshing] missing faces in the menu on Windows were an old gpu driver, not the meshes: `mesh_faces` told them apart
+- 2026-12-27 [tests] `bash bsh/tst.sh lint` runs every source lint in 7 seconds, before a push; `game_flows.sh` runs every night on github (nightly_checks.yml), and a push compiles the `make run` build too
 - 2026-12-27 [tools] `bash bsh/tool.sh mesh_faces` checks every chunk face a world really draws, and `--export` writes any entities you pick to a file ([how](../howto/export.md))
 - 2026-12-27 [tests] shorter: music_battle 14 to 4, music_styles 12 to 5, music_instruments 10 to 5, music_crossfade 19 to 3 (bare entities), sea_level 11 to 4 (fixture realm, no drawing), ui_leaks 14 to 8, xr_stick 13 to 10, find_quest, quest_dialogue, slime_pounce, music_crossfade_game and sea_level_view manual with micro tests quest_found_town and skill_pounce
 - 2026-12-27 [tests] a run of all tests ends with those over 5 seconds, and over 10 (bsh/tests/all.sh)

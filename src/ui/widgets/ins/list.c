@@ -88,7 +88,7 @@ entity spawn_list(
             const int2 slider_size = { size.x - list_data.margins.x * 2 - list_data.slider_padding,
                 list_data.slider_height };
             const entity2 e2 = spawn_slider(world, prefab_slider, prefab_handle, e, child_data.text, int2_zero,
-                slider_size, float2_half, child_data.value, child_data.value_bounds, slider_handle_width,
+                slider_size, float2_half, child_data.value, child_data.value_bounds, child_data.whole, slider_handle_width,
                 style_fill(world, kind), style_outline(world, kind), list_data.font_size, style_font(world, kind),
                 style_font_outline(world, kind));
             if (child_data.on_slide.value) {

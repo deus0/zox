@@ -1,6 +1,6 @@
 // a gamepad's ui beyond stepping the selection (element_navigation_system), the same in 2D and 3D (XR's controllers
 //  are a gamepad): a selected slider stepped by the stick's left and right, a tab window's tabs by LB and RB
-#define navigation_slider_steps 20      // a float slider's steps end to end (a byte one steps by 1, up to this many)
+#define navigation_slider_steps 20      // a slider's steps end to end, a whole number one's at least 1 each
 #define navigation_slider_repeat 0.25   // seconds between steps, the stick held
 
 // the stick's x across a navigator's zevices, right positive (a stick's x as SDL has it, right is -x)
@@ -68,23 +68,15 @@ static inline void navigation_slider_step(ecs* world, entity player, entity slid
     }
     const float2 bounds = zox_getv(handle, SlideBounds);
     const int4 limits = zox_getv(handle, LayoutConstraints);
-    const int width = limits.y - limits.x;
-    const float range = bounds.y - bounds.x;
-    if (width <= 0 || range <= 0) {
+    if (limits.y <= limits.x || bounds.y <= bounds.x) {
         return;
     }
-    // a whole numbered range of 2 to navigation_slider_steps steps by 1 (a byte slider's), else in steps (0 to 1 too)
-    const float step = (range >= 2 && range <= navigation_slider_steps && range == (int) range) ? 1 :
-        range / navigation_slider_steps;
+    const byte whole = zox_has(handle, SlideWhole);
+    const float part = (bounds.y - bounds.x) / navigation_slider_steps;
+    const float step = whole ? float_max(1, roundf(part)) : part;
     const int2 position = zox_getv(handle, LayoutPosition);
-    const float now = bounds.x + range * (position.x - limits.x) / (float) width;
-    float value = now + direction * step;
-    value = value < bounds.x ? bounds.x : (value > bounds.y ? bounds.y : value);
-    if (step == 1) {
-        value = roundf(value);
-    }
-    const int x = limits.x + (int) roundf((value - bounds.x) / range * width);
-    zox_setv(handle, LayoutPosition, ((int2) { x, position.y }));
+    const float value = clampf(slide_value(bounds, limits, position.x, whole) + direction * step, bounds.x, bounds.y);
+    zox_setv(handle, LayoutPosition, ((int2) { slide_place(bounds, limits, value), position.y }));
     if (zox_has(handle, SlideEvent) && zox_getv(handle, SlideEvent)) {
         const SlideEventData data = { .dragged = handle, .player = player, .value = value };
         (*zox_getv(handle, SlideEvent))(world, &data);

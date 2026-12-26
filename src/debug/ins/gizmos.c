@@ -52,11 +52,8 @@ static void sync_gizmo_setting_row(ecs* world, entity setting, byte value) {
     }
     const entity handle = zox_get_child_by_id(world, row, zox_id(SlideBounds));
     if (handle && !zox_getv(handle, DraggableState)) {
-        const int4 constraints = zox_getv(handle, LayoutConstraints);
-        const byte2 bounds = zox_getv(setting, SettingByteBounds);
-        const float ratio = (float) (value - bounds.x) / (bounds.y - bounds.x);
         int2 position = zox_getv(handle, LayoutPosition);
-        position.x = constraints.x + (int) roundf(ratio * (constraints.y - constraints.x));
+        position.x = slide_place(zox_getv(handle, SlideBounds), zox_getv(handle, LayoutConstraints), value);
         zox_setv(handle, LayoutPosition, position);
     }
     const entity text = zox_get_child_by_id(world, row, zox_id(Text));

@@ -149,7 +149,7 @@ void on_slide_new_realm_height(ecs* world, const SlideEventData* data) {
     const entity game = zox_get_link(world, data->player, GameLink);
     const entity realm = zox_valid(game) ? zox_get_link(world, game, RealmLink) : 0;
     const entity text = zox_get_child_by_id(world, zox_get_parent(world, data->dragged), zox_id(Text));
-    const byte height = (byte) roundf(data->value);
+    const byte height = (byte) data->value;
     if (!zox_valid(realm) || !zox_valid(text) || zox_getv(realm, WorldHeight) == height) {
         return;
     }
@@ -193,7 +193,8 @@ entity spawn_menu_new_realm(
     snprintf(height_label, sizeof(height_label), new_realm_height_label, height);
     SpawnListElement world_elements[] = {
         { .type = list_element_type_slider, .text = height_label, .value = height,
-            .value_bounds = { world_height_min, int_max(world_height_max, height) }, .on_slide = { &on_slide_new_realm_height },
+            .value_bounds = { world_height_min, int_max(world_height_max, height) }, .whole = 1,
+            .on_slide = { &on_slide_new_realm_height },
             .tooltip = "How tall its land is, its hills and seas grow with it" },
         { .type = list_element_type_button, .text = "Enter", .on_click = { &on_confirmed_new_realm } },
     };

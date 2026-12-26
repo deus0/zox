@@ -12,6 +12,7 @@ zox_tag(BarFront);
 zox_tag(DragResizes);
 // Slider
 zoxc_float2(SlideBounds);
+zoxc_int(SlideWhole);       // a whole number slider's handle: pixels its drag is past the point it's on (fun/slide.c)
 zoxc(SliderLabel, const char*);
 // Toggle
 zox_tag(Toggle);
@@ -111,6 +112,7 @@ void zox_components_widgets(ecs *world) {
     zoxd_nf_link(LabelPrefabLink);
     zoxd_nf_link(FramePrefabLink);
     zoxd_float2(SlideBounds);
+    zoxd_int(SlideWhole);
     zoxd(SliderLabel);
     zoxd_tag(Scrollview);
     zoxd_tag(HorizontalScrollbar);

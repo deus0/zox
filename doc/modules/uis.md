@@ -165,13 +165,23 @@ Post Processing and its effects):
 - Tested by `navigator_grid`: a window of its own with a grid of frames (minimal: not the game's windows).
 - `element_navigation_system`: in a grid (the selection's parent within 3 levels has `GridSize`) the stick's x steps
   one along and y steps a row (its columns); elsewhere x is the selection's own: a selected slider steps a twentieth
-  (a byte one 1) a push, again every 0.25s held (`navigation_slider_system`, ui/navigation/sys/gamepad_ui.c).
+  (a whole number one at least 1) a push, again every 0.25s held (`navigation_slider_system`, ui/navigation/sys/gamepad_ui.c).
 - Tab windows: LB and RB show the tab before and after (`navigation_tabs_system`), the selection on its button; down
   from a tab is its list, up from the list's top its tab; a hidden tab's elements aren't stepped to, and `ChildIndex`
   neighbours are siblings only (tabs and lists share indexes). tst xr_options, options_tabs
 - A stick's x is stored as SDL has it: right is -x (XR's controllers flip OpenXR's to match).
 - Steps are by place in the window's NavigationElements; a grid's icons are spawned row by row, so one along is +1
   and a row is +columns.
+
+# Sliders
+
+- `spawn_slider` (ui/widgets/ins/slider.c), as a list's row: `whole` says its values are whole numbers (a byte
+  setting, a new realm's height), `SlideWhole` on its handle. Its handle only sits on a whole number's place, while
+  dragged too, and its value is that number; a float one is smooth.
+- A drag, a press on its track, the d-pad and its value all go by `slide_value` and `slide_place` (widgets/fun/slide.c).
+- A whole one shows its points, a mark each along its foot in the handle's outline colour (`ElementHandle`'s style). Closer than
+  `slider_point_gap` it shows every second, third.. that has one at both ends, only the ends if the range has no such step.
+- Tested by `slider_whole`, `slider_drag`, `slider_track` and `slider_dpad`.
 
 # Tooltips while navigating (2D)
 
