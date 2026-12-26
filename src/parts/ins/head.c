@@ -1,10 +1,12 @@
-entity spawn_blueprint_head_in_realm(
+// a head's nodes, no end yet: x its first, y its last; its neck or not (a skull)
+entity2 spawn_blueprint_head_nodes(
     ecs* world,
     entity realm,
     byte3 nsize,
     byte depth,
     color skin_color,
-    color eye_color)
+    color eye_color,
+    byte is_necked)
 {
     entity e = spawn_node_model_colors(world, skin_color, 1);
     // a person's head (y up, the face to +z): a tall cranium, a narrower jaw lower and forward, a neck under them
@@ -23,10 +25,12 @@ entity spawn_blueprint_head_in_realm(
     const entity jaw_shape = realm ? child_named(world, realm, zox_id(Shape3), "jaw") : 0;
     entity jaw = spawn_node_model_fit(world, zox_id(ModelFillNode), jaw_shape, jaw_centre, jaw_size, 1, depth);
     new_link_single_node(world, e2, jaw);
-    const entity neck_shape = realm ? child_named(world, realm, zox_id(Shape3), "neck") : 0;
-    entity neck = spawn_node_model_fit(world, zox_id(ModelFillNode), neck_shape, neck_centre, neck_size, 1, depth);
-    new_link_single_node(world, jaw, neck);
-    e2 = neck;
+    e2 = jaw;
+    if (is_necked) {
+        const entity neck_shape = realm ? child_named(world, realm, zox_id(Shape3), "neck") : 0;
+        e2 = spawn_node_model_fit(world, zox_id(ModelFillNode), neck_shape, neck_centre, neck_size, 1, depth);
+        new_link_single_node(world, jaw, e2);
+    }
     // spawn eyes
     entity eye_place_type = zox_id(ModelPaintNode); // fill | paint;
     byte eye_ridge = nsize.x / 8;
@@ -62,12 +66,14 @@ entity spawn_blueprint_head_in_realm(
     new_link_single_node(world, e4, e5);
     // zox_log("Eye size[%i] L[%i] R[%i] out of [%i]... Ridge [%i]", eye_size, leye_position.x, reye_position.x, nsize.x, eye_ridge);
     // zox_log("=> eye - ridge [%i] size [%i] at [(L:%ixR:%i)x%ix%i] nsize[%ix%ix%i]", eye_ridge, eye_size, leye_position.x, reye_position.x, eye_pos_y, eye_pos_z, nsize.x, nsize.y, nsize.z);
-    // Finish Him!
-    entity end_node = spawn_node_model_end(world);
-    new_link_single_node(world, e5, end_node);
-    return spawn_model_graph(world, 0, "head", e);
+    return (entity2) { e, e5 };
 }
 
+entity spawn_blueprint_head_in_realm(ecs* world, entity realm, byte3 nsize, byte depth, color skin_color, color eye_color) {
+    const entity2 nodes = spawn_blueprint_head_nodes(world, realm, nsize, depth, skin_color, eye_color, 1);
+    new_link_single_node(world, nodes.y, spawn_node_model_end(world));
+    return spawn_model_graph(world, 0, "head", nodes.x);
+}
 
 entity spawn_blueprint_head(ecs* world, byte3 nsize, byte depth, color skin_color, color eye_color) {
     return spawn_blueprint_head_in_realm(world, 0, nsize, depth, skin_color, eye_color);

@@ -124,6 +124,7 @@ static int nodegraph_tool_kinds(entity* kinds) {
         zox_id(ModelTintNode), zox_id(ModelSwatchNode), zox_id(ModelBlockBoxNode), zox_id(ModelRubbleNode),
         zox_id(ModelGrowthRingsNode), zox_id(ModelBarkNode), zox_id(ModelFallNode), zox_id(ModelDarkNode),
         zox_id(ModelCellsNode), zox_id(ModelMotifNode), zox_id(ModelRingsNode), zox_id(ModelBandNode), zox_id(ModelHueNode), zox_id(ModelStemsNode), zox_id(ModelCreepersNode),
+        zox_id(ModelBonesNode), zox_id(ModelDecayNode), zox_id(ModelTossNode),
         zox_id(ModelSurfaceNode), zox_id(ModelStripesNode),
     };
     memcpy(kinds, supported, sizeof(supported));

@@ -61,7 +61,8 @@
 * Every vox block comes in a few shapes of its own, made from the realm's seed: which one a place has is its place's
 - Debris: small chunks of ground rock, piled another way each
 * What's organic varies most: how it grows, not only its colour
-- Vines: thin stems that branch, a leaf here and there. They creep down walls from the ceiling, each stretch its own length
+- Vines: thin stems that branch, a leaf here and there. They trail over walls, floor and ceiling alike, round corners too, and
+  hang down from the ceiling, each stretch its own length
 - Flowers
 * What grows over more than one block joins: the realm's seed says where it crosses a block's edges, so vines run on from
   one block to the next
@@ -71,8 +72,10 @@
 * A video setting says how far out that goes, in chunks: a slider, 0 for none on low end machines
 
 ## Dungeon growth
-* Old halls are overgrown in patches, bare stone between: moss over some of the wall's stones, vines down from the ceiling
+* Old halls are overgrown in patches, bare stone between: moss over some of the wall's stones, vines over all of it
 * Small chunks of the wall's stone lie on the floor
+* Now and then someone fell: a skull, a few bones round it, most where a light finds them. They are a body's own head and limbs,
+  rotted to the bone
 * Light comes in pools, a torch or a lamp now and then, dark between them
 
 ## Animated Vox Blocks

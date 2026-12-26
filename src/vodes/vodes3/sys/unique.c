@@ -15,11 +15,19 @@ static entity spawn_vode_own_model(ecs* world, entity vode, entity chunk, entity
     const entity block = zox_get_link(world, vode, BlockLink);
     const float vary = zox_has(block, BlockUniqueColor) ? zox_getv(block, BlockUniqueColor) : 0;
     const color fill = zox_getv(shared, Color);
-    const entity e = spawn_model_lods_generated(world, vode, "unique", graph, vary > 0 ? vary_color(fill, dna, vary) : fill,
-        zox_getv(shared, MaxRenderDepth), dna);
+    const byte depth = zox_getv(shared, MaxRenderDepth);
+    const entity e = spawn_vox_lods_from(world, vode, "unique", depth, depth, NULL);     // only seen up close: its finest mesh alone
+    zox_setv(e, Seed, dna);
+    zox_setv(e, Color, vary > 0 ? vary_color(fill, dna, vary) : fill);
+    set_block_vox_graph(world, e, graph);
     if (zox_has(shared, SecondaryColor)) {
         const color second = zox_getv(shared, SecondaryColor);
         zox_setv(e, SecondaryColor, vary > 0 ? vary_color(second, dna + 1, vary * 2) : second);
+    }
+    if (zox_has(block, BlockClinging) && zox_has(chunk, BlockDatas)) {
+        ModelJoins joins = { .place = place };
+        joins.side = get_block_joins(zox_get(chunk, BlockDatas), zox_getv(vode, VoxelLocalPosition), &joins.joins);
+        zox_set_ptr(e, ModelJoins, joins);
     }
     zox_add(e, UniqueModel);
     zox_add(e, UniqueModelNew);

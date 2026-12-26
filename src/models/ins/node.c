@@ -211,3 +211,27 @@ entity spawn_node_model_scatter(ecs* world, byte voxel, byte chance) {
 entity spawn_node_model_scatter_default(ecs* world) {
     return spawn_node_model_scatter(world, 1, 50);
 }
+
+// a node of kind with one input, PinA name, a byte of its own (or wired to a variable: wire_node_input)
+entity spawn_node_model_byte(ecs* world, entity kind, const char* name, byte value) {
+    const entity e = spawn_node_model(world, prefab_node_model, kind);
+    const entity input = spawn_node_input_named(world, e, zox_id(PinA), name, 0, 0);
+    zox_setv(input, ByteValue, value);
+    return e;
+}
+
+// the graph editor's create menu
+entity spawn_node_model_bones_default(ecs* world) {
+    const entity e = spawn_node_model(world, prefab_node_model, zox_id(ModelBonesNode));
+    const entity input = spawn_node_input(world, e, zox_id(PinColor), 0, 0);
+    zox_setv(input, ColorValue, ((color) { 224, 214, 184, 255 }));
+    return e;
+}
+
+entity spawn_node_model_decay_default(ecs* world) {
+    return spawn_node_model_byte(world, zox_id(ModelDecayNode), "decay", 50);
+}
+
+entity spawn_node_model_toss_default(ecs* world) {
+    return spawn_node_model_byte(world, zox_id(ModelTossNode), "count", 1);
+}

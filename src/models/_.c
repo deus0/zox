@@ -97,6 +97,9 @@ void import_models(ecs* world) {
     add_graph_node_kind("fill", zox_id(ModelGraph), spawn_node_model_fill_default);
     add_graph_node_kind("colors", zox_id(ModelGraph), spawn_node_model_colors_default);
     add_graph_node_kind("scatter", zox_id(ModelGraph), spawn_node_model_scatter_default);
+    add_graph_node_kind("bones", zox_id(ModelGraph), spawn_node_model_bones_default);
+    add_graph_node_kind("decay", zox_id(ModelGraph), spawn_node_model_decay_default);
+    add_graph_node_kind("toss", zox_id(ModelGraph), spawn_node_model_toss_default);
     add_graph_node_kind("stripes", zox_id(ModelGraph), spawn_node_model_stripes_default);
     add_graph_node_kind("end", zox_id(ModelGraph), spawn_node_model_end);
     add_node_preview(spawn_model_preview);                      // and its previews (eve/snapshot.c)

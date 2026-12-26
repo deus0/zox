@@ -45,7 +45,10 @@ zox_tag(ModelBorderNode);       // the latest shades' voxels next to another lay
 zox_tag(ModelTuftsNode);        // RubbleCount seeded stalks up to RubbleHeight (grass: build_vox_tufts)
 zox_tag(ModelFallNode);         // its voxels fall: dropped, then slid off heaps' edges till they settle (debris)
 zox_tag(ModelRubbleNode);       // piles of small stones on the floor, chips around them (rubble, debris)
-zox_tag(ModelCreepersNode);     // vines on the back, a wall's: NodeEdges where they cross its sides (gen/creepers.c)
+zox_tag(ModelCreepersNode);     // vines on the back, or all it holds (ModelJoins): NodeEdges where they cross its sides (gen/creepers.c)
+zox_tag(ModelBonesNode);        // bones grown inside a body part, in shades of its PinColor, none the vox's Color (gen/decay.c)
+zox_tag(ModelDecayNode);        // a body part's flesh rotted off its bones, its PinA "decay" percent of it (gen/decay.c)
+zox_tag(ModelTossNode);         // what's made dropped on the floor its PinA "count" times, each turned its own way (gen/toss.c)
 zox_tag(ModelGrowthRingsNode);  // rings about the y axis, light wood and a dark line by turns, wavering (wood's ends)
 zox_tag(ModelBarkNode);         // bark shades added, a shell on the 4 sides of plates and vertical grooves (wood)
 zox_tag(ModelStrataNode);       // bands across the cube a shade lighter or darker (rock, earth)
@@ -67,6 +70,12 @@ zoxc_byte(NodeBlocks);          // a block box node's cube: its blocks a side (1
 zoxc_byte(NodeBulge);           // a block box node drawn round, up its box (a barrel): its ends this many u narrower all round, 0 straight
 zoxc_byte(NodeGlow);            // a tint, swatch or shades node: its colours' glow (ColorGlows)
 zoxc_int(NodeEdges);            // a creepers node: its edges' seed, models of the same join side by side
+typedef struct {
+    int3 place;                 // its block in the world
+    uint joins;                 // the sides it holds and the edges it crosses (chunks3 fun/block_joins.c), 0 its side alone
+    byte side;                  // the side its back is turned to
+} ModelJoins;                   // a model of its own for one place (a clinging block up close), its creepers grown to fit
+zoxc_custom(ModelJoins);
 zox_tag(EndCubeSize);           // an end node: its vox's ChunkSize the whole cube, not its voxels' bounds (furniture
                                 //  sits in its cube's low corner, its mesh placed by the cube)
 zox_tag(ModelHueNode);          // the shades' upper half a hue of its own, each shade near it (flowers' petals)
@@ -234,6 +243,9 @@ void zox_components_models(ecs* world) {
     zoxd_tag(ModelTuftsNode);
     zoxd_tag(ModelFallNode);
     zoxd_tag(ModelCreepersNode);
+    zoxd_tag(ModelBonesNode);
+    zoxd_tag(ModelDecayNode);
+    zoxd_tag(ModelTossNode);
     zoxd_tag(ModelRubbleNode);
     zoxd_tag(ModelGrowthRingsNode);
     zoxd_tag(ModelBarkNode);
@@ -254,6 +266,7 @@ void zox_components_models(ecs* world) {
     zoxd_byte(NodeBulge);
     zoxd_byte(NodeGlow);
     zoxd_int(NodeEdges);
+    zoxd(ModelJoins);
     zoxd_tag(EndCubeSize);
     zoxd_tag(ModelHueNode);
     zoxd_tag(ModelStemsNode);

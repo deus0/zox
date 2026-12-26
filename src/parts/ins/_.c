@@ -10,3 +10,4 @@
 #include "hips.c"     // its lobes (limb.c)
 #include "clothes.c"
 #include "plate.c"
+#include "remains.c"  // head.c's nodes

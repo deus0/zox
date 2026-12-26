@@ -37,7 +37,7 @@ eyes. Other games keep their own menus.
 - **It asks for three steps**: its theme, its blocks (`sys/blocks.c`: the dungeon blocks, lights and growth) and its halls. It never
   adds core `Generating`, which would start every module's.
 - **Its [torches](../features/torches.md)** lean from both walls near one end of a hall, over eye height, its lamps are in them
-  near the other. Its vines hang from the walls too (`menu_wall_beside`). All are
+  near the other. Its vines trail over walls, floor and ceiling (`menu_vines_at`). All are
   block voxes as in a game: its chunks have `CanVodes`, all a chunk needs for them to spawn and be lit, terrain or not.
 - **Its growth** is a noise from the realm's seed (`menu_growth`): moss and vines where it's high, debris where it's low.
 - **Nothing is saved**: it has no `FolderPath`, its chunks and walker are no Savers, and it's not the game's realm

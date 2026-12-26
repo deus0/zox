@@ -4,6 +4,7 @@
 #include "io.c"
 #include "block_shifts.c"
 #include "block_data.c"
+#include "block_joins.c"
 #include "debug_octree.c"
 #include "combine_colors.c"
 #include "combine_many_parts.c"
@@ -16,6 +17,7 @@
 void zox_tests_chunks3(ecs* world) {
     zox_tst_add("block_data_find", zox_tst_block_data_find_ready, zox_tst_block_data_find_check, 10);
     zox_tst_set_setup("block_data_find", NULL, 1);
+    zox_tst_add("block_joins", zox_tst_maths_ready, zox_tst_block_joins_check, 10);
     zox_tst_add("chunk_places", zox_tst_chunk_places_ready, zox_tst_chunk_places_check, 10);
     zox_tst_set_setup("chunk_places", NULL, 1);
     zox_tsts_edits_in_a_row(world);

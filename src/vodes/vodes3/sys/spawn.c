@@ -232,17 +232,20 @@ void spawn_vodes_dive(
     }
     // a model bigger than a block grows from this voxel, its base: its cube's corner at the voxel's, not centred on it,
     //  turned about the base to its direction (its block data, items/fun/multi_block.c); a facing one (BlockFacing, a
-    //  chest) a block a side turned about its middle
+    //  chest) a block a side turned about its middle, a clinging one (vines) to the side it lies on
     //  - its cube from its size (block_cube_blocks), not its model's depth (capped at the lods' last: a lamp's at Res 5)
     const byte cube = block_cube_blocks(world, block);
-    byte direction = 0;
+    float4 rotation = quaternion_identity;
     if (cube > 1 || zox_has(block, BlockFacing)) {
         const byte block_data = zox_has(chunk, BlockDatas) ? get_block_data(zox_get(chunk, BlockDatas), position) : 0;
-        direction = block_data_direction(block_data);
+        rotation = block_direction_rotation(block_data_direction(block_data));
+    } else if (zox_has(block, BlockClinging) && zox_has(chunk, BlockDatas)) {
+        uint joins;
+        rotation = block_side_rotation(get_block_joins(zox_get(chunk, BlockDatas), position, &joins));
     }
     if (cube > 1) {
         const float3 to_centre = float3_single((cube - 1) * 0.5f * data->terrain_block_scale);
-        positionf = float3_add(positionf, float4_rotate_float3(block_direction_rotation(direction), to_centre));
+        positionf = float3_add(positionf, float4_rotate_float3(rotation, to_centre));
     }
     spawned_block_vox(
         world,
@@ -256,7 +259,7 @@ void spawn_vodes_dive(
         data->chunk_scalev,
         data->render_disabled,
         data->render_depth,
-        block_direction_rotation(direction)
+        rotation
     );
 }
 

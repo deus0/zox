@@ -625,7 +625,32 @@ static inline byte block_node_count(ecs* world, entity node, byte n) {
     return zox_has(node, Count) && zox_getv(node, Count) ? zox_getv(node, Count) : n;
 }
 
-static void block_node_voxels(ecs* world, ModelRun* run, entity node, entity vox) {
+// 4 shades of bone added, darkest first
+static byte2 block_bone_colors(ColorRGBs* colors, color_rgb fill) {
+    const byte first = colors->length + 1;
+    for (byte i = 0; i < 4; i++) {
+        add_to_ColorRGBs(colors, block_shade(fill, 0.76f + 0.08f * i));
+    }
+    return (byte2) { first, first + 3 };
+}
+
+// which voxels are bone, by their colours; the dark of its hollows added, its voxel (none without bone)
+static byte block_bones_of(ColorRGBs* colors, byte* is_bone) {
+    memset(is_bone, 0, 256);
+    byte palest = 0;
+    for (int i = 0; i < colors->length && i < 254; i++) {
+        is_bone[i + 1] = model_color_is_bone(colors->value[i]);
+        palest = is_bone[i + 1] ? i + 1 : palest;
+    }
+    if (!palest) {
+        return 0;
+    }
+    add_to_ColorRGBs(colors, block_shade(colors->value[palest - 1], 0.25f));
+    return colors->length;
+}
+
+static void block_node_voxels(ecs* world, ModelRun* run, const StackRun* s, entity vox) {
+    const entity node = s->step->node;
     uint random = block_node_random(world, run, vox);
     VoxelNode* voxels = zox_getm(vox, VoxelNode);
     ColorRGBs* colors = zox_getm(vox, ColorRGBs);
@@ -670,7 +695,17 @@ static void block_node_voxels(ecs* world, ModelRun* run, entity node, entity vox
         const uint count = zox_has(vox, RubbleCount) ? zox_getv(vox, RubbleCount) : 200;
         build_vox_tufts(voxels, depth, range, height, count, (uint) zox_getv(vox, Seed));
     } else if (zox_has(node, ModelCreepersNode)) {
-        build_vox_creepers(voxels, depth, range, zox_getv(node, NodeEdges), &random);
+        const ModelJoins alone = { .side = 4 };
+        build_vox_creepers(voxels, depth, range, zox_getv(node, NodeEdges), zox_has(vox, ModelJoins) ? zox_get(vox, ModelJoins) : &alone, &random);
+    } else if (zox_has(node, ModelBonesNode)) {
+        const color* input = stack_input(s, zox_id(PinColor), zox_id(ColorValue));   // none: the vox's own
+        build_vox_bones(voxels, depth, block_bone_colors(colors, color_to_color_rgb(input ? *input : zox_getv(vox, Color))), &random);
+    } else if (zox_has(node, ModelDecayNode)) {
+        byte is_bone[256];
+        const byte hollow = block_bones_of(colors, is_bone);
+        build_vox_decay(voxels, depth, is_bone, hollow, model_byte_input(s, zox_id(PinA)), &random);
+    } else if (zox_has(node, ModelTossNode)) {
+        build_vox_toss(voxels, depth, model_byte_input(s, zox_id(PinA)), &random);
     } else if (zox_has(node, ModelRubbleNode)) {
         block_node_rubble(voxels, depth, range, dark, &random);
     } else if (zox_has(node, ModelFallNode)) {
@@ -695,7 +730,8 @@ byte block_node(ecs* world, entity node) {
         zox_has(node, ModelSunNode) || zox_has(node, ModelGrainNode) || zox_has(node, ModelVeinsNode) ||
         zox_has(node, ModelOutlineNode) || zox_has(node, ModelTintNode) || zox_has(node, ModelSwatchNode) ||
         zox_has(node, ModelBlockBoxNode) || zox_has(node, ModelRubbleNode) || zox_has(node, ModelGrowthRingsNode) ||
-        zox_has(node, ModelBarkNode) || zox_has(node, ModelFallNode) || zox_has(node, ModelCreepersNode);
+        zox_has(node, ModelBarkNode) || zox_has(node, ModelFallNode) || zox_has(node, ModelCreepersNode) ||
+        zox_has(node, ModelBonesNode) || zox_has(node, ModelDecayNode) || zox_has(node, ModelTossNode);
 }
 
 // a block node's step on its run's vox: a palette (shades, ramp, tint, swatch), a box, or its voxels
@@ -715,6 +751,6 @@ void model_block_step(ecs* world, ModelRun* run, const StackRun* s, entity vox) 
     } else if (zox_has(node, ModelBlockBoxNode)) {
         block_node_box(world, node, vox);
     } else {
-        block_node_voxels(world, run, node, vox);
+        block_node_voxels(world, run, s, vox);
     }
 }

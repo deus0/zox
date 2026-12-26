@@ -13,10 +13,12 @@ static inline entity vox_lod_mesh_prefab() {
 //  - voxels are only generated / set at max_depth
 //  - its meshes are its children (get_model_lod_mesh finds one by depth, for instancing); out_lods returns them now,
 //    as children spawned in a system aren't found till the merge
-entity spawn_vox_lods(
+//  - min_depth: the coarsest it has (one seen only up close needs just its finest); further off it shows that one
+entity spawn_vox_lods_from(
     ecs *world,
     entity parent,
     const char* name,
+    byte min_depth,
     byte max_depth,
     ModelLods* out_lods)
 {
@@ -44,7 +46,7 @@ entity spawn_vox_lods(
         zox_set_parent_non_fragment(world, e, parent);
     }
     ModelLods lods = { 0 };
-    for (byte depth = 0; depth <= max_depth; depth++) {
+    for (byte depth = byte_min(min_depth, max_depth); depth <= max_depth; depth++) {
         entity mesh = zox_ins(world, vox_lod_mesh_prefab());
         zox_set_unique_name(mesh, "vox_mesh");
         zox_setv(mesh, RenderDepth, depth);
@@ -55,6 +57,11 @@ entity spawn_vox_lods(
         *out_lods = lods;
     }
     return e;
+}
+
+// every lod
+entity spawn_vox_lods(ecs* world, entity parent, const char* name, byte max_depth, ModelLods* out_lods) {
+    return spawn_vox_lods_from(world, parent, name, 0, max_depth, out_lods);
 }
 
 // Makes all lod meshes sway, for grass

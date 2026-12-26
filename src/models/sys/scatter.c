@@ -27,7 +27,8 @@ static void voctree_scatter(VoxelNode* node, byte depth, byte voxel, byte chance
     }
 }
 
-static byte model_scatter_input(const StackRun* s, entity role) {
+// a step's byte input, 0 without one
+byte model_byte_input(const StackRun* s, entity role) {
     const byte* value = stack_input(s, role, zox_id(ByteValue));
     return value ? *value : 0;
 }
@@ -37,8 +38,8 @@ void model_scatter_step(ecs* world, ModelRun* run, const StackRun* s, entity vox
         zox_loge("[scatter] model [%s] has no voxels", zox_getn(vox));
         return;
     }
-    const byte voxel = model_scatter_input(s, zox_id(PinA));
-    const byte chance = model_scatter_input(s, zox_id(PinB));
+    const byte voxel = model_byte_input(s, zox_id(PinA));
+    const byte chance = model_byte_input(s, zox_id(PinB));
     if (!run->seed) {
         run->seed = zox_has(vox, Seed) ? zox_getv(vox, Seed) : 0;
     }

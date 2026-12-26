@@ -8,6 +8,7 @@
 #include "voxel_at.c"
 #include "voxel_links.c"
 #include "block_data.c"
+#include "block_joins.c"
 #include "active.c"
 #include "flatten.c"
 
