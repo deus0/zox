@@ -2,7 +2,9 @@
 #include "gen/limb.c"
 #include "gen/clump.c"
 #include "ins/node.c"
+#include "ins/body.c"
 #include "sys/run.c"
+#include "sys/bones.c"
 #ifdef zox_tests
 #include "tst/_.c"
 #endif

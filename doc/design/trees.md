@@ -9,3 +9,5 @@ terrain blocks; these are only models yet, looked at with a tool.
   between them
 * Colours are its wood's and leaves' in its realm, each tree a little its own. Bark is ridged up the trunk, a clump's
   leaves are lighter on top and dark in its hollows
+* They sway in the wind: the trunk hardly, branches more, their tips most, each a little out of step. The wind goes the
+  way the clouds do

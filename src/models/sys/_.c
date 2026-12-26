@@ -57,6 +57,7 @@ void zox_systems_models(ecs* world) {
         [none] ?Prefab,
     );
     zox_systems_wfc(world);
+    zox_systems_limbs(world);
     // its settings: spawned on the app, applied when one changes (needs prefab_app)
     models_settings_events(world);
 }

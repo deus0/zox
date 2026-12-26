@@ -96,7 +96,7 @@ static void limb_grow(ModelLimbs* limbs, const LimbDraw* draw, uint* random, Lim
         }
         const float start = (float) i / count, end = (i + 1.0f) / count;
         ModelLimb limb = { .pin = g.pin, .parent = g.parent, .from = g.at, .radius = { limb_radius(&g, start), limb_radius(&g, end) },
-            .place = i, .count = count, .bone = g.pieces.y };
+            .place = i, .count = count, .bone = i < g.pieces.y };
         limb.to = float3_add(g.at, float3_scale(g.way, g.length / count));
         limb.to.y = fmaxf(limb.to.y, 0);      // roots lie on the floor
         add_to_ModelLimbs(limbs, limb);

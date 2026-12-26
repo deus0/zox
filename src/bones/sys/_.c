@@ -12,6 +12,7 @@
 #include "arm_raise.c"
 #include "skeleton_meshes.c"
 #include "skeleton_gpu.c"
+#include "sway.c"
 #include "simulation.c"
 #include "bodies.c"
 zoxc_system_dirty(Skeleton);
@@ -161,6 +162,16 @@ void zox_systems_bones(ecs *world) {
         zoxp_update,
         [in] bones.RaiseShoulder,
         [none] bones.Skeleton
+    );
+    zox_system(
+        bone_sway_system,
+        zoxp_update,
+        [in] bones.BoneSway,
+        [in] rendering3.BonePosition,
+        [in] physics3.JointAxis,
+        [in] physics3.JointLimits,
+        [in] physics3.JointCone,
+        [out] transforms3.LocalRotation3D,
     );
     zox_system_1(
         bone_gizmo_system,

@@ -274,6 +274,9 @@ models scope. A tree is five of them (gam/zoxel/trees/ins/tree.c).
 - A model keeps its pieces (`ModelLimbs`, parents first) and each voxel's piece (`BoneNode`, its place + 1; past 254 its
   parent's). `CombineBones` says each piece's bone, as a body's parts do. The run adds and clears these itself
   (`model_limbs_begin`), nothing to add to a model by hand
+- `spawn_limbs_body(world, model, position, rotation)` stands one in the world by itself with its limbs as bones
+  (`limb_bones_system`, once the model is done): a ball joint along each piece the graph made a bone, bending as easily as
+  it's thin ([sway](bones.md#swaying-in-the-wind)). Past `zox_bones_max` bones a piece moves with its parent
 - A limb is never thinner than 0.87 of a voxel (half its diagonal), else it had gaps
 - Tst: `model_limbs` (a seed's voxels are the same each time, each limb starts on its parent, no voxel is loose)
 

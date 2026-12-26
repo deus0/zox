@@ -30,7 +30,7 @@ void block_graph_clumps(ecs* world, entity* last, entity source, float3 size, fl
 // the graph editor's create menu
 static entity spawn_node_model_limbs_default(ecs* world) {
     entity e = 0;
-    const LimbsLook look = { .count = { 1, 1 }, .length = { 0.5f, 0.6f }, .width = { 0.05f, 0.4f, 0.4f }, .pieces = { 4, 1 } };
+    const LimbsLook look = { .count = { 1, 1 }, .length = { 0.5f, 0.6f }, .width = { 0.05f, 0.4f, 0.4f }, .pieces = { 4, 4 } };
     block_graph_limbs(world, &e, 0, &look);
     return e;
 }

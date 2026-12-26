@@ -507,7 +507,7 @@ Trees ([trees.md](../design/trees.md)) in a grid a cell a block, each labelled w
 high, deep). Use it after a change to the tree's graph or to the limb nodes: look at the silhouette first.
 
 - Writes `<realm>_trees.png` (up to 6 side by side, as big as each other), `_front.png` and `_corner.png` (the first by
-  itself) into `out/voxel_trees`, or `--out`
+  itself), and it swaying: `_sway.gif` and 8 frames of it in `_sway.png`; into `out/voxel_trees`, or `--out`
 - Logs each one's voxels, vertices, octree and pieces. `--nobuild` for the last build
 - The game does it with `--trees` ([gam/zoxel/trees/dbg](../../gam/zoxel/trees/dbg/view.c)) and quits
 

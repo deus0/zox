@@ -10,7 +10,7 @@ zox_tag(PinLimbFrom);           // x to y the part of its parent it grows from, 
                                 //  at most
 zox_tag(PinLimbSpread);         // degrees it leans off its parent
 zox_tag(PinLimbCurve);          // x how far it turns up (down under 0) along itself, y how far it wanders, z its bark's depth
-zox_tag(PinLimbPieces);         // byte3: x straight pieces a limb, y 1 if each is a bone (else it's its parent's)
+zox_tag(PinLimbPieces);         // byte3: x straight pieces a limb, y how many from its start are bones (the rest move with them)
 zox_tag(PinRough);              // x how rough a clump's edge is, y its height, of its width
 typedef struct {
     entity pin;                 // the output its limb came from
@@ -18,9 +18,10 @@ typedef struct {
     float3 from, to;            // in the model's voxels
     float2 radius;              // at each end
     byte place, count;          // its place in its limb's pieces, and how many it has
-    byte bone;                  // 1 it moves by itself, else as its parent does
+    byte bone;                  // 1 it moves by itself, else as the piece before it does
 } ModelLimb;                    // a straight piece of a limb
 zoxc_arrayd(ModelLimbs, ModelLimb);     // a grown model's pieces, parents first: BoneNode's voxels are a piece's place + 1
+zox_tag(GenerateLimbBones);     // an owner drawing a grown model (its VoxLink): its skeleton to spawn, once the model is done (sys/bones.c)
 
 static void zox_components_limbs(ecs* world) {
     zoxd_tag(ModelLimbsNode);
@@ -34,4 +35,5 @@ static void zox_components_limbs(ecs* world) {
     zoxd_tag(PinLimbPieces);
     zoxd_tag(PinRough);
     zoxd_arrayd(ModelLimbs);
+    zoxd_tag(GenerateLimbBones);
 }
