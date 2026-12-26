@@ -568,6 +568,17 @@ The test runs as ever and also writes what it made, for you to hear. Without the
 `zox_tst_listen_wav`, and `zox_tst_listening` around work that's only for it
 ([listen.c](../../src/sounds/tst/listen.c)).
 
+## view_zeland: zeland's looks side by side
+
+```bash
+bash bsh/tool.sh view_zeland               # into out/zeland
+bash bsh/tool.sh view_zeland --out out/before
+```
+
+Zeland played off the screen, a picture from each of four places (as it's played, over the island, by a rock, down at the ground)
+with neither, one and both of Colour Grading and Pixelation, and each look's frame time. The same places every time: run it before
+and after a change to the land or its look. The game's `--zeland-looks`: [looks.c](../../gam/zeland/dbg/looks.c).
+
 ## poly_terrain: a poly terrain's heights as an image
 
 ```bash

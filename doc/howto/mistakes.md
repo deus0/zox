@@ -1,5 +1,17 @@
 # Mistakes to avoid
 
+## A picture tool made as a test, guarding a design choice, 2026-12-27
+
+Pictures were wanted of zeland with and without its effects, from the same places. It was written as a test, and as a test needs
+checks it was given some: that zeland starts with both effects on, and that the looks differ. The first is its designer's choice, so
+changing the design would have failed a test, with nothing broken. The second says nothing a look at the pictures doesn't.
+
+- Asked for pictures, numbers or a sheet to look at: that's a tool, and says nothing of right or wrong. Its scene goes in the module's
+  `dbg/` behind a launch argument, never in `tst/`; its script in `bsh/tools` (`bsh/devops/pictures.sh` runs the game for it),
+  written up in [tools.md](../engine/tools.md)
+- What a game starts with, its colours, sizes and looks are data its designer changes: no test holds them to a value
+- A test is for what the engine promises: a setting turns an effect on and off, a saved choice wins over a default whatever that is
+
 ## Two systems made one to spare a merge, 2026-12-27
 
 To take out the merge between transforms and matrices, the system that places a tree was made to write its matrices too, and

@@ -8,6 +8,8 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-27 [meshing] missing faces in the menu on Windows were an old gpu driver, not the meshes: `mesh_faces` told them apart
 - 2026-12-27 [tests] `bash bsh/tst.sh lint` runs every source lint in 7 seconds, before a push; `game_flows.sh` runs every night on github (nightly_checks.yml), and a push compiles the `make run` build too
 - 2026-12-27 [meshing] tops missing, and hidden ones drawn, on Windows with an NVIDIA card (the menu's halls, every world): its driver took a neighbour's byte by the wrong shift, now read another way ([driver faults](../modules/vulkan.md), lint_style catches the old one). `mesh_faces` runs on Windows
+- 2026-12-27 [zeland] its look, after A Short Hike: its own colour grade and big pixels, on from the start ([design](../design/zeland.md))
+- 2026-12-27 [rendering] pixelation: a camera's view in big pixels, so many rows high, a Pixelation setting under Post Processing ([rendering.md](../modules/rendering.md#pixelation), tst pixelation_setting, pixelation_views)
 - 2026-12-27 [tools] `bash bsh/tool.sh mesh_faces` checks every chunk face a world really draws, and `--export` writes any entities you pick to a file ([how](../howto/export.md))
 - 2026-12-27 [tests] a run of all tests ends with those over 5 seconds, and over 10 (bsh/tests/all.sh)
 - 2026-12-27 [meshing] hidden faces (or holes) left beside a chunk after it came closer: its neighbours are meshed again whenever its voxels are ([why](../features/chunk_lods.md#holes-that-stayed-2026-12-27), tst refine_faces)
@@ -16,6 +18,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-27 [engine] a module loaded again brings its new, changed and removed tests, systems and observers, no restart ([how](../engine/modules.md#loaded-again-while-it-runs), test library_registers)
 - 2026-12-27 [lights] lamplight falls in an s curve: walls by a torch are brighter, the far end eases into the dark, worked out as it spreads through the light octree
 - 2026-12-27 [realms] a realm has its own World Height, picked in the new realm menu's World tab and saved with it, not a setting every world shared: changing it no longer moved the sea and snow of a world being played ([how](../modules/realms.md#world-height), tst world_height realm_height)
+- 2026-12-27 [rendering] colour grading: a camera's own exposure, contrast, saturation and temperature, a Colour Grading setting under Post Processing ([rendering.md](../modules/rendering.md#colour-grading), tst grading_setting, grading_views)
 
 ## 2026-12-26
 - 2026-12-26 [npcs] a town's people are as strong as it is big: about level 8 in a village, 16 in a town, 32 in a city, each its own level and its own mix of health, damage, speed and mind (tst town_levels levels_raise)

@@ -1,8 +1,8 @@
 # Zeland
-Zeland ([games.md](../design/games.md)): a small young game, smooth land to wander in third person. Room to try things.
+Zeland ([its design](../design/zeland.md)): a small young game, smooth land to wander in third person. Room to try things.
 Its reference is Lil Gator Game: few restrictions on how you move, many toys to play with.
 
-**Contents:** [The base](#the-base) · [Add-ons](#add-ons) · [Decided](#decided) · [Reference](#reference)
+**Contents:** [The base](#the-base) · [Add-ons](#add-ons) · [The land](#the-land) · [Decided](#decided) · [Reference](#reference)
 
 ## The base
 Walking, running, turning, jumping and the camera, right before anything's put on top.
@@ -28,6 +28,20 @@ Each its own state over the base movement, which stays as it is without them.
 - **Land in chunks**: the smooth terrain is one mesh and one grid of heights. In chunks, as voxel land is, bodies would be kept by the chunk
   they're in, so each looks for neighbours in its own and those beside it, not among all of the island's (`loose_near_system` asks
   everyone now); far chunks could rest and draw simpler, and the island grow
+
+## The land
+What's on the island to see, after A Short Hike's: flat colours in big pixels, olive and yellow greens against orange paths and teal
+water, shadows warm and never black. Colour Grading and Pixelation are on ([rendering.md](../modules/rendering.md#colour-grading)).
+- **Trees**: low poly firs, a few flat shaded tiers on a red brown trunk, thick in the valleys and sparse up high, some to climb
+- **Bushes, flowers and tufts of grass**: small bright spots (yellow, white) to break up the green
+- **Ground colours**: patches of light and dark grass, bare rock where it's steep, sand by the sea
+- **Paths**: trodden orange earth that leads the eye from the start to the peak
+- **Rivers, a lake and a waterfall**: teal, a pale line where water meets land, white foam where it falls
+- **Bridges**: planks over the rivers, on the paths
+- **Cliffs and big boulders**: pale pinkish rock with drawn cracks, to climb and glide from
+- **Trails in the air**: thin white lines behind a glide, and leaves or birds that show the wind
+- **Places to find**: a camp, a hut, a lookout, a few others to talk to
+- **Weather and time of day**: each its own grade on the camera, eased from one to the next
 
 ## Decided
 - its character is chibi, between Lil Gator Game, A Short Hike and Animal Crossing: a sphere head, a capsule body, capsule arms and
