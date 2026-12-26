@@ -496,6 +496,21 @@ and one after a change compare.
 - About 20 seconds a realm for all, `--nobuild` for the last build
 - The game does it, hidden, with `--blocks` ([src/debug/dbg](../../src/debug/dbg/realm_blocks.c)) and quits
 
+## view_voxel_trees: voxel trees in a grid
+
+```bash
+bash bsh/tool.sh view_voxel_trees                         # tree seeds 1 to 4, in realm 1's colours
+bash bsh/tool.sh view_voxel_trees 6,1,4,3 --seed 2        # these, in realm 2's
+```
+
+Trees ([trees.md](../design/trees.md)) in a grid a cell a block, each labelled with its seed and its size in blocks (wide,
+high, deep). Use it after a change to the tree's graph or to the limb nodes: look at the silhouette first.
+
+- Writes `<realm>_trees.png` (up to 6 side by side, as big as each other), `_front.png` and `_corner.png` (the first by
+  itself) into `out/voxel_trees`, or `--out`
+- Logs each one's voxels, vertices, octree and pieces. `--nobuild` for the last build
+- The game does it with `--trees` ([gam/zoxel/trees/dbg](../../gam/zoxel/trees/dbg/view.c)) and quits
+
 ## block_shot: blocks in a world
 
 ```bash
