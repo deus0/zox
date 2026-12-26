@@ -80,7 +80,11 @@ static inline void gravity_sources_near(ecs* world, entity terrain, entity realm
         const gravity_source_search search = { world, zox_get(chunk, VoxelNode),
             zox_has(chunk, BlockDatas) ? zox_get(chunk, BlockDatas) : NULL, zox_get(realm, BlockLinks), depth,
             int3_scale(position, length), sources };
+        // read under its lock: a writer can open or close (free) its nodes
+        spinlock* node_lock = zox_octree_lock(world, chunk);
+        zox_octree_read_begin(node_lock);
         gravity_sources_node(&search, actives, 0, byte3_zero);
+        zox_octree_read_end(node_lock);
     }
 }
 

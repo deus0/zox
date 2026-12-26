@@ -45,6 +45,13 @@ byte tunk_map_colors(ecs* world, entity tunk) {
     const float height_div = (stack->length - 1) * side;
     TunkMapColors* cache = zox_getm(tunk, TunkMapColors);
     resize_TunkMapColors(cache, side * side);
+    // the chunk octrees read locked: a combine frees their nodes while walked (thread_safety.md)
+    spinlock* locks[stack->length];
+    int locks_count = 0;
+    for (int k = 0; k < stack->length; k++) {
+        locks_count = zox_octree_locks_add(locks, locks_count, zox_octree_lock(world, stack->value[k]));
+    }
+    zox_octree_locks_read_begin(locks, locks_count);
     byte3 position = byte3_zero;
     for (position.x = 0; position.x < side; position.x++) {
         for (position.z = 0; position.z < side; position.z++) {
@@ -70,6 +77,7 @@ byte tunk_map_colors(ecs* world, entity tunk) {
                 color_multiply_float(block_color, top_height / height_div + tunk_map_color_boost);
         }
     }
+    zox_octree_locks_read_end(locks, locks_count);
     return 1;
 }
 

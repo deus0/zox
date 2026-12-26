@@ -63,8 +63,12 @@ byte set_entity_chunk(
     byte character_render_disabled = zox_has(e, Invisible);
     // NOTE: Special case for air chunks
     // TODO: Ahhh think of how to fix this for flying npcs
+    // read under its lock: a writer can open or close (free) its nodes
+    spinlock* chunk_lock = zox_octree_lock(world, new_chunk);
+    zox_octree_read_begin(chunk_lock);
     const VoxelNode* new_voxel_octree = zox_get(new_chunk, VoxelNode);
-    byte is_air_chunk = !new_voxel_octree->value && is_closed_VoxelNode(new_voxel_octree);
+    const byte is_air_chunk = !new_voxel_octree->value && is_closed_VoxelNode(new_voxel_octree);
+    zox_octree_read_end(chunk_lock);
     if (!is_air_chunk && character_render_disabled != chunk_render_disabled) {
         // NOTE: Sets render children too
         set_entity_render_disabled(world, e, chunk_render_disabled);

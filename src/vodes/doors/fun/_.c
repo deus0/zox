@@ -64,9 +64,13 @@ void door_on_spawned(iter* it) {
         const byte3 local = zox_getv(e, VoxelLocalPosition);
         const float scale = get_chunk_scale(zox_getv(chunk, NodeDepth), zox_getv(terrain, NodeDepth), zox_getv(terrain, BlockScale));
         const float3 rest = zox_getv(e, Position3D);
+        // read under its lock: the queue writes it from other workers
+        spinlock* lock = zox_octree_lock(world, chunk);
+        zox_octree_read_begin(lock);
         const byte block_data = zox_has(chunk, BlockDatas) ? get_block_data(zox_get(chunk, BlockDatas), local) : 0;
         const byte open = zox_has(chunk, ActiveOctree) &&
             getv_ActiveOctree(zox_get(chunk, ActiveOctree), zox_getv(chunk, NodeDepth), local);
+        zox_octree_read_end(lock);
         const float4 rest_rotation = block_direction_rotation(block_data_direction(block_data));
         const float3 hinge = door_hinge(scale);
         zox_setv(e, DoorOpen, open);
@@ -95,8 +99,13 @@ static inline entity terrain_vode_at(ecs* world, entity terrain, int3 block) {
     if (!chunk) {
         return 0;
     }
+    // read under its lock: the queue writes it from other workers
+    spinlock* lock = zox_octree_lock(world, chunk);
+    zox_octree_read_begin(lock);
     const VoxelNode* node = get_VoxelNode(zox_get(chunk, VoxelNode), zox_getv(chunk, NodeDepth), local);
-    return node && is_linked_VoxelNode(node) ? get_entity_VoxelNode(node) : 0;
+    const entity voxel = node && is_linked_VoxelNode(node) ? get_entity_VoxelNode(node) : 0;
+    zox_octree_read_end(lock);
+    return voxel;
 }
 
 // opens or closes the door with a part at block: every part's block data, its block vox swings and sounds
