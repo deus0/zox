@@ -159,7 +159,10 @@ Fast, minimal tests should prove geometry as data before launching a streamed wo
   face counts, and each opening's offset and width, including depth 4→5 and 0→5.
 - `stream_seams`: deterministic manually placed chunks and LOD transitions, checking settled borders against direct
   voxel reads. The streaming machinery should not be the only face-rule test.
+- `refine_faces`: a chunk whose wall goes, then comes, as it is refined: its neighbours follow ([why](chunk_lods.md#holes-that-stayed-2026-12-27)).
 - `stream_seams_world`: procedural movement/soak coverage after the minimal cases pass.
+- `zox_tst_seam_check_inside` (terrains/voxel/tst/seams.c) checks the faces inside chunks as `zox_tst_seam_check` does their borders,
+  each gpu face by its vertices and indices read back: `stream_seams`, `stream_seams_world` and the menu's `menu_faces` use both.
 - `chunk_mesh_faces`: a deterministic 27-chunk fixture builds the centre before generating its right-hand neighbours. It
   proves the centre first has exposed faces, then checks every drawn face on all axes after those neighbours arrive. CPU
   and `--gpu_meshing` runs both pass seven checks with zero internal faces.

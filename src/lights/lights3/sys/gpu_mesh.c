@@ -470,10 +470,11 @@ void chunk_gpu_mesh_count_system(iter* it) {
         zox_sys_o(GridFaces, wanted);
         zox_sys_o(GridVoxels, grid_voxels);
         zox_sys_o(GridLights, grid_lights);
-        uint faces = 0;
-        if (!gpu_mesh_counted(&fence->value, command->value.y, &faces)) {
+        guint2 counts = guint2_zero;
+        if (!gpu_mesh_counted(&fence->value, command->value.y, &counts)) {
             continue;
         }
+        const uint faces = counts.x;
         // its grids, unless newer ones wait to be meshed (MeshDirty) or filled (BuildMesh)
         const byte newer = zox_has(e, MeshDirty) || zox_has(e, BuildMesh) || zox_has(e, BuildMeshColors);
         if (faces > room->value) {
@@ -484,6 +485,7 @@ void chunk_gpu_mesh_count_system(iter* it) {
             }
             continue;
         }
+        gpu_mesh_check_written(world, e, counts);
         if (!newer) {
             resize_GridVoxels(grid_voxels, 0);
             resize_GridLights(grid_lights, 0);

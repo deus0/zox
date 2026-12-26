@@ -1177,25 +1177,31 @@ byte gpu_mesh_VoxelNode(GpuMesher* mesher, const VoxelNode* voxels, byte depth) 
     return 1;
 }
 
-// the faces a mesh wanted, once the gpu's done with its last mesh (it never waits): 1 and faces set when it's read, its
+// the faces a mesh wanted and wrote, once the gpu's done with its last mesh (it never waits): 1 and faces set when read, its
 //  fence disposed
 //  - fence: its last mesh's (MeshFence, GpuMesher's), count: its count buffer (MeshCommandGPULink's y)
 //  - each mesh's count reads once; over its room nothing was written, its last faces and draw kept: its room grows to
 //    them (gpu_mesh_room) and it's meshed again
-byte gpu_mesh_counted(ulong* fence, uint count, uint* faces) {
+//  - faces: x those it wanted, y those written: as many if they fit its room, else a driver's fault (gpu_mesh_check_written)
+byte gpu_mesh_counted(ulong* fence, uint count, guint2* faces) {
     if (!*fence || !count || !zox_gpu_fence_done(*fence)) {
         return 0;
     }
     zox_gpu_fence_dispose(*fence);
     *fence = 0;
-    *faces = 0;
-    zox_gpu_storage_read(count, 0, sizeof(uint), faces);
+    *faces = guint2_zero;
+    zox_gpu_storage_read(count, 0, sizeof(guint2), faces);
     return 1;
 }
 
 // the faces the last mesh wanted (gpu_mesh_counted)
 byte gpu_mesher_counted(GpuMesher* mesher, uint* faces) {
-    return gpu_mesh_counted(&mesher->fence, mesher->count, faces);
+    guint2 counts = guint2_zero;
+    const byte read = gpu_mesh_counted(&mesher->fence, mesher->count, &counts);
+    if (read) {
+        *faces = counts.x;
+    }
+    return read;
 }
 
 // room for faces and a quarter more if it has less, 1 when it grew: its mesh is gone, mesh it again
@@ -1274,7 +1280,7 @@ static inline void gpu_mesher_set_colors(GpuMesher* mesher, const color_rgb* col
 void gpu_mesh_grid(GpuMesher* mesher, const byte* voxels, const byte* lights, byte depth, uint present, uint lights_present, const GpuMeshLighting* lighting) { }
 byte gpu_mesh_VoxelNode(GpuMesher* mesher, const VoxelNode* voxels, byte depth) { return 0; }
 uint gpu_mesher_read_faces(GpuMesher* mesher) { return 0; }
-byte gpu_mesh_counted(ulong* fence, uint count, uint* faces) { return 0; }
+byte gpu_mesh_counted(ulong* fence, uint count, guint2* faces) { return 0; }
 byte gpu_mesher_counted(GpuMesher* mesher, uint* faces) { return 0; }
 byte gpu_mesher_grow(GpuMesher* mesher, uint faces) { return 0; }
 

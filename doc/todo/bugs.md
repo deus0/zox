@@ -25,7 +25,7 @@ Current nightly/release blockers; keep intermittent entries here until a full gi
   balance; twice in 26 runs it also climbed only 3.8 of 4 blocks, not seen in 26 before it
 - xr_door (2026-12-25, four at once): about 1 run in 16 never starts playing, still loading at its limit. The same before balance
 - walk_bob (2026-12-25, busy machine): now and then the view bobs 1.31cm running, not 1.23. The same before balance
-- stream_seams_world (2026-12-22, debug build): ends at its 480s limit, still loading land
+- stream_seams_world (2026-12-22, debug build): ends at its 480s limit, still loading land; passes in release (vulkan, 2026-12-27)
 - quest play test (scripted, 2026-12-16, unverified): no HUD in the world (no taskbar, stats or action bar); menu
   titles clipped by their panel ("Which", "Come"); the control pipe's `aim right yaw pitch` pitch unreliable.
   The headset dropped off adb before the icon and 7th tab checks
@@ -123,6 +123,11 @@ From playing the game: confirm, reproduce in a test, then fix. Fixed ones go to 
   the minimap crashed; a crash switching windows (tests coop_block_crack, coop_map_markers, navigator_inventory pass)
 
 ## Engine bugs
+- chunk_mesh_flicker fails with gpu meshing (vulkan, release, 3 of 3 runs, 2026-12-27): 68 to 84 seam cells missing for 2 to 3 frames,
+  gone after (two shown meshes built again upload at their own times), and 102 to 148 faces shown dark then lit
+- The menu's halls had missing faces in a Windows build (2026-12-27). The terrain's leftover faces are fixed, but the halls never change lod,
+  so theirs is not explained: `menu_faces` passes on Linux with cpu and gpu meshing. Needed: that build's log (`[gpu mesh]` errors, the
+  `+ vulkan device` and `+ vulkan meshes` lines), and whether `--cpu_meshing` or `ZOX_VK_WORKERS=0` shows it too
 - Xiaomi 14 (2026-12-26, a Codeberg build of `7361038df`, vulkan): terrain shows half its faces from the start, and a new game
   crashes. The Retroid is fine. That commit starts new worlds on a PC (release, vulkan, six) and an x86_64 Android emulator
   (swiftshader, one, 20 minutes). What may have done it is in

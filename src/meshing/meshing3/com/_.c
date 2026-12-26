@@ -15,6 +15,7 @@ zoxc_uint(ChunkDrawRevision);
 //  neighbour shows another depth (ChunkShownChanged) the mesh is rebuilt if it read something else (sys/border_heal.c)
 zoxc_array(MeshBuiltBorder, byte, chunk_neighbors_length);
 zox_tag(ChunkShownChanged);     // a chunk's shown meshes changed this frame (chunk_mesh_show): its neighbours checked
+zox_tag(MeshMiswritten);        // a gpu mesh that wrote other than the faces it counted, said once (gpu_mesh_check_written)
 #ifdef zox_tests
 // what a mesh's last cpu build read of its 6 neighbours: their draw revisions, whether a plan (MeshBorderDepths) gave
 //  them, the frame: tst seams logs them beside a stable hidden face; TestMeshShownSettling records its publication's
@@ -50,6 +51,7 @@ void zox_components_meshing3(ecs* world) {
     zoxd_tag(ModelBakeNode);
     zoxd_tag(ChunkMaterial);
     zoxd_tag(VoxelDrawn);
+    zoxd_tag(MeshMiswritten);
     zoxd_tag(VoxelsDrawn);
     zoxd_tag(VoxLods);
     zoxd_tag(VoxLodMesh);

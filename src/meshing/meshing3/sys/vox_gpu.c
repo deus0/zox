@@ -502,10 +502,11 @@ void vox_gpu_count_system(iter* it) {
         zox_sys_o(MeshRenderCount, count);
         zox_sys_o(MeshFaceRoom, room);
         zox_sys_o(GridFaces, wanted);
-        uint faces = 0;
-        if (!gpu_mesh_counted(&fence->value, command->value.y, &faces)) {
+        guint2 counts = guint2_zero;
+        if (!gpu_mesh_counted(&fence->value, command->value.y, &counts)) {
             continue;
         }
+        const uint faces = counts.x;
         GridVoxels* grid = zox_has(e, GridVoxels) ? zox_getm(e, GridVoxels) : NULL;
         if (faces > room->value) {
             wanted->value = faces;
@@ -516,6 +517,7 @@ void vox_gpu_count_system(iter* it) {
             }
             continue;
         }
+        gpu_mesh_check_written(world, e, counts);
         count->value = faces * 6;
         if (!faces && zox_has(e, MeshVertices)) {
             resize_MeshVertices(zox_getm(e, MeshVertices), 0);

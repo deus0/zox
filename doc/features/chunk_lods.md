@@ -61,6 +61,16 @@ loading. Its threshold passed on that run. The in-place rebuild below is still o
   stream_seams with it
 
 
+## Holes that stayed (2026-12-27)
+
+A chunk refined to voxels its coarse ones did not have left its neighbours as they were for good, not for a few frames.
+`chunk_neighbors_sides_trigger_system` skipped them mid lod change (since `b2cb56af1`, 2026-12-20), taking the depth the chunk
+still draws for unchanged, and the swap and the border heal leave out a border that is the same at both depths of the new
+voxels. So a wall solid when coarse and gone when fine kept no faces beside it, or a wall appearing kept hidden ones. Worlds showed the hidden
+faces (`stream_seams_world` on a gpu, 128 of them, none since); the lasting holes were only seen in the test.
+A relight often hid it: it fills a gpu mesh's grid again, and a cpu mesh with more faces than were lit is rebuilt.
+The skip is gone: new voxels always rebuild the neighbours. Test `refine_faces` does both changes by hand, lights off.
+
 ## Regression coverage (2026-11-25)
 
 CPU refinement now waits for the adjacent displayed meshes to upload their open borders before replacing

@@ -72,6 +72,8 @@ A setting, `zox_chunks3_gpu_meshing`: on with vulkan, off with opengl (slower to
   `GridPresent`, `GridLightsPresent`, then `MeshDirty`: `chunk_gpu_mesh_system` (main thread, `zoxp_gpu_upload`, 2ms a
   frame) uploads and dispatches them, lit by the realm's solidity, its material's masks, and frees them. A mesh's
   main thread part is ~0.03ms (the dispatch ~0.02ms), a streaming burst ~60 meshes a frame.
+- As many faces must be written as were counted: a mesh that wrote others is logged once (`[gpu mesh] mesh [..] counted [..] faces
+  and wrote [..]`, tagged `MeshMiswritten`), a driver's fault
 - `chunk_gpu_mesh_count_system` reads its count once the fence passes: over its room it grows and gets `BuildMesh`,
   else `MeshRenderCount` is its faces and it's `MeshBuilt` (what the lod swap waits for).
 - Its terrain holds the compute program and the grid upload buffers (`ComputeGPULink`, `GridGPULink`, each grid sized

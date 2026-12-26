@@ -31,6 +31,7 @@ static inline void zox_tst_room_set(ecs* world, entity chunk, byte3 position, by
 #include "seams.c"
 #include "seam_fixture.c"
 #include "stream_seams.c"
+#include "refine_faces.c"
 #include "stream_seams_world.c"
 #include "water_border.c"
 #include "lod_floor_lights.c"
@@ -108,6 +109,7 @@ void zox_tsts_terrain(ecs* world) {
     zox_tst_add("lighting_disabled", zox_tst_lighting_disabled_ready, zox_tst_lighting_disabled_check, 60);
     zox_tst_set_setup("lighting_disabled", zox_tst_disabled_setup, 1);
     zox_tsts_stream_seams(world);
+    zox_tsts_refine_faces(world);
     zox_tsts_stream_seams_world(world);
     zox_tsts_chunk_mesh_flicker(world);
     zox_tsts_lod_flyby(world);

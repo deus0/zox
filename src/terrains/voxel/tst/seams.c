@@ -27,6 +27,7 @@ typedef struct {
     entity mesh[zox_tst_seam_meshes];
     byte* cover[zox_tst_seam_meshes];   // 6 borders, side * side cells each: number of quads covering each cell (saturated)
     byte* steps[zox_tst_seam_meshes];   // liquid side quads covering only part of a cell's height
+    byte* inner[zox_tst_seam_meshes];   // the planes inside it: 3 axes, side + 1 planes, side * side cells each, quads as cover
 } zox_tst_seam_drawn;
 
 typedef struct {
@@ -45,6 +46,9 @@ typedef struct {
     int unready_why[4]; // ... by why (zox_tst_seam_drawn)
     int unknown;        // chunks mid upload (not compared)
     int seam_pairs;     // borders with a seam
+    int inside;         // cells inside the chunks owed a face (zox_tst_seam_check_inside)
+    int inside_missing; // ... not drawn: holes
+    int inside_extra;   // cells inside drawn and not owed, or twice
 } zox_tst_seam_result;
 
 zox_tst_seam_drawn zox_tst_seam_cache[zox_tst_seam_slots];
@@ -69,6 +73,7 @@ static inline void zox_tst_seam_reset() {
         for (byte j = 0; j < zox_tst_seam_meshes; j++) {
             free(zox_tst_seam_cache[i].cover[j]);
             free(zox_tst_seam_cache[i].steps[j]);
+            free(zox_tst_seam_cache[i].inner[j]);
         }
     }
     memset(zox_tst_seam_cache, 0, sizeof(zox_tst_seam_cache));
@@ -124,8 +129,9 @@ static inline byte zox_tst_seam_entity_drawn(ecs* world, entity chunk, int3 p) {
     return 0;
 }
 
-// a face's 4 corners, in border cells: on a border (axis at 0 or side), its cells marked in cover; 1 if it's on one
-static inline byte zox_tst_seam_cover(byte* cover, byte* steps, const float3* corners, int side) {
+// a face's 4 corners, in border cells: on a border (axis at 0 or side), its cells marked in cover; 1 if it's on one.
+//  Inside, on a plane between two cells, marked in inner (if given)
+static inline byte zox_tst_seam_cover(byte* cover, byte* steps, byte* inner, const float3* corners, int side) {
     const float c[4][3] = {
         { corners[0].x, corners[0].y, corners[0].z }, { corners[1].x, corners[1].y, corners[1].z },
         { corners[2].x, corners[2].y, corners[2].z }, { corners[3].x, corners[3].y, corners[3].z } };
@@ -134,14 +140,13 @@ static inline byte zox_tst_seam_cover(byte* cover, byte* steps, const float3* co
         if (fabsf(c[1][axis] - c[0][axis]) > eps || fabsf(c[2][axis] - c[0][axis]) > eps || fabsf(c[3][axis] - c[0][axis]) > eps) {
             continue;
         }
-        byte positive;
-        if (fabsf(c[0][axis]) < eps) {
-            positive = 0;
-        } else if (fabsf(c[0][axis] - side) < eps) {
-            positive = 1;
-        } else {
+        const float at = c[0][axis];
+        const byte on_border = fabsf(at) < eps || fabsf(at - side) < eps;
+        const int plane_at = (int) roundf(at);
+        if (!on_border && (!inner || at < 0 || at > side || fabsf(at - plane_at) > eps)) {
             return 0;   // inside the chunk
         }
+        const byte positive = plane_at == side;
         const byte a = axis == 0 ? 1 : 0, b = axis == 2 ? 1 : 2;
         float min_a = c[0][a], max_a = c[0][a], min_b = c[0][b], max_b = c[0][b];
         for (byte k = 1; k < 4; k++) {
@@ -149,8 +154,8 @@ static inline byte zox_tst_seam_cover(byte* cover, byte* steps, const float3* co
             min_b = fminf(min_b, c[k][b]); max_b = fmaxf(max_b, c[k][b]);
         }
         const int direction = axis * 2 + positive;
-        byte* plane = cover + direction * side * side;
-        byte* step_plane = steps ? steps + direction * side * side : NULL;
+        byte* plane = on_border ? cover + direction * side * side : inner + (axis * (side + 1) + plane_at) * side * side;
+        byte* step_plane = steps && on_border ? steps + direction * side * side : NULL;
         const int u0 = (int) floorf(min_a + eps), u1 = (int) ceilf(max_a - eps);
         const int v0 = (int) floorf(min_b + eps), v1 = (int) ceilf(max_b - eps);
         for (int u = u0 < 0 ? 0 : u0; u < u1 && u < side; u++) {
@@ -166,7 +171,7 @@ static inline byte zox_tst_seam_cover(byte* cover, byte* steps, const float3* co
                 }
             }
         }
-        return 1;
+        return on_border;
     }
     return 0;
 }
@@ -174,12 +179,12 @@ static inline byte zox_tst_seam_cover(byte* cover, byte* steps, const float3* co
 static inline void zox_tst_seam_cover_check() {
     const float3 full[4] = { { 0, 0, 0 }, { 0, 1, 0 }, { 0, 1, 1 }, { 0, 0, 1 } };
     byte cover[6] = { 0 }, steps[6] = { 0 };
-    zox_tst_check(zox_tst_seam_cover(cover, steps, full, 1) && cover[0] == 1 && !steps[0],
+    zox_tst_check(zox_tst_seam_cover(cover, steps, NULL, full, 1) && cover[0] == 1 && !steps[0],
         "a full liquid side was marked as a partial step");
     const float3 partial[4] = { { 0, 0.25f, 0 }, { 0, 0.75f, 0 }, { 0, 0.75f, 1 }, { 0, 0.25f, 1 } };
     memset(cover, 0, sizeof(cover));
     memset(steps, 0, sizeof(steps));
-    zox_tst_check(zox_tst_seam_cover(cover, steps, partial, 1) && cover[0] == 1 && steps[0] == 1,
+    zox_tst_check(zox_tst_seam_cover(cover, steps, NULL, partial, 1) && cover[0] == 1 && steps[0] == 1,
         "a partial liquid side wasn't marked as a step");
 }
 
@@ -187,7 +192,7 @@ static inline void zox_tst_seam_cover_check() {
 //  the faces not on a border
 //  - block_scale: a voxel's size at resolution (cpu vertices are in the chunk's units, gpu ones in voxels at its depth)
 static inline int zox_tst_seam_mesh_faces(ecs* world, entity mesh, byte resolution, float block_scale, byte* cover,
-    byte* steps, int* inside) {
+    byte* steps, byte* inner, int* inside) {
     int on_border = 0;
     const int side = 1 << resolution;
     const byte depth = zox_getv(mesh, RenderDepth);
@@ -215,19 +220,30 @@ static inline int zox_tst_seam_mesh_faces(ecs* world, entity mesh, byte resoluti
             return 0;
         }
         float4* vertices = malloc((size_t) faces * 4 * sizeof(float4));
-        if (!vertices || !zox_gpu_storage_read(zox_getv(mesh, MeshGPULink).y, 0, (size_t) faces * 4 * sizeof(float4), vertices)) {
+        uint* order = malloc((size_t) faces * 6 * sizeof(uint));
+        if (!vertices || !order || !zox_gpu_storage_read(zox_getv(mesh, MeshGPULink).y, 0, (size_t) faces * 4 * sizeof(float4), vertices) ||
+            !zox_gpu_storage_read(zox_getv(mesh, MeshGPULink).x, 0, (size_t) faces * 6 * sizeof(uint), order))
+        {
             free(vertices);
+            free(order);
             return -1;
         }
         const float to_cells = (float) (1 << (resolution - depth));
         for (uint f = 0; f < faces; f++) {
+            // its two triangles: a face whose indices are another's, or left from an older mesh, isn't drawn
+            const uint v0 = f * 4;
+            const uint two[6] = { v0, v0 + 1, v0 + 2, v0, v0 + 2, v0 + 3 };
+            if (memcmp(order + f * 6, two, sizeof(two))) {
+                continue;
+            }
             float3 corners[4];
             for (byte k = 0; k < 4; k++) {
                 const float4 v = vertices[f * 4 + k];
                 corners[k] = (float3) { v.x * to_cells, v.y * to_cells, v.z * to_cells };
             }
-            on_border += zox_tst_seam_cover(cover, steps, corners, side);
+            on_border += zox_tst_seam_cover(cover, steps, inner, corners, side);
         }
+        free(order);
         free(vertices);
         if (inside) {
             *inside = (int) faces - on_border;
@@ -264,7 +280,7 @@ static inline int zox_tst_seam_mesh_faces(ecs* world, entity mesh, byte resoluti
                 }
             }
         }
-        on_border += zox_tst_seam_cover(cover, steps, corners, side);
+        on_border += zox_tst_seam_cover(cover, steps, inner, corners, side);
     }
     if (inside) {
         *inside = faces - on_border;
@@ -321,7 +337,9 @@ static inline zox_tst_seam_drawn* zox_tst_seam_fill(ecs* world, entity chunk, by
             }
             byte* cover = calloc(6 * side * side, 1);
             byte* steps = calloc(6 * side * side, 1);
-            if (zox_tst_seam_mesh_faces(world, mesh, resolution, block_scale, cover, steps, NULL) < 0) {
+            byte* inner = calloc(3 * (side + 1) * side * side, 1);
+            if (zox_tst_seam_mesh_faces(world, mesh, resolution, block_scale, cover, steps, inner, NULL) < 0) {
+                free(inner);
                 free(cover);
                 free(steps);
                 drawn->unknown = 1;
@@ -333,6 +351,7 @@ static inline zox_tst_seam_drawn* zox_tst_seam_fill(ecs* world, entity chunk, by
             drawn->depth[k] = zox_getv(mesh, RenderDepth);
             drawn->cover[k] = cover;
             drawn->steps[k] = steps;
+            drawn->inner[k] = inner;
             shown = 1;
         }
         ready &= shown;
@@ -595,6 +614,82 @@ static inline void zox_tst_seam_check(ecs* world, entity terrain, byte only_cand
                 }
                 zox_tst_seam_pair(world, chunk, neighbor, axis, positive, materials, resolution, block_scale, result);
             }
+        }
+    }
+}
+
+// a chunk's faces inside it, each of its solid meshes' against its voxels: a cell drawn beside one that doesn't hide it is
+//  owed one quad on the plane between them, any other plane none. Liquids aren't checked (their tops below their planes)
+static inline void zox_tst_seam_inside(ecs* world, entity chunk, const zox_tst_seam_drawn* drawn, const byte* materials,
+    byte resolution, zox_tst_seam_result* result)
+{
+    const int side = 1 << resolution;
+    const VoxelNode* node = zox_get(chunk, VoxelNode);
+    byte* voxels = malloc(side * side * side);
+    for (byte i = 0; i < drawn->count; i++) {
+        const byte material = drawn->material[i];
+        if (block_material_liquid(material)) {
+            continue;
+        }
+        for (int n = 0; n < side * side * side; n++) {
+            const int3 p = { n / side / side, n / side % side, n % side };
+            voxels[n] = zox_tst_seam_voxel(node, resolution, drawn->depth[i], p);
+            if (drawn->depth[i] == resolution && voxels[n] && zox_tst_seam_entity_drawn(world, chunk, p)) {
+                voxels[n] = 0;
+            }
+        }
+        int missing = 0, extra = 0;
+        for (byte axis = 0; axis < 3; axis++) {
+            const int step = axis == 0 ? side * side : axis == 1 ? side : 1;
+            for (int n = 0; n < side * side * side; n++) {
+                const int p[3] = { n / side / side, n / side % side, n % side };
+                if (!p[axis]) {
+                    continue;
+                }
+                const byte low = voxels[n - step], high = voxels[n];
+                const int owed = (low && materials[low] == material && !(high && block_material_hides(materials[high], material)))
+                    + (high && materials[high] == material && !(low && block_material_hides(materials[low], material)));
+                const int covered = drawn->inner[i][((axis * (side + 1) + p[axis]) * side + p[axis == 0 ? 1 : 0]) * side + p[axis == 2 ? 1 : 2]];
+                result->inside += owed;
+                missing += owed > covered ? owed - covered : 0;
+                extra += covered > owed ? covered - owed : 0;
+            }
+        }
+        if ((missing || extra) && zox_tst_seam_missing_logged < zox_tst_seam_logs) {
+            zox_tst_seam_missing_logged++;
+            const int3 p = zox_getv(chunk, ChunkPosition);
+            zox_log("[tst]  inside chunk [%ix%ix%i] material [%i] depth [%i]: [%i] cells owed a face have none, [%i] drawn aren't owed",
+                p.x, p.y, p.z, material, drawn->depth[i], missing, extra);
+        }
+        result->inside_missing += missing;
+        result->inside_extra += extra;
+    }
+    free(voxels);
+}
+
+// every ready chunk of a settled terrain's, inside: what zox_tst_seam_check has for their borders
+static inline void zox_tst_seam_check_inside(ecs* world, entity terrain, zox_tst_seam_result* result) {
+    float block_scale = 1;
+    const byte resolution = zox_tst_seam_resolution(world, terrain, &block_scale);
+    byte materials[256];
+    entity manager = 0;
+    iter it = zox_children(world, terrain);
+    while (zox_children_next(it)) {
+        for (int j = 0; j < it.count; j++) {
+            const entity chunk = it.entities[j];
+            if (!zox_has(chunk, Chunk3) || !zox_has(chunk, ChunkPosition)) {
+                continue;
+            }
+            const zox_tst_seam_drawn* drawn = zox_tst_seam_fill(world, chunk, resolution, block_scale);
+            if (!drawn->ready || drawn->unknown) {
+                continue;
+            }
+            const entity chunk_manager = zox_get_link(world, chunk, BlockManagerLink);
+            if (chunk_manager != manager) {
+                manager = chunk_manager;
+                get_block_materials(world, manager, materials);
+            }
+            zox_tst_seam_inside(world, chunk, drawn, materials, resolution, result);
         }
     }
 }

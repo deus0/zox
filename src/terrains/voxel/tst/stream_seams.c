@@ -81,6 +81,7 @@ static void zox_tst_ss_audit(ecs* world, int stage) {
     zox_tst_seam_reset();
     zox_tst_seam_result result = { 0 };
     zox_tst_seam_check(world, zox_tst_sf_parent, 0, &result);
+    zox_tst_seam_check_inside(world, zox_tst_sf_parent, &result);
     const int expected = stage == 5 ? 33 : 54;
     zox_log("[tst] stream_seams stage [%i]: [%i] borders, [%i] mixed lod, [%i] missing, [%i] hidden, [%i] liquid",
         stage, result.pairs, result.lod_pairs, result.missing, result.extra, result.liquid_pairs);
@@ -89,6 +90,8 @@ static void zox_tst_ss_audit(ecs* world, int stage) {
         stage, result.unready, result.unready_why[1], result.unready_why[2], result.unready_why[3], result.unknown);
     zox_tst_check(!result.missing, "stage [%i] has [%i] border cells owed a face", stage, result.missing);
     zox_tst_check(!result.extra, "stage [%i] has [%i] hidden solid faces", stage, result.extra);
+    zox_tst_check(result.inside && !result.inside_missing && !result.inside_extra, "stage [%i] has [%i] of [%i] cells inside owed a face without one, [%i] not owed",
+        stage, result.inside_missing, result.inside, result.inside_extra);
     zox_tst_check(!result.extra_liquid, "stage [%i] has [%i] liquid faces between liquids", stage, result.extra_liquid);
     if (stage > 0 && stage < 10) {
         zox_tst_check(result.lod_pairs > 0, "stage [%i] checked no mixed lod borders", stage);

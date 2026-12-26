@@ -15,7 +15,9 @@ void chunk_sides_trigger_system(iter* it) {
 
 // a chunk's update meshes its neighbours again (their faces against it): after edits only those on the sides they
 //  touched (ChunkEditSides), an edit inside it changes no neighbour's faces (their lights relight on their own,
-//  lights3/sys/trigger.c); after anything else (a load) all six
+//  lights3/sys/trigger.c); after anything else (a load, a finer lod) all six
+//  - a finer lod's voxels aren't always its coarse ones refined: the depth it still shows can change with them, and the
+//    swap leaves out neighbours whose border is the same at both depths of the new ones (tst refine_faces)
 void chunk_neighbors_sides_trigger_system(iter* it) {
     zox_sys_on_begin();
     byte dbg_log = 0;
@@ -30,13 +32,6 @@ void chunk_neighbors_sides_trigger_system(iter* it) {
         const byte edited = sides ? sides->value : 0;
         if (sides) {
             sides->value = 0;
-        }
-        // its voxels again at a new lod, still showing its old one: what its neighbours read of it (the depth it
-        //  draws) is unchanged; the swap that shows the new one rebuilds them against it (its lod region, border heal)
-        if (zox_chunks3_atomic_transitions && !(edited & chunk_edit_sides_edited) && zox_has(e, ChunkLodDirty) &&
-            chunk_active_depth(world, e) != chunk_side_open)
-        {
-            continue;
         }
         for (byte j = 0; j < chunk_neighbors_length; j++) {
             entity neighbor = neighbors->value[j];

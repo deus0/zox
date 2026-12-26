@@ -26,6 +26,7 @@ static void zox_tst_seamsw_check_step(ecs* world, entity terrain) {
     zox_tst_seam_reset();
     zox_tst_seam_result step = { 0 };
     zox_tst_seam_check(world, terrain, 0, &step);
+    zox_tst_seam_check_inside(world, terrain, &step);
     zox_log("[tst] step [%i]: [%i] borders ([%i] between lods), [%i] seams in [%i] of them ([%i] between lods), "
         "[%i] hidden faces drawn ([%i] water, [%i] between lods), [%i] water borders, [%i] beside a chunk not ready "
         "(generating [%i], no materials [%i], a material unbuilt [%i])",
@@ -45,6 +46,9 @@ static void zox_tst_seamsw_check_step(ecs* world, entity terrain) {
     zox_tst_seamsw_total.unready += step.unready;
     zox_tst_seamsw_total.unknown += step.unknown;
     zox_tst_seamsw_total.seam_pairs += step.seam_pairs;
+    zox_tst_seamsw_total.inside += step.inside;
+    zox_tst_seamsw_total.inside_missing += step.inside_missing;
+    zox_tst_seamsw_total.inside_extra += step.inside_extra;
     zox_tst_seam_reset();
 }
 
@@ -110,6 +114,8 @@ void zox_tst_stream_seams_world_check(ecs* world) {
     // remain visible artifacts to cover by the mesher's border subdivision, not something this oracle blindly allows.
     zox_tst_check(!t->extra_liquid, "[%i] water faces drawn between chunks' water (seen through it)", t->extra_liquid);
     zox_tst_check(!t->extra, "[%i] hidden solid faces drawn between chunks", t->extra);
+    zox_tst_check(t->inside && !t->inside_missing && !t->inside_extra, "[%i] of [%i] cells inside chunks owed a face without one (holes), [%i] drawn and not owed",
+        t->inside_missing, t->inside, t->inside_extra);
 }
 
 

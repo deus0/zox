@@ -23,3 +23,12 @@ static inline byte chunk_active_depth(ecs* world, entity chunk) {
     }
     return drawn;
 }
+
+// a gpu mesh whose faces fit its room wrote as many as it counted (gpu_mesh_counted's x and y), else it has holes or an older
+//  mesh's faces: a driver's fault, said once a mesh
+static inline void gpu_mesh_check_written(ecs* world, entity mesh, guint2 faces) {
+    if (faces.x != faces.y && !zox_has(mesh, MeshMiswritten)) {
+        zox_add(mesh, MeshMiswritten);
+        zox_loge("[gpu mesh] mesh [%lu] counted [%u] faces and wrote [%u]", (ulong) mesh, faces.x, faces.y);
+    }
+}
