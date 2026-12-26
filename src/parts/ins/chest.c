@@ -116,7 +116,7 @@ byte chest_lobes(part_shape shape, float2 build, byte3* centres, byte3* sizes, b
 }
 
 // its blobs at a build (chest_lobes, its other builds' models part_builds_spawn)
-entity spawn_blueprint_chest(ecs* world, entity realm, part_shape shape, byte depth, color chest_color, float2 build) {
+entity spawn_blueprint_chest(ecs* world, entity realm, part_shape shape, byte depth, color chest_color, color bone, float2 build) {
     byte3 centres[chest_blobs_count], sizes[chest_blobs_count];
     entity shapes[chest_blobs_count];
     const char* names[] = { "belly", "ribs", "yoke", "waist" };
@@ -124,5 +124,5 @@ entity spawn_blueprint_chest(ecs* world, entity realm, part_shape shape, byte de
     for (byte i = 0; i < chest_blobs_count; i++) {
         shapes[i] = child_named(world, realm, zox_id(Shape3), names[i]);
     }
-    return spawn_blueprint_build_lobes(world, "chest", chest_color, shapes, depth, centres, sizes, chest_blobs_count);
+    return spawn_blueprint_build_lobes(world, "chest", chest_color, bone, shapes, depth, centres, sizes, chest_blobs_count);
 }

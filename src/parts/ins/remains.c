@@ -24,6 +24,6 @@ entity spawn_block_graph_skull(ecs* world, entity realm) {
 // limbs', a few
 entity spawn_block_graph_bones(ecs* world, entity realm) {
     const entity first = spawn_node_model_colors(world, remains_flesh, 1);
-    const entity limb = spawn_node_model_fit(world, zox_id(ModelBoxNode), 0, (byte3) { 13, 4, 13 }, (byte3) { 6, 24, 6 }, 1, nodegraph_max_depth);
+    const entity limb = spawn_node_model_fit(world, zox_id(ModelBoxNode), 0, (byte3) { 10, 3, 10 }, (byte3) { 10, 26, 10 }, 1, nodegraph_max_depth);
     return spawn_remains_graph(world, realm, "block bones", (entity2) { first, node_chain(world, first, limb) }, 2);
 }

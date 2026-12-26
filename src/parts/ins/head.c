@@ -69,12 +69,12 @@ entity2 spawn_blueprint_head_nodes(
     return (entity2) { e, e5 };
 }
 
-entity spawn_blueprint_head_in_realm(ecs* world, entity realm, byte3 nsize, byte depth, color skin_color, color eye_color) {
+entity spawn_blueprint_head_in_realm(ecs* world, entity realm, byte3 nsize, byte depth, color skin_color, color eye_color, color bone) {
     const entity2 nodes = spawn_blueprint_head_nodes(world, realm, nsize, depth, skin_color, eye_color, 1);
-    new_link_single_node(world, nodes.y, spawn_node_model_end(world));
+    spawn_blueprint_flesh_end(world, nodes.y, bone);
     return spawn_model_graph(world, 0, "head", nodes.x);
 }
 
 entity spawn_blueprint_head(ecs* world, byte3 nsize, byte depth, color skin_color, color eye_color) {
-    return spawn_blueprint_head_in_realm(world, 0, nsize, depth, skin_color, eye_color);
+    return spawn_blueprint_head_in_realm(world, 0, nsize, depth, skin_color, eye_color, (color) { 0 });
 }

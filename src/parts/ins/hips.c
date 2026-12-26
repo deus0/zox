@@ -33,9 +33,9 @@ byte hips_lobes(part_shape shape, float2 build, byte3* centres, byte3* sizes, by
 // hips: a pelvis, the full width up high where the chest's waist sits in it, a narrower core its full height between
 //  the legs, and a socket each side below where the thighs hang (mirrored left to right, tst realm_models); its lobes
 //  at a build (hips_lobes, its other builds' models part_builds_spawn)
-entity spawn_blueprint_hips(ecs* world, part_shape shape, byte depth, color skin_color, float2 build) {
+entity spawn_blueprint_hips(ecs* world, part_shape shape, byte depth, color skin_color, color bone, float2 build) {
     byte3 centres[hips_lobes_count], sizes[hips_lobes_count];
     hips_lobes(shape, build, centres, sizes, hips_lobes_count);
     const entity shapes[hips_lobes_count] = { 0 };
-    return spawn_blueprint_build_lobes(world, "hips", skin_color, shapes, depth, centres, sizes, hips_lobes_count);
+    return spawn_blueprint_build_lobes(world, "hips", skin_color, bone, shapes, depth, centres, sizes, hips_lobes_count);
 }

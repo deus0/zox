@@ -5,6 +5,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-26
+- 2026-12-26 [characters] bodies have bones: every part grows its own inside its flesh, in the realm's bone colour, seen once the flesh is gone (tst model_decay)
 - 2026-12-26 [nodes] model nodes' settings are input pins, seen and edited in the graph editor, 18 components and tags gone ([nodes.md](../modules/nodes.md#model-nodes))
 - 2026-12-26 [engine] a test is run by name in the program that is running, 2 seconds after an edit of its module, each in a copy of the program so the next begins on the same world ([tool](../engine/tools.md#reload-a-module-tried-in-a-running-program))
 - 2026-12-26 [engine] an engine module is built alone and loaded into the headless program that is running, any but core ([tool](../engine/tools.md#reload-a-module-tried-in-a-running-program))

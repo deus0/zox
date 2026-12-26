@@ -19,7 +19,7 @@ static byte zox_tst_body_builds_ready(ecs* world) {
         zox_defer_begin();
         const entity holder = zox_new();
         const part_shape shape = { zox_tst_builds_nsize, 0.7f, float2_one };
-        const entity graph = spawn_blueprint_limb(world, holder, shape, nodegraph_max_depth, color_white, 1,
+        const entity graph = spawn_blueprint_limb(world, holder, shape, nodegraph_max_depth, color_white, (color) { 0 }, 1,
             zox_tst_builds[0]);
         zox_set_parent(world, graph, holder);
         zox_tst_builds_group = zox_ins(world, prefab_model_group);

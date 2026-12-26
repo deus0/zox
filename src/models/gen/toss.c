@@ -1,3 +1,11 @@
+// its longest axis, and if it's long (a limb): half as long again as it's wide
+static byte model_long_axis(int3 size, byte* is_long) {
+    const byte axis = size.x >= size.y && size.x >= size.z ? 0 : size.y >= size.z ? 1 : 2;
+    const int wide = int_max(int3_axis_value(size, (axis + 1) % 3), int3_axis_value(size, (axis + 2) % 3));
+    *is_long = 2 * int3_axis_value(size, axis) > 3 * wide;
+    return axis;
+}
+
 // what's made, tossed on the floor count times: each turned its own way, a long one lying down, any other upright, on its
 //  side or on its back, where it fits, down till it lands on the floor or another
 static float4 toss_turn(int3 size, uint* random) {

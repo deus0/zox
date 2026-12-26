@@ -27,6 +27,11 @@ while [[ $# -gt 0 ]]; do
     fi
 done
 pictures_begin out/model_slices "${args[@]}"
+# a launch argument's text holds 127 letters (src/_/args ArgText): longer, its folder was cut short and nothing written
+if [[ $(printf '%s' "${seed}:${axes}:${names}:${out}" | wc -c) -gt 127 ]]; then
+    echo "!! too many names for one run, give it fewer"
+    exit 1
+fi
 if [[ "${names}" == "list" ]]; then
     pictures_run model_slices --model-slices "${seed}:${axes}:list:${out}" "${res[@]}" 2> /dev/null | grep -E '\[model_slices\]|ERROR|!!'
     exit

@@ -1,6 +1,7 @@
 // bones inside a body part, and its flesh rotting off them: at 0 % it's alive, part way flesh hangs on in patches, at 100
 //  only its bones are left
-//  - bones grow a 16th of the block under its skin; under a long one's (a limb's) ends right up to the skin, its joints
+//  - bones grow a 16th of the block under its skin all round, so none show on the living; a limb's (tall) shaft twice that, its joints
+//    wider. A part under three voxels thick has none
 //  - what's painted on flesh (any colour but its first: eyes, a nose) stays flesh, halfway in, so its bone has sockets
 //  - a colour is bone if it's pale (model_color_is_bone): voxels say no more of what they are than their colour yet
 //  - bone with its hollows open (sockets) is dark inside them
@@ -32,14 +33,6 @@ static ModelCells model_cells(const VoxelNode* voxels, byte depth, int3* low, in
     return to;
 }
 
-// its longest axis, and if it's long (a limb): half as long again as it's wide
-static byte model_long_axis(int3 size, byte* is_long) {
-    const byte axis = size.x >= size.y && size.x >= size.z ? 0 : size.y >= size.z ? 1 : 2;
-    const int wide = int_max(int3_axis_value(size, (axis + 1) % 3), int3_axis_value(size, (axis + 2) % 3));
-    *is_long = 2 * int3_axis_value(size, axis) > 3 * wide;
-    return axis;
-}
-
 // pale: a little colour, and not much. White and black (eyes, hair) have none, flesh and cloth more
 static inline byte model_color_is_bone(color_rgb c) {
     const float saturation = color_rgb_to_saturation(c);
@@ -59,29 +52,28 @@ void build_vox_bones(VoxelNode* voxels, byte depth, byte2 bone, uint* random) {
     for (int i = 0; i < cells; i++) {
         painted[i] = was.cells[i] > 1;
     }
-    byte is_long;
-    const byte axis = model_long_axis(size, &is_long);
-    const int start = int3_axis_value(low, axis), end = start + int3_axis_value(size, axis) - 1;
-    const int joint = is_long ? int_max(1, int3_axis_value(size, axis) / 6) : 0;
-    for (int layer = 0; layer < thick; layer++) {
+    const byte is_limb = 2 * size.y > 3 * int_max(size.x, size.z);
+    const int joint = thick + int_max(1, size.y / 6);
+    // the flesh all round it, then as much again round a limb's shaft
+    for (int layer = 0; layer < (is_limb ? 2 : 1) * thick; layer++) {
+        const byte is_shaft = layer >= thick;
         for (int i = 0; layer == (thick + 1) / 2 && i < cells; i++) {
             was.cells[i] = was.cells[i] && !painted[i];
         }
         memcpy(now.cells, was.cells, cells);
         for (int x = 0; x < n; x++) for (int y = 0; y < n; y++) for (int z = 0; z < n; z++) {
             const int3 p = { x, y, z };
-            const int along = int3_axis_value(p, axis);
-            if (!model_cell(&was, p) || (is_long && (along < start + joint || along > end - joint))) {
+            if (!model_cell(&was, p) || (is_shaft && (y < low.y + joint || y >= low.y + size.y - joint))) {
                 continue;
             }
             byte is_skin = 0, is_thin = 0;
             for (byte side = 0; side < 6; side += 2) {
-                if (is_long && side / 2 == axis) {
+                if (is_shaft && side / 2 == 1) {
                     continue;
                 }
                 const byte under = model_cell(&was, int3_add(p, block_side_way(side))), over = model_cell(&was, int3_add(p, block_side_way(side + 1)));
                 is_skin |= !under || !over;
-                is_thin |= is_long && !under && !over;
+                is_thin |= is_shaft && !under && !over;
             }
             now.cells[(x * n + y) * n + z] = !is_skin || is_thin;
         }

@@ -10,19 +10,17 @@ static inline color flesh_skin(color skin_color, uint seed) {
     return skin_color;
 }
 
-static entity spawn_blueprint_flesh(ecs* world, byte3 nsize, byte depth, color skin_color, uint seed, byte box, entity shape) {
+static entity spawn_blueprint_flesh(ecs* world, byte3 nsize, byte depth, color skin_color, color bone, uint seed, byte box, entity shape) {
     entity e = spawn_node_model_colors(world, flesh_skin(skin_color, seed), 1);
     const entity e2 = spawn_node_model_fit(world, box ? zox_id(ModelBoxNode) : zox_id(ModelFillNode), shape,
         box ? byte3_zero : byte3_half(nsize), nsize, 1, depth);
     new_link_single_node(world, e, e2);
-    // Finish Him!
-    entity end_node = spawn_node_model_end(world);
-    new_link_single_node(world, e2, end_node);
+    spawn_blueprint_flesh_end(world, e2, bone);
     return spawn_model_graph(world, 0, "limb", e);
 }
 
-entity spawn_blueprint_flesh_part(ecs* world, entity realm, byte3 nsize, byte depth, color skin_color, uint seed) {
-    return spawn_blueprint_flesh(world, nsize, depth, skin_color, seed, 0, child_named(world, realm, zox_id(Shape3), "limb"));
+entity spawn_blueprint_flesh_part(ecs* world, entity realm, byte3 nsize, byte depth, color skin_color, color bone, uint seed) {
+    return spawn_blueprint_flesh(world, nsize, depth, skin_color, bone, seed, 0, child_named(world, realm, zox_id(Shape3), "limb"));
 }
 
 // a part of one colour from overlapping round lobes (fills: centre ± size / 2), lobes[2i] a centre, lobes[2i + 1]
@@ -30,7 +28,7 @@ entity spawn_blueprint_flesh_part(ecs* world, entity realm, byte3 nsize, byte de
 //  - its size is its voxels' bounds (its slots and clothes placed by it): one lobe on the one ellipsoid's centre and
 //    size along each axis keeps them (centre and size round apart when scaled to the model, a lobe off centre lost a
 //    voxel)
-static entity spawn_blueprint_lobes(ecs* world, const char* name, color skin_color, const entity* shapes, byte depth,
+static entity spawn_blueprint_lobes(ecs* world, const char* name, color skin_color, color bone, const entity* shapes, byte depth,
     const byte3* lobes, byte count)
 {
     const entity e = spawn_node_model_colors(world, skin_color, 1);
@@ -40,7 +38,7 @@ static entity spawn_blueprint_lobes(ecs* world, const char* name, color skin_col
         new_link_single_node(world, previous, node);
         previous = node;
     }
-    new_link_single_node(world, previous, spawn_node_model_end(world));
+    spawn_blueprint_flesh_end(world, previous, bone);
     return spawn_model_graph(world, 0, name, e);
 }
 
@@ -76,18 +74,18 @@ byte limb_lobes(part_shape shape, float2 build, byte3* centres, byte3* sizes, by
 // a limb's segment (thigh, calf, bicep, forearm), hanging from its top: a muscle over its upper two thirds, round a
 //  column its full length, down to its flat ended joint (a knee, an ankle, an elbow, a wrist); its lobes at a build
 //  (limb_lobes, its other builds' models part_builds_spawn)
-entity spawn_blueprint_limb(ecs* world, entity realm, part_shape shape, byte depth, color skin_color, uint seed,
+entity spawn_blueprint_limb(ecs* world, entity realm, part_shape shape, byte depth, color skin_color, color bone, uint seed,
     float2 build)
 {
     byte3 centres[limb_lobes_count], sizes[limb_lobes_count];
     limb_lobes(shape, build, centres, sizes, limb_lobes_count);
     const entity shapes[] = { child_named(world, realm, zox_id(Shape3), "limb"),
         child_named(world, realm, zox_id(Shape3), "cylinder") };
-    return spawn_blueprint_build_lobes(world, "limb", flesh_skin(skin_color, seed), shapes, depth, centres, sizes, limb_lobes_count);
+    return spawn_blueprint_build_lobes(world, "limb", flesh_skin(skin_color, seed), bone, shapes, depth, centres, sizes, limb_lobes_count);
 }
 
 // a foot (its toes to +z): a sole its full length and width, a heel and instep behind its middle up into the ankle
-entity spawn_blueprint_foot(ecs* world, entity realm, byte3 nsize, byte depth, color skin_color, uint seed) {
+entity spawn_blueprint_foot(ecs* world, entity realm, byte3 nsize, byte depth, color skin_color, color bone, uint seed) {
     const byte3 middle = byte3_half(nsize);
     const byte sole = (3 * nsize.y) / 8;
     const byte3 lobes[] = {
@@ -96,16 +94,16 @@ entity spawn_blueprint_foot(ecs* world, entity realm, byte3 nsize, byte depth, c
     };
     const entity limb = child_named(world, realm, zox_id(Shape3), "limb");
     const entity shapes[] = { limb, limb };
-    return spawn_blueprint_lobes(world, "limb", flesh_skin(skin_color, seed), shapes, depth, lobes, 2);
+    return spawn_blueprint_lobes(world, "limb", flesh_skin(skin_color, seed), bone, shapes, depth, lobes, 2);
 }
 
-entity spawn_blueprint_flesh_box(ecs* world, byte3 nsize, byte depth, color skin_color, uint seed) {
-    return spawn_blueprint_flesh(world, nsize, depth, skin_color, seed, 1, 0);
+entity spawn_blueprint_flesh_box(ecs* world, byte3 nsize, byte depth, color skin_color, color bone, uint seed) {
+    return spawn_blueprint_flesh(world, nsize, depth, skin_color, bone, seed, 1, 0);
 }
 
 // a finger's segment: a box of flesh, its top row (its knuckle, where it joins the part above) a shade darker so the
 //  joints read along a finger; its skin its palm's (seed the palm's)
-entity spawn_blueprint_finger(ecs* world, byte3 nsize, byte depth, color skin_color, uint seed) {
+entity spawn_blueprint_finger(ecs* world, byte3 nsize, byte depth, color skin_color, color bone, uint seed) {
     skin_color = flesh_skin(skin_color, seed);
     color knuckle = skin_color;
     knuckle.r = knuckle.r * 3 / 4;
@@ -121,6 +119,6 @@ entity spawn_blueprint_finger(ecs* world, byte3 nsize, byte depth, color skin_co
         (byte3) { 0, nsize.y - 1, 0 }, (byte3) { nsize.x, 1, nsize.z }, 2);
     zox_setv(row, NodeDepth, depth);
     new_link_single_node(world, box, row);
-    new_link_single_node(world, row, spawn_node_model_end(world));
+    spawn_blueprint_flesh_end(world, row, bone);
     return spawn_model_graph(world, 0, "finger", e);
 }

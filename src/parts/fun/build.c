@@ -57,10 +57,20 @@ static inline byte3 body_lobe_scale(byte3 nsize, byte height, float x, float z) 
         (byte) int_clamp((int) lroundf(nsize.z * z), 1, most.z) };
 }
 
+// a body part's last nodes: its bones grown in its flesh, in shades of bone (its alpha 0: none), then its end
+entity spawn_blueprint_flesh_end(ecs* world, entity previous, color bone) {
+    if (bone.a) {
+        const entity bones = spawn_node_model(world, prefab_node_model, zox_id(ModelBonesNode));
+        spawn_node_model_input(world, bones, zox_id(PinColor), "color", zox_id(ColorValue), &bone);
+        previous = node_chain(world, previous, bones);
+    }
+    return node_chain(world, previous, spawn_node_model_end(world));
+}
+
 // a part's lobes, placed and sized by graph variables (body_lobe_names, their defaults the first build's) each
 //  model's run may set its own of: lobe i a create shape node's box filled as shapes[i] (a realm's ellipsoid,
 //  cylinder or cone; 0 an ellipsoid), as many as count
-entity spawn_blueprint_build_lobes(ecs* world, const char* name, color skin_color, const entity* shapes, byte depth,
+entity spawn_blueprint_build_lobes(ecs* world, const char* name, color skin_color, color bone, const entity* shapes, byte depth,
     const byte3* centres, const byte3* sizes, byte count)
 {
     const entity first = spawn_node_model_colors(world, skin_color, 1);
@@ -85,7 +95,7 @@ entity spawn_blueprint_build_lobes(ecs* world, const char* name, color skin_colo
         spawn_node_input(world, fill, zox_id(PinShape), spawn_node_output(world, shape, zox_id(PinShape)), 0);
         previous = node_chain(world, node_chain(world, previous, shape), fill);
     }
-    node_chain(world, previous, spawn_node_model_end(world));
+    spawn_blueprint_flesh_end(world, previous, bone);
     return graph;
 }
 
