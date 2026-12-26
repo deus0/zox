@@ -97,27 +97,7 @@ void stat_icon_tooltip_event(iter* it) {
         char result[128];
         char name[64];
         name_text(zox_has(stat, ZoxName) ? zox_getv(stat, ZoxName) : "none", name, sizeof(name));
-        if (zox_has(stat, StatLevel)) {
-            float value = zox_getv(stat, StatValue);
-            float experience = zox_getv(stat, ExperienceValue);
-            float experience_max = zox_getv(stat, ExperienceMax);
-            sprintf(result, "[%s] lvl %i [%i/%i]\n", name, (int) value, (int) experience, (int) experience_max);
-        } else if (zox_has(stat, StatState)) {
-            float value = zox_getv(stat, StatValue);
-            float value_max = zox_getv(stat, StatValueMax);
-            sprintf(result, "[%s] [%i/%i]\n", name, (int) value, (int) value_max);
-        } else if (zox_has(stat, StatRegen)) {
-            float value = zox_getv(stat, StatValue);
-            sprintf(result, "[%s] [%i]\n", name, (int) value);
-        } else if (zox_has(stat, StatAttribute)) {
-            float value = zox_getv(stat, StatValue);
-            sprintf(result, "[%s] [%i]\n", name, (int) value);
-        } else if (zox_has(stat, StatCurrency)) {
-            float value = zox_getv(stat, StatValue);
-            sprintf(result, "[%s] [%i]\n", name, (int) value);
-        } else {
-            sprintf(result, "[%s]\n", name);
-        }
+        stat_tooltip_text(world, result, sizeof(result), name, stat);
         set_tooltip_text(world, e, tooltip, result);
         if (dbg_log) {
             zox_log("Stat Icon Tooltip: [%s]: [%s]",
