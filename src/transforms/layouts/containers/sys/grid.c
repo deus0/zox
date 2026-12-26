@@ -24,11 +24,12 @@ void grid_system(iter* it) {
             continue;
         }
         int2 frame_size = zox_getv(first_child, LayoutSize);
+        const int row = frame_size.y + padding->value.y;
         // scrolled (ListStart, its first shown row): the rows above it sit over its top, its Mask clips them
         const int scrolled = zox_has(e, ListStart) ? zox_getv(e, ListStart) : 0;
         int2 start_pos = (int2) {
             - size->value.x / 2 + margins->value.x,
-            size->value.y / 2 - margins->value.y + scrolled * frame_size.y
+            size->value.y / 2 - margins->value.y + scrolled * row
         };
         int k = 0;
         iter it2 = zox_children(world, e);
@@ -47,7 +48,7 @@ void grid_system(iter* it) {
                 }
                 zox_setm(child, LayoutPosition, ((int2) {
                     start_pos.x + frame_size.x / 2 + x * (frame_size.x + padding->value.x),
-                    start_pos.y - frame_size.y / 2 - y * frame_size.y
+                    start_pos.y - frame_size.y / 2 - y * row
                 }));
             }
             if (k >= grid_size->value.x * grid_size->value.y) {

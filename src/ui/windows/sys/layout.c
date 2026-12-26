@@ -91,7 +91,7 @@ static int window_grid_fit(ecs* world, entity window, entity scrollview, int2* s
     }
     const int2 cell_size = zox_getv(cell, LayoutSize);
     const byte2 margins = zox_getv(grid, GridMargins);
-    const int gap = zox_getv(grid, GridPadding).x;     // grid_system's between columns
+    const byte2 gap = zox_getv(grid, GridPadding);
     const int count = zox_get_children_count(world, grid);
     const entity bar = scrollview_vertical_bar(world, scrollview);
     const int bar_width = bar ? zox_getv(bar, LayoutSize).x : 0;
@@ -101,13 +101,13 @@ static int window_grid_fit(ecs* world, entity window, entity scrollview, int2* s
         *size = (int2) { int_max(size->x, least.x), int_max(size->y, least.y) };
         zox_setv(window, LayoutSize, *size);
     }
-    const int fits = int_max(1, (size->y - chrome - 2 * margins.y) / int_max(1, cell_size.y));
+    const int fits = int_max(1, (size->y - chrome - 2 * margins.y + gap.y) / int_max(1, cell_size.y + gap.y));
     // its columns in a width, without its bar first, with it if the rows don't fit then
     byte shown = 0;
     int columns = 1, rows = 1;
     for (byte with_bar = 0; with_bar < 2; with_bar++) {
         const int width = size->x - (with_bar ? bar_width : 0);
-        columns = int_clamp((width - 2 * margins.x + gap) / int_max(1, cell_size.x + gap), 1, int_clamp(count, 1, 255));
+        columns = int_clamp((width - 2 * margins.x + gap.x) / int_max(1, cell_size.x + gap.x), 1, int_clamp(count, 1, 255));
         rows = int_min(255, (count + columns - 1) / columns);
         shown = with_bar;
         if (rows <= fits || !bar) {

@@ -88,7 +88,7 @@ entity spawn_player_menu_pals(ecs* world, entity player) {
     entity slots[layouts2_children_capacity];
     const uint count = zox_get_children_by_id(world, box, slots, layouts2_children_capacity, zox_id(Slot));
     const int frame = (default_frame_size / 4) * s, icon_size = (default_icon_size / 4) * s;
-    const byte2 padding = { 2 * s, 0 }, margins = byte2_single(4 * s);     // a slots' grid's (huds/ins/datagrid3.c), no gap between its rows
+    const byte2 padding = byte2_single(2 * s), margins = byte2_single(4 * s);     // a slots' grid's (huds/ins/datagrid3.c)
     const uint rows = (count + pal_box_row - 1) / pal_box_row;
     const byte2 cells = { pal_box_row, int_min(255, rows) }, shown = { pal_box_row, int_min(rows, pals_rows_shown) };
     int2 size = calculate_grid_size(shown, frame, padding, margins);      // whole rows, nothing left under them

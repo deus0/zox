@@ -5,6 +5,7 @@
 #include "sys/_.c"
 #ifdef zox_tests
 #include "tst/transfer.c"
+#include "tst/grid_rows.c"
 #include "tst/data_mouse.c"
 #endif
 

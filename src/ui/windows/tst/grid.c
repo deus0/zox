@@ -10,6 +10,7 @@
 //  - run: bash bsh/tst.sh window_grid_resize
 #define zox_tst_grid_cells 16
 #define zox_tst_grid_cell 40
+#define zox_tst_grid_gap 2
 
 // its scroll view's vertical bar shows
 static byte zox_tst_grid_bar_shown(ecs* world, entity body) {
@@ -64,13 +65,13 @@ static byte zox_tst_window_grid_resize_ready(ecs* world) {
                 return 0;
             }
             const byte2 margins = byte2_single(4);
-            const int side = 4 * zox_tst_grid_cell + 2 * margins.x;
+            const int side = 4 * zox_tst_grid_cell + 3 * zox_tst_grid_gap + 2 * margins.x;
             const entity3 e3 = spawn_window_grid(world, prefab_window, canvas, "Grid", int2_zero, (int2) { side, side },
                 float2_half, 12, byte2_single(4), NULL);
             window = e3.x;
             body = e3.z;
             zox_setv(body, GridSize, ((byte2) { 4, 4 }));
-            zox_setv(body, GridPadding, byte2_zero);
+            zox_setv(body, GridPadding, byte2_single(zox_tst_grid_gap));
             zox_setv(body, GridMargins, margins);
             const int2 cell = int2_single(zox_tst_grid_cell);
             for (int i = 0; i < zox_tst_grid_cells; i++) {

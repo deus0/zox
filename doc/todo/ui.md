@@ -30,8 +30,6 @@ UI, map, inputs, editor: features to do, by module. The near queue is in [next.m
     `LayoutSizeDirty` for windows too, as it's their layout's size that changed; `Dirty` is read with the tag
     it's matched with (`Text` + `Dirty`: that text's made again), for what has one thing to go dirty; a window has more (its
     size, its layer). `window_layout` adds `LayoutSizeDirty` to its own window, so mind it doesn't lay itself out for ever
-  - a slot grid's size counts a gap between its rows (`calculate_grid_size`), `grid_system` places them without one: a
-    strip's left empty under them (the inventory's too; the pals window passes no gap). Both should read the same spacing
 - Windows: a maximize button on the map's header, a resize grabber at the corner
 
 ## Widgets
