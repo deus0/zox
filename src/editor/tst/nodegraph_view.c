@@ -301,6 +301,9 @@ static void zox_tst_nodegraph_format_check(ecs* world) {
     nodegraph_variable_value(world, variable, value, sizeof(value));
     zox_tst_check(!strcmp(value, "0.8") && nodegraph_variable_parse(world, variable, value) &&
         zox_getv(variable, FloatValue) == 0.8f, "a compact field changed its stored float");
+    zox_setv(variable, FloatValue, 360);
+    nodegraph_variable_value(world, variable, value, sizeof(value));
+    zox_tst_check(!strcmp(value, "360"), "360 reads [%s]", value);
     zox_remove(variable, FloatValue);
     zox_setv(variable, ColorValue, ((color) { 12, 86, 210, 99 }));
     nodegraph_variable_value(world, variable, value, sizeof(value));

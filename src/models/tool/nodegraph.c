@@ -260,6 +260,8 @@ static byte model_tool_ready(ecs* world, entity model) {
 
 entity model_tool_start(ecs* world, NodegraphToolRun* run) {
     const entity model = zox_ins(world, prefab_vox_data);
+    zox_setv(model, Color, color_white);         // a block's: its nodes shade it (sys/block.c), its cracks and soil the second
+    zox_setv(model, SecondaryColor, color_gray);
     zox_set(model, ModelRunReport, { .stage_folder = run->snapshots && run->output[0] ? run->output : NULL });
     zox_setv(model, NodeDepth, run->depth);
     zox_setv(model, ChunkSize, int3_single(octree_size(run->depth)));

@@ -73,7 +73,9 @@ void nodegraph_format_property(NodegraphPropertyType type, const void* data, cha
                 const float entry = ((const float*) data)[i];
                 for (int precision = 1; precision <= 9; precision++) {
                     snprintf(value, sizeof(value), "%.*g", precision, entry);
-                    if (strtof(value, NULL) == entry) {
+                    // 360, not 3.6e+02: a power only for the very big and the tiny
+                    const byte is_plain = !strchr(value, 'e') || fabsf(entry) < 0.001f || fabsf(entry) >= 1000000;
+                    if (is_plain && strtof(value, NULL) == entry) {
                         break;
                     }
                 }
