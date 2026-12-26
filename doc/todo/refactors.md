@@ -73,7 +73,7 @@ is next, 50 at a time). Smallest first, an item is open only while live code sti
   (src/debug/dbg), its script in bsh/tools the same name (2026-12-23). `grep -rn "zox_tst_set_tool(" src gam` lists them (color_themes is the example, src/colors/dbg/themes_view.c):
   - src: screenshot, block_views, nodegraph_capture, face_views, hand_poses, lod_flyby, xr_wrist_stats
   - gam: build_views, guard_view, move_views, dungeon_view, big_map, editor_playtest, sky_clouds, terrain_playtest,
-    occlusion_count, aesthetic_town, aesthetic_particles, view_home, chest_view, cave_view
+    occlusion_count, aesthetic_town, aesthetic_particles, view_home, cave_view
   - Any that checks something (xr_wrist_stats and sky_clouds do) stays a test and only loses its tool mark
   - Then `zox_tst_set_tool` goes
 - Low priority: the nodegraph tool folders named as the module folders say (doc/howto/onboarding.md, `dbg/` for

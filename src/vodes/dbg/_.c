@@ -1,25 +1,43 @@
+#include "view_floor.c"
 #include "smash_view.c"
+#include "block_shot.c"
 
 static void process_launch_vodes(iter* it) {
     zox_sys_world();
     for (int i = 0; i < it->count; i++) {
         char* argv[3];
-        if (launch_argument(world, it->entities[i], zox_lookup(world, "vodes"), argv) && !strcmp(argv[1], "--smash-view")) {
+        if (!launch_argument(world, it->entities[i], zox_lookup(world, "vodes"), argv)) {
+            continue;
+        }
+        if (!strcmp(argv[1], "--smash-view")) {
             SmashView view = { .time = 0 };
             snprintf(view.out, sizeof(view.out), "%s", argv[2]);
             const entity e = zox_new();
             zox_set_ptr(e, SmashView, view);
+        } else if (!strcmp(argv[1], "--block-shot")) {
+            BlockShot shot = { .time = 0 };
+            // <folder>:<names>[:use]
+            sscanf(argv[2], "%199[^:]:%199[^:]:%7s", shot.out, shot.names, shot.use);
+            const entity e = zox_new();
+            zox_set_ptr(e, BlockShot, shot);
         }
     }
 }
 
 void zox_debug_vodes(ecs* world) {
     zoxd(SmashView);
+    zoxd(BlockShot);
     zox_system_1(
         smash_view_system,
         zoxp_dbg_end,
         [out] vodes.SmashView
     );
-    spawn_launch_arg(world, zox_lookup(world, "vodes"), "--smash-view");
+    zox_system_1(
+        block_shot_system,
+        zoxp_dbg_end,
+        [out] vodes.BlockShot
+    );
+    static const char* launch_args[] = { "--smash-view", "--block-shot" };
+    spawn_launch_args(world, zox_lookup(world, "vodes"), launch_args, 2);
     zox_on_add(process_launch_vodes, [none] args.ArgInvoke);
 }

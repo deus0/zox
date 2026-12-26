@@ -13,7 +13,7 @@ its `.bmp`s into `.png`s if imagemagick is there.
 Its script sources bsh/devops/pictures.sh, which builds and runs the game with no display and leaves pngs (bsh/tools/color_themes.sh
 with src/colors/dbg/themes_view.c is the shortest example).
 Older captures still run through the test runner (`zox_tst_set_tool`, listed as `[tst] tool: <name>`, in no suite): screenshot,
-flyby, view_town, view_particles, view_dungeon, view_chest and others. They move to `dbg/` ([refactors](../todo/refactors.md)).
+flyby, view_town, view_particles, view_dungeon and others. They move to `dbg/` ([refactors](../todo/refactors.md)).
 
 ## Finding a module or a system
 
@@ -447,13 +447,6 @@ Tool `dungeon_view`
 then inside its tunnel with glow stones set in its walls. It saves `cave_mouth.png` and `cave_tunnel.png` under
 `tst/cave/caves/cave_view/`. Tool `cave_view` ([gam/zoxel/world/tst/caves](../../gam/zoxel/world/tst/caves/view.c)).
 
-## view_chest: a chest opening
-
-`bash bsh/tools/view_chest.sh`: the test level, a chest placed in front of the player. Captures to
-`tst/vodes/chests/chest_view/`: `chest_shut.png`, its lid alone half way (`chest_swing.png`) and open (`chest_lid.png`), then
-opened by the player with its "Chest" window and the inventory's (`chest_open.png`). Tool `chest_view`
-([gam/zoxel/blocks/tst/vodes](../../gam/zoxel/blocks/tst/vodes/chest_view.c)), the chests: [vodes.md](../modules/vodes.md).
-
 ## view_blocks: every block kind's vox
 
 `bash bsh/tool.sh view_blocks` (one kind: `zox_tst_block=dirt bash bsh/tool.sh view_blocks`): each block kind's vox,
@@ -480,6 +473,17 @@ and one after a change compare.
 - Writes `realm_<seed>.png`, 7 a row, into `tst/realm_blocks`, and `realms.png` with all of them when each is one row
 - About 20 seconds a realm for all, `--nobuild` for the last build
 - The game does it, hidden, with `--blocks` ([src/debug/dbg](../../src/debug/dbg/realm_blocks.c)) and quits
+
+## block_shot: blocks in a world
+
+```bash
+bash bsh/tool.sh block_shot stalks,debris --seed 7      # out/block_shot and seed 1 unless told
+bash bsh/tool.sh block_shot chest,door --use            # used, as a player does: before, half way and after
+```
+
+A patch of the named blocks, taken in turn, on a floor over the player in the world's own light, as `<seed>_<names>.png`.
+Use it to see how blocks look together, or how many of one differ ([blocks.md](../design/blocks.md#variety)). The game's
+`--block-shot` ([src/vodes/dbg](../../src/vodes/dbg/block_shot.c)), drawn in software.
 
 ## view_smash: smashable blocks being broken
 

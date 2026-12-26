@@ -3,7 +3,6 @@
 //  - a brick floor built over its player, a row of them on it, the camera freed onto them
 //  - whole, chips flying, three depths of cracks, the break, falling, lying
 #define smash_view_blocks 3
-#define smash_view_high 14          // blocks over the player
 #define smash_view_wait 240.0       // seconds, then it gives up
 
 typedef struct {
@@ -32,23 +31,11 @@ static inline int3 smash_view_place(const SmashView* view, int i) {
 
 // its floor and blocks queued, 0 till the chunks there are loaded
 static byte smash_view_build(ecs* world, SmashView* view, entity character, entity terrain) {
-    const entity realm = zox_get_parent(world, terrain);
-    const entity bricks = zox_get_child_by_id(world, realm, zox_id(BlockBricks));
-    const float3 p = float3_scale(zox_getv(character, Position3D), 1 / zox_getv(terrain, BlockScale));
-    view->floor = (int3) { (int) floorf(p.x), (int) floorf(p.y) + smash_view_high, (int) floorf(p.z) };
+    if (!view_floor_build(world, character, terrain, &view->floor)) {
+        return 0;
+    }
     byte3 local;
-    for (int x = -6; x <= 6; x += 6) for (int z = -5; z <= 5; z += 5) {
-        const entity chunk = terrain_chunk_local(world, terrain, (int3) { view->floor.x + x, view->floor.y, view->floor.z + z }, &local);
-        if (!zox_valid(chunk) || zox_has(chunk, Generating)) {
-            return 0;
-        }
-    }
-    for (int x = -6; x <= 6; x++) for (int z = -5; z <= 5; z++) {
-        const int3 at = { view->floor.x + x, view->floor.y, view->floor.z + z };
-        const entity chunk = terrain_chunk_local(world, terrain, at, &local);
-        a_VoxelNodeQueue(zox_getm(chunk, VoxelNodeQueue), (VoxelNodeUpdate) { .value = zox_getv(bricks, BlockIndex), .position = local });
-    }
-    const BlockLinks* blocks = zox_get(realm, BlockLinks);
+    const BlockLinks* blocks = zox_get(zox_get_parent(world, terrain), BlockLinks);
     byte values[smash_view_blocks];
     for (int i = 0; i < blocks->length && view->count < smash_view_blocks; i++) {
         if (zox_has(blocks->value[i], BlockSmash)) {
@@ -109,15 +96,7 @@ void smash_view_system(iter* it) {
             }
             continue;
         }
-        const entity camera = zox_get_link(world, player, CameraLink);
-        if (zox_get_parent(world, camera)) {
-            zox_set_parent(world, camera, 0);
-        }
-        const float scale = zox_getv(terrain, BlockScale);
-        const float3 middle = { (view->floor.x + 0.5f) * scale, (view->floor.y + 1.25f) * scale, (view->floor.z + 0.5f) * scale };
-        const float3 eye = float3_add(middle, float3_scale((float3) { 0.4f, 1.3f, 2.5f }, scale));
-        zox_setv(camera, Position3D, eye);
-        zox_setv(camera, Rotation3D, camera_look_at(eye, middle));
+        view_floor_camera(world, player, terrain, view->floor, (float3) { 0.4f, 1.3f, 2.5f });
         const byte shot = view->stage - 1;
         if (shot >= smash_view_shots_count) {
             engine_end();
