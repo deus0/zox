@@ -130,14 +130,14 @@ static void hands_limb(ecs* world, const handling_body* b, const body_handling* 
             if (l->blend <= 0) {
                 *l = (limb_hold) { 0 };
                 hands_curl(world, limb, 0);
-                zox_getm(limb->root, IKWeight)->value = 0;
+                zox_setm(limb->root, IKWeight, 0);
                 return;
             }
     }
     const float3 palm = handling_to_world(b, l->palm);
     float4 turn;
-    zox_getm(limb->root, IKTarget)->value = limb_wrist(limb, palm, float3_length(out) > 0.5f ? out : float3_scale(b->ways.front, -1), &turn);
-    zox_getm(limb->root, IKWeight)->value = float_smoothstep(l->blend);
+    zox_setm(limb->root, IKTarget, limb_wrist(limb, palm, float3_length(out) > 0.5f ? out : float3_scale(b->ways.front, -1), &turn));
+    zox_setm(limb->root, IKWeight, float_smoothstep(l->blend));
     zox_set(limb->root, IKTargetRotation, { turn });
     // its elbow down and out, further the wider it holds
     const float wide = fmaxf(0, float3_dot(float3_sub(palm, limb->rest), b->ways.right) * (limb->right ? -1 : 1)) / limb->length;

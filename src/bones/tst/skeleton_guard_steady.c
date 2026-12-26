@@ -38,7 +38,7 @@ byte zox_tst_skeleton_guard_steady_ready(ecs* world) {
     const entity character = zox_tst_arm_owner;
     const entity skeleton = zox_tst_arm_skeleton;
     zox_tst_progress(zox_tst_skeleton_guard_steady_stage * 1000 + zox_tst_skeleton_guard_steady_frames);
-    zox_getm(skeleton, RaiseShoulder)->value = 1;
+    zox_setm(skeleton, RaiseShoulder, 1);
     float3 seen;
     float reach;
     if (!zox_tst_skeleton_guard_steady_hand(world, skeleton, &seen, &reach)) {

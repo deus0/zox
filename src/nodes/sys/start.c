@@ -10,7 +10,7 @@ void node_start_system(iter* it) {
         if (!pending->value) {
             continue;
         }
-        zox_getm(e, NodeStart)->value = 0;
+        zox_setm(e, NodeStart, 0);
         // get start link
         entity start_node = zox_get_link(world, e, NodeLink);
         // started on a graph (spawned in a system its tag lands on the merge, so its spawner couldn't tell): its
@@ -51,7 +51,7 @@ void node_begin_system(iter* it) {
         if (!pending->value) {
             continue;
         }
-        zox_getm(e, NodeBegin)->value = 0;
+        zox_setm(e, NodeBegin, 0);
         zox_add(e, Begin);
     }
     zox_sys_on_end();

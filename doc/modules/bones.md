@@ -73,7 +73,7 @@ Code: [src/bones](../../src/bones) (the skeleton, its animation state and system
   within 1cm of the ground, the head bobs 3.5cm in step. The head has no bob of its own (its random oscillation went).
 - A first person camera takes 0.3 of it (`head_camera_bob`, controllers3/sys/head_camera.c): `WalkBob` on the skeleton is
   the walk's part of the drop, a crouch and a landing stay whole. The body keeps its bob, or its feet leave the ground.
-- Written in place (`zox_getm`), not `zox_setv`: deferred, the root moved a frame after the legs.
+- Written in place (`zox_setm`), not `zox_setv`: deferred, the root moved a frame after the legs.
 - Not a body with `RestPosition3D` on its root: XR's, the spine places it.
 
 ## Planted feet
@@ -279,7 +279,7 @@ magick /tmp/f_0[0-9].png -crop 960x540+0+0 +repage -resize 50% +append /tmp/stri
 - **Pivots at joints.** Limbs turning about their middles looked like a skinning bug (strips at the elbow).
   `bash bsh/tools/punch.sh --bones` shows each box turning about its joint.
 - **`zox_setv` is deferred** to the next merge: in a multi threaded system writing another entity, it lands after the
-  hierarchy, a frame late. Write in place (`zox_getm`) when the entity is yours to write (a skeleton's own bones).
+  hierarchy, a frame late. Write in place (`zox_setm`) when the entity is yours to write (a skeleton's own bones).
 - **Systems read other entities racily.** In one pipeline step each worker runs every system on its slice: a bone's
   system reading its skeleton can see it before or after the skeleton's own system. Do the work in the skeleton's
   system.

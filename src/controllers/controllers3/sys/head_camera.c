@@ -80,7 +80,7 @@ void head_camera_bob_system(iter* it) {
         float3 eyes = head_camera_offset(world, e, head);
         eyes.y += bob->value * (1 - head_camera_bob);
         eyes = float3_add(eyes, head_camera_lift(world, e, head, eyes));
-        zox_getm(camera, LocalPosition3D)->value = eyes;
+        zox_setm(camera, LocalPosition3D, eyes);
     }
     zox_sys_on_end();
 } zoxd_system(head_camera_bob_system);

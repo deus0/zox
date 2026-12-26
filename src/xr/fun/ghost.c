@@ -63,12 +63,12 @@ static void xr_ghost_place(ecs* world, entity e, entity item, entity vox, int3 s
     if (zox_get_link(world, e, InstanceLink) != mesh) {
         zox_set_link(world, e, InstanceLink, mesh);
     }
-    zox_getm(e, Position3D)->value = position;
-    zox_getm(e, Rotation3D)->value = rotation;
-    zox_getm(e, Scale1)->value = voxel * size.y / (zox_getv(vox, ChunkSize).y * vox_model_scale);
-    zox_getm(e, Alpha)->value = alpha;
-    zox_getm(e, Brightness)->value = light.x;
-    zox_getm(e, BlockBrightness)->value = light.y;
+    zox_setm(e, Position3D, position);
+    zox_setm(e, Rotation3D, rotation);
+    zox_setm(e, Scale1, voxel * size.y / (zox_getv(vox, ChunkSize).y * vox_model_scale));
+    zox_setm(e, Alpha, alpha);
+    zox_setm(e, Brightness, light.x);
+    zox_setm(e, BlockBrightness, light.y);
     zox_set_tag(e, Invisible, !zox_valid(mesh));
 }
 

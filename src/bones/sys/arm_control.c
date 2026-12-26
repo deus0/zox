@@ -320,7 +320,7 @@ void arm_control_system(iter* it) {
                 walk_motion still = motion;
                 still.blend = 0;
                 bob->value = drop - walk_legs_drop(world, bones, signs, length, leg, &still);
-                zox_getm(e, HipsShift)->value = (float3) { 0, -drop, 0 };
+                zox_setm(e, HipsShift, ((float3) { 0, -drop, 0 }));
                 continue;
             }
             // leaned (running) about the hips' pivot, the hips turned back upright
@@ -330,11 +330,11 @@ void arm_control_system(iter* it) {
             if (zox_valid(hips)) {
                 const float3 pivot = zox_getv(hips, LocalPosition3D);
                 local = float3_add(local, float3_sub(pivot, float4_rotate_float3(lean, pivot)));
-                zox_getm(root, LocalRotation3D)->value = lean;
-                zox_getm(hips, LocalRotation3D)->value = quaternion_inverse(lean);
+                zox_setm(root, LocalRotation3D, lean);
+                zox_setm(hips, LocalRotation3D, quaternion_inverse(lean));
             }
             local.y -= drop;
-            zox_getm(root, LocalPosition3D)->value = local;
+            zox_setm(root, LocalPosition3D, local);
         }
     }
     zox_sys_on_end();

@@ -179,8 +179,8 @@ static int neural_xor_trials(ecs* world, entity brain, byte train, uint seed) {
     for (int i = 0; i < rounds; i++) {
         const int sample = train ? seed_next_range(&seed, 0, 4) : i;
         const int a = sample & 1, b = sample >> 1;
-        zox_getm(children.value[0], Signal)->value = a;
-        zox_getm(children.value[1], Signal)->value = b;
+        zox_setm(children.value[0], Signal, a);
+        zox_setm(children.value[1], Signal, b);
         float probability[2];
         if (!neural_action_probabilities(world, brain, probability, 2)) {
             return -1;

@@ -143,8 +143,8 @@ static inline void walk_limb(ecs* world, entity e, const walk_motion* m, byte li
         //  10 frames a second a whole step) and the stance foot rose and sank 8cm
         float thigh, knee, spread;
         walk_leg_angles(zox_getv(e, SwingAngle), sign, m, 1, &thigh, &knee, &spread);
-        zox_getm(e, LocalRotation3D)->value = euler_to_quaternion((float3) { thigh * degrees_to_radians, 0,
-            spread * out * degrees_to_radians });
+        zox_setm(e, LocalRotation3D, euler_to_quaternion((float3) { thigh * degrees_to_radians, 0,
+            spread * out * degrees_to_radians }));
         // the knee: its shin, and its foot level again from the crouch
         walk_bend(world, child, knee, 1);
         walk_bend(world, zox_valid(child) ? bone_child_bone(world, child) : 0, -m->crouch * crouch_angle, 1);

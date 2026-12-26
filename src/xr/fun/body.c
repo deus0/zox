@@ -242,7 +242,7 @@ static void xr_body_follow(ecs* world, entity character, float delta) {
             xr_body_heading = float4_rotate_float3(quaternion_from_axis_angle(up, yaw > 0 ? turn : -turn), xr_body_heading);
         }
     }   // looking straight up or down: no facing to follow
-    zox_getm(character, FaceDirection)->value = xr_body_heading;
+    zox_setm(character, FaceDirection, xr_body_heading);
 }
 
 // the view's start: the body's level facing and heading, where it stands
@@ -574,8 +574,8 @@ void xr_room_walk_system(iter* it) {
     }
     const float4 lean = quaternion_from_to(line, to_neck);
     if (zox_has(skeleton, SpineLean) && zox_has(skeleton, HipsShift)) {
-        zox_getm(skeleton, SpineLean)->value = lean;
-        zox_getm(skeleton, HipsShift)->value = shift;
+        zox_setm(skeleton, SpineLean, lean);
+        zox_setm(skeleton, HipsShift, shift);
     } else {
         zox_setv(skeleton, SpineLean, lean);
         zox_setv(skeleton, HipsShift, shift);
@@ -626,7 +626,7 @@ void xr_head_bone_system(iter* it) {
     }
     const entity chest = zox_get_parent(world, head);
     const float4 chest_inverse = quaternion_inverse(zox_getv(chest, LocalRotation3D));
-    zox_getm(head, LocalRotation3D)->value = quaternion_rotate(chest_inverse, xr_body_head_local(world, character, xr_head_now_rotation));
+    zox_setm(head, LocalRotation3D, quaternion_rotate(chest_inverse, xr_body_head_local(world, character, xr_head_now_rotation)));
     if (!zox_has(head, RestPosition3D)) {
         zox_setv(head, RestPosition3D, zox_getv(head, LocalPosition3D));
         return;
@@ -636,13 +636,13 @@ void xr_head_bone_system(iter* it) {
     //  knocked down (the view holds its standing height) only its reach's
     const float3 rest = zox_getv(head, RestPosition3D);
     if (!xr_body_is_upright(world, character)) {
-        zox_getm(head, LocalPosition3D)->value = float3_add(rest, float4_rotate_float3(chest_inverse, xr_body_view_off));
+        zox_setm(head, LocalPosition3D, float3_add(rest, float4_rotate_float3(chest_inverse, xr_body_view_off)));
         return;
     }
     const skeleton_now now = skeleton_now_get(world, skeleton);
     const float3 neck = float3_add(xr_body_neck(world, head, character), xr_stick_lead_now(world, character));
     const float3 on_skeleton = float4_rotate_float3(quaternion_inverse(now.now_rotation), float3_sub(neck, now.now_position));
-    zox_getm(head, LocalPosition3D)->value = float4_rotate_float3(chest_inverse, float3_sub(on_skeleton, zox_getv(chest, LocalPosition3D)));
+    zox_setm(head, LocalPosition3D, float4_rotate_float3(chest_inverse, float3_sub(on_skeleton, zox_getv(chest, LocalPosition3D))));
     zox_sys_on_end();
 } zoxd_system(xr_head_bone_system);
 

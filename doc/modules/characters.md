@@ -123,7 +123,7 @@ an npc's ai ([npcs.md](npcs.md#how-they-move)).
 - **Reaching the skeleton:** use `get_skeleton(world, character)` for anything on the skeleton: hand/head/shoulder bones, `RaiseShoulder`, `SwingStart`, `WalkState`, `SkeletonDirty`.
 - **Mesh build settings live on the vox**, not the character: mesh building reads its vox child (`VoxLink`).
 - **Waiting on children:** systems that need a child (`body_combine_system`, `character_bone_spawn_system`) skip the entity until the link is valid, rather than consuming their dirty state.
-- **Writing to a child from a multithreaded system** with `zox_getm` is fine when each child belongs to one owner. Structural changes still go through deferred commands.
+- **Writing to a child from a multithreaded system** with `zox_setm` is fine when each child belongs to one owner. Structural changes still go through deferred commands.
 - **Vox data `RenderDepth` is always max depth** (raycasts read it). The owner's `RenderDepth` picks which mesh to show.
 - **Links are flecs pairs** (`zox_link`, `zox_set_link`, `zox_get_link`), declared non-fragmenting so they don't split tables. See [links.md](../engine/links.md):
   - `zoxd_nf_link`: one target, linking again replaces it (Exclusive).

@@ -57,7 +57,7 @@ void controller2_move_system(iter* it) {
             continue;
         }
         if (wants.x) {
-            zox_getm(character, FlipX)->value = wants.x < 0;
+            zox_setm(character, FlipX, wants.x < 0);
         }
         const float grip = zox_getv(character, Grounded) ? ground_grip2 : air_grip2;
         acceleration->value.x += (wants.x * speed - velocity.x) * float_min(grip, 1 / (float) delta_time);

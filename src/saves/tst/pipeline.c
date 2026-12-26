@@ -70,7 +70,7 @@ static byte zox_tst_save_journal_pipeline_ready(ecs* world) {
             "field observers did not coalesce entity and definition changes");
         save_pipeline_readonly = fopen(zox_tst_path("pipeline.zox"), "rb");
         zox_tst_check(save_pipeline_readonly != NULL, "could not open the failed-write fixture");
-        zox_getm(root, FileLink)->value = save_pipeline_readonly;
+        zox_setm(root, FileLink, save_pipeline_readonly);
         save_pipeline_phase++;
         return 0;
     }
@@ -81,7 +81,7 @@ static byte zox_tst_save_journal_pipeline_ready(ecs* world) {
         save_pipeline_readonly = NULL;
         zox_tst_check(fwrite("ZO", 1, 2, save_pipeline_file) == 2,
             "could not simulate bytes left by a failed append");
-        zox_getm(root, FileLink)->value = save_pipeline_file;
+        zox_setm(root, FileLink, save_pipeline_file);
         save_pipeline_phase++;
         return 0;
     }
@@ -114,7 +114,7 @@ static void zox_tst_save_journal_pipeline_check(ecs* world) {
     const char* path = zox_tst_path("pipeline.zox");
     if (save_pipeline_readonly) fclose(save_pipeline_readonly);
     if (save_pipeline_file) {
-        zox_getm(save_pipeline_root, FileLink)->value = save_pipeline_file;
+        zox_setm(save_pipeline_root, FileLink, save_pipeline_file);
     }
     zox_delete(save_pipeline_root);
     zox_remove(zox_id(SaveTestFloat), SaveLod);

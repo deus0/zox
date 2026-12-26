@@ -85,7 +85,7 @@ byte zox_tst_punch_views_ready(ecs* world) {
         zox_setv(character, Velocity3D, float3_zero);
     }
     const entity skeleton = get_skeleton(world, character);
-    zox_getm(skeleton, RaiseShoulder)->value = 1;
+    zox_setm(skeleton, RaiseShoulder, 1);
     zox_tst_progress(zox_tst_punch_views_stage * 1000 + (zox_current_time - zox_tst_punch_views_time) * 10);
     if (zox_tst_punch_views_stage == 0) {
         const entity active = zox_get_link(world, skeleton, ActiveMesh);

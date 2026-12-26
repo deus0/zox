@@ -82,8 +82,8 @@ static void neural_selective_attention_check(ecs* world) {
     const lint before = zox_allocation_count();
     for (int i = 0; i < trials; i++) {
         const int next = seed_next_range(&sequence, 0, 2);
-        zox_getm(a_children.value[0], Signal)->value = next ? 1 : -1;
-        zox_getm(b_children.value[0], Signal)->value = next ? 1 : -1;
+        zox_setm(a_children.value[0], Signal, next ? 1 : -1);
+        zox_setm(b_children.value[0], Signal, next ? 1 : -1);
         float a[2] = { 0 }, b[2] = { 0 };
         equal &= neural_action_probabilities(world, adaptive, a, 2) &&
             neural_action_probabilities(world, control, b, 2) && a[0] == b[0] && a[1] == b[1];
@@ -110,7 +110,7 @@ typedef struct {
 static byte neural_attention_sweep(ecs* world, const neural_attention_sample* brains, int count, float cue) {
     byte valid = 1;
     for (int i = 0; i < count; i++) {
-        zox_getm(brains[i].cue, Signal)->value = cue;
+        zox_setm(brains[i].cue, Signal, cue);
         valid &= neural_evaluate(world, brains[i].brain);
     }
     return valid;

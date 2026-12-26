@@ -45,10 +45,10 @@ void grid_system(iter* it) {
                 if (!zox_valid(child)) {
                     continue;
                 }
-                zox_getm(child, LayoutPosition)->value = (int2) {
+                zox_setm(child, LayoutPosition, ((int2) {
                     start_pos.x + frame_size.x / 2 + x * (frame_size.x + padding->value.x),
                     start_pos.y - frame_size.y / 2 - y * frame_size.y
-                };
+                }));
             }
             if (k >= grid_size->value.x * grid_size->value.y) {
                 break;

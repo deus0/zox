@@ -66,7 +66,7 @@ static void collision_feet(ecs* world, const ChunkLinks* chunks, const collider_
             }
         }
         zox_octree_locks_read_end(locks, locked);
-        zox_getm(thigh, FootLift)->value = clampf(lift, -scale, scale);
+        zox_setm(thigh, FootLift, clampf(lift, -scale, scale));
     }
 }
 

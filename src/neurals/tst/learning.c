@@ -74,7 +74,7 @@ static void neural_credit_check(ecs* world) {
         neural_record_action(world, brain, probs, 3, 0);
     const float delayed = 0.5f * ((1 - probs[0]) + probs[2]);
     const float inherited = zox_get(brain, NeuralTraces)->value[0].value;
-    zox_getm(input, Signal)->value = 0;
+    zox_setm(input, Signal, 0);
     recorded &= neural_action_probabilities(world, brain, probs, 3) &&
         neural_record_action(world, brain, probs, 3, 1);
     neural_apply_reward(world, brain, 0);
@@ -120,7 +120,7 @@ static int neural_competing_trials(ecs* world, entity brain, int rounds, uint se
     for (int round = 0; round < rounds; round++) {
         const int context = seed_next_range(&seed, 0, 3);
         for (int i = 0; i < 3; i++) {
-            zox_getm(children.value[i], Signal)->value = i == context;
+            zox_setm(children.value[i], Signal, i == context);
         }
         float probs[3];
         if (!neural_action_probabilities(world, brain, probs, 3)) {

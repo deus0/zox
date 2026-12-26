@@ -64,7 +64,7 @@ static void body_weigh(ecs* world, entity skeleton, const BoneLinks* bones, Mass
     const float voxel = side * side * side * bone_density;
     for (int i = 0; i < bones->length && i < zox_bones_max; i++) {
         if (zox_valid(bones->value[i]) && zox_has(bones->value[i], Mass)) {
-            zox_getm(bones->value[i], Mass)->value = 0;
+            zox_setm(bones->value[i], Mass, 0);
         }
     }
     total->value = 0;
@@ -205,8 +205,8 @@ static void bone_limp_step(ecs* world, entity bone, float4 parent, float4 was, c
             turned = was;
         }
     }
-    zox_getm(bone, Omega3D)->value = float4_rotate_float3(quaternion_inverse(rotation), spin);
-    zox_getm(bone, LocalRotation3D)->value = turned;
+    zox_setm(bone, Omega3D, float4_rotate_float3(quaternion_inverse(rotation), spin));
+    zox_setm(bone, LocalRotation3D, turned);
 }
 
 // pose matching: a bone's spin toward its pose, bone_pose_rate of its gap a second, its change capped by its muscles
@@ -226,7 +226,7 @@ static void bone_body_step(ecs* world, entity bone, float dt, float rate, byte t
         bone_limp_step(world, bone, zox_getv(parent, Rotation3D), was, limp, dt);
         return;
     }
-    zox_getm(bone, Alpha3D)->value = float3_zero;
+    zox_setm(bone, Alpha3D, float3_zero);
     LocalRotation3D* local = zox_getm(bone, LocalRotation3D);
     const entity reach = bone_reach(world, bone);
     if (bone_limited(world, bone, reach)) {

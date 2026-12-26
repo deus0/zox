@@ -126,8 +126,8 @@ static int neural_growth_trials(ecs* world, entity brain, uint seed, int trials,
     uint sampling = seed_stream(seed, 199);
     for (int i = 0; i < trials; i++) {
         const int cue = seed_next_range(&seed, 0, 2);
-        zox_getm(children.value[0], Signal)->value = changed ? 0 : cue ? 1 : -1;
-        zox_getm(children.value[1], Signal)->value = changed ? cue ? 1 : -1 : 0;
+        zox_setm(children.value[0], Signal, changed ? 0 : cue ? 1 : -1);
+        zox_setm(children.value[1], Signal, changed ? cue ? 1 : -1 : 0);
         float probabilities[2];
         if (!neural_action_probabilities(world, brain, probabilities, 2)) {
             return -1;

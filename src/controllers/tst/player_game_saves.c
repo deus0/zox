@@ -279,7 +279,7 @@ byte zox_tst_player_game_saves_ready(ecs* world) {
             zox_tst_pgs_stats = zox_tst_pgs_count_stats(world, character, &currency);
             zox_tst_check(zox_valid(currency), "the character has no currency stat to save");
             if (zox_valid(currency)) {
-                zox_getm(currency, StatValue)->value = 7;   // in place, as gameplay writes it: its DataDirty tells
+                zox_setm(currency, StatValue, 7);   // in place, as gameplay writes it: its DataDirty tells
                 zox_add(currency, DataDirty);
             }
             zox_tst_pgs_id = zox_tst_pgs_get_id(world, character);

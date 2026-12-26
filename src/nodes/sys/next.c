@@ -39,7 +39,7 @@ void next_node_system(iter* it) {
         if (!zox_getv(it->entities[i], NodeEnd)) {
             continue;
         }
-        zox_getm(it->entities[i], NodeEnd)->value = 0;
+        zox_setm(it->entities[i], NodeEnd, 0);
         next_node(world, it->entities[i]);
     }
     zox_sys_on_end();

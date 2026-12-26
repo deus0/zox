@@ -100,7 +100,7 @@ void block_damage_queue_system(iter* it) {
                     // it falls apart once its voxel's gone (sys/removed.c)
                     zox_set(world_block, SmashHit, { update.hit });
                     if (zox_valid(health_stat)) {
-                        zox_getm(health_stat, StatValue)->value = 0;
+                        zox_setm(health_stat, StatValue, 0);
                     }
                 } else if (zox_valid(world_block)) {
                     if (dbg_log) {

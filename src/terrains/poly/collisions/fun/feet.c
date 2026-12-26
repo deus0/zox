@@ -11,7 +11,7 @@ static void poly_feet(ecs* world, entity e, collider_heights3 ground, float3 ori
         if (zox_valid(thigh) && zox_has(thigh, FootLift) && zox_has(thigh, FootPlant)) {
             const float3 plant = float3_sub(zox_getv(thigh, FootPlant), origin);
             const float height = collider_height_at(ground.heights, ground.cells, ground.size, plant.x, plant.z) + origin.y;
-            zox_getm(thigh, FootLift)->value = clampf(height - feet, -poly_feet_most, poly_feet_most);
+            zox_setm(thigh, FootLift, clampf(height - feet, -poly_feet_most, poly_feet_most));
         }
     }
 }

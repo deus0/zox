@@ -104,8 +104,8 @@ static float3 foot_step_on(ecs* world, foot_now* foot, float3 land, float3 ahead
 }
 
 static inline void foot_step_begin(ecs* world, entity thigh) {
-    zox_getm(thigh, FootStepFrom)->value = zox_getv(thigh, IKTarget);
-    zox_getm(thigh, FootStep)->value = 0;
+    zox_setm(thigh, FootStepFrom, zox_getv(thigh, IKTarget));
+    zox_setm(thigh, FootStep, 0);
 }
 
 // the foot to step now, standing or shifting slowly, -1 none: the furthest past its step, if none is stepping
@@ -247,8 +247,8 @@ static byte feet_gather(ecs* world, const BoneLinks* bones, const skeleton_now* 
 static byte foot_hold(ecs* world, const foot_now* foot, const feet_body* body) {
     const entity thigh = foot->leg.thigh;
     const float3 plant = zox_getv(thigh, FootPlant);
-    zox_getm(thigh, IKWeight)->value = 1;
-    zox_getm(thigh, IKTarget)->value = plant;
+    zox_setm(thigh, IKWeight, 1);
+    zox_setm(thigh, IKTarget, plant);
     const float3 off = float3_sub(plant, foot->place);
     const float from = float3_dot(off, body->up);
     const float ground = zox_getv(thigh, FootLift);
@@ -258,7 +258,7 @@ static byte foot_hold(ecs* world, const foot_now* foot, const feet_body* body) {
     const float lift = (feet_step_lift + feet_run_lift * body->run) * foot->length;
     const byte aside = float3_length(physics3_flatten(off, body->up)) > feet_step_distance * 0.5f * foot->length;
     foot_step_begin(world, thigh);
-    zox_getm(thigh, FootStep)->value = aside ? 0.0001f : foot_step_down(from, ground, lift);
+    zox_setm(thigh, FootStep, aside ? 0.0001f : foot_step_down(from, ground, lift));
     return 1;
 }
 
@@ -269,9 +269,9 @@ static byte foot_plant_now(ecs* world, foot_now* foot, const feet_body* body, co
     FootFacing* facing = zox_getm(thigh, FootFacing);
     byte stepping = 0;
     if (!planting || zox_getv(thigh, IKWeight) < 1) {
-        zox_getm(thigh, FootPlant)->value = skeleton_now_point(now, zox_getv(foot->leg.foot, Position3D));
+        zox_setm(thigh, FootPlant, skeleton_now_point(now, zox_getv(foot->leg.foot, Position3D)));
         facing->value = body->front;
-        zox_getm(thigh, FootStep)->value = 0;
+        zox_setm(thigh, FootStep, 0);
         stepping = planting && foot_hold(world, foot, body);
     }
     const float3 flat = physics3_flatten(facing->value, body->up);
@@ -410,14 +410,14 @@ void feet_plant_system(iter* it) {
                 target = foot_step_on(world, foot, land, float3_turn_about(body.front, body.up, turning), body.up, share, feet_step_lift + feet_run_lift * body.run);
             } else {
                 target = float3_add(foot->at, float3_scale(body.up, zox_getv(thigh, FootLift)));    // on the ground under it (a step)
-                zox_getm(thigh, FootPlant)->value = target;
+                zox_setm(thigh, FootPlant, target);
             }
             const float3 off = float3_sub(foot->at, hips[j]);
             // a stepping one's from as high as it's lifted, more as it lands
             const float landing = step->value > 0 ? step->value * step->value * step->value : 1;
             const float lifted = float3_dot(float3_sub(target, foot->place), body.up);
             lack = fmaxf(lack, landing * (heights[j] - lifted - feet_reach(foot->length * 0.999f, float3_length(off))));
-            zox_getm(thigh, IKTarget)->value = target;
+            zox_setm(thigh, IKTarget, target);
         }
         // down at once by what they lack (it grows as the body goes on over them), eased back up
         const float leg_length = feet[0].length;

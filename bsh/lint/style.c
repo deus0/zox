@@ -1,16 +1,17 @@
-// Three rules read from the source (doc/engine/architecture.md), each problem counted per file against a baseline
+// Four rules read from the source (doc/engine/architecture.md), each problem counted per file against a baseline
 //  - ecs: a raw ecs_ name outside the flecs layer (src/_), zox_ wrappers are for that
 //  - globals: a variable outside a function, or a static one inside it. State is in ECS. Not counted: tests, const tables,
 //    module settings (set/) and prefabs (prefab_*)
 //  - shaders: a compute shader storing its vertices in a loop, phones lose them (check_shader_loops)
+//  - setm: a value set through zox_getm(e, T)->value = v, that is zox_setm(e, T, v)
 //  - style <baseline> [--save] < files, a path a line (they are too many for a windows command line): fails for a file over its count, --save writes today's counts
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-typedef enum { check_ecs, check_globals, check_shaders, checks_count } Check;
-static const char* const check_names[checks_count] = { "ecs", "globals", "shaders" };
+typedef enum { check_ecs, check_globals, check_shaders, check_setm, checks_count } Check;
+static const char* const check_names[checks_count] = { "ecs", "globals", "shaders", "setm" };
 
 typedef struct {
     const char* path;
@@ -199,6 +200,25 @@ static void check_shader_loops(File* file, const char* text) {
     }
 }
 
+static void check_setm_calls(File* file, const char* text) {
+    int line = 1;
+    for (const char* c = text; *c; c++) {
+        line += *c == '\n';
+        if (strncmp(c, "zox_getm(", 9) || (c != text && is_word(c[-1]))) continue;
+        const char* end = c + 8;
+        int depth = 0;
+        do {
+            depth += (*end == '(') - (*end == ')');
+        } while (*end++ && depth);
+        if (strncmp(end, "->value", 7)) continue;
+        end += 7;
+        while (isspace((unsigned char) *end)) end++;
+        if (end[0] == '=' && end[1] != '=') {
+            problem(file, check_setm, line, c, (int) (end - c));
+        }
+    }
+}
+
 static char* read_text(const char* path) {
     FILE* in = fopen(path, "rb");
     if (!in) return NULL;
@@ -215,12 +235,13 @@ static char* read_text(const char* path) {
 static int read_file(File* file) {
     memset(file->counts, 0, sizeof(file->counts));
     for (int i = 0; i < checks_count; i++) {
-        if (i == check_ecs ? !strncmp(file->path, "src/_/", 6) : strstr(file->path, "/set/") || strstr(file->path, "/tst/")) continue;
+        if (i == check_ecs || i == check_setm ? !strncmp(file->path, "src/_/", 6) : strstr(file->path, "/set/") || strstr(file->path, "/tst/")) continue;
         char* text = read_text(file->path);
         if (!text) return 0;
         if (i != check_shaders) blank(text, i == check_globals);    // a shader is its strings
         if (i == check_ecs) check_ecs_names(file, text);
         else if (i == check_globals) check_variables(file, text);
+        else if (i == check_setm) check_setm_calls(file, text);
         else check_shader_loops(file, text);
         free(text);
     }
@@ -291,7 +312,7 @@ int main(int argc, char** argv) {
     for (int i = 0; i < files_count; i++) free(files[i]);
     free(files);
     if (under) printf("[%d] files have fewer than their baseline: bash bsh/lint/style.sh --save\n", under);
-    printf("[tst] [lint_style] %s [%d] raw ecs names, [%d] globals, [%d] vertices stored in a shader loop, [%d] files over their baseline\n",
-        over ? "FAILED" : "PASSED", totals[check_ecs], totals[check_globals], totals[check_shaders], over);
+    printf("[tst] [lint_style] %s [%d] raw ecs names, [%d] globals, [%d] vertices stored in a shader loop, [%d] values set by getm, [%d] files over their baseline\n",
+        over ? "FAILED" : "PASSED", totals[check_ecs], totals[check_globals], totals[check_shaders], totals[check_setm], over);
     return over != 0;
 }

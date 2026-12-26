@@ -79,7 +79,7 @@ static inline byte swing_arm_target(ecs* world, const skeleton_now* now, entity 
     if (palm) {
         target = float3_lerp(target, float3_add(from, float3_scale(out, palm_reach * reach)), palm->blend);
     }
-    zox_getm(shoulder, IKTarget)->value = target;
+    zox_setm(shoulder, IKTarget, target);
     // a fist's hand, a punch's or a place's: its fingers along the arm, its thumb up the view, the palm in (the right
     //  hand's left, ik_hand_rest_to_target), rolled by the pose: the thumb toward the body, the palm down (a punch's
     //  end); not turned as the forearm rolled (looking up its palm faced ahead, a hand up against the sun)
@@ -233,7 +233,7 @@ void swing_ik_system(iter* it) {
         twist->value = float_lerp(pose.twist * side_sign, palm.twist, palm.blend) * weight->value;
         spine_bones spine;
         if (twist->value && spine_bones_find(world, e, &spine)) {
-            zox_getm(spine.chest, LocalRotation3D)->value = spine_twist_turn(world, e, twist->value);
+            zox_setm(spine.chest, LocalRotation3D, spine_twist_turn(world, e, twist->value));
         }
         float3 pole;
         if (!swing_arm_target(world, &now, shoulder, head_rotation, look, flip, pose, palm.blend ? &palm : NULL, eye, &pole)) {

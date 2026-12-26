@@ -33,7 +33,7 @@ static void zox_tst_vb_control(ecs* world, entity e, int i, int frame, byte kind
     if (kind == zox_tst_vb_tumble) {
         if ((frame + i) % 60 == 0) {  // up a third of a second, then landing on its corners
             velocity->value.y = 2;
-            zox_getm(e, Omega3D)->value = (float3) { (i % 7 - 3) * 1.5f, (i % 5 - 2) * 1.5f, (i % 3 - 1) * 1.5f };
+            zox_setm(e, Omega3D, ((float3) { (i % 7 - 3) * 1.5f, (i % 5 - 2) * 1.5f, (i % 3 - 1) * 1.5f }));
         }
         return;
     }

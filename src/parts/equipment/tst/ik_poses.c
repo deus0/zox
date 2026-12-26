@@ -89,7 +89,7 @@ static void zox_tst_ik_poses_set(ecs* world, entity character, entity skeleton, 
             }
             ik_arm arm;
             if (!pose->reach[i] || !ik_arm_find(world, shoulder, &arm)) {
-                zox_getm(shoulder, IKWeight)->value = 0;
+                zox_setm(shoulder, IKWeight, 0);
                 continue;
             }
             const float3 elbow = zox_getv(arm.bones[arm.length - 2], Position3D);

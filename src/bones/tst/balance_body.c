@@ -214,7 +214,7 @@ static void zox_tst_balance_run(ecs* world, int count, double dt) {
         const float3 half = zox_getv(e, Bounds3D);
         if (up.y < 0.03f) {
             // flat on its side the floor stops it turning on over
-            zox_getm(e, Omega3D)->value = float3_zero;
+            zox_setm(e, Omega3D, float3_zero);
         }
         zox_getm(e, Position3D)->value.y = fabsf(up.x) * half.x + fabsf(up.y) * half.y + fabsf(up.z) * half.z;
     }

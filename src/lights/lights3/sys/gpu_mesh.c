@@ -64,7 +64,7 @@ static inline guint chunk_gpu_tilemap_uvs(ecs* world, entity tilemap) {
         return 0;
     }
     const guint buffer = zox_gpu_storage_buffer(uvs->length * sizeof(float2), uvs->value);
-    zox_getm(tilemap, TilemapUVsGPULink)->value = buffer;
+    zox_setm(tilemap, TilemapUVsGPULink, buffer);
     return buffer;
 }
 
@@ -83,8 +83,8 @@ static inline guint chunk_gpu_terrain(ecs* world, entity terrain, guint2* grid) 
         return 0;
     }
     *grid = (guint2) { zox_gpu_storage_buffer(zox_chunk_gpu_grid_bytes, NULL), zox_gpu_storage_buffer(zox_chunk_gpu_grid_bytes, NULL) };
-    zox_getm(terrain, ComputeGPULink)->value = program;
-    zox_getm(terrain, GridGPULink)->value = *grid;
+    zox_setm(terrain, ComputeGPULink, program);
+    zox_setm(terrain, GridGPULink, *grid);
     zox_setv(terrain, MaterialGPULink, gpu_mesh_textured_program());
     return program;
 }

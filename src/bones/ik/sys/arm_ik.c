@@ -51,7 +51,7 @@ static void arm_ik_solve(ecs* world, entity e, float return_t) {
     const float w = weight->value < 0 ? 0 : (weight->value > 1 ? 1 : weight->value);
     if (w <= 0.001f) {
         if (zox_has(e, RestPosition3D)) {
-            zox_getm(e, LocalPosition3D)->value = zox_getv(e, RestPosition3D);
+            zox_setm(e, LocalPosition3D, zox_getv(e, RestPosition3D));
         }
         // straight again, unless the walk swings this arm (it bends the elbow, sys/arm_swing.c)
         if (!(zox_has(e, SwingState) && zox_getv(e, SwingState)) && !float4_equals(elbow_rotation->value, quaternion_identity)) {
@@ -131,7 +131,7 @@ static void arm_ik_solve(ecs* world, entity e, float return_t) {
             quaternion_twist(hand_ik, float3_normalize(lower_rest)), ik_forearm_twist);
         elbow_rotation->value = quaternion_normalize2(quaternion_slerp(elbow_from, quaternion_rotate(elbow_ik, forearm_twist), w));
         const float4 hand_twisted = quaternion_rotate(quaternion_inverse(forearm_twist), hand_ik);
-        zox_getm(hand, LocalRotation3D)->value = quaternion_normalize2(quaternion_slerp(hand_rest, hand_twisted, w));
+        zox_setm(hand, LocalRotation3D, quaternion_normalize2(quaternion_slerp(hand_rest, hand_twisted, w)));
     }
 }
 

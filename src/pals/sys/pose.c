@@ -7,10 +7,10 @@ static void zoxball_half_pose(ecs* world, entity half, float3 at, float4 rotatio
     if (!zox_valid(half) || !zox_has(half, LocalPosition3D)) {
         return;
     }
-    zox_getm(half, LocalPosition3D)->value = at;
-    zox_getm(half, LocalRotation3D)->value = rotation;
+    zox_setm(half, LocalPosition3D, at);
+    zox_setm(half, LocalRotation3D, rotation);
     if (zox_has(half, Brightness)) {
-        zox_getm(half, Brightness)->value = brightness;
+        zox_setm(half, Brightness, brightness);
     }
 }
 

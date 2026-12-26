@@ -126,8 +126,8 @@ static inline void chunk_voxel_grid(ecs* world, entity chunk, entity mesh, byte 
         for (byte j = 0; j < 6; j++) {
             built_revisions->value[j] = chunk_draw_revision(world, neighbors->value[j]);
         }
-        zox_getm(mesh, TestMeshBuiltFrame)->value = ecs_run_count;
-        zox_getm(mesh, TestMeshBuiltPlanned)->value = planned != NULL;
+        zox_setm(mesh, TestMeshBuiltFrame, ecs_run_count);
+        zox_setm(mesh, TestMeshBuiltPlanned, planned != NULL);
     }
 #endif
     spinlock* locked[7];

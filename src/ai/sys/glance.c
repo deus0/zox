@@ -39,7 +39,7 @@ void npc_glance_system(iter* it) {
         }
         const entity follows = zox_get_link(world, e, FollowTarget);
         const byte is_with = zox_valid(follows) && zox_has(follows, Character);
-        zox_getm(skeleton, LookAround)->value = is_with || zox_has(e, Sleeping) ? float2_zero : npc_look_around((uint) e, zox_current_time);
+        zox_setm(skeleton, LookAround, is_with || zox_has(e, Sleeping) ? float2_zero : npc_look_around((uint) e, zox_current_time));
         if (is_with) {
             continue;
         }

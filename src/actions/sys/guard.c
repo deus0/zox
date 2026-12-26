@@ -41,7 +41,7 @@ void action_guard_system(iter* it) {
         zox_sys_i(ActiveAction, action);
         const entity skeleton = zox_get_link(world, e, SkeletonLink);
         if (zox_valid(skeleton) && zox_has(skeleton, RaiseShoulder)) {
-            zox_getm(skeleton, RaiseShoulder)->value = guard_wanted(world, e, skeleton, action->value);
+            zox_setm(skeleton, RaiseShoulder, guard_wanted(world, e, skeleton, action->value));
         }
     }
     zox_sys_on_end();

@@ -96,11 +96,11 @@ static void zox_tst_save_journal_unload_check(ecs* world) {
     zox_setv(root, SaveTestInt, 2);
     zox_setv(root, SaveTestFloat, 3.0f);
     FILE* owned = zox_getv(root, FileLink);
-    zox_getm(root, FileLink)->value = NULL;
+    zox_setm(root, FileLink, NULL);
     zox_tst_check(!save_journal_unload(world, root) && zox_alive(root) &&
         zox_has(root, SaveDirty), "a failed flush destroyed the dirty Saver");
     if (zox_alive(root)) {
-        zox_getm(root, FileLink)->value = owned;
+        zox_setm(root, FileLink, owned);
         // a member waiting for its ID: the tree isn't complete, it isn't unloaded (that member would be lost)
         const entity waiting = zox_new();
         zox_set_parent(world, waiting, root);

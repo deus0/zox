@@ -31,22 +31,22 @@ static void neural_cluster_states_check(ecs* world) {
     }
     const NeuralClusterSchedule* state = zox_get(cluster, NeuralClusterSchedule);
     const lint before = zox_allocation_count();
-    zox_getm(drive, Signal)->value = 1;
-    zox_getm(cue, Signal)->value = 0.5f;
+    zox_setm(drive, Signal, 1);
+    zox_setm(cue, Signal, 0.5f);
     const byte sleeping = neural_evaluate(world, brain) && state->activity == neural_cluster_dormant &&
         !state->evaluated && zox_getv(output, Signal) == 0;
-    zox_getm(cue, Signal)->value = 0.2f;
+    zox_setm(cue, Signal, 0.2f);
     const byte woke = neural_evaluate(world, brain) && state->activity == neural_cluster_reduced &&
         state->evaluated && zox_getv(output, Signal) == 1;
-    zox_getm(cue, Signal)->value = 1;
-    zox_getm(drive, Signal)->value = 2;
+    zox_setm(cue, Signal, 1);
+    zox_setm(drive, Signal, 2);
     const byte held = neural_evaluate(world, brain) && state->activity == neural_cluster_reduced &&
         !state->evaluated && zox_getv(output, Signal) == 1;
-    zox_getm(inhibit, Signal)->value = 1;
+    zox_setm(inhibit, Signal, 1);
     const byte active = neural_evaluate(world, brain) && state->activity == neural_cluster_active &&
         state->evaluated && zox_getv(output, Signal) == 2;
-    zox_getm(drive, Signal)->value = 3;
-    zox_getm(inhibit, Signal)->value = 0;
+    zox_setm(drive, Signal, 3);
+    zox_setm(inhibit, Signal, 0);
     const byte suppressed = neural_evaluate(world, brain) && state->activity == neural_cluster_dormant &&
         !state->evaluated && zox_getv(output, Signal) == 2;
     const byte awakened = neural_evaluate(world, brain) && state->activity == neural_cluster_active &&

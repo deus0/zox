@@ -46,10 +46,10 @@ void zoxball_catch_system(iter* it) {
             const float swing = 0.35f * sinf(drawn * (float) M_PI);
             float3 at = float3_lerp(spot, position->value, pull);
             at = float3_add(at, (float3) { cosf(turn) * swing, swing * 0.6f, sinf(turn) * swing });
-            zox_getm(captive, Position3D)->value = at;
-            zox_getm(captive, Velocity3D)->value = float3_zero;
+            zox_setm(captive, Position3D, at);
+            zox_setm(captive, Velocity3D, float3_zero);
             if (zox_has(captive, Scale1)) {
-                zox_getm(captive, Scale1)->value = float_max(0.03f, 1 - zox_ease_between(zox_ease_in_out, 0.15f, 1, drawn));
+                zox_setm(captive, Scale1, float_max(0.03f, 1 - zox_ease_between(zox_ease_in_out, 0.15f, 1, drawn)));
             }
             if (drawn > 0) {
                 glow->value = 0.6f + drawn;

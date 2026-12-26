@@ -43,7 +43,7 @@ float binary_brain_probability(ecs* world, entity brain, const float* sensors) {
         }
     }
     for (int i = 0; i < count; i++) {
-        zox_getm(children.value[i], Signal)->value = sensors[i];
+        zox_setm(children.value[i], Signal, sensors[i]);
     }
     float score;
     neural_evaluate_tick(world, brain, &score);

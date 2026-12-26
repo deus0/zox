@@ -20,7 +20,7 @@ void player3_raycaster_system(iter* it) {
         if (zox_get_parent(world, raycaster) != head) {
             zox_set_parent(world, raycaster, head);
         }
-        zox_getm(raycaster, LocalPosition3D)->value = head_camera_offset(world, skeleton, head);
+        zox_setm(raycaster, LocalPosition3D, head_camera_offset(world, skeleton, head));
         const entity camera = zox_get_link(world, e, CameraLink);
         if (!zox_valid(camera)) {
             continue;
@@ -38,7 +38,7 @@ void player3_raycaster_system(iter* it) {
         } else {
             continue;
         }
-        zox_getm(raycaster, LocalRotation3D)->value = quaternion_from_between_vectors((float3) { 0, 0, 1 }, look);
+        zox_setm(raycaster, LocalRotation3D, quaternion_from_between_vectors((float3) { 0, 0, 1 }, look));
     }
     zox_sys_on_end();
 } zoxd_system(player3_raycaster_system);

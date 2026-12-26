@@ -224,9 +224,9 @@ void build_body_parts(ecs *world, entity slot, body_build* b, byte dbg_log) {
     }
     part_position = int3_add(grid_position, grid_low);   // shifted to fit with the rest
     // the slot keeps its entry (its bone maps to it, CombineBones)
-    zox_getm(slot, PartPosition)->value = int3_to_byte3(part_position);
-    zox_getm(slot, PartSize)->value = int3_to_byte3(part_size);
-    zox_getm(slot, PartIndex)->value = b->positions->length;
+    zox_setm(slot, PartPosition, int3_to_byte3(part_position));
+    zox_setm(slot, PartSize, int3_to_byte3(part_size));
+    zox_setm(slot, PartIndex, b->positions->length);
     body_build_fingers(world, b, slot, part);
     if (dbg_log) {
         zox_log("Combining Part [%s] a[%i] at [%ix%ix%i] size [%ix%ix%i]", zox_get_name(vox), anchor,

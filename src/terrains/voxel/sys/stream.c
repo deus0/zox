@@ -353,7 +353,7 @@ void terrain_stream_queue_system(iter* it) {
                 if (is_kill) {
                     if (!zox_has(tunk, TunkUnloading)) {
                         zox_add(tunk, TunkUnloading);
-                        zox_getm(tunk, RenderDistance)->value = terrain_lod_far + 1;    // till it's come back to
+                        zox_setm(tunk, RenderDistance, terrain_lod_far + 1);    // till it's come back to
                     }
                     continue;
                 }

@@ -90,7 +90,7 @@ void smash_hit(ecs* world, entity vode, entity realm, entity meta, entity stat, 
     zox_set(vode, SmashHit, { hit->hit });
     if (zox_valid(stat)) {
         max = zox_getv(stat, StatValueMax);
-        zox_getm(stat, StatValue)->value = health;
+        zox_setm(stat, StatValue, health);
     } else {
         spawn_block_stats(world, vode, realm, health, max);
     }
@@ -102,7 +102,7 @@ void smash_hit(ecs* world, entity vode, entity realm, entity meta, entity stat, 
     }
     const byte shown = zox_getv(gaps, ModelFrame);
     const entity model = zox_get_link(world, gaps, CloneVoxLink);
-    zox_getm(gaps, ModelFrameTarget)->value = frame;
+    zox_setm(gaps, ModelFrameTarget, frame);
     if (smash_model_ready(world, model)) {
         const float3 local = smash_hit_local(hit->hit, hit->normal, center, size, vode_rotation(world, vode));
         smash_crack(zox_getm(gaps, VoxCracks), world, model, (uint) zox_getv(gaps, Seed), local,
@@ -115,7 +115,7 @@ void smash_hit(ecs* world, entity vode, entity realm, entity meta, entity stat, 
 void smash_health_changed(ecs* world, entity vode, entity stat, float value, float max) {
     const entity gaps = smash_gaps(world, vode);
     if (zox_valid(gaps)) {
-        zox_getm(gaps, ModelFrameTarget)->value = smash_frame_at(value, max);
+        zox_setm(gaps, ModelFrameTarget, smash_frame_at(value, max));
     }
     if (value >= max) {
         const entity regen = zox_get_child_by_id(world, vode, zox_id(StatRegen));

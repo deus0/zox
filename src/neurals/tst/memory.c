@@ -29,8 +29,8 @@ static void neural_recurrence_check(ecs* world) {
     byte saturated = 0;
     const lint before = zox_allocation_count();
     for (int tick = 0; tick < 512; tick++) {
-        zox_getm(input, Signal)->value = tick == 0;
-        zox_getm(other_input, Signal)->value = tick == 0;
+        zox_setm(input, Signal, tick == 0);
+        zox_setm(other_input, Signal, tick == 0);
         deterministic &= neural_evaluate(world, brain) && neural_evaluate(world, twin) &&
             !memcmp(signals, other, 6 * sizeof(float));
         if (tick < 5) {
@@ -110,7 +110,7 @@ static void neural_persistence_check(ecs* world) {
         zox_getv(output, Signal) == 0;
     neural_reset_state(world, cluster);
     const byte cluster_reset = signals[3] == 0 && signals[4] == 2;
-    zox_getm(input, Signal)->value = 1;
+    zox_setm(input, Signal, 1);
     evaluated &= neural_evaluate(world, brain);
     neural_reset_state(world, individual);
     const byte individual_reset = signals[1] == 0 && !zox_getv(individual, Signal) && signals[4] > 0;
@@ -155,11 +155,11 @@ static int neural_cue_trials(ecs* world, entity brain, int count, uint seed, byt
     for (int i = 0; i < count; i++) {
         neural_reset_state(world, brain);
         const int expected = seed_next_range(&seed, 0, 2);
-        zox_getm(input, Signal)->value = expected ? 1 : -1;
+        zox_setm(input, Signal, expected ? 1 : -1);
         if (!neural_evaluate(world, brain)) {
             return -1;
         }
-        zox_getm(input, Signal)->value = 0;
+        zox_setm(input, Signal, 0);
         float probabilities[2];
         if (!neural_evaluate(world, brain) || !neural_action_probabilities(world, brain, probabilities, 2)) {
             return -1;

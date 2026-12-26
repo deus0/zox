@@ -90,10 +90,10 @@ static entity xr_hands_reach(ecs* world, entity skeleton, byte hand, float3 grip
         zox_add(shoulder, IKHeld);
         zox_setv(shoulder, IKTargetRotation, rotation);
     } else {
-        zox_getm(shoulder, IKTargetRotation)->value = rotation;
+        zox_setm(shoulder, IKTargetRotation, rotation);
     }
-    zox_getm(shoulder, IKTarget)->value = xr_hands_target(world, shoulder, grip);
-    zox_getm(shoulder, IKWeight)->value = 1;
+    zox_setm(shoulder, IKTarget, xr_hands_target(world, shoulder, grip));
+    zox_setm(shoulder, IKWeight, 1);
     ik_arm arm;
     if (!ik_arm_find(world, shoulder, &arm) || !zox_has(arm.bones[arm.length - 1], HandBone)) {
         return 0;
@@ -107,7 +107,7 @@ static entity xr_hands_reach(ecs* world, entity skeleton, byte hand, float3 grip
 static void xr_hands_rest(ecs* world, entity skeleton, byte hand) {
     const entity shoulder = xr_hands_shoulder(world, skeleton, hand);
     if (zox_valid(shoulder)) {
-        zox_getm(shoulder, IKWeight)->value = 0;
+        zox_setm(shoulder, IKWeight, 0);
     }
 }
 

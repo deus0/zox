@@ -25,13 +25,13 @@ static void neural_modulation_check(ecs* world) {
     const lint before = zox_allocation_count();
     const byte first = neural_evaluate(world, brain) && signals[2] == 1 && signals[3] == 2 &&
         signals[4] == 2 && signals[5] == 2;
-    zox_getm(children.value[1], Signal)->value = 0;
+    zox_setm(children.value[1], Signal, 0);
     const byte second = neural_evaluate(world, brain) && signals[2] == 1.75f && signals[3] == 0.5f &&
         signals[4] == 1 && signals[5] == 0;
     const byte independent = neural_evaluate(world, twin) && zox_get(twin, NeuralSignals)->value[2] == 0 &&
         zox_get(twin, NeuralPrevious)->value[1].value == 0;
-    zox_getm(children.value[1], Signal)->value = 1;
-    zox_getm(children.value[0], Signal)->value = 8;
+    zox_setm(children.value[1], Signal, 1);
+    zox_setm(children.value[0], Signal, 8);
     const byte restores = neural_evaluate(world, brain) && signals[5] > 0;
     const byte closed = neural_evaluate(world, brain) && signals[3] == 0 && signals[4] == 0 && signals[5] == 0;
     const lint allocated = zox_allocation_count() - before;
@@ -148,12 +148,12 @@ static int neural_context_trials(ecs* world, entity brain, int rounds, uint seed
     int correct = 0;
     for (int i = 0; i < rounds; i++) {
         const int expected = seed_next_range(&seed, 0, 2);
-        zox_getm(children.value[0], Signal)->value = expected ? 1 : -1;
-        zox_getm(children.value[1], Signal)->value = 1;
+        zox_setm(children.value[0], Signal, expected ? 1 : -1);
+        zox_setm(children.value[1], Signal, 1);
         if (!neural_evaluate(world, brain)) {
             return -1;
         }
-        zox_getm(children.value[0], Signal)->value = 0;
+        zox_setm(children.value[0], Signal, 0);
         float probabilities[2];
         if (!neural_action_probabilities(world, brain, probabilities, 2)) {
             return -1;

@@ -99,7 +99,7 @@ static void zox_tst_tiles_crowd(ecs* world, const char* what, int side, float fa
                 velocity->value = (float2) { 0, -fall };
                 if ((frame + i) % 4 == 0) {
                     position->value.y += 40;
-                    zox_getm(bodies[i], LastPosition2)->value = position->value;
+                    zox_setm(bodies[i], LastPosition2, position->value);
                 }
             } else {
                 // its way: back from a wall and the world's sides

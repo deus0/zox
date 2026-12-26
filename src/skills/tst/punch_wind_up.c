@@ -85,7 +85,7 @@ byte zox_tst_punch_wind_up_ready(ecs* world) {
     if (!zox_tst_wind_at) {
         zox_tst_wind_at = zox_current_time;
     }
-    zox_getm(skeleton, RaiseShoulder)->value = 1;
+    zox_setm(skeleton, RaiseShoulder, 1);
     const entity skill = zox_tst_wind_skill;
     const double t = zox_current_time - zox_tst_wind_at;
     zox_tst_progress(zox_tst_wind_stage * 1000 + t * 10);

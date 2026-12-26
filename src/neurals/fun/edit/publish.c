@@ -54,7 +54,7 @@ static void neural_publish_edit(ecs* world, entity brain, entity staged, neural_
             neural_transfer_edges(world, child, replacement);
             neural_transfer_array(child, replacement, NeuralTraces);
         } else if (zox_has(child, NeuralIncoming)) {
-            zox_getm(child, NeuralIncoming)->value = zox_getv(replacement, NeuralIncoming);
+            zox_setm(child, NeuralIncoming, zox_getv(replacement, NeuralIncoming));
         }
     }
     // Copy survivors before releasing the previous graph.
