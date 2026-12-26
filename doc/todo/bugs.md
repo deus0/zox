@@ -14,6 +14,14 @@ Failing and flaky tests. Each: what fails, solo or only under load, what's known
 
 ### Flaky broken tests
 Current nightly/release blockers; keep intermittent entries here until a full github run passes.
+
+- network_join_game aborted once in the whole suite (2026-12-26, 13 of 13 alone after): flecs.c
+  `assert(r->dense != 0): entity 0 does not exist`, from `flecs_sparse_on_add` in `flecs_cmd_batch_for_entity`
+	- likely: an entity moved or deleted by what its own adds set off (an observer) while they merge, flecs then uses its
+	  old row. A bare case of that aborts too, in `flecs_move_entity` (an instance whose prefab child's observer adds a tag
+	  to it): the same kind, not shown to be the same one. A fix is a flecs patch, asked first
+- handling_world (manual) braces or not from run to run (2026-12-26): a shoved villager meets the wall at the edge of
+  what makes it brace, 0 to 29 hand frames. To be redone on a bare body, from a set pose and speed
 - npc_attacks (2026-12-22, seed 666): the npc picks Shoot, then 40 seconds pass with the player's health unchanged and it stalls.
   Another run of that seed passed when a late shot landed, so its shots mostly miss. 4 of 8 runs four at once (2026-12-25)
 - walk_views (2026-12-25): fails every run since planted legs keep to their joints (fc4d6a931), crouched its feet are 3cm off the

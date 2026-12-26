@@ -56,7 +56,7 @@ byte zox_tst_dialogue_aim_ready(ecs* world) {
     // the npc held 2.5 ahead of the player, as close as a dialogue has them
     zox_setv(zox_tst_daim_npc, Position3D, zox_tst_daim_place);
     if (zox_has(zox_tst_daim_npc, Behaviour)) {
-        zox_setv(zox_tst_daim_npc, Behaviour, zox_behaviour_idle);
+        zox_setv(zox_tst_daim_npc, DefaultBehaviour, zox_behaviour_idle);
     }
     if (zox_has(zox_tst_daim_npc, Velocity3D)) {
         zox_setv(zox_tst_daim_npc, Velocity3D, float3_zero);

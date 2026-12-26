@@ -175,7 +175,7 @@ byte zox_tst_block_vox_hits_ready(ecs* world) {
     // held still where they land (they'd wander off)
     for (byte i = 0; i < 2; i++) {
         if (zox_valid(zox_tst_bvhits_npcs[i]) && zox_has(zox_tst_bvhits_npcs[i], Behaviour)) {
-            zox_setv(zox_tst_bvhits_npcs[i], Behaviour, zox_behaviour_idle);
+            zox_setv(zox_tst_bvhits_npcs[i], DefaultBehaviour, zox_behaviour_idle);     // Behaviour goes back to it
         }
     }
     // landed: both fallen from where they spawned and still; they're held still their first 8 physics frames

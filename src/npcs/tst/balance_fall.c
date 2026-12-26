@@ -36,6 +36,7 @@ static byte zox_tst_balance_fall_ready(ecs* world) {
         return 0;
     }
     const entity e = zox_tst_balance_fall_npc;
+    zox_setv(e, DefaultBehaviour, zox_behaviour_idle);      // held still from its spawn: it walks off else
     const entity skeleton = get_skeleton(world, e);
     zox_tst_waiting = "the villager on the floor, its parts bodies";
     if (!zox_valid(skeleton) || !zox_has(skeleton, Balance) || !zox_has(skeleton, SimulationNear)) {
@@ -48,7 +49,6 @@ static byte zox_tst_balance_fall_ready(ecs* world) {
             zox_tst_balance_fall_frame = 0;
             return 0;
         }
-        zox_setv(e, Behaviour, zox_behaviour_idle);
         if (zox_tst_balance_fall_frame > 40) {
             physics3_kick(world, e, (float3) { 0, 0, 3.0f });
             zox_tst_balance_fall_stage = 2;
@@ -56,7 +56,6 @@ static byte zox_tst_balance_fall_ready(ecs* world) {
         }
         return 0;
     }
-    zox_setv(e, Behaviour, zox_behaviour_idle);
     if (zox_tst_balance_fall_stage == 2) {
         zox_tst_waiting = "the hit's stumble";
         zox_tst_balance_fall_hit_most = state > zox_tst_balance_fall_hit_most ? state : zox_tst_balance_fall_hit_most;

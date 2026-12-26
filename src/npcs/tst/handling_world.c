@@ -83,6 +83,7 @@ static byte zox_tst_handling_world_ready(ecs* world) {
         return 0;
     }
     const entity e = zox_tst_handling_world_npc;
+    zox_setv(e, DefaultBehaviour, zox_behaviour_idle);      // held still from its spawn: it walks off else
     const entity skeleton = get_skeleton(world, e);
     zox_tst_waiting = "the villager on the floor, its parts bodies";
     if (!zox_valid(skeleton) || !zox_has(skeleton, Balance) || !zox_has(skeleton, SimulationNear) || !zox_has(skeleton, Handling)) {
@@ -96,7 +97,6 @@ static byte zox_tst_handling_world_ready(ecs* world) {
             zox_tst_handling_world_frame = 0;
             return 0;
         }
-        zox_setv(e, Behaviour, zox_behaviour_idle);
         if (f == 1) {
             // where it wandered off to before it was told not to, undone: it faces the wall
             zox_setv(e, Position3D, ((float3) { corner.x, zox_getv(e, Position3D).y, face - 1.3f * scale }));
@@ -111,7 +111,6 @@ static byte zox_tst_handling_world_ready(ecs* world) {
         }
         return 0;
     }
-    zox_setv(e, Behaviour, zox_behaviour_idle);
     if (zox_tst_handling_world_stage == 2) {
         zox_tst_waiting = "it to catch itself on the wall";
         m->worst = state > m->worst ? state : m->worst;
