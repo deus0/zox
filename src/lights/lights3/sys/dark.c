@@ -18,6 +18,8 @@ static inline void dark_relight_emitter(LightQueue* light_queue, const byte* glo
 // Move darkbeam and dark propogation here
 static inline byte dark_flood_light(
     spinlock* lightlock,
+    spinlock** neighbor_locks,
+    spinlock** neighbor_voxel_locks,
     const VoxelNode* root_vnode,          // (READ)
     const ActiveOctree* actives,
     LightOctree* root_lnode,                // (WRITE)
@@ -71,13 +73,27 @@ static inline byte dark_flood_light(
                 continue;
             }
             if (n_root_vnode) {
+                spinlock* voxel_lock = neighbor_voxel_locks[dir];
+                if (voxel_lock) {
+                    spin_lock_read(voxel_lock);
+                }
                 byte voxel = getv_VoxelNode(n_root_vnode, depth, pos);
+                if (voxel_lock) {
+                    spin_unlock_read(voxel_lock);
+                }
                 if (light_stops(solidity, n_actives[dir], depth, voxel, pos)) {
                     dark_relight_emitter(light_queue, glows, voxel, positionl, depth);
                     continue; // solid wall
                 }
             }
+            spinlock* neighbor_lock = neighbor_locks[dir];
+            if (neighbor_lock) {
+                spin_lock_read(neighbor_lock);
+            }
             byte ncurrent_light = getv_LightOctree(n_root_lnode, depth, pos);
+            if (neighbor_lock) {
+                spin_unlock_read(neighbor_lock);
+            }
             if (ncurrent_light <= min_light) {
                 continue;   // omg this wasn't here
             }
@@ -143,6 +159,8 @@ static inline byte dark_flood_light(
             dirty = 1;
             dark_flood_light(
                 lightlock,
+                neighbor_locks,
+                neighbor_voxel_locks,
                 root_vnode,
                 actives,
                 root_lnode,
@@ -198,6 +216,8 @@ static inline byte is_light_type_dim(byte type) {
 
 byte dark_sunbeam(
     spinlock* lightlock,
+    spinlock** neighbor_locks,
+    spinlock** neighbor_voxel_locks,
     DarkQueue* queued,
     const VoxelNode* root_vnode,
     const ActiveOctree* actives,
@@ -270,6 +290,8 @@ byte dark_sunbeam(
         pos.y = y;
         if (dark_flood_light(
             lightlock,
+            neighbor_locks,
+            neighbor_voxel_locks,
             root_vnode,
             actives,
             root_lnode,
@@ -391,6 +413,10 @@ void dark_light_system(iter* it) {
         fetch_neightbor_propogation_queues(world, neighbors, n_light_queues);
         DarkQueue* n_dark_queues[6];
         fetch_neightbor_dark_queues(world, neighbors, n_dark_queues);
+        spinlock* neighbor_locks[6];
+        spinlock* neighbor_voxel_locks[6];
+        fetch_neighbors_voxel_locks(world, neighbors->value, neighbor_voxel_locks);
+        fetch_neighbors_light_locks(world, neighbors->value, neighbor_locks);
         byte dirty = 0;
         entity chunkd = neighbors->value[direction_down];
         DarkQueue* dark_queued = zox_valid(chunkd) ? zox_getm(chunkd, DarkQueue) : NULL;
@@ -429,6 +455,8 @@ void dark_light_system(iter* it) {
                 }
                 if (dark_flood_light(
                     &lightlock->value,
+                    neighbor_locks,
+                    neighbor_voxel_locks,
                     root_vnode,
                     actives,
                     root_lnode,
@@ -462,6 +490,8 @@ void dark_light_system(iter* it) {
                 }
                 if (dark_sunbeam(
                     &lightlock->value,
+                    neighbor_locks,
+                    neighbor_voxel_locks,
                     dark_queued,
                     root_vnode,
                     actives,
