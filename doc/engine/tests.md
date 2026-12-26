@@ -236,6 +236,7 @@ broad for every run: it goes through many cases to find where something breaks. 
 - **CI is to take under 10 minutes** (2026-12-25), to fit Codeberg's runners ([devops](devops.md)): a test that takes 10 seconds or more
   is manual, or it stalls every run. Its time is in its log, from `running [<name>]` to `PASSED`; what it covers keeps a short
   test in the suite where one can
+- **5 seconds is the warning, 10 the limit** (2026-12-27): `bash bsh/tst.sh all` ends with who's over each, a run's whole time, start to exit
 - Nothing random: go through every combination in a fixed order, so a change in its numbers comes from the code
 - One test a view or mode (`camera_walk`, `camera_walk_third`, `camera_walk_hitch`), so each runs on its own or side by side
 - A new test is always manual first. Once it's proved useful it moves to the automatic ones: take its `zox_tst_set_manual`

@@ -82,10 +82,17 @@ fi
 completed=0
 passed_results=0
 failed_results=0
+slow=""
+too_slow=""
 for ((shard = 1; shard <= workers; shard++)); do
     while IFS=$'\t' read -r test seconds result reason; do
         [[ -n $test ]] || continue
         completed=$(( completed + 1 ))
+        if (( ${seconds%.*} >= 10 )); then
+            too_slow+=" $test [${seconds}s]"
+        elif (( ${seconds%.*} >= 5 )); then
+            slow+=" $test [${seconds}s]"
+        fi
         if [[ $result == PASSED ]]; then
             passed_results=$(( passed_results + 1 ))
         else
@@ -94,6 +101,9 @@ for ((shard = 1; shard <= workers; shard++)); do
     done < "$results_dir/results_${shard}.tsv"
 done
 echo "Completed ${completed} tests across ${workers} shards: ${passed_results} passed, ${failed_results} failed."
+# how long a test may take: doc/engine/tests.md
+[[ -z $slow ]] || echo "! over 5 seconds, make them shorter:$slow"
+[[ -z $too_slow ]] || echo "!! over 10 seconds, shorter or manual:$too_slow"
 if (( completed != ${#discovered[@]} )); then
     echo "Test accounting mismatch: discovered ${#discovered[@]}, completed ${completed}." >&2
     exit 1

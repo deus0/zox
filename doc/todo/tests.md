@@ -1,8 +1,10 @@
 # Tests
 - all test todos go here
 
-- add a rule that flags all > 10 second tests, that are unit tests, flagged
-    - > 20 seconds failed
+- [ ] a test over 10 seconds fails the run: `bsh/tests/all.sh` only prints them till these are shorter or manual (CI 2026-12-26):
+  coop_join_continue 35, gpu_restore_game 28, music_crossfade 19, find_quest 18, touch_actions 16, ui_leaks 14, xr_multiview 13,
+  xr_stick 13, quest_dialogue 12, taskbar_lifecycle 12, network_join_game 12, xr_icons 11, sea_level 11, player_camera 11,
+  slime_pounce 10
 - go through each module, by module, and look at tests
     - do they test design or engine mechanics?
     - are they minimal and asserting useful things?
