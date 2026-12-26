@@ -5,6 +5,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-26
+- 2026-12-26 [core] zox_assume says what a function takes as given of an entity, it warns with the file and line and leaves when it is not so. zox_iter_assume goes on to the next in a loop ([components.md](../patterns/components.md), test assume)
 - 2026-12-26 [blocks] flowers, vines and debris are one of a kind up close, each grown from its place, a shared shape further off. A video slider says how far, 0 for none ([vodes.md](../modules/vodes.md#one-of-a-kind-up-close), vode_unique). The instance renderer has no most meshes any more, past 256 they were not drawn (instance_commands)
 - 2026-12-26 [bug] a block placed the frame after another edit of its chunk stayed unseen, the first edit's mark cleared took the second's (edits_in_a_row)
 - 2026-12-26 [tools] block_shot pictures any blocks by name in a world, or used as a player does, in place of the chest's own tool ([tools.md](../engine/tools.md))

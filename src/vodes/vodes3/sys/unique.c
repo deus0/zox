@@ -8,6 +8,7 @@
 // how one looks: its shared model's colours, varied by its block's BlockUniqueColor, its graph's shapes by its DNA
 static entity spawn_vode_own_model(ecs* world, entity vode, entity chunk, entity graph) {
     const entity shared = zox_get_link(world, vode, ModelLink);
+    zox_assume_value(shared, Seed, 0);
     const int length = octree_size(zox_getv(chunk, NodeDepth));
     const int3 place = int3_add(int3_scale(zox_getv(chunk, ChunkPosition), length), byte3_to_int3(zox_getv(vode, VoxelLocalPosition)));
     const lint dna = position_seed((uint) zox_getv(shared, Seed), place);

@@ -11,6 +11,7 @@
 #include "id_reuse.c"
 #include "spinlock.c"
 #include "wildcard_remove.c"
+#include "assume.c"
 #include "event_costs.c"
 
 #include "pipeline_syncs.c"
@@ -22,6 +23,7 @@ void zox_tsts_flecs(ecs* world) {
     zox_components_tst_mass_spawn(world);
     zox_components_tst_prefab_variants(world);
     zox_components_tst_wildcard_remove(world);
+    zox_components_tst_assume(world);
     zox_tst_add("links_api", zox_tst_links_api_ready, zox_tst_links_api_check, 30);
     zox_tst_add("dest_cleanup", zox_tst_dest_cleanup_ready, zox_tst_dest_cleanup_check, 10);
     zox_tst_add("children", zox_tst_children_ready, zox_tst_children_check, 30);
@@ -48,6 +50,8 @@ void zox_tsts_flecs(ecs* world) {
     zox_tst_set_setup("spinlock_threads", NULL, 1);
     zox_tst_add("instance_id_reuse", zox_tst_instance_id_reuse_ready, zox_tst_instance_id_reuse_check, 30);
     zox_tst_set_setup("instance_id_reuse", NULL, 1);
+    zox_tst_add("assume", zox_tst_assume_ready, zox_tst_assume_check, 10);
+    zox_tst_set_setup("assume", NULL, 1);
     zox_tst_add("flecs_wildcard_remove", zox_tst_wildcard_remove_ready, zox_tst_wildcard_remove_check, 30);
     zox_tst_add("flecs_event_costs", zox_tst_event_costs_ready, zox_tst_event_costs_check, 60);
     zox_tst_add("flecs_event_scaling", zox_tst_event_scaling_ready, zox_tst_event_scaling_check, 120);

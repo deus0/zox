@@ -1,5 +1,6 @@
 #include "memory.c"
 #include "ids.c"
+#include "assume.c"
 #include "get.c"
 #include "set.c"
 #include "tag.c"

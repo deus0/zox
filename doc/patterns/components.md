@@ -31,7 +31,16 @@ zox_setv(beacon, GlowRange, 4.0f);
 const float radius = zox_getv(beacon, GlowRange);
 ```
 
-`zox_getv` assumes the component exists. For optional data, check the pointer returned by `zox_get`.
+`zox_getv` assumes the component exists, and crashes without it. For optional data, check the pointer returned by `zox_get`.
+Where it should be there but another module sets it, say so first ([assume.c](../../src/_/flecs/mcr/assume.c)). Each
+warns with the file and line when it isn't, then leaves. `zox_assume_not` and the like are for one it should not have.
+
+```c
+zox_assume(beacon, GlowRange);              // returns
+zox_assume_value(beacon, GlowRange, 0);     // returns 0
+zox_iter_assume(beacon, GlowRange);         // in a loop, goes on to the next
+```
+
 Store results of calls with side effects in a local before passing them to a macro that may evaluate an
 argument twice. Wrap compound literals with commas in parentheses, as in [prefabs](prefabs.md).
 
