@@ -127,7 +127,10 @@ Rules for a shader that writes a mesh, i.e. [gpu_mesh.c](../../src/meshing/meshi
 - A PC, an emulator and Waydroid draw the bad shader right, so passing there says nothing about a phone: look at it on one
 - One shader has more than one emitter. A fault found in one is looked for in the others: the blocks' was fixed on 2026-12-06,
   the models' kept its loop till 2026-12-26
-- `bash bsh/tst.sh lint_style` fails on a `vertices[..]` stored in a loop
+- **Never take a byte out of a uint by `(i & 3u) * 8u`**, call `byte_of`: an NVIDIA driver took another cell's shift
+  ([the fault](vulkan.md#nvidia-a-byte-by-the-wrong-shift-2026-12-27))
+- `bash bsh/tst.sh lint_style` fails on a `vertices[..]` stored in a loop, and on that shift
+- The drivers' faults met so far, and how to find the next: [vulkan.md](vulkan.md)
 - How the fault was found: [voxel_meshing.md, Android bugs](../features/voxel_meshing.md#android-bugs)
 
 ## Notes

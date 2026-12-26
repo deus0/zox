@@ -54,6 +54,8 @@ if [[ -z "${bin}" ]] || ! grep -q -- --export "${bin}"; then
 fi
 out="${PWD}/tst/mesh_faces"
 mkdir -p "${out}"
+# the game reads these paths from a file, git bash's /c/ means nothing to it
+is_windows_host && out="$(cygpath -m "${out}")"
 parts=chunks3.ChunkPosition,chunks.NodeDepth,blocks.BlockScale,blocks.BlockMaterial,rendering.RenderDepth,rendering.ChunkMesh,rendering.GpuMesh
 parts+=,rendering.MeshBuilt,rendering.BuildMesh,rendering.MeshDirty,rendering.MeshFence,core.Disabled,core.Generating
 parts+=,chunks3.VoxelNodeDirty,chunks3.VoxelNodePostDirty,chunks3.ChunkUpdate,chunks3.ChunkLodDirty,voxels:chunks3.ChunkPosition,materials:chunks3.ChunkPosition,mesh:rendering.ChunkMesh
