@@ -74,7 +74,7 @@ static inline entity zox_tst_bs_linked(ecs* world) {
 static void zox_tst_bs_hit(ecs* world, float damage) {
     float3 side = zox_tst_air_position(world, zox_tst_bs_chunk, byte3_to_float3(zox_tst_bs_at));
     side.z += zox_getv(zox_tst_world_terrain, BlockScale) * 0.5f;
-    damage_terrain_block(world, zox_tst_bs_chunk, zox_tst_bs_at, damage, side, (float3) { 0, 0, 1 });
+    damage_terrain_block(world, 0, zox_tst_bs_chunk, zox_tst_bs_at, damage, side, (float3) { 0, 0, 1 });
 }
 
 static inline void zox_tst_bs_next(void) {

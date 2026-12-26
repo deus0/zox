@@ -6,6 +6,7 @@ in vec4 vertex_color_frag;
 in vec3 world_position;
 const float GLOW = 3.0;   // a vertex's glow (its colour's alpha, doc/plans/hdr.md): up to this much past white
 uniform float alpha;
+uniform float fade;             // a placed block fading in (zox_faded), 0 drawn whole
 uniform vec4 cube;              // the block: its centre (xyz) and size (w)
 uniform vec4 sky_lights[6];     // each face's corners' sky light, 0 to 1 (direction_*: left right down up back front)
 uniform vec4 block_lights[6];   // and blocks' light (glow stones, lamps)
@@ -23,6 +24,9 @@ float face_light(vec4 corners, vec2 uv) {
 }
 
 void main() {
+    if (zox_faded(fade)) {
+        discard;
+    }
     vec3 normal = cross(dFdx(world_position), dFdy(world_position));
     if (dot(normal, camera_position.xyz - world_position) < 0.0) {
         normal = -normal;

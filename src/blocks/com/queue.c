@@ -4,6 +4,7 @@ typedef struct {
     float damage;
     float3 hit;         // where it hit, in the world (its cracks start there), with its side's normal
     float3 normal;      // zero: no place, its cracks start on its top's middle
+    entity user;        // who hit it, 0 for no one
 } BlockDamageUpdate;
 
 zoxc_queue(BlockDamageQueue, BlockDamageUpdate, 1);

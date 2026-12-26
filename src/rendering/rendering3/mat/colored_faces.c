@@ -9,6 +9,7 @@ typedef struct {
     gint cube;
     gint sky_lights;
     gint block_lights;
+    gint fade;
 } MaterialColoredFaces3D;
 zoxc_custom(MaterialColoredFaces3D);
 
@@ -27,7 +28,8 @@ MaterialColoredFaces3D create_MaterialColoredFaces3D(guint material) {
         .model_matrix = zox_gpu_get_material_property(material, "model_matrix"),
         .cube = zox_gpu_get_material_property(material, "cube"),
         .sky_lights = zox_gpu_get_material_property(material, "sky_lights"),
-        .block_lights = zox_gpu_get_material_property(material, "block_lights")
+        .block_lights = zox_gpu_get_material_property(material, "block_lights"),
+        .fade = zox_gpu_get_material_property(material, "fade")
     };
 }
 

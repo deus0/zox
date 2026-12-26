@@ -6,6 +6,7 @@
 #include "lods.c"
 #include "block_damage.c"
 #include "block_crack.c"
+#include "block_placed.c"
 #include "smash.c"
 #include "can.c"
 #include "settings.c"
@@ -33,7 +34,22 @@ void zox_systems_vodes3(ecs* world) {
         block_crack_handoff_system,
         zoxp_update,
         [out] core.Busy,
-        [none] textures.VoxCracks,
+        [none] vodes3.BlockStandIn,
+    );
+    // a player's placed blocks fading in (sys/block_placed.c)
+    zox_system_1(
+        block_placed_system,
+        zoxp_spawn,
+        [in] chunks3.VoxelNodeQueue,
+        [in] chunks3.ChunkPosition,
+        [none] chunks3.Chunk3,
+    );
+    zox_system(
+        block_placed_shown_system,
+        zoxp_update,
+        [none] vodes3.BlockStandIn,
+        [none] meshing3.VoxelDrawn,
+        [none] !rendering.MeshFading,
     );
     zox_system(
         vode_animate_system,

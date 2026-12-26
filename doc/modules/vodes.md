@@ -178,6 +178,9 @@ A block has no health until it's hit. `damage_terrain_block` (skills) queues a `
   its health picks (`block_crack_frame_at`), and once full it's removed (`remove_block_health`: its voxel unlinked,
   its stats and cracks with it).
 - Health at 0: its voxel set to air (`VoxelNodeQueue`), its cracks let go to play on and pop (`block_crack_break`).
+- Each hit throws chips off the face hit, in its block's colour and as bright as it is there, more as it breaks
+  (`spawn_block_chips`, [fun/chips.c](../../src/vodes/vodes3/fun/chips.c)), and shakes the gamepad of the player who hit it
+  (`BlockDamageUpdate`'s user, [vibration](inputs.md#vibration)). A smashable block throws its own.
 - A block vox (grass) keeps its health on itself (`StatValue`), no stats, no cracks.
 - `BlockInvinsible` blocks take none (a hard sound).
 
@@ -245,8 +248,18 @@ saves don't change) and only stops drawing it.
     goes (`block_crack_handoff_system`); `chunk_meshes_loading` counts a gpu mesh's count still coming back
     (`MeshFence`)
   - while both draw it a frame or two, the crack vox is a hair bigger (`Scale1` 1.004): no z fighting
+- The entity in its place is a `BlockStandIn` ([fun/stand_in.c](../../src/vodes/vodes3/fun/stand_in.c)): a vox of its
+  block's model, lit as the block, handed back the same way whichever it is, a crack vox or a placed block's
 - However `VoxelDrawn` goes (healed, despawned, deleted with its chunk), the chunk meshes it again: an observer on
   its removal (`voxel_drawn_removed`, chunks3), so no path that deletes it has to know.
+
+## A placed block fades in
+
+A solid block a player places (a `VoxelNodeUpdate` of `zox_voxel_origin_player`) is in the voxels at once. A stand in
+(`prefab_block_placed`) with `VoxelDrawn` is spawned the same frame, before the chunk is meshed, so the chunk never draws it
+first (`block_placed_system`, [sys/block_placed.c](../../src/vodes/vodes3/sys/block_placed.c)). It fades in (`MeshFade`), then
+hands its voxel back to the chunk (`block_placed_shown_system`). Broken or replaced before that, it goes too. None with the Fades
+setting off, nor for a block vox, which fades in by itself.
 
 ## Lighting a crack vox
 
@@ -297,6 +310,8 @@ further off ([design](../design/blocks.md#variety), [sys/unique.c](../../src/vod
 | `smash_pieces_max` | the most smashed pieces lying about, 72: the oldest go for new ones |
 | `smash_piece_life` `smash_piece_shrink` | seconds a piece stays, 9, and of those the last it shrinks over |
 | `smash_chips_max` | the most chips a frame of a block's gaps throws |
+| `block_chips_hit` `block_chips_break` | chips of an ordinary block a hit throws, and more as it breaks; their life, speed and spread are beside them |
+| `block_rumble_hit` `block_rumble_break` | how a player's gamepad shakes |
 
 Per block kind, on its meta: `BlockHealth` (its health's range), `BlockCrumble` (0 to 255, how much of its crack
 lines fall away: set in gam/zoxel/blocks/ins), `BlockInvinsible`.
@@ -306,6 +321,8 @@ lines fall away: set in gam/zoxel/blocks/ins), `BlockInvinsible`.
 | test | checks |
 |---|---|
 | `block_health` | its stats the realm's, its regen linked, it heals and goes, the chunk's grid and mesh while cracked and healed, no frame without the block drawn |
+| `block_chips` | a hit throws as many chips as asked, its model's colours and voxels' size, off where it is hit; none off a block without a model |
+| `block_placed` | a player's solid block fades in, its voxel there at once, the chunk drawing it only once it's in; broken half way its stand in goes |
 | `block_crack_textured` | the same with textured cracks: the chunk drawing the block all along |
 | `block_crack_light` | beside a glow stone, a crack vox as bright as its block was |
 | `coop_block_crack` | split screen, each player sees cracks on the block they hit (either kind) |

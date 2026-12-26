@@ -9,21 +9,36 @@ typedef struct {
     color fallback;     // without a vox palette
     byte count;
     entity prefab;      // what they are, 0 points
+    float3 jitter;      // each starts up to this far from position, each way
+    float size;         // each's in voxels, 0 its prefab's
+    byte lit;           // lit as a vox model by these two (a mesh prefab's), else self lit
+    float brightness;           // the sky's light on it
+    float block_brightness;     // blocks'
 } particle3_burst;
 
 void spawn_particle3_burst(ecs* world, entity vox, const particle3_burst* burst, uint seed) {
     const ColorRGBs* colors = zox_valid(vox) && zox_has(vox, ColorRGBs) ? zox_get(vox, ColorRGBs) : NULL;
-    for (int i = 0; i < burst->count; i++, seed += 4) {
+    for (int i = 0; i < burst->count; i++, seed += 7) {
         color c = burst->fallback;
         if (colors && colors->length) {
             const color_rgb rgb = colors->value[seed_rand(seed) % colors->length];
             c = (color) { rgb.r, rgb.g, rgb.b, 255 };
         }
-        const entity e = spawn_particle3_from(world, burst->prefab ? burst->prefab : prefab_particle3D, burst->position, float3_zero, c);
+        const float3 jitter = burst->jitter;
+        const float3 position = float3_add(burst->position, ((float3) { seed_rangef(seed + 4, -jitter.x, jitter.x),
+            seed_rangef(seed + 5, -jitter.y, jitter.y), seed_rangef(seed + 6, -jitter.z, jitter.z) }));
+        const entity e = spawn_particle3_from(world, burst->prefab ? burst->prefab : prefab_particle3D, position, float3_zero, c);
         const float3 spread = burst->spread;
         zox_setv(e, Velocity3D, float3_add(burst->velocity, ((float3) { seed_rangef(seed + 1, -spread.x, spread.x),
             seed_rangef(seed + 2, -spread.y, spread.y), seed_rangef(seed + 3, -spread.z, spread.z) })));
         zox_setv(e, Gravity3D, burst->gravity);
         zox_setv(e, DestroyInTime, burst->life);
+        if (burst->size > 0) {
+            zox_setv(e, Scale1, burst->size);
+        }
+        if (burst->lit) {
+            zox_setv(e, Brightness, burst->brightness);
+            zox_setv(e, BlockBrightness, burst->block_brightness);
+        }
     }
 }

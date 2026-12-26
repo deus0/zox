@@ -1,7 +1,7 @@
 // a crack vox and its chunk hand a block over without a gap (else the block flickered out as it was hit or healed: a
 //  few frames between one stopping drawing it and the other starting)
 //  - hit: the chunk leaves the voxel out (VoxelDrawn) only once its crack vox is meshed and showing
-//  - healed: its crack vox stays (Busy: 1 till its chunk starts meshing, 2 till it's done) till the chunk draws the
+//  - healed, or a placed one faded in: its vox stays (Busy: 1 till its chunk starts meshing, 2 till it's done) till the chunk draws the
 //      block again, then goes
 //  - both drawing it a frame or two: the crack vox a hair bigger (prefab_block_crack's Scale1), no z fighting
 
@@ -43,7 +43,7 @@ void block_crack_shown_system(iter* it) {
     zox_sys_on_end();
 } zoxd_system(block_crack_shown_system);
 
-// a healed block's crack vox (Busy, under its chunk now): gone once its chunk has meshed the block again
+// a healed block's crack vox, a placed one's vox faded in (Busy, under its chunk now): gone once its chunk has meshed the block again
 void block_crack_handoff_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();

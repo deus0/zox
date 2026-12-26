@@ -13,9 +13,11 @@
 //      unlinked, its stats and cracks gone, the block still there
 //  - block_crack_textured: the same with the low option (Vox Cracks off): textured cracks over the block, the chunk
 //      drawing it all along (its mesh as before)
+//  - the gamepad of the player whose character hit it shakes as for a hit
 //  - run: bash bsh/tst.sh block_health, bash bsh/tst.sh block_crack_textured
 int zox_tst_bh_stage = 0;
 int zox_tst_bh_frames = 0;
+static entity zox_tst_bh_gamepad;
 entity zox_tst_bh_chunk = 0;
 byte3 zox_tst_bh_position;
 entity zox_tst_bh_block = 0;
@@ -38,6 +40,16 @@ int zox_tst_bh_gaps = 0;    // frames neither the chunk nor its crack vox drew t
 int zox_tst_bh_grid_healed = -1;
 int zox_tst_bh_faces_before = -1, zox_tst_bh_faces_drawn = -1, zox_tst_bh_faces_healed = -1;
 int3 zox_tst_bh_face_block;
+
+// a fixture's solid block with a model of its own, as a realm's have
+static inline void zox_tst_solid_model(ecs* world, entity realm, entity meta) {
+    if (!zox_get_link(world, meta, ModelLink)) {
+        const entity model = spawn_model_lods_generated(world, realm, "fixture solid", block_graph_bricks,
+            color_white, block_depth, 666);
+        zox_setv(model, SecondaryColor, color_gray);
+        zox_link(world, meta, ModelLink, model);
+    }
+}
 
 static inline void zox_tst_bh_face_seen(ecs* world, entity terrain, const zox_tst_mesh_face* face, void* data) {
     (void) world;
@@ -151,12 +163,7 @@ byte zox_tst_block_health_ready(ecs* world) {
             const BlockLinks* blocks = zox_get(realm, BlockLinks);
             const entity meta = blocks->value[solid - 1];
             zox_setv(meta, BlockHealth, ((float2) { 3, 3 }));
-            if (!zox_get_link(world, meta, ModelLink)) {
-                const entity model = spawn_model_lods_generated(world, realm, "fixture solid", block_graph_bricks,
-                    color_white, block_depth, 666);
-                zox_setv(model, SecondaryColor, color_gray);
-                zox_link(world, meta, ModelLink, model);
-            }
+            zox_tst_solid_model(world, realm, meta);
             zox_tst_bh_chunk = zox_tst_chunk_at(world, (int3) { 0, 1, 0 });
             zox_tst_bh_position = (byte3) { 5, 6, 5 };
             a_VoxelNodeQueue(zox_getm(zox_tst_bh_chunk, VoxelNodeQueue),
@@ -176,9 +183,14 @@ byte zox_tst_block_health_ready(ecs* world) {
         const float scale = zox_getv(zox_tst_chunks_parent, BlockScale);
         const float3 center = local_block_position_to_real_position(zox_tst_bh_position, (int3) { 0, 1, 0 },
             terrain_depth, scale);
+        const entity user = zox_new(), player = zox_new();
+        zox_tst_bh_gamepad = zox_new();
+        zox_setv(player, DeviceMode, zox_device_mode_gamepad);
+        zox_link(world, player, GamepadLink, zox_tst_bh_gamepad);
+        zox_link(world, user, PlayerLink, player);
         BlockDamageQueue* queue = zox_getm(zox_tst_bh_chunk, BlockDamageQueue);
         a_BlockDamageQueue(queue, (BlockDamageUpdate) { .position = zox_tst_bh_position, .damage = 0.5f * least,
-            .hit = float3_add(center, (float3) { 0, scale * 0.5f, 0 }), .normal = { 0, 1, 0 } });
+            .hit = float3_add(center, (float3) { 0, scale * 0.5f, 0 }), .normal = { 0, 1, 0 }, .user = user });
         zox_tst_bh_stage = 1;
         zox_tst_bh_frames = 0;
         return 0;
@@ -265,6 +277,8 @@ void zox_tst_block_health_check(ecs* world) {
     zox_tst_check(zox_tst_bh_stage >= 1, "the fixture block was never placed and hit");
     zox_tst_check(zox_tst_bh_stage >= 2, "no block health with a health, a regen (linked to it) and cracks");
     zox_tst_check(zox_tst_bh_realm_stats, "its health and regen aren't made from the realm's");
+    zox_tst_check(zox_has(zox_tst_bh_gamepad, Rumble) && zox_get(zox_tst_bh_gamepad, Rumble)->low == block_rumble_hit.low,
+        "its player's gamepad didn't shake");
     zox_tst_check(zox_tst_bh_health_hit < zox_tst_bh_health_max, "its health [%.2f] of [%.2f] after a hit",
         zox_tst_bh_health_hit, zox_tst_bh_health_max);
     zox_tst_check(zox_tst_bh_healed, "it never healed to full and went");

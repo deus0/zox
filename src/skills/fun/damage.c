@@ -81,6 +81,7 @@ byte damage_character(
 //  start there), zero normal for nowhere in particular
 void damage_terrain_block(
     ecs* world,
+    entity user,
     entity chunk,
     byte3 position,
     float damage,
@@ -94,7 +95,8 @@ void damage_terrain_block(
         .position = position,
         .damage = damage,
         .hit = hit,
-        .normal = normal
+        .normal = normal,
+        .user = user
     };
     BlockDamageQueue* damage_queue = zox_getm(chunk, BlockDamageQueue);
     a_BlockDamageQueue(damage_queue, update);

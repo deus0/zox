@@ -546,6 +546,15 @@ A realm's first three smashable blocks (`BlockSmash`) on a floor over its player
 cracks, the break, falling, lying, as `<seed>_<picture>.png`. Use it after a change to how blocks smash
 ([vodes.md](../modules/vodes.md#smashable-blocks)). About a minute, the game's `--smash-view`, drawn in software.
 
+## view_hits: solid blocks placed and hit
+
+```bash
+bash bsh/tool.sh view_hits --seed 7 --out out/seven    # out/hits and seed 1 unless told
+```
+
+A realm's first three solid blocks on the same floor: placed as a player's, fading in, hit twice, breaking, as
+`<seed>_<picture>.png` ([vodes.md](../modules/vodes.md#a-placed-block-fades-in)). The game's `--hit-view`.
+
 ## view_music: a realm's songs in the music editor
 
 ```bash

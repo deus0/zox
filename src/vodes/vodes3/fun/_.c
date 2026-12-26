@@ -1,3 +1,5 @@
 #include "lights.c"
+#include "stand_in.c"
 #include "block_health.c"
+#include "chips.c"
 #include "smash.c"

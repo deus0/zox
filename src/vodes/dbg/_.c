@@ -9,8 +9,8 @@ static void process_launch_vodes(iter* it) {
         if (!launch_argument(world, it->entities[i], zox_lookup(world, "vodes"), argv)) {
             continue;
         }
-        if (!strcmp(argv[1], "--smash-view")) {
-            SmashView view = { .time = 0 };
+        if (!strcmp(argv[1], "--smash-view") || !strcmp(argv[1], "--hit-view")) {
+            SmashView view = { .solid = argv[1][2] == 'h' };
             snprintf(view.out, sizeof(view.out), "%s", argv[2]);
             const entity e = zox_new();
             zox_set_ptr(e, SmashView, view);
@@ -37,7 +37,7 @@ void zox_debug_vodes(ecs* world) {
         zoxp_dbg_end,
         [out] vodes.BlockShot
     );
-    static const char* launch_args[] = { "--smash-view", "--block-shot" };
-    spawn_launch_args(world, zox_lookup(world, "vodes"), launch_args, 2);
+    static const char* launch_args[] = { "--smash-view", "--hit-view", "--block-shot" };
+    spawn_launch_args(world, zox_lookup(world, "vodes"), launch_args, 3);
     zox_on_add(process_launch_vodes, [none] args.ArgInvoke);
 }

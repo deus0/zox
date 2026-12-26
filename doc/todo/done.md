@@ -7,6 +7,8 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 ## 2026-12-27
 - 2026-12-27 [musics] a realm generated again has one set of instruments, not another beside the old (tst music_realm_restart)
 - 2026-12-27 [editor] the hud no longer shows faintly through the editor's windows: their fill was a little see through
+- 2026-12-27 [blocks] a solid block you place fades in, its chunk leaves it out till it has ([how](../modules/vodes.md#a-placed-block-fades-in), tst block_placed)
+- 2026-12-27 [blocks] hitting a block throws chips of its own colour, more as it breaks, and shakes your gamepad (tst block_chips)
 - 2026-12-27 [inputs] a gamepad vibrates: as you are hit, as you hit someone, as you land; a Vibration setting under Inputs ([inputs.md](../modules/inputs.md), tst player_rumble, sdl_gamepad_plug)
 - 2026-12-27 [lint] lint_style fails on a new test that waits for seconds or frames, not for the thing itself; what is there today is counted (bsh/lint/style.txt)
 - 2026-12-27 [inputs] a gamepad plugged in after the start works: only sdl's joysticks were started, never its gamepads, so nothing said one was plugged in. On the menus it's the first player's as in a game (tst sdl_gamepad_plug, split_join)

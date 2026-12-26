@@ -8,11 +8,12 @@ entity spawn_prefab_block_health(ecs* world) {
     return e;
 }
 
-// a damaged block's cracks: a vox (prefab_vox, drawn by itself) cloned from its block's model (spawn_block_vox), its
-//  voxels cracking frame by frame (models: vox_crack_system), drawn in its voxel's place
-entity spawn_prefab_block_crack(ecs* world, entity prefab) {
+// a vox standing in for a block: cloned from its block's model (prefab_vox, drawn by itself, spawn_block_stand_in), drawn in
+//  its voxel's place, lit as the terrain lights that block's faces
+entity spawn_prefab_block_stand_in(ecs* world, entity prefab) {
     zox_prefab_child(prefab);
-    zox_prefab_name("block_crack");
+    zox_prefab_name("block_stand_in");
+    zox_add(e, BlockStandIn);
     zox_add(e, VoxMesh);
     // a hair bigger than its block: the frame or two both draw it as they hand over (sys/block_crack.c), no z fighting
     zox_setv(e, Scale1, 1.004f);
@@ -20,6 +21,13 @@ entity spawn_prefab_block_crack(ecs* world, entity prefab) {
     zox_setv(e, BlockIndex, 0);
     zox_setv(e, VoxelLocalPosition, byte3_zero);
     zox_setv(e, BlockBrightness, 0);
+    return e;
+}
+
+// a damaged block's cracks: its voxels cracking frame by frame (models: vox_crack_system)
+entity spawn_prefab_block_crack(ecs* world, entity prefab) {
+    zox_prefab_child(prefab);
+    zox_prefab_name("block_crack");
     zox_setv(e, VoxCracks, 0);
     zox_setv(e, ModelFrame, 255);   // nothing shown yet
     zox_setv(e, ModelFrameTarget, 0);
@@ -28,6 +36,16 @@ entity spawn_prefab_block_crack(ecs* world, entity prefab) {
     zox_setv(e, Seed, 0);
     zox_setv(e, BlockCrumble, 0);
     zox_setv(e, AnimationStart, 0);
+    return e;
+}
+
+// a block a player placed, fading in: its voxel is its own from the start (VoxelDrawn), its chunk's once it's in
+//  (sys/block_placed.c)
+entity spawn_prefab_block_placed(ecs* world, entity prefab) {
+    zox_prefab_child(prefab);
+    zox_prefab_name("block_placed");
+    zox_add(e, VoxelDrawn);
+    zox_setv(e, MeshFade, 0);
     return e;
 }
 
@@ -114,7 +132,9 @@ entity spawn_prefab_smash_piece(ecs* world, entity prefab) {
 }
 
 entity prefab_block_health;
+entity prefab_block_stand_in;
 entity prefab_block_crack;
+entity prefab_block_placed;
 entity prefab_block_crack_textured;
 entity prefab_smash_gaps;
 entity prefab_smash_piece;
@@ -122,7 +142,9 @@ entity prefab_block_fire;
 
 void zox_prefabs_vodes3(ecs* world) {
     prefab_block_health = spawn_prefab_block_health(world);
-    prefab_block_crack = spawn_prefab_block_crack(world, prefab_vox);
+    prefab_block_stand_in = spawn_prefab_block_stand_in(world, prefab_vox);
+    prefab_block_crack = spawn_prefab_block_crack(world, prefab_block_stand_in);
+    prefab_block_placed = spawn_prefab_block_placed(world, prefab_block_stand_in);
     prefab_block_crack_textured = spawn_prefab_block_crack_textured(world, prefab_cube_textured);
     prefab_smash_gaps = spawn_prefab_smash_gaps(world, prefab_block_crack);
     prefab_smash_piece = spawn_prefab_smash_piece(world, prefab_vox);

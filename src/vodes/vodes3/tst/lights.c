@@ -317,6 +317,12 @@ void zox_tsts_vodes3(ecs* world) {
     zox_tst_set_args("smash_chips", "--window 128x128");
     zox_tst_set_setup("smash_chips", NULL, 1);
     zox_tst_set_app("smash_chips");
+    zox_tst_add("block_chips", zox_tst_maths_ready, zox_tst_block_chips_check, 60);
+    zox_tst_set_args("block_chips", "--window 128x128");
+    zox_tst_set_setup("block_chips", NULL, 1);
+    zox_tst_set_app("block_chips");
+    zox_tst_add("block_placed", zox_tst_block_placed_ready, zox_tst_block_placed_check, 60);
+    zox_tst_set_setup("block_placed", NULL, 1);
 #endif
     zox_tst_add("block_vox_light_sampling", zox_tst_bvl_sampling_ready, zox_tst_bvl_sampling_check, 30);
     zox_tsts_world_block(world);
@@ -326,7 +332,7 @@ void zox_tsts_vodes3(ecs* world) {
     zox_tsts_grass_reload();
     zox_tst_add("block_res", zox_tst_block_res_ready, zox_tst_block_res_check, 30);
     zox_tst_set_setup("block_res", NULL, 1);
-    static const char* app_tests[] = { "block_crack_textured", "block_health", "block_vox_lights", "grass_reload", "block_res" };
+    static const char* app_tests[] = { "block_crack_textured", "block_health", "block_placed", "block_res", "block_vox_lights", "grass_reload" };
     for (uint i = 0; i < sizeof(app_tests) / sizeof(*app_tests); i++) {
         zox_tst_set_app(app_tests[i]);
     }

@@ -91,15 +91,11 @@ static inline void block_cracks_new(VoxCracks* cracks, int length, float3 local,
 entity spawn_block_crack(ecs* world, entity block, entity meta, byte block_index, byte3 position, float3 center,
     float block_scale, float3 local, float3 normal, byte frame)
 {
-    const entity model = zox_get_link(world, meta, ModelLink);
-    if (!zox_valid(model) || !zox_has(model, VoxelNode) || !zox_has(model, NodeDepth)) {
-        return 0;   // no model of its own (water, a textured block): the chunk keeps drawing it
+    const entity e = spawn_block_stand_in(world, prefab_block_crack, meta, block_index, position, center, block_scale);
+    if (!e) {
+        return 0;
     }
-    const byte depth = zox_getv(model, NodeDepth);
-    // its voxels the block's size over its model's (the model has no scale of its own)
-    const float voxel_scale = block_scale / octree_size(depth);
-    const entity e = spawn_block_vox(world, prefab_block_crack, meta, model, block_index, depth, 0, position, center,
-        voxel_scale);
+    const byte depth = zox_getv(zox_get_link(world, meta, ModelLink), NodeDepth);
     zox_set_parent(world, e, block);
     const uint seed = get_int3_hash(byte3_to_int3(position)) ^ (uint) (center.x * 7 + center.z * 13);
     zox_setv(e, Seed, seed);
@@ -163,11 +159,8 @@ entity spawn_block_health(ecs* world, entity chunk, entity meta, byte block_inde
     const entity crack = spawn_block_crack(world, e, meta, block_index, position, center, block_scale, local, normal,
         frame);
     if (crack) {
-        // lit as the terrain lights its block's faces (colored3D_faces), relit as its chunk's lights change
-        //  (relight_block_voxes); it draws the voxel once it's meshed and showing (block_crack_shown_system)
-        zox_link(world, crack, MaterialLink, material_colored3D_faces);
-        const FaceLights lights = block_crack_face_lights(world, chunk, position, center, block_scale);
-        zox_set_data(crack, FaceLights, lights);
+        // it draws the voxel once it's meshed and showing (block_crack_shown_system)
+        light_block_stand_in(world, crack, chunk, position, center, block_scale);
     }
     return e;
 }
@@ -208,8 +201,7 @@ void remove_block_health(ecs* world, entity block) {
     const entity crack = block_health_crack(world, block);
     if (zox_has(block, VoxelDrawn) && zox_valid(crack) && zox_has(crack, VoxCracks)) {
         zox_set_parent(world, crack, chunk);
-        zox_set(crack, Busy, { 1 });
-        zox_set(crack, DestroyInTime, { 3 });   // if the chunk never meshes (it's gone)
+        hand_back_block_stand_in(world, crack);
     }
     spinlock* write_lock = zox_octree_lock(world, chunk);
     zox_octree_lock_begin(write_lock);

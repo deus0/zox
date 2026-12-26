@@ -160,6 +160,8 @@ From playing the game: confirm, reproduce in a test, then fix. Fixed ones go to 
 - [realms] a realm generated again (the editor, tests) makes its stats a second time beside the old ones (skills and items not checked),
   its sun, biomes and instruments don't: clear or keep them the same way (tst realm_restart, 2026-12-22). Only a test
   does it: the game and the editor delete a realm and make a new one, so it can wait
+- [blocks] a glowing block placed fades in dimmer than it ends, and cracked it is as dim: the vox standing in for it (`BlockStandIn`) has no glow in
+  its colours (2026-12-27, tool view_hits)
 - [towns] the aesthetic_town tool (readme shots, bsh/tools/view_town.sh) stalls loading at "near loaded 38/153" (far 16,
   vertical 8, seeds 375758414 and 666); the same on 90790d94a, so from earlier work (found 2026-12-22)
 

@@ -133,7 +133,7 @@ byte zox_tst_block_break_damage_ready(ecs* world) {
         const int side = octree_size(terrain_depth);
         zox_tst_bbd_chunk = zox_tst_bb_chunk[0];
         zox_tst_bbd_position = (byte3) { side / 2, side / 2, side / 2 };
-        damage_terrain_block(world, zox_tst_bbd_chunk, zox_tst_bbd_position, 0.5f, float3_zero, float3_zero);
+        damage_terrain_block(world, 0, zox_tst_bbd_chunk, zox_tst_bbd_position, 0.5f, float3_zero, float3_zero);
         zox_tst_bbd_stage = 1;
         return 0;
     }
@@ -148,7 +148,7 @@ byte zox_tst_block_break_damage_ready(ecs* world) {
         zox_tst_bbd_health = health;
         zox_tst_bbd_value = zox_getv(health, StatValue);
         zox_tst_bbd_max = zox_getv(health, StatValueMax);
-        damage_terrain_block(world, zox_tst_bbd_chunk, zox_tst_bbd_position, zox_tst_bbd_value, float3_zero, float3_zero);
+        damage_terrain_block(world, 0, zox_tst_bbd_chunk, zox_tst_bbd_position, zox_tst_bbd_value, float3_zero, float3_zero);
         zox_tst_bbd_stage = 2;
         return 0;
     }
@@ -229,7 +229,7 @@ byte zox_tst_block_break_dispatch_ready(ecs* world) {
         zox_tst_bbm_before[zox_tst_bbm_trial] = zox_tst_bb_faces_at(world, zox_tst_bbm_neighbor, zox_tst_bbm_target);
         zox_tst_bbm_owned_before[zox_tst_bbm_trial] = zox_tst_bb_faces_at(world, zox_tst_bbm_chunk, zox_tst_bbm_target);
         zox_tst_bbm_awaiting = zox_chunks3_gpu_meshing;
-        damage_terrain_block(world, zox_tst_bbm_chunk, zox_tst_bbm_position, 100, float3_zero, float3_zero);
+        damage_terrain_block(world, 0, zox_tst_bbm_chunk, zox_tst_bbm_position, 100, float3_zero, float3_zero);
         zox_tst_bbm_stage = 1;
         return 0;
     }
@@ -332,7 +332,7 @@ byte zox_tst_block_break_streaming_ready(ecs* world) {
         zox_tst_bbs_target = zox_tst_bb_target(world, zox_tst_bbs_chunk, zox_tst_bbs_position);
         zox_tst_bbs_awaiting = zox_chunks3_gpu_meshing;
         zox_tst_bbs_returned = 0;
-        damage_terrain_block(world, zox_tst_bbs_chunk, zox_tst_bbs_position, 100, float3_zero, float3_zero);
+        damage_terrain_block(world, 0, zox_tst_bbs_chunk, zox_tst_bbs_position, 100, float3_zero, float3_zero);
         zox_tst_bb_unload(world, zox_tst_bbs_neighbor_index);
         if (zox_tst_bbs_trial == 2) {
             zox_tst_bbs_return(world);

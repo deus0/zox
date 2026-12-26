@@ -155,7 +155,7 @@ static byte block_break_ready(ecs* world) {
             }
             visible_breaks += before > 0;
         }
-        damage_terrain_block(world, break_chunk, break_pos, 0.25f, float3_zero, float3_zero);
+        damage_terrain_block(world, 0, break_chunk, break_pos, 0.25f, float3_zero, float3_zero);
         break_stage = 1;
         break_frames = 0;
         return 0;
@@ -172,7 +172,7 @@ static byte block_break_ready(ecs* world) {
             return 1;
         }
         awaiting_first_dispatch = moving_break_test;
-        damage_terrain_block(world, break_chunk, break_pos, zox_getv(health, StatValue), float3_zero, float3_zero);
+        damage_terrain_block(world, 0, break_chunk, break_pos, zox_getv(health, StatValue), float3_zero, float3_zero);
         if (moving_break_test) {
             const float width = side * zox_getv(terrain, BlockScale);
             zox_setv(break_streamer, Position3D, ((float3){break_trial % 2 ? 0 : width, 0, 0}));

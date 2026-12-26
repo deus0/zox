@@ -1,6 +1,8 @@
 #include "block_health.c"
 #include "block_smash.c"
 #include "smash_chips.c"
+#include "block_chips.c"
+#include "block_placed.c"
 #include "reload.c"
 #include "block_res.c"
 #include "world_block.c"

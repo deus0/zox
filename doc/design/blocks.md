@@ -95,10 +95,14 @@
   cell kept, the rules checked again at the hit)
 * The preview shows exactly where it would go, its size and turn, only where it would go in (the same rules as
   the place, never its own)
+## Hitting
+* A hit knocks a few bits off an ordinary block where it lands, in its own colours and as lit as it is; breaking throws many more
+* A player's gamepad gives a tap as they hit one and a thump as it breaks
+
 ## Appearing and leaving
 * No pop: what streams fades in and out over a short time, dithered, never a hole: terrain chunks (streamed in, a
   finer or coarser lod shown over the old one fading out), vox blocks (spawned) and npcs (streamed in, and out before
   they're removed); nothing else fades
-* Placed blocks fade in too (later: particles with a block's animations)
+* Placed blocks fade in too, solid ones with their faces round them there all along (later: particles with a block's animations)
 * Vox blocks fade out as they stream out; loaded again while fading, they fade back in from where they were. Their
   chunk deleted outright (a teleport) deletes them at once

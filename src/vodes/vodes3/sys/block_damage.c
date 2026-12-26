@@ -157,6 +157,17 @@ void block_damage_queue_system(iter* it) {
             if (did_destroy_block && !smashes) {     // a smashable one's as it falls apart
                 spawn_sound_effect_at(world, sound_effect_block_break, positionf);
             }
+            if (zox_valid(update.user)) {
+                rumble_player(world, zox_get_link(world, update.user, PlayerLink), did_destroy_block ? block_rumble_break : block_rumble_hit);
+            }
+            // chips of it, off where it's hit, or all of it as it breaks
+            if (!smashes) {
+                const byte nowhere = float3_equals(update.normal, float3_zero);
+                const uint chips_seed = (uint) zox_rand();
+                spawn_block_chips(world, chunk, meta, position, did_destroy_block || nowhere ? positionf : update.hit,
+                    update.normal, did_destroy_block || nowhere ? terrain_block_scale * 0.5f : 0, terrain_block_scale,
+                    did_destroy_block ? block_chips_break : block_chips_hit, chips_seed);
+            }
             // hit block popup
             // float3 positionf = raycast->positionf;
             float range_xz = terrain_block_scale / 4.0f;

@@ -135,6 +135,7 @@ static inline void vox_render_meshes(iter* it, byte see_through) {
             }
             if (faces) {
                 colored3D_faces_set(faces, zox_get(e, FaceLights), matrix->value);
+                zox_gpu_float(faces->fade, mesh_fade_of(world, e));
             }
             zox_gpu_bind_buffer_element(mesh->value.x);
             if (zox_has(e, GpuMesh)) {

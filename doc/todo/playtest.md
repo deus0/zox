@@ -57,7 +57,6 @@ Pals (the rest of these and the portals' are done, 2026-12-25)
 		- blacksmith
 		- potions shop? nameidk
 	- place structures better based on town sizes
-- placed blocks should fade in like others
 - crates need more 3D feeling if theyre minivoxes la
 - particles on smashed blocks need to be right size, atm theyre too small, need to be tested
 	- vox particle spawner needs testing to make sure it lines up with what it pops from
