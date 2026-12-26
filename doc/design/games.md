@@ -28,13 +28,15 @@ tile is and where the land goes is the game's.
 ## zoxel's main menu
 
 Behind the title and menus is a small realm of its own ([gam/zoxel/menu](../../gam/zoxel/menu)): four dungeon halls
-joined in a square, lamps low in their walls, dark between them. Someone walks round it and the menu is seen by their
+joined in a square, lamps low in their walls and torches over them, dark between. Someone walks round it and the menu is seen by their
 eyes. Other games keep their own menus.
 
 - **Its shape is a function** (`fun/`): what block a place is, the walk's eight places (each corner cut across, so a turn
   is taken walking). 2 x 2 x 2 chunks under a chunk parent, no terrain: nothing streams.
-- **It asks for three steps**: its theme, its blocks (the three dungeon blocks and the glow stone) and its halls. It never
+- **It asks for three steps**: its theme, its blocks (the three dungeon blocks, the glow stone and the torch) and its halls. It never
   adds core `Generating`, which would start every module's.
+- **Its [torches](../features/torches.md)** lean from both walls between the lamps, over eye height (`menu_torch_wall`). They're
+  block voxes as in a game: its chunks have `CanVodes`, all a chunk needs for them to spawn and be lit, terrain or not.
 - **Nothing is saved**: it has no `FolderPath`, its chunks and walker are no Savers, and it's not the game's realm
   (`RealmLink`), so it's in no list of games.
 - **The walker** is a character with a plain model on `ai`'s route (`RouteNext`), moved by the same forces as any npc. It

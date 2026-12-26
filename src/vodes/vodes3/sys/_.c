@@ -85,7 +85,6 @@ void zox_systems_vodes3(ecs* world) {
         [in] transforms3.Position3D,
         [in] chunks3.ChunkPosition,
         [out] chunks3.VoxelNode,
-        [none] voxel_terrains.TerrainChunk,
         [none] vodes.CanVodes,
     );
     zox_system_1(
@@ -101,7 +100,6 @@ void zox_systems_vodes3(ecs* world) {
         block_vox_lights_system,
         zoxp_update,
         [in] chunks3.ChunkNeighbors,
-        [none] voxel_terrains.TerrainChunk,
         [none] lights3.LightOctreeUpdate,
     );
     // smashable blocks (sys/smash.c)

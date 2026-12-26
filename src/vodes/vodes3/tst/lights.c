@@ -170,7 +170,6 @@ byte zox_tst_block_vox_lights_ready(ecs* world) {
             return 1;
         }
         zox_tst_bvl_chunk = zox_tst_chunk_at(world, (int3) { 0, 1, 0 });
-        zox_add(zox_tst_bvl_chunk, TerrainChunk);
         zox_add(zox_tst_bvl_chunk, CanVodes);
         VoxelNodeQueue* queue = zox_getm(zox_tst_bvl_chunk, VoxelNodeQueue);
         for (byte x = 2; x <= 8; x++) for (byte z = 2; z <= 8; z++) {
