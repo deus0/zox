@@ -12,6 +12,5 @@ void loose_body_add(ecs* world, entity e, float3 at, float3 half, float mass) {
     zox_setv(e, GroundNormal, float3_zero);
     zox_setv(e, Mass, mass);
     zox_add(e, Frictioned);
-    zox_add(e, LooseNear3D);
     zox_add(e, Loose3D);
 }

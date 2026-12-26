@@ -26,8 +26,7 @@ Each its own state over the base movement, which stays as it is without them.
 - **More to do with rocks**: throwing, stacking, rolling downhill
 
 - **Land in chunks**: the smooth terrain is one mesh and one grid of heights. In chunks, as voxel land is, bodies would be kept by the chunk
-  they're in, so each looks for neighbours in its own and those beside it, not among all of the island's (`loose_near_system` asks
-  everyone now); far chunks could rest and draw simpler, and the island grow
+  they're in; far chunks could rest and draw simpler, and the island grow
   back from 256m to 512 (a quarter of the land since 2026-12-27, so it can be full of trees and rocks)
 
 ## The land

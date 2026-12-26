@@ -1,48 +1,73 @@
-// Each loose body looks for who's near it, across threads: its own list alone is written (LooseNear3D). What they do to each
-//  other is worked out after, all together (sys/loose.c), from those pairs alone
+// Who is near whom: every body's reach laid along the axis they're spread most on and swept, so only those side by side there
+//  are looked at. Worked out again each frame, for the frame alone (sys/loose.c)
 //  - near: their boxes' spheres would touch this frame as they go, and a little more, for what pushes them in it
 #define loose_near_more 0.25f       // metres
 
-void loose_near_system(iter* it) {
-    zox_sys_on_begin();
-    zox_sys_world();
-    zox_sys_query();
-    zox_sys_begin();
-    zox_sys_in(Position3D);
-    zox_sys_in(Bounds3D);
-    zox_sys_in(Velocity3D);
-    zox_sys_out(LooseNear3D);
-    const float dt = zox_delta_time > zox_physics_max_delta_time ? 0 : (float) zox_delta_time;
-    for (int i = 0; i < it->count; i++) {
-        zox_sys_e();
-        zox_sys_i(Position3D, position);
-        zox_sys_i(Bounds3D, half);
-        zox_sys_i(Velocity3D, velocity);
-        zox_sys_o(LooseNear3D, near_ones);
-        if (near_ones->length) {
-            resize_LooseNear3D(near_ones, 0);
-        }
-        const float radius = float3_length(half->value) + loose_near_more;
-        zox_sys_query_begin();
-        while (zox_sys_query_loop()) {
-            zox_sys_begin_2();
-            zox_sys_in_2(Position3D);
-            zox_sys_in_2(Bounds3D);
-            zox_sys_in_2(Velocity3D);
-            for (int j = 0; j < it2.count; j++) {
-                zox_sys_e_2();
-                zox_sys_i_2(Position3D, position2);
-                zox_sys_i_2(Bounds3D, half2);
-                zox_sys_i_2(Velocity3D, velocity2);
-                const float3 apart = float3_sub(position->value, position2->value);
-                const float goes = float3_length(float3_sub(velocity->value, velocity2->value)) * dt;
-                const float reach = radius + float3_length(half2->value) + goes;
-                if (e != e2 && float3_dot(apart, apart) < reach * reach) {
-                    add_to_LooseNear3D(near_ones, e2);
-                }
-            }
-        }
-        zox_sys_query_end();
+typedef struct {
+    entity e;
+    float3 at;
+    float reach;
+    int index;          // of its loose_body, once it's wanted
+    byte loose;
+    byte wanted;        // looked at: loose, by another, holding one, or to be told it's off one
+} loose_place;
+
+typedef struct { int a, b; } loose_pair;      // indexes: a before b if they're of a kind, else a stands and b is loose
+
+typedef struct { float low; int place; } loose_edge;    // where a place's reach begins along the axis
+
+static int loose_edge_order(const void* x, const void* y) {
+    const loose_edge* p = x;
+    const loose_edge* q = y;
+    return p->low != q->low ? (p->low > q->low) - (p->low < q->low) : p->place - q->place;
+}
+
+static int loose_pair_order(const void* x, const void* y) {
+    const loose_pair* p = x;
+    const loose_pair* q = y;
+    return p->a != q->a ? (p->a > q->a) - (p->a < q->a) : (p->b > q->b) - (p->b < q->b);
+}
+
+static byte loose_widest_axis(const loose_place* places, const int count) {
+    float3 low = places[0].at, high = low;
+    for (int i = 1; i < count; i++) {
+        low = float3_min(low, places[i].at);
+        high = float3_max(high, places[i].at);
     }
-    zox_sys_on_end();
-} zoxd_system(loose_near_system);
+    const float3 wide = float3_sub(high, low);
+    return wide.x >= wide.y ? (wide.x >= wide.z ? 0 : 2) : wide.y >= wide.z ? 1 : 2;
+}
+
+// pairs of places' indexes: how many there are
+static int loose_pairs_find(loose_place* places, const int count, loose_pair** pairs) {
+    if (count < 2) {
+        return 0;
+    }
+    const byte axis = loose_widest_axis(places, count);
+    int found = 0, held = 0;
+    loose_edge* edges = zox_malloc(count * sizeof(loose_edge));
+    for (int i = 0; i < count; i++) {
+        edges[i] = (loose_edge) { float3_axis_value(places[i].at, axis) - places[i].reach, i };
+    }
+    qsort(edges, count, sizeof(loose_edge), loose_edge_order);
+    for (int i = 0; i < count; i++) {
+        loose_place* a = &places[edges[i].place];
+        const float high = float3_axis_value(a->at, axis) + a->reach;
+        for (int j = i + 1; j < count && edges[j].low <= high; j++) {
+            loose_place* b = &places[edges[j].place];
+            const float3 apart = float3_sub(a->at, b->at);
+            const float reach = a->reach + b->reach;
+            if (float3_dot(apart, apart) >= reach * reach) {
+                continue;
+            }
+            if (found == held) {
+                held = held ? held * 2 : 32;
+                *pairs = zox_realloc(*pairs, held * sizeof(loose_pair));
+            }
+            (*pairs)[found++] = (loose_pair) { edges[i].place, edges[j].place };
+            a->wanted = b->wanted = 1;
+        }
+    }
+    zox_free(edges);
+    return found;
+}

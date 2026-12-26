@@ -5,6 +5,7 @@ zoxc_byte(Collision);       // a flag for sides collided with
 zoxc_float3(CollisionDistance);
 zoxc_float(BasicCollider);
 zoxc_float(SphereRadius);
+// what a body does as it touches another, once a frame each: told on a worker (loose3), so it only marks what it saw
 zoxc_function(OverlapEvent, byte, ecs*, entity, entity);
 
 void zox_components_colliders3(ecs* world) {

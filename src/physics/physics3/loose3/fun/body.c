@@ -12,6 +12,7 @@ typedef struct {
     float3 spin;
     float3 shove;       // what the others gave it of those
     float3 twist;
+    float3 drive;       // how much of that is its own push, its walk, not its weight
     float3 turns;       // one over its inertia, each of its own axes: zero, it doesn't turn
     float3 up;
     float3 ground;      // the way out of what it lies on
@@ -22,6 +23,8 @@ typedef struct {
     float radius;
     float grip;         // its ground's
     byte loose;
+    byte player;
+    byte meets;         // others that stand: not dead or lying down
     byte grounded;
     byte touched;       // by another: if not, and it's still, there's nothing to work out
     byte on_loose;
@@ -47,6 +50,7 @@ static loose_body loose_body_get(ecs* world, entity e, byte loose) {
     b.step = physics3_body_step(world, e);
     b.spin_step = physics_step_new(zox_has(e, Frictioned) ? omega_dissipation3 : 0, dt);
     float3 push = zox_getv(e, Acceleration3D);
+    b.drive = float3_scale(push, b.step.g);
     if (zox_has(e, Gravity3D) && !zox_has(e, DisableGravity)) {
         const float3 gravity = zox_getv(e, Gravity3D);
         b.gravity = float3_length(gravity);
@@ -58,7 +62,11 @@ static loose_body loose_body_get(ecs* world, entity e, byte loose) {
     const float3 ground = zox_has(e, GroundNormal) ? zox_getv(e, GroundNormal) : float3_zero;
     b.ground = float3_length(ground) > 0.5f ? ground : b.up;
     b.velocity = float3_add(float3_scale(zox_getv(e, Velocity3D), b.step.keep), float3_scale(push, b.step.g));
-    if (loose) {
+    if (!loose) {
+        b.player = zox_has(e, PlayerCharacter);
+        b.meets = !zox_has(e, Dead) && !(zox_has(e, CollisionDisabled) && zox_getv(e, CollisionDisabled)) &&
+            float3_dot(float4_rotate_float3(b.rotation, float3_up), b.up) > 0.5f;
+    } else {
         b.stirred = float3_length(zox_getv(e, Acceleration3D)) > 0.01f;     // something pushes it besides its weight
         const float3 inertia = physics3_box_inertia(b.mass, half);
         b.turns = (float3) { 1 / inertia.x, 1 / inertia.y, 1 / inertia.z };

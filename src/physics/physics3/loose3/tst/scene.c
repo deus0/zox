@@ -76,7 +76,6 @@ void zox_tst_loose_land(ecs* world, entity e) {
 static void zox_tst_loose_run(ecs* world, const entity* boxes, int count, byte floor, double dt) {
     const double delta = zox_delta_time;
     zox_delta_time = dt;
-    zox_run(world, zox_id(loose_near_system));
     zox_run(world, zox_id(loose3_system));
     for (int i = 0; i < count; i++) {
         if (floor) {

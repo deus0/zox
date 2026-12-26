@@ -8,7 +8,6 @@ typedef struct { float crept, sunk, lies; } zox_tst_poly_boxes_measure;
 static zox_tst_poly_boxes_measure zox_tst_poly_boxes[zox_tst_poly_boxes_slopes];
 
 static void zox_tst_poly_boxes_frame(ecs* world, entity e) {
-    zox_run(world, zox_id(loose_near_system));
     zox_run(world, zox_id(loose3_system));
     Acceleration3D* a = zox_getm(e, Acceleration3D);
     a->value = float3_add(a->value, zox_default_gravity);

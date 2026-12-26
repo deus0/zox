@@ -1,10 +1,10 @@
 // tst: loose_frame, loose bodies through real frames: what one is given the other gives, once, from where they are that frame
 //  - 96 pairs of boxes in the air, all the same but where they are, one of each sent at the other: spread over every worker
 //    (zox_cores=<n> sets how many)
-//  - first one pair's frames are run by hand, a system at a time (who's near, the working out, their steps); then
-//    every pair, every real frame, is where that one was: a list, a place or a push of the frame before is seen there, as is
+//  - first one pair's frames are run by hand, a system at a time (the working out, their steps); then
+//    every pair, every real frame, is where that one was: a place or a push of the frame before is seen there, as is
 //    one taken twice or half written
-//  - the lists, the working out and the steps have a merge between each
+//  - the working out and the steps have a merge between them
 //  - every frame each pair's momentum is what it began with. They do hit, or it saw nothing
 //  - run: bash bsh/tst.sh loose_frame
 #define zox_tst_loose_frame_pairs 96
@@ -33,7 +33,6 @@ static void zox_tst_loose_frame_pair(ecs* world, int i) {
 static void zox_tst_loose_frame_by_hand(ecs* world) {
     zox_tst_loose_frame_pair(world, 0);
     for (int f = 0; f < zox_tst_loose_frame_frames; f++) {
-        zox_run(world, zox_id(loose_near_system));
         zox_run(world, zox_id(loose3_system));
         zox_run(world, zox_id(acceleration3_system));
         zox_run(world, zox_id(spin3_system));
@@ -76,7 +75,6 @@ static void zox_tst_loose_frame_check(ecs* world) {
     zox_log("[tst] [metric] loose_frame: momentum lost [%.6f], off the one by hand [%.6f], hit to [%.2f]", zox_tst_loose_frame_lost,
         zox_tst_loose_frame_apart, hit);
     zox_tst_check(zox_tst_merged_between(world, "loose3_system", "acceleration3_system"), "a body steps as it's pushed");
-    zox_tst_check(zox_tst_merged_between(world, "loose_near_system", "loose3_system"), "the lists are read as they're written");
     zox_tst_check(hit > 0.3f, "none hit, it goes [%.2f]", hit);
     zox_tst_check(zox_tst_loose_frame_lost < 0.0001f, "a pair lost [%.6f] of its momentum", zox_tst_loose_frame_lost);
     zox_tst_check(zox_tst_loose_frame_apart < 0.0005f, "a pair went [%.6f] off the one run by hand", zox_tst_loose_frame_apart);

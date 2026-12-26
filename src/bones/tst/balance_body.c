@@ -198,7 +198,6 @@ static void zox_tst_balance_run(ecs* world, int count, double dt) {
     }
     zox_run(world, zox_id(arm_control_system));
     if (zox_tst_balance_box_count) {
-        zox_run(world, zox_id(loose_near_system));
         zox_run(world, zox_id(loose3_system));
     }
     for (int i = 0; i < zox_tst_balance_box_count; i++) {

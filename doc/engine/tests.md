@@ -268,6 +268,8 @@ broad for every run: it goes through many cases to find where something breaks. 
 | `turn_about` | a vector turned about an axis, the angle back, a number wrapped | `float3_turn_about`, `float3_angle_about` and `float_wrap` agree | `bash bsh/tst.sh turn_about` |
 | `locomotion_shoved` | the same shoved, thrown up, limp, near to far and back, a foot on a step, one with no legs | the feet let go and held as they should, back on the ground under it after | `bash bsh/tst.sh locomotion_shoved` |
 | `maths_obb_touching` | turned boxes apart, touching and overlapping | the points they touch at, the way out and how far | `bash bsh/tst.sh maths_obb_touching --module maths` |
+| `crowd_apart` | two that stand in each other, one walked into, light and heavy, one dropped on a head, a dead one, 30 to 90 fps | apart softly, the light one further, then still; the dead one left be | `bash bsh/tst.sh crowd_apart --module physics` |
+| `crowd_way` | two walk at each other in a way one of them wide, 30 to 90 fps | both get past without shaking, a player never walked back | `bash bsh/tst.sh crowd_way --module physics` |
 | `loose_bodies` | loose boxes dropped, stacked, walked into, light to too heavy | they lie still, stay stacked, go by their mass, none inside another | `bash bsh/tst.sh loose_bodies --module physics` |
 | `loose_grips` | a loose box held, dragged and let go as it moves | the grip holds no harder than its strength, pulls back as much, keeps its speed let go | `bash bsh/tst.sh loose_grips --module physics` |
 | `handling_reach` | a bare body's hands to things at many heights and sides | they touch it, under half a second, not through it | `bash bsh/tst.sh handling_reach --module bones` |

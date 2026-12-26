@@ -80,7 +80,6 @@ static byte zox_tst_zeland_rocks_ready(ecs* world) {
         }
         if (f == 30) {
             const double from = get_time_ms();
-            zox_run(world, zox_id(loose_near_system));
             zox_run(world, zox_id(loose3_system));
             zox_tst_zeland_rocks_ms = get_time_ms() - from;
             zox_each_begin(Loose3D);

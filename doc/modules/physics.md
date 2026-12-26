@@ -133,7 +133,8 @@ Everything is in `zoxp_physics`, in this order:
 `src/physics/physics3/loose3`: a crate, anything pushed, stacked, held or dragged. `Loose3D` on a body with a `Mass`,
 `Bounds3D` and the usual motion; whoever stands (`Balanced`) pushes it and is pushed back by it.
 
-- Who is near whom is looked for across threads, each loose one its own list (`loose_near_system`, `LooseNear3D`).
+- Who is near whom is found first: all of them sorted along the axis they're spread most on, and only those side by side there
+  compared (`sys/near.c`), so it's no dearer for how many there are far off. An array for the frame alone, nothing is kept.
 - One system works out every contact and hold of those pairs together, once a frame, on one worker (`loose3_system`, `zoxp_contacts`),
   and hands the answer over as forces: nothing sets a speed or a place. It has a barrier before it, for it reads every push of
   the frame, and one after, for the bodies step on other workers. A hand or a hit is answered the frame it pushes.
@@ -146,7 +147,31 @@ Everything is in `zoxp_physics`, in this order:
 - The ground's friction holds a crate by its weight: heavy enough, a body can't shift it.
 - `loose_body_add` makes any entity one. On smooth land its box's corners rest on the ground and dry friction holds it on a slope
   (`poly_box_collision_system`); `GroundNormal` tells the step above which way that slope faces (tst `poly_boxes`).
-- Its cost: 0.5 microseconds a frame with none, 52 lying still, 545 pushed (release, 2026-12-26, `perf_loose`).
+- Its cost, `loose3_system`'s own microseconds a frame: 7 with none among 128 that stand, 79 lying still, 1400 pushed, 3300 to 3900
+  its slowest (release, 2026-12-27, `perf_loose`; comparing every two of them it was 1, 213 and 1508).
+
+### Those that stand
+
+Characters push each other in the same frame's working out (`fun/crowd.c`, how hard in `set/`). One with nobody near costs its place
+in that sort.
+
+- Each is upright and round, as wide as its box is on average: turning on the spot pushes nobody.
+- The push is the same both ways, so a heavy one shifts a light one. It's never harder than 10 m/s² on the lighter, about its
+  weight: soft for a headset, and two spawned in each other ease apart. What a walker is short of is lost under its feet.
+- Walked into, the push leans to the side they already slide by (each its right, dead ahead of each other), so they slip past.
+- In a way too narrow for that, both walking into each other, one gives way: it stops walking and the other
+  walks it out, where they slip past. A player never gives way, of two others the lighter does. Nothing is remembered of it.
+- One on another's head stands on it (`OnLoose3D`).
+- Left out: the dead, those lying down (over 60 degrees), `CollisionDisabled`, `NoClip`, the paused.
+- Who presses whom is told to those that listen, once a frame ([colliders](colliders.md#touches)).
+- Its cost, `loose3_system`'s own microseconds a frame on its one worker, average and slowest (release, 2026-12-27, `perf_crowd`).
+  Before they met it was 1, whatever they did:
+
+| | 100 | 300 |
+|-|-|-|
+| spread out, 3 metres apart | 6, 15 | 19, 25 |
+| a line, a metre apart | 48, 66 | 146, 273 |
+| a crowd, all walking to its middle | 415, 534 | 1443, 2148 |
 
 ## Terrain collision
 
@@ -312,6 +337,7 @@ A terrain chunk has a `GravityOctree` beside its voxels, as its `LightOctree`: w
 | `physics3_rotation` | spin, tilted spin, spin up, damped spin, unit length, tiny spin, rolling without slipping |
 | `physics3_gravity` | falling and terminal velocity with gravity along each axis both ways and off any axis |
 | `physics3_rolling_gravity` | rolling on walls and ceilings: up from gravity, the radius along it, no slip |
+| `crowd_apart` `crowd_way` | those that stand: come apart softly by their masses, still after, on a head, a dead one left be; two meeting in a way one wide get past |
 | `loose_bodies` `loose_grips` (manual) | loose boxes dropped, stacked, pushed by a body and too heavy to be; held, dragged, let go moving |
 | `terrain_collisions` | landing, 60 and 400 m/s falls, walls at 80-90 m/s, a ceiling at 40 m/s, seams, walking off an edge, buried spawns, jump height, a step a block tall stays a wall, sliding along a wall, a hole narrower than the body stays shut, one wider lets it through (`_up` `_x` `_z`: gravity turned) |
 | `terrain_ledges` | a body as big as a character (pushed as the controls push, jumping as a character) gets up a step into a gap 2 blocks tall, in its middle and off it, and into a flat gap off its middle (`_x`: gravity turned) |
@@ -343,7 +369,6 @@ khadas board: about 150ns a 2D body a frame, 470ns a 3D body (2026-11-12).
 
 - Rolling is exact at constant speed. A rolling body slowing under friction slips a little within a frame.
 - Spin about a changing axis (alpha not along omega) is very close, not exact.
-- Bodies against each other: loose ones answer each other and whoever stands ([Loose bodies](#loose-bodies)), characters
-  don't each other: only sphere overlap events (colliders, O(n²)).
+- Characters against each other are round, not their parts: a long one is too thin lengthwise and too wide across.
 - The third person camera's offset still takes up as +y.
 - Tumbling: collisions never make spin, so a cube can't tip, rock or roll over its edges (in doc/todo/next.md, Physics).

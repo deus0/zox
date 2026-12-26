@@ -7,9 +7,11 @@
  * +------------------------------------------------------+
  *
  *  - a Loose3D body (a crate) is a turned box with a Mass; whoever stands (Balanced) pushes it and it pushes back
+ *  - two that stand push each other apart, and slip past each other (fun/crowd.c)
  *  - Grips3D: a body's hands on loose ones, each a spring to a place, no stronger than it is (bones/handling)
  *  - all worked out together, once a frame, then handed over as forces (doc/modules/physics.md)
  */
+#include "set/_.c"
 #include "com/_.c"
 #include "fun/_.c"
 #include "ins/_.c"

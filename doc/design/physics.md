@@ -34,6 +34,12 @@
 - all from generation: bodies are procedural (parts, their voxels, their bones), so each part's collider, mass and
   joint (its type, axis and limits) come from what generated it, with no hand made physics per body
 
+## Characters together
+
+- characters don't stand in or walk through each other: they shoulder past, the heavier shifts the lighter
+- pushes between them are soft: nobody is flung, and a player's view isn't jerked
+- a doorway never jams: one steps back out for the other, and never the player
+
 ## Later
 
 - per voxel contacts for tipping and rolling (a dropped item lands on a face, a cube rolls)

@@ -82,8 +82,8 @@ Characters, bodies, physics, combat: features to do, by module. The near queue i
 	  block. A model's material holds it, so its trees, bodies and items all answer the same way
 	- [ ] skeletons collide by their voxels: a bone's part of the model against the terrain and other bodies, turned with the bone.
 	  Trees first (a trunk leaned on, a branch stood on), then people and doors. Today a bone has a box (`collision_parts`)
-	- [ ] characters collide with each other, today they pass through. Their boxes swept first for who may touch and when, then
-	  the voxels inside where the boxes meet
+	- [ ] characters collide with each other by the voxels inside where their boxes meet: they do as upright round shapes
+	  ([how](../modules/physics.md#those-that-stand)), too thin along a long body and too wide across it
 - Faster flying (check the fly perf tests after: they fly at a set speed)
 - Dust particles: jumping, landing, and little puffs walking on dirt
 - Raycasts against a character's rotated voxels, as grass does, keeping the bounds as a sweep pass first

@@ -36,12 +36,7 @@ void sphere_collide_system(iter* it) {
                 float distance = float3_distance(position->value, position2->value);
                 byte overlaps = (distance <= radius->value + radius2->value);
                 if (overlaps) {
-                    if (zox_has(e, OverlapEvent)) {
-                        const OverlapEvent* oevent = zox_get(e, OverlapEvent);
-                        if (oevent->value) {
-                            (*oevent->value)(world, e, e2);
-                        }
-                    }
+                    overlap_tell(world, e, e2);
                     if (dbg_log) {
                         zox_log("Entity [%s] has Overlapped with [%s]",
                             zox_getn(e),

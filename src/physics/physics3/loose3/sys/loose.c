@@ -1,23 +1,20 @@
-// The loose bodies' frame, all of them together: who touches whom, what's held, then a few passes over it all till no two
-//  move into each other and every hand has its hold
+// The frame of the loose bodies and of those that stand by something, all of them together: who touches whom, what's held, then a
+//  few passes over it all till no two move into each other and every hand has its hold
 //  - what comes out is forces (Acceleration3D, Alpha3D), each push given back; their own steps move them (sys/acceleration.c)
-//  - no loose ones, nothing is looked at; one that nobody touches lies as its terrain has it
+//  - one that stands with nobody near is no more than a place here (sys/near.c); a loose one that nobody touches lies as its terrain has it
+//  - who pushes whom is told once a frame (overlap_tell)
 #define loose_passes 40             // at most: a few boxes settle in ten or so
 #define loose_settled 0.001f        // metres a second: a pass that changes none more is the last
 
-typedef struct { int a, b; } loose_pair;      // indexes: b loose, a loose before it or one that stands
 typedef struct {
     loose_body* bodies;
+    loose_place* places;
     loose_pair* pairs;
-    int pair_count, pairs_held;
+    int place_count, pair_count;
     loose_contact* contacts;
     loose_hold* holds;
     int count, loose, contact_count, contacts_held, hold_count, holds_held;
 } loose_frame;
-
-static byte loose_paused(ecs* world, entity e) {
-    return zox_has(e, ClockDelta) && zox_getv(e, ClockDelta) <= 0;
-}
 
 static loose_contact* loose_contact_next(loose_frame* f) {
     if (f->contact_count == f->contacts_held) {
@@ -27,44 +24,13 @@ static loose_contact* loose_contact_next(loose_frame* f) {
     return &f->contacts[f->contact_count];
 }
 
-static int loose_index_of(const loose_frame* f, entity e, int count) {
-    for (int i = 0; i < count; i++) {
+static int loose_index(const loose_frame* f, entity e) {
+    for (int i = 0; i < f->loose; i++) {
         if (f->bodies[i].e == e) {
             return i;
         }
     }
     return -1;
-}
-
-static int loose_index(const loose_frame* f, entity e) {
-    return loose_index_of(f, e, f->loose);
-}
-
-static int loose_pair_order(const void* x, const void* y) {
-    const loose_pair* p = x;
-    const loose_pair* q = y;
-    return p->a != q->a ? (p->a > q->a) - (p->a < q->a) : (p->b > q->b) - (p->b < q->b);
-}
-
-// who may touch whom, from what each loose one found near it (sys/near.c), always in the same order
-static void loose_pairs_add(ecs* world, loose_frame* f) {
-    for (int b = 0; b < f->loose; b++) {
-        const LooseNear3D* near_ones = zox_get(f->bodies[b].e, LooseNear3D);
-        for (int i = 0; near_ones && i < near_ones->length; i++) {
-            const int a = loose_index_of(f, near_ones->value[i], f->count);
-            if (a < 0 || (a < f->loose && a > b)) {
-                continue;       // paused, or the other has it
-            }
-            if (f->pair_count == f->pairs_held) {
-                f->pairs_held = f->pairs_held ? f->pairs_held * 2 : 32;
-                f->pairs = zox_realloc(f->pairs, f->pairs_held * sizeof(loose_pair));
-            }
-            f->pairs[f->pair_count++] = (loose_pair) { a, b };
-        }
-    }
-    if (f->pair_count > 1) {
-        qsort(f->pairs, f->pair_count, sizeof(loose_pair), loose_pair_order);
-    }
 }
 
 // what one that stands holds
@@ -104,14 +70,21 @@ static void loose_contacts_add(loose_frame* f, float dt) {
     for (int i = 0; i < f->pair_count; i++) {
         const int a = f->pairs[i].a, b = f->pairs[i].b;
         loose_contact* c = loose_contact_next(f);
-        if (!loose_contact_find(&f->bodies[a], &f->bodies[b], dt, c) || (a >= f->loose && loose_held_by(f, a, b))) {
+        const byte stand = b >= f->loose;
+        if (stand ? !loose_crowd_find(&f->bodies[a], &f->bodies[b], dt, c) :
+            !loose_contact_find(&f->bodies[a], &f->bodies[b], dt, c) || (a >= f->loose && loose_held_by(f, a, b)))
+        {
             continue;
         }
         c->a = a;
         c->b = b;
         f->bodies[a].touched = f->bodies[b].touched = 1;
+        if (stand) {
+            loose_crowd_way(c, f->bodies, dt);
+        }
         const float up = float3_dot(c->normal, f->bodies[a].up);
         f->bodies[a].on_loose |= up > 0.7f;
+        f->bodies[b].on_loose |= stand && up < -0.7f;
         f->bodies[a].rests |= up > 0.7f;
         f->bodies[b].rests |= up < -0.7f;
         f->bodies[a].stirred |= a >= f->loose;
@@ -158,7 +131,11 @@ static void loose_solve(loose_frame* f, float dt) {
         }
     }
     for (int i = 0; i < f->contact_count; i++) {
-        loose_contact_stop(&f->contacts[i], f->bodies);
+        if (f->contacts[i].b >= f->loose) {
+            loose_crowd_stop(&f->contacts[i], f->bodies);
+        } else {
+            loose_contact_stop(&f->contacts[i], f->bodies);
+        }
     }
     for (int i = 0; i < f->hold_count; i++) {
         loose_hold_stop(&f->holds[i], f->bodies, dt);
@@ -173,24 +150,88 @@ static void loose_solve(loose_frame* f, float dt) {
     }
 }
 
-// those of a kind, a table at a time: the loose ones first, their indexes are what holds look for
-static void loose_gather(ecs* world, iter* it, loose_frame* f, byte loose) {
+// whoever pushes or is pushed by another hears of it
+static void loose_tell(ecs* world, const loose_frame* f) {
+    for (int i = 0; i < f->contact_count; i++) {
+        const loose_contact* c = &f->contacts[i];
+        float pressed = 0;
+        for (int k = 0; k < c->count; k++) {
+            pressed += c->pressed[k];
+        }
+        if (c->b >= 0 && pressed > 0) {
+            overlap_tell(world, f->bodies[c->a].e, f->bodies[c->b].e);
+            overlap_tell(world, f->bodies[c->b].e, f->bodies[c->a].e);
+        }
+    }
+}
+
+// where they all are, in the order the query has them. The paused aren't there
+static void loose_places_add(iter* it, loose_frame* f, const float dt) {
+    zox_sys_world();
     zox_sys_query();
-    int room = f->count;
+    int room = 0;
     zox_sys_query_begin();
     while (zox_sys_query_loop()) {
-        if (!it2.count || zox_has(it2.entities[0], Loose3D) != loose) {
-            continue;
-        }
+        zox_sys_begin_2();
+        zox_sys_in_2(Position3D);
+        zox_sys_in_2(Bounds3D);
+        zox_sys_in_2(Velocity3D);
+        zox_sys_in_2(ClockDelta);
+        zox_sys_in_2(Grips3D);
+        zox_sys_in_2(OnLoose3D);
+        const byte loose = it2.count && zox_has(it2.entities[0], Loose3D);
         room += it2.count;
-        f->bodies = zox_realloc(f->bodies, room * sizeof(loose_body));
+        f->places = zox_realloc(f->places, room * sizeof(loose_place));
         for (int j = 0; j < it2.count; j++) {
-            if (!loose_paused(world, it2.entities[j])) {
-                f->bodies[f->count++] = loose_body_get(world, it2.entities[j], loose);
+            zox_sys_e_2();
+            if (ClockDeltas_2 && ClockDeltas_2[j].value <= 0) {
+                continue;
             }
+            zox_sys_i_2(Position3D, position);
+            zox_sys_i_2(Bounds3D, half);
+            zox_sys_i_2(Velocity3D, velocity);
+            f->places[f->place_count++] = (loose_place) {
+                .e = e2,
+                .at = position->value,
+                .reach = float3_length(half->value) + float3_length(velocity->value) * dt + loose_near_more * 0.5f,
+                .loose = loose,
+                .wanted = loose || (Grips3Ds_2 && Grips3Ds_2[j].length) || (OnLoose3Ds_2 && OnLoose3Ds_2[j].value)
+            };
         }
     }
     zox_sys_query_end();
+}
+
+// the bodies of who's wanted, the loose ones first, and their pairs by those, always in the same order
+static void loose_bodies_add(ecs* world, loose_frame* f) {
+    int count = 0;
+    for (int i = 0; i < f->place_count; i++) {
+        count += f->places[i].wanted;
+    }
+    if (!count) {
+        return;
+    }
+    f->bodies = zox_malloc(count * sizeof(loose_body));
+    for (byte stands = 0; stands < 2; stands++) {
+        for (int i = 0; i < f->place_count; i++) {
+            loose_place* place = &f->places[i];
+            if (place->wanted && place->loose != stands) {
+                place->index = f->count;
+                f->bodies[f->count++] = loose_body_get(world, place->e, !stands);
+            }
+        }
+        f->loose = stands ? f->loose : f->count;
+    }
+    for (int i = 0; i < f->pair_count; i++) {
+        loose_pair* pair = &f->pairs[i];
+        const loose_place* a = &f->places[pair->a];
+        const loose_place* b = &f->places[pair->b];
+        const byte turned = a->loose == b->loose ? a->index > b->index : a->loose;
+        *pair = turned ? (loose_pair) { b->index, a->index } : (loose_pair) { a->index, b->index };
+    }
+    if (f->pair_count > 1) {
+        qsort(f->pairs, f->pair_count, sizeof(loose_pair), loose_pair_order);
+    }
 }
 
 void loose3_system(iter* it) {
@@ -204,14 +245,13 @@ void loose3_system(iter* it) {
         return;
     }
     loose_frame f = { 0 };
-    loose_gather(world, it, &f, 1);
-    f.loose = f.count;
-    if (f.loose) {
-        loose_gather(world, it, &f, 0);
+    loose_places_add(it, &f, dt);
+    f.pair_count = loose_pairs_find(f.places, f.place_count, &f.pairs);
+    loose_bodies_add(world, &f);
+    if (f.count) {
         for (int i = f.loose; i < f.count; i++) {
             loose_holds_add(world, &f, i);
         }
-        loose_pairs_add(world, &f);
         loose_contacts_add(&f, dt);
         loose_solve(&f, dt);
         for (int i = 0; i < f.count; i++) {
@@ -221,9 +261,10 @@ void loose3_system(iter* it) {
                 zox_setv(b->e, OnLoose3D, b->on_loose);
             }
         }
+        loose_tell(world, &f);
     }
-    void* used[] = { f.bodies, f.pairs, f.contacts, f.holds };
-    for (byte i = 0; i < 4; i++) {
+    void* used[] = { f.bodies, f.places, f.pairs, f.contacts, f.holds };
+    for (byte i = 0; i < 5; i++) {
         if (used[i]) {
             zox_free(used[i]);
         }
