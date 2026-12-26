@@ -2,6 +2,7 @@
 Characters, bodies, physics, combat: features to do, by module. The near queue is in [next.md](next.md).
 
 ## Characters and Npcs
+- Block Res changes bodies in play too: built again with their clothes and gear (blocks do it by their models alone, bodies wait for a load)
 - Npcs in towns wear random hats (a third none), hats generated per realm with node graphs
 - More variation in town humanoids; female humanoids
 - Shirts and shorts look too samey: an art pass, more distinct silhouettes, trims and patterns, adding blueprint
