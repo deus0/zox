@@ -4,6 +4,9 @@
 //    tree as the voxels are saved (a node's value, a byte if it has children, its 8 children after)
 //  - its block replaced or removed: off (voxel_update_queue_system, old_active)
 
+// a file's tree deeper than this is refused, so a broken one can't make the loader recurse forever (chunks go to 5)
+#define max_active_depth 8
+
 // is anything on in it
 static inline byte active_octree_any(const ActiveOctree* actives) {
     return actives && (actives->value || has_children_ActiveOctree(actives));
@@ -31,7 +34,7 @@ byte save_active_octree(FILE* out, const ActiveOctree* actives) {
     return fwrite(&section, 1, 1, out) == 1 && save_active_node(out, actives);
 }
 
-byte load_active_octree(FILE* in, ActiveOctree* node) {
+byte load_active_octree(FILE* in, ActiveOctree* node, byte depth) {
     byte has_kids = 0;
     if (fread(&node->value, 1, 1, in) != 1 || fread(&has_kids, 1, 1, in) != 1) {
         return 0;
@@ -40,12 +43,15 @@ byte load_active_octree(FILE* in, ActiveOctree* node) {
         collapse_ActiveOctree(node);
         return 1;
     }
+    if (depth >= max_active_depth) {
+        return 0;
+    }
     if (!has_children_ActiveOctree(node)) {
         open_one_ActiveOctree(node);
     }
     ActiveOctree* kids = get_children_ActiveOctree(node);
     for (byte i = 0; i < octree_length; i++) {
-        if (!load_active_octree(in, &kids[i])) {
+        if (!load_active_octree(in, &kids[i], depth + 1)) {
             return 0;
         }
     }

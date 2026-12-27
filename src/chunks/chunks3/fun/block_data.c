@@ -97,7 +97,7 @@ byte save_block_datas(FILE* out, const BlockDatas* datas) {
         fwrite(datas->value, 1, size, out) == size;
 }
 
-byte load_active_octree(FILE* in, ActiveOctree* node);
+byte load_active_octree(FILE* in, ActiveOctree* node, byte depth);
 
 // reads the sections after a chunk's octree: its block datas and what's switched on (fun/active.c), none if the file
 //  ends there; NULLs skip them
@@ -106,7 +106,7 @@ byte load_chunk_sections(FILE* in, BlockDatas* datas, ActiveOctree* actives) {
     while (fread(&section, 1, 1, in) == 1) {
         if (section == active_octree_section) {
             ActiveOctree skipped = { 0 };
-            const byte loaded = load_active_octree(in, actives ? actives : &skipped);
+            const byte loaded = load_active_octree(in, actives ? actives : &skipped, 0);
             collapse_ActiveOctree(&skipped);
             if (!loaded) {
                 return 0;
@@ -127,6 +127,17 @@ byte load_chunk_sections(FILE* in, BlockDatas* datas, ActiveOctree* actives) {
         }
         resize_BlockDatas(datas, size);
         if (fread(datas->value, 1, size, in) != size) {
+            resize_BlockDatas(datas, 0);
+            return 0;
+        }
+        // walk the entries as find_block_data does: the last entry's length byte can't reach past the buffer's end,
+        //  or a later read memmoves a negative size (set_block_data_bytes)
+        int at = 0;
+        while (at + block_data_header <= datas->length) {
+            at += block_data_header + datas->value[at + 3];
+        }
+        if (at != datas->length) {
+            zox_loge("[load_chunk_sections] block datas' entries don't fill their buffer, walked [%i] of [%i]", at, datas->length);
             resize_BlockDatas(datas, 0);
             return 0;
         }

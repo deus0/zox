@@ -195,6 +195,7 @@ void zox_tst_block_table_remap_check(ecs* world) {
 //  - set, changed and removed by position (set_block_data, 0 removes), a 10 byte entry too
 //  - a chunk with two one byte entries saves 3 + 2 * 5 bytes more than its octree, both back after loading
 //  - a chunk with none saves its octree's bytes only (as before), loads none; an older file (octree only) loads none
+//  - a buffer whose last entry's length byte reaches past its end is refused
 //  - run: bash bsh/tst.sh block_datas_io
 void zox_tst_block_datas_io_check(ecs* world) {
     BlockDatas datas = zox_tst_datas_new();
@@ -251,6 +252,21 @@ void zox_tst_block_datas_io_check(ecs* world) {
     zox_tst_check(load_voxel_node(world, file, &old) && load_block_datas(file, &old_datas) && !old_datas.length,
         "an older file loaded [%i] block datas", old_datas.length);
     fclose(file);
+    // a buffer whose last entry's length byte reaches past its end is refused
+    BlockDatas past = zox_tst_datas_new();
+    file = tmpfile();
+    {
+        const byte section = block_datas_section;
+        const ushort size = 5;   // position 3, length 1, data 1
+        const byte entry[5] = { 1, 2, 3, 255, 7 };   // the length byte says 255, the buffer holds 1
+        fwrite(&section, 1, 1, file);
+        fwrite(&size, sizeof(ushort), 1, file);
+        fwrite(entry, 1, size, file);
+    }
+    rewind(file);
+    zox_tst_check(!load_block_datas(file, &past) && !past.length, "a length byte past the buffer's end loaded [%i]", past.length);
+    fclose(file);
+    dispose_BlockDatas(&past);
     free(octree_bytes);
     dispose_BlockDatas(&datas);
     dispose_BlockDatas(&loaded_datas);
