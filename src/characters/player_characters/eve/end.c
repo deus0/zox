@@ -29,7 +29,7 @@ void player_state_game_end(
         zox_loge("[zox_player_state_the_end] Invalid [camera]");
     }
     if (zox_valid(character)) {
-        // saved, then removed at the save phase (game/character_journal.c)
+        // saved, then removed at the save phase (sys/journal.c)
         if (zox_is_disabled(character)) {
             zox_enable(character);  // restored, its chunk never came: its unload still finds it
         }

@@ -86,7 +86,7 @@ void player_state_game_begin(
 #endif
     const FolderPath* path = zox_get(realm, FolderPath);
     char name[32];
-    // a continued game: its journal loads at the save phase (game/character_journal.c), the camera moves to it then
+    // a continued game: its journal loads at the save phase (sys/journal.c), the camera moves to it then
     if (has_save_game_file(path->value, get_player_journal_file(player, name, sizeof(name)))) {
         zox_add(player, CharacterJournalLoad);
         zox_setv(camera, StreamerLevel, stream_level_tunk);

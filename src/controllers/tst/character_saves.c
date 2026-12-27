@@ -1,4 +1,4 @@
-// tst: a player's character through its journal (controllers3/game/character_journal.c), as a game's start and end do it
+// tst: a player's character through its journal (characters/player_characters/sys/journal.c), as a game's start and end do it
 //  - bare: a game, a realm's folder, a player and the character's own prefab, no world or menus (the whole flow is manual,
 //    tst player_game_saves)
 //  - character_saves: moved, a stat changed, a stack in its inventory, a hat worn, a skill's slot and a bed: saved and

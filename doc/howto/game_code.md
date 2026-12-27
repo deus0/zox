@@ -76,7 +76,7 @@ Other settings a game may set are globals of the engine's modules (`set/` folder
 | `zox_game_mode_poly` | nothing yet: the game spawns its own world (a poly terrain, doc/plans/poly_terrains.md) | neither |
 | `zox_game_mode_editor` | the default, no game play | |
 
-In a poly game the voxel start (controllers3's `player_state_game_begin`) skips its players, so the game takes each
+In a poly game the voxel start (player_characters' `player_state_game_begin`) skips its players, so the game takes each
 player from loading into play itself, see the next section.
 
 ## 4. `eve/_.c`: the game's states

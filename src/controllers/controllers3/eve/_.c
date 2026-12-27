@@ -6,15 +6,11 @@
 #include "orbit.c"
 #include "actionbar.c"
 #include "crosshair.c"
-#include "game_start.c"
-#include "game_end.c"
 #include "camera.c"
 #include "camera_look.c"
 
 // the player state changed (its core Dirty)
 void player_state_controllers_event(iter* it) {
-    player_state_each(it, player_state_game_begin);
-    player_state_each(it, player_state_game_end);
     player_state_each(it, player_state_camera);
 }
 

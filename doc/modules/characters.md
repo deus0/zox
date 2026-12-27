@@ -136,6 +136,16 @@ an npc's ai ([npcs.md](npcs.md#how-they-move)).
 Joining a room gives a `SpawnPosition` (its host's), so nothing is asked. A game with its own start sets one, or answers the
 ask itself. Tests: `player_start`, `town_start`, `coop_homes`.
 
+### Its spawn, respawn and end
+- `player_begin_system` spawns it once its land's there: at its bed, its place, or as its [journal](saves.md#playerjournal)
+  had it. `player_spawn_gate`
+- `player3_respawn_system` sees it dead. At the respawn its body saves and goes, and its camera moves to its bed for the next.
+  `player_respawn`
+- The game over, it saves and goes (`eve/end.c`). `end_game_cleanup`
+
+What others keep for it they do themselves, by its tags: [logs](logs.md) gives it a log and keeps that over a respawn, huds shows what
+its journal has to say (`CharacterNotice`). Tests: `game_log_owner`, `character_notice`.
+
 ---
 
 ## Skeleton Meshes

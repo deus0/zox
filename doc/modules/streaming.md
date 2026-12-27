@@ -35,7 +35,7 @@ no camera sees; the end pass drops `Loading` once the near chunks are done. It u
 
 ## Functions others use
 
-- `streamer_restream` (fun/restream.c): src/controllers/controllers3/eve/game_start.c, src/characters/player_characters/sys/start.c, src/debug/fun/streaming.c, src/terrains/voxel/tst/streamers.c
+- `streamer_restream` (fun/restream.c): src/characters/player_characters/eve/start.c, src/characters/player_characters/sys/start.c, src/debug/fun/streaming.c, src/terrains/voxel/tst/streamers.c
 
 ## Tests
 

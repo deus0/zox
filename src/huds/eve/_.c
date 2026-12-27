@@ -8,6 +8,7 @@
 #include "respawn.c"
 #include "load.c"
 #include "disconnect.c"
+#include "character_notice.c"
 // Buttons
 #include "new_game.c"
 #include "realm_load.c"
@@ -46,6 +47,7 @@ void zox_events_huds(ecs* world) {
     zox_observer(terminal_choice_gone_event, EcsOnRemove, [none] terminals.Choice);
     zox_on_add(game_state_huds_event, [in] games.GameState, [none] games.Game, [none] core.Dirty);
     zox_on_add(player_state_huds_event, [in] players.PlayerState, [none] players.Player, [none] core.Dirty);
+    zox_observer(character_notice_event, EcsOnSet, [in] player_characters.CharacterNotice);
     zox_on_add(disconnect_screen_show, [none] inputs.DeviceLost, [none] players.Player);
     zox_observer(disconnect_screen_hide, EcsOnRemove, [none] inputs.DeviceLost, [none] players.Player);
     zox_on_add(tap_particles_start_event, [none] interactions.Press, [none] !interactions.SilentHold, [none] ui_containers.DataUI, [none] widgets.Icon);

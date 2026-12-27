@@ -6,8 +6,8 @@ feel is in [ui.md](../design/ui.md). Not the debug prints (`zox_log`), which are
 
 ## Data
 
-- `GameLog`: a child of a player's character (`spawn_game_log` as the player takes one over), its lines its ordered
-  children, oldest first. A respawn keeps it: it waits on the player (`game_log_keep`) for the next character
+- `GameLog`: a child of a player's character (given one as it's given its camera, eve), its lines its ordered
+  children, oldest first. A respawn keeps it: as the body goes (`CharacterJournalUnload`) it waits on the player for the next character
 - `GameLogEntry`: a line, with its text (`TextData`, written as it happens), its time (`GameLogTime`, seconds on its
   realm's clock), a kind and a link to what it's about (`DataLink`, gone with it)
 - the kinds are tags: `GameLogCombat` `GameLogItem` `GameLogLevel` `GameLogQuest`. A kind's text colour is the element
@@ -45,5 +45,5 @@ links its log (`GameLogLink`) and its filter's kind (`GameLogFilter`, none is al
 
 ## Tests
 
-`game_log` (lines, their cap, a respawn), `game_log_lines` (on screen one at a time), `game_log_window` (its filter,
+`game_log` (lines, their cap, a respawn), `game_log_owner` (who has it as characters come and go), `game_log_lines` (on screen one at a time), `game_log_window` (its filter,
 following), and `kill_experience` in stats for a kill's lines.

@@ -99,7 +99,7 @@ sections  zero or more, until the file ends:
 ### player.journal
 
 A managed journal (below) of the player's character, `player2.journal`.. in local coop
-(players/fun/_.c `get_player_journal_file`). controllers3/game/character_journal.c owns it:
+(players/fun/_.c `get_player_journal_file`). characters/player_characters/sys/journal.c owns it:
 
 - **Continue**: the game start finds the journal, the save phase loads it (`save_journal_load`). The character
   waits disabled until its chunk streams in, then its runtime parts attach (model, realm, camera) as a new one's.
@@ -107,7 +107,7 @@ A managed journal (below) of the player's character, `player2.journal`.. in loca
 - Its system is off, with no merge, till one of these is asked for, and what's asked in a frame is done by its end (tst
   character_journal_frame).
 - **Leave**: the game's end (and a respawn's dead body) unloads it (`save_journal_unload`). A failed save keeps
-  the character alive, tries again each save phase and tells the player (a toast, and another once it saves).
+  the character alive, tries again each save phase and tells the player (`CharacterNotice`, a toast, and another once it saves).
   A saved link to something without an ID fails a save (tried again), the last one leaves it out and logs it.
   A tree with a member still waiting for its ID doesn't unload (it would be lost): it's tried again too.
 - **A failed load** leaves the file untouched and no character takes its place: the game ends back to the menu,

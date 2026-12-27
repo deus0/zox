@@ -23,9 +23,8 @@ The [modularity plan](../plans/modularity.md) covers build baselines, the Flecs 
 ### Controllers only turns input into requests
 
 Agreed 2026-12-28. It is near the top and can use everything, so what had no clear home was put there. A press becomes a request (wants to
-jump, talk, use), the owner of the subject answers it. To move out, one at a time, after the input actions land:
-- a game's start, spawning, respawning and pause (eve/game_start.c, game/) to games or players
-- the character's journal (game/character_journal.c), to saves or characters
+jump, talk, use), the owner of the subject answers it. Still to move out:
+- pause (controllers3/game/pause.c): with the one back action, step 7 of the [inputs plan](../plans/inputs.md)
 
 ### Lints on what modules use of each other
 

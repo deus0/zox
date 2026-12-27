@@ -4,7 +4,7 @@
 //  - a journal that fails to load stays on disk, untouched: the game ends back to the menu, which says so (a toast),
 //    no new character takes its place; Continue tries it again (CharacterJournalFailed)
 //  - a save that fails keeps the character, tried again each save phase (its realm waits for it): the player's
-//    told (a toast), and told again once it saves
+//    told (CharacterNotice, a toast), and told again once it saves
 //  - its home (a bed) is the player's (HomePosition), the character carries it in its journal
 
 // the realm folder's journal for a player (freed by the caller), none for a realm without a folder (a joined room's)
@@ -28,10 +28,13 @@ long character_journal_bytes(const char* path) {
     return path && !stat(path, &info) ? (long) info.st_size : 0;
 }
 
-const char* character_journal_failed_text = "Your character didn't load, its journal is kept";
-const char* character_journal_retry_text = "Your character didn't save, trying again";
-const char* character_journal_saved_text = "Your character saved";
-const char* character_journal_lost_text = "Your character couldn't save, its last save is kept";
+// tells a character's player, if it's still there
+static void character_notice(ecs* world, entity player, byte notice) {
+    if (zox_valid(player)) {
+        zox_setv(player, CharacterNotice, notice);
+    }
+}
+
 // a save that keeps failing (a disk gone) gives up after this long: its realm can go, its journal keeps its last good
 //  state, the player's told (tst player_save_lost shortens it)
 double character_journal_give_up_time = 30;
@@ -44,17 +47,17 @@ void character_journal_give_up(ecs* world, entity character) {
     const entity player = zox_get_link(world, character, PlayerLink);
     zox_loge("the character [%s] couldn't save in [%.0f] seconds, its last save is kept", zox_get_name(character),
         character_journal_give_up_time);
-    spawn_toast(world, zox_get_link(world, player, CanvasLink), character_journal_lost_text);
+    character_notice(world, player, character_notice_lost);
     zox_delete(character);      // its file closed, unflushed: its journal's last frame its last good save
 }
 
 // back at the menu (huds/eve/end.c spawns it 2 seconds after the end), it says why
-void character_journal_failed_toast(ecs* world, entity player) {
+void character_journal_failed_notice(ecs* world, entity player) {
     if (!zox_valid(player) || !zox_has(player, CharacterJournalFailed)) {
         return;
     }
     zox_remove(player, CharacterJournalFailed);
-    spawn_toast(world, zox_get_link(world, player, CanvasLink), character_journal_failed_text);
+    character_notice(world, player, character_notice_not_loaded);
 }
 
 // a continued game: its character comes back disabled (player_begin_system enables it once its chunk is in),
@@ -72,10 +75,10 @@ static void character_journal_load(ecs* world) {
         if (!zox_valid(character)) {
             zox_loge("the player's journal [%s] didn't load, it's kept: back to the menu", path ? path : "none");
             free(path);
-            // no character spawns in its place (character_spawner_system waits on the tag), the game ends
+            // no character spawns in its place (player_begin_system waits on the tag), the game ends
             zox_add(player, CharacterJournalFailed);
             zox_setv(zox_get_parent(world, player), GameStateTarget, zox_game_state_the_end);
-            delay_event(world, &character_journal_failed_toast, player, 2.5);
+            delay_event(world, &character_journal_failed_notice, player, 2.5);
             continue;
         }
         free(path);
@@ -134,13 +137,13 @@ static byte character_journal_unload(ecs* world) {
             if (!zox_has(e, CharacterJournalFailed)) {
                 zox_loge("the character [%s] failed to save, it's kept and tried again", zox_get_name(e));
                 zox_add(e, CharacterJournalFailed);
-                spawn_toast(world, zox_get_link(world, player, CanvasLink), character_journal_retry_text);
+                character_notice(world, player, character_notice_not_saved);
                 delay_event(world, &character_journal_give_up, e, character_journal_give_up_time);
             }
             continue;
         }
         if (retried) {
-            spawn_toast(world, zox_get_link(world, player, CanvasLink), character_journal_saved_text);
+            character_notice(world, player, character_notice_saved);
         }
         zox_log("[saves] a player's character saved and unloaded in [%.2f ms]", get_time_ms() - start);
     }
