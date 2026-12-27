@@ -296,6 +296,8 @@ the flecs patches too. See [past build failures](mistakes.md#run-lint_builds-whe
   files, by path.
 - **Before a push** (2026-12-27): `bash bsh/tst.sh lint` (reads the source, 7 seconds) and the tests of what changed, no more.
   The whole suites run in CI after it, the slowest every night: watch them, and fix what goes red.
+  What a world is made of (trees, terrain, biomes) moves what stands in it: the streaming tests are among what changed (`stream_npcs`,
+  `region_stream`)
 - **A mistake got through** (a red CI, a review, a play test): fix it, then make this page say it where it would have been
   read in time, a line reworded over a line added, its story in [mistakes.md](mistakes.md). What the source shows, a lint
   checks (`bsh/lint/`). Not one more slow check before a push.

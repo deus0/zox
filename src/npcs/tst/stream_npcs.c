@@ -1,5 +1,6 @@
 // tst: stream_npcs, a streamer crosses chunks, npcs spawn and despawn with their chunks
 //  - a world of its own, no player: a bare streamer moves one chunk at a time around a loop
+//  - then far off, past every chunk it had: the loop alone let go of a chunk's npcs or not by where they stood in it
 //  - after each step's npc spawning and unlink callbacks settle, checks every chunk and npc:
 //      - a chunk's linked npcs are alive, and no npc is linked from two chunks
 //      - every npc in the realm belongs to a chunk (no orphans left by despawning)
@@ -15,6 +16,7 @@ static const sbyte2 zox_tst_stream_path[] = {
     { 0, 1 },
     { -1, 0 }, { -1, 0 }, { -1, 0 },
     { 0, -1 },
+    { 16, 0 },
 };
 #define zox_tst_stream_steps (int) (sizeof(zox_tst_stream_path) / sizeof(sbyte2))
 entity zox_tst_stream_streamer = 0;
