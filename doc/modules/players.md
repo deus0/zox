@@ -2,7 +2,7 @@
 
 Who plays: the local players, their join and leave in local coop, their place (spawn, home) and their state
 (loading, playing, paused, respawning). The game's state changes push each player's state on, and the state picks
-the player's input map.
+the player's input map. What its inputs do is in [controllers](controllers.md).
 
 ## Components
 | Name | What it holds |

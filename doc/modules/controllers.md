@@ -1,0 +1,25 @@
+# Player controllers
+
+What a player's [input actions](../engine/inputs.md#the-action-layer) make its [character](characters.md) and camera do
+(`src/controllers`). Npcs are moved by [ai](npcs.md) instead.
+
+**It only turns input into requests, the owner of the subject answers.** It reads actions (`ActionJump`), never keys or
+devices, and adds a tag (`TriggerJump`) the character answers. What a jump, a door or a talk does is not its to know
+([what is still to move out](../todo/modularity.md)).
+
+| Input | Read by | i.e. |
+|---|---|---|
+| a press | an observer of the action's `KeyDown` | use, crouch toggle |
+| held | a system on the action | walk, run, crouch, attack |
+| a push or pixels | a system on the action | look, zoom |
+| a press that may wait | an observer keeps when, a system asks once it can | jump |
+
+Who may act is asked in one place, [fun/act.c](../../src/controllers/controllers3/fun/act.c): playing, not held still, by its
+camera.
+
+## Jump
+1. Pressed: `jump_pressed_event` keeps the time on the action (`JumpPressed`).
+2. `player3d_jump_system`: tapped in the last 0.2 seconds or held, and it can jump: adds `TriggerJump`.
+3. The character [jumps](characters.md#jumping).
+
+So a tap just before landing still jumps, and holding it swims up. Tests: `jump_press`, `jump_tap`.
