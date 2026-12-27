@@ -102,7 +102,8 @@ Measured 2026-12-26 in release on the desktop's gpu, Vulkan, 1280x720:
 ## A right click on one (activations)
 
 `block_activate_system` takes the block the ray is on, in reach, the frame `TriggerActionB` starts, and `block_use` does what
-its kind's tag says:
+its kind's tag says (`block_use_kind` has the list). `block_use_aimed` says whether a use is a block's, so that it talks to no one
+as well (controllers' `player_talk_system`, tst `talk_aim`):
 
 | Tag | Does |
 |---|---|

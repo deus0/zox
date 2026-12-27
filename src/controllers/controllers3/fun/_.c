@@ -1,6 +1,6 @@
 #include "labels.c"
 #include "third_person.c"
-#include "dialogue3.c"
+#include "talk.c"
 #include "act.c"
 
 // returns success

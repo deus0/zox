@@ -23,3 +23,14 @@ camera.
 3. The character [jumps](characters.md#jumping).
 
 So a tap just before landing still jumps, and holding it swims up. Tests: `jump_press`, `jump_tap`.
+
+## Talking
+A use (`TriggerActionB`) also asks to talk. `player_talk_system` finds who to, sets it as the character's `Target` and adds
+`TriggerTalk`, [dialogues](dialogues.md#talking-to-someone) does the rest.
+
+- first person: who its ray is on. An XR hand: who that hand's ray is on
+- its body seen (third person, from above, a platformer): who its ray is on, if they have something to say. Else, unless the
+  ray is on a [block with a use](vodes.md#a-right-click-on-one-activations) (a door: one press does one thing), the closest one with something to say in front of it, 60 degrees
+  to each side, within reach (3D its ray's reach, 2D 2.5 tiles: `talk_tiles2`)
+
+Tests: `talk_aim`, `right_click`.

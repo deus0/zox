@@ -31,7 +31,7 @@ match the raw zevices for it; "action" beside one that reads its action instead.
 | jump, swim | space | A held | jump button | `player3d_jump_system` (action; a tap kept on it, `jump_pressed_event`); the button adds `TriggerJump` itself (`button_event_jump`), the character answers both |
 | fly up, down | E, Q (fly mode) | none | none | `player_fly_system` (action); Q E also move the free camera |
 | primary (`TriggerActionA`) | left button held | RT held, XR's right trigger | attack button | `player3d_primary_system` (action, held; first and third person); `button_event_attack` |
-| use, talk (`TriggerActionB`) | right button pressed | LT pressed, XR's left trigger (its own ray) | speak button | `use_pressed_event` (action); `xr_hand_use_event`; `button_event_speak` |
+| use, talk (`TriggerActionB`) | right button pressed | LT pressed, XR's left trigger (its own ray) | speak button | `use_pressed_event` (action); `xr_hand_use_event`; `button_event_speak`. `player_talk_system` finds who it talks to |
 | leave a dialogue (`TriggerActionE`) | none | none | none | `dialogue_exit_system` reads it, only a test sets it (no action yet) |
 | action step | wheel (locked, not in third person) | LB, RB, dpad left and right (XR: LB RB only) | tap the icon | `actions_shortcut_system` (action) |
 | action pick | 1 to 0 | none | tap the icon | `actions_shortcut_system` (action), `touch_select_action` |

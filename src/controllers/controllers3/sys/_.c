@@ -10,11 +10,7 @@
 #include "flying.c"
 #include "shortcuts.c"
 #include "actions.c"
-#include "dialogue_begin.c"
-#include "dialogue_player.c"
-#include "dialogue_face.c"
-#include "dialogue_exit.c"
-#include "dialogue_end.c"
+#include "talk.c"
 #include "head_camera.c"
 #include "raycaster.c"
 #include "walk.c"
@@ -129,37 +125,12 @@ void zox_systems_controllers3(ecs *world) {
         zoxp_update,
         [none] players.Player
     );
-    // Dialogue
+    // as the uses are (block_activate_system's are a door's), its answer spawns a window
     zox_system_1(
-        dialogue_begin_system,
+        player_talk_system,
         zoxp_spawn,
         [in] core.TriggerActionB,
         [none] !raycasts.RaycastHanded
-    );
-    // Spawns animation events
-    zox_system_1(
-        player_dialogue_system,
-        zoxp_spawn, // zoxp_update,
-        [out] players.PlayerState
-    );
-    zox_on_add(camera_player_state_event, [in] players.PlayerState, [none] players.Player, [none] core.Dirty);
-    zox_system(
-        dialogue_face_system,
-        zoxp_update,
-        [in] players.PlayerState,
-        [none] players.Player
-    );
-    zox_system(
-        dialogue_exit_system,
-        zoxp_update,
-        [in] core.TriggerActionE,
-    );
-    zox_system_1(
-        dialogue_end_system,
-        zoxp_spawn,
-        [none] nodes.NodeRun,
-        [none] dialogues.DialogueProcess,
-        [none] core.Exit,
     );
     zox_system(
         walk_state_system,

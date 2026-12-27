@@ -1,5 +1,6 @@
 #include "settings.c"
 #include "summon.c"
+#include "talk.c"
 
 static void ai_settings_event(iter* it) {
     zox_sys_world();
@@ -11,6 +12,8 @@ static void ai_settings_event(iter* it) {
 void zox_events_ai(ecs* world) {
     zox_on_add(ai_settings_event, [none] settings.Settings, [none] core.Initialize);
     zox_on_add(summon_app_event, [none] apps.App, [none] core.Initialize);
+    zox_on_add(npc_talk_event, [none] dialogues.DialogueProcess, [none] nodes.ProcessStart);
+    zox_on_add(npc_talk_end_event, [none] dialogues.DialogueProcess, [none] core.Exit);
     zox_on_add(summon_arg_event, [none] args.ArgInvoke);
     zox_on_add(
         ai_settings_on_dirty,

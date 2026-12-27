@@ -29,7 +29,6 @@ Current nightly/release blockers; keep intermittent entries here until a full gi
   ground. Before it they weren't
 - body_stairs (2026-12-25, four at once, before its own 30fps clock): in about half its runs the skeleton jumps up 15 to 20 blocks a second. The same before
   balance; twice in 26 runs it also climbed only 3.8 of 4 blocks, not seen in 26 before it
-- xr_talk_punch (2026-12-28): RT on Next never ends the dialogue, the player stays talking (state 22); the same before primary and use were read from their actions
 - xr_door (2026-12-25, four at once): about 1 run in 16 never starts playing, still loading at its limit. The same before balance
 - walk_bob (2026-12-25, busy machine): now and then the view bobs 1.31cm running, not 1.23. The same before balance
 - stream_seams_world (2026-12-22, debug build): ends at its 480s limit, still loading land; passes in release (vulkan, 2026-12-27)

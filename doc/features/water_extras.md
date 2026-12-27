@@ -63,7 +63,7 @@ exact files, what to add, a test with the values it must see, and when it's done
   uses them.
 - **Camera look:** a camera has `CameraBlur` and `CameraVignette` (floats, src/cameras/com/_.c), sent to the screen
   shader by `camera_material_system`; the game's values are in src/cameras/cameras3/_.c (`game_vignette` 1.0).
-  `zox_lerp_float(camera, CameraVignette, value, seconds)` eases one (see src/controllers/controllers3/sys/dialogue_player.c).
+  `zox_lerp_float(camera, CameraVignette, value, seconds)` eases one (see src/dialogues/sys/player.c).
   The fog: each camera's `FogColor`; `fog_density` in src/rendering/dat/camera_renderer.c.
 - **The player's camera:** `main_cameras[0]` (src/cameras/set/_.c). The player's character:
   `zox_get_link(world, dbg_player, CharacterLink)`.

@@ -3,7 +3,7 @@
 //  play test); the speaker's other uis rise over it while it's open, back down after (trail_stack_height) (doc/design/vr.md)
 
 // a dialogue window spawned on 3D huds (ahead of its camera, following it: ui_window3_pose), after its links land (its
-//  spawn's are deferred: delay_event from dialogue_begin_system): over the speaker instead, linking replaces its camera
+//  spawn's are deferred: delay_event from talk_begin): over the speaker instead, linking replaces its camera
 void dialogue3_place(ecs* world, entity window) {
     const entity speaker = zox_valid(window) ? get_speaker_b(world, zox_get_link(world, window, DialogueProcess)) : 0;
     if (!zox_valid(speaker) || !zox_has(window, Canvas3) || !zox_has(speaker, Bounds3D)) {

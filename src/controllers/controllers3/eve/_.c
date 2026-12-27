@@ -9,7 +9,7 @@
 #include "game_start.c"
 #include "game_end.c"
 #include "camera.c"
-#include "dialogue_closed.c"
+#include "camera_look.c"
 
 // the player state changed (its core Dirty)
 void player_state_controllers_event(iter* it) {
@@ -39,7 +39,7 @@ void zox_events_controllers(ecs* world) {
     zox_on_add(crouch_toggled_event, [none] inputs.ActionCrouchToggle, [none] inputs.KeyDown);
     zox_observer(orbit_camera_mode_event, EcsOnSet, [in] cameras.CameraState);
     zox_on_add(orbit_camera_linked_event, [none] (cameras.CameraLink, *), [none] players.Player);
-    zox_observe(on_removed_dialogue_ui, EcsOnRemove, [none] dialogues.DialogueUI);
+    zox_on_add(camera_player_state_event, [in] players.PlayerState, [none] players.Player, [none] core.Dirty);
     zox_on_add(actionbar_inventory_opened, [none] items_ui.MenuItems);
     zox_observe(actionbar_inventory_closed, EcsOnRemove, [none] items_ui.MenuItems);
 }

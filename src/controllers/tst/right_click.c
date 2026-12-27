@@ -60,6 +60,10 @@ static void zox_tst_right_click_check(ecs* world) {
     zox_remove(character, DisableMovement);
     zox_setv(camera, CameraState, zox_camera_state_free);
     zox_tst_check(!zox_tst_rc_does(world, character, primary, use, 1), "the camera free, it acts");
+    // a 2D game's character uses too, whatever its camera
+    zox_remove(character, Character3);
+    zox_add(character, Character2D);
+    zox_tst_check(zox_tst_rc_does(world, character, primary, use, 1) == 2, "a 2D character's use didn't reach it");
     zox_delete(player);
     zox_delete(camera);
     zox_delete(character);

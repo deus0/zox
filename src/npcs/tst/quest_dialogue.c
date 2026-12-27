@@ -1,5 +1,5 @@
 // tst: quest_dialogue, a manual test (quest_choice, quest_collect and quest_found_town have the rules on bare entities): a quest giver offers its quest to a character without it, then remembers it gave it
-//  - talks to a quest giving npc the way dialogue_begin_system does, pressing next as each line finishes
+//  - talks to a quest giving npc the way talk_event does, pressing next as each line finishes
 //  - the first talk: "Welcome traveler." then "I have a quest you may like.", and the character gets the quest
 //      (it said "You did well..." to a character without the quest: NodeLink was exclusive, a branch kept
 //      only its true node, and the character started with the quest it offers)
@@ -101,7 +101,6 @@ static inline void zox_tst_qd_begin(ecs* world, entity player, entity character,
     link_dialogue_run_to_ui(world, zox_tst_qd_process, zox_tst_qd_ui);
     zox_setv(player, PlayerState, zox_player_state_dialogue_begin);
     zox_add(player, Dirty);
-    follow_target(world, zox_tst_qd_npc, character, 0.9f);   // as dialogue_begin_system: the npc turns to them
     zox_tst_qd_settled = 0;
 }
 

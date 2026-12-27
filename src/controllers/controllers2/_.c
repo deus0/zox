@@ -2,6 +2,7 @@
 zox_tag(PlayerCharacter2);
 zoxc_float2(Movement2);
 #include "pre/_.c"
+#include "fun/act.c"
 #include "sys/_.c"
 #include "fun/label.c"
 #include "fun/view.c"

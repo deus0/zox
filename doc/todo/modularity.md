@@ -24,10 +24,6 @@ The [modularity plan](../plans/modularity.md) covers build baselines, the Flecs 
 
 Agreed 2026-12-28. It is near the top and can use everything, so what had no clear home was put there. A press becomes a request (wants to
 jump, talk, use), the owner of the subject answers it. To move out, one at a time, after the input actions land:
-- the dialogue files of controllers3/sys (begin, end, exit, face, player) to dialogues. Each kind of game finds who is aimed at its own way
-  and links it as the character's target: under the crosshair, at the hand's ray, or the closest in front within reach (third person, top
-  down, platformer). Use then asks to talk to it, dialogues checks and starts it. Today it only starts for a first person camera. Tried by
-  the top down sample's villager
 - where a player starts (game/town_placer.c) to towns, asked by a tag
 - the parts of a player's character (pre/character3_player.c: inventory, skillbook, crafting, actionbar), each added by its module
 - a game's start, spawning, respawning and pause (eve/game_start.c, game/) to games or players

@@ -535,7 +535,7 @@ graphics (a first test), dialogues (a real bug found), particles (opted in).
   after `zox_tst_level_setup()` now win (at boot the level undid them, i.e. block voxes turned back off).
   xr_sim_setup unmarks `--tiny` before the level, as master's level fix (68e914d3a) meant
 - found by the settle: gpu_restore_game shot its "before" picture while the play begin's vignette and blur were still
-  easing in (2.5s, controllers3/sys/dialogue_player.c): "the settled picture's average colour changed [33.0]". It waits
+  easing in (2.5s, dialogues/sys/player.c): "the settled picture's average colour changed [33.0]". It waits
   for them now (antithesis, the wait taken out: that failure); its other checks unchanged
 - checked: the 96 tests through the spawn fixture or the level and every non-game test of the five modules (133 in all)
   on one build, 2 at a time beside other agents' runs: all pass

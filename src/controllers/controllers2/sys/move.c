@@ -32,9 +32,8 @@ void controller2_move_system(iter* it) {
         zox_sys_e();
         zox_sys_i(ZeviceStick, stick);
         const entity player = get_input_action_player(world, e);
-        const entity character = zox_get_link(world, player, CharacterLink);
-        if (zox_getv(player, PlayerState) != zox_player_state_playing || delta_time <= 0 || !zox_valid(character) ||
-            !zox_has(character, Character2D) || zox_has(character, DisableMovement)) {
+        const entity character = player2_plays(world, player);
+        if (delta_time <= 0 || !character) {
             continue;
         }
         const float2 wants = player2_wants(stick->value);

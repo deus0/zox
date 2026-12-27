@@ -5,6 +5,10 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-28
+- 2026-12-28 [dialogues] a player talks in any view: first person and XR to who the ray is on, third person, from above and a platformer to the closest
+  in front. Controllers only finds who and asks, dialogues starts, holds and ends it, an npc follows by ai's own event. A game with no camera,
+  combat or ai on its characters talks too ([talking](../modules/dialogues.md#talking-to-someone), tst dialogue_talk, talk_aim, npc_talk_follow)
+- 2026-12-28 [tests] xr_talk_punch clicks a greeting again: its villager's seed made it a quest giver, whose choices have no Next to click
 - 2026-12-28 [inputs] the wheel means one thing: in third person it zooms, in first person it steps the actionbar, it did both at once
   ([the action layer](../engine/inputs.md#the-action-layer), tst input_bindings)
 - 2026-12-28 [io] A cut off or damaged bmp or vox file is refused, saying which, and leaves nothing half read. A vox file of several models frees each one's voxels once (tests vox_torn, texture_bmp_damaged)

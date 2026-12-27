@@ -3,6 +3,7 @@
 #include "letters.c"
 #include "resize.c"
 #include "choices.c"
+#include "talk.c"
 
 void zox_tsts_dialogues() {
     zox_tst_add("voice_letters", zox_tst_voice_letters_ready, zox_tst_voice_letters_check, 10);
@@ -16,4 +17,7 @@ void zox_tsts_dialogues() {
     zox_tst_set_setup("dialogue_choices", NULL, 1);
     zox_tst_set_app("dialogue_choices");
     zox_tst_set_manual("dialogue_choices");
+    zox_tst_add("dialogue_talk", zox_tst_dialogue_talk_ready, zox_tst_ui_fixture_check, 20);
+    zox_tst_set_setup("dialogue_talk", NULL, 1);
+    zox_tst_set_app("dialogue_talk");
 }

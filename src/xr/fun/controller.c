@@ -185,7 +185,7 @@ void xr_hand_raycast(ecs* world, entity device, byte hand, byte tracked) {
 }
 
 // a use of a character whose rays are its hands' (RaycastHanded) is its left controller's, on that hand's own ray
-//  (block_activate_system, dialogue_begin_system: TriggerActionB, for the character by CharacterLink)
+//  (block_activate_system, player_talk_system: TriggerActionB, for the character by CharacterLink)
 static void xr_hand_use_event(iter* it) {
     zox_sys_world();
     zox_sys_begin();

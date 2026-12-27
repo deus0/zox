@@ -47,6 +47,7 @@ As players do: an npc's ai says what it wants, the move every character has walk
   target, shorter over the last metre, `FaceDirection` that way (its threat in a fight), `Running` at its threat or to flee (it backs off at a walk)
 - how fast is its speed stat, as a player's: nothing sets an npc's speed. `Stroll` shortens its walk (the main menu's walker)
 - a follower walks, unless who leads it says it runs (a pal far behind, `pal_follow_system`)
+- talked to, it follows who talks to it till the dialogue ends (`npc_talk_event`, tst npc_talk_follow)
 - a step in its way it hops up by the rule of the player's auto jump: `step_ahead` ([items/fun/step.c](../../src/items/fun/step.c))
 - wandering bends its way as it looks around (`npc_look_around`), smooth at any frame rate
 
