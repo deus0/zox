@@ -76,7 +76,7 @@ Steps 7 and 10 agreed 2026-12-23. `TriggerActionA/B/E` are core components: the 
 5. [x] **Contexts.** The maps that are on, priority and consuming; the state observer picks the base map, the text
    field and terminal put theirs on and off (the free camera's comes with its rows, step 10). Test: `input_actions`,
    two maps binding one key, the higher one's action fires, the lower's doesn't, and does once the higher's off.
-6. [ ] **Move the readers over, one a commit**, the old device walk and its terminal check deleted with each. Order:
+6. [x] **Move the readers over, one a commit**, the old device walk and its terminal check deleted with each. Order:
    the simplest and best tested first.
    1. [x] jump (`player3d_jump_system`): `auto_jump`, `walk_bob`
    2. [x] pause and game menus (`player_pause_system`): `player_states`, `xr_menu`
@@ -87,8 +87,8 @@ Steps 7 and 10 agreed 2026-12-23. `TriggerActionA/B/E` are core components: the 
    6. [x] move, run, crouch (`player3d_move_system`, `player3d_run_system`, `player3d_crouch_system`, `crouch_toggled_event`,
       `controller2_move_system`): `walk_inputs`, `move_feel`, `crouch`, `xr_stick`,
       `xr_stick_speed`
-   7. look and zoom (`player3_rotate_system`, `orbit_camera_system`, `free_camera_rotate_system`):
-      `third_person_inputs`, `physics_turn`, `touch_play`
+   7. [x] look and zoom (`player3_rotate_system`, `orbit_camera_system`, `orbit_zoom_system`, `free_camera_rotate_system`):
+      `orbit_drag`, `third_person_inputs`, `physics_turn`, `touch_play`
    Each: `input_bindings` and the named tests pass, the code count drops.
 7. [ ] **One meaning per input, by context.** The conflicts become rows in their maps:
    - back: escape and B once a map (text cancel, terminal close, menus back, dialogue leave with `TriggerActionE`,

@@ -16,6 +16,8 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-28 [sam] `bash bsh/sample.sh` lists the samples, builds and runs the one picked
 - 2026-12-28 [games] zeland is a project of its own as zwarm is ([zeland](https://github.com/deus0/zeland)), with its design, its todo and its picture tools
 - 2026-12-28 [games] zwarm is a project of its own as zixel is ([zwarm](https://github.com/deus0/zwarm))
+- 2026-12-28 [inputs] look and zoom are read from their actions, a look in pixels (mouse, swipe) or by a stick: a player's controls walk no devices any more,
+  the zoom is a system of its own ([the action layer](../engine/inputs.md#the-action-layer), tst orbit_drag)
 - 2026-12-28 [inputs] move, run and crouch are read from their actions, a short system each and an observer for the crouch toggle: the move no longer walks devices
   and keys itself or asks if the terminal is open ([readers](../engine/inputs.md#actions-and-their-readers), tst walk_inputs)
 - 2026-12-28 [inputs] primary and use are read from their actions, no device walked: primary held by a system, use pressed by an observer. An XR hand's trigger on a 3D ui is kept

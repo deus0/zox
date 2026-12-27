@@ -8,6 +8,7 @@ void spawn_input_defaults(ecs* world) {
     for (uint i = 0; i < sizeof(axes) / sizeof(*axes); i++) {
         add_input_action(world, axes[i], 0, 1);
     }
+    zox_setv(zox_get_child_by_id(world, prefab_input_actions, zox_id(ActionLook)), ZevicePointerDelta, int2_zero);
     for (uint i = 0; i < sizeof(buttons) / sizeof(*buttons); i++) {
         add_input_action(world, buttons[i], 1, 0);
     }
@@ -22,10 +23,14 @@ void spawn_input_defaults(ecs* world) {
     bind_button(world, map, zox_id(ActionJump), zox_btn_a);
     bind_key(world, map, zox_id(ActionRise), zox_key_e);
     bind_key(world, map, zox_id(ActionSink), zox_key_q);
+    bind_input(world, zox_id(MapGlobal), zox_id(ActionLook), zox_id(Touchscreen), zox_id(ZevicePointerDelta), zox_device_stick_right);
     // a mouse played as a finger (zox_dbg_touch_with_mouse) has a touch joystick and buttons, the keys leave it to them
     if (zox_dbg_touch_with_mouse) {
         bind_input(world, map, zox_id(ActionMove), zox_id(Mouse), zox_id(ZeviceStick), zox_device_stick_left);
+        bind_input(world, map, zox_id(ActionLook), zox_id(Mouse), zox_id(ZeviceStick), zox_device_stick_right);
     } else {
+        // in any state: a free camera's turned by it too
+        bind_input(world, zox_id(MapGlobal), zox_id(ActionLook), zox_id(Mouse), zox_id(ZevicePointerDelta), 0);
         bind_key_axis(world, map, zox_id(ActionMove), zox_key_w, (float2) { 0, 1 });
         bind_key_axis(world, map, zox_id(ActionMove), zox_key_s, (float2) { 0, -1 });
         bind_key_axis(world, map, zox_id(ActionMove), zox_key_a, (float2) { 1, 0 });

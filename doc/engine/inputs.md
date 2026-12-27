@@ -13,9 +13,9 @@ The modules' rules (navigators, touch, the 3D pointer): [modules/inputs.md](../m
   Which one it is: `DeviceButtonType` (`zox_btn_*`, `zox_key_*`, `zox_device_stick_*`).
 - XR is already a gamepad to the rest of the engine: its buttons are `zox_btn_*` zevices, written by
   `xr_controllers_system` from the runtime (a headset's or the simulator's). The simulator maps keys to those buttons.
-- **Actions** ([below](#the-action-layer)): what an input means, filled from bindings. A few readers use them; the
-  others walk their player's devices and zevices and match keys and buttons themselves, each with its own copy of the
-  two loops. The character's `TriggerActionA/B/E` (core) and `TriggerJump` are set by the readers.
+- **Actions** ([below](#the-action-layer)): what an input means, filled from bindings. A player's own controls read them;
+  the ui's readers, the free camera's moves and the debug keys walk their player's devices and zevices and match keys
+  and buttons themselves, each with its own copy of the two loops. The character's `TriggerActionA/B/E` (core) and `TriggerJump` are set by the readers.
 
 ## Actions and their readers
 
@@ -25,7 +25,7 @@ match the raw zevices for it; "action" beside one that reads its action instead.
 | Intent | Keyboard, mouse | Gamepad, XR | Touch | Readers |
 |---|---|---|---|---|
 | move | W A S D | left stick | left joystick | `player3d_move_system`, `controller2_move_system` (action, both), `free_camera_move_system` (keys only), XR roam (`xr_render_system`, the runtime's stick) |
-| look | mouse delta (locked) | right stick | right swipe or joystick | `player3_rotate_system`, `orbit_camera_system`, `free_camera_rotate_system` (no stick), XR roam |
+| look | mouse delta (locked) | right stick | right swipe or joystick | `player3_rotate_system`, `orbit_camera_system`, `free_camera_rotate_system` (no stick) (action, all three), XR roam |
 | run | left shift | X held | none | `player3d_run_system`, `controller2_move_system` (action, both); shift speeds the free camera |
 | crouch | left control held | L3 toggles (not XR: no such zevice, the body crouches) | none | `player3d_crouch_system` (action, held), `crouch_toggled_event` (action) |
 | jump, swim | space | A held | jump button | `player3d_jump_system` (action; a tap kept on it, `jump_pressed_event`); the button adds `TriggerJump` itself (`button_event_jump`), the character answers both |
@@ -37,7 +37,7 @@ match the raw zevices for it; "action" beside one that reads its action instead.
 | action pick | 1 to 0 | none | tap the icon | `actions_shortcut_system` (action), `touch_select_action` |
 | pals | F | dpad up | none | `pals_call_system` (action) |
 | camera mode | F2 | R3 (not XR) | none | the game's action (zoxel's `camera_mode_zoxel_event`: first person and third, back and forth; other games have none) |
-| camera zoom | wheel | none | none | `orbit_camera_system` (third person) |
+| camera zoom | wheel | none | none | `orbit_zoom_system` (action; third person) |
 | free camera | F1; right button roams | none | none | `free_roam_toggle_system` (action), `free_camera_toggle_system` |
 | pause (and play on, paused) | escape, enter | start (XR: menu) | pause button | `player_pause_system` (action); `button_event_pause_game` |
 | game menus | R | Y | menus button | `player_pause_system` (action); `button_event_game_menus` |
@@ -64,13 +64,12 @@ the control pipe's reports (`debug/ins/control.c`).
 
 ## Problems, worst first
 
-1. **Most readers match devices themselves.** About 20 systems each walk devices then zevices, each with its own
-   keyboard branch, `Disabled` checks, `Finger` skips and terminal check (`player_terminal_open` in 3 places). A
-   binding lives in the system that reads it, so rebinding, a new device or a fix is one edit per system. Twelve read
-   their actions.
-2. **Readers disagree on the same intent.** Gamepad B backs out on release in `cancel_menu_system`,
-   on press in `navigator_back`, which then has to repeat `cancel_menu_system`'s lookup
-   (`navigator_selection_closes`) to stay out of its way.
+1. **The ui's readers match devices themselves.** They, the free camera's moves and the debug keys walk devices then
+   zevices, each with its own keyboard branch, `Disabled` checks, `Finger` skips and terminal check (`player_terminal_open` in 2 places). A
+   binding lives in the system that reads it, so rebinding, a new device or a fix is one edit per system. What a
+   player plays with reads its actions.
+2. **Readers disagree on the same intent.** Gamepad B backs out on release in `cancel_menu_system`, on press in
+   `navigator_back`, which then has to repeat `cancel_menu_system`'s lookup (`navigator_selection_closes`) to stay out of its way.
 3. **One input, two meanings at once.** The wheel in third person (mouse locked) zooms the orbit camera and steps the
    action. Escape is read by six systems; their order decides what wins (`TerminalJustClosed`, player states and
    `keyboard_take_keys` each guard one case).
@@ -96,7 +95,7 @@ the control pipe's reports (`debug/ins/control.c`).
    not through the readers, so the rules (movement locks, the camera mode) differ by device.
 10. **Readers disagree on which devices count** (found 2026-12-23). `qol_shortcuts_system`, `player_terminal_system` and
    the `KeyDown` observers read a `Disabled` device too, the others only an enabled one. Only the wheel's action step
-   asks for the locked mouse: look and the orbit camera's turn and zoom take an unlocked one's, so with the terminal
+   asks for the locked mouse (`InputBindingLocked`): look and zoom take an unlocked one's, so with the terminal
    open the mouse still turns the view.
 11. **A free camera only moves some of the keys.** WASD leave the character alone (`player3_walks` checks the
    camera), space still jumps it.
@@ -117,5 +116,8 @@ one thing in each and no reader checks the terminal. The readers move over one a
 - its reader: a system with `[in] inputs.ZeviceButton, [none] zoxgame.ActionWave`, its player by
   `get_input_action_player`, or an observer of its press: `zox_on_add(wave_event, [none] zoxgame.ActionWave,
   [none] inputs.KeyDown)` (gam/zoxel/eve/camera.c); several at once by `get_input_button(world, player, zox_id(ActionWave))`
+- a push is a rate (a stick's, `ZeviceStick`) or pixels (`ZevicePointerDelta`: a mouse's, a finger's swipe not begun on a
+  ui). `ActionLook` has both, bound in the global map too: a free camera turns in any state. A wheel pushes a stick by its
+  notches (`ActionZoom`)
 - a binding can count only at times: `InputBindingLocked` while its mouse is locked (the wheel's step),
   `InputBindingOffUi` while its device points at no 3D ui (RT, LT: an XR hand's trigger clicks the ui its ray is on)

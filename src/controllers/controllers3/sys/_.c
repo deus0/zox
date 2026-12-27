@@ -49,17 +49,24 @@ void zox_systems_controllers3(ecs *world) {
     // after physics moved its target (zoxp_follow_sync, a barrier), before the camera's matrix: aimed at where the
     //  character is drawn, not where it was (before physics, the camera shook as it walked)
     zox_system(
+        orbit_zoom_system,
+        zoxp_follow,
+        [in] inputs.ZeviceStick,
+        [none] controllers3.ActionZoom
+    );
+    zox_system(
         orbit_camera_system,
         zoxp_follow,
-        [in] players.PlayerState,
-        [none] players.Player
+        [in] inputs.ZeviceStick,
+        [in] inputs.ZevicePointerDelta,
+        [none] inputs.ActionLook
     );
     zox_system(
         player3_rotate_system,
         zoxp_update,
-        [in] players.PlayerState,
-        [none] players.Player,
-        [none] !players.Player2
+        [in] inputs.ZeviceStick,
+        [in] inputs.ZevicePointerDelta,
+        [none] inputs.ActionLook
     );
     zox_system(
         player3d_jump_system,

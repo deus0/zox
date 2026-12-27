@@ -1,104 +1,33 @@
+// a player's look turns its character, in first person: by pixels (a mouse, a swipe), else by a stick's push
 void player3_rotate_system(iter* it) {
     zox_sys_on_begin();
-    double gamepad_rotate_multiplier_x = 0.04;
-    double gamepad_rotate_multiplier_y = 0.03;
-    double mouse_rotate_multiplier = 0.0032; // 0.008;
+    const float2 stick_turn = { 0.04f, 0.03f };     // radians a frame at full stick
+    const float mouse_turn = 0.0032f;               // radians a pixel
     zox_sys_world();
     zox_sys_begin();
-    zox_sys_in(PlayerState);
+    zox_sys_in(ZeviceStick);
+    zox_sys_in(ZevicePointerDelta);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_sys_i(PlayerState, state);
-        if (state->value != zox_player_state_playing) {
+        zox_sys_i(ZeviceStick, stick);
+        zox_sys_i(ZevicePointerDelta, delta);
+        const entity player = get_input_action_player(world, e);
+        const entity character = player3_plays(world, player);
+        if (!character || zox_has(character, DisableMovement)) {
             continue;
         }
-        entity character = zox_get_link(world, e, CharacterLink);
-        if (!zox_valid(character)) {
+        // third person's orbit camera turns by the look itself (orbit.c), the character faces where it walks
+        const entity camera = zox_get_link(world, player, CameraLink);
+        if (zox_valid(camera) && zox_getv(camera, CameraState) != zox_camera_state_first_person) {
             continue;
         }
-#ifdef zox_safety_checks
-        if (!zox_has(character, Character3)) {
-            zox_loge("Character [%s] Invalid Type");
-            continue;
-        }
-        if (!zox_has(character, Rotation3D)) {
-            zox_loge("Character [%s] has no Rotation3D");
-            continue;
-        }
-#endif
-        if (zox_has(character, DisableMovement)) {
-            continue;
-        }
-        entity camera = zox_get_link(world, e, CameraLink);
-        byte camera_mode = zox_valid(camera) ?
-            zox_getv(camera, CameraState) :
-            zox_camera_state_first_person;
-        // third person's orbit camera turns by the mouse itself (orbit.c), the character faces where it walks
-        if (camera_mode != zox_camera_state_first_person) {
-            continue;
-        }
-        float2 right_stick = float2_zero;
-        float2 euler = float2_zero;
-        entity devices[zox_children_capacity];
-        uint length = zox_get_children_by_id(world, e, devices, zox_children_capacity, zox_id(Device));
-        for (uint j = 0; j < length; j++) {
-            entity e2 = devices[j];
-            if (zox_has(e2, Disabled)) {
-                continue;
-            }
-            uint children_capacity = zox_children_capacity;
-            entity children[children_capacity];
-            uint children_length = zox_get_children(
-                world,
-                e2,
-                children,
-                children_capacity);
-            for (uint k = 0; k < children_length; k++) {
-                entity e3 = children[k];
-                if (zox_has(e3, Disabled)) {
-                    continue;
-                }
-                if (touch_look_swiping(world, e3)) {
-                    const float2 delta = int2_to_float2(zox_getv(e3, ZevicePointerDelta));
-                    euler.x = delta.y * mouse_rotate_multiplier;
-                    euler.y = -delta.x * mouse_rotate_multiplier;
-                }
-                if (zox_has(e3, Finger)) {
-                    continue;
-                }
-                // For mouse pointer only, we rotate
-                if (zox_has(e3, ZevicePointerDelta) &&
-                    !zox_dbg_touch_with_mouse &&
-                    zox_has(e3, MousePointer)) {
-                    float2 delta = int2_to_float2(zox_getv(e3, ZevicePointerDelta));
-                    euler.x = delta.y * mouse_rotate_multiplier;
-                    euler.y = -delta.x * mouse_rotate_multiplier;
-                }
-                byte type = zox_getv(e3, DeviceButtonType);
-                if (zox_has(e3, ZeviceStick)) {
-                    if (type == zox_device_stick_right) {
-                        float2 stick = zox_getv(e3, ZeviceStick);
-                        right_stick.x += stick.x;
-                        right_stick.y += stick.y;
-                    }
-                }
-            }
-        }
-        // If not using mouse euler
+        float2 euler = { delta->value.y * mouse_turn, -delta->value.x * mouse_turn };
         if (!euler.x && !euler.y) {
-            if (float_abs(right_stick.x) < joystick_cutoff_buffer) {
-                euler.y = 0;
-            }
-            if (float_abs(right_stick.y) < joystick_cutoff_buffer) {
-                euler.x = 0;
-            }
-            // multiply by our stick modifiers
-            euler.x = right_stick.y * gamepad_rotate_multiplier_y;
-            euler.y = right_stick.x * gamepad_rotate_multiplier_x;
+            euler = (float2) { stick->value.y * stick_turn.y, stick->value.x * stick_turn.x };
         }
         euler.y += player_script_turn;
         // a headset looks up and down itself (xr/fun/body.c turns the head), a stick's pitch would fight it
-        if (camera_mode == zox_camera_state_third_person || zox_xr_active) {
+        if (zox_xr_active) {
             euler.x = 0;
         }
         if (!euler.x && !euler.y) {

@@ -7,10 +7,13 @@ void spawn_actions_controllers3(ecs* world) {
         add_input_action(world, buttons[i], 1, 0);
     }
     add_input_action(world, zox_id(ActionPick), 1, 1);
+    add_input_action(world, zox_id(ActionZoom), 0, 1);
     const entity map = zox_id(MapGameplay);
     // the wheel only steps while the mouse is locked, unlocked it scrolls ui
     zox_add(bind_input(world, map, zox_id(ActionStepNext), zox_id(Mouse), zox_id(ZeviceWheel), zox_wheel_up), InputBindingLocked);
     zox_add(bind_input(world, map, zox_id(ActionStepBack), zox_id(Mouse), zox_id(ZeviceWheel), zox_wheel_down), InputBindingLocked);
+    bind_input(world, map, zox_id(ActionZoom), zox_id(Mouse), zox_id(ZeviceWheel), zox_wheel_up);
+    bind_input(world, map, zox_id(ActionZoom), zox_id(Mouse), zox_id(ZeviceWheel), zox_wheel_down);
     bind_button(world, map, zox_id(ActionStepNext), zox_btn_rb);
     bind_button(world, map, zox_id(ActionStepBack), zox_btn_lb);
     bind_button(world, map, zox_id(ActionStepNext), zox_btn_dpad_right);

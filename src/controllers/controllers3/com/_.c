@@ -13,6 +13,7 @@ zox_tag(ActionStepNext);
 zox_tag(ActionStepBack);
 zox_tag(ActionPick);        // its stick: the place picked, from 0
 zox_tag(ActionFreeCamera);
+zox_tag(ActionZoom);        // its stick: y up closer
 zoxc_double(JumpPressed);   // on a player's jump action, when it was last pressed, till it's jumped (sys/jump.c)
 
 // its settings, each its own tag (a setting's observer finds it by it, not its name)
@@ -24,6 +25,7 @@ void zox_components_controllers3D(ecs *world) {
     zoxd_tag(ActionStepBack);
     zoxd_tag(ActionPick);
     zoxd_tag(ActionFreeCamera);
+    zoxd_tag(ActionZoom);
     zoxd_double(JumpPressed);
     zoxd_tag(SettingAutoJump);
     zoxd_tag(SettingPhysicsTurn);

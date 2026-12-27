@@ -709,10 +709,10 @@ reach src/controllers/controllers3/sys/movement.c 6
 reach src/controllers/controllers3/sys/orbit.c 12
 reach src/controllers/controllers3/sys/primary.c 2
 reach src/controllers/controllers3/sys/raycaster.c 7
-reach src/controllers/controllers3/sys/rotation.c 10
+reach src/controllers/controllers3/sys/rotation.c 6
 reach src/controllers/controllers3/sys/walk.c 1
 reach src/controllers/free_roam/sys/move.c 2
-reach src/controllers/free_roam/sys/rotate.c 2
+reach src/controllers/free_roam/sys/rotate.c 1
 reach src/controllers/free_roam/sys/toggle.c 3
 reach src/controllers/net/_.c 1
 reach src/controllers/net/bodies.c 2

@@ -11,7 +11,8 @@ void zox_systems_free_roam(ecs* world) {
     zox_system(
         free_camera_rotate_system,
         zoxp_update,
-        [none] players.Player
+        [in] inputs.ZevicePointerDelta,
+        [none] inputs.ActionLook
     );
     zox_system(
         free_camera_toggle_system,

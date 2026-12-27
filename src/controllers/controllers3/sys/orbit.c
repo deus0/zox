@@ -1,5 +1,5 @@
 // The orbit camera (third person): not a child of its target (CameraTarget), it orbits it
-//  - the mouse (locked), a right-finger swipe or a right stick turns it round (orbit_look_input) (Euler: pitch x, yaw y, in radians), the wheel zooms
+//  - the mouse (locked), a right-finger swipe or a right stick turns it round (ActionLook, orbit_look_input) (Euler: pitch x, yaw y, in radians), the wheel zooms (ActionZoom)
 //  - it looks at the target's head height from its OrbitDistance away (orbit_distance to start), eased there (orbit_follow a second)
 //  - after a manual look it holds that view, then lazily swings behind the direction its target runs, not one that
 //    backs towards it: "back" is the camera's, it would turn with it, round and round
@@ -39,46 +39,20 @@ static inline float orbit_follow_yaw(float yaw, float3 velocity, float amount) {
     return yaw + delta * amount * weight;
 }
 
-// the device inputs that turn and zoom it: mouse delta (when locked), right stick, the wheel
-static inline float3 orbit_read_input(ecs* world, entity player) {
-    float3 input = float3_zero;     // x yaw, y pitch, z zoom
-    entity devices[zox_children_capacity];
-    const uint length = zox_get_children_by_id(world, player, devices, zox_children_capacity, zox_id(Device));
-    for (uint j = 0; j < length; j++) {
-        if (zox_has(devices[j], Disabled)) {
-            continue;
-        }
-        entity children[zox_children_capacity];
-        const uint count = zox_get_children(world, devices[j], children, zox_children_capacity);
-        for (uint k = 0; k < count; k++) {
-            const entity e3 = children[k];
-            if (zox_has(e3, Disabled)) {
-                continue;
-            }
-            if (touch_look_swiping(world, e3)) {
-                const float2 delta = int2_to_float2(zox_getv(e3, ZevicePointerDelta));
-                input.x -= delta.x * orbit_mouse;
-                input.y += delta.y * orbit_mouse;
-            }
-            if (zox_has(e3, Finger)) {
-                continue;
-            }
-            if (zox_has(e3, ZevicePointerDelta) && zox_has(e3, MousePointer)) {
-                const float2 look = orbit_look_input(int2_to_float2(zox_getv(e3, ZevicePointerDelta)), float2_zero, 0);
-                input.x += look.x;
-                input.y += look.y;
-            }
-            if (zox_has(e3, ZeviceWheel)) {
-                input.z -= zox_getv(e3, ZeviceWheel).y * orbit_wheel;
-            }
-            if (zox_has(e3, ZeviceStick) && zox_getv(e3, DeviceButtonType) == zox_device_stick_right) {
-                const float2 look = orbit_look_input(float2_zero, zox_getv(e3, ZeviceStick), (float) zox_delta_time);
-                input.x += look.x;
-                input.y += look.y;
-            }
-        }
+// a player's look at its orbit camera: a finger grabs the view, dragged up the camera goes up, a mouse's looks up
+static inline float2 orbit_look(ecs* world, entity player, int2 delta, float2 stick) {
+    float2 pixels = int2_to_float2(delta);
+    if (zox_getv(player, DeviceMode) == zox_device_mode_touchscreen) {
+        pixels.y = -pixels.y;
     }
-    return input;
+    return orbit_look_input(pixels, stick, (float) zox_delta_time);
+}
+
+// a player's camera while it orbits, else 0
+static entity orbit_camera_of(ecs* world, entity player) {
+    const entity camera = zox_get_link(world, player, CameraLink);
+    return zox_getv(player, PlayerState) == zox_player_state_playing && zox_valid(camera) && zox_has(camera, OrbitDistance) &&
+        zox_getv(camera, CameraState) == zox_camera_state_third_person ? camera : 0;
 }
 
 // the lowest a camera may be over a poly terrain at a point (world space), or -infinity off it
@@ -92,24 +66,41 @@ static inline float orbit_ground(ecs* world, entity target, float3 point) {
     return collider_height_at(heights->value, zox_getv(terrain, PolyCells), zox_getv(terrain, Size2), local.x, local.z) + 0.4f;
 }
 
+// a player's zoom brings its orbit camera closer or further, before it's placed
+void orbit_zoom_system(iter* it) {
+    zox_sys_on_begin();
+    zox_sys_world();
+    zox_sys_begin();
+    zox_sys_in(ZeviceStick);
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_e();
+        zox_sys_i(ZeviceStick, zoom);
+        const entity camera = orbit_camera_of(world, get_input_action_player(world, e));
+        if (camera) {
+            const float distance = zox_getv(camera, OrbitDistance) - zoom->value.y * orbit_wheel;
+            zox_setm(camera, OrbitDistance, clampf(distance, orbit_distance_min, orbit_distance_max));
+        }
+    }
+    zox_sys_on_end();
+} zoxd_system(orbit_zoom_system);
+
 void orbit_camera_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
     zox_sys_begin();
-    zox_sys_in(PlayerState);
+    zox_sys_in(ZeviceStick);
+    zox_sys_in(ZevicePointerDelta);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_sys_i(PlayerState, state);
-        const entity camera = zox_get_link(world, e, CameraLink);
-        if (state->value != zox_player_state_playing || !zox_valid(camera) ||
-            zox_getv(camera, CameraState) != zox_camera_state_third_person) {
+        zox_sys_i(ZeviceStick, stick);
+        zox_sys_i(ZevicePointerDelta, delta);
+        const entity player = get_input_action_player(world, e);
+        const entity camera = orbit_camera_of(world, player);
+        const entity target = camera ? zox_get_link(world, camera, CameraTarget) : 0;
+        if (!zox_valid(target)) {
             continue;
         }
-        const entity target = zox_get_link(world, camera, CameraTarget);
-        if (!zox_valid(target) || !zox_has(camera, OrbitDistance)) {
-            continue;
-        }
-        const float3 input = orbit_read_input(world, e);
+        const float2 input = orbit_look(world, player, delta->value, stick->value);
         float idle = zox_has(camera, OrbitIdle) ? zox_getv(camera, OrbitIdle) : orbit_auto_delay;
         if (input.x != 0 || input.y != 0) {
             idle = 0;
@@ -123,13 +114,11 @@ void orbit_camera_system(iter* it) {
             const float amount = fminf(1, orbit_auto_follow * zox_delta_time);
             euler.y = orbit_follow_yaw(euler.y, zox_getv(target, Velocity3D), amount);
         }
-        const float distance = clampf(zox_getv(camera, OrbitDistance) + input.z, orbit_distance_min, orbit_distance_max);
         const float3 look = orbit_look_point(zox_getv(target, Position3D));
-        float3 wanted = orbit_position(look, euler, distance);
+        float3 wanted = orbit_position(look, euler, zox_getv(camera, OrbitDistance));
         wanted.y = fmaxf(wanted.y, orbit_ground(world, target, wanted));
         const float ease = fminf(1, orbit_follow * zox_delta_time);
         const float3 position = float3_lerp(zox_getv(camera, Position3D), wanted, ease);
-        zox_setv(camera, OrbitDistance, distance);
         zox_setv(camera, OrbitIdle, idle);
         zox_setv(camera, Euler, euler);
         zox_setv(camera, Position3D, position);

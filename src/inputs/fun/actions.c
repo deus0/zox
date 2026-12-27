@@ -15,7 +15,7 @@ static inline entity get_input_action_player(ecs* world, entity action) {
     return zox_get_parent(world, zox_get_parent(world, action));
 }
 
-// what a source gives this frame: a button's state, or a stick's push
+// what a source gives this frame: a button's state, or a push: a stick's, a wheel's notches, a pointer's pixels
 typedef struct {
     entity device;
     entity zevice;      // the component it's read from
@@ -51,6 +51,12 @@ static void input_binding_press(ecs* world, entity actions, entity e, const inpu
         if (devices_get_pressed(button->value)) {
             devices_set_released_this_frame(&button->value, 0);
         }
+    }
+    if (source->zevice == zox_id(ZevicePointerDelta)) {
+        if (zox_has(action, ZevicePointerDelta)) {
+            zox_setm(action, ZevicePointerDelta, int2_add(zox_getv(action, ZevicePointerDelta), float2_to_int2(source->push)));
+        }
+        return;
     }
     const float2 push = zox_has(e, ZeviceStick) ? zox_getv(e, ZeviceStick) : source->push;
     if (stick && button && devices_get_pressed_this_frame(source->button)) {
@@ -109,6 +115,9 @@ void fill_input_actions(ecs* world, entity actions) {
             if (zox_has(e, ZeviceStick)) {
                 zox_setm(e, ZeviceStick, float2_zero);
             }
+            if (zox_has(e, ZevicePointerDelta)) {
+                zox_setm(e, ZevicePointerDelta, int2_zero);
+            }
         }
     }
     const entity player = zox_get_parent(world, actions);
@@ -138,17 +147,23 @@ void fill_input_actions(ecs* world, entity actions) {
                 zox_input_button(ZevicePointerRight)
                 #undef zox_input_button
                 source.button = 0;
+                // a finger's only while it turns the view (not begun on a ui, nor the joystick's)
+                if (zox_has(e, ZevicePointerDelta) && (!zox_has(e, Finger) || touch_look_swiping(world, e))) {
+                    source.zevice = zox_id(ZevicePointerDelta);
+                    source.push = int2_to_float2(zox_getv(e, ZevicePointerDelta));
+                    input_source_add(world, actions, source);
+                }
                 if (zox_has(e, ZeviceStick)) {
                     source.zevice = zox_id(ZeviceStick);
                     source.push = zox_getv(e, ZeviceStick);
                     input_source_add(world, actions, source);
                 }
                 if (zox_has(e, ZeviceWheel) && zox_getv(e, ZeviceWheel).y) {
-                    // a notch is a press of its way, for the frame
+                    // notches are a press of their way, for the frame, and a push by how many
                     source.zevice = zox_id(ZeviceWheel);
                     source.type = zox_getv(e, ZeviceWheel).y > 0 ? zox_wheel_up : zox_wheel_down;
                     source.button = process_input_button(0, 1);
-                    source.push = float2_zero;
+                    source.push = int2_to_float2(zox_getv(e, ZeviceWheel));
                     input_source_add(world, actions, source);
                 }
             }

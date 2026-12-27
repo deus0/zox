@@ -1,6 +1,7 @@
 // Actions: what an input means (jump, pause), not what's pressed (doc/engine/inputs.md)
 //  - an action's kind is a tag, of the module that owns the meaning (the general ones here, a game's in the game)
-//  - a player's InputActions has them as its children: zevices with their tag, a ZeviceButton or a ZeviceStick
+//  - a player's InputActions has them as its children: zevices with their tag, a ZeviceButton or a ZeviceStick (a rate),
+//    ZevicePointerDelta when pixels do it too (a mouse, a swipe: how far, not how fast)
 //  - a map (a context) is a tag too, its InputBindings the tag's children; an InputActions links the maps that are on
 zox_tag(InputActions);
 zox_tag(InputBinding);          // a source (DeviceLink, ZeviceLink, DeviceButtonType) and the action it presses
@@ -10,7 +11,7 @@ zox_tag(InputActionLink);       // a binding's action, by its tag
 zox_tag(InputMapLinks);         // the maps that are on, by their tags
 zoxc_byte(InputMapPriority);    // on a map: of those on, the highest binding a source takes it, lower ones never see it
 zox_tag(ActionMove);            // sticks
-zox_tag(ActionLook);
+zox_tag(ActionLook);            // and pixels
 zox_tag(ActionRun);             // buttons
 zox_tag(ActionCrouch);
 zox_tag(ActionCrouchToggle);

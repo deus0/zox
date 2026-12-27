@@ -302,7 +302,6 @@ static void zox_tst_ib_check_look(ecs* world, entity character) {
     zox_tst_ib_push(world, zox_tst_ib_stick(world, zox_tst_ib_touch, zox_device_stick_right), (float2) { 0.5f, 0 }, reader);
     turned = zox_tst_ib_turned(world, character, before);
     zox_tst_check(zox_tst_ib_near(turned, 0.02f), "the touch look joystick half left turned [%.4f]", turned);
-    zox_add(zox_get_parent(world, zox_tst_ib_mouse), Disabled);     // a still mouse counts over a swipe
     zox_setm(finger, ZevicePointer, process_input_button(0, 1));
     zox_tst_ib_drag(world, finger, (int2) { 10, 0 }, reader);
     turned = zox_tst_ib_turned(world, character, before);
@@ -312,7 +311,6 @@ static void zox_tst_ib_check_look(ecs* world, entity character) {
     turned = zox_tst_ib_turned(world, character, before);
     zox_tst_check(!turned, "a swipe begun on a ui turned [%.4f]", turned);
     zox_remove(finger, TouchLookBlocked);
-    zox_remove(zox_get_parent(world, zox_tst_ib_mouse), Disabled);
     zox_setm(finger, ZevicePointer, 0);
     // up and down pitch the view
     const float4 level = zox_getv(camera, LocalRotation3D);
@@ -491,6 +489,9 @@ static void zox_tst_ib_check_camera(ecs* world, entity character) {
     const float3 euler = zox_getv(camera, Euler);
     zox_tst_ib_drag(world, zox_tst_ib_mouse, (int2) { 10, 0 }, zox_id(free_camera_rotate_system));
     zox_tst_check(zox_getv(camera, Euler).y < euler.y, "the mouse right didn't turn the free camera");
+    const float jumped = zox_getv(camera, Euler).y;
+    zox_tst_ib_drag(world, zox_tst_ib_mouse, (int2) { 130, 0 }, zox_id(free_camera_rotate_system));
+    zox_tst_check(zox_getv(camera, Euler).y == jumped, "a mouse's jump of 130 pixels turned the free camera");
     zox_tst_ib_key(world, zox_key_F1, zox_id(free_roam_toggle_system));
     zox_tst_check(zox_getv(camera, CameraState) == zox_camera_state_first_person && !zox_has(camera, Roaming),
         "F1 didn't put the camera back");
@@ -502,7 +503,7 @@ static void zox_tst_ib_check_camera(ecs* world, entity character) {
     zox_tst_check(zox_getv(camera, CameraState) == zox_camera_state_third_person, "third person: camera state [%i]", zox_getv(camera, CameraState));
     // the wheel zooms the orbit camera, up closer
     const float distance = zox_getv(camera, OrbitDistance);
-    zox_tst_ib_wheel(world, 1, zox_id(orbit_camera_system));
+    zox_tst_ib_wheel(world, 1, zox_id(orbit_zoom_system));
     zox_tst_check(zox_tst_ib_near(zox_getv(camera, OrbitDistance), distance - 0.8f), "the wheel zoomed from [%.2f] to [%.2f]",
         distance, zox_getv(camera, OrbitDistance));
     const float yaw = zox_getv(camera, Euler).y;

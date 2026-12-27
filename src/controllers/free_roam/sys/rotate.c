@@ -9,44 +9,18 @@ void free_camera_rotate_system(iter* it) {
     rotate_power *= 10.0;
 #endif
     zox_sys_world();
+    zox_sys_begin();
+    zox_sys_in(ZevicePointerDelta);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        entity camera = zox_get_link(world, e, CameraLink);
-        if (!zox_valid(camera) ||
-            !zox_has(camera, Roaming)
-        ) {
+        zox_sys_i(ZevicePointerDelta, pixels);
+        const int2 delta = pixels->value;
+        const entity camera = zox_get_link(world, get_input_action_player(world, e), CameraLink);
+        if (!zox_valid(camera) || !zox_has(camera, Roaming) || int_abs(delta.x) + int_abs(delta.y) >= max_mouse_delta) {
             continue;
         }
-        /*byte camera_state = zox_getv(camera->value, CameraState);
-        if (camera_state != zox_camera_state_free) {
-            continue;
-        }*/
-        entity devices[zox_children_capacity];
-        uint length = zox_get_children_by_id(world, e, devices, zox_children_capacity, zox_id(Device));
-        for (uint j = 0; j < length; j++) {
-            entity e2 = devices[j];
-            if (zox_has(e2, Disabled)) {
-                continue;
-            }
-            uint children_capacity = zox_children_capacity;
-            entity children[children_capacity];
-            uint children_length = zox_get_children(world, e2, children, children_capacity);
-            for (uint k = 0; k < children_length; k++) {
-                entity e3 = children[k];
-                if (zox_has(e3, Disabled)) {
-                    continue;
-                }
-                if (zox_has(e3, ZevicePointerDelta) && (!zox_has(e3, Finger) || touch_look_swiping(world, e3))) {
-                    float2 delta = int2_to_float2(zox_getv(e3, ZevicePointerDelta));
-                    if (int_absf(delta.x) + int_absf(delta.y) >= max_mouse_delta || (delta.x == 0 &&delta.y == 0)) {
-                        continue;
-                    }
-                    Euler* euler = zox_getm(camera, Euler);
-                    float3 eulerAddition = { delta.y * rotate_power, -delta.x * rotate_power, 0 };
-                    euler->value = float3_add(euler->value, eulerAddition);
-                }
-            }
-        }
+        Euler* euler = zox_getm(camera, Euler);
+        euler->value = float3_add(euler->value, (float3) { delta.y * rotate_power, -delta.x * rotate_power, 0 });
     }
     zox_sys_on_end();
 } zoxd_system(free_camera_rotate_system);
