@@ -52,7 +52,7 @@ static inline void zox_tst_swing_solve(ecs* world, swing_pose pose) {
     swing_arm_target(world, &now, zox_tst_arm_shoulder, head_rotation, look, -1, pose, NULL,
         zox_getv(zox_tst_arm_camera, Position3D), NULL);
     zox_run(world, zox_id(arm_ik_system));
-    zox_run(world, zox_id(transform3_children_system));
+    zox_run(world, zox_id(root_place3_system));
 }
 
 static inline void zox_tst_swing_pose_sample(ecs* world, byte kind, float phase) {

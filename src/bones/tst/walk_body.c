@@ -98,7 +98,7 @@ static void zox_tst_loco_run(ecs* world, double dt) {
     zox_run(world, zox_id(feet_plant_system));
     zox_run(world, zox_id(leg_ik_system));
     zox_run(world, zox_id(bone_bodies_system));
-    zox_run(world, zox_id(transform3_children_system));
+    zox_run(world, zox_id(root_place3_system));
     zox_delta_time = delta;
 }
 

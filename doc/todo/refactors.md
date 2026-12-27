@@ -132,7 +132,7 @@ is next, 50 at a time). Smallest first, an item is open only while live code sti
     gam/zoxel/tst/actions), vodes/doors/tst/door_sky.c and door_light.c use terrain/tst/glow_relight.c's room helpers
 - Attached without being owned (agreed 2026-12-26, after the merges' second round): an `AttachLink` to what it's on and an
   `Attached` tag, in transforms3
-	- one system once its target is placed: `set_position_rotation_scale_recursive` from the target's pose, so its
+	- one system once its target is placed: `place3_under` the target's pose, so its
 	  `LocalPosition3D` and `LocalRotation3D` are its place on it as a child's are
 	- for a player's camera, the menu's and any npc watched. `camera_detach` and its three callers go, and the commented
 	  `shadow_position_system` (sys/shadow.c) it replaces

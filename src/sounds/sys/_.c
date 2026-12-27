@@ -72,10 +72,10 @@ void zox_systems_sounds(ecs *world) {
         [none] Sound,
         [none] core.Dirty
     );
-    // multi threaded, after the hierarchy's barrier (every source and the listener placed), in order (sys/mix.c)
+    // multi threaded, once all is placed (every source and the listener placed), in order (sys/mix.c)
     zox_system(
         sound_read_system,
-        zoxp_billboards,
+        zoxp_matrices,
         [in] ?SoundData,
         [in] ?SoundDataRef,
         [in] ?SoundNote,
@@ -88,7 +88,7 @@ void zox_systems_sounds(ecs *world) {
     );
     zox_system(
         sound_gain_system,
-        zoxp_billboards,
+        zoxp_matrices,
         [in] SoundVolume,
         [in] ?SoundFade,
         [in] ?InstrumentType,
@@ -99,10 +99,10 @@ void zox_systems_sounds(ecs *world) {
         [out] SoundStretch,
         [none] SoundPlaying
     );
-    // after the matrices' barrier: every sound's stretch made
+    // past a sync: every sound's stretch made
     zox_system(
         mixer_sum_system,
-        zoxp_matrices,
+        zoxp_cleanup,
         [in] MixerOutput,
         [out] MixerMuffle,
         [out] SoundStretch,

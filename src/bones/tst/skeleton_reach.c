@@ -48,7 +48,7 @@ void zox_tst_skeleton_reach_check(ecs* world) {
     int runs = 0;
     while (runs < 10 && !(runs && zox_tst_skeleton_reach_on(world, &arm, target, reach))) {
         zox_run(world, zox_id(arm_ik_system));
-        zox_run(world, zox_id(transform3_children_system));
+        zox_run(world, zox_id(root_place3_system));
         runs++;
     }
     const float miss = float3_distance(zox_getv(hand, Position3D), target);

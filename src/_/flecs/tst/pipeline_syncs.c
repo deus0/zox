@@ -11,7 +11,7 @@
 //    planes while their worker still wrote them, chunks beside the camera hidden a frame (2026-12-21)
 //  - run: bash bsh/tst.sh pipeline_syncs
 
-#define zox_tst_pipeline_merges_max 12
+#define zox_tst_pipeline_merges_max 11
 
 static const char* zox_tst_pipeline_phase_name(ecs* world, entity system) {
     const entity phase = ecs_get_target(world, system, EcsDependsOn, 0);
@@ -27,11 +27,11 @@ static inline byte zox_tst_pipeline_is_mt(ecs* world, entity system) {
 static const char* zox_tst_pipeline_ordered[][2] = {
     { "balance_system", "loose3_system" },  // a skeleton pushes its body (Acceleration3D): the contacts count every push
     { "loose3_system", "friction3_system" },    // and the body, stepped by another worker, has what they give it
-    { "transform3_children_system", "chunk_frustum_system" },   // the cameras it culls by
+    { "root_place3_system", "chunk_frustum_system" },   // the cameras it culls by
     { "portal_views_system", "chunk_frustum_system" },  // and the ones past portals
     { "chunk_frustum_system", "camera_render3_system" },    // its Invisible tags, the draws filter them
     { "sound_gain_system", "mixer_sum_system" },    // every sound's samples
-    { "transform3_children_system", "sound_read_system" },  // its source and listener placed
+    { "root_place3_system", "sound_read_system" },  // its source and listener placed
 };
 
 // the reader after its writer with a merge between them (every worker done writing), else it logs why
@@ -146,7 +146,8 @@ void zox_tst_pipeline_syncs_check(ecs* world) {
     //  15 with save_identify_system off till one asks for its ID,
     //  14 with character_journal_system off till one is asked for;
     //  13 without zoxp_bodies_sync, a skeleton's own worker poses its limbs and turns its bones;
-    //  12 with pals_journal_system off till what holds a pal changes or one is asked for
+    //  12 with pals_journal_system off till what holds a pal changes or one is asked for;
+    //  11 with everything placed by one main thread run, no waits between its steps (2026-12-27)
     zox_tst_check(merges <= zox_tst_pipeline_merges_max, "[%i] merges, over [%i]: a main thread system in a multi \
 threaded phase? (listed above)", merges, zox_tst_pipeline_merges_max);
     zox_tst_check(!sandwiched, "[%i] main thread systems between multi threaded ones", sandwiched);

@@ -4,23 +4,31 @@
 #include "transform_matrix.c"
 #include "transform_matrix_scale.c"
 #include "shadow.c"
-#include "children.c"
+#include "root_place.c"
 
 void zox_systems_transforms3(ecs *world) {
-    // multi threaded: each root (no local transform) writes its own subtree, zoxp_hierarchy_sync has layouts
-    //  and trails done first
-    zox_system(
-        transform3_children_system,
+    // main thread: a query by depth goes on one (doc/engine/systems.md)
+    zox_system_1(
+        root_place3_system,
         zoxp_hierarchy,
-        [in] transforms3.Position3D,
-        [in] transforms3.Rotation3D,
-        [none] !transforms3.LocalPosition3D,
-        [none] !transforms3.LocalRotation3D,
-        [none] !transforms.LocalScale1,
-        [none] !transforms3.LocalScale3,
-        [none] !transforms.DisableTransform
+        [in] ?transforms3.LocalPosition3D,
+        [in] ?transforms3.LocalRotation3D,
+        [in] ?transforms.LocalScale1,
+        [in] ?transforms3.LocalScale3,
+        [in] transforms3.Position3D(cascade ChildOf),
+        [in] transforms3.Rotation3D(up ChildOf),
+        [in] ?transforms.Scale1(up ChildOf),
+        [in] ?transforms3.Scale3(up ChildOf),
+        [out] transforms3.Position3D,
+        [out] transforms3.Rotation3D,
+        [out] ?transforms.Scale1,
+        [out] ?transforms3.Scale3,
+        [none] ?transforms.IgnoreParentRotation,
+        [none] ?transforms.DisableParentScale,
+        [none] ?transforms.ElementBillboard,
+        [none] !transforms.DisableTransform,
+        [none] !transforms.DisableParentTransform
     );
-    add_system_process_counter(world, zox_id(transform3_children_system));
     // TODO: Merge these limits, EulerLimits float4
     // TODO: Put this in a new zoxp_transform_limit phase
     zox_system(
@@ -75,3 +83,4 @@ void zox_systems_transforms3(ecs *world) {
         [none] !transforms.DisableTransform
     );
 }
+

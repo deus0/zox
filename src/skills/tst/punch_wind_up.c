@@ -171,7 +171,7 @@ void zox_tst_punch_wind_up_check(ecs* world) {
         zox_setv(skeleton, SwingStart, zox_current_time - 0.5 * zox_tst_wind_swing_speed);
         zox_run(world, zox_id(swing_ik_system));
         zox_run(world, zox_id(arm_ik_system));
-        zox_run(world, zox_id(transform3_children_system));
+        zox_run(world, zox_id(root_place3_system));
         zox_tst_wind_hit_out = float_max(zox_tst_wind_hit_out, zox_tst_wind_out(world, shoulder));
     }
     const entity skill = zox_tst_wind_skill;

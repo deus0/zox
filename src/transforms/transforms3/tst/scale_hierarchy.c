@@ -38,7 +38,7 @@ static void zox_tst_transform3_scale_hierarchy_check(ecs* world) {
     const float3 moves[] = { { 0, 0, 0 }, { -5, 1, 8 } };
     for (int i = 0; i < 2; i++) {
         zox_setv(root, Position3D, float3_add(origin, moves[i]));
-        zox_run(world, zox_id(transform3_children_system));
+        zox_run(world, zox_id(root_place3_system));
         zox_tst_check(zox_tst_transform3_near(zox_getv(scaled, Position3D), float3_add(((float3) { 22, 26, 28 }), moves[i])),
             "XYZ scale and yaw produced the wrong child offset at sample [%i]", i);
         zox_tst_check(zox_tst_transform3_near(zox_getv(own_scale, Position3D), float3_add(((float3) { 14, 23, 28 }), moves[i])),

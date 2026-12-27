@@ -39,7 +39,7 @@ static float3 zox_tst_finger_curl_local(ecs* world, entity tip) {
 }
 
 static void zox_tst_finger_curl_measure(ecs* world, float3* tips) {
-    zox_run(world, zox_id(transform3_children_system));
+    zox_run(world, zox_id(root_place3_system));
     for (byte i = 0; i < 2; i++) {
         tips[i] = zox_tst_finger_curl_local(world, zox_tst_finger_curl_tips[i]);
     }

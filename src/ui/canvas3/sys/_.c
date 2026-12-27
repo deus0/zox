@@ -28,16 +28,16 @@ void zox_systems_canvas3(ecs *world) {
         [none] !core.Initialize,
         [none] !texts.TextGlyphMap,
     );
-    motion_billboards_register(world);
     zox_filter(
         ui3_raycast_elements,
         [in] transforms.TransformMatrix,
         [in] layouts.LayoutSize,
         [none] layouts.Canvas3
     );
-    zox_system_ctx(
+    // by the canvases' matrices, made after it (zoxp_matrices)
+    zox_system_ctx_1(
         ui3_raycast_system,
-        zoxp_billboards,
+        zoxp_views,
         ui3_raycast_elements,
         [out] inputs.ZevicePointerPosition,
         [none] inputs.ZevicePointer

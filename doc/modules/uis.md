@@ -22,7 +22,7 @@ Code: [src/ui/canvas3/sys/render.c](../../src/ui/canvas3/sys/render.c) (`canvas3
 
 ## How they draw
 
-- A canvas (`Canvas3`; `ElementBillboard` ones turn to face the camera: `billboard_system`) is a transform in the
+- A canvas (`Canvas3`; `ElementBillboard` ones turn to face the camera: `billboard_system`, before they're placed, and exactly by each camera that draws them) is a transform in the
   world; its elements (`Element3`: frames, bars, glyphs) are textured quads laid out on it in pixels (`layout3`), the
   canvas `Scale1` metres high.
 - Canvases may number 9000+, their elements under 100 each, so only elements are ordered, never all canvases:

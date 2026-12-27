@@ -40,7 +40,8 @@ static void zox_tst_transform2_hierarchy_check(ecs* world) {
     const float2 moves[] = { { 0, 0 }, { 5, -6 } };
     for (int i = 0; i < 2; i++) {
         zox_setv(root, Position2, float2_add(origin, moves[i]));
-        zox_run(world, zox_id(transform2_children_system));
+        zox_run(world, zox_id(root_place2_system));
+        zox_run(world, zox_id(root_lines2_system));
         zox_tst_check(zox_tst_transform2_near(zox_getv(child, Position2), float2_add(((float2) { 7, 24 }), moves[i])),
             "child position did not compose the root's translation, rotation and XY scale at sample [%i]", i);
         zox_tst_check(zox_tst_transform2_near(zox_getv(grandchild, Position2), float2_add(((float2) { 11, 21 }), moves[i])),

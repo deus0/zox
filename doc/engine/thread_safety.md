@@ -83,11 +83,10 @@ Barriers. `zoxp_contacts_sync` and `zoxp_physics_sync` (2026-12-26): a body is p
 balance, its player's controls, a hit), by another worker than the one that steps it. The first has every push in before
 what bodies do to each other is worked out from them, the second has that in before they step; without them a push from a slower
 worker was a frame late or lost (tst `push_lands`, `loose_frame`). Then the transform chain (2026-11-12): physics ->
-`zoxp_follow_sync` -> trails, ik targets -> `zoxp_locals_sync` -> 3D layouts, ik and bone bodies -> `zoxp_hierarchy_sync` -> hierarchy ->
-`zoxp_billboards_sync` -> billboards -> `zoxp_matrices_sync` -> matrices. Each step reads what the one before
-wrote. `trail_system`, `layout3_system`, `transform3_children_system` and `billboard_system` were main thread to be
-those syncs (the 2026-09-18 crash fixes), now multi threaded: each root writes only its own subtree (the roots
-with parents are chunks, under the app, which has no transform).
+`zoxp_follow_sync` -> trails, ik targets -> `zoxp_locals_sync` -> 3D layouts, ik and bone bodies -> everything placed, on the main
+thread -> matrices. Each step reads what the one before wrote. Placing (hierarchy, then portals' views) is one main thread
+run since 2026-12-27: flecs merges as it goes from the workers to the main thread and back, so it needs no barriers
+([Trees by depth](systems.md#trees-by-depth)). `trail_system` and `layout3_system` are multi threaded.
 
 Bone bodies (`zoxp_bodies`) have no barrier (2026-12-26): what poses a near body's bones in `zoxp_locals` walks the
 skeletons, as they do, so one worker poses a skeleton's limbs and then turns its bones (tst `pose_frame`). A system that poses

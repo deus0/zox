@@ -3,6 +3,7 @@ uint transforms3_children_capacity = 251;
 #include "com/_.c"
 #include "pre/_.c"
 #include "fun/_.c"
+#include "fun/place3.c"
 #include "sys/_.c"
 #ifdef zox_tests
 #include "tst/_.c"

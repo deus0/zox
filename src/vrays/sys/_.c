@@ -5,7 +5,7 @@ void zox_systems_vrays(ecs* world) {
     // after the hierarchy places the casters: next frame's systems read their rays through links, merges between
     zox_system(
         chunk3_raycast_system,
-        zoxp_billboards,
+        zoxp_matrices,
         [in] vrays.RaycastRange,
         [out] vrays.RaycastVoxelData,
         [none] !raycasts.RaycastHanded

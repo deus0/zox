@@ -3,7 +3,7 @@
 //    spine: spine_bones_find), the head on the chest with a first person camera, the right arm: shoulder (as
 //    generated, its IKWeight 1), bicep, elbow and hand, linked as a generated body links them (HeadBoneLink, ShoulderBoneLink, HandBoneLink)
 //  - the chest sits at the skeleton's origin unturned: its children are where they'd be on the skeleton itself
-//  - placed at once (transform3_children_system run directly)
+//  - placed at once (root_place3_system run directly)
 entity zox_tst_arm_owner = 0;
 entity zox_tst_arm_skeleton = 0;
 entity zox_tst_arm_chest = 0;
@@ -58,6 +58,6 @@ entity zox_tst_arm_skeleton_spawn(ecs* world, entity owner) {
     zox_tst_arm_hand = zox_tst_arm_bone(world, elbow, (float3) { -0.18f, 0.10f, 0 }, (float3) { 0, -0.16f, 0 });
     zox_add(zox_tst_arm_hand, HandBone);
     zox_set_link(world, zox_tst_arm_skeleton, HandBoneLink, zox_tst_arm_hand);
-    zox_run(world, zox_id(transform3_children_system));
+    zox_run(world, zox_id(root_place3_system));
     return zox_tst_arm_skeleton;
 }

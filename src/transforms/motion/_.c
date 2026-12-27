@@ -24,23 +24,20 @@ void import_motion(ecs* world) {
         [out] UITrail,
         [out] transforms3.Position3D
     );
-}
-
-// cameras and 3D elements are imported after transforms, so their existing module invokes this registration
-void motion_billboards_register(ecs* world) {
-    motion_invisible = ecs_lookup(world, "core.Invisible");
     zox_filter(
         billboard_cameras,
         [in] transforms3.Position3D,
         [in] transforms3.Rotation3D,
         [none] motion.Viewpoint
     );
+    // before they're placed, by the cameras' places so far: drawn, each is turned to its camera as it is then (element3_billboard_turn)
     zox_system_ctx(
         billboard_system,
-        zoxp_billboards,
+        zoxp_locals,
         billboard_cameras,
         [in] transforms3.Position3D,
         [out] transforms3.Rotation3D,
-        [none] motion.ElementBillboard
+        [none] transforms.ElementBillboard,
+        [none] !core.Invisible
     );
 }

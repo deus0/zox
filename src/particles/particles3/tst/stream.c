@@ -39,7 +39,7 @@ static void zox_tst_particle_stream_check(ecs* world) {
     for (int pass = 0; pass < 2; pass++) {
         zox_setv(parent, Position3D, centres[pass]);
         zox_setv(parent, Color, parent_colors[pass]);
-        zox_run(world, zox_id(transform3_children_system));
+        zox_run(world, zox_id(root_place3_system));
         zox_tst_check(float3_equals(zox_getv(streamer, Position3D), centres[pass]), "the emitter did not follow its parent");
         zox_tst_particle_stream_ticks(world, steps[pass], 10.03125 + pass);
         zox_tst_check(zox_count_types(Particle3D) - before == (pass + 1) * rate,

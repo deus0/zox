@@ -34,6 +34,16 @@
 #define zox_sys_out(name)\
     name *name##_ = ecs_field(it, name, fi++);
 
+// a term of another entity's (up ChildOf): one for all the rows, NULL without one, and whose it is
+#define zox_sys_in_up(name)\
+    const name* up_##name = ecs_field(it, name, fi);\
+    const entity up_##name##_e = ecs_field_src(it, fi++);\
+    (void) up_##name##_e;
+
+// an optional tag, 1 if the rows have it
+#define zox_sys_is(name)\
+    const byte is_##name = ecs_field_is_set(it, fi++);
+
 #define zox_sys_i(name, variable_name)\
     const name *variable_name = &name##_[i];
 

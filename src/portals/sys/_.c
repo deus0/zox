@@ -23,7 +23,7 @@ void zox_systems_portals(ecs* world) {
     // after chunk3_raycast_system (vrays, imported before)
     zox_system(
         portal_raycast_system,
-        zoxp_billboards,
+        zoxp_matrices,
         [in] vrays.RaycastRange,
         [out] vrays.RaycastVoxelData,
         [none] !raycasts.RaycastHanded
@@ -73,10 +73,10 @@ void zox_systems_portals(ecs* world) {
         [none] !cameras.CameraEarly,
         [none] !cameras.CameraFilter
     );
-    // after the cameras are where they'll draw from (zoxp_hierarchy, zoxp_follow), before their matrices
-    zox_system_ctx(
+    // main thread, once the cameras are where they'll draw from (zoxp_hierarchy), before their matrices
+    zox_system_ctx_1(
         portal_views_system,
-        zoxp_billboards,
+        zoxp_views,
         portals,
         [in] transforms3.Position3D,
         [in] transforms3.Rotation3D,
@@ -90,7 +90,7 @@ void zox_systems_portals(ecs* world) {
         [none] !cameras.CameraEarly,
         [none] !cameras.CameraFilter
     );
-    // past a sync: by then every camera's thread has said which it wants
+    // after portal_views_system: every camera has said which it wants
     zox_system(
         portal_views_idle_system,
         zoxp_matrices,

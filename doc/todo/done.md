@@ -5,6 +5,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-27
+- 2026-12-27 [transforms] trees placed by a query, parents first, on the main thread, not walked from their roots by the workers: one wait less a frame ([Trees by depth](../engine/systems.md#trees-by-depth))
 - 2026-12-27 [tests] a frozen test holds no place in the line for a slot, those after it waited for ever (a paused local model's)
 - 2026-12-27 [ecs] flecs' stale reachable cache was a deleted parent's children left behind: the patch that hid it is gone, the one that cleans up stays, perf_stream_game's slowest frame 54 to 45ms (tst parent_id_reused, nf_root_records)
 - 2026-12-27 [saves] a chunk's block data or switched on blocks in a broken file are refused: a length past the buffer's end, a tree without end (tst block_datas_io, active_octree_file)

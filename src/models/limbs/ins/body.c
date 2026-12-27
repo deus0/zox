@@ -1,7 +1,7 @@
 // a grown model (ModelLimbs) drawn on its skeleton: its limbs bones (sys/bones.c) that bend in the wind (bones/sys/sway.c)
 //  - owner: where its cube's middle is (Position3D, Rotation3D), RenderDepth and light. Its skeleton once the model's done
 void limbs_body_begin(ecs* world, entity owner, entity model) {
-    if (!zox_has(owner, Rotation3D)) {      // its bones only follow one with it (transform3_children_system)
+    if (!zox_has(owner, Rotation3D)) {      // its bones only follow one with it (root_place3_system)
         zox_setv(owner, Rotation3D, quaternion_identity);
     }
     zox_link(world, owner, VoxLink, model);

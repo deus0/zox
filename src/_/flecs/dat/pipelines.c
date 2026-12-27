@@ -2,7 +2,7 @@
 
 extern ecs_entity_t zoxp_begin, zoxp_spawn, zoxp_octree_write, zoxp_octree_read;
 extern ecs_entity_t zoxp_update, zoxp_post_update, zoxp_contacts, zoxp_physics, zoxp_follow, zoxp_locals, zoxp_bodies, zoxp_hierarchy;
-extern ecs_entity_t zoxp_billboards, zoxp_matrices, zoxp_cameras, zoxp_gpu_upload, zoxp_render;
+extern ecs_entity_t zoxp_views, zoxp_matrices, zoxp_cameras, zoxp_gpu_upload, zoxp_render;
 extern ecs_entity_t zoxp_end, zoxp_cleanup, zoxp_writable;
 
 // aliases, names for what a system does
@@ -96,9 +96,9 @@ entity zoxp_physics;            // after a barrier: movement, collisions
 entity zoxp_follow;             // after a barrier: what follows moved bodies (trails, ik targets, orbit cameras)
 entity zoxp_locals;             // after a barrier: local transforms placed (ui layouts, ik solves)
 entity zoxp_bodies;             // bones as bodies on their joints, after every pose: posed by their skeleton's worker, in zoxp_locals too
-entity zoxp_hierarchy;          // after a barrier: local to world transforms, down the hierarchy
-entity zoxp_billboards;         // after a barrier: billboards face the cameras (their world transforms)
-entity zoxp_matrices;           // after a barrier: world transforms to matrices
+entity zoxp_hierarchy;          // main thread: local to world transforms, parents first
+entity zoxp_views;              // main thread: what goes by the cameras once they're placed (portals' views, rays at canvases)
+entity zoxp_matrices;           // everything placed: world transforms to matrices, what reads them (sounds, rays)
 entity zoxp_cameras;            // view and projection matrices
 entity zoxp_render;             // main thread: drawing
 entity zoxp_end;                // main thread: time, the frame presented
@@ -122,20 +122,18 @@ void initialize_zox_phases(ecs* world) {
     zox_phase_after(zoxp_contacts, contacts_sync);
     const entity physics_sync = zox_phase_barrier(world, "zoxp_physics_sync", zoxp_contacts);
     zox_phase_after(zoxp_physics, physics_sync);
-    // the transform chain, each step multi threaded, a barrier before each: physics -> follow -> locals ->
-    //  hierarchy -> billboards -> matrices, each reads what the step before wrote. Bodies go straight after locals: what poses
-    //  a skeleton's bones there walks the skeletons too, so one worker does both (tst pose_frame)
+    // the transform chain, a merge before each step: physics -> follow -> locals -> hierarchy -> matrices, each reads what the step
+    //  before wrote. Bodies go straight after locals: what poses a skeleton's bones there walks the skeletons too, so one worker
+    //  does both (tst pose_frame)
     const entity follow_sync = zox_phase_barrier(world, "zoxp_follow_sync", zoxp_physics);
     zox_phase_after(zoxp_follow, follow_sync);
     const entity locals_sync = zox_phase_barrier(world, "zoxp_locals_sync", zoxp_follow);
     zox_phase_after(zoxp_locals, locals_sync);
     zox_phase_after(zoxp_bodies, zoxp_locals);
-    const entity hierarchy_sync = zox_phase_barrier(world, "zoxp_hierarchy_sync", zoxp_bodies);
-    zox_phase_after(zoxp_hierarchy, hierarchy_sync);
-    const entity billboards_sync = zox_phase_barrier(world, "zoxp_billboards_sync", zoxp_hierarchy);
-    zox_phase_after(zoxp_billboards, billboards_sync);
-    const entity matrices_sync = zox_phase_barrier(world, "zoxp_matrices_sync", zoxp_billboards);
-    zox_phase_after(zoxp_matrices, matrices_sync);
+    // hierarchy and views are one main thread run: the workers stop and start round it, it needs no barriers
+    zox_phase_after(zoxp_hierarchy, zoxp_bodies);
+    zox_phase_after(zoxp_views, zoxp_hierarchy);
+    zox_phase_after(zoxp_matrices, zoxp_views);
     zox_phase_after(zoxp_cameras, zoxp_matrices);
     zox_phase_after(zoxp_render, zoxp_cameras);
     // zoxp_end (time, present: main thread) straight after zoxp_render, one main thread op, then the cleanup

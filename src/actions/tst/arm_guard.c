@@ -27,7 +27,7 @@ static zox_tst_arm_guard_pose zox_tst_arm_guard_run(ecs* world, float seconds) {
         zox_run(world, zox_id(shoulder_raise_system));
         zox_run(world, zox_id(swing_ik_system));
         zox_run(world, zox_id(arm_ik_system));
-        zox_run(world, zox_id(transform3_children_system));
+        zox_run(world, zox_id(root_place3_system));
         const float4 now = zox_getv(shoulder, LocalRotation3D);
         const float angle = zox_tst_skeleton_arms_swing(world, shoulder) * radians_to_degrees;
         low = fminf(low, angle);

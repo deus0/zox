@@ -229,7 +229,7 @@ static void zox_tst_balance_run(ecs* world, int count, double dt) {
     zox_run(world, zox_id(arm_ik_system));
     zox_run(world, zox_id(leg_ik_system));
     zox_run(world, zox_id(bone_bodies_system));
-    zox_run(world, zox_id(transform3_children_system));
+    zox_run(world, zox_id(root_place3_system));
     for (int i = 0; i < count; i++) {
         zox_tst_balance_look(world, &zox_tst_balance[i], dt);
     }

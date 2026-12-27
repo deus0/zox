@@ -22,9 +22,9 @@ the one before:
 | `zoxp_follow` | what follows moved bodies: trails, ik targets, orbit cameras, after a barrier |
 | `zoxp_locals` | after a barrier: local transforms placed, ui layouts, ik solves |
 | `zoxp_bodies` | bones as bodies on their joints, after every pose, by the worker that posed them (bones/sys/bodies.c) |
-| `zoxp_hierarchy` | after a barrier: local to world transforms, down the hierarchy |
-| `zoxp_billboards` | after a barrier: billboards face the camera |
-| `zoxp_matrices` | after a barrier: world transforms to matrices |
+| `zoxp_hierarchy` | main thread: local to world transforms, parents first (see [Trees by depth](#trees-by-depth)) |
+| `zoxp_views` | main thread, the same run: what goes by the cameras once they're placed: portals' views, rays at canvases |
+| `zoxp_matrices` | everything placed: world transforms to matrices, what reads places (sounds, rays) |
 | `zoxp_cameras` | view and projection matrices, chunks culled |
 | `zoxp_render` | drawing, main thread |
 | `zoxp_end` | time, presenting the frame (`zoxp_time`, `zoxp_render_end`), main thread: one run with `zoxp_render` |
@@ -41,7 +41,7 @@ The aliases (`zoxp_state` is `zoxp_update` and so on) are names for what a syste
 
 ## Audit (2026-12-26)
 
-Active systems by phase in a game (`tst pipeline_syncs`), and the merges each ends with. 12 merges in tests, 11 in games
+Active systems by phase in a game (`tst pipeline_syncs`), and the merges each ends with. 11 merges in tests, 10 in games
 (`zox_tst_system` is test only), one more with a headset, and one more on a frame that gives IDs, keeps a pal, or loads or saves the
 player's character.
 
@@ -54,23 +54,23 @@ player's character.
 | `zoxp_update`, `zoxp_post_update` | 174 | | | state, update, ui, inputs to movement, saves' journals |
 | `zoxp_contacts` | 1 | | | loose bodies solved, one worker |
 | `zoxp_physics` | 12 | | | gravity, movement, collisions |
-| 7 barriers (`*_sync`) | 14 | | 7 | two round the contacts, five in the transform chain ([thread_safety.md](thread_safety.md)) |
-| `zoxp_follow` .. `zoxp_matrices` | 34 | | | ik, layouts, bodies, hierarchy, billboards, sounds, matrices |
+| 4 barriers (`*_sync`) | 8 | | 4 | two round the contacts, two in the transform chain ([thread_safety.md](thread_safety.md)) |
+| `zoxp_follow` .. `zoxp_bodies` | 18 | | 1 | ik, layouts, bodies |
+| `zoxp_hierarchy`, `zoxp_views` | 7 | all | 1 | everything placed, one main thread run |
+| `zoxp_matrices` | 11 | | | matrices, sounds, rays |
 | `zoxp_cameras` | 7 | 5 | 1 | view matrices, culling; its main thread systems start the render run |
 | `zoxp_render`, `zoxp_end` | 15 | all | 1 | drawing, time, present |
 | `zoxp_cleanup` | 39 | | 1 | resets, destroys |
 | `zoxp_writable` | 0 | `[!]` | | saves' identify, the player's journal and the pals' are off till asked for |
 | `zoxp_dbg_end` | 1 | `[!]` | 1 | tests |
 
+- Placing is one main thread run (2026-12-27): it needs no waits between its steps, where the threaded walk had three.
 - Main thread systems are all in runs together, none between multi threaded ones (`lint_systems` clean).
 - What a merge is for, asked of each (17 to 12): culling works out its frustums itself, so it's threaded beside the cameras; an
   immediate system with nothing asked of it is off (a tag's observer turns it on, the same frame); a skeleton's worker
   poses its limbs and turns its bones. The two round the contacts were there by accident and are needed, so they're barriers now.
 - The pals' journals are off till one is asked for or a slot takes or lets go of a pal (tst `pals_journal_frame`).
 - `zoxp_end` before `zoxp_cleanup`: render and end are one main thread run.
-- `zoxp_billboards` stays a barrier step: folded into `zoxp_matrices`, a billboard writes its subtree's matrices
-  and the matrix systems must skip it; a `!ElementBillboard(self|up)` term in multi threaded systems crashed
-  (flecs' up traversal cache isn't thread safe), a tag on the subtree would be another state to keep.
 
 ## Kinds of systems
 
@@ -89,6 +89,24 @@ Registered in a module's `sys/_.c` with a query (see [coding_standards.md](codin
   Changing a spawn system to immediate once changed pause menu ordering.
 - [Profiling](../howto/profiling.md) measures system spans across workers. Check actual merges with
   `bash bsh/tst.sh pipeline_syncs`. See [thread safety](thread_safety.md).
+
+## Trees by depth
+
+A tree is placed by a query, not by walking it. `cascade` gives what's nearest its root first, and a parent's place is a term:
+
+```c
+zox_system_1(root_place3_system, zoxp_hierarchy,
+    [in] ?transforms3.LocalPosition3D,
+    [in] transforms3.Position3D(cascade ChildOf),   // the parent's
+    [out] transforms3.Position3D, ...
+```
+
+- On one thread (`zox_system_1`). Workers each take a share of every depth and don't wait for the one before, and flecs' search
+  up a tree isn't safe on more than one.
+- `up` finds the nearest that has the component, past a parent without it. `zox_sys_in_up(T)` gives it and whose it is.
+- No `up` term for what's rarely there, optional or not (`!Tag(up)`): it searches to every root to find none. Two of them took
+  0.57 ms a frame in a town, the rest of the query 0.17 for its 1000 things. Ask the parent the query gives instead.
+- A system's own time leaves such searches out, they're between its calls: time it from outside (`zox_run`) or by the frame.
 
 ## Doing less a frame
 

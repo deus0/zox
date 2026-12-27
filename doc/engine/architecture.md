@@ -120,14 +120,15 @@ doesn't say the first is done. Three things decide what a system may read:
 - **Merge**: all workers stop, and what they wrote and queued is there for all. Only this makes another entity's data safe to
   read (`zox_phase_barrier`, [where they are](thread_safety.md#barriers))
 
-The transforms show all three. `transform3_children_system` matches a tree's root and places all under it, so a hand is
-written by its body's worker, not by the one the hand itself would be given:
+The transforms show all three. `root_place3_system` places a tree on the main thread, parents first, so it's its own order. A
+merge follows, then the matrices need only order:
 
 ```c
-// by each entity: the hand's worker writes its matrix while the body's worker may still be placing it. Needs a merge
+// reads its parent's place: in its parent's order, on one worker
+[in] LocalPosition3D, [in] Position3D(cascade ChildOf), [out] Position3D
+// after a merge, each by itself: a matrix, then a camera's planes from its own, the same worker for both
 [in] Position3D, [in] Rotation3D, [out] TransformMatrix
-// by the tree's root, down its children as the placing goes: the same worker, after it. Needs only the order
-[in] Position3D, [in] Rotation3D, [none] !LocalPosition3D, [none] !LocalRotation3D
+[in] TransformMatrix, [in] ProjectionMatrix, [out] ViewProjectionMatrix
 ```
 
 To save that merge the children system was tried writing the matrices as well (2026-12-26, not kept). It ran right, but it broke the

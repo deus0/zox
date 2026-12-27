@@ -32,7 +32,7 @@ void zox_tst_bone_sway_check(ecs* world) {
     for (int frame = 0; frame < 80; frame++) {
         zox_current_time = frame / 20.0;
         zox_run(world, zox_id(bone_sway_system));
-        zox_run(world, zox_id(transform3_children_system));
+        zox_run(world, zox_id(root_place3_system));
         for (int i = 0; i < zox_tst_sway_bones; i++) {
             const float3 at = zox_getv(bones[i], Position3D);
             const float4 turn = zox_getv(bones[i], LocalRotation3D);
