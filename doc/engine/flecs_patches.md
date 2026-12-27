@@ -88,6 +88,18 @@ flecs.c is patched by bsh/devops/flecs_fix.sh after downloading, each patch has 
 - Upstream: fixed in the upstream query cache's `group.c` and `cache.c`; remove this patch when updating to a
   release with the `EcsWorldFiniRoots` guard
 
+### Rows left over always go to the first workers
+
+- Marker: ZOXEL PATCH spare rows
+- Problem: `ecs_worker_next` gives each worker `count / workers` rows of a table and the rows left over to the first workers, worker 0
+  (the main thread) before any. A table with one entity is always the main thread's, in every system. The main thread runs the main
+  only systems too, so every merge waited for it: on 16 threads it did 4.9ms of shared work a frame where an even share is 1.35ms.
+- Fix: which worker counts as the first goes round by the table's id. It comes of the table alone, so between merges a row stays one
+  worker's through every system ([thread_safety.md](thread_safety.md)). An iterator with no table is as before.
+- Numbers (2026-12-27, release, vulkan, 16 threads, 3 runs each): perf_stream_game 74.6 to 82.6 fps, perf_rotate 492 to 513
+- Repro: bash bsh/tst.sh flecs_spare_rows
+- Upstream: not reported yet
+
 ## Bugs worked round, not patched
 
 ### Removing (R, *) from a prefab's instance asserts

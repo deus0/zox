@@ -22,7 +22,7 @@ Writing a `[out]` component of the system's own entities (`$this`) never makes a
 
 Three facts systems in one op stand on:
 
-- **One worker has a row.** Which worker gets an entity comes of its table's count and the worker's index alone, and tables don't change
+- **One worker has a row.** Which worker gets an entity comes of its table (its id and count) and the worker's index alone, and tables don't change
   between merges. So every multi threaded system of an op that matches an entity runs it on the same worker, in order: systems
   that touch only the entity they walk, and what it alone owns, need no merge (a body's forces, step, then collision). Not so for
   an entity reached through a link, a parent or a query of its own, nor in a query with a non fragmenting term.

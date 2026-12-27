@@ -13,6 +13,7 @@
 #include "wildcard_remove.c"
 #include "assume.c"
 #include "event_costs.c"
+#include "spare_rows.c"
 
 #include "pipeline_syncs.c"
 
@@ -52,6 +53,8 @@ void zox_tsts_flecs(ecs* world) {
     zox_tst_set_setup("instance_id_reuse", NULL, 1);
     zox_tst_add("assume", zox_tst_assume_ready, zox_tst_assume_check, 10);
     zox_tst_set_setup("assume", NULL, 1);
+    zox_tst_add("flecs_spare_rows", zox_tst_assume_ready, zox_tst_flecs_spare_rows_check, 5);
+    zox_tst_set_setup("flecs_spare_rows", NULL, 1);
     zox_tst_add("flecs_wildcard_remove", zox_tst_wildcard_remove_ready, zox_tst_wildcard_remove_check, 30);
     zox_tst_add("flecs_event_costs", zox_tst_event_costs_ready, zox_tst_event_costs_check, 60);
     zox_tst_add("flecs_event_scaling", zox_tst_event_scaling_ready, zox_tst_event_scaling_check, 120);
