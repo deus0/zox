@@ -15,6 +15,7 @@ void player_terminal_system(iter* it) {
         if (!menu && !in_game) {
             continue;
         }
+        const byte stays = menu && zox_has(menu, Terminal);     // a game played in text
         if (menu && zox_has(menu, TerminalJustClosed)) {
             zox_remove(menu, TerminalJustClosed);
         }
@@ -45,7 +46,7 @@ void player_terminal_system(iter* it) {
             if (hidden && (!toggle || !in_game)) {
                 continue;
             }
-            if (!hidden && (toggle || escape || !in_game)) {
+            if (!hidden && !stays && (toggle || escape || !in_game)) {
                 if (field && input_field_focus == field) {
                     input_field_unfocus(world);
                 }
@@ -62,7 +63,8 @@ void player_terminal_system(iter* it) {
             if (scroll) {
                 terminal_show_history(world, menu, zox_getv(menu, TerminalScroll) + scroll);
             }
-            if (field && !input_field_focus) {
+            // a touchscreen has its choices to press, its keyboard when the field is
+            if (field && !input_field_focus && (!stays || zox_getv(e, DeviceMode) == zox_device_mode_keyboardmouse)) {
                 input_field_set_focus(world, field);
             }
         } else if (toggle) {

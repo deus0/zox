@@ -2,6 +2,7 @@ void autostart_continue(ecs* world, entity player);
 
 // TODO: Refactor to Cameras (camera spawning) + UIs (canvas spawning)
 extern entity spawn_menu_start(ecs*, entity, entity);
+extern entity spawn_game_terminal(ecs*, entity, entity);
 extern void autostart_new_realm(ecs*, entity);
 
 // spawns a player's screen: its game and ui cameras, canvas, mouse, fader and render texture
@@ -180,9 +181,12 @@ void on_boot_game_ui(
     ecs *world,
     entity app)
 {
-    // Headless has none
+    // headless has none: its game boots without waiting for one
     if (!zox_valid(app) || !zox_has(app, WindowSize)) {
         zox_logv("No spawning Cameras and Canvases");
+        if (zox_valid(app) && zox_valid(local_game)) {
+            zox_setv(local_game, GameStateTarget, zox_game_boot);
+        }
         return;
     }
     // no players (zox_is_players, tst zox_tst_world_setup): no screen, its cameras and ui come with a player
@@ -250,6 +254,29 @@ void game_menu_at_boot_event(iter* it) {
         zox_sys_i(GameState, state);
         if (state->value == zox_game_boot) {
             spawn_boot_menu(world);
+        }
+    }
+}
+
+// a game played in text, its first player's: on its screen, or in the real terminal with no window. It's told and picks through
+//  its Terminal (src/terminals), zox_on_add(fn, [none] terminals.Terminal) begins it
+//  - zox_on_add(game_text_at_boot_event, [in] games.GameState, [none] games.Game, [none] core.Dirty)
+void game_text_at_boot_event(iter* it) {
+    zox_sys_world();
+    zox_sys_begin();
+    zox_sys_in(GameState);
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_i(GameState, state);
+        if (state->value != zox_game_boot) {
+            continue;
+        }
+        const entity player = zox_players[0];
+        const entity canvas = zox_valid(player) ? zox_get_link(world, player, CanvasLink) : 0;
+        if (canvas) {
+            spawn_game_terminal(world, canvas, player);
+        } else {
+            const entity terminal = spawn_terminal_stdio(world, main_app);
+            zox_link(world, terminal, PlayerLink, player);
         }
     }
 }

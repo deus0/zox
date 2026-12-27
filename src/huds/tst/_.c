@@ -39,6 +39,7 @@
 
 #include "terminal.c"
 #include "terminal_wheel.c"
+#include "terminal_choices.c"
 #include "window_fit3.c"
 
 void zox_tsts_huds(ecs* world) {
@@ -49,6 +50,8 @@ void zox_tsts_huds(ecs* world) {
     zox_tst_huds_set_app("terminal_args");
     zox_tst_add("terminal_wheel", zox_tst_terminal_wheel_ready, zox_tst_ui_fixture_check, 30);
     zox_tst_huds_set_app("terminal_wheel");
+    zox_tst_add("terminal_choices", zox_tst_terminal_choices_ready, zox_tst_ui_fixture_check, 30);
+    zox_tst_huds_set_app("terminal_choices");
     zox_tst_add("terminal_resize", zox_tst_terminal_resize_ready, zox_tst_ui_fixture_check, 30);
     zox_tst_huds_set_app("terminal_resize");
     zox_tst_add("taskbar_lifecycle", zox_tst_taskbar_ready, zox_tst_ui_fixture_check, 30);
