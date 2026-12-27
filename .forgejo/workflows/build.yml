@@ -1,6 +1,6 @@
 # codeberg's nightly (forgejo actions, doc/engine/devops.md): tests the engine and builds vulkan only, windows x64, linux x64,
 #  linux arm, android (phone and quest), and web (webgl), then replaces codeberg's nightly release
-#   needs nothing of github: each hour a small check looks for a commit not tried yet, tests and builds it once; or start it
+#   needs nothing of github: each 3 hours a small check looks for a commit not tried yet, tests and builds it once; or start it
 #    by hand (actions, build, run workflow). The signed apks are still copied from github's nightly, and if it can't be
 #    reached the release keeps the ones it has
 #   the builds don't wait for the tests until those are steady here (doc/todo/engine.md, Devops)
@@ -10,7 +10,9 @@ name: build
 
 on:
   schedule:
-    - cron: '17 * * * *'
+    # a new run stops the one before it, and its jobs go nearly one at a time: an hour was too short for them all, so the
+    #  release never came (2026-12-27)
+    - cron: '17 */3 * * *'
   workflow_dispatch:
 
 jobs:
@@ -28,11 +30,11 @@ jobs:
             repo="${{ github.server_url }}/${{ github.repository }}.git"
             tasks="${{ github.server_url }}/api/v1/repos/${{ github.repository }}/actions/tasks?limit=50"
             nightly="$(timeout 30 git ls-remote "${repo}" refs/tags/nightly | cut -f1)"
-            # built here already, passed or not: a build that fails isn't tried again each hour
-            tried="$(curl -sf -m 30 "${tasks}" | jq --arg sha "${sha}" '[.workflow_runs[] | select(.head_sha == $sha
+            # built here already, passed or not: a build that fails isn't tried again each time
+            tried="$(curl -sf -m 100 --retry 1 "${tasks}" | jq --arg sha "${sha}" '[.workflow_runs[] | select(.head_sha == $sha
               and .name == "linux_x64_vulkan" and .status != "skipped")] | length' || true)"
             echo "at ${sha}, nightly ${nightly}, tried ${tried:-unknown}"
-            [[ "${tried}" == 0 ]] || changed=false     # unknown: the next hour asks again
+            [[ "${tried}" == 0 ]] || changed=false     # unknown: the next check asks again
             [[ "${nightly}" == "${sha}" ]] && changed=false
           fi
           echo "changed=${changed}" >> "$GITHUB_OUTPUT"
