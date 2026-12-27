@@ -41,7 +41,7 @@ alone. Its prototype is on the `terrain-shapes` branch.
 8. [ ] taller land, and a far layer drawn from the continents' and regions' maps
 - [ ] territories on the continent, a race each (catmen, orcs and more, in the realm's data): a new game starts in a town of
   one, the seed picks which (2026-12-23). After step 1's land, its data and rules to settle first; races is an empty
-  module now, and the town is picked among the regions loaded round the middle (controllers3/game/town_placer.c)
+  module now, and the town is picked among the regions loaded round the middle (towns/sys/start.c)
 - [ ] resources on the continent (2026-12-24): which ores and how much lie in each region, more where plates close. Cities and
   towns stand by mines for them, coins, forges and trade follow, a town's own goods come from what lies round it. Till then
   a mild region beside high ground counts as good for a mine (towns/fun/settled.c)

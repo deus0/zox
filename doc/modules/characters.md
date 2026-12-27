@@ -121,6 +121,23 @@ an npc's ai ([npcs.md](npcs.md#how-they-move)).
 
 ---
 
+## A player's character
+
+[player_characters](../../src/characters/player_characters) has it over a game.
+
+### Where a new game starts
+1. The player's state is new: once its realm's textures are made (and in local coop, the first player has its place),
+   `player_start_system` adds `SpawnPlaceAsked`.
+2. Towns answers (`town_start_system`, src/towns/sys/start.c): once the regions are made it sets the player's `SpawnPosition`,
+   and its `HomePosition` for respawns, and takes the ask off. It's by the bed of a home, one each, in the realm's pick of
+   town (the terrain's `TownLink`). If the first player loaded its game it's the town closest to them.
+3. Its camera goes there, its land streams in and it's starting. `SpawnPosition` is used up.
+
+Joining a room gives a `SpawnPosition` (its host's), so nothing is asked. A game with its own start sets one, or answers the
+ask itself. Tests: `player_start`, `town_start`, `coop_homes`.
+
+---
+
 ## Skeleton Meshes
 
 - A mesh per render depth is spawned **only when needed**, then cached, like terrain chunk meshes.

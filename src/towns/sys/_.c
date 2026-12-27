@@ -6,6 +6,7 @@
 #include "roads.c"
 #include "in_town.c"
 #include "map_marker.c"
+#include "start.c"
 
 void zox_systems_towns(ecs* world) {
     zox_system(
@@ -94,6 +95,7 @@ void zox_systems_towns(ecs* world) {
         [in] transforms3.Position3D,
         [none] players.PlayerCharacter
     );
+    zox_system(town_start_system, zoxp_update, [none] player_characters.SpawnPlaceAsked);
     zox_on_add(town_left_event, [none] towns.TownLeft);
     zox_filter(towns, [in] blocks.BlockPosition2, [none] towns.Town);
     zox_system_ctx_1(

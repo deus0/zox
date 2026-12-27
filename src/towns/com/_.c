@@ -25,7 +25,7 @@ zoxc_arrayd(RoadSegments, int3);  // a town's roads as segments, two points each
 zoxc_arrayd(StreetLamps, int2);   // a town's street lamps' columns (fun/town.c)
 zox_tag(InTown);        // a player's character inside a town's walls (in_town_system)
 zox_tag(TownLeft);      // event: a character walked out of its town (in_town_system), removed at the merge
-// the town a character is in (with InTown)
+// the town a character is in (with InTown), a terrain's new players start in (sys/start.c)
 zox_tag(TownLink);
 zox_tag(MapTownMarker); // a town on a map (sys/map_marker.c), its style's kind too
 zox_tag(MapPortalMarker);   // a portal house on one

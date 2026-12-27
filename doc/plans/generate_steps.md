@@ -37,7 +37,7 @@ Done: `GenerateRegion` and its step values are gone (done.md). tst region_genera
   can't be in its query. A region has room for one step that waits like this.
 - **`GenerateCounter`** (a byte) and the helpers are core's (src/_/com, src/_/fun/generate.c, moved from regions
   2026-12-22), generic for any kind.
-- **Readers** of a done region check `!Generating` (regions/fun/tunk.c, dungeons/sys/chunks.c, town_placer.c, tests);
+- **Readers** of a done region check `!Generating` (regions/fun/tunk.c, dungeons/sys/chunks.c, towns/sys/start.c, tests);
   highways wait on `GenerateTowns`. Tests start a fixture region from one module's work with `zox_tst_generate_from`
   (src/_/fun/generate.c), the earlier modules' tags ended as done.
 - Then tunks and chunks (below).
@@ -88,7 +88,7 @@ Done: `GenerateChunk` and its step values are gone. tst chunk_generate checks it
 
 Each module knows the order and the next module's step. `GenerateTunk` is the same (biomes, heights, vegetation,
 mountains, towns, end; tunks/sys/stack_trigger.c ends it). Readers of "done" check the byte for 0 (regions/fun/tunk.c,
-dungeons/sys/chunks.c, town_placer.c, about 15 tests).
+dungeons/sys/chunks.c, towns/sys/start.c, about 15 tests).
 
 The module order (src/modules.h) is not the step order. towns (69) loads before mountains (70), but the mountains
 step runs before towns. dungeons (81) and npcs (87) load after both.
@@ -168,7 +168,7 @@ deleted entity case.
 
 **Regions**: `GenerateMountains` (start), `GenerateTowns` after mountains (its three sub steps stay inside towns as its
 own byte or tags; nobody else reads them), `GenerateDungeons` after towns, `GeneratePopulation` after dungeons.
-`GenerateRegion` goes. "Done" readers check `!Generating` (regions/fun/tunk.c, town_placer.c, dungeons/sys/chunks.c,
+`GenerateRegion` goes. "Done" readers check `!Generating` (regions/fun/tunk.c, towns/sys/start.c, dungeons/sys/chunks.c,
 tests).
 
 **Tunks**: the same list for kind Tunk: `GenerateBiomes`, `GenerateHeights` after biomes, `GenerateVegetation` after

@@ -19,7 +19,7 @@ static byte zox_tst_coop_homes_ready(ecs* world) {
         return 0;
     }
     entity homes[zox_children_capacity];
-    zox_tst_coop_town_homes = zox_get_children_by_id(world, player_spawn_town, homes, zox_children_capacity, zox_id(Home));
+    zox_tst_coop_town_homes = zox_get_children_by_id(world, zox_get_link(world, local_terrain, TownLink), homes, zox_children_capacity, zox_id(Home));
     for (int i = 0; i < 2 && zox_tst_coop_town_homes; i++) {
         zox_tst_coop_homes[i] = homes[i % zox_tst_coop_town_homes];
     }

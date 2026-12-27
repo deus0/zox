@@ -382,7 +382,7 @@ void terrain_stream_queue_system(iter* it) {
                 continue;
             }
             // if spawn
-            // its region came before it (stream_area_distance), unless the queue was cleared between (town_placer.c)
+            // its region came before it (stream_area_distance), unless the queue was cleared between (player_start_system)
             const int2 region_position = tunk_position_to_region_position(update.position);
             entity region = int2_hashmap_get(regions->value, region_position);
             if (!zox_valid(region)) {

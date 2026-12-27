@@ -158,7 +158,6 @@ globals src/colors/_.c 2
 globals src/continents/_.c 1
 globals src/controllers/controllers3/game/character_journal.c 1
 globals src/controllers/controllers3/game/character_spawner.c 3
-globals src/controllers/controllers3/game/town_placer.c 1
 globals src/controllers/controllers3/sys/orbit.c 11
 globals src/debug/fun/amd.c 1
 globals src/debug/fun/camera.c 1
@@ -678,6 +677,7 @@ reach src/caves/sys/chunks.c 1
 reach src/characters/jump/sys/footsteps.c 2
 reach src/characters/jump/sys/force2.c 1
 reach src/characters/jump/eve/jump.c 1
+reach src/characters/player_characters/sys/start.c 3
 reach src/chunks/chunks3/io/sys/block_table.c 1
 reach src/chunks/chunks3/io/sys/save.c 1
 reach src/chunks/chunks3/net/_.c 10
@@ -693,7 +693,6 @@ reach src/controllers/controllers3/eve/actionbar.c 1
 reach src/controllers/controllers3/eve/crouch.c 2
 reach src/controllers/controllers3/eve/use.c 2
 reach src/controllers/controllers3/game/character_spawner.c 1
-reach src/controllers/controllers3/game/town_placer.c 16
 reach src/controllers/controllers3/sys/actions.c 2
 reach src/controllers/controllers3/sys/auto_jump.c 2
 reach src/controllers/controllers3/sys/crouch.c 2
@@ -889,6 +888,7 @@ reach src/towns/sys/in_town.c 1
 reach src/towns/sys/maps.c 8
 reach src/towns/sys/portals.c 4
 reach src/towns/sys/spawn.c 1
+reach src/towns/sys/start.c 4
 reach src/towns/sys/walls.c 12
 reach src/transforms/layouts/containers/sys/grid.c 3
 reach src/transforms/layouts/containers/sys/list.c 3

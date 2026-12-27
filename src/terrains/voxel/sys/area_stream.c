@@ -145,7 +145,7 @@ static entity stream_region(ecs* world, entity terrain, RegionLinks* regions, Co
 {
     entity region = int2_hashmap_get(regions->value, position);
     if (!zox_valid(region)) {
-        // it came before it (stream_area_distance), unless the queue was cleared between (town_placer.c)
+        // it came before it (stream_area_distance), unless the queue was cleared between (player_start_system)
         const int2 continent_position = region_position_to_continent_position(position);
         entity continent = int2_hashmap_get(continents->value, continent_position);
         if (!zox_valid(continent)) {

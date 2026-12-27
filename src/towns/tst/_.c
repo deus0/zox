@@ -18,6 +18,7 @@
 #include "map_markers.c"
 #include "portals.c"
 #include "portal_marker.c"
+#include "start.c"
 void zox_tsts_towns(ecs* world) {
     zox_tst_add("sea_level", zox_tst_sea_level_ready, zox_tst_sea_level_check, 120);
     zox_tst_set_args("sea_level", "--window 128x128");
@@ -64,6 +65,8 @@ void zox_tsts_towns(ecs* world) {
     zox_tst_set_setup("region_settled", NULL, 1);
     zox_tst_add("town_name", zox_tst_town_name_ready, zox_tst_town_name_check, 30);
     zox_tst_set_setup("town_name", NULL, 1);
+    zox_tst_add("town_start", zox_tst_maths_ready, zox_tst_town_start_check, 30);
+    zox_tst_set_setup("town_start", NULL, 1);
     zox_tst_add("home_for_player", zox_tst_home_for_player_ready, zox_tst_home_for_player_check, 30);
     zox_tst_set_setup("home_for_player", NULL, 1);
 }

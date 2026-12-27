@@ -1,17 +1,9 @@
 #include "respawn.c"
 #include "pause.c"
-#include "town_placer.c"
 #include "character_spawner.c"
 #include "character_journal.c"
 
 void zox_systems_controllers3_game(ecs *world) {
-    zox_system(
-        player_town_finder_system,
-        zoxp_update,
-        [out] players.PlayerState,
-        [out] players.PlayerStateDirty,
-        [none] players.Player3
-    );
     zox_system(
         player_pause_system,
         zoxp_update,

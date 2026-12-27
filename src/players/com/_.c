@@ -7,7 +7,7 @@ zoxc_state(PlayerStateDirty);
 zoxc_byte(PlayerStateTarget);  // the next state, set from observers (the Dirty is on there), player_state_system applies and removes it
 zoxc_double(PlayerStateTimer);
 zoxc_double(PlayerRespawn);
-zoxc_float3(SpawnPosition);    // a new game's character spawns here, not in a town (i.e. joining a room: its host's)
+zoxc_float3(SpawnPosition);    // a new game's character spawns here: a town's (towns/sys/start.c), or joining a room its host's
 zoxc_float3(HomePosition);     // a player's bed respawn, or an npc's spawn that wandering leashes back to
 zox_tag(PlayerLinks);      // links to many players, i.e. from a game
 zox_tag(PlayerLink);

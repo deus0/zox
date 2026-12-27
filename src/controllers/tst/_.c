@@ -143,7 +143,7 @@ byte zox_tst_player_spawn_standing(ecs* world, entity character) {
     return 0;
 }
 
-// the realm's work before a new player is placed (player_town_finder_system): textures and regions generating (core
+// the realm's work before a new player is placed (player_start_system): textures and regions generating (core
 //  Generating, both)
 //  - a loaded machine, far 16, spent over a minute here with no chunk yet (tst aesthetic_town stalled)
 static inline int zox_tst_spawn_realm_work(ecs* world) {

@@ -253,8 +253,9 @@ byte zox_tst_player_game_saves_ready(ecs* world) {
                 return 0;
             }
             zox_tst_pgs_first_id = zox_tst_pgs_get_id(world, character);
-            if (zox_valid(player_spawn_town)) {
-                const int2 town = zox_getv(player_spawn_town, BlockPosition2);
+            const entity start = zox_valid(local_terrain) ? zox_get_link(world, local_terrain, TownLink) : 0;
+            if (zox_valid(start)) {
+                const int2 town = zox_getv(start, BlockPosition2);
                 zox_log("[tst] the new player's town at [%ix%i]", town.x, town.y);  // the realm's pick: the same each run
             }
             zox_tst_pgs_stage = 6;

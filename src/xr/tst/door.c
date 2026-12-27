@@ -28,8 +28,9 @@ static inline byte zox_tst_xr_door_open(ecs* world) {
 // the player's home's door (its base), the character stood two blocks in from it
 static inline byte zox_tst_xr_door_home(ecs* world, entity character) {
     entity homes[zox_children_capacity];
-    const uint count = zox_valid(player_spawn_town) ?
-        zox_get_children_by_id(world, player_spawn_town, homes, zox_children_capacity, zox_id(Home)) : 0;
+    const entity town = zox_get_link(world, local_terrain, TownLink);
+    const uint count = zox_valid(town) ?
+        zox_get_children_by_id(world, town, homes, zox_children_capacity, zox_id(Home)) : 0;
     if (!count) {
         return 0;
     }

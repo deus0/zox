@@ -8,6 +8,7 @@
 #include "model_seed.c"
 #include "jump.c"
 #include "character2.c"
+#include "player_start.c"
 
 void zox_tsts_characters(ecs* world) {
     zox_tsts_footsteps(world);
@@ -21,6 +22,8 @@ void zox_tsts_characters(ecs* world) {
     zox_tst_set_setup("jump_landed", NULL, 1);
     zox_tst_add("jump_strokes", zox_tst_maths_ready, zox_tst_jump_strokes_check, 10);
     zox_tst_set_setup("jump_strokes", NULL, 1);
+    zox_tst_add("player_start", zox_tst_maths_ready, zox_tst_player_start_check, 10);
+    zox_tst_set_setup("player_start", NULL, 1);
     zox_tst_add("character_home_save", zox_tst_character_home_save_ready, zox_tst_character_home_save_check, 30);
     zox_tst_set_setup("character_home_save", NULL, 1);
     zox_tst_add("character_model_seed", zox_tst_character_model_seed_ready, zox_tst_character_model_seed_check, 30);

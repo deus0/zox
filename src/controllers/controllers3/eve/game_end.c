@@ -9,6 +9,9 @@ void player_state_game_end(
     if (state != zox_player_state_the_end) {
         return;
     }
+    if (zox_has(player, SpawnPlaceAsked)) {     // quit before it was answered
+        zox_remove(player, SpawnPlaceAsked);
+    }
     entity camera = zox_get_link(world, player, CameraLink);
     entity character = zox_get_link(world, player, CharacterLink);
     if (dbg_log) {

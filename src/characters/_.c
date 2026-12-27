@@ -8,6 +8,7 @@ byte zox_no_humanoids = 0;
 #include "jump/_.c"
 #include "characters2/_.c"
 #include "characters3/_.c"
+#include "player_characters/_.c"
 #include "fun/buttons.c"
 
 #ifdef zox_tests
@@ -37,6 +38,7 @@ void import_characters(ecs* world) {
     zox_add_module(jumps);
     zox_add_module(characters2);
     zox_add_module(characters3);
+    zox_add_module(player_characters);
 #ifdef zox_tests
     zox_tsts_characters(world);
 #endif
