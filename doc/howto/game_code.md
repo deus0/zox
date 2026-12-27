@@ -114,8 +114,8 @@ void zox_events_<game>(ecs* world) {
 - The ui played with is the game's choice (2026-12-23): an observer on the player's state calls the pieces it wants, each
   spawning as play begins and going as it pauses (`player_ui_zoxel`, gam/zoxel/eve). A game that calls none has none.
 - The camera is the game's too: `set_player_camera_mode(world, player, mode)` puts a player's in a mode on its
-  character. Zoxel opens it in `zox_game_camera_mode` as a character first plays, and changes it by an action of its
-  own (gam/zoxel/eve/camera.c). A game that does neither gets first person, attached as its character spawns.
+  character. It opens in the game's `zox_game_camera_mode` as a character first plays, and zoxel changes it by an action of its
+  own (gam/zoxel/eve/camera.c). A game that sets no mode gets first person, attached as its character spawns.
 
 ```c
 static void player_ui_<game>(iter* it) {
