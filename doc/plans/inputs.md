@@ -84,7 +84,8 @@ Steps 7 and 10 agreed 2026-12-23. `TriggerActionA/B/E` are core components: the 
    4. [x] camera mode, free camera, fly (`player_toggle_camera_system`, `free_roam_toggle_system`, `player_fly_system`):
       `third_person_moves`, `free_roam_pose`
    5. [x] primary and use (`player3d_primary_system`, held; `use_pressed_event`, a press): `right_click`, `resume_no_punch`, `xr_door`
-   6. move, run, crouch (`player3d_move_system`, `controller2_move_system`): `move_feel`, `crouch`, `xr_stick`,
+   6. [x] move, run, crouch (`player3d_move_system`, `player3d_run_system`, `player3d_crouch_system`, `crouch_toggled_event`,
+      `controller2_move_system`): `walk_inputs`, `move_feel`, `crouch`, `xr_stick`,
       `xr_stick_speed`
    7. look and zoom (`player3_rotate_system`, `orbit_camera_system`, `free_camera_rotate_system`):
       `third_person_inputs`, `physics_turn`, `touch_play`
@@ -93,7 +94,7 @@ Steps 7 and 10 agreed 2026-12-23. `TriggerActionA/B/E` are core components: the 
    - back: escape and B once a map (text cancel, terminal close, menus back, dialogue leave with `TriggerActionE`,
      gameplay pause): `navigator_inventory`, `journal_failed`, `xr_menu`
    - the wheel: the orbit camera's map zooms, gameplay's steps the action: `action_wheel`, `third_person_moves`
-   - 2D's run on X as 3D's (LB RB step actions): the 2D game's own test
+   - 2D's run on X as 3D's: done, both read the one action
    - two maps on at the same priority wanting one source: a warning in the log, today the first silently wins (inputs/fun/actions.c).
      The settings screen warns too, when a source bound is taken in its map. In maps of other priorities it is fine
 8. [ ] **One ui click, one cancel**, reading the menus map: `device_click_system` and `keyboard_click_system` become

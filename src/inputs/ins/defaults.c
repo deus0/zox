@@ -12,24 +12,26 @@ void spawn_input_defaults(ecs* world) {
         add_input_action(world, buttons[i], 1, 0);
     }
     const entity map = zox_id(MapGameplay);
-    bind_key_axis(world, map, zox_id(ActionMove), zox_key_w, (float2) { 0, 1 });
-    bind_key_axis(world, map, zox_id(ActionMove), zox_key_s, (float2) { 0, -1 });
-    bind_key_axis(world, map, zox_id(ActionMove), zox_key_a, (float2) { 1, 0 });
-    bind_key_axis(world, map, zox_id(ActionMove), zox_key_d, (float2) { -1, 0 });
     bind_input(world, map, zox_id(ActionMove), zox_id(Gamepad), zox_id(ZeviceStick), zox_device_stick_left);
     bind_input(world, map, zox_id(ActionMove), zox_id(Touchscreen), zox_id(ZeviceStick), zox_device_stick_left);
     bind_input(world, map, zox_id(ActionLook), zox_id(Gamepad), zox_id(ZeviceStick), zox_device_stick_right);
     bind_input(world, map, zox_id(ActionLook), zox_id(Touchscreen), zox_id(ZeviceStick), zox_device_stick_right);
-    bind_key(world, map, zox_id(ActionRun), zox_key_left_shift);
     bind_button(world, map, zox_id(ActionRun), zox_btn_x);
-    bind_key(world, map, zox_id(ActionCrouch), zox_key_left_control);
     bind_button(world, map, zox_id(ActionCrouchToggle), zox_btn_left_stick_push);
     bind_key(world, map, zox_id(ActionJump), zox_key_space);
     bind_button(world, map, zox_id(ActionJump), zox_btn_a);
     bind_key(world, map, zox_id(ActionRise), zox_key_e);
     bind_key(world, map, zox_id(ActionSink), zox_key_q);
-    // a mouse played as a finger (zox_dbg_touch_with_mouse) presses the touch buttons instead
-    if (!zox_dbg_touch_with_mouse) {
+    // a mouse played as a finger (zox_dbg_touch_with_mouse) has a touch joystick and buttons, the keys leave it to them
+    if (zox_dbg_touch_with_mouse) {
+        bind_input(world, map, zox_id(ActionMove), zox_id(Mouse), zox_id(ZeviceStick), zox_device_stick_left);
+    } else {
+        bind_key_axis(world, map, zox_id(ActionMove), zox_key_w, (float2) { 0, 1 });
+        bind_key_axis(world, map, zox_id(ActionMove), zox_key_s, (float2) { 0, -1 });
+        bind_key_axis(world, map, zox_id(ActionMove), zox_key_a, (float2) { 1, 0 });
+        bind_key_axis(world, map, zox_id(ActionMove), zox_key_d, (float2) { -1, 0 });
+        bind_key(world, map, zox_id(ActionRun), zox_key_left_shift);
+        bind_key(world, map, zox_id(ActionCrouch), zox_key_left_control);
         bind_input(world, map, zox_id(ActionPrimary), zox_id(Mouse), zox_id(ZevicePointer), 0);
         bind_input(world, map, zox_id(ActionUse), zox_id(Mouse), zox_id(ZevicePointerRight), 0);
     }

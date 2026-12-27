@@ -32,7 +32,7 @@ Code: [src/bones](../../src/bones) (the skeleton, its animation state and system
 | When | System | Does |
 |---|---|---|
 | zoxp_update | `walk_state_system` (controllers3) | `WalkState` from the character's speed |
-| zoxp_update | `player3d_move_system` (controllers3) | the player's `CrouchState` (left control held, L3 toggles) |
+| zoxp_update | `player3d_crouch_system`, `crouch_toggled_event` (controllers3) | the player's `CrouchState` (left control held, L3 toggles) |
 | zoxp_update | `arm_control_system` | `SwingPhase`, `SwingBlend`, `CrouchBlend`; poses every swinging limb (`walk_limb`); the body's bob (the root's `LocalPosition3D`); its lean as its velocity changes (`MotionLean`) |
 | zoxp_update | `action_guard_system` (actions) | `RaiseShoulder`: the right arm at its guard, or the walk's |
 | zoxp_update | `shoulder_raise_system` | a raised arm (`RaiseShoulder`), its `SwingState` 0 so the walk leaves it |

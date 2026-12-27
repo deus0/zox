@@ -1,16 +1,9 @@
-// what a player's devices ask of its 2D character: a direction, no longer than 1, and running
-static float2 player2_wants(ecs* world, entity player, byte* running) {
-    const entity action = get_input_action(world, player, zox_id(ActionMove));
-    float2 wants = action ? zox_getv(action, ZeviceStick) : float2_zero;
-    wants.x = -wants.x;     // the move's x points left (controllers3/sys/movement.c)
-    if (float_abs(wants.x) <= joystick_cutoff_buffer) {
-        wants.x = 0;
-    }
-    if (float_abs(wants.y) <= joystick_cutoff_buffer) {
-        wants.y = 0;
-    }
+// the way a player asks its 2D character to go, by its move action's stick (its x points left): no longer than 1
+static float2 player2_wants(float2 stick) {
+    const float2 wants = {
+        float_abs(stick.x) > joystick_cutoff_buffer ? -stick.x : 0,
+        float_abs(stick.y) > joystick_cutoff_buffer ? stick.y : 0 };
     const float length = sqrtf(wants.x * wants.x + wants.y * wants.y);
-    *running = devices_get_pressed(get_input_button(world, player, zox_id(ActionRun)));
     return length > 1 ? (float2) { wants.x / length, wants.y / length } : wants;
 }
 
@@ -34,17 +27,18 @@ void controller2_move_system(iter* it) {
     init_delta_time();
     zox_sys_world();
     zox_sys_begin();
-    zox_sys_in(PlayerState);
+    zox_sys_in(ZeviceStick);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_sys_i(PlayerState, state);
-        const entity character = zox_get_link(world, e, CharacterLink);
-        if (state->value != zox_player_state_playing || delta_time <= 0 || !zox_valid(character) ||
+        zox_sys_i(ZeviceStick, stick);
+        const entity player = get_input_action_player(world, e);
+        const entity character = zox_get_link(world, player, CharacterLink);
+        if (zox_getv(player, PlayerState) != zox_player_state_playing || delta_time <= 0 || !zox_valid(character) ||
             !zox_has(character, Character2D) || zox_has(character, DisableMovement)) {
             continue;
         }
-        byte running;
-        const float2 wants = player2_wants(world, e, &running);
+        const float2 wants = player2_wants(stick->value);
+        const byte running = devices_get_pressed(get_input_button(world, player, zox_id(ActionRun)));
         const entity terrain = zox_get_link(world, character, TerrainLink);
         const float tile = zox_valid(terrain) && zox_has(terrain, Scale1) ? zox_getv(terrain, Scale1) : 1;
         const float speed = walk_tiles2 * tile * (running ? run_speed2 : 1);
@@ -62,7 +56,8 @@ void controller2_move_system(iter* it) {
         const float grip = zox_getv(character, Grounded) ? ground_grip2 : air_grip2;
         acceleration->value.x += (wants.x * speed - velocity.x) * float_min(grip, 1 / (float) delta_time);
         // a touch button's tap isn't held: its jump is whole
-        if (velocity.y > 0 && zox_getv(e, DeviceMode) != zox_device_mode_touchscreen && !devices_get_pressed(get_input_button(world, e, zox_id(ActionJump)))) {
+        if (velocity.y > 0 && zox_getv(player, DeviceMode) != zox_device_mode_touchscreen &&
+            !devices_get_pressed(get_input_button(world, player, zox_id(ActionJump)))) {
             acceleration->value.y += zox_getv(character, Gravity2D).y * jump_cut2;
         }
     }

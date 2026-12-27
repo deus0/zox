@@ -24,10 +24,10 @@ match the raw zevices for it; "action" beside one that reads its action instead.
 
 | Intent | Keyboard, mouse | Gamepad, XR | Touch | Readers |
 |---|---|---|---|---|
-| move | W A S D | left stick | left joystick | `player3d_move_system`, `controller2_move_system` (controllers2), `free_camera_move_system` (keys only), XR roam (`xr_render_system`, the runtime's stick) |
+| move | W A S D | left stick | left joystick | `player3d_move_system`, `controller2_move_system` (action, both), `free_camera_move_system` (keys only), XR roam (`xr_render_system`, the runtime's stick) |
 | look | mouse delta (locked) | right stick | right swipe or joystick | `player3_rotate_system`, `orbit_camera_system`, `free_camera_rotate_system` (no stick), XR roam |
-| run | left shift | X held (2D: LB or RB) | none | `player3d_move_system`, `controller2_move_system`; shift speeds the free camera |
-| crouch | left control held | L3 toggles (not XR: no such zevice, the body crouches) | none | `player3d_move_system` |
+| run | left shift | X held | none | `player3d_run_system`, `controller2_move_system` (action, both); shift speeds the free camera |
+| crouch | left control held | L3 toggles (not XR: no such zevice, the body crouches) | none | `player3d_crouch_system` (action, held), `crouch_toggled_event` (action) |
 | jump, swim | space | A held | jump button | `player3d_jump_system` (action; a tap kept on it, `jump_pressed_event`); the button adds `TriggerJump` itself (`button_event_jump`), the character answers both |
 | fly up, down | E, Q (fly mode) | none | none | `player_fly_system` (action); Q E also move the free camera |
 | primary (`TriggerActionA`) | left button held | RT held, XR's right trigger | attack button | `player3d_primary_system` (action, held; first and third person); `button_event_attack` |
@@ -65,10 +65,10 @@ the control pipe's reports (`debug/ins/control.c`).
 ## Problems, worst first
 
 1. **Most readers match devices themselves.** About 20 systems each walk devices then zevices, each with its own
-   keyboard branch, `Disabled` checks, `Finger` skips and terminal check (`player_terminal_open` in 4 places). A
-   binding lives in the system that reads it, so rebinding, a new device or a fix is one edit per system. Eight read
+   keyboard branch, `Disabled` checks, `Finger` skips and terminal check (`player_terminal_open` in 3 places). A
+   binding lives in the system that reads it, so rebinding, a new device or a fix is one edit per system. Twelve read
    their actions.
-2. **Readers disagree on the same intent.** Run: X in 3D, LB or RB in 2D (LB RB step actions in 3D). Gamepad B backs out on release in `cancel_menu_system`,
+2. **Readers disagree on the same intent.** Gamepad B backs out on release in `cancel_menu_system`,
    on press in `navigator_back`, which then has to repeat `cancel_menu_system`'s lookup
    (`navigator_selection_closes`) to stay out of its way.
 3. **One input, two meanings at once.** The wheel in third person (mouse locked) zooms the orbit camera and steps the
@@ -98,7 +98,7 @@ the control pipe's reports (`debug/ins/control.c`).
    the `KeyDown` observers read a `Disabled` device too, the others only an enabled one. Only the wheel's action step
    asks for the locked mouse: look and the orbit camera's turn and zoom take an unlocked one's, so with the terminal
    open the mouse still turns the view.
-11. **A free camera only moves some of the keys.** WASD leave the character alone (`player3d_move_system` checks the
+11. **A free camera only moves some of the keys.** WASD leave the character alone (`player3_walks` checks the
    camera), space still jumps it.
 
 ## The action layer

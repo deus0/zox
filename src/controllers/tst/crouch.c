@@ -1,4 +1,4 @@
-// tst: crouch, a gamepad's left stick pushed in crouches the player, again stands (controllers3/sys/movement.c)
+// tst: crouch, a gamepad's left stick pushed in crouches the player, again stands (controllers3/eve/crouch.c)
 //  - on the test level, a gamepad (zox_tst_spawn_pad, with a left stick push) the player's, its buttons pressed as a
 //    real one's are; the left control key holds a crouch (SDL's keyboard state can't be held from a test)
 //  - L3: the skeleton's CrouchState toggled on, eased crouched (CrouchBlend), the eyes lower (the head bone, the first

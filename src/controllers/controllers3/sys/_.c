@@ -1,4 +1,6 @@
 // controller
+#include "crouch.c"
+#include "run.c"
 #include "movement.c"
 #include "rotation.c"
 #include "orbit.c"
@@ -21,10 +23,22 @@
 
 void zox_systems_controllers3(ecs *world) {
     zox_system(
+        player3d_crouch_system,
+        zoxp_update,
+        [in] inputs.ZeviceButton,
+        [none] inputs.ActionCrouch
+    );
+    zox_system(
+        player3d_run_system,
+        zoxp_update,
+        [in] inputs.ZeviceButton,
+        [none] inputs.ActionRun
+    );
+    zox_system(
         player3d_move_system,
         zoxp_update,
-        [in] players.PlayerState,
-        [none] players.Player
+        [in] inputs.ZeviceStick,
+        [none] inputs.ActionMove
     );
     zox_system_character3_move(world);      // after the input: a character walks and turns by what it wants (characters3)
     zox_system(

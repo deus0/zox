@@ -1,10 +1,9 @@
-// A player's input to its character's move (doc/plans/movement.md): its devices (WASD, a stick, run, crouch) as the
-//  way it wants to go (MoveDirection) and face (FaceDirection), and Running; the move (move.c) walks it by those
+// A player's input to its character's move (doc/plans/movement.md): its move action's stick as the way it wants to go
+//  (MoveDirection) and face (FaceDirection); the move (move.c) walks it by those, running or crouched (run.c, crouch.c)
 //  - the stick through its camera: first person along the character's facing (the mouse turns it, rotation.c), third
 //    person along the orbit camera's (fun/third_person.c), topdown and ortho along their camera's
 //  - not playing, its movement off, a free camera: it wants nothing (it would walk on, on the last input)
-//  - crouching it sets itself (the skeleton's CrouchState); a headset walks without inertia, on its own (below)
-
+//  - a headset walks without inertia, on its own (below)
 
 // a headset: the stick moves the view at once at its top speed (xr_stick_velocity, body.c adds it to the view); the
 //  body's move is that and a push toward the view's lead on it (xr_stick_lead), so it walks after the view and back
@@ -41,11 +40,12 @@ void player3d_move_system(iter* it) {
     init_delta_time();
     zox_sys_world();
     zox_sys_begin();
-    zox_sys_in(PlayerState);
+    zox_sys_in(ZeviceStick);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_sys_i(PlayerState, state);
-        entity character = zox_get_link(world, e, CharacterLink);
+        zox_sys_i(ZeviceStick, stick);
+        const entity player = get_input_action_player(world, e);
+        const entity character = zox_get_link(world, player, CharacterLink);
         if (!zox_valid(character) || !zox_has(character, Character3) || !zox_has(character, MoveDirection) ||
             zox_has(character, Behaviour)) {      // its ai says (dbg/autoroam.c, auto_player)
             continue;
@@ -56,110 +56,22 @@ void player3d_move_system(iter* it) {
         if (zox_xr_active) {
             xr_stick_velocity = float3_zero;
         }
-        // playing dead it's locked but still wants: moving gets it up (skills/sys/play_dead.c)
-        if (state->value != zox_player_state_playing || (zox_has(character, DisableMovement) && !zox_has(character, PlayingDead))) {
+        if (!player3_walks(world, player)) {
             continue;
         }
-        entity camera = zox_get_link(world, character, CameraLink);
-        byte camera_mode = zox_valid(camera) ?
-            zox_getv(camera, CameraState) :
-            zox_camera_state_first_person;
-        if (camera_mode == zox_camera_state_free) {
-            continue;
-        }
-        byte is_running = 0;
-        byte crouch_held = 0;       // the left control key held
-        byte crouch_toggled = 0;    // a gamepad's left stick pushed in this frame
-        float2 left_stick = float2_zero;
-        entity devices[zox_children_capacity];
-        uint length = zox_get_children_by_id(
-            world,
-            e,
-            devices,
-            zox_children_capacity,
-            zox_id(Device));
-        for (uint j = 0; j < length; j++) {
-            entity e2 = devices[j];
-            if (zox_has(e2, Disabled)) {
-                continue;
-            }
-            uint children_capacity = zox_children_capacity;
-            entity children[children_capacity];
-            uint children_length = zox_get_children(
-                world,
-                e2,
-                children,
-                children_capacity);
-            for (uint k = 0; k < children_length; k++) {
-                entity e3 = children[k];
-                if (zox_has(e3, Disabled)) {
-                    continue;
-                }
-                // NOTE: Disabled for Fingers now
-                if (zox_has(e3, Finger)) {
-                    continue;
-                }
-                byte type = zox_getv(e3, DeviceButtonType);
-                if (zox_has(e3, ZeviceStick)) {
-                    if (type == zox_device_stick_left) {
-                        float2 stick = zox_getv(e3, ZeviceStick);
-                        left_stick.y += stick.y;
-                        // NOTE: We must invert our Left Stick X Axis
-                        left_stick.x += -stick.x;
-                    }
-                }
-                if (!zox_has(e2, Keyboard) && zox_has(e3, ZeviceButton)) {
-                    if (type == zox_btn_x) {
-                        const ZeviceButton* zeviceButton = zox_get(e3, ZeviceButton);
-                        if (!is_running && devices_get_pressed(zeviceButton->value)) {
-                            is_running = 1;
-                        }
-                    } else if (type == zox_btn_left_stick_push && devices_get_pressed_this_frame(zox_getv(e3, ZeviceButton))) {
-                        crouch_toggled = 1;
-                    }
-                }
-            }
-            if ((zox_has(e2, Keyboard) && !player_terminal_open(world, e)) && !zox_dbg_touch_with_mouse) {
-                if (keyboard_key_down(world, e2, zox_key_s)) left_stick.y += -1;
-                if (keyboard_key_down(world, e2, zox_key_w)) left_stick.y += 1;
-                if (keyboard_key_down(world, e2, zox_key_a)) left_stick.x += -1;
-                if (keyboard_key_down(world, e2, zox_key_d)) left_stick.x += 1;
-                if (keyboard_key_down(world, e2, zox_key_left_shift)) is_running = 1;
-                if (keyboard_key_down(world, e2, zox_key_left_control)) crouch_held = 1;
-            }
-        }
-        left_stick = float2_add(left_stick, player_script_stick);
-        // crouching: held by the left control key, toggled by a gamepad's left stick pushed in (holding a stick in
-        //  while walking is awkward); the skeleton bends to it (bones/sys/arm_control.c), slower, no running. A
-        //  headset crouches by the player's own body (xr/fun/body.c)
-        byte crouching = 0;
-        const entity skeleton = get_skeleton(world, character);
-        if (!zox_xr_active && zox_valid(skeleton) && zox_has(skeleton, CrouchState)) {
-            CrouchState* crouch = zox_getm(skeleton, CrouchState);
-            byte value = crouch_held ? (crouch->value | 1) : (crouch->value & ~1);
-            if (crouch_toggled) {
-                value ^= 2;
-            }
-            crouch->value = value;
-            crouching = value != 0;
-        }
-        if (crouching) {
-            is_running = 0;
-        }
+        // the action's x points left, its move's right
+        const float2 left_stick = float2_add((float2) { -stick->value.x, stick->value.y }, player_script_stick);
         // a headset walks without inertia: the stick sets the ground velocity, at speed the frame it's pushed,
         //  stopped the frame it's let go (accelerating up and friction coasting down felt like lag, and sickens)
-        if (zox_xr_active && !(zox_has(character, FlyMode) && zox_getv(character, FlyMode))) {
+        if (player3_xr_walks(world, character)) {
             player3_move_xr(world, character, move, left_stick);
             continue;
         }
-        if (is_running && !zox_has(character, Running)) {
-            zox_add(character, Running);
-        } else if (!is_running && zox_has(character, Running)) {
-            zox_remove(character, Running);
-        }
         // the frame the stick moves in: its camera's (and it turns to face that way), else its own facing
-        const byte camera_facing = zox_valid(camera) && (camera_mode == zox_camera_state_topdown ||
-            camera_mode == zox_camera_state_ortho || camera_mode == zox_camera_state_third_person);
+        const entity camera = zox_get_link(world, character, CameraLink);
+        const byte camera_mode = player3_camera_mode(world, character);
+        const byte camera_facing = camera_mode == zox_camera_state_topdown || camera_mode == zox_camera_state_ortho ||
+            camera_mode == zox_camera_state_third_person;
         // the mouse turns it at once (rotation.c); a headset's body steers after its view (xr/fun/body.c sets it)
         //  - the mouse's facing is its aim: a knock's spin about its up is taken off (a knock tips it, its balance
         //      rights it), nothing would steer it back

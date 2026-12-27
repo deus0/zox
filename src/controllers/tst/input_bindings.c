@@ -137,26 +137,28 @@ static void zox_tst_ib_check_move(ecs* world, entity character) {
     zox_tst_ib_moved(world, character, "the touch joystick", -0.5f, 0.25f);
     zox_tst_ib_pushed(world, "the touch joystick", zox_id(ActionMove), -0.5f, 0.25f);
     // run
-    zox_tst_ib_key(world, zox_key_left_shift, reader);
+    const entity runner = zox_id(player3d_run_system);
+    zox_tst_ib_key(world, zox_key_left_shift, runner);
     zox_tst_check(zox_has(character, Running), "shift didn't run");
     zox_tst_ib_did(world, "shift", zox_id(ActionRun));
-    zox_tst_ib_run(world, reader);
+    zox_tst_ib_run(world, runner);
     zox_tst_check(!zox_has(character, Running), "shift let go, it still runs");
-    zox_tst_ib_pad_button(world, zox_btn_x, reader);
+    zox_tst_ib_pad_button(world, zox_btn_x, runner);
     zox_tst_check(zox_has(character, Running), "X didn't run");
     zox_tst_ib_did(world, "X", zox_id(ActionRun));
-    zox_tst_ib_run(world, reader);
+    zox_tst_ib_run(world, runner);
     // crouch: a key holds it (1), the left stick pushed in toggles it (2)
+    const entity croucher = zox_id(player3d_crouch_system);
     const entity skeleton = get_skeleton(world, character);
-    zox_tst_ib_key(world, zox_key_left_control, reader);
+    zox_tst_ib_key(world, zox_key_left_control, croucher);
     zox_tst_check(zox_getv(skeleton, CrouchState) == 1, "left control: CrouchState [%i]", zox_getv(skeleton, CrouchState));
     zox_tst_ib_did(world, "left control", zox_id(ActionCrouch));
-    zox_tst_ib_run(world, reader);
+    zox_tst_ib_run(world, croucher);
     zox_tst_check(!zox_getv(skeleton, CrouchState), "left control let go, it still crouches");
-    zox_tst_ib_pad_button(world, zox_btn_left_stick_push, reader);
+    zox_tst_ib_pad_button(world, zox_btn_left_stick_push, croucher);
     zox_tst_check(zox_getv(skeleton, CrouchState) == 2, "L3: CrouchState [%i]", zox_getv(skeleton, CrouchState));
     zox_tst_ib_did(world, "L3", zox_id(ActionCrouchToggle));
-    zox_tst_ib_pad_button(world, zox_btn_left_stick_push, reader);
+    zox_tst_ib_pad_button(world, zox_btn_left_stick_push, croucher);
     zox_tst_check(!zox_getv(skeleton, CrouchState), "L3 again, it still crouches");
 }
 
