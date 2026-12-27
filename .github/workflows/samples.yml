@@ -1,32 +1,49 @@
-# one sample (sam/) for linux x64, linux arm and android, on vulkan, by hand: gh workflow run samples -f sample=platformer
-#  - the two zips and the apk are under the run's Artifacts
-#  - the apk is an app of its own beside the other samples, signed with a key made for the run, there is none to keep:
+# samples (sam/) for linux x64, linux arm and android, on vulkan, by hand: gh workflow run samples -f samples="platformer topdown"
+#  - all is every one; the zips and apks are under the run's Artifacts
+#  - an apk is an app of its own beside the other samples, signed with a key made for the run, there is none to keep:
 #    the phone's older one is uninstalled first
 name: samples
 
 on:
   workflow_dispatch:
     inputs:
-      sample:
-        required: true
+      samples:
+        default: all
 
 permissions:
   contents: read
 
 jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs:
+      samples: ${{ steps.list.outputs.samples }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: list
+        env:
+          SAMPLES: ${{ inputs.samples }}
+        run: |
+          read -ra names <<< "${SAMPLES}"
+          [[ "${SAMPLES}" != "all" ]] || names=($(printf '%s\n' sam/*/_.c | cut -d/ -f2))
+          json=
+          for name in "${names[@]}"; do
+            [[ "${name}" =~ ^[a-z_0-9]+$ && -f "sam/${name}/_.c" ]] || { echo "::error::no sample [${name}]"; exit 1; }
+            json+="${json:+,}\"${name}\""
+          done
+          echo "samples=[${json}]" >> "$GITHUB_OUTPUT"
+
   # the steps of build.yml's
   linux:
-    name: ${{ inputs.sample }} linux ${{ matrix.arch }}
-    runs-on: ${{ matrix.runner }}
+    name: ${{ matrix.sample }} linux ${{ matrix.arch }}
+    needs: list
+    runs-on: ${{ matrix.arch == 'arm' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
     container: buildpack-deps:noble-scm
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - arch: x64
-            runner: ubuntu-latest
-          - arch: arm
-            runner: ubuntu-24.04-arm
+        sample: ${{ fromJSON(needs.list.outputs.samples) }}
+        arch: [x64, arm]
     steps:
       - uses: actions/checkout@v7
       - name: packages
@@ -37,20 +54,25 @@ jobs:
         with:
           sdl: linux_${{ matrix.arch }}
       - name: build
-        run: bash bsh/build.sh ${{ inputs.sample }} --release --package --${{ matrix.arch }} --docker --vulkan
+        run: bash bsh/build.sh ${{ matrix.sample }} --release --package --${{ matrix.arch }} --docker --vulkan
       - uses: actions/upload-artifact@v7
         with:
-          path: zip/${{ inputs.sample }}_*.zip
+          path: zip/${{ matrix.sample }}_*.zip
           archive: false
           if-no-files-found: error
           retention-days: 14
 
   android:
-    name: ${{ inputs.sample }} android
+    name: ${{ matrix.sample }} android
+    needs: list
     runs-on: ubuntu-latest
     container: buildpack-deps:noble-scm
+    strategy:
+      fail-fast: false
+      matrix:
+        sample: ${{ fromJSON(needs.list.outputs.samples) }}
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/android
         with:
-          game: ${{ inputs.sample }}
+          game: ${{ matrix.sample }}
