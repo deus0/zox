@@ -15,6 +15,7 @@ bottom, with what it shows at its end. In reading order:
 | [thirdperson](thirdperson/_.c) | a body on smooth land, a camera that turns round it |
 | [firstperson](firstperson/_.c) | a land of blocks walked in first person |
 | [firstperson_smooth](firstperson_smooth/_.c) | the smooth land walked in first person |
+| [graybox](graybox/_.c) | a level of plain boxes with no terrain: walls, a ramp, a step, crates |
 
 ## Run one
 
