@@ -161,6 +161,11 @@ is next, 50 at a time). Smallest first, an item is open only while live code sti
 - `gam/` goes, the engine is named zox (decided 2026-12-27), one step at a time:
 	- zedit in a project of its own, the engine its submodule: the trial, builds and releases included
 	- `sam/`, small samples that need no game: a user's start, and what the engine is tried on once `gam/` is gone
+	- flecs a submodule, our own fork with the eight patches as commits (github deus0/flecs, branch zox, the same
+	  file the build uses; bsh/devops/flecs.sh, flecs_fix.sh and bsh/flecs_patches go); SDL one too,
+	  optional. Before more games have the engine inside them, so all get it the same way
+	- then flecs' newest commits tried on a branch of the fork, on a quiet pc: perf_stream_game, perf_idle and perf_rotate against 4.2.0.
+	  All eight patches clash there (15 places), the rematch one is fixed upstream (checked 2026-12-27)
 	- zixel, zwarm and zeland the same way as zedit
 	- later, once `sam/` has grown (2026-12-27):
 	- the engine's name out of its scripts, ci and docs, then its repo renamed zox. The hosts send the old address on only while no
