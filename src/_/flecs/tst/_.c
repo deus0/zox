@@ -13,6 +13,8 @@
 #include "wildcard_remove.c"
 #include "assume.c"
 #include "world_end.c"
+#include "id_reused.c"
+#include "root_records.c"
 #include "event_costs.c"
 
 #include "pipeline_syncs.c"
@@ -56,6 +58,10 @@ void zox_tsts_flecs(ecs* world) {
     zox_tst_set_setup("assume", NULL, 1);
     zox_tst_add("query_world_end", zox_tst_assume_ready, zox_tst_query_world_end_check, 30);
     zox_tst_set_setup("query_world_end", NULL, 1);
+    zox_tst_add("parent_id_reused", zox_tst_assume_ready, zox_tst_parent_id_reused_check, 30);
+    zox_tst_set_setup("parent_id_reused", NULL, 1);
+    zox_tst_add("nf_root_records", zox_tst_assume_ready, zox_tst_nf_root_records_check, 30);
+    zox_tst_set_setup("nf_root_records", NULL, 1);
     zox_tst_add("flecs_wildcard_remove", zox_tst_wildcard_remove_ready, zox_tst_wildcard_remove_check, 30);
     zox_tst_add("flecs_event_costs", zox_tst_event_costs_ready, zox_tst_event_costs_check, 60);
     zox_tst_add("flecs_event_scaling", zox_tst_event_scaling_ready, zox_tst_event_scaling_check, 120);

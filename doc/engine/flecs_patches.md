@@ -19,20 +19,17 @@ leave it out and see if its test passes.
 
 ## Patches
 
-### Stale reachable cache in flecs_emit_forward
-
-- Marker: ZOXEL PATCH v3: stale reachable cache
-- Problem: When a parent changes table (i.e. a Dirty tag is added) in the same command flush that a child with a new table is created, the cached table record of the parent still points at its old table. Debug builds abort: flecs.c assert(r->table == elem->table). Release builds emit using the old tables column index, reading the wrong memory. The cached source can also be deleted in the same flush. Rebuilding from a stale parent cache also reads freed table records (segfault).
-- Fix: never trust the cache, always rebuild it when used (correct, a bit slower). Multithreaded lookups return NULL, which falls back to the slow search. Forward emit skips dead sources and uses their live table record.
-- Repro: no dedicated test yet (it showed as asserts and segfaults while playing), write one before upstreaming
-- Upstream: not reported yet
-
 ### Nested deletes skip target cleanup
 
 - Marker: ZOXEL PATCH cleanup
 - Problem: Deleting X deletes entities through non fragmenting (R, X) pairs with (OnDeleteTarget, Delete), i.e. a 3D ui with (UIHolderLink, npc). Those deletes ran inside flecs_on_delete_clear_ids, after the marked ids were counted, so ids they marked (i.e. (*, ui)) were never cleared or released. The leaked (*, ui) record stays MarkedForDelete, pair ids ignore generations, so when the ui id is recycled, deleting the new entity skips all (*, e) cleanup - links to it are never removed, owned links never delete their holder.
+  The new entity isn't marked as a parent either (EcsEntityIsTraversable is set as its (ChildOf, e) record is made, and it's there already),
+  so its children never hear from it and what flecs saved of it (the reachable cache) isn't refreshed as it moves table: debug asserted
+  `r->table == elem->table` in flecs_emit_forward, release read the wrong memory.
 - Fix: run the non fragmenting deletes in their own pass, before ids are released, and repeat clearing until no new ids were marked.
-- Repro: bash bsh/tst.sh links_cleanup
+- Repro: bash bsh/tst.sh links_cleanup, bash bsh/tst.sh parent_id_reused
+- Until 2026-12-27 another patch rebuilt that cache each time it was used. It hid the crash and not its cause: the engine of 2026-11-11
+  crashed in stream_npcs 3 of 3 without either, 0 of 3 with this one alone. Without it perf_stream_game's slowest frame went 54 to 45ms.
 - Upstream: not reported yet
 
 ### Non fragmenting children deleted after their parent
@@ -49,6 +46,7 @@ leave it out and see if its test passes.
 - Problem: flecs_entity_remove_non_fragmenting checked each record in the world's non fragmenting list for the entity, a pair link makes a record per target, 14k in game, so a delete was O(records). Deleting a chunk column and its npcs (thousands of entities) took 100-160ms merges flying (tst perf_fly).
 - Fix: a second list of roots (components, (R, *) wildcards, pairs whose relationship keeps no targets), an entity's pairs come from its (R, *) record's sparse targets, a delete visits ~70 records, not 14k. Worst frame flying 160ms -> 22ms (--maxnpcs).
 - Found with the sampler (`ZOX_SAMPLE`, doc/engine/commands.md): 82% of slow frames in this one function
+- What it must keep right: bash bsh/tst.sh nf_root_records
 - Repro: release build, `--tst perf_fly --maxnpcs --profile` (bash bsh/tst.sh perf_fly --stress); a plain flecs repro is many pair targets (a record each) then deleting entities that have any non fragmenting id
 - Upstream: not reported yet
 
@@ -57,6 +55,7 @@ leave it out and see if its test passes.
 - Marker: ZOXEL PATCH nf root instantiate
 - Problem: flecs_instantiate_dont_fragment checked every record in the world's non fragmenting list (sparse_has on the prefab for each of ~14k), for every instance. It was 38% of slow frames flying (npcs and their parts spawning), sparse_has alone 29%.
 - Fix: walks the root list (from the nf root list patch), and the prefab's own targets of each relationship from its (R, *) record, the per record copy is unchanged (flecs_instantiate_dont_fragment_one).
+- What it must keep right: bash bsh/tst.sh nf_root_records
 - Repro: release build, `--tst perf_fly --maxnpcs --profile` with `ZOX_SAMPLE` (doc/engine/commands.md), worst merge flying 18.6ms -> 11ms, slow frames (12ms+) 57 -> 9
 - Upstream: not reported yet
 

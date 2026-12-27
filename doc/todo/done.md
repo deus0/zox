@@ -5,6 +5,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-27
+- 2026-12-27 [ecs] flecs' stale reachable cache was a deleted parent's children left behind: the patch that hid it is gone, the one that cleans up stays, perf_stream_game's slowest frame 54 to 45ms (tst parent_id_reused, nf_root_records)
 - 2026-12-27 [saves] a chunk's block data or switched on blocks in a broken file are refused: a length past the buffer's end, a tree without end (tst block_datas_io, active_octree_file)
 - 2026-12-27 [inputs] a gamepad's triggers work as buttons: at rest one read as half pulled and only the very end of its pull counted, now half way does (tst sdl_trigger)
 - 2026-12-27 [devops] flecs and SDL3 are submodules, SDL only fetched by a build with a window: flecs.sh, flecs_fix.sh and the patch files
