@@ -7,7 +7,7 @@ entity spawn_toggle(ecs* world, entity prefab, entity parent, const char* text, 
     // TODO: Toggle Prefab
     zox_add(e, Toggle);
     zox_setv(e, ActiveState, value);
-    zox_add(e, ActiveStateDirty);
     zox_setv(e, ActiveColor, style_active(world, zox_id(Button)));
+    zox_add(e, ActiveStateDirty);
     return e;
 }

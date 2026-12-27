@@ -6,7 +6,7 @@ What bit us, or would have, and the test that shows it (`bash bsh/tst.sh <name>`
 
 - **A tag before its value.** An observer of the tag can run before a value set later is there. Set the values, then add the tag, or name
   the value in the observer's query so that it waits. Flecs 4.2.0 gathered all of an entity's commands and hid this; since 2026-12-27 they run
-  in the order written.
+  in the order written (tst realm_height: a new switch didn't look on).
 - **A set isn't there until the merge.** A get after `zox_set` in a system is the old value, and the set then lands over what `zox_setm`
   wrote in between (tst flecs_barrier, flecs_command_order). With one thread, as on the web, 4.2.0 wrote it at once, it waits now too.
 - **On and off in one merge.** A tag added and removed in one merge fires both events now, neither before. An observer that
@@ -39,6 +39,11 @@ What bit us, or would have, and the test that shows it (`bash bsh/tst.sh <name>`
 - **`up` and `cascade` on workers** read what other entities have. Nothing may write it in the same run ([rules](../engine/thread_safety.md)).
 - **The same row on the same worker** is counted on by bodies and bones (tst flecs_worker_rows). A change to how rows are shared out
   broke eight tests.
+
+## Queries
+
+- **A system flecs doesn't take is missing, quietly.** A query it can't read (`[None]` for `[none]`, which 4.2.0 let by) makes no system and
+  only its work is missed. Observers log it (tst pipeline_syncs counts the systems).
 
 ## Speed
 

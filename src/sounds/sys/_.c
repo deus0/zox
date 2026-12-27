@@ -23,7 +23,7 @@ void zox_systems_sounds(ecs *world) {
         zoxp_update,
         [in] SoundData,
         [in] SoundFrequency,
-        [None] Sound,
+        [none] Sound,
         [none] ProcessSound
     );
     zox_system(

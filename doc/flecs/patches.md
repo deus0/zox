@@ -23,6 +23,7 @@ it, and the bug is seen to be gone in the source.
 - `relied_on.c` has what we count on: run it first (`bash bsh/tst.sh all --module _`), then CI on a branch
 - A patch that clashes may be fixed there: leave it out and see if its test passes. A test covers the orders it was written for. The dead
   path one passed with the bug still in, as it named entities before parenting them: read the function as well
+- Live reload jumps over a function of flecs by its name (src/reload/fun/registers.c): one renamed fails tst library_registers
 - `git add inc/flecs` before a build, or the build puts the old commit back
 
 ## Patches

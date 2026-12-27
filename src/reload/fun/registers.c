@@ -82,9 +82,10 @@ static entity record_library_import(ecs* world, void (*import)(ecs*), const char
     return 0;
 }
 
-// flecs won't have a prefab's children change once it has instances: a copy thrown away can
-static void let_prefab_change(ecs* world, entity parent) {
-    (void) world, (void) parent;
+// flecs won't have a prefab's children change once it has instances: a copy thrown away can (NULL: nothing wrong with it)
+static char* let_prefab_change(const ecs* world, entity parent, entity owner) {
+    (void) world, (void) parent, (void) owner;
+    return NULL;
 }
 
 // what a copy logs, beside the library: kept if it didn't get to the end
@@ -118,7 +119,7 @@ static void read_registers_in_copy(ecs* world, entity e, library_registers* regi
     zox_tsts_count = 0;
     library_symbol from[] = {
         { "import", (byte*) ecs_import_c, 0 }, { "observer", (byte*) zox_observer_internal, 0 },
-        { "prefab", dlsym(dlopen(NULL, RTLD_NOW), "flecs_tree_spawner_assert_not_instantiated"), 0 }, { "system", (byte*) ecs_system_init, 0 } };
+        { "prefab", dlsym(dlopen(NULL, RTLD_NOW), "flecs_validate_children"), 0 }, { "system", (byte*) ecs_system_init, 0 } };
     library_symbol to[] = {
         { "import", (byte*) record_library_import, 0 }, { "observer", (byte*) record_library_observer, 0 },
         { "prefab", (byte*) let_prefab_change, 0 }, { "system", (byte*) record_library_system, 0 } };

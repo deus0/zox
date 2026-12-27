@@ -150,6 +150,11 @@ void zox_tst_pipeline_syncs_check(ecs* world) {
     //  11 with everything placed by one main thread run, no waits between its steps (2026-12-27)
     zox_tst_check(merges <= zox_tst_pipeline_merges_max, "[%i] merges, over [%i]: a main thread system in a multi \
 threaded phase? (listed above)", merges, zox_tst_pipeline_merges_max);
+    int missing = 0;
+    for (int i = 0; i < zox_systems_count; i++) {
+        missing += !zox_systems[i];
+    }
+    zox_tst_check(!missing, "[%i] systems weren't made, flecs didn't take their queries", missing);
     zox_tst_check(!sandwiched, "[%i] main thread systems between multi threaded ones", sandwiched);
     for (uint i = 0; i < sizeof(zox_tst_pipeline_ordered) / sizeof(zox_tst_pipeline_ordered[0]); i++) {
         zox_tst_check(zox_tst_pipeline_merged_between(systems, count, world, zox_tst_pipeline_ordered[i][0],
