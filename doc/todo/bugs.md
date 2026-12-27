@@ -18,6 +18,9 @@ Current nightly/release blockers; keep intermittent entries here until a full gi
 - perf_place (2026-12-27, seed 666, busy machine): a block placed as a chunk's edge is crossed shows after 12, 16 and 9 frames, 5 when its
   mesh was let past the budget (`src/lights/lights3/sys/gpu_mesh.c`); the limit is 15. Unseen since the stream waits half a block past an
   edge, the test stopped a quarter past and crossed nothing. Find which of edit, mesh or light the frames go to
+- doorway_wedged (2026-12-28, once on github in 60 runs): a body turned 45 degrees stuck in front of a doorway, at x 7.6 as if flat against the
+  wall. It passes at every steady rate from 5 to 1000 fps, with 60 runs of uneven frames, and set down up to 0.4 blocks off the middle. Its
+  frames have a set length now and it says where it stuck and how it's turned: look there if it's seen again
 - handling_world (manual) braces or not from run to run (2026-12-26): a shoved villager meets the wall at the edge of
   what makes it brace, 0 to 29 hand frames. To be redone on a bare body, from a set pose and speed
 - npc_attacks (2026-12-22, seed 666): the npc picks Shoot, then 40 seconds pass with the player's health unchanged and it stalls.

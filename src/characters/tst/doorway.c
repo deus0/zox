@@ -13,6 +13,7 @@
 //    (a slow approach turns it there: short frames, one edge met first and its contact's spin), turned to fit the same
 //  - tight_gap: turned 35 degrees, it stands in the doorway: on its floor every frame (the two sides took all its contacts,
 //    it sank and couldn't jump), turned to fit a little a frame, not all at once
+//  - in frames of a set length (on the runner's own it stuck once, 2026-12-28: doc/todo/bugs.md)
 //  - the 5 second timeout counts only while stuck: the farthest x so far (zox_tst_doorway_best) resets it, time by distance
 //  - run: bash bsh/tst.sh doorway (and with your settings, Block Res 5: zox_tst_settings=~/.config/zoxel/settings.cfg)
 byte zox_tst_doorway_stage = 0;
@@ -30,6 +31,7 @@ static inline byte zox_tst_doorway_at(int x, int y, int z) {
 }
 
 byte zox_tst_doorway_ready(ecs* world) {
+    zox_tst_clock_fix_dt(zox_tst_physics_dt);
     const entity chunk = zox_tst_air_chunk(world);
     if (!chunk) {
         return 0;
@@ -113,7 +115,10 @@ void zox_tst_doorway_check(ecs* world) {
     zox_log("[tst] [metric] doorway walked from x [%.1f] to [%.1f], the body [%.3f] tall [%.3f] by [%.3f] (blocks)",
         zox_tst_doorway_start_x, zox_tst_doorway_x, bounds.y * 2 / scale, bounds.x * 2 / scale, bounds.z * 2 / scale);
     zox_tst_check(zox_tst_doorway_stage == 3, "the test stopped at stage [%i]", zox_tst_doorway_stage);
-    zox_tst_check(zox_tst_doorway_x > 9.5f, "stuck at x [%.1f], the wall is at 8 to 9", zox_tst_doorway_x);
+    const float3 at = zox_valid(e) ? float3_scale(zox_getv(e, Position3D), 1 / scale) : float3_zero;
+    const float3 way = zox_valid(e) ? float4_rotate_float3(zox_getv(e, Rotation3D), (float3) { 0, 0, 1 }) : float3_zero;
+    zox_tst_check(zox_tst_doorway_x > 9.5f, "stuck at x [%.3f], the wall is at 8 to 9 (at [%.3f %.3f %.3f], turned [%.1f] degrees)",
+        zox_tst_doorway_x, at.x, at.y, at.z, atan2f(way.x, way.z) / degreesToRadians);
 }
 
 byte zox_tst_doorway_turned_ready(ecs* world) {
@@ -137,8 +142,7 @@ static float4 zox_tst_gap_was;
 static double zox_tst_gap_time = 0;
 
 byte zox_tst_tight_gap_ready(ecs* world) {
-    zox_delta_time_override = 1.0 / 60.0;
-    zox_delta_time_override_count = 2;
+    zox_tst_clock_fix_dt(zox_tst_physics_dt);
     if (zox_tst_doorway_stage < 3) {
         zox_tst_doorway_yaw = 35;
         zox_tst_doorway_ready(world);

@@ -5,6 +5,9 @@ Start with [build and run](#2-build-and-run), then trace a feature through [its 
 [task index](../patterns/_.md). Check [architecture](../engine/architecture.md#patterns-we-stick-to)
 and [past mistakes](mistakes.md) before choosing an approach.
 
+**Bodies, bones, animation or what they collide with**, their tests too: read the design first, [animations](../design/animations.md) and
+[physics](../design/physics.md). It says how a body has to behave, i.e. squeeze through a door shoulders first.
+
 ## 1. The Big Picture
 
 - Zoxel is a procedural voxel RPG written in **C (gnu99)**. Use the existing C and shell toolchain. The
