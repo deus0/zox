@@ -15,6 +15,7 @@
 #include "world_end.c"
 #include "id_reused.c"
 #include "root_records.c"
+#include "relied_on.c"
 #include "event_costs.c"
 
 #include "pipeline_syncs.c"
@@ -66,4 +67,5 @@ void zox_tsts_flecs(ecs* world) {
     zox_tst_add("flecs_event_costs", zox_tst_event_costs_ready, zox_tst_event_costs_check, 60);
     zox_tst_add("flecs_event_scaling", zox_tst_event_scaling_ready, zox_tst_event_scaling_check, 120);
     zox_tst_set_setup("flecs_wildcard_remove", NULL, 1);
+    zox_tst_add_relied_on();
 }
