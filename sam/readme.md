@@ -11,6 +11,7 @@ bottom, with what it shows at its end. In reading order:
 | [button](button/_.c) | a window with a label, and a button that changes it |
 | [voxels](voxels/_.c) | a realm's blocks and biomes, its land streamed round a free camera |
 | [platformer](platformer/_.c) | a side on 2D land of tiles, walked and jumped |
+| [topdown](topdown/_.c) | a 2D land seen from above, a villager on it |
 
 ## Run one
 
