@@ -2,12 +2,24 @@
 //  - bare: a realm with a cookie and the find quest (FindQuest, 3 cookies for its reward), a town, a terrain, a character
 //      with an inventory and a player's canvas with a quest tracker
 //  - tracked from the start, the tracker says to talk to a villager, no ???
-//  - talking (quests_found_town) to a villager outside a town, or to a critter in one, doesn't finish it
-//  - to a villager inside one it's done and handed in, the character has 3 cookies
+//  - a dialogue started (spawn_process_dialogue) with a villager outside a town, or a critter in one, doesn't finish it
+//  - with a villager inside one it's done and handed in, the character has 3 cookies
 //  - run: bash bsh/tst.sh quest_found_town
 static entity zox_tst_found_quest, zox_tst_found_cookie, zox_tst_found_character, zox_tst_found_terrain, zox_tst_found_town;
+static entity zox_tst_found_talk;
 static byte zox_tst_found_outside_done;
 static char zox_tst_found_tracker[128];
+
+// the character starts to talk to someone standing at x (the town's middle is at 100)
+static void zox_tst_found_talk_to(ecs* world, float x, byte villager) {
+    const entity npc = zox_new();
+    zox_set_link(world, npc, TerrainLink, zox_tst_found_terrain);
+    if (villager) {
+        zox_add(npc, Villager);
+    }
+    zox_setv(npc, Position3D, ((float3) { x, 0, 100.5f }));
+    zox_tst_found_talk = spawn_process_dialogue(world, prefab_process_dialogue, zox_new(), zox_tst_found_character, npc);
+}
 
 static byte zox_tst_quest_found_town_ready(ecs* world) {
     static int step;
@@ -32,20 +44,19 @@ static byte zox_tst_quest_found_town_ready(ecs* world) {
         char* shown = get_zext_text(zox_get(zox_tst_collect_tracker, TextData));
         snprintf(zox_tst_found_tracker, sizeof(zox_tst_found_tracker), "%s", shown ? shown : "");
         free(shown);
-        // a villager far from the town, then a critter (no Villager) in its middle
-        const entity npc = zox_new();
-        zox_set_link(world, npc, TerrainLink, zox_tst_found_terrain);
-        zox_add(npc, Villager);
-        zox_setv(npc, Position3D, ((float3) { 5000, 0, 0 }));
-        quests_found_town(world, zox_tst_found_character, npc);
-        zox_remove(npc, Villager);
-        zox_setv(npc, Position3D, ((float3) { 100.5f, 0, 100.5f }));
-        quests_found_town(world, zox_tst_found_character, npc);
-        zox_tst_found_outside_done = zox_has(zox_tst_found_quest, QuestDone);
-        // the villager in the town
-        zox_add(npc, Villager);
-        quests_found_town(world, zox_tst_found_character, npc);
-        zox_delete(npc);
+        zox_tst_found_talk_to(world, 5000, 1);
+    } else if (step < 4) {
+        // the dialogue at its first node: it started a merge ago, so what answers that has
+        zox_tst_waiting = "the dialogue at its first node";
+        if (!zox_get_link(world, zox_tst_found_talk, CurrentNodeLink) || zox_getv(zox_tst_found_talk, NodeBegin)) {
+            return 0;
+        }
+        if (step == 2) {
+            zox_tst_found_talk_to(world, 100.5f, 0);    // a critter in the town
+        } else {
+            zox_tst_found_outside_done = zox_has(zox_tst_found_quest, QuestDone);
+            zox_tst_found_talk_to(world, 100.5f, 1);
+        }
     } else {
         zox_tst_waiting = "the quest handed in and rewarded";
         return zox_has(zox_tst_found_quest, QuestRewarded);

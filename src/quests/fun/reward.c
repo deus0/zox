@@ -1,7 +1,7 @@
-// quest rewards and the find quest
+// quest rewards
 //  - a realm quest rewards QuestRewardCount of its QuestRewardLink item, given after it's handed in (reward_quest), its
 //      ExperienceValue in xp (the character's soul) and QuestCoins of its QuestCoinLink coin item
-//  - the find quest (FindQuest): talking to anyone inside a town finishes and hands it in (quests_found_town)
+//  - the find quest's (FindQuest) are given as it's done (eve/found_town.c)
 
 // gives a character count of a realm item, the actionbar first; with both full it drops at its feet
 static byte give_item(ecs* world, entity character, entity item, byte count) {
@@ -93,38 +93,4 @@ static void reward_quest(ecs* world, entity user_quest) {
     zox_add(user_quest, QuestRewarded);
     give_quest_reward(world, character, quest);
     give_quest_pay(world, character, quest);
-}
-
-// a villager (humanoid, not a critter or slime) standing inside a town's walls
-static inline byte is_villager_in_town(ecs* world, entity npc) {
-    if (!zox_valid(npc) || !zox_has(npc, Villager) || !zox_has(npc, Position3D)) {
-        return 0;
-    }
-    const entity terrain = zox_get_link(world, npc, TerrainLink);
-    if (!zox_valid(terrain) || !zox_has(terrain, BlockScale)) {
-        return 0;
-    }
-    const float scale = zox_getv(terrain, BlockScale);
-    const float3 position = zox_getv(npc, Position3D);
-    return town_at(world, (int2) { (int) floorf(position.x / scale), (int) floorf(position.z / scale) }) != 0;
-}
-
-// a character talking to a villager in a town (wherever it stands): its find quests are done and handed in,
-//  rewarded, its log says so
-void quests_found_town(ecs* world, entity character, entity npc) {
-    if (!zox_valid(character) || !is_villager_in_town(world, npc)) {
-        return;
-    }
-    entity_array_d* quests = zox_children_collect(world, character, zox_id(FindQuest));
-    for (size_t i = 0; i < quests->size; i++) {
-        const entity user_quest = quests->data[i];
-        if (!zox_has(user_quest, Quest) || zox_has(user_quest, QuestHandedin)) {
-            continue;
-        }
-        zox_add(user_quest, QuestDone);
-        zox_add(user_quest, Dirty);
-        request_quest_handin(world, character, user_quest);
-        request_quest_reward(world, character, user_quest);
-    }
-    dispose_entity_array_d(quests);
 }

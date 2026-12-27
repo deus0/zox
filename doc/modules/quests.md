@@ -31,6 +31,7 @@ QuestRewardLink item, its xp, its QuestCoins); a character's progress is saved i
 | `zox_event_give_quest` | eve/action.c | nodes.NodeRun + core.Begin: a give/handin/reward node, gives the quest, requests handin or reward, spawns particles |
 | `zox_event_has_quest` | eve/has.c | nodes.NodeRun + core.Begin: a has quest node sets its next node by NodeTrue/NodeFalse on the quest's state |
 | `zox_event_quest_slay` | eve/slay.c | characters.Character + core.DeathDirty: a death counts toward the killer's slay quests, QuestDone at its target |
+| `quest_found_town_event` | eve/found_town.c | dialogues.DialogueProcess + nodes.ProcessStart: a dialogue with a villager in a town finishes the character's find quests |
 | `zox_event_quest_collect` | eve/collect.c | items.Item + items.QuantityDirty: an item quantity change recounts its holder's collect quests |
 | `zox_event_quest_collect_given` | eve/collect.c | Quest + CollectQuest + QuestDoing: a collect quest given counts what its taker already holds |
 | `zox_event_quest_marker` | eve/marker.c | Quest, !QuestHandedin, core.Dirty: a dirty quest updates its marker's text |
@@ -42,7 +43,6 @@ QuestRewardLink item, its xp, its QuestCoins); a character's progress is saved i
 | `get_quest_giver_quest` | fun/marker.c | src/npcs/tst/quest_marker.c |
 | `set_quest_marker` | fun/marker.c | src/npcs/tst/quest_marker.c |
 | `link_quest_marker` | fun/marker.c | src/npcs/tst/quest_marker.c |
-| `quests_found_town` | fun/reward.c | src/controllers/controllers3/sys/dialogue_begin.c, src/npcs/tst/find_quest.c |
 
 ## Tests
 | name | what it checks |

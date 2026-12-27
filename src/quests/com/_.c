@@ -11,7 +11,7 @@ zox_tag(QuestRewardRequested);  // a user quest to reward (sys/handin.c)
 zox_tag(QuestGiven);
 zox_tag(SlayQuest);
 zox_tag(CollectQuest);       // hold QuestTarget of its realm quest's item (ItemLink), taken as it's handed in
-zox_tag(FindQuest);          // done by talking to someone in a town (quests_found_town)
+zox_tag(FindQuest);          // done by talking to a villager in a town (eve/found_town.c)
 zox_tag(NodeActionQuest);
 zox_tag(NodeGiveQuest);
 zox_tag(NodeHandinQuest);     // takes its items
