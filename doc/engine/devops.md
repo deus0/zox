@@ -160,8 +160,9 @@ from the other.
 	- icons: a game's window icon is gam/<game>/res/textures/game.bmp (zoxel's the shared res/textures/game.bmp), 64x64 on black.
 	  After changing it `bash bsh/android/icons.sh <game>` (needs imagemagick) makes its android launcher icons
 	  (gam/<game>/android/res/mipmap-*, over sdl's) and its windows program's (gam/<game>/icon.ico, linked in by build.sh)
-- codeberg: forgejo actions, .forgejo/workflows/build.yml, on its own (2026-12-25): a small check each 3 hours starts it when master has
-  a commit not tried there yet, one try a commit, or start it by hand (actions, build, run workflow)
+- codeberg: forgejo actions, .forgejo/workflows/build.yml, on its own (2026-12-25): a push to master starts it, as github's
+  (2026-12-28), or start it by hand (actions, build, run workflow). Its jobs go nearly one at a time, about 50 minutes in all, and
+  a newer push stops it
 	- caches: apt's downloads (zox_apt_cache, bsh/devops/ci_packages.sh), SDL, flecs, emscripten's and android's sdks, gradle, shaderc
 	- the engine's tests: one build of the full test program, then 4 shards on a runner each. The builds don't wait for them until
 	  they're steady there

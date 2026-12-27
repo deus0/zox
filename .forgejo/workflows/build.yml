@@ -1,7 +1,7 @@
 # codeberg's nightly (forgejo actions, doc/engine/devops.md): tests the engine and builds vulkan only, windows x64, linux x64,
 #  linux arm, android (phone and quest), and web (webgl), then replaces codeberg's nightly release
-#   needs nothing of github: each 3 hours a small check looks for a commit not tried yet, tests and builds it once; or start it
-#    by hand (actions, build, run workflow). The signed apks are still copied from github's nightly, and if it can't be
+#   needs nothing of github: a push to master builds it, as there, and stops the build of the push before; or start it by hand
+#    (actions, build, run workflow). The signed apks are still copied from github's nightly, and if it can't be
 #    reached the release keeps the ones it has
 #   the builds don't wait for the tests until those are steady here (doc/todo/engine.md, Devops)
 #   codeberg's runners are small (4 cpus, 8G, 10 minutes a job, then it's stopped, its caches unsaved) and x64, linux arm is cross compiled
@@ -9,41 +9,14 @@
 name: build
 
 on:
-  schedule:
-    # a new run stops the one before it, and its jobs go nearly one at a time: an hour was too short for them all, so the
-    #  release never came (2026-12-27)
-    - cron: '17 */3 * * *'
+  push:
+    branches: [master]
   workflow_dispatch:
 
 jobs:
-  check:
-    runs-on: codeberg-tiny
-    timeout-minutes: 5
-    outputs:
-      changed: ${{ steps.check.outputs.changed }}
-    steps:
-      - id: check
-        run: |
-          changed=true
-          if [[ "${{ github.event_name }}" == "schedule" ]]; then
-            sha="${{ github.sha }}"
-            repo="${{ github.server_url }}/${{ github.repository }}.git"
-            tasks="${{ github.server_url }}/api/v1/repos/${{ github.repository }}/actions/tasks?limit=50"
-            nightly="$(timeout 30 git ls-remote "${repo}" refs/tags/nightly | cut -f1)"
-            # built here already, passed or not: a build that fails isn't tried again each time
-            tried="$(curl -sf -m 100 --retry 1 "${tasks}" | jq --arg sha "${sha}" '[.workflow_runs[] | select(.head_sha == $sha
-              and .name == "linux_x64_vulkan" and .status != "skipped")] | length' || true)"
-            echo "at ${sha}, nightly ${nightly}, tried ${tried:-unknown}"
-            [[ "${tried}" == 0 ]] || changed=false     # unknown: the next check asks again
-            [[ "${nightly}" == "${sha}" ]] && changed=false
-          fi
-          echo "changed=${changed}" >> "$GITHUB_OUTPUT"
-
   # the full test program, built once for the shards (tst.sh list builds it and runs no test)
   test_build:
     name: tests build
-    needs: check
-    if: needs.check.outputs.changed == 'true'
     runs-on: codeberg-medium
     container: ghcr.io/catthehacker/ubuntu:act-24.04
     timeout-minutes: 30
@@ -80,8 +53,7 @@ jobs:
   # the engine's tests, in software, as github's, in shards that each fit a runner's ~10 minutes
   test:
     name: engine tests ${{ matrix.shard }}/4
-    needs: [check, test_build]
-    if: needs.check.outputs.changed == 'true'
+    needs: test_build
     runs-on: codeberg-medium
     container: ghcr.io/catthehacker/ubuntu:act-24.04
     timeout-minutes: 30
@@ -120,8 +92,6 @@ jobs:
   # ubuntu 24.04 as github's (and docker.sh), catthehacker's image as it has node for the actions
   build:
     name: ${{ matrix.target }}
-    needs: check
-    if: needs.check.outputs.changed == 'true'
     runs-on: codeberg-medium
     container: ghcr.io/catthehacker/ubuntu:act-24.04
     strategy:
@@ -182,8 +152,6 @@ jobs:
   # shaderc for android, once and cached: 5 of the 10 minutes a job has here, a job that ran out never saved it
   android_shaderc:
     name: android shaderc
-    needs: check
-    if: needs.check.outputs.changed == 'true'
     runs-on: codeberg-medium
     container: ghcr.io/catthehacker/ubuntu:act-24.04
     steps:
@@ -218,8 +186,7 @@ jobs:
   #  install over a signed one
   android:
     name: android_arm_${{ matrix.variant }}_vulkan
-    needs: [check, android_shaderc]
-    if: needs.check.outputs.changed == 'true'
+    needs: android_shaderc
     runs-on: codeberg-medium
     container: ghcr.io/catthehacker/ubuntu:act-24.04
     timeout-minutes: 30
