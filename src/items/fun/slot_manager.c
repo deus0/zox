@@ -55,3 +55,14 @@ byte add_item_to_slot_manager(
     }
     return 0;
 }
+
+// the one way to give a character count of an item (picked up, a reward, /give): its actionbar (GivenFirst) first, then
+//  its inventory; one that doesn't stack is given once. 1 if it went in, else the giver keeps it (a pickup, a drop)
+byte give_item(ecs* world, entity character, entity item, byte count) {
+    if (!zox_valid(character) || !zox_valid(item) || !count) {
+        return 0;
+    }
+    const byte value = item_stacks(world, item) ? count : 1;
+    return add_item_to_slot_manager(world, zox_get_child_by_id(world, character, zox_id(GivenFirst)), character, item, value) ||
+        add_item_to_slot_manager(world, zox_get_child_by_id(world, character, zox_id(Inventory)), character, item, value);
+}

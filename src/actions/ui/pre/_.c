@@ -4,4 +4,5 @@ void add_player_actionbar(ecs* world, entity prefab) {
     slots_saved(world, actionbar, "actionbar");
     zox_add(actionbar, Actionbar);
     zox_add(actionbar, ClickOnTap);
+    zox_add(actionbar, GivenFirst);
 }

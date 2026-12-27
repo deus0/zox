@@ -44,14 +44,6 @@ static const char* give_skill(ecs* world, entity character, entity rskill) {
     return "Given";
 }
 
-// as a pickup's: stacked or a new one, the actionbar first, else the inventory
-static const char* give_item(ecs* world, entity character, entity item, int count) {
-    const byte value = item_stacks(world, item) ? count : 1;
-    return add_item_to_slot_manager(world, zox_get_child_by_id(world, character, zox_id(Actionbar)), character, item, value) ||
-        add_item_to_slot_manager(world, zox_get_child_by_id(world, character, zox_id(Inventory)), character, item, value) ?
-        "Given" : "No empty slot";
-}
-
 static const char* give_run(ecs* world, entity request) {
     char kind[16] = "", who[32] = "", name[64] = "";
     int count = 1;
@@ -77,7 +69,8 @@ static const char* give_run(ecs* world, entity request) {
     if (!found) {
         return skill ? "No such skill" : "No such item";
     }
-    const char* result = skill ? give_skill(world, character, found) : give_item(world, character, found, count);
+    const char* result = skill ? give_skill(world, character, found) :
+        give_item(world, character, found, count) ? "Given" : "No empty slot";
     if (strcmp(result, "Given")) {
         return result;
     }

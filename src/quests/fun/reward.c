@@ -2,11 +2,9 @@
 //  - a realm quest rewards QuestRewardCount of its QuestRewardLink item, given after it's handed in (reward_quest), its
 //      ExperienceValue in xp (the character's soul) and QuestCoins of its QuestCoinLink coin item
 
-// gives a character count of a realm item, the actionbar first; with both full it drops at its feet
-static byte give_item(ecs* world, entity character, entity item, byte count) {
-    if (add_item_to_slot_manager(world, zox_get_child_by_id(world, character, zox_id(Actionbar)), character, item, count) ||
-        add_item_to_slot_manager(world, zox_get_child_by_id(world, character, zox_id(Inventory)), character, item, count))
-    {
+// gives a character count of a realm item; with no room for it, it drops at its feet
+static byte give_or_drop_item(ecs* world, entity character, entity item, byte count) {
+    if (give_item(world, character, item, count)) {
         return 1;
     }
     if (!zox_has(character, Position3D)) {
@@ -22,7 +20,7 @@ static byte give_item(ecs* world, entity character, entity item, byte count) {
 static void give_quest_reward(ecs* world, entity character, entity quest) {
     const entity item = zox_get_link(world, quest, QuestRewardLink);
     const byte count = zox_has(quest, QuestRewardCount) ? zox_getv(quest, QuestRewardCount) : 0;
-    if (!zox_valid(item) || !count || !give_item(world, character, item, count)) {
+    if (!zox_valid(item) || !count || !give_or_drop_item(world, character, item, count)) {
         return;
     }
     // its log says so
@@ -43,7 +41,7 @@ static void give_quest_pay(ecs* world, entity character, entity quest) {
         zox_add(soul, DataDirty);
     }
     const entity coin = zox_get_link(world, quest, QuestCoinLink);
-    const byte paid_coins = coins && zox_valid(coin) && give_item(world, character, coin, coins);
+    const byte paid_coins = coins && zox_valid(coin) && give_or_drop_item(world, character, coin, coins);
     if (paid_xp || paid_coins) {
         char text[64];
         snprintf(text, sizeof(text), "Reward: %i xp, %i coins", paid_xp ? (int) xp : 0, paid_coins ? coins : 0);

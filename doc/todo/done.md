@@ -5,6 +5,8 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-28
+- 2026-12-28 [items] one way to give an item, `give_item`, in place of the copies in actions, pickups and quests ([items](../modules/items.md#functions-others-use),
+  tst give_item)
 - 2026-12-28 [characters] each module adds its own part to a player's character (inventory, actionbar, skillbook, crafting, pickups, body), controllers
   made them all ([kinds](../modules/characters.md#character-kinds), tst player_parts)
 - 2026-12-28 [dialogues] a player talks in any view: first person and XR to who the ray is on, third person, from above and a platformer to the closest

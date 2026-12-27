@@ -15,6 +15,7 @@ zoxc_int3(ItemOffset);
 zoxc_float(ItemHeldSize);   // held this wide, metres, whatever its model's voxels (a zoxball)
 zoxc_byte(Quantity);
 zox_tag(QuantityDirty);
+zox_tag(GivenFirst);         // a slot manager items given go in before the inventory (an actionbar)
 // where a block goes: its terrain and realm, its base cell, its value, size, turn and block data (item_place_plan)
 typedef struct {
     entity terrain;
@@ -37,6 +38,7 @@ void zox_components_items(ecs* world) {
     zoxd_tag_event(GenerateBlockItems);
     zoxd_tag(ItemVox);
     zoxd_tag(ItemConsumable);
+    zoxd_tag(GivenFirst);
     zoxd_tag(Coin);
     zoxd_tag(Sword);
     zoxd_tag(ItemSpawnVoxNode);

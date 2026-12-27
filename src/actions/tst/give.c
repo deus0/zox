@@ -34,6 +34,7 @@ static void zox_tst_give_check(ecs* world) {
     zox_set_link(world, character, RealmLink, realm);
     const entity actionbar = spawn_slots(world, character, 2);
     zox_add(actionbar, Actionbar);
+    zox_add(actionbar, GivenFirst);
     const entity player = zox_new();
     zox_set_link(world, player, CharacterLink, character);
     const entity panel = zox_new();

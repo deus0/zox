@@ -20,12 +20,7 @@ void pickup_ending(
     }
     byte quantity = zox_has(pickup, Quantity) ?
         zox_getv(pickup, Quantity) : 1;
-    // Try add to actionbar first
-    const entity actionbar = zox_get_child_by_id(world, user, zox_id(Actionbar));
-    const entity inventory = zox_get_child_by_id(world, user, zox_id(Inventory));
-    if (add_item_to_slot_manager(world, actionbar, user, base_item, quantity) ||
-        add_item_to_slot_manager(world, inventory, user, base_item, quantity))
-    {
+    if (give_item(world, user, base_item, quantity)) {
         char format[32] = "You got %s";
         if (quantity > 1) {
             snprintf(format, sizeof(format), "You got %i %%s", quantity);

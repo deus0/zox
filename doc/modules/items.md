@@ -25,6 +25,7 @@ item graph's nodes and a slot manager function others call when an item is given
 | `ItemOffset` | int3: where the item sits in its blueprint's voxels, held or worn |
 | `ItemHeldSize` | float: held this wide, metres, whatever its model's voxels (a zoxball) |
 | `Quantity` | byte: the stack count, saved in its owner's journal |
+| `GivenFirst` | a tag on a slot manager: items given go in it before the inventory |
 | `QuantityDirty` | a tag: the count changed in place, its journal hears of it |
 | `ItemPlaceAim` | `BlockPlace`: terrain, realm, base cell, size, value, direction, data; planned at a block item's swing's start |
 | `ItemLink`, `WieldSkill` | links: a new element linked to all uis; a weapon's skill, worn on the back |
@@ -42,7 +43,8 @@ item graph's nodes and a slot manager function others call when an item is given
 ## Functions others use
 | Name | Used by |
 |---|---|
-| `add_item_to_slot_manager` (fun/slot_manager.c) | src/actions/eve/give.c, src/pickups/fun/collision.c, src/quests (fun/reward.c, tst/collect.c, tst/reward_drop.c), src/controllers/tst/player_game_saves.c, gam/zoxel/tst/actions/*, gam/zoxel/tst/xr/actions.c |
+| `give_item` (fun/slot_manager.c): the one way to give an item, the `GivenFirst` slots (an actionbar) then the inventory | src/actions/eve/give.c, src/pickups/fun/collision.c, src/quests/fun/reward.c |
+| `add_item_to_slot_manager` (fun/slot_manager.c): into these slots only | tests (src/quests, src/controllers, gam/zoxel) |
 | `count_user_items`, `take_user_items` (fun/_.c) | src/quests (eve/collect.c, fun/reward.c, tst/collect.c, tst/reward_drop.c) |
 | `block_toggle` (fun/multi_block.c) | src/vodes/activations/sys.c, src/vodes/chests/fun/open.c, src/vodes/doors/fun/_.c |
 | `multi_block_removed` (fun/multi_block.c) | src/pickups/sys/drops.c |
@@ -53,6 +55,7 @@ item graph's nodes and a slot manager function others call when an item is given
 | Name | What it checks |
 |---|---|
 | `all_items`, `item_names` (tst/all_given.c) | the All Items cheat gives every realm item a slot; each held item is named as its realm item, not its entity's name with its id |
+| `give_item` (tst/give_item.c) | an item given goes on the actionbar first, stacks there, then in the inventory, refused when both are full |
 | `bite_hitch` (tst/bite_hitch.c) | a long frame doesn't skip a swing's marks: each fires once, in order |
 | `block_data_queue` (tst/block_data_queue.c) | a voxel's block data goes in with it, is saved and read back, and is gone when air is queued there |
 | `drink_sips` (tst/drink_sips.c) | a potion drunk a sip at a time: each sip restores its share, the last mark restores nothing |

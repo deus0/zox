@@ -27,7 +27,6 @@ jump, talk, use), the owner of the subject answers it. To move out, one at a tim
 - where a player starts (game/town_placer.c) to towns, asked by a tag
 - a game's start, spawning, respawning and pause (eve/game_start.c, game/) to games or players
 - the character's journal (game/character_journal.c), to saves or characters
-- one way to give an item, items', in place of the copies in quests, actions and pickups
 
 ### Lints on what modules use of each other
 
