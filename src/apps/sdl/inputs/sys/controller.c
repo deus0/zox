@@ -56,13 +56,21 @@ byte get_gamepad_axis(
     return 0;
 }
 
+// a trigger rests at 0 and is 32767 pulled
+static inline float gamepad_trigger_value(int raw) {
+    if (raw < 0) {
+        return 0.0f;
+    }
+    return (float) raw / 32767.0f;
+}
+
 float get_gamepad_trigger(
     zox_sdl_gamepad* controller,
     zox_sdl_gamepad_axis axis,
     byte dbg_log)
 {
     Sint16 raw = sdl_get_gamepad_axis(controller, axis);
-    float value = (raw + 32768.0f) / 65535.0f;
+    float value = gamepad_trigger_value(raw);
     if (float_abs(value) <= joystick_min_cutoff) {
         value = 0.0f;
     }

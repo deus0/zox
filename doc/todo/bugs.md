@@ -183,8 +183,8 @@ From playing the game: confirm, reproduce in a test, then fix. Fixed ones go to 
 
 ### Platforms
 
-- Steam Deck controller (from the old bug list, unchecked since): R3 acts as start, the analogue triggers (RT, LT)
-  don't work as buttons
+- Steam Deck controller (from the old bug list, unchecked since): R3 acts as start. Its triggers may be fixed
+  (2026-12-27, read as half pulled at rest)
 - Window decorations (the SDL window's edge) are missing in windowed mode on the Khadas: test an sdl window and a
   wayland window, maybe compile sdl ourselves
 - Web: the debug build was stuck loading a game because it combined -O0 with unconditional verbose logs. web.sh now

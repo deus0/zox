@@ -5,6 +5,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-27
+- 2026-12-27 [inputs] a gamepad's triggers work as buttons: at rest one read as half pulled and only the very end of its pull counted, now half way does (tst sdl_trigger)
 - 2026-12-27 [devops] flecs and SDL3 are submodules, SDL only fetched by a build with a window: flecs.sh, flecs_fix.sh and the patch files
   are gone, our patches are commits of our fork, and a clone builds without a step first (bsh/devops/submodule.sh)
 - 2026-12-27 [flecs] a test each for patches 03 and 08, two entities that crash without them (nf_linked_parent, query_world_end)

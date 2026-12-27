@@ -15,7 +15,7 @@
  *      - Use that state to connect a new device to a player
  *
  * */
-const float bumper_button_cutoff = 0.98f;
+const float bumper_button_cutoff = 0.5f;
 const float joystick_min_cutoff = 0.08f;
 // a stick's dead zone, round (of its length, 0 to 1): an old xbox controller's sticks rest a fifth off the middle (they
 //  drifted with 0.08 an axis), past it scaled from 0 so it doesn't jump (stick_deadzone)

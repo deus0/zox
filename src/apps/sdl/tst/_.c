@@ -2,6 +2,7 @@
 #include "opengl.c"
 #include "mouse_focus.c"
 #include "touch.c"
+#include "trigger.c"
 #ifdef zox_sdl3
     #include "alt_tab.c"
     #include "core.c"
@@ -16,6 +17,8 @@ void zox_tsts_sdl() {
     zox_tst_set_setup("sdl_mouse_focus", NULL, 1);
     zox_tst_add("sdl_touch", zox_tst_sdl_touch_ready, zox_tst_sdl_touch_check, 30);
     zox_tst_set_setup("sdl_touch", zox_tst_sdl_touch_setup_or(NULL), 1);
+    zox_tst_add("sdl_trigger", zox_tst_sdl_trigger_ready, zox_tst_sdl_trigger_check, 30);
+    zox_tst_set_setup("sdl_trigger", NULL, 1);
 #ifdef zox_sdl3
     zox_tst_add("sdl_alt_tab", zox_tst_sdl_alt_tab_ready, zox_tst_sdl_alt_tab_check, 60);
     zox_tst_set_setup("sdl_alt_tab", zox_tst_app_setup_or(NULL), 1);
@@ -40,8 +43,8 @@ void zox_tsts_sdl() {
     zox_tst_add("sdl_vulkan_surface", zox_tst_sdl_vulkan_surface_ready, zox_tst_sdl_vulkan_surface_check, 60);
 #endif
     static const char* app_tests[] = {
-        "sdl_alt_tab", "sdl_gamepad_plug", "sdl_hdr_events", "sdl_mouse_focus", "sdl_quit", "sdl_resize", "sdl_touch", "sdl_window", "sdl_window_mode",
-        "sdl_window_restore",
+        "sdl_alt_tab", "sdl_gamepad_plug", "sdl_hdr_events", "sdl_mouse_focus", "sdl_quit", "sdl_resize", "sdl_touch", "sdl_trigger", "sdl_window",
+        "sdl_window_mode", "sdl_window_restore",
     };
     for (uint i = 0; i < sizeof(app_tests) / sizeof(*app_tests); i++) {
         zox_tst_set_app(app_tests[i]);
