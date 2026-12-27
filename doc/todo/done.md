@@ -6,6 +6,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 
 ## 2026-12-27
 - 2026-12-27 [ui] what fills the screen (the fade, the play menu, touch controls) follows a phone being turned, it was drawn at the old size until the next resize (tst canvas_stretch, layout_stretch, layout_dirty, layout_anchors, canvas_quad)
+- 2026-12-27 [tools] a stats menu in the terminal (bsh/ui/stats.sh): code, ecs, health, modules, tests, git and todo stats to pick from, each also printed by name for scripts ([tools](../engine/tools.md#stats-menu))
 - 2026-12-27 [lint] lint_style fails on a system that newly reaches into an entity not its own row, `--list` shows every place of a rule ([why](../engine/architecture.md#a-system-fetches-its-data-by-its-query))
 - 2026-12-27 [saves] a new world whose save folder path is 512 letters or more is refused and logged, it was cut short and saved elsewhere (tst realm_save_path)
 - 2026-12-27 [ui] a switch that is on looks on in a realm's own colours: restyling wiped its lit outline (tst toggle_restyle)

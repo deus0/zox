@@ -1,0 +1,38 @@
+# ECS: components, tags, systems and observers (sourced by bsh/ui/stats.sh)
+
+#: components, tags, systems and observers declared by module (slow)
+ecs_counts() {
+    local name f d l p t c b fn ex st in m co ta sy ob rest
+    bash bsh/stats/zox.sh --tsv | while IFS=$'\t' read -r name f d l p t c b fn ex st in m co ta sy ob rest; do
+        [[ ${name} == src || ${name} == gam ]] && continue
+        printf '%s\t%s\t%s\t%s\t%s\n' "${name}" "${co}" "${ta}" "${sy}" "${ob}"
+    done | table --head 'module\tcomponents\ttags\tsystems\tobservers' --sort 4 --bar 4
+}
+
+#: systems by the phase they run in
+ecs_phases() {
+    bash bsh/find/system.sh | cut -f4 | sed -E 's/,.*//; /^zoxp_/!s/.*/(other)/' | sort | uniq -c | while read -r n phase; do
+        printf '%s\t%s\n' "${phase}" "${n}"
+    done | table --head 'phase\tsystems' --sort 2 --bar 2
+}
+
+#: the components queried by most systems
+ecs_queried() {
+    bash bsh/find/system.sh | cut -f4 | sed 's/, /\n/g' | grep -v "^zoxp_\|^\$\|^-\$" | sed -E 's/^\[[a-z]+\] //; s/^[?!]//; s/^[a-z0-9_]+\.//' |
+        sort | uniq -c | sort -rn | sed -n 1,40p | while read -r n name; do printf '%s\t%s\n' "${name}" "${n}"; done | table --head 'component\tsystems' --sort 2 --bar 2
+}
+
+# ecs_callbacks <system|observer> [module]: bsh/find's list as rows, a module's only with its name
+ecs_callbacks() {
+    local folder=${2:-}
+    [[ -z ${folder} ]] || folder="--module ${folder}"
+    bash bsh/find/"$1".sh ${folder} | while IFS=$'\t' read -r name file registered query; do
+        printf '%s\t%s\t%s\t%s\n' "${name}" "${query%%,*}" "${file%%:*}" "${query#*, }"
+    done | table --head 'name\tphase\tfile\tquery' --sort 1
+}
+
+#: every system with its phase, file and query [module] (slow)
+ecs_systems() { ecs_callbacks system "$@"; }
+
+#: every observer with its event, file and query [module]
+ecs_observers() { ecs_callbacks observer "$@"; }

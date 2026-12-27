@@ -1,21 +1,27 @@
 #!/usr/bin/env bash
 # Whole C/H codebase breakdown, using module.sh for one row per source root or module.
+#   --tsv: every module's row of module.sh --tsv, for the stats menu (bsh/ui/stats.sh)
 set -euo pipefail
 export LC_ALL=C
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.."
 
 collect() {
-    bash bsh/stats/module.sh --tsv --shallow src
-    for path in src/*; do
-        [[ -d $path && -f $path/_.c ]] || continue
-        bash bsh/stats/module.sh --tsv "${path#src/}"
-    done
-    bash bsh/stats/module.sh --tsv --shallow gam
-    for path in gam/*; do
-        [[ -d $path && -f $path/_.c ]] || continue
-        bash bsh/stats/module.sh --tsv "$path"
-    done
+    {
+        printf '%s\n' '--shallow src' '--shallow gam'
+        for path in src/*; do
+            [[ -d $path && -f $path/_.c ]] && printf '%s\n' "${path#src/}"
+        done
+        for path in gam/*; do
+            [[ -d $path && -f $path/_.c ]] && printf '%s\n' "$path"
+        done
+    } | xargs -P "$(nproc)" -L1 bash bsh/stats/module.sh --tsv
 }
+
+# --tsv: module.sh's row of every module as it is (bsh/ui/stats.sh)
+if [[ ${1:-} == --tsv ]]; then
+    collect | sort
+    exit 0
+fi
 
 rows=()
 files=0 directories=0 lines=0 production=0 tests=0 comments=0 blank=0

@@ -28,6 +28,36 @@ bash bsh/find/observer.sh Generating            # an observer, the same: what re
 The word can be in a query too, i.e. every system that uses `RenderDistance`. In a terminal they show a list to type into,
 with a preview. In a pipe or a script they print every match and ask nothing.
 
+## Stats menu
+
+```sh
+bash bsh/ui/stats.sh                  # a full screen menu: a category, then a stat, its numbers shown as you move
+bash bsh/ui/stats.sh list             # every stat, in a pipe a line each: name, category, what it shows
+bash bsh/ui/stats.sh health_reach chunks   # one stat printed, a module for the ones that take one
+bash bsh/ui/stats.sh --sort 3 code_tests   # by column 3, minus for the other way
+```
+
+In the menu enter opens a stat full (q goes back to the list), ctrl-s sorts by the next column, ctrl-o picks a module for the
+stats that take one, esc goes back and ctrl-q quits. Without fzf it is bash's numbered lists. A pipe gets the same tables
+with no colour and asks nothing, so a script or a test can read any of them.
+
+- code: size by module and its change since the baseline, tests against code, one module in depth, the whole
+  breakdown, the biggest files (from [bsh/stats](../../bsh/stats))
+- ecs: components, tags, systems and observers by module, systems by phase, the most queried components, every system
+  or observer of a module
+- health: lint style's rules by module (`reach` first, a system fetching an entity not its own row), the files that reach
+  most, every place of every rule in a module
+- modules: the most used, the ones using most, one module's links (from [module_deps](../../bsh/devops/module_deps.sh))
+- tests: test files by module, the slowest tests and how long they take, read from [doc/stats/tests.md](../stats/tests.md)
+- git: the files changed most, commits by day, this week's change by module
+- todo: open items by file in [doc/todo](../todo)
+
+A stat is a function in [bsh/ui/stats/](../../bsh/ui/stats) under a line `#: what it shows` (`[module]` in it takes a
+module, `(slow)` takes seconds: the menu runs it once opened and keeps it for the session), and it is in the list and the
+menu with nothing else. Its table comes from `table` ([bsh/ui/table.sh](../../bsh/ui/table.sh)): aligned columns, text
+bars, `--sort` and `--bar`. Nothing builds or runs the game and nothing tracked is written (`code.sh --no-report`).
+[bsh/tests/stats_menu.sh](../../bsh/tests/stats_menu.sh) runs every stat in a pipe.
+
 ## Documentation tools
 
 Run these from the checkout. Pass files or directories to scope the command. The default scope is `doc/`.
