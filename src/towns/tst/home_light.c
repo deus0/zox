@@ -87,7 +87,7 @@ static inline byte zox_tst_hl_reload(ecs* world, entity chunk) {
     VoxelNode* voxels = zox_getm(chunk, VoxelNode);
     collapse_VoxelNode(voxels);
     voxels->value = 0;
-    const byte loaded = load_chunk(world, zox_tst_world_realm, zox_getv(chunk, ChunkPosition), voxels,
+    const byte loaded = load_chunk(world, zox_tst_world_realm, zox_getv(chunk, ChunkPosition), zox_getv(chunk, NodeDepth), voxels,
         zox_getm(chunk, BlockDatas), zox_getm(chunk, ActiveOctree));
     zox_octree_lock_end(lock);
     chunk_lights_clear(world, chunk);

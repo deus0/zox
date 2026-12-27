@@ -300,6 +300,8 @@ When build flags or a build script changed, run `bash bsh/tst.sh lint_builds`: `
 - **Before a push** (2026-12-27): `bash bsh/tst.sh lint` (reads the source, 7 seconds) and the tests of what changed, no more.
   A change to flecs or `src/_` goes to a branch at GitHub first (`git push git@github.com:deus0/zoxel.git HEAD:<name>`): CI runs every
   suite there, master gets it green ([why](mistakes.md#a-flecs-patch-pushed-after-a-few-tests-2026-12-27)).
+  A function that got another argument or answer: every test that calls it is among what changed (`grep -rln "<function>(" src --include='*.c' | grep /tst/`,
+  2026-12-28: a limit on how deep a chunk file goes passed three tests, four beside them failed on master).
   The whole suites run in CI after it, the slowest every night: watch them, and fix what goes red.
   What a world is made of (trees, terrain, biomes) moves what stands in it: the streaming tests are among what changed (`stream_npcs`,
   `region_stream`)

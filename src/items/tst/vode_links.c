@@ -155,7 +155,7 @@ static inline void zox_tst_vl_check_saves(ecs* world) {
         octree_create(&node, sizeof(VoxelNode), 0);
         BlockDatas datas = { 0 };
         spinlock_init(&datas.lock);
-        const byte loaded = load_chunk(world, zox_tst_world_realm, zox_getv(chunk, ChunkPosition), &node, &datas, NULL);
+        const byte loaded = load_chunk(world, zox_tst_world_realm, zox_getv(chunk, ChunkPosition), depth, &node, &datas, NULL);
         const byte want = i % 2 ? zox_tst_vl_filler_value[part] : zox_tst_vl_value[part];
         zox_tst_check(loaded && getv_VoxelNode(&node, depth, local) == want && get_block_data(&datas, local),
             "part [%i]'s save: loaded [%i] voxel [%i] (not %i) data [%i]", i, loaded, getv_VoxelNode(&node, depth, local),

@@ -50,7 +50,7 @@ static inline byte block_table_remap_chunk(ecs* world, const char* path, const b
     BlockDatas datas = { 0 };
     spinlock_init(&datas.lock);
     ActiveOctree actives = { 0 };
-    const byte loaded = load_voxel_node(world, in, &node, terrain_depth) && load_chunk_sections(in, &datas, &actives);
+    const byte loaded = load_voxel_node(world, in, &node, max_active_depth) && load_chunk_sections(in, &datas, &actives);
     fclose(in);
     if (loaded) {
         remap_VoxelNode(&node, remap);

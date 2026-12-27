@@ -15,6 +15,7 @@ void zox_systems_chunksio(ecs* world) {
         chunk3_load_system,
         zoxp_load,
         [in] chunks3.ChunkPosition,
+        [in] chunks3.ChunkSize,
         [out] chunks.NodeDepth,
         [out] chunks3.VoxelNode,
         [out] chunks3.BlockDatas,

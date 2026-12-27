@@ -33,3 +33,8 @@ static inline byte nearby_position_valid(sbyte3 position) {
 static inline ushort octree_size(byte depth) {
     return 1u << depth;
 }
+
+// the depth of an octree this many voxels long (a power of 2)
+static inline byte octree_size_depth(int length) {
+    return length > 0 ? __builtin_ctz(length) : 0;
+}

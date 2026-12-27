@@ -35,11 +35,12 @@ byte load_voxel_node(ecs* world, FILE* in, VoxelNode* node, byte depth) {
     return 1;
 }
 
-// returns 1 if loaded
+// returns 1 if loaded, 0 too if its tree is deeper than depth
 byte load_chunk(
     ecs* world,
     entity savegame,
     int3 position,
+    byte depth,
     VoxelNode* node,
     BlockDatas* datas,
     ActiveOctree* actives)
@@ -78,7 +79,7 @@ byte load_chunk(
     }
     // zox_log("Loading chunk from file: %s", path);
     // write_lock_VoxelNode(node);
-    byte success = load_voxel_node(world, file, node, terrain_depth) && load_chunk_sections(file, datas, actives);
+    byte success = load_voxel_node(world, file, node, depth) && load_chunk_sections(file, datas, actives);
     // write_unlock_VoxelNode(node);
     if (fclose(file) != 0) {
         zox_loge("Failed to close file: %s", path);
@@ -98,6 +99,7 @@ void chunk3_load_system(iter* it) {
     zox_sys_world();    // used when closing possible nodes
     zox_sys_begin();
     zox_sys_in(ChunkPosition);
+    zox_sys_in(ChunkSize);
     zox_sys_out(NodeDepth);
     zox_sys_out(VoxelNode);
     zox_sys_out(BlockDatas);
@@ -105,6 +107,7 @@ void chunk3_load_system(iter* it) {
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(ChunkPosition, position);
+        zox_sys_i(ChunkSize, size);
         zox_sys_o(VoxelNode, voxels);
         zox_sys_o(NodeDepth, depth);
         zox_sys_o(BlockDatas, datas);
@@ -133,16 +136,18 @@ void chunk3_load_system(iter* it) {
         // its octree locked while loaded into, readers can run alongside (thread_safety.md)
         spinlock* write_lock = zox_octree_lock(world, e);
         zox_octree_lock_begin(write_lock);
+        const byte tree_depth = octree_size_depth(size->value.x);
         const byte loaded = load_chunk(
             world,
             realm,
             position->value,
+            tree_depth,
             voxels,
             datas,
             actives);
         zox_octree_lock_end(write_lock);
         if (loaded) {
-            depth->value = terrain_depth;
+            depth->value = tree_depth;
             zox_add(e, Loaded);     // its generate steps: only its light (lights3/sys/generated.c)
             zox_add(e, VoxelNodeDirty);
             if (dbg_log) {

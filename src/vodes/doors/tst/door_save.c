@@ -51,7 +51,7 @@ static inline byte zox_tst_dsave_file_data(ecs* world, entity chunk) {
     memset(&datas, 0, sizeof(BlockDatas));
     ActiveOctree actives = { 0 };
     byte data = 255;
-    if (load_chunk(world, zox_tst_world_realm, zox_getv(chunk, ChunkPosition), &voxels, &datas, &actives) && datas.value) {
+    if (load_chunk(world, zox_tst_world_realm, zox_getv(chunk, ChunkPosition), zox_getv(chunk, NodeDepth), &voxels, &datas, &actives) && datas.value) {
         data = getv_ActiveOctree(&actives, zox_getv(chunk, NodeDepth), (byte3) { zox_tst_dsave_door_x, 4, 9 }) != 0;
     }
     collapse_ActiveOctree(&actives);
@@ -173,7 +173,7 @@ byte zox_tst_door_save_ready(ecs* world) {
         ActiveOctree* actives = zox_getm(chunk, ActiveOctree);
         collapse_ActiveOctree(actives);
         actives->value = 1;     // all on: the load has to put it back
-        const byte loaded = load_chunk(world, realm, zox_getv(chunk, ChunkPosition), zox_getm(chunk, VoxelNode), datas, actives);
+        const byte loaded = load_chunk(world, realm, zox_getv(chunk, ChunkPosition), zox_getv(chunk, NodeDepth), zox_getm(chunk, VoxelNode), datas, actives);
         zox_octree_lock_end(lock);
         zox_tst_check(loaded, "the chunk didn't load from its file");
         spinlock* light_lock = &zox_getm(chunk, LightLock)->value;
