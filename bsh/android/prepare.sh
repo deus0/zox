@@ -219,7 +219,9 @@ ndk_manager_path="${sdk_path}/ndk/${android_ndk_version}"
 
 ndk_is_valid=false
 for ndk_crt in "${ndk_manager_path}"/toolchains/llvm/prebuilt/*/sysroot/usr/lib/aarch64-linux-android/"${android_api}"/crtbegin_so.o; do
-    if [[ -x "${ndk_manager_path}/ndk-build" ]] && \n       [[ -f "${ndk_crt}" ]] && \n       [[ -f "${ndk_crt%crtbegin_so.o}crtend_so.o" ]]; then
+    if [[ -x "${ndk_manager_path}/ndk-build" ]] &&
+        [[ -f "${ndk_crt}" ]] &&
+        [[ -f "${ndk_crt%crtbegin_so.o}crtend_so.o" ]]; then
         ndk_is_valid=true
         break
     fi
