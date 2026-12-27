@@ -1,6 +1,6 @@
 #define MAX_SETTINGS_LINES 1024
 
-byte set_app_setting_byte(
+byte set_setting_byte(
     ecs* world,
     entity e,
     const char* name,
@@ -30,7 +30,7 @@ byte set_app_setting_byte(
     return 0;
 }
 
-byte set_app_setting_int(
+byte set_setting_int(
     ecs* world,
     entity e,
     const char* name,
@@ -55,7 +55,7 @@ byte set_app_setting_int(
     return 0;
 }
 
-byte set_app_setting_float(
+byte set_setting_float(
     ecs* world,
     entity e,
     const char* name,
@@ -89,8 +89,8 @@ byte set_app_setting_float(
 
 #ifndef zox_debug_settings
 // a setting of the options' Debug tab (the gizmos): a release build keeps its default, the file is shared with debug's
-static inline byte setting_is_debug(ecs* world, entity app, const char* name) {
-    iter it = zox_children(world, app);
+static inline byte setting_is_debug(ecs* world, entity settings, const char* name) {
+    iter it = zox_children(world, settings);
     while (zox_children_next(it)) {
         for (int i = 0; i < it.count; i++) {
             const entity e = it.entities[i];
@@ -167,17 +167,17 @@ void settings_load_system(iter* it) {
 #endif
             if (strcmp(type, "byte") == 0) {
                 byte value = (byte)atoi(raw);
-                set_app_setting_byte(world, e, name, value);
+                set_setting_byte(world, e, name, value);
                 if (dbg_log)
                     zox_log("- loaded byte [%s] [%i]", name, value);
             } else if (strcmp(type, "int") == 0) {
                 int value = atoi(raw);
-                set_app_setting_int(world, e, name, value);
+                set_setting_int(world, e, name, value);
                 if (dbg_log)
                     zox_log("- loaded int [%s] [%i]", name, value);
             } else if (strcmp(type, "float") == 0) {
                 float value = strtof(raw, NULL);
-                set_app_setting_float(world, e, name, value);
+                set_setting_float(world, e, name, value);
                 if (dbg_log)
                     zox_log("- loaded float [%s] [%f]", name, value);
             } else if (strcmp(type, "string") == 0) {

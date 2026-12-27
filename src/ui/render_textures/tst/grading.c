@@ -82,7 +82,7 @@ byte zox_tst_grading_views_ready(ecs* world) {
                 zox_add(texture, RenderTextureDirty);
             }
         }
-        zox_tst_check(set_app_setting_byte(world, main_app, "Colour Grading", view->setting), "no Colour Grading setting");
+        zox_tst_check(set_setting_byte(world, get_settings(world), "Colour Grading", view->setting), "no Colour Grading setting");
         zox_setv(camera, CameraGrading, view->grading);
         zox_setv(camera, CameraExposure, view->exposure);
         zox_setv(camera, CameraContrast, view->contrast);

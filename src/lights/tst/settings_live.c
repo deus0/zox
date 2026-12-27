@@ -13,7 +13,7 @@ static void zox_tst_settings_live_setup() {
 }
 
 static inline void zox_tst_sv_set(ecs* world, entity tag, byte value) {
-    const entity setting = zox_get_child_by_id(world, main_app, tag);
+    const entity setting = find_setting(world, tag);
     zox_tst_check(zox_valid(setting), "a setting is missing");
     if (zox_valid(setting)) {
         zox_setv(setting, SettingByte, value);

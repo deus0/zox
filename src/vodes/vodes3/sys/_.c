@@ -167,6 +167,6 @@ void zox_systems_vodes3(ecs* world) {
         [out] transforms.Scale1,
         [none] vodes3.SmashPiece,
     );
-    // its settings: spawned on the app, applied when one changes (needs prefab_app)
+    // its settings: spawned under the settings entity, applied when one changes
     vodes_settings_events(world);
 }

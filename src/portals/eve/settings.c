@@ -1,5 +1,5 @@
 // the "See Through Portals" setting (Video): off, portals are only their colour and no view past one is drawn
-static void app_initialize_portals_event(iter* it) {
+static void portals_settings_event(iter* it) {
     zox_sys_world();
     for (int i = 0; i < it->count; i++) {
         const entity setting = spawn_setting_byte(world, it->entities[i], "See Through Portals", portal_see_through);

@@ -53,5 +53,7 @@ void apply_post_processing_setting(ecs* world, entity app, byte enabled) {
     zox_each_begin(CameraViewport);
         camera_set_post_processing(world, e, enabled, 0, 0);
     zox_each_end();
-    zox_add(app, WindowSizeDirty);
+    if (zox_valid(app)) {
+        zox_add(app, WindowSizeDirty);
+    }
 }

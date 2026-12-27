@@ -1,4 +1,4 @@
-// its settings, spawned on the app (App Initialize)
+// its settings, spawned under the settings entity (Settings Initialize)
 void npcs_settings(ecs* world, entity e) {
     setting_tags(world, spawn_setting_byte_slider(world, e, "Npc Spawn", character_spawn_rate_max ? character_spawn_rate_max - 1 : 0, character_spawn_rate_limits), zox_id(SettingTabWorld), zox_id(SettingNpcSpawn));
     setting_tags(world, spawn_setting_byte_slider(world, e, "Npc Range", character_spawn_distance, character_spawn_distance_limits), zox_id(SettingTabWorld), zox_id(SettingNpcRange));
@@ -41,7 +41,7 @@ static void npcs_settings_event(iter* it) {
 }
 
 void npcs_settings_events(ecs* world) {
-    zox_on_add(npcs_settings_event, [none] apps.App, [none] core.Initialize);
+    zox_on_add(npcs_settings_event, [none] settings.Settings, [none] core.Initialize);
     zox_on_add(
         npcs_settings_on_dirty,
         [in] core.ZoxName,

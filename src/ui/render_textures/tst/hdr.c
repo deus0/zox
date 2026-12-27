@@ -234,7 +234,7 @@ int zox_tst_hdr_screen_frames = 0;
 byte zox_tst_hdr_output_screen_ready(ecs* world) {
     // the HDR setting greyed as its support says, and off when greyed, or a 120 frame cap for the checks to say
     zox_tst_waiting = "the settings applied";
-    const entity setting = zox_valid(main_app) ? zox_get_child_by_id(world, main_app, zox_id(SettingHdr)) : 0;
+    const entity setting = find_setting(world, zox_id(SettingHdr));
     const byte supported = zox_gpu_hdr_output_supported();
     const byte applied = zox_valid(setting) && zox_has(setting, SettingUnsupported) == !supported &&
         (supported || (zox_hdr_output == zox_hdr_output_off && zox_hdr_output_asked == zox_hdr_output_off));
@@ -242,7 +242,7 @@ byte zox_tst_hdr_output_screen_ready(ecs* world) {
 }
 
 void zox_tst_hdr_output_screen_check(ecs* world) {
-    const entity setting = zox_get_child_by_id(world, main_app, zox_id(SettingHdr));
+    const entity setting = find_setting(world, zox_id(SettingHdr));
     zox_tst_check(zox_valid(setting), "no HDR setting");
     if (!zox_valid(setting)) {
         return;

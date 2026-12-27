@@ -16,7 +16,8 @@ entity spawn_setting(ecs *world, entity prefab, entity parent, const char* name)
         i++;
     }
     arg_name[i] = 0;
-    const entity arg = spawn_arg(world, parent, arg_name);
+    const entity manager = zox_get_link(world, parent, ArgManagerLink);
+    const entity arg = spawn_arg(world, manager ? manager : parent, arg_name);
     zox_link(world, arg, SettingLink, e);
     zox_add(arg, SetSetting);
     char usage[96];

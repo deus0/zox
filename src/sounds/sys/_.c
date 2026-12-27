@@ -109,6 +109,6 @@ void zox_systems_sounds(ecs *world) {
         [none] Mixer
     );
     // Sound gen takes longer;
-    // its settings: spawned on the app, applied when one changes (needs prefab_app)
+    // its settings: spawned under the settings entity, applied when one changes
     sounds_settings_events(world);
 }

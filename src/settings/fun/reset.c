@@ -1,4 +1,4 @@
-// every setting under parent (the app's) back to its default (SettingDefault): its observers told (Dirty) and its save
+// every setting under parent (the settings entity) back to its default (SettingDefault): its observers told (Dirty) and its save
 //  (Refresh), those already there left alone. Returns how many changed
 int reset_settings(ecs* world, entity parent) {
     int count = 0;

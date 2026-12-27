@@ -1,4 +1,4 @@
-// its settings, spawned on the app (App Initialize)
+// its settings, spawned under the settings entity (Settings Initialize)
 void models_settings(ecs* world, entity e) {
     zox_add(setting_tags(world, spawn_setting_byte_slider(world, e, "Block Res", block_depth, block_depth_limits), zox_id(SettingTabWorld), zox_id(SettingBlockRes)), SettingOnRelease);
     setting_tags(world, spawn_setting_byte(world, e, "Outlines", zox_block_outlines), zox_id(SettingTabVideo), zox_id(SettingOutlines));
@@ -62,7 +62,7 @@ static void models_settings_event(iter* it) {
 }
 
 void models_settings_events(ecs* world) {
-    zox_on_add(models_settings_event, [none] apps.App, [none] core.Initialize);
+    zox_on_add(models_settings_event, [none] settings.Settings, [none] core.Initialize);
     zox_on_add(
         models_settings_on_dirty,
         [in] core.ZoxName,

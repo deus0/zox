@@ -9,13 +9,17 @@ static void zox_tst_ui_scale_window_size(ecs* world, entity app, int2 size) {
 
 static byte zox_tst_ui_scale_window_ready(ecs* world) {
     const float before = ui_scale;
+    const entity was = main_app;
     const entity app = zox_new();
     zox_setv(app, WindowSize, ((int2) { 1920, 1080 }));
     zox_add(app, App);
-    ui_settings(world, app);
-    const entity setting = zox_get_child_by_id(world, app, zox_id(SettingUIScale));
+    main_app = app;
+    const entity settings = zox_new();
+    zox_add(settings, Settings);
+    ui_settings(world, settings);
+    const entity setting = find_setting(world, zox_id(SettingUIScale));
     if (!zox_valid(setting)) {
-        zox_tst_check(0, "the app has no UI Scale setting");
+        zox_tst_check(0, "there's no UI Scale setting");
         return 1;
     }
     const float wide = zox_getv(setting, SettingFloat);
@@ -35,7 +39,9 @@ static byte zox_tst_ui_scale_window_ready(ecs* world) {
     zox_tst_check(zox_getv(setting, SettingFloat) == 2, "the scale picked became [%f]", zox_getv(setting, SettingFloat));
     zox_tst_ui_scale_window_size(world, app, (int2) { 390, 844 });
     zox_tst_check(zox_getv(setting, SettingFloat) == upright, "the scale picked is too big, [%f]", zox_getv(setting, SettingFloat));
+    zox_delete(settings);
     zox_delete(app);
+    main_app = was;
     ui_scale = before;
     return 1;
 }

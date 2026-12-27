@@ -1,4 +1,4 @@
-// its settings, spawned on the app (App Initialize)
+// its settings, spawned under the settings entity (Settings Initialize)
 //  - GPU Meshing: chunks' solid and liquid meshes on the gpu (zox_chunks3_gpu_meshing, set/_.c): on by default
 //    (--gpu_meshing, --cpu_meshing); a chunk mesh takes it when it spawns, so a change shows on chunks
 //    loaded after (a new game, a restart), the ones loaded keep theirs (cpu and gpu meshes draw side by side)
@@ -34,7 +34,7 @@ static void chunks3_settings_event(iter* it) {
 }
 
 void chunks3_settings_events(ecs* world) {
-    zox_on_add(chunks3_settings_event, [none] apps.App, [none] core.Initialize);
+    zox_on_add(chunks3_settings_event, [none] settings.Settings, [none] core.Initialize);
     zox_on_add(
         chunks3_settings_on_dirty,
         [in] core.ZoxName,

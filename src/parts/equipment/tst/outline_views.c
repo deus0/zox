@@ -220,7 +220,7 @@ byte zox_tst_outline_views_ready(ecs* world) {
     if (zox_tst_ov_stage == 4) {
         zox_tst_waiting = "the view without outlines";
         if (zox_camera_outlines) {
-            set_app_setting_byte(world, main_app, "Camera Outlines", 0);
+            set_setting_byte(world, get_settings(world), "Camera Outlines", 0);
             return 0;
         }
         if (!zox_tst_ov_meshes_drawn(world)) {
@@ -242,15 +242,7 @@ static inline float2 zox_tst_ov_screen(float3 point, int2 size) {
 void zox_tst_outline_views_check(ecs* world) {
     zox_grass_sway_strength = zox_tst_ov_sway_strength;
     // the setting: on the video tab, unsupported only where the backend can't
-    entity setting = 0;
-    iter it = zox_children(world, main_app);
-    while (zox_children_next(it)) {
-        for (int j = 0; j < it.count; j++) {
-            if (zox_has(it.entities[j], SettingCameraOutlines)) {
-                setting = it.entities[j];
-            }
-        }
-    }
+    const entity setting = find_setting(world, zox_id(SettingCameraOutlines));
     zox_tst_check(setting && zox_has(setting, SettingTabVideo), "no Camera Outlines setting on the video tab");
     zox_tst_check(setting && zox_has(setting, SettingUnsupported) == !zox_gpu_outlines_supported(),
         "Camera Outlines is [%s] unsupported, the backend [%s] it", setting && zox_has(setting, SettingUnsupported) ? "" :

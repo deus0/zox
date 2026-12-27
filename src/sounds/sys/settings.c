@@ -1,5 +1,4 @@
-// NOTE: Add bone settings to our App!
-// its settings, spawned on the app (App Initialize)
+// its settings, spawned under the settings entity (Settings Initialize)
 void sounds_settings(ecs* world, entity e) {
     setting_tags(world, spawn_setting_float(world, e, "Volume", master_volume, (float2) { 0, 1 }), zox_id(SettingTabSound), zox_id(SettingVolume));
     setting_tags(world, spawn_setting_float(world, e, "Music", volume_music, (float2) { 0, 1 }), zox_id(SettingTabSound), zox_id(SettingMusic));
@@ -32,8 +31,16 @@ void sounds_settings_on_dirty(iter* it) {
     }
 }
 
+static void sounds_settings_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        sounds_settings(world, it->entities[i]);
+    }
+}
+
 // applied when one changes (an observer on Dirty)
 void sounds_settings_events(ecs* world) {
+    zox_on_add(sounds_settings_event, [none] settings.Settings, [none] core.Initialize);
     zox_on_add(
         sounds_settings_on_dirty,
         [in] core.ZoxName,

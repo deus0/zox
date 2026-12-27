@@ -41,7 +41,7 @@ static void zox_tst_save_roundtrip_check(ecs* world) {
     zox_setv(setting, SettingFloat, 0.5f);
     zox_setv(setting, SettingFloatBounds, float2_one);
     zox_set_parent(world, setting, app);
-    const byte accepted = set_app_setting_float(world, app, "Music", NAN);
+    const byte accepted = set_setting_float(world, app, "Music", NAN);
     zox_tst_check(!accepted && zox_getv(setting, SettingFloat) == 0.5f, "a nan setting replaced the last good value");
     zox_delete(app);
 }

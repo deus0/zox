@@ -29,9 +29,9 @@ static byte zox_tst_gizmo_settings_ready(ecs* world) {
             "targets spawned while a mode is active should get a debugger");
         zox_delete(character);
         zox_tst_check(!zox_valid(character_lines), "deleting a target should delete its debugger");
-        set_app_setting_byte(world, main_app, "Terrain Gizmos", 0);
-        set_app_setting_byte(world, main_app, "Character Gizmos", 0);
-        set_app_setting_byte(world, main_app, "Vode Gizmos", 0);
+        set_setting_byte(world, get_settings(world), "Terrain Gizmos", 0);
+        set_setting_byte(world, get_settings(world), "Character Gizmos", 0);
+        set_setting_byte(world, get_settings(world), "Vode Gizmos", 0);
         step++;
         return 0;
     }
@@ -46,10 +46,10 @@ static byte zox_tst_gizmo_settings_ready(ecs* world) {
     if (!canvas) {
         return 0;
     }
-    const entity gravity = zox_get_child_by_id(world, main_app, zox_id(SettingGravityGizmos));
-    const entity lights = zox_get_child_by_id(world, main_app, zox_id(SettingLightGizmos));
-    const entity bones = zox_get_child_by_id(world, main_app, zox_id(SettingBoneGizmos));
-    const entity cameras = zox_get_child_by_id(world, main_app, zox_id(SettingCameraGizmos));
+    const entity gravity = find_setting(world, zox_id(SettingGravityGizmos));
+    const entity lights = find_setting(world, zox_id(SettingLightGizmos));
+    const entity bones = find_setting(world, zox_id(SettingBoneGizmos));
+    const entity cameras = find_setting(world, zox_id(SettingCameraGizmos));
     zox_tst_check(gravity && lights && bones && cameras, "app should register gravity, light, bone and camera gizmo settings");
     if (!gravity || !lights || !bones || !cameras) {
         return 1;
@@ -63,7 +63,7 @@ static byte zox_tst_gizmo_settings_ready(ecs* world) {
     on_new_settings_toggle_toggled(world, &(ToggleEventData) { .e = gravity_row, .value = enable });
     zox_tst_check(zox_debug_gravity == enable && zox_is_enabled(zox_id(gravity_debug_system)) == enable,
         "the gravity setting should enable or disable the visualization system");
-    set_app_setting_byte(world, main_app, "Camera Gizmos", 1);
+    set_setting_byte(world, get_settings(world), "Camera Gizmos", 1);
     zox_tst_check(zox_camera_gizmos && zox_is_enabled(zox_id(camera_planes_draw_system)),
         "Camera Gizmos should enable the camera plane system");
 
@@ -95,9 +95,9 @@ static byte zox_tst_gizmo_settings_ready(ecs* world) {
     zox_setv(vode, Bounds3D, float3_one);
     zox_setv(vode, VoxelLocalPosition, byte3_zero);
     zox_setv(vode, Brightness, 1);
-    set_app_setting_byte(world, main_app, "Terrain Gizmos", 1);
-    set_app_setting_byte(world, main_app, "Character Gizmos", 1);
-    set_app_setting_byte(world, main_app, "Vode Gizmos", 1);
+    set_setting_byte(world, get_settings(world), "Terrain Gizmos", 1);
+    set_setting_byte(world, get_settings(world), "Character Gizmos", 1);
+    set_setting_byte(world, get_settings(world), "Vode Gizmos", 1);
     step++;
     return 0;
 }

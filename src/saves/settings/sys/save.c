@@ -1,12 +1,11 @@
 // Grab all the settings and add to a single user file
-// TODO: Do this per app, its so weird seeing this monstrosity
 void setting_save_system(iter* it) {
     zox_sys_on_begin();
     byte dbg_log = 0;
     zox_sys_world();
     // changed ones (Update, the frame after their Dirty): one write for all of them
-    const entity dirty_app = it->count ? zox_get_parent(world, it->entities[0]) : 0;
-    if (!dirty_app) {
+    const entity settings = it->count ? zox_get_parent(world, it->entities[0]) : 0;
+    if (!settings) {
         return;
     }
     const char* app_name = settings_game_name;
@@ -17,8 +16,7 @@ void setting_save_system(iter* it) {
         return;
     }
     if (dbg_log) zox_log("Saving Settings [%s]: %i ", filepath, it->count);
-    // dirty_app
-    iter it2 = zox_children(world, dirty_app);
+    iter it2 = zox_children(world, settings);
     while (zox_children_next(it2)) {
         for (int j = 0; j < it2.count; j++) {
             entity e = it2.entities[j];

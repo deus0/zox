@@ -1,15 +1,15 @@
 #include "save.c"
 #include "load.c"
 
-void saves_settings(ecs* world, entity app) {
 #ifdef zox_debug_settings
-    setting_tags(world, spawn_setting_byte(world, app, "No Saves", zox_no_saves),
-        zox_id(SettingTabDebug), zox_id(SettingNoSaves));
-#else
-    (void) world;
-    (void) app;
-#endif
+static void saves_settings_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        setting_tags(world, spawn_setting_byte(world, it->entities[i], "No Saves", zox_no_saves),
+            zox_id(SettingTabDebug), zox_id(SettingNoSaves));
+    }
 }
+#endif
 
 static void saves_settings_on_dirty(iter* it) {
     zox_sys_world();
@@ -22,6 +22,9 @@ static void saves_settings_on_dirty(iter* it) {
 }
 
 void zox_systems_settings(ecs* world) {
+#ifdef zox_debug_settings
+    zox_on_add(saves_settings_event, [none] settings.Settings, [none] core.Initialize);
+#endif
     zox_on_add(saves_settings_on_dirty, [none] settings.Setting, [none] core.Dirty);
     zox_system(
         setting_save_system,

@@ -16,7 +16,9 @@ entity zox_tst_app_boot(ecs* world, const char* name) {
     if (!app) {
         zox_tst_check(0, "the app fixture couldn't spawn its app");
         zox_tst_end("app fixture window failed");
+        return 0;
     }
+    spawn_settings(world, app, name);
     return app;
 }
 

@@ -6,8 +6,7 @@ static byte zox_tst_terminal_ready(ecs* world) {
     static float original;
     static int step;
     const entity canvas = zox_tst_ui_fixture_canvas(world);
-    const entity fog = zox_valid(main_app)
-        ? zox_get_child_by_id(world, main_app, zox_id(SettingFog)) : 0;
+    const entity fog = find_setting(world, zox_id(SettingFog));
     if (!canvas || !fog) {
         return 0;
     }
@@ -74,12 +73,12 @@ static byte zox_tst_terminal_ready(ecs* world) {
         zox_tst_check(strstr(help, "/help") && strstr(help, "/set fog <value>") &&
             strstr(help, "/set grass-animation <value>") && strstr(help, "/toggle <setting>"),
             "help should list automatically registered setting commands in the submitting terminal");
-        const entity music = zox_get_child_by_id(world, main_app, zox_id(SettingMusic));
+        const entity music = find_setting(world, zox_id(SettingMusic));
         input_field_set_value(world, second_field, "/set music 0.4");
         zox_add(second_field, TextInputSubmitted);
         zox_tst_check(music && fabsf(zox_getv(music, SettingFloat) - 0.4f) < 0.0001f,
             "generic set should update Music through its automatically registered arg");
-        const entity grass = zox_get_child_by_id(world, main_app, zox_id(SettingGrassAnimation));
+        const entity grass = find_setting(world, zox_id(SettingGrassAnimation));
         const byte old_grass = zox_getv(grass, SettingByte);
         input_field_set_value(world, second_field, "/toggle grass-animation");
         zox_add(second_field, TextInputSubmitted);

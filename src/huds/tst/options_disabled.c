@@ -41,8 +41,8 @@ byte zox_tst_options_disabled_ready(ecs* world) {
         return 0;
     }
     zox_tst_odisabled_frames++;
-    const entity hdr = zox_get_child_by_id(world, main_app, zox_id(SettingHdr));
-    const entity tonemap = zox_get_child_by_id(world, main_app, zox_id(SettingTonemap));
+    const entity hdr = find_setting(world, zox_id(SettingHdr));
+    const entity tonemap = find_setting(world, zox_id(SettingTonemap));
     const entity main_menu = zox_tst_menu(world, canvas, zox_id(MenuMain));
     const entity options = zox_tst_menu(world, canvas, zox_id(MenuOptions));
     const entity toggle = zox_tst_odisabled_toggle;

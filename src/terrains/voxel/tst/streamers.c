@@ -309,7 +309,7 @@ byte zox_tst_no_lods_ready(ecs* world) {
         zox_tst_check(zox_tst_no_lods_depth != zox_getv(terrain, NodeDepth),
             "the far column started at full detail, no lod change to test");
     }
-    const entity setting = zox_get_child_by_id(world, main_app, zox_id(SettingNoLods));
+    const entity setting = find_setting(world, zox_id(SettingNoLods));
     zox_tst_check(zox_valid(setting), "the No Lods setting wasn't spawned");
     if (!zox_valid(setting)) {
         return 1;

@@ -23,6 +23,6 @@ void zox_systems_elements(ecs *world) {
         zoxp_update,
         [none] layouts.LayoutSizeUpdate,
     );
-    // its settings: spawned on the app, applied when one changes (needs prefab_app)
+    // its settings: spawned under the settings entity, applied when one changes
     ui_settings_events(world);
 }

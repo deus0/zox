@@ -25,7 +25,7 @@ static void gpu_restore_portals_event(iter* it) {
 }
 
 void zox_events_portals(ecs* world) {
-    zox_on_add(app_initialize_portals_event, [none] apps.App, [none] core.Initialize);
+    zox_on_add(portals_settings_event, [none] settings.Settings, [none] core.Initialize);
     zox_on_add(portals_settings_on_dirty, [none] settings.Setting, [none] core.Dirty);
     zox_on_add(process_launch_portals, [none] args.ArgInvoke);
     zox_on_add(portal_traversed_event, [none] portals.PortalTraversed);

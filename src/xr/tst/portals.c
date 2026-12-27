@@ -87,7 +87,7 @@ static void zox_tst_xpo_next(ecs* world, const zox_tst_xpo_case* c, const quad3*
     zox_tst_xpo_stage += zox_tst_xpo_stage == zox_tst_xpo_portal && !c->toggled ? 3 : 1;
     zox_tst_xpo_frames = 0;
     if (zox_tst_xpo_stage == zox_tst_xpo_off || zox_tst_xpo_stage == zox_tst_xpo_on) {
-        zox_tst_check(set_app_setting_byte(world, main_app, "See Through Portals", zox_tst_xpo_stage == zox_tst_xpo_on), "no See Through Portals setting");
+        zox_tst_check(set_setting_byte(world, get_settings(world), "See Through Portals", zox_tst_xpo_stage == zox_tst_xpo_on), "no See Through Portals setting");
     } else if (zox_tst_xpo_stage == zox_tst_xpo_there) {
         zox_tst_xpo_place(world, quad3_carry(in, out, head), quaternion_rotate(quad3_turn(in, out), body));
         zox_delete(zox_tst_xpo_cubes[zox_tst_xpo_fence]);

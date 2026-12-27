@@ -16,18 +16,6 @@ uint zox_tst_pp_ui_pass = 0;
 byte zox_tst_pp_settled = 0;
 const char* zox_tst_pp_files[3] = { "before.bmp", "after.bmp", "restored.bmp" };
 
-static entity zox_tst_pp_find_setting(ecs* world) {
-    iter it = zox_children(world, main_app);
-    while (zox_children_next(it)) {
-        for (int i = 0; i < it.count; i++) {
-            if (zox_has(it.entities[i], SettingPostProcessing)) {
-                return it.entities[i];
-            }
-        }
-    }
-    return 0;
-}
-
 static byte zox_tst_pp_state(ecs* world, byte enabled) {
     const entity camera = main_cameras[0];
     if (!zox_valid(camera) || camera != zox_tst_pp_camera || zox_disable_post_processing == enabled) {
@@ -50,7 +38,7 @@ static byte zox_tst_pp_state(ecs* world, byte enabled) {
 }
 
 static byte zox_tst_pp_change(ecs* world, byte value) {
-    return set_app_setting_byte(world, main_app, "Post Processing", value);
+    return set_setting_byte(world, get_settings(world), "Post Processing", value);
 }
 
 static void zox_tst_pp_fixture(ecs* world, entity camera) {
@@ -93,7 +81,7 @@ byte zox_tst_post_processing_ready(ecs* world) {
             return 0;
         }
         zox_tst_pp_window = zox_getv(main_app, WindowSize);
-        zox_tst_pp_setting = zox_tst_pp_find_setting(world);
+        zox_tst_pp_setting = find_setting(world, zox_id(SettingPostProcessing));
         // the menu's textures drawn (their graphs take a few frames: doc/plans/texture_nodes.md)
         if (zox_tst_pp_frames < 10 || zox_count_types(Generating) || !zox_getv(zox_tst_pp_cube, MeshRenderCount) ||
             !zox_tst_pp_state(world, zox_tst_pp_initial)) {

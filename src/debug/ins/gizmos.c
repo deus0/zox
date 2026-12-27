@@ -12,27 +12,27 @@ static void gizmos_settings_spawn(iter* it) {
     zox_sys_world();
     const byte2 cube_modes = { 0, zox_cubeline_debug_end - 1 };
     for (int i = 0; i < it->count; i++) {
-        const entity app = it->entities[i];
-        const entity terrain = spawn_setting_byte_slider(world, app, "Terrain Gizmos", 0, cube_modes);
+        const entity settings = it->entities[i];
+        const entity terrain = spawn_setting_byte_slider(world, settings, "Terrain Gizmos", 0, cube_modes);
         setting_tags(world, terrain, zox_id(SettingTabDebug), zox_id(SettingTerrainGizmos));
         zox_add(terrain, SettingGizmo);
-        const entity characters = spawn_setting_byte_slider(world, app, "Character Gizmos", 0, cube_modes);
+        const entity characters = spawn_setting_byte_slider(world, settings, "Character Gizmos", 0, cube_modes);
         setting_tags(world, characters, zox_id(SettingTabDebug), zox_id(SettingCharacterGizmos));
         zox_add(characters, SettingGizmo);
-        const entity vodes = spawn_setting_byte_slider(world, app, "Vode Gizmos", 0, cube_modes);
+        const entity vodes = spawn_setting_byte_slider(world, settings, "Vode Gizmos", 0, cube_modes);
         setting_tags(world, vodes, zox_id(SettingTabDebug), zox_id(SettingVodeGizmos));
         zox_add(vodes, SettingGizmo);
-        const entity lights = spawn_setting_byte_slider(world, app, "Lights Gizmos", zox_debug_lights,
+        const entity lights = spawn_setting_byte_slider(world, settings, "Lights Gizmos", zox_debug_lights,
             (byte2) { 0, terrain_depth_limits.y + 1 });
         setting_tags(world, lights, zox_id(SettingTabDebug), zox_id(SettingLightGizmos));
         zox_add(lights, SettingGizmo);
-        const entity gravity = spawn_setting_byte(world, app, "Gravity Gizmos", zox_debug_gravity);
+        const entity gravity = spawn_setting_byte(world, settings, "Gravity Gizmos", zox_debug_gravity);
         setting_tags(world, gravity, zox_id(SettingTabDebug), zox_id(SettingGravityGizmos));
         zox_add(gravity, SettingGizmo);
-        const entity intersect = spawn_setting_byte(world, app, "Intersects", zox_dbg_intersect);
+        const entity intersect = spawn_setting_byte(world, settings, "Intersects", zox_dbg_intersect);
         setting_tags(world, intersect, zox_id(SettingTabDebug), zox_id(SettingIntersectGizmos));
         zox_add(intersect, SettingGizmo);
-        const entity cameras = spawn_setting_byte(world, app, "Camera Gizmos", zox_camera_gizmos);
+        const entity cameras = spawn_setting_byte(world, settings, "Camera Gizmos", zox_camera_gizmos);
         setting_tags(world, cameras, zox_id(SettingTabDebug), zox_id(SettingCameraGizmos));
         zox_add(cameras, SettingGizmo);
     }
@@ -95,16 +95,16 @@ static void gizmos_settings_apply(iter* it) {
 static void toggle_bones_gizmo_preset(ecs* world, ClickEventData event) {
     (void) event;
     const byte enabled = !render_bones;
-    set_app_setting_byte(world, main_app, "Bone Gizmos", enabled);
-    set_app_setting_byte(world, main_app, "Transparent Mesh", enabled);
-    set_app_setting_byte(world, main_app, "Paint Weights", enabled);
+    set_setting_byte(world, get_settings(world), "Bone Gizmos", enabled);
+    set_setting_byte(world, get_settings(world), "Transparent Mesh", enabled);
+    set_setting_byte(world, get_settings(world), "Paint Weights", enabled);
 }
 
 static entity spawn_gizmos_window(ecs* world, entity player) {
     SpawnListElement elements[menu_options_tab_max + 1];
     char labels[menu_options_tab_max][128];
     entity settings[menu_options_tab_max];
-    const byte count = menu_options_tab_elements(world, main_app, zox_id(SettingGizmo), elements, labels, settings);
+    const byte count = menu_options_tab_elements(world, get_settings(world), zox_id(SettingGizmo), elements, labels, settings);
     elements[count] = (SpawnListElement) {
         .text = "Bones Preset",
         .on_click = { toggle_bones_gizmo_preset }
@@ -158,6 +158,6 @@ static void register_gizmos_settings(ecs* world) {
     // Main thread: create debugger children for newly streamed targets.
     zox_system_1(bounds_debugger_system, zoxp_spawn, 0);
     zox_set_enabled(bounds_debugger_system, 0);
-    zox_on_add(gizmos_settings_spawn, [none] apps.App, [none] core.Initialize);
+    zox_on_add(gizmos_settings_spawn, [none] settings.Settings, [none] core.Initialize);
     zox_on_add(gizmos_settings_apply, [in] settings.SettingByte, [none] core.Dirty);
 }

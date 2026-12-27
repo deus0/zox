@@ -64,7 +64,7 @@ static byte zox_tst_ui_scale_slider_ready(ecs* world) {
             }
             zox_tst_check(fabsf(ui_scale - before * 0.75f) < 0.05f, "slid from [%f] to its middle, the scale is [%f]", before, ui_scale);
             zox_tst_check(!zox_valid(menu), "the old menu is still there");
-            set_app_setting_float(world, main_app, "UI Scale", before);
+            set_setting_float(world, get_settings(world), "UI Scale", before);
             return 1;
     }
     step++;

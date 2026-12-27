@@ -77,6 +77,7 @@ int main(int argc, char* argv[]) {
     }
 #endif
 #ifndef zox_headless
+    spawn_settings(world, app, game_name);
     zox_logv("Initializing Devices");
     spawn_devices_on_app(world, app);
     zox_logv("Initializing Rendering");

@@ -3,7 +3,7 @@
 static byte zox_tst_control_set_ready(ecs* world) {
     static int step;
     static float original;
-    const entity fog = zox_valid(main_app) ? zox_get_child_by_id(world, main_app, zox_id(SettingFog)) : 0;
+    const entity fog = find_setting(world, zox_id(SettingFog));
     if (!fog) {
         zox_tst_waiting = "the Fog setting";
         return 0;

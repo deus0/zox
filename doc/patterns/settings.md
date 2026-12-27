@@ -16,15 +16,15 @@ static const char rlyeh_shimmer_name[] = "R'lyeh Shimmer";
 static const float2 rlyeh_shimmer_bounds = { 0, 1 };
 static float rlyeh_shimmer = 0.5f;
 
-void rlyeh_settings(ecs* world, entity app) {
+void rlyeh_settings(ecs* world, entity settings) {
     const entity setting = spawn_setting_float(
-        world, app, rlyeh_shimmer_name, rlyeh_shimmer, rlyeh_shimmer_bounds);
+        world, settings, rlyeh_shimmer_name, rlyeh_shimmer, rlyeh_shimmer_bounds);
     setting_tags(world, setting, zox_id(SettingTabVideo), zox_id(SettingRlyehShimmer));
 }
 ```
 
-Call the spawn function once from the owning module's app initialization path. An existing `apps.App` +
-`core.Initialize` observer can call it for each app it receives. The tab tag places the control in Options, and
+Call it from an observer of the owning module, `zox_on_add(rlyeh_settings_event, [none] settings.Settings, [none] core.Initialize)`.
+The settings are one entity, each module adds its own under it. The tab tag places the control in Options, and
 [Saves](../../src/saves/settings/sys/_.c) handles persistence. Use `spawn_setting_byte_slider` for an integer slider such as
 **Dream Depth** (1–8), or `spawn_setting_byte` for an on/off control such as **Elder Sigil**.
 
@@ -32,7 +32,7 @@ Call the spawn function once from the owning module's app initialization path. A
 
 The slider and config loader write the value, add `Dirty` for the live reaction and add `Refresh` for the save
 pass. Core's cleanup observer removes `Dirty`, so dragging the slider can trigger it again. Other code can use
-`set_app_setting_float` and its byte or int variants to perform both steps.
+`set_setting_float` and its byte or int variants to perform both steps.
 
 ```c
 // src/rlyeh/eve/_.c
@@ -58,14 +58,14 @@ controls a module-wide value, the observer can stop after assigning that value.
 
 ## Terminal and launch arguments
 
-[Spawning a setting](../../src/settings/ins/setting.c) creates an app argument for the debug terminal.
+[Spawning a setting](../../src/settings/ins/setting.c) creates an argument for the debug terminal.
 The name is lowercased with spaces converted to hyphens. For **Dream Depth**, use `/set dream-depth 3`.
 A toggle also accepts `/toggle elder-sigil`. [The terminal handler](../../src/settings/eve/arg.c) checks
 the value and triggers both tags. A command-line flag needs its own early registration.
 
 ### Add the launch argument
 
-Register the flag under the owning module and observe `ArgInvoke`. Launch arguments run before app settings are
+Register the flag under the owning module and observe `ArgInvoke`. Launch arguments run before the settings are
 spawned, so the handler sets the initial module value. Reuse the slider's bounds for numeric validation.
 
 ```c

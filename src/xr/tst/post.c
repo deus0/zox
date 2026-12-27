@@ -19,7 +19,7 @@ static inline void zox_tst_xr_post_path(char* path, int size, int shot) {
 static void zox_tst_xr_post_set(ecs* world, int shot) {
     zox_setv(xr_camera, CameraVignette, shot == 1 || shot == 4 ? 2 : 0);
     if ((shot == 4) != zox_disable_post_processing) {
-        set_app_setting_byte(world, main_app, "Post Processing", shot != 4);     // as the options' toggle sets it
+        set_setting_byte(world, get_settings(world), "Post Processing", shot != 4);     // as the options' toggle sets it
     }
     zox_setv(xr_camera, CameraTint, shot == 2 ? 1 : 0);
     const entity canvas = zox_get_link(world, zox_players[0], CanvasLink);
@@ -86,21 +86,8 @@ byte zox_tst_xr_post_ready(ecs* world) {
     return 0;
 }
 
-// the app's PostProcessing setting, 0 none
-static entity zox_tst_xr_post_setting(ecs* world) {
-    iter it = zox_children(world, main_app);
-    while (zox_children_next(it)) {
-        for (int i = 0; i < it.count; i++) {
-            if (zox_has(it.entities[i], SettingPostProcessing)) {
-                return it.entities[i];
-            }
-        }
-    }
-    return 0;
-}
-
 void zox_tst_xr_post_check(ecs* world) {
-    const entity setting = zox_tst_xr_post_setting(world);
+    const entity setting = find_setting(world, zox_id(SettingPostProcessing));
     zox_tst_check(zox_valid(setting) && !zox_has(setting, SettingUnsupported), "in VR the PostProcessing setting is greyed (unsupported)");
     const float3* mean = zox_tst_xr_post_mean;
     const float* corners = zox_tst_xr_post_corners;

@@ -1,9 +1,3 @@
-void spawn_toggle_setting_arg(ecs* world, entity app) {
-    const entity arg = spawn_arg(world, app, "toggle");
-    zox_add(arg, ToggleSetting);
-    set_ArgUsage(world, arg, "/toggle <setting>");
-}
-
 static void set_setting_arg_event(iter* it) {
     zox_sys_world();
     for (int i = 0; i < it->count; i++) {

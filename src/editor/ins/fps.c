@@ -49,21 +49,16 @@ entity spawn_fps_display(
 
 // z: flips the "FPS" setting (saved), fps_display_show_system shows or hides the display
 void toggle_fps_viewer(ecs *world, int32_t keycode) {
-    if (keycode != zox_key_z || !zox_valid(main_app)) {
+    if (keycode != zox_key_z) {
         return;
     }
     // set before the setting's Dirty: its observer (editor_settings_observer_callback) can run right away and set it too
     const byte on = !zox_fps_display;
     zox_fps_display = on;
-    iter it = zox_children(world, main_app);
-    while (zox_children_next(it)) {
-        for (int i = 0; i < it.count; i++) {
-            const entity e = it.entities[i];
-            if (zox_has(e, SettingFPSDisplay)) {
-                zox_set(e, SettingByte, { on });
-                zox_add(e, Dirty);
-                zox_add(e, Refresh);   // the save
-            }
-        }
+    const entity e = find_setting(world, zox_id(SettingFPSDisplay));
+    if (e) {
+        zox_setv(e, SettingByte, on);
+        zox_add(e, Dirty);
+        zox_add(e, Refresh);   // the save
     }
 }

@@ -67,7 +67,7 @@ byte zox_tst_portal_dispose_ready(ecs* world) {
             } else if (way == zox_tst_pds_camera) {
                 zox_delete(zox_tst_pds_camera_e);
             } else if (way == zox_tst_pds_setting) {
-                zox_tst_check(set_app_setting_byte(world, main_app, "See Through Portals", 0), "no See Through Portals setting");
+                zox_tst_check(set_setting_byte(world, get_settings(world), "See Through Portals", 0), "no See Through Portals setting");
                 zox_tst_pds_age(world);
             } else {
                 portals_unlink(world, p[0]);
@@ -88,7 +88,7 @@ byte zox_tst_portal_dispose_ready(ecs* world) {
                 return 0;
             }
             if (way == zox_tst_pds_setting) {
-                set_app_setting_byte(world, main_app, "See Through Portals", 1);    // the next round's views need it back
+                set_setting_byte(world, get_settings(world), "See Through Portals", 1);    // the next round's views need it back
             }
             // the rest of the round
             const entity rest[] = { p[0], p[1], zox_tst_pds_terrain_e, zox_tst_pds_camera_e };

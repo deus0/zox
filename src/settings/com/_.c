@@ -30,6 +30,8 @@ zox_tag(SettingGroupLink);
 // one whose change makes work (chunks, models): its slider's drag is applied (Dirty) as it's let go, not as it slides
 zox_tag(SettingOnRelease);
 zox_tag(SettingHandleLink);     // one slid and not let go yet -> its slider's handle
+// the settings, one entity: each module adds its own under it as it initializes, then its file loads over them (LoadSettings, saves)
+zox_tag(Settings);
 zoxc_byte(LoadSettings);
 #define zox_load_settings_start 1
 #define zox_load_settings_spawn 2
@@ -45,6 +47,7 @@ void on_unlink_SettingHandleLink(ecs* world, entity e, entity handle) {
 }
 
 void zox_components_settings(ecs* world) {
+    zoxd_tag(Settings);
     zoxd_tag(Setting);
     zoxd_nf_tag(SetSetting);
     zoxd_nf_tag(ToggleSetting);

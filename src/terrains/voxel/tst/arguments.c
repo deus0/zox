@@ -39,7 +39,7 @@ static void zox_tst_terrain_arguments_parse(ecs* world) {
 
 static byte zox_tst_terrain_arguments_ready(ecs* world) {
     static byte started;
-    if (!zox_valid(main_app) || zox_getv(main_app, LoadSettings) != zox_load_settings_end) {
+    if (!get_settings(world) || zox_getv(get_settings(world), LoadSettings) != zox_load_settings_end) {
         return 0;
     }
     if (!started) {
@@ -51,7 +51,7 @@ static byte zox_tst_terrain_arguments_ready(ecs* world) {
         }
         fputs("Near RD:byte:4\nFar RD:byte:24\n", file);
         fclose(file);
-        zox_setv(main_app, LoadSettings, zox_load_settings_run);
+        zox_setv(get_settings(world), LoadSettings, zox_load_settings_run);
         started = 1;
         return 0;
     }

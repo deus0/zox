@@ -1,13 +1,13 @@
 // tst: pixelation_setting, the Pixelation setting puts its tag on cameras with rows and takes it off, alone
-//  - the app's settings (a bare app with post processing's in a module build), whole in one frame
+//  - the settings (a bare entity with post processing's in a module build), whole in one frame
 //  - on: a camera there, one spawned after and one spawning in the same merge are pixelated; off: none are, their rows kept
 //  - neither it nor Colour Grading changes the other's cameras; one without rows is left alone
 //  - pixelation_cells: whole pixels each, as many rows at any size, none when they'd be a pixel or less
 //  - run: bash bsh/tst.sh pixelation_setting
 static byte zox_tst_pixelation_setting_ready(ecs* world) {
-    zox_tst_waiting = "the app's settings";
+    zox_tst_waiting = "the settings";
     return zox_valid(prefab_camera3) &&
-        (!zox_valid(main_app) || zox_get_child_by_id(world, main_app, zox_id(SettingPixelation)));
+        (!get_settings(world) || find_setting(world, zox_id(SettingPixelation)));
 }
 
 static void zox_tst_pixelation_cells() {
@@ -28,20 +28,20 @@ static void zox_tst_pixelation_cells() {
 static void zox_tst_pixelation_setting_check(ecs* world) {
     zox_tst_pixelation_cells();
     const byte was = zox_pixelation, was_grading = zox_color_grading;
-    const byte bare = !zox_valid(main_app);
-    const entity app = bare ? zox_new() : main_app;
+    const byte bare = !get_settings(world);
+    const entity settings = bare ? zox_new() : get_settings(world);
     if (bare) {
-        app_initialize_post_processing(world, app);
+        post_processing_settings_spawn(world, settings);
     }
     zox_set_pixelation(world, 0);
     zox_set_color_grading(world, 0);
-    const entity setting = zox_get_child_by_id(world, app, zox_id(SettingPixelation));
-    const entity grading = zox_get_child_by_id(world, app, zox_id(SettingColorGrading));
-    zox_tst_check(zox_valid(setting) && zox_valid(grading), "the app has no Pixelation or Colour Grading setting");
+    const entity setting = zox_get_child_by_id(world, settings, zox_id(SettingPixelation));
+    const entity grading = zox_get_child_by_id(world, settings, zox_id(SettingColorGrading));
+    zox_tst_check(zox_valid(setting) && zox_valid(grading), "there's no Pixelation or Colour Grading setting");
     if (!zox_valid(setting) || !zox_valid(grading)) {
         return;
     }
-    zox_tst_check(zox_get_link(world, setting, SettingGroupLink) == zox_get_child_by_id(world, app, zox_id(SettingPostProcessing)),
+    zox_tst_check(zox_get_link(world, setting, SettingGroupLink) == zox_get_child_by_id(world, settings, zox_id(SettingPostProcessing)),
         "Pixelation isn't under Post Processing");
     const entity first = zox_tst_grading_camera(world);
     zox_setv(first, CameraPixelRows, 100);
@@ -79,7 +79,7 @@ static void zox_tst_pixelation_setting_check(ecs* world) {
         zox_delete(spawned[i]);
     }
     if (bare) {
-        zox_delete(app);
+        zox_delete(settings);
     }
     zox_set_pixelation(world, was);
     zox_set_color_grading(world, was_grading);

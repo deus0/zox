@@ -37,14 +37,14 @@ byte zox_tst_settings_apply_ready(ecs* world) {
         zox_tst_settings_range = character_spawn_distance == character_spawn_distance_limits.x ?
             character_spawn_distance_limits.x + 1 : character_spawn_distance_limits.x;
         zox_tst_settings_found =
-            set_app_setting_float(world, main_app, "Fog", 0.5f) +
-            set_app_setting_float(world, main_app, "Music", 0.5f) +
-            set_app_setting_float(world, main_app, "UI Scale", 1.5f) +
-            set_app_setting_byte(world, main_app, "Outlines", !zox_tst_settings_old_outlines) +
-            set_app_setting_byte(world, main_app, "No Frustums", !zox_tst_settings_old_frustums) +
-            set_app_setting_byte(world, main_app, "Npc Range", zox_tst_settings_range) +
-            set_app_setting_byte(world, main_app, "No Vodes", !zox_tst_settings_old_vodes) +
-            set_app_setting_byte(world, main_app, "GPU Meshing", !zox_tst_settings_old_gpu_meshing);
+            set_setting_float(world, get_settings(world), "Fog", 0.5f) +
+            set_setting_float(world, get_settings(world), "Music", 0.5f) +
+            set_setting_float(world, get_settings(world), "UI Scale", 1.5f) +
+            set_setting_byte(world, get_settings(world), "Outlines", !zox_tst_settings_old_outlines) +
+            set_setting_byte(world, get_settings(world), "No Frustums", !zox_tst_settings_old_frustums) +
+            set_setting_byte(world, get_settings(world), "Npc Range", zox_tst_settings_range) +
+            set_setting_byte(world, get_settings(world), "No Vodes", !zox_tst_settings_old_vodes) +
+            set_setting_byte(world, get_settings(world), "GPU Meshing", !zox_tst_settings_old_gpu_meshing);
         zox_tst_settings_stage = 1;
         zox_tst_settings_frames = 0;
         return 0;
@@ -59,7 +59,7 @@ byte zox_tst_settings_apply_ready(ecs* world) {
 
 void zox_tst_settings_apply_check(ecs* world) {
     (void) world;
-    zox_tst_check(zox_tst_settings_found == 8, "found [%i] of [8] settings on the app", zox_tst_settings_found);
+    zox_tst_check(zox_tst_settings_found == 8, "found [%i] of [8] settings under the settings entity", zox_tst_settings_found);
     zox_tst_check(fabsf(fog_density - 0.5f * fog_settings_mul) < 0.0001f, "Fog didn't set fog_density [%f]", fog_density);
     zox_tst_check(fabsf(volume_music - 0.5f) < 0.0001f, "Music didn't set volume_music [%f]", volume_music);
     zox_tst_check(fabsf(ui_scale - 1.5f) < 0.0001f, "UI Scale didn't set ui_scale [%f]", ui_scale);

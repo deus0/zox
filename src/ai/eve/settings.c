@@ -1,9 +1,9 @@
-void ai_settings(ecs* world, entity app) {
+void ai_settings(ecs* world, entity settings) {
 #ifdef zox_debug_settings
-    setting_tags(world, spawn_setting_byte(world, app, "No Humans", zox_no_humanoids), zox_id(SettingTabDebug), zox_id(SettingNoHumans));
+    setting_tags(world, spawn_setting_byte(world, settings, "No Humans", zox_no_humanoids), zox_id(SettingTabDebug), zox_id(SettingNoHumans));
 #else
     (void) world;
-    (void) app;
+    (void) settings;
 #endif
 }
 

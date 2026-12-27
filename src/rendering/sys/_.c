@@ -43,6 +43,6 @@ void zox_systems_rendering(ecs *world) {
         [in] ?rendering.MeshRenderCount,
         [none] rendering.MeshFading
     );
-    // its settings: spawned on the app, applied when one changes (needs prefab_app)
+    // its settings: spawned under the settings entity, applied when one changes
     rendering_settings_events(world);
 }

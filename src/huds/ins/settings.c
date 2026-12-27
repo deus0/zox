@@ -123,12 +123,12 @@ void on_menu_options_tab(ecs* world, const ClickEventData event) {
 
 // a tab's settings as list elements, sorted (sliders, then toggles, each by name), their settings in options;
 //  labels hold the sliders' texts. Returns how many
-static inline byte menu_options_tab_elements(ecs* world, entity app, entity tab, SpawnListElement* elements,
+static inline byte menu_options_tab_elements(ecs* world, entity settings, entity tab, SpawnListElement* elements,
     char labels[menu_options_tab_max][128], entity* options)
 {
     menu_option sorted[menu_options_tab_max];
     byte count = 0;
-    iter it = zox_children(world, app);
+    iter it = zox_children(world, settings);
     while (zox_children_next(it)) {
         for (int i = 0; i < it.count; i++) {
             const entity e2 = it.entities[i];
@@ -265,7 +265,7 @@ void setting_released_event(iter* it) {
 // About's Reset button: every setting back to its default, the window reopened (on About) to show their values
 void on_menu_about_reset(ecs* world, const ClickEventData event) {
     const entity player = event.clicker;
-    reset_settings(world, zox_get_parent(world, zox_get_parent(world, player)));
+    reset_settings(world, get_settings(world));
     reopen_menu_options(world, player);
 }
 
@@ -280,8 +280,7 @@ entity spawn_menu_options(
     const byte header_font_size = zox_huds_header_font_size * ui_scale;
     const byte list_font_size = zox_huds_element_font_size * ui_scale;
     const byte2 list_padding = byte2_single(zox_huds_list_padding * ui_scale);
-    const entity game = zox_get_parent(world, player);
-    const entity app = zox_get_parent(world, game);
+    const entity settings = get_settings(world);
     SpawnListElement elements[menu_options_tabs_count][menu_options_tab_max];
     char labels[menu_options_tabs_count][menu_options_tab_max][128];
     entity options[menu_options_tabs_count][menu_options_tab_max];
@@ -294,7 +293,7 @@ entity spawn_menu_options(
     byte shown_counts[menu_options_tabs_count + 1];
     byte shown = 0, active = 0;
     for (byte t = 0; t < menu_options_tabs_count; t++) {
-        counts[t] = menu_options_tab_elements(world, app, menu_options_tab_id(world, t), elements[t], labels[t], options[t]);
+        counts[t] = menu_options_tab_elements(world, settings, menu_options_tab_id(world, t), elements[t], labels[t], options[t]);
         if (!counts[t]) {
             continue;
         }

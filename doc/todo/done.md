@@ -9,6 +9,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
   that a particle is as bright as its emitter, particle_mesh that a bright one is drawn so
 - 2026-12-28 [quests] a dialogue started with a villager in a town finishes the find quest by itself: quests hears the dialogue start, a player's
   talking no longer calls it
+- 2026-12-28 [settings] the settings are an entity of their own (`Settings`), each setting its child: modules add theirs to it, the app owns none
 - 2026-12-28 [inputs] a player's jump press is kept on its action, not its character: a 2D character (zixel's) couldn't jump, and at 30 frames a second a jump
   tapped just before landing was lost (a landing counts frames, it outlasted the tap)
 - 2026-12-28 [tools] `ecs_uses` in the stats menu: how often each component and tag is used, the least first

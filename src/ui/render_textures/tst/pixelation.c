@@ -70,8 +70,8 @@ byte zox_tst_pixelation_views_ready(ecs* world) {
     }
     const zox_tst_pixel_view* view = &zox_tst_pixel_views[zox_tst_pixel_stage];
     if (!zox_tst_pixel_set) {
-        zox_tst_check(set_app_setting_byte(world, main_app, "Pixelation", view->pixelation), "no Pixelation setting");
-        zox_tst_check(set_app_setting_byte(world, main_app, "Colour Grading", view->grading), "no Colour Grading setting");
+        zox_tst_check(set_setting_byte(world, get_settings(world), "Pixelation", view->pixelation), "no Pixelation setting");
+        zox_tst_check(set_setting_byte(world, get_settings(world), "Colour Grading", view->grading), "no Colour Grading setting");
         zox_set_bloom(world, view->bloom);
         zox_setv(zox_tst_hdr_cube, Brightness, view->bloom ? 2 : 1);
         zox_noise_strength = view->noise;
@@ -178,15 +178,15 @@ static void zox_tst_effects_saved_setup() {
 static byte zox_tst_effects_saved_ready(ecs* world) {
     zox_tst_waiting = "the saved settings to load and the menu's camera";
     static int frames = 0;
-    if (!zox_valid(main_app) || zox_getv(main_app, LoadSettings) != zox_load_settings_end || !zox_valid(main_cameras[0])) {
+    if (!get_settings(world) || zox_getv(get_settings(world), LoadSettings) != zox_load_settings_end || !zox_valid(main_cameras[0])) {
         return 0;
     }
     return ++frames > 5;
 }
 
 static void zox_tst_effects_saved_check(ecs* world) {
-    const entity grading = zox_get_child_by_id(world, main_app, zox_id(SettingColorGrading));
-    const entity pixelation = zox_get_child_by_id(world, main_app, zox_id(SettingPixelation));
+    const entity grading = find_setting(world, zox_id(SettingColorGrading));
+    const entity pixelation = find_setting(world, zox_id(SettingPixelation));
     const byte want[2] = { !zox_tst_effects_start[0], !zox_tst_effects_start[1] };
     zox_log("[tst] [%s] starts with Colour Grading [%i] Pixelation [%i], saved [%i %i]", game_name, zox_tst_effects_start[0],
         zox_tst_effects_start[1], want[0], want[1]);

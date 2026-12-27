@@ -1,6 +1,7 @@
 # Settings
 
-Each app setting is a child of the app with `Setting`, `ZoxName` and one value (`SettingByte`, `SettingInt`
+The settings are one entity (`Settings`, spawned beside the app by [main](../../src/main.c)), each setting its child with `Setting`,
+`ZoxName` and one value (`SettingByte`, `SettingInt`
 or `SettingFloat`). The label also supplies the file key and the basis of its terminal argument.
 [Settings components](../../src/settings/com/_.c) describe three roles.
 
@@ -11,12 +12,12 @@ or `SettingFloat`). The label also supplies the file key and the basis of its te
 ## A module's settings
 
 Follow [the setting and argument pattern](../patterns/settings.md) for a complete example. The owning
-module registers its setting once on the app and applies changes through an observer. [Rendering](../../src/rendering/sys/settings.c)
-observes `apps.App` with `core.Initialize`. [App boot](../../src/apps/eve/boot.c) still calls the
-Saves and Sounds builders directly. Use one registration path per setting.
+module adds its settings as the settings entity initializes and applies changes through an observer. [Rendering](../../src/rendering/sys/settings.c)
+observes `settings.Settings` with `core.Initialize`. `find_setting(world, tag)` finds one from outside a query. The app holds none:
+a module needs settings for its own, not apps.
 
-Each spawn helper also creates the app's [terminal command](../engine/args.md#setting-commands).
-A launch override arrives earlier, before the app exists. Validate it and record the exact setting
+Each spawn helper also creates its [terminal command](../engine/args.md#setting-commands), under the settings' `ArgManagerLink` (the app, whose terminal it is).
+A launch override arrives earlier, before the settings exist. Validate it and record the exact setting
 name using `zox_settings_set_by_args` so the config reader skips that key.
 
 The [Options menu](../../src/huds/ins/settings.c) lists sliders before toggles and sorts by name within
@@ -55,7 +56,7 @@ A setting shows in the world as it's changed, nothing to restart:
   all once. [Save pathing](../../src/saves/pathing/fun/save_dir.c) uses `$XDG_CONFIG_HOME/<game>/settings.cfg` or
   `~/.config/<game>/settings.cfg` on Linux, the app's config folder on Windows, and the shared app saves location on Android and Web. `--nosaves` uses
   the test's temporary saves root. Lines are `name:type:value`, i.e. `Music:float:0.5`; floats keep round-trip precision.
-- **Load:** the app's `LoadSettings` goes start, spawn, run, end; at run it reads the file and sets each by name.
+- **Load:** the settings entity's `LoadSettings` goes start, spawn, run, end; at run it reads the file and sets each by name.
   The reader skips incomplete lines and keys set by launch arguments (`--tiny` sets Far RD).
   Successfully applied entries schedule a save of all current values.
 
@@ -71,7 +72,7 @@ a temporary root when none is set. The test runner already passes `--nosaves` by
 
 | Test | Checks |
 |---|---|
-| settings_spawn | every module's settings on the app, each once |
+| settings_spawn | every module's settings under the settings entity, each once |
 | settings_apply | one setting of each module reaches its global, and the file |
 | settings_drag | one changed every frame reaches the game every frame |
 | settings_load | a file loaded sets the game's values, bad lines skipped |

@@ -88,8 +88,8 @@ static void editor_window_menu_hover_event(iter* it) {
 }
 
 // the "FPS" setting (Video tab): the fps display top right, in every build
-void app_initialize_editor(ecs* world, entity app) {
-    setting_tags(world, spawn_setting_byte(world, app, "FPS", zox_fps_display), zox_id(SettingTabVideo),
+void editor_settings_spawn(ecs* world, entity settings) {
+    setting_tags(world, spawn_setting_byte(world, settings, "FPS", zox_fps_display), zox_id(SettingTabVideo),
         zox_id(SettingFPSDisplay));
 }
 
@@ -103,10 +103,10 @@ void editor_settings_observer_callback(iter* it) {
     }
 }
 
-static void app_initialize_editor_event(iter* it) {
+static void editor_settings_event(iter* it) {
     zox_sys_world();
     for (int i = 0; i < it->count; i++) {
-        app_initialize_editor(world, it->entities[i]);
+        editor_settings_spawn(world, it->entities[i]);
     }
 }
 
@@ -121,7 +121,7 @@ void zox_events_editor(ecs* world) {
     zox_on_add(nodegraph_play_select_event, [none] editor.NodegraphPlay, [none] interactions.TriggerSelect);
     zox_on_add(nodegraph_play_deselect_event, [none] editor.NodegraphPlay, [none] interactions.Deselect);
     zox_observer(music_editor_closed_event, EcsOnRemove, [in] core.Target, [none] editor.MusicEditor);
-    zox_on_add(app_initialize_editor_event, [none] apps.App, [none] core.Initialize);
+    zox_on_add(editor_settings_event, [none] settings.Settings, [none] core.Initialize);
     zox_on_add(
         editor_settings_observer_callback,
         [in] core.ZoxName,

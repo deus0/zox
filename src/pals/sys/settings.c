@@ -1,4 +1,4 @@
-// its setting, how many pals can be out at once: spawned on the app, applied when it changes
+// its setting, how many pals can be out at once: spawned under the settings entity, applied when it changes
 static void pals_settings_event(iter* it) {
     zox_sys_world();
     for (int i = 0; i < it->count; i++) {
@@ -15,6 +15,6 @@ static void pals_settings_changed(iter* it) {
 }
 
 void pals_settings_events(ecs* world) {
-    zox_on_add(pals_settings_event, [none] apps.App, [none] core.Initialize);
+    zox_on_add(pals_settings_event, [none] settings.Settings, [none] core.Initialize);
     zox_on_add(pals_settings_changed, [none] settings.Setting, [none] pals.SettingPalLimit, [none] core.Dirty);
 }

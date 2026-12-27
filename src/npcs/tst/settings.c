@@ -1,5 +1,5 @@
 // tst: settings, the app's settings, in the menus
-//  - settings_spawn: every module's settings are on the app, each once (spawned by App Initialize observers)
+//  - settings_spawn: every module's settings are under the settings entity, each once (spawned by its Initialize observers)
 //  - settings_drag: one changed every frame (a slider dragged) reaches the game each frame, not only the first
 //  - settings_load: a settings file loaded (LoadSettings run) sets the game's values, its bad lines skipped
 //  - settings_persist: a file loads at boot, exact values save, then load again after the game's values change
@@ -51,7 +51,7 @@ static byte zox_tst_setting_required(const char* name) {
 // the app's full expected settings, not just whichever module happened to spawn first
 static inline byte zox_tst_settings_ready_app(ecs* world) {
     zox_tst_waiting = "the app's settings";
-    if (!zox_valid(main_app)) {
+    if (!get_settings(world)) {
         return 0;
     }
     for (int n = 0; n < zox_tst_settings_names_count; n++) {
@@ -59,7 +59,7 @@ static inline byte zox_tst_settings_ready_app(ecs* world) {
             continue;
         }
         byte found = 0;
-        iter it = zox_children(world, main_app);
+        iter it = zox_children(world, get_settings(world));
         while (zox_children_next(it)) {
             for (int j = 0; j < it.count; j++) {
                 const entity e = it.entities[j];
@@ -82,7 +82,7 @@ static inline byte zox_tst_settings_ready_app(ecs* world) {
 
 // a setting dirty or updating (changed this frame or the last)
 static inline byte zox_tst_settings_changing(ecs* world) {
-    iter it = zox_children(world, main_app);
+    iter it = zox_children(world, get_settings(world));
     while (zox_children_next(it)) {
         for (int j = 0; j < it.count; j++) {
             if (zox_has(it.entities[j], Setting) && (zox_has(it.entities[j], Dirty) || zox_has(it.entities[j], Update))) {
@@ -99,14 +99,14 @@ byte zox_tst_settings_spawn_ready(ecs* world) {
     if (!zox_tst_settings_ready_app(world)) {
         return zox_tst_settings_f > 600;
     }
-    iter it = zox_children(world, main_app);
+    iter it = zox_children(world, get_settings(world));
     while (zox_children_next(it)) {
         for (int j = 0; j < it.count; j++) {
             const entity e = it.entities[j];
             if (!zox_has(e, Setting)) {
                 continue;
             }
-            if (zox_get_link(world, e, SettingPrefabLink) != ecs_get_target(world, main_app, EcsIsA, 0)) {
+            if (zox_get_link(world, e, SettingPrefabLink) != zox_get_prefab(world, get_settings(world))) {
                 zox_tst_settings_unlinked++;
             }
             if (!zox_has(e, ZoxName)) {
@@ -125,7 +125,7 @@ byte zox_tst_settings_spawn_ready(ecs* world) {
 void zox_tst_settings_spawn_check(ecs* world) {
     (void) world;
     for (int n = 0; n < zox_tst_settings_names_count; n++) {
-        zox_tst_check(zox_tst_settings_counts[n] == 1, "setting [%s] is on the app [%i] times, not once",
+        zox_tst_check(zox_tst_settings_counts[n] == 1, "setting [%s] is there [%i] times, not once",
             zox_tst_settings_names[n], zox_tst_settings_counts[n]);
     }
     zox_tst_check(!zox_tst_settings_unnamed, "[%i] settings without a name", zox_tst_settings_unnamed);
@@ -151,7 +151,7 @@ byte zox_tst_settings_drag_ready(ecs* world) {
         return 1;
     }
     zox_tst_settings_drag_last = zox_tst_settings_f / 10.0f;
-    set_app_setting_float(world, main_app, "Music", zox_tst_settings_drag_last);
+    set_setting_float(world, get_settings(world), "Music", zox_tst_settings_drag_last);
     return 0;
 }
 
@@ -169,7 +169,7 @@ byte zox_tst_settings_load_ready(ecs* world) {
     zox_tst_progress(zox_tst_settings_load_stage * 1000 + ++zox_tst_settings_f);
     if (zox_tst_settings_load_stage == 0) {
         // the boot's load done and saved: a load dirties every setting, the save a frame on rewrites the file
-        if (!zox_tst_settings_ready_app(world) || zox_getv(main_app, LoadSettings) != zox_load_settings_end ||
+        if (!zox_tst_settings_ready_app(world) || zox_getv(get_settings(world), LoadSettings) != zox_load_settings_end ||
             zox_tst_settings_changing(world)) {
             return zox_tst_settings_f > 600;
         }
@@ -182,7 +182,7 @@ byte zox_tst_settings_load_ready(ecs* world) {
         fprintf(file, "Music:float:0.7\nnot a setting\nFog:float:0.25\nNo Such Setting:byte:1\nOutlines:byte:%i\n",
             zox_tst_settings_load_outlines);
         fclose(file);
-        zox_setv(main_app, LoadSettings, zox_load_settings_run);
+        zox_setv(get_settings(world), LoadSettings, zox_load_settings_run);
         zox_tst_settings_load_stage = 1;
         zox_tst_settings_f = 0;
         return 0;
@@ -230,16 +230,16 @@ byte zox_tst_settings_boot_ready(ecs* world) {
     }
     if (zox_tst_settings_load_stage == 0) {
         zox_tst_waiting = "the saved settings to load during boot";
-        if (zox_getv(main_app, LoadSettings) != zox_load_settings_end || zox_tst_settings_changing(world)) {
+        if (zox_getv(get_settings(world), LoadSettings) != zox_load_settings_end || zox_tst_settings_changing(world)) {
             return zox_tst_settings_f > 600;
         }
         zox_tst_settings_boot_loaded = fabsf(volume_music - 0.7f) < 0.0001f &&
             fabsf(fog_density - 0.25f * fog_settings_mul) < 0.0001f &&
             zox_block_outlines == zox_tst_settings_boot_outlines;
         zox_tst_settings_saved_outlines = !zox_block_outlines;
-        set_app_setting_float(world, main_app, "Music", 0.25f);
-        set_app_setting_float(world, main_app, "Fog", 0.35f);
-        set_app_setting_byte(world, main_app, "Outlines", zox_tst_settings_saved_outlines);
+        set_setting_float(world, get_settings(world), "Music", 0.25f);
+        set_setting_float(world, get_settings(world), "Fog", 0.35f);
+        set_setting_byte(world, get_settings(world), "Outlines", zox_tst_settings_saved_outlines);
         zox_tst_settings_load_stage = 1;
         zox_tst_settings_f = 0;
         return 0;
@@ -253,7 +253,7 @@ byte zox_tst_settings_boot_ready(ecs* world) {
             volume_music = 0.9f;
             fog_density = 0.9f * fog_settings_mul;
             zox_block_outlines = !zox_tst_settings_saved_outlines;
-            zox_setv(main_app, LoadSettings, zox_load_settings_run);
+            zox_setv(get_settings(world), LoadSettings, zox_load_settings_run);
             zox_tst_settings_load_stage = 2;
             zox_tst_settings_f = 0;
             return 0;
@@ -312,7 +312,7 @@ void zox_tst_settings_restart_setup() {
 static int zox_tst_settings_restart_change_all(ecs* world) {
     int changed = 0;
     entity entities[zox_children_capacity];
-    const uint count = zox_get_children_by_id(world, main_app, entities, zox_children_capacity, zox_id(Setting));
+    const uint count = zox_get_children_by_id(world, get_settings(world), entities, zox_children_capacity, zox_id(Setting));
     for (uint i = 0; i < count; i++) {
         const entity setting = entities[i];
         if (!zox_has(setting, Setting) || !zox_has(setting, ZoxName)) {
@@ -328,11 +328,11 @@ static int zox_tst_settings_restart_change_all(ecs* world) {
                 const byte2 bounds = zox_getv(setting, SettingByteBounds);
                 value = zox_getv(setting, SettingByte) == bounds.x ? bounds.y : bounds.x;
             }
-            changed += set_app_setting_byte(world, main_app, name, value);
+            changed += set_setting_byte(world, get_settings(world), name, value);
         } else if (zox_has(setting, SettingFloat)) {
             const float2 bounds = zox_has(setting, SettingFloatBounds) ? zox_getv(setting, SettingFloatBounds) : (float2) { 0, 1 };
             const float value = (bounds.x + bounds.y) * 0.5f;
-            changed += set_app_setting_float(world, main_app, name, value);
+            changed += set_setting_float(world, get_settings(world), name, value);
         }
     }
     return changed;
@@ -341,7 +341,7 @@ static int zox_tst_settings_restart_change_all(ecs* world) {
 byte zox_tst_settings_restart_ready(ecs* world) {
     static int frames;
     zox_tst_progress(++frames);
-    if (!zox_tst_settings_ready_app(world) || zox_getv(main_app, LoadSettings) != zox_load_settings_end) {
+    if (!zox_tst_settings_ready_app(world) || zox_getv(get_settings(world), LoadSettings) != zox_load_settings_end) {
         return 0;
     }
     if (!zox_tst_restart_second) {
@@ -350,8 +350,8 @@ byte zox_tst_settings_restart_ready(ecs* world) {
             return 0;
         }
         const int changed = zox_tst_settings_restart_change_all(world);
-        set_app_setting_float(world, main_app, "Music", 0.25f);
-        set_app_setting_float(world, main_app, "Fog", 0.35f);
+        set_setting_float(world, get_settings(world), "Music", 0.25f);
+        set_setting_float(world, get_settings(world), "Fog", 0.35f);
         zox_log("[tst] settings_restart changed [%i] settings before closing", changed);
         if (!zox_tst_settings_saved()) {
             return 0;

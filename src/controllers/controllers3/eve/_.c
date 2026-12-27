@@ -22,7 +22,7 @@ static void auto_jump_settings_event(iter* it) {
 
 void zox_events_controllers(ecs* world) {
     zox_on_add(player_state_controllers_event, [in] players.PlayerState, [none] players.Player, [none] core.Dirty);
-    zox_on_add(auto_jump_settings_event, [none] apps.App, [none] core.Initialize);
+    zox_on_add(auto_jump_settings_event, [none] settings.Settings, [none] core.Initialize);
     zox_on_add(
         auto_jump_settings_on_dirty,
         [in] core.ZoxName,

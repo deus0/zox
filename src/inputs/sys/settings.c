@@ -1,13 +1,13 @@
 // Inputs: a gamepad's vibration, the touch screen's right joystick (a headset has neither: its own, xr_settings)
-void inputs_settings(ecs* world, entity app) {
+void inputs_settings(ecs* world, entity settings) {
 #ifndef zox_xr
-    setting_tags(world, spawn_setting_byte(world, app, "Vibration", gamepad_vibration), zox_id(SettingTabInputs),
+    setting_tags(world, spawn_setting_byte(world, settings, "Vibration", gamepad_vibration), zox_id(SettingTabInputs),
         zox_id(SettingVibration));
-    setting_tags(world, spawn_setting_byte(world, app, "Right Touch Joystick", touch_look_joystick),
+    setting_tags(world, spawn_setting_byte(world, settings, "Right Touch Joystick", touch_look_joystick),
         zox_id(SettingTabInputs), zox_id(SettingTouchLookJoystick));
 #else
     (void) world;
-    (void) app;
+    (void) settings;
 #endif
 }
 

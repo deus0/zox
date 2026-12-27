@@ -17,7 +17,7 @@ static entity zox_tst_xr_terminal_keyboard(ecs* world) {
 }
 
 static entity zox_tst_xr_terminal_setting(ecs* world) {
-    return zox_get_child_by_id(world, main_app, zox_id(SettingFaceView));
+    return find_setting(world, zox_id(SettingFaceView));
 }
 
 byte zox_tst_xr_terminal_ready(ecs* world) {

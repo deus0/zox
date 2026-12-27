@@ -1,12 +1,12 @@
 // the "Auto Jump" setting, on by default when a touchscreen is found; "Physics Turn" (player_physics_turn), on
-void auto_jump_settings(ecs* world, entity app) {
+void auto_jump_settings(ecs* world, entity settings) {
 #ifdef zox_sdl
     auto_jump = sdl_get_touch_device_count() > 0;
 #else
     auto_jump = 0;
 #endif
-    setting_tags(world, spawn_setting_byte(world, app, "Auto Jump", auto_jump), zox_id(SettingTabGame), zox_id(SettingAutoJump));
-    setting_tags(world, spawn_setting_byte(world, app, "Physics Turn", player_physics_turn), zox_id(SettingTabGame), zox_id(SettingPhysicsTurn));
+    setting_tags(world, spawn_setting_byte(world, settings, "Auto Jump", auto_jump), zox_id(SettingTabGame), zox_id(SettingAutoJump));
+    setting_tags(world, spawn_setting_byte(world, settings, "Physics Turn", player_physics_turn), zox_id(SettingTabGame), zox_id(SettingPhysicsTurn));
 }
 
 void auto_jump_settings_on_dirty(iter* it) {

@@ -20,7 +20,7 @@ static inline float xr_body_scale(ecs* world, entity character) {
     return default_vox_scale;
 }
 
-// its settings, spawned on the app (App Initialize): a headset's build only (zox_xr), regular builds and the
+// its settings, spawned under the settings entity (Settings Initialize): a headset's build only (zox_xr), regular builds and the
 //  simulator keep the defaults
 //  - Inputs: "Stick Select", the right hand's stick selection (the rays' fallback, L3 R3 toggle it too)
 void xr_settings(ecs* world, entity e) {
@@ -56,7 +56,7 @@ static void xr_settings_event(iter* it) {
 }
 
 void xr_settings_events(ecs* world) {
-    zox_on_add(xr_settings_event, [none] apps.App, [none] core.Initialize);
+    zox_on_add(xr_settings_event, [none] settings.Settings, [none] core.Initialize);
     zox_on_add(
         xr_settings_on_dirty,
         [in] core.ZoxName,
@@ -66,6 +66,6 @@ void xr_settings_events(ecs* world) {
 }
 
 void zox_systems_xr_scale(ecs* world) {
-    // its settings: spawned on the app, applied when one changes (needs prefab_app)
+    // its settings: spawned under the settings entity, applied when one changes
     xr_settings_events(world);
 }

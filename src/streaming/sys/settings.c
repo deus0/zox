@@ -1,4 +1,4 @@
-// its settings, spawned on the app (App Initialize)
+// its settings, spawned under the settings entity (Settings Initialize)
 void streaming_settings(ecs* world, entity e) {
     zox_add(setting_tags(world, spawn_setting_byte_slider(world, e, "Near RD", terrain_lod_near, (byte2) { terrain_lod_near_min, terrain_lod_near_max }), zox_id(SettingTabWorld), zox_id(SettingNearRD)), SettingOnRelease);
     zox_add(setting_tags(world, spawn_setting_byte_slider(world, e, "Far RD", terrain_lod_far, (byte2) { terrain_lod_far_min, terrain_lod_far_max }), zox_id(SettingTabWorld), zox_id(SettingFarRD)), SettingOnRelease);
@@ -66,7 +66,7 @@ static void streaming_settings_event(iter* it) {
 }
 
 void streaming_settings_events(ecs* world) {
-    zox_on_add(streaming_settings_event, [none] apps.App, [none] core.Initialize);
+    zox_on_add(streaming_settings_event, [none] settings.Settings, [none] core.Initialize);
     zox_on_add(
         streaming_settings_on_dirty,
         [in] core.ZoxName,

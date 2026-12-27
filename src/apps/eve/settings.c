@@ -1,13 +1,7 @@
-/*void zox_settings_apps(ecs* world, entity app) {
-    zox_add(spawn_setting_byte(world, app, "Fullscreen", fullscreen), SettingTabVideo);
-    zox_add(spawn_setting_byte(world, app, "VSync", vsync), SettingTabVideo);
-}*/
-
 void zox_settings_apps(iter* it) {
     zox_sys_world();
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        spawn_toggle_setting_arg(world, e);
         setting_tags(world, spawn_setting_byte(world, e, "Fullscreen", fullscreen), zox_id(SettingTabVideo), zox_id(SettingFullscreen));
         setting_tags(world, spawn_setting_byte(world, e, "VSync", vsync), zox_id(SettingTabVideo), zox_id(SettingVsync));
     }
@@ -34,14 +28,8 @@ void zox_settings_dirty_apps(iter* it) {
                     fullscreen = 1;
                     fullscreen_override = 0;
                 }
-                entity app = zox_get_parent(world, e);
-                if (zox_valid(app)) {
-                    zox_set_app_fullscreen(
-                        world,
-                        app,
-                        fullscreen);
-                } else {
-                    zox_loge("App parent not found");
+                if (zox_valid(main_app)) {
+                    zox_set_app_fullscreen(world, main_app, fullscreen);
                 }
             } else if (zox_has(e, SettingVsync)) {
                 vsync = value;

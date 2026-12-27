@@ -253,7 +253,7 @@ static void control_setting(ecs* world, char* rest) {
         return;
     }
     *space = 0;
-    control_reply(set_app_setting_byte(world, main_app, rest, (byte) atoi(space + 1)) ? "set" : "no such setting");
+    control_reply(set_setting_byte(world, get_settings(world), rest, (byte) atoi(space + 1)) ? "set" : "no such setting");
 }
 
 #if defined(zox_reload) && defined(zox_tests)

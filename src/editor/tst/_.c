@@ -186,6 +186,7 @@ byte zox_tst_editor_ready(ecs* world) {
             }
             zox_tst_text_verify(world, debug_label, "debug label");
             zox_tst_check(zox_tst_menu(world, canvas, zox_id(FPSDisplay)), "fps display didn't open");
+            zox_tst_check(!get_settings(world) || zox_getv(find_setting(world, zox_id(SettingFPSDisplay)), SettingByte), "its setting is still off");
             zox_tst_check(debug_label, "debug label didn't open");
             zox_tst_editor_key(world, player, zox_key_z);
             canvas_toggle_ui(world, canvas, debug_label, spawn_game_debug_label);

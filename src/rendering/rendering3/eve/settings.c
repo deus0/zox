@@ -1,5 +1,5 @@
-void app_initialize_rendering3(ecs* world, entity app) {
-    setting_tags(world, spawn_setting_byte(world, app, "Grass Animation", zox_grass_animation), zox_id(SettingTabVideo), zox_id(SettingGrassAnimation));
+void rendering3_settings_spawn(ecs* world, entity settings) {
+    setting_tags(world, spawn_setting_byte(world, settings, "Grass Animation", zox_grass_animation), zox_id(SettingTabVideo), zox_id(SettingGrassAnimation));
 }
 
 void rendering3_settings_observer_callback(iter* it) {

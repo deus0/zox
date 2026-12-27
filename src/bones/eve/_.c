@@ -14,7 +14,7 @@ void zox_events_bones(ecs* world) {
     zox_on_add(on_body_near, [none] physics.SimulationNear, [none] bones.SkeletonOwner);
     zox_observer(on_body_far, EcsOnRemove, [none] physics.SimulationNear, [none] bones.SkeletonOwner);
     zox_on_add(on_body_died, [none] core.Dead, [none] bones.SkeletonOwner);
-    zox_on_add(zox_settings_bones_event, [none] apps.App, [none] core.Initialize);
+    zox_on_add(zox_settings_bones_event, [none] settings.Settings, [none] core.Initialize);
     zox_on_add(
         zox_settings_dirty_bones,
         [in] core.ZoxName,

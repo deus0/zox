@@ -4,7 +4,7 @@
 void zox_apps_events(ecs* world) {
     zox_on_add(
         zox_settings_apps,
-        [none] apps.App,
+        [none] settings.Settings,
         [none] core.Initialize,
     );
     zox_on_add(

@@ -1,4 +1,4 @@
-// its settings, spawned on the app (App Initialize)
+// its settings, spawned under the settings entity (Settings Initialize)
 void rendering_settings(ecs* world, entity e) {
     setting_tags(world, spawn_setting_float(world, e, "Fog", fog_density / fog_settings_mul,
         fog_setting_bounds), zox_id(SettingTabVideo), zox_id(SettingFog));
@@ -55,7 +55,7 @@ static void rendering_settings_event(iter* it) {
 }
 
 void rendering_settings_events(ecs* world) {
-    zox_on_add(rendering_settings_event, [none] apps.App, [none] core.Initialize);
+    zox_on_add(rendering_settings_event, [none] settings.Settings, [none] core.Initialize);
     zox_on_add(
         rendering_settings_on_dirty,
         [in] core.ZoxName,

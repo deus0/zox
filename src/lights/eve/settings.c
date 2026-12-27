@@ -1,8 +1,8 @@
-void app_initialize_lights(ecs* world, entity app) {
-    setting_tags(world, spawn_setting_byte(world, app, "Ambient Occlusion", zox_ambient_occlusion), zox_id(SettingTabVideo), zox_id(SettingAO));
-    setting_tags(world, spawn_setting_byte(world, app, "Lighting", zox_lighting), zox_id(SettingTabVideo), zox_id(SettingLighting));
+void lights_settings_spawn(ecs* world, entity settings) {
+    setting_tags(world, spawn_setting_byte(world, settings, "Ambient Occlusion", zox_ambient_occlusion), zox_id(SettingTabVideo), zox_id(SettingAO));
+    setting_tags(world, spawn_setting_byte(world, settings, "Lighting", zox_lighting), zox_id(SettingTabVideo), zox_id(SettingLighting));
 #ifdef zox_debug_settings
-    setting_tags(world, spawn_setting_byte(world, app, "Smooth Lights", zox_smooth_lighting), zox_id(SettingTabVideo), zox_id(SettingSmoothLighting));
+    setting_tags(world, spawn_setting_byte(world, settings, "Smooth Lights", zox_smooth_lighting), zox_id(SettingTabVideo), zox_id(SettingSmoothLighting));
 #endif
 }
 

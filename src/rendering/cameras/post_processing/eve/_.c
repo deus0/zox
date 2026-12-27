@@ -1,10 +1,10 @@
-// its settings, spawned on the app (App Initialize), applied when one changes (an observer on Dirty)
+// its settings, spawned under the settings entity (Settings Initialize), applied when one changes (an observer on Dirty)
 //  - one toggle, Post Processing, its effects under it (SettingGroupLink: the options menu shows them while it's on)
-void app_initialize_post_processing(ecs* world, entity app) {
-    const entity post_processing = spawn_setting_byte(world, app, "Post Processing", !zox_disable_post_processing);
+void post_processing_settings_spawn(ecs* world, entity settings) {
+    const entity post_processing = spawn_setting_byte(world, settings, "Post Processing", !zox_disable_post_processing);
     setting_tags(world, post_processing, zox_id(SettingTabVideo), zox_id(SettingPostProcessing));
-    apply_post_processing_setting(world, app, !zox_disable_post_processing);    // xr: its eyes' pass on or off
-    const entity outlines = spawn_setting_byte(world, app, "Camera Outlines", zox_camera_outlines);
+    apply_post_processing_setting(world, main_app, !zox_disable_post_processing);    // xr: its eyes' pass on or off
+    const entity outlines = spawn_setting_byte(world, settings, "Camera Outlines", zox_camera_outlines);
     setting_tags(world, outlines, zox_id(SettingTabVideo), zox_id(SettingCameraOutlines));
     zox_set_link(world, outlines, SettingGroupLink, post_processing);
     // xr: each eye drawn into a target of its own while one's on (xr/fun/eye_target.c)
@@ -12,26 +12,26 @@ void app_initialize_post_processing(ecs* world, entity app) {
         zox_add(outlines, SettingUnsupported);
     }
     // doc/plans/hdr.md: 0 clamp, 1 soft, 2 filmic, for a float target's colours past 1
-    const entity tonemap = spawn_setting_byte_slider(world, app, "Tonemap", zox_tonemap, (byte2) { 0, 2 });
+    const entity tonemap = spawn_setting_byte_slider(world, settings, "Tonemap", zox_tonemap, (byte2) { 0, 2 });
     setting_tags(world, tonemap, zox_id(SettingTabVideo), zox_id(SettingTonemap));
     zox_set_link(world, tonemap, SettingGroupLink, post_processing);
     if (!zox_gpu_hdr_supported()) {
         zox_add(tonemap, SettingUnsupported);
     }
-    const entity bloom = spawn_setting_byte(world, app, "Bloom", zox_bloom);
+    const entity bloom = spawn_setting_byte(world, settings, "Bloom", zox_bloom);
     setting_tags(world, bloom, zox_id(SettingTabVideo), zox_id(SettingBloom));
     zox_set_link(world, bloom, SettingGroupLink, post_processing);
     if (!zox_gpu_hdr_supported() || !zox_gpu_bloom_supported()) {
         zox_add(bloom, SettingUnsupported);
     }
-    const entity noise = spawn_setting_float(world, app, "Noise", zox_noise_strength, (float2) { 0, 1 });
+    const entity noise = spawn_setting_float(world, settings, "Noise", zox_noise_strength, (float2) { 0, 1 });
     setting_tags(world, noise, zox_id(SettingTabVideo), zox_id(SettingNoise));
     zox_set_link(world, noise, SettingGroupLink, post_processing);
     // the screen itself in hdr (fun/output.c): vulkan with an hdr screen; off on others shows the same. In xr (no
     //  screen, a headset's images sdr) the eyes' colours kept past white in half floats (zox_xr_hdr)
     const byte hdr_supported = zox_xr_active ? zox_gpu_hdr_supported() : zox_gpu_hdr_output_supported();
     zox_logv("[hdr] output supported [%i]", hdr_supported);
-    const entity hdr = spawn_setting_byte(world, app, "HDR", zox_hdr_output_asked != zox_hdr_output_off);
+    const entity hdr = spawn_setting_byte(world, settings, "HDR", zox_hdr_output_asked != zox_hdr_output_off);
     zox_xr_hdr = zox_xr_active && hdr_supported && zox_hdr_output_asked != zox_hdr_output_off;
     setting_tags(world, hdr, zox_id(SettingTabVideo), zox_id(SettingHdr));
     zox_set_link(world, hdr, SettingGroupLink, post_processing);
@@ -42,14 +42,14 @@ void app_initialize_post_processing(ecs* world, entity app) {
             zox_gpu_set_hdr_output(zox_hdr_output_off);
         }
     }
-    const entity vignette = spawn_setting_byte(world, app, "Vignette", zox_vignette);
+    const entity vignette = spawn_setting_byte(world, settings, "Vignette", zox_vignette);
     setting_tags(world, vignette, zox_id(SettingTabVideo), zox_id(SettingVignette));
     zox_set_link(world, vignette, SettingGroupLink, post_processing);
-    const entity grading = spawn_setting_byte(world, app, "Colour Grading", zox_color_grading);
+    const entity grading = spawn_setting_byte(world, settings, "Colour Grading", zox_color_grading);
     setting_tags(world, grading, zox_id(SettingTabVideo), zox_id(SettingColorGrading));
     zox_set_link(world, grading, SettingGroupLink, post_processing);
     // xr: its eyes have no render texture's pass (the 3D uis are in theirs, xr/fun/eye_target.c)
-    const entity pixelation = spawn_setting_byte(world, app, "Pixelation", zox_pixelation);
+    const entity pixelation = spawn_setting_byte(world, settings, "Pixelation", zox_pixelation);
     setting_tags(world, pixelation, zox_id(SettingTabVideo), zox_id(SettingPixelation));
     zox_set_link(world, pixelation, SettingGroupLink, post_processing);
     if (zox_xr_active) {
@@ -72,7 +72,7 @@ void post_processing_settings_on_dirty(iter* it) {
         }
         const byte value = zox_getv(e, SettingByte);
         if (zox_has(e, SettingPostProcessing)) {
-            apply_post_processing_setting(world, zox_get_parent(world, e), value);
+            apply_post_processing_setting(world, main_app, value);
         } else if (zox_has(e, SettingCameraOutlines)) {
             zox_camera_outlines = value;
         } else if (zox_has(e, SettingTonemap)) {
@@ -116,10 +116,10 @@ static void camera_pixelation_event(iter* it) {
     }
 }
 
-static void app_initialize_post_processing_event(iter* it) {
+static void post_processing_settings_event(iter* it) {
     zox_sys_world();
     for (int i = 0; i < it->count; i++) {
-        app_initialize_post_processing(world, it->entities[i]);
+        post_processing_settings_spawn(world, it->entities[i]);
     }
 }
 
@@ -135,7 +135,7 @@ static void post_processing_viewport_camera_event(iter* it) {
 }
 
 void zox_events_post_processing(ecs* world) {
-    zox_on_add(app_initialize_post_processing_event, [none] apps.App, [none] core.Initialize);
+    zox_on_add(post_processing_settings_event, [none] settings.Settings, [none] core.Initialize);
     zox_on_add(camera_grading_event, [none] post_processing.CameraGrading);
     zox_on_add(camera_pixelation_event, [none] post_processing.CameraPixelRows);
     zox_on_add(post_processing_viewport_camera_event, [none] (cameras.ViewportCamera, *));

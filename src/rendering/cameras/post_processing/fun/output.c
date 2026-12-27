@@ -90,7 +90,7 @@ byte zox_hdr_output_was = zox_hdr_output_off;
 // the HDR setting greyed while its screen isn't in hdr (zox_gpu_hdr_output_supported), as the window moves screens or
 //  hdr's turned on or off: off while greyed, its value back when it isn't (reopen options to see it change)
 static inline void hdr_output_sync_setting(ecs* world) {
-    const entity setting = zox_valid(main_app) ? zox_get_child_by_id(world, main_app, zox_id(SettingHdr)) : 0;
+    const entity setting = find_setting(world, zox_id(SettingHdr));
     // xr: the eyes' half floats, no screen (eve/_.c, zox_xr_hdr)
     if (!zox_valid(setting) || zox_hdr_output_asked == zox_hdr_output_canvas || zox_xr_active) {
         return;

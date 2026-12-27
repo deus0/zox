@@ -5,13 +5,13 @@ static inline float2 ui_scale_bounds(float fits) {
     return (float2) { fits / 2, fits };
 }
 
-// its settings, spawned on the app (App Initialize)
-void ui_settings(ecs* world, entity app) {
-    const float fits = calculate_ui_scale(zox_getv(app, WindowSize));
+// its settings, spawned under the settings entity (Settings Initialize)
+void ui_settings(ecs* world, entity settings) {
+    const float fits = calculate_ui_scale(zox_valid(main_app) ? zox_getv(main_app, WindowSize) : int2_zero);
     if (!zox_settings_is_from_args("UI Scale")) {
         ui_scale = fits;
     }
-    const entity e = spawn_setting_float(world, app, "UI Scale", ui_scale, ui_scale_bounds(fits));
+    const entity e = spawn_setting_float(world, settings, "UI Scale", ui_scale, ui_scale_bounds(fits));
     zox_setv(e, SettingDefault, fits);
     setting_tags(world, e, zox_id(SettingTabVideo), zox_id(SettingUIScale));
     zox_add(e, SettingOnRelease);
@@ -25,7 +25,7 @@ void ui_scale_window_event(iter* it) {
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(WindowSize, window);
-        const entity setting = zox_get_child_by_id(world, e, zox_id(SettingUIScale));
+        const entity setting = find_setting(world, zox_id(SettingUIScale));
         if (!zox_valid(setting) || !window->value.x || !window->value.y) {
             continue;
         }
@@ -69,7 +69,7 @@ static void ui_settings_event(iter* it) {
 }
 
 void ui_settings_events(ecs* world) {
-    zox_on_add(ui_settings_event, [none] apps.App, [none] core.Initialize);
+    zox_on_add(ui_settings_event, [none] settings.Settings, [none] core.Initialize);
     zox_on_add(ui_scale_window_event, [in] apps.WindowSize, [none] apps.App, [none] apps.WindowSizeDirty);
     zox_on_add(
         ui_settings_on_dirty,

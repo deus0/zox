@@ -217,7 +217,7 @@ byte zox_tst_end_game_ready(ecs* world) {
                 return 0;
             }
             if (zox_tst_end_game_round == 0) {
-                set_app_setting_byte(world, main_app, "Unique Blocks", 0);   // the menu's vines growing one by one, minutes in software
+                set_setting_byte(world, get_settings(world), "Unique Blocks", 0);   // the menu's vines growing one by one, minutes in software
                 zox_tst_end_game_count(world, canvas, "before");
             }
             if (!zox_tst_menus_click(world, player, main_menu, &button_event_new_game, "new game")) {

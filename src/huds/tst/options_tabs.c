@@ -150,12 +150,12 @@ static void zox_tst_otabs_flip(ecs* world, entity menu) {
 //  saved values an older game allowed; the menu shows them in bounds, it crashed on them (release)
 byte zox_tst_otabs_mismatched = 0;
 int zox_tst_otabs_out = 0;
-static void zox_tst_otabs_mismatch(ecs* world, entity app) {
+static void zox_tst_otabs_mismatch(ecs* world, entity app_settings) {
     zox_tst_otabs_mismatched = 1;
     // gathered first: setting one can make a table (a setting's first Dirty), which ends an iteration over them
     entity settings[256];
     int count = 0;
-    iter it = zox_children(world, app);
+    iter it = zox_children(world, app_settings);
     while (zox_children_next(it)) {
         for (int i = 0; i < it.count && count < 256; i++) {
             settings[count++] = it.entities[i];
@@ -169,10 +169,10 @@ static void zox_tst_otabs_mismatch(ecs* world, entity app) {
         const char* name = zox_get(e, ZoxName)->value;
         // not those the window or the world would act on badly (a resolution of 255, a scale of 1e6)
         if (zox_has(e, SettingByteSlider)) {
-            set_app_setting_byte(world, app, name, 255);
+            set_setting_byte(world, app_settings, name, 255);
             zox_tst_otabs_out++;
         } else if (zox_has(e, SettingFloat)) {
-            set_app_setting_float(world, app, name, 1000);    // its most: a ui scale of 4
+            set_setting_float(world, app_settings, name, 1000);    // its most: a ui scale of 4
             zox_tst_otabs_out++;
         }
     }
@@ -180,9 +180,9 @@ static void zox_tst_otabs_mismatch(ecs* world, entity app) {
 }
 
 // every setting in its bounds
-static int zox_tst_otabs_out_of_bounds(ecs* world, entity app) {
+static int zox_tst_otabs_out_of_bounds(ecs* world, entity app_settings) {
     int out = 0;
-    iter it = zox_children(world, app);
+    iter it = zox_children(world, app_settings);
     while (zox_children_next(it)) {
         for (int i = 0; i < it.count; i++) {
             const entity e = it.entities[i];
@@ -207,9 +207,9 @@ static int zox_tst_otabs_out_of_bounds(ecs* world, entity app) {
 }
 
 // settings not at their default (SettingDefault)
-static int zox_tst_otabs_changed(ecs* world, entity app) {
+static int zox_tst_otabs_changed(ecs* world, entity app_settings) {
     int changed = 0;
-    iter it = zox_children(world, app);
+    iter it = zox_children(world, app_settings);
     while (zox_children_next(it)) {
         for (int i = 0; i < it.count; i++) {
             const entity e = it.entities[i];
@@ -345,7 +345,7 @@ byte zox_tst_options_tabs_ready(ecs* world) {
     const entity main_menu = zox_tst_menu(world, canvas, zox_id(MenuMain));
     const entity options = zox_tst_menu(world, canvas, zox_id(MenuOptions));
     if (zox_tst_otabs_stage == 1 && !zox_tst_otabs_mismatched) {
-        zox_tst_otabs_mismatch(world, zox_get_parent(world, zox_get_parent(world, player)));
+        zox_tst_otabs_mismatch(world, get_settings(world));
     }
     if (zox_tst_otabs_stage == 0) {
         zox_tst_waiting = "a mouse click to open the main menu";
@@ -441,7 +441,7 @@ byte zox_tst_options_tabs_ready(ecs* world) {
             return 0;
         }
         zox_tst_check(options != zox_tst_otabs_window, "Reset didn't reopen the options menu");
-        zox_tst_check(!zox_tst_otabs_changed(world, zox_get_parent(world, zox_get_parent(world, player))),
+        zox_tst_check(!zox_tst_otabs_changed(world, get_settings(world)),
             "settings not at their default after Reset");
         return 1;
     }

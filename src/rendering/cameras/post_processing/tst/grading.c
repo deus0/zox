@@ -1,14 +1,14 @@
 // tst: grading_setting, the Colour Grading setting puts its tag on cameras with a grade and takes it off
-//  - the app's settings (a bare app with post processing's in a module build), a camera with its own values, whole in
+//  - the settings (a bare entity with post processing's in a module build), a camera with its own values, whole in
 //    one frame
 //  - on: that camera, one spawned after and one given its grade after are graded; off: none are, their values kept
 //  - a camera spawning in the same merge as the setting changes is graded (a launch with --grading: it wasn't)
 //  - a camera without a grade is left alone; one given post processing as the game runs has a grade too
 //  - run: bash bsh/tst.sh grading_setting
 static byte zox_tst_grading_setting_ready(ecs* world) {
-    zox_tst_waiting = "the app's settings";
+    zox_tst_waiting = "the settings";
     return zox_valid(prefab_camera3) &&
-        (!zox_valid(main_app) || zox_get_child_by_id(world, main_app, zox_id(SettingColorGrading)));
+        (!get_settings(world) || find_setting(world, zox_id(SettingColorGrading)));
 }
 
 static entity zox_tst_grading_camera(ecs* world) {
@@ -29,18 +29,18 @@ static byte zox_tst_grading_kept(ecs* world, entity camera) {
 
 static void zox_tst_grading_setting_check(ecs* world) {
     const byte was = zox_color_grading;
-    const byte bare = !zox_valid(main_app);
-    const entity app = bare ? zox_new() : main_app;
+    const byte bare = !get_settings(world);
+    const entity settings = bare ? zox_new() : get_settings(world);
     if (bare) {
-        app_initialize_post_processing(world, app);
+        post_processing_settings_spawn(world, settings);
     }
     zox_set_color_grading(world, 0);
-    const entity setting = zox_get_child_by_id(world, app, zox_id(SettingColorGrading));
-    zox_tst_check(zox_valid(setting), "the app has no Colour Grading setting");
+    const entity setting = zox_get_child_by_id(world, settings, zox_id(SettingColorGrading));
+    zox_tst_check(zox_valid(setting), "there's no Colour Grading setting");
     if (!zox_valid(setting)) {
         return;
     }
-    zox_tst_check(zox_get_link(world, setting, SettingGroupLink) == zox_get_child_by_id(world, app, zox_id(SettingPostProcessing)),
+    zox_tst_check(zox_get_link(world, setting, SettingGroupLink) == zox_get_child_by_id(world, settings, zox_id(SettingPostProcessing)),
         "Colour Grading isn't under Post Processing");
     const entity first = zox_tst_grading_camera(world);
     camera_set_grading(world, first, 0.5f, 0.75f, 1.2f, 0.6f, -0.4f);
@@ -89,7 +89,7 @@ static void zox_tst_grading_setting_check(ecs* world) {
         zox_delete(spawned[i]);
     }
     if (bare) {
-        zox_delete(app);
+        zox_delete(settings);
     }
     zox_set_color_grading(world, was);
 }

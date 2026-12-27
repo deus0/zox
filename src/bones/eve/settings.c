@@ -1,13 +1,13 @@
-void zox_settings_bones(ecs* world, entity app) {
-    setting_tags(world, spawn_setting_byte_slider(world, app, "Sim Distance", simulation_distance, (byte2) { 0, 8 }),
+void zox_settings_bones(ecs* world, entity settings) {
+    setting_tags(world, spawn_setting_byte_slider(world, settings, "Sim Distance", simulation_distance, (byte2) { 0, 8 }),
         zox_id(SettingTabWorld), zox_id(SettingSimDistance));
 #ifdef zox_debug_settings
-        setting_tags(world, spawn_setting_byte(world, app, "Disable Bones", disable_bones), zox_id(SettingTabDebug), zox_id(SettingDisableBones));
-        setting_tags(world, spawn_setting_byte(world, app, "Transparent Mesh", transparent_meshes), zox_id(SettingTabDebug), zox_id(SettingTransparentMesh));
-        const entity gizmos = setting_tags(world, spawn_setting_byte(world, app, "Bone Gizmos", render_bones),
+        setting_tags(world, spawn_setting_byte(world, settings, "Disable Bones", disable_bones), zox_id(SettingTabDebug), zox_id(SettingDisableBones));
+        setting_tags(world, spawn_setting_byte(world, settings, "Transparent Mesh", transparent_meshes), zox_id(SettingTabDebug), zox_id(SettingTransparentMesh));
+        const entity gizmos = setting_tags(world, spawn_setting_byte(world, settings, "Bone Gizmos", render_bones),
             zox_id(SettingTabDebug), zox_id(SettingBoneGizmos));
         zox_add(gizmos, SettingGizmo);
-        setting_tags(world, spawn_setting_byte(world, app, "Paint Weights", paint_weights), zox_id(SettingTabDebug), zox_id(SettingPaintWeights));
+        setting_tags(world, spawn_setting_byte(world, settings, "Paint Weights", paint_weights), zox_id(SettingTabDebug), zox_id(SettingPaintWeights));
 #endif
 }
 

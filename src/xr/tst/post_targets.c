@@ -36,10 +36,10 @@ static inline void zox_tst_xpt_path(char* path, int size, int shot) {
 }
 
 static void zox_tst_xpt_set(ecs* world, const zox_tst_xpt_shot* shot) {
-    set_app_setting_byte(world, main_app, "Camera Outlines", shot->outlines);
-    set_app_setting_byte(world, main_app, "Tonemap", shot->tonemap);
-    set_app_setting_byte(world, main_app, "Bloom", shot->bloom);
-    set_app_setting_byte(world, main_app, "HDR", shot->hdr);
+    set_setting_byte(world, get_settings(world), "Camera Outlines", shot->outlines);
+    set_setting_byte(world, get_settings(world), "Tonemap", shot->tonemap);
+    set_setting_byte(world, get_settings(world), "Bloom", shot->bloom);
+    set_setting_byte(world, get_settings(world), "HDR", shot->hdr);
 }
 
 // the view up in an empty void (the roam takes its head there), looking level
@@ -155,7 +155,7 @@ void zox_tst_xr_post_targets_check(ecs* world) {
     const char* names[4] = { "Camera Outlines", "Tonemap", "Bloom", "HDR" };
     const entity tags[4] = { zox_id(SettingCameraOutlines), zox_id(SettingTonemap), zox_id(SettingBloom), zox_id(SettingHdr) };
     for (byte i = 0; i < 4; i++) {
-        const entity setting = zox_get_child_by_id(world, main_app, tags[i]);
+        const entity setting = find_setting(world, tags[i]);
         zox_tst_check(zox_valid(setting) && !zox_has(setting, SettingUnsupported), "[%s] is missing or greyed in VR", names[i]);
     }
     for (int i = 0; i < zox_tst_xpt_shots; i++) {

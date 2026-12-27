@@ -2,7 +2,7 @@
 
 The characters that live in the terrain: a region's npc density comes from its towns, and each terrain chunk spawns its
 npcs while its spawn zone is active. Kept ones (a pal, `NpcKept`) survive streaming, ghosts float over the ground, and
-the module's settings (spawn rate, range, no npcs) are spawned on the app. Folders: com (components), sys (systems),
+the module's settings (spawn rate, range, no npcs) are spawned under the settings entity. Folders: com (components), sys (systems),
 fun (functions), set (its key and limits), pre (prefabs), dbg, tst.
 
 ## Components
@@ -120,7 +120,7 @@ In `src/npcs/tst`, registered in `tst/_.c` and the test files.
 - `npcs_after_load_world` — the same ready and check as `npcs_after_load`, a longer timeout
 - `npc_far_hidden` — NPCs past the near distance hide instead of drawing at lod 0, and show again when near
 - `settings_apply` — a setting changed reaches its module and is saved: each module's settings observer
-- `settings_spawn` — every module's settings are on the app, each once (spawned by App Initialize observers)
+- `settings_spawn` — every module's settings are under the settings entity, each once (spawned by its Initialize observers)
 - `settings_drag` — one changed every frame (a slider dragged) reaches the game each frame, not only the first
 - `settings_load` — a settings file loaded (LoadSettings run) sets the game's values, its bad lines skipped
 - `settings_persist` — a file loads at boot, exact values save, then load again after the game's values change
