@@ -8,6 +8,11 @@ Code to restructure, cleanup and optimizations. New features are in [next.md](ne
 - [By module](#by-module): [Sounds and Music](#sounds-and-music), [Terrain and Chunks](#terrain-and-chunks), [Generation, Biomes and Regions](#generation-biomes-and-regions), [Blocks](#blocks), [Models and Vox](#models-and-vox), [Characters and Npcs](#characters-and-npcs), [Bodies and Animations](#bodies-and-animations), [Combat, Skills and Stats](#combat-skills-and-stats), [Items and Placing](#items-and-placing), [Quests and Dialogue](#quests-and-dialogue), [UI and Huds](#ui-and-huds), [Map](#map), [Rendering, Lights and Cameras](#rendering-lights-and-cameras), [Gizmos, Debug and Tools](#gizmos-debug-and-tools), [Editor](#editor), [Saves, Realms and Game States](#saves-realms-and-game-states), [XR](#xr), [Module tests](modularity.md#module-tests), [Tests](#tests)
 - [Optimizations](#optimizations)
 
+## Systems that fetch by their query
+
+- 1293 places where a system reaches into another entity (2026-12-27, `bash bsh/lint/style.sh --list reach`), the most in the
+  controllers, ui widgets, voxel terrain, networking and maps. Audited a module at a time, the worst taken first
+
 ## Priority
 
 Audited against live code 2026-12-21 (the items from the old Larger refactors and Engine lists, the rest of this doc

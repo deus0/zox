@@ -1,4 +1,4 @@
-// Five rules read from the source (doc/engine/architecture.md), each problem counted per file against a baseline
+// Six rules read from the source (doc/engine/architecture.md), each problem counted per file against a baseline
 //  - ecs: a raw ecs_ name outside the flecs layer (src/_), zox_ wrappers are for that
 //  - globals: a variable outside a function, or a static one inside it. State is in ECS. Not counted: tests, const tables,
 //    module settings (set/) and prefabs (prefab_*)
@@ -6,14 +6,17 @@
 //    takes another cell's (check_shader_text)
 //  - setm: a value set through zox_getm(e, T)->value = v, that is zox_setm(e, T, v)
 //  - waits: a test waiting for seconds or frames (t < 2, zox_current_time - start < 1.5, frames < 60), it waits for the thing itself
+//  - reach: a system or observer reading or writing a component of an entity that isn't its own row (zox_getv(parent, T)): its data comes
+//    by its query (doc/engine/architecture.md#a-system-fetches-its-data-by-its-query). Not counted: prefabs, materials, what a helper reaches
+//  - style <baseline> --list <rule> [word]: every place of a rule, in paths with word (src/chunks)
 //  - style <baseline> [--save] < files, a path a line (they are too many for a windows command line): fails for a file over its count, --save writes today's counts
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-typedef enum { check_ecs, check_globals, check_shaders, check_setm, check_waits, checks_count } Check;
-static const char* const check_names[checks_count] = { "ecs", "globals", "shaders", "setm", "waits" };
+typedef enum { check_ecs, check_globals, check_shaders, check_setm, check_waits, check_reach, checks_count } Check;
+static const char* const check_names[checks_count] = { "ecs", "globals", "shaders", "setm", "waits", "reach" };
 
 typedef struct {
     const char* path;
@@ -250,6 +253,37 @@ static void check_test_waits(File* file, const char* text) {
     }
 }
 
+// what a call's first argument is: the row's own entity (e, it->entities[i]) or a shared asset, else another entity
+static int is_own_row(const char* name, int length) {
+    static const char* const shared[] = { "prefab_", "material_", "it->entities[" };
+    for (size_t i = 0; i < sizeof(shared) / sizeof(shared[0]); i++) {
+        if (!strncmp(name, shared[i], strlen(shared[i]))) return 1;
+    }
+    return length == 1 && *name == 'e';
+}
+
+static void check_reaches(File* file, const char* text) {
+    static const char* const calls[] = { "zox_getv(", "zox_get(", "zox_getm(", "zox_setm(", "zox_setv(", "zox_set(" };
+    int line = 1, depth = 0, in_system = 0;
+    for (const char* c = text; *c; c++) {
+        line += *c == '\n';
+        depth += (*c == '{') - (*c == '}');
+        if (!depth && !strncmp(c, "(iter*", 6)) in_system = 1;
+        else if (!depth && *c == '}') in_system = 0;
+        if (!depth || !in_system || (c != text && is_word(c[-1]))) continue;
+        for (size_t i = 0; i < sizeof(calls) / sizeof(calls[0]); i++) {
+            const size_t length = strlen(calls[i]);
+            if (strncmp(c, calls[i], length)) continue;
+            const char* name = c + length;
+            const char* end = strchr(name, ',');
+            if (end && !is_own_row(name, (int) (end - name))) {
+                const char* close = strchr(end, ')');
+                problem(file, check_reach, line, c, (int) ((close ? close + 1 : end) - c));
+            }
+        }
+    }
+}
+
 static char* read_text(const char* path) {
     FILE* in = fopen(path, "rb");
     if (!in) return NULL;
@@ -267,8 +301,9 @@ static int read_file(File* file) {
     memset(file->counts, 0, sizeof(file->counts));
     for (int i = 0; i < checks_count; i++) {
         const int in_tests = strstr(file->path, "/tst/") != NULL;
-        if (i == check_waits ? !in_tests : i == check_ecs || i == check_setm ? !strncmp(file->path, "src/_/", 6) :
+        if (i == check_waits ? !in_tests : i == check_ecs || i == check_setm || i == check_reach ? !strncmp(file->path, "src/_/", 6) :
             in_tests || strstr(file->path, "/set/")) continue;
+        if (i == check_reach && (in_tests || strstr(file->path, "/dbg/"))) continue;
         char* text = read_text(file->path);
         if (!text) return 0;
         if (i != check_shaders) blank(text, i == check_globals);    // a shader is its strings
@@ -276,6 +311,7 @@ static int read_file(File* file) {
         else if (i == check_globals) check_variables(file, text);
         else if (i == check_setm) check_setm_calls(file, text);
         else if (i == check_waits) check_test_waits(file, text);
+        else if (i == check_reach) check_reaches(file, text);
         else check_shader_text(file, text);
         free(text);
     }
@@ -313,12 +349,25 @@ static char** read_paths(int* count) {
 int main(int argc, char** argv) {
     if (argc < 2) return 2;
     const int save = argc > 2 && !strcmp(argv[2], "--save");
+    const char* const list = argc > 3 && !strcmp(argv[2], "--list") ? argv[3] : NULL;
     int files_count;
     char** files = read_paths(&files_count);
     if (!files_count) {
         fprintf(stderr, "no files to check\n");
         return 2;
     }
+    for (int i = 0; list && i < files_count; i++) {
+        File file = { .path = files[i], .print = -1 };
+        for (int check = 0; check < checks_count; check++) {
+            if (!strcmp(check_names[check], list)) file.print = check;
+        }
+        if (file.print < 0) {
+            fprintf(stderr, "no rule [%s]\n", list);
+            return 2;
+        }
+        if (argc < 5 || strstr(files[i], argv[4])) read_file(&file);
+    }
+    if (list) return 0;
     FILE* out = save ? fopen(argv[1], "w") : NULL;
     int totals[checks_count] = { 0 }, over = 0, under = 0;
     for (int check = 0; check < checks_count; check++) {
@@ -346,7 +395,7 @@ int main(int argc, char** argv) {
     for (int i = 0; i < files_count; i++) free(files[i]);
     free(files);
     if (under) printf("[%d] files have fewer than their baseline: bash bsh/lint/style.sh --save\n", under);
-    printf("[tst] [lint_style] %s [%d] raw ecs names, [%d] globals, [%d] shader faults, [%d] values set by getm, [%d] timed waits, [%d] files over their baseline\n",
-        over ? "FAILED" : "PASSED", totals[check_ecs], totals[check_globals], totals[check_shaders], totals[check_setm], totals[check_waits], over);
+    printf("[tst] [lint_style] %s [%d] raw ecs names, [%d] globals, [%d] shader faults, [%d] values set by getm, [%d] timed waits, [%d] reaches past a row, [%d] files over their baseline\n",
+        over ? "FAILED" : "PASSED", totals[check_ecs], totals[check_globals], totals[check_shaders], totals[check_setm], totals[check_waits], totals[check_reach], over);
     return over != 0;
 }

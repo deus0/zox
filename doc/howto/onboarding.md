@@ -184,6 +184,8 @@ children are available after deferred changes merge. Pass known inputs along dur
   for variable-sized work and keep cleanup in the owner.
 - **Use the wrappers.** Raw Flecs calls belong inside `src/_/flecs`. Add missing wrappers there.
   Use [events](../patterns/events.md) for transitions and worker systems for continuing work.
+- **Fetch by the query.** A system's data is in its terms, not reached for in other entities from its loop, and it's right without
+  knowing how another one runs ([architecture](../engine/architecture.md#a-system-fetches-its-data-by-its-query)).
 - **Check scheduling.** Main-thread systems can introduce two merges. Check actual ordering with
   `bash bsh/tst.sh pipeline_syncs` after changing phases or threading. See [thread safety](../engine/thread_safety.md).
 - **Read a value of another query once.** Another worker can be writing it: copy it at the start and use the copy throughout.

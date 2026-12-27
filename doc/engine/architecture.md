@@ -95,6 +95,20 @@ happen later in the same frame. Direct output writes change their fields in plac
 - **A just deleted entity still looks alive in the same code**: hide an element and reuse it (the search bar) rather
   than delete and relayout around it at once.
 
+### A system fetches its data by its query
+
+Everything that goes on each frame is a system, short enough to read by itself, and what it works on is in its query's terms
+(`zox_sys_in`, `zox_sys_out`), table by table (2026-12-27). Its registration then says all it reads and writes, to who maintains it as
+to flecs, which orders by it.
+
+- Reaching from the loop into other entities (`zox_getv` or `zox_setm` on a parent, a child, a link) hides that. Look for a term or
+  a second system first; keep it for the few where there's no other way, and say why there
+  - `bash bsh/lint/style.sh --list reach src/<module>` lists them. `lint_style` fails on a new one, today's are counted
+    (bsh/lint/style.txt); one with no other way is saved there with its reason in the code
+- No system leans on another's: not on which worker it runs on, not on how it loops, not on what it does inside. A new one has to be
+  right without knowing of them
+- That comes before a merge spared, and before a little speed
+
 ### A system's order, its worker and its merge are three things
 
 Flecs runs a system on every worker at once, each on its share of the entities it matches. So one system being after another
@@ -118,12 +132,12 @@ written by its body's worker, not by the one the hand itself would be given:
 
 To save that merge the children system was tried writing the matrices as well (2026-12-26, not kept). It ran right, but it broke the
 design: one function knew of places, matrices and billboards, and as it took the merge out for everyone, whatever read a camera
-had to work out by itself where that was. A system of their own by the root gives matrices the same without either
-([the mistake](../howto/mistakes.md#two-systems-made-one-to-spare-a-merge-2026-12-27)).
+had to work out by itself where that was. A system by the root, walking the tree
+again, was slower and leant on the other's walk ([the mistake](../howto/mistakes.md#two-systems-made-one-to-spare-a-merge-2026-12-27)).
 
 Asking in this order finds the simplest that is right:
 
-1. Does it read only what it matches, or what's under it? Match by the same entity as the system that wrote it: order is enough
+1. Does it read only what it matches? Order is enough
 2. Does it read another entity's, as culling reads a camera's `TransformMatrix`? It goes after a merge
 3. Is that merge too dear? Measure it: one is about 0.01 ms. Never have each reader work the value out instead
 
