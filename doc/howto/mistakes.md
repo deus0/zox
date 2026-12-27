@@ -224,6 +224,11 @@ its own query (a filter, `zox_system_ctx`) needs a merge after its writer (`pipe
 `zox_tst_pipeline_ordered` pairs check them; `cull_frame` sees this one on bare chunks). Stand still too: `tst play_still` fails on any chunk beside the camera
 that stops drawing.
 
+The same from reading twice, 2026-12-27: the terrain's stream read its streamers' chunks for the distances and again for the sweep,
+and a worker moved one between the two, so its middle row of columns was dropped as out of range: a row of land missing till it
+moved again (1 run in 60 of `two_streamers`, red on github). A value another worker may be writing this frame is
+read once and that copy used throughout; the next frame sees the rest.
+
 ## Run lint_builds when a build changes, 2026-12-21
 
 `make run` broke twice in a day and nothing caught it: the profile's own systems used the `--timings` macros before

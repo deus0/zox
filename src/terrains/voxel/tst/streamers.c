@@ -33,6 +33,29 @@ static inline int zox_tst_streamers_loaded(ecs* world, entity terrain, float3 po
     return loaded;
 }
 
+// the first column by a place that isn't loaded, for what a stalled run waits on: 1 if there's one
+static byte zox_tst_streamers_missing(ecs* world, entity terrain, float3 position, char* text, int size) {
+    const byte depth = zox_getv(terrain, NodeDepth);
+    const int3 center = real_position_to_chunk_position(position, octree_size(depth), zox_getv(terrain, BlockScale));
+    for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) {
+        const int3 at = { center.x + x, 0, center.z + z };
+        const entity chunk = int3_hashmap_get(zox_get(terrain, ChunkLinks)->value, at);
+        const entity tunk = int2_hashmap_get(zox_get(terrain, TunkLinks)->value, (int2) { at.x, at.z });
+        const byte has_chunk = zox_valid(chunk), has_tunk = zox_valid(tunk);
+        if (has_chunk && zox_getv(chunk, NodeDepth) == depth && !zox_has(chunk, Generating)) {
+            continue;
+        }
+        snprintf(text, size, "land: [%i %i] chunk [%i] depth [%i of %i] drawn [%i] generating [%i] lod dirty [%i], tunk [%i] lod [%i] "
+            "generating [%i] pending [%i] unloading [%i], queue [%i]", at.x, at.z, has_chunk, has_chunk ? zox_getv(chunk, NodeDepth) : 0, depth,
+            has_chunk ? zox_getv(chunk, RenderDepth) : 0, has_chunk && zox_has(chunk, Generating),
+            has_chunk && zox_has(chunk, ChunkLodDirty) ? zox_getv(chunk, ChunkLodDirty) : 0, has_tunk, has_tunk ? zox_getv(tunk, TunkLod) : 0,
+            has_tunk && zox_has(tunk, Generating), has_tunk && zox_has(tunk, TunkLodPending), has_tunk && zox_has(tunk, TunkUnloading),
+            (int) zox_get(terrain, TerrainSpawnQueue)->count);
+        return 1;
+    }
+    return 0;
+}
+
 byte zox_tst_two_streamers_ready(ecs* world) {
     const entity terrain = zox_tst_world_ready(world);
     if (!terrain) {
@@ -53,8 +76,11 @@ byte zox_tst_two_streamers_ready(ecs* world) {
         return 0;
     }
     if (zox_tst_streamers_stage == 1) {
-        zox_tst_waiting = "both streamers' land to load";
-        if (zox_tst_streamers_loaded(world, terrain, first) < 9 || zox_tst_streamers_loaded(world, terrain, second) < 9) {
+        static char missing[256];
+        zox_tst_waiting = missing;
+        if (zox_tst_streamers_missing(world, terrain, first, missing, sizeof(missing)) ||
+            zox_tst_streamers_missing(world, terrain, second, missing, sizeof(missing)))
+        {
             return zox_current_time - zox_tst_streamers_time > 60;
         }
         zox_tst_streamers_stage = 2;

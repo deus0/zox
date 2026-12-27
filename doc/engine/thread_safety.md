@@ -66,6 +66,9 @@ works them out itself from what was settled before (place, turn, lens). Worked o
 tags it puts on a chunk and its meshes land at the merge that hands over to the main thread, before this frame's draws. See
 [system examples](../patterns/systems.md).
 
+Without a merge a frame old value is often fine, as long as it's read once: `terrain_stream_system` copies its streamers' chunks first
+and works only from the copy (two reads gave two answers, and lost a row of land).
+
 ### Barriers
 
 `zox_phase_barrier(world, name, after)` (src/_/flecs/dat/pipelines.c) makes a phase where every worker finishes
