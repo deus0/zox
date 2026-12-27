@@ -186,6 +186,7 @@ static inline void chest_item_taken(ecs* world, entity item, entity character) {
 
 // items in a player's slots that are its chest's (its contents' children) become its character's, items in its
 //  chest's slots its contents': a transfer moves a slot's link, not its owner (a taken item went with the chunk)
+//  - its slot managers are Dirty: what they hold is counted again (quests)
 static inline void chest_items_owned(ecs* world, entity character, entity contents) {
     const entity chest_slots = zox_get_link(world, contents, ChestSlotsLink);
     entity slots[zox_children_capacity];
@@ -206,6 +207,9 @@ static inline void chest_items_owned(ecs* world, entity character, entity conten
                 chest_item_taken(world, item, character);
             }
         }
+        if (count) {
+            zox_add(managers[m], Dirty);
+        }
     }
 }
 
@@ -216,14 +220,14 @@ void chest_close(ecs* world, entity player) {
     const entity character = zox_get_link(world, player, CharacterLink);
     if (zox_valid(window)) {
         const entity contents = zox_get_link(world, window, ChestContentsLink);
-        if (zox_valid(character) && zox_valid(contents)) {
-            chest_items_owned(world, character, contents);
-        }
         // an item still held by its mouse: its character's
         const entity mouse = get_player_data_mouse(world, player);
         const entity held = zox_valid(mouse) ? zox_get_link(world, mouse, DataLink) : 0;
         if (zox_valid(held) && zox_valid(contents) && zox_get_parent(world, held) == contents && zox_valid(character)) {
             chest_item_taken(world, held, character);
+        }
+        if (zox_valid(character) && zox_valid(contents)) {
+            chest_items_owned(world, character, contents);
         }
         const entity vox = zox_get_link(world, window, ChestVoxLink);
         if (zox_valid(vox) && zox_has(vox, ChestOpen)) {

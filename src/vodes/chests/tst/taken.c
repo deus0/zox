@@ -1,10 +1,18 @@
 // manual test: chest_taken, a chest's item taken is saved with its character (fun/open.c chest_items_owned)
 //  - a saved character's slot, and an item its chest's linked there, as a click moves one: owned, it's identified, its
 //    journal's written and read back with the slot linking it (without its ID every save after failed, 2026-12-25)
+//  - its slot manager is Dirty as it's owned: what counts a character's items (quests) counts again
 //  - an item never identified: the save fails while it plays, its last one is written without that link
 //  - run: bash bsh/tst.sh chest_taken
+static int zox_tst_chest_taken_told = 0;
+
+// its character's slots say they changed hands
+static void zox_tst_chest_taken_event(iter* it) {
+    zox_tst_chest_taken_told += it->count;
+}
+
 static byte zox_tst_chest_taken_ready(ecs* world) {
-    (void) world;
+    zox_on_add(zox_tst_chest_taken_event, [none] slots.SlotManager, [none] core.Dirty);
     return 1;
 }
 
@@ -40,6 +48,7 @@ static void zox_tst_chest_taken_check(ecs* world) {
             chest_items_owned(world, character, contents);
             zox_tst_check(zox_get_parent(world, item) == character, "the taken item isn't its character's");
             zox_tst_check(zox_has(item, SaveIdentify), "the taken item isn't saved");
+            zox_tst_check(zox_tst_chest_taken_told == 1, "its slots' Dirty came [%i] times", zox_tst_chest_taken_told);
             zox_run(world, zox_id(save_identify_system));
         }
         zox_tst_check(save_journal_flush_now(world, character) == owned, "%s", owned ? "taken, the character can't save" :

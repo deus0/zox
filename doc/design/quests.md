@@ -14,6 +14,8 @@
 - slay: kill a number of a kind (slimes)
 - collect: hold a number of an item (5 cookies), counted from your inventory as it changes ("cookies 2/5"); done
   while you hold enough, not done again if you drop below; handing in takes the items
+- a collect quest's icon is the item it wants, a slay quest's a slime
+- several people can offer the same quest: taken from one, all of them show how far along it is
 
 ## Givers
 

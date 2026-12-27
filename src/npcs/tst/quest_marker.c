@@ -100,9 +100,7 @@ byte zox_tst_quest_marker_ready(ecs* world) {
         // take its quest
         const entity quest = get_quest_giver_quest(world, zox_tst_qm_npc);
         zox_tst_qm_quest = spawn_quest_doing(world, character, quest);
-        const entity marker = zox_get_link(world, zox_tst_qm_npc, MarkerLink);
-        link_quest_marker(world, zox_tst_qm_quest, marker);
-        set_quest_marker(world, marker, zox_tst_qm_quest);
+        zox_add(zox_tst_qm_quest, Dirty);
     } else if (zox_tst_qm_stage == 2) {
         zox_tst_waiting = "the marker after taking the quest";
         if (!zox_tst_qm_is(world, zox_tst_qm_npc, quest_marker_doing, quest_marker_doing_fill)) {
@@ -116,9 +114,6 @@ byte zox_tst_quest_marker_ready(ecs* world) {
             return 0;
         }
         zox_tst_qm_expect(world, zox_tst_qm_npc, quest_marker_doing, quest_marker_doing_fill, "respawned, doing");
-        const entity marker = zox_get_link(world, zox_tst_qm_npc, MarkerLink);
-        zox_tst_check(zox_get_link(world, zox_tst_qm_quest, MarkerLink) == marker,
-            "the quest isn't linked to the respawned giver's marker");
         // the objectives are done
         zox_add(zox_tst_qm_quest, QuestDone);
         zox_add(zox_tst_qm_quest, Dirty);

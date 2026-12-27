@@ -26,8 +26,6 @@ Pals (the rest of these and the portals' are done, 2026-12-25)
 	- when selecting a power cube, it will highlight the group of them lighlty
 	- when highlighting gravity cube, will show lightly the mana area too - the edge of the faces
 		- like a lightly invisible shield
-- collect quests
-	- cookie quest not implemented, still asks to slay la
 - towns
 	- town population vs houses should be somewhat related
 	- wall quality too

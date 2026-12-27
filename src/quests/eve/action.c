@@ -26,35 +26,22 @@ void zox_event_give_quest(iter* it) {
             zox_loge("[zox_node_give_quest] Invalid [speaker]");
             continue;
         }
-        // TODO: Make sure we dont a already have it
-        // NOTE: Give quest to quest taker
-        entity marker = zox_get_link(world, quest_giver, MarkerLink);
-        if (!zox_valid(marker)) {
-            zox_loge("Marker not found on [%s]",
-                zox_getn(quest_giver));
-        }
         color particles_color;
         if (zox_has(node, NodeGiveQuest)) {
             entity user_quest = spawn_quest_doing(
                 world,
                 quest_taker,
                 quest);
-            // the newest quest is tracked
+            // the newest quest is tracked, its Dirty updates its givers' markers
             track_quest(world, quest_taker, user_quest);
             particles_color = (color) { 155, 155, 155, 88 };
             spawn_jingle(world, jingle_quest_taken);
-            // Link Marker of NPC to player characters quest
-            link_quest_marker(world, user_quest, marker);
-            set_quest_marker(world, marker, user_quest);
         } else if (zox_has(node, NodeHandinQuest)) {
             entity user_quest = get_user_quest(world, quest_taker, quest);
             if (!request_quest_handin(world, quest_taker, user_quest)) {
                 continue;
             }
             particles_color = (color) { 255, 220, 0, 88 };
-            if (zox_valid(marker)) {
-                zox_setv(marker, DestroyInTime, 3);
-            }
         } else if (zox_has(node, NodeRewardQuest)) {
             request_quest_reward(world, quest_taker, get_user_quest(world, quest_taker, quest));
             continue;
@@ -70,9 +57,6 @@ void zox_event_give_quest(iter* it) {
             float3_scale(bounds, 3),
             particles_color);
         zox_setv(particles, DestroyInTime, 3);
-        // TODO: Link Quest Givers quest to Quest Taker
-        // TODO: Mark Quest Givers quest as Active
-        // NOTE: Swap Marker of quest giver
         if (dbg_log) {
             zox_log("[zox_node_give_quest] [%s] Given to [%s] From [%s]",
                 zox_getn(quest),

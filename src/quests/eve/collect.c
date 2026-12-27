@@ -1,9 +1,10 @@
-// collect quests (CollectQuest): hold QuestTarget of the realm quest's item (its ItemLink), counted from the holder's
-//  items as their quantities change (QuantityDirty); done while it holds enough, not done below it
+// collect quests (CollectQuest): hold QuestTarget of the realm quest's item (its ItemLink), counted from the holder's items as
+//  their quantities change (QuantityDirty) or change hands (their slots' Dirty); done while it holds enough, not done below it
 
 // counts a collect quest's item again: its value, done at its target
+//  - not as its character's read back from its journal (saves): its items aren't all there yet, its count's saved too
 void quest_collect_update(ecs* world, entity character, entity user_quest) {
-    if (!zox_valid(character) || !zox_has(user_quest, CollectQuest) || zox_has(user_quest, QuestHandedin)) {
+    if (!zox_valid(character) || zox_has(character, Loading) || !zox_has(user_quest, CollectQuest) || zox_has(user_quest, QuestHandedin)) {
         return;
     }
     const byte target = zox_getv(user_quest, QuestTarget);
@@ -23,7 +24,8 @@ void quest_collect_update(ecs* world, entity character, entity user_quest) {
     zox_add(user_quest, DataDirty);
 }
 
-// an item's quantity changed (picked up, eaten, taken): its holder's collect quests count again
+// an item's quantity changed (picked up, eaten, taken), or a character's slots gave items away or got some (a chest shut):
+//  its holder's collect quests count again
 void zox_event_quest_collect(iter* it) {
     zox_sys_world();
     for (int i = 0; i < it->count; i++) {
@@ -32,13 +34,8 @@ void zox_event_quest_collect(iter* it) {
         if (!zox_valid(character)) {
             continue;
         }
-        iter it2 = zox_children(world, character);
-        while (zox_children_next(it2)) {
-            for (int j = 0; j < it2.count; j++) {
-                if (zox_has(it2.entities[j], Quest)) {
-                    quest_collect_update(world, character, it2.entities[j]);
-                }
-            }
+        zox_each_child(world, character, zox_id(CollectQuest), quest) {
+            quest_collect_update(world, character, quest);
         }
     }
 }

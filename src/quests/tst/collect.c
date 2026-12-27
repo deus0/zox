@@ -4,6 +4,7 @@
 //  - holding 1 cookie it's given the quest: it counts 1; picking 1 up (a stack grows): 2, the tracker says [2/5]
 //  - picking 3 up: 5, done, the giver's marker turns to the yellow hand in ?
 //  - eating 1 (its quantity drops): 4, not done, the marker gray again; picking 2 up: done
+//  - a stack given to a chest (its owner another, the slots Dirty): counted without it, and with it again as it's back
 //  - handing it in takes 5 of the 6 cookies and gives the hat, its 20 xp (the soul's) and 7 coins
 // tst: quest_slay, a slay quest counts its kills: only its target's, done at its target, the tracker says so
 // tst: quest_choice, a quest dialogue's Accept and Decline choices
@@ -42,6 +43,7 @@ static entity zox_tst_collect_spawn_character(ecs* world, entity realm) {
     zox_set_parent_non_fragment(world, soul, character);
     zox_tst_collect_inventory = zox_new();
     zox_add(zox_tst_collect_inventory, Inventory);
+    zox_add(zox_tst_collect_inventory, SlotManager);
     zox_set_parent(world, zox_tst_collect_inventory, character);
     for (int i = 0; i < 4; i++) {
         spawn_slot(world, zox_tst_collect_inventory, i);
@@ -88,6 +90,14 @@ static void zox_tst_collect_counts(ecs* world, byte value) {
     free(shown);
 }
 
+static entity zox_tst_collect_stacked;
+
+// its cookies another's, as a chest shut does (chest_items_owned)
+static void zox_tst_collect_give(ecs* world, entity owner) {
+    zox_set_parent(world, zox_tst_collect_stacked, owner);
+    zox_add(zox_tst_collect_inventory, Dirty);
+}
+
 static byte zox_tst_quest_collect_ready(ecs* world) {
     static int step;
     zox_tst_progress(step);
@@ -127,9 +137,18 @@ static byte zox_tst_quest_collect_ready(ecs* world) {
         }
         case 6:
             zox_tst_collect_counts(world, 4);
-            zox_tst_collect_pickup(world, 2);
+            zox_tst_collect_stacked = child_named(world, character, zox_id(Item), "cookies");
+            zox_tst_collect_give(world, zox_new());
             break;
         case 7:
+            zox_tst_collect_counts(world, 0);
+            zox_tst_collect_give(world, character);
+            break;
+        case 8:
+            zox_tst_collect_counts(world, 4);
+            zox_tst_collect_pickup(world, 2);
+            break;
+        case 9:
             zox_tst_collect_counts(world, 5);
             {
                 zox_defer_begin();

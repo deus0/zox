@@ -59,7 +59,7 @@ static inline color get_quest_marker_fill(
     return quest_marker_fill;
 }
 
-// sets a marker to show a user quest's state (user_quest 0: it has the quest to give)
+// sets a marker to show a user quest's state (user_quest 0: it has the quest to give), gone soon once it's handed in
 void set_quest_marker(
     ecs* world,
     entity marker,
@@ -70,6 +70,7 @@ void set_quest_marker(
     }
     const char* text = get_quest_marker_text(world, user_quest);
     if (!text) {
+        zox_setv(marker, DestroyInTime, 3);
         return;
     }
     entity text_entity = zox_get_child_by_id_recursive(
@@ -84,15 +85,13 @@ void set_quest_marker(
     set_entity_text(world, text_entity, text);
 }
 
-// links a user quest to the marker of the npc that gave it, so its progress updates the marker
-void link_quest_marker(
-    ecs* world,
-    entity user_quest,
-    entity marker)
-{
-    if (!zox_valid(user_quest) || !zox_valid(marker)) {
-        return;
-    }
-    zox_link(world, user_quest, MarkerLink, marker);
-    zox_link(world, marker, QuestLink, user_quest);
+// the markers of everyone here who gives a user quest's realm quest (several villagers offer the same) show its state
+void set_quest_givers_markers(ecs* world, entity user_quest) {
+    const entity quest = zox_get_prefab(world, user_quest);
+    zox_each_begin(QuestGiving);
+        const entity giver = zox_get_prefab(world, e) == quest ? zox_get_parent(world, e) : 0;
+        if (zox_valid(giver)) {
+            set_quest_marker(world, zox_get_link(world, giver, MarkerLink), user_quest);
+        }
+    zox_each_end();
 }

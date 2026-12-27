@@ -39,7 +39,6 @@ void marker_spawn_system(iter* it) {
             get_quest_marker_fill(world, user_quest),
             outline);
         zox_link(world, e, ElementLinks, marker);
-        link_quest_marker(world, user_quest, marker);
         if (dbg_log) {
             zox_log("Spawned Marker Label on [%s]: %s",
                 zox_getn(e),

@@ -16,4 +16,7 @@ void zox_components_quests_ui(ecs* world) {
     zoxd_nf_link(QuestTrackerLink);
     zoxd_nf_link(QuestTracked);
     zoxd_tag(QuestsDirty);
+    // which quest a character tracks, a link saved by its quest's persistent ID (saves)
+    zox_add(zox_id(QuestTracked), Saved);
+    zox_add(zox_id(QuestTracked), SavedLink);
 }

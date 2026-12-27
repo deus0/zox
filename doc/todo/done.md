@@ -12,6 +12,9 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-28 [quests] a dialogue started with a villager in a town finishes the find quest by itself: quests hears the dialogue start, a player's
   talking no longer calls it
 - 2026-12-28 [settings] the settings are an entity of their own (`Settings`), each setting its child: modules add theirs to it, the app owns none
+- 2026-12-28 [quests] the first quest talks of slems, not cookies (a slay quest). The cookie quest is whole: its icon is a cookie, half done it comes
+  back from a save as it was and still tracked (it counted 0 till the next cookie), cookies put in or taken from a chest count, everyone giving a
+  quest shows how far along it is (tst quest_collect_saved, quest_givers_markers)
 - 2026-12-28 [inputs] a player's jump press is kept on its action, not its character: a 2D character (zixel's) couldn't jump, and at 30 frames a second a jump
   tapped just before landing was lost (a landing counts frames, it outlasted the tap)
 - 2026-12-28 [tools] `ecs_uses` in the stats menu: how often each component and tag is used, the least first
