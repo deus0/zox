@@ -15,7 +15,7 @@
 
 [**Play**](#play) · [Platforms](#platforms) · [Explore](#the-world) · [Features](#features) · [Build](#build-from-source) · [Documentation](#documentation) · [Development](#development)
 
-![A view from a town wall overlooking the town, flowers, and surrounding wilderness](doc/screenshot/wall.jpg)
+![A view from a town wall overlooking the town, flowers, and surrounding wilderness](img/wall.jpg)
 
 *The world is waiting.*
 
@@ -78,6 +78,16 @@ cd zoxel
 New to the project? Read the [onboarding guide](doc/howto/onboarding.md) for build instructions, module structure, systems, tests, and picking up a development task.
 
 The [samples](sam/readme.md) are the shortest way in: small programs, from a first entity to a voxel world.
+
+### Samples
+
+Small programs to learn the engine from, each a single file. Run one with `bash bsh/sample.sh topdown`, see [all of them](sam/readme.md).
+
+| [![platformer](img/samples/platformer.jpg)](sam/platformer/_.c) | [![thirdperson](img/samples/thirdperson.jpg)](sam/thirdperson/_.c) | [![firstperson](img/samples/firstperson.jpg)](sam/firstperson/_.c) |
+| :---: | :---: | :---: |
+| [platformer](sam/platformer/_.c) | [thirdperson](sam/thirdperson/_.c) | [firstperson](sam/firstperson/_.c) |
+| [![topdown](img/samples/topdown.jpg)](sam/topdown/_.c) | [![firstperson_smooth](img/samples/firstperson_smooth.jpg)](sam/firstperson_smooth/_.c) | [![graybox](img/samples/graybox.jpg)](sam/graybox/_.c) |
+| [topdown](sam/topdown/_.c) | [firstperson_smooth](sam/firstperson_smooth/_.c) | [graybox](sam/graybox/_.c) |
 
 ## Documentation
 

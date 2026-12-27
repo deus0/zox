@@ -166,6 +166,8 @@ is next, 50 at a time). Smallest first, an item is open only while live code sti
 	  - what was hard in them, for the engine to do better: a camera that sees without a setting, a lit cube in one call, the sun an
 	    entity and not three globals, `spawn_button`'s 14 arguments, land without waiting for the tilemap, building only the modules used
 	- later, once `sam/` has grown (2026-12-27):
+	- zoxel's own move waits (2026-12-28) for the controllers clean-up and the lint on links ([modularity](modularity.md)), and for as much more
+	  cleaning as is worth it. First a list of what gam/zoxel still holds that any game could use, moved into the engine bit by bit
 	- the engine's name out of its scripts, ci and docs, then its repo renamed zox. The hosts send the old address on only while no
 	  other repo takes the name, so the games' submodules point at zox before the next step
 	- zoxel, the game, in a project of its own: its world, items, menu and story, its game tests. About 28 files in `src/` and 9 in

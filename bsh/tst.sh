@@ -32,7 +32,7 @@
 #     (all): timings are flaky on shared servers, bsh/tests/perf.sh runs them
 #   --release: an optimised build with the tests in it (tst/bin/tst_release), for performance numbers (perf_fly,
 #     vox_instances_stress): debug builds are -O0, their cpu times are many times a player's
-#   --readme: publish aesthetic captures to doc/screenshot/ or doc/gifs/
+#   --readme: publish aesthetic captures to img/ or doc/gifs/
 #   --record: a video of the test to look at, out/tests/<name>_<time>.mp4, the last 10 kept (bsh/tests/record.sh); a test
 #     that draws nothing says so
 #   --keepsaves: saves to the real save folder, tests default to --nosaves (a /tmp folder, deleted after)
@@ -639,7 +639,7 @@ run_game() {
     return ${code}
 }
 
-# the aesthetic tests' shots (tst/aesthetic/*.bmp) to doc/screenshot/*.jpg, half size
+# the aesthetic tests' shots (tst/aesthetic/*.bmp) to img/*.jpg, half size
 aesthetic_convert() {
     if ! command -v magick > /dev/null; then
         echo "    !! no magick (imagemagick), captures stay in ${log_dir}/"
@@ -651,11 +651,11 @@ aesthetic_convert() {
             echo "    + doc/gifs/particles.gif"
         return
     fi
-    mkdir -p "${root}/doc/screenshot"
+    mkdir -p "${root}/img"
     local bmp
     for bmp in "${log_dir}"/aesthetic/*.bmp; do
         [[ -f "${bmp}" ]] || continue
-        local jpg="${root}/doc/screenshot/$(basename "${bmp}" .bmp).jpg"
+        local jpg="${root}/img/$(basename "${bmp}" .bmp).jpg"
         magick "${bmp}" -resize 50% -quality 88 "${jpg}" && echo "    + ${jpg#${root}/}"
     done
 }

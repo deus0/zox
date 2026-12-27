@@ -671,7 +671,7 @@ bash bsh/tools/poly_terrain.sh --nobuild   # the last build
 
 `bash bsh/tools/view_town.sh` captures the wall, the town interior, and the surrounding
 landscape in `tst/town/aesthetic/`. Pass `--readme` to publish resized screenshots to
-`doc/screenshot/` with ImageMagick.
+`img/` with ImageMagick.
 
 ## Particle GIF
 

@@ -17,6 +17,14 @@ bottom, with what it shows at its end. In reading order:
 | [firstperson_smooth](firstperson_smooth/_.c) | the smooth land walked in first person |
 | [graybox](graybox/_.c) | a level of plain boxes with no terrain: walls, a ramp, a step, crates |
 
+The games among them, straight into play:
+
+| [![platformer](../img/samples/platformer.jpg)](platformer/_.c) | [![thirdperson](../img/samples/thirdperson.jpg)](thirdperson/_.c) | [![firstperson](../img/samples/firstperson.jpg)](firstperson/_.c) |
+| :---: | :---: | :---: |
+| [platformer](platformer/_.c) | [thirdperson](thirdperson/_.c) | [firstperson](firstperson/_.c) |
+| [![topdown](../img/samples/topdown.jpg)](topdown/_.c) | [![firstperson_smooth](../img/samples/firstperson_smooth.jpg)](firstperson_smooth/_.c) | [![graybox](../img/samples/graybox.jpg)](graybox/_.c) |
+| [topdown](topdown/_.c) | [firstperson_smooth](firstperson_smooth/_.c) | [graybox](graybox/_.c) |
+
 ## Run one
 
 Set up as in [onboarding](../doc/howto/onboarding.md), then:
