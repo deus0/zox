@@ -227,7 +227,15 @@ is next, 50 at a time). Smallest first, an item is open only while live code sti
 
 ### Consolidating components
 
-874 components declared (2026-12-21). Groups that hold the same kind of data under several names, each to one
+**The target is under 2048 components and tags together**, a game's own included, and lower over time (decided 2026-12-28). There are 970
+components and 1527 tags. What matters is fewer ways to say the same thing, not the count: none goes only to make it smaller. New ones go
+in core, generic, with a tag on the entity that says what it is. `bash bsh/ui/stats.sh ecs_uses [module]` lists them, the least used first.
+
+- Each module is read for what could go: the same as a core one, the same as another module's, a tag that only says which content it is
+  (a block, a slot, an icon), or worked out from what is there. Then the merges, a group at a time
+- Under it every id is found in flecs' arrays, none by its hash map ([speed](../flecs/speed.md#ids-over-the-array))
+
+Groups that hold the same kind of data under several names, each to one
 component (or one plus a tag that says which), when its users are read and agree. Live use counts beside each.
 Merge only where the meaning is the same, not names alike by chance.
 

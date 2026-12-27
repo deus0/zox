@@ -50,7 +50,7 @@ with no colour and asks nothing, so a script or a test can read any of them.
 - overview: size, reach, commits, tests and todo on one screen, from the quick stats
 - code: size by module and its change since the baseline, tests against code, one module in depth, the whole
   breakdown, the biggest files (from [bsh/stats](../../bsh/stats))
-- ecs: components, tags, systems and observers by module, systems by phase, the most queried components, every system
+- ecs: components, tags, systems and observers by module, systems by phase, the most queried components, how often each component is used, every system
   or observer of a module
 - health: lint style's rules by module (`reach` first, a system fetching an entity not its own row), the files that reach
   most, every place of every rule in a module
