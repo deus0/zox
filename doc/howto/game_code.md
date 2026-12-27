@@ -85,19 +85,6 @@ The game entity's `GameState` and each player's `PlayerState` change through a s
 src/players/sta/_.c); each change adds core `Dirty`, and games observe it:
 
 ```c
-// the game's state changed: at boot, the start menu
-void game_state_<game>(iter* it) {
-    zox_sys_world();
-    zox_sys_begin();
-    zox_sys_in(GameState);
-    for (int i = 0; i < it->count; i++) {
-        zox_sys_i(GameState, state);
-        if (state->value == zox_game_boot) {
-            spawn_boot_menu(world);
-        }
-    }
-}
-
 // a player loading into a game: place its camera, then play (poly games, see zeland's src/eve)
 void player_state_<game>(iter* it) {
     zox_sys_world();
@@ -115,12 +102,13 @@ void player_state_<game>(iter* it) {
 }
 
 void zox_events_<game>(ecs* world) {
-    zox_on_add(game_state_<game>, [in] games.GameState, [none] games.Game, [none] core.Dirty);
+    zox_on_add(game_menu_at_boot_event, [in] games.GameState, [none] games.Game, [none] core.Dirty);
     zox_on_add(player_state_<game>, [in] players.PlayerState, [none] players.Player, [none] core.Dirty);
 }
 ```
 
-- Without `spawn_boot_menu` at `zox_game_boot` there's no main menu (zedit spawns its editor windows instead).
+- How it boots is the one it registers: `game_menu_at_boot_event` opens the start menu, `game_play_at_boot_event` goes
+  straight into a new realm, as the samples do. With neither there is no main menu (zedit spawns its editor windows instead).
 - Play goes: main menu, the realm generates (`realm_generate_start`, a step a work tag: gam/zoxel/<module>/sys/_.c), the terrain spawns (by mode), players load, then
   `zox_player_state_play_trigger`, `zox_player_state_play_begin` (the game's ui spawns) and playing.
 - The ui played with is the game's choice (2026-12-23): an observer on the player's state calls the pieces it wants, each

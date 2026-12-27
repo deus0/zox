@@ -22,9 +22,11 @@
 #endif
 #include "pre/_.c"
 #include "fun/_.c"
+#include "eve/_.c"
 #include "sys/_.c"
 #ifdef zox_tests
 #include "tst/state.c"
+#include "tst/boot.c"
 #endif
 #include "games2/_.c"
 #include "games2/_.c"
@@ -48,6 +50,7 @@ void import_games(ecs* world) {
         "        --freeroam          free camera, not attached to the character\n");
 #ifdef zox_tests
     zox_tsts_game_states(world);
+    zox_tsts_game_boot(world);
 #endif
     zox_components_games(world);
     zox_systems_games(world);

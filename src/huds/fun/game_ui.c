@@ -239,3 +239,17 @@ void spawn_boot_menu(ecs* world) {
         spawn_menu_start(world, player, canvas);
     }
 }
+
+// how a program boots, a game registers one: this, or games' game_play_at_boot_event
+//  - zox_on_add(game_menu_at_boot_event, [in] games.GameState, [none] games.Game, [none] core.Dirty)
+void game_menu_at_boot_event(iter* it) {
+    zox_sys_world();
+    zox_sys_begin();
+    zox_sys_in(GameState);
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_i(GameState, state);
+        if (state->value == zox_game_boot) {
+            spawn_boot_menu(world);
+        }
+    }
+}

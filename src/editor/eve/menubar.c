@@ -56,7 +56,7 @@ static void editor_menu_realm(ecs* world, ClickEventData event) {
         local_realm = 0;
         zox_delete(realm);
     } else {
-        spawn_new_realm(world, event.clicker);
+        spawn_new_realm(world, game);
         realm_generate_start(world, local_realm);
     }
     editor_realm_label(world, event.clicked, !dispose);

@@ -1,18 +1,3 @@
-// Spawns a new realm, with a new seed, onto the players game
-void spawn_new_realm(ecs *world, entity player) {
-    entity game = zox_get_parent(world, player);
-    lint seed = get_unique_time_seed();
-    // the same land every run, i.e. to compare perf tests (zox_tst_seed=666 bash bsh/tst.sh perf_fly)
-    const char* tst_seed = getenv("zox_tst_seed");
-    if (tst_seed) {
-        seed = strtoll(tst_seed, NULL, 10);
-    }
-    spawn_realm(
-        world,
-        game,
-        seed);
-}
-
 void delay_enter_new_realm(ecs *world, entity player);
 
 void button_event_new_game(ecs *world, ClickEventData event) {
@@ -22,7 +7,7 @@ void button_event_new_game(ecs *world, ClickEventData event) {
         return;
     }
     main_menu_leave(world, event);
-    spawn_new_realm(world, player);
+    spawn_new_realm(world, zox_get_parent(world, player));
     // the new realm menu, 3D on 3D huds (spawn_window_list): its name and seed typed (todo: XR has no keyboard yet,
     //  Randomise and Enter work), or randomised
     delay_event(world, &delay_spawn_menu_new_realm, player, 0.01);
@@ -47,7 +32,7 @@ void autostart_new_realm(ecs *world, entity player) {
         return;
     }
     zox_logv("+ [autostart] entering a new realm");
-    spawn_new_realm(world, player);
+    spawn_new_realm(world, zox_get_parent(world, player));
     delay_event(
         world,
         &delay_enter_new_realm,
