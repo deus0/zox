@@ -132,6 +132,8 @@ mkdir -p "${apk_dir}"
 
 and_path="${root}/and"
 source "${root}/bsh/shared/sdk.sh"
+source "${root}/bsh/devops/host.sh"
+link_sample "${game_name}"
 sdk_path="${zox_sdk_android}/sdk"
 ndk_path="${zox_sdk_android}/ndk"
 staging_path="${and_path}/${game_name}"
@@ -701,6 +703,8 @@ sed -i \
 # ============================================================
 
 package_name="org.${game_name}"
+# a sample's (sam/) under the engine's own name, platformer alone is anyone's
+[[ -f "${root}/sam/${game_name}/_.c" ]] && package_name="org.zox.${game_name}"
 [[ "${is_xr}" == "1" ]] && package_name="${package_name}.xr"
 [[ "${profile}" == "debug" ]] && package_name="${package_name}.debug"
 version_code="$(date +%Y%m%d)"
