@@ -65,7 +65,7 @@ software) and the web build in Chromium. Windows and Android are built, not yet 
 are also on [GitHub](https://github.com/deus0/zoxel/releases/tag/nightly). Four smaller games made with the same engine are built there too: [zixel](https://github.com/deus0/zoxel/releases/tag/zixel-nightly) (2D, side view),
 [zwarm](https://github.com/deus0/zoxel/releases/tag/zwarm-nightly) (2D, from above),
 [zeland](https://github.com/deus0/zoxel/releases/tag/zeland-nightly) (smooth terrain) and
-[zedit](https://github.com/deus0/zoxel/releases/tag/zedit-nightly) (the editor).
+[zedit](https://github.com/deus0/zedit) (the editor, a project of its own).
 
 ## Build from Source
 
