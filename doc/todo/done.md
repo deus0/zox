@@ -8,6 +8,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-27 [tests] the perf tests time every thread, the slowest and the average one, the main thread's own work and its part of the shared and each module's time ([reading them](../engine/tests.md#reading-the-perf-numbers-perf_idle-perf_stream), tst thread_spans)
 - 2026-12-27 [flecs] a table's left over rows go round the workers, not all to the main thread (patch 09, tst flecs_spare_rows): 74.6 to 82.6 fps on 16 threads
 - 2026-12-27 [devops] android's and the web's build tools are in one shared folder on the pc (bsh/shared/sdk.sh), not one in every checkout
+- 2026-12-27 [lights] tst perf_lights times a chunk's light grid at each depth
 - 2026-12-27 [devops] the perf tests run on github each night, their history on the site's /perf/ ([devops](../engine/devops.md))
 - 2026-12-27 [vulkan] closing frees what the last unfinished frame threw away too, it was left on the device (seen as bash bsh/tool.sh view_music ended)
 - 2026-12-27 [tools] `bash bsh/ui.sh` picks a terminal menu, stats the first of them; its test times are CI's last run, they were three weeks old

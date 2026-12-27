@@ -13,6 +13,7 @@
 #include "chunk_cull.c"
 #include "seal.c"
 #include "settings_live.c"
+#include "perf.c"
 // tst: smooth_lights, a face's vertices are lit by the air around them (lights3/sys/build_smooth.c)
 //  - a vertex is the face's light, its two edges' and its corner's averaged (smooth_vertex_light)
 //  - a corner behind two solid edges doesn't leak its light round them, it counts as darklight
@@ -687,6 +688,9 @@ void zox_tsts_lights() {
     zox_tst_add("gpu_lod_depths", zox_tst_gpu_mesh_lights_ready, zox_tst_gpu_lod_depths_check, 30);
     zox_tst_add("gpu_mesh_plan", zox_tst_gpu_mesh_plan_ready, zox_tst_gpu_mesh_plan_check, 10);
     zox_tst_add("smooth_lights", zox_tst_smooth_lights_ready, zox_tst_smooth_lights_check, 30);
+    zox_tst_add("perf_lights", zox_tst_maths_ready, zox_tst_pl_check, 30);
+    zox_tst_set_setup("perf_lights", NULL, 1);
+    zox_tst_set_perf("perf_lights");
     // chunks meshed and drawn, or a compute context, no game: the renderer fixture in lights' own build
     static const char* app_tests[] = { "water_light", "light_pass", "block_sides", "edit_neighbours", "gpu_compute_minimal", "gpu_mesh_minimal",
         "gpu_liquid_minimal", "gpu_lod_borders", "gpu_lod_depths" };
