@@ -44,7 +44,8 @@ bash "${root}/bsh/devops/headers.sh"
 package_path="${root}/zip/${game_name}_web_${date_str}.zip"
 
 # Emscripten SDK
-emsdk_path="${root}/web/emsdk"
+source "${root}/bsh/shared/sdk.sh"
+emsdk_path="${zox_sdk_web}/emsdk"
 
 # ============================================================
 # Emscripten

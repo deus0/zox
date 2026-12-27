@@ -11,7 +11,8 @@ apk="${1:-}"
 shift || true
 api="${zox_android_api:-35}"
 image="system-images;android-${api};default;x86_64"
-sdk="${zox_android_sdk:-${root}/and/sdk}"
+source bsh/shared/sdk.sh
+sdk="${zox_android_sdk:-${zox_sdk_android}/sdk}"
 out="${zox_android_tst_dir:-${root}/tst/android}"
 gpu="${zox_android_gpu:-swiftshader_indirect}"
 if [[ -z "${apk}" || ! -f "${apk}" ]]; then

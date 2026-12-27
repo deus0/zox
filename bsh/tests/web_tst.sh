@@ -7,7 +7,7 @@ set -euo pipefail
 # - builds bsh/devops/web.sh --release --tests, serves it on 127.0.0.1, opens index.html?args=--tst <name> (the page's
 #   args are the game's, src/platforms/web/pre.js) and reads the test's PASSED / FAILED from the console
 # - each test's console in tst/web_<name>.log, exit 0 if all passed
-# - playwright and its chromium go in web/ (gitignored): web/tst_venv, web/playwright, the first run downloads them
+# - playwright and its chromium go in the shared tools folder (bsh/shared/sdk.sh): web/tst_venv, web/playwright, the first run downloads them
 # - webgl in a headless browser is software (swiftshader), slow: keep web tests small
 # - the game gets --autostart --tiny --nosaves --tst-timescale 2 after --tst <name> (as tst.sh, its timeouts doubled as
 #   tst.sh's --gles: swiftshader is slow, ci's more so), zox_web_tst_args to change them
@@ -45,24 +45,26 @@ if [[ "${build}" == "1" ]]; then
 fi
 [[ -f "${web_path}/index.html" ]] || { echo "!! no build in [${web_path}], run without --nobuild"; exit 2; }
 
-# python for playwright, its own venv in web/
+# python for playwright, its own venv
+source bsh/shared/sdk.sh
 if is_windows_host; then
     install_windows_python
     python="${EMSDK_PYTHON}"
-    venv_python="web/tst_venv/Scripts/python.exe"
+    venv_python="${zox_sdk_web}/tst_venv/Scripts/python.exe"
 else
     python="python3"
-    venv_python="web/tst_venv/bin/python"
+    venv_python="${zox_sdk_web}/tst_venv/bin/python"
 fi
-export PLAYWRIGHT_BROWSERS_PATH="${root}/web/playwright"
+export PLAYWRIGHT_BROWSERS_PATH="${zox_sdk_web}/playwright"
 if [[ ! -x "${venv_python}" ]]; then
-    echo "> installing playwright into [web/tst_venv]"
-    "${python}" -m venv web/tst_venv
+    echo "> installing playwright into [${zox_sdk_web}/tst_venv]"
+    mkdir -p "${zox_sdk_web}"
+    "${python}" -m venv "${zox_sdk_web}/tst_venv"
     "${venv_python}" -m pip install --quiet --disable-pip-version-check playwright
 fi
 # every run: it's a no-op when this playwright's chromium build is there, and ci's cached web/playwright can hold an
 #  older build than the pip playwright it installs fresh (chromium_headless_shell-1259 missing, 2026-12-11)
-echo "> chromium into [web/playwright], if this playwright's build isn't there"
+echo "> chromium into [${PLAYWRIGHT_BROWSERS_PATH}], if this playwright's build isn't there"
 "${venv_python}" -m playwright install chromium
 # linux ci (root): chromium's system libraries, every run: ci caches web/playwright but each container is fresh (a
 #  cached chromium found no libglib, 2026-11-21)

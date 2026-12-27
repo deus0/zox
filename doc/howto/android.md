@@ -41,7 +41,7 @@ bash bsh/android/run.sh
 ## Build from source
 
 The Android toolchain currently expects a Linux build computer. Start in the repository's root folder. The preparation
-script needs `curl`, `unzip` and JDK 17; it downloads the Android SDK, NDK and Gradle into `and/`:
+script needs `curl`, `unzip` and JDK 17; it downloads the Android SDK, NDK and Gradle into the shared tools folder (`bsh/shared/sdk.sh`):
 
 ```bash
 bash bsh/android/prepare.sh
@@ -53,7 +53,7 @@ Build a release APK:
 bash bsh/android/build.sh zoxel --release --vulkan
 ```
 
-The APK appears in `zip/`. Vulkan builds compile shaderc once per NDK/ABI into `and/cache/shaderc/`, then link that
+The APK appears in `zip/`. Vulkan builds compile shaderc once per NDK/ABI into `android/cache/shaderc/` of the shared tools folder, then link that
 prebuilt library. Local builds reuse it automatically, and CI caches the same directory. Delete its matching NDK/ABI folder
 to force a shaderc rebuild.
 

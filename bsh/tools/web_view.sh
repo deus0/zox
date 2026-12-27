@@ -8,7 +8,7 @@
 # - what follows it is done in order: --wait <seconds>, --key <code>, --hold <code> <seconds>, --js <code> (its
 #   value printed), --shot <name>; a last picture is always taken (with no --wait first, after 10 seconds, 1 for a page)
 # - pictures and the page's console in out/web_view/ (zox_web_view_out); exit 1 if the page had an error
-# - chromium is web_tst.sh's (web/playwright), else the system's. It's driven through its devtools pipe: a message a
+# - chromium is web_tst.sh's (bsh/shared/sdk.sh), else the system's. It's driven through its devtools pipe: a message a
 #   json ending in a 0 byte, sent on its fd 3 and read from its fd 4. webgl is software (swiftshader), slow
 set -euo pipefail
 
@@ -34,8 +34,9 @@ else
     settle=10
 fi
 
+source "${root}/bsh/shared/sdk.sh"
 shopt -s nullglob
-browsers=("${root}"/web/playwright/chromium-*/chrome-linux*/chrome)
+browsers=("${zox_sdk_web}"/playwright/chromium-*/chrome-linux*/chrome)
 browser="${browsers[*]: -1}"; browser="${browser:-$(command -v chromium || command -v google-chrome || true)}"
 [[ -n "${browser}" ]] || { echo "!! no chromium, bash bsh/tests/web_tst.sh gets one"; exit 2; }
 

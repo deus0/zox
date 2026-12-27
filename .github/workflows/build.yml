@@ -308,8 +308,8 @@ jobs:
         uses: actions/cache@v5
         with:
           path: |
-            web/emsdk
-            web/playwright
+            ~/.local/share/zox_sdk/web/emsdk
+            ~/.local/share/zox_sdk/web/playwright
           key: web-${{ hashFiles('bsh/devops/web.sh', 'bsh/tests/web_tst.sh') }}
       - uses: ./.github/actions/libs
       - name: tests
@@ -347,8 +347,8 @@ jobs:
         uses: actions/cache@v5
         with:
           path: |
-            and/sdk
-            and/gradle
+            ~/.local/share/zox_sdk/android/sdk
+            ~/.local/share/zox_sdk/android/gradle
           key: android-${{ hashFiles('bsh/android/prepare.sh') }}
       - name: cache gradle
         uses: actions/cache@v5
@@ -361,7 +361,7 @@ jobs:
       - name: cache shaderc
         uses: actions/cache@v5
         with:
-          path: and/cache/shaderc/*/*/libshaderc.a
+          path: ~/.local/share/zox_sdk/android/cache/shaderc/*/*/libshaderc.a
           key: shaderc-${{ hashFiles('bsh/android/prepare.sh', 'bsh/android/shaderc.sh') }}
       - name: sdl3
         run: bash bsh/devops/libs-download.sh --sdl3
@@ -520,8 +520,8 @@ jobs:
         uses: actions/cache@v5
         with:
           path: |
-            and/sdk
-            and/gradle
+            ~/.local/share/zox_sdk/android/sdk
+            ~/.local/share/zox_sdk/android/gradle
           key: android-${{ hashFiles('bsh/android/prepare.sh') }}
       # its own key: the phone jobs save ext without xr, so xr downloaded every run (maven 429s)
       - name: cache openxr
@@ -541,7 +541,7 @@ jobs:
       - name: cache shaderc
         uses: actions/cache@v5
         with:
-          path: and/cache/shaderc/*/*/libshaderc.a
+          path: ~/.local/share/zox_sdk/android/cache/shaderc/*/*/libshaderc.a
           key: shaderc-${{ hashFiles('bsh/android/prepare.sh', 'bsh/android/shaderc.sh') }}
       - name: sdl3
         run: bash bsh/devops/libs-download.sh --sdl3
@@ -690,13 +690,13 @@ jobs:
           DEBIAN_FRONTEND: noninteractive
         run: |
           bash bsh/devops/ci_packages.sh $(bash bsh/deps.sh --web)
-      # emscripten's sdk (with its sdl3 port) and playwright's chromium, both in web/
+      # emscripten's sdk (with its sdl3 port) and playwright's chromium (bsh/shared/sdk.sh)
       - name: cache emsdk
         uses: actions/cache@v5
         with:
           path: |
-            web/emsdk
-            web/playwright
+            ~/.local/share/zox_sdk/web/emsdk
+            ~/.local/share/zox_sdk/web/playwright
           key: web-${{ hashFiles('bsh/devops/web.sh', 'bsh/tests/web_tst.sh') }}
       - uses: ./.github/actions/libs
       - name: build

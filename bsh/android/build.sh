@@ -131,10 +131,11 @@ mkdir -p "${apk_dir}"
 # ============================================================
 
 and_path="${root}/and"
-sdk_path="${and_path}/sdk"
-ndk_path="${and_path}/ndk"
+source "${root}/bsh/shared/sdk.sh"
+sdk_path="${zox_sdk_android}/sdk"
+ndk_path="${zox_sdk_android}/ndk"
 staging_path="${and_path}/${game_name}"
-aapt2_path="${and_path}/tools/aapt2"
+aapt2_path="${zox_sdk_android}/tools/aapt2"
 jni_path="${staging_path}/app/jni"
 sdl_jni_path="${jni_path}/SDL"
 src_path="${root}/src"
@@ -157,7 +158,7 @@ sources=(
 # ============================================================
 
 android_api="35"
-gradle_path="${and_path}/gradle"
+gradle_path="${zox_sdk_android}/gradle"
 gradle_version="8.10.2"
 strings_path="${staging_path}/app/src/main/res/values/strings.xml"
 
@@ -669,12 +670,12 @@ EOF
 
 echo "- Application.mk configured"
 
-# vulkan: shaderc is built once per ndk/abi into and/cache, then linked as a prebuilt static library
+# vulkan: shaderc is built once per ndk/abi into the shared tools' cache (bsh/shared/sdk.sh), then linked as a prebuilt static library
 if [[ "${gfx}" == "vulkan" ]]; then
     ndk_version="$(basename "$(readlink -f "${ndk_path}")")"
     zox_android_ndk="${ndk_path}" zox_android_ndk_version="${ndk_version}" zox_android_abi="${android_abi}" \
         bash "${root}/bsh/android/shaderc.sh"
-    shaderc_library="${root}/and/cache/shaderc/${ndk_version}/${android_abi}/libshaderc.a"
+    shaderc_library="${zox_sdk_android}/cache/shaderc/${ndk_version}/${android_abi}/libshaderc.a"
     case "${android_abi}" in
         arm64-v8a) ndk_abi_libdir="aarch64-linux-android" ;;
         x86_64) ndk_abi_libdir="x86_64-linux-android" ;;

@@ -34,7 +34,7 @@
 	- windows vulkan: libs-download.sh --vulkan-windows gets msys2's vulkan headers, loader and shaderc packages into
 	  ext/vulkan_windows (needs zstd), shaderc's dll goes in the zip, vulkan-1.dll is windows' own
 - linux and windows use SDL3, windows cross compiled with mingw
-- web: web.sh fetches emscripten's sdk into web/ (gitignored) the first time, sdl3 is emscripten's port
+- web: web.sh fetches emscripten's sdk into the shared tools folder the first time, sdl3 is emscripten's port
 	- python: emsdk and emcc need it; on windows web.sh finds a real one or installs it with winget (user scope,
 	  bsh/devops/deps_windows.sh install_windows_python), only for web builds
 	- play it: serve bin/zoxel_web (python -m http.server 8080 in it), open http://127.0.0.1:8080
@@ -148,7 +148,7 @@ from the other.
 - [libs](../../.github/actions/libs/action.yml) gives a job inc/flecs, and SDL (ext/ + lib/) if it asks, both cached: a lib
   or flecs script change rebuilds them. The `libs` job makes them once before the modules' jobs, only modules with tests
   that draw take SDL
-- android: android_prepare.sh downloads the sdk, ndk and gradle into and/ (cached until bsh/android/prepare.sh changes), android.sh signs the apk
+- android: bsh/android/prepare.sh downloads the sdk, ndk and gradle into the shared tools folder (bsh/shared/sdk.sh, cached until bsh/android/prepare.sh changes), android.sh signs the apk
 	- with your key once it's saved as the host's secrets: `bash bsh/android/keys.sh --github --codeberg`, any games named first
 	  (`all` is every key there is), `--check` only says which are saved, `--github=owner/repo` another repo: a game's own takes the
 	  names without its suffix. It needs gh or fj logged in, how is at the script's top

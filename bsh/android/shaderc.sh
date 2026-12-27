@@ -2,10 +2,11 @@
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-ndk="${zox_android_ndk:-${root}/and/ndk}"
+source "${root}/bsh/shared/sdk.sh"
+ndk="${zox_android_ndk:-${zox_sdk_android}/ndk}"
 abi="${zox_android_abi:-arm64-v8a}"
 ndk_version="${zox_android_ndk_version:-$(basename "$(readlink -f "${ndk}")")}"
-cache="${root}/and/cache/shaderc/${ndk_version}/${abi}"
+cache="${zox_sdk_android}/cache/shaderc/${ndk_version}/${abi}"
 library="${cache}/libshaderc.a"
 
 if [[ -f "${library}" ]]; then

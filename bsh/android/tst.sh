@@ -46,7 +46,8 @@ if [[ ${install} == "1" ]]; then
         exit 2
     fi
     if [[ -z "${package}" ]]; then
-        aapt=$(find and/sdk/build-tools -type f -name aapt -executable | sort -V | tail -1)
+        source bsh/shared/sdk.sh
+        aapt=$(find "${zox_sdk_android}/sdk/build-tools" -type f -name aapt -executable | sort -V | tail -1)
         if [[ -z "${aapt}" ]]; then
             echo "!! no aapt; set zox_android_package instead"
             exit 2

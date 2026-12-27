@@ -6,7 +6,7 @@ set -euo pipefail
 #
 # Creates:
 #
-# and/
+# android/ in the shared tools folder (bsh/shared/sdk.sh)
 # ├── sdk/
 # ├── ndk/
 # └── gradle/
@@ -26,7 +26,8 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 
 host_arch="$(uname -m)"
 
-and_path="${root}/and"
+source "${root}/bsh/shared/sdk.sh"
+and_path="${zox_sdk_android}"
 sdk_path="${and_path}/sdk"
 ndk_path="${and_path}/ndk"
 gradle_path="${and_path}/gradle"
@@ -144,7 +145,6 @@ echo "> Creating Android directories"
 
 mkdir -p "${and_path}"
 mkdir -p "${sdk_path}"
-mkdir -p "${ndk_path}"
 mkdir -p "${gradle_path}"
 mkdir -p "${tmp_path}"
 mkdir -p "${and_path}/tools"
@@ -166,7 +166,7 @@ if [[ ! -x "${sdkmanager_path}" ]] || \
 
     curl -L --fail --progress-bar "${cmdline_tools_url}" -o "${cmdline_zip}"
 
-    rm -rf "${sdk_path}/cmdline-tools"
+    zox_sdk_remove "${sdk_path}/cmdline-tools"
     mkdir -p "${sdk_path}/cmdline-tools"
 
     unzip -q "${cmdline_zip}" -d "${sdk_path}/cmdline-tools"
@@ -227,7 +227,7 @@ done
 
 if [[ ! -d "${ndk_manager_path}" ]] || [[ "${ndk_is_valid}" != true ]]; then
     echo "> Installing or repairing Android NDK ${android_ndk_version}"
-    rm -rf "${ndk_manager_path}"
+    zox_sdk_remove "${ndk_manager_path}"
 
     if [[ "${host_arch}" == "aarch64" ]]; then
         ndk_url="https://github.com/HomuHomu833/android-ndk-custom/releases/download/r28/android-ndk-r28c-aarch64-linux-musl.tar.xz"
@@ -244,7 +244,7 @@ if [[ ! -d "${ndk_manager_path}" ]] || [[ "${ndk_is_valid}" != true ]]; then
 
         echo "> Installing ARM64-hosted Android NDK"
 
-        rm -rf "${sdk_path}/ndk/${android_ndk_version}"
+        zox_sdk_remove "${sdk_path}/ndk/${android_ndk_version}"
 
         mkdir -p "${sdk_path}/ndk"
 
@@ -282,17 +282,15 @@ fi
 
 echo "+ NDK installation verified"
 
-# Stable project-local NDK path.
+# Stable NDK path.
 #
 # android.sh can always use:
 #
-# and/ndk
+# android/ndk
 #
 # regardless of the actual NDK version.
 
-rm -rf "${ndk_path}"
-
-ln -s \
+ln -sfn \
     "${ndk_manager_path}" \
     "${ndk_path}"
 
@@ -341,7 +339,7 @@ if [[ ! -x "${gradle_bin}" ]]; then
 
     echo "> Installing Gradle"
 
-    rm -rf "${gradle_path}/gradle-${gradle_version}"
+    zox_sdk_remove "${gradle_path}/gradle-${gradle_version}"
 
     unzip -q \
         "${gradle_zip_path}" \
@@ -395,7 +393,7 @@ fi
 # Cleanup
 # ============================================================
 
-rm -rf "${tmp_path}"
+zox_sdk_remove "${tmp_path}"
 
 echo ""
 echo "+ Android environment ready"
