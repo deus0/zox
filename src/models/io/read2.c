@@ -7,6 +7,18 @@ long get_file_size(FILE *file) {
     return size;
 }
 
+// free everything read_vox has read so far and leave vox empty: callers dispose after every read, so a failed
+//  read must leave NULLs behind or the dispose frees twice (each model owns its voxels now)
+static void vox_free_read(vox_file* vox, int chunks_read) {
+    for (int i = 0; i < chunks_read; i++) {
+        free(vox->chunks[i].xyzi.voxels);
+    }
+    free(vox->chunks);
+    vox->chunks = NULL;
+    vox->palette.values = NULL;
+    vox->palette.values_rgb = NULL;
+}
+
 // Optimized function to read .vox file with adjusted axis handling
 int read_vox(const char* filename, vox_file *vox) {
     byte dbg_log = 0;
@@ -40,14 +52,14 @@ int read_vox(const char* filename, vox_file *vox) {
     // Parse header and main chunk
     start = get_time_ms();
     if (ptr + sizeof(vox_file_header) + sizeof(vox_file_chunk) > file_buffer + file_size) {
-        zox_loge("[vox] file too small for header or main chunk");
+        zox_loge("[vox] file too small for header or main chunk [%s]", filename);
         free(file_buffer);
         return EXIT_FAILURE;
     }
     memcpy(&vox->header, ptr, sizeof(vox_file_header));
     ptr += sizeof(vox_file_header);
     if (strncmp(vox->header.magic, "VOX ", 4) != 0) {
-        zox_loge("[vox] invalid magic value");
+        zox_loge("[vox] invalid magic value [%s]", filename);
         free(file_buffer);
         return EXIT_FAILURE;
     }
@@ -56,7 +68,7 @@ int read_vox(const char* filename, vox_file *vox) {
     // Parse pack chunk
     if (ptr + 4 <= file_buffer + file_size && !strncmp((char*)ptr, "PACK", 4)) {
         if (ptr + sizeof(vox_file_pack) > file_buffer + file_size) {
-            zox_loge("[vox] file too small for pack chunk");
+            zox_loge("[vox] file too small for pack chunk [%s]", filename);
             free(file_buffer);
             return EXIT_FAILURE;
         }
@@ -66,24 +78,22 @@ int read_vox(const char* filename, vox_file *vox) {
         vox->pack.model_nums = 1;
     }
     if (vox->pack.model_nums <= 0) {
-        zox_loge("[vox] invalid model_nums: %d", vox->pack.model_nums);
+        zox_loge("[vox] invalid model_nums: %d [%s]", vox->pack.model_nums, filename);
         free(file_buffer);
         return EXIT_FAILURE;
     }
     if (dbg_log) zox_log(" + [vox] model_nums: %d", vox->pack.model_nums);
     // Allocate chunks and parse in single pass
-    vox->chunks = malloc(vox->pack.model_nums * sizeof(vox_file_chunk_child));
+    vox->chunks = calloc(vox->pack.model_nums, sizeof(vox_file_chunk_child));
     if (!vox->chunks) {
-        zox_loge("[vox] failed to allocate chunks");
+        zox_loge("[vox] failed to allocate chunks [%s]", filename);
         free(file_buffer);
         return EXIT_FAILURE;
     }
-    size_t total_voxel_memory = 0;
-    byte *voxel_ptr = NULL;
     for (int i = 0; i < vox->pack.model_nums; i++) {
         if (ptr + sizeof(vox_file_size) + 12 > file_buffer + file_size) {
-            zox_loge("[vox] file too small for chunk %d", i);
-            free(vox->chunks);
+            zox_loge("[vox] file too small for chunk %d [%s]", i, filename);
+            vox_free_read(vox, i);
             free(file_buffer);
             return EXIT_FAILURE;
         }
@@ -96,34 +106,30 @@ int read_vox(const char* filename, vox_file *vox) {
         int3 xyz = {size.xyz.x, size.xyz.z, size.xyz.y};
         int voxels_length = int3_array_size(xyz);
         if (voxels_length <= 0) {
-            zox_loge("[vox] invalid voxel length for chunk %d", i);
-            free(vox->chunks);
+            zox_loge("[vox] invalid voxel length for chunk %d [%s]", i, filename);
+            vox_free_read(vox, i);
             free(file_buffer);
             return EXIT_FAILURE;
         }
-        total_voxel_memory += voxels_length;
         memcpy(&vox->chunks[i].xyzi.name, ptr, 4); ptr += 4;
         memcpy(&vox->chunks[i].xyzi.chunk_content, ptr, 4); ptr += 4;
         memcpy(&vox->chunks[i].xyzi.chunk_nums, ptr, 4); ptr += 4;
         int num_voxels;
         memcpy(&num_voxels, ptr, 4); ptr += 4;
-        if (num_voxels < 0 || ptr + num_voxels * 4 > file_buffer + file_size) {
-            zox_loge("[vox] invalid num_voxels for chunk %d: %d", i, num_voxels);
-            free(vox->chunks);
+        // the count times 4 can overflow an int, so compare the bytes left over 4 instead
+        if (num_voxels < 0 || num_voxels > (file_buffer + file_size - ptr) / 4) {
+            zox_loge("[vox] invalid num_voxels for chunk %d: %d [%s]", i, num_voxels, filename);
+            vox_free_read(vox, i);
             free(file_buffer);
             return EXIT_FAILURE;
         }
-        if (!voxel_ptr) {
-            voxel_ptr = calloc(total_voxel_memory, 1);
-            if (!voxel_ptr) {
-                zox_loge("[vox] failed to allocate voxel buffer");
-                free(vox->chunks);
-                free(file_buffer);
-                return EXIT_FAILURE;
-            }
+        vox->chunks[i].xyzi.voxels = calloc(voxels_length, 1);
+        if (!vox->chunks[i].xyzi.voxels) {
+            zox_loge("[vox] failed to allocate voxel buffer [%s]", filename);
+            vox_free_read(vox, i);
+            free(file_buffer);
+            return EXIT_FAILURE;
         }
-        vox->chunks[i].xyzi.voxels = voxel_ptr;
-        voxel_ptr += voxels_length;
         if (dbg_log) zox_log("[vox] chunk %d num_voxels: %d", i, num_voxels);
         for (int j = 0; j < num_voxels; j++) {
             byte x = *ptr++;
@@ -135,9 +141,8 @@ int read_vox(const char* filename, vox_file *vox) {
             int3 position = {x, adjusted_y, adjusted_z};
             int array_index = int3_array_index(position, vox->chunks[i].size.xyz);
             if (array_index < 0 || array_index >= voxels_length) {
-                zox_loge("[vox] invalid array index for chunk %d voxel %d: %d", i, j, array_index);
-                free(vox->chunks[0].xyzi.voxels);
-                free(vox->chunks);
+                zox_loge("[vox] invalid array index for chunk %d voxel %d: %d [%s]", i, j, array_index, filename);
+                vox_free_read(vox, i + 1);
                 free(file_buffer);
                 return EXIT_FAILURE;
             }
@@ -154,9 +159,8 @@ int read_vox(const char* filename, vox_file *vox) {
     if (ptr + 4 <= file_buffer + file_size && !strncmp((char*)ptr, "RGBA", 4)) {
         if (dbg_log) zox_log(" + [vox] found RGBA chunk");
         if (ptr + 12 > file_buffer + file_size) {
-            zox_loge("[vox] file too small for palette header");
-            free(vox->chunks[0].xyzi.voxels);
-            free(vox->chunks);
+            zox_loge("[vox] file too small for palette header [%s]", filename);
+            vox_free_read(vox, vox->pack.model_nums);
             free(file_buffer);
             return EXIT_FAILURE;
         }
@@ -166,20 +170,18 @@ int read_vox(const char* filename, vox_file *vox) {
         int colors_length = vox->palette.chunk_content / 4;
         if (dbg_log) zox_log(" + [vox] palette colors_length: %d", colors_length);
         if (colors_length <= 0 || ptr + sizeof(color) * colors_length > file_buffer + file_size) {
-            zox_loge("[vox] invalid palette colors_length: %d", colors_length);
-            free(vox->chunks[0].xyzi.voxels);
-            free(vox->chunks);
+            zox_loge("[vox] invalid palette colors_length: %d [%s]", colors_length, filename);
+            vox_free_read(vox, vox->pack.model_nums);
             free(file_buffer);
             return EXIT_FAILURE;
         }
         vox->palette.values = malloc(sizeof(color) * colors_length);
         vox->palette.values_rgb = malloc(sizeof(color_rgb) * colors_length);
         if (!vox->palette.values || !vox->palette.values_rgb) {
-            zox_loge("[vox] failed to allocate palette");
+            zox_loge("[vox] failed to allocate palette [%s]", filename);
             free(vox->palette.values);
             free(vox->palette.values_rgb);
-            free(vox->chunks[0].xyzi.voxels);
-            free(vox->chunks);
+            vox_free_read(vox, vox->pack.model_nums);
             free(file_buffer);
             return EXIT_FAILURE;
         }
@@ -197,11 +199,10 @@ int read_vox(const char* filename, vox_file *vox) {
         vox->palette.values = malloc(sizeof(color) * colors_length);
         vox->palette.values_rgb = malloc(sizeof(color_rgb) * colors_length);
         if (!vox->palette.values || !vox->palette.values_rgb) {
-            zox_loge("[vox] failed to allocate default palette");
+            zox_loge("[vox] failed to allocate default palette [%s]", filename);
             free(vox->palette.values);
             free(vox->palette.values_rgb);
-            free(vox->chunks[0].xyzi.voxels);
-            free(vox->chunks);
+            vox_free_read(vox, vox->pack.model_nums);
             free(file_buffer);
             return EXIT_FAILURE;
         }

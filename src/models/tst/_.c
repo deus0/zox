@@ -11,6 +11,7 @@
 #include "vox_import.c"
 #include "vox_wide.c"
 #include "vox_export.c"
+#include "vox_torn.c"
 #include "grass_tufts.c"
 #include "creepers.c"
 #include "decay.c"
@@ -70,6 +71,7 @@ void zox_tsts_models() {
     zox_tst_set_setup("gravity_cube_model", NULL, 1);
     zox_tst_set_setup("furniture_models", NULL, 1);
     zox_tst_add("vox_export", vox_export_ready, vox_export_check, 15);
+    zox_tst_add("vox_torn", vox_torn_ready, vox_torn_check, 15);
     zox_tst_add("vox_import", zox_tst_vox_import_ready, zox_tst_vox_import_check, 30);
     zox_tst_set_setup("vox_import", zox_tst_renderer_setup_or(NULL), 1);
     zox_tst_set_app("vox_import");
