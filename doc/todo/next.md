@@ -63,7 +63,6 @@ First: lit blocks then mossy dirt (doc/plans/lit_blocks.md), xr hands and contro
   shows as a ghost controller. Controllers alone still work. Needs the headset
 - after the graph stack: a multi wfc node (wave function collapse over several input models: a head model and a chicken
   makes chicken heads, a wearable); a chicken drops one 10% of the time
-- run performance tests on git and add to reports
   - new section on pages
 - visual fly test, watch the camera fly, show a graph over the top of fps
   - camera just flys through world

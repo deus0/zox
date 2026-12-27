@@ -124,6 +124,10 @@ from the other.
 	  deus.codeberg.page/tests/ every hour (codeberg.org/deus/pages, update_tests.sh), shields.io won't read
 	  github.com files itself
 	- CI never commits or pushes to master; the pages site keeps one automatic commit, replaced each update
+- the `perf` workflow (perf.yml, a night on master with new commits, or `gh workflow run perf`) runs the perf tests on a release build
+  and adds their numbers to the `perf` release (history.tsv, 90 runs, bsh/devops/perf_history.sh); no build or test waits for it. The
+  pages site draws them at deus.codeberg.page/perf/ (update_perf.sh). Shared runners with no graphics card: compare a number with its
+  own line, not with a PC's
 - every night (.github/workflows/nightly_checks.yml, 2026-12-27), when master has a commit of the last day: `bsh/tests/game_flows.sh`,
   too slow for a push. By hand: `gh workflow run nightly_checks`
 - every push: then builds vulkan first, windows x64, linux x64, linux arm (github's arm runner,

@@ -4,16 +4,21 @@
 #   bash bsh/tests/perf.sh perf_wfc perf_meshing    only these
 #   bash bsh/tests/perf.sh --save                   also adds it to doc/stats/perf.md, a section for this commit (newest
 #                                             first): commit it with the change it measures, git keeps the history
+#   bash bsh/tests/perf.sh --tsv perf.tsv          also writes them raw, a line each: module/test, what, value, unit (ci's, perf_history.sh)
 #   other arguments go to bsh/tst.sh (--nobuild, --release, --gpu)
 # A number is lower is better; a change past 10% is flagged (!! slower, ++ faster). Run on the same machine and build
 #   to compare: the section names both.
 set -uo pipefail
 cd "$(dirname "$0")/../.."
 save=0
+tsv=""
 tests=()
 args=()
-for arg in "$@"; do
+while [[ $# -gt 0 ]]; do
+    arg="$1"
+    shift
     case "${arg}" in
+        --tsv) tsv="${1:?--tsv needs a file}"; shift ;;
         --save) save=1 ;;
         --*) args+=("${arg}") ;;
         *) tests+=("${arg}") ;;
@@ -42,13 +47,18 @@ git diff --quiet HEAD -- src gam 2>/dev/null || sha="${sha}+changes"
 section="## $(date +%F) \`${sha}\` $(git log -1 --format=%s | cut -c1-60) (${build}, $(hostname))"
 rows=()
 failed=0
+[[ -n "${tsv}" ]] && : > "${tsv}"
 for tst in "${tests[@]}"; do
     echo "> ${tst}" >&2
     bash bsh/tst.sh "${tst}" "${args[@]}" > /dev/null 2>&1 || { failed=1; rows+=("| ${tst} | failed | | | !! failed |"); }
     [[ " ${args[*]} " != *" --nobuild "* ]] && args+=(--nobuild)
+    # its log's folder is its module's: tst/<module>/<test>/<test>.log
+    log="$(ls "${log_dir}"/*/"${tst}/${tst}.log" 2> /dev/null | head -n 1)"
+    module="${log%/*/*}"
     while read -r what value unit; do
         value="${value#[}"
         value="${value%]}"
+        [[ -n "${tsv}" ]] && printf '%s\t%s\t%s\t%s\n' "${module##*/}/${tst}" "${what}" "${value}" "${unit%%,*}" >> "${tsv}"
         before="${last["${tst} ${what}"]:-}"
         change=""
         if [[ -n "${before}" ]]; then
@@ -57,7 +67,7 @@ for tst in "${tests[@]}"; do
             before="${before} ${unit}"
         fi
         rows+=("| ${tst} | ${what} | ${value} ${unit} | ${before} | ${change} |")
-    done < <(grep -aoP "\[tst\] \[perf\] ${tst} \K.*" $(ls "${log_dir}"/*/"${tst}/${tst}.log" 2> /dev/null | head -n 1))
+    done < <(grep -aoP "\[tst\] \[perf\] ${tst} \K.*" "${log:-/dev/null}")
 done
 table="$(printf '%s\n' "${section}" "" "| test | what | value | last | change |" "|---|---|---|---|---|" "${rows[@]}")"
 echo "${table}"

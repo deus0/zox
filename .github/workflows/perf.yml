@@ -1,0 +1,103 @@
+# the perf tests' numbers, once a night on master when it has a commit of the last day; the builds never wait for it
+#  - bsh/tests/perf.sh on a release build, drawn in software: a shared runner's times differ by a lot from run to run, so the site's
+#    /perf/ page sets each number against the runs before it
+#  - its files are on the perf release (tag perf): history.tsv every number of the last 90 runs, meta.json the last run
+#   by hand: gh workflow run perf
+name: perf
+
+on:
+  schedule:
+    - cron: '47 18 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: perf
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.check.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: check
+        run: |
+          changed=true
+          if [[ "${{ github.event_name }}" == "schedule" && -z "$(git log -1 --since=25.hours --format=%h)" ]]; then
+            changed=false
+          fi
+          echo "changed=${changed}" >> "$GITHUB_OUTPUT"
+
+  measure:
+    needs: check
+    if: needs.check.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    container: ubuntu:24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - name: packages
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: bash bsh/devops/ci_packages.sh $(bash bsh/deps.sh --tests)
+      - uses: ./.github/actions/libs
+        with:
+          sdl: linux_x64
+          build: 'yes'
+      # a test that fails leaves its numbers out, the others' are kept
+      - name: measure
+        env:
+          SDL_AUDIODRIVER: dummy
+          zox_tst_seed: 666
+        run: |
+          bash bsh/tests/perf.sh --release --tsv perf.tsv > perf.md || echo "!! a perf test failed"
+          cat perf.md
+          cat perf.md >> "$GITHUB_STEP_SUMMARY"
+          [[ -s perf.tsv ]]
+      - uses: actions/upload-artifact@v7
+        with:
+          name: perf
+          path: perf.tsv
+          retention-days: 14
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: perf-logs
+          path: |
+            tst/**/*_failed_*.log
+            tst/build.log
+          if-no-files-found: ignore
+          retention-days: 14
+
+  publish:
+    needs: measure
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: perf
+      - name: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          sha="${{ github.sha }}"
+          run="${{ github.server_url }}/${GH_REPO}/actions/runs/${{ github.run_id }}"
+          date="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          if gh release view perf > /dev/null 2>&1; then
+            # a history that can't be read is never replaced by a new one
+            if gh release view perf --json assets --jq '.assets[].name' | grep -qx history.tsv; then
+              gh release download perf --pattern history.tsv
+            fi
+          else
+            gh release create perf --prerelease --target "${sha}" --title "zoxel-perf" --notes "first numbers"
+          fi
+          bash bsh/devops/perf_history.sh perf.tsv history.tsv "${date}" "${sha}"
+          printf '{"date":"%s","sha":"%s","run":"%s","numbers":%s}\n' "${date}" "${sha}" "${run}" "$(wc -l < perf.tsv)" > meta.json
+          gh release upload perf history.tsv meta.json --clobber
+          gh release edit perf --title "zoxel-perf" --notes "perf tests of master, ${date%T*}, at ${sha}: ${run}"
