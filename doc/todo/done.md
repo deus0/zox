@@ -5,6 +5,8 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-27
+- 2026-12-27 [saves] a chunk's file cut short part way was taken as whole, half its voxels missing, and written over so; it's refused now
+  (load_voxel_node passes on a child's failure, tst block_table_trunc)
 - 2026-12-27 [tests] the perf tests time every thread, the slowest and the average one, the main thread's own work and its part of the shared and each module's time ([reading them](../engine/tests.md#reading-the-perf-numbers-perf_idle-perf_stream), tst thread_spans)
 - 2026-12-27 [devops] android's and the web's build tools are in one shared folder on the pc (bsh/shared/sdk.sh), not one in every checkout
 - 2026-12-27 [lights] tst perf_lights times a chunk's light grid at each depth

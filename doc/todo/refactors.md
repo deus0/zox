@@ -12,6 +12,9 @@ Code to restructure, cleanup and optimizations. New features are in [next.md](ne
 
 - 1293 places where a system reaches into another entity (2026-12-27, `bash bsh/lint/style.sh --list reach`), the most in the
   controllers, ui widgets, voxel terrain, networking and maps. Audited a module at a time, the worst taken first
+- Terrain bodies: eight systems (collisions, gravity, linking, water) each walk from a body to its terrain to its chunk by hand, though
+  `chunk_link_system` already keeps the body's `ChunkLink`
+- `map_position_system` has two jobs, the map's place and its pieces' tunks: the pieces' is a system of its own, by `MapPiecePosition`
 
 ## Priority
 

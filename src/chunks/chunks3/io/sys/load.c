@@ -16,7 +16,9 @@ byte load_voxel_node(ecs* world, FILE* in, VoxelNode* node) {
         }
         VoxelNode* children = get_children_VoxelNode(node);
         for (int i = 0; i < 8; i++) {
-            load_voxel_node(world, in, &children[i]);
+            if (!load_voxel_node(world, in, &children[i])) {
+                return 0;
+            }
         }
     } else {
         if (has_children_VoxelNode(node)) {

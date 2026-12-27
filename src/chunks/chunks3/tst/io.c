@@ -260,8 +260,115 @@ void zox_tst_block_datas_io_check(ecs* world) {
     collapse_VoxelNode(&old);
 }
 
+// tst: block_table_trunc, a cut or damaged saved chunk file is refused, never crashes (io/sys/load.c, block_table.c)
+//  - the good file loads whole, voxel by voxel as it saved
+//  - cut at 0 bytes, 1 byte and half: each refused, its bytes left as they were cut, none crashes; 1 byte short: its
+//    octree is whole and loads whole, the sections refused, the file left as it was
+//  - its first byte at 255 is a value, the file loads whole
+//  - a blocks.txt with more lines than block_table_max reads its first block_table_max
+//  - run: bash bsh/tst.sh block_table_trunc
+void zox_tst_block_table_trunc_check(ecs* world) {
+    VoxelNode original;
+    zox_tst_io_random_tree(&original, 3000, 5);
+    const char* path = zox_tst_path("block_table_trunc.dat");
+    FILE* out = fopen(path, "wb");
+    zox_tst_check(out != NULL, "couldn't write [%s]", path);
+    if (!out) {
+        collapse_VoxelNode(&original);
+        return;
+    }
+    save_voxel_node(out, &original);
+    BlockDatas datas = zox_tst_datas_new();
+    set_block_data(&datas, (byte3) { 3, 4, 5 }, 6);
+    save_block_datas(out, &datas);
+    dispose_BlockDatas(&datas);
+    fclose(out);
+    // the file's bytes, for the cuts
+    FILE* in = fopen(path, "rb");
+    fseek(in, 0, SEEK_END);
+    const long size = ftell(in);
+    rewind(in);
+    byte* bytes = malloc(size > 0 ? size : 1);
+    zox_tst_check(size > 0 && fread(bytes, 1, size, in) == (size_t) size, "reading [%s] failed", path);
+    fclose(in);
+    if (!bytes) {
+        remove(path);
+        collapse_VoxelNode(&original);
+        return;
+    }
+    // the good file loads whole, exactly as it saved
+    VoxelNode loaded;
+    create_VoxelNode(&loaded);
+    in = fopen(path, "rb");
+    const byte whole = load_voxel_node(world, in, &loaded);
+    fclose(in);
+    zox_tst_check(whole, "the good file was refused");
+    zox_tst_check(!zox_tst_io_differences(&original, &loaded), "the good file loaded [%i] voxels different",
+        zox_tst_io_differences(&original, &loaded));
+    collapse_VoxelNode(&loaded);
+    // cut at 0 bytes, 1 byte, half and 1 byte short: none crashes, each refused or loads what is whole
+    const long cuts[] = { 0, 1, size / 2, size - 1 };
+    byte remap[256];
+    for (int i = 0; i < 256; i++) {
+        remap[i] = i;
+    }
+    for (int c = 0; c < 4; c++) {
+        const long cut = cuts[c];
+        out = fopen(path, "wb");
+        fwrite(bytes, 1, cut, out);
+        fclose(out);
+        // the chunk's load refuses it, its bytes left as they were cut
+        zox_tst_check(!block_table_remap_chunk(world, path, remap), "the cut of [%li] bytes remapped", cut);
+        in = fopen(path, "rb");
+        fseek(in, 0, SEEK_END);
+        zox_tst_check(ftell(in) == cut, "the cut of [%li] bytes left [%li]", cut, ftell(in));
+        fclose(in);
+        // its octree: the 0, 1 byte and half cuts leave it short, refused; 1 byte short leaves it whole, loaded
+        create_VoxelNode(&loaded);
+        in = fopen(path, "rb");
+        const byte loaded_ok = load_voxel_node(world, in, &loaded);
+        fclose(in);
+        if (cut == size - 1) {
+            zox_tst_check(loaded_ok, "the 1 byte short cut's octree was refused");
+            zox_tst_check(!zox_tst_io_differences(&original, &loaded), "the 1 byte short cut loaded [%i] voxels different",
+                zox_tst_io_differences(&original, &loaded));
+        } else {
+            zox_tst_check(!loaded_ok, "the cut of [%li] bytes loaded", cut);
+        }
+        collapse_VoxelNode(&loaded);
+    }
+    // its first byte at the biggest is a value, the file loads whole
+    bytes[0] = 255;
+    out = fopen(path, "wb");
+    fwrite(bytes, 1, size, out);
+    fclose(out);
+    in = fopen(path, "rb");
+    create_VoxelNode(&loaded);
+    zox_tst_check(load_voxel_node(world, in, &loaded), "a file with its first byte at 255 was refused");
+    fclose(in);
+    collapse_VoxelNode(&loaded);
+    // a blocks.txt with more lines than block_table_max reads its first block_table_max, bounded
+    const char* table = zox_tst_path("block_table_trunc.txt");
+    out = fopen(table, "w");
+    zox_tst_check(out != NULL, "couldn't write [%s]", table);
+    if (out) {
+        for (int i = 0; i < block_table_max + 5; i++) {
+            fprintf(out, "block_%i\n", i);
+        }
+        fclose(out);
+        char ids[block_table_max][block_id_max];
+        zox_tst_check(block_table_read(table, ids) == block_table_max, "a table of [%i] lines didn't read [%i]",
+            block_table_max + 5, block_table_max);
+        remove(table);
+    }
+    free(bytes);
+    remove(path);
+    collapse_VoxelNode(&original);
+}
+
 void zox_tsts_chunks3_io() {
     zox_tst_add("block_datas_io", zox_tst_chunk_io_ready, zox_tst_block_datas_io_check, 30);
     zox_tst_add("chunk_io", zox_tst_chunk_io_ready, zox_tst_chunk_io_check, 30);
     zox_tst_add("block_table_remap", zox_tst_chunk_io_ready, zox_tst_block_table_remap_check, 30);
+    zox_tst_add("block_table_trunc", zox_tst_chunk_io_ready, zox_tst_block_table_trunc_check, 30);
 }
