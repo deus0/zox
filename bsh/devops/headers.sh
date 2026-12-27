@@ -95,6 +95,12 @@ for game in $(games); do
         above+=(-include "$folder/_.h")
     done
 done
+# a folder whose sources are gone (a module or a game moved away) leaves its header behind, git never takes it: both go
+while IFS= read -r header; do
+    [[ ! -f ${header%.h}.c ]] || continue
+    rm -f -- "$header"
+    rmdir -- "${header%/*}" 2> /dev/null || true
+done < <(find -P src gam -name _.h -type f)
 # the key last, and only once every header is on disk: a temp file moved in place, so two builds in one tree are safe
 { printf '%s\n' "${key%% *}" "$(own_key)"; } > "obj/headers.key.$$"
 mv "obj/headers.key.$$" obj/headers.key
