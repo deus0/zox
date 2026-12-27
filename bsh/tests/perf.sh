@@ -5,6 +5,7 @@
 #   bash bsh/tests/perf.sh --save                   also adds it to doc/stats/perf.md, a section for this commit (newest
 #                                             first): commit it with the change it measures, git keeps the history
 #   bash bsh/tests/perf.sh --tsv perf.tsv          also writes them raw, a line each: module/test, what, value, unit (ci's, perf_history.sh)
+#                                             a failed test's are left out
 #   other arguments go to bsh/tst.sh (--nobuild, --release, --gpu)
 # A number is lower is better; a change past 10% is flagged (!! slower, ++ faster). Run on the same machine and build
 #   to compare: the section names both.
@@ -50,7 +51,8 @@ failed=0
 [[ -n "${tsv}" ]] && : > "${tsv}"
 for tst in "${tests[@]}"; do
     echo "> ${tst}" >&2
-    bash bsh/tst.sh "${tst}" "${args[@]}" > /dev/null 2>&1 || { failed=1; rows+=("| ${tst} | failed | | | !! failed |"); }
+    passed=1
+    bash bsh/tst.sh "${tst}" "${args[@]}" > /dev/null 2>&1 || { passed=0; failed=1; rows+=("| ${tst} | failed | | | !! failed |"); }
     [[ " ${args[*]} " != *" --nobuild "* ]] && args+=(--nobuild)
     # its log's folder is its module's: tst/<module>/<test>/<test>.log
     log="$(ls "${log_dir}"/*/"${tst}/${tst}.log" 2> /dev/null | head -n 1)"
@@ -58,7 +60,7 @@ for tst in "${tests[@]}"; do
     while read -r what value unit; do
         value="${value#[}"
         value="${value%]}"
-        [[ -n "${tsv}" ]] && printf '%s\t%s\t%s\t%s\n' "${module##*/}/${tst}" "${what}" "${value}" "${unit%%,*}" >> "${tsv}"
+        [[ -n "${tsv}" && ${passed} == 1 ]] && printf '%s\t%s\t%s\t%s\n' "${module##*/}/${tst}" "${what}" "${value}" "${unit%%,*}" >> "${tsv}"
         before="${last["${tst} ${what}"]:-}"
         change=""
         if [[ -n "${before}" ]]; then

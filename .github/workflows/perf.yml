@@ -50,11 +50,12 @@ jobs:
         env:
           SDL_AUDIODRIVER: dummy
           zox_tst_seed: 666
+          zox_tst_timeout: 900       # drawn in software the portals take minutes
         run: |
           bash bsh/tests/perf.sh --release --tsv perf.tsv > perf.md || echo "!! a perf test failed"
           cat perf.md
           cat perf.md >> "$GITHUB_STEP_SUMMARY"
-          [[ -s perf.tsv ]]
+          [ -s perf.tsv ]     # sh, as every step in a container
       - uses: actions/upload-artifact@v7
         with:
           name: perf

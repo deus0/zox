@@ -9,6 +9,8 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-27 [devops] android's and the web's build tools are in one shared folder on the pc (bsh/shared/sdk.sh), not one in every checkout
 - 2026-12-27 [lights] tst perf_lights times a chunk's light grid at each depth
 - 2026-12-27 [devops] the perf tests run on github each night, their history on the site's /perf/ ([devops](../engine/devops.md))
+- 2026-12-27 [devops] the first perf run lost its numbers: a container's steps run in sh, which has no `[[`; the portals tests get the time
+  drawing in software takes, a failed test's numbers stay out of the history; perf_place crosses its chunk's edge again
 - 2026-12-27 [vulkan] closing frees what the last unfinished frame threw away too, it was left on the device (seen as bash bsh/tool.sh view_music ended)
 - 2026-12-27 [tools] `bash bsh/ui.sh` picks a terminal menu, stats the first of them; its test times are CI's last run, they were three weeks old
 - 2026-12-27 [ci] the tests report no longer shows failed tests with no name: 90 modules sent leftover results of the same name, over each other
