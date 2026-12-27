@@ -11,6 +11,7 @@ void import_actions_ui(ecs* world) {
     zox_module(actions_ui);
     zox_components_actions_ui(world);
     zox_systems_actions_ui(world);
+    add_player_actionbar(world, prefab_character3_player);
     zox_on_add(
         on_action_swapped,
         [none] actions_ui.ActionSwapped,

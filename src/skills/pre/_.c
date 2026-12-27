@@ -26,4 +26,8 @@ void spawn_prefabs_skills(ecs* world) {
         prefab_skill);
     prefab_skill_tentacle = spawn_prefab_tentacle(world, prefab_skill);
     prefab_skill_play_dead = spawn_prefab_play_dead(world, prefab_skill);
+    // the skills a player has beside its actionbar's, saved
+    const entity skillbook = spawn_slots(world, prefab_character3_player, 16);
+    slots_saved(world, skillbook, "skillbook");
+    zox_add(skillbook, Skillbook);
 }

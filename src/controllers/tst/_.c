@@ -488,6 +488,7 @@ void zox_tst_screenshot_check(ecs* world) {
 #include "right_click.c"
 #include "walk_inputs.c"
 #include "talk_aim.c"
+#include "player_parts.c"
 #include "jump_press.c"
 #include "touch_actions.c"
 #include "free_roam_pose.c"
@@ -569,6 +570,8 @@ void zox_tsts_controllers(ecs* world) {
     zox_tst_set_setup("walk_inputs", NULL, 1);
     zox_tst_add("talk_aim", zox_tst_stick_deadzone_ready, zox_tst_talk_aim_check, 30);
     zox_tst_set_setup("talk_aim", NULL, 1);
+    zox_tst_add("player_parts", zox_tst_stick_deadzone_ready, zox_tst_player_parts_check, 30);
+    zox_tst_set_setup("player_parts", NULL, 1);
     zox_tst_add("jump_press", zox_tst_stick_deadzone_ready, zox_tst_jump_press_check, 30);
     zox_tst_set_setup("jump_press", NULL, 1);
 #ifndef zox_module_universe

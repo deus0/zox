@@ -1,5 +1,6 @@
 #include "character.c"
 #include "skeleton.c"
+#include "player.c"
 
 ushort prefab_characters_count = 0;
 entity prefabs_characters3[32];
@@ -46,6 +47,8 @@ void spawn_prefabs_characters3D(ecs *world) {
     prefab_character3_skeleton = spawn_prefab_character3_skeleton(world, prefab_character3);
     prefabs_characters3[prefab_characters_count++] = prefab_character3;
     prefabs_characters3[prefab_characters_count++] = prefab_character3_skeleton;
+    prefab_character3_player = spawn_prefab_character3_player(world, prefab_character3_skeleton);
+    prefabs_characters3[prefab_characters_count++] = prefab_character3_player;
     if (prefab_realm) {
         zox_set(prefab_realm, CharactersChanceMax, { 0 });
     }

@@ -10,6 +10,7 @@
  */
 // Uses: Geometry & Models
 float item_pickup_scale = 0.125f * 1.5f;
+const float player_pickup_radius = 0.6f;
 double pickup_delay = 0.5;          // seconds a dropped item waits before it can be picked up
 // #define zox_prefabs_non_textured
 #define pickup_rotaion_speed 40

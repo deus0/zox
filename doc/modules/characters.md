@@ -34,6 +34,10 @@ character (characters)          gameplay, transform, LOD state, VoxLink, Rendere
 
 - There is one base prefab, `prefab_character3`. Skeleton characters use `prefab_character3_skeleton`, a child of it that only adds the `SkeletonOwner` tag.
 - Gameplay variants derive from these: `prefab_character3_npc`, `prefab_character3_skeleton_npc`, `prefab_character3_player`.
+- A player's (`characters3/pre/player.c`) has only what characters knows. Each module above adds its own part as it's
+  imported: the inventory (items), actionbar (actions), skillbook (skills), crafting's slots, what picks up (pickups), the
+  body (parts), its use and leave (controllers). A module with a new part does the same (tst player_parts).
+  A prefab doesn't get a child its own prefab gets later, so parts adds the body to both
 - Unique vs instanced is data, not a prefab. Gam adds `CharacterUnique` to realm metas when `is_characters_instanced` is 0.
 
 ### Ghosts
