@@ -3,6 +3,7 @@
 #   source bsh/devops/pictures.sh, from a script in bsh/tools:
 #   pictures_begin <folder> "$@"        its options: [<seed>] [--seed <n>] [--out <folder>] [--nobuild]
 #   pictures_run <tag> <game args>      the game's log lines by [tag] and its errors; its bmps are written to ${shots}
+#   pictures_draw <tag> <game args>     only that, for a tool making its own of them
 #   - <folder>/<seed>_<picture>.png, seed 1; the seed is its world's too. Left as bmps without imagemagick
 #   - on windows its window's hidden (--background), there's no driver without a display
 #   - pictures_game=<game> before them: another of gam/, not zoxel
@@ -26,8 +27,9 @@ pictures_begin() {
     shots=$(mktemp -d)
 }
 
-pictures_run() {
-    local tag="$1" game="${pictures_game:-zoxel}" bin lavapipe f name
+# builds and runs it, its pictures left in ${shots}
+pictures_draw() {
+    local tag="$1" game="${pictures_game:-zoxel}" bin lavapipe
     local -a screen=()
     shift
     if [[ ${build} == "1" ]]; then
@@ -45,6 +47,11 @@ pictures_run() {
     fi
     (cd "$(dirname "${bin}")" && env "${screen[@]}" zox_tst_seed="${seed}" nice -n 10 timeout 300 stdbuf -oL "./$(basename "${bin}")" \
         --background --nosaves --window 1280x720 "$@" 2>&1 | grep -E "\[${tag}\]|ERROR")
+}
+
+pictures_run() {
+    local f name
+    pictures_draw "$@"
     for f in "${shots}"/*.bmp; do
         [[ -s "${f}" ]] || continue
         name="${out}/${seed}_$(basename "${f}" .bmp)"

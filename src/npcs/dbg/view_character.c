@@ -1,0 +1,343 @@
+// --view-character <kinds>: a realm's kinds of character seen from every side, still and walking, then quits
+//  (bsh/tools/view_character.sh, which makes its pictures of what's written here)
+//  - kinds: a list, "elder,villager": view_character_kind's names, else a kind's own (ZoxName); a row each when there's room
+//  - its front, its left, its back, and from its right front above, a panel each (or one of them, --view-character-panel
+//    front, side, back or above), laid out as big as they fit its window; the same distance for all as many blocks tall,
+//    so two pictures compare
+//  - alone in the void: even light, one plain colour behind, lines a block apart on the ground, which stay as it walks
+//  - each frame view_character_step long whatever it took: idle.bmp, then walk_<0 to 7>.bmp, a step cycle's moments
+//    (SwingPhase, the first kind's)
+//  - --view-character-frames: frame_<n>.bmp in place of those, a clip's: idle, some steps, idle again, so it loops
+//  - --view-character-out <folder>, --view-character-seed <the realm's>, --view-character-builds: each kind lean,
+//    muscular, average, fat, then muscular and fat (BodyBuild)
+#define view_character_rows 12
+#define view_character_panels 4
+#define view_character_step (1.0 / 30)
+#define view_character_settle 45        // frames
+#define view_character_idle 45
+#define view_character_starts 30        // walking, till it's at its pace
+#define view_character_cycles 3         // of steps in its frames
+#define view_character_moments 8        // of the last cycle
+#define view_character_speed 1.4f       // metres a second, a player's walk
+#define view_character_fov 30.0f
+#define view_character_fill 0.9f       // of a panel's height, one as tall as its blocks
+#define view_character_wide 0.62f       // of its blocks' height, the most it is wide (its arms, a step)
+#define view_character_ground 20        // lines ahead
+#define view_character_ground_wide 0.9f     // blocks either side
+static const color view_character_behind = { 118, 126, 136, 255 };
+static const color view_character_line = { 92, 99, 108, 255 };
+
+enum { view_character_opens, view_character_generates, view_character_builds, view_character_stands, view_character_moves,
+    view_character_rests, view_character_steps, view_character_ends };
+
+typedef struct {
+    char kinds[200], out[200];
+    int seed;
+    byte builds;            // each kind's rows of builds, not one of its own
+    byte clip;              // its frames wanted, not its pictures
+    byte panel;             // one of view_character_panel_names alone, from 1
+    byte stage;
+    int frames;             // of its stage
+    int shots;              // frame_<n>.bmp
+    byte count, moment, cycles;
+    float phase;            // last frame's
+    entity realm;
+    entity npcs[view_character_rows];
+    entity cameras[view_character_rows * view_character_panels];
+} ViewCharacter;
+zoxc_custom(ViewCharacter);
+zox_tag(ViewCharacters);    // at it: its system runs only then
+
+static const char* const view_character_panel_names[view_character_panels] = { "front", "side", "back", "above" };
+static const float3 view_character_ways[view_character_panels] = { { 0, 0.12f, 1 }, { 1, 0.12f, 0 }, { 0, 0.12f, -1 }, { -0.62f, 0.62f, 0.75f } };
+
+static const float2 view_character_build_rows[] = { { 0, 0 }, { 1, 0 }, { 0.5f, 0.5f }, { 0, 1 }, { 1, 1 } };
+
+// a realm's kind by the name of what it is, the last of it (a villager: its common one), else by its own name
+static entity view_character_kind(ecs* world, entity realm, const char* name) {
+    const struct { const char* name; entity tag; } named[] = {
+        { "villager", zox_id(Villager) }, { "guard", zox_id(Guard) }, { "elder", zox_id(Elder) },
+        { "slime", zox_id(CharacterSlime) }, { "ghost", zox_id(Ghost) }, { "critter", zox_id(Critter) } };
+    entity tag = 0, found = 0;
+    for (byte i = 0; i < sizeof(named) / sizeof(*named); i++) {
+        tag = strcmp(named[i].name, name) ? tag : named[i].tag;
+    }
+    zox_each_link(world, realm, CharacterLinks, kind) {
+        if (tag ? zox_has_id(kind, tag) : zox_has(kind, ZoxName) && !strcmp(zox_getv(kind, ZoxName), name)) {
+            found = kind;
+        }
+    }
+    if (!found) {
+        zox_loge("[view_character] the realm has no [%s]", name);
+    }
+    return found;
+}
+
+static entity view_character_spawn(ecs* world, entity realm, entity kind, byte row) {
+    const float3 at = { 0, 1000 + row * 500.0f, 0 };   // out of each other's sight
+    const entity e = spawn_character3_npc(world, kind, realm, 0, 1000, 0, 0, at, quaternion_identity, NULL);
+    zox_add(e, DisableMovement);
+    zox_add(e, DisableGravity);
+    // no terrain to be inside of, nothing to aim at
+    zox_remove(e, InsideBlock);
+    zox_remove(e, TerrainLink);
+    zox_delete_safe(zox_get_link(world, e, RaycasterLink));
+    return e;
+}
+
+static byte view_character_spawn_rows(ecs* world, ViewCharacter* view) {
+    char names[200];
+    snprintf(names, sizeof(names), "%s", view->kinds);
+    const byte builds = view->builds ? sizeof(view_character_build_rows) / sizeof(float2) : 1;
+    for (char* rest = names, *name; (name = strtok_r(rest, ",", &rest));) {
+        const entity kind = view_character_kind(world, view->realm, name);
+        for (byte i = 0; zox_valid(kind) && i < builds && view->count < view_character_rows; i++) {
+            const entity e = view_character_spawn(world, view->realm, kind, view->count);
+            if (view->builds) {
+                zox_setv(e, BodyBuild, view_character_build_rows[i]);
+            }
+            view->npcs[view->count++] = e;
+        }
+    }
+    return view->count;
+}
+
+static byte view_character_built(ecs* world, entity e) {
+    const entity skeleton = get_skeleton(world, e);
+    if (!zox_valid(skeleton)) {
+        return !zox_has(e, BodyDirty);
+    }
+    const entity body = zox_get_child_by_id(world, e, zox_id(Body)), mesh = zox_get_link(world, skeleton, ActiveMesh);
+    return zox_valid(body) && zox_getv(body, PartIndex) && zox_getv(e, BodyDirty) == zox_generate_body_end &&
+        zox_valid(mesh) && !zox_has(mesh, SkeletonMeshStale) && is_skeleton_mesh_ready(world, mesh);
+}
+
+static inline float view_character_block() {
+    return 32 * vox_model_scale;
+}
+
+static inline byte view_character_angles(const ViewCharacter* view) {
+    return view->panel ? 1 : view_character_panels;
+}
+
+// how high a panel of a window that many across is for one that fits its width too
+static inline float view_character_room(int2 window, int count, int across) {
+    return fminf(window.y / (float) (count / across), window.x / (float) across / view_character_wide);
+}
+
+// how many panels across, what makes them biggest
+static int view_character_across(const ViewCharacter* view, int2 window) {
+    const int count = view->count * view_character_angles(view);
+    int best = 1;
+    for (int i = 2; i <= count; i++) {
+        best = count % i == 0 && view_character_room(window, count, i) >= view_character_room(window, count, best) ? i : best;
+    }
+    return best;
+}
+
+// its cameras along with it, their middle its blocks', its feet at their bottom
+static void view_character_look(ecs* world, const ViewCharacter* view, byte row) {
+    const entity e = view->npcs[row];
+    const float half = zox_getv(e, Bounds3D).y;
+    const float tall = view_character_block() * ceilf(half * 2 / view_character_block() - 0.1f);
+    const int2 window = zox_getv(main_app, WindowSize);
+    const byte angles = view_character_angles(view);
+    const int count = view->count * angles, across = view_character_across(view, window);
+    const float shown = tall * (window.y / (float) (count / across)) / view_character_room(window, count, across);
+    const float away = shown / view_character_fill * 0.5f / tanf(view_character_fov * 0.5f * degreesToRadians);
+    const float3 middle = float3_add(zox_getv(e, Position3D), (float3) { 0, tall * 0.5f - half, 0 });
+    for (byte i = 0; i < angles; i++) {
+        const entity camera = view->cameras[row * angles + i];
+        const float3 eye = float3_add(middle, float3_scale(float3_normalize(view_character_ways[view->panel ? view->panel - 1 : i]), away));
+        zox_setv(camera, Position3D, eye);
+        zox_setv(camera, Rotation3D, camera_look_at(eye, middle));
+    }
+}
+
+static void view_character_open_row(ecs* world, ViewCharacter* view, byte row) {
+    const float block = view_character_block();
+    const float3 at = zox_getv(view->npcs[row], Position3D);
+    const float ground = at.y - zox_getv(view->npcs[row], Bounds3D).y;
+    const byte angles = view_character_angles(view);
+    const int across = view_character_across(view, zox_getv(main_app, WindowSize));
+    for (byte i = 0; i < angles; i++) {
+        const entity camera = spawn_viewport_camera(world, main_app, at, quaternion_identity, view_character_fov,
+            viewport_grid_cell(row * angles + i, across, view->count * angles / across));
+        zox_setv(camera, Color, view_character_behind);
+        view->cameras[row * angles + i] = camera;
+        for (int j = -2; j <= view_character_ground; j++) {
+            const entity line = spawn_line3_alpha(world, (float3) { at.x - view_character_ground_wide * block, ground, at.z + j * block },
+                (float3) { at.x + view_character_ground_wide * block, ground, at.z + j * block }, 3, 0, view_character_line);
+            zox_link(world, line, CameraRenderer, camera);
+        }
+    }
+    zox_delete_safe(zox_get_link(world, view->npcs[row], MarkerLink));     // a quest's over its head
+    const entity skeleton = get_skeleton(world, view->npcs[row]);
+    if (zox_valid(skeleton)) {
+        bone_bodies_add(world, skeleton);       // as one in play
+    }
+}
+
+static inline void view_character_shoot(const ViewCharacter* view, const char* name) {
+    snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s/%s.bmp", view->out, name);
+}
+
+static inline void view_character_shoot_frame(ViewCharacter* view) {
+    char name[32];
+    snprintf(name, sizeof(name), "frame_%04i", view->shots++);
+    view_character_shoot(view, name);
+}
+
+// how far through its steps, a second a cycle without legs
+static inline float view_character_phase(ecs* world, const ViewCharacter* view) {
+    const entity skeleton = get_skeleton(world, view->npcs[0]);
+    return zox_valid(skeleton) ? zox_getv(skeleton, SwingPhase) : fmodf(view->frames / 30.0f, 1) * 2 * (float) M_PI;
+}
+
+static byte view_character_opened(ecs* world, ViewCharacter* view) {
+    if (!zox_valid(local_game) || !zox_valid(main_app) || view->frames < 5) {
+        return 0;
+    }
+    // alone on the screen: no menu, nor its scene
+    nohud = 1;
+    if (zox_valid(main_cameras[0])) {
+        const entity menu = zox_get_link(world, main_cameras[0], RenderTextureLink);
+        if (zox_valid(menu)) {
+            zox_add(menu, Invisible);
+        }
+        zox_add(main_cameras[0], CameraIdle);
+    }
+    view->realm = spawn_realm(world, local_game, view->seed);
+    realm_generate_start(world, view->realm);
+    return 1;
+}
+
+// a frame of it: the stage it's at next
+static byte view_character_stage(ecs* world, ViewCharacter* view) {
+    byte built = 1;
+    const float was = view->phase;
+    char name[32];
+    switch (view->stage) {
+        case view_character_opens:
+            return view_character_opened(world, view) ? view_character_generates : view_character_opens;
+        case view_character_generates:
+            // (its gear is a little after)
+            if (realm_generating(world, view->realm) || view->frames < 90) {
+                return view_character_generates;
+            }
+            return view_character_spawn_rows(world, view) ? view_character_builds : view_character_ends;
+        case view_character_builds:
+            for (byte i = 0; i < view->count; i++) {
+                built &= view_character_built(world, view->npcs[i]);
+            }
+            if (!built || view->frames < 30) {
+                return view_character_builds;
+            }
+            for (byte i = 0; i < view->count; i++) {
+                view_character_open_row(world, view, i);
+            }
+            zox_time_step = view_character_step;
+            return view_character_stands;
+        case view_character_stands:
+            if (view->frames < view_character_settle) {
+                return view_character_stands;
+            }
+            if (view->clip) {
+                return view_character_moves;
+            }
+            view_character_shoot(view, "idle");
+            return view_character_steps;
+        case view_character_moves:
+            view_character_shoot_frame(view);
+            view->phase = view_character_phase(world, view);
+            view->cycles += view->frames > view_character_idle + view_character_starts && view->phase < was;
+            return view->cycles == view_character_cycles ? view_character_rests : view_character_moves;
+        case view_character_rests:
+            view_character_shoot_frame(view);
+            return view->frames == view_character_idle ? view_character_ends : view_character_rests;
+        default:
+            view->phase = view_character_phase(world, view);
+            const float next = view->moment * 2 * (float) M_PI / view_character_moments;
+            if (view->frames >= view_character_starts && (view->moment ? view->phase >= next && was < next : view->phase < was)) {
+                snprintf(name, sizeof(name), "walk_%i", view->moment);
+                view_character_shoot(view, name);
+                view->moment++;
+            }
+            return view->moment == view_character_moments ? view_character_ends : view_character_steps;
+    }
+}
+
+void view_character_system(iter* it) {
+    zox_sys_on_begin();
+    zox_sys_world();
+    zox_sys_begin();
+    zox_sys_out(ViewCharacter);
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_o(ViewCharacter, view);
+        if (zox_screenshot_request[0]) {
+            continue;
+        }
+        if (view->stage == view_character_ends) {
+            engine_end();
+            continue;
+        }
+        const byte walking = view->stage == view_character_steps || (view->stage == view_character_moves && view->frames > view_character_idle);
+        for (byte j = 0; j < view->count; j++) {
+            zox_setv(view->npcs[j], Rotation3D, quaternion_identity);
+            zox_setv(view->npcs[j], Velocity3D, ((float3) { 0, 0, walking ? view_character_speed : 0 }));
+            if (view->cameras[0]) {
+                view_character_look(world, view, j);
+            }
+        }
+        const byte stage = view_character_stage(world, view);
+        view->frames = stage == view->stage ? view->frames + 1 : 0;
+        view->stage = stage;
+    }
+    zox_sys_on_end();
+} zoxd_system(view_character_system);
+
+static void process_launch_view_character(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        char* argv[3];
+        if (!launch_argument(world, it->entities[i], zox_lookup(world, "npcs"), argv)) {
+            continue;
+        }
+        const entity e = zox_lookup(world, "view_character");
+        ViewCharacter* view = zox_getm(e, ViewCharacter);
+        if (!strcmp(argv[1], "--view-character")) {
+            snprintf(view->kinds, sizeof(view->kinds), "%s", argv[2]);
+            zox_add(e, ViewCharacters);
+        } else if (!strcmp(argv[1], "--view-character-out")) {
+            snprintf(view->out, sizeof(view->out), "%s", argv[2]);
+        } else if (!strcmp(argv[1], "--view-character-seed")) {
+            view->seed = int_max(1, atoi(argv[2]));
+        } else if (!strcmp(argv[1], "--view-character-panel")) {
+            for (byte j = 0; j < view_character_panels; j++) {
+                view->panel = strcmp(view_character_panel_names[j], argv[2]) ? view->panel : j + 1;
+            }
+        } else if (!strcmp(argv[1], "--view-character-frames")) {
+            view->clip = 1;
+        } else {
+            view->builds = 1;
+        }
+    }
+}
+
+static void spawn_view_character(ecs* world) {
+    zoxd(ViewCharacter);
+    zoxd_tag(ViewCharacters);
+    zox_system_1(
+        view_character_system,
+        zoxp_dbg_end,
+        [out] npcs.ViewCharacter,
+        [none] npcs.ViewCharacters
+    );
+    static const char* launch_args[] = { "--view-character", "--view-character-out", "--view-character-seed", "--view-character-builds",
+        "--view-character-panel", "--view-character-frames" };
+    spawn_launch_args(world, zox_lookup(world, "npcs"), launch_args, sizeof(launch_args) / sizeof(*launch_args));
+    zox_on_add(process_launch_view_character, [none] args.ArgInvoke);
+    const entity e = zox_new();
+    zox_set_name(e, "view_character");
+    zox_set(e, ViewCharacter, { .out = ".", .seed = 1 });
+}

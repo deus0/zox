@@ -39,6 +39,8 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-28 [quests] a dialogue started with a villager in a town finishes the find quest by itself: quests hears the dialogue start, a player's
   talking no longer calls it
 - 2026-12-28 [settings] the settings are an entity of their own (`Settings`), each setting its child: modules add theirs to it, the app owns none
+- 2026-12-28 [tools] `bash bsh/tool.sh view_character <kinds>` shows a realm's characters from four sides on plain ground, still and walking,
+  as pictures, a gif and an mp4 ([tools.md](../engine/tools.md)). build_views is its `--builds`
 - 2026-12-28 [quests] the find a town quest is done by walking into one, and handed in to its elder: one person a town, in a hat on its square,
   with a marker and lines of their own. The tracker says who and where. Any villager used to finish it with their usual talk (tst town_elder,
   quest_found_town)

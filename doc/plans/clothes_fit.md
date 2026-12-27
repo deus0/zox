@@ -30,7 +30,7 @@ takes its fit as variables, a model made for a wearer's fit when it's first worn
 - the shirt blueprint: shapes from variables (its boxes as create shape nodes fed by variables, unioned)
 - chunks3: combine_fitted stays (fits are placed at their own size)
 - tests: clothes over builds (lean to heavy, each fitted: its torso within a margin of its chest's sides), at every
-  Block Res; build_views to look at
+  Block Res; `view_character villager --builds` to look at
 
 ## Open
 - Shorts and other clothes the same way once the shirt's in.

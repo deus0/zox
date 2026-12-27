@@ -50,8 +50,8 @@ into a grid and builds the body's voxels and bones once (`octree_from_grid`). Cl
 growing the body's parts through the cloth and its hollow inside the clothes' `MaskOctree`, a cellular automaton a layer
 at a time, only the unset read each layer (doc/features/skeletons.md): so a garment's bones follow its mask's shape. At Block
 Res 4 cloth is a voxel thick, a side and a sleeve can be one wall: posed models (arms out) for those. Tests: `body_builds` (a limb's builds, clearly thinner to broader,
-the nearest picked), `town_guards` (a guard's build), the `build_views` dev tool (a row of villagers across builds, front
-and side).
+the nearest picked), `town_guards` (a guard's build), `view_character villager
+--builds` (a tool, [tools.md](../engine/tools.md): one across builds).
 
 ## Parts UI
 
