@@ -48,10 +48,10 @@
 - one of each of the realm's metals: a sword from every ore it has, named after it (an iron sword, a copper sword)
 - its blade the metal's colour, its guard and pommel the metal darker, its grip the realm's wood
 - a blade to a point, a guard across, a grip, a pommel; the same shape whatever its metal
-- worn on the back: down the middle of the back, hilt up between the shoulders and the blade down; given a sword, it
-  goes there, and its skill, Slash, goes on the action bar
+- equipped in a hand's held slot ([parts.md](parts.md) Held), seen on the back: down its middle, hilt up between the
+  shoulders and the blade down; given a sword, it goes there, and its skill, Slash, goes on the action bar
 - one a slot, as all worn gear is: two swords of a kind take two slots
-- taken off the back it stays where it's put, the action bar too, until it's put on the back again by hand
+- taken out of its held slot it stays where it's put, the action bar too, until it's put in one again by hand
 - Slash picked: the hand reaches over the shoulder and draws the sword (a moment's pause, no attack till it's out), then
   holds it by its grip, the blade up from the hand
 - another picked (punch): the hand puts it back over the shoulder, the sword in the hand till then; an item picked

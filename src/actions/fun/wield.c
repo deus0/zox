@@ -1,6 +1,6 @@
-// Wielding: a weapon (a sword) is worn on its user's back, its skill (WieldSkill: a slash) on the action bar
+// Wielding: a weapon (a sword) is in its user's held slot (HeldSlot), on the back, its skill (WieldSkill: a slash) on the action bar
 //  - its skill picked, the hand reaches over the shoulder and draws it (bones zox_swing_draw, its mark the grab): its
-//    back slot is SlotDrawn, the weapon held in the hand, its skill used only once it's there (sys/activate.c)
+//    slot is SlotDrawn, the weapon held in the hand, its skill used only once it's there (sys/activate.c)
 //  - another picked, the hand puts it back the same way (an item picked: back at once, the hand free for it)
 //  - its draw's time the weapon's WarmupTime
 
@@ -14,32 +14,45 @@ static inline entity wield_skill_of(ecs* world, entity weapon) {
     return zox_valid(skill) ? skill : zox_valid(kind) ? zox_get_link(world, kind, WieldSkill) : 0;
 }
 
-// a character's weapon worn on its back (a BackSlot's item with a skill), its slot in slot; 0 none
-static inline entity wield_weapon(ecs* world, entity character, entity* slot) {
-    *slot = 0;
+// a character's held slots, one a hand, its right hand's (the one that swings) first
+static inline entity_array_d* wield_slots(ecs* world, entity character) {
     const entity body = zox_get_child_by_id(world, character, zox_id(Body));
-    if (!zox_valid(body)) {
-        return 0;
-    }
-    entity_array_d* backs = get_equip_slots_in_children(world, body, zox_id(BackSlot));
-    entity worn = 0;
-    for (size_t b = 0; b < backs->size && !worn; b++) {
-        const entity item = zox_get_link(world, backs->data[b], DataLink);
-        if (zox_valid(wield_skill_of(world, item))) {
-            *slot = backs->data[b];
-            worn = item;
+    entity_array_d* slots = zox_valid(body) ? get_equip_slots_in_children(world, body, zox_id(HeldSlot)) : create_entity_array_d(1);
+    for (size_t k = 1; k < slots->size; k++) {
+        const entity slot = slots->data[k];
+        if (zox_getv(zox_get_parent(world, slot), SlotType) == zox_slot_lhand) {     // (its parts' left, low x, is its right)
+            slots->data[k] = slots->data[0];
+            slots->data[0] = slot;
         }
     }
-    dispose_entity_array_d(backs);
-    return worn;
+    return slots;
 }
 
-// its skill's the action picked
-static inline byte wield_picked(ecs* world, entity weapon, entity action) {
-    const entity skill = wield_skill_of(world, weapon);
-    return zox_valid(skill) && zox_valid(action) && (action == skill || zox_get_prefab(world, action) == skill);
+// the held slot whose weapon an action uses (the action its skill), 0 none
+static inline entity wield_slot(ecs* world, entity character, entity action) {
+    entity found = 0;
+    if (zox_valid(action)) {
+        entity_array_d* slots = wield_slots(world, character);
+        for (size_t k = 0; k < slots->size && !found; k++) {
+            const entity skill = wield_skill_of(world, zox_get_link(world, slots->data[k], DataLink));
+            const byte uses = zox_valid(skill) && (action == skill || zox_get_prefab(world, action) == skill);
+            found = uses ? slots->data[k] : 0;
+        }
+        dispose_entity_array_d(slots);
+    }
+    return found;
 }
 
+// the held slot whose weapon is out in the hand, 0 none
+static inline entity wield_drawn(ecs* world, entity character) {
+    entity_array_d* slots = wield_slots(world, character);
+    entity found = 0;
+    for (size_t k = 0; k < slots->size && !found; k++) {
+        found = zox_has(slots->data[k], SlotDrawn) ? slots->data[k] : 0;
+    }
+    dispose_entity_array_d(slots);
+    return found;
+}
 // its hand's still on the way to the back's hilt (its mark not reached: past it, a new reach can begin)
 static inline byte wield_drawing(ecs* world, entity character) {
     const entity skeleton = get_skeleton(world, character);
@@ -70,11 +83,10 @@ static inline float3 wield_grip(ecs* world, entity character, entity back, entit
     return float3_sub(grip, zox_getv(bones->value[0], BonePosition));
 }
 
-// its draw (or put back) begun: the hand over the shoulder to its grip
-static inline void wield_reach(ecs* world, entity character, entity weapon, entity action) {
+// a held slot's draw (or put back) begun: the hand over the shoulder to its weapon's grip
+static inline void wield_reach(ecs* world, entity character, entity slot, entity action) {
+    const entity weapon = zox_get_link(world, slot, DataLink);
     const float time = zox_has(weapon, WarmupTime) ? zox_getv(weapon, WarmupTime) : 0.6f;
-    entity back = 0;
-    wield_weapon(world, character, &back);
     skeleton_swing_begin(world, character, action, zox_current_time, time > 0 ? time : 0.6f, zox_swing_draw,
-        wield_grip(world, character, back, weapon));
+        wield_grip(world, character, slot, weapon));
 }

@@ -29,7 +29,7 @@ typedef struct {
 zoxc(ItemPlaceAim, BlockPlace);   // a block item's place, planned at its swing's start (what its preview showed)
 // Links
 zox_tag(ItemLink);
-zox_tag(WieldSkill);         // a weapon's skill (a sword's slash): given the weapon, it's worn on the back and its skill
+zox_tag(WieldSkill);         // a weapon's skill (a sword's slash): given the weapon, it's in a held slot and its skill
                              //  goes on the action bar, picked it's drawn (actions/eve/wield.c)
 
 void zox_components_items(ecs* world) {

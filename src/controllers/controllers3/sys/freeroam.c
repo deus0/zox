@@ -30,6 +30,10 @@ void seat_camera_on_character(ecs* world, entity e, entity character) {
     if (zox_has(e, CanRoam)) {
         zox_remove(e, CanRoam);
     }
+    const entity last = zox_get_link(world, e, CameraTarget);
+    if (zox_valid(last) && last != character && zox_get_link(world, last, CameraLink) == e) {
+        zox_set_link(world, last, CameraLink, 0);   // off the one it was on, whose body built again took it back
+    }
     const float3 euler = { 0, 180, 0 };
     zox_link(world, e, CharacterLink, character);
     zox_link(world, e, CameraTarget, character);

@@ -1,5 +1,5 @@
-// a weapon given (fun/wield.c): put in an action bar slot (DataDirty: picked up, given), it's worn on its holder's back
-//  (an empty BackSlot it fits) and its skill takes its place on the bar (known already: the slot's emptied)
+// a weapon given (fun/wield.c): put in an action bar slot (DataDirty: picked up, given), it goes in its holder's held slot
+//  (an empty HeldSlot it fits, seen on the back) and its skill takes its place on the bar (known already: the slot's emptied)
 //  - one its wearer took off (TakenOff) stays where they put it
 static void actionbar_wield_event(iter* it) {
     zox_sys_world();
@@ -13,17 +13,17 @@ static void actionbar_wield_event(iter* it) {
         if (!zox_valid(skill) || !zox_valid(body) || !zox_has(character, BodyDirty) || zox_has(weapon, TakenOff)) {
             continue;
         }
-        entity_array_d* backs = get_equip_slots_in_children(world, body, zox_id(BackSlot));
+        entity_array_d* slots = wield_slots(world, character);
         entity back = 0;
-        for (size_t b = 0; b < backs->size && !back; b++) {
-            back = !zox_valid(zox_get_link(world, backs->data[b], DataLink)) && can_place_in_slot(world, backs->data[b], weapon) ?
-                backs->data[b] : 0;
+        for (size_t b = 0; b < slots->size && !back; b++) {
+            back = !zox_valid(zox_get_link(world, slots->data[b], DataLink)) && can_place_in_slot(world, slots->data[b], weapon) ?
+                slots->data[b] : 0;
         }
-        dispose_entity_array_d(backs);
+        dispose_entity_array_d(slots);
         if (!back) {
             continue;   // nowhere to wear it: kept on the bar
         }
-        // first, so it's known as the back's changed (back_wield_event)
+        // first, so it's known as the held slot's changed (held_wield_event)
         zox_set_link(world, slot, DataLink, character_knows(world, character, skill) ? 0 : spawn_user_skill(world, character, skill));
         zox_set_link(world, back, DataLink, weapon);
         zox_add(back, DataDirty);
@@ -31,9 +31,9 @@ static void actionbar_wield_event(iter* it) {
     }
 }
 
-// a back slot changed (DataDirty): a weapon worn gives its skill if it isn't known, one taken off while drawn leaves
+// a held slot changed (DataDirty): a weapon worn gives its skill if it isn't known, one taken off while drawn leaves
 //  the hand
-static void back_wield_event(iter* it) {
+static void held_wield_event(iter* it) {
     zox_sys_world();
     for (int i = 0; i < it->count; i++) {
         const entity back = it->entities[i];
@@ -69,17 +69,16 @@ static void wield_mark_event(iter* it) {
         if (!zox_valid(character) || !zox_has(character, ActiveAction)) {
             continue;
         }
-        entity back = 0;
-        const entity weapon = wield_weapon(world, character, &back);
-        const byte picked = wield_picked(world, weapon, zox_getv(character, ActiveAction));
-        const byte drawn = zox_valid(weapon) && zox_has(back, SlotDrawn);
-        if (!zox_valid(weapon) || picked == drawn) {
+        const entity picked = wield_slot(world, character, zox_getv(character, ActiveAction));
+        const entity drawn = wield_drawn(world, character);
+        if (picked == drawn) {
             continue;
         }
+        if (drawn) {
+            zox_remove(drawn, SlotDrawn);
+        }
         if (picked) {
-            zox_add(back, SlotDrawn);
-        } else {
-            zox_remove(back, SlotDrawn);
+            zox_add(picked, SlotDrawn);
         }
         zox_setv(character, BodyDirty, zox_generate_body_start);
         zox_setv(character, ActiveActionDirty, zox_dirty_trigger);  // held, or let go (sys/hold.c)

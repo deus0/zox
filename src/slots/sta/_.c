@@ -28,7 +28,8 @@
 #define zox_slot_arm_guard 25   // over an upper arm (a rerebrace)
 #define zox_slot_bracer 26      // over a forearm (a vambrace)
 #define zox_slot_thigh_guard 27 // over a thigh (a cuisse)
-#define zox_slot_back 28        // on the chest's back (a sword, when not held)
+#define zox_slot_back 28        // on the chest's back (a backpack)
+#define zox_slot_held 29        // what a hand holds (a sword)
 
 // what each kind of body part and gear slot is called, by its SlotType (zox_slot_head..)
 static const char* slot_type_names[] = {
@@ -60,7 +61,8 @@ static const char* slot_type_names[] = {
     "Arm Guard",
     "Bracer",
     "Thigh Guard",
-    "Back",
+    "Backpack",
+    "Held",
 };
 
 const char* slot_type_name(byte type) {

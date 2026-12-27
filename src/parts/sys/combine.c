@@ -33,6 +33,7 @@ typedef struct {
     byte* max_depth;
     float arm;                  // its upper arms' and forearms' heights by it (its wearer's arm, body_arm_scale)
     float2 build;               // its parts' models nearest it (its character's BodyBuild, fun/build.c), x below 0 none
+    int back;                   // how deep what's on its back is by now: the next goes over it
 } body_build;
 
 // a part below 0 moves the grid up that axis to fit it: every entry placed before it, and their slots, 0 past bounds
@@ -108,6 +109,9 @@ static void body_build_fingers(ecs* world, body_build* b, entity slot, entity ha
 
 // an entry's parent entry + 1: its slot's parent slot's; a finger's segment (fun/hand.c) its palm's, or the segment above's
 static inline byte body_entry_parent(ecs* world, entity slot, int k) {
+    if (zox_has(slot, SlotOnBack)) {
+        return 1;       // the chest's
+    }
     const byte own = zox_has(slot, PartIndex) ? zox_getv(slot, PartIndex) : 0;
     if (own && own != k + 1) {
         return hand_segment_index(k - own) ? k : own;
@@ -154,7 +158,7 @@ void build_body_parts(ecs *world, entity slot, body_build* b, byte dbg_log) {
         *b->max_depth = part_max_depth;
     }
     // Get Parent Data
-    entity parent_slot = zox_get_parent(world, slot);
+    entity parent_slot = zox_has(slot, SlotOnBack) ? b->slots->data[0] : zox_get_parent(world, slot);    // (the chest first)
     byte3 parent_position = parent_slot > 0 && zox_has(parent_slot, PartPosition) ? zox_getv(parent_slot, PartPosition) : byte3_zero;
     int3 parent_size = parent_slot > 0 && zox_has(parent_slot, PartSize) ? byte3_to_int3(zox_getv(parent_slot, PartSize)) : int3_zero;
     // Calculate Placement Position
@@ -213,7 +217,8 @@ void build_body_parts(ecs *world, entity slot, body_build* b, byte dbg_log) {
     } else if (anchor == body_anchor_left) {
         part_position = (int3) { parent_position.x + offset.x - part_size.x, centred.y, centred.z };
     } else if (anchor == body_anchor_back) {
-        part_position = (int3) { centred.x, centred.y, parent_position.z + offset.z - part_size.z };
+        part_position = (int3) { centred.x, centred.y, parent_position.z + offset.z - b->back - part_size.z };
+        b->back += part_size.z;
     } else if (anchor == body_anchor_over) {
         part_position = (int3) { centred.x, part_position.y, centred.z };
     }
@@ -342,6 +347,7 @@ static void body_build_run(ecs* world, body_build* b, entity chest_slot, byte db
     resize_CombineHeights(b->heights, 0);
     resize_CombineOver(b->overs, 0);
     b->slots->size = 0;
+    b->back = 0;
     build_body_parts(world, chest_slot, b, dbg_log);
 }
 

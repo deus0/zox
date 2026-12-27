@@ -8,7 +8,7 @@
 float zox_tst_box_head = 1.0f / 3;
 
 // a body part item, a box of voxels (a body voxel each) its model
-static entity zox_tst_box_part(ecs* world, entity realm, const char* name, byte type, int3 size) {
+entity zox_tst_box_part(ecs* world, entity realm, const char* name, byte type, int3 size) {
     const byte depth = body_limb_depth() + 1;
     ModelLods lods = { 0 };
     const entity model = spawn_vox_lods(world, realm, name, depth, &lods);

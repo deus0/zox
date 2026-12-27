@@ -17,7 +17,7 @@
 Each body part carries the gear slots that fit it:
 - head: a hat or helm; neck: an amulet
 - shoulders: shoulder guards
-- upper arms: bicep guards; forearms: forearm guards; wrists: bracers or bands; hands: gloves, and what's held
+- upper arms: bicep guards; forearms: forearm guards; wrists: bracers or bands; hands: gloves, and a held slot each (Held)
 - chest: a shirt, armour, a backpack
 - legs: guards over the thighs or the calves; feet: shoes
 
@@ -36,3 +36,10 @@ Each body part carries the gear slots that fit it:
 - each hand holds a weapon, a shield, a tool or nothing
 - how it's held sets the stance and its animations: one weapon, two weapons (dual), a weapon and a shield, a two
   handed weapon each hold and swing differently
+- each hand has a held slot of its own, gone with the hand, as all gear slots are (2026-12-28)
+- what's in a held slot is worn all the while, its stats counting, whether a skill uses it or not and in either hand
+  (2026-12-28)
+- while no skill uses it, a weapon is seen on the back: that's where it's seen, not where it's equipped (2026-12-28). One
+  from each hand hang there one over the other. Its skill draws it, another puts it back
+- which hand's weapon is used is its skill's: a sword's uses the one in either hand, the right first (2026-12-28)
+- the backpack slot takes backpacks only, so a backpack and a weapon are both worn on the back (2026-12-28)

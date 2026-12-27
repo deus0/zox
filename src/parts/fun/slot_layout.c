@@ -38,7 +38,8 @@ static float3 parts_slot_body_point(ecs* world, entity skeleton, entity slot, by
             return float3_add(float3_add(centre, offset), parts_anchor_offset(zox_getv(slot, SlotAnchor), reach));
         }
     }
-    for (entity at = slot; zox_valid(at) && zox_has(at, Slot); at = zox_get_parent(world, at)) {
+    // (one seen on the back is by its own part)
+    for (entity at = zox_has(slot, SlotOnBack) ? zox_get_parent(world, slot) : slot; zox_valid(at) && zox_has(at, Slot); at = zox_get_parent(world, at)) {
         if (zox_has(at, PartPosition)) {
             const byte3 position = zox_getv(at, PartPosition);
             const byte3 size = zox_has(at, PartSize) ? zox_getv(at, PartSize) : byte3_zero;

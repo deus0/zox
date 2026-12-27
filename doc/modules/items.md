@@ -28,7 +28,7 @@ item graph's nodes and a slot manager function others call when an item is given
 | `GivenFirst` | a tag on a slot manager: items given go in it before the inventory |
 | `QuantityDirty` | a tag: the count changed in place, its journal hears of it |
 | `ItemPlaceAim` | `BlockPlace`: terrain, realm, base cell, size, value, direction, data; planned at a block item's swing's start |
-| `ItemLink`, `WieldSkill` | links: a new element linked to all uis; a weapon's skill, worn on the back |
+| `ItemLink`, `WieldSkill` | links: a new element linked to all uis; a weapon's skill, equipped in a hand's held slot |
 
 ## Systems and events
 | Name | File | What it does |

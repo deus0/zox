@@ -27,7 +27,7 @@ static entity zox_tst_so_icon(ecs* world, entity slot) {
 static entity zox_tst_so_sword_kind(ecs* world, const char* name, entity skill) {
     const entity e = spawn_realm_item2(world, prefab_item_stackable, name);
     zox_add(e, EquipItem);
-    zox_setv(e, SlotType, zox_slot_back);
+    zox_setv(e, SlotType, zox_slot_held);
     zox_link(world, e, WieldSkill, skill);
     return e;
 }
@@ -45,8 +45,8 @@ static void zox_tst_so_spawn(ecs* world) {
     const entity back = zox_new();
     zox_add(back, Slot);
     zox_add(back, EquipSlot);
-    zox_add(back, BackSlot);
-    zox_setv(back, SlotType, zox_slot_back);
+    zox_add(back, HeldSlot);
+    zox_setv(back, SlotType, zox_slot_held);
     zox_set_parent(world, back, body);
     zox_tst_so_back = zox_tst_so_icon(world, back);
     zox_tst_so_actionbar = spawn_slots(world, character, zox_tst_so_bar);

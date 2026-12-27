@@ -32,23 +32,19 @@ void active_action_hold_system(iter* it) {
             continue;
         }
         // its weapon (fun/wield.c): drawn as its skill's picked, put back as another is (an item: back at once)
-        entity back = 0;
-        const entity weapon = wield_weapon(world, e, &back);
-        byte drawn = zox_valid(weapon) && zox_has(back, SlotDrawn);
-        const byte picked = wield_picked(world, weapon, aaction->value);
         const entity stand_in = zox_valid(aaction->value) ? zox_get_link(world, aaction->value, ActionHeld) : 0;
         const byte item_picked = zox_valid(stand_in) || (zox_valid(aaction->value) && zox_has(aaction->value, Item));
-        if (zox_valid(weapon) && picked && !drawn && !wield_drawing(world, e)) {
-            wield_reach(world, e, weapon, aaction->value);
-        } else if (zox_valid(weapon) && !picked && drawn && item_picked) {
-            zox_remove(back, SlotDrawn);
+        const entity picked = wield_slot(world, e, aaction->value);
+        entity drawn = wield_drawn(world, e);
+        if (drawn && item_picked) {
+            zox_remove(drawn, SlotDrawn);
             zox_setv(e, BodyDirty, zox_generate_body_start);
             drawn = 0;
-        } else if (zox_valid(weapon) && !picked && drawn && !wield_drawing(world, e)) {
-            wield_reach(world, e, weapon, weapon);
+        } else if (drawn != picked && !wield_drawing(world, e)) {
+            wield_reach(world, e, picked ? picked : drawn, picked ? aaction->value : zox_get_link(world, drawn, DataLink));
         }
         // held: the item picked, else its weapon while it's out
-        const entity held = item_picked ? aaction->value : drawn ? weapon : 0;
+        const entity held = item_picked ? aaction->value : drawn ? zox_get_link(world, drawn, DataLink) : 0;
         entity skeleton = zox_get_link(world, e, SkeletonLink);
         if (!zox_valid(skeleton)) {
             continue;
@@ -167,11 +163,8 @@ void active_action_restore_system(iter* it) {
         zox_sys_e();
         zox_sys_i(ActiveAction, aaction);
         zox_sys_o(ActiveActionDirty, dirty);
-        entity back = 0;
-        const entity weapon = wield_weapon(world, e, &back);
-        const byte drawn = zox_valid(weapon) && zox_has(back, SlotDrawn);
         if (dirty->value || ((!zox_valid(aaction->value) ||
-            (!zox_has(aaction->value, Item) && !zox_is_linked_any(world, aaction->value, ActionHeld))) && !drawn)) {
+            (!zox_has(aaction->value, Item) && !zox_is_linked_any(world, aaction->value, ActionHeld))) && !wield_drawn(world, e))) {
             continue;
         }
         entity skeleton = zox_get_link(world, e, SkeletonLink);

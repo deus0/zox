@@ -43,6 +43,15 @@ static inline float3 part_bone_pivot(float3 centre, float3 size, float3 parent_c
     return pivot;
 }
 
+// a bone spawned: its entity, index, pivot, and its part's middle and half size (the skeleton's space)
+typedef struct {
+    entity e;
+    byte index;
+    float3 position;
+    float3 centre;
+    float3 size;
+} part_bone;
+
 // a body's bones as they spawn from its parts (character_bone_spawn_system)
 typedef struct {
     entity skeleton;
@@ -54,16 +63,8 @@ typedef struct {
     entity* slots;          // each bone's slot, by index
     byte* parents;          // each bone's parent's index
     float3* locals;         // each bone's place on its parent at rest, by index
+    part_bone chest;        // its root, once spawned
 } part_bones;
-
-// a bone spawned: its entity, index, pivot, and its part's middle and half size (the skeleton's space)
-typedef struct {
-    entity e;
-    byte index;
-    float3 position;
-    float3 centre;
-    float3 size;
-} part_bone;
 
 // a bone for a box of the body's voxels (its corner and size), jointed to its parent's (the skeleton's root: none),
 //  for the body's entry (+ 1, 0 none)
@@ -201,6 +202,9 @@ static void spawn_part_bones(ecs* world, part_bones* b, const part_bone* parent,
     // its size as placed (PartSize: an arm built to its wearer's longer than its model)
     const part_bone bone = part_bone_spawn(world, b, parent, byte3_to_int3(zox_getv(slot, PartPosition)),
         byte3_to_int3(zox_getv(slot, PartSize)), slot, zox_has(slot, PartIndex) ? zox_getv(slot, PartIndex) : 0);
+    if (!parent) {
+        b->chest = bone;
+    }
     const entity e = bone.e;
     if (zox_has(slot, EquipSlot)) {
         zox_add(e, WornBone);
@@ -261,7 +265,8 @@ static void spawn_part_bones(ecs* world, part_bones* b, const part_bone* parent,
             }
             // its parent is set as it spawns (spawn_body_bone, non fragmenting): a ChildOf here too gave every
             //  humanoid ~45 tables of its own (tst tables_stream)
-            spawn_part_bones(world, b, &bone, e2, zox_get_link(world, e2, DataLink));
+            const byte on_back = zox_has(e2, SlotOnBack);   // it moves with the chest
+            spawn_part_bones(world, b, on_back ? &b->chest : &bone, e2, zox_get_link(world, e2, DataLink));
         }
     }
 }

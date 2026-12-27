@@ -87,13 +87,17 @@ byte zox_tst_void_player_ready(ecs* world) {
     //  head
     const entity skeleton = zox_get_link(world, character, SkeletonLink);
     const entity head = zox_valid(skeleton) ? zox_get_link(world, skeleton, HeadBoneLink) : 0;
-    const entity camera = zox_get_link(world, character, CameraLink);
+    const entity camera = zox_get_link(world, player, CameraLink);
     static char waiting[256];
     const byte drawn = zox_drawn_skeleton_meshes > zox_tst_void_drawn;
     snprintf(waiting, sizeof(waiting), "the void's player character's body and first person camera (skeleton [%i] head [%i] camera [%i] its state [%i] on the head [%i] body drawn [%i])",
         zox_valid(skeleton), zox_valid(head), zox_valid(camera), zox_valid(camera) ? zox_getv(camera, CameraState) : -1,
         zox_valid(camera) && zox_get_parent(world, camera) == head, drawn);
     zox_tst_waiting = waiting;
+    // the menu's own took it since (its walker, once its halls are made)
+    if (zox_valid(camera) && zox_get_link(world, camera, CameraTarget) != character) {
+        attach_camera_to_character(world, camera, character);
+    }
     if (zox_valid(head) && zox_valid(camera) && zox_get_parent(world, camera) == head && drawn) {
         zox_tst_void_stage = 3;
     }

@@ -32,6 +32,9 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-28 [samples] a first person sample's own nose isn't in its view
 - 2026-12-28 [terminals] a game can be played in text: told and picked from by number, by word or by a press, on the ui or in the real
   terminal from the same build (`--headless`). A sample shows it, text
+- 2026-12-28 [quests] a held slot on each hand: a weapon is equipped there and counts all the while, seen on the back until its skill draws
+  it, one from each hand over the other. The backpack slot takes backpacks only. held_sword and held_item run again, the menu's walker had
+  their camera
 - 2026-12-28 [samples] six games to begin from, straight into play and under 100 lines each: platformer, topdown, thirdperson, firstperson,
   firstperson_smooth, graybox. For them the engine boots into play and opens a game's camera by a line each, and capsules stand on solid boxes
 - 2026-12-28 [tests] particle_glow is gone: it counted lit pixels of randomly placed particles and failed on CI at times. particle_emit checks

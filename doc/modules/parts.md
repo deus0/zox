@@ -31,6 +31,9 @@ many-target `ElementLinks`, so several UIs can represent one part and Flecs remo
 Side-specific definitions instantiate only on a matching limb. This preserves left/right slot types and signed offsets
 without requiring separate models. Empty gear slots retain their definition and friendly tooltip after an item is removed.
 
+A hand's `HeldSlot` tagged `SlotOnBack` is its hand's child, but its item is placed by the chest and moves with its bone
+(combine.c, bones.c); each more on the back goes over the last (`body_build` back). `SlotDrawn` takes it off the body.
+
 ## Builds
 
 A body's `BodyBuild` (muscle x, fat y, 0 to 1) is set once by `character_body_spawn_system` from its `Seed`, in its kind's
