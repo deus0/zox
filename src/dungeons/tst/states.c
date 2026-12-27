@@ -35,6 +35,7 @@ static entity zox_tst_dcs_spawn_chunk(ecs* world, int3 position, byte depth, byt
     zox_set_parent(world, e, zox_tst_dcs_terrain);
     zox_setv(e, NodeDepth, depth);
     zox_setv(e, ChunkPosition, position);
+    zox_setv(e, ChunkSize, int3_single(16));    // the voxels of its whole tree, at a lod too
     zox_setv(e, GenerateCounter, 0);
     if (generate) {
         const entity done[] = { zox_id(GenerateLandfill), zox_id(GenerateVegetation), zox_id(GenerateTowns) };

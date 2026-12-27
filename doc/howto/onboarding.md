@@ -302,6 +302,8 @@ When build flags or a build script changed, run `bash bsh/tst.sh lint_builds`: `
   suite there, master gets it green ([why](mistakes.md#a-flecs-patch-pushed-after-a-few-tests-2026-12-27)).
   A function that got another argument or answer: every test that calls it is among what changed (`grep -rln "<function>(" src --include='*.c' | grep /tst/`,
   2026-12-28: a limit on how deep a chunk file goes passed three tests, four beside them failed on master).
+  A system that reads another component: the tests that make its entities bare lack it, found by what the system answers to
+  (`grep -rln "Saver" src --include='*.c' | grep /tst/`), the same day a dungeon's chunk without a size.
   The whole suites run in CI after it, the slowest every night: watch them, and fix what goes red.
   What a world is made of (trees, terrain, biomes) moves what stands in it: the streaming tests are among what changed (`stream_npcs`,
   `region_stream`)
