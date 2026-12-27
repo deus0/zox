@@ -56,7 +56,7 @@ hours, ending the test with the headset off adb. Watch its battery:
 player's mouse and keyboard would: no window needed (offscreen, software rendering), nothing on your desktop moves.
 
 ```sh
-bash bsh/tool.sh play start            # builds, starts zoxel offscreen (zedit: play start zedit)
+bash bsh/tool.sh play start            # builds, starts zoxel offscreen (another game of gam/: play start zixel)
 bash bsh/tool.sh play menu "click 230 230" "wait 40"     # then tst/play/menu.png to look at
 bash bsh/tool.sh play stop
 ```

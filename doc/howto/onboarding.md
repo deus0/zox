@@ -98,7 +98,7 @@ src/
     settings/       setting entities, control types and terminal commands
     maths/          vector and matrix operations, rotations, geometry, random distributions and noise
     <module>/       one folder per subsystem: npcs, terrain, chunks, ui, skills, combat...
-gam/                the games (zoxel, zixel, zedit, zeland...) built on the engine
+gam/                the games (zoxel, zixel, zeland...) built on the engine; one in a project of its own (zedit) is linked here
 bsh/                build, package and test scripts
 doc/                docs index (_.md), engine/, modules/, features/, design/, plans/, and todo/, where every todo goes (no lists in the other docs)
 res/                resources (textures, models, sounds)

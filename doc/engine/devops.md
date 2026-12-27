@@ -9,6 +9,7 @@
   for windows x64, linux x64, android arm and web (2026-12-23); not on itch.io or codeberg yet
 	- in Obtainium each game needs its release title filter (`zixel-nightly`) and prereleases on: all share one page, without
 	  it every game installs the top release's apk
+	- zedit is a project of its own since 2026-12-27: its last nightly from here stays till its own project makes them
 - any commit or branch: github actions, its build run, artifacts (kept 14 days)
 
 ## Build locally

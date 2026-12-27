@@ -564,8 +564,8 @@ it, an Update variant tag the update systems read as a [none] term)
 ### Editor
 
 - Virtual list scrollbar drag: one walk (it counts the rows in one pass, then walks to the page)
-- Game level build defaults: a game sets its own (zedit keeps logs and entity names in release: its hierarchy and
-  inspector show #ids without them), then bsh/tools/zedit.sh goes; zedit
+- Game level build defaults: a game sets its own (zedit keeps logs and entity names in release, now by `make run`: its hierarchy and
+  inspector show #ids without them); zedit
   logs "Game has no skybox" at boot (an editor without a sky: not an error)
 - Shared ui textures: spawn_image clones its texture per image (clone_texture_data), so every fold arrow, icon and
   item image uploads its own copy. Let images link one texture instead (MeshTextureLink to a source with the

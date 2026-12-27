@@ -1,7 +1,7 @@
 # Editor: zox as a general purpose engine
 
 The goal: zox usable as an engine for games other than zoxel, like godot, with an editor to inspect and later edit
-them. The foundations exist (flecs, modules, ui, `src/editor`'s hierarchy, inspector and profiler, `gam/zedit`).
+them. The foundations exist (flecs, modules, ui, `src/editor`'s hierarchy, inspector and profiler, zedit).
 This is a checklist of features, then a detailed plan per feature with notes as each is started. What's built is
 documented in [doc/editor](../editor/_.md).
 
@@ -33,7 +33,7 @@ Order: inspection flows first, perfect them, then editing, then the engine wide 
 - [ ] Edit component values in the inspector (numbers, colours, bools)
 - [ ] Gizmos: selection outline, move and rotate handles, picking with raycasts
 - [ ] Scenes: how they work with procedural generation is open (save the seed and generators' settings, plus edits?)
-- [ ] Play controls in `gam/zedit`: a play / pause toggle button (pauses the realm's clock, like the game's pause)
+- [ ] Play controls in zedit: a play / pause toggle button (pauses the realm's clock, like the game's pause)
   and a stop button (ends the play, back to the editor's scene), icon buttons at the top of the viewport
 
 ### 4. Engine

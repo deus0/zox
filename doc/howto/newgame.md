@@ -1,8 +1,8 @@
 # How to make a new game
 
-A game is a folder in [gam](../../gam) built on the engine in `src/`. The build picks one: `bash bsh/build.sh <game>`
-passes `-Dzox_game=<game>`, and [main.c](../../src/main.c) includes `gam/<game>/_.c` after every engine module, so a
-game can use anything in `src/`. Each game builds its own binary, `bin/<game>_<os>_<arch>_..`.
+A game is a folder in [gam](../../gam), or [linked there](#7-a-project-of-its-own), built on the engine in `src/`. The build
+picks one: `bash bsh/build.sh <game>` passes `-Dzox_game=<game>`, and [main.c](../../src/main.c) includes `gam/<game>/_.c` after
+every engine module, so a game can use anything in `src/`. Each game builds its own binary, `bin/<game>_<os>_<arch>_..`.
 
 The games so far, smallest first, to copy from:
 
@@ -11,7 +11,7 @@ The games so far, smallest first, to copy from:
 | [zixel](../../gam/zixel) | the least a game needs: a name, a mode, sky colours, its boot menu |
 | [zwarm](../../gam/zwarm) | zixel from above: its own land rule and camera height |
 | [zeland](../../gam/zeland) | a 3D game without voxels (the poly game mode), its own way into play, a test |
-| [zedit](../../gam/zedit) | no main menu: boots straight into the editor's windows |
+| zedit, a [project of its own](#7-a-project-of-its-own) | no main menu: boots straight into the editor's windows |
 | [zoxel](../../gam/zoxel) | the whole rpg: settings, realm content (blocks, items, skills, quests), music |
 
 The engine is still shaped round zoxel: this page says what a new game has to work round today. Update it as the
