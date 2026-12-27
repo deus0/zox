@@ -2,6 +2,8 @@ static inline int2 anchor_size_of(int2 parent_size, float2 anchor) {
     return (int2) { ceil(parent_size.x * anchor.x), ceil(parent_size.y * anchor.y) };
 }
 
+// what fills its parent (AnchorSize) takes its size. Dirty again if that's a new one: its quad was made from the old one, in the frame it
+//  was first dirtied (canvas2's layout_mesh_update_system, tst canvas_stretch)
 void anchor_size_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
@@ -18,7 +20,11 @@ void anchor_size_system(iter* it) {
         {
             continue;
         }
-        size->value = anchor_size_of(zox_getv(parent, LayoutSize), anchor->value);
+        const int2 new_size = anchor_size_of(zox_getv(parent, LayoutSize), anchor->value);
+        if (!int2_equals(new_size, size->value)) {
+            size->value = new_size;
+            zox_add(e, LayoutSizeDirty);
+        }
     }
     zox_sys_on_end();
 } zoxd_system(anchor_size_system);

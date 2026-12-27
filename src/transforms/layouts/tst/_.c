@@ -1,3 +1,4 @@
+#include "stretch.c"
 // tst: layout_limits, the limits functions clamp positions and intersect clips as they say
 //  - run: bash bsh/tst.sh layout_limits
 static byte zox_tst_layout_limits_ready(ecs* world) {
@@ -43,4 +44,7 @@ static void zox_tst_layout_limits_check(ecs* world) {
 static void zox_tsts_layouts(void) {
     zox_tst_add("layout_limits", zox_tst_layout_limits_ready, zox_tst_layout_limits_check, 10);
     zox_tst_set_setup("layout_limits", NULL, 1);
+    zox_tst_add("layout_stretch", zox_tst_maths_ready, zox_tst_layout_stretch_check, 5);
+    zox_tst_add("layout_anchors", zox_tst_maths_ready, zox_tst_layout_anchors_check, 5);
+    zox_tst_add("layout_dirty", zox_tst_maths_ready, zox_tst_layout_dirty_check, 5);
 }

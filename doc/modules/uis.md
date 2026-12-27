@@ -264,6 +264,9 @@ whole pixels too, so they never land half way across one and get rounded either 
   the change, and dragged by a mouse it wobbled.
 - `LayoutSizeDirty` must be added by `zoxp_update` (all its producers are): one added after `zoxp_locals` becomes
   `LayoutSizeUpdate` at `zoxp_remove` and its mesh isn't rebuilt.
+- **What fills its parent (`AnchorSize`) is dirtied again as it takes its new size** (`anchor_size_system`): that's a frame after
+  its canvas was resized, its mesh already rebuilt at the old size (a phone turned kept the fade's old height). Tst
+  `canvas_stretch`, its steps `layout_stretch`, `layout_dirty`, `layout_anchors`, `canvas_quad`.
 - tst `window_resize_frames` reads back every frame while each side is dragged a pixel a frame, and finds the edges in
   the pixels: the kept edge never moves, the dragged one moves a pixel a frame (`zox_tst_save_frames=1` saves them).
 
