@@ -1,5 +1,5 @@
 // tst: flecs_*, what the engine takes for granted of flecs, each in a world of its own, a few milliseconds
-//  - they pass on plain flecs too, but for flecs_dead_name and flecs_reused_target: what a newer flecs must keep right (doc/flecs/patches.md)
+//  - they pass on plain flecs too, but for flecs_dead_name, flecs_reused_target and flecs_left_table: what a newer flecs must keep right (doc/flecs/patches.md)
 //  - run: bash bsh/tst.sh flecs_command_order
 #define zox_tst_flecs_value_desc { .type = { .size = sizeof(int), .alignment = sizeof(int) } }
 
@@ -687,6 +687,33 @@ void zox_tst_flecs_reused_target_check(ecs* game_world) {
     }
 }
 
+// tst: flecs_left_table, a child back in a table it left finds what its parent has now, not what it had then
+//  - its parent has a child by Parent too: flecs told only the children it has of a change above, not the tables
+//      they left, so a cached query read a component its parent no longer had (root_place3_system, a crash)
+//  - flecs patch "empty child tables" (doc/flecs/patches.md)
+void zox_tst_flecs_left_table_check(ecs* game_world) {
+    (void) game_world;
+    ecs* world = ecs_mini();
+    const entity value = zox_tst_flecs_value(world), tag = ecs_new(world);
+    ecs_query_t* query = ecs_query(world, {
+        .cache_kind = EcsQueryCacheAuto,
+        .terms = { { value, .src.id = EcsCascade, .trav = EcsChildOf }, { value, .src.id = EcsSelf } }
+    });
+    const entity parent = ecs_new_w_id(world, value);
+    const entity child = ecs_new_w_pair(world, EcsChildOf, parent);
+    ecs_add_id(world, child, value);
+    ecs_set(world, ecs_new(world), EcsParent, { parent });
+    zox_tst_check(ecs_query_count(query).entities == 1, "the child isn't found under its parent");
+    ecs_add_id(world, child, tag);
+    ecs_remove_id(world, parent, value);
+    ecs_remove_id(world, child, tag);
+    zox_tst_check(!ecs_query_count(query).entities, "the child still finds what its parent no longer has");
+    ecs_add_id(world, parent, value);
+    zox_tst_check(ecs_query_count(query).entities == 1, "the child doesn't find what its parent has again");
+    ecs_query_fini(query);
+    zox_tst_check(!ecs_fini(world), "the world didn't end well");
+}
+
 static void zox_tst_add_relied_on() {
     const struct { const char* name; void (*check)(ecs* world); } tests[] = {
         { "flecs_command_order", zox_tst_flecs_command_order_check },
@@ -699,6 +726,7 @@ static void zox_tst_add_relied_on() {
         { "flecs_recycled_id", zox_tst_flecs_recycled_id_check },
         { "flecs_dead_name", zox_tst_flecs_dead_name_check },
         { "flecs_reused_target", zox_tst_flecs_reused_target_check },
+        { "flecs_left_table", zox_tst_flecs_left_table_check },
         { "flecs_link_change", zox_tst_flecs_link_change_check },
         { "flecs_event_tag", zox_tst_flecs_event_tag_check },
         { "flecs_nf_queries", zox_tst_flecs_nf_queries_check },
