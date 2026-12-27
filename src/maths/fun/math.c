@@ -125,18 +125,18 @@ static inline float4x4 float4x4_transform(float3 position,float4 rotation) {
     return float4x4_multiply(rotation_matrix, position_matrix);
 }
 
-static inline float4x4 float4x4_transform_scale(float3 position, float4 rotation, float scale) {
-    float4x4 position_m = float4x4_position(position);
-    float4x4 rotation_m = float4x4_rotation(rotation);
-    float4x4 scale_m = float4x4_scale(scale);
-    return float4x4_multiply(scale_m, float4x4_multiply(rotation_m, position_m));
+// scaled, then turned, then placed: its axes turned and as long as its scale, its place last (three matrices multiplied is the same)
+static inline float4x4 float4x4_transform_scale3(float3 position, float4 rotation, float3 scale) {
+    float4x4 m = float4x4_rotation(rotation);
+    m.x = float4_multiply_float(m.x, scale.x);
+    m.y = float4_multiply_float(m.y, scale.y);
+    m.z = float4_multiply_float(m.z, scale.z);
+    m.w = (float4) { position.x, position.y, position.z, 1 };
+    return m;
 }
 
-static inline float4x4 float4x4_transform_scale3(float3 position, float4 rotation, float3 scale) {
-    float4x4 position_m = float4x4_position(position);
-    float4x4 rotation_m = float4x4_rotation(rotation);
-    float4x4 scale_m = float4x4_scale3(scale);
-    return float4x4_multiply(scale_m, float4x4_multiply(rotation_m, position_m));
+static inline float4x4 float4x4_transform_scale(float3 position, float4 rotation, float scale) {
+    return float4x4_transform_scale3(position, rotation, float3_single(scale));
 }
 
 static inline float4x4 float4x4_transpose(float4x4 mat) {
