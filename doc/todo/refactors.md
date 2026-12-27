@@ -165,7 +165,7 @@ is next, 50 at a time). Smallest first, an item is open only while live code sti
 	    a character on the voxels land
 	  - what was hard in them, for the engine to do better: a camera that sees without a setting, a lit cube in one call, the sun an
 	    entity and not three globals, `spawn_button`'s 14 arguments, land without waiting for the tilemap, building only the modules used
-	- zwarm and zeland the same way as zedit and zixel
+	- zeland the same way as zedit, zixel and zwarm
 	- later, once `sam/` has grown (2026-12-27):
 	- the engine's name out of its scripts, ci and docs, then its repo renamed zox. The hosts send the old address on only while no
 	  other repo takes the name, so the games' submodules point at zox before the next step

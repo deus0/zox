@@ -45,7 +45,7 @@
 # Tests are added with zox_tst_add in a module's tst folder (see src/_/tst/_.c)
 # Safety: low priority, memory capped and killed on timeout, so a bad run can't freeze the pc
 #   override with zox_tst_timeout=<seconds> zox_tst_memory=<size> zox_tst_log_max=<bytes>
-#   zox_tst_game=<game> builds and tests that game of gam/ (default zoxel), i.e. zox_tst_game=zwarm
+#   zox_tst_game=<game> builds and tests that game of gam/ (default zoxel), i.e. zox_tst_game=zeland
 #   also killed if the machine's MemAvailable drops below zox_tst_mem_floor (KB, default 1GB of the 8GB board),
 #   since gpu driver memory isn't under the cgroup cap; trace in tst/<folder>/<name>/<name>.mem
 # Fail fast: killed once its log passes zox_tst_log_max (log spam), and the game itself

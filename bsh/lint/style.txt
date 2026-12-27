@@ -499,7 +499,6 @@ waits gam/zoxel/world/tst/terrains/occlusion_count.c 1
 waits gam/zoxel/world/tst/terrains/perf.c 2
 waits gam/zoxel/world/tst/towns/aesthetic.c 1
 waits gam/zoxel/world/tst/towns/town_maps.c 2
-waits gam/zwarm/tst/_.c 1
 waits src/_/tst/_.c 1
 waits src/apps/sdl/tst/alt_tab.c 2
 waits src/apps/sdl/tst/core.c 1
@@ -628,7 +627,6 @@ reach gam/zoxel/characters/sys/stats.c 5
 reach gam/zoxel/eve/camera.c 1
 reach gam/zoxel/menu/eve/_.c 1
 reach gam/zoxel/menu/sys/halls.c 1
-reach gam/zwarm/eve/_.c 3
 reach src/actions/eve/give.c 1
 reach src/actions/eve/wield.c 5
 reach src/actions/sys/activate.c 7

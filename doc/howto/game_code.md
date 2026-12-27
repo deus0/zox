@@ -12,7 +12,7 @@ The games so far, smallest first, to copy from:
 | Game | What it shows |
 |---|---|
 | [zixel](https://github.com/deus0/zixel), in its own project | the least a game needs: a name, a mode, sky colours, its boot menu |
-| [zwarm](../../gam/zwarm) | zixel from above: its own land rule and camera height |
+| [zwarm](https://github.com/deus0/zwarm), in its own project | zixel from above: its own land rule and camera height |
 | [zeland](../../gam/zeland) | a 3D game without voxels (the poly game mode), its own way into play, a test |
 | [zedit](https://github.com/deus0/zedit), in its own project | no main menu: boots straight into the editor's windows |
 | [zoxel](../../gam/zoxel) | the whole rpg: settings, realm content (blocks, items, skills, quests), music |
