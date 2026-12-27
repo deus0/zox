@@ -1,4 +1,6 @@
-byte load_voxel_node(ecs* world, FILE* in, VoxelNode* node) {
+// depth is how much deeper the file may go: a damaged file whose has_children bytes are all 1 would recurse until the
+// stack runs out, at depth 0 it is refused
+byte load_voxel_node(ecs* world, FILE* in, VoxelNode* node, byte depth) {
     // read value of node
     if (fread(&node->value, sizeof(byte), 1, in) != 1) {
         zox_log("[load_voxel_node:1] read error.");
@@ -11,12 +13,16 @@ byte load_voxel_node(ecs* world, FILE* in, VoxelNode* node) {
         return 0;
     }
     if (has_children) {
+        if (depth == 0) {
+            zox_loge("[load_voxel_node:3] depth limit reached, the file is damaged.");
+            return 0;
+        }
         if (!has_children_VoxelNode(node)) {
             open_one_VoxelNode(node);
         }
         VoxelNode* children = get_children_VoxelNode(node);
         for (int i = 0; i < 8; i++) {
-            if (!load_voxel_node(world, in, &children[i])) {
+            if (!load_voxel_node(world, in, &children[i], depth - 1)) {
                 return 0;
             }
         }
@@ -72,7 +78,7 @@ byte load_chunk(
     }
     // zox_log("Loading chunk from file: %s", path);
     // write_lock_VoxelNode(node);
-    byte success = load_voxel_node(world, file, node) && load_chunk_sections(file, datas, actives);
+    byte success = load_voxel_node(world, file, node, terrain_depth) && load_chunk_sections(file, datas, actives);
     // write_unlock_VoxelNode(node);
     if (fclose(file) != 0) {
         zox_loge("Failed to close file: %s", path);

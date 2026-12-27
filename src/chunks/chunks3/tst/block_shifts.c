@@ -57,7 +57,7 @@ static int zox_tst_block_shift_wrong(ecs* world, entity realm, const char* path,
     const BlockLinks* blocks = zox_get(realm, BlockLinks);
     VoxelNode loaded;
     create_VoxelNode(&loaded);
-    load_voxel_node(world, file, &loaded);
+    load_voxel_node(world, file, &loaded, zox_tst_io_depth);
     fclose(file);
     int wrong = 0;
     *air = 0;
@@ -134,7 +134,7 @@ void zox_tst_block_gone_check(ecs* world) {
     zox_tst_check(file != NULL, "the chunk isn't there");
     if (file) {
         create_VoxelNode(&chunk);
-        load_voxel_node(world, file, &chunk);
+        load_voxel_node(world, file, &chunk, zox_tst_io_depth);
         fclose(file);
         const byte expected[3] = { 1, 0, 2 };   // dirt, air, sand
         for (byte x = 0; x < 3; x++) {
