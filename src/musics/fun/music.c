@@ -119,11 +119,10 @@ entity spawn_menu_music_on(ecs* world, entity holder) {
     return music;
 }
 
-// a track of the realm's music (its first playlist's, fun/styles.c), its first if it has no such track
+// a track of the realm's music (its first playlist's, fun/styles.c), its first if it has no such track, none if it has no playlist
 entity get_realm_track(ecs* world, entity realm, byte track) {
     const entity playlist = zox_get_child_by_id(world, realm, zox_id(Playlist));
     if (!zox_valid(playlist)) {
-        zox_loge("[get_realm_track] realm [%s] has no playlist", zox_getn(realm));
         return 0;
     }
     const ordered_children musics = zox_get_ordered_children(world, playlist);
