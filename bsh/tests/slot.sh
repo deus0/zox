@@ -10,6 +10,7 @@
 #   - a run is an empty file, its name all there is to it: <waiting, running or alone>_<time>_<pid>_<ticks>.
 #       Its process gone (or another by its pid: begun well after those ticks), it doesn't count and the next run renames it for itself: no lock left held, nothing to clean
 #       up (git bash has no flock)
+#   - one that's frozen (SIGSTOP) holds no place, in line or running: it does nothing, and those after it waited for ever
 set -uo pipefail
 state=running
 [[ ${1:-} == --alone ]] && { state=alone; shift; }
@@ -27,14 +28,17 @@ folder="${folder}/zoxel_tst_${UID}"
 mkdir -p "${folder}"
 
 rate="$(getconf CLK_TCK 2> /dev/null || echo 100)"     # ticks a second: 1000 on windows
-# when a process began into `start`, in ticks since the machine did, empty if it's gone
+# when a process began into `start`, in ticks since the machine did, empty if it's gone, and whether it's `frozen`
 find_start() {
     local stat="" fields
     start=""
+    frozen=0
     kill -0 "${1}" 2> /dev/null || return 0
     { read -r stat < "/proc/${1}/stat"; } 2> /dev/null
     read -r -a fields <<< "${stat##*) }"
     start="${fields[19]:-0}"
+    [[ ${fields[0]:-} == T ]] && frozen=1
+    return 0
 }
 # the runs going into `running`, oldest first, and `gone`, names to use again
 find_runs() {
@@ -48,7 +52,7 @@ find_runs() {
         # 10 seconds' grace: on windows it begins again as it becomes its command (exec)
         if [[ -z ${start} ]] || (( start > was + 10 * rate )); then
             gone+=("${file}")
-        elif [[ ${kind} != waiting ]]; then
+        elif [[ ${kind} != waiting && ${frozen} == 0 ]]; then
             running+=("${file}")
         fi
     done
@@ -90,7 +94,8 @@ while true; do
     for file in "${folder}"/waiting_*; do
         [[ ${file} < ${mine} ]] || break
         IFS=_ read -r _ _ pid _ <<< "${file##*/}"
-        kill -0 "${pid}" 2> /dev/null && ahead=$((ahead + 1))
+        find_start "${pid}"
+        [[ -n ${start} && ${frozen} == 0 ]] && ahead=$((ahead + 1))
         (( ahead > 1 )) && break
     done
     if (( ahead > 0 )); then
