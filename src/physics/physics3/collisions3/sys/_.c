@@ -2,11 +2,21 @@
 #include "spheres_debug.c"
 #include "friction.c"
 #include "collision_debug.c"
+#include "capsule.c"
 
 void zox_systems_collisions3(ecs *world) {
     // todo: reset collision on detection - so we can use it anywhere in our cycle
     //      maybe we keep last_collision state? and we response based on it?? idk
     //      idk how the systems might overlap so its hard
+    zox_system(
+        capsule_box_collision_system,
+        zoxp_physics,
+        [out] transforms3.Position3D,
+        [out] physics3.Velocity3D,
+        [out] physics.Grounded,
+        [none] colliders3.CapsuleBody,
+        [none] !colliders.NoClip
+    );
     zox_system_1(
         collision_debug_system,
         zoxp_spawn,

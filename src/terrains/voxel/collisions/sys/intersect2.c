@@ -218,8 +218,7 @@ void terrain_collision_system(iter* it) {
         zox_sys_o(Grounded, grounded);
         Omega3D* omega = Omega3D_ ? &Omega3D_[i] : NULL;
         entity terrain = zox_get_link(world, e, TerrainLink);
-        if (!zox_valid(terrain)) {
-            zox_logw("Terrain Invalid");
+        if (!zox_valid(terrain)) {      // none: solid boxes alone may hold it (physics3, capsule_box_collision_system)
             continue;
         }
         if (!zox_has(terrain, ChunkLinks) || !zox_has(terrain, BlockScale)) {

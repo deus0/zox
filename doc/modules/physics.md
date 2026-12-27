@@ -7,7 +7,7 @@ How things move, spin, fall and hit the terrain, and the traps along the way.
 | `src/physics/` | shared tags (`Frictioned`, `Grounded`, `DisableGravity`, ...), the exact step (`fun/`), profiling, tests (`tst/`) |
 | `src/physics/physics2/` | 2D: `Velocity2D`, `Acceleration2D`, `Gravity2D`, `Torque2D` (spin), `Alpha2D`, `Bounds2D` (how far it may go from the middle) |
 | `src/physics/physics3/` | 3D: `Velocity3D`, `Acceleration3D`, `Gravity3D`, `Omega3D` (spin), `Alpha3D`, `Rolling3D`, `InitializePhysics3D` |
-| `src/physics/physics3/collisions3/` | how a hit answers: a box in a world of cells (`physics3_box`), a capsule moved on heights, bounce and grip settings, drawing what was hit |
+| `src/physics/physics3/collisions3/` | how a hit answers: a box in a world of cells (`physics3_box`), a capsule moved on heights and solid boxes, bounce and grip settings, drawing what was hit |
 | `src/colliders/` | what a body is to a collision and what touches what, see [colliders.md](colliders.md) |
 | `src/terrains/tiles/` | 2D bodies on solid tiles, see Tiles |
 | `src/terrains/poly/collisions/` | capsules and loose boxes on smooth terrain, see [colliders.md](colliders.md) Heights |
@@ -339,6 +339,7 @@ A terrain chunk has a `GravityOctree` beside its voxels, as its `LightOctree`: w
 | `physics3_rolling_gravity` | rolling on walls and ceilings: up from gravity, the radius along it, no slip |
 | `crowd_apart` `crowd_way` | those that stand: come apart softly by their masses, still after, on a head, a dead one left be; two meeting in a way one wide get past |
 | `loose_bodies` `loose_grips` (manual) | loose boxes dropped, stacked, pushed by a body and too heavy to be; held, dragged, let go moving |
+| `capsule_boxes` `poly_hold` | a capsule on solid boxes: lands, a 60 m/s fall, a wall, a step, a ramp; at rest on a slope it stays put at 10, 30 and 60fps |
 | `terrain_collisions` | landing, 60 and 400 m/s falls, walls at 80-90 m/s, a ceiling at 40 m/s, seams, walking off an edge, buried spawns, jump height, a step a block tall stays a wall, sliding along a wall, a hole narrower than the body stays shut, one wider lets it through (`_up` `_x` `_z`: gravity turned) |
 | `terrain_ledges` | a body as big as a character (pushed as the controls push, jumping as a character) gets up a step into a gap 2 blocks tall, in its middle and off it, and into a flat gap off its middle (`_x`: gravity turned) |
 | `*_10fps` `*_30fps` | the same at another frame rate, 10fps is the biggest dt the engine allows |

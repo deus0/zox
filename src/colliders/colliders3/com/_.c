@@ -1,5 +1,6 @@
 zox_tag(Capsule);
 zox_tag(ColliderLink);
+zox_tag(CapsuleBody);       // a body with a capsule (ColliderLink): it moves by it, on smooth land and solid boxes
 zox_tag(SphereCollider);
 zoxc_byte(Collision);       // a flag for sides collided with
 zoxc_float3(CollisionDistance);
@@ -11,6 +12,7 @@ zoxc_function(OverlapEvent, byte, ecs*, entity, entity);
 void zox_components_colliders3(ecs* world) {
     zoxd_tag(Capsule);
     zoxd_nf_link(ColliderLink);
+    zoxd_tag(CapsuleBody);
     zoxd_tag(SphereCollider);
     zoxd_byte(Collision);
     zoxd_float(BasicCollider);

@@ -2,4 +2,5 @@
 #include "heights.c"
 #include "capsule.c"
 #include "moving.c"
+#include "boxes.c"
 #include "overlap.c"

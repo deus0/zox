@@ -9,6 +9,7 @@ static void zox_systems_poly_collisions(ecs* world) {
         [out] transforms3.Position3D,
         [out] physics3.Velocity3D,
         [out] physics.Grounded,
+        [none] colliders3.CapsuleBody,
         [none] !colliders.NoClip
     );
     zox_system(

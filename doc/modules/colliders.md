@@ -7,7 +7,7 @@ and knows no chunks, blocks or terrains. It uses core, maths, collections and tr
 |---|---|
 | `src/colliders/` | what any collider has: `NoClip` (meets nothing), `CollisionDisabled` (a door swung open), `DynamicCollider` (a moving solid, a door), `ColliderOffset` (its box's middle off its place), `ColliderHole` (a turned box a body goes through solid cells in, its alone: a [portal](portals.md)'s way through a wall) |
 | `src/colliders/colliders2/chunks2/` | 2D: a world of cells in quadtrees (`collider_grid2`) and a box swept through it, see Cells |
-| `src/colliders/colliders3/` | 3D: `SphereCollider`, `SphereRadius` and `OverlapEvent`; `Capsule`, a body's child by `ColliderLink` (`spawn_capsule_collider`); `Collision`, `CollisionDistance`; a capsule against a triangle and a grid of heights (`collider_heights3`), see Heights |
+| `src/colliders/colliders3/` | 3D: `SphereCollider`, `SphereRadius` and `OverlapEvent`; `Capsule`, a body's child by `ColliderLink` (`spawn_capsule_collider`); `Collision`, `CollisionDistance`; a capsule against a triangle, a grid of heights (`collider_heights3`) and turned boxes (`collider_boxes3`), see Heights and Boxes |
 | `src/colliders/colliders3/chunks3/` | 3D: a world of cells in octrees (`collider_grid3`), a turned box's contacts with it and a box swept through it, see Cells |
 
 A body's box is its `Bounds3D` (transforms), grown from its model by bones (`grow_bounds3`, src/bones/sys/bounds.c). The
@@ -20,7 +20,7 @@ box tests, turned and not, are maths' (`src/maths/bounds`).
 | a box, turned (`Loose3D`) | other loose ones, whoever stands | `src/physics/physics3/loose3`, its touching corners by maths' `obb_touching` ([physics](physics.md#loose-bodies)) |
 | one that stands (`Balanced`), upright and round | others that stand | the same, `fun/crowd.c` |
 | a box, turned | blocks, doors | `src/colliders/colliders3/chunks3`, a door by `collider_moving_box`; `src/terrains/voxel/collisions` gathers the ground and physics3 answers |
-| a capsule | smooth terrain | `src/colliders/colliders3/fun`; `src/terrains/poly/collisions` gathers the ground and physics3 answers |
+| a capsule (`CapsuleBody`) | solid boxes (`DynamicCollider`), and a smooth terrain's heights if it's on one | `src/colliders/colliders3/fun/boxes.c`; `src/terrains/poly/collisions` gathers for those on a terrain, physics3 (`capsule_box_collision_system`) for those with none |
 | a box, not turned | tiles | `src/colliders/colliders2/chunks2`; `src/terrains/tiles` gathers the ground and physics2 answers |
 
 ## Touches
@@ -79,6 +79,20 @@ drawn and what is stood on read the same surface (`collider_height_at`, `collide
    radius in steps of it, pushes out up to 3 times a step and never leaves it under the surface, takes the speed into
    each face away as it's met, and says if it stands: a face up to 45 degrees. `physics3_hold_slope` keeps it from
    sliding down one. A push changes the next step, so finding and answering take turns here; the tiles' don't.
+
+## Boxes
+A solid box is a `DynamicCollider` with a `Position3D`, `Rotation3D` and `Bounds3D` (half its size): a door that swings, a
+crate, a wall or a floor that never moves. A turned one is a ramp. They're enough for a level with no terrain (the graybox
+[sample](../../sam/readme.md)).
+
+1. **Gathered** once a run of a system (`collider_boxes3_gather`), an array for that run alone, however many there are.
+2. **Asked** with the heights (`collider_ground3_push`): the deepest of the two gives the capsule's way out, round a box's
+   edges and off its nearest face when it's inside.
+3. **Physics moves it** by the same `physics3_move_capsule` as on heights. A step over a few centimetres is a wall to it:
+   it jumps up, or takes a ramp.
+
+Every capsule tests every box, fine for a room or a small level. More need sorting as loose bodies are (`loose3/sys/near.c`).
+A mesh would be one more thing `collider_ground3` holds, its triangles tested by the heights' `collider_capsule_depth`.
 
 ## Tests
 `collider_grid2` sweeps a box over trees made by hand: their seam, a wall, a floor, past the last tree. `collider_grid3` does
