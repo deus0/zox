@@ -189,6 +189,8 @@ children are available after deferred changes merge. Pass known inputs along dur
 - **Check scheduling.** Main-thread systems can introduce two merges. Check actual ordering with
   `bash bsh/tst.sh pipeline_syncs` after changing phases or threading. See [thread safety](../engine/thread_safety.md).
 - **Read a value of another query once.** Another worker can be writing it: copy it at the start and use the copy throughout.
+- **Numbers of the project** (sizes, reaches, who uses whom, slow tests, todos): `bash bsh/ui.sh stats list`, then one by name, i.e.
+  `bash bsh/ui.sh stats health_reach chunks` ([more](../engine/tools.md#stats-menu)).
 - **Keep changes small.** Run `bash bsh/stats/code.sh` before and after source changes. Explain what a new
   component or cache adds. [Coding standards](../engine/coding_standards.md) covers placement and naming.
 

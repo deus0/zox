@@ -36,11 +36,28 @@ modules_graph() {
     for a in $(bash bsh/devops/module_deps.sh --list); do printf '%s\t%s\t%s\n' "${a}" "${uses[${a}]:-0}" "${usedby[${a}]:-0}"; done
 }
 
+# modules_summary <rows> <column> <title>: how many modules there are of each count in a column of modules_graph's rows
+modules_summary() {
+    ui_facts modules "$(wc -l <<< "$1")" links "$(ui_sum 2 <<< "$1")"
+    cut -f"$2" <<< "$1" | ui_buckets 1 3 10 30 | ui_spread --title "$3"
+    echo
+}
+
 #: the modules used by most others (slow)
-modules_used() { modules_graph | table --sort 3 --bar 3; }
+modules_used() {
+    local rows
+    rows=$(modules_graph)
+    modules_summary "${rows}" 3 'modules by how many others use them'
+    table --head 'module\tuses\tused by' --sort 3 --bar 3 <<< "${rows}"
+}
 
 #: the modules that use most others (slow)
-modules_uses() { modules_graph | table --sort 2 --bar 2; }
+modules_uses() {
+    local rows
+    rows=$(modules_graph)
+    modules_summary "${rows}" 2 'modules by how many others they use'
+    table --head 'module\tuses\tused by' --sort 2 --bar 2 <<< "${rows}"
+}
 
 #: one module's links, what it uses and what uses it, by how often [module] (slow)
 modules_of() {

@@ -7,11 +7,12 @@
 #   menu: enter opens a stat full (q back), ctrl-s sorts by the next column, ctrl-o picks a module for the stats that take one,
 #   esc goes back, ctrl-q quits. A (slow) stat runs once opened and is kept for the session. Nothing builds or runs the game
 # Adding a stat is a function in a category file (bsh/ui/stats/<category>.sh) under a line #: what it shows ([module] it takes
-# a module, (slow) it takes seconds), the list and the menu find it. Tables come from table (bsh/ui/table.sh)
+# a module, (slow) it takes seconds), the list and the menu find it. Tables come from table (bsh/ui/shared/table.sh)
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 source bsh/find/pick.sh
-source bsh/ui/table.sh
+source bsh/ui/shared/table.sh
+source bsh/ui/shared/graphs.sh
 for file in bsh/ui/stats/*.sh; do source "${file}"; done
 me=bsh/ui/stats.sh
 if [[ -z ${zox_color:-} ]]; then
@@ -20,10 +21,17 @@ if [[ -z ${zox_color:-} ]]; then
 fi
 export zox_color
 
+# stat_files [category]: the category files, overview first
+stat_files() {
+    if [[ -n ${1:-} ]]; then echo "bsh/ui/stats/$1.sh"; return; fi
+    echo bsh/ui/stats/overview.sh
+    ls bsh/ui/stats/*.sh | grep -v /overview.sh
+}
+
 # stat_list [category]: a line each, tab between: name, category, what it shows
 stat_list() {
     local file category line desc=''
-    for file in bsh/ui/stats/${1:-*}.sh; do
+    for file in $(stat_files "${1:-}"); do
         category=$(basename "${file}" .sh)
         while IFS= read -r line; do
             if [[ ${line} == '#: '* ]]; then desc=${line#'#: '}
@@ -40,7 +48,7 @@ stat_desc() { stat_list | grep -m 1 "^$1"$'\t' | cut -f3 || true; }
 # stat_categories: a line each: category, what it holds (its file's first line)
 stat_categories() {
     local file
-    for file in bsh/ui/stats/*.sh; do printf '%s\t%s\n' "$(basename "${file}" .sh)" "$(head -1 "${file}" | sed 's/^# //; s/ (sourced.*//')"; done
+    for file in $(stat_files); do printf '%s\t%s\n' "$(basename "${file}" .sh)" "$(head -1 "${file}" | sed 's/^# //; s/ (sourced.*//')"; done
 }
 
 show_list() {
@@ -88,6 +96,7 @@ menu_stat() {
         open)
             if [[ ${desc} == *'[module]'* && -z ${module} ]]; then pick_module; module=$(state module); fi
             local shown="${zox_state}/shown"
+            zox_width=$(tput cols); export zox_width
             { ui_title "${name}${module:+ ${module}}: ${desc}"; run_stat "${name}" "${module}"; } > "${shown}" 2>&1 || true
             if command -v less > /dev/null; then less -R -S -P" ${name}   q back   space or arrows scroll " "${shown}" || true
             else cat "${shown}"; read -rsn1 -p 'any key: back' < /dev/tty || true; fi ;;

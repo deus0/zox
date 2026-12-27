@@ -47,7 +47,7 @@ table() {
     (( sortcol != 0 )) || sortcol=$sortdef
     local -a rows cells hf w num all
     mapfile -t rows
-    [[ -z ${head} ]] || rows=("$(printf "${head}")" "${rows[@]}")
+    [[ -z ${head} ]] || rows=("$(printf %b "${head}")" "${rows[@]}")
     (( ${#rows[@]} )) || return 0
     ui_split "${rows[0]}"
     hf=("${cells[@]}")

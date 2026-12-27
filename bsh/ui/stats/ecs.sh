@@ -2,11 +2,16 @@
 
 #: components, tags, systems and observers declared by module (slow)
 ecs_counts() {
-    local name f d l p t c b fn ex st in m co ta sy ob rest
-    bash bsh/stats/zox.sh --tsv | while IFS=$'\t' read -r name f d l p t c b fn ex st in m co ta sy ob rest; do
+    local rows name f d l p t c b fn ex st in m co ta sy ob rest
+    rows=$(bash bsh/stats/zox.sh --tsv | while IFS=$'\t' read -r name f d l p t c b fn ex st in m co ta sy ob rest; do
         [[ ${name} == src || ${name} == gam ]] && continue
         printf '%s\t%s\t%s\t%s\t%s\n' "${name}" "${co}" "${ta}" "${sy}" "${ob}"
-    done | table --head 'module\tcomponents\ttags\tsystems\tobservers' --sort 4 --bar 4
+    done)
+    ui_facts components "$(ui_sum 2 <<< "${rows}")" tags "$(ui_sum 3 <<< "${rows}")" systems "$(ui_sum 4 <<< "${rows}")" observers "$(ui_sum 5 <<< "${rows}")"
+    cut -f1,4 <<< "${rows}" | ui_stack --top 8 --title 'systems by module'
+    cut -f1,2 <<< "${rows}" | ui_stack --top 8 --title 'components by module'
+    echo
+    table --head 'module\tcomponents\ttags\tsystems\tobservers' --sort 4 --bar 4 <<< "${rows}"
 }
 
 #: systems by the phase they run in

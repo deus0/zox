@@ -107,7 +107,6 @@ jobs:
           name: tst-results-module-${{ matrix.module }}
           path: |
             tst/results_module_${{ matrix.module }}.tsv
-            tst/results_*.tsv
             tst/shard_*/run.log
             tst/shard_*/**/*_failed_*.log
             tst/discovery.log
