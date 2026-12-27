@@ -129,7 +129,8 @@ fi
 
 cflags="-std=gnu99"
 dflags="-Dzox_game=${game_name} -Dflecssource -Dzox_web -Dzox_sdl -Dzox_sdl3 -Dzox_opengl"
-includes="-I${flecs_path} -I${src_path}"
+source "${root}/bsh/shared/flecs.sh"
+includes="-I${flecs_path} -I${src_path} ${flecs_flags}"
 
 if [[ "${profile}" == "debug" ]]; then
     echo "+ Debug"

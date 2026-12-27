@@ -7,7 +7,12 @@
     ecs_add_id(world, e, id)
 
 #define zoxd(T) ECS_COMPONENT_DEFINE(world, T)
-#define zoxd_tag(T) ECS_TAG_DEFINE(world, T)
+// a tag gets one of the low ids flecs keeps for components: found by an array, not a hash map (bsh/shared/flecs.sh)
+#define zoxd_tag(T) { \
+    ecs_entity_desc_t desc = { .id = T, .name = #T, .use_low_id = true }; \
+    T = ecs_entity_init(world, &desc); \
+    ecs_id(T) = T; \
+}
 
 // NOTE: Can only be used on TAGS
 // NOTE: Can only be used by TAGS that arn't used in system queries

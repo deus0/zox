@@ -55,7 +55,8 @@ native="0"                  # Fastest
 
 # Paths
 sources="src/main.c inc/flecs/distr/flecs.c"
-includes="-Iinc/flecs/distr"
+source bsh/shared/flecs.sh
+includes="-Iinc/flecs/distr ${flecs_flags}"
 output_folder="bin"
 package_path="zip"
 output_extension="bin"

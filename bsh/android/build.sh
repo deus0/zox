@@ -331,7 +331,8 @@ echo "- Found [${sdl_android}]"
 # ============================================================
 
 cflags="-std=gnu99 -fPIC"
-dflags="-Dzox_game=${game_name} -Dflecssource -Dzox_android -Dzox_safety_checks"
+source "${root}/bsh/shared/flecs.sh"
+dflags="-Dzox_game=${game_name} -Dflecssource -Dzox_android -Dzox_safety_checks ${flecs_flags}"
 libs="-llog -landroid -lm -lEGL -lGLESv3"
 # vulkan: the ndk's loader; shaderc (shaders compiled at load) is the ndk's source, built static (Android.mk)
 [[ "${gfx}" == "vulkan" ]] && libs="-llog -landroid -lm -lvulkan"
