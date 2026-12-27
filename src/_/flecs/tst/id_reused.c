@@ -3,7 +3,7 @@
 //      entity with its id wasn't marked as a parent, so its children never heard from it, and what they'd saved of it
 //      went stale as it moved table (it asserted in stream_npcs, 2026-11-11)
 //  - in a world of its own, so ids are used again at once
-//  - flecs patch "cleanup" (doc/engine/flecs_patches.md)
+//  - fixed in flecs since 4.2.0 (doc/flecs/patches.md)
 //  - run: bash bsh/tst.sh parent_id_reused
 void zox_tst_id_reused_heard(ecs_iter_t* it) {
     int* heard = it->ctx;

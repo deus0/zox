@@ -1,5 +1,4 @@
-// every system's total time spent (seconds), measured by flecs (ecs_measure_system_time in init.c)
-//  - for profilers: the difference between two frames is a system's time that frame
+// every system's time this frame (seconds), measured by flecs (ecs_measure_system_time in init.c)
 //  - multi threaded systems' times add up every worker's (cpu time), divide by zox_worker_count for real time
 typedef void (*zox_system_time_fun)(ecs* world, entity system, double seconds, byte multi_threaded, void* ctx);
 
@@ -12,7 +11,7 @@ void zox_each_system_time(ecs* world, zox_system_time_fun fun, void* ctx) {
         for (int i = 0; i < it.count; i++) {
             const ecs_system_t* system = ecs_system_get(world, it.entities[i]);
             if (system && it.entities[i] != zox_system_times_ignore) {
-                fun(world, it.entities[i], system->time_spent, system->multi_threaded, ctx);
+                fun(world, it.entities[i], zox_system_seconds(system), system->multi_threaded, ctx);
             }
         }
     }

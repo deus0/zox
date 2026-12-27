@@ -3,7 +3,7 @@
 //      source, half of them gone: flecs asserted a table it had just dropped
 //  - two instances in tables of their own, one of the base prefab and one of the prefab made from it
 //  - in a world of its own, as it's the end of one that is tested
-//  - flecs patch "fini rematch" (doc/engine/flecs_patches.md)
+//  - fixed in flecs since 4.2.0 (doc/flecs/patches.md)
 //  - run: bash bsh/tst.sh query_world_end
 void zox_tst_query_world_end_check(ecs* game_world) {
     (void) game_world;

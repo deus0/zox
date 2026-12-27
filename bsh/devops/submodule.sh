@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # One of the engine's submodules at its commit, fetched by the build that needs it, so there's no step to remember:
-#   bash bsh/devops/submodule.sh inc/flecs    flecs, every build (our fork, doc/engine/flecs_patches.md)
+#   bash bsh/devops/submodule.sh inc/flecs    flecs, every build (our fork, doc/flecs/patches.md)
 #   bash bsh/devops/submodule.sh ext/sdl3     SDL, only a build with its window (update = none in .gitmodules)
 #  - there already: nothing to do. On a branch: it's being worked on, left as it is
 #  - what a build downloaded there before they were submodules is moved to <path>_old, to be deleted by hand

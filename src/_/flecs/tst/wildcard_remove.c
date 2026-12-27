@@ -1,14 +1,10 @@
-// tst: flecs_wildcard_remove, a flecs bug: removing (R, *) from a prefab's instance asserts, when R has a size (a
-//  zox_on_unlink link: a 1 byte type with an on_remove hook, as DataLink)
-//  - flecs.c ecs_table_get_column_index: assert(ecs_id_is_valid(world, id)), from flecs_get_table_override, from
-//      flecs_emit_on_set_for_override_on_remove (removing a component, it looks for the prefab's value to set back,
-//      the wildcard as its id)
-//  - the prefab has a component (with none it was fine); deferred or not; a plain entity, or removing (R, target), is
-//      fine
+// tst: flecs_wildcard_remove, removing (R, *) from a prefab's instance, when R has a size (a zox_on_unlink link: a 1 byte type
+//  with an on_remove hook, as DataLink)
+//  - flecs 4.2.0 asserted: it looks for the prefab's value to set back, and took the wildcard for a component's id
+//  - only with a component on the prefab, deferred or not; a plain entity, or removing (R, target), was fine
 //  - found as a gamepad picked up an item: its slot's DataLink cleared, zox_set_link(slot, DataLink, 0), crashed
-//  - zox_set_link (src/_/flecs/mcr/pair.c) removes each target instead, this checks it still has to
-//  - each case runs in a forked child (the assert aborts it), the parent reads how it ended
-//  - fails once flecs fixes it: then zox_set_link can remove (T, *) again
+//  - zox_set_link (src/_/flecs/mcr/pair.c) still removes each target instead
+//  - each case runs in a forked child (an assert aborts it), the parent reads how it ended
 //  - run: bash bsh/tst.sh flecs_wildcard_remove
 #ifndef zox_windows
     #include <sys/wait.h>
@@ -36,8 +32,8 @@ static inline entity zox_tst_wild_instance(ecs* world) {
 // e (a prefab's instance, or a plain entity) linked to a target, then (R, *) or (R, target) removed; 1 if it ran
 static byte zox_tst_wild_case(ecs* world, byte instance, byte wildcard) {
 #ifdef zox_windows
-    (void) world; (void) instance;
-    return !(instance && wildcard);     // posix only (fork), as found on linux
+    (void) world; (void) instance; (void) wildcard;
+    return 1;     // posix only (fork), as found on linux
 #else
     fflush(stdout);
     const pid_t pid = fork();
@@ -66,10 +62,8 @@ void zox_tst_wildcard_remove_check(ecs* world) {
     zox_tst_check(zox_tst_wild_case(world, 0, 0), "removing (R, target) from a plain entity failed");
     zox_tst_check(zox_tst_wild_case(world, 1, 0), "removing (R, target) from a prefab's instance failed");
     zox_tst_check(zox_tst_wild_case(world, 0, 1), "removing (R, *) from a plain entity failed");
-    // the bug
-    zox_tst_check(!zox_tst_wild_case(world, 1, 1), "flecs fixed removing (R, *) from a prefab's instance: zox_set_link "
-        "can remove (T, *) again (src/_/flecs/mcr/pair.c), and this test can go");
-    // the way round it: zox_set_link to none on a prefab's instance
+    zox_tst_check(zox_tst_wild_case(world, 1, 1), "removing (R, *) from a prefab's instance failed");
+    // zox_set_link to none on a prefab's instance
     const entity e = zox_tst_wild_instance(world);
     zox_link(world, e, TstWildLink, zox_new());
     zox_set_link(world, e, TstWildLink, 0);

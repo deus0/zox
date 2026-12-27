@@ -7,14 +7,6 @@ typedef struct {
     bool task;
 } profile_entry_t;
 
-typedef struct {
-    ecs_entity_t entity;
-    ecs_ftime_t time_spent;
-} system_time_entry_t;
-
-static system_time_entry_t *previous_system_times = NULL;
-static int32_t previous_system_count = 0;
-
 static double metric_ms(ecs_metric_t m, int32_t t)
 {
     return m.gauge.avg[t] * 1000.0;
@@ -28,42 +20,6 @@ static int compare_profile(const void *a, const void *b)
     if (pa->ms < pb->ms) return 1;
     if (pa->ms > pb->ms) return -1;
     return 0;
-}
-
-static ecs_ftime_t get_previous_system_time(ecs_entity_t system)
-{
-    for (int32_t i = 0; i < previous_system_count; i++) {
-        if (previous_system_times[i].entity == system) {
-            return previous_system_times[i].time_spent;
-        }
-    }
-    return 0;
-}
-
-static void set_previous_system_time(
-    ecs_entity_t system,
-    ecs_ftime_t time_spent)
-{
-    for (int32_t i = 0; i < previous_system_count; i++) {
-        if (previous_system_times[i].entity == system) {
-            previous_system_times[i].time_spent = time_spent;
-            return;
-        }
-    }
-
-    system_time_entry_t *new_entries = realloc(
-        previous_system_times,
-        sizeof(system_time_entry_t) * (previous_system_count + 1));
-
-    if (!new_entries) {
-        return;
-    }
-
-    previous_system_times = new_entries;
-
-    previous_system_times[previous_system_count].entity = system;
-    previous_system_times[previous_system_count].time_spent = time_spent;
-    previous_system_count++;
 }
 
 void log_pipelines(ecs_world_t *world, byte dbg_level) {
@@ -137,25 +93,10 @@ void log_pipelines(ecs_world_t *world, byte dbg_level) {
                 continue;
             }
 
-            ecs_ftime_t previous =
-                get_previous_system_time(sys);
-
-            ecs_ftime_t current =
-                system->time_spent;
-
-            ecs_ftime_t frame_time =
-                current - previous;
-
-            if (frame_time < 0) {
-                frame_time = current;
-            }
-
-            set_previous_system_time(sys, current);
-
             const char *name =
                 ecs_get_name(world, sys);
 
-            double ms = frame_time * 1000.0;
+            double ms = zox_system_seconds(system) * 1000.0;
 
             if (dbg_level <= 1 && ms < 1) {
                 continue;
@@ -208,26 +149,11 @@ void log_system_stats(ecs *world)
             continue;
         }
 
-        ecs_ftime_t previous =
-            get_previous_system_time(sys);
-
-        ecs_ftime_t current =
-            system->time_spent;
-
-        ecs_ftime_t frame_time =
-            current - previous;
-
-        if (frame_time < 0) {
-            frame_time = current;
-        }
-
-        set_previous_system_time(sys, current);
-
         entries[entry_count].name =
             ecs_get_name(world, sys);
 
         entries[entry_count].ms =
-            frame_time * 1000.0;
+            zox_system_seconds(system) * 1000.0;
 
         entries[entry_count].matched = 0;
         entries[entry_count].task =

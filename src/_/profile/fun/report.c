@@ -18,7 +18,6 @@ double zox_profile_spike_ms = 25;
 
 typedef struct {
     entity system;
-    double total;       // seconds, last seen
     double frame_ms;    // this frame
     double worst_ms;    // its slowest frame
     int worst_frame;
@@ -157,7 +156,7 @@ static void zox_tst_profile_system(ecs* world, entity system, double seconds, by
         }
         *hint = zox_tst_profile_systems_count;
         found = &zox_tst_profile_systems[zox_tst_profile_systems_count++];
-        *found = (ZoxTstProfileSystem) { .system = system, .total = seconds, .worst_frame = -1, .multi_threaded = multi_threaded,
+        *found = (ZoxTstProfileSystem) { .system = system, .worst_frame = -1, .multi_threaded = multi_threaded,
             .span = zox_system_index(system) };
         (*hint)++;
         return;
@@ -177,10 +176,10 @@ static void zox_tst_profile_system(ecs* world, entity system, double seconds, by
     } else if (span && span->end) {
         found->frame_ms = 0;    // it ran, too quick to see
     } else {
-        found->frame_ms = (seconds - found->total) * 1000.0 / (multi_threaded ? zox_worker_count(world) : 1);
-        found->unspanned_ms += (seconds - found->total) * 1000.0;
+        found->frame_ms = seconds * 1000.0 / (multi_threaded ? zox_worker_count(world) : 1);
+        found->unspanned_ms += seconds * 1000.0;
         zox_profile_export_system(zox_tst_profile_frame_index, found - zox_tst_profile_systems, 0, 0, found->frame_ms,
-            (seconds - found->total) * 1000.0, 0, 0, 0, 0);
+            seconds * 1000.0, 0, 0, 0, 0);
     }
     if (span) {
         span->begin = (ulong) -1;
@@ -192,7 +191,6 @@ static void zox_tst_profile_system(ecs* world, entity system, double seconds, by
         span->draws = 0;
         span->indices = 0;
     }
-    found->total = seconds;
     found->sum_ms += found->frame_ms;
     if (found->frame_ms > found->worst_ms) {
         found->worst_ms = found->frame_ms;

@@ -26,3 +26,13 @@ byte zox_system_matches(ecs* world, entity system, entity e) {
     }
     return matches;
 }
+
+// a system's time this frame in seconds, every worker's summed (flecs begins them again each frame it measures)
+static inline double zox_system_seconds(const ecs_system_t* system) {
+    const ecs_ftime_t* times = ecs_vec_first_t(&system->time_spent, ecs_ftime_t);
+    double seconds = 0;
+    for (int i = 0; i < ecs_vec_count(&system->time_spent); i++) {
+        seconds += times[i];
+    }
+    return seconds;
+}

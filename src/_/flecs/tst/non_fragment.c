@@ -248,7 +248,7 @@ void zox_tst_nf_realm_full_check(ecs* world) {
 // tst: nf_dying_parent, a child parented in the same deferred batch its parent is deleted in (a spawn system's
 //  child into a chunk the game's end deletes that frame): the child goes with it, not left alive with no parent
 //  - each way: ChildOf and non fragmenting, the parent set before the delete and after it (stages merge in any order)
-//  - flecs patch "dying parent" (doc/engine/flecs_patches.md)
+//  - flecs traps, spawning into what is ending (doc/flecs/traps.md)
 //  - run: bash bsh/tst.sh nf_dying_parent
 void zox_tst_nf_dying_parent_check(ecs* world) {
     for (byte nf = 0; nf <= 1; nf++) {
@@ -354,7 +354,7 @@ void zox_tst_nf_dying_grandparent_check(ecs* world) {
 // tst: nf_linked_parent, a realm's end where a character links to its own stat: the link makes flecs delete the
 //  character before the stat, a non fragmenting child whose parent is dead when its own turn comes
 //  - with another child in a table of its own (ChildOf), and with the character linked to itself
-//  - flecs patch "nf parent" (doc/engine/flecs_patches.md), without it flecs asserts the parent is alive
+//  - flecs 4.2.0 asserted the parent is alive (doc/flecs/patches.md)
 //  - run: bash bsh/tst.sh nf_linked_parent
 void zox_tst_nf_linked_parent_check(ecs* world) {
     for (byte self = 0; self <= 1; self++) {

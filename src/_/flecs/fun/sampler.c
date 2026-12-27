@@ -2,7 +2,7 @@
 //  - ZOX_SAMPLE_ALL=1 too: every thread, a sample each 10ms of cpu time the process uses (the workers' octree,
 //      meshing and light work), bash bsh/tools/sample_report.sh <file> <binary> 1 counts every frame
 //  - for when perf isn't there and ptrace is restricted (ptrace_scope 1), summarise with bsh/tools/sample_report.sh
-//  - found deleting walking every non fragmenting record (doc/engine/flecs_patches.md), see doc/commands.md
+//  - found deleting walking every non fragmenting record (doc/flecs/patches.md), see doc/commands.md
 #include <time.h>
 #include <signal.h>
 #include <unistd.h>

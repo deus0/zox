@@ -11,31 +11,31 @@ static double zox_tst_ptg_last;
 static double zox_tst_ptg_slowest;
 static double zox_tst_ptg_idle_begin;
 #define zox_tst_ptg_idle 20   // frames timed before, nothing drawn: a frame's own time
-// each system's time (flecs measures them: system_times.c) at the idle start, the spawn and the end: its time drawing
-//  is its time while they ran less its idle rate over those frames
+// each system's time (flecs measures them: system_times.c) summed over the idle frames, and over those they ran in: its
+//  time drawing is the second less its idle rate over those frames
 #define zox_tst_ptg_systems 1024
 typedef struct {
     entity system[zox_tst_ptg_systems];
     double seconds[zox_tst_ptg_systems];
     int count;
 } ZoxTstPtgTimes;
-static ZoxTstPtgTimes zox_tst_ptg_times[3];
+static ZoxTstPtgTimes zox_tst_ptg_times[2];
 static ZoxWorldTimes zox_tst_ptg_world[3];
 
 static void zox_tst_ptg_time(ecs* world, entity system, double seconds, byte multi_threaded, void* ctx) {
     (void) world;
     (void) multi_threaded;
     ZoxTstPtgTimes* times = ctx;
+    for (int i = 0; i < times->count; i++) {
+        if (times->system[i] == system) {
+            times->seconds[i] += seconds;
+            return;
+        }
+    }
     if (times->count < zox_tst_ptg_systems) {
         times->system[times->count] = system;
         times->seconds[times->count++] = seconds;
     }
-}
-
-static void zox_tst_ptg_snapshot(ecs* world, int i) {
-    zox_tst_ptg_times[i].count = 0;
-    zox_each_system_time(world, zox_tst_ptg_time, &zox_tst_ptg_times[i]);
-    zox_tst_ptg_world[i] = zox_world_times(world);
 }
 
 static double zox_tst_ptg_seconds(int i, entity system) {
@@ -56,14 +56,15 @@ byte zox_tst_perf_texture_graphs_ready(ecs* world) {
     }
     if (zox_tst_ptg_frames == 2) {
         zox_tst_ptg_idle_begin = now;
-        zox_tst_ptg_snapshot(world, 0);
+        zox_tst_ptg_world[0] = zox_world_times(world);
         return 0;
     }
+    zox_each_system_time(world, zox_tst_ptg_time, &zox_tst_ptg_times[zox_tst_ptg_frames > zox_tst_ptg_idle]);
     if (zox_tst_ptg_frames < zox_tst_ptg_idle) {
         return 0;
     }
     if (zox_tst_ptg_frames == zox_tst_ptg_idle) {
-        zox_tst_ptg_snapshot(world, 1);
+        zox_tst_ptg_world[1] = zox_world_times(world);
         for (int i = 0; i < zox_tst_ptg_count; i++) {
             const entity e = spawn_texture(world, prefab_texture, (int2) { 96, 32 });
             zox_setv(e, FillColor, ((color) { 155, 155, 155, 144 }));
@@ -99,13 +100,13 @@ void zox_tst_perf_texture_graphs_check(ecs* world) {
     zox_tst_perf("per_texture", ms / zox_tst_ptg_count, "ms");
     zox_tst_perf("slowest_frame", zox_tst_ptg_slowest * 1000, "ms");
     // per system: its time over its idle rate, the ones that drew (cpu time: a multi threaded one's workers summed)
-    zox_tst_ptg_snapshot(world, 2);
+    zox_tst_ptg_world[2] = zox_world_times(world);
     const double scale = (double) frames / (zox_tst_ptg_idle - 2);
     double systems_ms = 0;
-    for (int i = 0; i < zox_tst_ptg_times[2].count; i++) {
-        const entity system = zox_tst_ptg_times[2].system[i];
-        const double idle = zox_tst_ptg_seconds(1, system) - zox_tst_ptg_seconds(0, system);
-        const double extra = (zox_tst_ptg_times[2].seconds[i] - zox_tst_ptg_seconds(1, system) - idle * scale) * 1000;
+    for (int i = 0; i < zox_tst_ptg_times[1].count; i++) {
+        const entity system = zox_tst_ptg_times[1].system[i];
+        const double idle = zox_tst_ptg_seconds(0, system);
+        const double extra = (zox_tst_ptg_times[1].seconds[i] - idle * scale) * 1000;
         if (extra > 0.5) {     // under: noise about its idle rate
             systems_ms += extra;
             zox_log("[tst] [perf] perf_texture_graphs system [%s] [%.2f] ms", zox_get_name(system), extra);

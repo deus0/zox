@@ -1,8 +1,8 @@
 // tst: nf_root_records, a prefab's non fragmenting value and links go to its instance, and go with it when it's deleted
-//  - flecs asked every record in the world for them, one a target of each link: our fork goes by the few roots and each
-//      link's own targets (patches "nf root list", "nf root instantiate", doc/engine/flecs_patches.md)
+//  - flecs asked every record in the world for them, one a target of each link, 4.2.0 did. It goes by the few roots and each
+//      link's own targets now (doc/flecs/patches.md)
 //  - with many targets the prefab has nothing to do with, and an entity with the instance's id after it
-//  - it passes without those patches, they're for speed: it's what they, and a newer flecs, must keep right
+//  - that was only for speed: this is what a newer flecs must keep right
 //  - run: bash bsh/tst.sh nf_root_records
 #define zox_tst_root_targets 64
 

@@ -1,5 +1,5 @@
 // tst: flecs_*, what the engine takes for granted of flecs, each in a world of its own, a few milliseconds
-//  - they pass on plain flecs too: they're what a newer flecs must keep right (doc/engine/flecs_patches.md)
+//  - they pass on plain flecs too, but for flecs_dead_name and flecs_reused_target: what a newer flecs must keep right (doc/flecs/patches.md)
 //  - run: bash bsh/tst.sh flecs_command_order
 #define zox_tst_flecs_value_desc { .type = { .size = sizeof(int), .alignment = sizeof(int) } }
 
@@ -625,6 +625,68 @@ void zox_tst_flecs_nf_queries_check(ecs* game_world) {
     zox_tst_check(!ecs_fini(world), "the world didn't end well");
 }
 
+// tst: flecs_dead_name, a name queued for an entity that is deleted earlier in the same merge doesn't bring it back
+//  - deleted itself, going with its parent, or spawned into a parent that dies in that merge (a stream system's chunks
+//      as the game ends), the parent set before the name (nf_dying_grandparent names first)
+//  - flecs patch "dead path" (doc/flecs/patches.md)
+void zox_tst_flecs_dead_name_check(ecs* game_world) {
+    (void) game_world;
+    const char* cases[] = { "deleted itself", "gone with its parent", "a new ChildOf child", "a new non fragmenting child" };
+    for (byte i = 0; i < 4; i++) {
+        ecs* world = ecs_mini();
+        const entity realm = ecs_new(world), terrain = ecs_new_w_pair(world, EcsChildOf, realm);
+        const entity old = i ? ecs_new_w_pair(world, EcsChildOf, terrain) : ecs_new(world);
+        ecs_readonly_begin(world, false);
+        ecs* stage = ecs_get_stage(world, 0);
+        ecs_delete(stage, i ? realm : old);
+        const entity e = i < 2 ? old : ecs_new(stage);
+        if (i == 2) {
+            ecs_add_pair(stage, e, EcsChildOf, terrain);
+        } else if (i == 3) {
+            const EcsParent parent = { terrain };
+            ecs_set_id(stage, e, ecs_id(EcsParent), sizeof(EcsParent), &parent);
+        }
+        ecs_set_name(stage, e, "late");
+        ecs_readonly_end(world);
+        zox_tst_check(!ecs_is_alive(world, e) && !ecs_lookup(world, "late"), "[%s] its name brought it back", cases[i]);
+        zox_tst_check(!ecs_fini(world), "the world didn't end well");
+    }
+}
+
+// tst: flecs_reused_target, a parent or link queued to an entity that dies earlier in the same merge isn't given to the
+//  entity that takes its id in that merge
+//  - as a stream system spawns chunks as the game ends: the realm's delete, then a prefab's instance into its terrain
+//  - the instance's own children take the ids just freed, so its parent would be its child (flecs aborts, a release
+//      build overflows the stack)
+//  - flecs patch "reused target" (doc/flecs/patches.md)
+void zox_tst_flecs_reused_target_check(ecs* game_world) {
+    (void) game_world;
+    for (byte linked = 0; linked < 2; linked++) {
+        ecs* world = ecs_mini();
+        const entity link = ecs_new(world);
+        const entity realm = ecs_new(world), terrain = ecs_new_w_pair(world, EcsChildOf, realm);
+        const entity prefab = ecs_new_w_id(world, EcsPrefab);
+        for (byte i = 0; i < 3; i++) {
+            ecs_add_id(world, ecs_new_w_pair(world, EcsChildOf, prefab), EcsPrefab);
+        }
+        // an instance with a used id, the ids after it taken: its children get freed ones
+        const entity used = ecs_new(world);
+        for (byte i = 0; i < 8; i++) {
+            ecs_new(world);
+        }
+        ecs_delete(world, used);
+        ecs_readonly_begin(world, false);
+        ecs* stage = ecs_get_stage(world, 0);
+        ecs_delete(stage, realm);
+        const entity e = ecs_new_w_pair(stage, EcsIsA, prefab);
+        ecs_add_pair(stage, e, linked ? link : EcsChildOf, terrain);
+        ecs_readonly_end(world);
+        zox_tst_check(ecs_is_alive(world, e) == linked, "[%s] the instance is alive [%i]", linked ? "link" : "parent", ecs_is_alive(world, e));
+        zox_tst_check(!linked || !ecs_get_target(world, e, link, 0), "the link is to the entity that has its target's id now");
+        zox_tst_check(!ecs_fini(world), "the world didn't end well");
+    }
+}
+
 static void zox_tst_add_relied_on() {
     const struct { const char* name; void (*check)(ecs* world); } tests[] = {
         { "flecs_command_order", zox_tst_flecs_command_order_check },
@@ -635,6 +697,8 @@ static void zox_tst_add_relied_on() {
         { "flecs_by_depth", zox_tst_flecs_by_depth_check },
         { "flecs_prefab_values", zox_tst_flecs_prefab_values_check },
         { "flecs_recycled_id", zox_tst_flecs_recycled_id_check },
+        { "flecs_dead_name", zox_tst_flecs_dead_name_check },
+        { "flecs_reused_target", zox_tst_flecs_reused_target_check },
         { "flecs_link_change", zox_tst_flecs_link_change_check },
         { "flecs_event_tag", zox_tst_flecs_event_tag_check },
         { "flecs_nf_queries", zox_tst_flecs_nf_queries_check },
