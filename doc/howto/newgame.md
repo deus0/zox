@@ -160,6 +160,26 @@ bash bsh/build.sh <game> --logs --run      # dev, the default
 The other targets (windows, android, web) take the game's name the same way (doc/engine/devops.md); android also
 wants `gam/<game>/android/res` icons (bsh/android/icons.sh).
 
+## 7. A project of its own
+
+A game can live outside zoxel, with the engine as a submodule of its project, in `zox/`. Everything looks for a game at `gam/<game>`, so its folder
+is linked there and it builds, runs, tests and packages as the others (2026-12-27).
+
+```text
+<game>/
+    makefile    links src/ into zox/, hands its goals to the engine's makefile
+    src/        what gam/<game>/ holds: _.c, eve/, tst/, res/, android/, icon.ico
+    zox/        the engine, a submodule. bin/, zip/, tst/ and the libraries are in it, as in any checkout
+```
+
+- `src/` is a folder of its own, never the project's: the link would lead round to zox/ again
+- `.gitignore` has `*.h`: a game's header is generated into `src/`
+- The makefile makes the link each time (`link_folder`, bsh/devops/host.sh) and gets the engine if it isn't there. git doesn't see the link
+- Its `.gitmodules` has the engine's address beside its own (`../zoxel.git`), so each git host gives its own copy
+- To work on both at once, link it into your zoxel checkout: `ln -s ~/projects/<game>/src gam/<game>`. Then every command here is as for a
+  game in `gam/`, the open program ([tools.md](../engine/tools.md#bshreloadsh-a-program-kept-open)) and the lints too
+- `bsh/devops/docker.sh` can't build one, the link leads out of the folder it mounts
+
 ## Today's limits
 
 - A 3D game without voxels has no character yet: character3 still needs the voxel terrain (poly terrains plan,

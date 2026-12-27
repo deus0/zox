@@ -26,6 +26,10 @@
 # app settings
 /.build_settings
 /.game
+# a game in a project of its own, linked here (a link is no folder to git), the engine's games are folders
+/gam/*
+!/gam/*/
+!/gam/_.c
 # file types
 *.kate-swp
 *.bak

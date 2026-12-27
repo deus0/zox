@@ -11,7 +11,7 @@ roots=("$@")
 declare -A exclusive=()
 while read -r name; do
     exclusive[$name]=1
-done < <(grep -rhoE --include='*.c' '^\s*zoxd_nf_link\(\w+\)' "${roots[@]}" | grep -oE '\w+\)$' | tr -d ')')
+done < <(grep -RhoE --include='*.c' '^\s*zoxd_nf_link\(\w+\)' "${roots[@]}" | grep -oE '\w+\)$' | tr -d ')')
 problems=0 unlinks=0
 unlink_call='^( *)zox_unlink(_all)?\(world, ([^,]+), (\w+)'
 while IFS=: read -r file line code; do
@@ -30,7 +30,7 @@ while IFS=: read -r file line code; do
             break
         fi
     done
-done < <(grep -rnE --include='*.c' '^ *zox_unlink(_all)?\(' "${roots[@]}" | grep -v '/tst/')
+done < <(grep -RnE --include='*.c' '^ *zox_unlink(_all)?\(' "${roots[@]}" | grep -v '/tst/')
 result=PASSED
 (( problems )) && result=FAILED
 echo "[tst] [lint_links] $result [${#exclusive[@]}] exclusive links, [$unlinks] unlinks, [$problems] problems"

@@ -50,7 +50,7 @@ wait_line() {
 line_count() { wc -l 2> /dev/null < "$1" || echo 0; }
 
 # every source a game's program is made of, by content
-source_sums() { find src "gam/$1" -name '*.c' -type f | LC_ALL=C sort | xargs -d '\n' sha256sum; }
+source_sums() { find -L src "gam/$1" -name '*.c' -type f | LC_ALL=C sort | xargs -d '\n' sha256sum; }
 
 stop_program() {
     local pid

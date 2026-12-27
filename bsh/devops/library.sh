@@ -30,7 +30,7 @@ module_texts() {
     components=$(module_components "$folder/_.h" | sha256sum)
     import=$(grep -ohP '^void import_\w+(?=\()' "$folder/_.c" | head -n 1 || true)
     # what else its _.c files do as it starts: their zox_ calls, but for what is registered (src/reload/fun/registers.c)
-    others=$(find "$folder" -name _.c "${without[@]}" | LC_ALL=C sort | { xargs -d '\n' grep -hE '\bzox\w*\(' || true; } |
+    others=$(find -L "$folder" -name _.c "${without[@]}" | LC_ALL=C sort | { xargs -d '\n' grep -hE '\bzox\w*\(' || true; } |
         { grep -vE '\bzox_(tst\w*|system\w*|observe\w*|on_add|add_module|module)\(|\[(in|out|inout|none)\]|\bzoxd?_system' || true; } | sha256sum)
     printf 'const char zox_library_components_%s[] = "%s";\n' "$name" "${components%% *}"
     printf 'const char zox_library_others_%s[] = "%s";\n' "$name" "${others%% *}"

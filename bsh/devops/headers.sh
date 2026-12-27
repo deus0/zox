@@ -33,7 +33,7 @@ header_list() {
 
 # the key of the sources: every src and gam .c file by name and content, and the scripts that make the headers
 sources_key() {
-    { find src gam -name '*.c' -type f | sort | xargs -d '\n' sha256sum
+    { find -L src gam -name '*.c' -type f | sort | xargs -d '\n' sha256sum
       cat bsh/devops/header.c bsh/devops/objects.sh bsh/devops/module_deps.sh bsh/devops/headers.sh
     } | sha256sum
 }

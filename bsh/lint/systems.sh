@@ -9,7 +9,7 @@
 #  - counts systems and observers (both are work flecs runs), prints them
 #  - needs only bash, grep and awk
 cd "$(dirname "$0")/../.." || exit 2
-files=$(grep -rlE 'zoxd_system\(|zox_on_add\(|zox_observe[a-z_]*\(|zox_observer\(' src gam)
+files=$(grep -RlE 'zoxd_system\(|zox_on_add\(|zox_observe[a-z_]*\(|zox_observer\(' src gam)
 # shellcheck disable=SC2086
 awk '
 FNR == 1 { in_comment = 0; fn = "" }

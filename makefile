@@ -16,7 +16,7 @@ endif
 
 SRC_DIR 	:= src
 SRC    		:= src/main.c
-SRCS 		:= $(shell find $(SRC_DIR) -name "*.c") # Change Detection
+SRCS 		:= $(shell find -L $(SRC_DIR) gam -name "*.c") # Change Detection
 # CC      	:= gcc
 LIBS 		:= -lm -lpthread
 GAMES_DIR	:= $(SRC_DIR)/../gam

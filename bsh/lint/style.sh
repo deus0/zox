@@ -9,4 +9,4 @@ source bsh/devops/host.sh
 work=$(mktemp -d)
 trap 'rm -f -- "${work}/style"; rmdir -- "${work}"' EXIT
 "${CC:-$(host_cc)}" -std=gnu99 -O2 -Wall -Wextra -Werror bsh/lint/style.c -o "$work/style"
-find src gam -name '*.c' | LC_ALL=C sort | "$work/style" bsh/lint/style.txt "$@"
+find -L src gam -name '*.c' | LC_ALL=C sort | "$work/style" bsh/lint/style.txt "$@"
