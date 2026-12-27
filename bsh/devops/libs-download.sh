@@ -2,7 +2,6 @@
 set -euo pipefail
 
 glew_url="https://github.com/nigels-com/glew/releases/download/glew-2.3.1/glew-2.3.1.zip"
-sdl3_url="https://github.com/libsdl-org/SDL/archive/refs/tags/release-3.4.14.zip"
 sdl_url="https://github.com/libsdl-org/SDL/archive/refs/tags/release-2.32.8.zip"
 sdl_image_url="https://github.com/libsdl-org/SDL_image/archive/refs/tags/release-2.8.10.zip"
 # as khadas as mason 1.3.2 only
@@ -13,7 +12,6 @@ msys2_url="https://mirror.msys2.org/mingw/mingw64"
 vulkan_windows_packages="vulkan-headers-1~1.4.363.0-1 vulkan-loader-1~1.4.363.0-1 shaderc-2026.4-1"
 
 sdl_filepath="ext/sdl2.zip"
-sdl3_filepath="ext/sdl3.zip"
 mesa_filepath="ext/mesa.tar.xz"
 
 USE_SDL3=1
@@ -131,10 +129,7 @@ fi
 # SDL
 
 if [[ "$USE_SDL3" -eq 1 ]]; then
-    download_and_extract \
-        "$sdl3_url" \
-        "$sdl3_filepath" \
-        "ext/sdl3"
+    bash bsh/devops/submodule.sh ext/sdl3
 else
     download_and_extract \
         "$sdl_url" \

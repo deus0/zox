@@ -122,7 +122,7 @@ jobs:
     needs: check
     if: needs.check.outputs.changed == 'true'
     runs-on: ubuntu-latest
-    container: ubuntu:24.04
+    container: buildpack-deps:noble-scm
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
@@ -141,7 +141,7 @@ jobs:
     needs: check
     if: needs.check.outputs.changed == 'true'
     runs-on: ubuntu-latest
-    container: ubuntu:24.04
+    container: buildpack-deps:noble-scm
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
@@ -170,7 +170,7 @@ jobs:
     needs: check
     if: needs.check.outputs.changed == 'true'
     runs-on: ubuntu-latest
-    container: ubuntu:24.04
+    container: buildpack-deps:noble-scm
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
@@ -205,7 +205,7 @@ jobs:
     needs: [check, test_build]
     if: needs.check.outputs.changed == 'true'
     runs-on: ubuntu-latest
-    container: ubuntu:24.04
+    container: buildpack-deps:noble-scm
     timeout-minutes: 120
     strategy:
       fail-fast: false
@@ -264,7 +264,7 @@ jobs:
     needs: [check, test_build]
     if: needs.check.outputs.changed == 'true'
     runs-on: ubuntu-latest
-    container: ubuntu:24.04
+    container: buildpack-deps:noble-scm
     timeout-minutes: 120
     strategy:
       fail-fast: false
@@ -280,7 +280,7 @@ jobs:
     needs: check
     if: needs.check.outputs.changed == 'true'
     runs-on: ubuntu-latest
-    container: ubuntu:24.04
+    container: buildpack-deps:noble-scm
     timeout-minutes: 120
     strategy:
       fail-fast: false
@@ -324,7 +324,7 @@ jobs:
     needs: check
     if: needs.check.outputs.changed == 'true'
     runs-on: ubuntu-latest
-    container: ubuntu:24.04
+    container: buildpack-deps:noble-scm
     steps:
       - uses: actions/checkout@v7
       - name: packages
@@ -391,8 +391,6 @@ jobs:
         with:
           path: ~/.local/share/zox_sdk/android/cache/shaderc/*/*/libshaderc.a
           key: shaderc-${{ hashFiles('bsh/android/prepare.sh', 'bsh/android/shaderc.sh') }}
-      - name: sdl3
-        run: bash bsh/devops/libs-download.sh --sdl3
       - name: sdk, ndk, gradle
         run: bash bsh/android/prepare.sh
       - name: build emulator tests
@@ -469,7 +467,7 @@ jobs:
     needs: [check, module_isolation, test, game_test]
     if: needs.check.outputs.changed == 'true'
     runs-on: ${{ matrix.runner }}
-    container: ubuntu:24.04
+    container: buildpack-deps:noble-scm
     strategy:
       fail-fast: false
       matrix:
@@ -531,7 +529,7 @@ jobs:
     needs: [check, module_isolation, test, game_test, android_test]
     if: needs.check.outputs.changed == 'true'
     runs-on: ubuntu-latest
-    container: ubuntu:24.04
+    container: buildpack-deps:noble-scm
     strategy:
       fail-fast: false
       matrix:
@@ -551,7 +549,7 @@ jobs:
     needs: [check, module_isolation, test, game_test, xr_sim_test, android_test]
     if: needs.check.outputs.changed == 'true'
     runs-on: ubuntu-latest
-    container: ubuntu:24.04
+    container: buildpack-deps:noble-scm
     strategy:
       fail-fast: false
       matrix:
@@ -586,7 +584,7 @@ jobs:
     needs: [check, module_isolation, test, game_test, web_test]
     if: needs.check.outputs.changed == 'true'
     runs-on: ubuntu-latest
-    container: ubuntu:24.04
+    container: buildpack-deps:noble-scm
     steps:
       - uses: actions/checkout@v7
       - name: packages

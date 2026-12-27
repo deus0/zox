@@ -50,7 +50,7 @@ link:
 	@ bash -c 'source zox/bsh/devops/host.sh && link_folder ../../src zox/gam/$(game)'
 
 test: link
-	@ cd zox && bash bsh/devops/flecs.sh && bash bsh/tst.sh all --game $(game) --game-suite
+	@ cd zox && bash bsh/tst.sh all --game $(game) --game-suite
 
 # or the rule under it would make it
 makefile: ;
@@ -77,8 +77,8 @@ And a `.gitignore` for the headers the build writes into `src/`:
 
 Any other goal is the engine's own (`zox/makefile`). The first run takes some minutes: it gets the libraries and builds the whole engine.
 
-**Flecs and SDL** aren't yours to add: the engine brings them. The first build downloads both and compiles SDL. Later they'll be submodules of
-the engine, SDL one you can leave out: they come with `zox/` then, and nothing changes in the game.
+**Flecs and SDL** aren't yours to add: they're submodules of the engine, and the first build that needs one
+fetches it, SDL compiled then. SDL is only for a build that opens a window: a headless one (`--headless`) never gets it.
 
 ## 5. Put it online
 

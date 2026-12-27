@@ -35,6 +35,8 @@ Current nightly/release blockers; keep intermittent entries here until a full gi
 ### Test fixes
 Failing tests from full runs, worked through slowly; making tests smaller and faster is ongoing too (onboarding
 section 7, doc/engine/tests.md). Each: what fails, solo or only under load, what's known.
+- bsh/tests/core.sh doesn't build (run_hook_terminal_command isn't in Core alone, 2026-12-27). `bash bsh/tst.sh all --module _` runs the same
+  tests: take core.sh and core.c out, doc/howto/tests.md and doc/engine/tests.md name them
 - window_resize_frames in the full app (`--unity`): its far edge wobbles 1-5px, the game's ui (maybe a real bug)
 - xr stick facing a flat wall directly: the body's own shallow collision bounds can put the near-plane probe in the
   wall even with no stick lead; the original angled staircase wall doesn't. The head in a
@@ -153,7 +155,7 @@ From playing the game: confirm, reproduce in a test, then fix. Fixed ones go to 
 - flecs: unlinking a target that was linked before and isn't now aborts in debug for a link to many that doesn't fragment
   (`zoxd_nf_links`), i.e. unlinked twice in one merge: `flecs_sparse_remove_id` returns true for an id already removed
   (`flecs.c`, `type->count != old_type_count`). Found 2026-12-23 by the input maps, theirs fragments instead. To fix: a
-  patch in `bsh/flecs_patches` that returns false there, a check in `links_api`
+  patch in our flecs fork that returns false there, a check in `links_api`
 - A capsule on smooth terrain with drag passes through a thin ridge at low frame rates (2026-12-24): a move longer than its
   radius is redone from its end less `velocity * dt`, but drag took it further than that (`v g`, not `v_end dt`), so the start of the
   move isn't tested. At 10fps on the ground, thrown at 90 m/s from x 1.2, it's redone from 3.03 and a ridge at 2 is missed; at 60fps

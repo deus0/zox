@@ -1,11 +1,12 @@
-# what a job builds against, from the cache or made and kept for the next: flecs always, SDL only if it's asked for
+# what a job builds against, from the cache or made and kept for the next: SDL, compiled. The build itself fetches the
+#  submodules it needs, flecs and SDL's headers (bsh/devops/submodule.sh)
 #  - uses: ./.github/actions/libs   with sdl: linux_x64 (a cache's name, a platform's own) or none
 #  - another library: an input and its steps here, every job gets it the same way
 name: libs
-description: flecs, and SDL if asked for
+description: SDL if asked for
 inputs:
   sdl:
-    description: the cache's name for ext and lib, empty for no SDL
+    description: the cache's name for lib, empty for no SDL
     default: ''
   build:
     description: SDL built here when the cache has none (else the job's own build makes it)
@@ -13,20 +14,19 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: actions/cache@v5
-      with:
-        path: inc/flecs
-        key: flecs-${{ hashFiles('bsh/devops/flecs.sh', 'bsh/devops/flecs_fix.sh', 'bsh/flecs_patches/*') }}
-    - shell: bash
-      run: bash bsh/devops/flecs.sh
+    # ext/sdl3 names its commit, so another SDL is another key
+    - if: inputs.sdl != ''
+      id: commit
+      shell: bash
+      run: echo "sdl=$(git -c 'safe.directory=*' rev-parse :ext/sdl3)" >> "$GITHUB_OUTPUT"
     - if: inputs.sdl != ''
       id: sdl
       uses: actions/cache@v5
       with:
         path: |
-          ext
+          ext/vulkan_windows
           lib
-        key: libs-${{ inputs.sdl }}-${{ hashFiles('bsh/devops/libs-download.sh', 'bsh/devops/libs-compile.sh', 'bsh/deps.sh') }}
+        key: libs-${{ inputs.sdl }}-${{ steps.commit.outputs.sdl }}-${{ hashFiles('bsh/devops/libs-download.sh', 'bsh/devops/libs-compile.sh', 'bsh/deps.sh') }}
     - if: inputs.sdl != '' && inputs.build != '' && steps.sdl.outputs.cache-hit != 'true'
       shell: bash
       env:

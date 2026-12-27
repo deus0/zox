@@ -35,13 +35,7 @@ instances and a spawn system, each a small example with the real macros.
 
 ## 2. Build and Run
 
-Do this once, to fetch and patch Flecs into `inc/flecs`:
-
-```bash
-bash bsh/devops/flecs.sh
-```
-
-Then:
+Builds fetch what they need themselves, flecs (our fork) and SDL as submodules.
 
 | Command | What it does |
 |---|---|
@@ -292,8 +286,7 @@ The loop:
 5. Run the tests that cover the change and the modules it affects, in the open program as you go, `--fresh` once before the commit (section 7).
 6. Move the item to [done.md](../todo/done.md), then commit the task: its code, tests and docs in one commit.
 
-When build flags, a build script or a flecs patch changed, run `bash bsh/tst.sh lint_builds`: `make run`'s timing flags and
-the flecs patches too. See [past build failures](mistakes.md#run-lint_builds-when-a-build-changes-2026-12-21).
+When build flags or a build script changed, run `bash bsh/tst.sh lint_builds`: `make run`'s timing flags too. See [past build failures](mistakes.md#run-lint_builds-when-a-build-changes-2026-12-21).
 
 ## 9. Git
 

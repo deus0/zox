@@ -1,0 +1,15 @@
+# flecs with our patches, a commit each (doc/engine/flecs_patches.md), from the host the engine
+#  was cloned from, github or codeberg
+[submodule "flecs"]
+	path = inc/flecs
+	url = ../flecs.git
+	branch = zox
+	shallow = true
+# SDL, only fetched by a build that opens a window with it (bsh/devops/submodule.sh)
+[submodule "sdl3"]
+	path = ext/sdl3
+	url = https://github.com/libsdl-org/SDL.git
+	branch = release-3.4.x
+	shallow = true
+	update = none
+	ignore = untracked

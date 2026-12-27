@@ -38,7 +38,7 @@ web_path="${root}/bin/${game_name}_web"
 [[ "${tests}" == "1" ]] && web_path="${root}/bin/${game_name}_web_tst"
 src_path="${root}/src"
 gam_path="${root}/gam/${game_name}"
-flecs_path="${root}/inc/flecs"
+flecs_path="${root}/inc/flecs/distr"
 main_file="${src_path}/main.c"
 bash "${root}/bsh/devops/headers.sh"
 package_path="${root}/zip/${game_name}_web_${date_str}.zip"
@@ -114,12 +114,6 @@ emcc --version | head -n 1
 if [[ ! -f "${main_file}" ]]; then
     echo "ERROR: Main source not found:"
     echo "  ${main_file}"
-    exit 1
-fi
-
-if [[ ! -f "${flecs_path}/flecs.c" ]]; then
-    echo "ERROR: Flecs source not found:"
-    echo "  ${flecs_path}/flecs.c"
     exit 1
 fi
 

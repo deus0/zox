@@ -165,9 +165,6 @@ is next, 50 at a time). Smallest first, an item is open only while live code sti
 	    a character on the voxels land
 	  - what was hard in them, for the engine to do better: a camera that sees without a setting, a lit cube in one call, the sun an
 	    entity and not three globals, `spawn_button`'s 14 arguments, land without waiting for the tilemap, building only the modules used
-	- flecs a submodule, our own fork with the eight patches as commits (github deus0/flecs, branch zox, the same
-	  file the build uses; bsh/devops/flecs.sh, flecs_fix.sh and bsh/flecs_patches go); SDL one too,
-	  optional. Before more games have the engine inside them, so all get it the same way
 	- then flecs' newest commits tried on a branch of the fork, on a quiet pc: perf_stream_game, perf_idle and perf_rotate against 4.2.0.
 	  All eight patches clash there (15 places), the rematch one is fixed upstream (checked 2026-12-27)
 	- zixel, zwarm and zeland the same way as zedit

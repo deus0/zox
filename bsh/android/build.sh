@@ -140,8 +140,10 @@ jni_path="${staging_path}/app/jni"
 sdl_jni_path="${jni_path}/SDL"
 src_path="${root}/src"
 gam_path="${root}/gam/${game_name}"
-flecs_path="${root}/inc/flecs"
+flecs_path="${root}/inc/flecs/distr"
 sdl_path="${root}/ext/sdl3"
+bash "${root}/bsh/devops/submodule.sh" inc/flecs
+bash "${root}/bsh/devops/submodule.sh" ext/sdl3
 local_main_file="main.c"
 
 [[  "${testsdl}" == "1" ]] && local_main_file="apps/sdl/tst/app.c"
@@ -303,27 +305,6 @@ if [[ ! -d "${gam_path}" ]]; then
     exit 1
 fi
 
-if [[ ! -d "${flecs_path}" ]]; then
-    echo ""
-    echo "ERROR: Flecs include directory not found:"
-    echo "  ${flecs_path}"
-    exit 1
-fi
-
-if [[ ! -d "${sdl_path}/include" ]]; then
-    echo ""
-    echo "ERROR: SDL3 include directory not found:"
-    echo "  ${sdl_path}/include"
-    exit 1
-fi
-
-if [[ ! -f "${sdl_path}/Android.mk" ]]; then
-    echo ""
-    echo "ERROR: SDL3 Android.mk not found:"
-    echo "  ${sdl_path}/Android.mk"
-    exit 1
-fi
-
 if [[ ! -d "${root}/res" ]]; then
     echo ""
     echo "ERROR: Resource directory not found:"
@@ -342,18 +323,6 @@ echo ""
 echo "> Finding SDL3 Android project"
 
 sdl_android="${sdl_path}/android-project"
-
-if [[ ! -d "${sdl_android}" ]]; then
-    echo ""
-    echo "ERROR: SDL3 Android project not found:"
-    echo "  ${sdl_android}"
-    echo ""
-    echo "SDL3 must be downloaded with:"
-    echo ""
-    echo "  bash bsh/devops/libs-download.sh --sdl3"
-    echo ""
-    exit 1
-fi
 
 echo "- Found [${sdl_android}]"
 

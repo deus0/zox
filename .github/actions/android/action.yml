@@ -57,9 +57,6 @@ runs:
       with:
         path: ~/.local/share/zox_sdk/android/cache/shaderc/*/*/libshaderc.a
         key: shaderc-${{ hashFiles('bsh/android/prepare.sh', 'bsh/android/shaderc.sh') }}
-    - name: sdl3
-      shell: bash
-      run: bash bsh/devops/libs-download.sh --sdl3
     - name: sdk, ndk, gradle
       shell: bash
       run: bash bsh/android/prepare.sh

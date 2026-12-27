@@ -29,9 +29,10 @@
 | web (webgl 2, emscripten) | bash bsh/devops/web.sh zoxel --release (--logs: logs to the page's console, --package: a zip) | bin/zoxel_web/ (index.html), zip/zoxel_web_<date>.zip |
 | all platforms + itch.io | bash bsh/devops/release.sh | zip/, vulkan then opengl, then bsh/devops/itch.sh pushes every channel |
 
-- a clean checkout fetches what it needs, ext/ lib/ inc/ zip/ are gitignored
-	- flecs: bash bsh/devops/flecs.sh, downloads 4.2.0 to inc/flecs and applies our [patches](flecs_patches.md)
-	- SDL: build.sh downloads (bsh/devops/libs-download.sh) and compiles it (bsh/devops/libs-compile.sh, cmake) into lib/<os>_<arc>
+- a build fetches what it needs, ext/ lib/ inc/ zip/ are gitignored
+	- flecs (`inc/flecs`, [our fork](flecs_patches.md)) and SDL3 (`ext/sdl3`) are submodules, bsh/devops/submodule.sh gets one at its commit.
+	  SDL is optional (`update = none`): `git submodule update --init` leaves it out, only a build with its window fetches it
+	- SDL is compiled once into lib/<os>_<arc> (bsh/devops/libs-compile.sh, cmake). Another SDL: move the submodule, delete lib/
 	- windows vulkan: libs-download.sh --vulkan-windows gets msys2's vulkan headers, loader and shaderc packages into
 	  ext/vulkan_windows (needs zstd), shaderc's dll goes in the zip, vulkan-1.dll is windows' own
 - linux and windows use SDL3, windows cross compiled with mingw
@@ -151,8 +152,8 @@ from the other.
 - weekly on Monday at 03:17 utc: tests and builds master, then `itch` pushes the nightly's builds to itch.io with
   `bash bsh/devops/itch.sh zoxel all` and the BUTLER_API_KEY secret (skipped without it)
 	- start a nightly by hand without an itch push: actions, build, run workflow, on master
-- [libs](../../.github/actions/libs/action.yml) gives a job inc/flecs, and SDL (ext/ + lib/) if it asks, both cached: a lib
-  or flecs script change rebuilds them. The `libs` job makes them once before the modules' jobs, only modules with tests
+- [libs](../../.github/actions/libs/action.yml) gives a job SDL compiled (lib/) if it asks, cached: a lib script or SDL's
+  commit changing rebuilds it. The build fetches the submodules, so containers need git (buildpack-deps is ubuntu with it). The `libs` job makes them once before the modules' jobs, only modules with tests
   that draw take SDL
 - android: bsh/android/prepare.sh downloads the sdk, ndk and gradle into the shared tools folder (bsh/shared/sdk.sh, cached until bsh/android/prepare.sh changes), android.sh signs the apk
 	- with your key once it's saved as the host's secrets: `bash bsh/android/keys.sh --github --codeberg`, any games named first

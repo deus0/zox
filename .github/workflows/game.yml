@@ -78,7 +78,7 @@ jobs:
     name: ${{ matrix.target }}
     needs: test
     runs-on: ubuntu-latest
-    container: ubuntu:24.04
+    container: buildpack-deps:noble-scm
     strategy:
       fail-fast: false
       matrix:
@@ -129,7 +129,7 @@ jobs:
   android:
     needs: test
     runs-on: ubuntu-latest
-    container: ubuntu:24.04
+    container: buildpack-deps:noble-scm
     steps:
       - *engine
       - *game
@@ -145,7 +145,7 @@ jobs:
   web:
     needs: test
     runs-on: ubuntu-latest
-    container: ubuntu:24.04
+    container: buildpack-deps:noble-scm
     steps:
       - *engine
       - *game

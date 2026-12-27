@@ -8,12 +8,7 @@ source bsh/devops/host.sh
 # windows host: installs the toolchain if missing (winget), puts it on the PATH
 source bsh/devops/deps_windows.sh
 
-# Check Flecs files
-if [[ ! -f "inc/flecs/flecs.h" || ! -f "inc/flecs/flecs.c" ]]; then
-    echo "Error: Flecs files missing from inc/flecs/"
-    echo "  - Call bsh/devops/flecs.sh"
-    exit 1
-fi
+bash bsh/devops/submodule.sh inc/flecs
 
 # Create our bin folder
 mkdir -p "bin"
@@ -59,8 +54,8 @@ is_desktop_gl="1"           # Use GL libs instead of EGL on desktop
 native="0"                  # Fastest
 
 # Paths
-sources="src/main.c inc/flecs/flecs.c"
-includes="-Iinc/flecs"
+sources="src/main.c inc/flecs/distr/flecs.c"
+includes="-Iinc/flecs/distr"
 output_folder="bin"
 package_path="zip"
 output_extension="bin"
@@ -152,7 +147,7 @@ if [[ -n $module_name ]]; then
     target_name="module_$module_name"
     # its own tests do
     [[ $module_name == reload && $os == linux && $arc == x64 && " $* " != *" --release "* ]] && reload=1
-    sources="src/module_main.c inc/flecs/flecs.c"
+    sources="src/module_main.c inc/flecs/distr/flecs.c"
     dflags+=" -Dzox_module_universe=$module_name"
 else
     target_name=$game_name
@@ -347,6 +342,7 @@ sdl_runtime=""
 [[ "${docker}" == "1" ]] && library="${library}_docker"
 
 if [[ "${is_sdl3}" == "1" ]]; then
+    [[ "${window_lib}" != "sdl" || "${is_static}" != "1" ]] || bash bsh/devops/submodule.sh ext/sdl3
     sdl_include="-Iext/sdl3/include"
     if [[ "${os}" == "windows" ]]; then
         sdl_library="${library}/SDL3.dll"

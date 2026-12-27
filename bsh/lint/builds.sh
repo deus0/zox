@@ -29,18 +29,6 @@ while IFS=: read -r file script; do
 done < <(grep -oE "bsh/[A-Za-z0-9_/-]+\.sh" -r .forgejo .github | sort -u)
 (( workflows )) || echo "+ [workflows] name scripts that exist"
 echo "workflows ${workflows}" >> tst/lint_build_status
-# make run's first step: every flecs patch applies, or is seen as applied (a patch's text edited, even a comment in it,
-#   no longer matches the flecs.c it was applied to)
-if [[ -f inc/flecs/flecs.c ]]; then
-    if bash bsh/devops/flecs_fix.sh > tst/lint_build_flecs.log 2>&1; then
-        echo "+ [flecs] patches applied"
-        echo "flecs 0" >> tst/lint_build_status
-    else
-        echo "!! [flecs] patches don't apply, tst/lint_build_flecs.log:"
-        grep -m 5 '!!' tst/lint_build_flecs.log
-        echo "flecs 1" >> tst/lint_build_status
-    fi
-fi
 if [[ ${host_os} == "windows" ]]; then
     check windows_opengl --windows --opengl
     check windows_vulkan --windows --vulkan

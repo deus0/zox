@@ -193,7 +193,7 @@ Check every macro in src/_ that writes a variable or a non static function at fi
 3. `src/_/_.c` becomes: `#include "_.h"`, then its folders as now.
 4. `src/main.c` stays the unity file for everything else for now: `#include "_/_.h"` at the top, `_.c` no longer
    included.
-5. build.sh: `sources="src/_/_.c src/main.c inc/flecs/flecs.c"`. Build every platform (also check bsh/devops/web.sh and
+5. build.sh: `sources="src/_/_.c src/main.c inc/flecs/distr/flecs.c"`. Build every platform (also check bsh/devops/web.sh and
    bsh/android/build.sh, they name `main.c` themselves), run the tests. Commit.
 
 From here the build is: split modules as separate objects, plus `main.c` holding all unsplit modules as one.
@@ -242,7 +242,7 @@ object and its header, as they're included now.
 1. `bsh/build.sh` compiles each source to `obj/<build name>/<module>.o` with `-MMD -MP` (a `.d` file listing its
    headers), only when the `.c` or any header in its `.d` is newer than the `.o`. Run them in parallel:
    `printf '%s\n' ${sources} | xargs -P "$(nproc)" -I{} <compile one>`. Then link. Keep `flecs.c`'s object between
-   builds (it changes only with bsh/devops/flecs.sh).
+   builds (it changes only with its submodule).
 2. The build name in `obj/` includes the flags (debug, release, vulkan, windows, tests): an object built with
    other flags is never reused.
 3. Release builds add `-flto` to compile and link, to inline across modules again. Compare phase 0's perf numbers;

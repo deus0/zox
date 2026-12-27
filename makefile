@@ -72,17 +72,8 @@ target_release  	:= bin/$(GAME).$(BIN_EXT)
 target_dev 	:= bin/$(GAME)-dev.$(BIN_EXT)
 DFLAGS 		+= -Dzox_game=$(GAME)
 
-# Flecs Direct Support Now
-ifeq ("$(wildcard inc/flecs/flecs.c)","")
-    # System Flecs Linker Flag
-    LIBS += -lflecs
-else
-    # Use Source Directly
-    SRC += inc/flecs/flecs.c
-    DFLAGS += -Dflecssource # -Iinc/flecs
-endif
 
-.PHONY: game help clean build dev pick run rund runp runpd gdb val flecs flecs-package convert test tests
+.PHONY: game help clean build dev pick run rund runp runpd gdb val convert test tests
 # .DEFAULT_GOAL := build
 
 
@@ -96,15 +87,15 @@ prerelease: $(SRCS)
 	@ echo "> Building [$(GAME)]"
 	@ bash bsh/build.sh $(GAME) ${build_args} --logs --timings --release
 
-package: flecs
+package:
 	@ echo "> Building + Packaging [$(GAME)]"
 	@ bash bsh/build.sh $(GAME) ${build_args} --release --package
 
-package-windows: flecs
+package-windows:
 	@ echo "> Building + Packaging [$(GAME)]"
 	@ bash bsh/devops/windows.sh $(GAME) opengl sdl windows --release --package
 
-build: flecs $(target_release)
+build: $(target_release)
 
 # Extra
 
@@ -122,26 +113,22 @@ clean:
 convert:
 	@ bash bsh/tools/convert.sh --all
 
-# installs flecs source directly
-flecs:
-	bash bsh/devops/flecs.sh
-
 # Dev
 
 $(target_dev): $(SRCS)
 	bash bsh/build.sh $(GAME) ${build_args} --debug --logs --profiler # --timings
 
 
-dev: flecs $(SRCS)
+dev: $(SRCS)
 	bash bsh/build.sh $(GAME) ${build_args} --debug --logs --profiler # --timings
 
 # Automated headless tests, see bsh/tst.sh and src/core/tst
 #   make tests              builds debug, runs every test
 #   make test name=tilemap  builds debug, runs one test
-tests: flecs
+tests:
 	@ bash bsh/tst.sh all
 
-test: flecs
+test:
 	@ bash bsh/tst.sh $(if $(name),$(name),all)
 
 profiler: $(SRCS)
@@ -171,13 +158,13 @@ runwd:
 
 # Run
 
-run: flecs prerelease
+run: prerelease
 	@ echo "> Running [$(GAME)]"
 	@ sleep 1
 	@ echo "-------------------"
 	@ ./$(target_release)
 
-run-release: flecs $(target_release)
+run-release: $(target_release)
 	@ echo "> Running [$(GAME)]"
 	@ sleep 1
 	@ echo "-------------------"
@@ -239,11 +226,6 @@ runxr:
 	@ sleep 1
 	bash bsh/android/run.sh $(GAME)
 
-
-# Dep
-
-flecs-package:
-	cd ../flecsing && make clean && make download && make refresh
 
 
 # Pick

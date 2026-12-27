@@ -1,14 +1,21 @@
 # Flecs Patches
 
-flecs.c is patched by bsh/devops/flecs_fix.sh after downloading, each patch has a ZOXEL PATCH marker in flecs.c, keep this file in sync, aim to upstream them.
+`inc/flecs` is a submodule, our fork of flecs, beside the engine at both hosts ([github](https://github.com/deus0/flecs),
+[codeberg](https://codeberg.org/deus/flecs)): its branch `zox` is v4.2.0 and a commit for each patch
+here. Builds fetch it themselves (bsh/devops/submodule.sh) and compile `distr/flecs.c`. Each patch has a ZOXEL PATCH marker in it,
+keep this file in sync, aim to upstream them.
 
-## How to (re)apply
+## Changing flecs
 
-- bash bsh/devops/flecs_fix.sh (needs only patch), applies bsh/flecs_patches/*.patch in order, skips ones already in
-- each patch is a diff against a clean flecs.c v4.2.0, the same diff an upstream PR needs
-- a new fix: edit inc/flecs/flecs.c, diff -u a clean copy (bash bsh/devops/flecs.sh downloads one) against it into the
-  next numbered .patch, and add its section below
-- when updating flecs: reapply, if a patch fails to match, check whether upstream fixed it
+A patch has a test here that fails without it, on small worlds of its own (`src/_/flecs/tst`): it can only go once its test passes without it.
+
+1. `cd inc/flecs && git switch -c zox`: on a branch, builds leave it as it is
+2. The fix in `distr/flecs.c`, which builds compile, and the same in `src/`, one commit
+3. Its test, seen to fail without it, and its section below
+4. `git push git@github.com:deus0/flecs.git zox` and `git push git@codeberg.org:deus/flecs.git zox` first, then `git add inc/flecs` with the test in one commit here, on a branch at GitHub
+
+A newer flecs: `git rebase --onto <its tag> v4.2.0 zox` in the full fork (this folder is only the last commit). A patch that clashes may be fixed upstream:
+leave it out and see if its test passes.
 
 ## Patches
 
@@ -40,7 +47,7 @@ flecs.c is patched by bsh/devops/flecs_fix.sh after downloading, each patch has 
 
 - Marker: ZOXEL PATCH nf root list
 - Problem: flecs_entity_remove_non_fragmenting checked each record in the world's non fragmenting list for the entity, a pair link makes a record per target, 14k in game, so a delete was O(records). Deleting a chunk column and its npcs (thousands of entities) took 100-160ms merges flying (tst perf_fly).
-- Fix: a second list of roots (components, (R, *) wildcards, pairs whose relationship keeps no targets), an entity's pairs come from its (R, *) record's sparse targets, a delete visits ~70 records, not 14k. Worst frame flying 160ms -> 22ms (--maxnpcs). Applied by bsh/flecs_patches/04_nf_root_list.patch.
+- Fix: a second list of roots (components, (R, *) wildcards, pairs whose relationship keeps no targets), an entity's pairs come from its (R, *) record's sparse targets, a delete visits ~70 records, not 14k. Worst frame flying 160ms -> 22ms (--maxnpcs).
 - Found with the sampler (`ZOX_SAMPLE`, doc/engine/commands.md): 82% of slow frames in this one function
 - Repro: release build, `--tst perf_fly --maxnpcs --profile` (bash bsh/tst.sh perf_fly --stress); a plain flecs repro is many pair targets (a record each) then deleting entities that have any non fragmenting id
 - Upstream: not reported yet
@@ -49,7 +56,7 @@ flecs.c is patched by bsh/devops/flecs_fix.sh after downloading, each patch has 
 
 - Marker: ZOXEL PATCH nf root instantiate
 - Problem: flecs_instantiate_dont_fragment checked every record in the world's non fragmenting list (sparse_has on the prefab for each of ~14k), for every instance. It was 38% of slow frames flying (npcs and their parts spawning), sparse_has alone 29%.
-- Fix: walks the root list (from the nf root list patch), and the prefab's own targets of each relationship from its (R, *) record, the per record copy is unchanged (flecs_instantiate_dont_fragment_one). Applied by bsh/flecs_patches/05_nf_root_instantiate.patch.
+- Fix: walks the root list (from the nf root list patch), and the prefab's own targets of each relationship from its (R, *) record, the per record copy is unchanged (flecs_instantiate_dont_fragment_one).
 - Repro: release build, `--tst perf_fly --maxnpcs --profile` with `ZOX_SAMPLE` (doc/engine/commands.md), worst merge flying 18.6ms -> 11ms, slow frames (12ms+) 57 -> 9
 - Upstream: not reported yet
 
@@ -106,5 +113,5 @@ flecs.c is patched by bsh/devops/flecs_fix.sh after downloading, each patch has 
 
 - A minimal repro in plain flecs C (no zoxel macros), against flecs master, ideally as a flecs test
 - The failing assert, crash, or timings before and after
-- The fix as a diff against flecs master (bsh/devops/flecs_fix.sh's perl and python edits show what changed)
+- The fix as a diff against flecs master (its commit in our fork, `src/` alone)
 - Once reported, put the issue or PR link in its Upstream line, and remove the patch when a flecs release has it
