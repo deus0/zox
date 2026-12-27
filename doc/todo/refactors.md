@@ -681,7 +681,8 @@ Performance work: measured first, compared after.
 	- empty tables: deleting them (ecs_delete_empty_tables every 5s, tried 2026-11-15) halved perf_fly's frames
 	  (6000 to 2600): most are states entities pass through, deleted then made again (each new table runs ~380
 	  observers, one a cached query). Fewer states (tags added and removed as events: BuildChunkSides 40k moves a
-	  flight, BuildMesh 33k, MeshDirty 23k) would be the way, but those tags keep queries idle (below)
+	  flight, BuildMesh 33k, MeshDirty 23k) would be the way, but those tags keep queries idle (below).
+	  Once a load is a gain, done 2026-12-28 ([speed](../flecs/speed.md#empty-tables))
 	- lod meshes as non fragmenting children stalled terrain generation (perf_stream), still ChildOf, find why
 	- move other heavy systems from process counts to zox_sys_budget
 	- tst tables_stream (guarded at 300 tables a step), perf_stream, perf_fly

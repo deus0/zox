@@ -110,6 +110,21 @@ zox_tst_seed=666 zox_tst_timeout=650 zox_tst_dir=tst/far24_near4 \
 | Skip unselected cached revisions at build execution rather than at rebuild triggers | The cached/preparing commit fixture passed 25 checks, but the first moving run produced widespread hidden faces and stalled. Active meshes no longer had rebuild work while their cached neighbours' border data stayed stale | Rejected and reverted: moving the same skip from trigger time to build time does not fix cached-revision ordering. Do not retry this optimization without a new border-readiness design |
 | Use one nullable lookup instead of `has` + `getv` in light-settling checks | Settling fell 677.77 to 620.68ms and setup 1358.49 to 1290.84ms, but mean/worst was 7.88/19.18ms against 7.60/19.54ms and grid average 0.62 against 0.60ms. Lighting passed 26 checks | Reverted as no clear frame-time win; detailed setup totals are fetch 324.80ms, settling 677.77ms, block lights 151.63ms and depths 204.28ms |
 
+## Flecs (2026-12-28)
+
+What flecs costs and the two changes kept are in [speed](../flecs/speed.md). perf_stream_game and perf_idle, release, vulkan, main thread
+instructions counted, two or three runs each in turns.
+
+| Experiment | Evidence | Decision |
+|---|---|---|
+| A load's empty tables deleted once as it ends | Whole process' cpu 13.9 to 11.6ms a frame standing still, 51.0 to 48.6 streaming | Kept, `empty_tables_system` |
+| Low ids for tags, 2048 of them looked up in arrays | Instructions 4.9 to 4.3M still, 56.9 to 50.4M streaming, about 40 MB | Kept, `bsh/shared/flecs.sh` |
+| Only the component records in a bigger array (`FLECS_HI_ID_RECORD_ID` 16384), ids as they were | Instructions 2.4% fewer streaming, 128 KB | Part of the one above |
+| Empty tables deleted all through play, 50 microseconds a frame, those empty 1 or 10 walks, with and without `max_edges` | No less cpu than none deleted, tables made again | Dropped, once a load |
+| `root_place2_system` without `Rotation2` and `Scale2` from above | 0.114 to 0.084ms, 1% standing still | Dropped: a child in a turned one is placed wrong |
+| `chunk_gpu_mesh_count_system` given only meshes the gpu still counts | It looks at 5600 for 20, but looking is about 0.04 of its 0.3ms | Not built |
+| No command for a tag that's there | 180 of 1900 commands a streaming frame, 0.03ms | Not built |
+
 ## Streaming worst frames on the Edge2 headless proxy (2026-12-04)
 
 Khadas Edge2 (RK3588S: 4 A76 and 4 A55 cores, closer to a Quest 3's CPU than the desktop proxy), the headless release

@@ -48,6 +48,18 @@ it, and the bug is seen to be gone in the source.
 - Test: flecs_reused_target
 - Upstream: not reported yet
 
+### A table a child left kept what its parent had
+
+- Marker: ZOXEL PATCH empty child tables
+- Problem: a cached query keeps a match for a table with what it found above it. As a parent loses that component, flecs tells its
+  children's tables, but once one child has a `Parent` it went through the children alone (`flecs_emit_propagate_id`): a `(ChildOf, parent)`
+  table that's empty for now wasn't told. A child back in it was matched, and its query read a component that isn't there
+- Seen with trees of both kinds, which chunks are: with empty tables deleted all through play `root_place3_system` crashed once in two runs, at
+  the same read. Some random steps in plain flecs crash there with no table deleted
+- Fix: the parent's empty tables are told too
+- Test: flecs_left_table
+- Upstream: still there at 77d7b9ade, not reported yet
+
 ## Known, not patched
 
 - Since 4.2.0, a child with `ChildOf` and a fragmenting link to a sibling that has `Parent` outlives their parent, empty. The sibling's
