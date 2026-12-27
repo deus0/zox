@@ -66,6 +66,8 @@ The whole suite and `perf_` tests wait for the others and run alone, so nothing 
 
 1. Call the function, or run the system itself (`zox_run(world, zox_id(name))`), and check at once: no frame in between
    (`tst portal_link` `portal_save` `portal_skill`, each whole in one frame).
+   - The entity needs every term of the system's query (its `sys/_.c`), the `[none]` tags too (`LayoutSizeUpdate`):
+     without one the system doesn't see it and nothing changes
 2. What moves by time is run at set times: `zox_tst_animation_run_at` for a tween, `zox_delta_time` set round a system's run,
    the fixed clock for physics (`zox_tst_clock_prepare`, `tst portal_traverse`).
 3. What another thread or the gpu does is waited on by its event: the shader linked, the chunk made, the tag gone. No limit
