@@ -8,6 +8,7 @@ UI, map, inputs, editor: features to do, by module. The near queue is in [next.m
 - A slider's text at depth 5 while sliding
 - A float Size2 on ui elements, for mesh resizing
 - Pause: a blacked out screen that blocks clicks on other uis and closes the game uis; game uis behind a blur
+- The pause menu's Leave always opens the main menu, even in a program without one (a sample): it could quit such a program instead
 - Game uis in the realm's colours, so play feels apart from the main menu
 - Button highlights: their own HighlightColor and outline colour, lerped to, not just brightness
 - A smaller close button: a square with a circle pattern, an icon instead of the X
