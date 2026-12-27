@@ -8,15 +8,16 @@ source bsh/devops/host.sh
 
 usage() {
     cat <<'EOF'
-usage: module_deps.sh [-h] [--game GAME] [--list] [--write | --check-isolation MODULE |
+usage: module_deps.sh [-h] [--game GAME] [--list] [--kinds] [--write | --check-isolation MODULE |
                       --universe UNIVERSE] [--module MODULE]
 
 Report source-level module dependencies and generate the unity entry point.
 
 options:
   -h, --help            show this help message and exit
-  --game GAME           a game's sub modules (gam/GAME/<module>/), not src's: with --list, --write or --module
+  --game GAME           a game's sub modules (gam/GAME/<module>/), not src's: with --list, --kinds, --write or --module
   --list                list enrolled source modules, including core as _
+  --kinds               a line for each name a module uses of another: user, provider, kind (ecs, variables, calls or externs), name, place
   --write               write src/modules.h (a game's: gam/GAME/modules.h), the modules in the order they use each other
   --check-isolation MODULE
                         validate an enrolled module and its closure
@@ -36,7 +37,7 @@ while (( $# )); do
             [[ $mode == report ]] || { usage >&2; exit 2; }
             mode=list
             ;;
-        --write)
+        --write|--kinds)
             [[ $mode == report ]] || { usage >&2; exit 2; }
             mode=${1#--}
             ;;
@@ -146,6 +147,72 @@ scan_files() {
 #  using nothing come first. A loop (two modules using each other) has no order: --write stops on it.
 scan_files 0
 "$scanner" "$temporary/files" 0 "$temporary/manual_errors" > "$temporary/edges"
+if [[ $mode == kinds ]]; then
+    # what each name is, from the line that declares it: a component or tag (zoxc_*, zox_tag*), a #define with a value (no
+    #  bracket), else a function, macro or type. The scanner tells a global (data) and a component in a query (qualified)
+    declare -A declared=()
+    declares='^[[:blank:]]*(zoxc[a-zA-Z_0-9]*|zox_tag[a-zA-Z_0-9]*)\([[:blank:]]*[a-zA-Z_0-9]+|^[[:blank:]]*#[[:blank:]]*define[[:blank:]]+[a-zA-Z_0-9]+\(?'
+    while IFS=: read -r path match; do
+        module=${path#"$root"/}
+        module=${module%%/*}
+        name=${match##*[!a-zA-Z_0-9]}
+        case $match in
+            *define*\() continue ;;
+            *define*) declared[$module/$name]=variables ;;
+            *zoxc_dirty\(*) declared[$module/$name]=ecs declared[$module/${name}Dirty]=ecs declared[$module/${name}Update]=ecs ;;
+            *) declared[$module/$name]=ecs ;;
+        esac
+    done < <(grep -rHoE --include='*.c' "$declares" "$root")
+    # declared by hand: an extern or a prototype in a .c of what another module defines, which hides the use of it. The scanner
+    #  misses some. Its owner is the module that defines it, the first when two do (one of them for a build with no window)
+    hands=()
+    hand_names=()
+    while IFS=: read -r path line match; do
+        module=${path#"$root"/}
+        match=${match%%;*}
+        match=${match%%=*}
+        match=${match%%(*}
+        IFS=, read -ra match <<< "$match"
+        for name in "${match[@]}"; do
+            name=${name%%\[*}
+            name=${name%"${name##*[a-zA-Z_0-9]}"}
+            name=${name##*[!a-zA-Z_0-9]}
+            [[ -n $name ]] || continue
+            hands+=("${module%%/*}"$'\t'"$name"$'\t'"$path:$line")
+            hand_names+=("$name")
+        done
+    done < <(cut -f2 "$temporary/files" | xargs sed -sn 's#^[[:blank:]]*/\*.*\*/##; /^[[:blank:]]*\/\*/,/\*\//d
+        /^[[:blank:]]*extern[[:blank:]][^"]*;\|^[a-zA-Z_][a-zA-Z_0-9]*[[:blank:]*][a-zA-Z_0-9[:blank:]*]*([^{}]*);/{F;=;p}' |
+        paste -d: - - - | grep -vE '^[^:]*:[0-9]+:(return|else|typedef)[[:blank:]]')
+    declare -A defined=() by_hand=()
+    names=$(IFS='|'; printf '%s' "${hand_names[*]}")
+    while IFS=: read -r path match; do
+        module=${path#"$root"/}
+        module=${module%%/*}
+        match=${match%%[(=;[]*}
+        name=${match%"${match##*[a-zA-Z_0-9]}"}
+        name=${name##*[!a-zA-Z_0-9]}
+        defined[$name]+=" $module "
+    done < <([[ -z $names ]] || grep -rHoE --include='*.c' "^[a-zA-Z_][a-zA-Z_0-9[:blank:]*,]*[[:blank:]*]($names)[[:blank:]]*(\([^;]*\$|\[|=|;)" "$root" |
+        grep -vE ':(return|else|typedef|extern)[[:blank:]]' | sort)
+    for match in "${hands[@]}"; do
+        IFS=$'\t' read -r module name path <<< "$match"
+        read -r provider _ <<< "${defined[$name]:-}"
+        [[ -n $provider && -n ${known_modules[$provider]:-} && ${defined[$name]} != *" $module "* && -z ${by_hand[$module/$name]:-} ]] || continue
+        by_hand[$module/$name]=1
+        printf '%s\t%s\texterns\t%s\t%s\n' "$module" "$provider" "$name" "$path"
+    done
+    while IFS=$'\t' read -r module provider kind name path line; do
+        [[ -z ${by_hand[$module/$name]:-} ]] || continue
+        case $kind in
+            data) kind=variables ;;
+            'qualified component') kind=ecs ;;
+            *) kind=${declared[$provider/$name]:-calls} ;;
+        esac
+        printf '%s\t%s\t%s\t%s\t%s:%s\n' "$module" "$provider" "$kind" "$name" "$path" "$line"
+    done < "$temporary/edges"
+    exit 0
+fi
 awk -F'\t' '$1 != $2 && $1 != "_" && $2 != "_" && $3 != "data" { print $2, $1 }' "$temporary/edges" | sort -u > "$temporary/pairs"
 # a use of another module's global orders them too, unless it makes a loop (then it's a local of the same name)
 awk -F'\t' '$1 != $2 && $1 != "_" && $2 != "_" && $3 == "data" { print $2, $1 }' "$temporary/edges" | sort -u |

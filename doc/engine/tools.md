@@ -54,7 +54,15 @@ with no colour and asks nothing, so a script or a test can read any of them.
   or observer of a module
 - health: lint style's rules by module (`reach` first, a system fetching an entity not its own row), the files that reach
   most, every place of every rule in a module
-- modules: the most used, the ones using most, one module's links (from [module_deps](../../bsh/devops/module_deps.sh))
+- modules: the most used, the ones using most, one module's links (from [module_deps](../../bsh/devops/module_deps.sh)), each
+  link by its kind. It is the worst of the names it uses, told by the line that declares each:
+  - externs: a name of the other module declared by hand in a `.c`, an `extern` or a prototype. The worst: it hides the use, and could be
+    of a module later in the order. The generated headers have it already, or the code is in the wrong module
+  - calls: a function, a macro or a C type. These tie two modules' code together, so look at them next
+  - variables: a global, a setting, a table, a prefab or a `#define` of a value
+  - ecs: components and tags only, what they are for
+  - It can't tell a component in a system's own query from one fetched from another entity (`health_reach` does), a use in a
+    test from one in the game, or a local with the name of another module's global. `bash bsh/devops/module_deps.sh --kinds` prints every name with its place
 - tests: test files by module, the slowest tests and how long they take, from CI's last run of master (its
   tests release, fetched at most once an hour)
 - git: the files changed most, commits by day, this week's change by module
