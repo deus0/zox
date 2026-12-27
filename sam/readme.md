@@ -14,6 +14,7 @@ bottom, with what it shows at its end. In reading order:
 | [topdown](topdown/_.c) | a 2D land seen from above, a villager on it |
 | [thirdperson](thirdperson/_.c) | a body on smooth land, a camera that turns round it |
 | [firstperson](firstperson/_.c) | a land of blocks walked in first person |
+| [firstperson_smooth](firstperson_smooth/_.c) | the smooth land walked in first person |
 
 ## Run one
 
