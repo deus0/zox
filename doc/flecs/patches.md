@@ -1,0 +1,74 @@
+# Our fork of flecs
+
+`inc/flecs` is a submodule, our fork of flecs, beside the engine at both hosts ([github](https://github.com/deus0/flecs),
+[codeberg](https://codeberg.org/deus/flecs)). Its branch `zox-next` is flecs' master of 2026-12-25 (77d7b9ade) and a commit for each patch
+here. Builds fetch it themselves (bsh/devops/submodule.sh) and compile `distr/flecs.c`. Each patch has a ZOXEL PATCH marker in it.
+The branch `zox` is 4.2.0 with the patches we had until 2026-12-27.
+
+## Changing flecs
+
+A patch has a test here that fails without it, on small worlds of its own (`src/_/flecs/tst`): it can only go once its test passes without
+it, and the bug is seen to be gone in the source.
+
+1. `cd inc/flecs && git switch -c zox-next`: on a branch, builds leave it as it is
+2. The fix in `distr/flecs.c`, which builds compile, and the same in `distr/flecs_no_addons.c` and `src/`, one commit
+3. Its test, seen to fail without it, and its section below
+4. `git push git@github.com:deus0/flecs.git zox-next` and `git push git@codeberg.org:deus/flecs.git zox-next` first, then `git add inc/flecs`
+   with the test in one commit here, on a branch at GitHub
+
+## A newer flecs
+
+`git rebase --onto <its commit> 77d7b9ade zox-next` in a full clone of the fork (this folder is only the last commit).
+
+- `relied_on.c` has what we count on: run it first (`bash bsh/tst.sh all --module _`), then CI on a branch
+- A patch that clashes may be fixed there: leave it out and see if its test passes. A test covers the orders it was written for. The dead
+  path one passed with the bug still in, as it named entities before parenting them: read the function as well
+- `git add inc/flecs` before a build, or the build puts the old commit back
+
+## Patches
+
+### A deferred name revived its deleted entity
+
+- Marker: ZOXEL PATCH dead path
+- Problem: a deferred name (`ecs_set_name` in a system, `EcsCmdPath`) skips the merge's "entity dead, discard" rule and calls
+  `ecs_make_alive`. An entity deleted earlier in the merge came back with only its name. A stream system spawned named chunks into a
+  terrain as the game's end deleted its realm, and orphans leaked every game ended (tst end_game_cleanup)
+- Fix: a name for an id that was deleted is dropped, one for an id never alive still makes it alive
+- Test: flecs_dead_name, nf_dying_grandparent
+- Upstream: still there at 77d7b9ade, not reported yet
+
+### A queued pair went to the entity that reused its target's id
+
+- Marker: ZOXEL PATCH reused target
+- Problem: a pair has no room for its target's generation. In one merge a terrain is deleted, a prefab is instanced and its children take
+  the ids just freed, then its queued `(ChildOf, terrain)` is to its own child. Debug asserted "possible cycle detected", a release build
+  overflowed the stack. New since 4.2.0, which gathered an entity's commands and looked at the parent before making the children
+- Fix: a command keeps its target's generation from when it was queued. If another entity has the id by the merge, the target counts as dead
+- Test: flecs_reused_target
+- Upstream: not reported yet
+
+## Known, not patched
+
+- Since 4.2.0, a child with `ChildOf` and a fragmenting link to a sibling that has `Parent` outlives their parent, empty. The sibling's
+  delete takes everything marked off the child's table (`flecs_remove_from_table`), its `ChildOf` too. All our links are non fragmenting and
+  don't meet it. Not reported yet
+
+## Fixed in flecs
+
+Ours until 2026-12-27, their commits are on the branch `zox`. The tests stay.
+
+| Was | Test |
+|---|---|
+| Nested deletes skipped the cleanup of their targets | parent_id_reused, links_cleanup |
+| Non fragmenting children deleted after their parent asserted | nf_linked_parent |
+| A delete, and an instance, went through every non fragmenting record in the world | nf_root_records |
+| An instance's child revived a deleted entity's handle | instance_id_reuse |
+| Queries were matched again while the world ended | query_world_end |
+| Removing `(R, *)` from a prefab's instance asserted, never patched: `zox_set_link(e, T, 0)` still removes each target instead | flecs_wildcard_remove |
+
+## Writing an upstream PR
+
+- A minimal repro in plain flecs C (no zoxel macros), against flecs master, ideally as a flecs test
+- The failing assert, crash, or timings before and after
+- The fix as a diff against flecs master (its commit in our fork, `src/` alone)
+- Once reported, put the issue or PR link in its Upstream line, and remove the patch when flecs has it

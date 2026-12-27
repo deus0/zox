@@ -150,7 +150,7 @@ Flecs is used through the `zox_` macros in `src/_/flecs/mcr/`, raw flecs stays i
 - Discuss new Flecs features such as custom events or traits before adopting them.
 - Use [events](../patterns/events.md) for discrete changes and [states](states.md) for multi-step transitions.
   Check `pipeline_syncs` after a scheduling change.
-- flecs itself is our fork, the submodule `inc/flecs`, each patch in [flecs_patches.md](flecs_patches.md).
+- flecs itself is our fork, the submodule `inc/flecs`: [how it works, its traps, our patches](../flecs/_.md).
 
 ## Logs
 

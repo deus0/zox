@@ -6,6 +6,8 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 
 ## 2026-12-27
 - 2026-12-27 [transforms] trees placed by a query, parents first, on the main thread, not walked from their roots by the workers: one wait less a frame ([Trees by depth](../engine/systems.md#trees-by-depth))
+- 2026-12-27 [flecs] the engine is on flecs' newest commits, six of our seven patches are fixed there, one is kept and one is new ([patches](../flecs/patches.md), tst flecs_dead_name, flecs_reused_target)
+- 2026-12-27 [flecs] what we rely on in flecs is tested, and how it works and its traps are written down ([flecs](../flecs/_.md), tst flecs_command_order and the others in relied_on.c)
 - 2026-12-27 [tests] a frozen test holds no place in the line for a slot, those after it waited for ever (a paused local model's)
 - 2026-12-27 [ecs] flecs' stale reachable cache was a deleted parent's children left behind: the patch that hid it is gone, the one that cleans up stays, perf_stream_game's slowest frame 54 to 45ms (tst parent_id_reused, nf_root_records)
 - 2026-12-27 [saves] a chunk's block data or switched on blocks in a broken file are refused: a length past the buffer's end, a tree without end (tst block_datas_io, active_octree_file)
@@ -2966,7 +2968,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
   weight (through joined bones: chest, shoulder, bicep), coarser lods take a node's bone from its children; tst
   chest_weights counts cracked corners (0); doc/features/skeletons.md
 -x A deleted entity's handle no longer comes back alive: instancing a prefab revived deleted ids for its children
-  (a flecs patch, doc/engine/flecs_patches.md), a deleted chunk's id became an npc's stat and its neighbours' links read
+  (a flecs patch, doc/flecs/patches.md), a deleted chunk's id became an npc's stat and its neighbours' links read
   alive ("Neighbor [(null)] has invalid components", crashes in the lights and chunk_sides_system flying), tst
   instance_id_reuse; chunk_sides_system no longer leaves a lock unset for a neighbour that isn't a chunk
 -x tables_stream passes: child bones had a second, ChildOf parent (~45 tables a humanoid), a town's chunk step makes
@@ -3102,7 +3104,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 -x Tests for terrain generation: biome_heights, biome_map, region_place, town_maps, vegetation_trees,
   vegetation_cover, vegetation_chunks
 -x Flying spikes (78-164ms, tst perf_fly): deleting an entity walked all 14k non fragmenting records (flecs patch,
-  doc/engine/flecs_patches.md), flying is 20-22ms worst now, even with --maxnpcs
+  doc/flecs/patches.md), flying is 20-22ms worst now, even with --maxnpcs
 	-x npc spawning walked every non fragmenting record too (flecs patch), worst merge 18.6 -> 11ms
 -x Refactor town and mountain placement in regions: regions/fun/place.c (circles, rects, used by mountains,
   towns, homes, dungeons), regions/fun/tunk.c (a tunk's region setup, the columns a thing covers),

@@ -81,7 +81,7 @@ entity has a `VoxelNodeLock`, shared by its readers and taken alone by a writer;
 neighbours' in address order so two chunks never wait on each other. The rules and helpers are in
 [thread_safety.md](../engine/thread_safety.md).
 
-A neighbour link must be a chunk: one that wasn't left the lock unset and crashed (fixed 2026-11-15, the cause was flecs reviving a deleted id, doc/engine/flecs_patches.md).
+A neighbour link must be a chunk: one that wasn't left the lock unset and crashed (fixed 2026-11-15, the cause was flecs reviving a deleted id, doc/flecs/patches.md).
 
 ## Cost
 

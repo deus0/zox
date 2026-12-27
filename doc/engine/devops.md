@@ -30,7 +30,7 @@
 | all platforms + itch.io | bash bsh/devops/release.sh | zip/, vulkan then opengl, then bsh/devops/itch.sh pushes every channel |
 
 - a build fetches what it needs, ext/ lib/ inc/ zip/ are gitignored
-	- flecs (`inc/flecs`, [our fork](flecs_patches.md)) and SDL3 (`ext/sdl3`) are submodules, bsh/devops/submodule.sh gets one at its commit.
+	- flecs (`inc/flecs`, [our fork](../flecs/patches.md)) and SDL3 (`ext/sdl3`) are submodules, bsh/devops/submodule.sh gets one at its commit.
 	  SDL is optional (`update = none`): `git submodule update --init` leaves it out, only a build with its window fetches it
 	- SDL is compiled once into lib/<os>_<arc> (bsh/devops/libs-compile.sh, cmake). Another SDL: move the submodule, delete lib/
 	- windows vulkan: libs-download.sh --vulkan-windows gets msys2's vulkan headers, loader and shaderc packages into
