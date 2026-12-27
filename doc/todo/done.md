@@ -9,6 +9,8 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-28 [touch] a game says which touch buttons it has (`add_touch_button`), pause is every game's. They were zoxel's five in all of
   them (tst touch_buttons). The samples have jump, its arrow drawn by the engine
 - 2026-12-28 [samples] a first person sample's own nose isn't in its view
+- 2026-12-28 [terminals] a game can be played in text: told and picked from by number, by word or by a press, on the ui or in the real
+  terminal from the same build (`--headless`). A sample shows it, text
 - 2026-12-28 [samples] six games to begin from, straight into play and under 100 lines each: platformer, topdown, thirdperson, firstperson,
   firstperson_smooth, graybox. For them the engine boots into play and opens a game's camera by a line each, and capsules stand on solid boxes
 - 2026-12-28 [tests] particle_glow is gone: it counted lit pixels of randomly placed particles and failed on CI at times. particle_emit checks
@@ -36,8 +38,6 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
   from both by its binding ([the action layer](../engine/inputs.md#the-action-layer), tst right_click, input_actions)
 - 2026-12-28 [characters] a jump is asked for by a tag, its clock is one component in seconds, jumped and landed are events: the landing was counted in frames from
   the jump's start, so at 60 a second a 3D landing's sound and rumble came as it took off ([jumping](../modules/characters.md#jumping), tst jump_landed)
-- 2026-12-28 [inputs] a player's jump press is kept on its action, not its character: a 2D character (zixel's) couldn't jump, and at 30 frames a second a jump
-  tapped just before landing was lost (a landing counted frames, it outlasted the tap)
 - 2026-12-28 [games] zixel is a project of its own, zoxel its submodule, tested, built and released there ([zixel](https://github.com/deus0/zixel))
 - 2026-12-28 [flecs] the tables a load leaves empty are deleted, three of four: every worker walked them for every system, a sixth of the cpu standing still ([speed](../flecs/speed.md#empty-tables), tst empty_tables)
 - 2026-12-28 [flecs] tags get low ids and 2048 are looked up in arrays, not a hash map: a ninth fewer instructions a frame ([speed](../flecs/speed.md#ids-over-the-array))

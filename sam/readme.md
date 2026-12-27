@@ -16,6 +16,7 @@ bottom, with what it shows at its end. In reading order:
 | [firstperson](firstperson/_.c) | a land of blocks walked in first person |
 | [firstperson_smooth](firstperson_smooth/_.c) | the smooth land walked in first person |
 | [graybox](graybox/_.c) | a level of plain boxes with no terrain: walls, a ramp, a step, crates |
+| [text](text/_.c) | a game told and played in text, on a screen or in a terminal |
 
 The games among them, straight into play:
 
