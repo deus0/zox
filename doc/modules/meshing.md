@@ -47,6 +47,4 @@ The OpenGL and Vulkan software renderers produced pixel-identical seed 666 overv
 
 The Bash code report counted 277 implementation lines and 66 test lines for Meshing across nine files. This excludes GLSL and the Zixel integration tests.
 
-Capture the overview and restored player view with
-`bash bsh/tools/zixel_capture.sh 666 opengl` or `bash bsh/tools/zixel_capture.sh 666 vulkan`.
-The tool writes both BMP files under `out/zixel-previews/<seed>/<renderer>/`.
+Both views are captured by zixel's own test zixel_mesh_capture (`make test` in [its project](https://github.com/deus0/zixel)).

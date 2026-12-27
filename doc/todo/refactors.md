@@ -165,9 +165,7 @@ is next, 50 at a time). Smallest first, an item is open only while live code sti
 	    a character on the voxels land
 	  - what was hard in them, for the engine to do better: a camera that sees without a setting, a lit cube in one call, the sun an
 	    entity and not three globals, `spawn_button`'s 14 arguments, land without waiting for the tilemap, building only the modules used
-	- flecs' newest commits: the engine builds and its core tests pass on them, on the branch flecs-latest with two patches of ours left
-	  ([patches.md](../flecs/patches.md)). Left: perf_stream_game, perf_idle and perf_rotate against 4.2.0 on a quiet pc, then it lands
-	- zixel, zwarm and zeland the same way as zedit
+	- zwarm and zeland the same way as zedit and zixel
 	- later, once `sam/` has grown (2026-12-27):
 	- the engine's name out of its scripts, ci and docs, then its repo renamed zox. The hosts send the old address on only while no
 	  other repo takes the name, so the games' submodules point at zox before the next step
@@ -327,7 +325,6 @@ it, an Update variant tag the update systems read as a [none] term)
 - Folders under src/_ with few functions folded into src/_/fun/<name>.c
 - Prefabs spawn their children too
 - The import modules in a module of their own, built only for the engine's workflow (another define)
-- The games (zoxel, zixel..) a git project of their own, apart from the engine?
 - No flecs hooks: everything in flecs pipelines, observers for reactions, so it's consistent and easier to debug
 - Cameras: a child stream point attached to them, not extended cameras
 - Maths: quaternion_normalized sets w to 0 (unused, remove it)

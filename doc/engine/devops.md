@@ -5,11 +5,11 @@
   later); vulkan is the flagship, opengl the fallback:
 	- vulkan: windows x64, linux x64 and linux arm zips, android arm apks (phone and xr)
 	- opengl: windows x64, linux x64 and linux arm zips, android arm apks (phone and xr)
-- the other games of gam/ ([games.md](../design/games.md)): a github release each, "zixel-nightly" and so on (tag the same), vulkan
+- the other games of gam/ ([games.md](../design/games.md)): a github release each, "zwarm-nightly" and so on (tag the same), vulkan
   for windows x64, linux x64, android arm and web (2026-12-23); not on itch.io or codeberg yet
-	- in Obtainium each game needs its release title filter (`zixel-nightly`) and prereleases on: all share one page, without
+	- in Obtainium each game needs its release title filter (`zwarm-nightly`) and prereleases on: all share one page, without
 	  it every game installs the top release's apk
-	- zedit is a project of its own since 2026-12-27: its last nightly from here stays till its own project makes them
+	- zedit and zixel are projects of their own (2026-12-28), their nightlies are in their own repos
 - any commit or branch: github actions, its build run, artifacts (kept 14 days)
 
 ## Build locally
@@ -40,7 +40,7 @@
 	- python: emsdk and emcc need it; on windows web.sh finds a real one or installs it with winget (user scope,
 	  bsh/devops/deps_windows.sh install_windows_python), only for web builds
 	- play it: serve bin/zoxel_web (python -m http.server 8080 in it), open http://127.0.0.1:8080
-	- see it start: bash bsh/tool.sh web_view zixel (pictures and the console's errors, [tools.md](tools.md))
+	- see it start: bash bsh/tool.sh web_view zwarm (pictures and the console's errors, [tools.md](tools.md))
 	- a game's own res/ goes over the shared res/, as on android
 	- tests in a headless browser: bash bsh/tests/web_tst.sh (a default set, pure logic up to a player respawning) or
 	  bash bsh/tests/web_tst.sh <names>; builds web.sh --tests (bin/zoxel_web_tst), playwright's chromium in web/, logs in

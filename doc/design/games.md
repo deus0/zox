@@ -1,6 +1,6 @@
 # Games
 
-The games of [gam](../../gam), and zedit in a project of its own, all on one engine. Each is a place to try and refine one
+The games of [gam](../../gam), and zedit and zixel in projects of their own, all on one engine. Each is a place to try and refine one
 kind of game: what it needs goes in the engine, the game itself is data and rules. How to make one: [game.md](../howto/game.md).
 
 | Game | View | What it is | What it refines | State |

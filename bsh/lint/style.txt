@@ -466,7 +466,6 @@ globals src/xr/openxr/vulkan.c 5
 globals src/xr/pre/controller.c 4
 globals src/xr/sim/_.c 11
 waits gam/zeland/tst/poly_character.c 1
-waits gam/zixel/tst/_.c 1
 waits gam/zoxel/blocks/tst/vodes/beds.c 4
 waits gam/zoxel/blocks/tst/vodes/block_break_player.c 2
 waits gam/zoxel/blocks/tst/vodes/block_crack_light.c 3
@@ -623,7 +622,6 @@ waits src/xr/tst/list_scroll.c 2
 waits src/xr/tst/menu.c 5
 waits src/xr/tst/ui_over.c 1
 reach gam/zeland/eve/_.c 10
-reach gam/zixel/eve/_.c 2
 reach gam/zoxel/characters/sys/characters.c 1
 reach gam/zoxel/characters/sys/skills.c 6
 reach gam/zoxel/characters/sys/stats.c 5

@@ -43,7 +43,7 @@ their day by the realm's clock; each camera's sky light comes from its realm's s
 |---|---|
 | `set_skybox_colors` (fun/colors.c) | src/debug/ins/tests.c |
 | `request_sky_blend` (fun/colors.c) | src/biomes/sys/link.c |
-| `initialize_game_sky` (fun/colors.c) | gam/zeland, gam/zixel, gam/zoxel, gam/zwarm |
+| `initialize_game_sky` (fun/colors.c) | gam/zeland, gam/zoxel, gam/zwarm, zixel |
 
 ## Tests
 

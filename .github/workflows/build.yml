@@ -568,7 +568,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        game: [zixel, zwarm, zeland]
+        game: [zwarm, zeland]
     uses: ./.github/workflows/game.yml
     with:
       game: ${{ matrix.game }}
