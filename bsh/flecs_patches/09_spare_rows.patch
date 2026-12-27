@@ -1,6 +1,0 @@
---- a/inc/flecs/flecs.c
-+++ b/inc/flecs/flecs.c
-@@ -14018,0 +14019,3 @@
-+        /* ZOXEL PATCH spare rows: rows left over go round the workers by table, not always to the first ones (a table
-+         * of one was the main thread's, always). By the table alone: a row keeps its worker between merges */
-+        res_index = it->table ? (int32_t)(((uint64_t)iter->index + it->table->id) % (uint64_t)res_count) : iter->index;

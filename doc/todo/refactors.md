@@ -135,6 +135,11 @@ is next, 50 at a time). Smallest first, an item is open only while live code sti
 	  `shadow_position_system` (sys/shadow.c) it replaces
 	- its micro test: at its target's pose the same frame, still there once its target is deleted
 - Thread safety (doc/engine/thread_safety.md, tst pipeline_syncs):
+	- a table of one entity is always the main thread's, which does 3.8 times an even share of the shared work. A flecs patch sharing them
+	  out (branch `even-threads`, tst flecs_spare_rows) took the full game from 74 to 82 fps, and was taken out the same day (2026-12-27):
+	  commands merge by worker, so a `Dirty` added by the main thread and removed by `T_dirty_system` on another worker in one merge is
+	  lost (settings_drag). First a change made while its mark is cleared must not be lost (`src/_/flecs/mcr/dirty.c`), then what fails with it:
+	  cloud_field settings_drag npc_kept tooltip_flick tooltips inspector_tooltip xr_stick xr_lean (`zox_cores=4` as ci has)
 	- 11 merges a game's frame (systems.md Audit)
 	- `head_steady_system` walks heads, its skeleton's worker leans and turns the chest it reads in the same phase: walk it by
 	  skeleton as the limbs' ik

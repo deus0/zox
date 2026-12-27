@@ -73,11 +73,6 @@ set -euo pipefail
 #   - ecs_fini could assert on a query cache's table/group indices while deleting their sources
 #   - Fix: skip new rematches in Quit/Fini, as upstream does with its newer FiniRoots state
 #     - repro: bash bsh/tst.sh exit_menu with a --debug --memory target
-#
-#   Rows left over always went to the first workers (ZOXEL PATCH spare rows)
-#   - a table of one entity was the main thread's in every system, it had 3.8 times an even share of the work
-#   - Fix: the worker they start from goes round by the table's id, bsh/flecs_patches/09_spare_rows.patch
-#     - repro: bash bsh/tst.sh flecs_spare_rows
 
 file=inc/flecs/flecs.c
 if [[ ! -f "${file}" ]]; then

@@ -301,6 +301,8 @@ the flecs patches too. See [past build failures](mistakes.md#run-lint_builds-whe
   build errors`). Several people commit here: check `git status` and `git log` first, and only commit your own
   files, by path.
 - **Before a push** (2026-12-27): `bash bsh/tst.sh lint` (reads the source, 7 seconds) and the tests of what changed, no more.
+  A change to flecs or `src/_` goes to a branch at GitHub first (`git push git@github.com:deus0/zoxel.git HEAD:<name>`): CI runs every
+  suite there, master gets it green ([why](mistakes.md#a-flecs-patch-pushed-after-a-few-tests-2026-12-27)).
   The whole suites run in CI after it, the slowest every night: watch them, and fix what goes red.
   What a world is made of (trees, terrain, biomes) moves what stands in it: the streaming tests are among what changed (`stream_npcs`,
   `region_stream`)

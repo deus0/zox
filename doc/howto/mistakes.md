@@ -1,5 +1,16 @@
 # Mistakes to avoid
 
+## A flecs patch pushed after a few tests, 2026-12-27
+
+A patch gave a table's left over rows to other workers than the main thread: 74 to 82 fps, its own test and seven more passed, and it went
+to master. Eight tests failed there, clouds, settings, tooltips, npcs, the headset's stick. Commands merge by worker, the main thread's first:
+a mark added by the main thread and taken off by another worker in the same frame ended taken off, and the change was lost. While one
+entity's rows were always the main thread's, both came in the order they ran.
+
+- What every system runs on (flecs, `src/_`) can't be tested by what changed. Push it to a branch of its own at GitHub, CI runs everything
+  there, and master gets it once it's green
+- Speed was measured three times over, being right once. A number isn't a reason to skip the second
+
 ## A body ended before it was whole, 2026-12-27
 
 A tree up close is drawn on a skeleton, spawned once its own model is grown, some frames after it's begun. Its end deleted the skeleton it
