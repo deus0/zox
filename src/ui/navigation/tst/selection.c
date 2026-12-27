@@ -137,6 +137,7 @@ static void zox_tsts_navigation() {
     zox_tst_add("navigation_spatial", zox_tst_navigation_spatial_ready, zox_tst_navigation_spatial_check, 20);
     zox_tst_add("navigation_pan_view", zox_tst_navigation_spatial_ready, zox_tst_navigation_pan_view_check, 10);
     zox_tst_add("slider_dpad", zox_tst_slider_dpad_ready, zox_tst_slider_dpad_check, 10);
+    zox_tst_add("slider_bare", zox_tst_slider_bare_ready, zox_tst_slider_bare_check, 10);
     zox_tst_set_setup("navigation_pan_view", NULL, 1);
     zox_tst_set_setup("navigation_spatial", NULL, 1);
 }

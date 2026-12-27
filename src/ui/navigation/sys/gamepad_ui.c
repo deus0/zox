@@ -61,8 +61,8 @@ static inline void navigation_slider_step(ecs* world, entity player, entity slid
             }
         }
     }
-    if (!zox_valid(handle) || !zox_has(handle, LayoutConstraints) || ui_disabled(world, slider) ||
-        ui_disabled(world, handle))
+    if (!zox_valid(handle) || !zox_has(handle, LayoutConstraints) || !zox_has(handle, LayoutPosition) ||
+        ui_disabled(world, slider) || ui_disabled(world, handle))
     {
         return;
     }
