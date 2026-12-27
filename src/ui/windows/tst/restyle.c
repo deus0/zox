@@ -5,6 +5,8 @@ static entity zox_tst_wr_window;
 static const color zox_tst_wr_body = { 1, 2, 3, 200 };
 static const color zox_tst_wr_title = { 4, 5, 6, 255 };
 static const color zox_tst_wr_close = { 7, 8, 9, 222 };
+static const color zox_tst_wr_outline = { 10, 11, 12, 255 };
+static const color zox_tst_wr_active = { 13, 14, 15, 255 };
 
 static byte zox_tst_window_restyle_ready(ecs* world) {
     static entity canvas;
@@ -77,4 +79,25 @@ static void zox_tst_ui_style_seeds_check(ecs* world) {
     zox_tst_check(color_equal(a, b), "the same seed gave another button colour");
     zox_tst_check(!color_equal(a, c), "another seed gave the same button colour");
     zox_tst_check(!color_equal(h1, h2), "another seed gave the same header colour");
+}
+
+// tst: toggle_restyle, bare elements restyled by a style: one on keeps a lit outline, one off its style's
+static void zox_tst_toggle_restyle_check(ecs* world) {
+    const entity style = zox_new();
+    zox_setv(style, FillColor, zox_tst_wr_body);
+    zox_setv(style, OutlineColor, zox_tst_wr_outline);
+    zox_setv(style, ActiveColor, zox_tst_wr_active);
+    for (byte on = 0; on < 2; on++) {
+        const entity e = zox_new();
+        zox_setv(e, FillColor, color_white);
+        zox_setv(e, OutlineColor, color_white);
+        zox_setv(e, ActiveColor, color_white);
+        zox_setv(e, ActiveState, on);
+        restyle_element(world, e, style);
+        zox_tst_check(color_equal(zox_getv(e, OutlineColor), on ? zox_tst_wr_active : zox_tst_wr_outline),
+            "a switch at [%i] has another outline", on);
+        zox_tst_check(color_equal(zox_getv(e, ActiveColor), zox_tst_wr_active), "a switch at [%i] kept its old lit colour", on);
+        zox_delete(e);
+    }
+    zox_delete(style);
 }

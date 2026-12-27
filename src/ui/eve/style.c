@@ -31,6 +31,13 @@ void restyle_element(ecs* world, entity e, entity style) {
             zox_setv(e, SelectedFillColor, zox_getv(style, SelectedFillColor));
             zox_setv(e, SelectedOutlineColor, zox_getv(style, SelectedOutlineColor));
         }
+        // on: its outline stays lit, in the style's
+        if (zox_has(e, ActiveState) && zox_has(e, ActiveColor) && zox_has(style, ActiveColor)) {
+            zox_setv(e, ActiveColor, zox_getv(style, ActiveColor));
+            if (zox_getv(e, ActiveState)) {
+                zox_setv(e, OutlineColor, zox_getv(style, ActiveColor));
+            }
+        }
         texture_recolor(world, e);
     }
     if (zox_has(e, TextData)) {

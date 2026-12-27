@@ -72,4 +72,5 @@ static void zox_tsts_windows(void) {
     zox_tst_add("toggle_group", zox_tst_toggle_group_ready, zox_tst_ui_fixture_check, 10);
     zox_tst_set_setup("toggle_group", NULL, 1);
     zox_tst_add("ui_style_seeds", zox_tst_ui_style_seeds_ready, zox_tst_ui_style_seeds_check, 10);
+    zox_tst_add("toggle_restyle", zox_tst_maths_ready, zox_tst_toggle_restyle_check, 5);
 }
