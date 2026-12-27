@@ -128,7 +128,7 @@ tried and dropped: one brightness for all, no glowing liquids, a mesh and a syst
   street lamp's glass 255. tst lamp_views: its glass past white on gl and vulkan, ~200 blue with no glow.
 - **Particles** (built, 2026-11-27): a particle's `Brightness` (1 default) multiplies its rgb in particle3D.vert, its
   alpha still its see through and fade; an emitter's `Brightness` is given to what it spawns (emit and stream
-  systems). Burn's flames 2. tst particle_glow (gl and vulkan): brightness 3's particles ~1.6x brightness 1's.
+  systems). Burn's flames 2. tst particle_mesh (drawn) and particle_emit (given).
 - Next: gravity cores (a blueprint node to set a colour's glow), combined models (characters: glowing eyes that
   animate, next.md), fireflies round street lamps (an emitter, Brightness past 1).
 

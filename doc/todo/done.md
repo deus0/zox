@@ -5,6 +5,8 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-28
+- 2026-12-28 [tests] particle_glow is gone: it counted lit pixels of randomly placed particles and failed on CI at times. particle_emit checks
+  that a particle is as bright as its emitter, particle_mesh that a bright one is drawn so
 - 2026-12-28 [quests] a dialogue started with a villager in a town finishes the find quest by itself: quests hears the dialogue start, a player's
   talking no longer calls it
 - 2026-12-28 [inputs] a player's jump press is kept on its action, not its character: a 2D character (zixel's) couldn't jump, and at 30 frames a second a jump
