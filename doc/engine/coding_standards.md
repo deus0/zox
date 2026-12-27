@@ -29,7 +29,8 @@ See [module isolation](../patterns/modules.md) and [header generation](modules.m
 ### Build Tooling
 
 Keep build and maintenance generators in `bsh/devops`, test scripts in `bsh/tests`, tools in `bsh/tools`, lookups (where a
-module, system or observer is) in `bsh/find` and checks of the source without the game in `bsh/lint`.
+module, system or observer is) in `bsh/find`, checks of the source without the game in `bsh/lint` and the git steps of a game with
+zoxel as its submodule in `bsh/git`.
 Write project tooling in Bash or C only. Use the existing toolchain and discuss new dependencies before introducing them.
 
 ## Components

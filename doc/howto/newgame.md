@@ -180,6 +180,21 @@ is linked there and it builds, runs, tests and packages as the others (2026-12-2
   game in `gam/`, the open program ([tools.md](../engine/tools.md#bshreloadsh-a-program-kept-open)) and the lints too
 - `bsh/devops/docker.sh` can't build one, the link leads out of the folder it mounts
 
+### Its engine
+
+The game points at one commit of the engine, one that is on its master at every host the game is pushed to. From the game's folder:
+
+```bash
+bash zox/bsh/git/version.sh             # which it's at
+bash zox/bsh/git/version.sh master      # moved to the newest, a tag or a commit: tested, then committed
+bash zox/bsh/git/push.sh                # the engine first if it has something new (its lint before that), then the game
+```
+
+- Both stop and say why at uncommitted changes, or an engine that isn't pushed or was refused. Neither forces anything
+- The engine's repo is the one in the game's `.gitmodules`, at each host beside the game's
+- Tests fail with the new engine: mend the game and commit both, or go back with `git submodule update zox`
+- After a `git pull` of the game that moved its engine: `git submodule update zox`
+
 ## Today's limits
 
 - A 3D game without voxels has no character yet: character3 still needs the voxel terrain (poly terrains plan,
