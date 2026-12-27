@@ -1,0 +1,89 @@
+# a game's release apk, signed: the sdk, ndk, gradle, SDL and shaderc from the caches or made, then the build and its upload
+#  - uses: ./.github/actions/android   with game, variant (phone or xr) and backend (vulkan or opengl)
+#  - build.yml's zoxel jobs and game.yml's; zoxel is the checkout, any other game is in gam/ already
+name: android
+description: a game's signed apk
+inputs:
+  game:
+    description: a game of gam/
+    default: zoxel
+  variant:
+    description: phone or xr
+    default: phone
+  backend:
+    description: vulkan or opengl
+    default: vulkan
+  key:
+    description: whose key signs it, its name in the keystore (doc/engine/devops.md)
+    default: zoxel
+  keystore:
+    description: that keystore in base64, empty and build.sh makes a new key
+    default: ''
+  keystore_password:
+    description: its password
+    default: ''
+runs:
+  using: composite
+  steps:
+    - name: packages
+      shell: bash
+      env:
+        DEBIAN_FRONTEND: noninteractive
+      run: bash bsh/devops/ci_packages.sh $(bash bsh/deps.sh --android)
+    - name: cache sdk
+      uses: actions/cache@v5
+      with:
+        path: |
+          ~/.local/share/zox_sdk/android/sdk
+          ~/.local/share/zox_sdk/android/gradle
+        key: android-${{ hashFiles('bsh/android/prepare.sh') }}
+    # its own key: the phone jobs save ext without xr, so xr downloaded every run (maven 429s)
+    - name: cache openxr
+      if: inputs.variant == 'xr'
+      uses: actions/cache@v5
+      with:
+        path: ext/xr
+        key: openxr-${{ hashFiles('bsh/devops/xr.sh') }}
+    - name: cache gradle
+      uses: actions/cache@v5
+      with:
+        path: ~/.gradle/caches
+        key: gradle-${{ hashFiles('bsh/android/prepare.sh') }}
+    - uses: ./.github/actions/libs
+      with:
+        sdl: android
+    - name: cache shaderc
+      uses: actions/cache@v5
+      with:
+        path: ~/.local/share/zox_sdk/android/cache/shaderc/*/*/libshaderc.a
+        key: shaderc-${{ hashFiles('bsh/android/prepare.sh', 'bsh/android/shaderc.sh') }}
+    - name: sdl3
+      shell: bash
+      run: bash bsh/devops/libs-download.sh --sdl3
+    - name: sdk, ndk, gradle
+      shell: bash
+      run: bash bsh/android/prepare.sh
+    - name: keystore
+      shell: bash
+      env:
+        KEY: ${{ inputs.key }}
+        KEYSTORE: ${{ inputs.keystore }}
+        KEYSTORE_PASSWORD: ${{ inputs.keystore_password }}
+      run: |
+        echo "zox_key=${KEY}" >> "${GITHUB_ENV}"
+        [[ -z "${KEYSTORE}" ]] && { echo "no keystore secret, using a new key"; exit 0; }
+        echo "signing with ${KEY}'s key"
+        mkdir -p ~/.config/zox_keys
+        echo "${KEYSTORE}" | base64 -d > ~/.config/zox_keys/${KEY}.keystore
+        printf '%s\n' "${KEYSTORE_PASSWORD}" > ~/.config/zox_keys/${KEY}.password
+    # vulkan builds the ndk's shaderc too (XR_KHR_vulkan_enable2 on xr)
+    - name: build
+      shell: bash
+      run: bash bsh/android/build.sh ${{ inputs.game }} --release --signed ${{ inputs.backend == 'vulkan' && '--vulkan' || '' }} ${{ inputs.variant == 'xr' && '--xr' || '' }}
+    # the apk as it is (archive: false), not zipped, named by its file
+    - uses: actions/upload-artifact@v7
+      with:
+        path: zip/${{ inputs.game }}_android_arm_*.apk
+        archive: false
+        if-no-files-found: error
+        retention-days: 14

@@ -1,0 +1,183 @@
+# a game beside zoxel: vulkan for linux, windows and android, and web, then on master its nightly release once all four are there
+#  - zoxel's build.yml calls it for its small games, after the engine's tests
+#  - a game in a project of its own calls it from its workflow (doc/howto/newgame.md): built with the engine its submodule zox is at,
+#    its own tests first, released in its own repo
+#  - zoxel is checked out as in its own CI, the game in game/ and linked into gam/: the same steps and caches for both
+name: game
+
+on:
+  workflow_call:
+    inputs:
+      game:
+        required: true
+        type: string
+    secrets:
+      # the game's android key (bsh/android/keys.sh)
+      keystore:
+        required: false
+      keystore_password:
+        required: false
+      # zoxel's, for a game of gam/ without one
+      zoxel_keystore:
+        required: false
+      zoxel_keystore_password:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    # 24.04 as build.yml's test runners
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    outputs:
+      engine: ${{ steps.engine.outputs.repository }}
+      commit: ${{ steps.engine.outputs.commit }}
+      own: ${{ steps.engine.outputs.own }}
+    steps:
+      - uses: actions/checkout@v7
+      # a repo with the engine as its submodule zox is a game's own, else it's the engine
+      - id: engine
+        run: |
+          if commit=$(git rev-parse --quiet --verify HEAD:zox); then
+            echo "own=1" >> "$GITHUB_OUTPUT"
+            url=$(git config -f .gitmodules submodule.zox.url)
+            echo "repository=${{ github.repository_owner }}/$(basename "${url}" .git)" >> "$GITHUB_OUTPUT"
+          else
+            commit=${{ github.sha }}
+            echo "repository=${{ github.repository }}" >> "$GITHUB_OUTPUT"
+          fi
+          echo "commit=${commit}" >> "$GITHUB_OUTPUT"
+      # as a fresh clone does it: make gets the engine. A game of gam/ has none here (zeland's and the others' run by hand)
+      - name: tests
+        if: steps.engine.outputs.own
+        env:
+          DEBIAN_FRONTEND: noninteractive
+          SDL_AUDIODRIVER: dummy
+        run: |
+          make link
+          bash zox/bsh/devops/ci_packages.sh $(bash zox/bsh/deps.sh --tests)
+          make test
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: tst-logs-${{ inputs.game }}
+          path: |
+            zox/tst/**/*_failed_*.log
+            zox/tst/build*.log
+          if-no-files-found: ignore
+          retention-days: 14
+
+  build:
+    name: ${{ matrix.target }}
+    needs: test
+    runs-on: ubuntu-latest
+    container: ubuntu:24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: linux_x64_vulkan
+            libs: linux_x64
+            deps: --vulkan
+            args: --release --package --x64 --docker --vulkan
+          - target: windows_x64_vulkan
+            libs: windows_x64_vulkan
+            deps: --windows --vulkan
+            args: --windows --x64 --package --release --vulkan
+    steps:
+      - &engine
+        name: the engine
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ needs.test.outputs.engine }}
+          ref: ${{ needs.test.outputs.commit }}
+      - &game
+        name: the game
+        if: needs.test.outputs.own
+        uses: actions/checkout@v7
+        with:
+          path: game
+      - &link
+        name: link
+        if: needs.test.outputs.own
+        run: ln -s ../game/src gam/${{ inputs.game }}
+      - name: packages
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: bash bsh/devops/ci_packages.sh $(bash bsh/deps.sh ${{ matrix.deps }})
+      - uses: ./.github/actions/libs
+        with:
+          sdl: ${{ matrix.libs }}
+      - name: build
+        run: bash bsh/build.sh ${{ inputs.game }} ${{ matrix.args }}
+      # the zip as it is (archive: false), not zipped again, named by its file
+      - &upload
+        uses: actions/upload-artifact@v7
+        with:
+          path: zip/${{ inputs.game }}_*.zip
+          archive: false
+          if-no-files-found: error
+          retention-days: 14
+
+  android:
+    needs: test
+    runs-on: ubuntu-latest
+    container: ubuntu:24.04
+    steps:
+      - *engine
+      - *game
+      - *link
+      # a game in its own repo signs with its own key, as one of gam/ with its secrets set
+      - uses: ./.github/actions/android
+        with:
+          game: ${{ inputs.game }}
+          key: ${{ (needs.test.outputs.own || secrets.keystore) && inputs.game || 'zoxel' }}
+          keystore: ${{ secrets.keystore || secrets.zoxel_keystore }}
+          keystore_password: ${{ secrets.keystore_password || secrets.zoxel_keystore_password }}
+
+  web:
+    needs: test
+    runs-on: ubuntu-latest
+    container: ubuntu:24.04
+    steps:
+      - *engine
+      - *game
+      - *link
+      - name: packages
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: bash bsh/devops/ci_packages.sh $(bash bsh/deps.sh --web)
+      # build.yml's web cache
+      - name: cache emsdk
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/.local/share/zox_sdk/web/emsdk
+            ~/.local/share/zox_sdk/web/playwright
+          key: web-${{ hashFiles('bsh/devops/web.sh', 'bsh/tests/web_tst.sh') }}
+      - uses: ./.github/actions/libs
+      - name: build
+        run: bash bsh/devops/web.sh ${{ inputs.game }} --release --package
+      - *upload
+
+  nightly:
+    needs: [test, build, android, web]
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - *engine
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: ${{ inputs.game }}_*
+          path: zips
+          skip-decompress: true
+          merge-multiple: true
+      - name: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: bash bsh/devops/nightly.sh ${{ inputs.game }} zips 4

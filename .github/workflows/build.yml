@@ -1,5 +1,5 @@
 # builds vulkan first (the flagship): windows x64, linux x64, linux arm, android arm (phone and xr); then opengl (the fallback): windows x64,
-#  linux x64, linux arm, android arm (phone and xr); web (webgl 2, tested in a headless browser); the other games of gam/ (jobs games, games_android); in ubuntu 24.04, the same as bsh/devops/docker.sh (packages from bsh/deps.sh)
+#  linux x64, linux arm, android arm (phone and xr); web (webgl 2, tested in a headless browser); the other games of gam/ (game.yml); in ubuntu 24.04, the same as bsh/devops/docker.sh (packages from bsh/deps.sh)
 #   tests first, the builds wait for them (doc/engine/devops.md, CI): bsh/tst.sh in shards, the engine's and zoxel's own apart, web tests in chromium
 #   push / pull request: tests, then builds, zips are artifacts on the run's page; a report of the tests on the run's
 #     page, and on master the results as the tests release's files (the readme's badges, through deus.codeberg.page)
@@ -477,7 +477,7 @@ jobs:
             runner: ubuntu-24.04-arm
             deps: ''
             args: --release --package --arm --docker --opengl
-    steps: &build_steps
+    steps:
       - uses: actions/checkout@v7
       - name: packages
         env:
@@ -488,7 +488,7 @@ jobs:
         with:
           sdl: ${{ matrix.libs || matrix.target }}
       - name: build
-        run: bash bsh/build.sh ${{ matrix.game || 'zoxel' }} ${{ matrix.args }}
+        run: bash bsh/build.sh zoxel ${{ matrix.args }}
       # the zip as it is (archive: false), not zipped again, named by its file
       - uses: actions/upload-artifact@v7
         with:
@@ -511,96 +511,12 @@ jobs:
         backend: [opengl, vulkan]
     steps: &android_steps
       - uses: actions/checkout@v7
-      - name: packages
-        env:
-          DEBIAN_FRONTEND: noninteractive
-        run: |
-          bash bsh/devops/ci_packages.sh $(bash bsh/deps.sh --android)
-      - name: cache sdk
-        uses: actions/cache@v5
+      - uses: ./.github/actions/android
         with:
-          path: |
-            ~/.local/share/zox_sdk/android/sdk
-            ~/.local/share/zox_sdk/android/gradle
-          key: android-${{ hashFiles('bsh/android/prepare.sh') }}
-      # its own key: the phone jobs save ext without xr, so xr downloaded every run (maven 429s)
-      - name: cache openxr
-        if: matrix.variant == 'xr'
-        uses: actions/cache@v5
-        with:
-          path: ext/xr
-          key: openxr-${{ hashFiles('bsh/devops/xr.sh') }}
-      - name: cache gradle
-        uses: actions/cache@v5
-        with:
-          path: ~/.gradle/caches
-          key: gradle-${{ hashFiles('bsh/android/prepare.sh') }}
-      - uses: ./.github/actions/libs
-        with:
-          sdl: android
-      - name: cache shaderc
-        uses: actions/cache@v5
-        with:
-          path: ~/.local/share/zox_sdk/android/cache/shaderc/*/*/libshaderc.a
-          key: shaderc-${{ hashFiles('bsh/android/prepare.sh', 'bsh/android/shaderc.sh') }}
-      - name: sdl3
-        run: bash bsh/devops/libs-download.sh --sdl3
-      - name: sdk, ndk, gradle
-        run: bash bsh/android/prepare.sh
-      # signs with the game's own keystore if its secrets are set (ANDROID_KEYSTORE_ZELAND ..), else the repo's, zoxel's
-      #  (doc/engine/devops.md), else build.sh makes a new key
-      - name: keystore
-        env:
-          GAME: ${{ matrix.game || 'zoxel' }}
-          GAME_KEYSTORE: ${{ secrets[format('ANDROID_KEYSTORE_{0}', matrix.game)] }}
-          GAME_KEYSTORE_PASSWORD: ${{ secrets[format('ANDROID_KEYSTORE_PASSWORD_{0}', matrix.game)] }}
-          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
-          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-        run: |
-          key=zoxel
-          if [[ -n "${GAME_KEYSTORE}" && -n "${GAME_KEYSTORE_PASSWORD}" ]]; then
-            key="${GAME}"
-            KEYSTORE="${GAME_KEYSTORE}"
-            KEYSTORE_PASSWORD="${GAME_KEYSTORE_PASSWORD}"
-          fi
-          echo "zox_key=${key}" >> "${GITHUB_ENV}"
-          [[ -z "${KEYSTORE}" ]] && { echo "no keystore secret, using a new key"; exit 0; }
-          echo "signing with ${key}'s key"
-          mkdir -p ~/.config/zox_keys
-          echo "${KEYSTORE}" | base64 -d > ~/.config/zox_keys/${key}.keystore
-          printf '%s\n' "${KEYSTORE_PASSWORD}" > ~/.config/zox_keys/${key}.password
-      # one backend and variant a job; vulkan builds the ndk's shaderc too (XR_KHR_vulkan_enable2 on xr)
-      - name: build
-        run: bash bsh/android/build.sh ${{ matrix.game || 'zoxel' }} --release --signed ${{ matrix.backend == 'vulkan' && '--vulkan' || '' }} ${{ matrix.variant == 'xr' && '--xr' || '' }}
-      # each apk as it is (archive: false uploads one file)
-      - if: matrix.variant == 'phone' && matrix.backend == 'vulkan'
-        uses: actions/upload-artifact@v7
-        with:
-          path: zip/${{ matrix.game || 'zoxel' }}_android_arm_vulkan_*.apk
-          archive: false
-          if-no-files-found: error
-          retention-days: 14
-      - if: matrix.variant == 'xr' && matrix.backend == 'vulkan'
-        uses: actions/upload-artifact@v7
-        with:
-          path: zip/${{ matrix.game || 'zoxel' }}_android_arm_xr_vulkan_*.apk
-          archive: false
-          if-no-files-found: error
-          retention-days: 14
-      - if: matrix.variant == 'phone' && matrix.backend == 'opengl'
-        uses: actions/upload-artifact@v7
-        with:
-          path: zip/${{ matrix.game || 'zoxel' }}_android_arm_2*.apk
-          archive: false
-          if-no-files-found: error
-          retention-days: 14
-      - if: matrix.variant == 'xr' && matrix.backend == 'opengl'
-        uses: actions/upload-artifact@v7
-        with:
-          path: zip/${{ matrix.game || 'zoxel' }}_android_arm_xr_2*.apk
-          archive: false
-          if-no-files-found: error
-          retention-days: 14
+          variant: ${{ matrix.variant }}
+          backend: ${{ matrix.backend }}
+          keystore: ${{ secrets.ANDROID_KEYSTORE }}
+          keystore_password: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
 
   android_xr:
     name: android ${{ matrix.variant }} ${{ matrix.backend }}
@@ -615,67 +531,27 @@ jobs:
         backend: [opengl, vulkan]
     steps: *android_steps
 
-  # the other games of gam/ (vulkan, no itch yet): a release each when all four of a game's built, they wait for the engine's tests,
-  #  not zoxel's, and zoxel's builds don't wait for them
+  # the other games of gam/ (game.yml: vulkan, android and web, no itch yet): a release each when all of a game's built, they
+  #  wait for the engine's tests, not zoxel's, and zoxel's builds don't wait for them
   games:
-    name: ${{ matrix.game }} ${{ matrix.target }}
-    needs: [check, module_isolation, test]
+    name: ${{ matrix.game }}
+    needs: [check, module_isolation, test, android_test, web_test]
     if: needs.check.outputs.changed == 'true'
-    runs-on: ubuntu-latest
-    container: ubuntu:24.04
-    strategy:
-      fail-fast: false
-      matrix:
-        game: &small_games [zixel, zwarm, zeland, zedit]
-        target: [linux_x64_vulkan, windows_x64_vulkan]
-        include:
-          - target: linux_x64_vulkan
-            libs: linux_x64
-            deps: --vulkan
-            args: --release --package --x64 --docker --vulkan
-          - target: windows_x64_vulkan
-            deps: --windows --vulkan
-            args: --windows --x64 --package --release --vulkan
-    steps: *build_steps
-
-  games_android:
-    name: ${{ matrix.game }} android ${{ matrix.backend }}
-    needs: [check, module_isolation, test, android_test]
-    if: needs.check.outputs.changed == 'true'
-    runs-on: ubuntu-latest
-    container: ubuntu:24.04
-    strategy:
-      fail-fast: false
-      matrix:
-        game: *small_games
-        variant: [phone]
-        backend: [vulkan]
-    steps: *android_steps
-
-  games_nightly:
-    name: ${{ matrix.game }} nightly
-    needs: [check, games, games_android, games_web]
-    if: ${{ !cancelled() && github.ref == 'refs/heads/master' && needs.check.outputs.changed == 'true' }}
-    runs-on: ubuntu-latest
     permissions:
       contents: write
     strategy:
       fail-fast: false
       matrix:
-        game: *small_games
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v8
-        with:
-          pattern: ${{ matrix.game }}_*
-          path: zips
-          skip-decompress: true
-          merge-multiple: true
-      - name: release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: bash bsh/devops/nightly.sh ${{ matrix.game }} zips 4
+        game: [zixel, zwarm, zeland, zedit]
+    uses: ./.github/workflows/game.yml
+    with:
+      game: ${{ matrix.game }}
+    # its own android key once its secrets are set (ANDROID_KEYSTORE_ZELAND ..), else zoxel's (doc/engine/devops.md)
+    secrets:
+      keystore: ${{ secrets[format('ANDROID_KEYSTORE_{0}', matrix.game)] }}
+      keystore_password: ${{ secrets[format('ANDROID_KEYSTORE_PASSWORD_{0}', matrix.game)] }}
+      zoxel_keystore: ${{ secrets.ANDROID_KEYSTORE }}
+      zoxel_keystore_password: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
 
   # web (webgl 2, emscripten): the zip, after the tests (web_test runs bsh/tests/web_tst.sh)
   web:
@@ -683,7 +559,7 @@ jobs:
     if: needs.check.outputs.changed == 'true'
     runs-on: ubuntu-latest
     container: ubuntu:24.04
-    steps: &web_steps
+    steps:
       - uses: actions/checkout@v7
       - name: packages
         env:
@@ -700,25 +576,13 @@ jobs:
           key: web-${{ hashFiles('bsh/devops/web.sh', 'bsh/tests/web_tst.sh') }}
       - uses: ./.github/actions/libs
       - name: build
-        run: bash bsh/devops/web.sh ${{ matrix.game || 'zoxel' }} --release --package
+        run: bash bsh/devops/web.sh zoxel --release --package
       - uses: actions/upload-artifact@v7
         with:
-          path: zip/${{ matrix.game || 'zoxel' }}_web_*.zip
+          path: zip/zoxel_web_*.zip
           archive: false
           if-no-files-found: error
           retention-days: 14
-
-  games_web:
-    name: ${{ matrix.game }} web
-    needs: [check, module_isolation, test, web_test]
-    if: needs.check.outputs.changed == 'true'
-    runs-on: ubuntu-latest
-    container: ubuntu:24.04
-    strategy:
-      fail-fast: false
-      matrix:
-        game: *small_games
-    steps: *web_steps
 
   nightly:
     needs: [build, android, android_xr, web]

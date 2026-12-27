@@ -195,6 +195,35 @@ bash zox/bsh/git/push.sh                # the engine first if it has something n
 - Tests fail with the new engine: mend the game and commit both, or go back with `git submodule update zox`
 - After a `git pull` of the game that moved its engine: `git submodule update zox`
 
+### Its builds
+
+Each push to its github repo is tested and built by zoxel's [game.yml](../../.github/workflows/game.yml), and on master replaces its nightly
+release (linux, windows, android, web). The repo needs one file, `.github/workflows/build.yml`:
+
+```yaml
+name: build
+on:
+  push:
+  workflow_dispatch:
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  game:
+    uses: deus0/zoxel/.github/workflows/game.yml@master
+    permissions:
+      contents: write
+    with:
+      game: <game>
+    secrets:
+      keystore: ${{ secrets.ANDROID_KEYSTORE }}
+      keystore_password: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+```
+
+- Its android key is saved as those two secrets once: `bash zox/bsh/android/keys.sh <game> --github=<owner>/<game>`. Without them each
+  apk has a new key, so the old one has to be uninstalled first
+- The engine comes from the same owner's repo named in `.gitmodules`, at the commit the submodule `zox` points at, so push that first (`push.sh` does)
+
 ## Today's limits
 
 - A 3D game without voxels has no character yet: character3 still needs the voxel terrain (poly terrains plan,
