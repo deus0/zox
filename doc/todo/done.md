@@ -5,6 +5,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-27
+- 2026-12-27 [vulkan] closing frees what the last unfinished frame threw away too, it was left on the device (seen as bash bsh/tool.sh view_music ended)
 - 2026-12-27 [tools] `bash bsh/ui.sh` picks a terminal menu, stats the first of them; its test times are CI's last run, they were three weeks old
 - 2026-12-27 [ci] the tests report no longer shows failed tests with no name: 90 modules sent leftover results of the same name, over each other
 - 2026-12-27 [trees] walking away from a tree whose own model was still growing stopped the game: its skeleton was deleted before there was one (tst limbs_body)

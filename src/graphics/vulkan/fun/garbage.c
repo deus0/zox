@@ -65,10 +65,13 @@ void vulkan_garbage_collect() {
     vk_garbage_count = kept;
 }
 
+// closing, the gpu idle: all of it, what the frame still recording was to read too (it's never submitted)
 void vulkan_garbage_dispose() {
-    vk_serial_done = vk_serial_submitted;
-    vulkan_garbage_collect();
+    for (int i = 0; i < vk_garbage_count; i++) {
+        vulkan_destroy(vk_garbage[i]);
+    }
     free(vk_garbage);
     vk_garbage = NULL;
+    vk_garbage_count = 0;
     vk_garbage_capacity = 0;
 }
