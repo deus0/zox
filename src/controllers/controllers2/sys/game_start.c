@@ -1,5 +1,5 @@
-entity spawn_character2_player(ecs *world, const entity prefab) {
-    entity e = spawn_character2(world, prefab, float2_zero);
+entity spawn_character2_player(ecs *world, const entity prefab, entity realm) {
+    entity e = spawn_character2(world, prefab, realm, float2_zero);
     // zox_instance(prefab_player_character2D) // child prefabs don't seem to inherit tags ??
     zox_name("character2_player");
     return e;
@@ -9,7 +9,8 @@ void player_start_game2D_delayed(ecs *world, entity player) {
     // spawn character
     entity character = spawn_character2_player(
         world,
-        prefab_game2_player);
+        prefab_game2_player,
+        zox_get_link(world, zox_get_parent(world, player), RealmLink));
     zox_link(world, character, PlayerLink, player);
     zox_link(world, player, CharacterLink, character);
     entity camera = zox_get_link(world, player, CameraLink);

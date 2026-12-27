@@ -72,7 +72,7 @@ Other settings a game may set are globals of the engine's modules (`set/` folder
 | Mode | Starts with | Players |
 |---|---|---|
 | `zox_game_mode_3D` | the voxel terrain, streamed, and a character3 for each player | `Player3` |
-| `zox_game_mode_2D` | a character2 (its texture the game's own `res/textures/characters/character2.bmp`); the game spawns its tiles | `Player2` |
+| `zox_game_mode_2D` | a character2 (its texture the game's own `res/textures/characters/character2.bmp`, with none a circle in its realm's theme colours); the game spawns its tiles | `Player2` |
 | `zox_game_mode_poly` | nothing yet: the game spawns its own world (a poly terrain, doc/plans/poly_terrains.md) | neither |
 | `zox_game_mode_editor` | the default, no game play | |
 

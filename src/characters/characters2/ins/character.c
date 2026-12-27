@@ -1,6 +1,23 @@
+// its picture: the game's own (res/textures/characters/character2), with none a circle in its realm's theme colours
+static void character2_picture(ecs* world, entity e, entity realm) {
+    const entity picture = string_hashmap_get(files_hashmap_textures, new_string_data("character2"));
+    if (picture) {
+        clone_texture_data(world, e, picture);
+        return;
+    }
+    zox_add(e, Texture);
+    zox_setv(e, TextureData, 0);
+    zox_setv(e, TextureSize, character2DTextureSize);
+    zox_setv(e, FillColor, find_color(world, realm, zox_id(ColorBase), zox_id(ColorLight), zox_id(ColorVivid), color_white));
+    zox_setv(e, OutlineColor, find_color(world, realm, zox_id(ColorBase), zox_id(ColorDark), zox_id(ColorVivid), color_black));
+    zox_setv(e, OutlineThickness, 1);
+    set_texture_graph(world, e, texture_graph_circle);
+}
+
 entity spawn_character2(
     ecs *world,
     entity prefab,
+    entity realm,
     float2 position)
 {
     zox_instance(prefab);
@@ -9,14 +26,10 @@ entity spawn_character2(
     zox_setv(e, Scale1, 1);
     zox_setv(e, Brightness,
         0.8f + ((zox_rand() % 101) / 100.0f) * 0.6f);
-    clone_texture_file_to_entity(
-        world,
-        e,
-        "character2");
-        // "taskbar_body");
+    character2_picture(world, e, realm);
     // TODO: Just use global material here
-    guint2 shader = zox_getv(shader_textured2D, ShaderGPULink);
-    guint gpu_material = spawn_gpu_material_program(shader);
+    // (headless has no shaders)
+    const guint gpu_material = zox_valid(shader_textured2D) ? spawn_gpu_material_program(zox_getv(shader_textured2D, ShaderGPULink)) : 0;
     if (gpu_material) {
         zox_link(world, e, ShaderLink, shader_textured2D);
         zox_setv(e, MaterialGPULink, gpu_material);

@@ -7,6 +7,7 @@
 #include "save_home.c"
 #include "model_seed.c"
 #include "jump.c"
+#include "character2.c"
 
 void zox_tsts_characters(ecs* world) {
     zox_tsts_footsteps(world);
@@ -24,4 +25,6 @@ void zox_tsts_characters(ecs* world) {
     zox_tst_set_setup("character_home_save", NULL, 1);
     zox_tst_add("character_model_seed", zox_tst_character_model_seed_ready, zox_tst_character_model_seed_check, 30);
     zox_tst_set_setup("character_model_seed", NULL, 1);
+    zox_tst_add("character2_circle", zox_tst_character2_circle_ready, zox_tst_character2_circle_check, 10);
+    zox_tst_set_setup("character2_circle", NULL, 1);
 }

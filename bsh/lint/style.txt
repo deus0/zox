@@ -400,7 +400,7 @@ globals src/textures/dat/_.c 1
 globals src/textures/io/_.c 1
 globals src/textures/io/fun/bmp.c 1
 globals src/textures/io/ins/files.c 2
-globals src/textures/pre/texture.c 8
+globals src/textures/pre/texture.c 9
 globals src/textures/sys/draw.c 2
 globals src/textures/tool/_.c 1
 globals src/timing/timers/_.c 1

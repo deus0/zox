@@ -201,15 +201,15 @@ entity spawn_texture_graph_frame(ecs* world) {
     return graph;
 }
 
-// a circle's outline, its fill inset by its thickness
-entity spawn_texture_graph_icon(ecs* world) {
-    const entity graph = texture_graph(world, "texture_icon");
+// a circle's outline, its fill inset by its thickness: its radius a fraction of the texture's height, past half its sides cut it
+entity spawn_texture_graph_circle(ecs* world, const char* name, float radius) {
+    const entity graph = texture_graph(world, name);
     texture_graph_color(world, graph, "fill", color_white);
     texture_graph_color(world, graph, "outline", color_black);
     texture_graph_byte(world, graph, "thickness_inner", 1);
     entity last = 0;
     texture_node_color(world, texture_graph_node(world, graph, &last, zox_id(FillNode)), zox_id(PinColor), color_clear);
-    const entity circle = spawn_shape2_circle(world, float2_zero, float2_one, texture_icon_radius);
+    const entity circle = spawn_shape2_circle(world, float2_zero, float2_one, radius);
     zox_set_parent_non_fragment(world, circle, graph);
     texture_graph_fill_shape(world, graph, &last, circle, "outline");
     texture_node_wire(world, graph, texture_graph_fill_shape(world, graph, &last, circle, "fill"), zox_id(PinInset), "thickness_inner");
@@ -348,7 +348,8 @@ void spawn_texture_graphs(ecs* world) {
     add_graph_node_kind("output", zox_id(TextureGraph), spawn_texture_output_default);
     texture_graph_fill = spawn_texture_graph_fill(world);
     texture_graph_frame = spawn_texture_graph_frame(world);
-    texture_graph_icon = spawn_texture_graph_icon(world);
+    texture_graph_icon = spawn_texture_graph_circle(world, "texture_icon", texture_icon_radius);
+    texture_graph_circle = spawn_texture_graph_circle(world, "texture_circle", 0.45f);    // a pixel more drawn, up to its sides
     texture_graph_arrow = spawn_texture_graph_arrow(world);
     texture_graph_plus = spawn_texture_graph_plus(world);
     texture_graph_water = spawn_texture_graph_water(world);

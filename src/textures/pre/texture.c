@@ -1,7 +1,8 @@
 // texture graphs (ins/graph.c), a kind each
 entity texture_graph_fill;      // fill
 entity texture_graph_frame;     // cut corners: an outline, lighter at its corners, a fill with a gradient, a bevel, a rule
-entity texture_graph_icon;      // a circle's outline and fill
+entity texture_graph_icon;      // a circle's outline and fill, cut by its sides
+entity texture_graph_circle;    // a whole circle's
 entity texture_graph_arrow;     // an arrow's fill and outline
 entity texture_graph_plus;      // a plus's fill and outline
 entity texture_graph_water;     // animated ripples
