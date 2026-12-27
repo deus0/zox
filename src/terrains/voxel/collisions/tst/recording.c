@@ -9,7 +9,7 @@
 //      gate: a wall with a doorway a block wide, two doors' blocks in it (zox_block_open), one switched on: a body
 //          walks through the open one, one is stopped by the shut one, two come turned into the doorway (squeezed), one
 //          of them Balanced; one is paused (its clock stands still)
-//      models: solid moving bodies (DynamicCollider): two turned boxes bodies land on, a door swinging a quarter turn
+//      models: solid moving bodies (SolidBox): two turned boxes bodies land on, a door swinging a quarter turn
 //          about its hinge with a body stood on it, one in its way and one walking into where it was
 //      bones: skeletons of a head out of their body's box, into a wall, and of a planted foot in the box and out of
 //          it, up stairs
@@ -146,7 +146,7 @@ static void zox_tst_tr_doors(ecs* world, entity terrain) {
 
 static entity zox_tst_tr_box(ecs* world, float3 at, float4 turn, float3 half) {
     const entity e = zox_new();
-    zox_add(e, DynamicCollider);
+    zox_add(e, SolidBox);
     zox_setv(e, Position3D, zox_tst_tc_world(at));
     zox_setv(e, Rotation3D, turn);
     zox_setv(e, Bounds3D, zox_tst_tc_world_half(half));

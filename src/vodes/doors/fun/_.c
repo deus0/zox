@@ -82,7 +82,7 @@ void door_on_spawned(iter* it) {
         //  it closed), swung open it stood in the doorway (tst doorway_open)
         zox_setv(e, Bounds3D, ((float3) { 0.5f * scale, scale, 0.125f * scale }));
         zox_setv(e, ColliderOffset, float3_add(hinge, (float3) { (0.5f - door_hinge_z) * scale, 0, 0 }));
-        zox_add(e, DynamicCollider);
+        zox_add(e, SolidBox);
         zox_setv(e, CollisionDisabled, open);   // open, walked past (sys/swing.c)
         // an unturned block vox has no Rotation3D until the door needs one
         zox_setv(e, Rotation3D, rest_rotation);

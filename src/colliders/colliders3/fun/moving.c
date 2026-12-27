@@ -1,4 +1,4 @@
-// a moving solid (DynamicCollider: a swung door) as others meet it now: its box, turned, its middle its ColliderOffset off
+// a moving solid (SolidBox: a swung door) as others meet it now: its box, turned, its middle its ColliderOffset off
 //  its place. 0 when it meets nothing: let through (CollisionDisabled), disabled, a prefab, or without a box
 static inline byte collider_moving_box(ecs* world, entity e, obb* box) {
     if (zox_is_prefab(e) || zox_has(e, Disabled) || (zox_has(e, CollisionDisabled) && zox_getv(e, CollisionDisabled)) ||

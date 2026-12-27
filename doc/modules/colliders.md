@@ -5,7 +5,7 @@ and knows no chunks, blocks or terrains. It uses core, maths, collections and tr
 
 | Where | What |
 |---|---|
-| `src/colliders/` | what any collider has: `NoClip` (meets nothing), `CollisionDisabled` (a door swung open), `DynamicCollider` (a moving solid, a door), `ColliderOffset` (its box's middle off its place), `ColliderHole` (a turned box a body goes through solid cells in, its alone: a [portal](portals.md)'s way through a wall) |
+| `src/colliders/` | what any collider has: `NoClip` (meets nothing), `CollisionDisabled` (a door swung open), `SolidBox` (a door, a wall or crate of a level), `ColliderOffset` (its box's middle off its place), `ColliderHole` (a turned box a body goes through solid cells in, its alone: a [portal](portals.md)'s way through a wall) |
 | `src/colliders/colliders2/chunks2/` | 2D: a world of cells in quadtrees (`collider_grid2`) and a box swept through it, see Cells |
 | `src/colliders/colliders3/` | 3D: `SphereCollider`, `SphereRadius` and `OverlapEvent`; `Capsule`, a body's child by `ColliderLink` (`spawn_capsule_collider`); `Collision`, `CollisionDistance`; a capsule against a triangle, a grid of heights (`collider_heights3`) and turned boxes (`collider_boxes3`), see Heights and Boxes |
 | `src/colliders/colliders3/chunks3/` | 3D: a world of cells in octrees (`collider_grid3`), a turned box's contacts with it and a box swept through it, see Cells |
@@ -20,7 +20,7 @@ box tests, turned and not, are maths' (`src/maths/bounds`).
 | a box, turned (`Loose3D`) | other loose ones, whoever stands | `src/physics/physics3/loose3`, its touching corners by maths' `obb_touching` ([physics](physics.md#loose-bodies)) |
 | one that stands (`Balanced`), upright and round | others that stand | the same, `fun/crowd.c` |
 | a box, turned | blocks, doors | `src/colliders/colliders3/chunks3`, a door by `collider_moving_box`; `src/terrains/voxel/collisions` gathers the ground and physics3 answers |
-| a capsule (`CapsuleBody`) | solid boxes (`DynamicCollider`), and a smooth terrain's heights if it's on one | `src/colliders/colliders3/fun/boxes.c`; `src/terrains/poly/collisions` gathers for those on a terrain, physics3 (`capsule_box_collision_system`) for those with none |
+| a capsule (`CapsuleBody`) | solid boxes (`SolidBox`), and a smooth terrain's heights if it's on one | `src/colliders/colliders3/fun/boxes.c`; `src/terrains/poly/collisions` gathers for those on a terrain, physics3 (`capsule_box_collision_system`) for those with none |
 | a box, not turned | tiles | `src/colliders/colliders2/chunks2`; `src/terrains/tiles` gathers the ground and physics2 answers |
 
 ## Touches
@@ -81,7 +81,7 @@ drawn and what is stood on read the same surface (`collider_height_at`, `collide
    sliding down one. A push changes the next step, so finding and answering take turns here; the tiles' don't.
 
 ## Boxes
-A solid box is a `DynamicCollider` with a `Position3D`, `Rotation3D` and `Bounds3D` (half its size): a door that swings, a
+A solid box is a `SolidBox` with a `Position3D`, `Rotation3D` and `Bounds3D` (half its size): a door that swings, a
 crate, a wall or a floor that never moves. A turned one is a ramp. They're enough for a level with no terrain (the graybox
 [sample](../../sam/readme.md)).
 

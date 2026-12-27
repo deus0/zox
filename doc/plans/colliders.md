@@ -10,7 +10,7 @@ results are the same bit for bit.
 | Files | Lines | What it is | Goes to |
 |---|---|---|---|
 | maths/bounds (aabb, obb) | 198 | maths: box, turned box, ray to box | stays |
-| physics/com | 34 | components: `CollisionDisabled` `DynamicCollider` `ColliderOffset` `NoClip` are colliders', the rest bodies' | those 4 to colliders |
+| physics/com | 34 | components: `CollisionDisabled` `SolidBox` `ColliderOffset` `NoClip` are colliders', the rest bodies' | those 4 to colliders |
 | physics3/collisions3/com, fun/_.c | 32 | components, `spawn_capsule_collider` | colliders3 |
 | physics3/collisions3/sys/spheres.c | 58 | sphere pairs: query and event | colliders3 |
 | physics3/collisions3/sys/bounds.c | 76 | a body's box from its vox: neither, and why physics uses chunks | bones (uses both already) |
@@ -129,7 +129,7 @@ gets its two names.
 | physics' response as functions of its own | capsules on voxels, a quicker test for boxes that aren't turned |
 
 ## Components
-- Moved, the names kept: from physics `CollisionDisabled` `DynamicCollider` `ColliderOffset` `NoClip`; from collisions3
+- Moved, the names kept: from physics `CollisionDisabled` `SolidBox` `ColliderOffset` `NoClip`; from collisions3
   `Capsule` `ColliderLink` `SphereCollider` `SphereRadius` `OverlapEvent` `Collision` `CollisionDistance` `BasicCollider`. 14 query
   terms name their module (`physics.NoClip`), none is in a save.
 - New: none.

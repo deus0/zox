@@ -40,7 +40,7 @@ physics3_push physics3_push_out(collider_grid3* grid, obb body, float3 up) {
 // Moving solid bodies (a swung door): the body's box against theirs (round its ColliderOffset), turned as they are now,
 //  pushed out along the way out (obb_contact), each contact added to the result for the response
 void physics3_push_moving(ecs* world, entity e, obb* body, const float3 up, physics3_push* result) {
-    iter it = zox_each_id(world, zox_id(DynamicCollider));
+    iter it = zox_each_id(world, zox_id(SolidBox));
     while (zox_each_next(it)) {
         for (int i = 0; i < it.count; i++) {
             const entity other = it.entities[i];

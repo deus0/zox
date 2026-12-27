@@ -122,7 +122,7 @@ byte zox_tst_terrain_collisions_ready(ecs* world) {
         }
         zox_tst_tc_empty_start = zox_tst_tc_local(zox_getv(zox_tst_tc_entities[zox_tst_tc_empty_disabled], Position3D));
         const entity collider = zox_new();
-        zox_add(collider, DynamicCollider);
+        zox_add(collider, SolidBox);
         zox_setv(collider, Position3D, zox_tst_tc_world((float3) { 0, 2.5f, 4 }));
         zox_setv(collider, Rotation3D, quaternion_identity);
         zox_setv(collider, Bounds3D, zox_tst_tc_world_half((float3) { 0.25f, 1, 0.25f }));

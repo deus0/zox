@@ -19,7 +19,7 @@ static const level_box level[] = {
     { { 1.5f, 0.2f, 3 }, { 2, 0.4f, 2 }, 0, 180 },      // a step
 };
 
-// a cube drawn at its size, and solid: what a capsule meets is a DynamicCollider's Bounds3D, half its size
+// a cube drawn at its size, and solid: what a capsule meets is a SolidBox's Bounds3D, half its size
 static void spawn_box(ecs* world, entity realm, const level_box* box) {
     MeshVertices vertices = { 0 };
     MeshIndicies indices = { 0 };
@@ -35,7 +35,7 @@ static void spawn_box(ecs* world, entity realm, const level_box* box) {
     const entity e = spawn_lit_mesh(world, realm, box->middle, vertices, indices, colors);     // it frees the arrays
     zox_setv(e, Rotation3D, quaternion_from_axis_angle((float3) { 0, 0, 1 }, box->tilt * degreesToRadians));
     zox_setv(e, Bounds3D, float3_scale(box->size, 0.5f));
-    zox_add(e, DynamicCollider);
+    zox_add(e, SolidBox);
 }
 
 // a realm is being made: its sun and sky, and its level

@@ -1,4 +1,4 @@
-// solid boxes as a shape: the world's moving solids (DynamicCollider: a door, a crate that's fixed), each turned as it is,
+// solid boxes as a shape: the world's (SolidBox: a door, a wall, a fixed crate), each turned as it is,
 //  gathered once a run of a system for the capsules it moves, nothing kept. And a capsule's push out of them
 typedef struct {
     obb* boxes;
@@ -8,7 +8,7 @@ typedef struct {
 static inline collider_boxes3 collider_boxes3_gather(ecs* world) {
     collider_boxes3 found = { 0 };
     int held = 0;
-    iter it = zox_each_id(world, zox_id(DynamicCollider));
+    iter it = zox_each_id(world, zox_id(SolidBox));
     while (zox_each_next(it)) {
         if (found.count + it.count > held) {
             held = int_max(found.count + it.count, held * 2);

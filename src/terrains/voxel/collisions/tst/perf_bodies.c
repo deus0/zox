@@ -6,7 +6,7 @@
 //      parts: 512 stood still with a skeleton of 16 parts each, every part a box of its own (a character's cost)
 //    and what a body carries: body_bytes read or written by its collisions, idle_bytes a character carries as well that
 //      no running system reads (Collision, CollisionDistance, LastPosition3D, LastUnstuck3)
-//  - perf_voxel_doors: 1024 of them stood still beside 0, 16 and 64 solid moving bodies (DynamicCollider, a door), each
+//  - perf_voxel_doors: 1024 of them stood still beside 0, 16 and 64 solid moving bodies (SolidBox, a door), each
 //      tested against each: the pairs a frame, the ns a pair
 //  - checks none fell through the floor or went NaN
 //  - run: bash bsh/tst.sh perf_voxel_bodies --release
@@ -126,7 +126,7 @@ static void zox_tst_perf_voxel_doors_check(ecs* world) {
     for (int d = 0; d < 3; d++) {
         for (; spawned < doors[d]; spawned++) {
             const entity e = zox_new();
-            zox_add(e, DynamicCollider);
+            zox_add(e, SolidBox);
             // over the crowd's heads, touching none
             zox_setv(e, Position3D, ((float3) { spawned % 8 * 6 - 24, 6, spawned / 8 * 6 - 24 }));
             zox_setv(e, Rotation3D, quaternion_from_axis_angle((float3) { 0, 1, 0 }, spawned * 0.1f));

@@ -1,4 +1,4 @@
-// tst: capsule_boxes, a capsule with no terrain on solid boxes (DynamicCollider), at 60, 30 and 10 frames a second
+// tst: capsule_boxes, a capsule with no terrain on solid boxes (SolidBox), at 60, 30 and 10 frames a second
 //  - bare capsules: one falls onto a floor, one from high up at 60 metres a second (it doesn't go through), one walks into a
 //    wall, one onto a step it can't climb, one walks up a ramp of 25 degrees and one rests on it, none sinks into a box
 //  - run: bash bsh/tst.sh capsule_boxes --module physics
@@ -10,7 +10,7 @@ static entity zox_tst_cb_box(ecs* world, float3 position, float4 rotation, float
     zox_setv(e, Position3D, position);
     zox_setv(e, Rotation3D, rotation);
     zox_setv(e, Bounds3D, half);
-    zox_add(e, DynamicCollider);
+    zox_add(e, SolidBox);
     return e;
 }
 
