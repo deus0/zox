@@ -278,7 +278,8 @@ models scope. A tree is five of them (gam/zoxel/trees/ins/tree.c).
   grows another's limbs by its seed, turned a little by its own
 - `limbs_trunk_block` says which block the first limb goes through at a height, up to its first fork: what's solid of a
   tree. Each limb's way and thickness is in `ModelLimbs`, each voxel's piece in `BoneNode`
-- `limbs_body_begin` draws an entity on a skeleton of a grown model, `limbs_body_end` ends it.
+- `limbs_body_begin` draws an entity on a skeleton of a grown model, `limbs_body_end` ends it, its
+  model grown yet or not.
   `spawn_limbs_body(world, model, position, rotation)` stands one in the world by itself with its limbs as bones
   (`limb_bones_system`, once the model is done): a ball joint along each piece the graph made a bone, bending as easily as
   it's thin ([sway](bones.md#swaying-in-the-wind)). Past `zox_bones_max` bones a piece moves with its parent

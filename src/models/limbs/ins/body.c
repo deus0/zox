@@ -10,11 +10,14 @@ void limbs_body_begin(ecs* world, entity owner, entity model) {
 }
 
 void limbs_body_end(ecs* world, entity owner) {
-    zox_delete(zox_get_link(world, owner, SkeletonLink));
-    zox_unlink_all(world, owner, SkeletonLink);
+    if (zox_has(owner, GenerateLimbBones)) {     // its model was still growing, no skeleton yet
+        zox_remove(owner, GenerateLimbBones);
+    } else {
+        zox_delete(zox_get_link(world, owner, SkeletonLink));
+        zox_unlink_all(world, owner, SkeletonLink);
+    }
     zox_unlink_all(world, owner, VoxLink);
     zox_remove(owner, SkeletonOwner);
-    zox_remove(owner, GenerateLimbBones);
 }
 
 // one by itself

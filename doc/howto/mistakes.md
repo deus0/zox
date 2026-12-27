@@ -1,5 +1,14 @@
 # Mistakes to avoid
 
+## A body ended before it was whole, 2026-12-27
+
+A tree up close is drawn on a skeleton, spawned once its own model is grown, some frames after it's begun. Its end deleted the skeleton it
+took for granted: walked away from in those frames, the game stopped. Its tests waited for the skeleton each time before going away, so
+only a slower machine in CI, walking on sooner, found it.
+
+- What's begun and made over frames has an end that works at any of them: the tag of the work still to do says which (`GenerateLimbBones`)
+- Its micro test ends it both ways on bare entities, one made and one not yet (tst limbs_body)
+
 ## A picture tool made as a test, guarding a design choice, 2026-12-27
 
 Pictures were wanted of zeland with and without its effects, from the same places. It was written as a test, and as a test needs
