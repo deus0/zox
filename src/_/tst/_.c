@@ -603,6 +603,7 @@ static void process_launch_tst(iter* it) {
 #include "arg_numbers.c"
 #include "generate.c"
 #include "thread_spans.c"
+#include "empty_tables.c"
 #endif
 
 
@@ -629,6 +630,7 @@ void initialize_tst(ecs* world) {
     zox_tst_add("persistent_identity_scaling", zox_tst_identity_ready, zox_tst_identity_scaling, 30);
     zox_tst_add("thread_spans", zox_tst_assume_ready, zox_tst_thread_spans_check, 5);
     zox_tst_add("generate_uncounted", zox_tst_generate_uncounted_ready, zox_tst_generate_uncounted_check, 30);
+    zox_tst_add("empty_tables", zox_tst_empty_tables_ready, zox_tst_empty_tables_check, 30);
     zox_tst_set_exits("exit_engine");
 #endif
     zox_system_immediate(

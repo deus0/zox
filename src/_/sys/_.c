@@ -1,3 +1,4 @@
+#include "empty_tables.c"
 #include "initialize.c"
 #include "update.c"
 #include "node.c"
@@ -60,4 +61,6 @@ void zox_systems_core(ecs* world) {
         zoxp_remove,
         [none] core.Exit,
     );
+    zox_system_immediate(empty_tables_system, zoxp_writable, 0);
+    zox_disable(zox_id(empty_tables_system));
 }

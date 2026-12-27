@@ -269,6 +269,10 @@ static byte zox_tst_pipeline_syncs_ready(ecs* world) {
         audio_enabled = 1;
         sound = spawn_sound_generated(world, prefab_sound_generated, instrument_piano, 220, 2, 0.1f);
     }
+    if (!zox_is_disabled(zox_id(empty_tables_system))) {
+        zox_tst_waiting = "the load's empty tables to go";     // its merge goes with it
+        return 0;
+    }
     zox_tst_waiting = "a sound to play";
     // the frame after, the pipeline has its systems
     return zox_valid(sound) && zox_has(sound, SoundPlaying) && ++frames > 2;

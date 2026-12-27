@@ -75,6 +75,7 @@ zoxc_byte(Height);
 zoxc_float2(Size2);
 zoxc_float3(Size3);
 zoxc_int2(PixelSize);
+zoxc_int2(EmptyTablesWalk);     // the table it goes on from, and walks done (empty_tables_system)
 // Arrays
 #define zox_load_none 0
 #define zox_load_begin 1
@@ -169,6 +170,7 @@ void zox_components_core(ecs* world) {
     zoxd_float2(Size2);
     zoxd_float3(Size3);
     zoxd_int2(PixelSize);
+    zoxd_int2(EmptyTablesWalk);
     // Arrays
     // Triggers
     zoxd_state(TriggerActionA);

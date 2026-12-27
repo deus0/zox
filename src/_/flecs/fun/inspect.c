@@ -53,3 +53,14 @@ static inline int zox_get_tables_count(ecs* world) {
     const ecs_world_info_t* info = ecs_get_world_info(world);
     return info ? info->table_count : 0;
 }
+
+// deletes the world's tables that are empty two walks in a row, from one of them on for some seconds
+//  - gives back the table to go on from, 0 once a walk is done
+int zox_tables_delete_empty(ecs* world, int from, double seconds) {
+    return ecs_delete_empty_tables(world, &(ecs_delete_empty_tables_desc_t) {
+        .delete_generation = 1,
+        .offset = from,
+        .stop_at_end = true,
+        .time_budget_seconds = seconds
+    });
+}

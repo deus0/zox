@@ -13,4 +13,5 @@ void zox_systems_games(ecs* world) {
         [none] games.Game
     );
     zox_on_add(game_state_realm_clock, [in] games.GameState, [none] games.Game, [none] core.Dirty);
+    zox_on_add(game_state_empty_tables, [in] games.GameState, [none] games.Game, [none] core.Dirty);
 }
