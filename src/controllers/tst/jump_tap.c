@@ -1,4 +1,4 @@
-// tst: jump_tap, the jump key held or tapped, a player jumps (controllers3/sys/jump.c, characters/jump/sys/jump_state.c)
+// tst: jump_tap, the jump key held or tapped, a player jumps (controllers3/sys/jump.c, characters/jump)
 //  - on the test level, space down on its keyboard:
 //  - held, at 240 frames a second: it leaves the ground (its crouch began again and again)
 //  - a frame's tap standing, and another falling, a moment before it lands: it jumps, and again (the tap it couldn't jump
@@ -50,7 +50,7 @@ byte zox_tst_jump_tap_ready(ecs* world) {
             auto_jump = 0;
             zox_tst_jt_ground = zox_getv(character, Position3D).y;
             held = t > 1 && t < 1.1;     // the keyboard's mode, its first press
-            next = t > 3 && zox_getv(character, CanJump);
+            next = t > 3 && get_character_can_jump(world, character);
             break;
         case zox_tst_jt_hold:
             zox_tst_waiting = "a held key's jump";
@@ -65,7 +65,7 @@ byte zox_tst_jump_tap_ready(ecs* world) {
         case zox_tst_jt_land:
         case zox_tst_jt_land2:
             zox_tst_waiting = "it to land";
-            next = t > 1 && zox_getv(character, CanJump);
+            next = t > 1 && get_character_can_jump(world, character);
             held = next;                 // tapped, for the stage after
             break;
         case zox_tst_jt_tap:

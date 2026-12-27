@@ -145,12 +145,12 @@ static void zox_tst_cw_record(ecs* world, entity character, entity skeleton, ent
     const double real = zox_tst_cw_was_clock ? zox_current_time - zox_tst_cw_was_clock : 0;
     zox_tst_cw_was_clock = zox_current_time;
     if (zox_tst_cw_file) {
-        fprintf(zox_tst_cw_file, "%i,%i,%.4f,%s,%.2f,%.2f,%.2f,%.2f,%i,%.4f,%.4f,%.4f,%.5f,%.5f,%.5f,%.5f,%.4f,%.4f,%.4f,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%.3f,%.3f,%.3f,%i,%i,%i,%i,%i,%.4f,%.4f,%.4f,%.4f\n",
+        fprintf(zox_tst_cw_file, "%i,%i,%.4f,%s,%.2f,%.2f,%.2f,%.2f,%i,%.4f,%.4f,%.4f,%.5f,%.5f,%.5f,%.5f,%.4f,%.4f,%.4f,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%.3f,%.3f,%.3f,%i,%.3f,%i,%i,%.4f,%.4f,%.4f,%.4f\n",
             view, zox_tst_cw_frame, zox_delta_time, zox_tst_cw_names[doing], zox_tst_pad_stick.x, zox_tst_pad_stick.y,
             zox_tst_pad_look.x, zox_tst_pad_look.y, zox_tst_cw_act == zox_tst_cw_act_run, eye.x, eye.y, eye.z, turn.x, turn.y, turn.z, turn.w,
             body.x, body.y, body.z, facing.x, facing.y, facing.z, facing.w, off.x, off.y, off.z,
             view ? 0 : zox_tst_cw_angle(quaternion_identity, swayed), speed, velocity.y, zox_getv(skeleton, SwingPhase),
-            zox_getv(character, Grounded), zox_getv(character, JumpState), zox_getv(character, CanJump), zox_getv(character, LandState), zox_tst_pad_held[zox_btn_a],
+            zox_getv(character, Grounded), zox_has(character, Jump) ? zox_getv(character, Jump) : 0, get_character_can_jump(world, character), zox_tst_pad_held[zox_btn_a],
             zox_getv(character, Omega3D).x, zox_getv(character, Omega3D).y, zox_getv(character, Omega3D).z, real);
     }
     zox_tst_cw_stats* s = &zox_tst_cw_all[doing];
@@ -216,7 +216,7 @@ byte zox_tst_camera_walk_ready(ecs* world) {
         zox_tst_cw_file = fopen(zox_tst_path("walk.csv"), "w");
         if (zox_tst_cw_file) {
             fprintf(zox_tst_cw_file, "view,frame,dt,doing,stick_x,stick_y,look_x,look_y,run,eye_x,eye_y,eye_z,turn_x,turn_y,turn_z,turn_w,body_x,body_y,body_z,"
-                "facing_x,facing_y,facing_z,facing_w,off_x,off_y,off_z,sway,speed,speed_y,phase,ground,jump,can,land,a,ox,oy,oz,real\n");
+                "facing_x,facing_y,facing_z,facing_w,off_x,off_y,off_z,sway,speed,speed_y,phase,ground,jump,can,a,ox,oy,oz,real\n");
         }
         zox_tst_cw_stage = 1;
         zox_tst_cw_time = zox_current_time;

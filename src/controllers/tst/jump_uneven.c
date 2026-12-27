@@ -26,9 +26,9 @@ byte zox_tst_jump_uneven_ready(ecs* world) {
     zox_delta_time_override = hitch ? 1 / 20.0 : 1 / 60.0;
     zox_delta_time_override_count = 2;
     if (!jumping) {
-        if (zox_current_time - zox_tst_ju_time > 1.5 && zox_getv(character, CanJump)) {
+        if (zox_current_time - zox_tst_ju_time > 1.5 && get_character_can_jump(world, character)) {
             zox_tst_ju_ground = zox_getv(character, Position3D).y;
-            zox_setv(character, JumpState, jump_state_trigger);
+            zox_add(character, TriggerJump);
             zox_tst_ju_frames = 1;
         }
         return 0;
@@ -36,7 +36,7 @@ byte zox_tst_jump_uneven_ready(ecs* world) {
     zox_tst_ju_frames++;
     float* top = &zox_tst_ju_tops[zox_tst_ju_jump];
     *top = fmaxf(*top, zox_getv(character, Position3D).y - zox_tst_ju_ground);
-    if (zox_tst_ju_frames > 40 && zox_getv(character, CanJump)) {
+    if (zox_tst_ju_frames > 40 && get_character_can_jump(world, character)) {
         zox_tst_ju_frames = zox_tst_ju_time = 0;
         zox_tst_ju_jump++;
     }

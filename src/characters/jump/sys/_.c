@@ -1,14 +1,8 @@
 #include "swim.c"
-#include "jump_state.c"
+#include "land.c"
 #include "force.c"
 #include "force2.c"
-#include "jump_begin.c"
-#include "jump_sound.c"
-#include "land_sound.c"
-#include "land_rumble.c"
 #include "footsteps.c"
-// zox_increment_system_with_reset(JumpState, zox_dirty_end);
-// zox_increment_system_with_reset(LandState, zox_dirty_end);
 
 void zox_systems_jump(ecs* world) {
     // main thread, in the spawn phase with the other spawners: it spawns sounds (no workers, no extra merges)
@@ -22,24 +16,16 @@ void zox_systems_jump(ecs* world) {
         [out] jumps.FootstepDistance,
         [none] jumps.Footsteps
     );
-    // zoxd_system_increment(JumpState);
-    // zoxd_system_increment(LandState);
-    // jump
-    // move these to Jump module? under Characters
     zox_system(
-        jump_system,
+        jump_land_system,
         zoxp_update,
         [in] physics.Grounded,
-        [out] jumps.JumpState,
-        [out] jumps.CanJump,
-        [out] jumps.LandState,
-        [out] jumps.Jump,
-     );
-    // in water, after the forces: it floats, drags, strokes up (its forces land next frame)
+        [out] jumps.Jump
+    );
+    // in water, after the forces: it floats and drags (its forces land next frame)
     zox_system(
         swim_system,
         zoxp_physics,
-        [in] jumps.JumpState,
         [in] physics3.Velocity3D,
         [in] physics3.Gravity3D,
         [out] physics3.Acceleration3D,
@@ -51,7 +37,6 @@ void zox_systems_jump(ecs* world) {
     zox_system(
         jump_force_system,
         zoxp_update,
-        // [in] physics3.Velocity3D,
         [out] physics3.Acceleration3D,
         [out] jumps.Jump,
         [in] ?physics3.Gravity3D,
@@ -66,43 +51,4 @@ void zox_systems_jump(ecs* world) {
         [out] jumps.Jump,
         [none] !physics.DisableMovement
     );
-    zox_system_1(
-        jump_sound_system,
-        zoxp_spawn,
-        [in] jumps.JumpState,
-        [none] !jumps.SilentJumper
-    );
-    zox_system_1(
-        land_sound_system,
-        zoxp_spawn,
-        [in] jumps.LandState,
-        [none] !jumps.SilentJumper
-    );
-    zox_system(
-        land_rumble_system,
-        zoxp_update,
-        [in] jumps.LandState,
-        [none] players.PlayerCharacter,
-    );
-    /*zox_system(
-        can_jump_system,
-        zoxp_update,
-        [in] physics.Grounded,
-        [in] jumps.JumpState,
-        [out] jumps.CanJump,
-        [out] jumps.LandState
-     );
-    zox_system(
-        jump_begin_system,
-        zoxp_update,
-        [in] jumps.JumpState,
-        [out] jumps.Jump
-    );*/
-    /*zox_system(
-        jump3_vel_system,
-        zoxp_physics + 1,
-        [out] physics3.Velocity3D,
-        [out] jumps.Jump,
-        [none] !physics.DisableMovement
-    );*/
 }

@@ -15,7 +15,7 @@ the same rules. Before, they shared nothing:
 On the character, generic (core or controllers), one value each:
 - `MoveDirection` (float3): where it wants to go, world space, flat against its up, length 0 to 1 (a half pushed
   stick walks slower). Zero stands still.
-- `Running` (non fragmenting tag): runs while it's on. Crouching keeps `CrouchState`, jumping `JumpState` as now.
+- `Running` (non fragmenting tag): runs while it's on. Crouching keeps `CrouchState`, jumping `TriggerJump`.
 
 Who writes it, nothing else:
 - `player3_move_input_system`: the player's devices (keyboard, stick) through the camera (first person: the

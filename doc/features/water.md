@@ -99,8 +99,8 @@ How water works now: the block, how it's drawn, the sea and lakes, swimming, the
   body's `InsideBlock` (its lower body, inside.c) goes into or out of water.
 - `swim_system` (src/characters/jump/sys/swim.c), in water: holds up 85% of its gravity (it sinks slowly, about 0.4m
   a second) and drags its velocity (3 a second: a fall into water slows softly); a jump is a stroke up
-  (`jump_state_swim`, 12m/s/s, about 3.5m a second at most), held it swims up to the surface and bobs there.
-- `jump_system`: in water it can always "jump" (swim); grounded on the bottom it jumps as on land; at the surface
+  (`swim_stroke`, 12m/s/s, about 3.5m a second at most), held it swims up to the surface and bobs there.
+- `jump_event` ([jumping](../modules/characters.md#jumping)): in water it can always "jump" (swim); grounded on the bottom it jumps as on land; at the surface
   with a solid block beside the air over it (`swim_at_shore`) it jumps out, onto the shore.
 - Walking in water is half speed (`swim_speed`, character3_move_system and the XR direct move).
 

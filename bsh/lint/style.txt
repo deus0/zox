@@ -148,7 +148,6 @@ globals src/characters/characters2/_.c 2
 globals src/characters/characters3/_.c 3
 globals src/characters/characters3/pre/_.c 2
 globals src/characters/jump/sys/force.c 1
-globals src/characters/jump/sys/jump_state.c 2
 globals src/chunks/_.c 1
 globals src/chunks/chunks3/dat/_.c 1
 globals src/chunks/chunks3/net/_.c 1
@@ -678,7 +677,7 @@ reach src/cameras/sys/viewport_resize_system.c 1
 reach src/caves/sys/chunks.c 1
 reach src/characters/jump/sys/footsteps.c 2
 reach src/characters/jump/sys/force2.c 1
-reach src/characters/jump/sys/jump_state.c 1
+reach src/characters/jump/eve/jump.c 1
 reach src/chunks/chunks3/io/sys/block_table.c 1
 reach src/chunks/chunks3/io/sys/save.c 1
 reach src/chunks/chunks3/net/_.c 10
@@ -695,7 +694,7 @@ reach src/controllers/controllers3/eve/dialogue_closed.c 2
 reach src/controllers/controllers3/game/character_spawner.c 1
 reach src/controllers/controllers3/game/town_placer.c 16
 reach src/controllers/controllers3/sys/actions.c 2
-reach src/controllers/controllers3/sys/auto_jump.c 4
+reach src/controllers/controllers3/sys/auto_jump.c 2
 reach src/controllers/controllers3/sys/dialogue_begin.c 4
 reach src/controllers/controllers3/sys/dialogue_exit.c 1
 reach src/controllers/controllers3/sys/dialogue_face.c 6
@@ -703,7 +702,6 @@ reach src/controllers/controllers3/sys/dialogue_player.c 2
 reach src/controllers/controllers3/sys/flying.c 3
 reach src/controllers/controllers3/sys/freeroam.c 3
 reach src/controllers/controllers3/sys/head_camera.c 7
-reach src/controllers/controllers3/sys/jump.c 3
 reach src/controllers/controllers3/sys/movement.c 13
 reach src/controllers/controllers3/sys/orbit.c 12
 reach src/controllers/controllers3/sys/raycaster.c 7

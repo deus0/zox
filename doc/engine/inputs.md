@@ -15,7 +15,7 @@ The modules' rules (navigators, touch, the 3D pointer): [modules/inputs.md](../m
   `xr_controllers_system` from the runtime (a headset's or the simulator's). The simulator maps keys to those buttons.
 - **Actions** ([below](#the-action-layer)): what an input means, filled from bindings. A few readers use them; the
   others walk their player's devices and zevices and match keys and buttons themselves, each with its own copy of the
-  two loops. The character's `TriggerActionA/B/E` (core) and `JumpState` are set by the readers.
+  two loops. The character's `TriggerActionA/B/E` (core) and `TriggerJump` are set by the readers.
 
 ## Actions and their readers
 
@@ -28,7 +28,7 @@ match the raw zevices for it; "action" beside one that reads its action instead.
 | look | mouse delta (locked) | right stick | right swipe or joystick | `player3_rotate_system`, `orbit_camera_system`, `free_camera_rotate_system` (no stick), XR roam |
 | run | left shift | X held (2D: LB or RB) | none | `player3d_move_system`, `controller2_move_system`; shift speeds the free camera |
 | crouch | left control held | L3 toggles (not XR: no such zevice, the body crouches) | none | `player3d_move_system` |
-| jump, swim | space | A held | jump button | `player3d_jump_system` (action; a tap kept on it, `jump_pressed_event`); the button sets `JumpState` itself (`button_event_jump`) |
+| jump, swim | space | A held | jump button | `player3d_jump_system` (action; a tap kept on it, `jump_pressed_event`); the button adds `TriggerJump` itself (`button_event_jump`), the character answers both |
 | fly up, down | E, Q (fly mode) | none | none | `player_fly_system` (action); Q E also move the free camera |
 | primary (`TriggerActionA`) | left button held | RT held, XR's right trigger | attack button | `player3d_trigger_system` (first and third person); `button_event_attack` |
 | use, talk (`TriggerActionB`) | right button pressed | LT pressed, XR's left trigger (its own ray) | speak button | `player3d_trigger_system`, `xr_hand_left_uses`; `button_event_speak` |
@@ -68,9 +68,7 @@ the control pipe's reports (`debug/ins/control.c`).
    keyboard branch, `Disabled` checks, `Finger` skips and terminal check (`player_terminal_open` in 4 places). A
    binding lives in the system that reads it, so rebinding, a new device or a fix is one edit per system. Six read
    their actions.
-2. **Readers disagree on the same intent.** Jump: `player3d_jump_system` checks water and `DisableMovement`, the touch
-   button only `CanJump`.
-   Run: X in 3D, LB or RB in 2D (LB RB step actions in 3D). Gamepad B backs out on release in `cancel_menu_system`,
+2. **Readers disagree on the same intent.** Run: X in 3D, LB or RB in 2D (LB RB step actions in 3D). Gamepad B backs out on release in `cancel_menu_system`,
    on press in `navigator_back`, which then has to repeat `cancel_menu_system`'s lookup
    (`navigator_selection_closes`) to stay out of its way.
 3. **One input, two meanings at once.** The wheel in third person (mouse locked) zooms the orbit camera and steps the
@@ -94,8 +92,8 @@ the control pipe's reports (`debug/ins/control.c`).
    `key_down_toggle_npc_movement` (F7), `key_down_toggle_keyboard_navigation` (TAB), `toggle_inspector_player` (I, O),
    `toggle_sound` (M), `test_spawn_chunk_terrain` (H), `test_key_element_front2D` (O) and others take a keycode from a
    key-down hook list that's gone; nothing calls them. `TriggerActionE` (leave a dialogue) has no binding.
-9. **Touch buttons skip the input.** The jump, attack and speak buttons set the character's state from a click event,
-   not through the readers, so the rules (water, movement locks, the camera mode) differ by device.
+9. **Touch buttons skip the input.** The attack and speak buttons set the character's state from a click event,
+   not through the readers, so the rules (movement locks, the camera mode) differ by device.
 10. **Readers disagree on which devices count** (found 2026-12-23). `qol_shortcuts_system`, `player_terminal_system` and
    the `KeyDown` observers read a `Disabled` device too, the others only an enabled one. Only the wheel's action step
    asks for the locked mouse: look and the orbit camera's turn and zoom take an unlocked one's, so with the terminal

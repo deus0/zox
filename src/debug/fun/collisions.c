@@ -11,7 +11,6 @@ uint debug_label_collisions(ecs *world, entity player, char *buffer, uint size, 
     float3 position = zox_getv(character, Position3D);
     float3 lastun3 = zox_getv(character, LastUnstuck3);
     byte collision = zox_getv(character, Collision);
-    // byte can_jump = zox_getv(character, CanJump);
     const byte can_jump = get_character_can_jump(world, character);
     byte grounded = zox_getv(character, Grounded);
     index += snprintf(buffer + index, size - index, " - collision [%i]\n", collision);

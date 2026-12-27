@@ -52,7 +52,7 @@ exact files, what to add, a test with the values it must see, and when it's done
   `real_position_to_block_position(position, zox_getv(terrain, BlockScale))`.
 - **Physics** (src/physics/physics3): `Velocity3D`, `Acceleration3D` and `Gravity3D` are float3 components.
   `gravity3_system` adds `Gravity3D` to `Acceleration3D` each frame. Characters have `Grounded` (byte) and
-  `CanJump`, `JumpState` (src/characters/jump). `zox_delta_time` is the frame's seconds.
+  jump by `TriggerJump` ([jumping](../modules/characters.md#jumping)). `zox_delta_time` is the frame's seconds.
 - **Particles:** `spawn_particle3D_emitter_at(world, position, emit_rate, bounds, color)`
   (src/particles/particles3/pre/emitter.c), then `zox_setv(emitter, DestroyInTime, seconds)` to end it. See
   `terrain_callback_inside_block` in src/terrains/voxel/collisions/eve/inside_block.c for one in use.
@@ -150,13 +150,13 @@ src/terrains/voxel/collisions/sys/_.c after `inside_block_system`.
    - `float zox_water_drag = 3.0f;` (how fast speed fades in water, per second)
    - `float zox_water_swim_up = 4.0f;` (the up speed a jump gives in water)
 2. Write `water_physics_system`, reading `[in] blocks.InsideBlock`, `[in] physics3.Gravity3D`,
-   `[out] physics3.Velocity3D`, `[out] physics3.Acceleration3D`, `[out] jumps.CanJump`. Register it with
+   `[out] physics3.Velocity3D`, `[out] physics3.Acceleration3D`. Register it with
    `zox_system_1(water_physics_system, zoxp_physics, ...)` (`zoxp_physics` so it runs with the physics).
 3. For each entity whose `InsideBlock` is the water index:
    - take back most of gravity: `acceleration->value = float3_add(acceleration->value, float3_scale(gravity->value, zox_water_gravity_scale - 1));`
    - slow it down, the same at any frame rate: `const float keep = expf(-zox_water_drag * zox_delta_time);` then
      `velocity->value = float3_scale(velocity->value, keep);`
-   - let it jump again in water: `can_jump->value = 1;` (the jump system then lets space push it up)
+   - it can always jump in water (`get_character_can_jump`)
 4. Make a jump in water push up gently, not a full jump: in src/characters/jump/sys/force.c, where the jump force is
    added, if the character's `InsideBlock` is water, use `zox_water_swim_up` instead of `zox_jump_power`. Look at
    the file first: copy how it reads the character's components.
@@ -165,7 +165,7 @@ src/terrains/voxel/collisions/sys/_.c after `inside_block_system`.
 - Build the pool (3 deep). Put the character at the water's top, velocity 0.
 - Sinking: record its y now and after 1 second. Check it went down by less than half of what it would fall in air
   (fall in air for 1 second: 0.5 times gravity's y times 1 squared; read `Gravity3D`).
-- Swimming: set `JumpState` to `jump_state_trigger` on the character 3 times, a second apart (as the jump system
+- Swimming: add `TriggerJump` to the character 3 times, a second apart (as the jump system
   does on a key press). Check its y is higher than before the first, and that it never went past 3 blocks over the
   surface.
 - Speed: give it `Velocity3D` of 5 along x; after 1 second check its x speed is under 1 (drag).

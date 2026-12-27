@@ -28,8 +28,4 @@ entity spawn_character2(
 void set_character2_jumper(ecs* world, entity e, float gravity) {
     zox_remove(e, Frictioned);
     zox_setv(e, Gravity2D, ((float2) { 0, -gravity }));
-    zox_setv(e, JumpState, jump_state_none);
-    zox_setv(e, CanJump, 0);
-    zox_setv(e, LandState, land_state_none);
-    zox_setv(e, Jump, 0);
 }

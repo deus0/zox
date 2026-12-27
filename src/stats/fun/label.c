@@ -110,7 +110,7 @@ int debug_can_jump(ecs *world, entity character, char buffer[], int buffer_size,
         return buffer_index;
     }
     byte can_jump = zox_getv(character, Grounded);
-    int is_jump = (int) 1000.0 * zox_getv(character, Jump);
+    int is_jump = zox_has(character, Jump) ? (int) (1000.0 * zox_getv(character, Jump)) : 0;
     // buffer_index += snprintf(buffer + buffer_index, buffer_size - buffer_index, " grounded [%i] movement_disabled [%i]", can_jump, movement_disabled);
     buffer_index += snprintf(buffer + buffer_index, buffer_size - buffer_index, " grounded [%i] jump [%i ms]", can_jump, is_jump);
     return buffer_index;

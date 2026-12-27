@@ -47,6 +47,20 @@ character (characters)          gameplay, transform, LOD state, VoxLink, Rendere
 - XR uses it as the player's ghost body while theirs lies (xr/fun/body.c `xr_ghost_body`, tst xr_play_dead); a ghost
   monster is the same kind with `Monster` added.
 
+### Jumping
+
+One way for every character, 3D or 2D ([jump](../../src/characters/jump/_.c)). It needs `Grounded` and a gravity, no component of its own.
+
+- **Ask**: `zox_add(character, TriggerJump)`, by a player, an npc, a touch button or a script. `jump_event` answers it and takes it off, whether
+  it jumps or not. `get_character_can_jump` says if it would.
+- **Its clock** is `Jump`, there from its first jump: seconds left of its crouch and push, 0 in the air, below 0 since it landed. The
+  forces run it down (`jump_force_system`, `jump2_force_system`), then `jump_land_system`.
+- **Events**: `Jumped` and `Landed`. The sounds and the gamepad's rumble are their observers. Another module adds its own.
+- **After a landing** a 2D character waits `zox_jump_land_time2` seconds before its next jump, a 3D one jumps at once.
+- In water an ask is a stroke up ([swimming](../features/water.md#swimming)).
+
+Tests: `jump_asked`, `jump_landed`, `jump_strokes` (bare characters at 240, 60 and 10 frames a second), `jump_uneven`, `jump_press`, `jump_tap`.
+
 ---
 
 ## Where Things Live

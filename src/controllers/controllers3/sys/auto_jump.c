@@ -18,15 +18,15 @@ void player_auto_jump_system(iter* it) {
             continue;
         }
         const entity character = zox_get_link(world, e, CharacterLink);
-        if (!zox_valid(character) || !zox_has(character, Character3) || zox_has(character, DisableMovement) ||
-            !zox_getv(character, CanJump) || zox_getv(character, Grounded) != ground_state_grounded || zox_has(character, InWater)) {
+        if (!zox_valid(character) || !zox_has(character, Character3) || !get_character_can_jump(world, character) ||
+            zox_getv(character, Grounded) != ground_state_grounded || zox_has(character, InWater)) {
             continue;
         }
         // along the ground, under its gravity (any way: a gravity cube's flip)
         const float3 velocity = physics3_flatten(zox_getv(character, Velocity3D), character_up(world, character));
         const float speed = float3_length(velocity);
         if (speed > auto_jump_min_speed && step_ahead(world, character, float3_scale(velocity, 1 / speed))) {
-            zox_setv(character, JumpState, jump_state_trigger);
+            zox_add(character, TriggerJump);
         }
     }
     zox_sys_on_end();

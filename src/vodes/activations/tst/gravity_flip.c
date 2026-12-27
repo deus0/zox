@@ -82,7 +82,7 @@ byte zox_tst_gravity_flip_ready(ecs* world) {
         zox_tst_gflip_grounded = zox_getv(e, Grounded) == ground_state_grounded;
         zox_tst_gflip_jump_y = p.y + half;      // its feet on the ceiling
         zox_tst_gflip_lowest = p.y;
-        zox_setv(e, JumpState, jump_state_trigger);
+        zox_add(e, TriggerJump);
         zox_tst_gflip_stage = 4;
         zox_tst_gflip_time = zox_current_time;
         zox_tst_gflip_jump_elapsed = 0;

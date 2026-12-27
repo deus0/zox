@@ -2,7 +2,7 @@
 //  - a character (character.c) dropped into a pool in an air chunk (air_chunk.c, no game, no player): water x z 4..11,
 //    y 3..10, a brick floor (y 2) and walls (x z 12, y 2..11); land as the shore at x 0..3 up to y 11 (one over the water)
 //  - it falls in: InWater, then it sinks slower than 1m a second (the water holds it up, drags it)
-//  - jump held (JumpState triggered whenever CanJump, as the player's controls do): it rises to the surface, not far over
+//  - jump held (TriggerJump whenever it can, as the player's controls do): it rises to the surface, not far over
 //    it (its highest once it rose and turned back down, a 5s cap)
 //  - then by the shore, walking at it with jump held: it climbs out, standing on the shore, out of the water (until
 //    then, a 4s cap)
@@ -32,8 +32,8 @@ static inline byte zox_tst_swim_at(int x, int y, int z) {
 
 // holding jump: a trigger whenever it can (player3d_jump_system)
 static inline void zox_tst_swim_hold_jump(ecs* world, entity e) {
-    if (zox_getv(e, CanJump)) {
-        zox_setv(e, JumpState, jump_state_trigger);
+    if (get_character_can_jump(world, e)) {
+        zox_add(e, TriggerJump);
     }
 }
 

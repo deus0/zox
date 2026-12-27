@@ -160,17 +160,16 @@ static void zox_tst_ib_check_move(ecs* world, entity character) {
 }
 
 static byte zox_tst_ib_jumped(ecs* world, entity character) {
-    const byte jumped = zox_getv(character, JumpState) == jump_state_trigger;
-    zox_setm(character, JumpState, 0);
+    const byte jumped = zox_has(character, Jump) && zox_getv(character, Jump) > 0;
+    zox_remove(character, Jump);
     zox_remove(get_input_action(world, dbg_player, zox_id(ActionJump)), JumpPressed);    // a press is kept a moment, not into the next check
     return jumped;
 }
 
 static void zox_tst_ib_check_jump(ecs* world, entity character) {
     const entity reader = zox_id(player3d_jump_system);
-    const byte can_jump = zox_getv(character, CanJump);
-    zox_setm(character, JumpState, 0);
-    zox_setm(character, CanJump, 1);
+    const byte grounded = zox_getv(character, Grounded);
+    zox_setm(character, Grounded, ground_state_grounded);
     zox_tst_ib_run(world, reader);
     zox_tst_check(!zox_tst_ib_jumped(world, character), "it jumped with nothing held");
     zox_tst_ib_key(world, zox_key_space, reader);
@@ -185,10 +184,10 @@ static void zox_tst_ib_check_jump(ecs* world, entity character) {
     zox_tst_ib_run(world, reader);
     zox_setm(space, ZeviceButton, 0);
     zox_tst_check(zox_tst_ib_jumped(world, character), "space held didn't jump");
-    zox_setm(character, CanJump, 0);
+    zox_setm(character, Grounded, ground_state_air);
     zox_tst_ib_key(world, zox_key_space, reader);
     zox_tst_check(!zox_tst_ib_jumped(world, character), "space jumped in the air");
-    zox_setm(character, CanJump, can_jump);
+    zox_setm(character, Grounded, grounded);
 }
 
 static void zox_tst_ib_check_fly(ecs* world, entity character) {
@@ -393,9 +392,8 @@ static void zox_tst_ib_check_dialogue(ecs* world, entity character) {
 // the terminal open: its keys are its own, a gamepad's still play
 static void zox_tst_ib_check_terminal(ecs* world, entity character) {
     const entity canvas = zox_get_link(world, dbg_player, CanvasLink);
-    const byte can_jump = zox_getv(character, CanJump);
-    zox_setm(character, JumpState, 0);
-    zox_setm(character, CanJump, 1);
+    const byte grounded = zox_getv(character, Grounded);
+    zox_setm(character, Grounded, ground_state_grounded);
     zox_tst_ib_key(world, zox_key_back_quote, zox_id(player_terminal_system));
     zox_tst_check(zox_valid(zox_get_child_by_id(world, canvas, zox_id(MenuTerminal))), "backquote didn't open the terminal");
     zox_tst_ib_key(world, zox_key_space, zox_id(player3d_jump_system));
@@ -412,7 +410,7 @@ static void zox_tst_ib_check_terminal(ecs* world, entity character) {
     zox_tst_ib_run(world, zox_id(player_terminal_system));      // the frame after
     zox_tst_ib_key(world, zox_key_space, zox_id(player3d_jump_system));
     zox_tst_check(zox_tst_ib_jumped(world, character), "space didn't jump, the terminal closed");
-    zox_setm(character, CanJump, can_jump);
+    zox_setm(character, Grounded, grounded);
 }
 
 // a 2D game's player: its character alone, the player's for this

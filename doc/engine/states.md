@@ -175,14 +175,15 @@ Entities with 20 components:
 - Pairs: `Skeleton`, `ListPosition`, `LayoutSize` (readers are bulk work: layouts, meshes, characters streaming)
 - Core `Dirty` / `Update` also: grids (grid_system on Update; as an observer it laid icons out before their sizes
   settled, tst navigator_inventory)
-- Non fragmenting with observers also: `InsideBlockDirty` (water splash, block step sounds, a cleanup)
+- Non fragmenting with observers also: `InsideBlockDirty` (water splash, block step sounds, a cleanup); `TriggerJump`, `Jumped` and `Landed`
+  ([jumping](../modules/characters.md#jumping))
 - A pair, `zoxc_dirty`, on chunks (2026-12-22): `LightOctree` (light changed: colours, block voxes and node merging read
   Update; busy while either is there, `is_chunk_lights_busy`) and `NpcSpawnZone` (npcs spawn once both are gone)
 - Bytes kept:
   - machines: `PlayerStateDirty`, `GameStateDirty`, `GenerateCharacter`, `PickedUp`
   - action timers: `ActivateBegin`, `WarmupState`, `Activate`, `CooldownState`, `TriggerActionA/B/E`,
     `ActiveActionDirty`
-- Gone: `ItemDirty`, `Bounds3Dirty` (and `bounds3_enable_system`), `SettingDirty`, `RenderDistanceDirty` and `RenderDepthDirty` (2026-12-22: a
+- Gone: `JumpState`, `LandState` and `CanJump` (2026-12-28: an ask, two events and one clock in seconds), `ItemDirty`, `Bounds3Dirty` (and `bounds3_enable_system`), `SettingDirty`, `RenderDistanceDirty` and `RenderDepthDirty` (2026-12-22: a
   set of `RenderDistance` or `RenderDepth` is the event, each module's observer adds its work tag to those with work,
   patterns/events.md)
 
@@ -233,4 +234,3 @@ waits, so they show nothing got slower; the event costs themselves are in flecs_
 
   perf_fly varies 19 to 27ms run to run (its world, streaming), the same range after: no cost. lint_systems stays
   566 (it skips systems made by macros, as the pairs' removers).
-

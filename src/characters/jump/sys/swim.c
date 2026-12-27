@@ -1,6 +1,6 @@
 // swimming, while InWater (src/terrains/voxel/collisions/eve/water_splash.c, its lower body in water)
 //  - water holds it up against most of its gravity (it sinks slowly) and drags its velocity (it slows, falls in softly)
-//  - a jump in water is a stroke up (jump_state_swim, or the trigger itself: the player's jump runs after jump_system)
+//  - a jump asked for in water is a stroke up (swim_stroke, eve/jump.c)
 //  - walking is slower (character3_top_speed: swim_speed)
 //  - at the surface beside a shore, jump jumps out (swim_at_shore)
 #define swim_buoyancy 0.85f     // of its gravity held up
@@ -35,23 +35,24 @@ static inline byte swim_at_shore(ecs* world, entity e) {
     return 0;
 }
 
+// a stroke up, its up: a frame of it
+static inline void swim_stroke(ecs* world, entity e) {
+    const float3 up = physics3_up(zox_has(e, Gravity3D) ? zox_getv(e, Gravity3D) : float3_zero);
+    float3_add_float3_p(&zox_getm(e, Acceleration3D)->value, float3_scale(up, swim_power));
+}
+
 void swim_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_begin();
-    zox_sys_in(JumpState);
     zox_sys_in(Velocity3D);
     zox_sys_in(Gravity3D);
     zox_sys_out(Acceleration3D);
     for (int i = 0; i < it->count; i++) {
-        zox_sys_i(JumpState, jump);
         zox_sys_i(Velocity3D, velocity);
         zox_sys_i(Gravity3D, gravity);
         zox_sys_o(Acceleration3D, acceleration);
         float3 force = float3_scale(gravity->value, -swim_buoyancy);
         float3_add_float3_p(&force, float3_scale(velocity->value, -swim_drag));
-        if (jump->value == jump_state_trigger || jump->value == jump_state_swim) {
-            float3_add_float3_p(&force, float3_scale(physics3_up(gravity->value), swim_power));   // a stroke up, its up
-        }
         float3_add_float3_p(&acceleration->value, force);
     }
     zox_sys_on_end();

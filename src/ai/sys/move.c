@@ -13,20 +13,16 @@ void npc_move_system(iter* it) {
     zox_sys_in(Position3D);
     zox_sys_in(TargetPosition);
     zox_sys_in(MoveToBuffer);
-    zox_sys_in(CanJump);
     zox_sys_out(MoveDirection);
     zox_sys_out(FaceDirection);
-    zox_sys_out(JumpState);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(Behaviour, behaviour);
         zox_sys_i(Position3D, position);
         zox_sys_i(TargetPosition, target);
         zox_sys_i(MoveToBuffer, buffer);
-        zox_sys_i(CanJump, can_jump);
         zox_sys_o(MoveDirection, move);
         zox_sys_o(FaceDirection, face);
-        zox_sys_o(JumpState, jump);
         const float3 to = physics3_flatten(float3_sub(target->value, position->value), character_up(world, e));
         const float distance = behaviour->value == zox_behaviour_idle ? 0 : float3_length(to);
         const float3 way = distance > npc_turn_min ? float3_scale(to, 1 / distance) : float3_zero;
@@ -38,8 +34,8 @@ void npc_move_system(iter* it) {
         }
         const float length = clampf(distance - buffer->value, 0, 1);
         move->value = float3_scale(way, length * (zox_has(e, Stroll) ? zox_getv(e, Stroll) : 1));
-        if (length && can_jump->value && !jump->value && step_ahead(world, e, way)) {
-            jump->value = zox_dirty_trigger;
+        if (length && get_character_can_jump(world, e) && step_ahead(world, e, way)) {
+            zox_add(e, TriggerJump);
         }
     }
     zox_sys_on_end();

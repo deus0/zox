@@ -102,8 +102,6 @@ void zox_systems_npcs(ecs *world) {
     zox_system(
         random_jump3d_system,
         zoxp_physics,
-        [in] jumps.CanJump,
-        [out] jumps.JumpState,
         [in] ?timing.ClockDelta,
         [none] ai.Jumper
     );
@@ -131,10 +129,8 @@ void zox_systems_npcs(ecs *world) {
         [in] transforms3.Position3D,
         [in] ai.TargetPosition,
         [in] ai.MoveToBuffer,
-        [in] jumps.CanJump,
         [out] characters3.MoveDirection,
         [out] characters3.FaceDirection,
-        [out] jumps.JumpState,
         [none] ai.Npc,
         [none] !physics.DisableMovement,
     );

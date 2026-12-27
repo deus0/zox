@@ -54,11 +54,6 @@ entity spawn_prefab_character3(ecs *world) {
     zox_setv(e, GroundFriction, 1);   // the block under it's grip (ice slides)
     zox_setv(e, Collision, 0);
     zox_setv(e, CollisionDistance, float3_zero);
-    // jump
-    zox_setv(e, CanJump, 0);
-    zox_setv(e, JumpState, 0);
-    zox_setv(e, LandState, 0);
-    zox_setv(e, Jump, 0);
     // Triggers
     zox_setv(e, TriggerActionA, 0);
     // Debug

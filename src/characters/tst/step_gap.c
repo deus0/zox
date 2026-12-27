@@ -5,7 +5,7 @@
 //    (air 2 blocks tall, solid under and over it)
 //  - walked at it along +x at a fixed 60fps, pushed as the player's controls push (a force up to its top speed),
 //    facing it, at the gap's middle (zox_tst_step_gap_off=<blocks> off it)
-//  - once against the step, jump held (JumpState triggered whenever CanJump, as the player's controls do;
+//  - once against the step, jump held (TriggerJump whenever it can, as the player's controls do;
 //    zox_tst_step_gap_run=1 holds it all the way, a running jump)
 //  - it's in: past the wall (x over 9.5), standing on the step (its feet at y 5)
 //  - the bug it caught: pressed against the wall over the step, it fell past the step's top (its feet have 0.03 blocks
@@ -107,13 +107,13 @@ byte zox_tst_step_gap_ready(ecs* world) {
     if (getenv("zox_tst_step_gap_log")) {
         const float3 v = zox_getv(e, Velocity3D);
         zox_log("[tst] step_gap x [%.3f] feet [%.3f] head [%.3f] v [%.2f %.2f] grounded [%i] can jump [%i]", zox_tst_step_gap_x,
-            zox_tst_step_gap_y, zox_tst_step_gap_y + b.y * 2 / scale, v.x, v.y, zox_getv(e, Grounded), zox_getv(e, CanJump));
+            zox_tst_step_gap_y, zox_tst_step_gap_y + b.y * 2 / scale, v.x, v.y, zox_getv(e, Grounded), get_character_can_jump(world, e));
     }
     // up against the step first (stopped by it), then jump held, as a player walks up and jumps
     //  (zox_tst_step_gap_run=1: jump held all the way, a running jump)
     const byte against = zox_tst_step_gap_x + b.x / scale >= 8 - 0.001f || getenv("zox_tst_step_gap_run");
-    if (against && zox_getv(e, CanJump)) {
-        zox_setv(e, JumpState, jump_state_trigger);
+    if (against && get_character_can_jump(world, e)) {
+        zox_add(e, TriggerJump);
         zox_tst_step_gap_jumps++;
     }
     // pushed forward as the player's controls do (player3d_move_system): a force, up to its top speed

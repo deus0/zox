@@ -23,8 +23,6 @@ static entity zox_tst_nf_npc(ecs* world, float speed, byte behaviour, float3 tar
     zox_setv(e, Omega3D, float3_zero);
     zox_setv(e, Alpha3D, float3_zero);
     zox_setv(e, Grounded, 1);
-    zox_setv(e, CanJump, 0);
-    zox_setv(e, JumpState, 0);
     zox_setv(e, TargetPosition, target);
     zox_setv(e, MoveToBuffer, default_npc_follow_distance);
     zox_setv(e, MoveDirection, float3_zero);

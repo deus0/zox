@@ -55,7 +55,7 @@ Steps 7 and 10 agreed 2026-12-23. `TriggerActionA/B/E` are core components: the 
 2. [x] **Record the bindings first.** A test (`input_bindings`, in `src/controllers/tst`: the lowest module that sees
    every reader's result; a player in the void with the fake keyboard, mouse, touchscreen and a scripted gamepad, no
    game data): each gameplay binding in the audit's table held or pressed,
-   the reader's result checked (the character's `MoveDirection`, `JumpState`, `TriggerActionA/B`, the action slot,
+   the reader's result checked (the character's `MoveDirection`, `Jump`, `TriggerActionA/B`, the action slot,
    the camera mode, the pause). Today's numbers are its checks; every later step keeps it green.
 3. [x] **Small duplicates, each alone.** Tested by the test named.
    - one "any input" (`DeviceHasInput` set by every device's extract, not a 7 key list and two pointer walks):

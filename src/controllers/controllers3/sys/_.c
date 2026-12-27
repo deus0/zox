@@ -51,7 +51,7 @@ void zox_systems_controllers3(ecs *world) {
         player3d_jump_system,
         zoxp_update,
         [in] inputs.ZeviceButton,
-        [out] ?controllers3.JumpPressed,
+        [in] ?controllers3.JumpPressed,
         [none] inputs.ActionJump
     );
     zox_system(

@@ -140,7 +140,7 @@ typedef struct {
     float3 half;        // half extents, zero for zox_tst_tc_half
     float top;          // top speed along x for the force, 0 for none
     float jump;         // jumps at this speed within half a metre past jump_x (jump held), 0 for none: once grounded
-    float jump_x;       //  for zox_tst_tc_jump_wait, as a character's CanJump waits out its landing (jumps/sys/jump_state.c)
+    float jump_x;       //  for zox_tst_tc_jump_wait, as a 2D character waits out its landing (characters/jump)
     float stop_x;       // stops pushing past this x, 0 for never
     float grounded;     // how long it's been grounded, kept by zox_tst_tc_control
 } zox_tst_tc_body;

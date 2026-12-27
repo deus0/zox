@@ -84,9 +84,9 @@ static const char* control_goto_step(ecs* world, entity player) {
     player_script_turn = physics_turn ? 0 : clampf(error, -control_goto_turn_max, control_goto_turn_max);
     player_script_stick = (float2) { 0, !there && fabsf(error) < 0.6f };
     const float3 flat = { forward.x, 0, forward.z };
-    if (player_script_stick.y && zox_getv(character, CanJump) && !zox_getv(character, JumpState) &&
+    if (player_script_stick.y && get_character_can_jump(world, character) &&
         step_ahead(world, character, float3_normalize(flat))) {
-        zox_setv(character, JumpState, zox_dirty_trigger);
+        zox_add(character, TriggerJump);
     }
     if (float3_distance(position, control_go.moved_from) > scale * 0.5f) {
         control_go.moved_from = position;

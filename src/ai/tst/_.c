@@ -41,8 +41,6 @@ static void zox_tst_npc_spawn(ecs* world, int i) {
     zox_setv(e, Position3D, float3_zero);
     zox_setv(e, TargetPosition, ((float3) { 0, 0, 5 }));
     zox_setv(e, MoveToBuffer, 0);
-    zox_setv(e, CanJump, 0);
-    zox_setv(e, JumpState, 0);
     zox_setv(e, MoveDirection, float3_zero);
     zox_setv(e, FaceDirection, float3_zero);
     zox_setv(e, AttackAt, 0);

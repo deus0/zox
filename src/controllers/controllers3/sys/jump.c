@@ -7,29 +7,18 @@ void player3d_jump_system(iter* it) {
     zox_sys_world();
     zox_sys_begin();
     zox_sys_in(ZeviceButton);
-    zox_sys_out(JumpPressed);
+    zox_sys_in(JumpPressed);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(ZeviceButton, button);
         const byte tapped = JumpPressed_ && zox_current_time < JumpPressed_[i].value + jump_press_kept;
-        if (JumpPressed_ && !tapped) {
-            zox_remove(e, JumpPressed);
-        }
         const entity character = zox_get_link(world, get_input_action_player(world, e), CharacterLink);
-        if ((!tapped && !devices_get_pressed(button->value)) || !zox_valid(character) || !zox_has(character, JumpState) ||
-            zox_has(character, DisableMovement))
-        {
-            continue;
+        const byte jumps = (tapped || devices_get_pressed(button->value)) && get_character_can_jump(world, character);
+        if (jumps) {
+            zox_add(character, TriggerJump);
         }
-        if (!zox_getv(character, CanJump) && !zox_has(character, InWater)) {
-            // its landing's counted in frames, slow ones would outlast the tap
-            if (tapped && zox_getv(character, LandState) >= land_state_active) {
-                JumpPressed_[i].value = zox_current_time;
-            }
-            continue;
-        }
-        zox_setv(character, JumpState, jump_state_trigger);
-        if (tapped) {
+        // jumped, or too long ago
+        if (JumpPressed_ && (jumps || !tapped)) {
             zox_remove(e, JumpPressed);
         }
     }

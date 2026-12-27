@@ -1,8 +1,8 @@
 void button_event_jump(ecs *world, ClickEventData event) {
     entity player = event.clicker;
     entity character = zox_get_link(world, player, CharacterLink);
-    if (zox_valid(character) && zox_has(character, CanJump) && zox_getv(character, CanJump)) {
-        zox_setv(character, JumpState, 1);
+    if (zox_valid(character)) {
+        zox_add(character, TriggerJump);
     }
 }
 

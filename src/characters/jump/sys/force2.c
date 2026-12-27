@@ -17,7 +17,7 @@ void jump2_force_system(iter* it) {
         zox_sys_i(Velocity2D, velocity);
         zox_sys_o(Acceleration2D, acceleration);
         zox_sys_o(Jump, jump);
-        if (!jump->value || delta_time <= 0 || gravity->value.y >= 0) {
+        if (jump->value <= 0 || delta_time <= 0 || gravity->value.y >= 0) {
             continue;
         }
         jump->value = 0;
