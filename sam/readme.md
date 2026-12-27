@@ -13,6 +13,7 @@ bottom, with what it shows at its end. In reading order:
 | [platformer](platformer/_.c) | a side on 2D land of tiles, walked and jumped |
 | [topdown](topdown/_.c) | a 2D land seen from above, a villager on it |
 | [thirdperson](thirdperson/_.c) | a body on smooth land, a camera that turns round it |
+| [firstperson](firstperson/_.c) | a land of blocks walked in first person |
 
 ## Run one
 
