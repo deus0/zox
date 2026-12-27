@@ -1,3 +1,12 @@
+// copies the save folder into its path, with its end: 1 copied, 0 when it wouldn't fit
+static byte realm_save_path(FolderPath* path, const char* folder) {
+    if (strlen(folder) >= sizeof(path->value)) {
+        return 0;
+    }
+    strcpy(path->value, folder);
+    return 1;
+}
+
 // Creates the new realms save folder (its realm.txt: seed, name), and starts loading the game
 //  - name 0 gives it a name from its seed
 void enter_new_realm(ecs *world, entity player, const char* name) {
@@ -11,12 +20,15 @@ void enter_new_realm(ecs *world, entity player, const char* name) {
     char text[64];
     sprintf(text, "%lld", (long long) (seed));
     char* save_dir = join_paths(game_path, text);
-    create_new_directory(save_dir);
     FolderPath save_game_path = { };
-    size_t len = strlen(save_dir);
-    if (len >= 512) len = 512 - 1;
-    memcpy(save_game_path.value, save_dir, len);
-    save_game_path.value[len] = '\0';
+    // a path that doesn't fit is refused, not cut: no folder is made and the game isn't started
+    if (!realm_save_path(&save_game_path, save_dir)) {
+        zox_loge("save folder path too long, [%zu] characters: %s", strlen(save_dir), save_dir);
+        free(game_path);
+        free(save_dir);
+        return;
+    }
+    create_new_directory(save_dir);
     zox_set_ptr(realm, FolderPath, save_game_path); // ->value
     zox_set(game, GameStateTarget, { zox_game_load_start });
     // zox_logv("game_path [%s]", game_path);

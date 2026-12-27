@@ -33,6 +33,7 @@
 #include "coop_fixture.c"
 #include "realm_name.c"
 #include "realm_height.c"
+#include "realm_save_path.c"
 
 #include "terminal.c"
 #include "terminal_wheel.c"
@@ -70,6 +71,7 @@ void zox_tsts_huds(ecs* world) {
     zox_tst_add("realm_height", zox_tst_realm_height_ready, zox_tst_realm_height_check, 30);
     zox_tst_set_args("realm_height", "--window 640x360");
     zox_tst_huds_set_app("realm_height");
+    zox_tst_add("realm_save_path", zox_tst_realm_save_path_ready, zox_tst_realm_save_path_check, 30);
 #ifndef zox_module_universe
     // a game's level, two players: the full app's
     zox_tst_add("split_screen", zox_tst_split_screen_ready, zox_tst_split_screen_check, 180);
