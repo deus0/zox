@@ -55,7 +55,9 @@ byte zox_tst_body_death_ready(ecs* world) {
     const entity skeleton = get_skeleton(world, e);
     if (zox_tst_body_death_stage == 1) {
         zox_tst_waiting = "the villager on the floor, its parts bodies";
-        if (!zox_valid(skeleton) || !zox_has(e, SimulationNear) || zox_getv(e, Grounded) != ground_state_grounded) {
+        // (built: before it its bounds are its prefab's cube, which a slow frame's tip leaves standing)
+        if (!zox_valid(skeleton) || !zox_has(e, SimulationNear) || zox_getv(e, Grounded) != ground_state_grounded ||
+            zox_getv(e, BodyDirty) != zox_generate_body_end || !zox_has(skeleton, Mass) || zox_getv(skeleton, Mass) <= 0) {
             return 0;
         }
         movement_lock(world, e, movement_lock_dead);    // as death_system kills it

@@ -130,8 +130,12 @@ byte zox_tst_find_quest_ready(ecs* world) {
     if (zox_tst_find_stage == 2) {
         zox_tst_waiting = "the quest done, the town's elder there with its marker";
         entity elder = 0;
+        // (this town's: one it started by is let go with its chunk)
+        const int2 middle = zox_getv(zox_tst_find_town(world), BlockPosition2);
+        const float block = zox_getv(zox_get_link(world, character, TerrainLink), BlockScale);
         zox_each_begin(Elder);
-            if (zox_has(e, QuestGiver) && zox_get_link(world, e, MarkerLink) && zox_has(zox_tst_find_quest, QuestDone)) {
+            if (zox_has(e, QuestGiver) && zox_get_link(world, e, MarkerLink) && zox_has(zox_tst_find_quest, QuestDone) &&
+                (int) floorf(zox_getv(e, HomePosition).x / block) == middle.x && (int) floorf(zox_getv(e, HomePosition).z / block) == middle.y) {
                 elder = e;
             }
         zox_each_end();
