@@ -6,6 +6,10 @@
 //  - 24 bit black is transparent and cyan becomes opaque black with the colour key; disabling it keeps both colours
 //  - a file that isn't a bmp: a clean fail
 //  - run: bash bsh/tst.sh texture_bmp
+// tst: texture_bmp_damaged, a cut off or damaged bmp (io/fun/bmp.c): its load gives 0, the size and data keep what they held
+//  - a file cut at 0 bytes, cut in half, its width 0, its pixel offset past its end: each refused, the size as it was
+//  - a good file loads as before
+//  - run: bash bsh/tst.sh texture_bmp_damaged
 static void zox_tst_write_bmp_ex(const char* path, int w, int h, int bits, const byte* pixels, byte top_down) {
     // pixels: h rows, top first, each w * bits/8 bytes; the file stores them bottom up, rows padded to 4
     const int bpp = bits / 8;
@@ -160,4 +164,49 @@ void zox_tst_texture_bmp_check(ecs* world) {
     int2 size4 = int2_zero;
     zox_tst_check(!load_texture_from_bmp(zox_tst_path("not_bmp.bmp"), &data4, &size4), "a not bmp file loaded");
     dispose_TextureData(&data4);
+}
+
+void zox_tst_texture_bmp_damaged_check(ecs* world) {
+    (void) world;
+    // a good 2x1 24 bit file loads, its size and pixels as written
+    const byte good[6] = { 255, 0, 0, 0, 255, 0 };
+    zox_tst_write_bmp(zox_tst_path("damaged_good.bmp"), 2, 1, 24, good);
+    TextureData good_data = { 0 };
+    int2 good_size = int2_zero;
+    zox_tst_check(load_texture_from_bmp(zox_tst_path("damaged_good.bmp"), &good_data, &good_size),
+        "a good bmp didn't load");
+    if (good_data.value) {
+        zox_tst_check(good_size.x == 2 && good_size.y == 1 && good_data.value[0].r == 255 &&
+            good_data.value[1].g == 255, "a good bmp loaded to the wrong size or pixels");
+        dispose_TextureData(&good_data);
+    }
+    // make the damaged files: one cut at 0 bytes, one cut in half, one with its width 0,
+    // one with its pixel offset past its end
+    FILE* f = fopen(zox_tst_path("damaged_empty.bmp"), "wb");
+    if (f) fclose(f);
+    zox_tst_write_bmp(zox_tst_path("damaged_half.bmp"), 2, 1, 24, good);
+    f = fopen(zox_tst_path("damaged_half.bmp"), "r+b");
+    if (f) {
+        ftruncate(fileno(f), 31); // half of the 62 byte file
+        fclose(f);
+    }
+    zox_tst_write_bmp(zox_tst_path("damaged_width0.bmp"), 0, 1, 24, good);
+    zox_tst_write_bmp(zox_tst_path("damaged_offset.bmp"), 2, 1, 24, good);
+    f = fopen(zox_tst_path("damaged_offset.bmp"), "r+b");
+    if (f) {
+        fseek(f, 10, SEEK_SET); // bfOffBits, set past the file's 62 bytes
+        const uint32_t past = 1000;
+        fwrite(&past, sizeof(past), 1, f);
+        fclose(f);
+    }
+    // each refused, its load gives 0, the size and data keep what they held
+    const char* damaged[4] = { "damaged_empty.bmp", "damaged_half.bmp", "damaged_width0.bmp", "damaged_offset.bmp" };
+    for (int i = 0; i < 4; i++) {
+        TextureData data = { 0 };
+        int2 size = int2_single(7);
+        zox_tst_check(!load_texture_from_bmp(zox_tst_path(damaged[i]), &data, &size), "the damaged file %s loaded",
+            damaged[i]);
+        zox_tst_check(size.x == 7 && size.y == 7 && !data.value, "the damaged file %s changed the size or data",
+            damaged[i]);
+    }
 }

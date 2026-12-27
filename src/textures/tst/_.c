@@ -114,6 +114,7 @@ void zox_tsts_textures() {
     zox_tst_add("texture_graybox", zox_tst_textures_ready, zox_tst_texture_graybox_check, 30);
     zox_tst_add("texture_voronoi", zox_tst_textures_ready, zox_tst_texture_voronoi_check, 30);
     zox_tst_add("texture_bmp", zox_tst_textures_ready, zox_tst_texture_bmp_check, 30);
+    zox_tst_add("texture_bmp_damaged", zox_tst_textures_ready, zox_tst_texture_bmp_damaged_check, 30);
     zox_tst_add("texture_graph_fill", zox_tst_texture_graph_fill_ready, zox_tst_texture_graph_fill_check, 30);
     zox_tst_add("texture_mask", zox_tst_texture_mask_ready, zox_tst_texture_mask_check, 30);
     zox_tst_add("texture_shade", zox_tst_textures_ready, zox_tst_texture_shade_check, 30);
