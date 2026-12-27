@@ -155,6 +155,15 @@ is next, 50 at a time). Smallest first, an item is open only while live code sti
 
 ### Large (a week or more)
 
+- `gam/` goes, the engine is named zox (decided 2026-12-27), one step at a time:
+	- zedit in a project of its own, the engine its submodule: the trial, builds and releases included
+	- `sam/`, small samples that need no game: a user's start, and what the engine is tried on once `gam/` is gone
+	- zixel, zwarm and zeland the same way as zedit
+	- later, once `sam/` has grown (2026-12-27):
+	- the engine's name out of its scripts, ci and docs, then its repo renamed zox. The hosts send the old address on only while no
+	  other repo takes the name, so the games' submodules point at zox before the next step
+	- zoxel, the game, in a project of its own: its world, items, menu and story, its game tests. About 28 files in `src/` and 9 in
+	  `bsh/` and ci name `gam/zoxel`, each a test, a comment or a table to move or word again
 - Remove the remaining `extern` uses (104 in src .c files): a module calling a later module's function through an
   `extern` means the code is in the wrong module or the wrong order. Move each function to the module that owns it
   (or the call to a later module, an observer there), so the include order (src/modules.c, each _.c) is enough and
