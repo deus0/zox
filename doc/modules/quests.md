@@ -10,7 +10,7 @@ QuestRewardLink item, its xp, its QuestCoins); a character's progress is saved i
 | `Quest`, `QuestDoing`, `QuestGiven`, `QuestDone`, `QuestHandedin` | a quest and its state |
 | `QuestGiver`, `QuestGiving`, `QuestHandinRequested`, `QuestRewardRequested`, `QuestRewarded` | a giver; a user quest to hand in, to reward, one that gave its reward once |
 | `GenerateQuests` | a realm's quests to make: its work |
-| `SlayQuest`, `CollectQuest`, `FindQuest` | kinds of quest: slay, collect (QuestTarget of its realm quest's item), find (done by talking to someone in a town) |
+| `SlayQuest`, `CollectQuest`, `FindQuest` | kinds of quest: slay, collect (QuestTarget of its realm quest's item), find (done by walking into a town, its elder takes it in) |
 | `NodeActionQuest`, `NodeGiveQuest`, `NodeHandinQuest`, `NodeRewardQuest`, `NodeHasQuest`, `NodeHasQuestStarted`, `NodeHasQuestDone`, `NodeHasQuestHandedin` | nodegraph node kinds: handin takes its items, reward gives its reward |
 | `QuestValue`, `QuestTarget` (byte) | the quest's count, its target |
 | `QuestRewardCount`, `QuestCoins` (byte) | how many of its QuestRewardLink item it gives, how many of its QuestCoinLink coin it pays, handed in |
@@ -31,7 +31,8 @@ QuestRewardLink item, its xp, its QuestCoins); a character's progress is saved i
 | `zox_event_give_quest` | eve/action.c | nodes.NodeRun + core.Begin: a give/handin/reward node, gives the quest, requests handin or reward, spawns particles |
 | `zox_event_has_quest` | eve/has.c | nodes.NodeRun + core.Begin: a has quest node sets its next node by NodeTrue/NodeFalse on the quest's state |
 | `zox_event_quest_slay` | eve/slay.c | characters.Character + core.DeathDirty: a death counts toward the killer's slay quests, QuestDone at its target |
-| `quest_found_town_event` | eve/found_town.c | dialogues.DialogueProcess + nodes.ProcessStart: a dialogue with a villager in a town finishes the character's find quests |
+| `zox_event_quest_find` | eve/find.c | towns.InTown + players.PlayerCharacter: a character in a town has its find quests done, Dirty again at each town (its tracker names the elder's) |
+| `zox_event_quest_find_given` | eve/find.c | Quest + FindQuest + QuestDoing: one given to a character in a town is done |
 | `zox_event_quest_collect` | eve/collect.c | items.Item + items.QuantityDirty, slots.SlotManager + core.Dirty: an item's count changed or items changed hands (a chest shut), its holder's collect quests are counted again; not as a character's journal is read back |
 | `zox_event_quest_collect_given` | eve/collect.c | Quest + CollectQuest + QuestDoing: a collect quest given counts what its taker already holds |
 | `zox_event_quest_marker` | eve/marker.c | Quest, core.Dirty or QuestHandedin: a changed quest updates the marker of everyone here giving it, handed in they go |

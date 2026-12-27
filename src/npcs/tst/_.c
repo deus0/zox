@@ -14,6 +14,7 @@ static inline byte zox_tst_npc_zone_changing(ecs* world, entity chunk) {
 #include "body_drops.c"
 #include "dungeon_monsters.c"
 #include "town_villagers.c"
+#include "town_elder.c"
 #include "town_levels.c"
 #include "region_generate.c"
 #include "block_vox_hits.c"
@@ -150,6 +151,7 @@ void zox_tsts_npcs(ecs* world) {
     zox_tsts_body_drops(world);
     zox_tsts_dungeon_monsters(world);
     zox_tsts_town_villagers(world);
+    zox_tsts_town_elder(world);
     zox_tsts_npc_stats(world);
     zox_tsts_hit_sound_links(world);
     zox_tsts_chest_weights(world);
@@ -176,7 +178,7 @@ void zox_tsts_npcs(ecs* world) {
         "npc_flee_hurt", "npc_glance", "npc_leash", "npc_quests", "npc_skeletons", "npc_skill_switch", "npc_speed",
         "npc_stats", "quest_dialogue", "quest_marker", "settings_apply", "settings_drag",
         "settings_load", "settings_spawn", "shoot_burn", "slime_pounce", "slime_tentacle", "slime_tentacle_wall",
-        "town_villagers", "town_villagers_xr", "villager_guard",
+        "town_elder", "town_villagers", "town_villagers_xr", "villager_guard",
     };
     for (uint i = 0; i < sizeof(app_tests) / sizeof(*app_tests); i++) {
         zox_tst_set_app(app_tests[i]);

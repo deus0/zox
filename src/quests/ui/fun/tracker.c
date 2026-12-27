@@ -53,7 +53,17 @@ char* get_quest_tracker_text(
             name_text(get_quest_tracker_name(world, get_quest_item(world, quest)), name, sizeof(name)),
             zox_getv(quest, QuestValue), zox_getv(quest, QuestTarget));
     } else if (zox_has(quest, FindQuest)) {
-        snprintf(text + index, 512 - index, "\n- Talk to a villager in a town");
+        // found one: who to look for there, or in any town once out of it
+        const entity character = zox_get_parent(world, quest);
+        const entity town = zox_valid(character) ? zox_get_link(world, character, TownLink) : 0;
+        if (!zox_has(quest, QuestDone)) {
+            snprintf(text + index, 512 - index, "\n- Walk into a town");
+        } else if (zox_valid(town)) {
+            snprintf(text + index, 512 - index, "\n- Talk to the elder on the square of [%s]",
+                name_text(get_quest_tracker_name(world, town), name, sizeof(name)));
+        } else {
+            snprintf(text + index, 512 - index, "\n- Talk to a town's elder, on its square");
+        }
     }
     return text;
 }

@@ -1,76 +1,85 @@
-// tst: quest_found_town, the starting quest: talk to a villager in a town and it's done, handed in, 3 cookies
-//  - bare: a realm with a cookie and the find quest (FindQuest, 3 cookies for its reward), a town, a terrain, a character
-//      with an inventory and a player's canvas with a quest tracker
-//  - tracked from the start, the tracker says to talk to a villager, no ???
-//  - a dialogue started (spawn_process_dialogue) with a villager outside a town, or a critter in one, doesn't finish it
-//  - with a villager inside one it's done and handed in, the character has 3 cookies
+// tst: quest_found_town, the starting quest: walk into a town and it's done, its elder takes it in for 3 cookies
+//  - bare: a realm with a cookie and the find quest (FindQuest, 3 cookies for its reward) and its dialogue, a town, a
+//      terrain, a player's character out of town with an inventory and a canvas with a quest tracker
+//  - tracked from the start: not done, the tracker says to walk into a town
+//  - walked in (towns' InTown): done, not handed in, the tracker says who to talk to in which town; one given in a town
+//      is done at once
+//  - its dialogue talked through: handed in, the character has 3 cookies
 //  - run: bash bsh/tst.sh quest_found_town
-static entity zox_tst_found_quest, zox_tst_found_cookie, zox_tst_found_character, zox_tst_found_terrain, zox_tst_found_town;
-static entity zox_tst_found_talk;
-static byte zox_tst_found_outside_done;
-static char zox_tst_found_tracker[128];
+static entity zox_tst_found_quest, zox_tst_found_cookie, zox_tst_found_character;
+static byte zox_tst_found_early, zox_tst_found_given_done;
+static char zox_tst_found_trackers[2][128];
 
-// the character starts to talk to someone standing at x (the town's middle is at 100)
-static void zox_tst_found_talk_to(ecs* world, float x, byte villager) {
-    const entity npc = zox_new();
-    zox_set_link(world, npc, TerrainLink, zox_tst_found_terrain);
-    if (villager) {
-        zox_add(npc, Villager);
-    }
-    zox_setv(npc, Position3D, ((float3) { x, 0, 100.5f }));
-    zox_tst_found_talk = spawn_process_dialogue(world, prefab_process_dialogue, zox_new(), zox_tst_found_character, npc);
+static void zox_tst_found_track(ecs* world, int index) {
+    char* shown = get_zext_text(zox_get(zox_tst_collect_tracker, TextData));
+    snprintf(zox_tst_found_trackers[index], sizeof(zox_tst_found_trackers[index]), "%s", shown ? shown : "");
+    free(shown);
 }
 
 static byte zox_tst_quest_found_town_ready(ecs* world) {
     static int step;
+    static entity realm_quest;
     zox_tst_progress(step);
     if (step == 0) {
-        const entity realm = zox_new();
-        zox_tst_found_cookie = zox_tst_collect_item(world, realm, "cookie");
-        const entity quest = zox_tst_quest_realm_quest(world, realm, "find a town");
-        zox_add(quest, FindQuest);
-        zox_link(world, quest, QuestRewardLink, zox_tst_found_cookie);
-        zox_setv(quest, QuestRewardCount, 3);
-        zox_tst_found_terrain = zox_new();
-        zox_setv(zox_tst_found_terrain, BlockScale, 1);
-        zox_tst_found_town = zox_new();
-        zox_add(zox_tst_found_town, Town);
-        zox_setv(zox_tst_found_town, BlockPosition2, ((int2) { 100, 100 }));
-        zox_setv(zox_tst_found_town, TownSize, ((byte2) { 20, 20 }));
-        zox_tst_found_character = zox_tst_collect_spawn_character(world, realm);
-        zox_tst_found_quest = spawn_quest_doing(world, zox_tst_found_character, quest);
-        track_quest(world, zox_tst_found_character, zox_tst_found_quest);
-    } else if (step == 1) {
-        char* shown = get_zext_text(zox_get(zox_tst_collect_tracker, TextData));
-        snprintf(zox_tst_found_tracker, sizeof(zox_tst_found_tracker), "%s", shown ? shown : "");
-        free(shown);
-        zox_tst_found_talk_to(world, 5000, 1);
-    } else if (step < 4) {
-        // the dialogue at its first node: it started a merge ago, so what answers that has
-        zox_tst_waiting = "the dialogue at its first node";
-        if (!zox_get_link(world, zox_tst_found_talk, CurrentNodeLink) || zox_getv(zox_tst_found_talk, NodeBegin)) {
+        if (!zox_valid(prefab_node)) {
             return 0;
         }
-        if (step == 2) {
-            zox_tst_found_talk_to(world, 100.5f, 0);    // a critter in the town
-        } else {
-            zox_tst_found_outside_done = zox_has(zox_tst_found_quest, QuestDone);
-            zox_tst_found_talk_to(world, 100.5f, 1);
+        const entity realm = zox_new();
+        zox_setv(realm, Seed, 666);     // its towns' songs are made from it
+        zox_tst_found_cookie = zox_tst_collect_item(world, realm, "cookie");
+        realm_quest = zox_tst_quest_realm_quest(world, realm, "find a town");
+        zox_add(realm_quest, FindQuest);
+        zox_link(world, realm_quest, QuestRewardLink, zox_tst_found_cookie);
+        zox_setv(realm_quest, QuestRewardCount, 3);
+        const entity terrain = zox_new();
+        zox_setv(terrain, BlockScale, 1);
+        const entity town = zox_new();
+        zox_add(town, Town);
+        set_ZoxName(world, town, "kella");
+        zox_setv(town, BlockPosition2, ((int2) { 100, 100 }));
+        zox_setv(town, TownSize, ((byte2) { 20, 20 }));
+        zox_tst_found_character = zox_tst_collect_spawn_character(world, realm);
+        zox_add(zox_tst_found_character, PlayerCharacter);
+        zox_set_link(world, zox_tst_found_character, TerrainLink, terrain);
+        zox_setv(zox_tst_found_character, Position3D, ((float3) { 50, 0, 50 }));
+        zox_tst_found_quest = spawn_quest_doing(world, zox_tst_found_character, realm_quest);
+        track_quest(world, zox_tst_found_character, zox_tst_found_quest);
+        zox_tst_choice_npc = zox_new();
+        zox_link(world, zox_tst_choice_npc, Dialogue, spawn_quest_dialogue(world, realm, realm_quest, zox_tst_choice_lines));
+    } else if (step == 1) {
+        zox_tst_found_early = zox_has(zox_tst_found_quest, QuestDone);
+        zox_tst_found_track(world, 0);
+        zox_setv(zox_tst_found_character, Position3D, ((float3) { 100.5f, 0, 100.5f }));
+    } else if (step == 2) {
+        zox_tst_waiting = "the character in the town";
+        if (!zox_has(zox_tst_found_character, InTown)) {
+            return 0;
         }
+    } else if (step == 3) {
+        zox_tst_found_track(world, 1);
+        zox_tst_found_early |= zox_has(zox_tst_found_quest, QuestHandedin);
+        const entity given = spawn_quest_doing(world, zox_tst_found_character, realm_quest);
+        zox_tst_found_given_done = zox_has(given, QuestDone);
+        zox_delete(given);
+        zox_tst_collect_character = zox_tst_found_character;
+        zox_tst_choice_begin(world);
     } else {
-        zox_tst_waiting = "the quest handed in and rewarded";
-        return zox_has(zox_tst_found_quest, QuestRewarded);
+        zox_tst_waiting = "the elder's talk to its bye";
+        return zox_tst_choice_talk(world, "bye") && zox_has(zox_tst_found_quest, QuestRewarded);
     }
     step++;
     return 0;
 }
 
 static void zox_tst_quest_found_town_check(ecs* world) {
-    zox_tst_check(strstr(zox_tst_found_tracker, "Talk to a villager") && !strstr(zox_tst_found_tracker, "???"),
-        "the tracker shows [%s]", zox_tst_found_tracker);
-    zox_tst_check(!zox_tst_found_outside_done, "talking to a villager outside a town, or a critter in one, finished it");
+    zox_tst_check(strstr(zox_tst_found_trackers[0], "Walk into a town"), "the tracker shows [%s] at the start",
+        zox_tst_found_trackers[0]);
+    zox_tst_check(!zox_tst_found_early, "done out of a town, or handed in with no one told");
+    zox_tst_check(strstr(zox_tst_found_trackers[1], "elder") && strstr(zox_tst_found_trackers[1], "[Kella]"),
+        "the tracker shows [%s] in the town", zox_tst_found_trackers[1]);
+    zox_tst_check(zox_tst_found_given_done, "one given in a town isn't done");
     zox_tst_check(zox_has(zox_tst_found_quest, QuestDone) && zox_has(zox_tst_found_quest, QuestHandedin),
-        "talking to a villager in a town didn't finish and hand it in");
+        "its dialogue didn't hand it in");
     const uint cookies = count_user_items(world, zox_tst_found_character, zox_tst_found_cookie);
     zox_tst_check(cookies == 3, "[%u] cookies after, not 3", cookies);
 }

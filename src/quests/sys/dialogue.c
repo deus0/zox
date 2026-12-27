@@ -1,6 +1,20 @@
-// a third of villagers give quests, picked by their seed (the same ones after a load)
+// a third of villagers give quests, picked by their seed (the same ones after a load), and every elder
 static inline byte is_quest_giver(ecs* world, entity e) {
-    return zox_has(e, Villager) && zox_has(e, Seed) && ((uint64_t) zox_getv(e, Seed) / 7) % 3 == 0;
+    return zox_has(e, Elder) ||
+        (zox_has(e, Villager) && zox_has(e, Seed) && ((uint64_t) zox_getv(e, Seed) / 7) % 3 == 0);
+}
+
+// of quest dialogues, those of the quests an elder takes in (find quests: a town found) to the front, or all the others:
+//  how many
+static uint quest_dialogues_of(ecs* world, entity* trees, uint count, byte elder) {
+    uint kept = 0;
+    for (uint i = 0; i < count; i++) {
+        const entity quest = zox_get_link(world, trees[i], QuestLink);
+        if ((zox_valid(quest) && zox_has(quest, FindQuest)) == elder) {
+            trees[kept++] = trees[i];
+        }
+    }
+    return kept;
 }
 
 // Links a npc to a dialogue: a quest giver (is_quest_giver, tagged QuestGiver) one of the realm's quest dialogues and
@@ -18,10 +32,17 @@ void character_dialogue_system(iter* it) {
             continue;
         }
         const entity realm = zox_get_link(world, e, RealmLink);
-        const byte is_give_quest = is_quest_giver(world, e);
+        byte is_give_quest = is_quest_giver(world, e);
         entity trees[capacity];
-        const uint length = zox_get_children_by_id(world, realm, trees, capacity,
-            is_give_quest ? zox_id(QuestDialogue) : zox_id(Greetings));
+        uint length = 0;
+        if (is_give_quest) {
+            length = zox_get_children_by_id(world, realm, trees, capacity, zox_id(QuestDialogue));
+            length = quest_dialogues_of(world, trees, length, zox_has(e, Elder));
+            is_give_quest = length > 0;     // its realm has none for it: it greets
+        }
+        if (!is_give_quest) {
+            length = zox_get_children_by_id(world, realm, trees, capacity, zox_id(Greetings));
+        }
         if (!length) {
             // a realm without any dialogues: its game gives none (zeland), its characters go without
             if (zox_get_child_by_id(world, realm, zox_id(Greetings)) || zox_get_child_by_id(world, realm, zox_id(QuestDialogue))) {

@@ -95,6 +95,8 @@ static inline byte npcs_spawn_dungeon_monsters(ecs* world, entity chunk, entity 
     return spawned;
 }
 
+#include "elder.c"
+
 // its column's population on its region's map (fun/population.c): towns busy, the wild quiet, all of it till the map's made
 static inline int npc_chunk_population(ecs* world, entity chunk) {
     const entity tunk = zox_get_link(world, chunk, TunkLink);
@@ -227,11 +229,14 @@ void terrain_characters_spawn_system(iter* it) {
             zox_valid(tunk) ? zox_get_link(world, tunk, RegionLink) : 0,
             int3_scale(chunk_position->value, chunk_length), chunk_length, cscale->value, seed->value,
             realm_characters, realm_characters_count, render_distance->value, zox_has(e, Invisible));
+        npcs_spawned_this_frame += npc_spawn_elder(world, e, realm, terrain, voctree, voctree_above, depth->value,
+            int3_scale(chunk_position->value, chunk_length), cscale->value, realm_characters, realm_characters_count,
+            render_distance->value, zox_has(e, Invisible));
         if (weights_total <= 0) {
             zox_add(e, CharactersSpawned);
             continue;
         }
-        // its npcs still alive (out walking), by home index: the same rolls are made, they aren't spawned again
+        // its npcs still alive (out walking), by home index: they aren't spawned again
         uint alive = 0;
         zox_each_link(world, e, ChunkCharacters, npc) {
             if (zox_valid(npc) && zox_has(npc, NpcHome) && zox_getv(npc, NpcHome) < npc_dungeon_home) {
@@ -239,8 +244,10 @@ void terrain_characters_spawn_system(iter* it) {
             }
         }
         npc_homes_kept(world, realm, e, 0, 32, &alive);
-        zox_srand(seed->value);
         for (byte j = 0; j < character_spawn_rate; j++) {
+            // each home its own rolls: the ones still about aren't spawned, which draws too, and the rest come back as
+            //  themselves
+            zox_srand(seed->value + j * 7919);
             // Find Position First
             byte3 in_chunk_position;
             if (!find_random_position_on_ground(voctree, voctree_above, depth->value, 32, &in_chunk_position)) {
@@ -266,7 +273,7 @@ void terrain_characters_spawn_system(iter* it) {
             float3_add_float3_p(&position, float3_single(cscale->value * 0.5f));
             float4 rotation = quaternion_from_euler((float3) { 0, (zox_rand() % 361) * degreesToRadians, 0 });
             if (alive & (1u << (j & 31))) {
-                continue;   // its rolls made (rand), it's still out there
+                continue;   // it's still out there
             }
             entity e2 = spawn_character3_npc(
                 world,

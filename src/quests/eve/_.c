@@ -3,7 +3,7 @@
 #include "slay.c"
 #include "collect.c"
 #include "marker.c"
-#include "found_town.c"
+#include "find.c"
 
 // a quest's progress changed in place (its DataDirty): its journal hears of it (saves)
 void quest_saved_event(iter* it) {
@@ -34,7 +34,8 @@ void zox_events_quests(ecs* world) {
         [none] characters.Character,
         [none] core.DeathDirty, // Dead,
     );
-    zox_on_add(quest_found_town_event, [none] dialogues.DialogueProcess, [none] nodes.ProcessStart);
+    zox_on_add(zox_event_quest_find, [none] towns.InTown, [none] players.PlayerCharacter);
+    zox_on_add(zox_event_quest_find_given, [none] quests.Quest, [none] quests.FindQuest, [none] quests.QuestDoing);
     zox_on_add(zox_event_quest_collect, [none] items.Item, [none] items.QuantityDirty);
     zox_on_add(zox_event_quest_collect, [none] slots.SlotManager, [none] core.Dirty);
     zox_on_add(zox_event_quest_collect_given, [none] quests.Quest, [none] quests.CollectQuest, [none] quests.QuestDoing);

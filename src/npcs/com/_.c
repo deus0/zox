@@ -3,6 +3,7 @@ zoxc_byte(CharactersEverSpawned);
 zoxc_byte(NpcSpawnZone);
 zoxc_dirty(NpcSpawnZone);   // it changed: spawns wait till it settles, a chunk leaving it readies to spawn again
 zox_tag(ChunkCharacters);  // links a terrain chunk to the npcs it spawned, their home
+zox_tag(ElderLink);        // a terrain chunk to its town's elder, while it's about (sys/elder.c)
 zoxc_arrayd(PopulationMap, byte);  // a region's npc density a chunk column, 0 to 255 (sys/population.c)
 zox_tag(GeneratePopulation);    // a region's PopulationMap to make (sys/population.c), its work as it starts generating
 zoxc_byte(NpcHome);         // an npc's index in its home chunk's spawns, it comes back as itself
@@ -25,6 +26,14 @@ void on_unlink_ChunkCharacters(ecs* world, entity chunk, entity npc) {
     }
 }
 
+// a town's elder gone while its chunk's here: the chunk spawns its npcs again, those still about aside
+void on_unlink_ElderLink(ecs* world, entity chunk, entity npc) {
+    (void) npc;
+    if (zox_valid(chunk)) {
+        zox_remove(chunk, CharactersSpawned);
+    }
+}
+
 // its settings, each its own tag (a setting's observer finds it by it, not its name)
 zox_tag(SettingNpcSpawn);
 zox_tag(SettingNpcRange);
@@ -40,6 +49,7 @@ void zox_components_characters3_terrain(ecs* world) {
     zoxd_byte(NpcSpawnZone);
     zoxd_dirty(NpcSpawnZone);
     zoxd_nf_links(ChunkCharacters);
+    zoxd_nf_link(ElderLink);
     zoxd_arrayd(PopulationMap);
     zoxd_tag_event(GeneratePopulation);
     zoxd_byte(NpcHome);
@@ -48,4 +58,5 @@ void zox_components_characters3_terrain(ecs* world) {
     zox_add(zox_id(NpcHome), Saved);
     zox_add(zox_id(HomeChunk), Saved);
     zox_on_unlink(on_unlink_ChunkCharacters, ChunkCharacters);
+    zox_on_unlink(on_unlink_ElderLink, ElderLink);
 }

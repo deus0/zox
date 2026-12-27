@@ -30,6 +30,13 @@
 
 - some of a town's people are guards: villagers in the realm's plate armour, a sword on their back
 
+## Elders
+
+- every town and village has one elder, who speaks for it: in a feathered hat, standing in the middle of its square day and
+  night, called by the title ("Elder Sile")
+- the same person each time you come back. Killed, another takes the place soon after, who is as them in all but memory
+- a traveler who finds the town talks to them ([quests.md](quests.md))
+
 ## Raids
 
 - to monsters a town is a dungeon: a pack from the wilds or from a dungeon raids it as players raid theirs. Its guards are

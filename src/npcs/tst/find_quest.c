@@ -1,7 +1,7 @@
-// tst: find_quest, a manual test of the starting quest in a whole game (quest_found_town has its rules on bare entities): find a town, talk to someone there, 3 cookies (quests/fun/reward.c)
-//  - the player starts with it tracked (it wasn't), the tracker says what to do (it said Find [???]), a panel behind
-//    its text (play test: none at the start)
-//  - a dialogue with a villager inside a town (wherever the player stands) it's done and handed in, the character has 3 more cookies
+// tst: find_quest, a manual test of the starting quest in a whole game (quest_found_town has its rules on bare entities, town_elder who
+//  takes it in): find a town, talk to its elder, 3 cookies
+//  - the player starts with it tracked, the tracker says what to do, a panel behind its text (play test: none at the start)
+//  - put in a town it's done, the town's elder is there with a marker over it, and talked to takes it in: 3 more cookies
 //  - run: bash bsh/tst.sh find_quest
 byte zox_tst_find_stage = 0;
 int zox_tst_find_frames = 0;
@@ -9,6 +9,7 @@ entity zox_tst_find_quest = 0;
 int zox_tst_find_cookies = 0;
 char zox_tst_find_tracker[256];
 entity zox_tst_find_tracker_e = 0;
+static entity zox_tst_find_talk, zox_tst_find_pressed;
 byte zox_tst_find_panel = 0;
 int2 zox_tst_find_panel_size;
 
@@ -112,7 +113,7 @@ byte zox_tst_find_quest_ready(ecs* world) {
         if (!zox_tst_find_panel && zox_tst_find_frames < 60) {
             return 0;
         }
-        // a dialogue started with a stand in npc: a villager at a town's middle
+        // put over a town's middle
         const entity terrain = zox_get_link(world, character, TerrainLink);
         const entity town = zox_tst_find_town(world);
         zox_tst_check(zox_valid(town), "no town in the realm");
@@ -121,20 +122,36 @@ byte zox_tst_find_quest_ready(ecs* world) {
         }
         const float scale = zox_getv(terrain, BlockScale);
         const int2 center = zox_getv(town, BlockPosition2);
-        const float3 inside = { (center.x + 0.5f) * scale, 0, (center.y + 0.5f) * scale };
-        const entity npc = zox_new();
-        zox_set_link(world, npc, TerrainLink, terrain);
-        zox_add(npc, Villager);
-        zox_setv(npc, Position3D, inside);
-        spawn_process_dialogue(world, prefab_process_dialogue, zox_new(), character, npc);
+        zox_setv(character, Position3D, ((float3) { (center.x + 3.5f) * scale, 90 * scale, (center.y + 0.5f) * scale }));
         zox_tst_find_stage = 2;
         zox_tst_find_frames = 0;
         return 0;
     }
-    // handed in, its cookies given, or a 60 frame cap for the check to say which not
+    if (zox_tst_find_stage == 2) {
+        zox_tst_waiting = "the quest done, the town's elder there with its marker";
+        entity elder = 0;
+        zox_each_begin(Elder);
+            if (zox_has(e, QuestGiver) && zox_get_link(world, e, MarkerLink) && zox_has(zox_tst_find_quest, QuestDone)) {
+                elder = e;
+            }
+        zox_each_end();
+        if (!elder) {
+            return 0;
+        }
+        zox_log("[tst] find quest elder [%s]", zox_getv(elder, ZoxName));
+        zox_tst_find_talk = spawn_process_dialogue(world, prefab_process_dialogue, zox_get_link(world, elder, Dialogue), character, elder);
+        zox_tst_find_stage = 3;
+        return 0;
+    }
     zox_tst_waiting = "the quest handed in, its cookies given";
-    return (zox_has(zox_tst_find_quest, QuestHandedin) && zox_valid(character) &&
-        zox_tst_find_count_cookies(world, character) >= zox_tst_find_cookies + 3) || zox_tst_find_frames > 60;
+    // next pressed at each line
+    const entity node = zox_valid(zox_tst_find_talk) ? zox_get_link(world, zox_tst_find_talk, CurrentNodeLink) : 0;
+    if (node && node != zox_tst_find_pressed && zox_has(node, SpeechNode)) {
+        zox_log("[tst] elder says [%s]", zox_getv(node, DialogueText));
+        zox_tst_find_pressed = node;
+        delayed_node_end(world, zox_tst_find_talk);
+    }
+    return zox_has(zox_tst_find_quest, QuestHandedin) && zox_tst_find_count_cookies(world, character) >= zox_tst_find_cookies + 3;
 }
 
 void zox_tst_find_quest_check(ecs* world) {
@@ -148,7 +165,7 @@ void zox_tst_find_quest_check(ecs* world) {
     zox_tst_check(zox_tst_find_panel, "the tracker's text has no panel behind it at the start, size [%ix%i]",
         zox_tst_find_panel_size.x, zox_tst_find_panel_size.y);
     zox_tst_check(zox_has(zox_tst_find_quest, QuestDone) && zox_has(zox_tst_find_quest, QuestHandedin),
-        "talking to a villager in a town didn't finish and hand it in");
+        "talking to the town's elder didn't hand it in");
     const int cookies = zox_tst_find_count_cookies(world, character);
     zox_tst_check(cookies == zox_tst_find_cookies + 3, "[%i] cookies after, [%i] before, not 3 more", cookies, zox_tst_find_cookies);
 }

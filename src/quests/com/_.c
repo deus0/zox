@@ -11,7 +11,7 @@ zox_tag(QuestRewardRequested);  // a user quest to reward (sys/handin.c)
 zox_tag(QuestGiven);
 zox_tag(SlayQuest);
 zox_tag(CollectQuest);       // hold QuestTarget of its realm quest's item (ItemLink), taken as it's handed in
-zox_tag(FindQuest);          // done by talking to a villager in a town (eve/found_town.c)
+zox_tag(FindQuest);          // done by walking into a town, its elder takes it in (eve/find.c)
 zox_tag(NodeActionQuest);
 zox_tag(NodeGiveQuest);
 zox_tag(NodeHandinQuest);     // takes its items
@@ -26,7 +26,7 @@ zoxc_byte(QuestRewardCount);  // how many of its QuestRewardLink item it gives, 
 zoxc_byte(QuestCoins);        // how many of its QuestCoinLink coin it pays, handed in (its xp: stats' ExperienceValue)
 // Links
 zox_tag(QuestLink);
-zox_tag(StartingQuestLink);   // a realm -> the quest its players start with (not one quest givers offer)
+zox_tag(StartingQuestLink);   // a realm -> the quest its players start with
 zox_tag(QuestRewardLink);     // a realm quest -> the item it rewards (give_quest_reward)
 zox_tag(QuestCoinLink);       // a realm quest -> the coin item it pays (its own: a quest's reward and its money)
 

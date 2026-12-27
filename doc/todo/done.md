@@ -12,6 +12,9 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-28 [quests] a dialogue started with a villager in a town finishes the find quest by itself: quests hears the dialogue start, a player's
   talking no longer calls it
 - 2026-12-28 [settings] the settings are an entity of their own (`Settings`), each setting its child: modules add theirs to it, the app owns none
+- 2026-12-28 [quests] the find a town quest is done by walking into one, and handed in to its elder: one person a town, in a hat on its square,
+  with a marker and lines of their own. The tracker says who and where. Any villager used to finish it with their usual talk (tst town_elder,
+  quest_found_town)
 - 2026-12-28 [quests] the first quest talks of slems, not cookies (a slay quest). The cookie quest is whole: its icon is a cookie, half done it comes
   back from a save as it was and still tracked (it counted 0 till the next cookie), cookies put in or taken from a chest count, everyone giving a
   quest shows how far along it is (tst quest_collect_saved, quest_givers_markers)

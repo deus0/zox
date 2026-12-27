@@ -1,7 +1,6 @@
 // quest rewards
 //  - a realm quest rewards QuestRewardCount of its QuestRewardLink item, given after it's handed in (reward_quest), its
 //      ExperienceValue in xp (the character's soul) and QuestCoins of its QuestCoinLink coin item
-//  - the find quest's (FindQuest) are given as it's done (eve/found_town.c)
 
 // gives a character count of a realm item, the actionbar first; with both full it drops at its feet
 static byte give_item(ecs* world, entity character, entity item, byte count) {

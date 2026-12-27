@@ -13,6 +13,7 @@ fun (functions), set (its key and limits), pre (prefabs), dbg, tst.
 | `CharactersEverSpawned` | byte, ever spawned |
 | `NpcSpawnZone` | byte, the zone a chunk spawns in, dirty: spawns wait till it settles |
 | `ChunkCharacters` | link, a terrain chunk to the npcs it spawned, their home; on unlink they despawn unless `NpcKept` |
+| `ElderLink` | link, a terrain chunk to its town's elder; on unlink with the chunk here it spawns its npcs again |
 | `PopulationMap` | arrayd byte, a region's npc density per chunk column, 0 to 255 |
 | `GeneratePopulation` | tag, a region's `PopulationMap` to make |
 | `NpcHome` | byte, an npc's index in its home chunk's spawns, it comes back as itself, saved |
@@ -32,7 +33,7 @@ All registered in `sys/_.c` (`zox_systems_characters3_terrain`).
 | `characters_can_spawn_system` | `sys/can_spawn.c` | zoxp_update: sets each terrain chunk's `NpcSpawnZone` active, with hysteresis: on within `character_spawn_distance`, off one chunk past it, lod changes don't despawn |
 | `terrain_characters_despawn_system` | `sys/despawn.c` | zoxp_update: clears `CharactersSpawned` on chunks whose zone went inactive |
 | `npc_despawn_system` | `sys/despawn.c` | zoxp_update: removes an npc past its spawn distance or in an unloaded chunk, unless `NpcKept` |
-| `terrain_characters_spawn_system` | `sys/spawn.c` | zoxp_spawn: spawns npcs per a chunk's `PopulationMap`, at most 4 a frame, links `ChunkCharacters` |
+| `terrain_characters_spawn_system` | `sys/spawn.c` | zoxp_spawn: spawns npcs per a chunk's `PopulationMap`, at most 4 a frame, links `ChunkCharacters`; the one with a town's middle its elder too (`sys/elder.c`) |
 | `ghost_hover_system` | `sys/ghost.c` | zoxp_update: eases a ghost's `Velocity3D` so its bottom hovers over the ground under it (no gravity) |
 | `npcs_settings_event`, `npcs_settings_on_dirty` | `sys/settings.c` | observers: apply the settings, `SettingNpcSpawn` sets `character_spawn_rate_max` to its value + 1, `SettingNpcRange` sets `character_spawn_distance`, `SettingNoNpcs` sets `disable_npcs` |
 
@@ -114,7 +115,8 @@ In `src/npcs/tst`, registered in `tst/_.c` and the test files.
 - `npc_quests` — some villagers give quests, not all, and not all the same one
 - `quest_dialogue` — a quest giver offers its quest to a character without it, then remembers it gave it
 - `quest_marker` — a quest giver's marker shows the player's state of its quest, and keeps it when it respawns
-- `find_quest` — the starting quest: find a town, talk to someone there, 3 cookies (quests/fun/reward.c)
+- `find_quest` — the starting quest in a whole game: put in a town, its elder there, talked to, 3 cookies (manual)
+- `town_elder` — a town has one elder, on its middle, the same again once gone (sys/elder.c)
 - `npc_kept` — an npc kept (NpcKept: a pal) through its chunk's streaming, stream_npcs' world and streamer
 - `npcs_after_load` — a loaded game has npcs round the player (they were gone after loading, outside towns)
 - `npcs_after_load_world` — the same ready and check as `npcs_after_load`, a longer timeout

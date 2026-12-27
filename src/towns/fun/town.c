@@ -337,3 +337,15 @@ static inline entity town_at(ecs* world, int2 block) {
     }
     return 0;
 }
+
+// the town whose middle is in a square of blocks (global, x and z, from its low corner), 0 for none
+entity town_middle_in(ecs* world, int2 from, int length) {
+    entity found = 0;
+    zox_each_begin(Town);
+        const int2 at = int2_sub(zox_getv(e, BlockPosition2), from);
+        if (at.x >= 0 && at.y >= 0 && at.x < length && at.y < length) {
+            found = e;
+        }
+    zox_each_end();
+    return found;
+}
