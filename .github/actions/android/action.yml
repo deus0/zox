@@ -44,6 +44,11 @@ runs:
       with:
         path: ext/xr
         key: openxr-${{ hashFiles('bsh/devops/xr.sh') }}
+    # java takes its home from the system, not $HOME: in a container gradle kept its downloads in /root, never cached, and
+    #  every apk asked maven again (429s, 2026-12-27)
+    - name: gradle home
+      shell: bash
+      run: echo "GRADLE_USER_HOME=${HOME}/.gradle" >> "${GITHUB_ENV}"
     - name: cache gradle
       uses: actions/cache@v5
       with:
