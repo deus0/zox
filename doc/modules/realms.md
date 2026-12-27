@@ -20,6 +20,7 @@ module only says when a realm generates, holds a start taken while one already g
 | `RealmLink` | nf link, no data: names the realm entity another entity belongs to |
 | `RealmGeneratePending` | tag, no data: a start asked for while the realm generates, held till it is done |
 | `WorldHeight` | byte: the realm's chunks above and below its middle. Given as it spawns (`world_height_default`), changed only before its terrain is made |
+| `WorldBlockTrees` | tag, no data: its trees are of whole blocks, not grown of fine voxels ([its trees](#world-trees)) |
 
 ## Systems and events
 
@@ -52,6 +53,13 @@ Each realm has its own, so two realms can differ, and a world played never chang
 - its land's heights, hills, biomes, lakes and sea all grow with it ([world generation](../features/world_generation.md))
 - a new realm starts at 3, 2 on a headset, or `--vertical`'s. Heights are bytes, so past 16 there's only more sky
 - tst world_height (heights), realm_height (the menu, saved)
+
+## World trees
+
+A realm's trees are grown of fine voxels ([trees.md](../design/trees.md)), or of whole blocks as they were before (`WorldBlockTrees`).
+Picked with the switch under World Height, saved and sent the same way. Only a game with both kinds offers it
+(`world_trees_choice`). With the tag, zoxel's realm makes no `BlockTree` blocks, so its biomes plant trees of wood and leaves.
+Tst: realm_height (the menu, saved), realm_biomes (the blocks), network_host_game (sent).
 
 ## Tests
 

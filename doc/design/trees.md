@@ -17,3 +17,4 @@ Tall trees of fine voxels, as grass tufts and street lamps are, where trees of w
 * Up close each is one of a kind ([variety](blocks.md)). Further off a wood has eight, and the one you walk up to keeps
   the shape it had: the same limbs turned a little, its own leaves
 * The same tree is there when you come back
+* Trees of whole blocks are still there for who likes them: a new world's World tab has a Voxel Trees switch, on to start with

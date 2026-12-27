@@ -5,6 +5,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-27
+- 2026-12-27 [world] tall trees of fine voxels, no two alike up close, that sway in the wind; a new world's Voxel Trees switch gives the old ones of blocks ([trees.md](../design/trees.md), tst tree_blocks, tree_vode, realm_height)
 - 2026-12-27 [streaming] a row of land sometimes never loaded: a streamer moved between the two times its place was read ([how](../engine/thread_safety.md), tst two_streamers)
 - 2026-12-27 [musics] a realm generated again has one set of instruments, not another beside the old (tst music_realm_restart)
 - 2026-12-27 [editor] the hud no longer shows faintly through the editor's windows: their fill was a little see through

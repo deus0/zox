@@ -39,6 +39,7 @@ byte zox_tst_network_host_game_ready(ecs* world) {
         set_FolderPath(world, zox_tst_netui_host_realm, "");
         zox_setv(zox_tst_netui_host_realm, Seed, 4321);
         zox_setv(zox_tst_netui_host_realm, WorldHeight, world_height_default + 2);
+        zox_add(zox_tst_netui_host_realm, WorldBlockTrees);
         zox_setv(zox_tst_netui_host_realm, ClockScale, 1);
         const entity game = zox_new();
         zox_add(game, Game);
@@ -137,6 +138,7 @@ void zox_tst_network_host_game_check(ecs* world) {
     const entity client = zox_tst_netui_host_client;
     zox_tst_check(zox_has(client, WorldHeight) && zox_getv(client, WorldHeight) == zox_getv(realm, WorldHeight),
         "the client heard its realm is [%i] tall, not [%i]", zox_has(client, WorldHeight) ? zox_getv(client, WorldHeight) : 0, zox_getv(realm, WorldHeight));
+    zox_tst_check(zox_has(client, WorldBlockTrees), "the client heard nothing of its realm's trees of blocks");
     zox_tst_check(zox_has(client, Seed) && zox_getv(client, Seed) == zox_getv(realm, Seed),
         "the client was sent realm seed [%lld], the realm's [%lld]",
         zox_has(client, Seed) ? (long long) zox_getv(client, Seed) : 0ll, (long long) zox_getv(realm, Seed));

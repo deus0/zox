@@ -111,6 +111,9 @@ entity load_save_realm(ecs* world, entity game, const char* path) {
     if (info.height) {
         zox_setv(realm, WorldHeight, info.height);
     }
+    if (info.block_trees) {
+        zox_add(realm, WorldBlockTrees);
+    }
     return realm;
 }
 

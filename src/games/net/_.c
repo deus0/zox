@@ -50,6 +50,7 @@ void net_realm_send_system(iter* it) {
             PacketWriter w = packet_writer_reliable(zox_packet_realm);
             packet_write_lint(&w, zox_getv(realm, Seed));
             packet_write_byte(&w, realm_world_height(world, realm));
+            packet_write_byte(&w, zox_has(realm, WorldBlockTrees));
             net_send_reliable(socket->value, reliables, sequence, zox_getv(peers[j], TargetNetAddress),
                 zox_getv(peers[j], TargetNetPort), &w);
             zox_add(peers[j], NetRealmSent);
@@ -71,7 +72,7 @@ void net_join_game_event(ecs* world, entity net_player) {
         return;
     }
     const entity realm = spawn_realm(world, game, zox_getv(net_player, Seed));
-    zox_setv(realm, WorldHeight, zox_getv(net_player, WorldHeight));
+    realm_copy_choices(world, net_player, realm);
     zox_set_parent(world, net_player, realm);   // its peers, and what stands for them, go with the realm
     zox_setv(game, GameStateTarget, zox_game_load_start);
 }
@@ -104,11 +105,15 @@ void net_realm_receive_system(iter* it) {
             packet_read_ushort(&r);
             const lint seed = packet_read_lint(&r);
             const byte height = packet_read_byte(&r);
+            const byte block_trees = packet_read_byte(&r);
             if (!r.ok || height < world_height_min || zox_has(e, Seed)) {
                 continue;   // broken, or had already
             }
             zox_setv(e, Seed, seed);
             zox_setv(e, WorldHeight, height);
+            if (block_trees) {
+                zox_add(e, WorldBlockTrees);
+            }
             zox_logv("[net] the room's realm seed [%lld]", (long long) seed);
             if (zox_valid(zox_get_link(world, e, NetLink))) {
                 delay_event(world, &net_join_game_event, e, 0);

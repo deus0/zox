@@ -21,7 +21,8 @@ void enter_new_realm(ecs *world, entity player, const char* name) {
     zox_set(game, GameStateTarget, { zox_game_load_start });
     // zox_logv("game_path [%s]", game_path);
     // zox_log("confirm new realm [%s] [%lu]", game_name, seed);
-    RealmInfo info = { .seed = (uint) seed, .last = (int64_t) time(NULL), .height = zox_getv(realm, WorldHeight) };
+    RealmInfo info = { .seed = (uint) seed, .last = (int64_t) time(NULL), .height = zox_getv(realm, WorldHeight),
+        .block_trees = zox_has(realm, WorldBlockTrees) };
     if (name && name[0]) {
         snprintf(info.name, sizeof(info.name), "%s", name);
     } else {
@@ -88,10 +89,9 @@ void on_confirmed_new_realm(ecs *world, ClickEventData event) {
     }
     // a different seed typed: its realm made again with it, entered once it's linked
     if (zox_valid(realm) && seed != (uint) zox_getv(realm, Seed)) {
-        const byte height = zox_getv(realm, WorldHeight);
-        zox_delete(realm);
         const entity again = spawn_realm(world, game, seed);
-        zox_setv(again, WorldHeight, height);
+        realm_copy_choices(world, realm, again);
+        zox_delete(realm);
         delay_event(world, &delay_enter_named_realm, player, 0.01);
         return;
     }
@@ -160,6 +160,20 @@ void on_slide_new_realm_height(ecs* world, const SlideEventData* data) {
     zox_add(text, Refresh);
 }
 
+// the realm the menu is for grows trees of fine voxels, or stands trees of blocks: it's generated once it's entered
+void on_toggle_new_realm_trees(ecs* world, const ToggleEventData* data) {
+    const entity game = zox_get_link(world, data->player, GameLink);
+    const entity realm = zox_valid(game) ? zox_get_link(world, game, RealmLink) : 0;
+    if (!zox_valid(realm)) {
+        return;
+    }
+    if (data->value) {
+        zox_remove(realm, WorldBlockTrees);
+    } else {
+        zox_add(realm, WorldBlockTrees);
+    }
+}
+
 // tabs: Realm, its name (one from its seed to start) and its seed, typed or randomised; World, how its land's made
 entity spawn_menu_new_realm(
     ecs *world,
@@ -191,16 +205,23 @@ entity spawn_menu_new_realm(
     const byte height = zox_getv(realm, WorldHeight);
     char height_label[32];
     snprintf(height_label, sizeof(height_label), new_realm_height_label, height);
-    SpawnListElement world_elements[] = {
+    SpawnListElement world_elements[3] = {
         { .type = list_element_type_slider, .text = height_label, .value = height,
             .value_bounds = { world_height_min, int_max(world_height_max, height) }, .whole = 1,
             .on_slide = { &on_slide_new_realm_height },
             .tooltip = "How tall its land is, its hills and seas grow with it" },
-        { .type = list_element_type_button, .text = "Enter", .on_click = { &on_confirmed_new_realm } },
     };
+    byte world_count = 1;
+    if (world_trees_choice) {
+        world_elements[world_count++] = (SpawnListElement) { .type = list_element_type_toggle, .text = "Voxel Trees",
+            .value = !zox_has(realm, WorldBlockTrees), .on_toggle = { &on_toggle_new_realm_trees },
+            .tooltip = "Tall trees that sway, or off for trees of blocks" };
+    }
+    world_elements[world_count++] = (SpawnListElement) { .type = list_element_type_button, .text = "Enter",
+        .on_click = { &on_confirmed_new_realm } };
     const char* names[] = { "Realm", "World" };
     SpawnListElement* tabs[] = { realm_elements, world_elements };
-    const byte counts[] = { sizeof(realm_elements) / sizeof(realm_elements[0]), sizeof(world_elements) / sizeof(world_elements[0]) };
+    const byte counts[] = { sizeof(realm_elements) / sizeof(realm_elements[0]), world_count };
     const entity e = spawn_window_tabs(world, prefab_window, zox_get_link(world, player, CanvasLink), "Where", header_font_size,
         list_font_size, (ClickEvent) { &on_cancelled_new_realm }, zox_alignment_centre, zox_huds_window_anchor, padding,
         2, names, tabs, counts, counts[0], 0, (ClickEvent) { NULL }, NULL).x;
