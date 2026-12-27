@@ -130,6 +130,11 @@ From playing the game: confirm, reproduce in a test, then fix. Fixed ones go to 
 ## Engine bugs
 - vulkan's validation reports `mask_texture` bound to a colour texture where a mask of whole numbers goes, as a voxel world starts
   (zoxel and the voxels sample, 2026-12-27): ten at once, then its limit hides the rest, so whether it goes on isn't known
+- [ ] outline_views (2026-12-28): with Camera Outlines on, no ring is drawn round the slime or the grass. Fails on master too, in parts' module build
+- [ ] **Terrain Res changed while a world is open** (2026-12-28, read in the code, not tried): the setting writes the global `terrain_depth`
+  at once. The open terrain keeps its own `NodeDepth`, but its lods (chunks3/fun/lods.c, voxel/sys/stream.c), region streaming
+  (regions/sys/stream.c) and a saved character's bounds (character_io.c) read the global, so the two disagree till a new world. They
+  should read the terrain's own. A saved world opened at another Terrain Res has the same trouble: its depth isn't saved with the realm
 - `prefab_set_mesh_indicies` does nothing, and says nothing, on an entity spawned in the same system or observer: its mesh has no
   triangles (found by the cube sample, 2026-12-27)
 - a realm with one biome logs "No biomes on realm" for every tunk: `average.c` asks for two (found by the voxels sample, 2026-12-27)

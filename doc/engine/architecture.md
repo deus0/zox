@@ -167,6 +167,9 @@ A module publishes the data needed by its consumers. A [central controller](depr
 - **Observers react to changes.** `Loaded`, `Dirty` or a more specific event triggers the owning module's response.
 - **Phases order shared work.** GPU creation and uploads use the existing GPU/upload phase, not a central list of module calls.
 - **Each module owns its setup and cleanup.** Another module may supply data or an event, but does not execute that setup for it.
+- **Ownership comes before the count of links** (2026-12-28). A component stays in the module that owns its subject: `DestroyInTime` in timing
+  with its system, `Loaded` in saves, `RealmLink` in realms. Using it from there is healthy. What to undo is a module doing another's
+  work: the owner does it, from a tag or an event.
 
 [Saves](../../src/saves/ins/files.c) discovers a file. The [Sounds importer](../../src/sounds/sys/_.c)
 selects sound jobs and the [registration observer](../../src/sounds/_.c) handles `Loaded`.
