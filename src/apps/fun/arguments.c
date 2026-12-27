@@ -1,9 +1,18 @@
+// no sound at all: the device was opened before the arguments
+static void apps_silence(void) {
+    nosounds = 1;
+#ifdef zox_sdl
+    if (audio_enabled) {
+        zox_dispose_audio();
+        audio_enabled = 0;
+    }
+#endif
+}
+
 void process_arguments_apps(ecs *world, char* args[], int count) {
     (void) world;
     for (int i = 1; i < count; i++) {
-        if (strcmp(args[i], "-z") == 0 || strcmp(args[i], "--headless") == 0) {
-            headless = 1;
-        } else if (strcmp(args[i], "-w") == 0 || strcmp(args[i], "--windowed") == 0) {
+        if (strcmp(args[i], "-w") == 0 || strcmp(args[i], "--windowed") == 0) {
             fullscreen = 0;
             zox_settings_set_by_args("Fullscreen");
         } else if (strcmp(args[i], "-f") == 0 || strcmp(args[i], "--fullscreen") == 0) {
@@ -27,24 +36,11 @@ void process_arguments_apps(ecs *world, char* args[], int count) {
             fullscreen = 0;
             zox_settings_set_by_args("Fullscreen");
             maximized = 0;
-            nosounds = 1;
-            // silent: tests turn sounds on to check them (music_plays), the device opened before args
-#ifdef zox_sdl
-            if (audio_enabled) {
-                zox_dispose_audio();
-                audio_enabled = 0;
-            }
-#endif
+            apps_silence();      // tests turn sounds on to check them (music_plays)
             zox_logv("+ setting enabled [background]");
         } else if (strcmp(args[i], "--mute") == 0) {
             // no sound at all (a headset's scripted runs at night: bsh/vr/quest.sh, debug.zoxel.mute)
-            nosounds = 1;
-#ifdef zox_sdl
-            if (audio_enabled) {
-                zox_dispose_audio();
-                audio_enabled = 0;
-            }
-#endif
+            apps_silence();
         } else if (strcmp(args[i], "--sounds") == 0) {
             // after --background, i.e. tests that listen (bash bsh/tst.sh <name> --sounds)
             nosounds = 0;

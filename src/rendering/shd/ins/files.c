@@ -1,18 +1,22 @@
 void spawn_file_types_shaders(ecs* world) {
     files_hashmap_shaders = create_string_hashmap(64);
     files_count_shaders = 0;
-#ifndef zox_headless
+    if (render_backend == zox_render_backend_headless) {
+        return;     // --headless: none read
+    }
     const entity vertex = spawn_file_type(world, "shaders", ".vert", 1);
     const entity fragment = spawn_file_type(world, "shaders", ".frag", 1);
     zox_add(vertex, ShaderFile);
     zox_add(fragment, ShaderFile);
-#endif
 }
 
 static void shader_file_manager_event(iter* it) {
     zox_sys_world();
     for (int i = 0; i < it->count; i++) {
         const entity manager = it->entities[i];
+        if (render_backend == zox_render_backend_headless) {
+            continue;
+        }
         zox_set(manager, ShaderUboLimit, { zox_get_safe_ubo_size() });
         // before any shader's source is made (its header, view.glsl's zox_eye); only with XR on: its 3D programs then
         //  draw only into two view targets

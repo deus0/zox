@@ -13,6 +13,7 @@ void zox_sdl_vulkan_found(SDL_Window* window);
     #include "headless/_.c"
 #endif
 #include "fun/lifecycle.c"
+#include "fun/headless.c"
 #ifdef zox_sdl
     #include "sdl/_.c"
 #elif zox_glut
@@ -82,7 +83,7 @@ void import_apps(ecs* world) {
         "        --window WxH        a window this size (tests that draw little: --window 64x64)\n"
         "        --nohud             no ui (--noui), for screenshots of the world\n"
         "        --noskybox          no skybox (tests: a plain camera background)\n"
-        "    -z  --headless          no window\n"
+        "    -z  --headless          no window, a game in text plays in the terminal\n"
         "        --vsync             vsync on (--enablevsync)\n"
         "        --novsync           vsync off (--disablevsync)\n");
     zox_module_dispose(module_dispose_apps);

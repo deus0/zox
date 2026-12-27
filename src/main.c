@@ -9,6 +9,7 @@ int main(int argc, char* argv[]) {
     configure_android_test_arguments(&argc, &argv);
 #endif
     const byte launch_help = prepare_launch_arguments(argc, argv);
+    apps_headless_argument(argc, argv);
     zox_log("+ Starting Zox Engine +");
 #ifdef zox_android
     __android_log_print(ANDROID_LOG_INFO, "SDL", "Zoxel Android logging TEST");
@@ -46,7 +47,7 @@ int main(int argc, char* argv[]) {
         cores); // sets ecs threads
     // TODO We should really hide the library used here
 #ifdef zox_sdl
-    if (initialize_sdl(game_name) == EXIT_FAILURE) {
+    if (!headless && initialize_sdl(game_name) == EXIT_FAILURE) {
         zox_loge("[initialize_sdl] failed");
         return EXIT_FAILURE;
     }
@@ -56,7 +57,7 @@ int main(int argc, char* argv[]) {
     zox_logv("Spawning Game");
     entity game = spawn_game(world);
     zox_logv("Spawning App");
-    entity app;
+    entity app = 0;
 #ifdef zox_xr
     app = spawn_app(world, game_name);
     if (!xr_begin()) {
@@ -64,7 +65,7 @@ int main(int argc, char* argv[]) {
         return EXIT_FAILURE;
     }
 #elif defined(zox_sdl)
-    app = spawn_engine_app(world, game_name);
+    app = headless ? 0 : spawn_engine_app(world, game_name);
     if (app) {
         if (zox_init_glew() == EXIT_FAILURE) {
             return EXIT_FAILURE;
@@ -76,15 +77,15 @@ int main(int argc, char* argv[]) {
             "game.bmp");
     }
 #endif
-#ifndef zox_headless
-    spawn_settings(world, app, game_name);
-    zox_logv("Initializing Devices");
-    spawn_devices_on_app(world, app);
-    zox_logv("Initializing Rendering");
-    initialize_rendering(render_backend);
-#else
-    app = spawn_headless_app(world);
-#endif
+    if (headless) {
+        app = spawn_headless_app(world);
+    } else {
+        spawn_settings(world, app, game_name);
+        zox_logv("Initializing Devices");
+        spawn_devices_on_app(world, app);
+        zox_logv("Initializing Rendering");
+        initialize_rendering(render_backend);
+    }
     if (app) {
         zox_set_parent(world, game, app);
         zox_link(world, app, GameLink, game);
