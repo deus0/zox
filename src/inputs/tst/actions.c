@@ -1,6 +1,7 @@
 // tst: input_actions, an action filled from what's bound to it (fun/action.c), all by tags of the test's own
 //  - a keyboard, a mouse and a gamepad of a bare entity: a key and a stick push an axis, a key and a mouse button press
 //    a button, a wheel notch presses one while the mouse is locked, a digit gives its number
+//  - a trigger presses it, not while its hand's ray is on a 3D ui
 //  - two maps binding one key: the higher's action is pressed, the lower's not, till the higher is off; one that takes the
 //    keyboard leaves none of it to the others, a gamepad still plays
 //  - a Disabled device gives nothing, a key let go leaves the button to what else holds it
@@ -79,6 +80,16 @@ static void zox_tst_input_actions_check(ecs* world) {
     zox_setm(pointer, ZeviceWheel, ((int2) { 0, -1 }));
     zox_tst_input_actions_button(world, player, "a notch the other way", 0, 0, 0);
     zox_setm(pointer, ZeviceWheel, int2_zero);
+    // a trigger while its hand points at a 3D ui is the ui's
+    const entity trigger = spawn_device_button(world, prefab_zevice_button, gamepad, zox_btn_rt, 0);
+    const entity ray = spawn_zevice_pointer(world, prefab_zevice_pointer, gamepad, 0, 0);
+    const entity canvas = zox_new();
+    zox_setv(trigger, ZeviceButton, process_input_button(0, 1));
+    zox_tst_input_actions_button(world, player, "a trigger", 1, 1, 0);
+    zox_set_link(world, ray, CanvasLink, canvas);
+    zox_tst_input_actions_button(world, player, "a trigger, its ray on a ui", 0, 0, 0);
+    zox_setv(trigger, ZeviceButton, 0);
+    zox_delete(canvas);
     // the number, on the frame it's pressed
     const entity three = keyboard_get_key(world, keyboard, zox_key_3);
     const entity pick = get_input_action(world, player, zox_id(TstActionPick));
@@ -124,6 +135,7 @@ void zox_tsts_input_actions(ecs* world) {
     bind_key(world, map, zox_id(TstActionButton), zox_key_space);
     bind_input(world, map, zox_id(TstActionButton), zox_id(Mouse), zox_id(ZevicePointer), 0);
     zox_add(bind_input(world, map, zox_id(TstActionButton), zox_id(Mouse), zox_id(ZeviceWheel), zox_wheel_up), InputBindingLocked);
+    zox_add(bind_button(world, map, zox_id(TstActionButton), zox_btn_rt), InputBindingOffUi);
     bind_key_axis(world, map, zox_id(TstActionPick), zox_key_3, (float2) { 3, 0 });
     zox_tst_add("input_actions", zox_tst_input_actions_ready, zox_tst_input_actions_check, 10);
 }

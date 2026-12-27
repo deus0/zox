@@ -28,7 +28,7 @@ void take_input_device(ecs* world, entity map, entity device, byte priority) {
 
 // a source bound to an action in a map, all by their tags: a device (Keyboard), its zevice's component (ZeviceButton)
 //  and type (zox_key_space)
-//  - more on the binding it returns: ZeviceStick (a button's push of an axis), InputBindingLocked
+//  - more on the binding it returns: ZeviceStick (a button's push of an axis), InputBindingLocked, InputBindingOffUi
 entity bind_input(ecs* world, entity map, entity action, entity device, entity zevice, byte type) {
     const entity e = zox_new();
     zox_add(e, InputBinding);

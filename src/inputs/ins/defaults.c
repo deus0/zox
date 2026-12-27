@@ -28,10 +28,13 @@ void spawn_input_defaults(ecs* world) {
     bind_button(world, map, zox_id(ActionJump), zox_btn_a);
     bind_key(world, map, zox_id(ActionRise), zox_key_e);
     bind_key(world, map, zox_id(ActionSink), zox_key_q);
-    bind_input(world, map, zox_id(ActionPrimary), zox_id(Mouse), zox_id(ZevicePointer), 0);
-    bind_button(world, map, zox_id(ActionPrimary), zox_btn_rt);
-    bind_input(world, map, zox_id(ActionUse), zox_id(Mouse), zox_id(ZevicePointerRight), 0);
-    bind_button(world, map, zox_id(ActionUse), zox_btn_lt);
+    // a mouse played as a finger (zox_dbg_touch_with_mouse) presses the touch buttons instead
+    if (!zox_dbg_touch_with_mouse) {
+        bind_input(world, map, zox_id(ActionPrimary), zox_id(Mouse), zox_id(ZevicePointer), 0);
+        bind_input(world, map, zox_id(ActionUse), zox_id(Mouse), zox_id(ZevicePointerRight), 0);
+    }
+    zox_add(bind_button(world, map, zox_id(ActionPrimary), zox_btn_rt), InputBindingOffUi);
+    zox_add(bind_button(world, map, zox_id(ActionUse), zox_btn_lt), InputBindingOffUi);
     // the same keys in and out of the menus
     const entity maps[] = { map, zox_id(MapMenus) };
     for (uint i = 0; i < 2; i++) {

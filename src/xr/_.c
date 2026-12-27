@@ -95,6 +95,7 @@ void import_xr(ecs* world) {
     zox_spawn_prefabs_xr(world);
     zox_on_add(xr_players_ready_event, [none] players.PlayersReady);
     zox_on_add(xr_eye_targets_dispose_event, [none] apps.GpuDispose);
+    zox_observer(xr_hand_use_event, EcsOnSet, [in] core.TriggerActionB, [none] raycasts.RaycastHanded);
     zox_systems_xr_hands(world);
     zox_systems_xr_body(world);
     zox_systems_xr_scale(world);

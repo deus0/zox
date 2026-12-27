@@ -16,6 +16,8 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-28 [sam] `bash bsh/sample.sh` lists the samples, builds and runs the one picked
 - 2026-12-28 [games] zeland is a project of its own as zwarm is ([zeland](https://github.com/deus0/zeland)), with its design, its todo and its picture tools
 - 2026-12-28 [games] zwarm is a project of its own as zixel is ([zwarm](https://github.com/deus0/zwarm))
+- 2026-12-28 [inputs] primary and use are read from their actions, no device walked: primary held by a system, use pressed by an observer. An XR hand's trigger on a 3D ui is kept
+  from both by its binding ([the action layer](../engine/inputs.md#the-action-layer), tst right_click, input_actions)
 - 2026-12-28 [characters] a jump is asked for by a tag, its clock is one component in seconds, jumped and landed are events: the landing was counted in frames from
   the jump's start, so at 60 a second a 3D landing's sound and rumble came as it took off ([jumping](../modules/characters.md#jumping), tst jump_landed)
 - 2026-12-28 [inputs] a player's jump press is kept on its action, not its character: a 2D character (zixel's) couldn't jump, and at 30 frames a second a jump

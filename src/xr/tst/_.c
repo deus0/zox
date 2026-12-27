@@ -24,6 +24,7 @@
 #include "hand_axes.c"
 #include "hand_rest.c"
 #include "ghost_hand.c"
+#include "hand_use.c"
 #include "options.c"
 #include "grip.c"
 #include "look_down.c"
@@ -64,6 +65,7 @@ void zox_tsts_xr(ecs* world) {
     zox_tsts_xr_hand_axes(world);
     zox_tsts_xr_hand_rest(world);
     zox_tsts_xr_ghost_hand(world);
+    zox_tsts_xr_hand_use(world);
     zox_tsts_xr_options(world);
     zox_tsts_xr_grip(world);
     zox_tsts_xr_look_down(world);

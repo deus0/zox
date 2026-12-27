@@ -1,4 +1,4 @@
-// tst: view_hits, a punch hits the same in third person as in first (controllers3/sys/raycaster.c, trigger.c)
+// tst: view_hits, a punch hits the same in third person as in first (controllers3/sys/raycaster.c, primary.c)
 //  - on the test level, a wall a block ahead: in first person, then third, its raycaster is on its head bone, at the
 //    same place there, its ray hits the same block as far away, and a gamepad's trigger lands a punch on it
 //  - third person, the camera swung to its side: the ray still goes the way the body faces

@@ -24,11 +24,18 @@ typedef struct {
     float2 push;
 } input_source;
 
+// a hand whose ray is on a 3D ui (its pointer's CanvasLink)
+static byte input_device_on_ui(ecs* world, entity device) {
+    const entity pointer = zox_get_child_by_id(world, device, zox_id(ZevicePointer));
+    return pointer && zox_valid(zox_get_link(world, pointer, CanvasLink));
+}
+
 static byte input_binding_takes(ecs* world, entity e, const input_source* source) {
     return zox_has(e, InputBinding) && zox_getv(e, DeviceButtonType) == source->type &&
         zox_get_link(world, e, ZeviceLink) == source->zevice &&
         zox_has_id(source->device, zox_get_link(world, e, DeviceLink)) &&
-        (!zox_has(e, InputBindingLocked) || zox_getv(source->device, MouseLock));
+        (!zox_has(e, InputBindingLocked) || zox_getv(source->device, MouseLock)) &&
+        (!zox_has(e, InputBindingOffUi) || !input_device_on_ui(world, source->device));
 }
 
 static void input_binding_press(ecs* world, entity actions, entity e, const input_source* source) {

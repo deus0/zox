@@ -83,7 +83,7 @@ Steps 7 and 10 agreed 2026-12-23. `TriggerActionA/B/E` are core components: the 
    3. [x] action step and pick (`actions_shortcut_system`): `action_shortcuts`, `action_wheel`
    4. [x] camera mode, free camera, fly (`player_toggle_camera_system`, `free_roam_toggle_system`, `player_fly_system`):
       `third_person_moves`, `free_roam_pose`
-   5. primary and use (`player3d_trigger_system`): `punch`, `xr_door`
+   5. [x] primary and use (`player3d_primary_system`, held; `use_pressed_event`, a press): `right_click`, `resume_no_punch`, `xr_door`
    6. move, run, crouch (`player3d_move_system`, `controller2_move_system`): `move_feel`, `crouch`, `xr_stick`,
       `xr_stick_speed`
    7. look and zoom (`player3_rotate_system`, `orbit_camera_system`, `free_camera_rotate_system`):

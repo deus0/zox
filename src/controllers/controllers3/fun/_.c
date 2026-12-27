@@ -1,6 +1,7 @@
 #include "labels.c"
 #include "third_person.c"
 #include "dialogue3.c"
+#include "act.c"
 
 // returns success
 byte get_player_linked_things(

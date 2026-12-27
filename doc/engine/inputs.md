@@ -30,9 +30,9 @@ match the raw zevices for it; "action" beside one that reads its action instead.
 | crouch | left control held | L3 toggles (not XR: no such zevice, the body crouches) | none | `player3d_move_system` |
 | jump, swim | space | A held | jump button | `player3d_jump_system` (action; a tap kept on it, `jump_pressed_event`); the button adds `TriggerJump` itself (`button_event_jump`), the character answers both |
 | fly up, down | E, Q (fly mode) | none | none | `player_fly_system` (action); Q E also move the free camera |
-| primary (`TriggerActionA`) | left button held | RT held, XR's right trigger | attack button | `player3d_trigger_system` (first and third person); `button_event_attack` |
-| use, talk (`TriggerActionB`) | right button pressed | LT pressed, XR's left trigger (its own ray) | speak button | `player3d_trigger_system`, `xr_hand_left_uses`; `button_event_speak` |
-| leave a dialogue (`TriggerActionE`) | none | none | none | `dialogue_exit_system` reads it, only a test sets it (`trigger.c` would, its key never read) |
+| primary (`TriggerActionA`) | left button held | RT held, XR's right trigger | attack button | `player3d_primary_system` (action, held; first and third person); `button_event_attack` |
+| use, talk (`TriggerActionB`) | right button pressed | LT pressed, XR's left trigger (its own ray) | speak button | `use_pressed_event` (action); `xr_hand_use_event`; `button_event_speak` |
+| leave a dialogue (`TriggerActionE`) | none | none | none | `dialogue_exit_system` reads it, only a test sets it (no action yet) |
 | action step | wheel (locked) | LB, RB, dpad left and right (XR: LB RB only) | tap the icon | `actions_shortcut_system` (action) |
 | action pick | 1 to 0 | none | tap the icon | `actions_shortcut_system` (action), `touch_select_action` |
 | pals | F | dpad up | none | `pals_call_system` (action) |
@@ -66,7 +66,7 @@ the control pipe's reports (`debug/ins/control.c`).
 
 1. **Most readers match devices themselves.** About 20 systems each walk devices then zevices, each with its own
    keyboard branch, `Disabled` checks, `Finger` skips and terminal check (`player_terminal_open` in 4 places). A
-   binding lives in the system that reads it, so rebinding, a new device or a fix is one edit per system. Six read
+   binding lives in the system that reads it, so rebinding, a new device or a fix is one edit per system. Eight read
    their actions.
 2. **Readers disagree on the same intent.** Run: X in 3D, LB or RB in 2D (LB RB step actions in 3D). Gamepad B backs out on release in `cancel_menu_system`,
    on press in `navigator_back`, which then has to repeat `cancel_menu_system`'s lookup
@@ -117,3 +117,5 @@ one thing in each and no reader checks the terminal. The readers move over one a
 - its reader: a system with `[in] inputs.ZeviceButton, [none] zoxgame.ActionWave`, its player by
   `get_input_action_player`, or an observer of its press: `zox_on_add(wave_event, [none] zoxgame.ActionWave,
   [none] inputs.KeyDown)` (gam/zoxel/eve/camera.c); several at once by `get_input_button(world, player, zox_id(ActionWave))`
+- a binding can count only at times: `InputBindingLocked` while its mouse is locked (the wheel's step),
+  `InputBindingOffUi` while its device points at no 3D ui (RT, LT: an XR hand's trigger clicks the ui its ray is on)

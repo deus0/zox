@@ -2,7 +2,7 @@
 //  then its gamepad's Next selected automatically and A pressed till the dialogue ends
 //  - an npc held ahead of the player (a quarter turn on while a wall's in the way) at eye height, the player turned to it, its camera level, first person
 //  - its right click is the trigger set (TriggerActionB, as touch's Speak): the fake mouse's right button never reached
-//    player3d_trigger_system (todo: find why, then press it)
+//    use_pressed_event (todo: find why, then press it)
 //  - the right click opens its dialogue window (DialogueUI on the player's canvas), the player in dialogue
 //  - each line typed out: its Next button shown (or its choices, the first taken), clicked with the fake mouse's left button, till the window closes
 //  - then: the player playing again, the game still running (right clicking an npc crashed, 2026-11-28: the dialogue

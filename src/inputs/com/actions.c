@@ -5,6 +5,7 @@
 zox_tag(InputActions);
 zox_tag(InputBinding);          // a source (DeviceLink, ZeviceLink, DeviceButtonType) and the action it presses
 zox_tag(InputBindingLocked);    // only counts while its device's mouse is locked (MouseLock)
+zox_tag(InputBindingOffUi);     // only counts while its device points at no 3D ui (an XR hand: its trigger clicks that)
 zox_tag(InputActionLink);       // a binding's action, by its tag
 zox_tag(InputMapLinks);         // the maps that are on, by their tags
 zoxc_byte(InputMapPriority);    // on a map: of those on, the highest binding a source takes it, lower ones never see it
@@ -29,6 +30,7 @@ void zox_components_input_actions(ecs* world) {
     zoxd_tag(InputActions);
     zoxd_tag(InputBinding);
     zoxd_tag(InputBindingLocked);
+    zoxd_tag(InputBindingOffUi);
     zoxd_nf_link(InputActionLink);
     zoxd_tag(InputMapLinks);        // fragments: one put off twice in a merge aborts a non fragmenting one (flecs)
     zoxd_byte(InputMapPriority);

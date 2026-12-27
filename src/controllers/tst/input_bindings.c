@@ -54,8 +54,9 @@ static entity zox_tst_ib_finger(ecs* world, byte type) {
     return 0;
 }
 
-// a reader run as in a frame: the player's actions filled, its changes deferred, then merged
+// a reader run as in a frame: the last one's presses off, the player's actions filled, its changes deferred, then merged
 static void zox_tst_ib_run(ecs* world, entity reader) {
+    zox_run(world, zox_id(key_down_reset_system));
     zox_run(world, zox_id(input_actions_system));
     zox_defer_begin();
     zox_run(world, reader);
@@ -214,7 +215,7 @@ static void zox_tst_ib_triggered(ecs* world, entity character, const char* name,
 }
 
 static void zox_tst_ib_check_triggers(ecs* world, entity character) {
-    const entity reader = zox_id(player3d_trigger_system);
+    const entity reader = zox_id(player3d_primary_system);
     zox_setm(character, TriggerActionA, 0);
     zox_setm(character, TriggerActionB, 0);
     zox_setm(zox_tst_ib_mouse, ZevicePointer, process_input_button(0, 1));

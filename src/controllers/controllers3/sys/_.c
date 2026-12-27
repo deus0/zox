@@ -4,7 +4,7 @@
 #include "orbit.c"
 #include "jump.c"
 #include "auto_jump.c"
-#include "trigger.c"
+#include "primary.c"
 #include "flying.c"
 #include "shortcuts.c"
 #include "actions.c"
@@ -65,11 +65,12 @@ void zox_systems_controllers3(ecs *world) {
         zoxp_spawn,
         [none] players.Player
     );
-    zox_system(
-        player3d_trigger_system,
-        zoxp_update,
-        [in] players.PlayerState,
-        [none] players.Player
+    // as the actions are filled, so a use pressed with it (eve/use.c) is the same frame's
+    zox_system_1(
+        player3d_primary_system,
+        zoxp_spawn,
+        [in] inputs.ZeviceButton,
+        [none] inputs.ActionPrimary
     );
     // flying (free roam, F1): debug builds only
 // #ifdef zox_debug

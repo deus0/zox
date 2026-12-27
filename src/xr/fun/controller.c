@@ -184,20 +184,24 @@ void xr_hand_raycast(ecs* world, entity device, byte hand, byte tracked) {
     xr_hand_ray(world, device, xr_hand_aim_position[hand], direction, tracked);
 }
 
-// the left controller does its character's LT uses (block_activate_system, dialogue_begin_system: TriggerActionB,
-//  CharacterLink) on its own ray, the character's own skipped (RaycastHanded)
-static void xr_hand_left_uses(ecs* world, entity device, entity character) {
-    zox_setv(device, TriggerActionB, character && zox_has(character, TriggerActionB) ? zox_getv(character, TriggerActionB) : 0);
-    if (!character) {
-        return;
-    }
-    if (zox_get_link(world, device, CharacterLink) != character) {
-        zox_set_link(world, device, CharacterLink, character);
+// a use of a character whose rays are its hands' (RaycastHanded) is its left controller's, on that hand's own ray
+//  (block_activate_system, dialogue_begin_system: TriggerActionB, for the character by CharacterLink)
+static void xr_hand_use_event(iter* it) {
+    zox_sys_world();
+    zox_sys_begin();
+    zox_sys_in(TriggerActionB);
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_e();
+        zox_sys_i(TriggerActionB, trigger);
+        const entity device = xr_controllers[xr_hand_left];
+        if (trigger->value == zox_dirty_trigger && zox_valid(device) && zox_get_link(world, device, CharacterLink) == e) {
+            zox_setv(device, TriggerActionB, zox_dirty_trigger);
+        }
     }
 }
 
 // in play each tracked hand's ray is its trigger's: the character's ray (RT's actions) the right hand's (the left's if
-//  it's lost), LT's uses the left controller's own (xr_hand_left_uses); its head's not cast (RaycastHanded, the
+//  it's lost), LT's uses the left controller's own (xr_hand_use_event); its head's not cast (RaycastHanded, the
 //  crosshair skipped); with no hand tracked the head's is
 void xr_hand_rays_sync(ecs* world) {
     const entity character = xr_hand_rays_character(world);
@@ -211,8 +215,9 @@ void xr_hand_rays_sync(ecs* world) {
     if (zox_valid(camera)) {
         zox_set_tag(camera, RaycastHanded, handed);
     }
-    if (zox_valid(xr_controllers[xr_hand_left])) {
-        xr_hand_left_uses(world, xr_controllers[xr_hand_left], handed ? character : 0);
+    const entity left = xr_controllers[xr_hand_left];
+    if (handed && zox_valid(left) && zox_get_link(world, left, CharacterLink) != character) {
+        zox_set_link(world, left, CharacterLink, character);
     }
     if (handed) {
         const byte hand = xr_hand_tracked[1] ? xr_hand_right : xr_hand_left;
