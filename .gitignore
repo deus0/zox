@@ -4,11 +4,13 @@
 # bin: Binary Executables
 /bin
 # ext: External Projects (Sdl | Glut)
-/ext
+/ext/*
+!/ext/sdl3
 # lib: Compiled Libraries (so | dll)
 /lib
 # inc: External Header Files
-/inc
+/inc/*
+!/inc/flecs
 # zip: Zipped Builds for Publioshing
 /zip
 # pkg: Linux System Packing (arch/deb)
