@@ -10,6 +10,7 @@ bottom, with what it shows at its end. In reading order:
 | [cube](cube/_.c) | the player's camera, the sun and a lit mesh that turns |
 | [button](button/_.c) | a window with a label, and a button that changes it |
 | [voxels](voxels/_.c) | a realm's blocks and biomes, its land streamed round a free camera |
+| [platformer](platformer/_.c) | a side on 2D land of tiles, walked and jumped |
 
 ## Run one
 
