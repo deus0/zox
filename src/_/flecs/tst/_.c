@@ -12,6 +12,7 @@
 #include "spinlock.c"
 #include "wildcard_remove.c"
 #include "assume.c"
+#include "world_end.c"
 #include "event_costs.c"
 
 #include "pipeline_syncs.c"
@@ -39,6 +40,7 @@ void zox_tsts_flecs(ecs* world) {
     zox_tst_add("nf_dying_parent", zox_tst_nf_ready, zox_tst_nf_dying_parent_check, 30);
     zox_tst_add("nf_dying_parent_stage", zox_tst_nf_ready, zox_tst_nf_dying_parent_stage_check, 30);
     zox_tst_add("nf_dying_grandparent", zox_tst_nf_ready, zox_tst_nf_dying_grandparent_check, 30);
+    zox_tst_add("nf_linked_parent", zox_tst_nf_ready, zox_tst_nf_linked_parent_check, 30);
     zox_tst_add("nf_remove_parent", zox_tst_nf_ready, zox_tst_nf_remove_parent_check, 30);
     zox_tst_add("mass_spawn", zox_tst_mass_spawn_ready, zox_tst_mass_spawn_check, 60);
     zox_tst_set_setup("mass_spawn", NULL, 1);
@@ -52,6 +54,8 @@ void zox_tsts_flecs(ecs* world) {
     zox_tst_set_setup("instance_id_reuse", NULL, 1);
     zox_tst_add("assume", zox_tst_assume_ready, zox_tst_assume_check, 10);
     zox_tst_set_setup("assume", NULL, 1);
+    zox_tst_add("query_world_end", zox_tst_assume_ready, zox_tst_query_world_end_check, 30);
+    zox_tst_set_setup("query_world_end", NULL, 1);
     zox_tst_add("flecs_wildcard_remove", zox_tst_wildcard_remove_ready, zox_tst_wildcard_remove_check, 30);
     zox_tst_add("flecs_event_costs", zox_tst_event_costs_ready, zox_tst_event_costs_check, 60);
     zox_tst_add("flecs_event_scaling", zox_tst_event_scaling_ready, zox_tst_event_scaling_check, 120);

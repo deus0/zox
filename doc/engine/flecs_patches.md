@@ -33,7 +33,7 @@ flecs.c is patched by bsh/devops/flecs_fix.sh after downloading, each patch has 
 - Marker: ZOXEL PATCH nf parent
 - Problem: Deleting a tree (a realm), ids marked while clearing (ChildOf, character) are cleared after the tables that held their parents, so a non fragmenting child (EcsParent, a character's stats) is deleted when its parent already is. flecs_non_fragmenting_childof_move asserted the parent was alive (ECS_INTERNAL_ERROR).
 - Fix: the parent's child record still exists, keep its bookkeeping, skip the steps that use the dead parent entity (the spawner check, renaming under its path), the child is being deleted.
-- Repro: bash bsh/tst.sh menu_flow (ending a game with npcs' stats non fragmenting)
+- Repro: bash bsh/tst.sh nf_linked_parent (a character linked to its own stat, its realm deleted)
 - Upstream: not reported yet
 
 ### Deleting an entity walked every non fragmenting component record
@@ -83,8 +83,7 @@ flecs.c is patched by bsh/devops/flecs_fix.sh after downloading, each patch has 
   `flecs_query_cache_remove_table_from_group` asserted that `qt_other` was non-null.
 - Fix: do not queue rematches once `EcsWorldQuit` or `EcsWorldFini` is set. Current upstream has the equivalent guard
   using its newer `EcsWorldFiniRoots` state; this backports that lifecycle rule to v4.2.0.
-- Repro: `bash bsh/tst.sh exit_menu` with a `build.sh zoxel --debug --memory` target, after normal main shutdown calls
-  `dispose_zox`
+- Repro: bash bsh/tst.sh query_world_end (two instances and a cached query on what their prefabs pass on, the world ended)
 - Upstream: fixed in the upstream query cache's `group.c` and `cache.c`; remove this patch when updating to a
   release with the `EcsWorldFiniRoots` guard
 

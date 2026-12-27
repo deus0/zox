@@ -351,6 +351,35 @@ void zox_tst_nf_dying_grandparent_check(ecs* world) {
     zox_delete(prefab);
 }
 
+// tst: nf_linked_parent, a realm's end where a character links to its own stat: the link makes flecs delete the
+//  character before the stat, a non fragmenting child whose parent is dead when its own turn comes
+//  - with another child in a table of its own (ChildOf), and with the character linked to itself
+//  - flecs patch "nf parent" (doc/engine/flecs_patches.md), without it flecs asserts the parent is alive
+//  - run: bash bsh/tst.sh nf_linked_parent
+void zox_tst_nf_linked_parent_check(ecs* world) {
+    for (byte self = 0; self <= 1; self++) {
+        const entity link = zox_new();
+        const entity realm = zox_new();
+        const entity character = zox_new();
+        const entity stat = zox_new();
+        const entity part = self ? 0 : zox_new();
+        if (part) {
+            zox_set_parent(world, part, character);
+        }
+        zox_set_parent(world, character, realm);
+        zox_set_parent_non_fragment(world, stat, character);
+        ecs_add_pair(world, character, link, stat);
+        if (self) {
+            ecs_add_pair(world, character, link, character);
+        }
+        zox_delete(realm);
+        zox_tst_check(!zox_alive(character), "the character outlived its realm");
+        zox_tst_check(!zox_alive(stat), "the stat outlived its character");
+        zox_tst_check(!part || !zox_alive(part), "the part outlived its character");
+        zox_delete(link);
+    }
+}
+
 // tst: nf_remove_parent, a removal observer can ask a non fragmenting child for its parent while that parent is being
 //  deleted with it (terrain_delete's generated-chunk observer did)
 static byte zox_tst_nf_remove_seen = 0;

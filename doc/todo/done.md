@@ -5,6 +5,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-27
+- 2026-12-27 [flecs] a test each for patches 03 and 08, two entities that crash without them (nf_linked_parent, query_world_end)
 - 2026-12-27 [saves] a chunk's file cut short part way was taken as whole, half its voxels missing, and written over so; it's refused now
   (load_voxel_node passes on a child's failure, tst block_table_trunc)
 - 2026-12-27 [samples] five small programs to learn the engine from, built as games are and started on every push ([sam](../../sam/readme.md))
