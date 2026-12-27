@@ -226,6 +226,7 @@ Sorted by duration, longest first. A test run by itself updates its own row (bsh
 | `gpu_restore` | 6.42 | Pass | 2026-12-05 | linux |
 | `tooltip_blink` | 6.39 | Pass | 2026-12-05 | linux |
 | `xr_body` | 6.37 | Pass | 2026-12-25 | windows |
+| `lint_style` | 6.35 | Pass | 2026-12-27 | linux |
 | `glow_light` | 6.28 | Pass | 2026-12-05 | linux |
 | `model_shapes` | 6.27 | Pass | 2026-12-05 | linux |
 | `skeleton_render` | 6.24 | Pass | 2026-12-05 | linux |
@@ -385,6 +386,7 @@ Sorted by duration, longest first. A test run by itself updates its own row (bsh
 | `terrain_collisions` | 1.31 | Pass | 2026-12-25 | windows |
 | `bone_pose` | 1.29 | Pass | 2026-12-25 | windows |
 | `punch_motion` | 1.28 | Pass | 2026-12-25 | windows |
+| `lint_maps` | 1.17 | Pass | 2026-12-27 | linux |
 | `euler_limits` | 1.07 | Pass | 2026-12-05 | linux |
 | `network_packet_filter` | 1.07 | Pass | 2026-12-05 | linux |
 | `network_room_reconnect` | 1.07 | Pass | 2026-12-05 | linux |
@@ -456,6 +458,7 @@ Sorted by duration, longest first. A test run by itself updates its own row (bsh
 | `octree_components` | 1.04 | Pass | 2026-12-05 | linux |
 | `terrain_gpu_mesh` | 1.04 | Pass | 2026-12-05 | linux |
 | `terrain_meshing_underside` | 1.04 | Pass | 2026-12-05 | linux |
+| `boots` | 0.67 | Pass | 2026-12-27 | linux |
 | `animation_shake` | 0.54 | Pass | 2026-12-05 | linux |
 | `block_datas_io` | 0.54 | Pass | 2026-12-05 | linux |
 | `camera_viewports` | 0.54 | Pass | 2026-12-05 | linux |
@@ -622,4 +625,5 @@ Sorted by duration, longest first. A test run by itself updates its own row (bsh
 | `xr_frustum` | 0.53 | Pass | 2026-12-05 | linux |
 | `xr_room_scale` | 0.53 | Pass | 2026-12-05 | linux |
 | `lint_base` | 0.49 | Pass | 2026-12-25 | windows |
-| `lint_systems` | 0.07 | Pass | 2026-12-05 | linux |
+| `lint_systems` | 0.25 | Pass | 2026-12-27 | linux |
+| `lint_links` | 0.12 | Pass | 2026-12-27 | linux |

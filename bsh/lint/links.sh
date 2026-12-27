@@ -3,11 +3,11 @@
 #  - queued together the unlink lands last and the new target is lost: linking alone replaces it
 #  - flags an unlink of an exclusive link (zoxd_nf_link) then a link of the same one on the same entity within 12
 #    lines, in the same scope (a line out of the unlink's indent ends it, so an if and its else are fine)
-#  - prints each as file:line, exit 1 if any; reads the folders given, src and gam without any, tests left out
+#  - prints each as file:line, exit 1 if any; reads the folders given, src, gam and sam without any, tests left out
 #  - needs only bash and grep
 cd "$(dirname "$0")/../.." || exit 2
 roots=("$@")
-(( ${#roots[@]} )) || roots=(src gam)
+(( ${#roots[@]} )) || roots=(src gam sam)
 declare -A exclusive=()
 while read -r name; do
     exclusive[$name]=1

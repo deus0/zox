@@ -136,6 +136,34 @@ jobs:
       - name: compile
         run: bash bsh/build.sh zoxel --release --check --linux --x64 --logs --timings --out lint_timings
 
+  # every sample (sam/) builds and starts with no errors: one job, the engine is compiled once for all of them
+  samples:
+    needs: check
+    if: needs.check.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    container: ubuntu:24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: packages
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: bash bsh/devops/ci_packages.sh $(bash bsh/deps.sh --tests)
+      - uses: ./.github/actions/libs
+        with:
+          sdl: linux_x64
+      - name: samples
+        run: bash bsh/tests/samples.sh
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: tst-logs-samples
+          path: |
+            tst/**/*_failed_*.log
+            tst/build.log
+          if-no-files-found: ignore
+          retention-days: 14
+
   # the full test program, built once for the shards (tst.sh list builds it and runs no test)
   test_build:
     name: tests build

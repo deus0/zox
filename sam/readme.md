@@ -1,0 +1,34 @@
+# Samples
+
+Small programs to learn the engine from, and to try things in while working on it. Each is one file, read from top to
+bottom, with what it shows at its end. In reading order:
+
+| Sample | What it shows |
+|---|---|
+| [hello](hello/_.c) | an entity, a component and a system that logs |
+| [systems](systems/_.c) | tags, a query, a phase, moving over time, an observer |
+| [cube](cube/_.c) | the player's camera, the sun and a lit mesh that turns |
+| [button](button/_.c) | a window with a label, and a button that changes it |
+| [voxels](voxels/_.c) | a realm's blocks and biomes, its land streamed round a free camera |
+
+## Run one
+
+Set up as in [onboarding](../doc/howto/onboarding.md), then:
+
+```bash
+bash bsh/build.sh hello --logs --run
+```
+
+`--logs` prints what it logs. A sample builds as a game does: the build links it into `gam/`, so all that takes a game's
+name takes a sample's. Every module of the engine is built in, what a sample doesn't use does nothing.
+
+`bash bsh/tests/samples.sh` builds and starts each of them, as every push does.
+
+## Begin a game from one
+
+Copy its folder to `gam/<game>`, set `game_name` in its `_.c`, and build it by its new name. Then read
+[how to make a new game](../doc/howto/newgame.md).
+
+## Add one
+
+[How to write a sample](../doc/howto/samples.md).

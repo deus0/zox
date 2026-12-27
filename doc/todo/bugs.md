@@ -126,6 +126,11 @@ From playing the game: confirm, reproduce in a test, then fix. Fixed ones go to 
   the minimap crashed; a crash switching windows (tests coop_block_crack, coop_map_markers, navigator_inventory pass)
 
 ## Engine bugs
+- vulkan's validation reports `mask_texture` bound to a colour texture where a mask of whole numbers goes, as a voxel world starts
+  (zoxel and the voxels sample, 2026-12-27): ten at once, then its limit hides the rest, so whether it goes on isn't known
+- `prefab_set_mesh_indicies` does nothing, and says nothing, on an entity spawned in the same system or observer: its mesh has no
+  triangles (found by the cube sample, 2026-12-27)
+- a realm with one biome logs "No biomes on realm" for every tunk: `average.c` asks for two (found by the voxels sample, 2026-12-27)
 - chunk_mesh_flicker fails with gpu meshing (vulkan, release, 3 of 3 runs, 2026-12-27): 68 to 84 seam cells missing for 2 to 3 frames,
   gone after (two shown meshes built again upload at their own times), and 102 to 148 faces shown dark then lit
 - Xiaomi 14 (2026-12-26, a Codeberg build of `7361038df`, vulkan): terrain shows half its faces from the start, and a new game

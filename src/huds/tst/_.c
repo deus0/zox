@@ -1,6 +1,7 @@
 #include "fixture.c"
 #include "load.c"
 #include "menus.c"
+#include "boots.c"
 #include "start_label.c"
 #include "end_game.c"
 #include "load_bar.c"
@@ -73,6 +74,8 @@ void zox_tsts_huds(ecs* world) {
     zox_tst_huds_set_app("realm_height");
     zox_tst_add("realm_save_path", zox_tst_realm_save_path_ready, zox_tst_realm_save_path_check, 30);
 #ifndef zox_module_universe
+    zox_tst_add("boots", zox_tst_boots_ready, zox_tst_boots_check, 30);
+    zox_tst_set_full("boots");
     // a game's level, two players: the full app's
     zox_tst_add("split_screen", zox_tst_split_screen_ready, zox_tst_split_screen_check, 180);
     zox_tst_set_setup("split_screen", zox_tst_level_setup, 1);

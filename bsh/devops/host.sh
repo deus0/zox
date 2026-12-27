@@ -57,6 +57,12 @@ link_folder() {
         "$(cygpath -w "${target}")" > /dev/null
 }
 
+# a sample (sam/<name>) is built as a game: linked in gam/, as a game in a project of its own is
+link_sample() {
+    [[ -f "sam/$1/_.c" && ! -e "gam/$1" ]] || return 0
+    link_folder "../sam/$1" "gam/$1"
+}
+
 windows_tar() {
     "$(cygpath -u "${SYSTEMROOT}")/System32/tar.exe" "$@"
 }

@@ -7,6 +7,7 @@
 #   then bash bsh/tst.sh <test> runs in it. How: doc/engine/modules.md
 set -euo pipefail
 cd "$(dirname "$0")/.."
+source bsh/devops/host.sh
 source bsh/devops/objects.sh
 source bsh/devops/open_program.sh
 game=zoxel
@@ -17,6 +18,7 @@ while (( $# )); do
         --game)
             shift
             game=${1-}
+            link_sample "${game}"
             [[ ${game} =~ ^[a-z_0-9]+$ && -f gam/${game}/_.c ]] || { echo "!! no game [${game}]" >&2; exit 2; }
             ;;
         *) sed -n '2,7s/^# \?//p' "$0" >&2; exit 2 ;;

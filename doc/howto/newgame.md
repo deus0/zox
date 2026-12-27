@@ -4,6 +4,8 @@ A game is a folder in [gam](../../gam), or [linked there](#7-a-project-of-its-ow
 picks one: `bash bsh/build.sh <game>` passes `-Dzox_game=<game>`, and [main.c](../../src/main.c) includes `gam/<game>/_.c` after
 every engine module, so a game can use anything in `src/`. Each game builds its own binary, `bin/<game>_<os>_<arch>_..`.
 
+New to the engine? The [samples](../../sam/readme.md) are smaller than any game.
+
 The games so far, smallest first, to copy from:
 
 | Game | What it shows |

@@ -8,12 +8,14 @@
 #          target | /<terminal command>; x y are the screenshot's pixels; replies in tst/play/ctl.out
 set -euo pipefail
 cd "$(dirname "$0")/../.."
+source bsh/devops/host.sh
 dir="${PWD}/tst/play"
 mkdir -p "${dir}"
 case "${1:-}" in
     start)
         shift
         game=zoxel
+        link_sample "${1:-}"
         [[ -n "${1:-}" && -f "gam/$1/_.c" ]] && game=$1 && shift
         [[ -f "${dir}/game.pid" ]] && kill "$(cat "${dir}/game.pid")" 2> /dev/null || true
         rm -f "${dir}/ctl" "${dir}/ctl.out"

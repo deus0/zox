@@ -80,6 +80,8 @@ cd zoxel
 
 New to the project? Read the [onboarding guide](doc/howto/onboarding.md) for build instructions, module structure, systems, tests, and picking up a development task.
 
+The [samples](sam/readme.md) are the shortest way in: small programs, from a first entity to a voxel world.
+
 ## Documentation
 
 Browse the [docs](doc/_.md) for the engine, game design, and what’s in progress.

@@ -135,6 +135,7 @@ from the other.
   natively), android arm and android xr (--xr --vulkan); then opengl, windows x64, linux x64, linux arm, android arm and
   android xr (--xr, OpenXR from bsh/devops/xr.sh);
   a job nothing waits for (`timed_build`) also compiles `build.sh --logs --timings`;
+  another (`samples`) builds every sample of [sam](../../sam/readme.md) and starts it once (tst boots);
   uploads the zips and apks as artifacts, and on master replaces the nightly release
 	- the other games are built by [game.yml](../../.github/workflows/game.yml) (2026-12-27), called for each: vulkan for linux,
 	  windows and a signed android apk, and web, then its nightly release once all four are there. They wait for the engine's,

@@ -161,6 +161,10 @@ is next, 50 at a time). Smallest first, an item is open only while live code sti
 - `gam/` goes, the engine is named zox (decided 2026-12-27), one step at a time:
 	- zedit in a project of its own, the engine its submodule: the trial, builds and releases included
 	- `sam/`, small samples that need no game: a user's start, and what the engine is tried on once `gam/` is gone
+	  - the first five are in ([how to write one](../howto/samples.md)). Next: input (a cube moved by keys or a pad), sound, a falling body,
+	    a character on the voxels land
+	  - what was hard in them, for the engine to do better: a camera that sees without a setting, a lit cube in one call, the sun an
+	    entity and not three globals, `spawn_button`'s 14 arguments, land without waiting for the tilemap, building only the modules used
 	- flecs a submodule, our own fork with the eight patches as commits (github deus0/flecs, branch zox, the same
 	  file the build uses; bsh/devops/flecs.sh, flecs_fix.sh and bsh/flecs_patches go); SDL one too,
 	  optional. Before more games have the engine inside them, so all get it the same way
