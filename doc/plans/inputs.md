@@ -93,7 +93,7 @@ Steps 7 and 10 agreed 2026-12-23. `TriggerActionA/B/E` are core components: the 
 7. [ ] **One meaning per input, by context.** The conflicts become rows in their maps:
    - back: escape and B once a map (text cancel, terminal close, menus back, dialogue leave with `TriggerActionE`,
      gameplay pause): `navigator_inventory`, `journal_failed`, `xr_menu`
-   - the wheel: the orbit camera's map zooms, gameplay's steps the action: `action_wheel`, `third_person_moves`
+   - [x] the wheel: the orbit camera's map (`MapOrbitCamera`) zooms, gameplay's steps the action: `input_bindings`
    - 2D's run on X as 3D's: done, both read the one action
    - two maps on at the same priority wanting one source: a warning in the log, today the first silently wins (inputs/fun/actions.c).
      The settings screen warns too, when a source bound is taken in its map. In maps of other priorities it is fine

@@ -465,6 +465,12 @@ static void zox_tst_ib_check_move2(ecs* world, entity character) {
 }
 
 // last: they take the camera off its character's head
+static void zox_tst_ib_camera_mode(ecs* world, byte mode) {
+    zox_defer_begin();
+    set_player_camera_mode(world, dbg_player, mode);
+    zox_defer_end();
+}
+
 static void zox_tst_ib_check_camera(ecs* world, entity character) {
     const entity camera = zox_get_link(world, dbg_player, CameraLink);
     const entity mouse = zox_get_parent(world, zox_tst_ib_mouse);
@@ -497,19 +503,31 @@ static void zox_tst_ib_check_camera(ecs* world, entity character) {
         "F1 didn't put the camera back");
     zox_set_parent(world, camera, zox_get_link(world, get_skeleton(world, character), HeadBoneLink));
     // third person (F2 and R3 are the game's: tst camera_mode_presses)
-    zox_defer_begin();
-    set_player_camera_mode(world, dbg_player, zox_camera_state_third_person);
-    zox_defer_end();
+    zox_tst_ib_camera_mode(world, zox_camera_state_third_person);
     zox_tst_check(zox_getv(camera, CameraState) == zox_camera_state_third_person, "third person: camera state [%i]", zox_getv(camera, CameraState));
-    // the wheel zooms the orbit camera, up closer
+    // the wheel zooms the orbit camera, up closer, and steps the actionbar in first person only
     const float distance = zox_getv(camera, OrbitDistance);
+    zox_setm(mouse, MouseLock, 1);
     zox_tst_ib_wheel(world, 1, zox_id(orbit_zoom_system));
     zox_tst_check(zox_tst_ib_near(zox_getv(camera, OrbitDistance), distance - 0.8f), "the wheel zoomed from [%.2f] to [%.2f]",
         distance, zox_getv(camera, OrbitDistance));
+    zox_tst_ib_wheel(world, 1, zox_id(actions_shortcut_system));
+    zox_tst_ib_stepped(world, character, "the wheel in third person", 5);
     const float yaw = zox_getv(camera, Euler).y;
     zox_tst_ib_drag(world, zox_tst_ib_mouse, (int2) { 10, 0 }, zox_id(orbit_camera_system));
     zox_tst_check(zox_tst_ib_near(zox_getv(camera, Euler).y, yaw - 0.04f), "the mouse right turned the orbit camera [%.4f]",
         zox_getv(camera, Euler).y - yaw);
+    zox_tst_ib_camera_mode(world, zox_camera_state_first_person);
+    zox_tst_ib_wheel(world, 1, zox_id(actions_shortcut_system));
+    zox_tst_ib_stepped(world, character, "the wheel back in first person", 6);
+    // a player given a camera already orbiting
+    const entity orbiting = zox_new();
+    zox_setv(orbiting, CameraState, zox_camera_state_third_person);
+    zox_set_link(world, dbg_player, CameraLink, orbiting);
+    zox_tst_ib_wheel(world, 1, zox_id(actions_shortcut_system));
+    zox_tst_ib_stepped(world, character, "the wheel, given an orbit camera", 5);
+    zox_set_link(world, dbg_player, CameraLink, camera);
+    zox_delete(orbiting);
 }
 
 static byte zox_tst_input_bindings_ready(ecs* world) {

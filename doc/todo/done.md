@@ -5,6 +5,8 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-28
+- 2026-12-28 [inputs] the wheel means one thing: in third person it zooms, in first person it steps the actionbar, it did both at once
+  ([the action layer](../engine/inputs.md#the-action-layer), tst input_bindings)
 - 2026-12-28 [io] A cut off or damaged bmp or vox file is refused, saying which, and leaves nothing half read. A vox file of several models frees each one's voxels once (tests vox_torn, texture_bmp_damaged)
 - 2026-12-28 [touch] a game says which touch buttons it has (`add_touch_button`), pause is every game's. They were zoxel's five in all of
   them (tst touch_buttons). The samples have jump, its arrow drawn by the engine

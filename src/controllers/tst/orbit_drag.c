@@ -50,9 +50,11 @@ static void zox_tst_orbit_drag_check(ecs* world) {
     zox_remove(mouse, Disabled);
     zox_setv(player, PlayerState, zox_player_state_playing);
     zox_set_link(world, player, CameraLink, camera);
-    zox_setv(camera, CameraState, zox_camera_state_third_person);
     zox_setv(camera, OrbitDistance, 6);
     spawn_input_actions(world, player);
+    set_input_map(world, player, zox_id(MapOrbitCamera), 1);    // a plain entity's camera doesn't put it on
+    zox_setv(mouse, MouseLock, 1);
+    zox_setv(camera, CameraState, zox_camera_state_third_person);
     zox_tst_od_pointer = zox_get_child_by_id(world, mouse, zox_id(ZevicePointer));
     // held, on the right side: it swipes (touch_look_swiping)
     const entity finger = zox_tst_od_finger = spawn_zevice_pointer(world, prefab_zevice_pointer, touch, zox_device_stick_right, 0);

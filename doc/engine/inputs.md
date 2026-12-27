@@ -33,11 +33,11 @@ match the raw zevices for it; "action" beside one that reads its action instead.
 | primary (`TriggerActionA`) | left button held | RT held, XR's right trigger | attack button | `player3d_primary_system` (action, held; first and third person); `button_event_attack` |
 | use, talk (`TriggerActionB`) | right button pressed | LT pressed, XR's left trigger (its own ray) | speak button | `use_pressed_event` (action); `xr_hand_use_event`; `button_event_speak` |
 | leave a dialogue (`TriggerActionE`) | none | none | none | `dialogue_exit_system` reads it, only a test sets it (no action yet) |
-| action step | wheel (locked) | LB, RB, dpad left and right (XR: LB RB only) | tap the icon | `actions_shortcut_system` (action) |
+| action step | wheel (locked, not in third person) | LB, RB, dpad left and right (XR: LB RB only) | tap the icon | `actions_shortcut_system` (action) |
 | action pick | 1 to 0 | none | tap the icon | `actions_shortcut_system` (action), `touch_select_action` |
 | pals | F | dpad up | none | `pals_call_system` (action) |
 | camera mode | F2 | R3 (not XR) | none | the game's action (zoxel's `camera_mode_zoxel_event`: first person and third, back and forth; other games have none) |
-| camera zoom | wheel | none | none | `orbit_zoom_system` (action; third person) |
+| camera zoom | wheel (locked) | none | none | `orbit_zoom_system` (action; third person) |
 | free camera | F1; right button roams | none | none | `free_roam_toggle_system` (action), `free_camera_toggle_system` |
 | pause (and play on, paused) | escape, enter | start (XR: menu) | pause button | `player_pause_system` (action); `button_event_pause_game` |
 | game menus | R | Y | menus button | `player_pause_system` (action); `button_event_game_menus` |
@@ -70,8 +70,7 @@ the control pipe's reports (`debug/ins/control.c`).
    player plays with reads its actions.
 2. **Readers disagree on the same intent.** Gamepad B backs out on release in `cancel_menu_system`, on press in
    `navigator_back`, which then has to repeat `cancel_menu_system`'s lookup (`navigator_selection_closes`) to stay out of its way.
-3. **One input, two meanings at once.** The wheel in third person (mouse locked) zooms the orbit camera and steps the
-   action. Escape is read by six systems; their order decides what wins (`TerminalJustClosed`, player states and
+3. **One input, two meanings at once.** Escape is read by six systems; their order decides what wins (`TerminalJustClosed`, player states and
    `keyboard_take_keys` each guard one case).
 4. **Three UI click systems.** `zevice_click_system`, `device_click_system` ("todo: reuse zevice_click_system") and
    `keyboard_click_system` ("basically a copy of device_click_system") press, release and drag the same way.
@@ -94,8 +93,8 @@ the control pipe's reports (`debug/ins/control.c`).
 9. **Touch buttons skip the input.** The attack and speak buttons set the character's state from a click event,
    not through the readers, so the rules (movement locks, the camera mode) differ by device.
 10. **Readers disagree on which devices count** (found 2026-12-23). `qol_shortcuts_system`, `player_terminal_system` and
-   the `KeyDown` observers read a `Disabled` device too, the others only an enabled one. Only the wheel's action step
-   asks for the locked mouse (`InputBindingLocked`): look and zoom take an unlocked one's, so with the terminal
+   the `KeyDown` observers read a `Disabled` device too, the others only an enabled one. Only the wheel's bindings
+   ask for the locked mouse (`InputBindingLocked`): look takes an unlocked one's, so with the terminal
    open the mouse still turns the view.
 11. **A free camera only moves some of the keys.** WASD leave the character alone (`player3_walks` checks the
    camera), space still jumps it.
@@ -106,7 +105,7 @@ Actions in `src/inputs`, general, a player owning one: `InputActions`, its child
 own tag (`ActionJump`), filled once a frame by `input_actions_system` from the **input maps** that are on: a map is a
 tag (`MapGameplay`), its bindings the tag's children. The base map is picked by the player's state, overlays (a text
 field, the terminal) put on and off by their owners; the highest map that binds a key takes it, so escape or B means
-one thing in each and no reader checks the terminal. The readers move over one at a time:
+one thing in each and no reader checks the terminal. A camera's map is one: `MapOrbitCamera`, on in third person, takes the wheel to zoom. The readers move over one at a time:
 [plans/inputs.md](../plans/inputs.md).
 
 - an action of a module's: its tag, then as the module's imported
@@ -119,5 +118,5 @@ one thing in each and no reader checks the terminal. The readers move over one a
 - a push is a rate (a stick's, `ZeviceStick`) or pixels (`ZevicePointerDelta`: a mouse's, a finger's swipe not begun on a
   ui). `ActionLook` has both, bound in the global map too: a free camera turns in any state. A wheel pushes a stick by its
   notches (`ActionZoom`)
-- a binding can count only at times: `InputBindingLocked` while its mouse is locked (the wheel's step),
+- a binding can count only at times: `InputBindingLocked` while its mouse is locked (the wheel's),
   `InputBindingOffUi` while its device points at no 3D ui (RT, LT: an XR hand's trigger clicks the ui its ray is on)
