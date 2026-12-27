@@ -1,5 +1,6 @@
 #include "touchui.c"
 #include "auto_jump.c"
+#include "jump.c"
 #include "actionbar.c"
 #include "crosshair.c"
 #include "game_start.c"
@@ -28,6 +29,7 @@ void zox_events_controllers(ecs* world) {
         [none] settings.Setting,
         [none] core.Dirty,
     );
+    zox_on_add(jump_pressed_event, [none] inputs.ActionJump, [none] inputs.KeyDown);
     zox_observe(on_removed_dialogue_ui, EcsOnRemove, [none] dialogues.DialogueUI);
     zox_on_add(actionbar_inventory_opened, [none] items_ui.MenuItems);
     zox_observe(actionbar_inventory_closed, EcsOnRemove, [none] items_ui.MenuItems);

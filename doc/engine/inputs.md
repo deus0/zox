@@ -28,7 +28,7 @@ match the raw zevices for it; "action" beside one that reads its action instead.
 | look | mouse delta (locked) | right stick | right swipe or joystick | `player3_rotate_system`, `orbit_camera_system`, `free_camera_rotate_system` (no stick), XR roam |
 | run | left shift | X held (2D: LB or RB) | none | `player3d_move_system`, `controller2_move_system`; shift speeds the free camera |
 | crouch | left control held | L3 toggles (not XR: no such zevice, the body crouches) | none | `player3d_move_system` |
-| jump, swim | space | A held | jump button | `player3d_jump_system` (action); the button sets `JumpState` itself (`button_event_jump`) |
+| jump, swim | space | A held | jump button | `player3d_jump_system` (action; a tap kept on it, `jump_pressed_event`); the button sets `JumpState` itself (`button_event_jump`) |
 | fly up, down | E, Q (fly mode) | none | none | `player_fly_system` (action); Q E also move the free camera |
 | primary (`TriggerActionA`) | left button held | RT held, XR's right trigger | attack button | `player3d_trigger_system` (first and third person); `button_event_attack` |
 | use, talk (`TriggerActionB`) | right button pressed | LT pressed, XR's left trigger (its own ray) | speak button | `player3d_trigger_system`, `xr_hand_left_uses`; `button_event_speak` |
