@@ -132,6 +132,7 @@ static entity zox_tst_ui_color_button(ecs* world, entity parent, int2 position, 
 #include "slider_drag.c"
 #include "slider_track.c"
 #include "slider_whole.c"
+#include "resize_follow.c"
 #include "scroll_mask.c"
 #include "scroll_track.c"
 #include "fold_arrow.c"
@@ -186,6 +187,7 @@ void zox_tsts_widgets() {
     zox_tst_ui_set_app("pan_view");     // the fixture's player and its mouse
     zox_tst_add("pan_view_stick", zox_tst_ui_ready_now, zox_tst_pan_view_stick_check, 20);
     zox_tst_set_setup("pan_view_stick", NULL, 1);
+    zox_tst_add("resize_follow", zox_tst_resize_follow_ready, NULL, 5);
     zox_tst_add("scroll_mask", zox_tst_scroll_mask_ready, zox_tst_ui_fixture_check, 20);
     zox_tst_set_setup("scroll_mask", NULL, 1);
     zox_tst_add("scroll_track", zox_tst_scroll_track_ready, zox_tst_ui_fixture_check, 20);

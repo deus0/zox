@@ -30,7 +30,8 @@ of two rules, so a new window's contents pick one instead of code of their own:
   widgets fun/pan.c). The id card and the mirror are.
 
 A render frame (a mirror, a mug shot) is its size: its texture and camera follow its `LayoutSize` (`FixToLayout`).
-`window_contents_resize` checks both rules on a fixture and saves a picture before and after.
+`resize_follow` checks both rules on bare elements, their layout, quad and texture; `window_contents_resize` on real windows,
+with a picture before and after.
 
 ## When a row doesn't fit
 
