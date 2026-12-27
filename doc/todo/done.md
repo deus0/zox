@@ -7,6 +7,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 ## 2026-12-28
 - 2026-12-28 [inputs] a player's jump press is kept on its action, not its character: a 2D character (zixel's) couldn't jump, and at 30 frames a second a jump
   tapped just before landing was lost (a landing counts frames, it outlasted the tap)
+- 2026-12-28 [sam] `bash bsh/sample.sh` lists the samples, builds and runs the one picked
 - 2026-12-28 [games] zeland is a project of its own as zwarm is ([zeland](https://github.com/deus0/zeland)), with its design, its todo and its picture tools
 - 2026-12-28 [games] zwarm is a project of its own as zixel is ([zwarm](https://github.com/deus0/zwarm))
 - 2026-12-28 [games] zixel is a project of its own, zoxel its submodule, tested, built and released there ([zixel](https://github.com/deus0/zixel))

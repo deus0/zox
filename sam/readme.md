@@ -16,11 +16,13 @@ bottom, with what it shows at its end. In reading order:
 Set up as in [onboarding](../doc/howto/onboarding.md), then:
 
 ```bash
-bash bsh/build.sh hello --logs --run
+bash bsh/sample.sh          # pick one from a list
+bash bsh/sample.sh hello
 ```
 
-`--logs` prints what it logs. A sample builds as a game does: the build links it into `gam/`, so all that takes a game's
-name takes a sample's. Every module of the engine is built in, what a sample doesn't use does nothing.
+That is `bash bsh/build.sh hello --logs --run`: `--logs` prints what it logs. A sample builds as a game does: the build
+links it into `gam/`, so all that takes a game's name takes a sample's. Every module of the engine is built in, what a
+sample doesn't use does nothing.
 
 `bash bsh/tests/samples.sh` builds and starts each of them, as every push does.
 

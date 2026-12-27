@@ -69,7 +69,7 @@ screen is black: don't hide it in the sample. Add a line to [bugs.md](../todo/bu
 ## 6. Check it
 
 ```bash
-bash bsh/build.sh <name> --logs --run           # play it
+bash bsh/sample.sh <name>                        # play it
 bash bsh/tool.sh play start <name>              # without a window, then a picture to look at (playtest.md)
 bash bsh/tool.sh play first "wait 60"
 bash bsh/tool.sh play stop
