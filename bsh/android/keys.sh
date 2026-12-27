@@ -7,7 +7,7 @@ set -euo pipefail
 #     --codeberg[=owner/repo]                    as codeberg's, both at once is fine
 #     --check                                    only says which are saved there, makes and saves nothing
 #   a secret's name: ANDROID_KEYSTORE and ANDROID_KEYSTORE_PASSWORD in the game's own repo (zoxel's, or one named as the
-#   game), another game's end in its name: ANDROID_KEYSTORE_ZELAND ..
+#   game), another game's end in its name: ANDROID_KEYSTORE_<GAME> ..
 #   needs, once: github  sudo pacman -S github-cli, then gh auth login
 #                codeberg  sudo pacman -S forgejo-cli, then fj auth add-token -H codeberg.org (a token of
 #                          codeberg.org/user/settings/applications, repository read and write)

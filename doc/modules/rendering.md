@@ -87,7 +87,7 @@ drawn as ever, its geometry, light and depth whole; the pass that puts it on the
 - **Gpu**: nothing of its own, no texture, target or pass: one uniform (`pixel_cells`), so nothing to make, resize or restore.
 - The ui is on the canvas over it, sharp. Not in XR (greyed), as Colour Grading.
 - Tests, by name: `pixelation_setting`, `pixelation_views` and `pixelation_views_alpha`, `effects_saved` (a saved choice over a game's
-  default, any game). To see them: `bash bsh/tool.sh view_zeland`.
+  default, any game). To see them: zeland's `bash bsh/looks.sh`.
 
 ## Vertex colours and glow
 

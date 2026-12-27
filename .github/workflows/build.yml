@@ -1,5 +1,5 @@
 # builds vulkan first (the flagship): windows x64, linux x64, linux arm, android arm (phone and xr); then opengl (the fallback): windows x64,
-#  linux x64, linux arm, android arm (phone and xr); web (webgl 2, tested in a headless browser); the other games of gam/ (game.yml); in ubuntu 24.04, the same as bsh/devops/docker.sh (packages from bsh/deps.sh)
+#  linux x64, linux arm, android arm (phone and xr); web (webgl 2, tested in a headless browser); in ubuntu 24.04, the same as bsh/devops/docker.sh (packages from bsh/deps.sh)
 #   tests first, the builds wait for them (doc/engine/devops.md, CI): bsh/tst.sh in shards, the engine's and zoxel's own apart, web tests in chromium
 #   push / pull request: tests, then builds, zips are artifacts on the run's page; a report of the tests on the run's
 #     page, and on master the results as the tests release's files (the readme's badges, through deus.codeberg.page)
@@ -195,7 +195,7 @@ jobs:
           retention-days: 1
 
   # native tests on Linux in software (llvmpipe, OpenGL ES), the engine's here and zoxel's own in game_test (gam/zoxel, tst.sh
-  #   --engine-suite and --game-suite): the other games' builds wait for the engine's only, zoxel's for both
+  #   --engine-suite and --game-suite)
   #  each split by doc/stats/tests.md's times; the shard counts are also in report's zox_tst_report_shards
   #  lint_builds is left out, the build jobs check the same
   #  the engine's last shard then builds vulkan and runs its suite on lavapipe (tst.sh --vulkan-suite: gpu_restore,
@@ -556,28 +556,6 @@ jobs:
         variant: [xr]
         backend: [opengl, vulkan]
     steps: *android_steps
-
-  # the other games of gam/ (game.yml: vulkan, android and web, no itch yet): a release each when all of a game's built, they
-  #  wait for the engine's tests, not zoxel's, and zoxel's builds don't wait for them
-  games:
-    name: ${{ matrix.game }}
-    needs: [check, module_isolation, test, android_test, web_test]
-    if: needs.check.outputs.changed == 'true'
-    permissions:
-      contents: write
-    strategy:
-      fail-fast: false
-      matrix:
-        game: [zeland]
-    uses: ./.github/workflows/game.yml
-    with:
-      game: ${{ matrix.game }}
-    # its own android key once its secrets are set (ANDROID_KEYSTORE_ZELAND ..), else zoxel's (doc/engine/devops.md)
-    secrets:
-      keystore: ${{ secrets[format('ANDROID_KEYSTORE_{0}', matrix.game)] }}
-      keystore_password: ${{ secrets[format('ANDROID_KEYSTORE_PASSWORD_{0}', matrix.game)] }}
-      zoxel_keystore: ${{ secrets.ANDROID_KEYSTORE }}
-      zoxel_keystore_password: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
 
   # web (webgl 2, emscripten): the zip, after the tests (web_test runs bsh/tests/web_tst.sh)
   web:

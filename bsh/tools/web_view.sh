@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # pictures of a web page in a headless browser: a game's web build (bsh/devops/web.sh), or any page, i.e. the site's
-#   bash bsh/tool.sh web_view zeland                                  bin/zeland_web, after 10 seconds
-#   bash bsh/tool.sh web_view zeland --args "--autostart" --wait 30   the game's launch arguments
-#   bash bsh/tool.sh web_view zeland --wait 8 --key Enter --wait 5 --hold KeyD 2
-#   bash bsh/tool.sh web_view ~/projects/pages/index.html#zeland --js "document.getElementById('play').click()"
+#   bash bsh/tool.sh web_view zoxel                                  bin/zoxel_web, after 10 seconds
+#   bash bsh/tool.sh web_view zoxel --args "--autostart" --wait 30   the game's launch arguments
+#   bash bsh/tool.sh web_view zoxel --wait 8 --key Enter --wait 5 --hold KeyD 2
+#   bash bsh/tool.sh web_view ~/projects/pages/index.html#zoxel --js "document.getElementById('play').click()"
 #   zox_web_view_size=390x844 bash bsh/tool.sh web_view ~/projects/pages/about.html      a phone's
 # - what follows it is done in order: --wait <seconds>, --key <code>, --hold <code> <seconds>, --js <code> (its
 #   value printed), --shot <name>; a last picture is always taken (with no --wait first, after 10 seconds, 1 for a page)

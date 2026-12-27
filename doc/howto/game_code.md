@@ -13,7 +13,7 @@ The games so far, smallest first, to copy from:
 |---|---|
 | [zixel](https://github.com/deus0/zixel), in its own project | the least a game needs: a name, a mode, sky colours, its boot menu |
 | [zwarm](https://github.com/deus0/zwarm), in its own project | zixel from above: its own land rule and camera height |
-| [zeland](../../gam/zeland) | a 3D game without voxels (the poly game mode), its own way into play, a test |
+| [zeland](https://github.com/deus0/zeland), in its own project | a 3D game without voxels (the poly game mode), its own way into play, a test |
 | [zedit](https://github.com/deus0/zedit), in its own project | no main menu: boots straight into the editor's windows |
 | [zoxel](../../gam/zoxel) | the whole rpg: settings, realm content (blocks, items, skills, quests), music |
 
@@ -98,7 +98,7 @@ void game_state_<game>(iter* it) {
     }
 }
 
-// a player loading into a game: place its camera, then play (poly games, see gam/zeland/eve)
+// a player loading into a game: place its camera, then play (poly games, see zeland's src/eve)
 void player_state_<game>(iter* it) {
     zox_sys_world();
     zox_sys_begin();
@@ -145,7 +145,7 @@ static void player_ui_<game>(iter* it) {
 ## 5. Tests
 
 Tests go in `tst/_.c`, registered with `zox_tst_add` like any module's (doc/engine/tests.md). Tests run with
-`--autostart`, so a test starts in a new game. gam/zeland/tst is a short example that checks the game plays.
+`--autostart`, so a test starts in a new game. [Zeland's](https://github.com/deus0/zeland/tree/master/src/tst) are a short example, they check the game plays.
 
 ```bash
 zox_tst_game=<game> bash bsh/tst.sh <test>      # builds that game with tests, runs one

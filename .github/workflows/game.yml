@@ -1,5 +1,4 @@
 # a game beside zoxel: vulkan for linux, windows and android, and web, then on master its nightly release once all four are there
-#  - zoxel's build.yml calls it for its small games, after the engine's tests
 #  - a game in a project of its own calls it from its workflow (doc/howto/game.md): built with the engine its submodule zox is at,
 #    its own tests first, released in its own repo
 #  - zoxel is checked out as in its own CI, the game in game/ and linked into gam/: the same steps and caches for both
@@ -54,7 +53,7 @@ jobs:
             echo "repository=${{ github.repository }}" >> "$GITHUB_OUTPUT"
           fi
           echo "commit=${commit}" >> "$GITHUB_OUTPUT"
-      # as a fresh clone does it: make gets the engine. A game of gam/ has none here (zeland's and the others' run by hand)
+      # as a fresh clone does it: make gets the engine. A game of gam/ has none here
       - name: tests
         if: steps.engine.outputs.own
         env:

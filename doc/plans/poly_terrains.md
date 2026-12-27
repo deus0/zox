@@ -1,7 +1,7 @@
 # Poly terrains: a heightmap terrain to walk on
 
 Status: in progress: the terrain is in (src/terrains/poly, its own collisions) and played in the zeland game
-(gam/zeland, tst poly_character); the steps below were the plan.
+([a project of its own](https://github.com/deus0/zeland) since 2026-12-28, gam/zeland below); the steps below were the plan.
 
 The goal: a low poly terrain like a short hike's, or unity's Terrain: one grid of heights, drawn as a flat shaded,
 lit mesh coloured by height and slope, and the player character walking on it with a capsule collider as its child.

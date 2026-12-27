@@ -107,7 +107,7 @@ game's. A screenshot's format is its extension: `.png` to look at, `.bmp` for te
 
 ## web_view: a page in a headless browser
 
-`bash bsh/tool.sh web_view zeland --args "--autostart" --wait 30` opens a game's web build (made by `bsh/devops/web.sh`)
+`bash bsh/tool.sh web_view zoxel --args "--autostart" --wait 30` opens a game's web build (made by `bsh/devops/web.sh`)
 and saves a picture and the page's console to `out/web_view/`. It fails if the page had an error. It can press keys, run
 javascript and take more pictures on the way, and opens any other page too, i.e. the site's. Its options are at the top
 of [web_view.sh](../../bsh/tools/web_view.sh). Drawing is in software there, so give a game time.
@@ -641,34 +641,12 @@ The test runs as ever and also writes what it made, for you to hear. Without the
 `zox_tst_listen_wav`, and `zox_tst_listening` around work that's only for it
 ([listen.c](../../src/sounds/tst/listen.c)).
 
-## view_zeland: zeland's looks side by side
-
-```bash
-bash bsh/tool.sh view_zeland               # into out/zeland
-bash bsh/tool.sh view_zeland --out out/before
-```
-
-Zeland played off the screen, a picture from each of four places (as it's played, over the island, by a rock, down at the ground)
-with neither, one and both of Colour Grading and Pixelation, and each look's frame time. The same places every time: run it before
-and after a change to the land or its look. The game's `--zeland-looks`: [looks.c](../../gam/zeland/dbg/looks.c).
-
-## view_trees: the low poly trees
-
-```bash
-bash bsh/tool.sh view_trees              # into out/trees, seed 1
-bash bsh/tool.sh view_trees --seed 666   # another island
-```
-
-Each kind of tree small to tall, all of them, then zeland's forest by the start and from above. The game's `--zeland-trees`:
-[trees.c](../../gam/zeland/dbg/trees.c).
-
 ## poly_terrain: a poly terrain's heights as an image
 
 ```bash
 bash bsh/tools/poly_terrain.sh             # seed 666 (~2s after the build)
 bash bsh/tools/poly_terrain.sh --seed 42   # another island
-bash bsh/tools/poly_terrain.sh --nobuild   # the last zeland build
-bash bsh/tools/poly_terrain.sh --player    # the game's view instead: round the character from its orbit camera
+bash bsh/tools/poly_terrain.sh --nobuild   # the last build
 ```
 
 `tst/poly/views.png`: the island's mesh from 4 sides (yaw 45, 135, 225, 315, as far out as the island is wide), from tst
@@ -677,9 +655,6 @@ bash bsh/tools/poly_terrain.sh --player    # the game's view instead: round the 
 
 - The map needs no world: the heights are pure (`poly_height_generate`), written at boot and the game quits. The
   views spawn the terrain in the menus, the ui hidden, and move the menu camera round it.
-- `--player`: `tst/poly/player_views.png`, zeland played, its character at its start and the orbit camera turned
-  0, 90, 180, 270 degrees round it, at the game's pitch, distance, fog and light, no hud (tst `zeland_player_views`,
-  gam/zeland/tst/views.c). How walking it will look, where the map only shows its shape.
 - The same seed draws the same image: compare a change to the generator before and after.
 - Game flags: `--poly-map`, `--poly-seed <n>`, `--poly-out <folder>` ([commands.md](commands.md)).
 - Code: [terrains/poly/dbg](../../src/terrains/poly/dbg/_.c), the plan: [poly terrains](../plans/poly_terrains.md).

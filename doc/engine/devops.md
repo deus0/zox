@@ -5,11 +5,8 @@
   later); vulkan is the flagship, opengl the fallback:
 	- vulkan: windows x64, linux x64 and linux arm zips, android arm apks (phone and xr)
 	- opengl: windows x64, linux x64 and linux arm zips, android arm apks (phone and xr)
-- zeland, the other game of gam/ ([games.md](../design/games.md)): a github release of its own, "zeland-nightly" (tag the same), vulkan
-  for windows x64, linux x64, android arm and web (2026-12-23); not on itch.io or codeberg yet
-	- in Obtainium it needs its release title filter (`zeland-nightly`) and prereleases on: both games share one page, without
-	  it zeland installs the top release's apk
-	- zedit, zixel and zwarm are projects of their own (2026-12-28), their nightlies are in their own repos
+- zedit, zixel, zwarm and zeland are projects of their own (2026-12-28), their nightlies are in their own repos: vulkan for windows
+  x64, linux x64 and android arm, and web; not on itch.io or codeberg yet
 - any commit or branch: github actions, its build run, artifacts (kept 14 days)
 
 ## Build locally
@@ -40,7 +37,7 @@
 	- python: emsdk and emcc need it; on windows web.sh finds a real one or installs it with winget (user scope,
 	  bsh/devops/deps_windows.sh install_windows_python), only for web builds
 	- play it: serve bin/zoxel_web (python -m http.server 8080 in it), open http://127.0.0.1:8080
-	- see it start: bash bsh/tool.sh web_view zeland (pictures and the console's errors, [tools.md](tools.md))
+	- see it start: bash bsh/tool.sh web_view zoxel (pictures and the console's errors, [tools.md](tools.md))
 	- a game's own res/ goes over the shared res/, as on android
 	- tests in a headless browser: bash bsh/tests/web_tst.sh (a default set, pure logic up to a player respawning) or
 	  bash bsh/tests/web_tst.sh <names>; builds web.sh --tests (bin/zoxel_web_tst), playwright's chromium in web/, logs in
@@ -138,16 +135,11 @@ from the other.
   a job nothing waits for (`timed_build`) also compiles `build.sh --logs --timings`;
   another (`samples`) builds every sample of [sam](../../sam/readme.md) and starts it once (tst boots);
   uploads the zips and apks as artifacts, and on master replaces the nightly release
-	- the other games are built by [game.yml](../../.github/workflows/game.yml) (2026-12-27), called for each: vulkan for linux,
-	  windows and a signed android apk, and web, then its nightly release once all four are there. They wait for the engine's,
-	  android's and web's tests; zoxel's nightly never waits for them. A new game is a name in build.yml's `games` job, and an
-	  entry in the site's games.js (codeberg.org/deus/pages)
-	- a game in a project of its own calls the same game.yml from its repo ([how](../howto/game.md#6-its-builds)): its own tests first,
-	  then the builds with the engine its submodule is at, released there
+	- a game in a project of its own is tested, built and released by its own repo ([how](../howto/game.md#6-its-builds)), which calls
+	  [game.yml](../../.github/workflows/game.yml) here: vulkan for linux, windows and a signed android apk, and web, with the engine its
+	  submodule is at, then its nightly release once all four are there. It has an entry in the site's games.js (codeberg.org/deus/pages)
 	- android's steps are [one action](../../.github/actions/android/action.yml), for zoxel's jobs and game.yml's
 	- every release is made by bsh/devops/nightly.sh
-	- each game's apk is signed with its own key once its secrets are set (`bash bsh/android/keys.sh zeland --github`:
-	  ANDROID_KEYSTORE_ZELAND, ANDROID_KEYSTORE_PASSWORD_ZELAND), zoxel's till then
 	- pull requests from forks run the same; one from this repo's own branch is skipped, its pushes already run
 - weekly on Monday at 03:17 utc: tests and builds master, then `itch` pushes the nightly's builds to itch.io with
   `bash bsh/devops/itch.sh zoxel all` and the BUTLER_API_KEY secret (skipped without it)

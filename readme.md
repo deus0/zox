@@ -62,8 +62,8 @@ older graphics cards.
 
 Every push runs the [tests](https://deus.codeberg.page/tests/) before anything is built: Linux on OpenGL (in
 software) and the web build in Chromium. Windows and Android are built, not yet tested on each push. Nightly builds
-are also on [GitHub](https://github.com/deus0/zoxel/releases/tag/nightly). A smaller game made with the same engine is built there too: [zeland](https://github.com/deus0/zoxel/releases/tag/zeland-nightly) (smooth terrain).
-[zixel](https://github.com/deus0/zixel) (2D, side view), [zwarm](https://github.com/deus0/zwarm) (2D, from above) and [zedit](https://github.com/deus0/zedit) (the editor) are projects of their own.
+are also on [GitHub](https://github.com/deus0/zoxel/releases/tag/nightly).
+Smaller games made with the same engine are projects of their own: [zeland](https://github.com/deus0/zeland) (smooth terrain), [zixel](https://github.com/deus0/zixel) (2D, side view), [zwarm](https://github.com/deus0/zwarm) (2D, from above) and [zedit](https://github.com/deus0/zedit) (the editor).
 
 ## Build from Source
 

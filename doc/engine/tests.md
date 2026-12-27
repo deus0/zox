@@ -281,7 +281,6 @@ broad for every run: it goes through many cases to find where something breaks. 
 | `handling_limbs` | six bodies with 0, 1, 2 and 4 arms, four legs, no legs | each holds with what it has and stays up | `bash bsh/tst.sh handling_limbs --module bones` |
 | `handling_world` | a villager on bricks, shoved at a brick wall, then given a crate | its hands on the wall's face, the crate carried and put down | `bash bsh/tst.sh handling_world` (`--record` to watch) |
 | `capsule_carry` | a capsule body by a pebble, a boulder and a heavy box on flat ground | the first two picked up, carried and put down, the heavy one stays; the quick one to run while working on it | `bash bsh/tst.sh capsule_carry --module bones` |
-| `zeland_rocks` | zeland's character by a pebble, a boulder and a heavy rock, the action button pressed | the first two carried and put down, the heavy one stays, none creeps down its slope | `zox_tst_game=zeland bash bsh/tst.sh zeland_rocks` (`--record` to watch) |
 | `rock_shape` | rocks of 30 seeds | they fill their box, are closed, the same each time | `bash bsh/tst.sh rock_shape` |
 | `tree_shape` | trees of 60 seeds, every kind, some far off their usual proportions | up to their height and out to their crown, closed, the same each time | `bash bsh/tst.sh tree_shape` |
 | `handling_views` | a whole character carries a crate, then pushes a heavy one | held off the floor, carried, back on it, the heavy one moved | `bash bsh/tst.sh handling_views` (`--record` to watch) |
