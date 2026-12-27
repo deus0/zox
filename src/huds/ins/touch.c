@@ -23,93 +23,66 @@ void touch_place_statbars(ecs* world, entity statbars, int top) {
     zox_setv(statbars, LayoutPosition, position);
 }
 
-entity spawn_menu_game_touch(ecs *world, entity p, entity player, entity canvas) {
-    // actions are picked by tapping their icon in the actionbar (actions/ui/fun touch_select_action)
-    byte touch_buttons_count = 5;
-    byte layer = max_layers2D - 10; // 1;
-    int2 canvas_size = zox_getv(canvas, LayoutSize);
-    const int button_size = touch_button_size(world, canvas);
-    const int small_size = button_size / 2;
-    int bpadding = button_size * 8 / 66;
-    int2 screen_margins = int2_single((int) (button_size * 0.4f));
-    entity e = spawn_layout2_on_canvas(world, p, canvas, int2_zero, canvas_size, float2_half);
-    zox_name("menu_game_touch");
-    int2 bposition = (int2) {
-        screen_margins.x + button_size / 2,
-        screen_margins.y + button_size / 2
-    };
-    // the top left row, its own padding round it
-    const int spadding = small_size * 8 / 33;
-    int2 sposition = (int2) { spadding + small_size / 2, -(spadding + small_size / 2) };
-    byte blayer = layer + 1;
-    color cfill = (color) { 15, 15, 15, 80 };
-    color coutline = (color) { 40, 40, 40, 130 };
-    char* tnames[] = {
-        "taskbar_paused",
-        "taskbar_items",
-        "touch_speak",
-        "touch_jump",
-        "touch_attack",
-    };
-    ClickEvent onclicks[] = {
-        (ClickEvent) { &button_event_pause_game },
-        (ClickEvent) { &button_event_game_menus },     // the game menus, the game going on
-        (ClickEvent) { &button_event_speak },
-        (ClickEvent) { &button_event_jump },
-        (ClickEvent) { &button_event_attack },
-    };
-    float2 banchors[] = {
-        float2_top_left,
-        float2_top_left,
-        float2_bottom_left,
-        float2_bottom_right,
-        float2_bottom_right,
-    };
-    int2 bpositions[] = {
-        sposition,
-        (int2) { sposition.x + small_size + spadding, sposition.y },
-        (int2) { bposition.x, bposition.y },
-        (int2) { -bposition.x, bposition.y },
-        (int2) { -bposition.x, bposition.y + (button_size + bpadding)  },
-    };
-    int bsizes[] = { small_size, small_size, button_size, button_size, button_size };
-    const entity actions = zox_get_child_by_id(world, canvas, zox_id(TouchAvoid));
-    for (byte i = 0; i < touch_buttons_count; i++) {
-        if (zox_valid(actions) && banchors[i].y == 0) {
-            const int2 at = zox_getv(actions, LayoutPosition), size = zox_getv(actions, LayoutSize);
-            const int2 button_at = bpositions[i];
-            const int left = button_at.x - bsizes[i] / 2, right = button_at.x + bsizes[i] / 2;
-            const byte overlaps_x = right > at.x - size.x / 2 && left < at.x + size.x / 2;
-            const int lift = at.y + size.y / 2 - (button_at.y - bsizes[i] / 2) + bpadding;
-            if (overlaps_x && lift > 0) {
-                bpositions[i].y += lift;
-            }
-        }
-        // attack over jump wherever that was lifted to: each lifted on its own they sat in one place on a narrow screen,
-        //  a tap was either's
-        if (i == 4) {
-            bpositions[i].y = int_max(bpositions[i].y, bpositions[3].y + button_size + bpadding);
-        }
-        entity texture = string_hashmap_get(files_hashmap_textures, new_string_data(tnames[i]));
-        entity b = spawn_button_icon(world, prefab_button,
-            texture,
-            canvas,
-            e,
-            bpositions[i],
-            int2_single(bsizes[i]),
-            banchors[i],
-            blayer,
-            cfill,
-            coutline,
-            0,
-            onclicks[i],
-            bsizes[i] * 8 / 66
-        );
-        // touch controls (jump, attack..) act as soon as they're touched
-        zox_add(b, ClickOnPress);
-        zox_set_parent_non_fragment(world, b, e);
+// where a button's middle is from its corner (its anchor), pixels
+static int2 touch_button_place(const TouchButton* button, int size) {
+    const byte top = button->corner.y != 0;
+    const int padding = size * 8 / (top ? 33 : 66);
+    const int margin = top ? padding : (int) (size * 0.4f);
+    const int step = button->place * (size + padding);
+    const int2 at = { margin + size / 2 + (top ? step : 0), margin + size / 2 + (top ? 0 : step) };
+    return (int2) { button->corner.x != 0 ? -at.x : at.x, top ? -at.y : at.y };
+}
+
+// how far a bottom corner's buttons are lifted, to clear what's along the bottom (TouchAvoid, the actionbar): all of
+//  them as far, each lifted on its own two sat in one place on a narrow screen
+static int touch_buttons_lift(ecs* world, entity avoid, int2 first, int size) {
+    if (!zox_valid(avoid)) {
+        return 0;
+    }
+    const int2 at = zox_getv(avoid, LayoutPosition), avoid_size = zox_getv(avoid, LayoutSize);
+    const byte over = first.x + size / 2 > at.x - avoid_size.x / 2 && first.x - size / 2 < at.x + avoid_size.x / 2;
+    return over ? int_max(0, at.y + avoid_size.y / 2 - (first.y - size / 2) + size * 8 / 66) : 0;
+}
+
+static entity spawn_touch_button(ecs* world, entity menu, entity canvas, const TouchButton* button, byte layer) {
+    const color fill = { 15, 15, 15, 80 }, outline = { 40, 40, 40, 130 };
+    const byte top = button->corner.y != 0;
+    const int size = touch_button_size(world, canvas) / (top ? 2 : 1);     // the top ones aren't play
+    int2 position = touch_button_place(button, size);
+    if (!top) {
+        TouchButton first = *button;
+        first.place = 0;
+        position.y += touch_buttons_lift(world, zox_get_child_by_id(world, canvas, zox_id(TouchAvoid)),
+            touch_button_place(&first, size), size);
+    }
+    const entity texture = button->picture ? string_hashmap_get(files_hashmap_textures, new_string_data(button->picture)) : 0;
+    const entity e = spawn_button_icon(world, prefab_button, texture, canvas, menu, position, int2_single(size),
+        button->corner, layer, fill, outline, 0, button->click, size * 8 / 66);
+    zox_add(e, ClickOnPress);   // jump, attack.. act as soon as they're touched
+    if (button->graph) {
+        const int2 icon_size = int2_single(size / 2);
+        const entity icon = spawn_uic(world, prefab_element, e, float2_half, int2_zero, icon_size, icon_size,
+            style_font(world, zox_id(Button)), style_font_outline(world, zox_id(Button)));
+        zox_setv(icon, Layer, layer + 2);
+        zox_add(icon, NodeGraphLinker);
+        zox_link(world, icon, NodeGraphLink, button->graph);
+        zox_setv(icon, OutlineThickness, icon_size.y >= 16 ? 2 : 1);
+        zox_add(icon, Generate);
     }
     return e;
+}
+
+// the buttons the game has (TouchButton). Actions are picked by tapping their icon in the actionbar (actions/ui/fun
+//  touch_select_action)
+entity spawn_menu_game_touch(ecs *world, entity p, entity player, entity canvas) {
+    (void) player;
+    const byte layer = max_layers2D - 10;
+    entity menu = spawn_layout2_on_canvas(world, p, canvas, int2_zero, zox_getv(canvas, LayoutSize), float2_half);
+    zox_set_unique_name(menu, "menu_game_touch");
+    zox_each_begin(TouchButton);
+        spawn_touch_button(world, menu, canvas, zox_get(e, TouchButton), layer + 1);
+    zox_each_end();
+    return menu;
 }
 
 // called from game state changes

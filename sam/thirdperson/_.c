@@ -29,7 +29,7 @@ static void spawn_walker(ecs* world, entity player, entity realm, entity terrain
     zox_setv(e, GenerateCharacter, 0);      // its body's made here, not from parts
     zox_setv(e, Bounds3D, ((float3) { body_radius, body_height / 2, 0.15f }));
     spawn_capsule_collider(world, e, body_radius, body_height, float3_zero);
-    spawn_capsule_body(world, e, body_height, 30, (color_rgb) { 235, 130, 70 });
+    spawn_capsule_body(world, e, body_height, 30, (color_rgb) { 235, 130, 70 }, 0);
 }
 
 // the player's state changed: its body is made as it loads, then it plays. The land is the engine's (zox_game_mode_poly)
@@ -60,6 +60,7 @@ void import_zoxgame(ecs* world) {
     capsule_front_shade = 1;
     zox_vignette = 0;       // the menus' dark corners and grain
     zox_noise_strength = 0;
+    add_touch_button(world, (TouchButton) { .click = { &button_event_jump }, .corner = float2_bottom_right, .graph = texture_graph_arrow });
     zox_on_add(game_ui_players_ready_event, [none] players.PlayersReady);
     zox_on_add(thirdperson_realm_event, [none] realms.Realm, [none] core.Generating);
     zox_on_add(game_play_at_boot_event, [in] games.GameState, [none] games.Game, [none] core.Dirty);  // straight into a new realm

@@ -25,6 +25,7 @@ zox_tag(Toast);          // a short message at the top, gone after toast_seconds
 zoxc_byte(HitType);
 // Taskbar
 #include "taskbar.c"
+#include "touch.c"
 zox_tag(Taskbar);
 zox_tag(TaskbarTriggerHint);
 zoxc_entity(TaskbarWindowID);
@@ -58,6 +59,7 @@ void zox_components_game_ui(ecs *world) {
     zoxd_byte(HitType);
     // taskbar
     zoxd(TaskbarData);
+    zoxd(TouchButton);
     zoxd(SpawnWindowEvent);
     zoxd_nf_tag(Taskbar);
     zoxd_tag(TaskbarTriggerHint);

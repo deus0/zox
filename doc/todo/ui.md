@@ -83,3 +83,10 @@ What the audit found that needs a yes: [ui_audit.md](../plans/ui_audit.md) (2026
 	- a tag filter dropdown on the hierarchy's header (Block, Item, Stat..)
 	- a horizontal scrollbar
 	- a test key for keyboard navigation mode
+
+## Icons as node graphs
+Decided 2026-12-28: what's generated is a node graph, and a graph is a file where it can be (`.graph`, [nodes.md](../io/nodes.md)), opened
+and changed in the editor. Graphs made by code stay, for those that need its flexibility.
+- `res/graphs/textures/<name>.graph` loaded at boot as the textures are, a game's own over the engine's, on android and web too
+- an icon asks for one by its name, a made one (`texture_graph_arrow`) or a loaded one the same way
+- the first: the touch buttons' icons (jump, attack, speak), then the taskbar's, each drawn in the theme's colours

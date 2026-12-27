@@ -86,6 +86,7 @@ void import_zoxgame(ecs* world) {
     zox_game_camera_mode = zox_camera_state_2D;
     zox_vignette = 0;       // the menus' dark corners and grain
     zox_noise_strength = 0;
+    add_touch_button(world, (TouchButton) { .click = { &button_event_jump }, .corner = float2_bottom_right, .graph = texture_graph_arrow });
     zox_on_add(game_ui_players_ready_event, [none] players.PlayersReady);
     zox_on_add(platformer_blocks_event, [none] realms.Realm, [none] core.Generating);
     zox_on_add(game_play_at_boot_event, [in] games.GameState, [none] games.Game, [none] core.Dirty);  // straight into a new realm

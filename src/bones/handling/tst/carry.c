@@ -23,7 +23,7 @@ static void zox_tst_carry_spawn(ecs* world) {
     const entity e = b->body.owner = zox_new();
     zox_tst_loose_stand(world, e, (float3) { 0, 0.5f, 0 }, (float3) { 0.25f, 0.5f, 0.15f }, 30);
     zox_defer_begin();
-    b->body.skeleton = spawn_capsule_body(world, e, 1, 30, (color_rgb) { 235, 130, 70 });
+    b->body.skeleton = spawn_capsule_body(world, e, 1, 30, (color_rgb) { 235, 130, 70 }, 0);
     zox_defer_end();
 }
 

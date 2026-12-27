@@ -123,7 +123,8 @@ static void capsule_look_add(ecs* world, entity bone, const capsule_look* look, 
 }
 
 // its skeleton, near (its bones bodies, its hands its own) from the start
-entity spawn_capsule_body(ecs* world, entity character, float height, float mass, color_rgb fur) {
+//  - faceless: its head isn't drawn, for one seen through its own eyes (its nose was in the way looking down)
+entity spawn_capsule_body(ecs* world, entity character, float height, float mass, color_rgb fur, byte faceless) {
     zox_add(character, SkeletonOwner);
     zox_setv(character, Mass, mass);
     const entity skeleton = spawn_skeleton(world, character);
@@ -145,7 +146,7 @@ entity spawn_capsule_body(ecs* world, entity character, float height, float mass
             capsule_joint_set(world, e, &b->joints, float3_sub(capsule_side(b->middle, right, height), joint));
             for (uint i = 0; i < sizeof(capsule_looks) / sizeof(*capsule_looks); i++) {
                 const capsule_look* look = &capsule_looks[i];
-                if (look->bone != k) {
+                if (look->bone != k || (faceless && k == capsule_head)) {
                     continue;
                 }
                 capsule_look_add(world, e, look, joint, right, height, fur);

@@ -75,6 +75,8 @@ void import_huds(ecs* world) {
         .texture_name = "taskbar_mirror",
         .tooltip_text = "Mirror"
     });
+    // every game can be paused
+    add_touch_button(world, (TouchButton) { .click = { &button_event_pause_game }, .corner = float2_top_left, .picture = "taskbar_paused" });
 #ifdef zox_tests
     zox_tsts_huds(world);
 #endif

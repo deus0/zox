@@ -169,7 +169,7 @@ down, getting up: one body goes through them by its own weight, nothing plays an
 
 ## Capsule bodies
 
-`spawn_capsule_body` (ins/capsule_body.c) puts a small chibi body of capsule meshes on a character, no parts or voxels: one table for its
+`spawn_capsule_body` (ins/capsule_body.c) puts a small chibi body of capsule meshes on a character, no parts or voxels (faceless for one seen through its own eyes): one table for its
 bones, one for how it looks. It walks, balances and handles things as any skeleton. Zeland's placeholder. Tst: `capsule_carry`, it picks up and
 puts down a pebble and a boulder on flat ground.
 
