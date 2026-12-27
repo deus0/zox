@@ -48,6 +48,18 @@ int zox_worker_count(ecs* world) {
     return count > 0 ? count : 1;
 }
 
+// each thread's ms in systems since the last take (busy, and of it in multi threaded ones), then from 0 again; returns how many
+//  - between frames only, as its threads write them while systems run
+int zox_thread_spans_take(ecs* world, double* busy, double* split) {
+    const int count = zox_worker_count(world);
+    for (int i = 0; i < count; i++) {
+        busy[i] = zox_thread_spans[i].busy / 1000.0;
+        split[i] = zox_thread_spans[i].split / 1000.0;
+        zox_thread_spans[i].busy = zox_thread_spans[i].split = 0;
+    }
+    return count;
+}
+
 // Table families: tables grouped by their type with each pair's target as *, i.e. (ChildOf,*)
 //  - a family with many tables is fragmenting: a pair (ChildOf, IsA, a link) with many targets
 //  - fills families (signatures) and counts, most tables first, returns how many families, total tables

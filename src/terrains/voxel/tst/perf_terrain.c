@@ -84,13 +84,13 @@ byte zox_tst_perf_terrain_ready(ecs* world) {
         zox_tst_perf_terrain_streamer = spawn_streamer(world, prefab_streamer, terrain, (float3) { chunk * 0.5f, chunk, chunk * 0.5f });
         zox_setv(zox_tst_perf_terrain_streamer, StreamerLevel, stream_level_tunk);
         zox_tst_perf_terrain_camera(world, terrain);
-        zox_tst_frames_begin(&zox_tst_perf_terrain_frames);
+        zox_tst_frames_begin(world, &zox_tst_perf_terrain_frames);
         zox_tst_perf_terrain_time = now;
         zox_tst_perf_terrain_stage = 1;
         zox_profile_set_phase(world, "load");     // --profile: a report a stage (bsh/tools/profile.sh)
         return 0;
     }
-    zox_tst_frames_tick(&zox_tst_perf_terrain_frames);
+    zox_tst_frames_tick(world, &zox_tst_perf_terrain_frames);
     if (zox_tst_perf_terrain_stage == 1) {
         zox_tst_waiting = "the terrain to load: generated, lit, meshed";
         // a frame or two before the streamer's first stream
@@ -108,8 +108,8 @@ byte zox_tst_perf_terrain_ready(ecs* world) {
         zox_log("[tst] [metric] perf_terrain load: its load screen ended at [%.2fs], last busy:%s",
             zox_tst_perf_terrain_loaded, held);
         zox_tst_perf("load", (now - zox_tst_perf_terrain_time) / 1000.0, "s");
-        zox_tst_frames_log(&zox_tst_perf_terrain_frames, "perf_terrain load");
-        zox_tst_frames_begin(&zox_tst_perf_terrain_frames);
+        zox_tst_frames_log(world, &zox_tst_perf_terrain_frames, "perf_terrain load");
+        zox_tst_frames_begin(world, &zox_tst_perf_terrain_frames);
         zox_tst_perf_terrain_time = now;
         zox_tst_perf_terrain_stage = 2;
         zox_profile_set_phase(world, "idle");
@@ -121,7 +121,7 @@ byte zox_tst_perf_terrain_ready(ecs* world) {
         if (now - zox_tst_perf_terrain_time < zox_tst_perf_terrain_idle_ms) {
             return 0;
         }
-        zox_tst_frames_log(&zox_tst_perf_terrain_frames, "perf_terrain idle");
+        zox_tst_frames_log(world, &zox_tst_perf_terrain_frames, "perf_terrain idle");
         int chunks = 0, meshes = 0;
         const int chunk_tables = zox_each_tables(world, zox_id(Chunk3), &chunks);
         const int mesh_tables = zox_each_tables(world, zox_id(GpuMesh), &meshes);
@@ -141,7 +141,7 @@ byte zox_tst_perf_terrain_ready(ecs* world) {
         if (zox_screenshot_request[0]) {
             return 0;
         }
-        zox_tst_frames_begin(&zox_tst_perf_terrain_frames);
+        zox_tst_frames_begin(world, &zox_tst_perf_terrain_frames);
         zox_tst_perf_terrain_stage = 4;
         zox_profile_set_phase(world, "stream");
         zox_tst_perf_terrain_step = -1;
@@ -175,7 +175,7 @@ byte zox_tst_perf_terrain_ready(ecs* world) {
             zox_tst_perf_terrain_steps_fastest, zox_tst_perf_terrain_steps_slowest);
         zox_tst_perf("step_average", zox_tst_perf_terrain_steps_total / zox_tst_perf_terrain_steps, "s");
         zox_tst_perf("step_slowest", zox_tst_perf_terrain_steps_slowest, "s");
-        zox_tst_frames_log(&zox_tst_perf_terrain_frames, "perf_terrain stream");
+        zox_tst_frames_log(world, &zox_tst_perf_terrain_frames, "perf_terrain stream");
         zox_tst_profile_log(world, "perf_terrain stream");
         return 1;
     }

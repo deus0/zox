@@ -5,6 +5,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-27
+- 2026-12-27 [tests] the perf tests time every thread, the slowest and the average one, the main thread's own work and its part of the shared and each module's time ([reading them](../engine/tests.md#reading-the-perf-numbers-perf_idle-perf_stream), tst thread_spans)
 - 2026-12-27 [vulkan] closing frees what the last unfinished frame threw away too, it was left on the device (seen as bash bsh/tool.sh view_music ended)
 - 2026-12-27 [tools] `bash bsh/ui.sh` picks a terminal menu, stats the first of them; its test times are CI's last run, they were three weeks old
 - 2026-12-27 [ci] the tests report no longer shows failed tests with no name: 90 modules sent leftover results of the same name, over each other

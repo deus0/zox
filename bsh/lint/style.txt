@@ -114,7 +114,7 @@ globals src/_/profile/fun/gpu_wait.c 5
 globals src/_/profile/fun/report.c 45
 globals src/_/profile/fun/system_times.c 13
 globals src/_/profile/mcr/parts.c 3
-globals src/_/profile/mcr/spans.c 1
+globals src/_/profile/mcr/spans.c 2
 globals src/_/time/_.c 1
 globals src/_/time/fun/ms.c 2
 globals src/actions/_.c 2

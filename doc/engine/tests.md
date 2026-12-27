@@ -396,6 +396,10 @@ perf_stream [vulkan] far [8] vertical [3] meshing [gpu]: frames [162] in [1.60s]
 perf_stream [vulkan] far [8] vertical [3] meshing [gpu]: fps average [101.2] 1% low [53.3]
 perf_stream [vulkan] far [8] vertical [3] meshing [gpu]: frame ms fastest [4.12] median [9.62] average [9.88] 99th [18.08] slowest [18.75]
 perf_stream [vulkan] far [8] vertical [3] meshing [gpu]: frames over 16.7ms (under 60fps) [5], over 33.3ms (under 30fps) [0]
+perf_stream [vulkan] far [8] vertical [3] meshing [gpu]: slowest thread [9.51ms] a frame, the average one [1.63ms] of [16]; mostly thread [0] (main), in [100%] of frames
+perf_stream [vulkan] far [8] vertical [3] meshing [gpu]: main thread [4.57ms] its own systems, [4.94ms] multi threaded ones (an even share is [1.35ms])
+perf_stream [vulkan] far [8] vertical [3] meshing [gpu]: ms a frame by thread, main first: 9.51 2.06 1.72 1.54 ...
+perf_stream module [lights3] main thread [3.10ms] a frame, mostly [chunk_mesh_transition_system] [1.20ms]; every thread [12.44ms]
 ```
 
 - `steps` (perf_stream only): the player moves a chunk at a time; a step settles when streaming moved, and no chunk is
@@ -406,6 +410,11 @@ perf_stream [vulkan] far [8] vertical [3] meshing [gpu]: frames over 16.7ms (und
   worst spike).
 - frames over 8.3ms (120 fps, the target: steady frames, VR), 11.1ms and 13.9ms (90 and 72 fps, headsets), 16.7ms
   and 33.3ms (60 and 30 fps).
+- `slowest thread`: the busiest thread's time in systems, a frame can't be shorter; far over the average one's, the others wait for it.
+  `main thread` splits its time: its own systems (uploads, drawing) and its part of the multi threaded ones, beside what an even share
+  would be. Merges are in neither. Perf numbers too (`thread_slowest`, `thread_average`; micro test `thread_spans`).
+- `module`: the main thread's time in its systems, the longest first, with its slowest system: the main thread is the slowest one, so
+  this is what the frame waits for. Every thread's time beside it: a big one shared out well costs a frame little. A system run inside another (a camera's drawing) is counted in its own module only.
 - the test's own time is left out (`zox_tst_frames_exclude`): perf_stream and perf_terrain walk every chunk each frame
   to see if streaming settled, ~13ms a frame at far 32, which was counted as the game's before 2026-11-21.
 - profiled (perf_stream, perf_terrain's stream, `--profile`): a system's time is its longest run on one thread (its
