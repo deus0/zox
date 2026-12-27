@@ -374,8 +374,11 @@ void zox_tst_text_fit_grow_check(ecs* world) {
 }
 
 #include "recolor.c"
+#include "fit.c"
 
 void zox_tsts_texts() {
+    zox_tst_add("text_fit_width", zox_tst_maths_ready, zox_tst_text_fit_width_check, 5);
+    zox_tst_set_setup("text_fit_width", NULL, 1);
     zox_tst_add("text_recolor", zox_tst_text_recolor_ready, zox_tst_text_recolor_check, 30);
     zox_tst_set_setup("text_recolor", zox_tst_ui_setup_or(zox_tst_text_recolor_setup), 1);
     zox_tst_set_args("text_recolor", "--window 128x128");
