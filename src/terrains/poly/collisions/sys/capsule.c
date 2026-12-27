@@ -34,7 +34,7 @@ void poly_capsule_collision_system(iter* it) {
             &centre, &velocity->value, &support);
         if (grounded->value && zox_has(e, Frictioned) && zox_has(e, Acceleration3D) &&
             zox_has(e, Gravity3D) && !zox_has(e, DisableGravity)) {
-            physics3_hold_slope(&velocity->value, zox_getv(e, Gravity3D), support, was_grounded, body_dt);
+            physics3_hold_slope(&centre, &velocity->value, zox_getv(e, Gravity3D), support, was_grounded, body_dt);
         }
         position->value = float3_add(float3_sub(centre, offset->value), origin->value);
         poly_feet(world, e, ground, origin->value, position->value.y + offset->value.y - height->value * 0.5f);

@@ -61,9 +61,11 @@ byte physics3_move_capsule(collider_heights3 grid, float radius, float half_axis
     return grounded;
 }
 
-// Static friction on walkable ground cancels the tangential velocity added by gravity this frame.
-void physics3_hold_slope(float3* velocity, float3 gravity, float3 support, byte was_grounded, float dt) {
+// Static friction on walkable ground: what gravity did along the slope this frame is taken back, its speed (g of the
+//  frame's step) and how far that moved it (h), else it crept down
+void physics3_hold_slope(float3* centre, float3* velocity, float3 gravity, float3 support, byte was_grounded, float dt) {
     const physics_step drag = physics_step_new(was_grounded ? ground_friction3 : air_friction3, dt);
     const float3 tangent = float3_sub(gravity, float3_scale(support, float3_dot(gravity, support)));
     *velocity = float3_sub(*velocity, float3_scale(tangent, drag.g));
+    *centre = float3_sub(*centre, float3_scale(tangent, drag.h));
 }
