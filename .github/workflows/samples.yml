@@ -1,0 +1,56 @@
+# one sample (sam/) for linux x64, linux arm and android, on vulkan, by hand: gh workflow run samples -f sample=platformer
+#  - the two zips and the apk are under the run's Artifacts
+#  - the apk is an app of its own beside the other samples, signed with a key made for the run, there is none to keep:
+#    the phone's older one is uninstalled first
+name: samples
+
+on:
+  workflow_dispatch:
+    inputs:
+      sample:
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  # the steps of build.yml's
+  linux:
+    name: ${{ inputs.sample }} linux ${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    container: buildpack-deps:noble-scm
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            runner: ubuntu-latest
+          - arch: arm
+            runner: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v7
+      - name: packages
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: bash bsh/devops/ci_packages.sh $(bash bsh/deps.sh --vulkan)
+      - uses: ./.github/actions/libs
+        with:
+          sdl: linux_${{ matrix.arch }}
+      - name: build
+        run: bash bsh/build.sh ${{ inputs.sample }} --release --package --${{ matrix.arch }} --docker --vulkan
+      - uses: actions/upload-artifact@v7
+        with:
+          path: zip/${{ inputs.sample }}_*.zip
+          archive: false
+          if-no-files-found: error
+          retention-days: 14
+
+  android:
+    name: ${{ inputs.sample }} android
+    runs-on: ubuntu-latest
+    container: buildpack-deps:noble-scm
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/android
+        with:
+          game: ${{ inputs.sample }}
