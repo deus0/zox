@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Pushes the engine, then the game that points at it, to every host the game is pushed to (doc/howto/newgame.md)
+# Pushes the engine, then the game that points at it, to every host the game is pushed to (doc/howto/game.md)
 #   bash zox/bsh/git/push.sh        from the game's folder
 #   - stops at uncommitted changes, a lint that fails, or a host that refuses. Nothing is forced
 #   - the engine's commit there already: only the game is pushed

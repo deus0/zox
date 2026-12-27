@@ -1,7 +1,7 @@
 # How to write a sample
 
 A sample is one small program in [sam](../../sam/readme.md) that shows one idea. A user reads it to learn the engine, and the engine
-is tried out with it. It isn't a game: [newgame.md](newgame.md) is for those.
+is tried out with it. It isn't a game: [game.md](game.md) is for those.
 
 ## 1. One idea
 

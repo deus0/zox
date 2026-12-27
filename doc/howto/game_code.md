@@ -1,8 +1,9 @@
-# How to make a new game
+# What's in a game's code
 
-A game is a folder in [gam](../../gam), or [linked there](#7-a-project-of-its-own), built on the engine in `src/`. The build
-picks one: `bash bsh/build.sh <game>` passes `-Dzox_game=<game>`, and [main.c](../../src/main.c) includes `gam/<game>/_.c` after
-every engine module, so a game can use anything in `src/`. Each game builds its own binary, `bin/<game>_<os>_<arch>_..`.
+How to start one: [game.md](game.md). A game's folder is built on the engine in `src/`, and found at `gam/<game>`: linked there from its own
+project, or one of the engine's own in [gam](../../gam). `bash bsh/build.sh <game>` passes `-Dzox_game=<game>`, and [main.c](../../src/main.c)
+includes `gam/<game>/_.c` after every engine module, so a game can use anything in `src/`. Each game builds its own binary,
+`bin/<game>_<os>_<arch>_..`.
 
 New to the engine? The [samples](../../sam/readme.md) are smaller than any game.
 
@@ -13,7 +14,7 @@ The games so far, smallest first, to copy from:
 | [zixel](../../gam/zixel) | the least a game needs: a name, a mode, sky colours, its boot menu |
 | [zwarm](../../gam/zwarm) | zixel from above: its own land rule and camera height |
 | [zeland](../../gam/zeland) | a 3D game without voxels (the poly game mode), its own way into play, a test |
-| zedit, a [project of its own](#7-a-project-of-its-own) | no main menu: boots straight into the editor's windows |
+| [zedit](https://github.com/deus0/zedit), in its own project | no main menu: boots straight into the editor's windows |
 | [zoxel](../../gam/zoxel) | the whole rpg: settings, realm content (blocks, items, skills, quests), music |
 
 The engine is still shaped round zoxel: this page says what a new game has to work round today. Update it as the
@@ -161,70 +162,6 @@ bash bsh/build.sh <game> --logs --run      # dev, the default
 
 The other targets (windows, android, web) take the game's name the same way (doc/engine/devops.md); android also
 wants `gam/<game>/android/res` icons (bsh/android/icons.sh).
-
-## 7. A project of its own
-
-A game can live outside zoxel, with the engine as a submodule of its project, in `zox/`. Everything looks for a game at `gam/<game>`, so its folder
-is linked there and it builds, runs, tests and packages as the others (2026-12-27).
-
-```text
-<game>/
-    makefile    links src/ into zox/, hands its goals to the engine's makefile
-    src/        what gam/<game>/ holds: _.c, eve/, tst/, res/, android/, icon.ico
-    zox/        the engine, a submodule. bin/, zip/, tst/ and the libraries are in it, as in any checkout
-```
-
-- `src/` is a folder of its own, never the project's: the link would lead round to zox/ again
-- `.gitignore` has `*.h`: a game's header is generated into `src/`
-- The makefile makes the link each time (`link_folder`, bsh/devops/host.sh) and gets the engine if it isn't there. git doesn't see the link
-- Its `.gitmodules` has the engine's address beside its own (`../zoxel.git`), so each git host gives its own copy
-- To work on both at once, link it into your zoxel checkout: `ln -s ~/projects/<game>/src gam/<game>`. Then every command here is as for a
-  game in `gam/`, the open program ([tools.md](../engine/tools.md#bshreloadsh-a-program-kept-open)) and the lints too
-- `bsh/devops/docker.sh` can't build one, the link leads out of the folder it mounts
-
-### Its engine
-
-The game points at one commit of the engine, one that is on its master at every host the game is pushed to. From the game's folder:
-
-```bash
-bash zox/bsh/git/version.sh             # which it's at
-bash zox/bsh/git/version.sh master      # moved to the newest, a tag or a commit: tested, then committed
-bash zox/bsh/git/push.sh                # the engine first if it has something new (its lint before that), then the game
-```
-
-- Both stop and say why at uncommitted changes, or an engine that isn't pushed or was refused. Neither forces anything
-- The engine's repo is the one in the game's `.gitmodules`, at each host beside the game's
-- Tests fail with the new engine: mend the game and commit both, or go back with `git submodule update zox`
-- After a `git pull` of the game that moved its engine: `git submodule update zox`
-
-### Its builds
-
-Each push to its github repo is tested and built by zoxel's [game.yml](../../.github/workflows/game.yml), and on master replaces its nightly
-release (linux, windows, android, web). The repo needs one file, `.github/workflows/build.yml`:
-
-```yaml
-name: build
-on:
-  push:
-  workflow_dispatch:
-concurrency:
-  group: build-${{ github.ref }}
-  cancel-in-progress: true
-jobs:
-  game:
-    uses: deus0/zoxel/.github/workflows/game.yml@master
-    permissions:
-      contents: write
-    with:
-      game: <game>
-    secrets:
-      keystore: ${{ secrets.ANDROID_KEYSTORE }}
-      keystore_password: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-```
-
-- Its android key is saved as those two secrets once: `bash zox/bsh/android/keys.sh <game> --github=<owner>/<game>`. Without them each
-  apk has a new key, so the old one has to be uninstalled first
-- The engine comes from the same owner's repo named in `.gitmodules`, at the commit the submodule `zox` points at, so push that first (`push.sh` does)
 
 ## Today's limits
 

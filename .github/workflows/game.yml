@@ -1,6 +1,6 @@
 # a game beside zoxel: vulkan for linux, windows and android, and web, then on master its nightly release once all four are there
 #  - zoxel's build.yml calls it for its small games, after the engine's tests
-#  - a game in a project of its own calls it from its workflow (doc/howto/newgame.md): built with the engine its submodule zox is at,
+#  - a game in a project of its own calls it from its workflow (doc/howto/game.md): built with the engine its submodule zox is at,
 #    its own tests first, released in its own repo
 #  - zoxel is checked out as in its own CI, the game in game/ and linked into gam/: the same steps and caches for both
 name: game
@@ -43,7 +43,12 @@ jobs:
           if commit=$(git rev-parse --quiet --verify HEAD:zox); then
             echo "own=1" >> "$GITHUB_OUTPUT"
             url=$(git config -f .gitmodules submodule.zox.url)
-            echo "repository=${{ github.repository_owner }}/$(basename "${url}" .git)" >> "$GITHUB_OUTPUT"
+            # ../<repo>.git is the same owner's, else a whole github address
+            case "${url}" in
+              ../*) repository="${{ github.repository_owner }}/${url##*/}" ;;
+              *) repository="${url#*github.com?}" ;;
+            esac
+            echo "repository=${repository%.git}" >> "$GITHUB_OUTPUT"
           else
             commit=${{ github.sha }}
             echo "repository=${{ github.repository }}" >> "$GITHUB_OUTPUT"

@@ -1,0 +1,151 @@
+# How to make a game
+
+A game is a project of its own, a git repo with the engine (zox) inside it as a [submodule](https://git-scm.com/docs/git-submodule): the
+game's code is yours, and it stays on the engine it was tested with till you move it. This page starts one from nothing.
+[game_code.md](game_code.md) is what goes in the code, [zedit](https://github.com/deus0/zedit) is one to look at.
+
+```text
+<game>/
+    makefile    links src/ into zox/, hands its goals to the engine's makefile
+    src/        the game: _.c, and later eve/, tst/, res/, android/, icon.ico
+    zox/        the engine, a submodule. bin/, zip/, tst/ and the libraries are in it
+```
+
+On Linux you need git, make, gcc, cmake and what `bash zox/bsh/deps.sh` lists (apt's names); on Windows use git bash.
+
+## 1. The project and the engine
+
+```bash
+mkdir <game> && cd <game>
+git init -b master
+git submodule add -b master https://github.com/deus0/zoxel.git zox
+```
+
+- The engine's repo is still named zoxel, zox is its new name
+- The game's name is in small letters, digits and `_`, and not an engine module's (`ui`, `sky`)
+
+## 2. The first code
+
+Copy a [sample](../../sam/readme.md), it's a whole program:
+
+```bash
+cp -r zox/sam/cube src
+```
+
+In `src/_.c` set `game_name = "<game>"`. `src/` is a folder of its own, never the project's: it's linked into `zox/gam/`, and that link would lead
+round to zox/ again.
+
+## 3. The makefile
+
+Name it `makefile`, with your game's name on its first line (the indents are tabs):
+
+```make
+game := <game>
+.DEFAULT_GOAL := run
+.PHONY: link test
+
+# src is linked where the engine looks for a game
+link:
+	@ [ -f zox/makefile ] || git submodule update --init zox
+	@ bash -c 'source zox/bsh/devops/host.sh && link_folder ../../src zox/gam/$(game)'
+
+test: link
+	@ cd zox && bash bsh/devops/flecs.sh && bash bsh/tst.sh all --game $(game) --game-suite
+
+# or the rule under it would make it
+makefile: ;
+
+%: link
+	@ $(MAKE) -C zox game=$(game) $@
+```
+
+And a `.gitignore` for the headers the build writes into `src/`:
+
+```text
+*.h
+/out
+```
+
+## 4. Run it
+
+| Command | Does |
+|---|---|
+| `make run` | builds it and starts it |
+| `make dev` | builds it for debugging, with logs. `make rund` starts that one |
+| `make test` | its tests, once it has some ([game_code.md](game_code.md#5-tests)) |
+| `make package` | a zip to give away, in `zox/zip/` |
+
+Any other goal is the engine's own (`zox/makefile`). The first run takes some minutes: it gets the libraries and builds the whole engine.
+
+**Flecs and SDL** aren't yours to add: the engine brings them. The first build downloads both and compiles SDL. Later they'll be submodules of
+the engine, SDL one you can leave out: they come with `zox/` then, and nothing changes in the game.
+
+## 5. Put it online
+
+```bash
+git add . && git commit -m "a new game"
+gh repo create <game> --public --source . --push        # or make an empty repo on the site, then git remote add origin and git push
+```
+
+Someone else gets it with `git clone`, then `make run`: that gets the engine too.
+
+**On two hosts**, i.e. GitHub and Codeberg, `origin` can push to both:
+
+```bash
+git remote set-url --add --push origin git@github.com:<owner>/<game>.git
+git remote set-url --add --push origin git@codeberg.org:<owner>/<game>.git
+```
+
+If you keep a copy of the engine beside the game on each host, give `.gitmodules` the address `../zoxel.git`, so each host uses its own.
+
+## 6. Its builds
+
+The engine's [game.yml](../../.github/workflows/game.yml) tests each push, builds it for Linux, Windows, Android and web, and on master replaces the
+repo's nightly release. The repo needs one file, `.github/workflows/build.yml`:
+
+```yaml
+name: build
+on:
+  push:
+  workflow_dispatch:
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  game:
+    uses: deus0/zoxel/.github/workflows/game.yml@master
+    permissions:
+      contents: write
+    with:
+      game: <game>
+    secrets:
+      keystore: ${{ secrets.ANDROID_KEYSTORE }}
+      keystore_password: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+```
+
+- **Android** updates an app only if it's signed with the same key. Make the game's key and save it as those two secrets, once:
+  `bash zox/bsh/android/keys.sh <game> --github=<owner>/<game>`. Back up both files it names. Without them each apk has a new key, and the
+  old app has to be uninstalled first
+- Its icons are in `src/android/res` ([android.md](android.md))
+- The engine it builds with is the commit `zox` points at, from the address in `.gitmodules`: on GitHub, and pushed there
+
+## 7. A newer engine
+
+The game points at one commit of the engine. From the game's folder:
+
+```bash
+bash zox/bsh/git/version.sh             # which it's at
+bash zox/bsh/git/version.sh master      # moved to the newest, a tag or a commit: tested, then committed
+```
+
+- It stops and says why at uncommitted changes, or an engine commit that isn't on its master online
+- Tests fail with the new engine: mend the game and commit both, or go back with `git submodule update zox`
+- After a `git pull` that moved the engine: `git submodule update zox`
+
+## 8. Changing the engine too
+
+- Link the game into your own checkout of the engine: `ln -s ~/projects/<game>/src gam/<game>`. Every command there works on it, the
+  open program ([tools.md](../engine/tools.md#bshreloadsh-a-program-kept-open)) and the lints too. git doesn't see the link
+- An engine commit goes online before a game that points at it, `bash zox/bsh/git/push.sh` does both in that order: the engine's lint, the
+  engine if it has something new, then the game. It stops at uncommitted changes or a refusal, and forces nothing
+- `bsh/devops/docker.sh` can't build such a game, the link leads out of the folder it mounts

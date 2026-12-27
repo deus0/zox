@@ -141,7 +141,7 @@ from the other.
 	  windows and a signed android apk, and web, then its nightly release once all four are there. They wait for the engine's,
 	  android's and web's tests; zoxel's nightly never waits for them. A new game is a name in build.yml's `games` job, and an
 	  entry in the site's games.js (codeberg.org/deus/pages)
-	- a game in a project of its own calls the same game.yml from its repo ([how](../howto/newgame.md#its-builds)): its own tests first,
+	- a game in a project of its own calls the same game.yml from its repo ([how](../howto/game.md#6-its-builds)): its own tests first,
 	  then the builds with the engine its submodule is at, released there
 	- android's steps are [one action](../../.github/actions/android/action.yml), for zoxel's jobs and game.yml's
 	- every release is made by bsh/devops/nightly.sh

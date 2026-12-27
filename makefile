@@ -132,7 +132,7 @@ $(target_dev): $(SRCS)
 	bash bsh/build.sh $(GAME) ${build_args} --debug --logs --profiler # --timings
 
 
-dev: $(SRCS)
+dev: flecs $(SRCS)
 	bash bsh/build.sh $(GAME) ${build_args} --debug --logs --profiler # --timings
 
 # Automated headless tests, see bsh/tst.sh and src/core/tst

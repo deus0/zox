@@ -39,7 +39,7 @@ Play it, often ([playtest.md](../howto/playtest.md)): by hand (`make rund`, F1, 
 through the control pipe, no window needed:
 
 ```sh
-bash bsh/tool.sh play start zedit      # linked in gam/, else zoxel starts: ../howto/newgame.md
+bash bsh/tool.sh play start zedit      # linked in gam/, else zoxel starts: ../howto/game.md
 bash bsh/tool.sh play files "click 150 419" "wait 30"    # tst/play/files.png to look at
 bash bsh/tool.sh play stop
 ```

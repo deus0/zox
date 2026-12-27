@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Moves a game to another engine commit: one that's at every host, tested with the game, then committed (doc/howto/newgame.md)
+# Moves a game to another engine commit: one that's at every host, tested with the game, then committed (doc/howto/game.md)
 #   bash zox/bsh/git/version.sh                               which it's at
 #   bash zox/bsh/git/version.sh <tag, commit or master>     from the game's folder
 #   - tests fail: it stays there uncommitted, to mend the game or go back

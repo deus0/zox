@@ -7,7 +7,7 @@ game=$(git -C "$engine" rev-parse --show-superproject-working-tree)
 [[ -n $game ]] || stop "[$engine] is no game's submodule, from a game's folder: bash zox/bsh/git/$(basename "$0")"
 at=${engine#"$game"/}
 hosts=$(git -C "$game" remote get-url --push --all origin 2> /dev/null) || stop "the game has no origin, it's pushed nowhere yet"
-# its repo's name, beside the game's at each host the game is pushed to: from the game's .gitmodules
+# its address in the game's .gitmodules: ../<repo>.git is beside the game's at each host the game is pushed to, a whole one is that repo's
 module=$(git config -f "$game/.gitmodules" --get-regexp '\.path$' | sed -n "s|^submodule\.\(.*\)\.path $at\$|\1|p")
 repo=$(git config -f "$game/.gitmodules" "submodule.$module.url") || stop "no address of [$at] in the game's .gitmodules"
 
@@ -20,6 +20,7 @@ no_changes() {
 # the engine's address at each host
 engine_urls() {
     local url
+    [[ $repo == ../* ]] || { echo "$repo"; return; }
     for url in $hosts; do echo "${url%/*}/${repo##*/}"; done
 }
 

@@ -26,8 +26,7 @@ name takes a sample's. Every module of the engine is built in, what a sample doe
 
 ## Begin a game from one
 
-Copy its folder to `gam/<game>`, set `game_name` in its `_.c`, and build it by its new name. Then read
-[how to make a new game](../doc/howto/newgame.md).
+[How to make a game](../doc/howto/game.md) copies one into a project of its own.
 
 ## Add one
 

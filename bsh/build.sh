@@ -141,7 +141,7 @@ for ((i=1; i <= $#; i++)); do
 done
 [[ -z $module_name ]] && link_sample "${game_name}"
 if [[ -z $module_name && ! -f gam/$game_name/_.c ]]; then
-    echo "!! no game [gam/$game_name], one in a project of its own is linked there (doc/howto/newgame.md)" >&2
+    echo "!! no game [gam/$game_name], one in a project of its own is linked there (doc/howto/game.md)" >&2
     exit 2
 fi
 if [[ -n $module_name ]]; then
