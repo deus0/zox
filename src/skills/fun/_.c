@@ -4,3 +4,4 @@
 #include "on_hit.c"
 #include "pounce.c"
 #include "projectile.c"
+#include "muzzle.c"

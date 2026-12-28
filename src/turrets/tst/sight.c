@@ -54,11 +54,6 @@ static void zox_tst_tsight_build(ecs* world, zox_tst_turret* t, entity chunk) {
     zox_tst_tsight_set(world, t, chunk);
 }
 
-static entity zox_tst_tsight_turret(ecs* world, entity chunk) {
-    const VoxelNode* node = get_VoxelNode(zox_get(chunk, VoxelNode), zox_getv(chunk, NodeDepth), zox_tst_tsight_at);
-    return node && is_linked_VoxelNode(node) ? get_entity_VoxelNode(node) : 0;
-}
-
 // its barrel within a degree and a half of its target
 static byte zox_tst_tsight_on(ecs* world, entity turret, entity foe) {
     const entity head = zox_tst_turret_head(world, turret);
@@ -84,7 +79,7 @@ static byte zox_tst_turret_sight_ready(ecs* world) {
     zox_tst_progress(t->index);
     const zox_tst_tsight_case* c = &zox_tst_tsights[t->index];
     zox_tst_waiting = c->name;
-    const entity turret = zox_tst_tsight_turret(world, chunk), foe = c->seen ? t->foes[c->seen - 1] : 0;
+    const entity turret = zox_tst_turret_vode(world, chunk, zox_tst_tsight_at), foe = c->seen ? t->foes[c->seen - 1] : 0;
     if (!zox_valid(turret) || !zox_has(turret, Turret) || zox_getv(turret, Target) != foe ||
         (foe && !zox_tst_tsight_on(world, turret, foe)))
     {

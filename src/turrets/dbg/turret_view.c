@@ -4,8 +4,8 @@
 #define turret_view_wait 90.0       // seconds, then it gives up
 #define turret_view_step (1 / 30.0) // seconds a frame, once its first is taken
 #define turret_view_settle 12.0     // seconds for its room to be meshed and lit
-#define turret_view_every 6         // frames a picture
-#define turret_view_shots 60
+#define turret_view_every 2         // frames a picture: a kick lasts about eight
+#define turret_view_shots 180
 #define turret_view_high -4          // blocks over the camera, where there are chunks
 
 typedef struct {
@@ -33,7 +33,12 @@ static entity turret_view_kind(ecs* world, entity realm, byte i, entity base, en
     snprintf(name, sizeof(name), "view turret %i", i);
     const entity e = spawn_realm_block_model(world, realm, i, name, metal, 1, depth, model, model, direction_front);
     zox_setv(e, BlockLightPass, 1);
-    block_set_turret(world, e, top, 9, (float2) { 3, 12 });
+    const entity skill = zox_prefab_variant(world, prefab_skill_shoot);
+    zox_set_parent(world, skill, realm);
+    zox_setv(skill, SkillRange, 9);
+    zox_setv(skill, Color, metal);
+    skill_set_cast(world, skill, 0, 0.8f);
+    block_set_turret(world, e, top, skill, 9, (float2) { 3, 12 });
     add_to_BlockLinks(zox_getm(realm, BlockLinks), e);
     return e;
 }
@@ -156,7 +161,7 @@ void turret_view_system(iter* it) {
             engine_end();
             continue;
         }
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s/frame_%02i.bmp", view->out, view->shots++);
+        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s/frame_%03i.bmp", view->out, view->shots++);
     }
     zox_sys_on_end();
 } zoxd_system(turret_view_system);

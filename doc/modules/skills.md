@@ -10,6 +10,12 @@ starts its warmup, its end activates it and starts its cooldown). The game's ski
 pipe: the realm's skill or item by name (any case, `_` for a space), into the actionbar's first empty slot, else the
 skillbook (skills) or the inventory (items, stacked as a pickup's). `tst give_command`.
 
+## Where one fires from
+
+`user_muzzle` (fun/muzzle.c) answers for every user: what it fires from (`MuzzleLink`, a thing with a `Muzzle`: its barrel's end
+from its middle, in its own frame), else its hand, its camera, or itself. `shoot_system` asks it. A shot never hits who shot it,
+nor a block vox that did (`raycast_voxel_node`'s caster). A skill with no `SkillCost` is free, its user needs no such stat.
+
 ## Portals
 
 `PortalCast` (a skill, src/skills/portals), `/give skill me portal`. What a portal is and does: [portals.md](portals.md).

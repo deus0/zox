@@ -85,6 +85,8 @@ sections  zero or more, until the file ends:
   (1 byte), data (1 to 255 bytes). For the few voxels that need data: a bed's or door's direction (its base), a
   filler's offset back to its base, later a door's state or a sign's text. A larger thing (a chest's items) would
   keep an id here and its own file.
+  A block with `BlockPlacer` (a turret) has who placed it after its first byte: 1 + the player's index, as their journal goes by
+  (`multi_block_place_by`), 0 no one.
 - Section 2, what's switched on: the chunk's `ActiveOctree` (a door open, a gravity cube on), as the voxels' octree.
 - A chunk with no block data, or nothing on, writes no section for it: its file is its octree only.
 - An unknown section id stops the read (a warning), so new sections can follow.

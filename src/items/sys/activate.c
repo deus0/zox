@@ -93,6 +93,12 @@ void item_activate_system(iter* it) {
     zox_sys_on_end();
 } zoxd_system(item_activate_system);
 
+// who its block keeps as placing it (BlockPlacer): 1 + its player's index, 0 no one
+static byte block_placer(ecs* world, entity realm, byte value, entity user) {
+    const entity block = realm_voxel_block(world, realm, value), player = zox_get_link(world, user, PlayerLink);
+    return zox_valid(player) && zox_valid(block) && zox_has(block, BlockPlacer) ? 1 + get_player_index(player) : 0;
+}
+
 // NOTE: A block item's place, at its swing's hit: where it was aimed at the swing's start (ItemPlaceAim), else now; refused
 //  unless it still fits there (multi_block_place) and some are left
 void item_place(ecs* world, entity e, entity user) {
@@ -106,7 +112,9 @@ void item_place(ecs* world, entity e, entity user) {
     } else if (!item_place_plan(world, e, user, &place)) {    // no swing (placed directly): where it's aimed now
         return;
     }
-    if (!multi_block_place(world, place.terrain, place.realm, place.base, place.value, place.direction, place.data)) {
+    if (!multi_block_place_by(world, place.terrain, place.realm, place.base, place.value, place.direction, place.data,
+        block_placer(world, place.realm, place.value, user)))
+    {
         spawn_sound_effect(world, sound_effect_out_of_range, user);
         return;
     }

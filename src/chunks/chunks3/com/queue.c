@@ -17,6 +17,7 @@ typedef struct {
     byte state;
     byte flowed;        // set by flowing water (src/terrains/voxel/sys/water_flow.c): it doesn't start a flow of its own
     byte origin;        // zox_voxel_origin_*: a player's edits are shared with its room
+    byte placer;        // who placed it (BlockPlacer: 1 + a player's index), after its data; 0 not kept
 } VoxelNodeUpdate;
 
 zoxc_queue(VoxelNodeQueue, VoxelNodeUpdate, 1);

@@ -15,17 +15,21 @@ static inline int3 chunk_block_position(ecs* world, entity chunk, byte3 local) {
     return (int3) { c.x * length + local.x, c.y * length + local.y, c.z * length + local.z };
 }
 
-static inline byte terrain_queue_voxel_from(ecs* world, entity terrain, int3 block, byte value, byte data,
-    byte origin)
-{
-    byte3 local;
-    const entity chunk = terrain_chunk_local(world, terrain, block, &local);
+// an edit of the voxel at a world block position, in its chunk's queue; 0 if that's not loaded
+static inline byte terrain_queue_update(ecs* world, entity terrain, int3 block, VoxelNodeUpdate update) {
+    const entity chunk = terrain_chunk_local(world, terrain, block, &update.position);
     if (!chunk) {
         return 0;
     }
     VoxelNodeQueue* queue = zox_getm(chunk, VoxelNodeQueue);
-    a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .value = value, .data = data, .position = local, .origin = origin });
+    a_VoxelNodeQueue(queue, update);
     return 1;
+}
+
+static inline byte terrain_queue_voxel_from(ecs* world, entity terrain, int3 block, byte value, byte data,
+    byte origin)
+{
+    return terrain_queue_update(world, terrain, block, (VoxelNodeUpdate) { .value = value, .data = data, .origin = origin });
 }
 
 // the game's (a multi block's other parts as one goes): every machine makes these itself
@@ -163,14 +167,17 @@ byte multi_block_fits(ecs* world, entity terrain, entity realm, int3 base, byte 
 
 // places a block at base, a sized one turned to direction with its fillers; 0 unless it fits (multi_block_fits)
 //  - a player's (activate): its edits are shared with its room (zox_voxel_origin_player)
-//  - a single one's block data is data (a pointed block's way, block_pointing), 0 for none
-byte multi_block_place(ecs* world, entity terrain, entity realm, int3 base, byte value, byte direction, byte data) {
+//  - a single one's block data is data (a pointed block's way, block_pointing), 0 for none, then who placed it (BlockPlacer:
+//    1 + a player's index), 0 not kept
+byte multi_block_place_by(ecs* world, entity terrain, entity realm, int3 base, byte value, byte direction, byte data,
+    byte placer) {
     if (!multi_block_fits(world, terrain, realm, base, value, direction)) {
         return 0;
     }
     const int3 size = block_size_of(world, realm_voxel_block(world, realm, value));
     if (!block_is_multi(size)) {
-        return terrain_queue_voxel_from(world, terrain, base, value, data, zox_voxel_origin_player);
+        return terrain_queue_update(world, terrain, base, (VoxelNodeUpdate) { .value = value, .data = data, .placer = placer,
+            .origin = zox_voxel_origin_player });
     }
     const byte filler = block_filler_voxel(world, realm, realm_voxel_block(world, realm, value));
     if (!filler) {
@@ -189,6 +196,10 @@ byte multi_block_place(ecs* world, entity terrain, entity realm, int3 base, byte
         }
     }
     return 1;
+}
+
+byte multi_block_place(ecs* world, entity terrain, entity realm, int3 base, byte value, byte direction, byte data) {
+    return multi_block_place_by(world, terrain, realm, base, value, direction, data, 0);
 }
 
 // a block that stands on the one under it: a bed's or door's part, or a model you walk through (grass, flowers,

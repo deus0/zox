@@ -1,21 +1,25 @@
 # Turrets
 
 A turret ([design](../design/turrets.md)) is a block with moving parts, not a character: a block already is placed by its
-item, lit, broken, dropped and saved with its chunk. The module adds only what sees and turns.
+item, lit, broken, dropped and saved with its chunk. The module adds what sees, turns and fires.
+Its attack is a skill and its level a stat, the ones characters have.
 
 ```
-BlockTurret (a block kind)      its base's model (ModelLink), its head's (TurretHeadLink), RadiusFloat, TurretMotor
-Turret (its block vox)          Target, TargetPosition, RadiusFloat in the world
+BlockTurret (a block kind)      its base's model (ModelLink), its head's (TurretHeadLink), its attack (TurretSkillLink),
+                                RadiusFloat, TurretMotor
+Turret (its block vox)          Target, TargetPosition, RadiusFloat in the world, AllyLink to who placed it
+├ skill (Shoot)                 an instance of its kind's
+├ soul (StatSoul)               its level and xp
 └ mount (TurretPart)            a hinge about the base's way out, all the way round; not drawn
-  └ head (TurretPart, TurretHead)   a hinge across the mount, -20 to 90 degrees; drawn, an instance of its model
+  └ head (TurretPart, TurretHead)   a hinge across the mount, -20 to 90 degrees; drawn, what the turret fires from (MuzzleLink)
 ```
 
 ## Making a kind
-Two models a block in size, then its block, as any with a model:
+Two models a block in size and a shoot skill of the realm's that costs nothing, then its block, as any with a model:
 
 ```c
 const entity e = spawn_realm_block_model(world, realm, seed, name, metal, 1, depth, base, base, direction_front);
-block_set_turret(world, e, head, range, (float2) { speed, pull });   // blocks, radians a second, and a second
+block_set_turret(world, e, head, skill, range, (float2) { speed, pull });   // blocks, radians a second, and a second
 ```
 
 - The base lies with its back (-z) on its side. The head is drawn about its middle: barrel +y, top +z
@@ -25,7 +29,14 @@ block_set_turret(world, e, head, range, (float2) { speed, pull });   // blocks, 
 ## Its side
 `BlockClinging`: its block data is the way to the side it was placed on, from the face aimed at
 (`item_place_plan`), and vodes3 turns its base by it ([block_joins.c](../../src/chunks/chunks3/fun/block_joins.c)).
-Its data is all that's saved: its parts are made again as its block vox spawns.
+
+## What's saved
+Only its block data (`turret_data`, fun/data.c), with its chunk: its side, who placed it, and once it has any xp its level and
+xp. Its parts, skill and soul are made again from that as its block vox spawns.
+
+- Who placed it is a player's index, as pals are kept by their player. `turret_side` links that player's character (`AllyLink`), again
+  as they get another (a respawn): neither harms the other, and they get the xp it gets. No one there, it fights on alone
+- `turret_soul_system`: its xp or level changed (`DataDirty`), so its data, its skill's damage and its health are written
 
 ## A frame
 | System | Phase | What it does |
@@ -35,6 +46,8 @@ Its data is all that's saved: its parts are made again as its block vox spawns.
 | `turret_glance_system` | post update | `TargetPosition` with no target: a slow sway |
 | `turret_aim_system` | contacts | a torque on each hinge (`Alpha3D`) by its `TurretMotor`, added to any other |
 | `turret_turn_system` | physics | the hinges turned by their torque, stopped at their `JointLimits` |
+| `turret_fire_system` | update | each of its skills used (`ActivateBegin`), once ready and the barrel is within 3 degrees of its target |
+| `turret_recoil_system` | contacts | the frame a shot leaves, the head is kicked up (`Alpha3D`) |
 
 - `turret_on_spawned` makes the parts (`vode_set_turret`) as the block vox spawns (`BlockSpawned`). They're its children and go with it
 - `Omega3D` is never set from outside: to move a head, add to its `Alpha3D`
@@ -43,8 +56,13 @@ Its data is all that's saved: its parts are made again as its block vox spawns.
 - A turret's block vox only stands near a camera, so one far off does nothing
 
 ## Other attacks
-A turret's attack is to be a skill, its child, used as a character's is. A beam, an area or something that slows is another
-skill, not another turret.
+`turret_fire_system` uses any `Skill` of a turret's and knows none. A beam, an area or something that slows is another skill given to
+`block_set_turret`, with its own system in skills (as `shoot_system`) that asks `user_muzzle` where from. What a hit leaves on
+who it hits is the skill's `OnHitLinks`.
+
+## Health
+Its block's own (`BlockHealth`), on its block vox (`StatValue`) where a hit takes from it (`block_damage_queue_system`), a tenth more
+a level, as its damage. A hurt one is whole again as its chunk comes back.
 
 ## Tests
 By hand for now: `bash bsh/tst.sh <name>`
@@ -54,5 +72,7 @@ By hand for now: `bash bsh/tst.sh <name>`
 | `turret_joints` | on a floor, wall and ceiling: onto points all round, never over its motor's speed or pull nor past a limit, straight round to a point behind it, back after a knock, still while paused |
 | `turret_place` | placed on each of a block's 6 sides by aim: its way out the side's, its parts in place, gone once it's dug |
 | `turret_sight` | the closest, not through a wall, not a pal, a dead one, one too far or one under its floor |
+| `turret_shoots` | a monster dies of its shots and it has the xp. They leave from its barrel's end, kick its head and miss its own block |
+| `turret_keeps` | who placed it, its level and xp, through its chunk's file and a new turret made of it. A respawned placer's side again |
 
 To look at it: `bash bsh/tool.sh view_turrets` ([tools.md](../engine/tools.md#view_turrets-turrets-aiming)).

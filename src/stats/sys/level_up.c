@@ -20,7 +20,7 @@ void level_up_system(iter* it) {
             continue;
         }
         experience->value -= experience_max->value;
-        experience_max->value = (int) ( experience_max->value * experience_max_multiplier);
+        experience_max->value = experience_max_next(experience_max->value);
         level->value++;
         zox_add(e, DataDirty);
         char text[64];
@@ -61,8 +61,7 @@ void level_up_system(iter* it) {
         } else {
             spawn_sound_effect(world, sound_effect_level_up, parent);
         }
-        // spawn particle system
-        float3 bounds = zox_getv(parent, Bounds3D);
+        const float3 bounds = zox_has(parent, Bounds3D) ? zox_getv(parent, Bounds3D) : float3_single(0.25f);    // a block has none
         // Spawns level up particles
         entity e2 = spawn_particle3D_emitter(
             world,

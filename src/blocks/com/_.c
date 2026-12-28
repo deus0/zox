@@ -79,6 +79,7 @@ zoxc_byte(BlockIndex);      // NOTE: This includes Air in the index
 zoxc_int3(BlockPosition);
 zox_tag(BlockPointed);     // placed pointing any of 6 ways, the way its placer looked: its block data (block_pointing)
 zox_tag(BlockClinging);    // lies on any of 6 sides, turned to it (vines): its block data chunks3 fun/block_joins.c
+zox_tag(BlockPlacer);      // who placed it is kept, after its block data's first byte (a turret's)
 zox_tag(BlockFacing);      // a block a side placed facing its placer (a chest): its front, +z, to them, turned by its
                            //  block data (1 + its direction, as a bed's or door's base)
 zoxc_int3(BlockSize);
@@ -195,6 +196,7 @@ void zox_components_blocks(ecs *world) {
     zoxd_int3(BlockPosition);
     zoxd_tag(BlockPointed);
     zoxd_tag(BlockClinging);
+    zoxd_tag(BlockPlacer);
     zoxd_tag(BlockFacing);
     zoxd_int3(BlockSize);
     zoxd_int3(InsideBlockPosition);

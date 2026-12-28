@@ -39,32 +39,7 @@ void shoot_system(iter* it) {
         }
         float3 position;
         float4 rotation;
-        entity skeleton = get_skeleton(world, user);
-        entity hand = zox_valid(skeleton) ?
-            zox_get_link(world, skeleton, HandBoneLink) :
-            0;
-        if (zox_valid(hand)) {
-            position = zox_getv(hand, Position3D);
-            rotation = zox_getv(hand, Rotation3D);
-            // NOTE: Hand is facing down atm, just make go up a bit more
-            float3 euler_add = (float3) {
-                -90 * degrees_to_radians,
-                0,
-                0
-            };
-            rotation = quaternion_rotate(
-                rotation,
-                euler_to_quaternion(euler_add));
-        } else {
-            entity camera = zox_get_link(world, user, CameraLink);
-            if (zox_valid(camera)) {
-                position = zox_getv(camera, Position3D);
-                rotation = zox_getv(camera, Rotation3D);
-            } else {
-                position = zox_getv(user, Position3D);
-                rotation = zox_getv(user, Rotation3D);
-            }
-        }
+        user_muzzle(world, user, &position, &rotation);
         const float shot_speed = shoot_speed * range->value;
         // one aiming (an npc at its threat, RaycastAim) shoots at where its attacker will be, compensating for the
         // projectile's gravity over that flight

@@ -8,11 +8,6 @@ static inline byte3 zox_tst_tplace_at(byte side) {
     return int3_to_byte3(int3_add(zox_tst_tplace_middle, block_side_way(side)));
 }
 
-static entity zox_tst_tplace_vode(ecs* world, entity chunk, byte side) {
-    const VoxelNode* node = get_VoxelNode(zox_get(chunk, VoxelNode), zox_getv(chunk, NodeDepth), zox_tst_tplace_at(side));
-    return node && is_linked_VoxelNode(node) ? get_entity_VoxelNode(node) : 0;
-}
-
 // its user 3 blocks off a side, a little askew, so its look isn't what turns it
 static void zox_tst_tplace_aim(ecs* world, const zox_tst_turret* t, entity chunk) {
     const int3 way = block_side_way(t->index);
@@ -47,7 +42,7 @@ static byte zox_tst_tplace_aimed(ecs* world, const zox_tst_turret* t, entity chu
 }
 
 static void zox_tst_tplace_check_side(ecs* world, entity chunk, byte side) {
-    const entity vode = zox_tst_tplace_vode(world, chunk, side), head = zox_tst_turret_head(world, vode);
+    const entity vode = zox_tst_turret_vode(world, chunk, zox_tst_tplace_at(side)), head = zox_tst_turret_head(world, vode);
     const float3 way = int3_to_float3(block_side_way(side));
     const float3 out = float4_rotate_float3(zox_getv(vode, Rotation3D), (float3) { 0, 0, 1 });
     zox_tst_check(float3_distance(out, way) < 0.01f, "on side [%i] its way out is [%.1f %.1f %.1f]", side, out.x, out.y, out.z);
@@ -79,7 +74,7 @@ static byte zox_tst_turret_place_ready(ecs* world) {
         }
     } else if (t->stage == 2) {
         zox_tst_waiting = "the turret and its parts, faded in";
-        const entity head = zox_tst_turret_head(world, zox_tst_tplace_vode(world, chunk, t->index));
+        const entity head = zox_tst_turret_head(world, zox_tst_turret_vode(world, chunk, zox_tst_tplace_at(t->index)));
         if (!zox_valid(head) || !zox_valid(zox_get_link(world, head, InstanceLink)) || zox_getv(head, MeshFade) > 0) {
             return 0;
         }

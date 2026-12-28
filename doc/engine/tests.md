@@ -300,6 +300,8 @@ broad for every run: it goes through many cases to find where something breaks. 
 | `turret_joints` | a turret's bare parts on a floor, a wall and a ceiling, stepped by hand | onto points all round, never over its motor nor past a limit, back after a knock ([turrets.md](../modules/turrets.md#tests)) | `bash bsh/tst.sh turret_joints` |
 | `turret_place` | a turret placed on the 6 sides of a block, one dug | it lies on the side aimed at, its parts with it | `bash bsh/tst.sh turret_place` |
 | `turret_sight` | a placed turret and two foes, seven cases | which one it aims at | `bash bsh/tst.sh turret_sight` |
+| `turret_shoots` | a placed turret and a monster with health | it dies, the turret has the xp, its own block unhurt | `bash bsh/tst.sh turret_shoots` |
+| `turret_keeps` | a turret with xp, its chunk's file, its block in again | its level, xp and side are as they were | `bash bsh/tst.sh turret_keeps` |
 | `portal_far` | a pair twenty chunks apart | the land there comes before the player, what it left goes | `bash bsh/tst.sh portal_far --unity` |
 | `player_streamer` | a player with no camera placed, walked, its character gone, then given a camera | the land loads round them, then round the camera | `bash bsh/tst.sh player_streamer` |
 | `stream_end_unseen` | solid land with no mesh, a camera on it, then none | it's waited for with the camera, loaded without | `bash bsh/tst.sh stream_end_unseen` |

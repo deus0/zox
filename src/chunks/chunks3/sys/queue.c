@@ -56,7 +56,8 @@ void voxel_update_queue_system(iter* it) {
                 // its block data with it, 0 clears a removed or replaced block's
                 if (datas) {
                     update->old_data = get_block_data(datas, update->position);
-                    set_block_data(datas, update->position, update->data);
+                    const byte data[] = { update->data, update->placer };
+                    set_block_data_bytes(datas, update->position, data, update->placer ? 2 : update->data != 0);
                 }
                 // on as the update says (a block replaced or removed is off: a gravity cube dug out while on, old_active)
                 if (actives) {

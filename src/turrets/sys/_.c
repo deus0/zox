@@ -2,6 +2,8 @@
 #include "glance.c"
 #include "aim.c"
 #include "turn.c"
+#include "fire.c"
+#include "soul.c"
 #include "look.c"
 
 void zox_systems_turrets(ecs* world) {
@@ -64,5 +66,36 @@ void zox_systems_turrets(ecs* world) {
         [out] rendering.MeshFade,
         [in] rendering.RenderDepth,
         [none] turrets.TurretHead
+    );
+    // main thread: terms up a tree
+    zox_system_1(
+        turret_fire_system,
+        zoxp_update,
+        [in] core.Target(up ChildOf),
+        [in] ai.TargetPosition(up ChildOf),
+        [in] timers.Activate,
+        [in] timers.WarmupState,
+        [in] timers.WarmupAt,
+        [in] timers.CooldownState,
+        [in] timers.CooldownAt,
+        [out] timers.ActivateBegin,
+        [none] skills.Skill,
+        [none] turrets.Turret(up ChildOf)
+    );
+    zox_system_1(
+        turret_recoil_system,
+        zoxp_contacts,
+        [in] timers.Activate,
+        [none] skills.Shoot,
+        [none] turrets.Turret(up ChildOf)
+    );
+    zox_system_1(
+        turret_soul_system,
+        zoxp_update,
+        [in] stats.StatValue,
+        [in] stats.ExperienceValue,
+        [none] stats.StatSoul,
+        [none] slots.DataDirty,
+        [none] turrets.Turret(up ChildOf)
     );
 }

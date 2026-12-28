@@ -2,9 +2,9 @@
  * +------------------------------------------------------------------+
  * | Zox Module: Turrets                                              |
  * |                                                                  |
- * |  Sight - Aim - Joints - Models                                   |
+ * |  Sight - Aim - Joints - Shots - Levels - Models                  |
  * |                                                                  |
- * |  Uses: Vodes - Block Datas - Physics3 - AI (sight's line)        |
+ * |  Uses: Vodes - Block Datas - Physics3 - Senses - Skills - Stats  |
  * |                                                                  |
  * +------------------------------------------------------------------+
  *

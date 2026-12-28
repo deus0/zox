@@ -10,8 +10,8 @@ New modules and features, each its own module.
   body parts use
 
 ## Turrets
-Placed, seeing and aiming ([design](../design/turrets.md)). Left:
-- Shoots projectiles at what it aims at, with a little recoil; health, a level, xp from its kills
+Placed, aiming and shooting ([design](../design/turrets.md)). Left:
+- Monsters going for turrets, by choice and not only the one that hit them. Shots led ahead of one that runs
 - A kind for each realm metal in the game, its item found or made
 - A stress test, 10 to 500 of them; a sample
 - Other attacks later: a beam, an area, one that slows

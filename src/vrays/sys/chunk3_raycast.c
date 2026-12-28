@@ -296,13 +296,14 @@ byte raycast_voxel_node(ecs *world, entity caster, const BlockLinks* voxels, con
             // a model passed through (its voxels missed) is a place's cell only if it's walked through (grass)
             cell_free = zox_has(hit_block, BlockCollider) && zox_getv(hit_block, BlockCollider) == zox_block_air;
             entity block_spawn = get_node_entity_VoxelNode(node_voxel);
+            const byte is_caster = caster && block_spawn == caster;     // a turret's shot leaves its own block
             // a solid model block not spawned yet stops it like a cube (it went through, a bed just placed)
             if ((!zox_valid(block_spawn) || !zox_has(block_spawn, Position3D)) &&
                 (!zox_has(hit_block, BlockCollider) || zox_getv(hit_block, BlockCollider) != zox_block_air)) {
                 result = rayhit_terrain;
                 break;
             }
-            if (zox_valid(block_spawn) && zox_has(block_spawn, Position3D)) {
+            if (!is_caster && zox_valid(block_spawn) && zox_has(block_spawn, Position3D)) {
                 // NOTE: Minivoxes are centred, so get cornered position, we offset
                 //  - a model bigger than a block (a bed, BlockSize) is a cube from its base's corner, its size up to a power
                 //    of two blocks a side (a lamp three tall is in a cube of four)

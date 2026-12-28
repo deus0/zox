@@ -26,6 +26,9 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-28 [samples] texture, a texture drawn by a node graph built in code, shown on a turning cube. model, a voxel model made by a node graph. pins, a pin wired to a variable and the graph run again. file, a graph saved and loaded back. sound, a ping from a sound graph played on an input action. The folders are basics, nodes and levels
 - 2026-12-28 [samples] levels: lift, door and stones, graybox beside them. A solid box, a capsule walker and a day's sky are one call each (`spawn_solid_box`, `spawn_capsule_walker`, `spawn_day_sky`)
 - 2026-12-28 [samples] basics: states, spawning, changes, optional and array, the ECS ones the first eight did not show
+- 2026-12-28 [turrets] a turret shoots what it aims at and gains xp and levels from its kills, kept with who placed it in its block's data
+  ([how](../modules/turrets.md), tst turret_shoots, turret_keeps)
+- 2026-12-28 [skills] where a user fires from is one question (`user_muzzle`), a skill that costs nothing needs no stat to pay it
 - 2026-12-28 [turrets] a turret is placed on any side of a block, on a floor, a wall or a ceiling, its head on hinges turning by motors to the
   closest monster it sees ([design](../design/turrets.md), tst turret_joints, turret_place, turret_sight, tool view_turrets)
 - 2026-12-28 [items] a clinging block (vines) goes on the side aimed at, it went by where its placer looked (tst turret_place)
