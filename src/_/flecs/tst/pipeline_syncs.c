@@ -11,9 +11,11 @@
 //  - systems that read another's output through a query of their own (flecs can't see it, so it doesn't make them
 //    wait): each after its writer with a merge between (zox_tst_pipeline_ordered); chunk culling read the camera
 //    planes while their worker still wrote them, chunks beside the camera hidden a frame (2026-12-21)
+//  - an immediate system's step ends with no merge, flecs has nothing queued then: one at the frame's end, after a merge that's there
+//    already, is free. One in the middle of a run splits it, a merge more. Both are checked against flecs' own count of a whole frame
 //  - run: bash bsh/tst.sh pipeline_syncs
 
-#define zox_tst_pipeline_merges_max 11
+#define zox_tst_pipeline_merges_max 10
 
 static const char* zox_tst_pipeline_phase_name(ecs* world, entity system) {
     const entity phase = ecs_get_target(world, system, EcsDependsOn, 0);
@@ -104,6 +106,54 @@ byte zox_tst_merged_between(ecs* world, const char* writer, const char* reader) 
     return merged;
 }
 
+// an immediate system in the middle of the main thread's run, on for a frame of the test: the count has to go up
+void tst_pipeline_mid_system(iter* it) {
+    zox_sys_on_begin();
+    (void) it;
+    zox_sys_on_end();
+} zoxd_system(tst_pipeline_mid_system);
+
+// the merges its steps make, each its end's but an immediate one's
+static int zox_tst_pipeline_merges(ecs* world) {
+    ecs_pipeline_stats_t stats = { 0 };
+    int merges = 0;
+    if (ecs_pipeline_stats_get(world, ecs_get_pipeline(world), &stats)) {
+        const ecs_sync_stats_t* steps = ecs_vec_first_t(&stats.sync_points, ecs_sync_stats_t);
+        for (int i = 0; i < ecs_vec_count(&stats.sync_points); i++) {
+            merges += !steps[i].immediate;
+        }
+    }
+    ecs_pipeline_stats_fini(&stats);
+    return merges;
+}
+
+typedef struct {
+    int counted;    // by its steps
+    int done;       // by flecs, over the frame
+} ZoxTstPipelineMerges;
+static ZoxTstPipelineMerges zox_tst_pipeline_frame, zox_tst_pipeline_mid_frame;
+
+// a frame as it is, then one with an immediate system in the middle of a run: 1 once both are counted. Asked each frame
+byte zox_tst_pipeline_frames_counted(ecs* world) {
+    static int step, last;
+    const int now = (int) zox_world_times(world).merges, done = now - last;
+    last = now;
+    switch (step++) {
+        case 0:
+            return 0;
+        case 1:
+            zox_tst_pipeline_frame = (ZoxTstPipelineMerges) { zox_tst_pipeline_merges(world), done };
+            zox_enable(zox_id(tst_pipeline_mid_system));
+            return 0;
+        case 2:
+            zox_tst_pipeline_mid_frame = (ZoxTstPipelineMerges) { zox_tst_pipeline_merges(world), done };
+            zox_disable(zox_id(tst_pipeline_mid_system));
+            return 0;
+        default:
+            return 1;
+    }
+}
+
 void zox_tst_pipeline_syncs_check(ecs* world) {
     ecs_pipeline_stats_t stats = { 0 };
     const byte got = ecs_pipeline_stats_get(world, ecs_get_pipeline(world), &stats);
@@ -113,7 +163,9 @@ void zox_tst_pipeline_syncs_check(ecs* world) {
     }
     const entity* systems = ecs_vec_first_t(&stats.systems, entity);
     const int count = ecs_vec_count(&stats.systems);
-    int merges = 0;
+    const int merges = zox_tst_pipeline_frame.counted;
+    const ecs_sync_stats_t* steps = ecs_vec_first_t(&stats.sync_points, ecs_sync_stats_t);
+    int step = 0;
     int system_count = 0;
     int sandwiched = 0;
     // the pipeline, one line per phase: systems in order, [1] main thread, [!] immediate, | a merge
@@ -123,8 +175,9 @@ void zox_tst_pipeline_syncs_check(ecs* world) {
     for (int i = 0; i < count; i++) {
         const entity system = systems[i];
         if (!system) {
-            merges++;
-            length += snprintf(line + length, sizeof(line) - length, " |");
+            if (!steps[step++].immediate) {
+                length += snprintf(line + length, sizeof(line) - length, " |");
+            }
             continue;
         }
         system_count++;
@@ -178,9 +231,15 @@ void zox_tst_pipeline_syncs_check(ecs* world) {
     //  14 with character_journal_system off till one is asked for;
     //  13 without zoxp_bodies_sync, a skeleton's own worker poses its limbs and turns its bones;
     //  12 with pals_journal_system off till what holds a pal changes or one is asked for;
-    //  11 with everything placed by one main thread run, no waits between its steps (2026-12-27)
+    //  11 with everything placed by one main thread run, no waits between its steps (2026-12-27);
+    //  10 with zox_tst_system's step not counted, it ends with no merge (2026-12-29)
     zox_tst_check(merges <= zox_tst_pipeline_merges_max, "[%i] merges, over [%i]: a main thread system in a multi \
 threaded phase? (listed above)", merges, zox_tst_pipeline_merges_max);
+    const ZoxTstPipelineMerges frame = zox_tst_pipeline_frame, mid = zox_tst_pipeline_mid_frame;
+    zox_tst_check(frame.counted == frame.done, "its steps make [%i] merges, flecs did [%i] in a frame", frame.counted, frame.done);
+    zox_tst_check(mid.counted > zox_tst_pipeline_merges_max && mid.counted == mid.done,
+        "an immediate system in the middle of a run: [%i] merges by its steps and [%i] by flecs, not over [%i]", mid.counted, mid.done,
+        zox_tst_pipeline_merges_max);
     int missing = 0;
     for (int i = 0; i < zox_systems_count; i++) {
         missing += !zox_systems[i];

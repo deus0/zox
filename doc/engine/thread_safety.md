@@ -15,7 +15,7 @@ Learned chasing an intermittent segfault in `stream_npcs` (2026-11-12). See [sys
 Flecs makes a merge (`flecs_pipeline_build` in flecs.c) when:
 
 - execution switches between multi threaded and main thread systems (`zox_system` <-> `zox_system_1`)
-- an immediate system runs (`zox_system_immediate`)
+- an immediate system runs (`zox_system_immediate`) and something else ran since the last merge. Its own step ends with none
 - a system reads (from a non `$this` source) a component another system wrote through commands
 
 Writing a `[out]` component of the system's own entities (`$this`) never makes a merge.
@@ -39,7 +39,7 @@ the test's `pipeline_syncs.log`. For example, a barrier appears between the writ
 zoxp_follow_sync: zoxp_follow_sync_write | zoxp_follow_sync_wait
 ```
 
-- `|` is a merge, `[1]` a main thread system, `[!]` an immediate one, unmarked systems are multithreaded.
+- `|` is a merge (counted against flecs' own count of a frame), `[1]` a main thread system, `[!]` an immediate one, unmarked systems are multithreaded.
 - A main-thread system between worker groups can add two merges. The test flags isolated systems,
   checks the merge limit (`zox_tst_pipeline_merges_max`) and verifies specific writer/reader pairs.
 - How: `ecs_pipeline_stats_get(world, ecs_get_pipeline(world), &stats)`, `stats.systems` are the active systems
@@ -54,7 +54,8 @@ zoxp_follow_sync: zoxp_follow_sync_write | zoxp_follow_sync_wait
 - **A system that doesn't need the main thread is multi threaded.** Main-thread work includes entity creation,
   gpu calls, and state shared outside flecs (sdl).
 - A main thread system alone in a multi threaded phase splits it, 2 merges (listed by `pipeline_syncs`).
-- An immediate system has a merge every frame, asked or not. One that works when asked is off till a tag's observer turns it on
+- An immediate system in the middle of a run splits it, a merge more a frame, asked or not. In `zoxp_writable` it adds none: the merge
+  of `zoxp_cleanup` is there already (tst pipeline_syncs has both). One that works when asked is off till a tag's observer turns it on
   (`quest_handin_system`, `save_identify_system`, `character_journal_system`): the merge the tag lands at rebuilds the pipeline, so it
   runs that same frame if its phase is still to come. It turns itself off first, and on again for what has to wait
 - Add a merge on purpose only as a barrier (below), and say why where it's registered.

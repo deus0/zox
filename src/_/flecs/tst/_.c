@@ -29,6 +29,7 @@
 #include "query_ways.c"
 #include "thread_ways.c"
 #include "rules.c"
+#include "system_all.c"
 
 #include "pipeline_syncs.c"
 
@@ -129,4 +130,7 @@ void zox_tsts_flecs(ecs* world) {
     zox_tsts_up_threads(world);
     zox_tsts_shared_adds(world);
     zox_tsts_tag_reads(world);
+    zox_tsts_system_all(world);
+    zox_system_immediate(tst_pipeline_mid_system, zoxp_spawn, 0);
+    zox_disable(zox_id(tst_pipeline_mid_system));
 }

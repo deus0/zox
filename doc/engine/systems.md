@@ -29,7 +29,7 @@ the one before:
 | `zoxp_render` | drawing, main thread |
 | `zoxp_end` | time, presenting the frame (`zoxp_time`, `zoxp_render_end`), main thread: one run with `zoxp_render` |
 | `zoxp_cleanup` | removing states, destroying (`zoxp_reset`, `zoxp_remove`, `zoxp_destroy`, `zoxp_inputs_reset`) |
-| `zoxp_writable` | the frame's writable world steps (saves' identify, the player's journal and the pals' when asked for), immediate |
+| `zoxp_writable` | the frame's writable world steps, immediate: batches spawned (particles), saves' identify, the player's journal and the pals' when asked for |
 | `zoxp_dbg_end` | debug, end of the frame |
 
 The aliases (`zoxp_state` is `zoxp_update` and so on) are names for what a system does, use them.
@@ -41,14 +41,13 @@ The aliases (`zoxp_state` is `zoxp_update` and so on) are names for what a syste
 
 ## Audit (2026-12-26)
 
-Active systems by phase in a game (`tst pipeline_syncs`), and the merges each ends with. 11 merges in tests, 10 in games
-(`zox_tst_system` is test only), one more with a headset, and one more on a frame that gives IDs, keeps a pal, or loads or saves the
-player's character.
+Active systems by phase in a game (`tst pipeline_syncs`), and the merges each ends with. 10 merges, one more with a headset.
+An immediate system's own step ends with none ([when it costs one](thread_safety.md#keeping-merges-few)).
 
 | Phase | Systems | Main thread | Merges | For |
 |---|---|---|---|---|
 | `zoxp_dbg_begin`, `zoxp_begin` | 6 | all | | test frame, sdl events, xr frame begin |
-| `zoxp_spawn` | 126 | all | | spawning, inputs, realm data, sounds |
+| `zoxp_spawn` | 124 | all | | spawning, inputs, realm data, sounds |
 | `zoxp_gpu_upload` | 16 | all | 1 | meshes, textures to the gpu: ends the frame's first main thread run |
 | `zoxp_octree_write`, `zoxp_octree_read` | 14 | | | terrain, lights (octrees locked, no barrier) |
 | `zoxp_update`, `zoxp_post_update` | 174 | | | state, update, ui, inputs to movement, saves' journals |
@@ -61,8 +60,8 @@ player's character.
 | `zoxp_cameras` | 7 | 5 | 1 | view matrices, culling; its main thread systems start the render run |
 | `zoxp_render`, `zoxp_end` | 15 | all | 1 | drawing, time, present |
 | `zoxp_cleanup` | 39 | | 1 | resets, destroys |
-| `zoxp_writable` | 0 | `[!]` | | saves' identify, the player's journal and the pals' are off till asked for |
-| `zoxp_dbg_end` | 1 | `[!]` | 1 | tests |
+| `zoxp_writable` | 2 | `[!]` | | particles in batches; saves' identify, the player's journal and the pals' are off till asked for |
+| `zoxp_dbg_end` | 1 | `[!]` | | tests |
 
 - Placing is one main thread run (2026-12-27): it needs no waits between its steps, where the threaded walk had three.
 - Main thread systems are all in runs together, none between multi threaded ones (`lint_systems` clean).
@@ -80,7 +79,8 @@ Registered in a module's `sys/_.c` with a query (see [coding_standards.md](codin
 |---|---|---|
 | `zox_system` | on worker threads, deferred | most work |
 | `zox_system_1` | on the main thread, deferred | creation, GPU calls and other main-thread requirements. A deferred delete alone can run on a worker |
-| `zox_system_immediate` | main thread, not deferred | bulk spawning (`zox_bulk_spawn`), rarely |
+| `zox_system_immediate` | main thread, not deferred | what needs its changes there at once, in `zoxp_writable` |
+| `zox_system_immediate_all` | the same, called once for all its tables | [batch spawning](../patterns/spawning.md#many-at-once) |
 
 **On the workers unless it creates or draws.** The main thread is for a system that creates entities, or talks to the gpu, the window or the
 speakers. `bash bsh/tst.sh lint_style` fails on a new one that does neither, in itself or in what it calls. Those from before are counted

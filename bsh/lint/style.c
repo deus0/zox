@@ -8,7 +8,7 @@
 //  - waits: a test waiting for seconds or frames (t < 2, zox_current_time - start < 1.5, frames < 60), it waits for the thing itself
 //  - reach: a system or observer reading or writing a component of an entity that isn't its own row (zox_getv(parent, T)): its data comes
 //    by its query (doc/engine/architecture.md#a-system-fetches-its-data-by-its-query). Not counted: prefabs, materials, what a helper reaches
-//  - mainthread: a system registered on the main thread (zox_system_1, zox_system_immediate) that creates nothing and draws nothing, itself or
+//  - mainthread: a system registered on the main thread (zox_system_1, zox_system_immediate, zox_system_immediate_all) that creates nothing and draws nothing, itself or
 //    in what it calls (calls.c): it's a zox_system, on the workers. Not counted: the drawing phases, a tree by depth (cascade)
 //  - haslink: a link asked for by its name alone (zox_has(e, ItemLink)), always 0 as a link is a pair: zox_get_link, zox_is_linked_any.
 //    Not counted: a name that's put on as a tag too (zox_add(e, DialogueUI))
@@ -398,7 +398,7 @@ static int word_length(const char* c) {
 typedef enum { system_worker, system_creates, system_draws, system_idle, system_kinds } SystemKind;
 
 static int system_kind(const char* text, const char* c, const char** name, int* length) {
-    static const char* const calls[] = { "zox_system(", "zox_system_ctx(", "zox_system_1(", "zox_system_ctx_1(", "zox_system_immediate(" };
+    static const char* const calls[] = { "zox_system(", "zox_system_ctx(", "zox_system_1(", "zox_system_ctx_1(", "zox_system_immediate(", "zox_system_immediate_all(" };
     if (strncmp(c, "zox_system", 10) || (c != text && is_word(c[-1]))) return -1;
     for (size_t i = 0; i < sizeof(calls) / sizeof(calls[0]); i++) {
         if (strncmp(c, calls[i], strlen(calls[i]))) continue;

@@ -12,5 +12,5 @@ static byte zox_tst_pipeline_syncs_ready(ecs* world) {
         return 0;
     }
     zox_tst_waiting = zox_tst_pipeline_missing(world);
-    return !zox_tst_waiting;
+    return !zox_tst_waiting && zox_tst_pipeline_frames_counted(world);
 }
