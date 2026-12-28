@@ -116,6 +116,11 @@ byte zox_tst_gviews_ready(ecs* world, byte lamp) {
     }
     const entity camera = main_cameras[0];
     if (zox_tst_gviews_stage == 1) {
+        // the views are compared: each under the same screen, not one darker as it fades in from black
+        if (zox_tst_screen_fading(world)) {
+            zox_tst_waiting = "the screen fader to fade out";
+            return 0;
+        }
         zox_tst_waiting = "the room built and lit";
         if (!zox_tst_room_settled(world, chunk, &zox_tst_gviews_settled)) {
             return 0;
