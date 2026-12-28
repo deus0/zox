@@ -59,6 +59,42 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - the gpu depth trial built (branch trial-gpu-occlusion 7d62a7f19): no holes, it hides 83% of the house's
         indices, none over open land; 2-5% slower on the PC (cpu bound). Next: the Quest's gpu time first (towns and
         mountains are common), then each eye's own depth pyramid (xr draws each eye in its own pass)
+## 0.3 Asked for 2026-12-29
+1. [ ] [neurals] back to ecs: small neurons, an entity each, beside cluster neurons, one entity of many worked through in a batch, so there
+      is both ecs control and batch processing (doc/design/neurals.md, being written). Systems, one short job each. Its learning checked
+      against the old code's numbers, its speed in doc/stats/neurals.md (in work)
+2. [ ] [neurals] brains moving npcs: a proposal first (doc/plans/neurals.md), its design agreed before any of it is built
+3. [ ] [particles] a system's particles spawned as one batch after its iterator, emitters and streams alike, with a sample of batch and of
+      single spawns and the pattern in the spawning doc (in work)
+4. [ ] [parts] what's left of the old equipment module folded into parts, no module's structure without a module (in work).
+      src/saves/settings is the other leftover of the kind
+5. [ ] [tests] the game zoxel keeps no tests of its own: they go, each engine rule one of them asked about gets a bare test in the engine
+      (in work). Its speed runs and picture tools after, moved to where the engine can run them
+6. [ ] [characters] [npcs] components nothing reads are gone: Character2DLink, CharactersChanceMax, CharactersEverSpawned (in work)
+7. [ ] [all] every module's declarations in their folders, the whole project: components in com/, systems in sys/, observers in eve/ (708 out of
+      place on 2026-12-29, `bash bsh/lint/style.sh --list places src/<module>`), till the lint's list is empty (queued, pals first)
+      - left out till their present work is in: parts, neurals, particles
+8. [ ] [all] every folder a module or named as a module's parts are (`--list folders`, 223 files): tool/ and tol/ are dbg/, gen/ goes in fun/,
+      fun/ has no folders by subject (queued). To decide after: platform folders (windows, android's, openxr), the wrappers of
+      sdl, the maths and sounds ones
+9. [ ] [flecs] systems off the main thread that neither spawn nor draw: 12 moved and in review, 36 left with their reasons
+      ([refactors.md](refactors.md)), then the ones that spawn are audited
+10. [ ] [towns] shops: dyes, a merchant, the shop's house, then buying (in work, [next.md](next.md)), then smithy, farmhouse and guard tower
+## 0.4 Play test 2026-12-29
+1. [ ] [saves] leaving a game says "Your character could not be saved", the main menu is up, and the game's terrain loads back in behind it.
+      Reported before and still there. Two parts: why the save fails (its log line first), and a leave that failed has to end in one state,
+      the game with its message or the menu with the world gone, never both
+      - read, not run yet: a character whose save fails is kept and tried again for 30 s (`character_journal_give_up_time`), and its realm
+        with its terrain waits for it (`game_realm_journals_open`, games/sys/state.c), while the player and camera are at the menu
+        already. So the terrain streams in round the menu's camera. Why the save fails is still to find
+2. [ ] [stats] a health bar and its text are sometimes placed extremely wide. To look at first: a bar's level is the value over its max
+      with nothing to stop it past 1 or a max of 0 (stats/ui/sys/statbar.c), and the front's width and place come from it
+      (ui/widgets/sys/bar.c). Asked on a bare bar: a value over its max, a max not set yet, a max of 0
+3. [ ] [items] potions' icons are blank in a chest and the bag, 30 s after it's opened (seen in a dungeon's chest)
+4. [ ] [bones] hands stay flat open as a character walks ([characters.md](characters.md), Hands)
+5. [ ] [graphics] `--headless` crashes at once on Windows in a build that can draw (Wine, the OpenGL nightly of 2026-12-28): the viewport's
+      clear calls glClearBufferfv (graphics/opengl/fun/viewport.c), never loaded with no screen. Linux's does nothing there, so it only
+      shows on Windows. No camera should be cleared or drawn with no screen, on any system
 ## 0.5 Quest play test 2026-12-21
 1. [ ] [xr] the stat pane on the left wrist: its transforms broken on the Quest (fine in the simulator), smaller
       - 12-21 fixed in the simulator (31ee863b3): full stats hide their bars, the pane drew 4x larger (its metres
