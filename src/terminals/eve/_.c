@@ -1,5 +1,7 @@
-static void terminal_stdio_tell(ecs* world, entity request) {
-    printf("%s\n", zox_get(request, ArgResult)->value);
+// a line told, and where to type again if it's still their turn to pick
+static void terminal_stdio_tell(ecs* world, entity terminal, entity request) {
+    printf("%s\n%s", zox_get(request, ArgResult)->value,
+        !zox_getv(terminal, Busy) && terminal_choices(world, terminal) ? "> " : "");
     fflush(stdout);
     zox_delete(request);
 }
@@ -11,7 +13,7 @@ static void terminal_stdio_told_event(iter* it) {
         const entity request = it->entities[i];
         const entity terminal = zox_get_link(world, request, ArgReplyLink);
         if (terminal && zox_has(terminal, TerminalStdio)) {
-            terminal_stdio_tell(world, request);
+            terminal_stdio_tell(world, terminal, request);
         }
     }
 }

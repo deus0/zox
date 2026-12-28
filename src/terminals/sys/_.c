@@ -7,6 +7,7 @@ void zox_systems_terminals(ecs* world) {
         zoxp_spawn,
         [out] terminals.TerminalLine,
         [in] core.Busy,
+        [in] terminals.TerminalWait,
         [none] terminals.TerminalStdio
     );
     zox_disable(zox_id(terminal_stdio_system));

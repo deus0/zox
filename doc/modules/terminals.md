@@ -32,8 +32,9 @@ typed ahead waits for that.
 
 ## The real terminal
 
-- `terminal_stdio_system` waits up to 50ms a frame for a line, so the program sleeps and the world still moves. While
-  `Busy` it doesn't wait
+- `terminal_stdio_system` waits up to 50ms a frame for a line (`TerminalWait`), so the program sleeps and the world still
+  moves. A game whose world stands still can set it longer: a line typed is read at once all the same. While `Busy` it
+  doesn't wait
 - the end of its input (ctrl d, a closed pipe) ends the program, after the lines before it are answered
 - on Windows it reads a pipe only: a console's read can't be waited on for a time
 

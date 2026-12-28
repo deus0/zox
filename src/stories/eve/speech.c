@@ -19,6 +19,7 @@ static void story_offer_answers(ecs* world, entity terminal, entity process, ent
 static void story_say(ecs* world, entity terminal, entity speaker, entity node) {
     char line[640];
     snprintf(line, sizeof(line), "%s: %s", zox_valid(speaker) ? zox_getv(speaker, ZoxName) : "?", zox_getv(node, DialogueText));
+    line[0] = toupper((byte) line[0]);      // "elder Mara" begins a line
     terminal_say(world, terminal, line);
 }
 
