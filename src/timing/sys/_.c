@@ -1,6 +1,7 @@
 #include "timers.c"
 #include "time_destroy.c"
 #include "clock.c"
+#include "fast.c"
 
 void zox_systems_timing(ecs* world) {
     // first in the frame's update, before what moves by them
@@ -9,6 +10,11 @@ void zox_systems_timing(ecs* world) {
         zoxp_update,
         [out] timing.ClockTime,
         [out] timing.ClockDelta,
+    );
+    zox_system(
+        time_fast_system,
+        zoxp_update,
+        [out] timing.FastLeft
     );
     zox_system(
         timer_system,

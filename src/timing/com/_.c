@@ -6,12 +6,16 @@ zoxc_double(TimerRate);
 zoxc_double(ClockTime);     // its seconds passed
 zoxc_float(ClockDelta);     // this frame's seconds (0 paused): what its systems move by, not zox_delta_time
 zoxc_float(ClockScale);     // its rate of the clock it follows (1, 0 stopped)
+zoxc_float(FastStep);      // while it has one the program runs faster: each frame passes this many seconds, however soon it is done (sys/fast.c)
+zoxc_double(FastLeft);      // seconds of that to go
 zox_tag(ClockLink);         // the clock it follows (a terrain its realm's, a character its terrain's), none the frame's
 
 void zox_components_timing(ecs* world) {
     zoxd_double(ClockTime);
     zoxd_float(ClockDelta);
     zoxd_float(ClockScale);
+    zoxd_float(FastStep);
+    zoxd_double(FastLeft);
     zoxd_nf_link(ClockLink);
     zoxd_byte(TimerState);
     zoxd_double(DestroyInTime);

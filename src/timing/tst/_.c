@@ -135,7 +135,12 @@ static void zox_tst_timer_tick_check(ecs* world) {
     zox_delete(zox_tst_timer);
 }
 
+#include "fast.c"
+
 void zox_tsts_timing() {
+    zox_tst_add("time_fast", zox_tst_time_fast_ready, zox_tst_time_fast_check, 10);
+    zox_tst_set_setup("time_fast", NULL, 1);
+    zox_tst_set_manual("time_fast");
     zox_tst_add("clock_chain", zox_tst_clock_chain_ready, zox_tst_clock_chain_check, 10);
     zox_tst_set_setup("clock_chain", NULL, 1);
     zox_tst_add("destroy_in_time", zox_tst_destroy_in_time_ready, zox_tst_destroy_in_time_check, 10);
