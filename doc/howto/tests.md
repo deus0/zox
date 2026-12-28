@@ -4,6 +4,33 @@ How to make an automated test small and fast, so it catches an edge case every r
 Writing tests in general, tst.sh and every test by area: [engine/tests.md](../engine/tests.md). What a test can start
 with and what each costs: [onboarding.md](onboarding.md) (Small and fast).
 
+## Types of tests
+
+A test asks one question of the engine and answers it by itself, yes or no: it makes the little it needs, runs it, and checks what came out with
+`zox_tst_check`. If someone has to look at a picture or a number to know, it isn't a test. The question picks the type:
+
+| Type | The question | It passes when | Made by | Run by | CI |
+|---|---|---|---|---|---|
+| test | does this one thing work? | what came out is right | `zox_tst_add` alone | `bash bsh/tst.sh all` | every push |
+| manual test | the same, but new, long or broad ([more](#manual-tests)) | the same | `zox_tst_set_manual` | `bash bsh/tst.sh <name>` | no |
+| perf test | how long does it take? | the work was done right, never on its speed | `zox_tst_set_perf` | `bash bsh/tests/perf.sh` | at night |
+| stress test | does it hold when there's far too much? | nothing is lost or broken under the load | `zox_tst_set_stress` | `bash bsh/tests/perf.sh --kind stress` | no, by hand |
+| game test | does this flow work, played as a player would? | the flow got to its end | `zox_tst_set_game` | `bash bsh/game_tests/run.sh` | some, at night |
+
+A picture or a recording to look at is a [tool](#tools-not-tests) (`zox_tst_set_tool`, `bash bsh/tool.sh <name>`).
+
+In code it's two functions in its module's `tst/`: ready, asked every frame till it says 1, and a check, run once after. It's added in
+`tst/_.c`, and a line after gives it its type, none makes it a plain test:
+
+```c
+zox_tst_add("flecs_tag_reads", zox_tst_tag_reads_ready, zox_tst_tag_reads_check, 10);   // name, ready, check, seconds allowed
+zox_tst_set_setup("flecs_tag_reads", NULL, 1);     // boots nothing of a game
+zox_tst_set_manual("flecs_tag_reads");             // its type
+```
+
+It lives in the module whose rule it asks about, made of that module's bare parts: what we count on in flecs is asked in src/_/flecs with bare values, what an array does in
+collections, not with a text or a window that happens to have one. What each can start with is [engine/tests.md](../engine/tests.md).
+
 ## Test the function, set its data by hand
 
 When a bug lives in one function, call that function on data you build yourself, not through a world that has to get
@@ -232,12 +259,17 @@ Tests to minimize or repair gradually, keeping their assertions and antithesis i
   cooperative scenarios and game tools are not unit-test candidates merely because their default metadata once said
   `headless`. Mark them `app` (or `game`) explicitly so the runner retains them.
 
-## Stress, not perf
+## Perf and stress
 
-A test that loads the engine heavily (many chunks, block voxes, edits) and checks it holds (nothing lost, no dangling
-links, no frame past a cap) is a stress test: `zox_tst_set_stress("name")`, run with `bash bsh/tst.sh stress`, kept out
-of `tst.sh all` and CI. Keep a small fixed workload of it as a perf test (`zox_tst_set_perf`) to compare before and
-after, sharing its code: `vode_edits_stress` and `perf_vode_edits` (items/tst/vode_edits_perf.c).
+Two types for two questions, though both log numbers with `zox_tst_perf("what", value, "ms")`, lower is better:
+
+- **Perf: how fast is it?** A small load, always the same, so a change shows as before and after. Its numbers are the point.
+  `bash bsh/tests/perf.sh`, `--save` keeps them in doc/stats/perf.md. [How to measure](../patterns/benchmarks.md)
+- **Stress: does it hold, and up to where?** A load far past a game's, often growing in steps. Its checks are the point: no edit lost, no link
+  left dangling, no frame past its cap. The numbers show where it starts to hurt. `bash bsh/tests/perf.sh --kind stress`, by hand, `--save` keeps
+  them in doc/stats/stress.md
+
+They can share their code: `perf_vode_edits` times 768 block voxes, `vode_edits_stress` checks 4608 hold (items/tst/vode_edits_perf.c).
 
 ## Manual tests
 

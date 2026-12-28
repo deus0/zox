@@ -6,12 +6,15 @@
 #                                             first): commit it with the change it measures, git keeps the history
 #   bash bsh/tests/perf.sh --tsv perf.tsv          also writes them raw, a line each: module/test, what, value, unit (ci's, perf_history.sh)
 #                                             a failed test's are left out
+#   bash bsh/tests/perf.sh --kind stress [--save]   the stress tests (zox_tst_set_stress) at far 10 instead, a type of their own: saved to doc/stats/stress.md.
+#                                             By hand: CI doesn't run them
 #   other arguments go to bsh/tst.sh (--nobuild, --release, --gpu)
 # A number is lower is better; a change past 10% is flagged (!! slower, ++ faster). Run on the same machine and build
 #   to compare: the section names both.
 set -uo pipefail
 cd "$(dirname "$0")/../.."
 save=0
+kind=perf
 tsv=""
 tests=()
 args=()
@@ -21,16 +24,20 @@ while [[ $# -gt 0 ]]; do
     case "${arg}" in
         --tsv) tsv="${1:?--tsv needs a file}"; shift ;;
         --save) save=1 ;;
+        --kind) kind="${1:?--kind needs perf or stress}"; shift ;;
+        --far) args+=(--far "${1:?--far needs a distance}"); shift ;;
         --*) args+=("${arg}") ;;
         *) tests+=("${arg}") ;;
     esac
 done
 log_dir="${zox_tst_dir:-tst}"
-report="doc/stats/perf.md"
+[[ ${kind} == perf || ${kind} == stress ]] || { echo "!! --kind is perf or stress"; exit 2; }
+[[ ${kind} == stress && " ${args[*]} " != *" --far "* ]] && args+=(--far 10)
+report="doc/stats/${kind}.md"
 if [[ ${#tests[@]} == 0 ]]; then
     bash bsh/tst.sh list "${args[@]}" > /dev/null || { echo "!! couldn't list the tests"; exit 2; }
-    mapfile -t tests < <(grep -aoP "\[tst\] perf: \K\S+" "${log_dir}/list.log")
-    [[ ${#tests[@]} == 0 ]] && { echo "!! no perf tests in ${log_dir}/list.log"; exit 2; }
+    mapfile -t tests < <(grep -aoP "\[tst\] ${kind}: \K\S+" "${log_dir}/list.log")
+    [[ ${#tests[@]} == 0 ]] && { echo "!! no ${kind} tests in ${log_dir}/list.log"; exit 2; }
     [[ " ${args[*]} " != *" --nobuild "* ]] && args+=(--nobuild)
 fi
 # each number's last value: "test what" -> its newest section's (a run of only some tests keeps the others')
@@ -75,7 +82,7 @@ table="$(printf '%s\n' "${section}" "" "| test | what | value | last | change |"
 echo "${table}"
 if [[ ${save} == 1 ]]; then
     if [[ ! -f "${report}" ]]; then
-        printf '%s\n' "# Perf reports" "" "bsh/tests/perf.sh --save: the perf tests' numbers (zox_tst_perf) a commit, newest first," \
+        printf '%s\n' "# ${kind^} reports" "" "bash bsh/tests/perf.sh --kind ${kind} --save: the ${kind} tests' numbers (zox_tst_perf) a commit, newest first," \
             "each against the one before (lower is better). Compare runs of the same build on the same machine." "" > "${report}"
     fi
     awk -v table="${table}" '!done && /^## / { print table; print ""; done = 1 } { print } END { if (!done) print table }' \

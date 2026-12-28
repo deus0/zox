@@ -820,13 +820,13 @@ build_rendered_module() {
     [[ -f $render_bin ]] || { echo "Missing rendered module binary $render_bin" >&2; return 2; }
 }
 
-# a module's manual test, in no list of its own: found by name, how it runs set as for the listed ones
-module_manual_test() {
+# a module's test in no list of its own, manual, perf or stress: found by name, how it runs set as for the listed ones
+module_unlisted_test() {
     local owners="$(module_owners "$module_name")" kind
     owners=${owners//$'\n'/ }
     kind=$(cat "$log_dir/list_render.log" "$log_dir/list.log" 2>/dev/null |
-        grep -aoP "\[tst\] module-test: \K\S+ \S+ manual \S+" |
-        awk -v owners="$owners" -v name="$1" 'index(" " owners " ", " " $1 " ") && $2 == name { print $4; exit }')
+        grep -aoP "\[tst\] module-test: \K\S+ \S+ (manual \S+|headless|app)" |
+        awk -v owners="$owners" -v name="$1" 'index(" " owners " ", " " $1 " ") && $2 == name { print $NF; exit }')
     [[ -n $kind ]] || return 1
     [[ $kind != app ]] || module_apps+=" $1"
 }
@@ -951,7 +951,7 @@ fi
 if [[ "${name}" != "all" ]]; then
     if [[ -n $module_name ]]; then
         list_tsts > "${log_dir}/module_tests.list" || exit $?
-        if ! grep -qxF "${name}" "${log_dir}/module_tests.list" && ! module_manual_test "${name}"; then
+        if ! grep -qxF "${name}" "${log_dir}/module_tests.list" && ! module_unlisted_test "${name}"; then
             echo "!! test [${name}] is not registered by [${module_name}]"
             exit 2
         fi

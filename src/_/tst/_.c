@@ -215,8 +215,8 @@ void zox_tst_set_perf(const char* name) {
 }
 
 // Makes a test a stress test: a big load (many chunks, block voxes, edits) checked for correctness under it (nothing
-//  lost, no dangling links, a frame budget kept), its numbers logged; listed ("[tst] stress: <name>"), out of a full run
-//  and perf.sh: bash bsh/tst.sh stress runs them, each alone
+//  lost, no dangling links, a frame budget kept), its numbers logged; listed ("[tst] stress: <name>"), out of a full run:
+//  bash bsh/tests/perf.sh --kind stress runs them and reports their numbers, by hand
 void zox_tst_set_stress(const char* name) {
     for (int i = 0; i < zox_tsts_count; i++) {
         if (strcmp(zox_tsts[i].name, name) == 0) {

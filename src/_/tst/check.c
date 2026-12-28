@@ -30,8 +30,8 @@ typedef struct zox_tst {
     byte manual;    // checks, but run by hand as what it covers is worked on: by name, in no suite
     byte app;
     byte full;      // an app test the full game's shards keep, though its module's own suite runs the rest
-    byte perf;      // measures: its numbers (zox_tst_perf) reported by bsh/tests/perf.sh, it still runs in its suite
-    byte stress;    // a big load checked (bsh/tst.sh stress): out of all and perf.sh
+    byte perf;      // measures: its numbers (zox_tst_perf) reported by bsh/tests/perf.sh, out of all
+    byte stress;    // a big load checked (bsh/tests/perf.sh --kind stress): out of all
     byte vulkan;    // runs on vulkan too (bsh/tst.sh all --vulkan-suite), opengl's suite runs it as ever
     const char* args;   // launched with these too (zox_tst_set_args: "--window 64x64"), listed for bsh/tst.sh
     const char* sweep;  // run once per value of this launch argument, sweep_from to sweep_to (zox_tst_set_sweep)
