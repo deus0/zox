@@ -1,5 +1,12 @@
 # Mistakes to avoid
 
+## A block that made a realm's skill, 2026-12-28
+Each kind of turret made the skill it shoots with as it was made, a child of the realm: one of the realm's own skills, there
+before the step that makes those, and one `/give skill` would hand to anyone. The turret's tests passed, and the world's, and
+zoxel's `realm_generate` failed in CI: nobody had run the test of the list that got longer.
+- What one thing alone uses is that thing's child, as a block's textures are: the realm holds what's anyone's
+- A new kind in a realm is a change to the realm: `realm_generate` in its game before a push
+
 ## A test changed to pass, its own window lost, 2026-12-28
 
 `xr_ui_over` reads the middle of each eye and failed in another game's build. What it looks at was made twice as big, and it passed. The
