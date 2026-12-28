@@ -5,7 +5,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-28
-- 2026-12-28 [tests] `vox_import` writes its two models itself, it read three of zoxel's hats
+- 2026-12-28 [tests] `vox_import` and `gpu_mesh_views` make their own models, they read zoxel's hats and chicken
 - 2026-12-28 [tests] tests of the post effects turn them on themselves, a bare sample has them off: `hdr_*`, `glow_views`, `grading_views`, `pixelation_views`, `xr_post_targets`, `xr_ui_over`. `block_activate` runs on a fixed clock, 600 frames were over in under a second. The headset tests put up the start menu they press past (`zox_tst_xr_start_menu`)
 - 2026-12-28 [samples] in folders by kind, `sam/<kind>/<name>`: `sam/games` to play, the others by what they teach. `find_sample` in bsh/devops/host.sh is the one place that finds one by name, two of one name fail lint. New: links, timing, parents, fall. A lit cube of one colour is one call, `spawn_lit_cube`
 - 2026-12-28 [xr] [build] the headset tests pass in any game or sample: their fixtures set the walking speed and put up the huds, taskbar and start menu they need. A sample builds as a module's game and for web too

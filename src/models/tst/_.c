@@ -1,3 +1,4 @@
+#include "fixture.c"
 #include "model_variant.c"
 #include "model_views.c"
 #include "nodes.c"

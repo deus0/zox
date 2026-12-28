@@ -48,25 +48,11 @@ const color zox_tst_model_views_background = { 96, 96, 96, 255 };
 
 // the test's own model: a ball 16 voxels across, a red core in a yellow band (palette 1 and 2), all solid
 entity zox_tst_model_views_spawn_own(ecs* world) {
-    const byte depth = 4;
-    const int length = octree_size(depth);
     ModelLods lods = { 0 };
-    const entity model = spawn_vox_lods(world, 0, "model_views", depth, &lods);
-    VoxelNode* voxels = zox_getm(model, VoxelNode);
-    const float c = (length - 1) * 0.5f;
-    for (int x = 0; x < length; x++) for (int y = 0; y < length; y++) for (int z = 0; z < length; z++) {
-        const float d = sqrtf((x - c) * (x - c) + (y - c) * (y - c) + (z - c) * (z - c));
-        set_VoxelNode(voxels, depth, (byte3) { x, y, z }, d <= 4.5f ? 1 : (d <= 7.5f ? 2 : 0));
-    }
-    optimize_reduce_VoxelNode(voxels);
-    ColorRGBs colors = { 0 };
-    resize_ColorRGBs(&colors, 2);
-    colors.value[0] = (color_rgb) { 200, 60, 60 };
-    colors.value[1] = (color_rgb) { 230, 200, 70 };
-    zox_set_ptr(model, ColorRGBs, colors);
-    dispose_ColorRGBs(&colors);
+    const entity model = zox_tst_model_ball(world, "model_views", 7.5f, (color_rgb) { 200, 60, 60 },
+        (color_rgb) { 230, 200, 70 }, &lods);
     // its lods built from those voxels (as set_vox_lods_materials does)
-    for (byte d = 0; d <= depth; d++) {
+    for (byte d = 0; d <= zox_getv(model, NodeDepth); d++) {
         zox_add(lods.value[d], BuildMesh);
     }
     return model;

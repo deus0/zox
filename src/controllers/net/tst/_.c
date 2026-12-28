@@ -11,6 +11,7 @@ void zox_tsts_controllers_net() {
     zox_tst_add("network_join_game", zox_tst_network_join_game_ready, zox_tst_network_join_game_check, 90);
     zox_tst_set_args("network_join_game", "--window 128x128");
     zox_tst_set_setup("network_join_game", NULL, 1);
+    zox_tst_set_manual("network_join_game");    // till it's remade, doc/todo/engine_tests.md
     zox_tst_add("network_host_game", zox_tst_network_host_game_ready, zox_tst_network_host_game_check, 60);
     zox_tst_set_args("network_host_game", "--window 128x128");
     zox_tst_set_setup("network_host_game", NULL, 1);

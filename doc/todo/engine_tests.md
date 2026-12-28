@@ -50,11 +50,18 @@ How to remake one:
 - [ ] `home_ground`
 
 ## A whole game begun
-- [ ] `gpu_restore_game`, first of these: a built chunk, a skeleton and particles in a void, let go of and made again on both backends
+- [ ] `pipeline_syncs`, first of these: nothing else counts the merges of a frame. Bare entities for each pair of systems that must
+  have one between them (`zox_tst_merged_between`), and the count
+- [ ] `player_spawn`, next: a player put on built land
+- [ ] `gpu_restore_game`: a built chunk, a skeleton and particles in a void, let go of and made again on both backends
 - [ ] `mesh_fade`: one mesh of a built chunk in a void, as `glow_views` has it
 - [ ] `player_states`: the states stepped by their system, no land to load
 - [ ] `gamepad_reconnect_keyboard`: a player and its devices alone
 - [ ] `spawn_particles`: its emitter and camera in a void
+- [ ] `terrain_render`: as `mesh_fade`
+- [ ] `auto_jump`: a bare character against a step of blocks
+- [ ] `coop_continue`, `coop_gamepad_reconnect`: two players in a void, a save each
+- [ ] `network_join_game`: the join and the seed it brings, no land to load
 
 ## A game's data: the engine's rule taken out
 - [ ] `npc_speed`: a higher level is quicker and watches less long (src/stats/fun/speed.c)

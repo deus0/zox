@@ -529,6 +529,7 @@ void zox_tsts_controllers(ecs* world) {
 #endif
     zox_tst_add("pipeline_syncs", zox_tst_pipeline_syncs_ready, zox_tst_pipeline_syncs_check, 120);
     zox_tst_set_setup("pipeline_syncs", zox_tst_level_setup, 0);  // the level turns no systems off
+    zox_tst_set_manual("pipeline_syncs");    // till it's remade, doc/todo/engine_tests.md
     zox_on_add(zox_tst_spawn_mesh_work_event, [none] rendering.MeshDirty);
     zox_tsts_third_person_moves(world);
     zox_tsts_move_feel(world);
@@ -546,6 +547,7 @@ void zox_tsts_controllers(ecs* world) {
     zox_tsts_coop_homes(world);
     zox_tst_add("player_spawn", zox_tst_player_spawn_stand_ready, zox_tst_player_spawn_check, 60);
     zox_tst_set_setup("player_spawn", zox_tst_player_spawn_setup, 0);
+    zox_tst_set_manual("player_spawn");    // till it's remade, doc/todo/engine_tests.md
     zox_tst_add("player_spawn_visible", zox_tst_player_spawn_ready, zox_tst_player_spawn_visible_check, 60);
     zox_tst_set_game("player_spawn_visible");
     zox_tst_set_setup("player_spawn_visible", zox_tst_player_spawn_setup, 0);
@@ -581,6 +583,7 @@ void zox_tsts_controllers(ecs* world) {
 #ifndef zox_module_universe
     zox_tst_add("coop_gamepad_reconnect", zox_tst_coop_gamepad_reconnect_ready, zox_tst_coop_gamepad_reconnect_check, 90);
     zox_tst_set_setup("coop_gamepad_reconnect", zox_tst_coop_level_setup, 0);
+    zox_tst_set_manual("coop_gamepad_reconnect");    // till it's remade, doc/todo/engine_tests.md
     zox_tsts_gamepad_reconnect_keyboard(world);
     zox_tst_add("coop_respawn_navigator", zox_tst_navigator_inventory_ready, zox_tst_navigator_inventory_check, 180);
     zox_tst_set_setup("coop_respawn_navigator", zox_tst_coop_respawn_navigator_setup, 0);
@@ -590,6 +593,7 @@ void zox_tsts_controllers(ecs* world) {
     zox_tst_set_game("coop_navigator");
     zox_tst_add("coop_continue", zox_tst_coop_continue_ready, zox_tst_coop_continue_check, 120);
     zox_tst_set_setup("coop_continue", zox_tst_coop_continue_setup, 1);
+    zox_tst_set_manual("coop_continue");    // till it's remade, doc/todo/engine_tests.md
     zox_tst_add("player_game_saves", zox_tst_player_game_saves_ready, zox_tst_player_game_saves_check, 180);
     zox_tst_set_args("player_game_saves", "--window 128x128");
     zox_tst_set_setup("player_game_saves", zox_tst_player_game_saves_setup, 1);

@@ -28,22 +28,8 @@ static inline entity zox_tst_vst_mesh(ecs* world, byte see_through) {
 
 // the slime shaped model: a solid ball in a see through shell, its gel a material at alpha 0.5
 static inline void zox_tst_vst_spawn(ecs* world) {
-    const byte depth = 4;
-    const int length = octree_size(depth);
-    zox_tst_vst_model = spawn_vox_lods(world, 0, "see_through", depth, NULL);
-    VoxelNode* voxels = zox_getm(zox_tst_vst_model, VoxelNode);
-    const float c = (length - 1) * 0.5f;
-    for (int x = 0; x < length; x++) for (int y = 0; y < length; y++) for (int z = 0; z < length; z++) {
-        const float d = sqrtf((x - c) * (x - c) + (y - c) * (y - c) + (z - c) * (z - c));
-        set_VoxelNode(voxels, depth, (byte3) { x, y, z }, d <= 4.5f ? 1 : (d <= 5.5f ? 2 : 0));
-    }
-    optimize_reduce_VoxelNode(voxels);
-    ColorRGBs colors = { 0 };
-    resize_ColorRGBs(&colors, 2);
-    colors.value[0] = (color_rgb) { 200, 60, 60 };
-    colors.value[1] = (color_rgb) { 90, 220, 110 };
-    zox_set_ptr(zox_tst_vst_model, ColorRGBs, colors);
-    dispose_ColorRGBs(&colors);
+    zox_tst_vst_model = zox_tst_model_ball(world, "see_through", 5.5f, (color_rgb) { 200, 60, 60 },
+        (color_rgb) { 90, 220, 110 }, NULL);
     zox_tst_vst_material = spawn_vox_material_see_through(world, 0.5f);
     const byte ids[2] = { zox_block_material_solid, zox_block_material_liquid };
     set_vox_lods_materials(world, zox_tst_vst_model, ids, 2, zox_tst_vst_material);

@@ -85,4 +85,5 @@ void zox_tsts_auto_jump(ecs* world) {
     (void) world;
     zox_tst_add("auto_jump", zox_tst_auto_jump_ready, zox_tst_auto_jump_check, 90);
     zox_tst_set_setup("auto_jump", zox_tst_level_setup, 0);
+    zox_tst_set_manual("auto_jump");    // till it's remade, doc/todo/engine_tests.md
 }

@@ -1,7 +1,7 @@
 // tst: gpu_mesh_views, vox models animated every frame and meshed on the gpu, to look at and to see how far it goes
 //  - bash bsh/tools/gpu_mesh.sh (then tst/gpu_mesh_views.png), or bash bsh/tst.sh gpu_mesh_views
-//  - zox_tst_vox=<file> the vox file (res/voxes, no extension, default chicken), zox_tst_gpu_models=<n> how many
-//      (default 9, in a grid), zox_tst_gpu_seconds=<s> how long it runs (default 2)
+//  - a ball (zox_tst_model_ball), or zox_tst_vox=<file> a vox file of the game's (res/voxes, no extension);
+//      zox_tst_gpu_models=<n> how many (default 9, in a grid), zox_tst_gpu_seconds=<s> how long it runs (default 2)
 //  - each frame each model's voxels move in a wave, its octree is rebuilt (set_VoxelNode, as an edit would),
 //      filled into a grid, uploaded and meshed by the compute shader (fun/gpu_mesh.c), then drawn straight from the gpu
 //      buffers by an indirect draw (gpu_mesh_views_render_system): no mesh comes back to the cpu
@@ -150,8 +150,10 @@ byte zox_tst_gpu_mesh_views_ready(ecs* world) {
             return 0;
         }
         const char* name = getenv("zox_tst_vox");
-        name = name && name[0] ? name : "chicken";
-        const entity vox = string_hashmap_get(files_hashmap_voxes, new_string_data(name));
+        name = name && name[0] ? name : NULL;
+        const entity vox = name ? string_hashmap_get(files_hashmap_voxes, new_string_data(name)) :
+            zox_tst_model_ball(world, "gpu_mesh_views", 7.5f, (color_rgb) { 200, 60, 60 }, (color_rgb) { 230, 200, 70 }, NULL);
+        name = name ? name : "ball";
         zox_tst_check(zox_valid(vox) && zox_tst_gpu_load(world, vox), "no vox file [%s] with voxels (res/voxes)", name);
         if (!zox_tst_gpu_voxels) {
             return 1;

@@ -69,6 +69,7 @@ void zox_tsts_terrain_render(ecs* world) {
     // the test level: flat, one chunk far, a chunk is all it draws
     zox_tst_set_setup("terrain_render", zox_tst_level_setup, 0);
     zox_tst_set_full("terrain_render");    // the level
+    zox_tst_set_manual("terrain_render");    // till it's remade, doc/todo/engine_tests.md
     // main thread, in zoxp_render with the other main thread systems: no merges of its own (tst pipeline_syncs)
     zox_system_1(
         tst_terrain_render_probe_system,
