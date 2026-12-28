@@ -51,6 +51,7 @@ static inline void zox_tst_bact_click(ecs* world, float range, float facing) {
 }
 
 byte zox_tst_block_activate_ready(ecs* world) {
+    zox_tst_step(1.0 / 60);     // climbing off the bed takes time, not frames
     const entity air = zox_tst_air_chunk(world);
     if (!air) {
         return 0;
@@ -92,7 +93,7 @@ byte zox_tst_block_activate_ready(ecs* world) {
     if (zox_tst_bact_stage == 1) {
         zox_tst_waiting = "the door placed and in the clicker's ray";
         if (!terrain_voxel_at(world, terrain, zox_tst_bact_base) || !ray->result) {
-            return zox_tst_bact_frames > 300;
+            return 0;
         }
         zox_log("[tst] the ray hits [%i] at [%.2f] blocks", ray->result, ray->distance / block);
         // out of reach: its range under the door's distance (the ray still finds it, the raycast caps at its range)
@@ -109,7 +110,7 @@ byte zox_tst_block_activate_ready(ecs* world) {
     if (zox_tst_bact_stage == 21) {
         zox_tst_waiting = "in reach, its ray on the door";
         if (!ray->result) {
-            return zox_tst_bact_frames > 300;
+            return 0;
         }
         zox_tst_bact_click(world, 4 * block, 1);
         zox_tst_bact_stage = 3;
@@ -128,7 +129,7 @@ byte zox_tst_block_activate_ready(ecs* world) {
     if (zox_tst_bact_stage == 31) {
         zox_tst_waiting = "turned round, its ray on the bed";
         if (!zox_tst_bact_aimed(ray, zox_tst_bact_bed.z)) {
-            return zox_tst_bact_frames > 300;
+            return 0;
         }
         zox_tst_bact_click(world, 4 * block, -1);
         zox_tst_bact_stage = 4;
@@ -148,7 +149,7 @@ byte zox_tst_block_activate_ready(ecs* world) {
     if (zox_tst_bact_stage == 5) {
         // off the bed (its climb)
         if (zox_has(zox_tst_bact_clicker, SleepMotion)) {
-            return zox_tst_bact_frames > 600;
+            return 0;
         }
         zox_tst_check(!zox_has(zox_tst_bact_clicker, Sleeping), "woken, it's still asleep");
         // onto its swung panel: open, it lies along its cell's x side, door_hinge_z in (doors/fun), through its
@@ -162,7 +163,7 @@ byte zox_tst_block_activate_ready(ecs* world) {
     if (zox_tst_bact_stage == 51) {
         zox_tst_waiting = "back in front of the door, its ray on its panel";
         if (!ray->result) {
-            return zox_tst_bact_frames > 300;
+            return 0;
         }
         zox_tst_bact_click(world, 4 * block, 1);
         zox_tst_bact_stage = 6;

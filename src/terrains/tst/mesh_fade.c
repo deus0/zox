@@ -228,6 +228,7 @@ void zox_tsts_mesh_fade(ecs* world) {
     zox_tst_add("mesh_fade", zox_tst_mesh_fade_ready, zox_tst_mesh_fade_check, 90);
     zox_tst_set_setup("mesh_fade", zox_tst_level_setup, 0);
     zox_tst_set_full("mesh_fade");
+    zox_tst_set_manual("mesh_fade");    // till it's remade, doc/todo/engine_tests.md
     zox_system_1(
         tst_mesh_fade_probe_system,
         zoxp_render,

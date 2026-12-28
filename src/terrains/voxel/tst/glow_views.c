@@ -40,6 +40,7 @@ static inline byte zox_tst_gviews_post_ready(ecs* world) {
 }
 
 void zox_tst_gviews_setup() {
+    zox_disable_post_processing = 0;    // its bloom and tonemap, whatever the game has
     terrain_lod_far = 1;
     world_height_default = 1;
 }

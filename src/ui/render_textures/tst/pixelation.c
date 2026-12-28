@@ -204,7 +204,7 @@ void zox_tsts_pixelation_views() {
 #ifndef zox_module_universe
     zox_tst_add("pixelation_views", zox_tst_pixelation_views_ready, zox_tst_pixelation_views_check, 30);
     zox_tst_set_args("pixelation_views", "--window 64x64 --nooutlines");
-    zox_tst_set_setup("pixelation_views", NULL, 1);
+    zox_tst_set_setup("pixelation_views", zox_tst_post_screen_setup, 1);
     zox_tst_set_full("pixelation_views");
     zox_tst_set_manual("pixelation_views");
     zox_tst_add("pixelation_views_alpha", zox_tst_pixelation_views_ready, zox_tst_pixelation_views_check, 30);

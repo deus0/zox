@@ -93,12 +93,11 @@ static void zox_tst_xpt_record(int shot) {
 byte zox_tst_xr_post_targets_ready(ecs* world) {
     zox_tst_step(1.0 / 60);
     if (zox_tst_xpt_stage == 0) {
-        const entity menu = zox_get_link(world, zox_players[0], MenuStart);
         zox_tst_waiting = "the start menu, the boot's fade over";
-        if (!zox_valid(xr_camera) || !zox_valid(menu) || zox_tst_screen_fading(world)) {
+        if (!zox_valid(xr_camera) || !zox_tst_xr_start_menu(world) || zox_tst_screen_fading(world)) {
             return 0;
         }
-        zox_delete(menu);
+        zox_delete(zox_get_link(world, zox_players[0], MenuStart));
         zox_tst_xpt_place(world);
         zox_tst_xpt_stage = 1;
         return 0;
@@ -191,8 +190,14 @@ void zox_tst_xr_post_targets_check(ecs* world) {
     }
 }
 
+// the effects are on, whatever the game it runs in has
+void zox_tst_xr_post_targets_setup() {
+    zox_tst_xr_sim_setup();
+    zox_disable_post_processing = 0;
+}
+
 void zox_tsts_xr_post_targets(ecs* world) {
     zox_tst_add("xr_post_targets", zox_tst_xr_post_targets_ready, zox_tst_xr_post_targets_check, 90);
     zox_tst_set_args("xr_post_targets", "--window 640x360");    // pixels enough for outlines and bloom to count
-    zox_tst_set_setup("xr_post_targets", zox_tst_xr_sim_setup, 1);
+    zox_tst_set_setup("xr_post_targets", zox_tst_xr_post_targets_setup, 1);
 }

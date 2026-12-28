@@ -84,7 +84,7 @@ byte zox_tst_xr_game_windows_ready(ecs* world) {
                 xr_navigator_set(world, 0);
                 zox_tst_spawn_pad(world, player);
             }
-            if (f > 90 && zox_getv(player, PlayerState) == zox_player_state_paused && count) {
+            if (f > 90 && zox_getv(player, PlayerState) == zox_player_state_paused && games) {
                 zox_tst_xr_gw_lit = mask;
                 zox_tst_xr_gw_next();
                 zox_tst_xr_gw_stage = zox_tst_xr_gw_test;

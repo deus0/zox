@@ -155,6 +155,11 @@ void zox_tst_xr_ui_over_check(ecs* world) {
         mean[3].x, mean[3].y, mean[3].z, mean[2].x, mean[2].y, mean[2].z);
 }
 
+void zox_tst_xr_ui_over_setup() {
+    zox_tst_xr_stick_setup();
+    zox_disable_post_processing = 0;
+}
+
 void zox_tst_xr_ui_over_nopost_setup() {
     zox_tst_xr_stick_setup();
     zox_disable_post_processing = 1;
@@ -162,7 +167,7 @@ void zox_tst_xr_ui_over_nopost_setup() {
 
 void zox_tsts_xr_ui_over(ecs* world) {
     zox_tst_add("xr_ui_over", zox_tst_xr_ui_over_ready, zox_tst_xr_ui_over_check, 120);
-    zox_tst_set_setup("xr_ui_over", zox_tst_xr_stick_setup, 1);
+    zox_tst_set_setup("xr_ui_over", zox_tst_xr_ui_over_setup, 1);
     zox_tst_add("xr_ui_over_nopost", zox_tst_xr_ui_over_ready, zox_tst_xr_ui_over_check, 120);
     zox_tst_set_setup("xr_ui_over_nopost", zox_tst_xr_ui_over_nopost_setup, 1);
     // square: a wide window moves what's straight ahead off each eye's middle, where the shots are read

@@ -61,7 +61,7 @@ static void zox_tst_xr_post_measure(int shot) {
 }
 
 byte zox_tst_xr_post_ready(ecs* world) {
-    if (!zox_valid(xr_camera) || !zox_valid(zox_get_link(world, zox_players[0], MenuStart))) {
+    if (!zox_valid(xr_camera) || !zox_tst_xr_start_menu(world)) {
         zox_tst_waiting = "the start menu";
         return 0;
     }

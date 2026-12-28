@@ -6,7 +6,7 @@ what it asks for (`bash bsh/tst.sh <name>`). They look for a game's people, item
 How to remake one:
 - read what it's for and the system it checks, keep the engine's rule, drop checks of a game's numbers or content
 - make what it needs by hand, in a realm of its own ([an engine test brings what it needs](../howto/tests.md#when-a-world-is-needed))
-- see it fail with its feature broken, pass in a sample (`zox_tst_game=menu bash bsh/tst.sh <name>`), then take its
+- see it fail with its feature broken, pass in a sample (`zox_tst_game=cube bash bsh/tst.sh <name>`), then take its
   `zox_tst_set_manual` off and move its line to [done.md](done.md)
 
 ## Someone there: a character with a collider
@@ -48,6 +48,10 @@ How to remake one:
 ## A slime, a home
 - [ ] `slime_tentacle`, `slime_tentacle_wall`
 - [ ] `home_ground`
+
+## A whole game begun
+- [ ] `mesh_fade`: one mesh of a built chunk in a void, as `glow_views` has it
+- [ ] `player_states`: the states stepped by their system, no land to load
 
 ## A game's data: the engine's rule taken out
 - [ ] `npc_speed`: a higher level is quicker and watches less long (src/stats/fun/speed.c)

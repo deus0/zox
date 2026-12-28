@@ -118,6 +118,10 @@ byte zox_tst_xr_options_ready(ecs* world) {
     switch (zox_tst_xr_options_stage) {
         case 0:
             zox_tst_waiting = "the start menu";
+            if (f < 20 && !zox_tst_xr_start_menu(world)) {
+                zox_tst_xr_options_frames = 0;
+                return 0;
+            }
             xr_script_buttons[zox_btn_a] = f >= 20 && f < 24;
             if (f > 30 && !zox_valid(zox_get_link(world, player, MenuStart))) {
                 zox_tst_xr_options_next();

@@ -15,6 +15,22 @@ void zox_tst_xr_sim_setup() {
     xr_navigating = 1;      // the tests' flows by the stick and A (the navigator, the rays' fallback); xr_menu_hands by rays
 }
 
+// 1 once the start menu's up: put up here if the game boots with none (which one is a game's to say, game_menu_at_boot_event)
+byte zox_tst_xr_start_menu(ecs* world) {
+    const entity player = zox_players[0];
+    const entity canvas = zox_valid(player) ? zox_get_link(world, player, CanvasLink) : 0;
+    if (!zox_valid(canvas)) {
+        return 0;
+    }
+    if (zox_valid(zox_get_link(world, player, MenuStart))) {
+        return 1;
+    }
+    if (zox_getv(local_game, GameState) == zox_game_none) {
+        spawn_menu_start(world, player, canvas);
+    }
+    return 0;
+}
+
 // the xr camera stood at a place looking level, its sky the clear colour; the roam left tipped before: an external turn of
 //  the camera must reset that too, even when its place hasn't changed
 static void zox_tst_xr_sim_stand(ecs* world, float3 position) {

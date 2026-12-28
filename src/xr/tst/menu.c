@@ -100,12 +100,16 @@ byte zox_tst_xr_menu_ready(ecs* world) {
     switch (zox_tst_xr_menu_stage) {
         case 0:
             zox_tst_waiting = "the start menu";
+            if (!zox_tst_xr_start_menu(world)) {
+                zox_tst_xr_menu_frames = 0;
+                return 0;
+            }
             // its shot (tst/xr_start.bmp), the start label as the 2D one, a 3D twin
-            if (zox_tst_xr_menu_frames == 25 && zox_valid(zox_get_link(world, player, MenuStart))) {
+            if (zox_tst_xr_menu_frames == 25) {
                 remove(zox_tst_path("xr_start.bmp"));
                 snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("xr_start.bmp"));
             }
-            if (zox_valid(zox_get_link(world, player, MenuStart)) && zox_tst_xr_menu_frames > 30) {
+            if (zox_tst_xr_menu_frames > 30) {
                 xr_script_head_euler = float3_zero;
                 xr_script_buttons[zox_btn_a] = 1;
                 zox_tst_xr_menu_next();

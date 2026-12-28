@@ -148,6 +148,7 @@ void zox_tst_grading_views_check(ecs* world) {
 }
 
 static void zox_tst_grading_alpha_setup() {
+    zox_tst_post_screen_setup();
     zox_game_render_texture_alpha = 1;
 }
 
@@ -156,7 +157,7 @@ void zox_tsts_grading_views() {
     // the full app: its settings and the menu's screen
     zox_tst_add("grading_views", zox_tst_grading_views_ready, zox_tst_grading_views_check, 30);
     zox_tst_set_args("grading_views", "--window 64x64");
-    zox_tst_set_setup("grading_views", NULL, 1);
+    zox_tst_set_setup("grading_views", zox_tst_post_screen_setup, 1);
     zox_tst_set_full("grading_views");
     zox_tst_set_manual("grading_views");
     zox_tst_add("grading_views_alpha", zox_tst_grading_views_ready, zox_tst_grading_views_check, 30);

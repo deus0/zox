@@ -191,6 +191,7 @@ void zox_tst_viewport_bloom_check(ecs* world) {
 //    sdr screen both clip to white), past sdr white's pq (~148 a channel of 255, 203 nits); soft and filmic 3 too
 //  - run: bash bsh/tst.sh hdr_output --vulkan
 void zox_tst_hdr_output_setup() {
+    zox_tst_post_screen_setup();
     zox_hdr_output_asked = zox_hdr_output_hdr10;
 }
 
@@ -267,7 +268,7 @@ void zox_tsts_render_textures_hdr(ecs* world) {
 #ifdef zox_vulkan
     // hdr10 output is vulkan's (graphics/vulkan/fun/target.c): an opengl build has none to check
     zox_tst_add("hdr_output_switch", zox_tst_hdr_output_switch_ready, zox_tst_hdr_output_switch_check, 30);
-    zox_tst_set_setup("hdr_output_switch", NULL, 1);
+    zox_tst_set_setup("hdr_output_switch", zox_tst_post_screen_setup, 1);
     zox_tst_add("hdr_output", zox_tst_hdr_output_ready, zox_tst_hdr_output_check, 30);
     zox_tst_set_setup("hdr_output", zox_tst_hdr_output_setup, 1);
     zox_tst_set_full("hdr_output_switch");
@@ -275,15 +276,15 @@ void zox_tsts_render_textures_hdr(ecs* world) {
 #endif
     zox_tst_add("hdr_target", zox_tst_hdr_ready, zox_tst_hdr_check, 30);
     zox_tst_set_args("hdr_target", "--window 256x256");
-    zox_tst_set_setup("hdr_target", NULL, 1);
+    zox_tst_set_setup("hdr_target", zox_tst_post_screen_setup, 1);
     zox_tst_set_full("hdr_target");
     zox_tst_add("hdr_bloom", zox_tst_bloom_ready, zox_tst_bloom_check, 30);
     zox_tst_set_args("hdr_bloom", "--window 128x128");
-    zox_tst_set_setup("hdr_bloom", NULL, 1);
+    zox_tst_set_setup("hdr_bloom", zox_tst_post_screen_setup, 1);
     zox_tst_set_full("hdr_bloom");
     zox_tst_add("hdr_viewport_bloom", zox_tst_viewport_bloom_ready, zox_tst_viewport_bloom_check, 30);
     zox_tst_set_args("hdr_viewport_bloom", "--window 128x128");
-    zox_tst_set_setup("hdr_viewport_bloom", NULL, 1);
+    zox_tst_set_setup("hdr_viewport_bloom", zox_tst_post_screen_setup, 1);
     zox_tst_set_full("hdr_viewport_bloom");
 #endif
 }

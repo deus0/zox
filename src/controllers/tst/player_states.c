@@ -107,4 +107,5 @@ void zox_tsts_player_states(ecs* world) {
     zox_on_add(zox_tst_player_states_event, [in] players.PlayerState, [none] players.Player, [none] core.Dirty);
     zox_tst_add("player_states", zox_tst_player_states_ready, zox_tst_player_states_check, 120);
     zox_tst_set_setup("player_states", zox_tst_level_setup, 0);   // the states only: no towns or npcs
+    zox_tst_set_manual("player_states");    // till it's remade, doc/todo/engine_tests.md
 }

@@ -42,6 +42,10 @@ byte zox_tst_xr_list_scroll_ready(ecs* world) {
         case 0: {
             // A past the start menu (its rays are off on it), the main menu closed: the list alone ahead
             zox_tst_waiting = "the main menu";
+            if (zox_tst_xr_scroll_frames <= 30 && !zox_tst_xr_start_menu(world)) {
+                zox_tst_xr_scroll_frames = 0;
+                return 0;
+            }
             const entity menu = zox_get_child_by_id(world, zox_get_link(world, player, CanvasLink), zox_id(MenuMain));
             xr_script_buttons[zox_btn_a] = zox_tst_xr_scroll_frames > 30 && zox_tst_xr_scroll_frames % 30 < 3;
             if (!zox_valid(menu)) {
