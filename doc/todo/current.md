@@ -78,7 +78,12 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       fun/ has no folders by subject (queued). To decide after: platform folders (windows, android's, openxr), the wrappers of
       sdl, the maths and sounds ones
 9. [ ] [flecs] systems off the main thread that neither spawn nor draw: 12 moved and in review, 36 left with their reasons
-      ([refactors.md](refactors.md)), then the ones that spawn are audited
+      ([refactors.md](refactors.md))
+      - the about 140 that spawn, measured before any moves: what each costs a frame in a played game (`--profile`, by system), and how much
+        of that is working things out. Worth a move only where that is real work: a system split over 4 workers pays from about 50 us, and
+        a move costs a tag, a table change and the data read again on another core
+      - the ones worth it work it out on the workers and tag what's to be made, an observer of the tag spawns it after. Many can
+        spawn by an observer and need no system on the main thread at all: those are listed too, whatever they cost
 10. [ ] [towns] shops: dyes, a merchant, the shop's house, then buying (in work, [next.md](next.md)), then smithy, farmhouse and guard tower
 ## 0.4 Play test 2026-12-29
 1. [ ] [saves] leaving a game says "Your character could not be saved", the main menu is up, and the game's terrain loads back in behind it.

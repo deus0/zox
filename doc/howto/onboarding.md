@@ -12,6 +12,9 @@ and [past mistakes](mistakes.md) before choosing an approach.
 [timing](../engine/tests.md#timing-sensitive-tests) first. One that fails only for you: check how it's registered (its window, its
 arguments, its setup) and that the run used it, before its code ([story](mistakes.md#a-test-changed-to-pass-its-own-window-lost-2026-12-28)).
 
+**A shared function whose arguments change, a test helper too**: find every use first, the games' own as well, and read the build's warnings
+  of the files you touched. C takes a file name where pixels are asked for, with a warning only ([story](mistakes.md#a-helper-took-pixels-a-test-still-gave-it-a-name-2026-12-29)).
+
 ## 1. The Big Picture
 
 - Zox is a game engine for voxel worlds, written in **C (gnu99)**. Use the existing C and shell toolchain. The

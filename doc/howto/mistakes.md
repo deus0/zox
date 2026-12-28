@@ -451,3 +451,9 @@ refactors.md was checked by grepping each item's component and system names: a n
 DeactivateDelay was still declared but its only system was commented out and nothing set it, and BlocksDirty was
 already a tag, so both looked open when they were done. An item is open only when its live code (not comments, not a
 lone declaration) still does what the item wants changed: read the uses before calling it open or sizing it.
+
+## A helper took pixels, a test still gave it a name, 2026-12-29
+Tests stopped saving pictures and reading them back, so their pixel counters took the screen's pixels in place of a file's name. One test
+of the same folder kept giving a name: C passes one pointer for the other with a warning nobody read, it counted text as colours and failed
+only in CI. The helper also took its size from the first test's own variable, 0 in any other test. Four tests of a game broke the same way.
+When a shared function's arguments change, grep every use before the first build, and what it needs comes in as an argument.
