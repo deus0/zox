@@ -1,5 +1,5 @@
 // The editor windows' header icons, drawn here as pixels (white on clear, like the fold arrows)
-enum { editor_icon_hierarchy, editor_icon_inspector, editor_icon_files, editor_icon_nodegraph, editor_icon_scene, editor_icon_texture, editor_icons_count };
+enum { editor_icon_hierarchy, editor_icon_inspector, editor_icon_files, editor_icon_nodegraph, editor_icon_scene, editor_icon_texture, editor_icon_model, editor_icons_count };
 static entity editor_icons[editor_icons_count];
 
 // is pixel x, y (from the bottom left, of a 15 square) lit in the icon
@@ -37,6 +37,13 @@ static byte editor_icon_pixel(int icon, int x, int y) {
     }
     if (icon == editor_icon_texture) {
         return x >= 1 && x <= 12 && top >= 1 && top <= 12 && ((x - 1) / 3 + (top - 1) / 3) % 2 == 0;     // big pixels
+    }
+    if (icon == editor_icon_model) {
+        // a cube: its front's edges, the back's off it up and right
+        const byte front = x >= 1 && x <= 9 && top >= 5 && top <= 13 && (x == 1 || x == 9 || top == 5 || top == 13);
+        const byte back = (top == 1 && x >= 5 && x <= 13) || (x == 13 && top >= 1 && top <= 9);
+        const byte edges = x + top == 6 || (x + top == 14 && x >= 9) || (x + top == 22 && x >= 9 && x <= 13);
+        return front || back || (edges && x <= 13);
     }
     // a folder: its tab, then its body
     const byte tab = top >= 2 && top <= 3 && x >= 1 && x <= 6;

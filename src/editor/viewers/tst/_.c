@@ -3,8 +3,60 @@ static byte zox_tst_viewer_open(ecs* world, entity window) {
     return zox_valid(window) && zox_has(window, DockTab) && zox_getv(window, LocalScale1) == 1;
 }
 
+static void zox_tst_viewer_photo(const char* name) {
+    snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path(name));
+}
+
+// where an element is on the screen, y from the bottom
+static int4 zox_tst_viewer_bounds(ecs* world, entity canvas, entity e) {
+    CanvasViewport viewport;
+    get_canvas_viewport(world, canvas, &viewport);
+    return get_element_pointer_bounds(world, &viewport, e, zox_getv(e, Position2), zox_getv(e, LayoutSize));
+}
+
+// how much of that part of the screen two pictures differ in, 0 to 1 (1 without them)
+static float zox_tst_viewer_photos_differ(const char* name_a, const char* name_b, int4 bounds) {
+    int2 size, size_b;
+    byte* a = zox_load_bmp(zox_tst_path(name_a), &size);
+    byte* b = zox_load_bmp(zox_tst_path(name_b), &size_b);
+    int count = 0, differs = 0;
+    if (a && b && int2_equals(size, size_b)) {
+        for (int y = int_max(0, bounds.z); y < int_min(size.y, bounds.w); y++) {
+            for (int x = int_max(0, bounds.x); x < int_min(size.x, bounds.y); x++, count++) {
+                differs += zox_tst_pixel_difference(zox_tst_pixel(a, size, x, size.y - 1 - y), zox_tst_pixel(b, size, x, size.y - 1 - y)) > 12;
+            }
+        }
+    }
+    free(a);
+    free(b);
+    return count ? differs / (float) count : 1;
+}
+
+// the game's camera in a plain void, still
+static void zox_tst_viewer_game(ecs* world, float3 position) {
+    zox_tst_lids_make_void(world, main_cameras[0]);
+    zox_setv(main_cameras[0], CameraNoise, 0);
+    zox_setv(main_cameras[0], Position3D, position);
+    zox_setv(main_cameras[0], Rotation3D, quaternion_identity);
+}
+
+// the inspector's row that opens a viewer of a component, 0 till it's there
+static entity zox_tst_viewer_row(ecs* world, entity canvas, entity component) {
+    const entity list = get_editor_window_list(world, get_canvas_inspector(world, canvas));
+    entity_array_d* rows = list ? zox_children_collect(world, list, zox_id(ComponentTarget)) : NULL;
+    entity found = 0;
+    for (size_t i = 0; rows && i < rows->size && !found; i++) {
+        found = zox_getv(rows->data[i], ComponentTarget) == component ? rows->data[i] : 0;
+    }
+    if (rows) {
+        dispose_entity_array_d(rows);
+    }
+    return found;
+}
+
 #include "scene.c"
 #include "texture.c"
+#include "model.c"
 
 static void zox_tst_add_viewer(const char* name, byte (*ready)(ecs* world)) {
     zox_tst_add(name, ready, zox_tst_ui_fixture_check, 30);
@@ -17,4 +69,5 @@ static void zox_tst_add_viewer(const char* name, byte (*ready)(ecs* world)) {
 static void zox_tsts_viewers(void) {
     zox_tst_add_viewer("scene_view", zox_tst_scene_view_ready);
     zox_tst_add_viewer("texture_view", zox_tst_texture_view_ready);
+    zox_tst_add_viewer("model_view", zox_tst_model_view_ready);
 }

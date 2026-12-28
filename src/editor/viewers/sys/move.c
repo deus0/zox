@@ -1,5 +1,3 @@
-#define view_dolly_seconds 0.15f    // of its speed a notch
-
 // a hold ends as its button's let go, or its picture's closed; a mouse the game has locked is on no viewer
 static void view_hold_system(iter* it) {
     zox_sys_on_begin();
@@ -71,7 +69,7 @@ static void view_dolly_system(iter* it) {
     for (int i = 0; i < it->count; i++) {
         zox_sys_i(ZeviceStick, notches);
         if (notches->value.y) {
-            viewer_fly(world, viewer_action_camera(world, it->entities[i]), (float3) { 0, 0, -notches->value.y }, view_dolly_seconds);
+            viewer_dolly(world, viewer_action_camera(world, it->entities[i]), notches->value.y);
         }
     }
     zox_sys_on_end();

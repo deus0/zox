@@ -50,7 +50,13 @@ game's, a window as the others: tear it off, stack it, dock it.
 - The wheel zooms, dragging with the right button moves it, as in a node graph.
 - It's a copy from when it was opened: a texture that changes is opened again to see it.
 
-Code: `src/editor/viewers`, each kind a line of the list in `eve/open.c`. Test: `texture_view`.
+**open model**, **open mesh**: it on its own over a grid, fitted. The world isn't in it, nor is it in the world's view.
+
+- Dragging with the right button turns the view round it, the wheel brings it nearer.
+- It's the mesh itself, not a copy: it changes as the mesh does. A model shows its most detailed mesh.
+- It's fully lit at any hour, without a sun. A mesh needs vertex colours, so one with only a texture has no row.
+
+Code: `src/editor/viewers`, each kind a line of the list in `eve/open.c`. Tests: `texture_view`, `model_view`.
 
 ## Visual tests
 

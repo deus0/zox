@@ -19,35 +19,6 @@ typedef struct {
 } scene_test;
 static scene_test scene_t;
 
-static void scene_photo(const char* name) {
-    snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path(name));
-}
-
-// how much of the picture's part of the screen two pictures differ in, 0 to 1 (1 without them)
-static float scene_differs(const char* name_a, const char* name_b) {
-    int2 size, size_b;
-    byte* a = zox_load_bmp(zox_tst_path(name_a), &size);
-    byte* b = zox_load_bmp(zox_tst_path(name_b), &size_b);
-    int count = 0, differs = 0;
-    if (a && b && int2_equals(size, size_b)) {
-        const int4 bounds = scene_t.bounds;
-        for (int y = int_max(0, bounds.z); y < int_min(size.y, bounds.w); y++) {
-            for (int x = int_max(0, bounds.x); x < int_min(size.x, bounds.y); x++, count++) {
-                differs += zox_tst_pixel_difference(zox_tst_pixel(a, size, x, size.y - 1 - y), zox_tst_pixel(b, size, x, size.y - 1 - y)) > 12;
-            }
-        }
-    }
-    free(a);
-    free(b);
-    return count ? differs / (float) count : 1;
-}
-
-static int4 scene_bounds(ecs* world, entity canvas) {
-    CanvasViewport viewport;
-    get_canvas_viewport(world, canvas, &viewport);
-    return get_element_pointer_bounds(world, &viewport, scene_t.picture, zox_getv(scene_t.picture, Position2), zox_getv(scene_t.picture, LayoutSize));
-}
-
 static void scene_mouse(byte held) {
     zox_tst_mouse_right(scene_t.at, held);
     zox_mouse_fake_wheel = (int2) { 0, scene_t.wheel };
@@ -76,13 +47,10 @@ static byte zox_tst_scene_view_ready(ecs* world) {
             if (zox_tst_screen_fading(world)) {
                 return 0;
             }
-            zox_tst_lids_make_void(world, main_cameras[0]);
-            zox_setv(main_cameras[0], CameraNoise, 0);
-            zox_setv(main_cameras[0], Position3D, scene_game_position);
-            zox_setv(main_cameras[0], Rotation3D, quaternion_identity);
+            zox_tst_viewer_game(world, scene_game_position);
             break;
         case 1:
-            scene_photo("game_before.bmp");
+            zox_tst_viewer_photo("game_before.bmp");
             break;
         case 2:
             if (!zox_get_child_by_id(world, dbg_player, zox_id(InputActions))) {
@@ -181,8 +149,8 @@ static byte zox_tst_scene_view_ready(ecs* world) {
             zox_setv(t->camera, Euler, float3_zero);
             break;
         case 12:
-            t->bounds = scene_bounds(world, canvas);
-            scene_photo("scene_grid.bmp");
+            t->bounds = zox_tst_viewer_bounds(world, canvas, t->picture);
+            zox_tst_viewer_photo("scene_grid.bmp");
             break;
         case 13:
             zox_tst_click(world, dbg_player, dock_tab_button(world, canvas, 0));
@@ -192,7 +160,7 @@ static byte zox_tst_scene_view_ready(ecs* world) {
             if (!zox_has(t->window, DockBehind) || !zox_has(t->camera, CameraIdle)) {
                 return 0;
             }
-            scene_photo("game_after.bmp");
+            zox_tst_viewer_photo("game_after.bmp");
             break;
         case 15:
             zox_tst_click(world, dbg_player, dock_tab_button(world, canvas, t->window));
@@ -209,10 +177,10 @@ static byte zox_tst_scene_view_ready(ecs* world) {
             if (zox_getv(zox_get_child_by_id_recursive(world, t->window, zox_id(SceneGridButton)), ActiveState)) {
                 return 0;
             }
-            scene_photo("scene_bare.bmp");
+            zox_tst_viewer_photo("scene_bare.bmp");
             break;
         default: {
-            const float scene = scene_differs("scene_grid.bmp", "scene_bare.bmp"), game = scene_differs("game_before.bmp", "game_after.bmp");
+            const float scene = zox_tst_viewer_photos_differ("scene_grid.bmp", "scene_bare.bmp", t->bounds), game = zox_tst_viewer_photos_differ("game_before.bmp", "game_after.bmp", t->bounds);
             zox_log("[tst] scene_view: the grid is [%.3f] of the scene's picture, [%.3f] of the game's changed", scene, game);
             zox_tst_check(scene > 0.02f && scene < 0.9f, "the grid's button changed [%.3f] of the scene's picture", scene);
             zox_tst_check(game < 0.001f, "the grid changed [%.3f] of the game's picture", game);

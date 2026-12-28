@@ -1,10 +1,17 @@
 zox_tag(ViewerPicture);     // a picture of a camera's own, moved in by the mouse on it
 zox_tag(ViewerLink);        // a player -> the one its mouse is on, or holds
 zoxc_float(FlySpeed);       // a viewer's camera that flies: metres a second
+typedef struct {
+    float3 centre;
+    float distance, fitted; // metres from it, and as it opened
+} view_orbit;
+zoxc(ViewOrbit, view_orbit);    // one that turns round a point instead, looking at it
 zox_tag(SceneUI);           // the scene window
 zox_tag(SceneCamera);       // its camera: the world's sky and fog are the game camera's
 zox_tag(SceneGridButton);
 zox_tag(TextureUI);         // a texture viewer's window
+zox_tag(ModelUI);           // a model viewer's
+zox_tag(ModelView);         // its model, till it's fitted to the view
 zox_tag(TextureView);       // the pan view its picture is in
 // what the mouse and keys mean on a viewer (doc/engine/inputs.md)
 zox_tag(ActionViewHold);    // a button
@@ -20,11 +27,14 @@ static void zox_components_viewers(ecs* world) {
     zoxd_tag(ViewerPicture);
     zoxd_nf_link(ViewerLink);
     zoxd_float(FlySpeed);
+    zoxd(ViewOrbit);
     zoxd_tag(SceneUI);
     zoxd_tag(SceneCamera);
     zoxd_tag(SceneGridButton);
     zoxd_tag(TextureUI);
     zoxd_tag(TextureView);
+    zoxd_tag(ModelUI);
+    zoxd_tag(ModelView);
     zoxd_tag(ActionViewHold);
     zoxd_tag(ActionViewLook);
     zoxd_tag(ActionViewFly);

@@ -64,9 +64,8 @@ static byte zox_tst_texture_view_ready(ecs* world) {
         }
         case 1: {
             zox_tst_waiting = "the inspector's row to open it";
-            const entity list = get_editor_window_list(world, get_canvas_inspector(world, canvas));
-            const entity row = list ? zox_get_child_by_id(world, list, zox_id(ComponentTarget)) : 0;
-            if (!row || zox_getv(row, ComponentTarget) != zox_id(TextureData)) {
+            const entity row = zox_tst_viewer_row(world, canvas, zox_id(TextureData));
+            if (!row) {
                 return 0;
             }
             zox_tst_click(world, dbg_player, row);
@@ -89,7 +88,7 @@ static byte zox_tst_texture_view_ready(ecs* world) {
             zox_tst_mouse_right(int2_add(t->at, (int2) { 2, 2 }), 0);
             break;
         case 3:
-            snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("texture_view.bmp"));
+            zox_tst_viewer_photo("texture_view.bmp");
             break;
         case 4:
             texture_test_check();
