@@ -54,7 +54,10 @@ float zox_tst_xr_body_line(ecs* world, entity character) {
     return float3_length(line) / xr_body_scale(world, character);
 }
 
+// its walk's its own, not the game's it runs in: a quicker one is further past the view as it stops (xr_body)
 void zox_tst_xr_stick_setup() {
+    move_power = (float2) { 14, 14 };
+    max_velocity3D = (float2) { 1.08f, 1.28f };
     zox_tst_xr_sim_setup();
 }
 

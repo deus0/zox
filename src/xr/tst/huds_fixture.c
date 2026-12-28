@@ -1,6 +1,7 @@
 // A fixture: the XR huds in play on the body fixture (body_fixture.c), no new game (the huds' tests, the hands' too)
 //  - the body fixture's player and character, then the boot menus taken off the player's canvas and the game and
-//    player put in play by their states (play_begin): the huds spawn as a game's do (stats, the action bar)
+//    player put in play by their states (play_begin)
+//  - the stat bars and action bar put up here if the game has none, the taskbar on: which huds are up is a game's to say
 //  - three stats on the character (health, energy, mana: a bare realm has none), for the stat bars
 //  - zox_tst_xr_huds_ready returns 1 once playing, the stat bars and action bar up; rendering's back on (shots)
 //  - register with zox_tst_set_setup(name, zox_tst_xr_stick_setup, 1)
@@ -27,6 +28,7 @@ byte zox_tst_xr_huds_ready(ecs* world) {
     const entity character = xr_body_character(world);
     if (!zox_tst_xh_stage) {
         rendering = 1;
+        game_ui_has_taskbar = 1;
         const entity start = zox_get_link(world, player, MenuStart);
         if (zox_valid(start)) {
             zox_delete(start);
@@ -44,6 +46,14 @@ byte zox_tst_xr_huds_ready(ecs* world) {
     zox_tst_waiting = "the game and player playing, the huds up";
     const entity stats = zox_get_child_by_id(world, canvas, zox_id(StatBars));
     const entity actions = zox_get_child_by_id(world, canvas, zox_id(MenuActions));
+    if (zox_getv(player, PlayerState) == zox_player_state_playing) {
+        if (!zox_valid(stats)) {
+            player_state_stats_ui(world, player, zox_player_state_play_begin);
+        }
+        if (!zox_valid(actions)) {
+            player_state_actionbar(world, player, zox_player_state_play_begin);
+        }
+    }
     if (zox_getv(local_game, GameState) != zox_game_state_playing || zox_getv(player, PlayerState) != zox_player_state_playing ||
         !zox_valid(stats) || !zox_valid(actions) || ++zox_tst_xh_frames < 10)
     {

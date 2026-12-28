@@ -76,8 +76,9 @@ Do not copy a fixture or make a lower module call a higher module's helper.
   `zox_tst_box_arms_add` adds arms, a hand's fingers (an `ItemVox` finger box under it, as a game's hand) too.
 - `zox_tst_xs_fixture_ready` (`xr/tst/body_fixture.c`): the XR simulator's player, its box body (arms and fingers)
   settled on hand-built floors, no menus, realm generation or streaming (~5s). `zox_tst_xr_huds_ready`
-  (`xr/tst/huds_fixture.c`) puts it in play by the game's and player's states: the huds spawn as a game's (stat
-  bars, action bar), three stats on the character; the XR huds, windows, terminal, fps and pointer tests use it.
+  (`xr/tst/huds_fixture.c`) puts it in play by the game's and player's states, the huds it needs put up by the
+  fixture if the game has none (stat bars, action bar, taskbar), three stats on the character; the XR huds, windows,
+  terminal, fps and pointer tests use it.
 - `zox_tst_combat_character` / `zox_tst_combat_health` (`skills/tst/combat_fixture.c`): stationary void characters with health, no terrain or generated game data.
 - `zox_tst_tc_spawn_terrain` / `zox_tst_tc_spawn_body` (`terrains/voxel/collisions/tst/frame.c`): hand-built terrain and bodies.
 - `zox_tst_ui_fixture_canvas` (`ui/tst/fixtures.c`): the game-hosted tests reuse the boot player's canvas. In an isolated

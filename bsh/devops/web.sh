@@ -41,6 +41,7 @@ src_path="${root}/src"
 gam_path="${root}/gam/${game_name}"
 flecs_path="${root}/inc/flecs/distr"
 main_file="${src_path}/main.c"
+(cd "${root}" && source bsh/devops/host.sh && link_sample "${game_name}")
 bash "${root}/bsh/devops/headers.sh"
 package_path="${root}/zip/${game_name}_web_${date_str}.zip"
 

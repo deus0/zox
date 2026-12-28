@@ -80,9 +80,15 @@ static void zox_tst_xr_gizmo_inputs(byte s) {
 //  joints), its fingers set
 static byte zox_tst_xr_gizmo_settled(ecs* world, byte s) {
     const entity canvas = zox_get_link(world, zox_players[0], CanvasLink);
-    const entity overlay = zox_valid(canvas) ? zox_get_child_by_id(world, canvas, zox_id(CanvasOverlay)) : 0;
+    if (!zox_valid(canvas)) {
+        return 0;
+    }
+    const entity overlay = zox_get_child_by_id(world, canvas, zox_id(CanvasOverlay));
     const byte menu = zox_valid(zox_get_link(world, zox_players[0], MenuStart)) ||
         zox_valid(zox_get_child_by_id(world, canvas, zox_id(MenuMain)));
+    if (!menu && zox_getv(local_game, GameState) == zox_game_none) {
+        spawn_menu_start(world, zox_players[0], canvas);    // a game that boots with no menu
+    }
     if (!menu ||
         (zox_valid(overlay) && !zox_has(overlay, Invisible) && zox_getv(overlay, Alpha) > 0.01f)) {
         return 0;

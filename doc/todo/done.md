@@ -5,6 +5,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-28
+- 2026-12-28 [xr] [build] the headset tests pass in any game or sample: their fixtures set the walking speed and put up the huds, taskbar and start menu they need. A sample builds as a module's game and for web too
 - 2026-12-28 [tests] a test run by name with `--unity` lost its own window and arguments: they were read from the list an older run left, another module's. Its build is listed first now
 - 2026-12-28 [characters] a player walking a smooth land crashed at the first step: footsteps read the size of its blocks, it has none (found by
   the humanoid sample, tst footsteps_no_blocks)
