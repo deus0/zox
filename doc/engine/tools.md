@@ -126,13 +126,15 @@ of [web_view.sh](../../bsh/tools/web_view.sh). Drawing is in software there, so 
 bash bsh/tool.sh view_character elder,villager              # a row each: pictures, a gif and an mp4
 bash bsh/tool.sh view_character guard --mp4 --panel side --size 1920x1080
 bash bsh/tool.sh view_character villager --builds --seed 7   # lean, muscular, average, fat, both
+bash bsh/tool.sh view_character elder --mp4 --layout 2x2         # square, 1080x1080 unless there is a --size
 bash bsh/tool.sh view_character elder --holds sword            # in its hand in place of its own
 ```
 
 A realm's kinds (elder, guard, villager, slime, ghost, critter, or a kind's own name) alone on plain ground: front, left, back
 and from above, still and walking, in `out/view_character/` or `--out <folder>`. It leaves `<kinds>_idle.png`, `<kinds>_walk.png`,
 `<kinds>_walk_strip.png` (a step cycle's eight moments), and `<kinds>.gif` and `<kinds>.mp4`, which loop. The distance is the same for
-all as many blocks tall, so two pictures compare. The game draws it by `--view-character`
+all as many blocks tall, so two pictures compare. `--layout` places each kind's four
+panels in the pictures and clips, `4x1`, `2x2` or `1x4`; without it a clip has what fits its size best. The game draws it by `--view-character`
 ([view_character.c](../../src/npcs/dbg/view_character.c)), every frame a thirtieth of a second however slow the computer.
 
 ## play: the game played from a shell

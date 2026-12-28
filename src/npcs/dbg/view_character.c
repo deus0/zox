@@ -9,6 +9,7 @@
 //    (SwingPhase, the first kind's)
 //  - --view-character-frames: frame_<n>.bmp in place of those, a clip's: idle, some steps, idle again, so it loops
 //  - --view-character-holds <a realm item>: in its hand in place of its kind's ("sword": the first whose name ends so)
+//  - --view-character-layout <across>x<down>: a kind's four panels placed so, the kinds under each other
 //  - --view-character-out <folder>, --view-character-seed <the realm's>, --view-character-builds: each kind lean,
 //    muscular, average, fat, then muscular and fat (BodyBuild)
 #define view_character_rows 12
@@ -36,6 +37,7 @@ typedef struct {
     byte builds;            // each kind's rows of builds, not one of its own
     byte clip;              // its frames wanted, not its pictures
     byte panel;             // one of view_character_panel_names alone, from 1
+    byte across;            // a kind's panels, 0 a row of them in its pictures, what makes them biggest in a clip
     byte stage;
     int frames;             // of its stage
     int shots;              // frame_<n>.bmp
@@ -156,8 +158,11 @@ static inline float view_character_room(int2 window, int count, int across) {
     return fminf(window.y / (float) (count / across), window.x / (float) across / view_character_wide);
 }
 
-// how many panels across: a row a kind in its pictures, what makes them biggest in a clip
+// how many panels across: as laid out, else a row a kind in its pictures, what makes them biggest in a clip
 static int view_character_across(const ViewCharacter* view, int2 window) {
+    if (view->across) {
+        return view->across;
+    }
     const int count = view->count * view_character_angles(view);
     if (!view->clip) {
         return view_character_panels;
@@ -364,6 +369,10 @@ static void process_launch_view_character(iter* it) {
             for (byte j = 0; j < view_character_panels; j++) {
                 view->panel = strcmp(view_character_panel_names[j], argv[2]) ? view->panel : j + 1;
             }
+        } else if (!strcmp(argv[1], "--view-character-layout")) {
+            const char* below = strchr(argv[2], 'x');
+            const int across = atoi(argv[2]), down = below ? atoi(below + 1) : 0;
+            view->across = across > 0 && across * down == view_character_panels ? across : 0;
         } else if (!strcmp(argv[1], "--view-character-frames")) {
             view->clip = 1;
         } else {
@@ -382,7 +391,8 @@ static void spawn_view_character(ecs* world) {
         [none] npcs.ViewCharacters
     );
     static const char* launch_args[] = { "--view-character", "--view-character-out", "--view-character-seed", "--view-character-builds",
-        "--view-character-panel", "--view-character-frames", "--view-character-holds" };
+        "--view-character-panel", "--view-character-frames", "--view-character-holds",
+        "--view-character-layout" };
     spawn_launch_args(world, zox_lookup(world, "npcs"), launch_args, sizeof(launch_args) / sizeof(*launch_args));
     zox_on_add(process_launch_view_character, [none] args.ArgInvoke);
     const entity e = zox_new();
