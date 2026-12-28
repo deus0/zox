@@ -78,7 +78,42 @@ void zox_tst_footsteps_check(ecs* world) {
     zox_tst_check(steps >= 2, "only [%u] footsteps walking for up to [%.0fs]", steps, zox_tst_footsteps_seconds);
 }
 
+// tst: footsteps_no_blocks, a walker on a land with no blocks (a smooth one) counts its strides, with nothing underfoot to
+//  sound: the block's size was read off the land and it crashed at the first step
+//  - a bare walker on a bare land, only footsteps_system run on it
+static entity zox_tst_smooth_walker = 0;
+
+static byte zox_tst_footsteps_no_blocks_ready(ecs* world) {
+    if (zox_tst_smooth_walker) {
+        return 1;
+    }
+    const entity realm = zox_new(), e = zox_new();
+    const BlockLinks blocks = { 0 };
+    zox_set_ptr(realm, BlockLinks, blocks);
+    zox_link(world, e, RealmLink, realm);
+    zox_link(world, e, TerrainLink, zox_new());
+    zox_setv(e, Position3D, float3_zero);
+    zox_setv(e, Bounds3D, float3_single(0.5f));
+    zox_setv(e, Velocity3D, ((float3) { 1, 0, 0 }));
+    zox_setv(e, Grounded, ground_state_grounded);
+    zox_setv(e, FootstepDistance, 0);
+    zox_add(e, Footsteps);
+    zox_tst_smooth_walker = e;
+    return 0;
+}
+
+static void zox_tst_footsteps_no_blocks_check(ecs* world) {
+    const entity e = zox_tst_smooth_walker;
+    const float stride = footstep_stride * zox_getv(e, Bounds3D).y;
+    zox_setv(e, FootstepDistance, stride);
+    zox_run(world, zox_id(footsteps_system));
+    const float left = zox_getv(e, FootstepDistance);
+    zox_tst_check(left < stride, "a stride of [%.2f] wasn't counted, [%.2f] walked", stride, left);
+}
+
 void zox_tsts_footsteps(ecs* world) {
+    zox_tst_add("footsteps_no_blocks", zox_tst_footsteps_no_blocks_ready, zox_tst_footsteps_no_blocks_check, 10);
+    zox_tst_set_setup("footsteps_no_blocks", NULL, 1);
     zox_tst_add("footsteps", zox_tst_footsteps_ready, zox_tst_footsteps_check, 120);
     zox_tst_set_setup("footsteps", NULL, 1);
 }

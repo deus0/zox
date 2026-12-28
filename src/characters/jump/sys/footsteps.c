@@ -30,10 +30,10 @@ void footsteps_system(iter* it) {
             continue;
         }
         distance->value -= stride;
-        // the block under its feet, in its realm's blocks
+        // the block under its feet, in its realm's blocks: a smooth land has none
         const entity terrain = zox_get_link(world, e, TerrainLink);
         const entity realm = zox_get_link(world, e, RealmLink);
-        if (!zox_valid(terrain) || !zox_valid(realm) || !zox_has(realm, BlockLinks)) {
+        if (!zox_valid(terrain) || !zox_has(terrain, BlockScale) || !zox_valid(realm) || !zox_has(realm, BlockLinks)) {
             continue;
         }
         const float scale = zox_getv(terrain, BlockScale);
