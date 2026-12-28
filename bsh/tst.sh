@@ -706,8 +706,10 @@ run_tst_once() {
         run_game "${partner}" "${partner_log}" > /dev/null &
         partner_pid=$!
     fi
+    local began=${SECONDS}
     run_game "${tst}" "${log}"
     local code=$?
+    ran_seconds=$(( SECONDS - began ))
     if [[ ${code} == "0" && " ${restart_tests[*]} " == *" ${tst} "* ]]; then
         cp "${log}" "${log%.log}_first.log"
         run_game "${tst}" "${log}"
@@ -762,7 +764,9 @@ run_tst_once() {
     elif [[ ${code} == "127" ]]; then
         echo "    !! killed, software mode opened /dev/mali"
     elif [[ ${code} == "124" || ${code} == "137" ]]; then
-        echo "    !! killed after ${timeout_seconds}s (hung, or never reached its own timeout)"
+        # sooner than its limit it wasn't this script: the system, out of memory most likely (its last readings say)
+        echo "    !! killed after ${ran_seconds}s, its limit ${timeout_seconds}s or more (hung, or the system's kill if sooner), its log $(stat -c %s "${log}") bytes"
+        tail -n 4 "${log%.log}.mem" | sed 's/^/    /'
     fi
     if [[ ${code} != "0" ]]; then
         # keep failed logs, the next run overwrites ${log}
@@ -1042,7 +1046,7 @@ failure_reason() {
     if [[ -z "${line}" ]]; then
         case "${code}" in
             # what it last said it waited for (the heartbeat, every few seconds), else nothing tells what hung
-            124|137) line="killed after ${timeout_seconds}s, hung"
+            124|137) line="killed after ${ran_seconds}s, hung"
                 local waiting
                 waiting=$(grep -a "\[tst\] still waiting" "${log}" 2> /dev/null | tail -n 1 | sed -E 's/.*still waiting \[[0-9]+s\] for: //; s/ \(gpu buffers.*//')
                 [[ -n "${waiting}" ]] && line="${line}, waiting for: ${waiting}" ;;
