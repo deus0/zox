@@ -25,9 +25,10 @@ play_graybox() { say "hold w"; sleep 1.5; turn -2 40; sleep 1.2; say "key space"
 play_cube() { sleep 5; }
 play_button() { for _ in 1 2 3 4 5; do say "click 192 146"; sleep 0.8; done; }
 play_voxels() { say "down right"; sleep 0.3; say "hold w"; sleep 1.5; turn 3 60; sleep 2; say "let w" "up right"; }
+play_menu() { sleep 1; say "mouse 194 73"; sleep 1; say "click 194 73"; sleep 2; say "mouse 194 147"; sleep 1; say "click 194 147"; sleep 9; }
 
 names=("$@")
-(( $# )) || names=(platformer topdown thirdperson firstperson firstperson_smooth graybox cube button voxels)
+(( $# )) || names=(platformer topdown thirdperson firstperson firstperson_smooth graybox cube button voxels menu)
 export SDL_AUDIODRIVER=dummy
 mkdir -p img/samples
 for name in "${names[@]}"; do

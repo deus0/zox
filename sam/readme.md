@@ -16,6 +16,7 @@ bottom, with what it shows at its end. In reading order:
 | [firstperson](firstperson/_.c) | a land of blocks walked in first person |
 | [firstperson_smooth](firstperson_smooth/_.c) | the smooth land walked in first person |
 | [graybox](graybox/_.c) | a level of plain boxes with no terrain: walls, a ramp, a step, crates |
+| [menu](menu/_.c) | a whole game: a start screen, a main menu with options and saves, a land behind New Game |
 | [text](text/_.c) | a game told and played in text, on a screen or in a terminal |
 
 What they look like:
@@ -27,6 +28,8 @@ What they look like:
 | [firstperson](firstperson/_.c) | [firstperson_smooth](firstperson_smooth/_.c) | [graybox](graybox/_.c) |
 | [<img src="../img/samples/cube.gif" width="270" alt="cube">](cube/_.c) | [<img src="../img/samples/button.gif" width="270" alt="button">](button/_.c) | [<img src="../img/samples/voxels.gif" width="270" alt="voxels">](voxels/_.c) |
 | [cube](cube/_.c) | [button](button/_.c) | [voxels](voxels/_.c) |
+| [<img src="../img/samples/menu.gif" width="270" alt="menu">](menu/_.c) | | |
+| [menu](menu/_.c) | | |
 
 ## Run one
 
