@@ -50,7 +50,7 @@ How to remake one:
 - [ ] `home_ground`
 
 ## A whole game begun
-- [ ] `gpu_restore_game`: a built chunk, a skeleton and particles in a void, let go of and made again on both backends
+- [ ] `gpu_restore_game` (remade 2026-12-29 with a built chunk and particles): a skeleton drawn in a void added to it, its bone mesh let go of and made again (src/rendering/rendering3/fun/gpu.c): a bare skinned body fixture is wanted
 - [ ] `coop_continue`, `coop_gamepad_reconnect`: two players in a void, a save each
 - [ ] `network_join_game`: the join and the seed it brings, no land to load
 

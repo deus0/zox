@@ -6,6 +6,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 ## 2026-12-29
 - 2026-12-29 [ui] closing a tab could lay its canvas out forever, the memory gone in a minute: the layout picked the next tab and asked for
   itself again; it only picks now (tst window_tabs, with `--module ui`)
+- 2026-12-29 [tests] gpu_restore_game runs on bricks in the void and particles, both backends: the live gpu objects, the meshes drawing again and the picture back; its skeleton part waits for a bare skeleton fixture (doc/todo/engine_tests.md, tst gpu_restore_game)
 - 2026-12-29 [tests] terrain_render runs on the bricks of mesh_fade in an air chunk in the void (their fixture is terrains tst bricks_view.c): a built chunk mesh is drawn; the uv check never ran on the gpu chunk path and is dropped (tst terrain_render)
 - 2026-12-29 [tests] spawn_particles is particle_emit_fade in the particles module: a bare emitter, the real emit and fade systems, one particle followed as its alpha falls; the spawn arrow's gif and screenshot are dropped with the whole game (tst particle_emit_fade)
 - 2026-12-29 [tests] auto_jump runs on land built by hand: a character walking into a metre high step jumps onto it, the step bigger than a body climbs by itself (tst auto_jump)

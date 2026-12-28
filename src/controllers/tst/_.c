@@ -465,7 +465,6 @@ void zox_tst_screenshot_check(ecs* world) {
 #include "third_person_inputs.c"
 #include "player_camera.c"
 #include "move_feel.c"
-#include "gpu_restore_game.c"
 #include "coop_skybox.c"
 #include "view_bone.c"
 #include "pipeline_syncs.c"
@@ -485,9 +484,6 @@ void zox_tsts_controllers(ecs* world) {
     zox_tst_set_full("action_shortcuts");
     zox_tsts_input_bindings(world);
     zox_tsts_coop_skybox(world);
-    zox_tst_add("gpu_restore_game", zox_tst_gpu_restore_game_ready, zox_tst_gpu_restore_game_check, 120);
-    zox_tst_set_setup("gpu_restore_game", zox_tst_level_setup, 0);
-    zox_tst_set_manual("gpu_restore_game");    // till it's remade, doc/todo/engine_tests.md
 #ifdef zox_android
 #endif
     zox_tst_add("pipeline_syncs", zox_tst_pipeline_syncs_ready, zox_tst_pipeline_syncs_check, 10);
@@ -622,7 +618,7 @@ void zox_tsts_controllers(ecs* world) {
     zox_tst_set_setup("player_camera", zox_tst_void_setup, 1);
     static const char* app_tests[] = {
         "action_wheel", "auto_jump", "coop_continue", "coop_gamepad_reconnect", "coop_join_continue", "coop_skybox",
-        "crouch", "free_roam_pose", "gamepad_reconnect_keyboard", "gpu_restore_game", "move_feel",
+        "crouch", "free_roam_pose", "gamepad_reconnect_keyboard", "move_feel",
         "move_feel_10fps", "music_crossfade_game", "pipeline_syncs", "player_camera", "player_spawn", "screenshot",
         "third_person_moves", "tooltip_flick",
     };

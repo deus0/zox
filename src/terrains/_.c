@@ -27,5 +27,6 @@ void import_terrains(ecs* world) {
 #ifdef zox_tests
     zox_tsts_terrain_render(world);
     zox_tsts_mesh_fade(world);
+    zox_tsts_gpu_restore_game(world);
 #endif
 }

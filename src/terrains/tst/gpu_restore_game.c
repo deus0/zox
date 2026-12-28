@@ -1,4 +1,5 @@
-// tst: gpu_restore_game, a gpu dispose and restore in a game (chunks, lod meshes, characters' skeletons, particles)
+// tst: gpu_restore_game, a gpu dispose and restore with a built chunk and particles (bricks in an air chunk in the void, bricks_view.c)
+//  - the meshes of a chunk (its gpu meshes made from its grid) and of particles; a skeleton's is not here (no bare drawn skeleton, doc/todo/engine_tests.md)
 //  - live gpu objects (zox_tst_gr_live): none after a dispose, as many as before after a restore in the same frame
 //  - while disposed (android's lost context, no gpu to make things on) nothing makes a gpu object
 //  - restored, no new opengl errors over the next frames (ones from before are left to their own bug)
@@ -15,7 +16,11 @@
 //  - the hud hidden for the terrain comparison (nohud; its gpu objects are still counted): toasts and auto-hiding bars
 //    changed the picture with game time stopped (updating_time, a restore starts it again), not because of the restore
 #define zox_tst_grg_stage_frames 10
-static inline int zox_tst_terrain_busy(ecs* world, entity terrain);
+#define zox_tst_grg_particles_count 12
+entity zox_tst_grg_chunk = 0;
+int zox_tst_grg_room = 0;
+byte zox_tst_grg_pre = 0;        // the picture before asked for
+uint zox_tst_grg_passes = 0, zox_tst_grg_ui_passes = 0;     // the camera's and the ui's as it settled
 int zox_tst_grg_stage = 0, zox_tst_grg_frames = 0, zox_tst_grg_settled = 0;
 int zox_tst_grg_before[zox_tst_gr_kinds], zox_tst_grg_disposed[zox_tst_gr_kinds], zox_tst_grg_restored[zox_tst_gr_kinds];
 int zox_tst_grg_made[zox_tst_gr_kinds];     // the most made while disposed, over its frames
@@ -69,51 +74,55 @@ int zox_tst_grg_undrawn_count(ecs* world) {
     return count;
 }
 
-// things alive for a while (DestroyInTime running: particles, effects), which come and go between the two shots
-int zox_tst_grg_particles(ecs* world) {
-    int count = 0;
-    zox_each_begin(DestroyInTime);
-        zox_each_o(DestroyInTime, life);
-        count += life->value > 0;
-    zox_each_end();
-    return count;
-}
-
 byte zox_tst_gpu_restore_game_ready(ecs* world) {
     zox_tst_progress(zox_tst_grg_stage * 1000 + zox_tst_grg_frames);
     if (zox_tst_grg_stage == 0) {
         zox_tst_grg_frames++;
-        nohud = 1;
-        const int busy = zox_valid(local_terrain) ? zox_tst_terrain_busy(world, local_terrain) : 0;
-        if (!zox_tst_player_spawn_ready(world)) {
+        if (!zox_tst_grg_chunk) {
+            zox_tst_waiting = "the bricks and their chunk";
+            zox_tst_grg_chunk = zox_tst_bricks_view_make(world);
+            if (zox_tst_grg_chunk) {
+                // a few particles still in front of the bricks: long lives, no gravity, so the pictures hold the same
+                for (int i = 0; i < zox_tst_grg_particles_count; i++) {
+                    const entity p = spawn_particle3(world, zox_tst_air_position(world, zox_tst_grg_chunk,
+                        (float3) { 4.0f + i * 0.5f, 5.0f + (i % 3), 12.0f }), float3_zero, color_white);
+                    zox_setv(p, Gravity3D, float3_zero);
+                    zox_setv(p, DestroyInTime, 100000);
+                }
+            }
             return 0;
         }
-        // the play begin's vignette and blur eased in (2.5s): the picture is the same before and after
-        const entity camera = zox_get_link(world, dbg_player, CameraLink);
-        const byte eased = !zox_valid(camera) || !zox_has(camera, CameraVignette) ||
-            (fabsf(zox_getv(camera, CameraVignette) - game_vignette) < 0.001f &&
-            fabsf(zox_getv(camera, CameraBlur) - game_blur) < 0.001f);
-        zox_tst_grg_settled = busy || !eased ? 0 : zox_tst_grg_settled + 1;
-        zox_tst_waiting = "the terrain and game to settle, the camera's vignette and blur eased in";
+        // the chunk's own mesh there and drawn (the menu's draw before it), nothing fading in
+        int fading = 0;
+        zox_each_begin(MeshRenderCount);
+            zox_each_o(MeshRenderCount, drawn);
+            fading += drawn->value && zox_has(e, MeshFading);
+        zox_each_end();
+        zox_tst_grg_settled = zox_tst_room_settled(world, zox_tst_grg_chunk, &zox_tst_grg_room) &&
+            zox_tst_gviews_mesh_ready(world, zox_tst_grg_chunk) && !fading ? zox_tst_grg_settled + 1 : 0;
+        zox_tst_waiting = "the chunk drawn and settled";
         zox_tst_grg_errors_before |= zox_gpu_error_bits();
-        if (zox_tst_grg_settled < 3) {
+        // the pictures are compared: the one before isn't of the screen as it comes up from black, nor of an update that drew none
+        const byte fades = zox_tst_screen_fading(world);
+        if (zox_tst_grg_settled < 3 || fades) {
+            zox_tst_waiting = fades ? "the screen fader to fade out" : zox_tst_waiting;
+            zox_tst_grg_passes = zox_tst_camera_render_passes;
+            zox_tst_grg_ui_passes = zox_tst_ui_render_passes;
             return 0;
         }
-        // its effects gone first (a burst of particles in shot a, gone by b, was the picture changing)
-        zox_tst_waiting = "the game to settle, no effects (DestroyInTime) alive";
-        if (!zox_tst_grg_shot && zox_tst_grg_particles(world)) {
+        if (zox_tst_camera_render_passes < zox_tst_grg_passes + 2 || zox_tst_ui_render_passes < zox_tst_grg_ui_passes + 2) {
+            zox_tst_waiting = "the settled view drawn";
             return 0;
         }
-        if (!zox_tst_grg_shot) {
-            updating_time = 0;
+        if (!zox_tst_grg_pre) {
             zox_tst_gr_screenshot("gpu_restore_game_a.bmp");
-            zox_tst_grg_shot = 1;
+            zox_tst_grg_pre = 1;
         }
         if (zox_screenshot_request[0]) {
             zox_tst_waiting = "the screenshot before";
             return 0;
         }
-        zox_tst_grg_shot = 0;
+        updating_time = 0;
         // in one frame: nothing else makes or lets go of anything between
         zox_tst_gr_live(zox_tst_grg_before);
         zox_tst_grg_drawn = create_entity_array_d(initial_dynamic_array_size);
@@ -205,4 +214,13 @@ void zox_tst_gpu_restore_game_check(ecs* world) {
     // ones it had before are another bug (doc/todo/bugs.md), not the restore's
     zox_tst_check(!(zox_tst_grg_errors & ~zox_tst_grg_errors_before), "opengl errors after restoring, bits [%x] (%x before), bit n is code 0x500 + n",
         zox_tst_grg_errors, zox_tst_grg_errors_before);
+}
+
+void zox_tsts_gpu_restore_game(ecs* world) {
+    (void) world;
+    zox_tst_add("gpu_restore_game", zox_tst_gpu_restore_game_ready, zox_tst_gpu_restore_game_check, 60);
+    zox_tst_set_args("gpu_restore_game", "--window 128x128");
+    zox_tst_set_setup("gpu_restore_game", zox_tst_bricks_view_setup, 1);
+    zox_tst_set_full("gpu_restore_game");
+    zox_tst_set_vulkan("gpu_restore_game");     // the dispose and restore of the gpu's resources differ per backend
 }

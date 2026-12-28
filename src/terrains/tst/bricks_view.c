@@ -6,7 +6,7 @@ void zox_tst_bricks_view_setup() {
 }
 
 // once the air chunk is there: the bricks and the camera, its chunk, 0 until then
-static entity zox_tst_bricks_view_make(ecs* world) {
+entity zox_tst_bricks_view_make(ecs* world) {
     const entity chunk = zox_tst_air_chunk(world);
     if (!chunk) {
         return 0;

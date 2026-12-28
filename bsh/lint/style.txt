@@ -443,7 +443,7 @@ waits src/characters/tst/swim.c 1
 waits src/controllers/tst/auto_jump.c 1
 waits src/controllers/tst/free_roam_pose.c 2
 waits src/controllers/tst/gamepad_reconnect.c 3
-waits src/controllers/tst/gpu_restore_game.c 1
+waits src/terrains/tst/gpu_restore_game.c 1
 waits src/controllers/tst/jump_tap.c 1
 waits src/controllers/tst/physics_turn.c 1
 waits src/controllers/tst/player_camera.c 3
