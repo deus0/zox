@@ -75,7 +75,6 @@ What the audit found that needs a yes: [ui_audit.md](../plans/ui_audit.md) (2026
 - Hierarchy rows indented instead of prefixed with "-"
 - Edit mode: no main menu, canvas lines showing the edges (blue)
 - Much higher text contrast: black and white
-- Click a TextureData label to open a texture window, MeshIndicies or MeshVertices to open a mesh window
 - A smaller game viewport with the editor's buttons as docked icons round it, like gizmos
 - A statistics overlay: counts of many things
 - From the old editor notes:

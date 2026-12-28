@@ -43,7 +43,8 @@ Code: `src/editor/viewers`. Test: `scene_view`.
 ## Viewers
 
 With something to show, an inspected entity has a yellow row for it at the top of the inspector. It opens as a tab beside the
-game's, a window as the others: tear it off, stack it, dock it.
+game's, a window as the others: tear it off, stack it, dock it. A click on the component's own row (`TextureData`, `MeshVertices`,
+`MeshIndicies`, `Model`, `SoundData`) does the same. One that's open already comes to the front.
 
 **open texture**: its pixels, fitted, with its size in the title. See through ones show the checkerboard.
 
@@ -59,7 +60,7 @@ game's, a window as the others: tear it off, stack it, dock it.
 **open sound**: its wave, its length in the title. The header's buttons play it, pause it and stop it, a line on the wave shows
 where it is. It plays a copy, the sound itself isn't triggered.
 
-Code: `src/editor/viewers`, each kind a line of the list in `eve/open.c`. Tests: `texture_view`, `model_view`, `sound_view`.
+Code: `src/editor/viewers`, each kind a line of the list in `eve/open.c`. Tests: `texture_view`, `model_view`, `sound_view`, `viewer_open`.
 
 ## Visual tests
 

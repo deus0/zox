@@ -70,7 +70,7 @@ static byte zox_tst_sound_view_ready(ecs* world) {
         }
         case 1: {
             zox_tst_waiting = "the inspector's row to open it";
-            const entity row = zox_tst_viewer_row(world, canvas, zox_id(SoundData));
+            const entity row = zox_tst_viewer_row(world, canvas, zox_id(SoundData), 0);
             if (!row || zox_getv(get_canvas_inspector(world, canvas), LocalScale1) != 1) {
                 return 0;
             }

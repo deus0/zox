@@ -40,13 +40,14 @@ static void zox_tst_viewer_game(ecs* world, float3 position) {
     zox_setv(main_cameras[0], Rotation3D, quaternion_identity);
 }
 
-// the inspector's row that opens a viewer of a component, 0 till it's there
-static entity zox_tst_viewer_row(ecs* world, entity canvas, entity component) {
+// the inspector's row that opens a viewer of a component, or the component's own, 0 till it's there
+static entity zox_tst_viewer_row(ecs* world, entity canvas, entity component, byte own) {
     const entity list = get_editor_window_list(world, get_canvas_inspector(world, canvas));
     entity_array_d* rows = list ? zox_children_collect(world, list, zox_id(ComponentTarget)) : NULL;
     entity found = 0;
     for (size_t i = 0; rows && i < rows->size && !found; i++) {
-        found = zox_getv(rows->data[i], ComponentTarget) == component ? rows->data[i] : 0;
+        const entity row = rows->data[i];
+        found = zox_getv(row, ComponentTarget) == component && zox_has(row, ComponentType) == own ? row : 0;
     }
     if (rows) {
         dispose_entity_array_d(rows);
@@ -58,6 +59,7 @@ static entity zox_tst_viewer_row(ecs* world, entity canvas, entity component) {
 #include "texture.c"
 #include "model.c"
 #include "sound.c"
+#include "open.c"
 
 static void zox_tst_add_viewer(const char* name, byte (*ready)(ecs* world)) {
     zox_tst_add(name, ready, zox_tst_ui_fixture_check, 30);
@@ -72,4 +74,5 @@ static void zox_tsts_viewers(void) {
     zox_tst_add_viewer("texture_view", zox_tst_texture_view_ready);
     zox_tst_add_viewer("model_view", zox_tst_model_view_ready);
     zox_tst_add_viewer("sound_view", zox_tst_sound_view_ready);
+    zox_tst_add_viewer("viewer_open", zox_tst_viewer_open_ready);
 }

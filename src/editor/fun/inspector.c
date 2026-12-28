@@ -1,5 +1,6 @@
 extern entity spawn_inspector(ecs*, entity, entity, entity);
 extern int spawn_viewer_rows(ecs*, entity, byte, entity, int);     // viewers/eve/open.c
+extern byte open_viewer(ecs*, entity, entity, entity);
 
 // the canvas's inspector window, 0 if it's closed
 entity get_canvas_inspector(

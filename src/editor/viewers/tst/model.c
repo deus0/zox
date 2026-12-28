@@ -77,11 +77,11 @@ static byte zox_tst_model_view_ready(ecs* world) {
             break;
         case 1:
             zox_tst_waiting = "the mesh uploaded, and the inspector's row to open it";
-            if (!zox_getv(t->source, MeshRenderCount) || !zox_tst_viewer_row(world, canvas, zox_id(MeshVertices)) ||
+            if (!zox_getv(t->source, MeshRenderCount) || !zox_tst_viewer_row(world, canvas, zox_id(MeshVertices), 0) ||
                 zox_getv(get_canvas_inspector(world, canvas), LocalScale1) != 1) {
                 return 0;
             }
-            zox_tst_click(world, dbg_player, zox_tst_viewer_row(world, canvas, zox_id(MeshVertices)));
+            zox_tst_click(world, dbg_player, zox_tst_viewer_row(world, canvas, zox_id(MeshVertices), 0));
             break;
         case 2: {
             zox_tst_waiting = "it fitted in its picture";

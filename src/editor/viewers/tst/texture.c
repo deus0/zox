@@ -64,7 +64,7 @@ static byte zox_tst_texture_view_ready(ecs* world) {
         }
         case 1: {
             zox_tst_waiting = "the inspector's row to open it";
-            const entity row = zox_tst_viewer_row(world, canvas, zox_id(TextureData));
+            const entity row = zox_tst_viewer_row(world, canvas, zox_id(TextureData), 0);
             if (!row) {
                 return 0;
             }

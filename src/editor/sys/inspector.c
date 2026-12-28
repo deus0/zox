@@ -131,6 +131,9 @@ void button_event_clicked_inspector(ecs *world, ClickEventData event) {
     const byte type = zox_getv(clicked, ComponentType);
     const entity target = zox_getv(clicked, Target);
     const entity component = zox_getv(clicked, ComponentTarget);
+    if (open_viewer(world, zox_get_parent_by_id(world, clicked, zox_id(Canvas)), target, component)) {
+        return;
+    }
     // an entity component (a link) inspects the entity it points at
     if (type != zox_type_entity || !zox_valid(component)) {
         return;
