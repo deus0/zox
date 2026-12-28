@@ -61,8 +61,9 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
         mountains are common), then each eye's own depth pyramid (xr draws each eye in its own pass)
 ## 0.3 Asked for 2026-12-29
 1. [ ] [neurals] back to ecs: small neurons, an entity each, beside cluster neurons, one entity of many worked through in a batch, so there
-      is both ecs control and batch processing (doc/design/neurals.md, being written). Systems, one short job each. Its learning checked
-      against the old code's numbers, its speed in doc/stats/neurals.md (in work)
+      is both ecs control and batch processing (doc/design/neurals.md). Every neuron runs every frame on its sources' last signals
+      (decided 2026-12-29: responsive and fluid first, learning may be worse and is polished after). Its reaction, learning and speed in
+      doc/stats/neurals.md (in work)
 2. [ ] [neurals] brains moving npcs: a proposal first (doc/plans/neurals.md), its design agreed before any of it is built
 3. [ ] [particles] a system's particles spawned as one batch after its iterator, emitters and streams alike, with a sample of batch and of
       single spawns and the pattern in the spawning doc (in work)
@@ -85,6 +86,8 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - the ones worth it work it out on the workers and tag what's to be made, an observer of the tag spawns it after. Many can
         spawn by an observer and need no system on the main thread at all: those are listed too, whatever they cost
 10. [ ] [towns] shops: dyes, a merchant, the shop's house, then buying (in work, [next.md](next.md)), then smithy, farmhouse and guard tower
+      - merchants wear a monocle, in a face slot of its own for glasses and monocles (in work)
+      - a well fed body is round, its belly swells out of the chest and hips: it reads as a cube stuck on now (in work)
 ## 0.4 Play test 2026-12-29
 1. [ ] [saves] leaving a game says "Your character could not be saved", the main menu is up, and the game's terrain loads back in behind it.
       Reported before and still there. Two parts: why the save fails (its log line first), and a leave that failed has to end in one state,
