@@ -3,7 +3,7 @@ void walk_state_system(iter* it) {
     zox_sys_on_begin();
     byte dbg_log = 0;
     // NOTE: Hysteresis, so speeds near the cutoff don't flicker between idle and walking
-    const float speed_start = 0.4f;
+    const float speed_start = 0.25f;
     const float speed_stop = 0.15f;
     zox_sys_world();
     zox_sys_begin();

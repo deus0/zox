@@ -1,6 +1,7 @@
 // an npc says how it moves, as a player's input does: the move (characters3/sys/move.c) walks and turns it by that, as fast
 //  as its speed stat makes it
-//  - MoveDirection: to its target, level, shorter over the last metre, till it's MoveToBuffer from it. A Stroll shortens it
+//  - MoveDirection: to its target, level, shorter over the last metre, till it's MoveToBuffer from it. A Stroll shortens it,
+//    but not in a hurry (running, a fight)
 //  - FaceDirection: the way it goes; in a fight its threat (RaycastAim), it backs off facing it
 //  - Running: to flee, and at its threat: it backs off at a walk. Whoever leads a follower says (pals/sys/follow.c)
 //  - a step in its way it hops up (no pathing yet, it got stuck in dips, tst npc_leash)
@@ -33,7 +34,8 @@ void npc_move_system(iter* it) {
             zox_set_tag(e, Running, runs);
         }
         const float length = clampf(distance - buffer->value, 0, 1);
-        move->value = float3_scale(way, length * (zox_has(e, Stroll) ? zox_getv(e, Stroll) : 1));
+        const byte strolls = zox_has(e, Stroll) && !runs && !attacks && !zox_has(e, Running);
+        move->value = float3_scale(way, length * (strolls ? zox_getv(e, Stroll) : 1));
         if (length && get_character_can_jump(world, e) && step_ahead(world, e, way)) {
             zox_add(e, TriggerJump);
         }

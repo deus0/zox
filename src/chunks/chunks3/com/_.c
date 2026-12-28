@@ -48,6 +48,7 @@ zoxc_entitiesw(CombineList);
 zoxc_arrayd(CombinePositions, byte3);
 zoxc_arrayd(CombineDepths, byte);   // depth to sample each CombineList vox at
 zoxc_arrayd(CombineHeights, byte);  // each CombineList vox's height placed (its rows repeated or skipped), 0 its own
+zoxc_float(CombineShade);              // its parts' colours times this as they're combined (a darker skin), not its gear's (combine_worn)
 // a colored model's material id a palette entry (ColorRGBs' index), as MagicaVoxel's: zox_block_material_* (solid,
 //  liquid: see through); only on a model with more than solid (none: all solid, vox_material_table)
 zoxc_arrayd(MaterialIDs, byte);
@@ -121,6 +122,7 @@ void zox_components_chunks3(ecs* world) {
     zoxd_arrayd(CombinePositions);
     zoxd_arrayd(CombineDepths);
     zoxd_arrayd(CombineHeights);
+    zoxd_float(CombineShade);
     zoxd_arrayd(MaterialIDs);
     zoxd_arrayd(BlockDatas);
     zoxd_octree(ActiveOctree);

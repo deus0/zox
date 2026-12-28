@@ -36,9 +36,9 @@ A hand's `HeldSlot` tagged `SlotOnBack` is its hand's child, but its item is pla
 
 ## Builds
 
-A body's `BodyBuild` (muscle x, fat y, 0 to 1) is set once by `character_body_spawn_system` from its `Seed`, in its kind's
+A body's `BodyBuild` (muscle x, fat y, hunch z, 0 to 1) is set once by `character_body_spawn_system` from its `Seed`, in its kind's
 `BodyBuildRange` (the game's data) or any build, and is `Saved`. A realm's chest, hips and limbs have one model per build
-in their model group (`part_builds_spawn`, fun/build.c; the game's 5: average first, lean, muscular, fat, both): one
+in their model group (`part_builds_spawn`, fun/build.c; the game's 6: average first, lean, muscular, fat, both, hunched): one
 graph per part, its lobes create shape nodes placed and sized by graph variables (`at0`, `lobe0` on), each model's run
 setting its own from the part's shape (`limb_lobes`, `hips_lobes`, `chest_lobes`, with the part's weight: how much muscle
 and fat show on it). A part's blueprint is `body_build_reach` (1.4) times its average width; its lobes start at 0 across,
@@ -55,6 +55,15 @@ at a time, only the unset read each layer (doc/features/skeletons.md): so a garm
 Res 4 cloth is a voxel thick, a side and a sleeve can be one wall: posed models (arms out) for those. Tests: `body_builds` (a limb's builds, clearly thinner to broader,
 the nearest picked), `town_guards` (a guard's build), `view_character villager
 --builds` (a tool, [tools.md](../engine/tools.md): one across builds).
+
+A kind's look is data on it, kept by its npcs: `BodyHunch` (its build's z: a hump on its chest's model, and its skeleton's
+`SpineStoop`, [bones.md](bones.md)), `SkinShade` (its parts' colours times it, its gear's their own: chunks3's `CombineShade`)
+and `WearLinks` (the realm items it always wears or holds, `equip_worn_items` in equipment/sys/character.c).
+`LeansOnHeld` is a kind that leans on what its right hand's held slot has ([actions.md](actions.md)), `WalkStride` its steps' length,
+of an ordinary one's. A hood (ins/hood.c) turns with the head inside the cowl of a `cloth_draped` shirt, which stands off the chest
+so a head held up from a stoop bares no neck.
+Clothes by marks in ins/clothes.c: `cloth_draped` is a cloth over one shoulder, its shorts a `Skirt` (both legs in one,
+`combine_skirt`; where an arm hangs against it the cloth is laid further in, `combine_skirt_give`). Tests: `kind_wears`, `body_builds` (the hump), `town_elder` (all of it worn).
 
 ## Parts UI
 

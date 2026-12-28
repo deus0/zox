@@ -43,3 +43,6 @@ Each body part carries the gear slots that fit it:
   from each hand hang there one over the other. Its skill draws it, another puts it back
 - which hand's weapon is used is its skill's: a sword's uses the one in either hand, the right first (2026-12-28)
 - the backpack slot takes backpacks only, so a backpack and a weapon are both worn on the back (2026-12-28)
+- some lean as they stand and walk, an elder for one: that's their kind's. What on is whatever their right hand's held slot has, a
+  cane by its handle or a sword point down, its foot on the ground ahead and to the side (2026-12-28). With nothing there they
+  walk without. Its skill used, a sword is a sword again

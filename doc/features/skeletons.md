@@ -21,6 +21,7 @@ Also [character.md](../modules/characters.md), [body_equips.md](body_equips.md).
 - `BoneNode` (chunks3/com/bones.c) is written by `combine_vox_system`: a visible voxel's CombineList entry + 1; clothes
   (`CombineOver`) keep the part under them, or flood to the closest part through cloth and hollow cells inside their
   `MaskOctree` (else their own entry). Empty fitting cells are not written to the final `BoneNode`.
+  A `combine_skirt` piece between two legs goes to the part holding both (the hips), so it stays closed; shorts part there.
   Parts sets `PartIndex` on each slot as it's placed; `spawn_part_bones` maps it to the slot's bone in `CombineBones`
   (clothes: their parent's bone).
 - Weights (`generate_weights_parts`, bones/sys/generate.c): no change to the mesh builder. A face's voxel is found

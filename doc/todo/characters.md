@@ -7,6 +7,7 @@ Characters, bodies, physics, combat: features to do, by module. The near queue i
   (src/pals/fun/icon.c, ui/portrait.c), so any character has one and pals just use it
 - Npcs in towns wear random hats (a third none), hats generated per realm with node graphs
 - More variation in town humanoids; female humanoids
+- Age as part of how everyone is generated: hunch, skin and pace by their years (2026-12-28, an elder's kind sets its own now)
 - Shirts and shorts look too samey: an art pass, more distinct silhouettes, trims and patterns, adding blueprint
   model nodes if the current boxes, bevels and paint can't make them
 - Patrol paths and routines for npcs (by the time of day)

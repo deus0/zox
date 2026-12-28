@@ -32,7 +32,7 @@ typedef struct {
     byte3* size;
     byte* max_depth;
     float arm;                  // its upper arms' and forearms' heights by it (its wearer's arm, body_arm_scale)
-    float2 build;               // its parts' models nearest it (its character's BodyBuild, fun/build.c), x below 0 none
+    float3 build;               // its parts' models nearest it (its character's BodyBuild, fun/build.c), x below 0 none
     int back;                   // how deep what's on its back is by now: the next goes over it
 } body_build;
 
@@ -224,7 +224,8 @@ void build_body_parts(ecs *world, entity slot, body_build* b, byte dbg_log) {
     }
     int3 grid_position = int3_sub(part_position, grid_low);
     if (!body_build_add(world, b, slot, vox, part_depth, (anchor == body_anchor_over ? combine_over : 0) |
-        (flipped ? combine_flipped : 0) | fitted, &grid_position, grid_size)) {
+        (flipped ? combine_flipped : 0) | (zox_has(slot, EquipSlot) ? combine_worn : 0) |
+        (zox_has(part, Skirt) ? combine_skirt : 0) | fitted, &grid_position, grid_size)) {
         return;
     }
     part_position = int3_add(grid_position, grid_low);   // shifted to fit with the rest
@@ -351,6 +352,13 @@ static void body_build_run(ecs* world, body_build* b, entity chest_slot, byte db
     build_body_parts(world, chest_slot, b, dbg_log);
 }
 
+// its parts' colours by its kind's (SkinShade), its gear's their own
+static void body_shade_set(ecs* world, entity vox, entity character) {
+    if (zox_has(character, SkinShade)) {
+        zox_set(vox, CombineShade, { zox_getv(character, SkinShade) });
+    }
+}
+
 void body_combine_system(iter* it) {
     zox_sys_on_begin();
     byte dbg_log = 0;
@@ -391,7 +399,7 @@ void body_combine_system(iter* it) {
         entity_array_d* slots_used = create_entity_array_d(1);
         body_build build = { zox_getm(vox, CombineList), zox_getm(vox, CombinePositions), zox_getm(vox, CombineDepths),
             zox_getm(vox, CombineHeights), zox_getm(vox, CombineOver), slots_used, &body_size->value, &max_depth, 1,
-            zox_has(e, BodyBuild) ? zox_getv(e, BodyBuild) : (float2) { -1, -1 } };
+            zox_has(e, BodyBuild) ? zox_getv(e, BodyBuild) : (float3) { -1, -1, 0 } };
         body_build_run(world, &build, chest_slot, dbg_log);
         const float fit = body_parts_fit_scale(world, build.positions, build.heights, slots_used,
             zox_has(e, HeightFloat) ? zox_getv(e, HeightFloat) : body_height_metres);
@@ -413,6 +421,7 @@ void body_combine_system(iter* it) {
         body_dirty->value = zox_generate_body_bones;
         zox_setm(vox, NodeDepth, max_depth);
         zox_setm(vox, BlockScale, block_scale->value);
+        body_shade_set(world, vox, e);
         zox_add(vox, CombineVox);
         // NOTE: Render at the depth for our chunks distance, like chunk_entities_lod_system
         zox_setv(e, MaxRenderDepth, max_depth);

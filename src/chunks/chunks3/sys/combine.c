@@ -9,6 +9,7 @@ typedef struct {
     byte* entries;                  // each open cell's clothes entry + 1 (its part grown once all are placed), 0 none
     int3 size;
     const CombineParents* parents;
+    const CombineOver* over;        // each entry's flags
     const MaskOctree* masks[256];   // each clothes entry's volume (its cloth and hollow inside), placed at origin, depth
     int3 origins[256];
     int3 sizes[256];                // its own size and its size placed (clothes stretched across: combine_over_size)
@@ -112,6 +113,19 @@ static inline byte combine_part_touches(const combine_parts* parts, int3 p, byte
         }
     }
     return 0;
+}
+
+// the part that holds both a part and each it touches there but isn't joined to (the hips, two legs), 0 none
+static inline byte combine_part_shared(const combine_parts* parts, int3 p, byte part) {
+    const byte shared = parts->parents->value[part - 1];
+    for (byte d = 0; d < 6; d++) {
+        const byte other = combine_parts_get(parts, int3_add(p, get_direction_int3(d)));
+        if (other && other != combine_part_unset && !combine_parts_joined(parts->parents, part, other) &&
+            parts->parents->value[other - 1] != shared) {
+            return 0;
+        }
+    }
+    return shared;
 }
 
 // a clothes entry's volume walked into its open cells' sides: each closed node inside (or one at its depth) a block,
@@ -264,6 +278,35 @@ static inline byte* combine_covers(const CombineParents* parents, int entries) {
     return covers;
 }
 
+// a skirt's cell left out by an arm hanging against it: its cloth further in instead, the first cell clear of the arm,
+//  over the hip or in the air inside, so no hole shows where the arm was
+#define skirt_give_max 4
+static void combine_skirt_give(combine_parts* parts, byte* voxels, int length, int3 position, byte part, byte value) {
+    for (byte d = 0; d < 6; d++) {
+        const byte other = combine_parts_get(parts, int3_add(position, get_direction_int3(d)));
+        if (!other || other == combine_part_unset || combine_parts_joined(parts->parents, part, other)) {
+            continue;
+        }
+        int3 in = position;
+        for (byte step = 0; step < skirt_give_max; step++) {
+            in = int3_sub(in, get_direction_int3(d));
+            if (in.x < 0 || in.y < 0 || in.z < 0 || in.x >= parts->size.x || in.y >= parts->size.y || in.z >= parts->size.z) {
+                break;
+            }
+            // (clear of all but what its part, or the one holding that, is joined to: a leg's by the waist)
+            const byte holder = parts->parents->value[part - 1];
+            if (combine_part_touches(parts, in, part) && (!holder || combine_part_touches(parts, in, holder))) {
+                continue;
+            }
+            voxels[((size_t) in.x * length + in.y) * length + in.z] = value;
+            if (!combine_parts_get(parts, in)) {
+                combine_parts_set(parts, in, part);
+            }
+            break;
+        }
+    }
+}
+
 // open clothes cells grow the closest covered part reachable inside their volume, a cellular automaton through the
 //  cloth and its hollow inside (a sleeve's outside its arm's, the shorts' legs their thighs'): each step every open cell
 //  takes the most of its set neighbours' parts (combine_part_neighbours), reading only the steps before, so loop order
@@ -338,20 +381,31 @@ static inline void combine_parts_resolve(combine_parts* parts, byte* voxels, int
             parts->cells[clothes[n]] = parts->entries[clothes[n]];
         }
     }
-    // then clothes touching a part they aren't joined to are left out (both sides, so it's the same either way round):
-    //  found first, then removed
-    int removed = 0;
+    // then clothes touching a part they aren't joined to are left out (both sides, so it's the same either way round), a
+    //  skirt's between two legs moving with what holds them both, closed across: found first, then done
+    byte* moves = malloc(count + 1);
     for (int n = 0; n < count; n++) {
         const int i = clothes[n];
-        if (parts->cells[i] && combine_part_touches(parts, combine_parts_position(parts, i), parts->cells[i])) {
-            clothes[removed++] = i;
+        const byte part = parts->cells[i];
+        const int3 position = combine_parts_position(parts, i);
+        const byte skirt = parts->entries[i] && (parts->over->value[parts->entries[i] - 1] & combine_skirt);
+        moves[n] = !part || !combine_part_touches(parts, position, part) ? part : skirt ? combine_part_shared(parts, position, part) : 0;
+    }
+    for (int n = 0; n < count; n++) {
+        const int i = clothes[n];
+        const byte part = parts->cells[i];
+        parts->cells[i] = moves[n];
+        if (!moves[n] && part) {
+            const int3 q = combine_parts_position(parts, i);
+            byte* cell = &voxels[((size_t) q.x * length + q.y) * length + q.z];
+            const byte value = *cell;
+            *cell = 0;
+            if (value && (parts->over->value[parts->entries[i] - 1] & combine_skirt)) {
+                combine_skirt_give(parts, voxels, length, q, part, value);
+            }
         }
     }
-    for (int n = 0; n < removed; n++) {
-        const int3 q = combine_parts_position(parts, clothes[n]);
-        voxels[((size_t) q.x * length + q.y) * length + q.z] = 0;
-        parts->cells[clothes[n]] = 0;
-    }
+    free(moves);
     free(clothes);
 }
 
@@ -469,7 +523,8 @@ static inline void combine_place_node(const combine_place* place, const void* vo
 
 // each vox's palette onto the body's, 256 bytes a vox: its voxels' index in the body's (+ 1, 0 air), so a voxel's an array
 //  read. Every colour the voxes use once, in their order, the closest ones merged when there are over 255
-static byte* combine_remaps(ecs* world, const CombineList* voxes, ColorRGBs* colors) {
+//  - shade: its parts' colours times this, its gear's (combine_worn) their own
+static byte* combine_remaps(ecs* world, const CombineList* voxes, const CombineOver* over, float shade, ColorRGBs* colors) {
     const int max = 255, length = int_max(voxes->length, 1) * 256;
     byte* remaps = calloc(length, 1);
     int* places = calloc(length, sizeof(int));
@@ -484,16 +539,21 @@ static byte* combine_remaps(ecs* world, const CombineList* voxes, ColorRGBs* col
         // its values, one walk: only colours inside the vox, as imported ones hold more
         byte values_in[256] = { 0 };
         octree_values_in(zox_get(vox, VoxelNode), sizeof(VoxelNode), octree_type_offset_VoxelNode, values_in);
+        const byte shaded = shade != 1 && !(over && (over->value[j] & combine_worn));
         for (int k = 1; k < 256 && k <= palette->length; k++) {
             if (!values_in[k]) {
                 continue;
             }
+            color_rgb its = palette->value[k - 1];
+            if (shaded) {
+                color_rgb_multiply_float(&its, shade);
+            }
             int at = 0;
-            while (at < count && !color_rgb_equals(all[at], palette->value[k - 1])) {
+            while (at < count && !color_rgb_equals(all[at], its)) {
                 at++;
             }
             if (at == count) {
-                all[count++] = palette->value[k - 1];
+                all[count++] = its;
             }
             places[j * 256 + k] = at + 1;
         }
@@ -563,7 +623,6 @@ void combine_vox_system(iter* it) {
         }
         zox_octree_locks_read_begin(locks, locks_count);
         ColorRGBs palette = { 0 };
-        byte* remaps = combine_remaps(world, voxes, &palette);
         // the body's voxels placed in a grid, built into its octree once at the end (octree_from_grid): a walk a
         //  voxel each way was half its combine
         const int body_length = octree_size(ndepth->value);
@@ -574,13 +633,14 @@ void combine_vox_system(iter* it) {
         if (over && over->length != voxes->length) {
             over = NULL;
         }
+        byte* remaps = combine_remaps(world, voxes, over, zox_has(e, CombineShade) ? zox_getv(e, CombineShade) : 1, &palette);
         // its flesh: the parts' voxels, clothes left out (FleshSize: its bounds collide by them, not a sleeve's)
         int3 flesh_low = int3_single(255), flesh_high = int3_single(-1);
         const CombineParents* parents = zox_has(e, CombineParents) ? zox_get(e, CombineParents) : NULL;
         if (parents && parents->length != voxes->length) {
             parents = NULL;
         }
-        combine_parts parts_grid = { .parents = parents };
+        combine_parts parts_grid = { .parents = parents, .over = over };
         combine_parts* parts = NULL;
         if (bone_nodes) {
             // the body's size from its entries (each placed at its position, its model's size)

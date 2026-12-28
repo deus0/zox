@@ -420,7 +420,7 @@ byte zox_tst_body_views_ready(ecs* world) {
                 cooldown_overlays += zox_valid(overlay) && !zox_has(overlay, Invisible) && zox_getv(overlay, LocalScale1) != 0;
             }
         }
-        // a hat, a shirt, armour and the back, shorts, and a pair each of shoes, leg, thigh, arm and shoulder guards,
+        // a hat, a shirt, armour and the back, shorts, and a pair each of what is held, shoes, leg, thigh, arm and shoulder guards,
         //  bracers and gloves
         zox_tst_check(gear_count == 21 && !lines && !cooldown_overlays,
             "the real Gear page has [%i] slots, [%i] hierarchy lines and [%i] cooldown overlays", gear_count, lines, cooldown_overlays);

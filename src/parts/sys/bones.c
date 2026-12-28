@@ -56,6 +56,7 @@ typedef struct {
 typedef struct {
     entity skeleton;
     BoneLinks* bones;
+    float stride;           // its steps', of a body's own (WalkStride)
     float3 half_bounds;
     float bscale;
     entity vox;             // the body's: its parts' entries (CombineList), their bones (CombineBones)
@@ -246,7 +247,7 @@ static void spawn_part_bones(ecs* world, part_bones* b, const part_bone* parent,
     if (zox_has(part, Thigh)) {
         zox_add(e, ThighBone);
         zox_set(e, SwingState, { 1 });
-        zox_set(e, SwingAngle, { 25 });  // the walk's stride each way, degrees (60 scissored, tst walk_views)
+        zox_setv(e, SwingAngle, (byte) roundf(25 * b->stride));  // the walk's stride each way, degrees (60 scissored, tst walk_views)
         zox_setv(e, IKTarget, float3_zero);  // its foot plants with ik (bones/ik), off until a skeleton plants its feet
         zox_setv(e, IKWeight, 0);
         zox_setv(e, FootPlant, float3_zero);
@@ -268,6 +269,14 @@ static void spawn_part_bones(ecs* world, part_bones* b, const part_bone* parent,
             const byte on_back = zox_has(e2, SlotOnBack);   // it moves with the chest
             spawn_part_bones(world, b, on_back ? &b->chest : &bone, e2, zox_get_link(world, e2, DataLink));
         }
+    }
+}
+
+// a hunched body leans at rest (fun/build.c)
+static void skeleton_stoop_set(ecs* world, entity skeleton, entity character) {
+    const float hunch = zox_has(character, BodyBuild) ? zox_getv(character, BodyBuild).z : 0;
+    if (hunch > 0) {
+        zox_set(skeleton, SpineStoop, { hunch * body_hunch_stoop });
     }
 }
 
@@ -295,6 +304,7 @@ void character_bone_spawn_system(iter* it) {
             continue;
         }
         BoneLinks* bones = zox_getm(skeleton, BoneLinks);
+        skeleton_stoop_set(world, skeleton, e);
         // NOTE: Deletes old bones, and old parts, spawns new ones
         // a bone keeps its index over a rebuild (matched by its slot), the index of one gone (a hat taken off) is its
         //  parent's, and new ones go on the end: the old skeleton mesh draws until the new one swaps in, its weights
@@ -386,7 +396,7 @@ void character_bone_spawn_system(iter* it) {
         entity new_slots[256];
         byte new_parents[256];
         float3 new_locals[256];
-        part_bones spawning = { skeleton, bones, half_bounds, bscale->value, vox, table, new_slots, new_parents, new_locals };
+        part_bones spawning = { skeleton, bones, zox_has(e, WalkStride) ? zox_getv(e, WalkStride) : 1, half_bounds, bscale->value, vox, table, new_slots, new_parents, new_locals };
         spawn_part_bones(world, &spawning, NULL, chest_slot, chest_part);
         // the spawned bones (in spawn order) placed at their old indexes
         const int new_length = bones->length;

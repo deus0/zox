@@ -89,4 +89,5 @@ void zox_tsts_combine_locks(ecs* world) {
     );
     zox_tst_add("combine_locks", zox_tst_combine_locks_ready, zox_tst_combine_locks_check, 30);
     zox_tst_add("combine_many_parts", zox_tst_chunk_io_ready, zox_tst_combine_many_parts_check, 10);
+    zox_tst_add("combine_skirt", zox_tst_chunk_io_ready, zox_tst_combine_skirt_check, 10);
 }

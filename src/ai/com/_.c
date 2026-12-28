@@ -3,7 +3,7 @@ zox_tag(Jumper);
 zox_tag(Wanderer);
 zoxc_byte(Behaviour);
 zoxc_byte(DefaultBehaviour);
-zoxc_float(Stroll);        // how much of its walk it goes at, less than 1: a stroll (the menu's walker). None: all of it
+zoxc_float(Stroll);        // how much of its walk it goes at in no hurry, less than 1: a stroll (a kind's, the menu's walker). None: all of it
 zoxc_float(MoveToBuffer);
 zoxc_float3(TargetPosition);
 zoxc_double(AttackAt);           // its next swing not before, backing off from its threat till near it

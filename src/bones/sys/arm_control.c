@@ -125,19 +125,21 @@ static float4 skeleton_handling_lean(ecs* world, entity skeleton) {
 
 // a skeleton's upper body leaned by how it moves now: ahead running (RunBlend); the chest turns about the hips
 //  (arm_control_system, ik/sys/spine.c), a first person head turns back by it (look_lean_now); and the way it speeds
-//  up, slows or turns (MotionLean), or tips off balance (Balance)
+//  up, slows or turns (MotionLean), or tips off balance (Balance); all of it over its stoop at rest
+//  (SpineStoop)
 static inline float4 skeleton_motion_lean(ecs* world, entity skeleton) {
     const float run = zox_has(skeleton, RunBlend) ? zox_getv(skeleton, RunBlend) : 0;
     float3 motion = zox_has(skeleton, MotionLean) ? zox_getv(skeleton, MotionLean) : float3_zero;
     if (zox_has(skeleton, Balance)) {
         motion = float3_add(motion, zox_get(skeleton, Balance)->value.lean);
     }
-    float bend = 0;
+    const float stoop = zox_has(skeleton, SpineStoop) ? zox_getv(skeleton, SpineStoop) : 0;
+    float bend = stoop;
     if (zox_has(skeleton, Handling)) {
         // against what its hands pull at, and bent down to what they reach (handling/sys/handling.c)
         const body_handling* handling = &zox_get(skeleton, Handling)->value;
         motion = float3_add(motion, handling->lean);
-        bend = handling->bend * handling_bend_lean;
+        bend += handling->bend * handling_bend_lean;
     }
     if (run <= 0 && bend <= 0 && float3_equals(motion, float3_zero)) {
         return quaternion_identity;
@@ -287,7 +289,8 @@ void arm_control_system(iter* it) {
         const float rise = velocity.y / walk_air_rise_speed;
         walk_motion motion = { phase->value, blend->value, fminf(1, crouch->value + fmaxf(dip->value, springing) * (1 - air->value)),
             run->value, air->value, rise < -1 ? -1 : (rise > 1 ? 1 : rise),
-            float_smoothstep((-velocity.y - walk_air_fall_from) / walk_air_fall_full), 0, 0, 0 };
+            float_smoothstep((-velocity.y - walk_air_fall_from) / walk_air_fall_full), 0, 0, 0,
+            zox_has(e, SpineStoop) ? zox_getv(e, SpineStoop) : 0 };
         if (zox_has(e, Balance)) {
             const body_balance* balance = &zox_get(e, Balance)->value;
             const float tipped = float3_length(balance->tip);

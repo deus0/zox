@@ -59,6 +59,11 @@ Code: [src/bones](../../src/bones) (the skeleton, its animation state and system
 - A walk begins with a step (`walk_start_phase`), by the leg already stepping, else the one furthest behind.
 - Any number of legs to 8 (`walk_leg_sign`): one side against the other, each row front to back against the row before,
   so two legs walk, four trot.
+- A hunched body stoops at rest: its skeleton's `SpineStoop` (radians) leans its spine, its head held up, whatever it does
+  (tst hunched_walk).
+- Leaning on what the right hand holds: the skeleton's `LeanStick` (metres from grip to foot, set by actions' hold) has
+  `stick_lean_system` (ik/sys/stick.c) put the hand over the stick's foot, which goes with the left foot: planted and lifted with it.
+  It eases off under a swing or a guard (tst lean_stick).
 - Speeding up, slowing and turning, the upper body leans against the change (`MotionLean`, from how far the trailing
   `MotionVelocity` is behind the body's), 9 degrees at most, and eases upright, never faster than
   `motion_lean_fastest`: a first person view is on the head.

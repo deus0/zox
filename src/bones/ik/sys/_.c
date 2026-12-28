@@ -2,6 +2,7 @@
 #include "spine.c"
 #include "swing.c"
 #include "feet.c"
+#include "stick.c"
 #include "leg_ik.c"
 #include "head_steady.c"
 
@@ -63,6 +64,16 @@ void zox_systems_ik(ecs* world) {
         [out] bones.WalkBob,
         [none] bones.Skeleton,
         [none] PlantFeet
+    );
+    // the right hand on what it leans on, over the swing's arm
+    zox_system(
+        stick_lean_system,
+        zoxp_follow,
+        [out] bones.LeanStick,
+        [in] bones.RaiseShoulder,
+        [in] bones.SwingStart,
+        [in] bones.SwingSpeed,
+        [none] bones.Skeleton
     );
     // after physics moved the body and the drivers wrote targets (punch zoxp_update, XR hands zoxp_follow), before
     //  the hierarchy places the bones: the weight blends over the animation

@@ -13,7 +13,7 @@ static void actionbar_wield_event(iter* it) {
         if (!zox_valid(skill) || !zox_valid(body) || !zox_has(character, BodyDirty) || zox_has(weapon, TakenOff)) {
             continue;
         }
-        entity_array_d* slots = wield_slots(world, character);
+        entity_array_d* slots = held_slots(world, character);
         entity back = 0;
         for (size_t b = 0; b < slots->size && !back; b++) {
             back = !zox_valid(zox_get_link(world, slots->data[b], DataLink)) && can_place_in_slot(world, slots->data[b], weapon) ?
@@ -69,7 +69,7 @@ static void wield_mark_event(iter* it) {
         if (!zox_valid(character) || !zox_has(character, ActiveAction)) {
             continue;
         }
-        const entity picked = wield_slot(world, character, zox_getv(character, ActiveAction));
+        const entity picked = wield_wanted(world, character, zox_getv(character, ActiveAction));
         const entity drawn = wield_drawn(world, character);
         if (picked == drawn) {
             continue;

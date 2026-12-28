@@ -74,6 +74,7 @@ typedef struct {
     float brace;    // off balance, 0 .. 1 (sys/balance.c), and the way it tips: to its +x side, ahead
     float tip_side;
     float tip_ahead;
+    float stoop;    // its upper body's lean at rest (SpineStoop), radians: its arms hang straight down from it
 } walk_motion;
 
 // a bone's child bone, along its limb (a thigh's shin, a shin's foot)
@@ -155,7 +156,7 @@ static inline void walk_limb(ecs* world, entity e, const walk_motion* m, byte li
         (1 + walk_run_arm_swing * m->run);
     const float swing = sinf(m->phase) * out;
     const float crouched = m->crouch * crouch_arms;
-    float x = swing * angle - crouched, z = 0;
+    float x = swing * angle - crouched - m->stoop * (radians_to_degrees), z = 0;
     // in the air: up pushing off, ahead at the top, lower coming down; a long fall's out to the sides
     const float up = fmaxf(0, m->rise), down = fmaxf(0, -m->rise), tuck = 1 - up - down;
     const float air_x = float_lerp(-(walk_air_arms_up * up + walk_air_arms_top * tuck + walk_air_arms_down * down), -20, m->fall);

@@ -126,6 +126,7 @@ of [web_view.sh](../../bsh/tools/web_view.sh). Drawing is in software there, so 
 bash bsh/tool.sh view_character elder,villager              # a row each: pictures, a gif and an mp4
 bash bsh/tool.sh view_character guard --mp4 --panel side --size 1920x1080
 bash bsh/tool.sh view_character villager --builds --seed 7   # lean, muscular, average, fat, both
+bash bsh/tool.sh view_character elder --holds sword            # in its hand in place of its own
 ```
 
 A realm's kinds (elder, guard, villager, slime, ghost, critter, or a kind's own name) alone on plain ground: front, left, back

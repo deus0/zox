@@ -6,7 +6,7 @@ static inline byte hips_even(int size) {
 // the hips' lobes at a build: fat widens the pelvis (0.75 to 1.25 times) and rounds it and the sockets back (its
 //  weight: how much shows); its core and its sockets as wide (its thighs hang from them), from 0 across
 #define hips_lobes_count 4
-byte hips_lobes(part_shape shape, float2 build, byte3* centres, byte3* sizes, byte capacity) {
+byte hips_lobes(part_shape shape, float3 build, byte3* centres, byte3* sizes, byte capacity) {
     if (!part_lobes_fit("hips", hips_lobes_count, capacity)) {
         return 0;
     }
@@ -33,7 +33,7 @@ byte hips_lobes(part_shape shape, float2 build, byte3* centres, byte3* sizes, by
 // hips: a pelvis, the full width up high where the chest's waist sits in it, a narrower core its full height between
 //  the legs, and a socket each side below where the thighs hang (mirrored left to right, tst realm_models); its lobes
 //  at a build (hips_lobes, its other builds' models part_builds_spawn)
-entity spawn_blueprint_hips(ecs* world, part_shape shape, byte depth, color skin_color, color bone, float2 build) {
+entity spawn_blueprint_hips(ecs* world, part_shape shape, byte depth, color skin_color, color bone, float3 build) {
     byte3 centres[hips_lobes_count], sizes[hips_lobes_count];
     hips_lobes(shape, build, centres, sizes, hips_lobes_count);
     const entity shapes[hips_lobes_count] = { 0 };

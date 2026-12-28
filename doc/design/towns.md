@@ -32,8 +32,10 @@
 
 ## Elders
 
-- every town and village has one elder, who speaks for it: in a feathered hat, standing in the middle of its square day and
-  night, called by the title ("Elder Sile")
+- every town and village has one elder, who speaks for it, standing in the middle of its square day and night, called by the
+  title ("Elder Sile")
+- old, told at a glance: hunched, leaning on a crooked cane, slower and in shorter steps, skin darker than the others'. Dressed for comfort: a loose undyed
+  cloth over one shoulder, up over the head as a hood and belted, down to the knees, the other shoulder and arm bare, sandals
 - the same person each time you come back. Killed, another takes the place soon after, who is as them in all but memory
 - a traveler who finds the town talks to them ([quests.md](quests.md))
 

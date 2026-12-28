@@ -27,8 +27,11 @@ zoxc_byte3(PartSize);
 zoxc_byte(PartIndex);  // its CombineList entry + 1 on the body's vox (0 none), for its bone (CombineBones)
 zoxc_int3(PartOffset); // for now
 zoxc_float(ArmLength);  // a body's arm, shoulder to grip, metres (its wearer's, XR): its arms built to it (sys/combine.c)
-zoxc_float2(BodyBuild);     // a body's muscle (x) and fat (y), 0 to 1: its parts' models (fun/build.c); its character's, saved
+zoxc_float3(BodyBuild);     // a body's muscle (x), fat (y) and hunch (z), 0 to 1: its parts' models (fun/build.c); its character's, saved
 zoxc_float4(BodyBuildRange);    // a character kind's builds: muscle from x to y, fat from z to w (the game's data)
+zoxc_float(BodyHunch);       // a character kind's hunch, 0 straight to 1: its build's z (an elder's back bent with age)
+zoxc_float(WalkStride);      // a character kind's steps, how long they are of a body's own (an old one's shorter), more of them for it; none: 1
+zoxc_float(SkinShade);       // a character kind's skin, times its realm's own colour (below 1 darker): its body parts', not what it wears
 
 #define zox_generate_body_start 1
 #define zox_generate_body_combine 1
@@ -62,7 +65,10 @@ void zox_components_bodys(ecs* world) {
     zoxd_byte(PartIndex);
     zoxd_int3(PartOffset);
     zoxd_float(ArmLength);
-    zoxd_float2(BodyBuild);
+    zoxd_float3(BodyBuild);
     zoxd_float4(BodyBuildRange);
+    zoxd_float(BodyHunch);
+    zoxd_float(WalkStride);
+    zoxd_float(SkinShade);
     zox_add(zox_id(BodyBuild), Saved);  // its looks, as its seed (a body's parts regenerate, its build kept)
 }

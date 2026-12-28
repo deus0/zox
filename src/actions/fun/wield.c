@@ -14,25 +14,11 @@ static inline entity wield_skill_of(ecs* world, entity weapon) {
     return zox_valid(skill) ? skill : zox_valid(kind) ? zox_get_link(world, kind, WieldSkill) : 0;
 }
 
-// a character's held slots, one a hand, its right hand's (the one that swings) first
-static inline entity_array_d* wield_slots(ecs* world, entity character) {
-    const entity body = zox_get_child_by_id(world, character, zox_id(Body));
-    entity_array_d* slots = zox_valid(body) ? get_equip_slots_in_children(world, body, zox_id(HeldSlot)) : create_entity_array_d(1);
-    for (size_t k = 1; k < slots->size; k++) {
-        const entity slot = slots->data[k];
-        if (zox_getv(zox_get_parent(world, slot), SlotType) == zox_slot_lhand) {     // (its parts' left, low x, is its right)
-            slots->data[k] = slots->data[0];
-            slots->data[0] = slot;
-        }
-    }
-    return slots;
-}
-
 // the held slot whose weapon an action uses (the action its skill), 0 none
 static inline entity wield_slot(ecs* world, entity character, entity action) {
     entity found = 0;
     if (zox_valid(action)) {
-        entity_array_d* slots = wield_slots(world, character);
+        entity_array_d* slots = held_slots(world, character);
         for (size_t k = 0; k < slots->size && !found; k++) {
             const entity skill = wield_skill_of(world, zox_get_link(world, slots->data[k], DataLink));
             const byte uses = zox_valid(skill) && (action == skill || zox_get_prefab(world, action) == skill);
@@ -45,7 +31,7 @@ static inline entity wield_slot(ecs* world, entity character, entity action) {
 
 // the held slot whose weapon is out in the hand, 0 none
 static inline entity wield_drawn(ecs* world, entity character) {
-    entity_array_d* slots = wield_slots(world, character);
+    entity_array_d* slots = held_slots(world, character);
     entity found = 0;
     for (size_t k = 0; k < slots->size && !found; k++) {
         found = zox_has(slots->data[k], SlotDrawn) ? slots->data[k] : 0;
@@ -89,4 +75,21 @@ static inline void wield_reach(ecs* world, entity character, entity slot, entity
     const float time = zox_has(weapon, WarmupTime) ? zox_getv(weapon, WarmupTime) : 0.6f;
     skeleton_swing_begin(world, character, action, zox_current_time, time > 0 ? time : 0.6f, zox_swing_draw,
         wield_grip(world, character, slot, weapon));
+}
+
+// an item in its hand by its action: the action itself, or what's held for it
+static inline byte action_holds_item(ecs* world, entity action) {
+    return zox_valid(action) && (zox_has(action, Item) || zox_is_linked_any(world, action, ActionHeld));
+}
+
+// the held slot that ought to be out in the hand: its action's weapon's, else what it leans on (LeansOnHeld), 0 none
+static inline entity wield_wanted(ecs* world, entity character, entity action) {
+    const entity picked = wield_slot(world, character, action);
+    if (picked || !zox_has(character, LeansOnHeld) || action_holds_item(world, action)) {
+        return picked;
+    }
+    entity_array_d* slots = held_slots(world, character);
+    const entity slot = slots->size && zox_valid(zox_get_link(world, slots->data[0], DataLink)) ? slots->data[0] : 0;
+    dispose_entity_array_d(slots);
+    return slot;
 }

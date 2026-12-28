@@ -3,9 +3,10 @@
 //    ones (part_builds_spawn), made deferred as a realm's are
 //  - each model as tall (a body's height kept), from 0 across (a body centres a part by its bounds); lean clearly
 //    thinner than the default (under 0.85 times), heavy clearly broader (over 1.15 times), inside its widest bounds
+//  - a hunched chest has a hump out its back (get_chest_blobs)
 //  - a build picks its nearest model (part_build_model), no build (x below 0) the first
 //  - run: bash bsh/tst.sh body_builds
-static const float2 zox_tst_builds[3] = { { 0.5f, 0.5f }, { 0, 0 }, { 1, 1 } };
+static const float3 zox_tst_builds[3] = { { 0.5f, 0.5f, 0 }, { 0, 0, 0 }, { 1, 1, 0 } };
 static entity zox_tst_builds_group = 0, zox_tst_builds_first = 0;
 #define zox_tst_builds_nsize ((byte3) { 14, 24, 14 })
 
@@ -39,7 +40,7 @@ static byte zox_tst_body_builds_ready(ecs* world) {
 }
 
 // a build's model's voxels' bounds, its size; at, their low corner
-static int3 zox_tst_builds_size(ecs* world, float2 build, int3* at) {
+static int3 zox_tst_builds_size(ecs* world, float3 build, int3* at) {
     const entity model = part_build_model(world, zox_tst_builds_first, build);
     int3 high;
     if (!vox_filled_bounds(world, model, at, &high)) {
@@ -64,13 +65,20 @@ static void zox_tst_body_builds_check(ecs* world) {
     const byte3 most = part_build_bounds(zox_tst_builds_nsize);
     zox_tst_check(sizes[2].x <= most.x + 1 && sizes[2].z <= most.z + 1, "heavy [%ix%i] is past its bounds [%ix%i]",
         sizes[2].x, sizes[2].z, most.x, most.z);
-    const entity lean = part_build_model(world, zox_tst_builds_first, (float2) { 0.1f, 0.2f });
+    const entity lean = part_build_model(world, zox_tst_builds_first, (float3) { 0.1f, 0.2f, 0 });
     zox_tst_check(lean != zox_tst_builds_first && zox_has(lean, BodyBuild) &&
-        float2_distance(zox_getv(lean, BodyBuild), zox_tst_builds[1]) < 0.01f, "a lean build didn't pick the lean model");
-    zox_tst_check(part_build_model(world, zox_tst_builds_first, (float2) { 0.6f, 0.4f }) == zox_tst_builds_first,
+        float3_distance(zox_getv(lean, BodyBuild), zox_tst_builds[1]) < 0.01f, "a lean build didn't pick the lean model");
+    zox_tst_check(part_build_model(world, zox_tst_builds_first, (float3) { 0.6f, 0.4f, 0 }) == zox_tst_builds_first,
         "a middling build didn't pick the first (default) model");
-    zox_tst_check(part_build_model(world, zox_tst_builds_first, (float2) { -1, -1 }) == zox_tst_builds_first,
+    zox_tst_check(part_build_model(world, zox_tst_builds_first, (float3) { -1, -1, 0 }) == zox_tst_builds_first,
         "no build didn't keep the first model");
+    // a hunched chest: its hump out behind its ribs, a straight one's inside them
+    for (byte hunched = 0; hunched < 2; hunched++) {
+        chest_blob blobs[chest_blobs_count];
+        get_chest_blobs((byte3) { 16, 17, 14 }, (float3) { 0.3f, 0.3f, hunched }, blobs);
+        const int behind = (blobs[1].center.z - blobs[1].radius.z) - (blobs[4].center.z - blobs[4].radius.z);
+        zox_tst_check(hunched ? behind >= 3 : behind < 0, "hunched [%i], its hump is [%i] voxels behind its ribs", hunched, behind);
+    }
 }
 
 void zox_tsts_body_builds(ecs* world) {

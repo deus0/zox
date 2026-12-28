@@ -54,7 +54,7 @@ static inline void upper_lobe(byte3 nsize, byte3* centre, byte3* size) {
 //  times its width; its column its taper of the width, thicker with fat (softer, the muscle shows less); lean, both
 //  thin. Both centred on the wider, from 0 across
 #define limb_lobes_count 2
-byte limb_lobes(part_shape shape, float2 build, byte3* centres, byte3* sizes, byte capacity) {
+byte limb_lobes(part_shape shape, float3 build, byte3* centres, byte3* sizes, byte capacity) {
     if (!part_lobes_fit("limb", limb_lobes_count, capacity)) {
         return 0;
     }
@@ -75,7 +75,7 @@ byte limb_lobes(part_shape shape, float2 build, byte3* centres, byte3* sizes, by
 //  column its full length, down to its flat ended joint (a knee, an ankle, an elbow, a wrist); its lobes at a build
 //  (limb_lobes, its other builds' models part_builds_spawn)
 entity spawn_blueprint_limb(ecs* world, entity realm, part_shape shape, byte depth, color skin_color, color bone, uint seed,
-    float2 build)
+    float3 build)
 {
     byte3 centres[limb_lobes_count], sizes[limb_lobes_count];
     limb_lobes(shape, build, centres, sizes, limb_lobes_count);

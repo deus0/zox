@@ -12,6 +12,7 @@
 #include "outline_views.c"
 #include "gear_stats.c"
 #include "gear_slots.c"
+#include "kind_wears.c"
 #include "spare_clothes.c"
 
 void zox_tsts_equipment(ecs* world) {
@@ -19,6 +20,7 @@ void zox_tsts_equipment(ecs* world) {
     zox_tsts_parts_tabs(world);
     zox_tsts_gear_stats(world);
     zox_tsts_gear_slots(world);
+    zox_tsts_kind_wears(world);
     zox_tsts_spare_clothes(world);
 #ifndef zox_module_universe
     zox_tsts_body_views(world);

@@ -3,6 +3,8 @@
 //    a stat
 //  - both on the back, one over the other, not inside each other; each drawn by its own skill, the other staying on the
 //    back, then put back; the wearer's stat the same all the while
+//  - then as one that leans on what it holds (LeansOnHeld): the right hand's in the hand with nothing picked, a weapon by
+//    its skill, nothing leaned on once it's gone
 //  - run: bash bsh/tst.sh held_slots
 static byte zox_tst_hs_stage;
 static int zox_tst_hs_frames;
@@ -76,7 +78,7 @@ static byte zox_tst_held_slots_ready(ecs* world) {
     }
     if (zox_tst_hs_stage == 1) {
         zox_tst_waiting = "a held slot on each hand";
-        entity_array_d* slots = wield_slots(world, character);
+        entity_array_d* slots = held_slots(world, character);
         const byte found = slots->size == 2;
         for (byte i = 0; found && i < 2; i++) {
             zox_tst_hs_slots[i] = slots->data[i];
@@ -117,13 +119,34 @@ static byte zox_tst_held_slots_ready(ecs* world) {
             return 0;
         }
     }
+    // one that leans on what it holds: its right hand's straight in it, nothing picked, its foot down; a weapon again by
+    //  its skill; none there, nothing to lean on
+    const entity skeleton = zox_get_link(world, character, SkeletonLink), hand = zox_get_link(world, skeleton, HandBoneLink);
+    if (zox_tst_hs_stage == 6 || zox_tst_hs_stage == 7) {
+        zox_tst_waiting = zox_tst_hs_stage == 6 ? "leaning on its right hand's" : "used as a weapon, not leaned on";
+        if (!zox_tst_hs_drawn(world, 0) || zox_has(skeleton, LeanStick) != (zox_tst_hs_stage == 6) || !zox_valid(hand) ||
+            !zox_valid(zox_get_child_by_id(world, hand, zox_id(HeldAction)))) {
+            return 0;
+        }
+        zox_tst_check(!zox_tst_hs_drawn(world, 1), "its left hand's is out too");
+    } else if (zox_tst_hs_stage == 8) {
+        zox_tst_waiting = "nothing in its hand to lean on";
+        if (zox_has(skeleton, LeanStick) || zox_tst_hs_drawn(world, 0) || !zox_valid(hand) ||
+            zox_valid(zox_get_child_by_id(world, hand, zox_id(HeldAction)))) {
+            return 0;
+        }
+        return 1;
+    }
     const float strength = zox_getv(zox_tst_hs_strength, StatValue);
     zox_tst_check(strength == zox_tst_hs_worn, "at stage [%i] strength is [%.1f], not [%.1f]", zox_tst_hs_stage, strength,
         zox_tst_hs_worn);
     if (zox_tst_hs_stage == 5) {
-        return 1;
+        zox_add(character, LeansOnHeld);
+    } else if (zox_tst_hs_stage == 7) {
+        zox_delete(zox_get_link(world, zox_tst_hs_slots[0], DataLink));
     }
-    zox_tst_hs_pick(world, character, zox_tst_hs_stage < 4 ? zox_tst_hs_skills[zox_tst_hs_stage - 2] : 0);
+    zox_tst_hs_pick(world, character, zox_tst_hs_stage < 4 ? zox_tst_hs_skills[zox_tst_hs_stage - 2] :
+        zox_tst_hs_stage == 6 ? zox_tst_hs_skills[0] : 0);
     zox_tst_hs_stage++;
     return 0;
 }

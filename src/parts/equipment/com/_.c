@@ -13,6 +13,7 @@ zox_tag(ShirtSlot);      // over the chest (body_anchor_over)
 zox_tag(Shirt);
 zox_tag(ShortsSlot);     // over the hips
 zox_tag(Shorts);
+zox_tag(Skirt);          // round both legs at once (combine_skirt), in the shorts' slot
 zox_tag(ShoeSlot);       // over a foot, one a foot
 zox_tag(Shoes);          // a shoe, worn in each ShoeSlot
 zox_tag(RippedCloth);       // intentional holes/tears: skip the ordinary shirt front-coverage check
@@ -26,6 +27,8 @@ zox_tag(ThighGuardSlot);    // over a thigh
 zox_tag(BackSlot);          // on the chest's back: a backpack
 zox_tag(HeldSlot);          // on a hand: what it holds (a sword), worn all the while, in the hand (SlotDrawn) or on the back (SlotOnBack)
 zox_tag(SlotOnBack);        // what it holds is seen on its body's back, not by the part the slot's on
+zox_tag(LeansOnHeld);       // a character kind that leans on what its right hand's held slot has (an old one, on a cane, a sword)
+zox_tag(WearLinks);         // a character kind to the realm's items its characters are made wearing (equip_worn_items)
 zox_tag(Plate);             // a plate armour piece (ins/plate.c), a set of them worn together (a guard's)
 zox_tag(SlotDrawn);          // its item is out in the hand (a sword drawn), the slot still its own: not drawn on the body
 zox_tag(SlotFlipped);       // what it holds hangs upside down, its own offset turned with it (a sword on the back, hilt up)
@@ -68,6 +71,7 @@ void zox_components_equipment(ecs* world) {
     zoxd_tag(Shirt);
     zoxd_tag(ShortsSlot);
     zoxd_tag(Shorts);
+    zoxd_tag(Skirt);
     zoxd_tag(ShoeSlot);
     zoxd_tag(Shoes);
     zoxd_tag(RippedCloth);
@@ -81,6 +85,8 @@ void zox_components_equipment(ecs* world) {
     zoxd_tag(BackSlot);
     zoxd_tag(HeldSlot);
     zoxd_tag(SlotOnBack);
+    zoxd_tag(LeansOnHeld);
+    zoxd_nf_links(WearLinks);
     zoxd_tag(SlotFlipped);
     zoxd_tag(SlotDrawn);
     zoxd_tag(Plate);

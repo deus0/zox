@@ -1,4 +1,4 @@
-// a body's build (BodyBuild): its muscle and fat, 0 to 1; a character's from its seed, in its kind's range
+// a body's build (BodyBuild): its muscle, fat and hunch, 0 to 1; a character's from its seed, in its kind's range
 //  (BodyBuildRange, the game's data: a guard's muscular), saved with it
 //  - a realm's part (a chest, hips, a limb) has a model per build (part_builds_spawn): one graph, its lobes' places and
 //    sizes graph variables ("at0", "lobe0" on) each model's run sets its own of, worked out by its shape (limb.c,
@@ -6,10 +6,13 @@
 //  - a part's lobes start at 0 across (its voxels' bounds its size: a body centres it by them), its heights kept
 //  - a body's part is the model nearest its build (part_build_model); clothes over it stretched across with it
 //    (chunks3's combine_over_size)
-#define body_lobes_max 8            // the most lobes a part's shape gives (part_lobes' capacity), a chest's 4
-#define body_build_middle ((float2) { 0.5f, 0.5f })     // an average build: realm parts' first, clothes fitted to it
+//  - hunched (BodyHunch, an elder's): its chest's model with a hump, its spine leaning ahead at rest (SpineStoop), its walk and
+//    all else over it
+#define body_lobes_max 8            // the most lobes a part's shape gives (part_lobes' capacity), a chest's 5
+#define body_build_middle ((float3) { 0.5f, 0.5f, 0 })     // an average build: realm parts' first, clothes fitted to it
 #define body_build_reach 1.4f       // a part's widest build, its blueprint size's times: its blueprint is that wide
 #define body_build_range_any ((float4) { 0, 1, 0, 1 })
+#define body_hunch_stoop 0.5f       // a full hunch's lean ahead at rest, radians (SpineStoop)
 
 // lobe i's graph variable names: its place ("at0") and its size ("lobe0")
 static inline void body_lobe_names(byte i, char* place, char* size, size_t length) {
@@ -17,9 +20,9 @@ static inline void body_lobe_names(byte i, char* place, char* size, size_t lengt
     snprintf(size, length, "lobe%i", i);
 }
 
-// a character's build from its seed, in a range (muscle x to y, fat z to w)
-static inline float2 body_build_from_seed(uint seed, float4 range) {
-    return (float2) { seed_rangef(seed * 7u + 1, range.x, range.y), seed_rangef(seed * 13u + 5, range.z, range.w) };
+// a character's build from its seed, in a range (muscle x to y, fat z to w), its kind's hunch
+static inline float3 body_build_from_seed(uint seed, float4 range, float hunch) {
+    return (float3) { seed_rangef(seed * 7u + 1, range.x, range.y), seed_rangef(seed * 13u + 5, range.z, range.w), hunch };
 }
 
 // a part's shape for its builds: its blueprint size (an average build's), a limb's taper, and how much muscle (x) and
@@ -32,7 +35,7 @@ typedef struct {
 
 // a part's lobes at a build (limb_lobes): their centres and sizes, how many; none (an error logged) if they don't fit
 //  in capacity
-typedef byte (*part_lobes)(part_shape shape, float2 build, byte3* centres, byte3* sizes, byte capacity);
+typedef byte (*part_lobes)(part_shape shape, float3 build, byte3* centres, byte3* sizes, byte capacity);
 
 // a part's lobes fit in capacity, else an error logged (part_lobes)
 static inline byte part_lobes_fit(const char* part, byte count, byte capacity) {
@@ -101,7 +104,7 @@ entity spawn_blueprint_build_lobes(ecs* world, const char* name, color skin_colo
 
 // a realm part's model at each build after its first (its item's, its graph's own lobes, builds[0]'s): its graph run
 //  with the build's lobes (its shape's, lobes_of); its group holds the first's build, the rest their own
-void part_builds_spawn(ecs* world, entity2 part, entity graph, byte depth, lint seed, const float2* builds, byte count,
+void part_builds_spawn(ecs* world, entity2 part, entity graph, byte depth, lint seed, const float3* builds, byte count,
     part_shape shape, part_lobes lobes_of)
 {
     zox_setv(part.y, BodyBuild, builds[0]);
@@ -127,7 +130,7 @@ void part_builds_spawn(ecs* world, entity2 part, entity graph, byte depth, lint 
 //  at once was the fattest's on a lean body, its sides out by the arms (their bones, the torso moving with the arms)
 //  - all from its one seed: the worn one is the item's own colours and pattern
 void gear_builds_spawn(ecs* world, entity group, entity owner, const entity* blueprints, byte depth, lint seed,
-    const float2* builds, byte count)
+    const float3* builds, byte count)
 {
     // its realm owns each blueprint, as the first's (spawn_realm_blueprint_item): before any return, unowned they
     //  outlived the game (tst end_game_cleanup)
@@ -153,7 +156,7 @@ static inline entity part_build_group(ecs* world, entity model) {
 }
 
 // a part's model nearest a build, model itself if it has no builds (or build x is below 0: none, its first)
-entity part_build_model(ecs* world, entity model, float2 build) {
+entity part_build_model(ecs* world, entity model, float3 build) {
     const entity group = build.x < 0 ? 0 : part_build_group(world, model);
     entity best = model;
     float nearest = 8;
@@ -167,8 +170,8 @@ entity part_build_model(ecs* world, entity model, float2 build) {
             if (!zox_has(e, Model)) {
                 continue;
             }
-            const float2 its = zox_has(e, BodyBuild) ? zox_getv(e, BodyBuild) : zox_getv(group, BodyBuild);
-            const float distance = float2_distance(its, build);
+            const float3 its = zox_has(e, BodyBuild) ? zox_getv(e, BodyBuild) : zox_getv(group, BodyBuild);
+            const float distance = float3_distance(its, build);
             if (distance < nearest) {
                 nearest = distance;
                 best = e;

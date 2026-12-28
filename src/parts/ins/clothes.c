@@ -51,8 +51,14 @@ enum {
     cloth_stripes = 2,      // a shirt's two down its front, shorts' one down each leg's outside
     cloth_pocket = 4,       // a shirt's one on its chest, with a band over its hem; shorts' two
     cloth_drawstring = 8,   // shorts', tied at the waistband
-    cloth_seam = 16         // shorts', down the front of the waist
+    cloth_seam = 16,        // shorts', down the front of the waist
+    cloth_draped = 32       // a long cloth's: a shirt's over one shoulder, the other and its arm bare, cut down across the chest to
+                            //  under it; shorts' a skirt in place of their legs, belted, its hem higher where it opens
 };
+
+#define cowl_wide 6     // a draped shirt's cowl past its neck each way, and how far over the chest and down it
+#define cowl_high 4
+#define cowl_out 2      // it stands this far off the chest ahead and behind: a head held up from a stoop bares nothing
 
 // a shirt, worn over a chest, cubey but shaped like it: a box round each of the chest's blobs (get_chest_blobs), so it
 //  steps out from the belly to the ribs to the shoulders, edges bevelled, and a sleeve over each shoulder
@@ -79,25 +85,28 @@ entity spawn_blueprint_shirt(
     byte drop,
     byte ripped,
     byte marks,
-    const float2* builds,
+    const float3* builds,
     byte builds_count)
 {
     byte3 corners[chest_blobs_count], sizes[chest_blobs_count];
     chest_fit_boxes(chest_nsize, builds, builds_count, corners, sizes);   // every build's, stretched with the body's
+    const byte out = marks & cloth_draped ? cowl_out : 0;
     byte3 extent = byte3_zero;      // the chest's voxels' bounds, the shirt's (less its sleeves)
     for (byte i = 0; i < chest_blobs_count; i++) {
         // the margin round each, the shirt's own corner at 0 (offset by the sleeves on x)
-        corners[i] = (byte3) { corners[i].x + reach, corners[i].y, corners[i].z + margin };
+        corners[i] = (byte3) { corners[i].x + reach, corners[i].y, corners[i].z + margin + out };
         sizes[i] = (byte3) { sizes[i].x + 2 * margin, sizes[i].y, sizes[i].z + 2 * margin };
         corners[i].x -= margin;
         corners[i].z -= margin;
         extent.y = corners[i].y + sizes[i].y > extent.y ? corners[i].y + sizes[i].y : extent.y;
         extent.z = corners[i].z + sizes[i].z > extent.z ? corners[i].z + sizes[i].z : extent.z;
     }
+    extent.z += out;
     extent.x = byte_max(byte_max(sizes[0].x, sizes[1].x), byte_max(sizes[2].x, sizes[3].x));
     const byte width = extent.x + 2 * reach;
     // a cap runs in from the shoulder's tip to the ribs' box, no shoulder shows between them
-    const byte3 cap_size = { corners[1].x + 1, shoulder_size.y + 2 * margin, shoulder_size.z + 2 * margin };
+    //  (a draped one half as far in again: it's round)
+    const byte3 cap_size = { ((corners[1].x + 1) * (marks & cloth_draped ? 3 : 2)) / 2, shoulder_size.y + 2 * margin, shoulder_size.z + 2 * margin };
     const byte cap_y = shoulder_y > margin ? shoulder_y - margin : 0;
     const byte cap_z = (extent.z - cap_size.z) / 2;
     const byte tube_width = arm_width + 2 * margin;
@@ -106,18 +115,23 @@ entity spawn_blueprint_shirt(
     const byte3 tube_size = { tube_width, cap_y - tube_y, cap_size.z };
     const byte neck = sizes[2].x / 3;
     const byte3 neck_corner = { width / 2 - neck / 2, extent.y - 2, extent.z / 2 - neck / 2 };
-    entity nodes[64];
+    const byte draped = (marks & cloth_draped) != 0;
+    const byte sleeve = draped ? 1 : 0;     // its first: draped, over the one shoulder (the farther: its size is its voxels')
+    entity nodes[96];
     byte count = 0;
     // one outer shape fills and guides the shirt; its scaled output cuts the inside once
     const byte3 caps[] = { { 0, cap_y, cap_z }, { width - cap_size.x, cap_y, cap_z } };
     const byte3 tubes[] = { { tube_x, tube_y, cap_z }, { width - tube_x - tube_width, tube_y, cap_z } };
     const entity outer = spawn_shape3_union(world);
     for (byte i = 0; i < chest_blobs_count; i++) {
-        shape3_union_add(world, outer, spawn_shape3_box(world, corners[i], sizes[i]));
+        // (a draped one's round: tubes down it, over a hump a ball)
+        shape3_union_add(world, outer, spawn_shape3_primitive(world, !draped ? shape3_box : i == 4 ? shape3_ellipsoid : shape3_cylinder, corners[i], sizes[i]));
     }
-    for (byte i = 0; i < 2 && reach; i++) {
-        shape3_union_add(world, outer, spawn_shape3_box(world, caps[i], cap_size));
-        shape3_union_add(world, outer, spawn_shape3_box(world, tubes[i], tube_size));
+    for (byte i = sleeve; i < 2 && reach; i++) {
+        // (a draped one falls from round over its shoulder)
+        shape3_union_add(world, outer, spawn_shape3_primitive(world, draped ? shape3_ellipsoid : shape3_box, caps[i], cap_size));
+        shape3_union_add(world, outer, draped ? spawn_shape3_primitive(world, shape3_cylinder, (byte3) { caps[i].x, tube_y, cap_z },
+            (byte3) { cap_size.x, cap_y + cap_size.y / 2 - tube_y, cap_size.z }) : spawn_shape3_box(world, tubes[i], tube_size));
     }
     const entity fill = spawn_node_model_fill_shape(world, outer, 1, depth);
     zox_set_parent_non_fragment(world, outer, fill);
@@ -127,12 +141,14 @@ entity spawn_blueprint_shirt(
     zox_set_parent_non_fragment(world, inner, hollow);
     nodes[count++] = hollow;
     // the belly's and ribs' upright edges (the ribs' in steps), the yoke's and caps' long ones, the tubes' upright ones
-    count = spawn_blueprint_bevel(world, nodes, count, corners[0], sizes[0], 1, 1, depth);
-    count = spawn_blueprint_bevel(world, nodes, count, corners[1], sizes[1], 1, 2, depth);
+    if (!draped) {
+        count = spawn_blueprint_bevel(world, nodes, count, corners[0], sizes[0], 1, 1, depth);
+        count = spawn_blueprint_bevel(world, nodes, count, corners[1], sizes[1], 1, 2, depth);
+    }
     if (!reach) {
         count = spawn_blueprint_bevel(world, nodes, count, corners[2], sizes[2], 0, 1, depth);
     }
-    for (byte i = 0; i < 2 && reach; i++) {
+    for (byte i = 0; i < 2 && reach && !draped; i++) {
         // only out past the chest, else it would cut into the ribs
         count = spawn_blueprint_bevel(world, nodes, count, (byte3) { i ? width - reach : 0, cap_y, cap_z },
             (byte3) { reach, cap_size.y, cap_size.z }, 0, 1, depth);
@@ -151,15 +167,37 @@ entity spawn_blueprint_shirt(
     }
     // trim: the hem, the collar, the cuffs round the tubes' bottoms, buttons
     nodes[count++] = spawn_node_model_colors(world, trim_color, 1);
-    nodes[count++] = spawn_blueprint_paint(world, corners[0], (byte3) { sizes[0].x - 1, 0, sizes[0].z - 1 });
+    if (draped) {       // its belt, all round
+        nodes[count++] = spawn_blueprint_paint(world, (byte3) { 0, corners[0].y, 0 }, (byte3) { width - 1, 2, extent.z - 1 });
+    } else {
+        nodes[count++] = spawn_blueprint_paint(world, corners[0], (byte3) { sizes[0].x - 1, 0, sizes[0].z - 1 });
+    }
     nodes[count++] = spawn_blueprint_paint(world, (byte3) { neck_corner.x - 1, extent.y - 1, neck_corner.z - 1 },
         (byte3) { neck + 1, 0, neck + 1 });
-    for (byte i = 0; i < 2 && reach; i++) {
+    for (byte i = 0; i < 2 && reach && !draped; i++) {
         nodes[count++] = spawn_blueprint_paint(world, tubes[i], (byte3) { tube_size.x - 1, 0, tube_size.z - 1 });
     }
     if (marks & cloth_buttons) {
         nodes[count++] = spawn_blueprint_paint(world, (byte3) { width / 2, 2, corners[1].z + sizes[1].z - 1 },
             (byte3) { 0, extent.y - 6, 0 });
+    }
+    if (draped) {
+        // down in steps from its shoulder to under the bare arm
+        const byte steps = 6;
+        const byte across = corners[2].x + (sizes[2].x * 3) / 4, down = extent.y / 2;
+        for (byte i = 0; i < steps; i++) {
+            const byte x = (i * across) / steps, wide = ((i + 1) * across) / steps - x;
+            const byte y = extent.y - 1 - ((steps - 1 - i) * down) / (steps - 1);
+            nodes[count++] = spawn_blueprint_box(world, (byte3) { x, y, 0 }, (byte3) { wide, extent.y - y, extent.z }, 0, depth);
+        }
+        // its cowl, round the neck over both shoulders: its hood (hood.c) comes down into it
+        const byte round = neck + 2 * cowl_wide;
+        const entity cowl = spawn_shape3_volume(world, shape3_ellipsoid, (float3) { (width - round) * 0.5f, extent.y - cowl_high - 2, 0 },
+            (float3) { round, 2 * cowl_high + 2, extent.z });
+        nodes[count++] = spawn_node_model_colors(world, cloth_color, 1);
+        nodes[count++] = spawn_node_model_fill_shape(world, cowl, 1, depth);
+        zox_set_parent_non_fragment(world, cowl, nodes[count - 1]);
+        nodes[count++] = spawn_blueprint_box(world, (byte3) { neck_corner.x, extent.y - 3, neck_corner.z }, (byte3) { neck, cowl_high + 3, neck }, 0, depth);
     }
     if (marks & cloth_stripes) {
         // the front half only, or they'd reach the back through the neck
@@ -192,36 +230,52 @@ entity spawn_blueprint_shorts(
     byte leg,
     byte marks)
 {
-    const byte3 waist = { hips_size.x + 2 * margin, hips_size.y, hips_size.z + 2 * margin };
-    const byte3 leg_size = { thigh_size.x + 2 * margin, leg, thigh_size.z + 2 * margin };
+    const byte draped = (marks & cloth_draped) != 0;
+    // (a skirt's no wider than its legs: cloth by a hanging arm is left out, chunks3's combine)
+    const byte3 waist = { hips_size.x + (draped ? 0 : 2 * margin), hips_size.y, hips_size.z + 2 * margin };
+    const byte legs = draped ? 1 : 2;       // a skirt one round both, straight down from its waist
+    const byte thick = draped ? 2 : 1;      // where a hanging arm dents a skirt its cloth shows, not the hip
+    const byte3 leg_size = { draped ? waist.x : thigh_size.x + 2 * margin, leg, draped ? waist.z : thigh_size.z + 2 * margin };
     const byte leg_z = (waist.z - leg_size.z) / 2;
     // a leg's corner is its thigh's, less the margin, plus the waist's margin
-    const byte legs_x[] = { thigh_x.x, thigh_x.y };
+    const byte legs_x[] = { draped ? 0 : thigh_x.x, thigh_x.y };
     entity nodes[32];
     byte count = 0;
     nodes[count++] = spawn_blueprint_box(world, (byte3) { 0, leg, 0 }, waist, 1, depth);
-    // rounded: the waist's upright edges (hips curving round), each leg a round tube
-    count = spawn_blueprint_bevel(world, nodes, count, (byte3) { 0, leg, 0 }, waist, 1, 2, depth);
-    for (byte i = 0; i < 2; i++) {
+    // rounded: the waist's upright edges (hips curving round; a skirt's as wide as them, they'd show), each leg a round tube
+    if (!draped) {
+        count = spawn_blueprint_bevel(world, nodes, count, (byte3) { 0, leg, 0 }, waist, 1, 2, depth);
+    }
+    for (byte i = 0; i < legs; i++) {
         nodes[count++] = spawn_blueprint_box(world, (byte3) { legs_x[i], 0, leg_z }, leg_size, 1, depth);
         count = spawn_blueprint_bevel(world, nodes, count, (byte3) { legs_x[i], 0, leg_z }, leg_size, 1, 1, depth);
     }
-    nodes[count++] = spawn_node_model_hollow(world, (byte3) { 0, leg, 0 }, waist, 1, depth);
-    for (byte i = 0; i < 2; i++) {
-        nodes[count++] = spawn_node_model_hollow(world, (byte3) { legs_x[i], 0, leg_z }, leg_size, 1, depth);
+    nodes[count++] = spawn_node_model_hollow(world, (byte3) { 0, leg, 0 }, waist, thick, depth);
+    for (byte i = 0; i < legs; i++) {
+        nodes[count++] = spawn_node_model_hollow(world, (byte3) { legs_x[i], 0, leg_z }, leg_size, thick, depth);
     }
     nodes[count++] = spawn_node_model_colors(world, trim_color, 1);
     nodes[count++] = spawn_blueprint_paint(world, (byte3) { 0, leg + waist.y - 1, 0 }, (byte3) { waist.x - 1, 0, waist.z - 1 });
-    for (byte i = 0; i < 2; i++) {
+    for (byte i = 0; i < legs; i++) {
         nodes[count++] = spawn_blueprint_paint(world, (byte3) { legs_x[i], 0, leg_z }, (byte3) { leg_size.x - 1, 0, leg_size.z - 1 });
     }
     if (marks & cloth_drawstring) {
         nodes[count++] = spawn_blueprint_paint(world, (byte3) { waist.x / 2 - 1, leg + waist.y - 3, waist.z - 1 }, (byte3) { 2, 1, 0 });
     }
-    for (byte i = 0; i < 2 && (marks & cloth_stripes); i++) {
+    for (byte i = 0; i < legs && (marks & cloth_stripes); i++) {
         // the middle of the leg's outside
         nodes[count++] = spawn_blueprint_paint(world, (byte3) { legs_x[i] + (i ? leg_size.x - 1 : 0), 0, leg_z + leg_size.z / 2 - 1 },
             (byte3) { 1, leg, 2 });
+    }
+    if (draped) {
+        // its folds down its front and back, its hem higher at one side
+        for (byte x = leg_size.x / 5; x < leg_size.x - 1; x += leg_size.x / 4) {
+            nodes[count++] = spawn_blueprint_paint(world, (byte3) { legs_x[0] + x, 0, 0 }, (byte3) { 0, leg + waist.y / 2, waist.z });
+        }
+        for (byte i = 0; i < 3; i++) {
+            nodes[count++] = spawn_blueprint_box(world, (byte3) { legs_x[0] + leg_size.x / 2 + i * 3, 0, 0 },
+                (byte3) { leg_size.x / 2 + 1 - i * 3, i + 1, waist.z }, 0, depth);
+        }
     }
     if (marks & cloth_seam) {
         nodes[count++] = spawn_node_model_stripes(world, 2, 1, (byte3) { 0, leg, waist.z / 2 },
@@ -269,4 +323,22 @@ entity spawn_blueprint_shoe(
     nodes[count++] = spawn_blueprint_paint(world, (byte3) { 0, height - 1, 0 }, (byte3) { size.x - 1, 0, heel.z - 1 });
     nodes[count++] = spawn_blueprint_paint(world, (byte3) { size.x / 2 - 1, toe.y - 1, heel.z }, (byte3) { 1, 0, (size.z - heel.z) / 2 });
     return link_blueprint_nodes(world, cloth_color, nodes, count);
+}
+
+// a sandal, worn over a foot: a sole under it, a strap over its toes and one round its ankle, the foot seen between
+entity spawn_blueprint_sandal(ecs* world, byte3 foot_size, byte depth, color leather, color sole, byte margin, byte height) {
+    const byte3 size = { foot_size.x + margin, height, foot_size.z + margin };
+    const byte wide = 2;
+    const byte2 straps[] = { { (size.z * 5) / 8, (height * 2) / 3 }, { size.z / 8, height } };     // along it, how high
+    entity nodes[16];
+    byte count = 0;
+    for (byte i = 0; i < 2; i++) {
+        nodes[count++] = spawn_blueprint_box(world, (byte3) { 0, 0, straps[i].x }, (byte3) { size.x, straps[i].y, wide }, 1, depth);
+        nodes[count++] = spawn_blueprint_box(world, (byte3) { 1, 0, straps[i].x }, (byte3) { size.x - 2, straps[i].y - 1, wide }, 0, depth);
+    }
+    nodes[count++] = spawn_blueprint_box(world, byte3_zero, (byte3) { size.x, 1, size.z }, 1, depth);
+    count = spawn_blueprint_bevel(world, nodes, count, byte3_zero, size, 1, 1, depth);
+    nodes[count++] = spawn_node_model_colors(world, sole, 1);
+    nodes[count++] = spawn_blueprint_paint(world, byte3_zero, (byte3) { size.x - 1, 0, size.z - 1 });
+    return link_blueprint_nodes(world, leather, nodes, count);
 }

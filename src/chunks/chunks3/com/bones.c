@@ -19,11 +19,14 @@ typedef struct {
 zoxc_octree_basic(MaskOctree, 0);
 create_octree_optimizer(MaskOctree, 1);
 // an entry's flags: combine_over (1) it covers what's under it (clothes, anchor over), combine_flipped (2) placed upside
-//  down (a sword hung on the back, hilt up), combine_fitted (4) not stretched across with the part it covers
+//  down (a sword hung on the back, hilt up), combine_fitted (4) not stretched across with the part it covers,
+//  combine_worn (8) gear, combine_skirt (16) round both legs
 zoxc_arrayd(CombineOver, byte);
 #define combine_over 1
 #define combine_flipped 2
 #define combine_fitted 4        // clothes fitted to its wearer's build (a model a build): placed at its own size
+#define combine_worn 8          // gear, not a part of the body: its colours its own (CombineShade)
+#define combine_skirt 16        // clothes round two parts at once (both legs): closed between them, moved there by the part that holds them
 zoxc_arrayd(CombineBones, byte);    // an entry's bone index
 zoxc_int3(FleshSize);               // the size of its parts without the clothes over them (bounds, collisions)
 zoxc_arrayd(CombineParents, byte);  // an entry's parent entry + 1 (0 none): parts joined to each other, the rest kept apart

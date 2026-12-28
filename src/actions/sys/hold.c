@@ -4,6 +4,28 @@ static inline float4 held_item_rotation() {
     return ik_turn_to(float3_up, (float3) { 0, 0, -1 }, (float3) { -1, 0, 0 }, (float3) { 0, -1, 0 });
 }
 
+#define held_grip_curl 0.75f
+
+// a hand's fingers closed round what has a grip (its kind's ItemOffset), open again without
+static void hold_fingers(ecs* world, entity hand, entity held) {
+    const entity kind = zox_valid(held) ? zox_getp(world, held) : 0;
+    const float curl = zox_valid(kind) && zox_has(kind, ItemOffset) ? held_grip_curl : 0;
+    hand_bone_curl(world, hand, (float[5]) { curl, curl, curl, curl, curl });
+}
+
+// leaned on it hangs from the hand as a stick does: its longer end from its grip (its ItemOffset) down past the fingers
+//  (-y), its front ahead with the thumb (-x)
+static float4 leaned_item_rotation(ecs* world, entity meta) {
+    const byte grip_low = zox_has(meta, ItemOffset) && zox_getv(meta, ItemOffset).y > 0;
+    return ik_turn_to(grip_low ? float3_up : float3_down, float3_forward, float3_down, float3_left);
+}
+
+// the skeleton leans on it: from its grip to its foot, metres
+static void hold_lean(ecs* world, entity skeleton, entity meta, float size) {
+    const float along = item_mesh_size(world, meta, size).y * 0.5f + fabsf(item_mesh_held_offset(world, meta, size).y);
+    zox_set(skeleton, LeanStick, { { along, 0 } });
+}
+
 // NOTE: Uses slot index to equip a new action
 void active_action_hold_system(iter* it) {
     zox_sys_on_begin();
@@ -34,12 +56,18 @@ void active_action_hold_system(iter* it) {
         // its weapon (fun/wield.c): drawn as its skill's picked, put back as another is (an item: back at once)
         const entity stand_in = zox_valid(aaction->value) ? zox_get_link(world, aaction->value, ActionHeld) : 0;
         const byte item_picked = zox_valid(stand_in) || (zox_valid(aaction->value) && zox_has(aaction->value, Item));
-        const entity picked = wield_slot(world, e, aaction->value);
+        const entity picked = wield_wanted(world, e, aaction->value);
         entity drawn = wield_drawn(world, e);
+        // leaning on it, no skill using it: in the hand from the start
+        const byte leans = picked && wield_slot(world, e, aaction->value) != picked;
         if (drawn && item_picked) {
             zox_remove(drawn, SlotDrawn);
             zox_setv(e, BodyDirty, zox_generate_body_start);
             drawn = 0;
+        } else if (leans && !drawn) {
+            zox_add(picked, SlotDrawn);
+            zox_setv(e, BodyDirty, zox_generate_body_start);
+            drawn = picked;
         } else if (drawn != picked && !wield_drawing(world, e)) {
             wield_reach(world, e, picked ? picked : drawn, picked ? aaction->value : zox_get_link(world, drawn, DataLink));
         }
@@ -79,11 +107,17 @@ void active_action_hold_system(iter* it) {
                     zox_getn(e));
             }
         }
+        if (zox_valid(hand)) {
+            hold_fingers(world, hand, held);
+        }
         // its guard further out while it holds an item (bones/dat/swings.c swing_guard_held)
         if (spawn_held && !zox_has(skeleton, HoldingItem)) {
             zox_add(skeleton, HoldingItem);
         } else if (!spawn_held && zox_has(skeleton, HoldingItem)) {
             zox_remove(skeleton, HoldingItem);
+        }
+        if (zox_has(skeleton, LeanStick)) {
+            zox_remove(skeleton, LeanStick);
         }
         if (!spawn_held) {
             continue;
@@ -104,9 +138,10 @@ void active_action_hold_system(iter* it) {
         //  the palm by half its depth (a flat cookie sits closer than a block); it sat out of the hand's back (-z)
         float4 rotation = quaternion_identity;
         if (zox_valid(hand)) {
-            rotation = held_item_rotation();
+            rotation = leans ? leaned_item_rotation(world, meta) : held_item_rotation();
             const float3 turned = float4_rotate_float3(rotation, item_mesh_size(world, meta, size));
-            position = (float3) { 0, 0, fabsf(turned.z) / 2.0f + 0.01f };
+            //  (leaned on, its grip's in the palm whatever's wider: a guard)
+            position = (float3) { 0, 0, (leans ? fminf(fabsf(turned.x), fabsf(turned.z)) : fabsf(turned.z)) / 2.0f + 0.01f };
             // its voxels' middle on the hand (a model needn't fill its grid), moved by its own offset (a sword's grip)
             position = float3_add(position, float4_rotate_float3(rotation, item_mesh_held_offset(world, meta, size)));
             // in the hand, not at its pivot: the bone sits at its joint (the wrist), its part's middle off it (at
@@ -133,6 +168,9 @@ void active_action_hold_system(iter* it) {
         }
         zox_set_parent(world, e2, bone_parent);*/
         if (mesh) {
+            if (leans) {
+                hold_lean(world, skeleton, meta, size);
+            }
             zox_add(mesh, HeldAction);
             zox_setv(mesh, LocalPosition3D, position);
             zox_setv(mesh, LocalRotation3D, rotation);
@@ -163,8 +201,8 @@ void active_action_restore_system(iter* it) {
         zox_sys_e();
         zox_sys_i(ActiveAction, aaction);
         zox_sys_o(ActiveActionDirty, dirty);
-        if (dirty->value || ((!zox_valid(aaction->value) ||
-            (!zox_has(aaction->value, Item) && !zox_is_linked_any(world, aaction->value, ActionHeld))) && !wield_drawn(world, e))) {
+        if (dirty->value || (!action_holds_item(world, aaction->value) && !wield_drawn(world, e) &&
+            !(zox_has(e, LeansOnHeld) && wield_wanted(world, e, aaction->value)))) {
             continue;
         }
         entity skeleton = zox_get_link(world, e, SkeletonLink);
