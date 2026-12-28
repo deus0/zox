@@ -18,13 +18,15 @@ bottom, with what it shows at its end. In reading order:
 | [graybox](graybox/_.c) | a level of plain boxes with no terrain: walls, a ramp, a step, crates |
 | [text](text/_.c) | a game told and played in text, on a screen or in a terminal |
 
-The games among them, straight into play:
+What they look like:
 
-| [![platformer](../img/samples/platformer.jpg)](platformer/_.c) | [![thirdperson](../img/samples/thirdperson.jpg)](thirdperson/_.c) | [![firstperson](../img/samples/firstperson.jpg)](firstperson/_.c) |
+| [<img src="../img/samples/platformer.gif" width="270" alt="platformer">](platformer/_.c) | [<img src="../img/samples/topdown.gif" width="270" alt="topdown">](topdown/_.c) | [<img src="../img/samples/thirdperson.gif" width="270" alt="thirdperson">](thirdperson/_.c) |
 | :---: | :---: | :---: |
-| [platformer](platformer/_.c) | [thirdperson](thirdperson/_.c) | [firstperson](firstperson/_.c) |
-| [![topdown](../img/samples/topdown.jpg)](topdown/_.c) | [![firstperson_smooth](../img/samples/firstperson_smooth.jpg)](firstperson_smooth/_.c) | [![graybox](../img/samples/graybox.jpg)](graybox/_.c) |
-| [topdown](topdown/_.c) | [firstperson_smooth](firstperson_smooth/_.c) | [graybox](graybox/_.c) |
+| [platformer](platformer/_.c) | [topdown](topdown/_.c) | [thirdperson](thirdperson/_.c) |
+| [<img src="../img/samples/firstperson.gif" width="270" alt="firstperson">](firstperson/_.c) | [<img src="../img/samples/firstperson_smooth.gif" width="270" alt="firstperson_smooth">](firstperson_smooth/_.c) | [<img src="../img/samples/graybox.gif" width="270" alt="graybox">](graybox/_.c) |
+| [firstperson](firstperson/_.c) | [firstperson_smooth](firstperson_smooth/_.c) | [graybox](graybox/_.c) |
+| [<img src="../img/samples/cube.gif" width="270" alt="cube">](cube/_.c) | [<img src="../img/samples/button.gif" width="270" alt="button">](button/_.c) | [<img src="../img/samples/voxels.gif" width="270" alt="voxels">](voxels/_.c) |
+| [cube](cube/_.c) | [button](button/_.c) | [voxels](voxels/_.c) |
 
 ## Run one
 

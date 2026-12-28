@@ -83,11 +83,13 @@ The [samples](sam/readme.md) are the shortest way in: small programs, from a fir
 
 Small programs to learn the engine from, each a single file. Run one with `bash bsh/sample.sh topdown`, see [all of them](sam/readme.md).
 
-| [![platformer](img/samples/platformer.jpg)](sam/platformer/_.c) | [![thirdperson](img/samples/thirdperson.jpg)](sam/thirdperson/_.c) | [![firstperson](img/samples/firstperson.jpg)](sam/firstperson/_.c) |
+| [<img src="img/samples/platformer.gif" width="270" alt="platformer">](sam/platformer/_.c) | [<img src="img/samples/topdown.gif" width="270" alt="topdown">](sam/topdown/_.c) | [<img src="img/samples/thirdperson.gif" width="270" alt="thirdperson">](sam/thirdperson/_.c) |
 | :---: | :---: | :---: |
-| [platformer](sam/platformer/_.c) | [thirdperson](sam/thirdperson/_.c) | [firstperson](sam/firstperson/_.c) |
-| [![topdown](img/samples/topdown.jpg)](sam/topdown/_.c) | [![firstperson_smooth](img/samples/firstperson_smooth.jpg)](sam/firstperson_smooth/_.c) | [![graybox](img/samples/graybox.jpg)](sam/graybox/_.c) |
-| [topdown](sam/topdown/_.c) | [firstperson_smooth](sam/firstperson_smooth/_.c) | [graybox](sam/graybox/_.c) |
+| [platformer](sam/platformer/_.c) | [topdown](sam/topdown/_.c) | [thirdperson](sam/thirdperson/_.c) |
+| [<img src="img/samples/firstperson.gif" width="270" alt="firstperson">](sam/firstperson/_.c) | [<img src="img/samples/firstperson_smooth.gif" width="270" alt="firstperson_smooth">](sam/firstperson_smooth/_.c) | [<img src="img/samples/graybox.gif" width="270" alt="graybox">](sam/graybox/_.c) |
+| [firstperson](sam/firstperson/_.c) | [firstperson_smooth](sam/firstperson_smooth/_.c) | [graybox](sam/graybox/_.c) |
+| [<img src="img/samples/cube.gif" width="270" alt="cube">](sam/cube/_.c) | [<img src="img/samples/button.gif" width="270" alt="button">](sam/button/_.c) | [<img src="img/samples/voxels.gif" width="270" alt="voxels">](sam/voxels/_.c) |
+| [cube](sam/cube/_.c) | [button](sam/button/_.c) | [voxels](sam/voxels/_.c) |
 
 ## Documentation
 

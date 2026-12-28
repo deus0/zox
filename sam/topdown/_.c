@@ -1,7 +1,7 @@
 // topdown: a 2D world seen from above, with a villager on it. WASD or a stick walks
 //  bash bsh/build.sh topdown --run
 #define tile_size 0.5f      // metres
-#define tiles_seen 20       // top to bottom
+#define tiles_seen 12       // top to bottom
 #define land_chunks 2       // each way from the middle
 enum { tile_water = 1, tile_sand, tile_grass };
 
@@ -35,7 +35,7 @@ static void spawn_villager(ecs* world, entity realm, float2 position) {
     const entity e = spawn_character2(world, prefab_character2, realm, position);
     zox_set_parent(world, e, realm);
     set_ZoxName(world, e, "Villager");      // its window's title, and its voice
-    zox_setv(e, FillColor, ((color) { 240, 200, 90, 255 }));
+    zox_setv(e, FillColor, ((color) { 240, 240, 235, 255 }));
     zox_link(world, e, Dialogue, spawn_dialogue_tree_texts(world, e, lines, 3).x);
 }
 
@@ -78,11 +78,11 @@ void topdown_player_event(iter* it) {
 
 void import_zoxgame(ecs* world) {
     zox_module(zoxgame);
+    zox_setv(prefab_player_character2, FillColor, ((color) { 250, 165, 60, 255 }));    // a circle of these, with no picture of its own
+    zox_setv(prefab_player_character2, OutlineColor, ((color) { 95, 50, 20, 255 }));
     game_name = "topdown";
     zox_game_type = zox_game_mode_2D;
     zox_game_camera_mode = zox_camera_state_2D;
-    zox_vignette = 0;       // the menus' dark corners and grain
-    zox_noise_strength = 0;
     zox_on_add(game_ui_players_ready_event, [none] players.PlayersReady);
     zox_on_add(topdown_blocks_event, [none] realms.Realm, [none] core.Generating);
     zox_on_add(game_play_at_boot_event, [in] games.GameState, [none] games.Game, [none] core.Dirty);  // straight into a new realm
@@ -90,4 +90,4 @@ void import_zoxgame(ecs* world) {
     zox_on_add(topdown_player_event, [in] players.PlayerState, [none] players.Player2, [none] core.Dirty);
 }
 
-// It shows a green island with a sandy shore, a circle on it that walks, and a yellow one that stands there: a villager
+// It shows a green island with a sandy shore, a circle on it that walks, and a white one that stands there: a villager

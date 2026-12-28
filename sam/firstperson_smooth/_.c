@@ -57,8 +57,6 @@ void import_zoxgame(ecs* world) {
     poly_terrain_size = (float2) { 256, 256 };      // metres
     poly_terrain_height = 32;
     poly_terrain_peak = 0;      // hills, no mountain in the middle
-    zox_vignette = 0;       // the menus' dark corners and grain
-    zox_noise_strength = 0;
     add_touch_button(world, (TouchButton) { .click = { &button_event_jump }, .corner = float2_bottom_right, .graph = texture_graph_arrow });
     zox_on_add(game_ui_players_ready_event, [none] players.PlayersReady);
     zox_on_add(firstperson_smooth_realm_event, [none] realms.Realm, [none] core.Generating);

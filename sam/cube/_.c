@@ -30,8 +30,6 @@ void import_zoxgame(ecs* world) {
     zox_module(zoxgame);
     game_name = "cube";
     zox_game_camera_mode = zox_camera_state_first_person;   // without one it has no field of view, and sees nothing
-    zox_vignette = 0;           // the menus' dark corners and grain
-    zox_noise_strength = 0;
     // the sun is no entity yet: where it is, and its light on what faces it and on the rest
     render_sun_direction = (float3) { 0.5f, 1, 0.8f };
     render_sun_light = float3_single(0.8f);

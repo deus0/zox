@@ -20,6 +20,13 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-28 [inputs] the wheel means one thing: in third person it zooms, in first person it steps the actionbar, it did both at once
   ([the action layer](../engine/inputs.md#the-action-layer), tst input_bindings)
 - 2026-12-28 [io] A cut off or damaged bmp or vox file is refused, saying which, and leaves nothing half read. A vox file of several models frees each one's voxels once (tests vox_torn, texture_bmp_damaged)
+- 2026-12-28 [rendering] post processing is a game's to turn on, off in the engine, the sky's grain too (zoxel has both as before). Zixel, zwarm, zeland and zedit
+  need the line as they move to this engine, and their touch buttons
+- 2026-12-28 [ui] a portrait and the mirror are drawn with post processing off too, their camera had no texture of its own to draw to
+  (tst window_contents_resize)
+- 2026-12-28 [samples] each has a gif in the readmes, all of a size. The platformer's ball is half its size and fits between tiles, no
+  loading text where no land streams in (tst load_ui_shown), the firstperson one walks (it waited on a body it never had, tst
+  bodiless_player), and a game with no icon has the engine's on android
 - 2026-12-28 [touch] a game says which touch buttons it has (`add_touch_button`), pause is every game's. They were zoxel's five in all of
   them (tst touch_buttons). The samples have jump, its arrow drawn by the engine
 - 2026-12-28 [samples] a first person sample's own nose isn't in its view

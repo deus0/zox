@@ -45,7 +45,7 @@ void import_zoxgame(ecs* world) {
 - A black screen: `zox_game_camera_mode` isn't set, so the camera has no field of view
 - A mesh that doesn't show, with the camera mode set: log its `MeshIndicies` length and the camera's `Position3D`. The camera starts at
   z 3 and looks down -z
-- `zox_vignette` and `zox_noise_strength` at 0 take off the menus' dark corners and grain
+- Post processing (outlines, bloom, the tonemap, dark corners, grain) is off till a game turns it on, `zox_disable_post_processing = 0`. The sky's grain too, `render_sky_grain`
 - What you spawn or add in a system or observer isn't there till it ends: `zox_has` and `zox_get_link` on it find nothing, and some
   helpers (`prefab_set_mesh_indicies`) then do nothing without a word. Give it all its data as you spawn it, a list built locally first
   and then `zox_set_ptr`
@@ -83,3 +83,5 @@ bash bsh/tst.sh lint
 
 Then a line in [the readme's table](../../sam/readme.md), where it's read in the order of learning. CI builds and starts each folder of
 `sam/` on every push, there's nothing to add for it. A sample has no tests of its own: what it shows is tested in the engine's module.
+
+Its picture in the readmes is a gif: how it's played goes in bsh/tools/sample_gifs.sh, then `bash bsh/tool.sh sample_gifs <name>`.

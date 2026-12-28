@@ -1,7 +1,8 @@
 // platformer: a 2D world seen from the side. A and D or a stick walk, space jumps
 //  bash bsh/build.sh platformer --run
 #define tile_size 0.5f     // metres
-#define tiles_seen 14       // top to bottom
+#define body_size 0.5f
+#define tiles_seen 10       // top to bottom
 #define land_chunks 2       // each way from the middle
 #define fall_speed_up 30.0f   // metres a second, each second
 enum { tile_dirt = 1, tile_grass };
@@ -71,7 +72,7 @@ void platformer_player_event(iter* it) {
         }
         const entity realm = zox_get_link(world, zox_get_parent(world, e), RealmLink);
         const entity land = zox_get_child_by_id(world, realm, zox_id(Chunk2Parent));
-        const float2 body = float2_single(0.95f);      // its picture is a metre wide
+        const float2 body = float2_single(0.95f * body_size);     // a bit under its picture, which is a metre at a scale of 1
         set_tile_body(world, character, land, (float2) { tile_size / 2, (hill_height(0) + 1) * tile_size + body.y / 2 }, body);
         set_character2_jumper(world, character, fall_speed_up);
         set_player2_view(world, e, land, tiles_seen);
@@ -81,11 +82,12 @@ void platformer_player_event(iter* it) {
 
 void import_zoxgame(ecs* world) {
     zox_module(zoxgame);
+    zox_setv(prefab_player_character2, Scale1, body_size);
+    zox_setv(prefab_player_character2, FillColor, ((color) { 250, 165, 60, 255 }));    // a circle of these, with no picture of its own
+    zox_setv(prefab_player_character2, OutlineColor, ((color) { 95, 50, 20, 255 }));
     game_name = "platformer";
     zox_game_type = zox_game_mode_2D;
     zox_game_camera_mode = zox_camera_state_2D;
-    zox_vignette = 0;       // the menus' dark corners and grain
-    zox_noise_strength = 0;
     add_touch_button(world, (TouchButton) { .click = { &button_event_jump }, .corner = float2_bottom_right, .graph = texture_graph_arrow });
     zox_on_add(game_ui_players_ready_event, [none] players.PlayersReady);
     zox_on_add(platformer_blocks_event, [none] realms.Realm, [none] core.Generating);

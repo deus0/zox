@@ -49,6 +49,15 @@ void firstperson_realm_event(iter* it) {
     }
 }
 
+// a body in place of one made of parts, as the engine puts a character on the land
+void firstperson_body_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_e();
+        spawn_capsule_body(world, e, 1, 30, (color_rgb) { 235, 130, 70 }, 1);  // a metre high, no head drawn: the camera is its eyes
+    }
+}
+
 // the engine makes the land, finds a place on it and spawns a character there (zox_game_mode_3D)
 void import_zoxgame(ecs* world) {
     zox_module(zoxgame);
@@ -58,9 +67,9 @@ void import_zoxgame(ecs* world) {
     zox_disable_towns = 1;
     world_height_default = 1;
     terrain_lod_far = 2;    // how far the land goes
-    zox_setv(prefab_character3_player, GenerateCharacter, 0);   // no parts to make its body of
-    zox_vignette = 0;       // the menus' dark corners and grain
-    zox_noise_strength = 0;
+    prefab_characters3_add_voxels(world);   // its characters live on blocks
+    zox_setv(prefab_character3_player, GenerateCharacter, 0);
+    zox_on_add(firstperson_body_event, [none] players.PlayerCharacter);
     add_touch_button(world, (TouchButton) { .click = { &button_event_jump }, .corner = float2_bottom_right, .graph = texture_graph_arrow });
     zox_on_add(game_ui_players_ready_event, [none] players.PlayersReady);
     zox_on_add(firstperson_realm_event, [none] realms.Realm, [none] core.Generating);

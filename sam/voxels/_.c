@@ -79,8 +79,6 @@ void import_zoxgame(ecs* world) {
     zox_module(zoxgame);
     game_name = "voxels";
     zox_game_camera_mode = zox_camera_state_first_person;   // without one it has no field of view, and sees nothing
-    zox_vignette = 0;       // the menus' dark corners and grain
-    zox_noise_strength = 0;
     world_height_default = 1;
     terrain_lod_far = 2;    // how far the land goes
     zox_on_add(game_ui_players_ready_event, [none] players.PlayersReady);   // each player gets a camera and a canvas

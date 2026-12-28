@@ -88,8 +88,6 @@ void import_zoxgame(ecs* world) {
     zox_module(zoxgame);
     game_name = "graybox";
     zox_game_camera_mode = zox_camera_state_first_person;
-    zox_vignette = 0;       // the menus' dark corners and grain
-    zox_noise_strength = 0;
     add_touch_button(world, (TouchButton) { .click = { &button_event_jump }, .corner = float2_bottom_right, .graph = texture_graph_arrow });
     zox_on_add(game_ui_players_ready_event, [none] players.PlayersReady);
     zox_on_add(graybox_realm_event, [none] realms.Realm, [none] core.Generating);
