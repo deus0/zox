@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # the machine the scripts run on, and helpers that work the same on each
 #   source bsh/devops/host.sh
-# host_os: linux or windows (git bash / msys). git bash has no zip, and its tar has no zstd, so the helpers use
-#   windows' own tar there (bsdtar: reads zstd, writes zips)
+# host_os: linux or windows (git bash / msys). git bash has no zip, and its tar has no zstd, nor has the tar of
+#   an older windows: the helpers write zips with windows' own (bsdtar) and read zstd with cmake, which every build there has
 
 is_windows_host() {
     case "$(uname -s)" in
@@ -32,7 +32,8 @@ host_cc() {
 }
 
 # link_folder <target, from the link's folder> <link>: a symlink, on windows a junction (no admin or developer mode),
-#   as git bash's own ln -s copies a folder there. it deletes nothing: an old copy in the link's place is set aside
+#   as git bash's own ln -s copies a folder there. an old copy in the link's place is set aside, not deleted. a link wsl's bash
+#   made is made again: git bash follows it, make and gcc don't ("no rule to make target")
 link_folder() {
     local target="$1" link="$2"
     if [[ -d "${link}" && ! -L "${link}" ]]; then
@@ -48,6 +49,9 @@ link_folder() {
         return
     fi
     target="$(cd "$(dirname "${link}")" && realpath "${target}")"
+    if [[ -L "${link}" ]] && [[ $(MSYS2_ARG_CONV_EXCL='*' cmd.exe /d /c if exist "$(cygpath -w "$(dirname "${link}")")\\$(basename "${link}")\\*" echo seen) != seen* ]]; then
+        rm -f -- "${link}"
+    fi
     if [[ -L "${link}" ]]; then
         [[ "$(realpath -m "${link}")" == "${target}" ]] && return 0
         echo "ERROR: [${link}] links to [$(readlink "${link}")] instead of [${target}], remove that link" >&2
@@ -92,7 +96,7 @@ extract_zst() {
     local archive="$1" into="$2"
     shift 2
     if [[ ${host_os} == "windows" ]]; then
-        windows_tar -xf "${archive}" -C "${into}" "$@"
+        cmake -E chdir "$(cygpath -m "$(realpath "${into}")")" cmake -E tar xf "$(cygpath -m "$(realpath "${archive}")")" "$@"
     else
         tar --zstd -xf "${archive}" -C "${into}" "$@"
     fi

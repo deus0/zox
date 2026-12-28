@@ -11,7 +11,8 @@ game's code is yours, and it stays on the engine it was tested with till you mov
     zox/        the engine, a submodule. bin/, zip/, tst/ and the libraries are in it
 ```
 
-On Linux you need git, make, gcc, cmake and what `bash zox/bsh/deps.sh` lists (apt's names); on Windows use git bash.
+On Linux you need git, make, gcc, cmake and what `bash zox/bsh/deps.sh` lists (apt's names); on Windows [Git for Windows](https://git-scm.com)
+and make, from PowerShell or Git Bash.
 
 ## 1. The project and the engine
 
@@ -45,11 +46,11 @@ game := <game>
 
 # src is linked where the engine looks for a game
 link:
-	@ [ -f zox/makefile ] || git submodule update --init zox
-	@ bash -c 'source zox/bsh/devops/host.sh && link_folder ../../src zox/gam/$(game)'
+	@ $(if $(wildcard zox/makefile),,git submodule update --init zox)
+	@ $(MAKE) -C zox game=$(game) link
 
 test: link
-	@ cd zox && bash bsh/tst.sh all --game $(game) --game-suite
+	@ $(MAKE) -C zox game=$(game) test_game
 
 # or the rule under it would make it
 makefile: ;
@@ -57,6 +58,9 @@ makefile: ;
 %: link
 	@ $(MAKE) -C zox game=$(game) $@
 ```
+
+It has no shell code of its own: on Windows make starts another shell than git's, and `bash` can be WSL's. The engine's makefile picks the
+right one.
 
 And a `.gitignore` for the headers the build writes into `src/`:
 

@@ -10,6 +10,9 @@ source bsh/devops/host.sh
 HOST_CC=$(host_cc)
 export HOST_CC   # header.c runs its preprocessor
 export LC_ALL=C
+# the preprocessor is told it's windows there, as the build is: its system headers aren't linux's (no poll.h)
+flecs=(-Iinc/flecs/distr -include flecs.h)
+! is_windows_host || flecs=(-Dzox_windows "${flecs[@]}")
 bash bsh/devops/submodule.sh inc/flecs
 
 games() { local game; for game in gam/*/_.c; do basename "${game%/_.c}"; done; }
@@ -45,7 +48,7 @@ own_key() { xargs -d '\n' sha256sum < <(header_list) | sha256sum; }
 # one module's alone, after a build made the rest: those before it as they are on disk. A copy of one (another folder with
 #  its name) too, its header beside it
 if [[ -n ${1:-} ]]; then
-    lower=(-Iinc/flecs/distr -include flecs.h)
+    lower=("${flecs[@]}")
     # a game's sub modules are under it and each other
     beside=$1
     [[ $1 != gam/*/* ]] || beside=${1%/*}
@@ -82,7 +85,7 @@ if [[ ! -x $tool || bsh/devops/header.c -nt $tool ]]; then
     mv "obj/header.$$${host_exe}" "$tool"
 fi
 # a module's macro calls are expanded with flecs' macros and the headers of the modules before it
-lower=(-Iinc/flecs/distr -include flecs.h)
+lower=("${flecs[@]}")
 for module in $(split_modules); do
     "$tool" "src/$module" "${lower[@]}"
     lower+=(-include "src/$module/_.h")

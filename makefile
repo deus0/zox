@@ -73,7 +73,7 @@ target_dev 	:= bin/$(GAME)-dev.$(BIN_EXT)
 DFLAGS 		+= -Dzox_game=$(GAME)
 
 
-.PHONY: game help clean build dev pick run rund runp runpd gdb val convert test tests
+.PHONY: game help clean build dev pick run rund runp runpd gdb val convert test tests link test_game
 # .DEFAULT_GOAL := build
 
 
@@ -130,6 +130,13 @@ tests:
 
 test:
 	@ bash bsh/tst.sh $(if $(name),$(name),all)
+
+# a game in a project of its own (doc/howto/game.md) calls these two: its src linked into gam/, and its own tests
+link:
+	@ bash -c 'source bsh/devops/host.sh && link_folder ../../src gam/$(GAME)'
+
+test_game:
+	@ bash bsh/tst.sh all --game $(GAME) --game-suite
 
 profiler: $(SRCS)
 	bash bsh/build.sh $(GAME) ${build_args} --debug --logs --timings --profiler

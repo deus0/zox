@@ -14,7 +14,7 @@ find_winlibs_bin() {
     local packages
     packages="$(cygpath -u "${LOCALAPPDATA}")/Microsoft/WinGet/Packages"
     find "${packages}" -maxdepth 4 -type f -path "*${winlibs_id}*/mingw64/bin/gcc.exe" 2> /dev/null \
-        | head -n 1 | xargs -r dirname
+        | head -n 1 | xargs -r dirname || true     # none installed yet
 }
 
 has_windows_toolchain() {
@@ -64,7 +64,7 @@ python_id="Python.Python.3.12"
 find_windows_python() {
     local programs
     programs="$(cygpath -u "${LOCALAPPDATA}")/Programs/Python"
-    find "${programs}" -maxdepth 2 -type f -name python.exe 2> /dev/null | sort -V | tail -n 1
+    find "${programs}" -maxdepth 2 -type f -name python.exe 2> /dev/null | sort -V | tail -n 1 || true
 }
 
 install_windows_python() {
