@@ -4,6 +4,8 @@ static entity zox_tst_taskbar_windows[2];
 static const color zox_tst_taskbar_colors[] = { { 255, 0, 0, 255 }, { 0, 255, 0, 255 } };
 static char* const zox_tst_taskbar_names[] = { "Fixture Alpha", "Fixture Beta" };
 static char* const zox_tst_taskbar_textures[] = { "tst_taskbar_alpha", "tst_taskbar_beta" };
+static byte* zox_tst_taskbar_screen;
+static int2 zox_tst_taskbar_size;
 
 static entity zox_tst_taskbar_open(ecs* world, entity player, int index) {
     const entity canvas = zox_get_link(world, player, CanvasLink);
@@ -178,19 +180,19 @@ static byte zox_tst_taskbar_ready(ecs* world) {
                 !zox_tst_ui_pointer_position(world, canvas, icons[1], &icon_points[1])) {
                 return 0;
             }
-            zox_tst_ui_capture("taskbar.bmp");
-            break;
-        case 2: {
-            zox_tst_waiting = "the taskbar screenshot";
-            if (zox_screenshot_request[0]) {
+            zox_tst_taskbar_screen = zox_tst_screen(&zox_tst_taskbar_size);
+            if (!zox_tst_taskbar_screen) {
                 return 0;
             }
-            int2 size = int2_zero;
-            byte* pixels = zox_load_bmp(zox_tst_path("taskbar.bmp"), &size);
+            break;
+        case 2: {
+            const int2 size = zox_tst_taskbar_size;
+            byte* pixels = zox_tst_taskbar_screen;
             for (int i = 0; i < 2; i++) {
                 zox_tst_check(zox_tst_ui_pixel_is(pixels, size, icon_points[i], zox_tst_taskbar_colors[i]),
                     "%s icon did not draw at [%i,%i]", zox_tst_taskbar_names[i], icon_points[i].x, icon_points[i].y);
             }
+            zox_tst_look("taskbar", pixels, size);
             free(pixels);
             break;
         }

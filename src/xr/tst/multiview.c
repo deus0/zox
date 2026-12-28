@@ -17,9 +17,9 @@ float4 zox_tst_xr_mv_prev = { 0 }; // the head camera's rotation the frame befor
 int zox_tst_xr_mv_still_run = 0;   // frames in a row its rotation changed less than still
 static inline int zox_tst_terrain_busy(ecs* world, entity terrain);
 
-static inline const char* zox_tst_xr_mv_path(byte views) {
-    return zox_tst_path(views ? "xr_multiview_views.bmp" : "xr_multiview_eyes.bmp");
-}
+static byte* zox_tst_xr_mv_screens[2];     // each eye alone, then both in one pass
+static int2 zox_tst_xr_mv_size;
+static const char* const zox_tst_xr_mv_names[2] = { "xr_multiview_eyes", "xr_multiview_views" };
 
 void zox_tst_xr_multiview_setup() {
     zox_tst_xr_sim_setup();
@@ -49,9 +49,6 @@ byte zox_tst_xr_multiview_ready(ecs* world) {
     }
     zox_setv(xr_camera, CameraVignette, 1);
     zox_tst_waiting = "the two shots";
-    if (zox_screenshot_request[0]) {
-        return 0;
-    }
     if (zox_tst_xr_mv_stage == 3) {
         xr_views_per_eye = 0;
         updating_time = 1;
@@ -68,8 +65,12 @@ byte zox_tst_xr_multiview_ready(ecs* world) {
     if (++zox_tst_xr_mv_frames < zox_tst_xr_mv_wait) {
         return 0;
     }
+    byte* screen = zox_tst_screen(&zox_tst_xr_mv_size);
+    if (!screen) {
+        return 0;
+    }
+    zox_tst_xr_mv_screens[zox_tst_xr_mv_stage == 2] = screen;
     zox_tst_xr_mv_frames = 0;
-    snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_xr_mv_path(zox_tst_xr_mv_stage == 2));
     zox_tst_xr_mv_stage++;
     zox_tst_progress(zox_tst_xr_mv_stage);
     return 0;
@@ -88,11 +89,11 @@ void zox_tst_xr_multiview_check(ecs* world) {
 #ifdef zox_multiview_offscreen
     zox_tst_check(!post || xr_views_post_drawn > 0, "post processing on but no one pass drew both eyes' post");
 #endif
-    int2 size, size2;
-    byte* eyes = zox_load_bmp(zox_tst_xr_mv_path(0), &size);
-    byte* views = zox_load_bmp(zox_tst_xr_mv_path(1), &size2);
-    zox_tst_check(eyes && views && int2_equals(size, size2), "no shots, or of different sizes");
-    if (eyes && views && int2_equals(size, size2)) {
+    const int2 size = zox_tst_xr_mv_size;
+    byte* eyes = zox_tst_xr_mv_screens[0];
+    byte* views = zox_tst_xr_mv_screens[1];
+    zox_tst_check(eyes && views, "the screens weren't read");
+    if (eyes && views) {
         int differ = 0, drawn = 0;
         double difference = 0;
         for (int y = 0; y < size.y; y++) {
@@ -111,8 +112,11 @@ void zox_tst_xr_multiview_check(ecs* world) {
         zox_tst_check(drawn > total * 0.3f, "both eyes in one pass drew little [%.2f]", drawn / total);
         zox_tst_check(differ < total * 0.005f, "the passes differ in [%i] pixels", differ);
     }
-    free(eyes);
-    free(views);
+    for (byte i = 0; i < 2; i++) {
+        zox_tst_look(zox_tst_xr_mv_names[i], zox_tst_xr_mv_screens[i], size);
+        free(zox_tst_xr_mv_screens[i]);
+        zox_tst_xr_mv_screens[i] = NULL;
+    }
 }
 
 void zox_tsts_xr_multiview(ecs* world) {

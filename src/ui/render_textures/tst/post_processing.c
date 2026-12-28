@@ -14,7 +14,9 @@ guint zox_tst_pp_rbo = 0;
 uint zox_tst_pp_pass = 0;
 uint zox_tst_pp_ui_pass = 0;
 byte zox_tst_pp_settled = 0;
-const char* zox_tst_pp_files[3] = { "before.bmp", "after.bmp", "restored.bmp" };
+static const char* zox_tst_pp_files[3] = { "before", "after", "restored" };
+static byte* zox_tst_pp_images[3];
+static int2 zox_tst_pp_sizes[3];
 
 static byte zox_tst_pp_state(ecs* world, byte enabled) {
     const entity camera = main_cameras[0];
@@ -65,9 +67,6 @@ byte zox_tst_post_processing_ready(ecs* world) {
     }
     zox_tst_pp_frames++;
     zox_tst_progress(zox_tst_pp_stage * 1000 + zox_tst_pp_frames);
-    if (zox_screenshot_request[0]) {
-        return 0;
-    }
     if (!(zox_tst_pp_stage % 2) &&
         (zox_tst_camera_render_passes <= zox_tst_pp_pass || zox_tst_ui_render_passes <= zox_tst_pp_ui_pass)) {
         zox_tst_waiting = "a render pass in this path";
@@ -122,8 +121,11 @@ byte zox_tst_post_processing_ready(ecs* world) {
         return 1;
     }
     if (zox_tst_pp_stage % 2 == 0) {
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s",
-            zox_tst_path(zox_tst_pp_files[zox_tst_pp_stage / 2]));
+        const byte slot = zox_tst_pp_stage / 2;
+        zox_tst_pp_images[slot] = zox_tst_screen(&zox_tst_pp_sizes[slot]);
+        if (!zox_tst_pp_images[slot]) {
+            return 0;
+        }
     } else {
         const byte value = zox_tst_pp_stage == 1 ? !zox_tst_pp_initial : zox_tst_pp_initial;
         zox_tst_pp_pass = zox_tst_camera_render_passes;
@@ -147,11 +149,10 @@ void zox_tst_post_processing_check(ecs* world) {
         zox_tst_check(zox_getv(zox_tst_pp_camera, FrameBufferLink) == zox_tst_pp_fbo, "the camera's fbo wasn't reused");
         zox_tst_check(zox_getv(zox_tst_pp_camera, RenderBufferLink) == zox_tst_pp_rbo, "the camera's rbo wasn't reused");
     }
-    byte* images[3] = { 0 };
-    int2 sizes[3];
+    byte** images = zox_tst_pp_images;
+    int2* sizes = zox_tst_pp_sizes;
     for (byte i = 0; i < 3; i++) {
-        images[i] = zox_load_bmp(zox_tst_path(zox_tst_pp_files[i]), &sizes[i]);
-        zox_tst_check(images[i], "[%s] wasn't saved", zox_tst_pp_files[i]);
+        zox_tst_check(images[i], "[%s] wasn't read", zox_tst_pp_files[i]);
         if (!images[i]) {
             continue;
         }
@@ -190,6 +191,7 @@ void zox_tst_post_processing_check(ecs* world) {
         zox_tst_check(apart < sizes[0].x * sizes[0].y / 100, "switched back, [%i] pixels differ from the first view", apart);
     }
     for (byte i = 0; i < 3; i++) {
+        zox_tst_look(zox_tst_pp_files[i], images[i], sizes[i]);
         free(images[i]);
     }
 }

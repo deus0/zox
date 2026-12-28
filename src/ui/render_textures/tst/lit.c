@@ -8,7 +8,8 @@
 //  - then the sun from in front (behind the quads): both faces ambient only (0.2), much darker
 //  - checks: both drawn, the left brighter than the right in the sun, both darker with the sun behind them
 //  - run: bash bsh/tst.sh lit_mesh (and --vulkan: the same checks on the other backend)
-const char* zox_tst_lit_files[2] = { "lit_mesh_sun.bmp", "lit_mesh_shade.bmp" };
+static byte* zox_tst_lit_images[2];     // the screen in the sun, and with the sun behind
+static int2 zox_tst_lit_size;
 byte zox_tst_lit_stage = 0;
 int zox_tst_lit_frames = 0;
 entity zox_tst_lit_mesh = 0;
@@ -67,16 +68,13 @@ byte zox_tst_lit_mesh_ready(ecs* world) {
     if (!zox_getv(zox_tst_lit_mesh, MeshRenderCount)) {
         return 0;
     }
-    zox_tst_waiting = "the screenshots";
+    zox_tst_waiting = "the screen's pixels";
     zox_tst_lit_frames++;
     zox_tst_progress(zox_tst_lit_stage * 1000 + zox_tst_lit_frames);
-    if (zox_screenshot_request[0]) {
-        return 0;
-    }
     if (zox_tst_lit_stage >= 2) {
         return 1;
     }
-    // the sun from behind the camera, then from in front of it; two camera render passes drawn with it, then saved
+    // the sun from behind the camera, then from in front of it; two camera render passes drawn with it, then read
     static uint passes = 0;
     render_sun_direction = float4_rotate_float3(rotation, zox_tst_lit_stage == 0 ? (float3) { 0.5f, 0, 1 } : (float3) { 0, 0, -1 });
     if (zox_tst_lit_frames == 1) {
@@ -85,7 +83,10 @@ byte zox_tst_lit_mesh_ready(ecs* world) {
     if (zox_tst_camera_render_passes < passes + 2) {
         return 0;
     }
-    snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path(zox_tst_lit_files[zox_tst_lit_stage]));
+    zox_tst_lit_images[zox_tst_lit_stage] = zox_tst_screen(&zox_tst_lit_size);
+    if (!zox_tst_lit_images[zox_tst_lit_stage]) {
+        return 0;
+    }
     zox_tst_lit_stage++;
     zox_tst_lit_frames = 0;
     return 0;
@@ -105,18 +106,17 @@ static inline int zox_tst_lit_at(const byte* pixels, int2 size, float x, float y
 void zox_tst_lit_mesh_check(ecs* world) {
     (void) world;
     zox_tst_check(zox_tst_lit_stage == 2, "it stopped at stage [%i]", zox_tst_lit_stage);
-    int2 sizes[2];
-    byte* images[2];
+    byte** images = zox_tst_lit_images;
+    const int2 size = zox_tst_lit_size;
     for (byte i = 0; i < 2; i++) {
-        images[i] = zox_load_bmp(zox_tst_path(zox_tst_lit_files[i]), &sizes[i]);
-        zox_tst_check(images[i], "[%s] wasn't saved", zox_tst_lit_files[i]);
+        zox_tst_check(images[i], "the view [%i] wasn't read", i);
     }
     if (images[0] && images[1]) {
         // in each quad at any window size, clear of the menu's title band (0.44 to 0.56 from the top)
-        const int left = zox_tst_lit_at(images[0], sizes[0], 0.38f, 0.28f);
-        const int right = zox_tst_lit_at(images[0], sizes[0], 0.7f, 0.28f);
-        const int left_shade = zox_tst_lit_at(images[1], sizes[1], 0.38f, 0.28f);
-        const int right_shade = zox_tst_lit_at(images[1], sizes[1], 0.7f, 0.28f);
+        const int left = zox_tst_lit_at(images[0], size, 0.38f, 0.28f);
+        const int right = zox_tst_lit_at(images[0], size, 0.7f, 0.28f);
+        const int left_shade = zox_tst_lit_at(images[1], size, 0.38f, 0.28f);
+        const int right_shade = zox_tst_lit_at(images[1], size, 0.7f, 0.28f);
         zox_log("[tst] sun: left [%i] right [%i], sun behind: left [%i] right [%i]", left, right, left_shade, right_shade);
         zox_tst_check(left_shade > 15 && right_shade > 15, "a quad isn't drawn [%i %i]", left_shade, right_shade);
         zox_tst_check(left > right + 30, "the face to the sun [%i] isn't brighter than the one turned away [%i]", left, right);
@@ -124,6 +124,7 @@ void zox_tst_lit_mesh_check(ecs* world) {
         zox_tst_check(left > left_shade * 2, "the face to the sun [%i] isn't much brighter than ambient [%i]", left, left_shade);
     }
     for (byte i = 0; i < 2; i++) {
+        zox_tst_look(i ? "shade" : "sun", images[i], size);
         free(images[i]);
     }
 }

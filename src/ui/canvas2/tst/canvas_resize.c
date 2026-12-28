@@ -14,7 +14,7 @@ static byte zox_tst_canvas_resize_ready(ecs* world) {
     static int2 point, old_point;
     // within the test window's 460x460: a hidden window's gl surface never grows, past it reads garbage
     static const int2 sizes[] = { { 440, 300 }, { 300, 440 }, { 440, 300 } };
-    static const char* const shots[] = { "wide.bmp", "tall.bmp", "wide_again.bmp" };
+    static const char* const shots[] = { "wide", "tall", "wide_again" };
     const int2 inset = { 180, 190 };
     zox_tst_progress(shape * 10 + step);
     switch (step) {
@@ -63,21 +63,22 @@ static byte zox_tst_canvas_resize_ready(ecs* world) {
             }
             old_point = point;
             point = next_point;
-            zox_tst_ui_capture(shots[shape]);
+            int2 size = int2_zero;
+            zox_tst_screen(&size);     // asked for now, read in the next step
             break;
         }
         case 3: {
-            zox_tst_waiting = "the resized frame screenshot";
-            if (zox_screenshot_request[0]) {
+            zox_tst_waiting = "the resized frame's pixels";
+            int2 size = int2_zero;
+            byte* pixels = zox_tst_screen(&size);
+            if (!pixels) {
                 return 0;
             }
-            int2 size = int2_zero;
-            byte* pixels = zox_load_bmp(zox_tst_path(shots[shape]), &size);
             const byte drawn = zox_tst_ui_pixel_is(pixels, size, point, zox_tst_ui_red);
             const byte stale = shape && zox_tst_ui_pixel_is(pixels, size, old_point, zox_tst_ui_red);
             if (!drawn || stale) {
                 free(pixels);
-                zox_tst_ui_capture(shots[shape]);
+                zox_tst_screen(&size);     // not drawn yet: another to read
                 return 0;
             }
             int2 hit;
@@ -91,6 +92,7 @@ static byte zox_tst_canvas_resize_ready(ecs* world) {
                 zox_tst_check(pixels && !zox_tst_ui_pixel_is(pixels, size, old_point, zox_tst_ui_red),
                     "after resizing, the button still drew at its old position [%i,%i]", old_point.x, old_point.y);
             }
+            zox_tst_look(shots[shape], pixels, size);
             free(pixels);
             break;
         }

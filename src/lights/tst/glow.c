@@ -8,7 +8,8 @@
 //  - on the clamp tonemap (as it was written for): the soft one, the default since 2026-11-28, compresses colours past
 //    white
 //  - run: bash bsh/tst.sh glow_view
-extern char zox_screenshot_request[256];
+static byte* zox_tst_gview_image = NULL;     // the view, read from the screen
+static int2 zox_tst_gview_size;
 byte zox_tst_gview_stage = 0;
 int zox_tst_gview_frames = 0;
 
@@ -70,7 +71,7 @@ byte zox_tst_glow_view_ready(ecs* world) {
         {
             return 0;
         }
-        // its screen texture is made on its first pass, then the screenshot at the end of a frame it drew in
+        // its screen texture is made on its first pass, then the screen read at the end of a frame it drew in
         zox_tst_waiting = "the view drawn twice";
         static uint passes = 0;
         if (!zox_tst_gview_frames++) {
@@ -112,15 +113,17 @@ byte zox_tst_glow_view_ready(ecs* world) {
                 }
             }
         }
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("glow_view.bmp"));
+        zox_tst_gview_image = zox_tst_screen(&zox_tst_gview_size);
+        if (!zox_tst_gview_image) {
+            return 0;
+        }
         zox_tst_gview_stage = 3;
         return 0;
     }
-    zox_tst_waiting = "the screenshot";
-    return !zox_screenshot_request[0];
+    return 1;
 }
 
-// a face's middle's average colour in the screenshot, where a point lands in the test's view
+// a face's middle's average colour in the screen, where a point lands in the test's view
 static inline int3 zox_tst_gview_seen(ecs* world, const byte* image, int2 size, float3 point) {
     const float4 seen = camera_project_point(zox_getv(zox_tst_gview_camera, ViewProjectionMatrix), point);
     const int x = (int) ((seen.x + 1) * 0.5f * size.x);
@@ -139,15 +142,14 @@ static inline int3 zox_tst_gview_seen(ecs* world, const byte* image, int2 size, 
 }
 
 void zox_tst_glow_view_check(ecs* world) {
-    int2 size;
-    byte* image = zox_load_bmp(zox_tst_path("glow_view.bmp"), &size);
-    zox_tst_check(image, "glow_view.bmp wasn't saved");
+    const int2 size = zox_tst_gview_size;
+    byte* image = zox_tst_gview_image;
+    zox_tst_check(image, "the screen wasn't read");
     if (!image) {
         return;
     }
     const int3 glow = zox_tst_gview_seen(world, image, size, zox_tst_gview_front(zox_tst_gview_glow));
     const int3 plain = zox_tst_gview_seen(world, image, size, zox_tst_gview_front(zox_tst_gview_plain));
-    free(image);
     zox_log("[tst] glow_view: the glow stone's face [%i %i %i], the plain block's [%i %i %i], blocks' light over it [%i], in its mesh colours [%i]",
         glow.x, glow.y, glow.z, plain.x, plain.y, plain.z, zox_tst_gview_block, zox_tst_gview_mesh_block);
     zox_tst_check(zox_tst_gview_block > darklight, "blocks' light over the glow stone is [%i]: not in its own tree", zox_tst_gview_block);
@@ -157,4 +159,6 @@ void zox_tst_glow_view_check(ecs* world) {
     zox_tst_check(glow.x > plain.x + 16 && glow.y > plain.y + 16 && glow.z > plain.z + 16,
         "the glow stone [%i %i %i] isn't drawn brighter than the plain block [%i %i %i]", glow.x, glow.y, glow.z,
         plain.x, plain.y, plain.z);
+    zox_tst_look("glow_view", image, size);
+    free(image);
 }

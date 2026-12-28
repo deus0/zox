@@ -2,6 +2,14 @@ static entity sky2_test_cameras[2];
 static entity sky2_test_skies[2];
 static int sky2_test_stage;
 static entity sky2_test_realm;
+static byte* sky2_test_screens[5];     // the sky, restored, resized, at night, disabled
+static int2 sky2_test_sizes[5];
+
+// the screen read into slot: 1 once it is
+static byte sky2_test_capture(int slot) {
+    sky2_test_screens[slot] = zox_tst_screen(&sky2_test_sizes[slot]);
+    return sky2_test_screens[slot] != NULL;
+}
 
 static void sky2_test_setup(void) {
 #ifdef zox_tst_renderer_fixture
@@ -41,9 +49,6 @@ static byte sky2_test_ready(ecs* world) {
         sky2_test_stage++;
         return 0;
     }
-    if (zox_screenshot_request[0]) {
-        return 0;
-    }
     for (int i = 0; i < 2; i++) {
         if (!zox_getv(sky2_test_skies[i], MaterialGPULink) || zox_has(sky2_test_skies[i], SkyColorsDirty) ||
             zox_has(sky2_test_skies[i], SkyColorsUpdate)) {
@@ -52,25 +57,35 @@ static byte sky2_test_ready(ecs* world) {
         }
     }
     if (sky2_test_stage == 1) {
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("sky2.bmp"));
+        if (!sky2_test_capture(0)) {
+            return 0;
+        }
     } else if (sky2_test_stage == 2) {
         zox_setv(sky2_test_cameras[0], Position3D, ((float3) { 50, -70, 90 }));
         zox_setv(sky2_test_cameras[0], FieldOfView, 40);
         opengl_dispose_resources(world);
     } else if (sky2_test_stage == 3) {
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("sky2_restored.bmp"));
+        if (!sky2_test_capture(1)) {
+            return 0;
+        }
     } else if (sky2_test_stage == 4) {
         const int2 before = zox_getv(sky2_test_cameras[0], PixelSize);
         zox_setv(sky2_test_cameras[0], PixelSize, ((int2) { before.x, before.y / 2 }));
     } else if (sky2_test_stage == 5) {
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("sky2_resized.bmp"));
+        if (!sky2_test_capture(2)) {
+            return 0;
+        }
     } else if (sky2_test_stage == 6) {
         zox_setv(sky2_test_realm, ClockTime, (1 - sun_day_start) * sun_day_length);
     } else if (sky2_test_stage == 7) {
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("sky2_night.bmp"));
+        if (!sky2_test_capture(3)) {
+            return 0;
+        }
     } else if (sky2_test_stage == 8) {
         noskybox = 1;
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("sky2_disabled.bmp"));
+        if (!sky2_test_capture(4)) {
+            return 0;
+        }
     } else {
         return 1;
     }
@@ -80,13 +95,14 @@ static byte sky2_test_ready(ecs* world) {
 
 static void sky2_test_check(ecs* world) {
     (void) world;
-    int2 size, restored_size, resized_size, night_size, disabled_size;
-    byte* initial = zox_load_bmp(zox_tst_path("sky2.bmp"), &size);
-    byte* restored = zox_load_bmp(zox_tst_path("sky2_restored.bmp"), &restored_size);
-    byte* resized = zox_load_bmp(zox_tst_path("sky2_resized.bmp"), &resized_size);
-    byte* night = zox_load_bmp(zox_tst_path("sky2_night.bmp"), &night_size);
-    byte* disabled = zox_load_bmp(zox_tst_path("sky2_disabled.bmp"), &disabled_size);
-    zox_tst_check(initial && restored && resized && night && disabled, "a Sky2 capture was missing");
+    byte* initial = sky2_test_screens[0];
+    byte* restored = sky2_test_screens[1];
+    byte* resized = sky2_test_screens[2];
+    byte* night = sky2_test_screens[3];
+    byte* disabled = sky2_test_screens[4];
+    const int2 size = sky2_test_sizes[0], restored_size = sky2_test_sizes[1], resized_size = sky2_test_sizes[2];
+    const int2 night_size = sky2_test_sizes[3], disabled_size = sky2_test_sizes[4];
+    zox_tst_check(initial && restored && resized && night && disabled, "a Sky2 screen wasn't read");
     if (initial && restored && resized && night && disabled) {
         const byte* top = zox_tst_pixel(initial, size, size.x / 4, size.y / 8);
         const byte* bottom = zox_tst_pixel(initial, size, size.x / 4, size.y * 7 / 8);
@@ -106,11 +122,11 @@ static void sky2_test_check(ecs* world) {
         const byte* off = zox_tst_pixel(disabled, disabled_size, disabled_size.x / 4, disabled_size.y / 8);
         zox_tst_check(zox_tst_pixel_difference(top, off) > 30, "the disabled sky was still visible");
     }
-    free(initial);
-    free(restored);
-    free(resized);
-    free(night);
-    free(disabled);
+    static const char* names[5] = { "sky2", "restored", "resized", "night", "disabled" };
+    for (int i = 0; i < 5; i++) {
+        zox_tst_look(names[i], sky2_test_screens[i], sky2_test_sizes[i]);
+        free(sky2_test_screens[i]);
+    }
 }
 
 static void zox_tsts_sky2(void) {

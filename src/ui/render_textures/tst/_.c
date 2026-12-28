@@ -1,18 +1,18 @@
 // tst: eyelids, a camera's lids close over its view (CameraLids, res/shaders/render_texture_rgb.frag)
 //  - on the menus, no realm or player: the menu's camera (every 3D camera has lids) in a void, the skybox disabled,
 //    a light grey clear, no vignette or blur, so its whole view is evenly lit
-//  - its view saved three times: lids open (0), part shut (0.7), shut (1)
+//  - its view read from the screen three times: lids open (0), part shut (0.7), shut (1)
 //  - part shut: an eye's shape, the lids reach further at the sides than in the middle (their curve): a spot
 //    between the lids in the middle is lit, the same height at the side is shut; above and below the middle's
 //    opening dark (the menu's title band, 0.44 to 0.56, isn't lidded: spots clear of it)
 //  - shut: dark everywhere the view shows (spots clear of the title band, 0.44 to 0.56 from the top)
 //  - run: bash bsh/tst.sh eyelids
-extern char zox_screenshot_request[256];
 byte zox_tst_lids_stage = 0;
 int zox_tst_lids_frames = 0;
 byte zox_tst_lids_void = 0;
 const float zox_tst_lids_values[3] = { 0, 0.7f, 1 };
-const char* zox_tst_lids_files[3] = { "eyelids_open.bmp", "eyelids_half.bmp", "eyelids_shut.bmp" };
+static byte* zox_tst_lids_images[3];
+static int2 zox_tst_lids_size;
 
 // the camera in a void: no skybox (Disabled, out of every query), a light clear colour, nothing over its view
 void zox_tst_lids_make_void(ecs* world, entity camera) {
@@ -62,16 +62,13 @@ byte zox_tst_eyelids_ready(ecs* world) {
         zox_tst_waiting = "the screen fader to fade out";
         return 0;
     }
-    zox_tst_waiting = "the lids' screenshots";
+    zox_tst_waiting = "the lids' views";
     zox_tst_lids_frames++;
     zox_tst_progress(zox_tst_lids_stage * 1000 + zox_tst_lids_frames);
-    if (zox_screenshot_request[0]) {
-        return 0;
-    }
     if (zox_tst_lids_stage >= 3) {
         return 1;
     }
-    // set, then two camera render passes drawn with it (as hdr's views), then saved
+    // set, then two camera render passes drawn with it (as hdr's views), then read
     static uint passes = 0;
     if (zox_tst_lids_frames == 1) {
         zox_setv(camera, CameraLids, zox_tst_lids_values[zox_tst_lids_stage]);
@@ -81,7 +78,10 @@ byte zox_tst_eyelids_ready(ecs* world) {
     if (zox_tst_camera_render_passes < passes + 2) {
         return 0;
     }
-    snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path(zox_tst_lids_files[zox_tst_lids_stage]));
+    zox_tst_lids_images[zox_tst_lids_stage] = zox_tst_screen(&zox_tst_lids_size);
+    if (!zox_tst_lids_images[zox_tst_lids_stage]) {
+        return 0;
+    }
     zox_tst_lids_stage++;
     zox_tst_lids_frames = 0;
     return 0;
@@ -103,17 +103,15 @@ static inline int zox_tst_lids_at(const byte* pixels, int2 size, float x, float 
 void zox_tst_eyelids_check(ecs* world) {
     (void) world;
     zox_tst_check(zox_tst_lids_stage == 3, "it stopped at stage [%i]", zox_tst_lids_stage);
-    int2 sizes[3];
-    byte* images[3];
+    byte** images = zox_tst_lids_images;
     for (byte i = 0; i < 3; i++) {
-        images[i] = zox_load_bmp(zox_tst_path(zox_tst_lids_files[i]), &sizes[i]);
-        zox_tst_check(images[i], "[%s] wasn't saved", zox_tst_lids_files[i]);
+        zox_tst_check(images[i], "the lids' view [%i] wasn't read", i);
     }
     if (images[0] && images[1] && images[2]) {
         const byte* open = images[0];
         const byte* half = images[1];
         const byte* shut = images[2];
-        const int2 size = sizes[0];
+        const int2 size = zox_tst_lids_size;
         const int dark = 30;
         // part shut (0.7), the shader's lids from the top 0.6 * 0.7 and the bottom 0.4 * 0.7 of the height, times
         //  1 + 0.8 u * u (u -1 to 1 across), from the top of the image:
@@ -141,6 +139,7 @@ void zox_tst_eyelids_check(ecs* world) {
         }
     }
     for (byte i = 0; i < 3; i++) {
+        zox_tst_look(i == 0 ? "open" : i == 1 ? "half" : "shut", images[i], zox_tst_lids_size);
         free(images[i]);
     }
 }

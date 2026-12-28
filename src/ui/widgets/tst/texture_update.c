@@ -6,6 +6,8 @@ static int zox_tst_texture_step, zox_tst_texture_updates;
 static int2 zox_tst_texture_point;
 static byte zox_tst_texture_stress;
 static uint zox_tst_texture_images_start, zox_tst_texture_uploads_start;
+static byte* zox_tst_texture_screens[2];     // before the updates, after
+static int2 zox_tst_texture_size;
 
 static void zox_tst_texture_update_setup(byte stress) {
     zox_tst_texture_canvas = zox_tst_texture_button = 0;
@@ -41,7 +43,10 @@ static byte zox_tst_texture_update_ready(ecs* world) {
         {
             return 0;
         }
-        zox_tst_ui_capture("before.bmp");
+        zox_tst_texture_screens[0] = zox_tst_screen(&zox_tst_texture_size);
+        if (!zox_tst_texture_screens[0]) {
+            return 0;
+        }
     } else if (zox_tst_texture_step == 2) {
         TextureData* data = zox_getm(zox_tst_texture_button, TextureData);
         zox_tst_texture_updates++;
@@ -65,20 +70,20 @@ static byte zox_tst_texture_update_ready(ecs* world) {
             zox_tst_texture_step = 2;
             return 0;
         }
-        zox_tst_ui_capture("after.bmp");
-    } else if (zox_tst_texture_step == 4) {
-        if (zox_screenshot_request[0]) {
+        zox_tst_texture_screens[1] = zox_tst_screen(&zox_tst_texture_size);
+        if (!zox_tst_texture_screens[1]) {
             return 0;
         }
-        const char* shots[] = { "before.bmp", "after.bmp" };
+    } else if (zox_tst_texture_step == 4) {
+        const char* shots[] = { "before", "after" };
         const color expected[] = { zox_tst_ui_red,
             zox_tst_texture_updates & 1 ? zox_tst_ui_green : zox_tst_ui_red };
         for (int i = 0; i < 2; i++) {
-            int2 size = int2_zero;
-            byte* pixels = zox_load_bmp(zox_tst_path(shots[i]), &size);
-            zox_tst_check(zox_tst_ui_pixel_is(pixels, size, zox_tst_texture_point, expected[i]),
+            zox_tst_check(zox_tst_ui_pixel_is(zox_tst_texture_screens[i], zox_tst_texture_size, zox_tst_texture_point, expected[i]),
                 "wrong button color in %s", shots[i]);
-            free(pixels);
+            zox_tst_look(shots[i], zox_tst_texture_screens[i], zox_tst_texture_size);
+            free(zox_tst_texture_screens[i]);
+            zox_tst_texture_screens[i] = NULL;
         }
 #ifdef zox_vulkan
         if (zox_tst_texture_stress) {
@@ -91,8 +96,6 @@ static byte zox_tst_texture_update_ready(ecs* world) {
         }
 #endif
         return 1;
-    } else if (zox_screenshot_request[0]) {
-        return 0;
     }
     zox_tst_texture_step++;
     return 0;

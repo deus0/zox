@@ -134,6 +134,8 @@ static void zox_tst_glyph_map_check(ecs* world) {
 static entity zox_tst_gmp_camera, zox_tst_gmp_label;
 static uint zox_tst_gmp_passes;
 static byte zox_tst_gmp_stage;
+static byte* zox_tst_gmp_screens[2];     // the plain label, the mapped
+static int2 zox_tst_gmp_size;
 static int zox_tst_gmp_same = -1, zox_tst_gmp_differ = -1;
 static int zox_tst_gmp_backdrop[2] = { -1, -1 };    // backdrop pixels: the font's green at half over the frame's blue
 
@@ -170,18 +172,15 @@ static byte zox_tst_gmp_uploaded(ecs* world, entity text) {
 }
 
 // letter pixels: the font's green over the frame's dark blue; backdrop: those mixed, green and blue
-static byte* zox_tst_gmp_letters(const char* name, int2* size, int* backdrop) {
-    byte* pixels = zox_load_bmp(zox_tst_path(name), size);
-    if (!pixels) {
-        return NULL;
-    }
+static byte* zox_tst_gmp_letters(const byte* pixels, int2 size, int* backdrop) {
+    byte* letters = malloc((size_t) size.x * size.y);
     *backdrop = 0;
-    for (int i = 0; i < size->x * size->y; i++) {
+    for (int i = 0; i < size.x * size.y; i++) {
         const byte* p = pixels + i * 3;
         *backdrop += p[1] > 60 && p[1] < 180 && p[2] > 20 && p[0] < 20;
-        pixels[i] = p[1] > 120 && p[1] > p[0] + 60 && p[1] > p[2] + 60;
+        letters[i] = p[1] > 120 && p[1] > p[0] + 60 && p[1] > p[2] + 60;
     }
-    return pixels;
+    return letters;
 }
 
 static byte zox_tst_glyph_map_pixels_ready(ecs* world) {
@@ -207,11 +206,12 @@ static byte zox_tst_glyph_map_pixels_ready(ecs* world) {
         if (!zox_tst_gmp_uploaded(world, zox_tst_gmp_label) || !zox_tst_ui_drawn(world)) {
             return 0;
         }
-        zox_tst_ui_capture(zox_tst_gmp_stage == 1 ? "ui3_glyph_map_plain.bmp" : "ui3_glyph_map_mapped.bmp");
+        const byte mapped = zox_tst_gmp_stage == 3;
+        zox_tst_gmp_screens[mapped] = zox_tst_screen(&zox_tst_gmp_size);
+        if (!zox_tst_gmp_screens[mapped]) {
+            return 0;
+        }
         zox_tst_gmp_stage++;
-        return 0;
-    }
-    if (zox_screenshot_request[0]) {
         return 0;
     }
     if (zox_tst_gmp_stage == 2) {
@@ -221,15 +221,13 @@ static byte zox_tst_glyph_map_pixels_ready(ecs* world) {
         zox_tst_gmp_stage = 3;
         return 0;
     }
-    int2 size_a = int2_zero, size_b = int2_zero;
-    byte* a = zox_tst_gmp_letters("ui3_glyph_map_plain.bmp", &size_a, &zox_tst_gmp_backdrop[0]);
-    byte* b = zox_tst_gmp_letters("ui3_glyph_map_mapped.bmp", &size_b, &zox_tst_gmp_backdrop[1]);
-    if (a && b && int2_equals(size_a, size_b)) {
-        zox_tst_gmp_same = zox_tst_gmp_differ = 0;
-        for (int i = 0; i < size_a.x * size_a.y; i++) {
-            zox_tst_gmp_same += a[i] && b[i];
-            zox_tst_gmp_differ += a[i] != b[i];
-        }
+    const int2 size = zox_tst_gmp_size;
+    byte* a = zox_tst_gmp_letters(zox_tst_gmp_screens[0], size, &zox_tst_gmp_backdrop[0]);
+    byte* b = zox_tst_gmp_letters(zox_tst_gmp_screens[1], size, &zox_tst_gmp_backdrop[1]);
+    zox_tst_gmp_same = zox_tst_gmp_differ = 0;
+    for (int i = 0; i < size.x * size.y; i++) {
+        zox_tst_gmp_same += a[i] && b[i];
+        zox_tst_gmp_differ += a[i] != b[i];
     }
     free(a);
     free(b);
@@ -245,5 +243,9 @@ static void zox_tst_glyph_map_pixels_check(ecs* world) {
     zox_tst_check(zox_tst_gmp_backdrop[0] == 0 && zox_tst_gmp_backdrop[1] == 0,
         "3D letters drawn on a backdrop: [%i] plain, [%i] mapped pixels", zox_tst_gmp_backdrop[0], zox_tst_gmp_backdrop[1]);
     zox_delete(zox_get_parent(world, zox_get_parent(world, zox_tst_gmp_label)));
+    zox_tst_look("plain", zox_tst_gmp_screens[0], zox_tst_gmp_size);
+    zox_tst_look("mapped", zox_tst_gmp_screens[1], zox_tst_gmp_size);
+    free(zox_tst_gmp_screens[0]);
+    free(zox_tst_gmp_screens[1]);
     zox_delete(zox_tst_gmp_camera);
 }

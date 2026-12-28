@@ -14,7 +14,7 @@ static byte zox_tst_window_stack_ready(ecs* world) {
     static entity canvas, rear_header;
     static int step, click_step;
     static int2 overlap, header;
-    static const char* const shots[] = { "front.bmp", "raised.bmp" };
+    static const char* const shots[] = { "front", "raised" };
     zox_tst_progress(step);
     switch (step) {
         case 0:
@@ -51,20 +51,22 @@ static byte zox_tst_window_stack_ready(ecs* world) {
             if (!aligned) {
                 return 1;
             }
-            zox_tst_ui_capture(shots[0]);
+            int2 asked;
+            zox_tst_screen(&asked);     // asked for now, read in step 2
             break;
         }
         case 2:
         case 5: {
-            zox_tst_waiting = "the window stack screenshot";
-            if (zox_screenshot_request[0]) {
-                return 0;
-            }
+            zox_tst_waiting = "the window stack's pixels";
             const int image = step == 2 ? 0 : 1;
             int2 size = int2_zero;
-            byte* pixels = zox_load_bmp(zox_tst_path(shots[image]), &size);
+            byte* pixels = zox_tst_screen(&size);
+            if (!pixels) {
+                return 0;
+            }
             zox_tst_check(zox_tst_ui_pixel_is(pixels, size, overlap, image ? zox_tst_ui_red : zox_tst_ui_green),
                 "%s window did not draw its button at [%i,%i]", image ? "raised" : "front", overlap.x, overlap.y);
+            zox_tst_look(shots[image], pixels, size);
             free(pixels);
             break;
         }
@@ -83,7 +85,8 @@ static byte zox_tst_window_stack_ready(ecs* world) {
             }
             zox_tst_check(zox_getv(zox_tst_stack_buttons[0], Layer) > zox_getv(zox_tst_stack_buttons[1], Layer),
                 "clicking the exposed header did not raise the rear window");
-            zox_tst_ui_capture(shots[1]);
+            int2 asked;
+            zox_tst_screen(&asked);     // asked for now, read in step 5
             break;
         default:
             zox_tst_waiting = "a click on the raised button";

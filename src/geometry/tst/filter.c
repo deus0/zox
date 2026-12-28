@@ -2,13 +2,12 @@
 //  (CameraRenderer), other cameras draw everything not linked to another camera
 //  - 3 viewport cameras looking at 2 cubes: the left linked to camera A, the right linked to none
 //      A (filtered): left, not right; B (filtered, nothing linked): neither; C (unfiltered): right, not left
-//  - checked on screenshots, before and after the cubes, at where each cube lands in each view: red there now
+//  - checked on the screen, before and after the cubes, at where each cube lands in each view: red there now
 //      and not before
 //  - no post processing (as render_smoke): the views draw straight to the screen, a module build has no ui to show
 //      render textures; which camera draws what doesn't depend on it
 //  - what model_views leans on (a copy of the model per view); also mirrors, minimaps, portraits
-//  - saves tst/camera_filter.bmp; run: bash bsh/tst.sh camera_filter
-extern char zox_screenshot_request[256];
+//  - run: bash bsh/tst.sh camera_filter
 #define zox_tst_filter_cameras 3
 const char* zox_tst_filter_names[zox_tst_filter_cameras] = { "A filtered", "B filtered, nothing linked", "C unfiltered" };
 // [camera][cube]: left, right
@@ -19,6 +18,9 @@ byte zox_tst_filter_stage = 0;
 int zox_tst_filter_frames = 0;
 entity zox_tst_filter_camera_list[zox_tst_filter_cameras];
 entity zox_tst_filter_cubes[2];
+static byte* zox_tst_filter_empty = NULL;    // the views before the cubes
+static byte* zox_tst_filter_screen = NULL;   // the views with them
+static int2 zox_tst_filter_size, zox_tst_filter_empty_size;
 
 static inline float3 zox_tst_filter_cube_position(int cube) {
     return float3_add(zox_tst_filter_target, (float3) { cube ? zox_tst_filter_offset : -zox_tst_filter_offset, 0, 0 });
@@ -66,11 +68,12 @@ byte zox_tst_camera_filter_ready(ecs* world) {
         return 0;
     }
     if (zox_tst_filter_stage == 1) {
-        zox_tst_waiting = "the empty views' screenshot";
-        if (zox_tst_filter_frames == 10) {
-            snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("camera_filter_empty.bmp"));
+        zox_tst_waiting = "the empty views' pixels";
+        if (zox_tst_filter_frames <= 10) {
+            return 0;
         }
-        if (zox_tst_filter_frames <= 10 || zox_screenshot_request[0]) {
+        zox_tst_filter_empty = zox_tst_screen(&zox_tst_filter_empty_size);
+        if (!zox_tst_filter_empty) {
             return 0;
         }
         for (int c = 0; c < 2; c++) {
@@ -87,24 +90,26 @@ byte zox_tst_camera_filter_ready(ecs* world) {
         zox_tst_filter_frames = 0;
         return 0;
     }
-    zox_tst_waiting = "the views' screenshot";
+    zox_tst_waiting = "the views' pixels";
     if (zox_tst_filter_stage == 2) {
         if (zox_tst_filter_frames < 10) {
             return 0;
         }
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("camera_filter.bmp"));
+        zox_tst_filter_screen = zox_tst_screen(&zox_tst_filter_size);
+        if (!zox_tst_filter_screen) {
+            return 0;
+        }
         zox_tst_filter_stage = 3;
         return 0;
     }
-    return !zox_screenshot_request[0];
+    return 1;
 }
 
 void zox_tst_camera_filter_check(ecs* world) {
-    int2 size;
-    int2 size_empty;
-    byte* empty = zox_load_bmp(zox_tst_path("camera_filter_empty.bmp"), &size_empty);
-    byte* pixels = zox_load_bmp(zox_tst_path("camera_filter.bmp"), &size);
-    zox_tst_check(empty && pixels && int2_equals(size, size_empty), "no screenshots, or of different sizes");
+    const int2 size = zox_tst_filter_size, size_empty = zox_tst_filter_empty_size;
+    byte* empty = zox_tst_filter_empty;
+    byte* pixels = zox_tst_filter_screen;
+    zox_tst_check(empty && pixels && int2_equals(size, size_empty), "the screens weren't read, or are of different sizes");
     if (empty && pixels && int2_equals(size, size_empty)) {
         for (int i = 0; i < zox_tst_filter_cameras; i++) {
             const entity camera = zox_tst_filter_camera_list[i];
@@ -139,6 +144,8 @@ void zox_tst_camera_filter_check(ecs* world) {
             }
         }
     }
+    zox_tst_look("camera_filter_empty", empty, size_empty);
+    zox_tst_look("camera_filter", pixels, size);
     free(empty);
     free(pixels);
 }

@@ -31,10 +31,12 @@ entity zox_tst_pv_cubes[3];
 byte zox_tst_pv_shown[zox_tst_pv_count];
 quad3 zox_tst_pv_quads[zox_tst_pv_count];
 float4x4 zox_tst_pv_matrices[zox_tst_pv_count];
+static byte* zox_tst_pv_screens[zox_tst_pv_count][2];     // the portal's view, then the same carried through by hand
+static int2 zox_tst_pv_size;
 
 static const char* zox_tst_pv_shot(int i, const char* kind) {
     static char name[64];
-    snprintf(name, sizeof(name), "portal_views_%i_%s.bmp", i, kind);
+    snprintf(name, sizeof(name), "portal_views_%i_%s", i, kind);
     return name;
 }
 
@@ -66,8 +68,10 @@ static byte zox_tst_pv_settled() {
     return zox_tst_camera_render_passes - zox_tst_pv_passes >= zox_tst_pv_settle * 2;
 }
 
-static void zox_tst_pv_shoot(const char* kind) {
-    snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path(zox_tst_pv_shot(zox_tst_pv_case_at, kind)));
+// the screen read for a case's view, 1 once it is
+static byte zox_tst_pv_shoot(byte there) {
+    zox_tst_pv_screens[zox_tst_pv_case_at][there] = zox_tst_screen(&zox_tst_pv_size);
+    return zox_tst_pv_screens[zox_tst_pv_case_at][there] != NULL;
 }
 
 static int zox_tst_pv_views(ecs* world) {
@@ -83,10 +87,6 @@ byte zox_tst_portal_views_ready(ecs* world) {
     const quad3 in = zox_tst_pv_quad(c->in, c->in_normal), out = zox_tst_pv_quad(c->out, c->out_normal);
     const float3 eye = quad3_world(&in, c->eye);
     const float4 look = camera_look_at(eye, c->in);
-    if (zox_screenshot_request[0]) {
-        zox_tst_waiting = "a screenshot";
-        return 0;
-    }
     if (zox_tst_pv_stage == 0) {
         zox_tst_waiting = "the app and its shaders";
         if (!zox_valid(main_app) || !zox_has(main_app, ShadersReady) || !zox_valid(shader_basic3) ||
@@ -123,7 +123,9 @@ byte zox_tst_portal_views_ready(ecs* world) {
         zox_tst_pv_shown[zox_tst_pv_case_at] = 1;
         zox_tst_pv_quads[zox_tst_pv_case_at] = portal_quad(world, zox_tst_pv_portals[0]);
         zox_tst_pv_matrices[zox_tst_pv_case_at] = zox_getv(zox_tst_pv_camera, ViewProjectionMatrix);
-        zox_tst_pv_shoot("portal");
+        if (!zox_tst_pv_shoot(0)) {
+            return 0;
+        }
         zox_tst_pv_stage = 2;
         return 0;
     }
@@ -148,7 +150,9 @@ byte zox_tst_portal_views_ready(ecs* world) {
             return 0;
         }
         zox_tst_check(c->deep || !zox_tst_pv_views(world), "[%s] a view is left after its portals", c->label);
-        zox_tst_pv_shoot("there");
+        if (!zox_tst_pv_shoot(1)) {
+            return 0;
+        }
         zox_tst_pv_stage = 4;
         return 0;
     }
@@ -167,11 +171,11 @@ void zox_tst_portal_views_check(ecs* world) {
     for (int i = 0; i < (int) zox_tst_pv_count; i++) {
         const char* label = zox_tst_pv_cases[i].label;
         zox_tst_check(zox_tst_pv_shown[i], "[%s] never showed a picture", label);
-        int2 size, size2;
-        byte* portal = zox_load_bmp(zox_tst_path(zox_tst_pv_shot(i, "portal")), &size);
-        byte* there = zox_load_bmp(zox_tst_path(zox_tst_pv_shot(i, "there")), &size2);
-        zox_tst_check(portal && there && int2_equals(size, size2), "[%s] its screenshots are missing", label);
-        if (portal && there && int2_equals(size, size2)) {
+        const int2 size = zox_tst_pv_size;
+        byte* portal = zox_tst_pv_screens[i][0];
+        byte* there = zox_tst_pv_screens[i][1];
+        zox_tst_check(portal && there, "[%s] its screens weren't read", label);
+        if (portal && there) {
             int points = 0, off = 0, red = 0, green = 0, blue = 0;
             for (int y = 0; y < 60; y++) {
                 for (int x = 0; x < 30; x++) {
@@ -202,6 +206,8 @@ void zox_tst_portal_views_check(ecs* world) {
             zox_tst_check(off <= points / 50, "[%s] [%i] of [%i] points aren't what's there", label, off, points);
             zox_tst_check(!blue, "[%s] what's behind the way out shows, [%i] points", label, blue);
         }
+        zox_tst_look(zox_tst_pv_shot(i, "portal"), portal, size);
+        zox_tst_look(zox_tst_pv_shot(i, "there"), there, size);
         free(portal);
         free(there);
     }

@@ -1,7 +1,7 @@
 // tst: particle_mesh, particles drawn as meshes (MeshLink), an instanced draw a mesh however many there are
 //  - an empty view, then a kind at a time: cubes, quads, points, 2D quads, cubes the world lights: each one draw more a
 //    frame (zox_gpu_draws, the frame's before it), none for its other particles
-//  - then the view (tst/particle_mesh.bmp): a cube as wide as its size in voxels, its half faded (Alpha) and its twice
+//  - then the view (the screen read): a cube as wide as its size in voxels, its half faded (Alpha) and its twice
 //    as bright (Brightness) neighbours by it, a 3D and a 2D quad in their colours
 //  - run: bash bsh/tst.sh particle_mesh [--vulkan]
 #define zox_tst_pm_each 40
@@ -10,6 +10,8 @@
 #define zox_tst_pm_voxels 16        // its shown cubes' size
 static const char* const zox_tst_pm_names[zox_tst_pm_kinds] = { "cubes", "quads", "points", "2D quads", "lit cubes" };
 static byte zox_tst_pm_stage = 0;
+static byte* zox_tst_pm_screen = NULL;     // the view, read from the screen
+static int2 zox_tst_pm_size;
 static uint zox_tst_pm_passes = 0;
 static ulong zox_tst_pm_draws = 0;
 static int zox_tst_pm_last = 0, zox_tst_pm_same = 0;     // a frame's draws for a camera, frames they stayed so
@@ -95,10 +97,14 @@ static byte zox_tst_particle_mesh_ready(ecs* world) {
     zox_tst_pm_last = draws;
     zox_tst_progress(zox_tst_pm_stage);
     zox_tst_waiting = "the particles' draws, the same some frames on";
-    if (zox_tst_pm_same < 6 || zox_screenshot_request[0]) {
+    if (zox_tst_pm_same < 6) {
         return 0;
     }
     const byte kind = zox_tst_pm_stage - 1;
+    if (kind == zox_tst_pm_kinds + 1) {
+        zox_tst_pm_screen = zox_tst_screen(&zox_tst_pm_size);
+        return zox_tst_pm_screen != NULL;
+    }
     zox_tst_pm_stage++;
     zox_tst_pm_same = 0;
     if (kind <= zox_tst_pm_kinds) {
@@ -110,11 +116,7 @@ static byte zox_tst_particle_mesh_ready(ecs* world) {
         }
         return 0;
     }
-    if (kind == zox_tst_pm_kinds + 1) {
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("particle_mesh.bmp"));
-        return 0;
-    }
-    return 1;
+    return 0;
 }
 
 static void zox_tst_particle_mesh_check(ecs* world) {
@@ -124,9 +126,9 @@ static void zox_tst_particle_mesh_check(ecs* world) {
         zox_log("[tst] [metric] particle_mesh [%i] %s drew [%i] more", zox_tst_pm_each, zox_tst_pm_names[i], more);
         zox_tst_check(more == 1, "[%i] %s are [%i] draws, not 1", zox_tst_pm_each, zox_tst_pm_names[i], more);
     }
-    int2 size;
-    byte* pixels = zox_load_bmp(zox_tst_path("particle_mesh.bmp"), &size);
-    zox_tst_check(pixels, "the view wasn't saved");
+    const int2 size = zox_tst_pm_size;
+    byte* pixels = zox_tst_pm_screen;
+    zox_tst_check(pixels, "the view wasn't read");
     if (!pixels) {
         return;
     }
@@ -151,5 +153,6 @@ static void zox_tst_particle_mesh_check(ecs* world) {
     zox_tst_check(solid > 40 && abs(faded * 2 - solid) < 12, "half faded, its shade is [%i] of [%i]", faded, solid);
     zox_tst_check(abs(solid * 2 - bright) < 12, "twice as bright, its shade is [%i] of [%i]", bright, solid);
     zox_tst_check(blue > 20 && green > 20, "the 3D quad drew [%i] pixels down its middle, the 2D one [%i]", blue, green);
+    zox_tst_look("particle_mesh", pixels, size);
     free(pixels);
 }

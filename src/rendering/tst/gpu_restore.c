@@ -10,7 +10,6 @@
 //    leaves anything kept dead, i.e. a global material), as many after restoring as before (no leaks)
 //  - a material's uniform locations are looked up again (scrambled before, the same as at first after)
 //  - run: bash bsh/tst.sh gpu_restore
-extern char zox_screenshot_request[256];
 #define zox_tst_gr_types 8
 const char* zox_tst_gr_names[zox_tst_gr_types] = {
     "MeshGPULink", "UvsGPULink", "ColorsGPULink", "TextureGPULink", "ShaderGPULink", "MaterialGPULink",
@@ -92,18 +91,31 @@ byte zox_tst_gr_settled(ecs* world) {
     return zox_tst_gr_settle_frames >= 5 && links[0] > 0 && links[3] > 0 && !zox_count_types(Generating);
 }
 
-void zox_tst_gr_screenshot(const char* file) {
-    snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path(file));
+static byte* zox_tst_gr_screens[3];     // the screen read at each point, as many as a test keeps
+static int2 zox_tst_gr_sizes[3];
+
+// the screen read into a slot: 1 once it is (the first call asks for it, a frame later it is there); a slot read again is freed
+byte zox_tst_gr_screen(int slot) {
+    free(zox_tst_gr_screens[slot]);
+    zox_tst_gr_screens[slot] = zox_tst_screen(&zox_tst_gr_sizes[slot]);
+    return zox_tst_gr_screens[slot] != NULL;
 }
 
-// how far apart two screenshots' average colours are (0 to 765), 765 if either is missing or they differ in size
+// the screens kept as pngs if the test failed, then freed: last in its check
+void zox_tst_gr_release(const char** names, int count) {
+    for (int i = 0; i < count; i++) {
+        zox_tst_look(names[i], zox_tst_gr_screens[i], zox_tst_gr_sizes[i]);
+        free(zox_tst_gr_screens[i]);
+        zox_tst_gr_screens[i] = NULL;
+    }
+}
+
+// how far apart two screens' average colours are (0 to 765), 765 if either is missing or they differ in size
 //  - an average, so small moving details barely change it, a wrong sky, missing textures or a black screen do
-float zox_tst_gr_compare(const char* file_a, const char* file_b) {
-    char path_a[256];
-    snprintf(path_a, sizeof(path_a), "%s", zox_tst_path(file_a));
-    int2 size_a, size_b;
-    byte* a = zox_load_bmp(path_a, &size_a);
-    byte* b = zox_load_bmp(zox_tst_path(file_b), &size_b);
+float zox_tst_gr_compare(int slot_a, int slot_b) {
+    const int2 size_a = zox_tst_gr_sizes[slot_a], size_b = zox_tst_gr_sizes[slot_b];
+    const byte* a = zox_tst_gr_screens[slot_a];
+    const byte* b = zox_tst_gr_screens[slot_b];
     float difference = 765;
     if (a && b && int2_equals(size_a, size_b)) {
         const size_t length = (size_t) size_a.x * size_a.y * 3;
@@ -120,8 +132,6 @@ float zox_tst_gr_compare(const char* file_a, const char* file_b) {
             zox_tst_gr_light += sum_b[c] / pixels;
         }
     }
-    free(a);
-    free(b);
     return difference;
 }
 
@@ -229,28 +239,25 @@ byte zox_tst_gpu_restore_ready(ecs* world) {
         if (!zox_tst_gr_settled(world)) {
             return 0;
         }
-        zox_tst_gr_screenshot("gpu_restore_a.bmp");
+        if (!zox_tst_gr_screen(0)) {
+            return 0;
+        }
         zox_tst_gr_stage = 1;
         zox_tst_gr_frames = 0;
         return 0;
     }
     if (zox_tst_gr_stage == 1) {
-        zox_tst_waiting = "a second screenshot";
-        if (zox_screenshot_request[0] || zox_tst_gr_frames < 5) {
+        zox_tst_waiting = "a second screen read";
+        if (zox_tst_gr_frames < 5 || !zox_tst_gr_screen(1)) {
             return 0;
         }
-        zox_tst_gr_screenshot("gpu_restore_b.bmp");
         zox_tst_gr_busy_before = zox_tst_gr_busy(world);
         zox_tst_gr_stage = 2;
         zox_tst_gr_frames = 0;
         return 0;
     }
     if (zox_tst_gr_stage == 2) {
-        zox_tst_waiting = "the screenshots";
-        if (zox_screenshot_request[0]) {
-            return 0;
-        }
-        zox_tst_gr_moves = zox_tst_gr_compare("gpu_restore_a.bmp", "gpu_restore_b.bmp");
+        zox_tst_gr_moves = zox_tst_gr_compare(0, 1);
         // still black or fading in: both again
         if (zox_tst_gr_moves > 1 || zox_tst_gr_light < 1) {
             zox_tst_waiting = "the screen to fade in";
@@ -320,16 +327,14 @@ byte zox_tst_gpu_restore_ready(ecs* world) {
         if (zox_tst_gr_frames < 2 || zox_tst_gr_ready_frames < 2) {
             return 0;
         }
-        zox_tst_gr_screenshot("gpu_restore_c.bmp");
+        if (!zox_tst_gr_screen(2)) {
+            return 0;
+        }
         zox_tst_gr_stage = 5;
         zox_tst_gr_frames = 0;
         return 0;
     }
-    zox_tst_waiting = "the screenshot after";
-    if (zox_screenshot_request[0]) {
-        return 0;
-    }
-    zox_tst_gr_changed = zox_tst_gr_compare("gpu_restore_b.bmp", "gpu_restore_c.bmp");
+    zox_tst_gr_changed = zox_tst_gr_compare(1, 2);
     return 1;
 }
 
@@ -367,9 +372,11 @@ void zox_tst_gpu_restore_check(ecs* world) {
         "the instance and sway shaders unexpectedly share a vertex source");
     zox_tst_check(zox_get_link(world, sway_shader, ShaderFragmentLink) == fragment,
         "the instance and sway shaders don't share their fragment source");
-    zox_log("[tst] [metric] screenshots' average colour: [%.1f] lit, [%.1f] changed on its own, [%.1f] after a restore (tst/gpu_restore_b.bmp, c)",
+    zox_log("[tst] [metric] screenshots' average colour: [%.1f] lit, [%.1f] changed on its own, [%.1f] after a restore (the second and third screens)",
         zox_tst_gr_light, zox_tst_gr_moves, zox_tst_gr_changed);
     zox_tst_check(zox_tst_gr_changed <= zox_tst_gr_moves + 5, "restored, the picture's average colour changed [%.1f] (on its own [%.1f])",
         zox_tst_gr_changed, zox_tst_gr_moves);
     zox_tst_check(zox_tst_gr_light > 20, "restored, the picture is nearly black [%.1f]", zox_tst_gr_light);
+    const char* names[3] = { "gpu_restore_a", "gpu_restore_b", "gpu_restore_c" };
+    zox_tst_gr_release(names, 3);
 }

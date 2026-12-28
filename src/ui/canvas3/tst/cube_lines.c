@@ -4,6 +4,8 @@
 static entity zox_tst_ucl_camera, zox_tst_ucl_canvas, zox_tst_ucl_frame, zox_tst_ucl_cube, zox_tst_ucl_target;
 static byte zox_tst_ucl_stage;
 static uint zox_tst_ucl_passes, zox_tst_ucl_draws;
+static byte* zox_tst_ucl_screens[2];     // behind the overlay, in front
+static int2 zox_tst_ucl_size;
 
 static void zox_tst_ucl_setup(void) {
     noskybox = 1;
@@ -72,11 +74,12 @@ static byte zox_tst_ucl_ready(ecs* world) {
         if (!zox_tst_ucl_uploaded(world) || !zox_tst_ui_drawn(world)) {
             return 0;
         }
-        zox_tst_ui_capture(zox_tst_ucl_stage == 1 ? "ui3_cube_lines_behind.bmp" : "ui3_cube_lines_front.bmp");
+        const byte second = zox_tst_ucl_stage == 3;
+        zox_tst_ucl_screens[second] = zox_tst_screen(&zox_tst_ucl_size);
+        if (!zox_tst_ucl_screens[second]) {
+            return 0;
+        }
         zox_tst_ucl_stage++;
-        return 0;
-    }
-    if (zox_screenshot_request[0]) {
         return 0;
     }
     if (zox_tst_ucl_stage == 2) {
@@ -88,9 +91,8 @@ static byte zox_tst_ucl_ready(ecs* world) {
     return 1;
 }
 
-static void zox_tst_ucl_counts(const char* name, int* red, int* green) {
-    int2 size = int2_zero;
-    byte* pixels = zox_load_bmp(zox_tst_path(name), &size);
+static void zox_tst_ucl_counts(const byte* pixels, int* red, int* green) {
+    const int2 size = zox_tst_ucl_size;
     *red = *green = 0;
     if (pixels) {
         for (int y = 0; y < size.y; y++) {
@@ -101,20 +103,23 @@ static void zox_tst_ucl_counts(const char* name, int* red, int* green) {
             }
         }
     }
-    free(pixels);
 }
 
 static void zox_tst_ucl_check(ecs* world) {
     (void) world;
     int behind_red, behind_green, front_red, front_green;
-    zox_tst_ucl_counts("ui3_cube_lines_behind.bmp", &behind_red, &behind_green);
-    zox_tst_ucl_counts("ui3_cube_lines_front.bmp", &front_red, &front_green);
+    zox_tst_ucl_counts(zox_tst_ucl_screens[0], &behind_red, &behind_green);
+    zox_tst_ucl_counts(zox_tst_ucl_screens[1], &front_red, &front_green);
     zox_log("[tst] ui3_cube_lines: behind red [%i] green [%i], front red [%i] green [%i]",
         behind_red, behind_green, front_red, front_green);
     zox_tst_check(cube_line_drawn > zox_tst_ucl_draws, "the cube line renderer never accepted the fixture");
     zox_tst_check(behind_red > 20, "the red overlay isn't visible behind the fixture");
     zox_tst_check(!behind_green, "[%i] green line pixels drew through the overlay", behind_green);
     zox_tst_check(front_green > 0, "the antithesis drew no green lines in front of the overlay");
+    zox_tst_look("ui3_cube_lines_behind", zox_tst_ucl_screens[0], zox_tst_ucl_size);
+    zox_tst_look("ui3_cube_lines_front", zox_tst_ucl_screens[1], zox_tst_ucl_size);
+    free(zox_tst_ucl_screens[0]);
+    free(zox_tst_ucl_screens[1]);
     zox_delete(zox_tst_ucl_cube);
     zox_delete(zox_tst_ucl_target);
     zox_delete(zox_tst_ucl_canvas);

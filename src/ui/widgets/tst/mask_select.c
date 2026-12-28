@@ -4,6 +4,8 @@
 //    mouse
 static entity zox_tst_msel_button;
 static int zox_tst_msel_step, zox_tst_msel_frames, zox_tst_msel_redraws;
+static byte* zox_tst_msel_screen;
+static int2 zox_tst_msel_size;
 static int2 zox_tst_msel_point;
 static const color zox_tst_msel_selected = { 0, 100, 0, 255 };
 
@@ -41,18 +43,21 @@ static byte zox_tst_mask_select_ready(ecs* world) {
         if (++zox_tst_msel_frames < 20) {
             return 0;
         }
-        zox_tst_ui_capture("selected.bmp");
-    } else if (zox_tst_msel_step == 3) {
-        if (zox_screenshot_request[0]) {
+        zox_tst_waiting = "the screen's pixels";
+        zox_tst_msel_screen = zox_tst_screen(&zox_tst_msel_size);
+        if (!zox_tst_msel_screen) {
             return 0;
         }
+    } else if (zox_tst_msel_step == 3) {
         zox_tst_mouse_end();
         zox_tst_check(!zox_tst_msel_redraws, "selecting it drew its texture again, [%i] frames", zox_tst_msel_redraws);
-        int2 size = int2_zero;
-        byte* pixels = zox_load_bmp(zox_tst_path("selected.bmp"), &size);
+        const byte* pixels = zox_tst_msel_screen;
+        const int2 size = zox_tst_msel_size;
         const int2 beside = { zox_tst_msel_point.x - 12, zox_tst_msel_point.y };
         zox_tst_check(zox_tst_ui_pixel_is(pixels, size, beside, zox_tst_msel_selected), "the selected button isn't its selected colour");
-        free(pixels);
+        zox_tst_look("selected", pixels, size);
+        free(zox_tst_msel_screen);
+        zox_tst_msel_screen = NULL;
         return 1;
     }
     zox_tst_msel_step++;

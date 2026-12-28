@@ -1,8 +1,8 @@
 // tst: xr_icons, the game menus' icons drawn in the eyes (the headset showed blank ones): in play on the huds fixture,
 //  the hands' pointers on (VR's default), Y opens the game menus, then the Status window
 //  - every taskbar icon and every Status icon on the gpu (a texture, a mesh uploaded)
-//  - their pixels in the left eye: a shot (tst/xr/xr_icons/xr_eyes/icons.bmp), then one with the icons hidden
-//    (icons_hidden.bmp); each icon's rect in it, from its corners through the eye's own view and projection, has to
+//  - their pixels in the left eye: the screen read, then once with the icons hidden;
+//    each icon's rect in it, from its corners through the eye's own view and projection, has to
 //    change between them (an icon drawn blank, its texture empty or culled, changes nothing)
 //  - the taskbar with the pointers has the action bar's tab too (doc/design/ui.md): lit while the bar is shown, its
 //    window the bar itself (the 7th tab in the menus' order: it opens no window of its own)
@@ -20,13 +20,8 @@ int zox_tst_xr_icons_frames_count = 0;  // the taskbar's frames
 int zox_tst_xr_icons_actions_lit = -1;  // the action bar's frame lit, -1 none found
 int zox_tst_xr_icons_status = 0;        // the Status window's icons
 
-extern char zox_screenshot_request[256];
-
-static inline void zox_tst_xr_icons_path(char* path, int size, const char* name) {
-    char file[64];
-    snprintf(file, sizeof(file), "xr_eyes/%s.bmp", name);
-    snprintf(path, size, "%s", zox_tst_path(file));
-}
+static byte* zox_tst_xr_icons_screens[2];     // both eyes with the icons, then without
+static int2 zox_tst_xr_icons_size;
 
 // the icons under e (a window), into zox_tst_xr_icons
 static void zox_tst_xr_icons_collect(ecs* world, entity e) {
@@ -108,13 +103,10 @@ static int4 zox_tst_xr_icon_rect(ecs* world, entity e, int2 eye) {
 
 // the icons whose rect changed between the shots (drawn, then hidden)
 static void zox_tst_xr_icons_measure(ecs* world) {
-    char shown_path[256], hidden_path[256];
-    zox_tst_xr_icons_path(shown_path, sizeof(shown_path), "icons");
-    zox_tst_xr_icons_path(hidden_path, sizeof(hidden_path), "icons_hidden");
-    int2 size, size2;
-    byte* shown = zox_load_bmp(shown_path, &size);
-    byte* hidden = zox_load_bmp(hidden_path, &size2);
-    if (shown && hidden && int2_equals(size, size2)) {
+    const int2 size = zox_tst_xr_icons_size;
+    byte* shown = zox_tst_xr_icons_screens[0];
+    byte* hidden = zox_tst_xr_icons_screens[1];
+    if (shown && hidden) {
         const int2 eye = { size.x / 2, size.y };
         // its rows top first, the rect's from the bottom (upright on both backends: the simulator's flip_y)
         for (int i = 0; i < zox_tst_xr_icons_count; i++) {
@@ -136,8 +128,6 @@ static void zox_tst_xr_icons_measure(ecs* world) {
                 zox_get_name(zox_get_parent(world, zox_tst_xr_icons[i])), r.x, r.y, r.z, r.w, change);
         }
     }
-    free(shown);
-    free(hidden);
 }
 
 byte zox_tst_xr_icons_ready(ecs* world) {
@@ -149,9 +139,6 @@ byte zox_tst_xr_icons_ready(ecs* world) {
     const int f = ++zox_tst_xr_icons_frames;
     zox_tst_progress(zox_tst_xr_icons_stage * 1000 + f);
     xr_script_buttons[zox_btn_y] = zox_tst_xr_icons_stage == 0 && f >= 10 && f < 14;
-    if (zox_screenshot_request[0]) {
-        return 0;
-    }
     entity frames[navigator_frames_max];
     const int count = navigator_frames(world, canvas, frames);
     switch (zox_tst_xr_icons_stage) {
@@ -188,7 +175,10 @@ byte zox_tst_xr_icons_ready(ecs* world) {
             if (!zox_tst_xr_icons_gather(world, canvas)) {
                 return 0;
             }
-            zox_tst_xr_eyes_screenshot("icons");
+            zox_tst_xr_icons_screens[0] = zox_tst_screen(&zox_tst_xr_icons_size);
+            if (!zox_tst_xr_icons_screens[0]) {
+                return 0;
+            }
             zox_tst_xr_icons_stage = 2;
             zox_tst_xr_icons_frames = 0;
             return 0;
@@ -196,9 +186,9 @@ byte zox_tst_xr_icons_ready(ecs* world) {
             zox_tst_waiting = "the icons hidden, a shot";
             if (f == 1) {
                 zox_tst_xr_icons_hide(world, 1);
-            } else if (f == 4) {
-                zox_tst_xr_eyes_screenshot("icons_hidden");
-                zox_tst_xr_icons_stage = 3;
+            } else if (f >= 4) {
+                zox_tst_xr_icons_screens[1] = zox_tst_screen(&zox_tst_xr_icons_size);
+                zox_tst_xr_icons_stage = zox_tst_xr_icons_screens[1] ? 3 : 2;
             }
             return 0;
         case 3:
@@ -217,6 +207,10 @@ void zox_tst_xr_icons_check(ecs* world) {
         zox_tst_xr_icons_drawn, zox_tst_xr_icons_count);
     zox_tst_check(zox_tst_xr_icons_actions_lit == 1, "the action bar's tab of [%i] not lit with the bar shown [%i]",
         zox_tst_xr_icons_frames_count, zox_tst_xr_icons_actions_lit);
+    zox_tst_look("xr_icons", zox_tst_xr_icons_screens[0], zox_tst_xr_icons_size);
+    zox_tst_look("xr_icons_hidden", zox_tst_xr_icons_screens[1], zox_tst_xr_icons_size);
+    free(zox_tst_xr_icons_screens[0]);
+    free(zox_tst_xr_icons_screens[1]);
 }
 
 // the eyes big enough to see an icon's pixels (a taskbar icon 4 across)

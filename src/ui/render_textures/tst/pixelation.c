@@ -10,22 +10,24 @@ typedef struct {
     byte pixelation, grading, bloom;
     int rows;
     float noise;
-    const char* file;
+    const char* file;       // its name, for the picture kept if the test fails
 } zox_tst_pixel_view;
 
 const zox_tst_pixel_view zox_tst_pixel_views[] = {
-    { 0, 0, 0, 8, 0, "off.bmp" },
-    { 1, 0, 0, 8, 0, "rows_8.bmp" },
-    { 1, 0, 0, 16, 0, "rows_16.bmp" },
-    { 1, 0, 0, 0, 0, "rows_0.bmp" },
-    { 1, 0, 0, 8, 0.5f, "noise.bmp" },
-    { 0, 0, 1, 8, 0, "bloom_off.bmp" },
-    { 1, 0, 1, 8, 0, "bloom.bmp" },
-    { 0, 1, 0, 8, 0, "graded.bmp" },
-    { 1, 1, 0, 8, 0, "both.bmp" },
-    { 0, 0, 0, 8, 0, "off_again.bmp" },
+    { 0, 0, 0, 8, 0, "off" },
+    { 1, 0, 0, 8, 0, "rows_8" },
+    { 1, 0, 0, 16, 0, "rows_16" },
+    { 1, 0, 0, 0, 0, "rows_0" },
+    { 1, 0, 0, 8, 0.5f, "noise" },
+    { 0, 0, 1, 8, 0, "bloom_off" },
+    { 1, 0, 1, 8, 0, "bloom" },
+    { 0, 1, 0, 8, 0, "graded" },
+    { 1, 1, 0, 8, 0, "both" },
+    { 0, 0, 0, 8, 0, "off_again" },
 };
 #define zox_tst_pixel_views_count (int) (sizeof(zox_tst_pixel_views) / sizeof(*zox_tst_pixel_views))
+static byte* zox_tst_pixel_images[(int) (sizeof(zox_tst_pixel_views) / sizeof(*zox_tst_pixel_views))];
+static int2 zox_tst_pixel_size;
 static int zox_tst_pixel_stage = 0;
 static byte zox_tst_pixel_set = 0;
 
@@ -62,9 +64,6 @@ byte zox_tst_pixelation_views_ready(ecs* world) {
     }
     zox_tst_waiting = "the cube's views";
     zox_tst_progress(zox_tst_pixel_stage * 2 + zox_tst_pixel_set);
-    if (zox_screenshot_request[0]) {
-        return 0;
-    }
     if (zox_tst_pixel_stage >= zox_tst_pixel_views_count) {
         return 1;
     }
@@ -83,7 +82,10 @@ byte zox_tst_pixelation_views_ready(ecs* world) {
     if (!zox_tst_hdr_drawn(world, camera)) {
         return 0;
     }
-    zox_tst_ui_capture(view->file);
+    zox_tst_pixel_images[zox_tst_pixel_stage] = zox_tst_screen(&zox_tst_pixel_size);
+    if (!zox_tst_pixel_images[zox_tst_pixel_stage]) {
+        return 0;
+    }
     zox_tst_pixel_stage++;
     zox_tst_pixel_set = 0;
     return 0;
@@ -115,17 +117,26 @@ static float zox_tst_pixel_mean(const byte* image, int2 size) {
     return sum / (float) count;
 }
 
+// the views kept if it failed (as pngs, to look at), then freed
+static void zox_tst_pixel_release(void) {
+    for (int i = 0; i < zox_tst_pixel_views_count; i++) {
+        zox_tst_look(zox_tst_pixel_views[i].file, zox_tst_pixel_images[i], zox_tst_pixel_size);
+        free(zox_tst_pixel_images[i]);
+        zox_tst_pixel_images[i] = NULL;
+    }
+}
+
 void zox_tst_pixelation_views_check(ecs* world) {
     (void) world;
     int eights[zox_tst_pixel_views_count] = { 0 }, fours[zox_tst_pixel_views_count] = { 0 };
     float mean[zox_tst_pixel_views_count] = { 0 };
     int3 corner[zox_tst_pixel_views_count] = { 0 };
     for (int i = 0; i < zox_tst_pixel_views_count; i++) {
-        int2 size;
-        byte* image = zox_load_bmp(zox_tst_path(zox_tst_pixel_views[i].file), &size);
-        zox_tst_check(image && size.x == 64 && size.y == 64, "[%s] wasn't saved 64 wide and high", zox_tst_pixel_views[i].file);
+        const int2 size = zox_tst_pixel_size;
+        const byte* image = zox_tst_pixel_images[i];
+        zox_tst_check(image && size.x == 64 && size.y == 64, "[%s] wasn't read 64 wide and high", zox_tst_pixel_views[i].file);
         if (!image || size.x != 64 || size.y != 64) {
-            free(image);
+            zox_tst_pixel_release();
             return;
         }
         eights[i] = zox_tst_pixel_mixed(image, size, 8);
@@ -135,7 +146,6 @@ void zox_tst_pixelation_views_check(ecs* world) {
         corner[i] = (int3) { p[0], p[1], p[2] };
         zox_log("[tst] pixelation [%s]: squares of 8 mixed [%i], of 4 [%i], mean [%.1f], corner [%i %i %i]",
             zox_tst_pixel_views[i].file, eights[i], fours[i], mean[i], corner[i].x, corner[i].y, corner[i].z);
-        free(image);
     }
     zox_tst_check(eights[0] > 0 && fours[0] > 0, "off, no edge crosses the squares, nothing to see");
     zox_tst_check(eights[1] == 0, "8 rows, [%i] squares of 8 pixels aren't one colour", eights[1]);
@@ -154,11 +164,12 @@ void zox_tst_pixelation_views_check(ecs* world) {
         zox_tst_check(abs(corner[1].x - corner[0].x) <= 1 && abs(corner[1].y - corner[0].y) <= 1 && abs(corner[1].z - corner[0].z) <= 1,
             "pixelated, a see through background isn't as see through");
     }
+    zox_tst_pixel_release();
 }
 
 // effects_saved: Colour Grading and Pixelation as the player saved them, over what the game starts with
 //  - a settings file with the other of each than the game's, loaded as it boots: the settings, the camera and the values are
-//    the file's. Any game: zox_tst_game=zeland bash bsh/tst.sh effects_saved. What each starts with is logged
+//    the file's. The camera's given a grade and big pixels here, as a game would. Any game: zox_tst_game=zeland bash bsh/tst.sh effects_saved. What each starts with is logged
 static byte zox_tst_effects_start[2];
 static byte zox_tst_effects_written = 0;
 
@@ -179,6 +190,12 @@ static byte zox_tst_effects_saved_ready(ecs* world) {
     zox_tst_waiting = "the saved settings to load and the menu's camera";
     static int frames = 0;
     if (!get_settings(world) || zox_getv(get_settings(world), LoadSettings) != zox_load_settings_end || !zox_valid(main_cameras[0])) {
+        return 0;
+    }
+    const entity camera = main_cameras[0];
+    if (!zox_has(camera, CameraGrading) || !zox_has(camera, CameraPixelRows)) {
+        camera_set_grading(world, camera, 1, 0, 1, 1, 0);
+        zox_setv(camera, CameraPixelRows, 8);
         return 0;
     }
     return ++frames > 5;

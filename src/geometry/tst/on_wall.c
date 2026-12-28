@@ -11,6 +11,9 @@ typedef entity (*zox_tst_wall_spawn)(ecs*, const quad3*);  // the thing, half as
 const float3 zox_tst_wall_at[zox_tst_wall_places] = { { 0.5f, 20.5f, 0.5f }, { 500.5f, 20.5f, 350.5f }, { 2000.5f, 20.5f, 1400.5f } };
 entity zox_tst_wall_camera = 0, zox_tst_wall_cube = 0, zox_tst_wall_thing = 0;
 float4x4 zox_tst_wall_matrices[zox_tst_wall_shots];
+static int zox_tst_wall_points[zox_tst_wall_shots], zox_tst_wall_red[zox_tst_wall_shots];   // the thing's points seen, those that are the wall
+static byte* zox_tst_wall_kept[zox_tst_wall_shots];    // the screen of a shot that failed, to look at
+static int2 zox_tst_wall_size;
 int zox_tst_wall_shot = 0;
 uint zox_tst_wall_passes = 0;
 byte zox_tst_wall_taken = 0;
@@ -22,7 +25,7 @@ static quad3 zox_tst_wall_quad(int place) {
 
 static const char* zox_tst_wall_name(const char* name, int shot) {
     static char path[64];
-    snprintf(path, sizeof(path), "%s_%im_%i.bmp", name, (int) zox_tst_wall_at[shot / zox_tst_wall_moves].x, shot % zox_tst_wall_moves);
+    snprintf(path, sizeof(path), "%s_%im_%i", name, (int) zox_tst_wall_at[shot / zox_tst_wall_moves].x, shot % zox_tst_wall_moves);
     return path;
 }
 
@@ -42,14 +45,35 @@ static void zox_tst_wall_look(ecs* world) {
     zox_tst_wall_passes = zox_tst_camera_render_passes;
 }
 
+// how many of the thing's points are the wall in a shot's screen; a shot with any keeps its screen
+static void zox_tst_wall_read(int shot, byte* picture, int2 size) {
+    const quad3 q = zox_tst_wall_quad(shot / zox_tst_wall_moves);
+    int points = 0, wall = 0;
+    for (int j = 0; j < 1600; j++) {
+        // its middle: its corners may be round
+        const float3 p = quad3_world(&q, (float3) { (j % 40 / 39.0f - 0.5f) * q.half.x, (j / 40 / 39.0f - 0.5f) * q.half.x, 0 });
+        const float4 at = float4x4_multiply_float4(zox_tst_wall_matrices[shot], (float4) { p.x, p.y, p.z, 1 });
+        const int x = (int) ((at.x / at.w * 0.5f + 0.5f) * size.x), y = (int) ((0.5f - at.y / at.w * 0.5f) * size.y);
+        if (at.w > 0 && x >= 0 && y >= 0 && x < size.x && y < size.y) {
+            const byte* c = zox_tst_pixel(picture, size, x, y);
+            points++;
+            wall += c[0] > c[2] + 60;
+        }
+    }
+    zox_tst_wall_points[shot] = points;
+    zox_tst_wall_red[shot] = wall;
+    if (points != 1600 || wall) {
+        zox_tst_wall_kept[shot] = picture;
+        zox_tst_wall_size = size;
+    } else {
+        free(picture);
+    }
+}
+
 // call it once the shaders it needs are there, until it returns 1
 byte zox_tst_wall_ready(ecs* world, const char* name, zox_tst_wall_spawn spawn) {
     zox_tst_progress(zox_tst_wall_shot * 100000 + zox_tst_camera_render_passes);
     fog_density = 0;
-    if (zox_screenshot_request[0]) {
-        zox_tst_waiting = "a screenshot";
-        return 0;
-    }
     if (zox_tst_wall_taken) {
         zox_tst_wall_taken = 0;
         zox_tst_wall_shot++;
@@ -82,7 +106,12 @@ byte zox_tst_wall_ready(ecs* world, const char* name, zox_tst_wall_spawn spawn) 
         return 0;
     }
     zox_tst_wall_matrices[zox_tst_wall_shot] = zox_getv(zox_tst_wall_camera, ViewProjectionMatrix);
-    snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path(zox_tst_wall_name(name, zox_tst_wall_shot)));
+    int2 size;
+    byte* picture = zox_tst_screen(&size);
+    if (!picture) {
+        return 0;
+    }
+    zox_tst_wall_read(zox_tst_wall_shot, picture, size);
     zox_tst_wall_taken = 1;
     return 0;
 }
@@ -90,22 +119,9 @@ byte zox_tst_wall_ready(ecs* world, const char* name, zox_tst_wall_spawn spawn) 
 void zox_tst_wall_check(const char* name) {
     zox_tst_check(zox_tst_wall_shot == zox_tst_wall_shots, "it stopped at picture [%i]", zox_tst_wall_shot);
     for (int i = 0; i < zox_tst_wall_shot; i++) {
-        int2 size;
-        byte* picture = zox_load_bmp(zox_tst_path(zox_tst_wall_name(name, i)), &size);
-        const quad3 q = zox_tst_wall_quad(i / zox_tst_wall_moves);
-        int points = 0, wall = 0;
-        for (int j = 0; picture && j < 1600; j++) {
-            // its middle: its corners may be round
-            const float3 p = quad3_world(&q, (float3) { (j % 40 / 39.0f - 0.5f) * q.half.x, (j / 40 / 39.0f - 0.5f) * q.half.x, 0 });
-            const float4 at = float4x4_multiply_float4(zox_tst_wall_matrices[i], (float4) { p.x, p.y, p.z, 1 });
-            const int x = (int) ((at.x / at.w * 0.5f + 0.5f) * size.x), y = (int) ((0.5f - at.y / at.w * 0.5f) * size.y);
-            if (at.w > 0 && x >= 0 && y >= 0 && x < size.x && y < size.y) {
-                const byte* c = zox_tst_pixel(picture, size, x, y);
-                points++;
-                wall += c[0] > c[2] + 60;
-            }
-        }
-        free(picture);
-        zox_tst_check(points == 1600 && !wall, "[%s] [%i] of [%i] points are the wall", zox_tst_wall_name(name, i), wall, points);
+        zox_tst_check(zox_tst_wall_points[i] == 1600 && !zox_tst_wall_red[i], "[%s] [%i] of [%i] points are the wall", zox_tst_wall_name(name, i), zox_tst_wall_red[i], zox_tst_wall_points[i]);
+        zox_tst_look(zox_tst_wall_name(name, i), zox_tst_wall_kept[i], zox_tst_wall_size);
+        free(zox_tst_wall_kept[i]);
+        zox_tst_wall_kept[i] = NULL;
     }
 }

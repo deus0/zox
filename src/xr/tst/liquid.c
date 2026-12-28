@@ -1,11 +1,13 @@
 // tst: xr_liquid, a water block drawn in the simulator's eyes (fun/eye_render.c), as liquid_smoke on the desktop
 //  - liquid_smoke's fixture (a chunk3 parent, no game or player) on --xr-sim's setup: the xr camera roams to look at
 //    the block's chunk, 2 blocks off
-//  - screenshots both eyes without the block, then with it: the left eye's middle changed (the water drew over it)
+//  - reads the screen, both eyes, without the block, then with it: the left eye's middle changed (the water drew over it)
 //  - run: bash bsh/tst.sh xr_liquid
 byte zox_tst_xr_liquid_stage = 0;
 uint zox_tst_xr_liquid_drawn = 0;
-const char* zox_tst_xr_liquid_files[2] = { "xr_liquid_before.bmp", "xr_liquid.bmp" };
+const char* zox_tst_xr_liquid_files[2] = { "xr_liquid_before", "xr_liquid" };
+static byte* zox_tst_xr_liquid_screens[2];     // both eyes without the block, then with it
+static int2 zox_tst_xr_liquid_size;
 
 void zox_tst_xr_liquid_setup() {
     zox_tst_liquid_smoke_setup();
@@ -37,7 +39,7 @@ byte zox_tst_xr_liquid_ready(ecs* world) {
         }
         case 1: case 3: {
             zox_tst_waiting = "the chunk to settle and draw";
-            if (zox_tst_chunks_busy(world, zox_tst_chunks_parent) || zox_screenshot_request[0]) {
+            if (zox_tst_chunks_busy(world, zox_tst_chunks_parent)) {
                 return 0;
             }
             if (zox_tst_xr_liquid_stage == 3) {
@@ -50,16 +52,15 @@ byte zox_tst_xr_liquid_ready(ecs* world) {
                     return 0;
                 }
             }
-            snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s",
-                zox_tst_path(zox_tst_xr_liquid_files[zox_tst_xr_liquid_stage / 2]));
+            byte* screen = zox_tst_screen(&zox_tst_xr_liquid_size);
+            if (!screen) {
+                return 0;
+            }
+            zox_tst_xr_liquid_screens[zox_tst_xr_liquid_stage / 2] = screen;
             zox_tst_xr_liquid_stage++;
             return 0;
         }
         case 2: {
-            zox_tst_waiting = "the screenshot without the block";
-            if (zox_screenshot_request[0]) {
-                return 0;
-            }
             const byte block = zox_tst_chunks_block(world, zox_block_material_liquid, 0);
             zox_tst_check(block, "the realm has no liquid block");
             if (!block) {
@@ -72,23 +73,20 @@ byte zox_tst_xr_liquid_ready(ecs* world) {
             return 0;
         }
         default:
-            zox_tst_waiting = "the screenshot with the block";
-            return !zox_screenshot_request[0];
+            return 1;
     }
 }
 
 void zox_tst_xr_liquid_check(ecs* world) {
     (void) world;
     zox_tst_check(zox_tst_xr_liquid_stage == 4, "stopped at stage [%i]", zox_tst_xr_liquid_stage);
-    int2 sizes[2];
-    byte* pixels[2];
+    byte** pixels = zox_tst_xr_liquid_screens;
     for (byte i = 0; i < 2; i++) {
-        pixels[i] = zox_load_bmp(zox_tst_path(zox_tst_xr_liquid_files[i]), &sizes[i]);
-        zox_tst_check(pixels[i], "no %s screenshot", zox_tst_xr_liquid_files[i]);
+        zox_tst_check(pixels[i], "the %s screen wasn't read", zox_tst_xr_liquid_files[i]);
     }
-    if (pixels[0] && pixels[1] && sizes[0].x == sizes[1].x && sizes[0].y == sizes[1].y) {
+    if (pixels[0] && pixels[1]) {
         // the left eye's middle: changed by the block
-        const int2 size = sizes[0];
+        const int2 size = zox_tst_xr_liquid_size;
         int changed = 0, total = 0;
         for (int y = size.y * 3 / 8; y < size.y * 5 / 8; y++) {
             for (int x = size.x * 3 / 16; x < size.x * 5 / 16; x++) {
@@ -99,8 +97,11 @@ void zox_tst_xr_liquid_check(ecs* world) {
         zox_log("[tst] [metric] xr_liquid the left eye's middle changed [%i] of [%i] pixels", changed, total);
         zox_tst_check(changed > total / 4, "the water block changed [%i] of [%i] of the left eye's middle, not drawn", changed, total);
     }
-    free(pixels[0]);
-    free(pixels[1]);
+    for (byte i = 0; i < 2; i++) {
+        zox_tst_look(zox_tst_xr_liquid_files[i], pixels[i], zox_tst_xr_liquid_size);
+        free(pixels[i]);
+        pixels[i] = NULL;
+    }
 }
 
 void zox_tsts_xr_liquid(ecs* world) {

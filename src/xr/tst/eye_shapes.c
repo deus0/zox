@@ -7,7 +7,8 @@
 //    numbers (the eyes 64mm apart, their angles), not by the engine's matrices: so the eyes' distance is checked by each
 //  - on vulkan too: upside down there once (its flip_y 0, 2026-12-19)
 //  - run: bash bsh/tst.sh xr_quad
-extern char zox_screenshot_request[256];
+static byte* zox_tst_xr_shapes_screen;     // both eyes' picture, read once the shapes are drawn
+static int2 zox_tst_xr_shapes_size;
 #define zox_tst_xr_shapes_max 4
 #define zox_tst_xr_shapes_window "--window 480x240"
 #define zox_tst_xr_shapes_slack 0.75f       // pixels, an edge's rounding (half of one) and a little
@@ -72,11 +73,10 @@ static byte zox_tst_xr_shapes_ready(ecs* world) {
         if (++zox_tst_xr_shapes_frames < 3) {
             return 0;
         }
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("xr_shapes.bmp"));
-        zox_tst_xr_shapes_stage = 2;
-        return 0;
+        zox_tst_xr_shapes_screen = zox_tst_screen(&zox_tst_xr_shapes_size);
+        return zox_tst_xr_shapes_screen != NULL;
     }
-    return !zox_screenshot_request[0];
+    return 1;
 }
 
 // a box in an eye's half of the picture, from its bottom left: least x and y, most x and y
@@ -102,9 +102,9 @@ static byte zox_tst_xr_shape_colour(const byte* p, color c, int slack) {
 
 static void zox_tst_xr_shapes_check(ecs* world) {
     (void) world;
-    int2 size;
-    byte* pixels = zox_load_bmp(zox_tst_path("xr_shapes.bmp"), &size);
-    zox_tst_check(pixels != NULL, "no screenshot xr_shapes.bmp");
+    const int2 size = zox_tst_xr_shapes_size;
+    byte* pixels = zox_tst_xr_shapes_screen;
+    zox_tst_check(pixels != NULL, "the eyes' screen wasn't read");
     if (!pixels) {
         return;
     }
@@ -144,7 +144,9 @@ static void zox_tst_xr_shapes_check(ecs* world) {
             zox_tst_check(zox_tst_xr_shapes[i].cube || counts[i] == (int) area, "quad [%i] has holes in the %s eye, [%i] of [%.0f] pixels", i, side, counts[i], area);
         }
     }
+    zox_tst_look("xr_shapes", pixels, size);
     free(pixels);
+    zox_tst_xr_shapes_screen = NULL;
 }
 
 static byte zox_tst_xr_quad_ready(ecs* world) {

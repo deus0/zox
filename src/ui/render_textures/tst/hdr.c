@@ -14,26 +14,30 @@ typedef struct {
     byte tonemap;
     byte bloom;
     float brightness;
-    const char* file;
+    const char* file;       // its name, for the picture kept if the test fails
 } zox_tst_hdr_view;
 
+static byte* zox_tst_hdr_images[4];     // the screen of each view, read as it was drawn
+static int2 zox_tst_hdr_size;
+static const zox_tst_hdr_view* zox_tst_hdr_current;
+
 const zox_tst_hdr_view zox_tst_hdr_target_views[4] = {
-    { 0, 0, 1, "hdr_clamp_1.bmp" },
-    { 1, 0, 1, "hdr_soft_1.bmp" },
-    { 2, 0, 1.5f, "hdr_filmic_15.bmp" },
-    { 2, 0, 3, "hdr_filmic_3.bmp" } };
+    { 0, 0, 1, "hdr_clamp_1" },
+    { 1, 0, 1, "hdr_soft_1" },
+    { 2, 0, 1.5f, "hdr_filmic_15" },
+    { 2, 0, 3, "hdr_filmic_3" } };
 // hdr output (fun/output.c): its encode into a 10 bit hdr10 image (offscreen, no screen needed), clamp's peak the
 //  headroom: brightness 3 past sdr white, not clipped at it
 const zox_tst_hdr_view zox_tst_hdr_output_views[4] = {
-    { 0, 0, 1, "output_clamp_1.bmp" },
-    { 0, 0, 3, "output_clamp_3.bmp" },
-    { 1, 0, 3, "output_soft_3.bmp" },
-    { 2, 0, 3, "output_filmic_3.bmp" } };
+    { 0, 0, 1, "output_clamp_1" },
+    { 0, 0, 3, "output_clamp_3" },
+    { 1, 0, 3, "output_soft_3" },
+    { 2, 0, 3, "output_filmic_3" } };
 const zox_tst_hdr_view zox_tst_hdr_bloom_views[4] = {
-    { 0, 0, 1, "bloom_off_1.bmp" },
-    { 0, 0, 3, "bloom_off_3.bmp" },
-    { 0, 1, 1, "bloom_on_1.bmp" },
-    { 0, 1, 3, "bloom_on_3.bmp" } };
+    { 0, 0, 1, "bloom_off_1" },
+    { 0, 0, 3, "bloom_off_3" },
+    { 0, 1, 1, "bloom_on_1" },
+    { 0, 1, 3, "bloom_on_3" } };
 byte zox_tst_hdr_stage = 0;
 int zox_tst_hdr_frames = 0;
 uint zox_tst_hdr_passes = 0;
@@ -96,12 +100,10 @@ byte zox_tst_hdr_views_ready(ecs* world, const zox_tst_hdr_view* views, byte bac
     zox_tst_waiting = "the cube's views";
     zox_tst_hdr_frames++;
     zox_tst_progress(zox_tst_hdr_stage * 1000 + zox_tst_hdr_frames);
-    if (zox_screenshot_request[0]) {
-        return 0;
-    }
     if (zox_tst_hdr_stage >= 4) {
         return 1;
     }
+    zox_tst_hdr_current = views;
     const zox_tst_hdr_view* view = &views[zox_tst_hdr_stage];
     if (zox_tst_hdr_frames == 1) {
         zox_set_tonemap(world, view->tonemap);
@@ -113,28 +115,40 @@ byte zox_tst_hdr_views_ready(ecs* world, const zox_tst_hdr_view* views, byte bac
     if (!zox_tst_hdr_drawn(world, camera)) {
         return 0;
     }
-    snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path(view->file));
+    zox_tst_hdr_images[zox_tst_hdr_stage] = zox_tst_screen(&zox_tst_hdr_size);
+    if (!zox_tst_hdr_images[zox_tst_hdr_stage]) {
+        return 0;
+    }
     zox_tst_hdr_stage++;
     zox_tst_hdr_frames = 0;
     return 0;
 }
 
-// each view's brightness at x, y (0 to 765, zox_tst_lids_at), 0 if any wasn't saved
+// each view's brightness at x, y (0 to 765, zox_tst_lids_at), 0 if any wasn't read; the images stay for another read, zox_tst_hdr_release frees them
 byte zox_tst_hdr_reads(const zox_tst_hdr_view* views, float x, float y, int* v) {
     zox_tst_check(zox_tst_hdr_stage == 4, "it stopped at stage [%i]", zox_tst_hdr_stage);
     byte loaded = 1;
     for (byte i = 0; i < 4; i++) {
-        int2 size;
-        byte* image = zox_load_bmp(zox_tst_path(views[i].file), &size);
-        zox_tst_check(image, "[%s] wasn't saved", views[i].file);
+        const byte* image = zox_tst_hdr_images[i];
+        zox_tst_check(image, "the view [%s] wasn't read", views[i].file);
         if (!image) {
             loaded = 0;
             continue;
         }
-        v[i] = zox_tst_lids_at(image, size, x, y);
-        free(image);
+        v[i] = zox_tst_lids_at(image, zox_tst_hdr_size, x, y);
     }
     return loaded;
+}
+
+// the views kept if it failed (as pngs, to look at), then freed: last in each check
+static void zox_tst_hdr_release(void) {
+    for (byte i = 0; i < 4; i++) {
+        if (zox_tst_hdr_current) {
+            zox_tst_look(zox_tst_hdr_current[i].file, zox_tst_hdr_images[i], zox_tst_hdr_size);
+        }
+        free(zox_tst_hdr_images[i]);
+        zox_tst_hdr_images[i] = NULL;
+    }
 }
 
 byte zox_tst_hdr_ready(ecs* world) {
@@ -145,12 +159,14 @@ void zox_tst_hdr_check(ecs* world) {
     (void) world;
     int v[4] = { 0 };
     if (!zox_tst_hdr_reads(zox_tst_hdr_target_views, 0.5f, 0.62f, v)) {   // on the cube, under the title's band
+        zox_tst_hdr_release();
         return;
     }
     zox_log("[tst] hdr: clamp 1 [%i] soft 1 [%i] filmic 1.5 [%i] filmic 3 [%i]", v[0], v[1], v[2], v[3]);
     zox_tst_check(v[0] >= 300, "the cube isn't lit [%i]", v[0]);
     zox_tst_check(abs(v[1] - v[0]) <= 6, "below the knee the soft tonemap changed it [%i] from [%i]", v[1], v[0]);
     zox_tst_check(v[3] - v[2] >= 30, "brightness 3 isn't brighter than 1.5 [%i %i]: the target clamps at 1", v[3], v[2]);
+    zox_tst_hdr_release();
 }
 
 byte zox_tst_bloom_ready(ecs* world) {
@@ -161,11 +177,13 @@ void zox_tst_bloom_check(ecs* world) {
     (void) world;
     int v[4] = { 0 };
     if (!zox_tst_hdr_reads(zox_tst_hdr_bloom_views, 0.5f, 0.70f, v)) {    // the background, just below the cube
+        zox_tst_hdr_release();
         return;
     }
     zox_log("[tst] bloom: off 1 [%i] off 3 [%i] on 1 [%i] on 3 [%i]", v[0], v[1], v[2], v[3]);
     zox_tst_check(abs(v[1] - v[0]) <= 4, "bloom off, the cube's brightness reached the background [%i %i]", v[0], v[1]);
     zox_tst_check(v[3] - v[2] >= 10, "bloom on, the brighter cube didn't glow onto the background [%i %i]", v[2], v[3]);
+    zox_tst_hdr_release();
 }
 
 // tst: hdr_viewport_bloom, hdr_bloom through a viewport camera (spawn_viewport_camera, doc/plans/hdr.md A5): its
@@ -178,6 +196,7 @@ byte zox_tst_viewport_bloom_ready(ecs* world) {
 void zox_tst_viewport_bloom_check(ecs* world) {
     int corner[4] = { 0 };
     if (!zox_tst_hdr_reads(zox_tst_hdr_bloom_views, 0.1f, 0.9f, corner)) {
+        zox_tst_hdr_release();
         return;
     }
     zox_log("[tst] viewport bloom: its corner [%i] (its background ~120 of 765, the game view's ~600)", corner[0]);
@@ -204,6 +223,7 @@ void zox_tst_hdr_output_check(ecs* world) {
     zox_tst_check(zox_hdr_output == zox_hdr_output_hdr10, "no hdr10 output [%i] (vulkan's, run with --vulkan)", zox_hdr_output);
     int v[4] = { 0 };
     if (!zox_tst_hdr_reads(zox_tst_hdr_output_views, 0.5f, 0.62f, v)) {
+        zox_tst_hdr_release();
         return;
     }
     zox_log("[tst] hdr_output (pq, 0 to 765): clamp 1 [%i] clamp 3 [%i] soft 3 [%i] filmic 3 [%i], sdr white's [~444]",
@@ -212,6 +232,7 @@ void zox_tst_hdr_output_check(ecs* world) {
     zox_tst_check(v[1] > v[0] + 60, "brightness 3 [%i] isn't past brightness 1 [%i]: clipped at sdr white", v[1], v[0]);
     zox_tst_check(v[2] > v[0] + 30 && v[3] > v[0] + 30, "the tonemaps' brightness 3 [%i %i] isn't past 1's [%i]",
         v[2], v[3], v[0]);
+    zox_tst_hdr_release();
 }
 
 // tst: hdr_output_switch, hdr_output switched on as the game runs (the HDR setting): the swapchain, the frame's passes

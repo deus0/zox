@@ -6,6 +6,8 @@
 //  - run: bash bsh/tst.sh face_view, bash bsh/tst.sh face_views
 byte zox_tst_face_stage = 0;
 byte zox_tst_face_tool = 0;     // the tool's side views, not the test's
+static byte* zox_tst_face_screen = NULL;     // the test's view, read from the screen
+static int2 zox_tst_face_size;
 uint zox_tst_face_passes = 0;
 float zox_tst_face_side = 1;    // the block's side, metres
 entity zox_tst_face_model = 0;
@@ -59,8 +61,9 @@ static void zox_tst_face_spawn_views(ecs* world, entity mesh) {
     }
 }
 
+// the tool's picture to look at: the test reads the screen instead
 static const char* zox_tst_face_file() {
-    return zox_tst_path(zox_tst_face_tool ? "face_views.bmp" : "face_view.bmp");
+    return zox_tst_path("face_views.bmp");
 }
 
 byte zox_tst_face_view_ready(ecs* world) {
@@ -95,7 +98,14 @@ byte zox_tst_face_view_ready(ecs* world) {
         if (zox_tst_camera_render_passes < zox_tst_face_passes + 3) {
             return 0;
         }
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_face_file());
+        if (zox_tst_face_tool) {
+            snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_face_file());
+        } else {
+            zox_tst_face_screen = zox_tst_screen(&zox_tst_face_size);
+            if (!zox_tst_face_screen) {
+                return 0;
+            }
+        }
         zox_tst_face_stage = 3;
         return 0;
     }
@@ -103,7 +113,7 @@ byte zox_tst_face_view_ready(ecs* world) {
     return !zox_screenshot_request[0];
 }
 
-// where a point on the block (in voxels) lands on the screenshot
+// where a point on the block (in voxels) lands on the screen
 static int2 zox_tst_face_seen(ecs* world, int2 size, float3 voxel) {
     const float3 point = float3_scale(voxel, render_face_grid);
     const float4 seen = camera_project_point(zox_getv(zox_tst_face_cameras[0], ViewProjectionMatrix), point);
@@ -132,9 +142,9 @@ static int zox_tst_face_lines(ecs* world, const byte* image, int2 size, float3 f
 }
 
 void zox_tst_face_view_check(ecs* world) {
-    int2 size;
-    byte* image = zox_load_bmp(zox_tst_face_file(), &size);
-    zox_tst_check(image, "face_view.bmp wasn't saved");
+    const int2 size = zox_tst_face_size;
+    byte* image = zox_tst_face_screen;
+    zox_tst_check(image, "the screen wasn't read");
     if (!image) {
         return;
     }
@@ -146,6 +156,7 @@ void zox_tst_face_view_check(ecs* world) {
     zox_tst_check(top[1] > top[0] + 80 && top[1] > top[2] + 80, "the high step's top isn't the up colour (green)");
     zox_tst_check(front[2] > front[0] + 80 && front[2] > front[1] + 80, "the low step's front isn't the front colour (blue)");
     zox_tst_check(lines == 15, "[%i] grid lines across the front, not a voxel's apart (15)", lines);
+    zox_tst_look("face_view", image, size);
     free(image);
 }
 

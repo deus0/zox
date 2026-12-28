@@ -3,13 +3,15 @@
 //  - world_only.c's realm, a vox item of its own (a red noisy model, as item_sizes'), dropped with no terrain (held
 //    where it's put, spawn_item_world_from_meta) 1.5 in front of a camera of its own, no game or player
 //  - its mesh filled once its model's meshed (a clone of a model still meshing waits empty), its vertices in the unit
-//    box, its indices in range; then its red seen in the middle of tst/dropped_vox_item.bmp
+//    box, its indices in range; then its red seen in the middle of the screen
 //  - run: bash bsh/tst.sh dropped_vox_item
 static const float3 zox_tst_dvi_at = { 0, 100, 0 };
 static entity zox_tst_dvi_pickup, zox_tst_dvi_camera;
 static byte zox_tst_dvi_stage;
 static int zox_tst_dvi_frames;
 static uint zox_tst_dvi_passes;
+static byte* zox_tst_dvi_screen;     // the camera's view, read from the screen
+static int2 zox_tst_dvi_size;
 
 static void zox_tst_dvi_spawn(ecs* world) {
     const entity realm = zox_tst_world_realm;
@@ -76,19 +78,21 @@ static byte zox_tst_dropped_vox_item_ready(ecs* world) {
         {
             return 0;
         }
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("dropped_vox_item.bmp"));
+        zox_tst_dvi_screen = zox_tst_screen(&zox_tst_dvi_size);
+        if (!zox_tst_dvi_screen) {
+            return 0;
+        }
         zox_tst_dvi_stage = 3;
         return 0;
     }
-    zox_tst_waiting = "the screenshot";
-    return !zox_screenshot_request[0];
+    return 1;
 }
 
 static void zox_tst_dropped_vox_item_check(ecs* world) {
     (void) world;
-    int2 size;
-    byte* pixels = zox_load_bmp(zox_tst_path("dropped_vox_item.bmp"), &size);
-    zox_tst_check(pixels, "no dropped_vox_item.bmp screenshot");
+    const int2 size = zox_tst_dvi_size;
+    byte* pixels = zox_tst_dvi_screen;
+    zox_tst_check(pixels, "the screen wasn't read");
     int red = 0;
     if (pixels) {
         for (int y = size.y * 2 / 5; y < size.y * 3 / 5; y++) {
@@ -98,9 +102,10 @@ static void zox_tst_dropped_vox_item_check(ecs* world) {
             }
         }
     }
-    free(pixels);
     zox_log("[tst] [metric] dropped_vox_item [%i] red pixels in the middle", red);
     zox_tst_check(red > 100, "the dropped voxel item did not draw in front of the camera, [%i] red pixels", red);
+    zox_tst_look("dropped_vox_item", pixels, size);
+    free(pixels);
 }
 
 void zox_tsts_dropped_vox_item(ecs* world) {

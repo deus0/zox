@@ -3,7 +3,7 @@
 //    from a glyph map) and the player's game menus, a big cube behind them (the world's own changes out of the shots),
 //    the body held still
 //  - the elements drawn each frame (zox_drawn_elements3) the same for 60 frames
-//  - shots (tst/xr_ui_steady_<n>.bmp) of frames in a row, each eye's middle the same pixels as the shot before
+//  - the screen read on frames in a row, each eye's middle the same pixels as the shot before
 //  - run: bash bsh/tst.sh xr_ui_steady
 #define zox_tst_xr_us_shots 4
 #define zox_tst_xr_us_settle 120        // frames before counting (the menus' lerps in)
@@ -15,22 +15,16 @@ uint zox_tst_xr_us_drawn_last = 0;
 int zox_tst_xr_us_drawn_first = -1;                 // elements drawn the first frame counted
 int zox_tst_xr_us_drawn_changes = 0;                // frames that drew another count
 
-static inline void zox_tst_xr_us_path(char* path, int size, int shot) {
-    char name[32];
-    snprintf(name, sizeof(name), "xr_ui_steady_%i.bmp", shot);
-    snprintf(path, size, "%s", zox_tst_path(name));
-}
+static byte* zox_tst_xr_us_screens[zox_tst_xr_us_shots];     // the frames read
+static int2 zox_tst_xr_us_size;
 
 // the shot's pixels differing from the one before's, in each eye's middle half
 static int zox_tst_xr_us_compare(int shot) {
-    char path_a[256], path_b[256];
-    zox_tst_xr_us_path(path_a, sizeof(path_a), shot - 1);
-    zox_tst_xr_us_path(path_b, sizeof(path_b), shot);
-    int2 size_a, size_b;
-    byte* a = zox_load_bmp(path_a, &size_a);
-    byte* b = zox_load_bmp(path_b, &size_b);
+    const int2 size_a = zox_tst_xr_us_size, size_b = zox_tst_xr_us_size;
+    const byte* a = zox_tst_xr_us_screens[shot - 1];
+    const byte* b = zox_tst_xr_us_screens[shot];
     int differ = -1;
-    if (a && b && int2_equals(size_a, size_b)) {
+    if (a && b) {
         differ = 0;
         const int eye = size_a.x / 2;
         for (int y = size_a.y / 4; y < size_a.y * 3 / 4; y++) {
@@ -44,8 +38,6 @@ static int zox_tst_xr_us_compare(int shot) {
             }
         }
     }
-    free(a);
-    free(b);
     return differ;
 }
 
@@ -98,21 +90,19 @@ byte zox_tst_xr_ui_steady_ready(ecs* world) {
     if (f <= zox_tst_xr_us_settle) {
         return 0;
     }
-    // a shot a frame, each asked for once the last's saved
-    if (zox_screenshot_request[0]) {
-        return f > zox_tst_xr_us_settle * 4;
+    // a screen a frame, each read as the last was
+    const int shot = zox_tst_xr_us_shot;    // the screens read
+    byte* pixels = zox_tst_screen(&zox_tst_xr_us_size);
+    if (!pixels) {
+        return 0;
     }
-    const int shot = zox_tst_xr_us_shot;    // the shots taken
-    if (shot > 1) {
-        zox_tst_xr_us_differ[shot - 2] = zox_tst_xr_us_compare(shot - 1);
-        zox_log("[tst] xr_ui_steady: shot [%i] differs from the last in [%i] pixels", shot - 1, zox_tst_xr_us_differ[shot - 2]);
-    }
-    if (shot == zox_tst_xr_us_shots) {
-        return 1;
-    }
-    zox_tst_xr_us_path(zox_screenshot_request, sizeof(zox_screenshot_request), shot);
+    zox_tst_xr_us_screens[shot] = pixels;
     zox_tst_xr_us_shot++;
-    return 0;
+    if (shot > 0) {
+        zox_tst_xr_us_differ[shot - 1] = zox_tst_xr_us_compare(shot);
+        zox_log("[tst] xr_ui_steady: shot [%i] differs from the last in [%i] pixels", shot, zox_tst_xr_us_differ[shot - 1]);
+    }
+    return shot + 1 == zox_tst_xr_us_shots;
 }
 
 void zox_tst_xr_ui_steady_check(ecs* world) {
@@ -124,6 +114,12 @@ void zox_tst_xr_ui_steady_check(ecs* world) {
     for (int i = 0; i < zox_tst_xr_us_shots - 1; i++) {
         zox_tst_check(zox_tst_xr_us_differ[i] == 0, "frame [%i] drew [%i] pixels differently from the one before", i + 1,
             zox_tst_xr_us_differ[i]);
+    }
+    for (int i = 0; i < zox_tst_xr_us_shots; i++) {
+        char name[32];
+        snprintf(name, sizeof(name), "xr_ui_steady_%i", i);
+        zox_tst_look(name, zox_tst_xr_us_screens[i], zox_tst_xr_us_size);
+        free(zox_tst_xr_us_screens[i]);
     }
 }
 

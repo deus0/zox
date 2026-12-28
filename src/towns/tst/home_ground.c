@@ -2,6 +2,8 @@
 //  - one chunk column, a known height of 20, one region/town/home; no player, streaming or generated world
 //  - home_ground_view is the same fixture with a 45-degree front capture for manual inspection
 static byte zox_tst_hg_stage, zox_tst_hg_visual;
+static byte* zox_tst_hg_screen;     // the front view of the home
+static int2 zox_tst_hg_size;
 static entity zox_tst_hg_terrain, zox_tst_hg_tunk, zox_tst_hg_home, zox_tst_hg_chunk, zox_tst_hg_upper, zox_tst_hg_camera;
 static uint zox_tst_hg_render_pass;
 static uint zox_tst_hg_drawn;
@@ -137,9 +139,12 @@ static byte zox_tst_home_ground_ready(ecs* world) {
             zox_tst_waiting = "the doorway's block vox";
             return 0;
         }
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("home_ground.bmp"));
+        zox_tst_hg_screen = zox_tst_screen(&zox_tst_hg_size);
+        if (!zox_tst_hg_screen) {
+            return 0;
+        }
     } else if (zox_tst_hg_stage == 5 && zox_tst_hg_visual) {
-        return !zox_screenshot_request[0];
+        return 1;
     } else if (!zox_tst_hg_visual) {
         return 1;
     }
@@ -203,10 +208,9 @@ static void zox_tst_home_ground_check(ecs* world) {
                 matrix.w.x, matrix.w.y, matrix.w.z,
                 zox_valid(mesh) && zox_has(mesh, MeshRenderCount) ? zox_getv(mesh, MeshRenderCount) : 0);
         }
-        int2 size;
-        byte* pixels = zox_load_bmp(zox_tst_path("home_ground.bmp"), &size);
-        zox_tst_check(pixels != NULL, "the home's front-view screenshot wasn't saved");
-        free(pixels);
+        zox_tst_check(zox_tst_hg_screen != NULL, "the home's front-view screen wasn't read");
+        zox_tst_look("home_ground", zox_tst_hg_screen, zox_tst_hg_size);
+        free(zox_tst_hg_screen);
     }
 }
 

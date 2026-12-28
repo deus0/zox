@@ -57,20 +57,22 @@ static byte zox_tst_ui_mask_ready(ecs* world) {
                 "the nested mask did not narrow the ancestor clip");
             inside = (int2) { bounds.x + 12, (bounds.z + bounds.w) / 2 };
             outside = (int2) { bounds.y + 8, inside.y };
-            zox_tst_ui_capture("ui_mask.bmp");
+            int2 asked;
+            zox_tst_screen(&asked);     // asked for now, read in the next step
             break;
         }
         case 2: {
-            zox_tst_waiting = "the clipped frame";
-            if (zox_screenshot_request[0]) {
+            zox_tst_waiting = "the clipped frame's pixels";
+            int2 size = int2_zero;
+            byte* pixels = zox_tst_screen(&size);
+            if (!pixels) {
                 return 0;
             }
-            int2 size = int2_zero;
-            byte* pixels = zox_load_bmp(zox_tst_path("ui_mask.bmp"), &size);
             zox_tst_check(zox_tst_ui_pixel_is(pixels, size, inside, zox_tst_ui_red),
                 "the wide red child did not draw inside the mask");
             zox_tst_check(zox_tst_ui_pixel_is(pixels, size, outside, zox_tst_ui_green),
                 "the hidden part of the wide child covered the green button");
+            zox_tst_look("ui_mask", pixels, size);
             free(pixels);
             zox_tst_mouse(outside, 0);
             break;

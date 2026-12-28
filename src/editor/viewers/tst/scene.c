@@ -38,7 +38,7 @@ static byte zox_tst_scene_view_ready(ecs* world) {
     zox_tst_step(scene_frame);
     zox_tst_progress(t->step);
     const entity canvas = t->window ? get_editor_canvas(world) : zox_tst_ui_fixture_canvas(world);
-    if (!canvas || zox_screenshot_request[0]) {
+    if (!canvas) {
         return 0;
     }
     switch (t->step) {
@@ -50,7 +50,9 @@ static byte zox_tst_scene_view_ready(ecs* world) {
             zox_tst_viewer_game(world, scene_game_position);
             break;
         case 1:
-            zox_tst_viewer_photo("game_before.bmp");
+            if (!zox_tst_viewer_shot(0)) {
+                return 0;
+            }
             break;
         case 2:
             if (!zox_get_child_by_id(world, dbg_player, zox_id(InputActions))) {
@@ -150,7 +152,9 @@ static byte zox_tst_scene_view_ready(ecs* world) {
             break;
         case 12:
             t->bounds = zox_tst_viewer_bounds(world, canvas, t->picture);
-            zox_tst_viewer_photo("scene_grid.bmp");
+            if (!zox_tst_viewer_shot(1)) {
+                return 0;
+            }
             break;
         case 13:
             zox_tst_click(world, dbg_player, dock_tab_button(world, canvas, 0));
@@ -160,7 +164,9 @@ static byte zox_tst_scene_view_ready(ecs* world) {
             if (!zox_has(t->window, DockBehind) || !zox_has(t->camera, CameraIdle)) {
                 return 0;
             }
-            zox_tst_viewer_photo("game_after.bmp");
+            if (!zox_tst_viewer_shot(2)) {
+                return 0;
+            }
             break;
         case 15:
             zox_tst_click(world, dbg_player, dock_tab_button(world, canvas, t->window));
@@ -177,14 +183,18 @@ static byte zox_tst_scene_view_ready(ecs* world) {
             if (zox_getv(zox_get_child_by_id_recursive(world, t->window, zox_id(SceneGridButton)), ActiveState)) {
                 return 0;
             }
-            zox_tst_viewer_photo("scene_bare.bmp");
+            if (!zox_tst_viewer_shot(3)) {
+                return 0;
+            }
             break;
         default: {
-            const float scene = zox_tst_viewer_photos_differ("scene_grid.bmp", "scene_bare.bmp", t->bounds), game = zox_tst_viewer_photos_differ("game_before.bmp", "game_after.bmp", t->bounds);
+            const float scene = zox_tst_viewer_photos_differ(1, 3, t->bounds), game = zox_tst_viewer_photos_differ(0, 2, t->bounds);
             zox_log("[tst] scene_view: the grid is [%.3f] of the scene's picture, [%.3f] of the game's changed", scene, game);
             zox_tst_check(scene > 0.02f && scene < 0.9f, "the grid's button changed [%.3f] of the scene's picture", scene);
             zox_tst_check(game < 0.001f, "the grid changed [%.3f] of the game's picture", game);
             zox_tst_check(float3_equals(zox_getv(main_cameras[0], Position3D), scene_game_position), "the game's camera moved");
+            const char* names[4] = { "game_before", "scene_grid", "game_after", "scene_bare" };
+            zox_tst_viewer_release(names, 4);
             return 1;
         }
     }

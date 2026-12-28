@@ -19,7 +19,6 @@
 #define zox_tst_grg_particles_count 12
 entity zox_tst_grg_chunk = 0;
 int zox_tst_grg_room = 0;
-byte zox_tst_grg_pre = 0;        // the picture before asked for
 uint zox_tst_grg_passes = 0, zox_tst_grg_ui_passes = 0;     // the camera's and the ui's as it settled
 int zox_tst_grg_stage = 0, zox_tst_grg_frames = 0, zox_tst_grg_settled = 0;
 int zox_tst_grg_before[zox_tst_gr_kinds], zox_tst_grg_disposed[zox_tst_gr_kinds], zox_tst_grg_restored[zox_tst_gr_kinds];
@@ -28,7 +27,7 @@ int zox_tst_grg_errors = 0, zox_tst_grg_errors_before = 0;    // opengl errors s
 int zox_tst_grg_drawing_before = 0, zox_tst_grg_drawing_after = 0;
 entity_array_d* zox_tst_grg_drawn = NULL;  // the meshes drawing before
 int zox_tst_grg_undrawn = 0;    // of them, not drawing again by the after picture
-byte zox_tst_grg_shot = 0;      // a screenshot asked for (before, then after)
+byte zox_tst_grg_shot = 0;      // the pictures after asked for
 float zox_tst_grg_changed = 0;  // the average colour's change (0 to 765)
 
 static inline void zox_tst_grg_link_census(ecs* world, const char* phase) {
@@ -114,12 +113,8 @@ byte zox_tst_gpu_restore_game_ready(ecs* world) {
             zox_tst_waiting = "the settled view drawn";
             return 0;
         }
-        if (!zox_tst_grg_pre) {
-            zox_tst_gr_screenshot("gpu_restore_game_a.bmp");
-            zox_tst_grg_pre = 1;
-        }
-        if (zox_screenshot_request[0]) {
-            zox_tst_waiting = "the screenshot before";
+        zox_tst_waiting = "the screen's pixels before";
+        if (!zox_tst_gr_screen(0)) {
             return 0;
         }
         updating_time = 0;
@@ -179,14 +174,13 @@ byte zox_tst_gpu_restore_game_ready(ecs* world) {
         }
         dispose_entity_array_d(zox_tst_grg_drawn);
         zox_tst_grg_drawn = NULL;
-        zox_tst_gr_screenshot("gpu_restore_game_b.bmp");
         zox_tst_grg_shot = 1;
     }
-    if (zox_screenshot_request[0]) {
-        zox_tst_waiting = "the screenshot after";
+    zox_tst_waiting = "the screen's pixels after";
+    if (!zox_tst_gr_screen(1)) {
         return 0;
     }
-    zox_tst_grg_changed = zox_tst_gr_compare("gpu_restore_game_a.bmp", "gpu_restore_game_b.bmp");
+    zox_tst_grg_changed = zox_tst_gr_compare(0, 1);
     updating_time = 1;
     return 1;
 }
@@ -214,6 +208,8 @@ void zox_tst_gpu_restore_game_check(ecs* world) {
     // ones it had before are another bug (doc/todo/bugs.md), not the restore's
     zox_tst_check(!(zox_tst_grg_errors & ~zox_tst_grg_errors_before), "opengl errors after restoring, bits [%x] (%x before), bit n is code 0x500 + n",
         zox_tst_grg_errors, zox_tst_grg_errors_before);
+    const char* names[2] = { "gpu_restore_game_a", "gpu_restore_game_b" };
+    zox_tst_gr_release(names, 2);
 }
 
 void zox_tsts_gpu_restore_game(ecs* world) {

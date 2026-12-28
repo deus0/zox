@@ -34,10 +34,10 @@ static float model_test_distance(ecs* world) {
 }
 
 // its pixels in a picture, those at the edge of the viewer's too
-static int model_test_lit(const char* name, int* edge) {
-    int2 size;
-    byte* pixels = zox_load_bmp(zox_tst_path(name), &size);
-    zox_tst_check(pixels != NULL, "no picture [%s]", name);
+static int model_test_lit(int slot, int* edge) {
+    const int2 size = zox_tst_viewer_size;
+    const byte* pixels = zox_tst_viewer_shots[slot];
+    zox_tst_check(pixels != NULL, "no screen read in slot [%i]", slot);
     const int4 b = model_t.bounds;
     int lit = 0;
     *edge = 0;
@@ -49,7 +49,6 @@ static int model_test_lit(const char* name, int* edge) {
             *edge += is_lit && (x < b.x + 4 || x >= b.y - 4 || y < b.z + 4 || y >= b.w - 4);
         }
     }
-    free(pixels);
     return lit;
 }
 
@@ -57,7 +56,7 @@ static byte zox_tst_model_view_ready(ecs* world) {
     model_test* t = &model_t;
     zox_tst_progress(t->step);
     const entity canvas = t->source ? get_editor_canvas(world) : zox_tst_ui_fixture_canvas(world);
-    if (!canvas || zox_screenshot_request[0]) {
+    if (!canvas) {
         return 0;
     }
     switch (t->step) {
@@ -100,7 +99,9 @@ static byte zox_tst_model_view_ready(ecs* world) {
             break;
         }
         case 3:
-            zox_tst_viewer_photo("model_view.bmp");
+            if (!zox_tst_viewer_shot(0)) {
+                return 0;
+            }
             break;
         case 4: {
             zox_tst_waiting = "the mouse on the picture";
@@ -109,7 +110,7 @@ static byte zox_tst_model_view_ready(ecs* world) {
             }
             int edge;
             const int4 b = t->bounds;
-            const int lit = model_test_lit("model_view.bmp", &edge);
+            const int lit = model_test_lit(0, &edge);
             zox_tst_check(lit > (b.y - b.x) * (b.w - b.z) / 12 && !edge, "it's [%i] pixels of the picture, [%i] at its edge", lit, edge);
             t->position = zox_getv(t->camera, Position3D);
             t->distance = model_test_distance(world);
@@ -145,13 +146,17 @@ static byte zox_tst_model_view_ready(ecs* world) {
             if (!zox_has(t->camera, CameraIdle)) {
                 return 0;
             }
-            zox_tst_viewer_photo("model_game.bmp");
+            if (!zox_tst_viewer_shot(1)) {
+                return 0;
+            }
             break;
         default: {
             int edge;
-            const int game = model_test_lit("model_game.bmp", &edge);
+            const int game = model_test_lit(1, &edge);
             zox_tst_check(!game, "[%i] pixels of it in the game's picture", game);
             zox_tst_check(float3_equals(zox_getv(t->source, Position3D), model_test_place), "the mesh was moved");
+            const char* names[2] = { "model_view", "model_game" };
+            zox_tst_viewer_release(names, 2);
             return 1;
         }
     }

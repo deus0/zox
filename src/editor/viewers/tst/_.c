@@ -7,6 +7,24 @@ static void zox_tst_viewer_photo(const char* name) {
     snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path(name));
 }
 
+static byte* zox_tst_viewer_shots[4];    // the screen read at a step, as many as a test keeps
+static int2 zox_tst_viewer_size;
+
+// the screen read into a slot: 1 once it is (the first call asks for it, a frame later it is there)
+static byte zox_tst_viewer_shot(int slot) {
+    zox_tst_viewer_shots[slot] = zox_tst_screen(&zox_tst_viewer_size);
+    return zox_tst_viewer_shots[slot] != NULL;
+}
+
+// the shots kept as pngs if the test failed, then freed: last in its check
+static void zox_tst_viewer_release(const char** names, int count) {
+    for (int i = 0; i < count; i++) {
+        zox_tst_look(names[i], zox_tst_viewer_shots[i], zox_tst_viewer_size);
+        free(zox_tst_viewer_shots[i]);
+        zox_tst_viewer_shots[i] = NULL;
+    }
+}
+
 // where an element is on the screen, y from the bottom
 static int4 zox_tst_viewer_bounds(ecs* world, entity canvas, entity e) {
     CanvasViewport viewport;
@@ -14,21 +32,19 @@ static int4 zox_tst_viewer_bounds(ecs* world, entity canvas, entity e) {
     return get_element_pointer_bounds(world, &viewport, e, zox_getv(e, Position2), zox_getv(e, LayoutSize));
 }
 
-// how much of that part of the screen two pictures differ in, 0 to 1 (1 without them)
-static float zox_tst_viewer_photos_differ(const char* name_a, const char* name_b, int4 bounds) {
-    int2 size, size_b;
-    byte* a = zox_load_bmp(zox_tst_path(name_a), &size);
-    byte* b = zox_load_bmp(zox_tst_path(name_b), &size_b);
+// how much of that part of the screen two shots differ in, 0 to 1 (1 without them)
+static float zox_tst_viewer_photos_differ(int slot_a, int slot_b, int4 bounds) {
+    const int2 size = zox_tst_viewer_size;
+    const byte* a = zox_tst_viewer_shots[slot_a];
+    const byte* b = zox_tst_viewer_shots[slot_b];
     int count = 0, differs = 0;
-    if (a && b && int2_equals(size, size_b)) {
+    if (a && b) {
         for (int y = int_max(0, bounds.z); y < int_min(size.y, bounds.w); y++) {
             for (int x = int_max(0, bounds.x); x < int_min(size.x, bounds.y); x++, count++) {
                 differs += zox_tst_pixel_difference(zox_tst_pixel(a, size, x, size.y - 1 - y), zox_tst_pixel(b, size, x, size.y - 1 - y)) > 12;
             }
         }
     }
-    free(a);
-    free(b);
     return count ? differs / (float) count : 1;
 }
 

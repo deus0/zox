@@ -1,17 +1,13 @@
-extern char zox_screenshot_request[256];
 byte zox_tst_clouds_stage = 0;
 double zox_tst_clouds_time = 0;
 entity zox_tst_cloud = 0;
 float3 zox_tst_cloud_start;
 float zox_tst_clouds_ground = 0;
+static byte* zox_tst_cf_screen = NULL;
+static int2 zox_tst_cf_size;
 
-// the share of cloud pixels (brighter than its sky) in a band above the middle of the screenshot, -1 without one
-float zox_tst_clouds_share(const char* path) {
-    int2 size;
-    byte* rgb = zox_load_bmp(path, &size);
-    if (!rgb) {
-        return -1;
-    }
+// the share of cloud pixels (brighter than its sky) in a band above the middle of the screen
+float zox_tst_clouds_share(const byte* rgb, int2 size) {
     const int band_from = size.y * 15 / 100, band = size.y * 45 / 100;
     const int pixels = (band - band_from) * size.x;
     byte* bright = malloc(pixels > 0 ? pixels : 1);
@@ -22,7 +18,6 @@ float zox_tst_clouds_share(const char* path) {
         bright[total] = (pixel[0] + pixel[1] + pixel[2]) / 3;
         counts[bright[total++]]++;
     }
-    free(rgb);
     // clouds: clearly brighter than the band's middle (its sky): they take the sky's light now (pink in a red
     //  dawn), not grey
     int median = 0;
@@ -37,12 +32,7 @@ float zox_tst_clouds_share(const char* path) {
 }
 
 // the share of cloud pixels in that band either side of its sky (a fixture's clouds are unlit, darker than its sky)
-float zox_tst_clouds_contrast(const char* path) {
-    int2 size;
-    byte* rgb = zox_load_bmp(path, &size);
-    if (!rgb) {
-        return -1;
-    }
+float zox_tst_clouds_contrast(const byte* rgb, int2 size) {
     const int band_from = size.y * 15 / 100, band = size.y * 45 / 100;
     const int pixels = (band - band_from) * size.x;
     int counts[256] = { 0 };
@@ -58,7 +48,6 @@ float zox_tst_clouds_contrast(const char* path) {
     for (int b = 0; b < 256; b++) {
         cloud += abs(b - median) > median * 0.3f + 10 ? counts[b] : 0;   // past the film grain (a clear sky reads 0.2%)
     }
-    free(rgb);
     return pixels > 0 ? 100.0f * cloud / pixels : 0;
 }
 // a realm's clouds, the first in first
@@ -119,7 +108,7 @@ static void zox_tst_cloud_cleanup_check(ecs* world) {
 //      listener; the realm's CloudCentre on it; the same seed again (another realm) the same first cloud
 //  - frames on: it moves with the wind, level, a frame's delta at most; one moved past the field's edge wraps to its other side
 //  - then a camera at the listener looking up: the clouds drawn, clearly brighter than its sky (zox_tst_clouds_share,
-//    tst/cloud_field.bmp), as a player sees them (the game's sky_clouds was this on a whole realm)
+//    a screen read as it is drawn), as a player sees them (the game's sky_clouds was this on a whole realm)
 static entity zox_tst_cf_realms[2], zox_tst_cf_first[2], zox_tst_cf_listener;
 static float3 zox_tst_cf_last;
 static int zox_tst_cf_stage;
@@ -202,13 +191,15 @@ static byte zox_tst_cloud_field_ready(ecs* world) {
         {
             return 0;
         }
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("cloud_field.bmp"));
+        zox_tst_cf_screen = zox_tst_screen(&zox_tst_cf_size);
+        if (!zox_tst_cf_screen) {
+            return 0;
+        }
         zox_tst_cf_stage = 7;
         return 0;
     }
     if (zox_tst_cf_stage == 7) {
-        zox_tst_waiting = "the clouds' screenshot";
-        return !zox_screenshot_request[0];
+        return 1;
     }
     const float3 now = zox_getv(zox_tst_cf_first[0], Position3D);
     // along the wind, level, at most a frame's delta of it (capped at 0.1s, max_zox_delta_time): its deltas are its frames' own
@@ -228,10 +219,12 @@ static void zox_tst_cloud_field_check(ecs* world) {
     const float x = zox_getv(zox_tst_cf_first[1], Position3D).x;
     zox_tst_check(x < zox_tst_cf_centre.x, "a cloud past the field's edge [%.1f] didn't wrap round its centre [%.1f]",
         x, zox_tst_cf_centre.x);
-    const float share = zox_tst_clouds_contrast(zox_tst_path("cloud_field.bmp"));
-    zox_tst_check(share >= 0, "no cloud_field.bmp screenshot");
+    zox_tst_check(zox_tst_cf_screen, "the screen wasn't read");
+    const float share = zox_tst_cf_screen ? zox_tst_clouds_contrast(zox_tst_cf_screen, zox_tst_cf_size) : -1;
     zox_tst_check(share > 5, "no cloud seen looking up, [%.2f%%] of the band", share);
     zox_log("[tst] [metric] cloud_field [%.1f%%] of the sky band is cloud", share);
+    zox_tst_look("cloud_field", zox_tst_cf_screen, zox_tst_cf_size);
+    free(zox_tst_cf_screen);
 }
 
 void zox_tsts_clouds(ecs* world) {

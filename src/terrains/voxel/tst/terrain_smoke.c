@@ -1,6 +1,6 @@
 // tst: terrain_smoke, one textured block in a small chunk fixture, drawn in the centre of a camera
 //  - no game, player, terrain streaming or generated land; a minimal chunk mesh check on every platform
-//  - waits for the block's mesh to draw, then checks the screenshot isn't the camera's background
+//  - waits for the block's mesh to draw, then checks the screen isn't the camera's background
 //  - liquid_smoke uses the same fixture for a full liquid block, its own texture and transparent renderer
 //  - liquids_smoke places four in neighbouring chunks, checking per-mesh transforms and transparent ordering
 byte zox_tst_terrain_smoke_stage = 0;
@@ -9,7 +9,9 @@ entity zox_tst_terrain_smoke_camera = 0;
 uint zox_tst_terrain_smoke_drawn = 0;
 byte zox_tst_terrain_smoke_material = zox_block_material_solid;
 byte zox_tst_terrain_smoke_count = 1;
-const char* zox_tst_terrain_smoke_file = "terrain_smoke.bmp";
+const char* zox_tst_terrain_smoke_file = "terrain_smoke";     // its name, for the picture kept if the test fails
+static byte* zox_tst_terrain_smoke_screen = NULL;
+static int2 zox_tst_terrain_smoke_size;
 
 void zox_tst_terrain_smoke_setup() {
     zox_tst_renderer_setup();
@@ -19,20 +21,20 @@ void zox_tst_terrain_smoke_setup() {
     zox_tst_chunks_y_max = 0;
     zox_tst_terrain_smoke_material = zox_block_material_solid;
     zox_tst_terrain_smoke_count = 1;
-    zox_tst_terrain_smoke_file = "terrain_smoke.bmp";
+    zox_tst_terrain_smoke_file = "terrain_smoke";
 }
 
 void zox_tst_liquid_smoke_setup() {
     zox_tst_terrain_smoke_setup();
     zox_tst_terrain_smoke_material = zox_block_material_liquid;
     zox_tst_terrain_smoke_count = 1;
-    zox_tst_terrain_smoke_file = "liquid_smoke.bmp";
+    zox_tst_terrain_smoke_file = "liquid_smoke";
 }
 
 void zox_tst_liquids_smoke_setup() {
     zox_tst_liquid_smoke_setup();
     zox_tst_terrain_smoke_count = 4;
-    zox_tst_terrain_smoke_file = "liquids_smoke.bmp";
+    zox_tst_terrain_smoke_file = "liquids_smoke";
 }
 
 byte zox_tst_terrain_smoke_ready(ecs* world) {
@@ -98,20 +100,22 @@ byte zox_tst_terrain_smoke_ready(ecs* world) {
                 return 0;
             }
         }
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path(zox_tst_terrain_smoke_file));
+        zox_tst_terrain_smoke_screen = zox_tst_screen(&zox_tst_terrain_smoke_size);
+        if (!zox_tst_terrain_smoke_screen) {
+            return 0;
+        }
         zox_tst_terrain_smoke_stage = 3;
         return 0;
     }
-    zox_tst_waiting = "the terrain smoke screenshot";
-    return !zox_screenshot_request[0];
+    return 1;
 }
 
 void zox_tst_terrain_smoke_check(ecs* world) {
     (void) world;
     zox_tst_check(zox_tst_terrain_smoke_stage == 3, "the block's mesh never drew");
-    int2 size;
-    byte* pixels = zox_load_bmp(zox_tst_path(zox_tst_terrain_smoke_file), &size);
-    zox_tst_check(pixels, "no %s screenshot", zox_tst_terrain_smoke_file);
+    const int2 size = zox_tst_terrain_smoke_size;
+    byte* pixels = zox_tst_terrain_smoke_screen;
+    zox_tst_check(pixels, "the %s screen wasn't read", zox_tst_terrain_smoke_file);
     if (!pixels) {
         return;
     }
@@ -137,5 +141,6 @@ void zox_tst_terrain_smoke_check(ecs* world) {
     } else {
         zox_tst_check(centre > 20, "the block isn't drawn in the centre [%i]", centre);
     }
+    zox_tst_look(zox_tst_terrain_smoke_file, pixels, size);
     free(pixels);
 }

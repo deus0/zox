@@ -18,7 +18,7 @@
     - make a failure case too
 - run same runner for all module
 
-- About 60 tests save a `.bmp` and load it back to read its pixels: `zox_tst_screen` instead, a few at a time, `zox_tst_look` for a failure's picture
+- 12 test files still save a `.bmp` and load it back to read its pixels, the rest read the screen with `zox_tst_screen` and keep a failure's picture with `zox_tst_look`. Left: the ones a bsh tool reads the .bmp of (model_views and gpu_mesh_views and gpu_light_views and body_views and body_poses and ik_poses and poly views and glow_views and terrain_meshing_view), and sea_level_view and xr_portals and slime_tentacle and outline_views, which time out or close before the test finishes with or without the change (one each to fix first)
 
 ## Movement on a fixed clock
 These measure movement on the machine's clock, so a busy one can change their numbers: step them by a fixed time

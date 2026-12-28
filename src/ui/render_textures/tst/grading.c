@@ -10,35 +10,37 @@ typedef struct {
     byte setting;
     float grading, exposure, contrast, saturation, temperature;
     color drawn;
-    const char* file;
+    const char* file;       // its name, for the picture kept if the test fails
 } zox_tst_grading_view;
 
 #define zox_tst_grading_dim { 100, 70, 40, 255 }
 #define zox_tst_grading_lit { 190, 170, 150, 255 }
 #define zox_tst_grading_clear { 100, 70, 40, 0 }
 const zox_tst_grading_view zox_tst_grading_views[] = {
-    { 0, 1, 1, 1.5f, 0, 1, zox_tst_grading_dim, "off.bmp" },
-    { 1, 1, 0, 1, 1, 0, zox_tst_grading_dim, "neutral.bmp" },
-    { 1, 1, 1, 1, 1, 0, zox_tst_grading_dim, "exposure.bmp" },
-    { 1, 0.5f, 1, 1, 1, 0, zox_tst_grading_dim, "half.bmp" },
-    { 1, 0, 1, 1, 1, 0, zox_tst_grading_dim, "none.bmp" },
-    { 1, 1, 0, 1, 0, 0, zox_tst_grading_dim, "grey.bmp" },
-    { 1, 1, 0, 1, 1.5f, 0, zox_tst_grading_dim, "rich.bmp" },
-    { 1, 1, 0, 1, 1, 1, zox_tst_grading_dim, "warm.bmp" },
-    { 1, 1, 0, 1, 1, -1, zox_tst_grading_dim, "cool.bmp" },
-    { 1, 1, 0, 1.5f, 1, 0, zox_tst_grading_dim, "contrast_dim.bmp" },
-    { 1, 1, 0, 1.5f, 1, 0, zox_tst_grading_lit, "contrast_lit.bmp" },
-    { 0, 1, 1, 1, 1, 0, zox_tst_grading_dim, "off_again.bmp" },
-    { 1, 1, 1, 1, 1, 0, zox_tst_grading_dim, "on_again.bmp" },
+    { 0, 1, 1, 1.5f, 0, 1, zox_tst_grading_dim, "off" },
+    { 1, 1, 0, 1, 1, 0, zox_tst_grading_dim, "neutral" },
+    { 1, 1, 1, 1, 1, 0, zox_tst_grading_dim, "exposure" },
+    { 1, 0.5f, 1, 1, 1, 0, zox_tst_grading_dim, "half" },
+    { 1, 0, 1, 1, 1, 0, zox_tst_grading_dim, "none" },
+    { 1, 1, 0, 1, 0, 0, zox_tst_grading_dim, "grey" },
+    { 1, 1, 0, 1, 1.5f, 0, zox_tst_grading_dim, "rich" },
+    { 1, 1, 0, 1, 1, 1, zox_tst_grading_dim, "warm" },
+    { 1, 1, 0, 1, 1, -1, zox_tst_grading_dim, "cool" },
+    { 1, 1, 0, 1.5f, 1, 0, zox_tst_grading_dim, "contrast_dim" },
+    { 1, 1, 0, 1.5f, 1, 0, zox_tst_grading_lit, "contrast_lit" },
+    { 0, 1, 1, 1, 1, 0, zox_tst_grading_dim, "off_again" },
+    { 1, 1, 1, 1, 1, 0, zox_tst_grading_dim, "on_again" },
     // the rgba pass alone
-    { 0, 1, 1, 1, 1, 0, zox_tst_grading_clear, "clear_off.bmp" },
-    { 1, 1, 1, 1, 1, 0, zox_tst_grading_clear, "clear_on.bmp" },
+    { 0, 1, 1, 1, 1, 0, zox_tst_grading_clear, "clear_off" },
+    { 1, 1, 1, 1, 1, 0, zox_tst_grading_clear, "clear_on" },
 };
 #define zox_tst_grading_views_all (int) (sizeof(zox_tst_grading_views) / sizeof(*zox_tst_grading_views))
 #define zox_tst_grading_views_rgb (zox_tst_grading_views_all - 2)
 static int zox_tst_grading_stage = 0;
 static byte zox_tst_grading_set = 0;
 static uint zox_tst_grading_passes = 0;
+static byte* zox_tst_grading_images[zox_tst_grading_views_all];
+static int2 zox_tst_grading_size;
 
 static int zox_tst_grading_count() {
     return zox_game_render_texture_alpha ? zox_tst_grading_views_all : zox_tst_grading_views_rgb;
@@ -61,9 +63,6 @@ byte zox_tst_grading_views_ready(ecs* world) {
     }
     zox_tst_waiting = "the graded views";
     zox_tst_progress(zox_tst_grading_stage * 2 + zox_tst_grading_set);
-    if (zox_screenshot_request[0]) {
-        return 0;
-    }
     if (zox_tst_grading_stage >= zox_tst_grading_count()) {
         return 1;
     }
@@ -96,23 +95,25 @@ byte zox_tst_grading_views_ready(ecs* world) {
     if (zox_tst_camera_render_passes < zox_tst_grading_passes + 2) {
         return 0;
     }
-    zox_tst_ui_capture(view->file);
+    zox_tst_grading_images[zox_tst_grading_stage] = zox_tst_screen(&zox_tst_grading_size);
+    if (!zox_tst_grading_images[zox_tst_grading_stage]) {
+        return 0;
+    }
     zox_tst_grading_stage++;
     zox_tst_grading_set = 0;
     return 0;
 }
 
 // a view's colour, clear of the menu
-static int3 zox_tst_grading_read(const char* file) {
-    int2 size;
-    byte* image = zox_load_bmp(zox_tst_path(file), &size);
-    zox_tst_check(image, "[%s] wasn't saved", file);
+static int3 zox_tst_grading_read(int view) {
+    const int2 size = zox_tst_grading_size;
+    const byte* image = zox_tst_grading_images[view];
+    zox_tst_check(image, "[%s] wasn't read", zox_tst_grading_views[view].file);
     if (!image) {
         return int3_zero;
     }
     const byte* p = zox_tst_pixel(image, size, size.x / 10, size.y * 9 / 10);
     const int3 c = { p[0], p[1], p[2] };
-    free(image);
     return c;
 }
 
@@ -124,7 +125,7 @@ void zox_tst_grading_views_check(ecs* world) {
     (void) world;
     int3 c[zox_tst_grading_views_all] = { 0 };
     for (int i = 0; i < zox_tst_grading_count(); i++) {
-        c[i] = zox_tst_grading_read(zox_tst_grading_views[i].file);
+        c[i] = zox_tst_grading_read(i);
         zox_log("[tst] grading [%s]: [%i %i %i]", zox_tst_grading_views[i].file, c[i].x, c[i].y, c[i].z);
     }
     zox_tst_check(zox_tst_grading_is(c[0], 100, 70, 40), "off, the view isn't as drawn");
@@ -144,6 +145,10 @@ void zox_tst_grading_views_check(ecs* world) {
         const int3 behind = c[13];
         zox_tst_check(!zox_tst_grading_is(behind, 100, 70, 40), "a see through view is drawn solid");
         zox_tst_check(zox_tst_grading_is(c[14], behind.x, behind.y, behind.z), "graded, a see through view isn't as see through");
+    }
+    for (int i = 0; i < zox_tst_grading_count(); i++) {
+        zox_tst_look(zox_tst_grading_views[i].file, zox_tst_grading_images[i], zox_tst_grading_size);
+        free(zox_tst_grading_images[i]);
     }
 }
 

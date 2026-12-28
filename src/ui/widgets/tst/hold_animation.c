@@ -3,6 +3,8 @@
 static entity zox_tst_ha_canvas, zox_tst_ha_button, zox_tst_ha_player;
 static int zox_tst_ha_stage;
 static double zox_tst_ha_dt;
+static byte* zox_tst_ha_screens[2];     // before the hold, half way
+static int2 zox_tst_ha_size;
 
 static byte zox_tst_hold_animation_ready(ecs* world) {
     zox_tst_progress(zox_tst_ha_stage);
@@ -20,11 +22,11 @@ static byte zox_tst_hold_animation_ready(ecs* world) {
         if (!zox_getv(zox_tst_ha_button, TextureGPULink) || zox_has(zox_tst_ha_button, TextureDirty)) {
             return 0;
         }
-        zox_tst_ui_capture("hold_before.bmp");
-    } else if (zox_tst_ha_stage == 2) {
-        if (zox_screenshot_request[0]) {
+        zox_tst_ha_screens[0] = zox_tst_screen(&zox_tst_ha_size);
+        if (!zox_tst_ha_screens[0]) {
             return 0;
         }
+    } else if (zox_tst_ha_stage == 2) {
         on_element_pressed(world, zox_tst_ha_player, zox_tst_ha_button);
         zox_set_enabled(hold_click_system, 0);
     } else if (zox_tst_ha_stage == 3) {
@@ -62,14 +64,14 @@ static byte zox_tst_hold_animation_ready(ecs* world) {
                 bar_bounds.z >= button_bounds.z && bar_bounds.w <= button_bounds.w,
                 "the hold fill spills outside its icon");
         }
-        zox_tst_ui_capture("hold_after.bmp");
-    } else if (zox_tst_ha_stage == 5) {
-        if (zox_screenshot_request[0]) {
+        zox_tst_ha_screens[1] = zox_tst_screen(&zox_tst_ha_size);
+        if (!zox_tst_ha_screens[1]) {
             return 0;
         }
-        int2 before_size, after_size;
-        byte* before = zox_load_bmp(zox_tst_path("hold_before.bmp"), &before_size);
-        byte* after = zox_load_bmp(zox_tst_path("hold_after.bmp"), &after_size);
+    } else if (zox_tst_ha_stage == 5) {
+        const byte* before = zox_tst_ha_screens[0];
+        const byte* after = zox_tst_ha_screens[1];
+        const int2 before_size = zox_tst_ha_size, after_size = zox_tst_ha_size;
         int changed = 0, progress_pixels = 0;
         if (before && after && int2_equals(before_size, after_size)) {
             for (int i = 0; i < before_size.x * before_size.y; i++) {
@@ -80,8 +82,10 @@ static byte zox_tst_hold_animation_ready(ecs* world) {
         zox_log("[tst] hold_animation: [%i] pixels changed at half hold, [%i] bright progress pixels", changed, progress_pixels);
         zox_tst_check(changed > 100, "the half-held button has no visible animation [%i]", changed);
         zox_tst_check(progress_pixels > 100, "the half-held button has no bright progress fill [%i]", progress_pixels);
-        free(before);
-        free(after);
+        zox_tst_look("hold_before", before, before_size);
+        zox_tst_look("hold_after", after, after_size);
+        free(zox_tst_ha_screens[0]);
+        free(zox_tst_ha_screens[1]);
         zox_set_enabled(hold_click_system, 1);
         on_element_press_released(world, zox_tst_ha_player, zox_tst_ha_button);
     } else {

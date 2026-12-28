@@ -4,7 +4,9 @@
 //    draws add up to the whole, and none of either is behind its portal
 //  - run: bash bsh/tst.sh portal_split --module portals (--vulkan): in the whole game the menu fades over its pictures
 #define zox_tst_psplit_front 0.2f
-const char* zox_tst_psplit_shots[] = { "portal_split_whole.bmp", "portal_split_in.bmp", "portal_split_out.bmp" };
+const char* zox_tst_psplit_shots[] = { "portal_split_whole", "portal_split_in", "portal_split_out" };
+static byte* zox_tst_psplit_screens[3];     // each read from the screen
+static int2 zox_tst_psplit_size;
 int zox_tst_psplit_stage = 0;
 uint zox_tst_psplit_passes = 0;
 entity zox_tst_psplit_camera = 0;
@@ -59,10 +61,6 @@ static entity zox_tst_psplit_cube(ecs* world, entity parent, float3 position) {
 
 byte zox_tst_portal_split_ready(ecs* world) {
     zox_tst_progress(zox_tst_camera_render_passes);
-    if (zox_screenshot_request[0]) {
-        zox_tst_waiting = "a screenshot";
-        return 0;
-    }
     if (!zox_tst_psplit_stage) {
         zox_tst_waiting = "the app and its shaders";
         if (!zox_valid(main_app) || !zox_has(main_app, ShadersReady) || !zox_valid(material_colored3D) || !zox_getv(material_colored3D, MaterialGPULink)) {
@@ -86,7 +84,10 @@ byte zox_tst_portal_split_ready(ecs* world) {
     if (zox_tst_psplit_stage <= 3) {
         // whole, then split, then split from the other side: what's asked for now is drawn by the next
         const byte shot = zox_tst_psplit_stage - 1;
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path(zox_tst_psplit_shots[shot]));
+        zox_tst_psplit_screens[shot] = zox_tst_screen(&zox_tst_psplit_size);
+        if (!zox_tst_psplit_screens[shot]) {
+            return 0;
+        }
         zox_tst_psplit_stage += 10;
         return 0;
     }
@@ -109,9 +110,9 @@ void zox_tst_portal_split_check(ecs* world) {
     (void) world;
     int front[3] = { 0 }, behind[3] = { 0 };
     for (int i = 0; i < 3; i++) {
-        int2 size;
-        byte* shot = zox_load_bmp(zox_tst_path(zox_tst_psplit_shots[i]), &size);
-        zox_tst_check(shot != NULL, "[%s] is missing", zox_tst_psplit_shots[i]);
+        const int2 size = zox_tst_psplit_size;
+        byte* shot = zox_tst_psplit_screens[i];
+        zox_tst_check(shot != NULL, "[%s] wasn't read", zox_tst_psplit_shots[i]);
         for (int y = 0; shot && y < size.y; y++) {
             for (int x = 0; x < size.x; x++) {
                 const byte* c = zox_tst_pixel(shot, size, x, y);
@@ -121,7 +122,6 @@ void zox_tst_portal_split_check(ecs* world) {
                 }
             }
         }
-        free(shot);
         zox_log("[tst] [%s] [%i] points in front of the portal, [%i] behind", zox_tst_psplit_shots[i], front[i], behind[i]);
     }
     const int whole = front[0] + behind[0];
@@ -129,4 +129,8 @@ void zox_tst_portal_split_check(ecs* world) {
     zox_tst_check(front[1] > whole / 2 && front[2] > whole / 6, "a half is missing, [%i] in and [%i] out of [%i]", front[1], front[2], whole);
     zox_tst_check(!behind[1] && !behind[2], "a half shows behind its portal, [%i] in and [%i] out", behind[1], behind[2]);
     zox_tst_check(abs(front[1] + front[2] - whole) < whole / 12, "the halves [%i] and [%i] don't make the whole [%i]", front[1], front[2], whole);
+    for (int i = 0; i < 3; i++) {
+        zox_tst_look(zox_tst_psplit_shots[i], zox_tst_psplit_screens[i], zox_tst_psplit_size);
+        free(zox_tst_psplit_screens[i]);
+    }
 }

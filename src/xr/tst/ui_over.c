@@ -3,7 +3,7 @@
 //  - in play on the huds fixture, a wall (a cube) 0.3m ahead: a canvas in the world 0.5m ahead (a name label's kind)
 //    hidden by it; a window's canvas 1.2m ahead (huds3_spawn_root) drawn over it, its pixels the same as without it;
 //    the pause menu the player's own too
-//  - shots (tst/xr_ui_over_<n>.bmp, the left eye's middle measured): the label, the label walled, the window, the
+//  - the screen read (the left eye's middle measured): the label, the label walled, the window, the
 //    window walled, the pause menu walled (to look at), the label walled under the lids nearly shut (a head in a wall: the
 //    world's uis showed on the lids, those behind walls too)
 //  - xr_ui_over_nopost: the same with post processing off, each eye drawn straight into its image (no eye target):
@@ -15,27 +15,15 @@
 #define zox_tst_xr_uo_wait_menu 60  // the pause menu eases in, shots 4 and 5 wait longer
 int zox_tst_xr_uo_stage = 0;    // the shot being set up and taken
 int zox_tst_xr_uo_frames = 0;
-byte zox_tst_xr_uo_shot = 0;    // its shot asked for
+static byte* zox_tst_xr_uo_screens[zox_tst_xr_uo_shots];     // the screens read, kept to look at if the test fails
+static int2 zox_tst_xr_uo_size;
 entity zox_tst_xr_uo_wall = 0;
 entity zox_tst_xr_uo_canvas = 0;
 byte zox_tst_xr_uo_over[3] = { 1, 0, 0 };     // drawn over the world: the label, the window, the pause menu
 float3 zox_tst_xr_uo_mean[zox_tst_xr_uo_shots];
 
-static inline void zox_tst_xr_uo_path(char* path, int size, int shot) {
-    char name[32];
-    snprintf(name, sizeof(name), "xr_ui_over_%i.bmp", shot);
-    snprintf(path, size, "%s", zox_tst_path(name));
-}
-
 // the left eye's middle, its mean colour
-static void zox_tst_xr_uo_measure(int shot) {
-    char path[256];
-    zox_tst_xr_uo_path(path, sizeof(path), shot);
-    int2 size;
-    byte* pixels = zox_load_bmp(path, &size);
-    if (!pixels) {
-        return;
-    }
+static void zox_tst_xr_uo_measure(int shot, const byte* pixels, int2 size) {
     const int r = size.x / 80;
     double sum[3] = { 0, 0, 0 };
     for (int y = size.y / 2 - r; y < size.y / 2 + r; y++) {
@@ -50,7 +38,6 @@ static void zox_tst_xr_uo_measure(int shot) {
     zox_tst_xr_uo_mean[shot] = (float3) { sum[0] / total, sum[1] / total, sum[2] / total };
     zox_log("[tst] xr_ui_over shot [%i]: mean [%.1f %.1f %.1f]", shot, zox_tst_xr_uo_mean[shot].x,
         zox_tst_xr_uo_mean[shot].y, zox_tst_xr_uo_mean[shot].z);
-    free(pixels);
 }
 
 // distance metres ahead of the head
@@ -114,21 +101,20 @@ byte zox_tst_xr_ui_over_ready(ecs* world) {
     }
     zox_tst_waiting = "the shots";
     // a while to settle (the menu's lerps), then the shot, then measured
-    if (f < (shot == 4 || shot == 5 ? zox_tst_xr_uo_wait_menu : zox_tst_xr_uo_wait) || zox_screenshot_request[0]) {
+    if (f < (shot == 4 || shot == 5 ? zox_tst_xr_uo_wait_menu : zox_tst_xr_uo_wait)) {
         return 0;
     }
-    if (!zox_tst_xr_uo_shot) {
-        zox_tst_xr_uo_path(zox_screenshot_request, sizeof(zox_screenshot_request), shot);
-        zox_tst_xr_uo_shot = 1;
+    byte* pixels = zox_tst_screen(&zox_tst_xr_uo_size);
+    if (!pixels) {
         return 0;
     }
+    zox_tst_xr_uo_screens[shot] = pixels;
     const entity shown = shot == 4 ? get_pause_menu(world) : zox_tst_xr_uo_canvas;
     if (shot < 5) {
         zox_tst_xr_uo_over[shot / 2] = canvas3_over_world(world, shown);
     }
-    zox_tst_xr_uo_measure(shot);
+    zox_tst_xr_uo_measure(shot, pixels, zox_tst_xr_uo_size);
     zox_tst_xr_uo_frames = 0;
-    zox_tst_xr_uo_shot = 0;
     return ++zox_tst_xr_uo_stage == zox_tst_xr_uo_shots;
 }
 
@@ -153,6 +139,12 @@ void zox_tst_xr_ui_over_check(ecs* world) {
         mean[5].x, mean[5].y, mean[5].z);
     zox_tst_check(zox_tst_xr_uo_difference(mean[2], mean[3]) < 12, "the wall showed over the window [%.1f %.1f %.1f] from [%.1f %.1f %.1f]",
         mean[3].x, mean[3].y, mean[3].z, mean[2].x, mean[2].y, mean[2].z);
+    for (int i = 0; i < zox_tst_xr_uo_shots; i++) {
+        char name[32];
+        snprintf(name, sizeof(name), "xr_ui_over_%i", i);
+        zox_tst_look(name, zox_tst_xr_uo_screens[i], zox_tst_xr_uo_size);
+        free(zox_tst_xr_uo_screens[i]);
+    }
 }
 
 void zox_tst_xr_ui_over_setup() {

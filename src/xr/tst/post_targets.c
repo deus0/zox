@@ -29,12 +29,6 @@ byte zox_tst_xpt_targets[zox_tst_xpt_shots][3];     // each shot's targets: made
 byte* zox_tst_xpt_images[zox_tst_xpt_shots];
 int2 zox_tst_xpt_size;
 
-static inline void zox_tst_xpt_path(char* path, int size, int shot) {
-    char name[32];
-    snprintf(name, sizeof(name), "xr_post_targets_%i.bmp", shot);
-    snprintf(path, size, "%s", zox_tst_path(name));
-}
-
 static void zox_tst_xpt_set(ecs* world, const zox_tst_xpt_shot* shot) {
     set_setting_byte(world, get_settings(world), "Camera Outlines", shot->outlines);
     set_setting_byte(world, get_settings(world), "Tonemap", shot->tonemap);
@@ -78,14 +72,12 @@ static byte zox_tst_xpt_slime_ready(ecs* world) {
     return 1;
 }
 
-static void zox_tst_xpt_record(int shot) {
+static void zox_tst_xpt_record(int shot, byte* pixels) {
     for (byte i = 0; i < 3; i++) {
         const xr_eye_target* t = &xr_eye_targets[i % 2];
         zox_tst_xpt_targets[shot][i] = i == 0 ? (xr_eye_targets[0].fbo && xr_eye_targets[1].fbo) : (i == 1 ? t->hdr : t->mips);
     }
-    char path[256];
-    zox_tst_xpt_path(path, sizeof(path), shot);
-    zox_tst_xpt_images[shot] = zox_load_bmp(path, &zox_tst_xpt_size);
+    zox_tst_xpt_images[shot] = pixels;
     zox_log("[tst] xr_post_targets shot [%i]: targets [%i] hdr [%i] mips [%i]", shot, zox_tst_xpt_targets[shot][0],
         zox_tst_xpt_targets[shot][1], zox_tst_xpt_targets[shot][2]);
 }
@@ -109,20 +101,17 @@ byte zox_tst_xr_post_targets_ready(ecs* world) {
     }
     zox_tst_waiting = "the shots";
     zox_setv(xr_camera, CameraVignette, 0);
-    if (zox_screenshot_request[0]) {
-        return 0;
-    }
     const int f = ++zox_tst_xpt_frames;
     if (f == 1) {
         zox_tst_xpt_set(world, &zox_tst_xpt_shots_[zox_tst_xpt_shot_]);
         return 0;
     }
-    if (f == zox_tst_xpt_settle) {
-        zox_tst_xpt_path(zox_screenshot_request, sizeof(zox_screenshot_request), zox_tst_xpt_shot_);
-        return 0;
-    }
-    if (f > zox_tst_xpt_settle) {
-        zox_tst_xpt_record(zox_tst_xpt_shot_++);
+    if (f >= zox_tst_xpt_settle) {
+        byte* pixels = zox_tst_screen(&zox_tst_xpt_size);
+        if (!pixels) {
+            return 0;
+        }
+        zox_tst_xpt_record(zox_tst_xpt_shot_++, pixels);
         zox_tst_progress(zox_tst_xpt_shot_);
         zox_tst_xpt_frames = 0;
         return zox_tst_xpt_shot_ == zox_tst_xpt_shots;
@@ -159,7 +148,7 @@ void zox_tst_xr_post_targets_check(ecs* world) {
     }
     for (int i = 0; i < zox_tst_xpt_shots; i++) {
         if (!zox_tst_xpt_images[i]) {
-            zox_tst_check(0, "shot [%i] wasn't saved", i);
+            zox_tst_check(0, "shot [%i] wasn't read", i);
             return;
         }
     }
@@ -185,6 +174,9 @@ void zox_tst_xr_post_targets_check(ecs* world) {
         zox_tst_check(changed < 50, "eye [%i]: HDR alone (clamped) changed [%i] pixels, its pass isn't one to one", eye, changed);
     }
     for (int i = 0; i < zox_tst_xpt_shots; i++) {
+        char name[40];
+        snprintf(name, sizeof(name), "xr_post_targets_%i", i);
+        zox_tst_look(name, zox_tst_xpt_images[i], zox_tst_xpt_size);
         free(zox_tst_xpt_images[i]);
         zox_tst_xpt_images[i] = NULL;
     }

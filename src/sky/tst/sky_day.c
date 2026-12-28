@@ -1,9 +1,8 @@
 // tst: sky_day, the sky shader through a day (res/shaders/skybox.frag, doc/features/day_night.md)
 //  - a paused realm, its sun, a camera and its skybox; no game, player, terrain or weather
-//  - dawn, noon, dusk and midnight: the camera looking at the sun (up at midnight), a screenshot each
+//  - dawn, noon, dusk and midnight: the camera looking at the sun (up at midnight), the screen read each
 //  - the middle is bright in the day and the sun's sunset colour at dawn and dusk; midnight's sky is dark
 //  - run: bash bsh/tst.sh sky_day
-extern char zox_screenshot_request[256];
 #define zox_tst_sky_day_times 4
 const float zox_tst_sky_day_of[zox_tst_sky_day_times] = { 0.27f, 0.5f, 0.73f, 0 };
 const char* zox_tst_sky_day_names[zox_tst_sky_day_times] = { "dawn", "noon", "dusk", "midnight" };
@@ -16,11 +15,10 @@ entity zox_tst_sky_day_camera = 0;
 entity zox_tst_sky_day_skybox = 0;
 int zox_tst_sky_day_index = -1;
 int zox_tst_sky_day_settled = 0;
-byte zox_tst_sky_day_shot = 0;
+static byte* zox_tst_sky_day_screens[zox_tst_sky_day_times];
+static int2 zox_tst_sky_day_size;
 
-byte zox_tst_sky_day_read(const char* path, float3* middle, float* mean) {
-    int2 size;
-    byte* pixels = zox_load_bmp(path, &size);
+byte zox_tst_sky_day_read(const byte* pixels, int2 size, float3* middle, float* mean) {
     if (!pixels) {
         return 0;
     }
@@ -38,7 +36,6 @@ byte zox_tst_sky_day_read(const char* path, float3* middle, float* mean) {
             }
         }
     }
-    free(pixels);
     *middle = count ? (float3) { sum[0] / count, sum[1] / count, sum[2] / count } : float3_zero;
     *mean = all / (size.x * size.y);
     return count > 0;
@@ -71,16 +68,6 @@ byte zox_tst_sky_day_ready(ecs* world) {
     }
     const int i = zox_tst_sky_day_index;
     zox_tst_progress(i * 10 + zox_tst_sky_day_settled);
-    if (zox_tst_sky_day_shot) {
-        zox_tst_waiting = "the sky screenshot";
-        if (zox_screenshot_request[0]) {
-            return 0;
-        }
-        zox_tst_sky_day_shot = 0;
-        zox_tst_sky_day_settled = 0;
-        zox_tst_sky_day_index++;
-        return zox_tst_sky_day_index >= zox_tst_sky_day_times;
-    }
     zox_tst_waiting = "the camera and sky at each time of day";
     const float time_of_day = zox_tst_sky_day_of[i];
     const float3 sun = sun_direction_at(time_of_day);
@@ -107,20 +94,21 @@ byte zox_tst_sky_day_ready(ecs* world) {
     if (++zox_tst_sky_day_settled < 2) {
         return 0;
     }
-    char name[64];
-    snprintf(name, sizeof(name), "sky_%s.bmp", zox_tst_sky_day_names[i]);
-    snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path(name));
-    zox_tst_sky_day_shot = 1;
-    return 0;
+    zox_tst_waiting = "the screen's pixels";
+    zox_tst_sky_day_screens[i] = zox_tst_screen(&zox_tst_sky_day_size);
+    if (!zox_tst_sky_day_screens[i]) {
+        return 0;
+    }
+    zox_tst_sky_day_settled = 0;
+    zox_tst_sky_day_index++;
+    return zox_tst_sky_day_index >= zox_tst_sky_day_times;
 }
 
 void zox_tst_sky_day_check(ecs* world) {
     (void) world;
     for (int i = 0; i < zox_tst_sky_day_times; i++) {
-        char name[64];
-        snprintf(name, sizeof(name), "sky_%s.bmp", zox_tst_sky_day_names[i]);
-        const byte read = zox_tst_sky_day_read(zox_tst_path(name), &zox_tst_sky_day_middle[i], &zox_tst_sky_day_mean[i]);
-        zox_tst_check(read, "no screenshot at [%s]", zox_tst_sky_day_names[i]);
+        const byte read = zox_tst_sky_day_read(zox_tst_sky_day_screens[i], zox_tst_sky_day_size, &zox_tst_sky_day_middle[i], &zox_tst_sky_day_mean[i]);
+        zox_tst_check(read, "no screen read at [%s]", zox_tst_sky_day_names[i]);
         const float3 m = zox_tst_sky_day_middle[i];
         zox_log("[tst] sky_day: [%s] the middle [%.0f %.0f %.0f], the sky [%.0f]", zox_tst_sky_day_names[i], m.x, m.y, m.z, zox_tst_sky_day_mean[i]);
     }
@@ -140,6 +128,10 @@ void zox_tst_sky_day_check(ecs* world) {
     }
     zox_tst_check(zox_tst_sky_day_mean[3] < zox_tst_sky_day_mean[1] * 0.4f, "midnight's sky [%.0f] isn't dark beside noon's [%.0f]",
         zox_tst_sky_day_mean[3], zox_tst_sky_day_mean[1]);
+    for (int i = 0; i < zox_tst_sky_day_times; i++) {
+        zox_tst_look(zox_tst_sky_day_names[i], zox_tst_sky_day_screens[i], zox_tst_sky_day_size);
+        free(zox_tst_sky_day_screens[i]);
+    }
 }
 
 void zox_tsts_sky_day(ecs* world) {

@@ -18,9 +18,9 @@ static int2 texture_test_point(int x, int y) {
 }
 
 static void texture_test_check(void) {
-    int2 size;
-    byte* pixels = zox_load_bmp(zox_tst_path("texture_view.bmp"), &size);
-    zox_tst_check(pixels != NULL, "no picture of it");
+    const int2 size = zox_tst_viewer_size;
+    const byte* pixels = zox_tst_viewer_shots[0];
+    zox_tst_check(pixels != NULL, "no screen read of it");
     for (int x = 0; pixels && x < 4; x++) {
         const int off = texture_t.side / 2 - 3;    // near a corner: sharp to its edge
         const int2 corner = int2_add(texture_test_point(x, 0), (int2) { off, -off });
@@ -33,14 +33,13 @@ static void texture_test_check(void) {
         front += zox_tst_ui_pixel_is(pixels, size, (int2) { clear.x + i, clear.y }, editor_button_outline);
     }
     zox_tst_check(back + front > texture_t.side - 8, "the see through pixel isn't the checkerboard, [%i] of [%i]", back + front, texture_t.side);
-    free(pixels);
 }
 
 static byte zox_tst_texture_view_ready(ecs* world) {
     texture_test* t = &texture_t;
     zox_tst_progress(t->step);
     const entity canvas = t->source ? get_editor_canvas(world) : zox_tst_ui_fixture_canvas(world);
-    if (!canvas || zox_screenshot_request[0]) {
+    if (!canvas) {
         return 0;
     }
     switch (t->step) {
@@ -88,7 +87,9 @@ static byte zox_tst_texture_view_ready(ecs* world) {
             zox_tst_mouse_right(int2_add(t->at, (int2) { 2, 2 }), 0);
             break;
         case 3:
-            zox_tst_viewer_photo("texture_view.bmp");
+            if (!zox_tst_viewer_shot(0)) {
+                return 0;
+            }
             break;
         case 4:
             texture_test_check();
@@ -117,6 +118,8 @@ static byte zox_tst_texture_view_ready(ecs* world) {
                 return 0;
             }
             zox_tst_mouse_right(int2_add(t->at, (int2) { 32, 12 }), 0);
+            const char* names[1] = { "texture_view" };
+            zox_tst_viewer_release(names, 1);
             return 1;
         }
     }
