@@ -1,3 +1,5 @@
+#include "open.c"
+
 static entity viewer_picture_player(ecs* world, entity picture) {
     const entity canvas = zox_get_parent_by_id(world, picture, zox_id(Canvas));
     return zox_valid(canvas) ? zox_get_link(world, canvas, PlayerLink) : 0;

@@ -4,6 +4,8 @@ zoxc_float(FlySpeed);       // a viewer's camera that flies: metres a second
 zox_tag(SceneUI);           // the scene window
 zox_tag(SceneCamera);       // its camera: the world's sky and fog are the game camera's
 zox_tag(SceneGridButton);
+zox_tag(TextureUI);         // a texture viewer's window
+zox_tag(TextureView);       // the pan view its picture is in
 // what the mouse and keys mean on a viewer (doc/engine/inputs.md)
 zox_tag(ActionViewHold);    // a button
 zox_tag(ActionViewLook);    // pixels
@@ -21,6 +23,8 @@ static void zox_components_viewers(ecs* world) {
     zoxd_tag(SceneUI);
     zoxd_tag(SceneCamera);
     zoxd_tag(SceneGridButton);
+    zoxd_tag(TextureUI);
+    zoxd_tag(TextureView);
     zoxd_tag(ActionViewHold);
     zoxd_tag(ActionViewLook);
     zoxd_tag(ActionViewFly);

@@ -5,6 +5,8 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-28
+- 2026-12-28 [editor] a texture viewer opened from the inspector: large sharp pixels on a checkerboard, zoomed and dragged (tst
+  texture_view, [how](../modules/editor.md#viewers))
 - 2026-12-28 [controllers] the first person camera on a body with no head read eyes its bone does not have and crashed: it is left where it
   is till there are some (tst place_camera_head)
 - 2026-12-28 [editor] a scene window: the world through a camera of its own, flown with the right button held, with a grid on the

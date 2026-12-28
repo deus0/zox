@@ -40,6 +40,18 @@ as they are, and the game keeps running. It's a window like the others: tear its
 
 Code: `src/editor/viewers`. Test: `scene_view`.
 
+## Viewers
+
+With something to show, an inspected entity has a yellow row for it at the top of the inspector. It opens as a tab beside the
+game's, a window as the others: tear it off, stack it, dock it.
+
+**open texture**: its pixels, fitted, with its size in the title. See through ones show the checkerboard.
+
+- The wheel zooms, dragging with the right button moves it, as in a node graph.
+- It's a copy from when it was opened: a texture that changes is opened again to see it.
+
+Code: `src/editor/viewers`, each kind a line of the list in `eve/open.c`. Test: `texture_view`.
+
 ## Visual tests
 
 In debug builds, press **J**, choose **Window → Tests**, or enter `/show-tests` in the terminal. The window groups the app's visual test entities into 2D UI, 3D UI, World, and Stress tabs. Use a button or enter a command such as `/test text` to run the same test. The app registers these tests before a realm loads.

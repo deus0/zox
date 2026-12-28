@@ -193,6 +193,7 @@ void inspector_spawn_event(iter* it) {
             zox_setv(open, Target, target->value);
             zox_setv(open, ClickEvent, graph ? &button_event_open_nodegraph : &button_event_open_music);
         }
+        shown += valid ? spawn_viewer_rows(world, list, font_size->value, target->value, shown) : 0;
         for (int j = 0; j < count; j++) {
             const InspectorRow row = rows[j];
             if (searching && !inspector_search_match(world, row, search, search_type)) {

@@ -1,5 +1,5 @@
 // The editor windows' header icons, drawn here as pixels (white on clear, like the fold arrows)
-enum { editor_icon_hierarchy, editor_icon_inspector, editor_icon_files, editor_icon_nodegraph, editor_icon_scene, editor_icons_count };
+enum { editor_icon_hierarchy, editor_icon_inspector, editor_icon_files, editor_icon_nodegraph, editor_icon_scene, editor_icon_texture, editor_icons_count };
 static entity editor_icons[editor_icons_count];
 
 // is pixel x, y (from the bottom left, of a 15 square) lit in the icon
@@ -34,6 +34,9 @@ static byte editor_icon_pixel(int icon, int x, int y) {
         const byte lens = x >= 10 && x <= 13 && abs(top - 9) <= x - 10;
         const byte reels = top >= 2 && top <= 4 && ((x >= 1 && x <= 4) || (x >= 6 && x <= 9));
         return camera || lens || reels;
+    }
+    if (icon == editor_icon_texture) {
+        return x >= 1 && x <= 12 && top >= 1 && top <= 12 && ((x - 1) / 3 + (top - 1) / 3) % 2 == 0;     // big pixels
     }
     // a folder: its tab, then its body
     const byte tab = top >= 2 && top <= 3 && x >= 1 && x <= 6;
