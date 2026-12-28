@@ -1,18 +1,19 @@
 // tst: player_spawn_gate, the real character-spawn system waits for terrain, then spawns on one fixture ground chunk
 static entity zox_tst_psg_terrain;
 static entity zox_tst_psg_chunk;
+static float zox_tst_psg_scale = 0.5f;     // a block's size, a test of a step bigger than the body climbs by itself sets it
 
 static void zox_tst_player_spawn_gate_ground(ecs* world, entity realm) {
     zox_tst_blocks_add(world, realm, zox_block_material_solid, (color) { 120, 80, 48, 255 });
     const entity tilemap = zox_tst_blocks_tilemap(world, realm);
     const entity terrain = zox_tst_psg_terrain;
-    zox_setv(terrain, BlockScale, 0.5f);
+    zox_setv(terrain, BlockScale, zox_tst_psg_scale);
     zox_setv(terrain, NodeDepth, 2);
     ChunkLinks links = { .value = create_int3_hashmap(1) };
     zox_set_ptr(terrain, ChunkLinks, links);
     zox_set_link(world, realm, TerrainLink, terrain);
     zox_tst_psg_chunk = spawn_chunk3_textured(world, prefab_chunk_textured, realm, terrain, tilemap, 666,
-        int3_zero, 2, 0.5f, 0, 2);
+        int3_zero, 2, zox_tst_psg_scale, 0, 2);
     VoxelNode* voxels = zox_getm(zox_tst_psg_chunk, VoxelNode);
     set_VoxelNode(voxels, 2, byte3_zero, 1);
     int3_hashmap_add(zox_getm(terrain, ChunkLinks)->value, int3_zero, zox_tst_psg_chunk);
@@ -96,6 +97,21 @@ void zox_tsts_player_spawn_gate(ecs* world) {
     zox_tst_set_setup("player_spawn_gate", NULL, 1);
 }
 
+// the land: a floor of one layer over the chunk (4 x 4 blocks), the terrain's realm for the collisions, then the real spawn system
+static void zox_tst_player_spawn_land(ecs* world, entity* realm, entity* game, entity* player, entity* camera) {
+    zox_tst_player_spawn_fixture(world, realm, game, player, camera);
+    zox_tst_player_spawn_gate_ground(world, *realm);
+    zox_set_link(world, zox_tst_psg_terrain, RealmLink, *realm);
+    VoxelNode* floor = zox_getm(zox_tst_psg_chunk, VoxelNode);
+    for (byte x = 0; x < 4; x++) {
+        for (byte z = 0; z < 4; z++) {
+            set_VoxelNode(floor, 2, (byte3) { x, 0, z }, 1);
+        }
+    }
+    zox_remove(zox_tst_psg_terrain, Loading);
+    zox_run(world, zox_id(player_begin_system));
+}
+
 // tst: player_spawn, a player put on built land: the character is placed on its floor and settles, grounded, standing on it
 //  - the land is a chunk of floor made by hand (as the gate has it) and the real spawn system, then the real physics
 //  - it ends grounded, its block air with a solid one under it, above the floor and not out of the world
@@ -108,18 +124,7 @@ static byte zox_tst_player_spawn_land_ready(ecs* world) {
         return 0;
     }
     if (!zox_tst_psp_player) {
-        zox_tst_player_spawn_fixture(world, &zox_tst_psp_realm, &zox_tst_psp_game, &zox_tst_psp_player, &zox_tst_psp_camera);
-        zox_tst_player_spawn_gate_ground(world, zox_tst_psp_realm);
-        // built land: a floor over the chunk, and the terrain's realm for the collisions
-        zox_set_link(world, zox_tst_psg_terrain, RealmLink, zox_tst_psp_realm);
-        VoxelNode* floor = zox_getm(zox_tst_psg_chunk, VoxelNode);
-        for (byte x = 0; x < 4; x++) {
-            for (byte z = 0; z < 4; z++) {
-                set_VoxelNode(floor, 2, (byte3) { x, 0, z }, 1);
-            }
-        }
-        zox_remove(zox_tst_psg_terrain, Loading);
-        zox_run(world, zox_id(player_begin_system));
+        zox_tst_player_spawn_land(world, &zox_tst_psp_realm, &zox_tst_psp_game, &zox_tst_psp_player, &zox_tst_psp_camera);
         return 0;
     }
     const entity character = zox_get_link(world, zox_tst_psp_player, CharacterLink);

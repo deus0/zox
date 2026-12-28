@@ -274,6 +274,7 @@ extern char zox_screenshot_request[256];
 #include "music.c"
 #include "crouch.c"
 #include "walk_bob.c"
+#include "spawn_gate.c"
 #include "auto_jump.c"
 #include "walk_view.c"
 #include "fall_view.c"
@@ -285,7 +286,6 @@ extern char zox_screenshot_request[256];
 #include "physics_turn_gravity.c"
 #include "physics_turn_steps.c"
 #include "orbit_drag.c"
-#include "spawn_gate.c"
 
 void zox_tst_player_spawn_check(ecs* world) {
     // meshes lit older than their sides are rebuilt (build_smooth_lights_system), how many

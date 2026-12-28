@@ -1,62 +1,61 @@
 // tst: auto_jump, with the Auto Jump setting on, a player walking into a one block step jumps up onto it
-//  (controllers3/sys/auto_jump.c)
-//  - on the test level: a solid block put two blocks along +x of its feet, air over it, then walked along +x (its
-//    velocity, as doorway does) for a few seconds
-//  - it climbed: its feet a block higher, past the step's near side; and with the setting off it doesn't jump
+//  (controllers3/sys/auto_jump.c, step_ahead)
+//  - the engine's own: a character on land built by hand (spawn_gate.c) with a step of two solid blocks a block (a metre) high along +x,
+//    its velocity set along +x as a walk would (as doorway does), the real spawn, physics and auto jump systems, the player set playing with its character free
+//  - it climbed: its feet a block higher, past the step's near side
+//  - zox_tst_auto_jump_feet: the block a character stands in, for the walk tests
 //  - run: bash bsh/tst.sh auto_jump
-byte zox_tst_auto_jump_stage = 0;
-double zox_tst_auto_jump_time = 0;
-int3 zox_tst_auto_jump_step;
-float zox_tst_auto_jump_start_y = 0, zox_tst_auto_jump_y = 0, zox_tst_auto_jump_x = 0;
-
 static inline int3 zox_tst_auto_jump_feet(ecs* world, entity character, float scale) {
     const float3 p = zox_getv(character, Position3D);
     const float3 b = zox_getv(character, Bounds3D);
     return real_position_to_block_position((float3) { p.x, p.y - b.y + scale * 0.5f, p.z }, scale);
 }
 
+#define zox_tst_aj_step_x 2
+static entity zox_tst_aj_realm, zox_tst_aj_game, zox_tst_aj_camera, zox_tst_aj_player;
+static byte zox_tst_aj_stage = 0;
+static float zox_tst_aj_start_y = 0, zox_tst_aj_y = 0, zox_tst_aj_x = 0;
+
+static float zox_tst_aj_rise = 0;       // its fastest way up
+
 byte zox_tst_auto_jump_ready(ecs* world) {
-    if (!zox_tst_player_spawn_ready(world)) {
+    zox_tst_step(1.0 / 60);
+    if (fabs(zox_delta_time - 1.0 / 60) > 1e-9) {
         return 0;
     }
-    const entity character = zox_tst_player_character(world);
-    const entity terrain = local_terrain;
-    const float scale = zox_getv(terrain, BlockScale);
-    const double t = zox_current_time - zox_tst_auto_jump_time;
-    zox_tst_progress(zox_tst_auto_jump_stage * 100 + t * 10);
-    if (zox_tst_auto_jump_stage == 0) {
-        const int3 feet = zox_tst_auto_jump_feet(world, character, scale);
-        const int ground = terrain_voxel_at(world, terrain, int3_add(feet, int3_down));
-        zox_tst_check(ground > 0, "no ground under the player [%i]", ground);
-        if (ground <= 0) {
-            return 1;
+    zox_tst_progress(zox_tst_aj_stage);
+    if (zox_tst_aj_stage == 0) {
+        // blocks a metre tall: a half metre step the body climbs by itself (physics3_step_up)
+        zox_tst_psg_scale = 1;
+        zox_tst_player_spawn_land(world, &zox_tst_aj_realm, &zox_tst_aj_game, &zox_tst_aj_player, &zox_tst_aj_camera);
+        zox_tst_aj_stage++;
+        return 0;
+    }
+    const entity character = zox_get_link(world, zox_tst_aj_player, CharacterLink);
+    const float scale = zox_getv(zox_tst_psg_terrain, BlockScale);
+    if (zox_tst_aj_stage == 1) {
+        zox_tst_waiting = zox_valid(character) ? "the character to be grounded" : "the character to spawn";
+        if (!zox_valid(character) || !zox_has(character, Grounded) || zox_getv(character, Grounded) != ground_state_grounded) {
+            return 0;
         }
-        // a step two blocks along +x, ground under the way to it, air over both
-        zox_tst_auto_jump_step = (int3) { feet.x + 2, feet.y, feet.z };
-        for (int x = 0; x <= 3; x++) {
-            terrain_queue_voxel(world, terrain, (int3) { feet.x + x, feet.y - 1, feet.z }, ground, 0);
-            for (int y = 0; y <= 3; y++) {
-                const int3 at = { feet.x + x, feet.y + y, feet.z };
-                terrain_queue_voxel(world, terrain, at, x >= 2 && y == 0 ? ground : 0, 0);
+        // a step a block high two blocks along +x, the player at the near end of the floor in the middle of it
+        VoxelNode* voxels = zox_getm(zox_tst_psg_chunk, VoxelNode);
+        for (byte x = zox_tst_aj_step_x; x < 4; x++) {
+            for (byte z = 0; z < 4; z++) {
+                set_VoxelNode(voxels, 2, (byte3) { x, 1, z }, 1);
             }
         }
         float3 position = zox_getv(character, Position3D);
-        position.z = (feet.z + 0.5f) * scale;
-        position.x = (feet.x + 0.5f) * scale;
+        position.x = 0.5f * scale;
+        position.z = 2.5f * scale;
         zox_setv(character, Position3D, position);
+        zox_setv(character, Velocity3D, float3_zero);
+        // playing, as the player states leave it: its character free to move
+        zox_setv(zox_tst_aj_player, PlayerState, zox_player_state_playing);
+        zox_remove(character, DisableMovement);
         auto_jump = 1;
-        zox_tst_auto_jump_stage = 1;
-        zox_tst_auto_jump_time = zox_current_time;
-        return 0;
-    }
-    if (zox_tst_auto_jump_stage == 1) {
-        zox_tst_waiting = "the step to be placed";
-        if (t < 1 || terrain_voxel_at(world, terrain, zox_tst_auto_jump_step) <= 0) {
-            return 0;
-        }
-        zox_tst_auto_jump_start_y = zox_getv(character, Position3D).y / scale;
-        zox_tst_auto_jump_stage = 2;
-        zox_tst_auto_jump_time = zox_current_time;
+        zox_tst_aj_start_y = position.y / scale;
+        zox_tst_aj_stage++;
         return 0;
     }
     zox_tst_waiting = "the player to walk up the step";
@@ -64,26 +63,29 @@ byte zox_tst_auto_jump_ready(ecs* world) {
     velocity.x = 1.5f;
     velocity.z = 0;
     zox_setv(character, Velocity3D, velocity);
-    zox_tst_auto_jump_y = zox_getv(character, Position3D).y / scale;
-    zox_tst_auto_jump_x = zox_getv(character, Position3D).x / scale;
-    return zox_tst_auto_jump_x > zox_tst_auto_jump_step.x + 0.5f || t > 4;
+    zox_tst_aj_y = zox_getv(character, Position3D).y / scale;
+    zox_tst_aj_x = zox_getv(character, Position3D).x / scale;
+    zox_tst_aj_rise = float_max(zox_tst_aj_rise, zox_getv(character, Velocity3D).y);
+    return zox_tst_aj_x > zox_tst_aj_step_x + 0.5f;
 }
 
 void zox_tst_auto_jump_check(ecs* world) {
     (void) world;
     auto_jump = 0;
-    zox_log("[tst] auto_jump: from y [%.2f] to [%.2f], x [%.2f], the step at x [%i]",
-        zox_tst_auto_jump_start_y, zox_tst_auto_jump_y, zox_tst_auto_jump_x, zox_tst_auto_jump_step.x);
-    zox_tst_check(zox_tst_auto_jump_stage == 2, "the test stopped at stage [%i]", zox_tst_auto_jump_stage);
-    zox_tst_check(zox_tst_auto_jump_y - zox_tst_auto_jump_start_y > 0.8f, "didn't climb the step, up [%.2f] blocks",
-        zox_tst_auto_jump_y - zox_tst_auto_jump_start_y);
-    zox_tst_check(zox_tst_auto_jump_x > zox_tst_auto_jump_step.x, "stuck at x [%.2f], the step's at [%i]",
-        zox_tst_auto_jump_x, zox_tst_auto_jump_step.x);
+    zox_tst_psg_scale = 0.5f;
+    zox_log("[tst] auto_jump: from y [%.2f] to [%.2f] blocks, x [%.2f], the step at x [%i], up at most [%.2f] m/s",
+        zox_tst_aj_start_y, zox_tst_aj_y, zox_tst_aj_x, zox_tst_aj_step_x, zox_tst_aj_rise);
+    zox_tst_check(zox_tst_aj_stage == 2, "the test stopped at stage [%i]", zox_tst_aj_stage);
+    zox_tst_check(zox_tst_aj_rise > 2, "the player never jumped at the step, its fastest way up [%.2f]", zox_tst_aj_rise);
+    zox_tst_check(zox_tst_aj_y - zox_tst_aj_start_y > 0.8f, "didn't climb the step, up [%.2f] blocks", zox_tst_aj_y - zox_tst_aj_start_y);
+    zox_tst_check(zox_tst_aj_x > zox_tst_aj_step_x, "stuck at x [%.2f], the step's at [%i]", zox_tst_aj_x, zox_tst_aj_step_x);
+    zox_delete(zox_tst_aj_game);
+    zox_delete(zox_tst_aj_camera);
+    zox_delete(zox_tst_aj_realm);
 }
 
 void zox_tsts_auto_jump(ecs* world) {
     (void) world;
-    zox_tst_add("auto_jump", zox_tst_auto_jump_ready, zox_tst_auto_jump_check, 90);
-    zox_tst_set_setup("auto_jump", zox_tst_level_setup, 0);
-    zox_tst_set_manual("auto_jump");    // till it's remade, doc/todo/engine_tests.md
+    zox_tst_add("auto_jump", zox_tst_auto_jump_ready, zox_tst_auto_jump_check, 10);
+    zox_tst_set_setup("auto_jump", NULL, 1);
 }
