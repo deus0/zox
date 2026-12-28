@@ -1,6 +1,6 @@
 # Pull requests
 
-How to send a change to Zoxel. New here? Read [onboarding.md](onboarding.md) first.
+How to send a change to the engine. New here? Read [onboarding.md](onboarding.md) first.
 
 ## Before you start
 
@@ -26,7 +26,7 @@ How to send a change to Zoxel. New here? Read [onboarding.md](onboarding.md) fir
 - Tests check state, not time: wait for a state to be reached, not a number of frames or seconds
 - Before you send it: your test, the tests near your change, and the build:
   ```bash
-  bash bsh/build.sh zoxel --logs
+  bash bsh/build.sh <game> --logs
   bash bsh/tst.sh <your test>
   ```
 - Rendering changes: check both backends (`--vulkan`) and attach a screenshot

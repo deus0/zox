@@ -121,15 +121,15 @@ is next, 50 at a time). Smallest first, an item is open only while live code sti
   - to do: its height over the land (zox_tst_flyby_ground) looked under it, check a frame; ~0.5 fps on lavapipe (the
     pixel checks a frame and the gif): try --gpu, fewer checks; then thresholds for its blinks and pops, a check on them
   - perf_terrain has the same culling problem: its viewport camera isn't a streamer, so the menu's camera culls chunks
-- Tests in their own place (2026-11-22): the game tests in gam/zoxel/tst back to their modules one at a time, each
+- Tests in their own place (2026-11-22): the game tests in zoxel/src/tst back to their modules one at a time, each
   on a fixture of what it uses (doc/plans/module_tests.md: sky, models, pickups, maps, items, quests done 2026-12-19)
   - few are needed (2026-12-23): `bash bsh/tst.sh list --game-suite` keeps the 15 of zoxel's own content (its realm, block
-    graphs, sky, guards, clothes, boot menu, music). The 37 in play_tests (gam/zoxel/tst/_.c) check engine features by
+    graphs, sky, guards, clothes, boot menu, music). The 37 in play_tests (zoxel/src/tst/_.c) check engine features by
     playing the game, so they are game tests, out of CI: each moves to its module on a small fixture, or goes once an
     engine test checks the same
   - each one moved is checked to fail with its code broken; statbars_hide failed on the stats fixture
   - tests that span modules sit where the build order lets them, a tst module last in the build: mirror_hat (now in
-    gam/zoxel/tst/actions), vodes/doors/tst/door_sky.c and door_light.c use terrain/tst/glow_relight.c's room helpers
+    zoxel/src/tst/actions), vodes/doors/tst/door_sky.c and door_light.c use terrain/tst/glow_relight.c's room helpers
 - Attached without being owned (agreed 2026-12-26, after the merges' second round): an `AttachLink` to what it's on and an
   `Attached` tag, in transforms3
 	- one system once its target is placed: `place3_under` the target's pose, so its
@@ -158,21 +158,14 @@ is next, 50 at a time). Smallest first, an item is open only while live code sti
 
 ### Large (a week or more)
 
-- `gam/` goes, the engine is named zox (decided 2026-12-27), one step at a time:
-	- zedit in a project of its own, the engine its submodule: the trial, builds and releases included
-	- `sam/`, small samples that need no game: a user's start, and what the engine is tried on once `gam/` is gone
+- Every game is a project of its own, the engine is zox (2026-12-28):
+	- what zoxel still holds that any game could use, moved into the engine bit by bit
+	- `sam/`, small samples that need no game: a user's start, and what the engine is tried on
 	  - in folders by kind, how to write one is [samples.md](../howto/samples.md). Next: input (a cube moved by keys or a pad), sound,
 	    textures, models, bones, a raycast, water, saves, dialogue
 	  - what was hard in them, for the engine to do better: a camera that sees without a setting and one moved by hand, a system that
 	    spawns anywhere but `zoxp_spawn` stops with nothing naming it, copies of a mesh drawn flat with no sun, the sun an
 	    entity and not three globals, `spawn_button`'s 14 arguments, land without waiting for the tilemap, building only the modules used
-	- later, once `sam/` has grown (2026-12-27):
-	- zoxel's own move waits (2026-12-28) for the controllers clean-up and the lint on links ([modularity](modularity.md)), and for as much more
-	  cleaning as is worth it. First a list of what gam/zoxel still holds that any game could use, moved into the engine bit by bit
-	- the engine's name out of its scripts, ci and docs, then its repo renamed zox. The hosts send the old address on only while no
-	  other repo takes the name, so the games' submodules point at zox before the next step
-	- zoxel, the game, in a project of its own: its world, items, menu and story, its game tests. About 28 files in `src/` and 9 in
-	  `bsh/` and ci name `gam/zoxel`, each a test, a comment or a table to move or word again
 - Remove the remaining `extern` uses (104 in src .c files): a module calling a later module's function through an
   `extern` means the code is in the wrong module or the wrong order. Move each function to the module that owns it
   (or the call to a later module, an observer there), so the include order (src/modules.c, each _.c) is enough and
@@ -636,7 +629,7 @@ it, an Update variant tag the update systems read as a [none] term)
 - Test realm: tests make their own data, not the game's (doc/engine/coding_standards.md)
 	- a realm of a few hand made blocks (bricks, one plant) and one npc kind, no generation stages: the player's
 		character spawned on the test level (_/tst zox_tst_level_setup) still waits ~12s on the game's realm
-		generation (biomes, models, items, characters, quests, music; gam/zoxel/<module>/sys)
+		generation (biomes, models, items, characters, quests, music; zoxel/src/<module>/sys)
 	- terrain_collisions builds its realm by hand already; player tests need autostart's new game to take it
 	- then npc_glance and the npc tests spawn the test's own npc, not the realm's generated humanoid
 - Void tests (2026-11-22): tests that don't need terrain run with the player's character in the void

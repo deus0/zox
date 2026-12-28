@@ -37,9 +37,9 @@ ring), and `sound_effect_door_close`, a shut (a heavy wooden thump and its latch
   biome spawning the kind), links `e` to it, and returns it.
 - Each one is nudged by its parent's `Seed`: up to 2 semitones, 0.9 to 1.1 times as long. So one biome's stone
   rings a little differently from another's.
-- Called where the realm makes its kinds: [gam/zoxel/blocks/ins](../../gam/zoxel/blocks/ins/_.c) (a file a block),
+- Called where the realm makes its kinds: [zoxel/src/blocks/ins](https://github.com/deus0/zoxel/blob/master/src/blocks/ins/_.c) (a file a block),
   [dungeons realm_blocks.c](../../src/dungeons/fun/realm_blocks.c),
-  and [characters.c](../../gam/zoxel/characters/sys/characters.c).
+  and [characters.c](https://github.com/deus0/zoxel/blob/master/src/characters/sys/characters.c).
 - Npcs link their prefab's sound when they spawn (`setup_character3`).
 - Sounds are parented to the realm or biome, never to a character prefab. A prefab's children are copied
   into every npc spawned from it.

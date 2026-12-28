@@ -6,7 +6,7 @@
 #   pictures_draw <tag> <game args>     only that, for a tool making its own of them
 #   - <folder>/<seed>_<picture>.png, seed 1; the seed is its world's too. Left as bmps without imagemagick
 #   - on windows its window's hidden (--background), there's no driver without a display
-#   - pictures_game=<game> before them: another of gam/, not zoxel
+#   - pictures_game=<game> before them: not the default (bsh/shared/game.sh)
 #   - its first game argument must be in the build, an older one is refused
 source bsh/devops/host.sh
 source bsh/shared/game.sh

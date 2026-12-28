@@ -1,5 +1,5 @@
 // tst: xr_frustum, each eye's view edges inside the culling frustum: fixed eye and body transforms through the same
-//  culling and frustum code, no game or player (its game soak, xr_frustum_world: gam/zoxel/tst/xr)
+//  culling and frustum code, no game or player (its game soak, xr_frustum_world: zoxel's src/tst/xr)
 //  - run: bash bsh/tst.sh xr_frustum
 
 // how far p is outside the planes (0 inside), as is_sphere_in_frustum measures

@@ -141,7 +141,7 @@ kept current as each step lands, not a step of their own).
      steeper slides), swept in radius steps when a frame moves further, never under the surface
    - the voxel `terrain_collision_system` skips bodies on another kind of terrain quietly (warns on an invalid one)
    - the character off voxels: its voxel parts moved into `prefab_characters3_add_voxels` (characters3/pre), called
-     by gam/zoxel; the poly terrain is a clock (its realm's), so characters on it move by it
+     by zoxel; the poly terrain is a clock (its realm's), so characters on it move by it
    - a realm its game gives no stats or dialogues (zeland's) leaves its characters without them, quietly
    - tests: `capsule_maths`, `poly_land` (and _10fps, _30fps), `poly_slope`, `poly_walk` (and _10fps, _30fps),
      `poly_character` (a character3 lands on the island, no voxel parts, its clock the terrain's)

@@ -1,23 +1,21 @@
 # a game's release apk, signed: the sdk, ndk, gradle, SDL and shaderc from the caches or made, then the build and its upload
 #  - uses: ./.github/actions/android   with game, variant (phone or xr) and backend (vulkan or opengl)
-#  - build.yml's zoxel jobs and game.yml's; zoxel is the checkout, any other game is in gam/ already
+#  - build.yml's jobs, of the sample the engine is built with (bsh/shared/game.sh), and game.yml's, its game in gam/ already
+#  - signed with the game's own key, or one made for the build when it has none
 name: android
 description: a game's signed apk
 inputs:
   game:
-    description: a game of gam/
-    default: zoxel
+    description: a game of gam/ or a sample, none is bsh/shared/game.sh's
+    default: ''
   variant:
     description: phone or xr
     default: phone
   backend:
     description: vulkan or opengl
     default: vulkan
-  key:
-    description: whose key signs it, its name in the keystore (doc/engine/devops.md)
-    default: zoxel
   keystore:
-    description: that keystore in base64, empty and build.sh makes a new key
+    description: the game's keystore in base64, empty and build.sh makes a new key
     default: ''
   keystore_password:
     description: its password
@@ -68,11 +66,10 @@ runs:
     - name: keystore
       shell: bash
       env:
-        KEY: ${{ inputs.key }}
+        KEY: ${{ inputs.game }}
         KEYSTORE: ${{ inputs.keystore }}
         KEYSTORE_PASSWORD: ${{ inputs.keystore_password }}
       run: |
-        echo "zox_key=${KEY}" >> "${GITHUB_ENV}"
         [[ -z "${KEYSTORE}" ]] && { echo "no keystore secret, using a new key"; exit 0; }
         echo "signing with ${KEY}'s key"
         mkdir -p ~/.config/zox_keys
@@ -85,7 +82,7 @@ runs:
     # the apk as it is (archive: false), not zipped, named by its file
     - uses: actions/upload-artifact@v7
       with:
-        path: zip/${{ inputs.game }}_android_arm_*.apk
+        path: zip/*_android_arm_*.apk
         archive: false
         if-no-files-found: error
         retention-days: 14

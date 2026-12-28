@@ -32,15 +32,15 @@ written. The underside view is specifically for exposed internal faces that a no
 To run the same unoptimized profiler binary used by `make rund`:
 
 ```sh
-make bin/zoxel-dev.bin
-zox_tst_dir="$PWD/tst" ./bin/zoxel-dev.bin --tst terrain_playtest --autostart --nosaves --gpu_meshing
+make bin/<game>-dev.bin
+zox_tst_dir="$PWD/tst" ./bin/<game>-dev.bin --tst terrain_playtest --autostart --nosaves --gpu_meshing
 ```
 
 The build script currently selects Vulkan by default. Use `--opengl` when building if you need the OpenGL comparison.
 The test uses the normal no-save test path; do not point it at a real save unless you intend to test that save's exact
 player position.
 
-The implementation is `gam/zoxel/world/tst/terrains/terrain_playtest.c`. Change its path or timings there when a regression
+The implementation is `zoxel/src/world/tst/terrains/terrain_playtest.c`. Change its path or timings there when a regression
 needs a new angle; keeping it as a named test makes that scenario repeatable without adding gameplay debug commands.
 
 ## Mouse and keyboard

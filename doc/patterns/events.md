@@ -32,7 +32,7 @@ other query terms and input data exist before emitting it. An observer can recei
 - For a notification with its own meaning, declare `zox_tag(TownLeft)` and register `zoxd_nf_tag(TownLeft)`
   in its owner. Emit it at the actual departure. The owner removes the notification so it can fire again.
   Other modules observe it independently. See [Towns](../../src/towns/sys/in_town.c) and
-  [game reactions](../../gam/zoxel/eve/_.c).
+  [game reactions](https://github.com/deus0/zoxel/blob/master/src/eve/_.c).
 - For expensive work, queue a regular work tag consumed by a threaded system. For a transition requested
   during its own callback, store a pending target and let the owner apply and remove it on a later pass.
 - For a component that changes on thousands of entities at once and matters to a few: no event tag. Write it in

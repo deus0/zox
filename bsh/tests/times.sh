@@ -16,7 +16,7 @@ if [[ -z ${seconds} ]]; then
     row
     exit 0
 fi
-# a game's submodule keeps none: they'd be uncommitted changes of zoxel (bsh/git)
+# a game's submodule keeps none: they'd be uncommitted changes of the engine (bsh/git)
 [[ -z $(git -C "$(dirname "$0")" rev-parse --show-superproject-working-tree 2> /dev/null) ]] || exit 0
 lock="${doc}.lock"
 for ((i = 0; ; i++)); do

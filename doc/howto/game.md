@@ -18,10 +18,9 @@ On Linux you need git, make, gcc, cmake and what `bash zox/bsh/deps.sh` lists (a
 ```bash
 mkdir <game> && cd <game>
 git init -b master
-git submodule add -b master https://github.com/deus0/zoxel.git zox
+git submodule add -b master https://github.com/deus0/zox.git zox
 ```
 
-- The engine's repo is still named zoxel, zox is its new name
 - The game's name is in small letters, digits and `_`, and not an engine module's (`ui`, `sky`)
 
 ## 2. The first code
@@ -96,7 +95,7 @@ git remote set-url --add --push origin git@github.com:<owner>/<game>.git
 git remote set-url --add --push origin git@codeberg.org:<owner>/<game>.git
 ```
 
-If you keep a copy of the engine beside the game on each host, give `.gitmodules` the address `../zoxel.git`, so each host uses its own.
+If you keep a copy of the engine beside the game on each host, give `.gitmodules` the address `../zox.git`, so each host uses its own.
 
 ## 6. Its builds
 
@@ -113,7 +112,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   game:
-    uses: deus0/zoxel/.github/workflows/game.yml@master
+    uses: deus0/zox/.github/workflows/game.yml@master
     permissions:
       contents: write
     with:

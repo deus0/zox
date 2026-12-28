@@ -61,7 +61,7 @@ cflags_devmem	:= $(cflags_dever) -Wpedantic -fsanitize=address -fno-omit-frame-p
 LAST_GAME_FILE := .game
 ifeq ($(origin game), undefined)
     ifeq ($(shell test -f $(LAST_GAME_FILE) && echo yes),)
-        GAME := zoxel
+        GAME := $(shell bash -c 'source bsh/shared/game.sh; echo $$zox_game_name')
     else
         GAME := $(shell cat $(LAST_GAME_FILE))
     endif

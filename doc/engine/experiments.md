@@ -25,7 +25,7 @@ choosing the next experiment, not substitutes for new measurements.
   rendering. Its numbers are a proxy for the shared CPU cost, not for GPU meshing's grid fills or Vulkan uploads:
 
 ```bash
-zox_extra_dflags="-Dzox_tests" bash bsh/build.sh zoxel --release --headless --out tst_headless
+zox_extra_dflags="-Dzox_tests" bash bsh/build.sh <game> --release --headless --out tst_headless
 cd tst/bin/tst_headless && zox_tst_seed=666 ./tst_headless.bin --tst perf_terrain --autostart --nosaves \
     --near 4 --far 16 --vertical 3
 ```
@@ -162,7 +162,7 @@ it was 48% of all samples, its time is already excluded from the frame times):
 
 ## Block placement after walking into a chunk (2026-12-14)
 
-`perf_place` (gam/zoxel/tst/actions/perf_place.c, `zox_tst_set_perf`): a chunk along x, streaming settles, then a block
+`perf_place` (zoxel/src/tst/actions/perf_place.c, `zox_tst_set_perf`): a chunk along x, streaming settles, then a block
 placed where the player looks (`item_place`), twice; `--release --tiny`, llvmpipe (no desktop GPU in the session),
 GPU meshing unless noted, the machine loaded by other builds (uptime ~15).
 

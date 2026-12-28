@@ -89,7 +89,7 @@ See [states](states.md) and [experiments](experiments.md).
 ## Game catalogues in engine code
 
 Hard-coded block designs in Models made every game inherit one game's palette and shape choices.
-`0229f887f` moved Zoxel's designs into [game blocks](../../gam/zoxel/blocks/_.c). Keep general graph
+`0229f887f` moved Zoxel's designs into [game blocks](https://github.com/deus0/zoxel/blob/master/src/blocks/_.c). Keep general graph
 operations in the engine and build [realm data](../patterns/realms.md) in the game.
 
 **Remaining boundary.** [Engine graph helpers](../../src/models/ins/block_graphs.c) still define shared

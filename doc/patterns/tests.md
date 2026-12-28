@@ -14,7 +14,7 @@ A game journey and a focused regression check answer different questions.
 | Lit voxels | [A chunk parent](../../src/lights/tst/chunk3_parent.c) and fixture blocks |
 | Someone there, or a body | [The npcs' fixture](../../src/npcs/tst/people.c): a collider, or a body of boxes |
 | A collision or edit | [A small world](../../src/terrains/voxel/tst/world_only.c) and a direct air chunk |
-| Player input, saves or streamed gameplay | [Game tests](../../gam/zoxel/tst) with the required player or level setup |
+| Player input, saves or streamed gameplay | [Game tests](https://github.com/deus0/zoxel/tree/master/src/tst) with the required player or level setup |
 
 ## Exercise both sides of a transition
 

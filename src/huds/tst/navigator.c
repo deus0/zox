@@ -1,5 +1,5 @@
 // a gamepad scripted by tests (zox_tst_spawn_pad, its buttons pressed in the inputs phase by zox_tst_pad_system), and
-//  its stages: navigator_grid here, the game's navigator (gam/zoxel/tst/huds), other modules' gamepad tests
+//  its stages: navigator_grid here, the game's navigator (zoxel's src/tst/huds), other modules' gamepad tests
 entity zox_tst_pad = 0;
 byte zox_tst_pad_held[zox_btn_rt + 1];              // by button type (zox_btn_*)
 float2 zox_tst_pad_stick = { 0, 0 };    // the left stick, as SDL has it

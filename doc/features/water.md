@@ -4,7 +4,7 @@ How water works now: the block, how it's drawn, the sea and lakes, swimming, the
 
 ## The block
 
-- `water` is a realm block (gam/zoxel/blocks/ins/water.c, `BlockWater`): `BlockMaterial` liquid, `BlockCollider` air
+- `water` is a realm block (zoxel/src/blocks/ins/water.c, `BlockWater`): `BlockMaterial` liquid, `BlockCollider` air
   (walked through), `BlockLightPass` (light goes through it).
 - A liquid is a chunk material of its own (chunk materials, src/meshing/meshing3/fun/materials.c): its faces draw only
   against air and other see through materials that aren't water, so there are no faces between water blocks or
@@ -70,7 +70,7 @@ How water works now: the block, how it's drawn, the sea and lakes, swimming, the
 ## Flowing
 
 - Levels, Minecraft style: `water` (BlockWater) is a source, `BlockWaterLevel` 8, it never moves (the sea, lakes,
-  placed water). Flowing water is a block a level, `water 7` to `water 1` (BlockWaterFlowing, gam/zoxel/
+  placed water). Flowing water is a block a level, `water 7` to `water 1` (BlockWaterFlowing, zoxel/src/
   blocks/ins/water.c, after water so the blocks before keep their indices): no texture of their own (the see through mesh
   binds the first liquid's, water's), no items, they drop nothing.
 - `WaterLevels` (terrain/fun/water.c): a realm's water voxels by level and levels by voxel; `voxel_is_water`.
@@ -145,7 +145,7 @@ How water works now: the block, how it's drawn, the sea and lakes, swimming, the
 
 ## Oil
 
-- `oil` (gam/zoxel/blocks/ins/oil.c, `BlockOil`) is a liquid as water is: a source (level 8) and flowing blocks 7 to 1
+- `oil` (zoxel/src/blocks/ins/oil.c, `BlockOil`) is a liquid as water is: a source (level 8) and flowing blocks 7 to 1
   (`BlockWaterFlowing`), walked through, light passing and dimmed in it, swum in, splashed.
 - Its own block material, `zox_block_material_oil` (`block_material_liquid` covers both): a chunk mesh of its own,
   drawn blended with its own texture (the water's ripples, dark, from its colour). Faces draw between oil and water.

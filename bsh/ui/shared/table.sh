@@ -34,7 +34,7 @@ ui_split() {
     while [[ -n ${s} ]]; do cells+=("${s%%$'\t'*}"); s=${s#*$'\t'}; done
 }
 
-# ui_module_of: a filter, each path on stdin to its module (src/chunks/a.c is chunks, gam/zoxel/a.c is gam/zoxel)
+# ui_module_of: a filter, each path on stdin to its module (src/chunks/a.c is chunks, gam/zedit/a.c is gam/zedit)
 ui_module_of() { sed -E 's#^[^/]+$#(root)#; s#^src/[^/]+$#(root)#; s#^(src/[^/]+|gam/[^/]+)/.*#\1#; s#^src/##'; }
 
 table() {

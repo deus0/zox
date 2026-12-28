@@ -12,7 +12,7 @@ git() { command git -c 'safe.directory=*' "$@"; }      # in a container the chec
 
 if ! wanted=$(git rev-parse --verify --quiet ":$path"); then
     [[ -z $(ls -A "$path" 2> /dev/null) ]] || exit 0      # no git here (a container's mount), but the files are
-    echo "!! [$path] is a submodule, and this folder no git clone: git clone https://github.com/deus0/zoxel.git"
+    echo "!! [$path] is a submodule, and this folder no git clone: git clone https://github.com/deus0/zox.git"
     exit 1
 fi
 if [[ -e $path/.git ]]; then

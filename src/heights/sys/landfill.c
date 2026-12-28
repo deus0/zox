@@ -172,7 +172,7 @@ void landfill_chunk_system(iter* it) {
                 zox_get_name(realm));
         }
 #endif
-        // the realm's ores (BlockOre, gam/zoxel/blocks/ins/ore.c): patches in the stone, by their rarity
+        // the realm's ores (BlockOre, zoxel's src/blocks/ins/ore.c): patches in the stone, by their rarity
         byte ore_ids[landfill_ores_max], ore_rarities[landfill_ores_max], ore_count = 0;
         const uint ore_seed = (uint) zox_getv(realm, Seed);
         iter ores_it = zox_children(world, realm);

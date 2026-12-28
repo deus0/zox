@@ -1,5 +1,5 @@
 // a player's character with a foe fighting it gets InBattle, removed battle_over_seconds after its last one died, gave up
-//  or ran, with the BattleOver event: observers play its battle music (gam/zoxel). Deleted, it isn't over, no BattleOver
+//  or ran, with the BattleOver event: observers play its battle music (zoxel). Deleted, it isn't over, no BattleOver
 //  - a foe is in battle (CombatState) with it (AttackerLink), alive and no coward: hitting a chicken is no battle
 const double battle_over_seconds = 3;
 

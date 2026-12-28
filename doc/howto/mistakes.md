@@ -116,7 +116,7 @@ Grep a diff for `entity [a-z_]*\[[0-9]` before committing.
 `xr_talk_taskbar` was registered as a regular check even though it starts a game, completes an NPC conversation,
 and opens and closes every taskbar tab through simulated controller input. CI killed it at the regular suite's
 200-second limit while it was still clicking tabs. Classify tests by the path they exercise. Mark full player
-journeys with `zox_tst_set_game` (game tests, `gam/zoxel/tst/xr`, run by `bsh/game_tests/run.sh`, not the XR job's
+journeys with `zox_tst_set_game` (game tests, `zoxel/src/tst/xr`, run by `bsh/game_tests/run.sh`, not the XR job's
 `bash bsh/tst.sh all --xr-suite`). Keep quick layout, targeting, body and math checks on focused fixtures in their
 owning module (the XR body's: `src/xr/tst/body_fixture.c`).
 
@@ -138,8 +138,8 @@ One review found these in a day's work; each makes a second way of doing somethi
 - **One game's content in an engine module.** Every block's design (anvil, crate, bed, door: shapes, palettes) was
   written in the models module (`src/models/ins/block_graphs.c`). The line is reuse, not kind: what any game could
   use stays in the engine (graph helpers, node kinds, ui and hud elements, menus every game shares); what one game
-  chose to make with it (its blocks, items, looks) is data in that game (`gam/zoxel/`). zoxel's blocks moved to
-  gam/zoxel/blocks (doc/patterns/blocks.md); older code doesn't all follow it yet: move a piece when you're in it.
+  chose to make with it (its blocks, items, looks) is data in that game (`zoxel/src/`). zoxel's blocks moved to
+  zoxel/src/blocks (doc/patterns/blocks.md); older code doesn't all follow it yet: move a piece when you're in it.
 - **Fixed arrays where the ecs holds it.** A model run kept its own values in `values[4]`, a fifth dropped silently,
   beside the nodes module's process variables (`node_variable_write`) that already do it: data the graph decides is
   entities and links, in the module that owns it.
@@ -347,7 +347,7 @@ While investigating a healed block's missing mesh, an explicit mesh invalidation
 
 ## Concurrent test builds replace the shared binary, 2026-12-04
 
-Running a focused build while `bsh/tst.sh all` was still running replaced the binary used by later tests in the full suite. Those tests failed with `nice: './zoxel-dev.bin': No such file or directory`, so the run was invalid and had to be restarted. The process mistake was running concurrent tests without separate output targets; the build defect should have been raised with the architect immediately rather than worked around silently. Use `zox_tst_dir=<name>` for independent logs and binaries, and stage final builds to a temporary file in the target directory followed by an atomic rename rather than deleting the target folder.
+Running a focused build while `bsh/tst.sh all` was still running replaced the binary used by later tests in the full suite. Those tests failed with `nice: './<game>-dev.bin': No such file or directory`, so the run was invalid and had to be restarted. The process mistake was running concurrent tests without separate output targets; the build defect should have been raised with the architect immediately rather than worked around silently. Use `zox_tst_dir=<name>` for independent logs and binaries, and stage final builds to a temporary file in the target directory followed by an atomic rename rather than deleting the target folder.
 
 ## Mixed-LOD chunk borders, 2026-12-01
 

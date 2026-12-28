@@ -37,6 +37,12 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v7
+      # zoxel, the biggest game of the engine, at its newest
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/zoxel
+          path: game
+      - run: ln -s ../game/src gam/zoxel
       - name: packages
         env:
           DEBIAN_FRONTEND: noninteractive
@@ -49,6 +55,7 @@ jobs:
       - name: measure
         env:
           SDL_AUDIODRIVER: dummy
+          zox_game_name: zoxel
           zox_tst_seed: 666
           zox_tst_timeout: 900       # drawn in software the portals take minutes
         run: |
@@ -96,9 +103,9 @@ jobs:
               gh release download perf --pattern history.tsv
             fi
           else
-            gh release create perf --prerelease --target "${sha}" --title "zoxel-perf" --notes "first numbers"
+            gh release create perf --prerelease --target "${sha}" --title "zox-perf" --notes "first numbers"
           fi
           bash bsh/devops/perf_history.sh perf.tsv history.tsv "${date}" "${sha}"
           printf '{"date":"%s","sha":"%s","run":"%s","numbers":%s}\n' "${date}" "${sha}" "${run}" "$(wc -l < perf.tsv)" > meta.json
           gh release upload perf history.tsv meta.json --clobber
-          gh release edit perf --title "zoxel-perf" --notes "perf tests of master, ${date%T*}, at ${sha}: ${run}"
+          gh release edit perf --title "zox-perf" --notes "perf tests of master, ${date%T*}, at ${sha}: ${run}"

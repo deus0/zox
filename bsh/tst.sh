@@ -12,7 +12,7 @@
 #   bash bsh/tst.sh <list|all> --vulkan-suite   (the tests marked zox_tst_set_vulkan, on the vulkan build: gpu_restore,
 #     gpu_restore_game; opengl's suite runs them too, so both backends are tested)
 #   bash bsh/tst.sh <list|all> --engine-suite, --game-suite   (all's two halves: the engine's tests, src/, and the game's own,
-#     gam/<game>/, so CI builds the other games without waiting for zoxel's)
+#     gam/<game>/, which a game's own project tests)
 #   bash bsh/tst.sh <list|all> --module <game>/<module>   (a game's sub module's, in the game: --module zoxel/blocks)
 #   bash bsh/tst.sh <name|list|all> --module <module>   (all tests owned by that isolated module)
 #     a module-owned test (one its module's suite runs, as CI does) runs by name in its module build by default,

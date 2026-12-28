@@ -1,4 +1,4 @@
-// the move (sys/move.c), every character's: a game sets its own (gam/zoxel/set)
+// the move (sys/move.c), every character's: a game sets its own (zoxel's src/set)
 double run_speed = 1.67;          // running's top speed, of walking's (the old move reached 1.67 at 60fps)
 float crouch_speed = 0.45f;     // crouching, of the walk's speed
 double run_accceleration = 2.2;

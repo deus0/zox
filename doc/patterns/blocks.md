@@ -1,13 +1,13 @@
 # Add a block
 
-Follow the [weapon rack](../../gam/zoxel/blocks/ins/weapon_rack.c) from its palette to a rendered model.
-Zoxel owns the design in [gam/zoxel/blocks](../../gam/zoxel/blocks/_.c). The engine provides
+Follow the [weapon rack](https://github.com/deus0/zoxel/blob/master/src/blocks/ins/weapon_rack.c) from its palette to a rendered model.
+Zoxel owns the design in [zoxel/src/blocks](https://github.com/deus0/zoxel/blob/master/src/blocks/_.c). The engine provides
 [graph helpers](../../src/models/ins/block_graphs.c), common terrain kinds and interactions such as
 opening a door. See [realm data](realms.md) for the ownership boundary.
 
 ## 1. Define palette indices
 
-Keep the palette, graph builder and realm spawn in one file under `gam/zoxel/blocks/ins/`. Index 1 uses
+Keep the palette, graph builder and realm spawn in one file under `zoxel/src/blocks/ins/`. Index 1 uses
 the block's `Color`. Additional indices follow the order in which the graph adds tints and swatches.
 
 ```c
@@ -52,20 +52,20 @@ entity spawn_block_graph_weapon_rack(ecs* world) {
 }
 ```
 
-Reuse a graph when only the colors change. [Snow](../../gam/zoxel/blocks/ins/snow.c) uses the sand graph.
+Reuse a graph when only the colors change. [Snow](https://github.com/deus0/zoxel/blob/master/src/blocks/ins/snow.c) uses the sand graph.
 
 A solid ground has no graph file: [spawn_model_motif](../../src/models/ins/block_motif.c) gives it a graph of its own, a
 `motif` node, its child, deleted with it. The node's `NodeMotif` holds the pattern ([motifs.c](../../src/models/gen/motifs.c)),
 its size, its gaps and how much its second and third colours take. Those colours come from its first, by the theme's links
 ([colors.md](../modules/colors.md)). A game gives each kind a `BlockMotifs`, the motifs it comes in and how it feels, as in
-[motifs.c](../../gam/zoxel/blocks/fun/motifs.c): a family's blocks take a motif each (`block_motif_turn`), a named ground its
-own, as [basalt.c](../../gam/zoxel/blocks/ins/basalt.c). `bash bsh/tool.sh view_realm_blocks` shows a change across realms.
+[motifs.c](https://github.com/deus0/zoxel/blob/master/src/blocks/fun/motifs.c): a family's blocks take a motif each (`block_motif_turn`), a named ground its
+own, as [basalt.c](https://github.com/deus0/zoxel/blob/master/src/blocks/ins/basalt.c). `bash bsh/tool.sh view_realm_blocks` shows a change across realms.
 
 ## 3. Choose colors and a seed
 
 Derive a [role seed](../engine/seeds.md). Each `block_pick` maps a graph input name to a theme pick.
-Use [spawn_home_block](../../gam/zoxel/blocks/fun/home.c) for furniture, passing `NULL, 0` for no swatches.
-A custom model can call `set_block_picks` directly, as in [bed.c](../../gam/zoxel/blocks/ins/bed.c).
+Use [spawn_home_block](https://github.com/deus0/zoxel/blob/master/src/blocks/fun/home.c) for furniture, passing `NULL, 0` for no swatches.
+A custom model can call `set_block_picks` directly, as in [bed.c](https://github.com/deus0/zoxel/blob/master/src/blocks/ins/bed.c).
 
 ```c
 static const block_pick weapon_rack_picks[] = { { "steel", theme_pick_steel }, { "hilt", theme_pick_metal } };
@@ -78,21 +78,21 @@ entity spawn_zoxel_block_weapon_rack(ecs* world, entity realm, lint realm_seed) 
 }
 ```
 
-Choose harmony, lightness and chroma in [colors.c](../../gam/zoxel/colors/sys/colors.c) if a material needs a
+Choose harmony, lightness and chroma in [colors.c](https://github.com/deus0/zoxel/blob/master/src/colors/sys/colors.c) if a material needs a
 new pick. Steel shares metal's hue and uses greater lightness. Terrain blocks take a hue of the theme by their seed (`realm_seeded_color`).
-Set physical properties on the definition, such as [friction for ice](../../gam/zoxel/blocks/ins/ice.c).
+Set physical properties on the definition, such as [friction for ice](https://github.com/deus0/zoxel/blob/master/src/blocks/ins/ice.c).
 
 ## 4. Register the definition
 
-- Include the file and create its graph in [ins/_.c](../../gam/zoxel/blocks/ins/_.c).
-- Append the spawn to [realm.c](../../gam/zoxel/blocks/sys/realm.c), a natural block to [families.c](../../gam/zoxel/blocks/sys/families.c)
+- Include the file and create its graph in [ins/_.c](https://github.com/deus0/zoxel/blob/master/src/blocks/ins/_.c).
+- Append the spawn to [realm.c](https://github.com/deus0/zoxel/blob/master/src/blocks/sys/realm.c), a natural block to [families.c](https://github.com/deus0/zoxel/blob/master/src/blocks/sys/families.c)
   with the climate it suits ([biomes.md](../features/biomes.md)).
   Inserting a block in the middle shifts later indices and requires save remapping.
 - If another system selects the kind, register its tag alongside [the other block tags](../../src/blocks/com/_.c).
 
 ## 5. Check the graph
 
-Add a case with the name, graph, fill, seed and depth to [the game fixture](../../gam/zoxel/blocks/tst/_.c).
+Add a case with the name, graph, fill, seed and depth to [the game fixture](https://github.com/deus0/zoxel/blob/master/src/blocks/tst/_.c).
 
 ```c
     { "weapon rack", &block_graph_weapon_rack, { 120, 80, 45, 255 }, 12, 0, 0, { 0 }, 5 },

@@ -4,7 +4,7 @@ set -euo pipefail
 # Android's platform smoke tests, on a connected device, emulator or Waydroid (adb):
 #   bash bsh/android/tst.sh [apk]     install the apk (the newest zip apk by default), render smoke and lifecycle
 #   bash bsh/android/tst.sh --no-install [--render-only|--lifecycle-only]
-# Build the test apk first: bash bsh/android/build.sh zoxel --debug --tests --opengl
+# Build the test apk first: bash bsh/android/build.sh <game> --debug --tests --opengl
 # Logs and before/after screenshots go to tst/android/ (zox_android_tst_dir overrides it).
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -39,10 +39,10 @@ if ! adb devices | awk 'NR > 1 && $2 == "device" { found = 1 } END { exit !found
 fi
 if [[ ${install} == "1" ]]; then
     if [[ -z "${apk}" ]]; then
-        apk=$(find zip -maxdepth 1 -type f -name 'zoxel_android_*.apk' -printf '%T@ %p\n' | sort -nr | head -1 | cut -d' ' -f2-)
+        apk=$(find zip -maxdepth 1 -type f -name '*_android_*.apk' -printf '%T@ %p\n' | sort -nr | head -1 | cut -d' ' -f2-)
     fi
     if [[ -z "${apk}" || ! -f "${apk}" ]]; then
-        echo "!! no apk; pass one or build: bash bsh/android/build.sh zoxel --debug --tests --opengl"
+        echo "!! no apk; pass one or build: bash bsh/android/build.sh <game> --debug --tests --opengl"
         exit 2
     fi
     if [[ -z "${package}" ]]; then

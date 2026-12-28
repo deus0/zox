@@ -2,7 +2,7 @@
 # Writes each split module's _.h from its own sources (bsh/devops/header.c, split_modules in bsh/devops/objects.sh).
 # Skips the work when nothing changed: obj/headers.key line 1 is the key of the sources the headers were made from,
 # line 2 the hashes of the headers as written; when both match and every header is on disk there is nothing to do.
-#   bash bsh/devops/headers.sh <folder>   only that module's: src/pals, gam/zoxel/blocks
+#   bash bsh/devops/headers.sh <folder>   only that module's: src/pals, gam/<game>/blocks
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.."
 source bsh/devops/objects.sh

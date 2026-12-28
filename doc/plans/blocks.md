@@ -102,5 +102,5 @@ patterns from wfc with the texture as its input: the texture is the look, wfc ma
   the same vox.
 
 ## Open
-- Which biomes and recipes use the new blocks: game data (gam/zoxel/blocks/ins), a design call.
+- Which biomes and recipes use the new blocks: game data (zoxel/src/blocks/ins), a design call.
 - Variants per block (Look) touches chunk rendering: ask first.

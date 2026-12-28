@@ -44,12 +44,14 @@ ecs_observers() { ecs_callbacks observer "$@"; }
 
 #: how often each component and tag is used, the least used first [module]
 ecs_uses() {
-    local folder=${1:-} all rows
+    local folder=${1:-} all rows game
+    local -a code=(src)
+    for game in gam/*/; do [[ ! -d ${game} ]] || code+=("${game%/}"); done
     # words of the code, tests and dev tools and the lines that declare and register left out
-    all=$(grep -rnE '^(zoxc[a-z_0-9]*|zox_tag)\([A-Z][A-Za-z0-9_]*' src gam/zoxel --include='*.c' --exclude-dir=tst --exclude-dir=dbg |
+    all=$(grep -rnE '^(zoxc[a-z_0-9]*|zox_tag)\([A-Z][A-Za-z0-9_]*' "${code[@]}" --include='*.c' --exclude-dir=tst --exclude-dir=dbg |
         sed -E 's/^([^:]*):[0-9]+:(zoxc[a-z_0-9]*|zox_tag)\(([A-Za-z0-9_]*).*/\3 \2 \1/; s/ zox_tag / tag /; s/ zoxc_?([a-z_0-9]*) / \1 /; s/  / struct /' | sort -u -k1,1)
     rows=$(LC_ALL=C join -a 1 -e 0 -o 1.2,1.1,1.3,2.2 <(LC_ALL=C sort -k1,1 <<< "${all}") <(
-        grep -rhvE '^(zoxc[a-z_0-9]*|zox_tag)\(|^ *zoxd[a-z_0-9]*\(' src gam/zoxel --include='*.c' --exclude-dir=tst --exclude-dir=dbg |
+        grep -rhvE '^(zoxc[a-z_0-9]*|zox_tag)\(|^ *zoxd[a-z_0-9]*\(' "${code[@]}" --include='*.c' --exclude-dir=tst --exclude-dir=dbg |
             grep -oE '\b[A-Z][A-Za-z0-9_]*[a-z][A-Za-z0-9_]*\b' | LC_ALL=C sort | uniq -c | sed -E 's/^ *([0-9]+) (.*)/\2 \1/' | LC_ALL=C sort -k1,1))
     [[ -z ${folder} ]] || rows=$(grep -E " (src|gam)/${folder}/" <<< "${rows}")
     source bsh/shared/flecs.sh

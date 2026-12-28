@@ -7,6 +7,8 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 ## 2026-12-28
 - 2026-12-28 [samples] eleven more: events, prefabs, queries, light, camera, many, lines, particles, controls, tooltip, push
 - 2026-12-28 [rendering] an instance of a mesh just made waits for its upload with no error on OpenGL (found by the many sample, tst mesh_not_uploaded)
+- 2026-12-28 [games] zoxel is a project of its own, as the small games are, and the engine is zox: its tests, builds and tools use the cube
+  sample when none is named (bsh/shared/game.sh), and it has no release. The long whole game tests play zoxel at night (nightly_checks, perf)
 - 2026-12-28 [tests] `vox_import` and `gpu_mesh_views` make their own models, they read zoxel's hats and chicken
 - 2026-12-28 [tests] tests of the post effects turn them on themselves, a bare sample has them off: `hdr_*`, `glow_views`, `grading_views`, `pixelation_views`, `xr_post_targets`, `xr_ui_over`. `block_activate` runs on a fixed clock, 600 frames were over in under a second. The headset tests put up the start menu they press past (`zox_tst_xr_start_menu`)
 - 2026-12-28 [samples] in folders by kind, `sam/<kind>/<name>`: `sam/games` to play, the others by what they teach. `find_sample` in bsh/devops/host.sh is the one place that finds one by name, two of one name fail lint. New: links, timing, parents, fall. A lit cube of one colour is one call, `spawn_lit_cube`
@@ -186,7 +188,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-26 [menu] the main menu's halls are longer, a little wider and darker, with mossy walls, vines and debris. Vines are a node (`creepers`, a cellular automaton whose edges a realm's seed picks, so blocks join): [growth](../design/blocks.md#dungeon-growth). A block's models can be a group of shapes (gam/zoxel/blocks/fun/variants.c)
 - 2026-12-26 [vulkan] the compute mesher counts blocks' faces in a loop of its own, the one that writes them has no branch on the stage, as when a phone last drew it right ([rules](../modules/rendering.md#compute-shaders)). To be looked at on the Xiaomi (bugs.md)
 - 2026-12-26 [devops] any games' android keys are saved to github's and codeberg's secrets with one script, or only checked ([devops.md](../engine/devops.md), bsh/android/keys.sh). zoxel's are on both
-- 2026-12-26 [menu] the main menu's halls have torches on their walls, 16 of them, burning. Block models spawn and are lit in any chunk allowed them (`CanVodes`), not only a terrain's ([games.md](../design/games.md#zoxels-main-menu), tst menu_halls menu_realm)
+- 2026-12-26 [menu] the main menu's halls have torches on their walls, 16 of them, burning. Block models spawn and are lit in any chunk allowed them (`CanVodes`), not only a terrain's ([games.md](https://github.com/deus0/zoxel/blob/master/doc/menu.md), tst menu_halls menu_realm)
 - 2026-12-26 [vulkan] models' corners are stored a call each, not in a loop, which lost terrain's on Adreno ([rules](../modules/rendering.md#compute-shaders), lint_style catches the loop). A precaution: not seen on a phone
 - 2026-12-26 [saves] a new character's journal waits for its items' IDs, it warned that it couldn't be written as most games started (save_journal_waits)
 - 2026-12-26 [ui] the start menu's label keeps its panel when post processing is switched on, a layer over the game's picture (start_label)
@@ -202,7 +204,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-26 [ecs] pipeline_syncs passes, 17 merges a frame to 13 and none of them for a main thread system between threads: each merge asked what it is for. Culling is threaded, ids and the player's journal are worked on when asked for, a skeleton's worker poses its limbs and turns its bones, and loose bodies are solved between two barriers that say so (thread_safety.md)
 - 2026-12-26 [tests] the test level's realm makes one of each block and no instruments, not 900 textures and models
 - 2026-12-26 [bug] a body combining read its parts with no lock, a part written on another core crashed it (body_death on Codeberg, combine_locks)
-- 2026-12-26 [menu] zoxel's main menu has a realm of its own: a square of four dungeon halls seen by the eyes of someone walking round it, nothing saved, gone when a game loads; a headset stands still as they pass ([games.md](../design/games.md#zoxels-main-menu), tst menu_halls menu_realm xr_menu_realm)
+- 2026-12-26 [menu] zoxel's main menu has a realm of its own: a square of four dungeon halls seen by the eyes of someone walking round it, nothing saved, gone when a game loads; a headset stands still as they pass ([games.md](https://github.com/deus0/zoxel/blob/master/doc/menu.md), tst menu_halls menu_realm xr_menu_realm)
 - 2026-12-26 [ai] an npc can walk a route, waypoints each linked to the next (`RouteNext`, tst npc_route)
 - 2026-12-26 [dungeons] dungeons have a floor, a wall and a ceiling block, dark and hard to break; a game gives its own or has walls alone ([dungeons.md](../modules/dungeons.md#boxes-and-voxels-fungeometryc), tst dungeon_room_blocks zoxel_dungeon_blocks)
 - 2026-12-26 [bug] a tilemap with no textures (zeland, no blocks) is done, it was tried again each frame with an error (tilemap_none)

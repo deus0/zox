@@ -18,7 +18,7 @@ tests_times() {
     local kept=tst/ci_results.tsv
     mkdir -p tst
     if [[ ! -f ${kept} || -n $(find "${kept}" -mmin +60) ]]; then
-        if curl -fsSL -m 20 -o "${kept}.part" https://github.com/deus0/zoxel/releases/download/tests/results.tsv; then
+        if curl -fsSL -m 20 -o "${kept}.part" https://github.com/deus0/zox/releases/download/tests/results.tsv; then
             mv "${kept}.part" "${kept}"
         elif [[ ! -f ${kept} ]]; then echo "no test times: CI's results can't be reached" >&2; return 1
         fi

@@ -30,12 +30,12 @@ gets its placement preview, and `/give` gives a realm's skill or item to a chara
 ## Functions others use
 | Function | Does | Used by |
 |---|---|---|
-| `wield_skill_of` (fun/wield.c) | a weapon's skill, its own or its kind's | gam/zoxel/tst/actions/move_views.c |
-| `held_slots` (parts/equipment/sys/character.c) | a character's held slots, one a hand, the right's first | gam/zoxel/tst/actions/held_sword.c, src/actions |
-| `wield_slot` (fun/wield.c) | the held slot whose weapon an action uses (the action its skill) | gam/zoxel/tst/actions/held_sword.c |
+| `wield_skill_of` (fun/wield.c) | a weapon's skill, its own or its kind's | zoxel's src/tst/actions/move_views.c |
+| `held_slots` (parts/equipment/sys/character.c) | a character's held slots, one a hand, the right's first | zoxel/src/tst/actions/held_sword.c, src/actions |
+| `wield_slot` (fun/wield.c) | the held slot whose weapon an action uses (the action its skill) | zoxel/src/tst/actions/held_sword.c |
 | `wield_drawn` (fun/wield.c) | the held slot whose weapon is out in the hand | |
 | `wield_wanted` (fun/wield.c) | the held slot that ought to be out in the hand: `wield_slot`, else for a character that `LeansOnHeld` its right hand's | |
-| `wield_drawing` (fun/wield.c) | whether the hand is still on the way to the back's hilt | gam/zoxel/tst/actions/held_sword.c |
+| `wield_drawing` (fun/wield.c) | whether the hand is still on the way to the back's hilt | zoxel/src/tst/actions/held_sword.c |
 
 `wield_grip` and `wield_reach` (fun/wield.c) are used only inside src/actions.
 

@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Runs zoxel tests included in src directory
+# Runs the tests included in src directory
 # each module might have a tst folder
 # scans them first and logs which ones do
 
-# Runs zoxel tests included in src directory.
+# Runs the tests included in src directory.
 # A module is identified by its _.c file containing:
 #   zox_begin_module
 #   zox_module

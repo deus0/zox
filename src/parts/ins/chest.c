@@ -4,7 +4,7 @@
 //  - yoke: the full width, a band where the shoulders join
 //  - waist: between the belly and the ribs, so they're one body, not two blobs pinched together
 //  - hump: up its back behind the yoke by its hunch, straight (0) inside the ribs
-//  - flatter front to back than across, its depth is the realm's scale (gam/zoxel/characters/sys/body_parts.c)
+//  - flatter front to back than across, its depth is the realm's scale (zoxel's src/characters/sys/body_parts.c)
 //  - its build (fun/build.c): muscle broadens the yoke (its shoulders) and ribs, fat rounds and widens the belly (out
 //    front) and waist; across and front to back only, their heights kept
 //  - clothes are fitted round the same blobs at every build (chest_fit_boxes, spawn_blueprint_shirt), stretched

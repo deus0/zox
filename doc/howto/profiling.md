@@ -41,7 +41,7 @@ change. Any running game with its control pipe (`--control`, src/debug/ins/contr
 - control's `goto town|house <reach>` walks there (the Town's or Home's middle), `wait <frames>`: a script walks a
   route and records only its part, the walk to its start left out
 
-On the Quest (a release `--tests` build installed: `bash bsh/android/build.sh zoxel --release --signed --tests --vulkan
+On the Quest (a release `--tests` build installed: `bash bsh/android/build.sh <game> --release --signed --tests --vulkan
 --xr --install`), a play script drives it, its battery checked and the headset muted (quest.sh):
 
     zox_quest_pkg=org.zoxel.xr bash bsh/vr/quest.sh play tst/vr/perf.txt

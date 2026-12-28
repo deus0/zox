@@ -1,7 +1,7 @@
 // tests: room scale (room.c), the simulator's eyes (eye_shapes.c), its controllers on the 3D menus (menu.c), the body on its
 //  fixture (body_fixture.c: no game), the huds in play on it (huds_fixture.c); the shared maths are tested in
 //  cameras (cameras/tst/xr.c)
-//  - the flows played into a game or a whole world are game tests (gam/zoxel/tst/xr), entering by xr_play's flow here
+//  - the flows played into a game or a whole world are game tests (zoxel's src/tst/xr), entering by xr_play's flow here
 //  - tst/cube.c, math.c, opengl.c, test_cubes.c are the standalone app's (bsh/android/build.sh --testxr), not these
 #include "sim.c"
 #include "eye_shapes.c"

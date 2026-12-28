@@ -27,7 +27,7 @@ entity prefab_character3_skeleton;
     }\
 }
 
-// a voxel terrain's parts on every character prefab: game code adds them (gam/zoxel), as stats, a poly terrain's
+// a voxel terrain's parts on every character prefab: game code adds them (zoxel), as stats, a poly terrain's
 //  characters don't have them (gam/zeland)
 //  - in a chunk (LinkChunk, ChunkPosition, BlockPosition), the block it's in (InsideBlock..),
 //    pulled by the terrain's gravity field (src/terrains/voxel/gravity)

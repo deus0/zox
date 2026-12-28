@@ -35,7 +35,7 @@ One query, `[none] realms.Realm` and `[none] realms.RealmGeneratePending`, on `z
 - `realm_generating(world, realm)` (fun/_.c): whether a realm generates or is held to start again. Used by
   src/chunks/chunks3/io/sys/block_table.c, src/sky/sky3/sys/spawn.c, src/stats/sys/character.c,
   src/games/sys/state.c, src/debug/dbg/realm_blocks.c, src/debug/tol/block_views.c, src/towns/dbg/maps_dump.c
-  and by tests (gam/zoxel/tst, zeland's, src/parts/tst, src/models/tst, src/terrains/voxel/tst)
+  and by tests (zoxel/src/tst, zeland's, src/parts/tst, src/models/tst, src/terrains/voxel/tst)
 - `realm_generate_start(world, realm)` (fun/_.c): starts generating, or holds it pending when one already
   generates. Used by src/debug/fun/realm.c, src/editor/eve/menubar.c, src/games/sys/state.c,
   src/debug/dbg/realm_blocks.c, src/debug/tol/block_views.c, src/towns/dbg/maps_dump.c and by tests
@@ -63,4 +63,4 @@ Tst: realm_height (the menu, saved), realm_biomes (the blocks), network_host_gam
 
 ## Tests
 
-None of its own: the games' realm tests generate whole realms through it (gam/zoxel/tst).
+None of its own: the games' realm tests generate whole realms through it (zoxel/src/tst).

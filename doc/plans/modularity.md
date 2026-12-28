@@ -67,7 +67,7 @@ non-Flecs runtime layer.
 
 | | |
 |---|---|
-| modules (src/modules.c) | 88, plus `_` (the foundation, the `core` flecs module) and the game (`gam/zoxel`) |
+| modules (src/modules.c) | 88, plus `_` (the foundation, the `core` flecs module) and the game (`zoxel`) |
 | .c files, lines | 3127, ~190k |
 | non static functions | ~3800 |
 | `static inline` functions | ~2100 |
@@ -98,8 +98,8 @@ gam/<game>/_.c       the same as a module
 ## Rules for every step
 
 - One module per commit, in src/modules.c order, starting with `_`.
-- After a step: `bash bsh/build.sh zoxel --debug --logs`, the release build, the windows build
-  (`bash bsh/build.sh zoxel --windows --x64 --debug --logs --out zoxel_win` cross compiles with mingw on linux), then
+- After a step: `bash bsh/build.sh <game> --debug --logs`, the release build, the windows build
+  (`bash bsh/build.sh <game> --windows --x64 --debug --logs --out zoxel_win` cross compiles with mingw on linux), then
   the module's own tests and `bash bsh/tst.sh all` before each phase ends.
 - No behaviour changes in these commits: only moving declarations, adding `static`, `extern` and prototypes.
   If something has to change to split (a backward dependency, below), that's its own commit first, with a test.
@@ -108,7 +108,7 @@ gam/<game>/_.c       the same as a module
 
 ## Phase 0: measure and map
 
-1. Time a clean debug build and a release build (`time bash bsh/build.sh zoxel --debug --logs`). Write the numbers
+1. Time a clean debug build and a release build (`time bash bsh/build.sh <game> --debug --logs`). Write the numbers
    here, under Results.
 2. Record performance: `bash bsh/tst.sh perf_terrain --gpu` and `perf_stream` (doc/stats/metrics.md), 3 runs each, a
    fixed seed. Separate objects lose inlining across modules; these are what's compared at the end.

@@ -1,10 +1,8 @@
-# Zoxel Build System
+# Build System
 
 One guide: what to run, where the binaries land, and every flag it takes.
 
 ## Make targets
-
-⟡ **Zoxel Build System** ⟡
 
 - ▶ **build**    — Build release for `$(GAME)`
 - ▶ **dev**      — Build debug
@@ -92,7 +90,7 @@ A debug build defines `zox_tests` itself. To run the perf tests against a
 release build, define them by hand (see doc/stats/metrics.md):
 
 ```bash
-zox_extra_dflags="-Dzox_tests" bash bsh/build.sh zoxel --release
+zox_extra_dflags="-Dzox_tests" bash bsh/build.sh <game> --release
 ```
 
 ## Where the binaries go
@@ -108,7 +106,7 @@ See doc/howto/android.md for the whole flow. The short version, a signed Quest
 build with tests and xr:
 
 ```bash
-bash bsh/android/build.sh zoxel --release --signed --tests --vulkan --xr --install
+bash bsh/android/build.sh <game> --release --signed --tests --vulkan --xr --install
 ```
 
 Flags mirror the desktop script (`--debug`, `--release`, `--logs`, `--opengl`,

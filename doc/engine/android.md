@@ -24,10 +24,10 @@ Building, installing and debugging the android apks (phone and xr). Release buil
 
 Common runs:
 ```bash
-bash bsh/android/build.sh zoxel --debug --install --logs            # debug on a phone
-bash bsh/android/build.sh zoxel --release --signed --install        # release on a phone
-bash bsh/android/build.sh zoxel --release --signed --xr --install   # release on a headset
-bash bsh/android/build.sh zoxel --vulkan --debug --logs --install   # vulkan, android 7 (api 24) up
+bash bsh/android/build.sh <game> --debug --install --logs            # debug on a phone
+bash bsh/android/build.sh <game> --release --signed --install        # release on a phone
+bash bsh/android/build.sh <game> --release --signed --xr --install   # release on a headset
+bash bsh/android/build.sh <game> --vulkan --debug --logs --install   # vulkan, android 7 (api 24) up
 ```
 
 The app id is `org.<game>`, with `.xr` and `.debug` added for those builds, so they install side by side.
@@ -53,15 +53,15 @@ has closed its window.
 
 ```bash
 # a phone or Waydroid, arm64:
-bash bsh/android/build.sh zoxel --debug --tests --opengl
-bash bsh/android/tst.sh zip/zoxel_android_arm_<date>.apk
+bash bsh/android/build.sh <game> --debug --tests --opengl
+bash bsh/android/tst.sh zip/<game>_android_arm_<date>.apk
 
 # an x86_64 emulator, as GitHub's android_test job uses:
-zox_android_abi=x86_64 bash bsh/android/build.sh zoxel --debug --tests --opengl
-bash bsh/android/emulator_tst.sh zip/zoxel_android_x64_<date>.apk
+zox_android_abi=x86_64 bash bsh/android/build.sh <game> --debug --tests --opengl
+bash bsh/android/emulator_tst.sh zip/<game>_android_x64_<date>.apk
 # on a supported host, real gpu + adb captures instead of swiftshader:
-zox_android_abi=x86_64 bash bsh/android/build.sh zoxel --debug --tests --vulkan
-zox_android_gpu=host zox_android_tests=perf_terrain bash bsh/android/emulator_tst.sh zip/zoxel_android_x64_vulkan_<date>.apk
+zox_android_abi=x86_64 bash bsh/android/build.sh <game> --debug --tests --vulkan
+zox_android_gpu=host zox_android_tests=perf_terrain bash bsh/android/emulator_tst.sh zip/<game>_android_x64_vulkan_<date>.apk
 ```
 
 Use `--no-install` with an installed test APK, `--render-only` for just the native checks, `--lifecycle-only` for
@@ -83,7 +83,7 @@ before starting it. adb installation and log capture remain separate steps.
 bash bsh/android/waydroid_prepare.sh
 ```
 
-Then use `bash bsh/android/build.sh zoxel --release --vulkan` to build, `bash bsh/android/install.sh` to install the newest
+Then use `bash bsh/android/build.sh <game> --release --vulkan` to build, `bash bsh/android/install.sh` to install the newest
 APK, and `bash bsh/android/run.sh` to launch and follow logs. Waydroid must expose a usable Android Vulkan driver;
 software GLES is not verification of the affected Vulkan path. Check the actual capture before treating a run as proof.
 
@@ -97,7 +97,7 @@ is a diagnostic view, not a fix; transfer the local APK with LocalSend or instal
 
 By hand with adb:
 ```bash
-adb install -r zip/zoxel_android_arm_<date>.apk
+adb install -r zip/<game>_android_arm_<date>.apk
 adb shell pidof -s org.zoxel                          # the process id
 adb logcat --pid="$(adb shell pidof -s org.zoxel | tr -d '\r')" -v threadtime "Zoxel:I" "SDL:I" "*:S"
 adb logcat -c                                         # clear old lines

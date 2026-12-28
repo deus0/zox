@@ -9,7 +9,7 @@ A stick with a burning head, stood on the ground or leaned from a block's side. 
 - `BlockMounted` marks a block held by a side, a hung sign's too: it has no item of its own, and digs into the one it was
   placed from. It stays when its wall is dug.
 - Walked through, light passes. A standing one goes when its ground does.
-- A game's look is its own: [gam/zoxel/blocks/ins/torch.c](../../gam/zoxel/blocks/ins/torch.c) has both models, their wood
+- A game's look is its own: [zoxel/src/blocks/ins/torch.c](https://github.com/deus0/zoxel/blob/master/src/blocks/ins/torch.c) has both models, their wood
   and flames the realm's colours.
 
 ## Light and fire

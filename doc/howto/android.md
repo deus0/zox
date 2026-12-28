@@ -1,6 +1,6 @@
 # Android
 
-Install Zoxel on an Android phone, or build and test it yourself. Phones use the **arm64** APK. OpenXR headsets use the
+Install a game on an Android phone, or build and test it yourself. Zoxel is the one shown. Phones use the **arm64** APK. OpenXR headsets use the
 Android XR build instead.
 
 ## Install and play
@@ -28,7 +28,7 @@ adb devices
 The phone should say `device`, not `unauthorized` or `offline`. Install a downloaded or locally built APK with:
 
 ```bash
-adb install -r zip/zoxel_android_arm_<date>.apk
+adb install -r zip/<game>_android_arm_<date>.apk
 ```
 
 Or install the newest phone APK in `zip/` and follow its logs with the project scripts:
@@ -50,7 +50,7 @@ bash bsh/android/prepare.sh
 Build a release APK:
 
 ```bash
-bash bsh/android/build.sh zoxel --release --vulkan
+bash bsh/android/build.sh <game> --release --vulkan
 ```
 
 The APK appears in `zip/`. Vulkan builds compile shaderc once per NDK/ABI into `android/cache/shaderc/` of the shared tools folder, then link that
@@ -60,14 +60,14 @@ to force a shaderc rebuild.
 To build, install and start it in one step:
 
 ```bash
-bash bsh/android/build.sh zoxel --release --vulkan --install --run --logs
+bash bsh/android/build.sh <game> --release --vulkan --install --run --logs
 ```
 
 Useful variations:
 
 ```bash
-bash bsh/android/build.sh zoxel --debug --opengl --install --logs
-bash bsh/android/build.sh zoxel --release --vulkan --xr --install
+bash bsh/android/build.sh <game> --debug --opengl --install --logs
+bash bsh/android/build.sh <game> --release --vulkan --xr --install
 ```
 
 - `--debug` keeps logs and uses a separate app id; `--release` makes the optimized game.
@@ -83,15 +83,15 @@ Build the test harness and run the render, terrain and minimize/restore checks o
 then compares its restored GPU resources:
 
 ```bash
-bash bsh/android/build.sh zoxel --debug --tests --vulkan
-bash bsh/android/tst.sh zip/zoxel_android_arm_vulkan_<date>.apk
+bash bsh/android/build.sh <game> --debug --tests --vulkan
+bash bsh/android/tst.sh zip/<game>_android_arm_vulkan_<date>.apk
 ```
 
 For a local x86_64 Android emulator instead:
 
 ```bash
-zox_android_abi=x86_64 bash bsh/android/build.sh zoxel --debug --tests --vulkan
-bash bsh/android/emulator_tst.sh zip/zoxel_android_x64_vulkan_<date>.apk
+zox_android_abi=x86_64 bash bsh/android/build.sh <game> --debug --tests --vulkan
+bash bsh/android/emulator_tst.sh zip/<game>_android_x64_vulkan_<date>.apk
 ```
 
 On a supported host, `zox_android_gpu=host` uses its real GPU rather than SwiftShader. Logs and captures go to

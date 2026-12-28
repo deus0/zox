@@ -15,7 +15,7 @@ with src/colors/dbg/themes_view.c is the shortest example).
 A grid round what a new viewer pictures, a cell a block: `spawn_view_grid` with its box and its camera, deleted with the page, and `view_grid_size` for its label ([src/debug/dbg](../../src/debug/dbg/view_grid.c)); behind `view_grid_on` it's the tool's `--grid`.
 
 Older captures still run through the test runner (`zox_tst_set_tool`, listed as `[tst] tool: <name>`, in no suite): screenshot,
-flyby, view_town, view_particles, view_dungeon and others. They move to `dbg/` ([refactors](../todo/refactors.md)).
+flyby, view_town, view_particles and others. They move to `dbg/` ([refactors](../todo/refactors.md)).
 
 ## Finding a module or a system
 
@@ -118,7 +118,7 @@ game's. A screenshot's format is its extension: `.png` to look at, `.bmp` for te
 
 ## web_view: a page in a headless browser
 
-`bash bsh/tool.sh web_view zoxel --args "--autostart" --wait 30` opens a game's web build (made by `bsh/devops/web.sh`)
+`bash bsh/tool.sh web_view <game> --args "--autostart" --wait 30` opens a game's web build (made by `bsh/devops/web.sh`)
 and saves a picture and the page's console to `out/web_view/`. It fails if the page had an error. It can press keys, run
 javascript and take more pictures on the way, and opens any other page too, i.e. the site's. Its options are at the top
 of [web_view.sh](../../bsh/tools/web_view.sh). Drawing is in software there, so give a game time.
@@ -171,7 +171,7 @@ bash bsh/reload.sh --stop
 ## view_graph: a realm's graph in the editor
 
 ```bash
-bash bsh/tool.sh view_graph                        # the biggest graph in a generated realm (seed 666)
+zox_game_name=zoxel bash bsh/tool.sh view_graph                        # the biggest graph in a generated realm (seed 666)
 bash bsh/tool.sh view_graph head                   # the first graph named "head"
 bash bsh/tool.sh view_graph sound_organ            # the graph every realm's organ is made by
 ```
@@ -523,20 +523,11 @@ and exit type.
 - Game flags: `--dungeon-map`, `--dungeon-seed <n>`, `--dungeon-out <folder>` ([commands.md](commands.md)).
 - Code: [dungeons/dbg/map.c](../../src/dungeons/dbg/map.c), the module: [dungeons.md](../modules/dungeons.md).
 
-## view_dungeon: a real dungeon from inside
-
-`bash bsh/tools/view_dungeon.sh` (`zox_tst_seed=<n>` for one world) moves the player into the nearest generated
-dungeon with stairs and looks up from the entrance room. If only shafts are available, the player drops in
-through the nearest shaft. The tool saves `dungeon_view.png` and, when present, `dungeon_chest.png` under
-`tst/dungeon/dungeon_view/`. It logs the exit, the room, where the player stood and the voxels inside.
-Tool `dungeon_view`
-([gam/zoxel/world/tst/dungeons](../../gam/zoxel/world/tst/dungeons/view.c)).
-
 ## view_cave: a cave's mouth and its tunnel
 
 `bash bsh/tools/view_cave.sh` (`zox_tst_seed=<n>` for one world) stands the player in front of the nearest cave mouth,
 then inside its tunnel with glow stones set in its walls. It saves `cave_mouth.png` and `cave_tunnel.png` under
-`tst/cave/caves/cave_view/`. Tool `cave_view` ([gam/zoxel/world/tst/caves](../../gam/zoxel/world/tst/caves/view.c)).
+`tst/cave/caves/cave_view/`. Tool `cave_view` ([zoxel/src/world/tst/caves](https://github.com/deus0/zoxel/blob/master/src/world/tst/caves/view.c)).
 
 ## view_blocks: every block kind's vox
 
@@ -572,21 +563,6 @@ and one after a change compare.
 - `--grid`: a grid round each, a cell a block, and its size in blocks on its label
 - About 20 seconds a realm for all, `--nobuild` for the last build
 - The game does it, hidden, with `--blocks` ([src/debug/dbg](../../src/debug/dbg/realm_blocks.c)) and quits
-
-## view_voxel_trees: voxel trees in a grid
-
-```bash
-bash bsh/tool.sh view_voxel_trees                         # tree seeds 1 to 4, in realm 1's colours
-bash bsh/tool.sh view_voxel_trees 6,1,4,3 --seed 2        # these, in realm 2's
-```
-
-Trees ([trees.md](../design/trees.md)) in a grid a cell a block, each labelled with its seed and its size in blocks (wide,
-high, deep). Use it after a change to the tree's graph or to the limb nodes: look at the silhouette first.
-
-- Writes `<realm>_trees.png` (up to 6 side by side, as big as each other), `_front.png` and `_corner.png` (the first by
-  itself), and it swaying: `_sway.gif` and 8 frames of it in `_sway.png`; into `out/voxel_trees`, or `--out`
-- Logs each one's voxels, vertices, octree and pieces. `--nobuild` for the last build
-- The game does it with `--trees` ([gam/zoxel/trees/dbg](../../gam/zoxel/trees/dbg/view.c)) and quits
 
 ## block_shot: blocks in a world
 

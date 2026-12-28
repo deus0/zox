@@ -322,14 +322,14 @@ its own seed (`realm_song_seed`), which picks the rest from the style: key, mode
 | `music_timing` | notes play on their starts, chords together, looping |
 | `music_plays` | the menu theme on a holder of its own (`spawn_menu_music_on`) steps through its notes, spawning sounds |
 | `sound_costs` | perf, logged: ms a second of each instrument, the slowest frames of songs and jingles, each effect, by function then from the base sounds ([stats](../stats/sounds.md)) |
-| `menu_music` | zoxel's boot gives its game the menu music, playing (gam/zoxel/tst, app) |
+| `menu_music` | zoxel's boot gives its game the menu music, playing (zoxel/src/tst, app) |
 
 - Tests run `--background`, which closes the audio device: they stay silent even when they turn sounds on.
 - To listen to a test, or record what the game plays:
 
 ```bash
 SDL_AUDIO_DRIVER=disk bash bsh/tst.sh resume_no_punch --sounds
-# the mix is written to bin/zoxel_*_dev/sdlaudio.raw (stereo float32, 44100hz)
-bash bsh/tool.sh wav_check --game bin/zoxel_linux_x64_vulkan_sdl_dev/zoxel-dev.bin 60   # a new game, recorded and checked
+# the mix is written to bin/<game>_*_dev/sdlaudio.raw (stereo float32, 44100hz)
+bash bsh/tool.sh wav_check --game bin/<game>_linux_x64_vulkan_sdl_dev/<game>-dev.bin 60   # a new game, recorded and checked
 bash bsh/tool.sh wav_check out/listen/music_compose/song.wav     # clipping, holes, clicks and cut ends of any wav
 ```

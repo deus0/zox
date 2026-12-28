@@ -278,7 +278,7 @@ A crack vox is lit as the terrain lights its block's faces, so it doesn't show b
 
 ## One of a kind up close
 
-A block with a `BlockUniqueGraph` (flowers, debris, vines, bones, trees: gam/zoxel/blocks/ins) is one of a kind up close, a shared shape
+A block with a `BlockUniqueGraph` (flowers, debris, vines, bones, trees: zoxel/src/blocks/ins) is one of a kind up close, a shared shape
 further off ([design](../design/blocks.md#variety), [sys/unique.c](../../src/vodes/vodes3/sys/unique.c)).
 
 - Within `vodes_unique_distance` chunks of the camera a vode gets a model of its own (`UniqueModelLink`, its child), its graph
@@ -318,7 +318,7 @@ further off ([design](../design/blocks.md#variety), [sys/unique.c](../../src/vod
 | `block_rumble_hit` `block_rumble_break` | how a player's gamepad shakes |
 
 Per block kind, on its meta: `BlockHealth` (its health's range), `BlockCrumble` (0 to 255, how much of its crack
-lines fall away: set in gam/zoxel/blocks/ins), `BlockInvinsible`.
+lines fall away: set in zoxel/src/blocks/ins), `BlockInvinsible`.
 
 ## Tests
 

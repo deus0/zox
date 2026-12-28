@@ -14,8 +14,8 @@ render textures (post processing, lids, tint), and compute (gpu meshing). The ba
 ## Building and running
 
 ```bash
-bash bsh/build.sh zoxel --vulkan --release --out zoxel_vulkan        # bin/zoxel_vulkan/zoxel_vulkan.bin
-bash bsh/android/build.sh zoxel --vulkan --debug --logs --install          # android 7 (api 24) up, --xr too (XR_KHR_vulkan_enable2)
+bash bsh/build.sh <game> --vulkan --release --out zoxel_vulkan        # bin/<game>_vulkan/zoxel_vulkan.bin
+bash bsh/android/build.sh <game> --vulkan --debug --logs --install          # android 7 (api 24) up, --xr too (XR_KHR_vulkan_enable2)
 bash bsh/tst.sh <test> --vulkan [--gpu | --visible]                  # tst/bin/tst_vulkan, lavapipe by default
 bash bsh/tools/compare_backends.sh                                         # every material on both backends, real gpu
 ```

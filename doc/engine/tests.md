@@ -1,6 +1,6 @@
 # Tests
 
-Zoxel tests run the real game: a test boots it, waits for the world to be ready, checks it, and exits.
+A test runs the real program: it boots a game or a sample, waits for the world to be ready, checks it, and exits.
 
 ```bash
 bash bsh/tst.sh list                     # every test
@@ -23,7 +23,7 @@ served, while the processor's over 75% busy or under 2GB of memory is free, a bu
 The whole suite and `perf_` tests wait for the others and run alone, so nothing runs beside a measurement. One run at a time in a worktree, its builds share a folder.
 
 - `zox_tst_dir=<dir>`: tst.sh writes logs and test files there instead of `tst/`, and builds to `tst/bin/tst_<dir>/`
-  instead of `bin/zoxel_*_dev/` (`zox_tst_out=<name>` names that build), i.e. to keep two runs in one checkout from
+  instead of `bin/<game>_*_dev/` (`zox_tst_out=<name>` names that build), i.e. to keep two runs in one checkout from
   rebuilding each other's binary.
 
 - Exit code 0 is a pass. A failed run's log is kept: `tst/<name>_failed_*.log`.
@@ -37,7 +37,7 @@ The whole suite and `perf_` tests wait for the others and run alone, so nothing 
   through MinGW when installed. The Linux runner reports when Vulkan headers are missing. It also checks `make run`'s
   build (`--logs --timings`) and that the flecs patches apply, its first step. Run it when one of those changed: the test
   run skips it.
-- `bash bsh/build.sh zoxel --check --vulkan --out lint_local` uses the release defines with optimization
+- `bash bsh/build.sh <game> --check --vulkan --out lint_local` uses the release defines with optimization
   and link-time optimization disabled. It links an executable without staging runtime files.
 - Tests run hidden (`--background`), silent, with software rendering, capped memory and a timeout.
 - tst.sh builds `--debug --logs`. Testing a `--profiler` build with `--nobuild` adds merges (pipeline_syncs fails on it)

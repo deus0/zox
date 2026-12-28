@@ -177,7 +177,7 @@ echo "+ OpenXR Android loader OK"
 # Android project setup
 # ============================================================
 
-staging_path="${root}/and/zoxel"
+staging_path="${1:?the android project, bsh/android/build.sh gives it}"
 
 if [[ ! -d "${staging_path}" ]]; then
     echo ""

@@ -1,85 +1,34 @@
-# ZOXEL
+# ZOX
 
-**A procedural voxel RPG about exploration, discovery, and the strange things beyond the known world.**
+**A game engine for voxel worlds, in C. Everything in it is an entity.**
 
-[![Play on itch.io](https://img.shields.io/badge/Play_on-itch.io-FA5C5C?style=flat-square&logo=itchdotio&logoColor=white)](https://deus0.itch.io/zoxel)
 ![Language: C](https://img.shields.io/badge/Language-C-555555?style=flat-square&logo=c&logoColor=white)
 [![ECS: Flecs](https://img.shields.io/badge/ECS-Flecs-168AAD?style=flat-square)](https://github.com/SanderMertens/flecs)
 ![Platform library: SDL](https://img.shields.io/badge/Platform-SDL-345995?style=flat-square)
-![License: GPL](https://img.shields.io/badge/License-GPL-6A994E?style=flat-square)
+[![License: GPL](https://img.shields.io/badge/License-GPL-6A994E?style=flat-square)](license)
 [![Platforms: Windows, Linux, Android, XR, Web](https://img.shields.io/badge/Platforms-Windows_%7C_Linux_%7C_Android_%7C_XR_%7C_Web-345995?style=flat-square)](#platforms)
 
-[![Build](https://img.shields.io/github/actions/workflow/status/deus0/zoxel/build.yml?branch=master&style=flat-square&label=build&logo=github)](https://github.com/deus0/zoxel/actions/workflows/build.yml)
+[![Build](https://img.shields.io/github/actions/workflow/status/deus0/zox/build.yml?branch=master&style=flat-square&label=build&logo=github)](https://github.com/deus0/zox/actions/workflows/build.yml)
 [![Tests](https://img.shields.io/endpoint?url=https%3A%2F%2Fdeus.codeberg.page%2Ftests%2Fbadge.json&style=flat-square)](https://deus.codeberg.page/tests/)
 [![Tests over 3s](https://img.shields.io/endpoint?url=https%3A%2F%2Fdeus.codeberg.page%2Ftests%2Fslow.json&style=flat-square)](https://deus.codeberg.page/tests/)
 
-[**Play**](#play) · [Platforms](#platforms) · [Explore](#the-world) · [Features](#features) · [Build](#build-from-source) · [Documentation](#documentation) · [Development](#development)
+[**Try it**](#try-it) · [Samples](#samples) · [Make a game](#make-a-game) · [What's in it](#whats-in-it) · [Platforms](#platforms) · [Documentation](#documentation)
 
-![A view from a town wall overlooking the town, flowers, and surrounding wilderness](img/wall.jpg)
+![A town of voxels from its wall, made with zox](img/wall.jpg)
 
-*The world is waiting.*
-
-## The World
-
-Mountains rise from ancient forests. Roads lead to walled towns. Dungeons lie beneath the earth, and strange creatures wander through the night.
-
-You begin with very little. Beyond the horizon lies a procedurally generated world waiting to be explored, altered, and understood.
-
-**The world is not a collection of levels. It is a place.**
-
-### Features
-
-| | |
-| :--- | :--- |
-| 🌍 **Procedural worlds** | Explore mountains, forests, lakes, caves, ruins, and vast wilderness. |
-| 🧱 **Voxel terrain** | Shape the world around you. Gather resources and build something of your own. |
-| 🏘️ **Towns & settlements** | Discover walled towns, homes, roads, and the characters who inhabit them. |
-| ⚔️ **Combat & equipment** | Fight creatures, discover items, and equip your character. |
-| ✨ **Character progression** | Develop skills, improve your stats, and shape your journey. |
-| 📜 **Quests & dialogue** | Meet strange characters, take on quests, and discover what the world has hidden away. |
-| 🎮 **Local co-op** | Explore together with split-screen multiplayer. |
-
-## Play
-
-Download the latest playable builds on itch.io.
-
-[![Download Zoxel](https://img.shields.io/badge/Download_Zoxel-itch.io-FA5C5C?style=for-the-badge&logo=itchdotio&logoColor=white)](https://deus0.itch.io/zoxel)
-
-Zoxel is in active development. The world is still growing.
-
-## Platforms
-
-One engine and one codebase, built for each of these every day. Vulkan is the flagship, OpenGL the fallback for
-older graphics cards.
-
-| Platform | Arch | Graphics | Get it |
-| :--- | :--- | :--- | :--- |
-| 🪟 **Windows** | x64 | Vulkan, OpenGL | [itch.io](https://deus0.itch.io/zoxel) · [nightly](https://codeberg.org/deus/zoxel/releases/tag/nightly) |
-| 🐧 **Linux, SteamOS** | x64, arm64 | Vulkan, OpenGL | [itch.io](https://deus0.itch.io/zoxel) · [nightly](https://codeberg.org/deus/zoxel/releases/tag/nightly) |
-| 🤖 **Android** | arm64 | Vulkan, OpenGL ES | [itch.io](https://deus0.itch.io/zoxel) · [nightly](https://codeberg.org/deus/zoxel/releases/tag/nightly) |
-| 🥽 **Android XR** (OpenXR headsets) | arm64 | Vulkan, OpenGL ES | [itch.io](https://deus0.itch.io/zoxel) · [nightly](https://codeberg.org/deus/zoxel/releases/tag/nightly) |
-| 🌐 **Web** | wasm | WebGL 2 | [play in your browser](https://deus.codeberg.page) |
-
-Every push runs the [tests](https://deus.codeberg.page/tests/) before anything is built: Linux on OpenGL (in
-software) and the web build in Chromium. Windows and Android are built, not yet tested on each push. Nightly builds
-are also on [GitHub](https://github.com/deus0/zoxel/releases/tag/nightly).
-Smaller games made with the same engine are projects of their own: [zeland](https://github.com/deus0/zeland) (smooth terrain), [zixel](https://github.com/deus0/zixel) (2D, side view), [zwarm](https://github.com/deus0/zwarm) (2D, from above) and [zedit](https://github.com/deus0/zedit) (the editor).
-
-## Build from Source
-
-Zoxel is free and open source software, released under the GPL and written in **C**, using the [Flecs](https://github.com/SanderMertens/flecs) Entity Component System and SDL.
+## Try it
 
 ```bash
-git clone https://codeberg.org/deus/zoxel
-cd zoxel
-./bsh/build.sh --release
+git clone https://github.com/deus0/zox
+cd zox
+bash bsh/sample.sh firstperson
 ```
 
-New to the project? Read the [onboarding guide](doc/howto/onboarding.md) for build instructions, module structure, systems, tests, and picking up a development task.
+- Linux needs git, make, gcc, cmake and what `bash bsh/deps.sh` lists (apt's names); on Windows use git bash
+- The first run gets what the engine builds with, [Flecs](https://github.com/SanderMertens/flecs) and SDL
+- It's on [Codeberg](https://codeberg.org/deus/zox) too
 
-The [samples](sam/readme.md) are the shortest way in: small programs, from a first entity to a voxel world.
-
-### Samples
+## Samples
 
 Small programs to learn the engine from, each a single file. Run one with `bash bsh/sample.sh topdown`, see [all of them](sam/readme.md).
 
@@ -93,18 +42,52 @@ Small programs to learn the engine from, each a single file. Run one with `bash 
 | [<img src="img/samples/menu.gif" width="270" alt="menu">](sam/games/menu/_.c) | [<img src="img/samples/humanoid.gif" width="270" alt="humanoid">](sam/parts/humanoid/_.c) | |
 | [menu](sam/games/menu/_.c) | [humanoid](sam/parts/humanoid/_.c) | |
 
+## Make a game
+
+A game is a project of its own, with the engine as its submodule: [how to make one](doc/howto/game.md), from nothing to its builds online.
+Those made with it so far, each open source:
+
+| Game | What it is |
+| :--- | :--- |
+| [zoxel](https://github.com/deus0/zoxel) | a procedural voxel rpg, the biggest |
+| [zeland](https://github.com/deus0/zeland) | a cozy island of smooth hills |
+| [zixel](https://github.com/deus0/zixel) | a 2D land, seen from the side |
+| [zwarm](https://github.com/deus0/zwarm) | a 2D land, seen from above |
+| [zedit](https://github.com/deus0/zedit) | the engine's editor, as an app |
+
+## What's in it
+
+| | |
+| :--- | :--- |
+| 🧱 **Terrain** | voxels in octrees that stream as you walk, smooth low poly land, 2D tilemaps |
+| 🌍 **World generation** | biomes, caves, towns, roads and dungeons, from a seed |
+| 🕺 **Bodies** | bones, joints, clothes and held items, moved by forces |
+| 🧩 **Node graphs** | models, textures, sounds and dialogue made by graphs, edited in the engine's own editor |
+| 🎨 **Rendering** | Vulkan and OpenGL, lights, day and night, particles, post effects |
+| 🖱️ **UI** | windows, menus, lists, inventories, on a screen or in a headset |
+| 🎮 **Play** | keyboard, gamepad, touch and XR input, split screen, saves, networking |
+
+## Platforms
+
+One codebase, built for each of these on every push. Vulkan is the flagship, OpenGL the fallback for older graphics cards.
+
+| Platform | Arch | Graphics |
+| :--- | :--- | :--- |
+| 🪟 **Windows** | x64 | Vulkan, OpenGL |
+| 🐧 **Linux, SteamOS** | x64, arm64 | Vulkan, OpenGL |
+| 🤖 **Android** | arm64 | Vulkan, OpenGL ES |
+| 🥽 **Android XR** (OpenXR headsets) | arm64 | Vulkan, OpenGL ES |
+| 🌐 **Web** | wasm | WebGL 2 |
+
+Every push runs the [tests](https://deus.codeberg.page/tests/) before anything is built: Linux on OpenGL (in software) and the web
+build in Chromium. Windows and Android are built, not yet tested on each push.
+
 ## Documentation
 
-Browse the [docs](doc/_.md) for the engine, game design, and what’s in progress.
+- [Onboarding](doc/howto/onboarding.md): build it, how its modules and systems are laid out, tests, picking up a task
+- [What a game's code holds](doc/howto/game_code.md)
+- [All the docs](doc/_.md)
 
-## Development
+## License
 
-Follow the development of Zoxel, explore the source, and see how the world evolves.
-
-[Codeberg](https://codeberg.org/deus/zoxel) · [Mastodon](https://mastodon.gamedev.place/@deus) · [Twitter / X](https://x.com/deusxyz) · [itch.io](https://deus0.itch.io/zoxel)
-
----
-
-*The world is larger than the horizon.*
-
-**Go find out what is beyond it.**
+Free and open source under the GPL ([license](license)).

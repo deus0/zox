@@ -262,7 +262,7 @@ additional pass did not change the results.
 ## Limbs
 
 `src/models/limbs`: two nodes any graph can use for what branches (a tree, a root, a coral, antlers), as wfc in the
-models scope. A tree is five of them (gam/zoxel/trees/ins/tree.c).
+models scope. A tree is five of them (zoxel/src/trees/ins/tree.c).
 
 - **limbs** grows tapered limbs from its "source", another limbs node's output, or one up from the floor's middle with
   none wired. A pin a value (limbs/com says each). Lengths and radii are its parent limb's times these, so a graph is any

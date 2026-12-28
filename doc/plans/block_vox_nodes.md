@@ -80,7 +80,7 @@ corner).
 
 Bricks, road and flowers: see [blocks.md](blocks.md).
 
-## Ores (gam/zoxel/blocks/ins/ore.c, heights/sys/landfill.c)
+## Ores (zoxel/src/blocks/ins/ore.c, heights/sys/landfill.c)
 
 A realm has 3 to 6 ores from its seed, each `BlockOre` with a rarity tag (core: `Common` to `Legendary`, rolled from the
 seed, common most often), its colour the realm theme's ore pick varied, its stone the theme's stone. Landfill puts them

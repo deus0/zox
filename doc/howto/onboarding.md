@@ -14,12 +14,13 @@ arguments, its setup) and that the run used it, before its code ([story](mistake
 
 ## 1. The Big Picture
 
-- Zoxel is a procedural voxel RPG written in **C (gnu99)**. Use the existing C and shell toolchain. The
+- Zox is a game engine for voxel worlds, written in **C (gnu99)**. Use the existing C and shell toolchain. The
   [header generator](../../bsh/devops/header.c) derives module interfaces from source.
 - It's built on **[Flecs](https://www.flecs.dev)**, an ECS (Entity Component System) library.
 - SDL3 handles windows, input and audio. Desktop builds default to [Vulkan](../engine/vulkan.md).
   Use `--opengl` for OpenGL. The test runner defaults to OpenGL and accepts `--vulkan`.
-- One codebase builds several games. The games live in [gam](../../gam), and `zoxel` is the main one.
+- Each game is a project of its own with the engine as its submodule ([how](game.md)), `zoxel` the biggest. Here the engine is built
+  with a [sample](../../sam/readme.md), the cube when none is named. `<game>` in these pages is a sample's name, or a game's linked in `gam/`.
 
 ### ECS in 60 seconds
 
@@ -49,10 +50,10 @@ Builds fetch what they need themselves, flecs (our fork) and SDL as submodules.
 | `make build` / `make run` | release build / build with logs and timings and run |
 | `make dev` / `make rund` | build debug with logs / build and run debug |
 | `make gdb` | debug build under gdb |
-| `bash bsh/build.sh zoxel --logs` | debug build only, without running (build.sh builds dev by default, `--release` for an optimised one) |
+| `bash bsh/build.sh <game> --logs` | debug build only, without running (build.sh builds dev by default, `--release` for an optimised one) |
 | [Build targets](../../makefile) | [Build guide](build.md) |
 
-Binaries go in `bin/zoxel_<os>_<arch>_..._dev/` (debug) and similar folders for release.
+Binaries go in `bin/<game>_<os>_<arch>_..._dev/` (debug) and similar folders for release.
 `bin`, `inc`, `lib`, `obj` and `ext` aren't in git.
 
 Pass `--logs` to include log output. The ordinary release build omits it.
@@ -65,9 +66,9 @@ The engine builds for these, all from the same code:
 |---|---|---|---|
 | Linux (and SteamOS) | x64, arm | OpenGL, Vulkan | `bash bsh/build.sh` (dev, `--release`, `--opengl`), release zips with `bash bsh/devops/docker.sh --release` |
 | Windows | x64 | OpenGL, Vulkan | `bash bsh/devops/windows.sh` (`--release`) in git bash (installs gcc with winget if it's missing) |
-| Android | arm | OpenGL ES, Vulkan | `bash bsh/android/build.sh zoxel --release --signed` (`--vulkan`), see [Android](android.md) |
-| Android XR (OpenXR) | arm | OpenGL ES, Vulkan | `bash bsh/android/build.sh zoxel --release --signed --xr` |
-| Web (emscripten) | wasm | WebGL 2 | `bash bsh/devops/web.sh zoxel --release` |
+| Android | arm | OpenGL ES, Vulkan | `bash bsh/android/build.sh <game> --release --signed` (`--vulkan`), see [Android](android.md) |
+| Android XR (OpenXR) | arm | OpenGL ES, Vulkan | `bash bsh/android/build.sh <game> --release --signed --xr` |
+| Web (emscripten) | wasm | WebGL 2 | `bash bsh/devops/web.sh <game> --release` |
 
 - Windows headers define macros with common names (`far`, `near`, `min`, `max`): don't use them as identifiers,
   or the Windows build breaks while Linux is fine. Build with `bsh/devops/windows.sh` when you touch shared code.
@@ -99,7 +100,7 @@ src/
     settings/       setting entities, control types and terminal commands
     maths/          vector and matrix operations, rotations, geometry, random distributions and noise
     <module>/       one folder per subsystem: npcs, terrain, chunks, ui, skills, combat...
-gam/                zoxel, the game; those in projects of their own (zedit, zixel, zwarm, zeland) are linked here
+gam/                empty here: a game (zoxel, zedit, zixel, zwarm, zeland) or a sample is linked in it to be built
 sam/                small samples to learn the engine from, by kind (sam/readme.md), and games to play
 bsh/                build, package and test scripts
 doc/                docs index (_.md), engine/, modules/, features/, design/, plans/, and todo/, where every todo goes (no lists in the other docs)
@@ -283,7 +284,7 @@ Tasks are tracked in plain markdown:
 | [bugs.md](../todo/bugs.md) | bugs, failing and flaky tests, play test findings |
 | [refactors.md](../todo/refactors.md) | code to restructure, cleanup and performance work |
 | [ideas.md](../todo/ideas.md#future) | bigger ideas for later |
-| [Design overview](../design/overview.md#goals) / [ideas.md](../todo/ideas.md#new) | bigger features and new modules |
+| [Zoxel's goals](https://github.com/deus0/zoxel/blob/master/doc/overview.md#goals) / [ideas.md](../todo/ideas.md#new) | bigger features and new modules |
 | [done.md](../todo/done.md) | finished work: move items here, marked `-x`, with a line on the cause and fix |
 
 The loop:
@@ -304,7 +305,7 @@ When build flags or a build script changed, run `bash bsh/tst.sh lint_builds`: `
   build errors`). Several people commit here: check `git status` and `git log` first, and only commit your own
   files, by path.
 - **Before a push** (2026-12-27): `bash bsh/tst.sh lint` (reads the source, 7 seconds) and the tests of what changed, no more.
-  A change to flecs or `src/_` goes to a branch at GitHub first (`git push git@github.com:deus0/zoxel.git HEAD:<name>`): CI runs every
+  A change to flecs or `src/_` goes to a branch at GitHub first (`git push git@github.com:deus0/zox.git HEAD:<name>`): CI runs every
   suite there, master gets it green ([why](mistakes.md#a-flecs-patch-pushed-after-a-few-tests-2026-12-27)).
   A function that got another argument or answer: every test that calls it is among what changed (`grep -rln "<function>(" src --include='*.c' | grep /tst/`,
   2026-12-28: a limit on how deep a chunk file goes passed three tests, four beside them failed on master).
@@ -338,9 +339,9 @@ When build flags or a build script changed, run `bash bsh/tst.sh lint_builds`: `
 
   ```bash
   git remote -v
-  # origin  git@github.com:deus0/zoxel.git (fetch)
-  # origin  git@github.com:deus0/zoxel.git (push)
-  # origin  git@codeberg.org:deus/zoxel.git (push)
+  # origin  git@github.com:deus0/zox.git (fetch)
+  # origin  git@github.com:deus0/zox.git (push)
+  # origin  git@codeberg.org:deus/zox.git (push)
   ```
 
   So `git push origin master` sends to both, but `git pull` only sees GitHub. If a push lands on one and is
@@ -348,14 +349,14 @@ When build flags or a build script changed, run `bash bsh/tst.sh lint_builds`: `
 - **When they've drifted**, don't force push. Bring the other one in, then push to both:
 
   ```bash
-  git fetch git@codeberg.org:deus/zoxel.git master   # what Codeberg has (FETCH_HEAD)
+  git fetch git@codeberg.org:deus/zox.git master   # what Codeberg has (FETCH_HEAD)
   git log --oneline HEAD..FETCH_HEAD                  # commits only it has
   git merge FETCH_HEAD                                # or rebase unpushed work onto it
   git fetch origin && git merge origin/master         # and GitHub's, if it has any of its own
   git push origin master                              # now a fast forward on both
   ```
 
-  To check they match: `git ls-remote git@github.com:deus0/zoxel.git master` and the same for Codeberg give the
+  To check they match: `git ls-remote git@github.com:deus0/zox.git master` and the same for Codeberg give the
   same hash.
 
 ## 10. Where Next

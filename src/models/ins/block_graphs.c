@@ -2,7 +2,7 @@
 //  settings its vox's own components (doc/plans/block_vox_nodes.md)
 //  - a block passes its kind's (block_graph_bricks..)
 //  - here the kinds any game uses (terrain, furniture the vodes modules move: doors, chests) and the helpers to build
-//    one (block_graph_node, _tint, _swatch, _box); a game's own blocks are in it (gam/zoxel/blocks/ins,
+//    one (block_graph_node, _tint, _swatch, _box); a game's own blocks are in it (zoxel's src/blocks/ins,
 //    doc/patterns/blocks.md)
 //  - no colour of their own: a swatch is its graph's input, a model's realm picks it (model_run_set)
 entity block_graph_soil = 0;

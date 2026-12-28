@@ -1,5 +1,5 @@
 # Zoxemon
-Catching characters and keeping them as pals ([design goals](overview.md#goals): Zoxballs). What's built:
+Catching characters and keeping them as pals ([design goals](https://github.com/deus0/zoxel/blob/master/doc/overview.md#goals): Zoxballs). What's built:
 [pals.md](../modules/pals.md).
 
 - the throw is the game: it's aimed, it flies, and every stage of the catch is seen and heard before it's known

@@ -1,7 +1,7 @@
 # What's in a game's code
 
-How to start one: [game.md](game.md). A game's folder is built on the engine in `src/`, and found at `gam/<game>`: linked there from its own
-project, or one of the engine's own in [gam](../../gam). `bash bsh/build.sh <game>` passes `-Dzox_game=<game>`, and [main.c](../../src/main.c)
+How to start one: [game.md](game.md). A game's folder is built on the engine in `src/`, and found at `gam/<game>`, linked there from its own
+project. `bash bsh/build.sh <game>` passes `-Dzox_game=<game>`, and [main.c](../../src/main.c)
 includes `gam/<game>/_.c` after every engine module, so a game can use anything in `src/`. Each game builds its own binary,
 `bin/<game>_<os>_<arch>_..`.
 
@@ -15,7 +15,7 @@ The games so far, smallest first, to copy from:
 | [zwarm](https://github.com/deus0/zwarm), in its own project | zixel from above: its own land rule and camera height |
 | [zeland](https://github.com/deus0/zeland), in its own project | a 3D game without voxels (the poly game mode), its own way into play, a test |
 | [zedit](https://github.com/deus0/zedit), in its own project | no main menu: boots straight into the editor's windows |
-| [zoxel](../../gam/zoxel) | the whole rpg: settings, realm content (blocks, items, skills, quests), music |
+| [zoxel](https://github.com/deus0/zoxel), in its own project | the whole rpg: settings, realm content (blocks, items, skills, quests), music |
 
 The engine is still shaped round zoxel: this page says what a new game has to work round today. Update it as the
 engine improves (doc/plans/editor.md "Refactored games", doc/plans/poly_terrains.md).
@@ -63,7 +63,7 @@ void import_zoxgame(ecs* world) {
 ```
 
 Other settings a game may set are globals of the engine's modules (`set/` folders, doc/modules/settings.md): zoxel's
-`initialize_zoxel_settings` (gam/zoxel/set) is the long example: ui colours, the camera mode, movement speeds.
+`initialize_zoxel_settings` (zoxel/src/set) is the long example: ui colours, the camera mode, movement speeds.
 
 ## 3. Game modes
 
@@ -109,13 +109,13 @@ void zox_events_<game>(ecs* world) {
 
 - How it boots is the one it registers: `game_menu_at_boot_event` opens the start menu, `game_play_at_boot_event` goes
   straight into a new realm, as the samples do. With neither there is no main menu (zedit spawns its editor windows instead).
-- Play goes: main menu, the realm generates (`realm_generate_start`, a step a work tag: gam/zoxel/<module>/sys/_.c), the terrain spawns (by mode), players load, then
+- Play goes: main menu, the realm generates (`realm_generate_start`, a step a work tag: zoxel/src/<module>/sys/_.c), the terrain spawns (by mode), players load, then
   `zox_player_state_play_trigger`, `zox_player_state_play_begin` (the game's ui spawns) and playing.
 - The ui played with is the game's choice (2026-12-23): an observer on the player's state calls the pieces it wants, each
-  spawning as play begins and going as it pauses (`player_ui_zoxel`, gam/zoxel/eve). A game that calls none has none.
+  spawning as play begins and going as it pauses (`player_ui_zoxel`, zoxel/src/eve). A game that calls none has none.
 - The camera is the game's too: `set_player_camera_mode(world, player, mode)` puts a player's in a mode on its
   character. It opens in the game's `zox_game_camera_mode` as a character first plays, and zoxel changes it by an action of its
-  own (gam/zoxel/eve/camera.c). A game that sets no mode gets first person, attached as its character spawns.
+  own (zoxel/src/eve/camera.c). A game that sets no mode gets first person, attached as its character spawns.
 
 ```c
 static void player_ui_<game>(iter* it) {
@@ -155,6 +155,6 @@ wants `gam/<game>/android/res` icons (bsh/android/icons.sh).
 
 - A 3D game without voxels has no character yet: character3 still needs the voxel terrain (poly terrains plan,
   step "poly terrain physics").
-- Realm generation runs for every game: zoxel's realm content (blocks, items) is game code in gam/zoxel/<module>/sys, a new
+- Realm generation runs for every game: zoxel's realm content (blocks, items) is game code in zoxel/src/<module>/sys, a new
   game's realm starts without it.
 - Settings are globals: a game sets them in `import_zoxgame`, not per realm.

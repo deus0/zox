@@ -33,7 +33,7 @@ APP_ID="org.zox.${game}"
 shortcut_install_dir="/usr/share/applications"
 desktop_file="${game}.bin.desktop"
 shortcut_path="pkg/${desktop_file}"
-url_path="https://codeberg.org/deus/zoxel"
+url_path="https://codeberg.org/deus/${game}"
 staging_dir="pkg"
 
 echo "Installing [${game}] to [${install_game_path}]"

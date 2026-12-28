@@ -83,7 +83,7 @@ Start with [an isolated build and suite](../patterns/modules.md#check-the-bounda
 its own component IDs. Other modules see them through generated declarations. Dependency files track
 included source and header changes. See [object compilation](../../bsh/devops/objects.sh).
 
-Run `bash bsh/build.sh zoxel --opengl --logs --check-modules` to compile each module entry point independently with the
+Run `bash bsh/build.sh <game> --opengl --logs --check-modules` to compile each module entry point independently with the
 selected target flags (the units the build writes). Each failure reports its first
 compiler error and the command exits unsuccessfully if any module fails. Linking and incremental rebuild behavior
 are separate checks.
@@ -95,7 +95,7 @@ A game (`gam/<game>`) is a module on top: its header `gam/<game>/_.h` is generat
 module's header, then its `_.c`) compiles in the target's folder; `main.c` includes its header (`zox_nexus_game`). A game
 uses the engine, the engine never uses a game.
 
-A game's own folder is a sub module when its `_.c` has an import (`gam/zoxel/blocks/_.c`, `import_zoxel_blocks`, named for
+A game's own folder is a sub module when its `_.c` has an import (`gam/<game>/blocks/_.c`, `import_zoxel_blocks`, named for
 the game first: the engine has a `blocks`). Without one it's just a folder its game includes, all a small game needs. Each has:
 - its own generated header, and its own unit (`game_blocks.c`) that sees the engine's headers and those of the sub modules
   before it, so one changed builds alone

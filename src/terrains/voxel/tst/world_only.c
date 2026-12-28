@@ -125,7 +125,7 @@ static entity zox_tst_world_spawn(ecs* world) {
     zox_tst_world_model(world, biome, zox_id(BlockLamp), block_graph_lamp, (int3) { 1, 3, 1 }, 2,
         (color) { 70, 65, 60, 255 });
     zox_tst_world_gravity(world, biome);
-    // a door's filler, as the game's (gam/zoxel/blocks/ins/door.c): light passes and it's walked through while its
+    // a door's filler, as the game's (zoxel's src/blocks/ins/door.c): light passes and it's walked through while its
     //  door's open (block_filler_voxel picks it for a door); without it a door's top was the solid filler, open or shut
     const entity door_filler = zox_tst_world_block(world, biome, zox_id(BlockFiller), zox_block_material_solid, color_white);
     zox_setv(door_filler, BlockModel, zox_block_vox);
@@ -146,7 +146,7 @@ static entity zox_tst_world_spawn(ecs* world) {
     zox_add(table, BlockFacing);
     zox_add(table_lamp, BlockFacing);
     zox_add(window, BlockFacing);
-    // a sign and the one hung on a side, as the game's (gam/zoxel/blocks/ins/sign.c), a table's model for theirs
+    // a sign and the one hung on a side, as the game's (zoxel's src/blocks/ins/sign.c), a table's model for theirs
     entity signs[2];
     for (byte i = 0; i < 2; i++) {
         signs[i] = zox_tst_world_model(world, biome, i ? zox_id(BlockSignMounted) : zox_id(BlockSign), block_graph_table,
@@ -156,7 +156,7 @@ static entity zox_tst_world_spawn(ecs* world) {
     }
     zox_add(signs[1], BlockMounted);
     zox_link(world, signs[0], BlockSideLink, signs[1]);
-    // a torch and the one leant from a side, as the game's (gam/zoxel/blocks/ins/torch.c), a table's model for theirs
+    // a torch and the one leant from a side, as the game's (zoxel's src/blocks/ins/torch.c), a table's model for theirs
     entity torches[2];
     for (byte i = 0; i < 2; i++) {
         torches[i] = zox_tst_world_model(world, biome, i ? zox_id(BlockTorchMounted) : zox_id(BlockTorch), block_graph_table,
@@ -169,7 +169,7 @@ static entity zox_tst_world_spawn(ecs* world) {
     }
     zox_add(torches[1], BlockMounted);
     zox_link(world, torches[0], BlockSideLink, torches[1]);
-    // tall grass and a road, a biome's own in the game (gam/zoxel/blocks/sys/families.c)
+    // tall grass and a road, a biome's own in the game (zoxel's src/blocks/sys/families.c)
     const entity grass = zox_tst_world_model(world, biome, zox_id(BlockGrass), block_graph_flowers, int3_single(1), 0, color_green);
     zox_setv(grass, BlockCollider, zox_block_air);
     zox_tst_world_block(world, biome, zox_id(BlockRoad), zox_block_material_solid, (color) { 130, 125, 115, 255 });

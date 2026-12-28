@@ -94,7 +94,7 @@ layer, only while the eyes close):
   the RenderEyes block; xr_render_both's per eye loop gone
 - (d) its log: multiview passes counts the post pass too
 
-**Capturing on the headset**: the xr test build installed (`bash bsh/android/build.sh zoxel --debug --tests --xr
+**Capturing on the headset**: the xr test build installed (`bash bsh/android/build.sh <game> --debug --tests --xr
 --install`, `--vulkan` for vulkan), the headset muted and its battery checked, then `bash bsh/vr/quest.sh multiview
 0` (post off) or `1` (on): shots in tst/vr/, the app's log in tst/vr/multiview.log, the RMSE of each pose printed;
 it ends asleep. Remove files/control after a crash (`adb shell run-as org.zoxel.xr.debug rm -f files/control`): a

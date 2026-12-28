@@ -5,13 +5,13 @@ the test name. Open the owner's `_.c` to see which files it includes and which r
 
 ```sh
 rg -n 'zox_tag\(CharacterLink\)|zoxd_nf_link\(CharacterLink\)' src
-rg -n 'in_town_system|TownLeft' src/towns gam/zoxel
+rg -n 'in_town_system|TownLeft' src/towns gam
 ```
 
 Characters owns `CharacterLink` because many features can point at a character. Towns detects a departure.
 The game decides what music to play. A lower module can publish an event without depending on its consumers.
 See [Characters](../../src/characters/com/_.c), [Towns](../../src/towns/sys/in_town.c) and
-[game reactions](../../gam/zoxel/eve/_.c).
+[game reactions](https://github.com/deus0/zoxel/blob/master/src/eve/_.c).
 
 ## Add a module
 

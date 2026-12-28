@@ -21,8 +21,8 @@ blocks on top, water up to the sea or a lake. It uses tunks, biomes, continents,
 ## Functions others use
 | Name | Who uses it |
 |---|---|
-| `terrain_heights_begin` | starts a terrain's height query: caves, dungeons, mountains, towns (sys and dbg), vegetation, gam/zoxel tests |
-| `terrain_height_at` | a column's height: towns (homes, astar, highways, tests), caves, dungeons, mountains, gam/zoxel tests |
+| `terrain_heights_begin` | starts a terrain's height query: caves, dungeons, mountains, towns (sys and dbg), vegetation, zoxel tests |
+| `terrain_height_at` | a column's height: towns (homes, astar, highways, tests), caves, dungeons, mountains, zoxel tests |
 | `terrain_water_level_at` | a column's water level: towns (astar, highways, dbg, tests), dungeons |
 | `terrain_rect_ground_low` | the lowest ground over a rect: caves (fun/plan.c), dungeons |
 | `terrain_rect_dry` | whether a rect is dry: caves, towns spawn |

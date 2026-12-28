@@ -1,4 +1,4 @@
-# the long whole game tests, too slow for a push: once a night on master when it has a commit of the last day (2026-12-27)
+# the long tests of a whole game, zoxel with the engine's newest, too slow for a push: once a night on master when it has a commit of the last day (2026-12-27)
 #  - saves, two players, a game left and ended (bsh/tests/game_flows.sh)
 #   by hand: gh workflow run nightly_checks
 name: nightly_checks
@@ -35,6 +35,12 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v7
+      # zoxel, the biggest game of the engine, at its newest
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/zoxel
+          path: game
+      - run: ln -s ../game/src gam/zoxel
       - name: packages
         env:
           DEBIAN_FRONTEND: noninteractive
@@ -46,6 +52,7 @@ jobs:
       - name: whole game flows
         env:
           SDL_AUDIODRIVER: dummy
+          zox_game_name: zoxel
           zox_tst_timeout: 750
         run: bash bsh/tests/game_flows.sh
       - if: failure()

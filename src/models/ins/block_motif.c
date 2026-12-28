@@ -1,5 +1,5 @@
 // A solid block on a motif (gen/motifs.c): its graph a motif node of its own, so its shape shows and is edited as any
-//  model's. What a kind of block looks like is its game's data (BlockMotifs: gam/zoxel/blocks/fun/motifs.c)
+//  model's. What a kind of block looks like is its game's data (BlockMotifs: zoxel's src/blocks/fun/motifs.c)
 typedef struct {
     byte motifs[motif_end], count;  // the motifs it comes in
     byte gap, dark, contrast, grain, hard;  // as BlockMotif's

@@ -1,6 +1,6 @@
 # Vulkan
 
-A Vulkan build of the game beside the OpenGL one: `bash bsh/build.sh zoxel --vulkan`. The renderer stays as it is;
+A Vulkan build of the game beside the OpenGL one: `bash bsh/build.sh <game> --vulkan`. The renderer stays as it is;
 the backend under it changes. Code: [src/graphics/vulkan](../../src/graphics/vulkan/_.c), the window's side in
 [src/apps/sdl/fun/vulkan.c](../../src/apps/sdl/fun/vulkan.c).
 
@@ -103,7 +103,7 @@ the backend under it changes. Code: [src/graphics/vulkan](../../src/graphics/vul
 
 ## Android
 
-`bash bsh/android/build.sh zoxel --vulkan --debug` (an `_vulkan` apk): links the ndk's vulkan loader and builds the ndk's
+`bash bsh/android/build.sh <game> --vulkan --debug` (an `_vulkan` apk): links the ndk's vulkan loader and builds the ndk's
 shaderc sources static (the first build ~8 minutes), android 7 (api 24) up.
 
 `--xr --vulkan` (an `_xr_vulkan` apk, src/xr/openxr/vulkan.c): OpenXR's XR_KHR_vulkan_enable2 makes the backend's
@@ -114,13 +114,13 @@ submitted before its image is released. Untested in a headset yet.
 ## Running
 
 ```bash
-bash bsh/build.sh zoxel --vulkan --debug --logs --out zoxel_vulkan   # bin/zoxel_vulkan/zoxel_vulkan.bin
+bash bsh/build.sh <game> --vulkan --debug --logs --out zoxel_vulkan   # bin/<game>_vulkan/zoxel_vulkan.bin
 bash bsh/tst.sh vulkan_clear --vulkan                                # lavapipe, offscreen
 bash bsh/tst.sh vulkan_clear --vulkan --visible                      # the real gpu, a swapchain
 zox_tst_seed=666 bash bsh/tst.sh perf_idle --gpu --release --novsync --nopost [--vulkan]   # frames a second
 ```
 
-- Build vulkan with `--out`, or into `bin/zoxel_*_vulkan_*`: tst.sh only takes `bin/zoxel_*_opengl_*_dev` as the
+- Build vulkan with `--out`, or into `bin/<game>_*_vulkan_*`: tst.sh only takes `bin/<game>_*_opengl_*_dev` as the
   test binary, its vulkan runs use `tst/bin/tst_vulkan`.
 - `bash bsh/tst.sh lint_builds` builds vulkan too (where the headers are): a gl call outside `src/graphics/opengl`
   doesn't link there.

@@ -11,7 +11,7 @@
 ## Modules
 
 `networking` is a base module: transport and rooms, no game code. A game's net code is a `net/` sub module of the
-module that owns it, built on `networking`, each self contained: `bash bsh/build.sh zoxel --nonet` builds without
+module that owns it, built on `networking`, each self contained: `bash bsh/build.sh <game> --nonet` builds without
 them (`zox_disable_net`).
 
 | Module | Holds |

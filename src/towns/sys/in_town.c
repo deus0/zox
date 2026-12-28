@@ -1,5 +1,5 @@
 // a player's character inside a town's walls gets InTown and TownLink (its town), both removed when it walks out,
-//  with the TownLeft event: observers greet it (a toast) and play the town's music (huds, gam/zoxel); deleted, it
+//  with the TownLeft event: observers greet it (a toast) and play the town's music (huds, zoxel); deleted, it
 //  didn't leave, no TownLeft
 //  - later every character, i.e. town buffs
 void in_town_system(iter* it) {

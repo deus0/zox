@@ -58,7 +58,7 @@ what it lacks.
 | ui | 61 | 13 | 48 | 111.5 | done | opted in (verified_modules): 58 in ui's own build (14 headless, 44 app), 0.6-2.4s each (ui_scale 3s, its pops' time cap); the ui fixture's devices were disabled (a bare player, no device_switch_system): every pointer test hit nothing, 15 of them, now enabled; its player gets a keyboard, touchscreen, tooltip and (zox_tst_ui_screen_setup) a game camera to a render texture as a game's; zox_tst_ui_set_app gives an app test with no setup the fixture. Full app (zox_tst_set_full): hdr_target/bloom/viewport_bloom (clamped targets in ui's build), lit_mesh (sun above ui), post_processing toggles (direct draw blank). canvas_fade headless; text_order, ui_scale on the menus, not a game. Antitheses below; suite 58/58 |
 | weathers | 0 | 0 | 0 | 0.0 | done | sky_blend moved down from controllers (app, world setup, shaders, wall-clock 2.5s tween, 3.18s) to a bare skybox and fog camera, headless, 0.61s: exact quarter blend, clamp, tween wiring and restart, its end by moving the tween's start back (tween timing is animations'). Antitheses: no fog, no clamp, restart stacking a tween: each fails |
 | lights | 27 | 18 | 9 | 36.0 | done | opted in (verified_modules): 13 app tests boot the renderer fixture in lights' own build, ~0.6s each (block_sides, chunk_uvs, glow_view, water_light 6.8-7.9s in CI); gpu_compute_minimal, gpu_mesh_minimal, gpu_liquid_minimal passed with 0 checks headless (no gpu), now app and wait on a compute context (gpu_lod_borders, gpu_lod_depths ran half their checks: 5 to 11, 3 to 12); glow_view was vacuous (the fixture's glow stone had no BlockGlow, a white tile: its pixel checks passed on white), now a glow stone beside a plain block, drawn brighter; shared views helpers (zox_tst_views_setup/app_ready/only); gpu_light_stress a 6s measurement, kept; suite 26/26 |
-| models | 16 | 10 | 6 | 64.4 | done | opted in (verified_modules): model_views, instance_views, slime_view, gpu_mesh_views, vox_import boot the renderer fixture in models' own build (lights' views helpers); model_views and instance_views look at a model of their own (a two coloured ball), not a generated realm (11.6s and 9.7s in CI to ~0.7s; a realm's model still with zox_tst_model or zox_tst_seed, bsh/tools/model.sh); model_shapes checks zoxel's generated content (body parts, cookie): moved to gam/zoxel/characters/tst/models, its 30 frames for the rest of the models left; gpu_mesh_views a 6s measurement, kept; suite 15/15 |
+| models | 16 | 10 | 6 | 64.4 | done | opted in (verified_modules): model_views, instance_views, slime_view, gpu_mesh_views, vox_import boot the renderer fixture in models' own build (lights' views helpers); model_views and instance_views look at a model of their own (a two coloured ball), not a generated realm (11.6s and 9.7s in CI to ~0.7s; a realm's model still with zox_tst_model or zox_tst_seed, bsh/tools/model.sh); model_shapes checks zoxel's generated content (body parts, cookie): moved to zoxel/src/characters/tst/models, its 30 frames for the rest of the models left; gpu_mesh_views a 6s measurement, kept; suite 15/15 |
 | physics | 23 | 23 | 0 | 17.1 | done | physics_long_frame headless, cap check made real; antithesis recorded below; suite 23/23 |
 | plots | 0 | 0 | 0 | 0.0 | done | new plot_lines (headless, bare samples, plot and lines, 2 frames, 0.6s): samples shift, limits (lowest, twice the highest), line heights. Found and fixed: plot_limit_system's else-if never raised the max for a sample that lowered the min (falling samples: max -199998); the profiler's frame samples started as malloc garbage (the editor's graph read it). Antitheses: push at the front, heights not from min: each fails |
 | regions | 3 | 3 | 0 | 23.5 | done | 3 headless, already minimal (explicit seeds, a bare parent, no world): region_zones' 22s in the stats was its old full-app host (no setup autostarts a game), 0.63s in its own build; suite 3/3 |
@@ -71,14 +71,14 @@ what it lacks.
 | dialogues | 2 | 1 | 1 | 1.6 | done | dialogue_resize could not fail (antithesis: no rewrap on resize passed): the fixture window shows two lines, its line's long words cut the same at any width, and it was wrapped before the window laid out (5 columns). Now short words, wrapped to the laid out window first, checked equal to the line wrapped to its new box (120 frame cap). That found the bug it was for, in the full game: dialogue_ui_layout_event set the text's LayoutSize, deferred in an observer, then wrapped to the old one: fixed, dialogue_text_wrap takes the box (text_columns_in, text_rows_in). Antithesis: no rewrap fails "the line isn't wrapped to its [5] column box". Its 4 frame wait is the window laid out. voice_sounds pure; suite 2/2, full app passes |
 | sky | 4 | 2 | 2 | 37.5 | done | new cloud_field (app: its clouds need the cloud shader's material; bare listener, terrain, realm, no level, 0.6s): count, height, around the listener, same seed same clouds, drift along the wind each frame (its deltas capped, so direction and a frame's most), wrapping. Antitheses: wind on x only, no wrap, unseeded: each fails. sky_clouds a dev tool now (the picture over a real level), cloud_field sees the clouds looking up, sky_day (1.05s). day_night, cloud_cleanup headless |
 | terrains | 82 | 35 | 47 | 300.0 | done | opted in (verified_modules): 24 app tests in terrains' own build on the renderer fixture (zox_tst_renderer_set_app: its default setup in a module build), ~0.6-1.2s each (water_flow 7s, its flow steps by the clock; CI full app: place_mesh 16.7s, sealed_dark 16.8s, water_block 15.7s), the same check counts as the full app; the gpu meshing and smoke tests were registered only outside the module build, now in it; poly_views on the ui fixture's screen camera; tilemap on the air chunk fixture (a whole game before, 11.6s in CI, 0.6s, its probe system gone); two_streamers and coop_streamers step their streamers a chunk at a time, each step streamed, not 6s of wall clock motion (2.4s and 2.5s local). Full app (zox_tst_set_full): tables_stream stalls in its module build because nothing generates its streamed land (heights, above terrains: 27 chunks generating), as two_streamers, coop_streamers, stream_unload, lod_flyby, lighting_disabled, perf_terrain; glow_views, lamp_views (the menu camera's post pass; the ui fixture's screen camera drew no chunks; the lamp model is vodes'); terrain_render (the level). Antitheses below; suite 59/59; lod_border_light (2026-12-12, headless on the chunk3 parent, 0.5s): a wall beside a chunk a depth coarser, that air lit by hand (dark under its middle), the wall's faces against the air in front as the tst helpers read it: game test town_light's "faces round homes brighter than the light in front of them" was zox_tst_light_at reading a coarse chunk at its own depth with a full detail position (another cell), the meshes were right; 256 of 256 faces over before the helper fix |
-| characters | 12 | 7 | 5 | 192.8 | done | arm_reach (21.6s in CI), arms_in_step (40.3s) and guard_steady (19.5s local) have headless twins in bones on the arm skeleton (skeleton_reach, skeleton_arms_step, skeleton_guard_steady), ms each; the game copies stay in gam/zoxel/characters/tst/characters for now (a fixed dt where time matters: guard_steady at 10fps, where the old judder shows); footsteps walks till its 2 footsteps (3.9s to 1.6s), swim waits on its top and on the shore (10.9s to 4.6s); antitheses below. Still app: guard_pitch (its checks need the generated body's proportions), head_camera, skeleton_render (visual); feet_planted, realm_pause game tests; suite 7/7 |
+| characters | 12 | 7 | 5 | 192.8 | done | arm_reach (21.6s in CI), arms_in_step (40.3s) and guard_steady (19.5s local) have headless twins in bones on the arm skeleton (skeleton_reach, skeleton_arms_step, skeleton_guard_steady), ms each; the game copies stay in zoxel/src/characters/tst/characters for now (a fixed dt where time matters: guard_steady at 10fps, where the old judder shows); footsteps walks till its 2 footsteps (3.9s to 1.6s), swim waits on its top and on the shore (10.9s to 4.6s); antitheses below. Still app: guard_pitch (its checks need the generated body's proportions), head_camera, skeleton_render (visual); feet_planted, realm_pause game tests; suite 7/7 |
 | heights | 2 | 2 | 0 | 0.5 | done | landfill_refine, landfill_priority already minimal: one real realm, tunk and chunk, no world generation (zox_tst_world_setup only turns players off), 0.5s |
 | combat | 0 | 0 | 0 | 0.0 | done | new combat_states, death_cleanup (headless, bare entities, timestamps set back not waited, 0.62s each): battle and back to peace frame by frame, the dead deleted after 2s with their camera kept. Antitheses: never leaving battle, camera not unparented, cleanup at once: each fails |
 | markers | 0 | 0 | 0 | 0.0 | done | one spawn wrapper (spawn_marker, a label3): covered by npcs' quest_marker |
 | vegetation | 4 | 3 | 1 | 35.1 | done | vegetation_chunks 32.03s (a generated world near the player, moving it to find a tree, the seed fixed) to 0.63s headless: one real realm, biome blocks, terrain, hand set tunk maps and 2 stacked chunks run through the real vegetation_chunk3_system: a crossing tree's wood and leaves, weeds, flowers, dirt and low ground, both chunks on to towns. Antitheses: upper chunk skipped, no soil, soil under trees: each fails. Its world generation is covered by terrains' own tests. trees, cover, across already pure |
 | mountains | 1 | 1 | 0 | 0.5 | done | mountain_vegetation already minimal: headless, ready at once, 0.5s |
 | projectiles | 0 | 0 | 0 | 0.0 | done | spawn_projectile only (its flight and hits are skills'): covered by skills' plague and npcs' npc_attacks |
-| towns | 19 | 7 | 12 | 184.4 | done | town_maps (44.9s in CI), town_maps_empty (43.9s), town_homes (37.5s) have headless twins on the town fixture (town_fixture_maps, town_fixture_empty, town_fixture_homes) (a world of its own, hand made regions and tunks, the real towns, homes, roads and map systems; no player), 0.03-0.08s each; block_table (39.4s) has a twin in chunks, block_table_save, on a bare realm, also remapping a saved chunk; the game copies stay in gam/zoxel/world/tst/towns for now; antitheses below. Still app: sea_level (a generated coast), aesthetic_town/particles (captures); its game tests unchanged, home_glow still flaky; suite 7/7 |
+| towns | 19 | 7 | 12 | 184.4 | done | town_maps (44.9s in CI), town_maps_empty (43.9s), town_homes (37.5s) have headless twins on the town fixture (town_fixture_maps, town_fixture_empty, town_fixture_homes) (a world of its own, hand made regions and tunks, the real towns, homes, roads and map systems; no player), 0.03-0.08s each; block_table (39.4s) has a twin in chunks, block_table_save, on a bare realm, also remapping a saved chunk; the game copies stay in zoxel/src/world/tst/towns for now; antitheses below. Still app: sea_level (a generated coast), aesthetic_town/particles (captures); its game tests unchanged, home_glow still flaky; suite 7/7 |
 | huds | 41 | 2 | 39 | 416.9 | done | opted in (verified_modules): 24 app tests in huds' own build on a huds fixture (huds/tst/fixture.c, zox_tst_huds_set_app: the renderer fixture's app, a game, its devices, players and screen, the start menu on the game's boot state, as a game boots), 0.6-6s each alone; crosshair_scale headless (its tweens run by hand). Full app: exit_game, split_screen (zox_tst_set_full: a game played, a level); menu_flow, end_game_cleanup, split_screen_game game tools. Mouse holds (4 frames a press or release) now wait on the input taken in (zox_tst_mouse_taken, ui/tst/helpers.c: pointer at the point, button settled this frame and the last), wheel notches on the wheel back to none (zox_tst_mouse_notch), the start menu clicked once it's up (zox_tst_mouse_click_start); ui_leaks' 5 frames a step, realm_name_input's 35, tooltips' rests, tooltip_blink's 10, navigator_grid's frame script (f == 20..90), load_games' 5: their states. Antitheses below; suite 26/26. Left: split_screen's settle and pad frames, exit_game's 30 (its point), game_log's caps |
 | editor | 18 | 0 | 18 | 45.8 | done | opted in: 17 in editor's own build on the ui fixture (0.6-1.2s each, editor ~3s; 24.7s for the 17), editor_realm full app (a game's realm); 7 tests had no setup (booted a whole game in the full app), all on the menus now; editor: 10 frames before every stage dropped, the main menu no longer needed (the fixture's canvas); title_icon's 20 frame floor is its title settled. Antitheses below; suite 17/17 |
 | maps | 1 | 1 | 0 | 0.6 | done | map_pixel already minimal: headless, hand filled tunk colours, condition waits only, 0.6s; new map_markers (headless, bare map, view and 4 markers, 0.63s): east, north as flipped, off the map on its edge (level and diagonal), facing. Antitheses: flip ignored, no edge, block scale ignored: each fails. New menu_map (game test big_map's checks, 2026-12-19, below). |
@@ -87,8 +87,8 @@ what it lacks.
 | skills | 2 | 2 | 0 | 46.1 | done | punch_wind_up headless on the arm skeleton (45s -> 3.4s); antithesis recorded below; suite 2/2. Open: swings on wall clock |
 | crafting | 0 | 0 | 0 | 0.0 | done | a prefab and spawn_player_menu_crafting, which nothing calls (dead, to remove or wire up) |
 | parts | 13 | 3 | 10 | 156.2 | done | parts (2026-12-12): its probe collected every BodyPart item it saw, characters' copies too, so it checked however many had spawned (87, 172 or 257 checks; a stall at [0/0] under load): now the realm's own body part items once it has generated (12, 62 checks every run), the probe system gone; antithesis: models not processed fails "has no voxels", "has no pixels"; 12/12 under 6-way load. parts_tabs (menus, conditions, 1.8s); parts_tabs (menus, conditions, 1.8s); its 8 game tests are body views and poses (visual tools, out of the suite); 3 headless pure; suite 3/3 |
-| vodes | 29 | 3 | 26 | 211.2 | done | own tests on fixtures already (air chunk, menus), suite passes; its player tests are gam/zoxel/tst's (left there for now), ~2.4s faster each by the spawn settle. door_rays on the air chunk (2026-12-12: 1.3s, no player or streaming; antithesis: a filler's offset ignored fails "[6] rays at the door found its neighbour"); doors still a ready idea in Records. Left: block_break (wall clock phases), block_activate |
-| actions | 11 | 3 | 8 | 166.0 | done | own tests headless, suite passes; its player tests are gam/zoxel/tst's (left there for now): held_item, held_block in the void (9s) a ready idea; castbar, eat_swing, mirror_hat, place_hit need a body with items and an actionbar below controllers |
+| vodes | 29 | 3 | 26 | 211.2 | done | own tests on fixtures already (air chunk, menus), suite passes; its player tests are zoxel/src/tst's (left there for now), ~2.4s faster each by the spawn settle. door_rays on the air chunk (2026-12-12: 1.3s, no player or streaming; antithesis: a filler's offset ignored fails "[6] rays at the door found its neighbour"); doors still a ready idea in Records. Left: block_break (wall clock phases), block_activate |
+| actions | 11 | 3 | 8 | 166.0 | done | own tests headless, suite passes; its player tests are zoxel/src/tst's (left there for now): held_item, held_block in the void (9s) a ready idea; castbar, eat_swing, mirror_hat, place_hit need a body with items and an actionbar below controllers |
 | dungeons | 0 | 0 | 0 | 0.0 | done | new dungeons_spawn (headless, bare regions, 2 frames, 0.62s; full build too): count within its seed's, no overlaps, same layout shifted with the region, avoids a placed town, finished regions untouched. Antitheses: ignoring placed zones, seeding by place, no state gate: each fails. dungeon_block_system (walls, needs chunks and zox_rand) untested: nothing spawns DungeonWallType entities. Game dungeon_view already a tool (its checks are here). |
 | ai | 0 | 0 | 0 | 0.0 | done | new npc_behaviours (headless, 6 bare npcs and an attacker, 3 frames, 0.61s; full build twice): battle to attack or flee (hurt, coward), peace back to default (follow kept), speeds, first swing after observing, idle still, flee 4 away level from its attacker. Antitheses: hurt ignored, fleeing towards, peace keeps attacking: each fails. Sight, aggro, attack and movement need bodies and are npcs' (monster_sight, npc_attacks) |
 | pickups | 2 | 2 | 0 | 32.6 | done | pickup_pop headless (32s -> ms), listener checks moved to huds split_screen; antithesis below; suite 2/2. Game test dropped_vox_item moved here (2026-12-19, below). |
@@ -244,8 +244,8 @@ Per module: times before and after, what moved, what still needs the App and why
   they check (each viewport draws it, no clear wipes another) doesn't need the realm. Looking at a realm's model stays a
   tool: zox_tst_model (bsh/tools/model.sh) or zox_tst_seed set generates the realm in the full app as before
 - slime_view waited on local_game before spawning its model, needed nothing of it
-- model_shapes checks zoxel's realm content (gam/zoxel/<module>/sys body_parts.c, food.c: head, chest, cookie): moved to
-  gam/zoxel/characters/tst/models/model_shapes.c (a game test there, app), its helpers stay in models/tst/shapes.c (parts' body_views and
+- model_shapes checks zoxel's realm content (zoxel/src/<module>/sys body_parts.c, food.c: head, chest, cookie): moved to
+  zoxel/src/characters/tst/models/model_shapes.c (a game test there, app), its helpers stay in models/tst/shapes.c (parts' body_views and
   outline_views use zox_tst_shapes_find). Its 30 frames after the needed models are for the rest: left
 - antitheses: a viewport's clear not scissored (opengl zox_gpu_clear_rect clears the screen): model_views fails "view
   [+z] didn't draw the model, [0.00%] of its middle changed" (+z, +x, -z: each wiped by the next); a vox's .txt depth
@@ -259,7 +259,7 @@ Per module: times before and after, what moved, what still needs the App and why
 - headless suite 35/35 before and after, each ~0.6s (stream_seams, stream_seams_atomic ~2.5s)
 - glow_relight: was the test level and its player, a sealed room searched for in the generated ground near it (local,
   same load: 24.2s); now an all air chunk (air_chunk.c): a stone box built under the sky, the tunnel and glow stone dug
-  in, the same 6 checks, 2.9s. It stays in gam/zoxel/world/tst/terrains (where master moved it for its player), its setup
+  in, the same 6 checks, 2.9s. It stays in zoxel/src/world/tst/terrains (where master moved it for its player), its setup
   the menus not the level: it needs no player or game now, to move down to terrains with the gam tests' later pass.
   Its old room search near the player (zox_tst_room_find, zox_tst_room_chunk) is kept there, unused
 - water_splash: its pool built was a fixed second, then no ChunkUpdate; now the pool's voxels all in the chunk and its
@@ -340,9 +340,9 @@ Per module: times before and after, what moved, what still needs the App and why
 
 ### musics
 
-- music_plays: needed zoxel's game (local_game's MenuMusicLink, spawned in gam/zoxel). The menu music spawn moved to
+- music_plays: needed zoxel's game (local_game's MenuMusicLink, spawned in zoxel). The menu music spawn moved to
   musics (`spawn_menu_music_on`, on a holder); the test spawns it on its own holder, headless, 33ms, the same 3 checks.
-  The game's boot wiring keeps a test of its own: `menu_music` (gam/zoxel/tst, app)
+  The game's boot wiring keeps a test of its own: `menu_music` (zoxel/src/tst, app)
 - all 6 musics tests headless, each under 4s
 - antithesis: no notes played: fails "the menu music spawned no sounds"
 
@@ -362,7 +362,7 @@ Per module: times before and after, what moved, what still needs the App and why
 
 ### characters (2026-12-12)
 
-- the game tests stay in gam/zoxel/characters/tst/characters (moved back slowly later); their twins below are new module tests,
+- the game tests stay in zoxel/src/characters/tst/characters (moved back slowly later); their twins below are new module tests,
   named apart: skeleton_reach, skeleton_arms_step, skeleton_guard_steady (src/bones/tst)
 - arm_reach: a player (CI 21.6s); its twin on the arm skeleton, headless: the shoulder held (IKHeld) on a point, arm_ik
   and the hierarchy run directly until the hand is on it (1 run, 10 cap), the same 7 checks, ~2ms
@@ -390,7 +390,7 @@ Per module: times before and after, what moved, what still needs the App and why
 
 - the town fixture (towns/tst/town_maps.c: zox_tst_town_regions, zox_tst_town_tunk; from home_ground's): the explicit
   world (world_only.c), the four regions round the origin, full detail tunks with flat maps at their towns step
-- the game tests stay in gam/zoxel/world/tst/towns; their twins are new module tests named apart: town_fixture_maps,
+- the game tests stay in zoxel/src/world/tst/towns; their twins are new module tests named apart: town_fixture_maps,
   town_fixture_empty, town_fixture_homes (src/towns/tst), block_table_save (src/chunks/chunks3/tst/io.c)
 - town_maps: a player's streamed world (CI 44.9s); its twin a town of its own (seed 4321, 64 wide, its homes and roads by
   their systems) over a 5x5 of tunks, until none is at its towns step (300 cap): the same 6 checks plus that cap, 25
@@ -412,7 +412,7 @@ Per module: times before and after, what moved, what still needs the App and why
 
 ### items (2026-12-12)
 
-- item_names and all_items (game tests, gam/zoxel/tst/items) boot the same game and give the same items: a merge
+- item_names and all_items (game tests, zoxel/src/tst/items) boot the same game and give the same items: a merge
   candidate (one ~37s run fewer), left for when they move back
 - item_sizes: its 1s of unchanged mesh counts is now its two meshes' vertices held 3 frames (300 cap); it and
   bite_hitch (the arm skeleton) run in items' own build, headless (item_sizes ~0.06s)
@@ -525,7 +525,7 @@ graphics (a first test), dialogues (a real bug found), particles (opted in).
 ### Player fixtures: the settle and the level's setup (2026-12-12)
 
 - `zox_tst_player_spawn_ready` (controllers/tst/_.c, ~100 tests through it, in every module above controllers and
-  gam/zoxel/tst): its fixed 3s settle after the character spawned is now a condition, latched once reached: the player
+  zoxel/src/tst): its fixed 3s settle after the character spawned is now a condition, latched once reached: the player
   playing (its controls on, the game's ui spawned at play begin), the character standing (grounded, its block air,
   ground under it: `zox_tst_player_spawn_standing`) and its body drawn (`zox_drawn_skeleton_meshes` up since it
   spawned). It logs "settled after [0.6-1.4s]"; the old 3s is the cap ("not settled in [3.0s], going on": coop_continue,
@@ -570,11 +570,11 @@ graphics (a first test), dialogues (a real bug found), particles (opted in).
 ### vodes, actions, xr
 
 - vodes' and actions' own tests (src/<module>/**/tst) already run on fixtures (air chunk, menus, void): suites pass,
-  unchanged. Their player tests are in gam/zoxel/tst, left as they are for now; each spawn there is ~2.4s faster by the
+  unchanged. Their player tests are in zoxel/src/tst, left as they are for now; each spawn there is ~2.4s faster by the
   settle
 - xr: every xr sim test is on the level and through the settle; unchanged otherwise. Left: xr_menu's fixed frames
   before its two screenshots (25, 60: pictures to look at, nothing checks them)
-- ready ideas for gam/zoxel/tst (tried, then dropped: the gam tests stay as they are for now):
+- ready ideas for zoxel/src/tst (tried, then dropped: the gam tests stay as they are for now):
   - doors and door_rays on the all air chunk in vodes (doors 38.8s in CI to 3.5s, door_rays 19.1s to 2.9s, the same
     checks; antitheses: DoorOpen not set fails "it stopped at stage [2]", a filler's offset ignored fails "[6] rays at
     the door found its neighbour"). It needs the test world (terrains/voxel/tst/world_only.c) to have the game's door
@@ -588,7 +588,7 @@ graphics (a first test), dialogues (a real bug found), particles (opted in).
 
 ### Game tests back to their modules (2026-12-19)
 
-gam/zoxel/tst's tests, one at a time, to the module whose feature they check, on a fixture of what they use (todo
+zoxel/src/tst's tests, one at a time, to the module whose feature they check, on a fixture of what they use (todo
 32). Times are one run each on a shared, loaded machine (old: the full game; new: the test's own time).
 
 | Game test | Now | Fixture | Before | After |

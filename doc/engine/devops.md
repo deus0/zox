@@ -1,29 +1,27 @@
 # Devops
 
 ## Get a build
-- latest builds: github and codeberg releases, "zoxel-nightly" (tag nightly), the newest only (versioned releases
-  later); vulkan is the flagship, opengl the fallback:
-	- vulkan: windows x64, linux x64 and linux arm zips, android arm apks (phone and xr)
-	- opengl: windows x64, linux x64 and linux arm zips, android arm apks (phone and xr)
-- zedit, zixel, zwarm and zeland are projects of their own (2026-12-28), their nightlies are in their own repos: vulkan for windows
-  x64, linux x64 and android arm, and web; not on itch.io or codeberg yet
+- a game's newest builds are its nightly release, in its own repo at github. Zoxel's: windows x64, linux x64, linux arm, android phone and
+  headset, each on vulkan (the flagship) and opengl (the fallback), and web, at codeberg too. The other games': vulkan for windows x64,
+  linux x64 and android arm, and web
+- the engine has no release: its builds are of the cube sample, to check that every platform compiles
 - any commit or branch: github actions, its build run, artifacts (kept 14 days)
 
 ## Build locally
 
 | target | command | output |
 |---|---|---|
-| linux x64, vulkan, dev | bash bsh/build.sh (vulkan and dev are build.sh's defaults, --release for an optimised one) | bin/zoxel_linux_x64_vulkan_sdl_dev/ ([Vulkan rollout](../features/vulkan.md)) |
-| linux x64 / arm, vulkan | bash bsh/devops/docker.sh --release --x64 --vulkan (CI: build.sh --release --package --docker --vulkan) | zip/zoxel_linux_x64_vulkan_sdl_<date>.zip (shaderc in it) |
-| android arm, vulkan | bash bsh/android/build.sh zoxel --release --signed --vulkan | zip/zoxel_android_arm_vulkan_<date>.apk |
-| android xr, vulkan | bash bsh/android/build.sh zoxel --release --signed --xr --vulkan (OpenXR's XR_KHR_vulkan_enable2) | zip/zoxel_android_arm_xr_vulkan_<date>.apk |
-| windows x64, vulkan | bash bsh/devops/windows.sh --release --vulkan | zip/zoxel_windows_x64_vulkan_sdl_<date>.zip |
-| windows x64, opengl | bash bsh/devops/windows.sh --release --opengl | zip/zoxel_windows_x64_opengl_sdl_<date>.zip |
-| linux x64, opengl, dev | bash bsh/build.sh --opengl | bin/zoxel_linux_x64_opengl_sdl_dev/ |
-| linux x64, opengl | bash bsh/devops/docker.sh --release --x64 --opengl | zip/zoxel_linux_x64_opengl_sdl_<date>.zip |
-| android arm, opengl es | bash bsh/android/prepare.sh, then bash bsh/android/build.sh zoxel --release --signed | zip/zoxel_android_arm_<date>.apk |
-| android arm, unsigned | bash bsh/android/build.sh zoxel --release --unsigned | zip/zoxel_android_arm_unsigned_<date>.apk |
-| web (webgl 2, emscripten) | bash bsh/devops/web.sh zoxel --release (--logs: logs to the page's console, --package: a zip) | bin/zoxel_web/ (index.html), zip/zoxel_web_<date>.zip |
+| linux x64, vulkan, dev | bash bsh/build.sh (vulkan and dev are build.sh's defaults, --release for an optimised one) | bin/<game>_linux_x64_vulkan_sdl_dev/ ([Vulkan rollout](../features/vulkan.md)) |
+| linux x64 / arm, vulkan | bash bsh/devops/docker.sh --release --x64 --vulkan (CI: build.sh --release --package --docker --vulkan) | zip/<game>_linux_x64_vulkan_sdl_<date>.zip (shaderc in it) |
+| android arm, vulkan | bash bsh/android/build.sh <game> --release --signed --vulkan | zip/<game>_android_arm_vulkan_<date>.apk |
+| android xr, vulkan | bash bsh/android/build.sh <game> --release --signed --xr --vulkan (OpenXR's XR_KHR_vulkan_enable2) | zip/<game>_android_arm_xr_vulkan_<date>.apk |
+| windows x64, vulkan | bash bsh/devops/windows.sh --release --vulkan | zip/<game>_windows_x64_vulkan_sdl_<date>.zip |
+| windows x64, opengl | bash bsh/devops/windows.sh --release --opengl | zip/<game>_windows_x64_opengl_sdl_<date>.zip |
+| linux x64, opengl, dev | bash bsh/build.sh --opengl | bin/<game>_linux_x64_opengl_sdl_dev/ |
+| linux x64, opengl | bash bsh/devops/docker.sh --release --x64 --opengl | zip/<game>_linux_x64_opengl_sdl_<date>.zip |
+| android arm, opengl es | bash bsh/android/prepare.sh, then bash bsh/android/build.sh <game> --release --signed | zip/<game>_android_arm_<date>.apk |
+| android arm, unsigned | bash bsh/android/build.sh <game> --release --unsigned | zip/<game>_android_arm_unsigned_<date>.apk |
+| web (webgl 2, emscripten) | bash bsh/devops/web.sh <game> --release (--logs: logs to the page's console, --package: a zip) | bin/<game>_web/ (index.html), zip/<game>_web_<date>.zip |
 | all platforms + itch.io | bash bsh/devops/release.sh | zip/, vulkan then opengl, then bsh/devops/itch.sh pushes every channel |
 
 - a build fetches what it needs, ext/ lib/ inc/ zip/ are gitignored
@@ -36,11 +34,11 @@
 - web: web.sh fetches emscripten's sdk into the shared tools folder the first time, sdl3 is emscripten's port
 	- python: emsdk and emcc need it; on windows web.sh finds a real one or installs it with winget (user scope,
 	  bsh/devops/deps_windows.sh install_windows_python), only for web builds
-	- play it: serve bin/zoxel_web (python -m http.server 8080 in it), open http://127.0.0.1:8080
-	- see it start: bash bsh/tool.sh web_view zoxel (pictures and the console's errors, [tools.md](tools.md))
+	- play it: serve bin/<game>_web (python -m http.server 8080 in it), open http://127.0.0.1:8080
+	- see it start: bash bsh/tool.sh web_view <game> (pictures and the console's errors, [tools.md](tools.md))
 	- a game's own res/ goes over the shared res/, as on android
 	- tests in a headless browser: bash bsh/tests/web_tst.sh (a default set, pure logic up to a player respawning) or
-	  bash bsh/tests/web_tst.sh <names>; builds web.sh --tests (bin/zoxel_web_tst), playwright's chromium in web/, logs in
+	  bash bsh/tests/web_tst.sh <names>; builds web.sh --tests (bin/<game>_web_tst), playwright's chromium in web/, logs in
 	  tst/web_<name>.log. CI runs the default set in the web job. zox_web_tst_cpu=<n> slows its cpu n times, as ci's
 	  (doc/engine/tests.md)
 	- one thread (no -pthread), saves in the browser's IndexedDB (src/_/platforms/web/pre.js), the canvas fills the
@@ -49,7 +47,7 @@
 - bsh/deps.sh lists the apt packages, docker.sh and CI both use it, add new packages there
 
 ## Itch.io
-- bash bsh/devops/itch.sh (pick), bash bsh/devops/itch.sh zoxel <channel>, bash bsh/devops/itch.sh zoxel all (every channel), bash bsh/devops/itch.sh
+- bash bsh/devops/itch.sh (pick), bash bsh/devops/itch.sh <game> <channel>, bash bsh/devops/itch.sh <game> all (every channel), bash bsh/devops/itch.sh
   zoxel list (each channel's package, pushes nothing); add --preview to compare with itch's last build without
   uploading; itch_dry=1 prints the local commands without contacting itch, itch_packages=<dir> (default zip)
 - a channel is named from the package's words: <platform>_<arch>, then _xr, then _opengl (vulkan, the flagship, has the
@@ -101,16 +99,14 @@ from the other.
 
 ## CI
 - github actions, .github/workflows/build.yml, ubuntu:24.04 containers (same as docker.sh)
-- tests first: each platform's builds wait for its own tests, and nightly releases wait for all of them
+- everything is built with a sample (bsh/shared/game.sh), so the engine never needs a game to pass
+- tests first: each platform's builds wait for its own tests
 	- `test`: the test program built once (`test_build`, 2026-12-23), the engine's tests in 6 shards,
 	  `bash bsh/tst.sh all --engine-suite --nobuild --shard <i>/6 --skip lint_builds` (the builds check what
 	  lint_builds does), split by [tests.md](../stats/tests.md)'s times, on linux in software (llvmpipe, opengl es, the packages
 	  from `bash bsh/deps.sh --tests`); failed logs are the shard's tst-logs artifact. Its last shard then builds
 	  vulkan and runs `bash bsh/tst.sh all --vulkan-suite --shard 1/1` on lavapipe (the tests marked
 	  `zox_tst_set_vulkan`, which the opengl shards run too), reported as vulkan/<test>
-	- `game_test`: zoxel's own content (gam/zoxel) the same way in one job, `--game-suite` (2026-12-23): short, about 15 tests;
-	  those that play the whole game stay out (bash bsh/game_tests/run.sh, before a release). Only zoxel's builds wait for
-	  it, the other games' wait for the engine's
 	- `web_test`: bsh/tests/web_tst.sh's default set in chromium, including the geometry and chunk render smokes
 	- `android_test`: an x86_64 test apk on a headless Android emulator, provisioned by the SDK and shell
 	  (bsh/android/emulator_tst.sh); bsh/android/tst.sh checks native rendering, then Home/minimize and
@@ -128,22 +124,21 @@ from the other.
   pages site draws them at deus.codeberg.page/perf/ (update_perf.sh). Shared runners with no graphics card: compare a number with its
   own line, not with a PC's
 - every night (.github/workflows/nightly_checks.yml, 2026-12-27), when master has a commit of the last day: `bsh/tests/game_flows.sh`,
-  too slow for a push. By hand: `gh workflow run nightly_checks`
+  too slow for a push. It and the perf workflow play zoxel at its newest, linked in gam/. By hand: `gh workflow run nightly_checks`
 - every push: then builds vulkan first, windows x64, linux x64, linux arm (github's arm runner,
   natively), android arm and android xr (--xr --vulkan); then opengl, windows x64, linux x64, linux arm, android arm and
   android xr (--xr, OpenXR from bsh/devops/xr.sh);
   a job nothing waits for (`timed_build`) also compiles `build.sh --logs --timings`;
   another (`samples`) builds every sample of [sam](../../sam/readme.md) and starts it once (tst boots);
-  uploads the zips and apks as artifacts, and on master replaces the nightly release
+  uploads the zips and apks as artifacts
 	- a game in a project of its own is tested, built and released by its own repo ([how](../howto/game.md#6-its-builds)), which calls
 	  [game.yml](../../.github/workflows/game.yml) here: vulkan for linux, windows and a signed android apk, and web, with the engine its
-	  submodule is at, then its nightly release once all four are there. It has an entry in the site's games.js (codeberg.org/deus/pages)
-	- android's steps are [one action](../../.github/actions/android/action.yml), for zoxel's jobs and game.yml's
-	- every release is made by bsh/devops/nightly.sh
+	  submodule is at, then its nightly release once all are there. `every_build` adds linux arm, the headset and opengl (zoxel's). It has an entry in the site's games.js (codeberg.org/deus/pages)
+	- android's steps are [one action](../../.github/actions/android/action.yml), for build.yml's jobs and game.yml's
+	- a game's release is made by bsh/devops/nightly.sh
 	- pull requests from forks run the same; one from this repo's own branch is skipped, its pushes already run
-- weekly on Monday at 03:17 utc: tests and builds master, then `itch` pushes the nightly's builds to itch.io with
-  `bash bsh/devops/itch.sh zoxel all` and the BUTLER_API_KEY secret (skipped without it)
-	- start a nightly by hand without an itch push: actions, build, run workflow, on master
+- itch.io: a game's workflow with a schedule and the BUTLER_API_KEY secret pushes its nightly's builds there on that schedule
+  (`bash bsh/devops/itch.sh <game> all`), zoxel's every Monday. Started by hand (actions, build, run workflow) it only makes the nightly
 - [libs](../../.github/actions/libs/action.yml) gives a job SDL compiled (lib/) if it asks, cached: a lib script or SDL's
   commit changing rebuilds it. The build fetches the submodules, so containers need git (buildpack-deps is ubuntu with it). The `libs` job makes them once before the modules' jobs, only modules with tests
   that draw take SDL
@@ -155,9 +150,9 @@ from the other.
 		  a lost key means installed apks can't be updated, only reinstalled
 	- without the secrets each run makes a new key: the apk installs, but uninstall the old one before updating
 - android.sh patches SDL's android-project (copied to and/<game>/) for each build:
-	- app id org.<game> (org.zoxel), xr builds org.zoxel.xr, debug builds .debug on the end, the java namespace stays org.libsdl.app
+	- app id org.<game> (org.zoxel), xr builds org.<game>.xr, debug builds .debug on the end, the java namespace stays org.libsdl.app
 	- versionCode is the build date (20261118), versionName 2026.11.18, so a newer apk updates an older one
-	- icons: a game's window icon is gam/<game>/res/textures/game.bmp (zoxel's the shared res/textures/game.bmp), 64x64 on black.
+	- icons: a game's window icon is gam/<game>/res/textures/game.bmp (else the shared res/textures/game.bmp), 64x64 on black.
 	  After changing it `bash bsh/android/icons.sh <game>` (needs imagemagick) makes its android launcher icons
 	  (gam/<game>/android/res/mipmap-*, else the engine's in bsh/android/res) and its windows program's (gam/<game>/icon.ico, linked in by build.sh)
 - codeberg: forgejo actions, .forgejo/workflows/build.yml, on its own (2026-12-25): a push to master starts it, as github's
@@ -167,13 +162,13 @@ from the other.
 	- the engine's tests: one build of the full test program, then 4 shards on a runner each. The builds don't wait for them until
 	  they're steady there
 	- builds vulkan only (2026-12-26): windows x64, linux x64, linux arm, android phone and quest, and web (webgl). Opengl is
-	  github's. The two apks are unsigned there so far, so the nightly takes github's signed ones; then it swaps codeberg's
-	  nightly release's files as github's does (the tag moved by a git push), the notes say both commits
+	  github's. The two apks are unsigned. Zoxel's own workflow there builds the same and replaces its nightly release,
+	  with github's signed apks
 	- linux arm is cross compiled (no arm runner): `bsh/deps.sh --arm-cross` names arm's libraries, `bsh/devops/ci_packages.sh`
 	  adds their source, then `build.sh --arm` as anywhere. It is not run there, only built
 	- turn on actions: the repo's settings, units, overview, enable actions
-	- needs the CODEBERG_TOKEN secret: codeberg, settings, applications, a token with write:repository, saved in
-	  the repo's settings, actions, secrets
+	- a game's release there needs the CODEBERG_TOKEN secret: codeberg, settings, applications, a token with write:repository, saved in
+	  its repo's settings, actions, secrets
 	- codeberg's hosted runners are small (codeberg-medium: 4 cpus, 8G, 10 minutes a job, then it is stopped and saves no cache, no arm), a job each
 	- ubuntu 24.04 as catthehacker/ubuntu:act-24.04 (the actions need node), forgejo's upload/download-artifact
 	  forks (github's v4 refuses to run off github)
@@ -181,6 +176,3 @@ from the other.
 	- what's next there:
 	  [todo](../todo/engine.md#devops). The goal is a whole
 	  run under 10 minutes (2026-12-25): long tests are [manual](tests.md#manual-tests), out of CI
-	- itch: .forgejo/workflows/itch.yml, started by hand only, pushes codeberg's own nightly release to itch.io
-	  (its own BUTLER_API_KEY secret), a backup for when github's can't; not scheduled, so the two don't push over each
-	  other's builds

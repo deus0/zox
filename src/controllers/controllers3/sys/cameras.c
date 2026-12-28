@@ -10,7 +10,7 @@ static void camera_to_head(ecs* world, entity camera, entity character) {
 }
 
 // a player's camera put in a mode on its character, its crosshair shown in first person only: which and when is the
-//  game's: zox_game_camera_mode as it first plays (eve/camera.c), then its own actions (i.e. gam/zoxel/eve/camera.c)
+//  game's: zox_game_camera_mode as it first plays (eve/camera.c), then its own actions (i.e. zoxel's src/eve/camera.c)
 void set_player_camera_mode(ecs* world, entity player, byte mode) {
     const entity camera = zox_get_link(world, player, CameraLink);
     const entity character = zox_get_link(world, player, CharacterLink);

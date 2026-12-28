@@ -1,4 +1,4 @@
-# Zoxel coding standards
+# Coding standards
 
 Use [patterns](../patterns/_.md) for working examples and [architecture](architecture.md) for the reasons
 behind the conventions. Check [deprecated patterns](depreciated.md) before copying an older implementation.
@@ -30,7 +30,7 @@ See [module isolation](../patterns/modules.md) and [header generation](modules.m
 
 Keep build and maintenance generators in `bsh/devops`, test scripts in `bsh/tests`, tools in `bsh/tools`, lookups (where a
 module, system or observer is) in `bsh/find`, checks of the source without the game in `bsh/lint` and the git steps of a game with
-zoxel as its submodule in `bsh/git`.
+the engine as its submodule in `bsh/git`.
 Write project tooling in Bash or C only. Use the existing toolchain and discuss new dependencies before introducing them.
 
 ## Components
@@ -56,7 +56,7 @@ organise with tags:
 * **Derive, don't store.** A heading from a target position, an attacker's position through its link, a particle
   count from the time.
 
-See the [burn prefab](../../src/skills/pre/burn.c) and its [realm definition](../../gam/zoxel/characters/sys/skills.c).
+See the [burn prefab](../../src/skills/pre/burn.c) and its [realm definition](https://github.com/deus0/zoxel/blob/master/src/characters/sys/skills.c).
 
 ## System Files
 
@@ -87,7 +87,7 @@ For example, `icon_bake` checks that a model's picture waits for its model. Body
 
 [Tests and fixtures](../patterns/tests.md) covers setup and failure controls. Use fixture content for
 engine checks. Only tests of generated content should rely on a game's particular blocks, items or quests.
-Generic controller checks belong in `src/controllers/tst`. Put full player journeys in `gam/zoxel/tst`
+Generic controller checks belong in `src/controllers/tst`. Put full player journeys in their game's `src/tst`
 and register them as game tests. Add streaming only when it is part of the behavior under test. See [the test guide](../howto/tests.md) for chunk, player and world helpers.
 
 ## Naming

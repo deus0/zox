@@ -12,9 +12,7 @@ ARGS=("$@")
 if [[ $# -gt 0 && ${1} != --* ]]; then
     game_name="$1"
 fi
-# ${game_name}
-# change later to zox
-mount_point="/zoxel"
+mount_point="/zox"
 
 # x64 Docker build on ARM
 DOCKER_PLATFORM=()

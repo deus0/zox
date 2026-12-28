@@ -114,7 +114,7 @@ one thing in each and no reader checks the terminal. A camera's map is one: `Map
   `bind_key(world, zox_id(MapGameplay), zox_id(ActionWave), zox_key_g)` (`bind_button`, `bind_input` for the rest)
 - its reader: a system with `[in] inputs.ZeviceButton, [none] zoxgame.ActionWave`, its player by
   `get_input_action_player`, or an observer of its press: `zox_on_add(wave_event, [none] zoxgame.ActionWave,
-  [none] inputs.KeyDown)` (gam/zoxel/eve/camera.c); several at once by `get_input_button(world, player, zox_id(ActionWave))`
+  [none] inputs.KeyDown)` (zoxel/src/eve/camera.c); several at once by `get_input_button(world, player, zox_id(ActionWave))`
 - a push is a rate (a stick's, `ZeviceStick`) or pixels (`ZevicePointerDelta`: a mouse's, a finger's swipe not begun on a
   ui). `ActionLook` has both, bound in the global map too: a free camera turns in any state. A wheel pushes a stick by its
   notches (`ActionZoom`)

@@ -10,16 +10,16 @@ A rough map of the content built from graphs, to see what a change to nodes touc
 
 | Content | Graph | Built in | Run by |
 |---|---|---|---|
-| Quest giver dialogue | speech, has quest branches, Accept and Decline options, give and hand in actions | [quests/ins/dialogue.c](../../src/quests/ins/dialogue.c), [quests/ins/nodes.c](../../src/quests/ins/nodes.c), its lines in [gam/zoxel/story/sys/quests.c](../../gam/zoxel/story/sys/quests.c) | a dialogue process, talking to an npc ([controllers3/sys/dialogue_begin.c](../../src/controllers/controllers3/sys/dialogue_begin.c)) |
+| Quest giver dialogue | speech, has quest branches, Accept and Decline options, give and hand in actions | [quests/ins/dialogue.c](../../src/quests/ins/dialogue.c), [quests/ins/nodes.c](../../src/quests/ins/nodes.c), its lines in [zoxel/src/story/sys/quests.c](https://github.com/deus0/zoxel/blob/master/src/story/sys/quests.c) | a dialogue process, talking to an npc ([controllers3/sys/dialogue_begin.c](../../src/controllers/controllers3/sys/dialogue_begin.c)) |
 | Plain dialogue | a line of speech per node | [dialogues/ins/tree.c](../../src/dialogues/ins/tree.c) | the same |
-| Body parts | head, chest, hips, limbs: size, colours, boxes, eyes | [parts/ins](../../src/parts/ins) (head.c, chest.c, hips.c, limb.c), from [gam/zoxel/characters/sys/body_parts.c](../../gam/zoxel/characters/sys/body_parts.c) | a model process per part ([parts/ins/realm.c](../../src/parts/ins/realm.c)) |
+| Body parts | head, chest, hips, limbs: size, colours, boxes, eyes | [parts/ins](../../src/parts/ins) (head.c, chest.c, hips.c, limb.c), from [zoxel/src/characters/sys/body_parts.c](https://github.com/deus0/zoxel/blob/master/src/characters/sys/body_parts.c) | a model process per part ([parts/ins/realm.c](../../src/parts/ins/realm.c)) |
 | Clothes | shirt and gear: shapes filled, hollowed, bevelled, painted | [parts/ins/clothes.c](../../src/parts/ins/clothes.c) | the same |
-| Slimes | a coloured blob | [models/ins/slime.c](../../src/models/ins/slime.c), from [gam/zoxel/characters/sys/characters.c](../../gam/zoxel/characters/sys/characters.c) | `spawn_blueprint_models_materials`, a variant each |
-| Critters (chooks, pengus) | size, wfc, mutate | [models/wfc/ins/node.c](../../src/models/wfc/ins/node.c), from gam/zoxel/characters/sys/characters.c | `spawn_blueprint_models`, 4 variants each |
-| Food (cookies) | a cookie | [models/ins/cookie.c](../../src/models/ins/cookie.c), from [gam/zoxel/items/sys/food.c](../../gam/zoxel/items/sys/food.c) | `spawn_blueprint_models` |
-| Gravity cube | panels, traces, leds, rune | [models/ins/block_blueprint.c](../../src/models/ins/block_blueprint.c), from [gam/zoxel/blocks/ins/gravity_cube.c](../../gam/zoxel/blocks/ins/gravity_cube.c) | `spawn_blueprint_animation`, a frame each, played by [vodes3/sys/animate.c](../../src/vodes/vodes3/sys/animate.c) |
+| Slimes | a coloured blob | [models/ins/slime.c](../../src/models/ins/slime.c), from [zoxel/src/characters/sys/characters.c](https://github.com/deus0/zoxel/blob/master/src/characters/sys/characters.c) | `spawn_blueprint_models_materials`, a variant each |
+| Critters (chooks, pengus) | size, wfc, mutate | [models/wfc/ins/node.c](../../src/models/wfc/ins/node.c), from zoxel/src/characters/sys/characters.c | `spawn_blueprint_models`, 4 variants each |
+| Food (cookies) | a cookie | [models/ins/cookie.c](../../src/models/ins/cookie.c), from [zoxel/src/items/sys/food.c](https://github.com/deus0/zoxel/blob/master/src/items/sys/food.c) | `spawn_blueprint_models` |
+| Gravity cube | panels, traces, leds, rune | [models/ins/block_blueprint.c](../../src/models/ins/block_blueprint.c), from [zoxel/src/blocks/ins/gravity_cube.c](https://github.com/deus0/zoxel/blob/master/src/blocks/ins/gravity_cube.c) | `spawn_blueprint_animation`, a frame each, played by [vodes3/sys/animate.c](../../src/vodes/vodes3/sys/animate.c) |
 | Blocks from blueprints | a block's model, its faces baked | models/ins/block_blueprint.c | `spawn_realm_block_blueprint` |
-| Items (cookies) | spawn vox (its blueprint to a model variable), bake texture (the model to a texture variable, at its icon depth), spawn item (PinA model, PinB texture), consumable (its stat and value) | [items/consumables/ins/graph.c](../../src/items/consumables/ins/graph.c), from [gam/zoxel/items/sys/food.c](../../gam/zoxel/items/sys/food.c) | `item_graph_run`, its stack all at once as the realm's items step calls it (the item there that frame) |
+| Items (cookies) | spawn vox (its blueprint to a model variable), bake texture (the model to a texture variable, at its icon depth), spawn item (PinA model, PinB texture), consumable (its stat and value) | [items/consumables/ins/graph.c](../../src/items/consumables/ins/graph.c), from [zoxel/src/items/sys/food.c](https://github.com/deus0/zoxel/blob/master/src/items/sys/food.c) | `item_graph_run`, its stack all at once as the realm's items step calls it (the item there that frame) |
 | Models' icons (cookies, potions, coins, swords, body parts, gear) | clear, glow, model bake, shade, outline ([below](#model-icons)) | [meshing3/pre/model_icon.c](../../src/meshing/meshing3/pre/model_icon.c) | each icon's texture its stack, once its model is made ([textures/sys/draw.c](../../src/textures/sys/draw.c)) |
 | The organ's base sound | oscillators and a mix ([audio.md](audio.md#sound-graphs)) | [sounds/ins/graph.c](../../src/sounds/ins/graph.c) | its stack, once a realm ([sounds/sys/graph.c](../../src/sounds/sys/graph.c)) |
 | Generic models | a type's graph | [models/fun/nodegraph.c](../../src/models/fun/nodegraph.c) | a model process |
@@ -167,7 +167,7 @@ many outputs. It makes a `VoxAnimation` (a model group, `AnimationFps`) whose ch
 run on one, all from the same seed, each with its `ModelFrame`; `active` tags them `ModelActive`. Nodes read them:
 `leds` chase round by the frame, `rune` lights on `ModelActive` frames, the rest make the same voxels on each.
 
-A block with animations (`ModelAnimated`, gam/zoxel/blocks/ins/gravity_cube.c) links one a state: its `ModelLink`
+A block with animations (`ModelAnimated`, zoxel/src/blocks/ins/gravity_cube.c) links one a state: its `ModelLink`
 off, its `ActiveModelLink` while on in its chunk's `ActiveOctree`. It's a block vox; each placed one gets the tag
 (vodes3 spawn) and `vode_animate_system` (vodes3/sys/animate.c) swaps its model and its mesh at its depth to its
 state's animation's frame by the time (every one the same frame at once, one of each drawn at a time: the instance
@@ -195,7 +195,7 @@ The WFC blueprint is
   were lost); the features rule, not a tight anchor, keeps a face
 - a contradiction tries the next seed (24 tries), then less of the feet, then the source stretched to the box
 - critters: 4 variants each of `chicken.vox` (chooks) and `mrpenguin.vox` (pengus) in every realm,
-  `spawn_realm_critter_wfc` (gam/zoxel/characters/sys/characters.c). To look at them:
+  `spawn_realm_critter_wfc` (zoxel/src/characters/sys/characters.c). To look at them:
   `zox_tst_model=pengu zox_tst_model_variants=1 bash bsh/tst.sh model_views`
 - each critter its own box range: pengus are never shorter than Mr Penguin (squashed, his face on top had no room)
 - to do: a box much smaller than the source can end as the stretched source (no room for its features); a pengu can

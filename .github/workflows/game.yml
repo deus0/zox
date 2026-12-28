@@ -3,7 +3,7 @@
 #  - with an itch key a scheduled run pushes the nightly's builds to itch.io (bsh/devops/itch.sh)
 #  - a game in a project of its own calls it from its workflow (doc/howto/game.md): built with the engine its submodule zox is at,
 #    its own tests first, released in its own repo
-#  - zoxel is checked out as in its own CI, the game in game/ and linked into gam/: the same steps and caches for both
+#  - the engine is checked out as in its own CI, the game in game/ and linked into gam/: the same steps and caches for both
 name: game
 
 on:
@@ -20,11 +20,6 @@ on:
       keystore:
         required: false
       keystore_password:
-        required: false
-      # zoxel's, for a game of gam/ without one
-      zoxel_keystore:
-        required: false
-      zoxel_keystore_password:
         required: false
       butler_api_key:
         required: false
@@ -149,15 +144,15 @@ jobs:
       - *engine
       - *game
       - *link
-      # a game in its own repo signs with its own key, as one of gam/ with its secrets set
       - uses: ./.github/actions/android
         with:
           game: ${{ inputs.game }}
           variant: ${{ matrix.variant }}
           backend: ${{ matrix.backend }}
-          key: ${{ (needs.test.outputs.own || secrets.keystore) && inputs.game || 'zoxel' }}
-          keystore: ${{ secrets.keystore || secrets.zoxel_keystore }}
-          keystore_password: ${{ secrets.keystore_password || secrets.zoxel_keystore_password }}
+          # asked by the engine before 2026-12-28, a game may be at an older one
+          key: ${{ inputs.game }}
+          keystore: ${{ secrets.keystore }}
+          keystore_password: ${{ secrets.keystore_password }}
 
   web:
     needs: test

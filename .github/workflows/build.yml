@@ -1,18 +1,15 @@
 # builds vulkan first (the flagship): windows x64, linux x64, linux arm, android arm (phone and xr); then opengl (the fallback): windows x64,
 #  linux x64, linux arm, android arm (phone and xr); web (webgl 2, tested in a headless browser); in ubuntu 24.04, the same as bsh/devops/docker.sh (packages from bsh/deps.sh)
-#   tests first, the builds wait for them (doc/engine/devops.md, CI): bsh/tst.sh in shards, the engine's and zoxel's own apart, web tests in chromium
+#   tests first, the builds wait for them (doc/engine/devops.md, CI): bsh/tst.sh in shards, web tests in chromium
+#   all of a sample (bsh/shared/game.sh), the engine alone; a game's own tests and builds are its project's (game.yml)
 #   push / pull request: tests, then builds, zips are artifacts on the run's page; a report of the tests on the run's
 #     page, and on master the results as the tests release's files (the readme's badges, through deus.codeberg.page)
-#   every successful master push: replaces the nightly release; weekly on Monday: also pushes it to itch.io
-#     (BUTLER_API_KEY); manual dispatch publishes a nightly without pushing itch
 name: build
 
 on:
   push:
     branches: ['**']
   pull_request:
-  schedule:
-    - cron: '17 3 * * 1'
   workflow_dispatch:
 
 concurrency:
@@ -36,10 +33,6 @@ jobs:
           # a pull request from this repo's own branch: its pushes already run, only forks' pull requests run here
           if [[ "${{ github.event_name }}" == "pull_request" && "${{ github.event.pull_request.head.repo.full_name }}" == "${{ github.repository }}" ]]; then
             changed=false
-          fi
-          if [[ "${{ github.event_name }}" == "schedule" ]]; then
-            nightly="$(gh api "repos/${{ github.repository }}/git/ref/tags/nightly" --jq .object.sha 2>/dev/null || true)"
-            [[ "${nightly}" == "${{ github.sha }}" ]] && changed=false
           fi
           echo "changed=${changed}" >> "$GITHUB_OUTPUT"
 
@@ -134,7 +127,7 @@ jobs:
         with:
           sdl: linux_x64
       - name: compile
-        run: bash bsh/build.sh zoxel --release --check --linux --x64 --logs --timings --out lint_timings
+        run: bash bsh/build.sh --release --check --linux --x64 --logs --timings --out lint_timings
 
   # every sample (sam/) builds and starts with no errors: one job, the engine is compiled once for all of them
   samples:
@@ -194,8 +187,7 @@ jobs:
           path: test_build.tar.gz
           retention-days: 1
 
-  # native tests on Linux in software (llvmpipe, OpenGL ES), the engine's here and zoxel's own in game_test (gam/zoxel, tst.sh
-  #   --engine-suite and --game-suite)
+  # native tests on Linux in software (llvmpipe, OpenGL ES), tst.sh --engine-suite
   #  each split by doc/stats/tests.md's times; the shard counts are also in report's zox_tst_report_shards
   #  lint_builds is left out, the build jobs check the same
   #  the engine's last shard then builds vulkan and runs its suite on lavapipe (tst.sh --vulkan-suite: gpu_restore
@@ -259,21 +251,6 @@ jobs:
           retention-days: 14
 
   # short ones only: those that play the game are game tests (zox_tst_set_game), out of CI
-  game_test:
-    name: zoxel tests
-    needs: [check, test_build]
-    if: needs.check.outputs.changed == 'true'
-    runs-on: ubuntu-latest
-    container: buildpack-deps:noble-scm
-    timeout-minutes: 120
-    strategy:
-      fail-fast: false
-      matrix:
-        suite: [game]
-        shards: [1]
-        shard: [1]
-    steps: *test_steps
-
   # XR simulator apps and game flows use their own shards. XR maths still run in module isolation.
   xr_sim_test:
     name: xr simulator ${{ matrix.shard }}/4
@@ -396,14 +373,14 @@ jobs:
       - name: build emulator tests
         env:
           zox_android_abi: x86_64
-        run: bash bsh/android/build.sh zoxel --debug --tests --opengl
+        run: bash bsh/android/build.sh --debug --tests --opengl
       - name: enable kvm
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: tests
-        run: bash bsh/android/emulator_tst.sh zip/zoxel_android_x64_*.apk
+        run: bash bsh/android/emulator_tst.sh zip/*_android_x64_*.apk
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
@@ -422,7 +399,7 @@ jobs:
   # the shards' results merged (bsh/tools/tst_report.sh): a summary on the run's page, and on master the tests release's
   #  files, which the pages site (codeberg.org/deus/pages) serves for the readme's badges, red days included
   report:
-    needs: [check, test, game_test, module_isolation, xr_sim_test, web_test, android_test]
+    needs: [check, test, module_isolation, xr_sim_test, web_test, android_test]
     if: ${{ !cancelled() && needs.check.outputs.changed == 'true' }}
     runs-on: ubuntu-latest
     permissions:
@@ -436,7 +413,7 @@ jobs:
           merge-multiple: true
       - name: report
         env:
-          zox_tst_report_shards: 11
+          zox_tst_report_shards: 10
           zox_tst_report_sha: ${{ github.sha }}
           zox_tst_report_url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
@@ -456,15 +433,15 @@ jobs:
           fi
           sha="${{ github.sha }}"
           gh release view tests > /dev/null 2>&1 || \
-            gh release create tests --prerelease --target "${sha}" --title "zoxel-tests" --notes "first results"
+            gh release create tests --prerelease --target "${sha}" --title "zox-tests" --notes "first results"
           gh release upload tests report/results.tsv report/badge.json report/slow.json report/meta.json --clobber
           gh api -X PATCH "repos/${GH_REPO}/git/refs/tags/tests" -f sha="${sha}" -F force=true > /dev/null
-          gh release edit tests --title "zoxel-tests" \
+          gh release edit tests --title "zox-tests" \
             --notes "test results of master, $(date -u +%Y-%m-%d), at ${sha}: ${{ github.server_url }}/${GH_REPO}/actions/runs/${{ github.run_id }}"
 
   build:
     name: ${{ matrix.target }}
-    needs: [check, module_isolation, test, game_test]
+    needs: [check, module_isolation, test]
     if: needs.check.outputs.changed == 'true'
     runs-on: ${{ matrix.runner }}
     container: buildpack-deps:noble-scm
@@ -514,7 +491,7 @@ jobs:
         with:
           sdl: ${{ matrix.libs || matrix.target }}
       - name: build
-        run: bash bsh/build.sh zoxel ${{ matrix.args }}
+        run: bash bsh/build.sh ${{ matrix.args }}
       # the zip as it is (archive: false), not zipped again, named by its file
       - uses: actions/upload-artifact@v7
         with:
@@ -526,7 +503,7 @@ jobs:
   # android phone builds; the Quest's (android_xr) share its steps (an anchor) and also wait on the xr tests
   android:
     name: android ${{ matrix.variant }} ${{ matrix.backend }}
-    needs: [check, module_isolation, test, game_test, android_test]
+    needs: [check, module_isolation, test, android_test]
     if: needs.check.outputs.changed == 'true'
     runs-on: ubuntu-latest
     container: buildpack-deps:noble-scm
@@ -541,12 +518,10 @@ jobs:
         with:
           variant: ${{ matrix.variant }}
           backend: ${{ matrix.backend }}
-          keystore: ${{ secrets.ANDROID_KEYSTORE }}
-          keystore_password: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
 
   android_xr:
     name: android ${{ matrix.variant }} ${{ matrix.backend }}
-    needs: [check, module_isolation, test, game_test, xr_sim_test, android_test]
+    needs: [check, module_isolation, test, xr_sim_test, android_test]
     if: needs.check.outputs.changed == 'true'
     runs-on: ubuntu-latest
     container: buildpack-deps:noble-scm
@@ -559,7 +534,7 @@ jobs:
 
   # web (webgl 2, emscripten): the zip, after the tests (web_test runs bsh/tests/web_tst.sh)
   web:
-    needs: [check, module_isolation, test, game_test, web_test]
+    needs: [check, module_isolation, test, web_test]
     if: needs.check.outputs.changed == 'true'
     runs-on: ubuntu-latest
     container: buildpack-deps:noble-scm
@@ -580,57 +555,10 @@ jobs:
           key: web-${{ hashFiles('bsh/devops/web.sh', 'bsh/tests/web_tst.sh') }}
       - uses: ./.github/actions/libs
       - name: build
-        run: bash bsh/devops/web.sh zoxel --release --package
+        run: bash bsh/devops/web.sh --release --package
       - uses: actions/upload-artifact@v7
         with:
-          path: zip/zoxel_web_*.zip
+          path: zip/*_web_*.zip
           archive: false
           if-no-files-found: error
           retention-days: 14
-
-  nightly:
-    needs: [build, android, android_xr, web]
-    if: github.ref == 'refs/heads/master'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v7
-      # skip-decompress: the zips stay zips (it unzipped our game zips into zips/); only the builds (zoxel_*), not
-      #  the tests' results and logs
-      - uses: actions/download-artifact@v8
-        with:
-          pattern: zoxel_*
-          path: zips
-          skip-decompress: true
-          merge-multiple: true
-      - name: release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: bash bsh/devops/nightly.sh zoxel zips
-
-  # the nightly's builds to itch.io (bsh/devops/itch.sh, every channel), skipped without the BUTLER_API_KEY secret
-  #  (doc/engine/devops.md, The itch API key)
-  itch:
-    needs: nightly
-    if: github.event_name == 'schedule'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v8
-        with:
-          pattern: zoxel_*
-          path: zips
-          skip-decompress: true
-          merge-multiple: true
-      - name: push
-        env:
-          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
-          itch_packages: zips
-        run: |
-          if [[ -z "${BUTLER_API_KEY}" ]]; then
-            echo "no BUTLER_API_KEY secret, not pushed"
-            exit 0
-          fi
-          bash bsh/devops/itch.sh zoxel all

@@ -3,10 +3,10 @@
 Command line flags for the game binary. Pass any number of them, in any order:
 
 ```bash
-./bin/zoxel_linux_arm_opengl_sdl_dev/zoxel-dev.bin --autostart --tiny --windowed
+./bin/<game>_linux_arm_opengl_sdl_dev/<game>-dev.bin --autostart --tiny --windowed
 ```
 
-The binary lives in `bin/zoxel_<os>_<arch>_..._dev/` (debug) or the matching release folder,
+The binary lives in `bin/<game>_<os>_<arch>_..._dev/` (debug) or the matching release folder,
 see [Onboarding](../howto/onboarding.md#2-build-and-run). Run it from its own folder, which is what
 `make rund` and `bsh/tst.sh` do.
 
@@ -140,7 +140,6 @@ Usually run through `bash bsh/tst.sh`, see [Onboarding](../howto/onboarding.md#7
 | `--portals-map <folder>` | which towns' portals lead to each other, as images, and quits (`bash bsh/tool.sh portals`, [tools.md](tools.md)); the seed is `zox_tst_seed` | [towns](../../src/towns/dbg/portals_map.c) |
 | `--export <file>` | writes picked entities with their children to files at set times, and quits ([how](../howto/export.md)) | [debug](../../src/debug/dbg/export.c) |
 | `--blocks <names>` | pictures of a realm's blocks and quits: a list of names, `all` or `items` (`bash bsh/tool.sh view_realm_blocks`, [tools.md](tools.md)) | [debug](../../src/debug/dbg/realm_blocks.c) |
-| `--trees <realm seed>:<tree seeds>:<folder>` | zoxel: pictures of its voxel trees in a grid, a cell a block, and quits (`bash bsh/tool.sh view_voxel_trees`, [tools.md](tools.md)) | [trees](../../gam/zoxel/trees/dbg/view.c) |
 | `--blocks-realms <n>` / `--blocks-out <folder>` | `--blocks`' realms, seeds 1 to n, and where it writes | debug |
 | `--grid` | `--blocks` and `view_blocks` draw a grid round each thing, a cell a block, its size in blocks written on | debug |
 | `--model-slices <seed>:<axes>:<names>:<folder>` | pictures of a realm's models cut into slices, and quits (`bash bsh/tool.sh model_slices`, [tools.md](tools.md)) | [models](../../src/models/dbg/slices.c) |
@@ -160,16 +159,16 @@ Usually run through `bash bsh/tst.sh`, see [Onboarding](../howto/onboarding.md#7
 
 ```bash
 # straight into a small world, quick to load
-./zoxel-dev.bin --autostart --tiny --windowed
+./<game>-dev.bin --autostart --tiny --windowed
 
 # play without touching your real saves
-./zoxel-dev.bin --nosaves --autostart
+./<game>-dev.bin --nosaves --autostart
 
 # quiet, no npcs, for terrain work
-./zoxel-dev.bin --autostart --nonpcs --nomusic --nosounds
+./<game>-dev.bin --autostart --nonpcs --nomusic --nosounds
 
 # hunt a crash in npc deaths
-gdb -batch -ex run -ex bt --args ./zoxel-dev.bin --autostart --blackplague
+gdb -batch -ex run -ex bt --args ./<game>-dev.bin --autostart --blackplague
 ```
 
 ## Files the Game Uses

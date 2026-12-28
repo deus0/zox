@@ -40,7 +40,7 @@ The maps module draws the world on a map: a minimap on the player's canvas, the 
 | `map_marker_system` | sys/marker.c | places markers (MapMarker) on their map view from world positions, off-map ones on its edge |
 | `map_npc_marker_system` | sys/npc_marker.c | spawns an npc's marker as it comes into view, deletes it as it leaves or dies |
 
-`player_state_minimaps` (eve/minimap.c) spawns or destroys the player's Minimap child of its canvas at play-begin and pause or respawn-begin; the zoxel game calls it from its player state (gam/zoxel/eve/_.c).
+`player_state_minimaps` (eve/minimap.c) spawns or destroys the player's Minimap child of its canvas at play-begin and pause or respawn-begin; the zoxel game calls it from its player state (zoxel/src/eve/_.c).
 
 ## Functions others use
 
@@ -49,7 +49,7 @@ There is no fun folder; the spawn functions and flip flags in `_.c`, ins/ and pr
 | Name | Where it is | Who uses it outside src/maps |
 |---|---|---|
 | `spawn_map` | ins/map.c | src/dungeons/sys/map_marker.c, src/towns/sys/map_marker.c, src/quests/tst/map_marker.c |
-| `spawn_player_menu_map` | pre/menu.c | gam/zoxel/world/tst/maps/big_map.c |
+| `spawn_player_menu_map` | pre/menu.c | zoxel/src/world/tst/maps/big_map.c |
 | `spawn_map_npc_marker` | ins/npc_marker.c | src/quests/tst/map_marker.c |
 | `spawn_map_place_style` | ins/place_marker.c | src/dungeons/sys/map_marker.c, src/towns/sys/map_marker.c |
 | `minimap_size` | _.c | src/quests/ui/ins/tracker.c |

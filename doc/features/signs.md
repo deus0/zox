@@ -10,7 +10,7 @@ each town house has one by its door with the house's name.
   stands facing its placer, on a side it hangs facing out, under a ceiling it isn't placed.
 - Walked through, light passes. A standing one goes when its ground does. A hung one stays when its wall is dug, as a
   table does without its floor. Both drop the same item.
-- A game's look is its own: [gam/zoxel/blocks/ins/sign.c](../../gam/zoxel/blocks/ins/sign.c) has both models. Each
+- A game's look is its own: [zoxel/src/blocks/ins/sign.c](https://github.com/deus0/zoxel/blob/master/src/blocks/ins/sign.c) has both models. Each
   block's `SignBoardPosition` and `SignBoardSize` say where on its model the words go, its `FontFillColor` their ink.
 
 ## Its words
