@@ -7,6 +7,7 @@ entity prefab_skill_shoot;
 entity prefab_skill_tentacle;
 entity prefab_skill_play_dead;
 #include "skill.c"
+#include "debuff.c"
 #include "poison.c"
 #include "burn.c"
 #include "melee.c"
@@ -16,6 +17,7 @@ entity prefab_skill_play_dead;
 
 void spawn_prefabs_skills(ecs* world) {
     prefab_skill = spawn_prefab_skill(world);
+    prefab_debuff = spawn_prefab_debuff(world);
     prefab_poison = spawn_prefab_poison(world);
     prefab_burn = spawn_prefab_burn(world);
     prefab_skill_melee = spawn_prefab_melee(

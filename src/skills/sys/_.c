@@ -1,4 +1,5 @@
 #include "dots.c"
+#include "born_debuffs.c"
 #include "activate.c"
 #include "toggle.c"
 #include "character.c"
@@ -23,6 +24,13 @@ void zox_systems_skills(ecs *world) {
         [in] combat.Damage,
         [in] core.Rate,
         [none] skills.Dot
+    );
+    // main thread: it spawns
+    zox_system_1(
+        born_debuffs_system,
+        zoxp_spawn,
+        [none] characters.Character,
+        [none] core.Initialize
     );
     // TODO: split into sound, resource and damage systems
     zox_system_1(

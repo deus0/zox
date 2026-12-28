@@ -25,9 +25,15 @@ void zox_systems_stats(ecs *world) {
         [none] stats.Stat,
         [none] stats.StatHealth,
     );
-    zox_system(
+    // the debuffs on anyone, few at a time
+    zox_filter(stat_debuffs,
+        [in] stats.StatMultiplier,
+        [none] (stats.StatLink, *)
+    );
+    zox_system_ctx(
         character_speed_system,
         zoxp_update,
+        stat_debuffs,
         [in] stats.StatValue,
         [none] stats.StatSpeed
     );

@@ -33,6 +33,19 @@ nor a block vox that did (`raycast_voxel_node`'s caster). A skill with no `Skill
 What its shot is, is on the skill too: its colour (`Color`), its size in metres (`Scale1`) and its glow (`Brightness`, past 1 it
 blooms), each as usual without. A shot digs what it hits, unless its skill has `SkillSparesBlocks` (tst `shot_spares_blocks`).
 
+## Debuffs
+
+A realm's debuffs are prefabs under it, one on a character is an instance, its child, gone after its `DamageTime` (0: never by
+itself). fun/on_hit.c makes both.
+
+| A debuff | Does | Put on by |
+|---|---|---|
+| `spawn_realm_debuff` with a `Dot` prefab (burn, poison) | hurts, `Damage` every `Rate` seconds (`dots_system`) | the skills that link it (`OnHitLinks`) |
+| `spawn_realm_debuff_stat` | multiplies a stat (`StatMultiplier`, its `StatLink` the realm's stat) while it's on ([how](stats.md#a-debuff-on-a-stat)) | the same |
+
+- a kind of character is born with those it links (`BornDebuffLinks`, `born_debuffs_system`)
+- no ui shows a debuff yet, a player's or an npc's
+
 ## Portals
 
 `PortalCast` (a skill, src/skills/portals), `/give skill me portal`. What a portal is and does: [portals.md](portals.md).

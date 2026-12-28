@@ -12,14 +12,26 @@ entity spawn_realm_debuff(ecs* world, entity realm, entity prefab, const char* n
     return e;
 }
 
-// an instance of a debuff on who it's put, from a skill's user, for its DamageTime
+// a realm's debuff that harms no one: it multiplies a stat of who it's on (its realm's: StatLink, StatMultiplier)
+entity spawn_realm_debuff_stat(ecs* world, entity realm, const char* name, entity stat, float multiplier, double time, color c) {
+    const entity e = spawn_realm_debuff(world, realm, prefab_debuff, name, 0, 1, time, c);
+    zox_link(world, e, StatLink, stat);
+    zox_setv(e, StatMultiplier, multiplier);
+    return e;
+}
+
+// an instance of a debuff on who it's put, from a skill's user (neither for one born with it), for its DamageTime
 entity spawn_debuff(ecs* world, entity prefab, entity target, entity user, entity skill) {
     zox_instance(prefab);
     zox_name("debuff");
     zox_setv(e, DestroyInTime, zox_getv(prefab, DamageTime));
     zox_set_parent(world, e, target);
-    zox_link(world, e, Spawner, user);
-    zox_link(world, e, Skill, skill);
+    if (user) {
+        zox_link(world, e, Spawner, user);
+    }
+    if (skill) {
+        zox_link(world, e, Skill, skill);
+    }
     return e;
 }
 
@@ -34,7 +46,7 @@ void skill_on_hit(ecs* world, entity skill, entity user, entity target) {
         while (zox_children_next(children)) {
             for (int i = 0; i < children.count; i++) {
                 const entity child = children.entities[i];
-                if (zox_has(child, Dot) && zox_is_instance_of(child, prefab) &&
+                if (zox_is_instance_of(child, prefab) &&
                     zox_get_link(world, child, Skill) == skill) {
                     active = child;
                     break;

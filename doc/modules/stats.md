@@ -81,6 +81,12 @@ Top Hat's +3 strength, +2 agility). Put in an equip slot, `add_source_stats` add
 each; taken off, it takes them back (observers on an `EquipSlot`'s `DataLink`, parts/equipment/sys/stats.c). An
 attribute's bonuses follow (`DataDirty`).
 
+## A debuff on a stat
+
+A `StatMultiplier` (a slow's 0.6) counts only where its stat is read: `character_speed_system` multiplies the speed it carries by those on
+the character. The stat itself isn't touched, as gear and points do it, so a level raised or gear put on under a debuff is right
+too, nothing has to be taken off it after, and no save keeps a slow whose debuff is gone. Only the speed stat reads them today.
+
 ## A character's stats
 
 `fill_character_base_stats(world, character, realm, soul, health, is_player)` gives it every realm stat it doesn't

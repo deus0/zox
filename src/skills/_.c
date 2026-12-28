@@ -48,6 +48,7 @@ void import_skills(ecs* world) {
     zox_tsts_play_dead(world);
     zox_tsts_skill_pounce(world);
     zox_tsts_debuff_refresh();
+    zox_tsts_debuff_stat();
     zox_tsts_dots();
     zox_tsts_shot_spares_blocks(world);
     zox_tsts_pounce_touch();
