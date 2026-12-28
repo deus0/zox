@@ -8,6 +8,7 @@
  * */
 
 #include "dat/settings.c"
+#include "dat/emission.c"
 zox_tag(Particle3D);
 zox_tag(Particle3DEmitter);
 zox_tag(ParticleStreamer);       // an emitter whose ParticleEmitRate is a second's, not a frame's (sys/stream.c)

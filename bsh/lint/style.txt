@@ -30,7 +30,7 @@ ecs src/npcs/tst/npc_talk.c 3
 ecs src/npcs/tst/npcs_after_load.c 7
 ecs src/npcs/tst/quest_dialogue.c 8
 ecs src/npcs/tst/stream_npcs.c 4
-ecs src/particles/particles3/sys/emit.c 10
+ecs src/particles/particles3/fun/spawn.c 1
 ecs src/platforms/steam/fun/game_store.c 3
 ecs src/platforms/steam/tst/_.c 3
 ecs src/plots/prof/delta_log.c 10
@@ -734,7 +734,7 @@ reach src/pals/ui/overlay.c 3
 reach src/pals/ui/party.c 4
 reach src/particles/particles2/sys/emit.c 15
 reach src/particles/particles2/sys/noise.c 1
-reach src/particles/particles3/sys/stream.c 7
+reach src/particles/particles3/sys/stream.c 1
 reach src/parts/ins/slots.c 1
 reach src/parts/sys/bones.c 16
 reach src/parts/sys/combine.c 9

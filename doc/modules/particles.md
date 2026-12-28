@@ -10,6 +10,8 @@ Short lived entities that move, fade and go: points by default, or instanced mes
   its colour's alpha, which is its see through.
 - `spawn_particle3_burst` makes many in a vox's colours, `prefab` what they are (0: points). An emitter's
   `ParticlePrefabLink` picks its particles the same way.
+- Emitters and streamers spawn in batches, all of a frame's together ([how](../patterns/spawning.md#many-at-once)). Their spread is seeded by the frame and the emitter's
+  number. A burst and 2D emitters spawn one at a time.
 - A streamer (`add_prefab_particle3_streamer`) lets out so many a second in its parent's `Color`, its own a tint of it, as big
   as its `LocalScale1` and as bright as its `Brightness`. Several on one parent make a fire ([torches](../features/torches.md)).
 
@@ -37,4 +39,4 @@ Short lived entities that move, fade and go: points by default, or instanced mes
 - With instancing off (`zox_disable_particles_gpu_instancing`) points still draw, meshes don't.
 
 Tests: `particle_mesh` (draws counted, size, fade, brightness), `smash_chips` (a block's chips are its voxels),
-`particle_burst`, `particle_emit`.
+`particle_burst`, `particle_emit`, `particle_batch` (many emitters, two prefabs), `particle_batch_ends`, `particle_seeds`, `perf_particle_emit` (what it costs).

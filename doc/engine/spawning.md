@@ -38,12 +38,28 @@ Most of a spawn's cost comes after the system, when flecs merges the frame's cha
 - **One kind of children through a prefab's tree**, non fragmenting (children.md).
 - **Spread spawning over frames.** Several spawners landing in one frame (a chunk's block voxes, npcs, their
   labels' glyphs) are the worst frames, each can do its share a frame and leave the rest.
-- **Bulk spawning** (`zox_bulk_spawn`): many entities straight into their table with their data, 2000 npcs in 3ms
-  against 77ms one at a time (`tst mass_spawn`). It can't run deferred (inside normal systems), only from an
-  immediate system or between frames, so it isn't used in game yet. Children need their parent set after
-  (`zox_bulk_parent`), bulk data skips registering them. A batch can be capped by its size.
+- **Batches** (`zox_bulk_spawn`): many entities straight into their table with their data, for many of one prefab at once. Particles are
+  spawned so. How, and what to look out for: [the pattern](../patterns/spawning.md#many-at-once). What it saves is
+  [below](#a-batch-against-one-at-a-time)
 - **Fewer entities.** A label as one mesh, not a glyph entity per letter: name labels and markers use glyph maps
   (`TextGlyphMap`, [uis.md](../modules/uis.md#glyph-maps)), 3 entities a label, not 17; other texts keep their glyphs.
+
+## A batch against one at a time
+
+What a frame of emitting costs, ms, one at a time in a deferred system then in a batch (2026-12-29, release, 16 threads, no drawing, `perf_particle_emit`).
+Each the median of 5 runs, the two ways in turns. A particle lives 5 frames, so merges have as many deletes as spawns.
+
+| Particles a frame | System | Merges | Frame |
+|---|---|---|---|
+| 1 | 0.000, 0.002 | 0.003, 0.001 | 0.21, 0.20 |
+| 10 | 0.001, 0.003 | 0.013, 0.004 | 0.18, 0.17 |
+| 100 | 0.008, 0.008 | 0.12, 0.03 | 0.31, 0.21 |
+| 1000 | 0.07, 0.04 | 1.11, 0.31 | 1.41, 0.55 |
+| 10000 | 0.74, 0.33 | 10.6, 2.9 | 12.0, 3.6 |
+
+- From one emitter. From a hundred, each in a table of its own, it's the same within 0.03 ms: they share the batch
+- At 1 and 10 a frame the difference is a hundredth of a ms, less than a frame moves by itself. From 100 on it's in the frame
+- 2000 entities with 3 children each win less, their parents are set one by one (`tst mass_spawn`)
 
 ## Measuring
 

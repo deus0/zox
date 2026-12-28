@@ -1,4 +1,3 @@
-#include "spawn.c"
 #include "emit.c"
 #include "noise.c"
 #include "render.c"

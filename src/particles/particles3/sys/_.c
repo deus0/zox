@@ -9,9 +9,10 @@ void zox_systems_particles3(ecs* world) {
         [out] animations.FadeOutTime,
         [out] animations.AnimationStart,
         [none] Particle3D);
-    zox_system_1(
+    // batches (zox_bulk_spawn) at the frame's end: an immediate system there adds no merge, in zoxp_spawn it splits the main thread's run
+    zox_system_immediate_all(
         particle3_stream_system,
-        zoxp_spawn,
+        zoxp_writable,
         [in] transforms3.Position3D,
         [in] transforms3.Bounds3D,
         [in] colorz.Color,
@@ -22,9 +23,9 @@ void zox_systems_particles3(ecs* world) {
         [in] transforms.LocalScale1,
         [none] particles3.ParticleStreamer
     );
-    zox_system_1(
+    zox_system_immediate_all(
         particle3d_emit_system,
-        zoxp_spawn,
+        zoxp_writable,
         [in] transforms3.Position3D,
         [in] particles.ParticleEmitRate,
         [in] transforms3.Bounds3D,

@@ -9,44 +9,50 @@ void particle3_stream_system(iter* it) {
     init_delta_time();
     const double now = zox_current_time;
     const double before = now - (delta_time > 0.1 ? 0.1 : delta_time);
-    zox_sys_world();
-    zox_sys_begin();
-    zox_sys_in(Position3D);
-    zox_sys_in(Bounds3D);
-    zox_sys_in(Color);
-    zox_sys_in(ParticleEmitRate);
-    zox_sys_in(ParticleLife);
-    zox_sys_in(Gravity3D);
-    zox_sys_in(Brightness);
-    zox_sys_in(LocalScale1);
-    for (int i = 0; i < it->count; i++) {
-        zox_sys_e();
-        zox_sys_i(Position3D, position);
-        zox_sys_i(Bounds3D, bounds);
-        zox_sys_i(Color, c);
-        zox_sys_i(ParticleEmitRate, rate);
-        zox_sys_i(ParticleLife, life);
-        zox_sys_i(Gravity3D, gravity);
-        zox_sys_i(Brightness, brightness);
-        zox_sys_i(LocalScale1, scale);
-        const double phase = (double) (e % 97) / 97.0;     // each its own offset
-        const int count = (int) (floor(now * rate->value + phase) - floor(before * rate->value + phase));
-        if (count <= 0) {
-            continue;
-        }
-        const entity parent = zox_get_parent(world, e);
-        const color particle_color = zox_valid(parent) && zox_has(parent, Color) ? color_tinted(zox_getv(parent, Color), c->value) : c->value;
-        const float3 s = bounds->value;
-        const entity prefab = get_particle3_prefab(world, e);
-        for (int j = 0; j < count; j++) {
-            const float3 p = float3_add(position->value, (float3) { randf_range(-s.x, s.x), randf_range(-s.y, s.y), randf_range(-s.z, s.z) });
-            const entity particle = spawn_particle3_from(world, prefab, p, float3_zero, particle_color);
-            zox_setv(particle, Velocity3D, ((float3) { randf_range(-0.2f, 0.2f), 0, randf_range(-0.2f, 0.2f) }));
-            zox_setv(particle, Gravity3D, gravity->value);
-            zox_setv(particle, DestroyInTime, life->value * randf_range(0.7f, 1.0f));
-            zox_setv(particle, Brightness, brightness->value);
-            zox_setv(particle, Scale1, scale->value * zox_getv(prefab, Scale1));
+    zox_sys_world2();
+    Particle3Emission_array_d* emissions = create_Particle3Emission_array_d(16);
+    uint number = 0;
+    while (zox_sys_next()) {
+        zox_sys_begin();
+        zox_sys_in(Position3D);
+        zox_sys_in(Bounds3D);
+        zox_sys_in(Color);
+        zox_sys_in(ParticleEmitRate);
+        zox_sys_in(ParticleLife);
+        zox_sys_in(Gravity3D);
+        zox_sys_in(Brightness);
+        zox_sys_in(LocalScale1);
+        for (int i = 0; i < it->count; i++, number++) {
+            zox_sys_e();
+            zox_sys_i(Position3D, position);
+            zox_sys_i(Bounds3D, bounds);
+            zox_sys_i(Color, c);
+            zox_sys_i(ParticleEmitRate, rate);
+            zox_sys_i(ParticleLife, life);
+            zox_sys_i(Gravity3D, gravity);
+            zox_sys_i(Brightness, brightness);
+            zox_sys_i(LocalScale1, scale);
+            const double phase = (double) (e % 97) / 97.0;     // each its own offset
+            const int count = (int) (floor(now * rate->value + phase) - floor(before * rate->value + phase));
+            if (count <= 0) {
+                continue;
+            }
+            const entity parent = zox_get_parent(world, e);
+            Particle3Emission emission = get_particle3_emission(world, e, ~number);     // a seed none of the frame's emitters has (emit.c)
+            emission.count = count;
+            emission.position = position->value;
+            emission.bounds = bounds->value;
+            emission.color = zox_valid(parent) && zox_has(parent, Color) ? color_tinted(zox_getv(parent, Color), c->value) : c->value;
+            emission.velocity = float3_zero;
+            emission.spread = (float3) { 0.2f, 0, 0.2f };
+            emission.gravity = gravity->value;
+            emission.brightness = brightness->value;
+            emission.size *= scale->value;
+            emission.life = (float2) { life->value * 0.7f, life->value };
+            Particle3Emission_array_d_add(emissions, emission);
         }
     }
+    spawn_particle3_emissions(world, emissions);
+    dispose_Particle3Emission_array_d(emissions);
     zox_sys_on_end();
 } zoxd_system(particle3_stream_system);

@@ -43,7 +43,7 @@ What bit us, or would have, and the test that shows it (`bash bsh/tst.sh <name>`
   what it wants made, or queues it, and a system on the main thread creates (tst flecs_worker_create, which asks a child process, as flecs
   aborts; a build with flecs's asserts off skips it).
 - **`ecs_bulk_init` in a system.** It asserts "cannot call bulk_init() while world is readonly": bulk spawning is for an immediate system or
-  between frames (tst flecs_bulk_deferred).
+  between frames ([how](../patterns/spawning.md#many-at-once), tst flecs_bulk_deferred).
 - **A bulk spawn's `OnAdd` observer runs before the data is in.** The values of a bulk's data are read as unset there, and `OnSet`
   has them. Each entity is heard once by each (tst flecs_bulk_observers).
 - **A value written in place is seen by the next system of the phase,** on one thread and on 4 (tst flecs_in_place_next). A set is not
