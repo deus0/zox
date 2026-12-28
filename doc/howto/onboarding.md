@@ -184,6 +184,8 @@ children are available after deferred changes merge. Pass known inputs along dur
 
 ## 5. House Rules
 
+- **Its tool grows with it.** A new system of any size gets the means to see and change it while it's built, not after: a view in the
+  editor, and the same as text in the terminal. It's then debugged with them (a brain and its editor, 2026-12-29).
 - **Find the cause.** Reproduce the reported path before reducing it to a test. Sky noise once followed
   head motion because the shader used screen coordinates. Sampling by direction fixed both eyes and
   preserved world rotation. See [the shader](../../res/shaders/skybox.frag).

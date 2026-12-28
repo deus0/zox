@@ -73,6 +73,9 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       is both ecs control and batch processing (doc/design/neurals.md). Every neuron runs every frame on its sources' last signals
       (decided 2026-12-29: responsive and fluid first, learning may be worse and is polished after). Its reaction, learning and speed in
       doc/stats/neurals.md (in work)
+   - [ ] [editor] a brain editor beside it: a running brain in the node graph window, its neurons, clusters, links by weight and signals live,
+        edited as it runs (add, link, cut, a weight, a reward, a frame at a time). The same as text in the terminal, to debug one with no
+        window (in work, the text first)
 2. [ ] [neurals] brains moving npcs: a proposal first (doc/plans/neurals.md), its design agreed before any of it is built
 3. [ ] [particles] a system's particles spawned as one batch after its iterator, emitters and streams alike, with a sample of batch and of
       single spawns and the pattern in the spawning doc (in work)
