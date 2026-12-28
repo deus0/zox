@@ -68,8 +68,13 @@ static inline byte zox_tst_menu_settled(ecs* world, entity canvas, entity menu, 
     if (!zox_valid(menu)) {
         return 0;
     }
+    // popping open its scale goes past 1, its edges off the canvas while its middle holds still
+    if (zox_has(menu, LocalScale1) && fabsf(zox_getv(menu, LocalScale1) - 1) > 0.001f) {
+        *settle = (zox_tst_ui_settle) { 0 };
+        return 0;
+    }
     const entity list = zox_tst_menu_list(world, menu);
-    return zox_tst_ui_settled(world, canvas, list ? list : menu, settle) || frames >= 120;
+    return zox_tst_ui_settled(world, canvas, list ? list : menu, settle) || frames >= 600;
 }
 
 // clicks the start menu with the fake mouse once it's up (any input opens the main menu, on a device mode switch: a

@@ -353,6 +353,7 @@ byte zox_tst_options_tabs_ready(ecs* world) {
         if (!main_menu) {
             return 0;
         }
+        set_setting_byte(world, get_settings(world), "Post Processing", 1);     // a game's to turn on, its group's rows shown
         zox_tst_otabs_stage = 1;
         zox_tst_otabs_frames = 0;
         return 0;

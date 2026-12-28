@@ -181,7 +181,7 @@ byte zox_tst_mouse_click_ready(ecs* world) {
             break;
         case 14:
             zox_tst_waiting = "releasing on new game";
-            if (!zox_tst_mouse_hold(world, zox_tst_mouse_on_button, 0)) {
+            if (!zox_tst_mouse_hold(world, zox_tst_mouse_on_button, 0) || !new_realms) {     // spawned a little after its click
                 return 0;
             }
             zox_tst_check(new_realms == 1, "releasing on new game opened [%i] new realm menus, expected 1", new_realms);
