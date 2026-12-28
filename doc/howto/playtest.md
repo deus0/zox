@@ -90,6 +90,7 @@ bash bsh/tool.sh play stop
 | `head yaw pitch [roll]` / `head off` | XR's head turned (degrees, pitch down is negative); a headset's in place of its tracking until `head off` |
 | `views eyes` / `views both` | XR drawn an eye at a time, or both in one pass (multiview, when it's on) |
 | `time off` / `time on` | the world held still (game time stopped), for shots to compare |
+| `time <seconds>` | a frame is this much game time however long it took to draw: `time 0.033` moves smoothly on a slow machine, a tenth of a second at most, `time on` the usual |
 | `cubes` | a red cube above the view's middle, a blue one below: which way up the view is drawn (gone in 60s) |
 | `options` | opens the options window, as the main menu's Options button does |
 | `mode hands\|controllers` | XR virtual hands (hand tracking: the aim, a pinch `pad rt`/`pad lt`, a grasp `pad rb`/`pad lb`; sticks and face buttons dropped) or virtual controllers (the default) |

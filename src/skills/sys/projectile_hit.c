@@ -26,6 +26,15 @@ static void projectile_damage_character(ecs* world, entity projectile, entity hi
     skill_hit_character(world, skill, user, hit, zox_getv(projectile, Damage), normal);
 }
 
+// a block one hits is damaged, unless its skill spares them
+static void projectile_damage_block(ecs* world, entity projectile, const RaycastVoxelData* at, float damage) {
+    const entity skill = zox_get_link(world, projectile, ProjectileSkill);
+    if (zox_valid(skill) && zox_has(skill, SkillSparesBlocks)) {
+        return;
+    }
+    damage_terrain_block(world, zox_get_link(world, projectile, ProjectileUser), at->chunk, at->positionl, damage, at->hit, at->normal);
+}
+
 void projectile_hit_system(iter* it) {
     zox_sys_on_begin();
     byte dbg_log = 0;
@@ -107,7 +116,7 @@ void projectile_hit_system(iter* it) {
             zox_valid(hit) &&
             zox_has(hit, TerrainChunk))
         {
-            damage_terrain_block(world, zox_get_link(world, e, ProjectileUser), hit, data.positionl, damage->value, data.hit, data.normal);
+            projectile_damage_block(world, e, &data, damage->value);
         }
         if (dbg_log) {
             zox_log("Projectile [%s] hit [%s] result [%i]",

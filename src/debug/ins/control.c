@@ -427,6 +427,7 @@ static void control_run(ecs* world, entity e, char* line) {
         xr_views_per_eye = !strcmp(rest, "eyes");  // eyes: each eye drawn alone, else both in one pass (multiview)
     } else if (!strcmp(verb, "time")) {
         updating_time = strcmp(rest, "off") != 0;  // off: the world held still, for like with like shots
+        zox_time_step = atof(rest);     // a number: a frame this many seconds, whatever it took to draw
     } else if (!strcmp(verb, "navigator")) {
         xr_navigator_set(world, !strcmp(rest, "on"));
     } else if (!strcmp(verb, "type")) {

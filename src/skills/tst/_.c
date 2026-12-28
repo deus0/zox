@@ -10,6 +10,7 @@
 #include "burn_death.c"
 #include "damage_resolution.c"
 #include "dots.c"
+#include "shot_spares_blocks.c"
 #include "pounce.c"
 #include "pounce_touch.c"
 #endif

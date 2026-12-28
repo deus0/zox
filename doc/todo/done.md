@@ -13,6 +13,9 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
   [how](../modules/editor.md#viewers))
 - 2026-12-28 [editor] a texture viewer opened from the inspector: large sharp pixels on a checkerboard, zoomed and dragged (tst
   texture_view, [how](../modules/editor.md#viewers))
+- 2026-12-28 [turrets] their shots leave blocks whole (`SkillSparesBlocks`) and are seen across a square: a skill says how big and how bright
+  its shot is. They fire when a shot would pass through their target, not by an angle ([how](../modules/turrets.md), tst shot_spares_blocks)
+- 2026-12-28 [debug] control line `time <seconds>` makes every frame that long ([playtest.md](../howto/playtest.md))
 - 2026-12-28 [controllers] the first person camera on a body with no head read eyes its bone does not have and crashed: it is left where it
   is till there are some (tst place_camera_head)
 - 2026-12-28 [editor] a scene window: the world through a camera of its own, flown with the right button held, with a grid on the

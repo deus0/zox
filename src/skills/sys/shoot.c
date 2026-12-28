@@ -1,5 +1,6 @@
 // Spawns a projectile from raycast point
 #define shoot_speed 4.0f       // a shot's speed a unit of its skill's range, a second
+#define shoot_size 0.1f        // a shot's size, metres, without its skill's own (Scale1)
 
 void shoot_system(iter* it) {
     zox_sys_on_begin();
@@ -68,17 +69,21 @@ void shoot_system(iter* it) {
         color projectile_color = zox_has(e, Color) ?
             zox_getv(e, Color) :
             color_white;
-        spawn_projectile(
+        const entity shot = spawn_projectile(
             world,
             prefab_projectile,
             user,
             e,
             position,
             rotation,
-            0.1f,
+            zox_has(e, Scale1) ? zox_getv(e, Scale1) : shoot_size,
             shot_speed,
             damage,
             projectile_color);
+        // and its glow: past 1 it blooms
+        if (zox_has(e, Brightness)) {
+            zox_setv(shot, Brightness, zox_getv(e, Brightness));
+        }
     }
     zox_sys_on_end();
 } zoxd_system(shoot_system);

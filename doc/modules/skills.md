@@ -16,6 +16,9 @@ skillbook (skills) or the inventory (items, stacked as a pickup's). `tst give_co
 from its middle, in its own frame), else its hand, its camera, or itself. `shoot_system` asks it. A shot never hits who shot it,
 nor a block vox that did (`raycast_voxel_node`'s caster). A skill with no `SkillCost` is free, its user needs no such stat.
 
+What its shot is, is on the skill too: its colour (`Color`), its size in metres (`Scale1`) and its glow (`Brightness`, past 1 it
+blooms), each as usual without. A shot digs what it hits, unless its skill has `SkillSparesBlocks` (tst `shot_spares_blocks`).
+
 ## Portals
 
 `PortalCast` (a skill, src/skills/portals), `/give skill me portal`. What a portal is and does: [portals.md](portals.md).

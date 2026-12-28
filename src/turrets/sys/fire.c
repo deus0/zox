@@ -1,13 +1,15 @@
-#define turret_on_target 0.9985f    // the cosine of 3 degrees: a third of a block off at 6
+#define turret_on_target 0.15f      // metres its shot may pass from its target's middle, a slime's half its size
 #define turret_kick 1.6f            // radians a second its head's thrown up at by a shot
 
-// does it fire along a way to its target
+// would a shot along its barrel go through its target
+//  - by how far off it'd pass, not an angle: following one that hops its motors trail, by more degrees the closer it is
 static byte turret_fires_at(ecs* world, entity turret, float3 target) {
     float3 from;
     float4 rotation;
     user_muzzle(world, turret, &from, &rotation);
-    const float3 to = float3_normalize(float3_sub(target, zox_getv(turret, Position3D)));
-    return float3_dot(float4_rotate_float3(rotation, (float3) { 0, 0, -1 }), to) > turret_on_target;
+    const float3 to = float3_sub(target, zox_getv(turret, Position3D)), way = float4_rotate_float3(rotation, (float3) { 0, 0, -1 });
+    const float along = float3_dot(to, way);
+    return along > 0 && float3_length(float3_sub(to, float3_scale(way, along))) < turret_on_target;
 }
 
 // A turret's skills used (as action_activate_system does a character's), ready and its barrel on its target

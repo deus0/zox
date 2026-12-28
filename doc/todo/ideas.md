@@ -12,8 +12,8 @@ New modules and features, each its own module.
 ## Turrets
 Placed, aiming and shooting ([design](../design/turrets.md)). Left:
 - Monsters going for turrets, by choice and not only the one that hit them. Shots led ahead of one that runs
-- A kind for each realm metal in the game, its item found or made
-- A stress test, 10 to 500 of them; a sample
+- One made from its metal, once there is crafting. Its level kept in the item as it is broken and picked up
+- A sample, once a realm with a few blocks is a few calls ([voxels](../../sam/terrain/voxels/_.c) is 89 lines for its ground alone)
 - Other attacks later: a beam, an area, one that slows
 
 ## Crafting
