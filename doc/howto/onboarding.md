@@ -225,13 +225,12 @@ Use the automated test harness to run a focused test or a module's suite.
 The everyday loop on linux keeps a headless program open, so a test's result is about a second away:
 
 ```bash
-bash bsh/reload.sh                    # once: builds and opens it, a minute or more
-bash bsh/tst.sh player_spawn          # after each edit: what changed goes into it, then the test runs there
+bash bsh/tst.sh player_spawn          # after each edit: what changed goes into it, then the test runs there. The first opens it, a minute or more
 bash bsh/tst.sh player_spawn --fresh  # once before a commit: a program of its own
 ```
 
 The first line says where it ran, `fresh` and why when it can't be the open one ([more](../engine/tools.md#bshreloadsh-a-program-kept-open)).
-With none open every test builds and boots its own.
+An option (`--module`, `--nobuild`, `--unity`) builds a program for that one run: leave it out while you work.
 
 ```bash
 bash bsh/tst.sh list            # list tests

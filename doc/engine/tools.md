@@ -151,16 +151,18 @@ A headless program stays open, a change is built alone and loaded into it, and `
 from an edited line to its test's result ([how](modules.md#loaded-again-while-it-runs), linux x64).
 
 ```bash
-bash bsh/reload.sh                     # what changed is taken in; none open: it's built and started, a minute or more
-bash bsh/tst.sh pal_rules              # what changed is taken in, then the test runs in a copy of it
-bash bsh/tst.sh pal_rules --fresh      # a program of its own, as with none open
+bash bsh/tst.sh pal_rules              # what changed is taken in, then the test runs in a copy of it. None open: it's started, a minute or more
+bash bsh/tst.sh pal_rules --fresh      # a program of its own
+bash bsh/reload.sh                     # what changed is taken in, no test run
 bash bsh/reload.sh --restart           # a component or core changed: it says when
 bash bsh/reload.sh --stop
 ```
 
-- `--game <name>` with any of them: each game has its own open, zoxel unless said. A test runs in the newest built that has it
+- `--game <name>` with any of them: each game has its own open, the cube unless said. A test runs in the newest built that has it
 - `tst.sh` says which first, `in the open program` or `fresh` and why: a test that isn't headless, an option that needs a program of
-  its own (`--vulkan`, `--gdb`, `--repeat`), core's tests, a change that couldn't be taken. Suites and lints are always fresh
+  its own (`--vulkan`, `--gdb`, `--repeat`, `--module`). Suites and lints are always fresh, and all of ci's (`CI` set)
+- What can't be loaded into it (core, a component) starts it again by itself, as long as a build, and the next test is quick again
+- A test in it takes no place in the line of runs ([tests.md](tests.md)), only its start does
 - Changes are found by the sources' content against what the program was built of, so a commit or a checkout is no different
 - Each test's copy (a fork) begins on the world as it was started and leaves nothing to the next. Its output is in
   `tst/reload/<game>/tests/`

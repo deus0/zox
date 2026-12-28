@@ -92,7 +92,7 @@ requires the full application. Mark long player journeys with `zox_tst_set_game`
 [tools](../engine/tools.md), not tests. Use `zox_tst_set_stress` for large correctness loads and `zox_tst_set_perf` for
 [benchmarks](benchmarks.md). See [harness](../../src/_/tst/_.c) and [test commands](../engine/tests.md).
 
-With a program open (`bash bsh/reload.sh`) a headless test by name runs in a copy of it, `--fresh` in one of its own
+A headless test by name runs in a copy of the program kept open, started by the first, `--fresh` in one of its own
 ([onboarding](../howto/onboarding.md#7-tests)). In the open one the whole game is booted: find what the test made, not the only one there is.
 
 ```sh

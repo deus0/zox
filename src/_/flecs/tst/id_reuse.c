@@ -10,7 +10,9 @@ byte zox_tst_instance_id_reuse_ready(ecs* world) {
     return 1;
 }
 
-void zox_tst_instance_id_reuse_check(ecs* world) {
+void zox_tst_instance_id_reuse_check(ecs* game_world) {
+    (void) game_world;
+    ecs* world = ecs_mini();     // of its own: ids as they come, whatever ran before
     const entity prefab = zox_new();
     zox_make_prefab(prefab);
     // a child with an id above its prefab's (recycled ids can come lower)
@@ -32,6 +34,7 @@ void zox_tst_instance_id_reuse_check(ecs* world) {
     }
     zox_tst_check(victim, "no entity came at the instance's id + [%u], the test couldn't set up", offset);
     if (!victim) {
+        ecs_fini(world);
         return;
     }
     zox_delete(victim);
@@ -46,4 +49,5 @@ void zox_tst_instance_id_reuse_check(ecs* world) {
     zox_tst_check((uint) copy != (uint) victim || (copy >> 32) > (victim >> 32),
         "the instance's child took the deleted entity's id with generation [%u], not above its [%u]",
         (uint) (copy >> 32), (uint) (victim >> 32));
+    ecs_fini(world);
 }

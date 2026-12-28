@@ -64,19 +64,20 @@ if [[ -z ${zox_tst_slot:-} && " $* " == *" --record "* && ! ${1:-all} =~ ^(all|l
     fi
 fi
 
+# a test by name runs in the program open in this worktree (bsh/reload.sh), started if none is, or is said why not and is fresh.
+#  Not in ci, where a run is one build. It takes no place in the line below, only its start does: a test there is a second
+if [[ -z ${zox_tst_fresh:-} && ! ${1:-all} =~ ^(all|list|stress|code_stats|module_builds|lint.*|perf_.*|-.*)$ ]] && [[ -z ${zox_tst_slot:-} && -z ${CI:-} && $(uname) == Linux ]]; then
+    code=0
+    bash "$(dirname "${BASH_SOURCE[0]}")/tests/open.sh" "$@" || code=$?
+    [[ ${code} == 75 ]] || exit "${code}"
+    export zox_tst_fresh=1      # said once, it may ask for itself again
+fi
+
 # a few test runs at once on a machine, across worktrees (bsh/tests/slot.sh); the whole suite and speed tests alone
 if [[ -z ${zox_tst_slot:-} && ${1:-list} != list && ${1:-} != lint ]]; then
     slot=(bash "$(dirname "${BASH_SOURCE[0]}")/tests/slot.sh")
     [[ $1 == perf_* || $1 == stress || ( $1 == all && " $* " != *" --module "* ) ]] && slot+=(--alone)
     exec "${slot[@]}" bash "${BASH_SOURCE[0]}" "$@"
-fi
-
-# a program is open in this worktree (bsh/reload.sh): a test by name runs in it, or is said why not and is fresh
-if [[ -z ${zox_tst_fresh:-} && ! ${1:-all} =~ ^(all|list|stress|code_stats|module_builds|lint.*|-.*)$ ]] && compgen -G "tst/reload/*/pid" > /dev/null; then
-    code=0
-    bash "$(dirname "${BASH_SOURCE[0]}")/tests/open.sh" "$@" || code=$?
-    [[ ${code} == 75 ]] || exit "${code}"
-    export zox_tst_fresh=1      # said once, it may ask for itself again
 fi
 
 module_name=""
