@@ -128,6 +128,8 @@ From playing the game: confirm, reproduce in a test, then fix. Fixed ones go to 
   the minimap crashed; a crash switching windows (tests coop_block_crack, coop_map_markers, navigator_inventory pass)
 
 ## Engine bugs
+- a dark column one pixel wide at the screen's left edge, from the outline pass (2026-12-28)
+- the first press or tap after changing device (pad, keys, touch) only changes the device, what it was for isn't done (2026-12-28)
 - vulkan's validation reports `mask_texture` bound to a colour texture where a mask of whole numbers goes, as a voxel world starts
   (zoxel and the voxels sample, 2026-12-27): ten at once, then its limit hides the rest, so whether it goes on isn't known
 - [ ] outline_views (2026-12-28): with Camera Outlines on, no ring is drawn round the slime or the grass. Fails on master too, in parts' module build

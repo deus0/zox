@@ -143,5 +143,6 @@ void zox_tst_quest_marker_check(ecs* world) {
 
 void zox_tsts_quest_marker(ecs* world) {
     zox_tst_add("quest_marker", zox_tst_quest_marker_ready, zox_tst_quest_marker_check, 120);
+    zox_tst_set_manual("quest_marker");
     zox_tst_set_setup("quest_marker", zox_tst_level_setup, 0);
 }

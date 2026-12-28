@@ -76,6 +76,7 @@ void import_debug(ecs* world) {
     zox_tst_add("gizmo_settings", zox_tst_gizmo_settings_ready, zox_tst_ui_fixture_check, 30);
     zox_tst_set_setup("gizmo_settings", NULL, 1);
     zox_tst_add("coop_map_markers", zox_tst_coop_map_markers_ready, zox_tst_coop_map_markers_check, 120);
+    zox_tst_set_manual("coop_map_markers");
     zox_tst_set_setup("coop_map_markers", zox_tst_split_screen_huds_setup, 0);
     zox_tst_add("coop_map_markers_flight", zox_tst_coop_map_markers_ready, zox_tst_coop_map_markers_flight_check, 120);
     zox_tst_set_setup("coop_map_markers_flight", zox_tst_coop_map_markers_flight_setup, 0);

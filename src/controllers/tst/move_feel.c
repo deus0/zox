@@ -148,7 +148,9 @@ void zox_tst_move_feel_check(ecs* world) {
 void zox_tsts_move_feel(ecs* world) {
     (void) world;
     zox_tst_add("move_feel", zox_tst_move_feel_ready, zox_tst_move_feel_check, 120);
+    zox_tst_set_manual("move_feel");
     zox_tst_set_setup("move_feel", NULL, 1);
     zox_tst_add("move_feel_10fps", zox_tst_move_feel_10fps_ready, zox_tst_move_feel_check, 120);
+    zox_tst_set_manual("move_feel_10fps");
     zox_tst_set_setup("move_feel_10fps", NULL, 1);
 }

@@ -1,22 +1,11 @@
 // tst: npc_skeletons, humanoid npcs get their bodies (they were invisible)
-//  - a realm of its own (world_only.c, no game, no player), spawns one in the void from the realm's humanoid prefab (as streaming does), one from the base
-//      skeleton prefab
+//  - a realm of its own with a box body (people.c), one spawned in the void from its villager kind, as streaming does, one from the
+//      base skeleton prefab
 //  - each: a chest slot (Body), body parts attached (its DataLink), a skeleton (SkeletonLink)
 //  - run: bash bsh/tst.sh npc_skeletons
 int zox_tst_skeletons_stage = 0;
 int zox_tst_skeletons_frames = 0;
 entity zox_tst_skeletons[2];
-
-// the realm's humanoid character prefab (Boney, a villager)
-static inline entity zox_tst_realm_humanoid(ecs* world, entity realm) {
-    entity found = 0;
-    zox_each_link(world, realm, CharacterLinks, meta) {
-        if (zox_has(meta, Villager)) {
-            found = meta;
-        }
-    }
-    return found;
-}
 
 // once their chest part and skeleton are there
 static inline byte zox_tst_skeletons_built(ecs* world, entity e) {
@@ -26,7 +15,6 @@ static inline byte zox_tst_skeletons_built(ecs* world, entity e) {
 
 // a fixture: a realm of its own (world_only.c, no game, no player) to spawn npcs into, in the void (nothing streams
 //  there): 1 once its characters are made; register the test with zox_tst_set_setup(name, NULL, 1)
-#define zox_tst_npc_void ((float3) { 0, 1000, 0 })
 static inline byte zox_tst_npc_world(ecs* world, entity* realm, entity* terrain) {
     zox_tst_waiting = "a realm of its own and its characters";
     if (!zox_tst_generated_world_ready(world)) {
@@ -41,21 +29,12 @@ byte zox_tst_npc_skeletons_ready(ecs* world) {
     // a realm of its own (world_only.c), no game, no player: the npcs spawn in the void, nothing streams there
     zox_tst_skeletons_frames++;
     zox_tst_progress(zox_tst_skeletons_stage * 1000 + zox_tst_skeletons_frames);
-    if (!zox_tst_generated_world_ready(world)) {
+    entity realm, terrain;
+    if (!zox_tst_npc_bodies_ready(world, &realm, &terrain)) {
         return 0;
     }
-    const entity realm = zox_tst_world_realm;
-    const entity terrain = zox_tst_world_terrain;
     if (zox_tst_skeletons_stage == 0) {
-        zox_tst_waiting = "the realm's humanoid";
         const entity humanoid = zox_tst_realm_humanoid(world, realm);
-        if (!zox_valid(humanoid)) {
-            if (zox_tst_skeletons_frames > 600) {
-                zox_tst_check(0, "the realm has no humanoid character prefab");
-                return 1;
-            }
-            return 0;
-        }
         float3 position = { 0, 1000, 0 };
         zox_tst_skeletons[0] = spawn_character3_npc(world, humanoid, realm, terrain, 1, 0, 0, position, quaternion_identity, NULL);
         position.x += 2;

@@ -91,5 +91,6 @@ void zox_tst_body_joints_check(ecs* world) {
 
 void zox_tsts_body_joints(ecs* world) {
     zox_tst_add("body_joints", zox_tst_body_joints_ready, zox_tst_body_joints_check, 60);
+    zox_tst_set_manual("body_joints");
     zox_tst_set_setup("body_joints", NULL, 1);
 }

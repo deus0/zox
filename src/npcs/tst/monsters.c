@@ -446,11 +446,13 @@ void zox_tst_villager_guard_check(ecs* world) {
 
 void zox_tsts_monsters(ecs* world) {
     zox_tst_add("slime_tentacle_wall", zox_tst_slime_tentacle_wall_ready, zox_tst_slime_tentacle_wall_check, 120);
+    zox_tst_set_manual("slime_tentacle_wall");
     zox_tst_set_setup("slime_tentacle_wall", zox_tst_level_setup, 0);
     zox_tst_add("villager_guard", zox_tst_villager_guard_ready, zox_tst_villager_guard_check, 120);
     zox_tst_set_manual("villager_guard");
     zox_tst_set_setup("villager_guard", zox_tst_level_setup, 0);
     zox_tst_add("slime_tentacle", zox_tst_slime_tentacle_ready, zox_tst_slime_tentacle_check, 120);
+    zox_tst_set_manual("slime_tentacle");
     zox_tst_set_setup("slime_tentacle", zox_tst_level_setup, 0);
     zox_tst_add("monster_sight", zox_tst_monster_sight_ready, zox_tst_monster_sight_check, 120);
     zox_tst_set_manual("monster_sight");

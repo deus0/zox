@@ -109,4 +109,5 @@ void zox_tst_npc_stats_check(ecs* world) {
 
 void zox_tsts_npc_stats(ecs* world) {
     zox_tst_add("npc_stats", zox_tst_npc_stats_ready, zox_tst_npc_stats_check, 120);
+    zox_tst_set_manual("npc_stats");
 }

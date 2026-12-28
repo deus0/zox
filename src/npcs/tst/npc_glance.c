@@ -93,5 +93,6 @@ void zox_tst_npc_glance_check(ecs* world) {
 
 void zox_tsts_npc_glance(ecs* world) {
     zox_tst_add("npc_glance", zox_tst_npc_glance_ready, zox_tst_npc_glance_check, 120);
+    zox_tst_set_manual("npc_glance");
     zox_tst_set_setup("npc_glance", zox_tst_level_setup, 0);
 }

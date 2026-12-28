@@ -148,6 +148,9 @@ Do not copy a fixture or make a lower module call a higher module's helper.
   sunlight to settle was most of `glow_views`' and `door_glow`'s time.
 - **Check the engine, not a design choice** (2026-12-24): that light spreads from a glow stone is a test, that every room has
   one is design and changes freely. Such a check goes, the engine's part keeps a small test of its own.
+- **An engine test brings what it needs** (2026-12-28): never a game's people, items or towns, a sample has none and a game changes
+  them. Someone there is a character with a collider (`zox_tst_npcs_ready`, src/npcs/tst/people.c), a body is made of boxes
+  (`zox_tst_npc_bodies_ready`, src/parts/tst/box_body.c), an item a bare one. A game is mostly data and needs few tests.
 - **Wait for the whole state the assertions need.** `player_spawn` waits directly for `Grounded == ground_state_grounded`,
   air at the character's origin and solid ground within four blocks below, on the flat one-column test fixture. It has no
   fixed settling delay: waiting for the required physical state is both deterministic and faster; none of those assertions

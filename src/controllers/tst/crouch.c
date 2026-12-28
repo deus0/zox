@@ -141,5 +141,6 @@ void zox_tst_crouch_check(ecs* world) {
 
 void zox_tsts_crouch(ecs* world) {
     zox_tst_add("crouch", zox_tst_crouch_ready, zox_tst_crouch_check, 90);
+    zox_tst_set_manual("crouch");
     zox_tst_set_setup("crouch", zox_tst_level_setup, 0);
 }

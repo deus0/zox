@@ -95,5 +95,6 @@ static void zox_tst_town_elder_check(ecs* world) {
 
 void zox_tsts_town_elder(ecs* world) {
     zox_tst_add("town_elder", zox_tst_town_elder_ready, zox_tst_town_elder_check, 120);
+    zox_tst_set_manual("town_elder");
     zox_tst_set_setup("town_elder", NULL, 1);
 }

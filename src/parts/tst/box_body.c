@@ -7,8 +7,8 @@
 // the head's size, of a limb's (a game's is 0.82: xr_lean, its eyes out of the shoulders bending)
 float zox_tst_box_head = 1.0f / 3;
 
-// a body part item, a box of voxels (a body voxel each) its model
-entity zox_tst_box_part(ecs* world, entity realm, const char* name, byte type, int3 size) {
+// a model, a box of voxels (a body voxel each)
+entity zox_tst_box_model(ecs* world, entity realm, const char* name, int3 size, color_rgb fill) {
     const byte depth = body_limb_depth() + 1;
     ModelLods lods = { 0 };
     const entity model = spawn_vox_lods(world, realm, name, depth, &lods);
@@ -21,13 +21,19 @@ entity zox_tst_box_part(ecs* world, entity realm, const char* name, byte type, i
     zox_setv(model, ChunkSize, size);
     ColorRGBs* colors = zox_getm(model, ColorRGBs);
     resize_ColorRGBs(colors, 1);
-    colors->value[0] = (color_rgb) { 200, 150, 120 };
+    colors->value[0] = fill;
+    return model;
+}
+
+// a body part item, a box its model
+entity zox_tst_box_part(ecs* world, entity realm, const char* name, byte type, int3 size) {
+    const entity model = zox_tst_box_model(world, realm, name, size, (color_rgb) { 200, 150, 120 });
     const entity item = spawn_realm_item2(world, prefab_item, name);
     zox_set_parent(world, item, realm);
     zox_add(item, BodyPart);
     zox_set_link(world, item, ModelLink, model);
     zox_setv(item, SlotType, type);
-    zox_setv(item, MaxRenderDepth, depth);
+    zox_setv(item, MaxRenderDepth, body_limb_depth() + 1);
     return item;
 }
 

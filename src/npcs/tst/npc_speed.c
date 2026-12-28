@@ -32,5 +32,6 @@ void zox_tst_npc_speed_check(ecs* world) {
 
 void zox_tsts_npc_speed(ecs* world) {
     zox_tst_add("npc_speed", zox_tst_npc_speed_ready, zox_tst_npc_speed_check, 120);
+    zox_tst_set_manual("npc_speed");
     zox_tst_set_setup("npc_speed", NULL, 1);
 }

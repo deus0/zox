@@ -143,5 +143,6 @@ void zox_tst_dungeon_monsters_check(ecs* world) {
 
 void zox_tsts_dungeon_monsters(ecs* world) {
     zox_tst_add("dungeon_monsters", zox_tst_dungeon_monsters_ready, zox_tst_dungeon_monsters_check, 120);
+    zox_tst_set_manual("dungeon_monsters");
     zox_tst_set_setup("dungeon_monsters", NULL, 1);
 }

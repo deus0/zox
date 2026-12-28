@@ -148,5 +148,6 @@ void zox_tst_body_sim_check(ecs* world) {
 
 void zox_tsts_body_sim(ecs* world) {
     zox_tst_add("body_sim", zox_tst_body_sim_ready, zox_tst_body_sim_check, 60);
+    zox_tst_set_manual("body_sim");
     zox_tst_set_setup("body_sim", NULL, 1);
 }

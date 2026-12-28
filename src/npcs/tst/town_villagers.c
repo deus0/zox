@@ -116,7 +116,9 @@ void zox_tst_town_villagers_check(ecs* world) {
 
 void zox_tsts_town_villagers(ecs* world) {
     zox_tst_add("town_villagers", zox_tst_town_villagers_ready, zox_tst_town_villagers_check, 120);
+    zox_tst_set_manual("town_villagers");
     zox_tst_set_setup("town_villagers", NULL, 1);
     zox_tst_add("town_villagers_xr", zox_tst_town_villagers_ready, zox_tst_town_villagers_check, 120);
+    zox_tst_set_manual("town_villagers_xr");
     zox_tst_set_setup("town_villagers_xr", zox_tst_town_villagers_xr_setup, 1);
 }

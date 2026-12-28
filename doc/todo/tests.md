@@ -1,5 +1,5 @@
 # Tests
-- all test todos go here
+- all test todos go here, but the engine tests to remake: [engine_tests.md](engine_tests.md)
 
 - [ ] a test over 10 seconds fails the run: `bsh/tests/all.sh` only prints them till these are shorter or manual (CI 2026-12-26):
   coop_join_continue 35, gpu_restore_game 28, touch_actions 16, xr_multiview 13, taskbar_lifecycle 12, network_join_game 12,

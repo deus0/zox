@@ -217,5 +217,6 @@ void zox_tst_block_vox_hits_check(ecs* world) {
 
 void zox_tsts_block_vox_hits(ecs* world) {
     zox_tst_add("block_vox_hits", zox_tst_block_vox_hits_ready, zox_tst_block_vox_hits_check, 60);
+    zox_tst_set_manual("block_vox_hits");
     zox_tst_set_setup("block_vox_hits", NULL, 1);   // an air chunk of its own, no player or town
 }

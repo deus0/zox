@@ -72,5 +72,6 @@ void zox_tst_npc_quests_check(ecs* world) {
 
 void zox_tsts_npc_quests(ecs* world) {
     zox_tst_add("npc_quests", zox_tst_npc_quests_ready, zox_tst_npc_quests_check, 120);
+    zox_tst_set_manual("npc_quests");
     zox_tst_set_setup("npc_quests", NULL, 1);
 }

@@ -36,6 +36,8 @@ None: every function in `fun/` is used only inside the module. The way in is `in
 `src/quests/fun/reward.c`.
 
 ## Tests
+- `body_drops` (`tst/body_drops.c`): a dying character drops what it carries, a part of its body rarely, two more rarely, never all
+  of it
 - `coin_drop` (`tst/drop.c`): a dropped coin is a body — it pops, falls turning, bounces, settles on the ground; picked
   up it lands in the inventory and clinks by its metal's pitch
 - `pickup_count_timing` (`tst/timing.c`): the inventory quantity changes only after the world item reaches the player

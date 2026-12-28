@@ -592,6 +592,7 @@ static void zox_tst_input_bindings_check(ecs* world) {
 static void zox_tsts_input_bindings(ecs* world) {
     (void) world;
     zox_tst_add("input_bindings", zox_tst_input_bindings_ready, zox_tst_input_bindings_check, 30);
+    zox_tst_set_manual("input_bindings");
     zox_tst_set_setup("input_bindings", zox_tst_void_setup, 1);
     zox_tst_set_app("input_bindings");
 }

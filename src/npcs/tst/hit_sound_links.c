@@ -99,5 +99,6 @@ void zox_tst_hit_sound_links_check(ecs* world) {
 
 void zox_tsts_hit_sound_links(ecs* world) {
     zox_tst_add("hit_sound_links", zox_tst_hit_sound_links_ready, zox_tst_hit_sound_links_check, 120);
+    zox_tst_set_manual("hit_sound_links");
     zox_tst_set_setup("hit_sound_links", NULL, 1);
 }

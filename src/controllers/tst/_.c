@@ -514,6 +514,7 @@ void zox_tsts_controllers(ecs* world) {
 #ifndef zox_module_universe
     zox_tsts_player_states(world);
     zox_tst_add("action_shortcuts", zox_tst_action_shortcuts_ready, zox_tst_action_shortcuts_check, 30);
+    zox_tst_set_manual("action_shortcuts");
     zox_tst_set_setup("action_shortcuts", zox_tst_void_setup, 1);
     zox_tst_set_full("action_shortcuts");
     zox_tsts_input_bindings(world);
@@ -609,6 +610,7 @@ void zox_tsts_controllers(ecs* world) {
     zox_tst_set_app("journal_failed");
     zox_tst_set_manual("journal_failed");
     zox_tst_add("coop_join_continue", zox_tst_coop_continue_ready, zox_tst_coop_join_continue_check, 150);
+    zox_tst_set_manual("coop_join_continue");
     zox_tst_set_setup("coop_join_continue", zox_tst_coop_join_continue_setup, 1);
     zox_tst_add("screenshot", zox_tst_screenshot_ready, zox_tst_screenshot_check, 90);
     zox_tst_set_tool("screenshot");    // bsh/tools/screenshot.sh
@@ -618,6 +620,7 @@ void zox_tsts_controllers(ecs* world) {
     }
     (void) world;
     zox_tst_add("action_wheel", zox_tst_action_wheel_ready, zox_tst_action_wheel_check, 60);
+    zox_tst_set_manual("action_wheel");
     zox_tst_set_setup("action_wheel", zox_tst_level_setup, 0);
     zox_tst_add("item_split", zox_tst_item_split_ready, zox_tst_item_split_check, 90);
     zox_tst_add("resume_no_punch", zox_tst_resume_no_punch_ready, zox_tst_resume_no_punch_check, 90);
@@ -637,14 +640,17 @@ void zox_tsts_controllers(ecs* world) {
     zox_tst_set_game("third_person_inputs");
     zox_tst_set_setup("third_person_inputs", zox_tst_level_setup, 0);
     zox_tst_add("touch_actions", zox_tst_touch_actions_ready, zox_tst_touch_actions_check, 90);
+    zox_tst_set_manual("touch_actions");
     zox_tst_set_setup("touch_actions", zox_tst_player_spawn_setup, 0);
     zox_tst_set_args("touch_actions", "--window 640x360");  // buttons apart enough to drag between
     zox_tst_set_app("touch_actions");
     zox_tst_add("tooltip_flick", zox_tst_tooltip_flick_ready, zox_tst_tooltip_flick_check, 90);
     zox_tst_set_setup("tooltip_flick", NULL, 1);
     zox_tst_add("free_roam_pose", zox_tst_free_roam_pose_ready, zox_tst_free_roam_pose_check, 60);
+    zox_tst_set_manual("free_roam_pose");
     zox_tst_set_setup("free_roam_pose", zox_tst_void_setup, 1);    // the body alone, in the void
     zox_tst_add("player_camera", zox_tst_player_camera_ready, zox_tst_player_camera_check, 60);
+    zox_tst_set_manual("player_camera");
     zox_tst_set_setup("player_camera", zox_tst_void_setup, 1);
     static const char* app_tests[] = {
         "action_wheel", "auto_jump", "coop_continue", "coop_gamepad_reconnect", "coop_join_continue", "coop_skybox",

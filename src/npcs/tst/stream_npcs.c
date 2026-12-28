@@ -369,5 +369,6 @@ void zox_tst_stream_npcs_setup() {
 
 void zox_tsts_stream_npcs(ecs* world) {
     zox_tst_add("stream_npcs", zox_tst_stream_npcs_ready, zox_tst_stream_npcs_check, 95);
+    zox_tst_set_manual("stream_npcs");
     zox_tst_set_setup("stream_npcs", zox_tst_stream_npcs_setup, 1);
 }

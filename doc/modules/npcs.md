@@ -72,7 +72,6 @@ In `src/npcs/tst`, registered in `tst/_.c` and the test files.
 - `body_sim` — a body near is an active ragdoll's: its parts bodies on their joints (doc/design/physics.md Bodies)
 - `body_joints` — a near body's joints stay within their limits (doc/design/physics.md Bodies: joints from generation)
 - `body_death` — a dead body falls as a ragdoll and lies (doc/design/physics.md Bodies: its fall is its death)
-- `body_drops` — a dying character drops one of its body parts rarely, two more rarely, never its whole body
 - `body_stairs` — a body walks up stairs rising smoothly (doc/design/physics.md: stairs are climbed by the feet)
 - `ghost_body` — the realm's ghost (doc/design/ghosts.md, fun/ghost.c): a humanoid with no legs, see through
 - `npc_spawn_locks` — only asynchronous cloned or combined bodies wait on child-vox bounds

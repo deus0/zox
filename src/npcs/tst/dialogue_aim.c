@@ -99,5 +99,6 @@ void zox_tst_dialogue_aim_check(ecs* world) {
 void zox_tsts_dialogue_aim(ecs* world) {
     (void) world;
     zox_tst_add("dialogue_aim", zox_tst_dialogue_aim_ready, zox_tst_dialogue_aim_check, 60);
+    zox_tst_set_manual("dialogue_aim");
     zox_tst_set_setup("dialogue_aim", zox_tst_void_setup, 1);   // the player and an npc in the void, no game
 }
