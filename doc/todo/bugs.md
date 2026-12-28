@@ -137,6 +137,7 @@ From playing the game: confirm, reproduce in a test, then fix. Fixed ones go to 
   at once. The open terrain keeps its own `NodeDepth`, but its lods (chunks3/fun/lods.c, voxel/sys/stream.c), region streaming
   (regions/sys/stream.c) and a saved character's bounds (character_io.c) read the global, so the two disagree till a new world. They
   should read the terrain's own. A saved world opened at another Terrain Res has the same trouble: its depth isn't saved with the realm
+- the tooltip is 5 pixels tall at `ui_scale` 1 (`spawn_tooltip`, font 5 against a button's 16): unreadable in a small window (the tooltip sample, 2026-12-28)
 - `prefab_set_mesh_indicies` does nothing, and says nothing, on an entity spawned in the same system or observer: its mesh has no
   triangles (found by the cube sample, 2026-12-27)
 - a realm with one biome logs "No biomes on realm" for every tunk: `average.c` asks for two (found by the voxels sample, 2026-12-27)

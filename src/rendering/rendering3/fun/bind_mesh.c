@@ -17,6 +17,10 @@ static inline int bind_colored_mesh(ecs* world, entity mesh, gint vertex_positio
     }
     const MeshGPULink* gpumesh = zox_get(mesh, MeshGPULink);
     if (!gpumesh->value.x || !gpumesh->value.y) {
+        // just made: drawn once its upload is done
+        if (zox_has(mesh, MeshDirty)) {
+            return 0;
+        }
         zox_loge("Invalid Instance Mesh [%s]: GPU Mesh is 0.", zox_get_name(mesh));
         return 0;
     }
