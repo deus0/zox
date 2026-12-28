@@ -7,7 +7,7 @@ QuestRewardLink item, its xp, its QuestCoins); a character's progress is saved i
 ## Components
 | name | what it holds |
 |---|---|
-| `Quest`, `QuestDoing`, `QuestGiven`, `QuestDone`, `QuestHandedin` | a quest and its state |
+| `Quest`, `QuestDoing`, `QuestDone`, `QuestHandedin` | a quest and its state |
 | `QuestGiver`, `QuestGiving`, `QuestHandinRequested`, `QuestRewardRequested`, `QuestRewarded` | a giver; a user quest to hand in, to reward, one that gave its reward once |
 | `GenerateQuests` | a realm's quests to make: its work |
 | `SlayQuest`, `CollectQuest`, `FindQuest` | kinds of quest: slay, collect (QuestTarget of its realm quest's item), find (done by walking into a town, its elder takes it in) |
@@ -16,7 +16,7 @@ QuestRewardLink item, its xp, its QuestCoins); a character's progress is saved i
 | `QuestRewardCount`, `QuestCoins` (byte) | how many of its QuestRewardLink item it gives, how many of its QuestCoinLink coin it pays, handed in |
 | `QuestLink`, `StartingQuestLink`, `QuestRewardLink`, `QuestCoinLink` | links: a realm's quests; the quest its players start with; the item a quest rewards; the coin it pays |
 
-`QuestValue`, `QuestDoing`, `QuestDone`, `QuestHandedin`, `QuestRewarded`, `QuestGiven` get `Saved`: a character's progress is saved in its journal, as is the quest it tracks (`QuestTracked`).
+`QuestValue`, `QuestDoing`, `QuestDone`, `QuestHandedin`, `QuestRewarded` get `Saved`: a character's progress is saved in its journal, as is the quest it tracks (`QuestTracked`).
 
 ## Systems and events
 | name | file | what it does |

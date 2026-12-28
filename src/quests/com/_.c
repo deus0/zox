@@ -8,7 +8,6 @@ zox_tag(QuestHandedin);
 zox_tag(QuestHandinRequested); // a user quest to hand in (sys/handin.c)
 zox_tag(QuestRewarded);         // a handed in user quest that gave its reward, once
 zox_tag(QuestRewardRequested);  // a user quest to reward (sys/handin.c)
-zox_tag(QuestGiven);
 zox_tag(SlayQuest);
 zox_tag(CollectQuest);       // hold QuestTarget of its realm quest's item (ItemLink), taken as it's handed in
 zox_tag(FindQuest);          // done by walking into a town, its elder takes it in (eve/find.c)
@@ -36,7 +35,6 @@ void zox_components_quests(ecs* world) {
     zoxd_tag(QuestDoing);
     zoxd_tag(QuestGiving);
     zoxd_tag(QuestGiver);
-    zoxd_tag(QuestGiven);
     zoxd_tag(SlayQuest);
     zoxd_tag(CollectQuest);
     zoxd_tag(FindQuest);
@@ -69,5 +67,4 @@ void zox_components_quests(ecs* world) {
     zox_add(zox_id(QuestDone), Saved);
     zox_add(zox_id(QuestHandedin), Saved);
     zox_add(zox_id(QuestRewarded), Saved);
-    zox_add(zox_id(QuestGiven), Saved);
 }

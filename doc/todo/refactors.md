@@ -255,7 +255,7 @@ Merge only where the meaning is the same, not names alike by chance.
 - Font sizes: `TextFontSize` 50, `TextFitFontSize` 22, `ElementFontSize` 14, `FontSize` 6, `PanFontSize` 6
 - Shapes: `Shape2Size`/`Shape3Size`, `Shape2Scale`/`Shape3Scale`, `Shape2MemberLinks`/`Shape3MemberLinks`, 2D and
   3D kept apart only by name
-- Times: 22 `*Time` components (ActivateTime, CooldownTime, WarmupTime, SwingTime, HoldTime..) and the timers
+- Times: 21 `*Time` components (CooldownTime, WarmupTime, SwingTime, HoldTime..) and the timers
   (`ChunkMeshTimer`, `NavigatorTimer`, `PlayerStateTimer`, `TimerTime`): a shared time or timer where one entity
   never holds two
 - Dirty bytes: ~30 `*Dirty` components beside core `Dirty` (states.md events): event tags, the ones in Priority

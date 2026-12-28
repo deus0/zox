@@ -1,5 +1,4 @@
 // NOTE: Starts Warmups when action equiped
-// TODO: Implement a CanActivate flag
 void action_activate_system(iter* it) {
     zox_sys_on_begin();
     byte dbg_log = 0;
