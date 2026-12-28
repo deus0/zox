@@ -685,7 +685,7 @@ landscape in `tst/town/aesthetic/`. Pass `--readme` to publish resized screensho
 `tst/particles/particles.gif`. The capture uses tiny, flat terrain with UI and NPCs disabled.
 Pass `--readme` to resize and publish it to
 `doc/gifs/particles.gif` with ImageMagick. The capture uses its own build and logs through the
-test runner. `tst.sh all` runs `spawn_particles` for particle behavior coverage.
+test runner. The particles' behaviour is checked by `particle_emit_fade` and the others of the particles module.
 
 ## Glow views
 

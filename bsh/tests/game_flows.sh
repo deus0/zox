@@ -12,7 +12,7 @@ run() {
 }
 for name in player_game_saves player_game_saves_npcs player_save_lost journal_failed split_screen exit_game end_game_cleanup \
         music_crossfade_game find_quest quest_dialogue slime_pounce sea_level_view ui_leaks_long xr_stick_all \
-        gpu_restore_game terrain_render spawn_particles \
+        gpu_restore_game terrain_render \
         coop_continue coop_gamepad_reconnect network_join_game; do
     run "${name}" "$@"
 done

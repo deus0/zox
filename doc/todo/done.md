@@ -6,6 +6,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 ## 2026-12-29
 - 2026-12-29 [ui] closing a tab could lay its canvas out forever, the memory gone in a minute: the layout picked the next tab and asked for
   itself again; it only picks now (tst window_tabs, with `--module ui`)
+- 2026-12-29 [tests] spawn_particles is particle_emit_fade in the particles module: a bare emitter, the real emit and fade systems, one particle followed as its alpha falls; the spawn arrow's gif and screenshot are dropped with the whole game (tst particle_emit_fade)
 - 2026-12-29 [tests] auto_jump runs on land built by hand: a character walking into a metre high step jumps onto it, the step bigger than a body climbs by itself (tst auto_jump)
 - 2026-12-29 [tests] pipeline_syncs counts all 726 systems over no tables and passes at 11 merges: every main thread system is with the frame's others in zoxp_spawn (turrets, chests, signs, pounce) and the dev tools (nodegraph, themes, export, realm blocks, music, graph, model slices, character, turret, smash and block shot views) are off till their launch argument asks for them (tst pipeline_syncs)
 - 2026-12-29 [tools] the three nodegraph tool systems (models, textures, sounds) are off till their launch argument asks for a run: each was an immediate system, a merge a frame, in every game (tst pipeline_syncs 18 merges to 12)

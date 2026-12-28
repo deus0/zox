@@ -51,7 +51,6 @@ How to remake one:
 
 ## A whole game begun
 - [ ] `gpu_restore_game`: a built chunk, a skeleton and particles in a void, let go of and made again on both backends
-- [ ] `spawn_particles`: its emitter and camera in a void
 - [ ] `terrain_render`: as `mesh_fade`
 - [ ] `coop_continue`, `coop_gamepad_reconnect`: two players in a void, a save each
 - [ ] `network_join_game`: the join and the seed it brings, no land to load

@@ -467,7 +467,6 @@ void zox_tst_screenshot_check(ecs* world) {
 #include "move_feel.c"
 #include "gpu_restore_game.c"
 #include "coop_skybox.c"
-#include "spawn_particles.c"
 #include "view_bone.c"
 #include "pipeline_syncs.c"
 #include "xr_stick_speed.c"
@@ -485,9 +484,6 @@ void zox_tsts_controllers(ecs* world) {
     zox_tst_set_setup("action_shortcuts", zox_tst_void_setup, 1);
     zox_tst_set_full("action_shortcuts");
     zox_tsts_input_bindings(world);
-    zox_tst_add("spawn_particles", zox_tst_spawn_particles_ready, zox_tst_spawn_particles_check, 120);
-    zox_tst_set_setup("spawn_particles", zox_tst_spawn_particles_setup, 0);
-    zox_tst_set_manual("spawn_particles");    // till it's remade, doc/todo/engine_tests.md
     zox_tsts_coop_skybox(world);
     zox_tst_add("gpu_restore_game", zox_tst_gpu_restore_game_ready, zox_tst_gpu_restore_game_check, 120);
     zox_tst_set_setup("gpu_restore_game", zox_tst_level_setup, 0);
@@ -628,7 +624,7 @@ void zox_tsts_controllers(ecs* world) {
         "action_wheel", "auto_jump", "coop_continue", "coop_gamepad_reconnect", "coop_join_continue", "coop_skybox",
         "crouch", "free_roam_pose", "gamepad_reconnect_keyboard", "gpu_restore_game", "move_feel",
         "move_feel_10fps", "music_crossfade_game", "pipeline_syncs", "player_camera", "player_spawn", "screenshot",
-        "spawn_particles", "third_person_moves", "tooltip_flick",
+        "third_person_moves", "tooltip_flick",
     };
     for (uint i = 0; i < sizeof(app_tests) / sizeof(*app_tests); i++) {
         zox_tst_set_app(app_tests[i]);
