@@ -9,17 +9,28 @@ each subject, in reading order here, and those to play are in games. One is name
 | **core** | |
 | [hello](core/hello/_.c) | an entity, a component and a system that logs |
 | [systems](core/systems/_.c) | tags, a query, a phase, moving over time, an observer |
+| [queries](core/queries/_.c) | finding and counting the entities that have a component, outside a system |
+| [events](core/events/_.c) | a tag as an event: a system adds it, an observer answers it, the owner removes it |
+| [prefabs](core/prefabs/_.c) | many entities from one prefab, and a variant of it |
 | [links](core/links/_.c) | one entity points at another, and is told when the other is deleted |
 | [parents](core/parents/_.c) | a small cube is the child of a big one that turns, and is carried round with it |
 | [timing](core/timing/_.c) | a timer that ticks every second, and a fuse that deletes its entity after a few |
 | **rendering** | |
 | [cube](rendering/cube/_.c) | the player's camera, the sun and a lit mesh that turns |
+| [light](rendering/light/_.c) | the sun as a direction, swung round two cubes so their lit and dark sides move |
+| [camera](rendering/camera/_.c) | the player's camera circling a cube, placed and turned to face it each frame |
+| [many](rendering/many/_.c) | one mesh drawn many times, each copy an entity with a place and a link to the mesh |
+| [lines](rendering/lines/_.c) | lines from point to point, some for ever and some that fade, drawn by a sweeping hand |
+| [particles](rendering/particles/_.c) | cubes thrown up by a fountain, pulled down by their own gravity and fading |
 | **ui** | |
 | [button](ui/button/_.c) | a window with a label, and a button that changes it |
+| [controls](ui/controls/_.c) | a toggle and a slider in a window, each writing its value to a label |
+| [tooltip](ui/tooltip/_.c) | a line of text that follows the pointer over a button, from the text the button holds |
 | **parts** | |
 | [humanoid](parts/humanoid/_.c) | a person built from a table of parts and a table of joints |
 | **physics** | |
 | [fall](physics/fall/_.c) | two boxes fall under gravity, one through air that slows it |
+| [push](physics/push/_.c) | the same push on two boxes, one in the air and one on the ground that stops it sooner |
 | **terrain** | |
 | [voxels](terrain/voxels/_.c) | a realm's blocks and biomes, its land streamed round a free camera |
 | **games** | to play |
@@ -43,8 +54,12 @@ What they look like:
 | [cube](rendering/cube/_.c) | [button](ui/button/_.c) | [voxels](terrain/voxels/_.c) |
 | [<img src="../img/samples/menu.gif" width="270" alt="menu">](games/menu/_.c) | [<img src="../img/samples/fall.gif" width="270" alt="fall">](physics/fall/_.c) | [<img src="../img/samples/parents.gif" width="270" alt="parents">](core/parents/_.c) |
 | [menu](games/menu/_.c) | [fall](physics/fall/_.c) | [parents](core/parents/_.c) |
-| [<img src="../img/samples/humanoid.gif" width="270" alt="humanoid">](parts/humanoid/_.c) | | |
-| [humanoid](parts/humanoid/_.c) | | |
+| [<img src="../img/samples/humanoid.gif" width="270" alt="humanoid">](parts/humanoid/_.c) | [<img src="../img/samples/light.gif" width="270" alt="light">](rendering/light/_.c) | [<img src="../img/samples/camera.gif" width="270" alt="camera">](rendering/camera/_.c) |
+| [humanoid](parts/humanoid/_.c) | [light](rendering/light/_.c) | [camera](rendering/camera/_.c) |
+| [<img src="../img/samples/many.gif" width="270" alt="many">](rendering/many/_.c) | [<img src="../img/samples/lines.gif" width="270" alt="lines">](rendering/lines/_.c) | [<img src="../img/samples/particles.gif" width="270" alt="particles">](rendering/particles/_.c) |
+| [many](rendering/many/_.c) | [lines](rendering/lines/_.c) | [particles](rendering/particles/_.c) |
+| [<img src="../img/samples/push.gif" width="270" alt="push">](physics/push/_.c) | | |
+| [push](physics/push/_.c) | | |
 
 ## Run one
 
