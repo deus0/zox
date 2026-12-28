@@ -202,7 +202,7 @@ void zox_tsts_my_module() {
   headless test with no app; `zox_tst_renderer_set_app` an app test needing only a gpu context
   (rendering/tst/fixture.c); `zox_tst_ui_set_app` one on a canvas (ui/tst/fixtures.c); `zox_tst_huds_set_app` one on
   the game's menus (huds/tst/fixture.c); `zox_tst_set_full` one only the full game can run, kept in its shards;
-  `zox_tst_set_vulkan` one run on vulkan too (`--vulkan-suite`, CI's last engine shard: gpu_restore, gpu_restore_game);
+  `zox_tst_set_vulkan` one run on vulkan too (`--vulkan-suite`, CI's last engine shard: gpu_restore);
   `zox_tst_air_chunk` one empty chunk, `zox_tst_world_ready` a world with no player, `zox_tst_player_spawn_ready` a
   spawned player (controllers/tst/_.c). `zox_tst_views_only` hides the hud and the menu camera's view for a test's
   own viewports. Pick the lowest that has what the test checks.

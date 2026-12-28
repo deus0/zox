@@ -198,8 +198,8 @@ jobs:
   #   --engine-suite and --game-suite)
   #  each split by doc/stats/tests.md's times; the shard counts are also in report's zox_tst_report_shards
   #  lint_builds is left out, the build jobs check the same
-  #  the engine's last shard then builds vulkan and runs its suite on lavapipe (tst.sh --vulkan-suite: gpu_restore,
-  #   gpu_restore_game), tests the opengl shards also run; a step, not a job: no packages or caches set up again
+  #  the engine's last shard then builds vulkan and runs its suite on lavapipe (tst.sh --vulkan-suite: gpu_restore
+  #   among them), tests the opengl shards also run; a step, not a job: no packages or caches set up again
   test:
     name: engine tests ${{ matrix.shard }}/${{ matrix.shards }}
     needs: [check, test_build]

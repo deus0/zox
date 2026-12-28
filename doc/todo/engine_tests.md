@@ -50,8 +50,11 @@ How to remake one:
 - [ ] `home_ground`
 
 ## A whole game begun
+- [ ] `gpu_restore_game`, first of these: a built chunk, a skeleton and particles in a void, let go of and made again on both backends
 - [ ] `mesh_fade`: one mesh of a built chunk in a void, as `glow_views` has it
 - [ ] `player_states`: the states stepped by their system, no land to load
+- [ ] `gamepad_reconnect_keyboard`: a player and its devices alone
+- [ ] `spawn_particles`: its emitter and camera in a void
 
 ## A game's data: the engine's rule taken out
 - [ ] `npc_speed`: a higher level is quicker and watches less long (src/stats/fun/speed.c)
