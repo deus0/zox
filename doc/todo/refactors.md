@@ -95,9 +95,10 @@ is next, 50 at a time). Smallest first, an item is open only while live code sti
     occlusion_count, aesthetic_town, aesthetic_particles, view_home, cave_view
   - Any that checks something (xr_wrist_stats and sky_clouds do) stays a test and only loses its tool mark
   - Then `zox_tst_set_tool` goes
-- Low priority: the nodegraph tool folders named as the module folders say (doc/howto/onboarding.md, `dbg/` for
-  debug tools): src/nodes/tool, src/models/tool and src/textures/tool to `dbg/`, and src/debug/tol; after the tool
-  work in them is committed
+- Folders named as the parts of a module (doc/howto/onboarding.md, `bash bsh/lint/style.sh --list folders` finds the others): each folder
+  that's neither a module nor a part gets the part's name or becomes a submodule, and its lines go from bsh/lint/style.txt. Debug tools first
+  (`dbg/`): src/nodes/tool, src/models/tool, src/textures/tool, src/sounds/tool and src/debug/tol
+- Components in `com/`, systems in `sys/`, observers in `eve/`, a module at a time (`bash bsh/lint/style.sh --list places src/<module>`)
 
 ### Medium (a day or two)
 

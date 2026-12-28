@@ -128,6 +128,8 @@ by `bash bsh/devops/module_deps_doc.sh`.
 | `fun/` | plain helper functions |
 | `eve/` | events (one-shot reactions) |
 | `sys/` | systems, and `sys/_.c` registers them with `zox_system(...)` |
+| `mat/`, `shd/` | a material each, a shader each |
+| `sta/` | setting a character or body to a state |
 | `io/` | saving and loading files |
 | `dbg/` | debug tools and spawners |
 | `tst/` | automated tests |

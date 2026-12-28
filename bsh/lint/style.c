@@ -1,4 +1,4 @@
-// Eight rules read from the source (doc/engine/architecture.md), each problem counted per file against a baseline
+// Ten rules read from the source (doc/engine/architecture.md), each problem counted per file against a baseline
 //  - ecs: a raw ecs_ name outside the flecs layer (src/_), zox_ wrappers are for that
 //  - globals: a variable outside a function, or a static one inside it. State is in ECS. Not counted: tests, const tables,
 //    module settings (set/) and prefabs (prefab_*)
@@ -12,6 +12,10 @@
 //    in what it calls (calls.c): it's a zox_system, on the workers. Not counted: the drawing phases, a tree by depth (cascade)
 //  - haslink: a link asked for by its name alone (zox_has(e, ItemLink)), always 0 as a link is a pair: zox_get_link, zox_is_linked_any.
 //    Not counted: a name that's put on as a tag too (zox_add(e, DialogueUI))
+//  - places: a declaration outside its folder: components and tags (zox_tag, zoxc_, zoxd_) in com/, systems (zox_system) in sys/, observers
+//    (zox_on_add, zox_observer) in eve/. Not counted: samples, tests, dbg/, a link's own cleanup (zox_on_unlink), what a material's or shader's own file declares (mat/, shd/, sha/)
+//  - folders: a file in a folder that's no module (its _.c has no import_ function) and isn't one of a module's parts (folder_names,
+//    doc/howto/onboarding.md#inside-a-module). Not counted: samples
 //  - style <baseline> --list <rule> [word]: every place of a rule, in paths with word (src/chunks)
 //  - style <baseline> --list creates [word]: the main thread systems that create, not a rule
 //  - style <baseline> [--save] < files, a path a line (they are too many for a windows command line): fails for a file over its count, --save writes today's counts
@@ -20,8 +24,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-typedef enum { check_ecs, check_globals, check_shaders, check_setm, check_waits, check_reach, check_mainthread, check_haslink, checks_count } Check;
-static const char* const check_names[checks_count] = { "ecs", "globals", "shaders", "setm", "waits", "reach", "mainthread", "haslink" };
+typedef enum { check_ecs, check_globals, check_shaders, check_setm, check_waits, check_reach, check_mainthread, check_haslink, check_places, check_folders, checks_count } Check;
+static const char* const check_names[checks_count] = { "ecs", "globals", "shaders", "setm", "waits", "reach", "mainthread", "haslink", "places", "folders" };
 
 typedef struct {
     const char* path;
@@ -297,6 +301,34 @@ static void check_has_links(File* file, const char* text) {
     }
 }
 
+// how many letters of a declaration's name are at c, and the folder it goes in: [place] 0 com, 1 sys, 2 eve
+static int declaration(const char* c, int* place) {
+    static const char* const starts[] = { "zoxc_", "zoxc(", "zoxd_", "zoxd(", "zox_tag(", "zox_system", "zox_on_add(", "zox_observe" };
+    static const int places[] = { 0, 0, 0, 0, 0, 1, 2, 2 };
+    for (size_t i = 0; i < sizeof(starts) / sizeof(*starts); i++) {
+        if (strncmp(c, starts[i], strlen(starts[i]))) continue;
+        int length = 0;
+        while (is_word(c[length])) length++;
+        if (c[length] != '(' || !strncmp(c, "zoxd_system", 11) || !strncmp(c, "zox_systems_", 12)) return 0;
+        *place = places[i];
+        return length + 1;
+    }
+    return 0;
+}
+
+static void check_declarations(File* file, const char* text) {
+    static const char* const folders[] = { "/com/", "/sys/", "/eve/" };
+    const int material = strstr(file->path, "/mat/") || strstr(file->path, "/shd/") || strstr(file->path, "/sha/");
+    int line = 1, place = 0;
+    for (const char* c = text; *c; c++) {
+        line += *c == '\n';
+        if (*c != 'z' || (c != text && is_word(c[-1]))) continue;
+        const int length = declaration(c, &place);
+        if (!length || strstr(file->path, folders[place]) || (!place && material)) continue;
+        problem(file, check_places, line, c, (int) (length + strcspn(c + length, ",)\n")));
+    }
+}
+
 // a clock or a count of frames under a number: t < 2, zox_current_time - start < 1.5, zox_tst_x_frames < 60
 static void check_test_waits(File* file, const char* text) {
     int line = 1;
@@ -407,16 +439,55 @@ static char* read_text(const char* path) {
     return text;
 }
 
+// the parts of a module, a folder each
+static const char* const folder_names[] = { "com", "dat", "set", "pre", "ins", "fun", "eve", "sys", "io", "dbg", "tst", "mat", "shd", "sta" };
+
+// a module's folder: its _.c has its import_ function
+static int is_module_folder(const char* folder, int length) {
+    char path[512];
+    snprintf(path, sizeof(path), "%.*s/_.c", length, folder);
+    FILE* in = fopen(path, "r");
+    if (!in) return 0;
+    fclose(in);
+    char* text = read_text(path);
+    blank(text, 1);
+    const int found = strstr(text, "void import_") != NULL;
+    free(text);
+    return found;
+}
+
+static void check_folder(File* file) {
+    const char* const end = strrchr(file->path, '/');
+    const char* start = end;
+    while (start && start > file->path && start[-1] != '/') start--;
+    if (!end || start - file->path <= 4) return;      // src/main.c, src/voxes
+    for (size_t i = 0; i < sizeof(folder_names) / sizeof(*folder_names); i++) {
+        if ((int) strlen(folder_names[i]) == end - start && !strncmp(start, folder_names[i], end - start)) return;
+    }
+    if (!is_module_folder(file->path, (int) (end - file->path))) problem(file, check_folders, 1, start, (int) (end - start));
+}
+
+// a sample linked to build it: gam/<name>/_.c, all in one file
+static int is_sample(const char* path) {
+    const char* const name = strncmp(path, "gam/", 4) ? NULL : strchr(path + 4, '/');
+    return name && !strcmp(name, "/_.c");
+}
+
 static int read_file(File* file) {
     memset(file->counts, 0, sizeof(file->counts));
     for (int i = 0; i < checks_count; i++) {
         const int in_tests = strstr(file->path, "/tst/") != NULL;
-        if (i == check_waits ? !in_tests : i == check_ecs || i == check_setm || i == check_reach || i == check_mainthread || i == check_haslink ? !strncmp(file->path, "src/_/", 6) :
+        if (i == check_waits ? !in_tests : i == check_ecs || i == check_setm || i == check_reach || i == check_mainthread || i == check_haslink || i == check_places || i == check_folders ? !strncmp(file->path, "src/_/", 6) :
             in_tests || strstr(file->path, "/set/")) continue;
         if ((i == check_reach || i == check_mainthread) && (in_tests || strstr(file->path, "/dbg/"))) continue;
+        if (i == check_places && (in_tests || strstr(file->path, "/dbg/") || !strncmp(file->path, "sam/", 4) || is_sample(file->path))) continue;
+        if (i == check_folders) {
+            if (strncmp(file->path, "sam/", 4) && !is_sample(file->path)) check_folder(file);
+            continue;
+        }
         char* text = read_text(file->path);
         if (!text) return 0;
-        if (i != check_shaders) blank(text, i == check_globals || i == check_mainthread);    // a shader is its strings
+        if (i != check_shaders) blank(text, i == check_globals || i == check_mainthread || i == check_places);    // a shader is its strings
         if (i == check_ecs) check_ecs_names(file, text);
         else if (i == check_globals) check_variables(file, text);
         else if (i == check_setm) check_setm_calls(file, text);
@@ -424,6 +495,7 @@ static int read_file(File* file) {
         else if (i == check_reach) check_reaches(file, text);
         else if (i == check_mainthread) check_mainthreads(file, text);
         else if (i == check_haslink) check_has_links(file, text);
+        else if (i == check_places) check_declarations(file, text);
         else check_shader_text(file, text);
         free(text);
     }
@@ -546,7 +618,7 @@ int main(int argc, char** argv) {
     if (under) printf("[%d] files have fewer than their baseline: bash bsh/lint/style.sh --save\n", under);
     printf("[tst] [lint_style] systems: [%d] on the workers, on the main thread [%d] create, [%d] draw, place or play sounds, [%d] do neither\n",
         kinds[system_worker], kinds[system_creates], kinds[system_draws], kinds[system_idle]);
-    printf("[tst] [lint_style] %s [%d] raw ecs names, [%d] globals, [%d] shader faults, [%d] values set by getm, [%d] timed waits, [%d] reaches past a row, [%d] idle on the main thread, [%d] links asked by zox_has, [%d] files over their baseline\n",
-        over ? "FAILED" : "PASSED", totals[check_ecs], totals[check_globals], totals[check_shaders], totals[check_setm], totals[check_waits], totals[check_reach], totals[check_mainthread], totals[check_haslink], over);
+    printf("[tst] [lint_style] %s [%d] raw ecs names, [%d] globals, [%d] shader faults, [%d] values set by getm, [%d] timed waits, [%d] reaches past a row, [%d] idle on the main thread, [%d] links asked by zox_has, [%d] declarations out of place, [%d] files in folders of other names, [%d] files over their baseline\n",
+        over ? "FAILED" : "PASSED", totals[check_ecs], totals[check_globals], totals[check_shaders], totals[check_setm], totals[check_waits], totals[check_reach], totals[check_mainthread], totals[check_haslink], totals[check_places], totals[check_folders], over);
     return over != 0;
 }
