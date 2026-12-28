@@ -10,7 +10,6 @@ fun (functions), set (its key and limits), pre (prefabs), dbg, tst.
 | Name | What it holds |
 |---|---|
 | `CharactersSpawned` | tag, the terrain spawned its npcs |
-| `CharactersEverSpawned` | byte, ever spawned |
 | `NpcSpawnZone` | byte, the zone a chunk spawns in, dirty: spawns wait till it settles |
 | `ChunkCharacters` | link, a terrain chunk to the npcs it spawned, their home; on unlink they despawn unless `NpcKept` |
 | `ElderLink` | link, a terrain chunk to its town's elder; on unlink with the chunk here it spawns its npcs again |

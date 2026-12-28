@@ -28,7 +28,6 @@ void player_start_game2D_delayed(ecs *world, entity player) {
     zox_link(world, character, CameraLink, camera);
     zox_link(world, camera, CharacterLink, character);
     zox_set_link(world, camera, CameraTarget, character);
-    zox_set_link(world, camera, Character2DLink, character);
     zox_setv(player, PlayerStateTarget, zox_player_state_play_trigger);     // its character and camera made: it plays
 }
 

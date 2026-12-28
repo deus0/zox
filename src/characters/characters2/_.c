@@ -2,7 +2,6 @@ int spawn_characters2D_count = 64;
 int2 character2DTextureSize = { 16, 16 };
 
 zox_tag(Character2D);
-zox_tag(Character2DLink);
 
 #include "pre/_.c"
 #include "ins/_.c"
@@ -12,6 +11,5 @@ zox_tag(Character2DLink);
 void import_characters2(ecs* world) {
     zox_module(characters2);
     zoxd_tag(Character2D);
-    zoxd_nf_link(Character2DLink);
     spawn_prefabs_characters2(world);
 }

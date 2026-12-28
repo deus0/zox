@@ -1,5 +1,4 @@
 zox_tag(CharactersSpawned);
-zoxc_byte(CharactersEverSpawned);
 zoxc_byte(NpcSpawnZone);
 zoxc_dirty(NpcSpawnZone);   // it changed: spawns wait till it settles, a chunk leaving it readies to spawn again
 zox_tag(ChunkCharacters);  // links a terrain chunk to the npcs it spawned, their home
@@ -45,7 +44,6 @@ void zox_components_characters3_terrain(ecs* world) {
     zoxd_tag(SettingNoNpcs);
 
     zoxd_tag(CharactersSpawned);
-    zoxd_byte(CharactersEverSpawned);
     zoxd_byte(NpcSpawnZone);
     zoxd_dirty(NpcSpawnZone);
     zoxd_nf_links(ChunkCharacters);

@@ -47,7 +47,6 @@ static byte zox_tst_npc_kinds_ready(ecs* world, entity* realm, entity* terrain, 
         }
         zox_tst_npc_kind(world, *realm, body ? prefab_character3_skeleton_npc : prefab_character3_npc, "villager", zox_id(Villager), 1);
         zox_tst_npc_kind(world, *realm, prefab_character3_npc, "monster", zox_id(Monster), 1);
-        zox_setv(*realm, CharactersChanceMax, 2);
     }
     zox_tst_waiting = "the realm's kinds of characters";
     return zox_valid(zox_tst_realm_humanoid(world, *realm));
