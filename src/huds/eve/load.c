@@ -1,5 +1,7 @@
 // NOTE: When start / stop terrain loading, spawn / destroy the load ui
 //  - the eyes are shut while it's up (load_dark, load_lids_system): black and the label, not the world loading
+//  - only a game whose land streams in (zox_game_mode_3D) has chunks to count: the others' is there at once, the eyes shut
+//    and open on it
 void game_state_load(ecs* world, entity game, byte state) {
     byte is_spawn = state == zox_game_load_begin;
     byte is_destroy = state == zox_game_load_end;
@@ -13,6 +15,9 @@ void game_state_load(ecs* world, entity game, byte state) {
         return;
     }
     load_dark = is_spawn;   // open again at load end
+    if (is_spawn && zox_game_type != zox_game_mode_3D) {
+        return;
+    }
     iter it2 = zox_children(world, game);
     while (zox_children_next(it2)) {
         for (int j = 0; j < it2.count; j++) {

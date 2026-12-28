@@ -6,6 +6,7 @@
 #include "end_game.c"
 #include "load_bar.c"
 #include "touch_buttons.c"
+#include "load_ui_shown.c"
 #include "mouse.c"
 #include "mouse_leave.c"
 #include "tooltips.c"
@@ -47,6 +48,8 @@ void zox_tsts_huds(ecs* world) {
     zox_tsts_load_bar(world);
     zox_tst_add("touch_buttons", zox_tst_touch_buttons_ready, zox_tst_touch_buttons_check, 30);
     zox_tst_huds_set_app("touch_buttons");
+    zox_tst_add("load_ui_shown", zox_tst_load_ui_shown_ready, zox_tst_load_ui_shown_check, 30);
+    zox_tst_huds_set_app("load_ui_shown");
     zox_tst_add("terminal_args", zox_tst_terminal_ready, zox_tst_ui_fixture_check, 30);
     zox_tst_huds_set_app("terminal_args");
     zox_tst_add("terminal_wheel", zox_tst_terminal_wheel_ready, zox_tst_ui_fixture_check, 30);
