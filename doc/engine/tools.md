@@ -28,6 +28,9 @@ bash bsh/find/observer.sh Generating            # an observer, the same: what re
 The word can be in a query too, i.e. every system that uses `RenderDistance`. In a terminal they show a list to type into,
 with a preview. In a pipe or a script they print every match and ask nothing.
 
+A tool, a build or a test with no game named uses the one in `bsh/shared/game.sh`; `zox_game_name=<name>` before it picks
+another, of `gam/` or `sam/`.
+
 ## Terminal menus
 
 `bash bsh/ui.sh` is the menu of the terminal menus in [bsh/ui/](../../bsh/ui): pick one, and it's back there when one is left.

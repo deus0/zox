@@ -5,7 +5,8 @@
 #   bash bsh/tools/body.sh --nobuild    (and any other bsh/tst.sh arguments, i.e. --1080p for a bigger image)
 #   zox_tst_settings= bash bsh/tools/body.sh    the tests' default settings (Block Res 4)
 set -uo pipefail
-settings="${zox_tst_settings-$HOME/.config/zoxel/settings.cfg}"
+source "$(dirname "${BASH_SOURCE[0]}")/../shared/game.sh"
+settings="${zox_tst_settings-$HOME/.config/${zox_game_name}/settings.cfg}"
 [[ -n "${settings}" && ! -f "${settings}" ]] && settings=""
 output=$(zox_tst_settings="${settings}" bash bsh/tst.sh body_views "$@" 2>&1)
 code=$?

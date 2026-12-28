@@ -45,7 +45,7 @@
 # Tests are added with zox_tst_add in a module's tst folder (see src/_/tst/_.c)
 # Safety: low priority, memory capped and killed on timeout, so a bad run can't freeze the pc
 #   override with zox_tst_timeout=<seconds> zox_tst_memory=<size> zox_tst_log_max=<bytes>
-#   zox_tst_game=<game> builds and tests that game of gam/ (default zoxel), one in a project of its own linked there too
+#   zox_tst_game=<game> builds and tests that game of gam/ (else bsh/shared/game.sh's), one in a project of its own linked there too
 #   also killed if the machine's MemAvailable drops below zox_tst_mem_floor (KB, default 1GB of the 8GB board),
 #   since gpu driver memory isn't under the cgroup cap; trace in tst/<folder>/<name>/<name>.mem
 # Fail fast: killed once its log passes zox_tst_log_max (log spam), and the game itself
@@ -333,6 +333,7 @@ if [[ ${gpu} == "0" ]]; then
     [[ -z "${zox_tst_timeout:-}" ]] && timeout_seconds=200
 fi
 root="$(pwd)"
+source bsh/shared/game.sh
 # tst/: logs, and the files tests write to look at (screenshots, wavs), gitignored
 #   the game finds it from zox_tst_dir (src/_/tst/_.c zox_tst_path); set, i.e. zox_tst_dir=tst/mine, logs go there
 #   and the build to tst/bin/tst_mine/
@@ -343,7 +344,7 @@ out_name="${zox_tst_out:-}"
 [[ -z "${out_name}" && -n "${zox_tst_dir:-}" ]] && out_name="tst_$(basename "${log_dir}")"
 # the vulkan build has its own folder, so it's never taken for the opengl one
 [[ ${vulkan} == "1" && -z "${out_name}" ]] && out_name="tst_vulkan"
-build_target=("${zox_tst_game:-zoxel}")
+build_target=("${zox_tst_game:-${zox_game_name}}")
 if [[ -n $module_name ]]; then
     build_target=(--module "$module_name")
     # beside the full app's build, not over it (zox_tst_dir=tst/mine: tst/bin/tst_mine_module_<module>)
@@ -418,7 +419,7 @@ fi
 
 # the tested game's dev build (zox_tst_game, build.sh names its folder and binary after it): zoxel's was run for
 #   every game
-tst_game="${zox_tst_game:-zoxel}"
+tst_game="${zox_tst_game:-${zox_game_name}}"
 bin=$(ls -t bin/${tst_game}_*_opengl_*_dev/${tst_game}-dev.${bin_ext} 2>/dev/null | head -1)
 [[ -n "${out_name}" ]] && bin="tst/bin/${out_name}/${out_name}.${bin_ext}" && [[ ! -f "${bin}" ]] && bin=""
 [[ ${release} == "1" ]] && bin="tst/bin/${release_name}/${release_name}.${bin_ext}"
@@ -796,7 +797,7 @@ game_owners() {
     if [[ -n $game_module ]]; then
         echo "$game_module"
     else
-        grep -hoP '^\s*zox_module\(\K\w+' "gam/${zox_tst_game:-zoxel}" --include='*.c' -r
+        grep -hoP '^\s*zox_module\(\K\w+' "gam/${zox_tst_game:-${zox_game_name}}" --include='*.c' -r
     fi
 }
 

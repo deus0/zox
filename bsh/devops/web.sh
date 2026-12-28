@@ -15,7 +15,8 @@ set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 date_str="$(date +%Y_%m_%d)"
-game_name="${1:-zoxel}"
+source "$(dirname "${BASH_SOURCE[0]}")/../shared/game.sh"
+game_name="${1:-${zox_game_name}}"
 profile="debug"
 run="0"
 trace="0"

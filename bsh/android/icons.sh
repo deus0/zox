@@ -7,7 +7,8 @@ set -euo pipefail
 #     bsh/android/res, for every game and sample with none of its own
 #   - gam/<game>/icon.ico: the windows program's (build.sh links it in)
 # needs imagemagick (magick), only when the icon changes, what it makes is committed
-game_name="${1:-zoxel}"
+source "$(dirname "${BASH_SOURCE[0]}")/../shared/game.sh"
+game_name="${1:-${zox_game_name}}"
 from="gam/${game_name}/res/textures/game.bmp"
 out="gam/${game_name}/android/res"
 [[ -f ${from} ]] || { from="res/textures/game.bmp"; out="bsh/android/res"; }

@@ -9,6 +9,7 @@
 #   - pictures_game=<game> before them: another of gam/, not zoxel
 #   - its first game argument must be in the build, an older one is refused
 source bsh/devops/host.sh
+source bsh/shared/game.sh
 
 pictures_begin() {
     seed=1
@@ -29,7 +30,7 @@ pictures_begin() {
 
 # builds and runs it, its pictures left in ${shots}
 pictures_draw() {
-    local tag="$1" game="${pictures_game:-zoxel}" bin lavapipe
+    local tag="$1" game="${pictures_game:-${zox_game_name}}" bin lavapipe
     local -a screen=()
     shift
     if [[ ${build} == "1" ]]; then

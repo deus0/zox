@@ -51,7 +51,8 @@ set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 host_arch="$(uname -m)"
 apk_dir="${root}/zip"           # Output Directory
-game_name="${1:-zoxel}"
+source "$(dirname "${BASH_SOURCE[0]}")/../shared/game.sh"
+game_name="${1:-${zox_game_name}}"
 app_name="${game_name^}"    # First letter will be capitalized
 
 is_run="0"

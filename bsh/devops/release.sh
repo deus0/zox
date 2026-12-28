@@ -9,7 +9,8 @@ set -euo pipefail
 # TODO: Version Support - Date in about page
 
 root="${PATH}"
-game="${1:-zoxel}"
+source "$(dirname "${BASH_SOURCE[0]}")/../shared/game.sh"
+game="${1:-${zox_game_name}}"
 
 for gfx in --vulkan --opengl; do
     # Windows

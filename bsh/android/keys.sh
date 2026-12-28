@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 # android signing keys, a game's made once in ~/.config/zox_keys, reused by every signed build (bsh/android/build.sh)
-#   bash bsh/android/keys.sh [game ..]           makes each one's keystore and password if they don't exist (zoxel's if
-#                                                none is named, all is every key there is)
+#   bash bsh/android/keys.sh [game ..]           makes each one's keystore and password if they don't exist (bsh/shared/game.sh's
+#                                                if none is named, all is every key there is)
 #     --github[=owner/repo]                      and saves them as github secrets, so ci signs with the same key
 #     --codeberg[=owner/repo]                    as codeberg's, both at once is fine
 #     --check                                    only says which are saved there, makes and saves nothing
@@ -13,6 +13,7 @@ set -euo pipefail
 #                          codeberg.org/user/settings/applications, repository read and write)
 # back up both files: a lost key means installed apks can't be updated, only reinstalled
 
+source "$(dirname "${BASH_SOURCE[0]}")/../shared/game.sh"
 keystore_dir="${HOME}/.config/zox_keys"
 github="" codeberg="" check=0 games=()
 for arg in "$@"; do
@@ -27,7 +28,7 @@ for arg in "$@"; do
         *) games+=("${arg}") ;;
     esac
 done
-((${#games[@]})) || games=(zoxel)
+((${#games[@]})) || games=("${zox_game_name}")
 
 make_key() {    # game
     local keystore_path="${keystore_dir}/$1.keystore" password_path="${keystore_dir}/$1.password" password

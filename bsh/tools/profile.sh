@@ -14,11 +14,12 @@
 #     --ids (the components added and removed most each phase: two observers on every add and remove, they slow
 #     merges 0.5 to 0.8ms a busy frame, so off by default),
 #     anything else goes to the game (i.e. --far 16)
-#   the normal Vulkan builds (bash bsh/build.sh zoxel --debug --logs, or --release --logs), built if missing;
+#   the normal Vulkan builds (bash bsh/build.sh <game> --debug --logs, or --release --logs), built if missing;
 #     offscreen on the gpu, no display needed (a sandboxed shell hides /dev/dri: run it outside)
 #   prints a report, its log in tst/profile/profile.log (doc/howto/profiling.md)
 set -euo pipefail
 cd "$(dirname "$0")/../.."
+source bsh/shared/game.sh
 root="$(pwd)"
 command="bash bsh/tool.sh profile $*"
 profile_ms=100 cold=0 save_doc=0 seconds=90 window="1280x720" save="" soft=0 mode="--debug" build=0 other_bin="" tst="" game_args=()
@@ -39,13 +40,13 @@ while [[ $# -gt 0 ]]; do
         *) game_args+=("$1"); shift ;;
     esac
 done
-bin="bin/zoxel_linux_x64_vulkan_sdl_dev/zoxel-dev.bin"
-[[ ${mode} == "--release" ]] && bin="bin/zoxel_linux_x64_vulkan_sdl/zoxel.bin"
+bin="bin/${zox_game_name}_linux_x64_vulkan_sdl_dev/${zox_game_name}-dev.bin"
+[[ ${mode} == "--release" ]] && bin="bin/${zox_game_name}_linux_x64_vulkan_sdl/${zox_game_name}.bin"
 if [[ -n "${other_bin}" ]]; then
     bin="${other_bin}"
 elif [[ ${build} == 1 || ! -f "${bin}" ]]; then
-    bash bsh/build.sh zoxel ${mode} --logs > /dev/null 2>&1 \
-        || { echo "!! build failed: bash bsh/build.sh zoxel ${mode} --logs" >&2; exit 1; }
+    bash bsh/build.sh "${zox_game_name}" ${mode} --logs > /dev/null 2>&1 \
+        || { echo "!! build failed: bash bsh/build.sh ${zox_game_name} ${mode} --logs" >&2; exit 1; }
 fi
 render_env=()
 if [[ ${soft} == 1 ]]; then
@@ -56,10 +57,10 @@ dir="${root}/tst/profile"
 rm -rf "${dir}/home"
 [[ ${cold} == 1 ]] && rm -rf "${dir}/cache"
 mkdir -p "${dir}/cache"
-mkdir -p "${dir}/home/.local/share/zoxel"
+mkdir -p "${dir}/home/.local/share/${zox_game_name}"
 start=(--autostart)
 if [[ -n "${save}" ]]; then
-    cp -r "${save}"/* "${dir}/home/.local/share/zoxel/"
+    cp -r "${save}"/* "${dir}/home/.local/share/${zox_game_name}/"
     start=(--continue)
 fi
 [[ -n "${tst}" ]] && start=(--tst "${tst}")

@@ -30,6 +30,7 @@
 #   --side <road>: one road of the last dump from the side, by its id in highways.tsv
 set -uo pipefail
 cd "$(dirname "$0")/../.."
+source bsh/shared/game.sh
 source bsh/devops/host.sh
 seed=666
 build=1
@@ -71,11 +72,11 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 if [[ ${build} == "1" ]]; then
-    bash bsh/build.sh zoxel --debug --logs > /dev/null 2>&1 || { echo "!! build failed"; exit 1; }
+    bash bsh/build.sh "${zox_game_name}" --debug --logs > /dev/null 2>&1 || { echo "!! build failed"; exit 1; }
 fi
-bin=$(ls -t bin/zoxel_*_dev/zoxel-dev.bin 2>/dev/null | head -1)
+bin=$(ls -t bin/${zox_game_name}_*_dev/${zox_game_name}-dev.bin 2>/dev/null | head -1)
 if [[ -z "${bin}" ]]; then
-    echo "!! no dev binary in bin/zoxel_*_dev"
+    echo "!! no dev binary in bin/${zox_game_name}_*_dev"
     exit 1
 fi
 if [[ -n "${seeds}" ]]; then

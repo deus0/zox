@@ -10,12 +10,13 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 source bsh/devops/host.sh
+source bsh/shared/game.sh
 dir="${PWD}/tst/play"
 mkdir -p "${dir}"
 case "${1:-}" in
     start)
         shift
-        game=zoxel
+        game="${zox_game_name}"
         link_sample "${1:-}"
         [[ -n "${1:-}" && -f "gam/$1/_.c" ]] && game=$1 && shift
         [[ -f "${dir}/game.pid" ]] && kill "$(cat "${dir}/game.pid")" 2> /dev/null || true

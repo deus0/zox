@@ -17,7 +17,8 @@ for arg in "$@"; do
     fi
 done
 set -- ${args[@]+"${args[@]}"}
-settings="${zox_tst_settings-$HOME/.config/zoxel/settings.cfg}"
+source "$(dirname "${BASH_SOURCE[0]}")/../shared/game.sh"
+settings="${zox_tst_settings-$HOME/.config/${zox_game_name}/settings.cfg}"
 [[ -n "${settings}" && ! -f "${settings}" ]] && settings=""
 rm -f tst/${name}/*.bmp
 # the game's size by default (the tests' window is small for looking at)

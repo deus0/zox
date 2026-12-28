@@ -14,7 +14,8 @@ bash bsh/devops/submodule.sh inc/flecs
 mkdir -p "bin"
 
 # settings
-game_name="zoxel"
+source bsh/shared/game.sh
+game_name="${zox_game_name}"
 os="linux"
 on_arc=$(uname -m)
 if [[ ${on_arc} == "aarch64" ]]; then

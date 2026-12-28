@@ -3,7 +3,7 @@ set -euo pipefail
 # runs tests in the web build, in a headless browser (chromium, playwright), as bsh/tst.sh does for the desktop
 #   bash bsh/tests/web_tst.sh                         the default set (pure logic, then a world)
 #   bash bsh/tests/web_tst.sh colors_hsv maths_vectors
-#   bash bsh/tests/web_tst.sh --nobuild colors_hsv    use the last build (bin/zoxel_web_tst)
+#   bash bsh/tests/web_tst.sh --nobuild colors_hsv    use the last build (bin/<game>_web_tst)
 # - builds bsh/devops/web.sh --release --tests, serves it on 127.0.0.1, opens index.html?args=--tst <name> (the page's
 #   args are the game's, src/platforms/web/pre.js) and reads the test's PASSED / FAILED from the console
 # - each test's console in tst/web_<name>.log, exit 0 if all passed
@@ -17,6 +17,7 @@ set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "${root}"
+source bsh/shared/game.sh
 source bsh/devops/deps_windows.sh
 
 build="1"
@@ -33,10 +34,10 @@ done
 [[ ${#tests[@]} -eq 0 ]] && tests=(colors_hsv maths_vectors maths_quaternions maths_matrices maths_bounds
     transform_hierarchy mass_spawn music_timing gpu_restore render_smoke terrain_smoke player_spawn_gate)
 
-web_path="bin/zoxel_web_tst"
+web_path="bin/${zox_game_name}_web_tst"
 if [[ "${build}" == "1" ]]; then
     echo "> building [${web_path}]"
-    bash bsh/devops/web.sh zoxel --release --tests > "web_tst_build.log" 2>&1 || {
+    bash bsh/devops/web.sh "${zox_game_name}" --release --tests > "web_tst_build.log" 2>&1 || {
         tail -30 web_tst_build.log
         echo "!! web build failed, see [web_tst_build.log]"
         exit 2

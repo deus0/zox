@@ -5,7 +5,8 @@
 #   bash bsh/tools/walk.sh --nobuild    (and any other bsh/tst.sh arguments, i.e. --bones)
 #   zox_tst_gif_fps=30 bash bsh/tools/walk.sh    frames a second (20 by default)
 set -uo pipefail
-settings="${zox_tst_settings-$HOME/.config/zoxel/settings.cfg}"
+source "$(dirname "${BASH_SOURCE[0]}")/../shared/game.sh"
+settings="${zox_tst_settings-$HOME/.config/${zox_game_name}/settings.cfg}"
 [[ -n "${settings}" && ! -f "${settings}" ]] && settings=""
 dir="${zox_tst_dir:-tst}"
 rm -f "${dir}"/walk_views/*.gif

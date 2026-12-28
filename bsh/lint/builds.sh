@@ -3,6 +3,7 @@
 #   (--logs --timings: each system timed, macros the others leave out)
 cd "$(dirname "$0")/../.." || exit 2
 source bsh/devops/host.sh
+source bsh/shared/game.sh
 source bsh/devops/get-compiler.sh
 failed=0
 builds=0
@@ -10,7 +11,7 @@ check() {
     local name="$1"; shift
     (
         local result=0
-        if bash bsh/build.sh zoxel --release --check "$@" --out "lint_${name}" > "tst/lint_build_${name}.log" 2>&1; then
+        if bash bsh/build.sh "${zox_game_name}" --release --check "$@" --out "lint_${name}" > "tst/lint_build_${name}.log" 2>&1; then
             echo "+ [${name}] builds ($*)"
         else
             result=1

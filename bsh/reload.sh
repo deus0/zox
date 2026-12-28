@@ -3,14 +3,15 @@
 #   bash bsh/reload.sh                 what changed since it was built or last loaded. Exit 0 if the program has it all
 #   bash bsh/reload.sh --restart       built and started again: core, a component, whatever can't be taken in
 #   bash bsh/reload.sh --stop
-#   bash bsh/reload.sh --game <name>   with any of those: this game's (zoxel), each has its own
+#   bash bsh/reload.sh --game <name>   with any of those: this game's (bsh/shared/game.sh's), each has its own
 #   then bash bsh/tst.sh <test> runs in it. How: doc/engine/modules.md
 set -euo pipefail
 cd "$(dirname "$0")/.."
 source bsh/devops/host.sh
 source bsh/devops/objects.sh
 source bsh/devops/open_program.sh
-game=zoxel
+source bsh/shared/game.sh
+game="${zox_game_name}"
 action=reload
 while (( $# )); do
     case $1 in

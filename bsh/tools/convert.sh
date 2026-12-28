@@ -8,6 +8,7 @@
 #   - music: builds src/musics/cnv/midi.c on its own (libsmf: pacman -S libsmf / apt install libsmf-dev)
 set -euo pipefail
 cd "$(dirname "$0")/../.."
+source bsh/shared/game.sh
 music_midi="${music_midi:-songa.mid}"
 do_fonts=0
 do_music=0
@@ -30,7 +31,7 @@ convert_fonts() {
     local font_out="res/fonts/new_font.zox"
     local font_final="res/fonts/monocraft.zox"
     echo "> fonts: building the converter (freetype)"
-    if ! bash bsh/build.sh zoxel --debug --logs --fonts > bin/convert_fonts.log 2>&1; then
+    if ! bash bsh/build.sh "${zox_game_name}" --debug --logs --fonts > bin/convert_fonts.log 2>&1; then
         grep -m 10 "error" bin/convert_fonts.log || true
         echo "!! fonts: converter build failed, see [bin/convert_fonts.log]"
         return 1
@@ -52,7 +53,7 @@ convert_fonts() {
     mv "${font_out}" "${font_final}"
     echo "+ fonts: [${font_final}]"
     echo "> fonts: rebuilding without the converter"
-    bash bsh/build.sh zoxel --debug --logs > bin/convert_fonts.log 2>&1
+    bash bsh/build.sh "${zox_game_name}" --debug --logs > bin/convert_fonts.log 2>&1
 }
 
 convert_music() {

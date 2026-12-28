@@ -6,7 +6,8 @@
 #   bash bsh/tools/ik_poses.sh --nobuild    (and any other bsh/tst.sh arguments, i.e. --1080p for a bigger image)
 #   zox_tst_settings= bash bsh/tools/ik_poses.sh    the tests' default settings (Block Res 4)
 set -uo pipefail
-settings="${zox_tst_settings-$HOME/.config/zoxel/settings.cfg}"
+source "$(dirname "${BASH_SOURCE[0]}")/../shared/game.sh"
+settings="${zox_tst_settings-$HOME/.config/${zox_game_name}/settings.cfg}"
 [[ -n "${settings}" && ! -f "${settings}" ]] && settings=""
 rm -f tst/parts/ik_poses/*.bmp
 # the game's size by default (the tests' window is small for looking at)

@@ -9,6 +9,7 @@
 #   - the game's --export writes them (doc/howto/export.md), bsh/tools/mesh_faces.c checks them; exits 1 if any are wrong
 set -uo pipefail
 cd "$(dirname "$0")/../.."
+source bsh/shared/game.sh
 source bsh/devops/host.sh
 tool="bin/mesh_faces${host_exe:-}"
 if [[ ! -x "${tool}" || bsh/tools/mesh_faces.c -nt "${tool}" || bsh/tools/export_read.c -nt "${tool}" ]]; then
@@ -43,11 +44,11 @@ while [[ $# -gt 0 ]]; do
     shift
 done
 if [[ "${build}" == 1 ]]; then
-    bash bsh/build.sh zoxel "${kind}" > /dev/null || { echo "!! build failed"; exit 2; }
+    bash bsh/build.sh "${zox_game_name}" "${kind}" > /dev/null || { echo "!! build failed"; exit 2; }
 fi
-folder=bin/zoxel_*sdl
-[[ "${kind}" == --debug ]] && folder=bin/zoxel_*sdl_dev
-bin=$(ls -t ${folder}/zoxel*"${host_exe:-.bin}" 2> /dev/null | head -1)
+folder=bin/${zox_game_name}_*sdl
+[[ "${kind}" == --debug ]] && folder=bin/${zox_game_name}_*sdl_dev
+bin=$(ls -t ${folder}/"${zox_game_name}"*"${host_exe:-.bin}" 2> /dev/null | head -1)
 if [[ -z "${bin}" ]] || ! grep -q -- --export "${bin}"; then
     echo "!! no build with --export, run without --nobuild"
     exit 2

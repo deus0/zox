@@ -100,6 +100,7 @@ if [[ -n "$output" ]]; then
     output=$(realpath -- "$output")
 fi
 cd -- "$repo"
+source bsh/shared/game.sh
 mkdir -p tst/nodegraph
 if [[ -z "$output" ]]; then
     graph_name=${template:-${input##*/}}
@@ -152,7 +153,7 @@ if ((!layout_only)); then
     if [[ "$build" == yes || ( "$build" == auto && ! -x "$binary" ) ]]; then
         flock -x "$build_lock"
         if [[ "$build" == yes || ( "$build" == auto && ! -x "$binary" ) ]]; then
-            if ! bash bsh/build.sh zoxel --module "$module" --headless --logs --release --out "$build_name" >"$output/build.log" 2>&1; then
+            if ! bash bsh/build.sh "$zox_game_name" --module "$module" --headless --logs --release --out "$build_name" >"$output/build.log" 2>&1; then
                 tail -30 "$output/build.log" >&2
                 exit 1
             fi

@@ -8,7 +8,8 @@ minor_version="0"
 patch_version="1"
 VERSION=${date_str} # "${major_version}.${minor_version}.${patch_version}"
 
-game="${1:-zoxel}"
+source "$(dirname "${BASH_SOURCE[0]}")/../shared/game.sh"
+game="${1:-${zox_game_name}}"
 game_name="${game^}"
 sdl_version="${2:-SDL3}" # SDL3 option too
 OS="linux"

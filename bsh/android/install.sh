@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-game_name="${1:-zoxel}"
+source "$(dirname "${BASH_SOURCE[0]}")/../shared/game.sh"
+game_name="${1:-${zox_game_name}}"
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 apk_dir="${root}/zip"
 

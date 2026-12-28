@@ -2,7 +2,8 @@
 
 set -e
 
-game_name="zoxel"
+source "$(dirname "${BASH_SOURCE[0]}")/../shared/game.sh"
+game_name="${zox_game_name}"
 docker_image="ubuntu:24.04"
 CONTAINER_NAME="zox24"
 ARGS=("$@")
