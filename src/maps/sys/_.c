@@ -26,9 +26,9 @@ void zox_systems_maps(ecs* world) {
         [none] maps.Map,
         [none] core.Initialize,
     );
-    zox_system_1(
+    zox_system(
         map_position_system,
-        zoxp_spawn,
+        zoxp_update,
         [out] maps.MapPosition,
         [none] maps.Map,
         // [none] maps.Minimap

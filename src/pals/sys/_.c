@@ -18,7 +18,7 @@ void zox_systems_pals(ecs* world) {
     // main thread: a stage each, they spawn effects and move who's caught
     zox_system_1(item_zoxball_system, zoxp_spawn, [in] timers.Activate, [in] items.Quantity, [none] pals.ItemZoxball);
     zox_system(pal_icon_system, zoxp_update, [in] textures.TextureData, [none] pals.PalIcon);
-    zox_system_1(pal_slot_once_system, zoxp_spawn, [none] slots.DataDirty, [none] slots.Slot);
+    zox_system(pal_slot_once_system, zoxp_update, [none] slots.DataDirty, [none] slots.Slot);
     zox_system_1(pal_use_system, zoxp_spawn, [in] core.TriggerActionA, [in] actions.ActiveAction);
     zox_system_1(zoxball_settle_system, zoxp_spawn,
         [in] transforms3.Position3D, [in] physics3.Velocity3D, [in] physics.Grounded, [in] timing.ClockDelta,
@@ -61,7 +61,7 @@ void zox_systems_pals(ecs* world) {
     zox_system_1(pal_follow_system, zoxp_spawn,
         [in] transforms3.Position3D, [in] physics3.Velocity3D, [in] ai.Behaviour, [out] ai.TargetPosition,
         [out] ai.MoveToBuffer, [out] pals.PalStuck, [none] pals.PalSummoned, [none] !pals.PalReleased);
-    zox_system_1(pal_guard_system, zoxp_spawn,
+    zox_system(pal_guard_system, zoxp_update,
         [in] transforms3.Position3D, [in] combat.CombatState, [out] ai.Behaviour, [none] pals.PalSummoned,
         [none] !pals.PalReleased);
     // writable, beside the other journals' (after its owner's character's own, controllers3)
@@ -78,6 +78,6 @@ void zox_systems_pals(ecs* world) {
     zox_on_add(pal_held_asked, [none] (slots.DataLink, *));
     zox_observer(pal_held_asked, EcsOnRemove, [none] (slots.DataLink, *));
     pals_settings_events(world);
-    zox_system_1(zoxball_pose_system, zoxp_spawn,
+    zox_system(zoxball_pose_system, zoxp_update,
         [in] pals.ZoxballOpen, [in] pals.ZoxballTilt, [out] pals.ZoxballGlow, [none] pals.Zoxball);
 }

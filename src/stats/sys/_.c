@@ -78,9 +78,9 @@ void zox_systems_stats(ecs *world) {
         [none] core.Initialize,
         [none] !players.PlayerCharacter
     );
-    zox_system_1(
+    zox_system(
         levels_raise_system,
-        zoxp_spawn,
+        zoxp_update,
         [in] stats.LevelsRaise,
         [none] characters.Character,
         [none] !core.PreInitialize,

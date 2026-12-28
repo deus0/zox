@@ -24,8 +24,8 @@ void zox_systems_widgets(ecs *world) {
         [none] widgets.LitFrame
     );
     zox_system_1(icon_shine_system, zoxp_spawn, [none] widgets.Icon, [none] widgets.IconOn);
-    zox_system_1(icon_shine_end_system, zoxp_spawn, [none] widgets.IconShine);
-    // main thread (with the others in zoxp_spawn): it sets texts and the app's text input
+    zox_system(icon_shine_end_system, zoxp_update, [none] widgets.IconShine);
+    // main thread: it starts and stops the app's text input
     zox_system_1(
         input_field_system,
         zoxp_spawn,

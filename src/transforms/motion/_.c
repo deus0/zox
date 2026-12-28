@@ -13,9 +13,9 @@ void import_motion(ecs* world) {
 #ifdef zox_tests
     zox_tsts_motion();
 #endif
-    zox_system_1(
+    zox_system(
         follow_pose_system,
-        zoxp_spawn,
+        zoxp_update,
         [none] (motion.FollowTargetLink, *)
     );
     zox_system(

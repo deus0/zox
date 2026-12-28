@@ -77,7 +77,7 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
 8. [ ] [all] every folder a module or named as a module's parts are (`--list folders`, 223 files): tool/ and tol/ are dbg/, gen/ goes in fun/,
       fun/ has no folders by subject (queued). To decide after: platform folders (windows, android's, openxr), the wrappers of
       sdl, the maths and sounds ones
-9. [ ] [flecs] systems off the main thread that neither spawn nor draw: 12 moved and in review, 36 left with their reasons
+9. [ ] [flecs] systems off the main thread that neither spawn nor draw: 12 moved on 2026-12-29, 36 left with their reasons
       ([refactors.md](refactors.md))
       - the about 140 that spawn, measured before any moves: what each costs a frame in a played game (`--profile`, by system), and how much
         of that is working things out. Worth a move only where that is real work: a system split over 4 workers pays from about 50 us, and

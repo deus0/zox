@@ -19,6 +19,10 @@ void stat_regen_system(iter* it) {
         {
             continue;
         }
+        // its stats are being raised this frame (levels_raise_system adds to the same values from another worker)
+        if (zox_has(user, LevelsRaise)) {
+            continue;
+        }
         // linked stat must be the users own stat
         entity stat = zox_get_link(world, e, StatLink);
         if (!zox_valid(stat) ||

@@ -3,6 +3,7 @@
 #include "experience.c"
 #include "healthbar.c"
 #include "levels_raise.c"
+#include "raise_threads.c"
 #include "text.c"
 #include "npc_stats.c"
 
@@ -28,6 +29,9 @@ void zox_tsts_stats(ecs* world) {
     zox_tst_set_setup("levels_raise", NULL, 1);
     zox_tst_add("npc_stats", zox_tst_npc_stats_ready, NULL, 10);
     zox_tst_set_setup("npc_stats", NULL, 1);
+    zox_tst_add("levels_raise_threads", zox_tst_levels_raise_threads_ready, zox_tst_levels_raise_threads_check, 30);
+    zox_tst_set_setup("levels_raise_threads", NULL, 1);
+    zox_tst_set_manual("levels_raise_threads");
     zox_tst_add("stat_text", zox_tst_stat_text_ready, zox_tst_stat_text_check, 10);
     zox_tst_set_setup("stat_text", NULL, 1);
     zox_tst_add("sleep_regen", zox_tst_sleep_regen_ready, zox_tst_sleep_regen_check, 30);

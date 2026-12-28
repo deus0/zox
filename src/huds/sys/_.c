@@ -45,9 +45,7 @@ void zox_systems_game_ui(ecs *world) {
         [in] players.PlayerState,
         [none] players.Player
     );
-    // main thread ones go in zoxp_spawn, with the rest: one in zoxp_update split workers (2 merges, tst pipeline_syncs)
-    // main thread: it writes every player's camera
-    zox_system_1(load_lids_system, zoxp_spawn, 0);
+    zox_system(load_lids_system, zoxp_update, 0);
     // main thread: it opens and closes uis
     zox_system_1(
         navigator_shift_system,
@@ -55,10 +53,9 @@ void zox_systems_game_ui(ecs *world) {
         [in] players.PlayerState,
         [none] players.Player
     );
-    // main thread: it sets links (the held item's icon off the mouse, top right for a navigator)
-    zox_system_1(
+    zox_system(
         data_mouse_corner_system,
-        zoxp_spawn,
+        zoxp_update,
         [in] layouts.Anchor,
         [in] layouts.LayoutSize,
         [out] layouts.LayoutPosition,
@@ -71,15 +68,14 @@ void zox_systems_game_ui(ecs *world) {
         [in] interactions.HoldEffectLink,
         [none] interactions.Holding
     );
-    // main thread: it sets texts
-    zox_system_1(
+    zox_system(
         load_ui_chunks_system,
-        zoxp_spawn,
+        zoxp_update,
         [none] huds.LoadUIChunks
     );
-    zox_system_1(
+    zox_system(
         load_ui_bar_system,
-        zoxp_spawn,
+        zoxp_update,
         [out] ui.BarLevel,
         [none] huds.LoadUIBar
     );

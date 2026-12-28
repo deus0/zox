@@ -5,6 +5,8 @@
 #include "start_label.c"
 #include "end_game.c"
 #include "load_bar.c"
+#include "load_lids.c"
+#include "data_mouse_corner.c"
 #include "touch_buttons.c"
 #include "load_ui_shown.c"
 #include "mouse.c"
@@ -45,6 +47,15 @@
 #include "window_fit3.c"
 
 void zox_tsts_huds(ecs* world) {
+    zox_tst_add("load_lids", zox_tst_load_lids_ready, zox_tst_load_lids_check, 10);
+    zox_tst_set_setup("load_lids", NULL, 1);
+    zox_tst_set_manual("load_lids");
+    zox_tst_add("load_lids_frames", zox_tst_load_lids_frames_ready, zox_tst_load_lids_frames_check, 10);
+    zox_tst_set_setup("load_lids_frames", NULL, 1);
+    zox_tst_set_manual("load_lids_frames");
+    zox_tst_add("data_mouse_corner", zox_tst_data_mouse_corner_ready, zox_tst_data_mouse_corner_check, 10);
+    zox_tst_set_setup("data_mouse_corner", NULL, 1);
+    zox_tst_set_manual("data_mouse_corner");
     zox_tsts_load_bar(world);
     zox_tst_add("touch_buttons", zox_tst_touch_buttons_ready, zox_tst_touch_buttons_check, 30);
     zox_tst_huds_set_app("touch_buttons");

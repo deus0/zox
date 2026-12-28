@@ -19,9 +19,9 @@ void zox_systems_items(ecs* world) {
         [in] timers.Activate,
         [none] items.Sword
     );
-    zox_system_1(
+    zox_system(
         quantity_zero_system,
-        zoxp_spawn,
+        zoxp_update,
         [in] items.Quantity,
         [none] items.Item
     );

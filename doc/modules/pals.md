@@ -163,7 +163,7 @@ perf_pals, release, software rendering, a frame of 16.2ms without any (2026-12-2
 Genetics, breeding, affection, mutations, evolution and personalities: each would be more components on the same
 character, saved in the same journal.
 
-Tests: `capture_chance`, `zoxball_catch`, `pal_rules` (whose they are, the limit, allies, fainting, the box) here, each
+Tests: `capture_chance`, `zoxball_catch`, `pal_rules` (whose they are, the limit, allies, fainting, the box), `zoxball_pose` (a ball's halves posed from its lid, tilt and glow), `pal_slot_once` (a pal in one slot of a bar) here, each
 under 3 seconds; `npc_kept`
 (npcs: streaming); manual, in the game, `zoxball_throw` (each stage's pictures), `pals_journey` (caught, summoned, follows, fights,
 stored, left and continued twice), `pals_window`, `pal_bar` (thrown from the bar, beamed in, thrown at a foe), and `perf_pals`; `maths_ballistics` (maths).
