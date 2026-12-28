@@ -159,7 +159,7 @@ from the other.
 	- versionCode is the build date (20261118), versionName 2026.11.18, so a newer apk updates an older one
 	- icons: a game's window icon is gam/<game>/res/textures/game.bmp (zoxel's the shared res/textures/game.bmp), 64x64 on black.
 	  After changing it `bash bsh/android/icons.sh <game>` (needs imagemagick) makes its android launcher icons
-	  (gam/<game>/android/res/mipmap-*, over sdl's) and its windows program's (gam/<game>/icon.ico, linked in by build.sh)
+	  (gam/<game>/android/res/mipmap-*, else the engine's in bsh/android/res) and its windows program's (gam/<game>/icon.ico, linked in by build.sh)
 - codeberg: forgejo actions, .forgejo/workflows/build.yml, on its own (2026-12-25): a push to master starts it, as github's
   (2026-12-28), or start it by hand (actions, build, run workflow). Its jobs go nearly one at a time, about 50 minutes in all, and
   a newer push stops it

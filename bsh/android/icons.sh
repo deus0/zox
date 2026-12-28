@@ -1,15 +1,16 @@
 #!/usr/bin/env bash
 set -euo pipefail
 # remakes a game's program icons from its window icon (64x64), its black background clear: gam/<game>/res/textures/game.bmp,
-#  or the shared res/textures/game.bmp (zoxel's)
+#  or the shared res/textures/game.bmp (the engine's logo, zoxel's too)
 #   bash bsh/android/icons.sh [game]
-#   - gam/<game>/android/res/mipmap-*/ic_launcher.png: android's launcher (android/build.sh copies them)
+#   - gam/<game>/android/res/mipmap-*/ic_launcher.png: android's launcher (android/build.sh copies them), the logo's in
+#     bsh/android/res, for every game and sample with none of its own
 #   - gam/<game>/icon.ico: the windows program's (build.sh links it in)
 # needs imagemagick (magick), only when the icon changes, what it makes is committed
 game_name="${1:-zoxel}"
 from="gam/${game_name}/res/textures/game.bmp"
-[[ -f ${from} ]] || from="res/textures/game.bmp"
 out="gam/${game_name}/android/res"
+[[ -f ${from} ]] || { from="res/textures/game.bmp"; out="bsh/android/res"; }
 # the 4 corners flood filled clear, then scaled up as pixels
 clear=(magick "${from}" -alpha set -fill none \
     -draw 'color 0,0 floodfill' -draw 'color 63,0 floodfill' -draw 'color 0,63 floodfill' -draw 'color 63,63 floodfill')
