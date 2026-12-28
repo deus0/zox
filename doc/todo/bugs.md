@@ -128,6 +128,9 @@ From playing the game: confirm, reproduce in a test, then fix. Fixed ones go to 
   the minimap crashed; a crash switching windows (tests coop_block_crack, coop_map_markers, navigator_inventory pass)
 
 ## Engine bugs
+- the first use of a core pair can go by unseen, as a chunk's first change did ([why](../engine/states.md#timing)): `PreInitialize` then
+  `Initialize`, `Refresh` then `Update` (src/_/sys/_.c), and `zoxd_system_dirty`'s `TDirty` then `TUpdate` (src/_/flecs/mcr/dirty.c) are
+  registered first to last. The last first is the fix, a core change (2026-12-28)
 - a dark column one pixel wide at the screen's left edge, from the outline pass (2026-12-28)
 - the first press or tap after changing device (pad, keys, touch) only changes the device, what it was for isn't done (2026-12-28)
 - vulkan's validation reports `mask_texture` bound to a colour texture where a mask of whole numbers goes, as a voxel world starts

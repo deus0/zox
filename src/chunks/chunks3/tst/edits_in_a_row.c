@@ -1,5 +1,6 @@
 // tst: edits_in_a_row, a chunk edited two frames running is seen edited after both (VoxelNodePostDirty, sys/states.c)
 //  - the first's mark cleared took the second's with it: its block models never spawned (a block placed as water flows)
+//  - the first is the first of any chunk: its marks take a frame each too, not all three in one (sys/_.c)
 //  - run: bash bsh/tst.sh edits_in_a_row
 static entity zox_tst_eiar_chunk = 0;
 static byte zox_tst_eiar_frame = 0;
@@ -11,13 +12,7 @@ static byte zox_tst_edits_in_a_row_ready(ecs* world) {
         return 0;
     }
     const entity e = zox_tst_eiar_chunk;
-    if (++zox_tst_eiar_frame <= 5) {
-        if (zox_tst_eiar_frame == 1) {
-            zox_add(e, VoxelNodeDirty);     // one alone first: its tables are new, its marks all pass in a frame
-        }
-        return 0;
-    }
-    const byte frame = zox_tst_eiar_frame - 5;
+    const byte frame = ++zox_tst_eiar_frame;
     if (frame <= 2) {
         zox_add(e, VoxelNodeDirty);     // two edits, a frame apart
     }

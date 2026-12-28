@@ -155,6 +155,9 @@ Entities with 20 components:
 
 ## Timing
 
+- Tags that follow each other, a system each (`VoxelNodeDirty`, `VoxelNodePostDirty`, `ChunkUpdate`), are registered **the last first**.
+  A system wakes the first time its tag appears, in that same frame if it comes later in it: in the tags' own order the first change ever
+  went through all of them in one frame, and nothing saw its last tag (src/chunks/chunks3/sys/_.c, tst edits_in_a_row)
 - A tag added in a system lands at the next merge: a reader in the same phase, before that merge, misses it this
   frame (and sees it next run, unless it's `Dirty`, gone by then). Match `Update` or remove-it-yourself tags there.
 - A byte's "active" was the frame it was set (when its increment ran before the readers). `Dirty` matches that,

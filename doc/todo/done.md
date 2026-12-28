@@ -5,6 +5,8 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-28
+- 2026-12-28 [chunks] the first model or chunk ever changed gets its mesh: its three marks passed in one frame and nothing saw the last
+  (tst edits_in_a_row, face_view). zoxel's model files had hidden it, the engine alone has none ([why](../engine/states.md#timing))
 - 2026-12-28 [samples] eleven more: events, prefabs, queries, light, camera, many, lines, particles, controls, tooltip, push
 - 2026-12-28 [rendering] an instance of a mesh just made waits for its upload with no error on OpenGL (found by the many sample, tst mesh_not_uploaded)
 - 2026-12-28 [games] zoxel is a project of its own, as the small games are, and the engine is zox: its tests, builds and tools use the cube
