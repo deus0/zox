@@ -158,10 +158,13 @@ static int zox_tst_graphics_record_stop() {
 }
 #endif
 
+#include "gif.c"
+
 void zox_tsts_graphics() {
 #ifndef zox_headless
     zox_tst_set_recorder(zox_tst_graphics_record_start, zox_tst_graphics_record_stop);
 #endif
     zox_tst_add_status(zox_tst_graphics_status);
+    zox_tst_add("gif_shades", zox_tst_image_files_ready, zox_tst_gif_shades_check, 10);
     zox_tst_add("image_files", zox_tst_image_files_ready, zox_tst_image_files_check, 10);
 }

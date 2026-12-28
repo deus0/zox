@@ -68,9 +68,11 @@ bash bsh/tool.sh play stop
 | `down [right]` / `up [right]` | holds a button, lets it go (drags: down, mouse, mouse, up) |
 | `wheel n` | the wheel, up or down |
 | `key <name>` | a key press: a letter, a digit, f1 to f12, enter, escape, backspace, space, tab, up, ... |
+| `hold <name>` / `let <name>` | a key kept down till it's let go, so other lines play meanwhile (walk and turn) |
 | `type <text>` | typed into the focused field |
 | `wait <frames>` | the next line after that many frames |
 | `shot <file.bmp>` | a screenshot (the play tool asks for one after each batch) |
+| `gif <file.gif> [fps]` / `gif end` | the screen recorded till its end (15 frames a second) |
 | `target` | replies with the element under the mouse, its layer and parent, the mouse's lock; in XR the right hand's ray's too, and each hand's voxel ray and trigger (held, its device, disabled), the character's triggers and reach; then each game ray (left, right, and the head's while no hands are tracked): the block's name, position and distance, the character's name and kind, or nothing |
 | `near <word> [radius]` | the 5 closest blocks (door, bed) or characters (villager, slime, quest giver, a name or an entity number) within radius blocks (8): `yaw` from the body's facing (`aim` with the head at 0 0), `heading` in the head's room (`head <heading> <pitch>` looks at it), `pitch`, distance |
 | `move x y z` | the character put that many blocks away at once, so chunks stream in |

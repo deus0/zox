@@ -1,6 +1,7 @@
 // a control pipe (--control <fifo>): a line a frame, read without blocking, played as a player's input
 //  - mouse x y (window pixels, top left origin, as a screenshot's) | click x y [right] | down [right] | up [right]
-//  - wheel n | key <name> (a press, released 2 frames on) | type <text> | wait <frames> | shot <file.bmp> | target
+//  - wheel n | key <name> (a press, released 2 frames on) | hold <name> | let <name> (a key held until let go)
+//    | type <text> | wait <frames> | shot <file.bmp> | gif <file.gif> [fps] | gif end | target
 //  - pad <button> [frames]: a gamepad's button (a b x y select guide start ls rs lb rb up down left right lt rt) held
 //    for frames (3), on XR's controllers (xr_script_buttons) | stick left|right x y (held until set again)
 //    | head yaw pitch [roll] (degrees: XR's head turned, a headset's in place of its tracking) | head off (tracked)
@@ -318,6 +319,15 @@ static void control_run(ecs* world, entity e, char* line) {
         } else {
             control_reply("unknown key");
         }
+    } else if (!strcmp(verb, "hold") || !strcmp(verb, "let")) {
+        const entity keyboard = zox_get_child_by_id(world, player, zox_id(Keyboard));
+        const byte code = control_key(rest);
+        const entity key = keyboard && code ? keyboard_get_key(world, keyboard, code) : 0;
+        if (key) {
+            keyboard_set_key(world, key, verb[0] == 'h');
+        } else {
+            control_reply("unknown key");
+        }
     } else if (!strcmp(verb, "pad")) {
         char name[16] = "";
         int frames = 3;
@@ -426,6 +436,16 @@ static void control_run(ecs* world, entity e, char* line) {
     } else if (!strcmp(verb, "shot") && rest[0]) {
         snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", rest);
         snprintf(control_pipe.shot, sizeof(control_pipe.shot), "%s", rest);
+    } else if (!strcmp(verb, "gif")) {
+        char file[256] = "";
+        float fps = 15;
+        sscanf(rest, "%255s %f", file, &fps);
+        if (!strcmp(file, "end")) {
+            snprintf(reply, sizeof(reply), "gif of %i frames", zox_gif_stop());
+            control_reply(reply);
+        } else if (!zox_gif_record(file, fps)) {
+            control_reply("gif <file> [fps] | gif end");
+        }
     } else if (!strcmp(verb, "target")) {
         control_target(world, player);
     } else if (!strcmp(verb, "export")) {

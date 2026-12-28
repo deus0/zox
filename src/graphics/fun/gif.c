@@ -7,7 +7,7 @@
 //    their nearest (a voxel scene's few flat colours stay exact)
 //  - a frame is written when the next is taken, held for the real time between them: a slow frame rate (software gl)
 //    plays at the game's speed, not sped up
-#define zox_gif_bins 32768      // colours, 5 bits a channel
+#define zox_gif_bins 262144     // colours, 6 bits a channel
 #define zox_gif_codes 4096      // lzw's most codes (12 bits)
 
 typedef struct {
@@ -104,13 +104,14 @@ static void zox_gif_lzw(FILE* file, const byte* indices, int length) {
     free(tree);
 }
 
-static inline int zox_gif_bin(const byte* rgb) {
-    return (rgb[0] >> 3) << 10 | (rgb[1] >> 3) << 5 | rgb[2] >> 3;
+static inline int zox_gif_bin(const byte* rgb, int bits) {
+    const int shift = 8 - bits;
+    return (rgb[0] >> shift) << (bits * 2) | (rgb[1] >> shift) << bits | rgb[2] >> shift;
 }
 
 typedef struct {
     uint count;
-    ushort bin;
+    uint bin;
 } zox_gif_used;
 
 static int zox_gif_used_compare(const void* a, const void* b) {
@@ -118,21 +119,35 @@ static int zox_gif_used_compare(const void* a, const void* b) {
     return x < y ? 1 : x > y ? -1 : 0;
 }
 
-// a frame, its own colours, shown for delay (hundredths of a second)
-static void zox_gif_frame(FILE* file, const byte* rgb, int2 size, int delay) {
-    const int length = size.x * size.y;
-    uint* counts = calloc(zox_gif_bins, sizeof(uint));
-    uint (*sums)[3] = calloc(zox_gif_bins, sizeof(*sums));
-    zox_gif_used* used = malloc(zox_gif_bins * sizeof(zox_gif_used));
-    short* nearest = malloc(zox_gif_bins * sizeof(short));
-    byte* indices = malloc(length);
+// how many bins a frame's pixels fall in, each one's count and sums
+static int zox_gif_count(const byte* rgb, int length, int bits, uint* counts, uint (*sums)[3]) {
+    memset(counts, 0, zox_gif_bins * sizeof(*counts));
+    memset(sums, 0, zox_gif_bins * sizeof(*sums));
+    int used = 0;
     for (int i = 0; i < length; i++) {
         const byte* pixel = &rgb[i * 3];
-        const int bin = zox_gif_bin(pixel);
-        counts[bin]++;
+        const int bin = zox_gif_bin(pixel, bits);
+        used += !counts[bin]++;
         sums[bin][0] += pixel[0];
         sums[bin][1] += pixel[1];
         sums[bin][2] += pixel[2];
+    }
+    return used;
+}
+
+// a frame, its own colours, shown for delay (hundredths of a second)
+static void zox_gif_frame(FILE* file, const byte* rgb, int2 size, int delay) {
+    const int length = size.x * size.y;
+    uint* counts = malloc(zox_gif_bins * sizeof(uint));
+    uint (*sums)[3] = malloc(zox_gif_bins * sizeof(*sums));
+    zox_gif_used* used = malloc(zox_gif_bins * sizeof(zox_gif_used));
+    short* nearest = malloc(zox_gif_bins * sizeof(short));
+    byte* indices = malloc(length);
+    // a smooth sky's shades each their own while they all fit, else 5 bits a channel (its few colours aren't crowded out)
+    int bits = 6;
+    if (zox_gif_count(rgb, length, bits, counts, sums) > 256) {
+        bits = 5;
+        zox_gif_count(rgb, length, bits, counts, sums);
     }
     // the most used bins are the palette, each its pixels' average
     int used_length = 0;
@@ -167,7 +182,7 @@ static void zox_gif_frame(FILE* file, const byte* rgb, int2 size, int delay) {
         nearest[bin] = best;
     }
     for (int i = 0; i < length; i++) {
-        indices[i] = nearest[zox_gif_bin(&rgb[i * 3])];
+        indices[i] = nearest[zox_gif_bin(&rgb[i * 3], bits)];
     }
     // its time (left as drawn, the next over it), then the image with its 256 colours
     const byte timing[] = { 0x21, 0xF9, 4, 1 << 2 };

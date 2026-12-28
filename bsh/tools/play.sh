@@ -3,7 +3,8 @@
 #   bash bsh/tool.sh play start [<game>] [game args] built, then offscreen (software vulkan), its pipe in tst/play/
 #   bash bsh/tool.sh play <shot> [lines..]            sends the lines, then a screenshot tst/play/<shot>.png, waits for it
 #   bash bsh/tool.sh play stop
-#   lines: mouse x y | click x y [right] | down|up [right] | wheel n | key <name> | type <text> | wait <frames> |
+#   lines: mouse x y | click x y [right] | down|up [right] | wheel n | key <name> | hold|let <name> | type <text> |
+#          wait <frames> | gif <file> [fps] | gif end |
 #          pad <button> [frames] | stick left|right x y | aim left|right yaw pitch|off | hand left|right x y z | head yaw pitch [roll]|off | hands (XR) |
 #          target | /<terminal command>; x y are the screenshot's pixels; replies in tst/play/ctl.out
 set -euo pipefail
