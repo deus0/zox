@@ -1,5 +1,6 @@
-// its picture: the game's own (res/textures/characters/character2), with none a circle in its realm's theme colours
-static void character2_picture(ecs* world, entity e, entity realm) {
+// its picture: the game's own (res/textures/characters/character2), with none a circle in its kind's colours, else its realm's
+//  theme's
+static void character2_picture(ecs* world, entity e, entity prefab, entity realm) {
     const entity picture = string_hashmap_get(files_hashmap_textures, new_string_data("character2"));
     if (picture) {
         clone_texture_data(world, e, picture);
@@ -8,8 +9,10 @@ static void character2_picture(ecs* world, entity e, entity realm) {
     zox_add(e, Texture);
     zox_setv(e, TextureData, 0);
     zox_setv(e, TextureSize, character2DTextureSize);
-    zox_setv(e, FillColor, find_color(world, realm, zox_id(ColorBase), zox_id(ColorLight), zox_id(ColorVivid), color_white));
-    zox_setv(e, OutlineColor, find_color(world, realm, zox_id(ColorBase), zox_id(ColorDark), zox_id(ColorVivid), color_black));
+    zox_setv(e, FillColor, zox_has(prefab, FillColor) ? zox_getv(prefab, FillColor) :
+        find_color(world, realm, zox_id(ColorBase), zox_id(ColorLight), zox_id(ColorVivid), color_white));
+    zox_setv(e, OutlineColor, zox_has(prefab, OutlineColor) ? zox_getv(prefab, OutlineColor) :
+        find_color(world, realm, zox_id(ColorBase), zox_id(ColorDark), zox_id(ColorVivid), color_black));
     zox_setv(e, OutlineThickness, 1);
     set_texture_graph(world, e, texture_graph_circle);
 }
@@ -23,10 +26,9 @@ entity spawn_character2(
     zox_instance(prefab);
     zox_add(e, PreInitialize);
     zox_setv(e, Position2, position);
-    zox_setv(e, Scale1, 1);
     zox_setv(e, Brightness,
         0.8f + ((zox_rand() % 101) / 100.0f) * 0.6f);
-    character2_picture(world, e, realm);
+    character2_picture(world, e, prefab, realm);
     // TODO: Just use global material here
     // (headless has no shaders)
     const guint gpu_material = zox_valid(shader_textured2D) ? spawn_gpu_material_program(zox_getv(shader_textured2D, ShaderGPULink)) : 0;
