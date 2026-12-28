@@ -1,4 +1,6 @@
-# a game beside zoxel: vulkan for linux, windows and android, and web, then on master its nightly release once all four are there
+# a game's builds: vulkan for linux, windows and android, and web, then on master its nightly release once all are there
+#  - every_build adds linux arm, the headset and opengl, the fallback of each: eleven instead of four
+#  - with an itch key a scheduled run pushes the nightly's builds to itch.io (bsh/devops/itch.sh)
 #  - a game in a project of its own calls it from its workflow (doc/howto/game.md): built with the engine its submodule zox is at,
 #    its own tests first, released in its own repo
 #  - zoxel is checked out as in its own CI, the game in game/ and linked into gam/: the same steps and caches for both
@@ -10,6 +12,9 @@ on:
       game:
         required: true
         type: string
+      every_build:
+        default: false
+        type: boolean
     secrets:
       # the game's android key (bsh/android/keys.sh)
       keystore:
@@ -20,6 +25,8 @@ on:
       zoxel_keystore:
         required: false
       zoxel_keystore_password:
+        required: false
+      butler_api_key:
         required: false
 
 permissions:
@@ -76,20 +83,15 @@ jobs:
   build:
     name: ${{ matrix.target }}
     needs: test
-    runs-on: ubuntu-latest
+    # github's arm runner builds linux arm natively
+    runs-on: ${{ contains(matrix.target, 'arm') && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
     container: buildpack-deps:noble-scm
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - target: linux_x64_vulkan
-            libs: linux_x64
-            deps: --vulkan
-            args: --release --package --x64 --docker --vulkan
-          - target: windows_x64_vulkan
-            libs: windows_x64_vulkan
-            deps: --windows --vulkan
-            args: --windows --x64 --package --release --vulkan
+        target: ${{ fromJSON(inputs.every_build
+          && '["linux_x64_vulkan", "windows_x64_vulkan", "linux_arm_vulkan", "linux_x64", "windows_x64", "linux_arm"]'
+          || '["linux_x64_vulkan", "windows_x64_vulkan"]') }}
     steps:
       - &engine
         name: the engine
@@ -110,12 +112,20 @@ jobs:
       - name: packages
         env:
           DEBIAN_FRONTEND: noninteractive
-        run: bash bsh/devops/ci_packages.sh $(bash bsh/deps.sh ${{ matrix.deps }})
+        run: >
+          bash bsh/devops/ci_packages.sh $(bash bsh/deps.sh
+          ${{ contains(matrix.target, 'windows') && '--windows' || '' }} ${{ contains(matrix.target, 'vulkan') && '--vulkan' || '' }})
+      # windows has libs of its own for vulkan, linux's are the same for both
       - uses: ./.github/actions/libs
         with:
-          sdl: ${{ matrix.libs }}
+          sdl: >-
+            ${{ contains(matrix.target, 'windows') && matrix.target || contains(matrix.target, 'arm') && 'linux_arm' || 'linux_x64' }}
       - name: build
-        run: bash bsh/build.sh ${{ inputs.game }} ${{ matrix.args }}
+        run: >
+          bash bsh/build.sh ${{ inputs.game }} --release --package
+          ${{ contains(matrix.target, 'windows') && '--windows' || '--docker' }}
+          ${{ contains(matrix.target, 'arm') && '--arm' || '--x64' }}
+          ${{ contains(matrix.target, 'vulkan') && '--vulkan' || '--opengl' }}
       # the zip as it is (archive: false), not zipped again, named by its file
       - &upload
         uses: actions/upload-artifact@v7
@@ -126,9 +136,15 @@ jobs:
           retention-days: 14
 
   android:
+    name: android ${{ matrix.variant }} ${{ matrix.backend }}
     needs: test
     runs-on: ubuntu-latest
     container: buildpack-deps:noble-scm
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: ${{ fromJSON(inputs.every_build && '["phone", "xr"]' || '["phone"]') }}
+        backend: ${{ fromJSON(inputs.every_build && '["vulkan", "opengl"]' || '["vulkan"]') }}
     steps:
       - *engine
       - *game
@@ -137,6 +153,8 @@ jobs:
       - uses: ./.github/actions/android
         with:
           game: ${{ inputs.game }}
+          variant: ${{ matrix.variant }}
+          backend: ${{ matrix.backend }}
           key: ${{ (needs.test.outputs.own || secrets.keystore) && inputs.game || 'zoxel' }}
           keystore: ${{ secrets.keystore || secrets.zoxel_keystore }}
           keystore_password: ${{ secrets.keystore_password || secrets.zoxel_keystore_password }}
@@ -174,7 +192,8 @@ jobs:
       contents: write
     steps:
       - *engine
-      - uses: actions/download-artifact@v8
+      - &packages
+        uses: actions/download-artifact@v8
         with:
           pattern: ${{ inputs.game }}_*
           path: zips
@@ -184,4 +203,22 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: bash bsh/devops/nightly.sh ${{ inputs.game }} zips 4
+        run: bash bsh/devops/nightly.sh ${{ inputs.game }} zips ${{ inputs.every_build && 11 || 4 }}
+
+  itch:
+    needs: nightly
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - *engine
+      - *packages
+      - name: push
+        env:
+          BUTLER_API_KEY: ${{ secrets.butler_api_key }}
+          itch_packages: zips
+        run: |
+          if [[ -z "${BUTLER_API_KEY}" ]]; then
+            echo "no key for itch.io, not pushed"
+            exit 0
+          fi
+          bash bsh/devops/itch.sh ${{ inputs.game }} all
