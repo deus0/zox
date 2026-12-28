@@ -73,7 +73,7 @@ static int dock_tabs_layout(ecs* world, entity canvas, int2 middle, int2 room) {
         return 0;
     }
     if (closed) {
-        dock_tab_select(world, canvas, last);
+        dock_tab_pick(world, canvas, last);
     }
     dock_layout(world, strip, (int2) { middle.x, middle.y + room.y / 2 - height / 2 }, (int2) { room.x, height });
     zox_add(strip, LayoutSizeDirty);

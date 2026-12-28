@@ -67,6 +67,8 @@ static byte zox_tst_tabs_ready(ecs* world) {
             break;
         case 6:
             zox_tst_check(!zox_has(second, Invisible), "nothing shown in place of a closed tab");
+            zox_tst_check(zox_get_link(world, dock_tabs_strip(world, canvas), ActiveLink) == dock_tab_button(world, canvas, second),
+                "the tab shown in place of a closed one isn't the picked one");
             zox_delete(second);
             break;
         case 7:

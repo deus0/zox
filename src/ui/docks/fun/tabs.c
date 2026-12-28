@@ -69,14 +69,19 @@ static void dock_tab_show(ecs* world, entity canvas, entity content) {
         }
     }
     dispose_entity_array_d(contents);
-    zox_add(canvas, Dirty);     // last: its windows are placed by which is behind
 }
 
-void dock_tab_select(ecs* world, entity canvas, entity content) {
+// content shown and its tab the picked one, as the canvas is laid out: asking for its layout there never ended (tst window_tabs)
+static void dock_tab_pick(ecs* world, entity canvas, entity content) {
     const entity button = dock_tab_button(world, canvas, content);
     if (button) {
         dock_tab_show(world, canvas, content);
         zox_setv(button, ActiveState, 1);
         zox_add(button, ActiveStateDirty);
     }
+}
+
+void dock_tab_select(ecs* world, entity canvas, entity content) {
+    dock_tab_pick(world, canvas, content);
+    zox_add(canvas, Dirty);     // last: its windows are placed by which is behind
 }

@@ -1,5 +1,12 @@
 # Mistakes to avoid
 
+## A layout that asked for itself, 2026-12-28
+A tab closed picks the next one as its canvas is laid out, on `Dirty`, and picking put `Dirty` on the canvas again. It ended if the pick
+was linked before the next layout ran, and what decided that was the order of the observers: a test added in another module turned it
+round, and closing a tab ate memory till the system killed it. In CI it was called hung, and 680 runs of the whole program here passed.
+- An observer never puts its own event back on its entity ([states.md](../engine/states.md)): what asks for a layout and what does it are two functions
+- A test that fails in a module's job in CI is run as it ran there, `bash bsh/tst.sh <test> --module <module>`, before calling it a rare one
+
 ## A block that made a realm's skill, 2026-12-28
 Each kind of turret made the skill it shoots with as it was made, a child of the realm: one of the realm's own skills, there
 before the step that makes those, and one `/give skill` would hand to anyone. The turret's tests passed, and the world's, and

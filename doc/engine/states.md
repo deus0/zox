@@ -40,7 +40,9 @@ zox_remove(e, GenerateSound);
 Since 2026-11-21 (doc/features/core_dirty.md): **`Dirty` is an event** (non fragmenting: observers, removed by
 `dirty_cleanup_event`, no table moves, so mark anything that changed, uis and modules can react). **`Refresh`
 is for systems**: it becomes `Update` the frame after (fragmenting), for systems in any phase (texts, grids, the
-settings' save). Add `Dirty`, `Refresh`, or both. What follows is how it was, kept for the timing notes:
+settings' save). Add `Dirty`, `Refresh`, or both. An observer of `Dirty` never adds it
+to its own entity: it's removed by then, so it's a new event, and whether that ends hangs on the order of the observers (tst
+`window_tabs`). What follows is how it was, kept for the timing notes:
 
 
 - Writers `zox_add(e, Dirty)`. `dirty_system` (zoxp_remove) swaps it for `Update`, `update_system` removes `Update`

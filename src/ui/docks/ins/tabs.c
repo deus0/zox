@@ -97,4 +97,5 @@ static void dock_tab_add(ecs* world, entity canvas, entity content, const char* 
 void dock_tab_open(ecs* world, entity canvas, entity content, const char* title) {
     dock_tab_add(world, canvas, content, title, 1);
     dock_tab_show(world, canvas, content);
+    zox_add(canvas, Dirty);     // last, as dock_tab_select has it
 }
