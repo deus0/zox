@@ -1,19 +1,13 @@
 // tst: xr_post, an eye's post processing on the simulator (fun/eye_post.c): the xr camera's vignette darkens an eye's
 //  corners, under water tints it blue (its reds soaked), its canvas's fade (CanvasOverlay) darkens it all
-//  - shots before the game (the start menu over the sky): none, then each alone (tst/xr_post_<n>.bmp), then the
+//  - the eye on the empty sky, nothing moving in it (the menu's game has a cube turning): the screen with none, then each alone, then the
 //    vignette with the Post Processing setting turned off (supported in VR, not greyed): none drawn
 //  - each set every frame, so a lerp (the main menu's vignette) can't undo it
 #define zox_tst_xr_post_shots 5
-int zox_tst_xr_post_frames = 0;
+byte zox_tst_xr_post_drawn = 0;          // a screen drawn with the shot's effect set, the next is measured
 int zox_tst_xr_post_shot = 0;
 float3 zox_tst_xr_post_mean[zox_tst_xr_post_shots];      // the left eye's mean colour
 float zox_tst_xr_post_corners[zox_tst_xr_post_shots];    // its corners' mean brightness
-
-static inline void zox_tst_xr_post_path(char* path, int size, int shot) {
-    char name[32];
-    snprintf(name, sizeof(name), "xr_post_%i.bmp", shot);
-    snprintf(path, size, "%s", zox_tst_path(name));
-}
 
 // the shot's effect: 0 none, 1 the vignette, 2 under water, 3 the fade, 4 the vignette with post processing off
 static void zox_tst_xr_post_set(ecs* world, int shot) {
@@ -31,14 +25,7 @@ static void zox_tst_xr_post_set(ecs* world, int shot) {
     }
 }
 
-static void zox_tst_xr_post_measure(int shot) {
-    char path[256];
-    zox_tst_xr_post_path(path, sizeof(path), shot);
-    int2 size;
-    byte* pixels = zox_load_bmp(path, &size);
-    if (!pixels) {
-        return;
-    }
+static void zox_tst_xr_post_measure(int shot, const byte* pixels, int2 size) {
     const int half = size.x / 2, corner = size.y / 8;
     double sum[3] = { 0, 0, 0 }, corners = 0;
     for (int y = 0; y < size.y; y++) {
@@ -57,7 +44,6 @@ static void zox_tst_xr_post_measure(int shot) {
     zox_tst_xr_post_corners[shot] = corners / (4.0 * corner * corner * 3);
     zox_log("[tst] xr_post shot [%i]: mean [%.1f %.1f %.1f] corners [%.1f]", shot, zox_tst_xr_post_mean[shot].x,
         zox_tst_xr_post_mean[shot].y, zox_tst_xr_post_mean[shot].z, zox_tst_xr_post_corners[shot]);
-    free(pixels);
 }
 
 byte zox_tst_xr_post_ready(ecs* world) {
@@ -66,24 +52,28 @@ byte zox_tst_xr_post_ready(ecs* world) {
         return 0;
     }
     zox_tst_waiting = "the shots";
+    zox_tst_xr_sim_stand(world, (float3) { 0, 1000, 0 });
     zox_tst_xr_post_set(world, zox_tst_xr_post_shot);
-    // the boot's fade and the menu's lerps done first, then a shot every 20 frames
-    const int f = ++zox_tst_xr_post_frames;
-    if (f < 120 || f % 20 || zox_screenshot_request[0]) {
+    int2 size;
+    byte* pixels = zox_tst_screen(&size);
+    if (!pixels) {
         return 0;
     }
-    if (f > 120) {
-        zox_tst_xr_post_measure(zox_tst_xr_post_shot++);
-        zox_tst_progress(zox_tst_xr_post_shot);
-        if (zox_tst_xr_post_shot == zox_tst_xr_post_shots) {
-            zox_tst_xr_post_set(world, 0);
-            return 1;
-        }
-        zox_tst_xr_post_frames = 100;   // the next set, a few frames to draw
+    if (!zox_tst_xr_post_drawn) {
+        zox_tst_xr_post_drawn = 1;
+        free(pixels);
         return 0;
     }
-    zox_tst_xr_post_path(zox_screenshot_request, sizeof(zox_screenshot_request), zox_tst_xr_post_shot);
-    return 0;
+    zox_tst_xr_post_drawn = 0;
+    zox_tst_xr_post_measure(zox_tst_xr_post_shot++, pixels, size);
+    free(pixels);
+    zox_tst_progress(zox_tst_xr_post_shot);
+    if (zox_tst_xr_post_shot < zox_tst_xr_post_shots) {
+        zox_tst_xr_post_set(world, zox_tst_xr_post_shot);
+        return 0;
+    }
+    zox_tst_xr_post_set(world, 0);
+    return 1;
 }
 
 void zox_tst_xr_post_check(ecs* world) {
