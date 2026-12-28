@@ -467,7 +467,6 @@ void zox_tst_screenshot_check(ecs* world) {
 #include "move_feel.c"
 #include "gpu_restore_game.c"
 #include "coop_skybox.c"
-#include "player_states.c"
 #include "spawn_particles.c"
 #include "view_bone.c"
 #include "pipeline_syncs.c"
@@ -481,7 +480,6 @@ void zox_tsts_controllers(ecs* world) {
     zox_tst_add("camera_view_bone", zox_tst_view_bone_ready, zox_tst_view_bone_check, 5);
     zox_tst_add("xr_stick_speed", zox_tst_xr_stick_speed_ready, zox_tst_xr_stick_speed_check, 5);
 #ifndef zox_module_universe
-    zox_tsts_player_states(world);
     zox_tst_add("action_shortcuts", zox_tst_action_shortcuts_ready, zox_tst_action_shortcuts_check, 30);
     zox_tst_set_manual("action_shortcuts");
     zox_tst_set_setup("action_shortcuts", zox_tst_void_setup, 1);
@@ -630,7 +628,7 @@ void zox_tsts_controllers(ecs* world) {
     static const char* app_tests[] = {
         "action_wheel", "auto_jump", "coop_continue", "coop_gamepad_reconnect", "coop_join_continue", "coop_skybox",
         "crouch", "free_roam_pose", "gamepad_reconnect_keyboard", "gpu_restore_game", "move_feel",
-        "move_feel_10fps", "music_crossfade_game", "pipeline_syncs", "player_camera", "player_spawn", "player_states", "screenshot",
+        "move_feel_10fps", "music_crossfade_game", "pipeline_syncs", "player_camera", "player_spawn", "screenshot",
         "spawn_particles", "third_person_moves", "tooltip_flick",
     };
     for (uint i = 0; i < sizeof(app_tests) / sizeof(*app_tests); i++) {

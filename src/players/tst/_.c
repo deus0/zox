@@ -8,3 +8,5 @@ static inline void zox_tst_respawn_fast_forward(ecs* world, entity player) {
 void zox_tst_world_setup() {
     zox_is_players = 0;
 }
+
+#include "states.c"
