@@ -15,6 +15,7 @@ static int zox_tst_tag_reads_now, zox_tst_tag_reads_read, zox_tst_tag_reads_torn
     zox_tst_tag_reads_early, zox_tst_tag_reads_early_torn;
 
 void tst_tag_reads_system(iter* it) {
+    zox_sys_on_begin();
     zox_sys_world();
     zox_sys_begin();
     zox_sys_in(TstNumbersOf);
@@ -46,6 +47,7 @@ void tst_tag_reads_system(iter* it) {
     __atomic_add_fetch(&zox_tst_tag_reads_torn, torn, __ATOMIC_RELAXED);
     __atomic_add_fetch(&zox_tst_tag_reads_early, early, __ATOMIC_RELAXED);
     __atomic_add_fetch(&zox_tst_tag_reads_early_torn, early_torn, __ATOMIC_RELAXED);
+    zox_sys_on_end();
 } zoxd_system(tst_tag_reads_system);
 
 static byte zox_tst_tag_reads_ready(ecs* world) {

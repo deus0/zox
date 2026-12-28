@@ -89,6 +89,8 @@ if (zox_is_linked_any(world, e, ModelLink)) { }         // linked to anything
 if (zox_is_linked(world, e, ElementLinks, button)) { }  // linked to this target
 ```
 
+Never `zox_has(e, ModelLink)`: a link is a pair, its name alone is never on the entity, so it always says no. `lint_style` fails on one.
+
 ## Reacting to unlinks
 
 When a target is deleted, its links are removed automatically, so links never point at dead entities.

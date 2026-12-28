@@ -12,6 +12,7 @@ static int zox_tst_array_threads_now, zox_tst_array_threads_read, zox_tst_array_
     zox_tst_array_threads_early, zox_tst_array_threads_early_torn;
 
 void tst_array_threads_system(iter* it) {
+    zox_sys_on_begin();
     zox_sys_world();
     zox_sys_begin();
     zox_sys_in(TstBytesOf);
@@ -45,6 +46,7 @@ void tst_array_threads_system(iter* it) {
     __atomic_add_fetch(&zox_tst_array_threads_torn, torn, __ATOMIC_RELAXED);
     __atomic_add_fetch(&zox_tst_array_threads_early, early, __ATOMIC_RELAXED);
     __atomic_add_fetch(&zox_tst_array_threads_early_torn, early_torn, __ATOMIC_RELAXED);
+    zox_sys_on_end();
 } zoxd_system(tst_array_threads_system);
 
 static byte zox_tst_array_threads_ready(ecs* world) {

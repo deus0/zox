@@ -1,5 +1,12 @@
 # Mistakes to avoid
 
+## Chests never gave a block, 2026-12-29
+A chest's roll asked `zox_has(block, ItemLink)` before it took the block's item. A link is a pair, so that's always no, and every block rolled came
+out as food. Its tests rolled the kinds, never an item out of a realm.
+- A link is asked for by `zox_get_link` or `zox_is_linked_any` ([links](../engine/links.md)), `lint_style` finds the others
+- A test asks for the thing itself, the item in the chest, not only the roll before it
+- Found because a new test failed and wasn't made to pass by changing the test
+
 ## The main thread blamed on flecs, 2026-12-29
 Five of the turrets' systems and the pounce were on the main thread. The turrets' because they read their base, a parent, and a line in the
 docs said flecs can't search up a tree on several threads. It can: the line came from an old crash and was never tried again. The

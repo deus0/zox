@@ -60,7 +60,7 @@ entity zox_tst_model_views_spawn_own(ecs* world) {
 
 // a realm child's model mesh (a model group, a model, or something linking one), if it has one ready to copy
 entity zox_tst_model_views_mesh_of(ecs* world, entity e) {
-    const entity model = zox_has(e, ModelLink) ? zox_get_link(world, e, ModelLink) : e;
+    const entity model = zox_is_linked_any(world, e, ModelLink) ? zox_get_link(world, e, ModelLink) : e;
     const entity first = get_model_first(world, model);
     if (!zox_valid(first) || !zox_has(first, MaxRenderDepth) || !zox_has(first, VoxLods)) {
         return 0;
@@ -163,7 +163,7 @@ void zox_tst_model_views_pick_meshes(ecs* world, entity source) {
     const char* variant = getenv("zox_tst_model_variant");
     entity models[64] = { 0 };
     uint count = 0;
-    const entity group = zox_has(source, ModelLink) ? zox_get_link(world, source, ModelLink) : source;
+    const entity group = zox_is_linked_any(world, source, ModelLink) ? zox_get_link(world, source, ModelLink) : source;
     if (variants && variants[0] == '1' && zox_valid(group) && zox_has(group, ModelGroup)) {
         count = zox_get_children_by_id(world, group, models, zox_tst_model_views_count, zox_id(Model));
     } else if (variant && zox_valid(group) && zox_has(group, ModelGroup)) {

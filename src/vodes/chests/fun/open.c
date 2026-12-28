@@ -45,7 +45,7 @@ static inline entity chest_loot_kind_item(ecs* world, entity realm, byte kind, u
     }
     for (int tries = 0; tries < blocks->length; tries++) {
         const entity block = blocks->value[(pick + tries) % blocks->length];
-        const entity item = zox_valid(block) && zox_has(block, ItemLink) ? zox_get_link(world, block, ItemLink) : 0;
+        const entity item = zox_valid(block) ? zox_get_link(world, block, ItemLink) : 0;
         if (zox_valid(item)) {
             return item;
         }

@@ -1,4 +1,4 @@
-// Seven rules read from the source (doc/engine/architecture.md), each problem counted per file against a baseline
+// Eight rules read from the source (doc/engine/architecture.md), each problem counted per file against a baseline
 //  - ecs: a raw ecs_ name outside the flecs layer (src/_), zox_ wrappers are for that
 //  - globals: a variable outside a function, or a static one inside it. State is in ECS. Not counted: tests, const tables,
 //    module settings (set/) and prefabs (prefab_*)
@@ -10,15 +10,18 @@
 //    by its query (doc/engine/architecture.md#a-system-fetches-its-data-by-its-query). Not counted: prefabs, materials, what a helper reaches
 //  - mainthread: a system registered on the main thread (zox_system_1, zox_system_immediate) that creates nothing and draws nothing, itself or
 //    in what it calls (calls.c): it's a zox_system, on the workers. Not counted: the drawing phases, a tree by depth (cascade)
+//  - haslink: a link asked for by its name alone (zox_has(e, ItemLink)), always 0 as a link is a pair: zox_get_link, zox_is_linked_any.
+//    Not counted: a name that's put on as a tag too (zox_add(e, DialogueUI))
 //  - style <baseline> --list <rule> [word]: every place of a rule, in paths with word (src/chunks)
+//  - style <baseline> --list creates [word]: the main thread systems that create, not a rule
 //  - style <baseline> [--save] < files, a path a line (they are too many for a windows command line): fails for a file over its count, --save writes today's counts
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-typedef enum { check_ecs, check_globals, check_shaders, check_setm, check_waits, check_reach, check_mainthread, checks_count } Check;
-static const char* const check_names[checks_count] = { "ecs", "globals", "shaders", "setm", "waits", "reach", "mainthread" };
+typedef enum { check_ecs, check_globals, check_shaders, check_setm, check_waits, check_reach, check_mainthread, check_haslink, checks_count } Check;
+static const char* const check_names[checks_count] = { "ecs", "globals", "shaders", "setm", "waits", "reach", "mainthread", "haslink" };
 
 typedef struct {
     const char* path;
@@ -237,6 +240,63 @@ static const char* word_back(const char* text, const char* end) {
     return end;
 }
 
+// the links registered in every file read (zoxd_nf_link), names in the files' text, tag once one's put on as a tag too
+typedef struct { const char* name; int length, tag; } LinkName;
+static LinkName* links;
+static int links_count;
+
+static void read_links(const char* text) {
+    for (const char* c = strstr(text, "zoxd_nf_link"); c; c = strstr(c + 1, "zoxd_nf_link")) {
+        const char* name = strchr(c, '(');
+        if (!name++ || memchr(c, '\n', name - c)) continue;
+        int length = 0;
+        while (is_word(name[length])) length++;
+        links = realloc(links, (links_count + 1) * sizeof(LinkName));
+        links[links_count++] = (LinkName) { name, length, 0 };
+    }
+}
+
+// the last word of a call's arguments, NULL for a call that doesn't end
+static const char* last_argument(const char* call, int* length) {
+    const char* end = strchr(call, '(');
+    int depth = 0;
+    do {
+        depth += (*end == '(') - (*end == ')');
+    } while (*end++ && depth);
+    if (depth) return NULL;
+    const char* name = word_back(call, end - 1);
+    *length = (int) (end - 1 - name);
+    return name;
+}
+
+static LinkName* find_link(const char* name, int length) {
+    for (int i = 0; i < links_count; i++) {
+        if (links[i].length == length && !strncmp(links[i].name, name, length)) return &links[i];
+    }
+    return NULL;
+}
+
+static void read_link_tags(const char* text) {
+    for (const char* c = strstr(text, "zox_add("); c; c = strstr(c + 1, "zox_add(")) {
+        int length;
+        const char* name = c == text || !is_word(c[-1]) ? last_argument(c, &length) : NULL;
+        LinkName* link = name ? find_link(name, length) : NULL;
+        if (link) link->tag = 1;
+    }
+}
+
+static void check_has_links(File* file, const char* text) {
+    int line = 1;
+    for (const char* c = text; *c; c++) {
+        line += *c == '\n';
+        if (strncmp(c, "zox_has(", 8) || (c != text && is_word(c[-1]))) continue;
+        int length;
+        const char* name = last_argument(c, &length);
+        const LinkName* link = name ? find_link(name, length) : NULL;
+        if (link && !link->tag) problem(file, check_haslink, line, c, (int) (name + length + 1 - c));
+    }
+}
+
 // a clock or a count of frames under a number: t < 2, zox_current_time - start < 1.5, zox_tst_x_frames < 60
 static void check_test_waits(File* file, const char* text) {
     int line = 1;
@@ -351,7 +411,7 @@ static int read_file(File* file) {
     memset(file->counts, 0, sizeof(file->counts));
     for (int i = 0; i < checks_count; i++) {
         const int in_tests = strstr(file->path, "/tst/") != NULL;
-        if (i == check_waits ? !in_tests : i == check_ecs || i == check_setm || i == check_reach || i == check_mainthread ? !strncmp(file->path, "src/_/", 6) :
+        if (i == check_waits ? !in_tests : i == check_ecs || i == check_setm || i == check_reach || i == check_mainthread || i == check_haslink ? !strncmp(file->path, "src/_/", 6) :
             in_tests || strstr(file->path, "/set/")) continue;
         if ((i == check_reach || i == check_mainthread) && (in_tests || strstr(file->path, "/dbg/"))) continue;
         char* text = read_text(file->path);
@@ -363,6 +423,7 @@ static int read_file(File* file) {
         else if (i == check_waits) check_test_waits(file, text);
         else if (i == check_reach) check_reaches(file, text);
         else if (i == check_mainthread) check_mainthreads(file, text);
+        else if (i == check_haslink) check_has_links(file, text);
         else check_shader_text(file, text);
         free(text);
     }
@@ -416,10 +477,19 @@ int main(int argc, char** argv) {
             blank(text, !macros);
             if (macros) read_macros(text);
             else read_functions(text);
+            if (!macros) read_links(text);
         }
     }
+    for (int i = 0; i < files_count; i++) {
+        char* text = links_count ? read_text(files[i]) : NULL;
+        if (!text) continue;
+        blank(text, 0);
+        read_link_tags(text);
+        free(text);
+    }
     mark_main_thread_functions();
-    for (int i = 0; list && i < files_count; i++) {
+    const int creates = list && !strcmp(list, "creates");
+    for (int i = 0; list && !creates && i < files_count; i++) {
         File file = { .path = files[i], .print = -1 };
         for (int check = 0; check < checks_count; check++) {
             if (!strcmp(check_names[check], list)) file.print = check;
@@ -430,10 +500,10 @@ int main(int argc, char** argv) {
         }
         if (argc < 5 || strstr(files[i], argv[4])) read_file(&file);
     }
-    if (list) return 0;
+    if (list && !creates) return 0;
     FILE* out = save ? fopen(argv[1], "w") : NULL;
     int totals[checks_count] = { 0 }, over = 0, under = 0;
-    for (int check = 0; check < checks_count; check++) {
+    for (int check = 0; !creates && check < checks_count; check++) {
         for (int i = 0; i < files_count; i++) {
             File file = { .path = files[i], .print = -1 };
             if (!read_file(&file)) {
@@ -460,20 +530,23 @@ int main(int argc, char** argv) {
         char* text = !strncmp(files[i], "src/", 4) && !strstr(files[i], "/tst/") && !strstr(files[i], "/dbg/") ? read_text(files[i]) : NULL;
         if (!text) continue;
         blank(text, 1);
-        int length;
+        int length, line = 1;
         const char* name;
         for (const char* c = text; *c; c++) {
+            line += *c == '\n';
             const int kind = system_kind(text, c, &name, &length);
             if (kind >= 0) kinds[kind]++;
+            if (creates && kind == system_creates && (argc < 5 || strstr(files[i], argv[4]))) printf("  %s:%d %.*s\n", files[i], line, length, name);
         }
         free(text);
     }
     for (int i = 0; i < files_count; i++) free(files[i]);
     free(files);
+    if (creates) return 0;
     if (under) printf("[%d] files have fewer than their baseline: bash bsh/lint/style.sh --save\n", under);
     printf("[tst] [lint_style] systems: [%d] on the workers, on the main thread [%d] create, [%d] draw, place or play sounds, [%d] do neither\n",
         kinds[system_worker], kinds[system_creates], kinds[system_draws], kinds[system_idle]);
-    printf("[tst] [lint_style] %s [%d] raw ecs names, [%d] globals, [%d] shader faults, [%d] values set by getm, [%d] timed waits, [%d] reaches past a row, [%d] idle on the main thread, [%d] files over their baseline\n",
-        over ? "FAILED" : "PASSED", totals[check_ecs], totals[check_globals], totals[check_shaders], totals[check_setm], totals[check_waits], totals[check_reach], totals[check_mainthread], over);
+    printf("[tst] [lint_style] %s [%d] raw ecs names, [%d] globals, [%d] shader faults, [%d] values set by getm, [%d] timed waits, [%d] reaches past a row, [%d] idle on the main thread, [%d] links asked by zox_has, [%d] files over their baseline\n",
+        over ? "FAILED" : "PASSED", totals[check_ecs], totals[check_globals], totals[check_shaders], totals[check_setm], totals[check_waits], totals[check_reach], totals[check_mainthread], totals[check_haslink], over);
     return over != 0;
 }
