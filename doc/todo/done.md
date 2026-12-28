@@ -5,6 +5,8 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-28
+- 2026-12-28 [tests] player_spawn runs in a sample: a player put on a floor built by hand, the real spawn and physics: its character is grounded,
+  in air with solid ground under it and not out of the world (tst player_spawn, beside player_spawn_gate)
 - 2026-12-28 [editor] a click on an entity's texture, mesh, model or sound in the inspector opens its viewer, or brings the open one to
   the front (tst viewer_open, [how](../modules/editor.md#viewers))
 - 2026-12-28 [editor] a sound player opened from the inspector: its wave, play, pause and stop, a line where it is (tst sound_view,

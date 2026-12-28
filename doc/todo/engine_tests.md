@@ -50,7 +50,6 @@ How to remake one:
 - [ ] `home_ground`
 
 ## A whole game begun
-- [ ] `player_spawn`, next: a player put on built land
 - [ ] `gpu_restore_game`: a built chunk, a skeleton and particles in a void, let go of and made again on both backends
 - [ ] `mesh_fade`: one mesh of a built chunk in a void, as `glow_views` has it
 - [ ] `player_states`: the states stepped by their system, no land to load

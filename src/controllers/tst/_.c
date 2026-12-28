@@ -2,11 +2,9 @@
 #include "journal_frame.c"
 #include "void_player.c"
 #include "bodiless_player.c"
-// tst: player_spawn, a new realm spawns the player's character standing in the terrain
-//  - waits for the player's character to be grounded, outside solid blocks and above ground
-//  - the character's block is air (not stuck in the ground) and it hasn't fallen out of the world
-//  - it stands on ground: a solid block a few blocks under it
-//  - run: bash bsh/tst.sh player_spawn (intermittent bugs: --repeat 5)
+// the player spawn of a whole game (player_spawn_visible, continue_game): its setup, and what it waits for and checks
+//  - zox_tst_player_spawn_check: its block is air (not stuck in the ground), it hasn't fallen out of the world and it stands on ground
+//  - player_spawn itself is on land built by hand (spawn_gate.c)
 const double zox_tst_spawn_settle = 3.0;
 void zox_tst_player_spawn_setup() {
     zox_tst_level_setup();
@@ -289,15 +287,6 @@ extern char zox_screenshot_request[256];
 #include "orbit_drag.c"
 #include "spawn_gate.c"
 
-byte zox_tst_player_spawn_stand_ready(ecs* world) {
-    if (!zox_tst_spawn_character(world)) {
-        zox_tst_player_spawn_ready(world);
-        return 0;
-    }
-    zox_tst_waiting = "the player's character to be grounded, outside solid blocks and above ground";
-    return zox_tst_player_spawn_standing(world, zox_tst_spawn_character(world));
-}
-
 void zox_tst_player_spawn_check(ecs* world) {
     // meshes lit older than their sides are rebuilt (build_smooth_lights_system), how many
     zox_log("[tst] [metric] stale meshes rebuilt when lit [%u]", zox_smooth_lights_stale);
@@ -525,9 +514,6 @@ void zox_tsts_controllers(ecs* world) {
     zox_tsts_auto_jump(world);
     zox_tsts_physics_turn(world);
     zox_tsts_coop_homes(world);
-    zox_tst_add("player_spawn", zox_tst_player_spawn_stand_ready, zox_tst_player_spawn_check, 60);
-    zox_tst_set_setup("player_spawn", zox_tst_player_spawn_setup, 0);
-    zox_tst_set_manual("player_spawn");    // till it's remade, doc/todo/engine_tests.md
     zox_tst_add("player_spawn_visible", zox_tst_player_spawn_ready, zox_tst_player_spawn_visible_check, 60);
     zox_tst_set_game("player_spawn_visible");
     zox_tst_set_setup("player_spawn_visible", zox_tst_player_spawn_setup, 0);
@@ -542,6 +528,7 @@ void zox_tsts_controllers(ecs* world) {
     zox_tsts_journal_frame(world);
     zox_tsts_bodiless_player();
     zox_tsts_player_spawn_gate(world);
+    zox_tsts_player_spawn_land(world);
     zox_tst_add("physics_turn_gravity", zox_tst_physics_turn_gravity_ready, zox_tst_physics_turn_gravity_check, 30);
     zox_tst_set_setup("physics_turn_gravity", NULL, 1);
     zox_tst_add("physics_turn_steps", zox_tst_physics_turn_steps_ready, zox_tst_physics_turn_steps_check, 30);
