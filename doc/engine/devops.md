@@ -70,12 +70,10 @@ later Codeberg), so a leaked one can be revoked without the others.
    (https://itch.io/user/settings/api-keys), Generate new API key, and copy it.
 2. On your pc: run `bash bsh/devops/itch.sh` once and paste it when asked. It's saved in ~/.config/butler/env, readable by
    your user only.
-3. For GitHub's CI: the repo on github.com, Settings (the repo's tab, not your account's), Secrets and variables,
-   Actions, New repository secret. Name it `BUTLER_API_KEY`, paste the key as the secret, Add secret.
-	- or with the GitHub cli: `gh secret set BUTLER_API_KEY -R deus0/zoxel`, then paste it
+3. For a game's builds at GitHub: `bash bsh/devops/itch_key.sh <game>`, and paste it when asked (it isn't shown). It tries the key at itch.io first,
+   then saves it as the repo's `BUTLER_API_KEY` secret.
 	- a secret can't be read back, only replaced, and pull requests from forks never get it
-4. For Codeberg's (its itch workflow, a backup started by hand): the repo's Settings, Actions, Secrets, Add secret,
-   the same name.
+4. For Codeberg's (its itch workflow, a backup started by hand): the same with `--codeberg`.
 
 A key can do anything on the itch account (upload builds, edit pages). If one leaks, revoke it on the same API keys
 page, make a new one and replace the secret.
@@ -167,8 +165,7 @@ from the other.
 	- linux arm is cross compiled (no arm runner): `bsh/deps.sh --arm-cross` names arm's libraries, `bsh/devops/ci_packages.sh`
 	  adds their source, then `build.sh --arm` as anywhere. It is not run there, only built
 	- turn on actions: the repo's settings, units, overview, enable actions
-	- a game's release there needs the CODEBERG_TOKEN secret: codeberg, settings, applications, a token with write:repository, saved in
-	  its repo's settings, actions, secrets
+	- a game's release there is made with the token forgejo gives each run (`FORGEJO_TOKEN`), no secret to add
 	- codeberg's hosted runners are small (codeberg-medium: 4 cpus, 8G, 10 minutes a job, then it is stopped and saves no cache, no arm), a job each
 	- ubuntu 24.04 as catthehacker/ubuntu:act-24.04 (the actions need node), forgejo's upload/download-artifact
 	  forks (github's v4 refuses to run off github)
