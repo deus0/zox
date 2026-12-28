@@ -6,6 +6,8 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 ## 2026-12-29
 - 2026-12-29 [ui] closing a tab could lay its canvas out forever, the memory gone in a minute: the layout picked the next tab and asked for
   itself again; it only picks now (tst window_tabs, with `--module ui`)
+- 2026-12-29 [tests] pipeline_syncs counts all 726 systems over no tables and passes at 11 merges: every main thread system is with the frame's others in zoxp_spawn (turrets, chests, signs, pounce) and the dev tools (nodegraph, themes, export, realm blocks, music, graph, model slices, character, turret, smash and block shot views) are off till their launch argument asks for them (tst pipeline_syncs)
+- 2026-12-29 [tools] the three nodegraph tool systems (models, textures, sounds) are off till their launch argument asks for a run: each was an immediate system, a merge a frame, in every game (tst pipeline_syncs 18 merges to 12)
 - 2026-12-29 [skills] pounce_system runs in zoxp_spawn with melee_system: it hurts who it lands on, so it stays on the main thread (tst pipeline_syncs 20 merges to 18, no main thread system between threaded ones)
 - 2026-12-29 [signs] sign_use_system and sign_window_system run in zoxp_spawn with the frame's other main thread systems (tst pipeline_syncs 22 merges to 20)
 - 2026-12-29 [chests] chest_parts_system, chest_use_system and chest_window_system run in zoxp_spawn with the frame's other main thread systems: a chest's window opens the frame after its use (tst pipeline_syncs 24 merges to 22)

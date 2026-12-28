@@ -252,4 +252,5 @@ static void model_slices_launch(ecs* world, const char* text) {
     }
     const entity e = zox_new();
     zox_set_ptr(e, ModelSlices, slices);
+    zox_enable(zox_id(model_slices_system));
 }

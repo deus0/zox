@@ -311,6 +311,7 @@ static void entity_export_launch(ecs* world, const char* path) {
         if (sscanf(line, "%lf %63s %511s %255[^\r\n]", &ask.at, ask.from, ask.parts, ask.file) == 4) {
             const entity e = zox_new();
             zox_set_ptr(e, EntityExport, ask);
+            zox_enable(zox_id(entity_export_system));
         } else if (line[strspn(line, " \r\n")]) {
             zox_loge("[export] expected <seconds> <from> <parts> <file>, not [%s]", line);
         }
@@ -320,10 +321,12 @@ static void entity_export_launch(ecs* world, const char* path) {
 
 static void register_entity_export(ecs* world) {
     zoxd(EntityExport);
+    // off till its launch argument asks for a run, a tool never on in a game (tst pipeline_syncs)
     zox_system_1(
         entity_export_system,
         zoxp_dbg_end,
         [in] debug.EntityExport
     );
+    zox_disable(zox_id(entity_export_system));
     spawn_launch_arg(world, zox_lookup(world, "debug"), "--export");
 }

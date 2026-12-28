@@ -61,12 +61,15 @@ static void sound_tool_launch_event(iter* it) {
             !strcmp(argv[1], "--sounds-nodegraph-tool"))
         {
             nodegraph_tool_launch(world, &sound_tool, zox_id(SoundNodegraphTool), argv[2]);
+            zox_enable(zox_id(sound_nodegraph_tool_system));
         }
     }
 }
 
 static void import_sound_tool(ecs* world) {
     zoxd_tag(SoundNodegraphTool);
+    // off until a tool run is asked for (its launch argument): an immediate system is a merge a frame (tst pipeline_syncs)
     zox_system_immediate(sound_nodegraph_tool_system, zoxp_update, [none] sounds.SoundNodegraphTool);
+    zox_disable(zox_id(sound_nodegraph_tool_system));
     zox_on_add(sound_tool_launch_event, [none] args.ArgInvoke);
 }

@@ -298,6 +298,7 @@ static void realm_blocks_view_argument(ecs* world, const char* arg, const char* 
     if (!strcmp(arg, "--blocks")) {
         snprintf(view->names, sizeof(view->names), "%s", text[0] ? text : "all");
         zox_add(e, ViewRealmBlocks);
+        zox_enable(zox_id(realm_blocks_view_system));
     } else if (!strcmp(arg, "--blocks-realms")) {
         view->realms = int_max(1, atoi(text));
     } else if (!strcmp(arg, "--blocks-out")) {
@@ -306,12 +307,14 @@ static void realm_blocks_view_argument(ecs* world, const char* arg, const char* 
 }
 
 static void spawn_realm_blocks_view(ecs* world) {
+    // off till its launch argument asks for a run, a tool never on in a game (tst pipeline_syncs)
     zox_system_1(
         realm_blocks_view_system,
         zoxp_dbg_end,
         [out] debug.RealmBlocksView,
         [none] debug.ViewRealmBlocks
     );
+    zox_disable(zox_id(realm_blocks_view_system));
     static const char* launch_args[] = { "--blocks", "--blocks-realms", "--blocks-out" };
     spawn_launch_args(world, zox_lookup(world, "debug"), launch_args, 3);
     const entity e = zox_new();

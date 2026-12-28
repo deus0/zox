@@ -359,6 +359,7 @@ static void process_launch_view_character(iter* it) {
         if (!strcmp(argv[1], "--view-character")) {
             snprintf(view->kinds, sizeof(view->kinds), "%s", argv[2]);
             zox_add(e, ViewCharacters);
+            zox_enable(zox_id(view_character_system));
         } else if (!strcmp(argv[1], "--view-character-out")) {
             snprintf(view->out, sizeof(view->out), "%s", argv[2]);
         } else if (!strcmp(argv[1], "--view-character-holds")) {
@@ -384,12 +385,14 @@ static void process_launch_view_character(iter* it) {
 static void spawn_view_character(ecs* world) {
     zoxd(ViewCharacter);
     zoxd_tag(ViewCharacters);
+    // off till its launch argument asks for a run, a tool never on in a game (tst pipeline_syncs)
     zox_system_1(
         view_character_system,
         zoxp_dbg_end,
         [out] npcs.ViewCharacter,
         [none] npcs.ViewCharacters
     );
+    zox_disable(zox_id(view_character_system));
     static const char* launch_args[] = { "--view-character", "--view-character-out", "--view-character-seed", "--view-character-builds",
         "--view-character-panel", "--view-character-frames", "--view-character-holds",
         "--view-character-layout" };

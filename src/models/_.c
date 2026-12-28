@@ -65,6 +65,7 @@ static void process_launch_models(iter* it) {
         if (launch_argument(world, it->entities[i], zox_lookup(world, "models"), argv)) {
             if (!strcmp(argv[1], "--nodegraph-tool") || !strcmp(argv[1], "--models-nodegraph-tool")) {
                 nodegraph_tool_launch(world, &nodegraph_tool, zox_id(NodegraphTool), argv[2]);
+                zox_enable(zox_id(nodegraph_tool_system));
             } else if (!strcmp(argv[1], "--model-slices")) {
                 model_slices_launch(world, argv[2]);
             } else if (!strcmp(argv[1], "--block-res")) {
@@ -91,9 +92,11 @@ void import_models(ecs* world) {
     zox_components_models(world);
     zox_on_add(model_wfc_feature_properties_event, [none] models.ModelWfcNode || models.ModelWfc2Node);
     zoxd_tag(NodegraphTool);
+    // off until a tool run is asked for (its launch argument): an immediate system is a merge a frame (tst pipeline_syncs)
     zox_system_immediate(nodegraph_tool_system, zoxp_update,
         [none] models.NodegraphTool
     );
+    zox_disable(zox_id(nodegraph_tool_system));
     zox_systems_models(world);
     zox_debug_models(world);
     spawn_prefabs_models(world);

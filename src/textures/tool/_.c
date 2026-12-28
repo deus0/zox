@@ -87,13 +87,16 @@ static void texture_tool_launch_event(iter* it) {
         char* argv[3];
         if (launch_argument(world, it->entities[i], zox_lookup(world, "textures"), argv)) {
             nodegraph_tool_launch(world, &texture_tool, zox_id(TextureNodegraphTool), argv[2]);
+            zox_enable(zox_id(texture_nodegraph_tool_system));
         }
     }
 }
 
 static void import_texture_tool(ecs* world) {
     zoxd_tag(TextureNodegraphTool);
+    // off until a tool run is asked for (its launch argument): an immediate system is a merge a frame (tst pipeline_syncs)
     zox_system_immediate(texture_nodegraph_tool_system, zoxp_update, [none] textures.TextureNodegraphTool);
+    zox_disable(zox_id(texture_nodegraph_tool_system));
     static const char* launch_args[] = { "--textures-nodegraph-tool" };
     spawn_launch_args(world, zox_lookup(world, "textures"), launch_args, 1);
     zox_on_add(texture_tool_launch_event, [none] args.ArgInvoke);

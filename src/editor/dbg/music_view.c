@@ -133,6 +133,7 @@ static void process_launch_music_view(iter* it) {
         if (!strcmp(argv[1], "--view-music")) {
             view->seed = int_max(0, atoi(argv[2]));
             zox_add(e, ViewMusic);
+            zox_enable(zox_id(music_view_system));
         } else if (!strcmp(argv[1], "--view-music-out")) {
             snprintf(view->out, sizeof(view->out), "%s", argv[2]);
         }
@@ -142,12 +143,14 @@ static void process_launch_music_view(iter* it) {
 static void spawn_music_view(ecs* world) {
     zoxd(MusicView);
     zoxd_tag(ViewMusic);
+    // off till its launch argument asks for a run, a tool never on in a game (tst pipeline_syncs)
     zox_system_1(
         music_view_system,
         zoxp_dbg_end,
         [out] editor.MusicView,
         [none] editor.ViewMusic
     );
+    zox_disable(zox_id(music_view_system));
     static const char* launch_args[] = { "--view-music", "--view-music-out" };
     spawn_launch_args(world, zox_lookup(world, "editor"), launch_args, 2);
     zox_on_add(process_launch_music_view, [none] args.ArgInvoke);

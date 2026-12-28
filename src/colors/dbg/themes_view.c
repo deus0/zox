@@ -83,6 +83,7 @@ static void process_launch_themes_view(iter* it) {
         if (!strcmp(argv[1], "--color-themes")) {
             view->seed = int_max(1, atoi(argv[2]));
             zox_add(e, ViewThemes);
+            zox_enable(zox_id(themes_view_system));
         } else if (!strcmp(argv[1], "--color-themes-out")) {
             snprintf(view->out, sizeof(view->out), "%s", argv[2]);
         }
@@ -92,12 +93,14 @@ static void process_launch_themes_view(iter* it) {
 static void spawn_themes_view(ecs* world) {
     zoxd(ThemesView);
     zoxd_tag(ViewThemes);
+    // off till its launch argument asks for a run, a tool never on in a game (tst pipeline_syncs)
     zox_system_1(
         themes_view_system,
         zoxp_dbg_end,
         [out] colorz.ThemesView,
         [none] colorz.ViewThemes
     );
+    zox_disable(zox_id(themes_view_system));
     static const char* launch_args[] = { "--color-themes", "--color-themes-out" };
     spawn_launch_args(world, zox_lookup(world, "colorz"), launch_args, 2);
     zox_on_add(process_launch_themes_view, [none] args.ArgInvoke);

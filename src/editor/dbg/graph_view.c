@@ -116,6 +116,7 @@ static void process_launch_graph_view(iter* it) {
         if (!strcmp(argv[1], "--graph-view")) {
             snprintf(view->graph, sizeof(view->graph), "%s", argv[2]);
             zox_add(e, ViewGraph);
+            zox_enable(zox_id(graph_view_system));
         } else if (!strcmp(argv[1], "--graph-view-out")) {
             snprintf(view->out, sizeof(view->out), "%s", argv[2]);
         }
@@ -125,12 +126,14 @@ static void process_launch_graph_view(iter* it) {
 void spawn_graph_view(ecs* world) {
     zoxd(GraphView);
     zoxd_tag(ViewGraph);
+    // off till its launch argument asks for a run, a tool never on in a game (tst pipeline_syncs)
     zox_system_1(
         graph_view_system,
         zoxp_dbg_end,
         [out] editor.GraphView,
         [none] editor.ViewGraph
     );
+    zox_disable(zox_id(graph_view_system));
     static const char* launch_args[] = { "--graph-view", "--graph-view-out" };
     spawn_launch_args(world, zox_lookup(world, "editor"), launch_args, 2);
     zox_on_add(process_launch_graph_view, [none] args.ArgInvoke);

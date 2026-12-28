@@ -496,7 +496,6 @@ void zox_tsts_controllers(ecs* world) {
 #endif
     zox_tst_add("pipeline_syncs", zox_tst_pipeline_syncs_ready, zox_tst_pipeline_syncs_check, 10);
     zox_tst_set_setup("pipeline_syncs", NULL, 1);
-    zox_tst_set_manual("pipeline_syncs");    // red with every system in the pipeline, doc/todo/engine_tests.md
     zox_on_add(zox_tst_spawn_mesh_work_event, [none] rendering.MeshDirty);
     zox_tsts_third_person_moves(world);
     zox_tsts_move_feel(world);
