@@ -6,6 +6,9 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 ## 2026-12-29
 - 2026-12-29 [ui] closing a tab could lay its canvas out forever, the memory gone in a minute: the layout picked the next tab and asked for
   itself again; it only picks now (tst window_tabs, with `--module ui`)
+- 2026-12-29 [skills] pounce_system runs in zoxp_spawn with melee_system: it hurts who it lands on, so it stays on the main thread (tst pipeline_syncs 20 merges to 18, no main thread system between threaded ones)
+- 2026-12-29 [signs] sign_use_system and sign_window_system run in zoxp_spawn with the frame's other main thread systems (tst pipeline_syncs 22 merges to 20)
+- 2026-12-29 [chests] chest_parts_system, chest_use_system and chest_window_system run in zoxp_spawn with the frame's other main thread systems: a chest's window opens the frame after its use (tst pipeline_syncs 24 merges to 22)
 - 2026-12-29 [turrets] their main thread systems run with the others at the frame's start, not in the middle of the threaded ones: with every system in the
   pipeline 28 merges to 24 (tst pipeline_syncs, manual till the rest are moved)
 

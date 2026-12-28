@@ -15,10 +15,11 @@ void zox_systems_chests(ecs* world) {
         [in] rendering.BlockBrightness,
         [out] chests.ChestSwing,
     );
-    // main thread: spawns its parts
+    // main thread, it spawns: with the frame's other main thread ones, in the middle of the threaded each is two waits for
+    //  every worker (doc/engine/systems.md, tst pipeline_syncs); in spawn its parts are there before the lid and the mask
     zox_system_1(
         chest_parts_system,
-        zoxp_update,
+        zoxp_spawn,
         [in] chests.ChestOpen,
     );
     zox_system(
@@ -33,14 +34,14 @@ void zox_systems_chests(ecs* world) {
     // main thread: spawns windows, plays sounds
     zox_system_1(
         chest_use_system,
-        zoxp_update,
+        zoxp_spawn,
         [in] chests.ChestUseBlock,
         [none] chests.ChestUse,
     );
     // main thread: pops windows out, plays sounds
     zox_system_1(
         chest_window_system,
-        zoxp_update,
+        zoxp_spawn,
         [in] chests.ChestUseBlock,
         [none] chests.ChestWindow,
     );
