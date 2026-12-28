@@ -8,6 +8,10 @@ and [past mistakes](mistakes.md) before choosing an approach.
 **Bodies, bones, animation or what they collide with**, their tests too: read the design first, [animations](../design/animations.md) and
 [physics](../design/physics.md). It says how a body has to behave, i.e. squeeze through a door shoulders first.
 
+**A test, new or changed**: read [fast tests](tests.md), [the pattern](../patterns/tests.md) and
+[timing](../engine/tests.md#timing-sensitive-tests) first. One that fails only for you: check how it's registered (its window, its
+arguments, its setup) and that the run used it, before its code ([story](mistakes.md#a-test-changed-to-pass-its-own-window-lost-2026-12-28)).
+
 ## 1. The Big Picture
 
 - Zoxel is a procedural voxel RPG written in **C (gnu99)**. Use the existing C and shell toolchain. The

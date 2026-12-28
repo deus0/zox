@@ -1,5 +1,15 @@
 # Mistakes to avoid
 
+## A test changed to pass, its own window lost, 2026-12-28
+
+`xr_ui_over` reads the middle of each eye and failed in another game's build. What it looks at was made twice as big, and it passed. The
+tests' doc says it takes a square window of 240x240, and the pictures were 320x180: run by name with `--unity`, the runner read each
+test's arguments from the list an older run had left, another module's, and found none. With the window it asks for, the test passes
+as it was.
+
+- Read the tests' docs before changing one. A picture of the wrong size was there to see
+- A test that has to be loosened or made bigger to pass is a sign to look at the run first, then at the engine, at the test last
+
 ## A flecs patch pushed after a few tests, 2026-12-27
 
 A patch gave a table's left over rows to other workers than the main thread: 74 to 82 fps, its own test and seven more passed, and it went

@@ -913,10 +913,12 @@ tst_source_module() {
     fi
 }
 
-# by name, a module-owned test runs in its module build (where CI runs it), --unity in the full app
-if [[ ${name} != all && -z $module_name && ${unity} == 0 ]]; then
+# by name, a module-owned test runs in its module build (where CI runs it), --unity in the full app: listed either way, its
+#  own arguments and folder are read from there (an older run's list has another build's)
+if [[ ${name} != all && -z $module_name ]]; then
     discover_tests "${log_dir}/list.log" || exit $?
-    test_module=$(tst_source_module "${name}")
+    test_module=""
+    (( unity )) || test_module=$(tst_source_module "${name}")
     if [[ -n ${test_module} ]]; then
         echo "> [${name}] is [${test_module}]'s, its module build (--unity for the full app)"
         exec bash bsh/tst.sh "${name}" --module "${test_module}" "$@"
