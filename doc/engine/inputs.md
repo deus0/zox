@@ -32,7 +32,7 @@ match the raw zevices for it; "action" beside one that reads its action instead.
 | fly up, down | E, Q (fly mode) | none | none | `player_fly_system` (action); Q E also move the free camera |
 | primary (`TriggerActionA`) | left button held | RT held, XR's right trigger | attack button | `player3d_primary_system` (action, held; first and third person); `button_event_attack` |
 | use, talk (`TriggerActionB`) | right button pressed | LT pressed, XR's left trigger (its own ray) | speak button | `use_pressed_event` (action); `xr_hand_use_event`; `button_event_speak`. `player_talk_system` finds who it talks to |
-| leave a dialogue (`TriggerActionE`) | none | none | none | `dialogue_exit_system` reads it, only a test sets it (no action yet) |
+| leave a dialogue (`TriggerLeave`) | escape | none | none | `player_pause_system` (action, `MapDialogue`) asks, dialogues' `leave_event` leaves it |
 | action step | wheel (locked, not in third person) | LB, RB, dpad left and right (XR: LB RB only) | tap the icon | `actions_shortcut_system` (action) |
 | action pick | 1 to 0 | none | tap the icon | `actions_shortcut_system` (action), `touch_select_action` |
 | pals | F | dpad up | none | `pals_call_system` (action) |
@@ -90,7 +90,7 @@ the control pipe's reports (`debug/ins/control.c`).
 8. **Orphaned debug keys.** `key_down_toggle_streaming` (F3), `test_fall_through_terrain` (P),
    `key_down_toggle_npc_movement` (F7), `key_down_toggle_keyboard_navigation` (TAB), `toggle_inspector_player` (I, O),
    `toggle_sound` (M), `test_spawn_chunk_terrain` (H), `test_key_element_front2D` (O) and others take a keycode from a
-   key-down hook list that's gone; nothing calls them. `TriggerActionE` (leave a dialogue) has no binding.
+   key-down hook list that's gone; nothing calls them.
 9. **Touch buttons skip the input.** The attack and speak buttons set the character's state from a click event,
    not through the readers, so the rules (movement locks, the camera mode) differ by device.
 10. **Readers disagree on which devices count** (found 2026-12-23). `qol_shortcuts_system`, `player_terminal_system` and

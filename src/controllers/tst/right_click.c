@@ -1,8 +1,9 @@
-// tst: right_click, a player's use and primary on bare entities: its actions pressed, no device
+// tst: right_click, a player's use, primary and pause on bare entities: its actions pressed, no device
 //  - use pressed (use_pressed_event) tells a character that uses things to (TriggerActionB), once a press
 //  - one without it is left as it was (zeland's bear crashed, 2026-12-26)
 //  - primary held (player3d_primary_system) attacks (TriggerActionA) again and again, let go it stops
 //  - neither does anything not playing, held still (DisableMovement) or with the camera free
+//  - pause pressed talking (player_pause_system) leaves the talk (TriggerLeave), one still opening goes on
 //  - run: bash bsh/tst.sh right_click
 static entity zox_tst_rc_action(ecs* world, entity actions, entity kind) {
     const entity e = zox_new();
@@ -27,6 +28,19 @@ static byte zox_tst_rc_does(ecs* world, entity character, entity primary, entity
         zox_setv(character, TriggerActionB, 0);
     }
     return does;
+}
+
+// whether pause pressed, or not, leaves the talk of a player in a state
+static byte zox_tst_rc_leaves(ecs* world, entity player, entity character, entity pause, byte state, byte pressed) {
+    const entity process = zox_new();
+    zox_setv(process, NodeExit, 0);
+    zox_link(world, character, DialogueProcess, process);
+    zox_setv(player, PlayerState, state);
+    zox_setv(pause, ZeviceButton, process_input_button(0, pressed));
+    zox_run(world, zox_id(player_pause_system));
+    const byte leaves = zox_getv(process, NodeExit);
+    zox_delete(process);
+    return leaves;
 }
 
 static void zox_tst_right_click_check(ecs* world) {
@@ -64,6 +78,17 @@ static void zox_tst_right_click_check(ecs* world) {
     zox_remove(character, Character3);
     zox_add(character, Character2D);
     zox_tst_check(zox_tst_rc_does(world, character, primary, use, 1) == 2, "a 2D character's use didn't reach it");
+    // its talk left by pause
+    const entity pause = zox_tst_rc_action(world, actions, zox_id(ActionPause));
+    zox_add(player, Player);
+    zox_setv(player, PlayerStateDirty, 0);
+    zox_set_link(world, character, PlayerLink, player);
+    zox_tst_check(zox_tst_rc_leaves(world, player, character, pause, zox_player_state_dialogue_active, 1),
+        "pause pressed talking, the talk goes on");
+    zox_tst_check(!zox_tst_rc_leaves(world, player, character, pause, zox_player_state_dialogue_active, 0),
+        "nothing pressed, the talk was left");
+    zox_tst_check(!zox_tst_rc_leaves(world, player, character, pause, zox_player_state_dialogue_begin, 1),
+        "pause pressed as a talk opens, it was left");
     zox_delete(player);
     zox_delete(camera);
     zox_delete(character);

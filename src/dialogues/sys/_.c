@@ -3,7 +3,6 @@
 #include "sound.c"
 #include "player.c"
 #include "face.c"
-#include "exit.c"
 #include "end.c"
 
 void zox_systems_dialogues(ecs* world) {
@@ -24,11 +23,6 @@ void zox_systems_dialogues(ecs* world) {
         zoxp_update,
         [in] players.PlayerState,
         [none] players.Player
-    );
-    zox_system(
-        dialogue_exit_system,
-        zoxp_update,
-        [in] core.TriggerActionE,
     );
     zox_system_1(
         dialogue_end_system,

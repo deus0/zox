@@ -8,7 +8,7 @@
 //  - slays its slimes (check_quest_slay, as many as its target), the quest is done
 //  - the third talk: "You did well..." then "I shall reward thee.", the quest is handed in, "Go on, giitt."
 //  - the fourth talk: only "You did well..." (handed in already, no second reward)
-//  - then cancels two talks through the close button and exit action, checking both release the player's gaze
+//  - then cancels two talks through the close button and by asking (TriggerLeave), checking both release the player's gaze
 //  - an xr player's head isn't turned to the npc (look_at), the npc's is
 //  - the npc babbles its lines in its voice (voice sounds spawn)
 //  - the test level and a made npc, no town or streamed world; typing itself is covered by text_order
@@ -288,8 +288,7 @@ byte zox_tst_quest_dialogue_ready(ecs* world) {
                 }
                 on_closed_dialogue_ui(world, (ClickEventData) { .clicked = close });
             } else {
-                zox_setv(character, TriggerActionE, zox_dirty_active);
-                zox_run(world, zox_id(dialogue_exit_system));
+                zox_add(character, TriggerLeave);
             }
             break;
         }

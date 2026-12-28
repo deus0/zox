@@ -36,7 +36,7 @@ module or a game adds its own without `src/inputs` knowing it:
   reader repeats today: `Disabled`, deadzones, fingers that began on ui (`TouchLookBlocked`). The terminal and text
   checks (`player_terminal_open` in 10 places, `keyboard_take_keys`, `TerminalJustClosed`) go with the last raw reader.
 - **One press, one meaning**: escape and B are bound once a map: the text map's cancel, the terminal's close, the
-  menus' back, dialogue's leave (`TriggerActionE` at last), gameplay's pause. Only the top map's fires, so six
+  menus' back, dialogue's leave (`TriggerLeave`), gameplay's pause. Only the top map's fires, so six
   systems no longer race for it.
 - **Readers read the action**, best by their own query (`[in] inputs.ZeviceButton, [none] inputs.ActionJump`, then its
   player, `get_input_action_player`), by `get_input_button(world, player, tag)` where one needs several; the camera
@@ -46,7 +46,7 @@ module or a game adds its own without `src/inputs` knowing it:
 - Not changed: pointers stay pointers (the ui casts, clicks and drags by its zevice), the XR runtime and simulator stay
   a device that looks like a gamepad.
 
-Steps 7 and 10 agreed 2026-12-23. `TriggerActionA/B/E` are core components: the exact change is shown before it is made.
+Steps 7 and 10 agreed 2026-12-23. `TriggerActionA/B` are core components: the exact change is shown before it is made.
 
 ## Steps
 
@@ -91,7 +91,7 @@ Steps 7 and 10 agreed 2026-12-23. `TriggerActionA/B/E` are core components: the 
       `orbit_drag`, `third_person_inputs`, `physics_turn`, `touch_play`
    Each: `input_bindings` and the named tests pass, the code count drops.
 7. [ ] **One meaning per input, by context.** The conflicts become rows in their maps:
-   - back: escape and B once a map (text cancel, terminal close, menus back, dialogue leave with `TriggerActionE`,
+   - back: escape and B once a map (text cancel, terminal close, menus back, dialogue leave with `TriggerLeave`,
      gameplay pause): `navigator_inventory`, `journal_failed`, `xr_menu`
    - [x] the wheel: the orbit camera's map (`MapOrbitCamera`) zooms, gameplay's steps the action: `input_bindings`
    - 2D's run on X as 3D's: done, both read the one action

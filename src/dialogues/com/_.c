@@ -4,6 +4,7 @@ zox_tag(SpeechNode);
 zox_tag(DialogueOptionNode);
 zox_tag(DialogueProcess);
 zox_tag(TriggerTalk);  // event: a character asks to talk to who it targets (Target)
+zox_tag(TriggerLeave);  // event: a character asks to leave its talk
 zox_tag(DialogueUI);
 zox_tag(DialogueLabel);
 zox_tag(DialogueButton);
@@ -23,6 +24,7 @@ void zox_components_dialogues(ecs* world) {
     zoxd_tag_event(GenerateDialogues);
     zoxd_tag(DialogueProcess);
     zoxd_nf_tag(TriggerTalk);
+    zoxd_nf_tag(TriggerLeave);
     zoxd_nf_link(DialogueUI);
     zoxd_tag(DialogueLabel);
     zoxd_nf_tag(DialogueButton);

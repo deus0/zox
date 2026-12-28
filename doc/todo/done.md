@@ -7,6 +7,9 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-29 [blocks] chests give their realm's blocks, a link was asked for by `zox_has` (tst chest_blocks), lint finds the next
 - 2026-12-29 [systems] the castbar, in battle, in town, in dungeon, a swing's marks and two of the pals' run on the workers (tst flecs_tag_reads)
 - 2026-12-29 [tests] what a test is and what defines each type is in howto/tests.md, a stress test's numbers have a report of their own
+- 2026-12-29 [dialogues] leaving a talk is asked by dialogues' own event tag, `TriggerLeave`, escape adds it. The core's `TriggerActionE`, which no
+  input set, and the system that read it each frame are gone ([talking](../modules/dialogues.md#talking-to-someone), tst dialogue_talk,
+  right_click)
 - 2026-12-29 [turrets] all their systems run on the workers, reading their base by `up` (tst flecs_up_threads: every worker searches at once)
 - 2026-12-29 [skills] a pounce and a tentacle move and find who they hit on the workers, one observer hurts them (`on_skill_hit`), so a new
   skill reuses it ([parts](../modules/skills.md#its-three-parts))

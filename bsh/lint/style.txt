@@ -650,8 +650,8 @@ reach src/debug/ins/gizmos.c 1
 reach src/debug/ins/ui.c 3
 reach src/dialogues/eve/closed.c 2
 reach src/dialogues/eve/layout.c 7
+reach src/dialogues/eve/leave.c 1
 reach src/dialogues/eve/talk.c 1
-reach src/dialogues/sys/exit.c 1
 reach src/dialogues/sys/face.c 6
 reach src/dialogues/sys/player.c 2
 reach src/dialogues/sys/ui.c 5

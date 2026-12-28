@@ -14,9 +14,9 @@ void player_pause_system(iter* it) {
         if (devices_get_pressed_this_frame(get_input_button(world, e, zox_id(ActionPause)))) {
             const byte state = zox_getv(e, PlayerState);
             if (state == zox_player_state_dialogue_active) {
-                const entity process = zox_get_link(world, zox_get_link(world, e, CharacterLink), DialogueProcess);
-                if (zox_valid(process)) {
-                    request_node_exit(world, process);     // as its window's close button does
+                const entity character = zox_get_link(world, e, CharacterLink);
+                if (zox_valid(character)) {
+                    zox_add(character, TriggerLeave);
                 }
             } else if (state != zox_player_state_dialogue_begin) {
                 toggle_game_pause(world, e);

@@ -83,7 +83,6 @@ zoxc_int2(EmptyTablesWalk);     // the table it goes on from, and walks done (em
 // Trigers
 zoxc_state(TriggerActionA);
 zoxc_state(TriggerActionB);
-zoxc_state(TriggerActionE);
 
 // a thing's rarity, 0 (Common or none) to 4 (Legendary)
 static inline byte rarity_level(ecs* world, entity e) {
@@ -175,5 +174,4 @@ void zox_components_core(ecs* world) {
     // Triggers
     zoxd_state(TriggerActionA);
     zoxd_state(TriggerActionB);
-    zoxd_state(TriggerActionE);
 }

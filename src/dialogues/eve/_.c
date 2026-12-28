@@ -1,6 +1,7 @@
 #include "look.c"
 #include "layout.c"
 #include "talk.c"
+#include "leave.c"
 #include "closed.c"
 // TODO: Add dialogue condition node
 
@@ -19,6 +20,7 @@ void dialogue_option_event(iter* it) {
 void zox_events_dialogues(ecs* world) {
     zox_on_add(dialogue_option_event, [none] nodes.NodeRun, [none] core.Begin);
     zox_on_add(talk_event, [none] dialogues.TriggerTalk);
+    zox_on_add(leave_event, [none] dialogues.TriggerLeave);
     zox_observe(on_removed_dialogue_ui, EcsOnRemove, [none] dialogues.DialogueUI);
     zox_observe(on_removed_dialogue_process, EcsOnRemove, [none] dialogues.DialogueProcess);
     // a window's body sized (window_layout adds it after it sets the size)

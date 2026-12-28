@@ -33,4 +33,6 @@ A use (`TriggerActionB`) also asks to talk. `player_talk_system` finds who to, s
   ray is on a [block with a use](vodes.md#a-right-click-on-one-activations) (a door: one press does one thing), the closest one with something to say in front of it, 60 degrees
   to each side, within reach (3D its ray's reach, 2D 2.5 tiles: `talk_tiles2`)
 
+Pause (escape) pressed talking adds `TriggerLeave`, dialogues leaves the talk.
+
 Tests: `talk_aim`, `right_click`.

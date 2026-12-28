@@ -13,7 +13,9 @@ each letter appears, and a line's choices show as buttons that move the process 
    still, turned to who it talks to. A camera isn't needed, nor a body: a 2D character talks as a 3D one does.
 4. Others hear it start (`DialogueProcess`, `ProcessStart`) and end (`Exit`): an npc comes close and follows
    ([ai](npcs.md)), [quests](quests.md) count it.
-5. The window gone, the player plays again.
+5. To leave early its character gets `TriggerLeave` (escape's, [controllers](controllers.md)). `leave_event` exits the process if
+   its player's in the talk, as the window's close button does.
+6. The window gone, the player plays again.
 
 ## Components
 
@@ -35,6 +37,7 @@ From src/dialogues/com:
 | SpeakerLinks | links a dialogue process to its speakers |
 | SpeakerLink | the dialogue text to who's saying it (their voice) |
 | TriggerTalk | event tag: a character asks to talk to its Target |
+| TriggerLeave | event tag: a character asks to leave its talk |
 | VoiceIndex | int, the dialogue text's next letter to say |
 
 ## Systems and events
@@ -46,10 +49,10 @@ From src/dialogues/com:
 | dialogue_sound_event | sys/sound.c | an observer on GlyphSpawnedDirty: babble the speaker's voice a syllable at a time as the text types out |
 | dialogue_option_event | eve/_.c | an observer on NodeRun: a choice taken, its option node delays its end by 0.05s to move on to its reply |
 | talk_event | eve/talk.c | an observer on TriggerTalk: checks who is asked, starts the dialogue |
+| leave_event | eve/leave.c | an observer on TriggerLeave: exits the dialogue its player is in |
 | on_removed_dialogue_ui | eve/closed.c | an observer on a dialogue window's removal: its player gets input back, its other windows show |
 | player_dialogue_system | sys/player.c | the talking player's camera blurs, its mouse unlocks, its character is held, and back after |
 | dialogue_face_system | sys/face.c | the player's character turns to who it talks to, a first person camera levels |
-| dialogue_exit_system | sys/exit.c | TriggerActionE leaves the dialogue |
 | dialogue_end_system | sys/end.c | the process ends: its window pops out |
 | on_removed_dialogue_process | eve/look.c | an observer on the DialogueProcess removal: its speakers look ahead again |
 | dialogue_ui_layout_event | eve/layout.c | an observer on a dialogue window's body sized: the speech's box fits it again inside its margins and the line is wrapped to it |
@@ -71,5 +74,5 @@ From src/dialogues/com:
 | voice_letters | the letters a voice reads: which characters count as letters, which positions are vowels |
 | voice_sounds | npcs babble dialogue in their own voices: syllables, voices from seeds, pitch by autocorrelation|
 | dialogue_resize | a resized dialogue window keeps its speech inside it: the text's box fits its body and the line wraps again |
-| dialogue_talk | asked to talk: who answers and who doesn't, the window opens, its lines pass, the player plays again, on bare entities |
+| dialogue_talk | asked to talk: who answers and who doesn't; asked to leave: only a talk under way ends; the window opens, its lines pass, the player plays again, on bare entities |
 | dialogue_choices | manual: a gamepad on Next moves to a line's first choice as they show, and back to Next after |
