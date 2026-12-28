@@ -19,12 +19,12 @@ static inline void skill_using_end(ecs* world, entity user) {
     zox_remove(user, SkillTarget);
 }
 
-// in the air it touches a character it can hurt: that's who it hits (sys/pounce.c). It only says who, on a worker (OverlapEvent)
+// in the air it touches a character it can hurt: that's who it hits (eve/skill_hit.c). It only says who, on a worker, and listens
+//  no more: the next it touches the same frame isn't hit too
 byte pounce_touch(ecs* world, entity e, entity other) {
-    if (zox_has(other, Character3) && !zox_has(other, Dead) && !combat_allies(world, e, other) &&
-        !zox_valid(zox_get_link(world, e, SkillHit)))
-    {
+    if (zox_has(other, Character3) && !zox_has(other, Dead) && !combat_allies(world, e, other)) {
         zox_link(world, e, SkillHit, other);
+        zox_setm(e, OverlapEvent, NULL);
     }
     return 0;
 }

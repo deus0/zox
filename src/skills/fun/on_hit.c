@@ -61,3 +61,9 @@ byte skill_hit_character(ecs* world, entity skill, entity user, entity hit, floa
     skill_on_hit(world, skill, user, hit);
     return 1;
 }
+
+// a skill's own damage, rolled for its user, on who it hits
+byte skill_hit(ecs* world, entity skill, entity user, entity hit, float3 way) {
+    const float damage = get_skill_damage(world, skill, user, zox_getv(skill, SkillDamage), zox_getv(skill, SkillDamageMax));
+    return skill_hit_character(world, skill, user, hit, damage, way);
+}

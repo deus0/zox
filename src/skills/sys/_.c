@@ -49,19 +49,18 @@ void zox_systems_skills(ecs *world) {
         [in] skills.SkillRange,
         [none] skills.Tentacle
     );
-    zox_system_1(
+    zox_system(
         tentacle_system,
-        zoxp_spawn,
+        zoxp_update,
         [in] skills.SkillUsing,
         [in] skills.SkillUsedAt,
         [in] skills.SkillTarget,
         [in] transforms3.Position3D
     );
-    // before physics moves by the leap's kick (it lands this frame). Main thread: it hurts who it lands on (their health, the hit shown), as melee_system does,
-    //  so it runs with the frame's other main thread ones (doc/engine/systems.md)
-    zox_system_1(
+    // before physics moves by the leap's kick: it lands this frame
+    zox_system(
         pounce_system,
-        zoxp_spawn,
+        zoxp_update,
         [in] skills.SkillUsing,
         [in] skills.SkillUsedAt,
         [in] transforms3.Position3D,

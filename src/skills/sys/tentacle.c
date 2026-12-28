@@ -166,10 +166,7 @@ void tentacle_system(iter* it) {
             touched |= hits && tentacle_touches(p, target_centre, target_bounds);
         }
         if (touched) {
-            zox_link(world, e, SkillHit, target);
-            const float damage = get_skill_damage(world, skill->value, e,
-                zox_getv(skill->value, SkillDamage), zox_getv(skill->value, SkillDamageMax));
-            skill_hit_character(world, skill->value, e, target, damage, float3_normalize(along));
+            zox_link(world, e, SkillHit, target);    // it's hurt by it (eve/skill_hit.c)
         }
         if (t >= tentacle_time) {
             skill_using_end(world, e);

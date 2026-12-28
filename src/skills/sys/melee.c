@@ -90,8 +90,6 @@ void melee_hit(ecs* world, entity e, entity user) {
         return;
     }
     const SkillRange* range = zox_get(e, SkillRange);
-    const SkillDamage* damage = zox_get(e, SkillDamage);
-    const SkillDamageMax* damage_max = zox_get(e, SkillDamageMax);
     // Ray didn't hit anything
     entity hit = raycast->chunk;
     if (!zox_valid(hit)) {
@@ -124,15 +122,9 @@ void melee_hit(ecs* world, entity e, entity user) {
         }
         return;
     }
-    float skill_damage = get_skill_damage(
-        world,
-        e,
-        user,
-        damage->value,
-        damage_max->value);
     // Hitting NPC
     if (zox_has(hit, Character3)) {
-        if (!skill_hit_character(world, e, user, hit, skill_damage, raycast->normal)) {
+        if (!skill_hit(world, e, user, hit, raycast->normal)) {
             return;
         }
     }

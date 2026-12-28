@@ -28,7 +28,7 @@ A body with an `OverlapEvent` hears who it touches, once a frame each, from whoe
 there's something to hear and take it off after, as a pounce does in the air: without it a touch costs nothing.
 - `sphere_collide_system` tells spheres: a pickup, taken from further off than a body touches
 - `loose3_system` tells loose and standing bodies pressed together. It's on a worker, so what's called only marks what it saw
-  (a link, a tag) and a system of its own acts on it: `pounce_touch` links who was hit, `pounce_system` hurts them
+  (a link, a tag) and something of its own acts on it: `pounce_touch` links who was hit, `on_skill_hit` hurts them
 
 ## Cells
 A world of cells as a shape: `collider_grid2` is a list of quadtrees and where each is, a cell's size, and 256 bytes

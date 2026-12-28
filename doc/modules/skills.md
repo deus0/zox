@@ -4,6 +4,20 @@ A realm's skills are prefabs under the realm (`spawn_realm_skill`, src/skills/in
 them (`spawn_user_skill`), in its actionbar or skillbook slots. A skill acts on its `Activate` (the timers: a press
 starts its warmup, its end activates it and starts its cooldown). The game's skills are data: zoxel/src/characters/sys/skills.c.
 
+## Its three parts
+
+A skill used over time (`SkillUsing` on its user) is three parts that know nothing of each other, so another skill reuses them:
+
+| Part | Does | Runs |
+|---|---|---|
+| what moves | the pounce's squash and leap (`pounce_system`), the tentacle's whip (`tentacle_system`) | on the workers |
+| what finds who's hit | a body's touch in the air (`pounce_touch`), the whip's particles on its attacker. It links them, `SkillHit`, no more | on the workers |
+| what the hit does | `on_skill_hit`, on that link: `skill_hit` rolls the skill's damage and hurts them, with the sound, the number and its debuffs | as the link lands |
+
+- A new one is a system that moves and something that links `SkillHit`. It never hurts anyone itself
+- One hit a use: the link stays till the skill ends (`skill_using_end`)
+- A swing (`melee_hit`) and a shot (`projectile_hit_system`) still find and hurt in one go, by the same `skill_hit_character`
+
 ## Giving one
 
 `/give skill me <skill>` and `/give item me <item> [count]` (src/actions/eve/give.c), in the terminal or from the play
