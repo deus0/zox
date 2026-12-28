@@ -5,6 +5,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-28
+- 2026-12-28 [tests] npc_kept and stream_npcs wait for a chunk on its way to spawning its npcs: judged empty, before they came
 - 2026-12-28 [samples] menu, a whole game: a start screen, a main menu with options and saves, a land behind New Game
 - 2026-12-28 [tests] body_stairs waits for its villager's body to be built and measures the climb from its feet
 - 2026-12-28 [characters] a player's character starts, spawns, respawns, ends and saves in characters, not in the controllers; its log and

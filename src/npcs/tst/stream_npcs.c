@@ -238,6 +238,13 @@ static inline void zox_tst_stream_mark_deaths(ecs* world) {
     }
 }
 
+// a chunk on its way to spawning its npcs (characters_can_spawn_system): in range and to be at full detail, its land not made yet
+static inline byte zox_tst_npc_zone_coming(ecs* world, entity chunk) {
+    const entity terrain = zox_get_parent(world, chunk);
+    return !zox_getv(chunk, NpcSpawnZone) && zox_valid(terrain) && zox_getv(chunk, RenderDistance) <= character_spawn_distance &&
+        zox_getv(chunk, RenderDepth) == zox_getv(terrain, NodeDepth);
+}
+
 static inline byte zox_tst_stream_npcs_spawn_ready(ecs* world, int* zones, int* spawned, int* dirty, int* pending) {
     *zones = *spawned = *dirty = *pending = 0;
     ecs_iter_t it = ecs_each_id(world, zox_id(NpcSpawnZone));
@@ -247,7 +254,7 @@ static inline byte zox_tst_stream_npcs_spawn_ready(ecs* world, int* zones, int* 
             const entity chunk = it.entities[i];
             *zones += values[i].value != 0;
             *spawned += zox_has(chunk, CharactersSpawned);
-            *dirty += zox_tst_npc_zone_changing(world, chunk);
+            *dirty += zox_tst_npc_zone_changing(world, chunk) || zox_tst_npc_zone_coming(world, chunk);
             if (values[i].value && zox_has(chunk, VoxelNode) && !zox_has(chunk, CharactersSpawned)) {
                 const VoxelNode* voxels = zox_get(chunk, VoxelNode);
                 *pending += has_children_VoxelNode(voxels) && voxels->value;
