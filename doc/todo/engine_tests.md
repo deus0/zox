@@ -51,7 +51,6 @@ How to remake one:
 
 ## A whole game begun
 - [ ] `gpu_restore_game`: a built chunk, a skeleton and particles in a void, let go of and made again on both backends
-- [ ] `mesh_fade`: one mesh of a built chunk in a void, as `glow_views` has it
 - [ ] `gamepad_reconnect_keyboard`: a player and its devices alone
 - [ ] `spawn_particles`: its emitter and camera in a void
 - [ ] `terrain_render`: as `mesh_fade`

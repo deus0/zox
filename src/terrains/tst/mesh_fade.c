@@ -1,5 +1,6 @@
 // tst: mesh_fade, a chunk mesh fades in and out, no pop (rendering/sys/mesh_fade.c, doc/design/blocks.md)
-//  - the test level's biggest chunk mesh: shown, it reads hidden (MeshFade near 1) and fades to drawn whole (0,
+//  - a block of bricks built in an air chunk in the void (air_chunk.c), the menu's camera looking at it, ui hidden
+//  - its chunk mesh: shown, it reads hidden (MeshFade near 1) and fades to drawn whole (0,
 //      MeshFading off)
 //  - pixels, the camera held still and every shown solid chunk mesh's fade held (one's few pixels were the hand's noise):
 //      whole, half faded in, hidden, half faded out (Disabled, MeshFadeOut: a lod swap's old mesh), then faded out in
@@ -15,7 +16,8 @@ entity zox_tst_mfade_meshes[zox_tst_mfade_max];     // every shown solid one, it
 int zox_tst_mfade_count = 0;
 byte zox_tst_mfade_collect = 0;
 double zox_tst_mfade_collected = -1;   // the frame's time it was collected in
-double zox_tst_mfade_opened = -1;      // when the view was first seen open
+entity zox_tst_mfade_chunk = 0;
+int zox_tst_mfade_settled = 0;
 float zox_tst_mfade_first = -1;     // its fade when first drawn
 byte* zox_tst_mfade_images[zox_tst_mfade_images_count];    // whole, half in, hidden, half out, faded out
 int2 zox_tst_mfade_size;
@@ -57,50 +59,62 @@ static void zox_tst_mfade_hold(ecs* world, float hidden, byte out) {
     }
 }
 
+// the bricks, the camera before them, once the air chunk is there: 1 when done
+static byte zox_tst_mfade_build(ecs* world) {
+    const entity chunk = zox_tst_air_chunk(world);
+    if (!chunk) {
+        return 0;
+    }
+    // a block of bricks in the air, the camera in front of it, the void its background
+    const byte bricks = zox_getv(zox_tst_air_block(world, zox_id(BlockBricks)), BlockIndex);
+    for (byte x = 5; x <= 10; x++) for (byte y = 4; y <= 9; y++) for (byte z = 5; z <= 10; z++) {
+        zox_tst_room_set(world, chunk, (byte3) { x, y, z }, bricks, 0);
+    }
+    const entity camera = main_cameras[0];
+    const float3 eye = zox_tst_air_position(world, chunk, (float3) { 7.5f, 7, 15 });
+    zox_tst_lids_make_void(world, camera);
+    zox_setv(camera, Color, ((color) { 0, 0, 0, 255 }));
+    zox_setv(camera, Position3D, eye);
+    zox_setv(camera, Rotation3D, camera_look_at(eye, zox_tst_air_position(world, chunk, (float3) { 7.5f, 6.5f, 7.5f })));
+    nohud = 1;
+    zox_tst_mfade_chunk = chunk;
+    return 1;
+}
+
+void zox_tst_mesh_fade_setup() {
+    terrain_lod_far = 1;
+    world_height_default = 1;
+}
+
 byte zox_tst_mesh_fade_ready(ecs* world) {
     const entity e = zox_tst_mfade_mesh;
     zox_tst_progress(zox_tst_mfade_stage + zox_tst_mfade_frames);
+    zox_tst_step(1.0 / 60);
     zox_noise_strength = 0;     // the film grain is new each frame
     switch (zox_tst_mfade_stage) {
         case 0:
+            zox_tst_mfade_stage += zox_tst_mfade_build(world);
+            return 0;
+        case 1:
             zox_tst_waiting = "a chunk mesh drawn";
             if (zox_valid(e)) {
                 zox_tst_mfade_first = zox_has(e, MeshFading) ? zox_getv(e, MeshFade) : 0;
                 zox_tst_mfade_stage++;
             }
             return 0;
-        case 1:
-            // and the level loaded, its loading screen gone
-            zox_tst_waiting = "the chunk mesh faded in and the level loaded";
+        case 2:
+            zox_tst_waiting = "the chunk mesh faded in and the bricks lit";
             //  - one swapped for another lod meanwhile (Disabled): the biggest shown again
             if (!zox_valid(e) || zox_has(e, Disabled)) {
                 zox_tst_mfade_mesh = 0;
                 zox_tst_mfade_frames = 0;
                 return 0;
             }
-            if (zox_has(e, MeshFading) || !zox_valid(local_terrain) || zox_has(local_terrain, Loading)) {
+            if (zox_has(e, MeshFading) || !zox_tst_room_settled(world, zox_tst_mfade_chunk, &zox_tst_mfade_settled)) {
                 return 0;
             }
-            // the eyes open after the load (seconds, not frames: a fast machine took its pictures in the dark)
-            if (!zox_valid(main_cameras[0]) || zox_getv(main_cameras[0], CameraLids) > 0) {
-                zox_tst_mfade_opened = -1;
-                return 0;
-            }
-            if (zox_tst_mfade_opened < 0) {
-                zox_tst_mfade_opened = zox_current_time;
-            }
-            if (zox_current_time - zox_tst_mfade_opened < 0.5) {
-                return 0;
-            }
-            // the camera off the head and still (it breathes: lines a pixel over the longer a frame took), then every shown
-            //  one collected (the probe, a render after)
+            // every shown one collected (the probe, a render after)
             if (++zox_tst_mfade_frames == 1) {
-                const entity camera = main_cameras[0];
-                const float3 eye = zox_getv(camera, Position3D);
-                const float4 look = zox_getv(camera, Rotation3D);
-                zox_set_parent(world, camera, 0);
-                zox_setv(camera, Position3D, eye);
-                zox_setv(camera, Rotation3D, look);
                 zox_tst_mfade_count = 0;
                 zox_tst_mfade_collect = 1;
                 zox_tst_mfade_collected = -1;
@@ -110,31 +124,31 @@ byte zox_tst_mesh_fade_ready(ecs* world) {
                 zox_tst_mfade_stage++;
             }
             return 0;
-        case 2:
+        case 3:
             zox_tst_waiting = "the whole frame";
             if (zox_tst_mfade_capture(0)) {
                 zox_tst_mfade_hold(world, 0.5f, 0);
             }
             return 0;
-        case 3:
+        case 4:
             zox_tst_waiting = "the half faded in frame";
             if (zox_tst_mfade_capture(1)) {
                 zox_tst_mfade_hold(world, 0.999f, 0);   // not 1: a step this small rounds off it, done
             }
             return 0;
-        case 4:
+        case 5:
             zox_tst_waiting = "the hidden frame";
             if (zox_tst_mfade_capture(2)) {
                 zox_tst_mfade_hold(world, 0.5f, 1);
             }
             return 0;
-        case 5:
+        case 6:
             zox_tst_waiting = "the half faded out frame";
             if (zox_tst_mfade_capture(3)) {
                 mesh_fade_time = 0.4f;
             }
             return 0;
-        case 6:
+        case 7:
             zox_tst_waiting = "the faded out frame";
             if (!zox_has(e, MeshFadeOut)) {
                 zox_tst_mfade_capture(4);
@@ -157,9 +171,9 @@ static inline byte zox_tst_mfade_hidden(const byte* frame, byte* const* images, 
 void zox_tst_mesh_fade_check(ecs* world) {
     zox_log("[tst] [metric] mesh_fade first drawn at fade [%.2f], [%i] chunk meshes held", zox_tst_mfade_first, zox_tst_mfade_count);
     zox_tst_check(zox_tst_mfade_first > 0.5f, "the chunk mesh was first drawn at fade [%.2f], not hidden (near 1)", zox_tst_mfade_first);
-    zox_tst_check(zox_tst_mfade_stage == 7, "stopped at stage [%i]", zox_tst_mfade_stage);
+    zox_tst_check(zox_tst_mfade_stage == 8, "stopped at stage [%i]", zox_tst_mfade_stage);
     byte* const* images = zox_tst_mfade_images;
-    if (zox_tst_mfade_stage == 7) {
+    if (zox_tst_mfade_stage == 8) {
         // its pixels: whole differs from hidden, more than the sky's grain does (it runs by the clock); half in drops
         //  some (hidden's), half out keeps those (whole's)
         int pixels = 0, dropped = 0, kept = 0, crossed = 0, gone = 0;
@@ -225,10 +239,10 @@ void tst_mesh_fade_probe_system(iter* it) {
 } zoxd_system(tst_mesh_fade_probe_system);
 
 void zox_tsts_mesh_fade(ecs* world) {
-    zox_tst_add("mesh_fade", zox_tst_mesh_fade_ready, zox_tst_mesh_fade_check, 90);
-    zox_tst_set_setup("mesh_fade", zox_tst_level_setup, 0);
+    zox_tst_add("mesh_fade", zox_tst_mesh_fade_ready, zox_tst_mesh_fade_check, 30);
+    zox_tst_set_args("mesh_fade", "--window 128x128");
+    zox_tst_set_setup("mesh_fade", zox_tst_mesh_fade_setup, 1);
     zox_tst_set_full("mesh_fade");
-    zox_tst_set_manual("mesh_fade");    // till it's remade, doc/todo/engine_tests.md
     zox_system_1(
         tst_mesh_fade_probe_system,
         zoxp_render,
