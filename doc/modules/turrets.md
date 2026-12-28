@@ -43,7 +43,8 @@ xp. Its parts, skill and soul are made again from that as its block vox spawns.
 ## A frame
 | System | Phase | What it does |
 |---|---|---|
-| `turret_sight_system` | update | `Target`, `TargetPosition`: the closest foe in its range, over its surface, no block between |
+| `turret_sight_system` | update | the foe it has checked: `TargetPosition` where it is, `Target` 0 once it can't shoot it. One frame in ten, each on its own frame, `TurretSearching` on it |
+| `turret_search_system` | update | those with `TurretSearching`: `Target` the closest foe in its range, over its surface, no block between (`sense_line_clear`, [senses.md](senses.md)) |
 | `turret_look_system` | update | the head's light, fade and detail are its base's |
 | `turret_glance_system` | post update | `TargetPosition` with no target: a slow sway |
 | `turret_aim_system` | contacts | a torque on each hinge (`Alpha3D`) by its `TurretMotor`, added to any other |
@@ -66,6 +67,18 @@ who it hits is the skill's `OnHitLinks`.
 Its block's own (`BlockHealth`), on its block vox (`StatValue`) where a hit takes from it (`block_damage_queue_system`), a tenth more
 a level, as its damage. A hurt one is whole again as its chunk comes back.
 
+## What they cost
+`perf_turrets`, 72 foes moving about them, milliseconds a frame of their own systems (release, 2026-12-28; those on workers add up
+every worker's, so it takes less time than that):
+
+| Turrets | Average | Slowest frame | Each looking for the closest every frame, before |
+|---|---|---|---|
+| 10 | 0.13 | 0.27 | 0.19, slowest 0.33 |
+| 100 | 1.06 | 1.60 | 1.88, slowest 2.75 |
+| 500 | 4.10 | 5.79 | 6.59, slowest 9.45 |
+
+Half of it is the lines of sight to the foes they have. The main thread's part is 1.5 at 500.
+
 ## Tests
 By hand for now: `bash bsh/tst.sh <name>`
 
@@ -76,5 +89,6 @@ By hand for now: `bash bsh/tst.sh <name>`
 | `turret_sight` | the closest, not through a wall, not a pal, a dead one, one too far or one under its floor |
 | `turret_shoots` | a monster dies of its shots and it has the xp. They leave from its barrel's end, kick its head and miss its own block |
 | `turret_keeps` | who placed it, its level and xp, through its chunk's file and a new turret made of it. A respawned placer's side again |
+| `perf_turrets` | nothing, it measures: 10, 100 and 500 of them (`--release`) |
 
 To look at it: `bash bsh/tool.sh view_turrets` ([tools.md](../engine/tools.md#view_turrets-turrets-aiming)).

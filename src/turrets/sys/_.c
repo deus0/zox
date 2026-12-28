@@ -18,6 +18,17 @@ void zox_systems_turrets(ecs* world) {
         [none] turrets.Turret
     );
     zox_system(
+        turret_search_system,
+        zoxp_update,
+        [in] transforms3.Position3D,
+        [in] transforms3.Rotation3D,
+        [in] core.RadiusFloat,
+        [out] core.Target,
+        [out] ai.TargetPosition,
+        [none] turrets.Turret,
+        [none] turrets.TurretSearching
+    );
+    zox_system(
         turret_glance_system,
         zoxp_post_update,
         [in] core.Target,

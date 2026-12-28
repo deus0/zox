@@ -778,7 +778,7 @@ reach src/skills/portals/sys/cast.c 1
 reach src/skills/sys/dots.c 1
 reach src/skills/sys/pounce.c 3
 reach src/skills/sys/projectile_hit.c 4
-reach src/skills/sys/shoot.c 8
+reach src/skills/sys/shoot.c 3
 reach src/skills/sys/tentacle.c 11
 reach src/skills/ui/sys/overlay.c 15
 reach src/sky/eve/_.c 3
