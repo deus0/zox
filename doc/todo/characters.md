@@ -124,7 +124,16 @@ Characters, bodies, physics, combat: features to do, by module. The near queue i
   starts with 3 skills, to try each combat style
 - Low health: the camera's view shrinks more (a camera property)
 - A red screen overlay when you're hit
-- Particles: destruction, skeletons dying, bleeding
+- Particles: destruction, skeletons dying
+- Wounds, bleeding and stains (2026-12-28), part of the world's simulation. A design first (doc/design/wounds.md), then steps:
+	- a wound is on the body part that was hit, by what hit it (a cut, a bite, a burn, a blow), and shows on its voxels
+	- a cut or a bite bleeds: health goes slowly till it closes or is bandaged. It drips where one walks, and leaves a scent
+	  ([senses](#characters-and-npcs))
+	- stains: blood on the ground, walls, clothes and weapons. They dry, darken and fade, water washes them off
+	- people react: a guard sees blood by a door, a healer sees a wound, a beast follows the trail
+	- to decide: does a wound change what one can do (a hurt leg limps, a hurt arm swings weaker), what heals it (time, sleep, bandages),
+	  which races bleed and in what colour (a slime, a skeleton), a setting to turn blood off
+	- to find out: where a stain is kept, so many cost little and are saved with the land
 - Attributes raise base stats as they go up; vitality raises health
 - Particles round a character equipping gear (a buff)
 - Debuffs scale with their skill's level: a debuff links its Skill, its Damage and Rate scaled by that skill's
