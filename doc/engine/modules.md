@@ -103,6 +103,9 @@ the game first: the engine has a `blocks`). Without one it's just a folder its g
   engine's do (`module_deps.sh --game zoxel --module blocks` shows who uses it)
 - its tests in its `tst/`: `bash bsh/tst.sh all --module zoxel/blocks` runs them, in the game
 
+A sub module's folder can be a link to another game's (a git submodule of the game): its parts used as they are, never copied. They keep
+their names, and find their files in the using game's own `res/`, so that's a link too.
+
 The game's import calls the sub modules' (`zox_add_module(zoxel)`), and its `_.c`, on top, uses them all: settings, menus,
 and the tests that play it. The engine's own sub modules (`physics/physics3`) have no header or unit of their own yet, their
 module's has them.

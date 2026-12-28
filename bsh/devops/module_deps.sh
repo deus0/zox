@@ -132,9 +132,9 @@ scan_files() {
     : > "$temporary/files"
     for module in $([[ -n $game ]] || echo _) "${modules[@]}"; do
         if (( isolated )); then
-            paths=$(find "$root/$module" -type f \( -name '*.c' -o -name '*.h' \) -print | sort)
+            paths=$(find -L "$root/$module" -type f \( -name '*.c' -o -name '*.h' \) -print | sort)
         else
-            paths=$(find "$root/$module" -type f -name '*.c' -print | sort)
+            paths=$(find -L "$root/$module" -type f -name '*.c' -print | sort)
         fi
         while IFS= read -r path; do
             [[ -n $path ]] || continue
