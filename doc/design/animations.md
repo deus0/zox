@@ -163,6 +163,21 @@ The gait should adapt to the character:
 
 Characters should not need a separate hand-authored animation for every speed or direction.
 
+## Hands
+
+A hand is never a flat, open paddle unless something asks for one. What it's doing shows in its fingers.
+
+- At rest the fingers hang half curled, the little finger most, the first least, the thumb in beside them. No two hands exactly alike.
+- Walking they stay loose and move a little with the arm's swing. Running they close to a light fist.
+- Tired or hurt they hang more open. Tense, in a fight or afraid, they close.
+- A grip fits what's held: round a sword's handle, a cane or a rope, the fingers wrap till they touch it and the thumb closes over them. A
+  block or a ball is held in spread fingers, a potion by its neck, a book open on the palm.
+- Each finger stops where it meets the thing, so a thick handle is held more open than a thin one, and nothing goes through a hand.
+- A fist is a real one for a punch: closed before the arm goes out, the thumb over the fingers, loosened after.
+- Fingers open as the hand reaches for something and close as it gets there. Letting go is the same the other way.
+- An open palm means something: to push, brace, wave, stop somebody or catch.
+- Fingers never snap from one shape to another, and they don't all move together: each follows a moment after the one beside it.
+
 ## Physical bodies and active animation
 
 The physical skeleton should make the character feel present in the world.

@@ -1,6 +1,34 @@
 # Shops
 
-- a shop is a building in town with a sign out front showing what it sells
-- inside, a merchant waits behind a counter with a register, and display stands round the room hold its items
-- click an item on a stand: the merchant comes over and starts talking about it, and offers it for its price
-- dialogue options: buy it for the price, or decline; buying takes your coins and gives you the item
+A shop is a merchant's house and their living: the wares below, the home above. Walking in, you see at once what's for sale, and the
+merchant's there to talk to.
+
+## The building
+- stands by the town square more often than not, the further from it the rarer. Every town and city has one or more, a village seldom
+- a front that welcomes: wide windows with wares behind them, an awning over the door, lamps by it lit at night, a sign that shows what it
+  sells
+- three levels: the shop on the ground, the merchant's home over it (bed, table, their own things), a basement under it for stock
+- inside it's light and open, room to walk round the wares, the merchant behind a counter with a register
+
+## Wares
+- they lie about the shop on stands, tables and shelves, each to be walked up to, not listed in a window
+- the one you look at is highlighted, and its price fades in over it, gone again as you look away
+- click it to pick it up: it's in your hands, not yours yet
+- talk to the merchant with it to buy it: they say a word about it and its price, you pay or say no. Paid, it's yours. Said no to, it goes
+  back to its place
+- what's sold leaves its place empty till the merchant has more
+
+## Leaving without paying
+- go for the door with a ware you haven't paid for and the merchant stops you and says so: pay, or give it back
+- it's over once you've left the shop: next time they greet you as they always do, the wares in their places
+
+## The merchant
+- dressed the finest in town after its nobles: a fancy suit, a waistcoat and a tailed coat over good trousers, in well dyed cloth
+- the richer the merchant the better the dye: mid to high tier. A village's wears a middling one, a city's the best
+- lives over the shop and sleeps there, is behind the counter by day
+- the same person each time you come back
+
+## Dyes
+- a realm has its dyes as it has its metals: each a tier, named, of the realm's own colours, the rarer the more vivid and the dearer
+- the lowest are dull and near the cloth's own colour, what most people wear. The highest are deep and clear, seen across a square
+- cloth is dyed with one, so what somebody wears says how well off they are

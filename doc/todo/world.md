@@ -112,7 +112,6 @@ alone. Its prototype is on the `terrain-shapes` branch.
 - Signposts at crossings, pointing the way to districts, the square, the guild, the gate
 - Town themes and levels: each town's theme, level, industries and local specialty from its seed, as data
 - Clothing cultures: a town's people dressed in its own styles (equipment colours and parts by the town)
-- Adventurers guild: a building in town, general quests that pay coin (kill slimes, gather, deliver)
 - Coin: earned by quests, spent on food and on better gear from blacksmiths and other trades
 
 ## Blocks

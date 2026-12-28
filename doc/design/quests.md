@@ -22,4 +22,4 @@
 ## Givers
 
 - a town's elder takes in the quest to find a town, from whoever comes, wherever they first found one ([towns.md](towns.md#elders))
-- npcs in towns, marked by `!`; the adventurers guild gives general quests for coin ([towns.md](towns.md))
+- npcs in towns, marked by `!`; the adventurers guild has hunts on a board ([guilds.md](guilds.md))

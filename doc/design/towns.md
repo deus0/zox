@@ -52,7 +52,7 @@
 
 ## Work and coin
 
-- an adventurers guild offers general quests that pay coin
+- an adventurers guild has hunts that pay coin ([guilds.md](guilds.md))
 - coin buys food, and better gear from blacksmiths and other trades
 
 ## Natural towns

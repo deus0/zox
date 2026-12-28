@@ -61,6 +61,19 @@
 - the moves are made from poses (where the hand goes, the body's turn, the wrist's roll and tip, their timing), not
   fixed frames, so other weapons' skills reuse them
 
+## Skillbooks
+
+- a book for a skill: read it and the skill is learnt for good, the book used up
+- its cover says which: the skill's icon on it, in the skill's colour
+- read, it's held open in both hands and its pages flip over by themselves, slow, then faster and faster, each page fading out as it turns,
+  till only the cover is left and that fades too. The flipping has to feel right: pages bend as they turn, never two at the same
+  pace, each with its own rustle
+- let go or hit before the last page, nothing's learnt and the book's whole again
+- learnt: a beam of warm light falls on the reader from the sky, wide, then thin, light rising round their feet, a swelling chord, and
+  the skill's name. Seen from far off, so others know someone learnt something
+- a skill already known can't be read again: sell the book or give it away
+- found in dungeons' better chests, and dear in shops ([shops.md](shops.md))
+
 ## Held items
 
 - small things (coins, food, potions) are half the size of other items in the hand: fewer voxels, not smaller ones

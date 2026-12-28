@@ -150,9 +150,25 @@ Previews are visual reports and marketing in one: screenshots and gifs of what t
 
 ## Shops (doc/design/shops.md)
 
-- a shop building in towns: a sign out front, a merchant behind a counter with a register, display stands with items
-- clicking a stand's item: the merchant comes over, talks about it, offers its price; buy or decline as dialogue
-  options (the quests' accept choice), buying takes coins and gives the item
+1. the realm's dyes in tiers, the merchant and the suit, the shop building (its own house type)
+2. wares on stands, highlighted with a price over them when looked at, picked up by a click
+3. buying by talking to the merchant with one, the merchant stopping who leaves without paying
+
+## Structures (doc/design/structures.md, after the shop)
+
+1. the smithy and the farmhouse as house types, no farm animals yet
+2. the guard tower: at the gate first, guards up in it
+
+## Adventurers guild (doc/design/guilds.md, after shops)
+
+1. its hall in towns and cities, the desk and who's at it
+2. the board: hunts on it by the land round the town, read and taken there, handed in at the desk
+3. requests by the town's own people, the guild's commission
+4. mercenaries when a wave of monsters comes (with raids, doc/design/towns.md)
+
+## Skillbooks (doc/design/items.md)
+
+- the book as an item that teaches its skill, then its pages flipping and fading as it's read, then the beam of light and its sound
 
   - Build a shared rig-only fixture for the pose-maths tests: actions.c's six, xr_look_down, xr_fps, xr_wrist_stats (queued: pose-rig-fixture)
   - Merge the variant pairs to one run: xr_door/xr_door_down, xr_taskbar/xr_nav_taskbar, xr_talk/xr_talk_taskbar (queued: xr-variant-merge)

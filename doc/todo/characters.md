@@ -95,6 +95,10 @@ Characters, bodies, physics, combat: features to do, by module. The near queue i
 	- a body part's tooltip shows its PartLinks and AttachLinks
 - An animated ui overlay for the punch
 - Switching actions: not while one is active, and a global cooldown after a switch
+- Hands (doc/design/animations.md, Hands). Fingers bend already (bones/eve/finger.c), nothing curls them as one walks, so they stay flat open
+	1. a resting curl, looser walking and closer running
+	2. a fist for a punch, closed before it lands
+	3. each finger closing till it meets what's held, one amount for all today
 - Footprints on the ground
 - Blueprints: a cylinder shape for fill nodes, used for biceps and forearms; the chest's shape from the old zoxel's
   chest data
