@@ -36,7 +36,7 @@ void import_zoxgame(ecs* world) {
 
 | What it shows | Spawn it | From |
 |---|---|---|
-| nothing, it logs | in `import_zoxgame` | [hello](../../sam/core/hello/_.c) |
+| nothing, it logs | in `import_zoxgame` | [hello](../../sam/basics/hello/_.c) |
 | ui | on `apps.ScreenReady`, on the player's `CanvasLink` | [button](../../sam/ui/button/_.c) |
 | a mesh | on `apps.ScreenReady`, a player's camera and the shaders are there by then | [cube](../../sam/rendering/cube/_.c) |
 | boxes, for what isn't about meshes | the same, `spawn_lit_cube` | [fall](../../sam/physics/fall/_.c) |

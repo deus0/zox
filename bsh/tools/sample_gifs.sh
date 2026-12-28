@@ -32,6 +32,16 @@ play_many() { sleep 6; }
 play_lines() { sleep 6; }
 play_particles() { sleep 6; }
 play_push() { sleep 8; }
+# the pointer put in a corner before the picture starts, for those that show nothing it points at
+pointer_away() { say "mouse 383 215"; sleep 1; }
+prep_texture() { pointer_away; }
+prep_file() { pointer_away; }
+prep_model() { pointer_away; }
+prep_pins() { pointer_away; }
+play_texture() { sleep 4; }
+play_file() { sleep 4; }
+play_model() { sleep 8; }
+play_pins() { sleep 8; }
 play_button() { for _ in 1 2 3 4 5; do say "click 192 146"; sleep 0.8; done; }
 play_voxels() { say "down right"; sleep 0.3; say "hold w"; sleep 1.5; turn 3 60; sleep 2; say "let w" "up right"; }
 play_menu() { sleep 1; say "mouse 194 73"; sleep 1; say "click 194 73"; sleep 2; say "mouse 194 147"; sleep 1; say "click 194 147"; sleep 9; }
@@ -49,6 +59,7 @@ for name in "${names[@]}"; do
     mouse=192
     say "mouse ${mouse} 108" "key lshift"
     sleep 3     # the sign of a keyboard in use is gone
+    ! declare -F "prep_${name}" > /dev/null || "prep_${name}"
     say "gif ${raw} 10"
     "play_${name}"
     say "gif end"

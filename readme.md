@@ -35,8 +35,8 @@ Small programs to learn the engine from, each a single file. Run one with `bash 
 | [<img src="img/samples/platformer.gif" width="270" alt="platformer">](sam/games/platformer/_.c) | [<img src="img/samples/topdown.gif" width="270" alt="topdown">](sam/games/topdown/_.c) | [<img src="img/samples/thirdperson.gif" width="270" alt="thirdperson">](sam/games/thirdperson/_.c) |
 | :---: | :---: | :---: |
 | [platformer](sam/games/platformer/_.c) | [topdown](sam/games/topdown/_.c) | [thirdperson](sam/games/thirdperson/_.c) |
-| [<img src="img/samples/firstperson.gif" width="270" alt="firstperson">](sam/games/firstperson/_.c) | [<img src="img/samples/firstperson_smooth.gif" width="270" alt="firstperson_smooth">](sam/games/firstperson_smooth/_.c) | [<img src="img/samples/graybox.gif" width="270" alt="graybox">](sam/games/graybox/_.c) |
-| [firstperson](sam/games/firstperson/_.c) | [firstperson_smooth](sam/games/firstperson_smooth/_.c) | [graybox](sam/games/graybox/_.c) |
+| [<img src="img/samples/firstperson.gif" width="270" alt="firstperson">](sam/games/firstperson/_.c) | [<img src="img/samples/firstperson_smooth.gif" width="270" alt="firstperson_smooth">](sam/games/firstperson_smooth/_.c) | [<img src="img/samples/graybox.gif" width="270" alt="graybox">](sam/levels/graybox/_.c) |
+| [firstperson](sam/games/firstperson/_.c) | [firstperson_smooth](sam/games/firstperson_smooth/_.c) | [graybox](sam/levels/graybox/_.c) |
 | [<img src="img/samples/cube.gif" width="270" alt="cube">](sam/rendering/cube/_.c) | [<img src="img/samples/button.gif" width="270" alt="button">](sam/ui/button/_.c) | [<img src="img/samples/voxels.gif" width="270" alt="voxels">](sam/terrain/voxels/_.c) |
 | [cube](sam/rendering/cube/_.c) | [button](sam/ui/button/_.c) | [voxels](sam/terrain/voxels/_.c) |
 | [<img src="img/samples/menu.gif" width="270" alt="menu">](sam/games/menu/_.c) | [<img src="img/samples/humanoid.gif" width="270" alt="humanoid">](sam/parts/humanoid/_.c) | |
