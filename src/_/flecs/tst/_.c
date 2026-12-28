@@ -21,6 +21,14 @@
 #include "up_threads.c"
 #include "shared_adds.c"
 #include "tag_reads.c"
+#include "ways.c"
+#include "spawn_ways.c"
+#include "delete_ways.c"
+#include "change_ways.c"
+#include "tag_ways.c"
+#include "query_ways.c"
+#include "thread_ways.c"
+#include "rules.c"
 
 #include "pipeline_syncs.c"
 
@@ -73,6 +81,50 @@ void zox_tsts_flecs(ecs* world) {
     zox_tst_add("flecs_event_costs", zox_tst_event_costs_ready, zox_tst_event_costs_check, 60);
     zox_tst_add("flecs_event_scaling", zox_tst_event_scaling_ready, zox_tst_event_scaling_check, 120);
     zox_tst_set_setup("flecs_wildcard_remove", NULL, 1);
+    zox_tst_add("flecs_spawn_ways", zox_tst_spawn_ways_ready, zox_tst_spawn_ways_check, 120);
+    zox_tst_set_setup("flecs_spawn_ways", NULL, 1);
+    zox_tst_set_perf("flecs_spawn_ways");
+    zox_tst_add("flecs_spawn_ways_stress", zox_tst_spawn_ways_ready, zox_tst_spawn_ways_stress_check, 240);
+    zox_tst_set_setup("flecs_spawn_ways_stress", NULL, 1);
+    zox_tst_set_stress("flecs_spawn_ways_stress");
+    zox_tst_add("flecs_delete_ways", zox_tst_delete_ways_ready, zox_tst_delete_ways_check, 120);
+    zox_tst_set_setup("flecs_delete_ways", NULL, 1);
+    zox_tst_set_perf("flecs_delete_ways");
+    zox_tst_add("flecs_delete_ways_stress", zox_tst_delete_ways_ready, zox_tst_delete_ways_stress_check, 240);
+    zox_tst_set_setup("flecs_delete_ways_stress", NULL, 1);
+    zox_tst_set_stress("flecs_delete_ways_stress");
+    zox_tst_add("flecs_change_ways", zox_tst_change_ways_ready, zox_tst_change_ways_check, 120);
+    zox_tst_set_setup("flecs_change_ways", NULL, 1);
+    zox_tst_set_perf("flecs_change_ways");
+    zox_tst_add("flecs_change_ways_stress", zox_tst_change_ways_ready, zox_tst_change_ways_stress_check, 240);
+    zox_tst_set_setup("flecs_change_ways_stress", NULL, 1);
+    zox_tst_set_stress("flecs_change_ways_stress");
+    zox_tst_add("flecs_tag_ways", zox_tst_tag_ways_ready, zox_tst_tag_ways_check, 120);
+    zox_tst_set_setup("flecs_tag_ways", NULL, 1);
+    zox_tst_set_perf("flecs_tag_ways");
+    zox_tst_add("flecs_tag_ways_stress", zox_tst_tag_ways_ready, zox_tst_tag_ways_stress_check, 240);
+    zox_tst_set_setup("flecs_tag_ways_stress", NULL, 1);
+    zox_tst_set_stress("flecs_tag_ways_stress");
+    zox_tst_add("flecs_query_ways", zox_tst_query_ways_ready, zox_tst_query_ways_check, 120);
+    zox_tst_set_setup("flecs_query_ways", NULL, 1);
+    zox_tst_set_perf("flecs_query_ways");
+    zox_tst_add("flecs_query_ways_stress", zox_tst_query_ways_ready, zox_tst_query_ways_stress_check, 240);
+    zox_tst_set_setup("flecs_query_ways_stress", NULL, 1);
+    zox_tst_set_stress("flecs_query_ways_stress");
+    zox_tst_add("flecs_thread_ways", zox_tst_thread_ways_ready, zox_tst_thread_ways_check, 120);
+    zox_tst_set_setup("flecs_thread_ways", NULL, 1);
+    zox_tst_set_perf("flecs_thread_ways");
+    zox_tst_add("flecs_thread_ways_stress", zox_tst_thread_ways_ready, zox_tst_thread_ways_stress_check, 240);
+    zox_tst_set_setup("flecs_thread_ways_stress", NULL, 1);
+    zox_tst_set_stress("flecs_thread_ways_stress");
+    zox_tst_add("flecs_bulk_deferred", zox_tst_rules_ready, zox_tst_bulk_deferred_check, 60);
+    zox_tst_set_setup("flecs_bulk_deferred", NULL, 1);
+    zox_tst_add("flecs_worker_create", zox_tst_rules_ready, zox_tst_worker_create_check, 60);
+    zox_tst_set_setup("flecs_worker_create", NULL, 1);
+    zox_tst_add("flecs_bulk_observers", zox_tst_rules_ready, zox_tst_bulk_observers_check, 30);
+    zox_tst_set_setup("flecs_bulk_observers", NULL, 1);
+    zox_tst_add("flecs_in_place_next", zox_tst_rules_ready, zox_tst_in_place_next_check, 30);
+    zox_tst_set_setup("flecs_in_place_next", NULL, 1);
     zox_tst_add_relied_on();
     zox_tsts_up_threads(world);
     zox_tsts_shared_adds(world);

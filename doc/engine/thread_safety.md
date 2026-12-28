@@ -144,6 +144,7 @@ at the same time can follow a freed pointer, a segfault.
   (2026-11-21, tst stream_npcs hung once a merge between the two systems went).
 - Write octrees in `zoxp_octree_write` where you can, read them in `zoxp_octree_read` or later.
 - Never keep octree pointers across frames.
-- Spawning, deleting, adding or removing components from workers is deferred (commands), safe. Reading another
+- Deleting, adding or removing components from workers is deferred (commands), safe. Creating an entity there isn't: flecs asserts in debug and
+  goes wrong silently in release (tst flecs_worker_create), so tag what to make and let a main thread system in `zoxp_spawn` make it. Reading another
   entity's component on a worker is safe if nothing writes it in that op.
 - Run `pipeline_syncs` after changing phases or making a system main thread.
