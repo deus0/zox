@@ -65,15 +65,16 @@ static byte zox_tst_uo_ready(ecs* world) {
         if (!zox_tst_uo_uploaded(world) || !zox_tst_ui_drawn(world)) {
             return 0;
         }
-        zox_tst_ui_capture("ui3_overlap.bmp");
         zox_tst_uo_stage = 3;
+    }
+    int2 size;
+    byte* const pixels = zox_tst_screen(&size);
+    if (!pixels) {
         return 0;
     }
-    if (zox_screenshot_request[0]) {
-        return 0;
-    }
-    zox_tst_uo_green[zox_tst_uo_round] = zox_tst_ul_pixels("ui3_overlap.bmp", 1);
-    zox_tst_uo_red[zox_tst_uo_round] = zox_tst_ul_pixels("ui3_overlap.bmp", 0);
+    zox_tst_uo_green[zox_tst_uo_round] = zox_tst_ul_pixels(pixels, size, 1);
+    zox_tst_uo_red[zox_tst_uo_round] = zox_tst_ul_pixels(pixels, size, 0);
+    free(pixels);
     zox_delete(zox_tst_uo_canvas[0]);
     zox_delete(zox_tst_uo_canvas[1]);
     zox_tst_uo_round++;
