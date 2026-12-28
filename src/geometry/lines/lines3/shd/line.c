@@ -136,6 +136,7 @@ void gpu_dispose_lines3(ecs* world) {
 void gpu_restore_lines3(ecs* world) {
     zox_gpu_relocate(MaterialLine3D);
     zox_gpu_relocate(MaterialLine3DInstanced);
+    zox_gpu_relocate(MaterialGroundGrid);
     if (material_line3D_instanced) {
         spawn_line3D_instanced_buffers(world);
     }

@@ -6,6 +6,7 @@ entity prefab_cube_lines;
 #include "cube.c"
 #include "arrow.c"
 #include "quad.c"
+#include "ground.c"
 entity prefab_quad_lines;
 
 void spawn_prefabs_lines3D(ecs *world) {
@@ -13,4 +14,5 @@ void spawn_prefabs_lines3D(ecs *world) {
     prefab_temporary_line3D = spawn_prefab_temporary_line3D(world);
     prefab_cube_lines = spawn_prefab_cube_lines(world);
     prefab_quad_lines = spawn_prefab_quad_lines(world);
+    prefab_ground_grid = spawn_prefab_ground_grid(world);
 }

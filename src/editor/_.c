@@ -32,6 +32,7 @@ double time_update_debug_label_system_rate = 5;
 #include "ins/_.c"
 #include "sys/_.c"
 #include "dbg/_.c"
+#include "viewers/_.c"
 #include "eve/_.c"
 #ifdef zox_tests
 #include "tst/_.c"
@@ -44,6 +45,7 @@ void import_editor(ecs* world) {
     spawn_prefabs_editor(world);
     spawn_editor_icons(world);
     zox_events_editor(world);
+    zox_add_module(viewers);
     spawn_music_view(world);
     spawn_graph_view(world);
 #ifdef zox_tests

@@ -10,6 +10,11 @@ zoxc_float(QuadLineSize);
 zoxc_float(CubeLineExtrude);
 zoxc_float(CubeLineShrink);
 zoxc_byte(CubeLineSides);
+typedef struct {
+    color lines;
+    color x, z;     // the lines along x and z through the world's middle
+} ground_grid;
+zoxc(GroundGrid, ground_grid);
 
 void zox_components_lines3(ecs* world) {
     zoxd_tag(Line3D);
@@ -24,4 +29,5 @@ void zox_components_lines3(ecs* world) {
     zoxd_float(CubeLineExtrude);
     zoxd_float(CubeLineShrink);
     zoxd_byte(CubeLineSides);
+    zoxd(GroundGrid);
 }

@@ -2,6 +2,7 @@
 #include "quads.c"
 #include "render_depths.c"
 #include "cubes.c"
+#include "ground.c"
 
 void zox_systems_lines3(ecs* world) {
     zox_render3_system(2,
@@ -32,6 +33,12 @@ void zox_systems_lines3(ecs* world) {
         [none] CubeLines
     );
     add_system_process_counter(world, zox_id(cube_line_render_system));
+    zox_render3_system(2,
+        ground_grid_render_system,
+        [in] transforms3.Position3D,
+        [in] lines3.GroundGrid,
+        [none] !core.Invisible
+    );
     zox_system(
         render_depth_color_system,
         zoxp_update,

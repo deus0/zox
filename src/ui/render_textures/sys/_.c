@@ -1,6 +1,7 @@
 #include "initialize.c"
 #include "resize.c"
 #include "screen.c"
+#include "idle.c"
 
 void zox_systems_render_textures(ecs* world) {
     zox_on_add(render_textures_app_dirty, [none] apps.WindowSizeDirty);
@@ -17,6 +18,14 @@ void zox_systems_render_textures(ecs* world) {
         [out] rendering.TextureSize,
         [none] render_textures.RenderTextureScreen,
         [none] layouts.LayoutSizeUpdate,
+    );
+    zox_system(
+        render_view_idle_system,
+        zoxp_update,
+        [in] transforms2.Position2,
+        [in] layouts.LayoutSize,
+        [none] rendering.RenderTexture,
+        [none] !render_textures.RenderTextureScreen,
     );
     // main thread: it sizes the camera's texture and render buffer on the gpu (gl's context is the main thread's; a
     //  worker's call crashed nvidia's driver, tst camera_downscale). In zoxp_render, main thread already (no merges of

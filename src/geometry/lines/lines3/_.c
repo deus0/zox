@@ -3,8 +3,8 @@
 const float line_frame_timing = 1 / 10.0f;
 #include "com/_.c"
 #include "sta/_.c"
-#include "pre/_.c"
 #include "shd/_.c"
+#include "pre/_.c"
 #include "fun/_.c"
 #include "sys/_.c"
 #ifdef zox_tests
@@ -28,11 +28,13 @@ void import_lines3(ecs* world) {
     zox_components_lines3(world);
     zoxd(MaterialLine3D);
     zoxd(MaterialLine3DInstanced);
+    zoxd(MaterialGroundGrid);
     zox_systems_lines3(world);
-    spawn_prefabs_lines3D(world);
     zox_on_add(material_line3D_ready_event, [none] rendering.MaterialReady, [none] lines3.MaterialLine3D);
     zox_on_add(material_line3D_instanced_ready_event, [none] rendering.MaterialReady, [none] lines3.MaterialLine3DInstanced);
+    zox_on_add(material_ground_grid_ready_event, [none] rendering.MaterialReady, [none] lines3.MaterialGroundGrid);
     zox_shaders_lines3(world);
+    spawn_prefabs_lines3D(world);
 #ifdef zox_tests
     zox_tsts_lines3(world);
 #endif

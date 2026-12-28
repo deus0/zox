@@ -227,6 +227,15 @@ Post Processing and its effects):
   shifted the pipeline's sync points, and a race elsewhere lost the skeleton's `ActiveMesh` (the mirror found no mesh).
 - Not right yet: it draws as a thin dark strip, no text visible (doc/todo/bugs.md).
 
+# A camera's picture in the ui
+
+`spawn_render_view(world, parent, anchor, position, size, camera_position, camera_rotation, alpha)` puts what a camera of
+its own sees into the ui, and returns the picture and the camera. The camera is the picture's child and sized as it is.
+`spawn_render_frame` is the same for one entity, seen by no other camera.
+
+It draws the world again, so it only draws while its picture is seen: hidden, off the canvas or behind another window's tab
+it has `CameraIdle` (`render_view_idle_system`). Test: `render_view_idle`.
+
 # Render textures in 3D
 
 - A render frame (the mirror, a mug shot) is a camera drawing into a texture shown on an element; in 3D its element is

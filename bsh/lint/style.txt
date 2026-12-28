@@ -667,6 +667,7 @@ reach src/editor/sys/hierarchy.c 6
 reach src/editor/sys/inspector.c 8
 reach src/editor/sys/inspector_label.c 1
 reach src/editor/sys/max_system_time.c 3
+reach src/editor/viewers/sys/scene.c 1
 reach src/games/net/_.c 5
 reach src/geometry/lines/lines3/sys/cubes.c 2
 reach src/heights/sys/landfill.c 9

@@ -160,6 +160,7 @@ static void zox_tst_post_screen_setup(void) {
 #include "post_processing.c"
 #include "grading.c"
 #include "pixelation.c"
+#include "idle.c"
 
 void zox_tsts_render_textures(ecs* world) {
     zox_tst_add("eyelids", zox_tst_eyelids_ready, zox_tst_eyelids_check, 30);
@@ -171,4 +172,5 @@ void zox_tsts_render_textures(ecs* world) {
     zox_tsts_grading_views();
     zox_tsts_pixelation_views();
     zox_tsts_viewport_cameras();
+    zox_tsts_render_view_idle();
 }

@@ -39,6 +39,7 @@ match the raw zevices for it; "action" beside one that reads its action instead.
 | camera mode | F2 | R3 (not XR) | none | the game's action (zoxel's `camera_mode_zoxel_event`: first person and third, back and forth; other games have none) |
 | camera zoom | wheel (locked) | none | none | `orbit_zoom_system` (action; third person) |
 | free camera | F1; right button roams | none | none | `free_roam_toggle_system` (action), `free_camera_toggle_system` |
+| look and fly in an editor's viewer | right button held: the mouse, W A S D, Q E, the wheel for speed; the wheel alone | none | none | `view_hold_event`, `view_look_system`, `view_fly_system`, `view_lift_system`, `view_dolly_system`, `view_speed_system` (action, all; `MapViewer` on while the mouse is on one, `MapViewerHeld` while it's held) |
 | pause (and play on, paused) | escape, enter | start (XR: menu) | pause button | `player_pause_system` (action); `button_event_pause_game` |
 | game menus | R | Y | menus button | `player_pause_system` (action); `button_event_game_menus` |
 | ui navigate | arrows (off: `keyboard_navigation_mode`) | any stick, dpad | none | `element_navigation_system`, `navigation_slider_system` (stick x) |

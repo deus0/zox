@@ -68,6 +68,10 @@ What the audit found that needs a yes: [ui_audit.md](../plans/ui_audit.md) (2026
 - Revisit later: save other entities from the hierarchy's right click menu (graphs only for now). The saver
   (nodes/fun/save.c) is generic but skips components with hooks (arrays), so a character or chunk comes back partial
 - Editor docks: splitting a side between several windows
+- Scene view: a click on something in it selects it in the hierarchy and inspector
+- Scene view: the mouse back where the right button was pressed, let go it's in the window's middle (the lock warps it there)
+- An inspector row keeps the width of the label it spawned with (`spawn_editor_list_row`), its value can get shorter: the canvas's
+  `WindowToTop` is an entity for a frame, then 0, its text left in the middle of a wide row
 - Hierarchy rows indented instead of prefixed with "-"
 - Edit mode: no main menu, canvas lines showing the edges (blue)
 - Much higher text contrast: black and white

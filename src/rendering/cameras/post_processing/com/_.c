@@ -1,6 +1,7 @@
 // a camera's effects, its pass' uniforms (fun/pass.c), set on the camera3 prefab (pre/_.c)
 zoxc_float(CameraBlur);
 zoxc_float(CameraVignette);
+zoxc_float(CameraNoise);    // how much of the grain (setting "Noise") shows, all of it without one
 zoxc_float(CameraTint);     // under water: the view tinted deep blue, 0 to 1 (eased, src/terrains/voxel/sys/water_view.c)
 zoxc_float(CameraLids);     // the eyes closing, 0 open to 1 shut: lids from the top and bottom (render_texture frag, xr eye_render.c)
 // colour grading (fun/grading.c), after the bloom and before the tonemap; as drawn at 0, 1 or 0 stops
@@ -27,6 +28,7 @@ zox_tag(SettingPixelation);
 void zox_components_post_processing(ecs* world) {
     zoxd_float(CameraBlur);
     zoxd_float(CameraVignette);
+    zoxd_float(CameraNoise);
     zoxd_float(CameraTint);
     zoxd_float(CameraLids);
     zoxd_float(CameraGrading);

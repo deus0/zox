@@ -1,6 +1,6 @@
-// The Window items are in the same order as these debug shortcuts.
+// The Window items are in the same order as these debug shortcuts, 0 for one without.
 static const int32_t editor_window_keys[] = {
-    zox_key_y, zox_key_u, zox_key_n, zox_key_x, zox_key_z
+    zox_key_y, zox_key_u, zox_key_n, zox_key_x, zox_key_z, 0
 };
 
 static void editor_menu_toggle(ecs* world, ClickEventData event) {
@@ -11,6 +11,7 @@ static void editor_menu_toggle(ecs* world, ClickEventData event) {
         case zox_key_n: toggle_files(world, zox_key_n); break;
         case zox_key_x: toggle_profiler(world, zox_get_link(world, event.clicker, CanvasLink)); break;
         case zox_key_z: toggle_fps_viewer(world, zox_key_z); break;
+        case 0: toggle_scene(world); break;
     }
 }
 
@@ -73,7 +74,8 @@ static void editor_window_menu_refresh(ecs* world, entity menu) {
         !!get_canvas_inspector(world, canvas),
         !!zox_get_child_by_id(world, canvas, zox_id(FileWindowUI)),
         !!zox_get_child_by_id(world, canvas, zox_id(Profiler)),
-        zox_fps_display
+        zox_fps_display,
+        !!zox_get_child_by_id(world, canvas, zox_id(SceneUI))
     };
     for (uint i = 0; i < sizeof(checked) / sizeof(*checked); i++) {
         const entity item = item_list_item_at(world, menu, i);
@@ -121,7 +123,7 @@ static void spawn_editor_menubar(ecs* world, entity canvas) {
     const entity window = spawn_menubar_menu(world, bar, "Window");
     zox_add(window, EditorWindowMenu);
     zox_setv(window, ClickEvent, editor_window_menu_click);
-    const char* windows[] = { "Hierarchy", "Inspector", "Files", "Profiler", "FPS" };
+    const char* windows[] = { "Hierarchy", "Inspector", "Files", "Profiler", "FPS", "Scene" };
     for (uint i = 0; i < sizeof(windows) / sizeof(*windows); i++) {
         const entity item = spawn_menu_item(world, window, windows[i], (ClickEvent) { editor_menu_toggle });
         item_list_set_checked(world, item, 0);

@@ -29,7 +29,8 @@ static void editor_theme(ecs* world, entity e) {
         } else if (zox_has(e, WindowBody) || zox_has(e, Scrollview)) {
             editor_theme_element(world, e, editor_window_fill, editor_window_outline);
         } else {
-            editor_theme_element(world, e, editor_button_fill, editor_button_outline);
+            const byte on = zox_has(e, ActiveState) && zox_getv(e, ActiveState);
+            editor_theme_element(world, e, on ? editor_hover_fill : editor_button_fill, editor_button_outline);
         }
     }
     iter it = zox_children(world, e);

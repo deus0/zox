@@ -18,7 +18,7 @@ byte render_texture_post(ecs* world, entity render_texture, entity material) {
     }
     const gint noise = zox_gpu_get_material_property(material_id, "noise");
     if (noise >= 0) {
-        zox_gpu_float(noise, zox_noise_strength);
+        zox_gpu_float(noise, zox_noise_strength * (valid && zox_has(camera, CameraNoise) ? zox_getv(camera, CameraNoise) : 1));
     }
     return render_texture_outlines(world, render_texture, material_id);
 }

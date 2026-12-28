@@ -1,16 +1,15 @@
-// NOTE: Spawns a render texture + camera that targets an object
-entity spawn_render_frame(
+// a picture in the ui of what a camera of its own sees, and that camera: the picture's child (CameraLink), sized as it is
+//  - the camera draws while the picture's seen (render_view_idle_system)
+entity2 spawn_render_view(
     ecs *world,
     entity parent,
     float2 anchor,
     int2 position,
     int2 size,
-    entity target,
     float3 camera_position,
     float4 camera_rotation,
     float alpha)
 {
-    byte is_camera_filtering = 1;
     byte is_alpha = alpha != 1;
     color background = (color) {
         155,
@@ -66,16 +65,29 @@ entity spawn_render_frame(
     //  on the window: the mesh away from its camera, blank, the camera on the window, every 3D ui vanished)
     if (ui_is3D(world, parent)) {
         zox_add(camera, DisableParentTransform);
-        if (zox_valid(target)) {
-            zox_add(target, DisableParentTransform);
-        }
     }
-    // Set down tree?
-    if (is_camera_filtering) {
-        zox_add(camera, CameraFilter);
-        zox_set_link(world, target, CameraRenderer, camera);
+    return (entity2) { ui, camera };
+}
+
+// NOTE: Spawns a render texture + camera that targets an object
+entity spawn_render_frame(
+    ecs *world,
+    entity parent,
+    float2 anchor,
+    int2 position,
+    int2 size,
+    entity target,
+    float3 camera_position,
+    float4 camera_rotation,
+    float alpha)
+{
+    const entity2 view = spawn_render_view(world, parent, anchor, position, size, camera_position, camera_rotation, alpha);
+    if (ui_is3D(world, parent) && zox_valid(target)) {
+        zox_add(target, DisableParentTransform);
     }
-    return ui;
+    zox_add(view.y, CameraFilter);
+    zox_set_link(world, target, CameraRenderer, view.y);
+    return view.x;
 }
 
 // NOTE: Pass in position as [target] might of just spawned

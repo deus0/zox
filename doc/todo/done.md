@@ -7,6 +7,8 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 ## 2026-12-28
 - 2026-12-28 [controllers] the first person camera on a body with no head read eyes its bone does not have and crashed: it is left where it
   is till there are some (tst place_camera_head)
+- 2026-12-28 [editor] a scene window: the world through a camera of its own, flown with the right button held, with a grid on the
+  ground. It draws only while it's seen (tst scene_view render_view_idle, [how](../modules/editor.md#scene))
 - 2026-12-28 [docks] a window can be a tab over the view, beside the game's: dropped on the strip there or opened in the middle. The
   game's tab was named Scene (tst window_middle)
 - 2026-12-28 [docks] a window dropped on another's header is a tab of it, docked or floating: click to swap, drag the tab off to

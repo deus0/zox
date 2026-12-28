@@ -19,6 +19,27 @@ Drop a window on another's header and the two share its place, one seen at a tim
 
 How it's made: [uis.md, docks](uis.md#docks).
 
+## Scene
+
+**Window → Scene** opens the world seen by a camera of its own, as a tab beside the game's. The game's view and camera stay
+as they are, and the game keeps running. It's a window like the others: tear its tab off to float it, dock it on a side.
+
+| On the picture | Does |
+|---|---|
+| Hold the right button | look round with the mouse |
+| W A S D while held | fly ahead, back and sideways, the way it looks |
+| E, Q while held | up, down |
+| Wheel while held | faster, slower |
+| Wheel | ahead, back |
+
+- It starts behind the game's camera and looks the same way. The land there is what's loaded round the player.
+- The `g` in its header hides and shows the grid: a line a metre at height 0, a bolder one each ten, x red and z blue. Land
+  above height 0 covers it.
+- Its keys are the player's actions ([inputs.md](../engine/inputs.md)), so while it's held they move nothing in the game.
+- It costs a second drawing of the world, only while its window is seen ([uis.md](uis.md#a-cameras-picture-in-the-ui)).
+
+Code: `src/editor/viewers`. Test: `scene_view`.
+
 ## Visual tests
 
 In debug builds, press **J**, choose **Window → Tests**, or enter `/show-tests` in the terminal. The window groups the app's visual test entities into 2D UI, 3D UI, World, and Stress tabs. Use a button or enter a command such as `/test text` to run the same test. The app registers these tests before a realm loads.

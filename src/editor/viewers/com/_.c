@@ -1,0 +1,32 @@
+zox_tag(ViewerPicture);     // a picture of a camera's own, moved in by the mouse on it
+zox_tag(ViewerLink);        // a player -> the one its mouse is on, or holds
+zoxc_float(FlySpeed);       // a viewer's camera that flies: metres a second
+zox_tag(SceneUI);           // the scene window
+zox_tag(SceneCamera);       // its camera: the world's sky and fog are the game camera's
+zox_tag(SceneGridButton);
+// what the mouse and keys mean on a viewer (doc/engine/inputs.md)
+zox_tag(ActionViewHold);    // a button
+zox_tag(ActionViewLook);    // pixels
+zox_tag(ActionViewFly);     // sticks
+zox_tag(ActionViewLift);
+zox_tag(ActionViewDolly);   // notches
+zox_tag(ActionViewSpeed);
+zox_tag(MapViewer);           // the mouse is on one
+zox_tag(MapViewerHeld);       // and holds it
+
+static void zox_components_viewers(ecs* world) {
+    zoxd_tag(ViewerPicture);
+    zoxd_nf_link(ViewerLink);
+    zoxd_float(FlySpeed);
+    zoxd_tag(SceneUI);
+    zoxd_tag(SceneCamera);
+    zoxd_tag(SceneGridButton);
+    zoxd_tag(ActionViewHold);
+    zoxd_tag(ActionViewLook);
+    zoxd_tag(ActionViewFly);
+    zoxd_tag(ActionViewLift);
+    zoxd_tag(ActionViewDolly);
+    zoxd_tag(ActionViewSpeed);
+    zoxd_tag(MapViewer);
+    zoxd_tag(MapViewerHeld);
+}
