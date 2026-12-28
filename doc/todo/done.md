@@ -7,6 +7,8 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 ## 2026-12-28
 - 2026-12-28 [controllers] the first person camera on a body with no head read eyes its bone does not have and crashed: it is left where it
   is till there are some (tst place_camera_head)
+- 2026-12-28 [docks] a window can be a tab over the view, beside the game's: dropped on the strip there or opened in the middle. The
+  game's tab was named Scene (tst window_middle)
 - 2026-12-28 [docks] a window dropped on another's header is a tab of it, docked or floating: click to swap, drag the tab off to
   take it out, it was never made before (tst window_stack window_stack_closed, [how](../modules/editor.md#windows-as-tabs))
 - 2026-12-28 [ui] a window docked drew its rows over its header and off to a side: its list was fitted again after they were placed,

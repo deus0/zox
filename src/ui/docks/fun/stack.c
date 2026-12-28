@@ -3,7 +3,6 @@
 //    takes its tabs out of the others' strips with it (DockTabLink)
 //  - the others wait behind it (DockBehind): at the same place but moved off the canvas, whatever they do there is unseen
 //  - a window alone has no strip (dock_stacks_tidy)
-#define dock_behind_shift (1 << 14)     // pixels up
 
 // its stack's windows in their tabs' order, itself alone if it has none
 static entity_array_d* dock_stack_windows(ecs* world, entity window) {
@@ -85,8 +84,13 @@ void dock_stack_select(ecs* world, entity window) {
     }
 }
 
-// out of its stack, where it is; the ones left show another (dock_stacks_tidy)
-static void dock_stack_leave(ecs* world, entity window) {
+// off its tab, where it is; the ones left show another (dock_stacks_tidy, dock_tabs_layout)
+static void dock_tab_leave(ecs* world, entity window) {
+    if (zox_has(window, DockTab)) {
+        zox_delete(dock_tab_button(world, zox_get_parent(world, window), window));
+        zox_remove(window, DockTab);
+        zox_remove(window, DockBehind);
+    }
     if (zox_has(window, DockStacked)) {
         zox_delete(dock_tabs_strip(world, window));
         zox_remove(window, DockStacked);

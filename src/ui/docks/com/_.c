@@ -8,7 +8,7 @@ zox_tag(DockTab);           // what a tab shows
 zox_tag(DockTabButton);
 zox_tag(DockTabLink);       // a tab's button -> what it shows, gone with it
 zox_tag(DockStacked);       // a window docked as a tab of others, or they of it (fun/stack.c)
-zox_tag(DockBehind);        // one of those not seen, another's tab is picked
+zox_tag(DockBehind);        // one of those not seen, or of the windows over the view, another's tab is picked
 
 static void zox_components_docks(ecs* world) {
     zoxd_tag(Docked);

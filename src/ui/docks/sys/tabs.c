@@ -7,6 +7,14 @@ static void dock_layout(ecs* world, entity element, int2 position, int2 size) {
     }
 }
 
+// a docked window's header doesn't drag it
+static void dock_hold(ecs* world, entity element) {
+    const entity drag = zox_get_link(world, element, DockDragLink);
+    if (zox_valid(drag) && zox_has(drag, Dragable)) {
+        zox_remove(drag, Dragable);
+    }
+}
+
 static int dock_tab_characters(ecs* world, entity button) {
     return zox_get(zox_get_child_by_id(world, button, zox_id(TextData)), TextData)->length;
 }
@@ -51,17 +59,21 @@ static int dock_tabs_layout(ecs* world, entity canvas, int2 middle, int2 room) {
     const int height = int_min(dock_tabs_height, room.y);
     entity_array_d* contents = zox_children_collect(world, canvas, zox_id(DockTab));
     const entity last = contents->size ? contents->data[contents->size - 1] : 0;
+    const byte closed = last && !zox_valid(zox_get_link(world, strip, ActiveLink));     // the picked one: the last shows
     for (size_t i = 0; i < contents->size; i++) {
-        dock_layout(world, contents->data[i], (int2) { middle.x, middle.y - height / 2 }, (int2) { room.x, room.y - height });
-        zox_add(contents->data[i], LayoutSizeDirty);
+        const entity e = contents->data[i];
+        const byte behind = closed ? dock_is_window(world, e) && e != last : zox_has(e, DockBehind);
+        dock_layout(world, e, (int2) { middle.x, middle.y - height / 2 + behind * dock_behind_shift }, (int2) { room.x, room.y - height });
+        zox_add(e, LayoutSizeDirty);
+        dock_hold(world, e);
     }
     dispose_entity_array_d(contents);
     if (!last) {
         zox_delete(strip);
         return 0;
     }
-    if (!zox_valid(zox_get_link(world, strip, ActiveLink))) {
-        dock_tab_select(world, canvas, last);   // the picked one closed
+    if (closed) {
+        dock_tab_select(world, canvas, last);
     }
     dock_layout(world, strip, (int2) { middle.x, middle.y + room.y / 2 - height / 2 }, (int2) { room.x, height });
     zox_add(strip, LayoutSizeDirty);

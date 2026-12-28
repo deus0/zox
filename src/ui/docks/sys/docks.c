@@ -1,3 +1,11 @@
+// a window docked in the middle as it spawned: its tab's its header's name, there the frame after
+static void dock_middle_opened(ecs* world, entity window) {
+    const entity canvas = zox_valid(window) ? zox_get_parent(world, window) : 0;
+    if (canvas && zox_has(window, Docked) && !zox_has(window, DockTab)) {
+        dock_middle_join(world, canvas, window);
+    }
+}
+
 static void dock_added_event(iter* it) {
     zox_sys_world();
     for (int i = 0; i < it->count; i++) {
@@ -11,6 +19,9 @@ static void dock_added_event(iter* it) {
             }
             zox_remove(e, BoundToParent);
             zox_remove(e, LayoutConstraints);
+            if (float2_equals(zox_getv(e, Anchor), float2_half) && !zox_has(e, DockTab)) {
+                delay_event(world, &dock_middle_opened, e, 0);
+            }
             zox_add(e, Dirty);
             zox_add(canvas, Dirty);
         }
@@ -129,10 +140,7 @@ static void docks_layout_event(iter* it) {
                 continue;
             }
             dock_layout(world, element, positions[j], sizes[j]);
-            const entity drag = zox_get_link(world, element, DockDragLink);
-            if (zox_valid(drag) && zox_has(drag, Dragable)) {
-                zox_remove(drag, Dragable);
-            }
+            dock_hold(world, element);
             dock_resize_handle(world, element, anchors[j], sizes[j]);
         }
         const int2 room = { middle, below - bottom };
@@ -204,7 +212,7 @@ static void dock_drag_event(iter* it) {
         const byte on_canvas = get_canvas_viewport(world, canvas, &viewport) && is_in_canvas_viewport(&viewport, point);
         if (is_tab) {
             if (released) {
-                zox_add(zox_get_parent_by_id(world, e, zox_id(DockStacked)), Dirty);    // back in its row
+                zox_add(zox_get_parent(world, zox_get_parent(world, e)), Dirty);    // back in its row
             } else if (dragging && on_canvas) {
                 dock_tab_drag(world, canvas, &viewport, e, pointer);
             }
@@ -236,6 +244,8 @@ static void dock_drag_event(iter* it) {
         if (target) {
             if (dragging) {
                 dock_show_tab_preview(world, canvas, e, target);
+            } else if (target == canvas) {
+                dock_middle_join(world, canvas, element);
             } else {
                 dock_stack_join(world, target, element);
             }

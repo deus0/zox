@@ -417,16 +417,18 @@ The left and right docks run below the strip, with the bottom dock between them.
 The game view fills the remaining rectangle in single-player. Windows fit their own
 contents on `Dirty` after their dock size changes. Test: `window_docks`.
 
-Tabs (`docks/fun/tabs.c`) sit over that rectangle: a strip along its top, the scene's tab first, then one for each open
+Tabs (`docks/fun/tabs.c`) sit over that rectangle: a strip along its top, the game's tab first, then one for each open
 content. A content is any canvas child: `dock_tab_open(world, canvas, content, title)` places it, sizes it and picks its
-tab. Only the picked one shows, the scene's tab hides them all.
+tab. Only the picked one shows, the game's tab hides them all.
 
 - Its `Target` is what it edits: `dock_tab_find` it before opening another and `dock_tab_select` the one there.
 - Deleting it closes its tab, the x does just that. The last one open is picked next, with none left the strip goes.
 - It gets the core `Dirty` when it's resized or shown again: fit its insides and hide what it keeps hidden then.
 - It is above a game's hud and floating windows, under the menubar. Its children set their `Layer` over its own.
+- A window can be one too. Spawn it `Docked` with its `Anchor` in the middle, or drop its header on the strip. It keeps a
+  window's layer, so floating ones stay over it, and waits off the canvas like a stack's (`DockBehind`).
 
-Test: `window_tabs`.
+Tests: `window_tabs`, `window_middle`.
 
 Windows docked as tabs of one another are a stack (`docks/fun/stack.c`), the same strip with another owner:
 

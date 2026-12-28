@@ -1,15 +1,3 @@
-// window's tab in e's strip, dragged off it's out of the stack (dock_tab_drag)
-static void spawn_dock_stack_tab(ecs* world, entity e, entity strip, entity window) {
-    const entity title = zox_get_child_by_id(world, zox_get_link(world, window, DockDragLink), zox_id(TextData));
-    const TextData* text = title ? zox_get(title, TextData) : NULL;
-    char* name = text ? convert_zext_to_text(text->value, text->length) : NULL;
-    const entity button = spawn_dock_tab_button(world, strip, name ? name : "", window, window == e, zox_getv(e, Layer) + 1);
-    free(name);
-    zox_setv(button, DraggableState, 0);
-    zox_setv(button, DraggingDelta, int2_zero);
-    zox_add(button, Dragable);
-}
-
 // window, and what's stacked with it, docked as tabs of target: after its own, window's picked, where target is
 void dock_stack_join(ecs* world, entity target, entity window) {
     entity_array_d* windows = dock_stack_windows(world, target);
@@ -30,12 +18,26 @@ void dock_stack_join(ecs* world, entity target, entity window) {
             strip = spawn_dock_tabs(world, e, (float2) { 0.5f, 1 }, zox_getv(e, Layer) + 1);
         }
         for (size_t j = first; j < windows->size; j++) {
-            spawn_dock_stack_tab(world, e, strip, windows->data[j]);
+            spawn_dock_window_tab(world, strip, windows->data[j], windows->data[j] == e, zox_getv(e, Layer) + 1);
         }
         zox_add(e, DockStacked);
     }
     dock_stack_show(world, windows, window, target);
     zox_add(zox_get_parent(world, target), Dirty);      // last: its strip is there by then (dock_stack_tidy)
     dispose_entity_array_d(windows);
+    dispose_entity_array_d(joining);
+}
+
+// window, and what's stacked with it, docked in the middle: a tab each over the view, its own picked
+static void dock_middle_join(ecs* world, entity canvas, entity window) {
+    entity_array_d* joining = dock_stack_windows(world, window);
+    for (size_t i = 0; i < joining->size; i++) {
+        dock_tab_leave(world, joining->data[i]);
+        if (joining->data[i] != window) {
+            dock_tab_add(world, canvas, joining->data[i], NULL, 0);
+            zox_add(joining->data[i], DockBehind);
+        }
+    }
+    dock_tab_open(world, canvas, window, NULL);     // last, picked
     dispose_entity_array_d(joining);
 }

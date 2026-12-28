@@ -8,7 +8,7 @@ song and shows what sounds.
 ## Opening one
 
 The inspector's **open music** row, on a music or a note of one. Each song has its own tab, opening it again picks the
-tab it has. The x closes it, the **Scene** tab shows the game.
+tab it has. The x closes it, the **Game** tab shows the game.
 
 ## Its header
 

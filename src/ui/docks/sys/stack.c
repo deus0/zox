@@ -85,8 +85,13 @@ static byte dock_rect_has(ecs* world, entity canvas, entity window, int2 positio
     return abs(off.x) * 2 <= size.x && abs(off.y) * 2 <= size.y;
 }
 
-// the window whose header is at point (canvas pixels), 0 if there's none or another is over it; not the one dragged
+// the window whose header is at point (canvas pixels), 0 if there's none or another is over it; not the one dragged. The
+//  canvas for the strip over its view, or the header of a window under that
 static entity dock_header_at(ecs* world, entity canvas, entity dragged, int2 point) {
+    const entity strip = dock_tabs_strip(world, canvas);
+    if (strip && dock_rect_has(world, canvas, strip, zox_getv(strip, LayoutPosition), zox_getv(strip, LayoutSize), point)) {
+        return canvas;
+    }
     entity_array_d* windows = zox_children_collect(world, canvas, zox_id(LayoutPosition));
     entity top = 0;
     for (size_t i = 0; i < windows->size; i++) {
@@ -102,10 +107,15 @@ static entity dock_header_at(ecs* world, entity canvas, entity dragged, int2 poi
     if (top) {
         dock_header_zone(world, top, &position, &size);
     }
-    return top && dock_rect_has(world, canvas, top, position, size, point) ? top : 0;
+    return !top || !dock_rect_has(world, canvas, top, position, size, point) ? 0 : zox_has(top, DockTab) ? canvas : top;
 }
 
 static void dock_show_tab_preview(ecs* world, entity canvas, entity drag, entity target) {
+    if (target == canvas) {
+        const entity strip = dock_tabs_strip(world, canvas);
+        dock_preview_place(world, canvas, drag, float2_half, zox_getv(strip, LayoutPosition), zox_getv(strip, LayoutSize));
+        return;
+    }
     int2 position, size;
     dock_header_zone(world, target, &position, &size);
     dock_preview_place(world, canvas, drag, zox_getv(target, Anchor), position, size);
@@ -115,7 +125,7 @@ static void dock_show_tab_preview(ecs* world, entity canvas, entity drag, entity
 static void dock_tab_drag(ecs* world, entity canvas, const CanvasViewport* viewport, entity button, entity pointer) {
     const entity strip = zox_get_parent(world, button);
     const entity window = zox_get_link(world, button, DockTabLink);
-    if (!zox_valid(window) || !zox_has(window, DockStacked)) {
+    if (!zox_valid(window) || (!zox_has(window, DockStacked) && !zox_has(window, DockTab))) {
         return;     // off already
     }
     const int2 point = zox_getv(pointer, ZevicePointerPosition);
@@ -126,7 +136,7 @@ static void dock_tab_drag(ecs* world, entity canvas, const CanvasViewport* viewp
     const int2 canvas_size = zox_getv(canvas, LayoutSize);
     const int2 size = zox_has(window, Docked) ? dock_float_size(canvas_size) : zox_getv(window, LayoutSize);
     const int2 at = dock_canvas_point(world, canvas, viewport, point);
-    dock_stack_leave(world, window);
+    dock_tab_leave(world, window);
     zox_setv(window, LayoutSize, size);
     dock_float(world, window, float2_half, (int2) { at.x - canvas_size.x / 2,
         at.y - canvas_size.y / 2 - size.y / 2 + zox_getv(header, LayoutSize).y / 2 });

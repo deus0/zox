@@ -14,7 +14,8 @@ void window_element_clicked_event(iter* it) {
             continue;
         }
         entity window = zox_get_parent_by_id(world, e, zox_id(Window));
-        if (!zox_valid(window)) {
+        // one in the middle is under the floating ones, it fills it
+        if (!zox_valid(window) || zox_has(window, DockTab)) {
             continue;
         }
         zox_set(canvas, WindowToTop, { window });

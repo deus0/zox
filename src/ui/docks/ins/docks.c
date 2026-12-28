@@ -32,20 +32,15 @@ static void dock_undock_stack(ecs* world, entity element) {
     const int2 canvas_size = zox_valid(canvas) ? zox_getv(canvas, LayoutSize) : zox_getv(element, LayoutSize);
     const int2 size = dock_float_size(canvas_size);
     int2 position = int2_zero;
-    if (anchor.y == 0) {
-        position.y = -canvas_size.y / 4;
-    } else if (anchor.y == 1) {
-        position.y = canvas_size.y / 4;
-    } else {
-        position.x = anchor.x == 0 ? -canvas_size.x / 4 : canvas_size.x / 4;
-    }
+    position.x = (anchor.x - 0.5f) * canvas_size.x / 2;
+    position.y = (anchor.y - 0.5f) * canvas_size.y / 2;
     zox_setv(element, LayoutSize, size);
     dock_float(world, element, float2_half, position);
 }
 
 // it alone, out of its stack
 void dock_undock(ecs* world, entity element) {
-    dock_stack_leave(world, element);
+    dock_tab_leave(world, element);
     dock_undock_stack(world, element);
 }
 

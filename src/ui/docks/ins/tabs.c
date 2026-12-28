@@ -29,7 +29,7 @@ static entity spawn_dock_tabs(ecs* world, entity parent, float2 anchor, byte lay
     return strip;
 }
 
-// a tab's button; the scene's has no content and no x
+// a tab's button; the game's has no content and no x
 static entity spawn_dock_tab_button(ecs* world, entity strip, const char* title, entity content, byte picked, byte layer) {
     const entity role = zox_id(PanelCaption);
     const int2 size = { dock_tab_width(strlen(title), content != 0), dock_tabs_height - 4 };
@@ -61,19 +61,40 @@ static entity spawn_dock_tab_button(ecs* world, entity strip, const char* title,
     return button.x;
 }
 
-// content (a child of the canvas, selectable: no click goes through it) opened as a tab and picked
-void dock_tab_open(ecs* world, entity canvas, entity content, const char* title) {
+// a window's tab, dragged off it's out of there (dock_tab_drag)
+static void spawn_dock_window_tab(ecs* world, entity strip, entity window, byte picked, byte layer) {
+    const entity title = zox_get_child_by_id(world, zox_get_link(world, window, DockDragLink), zox_id(TextData));
+    const TextData* text = title ? zox_get(title, TextData) : NULL;
+    char* name = text ? convert_zext_to_text(text->value, text->length) : NULL;
+    const entity button = spawn_dock_tab_button(world, strip, name ? name : "", window, picked, layer);
+    free(name);
+    zox_setv(button, DraggableState, 0);
+    zox_setv(button, DraggingDelta, int2_zero);
+    zox_add(button, Dragable);
+}
+
+static void dock_tab_add(ecs* world, entity canvas, entity content, const char* title, byte picked) {
     entity strip = dock_tabs_strip(world, canvas);
     if (!strip) {
         strip = spawn_dock_tabs(world, canvas, float2_half, dock_tab_layer);
-        spawn_dock_tab_button(world, strip, "Scene", 0, 0, dock_tab_layer);
+        spawn_dock_tab_button(world, strip, "Game", 0, 0, dock_tab_layer);
     }
-    dock_tab_show(world, canvas, content);
     zox_add(content, DockTab);
+    zox_setv(content, Anchor, float2_half);
+    if (dock_is_window(world, content)) {
+        zox_add(content, Docked);
+        spawn_dock_window_tab(world, strip, content, picked, dock_tab_layer);
+        return;
+    }
     zox_add(content, Selectable);
     zox_setv(content, SelectState, 0);
-    zox_setv(content, Anchor, float2_half);
     zox_setv(content, Layer, dock_tab_layer);
-    spawn_dock_tab_button(world, strip, title, content, 1, dock_tab_layer);
-    zox_add(canvas, Dirty);
+    spawn_dock_tab_button(world, strip, title, content, picked, dock_tab_layer);
+}
+
+// content (a child of the canvas, selectable: no click goes through it) opened as a tab and picked; a window's named by its
+//  header, title unread
+void dock_tab_open(ecs* world, entity canvas, entity content, const char* title) {
+    dock_tab_add(world, canvas, content, title, 1);
+    dock_tab_show(world, canvas, content);
 }

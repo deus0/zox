@@ -51,7 +51,7 @@ static byte zox_tst_tabs_ready(ecs* world) {
             zox_tst_click(world, dbg_player, dock_tab_button(world, canvas, 0));
             break;
         case 3:
-            zox_tst_check(zox_has(first, Invisible) && zox_has(second, Invisible), "a tab shows over the scene's");
+            zox_tst_check(zox_has(first, Invisible) && zox_has(second, Invisible), "a tab shows over the game's");
             dock_tab_select(world, canvas, first);
             break;
         case 4:
