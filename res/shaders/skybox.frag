@@ -51,8 +51,8 @@ void main() {
     float night = 1.0 - smoothstep(0.15, 0.45, dot(sky_tint.xyz, vec3(0.333)));
     float star = step(0.9965, rand(floor(direction * 140.0) + 17.0));
     sky += vec3(0.8, 0.85, 1.0) * star * night * smoothstep(0.0, 0.15, height);
-    // grain, as bright as the sky
-    sky += (sky_noise(direction) * 0.2 - 0.1) * dot(sky_tint.xyz, vec3(0.333));
+    // grain, as bright as the sky, as strong as the game has it
+    sky += (sky_noise(direction) * 2.0 - 1.0) * face_view.w * dot(sky_tint.xyz, vec3(0.333));
     // the sun over it all, its colour (the realm's sunset low down)
     float bright = mix(SUN_BRIGHT_LOW, SUN_BRIGHT, smoothstep(0.0, 0.3, sun.y));
     sky = mix(sky, sun_color.xyz * bright, sun_square(direction, sun) * zox_sun_up());

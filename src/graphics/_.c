@@ -5,7 +5,7 @@
  *
  * */
 byte zox_render_lines = 0;
-byte zox_disable_post_processing = 0;
+byte zox_disable_post_processing = 1;       // a game turns it on for itself, 0 as it's imported
 #include "dat/gpu_counts.c"
 #include "dat/gpu_cache.c"
 #include "dat/render_backend.c"

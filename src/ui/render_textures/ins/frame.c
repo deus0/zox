@@ -35,6 +35,7 @@ entity spawn_render_frame(
         texture_size,
         single_screen_to_canvas);
     zox_set_unique_name(camera, "render_frame_camera");
+    add_prefab_render_camera(world, camera);    // its own, with post processing off the prefab has none
     zox_add(camera, RenderCamera);
     zox_setv(camera, Color, background);
     zox_setv(camera, CameraVignette, 0);

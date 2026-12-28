@@ -11,7 +11,7 @@ layout(std140) uniform RenderView {
     mediump vec4 camera_position;   // the camera's place (xyz)
     mediump vec4 frag_viewport; // gl_FragCoord back to the viewport: (frag - xy) / zw is 0 to 1 across it
     mediump mat4 clip_to_view;  // clip space back to a point's offset from the camera, world axes
-    mediump vec4 face_view;     // the face view (x on, y its grid's unit in metres, z sky grain phase): zox_face_view
+    mediump vec4 face_view;     // the face view (x on, y its grid's unit in metres, z the sky's grain's phase, w how strong it is): zox_face_view
     highp vec4 depth_from_w;    // a point's clip z from its clip x, y and w (zox_depth), 0 for its matrix's own
 };
 

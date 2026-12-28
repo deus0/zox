@@ -47,6 +47,7 @@ void zox_tst_render_texture(ecs *world, ClickEventData data) {
         tsize,
         single_screen_to_canvas);
     zox_set_unique_name(render_camera, "dbg_render_texture_camera");
+    add_prefab_render_camera(world, render_camera);
     zox_add(render_camera, RenderCamera);
     zox_setv(render_camera, Color, clear);
     zox_setv(render_camera, CameraBlur, 0);

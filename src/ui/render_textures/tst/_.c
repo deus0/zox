@@ -145,6 +145,15 @@ void zox_tst_eyelids_check(ecs* world) {
     }
 }
 
+// a screen drawn through post processing
+static void zox_tst_post_screen_setup(void) {
+    zox_disable_post_processing = 0;
+    void (*screen)(void) = zox_tst_ui_screen_setup_or(NULL);     // none in the full app
+    if (screen) {
+        screen();
+    }
+}
+
 #include "hdr.c"
 #include "lit.c"
 #include "cameras.c"
@@ -155,7 +164,7 @@ void zox_tst_eyelids_check(ecs* world) {
 void zox_tsts_render_textures(ecs* world) {
     zox_tst_add("eyelids", zox_tst_eyelids_ready, zox_tst_eyelids_check, 30);
     zox_tst_set_args("eyelids", "--window 64x64");
-    zox_tst_set_setup("eyelids", zox_tst_ui_screen_setup_or(NULL), 1);
+    zox_tst_set_setup("eyelids", zox_tst_post_screen_setup, 1);
     zox_tsts_render_textures_hdr(world);
     zox_tsts_lit_mesh(world);
     zox_tsts_post_processing(world);

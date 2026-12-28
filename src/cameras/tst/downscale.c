@@ -26,6 +26,8 @@ static void zox_tst_downscale_sizes(ecs* world, int2 window, const char* when) {
 void zox_tst_camera_downscale_check(ecs* world) {
     zox_tst_downscale_viewport_was = viewport_downscale;
     viewport_downscale = 4;
+    zox_disable_post_processing = 0;    // on, as its setting turns it on: a viewport camera draws to a texture
+    zox_add(prefab_camera_viewport, RenderCamera);
     const int2 window = { 1280, 720 };
     const entity app = zox_new();
     zox_add(app, App);

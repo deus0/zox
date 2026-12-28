@@ -17,7 +17,8 @@
 
 - one toggle, Post Processing (Video), its effects under it: Camera Outlines, Bloom, Tonemap, HDR and Vignette. Off,
   they're all off and hidden in the list (the rows under it move up); on, they show, each its own on or off
-- desktop: on, with outlines, the soft tonemap, bloom and the vignette on, HDR off
+- off till a game turns it on as it's imported, `zox_disable_post_processing = 0`; the player's setting is over it (2026-12-28)
+- zoxel on desktop: on, with outlines, the soft tonemap, bloom and the vignette on, HDR off
 
 ## VR
 
