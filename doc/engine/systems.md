@@ -90,8 +90,10 @@ speakers. `bash bsh/tst.sh lint_style` fails on a new one that does neither, in 
   these, the creating half hides the other.
 - Reading a parent is no reason for the main thread: flecs searches up a tree on every worker at once (tst `flecs_up_threads`)
 - It goes in `zoxp_update`. What it reads of another entity may be a frame old, and that's fine (2026-12-29)
+- A text or an array of another entity is read when its tag says it changed (`Update`), not at any time: as it's written it can be half written, the frame
+  after it's whole (tst `flecs_tag_reads`)
 - A later phase only where two systems write the same value of an entity not their own row, as a push and what adds to it: a write lost
-  isn't late, it's gone ([thread safety](thread_safety.md))
+  isn't late, it's gone ([thread safety](thread_safety.md), tst `flecs_shared_adds`: one add in seven lost)
 
 - **Deferred** systems queue structural changes for the next merge. Field writes through output pointers
   happen in place. Adjacent phases may share one worker group.

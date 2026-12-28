@@ -302,26 +302,35 @@ static int word_length(const char* c) {
     return length;
 }
 
+// where a system registered at c runs and what for, -1 for no system there
+typedef enum { system_worker, system_creates, system_draws, system_idle, system_kinds } SystemKind;
+
+static int system_kind(const char* text, const char* c, const char** name, int* length) {
+    static const char* const calls[] = { "zox_system(", "zox_system_ctx(", "zox_system_1(", "zox_system_ctx_1(", "zox_system_immediate(" };
+    if (strncmp(c, "zox_system", 10) || (c != text && is_word(c[-1]))) return -1;
+    for (size_t i = 0; i < sizeof(calls) / sizeof(calls[0]); i++) {
+        if (strncmp(c, calls[i], strlen(calls[i]))) continue;
+        *name = c + strlen(calls[i]);
+        while (isspace((unsigned char) **name)) (*name)++;
+        *length = word_length(*name);
+        if (i < 2) return system_worker;
+        const char* phase = *name + *length;
+        while (*phase && !is_word(*phase)) phase++;
+        const char* end = phase;
+        for (int depth = 1; *end && depth; end++) depth += (*end == '(') - (*end == ')');
+        const int does = is_main_thread_function(*name, *length);
+        if (is_drawing_phase(phase, word_length(phase)) || has_word(phase, end, "cascade") || does == call_draws) return system_draws;
+        return does || !next_function(0, *name, *length) ? system_creates : system_idle;
+    }
+    return -1;
+}
+
 static void check_mainthreads(File* file, const char* text) {
-    static const char* const calls[] = { "zox_system_1(", "zox_system_ctx_1(", "zox_system_immediate(" };
-    int line = 1;
+    int line = 1, length;
+    const char* name;
     for (const char* c = text; *c; c++) {
         line += *c == '\n';
-        if (strncmp(c, "zox_system_", 11) || (c != text && is_word(c[-1]))) continue;
-        for (size_t i = 0; i < sizeof(calls) / sizeof(calls[0]); i++) {
-            if (strncmp(c, calls[i], strlen(calls[i]))) continue;
-            const char* name = c + strlen(calls[i]);
-            while (isspace((unsigned char) *name)) name++;
-            const int length = word_length(name);
-            const char* phase = name + length;
-            while (*phase && !is_word(*phase)) phase++;
-            const char* end = phase;
-            for (int depth = 1; *end && depth; end++) depth += (*end == '(') - (*end == ')');
-            if (!is_drawing_phase(phase, word_length(phase)) && !has_word(phase, end, "cascade") &&
-                next_function(0, name, length) && !is_main_thread_function(name, length)) {
-                problem(file, check_mainthread, line, name, length);
-            }
-        }
+        if (system_kind(text, c, &name, &length) == system_idle) problem(file, check_mainthread, line, name, length);
     }
 }
 
@@ -399,10 +408,14 @@ int main(int argc, char** argv) {
         return 2;
     }
     for (int i = 0; i < files_count; i++) {       // kept: the functions point into them
-        char* text = strstr(files[i], "/tst/") ? NULL : read_text(files[i]);
-        if (text) {
-            blank(text, 1);
-            read_functions(text);
+        // the core's macros are known by name (is_main_thread_call), a module's are followed
+        const int is_core = !strncmp(files[i], "src/_/", 6) || !strchr(files[i] + 4, '/');
+        for (int macros = 0; macros < 2 - is_core && !strstr(files[i], "/tst/"); macros++) {
+            char* text = read_text(files[i]);
+            if (!text) continue;
+            blank(text, !macros);
+            if (macros) read_macros(text);
+            else read_functions(text);
         }
     }
     mark_main_thread_functions();
@@ -442,9 +455,24 @@ int main(int argc, char** argv) {
         }
     }
     if (out) fclose(out);
+    int kinds[system_kinds] = { 0 };
+    for (int i = 0; i < files_count; i++) {
+        char* text = !strncmp(files[i], "src/", 4) && !strstr(files[i], "/tst/") && !strstr(files[i], "/dbg/") ? read_text(files[i]) : NULL;
+        if (!text) continue;
+        blank(text, 1);
+        int length;
+        const char* name;
+        for (const char* c = text; *c; c++) {
+            const int kind = system_kind(text, c, &name, &length);
+            if (kind >= 0) kinds[kind]++;
+        }
+        free(text);
+    }
     for (int i = 0; i < files_count; i++) free(files[i]);
     free(files);
     if (under) printf("[%d] files have fewer than their baseline: bash bsh/lint/style.sh --save\n", under);
+    printf("[tst] [lint_style] systems: [%d] on the workers, on the main thread [%d] create, [%d] draw, place or play sounds, [%d] do neither\n",
+        kinds[system_worker], kinds[system_creates], kinds[system_draws], kinds[system_idle]);
     printf("[tst] [lint_style] %s [%d] raw ecs names, [%d] globals, [%d] shader faults, [%d] values set by getm, [%d] timed waits, [%d] reaches past a row, [%d] idle on the main thread, [%d] files over their baseline\n",
         over ? "FAILED" : "PASSED", totals[check_ecs], totals[check_globals], totals[check_shaders], totals[check_setm], totals[check_waits], totals[check_reach], totals[check_mainthread], over);
     return over != 0;

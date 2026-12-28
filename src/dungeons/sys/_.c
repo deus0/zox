@@ -42,9 +42,9 @@ void zox_systems_dungeons(ecs* world) {
     zox_on_add(chunk_dungeons_generate_event, [out] core.GenerateCounter, [none] voxel_terrains.TerrainChunk,
         [none] !saves.Loaded, [none] core.Generating);
     zox_filter(dungeons, [in] dungeons.DungeonBoundsMin, [in] dungeons.DungeonBoundsMax, [none] dungeons.Dungeon);
-    zox_system_ctx_1(
+    zox_system_ctx(
         in_dungeon_system,
-        zoxp_spawn,
+        zoxp_update,
         dungeons,
         [in] transforms3.Position3D,
         [none] players.PlayerCharacter

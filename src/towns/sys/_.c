@@ -89,9 +89,9 @@ void zox_systems_towns(ecs* world) {
         [in] towns.PortalRegion,
         [none] towns.PortalHouse
     );
-    zox_system_1(
+    zox_system(
         in_town_system,
-        zoxp_spawn,
+        zoxp_update,
         [in] transforms3.Position3D,
         [none] players.PlayerCharacter
     );

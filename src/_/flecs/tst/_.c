@@ -18,6 +18,8 @@
 #include "relied_on.c"
 #include "event_costs.c"
 #include "up_threads.c"
+#include "shared_adds.c"
+#include "tag_reads.c"
 
 #include "pipeline_syncs.c"
 
@@ -70,4 +72,6 @@ void zox_tsts_flecs(ecs* world) {
     zox_tst_set_setup("flecs_wildcard_remove", NULL, 1);
     zox_tst_add_relied_on();
     zox_tsts_up_threads(world);
+    zox_tsts_shared_adds(world);
+    zox_tsts_tag_reads(world);
 }

@@ -1,13 +1,15 @@
 // What each function in the source calls, followed down to what only the main thread does (style.c's mainthread rule)
-//  - read by name: a call through a pointer isn't followed, two functions of one name (opengl's, vulkan's) count as one
+//  - read by name: a call through a pointer isn't followed, two functions of one name (opengl's, vulkan's) count as one, a macro is a function
 
 typedef struct {
     char* name;
     const char* body;
     const char* end;
-    int main_thread;    // it, or something it calls, creates an entity or talks to the gpu, the window or the speakers
+    int main_thread;    // it, or something it calls, creates an entity (call_creates) or talks to the gpu, the window or the speakers (call_draws)
     int next;           // the next in its bucket, 1 the first function
 } Function;
+
+enum { call_creates = 1, call_draws = 2 };
 
 #define function_buckets 65536
 static Function* functions;
@@ -48,22 +50,23 @@ static int is_main_thread_call(const char* name, int length) {
     while (*after == ' ') after++;
     if (*after != '(') return 0;
     for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); i++) {
-        if ((int) strlen(names[i]) == length && !strncmp(name, names[i], length)) return 1;
+        if ((int) strlen(names[i]) == length && !strncmp(name, names[i], length)) return call_creates;
     }
     for (size_t i = 0; i < sizeof(starts) / sizeof(starts[0]); i++) {
-        if (!strncmp(name, starts[i], strlen(starts[i]))) return 1;
+        if (!strncmp(name, starts[i], strlen(starts[i]))) return i ? call_draws : call_creates;    // spawn_ first
     }
     for (size_t i = 0; i < sizeof(apis) / sizeof(apis[0]); i++) {
-        if (length > 2 && !strncmp(name, apis[i], 2) && isupper((unsigned char) name[2])) return 1;
+        if (length > 2 && !strncmp(name, apis[i], 2) && isupper((unsigned char) name[2])) return call_draws;
     }
     return 0;
 }
 
 static int is_main_thread_function(const char* name, int length) {
+    int calls = 0;
     for (int i = next_function(0, name, length); i; i = next_function(i, name, length)) {
-        if (functions[i - 1].main_thread) return 1;
+        calls |= functions[i - 1].main_thread;
     }
-    return 0;
+    return calls;
 }
 
 // a file's functions: each starts at column 0 and ends at a } at column 0 (#if branches leave the braces between uneven)
@@ -97,18 +100,34 @@ static void read_functions(const char* text) {
     }
 }
 
+// a file's macros that take arguments, each a function whose body is the rest of its lines (a \ goes on to the next)
+static void read_macros(const char* text) {
+    static const char define[] = "#define ";
+    for (const char* c = strstr(text, define); c; c = strstr(c, define)) {
+        const char* name = c + sizeof(define) - 1;
+        const char* end = name;
+        while (is_word(*end)) end++;
+        const int length = (int) (end - name);
+        const char* body = end;
+        while (*end && !(*end == '\n' && end[-1] != '\\')) end++;
+        if (*body == '(' && length) add_function(name, length, body, end);
+        c = end;
+    }
+}
+
 // marks what calls the main thread's, then what calls those, till no more are marked
 static void mark_main_thread_functions(void) {
     for (int marked = 1; marked;) {
         marked = 0;
         for (int i = 0; i < functions_count; i++) {
             Function* function = &functions[i];
-            for (const char* c = function->body; c < function->end && !function->main_thread; c++) {
+            for (const char* c = function->body; c < function->end; c++) {
                 if (!is_word(*c)) continue;
                 int length = 1;
                 while (is_word(c[length])) length++;
-                function->main_thread = is_main_thread_call(c, length) || is_main_thread_function(c, length);
-                marked |= function->main_thread;
+                const int calls = function->main_thread | is_main_thread_call(c, length) | is_main_thread_function(c, length);
+                marked |= calls != function->main_thread;
+                function->main_thread = calls;
                 c += length - 1;
             }
         }

@@ -6,6 +6,10 @@ docs said flecs can't search up a tree on several threads. It can: the line came
 pounce because one line of it hurts who it lands on, so its squash and leap went with it. When their waits showed up in a
 test they were all moved to where the main thread already was, which made the number right and left the cause.
 - Workers are the default. "It isn't safe" needs a test that fails, in the same words ([systems](../engine/systems.md))
+- It was said again the same day of a text changed on one worker and read on another. The first test of it passed, and passed with the text broken on
+  purpose too: the two never met. Made to meet, a text read as it is written is half written one time in 300, and one read by its tag the frame
+  after never is (tst `flecs_tag_reads`). So a test that passes is broken on purpose before anything is said from it, and a tag between two systems is
+  what makes the workers safe
 - A system too many on the main thread is first asked why it's there at all, before where it would cost less
 - What moves, what finds who's hit and what the hit does are three parts, and only what creates needs the main thread
   ([a skill's](../modules/skills.md#its-three-parts))

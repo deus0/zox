@@ -221,16 +221,7 @@ systems that run graphs (`model_nodes`, `node_graphs`), not each block's or mode
 (a pot plant) is data from tested nodes: look at it with the block viewer (Looking at blocks and models), don't pin
 its shape in a test.
 
-## Kinds of tests
-
-| Kind | It | Made by | Run by |
-|---|---|---|---|
-| test | checks one thing, small, on its own | `zox_tst_add` | every suite, CI: `bash bsh/tst.sh all` |
-| game test | plays the game as a player would, checks a flow through it | `zox_tst_set_game` | `bash bsh/game_tests/run.sh` |
-| manual test | checks, but long or broad: run by hand while working on what it covers | `zox_tst_set_manual` | `bash bsh/tst.sh <name>`, in no suite |
-| stress test | checks under a big load | `zox_tst_set_stress` | `bash bsh/tst.sh stress` |
-| perf test | measures, its numbers kept | `zox_tst_set_perf` | `bash bsh/tests/perf.sh` |
-| tool | checks nothing, makes a picture or a recording to look at | `zox_tst_set_tool` | `bash bsh/tool.sh <name>`, in no suite |
+Which type a test is, and how each is made and run: [types of tests](../howto/tests.md#types-of-tests).
 
 ## Manual tests
 
@@ -268,6 +259,9 @@ broad for every run: it goes through many cases to find where something breaks. 
 | `skeleton_run_stop` | a bare skeleton's run slowed to a walk, then to a stop | its head eases back from the run's lean, a first person view on it | `bash bsh/tst.sh skeleton_run_stop` |
 | `locomotion` | five bare skeletons (a person, short, long, crouched, four legs) walked, run, stopped and turned through a course, at 60, 30, 15 and 12 frames a second | the foot stood on does not slide, planted ones stay on the ground, steps take turns, it leans with its speed and stands upright | `bash bsh/tst.sh locomotion` |
 | `feet_planted` | one bare skeleton standing, its spine leant, shifted slowly sideways, the same without `PlantFeet` | planted feet stay, step one at a time and settle under it; not planted they slide | `bash bsh/tst.sh feet_planted` |
+| `flecs_tag_reads` | 4096 blocks of numbers changed in place every fourth frame by some workers, read by others | read by its tag none is half written, how many are as they're written logged | `bash bsh/tst.sh flecs_tag_reads` |
+| `array_threads` | the same with 512 arrays resized each time, so their memory moves | the same | `bash bsh/tst.sh array_threads` |
+| `flecs_shared_adds` | 4096 entities on every worker adding to one value of another entity, and to their own | none of their own lost, how many of the shared logged (one in seven) | `bash bsh/tst.sh flecs_shared_adds` |
 | `turn_about` | a vector turned about an axis, the angle back, a number wrapped | `float3_turn_about`, `float3_angle_about` and `float_wrap` agree | `bash bsh/tst.sh turn_about` |
 | `locomotion_shoved` | the same shoved, thrown up, limp, near to far and back, a foot on a step, one with no legs | the feet let go and held as they should, back on the ground under it after | `bash bsh/tst.sh locomotion_shoved` |
 | `maths_obb_touching` | turned boxes apart, touching and overlapping | the points they touch at, the way out and how far | `bash bsh/tst.sh maths_obb_touching --module maths` |
@@ -376,13 +370,9 @@ headline number (`[tst] [perf] <test> <what> [<value>] <unit>`, lower is better)
 prints each number against its last, `--save` adds that as a section for the commit to doc/stats/perf.md (newest first,
 committed with the change it measures, so git keeps the history; >10% flagged). `bash bsh/tests/perf.sh perf_wfc` runs one.
 
-Stress tests: `zox_tst_set_stress(name)` marks one (`[tst] stress: <name>`). A stress test puts a big load on (many
-chunks, block voxes, edits) and checks correctness under it: nothing lost, no dangling links, a frame budget kept (no
-frame past a cap); it logs its numbers as a perf test does. Out of `tst.sh all`, `bsh/tests/perf.sh` and CI:
-`bash bsh/tst.sh stress` runs them all, each alone at far 10 (a size passed wins). A perf test measures a fixed workload
-for before and after; a stress test checks a big one holds. `vode_edits_stress` (perf_vode_edits' rounds over six
-chunks, 4608 block voxes a round) and `vox_instances_stress` (1000 to 16000 instances) are stress tests;
-`perf_vode_edits` stays the perf benchmark (768 block voxes, the same code).
+Stress tests check a load far past a game's holds ([perf and stress](../howto/tests.md#perf-and-stress)): `vode_edits_stress` (six chunks, 4608 block
+voxes a round) and `vox_instances_stress` (1000 to 16000 instances). `bash bsh/tst.sh stress` runs them with no report, each alone at far 10
+(a size passed wins).
 
 Perf runs: compare on the same land and machine state. `zox_tst_seed=666` gives new games a fixed seed (random land
 swung perf_fly 319 to 851 frames), `--stress --far 8` the far distance played with, `--gpu` the real gpu (stop Moss first,

@@ -17,7 +17,7 @@
 void zox_systems_pals(ecs* world) {
     // main thread: a stage each, they spawn effects and move who's caught
     zox_system_1(item_zoxball_system, zoxp_spawn, [in] timers.Activate, [in] items.Quantity, [none] pals.ItemZoxball);
-    zox_system_1(pal_icon_system, zoxp_spawn, [in] textures.TextureData, [none] pals.PalIcon);
+    zox_system(pal_icon_system, zoxp_update, [in] textures.TextureData, [none] pals.PalIcon);
     zox_system_1(pal_slot_once_system, zoxp_spawn, [none] slots.DataDirty, [none] slots.Slot);
     zox_system_1(pal_use_system, zoxp_spawn, [in] core.TriggerActionA, [in] actions.ActiveAction);
     zox_system_1(zoxball_settle_system, zoxp_spawn,
@@ -27,7 +27,7 @@ void zox_systems_pals(ecs* world) {
     zox_system_1(zoxball_beam_system, zoxp_spawn,
         [in] timing.ClockDelta, [out] pals.ZoxballTime, [out] pals.ZoxballBeats, [out] pals.ZoxballOpen,
         [out] transforms3.Position3D, [none] pals.ZoxballBeaming);
-    zox_system_1(zoxball_hand_empty_system, zoxp_spawn, [out] pals.ZoxballHandEmpty);
+    zox_system(zoxball_hand_empty_system, zoxp_update, [out] pals.ZoxballHandEmpty);
     zox_system_1(zoxball_in_hand_system, zoxp_spawn,
         [in] timing.ClockDelta, [out] pals.ZoxballTime, [out] transforms3.Position3D, [none] pals.ZoxballInHand);
     zox_system_1(zoxball_flight_system, zoxp_spawn,

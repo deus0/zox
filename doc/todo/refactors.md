@@ -18,11 +18,14 @@ Code to restructure, cleanup and optimizations. New features are in [next.md](ne
 
 ## Systems idle on the main thread
 
-- 62 systems of the engine run on the main thread and neither create nor draw (2026-12-29, `bash bsh/lint/style.sh --list mainthread src`), the
+- 48 systems of the engine run on the main thread and neither create nor draw (2026-12-29, `bash bsh/lint/style.sh --list mainthread src`), the
   most in ui, turrets, pals, huds and controllers. Each goes to `zoxp_update` on the workers, a few at a time
   (2026-12-29, [rules](../engine/systems.md)); some may have a reason the lint can't see, a call through a pointer or the frame's clock
 - A shot's flight and what it hits (`projectile_hit_system`) and a swing's mark (`melee_hit`) find and hurt in one go: finding on the workers,
   the hurt by `on_skill_hit` as the pounce and the tentacle ([parts](../modules/skills.md#its-three-parts)). `aura_dot_system` too, its debuffs
+- **Systems that spawn and also work things out** (2026-12-29, about 190 on the main thread, read one by one): the work goes to `zoxp_update` on
+  the workers and adds a tag, and what spawns answers it: an observer for most, the two tags of a change and a system for many at once
+  ([how](../engine/architecture.md#systems-dont-depend-on-phases))
 
 ## Priority
 

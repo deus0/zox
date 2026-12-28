@@ -15,9 +15,9 @@ void zox_systems_combat(ecs* world) {
         [in] core.DiedTime,
         [none] core.Dead,
     );
-    zox_system_1(
+    zox_system(
         in_battle_system,
-        zoxp_spawn,
+        zoxp_update,
         [out] combat.BattleTime
     );
 }

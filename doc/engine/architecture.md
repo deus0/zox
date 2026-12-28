@@ -109,6 +109,23 @@ to flecs, which orders by it.
   right without knowing of them
 - That comes before a merge spared, and before a little speed
 
+### Systems don't depend on phases
+
+A system is right wherever it runs in the frame (2026-12-29). As far as we can, none needs another to have run just before it, or a phase
+picked to fit between two others.
+
+- **Default to `zoxp_update` on the workers.** What it reads may be a frame old, and it's written so that's fine
+- **A tag between them, not an order.** One system says what happened and doesn't know who listens, so either side can move, be split or be
+  switched off alone. The answer is one of two ([which one](#which-kind-of-event-measured)):
+  - **one tag and an observer**, for most: the observer runs on the main thread when the tag lands, spawns, and the tag is done
+  - **two tags and a system** (`T##Dirty`, then `T##Update`), for many at once or heavy work the workers should share
+- **Split what must be on the main thread from the rest.** The work decides on a worker and tags, an observer or a short system spawns from the tag
+- **A phase is for what truly has an order**: spawning, gpu uploads, transforms from parent to child, cameras, drawing, and two systems adding to
+  the same value of another entity, where a write would be lost and not only late. Say which one it is beside the system
+
+Asked of each new system: if it ran in another phase, would it be wrong, or only a frame late? Late is fine. If it's wrong, look for the tag that
+is missing before looking for a phase. [How tags last a frame](states.md#timing), [the phases](systems.md).
+
 ### A system's order, its worker and its merge are three things
 
 Flecs runs a system on every worker at once, each on its share of the entities it matches. So one system being after another

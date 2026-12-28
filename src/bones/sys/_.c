@@ -84,11 +84,10 @@ void zox_systems_bones(ecs *world) {
         [none] !core.PreInitialize,
         [none] !core.Initialize,
     );
-    // a swing passing its marks sets SwingMark (main thread: observers react, spawning sounds and particles); in the
-    //  spawn phase with the other main thread ones (in update its sync point split the threaded ones, tst bone_rebuild)
-    zox_system_1(
+    // a swing passing its marks sets SwingMark: observers react to it at the merge, with sounds and particles
+    zox_system(
         swing_mark_system,
-        zoxp_spawn,
+        zoxp_update,
         [in] SwingStart,
         [in] SwingSpeed,
         [in] SwingKind,

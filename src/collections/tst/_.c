@@ -145,11 +145,13 @@ void zox_tst_hashmaps_check(ecs* world) {
 #include "moves.c"
 #include "hashmap_components.c"
 #include "dynamic_arrays.c"
+#include "array_threads.c"
 
 void zox_tsts_collections(ecs* world) {
     zox_components_tst_arrayd(world);
     zox_components_tst_moves(world);
     zox_components_tst_hashmaps(world);
+    zox_tsts_array_threads(world);
     zox_tst_add("hashmap_components", zox_tst_hashmaps_ready, zox_tst_hashmap_components_check, 30);
     zox_tst_add("hashmaps", zox_tst_hashmaps_ready, zox_tst_hashmaps_check, 30);
     zox_tst_add("dynamic_arrays", zox_tst_hashmaps_ready, zox_tst_dynamic_arrays_check, 30);
