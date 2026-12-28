@@ -1,4 +1,5 @@
-// spawning: many things spawned over time, each deleted by itself after a while. Nothing keeps a list of them
+// spawning: many things spawned over time one by one, each deleted by itself after a while. Nothing keeps a list of them.
+//  For many at once, batch_spawning
 //  bash bsh/build.sh spawning --logs --run
 
 zoxc_int(Spawned);      // on the spawner: how many sparks it has made

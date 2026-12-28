@@ -18,7 +18,8 @@ subject at a time, and those to play are in games. One is named by its last fold
 | [links](basics/links/_.c) | one entity points at another, and is told when the other is deleted |
 | [states](basics/states/_.c) | what a thing is doing as a tag, a system for the tag and one for its lack |
 | [timing](basics/timing/_.c) | a timer that ticks every second, and a fuse that deletes its entity after a few |
-| [spawning](basics/spawning/_.c) | many entities spawned over time, each deleting itself after a while |
+| [spawning](basics/spawning/_.c) | many entities spawned over time one by one, each deleting itself after a while |
+| [batch_spawning](basics/batch_spawning/_.c) | hundreds of entities made in one go, all the spawners' together |
 | [array](basics/array/_.c) | a component of your own that holds a list, a path of points walked over and over |
 | **rendering** | |
 | [cube](rendering/cube/_.c) | the player's camera, the sun and a lit mesh that turns |
@@ -26,7 +27,7 @@ subject at a time, and those to play are in games. One is named by its last fold
 | [camera](rendering/camera/_.c) | the player's camera circling a cube, placed and turned to face it each frame |
 | [many](rendering/many/_.c) | one mesh drawn many times, each copy an entity with a place and a link to the mesh |
 | [lines](rendering/lines/_.c) | lines from point to point, some for ever and some that fade, drawn by a sweeping hand |
-| [particles](rendering/particles/_.c) | cubes thrown up by a fountain, pulled down by their own gravity and fading |
+| [particles](rendering/particles/_.c) | rings of cubes thrown up by a fountain, a batch each, pulled down by their own gravity and fading |
 | **ui** | |
 | [button](ui/button/_.c) | a window with a label, and a button that changes it |
 | [controls](ui/controls/_.c) | a toggle and a slider in a window, each writing its value to a label |

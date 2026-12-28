@@ -77,8 +77,6 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
         edited as it runs (add, link, cut, a weight, a reward, a frame at a time). The same as text in the terminal, to debug one with no
         window (in work, the text first)
 2. [ ] [neurals] brains moving npcs: a proposal first (doc/plans/neurals.md), its design agreed before any of it is built
-3. [ ] [particles] a system's particles spawned as one batch after its iterator, emitters and streams alike, with a sample of batch and of
-      single spawns and the pattern in the spawning doc (in work)
 4. [ ] [saves] src/saves/settings has folders and no module of its own: made one or folded into saves
 5. [ ] [tests] zoxel's speed runs and picture tools, 10 and 13 of them, moved out of the game: the runs to the modules they measure, run with
       zoxel, the tools to dbg/ folders behind a launch argument. Then the rules its removed tests asked and no engine test does, each
