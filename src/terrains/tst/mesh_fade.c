@@ -6,6 +6,7 @@
 //      whole, half faded in, hidden, half faded out (Disabled, MeshFadeOut: a lod swap's old mesh), then faded out in
 //      time: half in drops about half its pixels (the hidden frame's there) and keeps the rest, a dither not a blend;
 //      half out still draws, on the pixels half in dropped (the two cross fade, no holes); faded out it's gone
+//  - leaving, its MeshFade only goes up, a step a frame, and ends whole (1)
 //  - run: bash bsh/tst.sh mesh_fade (--vulkan)
 #define zox_tst_mfade_images_count 5
 int zox_tst_mfade_stage = 0;
@@ -19,6 +20,10 @@ double zox_tst_mfade_collected = -1;   // the frame's time it was collected in
 entity zox_tst_mfade_chunk = 0;
 int zox_tst_mfade_settled = 0;
 float zox_tst_mfade_first = -1;     // its fade when first drawn
+int zox_tst_mfade_steps = 0;       // frames its fade out went up
+int zox_tst_mfade_back = 0;        // frames it went back
+float zox_tst_mfade_last = 0.5f;
+float zox_tst_mfade_ended = -1;     // its fade when it stopped fading out
 byte* zox_tst_mfade_images[zox_tst_mfade_images_count];    // whole, half in, hidden, half out, faded out
 int2 zox_tst_mfade_size;
 
@@ -146,11 +151,19 @@ byte zox_tst_mesh_fade_ready(ecs* world) {
             zox_tst_waiting = "the half faded out frame";
             if (zox_tst_mfade_capture(3)) {
                 mesh_fade_time = 0.4f;
+                zox_tst_mfade_last = 0.5f;
             }
             return 0;
         case 7:
             zox_tst_waiting = "the faded out frame";
-            if (!zox_has(e, MeshFadeOut)) {
+            // leaving it goes steadily to gone: its fade only up from half, a step a frame, whole at the end
+            if (zox_has(e, MeshFadeOut)) {
+                const float fade = zox_getv(e, MeshFade);
+                zox_tst_mfade_back += fade < zox_tst_mfade_last;
+                zox_tst_mfade_steps += fade > zox_tst_mfade_last;
+                zox_tst_mfade_last = fade;
+            } else {
+                zox_tst_mfade_ended = zox_getv(e, MeshFade);
                 zox_tst_mfade_capture(4);
             }
             return 0;
@@ -197,6 +210,9 @@ void zox_tst_mesh_fade_check(ecs* world) {
             "half faded in dropped [%.2f] and kept [%.2f] of its pixels, not about half each", d, k);
         zox_tst_check(c > 0.9f, "half faded out drew only [%.2f] of the pixels half in dropped", c);
         zox_tst_check(g > 0.9f, "faded out, only [%.2f] of its pixels are gone", g);
+        zox_tst_check(zox_tst_mfade_back == 0, "its fade went back [%i] times leaving", zox_tst_mfade_back);
+        zox_tst_check(zox_tst_mfade_steps >= 5, "its fade went up only [%i] frames leaving, not steadily", zox_tst_mfade_steps);
+        zox_tst_check(zox_tst_mfade_ended == 1, "its fade ended leaving at [%.2f], not whole", zox_tst_mfade_ended);
     }
     for (int i = 0; i < zox_tst_mfade_images_count; i++) {
         free(zox_tst_mfade_images[i]);
