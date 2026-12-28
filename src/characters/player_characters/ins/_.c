@@ -27,7 +27,8 @@ void attach_character3_player(
         rotation,
         name);
     zox_name("character3_player");
-    movement_lock(world, e, movement_lock_chunk | movement_lock_bounds);
+    // its bounds come from the body its parts make: a kind that makes none has its own already
+    movement_lock(world, e, movement_lock_chunk | (zox_getv(prefab, GenerateCharacter) ? movement_lock_bounds : 0));
     // Player
     zox_link(world, e, PlayerLink, player);
     // camera
