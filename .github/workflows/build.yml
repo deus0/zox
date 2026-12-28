@@ -131,8 +131,13 @@ jobs:
 
   # every sample (sam/) builds and starts with no errors: one job, the engine is compiled once for all of them
   samples:
+    name: samples ${{ matrix.part }}/3
     needs: check
     if: needs.check.outputs.changed == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
     runs-on: ubuntu-latest
     container: buildpack-deps:noble-scm
     timeout-minutes: 30
@@ -146,11 +151,11 @@ jobs:
         with:
           sdl: linux_x64
       - name: samples
-        run: bash bsh/tests/samples.sh
+        run: bash bsh/tests/samples.sh ${{ matrix.part }}/3
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: tst-logs-samples
+          name: tst-logs-samples-${{ matrix.part }}
           path: |
             tst/**/*_failed_*.log
             tst/build.log
