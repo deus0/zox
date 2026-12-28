@@ -51,7 +51,7 @@ static void turret_kick_up(ecs* world, entity turret) {
     }
 }
 
-// A shot's recoil, the frame it's fired (shoot_system, earlier in it)
+// A shot's recoil, the frame it's fired (shoot_system, on the main thread before it)
 void turret_recoil_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();

@@ -772,13 +772,13 @@ reach src/settings/eve/arg.c 7
 reach src/skills/auras/sys/collide.c 2
 reach src/skills/auras/sys/dots_remove.c 4
 reach src/skills/auras/sys/remove.c 3
+reach src/skills/eve/skill_hit.c 1
 reach src/skills/portals/sys/ball.c 1
 reach src/skills/portals/sys/cast.c 1
 reach src/skills/sys/dots.c 1
-reach src/skills/sys/pounce.c 3
 reach src/skills/sys/projectile_hit.c 4
 reach src/skills/sys/shoot.c 3
-reach src/skills/sys/tentacle.c 11
+reach src/skills/sys/tentacle.c 9
 reach src/skills/ui/sys/overlay.c 15
 reach src/sky/eve/_.c 3
 reach src/sky/sky3/sys/drift.c 1
@@ -933,7 +933,6 @@ mainthread src/terrains/voxel/sys/_.c 1
 mainthread src/towns/sys/_.c 1
 mainthread src/transforms/motion/_.c 1
 mainthread src/transforms/transforms2/sys/_.c 1
-mainthread src/turrets/sys/_.c 5
 mainthread src/ui/canvas3/sys/_.c 1
 mainthread src/ui/navigation/sys/_.c 3
 mainthread src/ui/sys/_.c 1

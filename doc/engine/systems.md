@@ -88,8 +88,10 @@ speakers. `bash bsh/tst.sh lint_style` fails on a new one that does neither, in 
 
 - One that does both is two systems: what moves or counts on the workers, what it creates on the main thread. The lint doesn't see
   these, the creating half hides the other.
-- Moving one to the workers takes reading it first: what it writes on an entity not its own row can meet another worker's write, an `up`
-  term isn't safe there, and it goes in a phase of the workers, not in `zoxp_spawn`, where it'd add merges ([thread safety](thread_safety.md)).
+- Reading a parent is no reason for the main thread: flecs searches up a tree on every worker at once (tst `flecs_up_threads`)
+- It goes in `zoxp_update`. What it reads of another entity may be a frame old, and that's fine (2026-12-29)
+- A later phase only where two systems write the same value of an entity not their own row, as a push and what adds to it: a write lost
+  isn't late, it's gone ([thread safety](thread_safety.md))
 
 - **Deferred** systems queue structural changes for the next merge. Field writes through output pointers
   happen in place. Adjacent phases may share one worker group.
@@ -110,8 +112,8 @@ zox_system_1(root_place3_system, zoxp_hierarchy,
     [out] transforms3.Position3D, ...
 ```
 
-- On one thread (`zox_system_1`). Workers each take a share of every depth and don't wait for the one before, and flecs' search
-  up a tree isn't safe on more than one.
+- On one thread (`zox_system_1`). Workers each take a share of every depth and don't wait for the one before, so a child could be placed
+  before its parent. That's for a tree placed by depth alone; reading what a parent has settled (`up`) is fine on the workers.
 - `up` finds the nearest that has the component, past a parent without it. `zox_sys_in_up(T)` gives it and whose it is.
 - No `up` term for what's rarely there, optional or not (`!Tag(up)`): it searches to every root to find none. Two of them took
   0.57 ms a frame in a town, the rest of the query 0.17 for its 1000 things. Ask the parent the query gives instead.

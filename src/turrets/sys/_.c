@@ -37,11 +37,10 @@ void zox_systems_turrets(ecs* world) {
         [out] ai.TargetPosition,
         [none] turrets.Turret
     );
-    // main thread, terms up a tree (doc/engine/systems.md): with the frame's other main thread ones, in the middle of the threaded each
-    //  is two waits for every worker (tst pipeline_syncs)
-    zox_system_1(
+    // its pull is added to a recoil's (Alpha3D), which another worker writes in the update: after a merge from it
+    zox_system(
         turret_aim_system,
-        zoxp_spawn,
+        zoxp_contacts,
         [in] ai.TargetPosition(up ChildOf),
         [in] transforms3.Rotation3D(up ChildOf),
         [in] transforms3.Position3D,
@@ -65,9 +64,9 @@ void zox_systems_turrets(ecs* world) {
         [out] transforms3.LocalRotation3D,
         [none] turrets.TurretPart
     );
-    zox_system_1(
+    zox_system(
         turret_look_system,
-        zoxp_spawn,
+        zoxp_update,
         [in] rendering.Brightness(up ChildOf),
         [in] rendering.BlockBrightness(up ChildOf),
         [in] rendering.MeshFade(up ChildOf),
@@ -78,9 +77,9 @@ void zox_systems_turrets(ecs* world) {
         [in] rendering.RenderDepth,
         [none] turrets.TurretHead
     );
-    zox_system_1(
+    zox_system(
         turret_fire_system,
-        zoxp_spawn,
+        zoxp_update,
         [in] core.Target(up ChildOf),
         [in] ai.TargetPosition(up ChildOf),
         [in] timers.Activate,
@@ -92,16 +91,16 @@ void zox_systems_turrets(ecs* world) {
         [none] skills.Skill,
         [none] turrets.Turret(up ChildOf)
     );
-    zox_system_1(
+    zox_system(
         turret_recoil_system,
-        zoxp_spawn,
+        zoxp_update,
         [in] timers.Activate,
         [none] skills.Shoot,
         [none] turrets.Turret(up ChildOf)
     );
-    zox_system_1(
+    zox_system(
         turret_soul_system,
-        zoxp_spawn,
+        zoxp_update,
         [in] stats.StatValue,
         [in] stats.ExperienceValue,
         [none] stats.StatSoul,

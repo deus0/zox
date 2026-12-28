@@ -1,5 +1,5 @@
 // A turret's xp or level changed (its soul's DataDirty): kept in its block, its damage and health its level's
-//  - after the frame's kills and levels (stats, spawn phase): an event heard the first of the two alone
+//  - after the frame's kills and levels (stats, on the main thread before it): an event heard the first of the two alone
 static void turret_soul_changed(ecs* world, entity turret, float level, float experience) {
     const entity block = zox_get_link(world, turret, BlockLink);
     turret_data data = turret_data_of(world, turret);

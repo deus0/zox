@@ -61,7 +61,7 @@ physics barrier. A child whose world position comes from hierarchy needs a later
 - Ordering two systems or phases alone does not synchronize workers. Check the writer for **every** read
   through a link, parent or secondary query. Flecs cannot infer those accesses from the main query.
 - Reserve `zox_system_1` for work requiring the main thread, typically [spawning](spawning.md) or graphics
-  calls. A tag that triggers a later spawn can be added by a worker. Check `bash bsh/tst.sh pipeline_syncs`
+  calls. Reading a parent, a link or a stat isn't. One line of it that spawns is a system or an observer of its own. A tag that triggers a later spawn can be added by a worker. Check `bash bsh/tst.sh pipeline_syncs`
   for the actual merge and the cost of a new boundary.
 
 [Chunk culling](../../src/streaming/sys/_.c) reads the cameras through another query: where they are and their lens, settled

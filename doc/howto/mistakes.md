@@ -1,5 +1,15 @@
 # Mistakes to avoid
 
+## The main thread blamed on flecs, 2026-12-29
+Five of the turrets' systems and the pounce were on the main thread. The turrets' because they read their base, a parent, and a line in the
+docs said flecs can't search up a tree on several threads. It can: the line came from an old crash and was never tried again. The
+pounce because one line of it hurts who it lands on, so its squash and leap went with it. When their waits showed up in a
+test they were all moved to where the main thread already was, which made the number right and left the cause.
+- Workers are the default. "It isn't safe" needs a test that fails, in the same words ([systems](../engine/systems.md))
+- A system too many on the main thread is first asked why it's there at all, before where it would cost less
+- What moves, what finds who's hit and what the hit does are three parts, and only what creates needs the main thread
+  ([a skill's](../modules/skills.md#its-three-parts))
+
 ## A layout that asked for itself, 2026-12-28
 A tab closed picks the next one as its canvas is laid out, on `Dirty`, and picking put `Dirty` on the canvas again. It ended if the pick
 was linked before the next layout ran, and what decided that was the order of the observers: a test added in another module turned it

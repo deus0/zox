@@ -50,8 +50,9 @@ xp. Its parts, skill and soul are made again from that as its block vox spawns.
 | `turret_aim_system` | contacts | a torque on each hinge (`Alpha3D`) by its `TurretMotor`, added to any other |
 | `turret_turn_system` | physics | the hinges turned by their torque, stopped at their `JointLimits` |
 | `turret_fire_system` | update | each of its skills used (`ActivateBegin`), once ready and a shot along its barrel would pass within 0.15 metres of its target |
-| `turret_recoil_system` | contacts | the frame a shot leaves, the head is kicked up (`Alpha3D`) |
+| `turret_recoil_system` | update | the frame a shot leaves, the head is kicked up (`Alpha3D`) |
 
+- All of them run on the workers. What only the main thread does, a shot spawned, a level's sound and sparks, is in skills and stats
 - `turret_on_spawned` makes the parts (`vode_set_turret`) as the block vox spawns (`BlockSpawned`). They're its children and go with it
 - `Omega3D` is never set from outside: to move a head, add to its `Alpha3D`
 - The spin systems and the bones' leave the hinges alone: they are `Jointed`, and no skeleton's
