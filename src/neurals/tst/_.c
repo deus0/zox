@@ -68,6 +68,8 @@ static void neural_avoidance_check(ecs* world) {
 #include "population.c"
 #include "setup.c"
 #include "activation.c"
+#include "oracle.c"
+#include "frames.c"
 
 static byte neural_ready(ecs* world) {
     (void) world;
@@ -129,6 +131,12 @@ static void zox_tsts_neurals(void) {
     zox_tst_set_perf("neural_benchmark_population");
     zox_tst_add("neural_benchmark_population_nonlinear", neural_ready, neural_population_nonlinear_check, 180);
     zox_tst_set_perf("neural_benchmark_population_nonlinear");
+    zox_tst_add("neural_oracle", neural_ready, neural_oracle_check, 30);
+    zox_tst_set_manual("neural_oracle");
+    zox_tst_add("neural_frames", neural_frames_ready, neural_frames_check, 120);
+    zox_tst_set_fixture("neural_frames", neural_frames_fixture);
+    zox_tst_set_perf("neural_frames");
+    zox_tst_set_manual("neural_frames");
     zox_tst_set_perf("neural_benchmark_hybrid");
     zox_tst_set_perf("neural_benchmark_individual");
 }
