@@ -1,5 +1,5 @@
 // The editor windows' header icons, drawn here as pixels (white on clear, like the fold arrows)
-enum { editor_icon_hierarchy, editor_icon_inspector, editor_icon_files, editor_icon_nodegraph, editor_icon_scene, editor_icon_texture, editor_icon_model, editor_icons_count };
+enum { editor_icon_hierarchy, editor_icon_inspector, editor_icon_files, editor_icon_nodegraph, editor_icon_scene, editor_icon_texture, editor_icon_model, editor_icon_sound, editor_icons_count };
 static entity editor_icons[editor_icons_count];
 
 // is pixel x, y (from the bottom left, of a 15 square) lit in the icon
@@ -44,6 +44,11 @@ static byte editor_icon_pixel(int icon, int x, int y) {
         const byte back = (top == 1 && x >= 5 && x <= 13) || (x == 13 && top >= 1 && top <= 9);
         const byte edges = x + top == 6 || (x + top == 14 && x >= 9) || (x + top == 22 && x >= 9 && x <= 13);
         return front || back || (edges && x <= 13);
+    }
+    if (icon == editor_icon_sound) {
+        // a speaker: its box, its cone, two waves off it
+        const byte speaker = (x >= 1 && x <= 3 && abs(top - 7) <= 2) || (x >= 4 && x <= 7 && abs(top - 7) <= x - 1);
+        return speaker || (x == 9 && abs(top - 7) <= 2) || (x == 11 && abs(top - 7) <= 4) || (x == 13 && abs(top - 7) <= 6);
     }
     // a folder: its tab, then its body
     const byte tab = top >= 2 && top <= 3 && x >= 1 && x <= 6;

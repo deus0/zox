@@ -33,12 +33,8 @@ entity spawn_window_scene(ecs* world, entity canvas) {
     zox_add(view.y, SceneCamera);
     zox_setv(view.y, FlySpeed, scene_start_speed);
     spawn_ground_grid(world, view.y, (ground_grid) { editor_grid_line, editor_axis_x, editor_axis_z });
-    const entity button = spawn_button(world, prefab_clickable, e3.y, "g", int2_zero, (int2) { 20, 20 },
-        (float2) { 1, 0.5f }, zox_alignment_centre, 12, byte2_single(0), editor_hover_fill, editor_button_outline,
-        editor_color_font, editor_color_fonto).x;
-    zox_add(button, HeaderButton);
+    const entity button = spawn_viewer_button(world, e3.y, "g", editor_hover_fill, (ClickEvent) { scene_grid_toggle });
     zox_add(button, SceneGridButton);
     zox_setv(button, ActiveState, 1);
-    zox_setv(button, ClickEvent, scene_grid_toggle);
     return e3.x;
 }

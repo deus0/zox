@@ -56,7 +56,10 @@ game's, a window as the others: tear it off, stack it, dock it.
 - It's the mesh itself, not a copy: it changes as the mesh does. A model shows its most detailed mesh.
 - It's fully lit at any hour, without a sun. A mesh needs vertex colours, so one with only a texture has no row.
 
-Code: `src/editor/viewers`, each kind a line of the list in `eve/open.c`. Tests: `texture_view`, `model_view`.
+**open sound**: its wave, its length in the title. The header's buttons play it, pause it and stop it, a line on the wave shows
+where it is. It plays a copy, the sound itself isn't triggered.
+
+Code: `src/editor/viewers`, each kind a line of the list in `eve/open.c`. Tests: `texture_view`, `model_view`, `sound_view`.
 
 ## Visual tests
 

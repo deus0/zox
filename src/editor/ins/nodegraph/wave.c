@@ -32,15 +32,21 @@ static void nodegraph_draw_wave(color* pixels, int2 size, const float* samples, 
     }
 }
 
+// its loudest, 1 at least: past full it's scaled to fit
+static float nodegraph_wave_peak(const SoundData* sound) {
+    float peak = 1;
+    for (uint j = 0; j < sound->length; j++) {
+        peak = fmaxf(peak, fabsf(sound->value[j]));
+    }
+    return peak;
+}
+
 // the whole of it, its shape close up below
 static TextureData nodegraph_wave_pixels(const SoundData* sound, int2 size) {
     TextureData data = { 0 };
     initialize_TextureData(&data, size.x * size.y);
     memset(data.value, 0, data.length * sizeof(color));
-    float peak = 1;     // past full: scaled to fit
-    for (uint j = 0; j < sound->length; j++) {
-        peak = fmaxf(peak, fabsf(sound->value[j]));
-    }
+    const float peak = nodegraph_wave_peak(sound);
     const int close = int_min(sound->length, (int) (nodegraph_wave_close * sound_sample_rate));
     const int below = size.y - nodegraph_wave_whole;
     nodegraph_draw_wave(data.value + below * size.x, (int2) { size.x, nodegraph_wave_whole }, sound->value, sound->length,
@@ -66,6 +72,14 @@ static TextureData nodegraph_play_pixels(int side, byte symbol) {
     return data;
 }
 
+// a play symbol drawn again as another
+static void nodegraph_symbol_set(ecs* world, entity e, byte symbol) {
+    TextureData pixels = nodegraph_play_pixels(zox_getv(e, LayoutSize).x, symbol);
+    zox_set_ptr(e, TextureData, pixels);
+    dispose_TextureData(&pixels);
+    zox_add(e, TextureDirty);
+}
+
 // the room under a node's rows its step takes
 static int nodegraph_preview_room(ecs* world, entity graph, byte selected) {
     return zox_has(graph, SoundGraph) ? nodegraph_wave_size.y : nodegraph_view_icon * (1 + selected);
@@ -84,10 +98,7 @@ static void nodegraph_play_show(ecs* world, entity button, byte pointed) {
     }
     const byte playing = nodegraph_playing(world, zox_get_parent_by_id(world, button, zox_id(NodegraphUI)),
         zox_get_link(world, button, NodegraphSoundLink));
-    TextureData pixels = nodegraph_play_pixels(nodegraph_play_size, playing);
-    zox_set_ptr(symbol, TextureData, pixels);
-    dispose_TextureData(&pixels);
-    zox_add(symbol, TextureDirty);
+    nodegraph_symbol_set(world, symbol, playing);
     set_icon_overlay_visible(world, symbol, pointed || playing);
 }
 
@@ -139,6 +150,24 @@ static void nodegraph_sound_set(ecs* world, entity window, entity sound) {
     zox_set_link(world, window, NodegraphSoundLink, sound);
 }
 
+// window plays a copy of data, source what it's of; 0 with no room for one
+static entity nodegraph_sound_start(ecs* world, entity window, entity source, const SoundData* data) {
+    SoundData copy = { data->length, soundpool_alloc(data->length) };   // all of it: spawn_sound_filepath cuts it at 3 seconds
+    if (!copy.value) {
+        return 0;
+    }
+    memcpy(copy.value, data->value, data->length * sizeof(float));
+    const entity sound = zox_ins(world, prefab_sound);
+    zox_set_ptr(sound, SoundData, copy);
+    zox_setv(sound, SoundLength, data->length / (float) sound_sample_rate);
+    zox_setv(sound, SoundVolume, nodegraph_sound_volume);
+    zox_set_parent_non_fragment(world, sound, window);
+    zox_link(world, sound, NodegraphSoundLink, source);
+    nodegraph_sound_set(world, window, sound);
+    zox_add(sound, Dirty);
+    return sound;
+}
+
 static void nodegraph_sound_play(ecs* world, entity window, entity node) {
     const entity snapshot = find_node_snapshot(world, zox_get_link(world, window, NodegraphPreviewLink), node);
     const SoundData* data = snapshot ? zox_get(snapshot, SoundData) : NULL;
@@ -146,14 +175,7 @@ static void nodegraph_sound_play(ecs* world, entity window, entity node) {
         nodegraph_sound_set(world, window, 0);
         return;
     }
-    const entity sound = spawn_sound_filepath(world, prefab_sound, data->value, data->length,
-        data->length / (float) sound_sample_rate);
-    zox_setv(sound, SoundVolume, nodegraph_sound_volume);
-    zox_set_parent_non_fragment(world, sound, window);
-    zox_link(world, sound, NodegraphSoundLink, node);
-    nodegraph_sound_set(world, window, sound);
-    zox_add(sound, Dirty);
-    delay_event2(world, &nodegraph_sound_wait, window, sound, 0.1);
+    delay_event2(world, &nodegraph_sound_wait, window, nodegraph_sound_start(world, window, node, data), 0.1);
 }
 
 // a new preview: what was playing is its old one's

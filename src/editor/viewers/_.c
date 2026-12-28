@@ -1,6 +1,6 @@
 // Viewers: windows of the editor's that show one thing through a camera of their own (doc/modules/editor.md)
 //  - the scene: the world, flown through
-//  - a texture, a model or a mesh, opened from the inspector (eve/open.c)
+//  - a texture, a model, a mesh or a sound, opened from the inspector (eve/open.c)
 #include "com/_.c"
 #include "fun/_.c"
 #include "ins/_.c"

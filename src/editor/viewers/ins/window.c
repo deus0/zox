@@ -6,6 +6,15 @@ static entity3 spawn_viewer_window(ecs* world, entity canvas, const char* title,
     return e3;
 }
 
+// a button in a viewer's header
+static entity spawn_viewer_button(ecs* world, entity header, const char* label, color fill, ClickEvent on_click) {
+    const entity e = spawn_button(world, prefab_clickable, header, label, int2_zero, int2_single(20), (float2) { 1, 0.5f },
+        zox_alignment_centre, 12, byte2_single(0), fill, editor_button_outline, editor_color_font, editor_color_fonto).x;
+    zox_add(e, HeaderButton);
+    zox_setv(e, ClickEvent, on_click.value);
+    return e;
+}
+
 // what a camera of its own sees, filling a viewer's body: the picture and the camera, turned by its Euler
 static entity2 spawn_viewer_picture(ecs* world, entity body, int2 size, float3 position, float3 euler) {
     const entity2 view = spawn_render_view(world, body, float2_half, int2_zero, size, position, quaternion_from_euler(euler), 1);

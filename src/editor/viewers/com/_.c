@@ -13,6 +13,10 @@ zox_tag(TextureUI);         // a texture viewer's window
 zox_tag(ModelUI);           // a model viewer's
 zox_tag(ModelView);         // its model, till it's fitted to the view
 zox_tag(TextureView);       // the pan view its picture is in
+zox_tag(SoundUI);           // a sound player's window
+zox_tag(SoundWave);         // its wave
+zox_tag(SoundLine);         // where it is
+zox_tag(SoundSymbol);       // on its play button, its ActiveState 1 while it plays
 // what the mouse and keys mean on a viewer (doc/engine/inputs.md)
 zox_tag(ActionViewHold);    // a button
 zox_tag(ActionViewLook);    // pixels
@@ -35,6 +39,10 @@ static void zox_components_viewers(ecs* world) {
     zoxd_tag(TextureView);
     zoxd_tag(ModelUI);
     zoxd_tag(ModelView);
+    zoxd_tag(SoundUI);
+    zoxd_tag(SoundWave);
+    zoxd_tag(SoundLine);
+    zoxd_tag(SoundSymbol);
     zoxd_tag(ActionViewHold);
     zoxd_tag(ActionViewLook);
     zoxd_tag(ActionViewFly);

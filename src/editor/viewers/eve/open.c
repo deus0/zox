@@ -1,5 +1,5 @@
 // Opening a viewer of an entity: a row each at the top of the inspector for what it has to show
-#define viewer_kinds_count 3
+#define viewer_kinds_count 4
 
 typedef struct {
     const char* label;
@@ -14,6 +14,7 @@ static viewer_kind viewer_kind_at(byte i) {
         { "open texture", zox_id(TextureData), zox_id(TextureUI), texture_view_shows, spawn_window_texture },
         { "open model", zox_id(Model), zox_id(ModelUI), model_view_shows_model, spawn_window_model },
         { "open mesh", zox_id(MeshVertices), zox_id(ModelUI), model_view_shows_mesh, spawn_window_model },
+        { "open sound", zox_id(SoundData), zox_id(SoundUI), sound_view_shows, spawn_window_sound },
     };
     return kinds[i];
 }

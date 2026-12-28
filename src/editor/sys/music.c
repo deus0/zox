@@ -201,12 +201,8 @@ static void music_editor_header_update(ecs* world, entity tab, entity music, mus
     const byte playing = music_editor_playing(world, music);
     if (view->playing != playing) {
         view->playing = playing;
-        const entity symbol = zox_get_child_by_id(world, button, zox_id(NodegraphPlaySymbol));
-        TextureData pixels = nodegraph_play_pixels(zox_getv(symbol, LayoutSize).x,
+        nodegraph_symbol_set(world, zox_get_child_by_id(world, button, zox_id(NodegraphPlaySymbol)),
             playing ? play_symbol_pause : play_symbol_play);
-        zox_set_ptr(symbol, TextureData, pixels);
-        dispose_TextureData(&pixels);
-        zox_add(symbol, TextureDirty);
     }
     char text[32];
     snprintf(text, sizeof(text), "%i:%02i / %i:%02i", (int) time / 60, (int) time % 60, (int) end / 60, (int) end % 60);

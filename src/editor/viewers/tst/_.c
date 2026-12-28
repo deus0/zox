@@ -57,6 +57,7 @@ static entity zox_tst_viewer_row(ecs* world, entity canvas, entity component) {
 #include "scene.c"
 #include "texture.c"
 #include "model.c"
+#include "sound.c"
 
 static void zox_tst_add_viewer(const char* name, byte (*ready)(ecs* world)) {
     zox_tst_add(name, ready, zox_tst_ui_fixture_check, 30);
@@ -70,4 +71,5 @@ static void zox_tsts_viewers(void) {
     zox_tst_add_viewer("scene_view", zox_tst_scene_view_ready);
     zox_tst_add_viewer("texture_view", zox_tst_texture_view_ready);
     zox_tst_add_viewer("model_view", zox_tst_model_view_ready);
+    zox_tst_add_viewer("sound_view", zox_tst_sound_view_ready);
 }
