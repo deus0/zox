@@ -16,8 +16,7 @@ void zox_systems_sky(ecs* world) {
         camera_sky_system,
         zoxp_update,
         [out] cameras.SkyTint,
-        [out] cameras.SunDirection,
-        [out] cameras.SunColor,
-        [none] cameras.Camera
+        [out] ?cameras.SunDirection,
+        [out] ?cameras.SunColor
     );
 }

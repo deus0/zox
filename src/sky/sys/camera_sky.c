@@ -1,5 +1,6 @@
-// a camera's sky light from its realm's suns, for its view (rendering's RenderView)
-//  - the realm linked directly, or through its streamer's terrain for existing game cameras
+// a camera's sky light from its realm's suns, for its view (rendering's RenderView); anyone else's too with a SkyTint,
+//  how dark it is to them (senses/fun/sense.c)
+//  - the realm linked directly, or through its streamer's terrain for existing game cameras, or the terrain it's on
 //  - the suns' light summed, at least the night's; the direction is the brightest's
 //  - a camera without a realm (menus, viewports) keeps its own: full daylight from above
 
@@ -13,11 +14,10 @@ void camera_sky_system(iter* it) {
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_o(SkyTint, tint);
-        zox_sys_o(SunDirection, direction);
-        zox_sys_o(SunColor, sun_color);
         entity realm = zox_get_link(world, e, RealmLink);
         if (!zox_valid(realm)) {
-            const entity terrain = zox_get_link(world, e, StreamLink);
+            const entity streamed = zox_get_link(world, e, StreamLink);
+            const entity terrain = zox_valid(streamed) ? streamed : zox_get_link(world, e, TerrainLink);
             realm = zox_valid(terrain) ? zox_get_link(world, terrain, RealmLink) : 0;
         }
         if (!zox_valid(realm) || !zox_has(realm, ClockTime)) {
@@ -40,8 +40,10 @@ void camera_sky_system(iter* it) {
                 const float strength = sun_light.x + sun_light.y + sun_light.z;
                 if (strength > brightest) {
                     brightest = strength;
-                    direction->value = towards;
-                    sun_color->value = color;
+                    if (SunDirection_ && SunColor_) {
+                        SunDirection_[i].value = towards;
+                        SunColor_[i].value = color;
+                    }
                 }
             }
         }

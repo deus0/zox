@@ -91,7 +91,7 @@ void zox_tsts_day_night(ecs* world) {
     zox_tst_add("day_night", zox_tst_day_night_ready, zox_tst_day_night_check, 60);
 }
 
-static entity sky_test_multiple_suns_camera;
+static entity sky_test_multiple_suns_camera, sky_test_multiple_suns_someone;
 
 static byte sky_test_multiple_suns_ready(ecs* world) {
     if (sky_test_multiple_suns_camera) {
@@ -110,12 +110,20 @@ static byte sky_test_multiple_suns_ready(ecs* world) {
     zox_setv(camera, SunColor, float3_one);
     zox_link(world, camera, RealmLink, realm);
     sky_test_multiple_suns_camera = camera;
+    // someone on the realm's terrain, no camera: the same sky
+    const entity terrain = zox_new();
+    zox_link(world, terrain, RealmLink, realm);
+    sky_test_multiple_suns_someone = zox_new();
+    zox_setv(sky_test_multiple_suns_someone, SkyTint, float3_one);
+    zox_link(world, sky_test_multiple_suns_someone, TerrainLink, terrain);
     return 0;
 }
 
 static void sky_test_multiple_suns_check(ecs* world) {
     const float3 light = zox_getv(sky_test_multiple_suns_camera, SkyTint);
     zox_tst_check(fabsf(light.x - 6) < 0.01f, "six noon suns contributed [%.2f] units of red light", light.x);
+    const float someone = zox_getv(sky_test_multiple_suns_someone, SkyTint).x;
+    zox_tst_check(someone == light.x, "someone on its terrain has [%.2f] of red light", someone);
 }
 
 static void zox_tsts_multiple_suns(void) {

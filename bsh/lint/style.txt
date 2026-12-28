@@ -767,6 +767,7 @@ reach src/rendering/shd/sys/load.c 1
 reach src/saves/fun/journal.c 1
 reach src/saves/settings/sys/_.c 1
 reach src/saves/sys/save_begin.c 1
+reach src/senses/sys/sensed.c 11
 reach src/settings/eve/arg.c 7
 reach src/skills/auras/sys/collide.c 2
 reach src/skills/auras/sys/dots_remove.c 4

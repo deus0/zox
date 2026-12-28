@@ -35,7 +35,7 @@ zox_tag(CameraIdle);         // not drawn now
 zoxc_float4(CameraClip);     // a plane in the world (xyz its normal, w): only what's on its side is drawn, zero for none
 zoxc(CameraCarry, float4x4); // a CameraEarly seen by a headset's eyes, a picture each: from where they are to where it sees for them (a portal's way through)
 zox_tag(RenderTextureLink);    // camera -> the render texture it draws to
-zoxc_float3(SkyTint);       // the light of its realm's sky on it: its suns summed, a night floor (sky/sys/camera_sky.c)
+zoxc_float3(SkyTint);       // the light of its realm's sky, on a camera or anyone who senses: its suns summed, a night floor (sky/sys/camera_sky.c)
 zoxc_float3(SunDirection);  // towards its realm's brightest sun, normalized
 zoxc_float3(SunColor);      // that sun's colour now: its realm's sunset colour low down, its own high up
 zoxc_float(OrbitDistance);  // an orbit camera's distance from its CameraTarget, metres (controllers3/sys/orbit.c)

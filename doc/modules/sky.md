@@ -27,7 +27,7 @@ their day by the realm's clock; each camera's sky light comes from its realm's s
 | Name | File | What it does |
 |---|---|---|
 | `sky_colors_upload_system` | sys/colors.c | sends a sky's palette to its GPU program, the frame after it changed |
-| `camera_sky_system` | sys/camera_sky.c | writes each camera's `SkyTint`, `SunDirection` and `SunColor` from its realm's suns |
+| `camera_sky_system` | sys/camera_sky.c | writes each camera's (and the `SkyTint` of anyone who senses, by their terrain's realm) `SkyTint`, `SunDirection` and `SunColor` from its realm's suns |
 | `clouds_spawn_system` | sky3/sys/spawn.c | spawns a realm's cloud field once its generation ends, then keeps its `CloudCentre` on the listening camera |
 | `cloud_drift_system` | sky3/sys/drift.c | moves clouds with the wind, wrapping round their realm's `CloudCentre` |
 | `skybox2_render_system` | sky2/sys/render.c | draws each visible `Skybox2` backdrop, a viewport-space quad |

@@ -1,6 +1,6 @@
 // tst: npc_sight, who an npc sees and what it does about it (sys/sight.c: npc_sight_system, monster_aggro_system)
-//  - bare npcs, each in a chunk of its own with who's there, a terrain of one block (a wall between the first npc and its
-//    player): no bodies, streaming or player
+//  - bare npcs, each in a chunk of its own with who's there, a terrain of one block (zox_tst_wall_terrain) between the first npc and its
+//    player: no bodies, streaming or player
 //  - a monster fights a player ahead, close behind it or in the next chunk; not one far behind, too far, past the wall or
 //    dead. A pal sees them, and leaves them be
 //  - a villager fights a monster, even one further than a player, and only looks at a player
@@ -26,20 +26,6 @@ static const zox_tst_sight_case zox_tst_sight_cases[] = {
 #define zox_tst_sight_count (sizeof(zox_tst_sight_cases) / sizeof(*zox_tst_sight_cases))
 static entity zox_tst_sight_npcs[zox_tst_sight_count], zox_tst_sight_seen[zox_tst_sight_count][2];
 static int zox_tst_sight_frame;
-
-static entity zox_tst_sight_terrain(ecs* world) {
-    const entity terrain = zox_new();
-    zox_setv(terrain, BlockScale, 1);
-    zox_setv(terrain, NodeDepth, 1);
-    ChunkLinks links = { .value = create_int3_hashmap(1) };
-    zox_set_ptr(terrain, ChunkLinks, links);
-    const entity wall = zox_new();
-    zox_setv(wall, NodeDepth, 1);
-    zox_setv(wall, VoxelNode, 0);
-    set_VoxelNode(zox_getm(wall, VoxelNode), 1, byte3_zero, 1);
-    int3_hashmap_add(zox_getm(terrain, ChunkLinks)->value, int3_zero, wall);
-    return terrain;
-}
 
 static entity zox_tst_sight_character(ecs* world, entity chunk, float3 middle, float ahead) {
     const entity e = zox_new();
@@ -88,7 +74,7 @@ static void zox_tst_sight_spawn(ecs* world, entity terrain, uint i) {
 
 static byte zox_tst_npc_sight_ready(ecs* world) {
     if (!zox_tst_sight_frame) {
-        const entity terrain = zox_tst_sight_terrain(world);
+        const entity terrain = zox_tst_wall_terrain(world);
         for (uint i = 0; i < zox_tst_sight_count; i++) {
             zox_tst_sight_spawn(world, terrain, i);
         }
