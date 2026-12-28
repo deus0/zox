@@ -50,8 +50,6 @@ How to remake one:
 - [ ] `home_ground`
 
 ## A whole game begun
-- [ ] `pipeline_syncs`, first of these: nothing else counts the merges of a frame. Bare entities for each pair of systems that must
-  have one between them (`zox_tst_merged_between`), and the count
 - [ ] `player_spawn`, next: a player put on built land
 - [ ] `gpu_restore_game`: a built chunk, a skeleton and particles in a void, let go of and made again on both backends
 - [ ] `mesh_fade`: one mesh of a built chunk in a void, as `glow_views` has it
@@ -67,3 +65,14 @@ How to remake one:
 - [ ] `npc_speed`: a higher level is quicker and watches less long (src/stats/fun/speed.c)
 - [ ] `npc_stats`: a character has each of its realm's base stats once, energy and mana full (src/stats/sys/character.c)
 - [ ] `hit_sound_links`: a character sounds as its kind does (src/characters/characters3/ins/character.c)
+
+## Merges with every system in the pipeline
+`pipeline_syncs` is remade (2026-12-28): no entities, every enabled system put in the pipeline over no tables (726 systems), so a main
+thread system in a phase that has work only in some game is counted. It is manual, red: 28 merges over 11 and 2 main thread systems
+between multi threaded ones. What the others cost once there is something for them to run on, to be answered one by one, none raised:
+- [ ] `pounce_system` (zoxp_update, `zox_system_1`, on a skill in use) and `chest_parts_system` (zoxp_update, on `ChestOpen`) sit between worker systems: 2 merges each
+- [ ] `chest_use_system`, `chest_window_system`, `sign_use_system`, `sign_window_system` (zoxp_update, on a block used): 2 merges together, with `chest_parts_system` 4
+- [ ] `turret_look_system`, `turret_fire_system`, `turret_soul_system` (zoxp_update) and `turret_aim_system`, `turret_recoil_system` (zoxp_contacts), main thread, with a turret placed: 4
+- [ ] `nodegraph_tool_system`, `texture_nodegraph_tool_system`, `sound_nodegraph_tool_system`: immediate in zoxp_update, on a tool's entity (bsh/tool.sh): 2 each
+- [ ] the tools of zoxp_dbg_end (`themes_view_system` to `entity_export_system`, main thread after the immediate test system): 1, on in a tool run
+- [ ] then `zox_tst_set_manual` comes off and the line goes to [done.md](done.md)

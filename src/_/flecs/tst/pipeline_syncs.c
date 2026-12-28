@@ -1,4 +1,6 @@
-// tst: pipeline_syncs, logs the pipeline as it runs in game: its systems in order, by phase, and its merges
+// tst: pipeline_syncs, logs the pipeline as it runs: its systems in order, by phase, and its merges
+//  - run on the main menu with every enabled system put in the pipeline (src/controllers/tst/pipeline_syncs.c): flecs leaves out a
+//    system with no tables to run over, and the count is of a frame once what runs when asked is off
 //  - a merge (sync point) is where flecs waits for every worker and applies the deferred commands
 //  - flecs merges when execution switches between multi threaded and main thread (or immediate) systems,
 //    and when a system reads what another wrote through commands, not between phases
@@ -62,6 +64,35 @@ static inline byte zox_tst_pipeline_merged_between(const entity* systems, int co
         return 0;
     }
     return 1;
+}
+
+// every enabled system into the pipeline: flecs leaves out one with no tables to run over (EcsEmpty), so a main thread system in a
+//  phase that has work only in some game is counted here too. The ones that are off till asked for stay off
+void zox_tst_pipeline_open(ecs* world) {
+    for (int i = 0; i < zox_systems_count; i++) {
+        if (zox_systems[i] && ecs_is_alive(world, zox_systems[i]) && !ecs_has_id(world, zox_systems[i], EcsDisabled)) {
+            ecs_remove_id(world, zox_systems[i], EcsEmpty);
+        }
+    }
+}
+
+// the first system of the pairs that isn't in the pipeline yet, NULL once all are
+const char* zox_tst_pipeline_missing(ecs* world) {
+    const char* missing = NULL;
+    ecs_pipeline_stats_t stats = { 0 };
+    const byte got = ecs_pipeline_stats_get(world, ecs_get_pipeline(world), &stats);
+    const entity* systems = ecs_vec_first_t(&stats.systems, entity);
+    for (uint i = 0; i < sizeof(zox_tst_pipeline_ordered) / sizeof(zox_tst_pipeline_ordered[0]) * 2 && !missing; i++) {
+        const char* name = zox_tst_pipeline_ordered[i / 2][i % 2];
+        byte found = 0;
+        for (int j = 0; got && j < ecs_vec_count(&stats.systems) && !found; j++) {
+            const char* system = systems[j] ? ecs_get_name(world, systems[j]) : NULL;
+            found = system && !strcmp(system, name);
+        }
+        missing = found ? NULL : name;
+    }
+    ecs_pipeline_stats_fini(&stats);
+    return missing;
 }
 
 // for a module's own test, its bodies keeping both systems in the pipeline: a race that's short is seen here every time
