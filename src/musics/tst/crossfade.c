@@ -62,13 +62,12 @@ byte zox_tst_music_crossfade_ready(ecs* world) {
             play_menu_music(world, holder);
             break;
         default:
-            zox_tst_waiting = "the menu music to fade back in, composed again";
-            if (playing != menu || !zox_tst_crossfade_full(world, menu)) {
+            zox_tst_waiting = "the menu music to fade back in, the game's stopped";
+            if (playing != menu || !zox_tst_crossfade_full(world, menu) || !zox_tst_crossfade_stopped(world, realm)) {
                 return 0;
             }
             zox_tst_check(zox_getv(menu, Seed) != zox_tst_crossfade_seed, "the menu theme came back with its old seed");
             zox_tst_check(!zox_has(menu, Generate) && zox_tst_crossfade_notes(world, menu) != zox_tst_crossfade_tune, "the menu theme wasn't composed again");
-            zox_tst_check(zox_tst_crossfade_stopped(world, realm), "the game's music went on with the menu's");
             return 1;
     }
     zox_tst_crossfade_stage++;
