@@ -1,8 +1,10 @@
 // tst: gamepad_reconnect_keyboard, one player: its gamepad unplugged, the keyboard used, the gamepad plugged back in
 //  - the player on a gamepad, unplugged (on_gamepad_disconnected), then on the keyboard (as a key or the mouse
 //      switches it, device_switch_system)
-//  - plugged back in (a new gamepad, the app's): it's the player's (reclaim_gamepads), and a press of A takes the
+//  - plugged back in (a new gamepad, the app's): it's the player's (reclaim_gamepads), and a press of B takes the
 //      player back onto it (it stayed the app's: the player had a device, the keyboard, so it wasn't given one)
+//  - the menu's first player alone (no game level, no character): its devices only
+//  - B stands for the press: on the main menu A joins a player instead of switching (gamepad_a_joins)
 //  - run: bash bsh/tst.sh gamepad_reconnect_keyboard
 int zox_tst_rk_stage = 0;
 double zox_tst_rk_time = 0;
@@ -14,14 +16,16 @@ static inline void zox_tst_rk_next() {
 }
 
 byte zox_tst_gamepad_reconnect_keyboard_ready(ecs* world) {
-    if (!zox_tst_player_spawn_ready(world)) {
+    const entity player = zox_players[0];
+    if (!zox_valid(player) || !zox_valid(zox_get_link(world, player, GameLink))) {
+        zox_tst_waiting = "the first player and its game";
         return 0;
     }
-    const entity player = zox_players[0];
+    zox_tst_step(1.0 / 60);
     const double t = zox_current_time - zox_tst_rk_time;
     zox_tst_progress(zox_tst_rk_stage * 100 + t * 10);
     zox_tst_pad_stick = float2_zero;
-    zox_tst_pad_held[zox_btn_a] = 0;
+    zox_tst_pad_held[zox_btn_b] = 0;
     switch (zox_tst_rk_stage) {
         case 0:
             zox_tst_pad = zox_tst_spawn_pad(world, player);
@@ -51,8 +55,8 @@ byte zox_tst_gamepad_reconnect_keyboard_ready(ecs* world) {
             zox_tst_rk_next();
             return 0;
         case 4:
-            zox_tst_waiting = "plugged in, A pressed";
-            zox_tst_pad_held[zox_btn_a] = zox_getv(player, DeviceMode) != zox_device_mode_gamepad;
+            zox_tst_waiting = "plugged in, B pressed";
+            zox_tst_pad_held[zox_btn_b] = zox_getv(player, DeviceMode) != zox_device_mode_gamepad;
             return zox_getv(player, DeviceMode) == zox_device_mode_gamepad;
     }
     return 1;
@@ -65,12 +69,11 @@ void zox_tst_gamepad_reconnect_keyboard_check(ecs* world) {
         zox_valid(pad) ? zox_get_name(zox_get_parent(world, pad)) : "gone", zox_getv(player, DeviceMode));
     zox_tst_check(zox_tst_rk_was_gamepad, "the player never used its gamepad");
     zox_tst_check(zox_valid(pad) && zox_get_parent(world, pad) == player, "the plugged in gamepad isn't the player's");
-    zox_tst_check(zox_getv(player, DeviceMode) == zox_device_mode_gamepad, "pressing A, the player isn't on its gamepad again [%i]",
+    zox_tst_check(zox_getv(player, DeviceMode) == zox_device_mode_gamepad, "pressing B, the player isn't on its gamepad again [%i]",
         zox_getv(player, DeviceMode));
 }
 
 void zox_tsts_gamepad_reconnect_keyboard(ecs* world) {
-    zox_tst_add("gamepad_reconnect_keyboard", zox_tst_gamepad_reconnect_keyboard_ready, zox_tst_gamepad_reconnect_keyboard_check, 120);
-    zox_tst_set_setup("gamepad_reconnect_keyboard", zox_tst_level_setup, 0);    // devices only: no towns or npcs
-    zox_tst_set_manual("gamepad_reconnect_keyboard");    // till it's remade, doc/todo/engine_tests.md
+    zox_tst_add("gamepad_reconnect_keyboard", zox_tst_gamepad_reconnect_keyboard_ready, zox_tst_gamepad_reconnect_keyboard_check, 10);
+    zox_tst_set_setup("gamepad_reconnect_keyboard", NULL, 1);
 }

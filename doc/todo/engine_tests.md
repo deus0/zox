@@ -51,7 +51,6 @@ How to remake one:
 
 ## A whole game begun
 - [ ] `gpu_restore_game`: a built chunk, a skeleton and particles in a void, let go of and made again on both backends
-- [ ] `gamepad_reconnect_keyboard`: a player and its devices alone
 - [ ] `spawn_particles`: its emitter and camera in a void
 - [ ] `terrain_render`: as `mesh_fade`
 - [ ] `auto_jump`: a bare character against a step of blocks

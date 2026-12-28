@@ -5,6 +5,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-28
+- 2026-12-28 [tests] gamepad_reconnect_keyboard runs on the menu player alone: unplugged, on the keyboard, a gamepad plugged back in is its own and a press takes it back (tst gamepad_reconnect_keyboard)
 - 2026-12-28 [tests] mesh_fade is a block of bricks built in an air chunk in the void: its chunk mesh dithers in and out, half in drops half its pixels and half out draws the others (tst mesh_fade)
 - 2026-12-28 [tests] player_states is a bare game and player in the players module: the game's states send the player through loading, play, pause, resume and the end, each change once (tst player_states)
 - 2026-12-28 [tests] player_spawn runs in a sample: a player put on a floor built by hand, the real spawn and physics: its character is grounded,
