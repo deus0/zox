@@ -5,6 +5,8 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-28
+- 2026-12-28 [core] every pair of tags lasts its frame the first time too: `Refresh` and `Update`, `PreInitialize` and `Initialize`, the nodes',
+  `zoxd_system_dirty`'s, the slots' and the ui's select (tst first_tags, [why](../engine/states.md#timing))
 - 2026-12-28 [chunks] the first model or chunk ever changed gets its mesh: its three marks passed in one frame and nothing saw the last
   (tst edits_in_a_row, face_view). zoxel's model files had hidden it, the engine alone has none ([why](../engine/states.md#timing))
 - 2026-12-28 [samples] eleven more: events, prefabs, queries, light, camera, many, lines, particles, controls, tooltip, push

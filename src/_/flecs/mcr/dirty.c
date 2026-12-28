@@ -28,15 +28,16 @@ void T##_update_system(iter* it) { \
 
 // Update stays a frame more on one dirtied again (both run in zoxp_remove: removing Update undid adding it,
 //  the second change was lost, i.e. a quest tracker's panel stayed 0x0, tst find_quest)
+// Update's system first, so the first Update ever lasts its frame too (doc/engine/states.md, tst first_tags)
 #define zoxd_system_dirty(T) \
-    zox_system(\
-        T##_dirty_system,\
-        zoxp_remove,\
-        [none] T##Dirty\
-    ); \
     zox_system(\
         T##_update_system,\
         zoxp_remove,\
         [none] T##Update,\
         [none] !T##Dirty\
+    ); \
+    zox_system(\
+        T##_dirty_system,\
+        zoxp_remove,\
+        [none] T##Dirty\
     )

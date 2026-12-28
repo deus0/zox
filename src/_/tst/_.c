@@ -604,6 +604,7 @@ static void process_launch_tst(iter* it) {
 #include "generate.c"
 #include "thread_spans.c"
 #include "empty_tables.c"
+#include "first_tags.c"
 #endif
 
 
@@ -631,6 +632,9 @@ void initialize_tst(ecs* world) {
     zox_tst_add("thread_spans", zox_tst_assume_ready, zox_tst_thread_spans_check, 5);
     zox_tst_add("generate_uncounted", zox_tst_generate_uncounted_ready, zox_tst_generate_uncounted_check, 30);
     zox_tst_add("empty_tables", zox_tst_empty_tables_ready, zox_tst_empty_tables_check, 30);
+    zox_tst_add("first_tags", zox_tst_first_tags_ready, zox_tst_first_tags_check, 10);
+    zox_tst_set_setup("first_tags", NULL, 1);
+    zox_tst_set_manual("first_tags");
     zox_tst_set_exits("exit_engine");
 #endif
     zox_system_immediate(

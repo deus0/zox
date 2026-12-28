@@ -26,14 +26,14 @@ void zox_systems_ui_containers(ecs* world) {
         [none] slots.DataUpdate,
     );
     zox_system(
-        data_dirty_system,
-        zoxp_remove,
-        [none] slots.DataDirty,
-    );
-    zox_system(
         data_update_system,
         zoxp_remove,
         [none] slots.DataUpdate,
+    );
+    zox_system(
+        data_dirty_system,
+        zoxp_remove,
+        [none] slots.DataDirty,
     );
     zox_system(
         slot_ui_update_system,

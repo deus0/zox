@@ -155,9 +155,11 @@ Entities with 20 components:
 
 ## Timing
 
-- Tags that follow each other, a system each (`VoxelNodeDirty`, `VoxelNodePostDirty`, `ChunkUpdate`), are registered **the last first**.
-  A system wakes the first time its tag appears, in that same frame if it comes later in it: in the tags' own order the first change ever
-  went through all of them in one frame, and nothing saw its last tag (src/chunks/chunks3/sys/_.c, tst edits_in_a_row)
+- Of tags that follow each other, a system each (`Refresh` then `Update`), **the second's system is registered first**, in every pair.
+  - flecs leaves out a system that never matched anything, and wakes it the moment something does
+  - `Refresh`'s system adds the first `Update` ever. If `Update`'s comes later in the list and nothing else awake does, it runs next in
+    that same frame and takes `Update` off: no system saw it. Registered before, its turn is over and `Update` lasts the next frame
+  - The first chunk ever changed went through its three tags in one frame, and never got its mesh (tst edits_in_a_row, first_tags)
 - A tag added in a system lands at the next merge: a reader in the same phase, before that merge, misses it this
   frame (and sees it next run, unless it's `Dirty`, gone by then). Match `Update` or remove-it-yourself tags there.
 - A byte's "active" was the frame it was set (when its increment ran before the readers). `Dirty` matches that,

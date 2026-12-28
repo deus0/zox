@@ -70,9 +70,8 @@ void zox_systems_chunks3(ecs *world) {
         [none] chunks3.Chunk3,
         [none] chunks3.VoxelNodePostDirty,
     );
-    // VoxelNodeDirty, VoxelNodePostDirty, ChunkUpdate, a frame each: the last first. The first chunk ever changed wakes
-    //  each system as its tag appears, in the same frame: in the tags' own order all three ran in that one and nothing
-    //  saw its ChunkUpdate (tst edits_in_a_row)
+    // VoxelNodeDirty, VoxelNodePostDirty, ChunkUpdate, a frame each: the last's system first, or the first chunk ever changed
+    //  goes through all three in one frame (doc/engine/states.md, Timing, tst edits_in_a_row)
     zox_system(
         voxel_node_update_system,
         zoxp_remove,

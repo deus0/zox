@@ -130,14 +130,14 @@ void zox_systems_interaction(ecs* world) {
     );
 
     zox_system(
-        trigger_select_system,
-        zoxp_remove,
-        [none] interactions.TriggerSelect,
-    );
-    zox_system(
         select_system,
         zoxp_remove,
         [none] interactions.Select,
+    );
+    zox_system(
+        trigger_select_system,
+        zoxp_remove,
+        [none] interactions.TriggerSelect,
     );
 
     // the ui events' cleanups

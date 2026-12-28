@@ -4,20 +4,16 @@
 #include "node.c"
 
 void zox_systems_core(ecs* world) {
-    zox_system(
-        pre_initialize_system,
-        zoxp_remove,
-        [none] core.PreInitialize,
-    );
+    // of two tags that follow each other the second's system comes first (doc/engine/states.md, Timing)
     zox_system(
         initialize_system,
         zoxp_remove,
         [none] core.Initialize,
     );
     zox_system(
-        refresh_system,
+        pre_initialize_system,
         zoxp_remove,
-        [none] core.Refresh,
+        [none] core.PreInitialize,
     );
     zox_on_add(dirty_cleanup_event, [none] core.Dirty);
     zox_on_add(generating_added_event, [in] core.GenerateCounter, [none] core.Generating);
@@ -32,9 +28,9 @@ void zox_systems_core(ecs* world) {
         [none] !core.Refresh,
     );
     zox_system(
-        trigger_begin_system,
+        refresh_system,
         zoxp_remove,
-        [none] core.TriggerBegin,
+        [none] core.Refresh,
     );
     zox_system(
         begin_system,
@@ -42,9 +38,9 @@ void zox_systems_core(ecs* world) {
         [none] core.Begin,
     );
     zox_system(
-        trigger_end_system,
+        trigger_begin_system,
         zoxp_remove,
-        [none] core.TriggerEnd,
+        [none] core.TriggerBegin,
     );
     zox_system(
         end_system,
@@ -52,14 +48,19 @@ void zox_systems_core(ecs* world) {
         [none] core.End,
     );
     zox_system(
-        trigger_exit_system,
+        trigger_end_system,
         zoxp_remove,
-        [none] core.TriggerExit,
+        [none] core.TriggerEnd,
     );
     zox_system(
         exit_system,
         zoxp_remove,
         [none] core.Exit,
+    );
+    zox_system(
+        trigger_exit_system,
+        zoxp_remove,
+        [none] core.TriggerExit,
     );
     zox_system_immediate(empty_tables_system, zoxp_writable, 0);
     zox_disable(zox_id(empty_tables_system));
