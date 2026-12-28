@@ -14,7 +14,11 @@ Characters, bodies, physics, combat: features to do, by module. The near queue i
 - A sphere collider under npcs that detects nearby characters: spawns and removes their name labels and markers
 - Npcs' senses (2026-12-28), one module of its own (`senses`) for anyone, npc or player: what one sees, hears and smells, how far, which way,
   how clearly. Today an npc keeps one target, the closest player or monster in 8m of a cone before it (ai/sys/sight.c), and hears nothing
-	- sight picks its target from what is sensed, no second pair of eyes. How well one sees goes by the light where the other stands
+	- sight picks its target from what is sensed, no second pair of eyes: `npc_sight_system` picks the closest `Seen` that's
+	  its prey (monsters first for a villager), its own search of the chunks and its lock gone. Measured with 28 npcs and 75
+	  about: noticing 0.13ms a frame on one thread, keeping 0.15ms over all, where sight today takes 0.04ms, and it grows by
+	  npcs times characters. Fights would change: a foe noticed from about 7.2m not 8, less at night, and kept 3s after it's
+	  lost sight of. How well one sees goes by the light where the other stands
 	  ([rendering.md](rendering.md), [the design](../design/lighting.md))
 	- hearing: footsteps (louder running, nearer), fights, doors. Its glance (ai/sys/glance.c) and turning come after noticing
 	- smell: a character drops its scent on the ground as it goes, and an npc with a nose follows it from old to fresh, round corners
