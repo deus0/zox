@@ -1,7 +1,7 @@
 # Parts
 
-Parts owns body parts, gear, their attachment slots, body combination, and the shared Parts window. Equipment is code within
-Parts, not a separate ECS module. See [body_equips.md](../features/body_equips.md) for models, anchors, gear generation, and visual tests.
+Parts owns body parts, gear, their attachment slots, body combination, and the shared Parts window. Gear and body are one module, one folder each of com, pre, ins, sys, eve and tst.
+See [body_equips.md](../features/body_equips.md) for models, anchors, gear generation, and visual tests.
 
 ## Ownership
 
@@ -58,7 +58,7 @@ the nearest picked), `town_guards` (a guard's build), `view_character villager
 
 A kind's look is data on it, kept by its npcs: `BodyHunch` (its build's z: a hump on its chest's model, and its skeleton's
 `SpineStoop`, [bones.md](bones.md)), `SkinShade` (its parts' colours times it, its gear's their own: chunks3's `CombineShade`)
-and `WearLinks` (the realm items it always wears or holds, `equip_worn_items` in equipment/sys/character.c).
+and `WearLinks` (the realm items it always wears or holds, `equip_worn_items` in sys/equip.c).
 `LeansOnHeld` is a kind that leans on what its right hand's held slot has ([actions.md](actions.md)), `WalkStride` its steps' length,
 of an ordinary one's. A hood (ins/hood.c) turns with the head inside the cowl of a `cloth_draped` shirt, which stands off the chest
 so a head held up from a stoop bares no neck.

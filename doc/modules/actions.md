@@ -31,7 +31,7 @@ gets its placement preview, and `/give` gives a realm's skill or item to a chara
 | Function | Does | Used by |
 |---|---|---|
 | `wield_skill_of` (fun/wield.c) | a weapon's skill, its own or its kind's | zoxel's src/tst/actions/move_views.c |
-| `held_slots` (parts/equipment/sys/character.c) | a character's held slots, one a hand, the right's first | zoxel/src/tst/actions/held_sword.c, src/actions |
+| `held_slots` (parts/sys/equip.c) | a character's held slots, one a hand, the right's first | zoxel/src/tst/actions/held_sword.c, src/actions |
 | `wield_slot` (fun/wield.c) | the held slot whose weapon an action uses (the action its skill) | zoxel/src/tst/actions/held_sword.c |
 | `wield_drawn` (fun/wield.c) | the held slot whose weapon is out in the hand | |
 | `wield_wanted` (fun/wield.c) | the held slot that ought to be out in the hand: `wield_slot`, else for a character that `LeansOnHeld` its right hand's | |

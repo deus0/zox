@@ -171,7 +171,7 @@ void zox_tsts_my_module() {
   up): a plain block held, in the void, checked in view, on the palm's side of the hand, clear of the view's middle
   and upright (src/actions/tst/held_view.c).
 - **Looking at a character**: `bash bsh/tools/body.sh` (your settings, i.e. Block Res 5), then `tst/body_views/body_views.png`: a
-  dressed character in the void from 4 viewports (src/equipment/tst/body_views.c).
+  dressed character in the void from 4 viewports (src/parts/tst/body_views.c).
 - **A video of any test**: `bash bsh/tst.sh <name> --record` leaves `out/tests/<name>_<date>_<time>.mp4`, the last 10 kept
   (bsh/tests/record.sh). The runner starts and stops it, a test has nothing to do; without the option nothing is recorded.
   60 frames a second (`zox_tst_record_fps=30` for fewer) of the test's own clock: smooth however slow the machine if it steps it
@@ -181,7 +181,7 @@ void zox_tsts_my_module() {
   tst.sh asks to install it before it starts (bsh/shared/install_lib.sh `zox_require_command`, by the system's package
   manager, winget first on Windows). Without it the recording stays a gif, of 30.
 - **A scene of its own**: `zox_tst_set_fixture(name, fixture)`: the app boots with no menu or game, the fixture is called
-  each frame till it returns 1, then the test runs (src/parts/equipment/tst/handling_views.c, a character in the void).
+  each frame till it returns 1, then the test runs (src/parts/tst/handling_views.c, a character in the void).
 - **Looking at an animation**: `zox_gif_record(path, fps)` records the screen from the next frame, `zox_gif_stop()`
   finishes it (src/graphics/fun/gif.c, each frame its own 256 colours, held for the real time between frames). i.e.
   `bash bsh/tools/punch.sh`: the punch from 4 angles, `tst/punch_views/punch.gif`, `punch_slow.gif` (2s) and

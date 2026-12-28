@@ -28,32 +28,25 @@
 
 #include "com/_.c"
 #include "sta/_.c"
-#include "equipment/com/_.c"
 #include "fun/_.c"
 #include "pre/_.c"
 #include "ins/_.c"
-#include "equipment/pre/_.c"
-#include "equipment/ins/_.c"
-#include "equipment/sys/_.c"
 #include "dbg/_.c"
+#include "eve/_.c"
 #include "sys/_.c"
 #ifdef zox_tests
 #include "tst/_.c"
-#include "equipment/tst/_.c"
 #endif
 
 void import_parts(ecs* world) {
     zox_module(parts);
-    zox_components_bodys(world);
-    zox_components_equipment(world);
-    zox_systems_bodys(world);
-    zox_systems_equipment(world);
+    zox_components_parts(world);
+    zox_events_parts(world);
+    zox_systems_parts(world);
 #ifdef zox_tests
     zox_tsts_parts(world);
-    zox_tsts_equipment(world);
 #endif
-    spawn_prefabs_bodys(world);
-    spawn_prefabs_equipment(world);
+    spawn_prefabs_parts(world);
     add_taskbar_button(world, (TaskbarData) {
         .index = 6,
         .spawn = &spawn_player_menu_body,

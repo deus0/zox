@@ -67,8 +67,7 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
 2. [ ] [neurals] brains moving npcs: a proposal first (doc/plans/neurals.md), its design agreed before any of it is built
 3. [ ] [particles] a system's particles spawned as one batch after its iterator, emitters and streams alike, with a sample of batch and of
       single spawns and the pattern in the spawning doc (in work)
-4. [ ] [parts] what's left of the old equipment module folded into parts, no module's structure without a module (in work).
-      src/saves/settings is the other leftover of the kind
+4. [ ] [saves] src/saves/settings has folders and no module of its own: made one or folded into saves
 5. [ ] [tests] the game zoxel keeps no tests of its own: they go, each engine rule one of them asked about gets a bare test in the engine
       (in work). Its speed runs and picture tools after, moved to where the engine can run them
 6. [ ] [characters] [npcs] components nothing reads are gone: Character2DLink, CharactersChanceMax, CharactersEverSpawned (in work)

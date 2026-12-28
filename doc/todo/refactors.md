@@ -662,7 +662,7 @@ it, an Update variant tag the update systems read as a [none] term)
 	- on it now: npc_glance, npc_attacks, npc_leash, head_camera, pickup_pop, the quest, stats and held item tests,
 		clothes, bone_rebuild, gizmo_owner, player_respawn
 	- not yet: block_vox_hits and furniture_rotation (they want block voxes), quest_dialogue (the app closed)
-- tst body_views (src/equipment/tst/body_views.c, a character in the void, bash bsh/tools/body.sh): any character kind
+- tst body_views (src/parts/tst/body_views.c, a character in the void, bash bsh/tools/body.sh): any character kind
   (zox_tst_model=<name>); for debugging animations: walk, swing, raise an arm, a screenshot a few frames apart (a
   strip per view)
 - Faster quest tests: few entities, the realm's children spawned by hand, a world of their own

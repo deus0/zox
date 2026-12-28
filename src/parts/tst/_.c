@@ -5,6 +5,22 @@
 #include "box_body.c"
 #include "feet_removed.c"
 #include "body_builds.c"
+#include "slot_types.c"
+#include "menu_tabs.c"
+#include "clothes.c"
+#include "body_views.c"
+#include "body_poses.c"
+#include "hand_poses.c"
+#include "arm_length.c"
+#include "ik_poses.c"
+#include "punch_views.c"
+#include "walk_views.c"
+#include "handling_views.c"
+#include "outline_views.c"
+#include "gear_stats.c"
+#include "gear_slots.c"
+#include "kind_wears.c"
+#include "spare_clothes.c"
 
 // tst: parts, every realm body part item's model generated voxels, and its icon texture has pixels
 //  - bash bsh/tst.sh parts
@@ -132,5 +148,22 @@ void zox_tsts_parts(ecs* world) {
     zox_tst_set_manual("parts");
     zox_tst_set_args("parts", "--window 128x128");
     zox_tst_set_app("parts");
+#endif
+    zox_tsts_equipment_slot_types(world);
+    zox_tsts_parts_tabs(world);
+    zox_tsts_gear_stats(world);
+    zox_tsts_gear_slots(world);
+    zox_tsts_kind_wears(world);
+    zox_tsts_spare_clothes(world);
+#ifndef zox_module_universe
+    zox_tsts_body_views(world);
+    zox_tsts_body_poses(world);
+    zox_tsts_hand_poses(world);
+    zox_tsts_arm_length(world);
+    zox_tsts_ik_poses(world);
+    zox_tsts_punch_views(world);
+    zox_tsts_walk_views(world);
+    zox_tsts_handling_views(world);
+    zox_tsts_outline_views(world);
 #endif
 }

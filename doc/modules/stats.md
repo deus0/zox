@@ -78,7 +78,7 @@ zoxel/src/characters/sys/stats.c (`attribute_health_scale`...).
 
 Gear carries stats as children of its realm item, each an instance of a realm stat (zoxel/src/characters/sys/equipment.c: the
 Top Hat's +3 strength, +2 agility). Put in an equip slot, `add_source_stats` adds them to the wearer's own stats of
-each; taken off, it takes them back (observers on an `EquipSlot`'s `DataLink`, parts/equipment/sys/stats.c). An
+each; taken off, it takes them back (observers on an `EquipSlot`'s `DataLink`, parts/eve/stats.c). An
 attribute's bonuses follow (`DataDirty`).
 
 ## A debuff on a stat

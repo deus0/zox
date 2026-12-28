@@ -31,17 +31,17 @@ The module has no sys/ folder, no system is registered.
 
 | Name | Used by outside src/slots |
 |---|---|
-| `can_place_in_slot` | zoxel/src/characters/sys/equipment.c, src/actions/eve/wield.c, src/items/ui/sys/right_click.c, src/pals/tst/rules.c, src/parts/equipment/sys/character.c, src/parts/equipment/tst/body_views.c, src/ui/containers/fun/transfer.c |
+| `can_place_in_slot` | zoxel/src/characters/sys/equipment.c, src/actions/eve/wield.c, src/items/ui/sys/right_click.c, src/pals/tst/rules.c, src/parts/sys/equip.c, src/parts/tst/body_views.c, src/ui/containers/fun/transfer.c |
 | `is_slot_children_empty` | src/parts/ins/menu.c |
 | `is_slot_parent_empty` | src/parts/ins/menu.c |
-| `find_slot_type` | src/parts/equipment/tst/body_views.c, src/parts/ins/slots.c, src/parts/sys/character.c, src/xr/fun/ghost.c |
-| `find_slot_type_index` | zoxel/src/characters/sys/equipment.c, zoxel/src/characters/tst/npc_clothes.c, src/parts/equipment/sys/character.c |
+| `find_slot_type` | src/parts/tst/body_views.c, src/parts/ins/slots.c, src/parts/sys/character.c, src/xr/fun/ghost.c |
+| `find_slot_type_index` | zoxel/src/characters/sys/equipment.c, zoxel/src/characters/tst/npc_clothes.c, src/parts/sys/equip.c |
 | `zox_print_slots` | src/items/tst/all.c, src/skills/tst/allskills.c |
-| `zox_get_empty_slot_n` | zoxel/src/tst/actions/zoxball_throw.c, src/actions/tst/give.c, src/parts/equipment/sys/character.c |
+| `zox_get_empty_slot_n` | zoxel/src/tst/actions/zoxball_throw.c, src/actions/tst/give.c, src/parts/sys/equip.c |
 | `zox_get_empty_slot` | zoxel/src/tst/actions (castbar, portal_walk, zoxball_throw), zoxel/src/blocks/tst/vodes/chests.c, zoxel/src/tst/xr/action_select.c, src/actions/eve/give.c, src/actions/sys/character.c, src/actions/tst/give.c, src/items/fun/slot_manager.c, src/npcs/sys/items.c, src/pals/fun/box.c |
 | `zox_get_slot_by_data` | src/pals/tst/rules.c |
 | `zox_get_empty_slots` | src/controllers/tst/split.c, src/items/tst/all.c, src/skills/tst/allskills.c |
-| `slot_type_name` | src/items/ui/eve/icon.c, src/parts/equipment/pre/equip_slot.c, src/parts/equipment/tst/menu_tabs.c, src/parts/ins/slots.c, src/parts/pre/body_slot.c, src/parts/tst/slot_tooltip.c |
+| `slot_type_name` | src/items/ui/eve/icon.c, src/parts/pre/equip_slot.c, src/parts/tst/menu_tabs.c, src/parts/ins/slots.c, src/parts/pre/body_slot.c, src/parts/tst/slot_tooltip.c |
 
 ## Tests
 

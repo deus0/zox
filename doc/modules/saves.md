@@ -150,7 +150,7 @@ Gameplay modules declare what persists, Saves writes it:
   with `slots_saved`: persistent names, their own `SavePrefabSource`, IDs for instances. A restored character
   reconciles them, none twice.
 - The body (its part slots, gear slots, body part items) regenerates from the realm each load, unsaved. Worn
-  gear carries a saved `Equipped` (parts/equipment), and a restored body wears it again
+  gear carries a saved `Equipped` (parts), and a restored body wears it again
   (`character_restored_equips_system`, a player's or a pal), its saved bonus taken off first so it counts once.
   What its wearer took off carries a saved `TakenOff`: a sword on the action bar isn't worn again by itself.
 - A restored root carries `Loaded`: one-time gifts (starting items, gear, quests, the punch skill) skip it, systems

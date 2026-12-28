@@ -10,12 +10,6 @@ void fetch_equip_slots_parts(ecs *world, entity_array_d* entities, entity e) {
     }
 }
 
-void on_frame_updated_equipment(ecs* world, entity body) {
-    if (zox_valid(body)) {
-       zox_set(body, BodyDirty, { zox_generate_body_start });
-    }
-}
-
 void data_ui_equipment_event(ecs* world, ClickEventData event) {
     const entity mouse = get_player_data_mouse(world, event.clicker);
     if (!zox_valid(mouse)) {
@@ -28,7 +22,7 @@ void data_ui_equipment_event(ecs* world, ClickEventData event) {
     const entity clicked_data = zox_get_link(world, event.clicked, DataLink);
     const entity any_data = zox_valid(clicked_data) ? clicked_data : mouse_data;
     if (data_ui_click_transfer(world, mouse, event.clicked)) {
-        on_frame_updated_equipment(world, zox_get_parent(world, any_data));
+        on_frame_updated_parts(world, zox_get_parent(world, any_data));
     }
 }
 

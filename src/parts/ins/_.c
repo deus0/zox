@@ -13,3 +13,6 @@
 #include "hood.c"
 #include "cane.c"
 #include "remains.c"  // head.c's nodes
+// gear and the Parts window
+#include "parts_window.c"
+#include "realm_equip.c"

@@ -491,11 +491,11 @@ waits src/npcs/tst/npc_feel.c 2
 waits src/npcs/tst/npc_talk.c 1
 waits src/npcs/tst/npcs_after_load.c 3
 waits src/npcs/tst/quest_dialogue.c 1
-waits src/parts/equipment/tst/arm_length.c 1
-waits src/parts/equipment/tst/body_views.c 3
-waits src/parts/equipment/tst/handling_views.c 1
-waits src/parts/equipment/tst/punch_views.c 1
+waits src/parts/tst/arm_length.c 1
+waits src/parts/tst/body_views.c 3
 waits src/parts/tst/feet_removed.c 1
+waits src/parts/tst/handling_views.c 1
+waits src/parts/tst/punch_views.c 1
 waits src/physics/tst/long_frame.c 2
 waits src/pickups/tst/vox_item.c 1
 waits src/portals/tst/dispose.c 2
@@ -913,7 +913,7 @@ mainthread src/inputs/sys/actions.c 1
 mainthread src/items/sys/_.c 2
 mainthread src/maps/sys/_.c 1
 mainthread src/particles/particles2/sys/_.c 1
-mainthread src/parts/equipment/sys/_.c 1
+mainthread src/parts/sys/_.c 1
 mainthread src/plots/prof/_.c 3
 mainthread src/saves/sys/_.c 2
 mainthread src/streaming/sys/_.c 1
@@ -1006,8 +1006,6 @@ places src/particles/_.c 15
 places src/particles/particles2/_.c 18
 places src/particles/particles3/_.c 6
 places src/particles/particles3/sys/_.c 1
-places src/parts/equipment/sys/_.c 2
-places src/parts/sys/_.c 4
 places src/physics/physics2/_.c 14
 places src/pickups/_.c 12
 places src/pickups/sys/_.c 1

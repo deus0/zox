@@ -1,12 +1,9 @@
 #include "character.c"
 #include "combine.c"
 #include "bones.c"
+#include "equip.c"
 
-void zox_systems_bodys(ecs* world) {
-    zox_observer(part_slot_data_changed, EcsOnAdd, [none] (slots.DataLink, *), [none] parts.BodySlot);
-    zox_observer(part_slot_data_changed, EcsOnAdd, [none] (slots.DataLink, *), [none] parts.EquipSlot);
-    zox_observer(part_slot_data_removed, EcsOnRemove, [none] (slots.DataLink, *), [none] parts.BodySlot);
-    zox_observer(part_slot_data_removed, EcsOnRemove, [none] (slots.DataLink, *), [none] parts.EquipSlot);
+void zox_systems_parts(ecs* world) {
     zox_system_1(parts_window_refresh, zoxp_spawn, [none] parts.PartsDirty);
     zox_system(
         body_combine_system,
@@ -30,5 +27,20 @@ void zox_systems_bodys(ecs* world) {
         [in] blocks.BlockScale,
         [out] parts.BodyDirty,
         [none] bones.SkeletonOwner,
+    );
+    zox_system_1(
+        character_player_equips_system,
+        zoxp_spawn,
+        [in] characters.GenerateCharacter,
+        [out] parts.BodyDirty,
+        [none] players.PlayerCharacter,
+        [none] !saves.Loaded     // a character its journal restored has its starting gifts
+    );
+    zox_system_1(
+        character_restored_equips_system,
+        zoxp_spawn,
+        [in] characters.GenerateCharacter,
+        [out] parts.BodyDirty,
+        [none] saves.Loaded
     );
 }

@@ -2,7 +2,7 @@
 
 How a character's body is built from parts, and how gear (hats, shirts, shorts, shoes) is worn on it.
 
-- Parts: [src/parts](../../src/parts), including `parts/equipment` as code within the same ECS module
+- Parts: [src/parts](../../src/parts)
 - Attachment definitions and dynamic slot ownership: [parts.md](../modules/parts.md)
 - Slots: [src/slots](../../src/slots)
 - The realm's parts and gear: [zoxel/src/characters/sys/body_parts.c](https://github.com/deus0/zoxel/blob/master/src/characters/sys/body_parts.c) and
@@ -83,7 +83,7 @@ Each step sets the next by the character's `BodyDirty` and `GenerateCharacter`.
      `EquipSlot`, its kind's tag and its `SlotType`. `part_slot_spawn_gear` spawns a part's gear definitions on the
      slot it's attached to, for its side, so a new gear slot needs no engine code.
 2. Equipment systems run when generation ends:
-   - `character_player_equips_system` (`src/parts/equipment/sys/character.c`) puts the realm's first `Hat`, `Shirt`, `Shorts`
+   - `character_player_equips_system` (`src/parts/sys/equip.c`) puts the realm's first `Hat`, `Shirt`, `Shorts`
      and `Shoes` in every player slot with the matching tag (a shoe in each `ShoeSlot`).
    - `character_npc_equips_system` (`zoxel/src/characters/sys/equipment.c`) gives each town villager a shirt and shorts variant
      selected from its own `Seed`, independently of spawn order and the global random stream.

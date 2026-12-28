@@ -24,6 +24,12 @@ byte is_data_body_part(ecs* world, entity data) {
     return zox_valid(data) && zox_has(data, BodyPart);
 }
 
+void on_frame_updated_parts(ecs* world, entity body) {
+    if (zox_valid(body)) {
+        zox_set(body, BodyDirty, { zox_generate_body_start });
+    }
+}
+
 void data_ui_body_event(ecs* world, ClickEventData event) {
     const entity mouse = get_player_data_mouse(world, event.clicker);
     if (!zox_valid(mouse)) {
@@ -43,6 +49,6 @@ void data_ui_body_event(ecs* world, ClickEventData event) {
     }
     const entity any_data = zox_valid(data) ? data : mouse_data;
     if (data_ui_click_transfer(world, mouse, event.clicked)) {
-        zox_set(zox_get_parent(world, any_data), BodyDirty, { zox_generate_body_start });
+        on_frame_updated_parts(world, zox_get_parent(world, any_data));
     }
 }
