@@ -10,6 +10,8 @@
 #include "pounce_aim.c"
 #include "play_dead.c"
 #include "summon.c"
+#include "glance.c"
+#include "npc_speed.c"
 #include "home.c"
 #include "sight.c"
 #include "skill_choice.c"
@@ -122,6 +124,10 @@ void zox_tsts_ai() {
     zox_tst_set_setup("npc_home", NULL, 1);
     zox_tst_add("npc_skill_choice", zox_tst_npc_skill_choice_ready, zox_tst_npc_skill_choice_check, 10);
     zox_tst_set_setup("npc_skill_choice", NULL, 1);
+    zox_tst_add("npc_speed", zox_tst_npc_speed_ready, NULL, 10);
+    zox_tst_set_setup("npc_speed", NULL, 1);
+    zox_tst_add("npc_glance", zox_tst_npc_glance_ready, zox_tst_npc_glance_check, 10);
+    zox_tst_set_setup("npc_glance", NULL, 1);
     zox_tst_add("summon", zox_tst_summon_ready, zox_tst_summon_check, 10);
     zox_tst_set_setup("summon", NULL, 1);
 }

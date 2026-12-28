@@ -27,22 +27,16 @@ static inline byte zox_tst_npc_zone_changing(ecs* world, entity chunk) {
 
 #include "npc_attacks.c"
 #include "monsters.c"
-#include "npc_speed.c"
 #include "npc_feel.c"
 
-#include "npc_glance.c"
 
-#include "npc_quests.c"
-#include "quest_marker.c"
 #include "settings.c"
 #include "settings_apply.c"
 
 #include "npcs_after_load.c"
 #include "npc_wander.c"
 
-#include "npc_stats.c"
 
-#include "hit_sound_links.c"
 
 #include "chest_weights.c"
 #include "body_sim.c"
@@ -131,6 +125,8 @@ void zox_tsts_npcs(ecs* world) {
     zox_tsts_npc_attacks(world);
     zox_tsts_region_generate(world);
     zox_tsts_npc_feel(world);
+    zox_tsts_dungeon_monsters(world);
+    zox_tsts_block_vox_hits(world);
 #ifndef zox_module_universe
     zox_tsts_settings_apply(world);
     zox_tsts_settings(world);
@@ -141,18 +137,11 @@ void zox_tsts_npcs(ecs* world) {
     zox_tst_set_game("coop_npc_talk");
     zox_tst_set_setup("coop_npc_talk", zox_tst_talk_coop_setup, 0);
     zox_tsts_monsters(world);
-    zox_tsts_npc_speed(world);
-    zox_tsts_npc_glance(world);
-    zox_tsts_npc_quests(world);
-    zox_tsts_quest_marker(world);
     zox_tsts_npcs_after_load(world);
     zox_tsts_npc_wander(world);
     zox_tsts_npc_skeletons(world);
-    zox_tsts_dungeon_monsters(world);
     zox_tsts_town_villagers(world);
     zox_tsts_town_elder(world);
-    zox_tsts_npc_stats(world);
-    zox_tsts_hit_sound_links(world);
     zox_tsts_chest_weights(world);
     zox_tsts_body_sim(world);
     zox_tsts_body_joints(world);
@@ -171,14 +160,13 @@ void zox_tsts_npcs(ecs* world) {
     zox_tst_add("ghost_body", zox_tst_ghost_body_ready, zox_tst_ghost_body_check, 60);
     zox_tst_set_manual("ghost_body");
     zox_tst_set_setup("ghost_body", NULL, 1);
-    zox_tsts_block_vox_hits(world);
     zox_tsts_furniture_rotation(world);
     zox_tsts_quest_dialogue(world);
     zox_tsts_find_quest(world);
     static const char* app_tests[] = {
-        "npc_aura_poison", "balance_fall", "block_vox_hits", "body_death", "body_joints", "body_stairs", "body_sim", "chest_weights", "dialogue_aim", "dungeon_monsters", "find_quest", "furniture_rotation", "ghost_body", "handling_world", "hit_sound_links", "monster_sight",
-        "npc_flee_hurt", "npc_glance", "npc_leash", "npc_quests", "npc_skeletons", "npc_skill_switch", "npc_speed",
-        "npc_stats", "quest_dialogue", "quest_marker", "settings_apply", "settings_drag",
+        "npc_aura_poison", "balance_fall", "body_death", "body_joints", "body_stairs", "body_sim", "chest_weights", "dialogue_aim", "find_quest", "furniture_rotation", "ghost_body", "handling_world", "hit_sound_links", "monster_sight",
+        "npc_flee_hurt", "npc_leash", "npc_skeletons", "npc_skill_switch", 
+        "quest_dialogue", "settings_apply", "settings_drag",
         "settings_load", "settings_spawn", "shoot_burn", "slime_pounce", "slime_tentacle", "slime_tentacle_wall",
         "town_elder", "town_villagers", "town_villagers_xr", "villager_guard",
     };

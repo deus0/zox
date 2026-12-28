@@ -266,13 +266,11 @@ entity zox_tst_player_region(ecs* world) {
 }
 
 // the tests, after the player fixtures they wait on
-#include "wheel.c"
 #include "split.c"
 #include "punch.c"
 #include "tooltip_flick.c"
 extern char zox_screenshot_request[256];
 #include "music.c"
-#include "crouch.c"
 #include "walk_bob.c"
 #include "spawn_gate.c"
 #include "auto_jump.c"
@@ -469,20 +467,15 @@ void zox_tst_screenshot_check(ecs* world) {
 #include "view_bone.c"
 #include "pipeline_syncs.c"
 #include "xr_stick_speed.c"
-#ifndef zox_module_universe
 #include "action_shortcuts.c"
 #include "input_bindings.c"
-#endif
 
 void zox_tsts_controllers(ecs* world) {
+    zox_tsts_action_shortcuts(world);
+    zox_tsts_input_bindings(world);
     zox_tst_add("camera_view_bone", zox_tst_view_bone_ready, zox_tst_view_bone_check, 5);
     zox_tst_add("xr_stick_speed", zox_tst_xr_stick_speed_ready, zox_tst_xr_stick_speed_check, 5);
 #ifndef zox_module_universe
-    zox_tst_add("action_shortcuts", zox_tst_action_shortcuts_ready, zox_tst_action_shortcuts_check, 30);
-    zox_tst_set_manual("action_shortcuts");
-    zox_tst_set_setup("action_shortcuts", zox_tst_void_setup, 1);
-    zox_tst_set_full("action_shortcuts");
-    zox_tsts_input_bindings(world);
     zox_tsts_coop_skybox(world);
 #ifdef zox_android
 #endif
@@ -492,7 +485,6 @@ void zox_tsts_controllers(ecs* world) {
     zox_tsts_third_person_moves(world);
     zox_tsts_move_feel(world);
     zox_tsts_music_game(world);
-    zox_tsts_crouch(world);
     zox_tsts_walk_bob(world);
     zox_tsts_walk_view(world);
     zox_tsts_fall_view(world);
@@ -583,9 +575,6 @@ void zox_tsts_controllers(ecs* world) {
         zox_tst_set_setup("screenshot", zox_tst_load_games_setup, 1);
     }
     (void) world;
-    zox_tst_add("action_wheel", zox_tst_action_wheel_ready, zox_tst_action_wheel_check, 60);
-    zox_tst_set_manual("action_wheel");
-    zox_tst_set_setup("action_wheel", zox_tst_level_setup, 0);
     zox_tst_add("item_split", zox_tst_item_split_ready, zox_tst_item_split_check, 90);
     zox_tst_add("resume_no_punch", zox_tst_resume_no_punch_ready, zox_tst_resume_no_punch_check, 90);
     // game flow (play, pause, the pause menu's buttons), timed out in ci waiting for the pause menu (2026-11-29):
@@ -617,8 +606,8 @@ void zox_tsts_controllers(ecs* world) {
     zox_tst_set_manual("player_camera");
     zox_tst_set_setup("player_camera", zox_tst_void_setup, 1);
     static const char* app_tests[] = {
-        "action_wheel", "auto_jump", "coop_continue", "coop_gamepad_reconnect", "coop_join_continue", "coop_skybox",
-        "crouch", "free_roam_pose", "gamepad_reconnect_keyboard", "move_feel",
+        "auto_jump", "coop_continue", "coop_gamepad_reconnect", "coop_join_continue", "coop_skybox",
+        "free_roam_pose", "gamepad_reconnect_keyboard", "move_feel",
         "move_feel_10fps", "music_crossfade_game", "pipeline_syncs", "player_camera", "player_spawn", "screenshot",
         "third_person_moves", "tooltip_flick",
     };

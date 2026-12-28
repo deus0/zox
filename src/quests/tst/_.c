@@ -8,6 +8,8 @@
 #include "reward_drop.c"
 #include "map_marker.c"
 #include "givers_markers.c"
+#include "marker_respawn.c"
+#include "npc_quests.c"
 #include "quest_log.c"
 #include "quest_tooltip.c"
 
@@ -27,6 +29,10 @@ void zox_tsts_quests(ecs* world) {
     zox_tst_set_setup("quest_tooltip_name", NULL, 1);
     zox_tst_add("quest_givers_markers", zox_tst_quest_givers_markers_ready, zox_tst_quest_givers_markers_check, 10);
     zox_tst_set_setup("quest_givers_markers", NULL, 1);
+    zox_tst_add("quest_marker", zox_tst_quest_marker_ready, zox_tst_quest_marker_check, 10);
+    zox_tst_set_setup("quest_marker", NULL, 1);
+    zox_tst_add("npc_quests", zox_tst_npc_quests_ready, zox_tst_npc_quests_check, 10);
+    zox_tst_set_setup("npc_quests", NULL, 1);
     zox_tst_add("map_quest_marker", zox_tst_map_quest_marker_ready, zox_tst_map_quest_marker_check, 10);
     zox_tst_set_setup("map_quest_marker", NULL, 1);
 }

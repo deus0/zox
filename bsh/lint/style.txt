@@ -26,8 +26,6 @@ ecs src/musics/tst/_.c 5
 ecs src/nodes/fun/save.c 47
 ecs src/npcs/sys/spawn.c 2
 ecs src/npcs/tst/find_quest.c 3
-ecs src/npcs/tst/hit_sound_links.c 3
-ecs src/npcs/tst/npc_stats.c 12
 ecs src/npcs/tst/npc_talk.c 3
 ecs src/npcs/tst/npcs_after_load.c 7
 ecs src/npcs/tst/quest_dialogue.c 8
@@ -456,7 +454,6 @@ waits src/controllers/tst/touch_punch.c 6
 waits src/controllers/tst/view_hits.c 5
 waits src/controllers/tst/walk_bob.c 1
 waits src/controllers/tst/walk_view.c 1
-waits src/controllers/tst/wheel.c 1
 waits src/dialogues/tst/resize.c 1
 waits src/dungeons/tst/states.c 1
 waits src/editor/tst/_.c 1

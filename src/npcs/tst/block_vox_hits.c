@@ -45,7 +45,7 @@ static inline float3 zox_tst_bvhits_panel(int3 block, byte direction, float scal
 
 byte zox_tst_block_vox_hits_ready(ecs* world) {
     entity realm, terrain;
-    if (!zox_tst_npc_world(world, &realm, &terrain)) {
+    if (!zox_tst_npcs_ready(world, &realm, &terrain)) {
         return 0;
     }
     const entity air = zox_tst_air_chunk(world);
@@ -167,6 +167,7 @@ byte zox_tst_block_vox_hits_ready(ecs* world) {
             at.y += 3 * scale;
             zox_tst_bvhits_npcs[i] = spawn_character3_npc(world, humanoid, realm, terrain, 3 + i, 0, 0, at, quaternion_identity, NULL);
         }
+        zox_tst_step(1.0 / 60);     // a fall takes about 2 seconds of the game, the same at any frame rate
         zox_tst_bvhits_stage = 2;
         zox_tst_bvhits_frames = 0;
         return 0;
@@ -179,7 +180,7 @@ byte zox_tst_block_vox_hits_ready(ecs* world) {
         }
     }
     // landed: both fallen from where they spawned and still; they're held still their first 8 physics frames
-    //  (physics3d_disable_system), and frames here can take a second while the beds' meshes first build (software)
+    //  (physics3d_disable_system)
     byte landed = 1;
     for (byte i = 0; i < 2; i++) {
         const entity npc = zox_tst_bvhits_npcs[i];
@@ -217,6 +218,5 @@ void zox_tst_block_vox_hits_check(ecs* world) {
 
 void zox_tsts_block_vox_hits(ecs* world) {
     zox_tst_add("block_vox_hits", zox_tst_block_vox_hits_ready, zox_tst_block_vox_hits_check, 60);
-    zox_tst_set_manual("block_vox_hits");
-    zox_tst_set_setup("block_vox_hits", NULL, 1);   // an air chunk of its own, no player or town
+    zox_tst_set_setup("block_vox_hits", zox_tst_world_setup, 1);   // an air chunk of its own, no player or town
 }

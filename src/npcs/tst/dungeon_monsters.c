@@ -1,6 +1,6 @@
 // tst: dungeon_monsters, a dungeon's monster rooms spawn their monsters as a chunk holding their floor spawns its npcs
 //  (sys/spawn.c npcs_spawn_dungeon_monsters)
-//  - a realm of its own (zox_tst_npc_world), a bare region (done generating) holding one dungeon laid in the void
+//  - a realm of its own (zox_tst_npcs_ready), a bare region (done generating) holding one dungeon laid in the void
 //    (y 1000, nothing streams there), its layout and roles spawned (dungeons ins/layout.c); a bare chunk over the
 //    floor of its first monster room
 //  - spawned: as many monsters as its monster rooms with floor in the chunk hold (DungeonMonsters), each a Monster
@@ -36,7 +36,7 @@ static inline int zox_tst_dmon_linked(ecs* world, entity chunk, float3* spots, i
 
 byte zox_tst_dungeon_monsters_ready(ecs* world) {
     entity realm, terrain;
-    if (!zox_tst_npc_world(world, &realm, &terrain)) {
+    if (!zox_tst_npcs_ready(world, &realm, &terrain)) {
         return 0;
     }
     if (zox_tst_dmon_stage == 0) {
@@ -143,6 +143,6 @@ void zox_tst_dungeon_monsters_check(ecs* world) {
 
 void zox_tsts_dungeon_monsters(ecs* world) {
     zox_tst_add("dungeon_monsters", zox_tst_dungeon_monsters_ready, zox_tst_dungeon_monsters_check, 120);
-    zox_tst_set_manual("dungeon_monsters");
-    zox_tst_set_setup("dungeon_monsters", NULL, 1);
+
+    zox_tst_set_setup("dungeon_monsters", zox_tst_world_setup, 1);
 }

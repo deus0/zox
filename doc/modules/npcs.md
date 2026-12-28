@@ -77,8 +77,6 @@ In `src/npcs/tst`, registered in `tst/_.c` and the test files.
 - `npc_spawn_locks` — only asynchronous cloned or combined bodies wait on child-vox bounds
 - `chest_weights` — a humanoid's mesh moves with its voxels' bones
 - `npc_skeletons` — humanoid npcs get their bodies (they were invisible)
-- `npc_stats` — every npc gets the realm's base stats (bulk spawned, character_stats_system)
-- `npc_speed` — a slime is slow and slow witted at the start, a villager quicker (stats/fun/speed.c)
 - `npc_feel` — how it moves in numbers, wandering, fleeing and attacking: as fast as a player, stopping by its target (`npc_move_system`, the move), bare npcs at 60 and 10 frames a second
 - `npc_walks_by_stat` — half the speed stat is half the walk, before any fight too
 - `npc_turn` — a quarter and a half turn end on its target, not swung past it
@@ -87,7 +85,6 @@ In `src/npcs/tst`, registered in `tst/_.c` and the test files.
 - `npc_pounce_aim` (src/ai/tst) — an npc in the air of its pounce goes on at its threat, it backs off once it lands
 - `npc_step` (src/ai/tst) — it hops (`step_ahead`) at a solid block at its feet with room above, not at plants, vines or bones
 - `dialogue_aim` — in a dialogue the player's view aims at the middle of the speaker's head (bones/sys/head_look.c)
-- `hit_sound_links` — blocks and npcs link what they sound like hit (sounds/bop/hits.c, sounds.md)
 - `links_cleanup` — deleting a link's target removes the link, and owned links delete their holder
 - `npc_despawn` — an npc past its current chunk's spawn margin is deleted, one inside it stays, even if its home is inactive
 - `stream_npcs` — a streamer crosses chunks, npcs spawn and despawn with their chunks

@@ -30,6 +30,7 @@ entity zox_tst_head_camera_pitch(ecs* world, entity skeleton, float pitch) {
 #include "finger_curl.c"
 #include "walk_motion.c"
 #include "walk_body.c"
+#include "crouch.c"
 #include "feet_planted.c"
 #include "locomotion.c"
 #include "leg_joints.c"
@@ -62,6 +63,7 @@ void zox_tsts_bones(ecs* world) {
     zox_tsts_feet_planted(world);
     zox_tsts_locomotion(world);
     zox_tsts_leg_joints(world);
+    zox_tsts_crouch(world);
     zox_tst_add("bone_sway", zox_tst_bone_sway_ready, zox_tst_bone_sway_check, 30);
     zox_tst_set_setup("bone_sway", NULL, 1);
     zox_tsts_locomotion_shoved(world);

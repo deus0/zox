@@ -17,6 +17,13 @@ float zox_tst_bob_view_min[2] = { 999, 999 }, zox_tst_bob_view_max[2] = { -999, 
 float zox_tst_bob_ran = 0;          // the least RunBlend measured running
 int zox_tst_bob_turns = 0, zox_tst_bob_samples = 0;
 
+// how high its head is above its skeleton
+static inline float zox_tst_walk_bob_head(ecs* world, entity character) {
+    const entity skeleton = get_skeleton(world, character);
+    const entity head = zox_get_link(world, skeleton, HeadBoneLink);
+    return zox_valid(head) ? zox_getv(head, Position3D).y - zox_getv(skeleton, Position3D).y : 0;
+}
+
 byte zox_tst_walk_bob_ready(ecs* world) {
     zox_tst_step(1.0 / 60);     // the same on any machine: a busy one's slower frames bobbed the view more
     if (!zox_tst_player_spawn_ready(world)) {
@@ -70,7 +77,7 @@ byte zox_tst_walk_bob_ready(ecs* world) {
         zox_tst_pad_stick = float2_zero;
         return 1;
     }
-    const float head = zox_tst_crouch_head(world, character);
+    const float head = zox_tst_walk_bob_head(world, character);
     const float phase = zox_getv(skeleton, SwingPhase);
     if (zox_tst_bob_samples) {
         float step = phase - zox_tst_bob_phase_last;

@@ -6,6 +6,8 @@
 #include "step_gap.c"
 #include "save_home.c"
 #include "model_seed.c"
+#include "hit_sound_links.c"
+#include "crouch_speed.c"
 #include "jump.c"
 #include "character2.c"
 #include "player_start.c"
@@ -31,6 +33,10 @@ void zox_tsts_characters(ecs* world) {
     zox_tst_set_setup("character_home_save", NULL, 1);
     zox_tst_add("character_model_seed", zox_tst_character_model_seed_ready, zox_tst_character_model_seed_check, 30);
     zox_tst_set_setup("character_model_seed", NULL, 1);
+    zox_tst_add("hit_sound_links", zox_tst_hit_sound_links_ready, NULL, 10);
+    zox_tst_set_setup("hit_sound_links", NULL, 1);
+    zox_tst_add("crouch_speed", zox_tst_crouch_speed_ready, NULL, 10);
+    zox_tst_set_setup("crouch_speed", NULL, 1);
     zox_tst_add("character2_circle", zox_tst_character2_circle_ready, zox_tst_character2_circle_check, 10);
     zox_tst_set_setup("character2_circle", NULL, 1);
 }
