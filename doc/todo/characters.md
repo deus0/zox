@@ -12,9 +12,16 @@ Characters, bodies, physics, combat: features to do, by module. The near queue i
   model nodes if the current boxes, bevels and paint can't make them
 - Patrol paths and routines for npcs (by the time of day)
 - A sphere collider under npcs that detects nearby characters: spawns and removes their name labels and markers
-- Noticing (post mvp, close by is fine for now): npcs notice you by hearing your footsteps (louder running, nearer)
-  or seeing you in a vision cone (in front, in range, not behind walls); their glance (ai/sys/glance.c) and turning
-  come after noticing
+- Npcs' senses (2026-12-28), one module of its own (`senses`) for anyone, npc or player: what one sees, hears and smells, how far, which way,
+  how clearly. Today an npc keeps one target, the closest player or monster in 8m of a cone before it (ai/sys/sight.c), and hears nothing
+	- sight picks its target from what is sensed, no second pair of eyes. How well one sees goes by the light where the other stands
+	  ([rendering.md](rendering.md), [the design](../design/lighting.md))
+	- hearing: footsteps (louder running, nearer), fights, doors. Its glance (ai/sys/glance.c) and turning come after noticing
+	- smell: a character drops its scent on the ground as it goes, and an npc with a nose follows it from old to fresh, round corners
+	  and with no one in sight. Kinds of scent: a person, a beast, blood, food
+	- a scent fades over time and is gone, faster the stronger the wind is there
+	- wind by place, an octree a chunk (`WindOctree`): strong on a ridge, still indoors and in a cave. Not made yet, wind is one
+	  for all today. It could carry a scent down its way later
 - Boneless npcs (slimes, critters) turn their body to a player they notice (`FaceDirection`, modules/characters.md);
   a tumble or hop fights stay_upright_system
 - Npcs remember where they were and walk back home: a despawned npc returns at its home now (NpcHome, its seed),
