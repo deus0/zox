@@ -39,7 +39,7 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - looks wrong in game: moving the arms moves the shirt's torso. The bones follow the mask; the shirt's sleeves
         are as deep as the torso at Block Res 6 (a slab at each side, its slice in tst clothes_res6), so they swing
         with the arms: the shirt graph's sleeves to fit the arm (an art pass)
-      - parked: one garment fitted to each wearer, its fits cached (doc/plans/clothes_fit.md)
+      - one garment fitted to each wearer: 0.3, first item
       - clothes fitted per build (gear_builds_spawn, combine_fitted), bones grown from the body a part a turn,
         stopping at air and set bones: lands at finer Block Res (cloth several voxels thick); at Block Res 4 the cloth is
         one voxel thick, a side and a sleeve one wall: pose the character models (arms out from the torso) for those
@@ -60,6 +60,15 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
         indices, none over open land; 2-5% slower on the PC (cpu bound). Next: the Quest's gpu time first (towns and
         mountains are common), then each eye's own depth pyramid (xr draws each eye in its own pass)
 ## 0.3 Asked for 2026-12-29
+0. [ ] [parts] gear fits its wearer: a cloth item adjusts to the body's shape as it's equipped, one item for a thin, a round or a tall
+      body, any person kind, player and npc ([clothes_fit.md](../plans/clothes_fit.md)). Very important with all the new clothes: each
+      suit makes five models now, one a build, and a body between two builds wears the nearest
+      - the way (decided 2026-12-29): the shape is read from the body's own voxels as they are, and the cloth is made round it, its
+        thickness and cut kept from the item. No builds, no shape data beside the voxels, so any body fits
+      - a body that changes its shape (fatter, a new part, another kind) has its clothes fitted again
+      - done when: every clothes item on the thinnest, roundest and tallest body has no skin through it, no gap and no stretched
+        pattern, taken off and worn by another it fits them, and a town's bodies cost no more to make than now
+      - a worker of its own once the rounder bellies of 10 are in, which change the bodies it fits. Shops go on beside it
 1. [ ] [neurals] back to ecs: small neurons, an entity each, beside cluster neurons, one entity of many worked through in a batch, so there
       is both ecs control and batch processing (doc/design/neurals.md). Every neuron runs every frame on its sources' last signals
       (decided 2026-12-29: responsive and fluid first, learning may be worse and is polished after). Its reaction, learning and speed in

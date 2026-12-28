@@ -1,4 +1,16 @@
-# Clothes fitted to their wearer: one garment, its fits cached (parked 2026-12-21)
+# Clothes fitted to their wearer: one garment, its fits cached
+
+Picked up again 2026-12-29 ([current.md](../todo/current.md), 0.3), parked from 2026-12-21 till then.
+
+Decided 2026-12-29, in place of the two ways below: a garment reads the body's present voxels and is made round them, when it's put on
+and again whenever the body's shape changes. The body's shape as inputs of the garment's node graph was the other way thought of; the
+voxels were chosen, they hold for any body however it was made.
+
+- to work out first: which voxels a garment asks (the part under its slot, its neighbours' at the seams), how its cut is kept (a neck, a
+  hem, tails, lapels: marks placed by where the body's edges are), what tells it the body changed, and where its fit is kept so two alike
+  bodies share one
+- like a small cloth simulator, run as it's fitted and not each frame: tight parts lie on the body, loose ones (tails, a skirt, a wide
+  sleeve) hang down from where they're held and rest on what's under them. Tight first, hanging after
 
 Decided 2026-12-24, for next week: a shirt fits any chest and adapts to each body. Its fits are cached by the chest item
 they were made for (a shirt and a chest: one model), so everyone with that chest shares it. This replaces the cache by
