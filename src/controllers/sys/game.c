@@ -25,7 +25,7 @@ void controller_player_state_event(iter* it) {
             if (zox_valid(mouse)) {
                 zox_setv(mouse, MouseLock, can_move);
             } else {
-                zox_loge("No Mouse Found on player.");
+                zox_logv("No Mouse Found on player.");     // none with no screen
             }
             /*if (!zox_valid(character->value)) {
                 continue;

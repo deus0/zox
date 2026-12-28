@@ -90,7 +90,7 @@ static void character_journal_load(ecs* world) {
         } else if (zox_has(player, HomePosition)) {
             zox_remove(player, HomePosition);
         }
-        const entity camera = zox_get_link(world, player, CameraLink);
+        const entity camera = player_streamer(world, player);
         const entity realm = zox_get_link(world, zox_get_parent(world, player), RealmLink);
         // its realm from the start: quit before its chunk came, a failed save still holds the realm (games state)
         if (zox_valid(realm)) {

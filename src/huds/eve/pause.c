@@ -7,6 +7,9 @@ void player_state_pause_ui(ecs* world, entity player, byte state) {
     byte dbg_log = 0;
     entity canvas = player_own_canvas(world, player);
     entity camera = zox_get_link(world, player, CameraLink);
+    if (!zox_valid(canvas) && !zox_valid(camera)) {
+        return;     // no screen (--headless)
+    }
     if (!zox_valid(canvas)) {
         zox_loge("Canvas is missing for Player [%s]", zox_getn(player));
         return;

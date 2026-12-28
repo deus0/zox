@@ -48,9 +48,11 @@ void zox_systems_streaming(ecs* world) {
     // zox_set(zox_id(chunk_frustum_system), SystemDeltaMax, {  zox_lag_cutoff * 2 });
     // streams
     // main thread
-    zox_system_1(
+    zox_filter(stream_end_streamers, [none] streaming.Streamer);
+    zox_system_ctx_1(
         stream_end_system,
         zoxp_spawn,
+        stream_end_streamers,
         [in] chunks3.ChunkLinks,
         [in] streaming.TerrainSpawnQueue,
         [in] StreamEndEvent,

@@ -8,7 +8,9 @@ void camera_player_state_event(iter* it) {
         zox_sys_i(PlayerState, state);
         entity camera = zox_get_link(world, e, CameraLink);
         if (!zox_valid(camera)) {
-            zox_loge("Player's camera is invalid [%s]", zox_sys_e_name);
+            if (!zox_has(e, Streamer)) {     // with no screen they have none (player_add_streamer)
+                zox_loge("Player's camera is invalid [%s]", zox_sys_e_name);
+            }
             continue;
         }
         // XR's camera has a vignette but no blur, cameras without post processing neither

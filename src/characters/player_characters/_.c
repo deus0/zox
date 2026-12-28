@@ -1,5 +1,6 @@
 // a player's character over a game (doc/modules/characters.md): where it starts, its spawn, respawn, end and journal
 #include "com/_.c"
+#include "fun/_.c"
 #include "ins/_.c"
 #include "ins/walker.c"
 #include "eve/_.c"

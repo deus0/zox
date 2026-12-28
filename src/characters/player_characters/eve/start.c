@@ -1,4 +1,5 @@
-// the camera starts where the player's character is (or will spawn), its terrain streams in around it
+// the camera (a player with no screen, their own streamer) starts where the player's character is (or will spawn), its
+//  terrain streams in around it
 void game_start_camera_at(
     ecs* world,
     entity camera,
@@ -31,8 +32,10 @@ void game_start_camera_at(
         terrain_position.z
     };
     zox_set(camera, Position3D, { position });
-    zox_set(camera, Euler, { euler });
-    zox_set(camera, Rotation3D, { rotation });
+    if (zox_has(camera, Rotation3D)) {
+        zox_set(camera, Euler, { euler });
+        zox_set(camera, Rotation3D, { rotation });
+    }
     zox_set_link(world, camera, StreamLink, terrain);
     zox_set(camera, StreamPosition, { terrain_position });
     zox_set(camera, StreamPosition2, { terrain_position2 });
@@ -50,7 +53,7 @@ void player_state_game_begin(
     if (state != zox_player_state_loading || !zox_has(player, Player3)) {
         return;
     }
-    entity camera = zox_get_link(world, player, CameraLink);
+    entity camera = player_streamer(world, player);
 #ifdef zox_safety_checks
     if (!zox_valid(camera)) {
         zox_loge("Player has no Camera");

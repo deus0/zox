@@ -31,14 +31,16 @@ void attach_character3_player(
     movement_lock(world, e, movement_lock_chunk | (zox_getv(prefab, GenerateCharacter) ? movement_lock_bounds : 0));
     // Player
     zox_link(world, e, PlayerLink, player);
-    // camera
-    zox_setv(camera, Target, e);
-    zox_add(camera, AttachDirty);
+    // its camera, none with no screen
+    if (zox_valid(camera)) {
+        zox_setv(camera, Target, e);
+        zox_add(camera, AttachDirty);
+        zox_link(world, e, CameraLink, camera);
+        zox_link(world, camera, CharacterLink, e);
+    }
     // New links
     zox_link(world, e, Player, player);
-    zox_link(world, e, CameraLink, camera);
     zox_link(world, player, CharacterLink, e);
-    zox_link(world, camera, CharacterLink, e);
 }
 
 

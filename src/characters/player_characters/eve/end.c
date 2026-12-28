@@ -25,7 +25,7 @@ void player_state_game_end(
         camera_detach(world, camera);
         // zox_unlink(world, camera, CharacterLink, character);
         // zox_setv(camera, CharacterLink, 0);
-    } else {
+    } else if (!player_streamer(world, player)) {
         zox_loge("[zox_player_state_the_end] Invalid [camera]");
     }
     if (zox_valid(character)) {

@@ -62,14 +62,16 @@ void player3_respawn_event(iter* it) {
         if (zox_valid(character) && !zox_has(character, Dead)) {
             continue;
         }
-        const entity camera = zox_get_link(world, e, CameraLink);
+        const entity camera = player_streamer(world, e);
         const entity realm = zox_get_link(world, zox_get_parent(world, e), RealmLink);
         const entity terrain = zox_valid(realm) ? zox_get_link(world, realm, TerrainLink) : 0;
         if (!zox_valid(camera) || !zox_valid(terrain)) {
             zox_loge("[player3_respawn_event] [%s] has no camera or terrain", zox_getn(e));
             continue;
         }
-        camera_detach(world, camera);
+        if (camera != e) {
+            camera_detach(world, camera);
+        }
         if (zox_valid(character)) {
             zox_add(character, CharacterJournalUnload);
             // a failed save keeps the body a while: not the player's now, nor has it a camera to take back

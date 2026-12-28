@@ -102,6 +102,40 @@ static byte zox_tst_stream_end_meshes_ready(ecs* world) {
     return 1;
 }
 
+// tst: stream_end_unseen, land with no camera on it is loaded with no meshes (a player with no screen, their own streamer);
+//  one camera on it and they are waited for
+static byte zox_tst_stream_end_unseen_ready(ecs* world) {
+    static entity terrain, streamer;
+    if (!terrain) {
+        zox_tst_stream_gate_old_near = terrain_lod_near;
+        zox_tst_stream_gate_old_y = world_height_default;
+        terrain_lod_near = 0;
+        world_height_default = 0;
+        terrain = zox_new();
+        zox_add(terrain, Loading);
+        zox_setv(terrain, StreamEndEvent, NULL);
+        zox_setv(terrain, TerrainSpawnQueue, 0);
+        ChunkLinks links = { .value = create_int3_hashmap(1) };
+        zox_set_ptr(terrain, ChunkLinks, links);
+        zox_set(zox_tst_stream_gate_chunk(world, terrain), VoxelNode, { .value = 1 });
+        streamer = zox_new();
+        zox_add(streamer, Streamer);
+        zox_set(streamer, CameraPlanes, { 0 });
+        zox_link(world, streamer, StreamLink, terrain);
+        return 0;
+    }
+    zox_run(world, zox_id(stream_end_system));
+    zox_tst_check(zox_has(terrain, Loading), "a camera on it, its land was loaded with no mesh");
+    zox_remove(streamer, CameraPlanes);
+    zox_run(world, zox_id(stream_end_system));
+    zox_tst_check(!zox_has(terrain, Loading), "with no camera on it, its land waits for a mesh");
+    zox_delete(streamer);
+    zox_delete(terrain);
+    terrain_lod_near = zox_tst_stream_gate_old_near;
+    world_height_default = zox_tst_stream_gate_old_y;
+    return 1;
+}
+
 static void zox_tst_stream_end_meshes_check(ecs* world) {
     (void) world;
 }
@@ -116,4 +150,7 @@ void zox_tsts_stream_end(ecs* world) {
     zox_tst_set_setup("stream_end_gate", NULL, 1);
     zox_tst_add("stream_end_meshes", zox_tst_stream_end_meshes_ready, zox_tst_stream_end_meshes_check, 30);
     zox_tst_set_setup("stream_end_meshes", NULL, 1);
+    zox_tst_add("stream_end_unseen", zox_tst_stream_end_unseen_ready, zox_tst_stream_end_meshes_check, 30);
+    zox_tst_set_setup("stream_end_unseen", NULL, 1);
+    zox_tst_set_manual("stream_end_unseen");
 }

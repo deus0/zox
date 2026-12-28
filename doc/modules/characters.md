@@ -136,6 +136,11 @@ an npc's ai ([npcs.md](npcs.md#how-they-move)).
 Joining a room gives a `SpawnPosition` (its host's), so nothing is asked. A game with its own start sets one, or answers the
 ask itself. Tests: `player_start`, `town_start`, `coop_homes`.
 
+A player with no screen (a text game, a run without a window) has no camera: `player_add_streamer` makes the player its own
+streamer. It's at its place while its land loads, then `player_streamer_system` keeps it at its character, and stays when
+that one dies. Whatever moves the land asks `player_streamer`, the camera when there is one. `on_boot_game_ui` adds it when
+there's no window. Test: `player_streamer`.
+
 ### Its spawn, respawn and end
 - `player_begin_system` spawns it once its land's there: at its bed, its place, or as its [journal](saves.md#playerjournal)
   had it. `player_spawn_gate`

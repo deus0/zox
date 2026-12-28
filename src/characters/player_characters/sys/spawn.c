@@ -158,7 +158,7 @@ entity game_start_player_new(
             return 0;
         }
     } else {
-        const float3 camera_position = zox_getv(zox_get_link(world, player, CameraLink), Position3D);
+        const float3 camera_position = zox_getv(player_streamer(world, player), Position3D);
         const int3 camera_block = real_position_to_block_position(camera_position, zox_getv(terrain, BlockScale));
         if (!find_position_in_terrain(world, terrain, camera_block, &placer)) {
             return 0;

@@ -30,7 +30,7 @@ void player_start_system(iter* it) {
         if (state->value != zox_player_state_new || dirty->value == zox_dirty_trigger || dirty->value == zox_dirty_active) {
             continue;
         }
-        const entity camera = zox_get_link(world, e, CameraLink);
+        const entity camera = player_streamer(world, e);
         const entity realm = zox_get_link(world, zox_get_parent(world, e), RealmLink);
         const entity terrain = zox_valid(realm) ? zox_get_link(world, realm, TerrainLink) : 0;
         if (!zox_valid(camera) || !zox_valid(terrain)) {

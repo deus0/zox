@@ -608,6 +608,7 @@ reach src/characters/jump/sys/footsteps.c 2
 reach src/characters/jump/sys/force2.c 1
 reach src/characters/player_characters/sys/spawn.c 1
 reach src/characters/player_characters/sys/start.c 3
+reach src/characters/player_characters/sys/streamer.c 1
 reach src/chunks/chunks3/io/sys/block_table.c 1
 reach src/chunks/chunks3/io/sys/save.c 1
 reach src/chunks/chunks3/net/_.c 10

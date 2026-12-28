@@ -184,6 +184,9 @@ void on_boot_game_ui(
     // headless has none: its game boots without waiting for one
     if (!zox_valid(app) || !zox_has(app, WindowSize)) {
         zox_logv("No spawning Cameras and Canvases");
+        if (zox_valid(zox_players[0]) && !zox_has(zox_players[0], Streamer)) {
+            player_add_streamer(world, zox_players[0]);     // no camera of theirs to load the land round
+        }
         if (zox_valid(app) && zox_valid(local_game)) {
             zox_setv(local_game, GameStateTarget, zox_game_boot);
         }
