@@ -11,6 +11,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
   and nothing placed them again (tst scroll_corner). A floating window's hidden undock button still drew its `<`
 - 2026-12-28 [samples] texture, a texture drawn by a node graph built in code, shown on a turning cube. model, a voxel model made by a node graph. pins, a pin wired to a variable and the graph run again. file, a graph saved and loaded back. sound, a ping from a sound graph played on an input action. The folders are basics, nodes and levels
 - 2026-12-28 [samples] levels: lift, door and stones, graybox beside them. A solid box, a capsule walker and a day's sky are one call each (`spawn_solid_box`, `spawn_capsule_walker`, `spawn_day_sky`)
+- 2026-12-28 [samples] basics: states, spawning, changes, optional and array, the ECS ones the first eight did not show
 - 2026-12-28 [core] every pair of tags lasts its frame the first time too: `Refresh` and `Update`, `PreInitialize` and `Initialize`, the nodes',
   `zoxd_system_dirty`'s, the slots' and the ui's select (tst first_tags, [why](../engine/states.md#timing))
 - 2026-12-28 [chunks] the first model or chunk ever changed gets its mesh: its three marks passed in one frame and nothing saw the last

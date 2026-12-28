@@ -11,10 +11,15 @@ subject at a time, and those to play are in games. One is named by its last fold
 | [systems](basics/systems/_.c) | tags, a query, a phase, moving over time, an observer |
 | [parents](basics/parents/_.c) | a small cube is the child of a big one that turns, and is carried round with it |
 | [queries](basics/queries/_.c) | finding and counting the entities that have a component, outside a system |
+| [optional](basics/optional/_.c) | one query for entities that may or may not have a component, its pointer NULL without it |
 | [events](basics/events/_.c) | a tag as an event: a system adds it, an observer answers it, the owner removes it |
+| [changes](basics/changes/_.c) | an observer that runs when a component is set, and the write that is silent |
 | [prefabs](basics/prefabs/_.c) | many entities from one prefab, and a variant of it |
 | [links](basics/links/_.c) | one entity points at another, and is told when the other is deleted |
+| [states](basics/states/_.c) | what a thing is doing as a tag, a system for the tag and one for its lack |
 | [timing](basics/timing/_.c) | a timer that ticks every second, and a fuse that deletes its entity after a few |
+| [spawning](basics/spawning/_.c) | many entities spawned over time, each deleting itself after a while |
+| [array](basics/array/_.c) | a component of your own that holds a list, a path of points walked over and over |
 | **rendering** | |
 | [cube](rendering/cube/_.c) | the player's camera, the sun and a lit mesh that turns |
 | [light](rendering/light/_.c) | the sun as a direction, swung round two cubes so their lit and dark sides move |

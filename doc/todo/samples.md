@@ -6,12 +6,7 @@ Done items move to [done.md](done.md).
 **Contents:** [To write](#to-write) · [Awkward in the engine](#awkward-in-the-engine)
 
 ## To write
-Basics, only what the first eight don't show
-- [ ] basics/states: a thing's state as tags, a query with `[none] !Tag`, a small state machine
-- [ ] basics/spawning: many spawned and deleted over time. Spawn phase and `DestroyInTime`
-- [ ] basics/changes: an observer on a component being set, beside `Dirty`
-- [ ] basics/optional: an optional query term, and a singleton
-- [ ] basics/array: a component of your own with an array
+Nothing is open. A singleton (state on one entity of its own, read by a query) is not shown on its own, it is the same as a tag and a query (basics/queries, basics/states).
 
 ## Awkward in the engine
 Found by writing samples, one line each. Nothing here was changed to make a sample work.
@@ -24,3 +19,6 @@ Found by writing samples, one line each. Nothing here was changed to make a samp
 - The debug pipe's `key` gives an action no press to observe: with `KeyDown` added to the action by hand the sound plays and the count goes up, so a press observer (`inputs.KeyDown`) can only be tried with a real key (nodes/sound)
 - A level has no trigger: a pad that opens a door is a rule in the door, an each query over `PlayerCharacter` inside its system, because `OverlapEvent` tells spheres and loose bodies only (levels/door)
 - A solid box that moves pushes a body out of its way and carries one standing on it up, but is not tested for coming down on one standing under it, so the walker starts on the lift (levels/lift)
+- A write through a system's pointer is silent to `EcsOnSet` observers and `zox_setv` is heard: the same change reads two ways (basics/changes)
+- An entity spawned this frame is not counted by `zox_count_types` till the frame ends, so a count taken at its spawn is one short (basics/spawning)
+- A `zoxc_arrayd` is added to with `add_to_<Name>(ptr, value)` through `zox_getm` of its component, the one place a pointer is held across a structural change by habit (basics/array)
