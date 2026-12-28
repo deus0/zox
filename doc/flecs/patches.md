@@ -60,6 +60,17 @@ it, and the bug is seen to be gone in the source.
 - Test: flecs_left_table
 - Upstream: still there at 77d7b9ade, not reported yet
 
+### A link cost 16 bytes for every 64 entities in the world
+
+- Marker: ZOXEL PATCH sparse pages
+- Problem: a non fragmenting link keeps a sparse set of its sources for each target. The set finds a source by its id in an array of pages
+  that began at id 0, so one source with id 60000 took 15 KB, and the set kept it once empty until its target was deleted. A world of
+  many meshes, each linked once, held 0.5 to 1 GB of them, half of all it used, and more the further one walked
+- Fix: the array begins at the first page the set uses, and an empty set starts again at its next id. Measured with 60,000 entities: a link
+  takes 1 KB, not 17, and the first link to a target 1.4us, not 14. Asking for a link takes as long as before
+- Test: flecs_link_pages
+- Upstream: still there at 77d7b9ade, not reported yet
+
 ## Known, not patched
 
 - Since 4.2.0, a child with `ChildOf` and a fragmenting link to a sibling that has `Parent` outlives their parent, empty. The sibling's

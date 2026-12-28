@@ -15,6 +15,7 @@
 #include "world_end.c"
 #include "id_reused.c"
 #include "root_records.c"
+#include "link_pages.c"
 #include "relied_on.c"
 #include "event_costs.c"
 #include "up_threads.c"
@@ -66,6 +67,8 @@ void zox_tsts_flecs(ecs* world) {
     zox_tst_set_setup("parent_id_reused", NULL, 1);
     zox_tst_add("nf_root_records", zox_tst_assume_ready, zox_tst_nf_root_records_check, 30);
     zox_tst_set_setup("nf_root_records", NULL, 1);
+    zox_tst_add("flecs_link_pages", zox_tst_assume_ready, zox_tst_link_pages_check, 10);
+    zox_tst_set_setup("flecs_link_pages", NULL, 1);
     zox_tst_add("flecs_wildcard_remove", zox_tst_wildcard_remove_ready, zox_tst_wildcard_remove_check, 30);
     zox_tst_add("flecs_event_costs", zox_tst_event_costs_ready, zox_tst_event_costs_check, 60);
     zox_tst_add("flecs_event_scaling", zox_tst_event_scaling_ready, zox_tst_event_scaling_check, 120);
