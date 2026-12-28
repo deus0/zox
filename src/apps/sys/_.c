@@ -1,6 +1,14 @@
 #include "settings.c"
+#include "rest.c"
 
 void zox_systems_apps(ecs* world) {
+    // off till the program has no window (fun/headless.c)
+    zox_system_1(
+        headless_rest_system,
+        zoxp_cleanup,
+        [none] apps.App
+    );
+    zox_disable(zox_id(headless_rest_system));
     // NOTE: Needs mainthread for GPU settings
     /*zox_system_1(
         app_boot_system,
