@@ -25,6 +25,9 @@ void import_sdl_inputs(ecs* world) {
     // the platform's keyboard (android's IME) shown while a field is edited, a physical keyboard's too (it types as
     //  well: android hides its IME for one by default)
     SDL_SetHint(SDL_HINT_ENABLE_SCREEN_KEYBOARD, "1");
-    initialize_sdl_input();
+    // with no window none is read, and it takes over the signals that end a program (a kill, ctrl c)
+    if (!headless) {
+        initialize_sdl_input();
+    }
 }
 
