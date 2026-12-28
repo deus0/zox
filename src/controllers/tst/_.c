@@ -490,6 +490,7 @@ void zox_tst_screenshot_check(ecs* world) {
 #include "walk_inputs.c"
 #include "talk_aim.c"
 #include "player_parts.c"
+#include "place_camera_head.c"
 #include "jump_press.c"
 #include "touch_actions.c"
 #include "free_roam_pose.c"
@@ -580,6 +581,9 @@ void zox_tsts_controllers(ecs* world) {
     zox_tst_set_setup("player_parts", NULL, 1);
     zox_tst_add("jump_press", zox_tst_stick_deadzone_ready, zox_tst_jump_press_check, 30);
     zox_tst_set_setup("jump_press", NULL, 1);
+    zox_tst_add("place_camera_head", zox_tst_place_camera_head_ready, zox_tst_place_camera_head_check, 30);
+    zox_tst_set_setup("place_camera_head", NULL, 1);
+    zox_tst_set_manual("place_camera_head");
 #ifndef zox_module_universe
     zox_tst_add("coop_gamepad_reconnect", zox_tst_coop_gamepad_reconnect_ready, zox_tst_coop_gamepad_reconnect_check, 90);
     zox_tst_set_setup("coop_gamepad_reconnect", zox_tst_coop_level_setup, 0);

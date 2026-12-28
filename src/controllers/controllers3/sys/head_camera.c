@@ -103,7 +103,7 @@ void place_camera_head_system(iter* it) {
             continue;
         }
         const entity head_bone = camera_view_bone(world, e);
-        if (!zox_valid(head_bone)) {
+        if (!zox_valid(head_bone) || !head_has_eyes(world, head_bone)) {
             continue;
         }
         entity camera = zox_get_link(world, character, CameraLink);
