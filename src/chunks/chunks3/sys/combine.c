@@ -307,6 +307,27 @@ static void combine_skirt_give(combine_parts* parts, byte* voxels, int length, i
     }
 }
 
+// a clothes cell left out bares what it covered: the flesh of its part behind it, past the hollow between them, takes
+//  its cloth's colour: a sleeve against a coat's side, a trouser leg against a hand
+#define combine_bared_reach 4
+static inline void combine_flesh_colour(const combine_parts* parts, byte* voxels, int length, int3 position, byte part, byte value) {
+    for (byte d = 0; d < 6; d++) {
+        int3 q = position;
+        for (byte step = 0; step < combine_bared_reach; step++) {
+            q = int3_add(q, get_direction_int3(d));
+            const byte other = combine_parts_get(parts, q);     // (0 past the grid)
+            byte* cell = other ? &voxels[((size_t) q.x * length + q.y) * length + q.z] : NULL;
+            if (!cell || !*cell) {
+                continue;
+            }
+            if (other == part && !parts->entries[(q.x * parts->size.y + q.y) * parts->size.z + q.z]) {
+                *cell = value;
+            }
+            break;
+        }
+    }
+}
+
 // open clothes cells grow the closest covered part reachable inside their volume, a cellular automaton through the
 //  cloth and its hollow inside (a sleeve's outside its arm's, the shorts' legs their thighs'): each step every open cell
 //  takes the most of its set neighbours' parts (combine_part_neighbours), reading only the steps before, so loop order
@@ -400,6 +421,9 @@ static inline void combine_parts_resolve(combine_parts* parts, byte* voxels, int
             byte* cell = &voxels[((size_t) q.x * length + q.y) * length + q.z];
             const byte value = *cell;
             *cell = 0;
+            if (value) {
+                combine_flesh_colour(parts, voxels, length, q, part, value);
+            }
             if (value && (parts->over->value[parts->entries[i] - 1] & combine_skirt)) {
                 combine_skirt_give(parts, voxels, length, q, part, value);
             }
