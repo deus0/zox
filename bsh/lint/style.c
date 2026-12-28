@@ -1,4 +1,4 @@
-// Six rules read from the source (doc/engine/architecture.md), each problem counted per file against a baseline
+// Seven rules read from the source (doc/engine/architecture.md), each problem counted per file against a baseline
 //  - ecs: a raw ecs_ name outside the flecs layer (src/_), zox_ wrappers are for that
 //  - globals: a variable outside a function, or a static one inside it. State is in ECS. Not counted: tests, const tables,
 //    module settings (set/) and prefabs (prefab_*)
@@ -8,6 +8,8 @@
 //  - waits: a test waiting for seconds or frames (t < 2, zox_current_time - start < 1.5, frames < 60), it waits for the thing itself
 //  - reach: a system or observer reading or writing a component of an entity that isn't its own row (zox_getv(parent, T)): its data comes
 //    by its query (doc/engine/architecture.md#a-system-fetches-its-data-by-its-query). Not counted: prefabs, materials, what a helper reaches
+//  - mainthread: a system registered on the main thread (zox_system_1, zox_system_immediate) that creates nothing and draws nothing, itself or
+//    in what it calls (calls.c): it's a zox_system, on the workers. Not counted: the drawing phases, a tree by depth (cascade)
 //  - style <baseline> --list <rule> [word]: every place of a rule, in paths with word (src/chunks)
 //  - style <baseline> [--save] < files, a path a line (they are too many for a windows command line): fails for a file over its count, --save writes today's counts
 #include <ctype.h>
@@ -15,8 +17,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-typedef enum { check_ecs, check_globals, check_shaders, check_setm, check_waits, check_reach, checks_count } Check;
-static const char* const check_names[checks_count] = { "ecs", "globals", "shaders", "setm", "waits", "reach" };
+typedef enum { check_ecs, check_globals, check_shaders, check_setm, check_waits, check_reach, check_mainthread, checks_count } Check;
+static const char* const check_names[checks_count] = { "ecs", "globals", "shaders", "setm", "waits", "reach", "mainthread" };
 
 typedef struct {
     const char* path;
@@ -284,6 +286,45 @@ static void check_reaches(File* file, const char* text) {
     }
 }
 
+#include "calls.c"
+
+static int is_drawing_phase(const char* name, int length) {
+    static const char* const phases[] = { "zoxp_gpu_upload", "zoxp_cameras", "zoxp_render", "zoxp_render_end" };
+    for (size_t i = 0; i < sizeof(phases) / sizeof(phases[0]); i++) {
+        if ((int) strlen(phases[i]) == length && !strncmp(name, phases[i], length)) return 1;
+    }
+    return 0;
+}
+
+static int word_length(const char* c) {
+    int length = 0;
+    while (is_word(c[length])) length++;
+    return length;
+}
+
+static void check_mainthreads(File* file, const char* text) {
+    static const char* const calls[] = { "zox_system_1(", "zox_system_ctx_1(", "zox_system_immediate(" };
+    int line = 1;
+    for (const char* c = text; *c; c++) {
+        line += *c == '\n';
+        if (strncmp(c, "zox_system_", 11) || (c != text && is_word(c[-1]))) continue;
+        for (size_t i = 0; i < sizeof(calls) / sizeof(calls[0]); i++) {
+            if (strncmp(c, calls[i], strlen(calls[i]))) continue;
+            const char* name = c + strlen(calls[i]);
+            while (isspace((unsigned char) *name)) name++;
+            const int length = word_length(name);
+            const char* phase = name + length;
+            while (*phase && !is_word(*phase)) phase++;
+            const char* end = phase;
+            for (int depth = 1; *end && depth; end++) depth += (*end == '(') - (*end == ')');
+            if (!is_drawing_phase(phase, word_length(phase)) && !has_word(phase, end, "cascade") &&
+                next_function(0, name, length) && !is_main_thread_function(name, length)) {
+                problem(file, check_mainthread, line, name, length);
+            }
+        }
+    }
+}
+
 static char* read_text(const char* path) {
     FILE* in = fopen(path, "rb");
     if (!in) return NULL;
@@ -301,17 +342,18 @@ static int read_file(File* file) {
     memset(file->counts, 0, sizeof(file->counts));
     for (int i = 0; i < checks_count; i++) {
         const int in_tests = strstr(file->path, "/tst/") != NULL;
-        if (i == check_waits ? !in_tests : i == check_ecs || i == check_setm || i == check_reach ? !strncmp(file->path, "src/_/", 6) :
+        if (i == check_waits ? !in_tests : i == check_ecs || i == check_setm || i == check_reach || i == check_mainthread ? !strncmp(file->path, "src/_/", 6) :
             in_tests || strstr(file->path, "/set/")) continue;
-        if (i == check_reach && (in_tests || strstr(file->path, "/dbg/"))) continue;
+        if ((i == check_reach || i == check_mainthread) && (in_tests || strstr(file->path, "/dbg/"))) continue;
         char* text = read_text(file->path);
         if (!text) return 0;
-        if (i != check_shaders) blank(text, i == check_globals);    // a shader is its strings
+        if (i != check_shaders) blank(text, i == check_globals || i == check_mainthread);    // a shader is its strings
         if (i == check_ecs) check_ecs_names(file, text);
         else if (i == check_globals) check_variables(file, text);
         else if (i == check_setm) check_setm_calls(file, text);
         else if (i == check_waits) check_test_waits(file, text);
         else if (i == check_reach) check_reaches(file, text);
+        else if (i == check_mainthread) check_mainthreads(file, text);
         else check_shader_text(file, text);
         free(text);
     }
@@ -356,6 +398,14 @@ int main(int argc, char** argv) {
         fprintf(stderr, "no files to check\n");
         return 2;
     }
+    for (int i = 0; i < files_count; i++) {       // kept: the functions point into them
+        char* text = strstr(files[i], "/tst/") ? NULL : read_text(files[i]);
+        if (text) {
+            blank(text, 1);
+            read_functions(text);
+        }
+    }
+    mark_main_thread_functions();
     for (int i = 0; list && i < files_count; i++) {
         File file = { .path = files[i], .print = -1 };
         for (int check = 0; check < checks_count; check++) {
@@ -395,7 +445,7 @@ int main(int argc, char** argv) {
     for (int i = 0; i < files_count; i++) free(files[i]);
     free(files);
     if (under) printf("[%d] files have fewer than their baseline: bash bsh/lint/style.sh --save\n", under);
-    printf("[tst] [lint_style] %s [%d] raw ecs names, [%d] globals, [%d] shader faults, [%d] values set by getm, [%d] timed waits, [%d] reaches past a row, [%d] files over their baseline\n",
-        over ? "FAILED" : "PASSED", totals[check_ecs], totals[check_globals], totals[check_shaders], totals[check_setm], totals[check_waits], totals[check_reach], over);
+    printf("[tst] [lint_style] %s [%d] raw ecs names, [%d] globals, [%d] shader faults, [%d] values set by getm, [%d] timed waits, [%d] reaches past a row, [%d] idle on the main thread, [%d] files over their baseline\n",
+        over ? "FAILED" : "PASSED", totals[check_ecs], totals[check_globals], totals[check_shaders], totals[check_setm], totals[check_waits], totals[check_reach], totals[check_mainthread], over);
     return over != 0;
 }

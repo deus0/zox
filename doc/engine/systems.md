@@ -82,6 +82,15 @@ Registered in a module's `sys/_.c` with a query (see [coding_standards.md](codin
 | `zox_system_1` | on the main thread, deferred | creation, GPU calls and other main-thread requirements. A deferred delete alone can run on a worker |
 | `zox_system_immediate` | main thread, not deferred | bulk spawning (`zox_bulk_spawn`), rarely |
 
+**On the workers unless it creates or draws.** The main thread is for a system that creates entities, or talks to the gpu, the window or the
+speakers. `bash bsh/tst.sh lint_style` fails on a new one that does neither, in itself or in what it calls. Those from before are counted
+(`bash bsh/lint/style.sh --list mainthread src/<module>`).
+
+- One that does both is two systems: what moves or counts on the workers, what it creates on the main thread. The lint doesn't see
+  these, the creating half hides the other.
+- Moving one to the workers takes reading it first: what it writes on an entity not its own row can meet another worker's write, an `up`
+  term isn't safe there, and it goes in a phase of the workers, not in `zoxp_spawn`, where it'd add merges ([thread safety](thread_safety.md)).
+
 - **Deferred** systems queue structural changes for the next merge. Field writes through output pointers
   happen in place. Adjacent phases may share one worker group.
 - **Immediate** systems force synchronization and use `zox_sys_world2()` for the writable world.

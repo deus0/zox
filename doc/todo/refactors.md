@@ -16,6 +16,14 @@ Code to restructure, cleanup and optimizations. New features are in [next.md](ne
   `chunk_link_system` already keeps the body's `ChunkLink`
 - `map_position_system` has two jobs, the map's place and its pieces' tunks: the pieces' is a system of its own, by `MapPiecePosition`
 
+## Systems idle on the main thread
+
+- 67 systems of the engine run on the main thread and neither create nor draw (2026-12-29, `bash bsh/lint/style.sh --list mainthread src`), the
+  most in ui, turrets, pals, huds and controllers. A module at a time, each read before it moves ([rules](../engine/systems.md)); some may
+  have a reason the lint can't see, a call through a pointer or the frame's clock
+- The pounce: its squash and leap on the workers, its hit alone on the main thread (the damage number and the sound)
+- Turret parts read their turret through `up`: a link to it lets aiming, light and shooting run on the workers
+
 ## Priority
 
 Audited against live code 2026-12-21 (the items from the old Larger refactors and Engine lists, the rest of this doc
