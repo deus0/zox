@@ -33,6 +33,10 @@ byte item_place_plan(ecs* world, entity item, entity user, BlockPlace* place) {
             forward = float3_scale(face, -1);
         }
     }
+    // a clinging one (vines, a turret) lies on the side it's aimed at
+    if (zox_has(block, BlockClinging)) {
+        forward = float3_scale(raycast_of(world, user)->normal, -1);
+    }
     place->terrain = zox_get_parent(world, chunk);
     place->realm = zox_get_parent(world, place->terrain);
     place->size = block_size_of(world, block);

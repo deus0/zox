@@ -145,6 +145,7 @@ Usually run through `bash bsh/tst.sh`, see [Onboarding](../howto/onboarding.md#7
 | `--model-slices <seed>:<axes>:<names>:<folder>` | pictures of a realm's models cut into slices, and quits (`bash bsh/tool.sh model_slices`, [tools.md](tools.md)) | [models](../../src/models/dbg/slices.c) |
 | `--smash-view <folder>` | pictures of a new realm's smashable blocks being broken, with `--autostart`, and quits (`bash bsh/tool.sh view_smash`, [tools.md](tools.md)) | [vodes](../../src/vodes/dbg/smash_view.c) |
 | `--hit-view <folder>` | the same of its solid blocks placed, hit and broken (`bash bsh/tool.sh view_hits`, [tools.md](tools.md)) | [vodes](../../src/vodes/dbg/smash_view.c) |
+| `--turret-view <folder>` | pictures of turrets on a floor, a wall and a ceiling aiming at a foe, and quits (`bash bsh/tool.sh view_turrets`, [tools.md](tools.md)) | [turrets](../../src/turrets/dbg/turret_view.c) |
 | `--view-music <seed>` | pictures of a realm's songs in the music editor and a summary, and quits (`bash bsh/tool.sh view_music`, [tools.md](tools.md)); `--view-music-out <folder>` where | [editor](../../src/editor/dbg/music_view.c) |
 | `--dungeon-map` | writes 16 dungeon layouts as an image and quits: pure, no world (`bash bsh/tools/dungeon_map.sh [--seed n]`, into `tst/dungeons`) | [dungeons](../../src/dungeons/dbg/map.c) |
 | `--dungeon-seed <n>` / `--dungeon-out <folder>` | `--dungeon-map`'s first seed (666, the same seed draws the same image) and where it writes (dungeons) | dungeons |

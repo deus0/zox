@@ -10,8 +10,11 @@ New modules and features, each its own module.
   body parts use
 
 ## Turrets
-- Placeable items, like a minivox, of two entities: a base vox model and a cannon model
-- The cannon aims at nearby targets and shoots projectiles; instanced rendering
+Placed, seeing and aiming ([design](../design/turrets.md)). Left:
+- Shoots projectiles at what it aims at, with a little recoil; health, a level, xp from its kills
+- A kind for each realm metal in the game, its item found or made
+- A stress test, 10 to 500 of them; a sample
+- Other attacks later: a beam, an area, one that slows
 
 ## Crafting
 - Crafting with slots: an output slot to pick up from only, its item updated as the other slots change, matched to

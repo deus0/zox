@@ -33,7 +33,7 @@ item graph's nodes and a slot manager function others call when an item is given
 ## Systems and events
 | Name | File | What it does |
 |---|---|---|
-| `item_activate_system` | sys/activate.c | an item used (Activate, its press): plans its block's place (aimed cell, turned to where its user looks) into `ItemPlaceAim` |
+| `item_activate_system` | sys/activate.c | an item used (Activate, its press): plans its block's place (aimed cell, turned to where its user looks, a clinging one to the side aimed at) into `ItemPlaceAim` |
 | `item_swing_system` | sys/swing.c | a `Sword` used: its user's swing starts (its animation, no hit of its own yet) |
 | `quantity_zero_system` | eve/quantity_zero.c | an item with no quantity goes, unless the current swing is still using it |
 | `quantity_dirty_system` | sys/state.c | takes `QuantityDirty` off |

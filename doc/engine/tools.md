@@ -623,6 +623,16 @@ bash bsh/tool.sh view_hits --seed 7 --out out/seven    # out/hits and seed 1 unl
 A realm's first three solid blocks on the same floor: placed as a player's, fading in, hit twice, breaking, as
 `<seed>_<picture>.png` ([vodes.md](../modules/vodes.md#a-placed-block-fades-in)). The game's `--hit-view`.
 
+## view_turrets: turrets aiming
+
+```bash
+bash bsh/tool.sh view_turrets --out out/seven    # out/turrets and seed 1 unless told
+```
+
+Three metals of turret on a floor, a wall and a ceiling, a red box their foe going round them: 60 pictures,
+`<seed>_frame_<nn>.png`, a fifth of a second apart, and a strip of every fifth ([turrets.md](../modules/turrets.md)). The
+voxels sample's `--turret-view`, about a minute after its build.
+
 ## view_music: a realm's songs in the music editor
 
 ```bash
