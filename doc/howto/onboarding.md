@@ -239,6 +239,8 @@ bash bsh/tst.sh player_spawn --vulkan # the same test on the vulkan backend
   tests can run in isolation. Add `--unity` for the full application.
 - For a bug, add a regression check that distinguishes the broken result. Start with
   [fixtures and antithesis](../patterns/tests.md), then use the [test catalogue](../engine/tests.md).
+- A test on a body waits for it to be built (its `BoneLinks` have a length), not only for its skeleton: until then its
+  size is a placeholder, and more to generate in a realm makes it come later.
 - What takes frames to make (a model, a mesh, a body) can be taken away at any of them: its end is tested begun and not done yet too,
   not only once it's whole ([story](mistakes.md#a-body-ended-before-it-was-whole-2026-12-27))
 - To reproduce a save issue, `zox_tst_save="/path/to/realm" bash bsh/tst.sh continue_game` runs with a copy.

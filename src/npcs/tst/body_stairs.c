@@ -69,10 +69,12 @@ byte zox_tst_body_stairs_ready(ecs* world) {
     const int3 c = zox_getv(chunk, ChunkPosition);
     const float3 p = zox_getv(e, Position3D);
     zox_tst_body_stairs_x = p.x / scale - c.x * length;
-    const float y = p.y / scale - c.y * length;
+    const float y = (p.y - zox_getv(e, Bounds3D).y) / scale - c.y * length;     // its feet's
     if (zox_tst_body_stairs_stage == 1) {
-        zox_tst_waiting = "the villager on the floor, its parts bodies";
-        if (!zox_valid(skeleton) || !zox_has(e, SimulationNear) || zox_getv(e, Grounded) != ground_state_grounded) {
+        // built (its bones), then down on the floor (y 4) by its body's own size: it lands on one it has till then
+        zox_tst_waiting = "the villager's body built and on the floor";
+        if (!zox_valid(skeleton) || !zox_get(skeleton, BoneLinks)->length || !zox_has(e, SimulationNear) ||
+            zox_getv(e, Grounded) != ground_state_grounded || fabsf(y - 4) > 0.05f) {
             return 0;
         }
         zox_setv(e, Rotation3D, quaternion_from_euler((float3) { 0, -90 * degreesToRadians, 0 }));

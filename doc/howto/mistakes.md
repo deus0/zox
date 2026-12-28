@@ -396,7 +396,9 @@ up, that's a setting the player picks (Npc Spawn), or a performance fix, not a q
 block_vox_hits waited for a bed's MeshVertices as its "meshed" signal. Once vox lods filled off the frame
 (model_grids goal 2) MeshVertices was set at fill, a frame or more before the mesh existed, so the rays were cast at
 frame 1 instead of frame 296 and hit a slime still standing on the bed. Wait on the state the check needs (a drawn
-mesh: MeshRenderCount) not on one that used to arrive at the same time. A fixture that places things also keeps the
+mesh: MeshRenderCount) not on one that used to arrive at the same time. The same on 2026-12-28:
+body_stairs waited for a villager's skeleton, not its bones; a sixth body build made bodies come 26 frames later, and
+it walked up the stairs in its placeholder size. A fixture that places things also keeps the
 game's spawns out of its chunk (CharactersSpawned) so nothing else stands in the way.
 
 ## A todo audited by whether its names still exist, 2026-12-21
