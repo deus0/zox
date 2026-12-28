@@ -26,6 +26,19 @@ Characters, bodies, physics, combat: features to do, by module. The near queue i
 	- a scent fades over time and is gone, faster the stronger the wind is there
 	- wind by place, an octree a chunk (`WindOctree`): strong on a ridge, still indoors and in a cave. Not made yet, wind is one
 	  for all today. It could carry a scent down its way later
+- Npcs sleep (2026-12-29): at night a town's people go home to bed, up again in the morning. Lying in a bed is there for a player
+  (vodes/beds, `Sleeping`), an npc has no way to choose one yet
+	- most have a home and a bed of their own in it; guards take the night in turns
+	- woken by a noise, a hit, or someone talking to them; a sleeper sees nothing
+	- they go back to where they sleep: a home with a bed first, else their village or camp
+	- some are homeless (2026-12-29): they sleep rough, on the ground in a corner of town or at a camp outside it
+- Stamina (2026-12-29), a stat of everyone, player and npc: with it run out, one falls asleep where they stand.
+	- stamina is its own stat beside energy (decided 2026-12-29): energy is for short bursts and back in seconds, stamina goes down over a
+	  day and comes back with sleep. Fatigue isn't a stat, it's stamina being low
+	- the more tired, the more the eyes close, before sleep comes by itself
+	- asleep on the ground, eyes closed. First pass: a count down of 30 seconds, then awake and rested. One can be killed while
+	  asleep
+	- later: time goes faster while a player sleeps, so a night isn't sat through. Not decided for several players in one world
 - Boneless npcs (slimes, critters) turn their body to a player they notice (`FaceDirection`, modules/characters.md);
   a tumble or hop fights stay_upright_system
 - Npcs remember where they were and walk back home: a despawned npc returns at its home now (NpcHome, its seed),
