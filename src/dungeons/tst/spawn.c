@@ -8,6 +8,7 @@
 //      its floor under ground 0: a bare terrain has no heights, nor a shaft), spawned with it (there the frame its
 //      region moves on), one entrance, each corridor linked to the two rooms it joins (RoomLinks), every room
 //      reached from the entrance over those links, no octree on any
+//  - each linked to its realm's loot group for dungeons (DungeonLoot)
 //  - E deleted: its dungeons and their rooms go with it
 #define zox_tst_dungeons_seed 4321
 enum { zox_tst_dungeons_a, zox_tst_dungeons_b, zox_tst_dungeons_c, zox_tst_dungeons_d, zox_tst_dungeons_count };
@@ -15,6 +16,7 @@ static entity zox_tst_dungeons_regions[zox_tst_dungeons_count];
 static entity zox_tst_dungeons_e;               // deleted with its dungeons in
 static entity zox_tst_dungeons_e_dungeon;       // one of its dungeons, and one of their rooms
 static entity zox_tst_dungeons_e_room;
+static entity zox_tst_dungeons_loot;           // their realm's group for dungeons
 static const int2 zox_tst_dungeons_shift = { 1024, 0 };
 
 // generating: from its dungeons on (its mountains and towns done), else done generating
@@ -47,7 +49,11 @@ static byte zox_tst_dungeons_overlaps(const RegionZones* zones) {
 static byte zox_tst_dungeons_spawn_ready(ecs* world) {
     entity* regions = zox_tst_dungeons_regions;
     if (!regions[0]) {
+        const entity realm = zox_new();
+        zox_tst_dungeons_loot = spawn_loot_group(world, realm, "fixture dungeon loot");
+        zox_add(zox_tst_dungeons_loot, DungeonLoot);
         const entity terrain = zox_new();
+        zox_set_parent(world, terrain, realm);
         regions[zox_tst_dungeons_a] = zox_tst_dungeons_region(world, terrain, int2_zero, 1);
         regions[zox_tst_dungeons_b] = zox_tst_dungeons_region(world, terrain, zox_tst_dungeons_shift, 1);
         regions[zox_tst_dungeons_d] = zox_tst_dungeons_region(world, terrain, int2_zero, 0);
@@ -237,12 +243,14 @@ static void zox_tst_dungeons_spawn_check(ecs* world) {
     zox_tst_check(!zones[zox_tst_dungeons_d].rects, "D, finished generating, placed [%i] dungeons", zones[zox_tst_dungeons_d].rects);
     entity dungeons[zox_children_capacity];
     const uint dungeons_count = zox_get_children_by_id(world, zox_tst_dungeons_regions[zox_tst_dungeons_a], dungeons, zox_children_capacity, zox_id(Dungeon));
-    int matching = 0;
+    int matching = 0, looted = 0;
     for (uint i = 0; i < dungeons_count; i++) {
         matching += zox_tst_dungeons_layout_matches(world, dungeons[i]);
+        looted += zox_get_link(world, dungeons[i], LootLink) == zox_tst_dungeons_loot;
     }
     zox_tst_check(dungeons_count == (uint) a->rects && matching == (int) dungeons_count, "[%i] of A's [%i] dungeons have their layouts as children",
         matching, dungeons_count);
+    zox_tst_check(looted == (int) dungeons_count, "[%i] of A's [%i] dungeons give their realm's loot", looted, dungeons_count);
     // the antithesis: a dungeon with one room fewer doesn't match
     if (dungeons_count) {
         zox_delete(zox_get_child_by_id(world, dungeons[0], zox_id(DungeonRoom)));

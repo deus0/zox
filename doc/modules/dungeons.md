@@ -65,8 +65,12 @@ chunk    Generating: landfill → caves → vegetation → towns → dungeons �
   front of it keep clear of corridors and the surface exit. Its direction is block data's (quarter turns of the
   model's +z front).
 - The chest block (`BlockChest`, `block_graph_chest`, `models/gen/furniture.c`) is the realm's last block
-  (`zoxel/src/blocks/ins/chest.c`): 1 x 1 x 1, wood, dark bands, a gold latch. It opens, its lid swinging, its loot
-  rolled from its block and the realm's seed ([vodes.md](vodes.md), Chests).
+  (`zoxel/src/blocks/ins/chest.c`): 1 x 1 x 1, wood, dark bands, a gold latch. It opens, its lid swinging ([vodes.md](vodes.md),
+  Chests).
+- Its loot is its dungeon's. As a dungeon spawns its `LootLink` is the realm's `DungeonLoot` group, one a game makes
+  ([items.md](items.md#loot)). As a chest's vode spawns it has `GenerateDungeons`: once its region is done,
+  `dungeon_chest_system` finds the dungeon with a chest at its block and links the vode to its group. A chest of no dungeon is
+  done as it is, its loot its block kind's.
 
 ## Boxes and voxels (fun/geometry.c)
 
@@ -92,7 +96,7 @@ Walls only replace solid voxels, so a shaft opens to the sky and a cave beside a
 
 | Entity | Components | Parent |
 |---|---|---|
-| dungeon | `Dungeon`, `Seed`, `ZoxName` (from its seed), `BlockPosition2` (its middle), `PlacementZone`, `ZoneSize`, `DungeonWall`, `DungeonBoundsMin`, `DungeonBoundsMax` | its region |
+| dungeon | `Dungeon`, `Seed`, `ZoxName` (from its seed), `BlockPosition2` (its middle), `PlacementZone`, `ZoneSize`, `DungeonWall`, `DungeonBoundsMin`, `DungeonBoundsMax`, `LootLink` | its region |
 | room | `DungeonRoom`, `BlockPosition`, `BlockSize`; the entrance also `DungeonEntrance` | its dungeon (non fragmenting) |
 | corridor | `DungeonCorridor`, `BlockPosition`, `BlockSize`, `RoomLinks` to the rooms it joins; exit boxes link to the entrance alone, with `DungeonStairLanding` on the first step or `DungeonShaft` on a shaft | its dungeon |
 | chest | `DungeonChest` (its direction), `BlockPosition` | its dungeon |
@@ -115,6 +119,7 @@ corridors.
 | `ins/layout.c` | a layout as entities |
 | `sys/spawn.c` | placing dungeons in a region, their floor and exit from the terrain's heights |
 | `sys/chunks.c` | the chunk generation step |
+| `sys/chests.c` | which dungeon a chest is in, for its loot |
 | `dbg/map.c` | `--dungeon-map`: layouts as an image |
 | `sys/in_dungeon.c` | which dungeon a player's character is in |
 | `sys/expand.c` | a dungeon core block's slow growth (older, separate) |
@@ -126,8 +131,9 @@ corridors.
 | `dungeon_layouts` | 256 seeds, roles too (the same each time, rooms unchanged by them, the entrance safe, the farthest room treasure, chests on floors against walls facing in, clear of corridors): one layout per seed, different for other seeds; every room reachable; corridors straight, opening both rooms and crossing no other; rooms apart; boxes inside their zone; the shaft only through ground. Each checker is also proven against a broken layout |
 | `dungeon_chunks` | a layout at negative blocks, crossing x, y and z chunk borders, carved chunk by chunk, matches `dungeon_voxel_at`. Also: reverse order, a chunk unloaded and carved again, lods at 2 and 4 blocks a voxel, a far chunk untouched, a shaft's walls left as air above ground, and the antithesis (a corridor short fails) |
 | `dungeon_room_blocks` | one room carved into stone: floor under it, ceiling over it, walls round it; walls all round where the realm has those alone |
-| `dungeons_spawn` | each dungeon's roles and chests as its layout's (a moved chest fails it); regions place dungeons apart from their zones and each other. Each dungeon's children match its layout, with one entrance, corridors linked to two rooms, every room reached over links, and no octrees. An out-of-zone stair wall is found at the top bound. A deleted region takes its dungeons and rooms with it |
+| `dungeons_spawn` | each dungeon linked to its realm's loot group; each dungeon's roles and chests as its layout's (a moved chest fails it); regions place dungeons apart from their zones and each other. Each dungeon's children match its layout, with one entrance, corridors linked to two rooms, every room reached over links, and no octrees. An out-of-zone stair wall is found at the top bound. A deleted region takes its dungeons and rooms with it |
 | `dungeon_chunk_states` | a chest written at full detail with its direction, none at a lod; bare chunks wait while their region generates. Once it's done, full detail and lod chunks carve as the layout says, a far chunk passes untouched, and a chunk regenerated carves the same. An edit in a carved chunk is saved by `chunk3_save_system`, and a new chunk there is loaded by `chunk3_load_system` exactly as saved, not carved again |
+| `dungeon_chest_loot` | a chest's vode waits for its region, then has its dungeon's loot group, spawned before the region was done or after; one of no dungeon or no tunk has none and can be opened |
 | `dungeon_monsters` | a chunk over monster rooms' floors spawns their count, each a Monster on its room's floor in the chunk; none again while they live; respawned, the same spots (the antithesis: a draw skipped for a live one moved the rest); a chunk with no floor, none |
 | `in_dungeon` | a character in a dungeon's room is in it, in the rock beside the room or outside its bounds isn't |
 | `map_dungeon_marker` | a dungeon by a map's player is marked on the map with a skull |

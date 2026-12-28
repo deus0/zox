@@ -48,6 +48,8 @@ void dungeons_spawn_system(iter* it) {
         if (!zox_valid(terrain)) {
             continue;
         }
+        const entity realm = zox_get_parent(world, terrain);
+        const entity loot = zox_valid(realm) ? zox_get_child_by_id(world, realm, zox_id(DungeonLoot)) : 0;
         // the ground over each dungeon, if the terrain has heights (a bare terrain has none: no shaft, floor at 0)
         TerrainHeights th;
         const byte has_heights = terrain_heights_begin(world, terrain, &th);
@@ -84,6 +86,9 @@ void dungeons_spawn_system(iter* it) {
             dungeon_layout_roles(&layout, dungeon_seed);
             const entity dungeon = spawn_dungeon(world, prefab_dungeon, e, dungeon_seed, position, size);
             spawn_dungeon_layout(world, dungeon, &layout);
+            if (loot) {
+                zox_set_link(world, dungeon, LootLink, loot);
+            }
             if (dbg_log) {
                 zox_log(" + Dungeon [%ix%i] Size [%ix%i] rooms [%i] corridors [%i]", position.x, position.y, size.x, size.y,
                     layout.rooms_count, layout.corridors_count);

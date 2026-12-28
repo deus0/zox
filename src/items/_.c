@@ -16,6 +16,7 @@ byte zox_disable_textured_items = 0;
 #include "sys/_.c"
 #include "eve/_.c"
 #include "consumables/_.c"
+#include "loot/_.c"
 #include "dbg/_.c"
 #include "tst/_.c"
 
@@ -25,6 +26,7 @@ void import_items(ecs* world) {
     zox_systems_items(world);
     zox_add_module(items_ui);
     zox_add_module(consumables);
+    zox_add_module(loot);
     zox_prefabs_items(world);
     zox_events_items(world);
 #ifdef zox_tests

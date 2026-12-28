@@ -6,6 +6,8 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 ## 2026-12-29
 - 2026-12-29 [tests] a test by name opens the program it runs in, core and manual ones too, out of the line of runs: a second, not a build ([how](../engine/tools.md#bshreloadsh-a-program-kept-open))
 - 2026-12-29 [ecs] a link takes 1 KB, not 17 in a world of 60,000: flecs' sparse sets keep no pages for the ids before their first (doc/flecs/patches.md, tst flecs_link_pages)
+- 2026-12-29 [items] loot is entities, groups of loots with their chances ([loot](../modules/items.md#loot)): dungeons and their chests,
+  kills and smashed blocks link one, zoxel spawns its own. A chest a player places is empty (tst loot_roll, dungeon_chest_loot)
 - 2026-12-29 [blocks] chests give their realm's blocks, a link was asked for by `zox_has` (tst chest_blocks), lint finds the next
 - 2026-12-29 [systems] the castbar, in battle, in town, in dungeon, a swing's marks and two of the pals' run on the workers (tst flecs_tag_reads)
 - 2026-12-29 [tests] what a test is and what defines each type is in howto/tests.md, a stress test's numbers have a report of their own

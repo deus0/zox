@@ -1,6 +1,7 @@
 #include "expand.c"
 #include "spawn.c"
 #include "chunks.c"
+#include "chests.c"
 #include "in_dungeon.c"
 #include "map_marker.c"
 
@@ -41,6 +42,14 @@ void zox_systems_dungeons(ecs* world) {
     );
     zox_on_add(chunk_dungeons_generate_event, [out] core.GenerateCounter, [none] voxel_terrains.TerrainChunk,
         [none] !saves.Loaded, [none] core.Generating);
+    // a chest's loot is its dungeon's, once its region is done
+    zox_system(
+        dungeon_chest_system,
+        zoxp_update,
+        [in] blocks.VoxelLocalPosition,
+        [none] dungeons.GenerateDungeons,
+        [none] chests.ChestOpen
+    );
     zox_filter(dungeons, [in] dungeons.DungeonBoundsMin, [in] dungeons.DungeonBoundsMax, [none] dungeons.Dungeon);
     zox_system_ctx(
         in_dungeon_system,

@@ -6,35 +6,17 @@ static inline byte body_parts_dropped(int roll) {
     return roll < drop_body_parts_two_chance ? 2 : roll < drop_body_part_chance ? 1 : 0;
 }
 
-// A drop entry of a character prefab (its death's loot) or a smashable block kind (BlockSmash). A non-fragmenting child
-//  keeps the data on it.
-void spawn_character_drop(ecs* world, entity character, entity item, byte chance, byte quantity) {
-    const entity drop = zox_new();
-    zox_set_parent_non_fragment(world, drop, character);
-    zox_set_link(world, drop, ItemLink, item);
-    zox_setv(drop, SpawnChance, chance);
-    zox_setv(drop, Quantity, quantity);
-}
-
-// drops what meta's entries roll, by a seed
-static void drop_entries(ecs* world, entity meta, entity realm, entity terrain, float3 position, uint seed) {
-    if (!zox_valid(meta)) {
+// what a group gives by a seed (LootLink, items/loot), in the world
+static void drop_loot(ecs* world, entity group, entity realm, entity terrain, float3 position, uint seed) {
+    if (!group) {
         return;
     }
-    iter entries = zox_children(world, meta);
-    while (zox_children_next(entries)) {
-        for (int i = 0; i < entries.count; i++) {
-            const entity entry = entries.entities[i];
-            if (!zox_has(entry, SpawnChance) || !zox_has(entry, Quantity)) {
-                continue;
-            }
-            const entity item = zox_get_link(world, entry, ItemLink);
-            if (zox_valid(item) && seed_next(&seed) % 100 < zox_getv(entry, SpawnChance)) {
-                const entity pickup = spawn_item_world_from_meta(world, realm, terrain, item, position, item_pickup_scale);
-                zox_setv(pickup, Quantity, zox_getv(entry, Quantity));
-            }
-        }
+    LootItem_array_d* loot = loot_roll(world, group, seed);
+    for (size_t i = 0; i < loot->size; i++) {
+        const entity pickup = spawn_item_world_from_meta(world, realm, terrain, loot->data[i].item, position, item_pickup_scale);
+        zox_setv(pickup, Quantity, loot->data[i].quantity);
     }
+    dispose_LootItem_array_d(loot);
 }
 
 // one of a character's items, picked by its rarity: each weight is 8 - its rarity level, at least 1, the roll
@@ -75,7 +57,9 @@ void character_item_drop_system(iter* it) {
             zox_id(Item));
         const entity realm = zox_get_link(world, e, RealmLink);
         const entity terrain = zox_get_link(world, e, TerrainLink);
-        drop_entries(world, zox_get_prefab(world, e), realm, terrain, position->value, zox_rand());
+        // its kind's, a prefab's
+        const entity kind = zox_get_prefab(world, e);
+        drop_loot(world, kind ? zox_get_link(world, kind, LootLink) : 0, realm, terrain, position->value, zox_rand());
         if (!items_length) {
             continue;
         }
@@ -202,7 +186,7 @@ void terrain_item_drop_system(iter* it) {
             float3_add_float3_p(&positionf, float3_single(scale->value * 0.5f));
             // a smashable one: what it held, not itself, the same for its place in its realm
             if (zox_has(block, BlockSmash)) {
-                drop_entries(world, block, realm, terrain, positionf, position_seed(seed, chunk_block_position(world, e, update.position)));
+                drop_loot(world, zox_get_link(world, block, LootLink), realm, terrain, positionf, position_seed(seed, chunk_block_position(world, e, update.position)));
                 continue;
             }
             entity block_item = zox_get_link(world, block, ItemLink);

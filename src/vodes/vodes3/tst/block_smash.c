@@ -1,5 +1,5 @@
 // tst: block_smash, a smashable block's life (fun/smash.c) in the all air chunk (terrains tst air_chunk.c)
-//  - the fixture's single vox block made a hollow box (BlockSmash, health 5, three drop entries of a coin: two always, one
+//  - the fixture's single vox block made a hollow box (BlockSmash, health 5, its loot group of three of a coin: two always, one
 //    never), one placed on a floor of ground blocks
 //  - hit: its gaps drawn in its vode's place, voxels of its model gone, chips flying off; hit harder, more gone
 //  - left alone it heals: never fewer voxels than before, then its vode shown again, its gaps and stats gone
@@ -49,9 +49,11 @@ static void zox_tst_bs_block(ecs* world) {
     zox_setv(coin, ByteValue, 1);
     zox_setv(coin, Quantity, 1);
     zox_make_prefab(coin);
+    const entity loot = spawn_loot_group(world, zox_tst_world_realm, "fixture smash");
+    zox_set_link(world, block, LootLink, loot);
     const byte chances[] = { 100, 0, 100 };
     for (byte i = 0; i < 3; i++) {
-        spawn_character_drop(world, block, coin, chances[i], 1);
+        spawn_loot(world, loot, coin, chances[i], 1);
     }
     // blocks heal by the realm's health regen
     if (!get_realm_stat_by_id(world, zox_tst_world_realm, zox_id(StatHealth))) {

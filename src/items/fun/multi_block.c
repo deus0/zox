@@ -174,12 +174,14 @@ byte multi_block_place_by(ecs* world, entity terrain, entity realm, int3 base, b
     if (!multi_block_fits(world, terrain, realm, base, value, direction)) {
         return 0;
     }
-    const int3 size = block_size_of(world, realm_voxel_block(world, realm, value));
+    const entity block = realm_voxel_block(world, realm, value);
+    const int3 size = block_size_of(world, block);
     if (!block_is_multi(size)) {
         return terrain_queue_update(world, terrain, base, (VoxelNodeUpdate) { .value = value, .data = data, .placer = placer,
+            .active = zox_valid(block) && zox_has(block, BlockChest),   // as one looted: a chest placed is empty
             .origin = zox_voxel_origin_player });
     }
-    const byte filler = block_filler_voxel(world, realm, realm_voxel_block(world, realm, value));
+    const byte filler = block_filler_voxel(world, realm, block);
     if (!filler) {
         zox_loge("[multi_block_place] the realm has no filler block");
         return 0;

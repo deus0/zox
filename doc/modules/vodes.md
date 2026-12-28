@@ -139,7 +139,7 @@ A chest (`BlockChest`) opens: its lid swings up about its back edge and a "Chest
 inventory's. The block's `ModelLink` points to the complete chest model (`block_graph_chest`, in
 `models/gen/furniture.c`). Its inventory item uses the same model.
 
-- A placed chest faces its placer. `BlockFacing` makes placement write the direction to the voxel's block data.
+- A placed chest is empty: it goes in with its active bit on, as a looted one. It faces its placer. `BlockFacing` makes placement write the direction to the voxel's block data.
   When the block vox spawns, `chest_on_spawned` records its position, direction and scale for the lid animation.
 - The first time it opens, two child voxes clone the complete model. `chest_part_mask_system` keeps voxels at and
   above `chest_lid_y` (9 of 16) for the lid and below it for the body. `ChestLidLink` and `ChestBodyLink` link
@@ -151,9 +151,10 @@ inventory's. The block's `ModelLink` points to the complete chest model (`block_
   (main thread) opens it for a player:
 	- its contents (`ChestContents`): an entity under its chunk at its voxel, its 16 slots (`ChestSlotsLink`), made the
 	  first time it's opened, then its window a frame later (its slots and loot are deferred till then)
-	- its loot rolled then (`chest_loot_roll`, from `chest_seed`: its realm's seed and its block): 2 to 5 items,
-	  consumables, blocks' items or a hat, each kind the realm lacks another; its block's active bit set (looted,
-	  saved with its chunk), so a looted chest gets no more
+	- its loot rolled then into its slots, by its realm's seed and its block, from its own group (`LootLink`), else its block
+	  kind's, none is empty ([items.md](items.md#loot)); its block's active bit set (looted, saved with its chunk), so a
+	  looted chest gets no more
+	- one whose vode is still `Generating` opens once that's done: its group is being found
 	- its window (`ChestWindow`, on the screen's left) and the inventory's if it was shut (closed with it,
 	  `ChestOpenedInventory`); its lid opened, the door's sound; the player's mouse let go, `movement_lock_chest`,
 	  `zox_player_state_looting`
@@ -229,7 +230,7 @@ How it plays: [blocks.md](../design/blocks.md).
 - Broken: its voxel goes to air, by a hit here or a room's. `remove_vodes` tags its vode `SmashBreak` and
   `smash_break_system` makes the pieces (`prefab_smash_piece`): the voxels left, each a vox with a body, from where it
   was. The vode goes once they're drawn (`smash_piece_system`). They shrink away at the end of their life.
-- Drops: the kind's own drop entries (`spawn_character_drop`), rolled by the realm's seed and the block's place, in
+- Drops: what its kind's loot group gives (`LootLink`, [items.md](items.md#loot)) by the realm's seed and the block's place, in
   place of the block's item ([pickups drops.c](../../src/pickups/sys/drops.c)).
 
 ## A voxel drawn by an entity (VoxelDrawn)
@@ -341,7 +342,7 @@ lines fall away: set in zoxel/src/blocks/ins), `BlockInvinsible`.
 | `tree_vode` | a tree on its own skeleton up close, the shared one's instance further off; its trunk stops a body, its crown doesn't; a block of its trunk broken, all of it goes for its trunk's wood; gone with its chunk |
 | `chest_mask` | the chest's body and lid split its whole exactly at the lid's line, the latch's top on the lid (a lid cut low fails) |
 | `chest_lid` | its lid's hinge fixed as it swings, each way at two scales; shut at rest, open its front up and back (a lid off its pose fails) |
-| `chest_loot` | 256 chests: the same block the same loot, in its ranges, every kind; other blocks and realms other loot |
+| `chest_fill` | a chest's own loot group before its kind's, none with neither; what the group gives in its first slots |
 | `chest_open` | the player opens a chest: its windows, its loot its contents', looted, the player looting, its lid open and lit as its body; an item taken becomes the character's (unkept, it stays the contents'); shut, playing again; opened again, no new loot |
 
 `bash bsh/tool.sh block_shot chest --use`: a chest shut, opening and open with its windows ([tools.md](../engine/tools.md)).
@@ -360,4 +361,4 @@ lines fall away: set in zoxel/src/blocks/ins), `BlockInvinsible`.
 - Breaking off parts of a block vox (minivoxes) with the same frames, and parts of other models
 - Per block kind regen (its meta, beside `BlockHealth`)
 - Particles from a hit block in its voxels' colours (next.md, Blocks)
-- Chests: their contents saved with their chunk, npcs' chests, a chest placed by a player empty (not looted)
+- Chests: their contents saved with their chunk, npcs' chests

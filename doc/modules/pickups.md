@@ -25,8 +25,8 @@ Registered in `src/pickups/sys/_.c`.
 
 | Name | File | What it does |
 |---|---|---|
-| `character_item_drop_system` | `sys/drops.c` | drops a character's items into the world as pickups; its body parts rarely (a roll), its gear and inventory always |
-| `terrain_item_drop_system` | `sys/drops.c` | a voxel removed from a chunk drops its block item, or a smashable block's rolled entries (`drop_entries`); flowing water's edits drop nothing |
+| `character_item_drop_system` | `sys/drops.c` | drops a character's items into the world as pickups; its body parts rarely (a roll), its gear and inventory always; and what its kind's loot group gives (`LootLink` on its prefab, [items.md](items.md#loot)) |
+| `terrain_item_drop_system` | `sys/drops.c` | a voxel removed from a chunk drops its block item, or what a smashable block's loot group gives; flowing water's edits drop nothing |
 | `pickup_sound_system` | `sys/sounds.c` | on a taken pickup: a coin clinks by its metal (`ByteValue`), anything else plays "pickup2" |
 | `pickup_taken_event` | `fun/collision.c` | an observer on `PickupTaken`: removes the tag at the merge |
 
@@ -38,6 +38,7 @@ None: every function in `fun/` is used only inside the module. The way in is `in
 ## Tests
 - `body_drops` (`tst/body_drops.c`): a dying character drops what it carries, a part of its body rarely, two more rarely, never all
   of it
+- `loot_kill` (`tst/loot_kill.c`): a character killed drops its kind's loot group, a kind with none nothing
 - `coin_drop` (`tst/drop.c`): a dropped coin is a body — it pops, falls turning, bounces, settles on the ground; picked
   up it lands in the inventory and clinks by its metal's pitch
 - `pickup_count_timing` (`tst/timing.c`): the inventory quantity changes only after the world item reaches the player

@@ -7,6 +7,16 @@ void dungeon_entered_toast(iter* it) {
     }
 }
 
+// a chest's vode spawned (chests gives it ChestOpen): its dungeon to find
+void dungeon_chest_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_e();
+        generate_begin(world, e, zox_id(GenerateDungeons));
+    }
+}
+
 void zox_events_dungeons(ecs* world) {
+    zox_on_add(dungeon_chest_event, [none] chests.ChestOpen);
     zox_on_add(dungeon_entered_toast, [none] dungeons.InDungeon, [none] players.PlayerCharacter);
 }

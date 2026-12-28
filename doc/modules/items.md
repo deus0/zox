@@ -1,7 +1,7 @@
 # Items
 
 What an item entity is: its tag, its stack count, where a block item's place is planned. The module also holds the
-item graph's nodes and a slot manager function others call when an item is given. It brings in items_ui and consumables.
+item graph's nodes and a slot manager function others call when an item is given. It brings in items_ui, consumables and loot.
 
 | Where | What |
 |---|---|
@@ -29,6 +29,24 @@ item graph's nodes and a slot manager function others call when an item is given
 | `QuantityDirty` | a tag: the count changed in place, its journal hears of it |
 | `ItemPlaceAim` | `BlockPlace`: terrain, realm, base cell, size, value, direction, data; planned at a block item's swing's start |
 | `ItemLink`, `WieldSkill` | links: a new element linked to all uis; a weapon's skill, equipped in a hand's held slot |
+
+## Loot
+
+[src/items/loot](../../src/items/loot): what a chest, a character killed or a block smashed gives. Everything is an entity,
+and a game spawns its own: the engine has no group. With none, a chest is empty and a kill drops only what it carried.
+
+| Entity | Components |
+|---|---|
+| loot group (`spawn_loot_group`), its realm's child | `LootGroup`, its loots its ordered children; `LootOne` gives one of them, their chances its shares |
+| loot (`spawn_loot`), its group's child | `ItemLink` (a realm's item), `SpawnChance` (in a hundred), `Quantity` (1 up to it) |
+| loot of a group (`spawn_loot_of`), its group's child | `LootLink` (another group, rolled in its place), `SpawnChance` |
+
+- `LootLink` is also on whatever gives loot: a dungeon, a chest, a character's kind, a block that smashes.
+- `loot_roll(world, group, seed)` returns the items and how many of each. It makes nothing, its caller does, and disposes it.
+- The same seed gives the same loot. Each loot rolls from the seed and its place in its group, so one added at the end changes
+  none before it.
+- A group that's in itself stops 8 deep, with an error.
+- `GenerateLoot` is a realm's work of making its groups, for the game's own step.
 
 ## Systems and events
 | Name | File | What it does |
@@ -70,4 +88,6 @@ item graph's nodes and a slot manager function others call when an item is given
 | `quantity_zero_swing` (tst/quantity_zero.c) | the last held item survives its current swing, then goes; an unused zero stack goes at once |
 | `vode_links_unload` (tst/vode_links.c) | a wide and a tall block vox across chunk edges unloaded and reloaded, their parts still found, no dangling links |
 | `vode_links_stream` (tst/vode_links_stream.c) | the same across chunk edges in streamed land, the streamer leaves and comes back |
+| `loot_roll` (loot/tst/roll.c) | a group's chances and quantities, one of many, the same seed the same loot with one added at the end |
+| `loot_nested` (loot/tst/roll.c) | a group in a group gives its loot, one in itself ends |
 | `perf_vode_edits`, `vode_edits_stress` (tst/vode_edits_perf.c) | many block voxes placed and removed, their phases timed over rounds |

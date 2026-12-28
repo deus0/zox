@@ -1,6 +1,6 @@
 zox_tag(Dungeon);
 zox_tag(GenerateDungeons);       // a region's dungeons to place (sys/spawn.c), a terrain chunk's to carve
-                                //  (sys/chunks.c): its work
+                                //  (sys/chunks.c), a chest's dungeon to find (sys/chests.c): its work
 zox_tag(DungeonCore);
 zox_tag(BlockDungeonCore);
 zox_tag(BlockDungeonBricks);    // its walls'
@@ -20,6 +20,7 @@ zoxc_byte(DungeonMonsters); // a room where monsters spawn: how many (npcs spawn
 zox_tag(DungeonTreasure);   // a room with a chest
 zoxc_byte(DungeonWall);     // a dungeon's walls' thickness (its layout's), its boxes' in chunks
 zoxc_byte(DungeonChest);    // a chest (a child of its dungeon, at its BlockPosition): its direction, block data's
+zox_tag(DungeonLoot);       // the realm's loot group its dungeons give: linked to each as it spawns (LootLink), a game makes it
 // a player's character inside a dungeon (in_dungeon_system), and which
 zox_tag(InDungeon);
 zox_tag(DungeonLink);
@@ -46,6 +47,7 @@ void zox_components_dungeons(ecs* world) {
     zoxd_tag(DungeonTreasure);
     zoxd_byte(DungeonWall);
     zoxd_byte(DungeonChest);
+    zoxd_tag(DungeonLoot);
     zoxd_tag(InDungeon);
     zoxd_nf_link(DungeonLink);
     zoxd_tag(MapDungeonMarker);

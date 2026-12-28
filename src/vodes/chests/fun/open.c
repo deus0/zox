@@ -1,68 +1,26 @@
 // A chest opened: its contents (made and its loot rolled the first time), its window beside the inventory, its lid
 //  swung open; shut again from its window (Escape, its window closed, walking off, dying)
 #define chest_slots_count 16
-#define chest_loot_min 2
-#define chest_loot_max 5                // items rolled at most
-#define chest_loot_consumable 0         // a roll's kinds
-#define chest_loot_block 1
-#define chest_loot_hat 2
 const char* chest_window_header = "Chest";
 
-// a chest's seed: its realm's and its block, the same chest the same loot
-static inline uint chest_seed(uint realm_seed, int3 block) {
-    return seed_rand(realm_seed ^ seed_rand((uint) block.x * 73856093u ^ (uint) block.y * 19349663u ^ (uint) block.z * 83492791u));
+// the group its loot is of: its own (its dungeon's), else its block kind's; 0 none, it's empty
+static inline entity chest_loot_group(ecs* world, entity vox, entity kind) {
+    const entity own = zox_valid(vox) ? zox_get_link(world, vox, LootLink) : 0;
+    return own ? own : zox_get_link(world, kind, LootLink);
 }
 
-// its loot from its seed, pure: how many, each one's kind, its quantity, and a pick (which block)
-typedef struct {
-    byte count;
-    byte kinds[chest_loot_max];
-    byte quantities[chest_loot_max];
-    uint picks[chest_loot_max];
-} ChestLoot;
-
-static inline void chest_loot_roll(uint seed, ChestLoot* loot) {
-    uint rng = seed_stream(seed, 1);
-    loot->count = seed_next_range(&rng, chest_loot_min, chest_loot_max + 1);
-    for (byte i = 0; i < loot->count; i++) {
-        const int roll = seed_next_range(&rng, 0, 100);
-        loot->kinds[i] = roll < 55 ? chest_loot_consumable : roll < 90 ? chest_loot_block : chest_loot_hat;
-        loot->quantities[i] = loot->kinds[i] == chest_loot_hat ? 1 : seed_next_range(&rng, 1, 5);
-        loot->picks[i] = seed_next(&rng);
+// a group's loot made its contents', in its slots (chest_slots_count)
+static inline void chest_fill(ecs* world, entity contents, const entity* slots, entity group, uint seed) {
+    LootItem_array_d* loot = loot_roll(world, group, seed);
+    if (loot->size > chest_slots_count) {
+        zox_logw("loot group [%s] gave [%i] things, a chest holds [%i]", zox_getn(group), (int) loot->size, chest_slots_count);
     }
-}
-
-// a roll's realm item of its kind (its prefab), 0 if the realm has none of its kind
-static inline entity chest_loot_kind_item(ecs* world, entity realm, byte kind, uint pick) {
-    if (kind == chest_loot_consumable) {
-        return zox_get_child_by_id(world, realm, zox_id(ItemConsumable));
-    } else if (kind == chest_loot_hat) {
-        return zox_get_child_by_id(world, realm, zox_id(Hat));
+    for (size_t i = 0; i < loot->size && i < chest_slots_count; i++) {
+        const entity item = spawn_user_item(world, contents, loot->data[i].item);
+        zox_setv(item, Quantity, loot->data[i].quantity);
+        zox_set_link(world, slots[i], DataLink, item);
     }
-    const BlockLinks* blocks = zox_has(realm, BlockLinks) ? zox_get(realm, BlockLinks) : NULL;
-    if (!blocks || !blocks->length) {
-        return 0;
-    }
-    for (int tries = 0; tries < blocks->length; tries++) {
-        const entity block = blocks->value[(pick + tries) % blocks->length];
-        const entity item = zox_valid(block) ? zox_get_link(world, block, ItemLink) : 0;
-        if (zox_valid(item)) {
-            return item;
-        }
-    }
-    return 0;
-}
-
-// a roll's realm item: its kind's, else a consumable, else a block's (a realm without hats, tst chest_open), 0 if none
-static inline entity chest_loot_item(ecs* world, entity realm, byte kind, uint pick) {
-    entity item = chest_loot_kind_item(world, realm, kind, pick);
-    if (!zox_valid(item)) {
-        item = chest_loot_kind_item(world, realm, chest_loot_consumable, pick);
-    }
-    if (!zox_valid(item)) {
-        item = chest_loot_kind_item(world, realm, chest_loot_block, pick);
-    }
-    return zox_valid(item) ? item : 0;
+    dispose_LootItem_array_d(loot);
 }
 
 // a chest's contents in its chunk at its block, 0 if it was never opened (or its chunk reloaded)
@@ -82,7 +40,7 @@ static inline entity chest_contents_at(ecs* world, entity chunk, byte3 local) {
 
 // its contents made: an entity in its chunk (gone with it) holding its slots; its loot rolled into them unless it
 //  was looted before (its block's active bit, saved with its chunk), then it's marked looted
-static inline entity chest_contents_make(ecs* world, entity terrain, entity realm, entity chunk, byte3 local, int3 block) {
+static inline entity chest_contents_make(ecs* world, entity terrain, entity realm, entity chunk, byte3 local, int3 block, entity group) {
     const entity e = zox_new();
     zox_add(e, ChestContents);
     zox_set(e, VoxelLocalPosition, { local });
@@ -97,17 +55,8 @@ static inline entity chest_contents_make(ecs* world, entity terrain, entity real
     }
     zox_set_link(world, e, ChestSlotsLink, slots);
     if (!terrain_active_at(world, terrain, block)) {
-        ChestLoot loot;
-        chest_loot_roll(chest_seed(zox_has(realm, Seed) ? (uint) zox_getv(realm, Seed) : 0, block), &loot);
-        byte filled = 0;
-        for (byte i = 0; i < loot.count; i++) {
-            const entity prefab = chest_loot_item(world, realm, loot.kinds[i], loot.picks[i]);
-            if (!zox_valid(prefab)) {
-                continue;
-            }
-            const entity item = spawn_user_item(world, e, prefab);
-            zox_setv(item, Quantity, loot.quantities[i]);
-            zox_set_link(world, slot_list[filled++], DataLink, item);
+        if (group) {
+            chest_fill(world, e, slot_list, group, position_seed(zox_has(realm, Seed) ? zox_getv(realm, Seed) : 0, block));
         }
         block_toggle(world, terrain, realm, block);     // looted: its active bit on, saved with its chunk
     }
@@ -153,9 +102,13 @@ static inline void chest_use_open(ecs* world, entity e) {
         zox_remove(e, ChestUse);
         return;
     }
+    const entity vox = terrain_vode_at(world, terrain, block);
+    if (zox_valid(vox) && zox_has(vox, Generating)) {
+        return;     // its loot's group is being found (dungeons)
+    }
     const entity contents = chest_contents_at(world, chunk, local);
     if (!contents) {
-        chest_contents_make(world, terrain, realm, chunk, local, block);
+        chest_contents_make(world, terrain, realm, chunk, local, block, chest_loot_group(world, vox, kind));
         return;     // opened next frame
     }
     zox_remove(e, ChestUse);
@@ -167,7 +120,6 @@ static inline void chest_use_open(ecs* world, entity e) {
         opened = spawn_menu_inventory(world, player);
     }
     zox_set_link(world, window, ChestOpenedInventory, opened);
-    const entity vox = terrain_vode_at(world, terrain, block);
     if (zox_valid(vox) && zox_has(vox, ChestOpen)) {
         zox_setv(vox, ChestOpen, 1);
         spawn_sound_effect_at(world, sound_effect_door_open, zox_getv(vox, ChestRestPosition));

@@ -1,6 +1,7 @@
 // A chunk's view of its region's dungeons, read from the dungeon entities (the one layout every lod uses)
 //  - dungeon_boxes_in: rooms and corridors (shafts too) whose walls reach a block range
 //  - dungeon_chests_in: chests in a block range
+//  - dungeon_of_chest: the one with a chest at a block, 0 none
 //  - dungeon_monster_rooms_in: monster rooms whose floor (their lowest air) is in a block range, and how many
 
 // does a dungeon's walled layout bounds overlap an inclusive block range
@@ -54,6 +55,21 @@ static inline int dungeon_chests_in(ecs* world, entity region, int3 low, int3 hi
         }
     }
     return count;
+}
+
+static inline entity dungeon_of_chest(ecs* world, entity region, int3 block) {
+    entity found = 0;
+    zox_each_child(world, region, zox_id(Dungeon), dungeon) {
+        if (found || !dungeon_reaches(world, dungeon, block, block)) {
+            continue;
+        }
+        zox_each_child(world, dungeon, zox_id(DungeonChest), chest) {
+            if (int3_equals(zox_getv(chest, BlockPosition), block)) {
+                found = dungeon;
+            }
+        }
+    }
+    return found;
 }
 
 static inline int dungeon_monster_rooms_in(ecs* world, entity region, int3 low, int3 high, DungeonBox* rooms, byte* monsters, int max) {
