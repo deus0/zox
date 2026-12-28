@@ -704,7 +704,7 @@ sed -i \
 
 package_name="org.${game_name}"
 # a sample's (sam/) under the engine's own name, platformer alone is anyone's
-[[ -f "${root}/sam/${game_name}/_.c" ]] && package_name="org.zox.${game_name}"
+(cd "${root}" && find_sample "${game_name}" > /dev/null) && package_name="org.zox.${game_name}"
 [[ "${is_xr}" == "1" ]] && package_name="${package_name}.xr"
 [[ "${profile}" == "debug" ]] && package_name="${package_name}.debug"
 version_code="$(date +%Y%m%d)"

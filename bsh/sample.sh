@@ -6,18 +6,19 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 source bsh/find/pick.sh
+source bsh/devops/host.sh
 
 # in the readme's order of learning, then those not in it yet
 sample_list() {
     local name listed
-    listed=$(sed -n 's/^| \[\([a-z_0-9]*\)\](.*/\1/p' sam/readme.md)
-    for name in ${listed} $(printf '%s\n' sam/*/_.c | cut -d/ -f2 | grep -vxF "${listed}"); do
-        printf '%s\t%s\n' "${name}" "$(sed -n '1s/^\/\/ *[a-z_0-9]*: *//; 1s/\. .*//; 1p' "sam/${name}/_.c")"
+    listed=$(sed -n 's/^| \[\([a-z_0-9]*\)\]([^)]*) | [^[|]*|$/\1/p' sam/readme.md)
+    for name in ${listed} $(sample_names | grep -vxF "${listed}"); do
+        printf '%s\t%s\n' "${name}" "$(sed -n '1s/^\/\/ *[a-z_0-9]*: *//; 1s/\. .*//; 1p' "$(find_sample "${name}")/_.c")"
     done
 }
 
 if (( ! $# )) && [[ -t 0 && -t 1 ]]; then
-    while choice=$(sample_list | zox_pick=1 pick_line sample "cat sam/{1}/_.c" --no-select-1 --layout=reverse \
+    while choice=$(sample_list | zox_pick=1 pick_line sample "cat sam/*/{1}/_.c" --no-select-1 --layout=reverse \
         --header='enter build and run   esc quit'); [[ -n ${choice} ]]; do
         bash bsh/build.sh "${choice%%$'\t'*}" --logs --run || read -rp "it stopped with an error, enter for the menu "
     done
@@ -26,7 +27,7 @@ fi
 name=${1:-list}
 shift || true
 if [[ ${name} == list ]]; then sample_list; exit 0; fi
-if [[ ! ${name} =~ ^[a-z_0-9]+$ || ! -f sam/${name}/_.c ]]; then
+if [[ ! ${name} =~ ^[a-z_0-9]+$ || -z $(find_sample "${name}") ]]; then
     echo "!! no sample [${name}], see: bash bsh/sample.sh list" >&2
     exit 2
 fi

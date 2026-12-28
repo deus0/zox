@@ -4,8 +4,9 @@
 set -uo pipefail
 cd "$(dirname "$0")/../.."
 failed=()
-for sample in sam/*/; do
-    sample=$(basename "${sample}")
+source bsh/devops/host.sh
+sample_names > /dev/null || exit 1
+for sample in $(sample_names); do
     echo "+ sample [${sample}]"
     zox_tst_game=${sample} bash bsh/tst.sh boots --fresh || failed+=("${sample}")
 done

@@ -29,7 +29,7 @@ git submodule add -b master https://github.com/deus0/zoxel.git zox
 Copy a [sample](../../sam/readme.md), it's a whole program:
 
 ```bash
-cp -r zox/sam/cube src
+cp -r zox/sam/rendering/cube src
 ```
 
 In `src/_.c` set `game_name = "<game>"`. `src/` is a folder of its own, never the project's: it's linked into `zox/gam/`, and that link would lead

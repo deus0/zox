@@ -100,7 +100,7 @@ src/
     maths/          vector and matrix operations, rotations, geometry, random distributions and noise
     <module>/       one folder per subsystem: npcs, terrain, chunks, ui, skills, combat...
 gam/                zoxel, the game; those in projects of their own (zedit, zixel, zwarm, zeland) are linked here
-sam/                small samples to learn the engine from, in reading order (sam/readme.md)
+sam/                small samples to learn the engine from, by kind (sam/readme.md), and games to play
 bsh/                build, package and test scripts
 doc/                docs index (_.md), engine/, modules/, features/, design/, plans/, and todo/, where every todo goes (no lists in the other docs)
 res/                resources (textures, models, sounds)

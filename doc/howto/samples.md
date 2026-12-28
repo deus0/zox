@@ -11,7 +11,7 @@ is tried out with it. It isn't a game: [game.md](game.md) is for those.
 
 ## 2. The file
 
-`sam/<name>/_.c`, all of it in one file, in this order:
+`sam/<kind>/<name>/_.c` (`<kind>` is a folder of the subject: core, rendering, ui; a name is in one kind only), all of it in one file, in this order:
 
 1. `// <name>: ` and what it shows, then how to run it
 2. Components and tags
@@ -36,10 +36,11 @@ void import_zoxgame(ecs* world) {
 
 | What it shows | Spawn it | From |
 |---|---|---|
-| nothing, it logs | in `import_zoxgame` | [hello](../../sam/hello/_.c) |
-| ui | on `apps.ScreenReady`, on the player's `CanvasLink` | [button](../../sam/button/_.c) |
-| a mesh | on `apps.ScreenReady`, a player's camera and the shaders are there by then | [cube](../../sam/cube/_.c) |
-| voxel land | once its realm's tilemap is drawn (`Generating` off the `Tilemap`) | [voxels](../../sam/voxels/_.c) |
+| nothing, it logs | in `import_zoxgame` | [hello](../../sam/core/hello/_.c) |
+| ui | on `apps.ScreenReady`, on the player's `CanvasLink` | [button](../../sam/ui/button/_.c) |
+| a mesh | on `apps.ScreenReady`, a player's camera and the shaders are there by then | [cube](../../sam/rendering/cube/_.c) |
+| boxes, for what isn't about meshes | the same, `spawn_lit_cube` | [fall](../../sam/physics/fall/_.c) |
+| voxel land | once its realm's tilemap is drawn (`Generating` off the `Tilemap`) | [voxels](../../sam/terrain/voxels/_.c) |
 
 - With a screen, `game_ui_players_ready_event` on `players.PlayersReady` gives each player a camera and a canvas
 - A black screen: `zox_game_camera_mode` isn't set, so the camera has no field of view
@@ -62,7 +63,7 @@ void import_zoxgame(ecs* world) {
 
 ## 5. What's ugly stays seen
 
-A sample is the engine's first test by a stranger. Ten lines to make a lit cube, a call with 14 arguments, a setting without which the
+A sample is the engine's first test by a stranger. A call with 14 arguments, a setting without which the
 screen is black: don't hide it in the sample. Add a line to [bugs.md](../todo/bugs.md) if it's wrong or to
 [refactors.md](../todo/refactors.md) if it's only hard, and make the sample shorter once the engine is better.
 
@@ -81,7 +82,7 @@ bash bsh/tst.sh lint
 - If `play start` fails it shows the build log's end, often only warnings: `grep error: tst/play/build.log`
 - The first click only wakes the mouse: click twice in `play` before you think a button is broken
 
-Then a line in [the readme's table](../../sam/readme.md), where it's read in the order of learning. CI builds and starts each folder of
+Then a line in [the readme's table](../../sam/readme.md), where it's read in the order of learning. CI builds and starts each sample of
 `sam/` on every push, there's nothing to add for it. A sample has no tests of its own: what it shows is tested in the engine's module.
 
 Its picture in the readmes is a gif: how it's played goes in bsh/tools/sample_gifs.sh, then `bash bsh/tool.sh sample_gifs <name>`.

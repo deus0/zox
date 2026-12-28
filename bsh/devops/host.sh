@@ -57,10 +57,30 @@ link_folder() {
         "$(cygpath -w "${target}")" > /dev/null
 }
 
-# a sample (sam/<name>) is built as a game: linked in gam/, as a game in a project of its own is
+# the samples (sam/<kind>/<name>/_.c) are named by their last folder, so one name is one sample
+#   sample_names       each name, one a line, in the order of the folders. fails if two folders share one
+#   find_sample <name> its folder, i.e. sam/ui/button. fails if there's none
+sample_names() {
+    local names
+    names=$(printf '%s\n' sam/*/*/_.c | sed 's|^sam/[^/]*/\([^/]*\)/_\.c$|\1|')
+    [[ ${names} != 'sam/*/*/_.c' ]] || return 0
+    printf '%s\n' "${names}"
+    [[ -z $(sort <<< "${names}" | uniq -d) ]] || { echo "!! two samples are named [$(sort <<< "${names}" | uniq -d | tr '\n' ' ')]" >&2; return 1; }
+}
+find_sample() {
+    local file
+    for file in sam/*/"$1"/_.c; do
+        [[ -f ${file} ]] && { dirname "${file}"; return 0; }
+    done
+    return 1
+}
+
+# a sample is built as a game: linked in gam/, as a game in a project of its own is. A link to where the
+#   sample was before is made again
 link_sample() {
-    [[ -f "sam/$1/_.c" && ! -e "gam/$1" ]] || return 0
-    link_folder "../sam/$1" "gam/$1"
+    local folder
+    [[ ! -f "gam/$1/_.c" ]] && folder=$(find_sample "$1") || return 0
+    link_folder "../${folder}" "gam/$1"
 }
 
 windows_tar() {

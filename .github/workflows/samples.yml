@@ -25,10 +25,11 @@ jobs:
           SAMPLES: ${{ inputs.samples }}
         run: |
           read -ra names <<< "${SAMPLES}"
-          [[ "${SAMPLES}" != "all" ]] || names=($(printf '%s\n' sam/*/_.c | cut -d/ -f2))
+          source bsh/devops/host.sh
+          [[ "${SAMPLES}" != "all" ]] || names=($(sample_names))
           json=
           for name in "${names[@]}"; do
-            [[ "${name}" =~ ^[a-z_0-9]+$ && -f "sam/${name}/_.c" ]] || { echo "::error::no sample [${name}]"; exit 1; }
+            [[ "${name}" =~ ^[a-z_0-9]+$ && "$(find_sample "${name}")" ]] || { echo "::error::no sample [${name}]"; exit 1; }
             json+="${json:+,}\"${name}\""
           done
           echo "samples=[${json}]" >> "$GITHUB_OUTPUT"

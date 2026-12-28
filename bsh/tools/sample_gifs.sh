@@ -24,12 +24,14 @@ play_firstperson() { walk_about; }
 play_firstperson_smooth() { walk_about; }
 play_graybox() { say "hold w"; sleep 1.5; turn -2 40; sleep 1.2; say "key space"; sleep 1; turn 3 50; sleep 1; say "let w"; }
 play_cube() { sleep 5; }
+play_fall() { sleep 6; }
+play_parents() { sleep 8; }
 play_button() { for _ in 1 2 3 4 5; do say "click 192 146"; sleep 0.8; done; }
 play_voxels() { say "down right"; sleep 0.3; say "hold w"; sleep 1.5; turn 3 60; sleep 2; say "let w" "up right"; }
 play_menu() { sleep 1; say "mouse 194 73"; sleep 1; say "click 194 73"; sleep 2; say "mouse 194 147"; sleep 1; say "click 194 147"; sleep 9; }
 
 names=("$@")
-(( $# )) || names=(platformer topdown thirdperson humanoid firstperson firstperson_smooth graybox cube button voxels menu)
+(( $# )) || names=($(declare -F | sed -n 's/^declare -f play_//p'))
 export SDL_AUDIODRIVER=dummy
 mkdir -p img/samples
 for name in "${names[@]}"; do
