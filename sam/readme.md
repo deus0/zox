@@ -13,6 +13,7 @@ bottom, with what it shows at its end. In reading order:
 | [platformer](platformer/_.c) | a side on 2D land of tiles, walked and jumped |
 | [topdown](topdown/_.c) | a 2D land seen from above, a villager on it |
 | [thirdperson](thirdperson/_.c) | a body on smooth land, a camera that turns round it |
+| [humanoid](humanoid/_.c) | a person built from a table of parts and a table of joints |
 | [firstperson](firstperson/_.c) | a land of blocks walked in first person |
 | [firstperson_smooth](firstperson_smooth/_.c) | the smooth land walked in first person |
 | [graybox](graybox/_.c) | a level of plain boxes with no terrain: walls, a ramp, a step, crates |
@@ -28,8 +29,8 @@ What they look like:
 | [firstperson](firstperson/_.c) | [firstperson_smooth](firstperson_smooth/_.c) | [graybox](graybox/_.c) |
 | [<img src="../img/samples/cube.gif" width="270" alt="cube">](cube/_.c) | [<img src="../img/samples/button.gif" width="270" alt="button">](button/_.c) | [<img src="../img/samples/voxels.gif" width="270" alt="voxels">](voxels/_.c) |
 | [cube](cube/_.c) | [button](button/_.c) | [voxels](voxels/_.c) |
-| [<img src="../img/samples/menu.gif" width="270" alt="menu">](menu/_.c) | | |
-| [menu](menu/_.c) | | |
+| [<img src="../img/samples/menu.gif" width="270" alt="menu">](menu/_.c) | [<img src="../img/samples/humanoid.gif" width="270" alt="humanoid">](humanoid/_.c) | |
+| [menu](menu/_.c) | [humanoid](humanoid/_.c) | |
 
 ## Run one
 

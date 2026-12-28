@@ -90,8 +90,8 @@ Small programs to learn the engine from, each a single file. Run one with `bash 
 | [firstperson](sam/firstperson/_.c) | [firstperson_smooth](sam/firstperson_smooth/_.c) | [graybox](sam/graybox/_.c) |
 | [<img src="img/samples/cube.gif" width="270" alt="cube">](sam/cube/_.c) | [<img src="img/samples/button.gif" width="270" alt="button">](sam/button/_.c) | [<img src="img/samples/voxels.gif" width="270" alt="voxels">](sam/voxels/_.c) |
 | [cube](sam/cube/_.c) | [button](sam/button/_.c) | [voxels](sam/voxels/_.c) |
-| [<img src="img/samples/menu.gif" width="270" alt="menu">](sam/menu/_.c) | | |
-| [menu](sam/menu/_.c) | | |
+| [<img src="img/samples/menu.gif" width="270" alt="menu">](sam/menu/_.c) | [<img src="img/samples/humanoid.gif" width="270" alt="humanoid">](sam/humanoid/_.c) | |
+| [menu](sam/menu/_.c) | [humanoid](sam/humanoid/_.c) | |
 
 ## Documentation
 
