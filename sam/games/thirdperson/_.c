@@ -9,9 +9,7 @@ void thirdperson_realm_event(iter* it) {
     const SkyPalette day = { { 120, 180, 230 }, { 190, 215, 235 } };
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        spawn_sun(world, e, (color_rgb) { 230, 120, 70 });
-        const entity game = zox_get_link(world, e, GameLink), sky = spawn_skybox(world, game, shader_skybox);
-        initialize_game_sky(world, game, sky, day, day);     // its colours in the menus, and in play
+        spawn_day_sky(world, e, (color_rgb) { 230, 120, 70 }, day);
     }
 }
 
@@ -19,17 +17,8 @@ void thirdperson_realm_event(iter* it) {
 static void spawn_walker(ecs* world, entity player, entity realm, entity terrain) {
     const float2 size = zox_getv(terrain, Size2);
     const float ground = collider_height_at(zox_get(terrain, PolyHeights)->value, zox_getv(terrain, PolyCells), size, size.x / 2, size.y / 2);
-    const entity e = spawn_character3_player(world, prefab_character3, player, realm, terrain, zox_getv(realm, Seed),
-        (float3) { 0, ground + body_height, 0 }, quaternion_identity, "walker");
-    zox_remove(e, DisableMovement);     // no chunks to wait for
-    zox_remove(e, MovementLocks);
-    zox_add(e, PlayerCharacter);
-    zox_setv(e, Euler, float3_zero);
-    zox_setv(e, FlyMode, 0);
-    zox_setv(e, GenerateCharacter, 0);      // its body's made here, not from parts
-    zox_setv(e, Bounds3D, ((float3) { body_radius, body_height / 2, 0.15f }));
-    spawn_capsule_collider(world, e, body_radius, body_height, float3_zero);
-    spawn_capsule_body(world, e, body_height, 30, (color_rgb) { 235, 130, 70 }, 0);
+    spawn_capsule_walker(world, player, realm, terrain, (float3) { 0, ground + body_height, 0 }, body_radius, body_height,
+        (color_rgb) { 235, 130, 70 }, 0);
 }
 
 // the player's state changed: its body is made as it loads, then it plays. The land is the engine's (zox_game_mode_poly)

@@ -23,6 +23,9 @@ play_humanoid() { sleep 8; }
 play_firstperson() { walk_about; }
 play_firstperson_smooth() { walk_about; }
 play_graybox() { say "hold w"; sleep 1.5; turn -2 40; sleep 1.2; say "key space"; sleep 1; turn 3 50; sleep 1; say "let w"; }
+play_lift() { sleep 8; }
+play_door() { sleep 1; hold w 5.5; sleep 3; }
+play_stones() { sleep 1; say "hold w"; for _ in 1 2 3 4 5 6; do sleep 1; say "key space"; done; say "let w"; sleep 1; }
 play_cube() { sleep 5; }
 play_fall() { sleep 6; }
 play_parents() { sleep 8; }

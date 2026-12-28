@@ -6,11 +6,6 @@ Done items move to [done.md](done.md).
 **Contents:** [To write](#to-write) · [Awkward in the engine](#awkward-in-the-engine)
 
 ## To write
-Levels, two or three grayboxes by what the engine does well, none repeating `sam/levels/graybox`
-- [ ] a door or lift moved by a button
-- [ ] a jump course of moving platforms
-- [ ] a room with crates and a pressure plate
-
 Basics, only what the first eight don't show
 - [ ] basics/states: a thing's state as tags, a query with `[none] !Tag`, a small state machine
 - [ ] basics/spawning: many spawned and deleted over time. Spawn phase and `DestroyInTime`
@@ -27,3 +22,5 @@ Found by writing samples, one line each. Nothing here was changed to make a samp
 - A graph built inside an observer is not there for the next spawn of that observer, so its pins log "has no input" and it is built at import (nodes/texture)
 - A sound graph has no "play this": a preview is made, its output node's snapshot found and handed to `play_sound`, a frame later because spawns in an observer are not visible till it ends (nodes/sound)
 - The debug pipe's `key` gives an action no press to observe: with `KeyDown` added to the action by hand the sound plays and the count goes up, so a press observer (`inputs.KeyDown`) can only be tried with a real key (nodes/sound)
+- A level has no trigger: a pad that opens a door is a rule in the door, an each query over `PlayerCharacter` inside its system, because `OverlapEvent` tells spheres and loose bodies only (levels/door)
+- A solid box that moves pushes a body out of its way and carries one standing on it up, but is not tested for coming down on one standing under it, so the walker starts on the lift (levels/lift)

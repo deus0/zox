@@ -34,6 +34,9 @@ subject at a time, and those to play are in games. One is named by its last fold
 | [sound](nodes/sound/_.c) | a ping made by a sound graph, played on an input action of its own, a key bound to it |
 | **levels** | |
 | [graybox](levels/graybox/_.c) | a level of plain boxes with no terrain: walls, a ramp, a step, crates |
+| [lift](levels/lift/_.c) | a level with a ledge and a solid box that rises and falls, a walker rides it up |
+| [door](levels/door/_.c) | a door that lifts while the walker stands on the pad under it, found by a query inside a system |
+| [stones](levels/stones/_.c) | stepping stones that rise and fall one after the other, crossed on foot |
 | **physics** | |
 | [fall](physics/fall/_.c) | two boxes fall under gravity, one through air that slows it |
 | [push](physics/push/_.c) | the same push on two boxes, one in the air and one on the ground that stops it sooner |
@@ -67,8 +70,10 @@ What they look like:
 | [many](rendering/many/_.c) | [lines](rendering/lines/_.c) | [particles](rendering/particles/_.c) |
 | [<img src="../img/samples/push.gif" width="270" alt="push">](physics/push/_.c) | [<img src="../img/samples/texture.gif" width="270" alt="texture">](nodes/texture/_.c) | [<img src="../img/samples/model.gif" width="270" alt="model">](nodes/model/_.c) |
 | [push](physics/push/_.c) | [texture](nodes/texture/_.c) | [model](nodes/model/_.c) |
-| [<img src="../img/samples/pins.gif" width="270" alt="pins">](nodes/pins/_.c) | [<img src="../img/samples/file.gif" width="270" alt="file">](nodes/file/_.c) | |
-| [pins](nodes/pins/_.c) | [file](nodes/file/_.c) | |
+| [<img src="../img/samples/pins.gif" width="270" alt="pins">](nodes/pins/_.c) | [<img src="../img/samples/file.gif" width="270" alt="file">](nodes/file/_.c) | [<img src="../img/samples/lift.gif" width="270" alt="lift">](levels/lift/_.c) |
+| [pins](nodes/pins/_.c) | [file](nodes/file/_.c) | [lift](levels/lift/_.c) |
+| [<img src="../img/samples/door.gif" width="270" alt="door">](levels/door/_.c) | [<img src="../img/samples/stones.gif" width="270" alt="stones">](levels/stones/_.c) | |
+| [door](levels/door/_.c) | [stones](levels/stones/_.c) | |
 
 ## Run one
 
