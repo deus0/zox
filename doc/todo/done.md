@@ -5,6 +5,10 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-28
+- 2026-12-28 [docks] a window dropped on another's header is a tab of it, docked or floating: click to swap, drag the tab off to
+  take it out, it was never made before (tst window_stack window_stack_closed, [how](../modules/editor.md#windows-as-tabs))
+- 2026-12-28 [ui] a window docked drew its rows over its header and off to a side: its list was fitted again after they were placed,
+  and nothing placed them again (tst scroll_corner). A floating window's hidden undock button still drew its `<`
 - 2026-12-28 [core] every pair of tags lasts its frame the first time too: `Refresh` and `Update`, `PreInitialize` and `Initialize`, the nodes',
   `zoxd_system_dirty`'s, the slots' and the ui's select (tst first_tags, [why](../engine/states.md#timing))
 - 2026-12-28 [chunks] the first model or chunk ever changed gets its mesh: its three marks passed in one frame and nothing saw the last

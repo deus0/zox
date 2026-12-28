@@ -89,7 +89,7 @@ the window. Drag a floating header to within 32 pixels of a dock edge to preview
 docks the window and moves any previous occupant to the floating window's drop position.
 
 The code and its test (`window_docks`) are in `src/ui/docks`; the editor only spawns its windows docked.
-Later: stacking several windows on one side, then an editor option for a drop on a taken side (swap, the
-default now, or stack); tabs; saving the layout.
+Dropped on another window's header instead, it's docked as a tab of it
+([how](../modules/editor.md#windows-as-tabs)).
 
-Later work includes tabs, stacking several windows on one side, and saving the layout.
+Later: splitting a side between several windows, and saving the layout.

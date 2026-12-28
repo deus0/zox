@@ -3,6 +3,22 @@ The debug tools inside the game: the visual tests window and gizmos. The editor 
 graph editor) is documented in [doc/editor](../editor/_.md); its plans in [plans/editor.md](../plans/editor.md), its
 tasks in [ui.md](../todo/ui.md#editor).
 
+## Windows as tabs
+
+Drop a window on another's header and the two share its place, one seen at a time, a tab each above the header.
+
+- Drag a floating window by its header. Over another window's header or tabs, a blue preview covers it: let go there. The
+  dropped window is the one shown. A docked window has to float first, by its `<` button.
+- Click a tab to show its window. Its `x` closes that window; a row too narrow for the names drops the `x`s, the one in the
+  shown window's header stays.
+- Drag a tab off its row to take the window out. It floats under the mouse and is still held, so it can go straight to an
+  edge or another header.
+- `<` takes only the shown window out. A window left alone has no tabs.
+- Tabs move, resize and dock together: a floating set dropped on an edge docks as it is, on a header it joins that one.
+- An edge still docks a window as it did, and the window that was there floats.
+
+How it's made: [uis.md, docks](uis.md#docks).
+
 ## Visual tests
 
 In debug builds, press **J**, choose **Window → Tests**, or enter `/show-tests` in the terminal. The window groups the app's visual test entities into 2D UI, 3D UI, World, and Stress tabs. Use a button or enter a command such as `/test text` to run the same test. The app registers these tests before a realm loads.

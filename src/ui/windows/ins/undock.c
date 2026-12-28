@@ -19,7 +19,7 @@ static void window_undock_button(ecs* world, entity window, entity header) {
         zox_setv(button, ClickEvent, window_undock_click);
         zox_add(button, UndockButton);
     }
-    if (button) {
-        zox_set_tag(button, Invisible, !docked);
+    if (button && docked == zox_has(button, Invisible)) {
+        set_children_render_disabled(world, button, !docked);
     }
 }

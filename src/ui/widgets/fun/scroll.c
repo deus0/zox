@@ -225,6 +225,7 @@ static inline void scrollview_fit_list_bars(ecs* world, entity scrollview, entit
         return;
     }
     scrollview_fit_list_size(world, list, size, right, bottom);
+    zox_add(list, ListPositionDirty);   // its rows are placed by its size
 }
 
 // a shown bar's thickness: the vertical one's width, the horizontal one's height (0 while hidden or none)

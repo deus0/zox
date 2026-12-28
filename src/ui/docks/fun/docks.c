@@ -9,7 +9,8 @@ static entity4 docks_find_except(ecs* world, entity canvas, entity excluded) {
     while (zox_children_next(children)) {
         for (int i = 0; i < children.count; i++) {
             const entity element = children.entities[i];
-            if (element == excluded || !zox_has(element, Docked) || !zox_has(element, LayoutSize) || !zox_has(element, Anchor)) {
+            if (element == excluded || !zox_has(element, Docked) || !zox_has(element, LayoutSize) || !zox_has(element, Anchor) ||
+                dock_is_behind(world, element)) {
                 continue;
             }
             const float2 anchor = zox_getv(element, Anchor);

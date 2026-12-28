@@ -25,6 +25,7 @@ static void zox_tst_window_scrollbar_fit_check(ecs* world) {
 }
 
 // tst: scroll_corner, a list wider and taller than its view shows both bars, meeting at the corner, not overlapping
+//  - its view wider: the rows are placed again (they kept their places, a window docked drew them over its header)
 static byte zox_tst_scroll_corner_ready(ecs* world) {
     static entity view;
     static int step;
@@ -64,6 +65,20 @@ static byte zox_tst_scroll_corner_ready(ecs* world) {
         return 0;   // fitted the frame after the bar shows
     }
     zox_tst_check(zox_getv(horizontal, LayoutPosition).x == -v.x / 2, "horizontal bar not left of the vertical one");
-    zox_tst_check(zox_getv(vertical, LayoutPosition).y == h.y / 2, "vertical bar not above the horizontal one");
-    return 1;
+    if (step == 1) {
+        zox_tst_check(zox_getv(vertical, LayoutPosition).y == h.y / 2, "vertical bar not above the horizontal one");
+        zox_setv(view, LayoutSize, ((int2) { size.x + 40, size.y }));   // as a window docked
+        step++;
+        return 0;
+    }
+    zox_tst_waiting = "the rows at the wider list's left";
+    const entity list = zox_get_link(world, view, ListUILink);
+    if (step == 2) {
+        scrollview_fit_list(world, view, list);
+        step++;
+        return 0;
+    }
+    entity row;
+    return get_list_children_ordered(world, list, &row, 1) && zox_getv(row, LayoutPosition).x ==
+        zox_getv(list, ListMargins).x + (zox_getv(row, LayoutSize).x - zox_getv(list, LayoutSize).x) / 2;
 }

@@ -67,8 +67,7 @@ What the audit found that needs a yes: [ui_audit.md](../plans/ui_audit.md) (2026
 - Editor play controls (doc/plans/editor.md): a play / pause toggle and a stop button
 - Revisit later: save other entities from the hierarchy's right click menu (graphs only for now). The saver
   (nodes/fun/save.c) is generic but skips components with hooks (arrays), so a character or chunk comes back partial
-- Editor docks: stacking several windows on one side (split it), then an editor option for what a drop on a
-  taken side does: swap (the default now) or stack
+- Editor docks: splitting a side between several windows
 - Hierarchy rows indented instead of prefixed with "-"
 - Edit mode: no main menu, canvas lines showing the edges (blue)
 - Much higher text contrast: black and white

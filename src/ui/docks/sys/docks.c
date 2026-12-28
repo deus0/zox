@@ -4,9 +4,10 @@ static void dock_added_event(iter* it) {
         zox_sys_e();
         const entity canvas = zox_get_parent(world, e);
         if (zox_valid(canvas) && zox_has(canvas, Canvas)) {
-            const entity occupied = dock_at(docks_find_except(world, canvas, e), zox_getv(e, Anchor));
+            // one of a stack docks where another of it is (dock_stack_show)
+            const entity occupied = zox_has(e, DockStacked) ? 0 : dock_at(docks_find_except(world, canvas, e), zox_getv(e, Anchor));
             if (occupied) {
-                dock_undock(world, occupied);
+                dock_undock_stack(world, occupied);
             }
             zox_remove(e, BoundToParent);
             zox_remove(e, LayoutConstraints);
@@ -89,6 +90,7 @@ static void docks_layout_event(iter* it) {
         if (size.x <= 0 || size.y <= 0) {
             continue;
         }
+        dock_stacks_tidy(world, canvas);
         const entity4 docks = docks_find(world, canvas);
         int left = docks.x ? zox_getv(docks.x, LayoutSize).x : 0;
         int right = docks.y ? zox_getv(docks.y, LayoutSize).x : 0;
@@ -142,10 +144,10 @@ static void docks_layout_event(iter* it) {
     }
 }
 
-static void dock_show_preview(ecs* world, entity canvas, entity drag, entity4 docks, float2 anchor) {
+// where something of size rect goes docked at anchor beside the others: its size there, returns its position
+static int2 dock_fit(ecs* world, entity canvas, entity4 docks, float2 anchor, int2* fitted) {
     const int2 size = zox_getv(canvas, LayoutSize);
-    const entity occupied = dock_at(docks, anchor);
-    int2 rect = occupied ? zox_getv(occupied, LayoutSize) : dock_default_size(size, anchor);
+    int2 rect = *fitted;
     const int left = docks.x ? zox_getv(docks.x, LayoutSize).x : 0;
     const int right = docks.y ? zox_getv(docks.y, LayoutSize).x : 0;
     const int top = docks.w ? zox_getv(docks.w, LayoutSize).y : 0;
@@ -169,42 +171,49 @@ static void dock_show_preview(ecs* world, entity canvas, entity drag, entity4 do
         position.y = below / 2 - size.y / 2;
         position.x = anchor.x == 0 ? rect.x / 2 : rect.x / 2 - rect.x;
     }
-    entity preview = zox_get_child_by_id(world, canvas, zox_id(DockPreview));
-    if (!preview) {
-        const color fill = { 84, 155, 255, 96 };
-        preview = spawn_uic(world, prefab_element_frame, canvas, anchor, position, rect, rect, fill, fill);
-        zox_add(preview, DockPreview);
-        zox_setv(preview, Layer, 250);
-    } else {
-        zox_setv(preview, Anchor, anchor);
-        zox_setv(preview, LayoutPosition, position);
-        if (!int2_equals(zox_getv(preview, LayoutSize), rect)) {
-            zox_setv(preview, LayoutSize, rect);
-            zox_add(preview, LayoutSizeDirty);
-        }
-    }
-    zox_set_link(world, preview, DraggedLink, drag);
-    zox_remove(preview, Invisible);
+    *fitted = rect;
+    return position;
+}
+
+static void dock_show_preview(ecs* world, entity canvas, entity drag, entity4 docks, float2 anchor) {
+    const entity occupied = dock_at(docks, anchor);
+    int2 rect = occupied ? zox_getv(occupied, LayoutSize) : dock_default_size(zox_getv(canvas, LayoutSize), anchor);
+    const int2 position = dock_fit(world, canvas, docks, anchor, &rect);
+    dock_preview_place(world, canvas, drag, anchor, position, rect);
 }
 
 static void dock_drag_event(iter* it) {
     zox_sys_world();
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
+        const byte is_tab = zox_has(e, DockTabButton);
         const entity element = zox_get_link(world, e, DraggedLink);
-        if (!zox_valid(element) || zox_get_link(world, element, DockDragLink) != e || zox_has(element, Docked)) {
+        if (!is_tab && (!zox_valid(element) || zox_get_link(world, element, DockDragLink) != e || zox_has(element, Docked))) {
             continue;
         }
-        const entity canvas = zox_get_parent(world, element);
+        const entity canvas = is_tab ? zox_get_parent_by_id(world, e, zox_id(Canvas)) : zox_get_parent(world, element);
         const entity pointer = zox_get_link(world, e, ZeviceLink);
-        if (!zox_has(canvas, Canvas) || !zox_has(pointer, ZevicePointer) || !zox_has(pointer, ZevicePointerPosition)) {
+        if (!zox_valid(canvas) || !zox_has(canvas, Canvas) || !zox_valid(pointer) || !zox_has(pointer, ZevicePointer) ||
+            !zox_has(pointer, ZevicePointerPosition)) {
             continue;
         }
         const byte dragging = zox_getv(e, DraggableState);
+        const byte released = !dragging && devices_get_released_this_frame(zox_getv(pointer, ZevicePointer));
         const int2 point = zox_getv(pointer, ZevicePointerPosition);
         CanvasViewport viewport;
+        const byte on_canvas = get_canvas_viewport(world, canvas, &viewport) && is_in_canvas_viewport(&viewport, point);
+        if (is_tab) {
+            if (released) {
+                zox_add(zox_get_parent_by_id(world, e, zox_id(DockStacked)), Dirty);    // back in its row
+            } else if (dragging && on_canvas) {
+                dock_tab_drag(world, canvas, &viewport, e, pointer);
+            }
+            continue;
+        }
+        // a window's header first, then the canvas's edges
+        const entity target = on_canvas ? dock_header_at(world, canvas, element, dock_canvas_point(world, canvas, &viewport, point)) : 0;
         const float2* side = NULL;
-        if (get_canvas_viewport(world, canvas, &viewport) && is_in_canvas_viewport(&viewport, point)) {
+        if (on_canvas && !target) {
             if (point.x - viewport.position.x <= 32) {
                 side = &dock_left;
             } else if (viewport.position.x + viewport.size.x - point.x <= 32) {
@@ -215,10 +224,21 @@ static void dock_drag_event(iter* it) {
                 side = &dock_top;
             }
         }
-        if (!dragging || !side) {
+        if (!dragging || (!side && !target)) {
             dock_hide_preview(world, canvas, e);
         }
-        if (!side || (!dragging && !devices_get_released_this_frame(zox_getv(pointer, ZevicePointer)))) {
+        if (released && !side && !target && zox_has(element, DockStacked)) {
+            zox_add(element, Dirty);    // the ones behind it come along
+        }
+        if ((!side && !target) || (!dragging && !released)) {
+            continue;
+        }
+        if (target) {
+            if (dragging) {
+                dock_show_tab_preview(world, canvas, e, target);
+            } else {
+                dock_stack_join(world, target, element);
+            }
             continue;
         }
         const entity4 docks = docks_find(world, canvas);
@@ -230,7 +250,10 @@ static void dock_drag_event(iter* it) {
                 dock_float(world, occupied, zox_getv(element, Anchor), zox_getv(element, LayoutPosition));
                 zox_setv(canvas, WindowToTop, occupied);
             }
-            dock_attach(world, element, *side, dock_default_size(zox_getv(canvas, LayoutSize), *side));
+            // the size it'll have: it's laid out once in the change, sized again by docks_layout_event its insides kept this one
+            int2 size = dock_default_size(zox_getv(canvas, LayoutSize), *side);
+            dock_fit(world, canvas, docks, *side, &size);
+            dock_attach(world, element, *side, size);
         }
     }
 }

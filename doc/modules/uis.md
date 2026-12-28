@@ -428,6 +428,18 @@ tab. Only the picked one shows, the scene's tab hides them all.
 
 Test: `window_tabs`.
 
+Windows docked as tabs of one another are a stack (`docks/fun/stack.c`), the same strip with another owner:
+
+- `dock_stack_join(world, target, window)` puts a window in target's place. All stay children of the canvas, so they're
+  found as any window is.
+- Each has `DockStacked` and a strip of its own. A closed window's tabs go with it (`DockTabLink`).
+- The ones not shown have `DockBehind` and wait off the canvas at the same size. `Invisible` isn't used for it: lists and
+  dialogues set that on their own parts and would show them again.
+- `dock_stacks_tidy` runs as the canvas lays out its docks: it shows another once the shown one is gone, and takes the strip
+  from one left alone.
+
+Tests: `window_stack`, `window_stack_closed`.
+
 # Texture masks
 
 Frames (`TextureMask`: buttons, windows' headers and bodies, 3D frames) are drawn once by the frame graph as a mask:

@@ -1,5 +1,6 @@
 #include "docks.c"
 #include "tabs.c"
+#include "stack.c"
 
 static void zox_tsts_docks(void) {
 #ifndef zox_headless
@@ -10,5 +11,12 @@ static void zox_tsts_docks(void) {
     zox_tst_add("window_tabs", zox_tst_tabs_ready, zox_tst_docks_check, 30);
     zox_tst_set_setup("window_tabs", zox_tst_ui_screen_setup_or(NULL), 1);
     zox_tst_ui_set_app("window_tabs");
+    zox_tst_add("window_stack", zox_tst_stack_ready, zox_tst_docks_check, 30);
+    zox_tst_set_args("window_stack", "--window 640x360");
+    zox_tst_ui_set_app("window_stack");
+    zox_tst_set_manual("window_stack");
+    zox_tst_add("window_stack_closed", zox_tst_stack_closed_ready, zox_tst_docks_check, 30);
+    zox_tst_ui_set_app("window_stack_closed");
+    zox_tst_set_manual("window_stack_closed");
 #endif
 }

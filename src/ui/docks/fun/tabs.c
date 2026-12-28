@@ -7,10 +7,11 @@
 #define dock_tabs_font 12
 #define dock_tab_close 18       // the room its x takes
 #define dock_tab_gap 4
+#define dock_tab_padding 5      // each side of its name
 #define dock_tab_layer 200      // under the menubar (menubar_layer)
 
 static int dock_tab_width(int characters, byte closes) {
-    return characters * dock_tabs_font + 16 + closes * dock_tab_close;
+    return characters * dock_tabs_font + 2 * dock_tab_padding + closes * dock_tab_close;
 }
 
 entity dock_tabs_strip(ecs* world, entity canvas) {

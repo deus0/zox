@@ -164,8 +164,8 @@ static void window_rows_fit(ecs* world, entity window, entity scrollview, int2* 
 }
 
 // places a shown header button left of edge, returns the new edge
-static int window_header_button_fit(ecs* world, entity button, byte close, int edge, int gap) {
-    if (!button || (zox_has(button, Invisible))) {
+static int window_header_button_fit(ecs* world, entity button, byte shown, byte close, int edge, int gap) {
+    if (!button || !shown) {
         return edge;
     }
     const int w = zox_getv(button, LayoutSize).x;
@@ -188,13 +188,15 @@ static int window_header_fit(ecs* world, entity header, int width) {
         zox_get_child_by_id(world, header, zox_id(WindowSearchButton)) };
     int edge = 0;   // the buttons' width from the right edge
     for (int i = 0; i < 3; i++) {
-        edge = window_header_button_fit(world, buttons[i], i == 0, edge, gap);
+        // the undock button by its window's dock: it's shown or hidden in this same layout
+        const byte shown = buttons[i] && (i == 1 ? zox_has(zox_get_parent(world, header), Docked) : !zox_has(buttons[i], Invisible));
+        edge = window_header_button_fit(world, buttons[i], shown, i == 0, edge, gap);
     }
     iter it = zox_children(world, header);
     while (zox_children_next(it)) {
         for (int i = 0; i < it.count; i++) {
             if (zox_has(it.entities[i], HeaderButton)) {
-                edge = window_header_button_fit(world, it.entities[i], 0, edge, gap);
+                edge = window_header_button_fit(world, it.entities[i], !zox_has(it.entities[i], Invisible), 0, edge, gap);
             }
         }
     }
@@ -273,7 +275,7 @@ static void window_grown_keeps_side(ecs* world, entity window, int2 asked, int2 
 // a floating window stays reachable on its canvas: no larger than it, its header on it (bound_to_parent)
 static void window_canvas_fit(ecs* world, entity window, int2* size) {
     const entity canvas = zox_get_parent_by_id(world, window, zox_id(Canvas));
-    if (zox_has(window, Docked) || !zox_has(window, BoundToParent) || !zox_valid(canvas)) {
+    if (zox_has(window, Docked) || zox_has(window, DockBehind) || !zox_has(window, BoundToParent) || !zox_valid(canvas)) {
         return;
     }
     const int2 canvas_size = zox_getv(canvas, LayoutSize);
@@ -383,12 +385,13 @@ void window_layout(ecs* world, entity window, int2 size) {
     }
     window_undock_button(world, window, header);
     const int header_height = zox_getv(header, LayoutSize).y;
+    const int tabs = zox_has(window, DockStacked) * dock_tabs_height;   // a strip over its header (docks/fun/stack.c)
     const entity footer = zox_get_child_by_id(world, window, zox_id(WindowFooter));
     const int footer_height = footer ? zox_getv(footer, LayoutSize).y : 0;
     const entity search = window_search_bar_shown(world, window);
     const int search_height = search ? zox_getv(search, LayoutSize).y : 0;
     const int2 asked = size;
-    const int grid_bar = window_grid_fit(world, window, scrollview, &size, header_height + footer_height + search_height);
+    const int grid_bar = window_grid_fit(world, window, scrollview, &size, tabs + header_height + footer_height + search_height);
     const entity view_list = zox_valid(scrollview) ? zox_get_link(world, scrollview, ListUILink) : 0;
     const byte grid = zox_valid(view_list) && zox_has(view_list, GridSize);
     if (!grid) {
@@ -407,17 +410,20 @@ void window_layout(ecs* world, entity window, int2 size) {
     }
     window_resize_handles_fit(world, window, size);
     const int2 header_size = { size.x, header_height };
-    const int2 body_size = { size.x, int_max(1, size.y - header_size.y - footer_height - search_height) };
+    const int2 body_size = { size.x, int_max(1, size.y - tabs - header_size.y - footer_height - search_height) };
+    dock_stack_strip_layout(world, window, size.x);
+    const int2 header_position = { 0, -tabs - header_height / 2 };
     const int2 view_size = window_tab_pages_fit(world, body, scrollview, body_size);
-    if (int2_equals(zox_getv(body, LayoutSize), body_size) &&
+    if (int2_equals(zox_getv(body, LayoutSize), body_size) && int2_equals(zox_getv(header, LayoutPosition), header_position) &&
         (!zox_valid(scrollview) || !zox_has(scrollview, LayoutSize) ||
             int2_equals(zox_getv(scrollview, LayoutSize), view_size))) {
         return;     // already fits, its scroll view too
     }
     zox_setv(header, LayoutSize, header_size);
+    zox_setv(header, LayoutPosition, header_position);
     if (search) {
         zox_setv(search, LayoutSize, ((int2) { size.x, search_height }));
-        zox_setv(search, LayoutPosition, ((int2) { 0, -header_size.y - search_height / 2 }));
+        zox_setv(search, LayoutPosition, ((int2) { 0, -tabs - header_size.y - search_height / 2 }));
         zox_add(search, LayoutSizeDirty);
     }
     zox_setv(body, LayoutSize, body_size);
