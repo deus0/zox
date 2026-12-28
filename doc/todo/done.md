@@ -6,6 +6,9 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 ## 2026-12-29
 - 2026-12-29 [lint] lint_style fails on a new system on the main thread that neither creates nor draws, itself or in what it calls; the 70 there
   today are counted ([rule](../engine/systems.md))
+- 2026-12-29 [xr] xr_post failed at times: the default game's turning cube was in the eye's picture, it looks at the empty sky now, 0.4 s not 6
+- 2026-12-29 [tests] a test reads the screen's pixels from its buffer (`zox_tst_screen`), no picture saved and loaded back: render_smoke,
+  restore_smoke_cube, mesh_fade and xr_post do, a failure keeps its picture
 - 2026-12-29 [ui] closing a tab could lay its canvas out forever, the memory gone in a minute: the layout picked the next tab and asked for
   itself again; it only picks now (tst window_tabs, with `--module ui`)
 - 2026-12-29 [tests] gpu_restore_game runs on bricks in the void and particles, both backends: the live gpu objects, the meshes drawing again and the picture back; its skeleton part waits for a bare skeleton fixture (doc/todo/engine_tests.md, tst gpu_restore_game)

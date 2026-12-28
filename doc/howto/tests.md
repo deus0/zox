@@ -85,7 +85,9 @@ Do not copy a fixture or make a lower module call a higher module's helper.
   module, `zox_tst_ui_fixture_setup` instead spawns only the app, file manager, mouse, plain player entity, UI camera and
   canvas; automatic game-player spawning is disabled. `hold_animation` shows how to register this setup for an app test.
 - `zox_tst_chunk_mesh_faces` / `zox_tst_mesh_faces` (`terrains/voxel/tst/light_helpers.c`): shared mesh reads for CPU and GPU meshes.
-- `zox_load_bmp` (`graphics/fun/bmp.c`) / `zox_tst_pixel` (`saves/tst/files.c`): algorithmic checks of a requested capture.
+- `zox_tst_screen` (`graphics/tst/screen.c`) / `zox_tst_pixel` (`saves/tst/files.c`): the screen's pixels straight from its buffer, for a check.
+  No picture is saved and loaded back. `zox_tst_look` keeps one of a failure, to look at. Older tests ask for a `.bmp` and read it
+  (`zox_load_bmp`), moved over as they're touched.
 
 ## Render tests
 
@@ -114,7 +116,8 @@ Do not copy a fixture or make a lower module call a higher module's helper.
   after a load (`CameraLids`), both by the clock, so a small window draws many frames before either ends. Wait for the
   state (`mesh_fade`) or for two shots that match and are lit (`gpu_restore`), never for a number of frames.
 - **Two pictures compared are from one place**: the camera sits on a breathing head and moves a pixel in time, more on a
-  slow machine. Take it off the head (`mesh_fade`), and turn the film grain off (`zox_noise_strength`).
+  slow machine. Take it off the head (`mesh_fade`), and turn the film grain off (`zox_noise_strength`). Nothing else moves in it
+  either: the default game's cube turns, so an eye on it saw another picture each time (`xr_post` looks at the empty sky).
 - **Two pictures compared are lit too**: two black ones match, so check there is something in them.
 - **Shot the least**: one shot per state checked; outputs live in `tst/<folder>/<test>/`, every run overwrites them.
 - **Antithesis at the small size**: break the drawing (a black shader, no mesh) and see the check fail at that window,

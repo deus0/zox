@@ -27,20 +27,15 @@ float zox_tst_mfade_ended = -1;     // its fade when it stopped fading out
 byte* zox_tst_mfade_images[zox_tst_mfade_images_count];    // whole, half in, hidden, half out, faded out
 int2 zox_tst_mfade_size;
 
-// a frame taken (zox_frames) a few frames after its change: 1 once it's in images[slot]
+// the screen read a few frames after its change: 1 once it's in images[slot]
 static byte zox_tst_mfade_capture(int slot) {
-    zox_tst_mfade_frames++;
-    if (zox_tst_mfade_frames == 3) {
-        zox_frames_record(1);
-    }
-    if (zox_tst_mfade_frames < 3 || zox_frames_recording() || !zox_frames.count) {
+    if (++zox_tst_mfade_frames < 3) {
         return 0;
     }
-    const size_t bytes = (size_t) zox_frames.size.x * zox_frames.size.y * 3;
-    zox_tst_mfade_images[slot] = malloc(bytes);
-    memcpy(zox_tst_mfade_images[slot], zox_frames.frames[0], bytes);
-    zox_tst_mfade_size = zox_frames.size;
-    zox_frames_clear();
+    zox_tst_mfade_images[slot] = zox_tst_screen(&zox_tst_mfade_size);
+    if (!zox_tst_mfade_images[slot]) {
+        return 0;
+    }
     zox_tst_mfade_frames = 0;
     zox_tst_mfade_stage++;
     return 1;

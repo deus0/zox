@@ -57,3 +57,12 @@ const char* zox_tst_path(const char* name) {
 static inline const byte* zox_tst_pixel(const byte* pixels, int2 size, int x, int y) {
     return &pixels[((size_t) y * size.x + x) * 3];
 }
+
+// a failed test's picture to look at, as <name>.png in its folder: called last in its check, nothing saved if all passed
+void zox_tst_look(const char* name, const byte* pixels, int2 size) {
+    if (zox_tst_fails && pixels) {
+        char file[128];
+        snprintf(file, sizeof(file), "%s.png", name);
+        zox_save_png(zox_tst_path(file), pixels, size.x, size.y);
+    }
+}

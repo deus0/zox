@@ -18,6 +18,8 @@
     - make a failure case too
 - run same runner for all module
 
+- About 60 tests save a `.bmp` and load it back to read its pixels: `zox_tst_screen` instead, a few at a time, `zox_tst_look` for a failure's picture
+
 ## Movement on a fixed clock
 These measure movement on the machine's clock, so a busy one can change their numbers: step them by a fixed time
 ([howto](../howto/tests.md#movement-is-measured-on-a-fixed-clock)). Found 2026-12-25 by reading their checks, none run for it.

@@ -53,6 +53,7 @@ static inline void zox_gpu_run_system(ecs* world, entity system, byte parallel) 
 #include "fun/frames.c"
 #ifdef zox_tests
 #include "tst/_.c"
+#include "tst/screen.c"
 #endif
 
 void import_graphics(ecs* world) {

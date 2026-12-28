@@ -1,12 +1,13 @@
 // tst: render_smoke, a red geometry cube drawn in the centre of a camera
 //  - no game, player, realm or terrain; the same minimal material and render check on every platform
-//  - waits for the mesh upload and camera pass, then checks the screenshot has red cube pixels
+//  - waits for the mesh upload and camera pass, then checks the screen has red cube pixels
 //  - setup, spawn, drawn and red count are shared with restore_smoke.c in this folder
-extern char zox_screenshot_request[256];
 byte zox_tst_render_smoke_stage = 0;
 entity zox_tst_render_smoke_camera = 0;
 entity zox_tst_render_smoke_cube = 0;
 uint zox_tst_render_smoke_passes = 0;
+static byte* zox_tst_render_smoke_screen = NULL;
+static int2 zox_tst_render_smoke_size;
 
 // no post processing: its camera draws straight to the screen (a module build has no ui to show a render texture)
 void zox_tst_render_smoke_setup() {
@@ -55,20 +56,15 @@ byte zox_tst_render_smoke_drawn(ecs* world) {
         mesh.x && mesh.y && zox_tst_camera_render_passes != zox_tst_render_smoke_passes;
 }
 
-// the red cube pixels in the centre of the bmp with this name, -1 when it can't load
-int zox_tst_render_smoke_red(const char* name, int2* size) {
-    byte* pixels = zox_load_bmp(zox_tst_path(name), size);
-    if (!pixels) {
-        return -1;
-    }
+// the red cube pixels in the centre of the screen
+int zox_tst_render_smoke_red(const byte* pixels, int2 size) {
     int red = 0;
-    for (int y = size->y * 3 / 8; y < size->y * 5 / 8; y++) {
-        for (int x = size->x * 3 / 8; x < size->x * 5 / 8; x++) {
-            const byte* p = zox_tst_pixel(pixels, *size, x, y);
+    for (int y = size.y * 3 / 8; y < size.y * 5 / 8; y++) {
+        for (int x = size.x * 3 / 8; x < size.x * 5 / 8; x++) {
+            const byte* p = zox_tst_pixel(pixels, size, x, y);
             red += p[0] > p[1] + 60 && p[0] > p[2] + 60;
         }
     }
-    free(pixels);
     return red;
 }
 
@@ -89,23 +85,24 @@ byte zox_tst_render_smoke_ready(ecs* world) {
     if (zox_tst_render_smoke_stage == 1) {
         zox_tst_waiting = "the cube upload and camera pass";
         if (zox_tst_render_smoke_drawn(world)) {
-            snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("render_smoke.bmp"));
             zox_tst_render_smoke_stage = 2;
         }
         return 0;
     }
-    zox_tst_waiting = "the render smoke screenshot";
-    return !zox_screenshot_request[0];
+    zox_tst_waiting = "the screen's pixels";
+    zox_tst_render_smoke_screen = zox_tst_screen(&zox_tst_render_smoke_size);
+    return zox_tst_render_smoke_screen != NULL;
 }
 
 void zox_tst_render_smoke_check(ecs* world) {
     (void) world;
     zox_tst_check(zox_tst_render_smoke_stage == 2, "the cube's camera pass never finished");
-    int2 size;
-    const int red = zox_tst_render_smoke_red("render_smoke.bmp", &size);
-    zox_tst_check(red >= 0, "no render_smoke.bmp screenshot");
-    if (red >= 0) {
+    if (zox_tst_render_smoke_screen) {
+        const int2 size = zox_tst_render_smoke_size;
+        const int red = zox_tst_render_smoke_red(zox_tst_render_smoke_screen, size);
         zox_log("[tst] render_smoke: [%i] red cube pixels in the centre, view [%ix%i]", red, size.x, size.y);
         zox_tst_check(red > 20, "the cube isn't drawn in the centre ([%i] red pixels)", red);
+        zox_tst_look("render_smoke", zox_tst_render_smoke_screen, size);
+        free(zox_tst_render_smoke_screen);
     }
 }
