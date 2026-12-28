@@ -134,4 +134,4 @@ It has no `CombatState`, so it regenerates at the full rate.
 ## Tests
 
 `kill_experience` (a living killer gets xp once), `npc_stats` (every npc has each realm stat once), `npc_speed` (a higher level is quicker, smarter and watches less long),
-`player_respawn`, `far_respawn`, `statbars_hide`, `id_window`, `window_toggle`.
+`window_toggle`.

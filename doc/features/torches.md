@@ -31,5 +31,3 @@ that isn't its region's main one.
 |---|---|
 | `block_fire` | a block with fire has its streamer, at its place on each side it's turned to, in its colour |
 | `street_lights` | a village's street places torches where a town's places lamps |
-| `zoxel_block_graphs` | both models are made, of voxels |
-| `town_furniture` | (game) a town's lamps or torches are drawn at full detail |

@@ -6,6 +6,8 @@ in the lowest module that owns what it checks ([coding_standards.md](../engine/c
 refactored test is proven able to fail (antithesis: the behaviour broken, the test fails for that reason, restored).
 How: [howto/tests.md](../howto/tests.md), [engine/tests.md](../engine/tests.md). The plan this serves: [tests.md](tests.md).
 
+2026-12-29: zoxel keeps no tests, its game tests named below are gone and the rules they asked wait in [refactors.md](../todo/refactors.md).
+
 Modules in dependency order (src/modules.c). Tests, headless and app are the registry's (`bash bsh/tst.sh list`,
 2026-12-11); seconds is CI's wall time for those tests (GitHub run 48596599525, 2026-12-10, at 71a8c0015; else the 2026-12-05 run in [tests.md](../stats/tests.md)), tests
 newer than that run uncounted. Status: **done** audited and refined, **-** not yet. A module without tests is audited for

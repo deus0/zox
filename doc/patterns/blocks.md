@@ -98,9 +98,8 @@ Add a case with the name, graph, fill, seed and depth to [the game fixture](http
     { "weapon rack", &block_graph_weapon_rack, { 120, 80, 45, 255 }, 12, 0, 0, { 0 }, 5 },
 ```
 
-Run `bash bsh/tst.sh zoxel_block_graphs`. It checks for solid voxels, valid palette indices and identical
-output from the same seed. The fixture uses white swatches because it has no realm. The corresponding
-engine test is `block_vox_graphs`.
+`block_vox_graphs` (`bash bsh/tst.sh block_vox_graphs`) checks the engine's block graphs for solid voxels, valid palette indices and identical
+output from the same seed. Its fixture uses white swatches because it has no realm.
 
 ## 6. Inspect realm colors
 

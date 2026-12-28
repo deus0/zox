@@ -135,12 +135,12 @@ down, getting up: one body goes through them by its own weight, nothing plays an
   lying there, and no ghost for so short a fall.
 - It gets up facing the way it did as it fell (`facing`). It rolls as it lies: a first person view came up 36 degrees off.
 - Put somewhere else as it stumbles (a portal, a respawn) it goes on stumbling, turned as its body is; its feet still at the old
-  place don't hold it. They did: it was metres off balance, and fell (tst portal_walk hung 3 runs in 14).
+  place don't hold it. They did: it was metres off balance, and fell (a hang, 3 runs in 14).
 - A head not seen from is level by its body's heading (`head_level_share`) and holds its look (`LookTarget`) in the world while
   its body turns under it.
 - Tst, all manual, on bare skeletons (balance_body.c): `balance_shoved` (every side, six kinds of body), `balance_steady`
   (moving as it means to, its head and look), `balance_held` (walls, pinned, killed or gone far as it lies, seen from).
-  By the engine's own frames: `balance_fall` (a villager on real ground), `fall_view` (a first person view), `xr_fall` (a headset's).
+  By the engine's own frames: `balance_fall` (a villager on real ground), `fall_view` (a first person view).
 - It costs a body 0.08 microseconds steady, 1.5 stumbling, its head 0.23 (release, 128 bodies, 2026-12-25, `perf_locomotion`).
 
 ## Handling
@@ -208,11 +208,11 @@ their lengths and the skin stays closed. A tree's limbs use it ([limbs](models.m
 - The guard (raised, `swing_guard`): out 0.7, the elbow bent, the fist turned a little in. At 0.95 the arm was held
   up straight, a salute from outside. It's still in the first person view (tst punch_motion).
 - Holding an item (`HoldingItem` on the skeleton, set by actions/sys/hold.c) the guard is `swing_guard_held`: further
-  out, to the side and lower, the view kept clear of the held block (tst held_view). A swing goes from and back to
+  out, to the side and lower, the view kept clear of the held block. A swing goes from and back to
   whichever guard it has.
 - Looking up a pose is placed as looking level, then turned up about the eyes, all the way; past the arm's reach the
   hand is along its line from the shoulder (0.9 of the reach): the shoulder turns the arm up into the sky. Pulled in
-  to the eyes it filled the view's middle; held back from the look it hung low (tst guard_pitch).
+  to the eyes it filled the view's middle; held back from the look it hung low.
 - A first person body leans back looking up (`look_lean_system`, `LookLean`: 0.4 of the look's pitch, at most 20
   degrees), its head turned back by it in head_look_system so the view holds: the shoulder comes under the view, the
   forearm in front of the camera, not beside it.
@@ -283,7 +283,7 @@ magick /tmp/f_0[0-9].png -crop 960x540+0+0 +repage -resize 50% +append /tmp/stri
    there. Copy a new test across, swapping what the old code lacks (`BoneCentre` → `BonePosition`).
 5. Run it at both window sizes (the test's and `--1080p`): a fix that only holds at one frame rate isn't one.
 6. Then the touched tests: `punch_views walk_views crouch punch_motion skeleton_guard_steady punch_wind_up swing_motion
-   eat_swing arms_in_step body_poses body_weights ik_poses skeleton_render bone_rebuild feet_planted head_camera
+   arms_in_step body_poses body_weights ik_poses feet_planted
    xr_body xr_lean xr_look_down`.
 
 ## Lessons

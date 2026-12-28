@@ -237,7 +237,7 @@ bottom) is turned up out of it, its parent asked to help (`Alpha3D` as a lift re
 carried, so a body settles and never swings. A death (`Dead` added, bones/eve/bodies.c) makes it limp and tips it
 back to fall by its physics, no animation; it lies `death_body_time` (2 minutes) before it's removed (tst body_death).
 In XR the view leaves a downed body as its ghost: the room's walk carries it, up to `xr_ghost_leash` (2m, scaled)
-away, never turned; up again it's back in the body (xr/fun/body.c `xr_ghost_off`, tst xr_play_dead). Meanwhile the
+away, never turned; up again it's back in the body (xr/fun/body.c `xr_ghost_off`). Meanwhile the
 realm's ghost kind (doc/modules/characters.md Ghosts) is spawned there as the ghost's body (`xr_ghost_body_system`,
 zoxp_spawn), its neck on the view's.
 

@@ -40,7 +40,7 @@ QuestRewardLink item, its xp, its QuestCoins); a character's progress is saved i
 ## Functions others use
 | function | file | used by |
 |---|---|---|
-| `get_user_quest` | fun/_.c | zoxel/src/tst/xr/talk.c, src/npcs/tst/npc_quests.c, src/npcs/tst/quest_dialogue.c |
+| `get_user_quest` | fun/_.c | src/npcs/tst/npc_quests.c, src/npcs/tst/quest_dialogue.c |
 | `get_quest_giver_quest` | fun/marker.c | src/npcs/tst/quest_marker.c |
 
 ## Tests

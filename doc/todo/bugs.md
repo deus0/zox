@@ -64,12 +64,6 @@ doc/howto/tests.md), then the bug fixed there; the game test stays a tool, or go
 - xr_body: "looking about the feet moved [0.048338]"; xr_lean: "the eyes went into the body [5] frames". The xr
   body in the void (zox_tst_void_setup with the xr sim's head), the head turned and leant by hand, feet and eyes
   checked, no menus or game
-- block_crack_light (ci only, llvmpipe): "it never got its crack vox drawn and seen (stage [2])". A crack vox in an
-  air chunk lit by hand (vodes3/fun/lights.c), its face lights read, no player or test level
-- block_break_player (ci, now and then; local under load once, 2026-12-12): "break [0] still has voxel [44] and GPU
-  faces [0] with its terrain settled": the lethal hit's voxel stayed with its block health there. Its steps wait on
-  state now (no 0.25s, 1.5s, 5s), the failure logs the chunk's depth, edits and damages queued. A block hit to
-  breaking in an air chunk (its health, the chunk's edit and its gpu mesh), no player or game
 - camera_walk (now and then, the same seed passes and fails): "it never did: punch", its held punch never swung. Its hand
   and what it aims at set by the test, not left to the world
 - third_person_inputs (ci, two runs): "touch dragged right turned the view [-0.22] radians right". The orbit
@@ -125,7 +119,7 @@ From playing the game: confirm, reproduce in a test, then fix. Fixed ones go to 
 	  layer is 240 and theirs ~50; the popup is clickable, it just looks covered
 	- step icons tiny at the graph's fitted zoom (0.5)
 - not reproduced, need how (2026-11-19, 11-20): the crack overlay missing in coop; the second player flying off
-  the minimap crashed; a crash switching windows (tests coop_block_crack, coop_map_markers, navigator_inventory pass)
+  the minimap crashed; a crash switching windows (tests coop_map_markers, navigator_inventory pass)
 
 ## Engine bugs
 - a dark column one pixel wide at the screen's left edge, from the outline pass (2026-12-28)
@@ -176,7 +170,7 @@ From playing the game: confirm, reproduce in a test, then fix. Fixed ones go to 
 - [lights] Smooth Lights off (a debug setting) stops new chunks showing: `build_smooth_lights_system` returns before their colours are
   marked done, so their meshes never upload (2026-12-26, read not run)
 - [realms] a realm generated again: whether its skills and items are made twice isn't checked (its stats, sun, biomes and
-  instruments aren't, tst realm_restart). Only a test does it, so it can wait
+  instruments aren't). Only a test does it, so it can wait
 - [blocks] a glowing block placed fades in dimmer than it ends, and cracked it is as dim: the vox standing in for it (`BlockStandIn`) has no glow in
   its colours (2026-12-27, tool view_hits)
 - [towns] the aesthetic_town tool (readme shots, bsh/tools/view_town.sh) stalls loading at "near loaded 38/153" (far 16,

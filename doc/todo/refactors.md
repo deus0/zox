@@ -132,7 +132,7 @@ is next, 50 at a time). Smallest first, an item is open only while live code sti
 	  character's state, free roam keeps it with no copy (LookHeld, LookHeldEye and first_person_look go), the
 	  lean's head turn and the dialogue's aim are turns of the one head
 	- check: the camera's height and looking down into the body (head_camera_offset turns with the head about the
-	  neck), tests pitching the camera (guard_pitch, free_roam_pose, dialogue_aim) pitch the head
+	  neck), tests pitching the camera (free_roam_pose, dialogue_aim) pitch the head
 - lod_flyby (terrain/tst/lod_flyby.c, bash bsh/tools/flyby.sh), unfinished (2026-11-23): a camera flying the terrain,
   recorded (flyby.gif), each frame's blinks and light pops against the 2 before, its worst frames as pngs
   - works: no player or menu (zox_tst_world_setup), its own camera a streamer (only a streaming camera culls chunks),
@@ -140,15 +140,29 @@ is next, 50 at a time). Smallest first, an item is open only while live code sti
   - to do: its height over the land (zox_tst_flyby_ground) looked under it, check a frame; ~0.5 fps on lavapipe (the
     pixel checks a frame and the gif): try --gpu, fewer checks; then thresholds for its blinks and pops, a check on them
   - perf_terrain has the same culling problem: its viewport camera isn't a streamer, so the menu's camera culls chunks
-- Tests in their own place (2026-11-22): the game tests in zoxel/src/tst back to their modules one at a time, each
-  on a fixture of what it uses (doc/plans/module_tests.md: sky, models, pickups, maps, items, quests done 2026-12-19)
-  - few are needed (2026-12-23): `bash bsh/tst.sh list --game-suite` keeps the 15 of zoxel's own content (its realm, block
-    graphs, sky, guards, clothes, boot menu, music). The 37 in play_tests (zoxel/src/tst/_.c) check engine features by
-    playing the game, so they are game tests, out of CI: each moves to its module on a small fixture, or goes once an
-    engine test checks the same
-  - each one moved is checked to fail with its code broken; statbars_hide failed on the stats fixture
-  - tests that span modules sit where the build order lets them, a tst module last in the build: mirror_hat (now in
-    zoxel/src/tst/actions), vodes/doors/tst/door_sky.c and door_light.c use terrain/tst/glow_relight.c's room helpers
+- Rules the game's removed tests asked, no engine test of them yet (2026-12-29, zoxel keeps no tests: an engine rule is tested bare in
+  the engine, game data isn't asserted); each to a bare engine test, the old one failing with the code broken to prove it
+  - a bed (`character_sleep`): the character climbs on and lies still on the mattress with its eyes shut, wakes onto a free place
+    beside it, and the bed is where it respawns
+  - a chest and a sign opened by use: the window and inventory come up, an item taken is the character's, shut it plays again;
+    a sign's window takes its words and Enter
+  - a skeleton rebuilt (a hat off then on): every bone keeps its index, the drawn mesh is never unlinked, every visible skeleton
+    has an enabled drawable `ActiveMesh`, and the mirror's copy follows the swapped mesh (`mesh_clones_move`)
+  - eating and placing: the swing starts at the press and the effect lands at its hit mark, not before (`eat_swing`, `place_hit`)
+  - a held block from first person: on the hand's inner side, clear of the view's middle, upright; a held item centred in the hand
+  - a paused realm holds a body and the npcs still (`game_states` checks only the clock), and a camera's mode changes once a press
+  - a dead player respawns alive at full health, far from where it died too, in split screen and in XR
+  - stat bars hide when full and show on change, a status icon's overlays stay inactive when its window opens again, the id window
+    opens with no flash
+  - a load closes the camera's lids and opens them once playing (`load_lids_system`)
+  - walking into a town greets and plays its song, leaving plays the overworld's
+  - a 3D ui behind the world is hidden by it, near and far (`ui3_occlusion`)
+  - a realm's generation steps each run after the data they read (`realm_generate`, [plan](../plans/realm_generate.md))
+  - split screen: a block's cracks seen by the player who hit it, one pause menu over both, 3D uis facing each camera, a journal each
+  - a pal used from the action bar (ball thrown, pal beamed in and stored), and the pals window's grid keeping its cells
+  - a tunk in a region with no towns still finishes; a town's wall joins across tunk edges; roads go round homes (`town_maps`)
+  - XR: a trigger punches again after a talk, a player's ghost stays within its leash of the body, a respawn
+  - a game boots into one start menu and no other (`boot_menu`), a model graph's preview window (icons per step, next seed, hide steps)
 - Attached without being owned (agreed 2026-12-26, after the merges' second round): an `AttachLink` to what it's on and an
   `Attached` tag, in transforms3
 	- one system once its target is placed: `place3_under` the target's pose, so its
@@ -192,7 +206,7 @@ is next, 50 at a time). Smallest first, an item is open only while live code sti
 - A player's canvases (CanvasLink is many since 2026-11-20: its own, and while paused the shared one, huds
   pause_canvas.c): ~90 places take `zox_get_link(player, CanvasLink)` as "its canvas", flecs keeps no order for
   the targets; a helper (the canvas whose PlayerLink is the player) swapped in as files are touched. Input already
-  walks all of them (ui navigation begin.c, interaction raycast.c); tst coop_pause checks the first is its own paused
+  walks all of them (ui navigation begin.c, interaction raycast.c)
 - Body parts by entities, not SlotType ids: realm parts found by find_slot_type (23 uses), gear is by tag now (Hat,
   Shirt), and character_body_spawn_system's slot tree as data (parent, anchor, offset, part) walked once
   (doc/features/body_equips.md)
@@ -474,7 +488,7 @@ it, an Update variant tag the update systems read as a [none] term)
 	- [x] a biome picks one of each: nearest its climate, its colours going together, less often one another biome has. No two
 	  biomes the same ground and stone; its sky from what it picked
 	- [x] 12 to 18 biomes a realm, their climates spread apart, plants and hills from the climate
-	- tests by data: every biome a full set, no two alike, none far from its climate, under 255 blocks (tst realm_biomes)
+	- tests by data: every biome a full set, no two alike, none far from its climate, under 255 blocks
 - Block spawning split into biomes and modules
 - BlockLinks from the realm, not global voxel indexes
 - The block graphs' file level variables (36 `entity block_graph_*`, models/ins/block_graphs.c, blocks/ins) into ECS: children of
@@ -652,15 +666,14 @@ it, an Update variant tag the update systems read as a [none] term)
 	- terrain_collisions builds its realm by hand already; player tests need autostart's new game to take it
 	- then npc_glance and the npc tests spawn the test's own npc, not the realm's generated humanoid
 - Void tests (2026-11-22): tests that don't need terrain run with the player's character in the void
-	(zox_tst_void_setup, controllers/tst/void_player.c: no game or terrain, the body alone): held_view, guard_pitch and
-	free_roam_pose do; move the others that only pose or animate the body, hold items or open uis
-	(i.e. eat_swing, held_item, held_block, bone_rebuild, head_camera, the ui and stats tests) to save
+	(zox_tst_void_setup, controllers/tst/void_player.c: no game or terrain, the body alone): free_roam_pose does; move the others that only pose or animate the body, hold items or open uis
+	(i.e. the ui and stats tests) to save
 	their wait on the terrain
 - More tests on the test level (zox_tst_level_setup: flat, one chunk far, no towns, plants, block voxes or
 	streamed npcs), or no game at all: npc_attacks, the furniture tests (a ray from a fixed point, not the
-	player's), head_camera, the quest and stats ui tests
-	- on it now: npc_glance, npc_attacks, npc_leash, head_camera, pickup_pop, the quest, stats and held item tests,
-		clothes, bone_rebuild, gizmo_owner, player_respawn
+	player's), the quest and stats ui tests
+	- on it now: npc_glance, npc_attacks, npc_leash, pickup_pop, the quest, stats and held item tests,
+		gizmo_owner
 	- not yet: block_vox_hits and furniture_rotation (they want block voxes), quest_dialogue (the app closed)
 - tst body_views (src/parts/tst/body_views.c, a character in the void, bash bsh/tools/body.sh): any character kind
   (zox_tst_model=<name>); for debugging animations: walk, swing, raise an arm, a screenshot a few frames apart (a

@@ -171,7 +171,7 @@ Previews are visual reports and marketing in one: screenshots and gifs of what t
 - the book as an item that teaches its skill, then its pages flipping and fading as it's read, then the beam of light and its sound
 
   - Build a shared rig-only fixture for the pose-maths tests: actions.c's six, xr_look_down, xr_fps, xr_wrist_stats (queued: pose-rig-fixture)
-  - Merge the variant pairs to one run: xr_door/xr_door_down, xr_taskbar/xr_nav_taskbar, xr_talk/xr_talk_taskbar (queued: xr-variant-merge)
-  - Keep the play-stage gate only for the voxel readers (xr_actions, xr_hand_rays, xr_door); drop it for the rest
+  - Merge the variant pairs to one run: xr_door/xr_door_down (queued: xr-variant-merge)
+  - Keep the play-stage gate only for the voxel readers (xr_door); drop it for the rest
   - Cut the screenshot settles in xr_ui_over and xr_ui_steady: one middle-pixel measure per state, not per shot (xr_ui_over in, 12 frames a shot; xr_ui_steady left)
-  - Run the seven-file batch once: action_select, talk_punch, menu_buttons, hand_rays, list_scroll, door, terminal
+  - Run the batch once: list_scroll, door, terminal

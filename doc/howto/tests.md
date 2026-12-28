@@ -39,7 +39,7 @@ there on its own.
 - **The example: `tst dark_last_step`** ([src/lights/tst/dark_last_step.c](../../src/lights/tst/dark_last_step.c)).
   The bug: a dark reaching a voxel on its last step darkened it without looking round it, so a glow stone beside it
   never relit (a home stayed dark once its door shut).
-  - Through the game (`home_door_glow`): a town, its homes, every door opened and shut. It took ~30s and failed ~1 run
+  - Through the game: a town, its homes, every door opened and shut. It took ~30s and failed ~1 run
     in 3, depending on the path the dark took.
   - Through one chunk (an air chunk, a sealed room, a glow stone in its roof): 20-27s, almost all of it the chunk's
     sunlight being taken out of the room. It still didn't hit the case: the dark rarely reaches that voxel on its
@@ -127,7 +127,7 @@ Do not copy a fixture or make a lower module call a higher module's helper.
   screenshots take under `tst/`, biggest screenshot first: the window column shows what each test sets, or the
   default, so a test that grew a big window is easy to spot.
 - **A setting swept, not copied.** A test that must hold at every value of a setting (Block Res) is swept over it:
-  `zox_tst_set_sweep("clothes", "--block-res", 4, block_depth_limits.y)`. Its list says `[tst] sweep: <name> <arg>
+  `zox_tst_set_sweep("furniture_place", "--block-res", 4, block_depth_limits.y)`. Its list says `[tst] sweep: <name> <arg>
   <from> <to>`; `bsh/tst.sh` runs it a process a value (logs `<name>_<value>.log`), failing if any does. Never a copy
   of the test per value (`clothes_res6`).
 - **Size the checks to the window**: pixel positions from the screenshot's size or a projection (`camera_project_point`,
@@ -243,11 +243,7 @@ Tests to minimize or repair gradually, keeping their assertions and antithesis i
   those incidental UI/GPU resources from the combat data before moving it. `stream_npcs` currently stalls with pending
   NPC work headlessly; determine whether that work is rendering-dependent, then extract the spawn/despawn assertions.
 - **Characters:** the arm reach, the arms in a step and the steady guard are checked on a bare skeleton:
-  `skeleton_reach`, `skeleton_arms_step`, `skeleton_guard_steady` (`zox_tst_arm_skeleton_spawn`, a fixed dt where time matters). `guard_pitch` stays on the player in the void: its
-  checks (the forearm in front of the camera, the lean) hold only for the generated body's proportions, the arm
-  skeleton passes them with the lean off. `head_camera` and `skeleton_render` remain visual app tests.
-- **Actions:** `held_block`, `held_item`, `held_view`, `eat_swing`, `drink_swing`, `castbar`, `bone_rebuild` and `mirror_hat` should
-  reuse the held-item/body fixtures where possible instead of requiring the full game flow.
+  `skeleton_reach`, `skeleton_arms_step`, `skeleton_guard_steady` (`zox_tst_arm_skeleton_spawn`, a fixed dt where time matters).
 - **UI:** `hold_animation` now proves the isolated SDL/OpenGL fixture with the same eight checks used in the game host.
   Migrate `canvas_fade`, `shared_canvas_input`, `ui_mask` and `window_docks` only as focused follow-ups, keeping their
   assertions intact; this proof does not migrate the whole UI suite.
@@ -284,5 +280,5 @@ A capture or recording to look at, with nothing it checks, is a [tool](../engine
 checks what it drew (glow_views, poly_views) is a test.
 
 A test playing the whole game (towns, homes, a player walking) is slow and depends on what the world made: make it a
-game test (`zox_tst_set_game`) with a minimal test for the case it found: `home_door_glow` the game test,
-`dark_last_step` the test.
+game test (`zox_tst_set_game`) with a minimal test for the case it found: the door and glow flow
+the game test, `dark_last_step` the test.

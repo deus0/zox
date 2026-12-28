@@ -28,7 +28,6 @@ These measure movement on the machine's clock, so a busy one can change their nu
 - [ ] `physics_turn`: how far its first frame turned, its spin after
 - [ ] `punch_wind_up`: the hit within two frames of its mark, the hand's reach
 - [ ] `swim`: how fast it sinks, how high it swims up
-- [ ] `held_sword`: the hand's reach at the draw's mark
 - [ ] `auto_jump`: only how high and far it got, less likely to change
 
 Over 10 seconds:

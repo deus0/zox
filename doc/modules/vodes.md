@@ -110,7 +110,7 @@ as well (controllers' `player_talk_system`, tst `talk_aim`):
 | `BlockDoor` | `door_toggle`: every part's active bit, its light let through or shut out, its vode swings |
 | `BlockBed` | `character_sleep` |
 | `BlockChest` | `chest_use` |
-| `BlockSign` `BlockSignMounted` | `sign_use`, its words changed |
+| `BlockSign` `BlockSignMounted` | its words changed |
 | `BlockGravity` | switched on or off, the field round it worked out again |
 
 It runs on a worker: block data is written under its chunk's lock, what spawns (a window, a sound) waits for the main thread
@@ -329,8 +329,6 @@ lines fall away: set in zoxel/src/blocks/ins), `BlockInvinsible`.
 | `block_chips` | a hit throws as many chips as asked, its model's colours and voxels' size, off where it is hit; none off a block without a model |
 | `block_placed` | a player's solid block fades in, its voxel there at once, the chunk drawing it only once it's in; broken half way its stand in goes |
 | `block_crack_textured` | the same with textured cracks: the chunk drawing the block all along |
-| `block_crack_light` | beside a glow stone, a crack vox as bright as its block was |
-| `coop_block_crack` | split screen, each player sees cracks on the block they hit (either kind) |
 | `vox_crack` | walks wrap edges, frames only add, widening covers it by the last, crumble, popping (no world) |
 | `vox_gaps` | a smashable's gaps: each frame takes more of its own voxels, the last leaves pieces apart that hold all that's left (no world) |
 | `block_smash` | hit, its gaps grow and chips fly, it heals whole, breaks into pieces of the voxels left that fall, rest and go, its coins once |
@@ -343,7 +341,6 @@ lines fall away: set in zoxel/src/blocks/ins), `BlockInvinsible`.
 | `chest_mask` | the chest's body and lid split its whole exactly at the lid's line, the latch's top on the lid (a lid cut low fails) |
 | `chest_lid` | its lid's hinge fixed as it swings, each way at two scales; shut at rest, open its front up and back (a lid off its pose fails) |
 | `chest_fill` | a chest's own loot group before its kind's, none with neither; what the group gives in its first slots |
-| `chest_open` | the player opens a chest: its windows, its loot its contents', looted, the player looting, its lid open and lit as its body; an item taken becomes the character's (unkept, it stays the contents'); shut, playing again; opened again, no new loot |
 
 `bash bsh/tool.sh block_shot chest --use`: a chest shut, opening and open with its windows ([tools.md](../engine/tools.md)).
 

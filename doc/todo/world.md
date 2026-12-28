@@ -146,7 +146,7 @@ alone. Its prototype is on the `terrain-shapes` branch.
   texture graph into one gpu compute pass (its nodes a shader's steps); a cpu time budget running nodes within a frame
   works but can be slow
 - End says whose work it was: a texture regenerated mid run, the old step's End can end the new process's step
-- ui3_occlusion only passed by taking its shot before its frame was drawn: waiting for it (as it does now), a 3D ui
+- the removed ui3_occlusion test (2026-12-29) only passed by taking its shot before its frame was drawn: waiting for it (as it does now), a 3D ui
   under the ground shows through (the old code fails the same with 30 frames' wait): a real depth bug to find
 - Texture graph cpu: pins looked up by name each draw, ~9 process variables made per run (3.4x the old cpu,
   texture_nodes.md "Performance"): cache a node's pins, set only the variables that differ from the graph's

@@ -16,7 +16,7 @@ How 3D UIs (a canvas in the world: npc labels, health bars, popups) draw against
 
 Code: [src/ui/canvas3/sys/render.c](../../src/ui/canvas3/sys/render.c) (`canvas3_render_system`),
 [src/rendering/rendering3/fun/element3.c](../../src/rendering/rendering3/fun/element3.c) (drawing one element, the passes),
-[src/ui/canvas3](../../src/ui/canvas3) (canvases, elements, billboards), tests `ui3_occlusion` and `ui3_overlap`
+[src/ui/canvas3](../../src/ui/canvas3) (canvases, elements, billboards), test `ui3_overlap`
 ([src/controllers/tst](../../src/controllers/tst)). The 2D canvas is [src/ui/canvas2](../../src/ui/canvas2), what sits on either
 [src/ui/widgets](../../src/ui/widgets).
 
@@ -297,9 +297,9 @@ whole pixels too, so they never land half way across one and get rounded either 
   the XR simulator scripts its controllers (`xr_sim_script_*`). Wake it with a first press before the real one.
 - Screenshots per step (`zox_screenshot_request`), then look at them: `montage` a set into one image. Request a
   screenshot on a frame you know the state's right, not on a fixed frame of a cycle (it missed the window).
-- tsts: `navigator` (a gamepad, 2D: pause, LB and RB, every ui, a grid), `xr_navigator` (3D: every ui 3D, a tooltip),
-  `xr_options` (a 3D list scrolling), `scroll_wheel`, `list_order`, `ui3_occlusion`, `ui3_overlap`
-- 3D uis against the world (`ui3_occlusion`, `ui3_overlap`):
+- tsts: `xr_navigator` (3D: every ui 3D, a tooltip),
+  `xr_options` (a 3D list scrolling), `scroll_wheel`, `list_order`, `ui3_overlap`
+- 3D uis against the world (`ui3_overlap`):
   - Turn fog off: 3D UIs are fogged like the world, far off pure red isn't red any more and a test sees nothing.
   - Flat bare land (`zox_flatlands`, `zox_disable_towns`, `zox_disable_vegetation` in the test's setup): random hills,
     homes and trees stood in front of the far UI, run to run.

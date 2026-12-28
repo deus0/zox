@@ -2,7 +2,7 @@
 #  - every_build adds linux arm, the headset and opengl, the fallback of each: eleven instead of four
 #  - with an itch key a scheduled run pushes the nightly's builds to itch.io (bsh/devops/itch.sh)
 #  - a game in a project of its own calls it from its workflow (doc/howto/game.md): built with the engine its submodule zox is at,
-#    its own tests first, released in its own repo
+#    its own tests first if its makefile has a test goal, released in its own repo
 #  - the engine is checked out as in its own CI, the game in game/ and linked into gam/: the same steps and caches for both
 name: game
 
@@ -43,6 +43,10 @@ jobs:
         run: |
           if commit=$(git rev-parse --quiet --verify HEAD:zox); then
             echo "own=1" >> "$GITHUB_OUTPUT"
+            # a game with no test goal in its makefile has no tests to run (zoxel has none)
+            if grep -q '^test:' makefile; then
+              echo "tests=1" >> "$GITHUB_OUTPUT"
+            fi
             url=$(git config -f .gitmodules submodule.zox.url)
             # ../<repo>.git is the same owner's, else a whole github address
             case "${url}" in
@@ -57,7 +61,7 @@ jobs:
           echo "commit=${commit}" >> "$GITHUB_OUTPUT"
       # as a fresh clone does it: make gets the engine. A game of gam/ has none here
       - name: tests
-        if: steps.engine.outputs.own
+        if: steps.engine.outputs.tests
         env:
           DEBIAN_FRONTEND: noninteractive
           SDL_AUDIODRIVER: dummy

@@ -35,7 +35,6 @@ the player's input map. What its inputs do is in [controllers](controllers.md).
 
 ## Tests
 None registered in the module. tst/_.c holds two helpers other modules' tests use:
-`zox_tst_respawn_fast_forward` (fast-forwards a respawning player's timer; used by
-`zoxel/src/characters/tst/stats/player_respawn.c`, `zoxel/src/blocks/tst/vodes/beds.c`, `src/controllers/tst/navigator_inventory.c`)
+`zox_tst_respawn_fast_forward` (fast-forwards a respawning player's timer; used by `src/controllers/tst/navigator_inventory.c`)
 and `zox_tst_world_setup` (sets a world up with no players; used by tests in items, npcs, sky, terrains/voxel
 and vodes3).

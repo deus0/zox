@@ -35,6 +35,5 @@ The helpers are idempotent: repeated acquisition by one owner does not add a cou
 `DisableMovement` present until the last reason clears. Fixtures that only construct initial state can still add the
 `DisableMovement` tag directly.
 
-Run `bash bsh/tst.sh movement_locks` for interleaved chunk, bounds and sleep ownership. The real `bed_sleep` flow covers
-staying disabled while getting off and restoring control after waking. The engine's broader physics rules are in
+Run `bash bsh/tst.sh movement_locks` for interleaved chunk, bounds and sleep ownership. The engine's broader physics rules are in
 [physics.md](../modules/physics.md).

@@ -48,7 +48,7 @@ character (characters)          gameplay, transform, LOD state, VoxLink, Rendere
 - `setup_character3` copies the kind's `MaterialLink` and its streamer to each one. A see-through owner's skeleton draws in
   `skeleton3_transparent_render_system` (bonet, blended, no depth writes).
 - `ghost_hover_system` floats it `ghost_hover` (0.25m) over the ground under it (npcs/sys/ghost.c, tst ghost_body).
-- XR uses it as the player's ghost body while theirs lies (xr/fun/body.c `xr_ghost_body`, tst xr_play_dead); a ghost
+- XR uses it as the player's ghost body while theirs lies (xr/fun/body.c `xr_ghost_body`); a ghost
   monster is the same kind with `Monster` added.
 
 ### Jumping
@@ -145,7 +145,6 @@ there's no window. Test: `player_streamer`.
 - `player_begin_system` spawns it once its land's there: at its bed, its place, or as its [journal](saves.md#playerjournal)
   had it. `player_spawn_gate`
 - `player3_respawn_system` sees it dead. At the respawn its body saves and goes, and its camera moves to its bed for the next.
-  `player_respawn`
 - The game over, it saves and goes (`eve/end.c`). `end_game_cleanup`
 
 What others keep for it they do themselves, by its tags: [logs](logs.md) gives it a log and keeps that over a respawn, huds shows what

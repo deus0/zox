@@ -46,5 +46,4 @@ eye height, the name on it.
 |---|---|
 | `sign_place` | which sign each face gives and its turn, its words kept beside another and through a save, gone once dug |
 | `sign_words` | words fit their board, lie on it, change when reworded and go with it |
-| `sign_use` | a player rewords one, then leaves one as it was |
 | `home_signs` | every home has one sign by its door, with its name |

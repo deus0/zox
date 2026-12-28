@@ -221,7 +221,7 @@ vignette. It goes back when the camera comes out.
   0.5 seconds `CameraUnderwater` is gone and the fog is back to what it was.
 - Look at the screenshot (convert it: `magick tst/underwater.bmp tst/underwater.png`): it should be blue and hazy.
 
-**Done when:** `underwater` passes 3 runs in a row; `sea_level`, `lakes`, `head_camera` and `screenshot` still pass.
+**Done when:** `underwater` passes 3 runs in a row; `sea_level`, `lakes` and `screenshot` still pass.
 
 ---
 
@@ -253,7 +253,7 @@ darker than the beach.
 **Test:** src/lights/tst (look at src/lights/tst/_.c: tests there build octrees by hand, no world), or in a world
 with the `lakes` setup. The simplest: extend tst `lakes` (src/controllers/tst/water.c `zox_tst_lakes_check`):
 - read the light at the lake's middle just under its surface and at its floor (`getv_LightOctree` on the chunk's
-  `LightOctree`, as the glow tests in src/controllers/tst/town_maps.c do);
+  `LightOctree`);
 - check the floor's light is lower than the surface's, and the surface's is lower than the light just over the
   water (in the air). Log all three.
 

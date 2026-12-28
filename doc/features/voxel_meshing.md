@@ -162,14 +162,10 @@ Fast, minimal tests should prove geometry as data before launching a streamed wo
 - `refine_faces`: a chunk whose wall goes, then comes, as it is refined: its neighbours follow ([why](chunk_lods.md#holes-that-stayed-2026-12-27)).
 - `stream_seams_world`: procedural movement/soak coverage after the minimal cases pass.
 - `zox_tst_seam_check_inside` (terrains/voxel/tst/seams.c) checks the faces inside chunks as `zox_tst_seam_check` does their borders,
-  each gpu face by its vertices and indices read back: `stream_seams`, `stream_seams_world` and the menu's `menu_faces` use both.
+  each gpu face by its vertices and indices read back: `stream_seams` and `stream_seams_world` use both.
 - `chunk_mesh_faces`: a deterministic 27-chunk fixture builds the centre before generating its right-hand neighbours. It
   proves the centre first has exposed faces, then checks every drawn face on all axes after those neighbours arrive. CPU
   and `--gpu_meshing` runs both pass seven checks with zero internal faces.
-- `terrain_faces`: manually run `bash bsh/game_tests/run.sh terrain_faces` to audit every shown mesh in valid chunks four
-  chunk cells around the real player. Its oracle uses `get_block_materials` and `block_material_hides`: non-cube models,
-  liquids and missing chunks are not solids. The host run checked 315 chunks and 24,273 faces with zero internal faces;
-  physical-device checks remain separate.
 - `terrain_meshing_view`: wait for settled meshes, four live viewport textures and an actual draw; reject a blank image.
   Inspect the resulting image with an image tool. `terrain_meshing_underside` adds two low free-roam views, and
   `terrain_meshing_depth5` repeats them with 32³ terrain chunks; run these on debug and release, on the real GPU too.

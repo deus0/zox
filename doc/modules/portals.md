@@ -236,7 +236,7 @@ If it's too much, the settings above are there to try: fewer views, less deep, h
 
 ## Tests
 
-`portal_walk`, `portal_town`, `portal_far`, `portal_saves`, `portal_dispose` and the `xr_` ones are [manual](../engine/tests.md#manual-tests), too long for CI: run them by name after
+`portal_dispose` and the `xr_` ones are [manual](../engine/tests.md#manual-tests), too long for CI: run them by name after
 a change here. The rest are in the suite.
 
 - `maths_quad3`: facing on any surface, through a pair and back, what counts as a crossing
@@ -246,7 +246,6 @@ a change here. The rest are in the suite.
 - `town_portal_pairs`, `town_portal_house`, `town_portal_places` (towns): which towns are paired and from both ends, the
   building round its portal each way, room for it in towns of every size that has one
 - `map_portal_marker` (towns): a portal house on a map marked with a doorway, one off it not
-- `portal_town` (the game): the first city's portal, walked through to the other town and back
 - `portal_stream`: which of a pair loads the ground round it as a camera comes and goes
 - `portal_skill` (skills): room for a portal, along its surface or none, on a ceiling, two casters' pairs apart, its
   surface dug away, a caster gone
@@ -255,13 +254,7 @@ a change here. The rest are in the suite.
   ceilings and slopes, and nothing behind the way out shows. Two facing each other, a view for each until the depth
 - `portal_dispose`: textures, frame and render buffers back to what they were, its portals destroyed, their terrain or
   their camera gone, shut, or See Through Portals off
-- `portal_walk` (the game): the skill shot by a player, seen through, walked through, a body half in, a villager through,
-  a third shot moving the first to the floor and a fall into it out of the wall, the realm unloaded with the pair open;
-  its pictures to look at
 - `portal_save` (skills): a caster and its two written and read back twice, on no land, then on it; one of them gone
-- `portal_saves` (the game): two opened, the game left and continued: the same two on their walls, and walked through
-- `portal_far` (the game): a pair twenty chunks apart: the land there comes before the player, a little of it, then the
-  rest, and the land it left goes
 - `portal_layered`: none of the wall shows through a portal on it, a camera moving round it at the middle of the
   world, 500 and 2000 metres out. Manual
 - `perf_portals` (the game): the table above

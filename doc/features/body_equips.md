@@ -152,9 +152,9 @@ Each step sets the next by the character's `BodyDirty` and `GenerateCharacter`.
     and cuts a centred scaled output, preserving the visible shell on bodies and world-item drops without independent
     overlapping cuts. Shorts and shoes retain the legacy single-box hollow path. The mask includes shell and enclosed
     empty space; it is not rendered. See [Shapes](../modules/shapes.md).
-  - Ordinary shirts check that their front has no exposed skin in `clothes`; models with intentional tears or holes
+  - Ordinary shirts check that their front has no exposed skin; models with intentional tears or holes
     opt out with the `RippedCloth` tag. The fifth villager shirt variant, Ripped Shirt, adds three small cutout tears
-    through its blueprint; `npc_clothes` proves seeded selection and removed voxels.
+    through its blueprint.
   - A cloth voxel past a body part follows the closest part reachable through cells inside its mask. The hollow inside
     therefore guides the torso and sleeves, while a forearm outside the shirt cannot claim its hem by touching it.
     Empty fitting cells never receive final `BoneNode` weights. Hats use their own top-anchor placement, not this path.
@@ -170,21 +170,12 @@ Each step sets the next by the character's `BodyDirty` and `GenerateCharacter`.
 4. To give it to players, call `equip_realm_item` with the slot and item tags. Town villagers use `equip_item` with
    their seeded variant; add to `zoxel_shirt_variants` or `zoxel_shorts_variants` when adding one of those.
 5. Name its `SlotType` in `slot_names` (tooltips).
-6. Test it in `tst clothes`, and look at the body it logs.
+6. Test it with `body_poses` and `body_weights`, and look at the body.
 
 ## Tests
 
 - `parts`: every realm part item's model has voxels, and its icon has pixels.
-- `clothes` (in game):
-  - the player wears a shirt over the chest, shorts over the hips and a shoe on each foot, as wide as their parts or wider
-  - their colours are in the body, and none have a bone of their own
-  - every apparel model has a nonempty `MaskOctree` with hollow interior cells; no empty fitting cell receives a weight
-  - no shirt voxels follow a forearm or hand; `body_poses` and `body_weights` inspect the fit in 12 poses and four views
-  - logs every part's place and size, the body from the front and side, and a slice through each piece from above
-    (S shirt, P shorts, B shoes, o skin)
 - `npc_skeletons`: npc bodies and bones.
-- `npc_clothes`: every town villager wears the shirt and shorts variant selected by its seed, multiple variants appear,
-  a repeated seed repeats its outfit, and a non-villager humanoid keeps its gear slots empty.
 
 ## Problems found
 

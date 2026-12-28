@@ -227,5 +227,4 @@ bash bsh/tst.sh all --module shapes
 bash bsh/tst.sh model_nodes
 bash bsh/tst.sh node_graphs
 bash bsh/tst.sh quest_dialogue
-bash bsh/tst.sh clothes
 ```

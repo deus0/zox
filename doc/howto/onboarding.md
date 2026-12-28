@@ -319,7 +319,7 @@ When build flags or a build script changed, run `bash bsh/tst.sh lint_builds`: `
   (`grep -rln "Saver" src --include='*.c' | grep /tst/`), the same day a dungeon's chunk without a size.
   The whole suites run in CI after it, the slowest every night: watch them, and fix what goes red.
   What a world is made of (trees, terrain, biomes) moves what stands in it: the streaming tests are among what changed (`stream_npcs`,
-  `region_stream`). What a realm is made of (its blocks, items, skills) has its steps in an order: its game's `realm_generate`
+  `region_stream`). What a realm is made of (its blocks, items, skills) has its steps in an order that holds
   ([why](mistakes.md#a-block-that-made-a-realms-skill-2026-12-28))
 - **A mistake got through** (a red CI, a review, a play test): fix it, then make this page say it where it would have been
   read in time, a line reworded over a line added, its story in [mistakes.md](mistakes.md). What the source shows, a lint

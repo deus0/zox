@@ -118,7 +118,7 @@ its chunk's or a neighbour's lights change (`block_vox_lights_system`):
 | `block_vox_light_sampling`, `block_vox_lights` | block vox brightness from its sides; brightness matches the lights round it |
 | `sealed_dark`, `sealed_dark_top` | a room walled in in sunlit air, at once, goes dark (its roof the top chunk's top row too) |
 | `home_light`, `home_light_border` | a generated home lit as built, the same saved and loaded; a sealed room across a chunk made later stays dark |
-| `glow_relight`, `glow_light`, `dig_light`, `water_light` | emitters relit after darkness, glow removal darkens a tunnel, digging and water dimming beams |
+| `glow_light`, `dig_light`, `water_light` | emitters relit after darkness, glow removal darkens a tunnel, digging and water dimming beams |
 
 `glow_light` uses the fixed-seed chunk3-parent fixture: an explicit solid shell seals its tunnel, with no player,
 streaming or random chunk search. Each before/lit/removed sample waits for edits, lights and meshes to settle; fixed

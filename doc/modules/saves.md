@@ -19,8 +19,7 @@ sources and font styles pre-create their entities and children, then their threa
 the existing pre-physics phase. Workers never create entities or keep `FILE*` handles in components.
 Completion swaps `Loading` for `Loaded`; once no job is loading, the manager gains `FilesReady`. Apps and players initialize
 immediately, while HUDs observe `FilesReady` before emitting `ScreenReady` and starting the game menu. Thus importers share
-one IO/state boundary without a callback registry, and gameplay cannot start with half-loaded assets. `boot_menu` covers this
-readiness relationship; file modification watching is planned in next.md.
+one IO/state boundary without a callback registry, and gameplay cannot start with half-loaded assets. File modification watching is planned in next.md.
 
 Shader sources use the same jobs. Rendering records the GPU's UBO limit on the manager from the main thread; workers only
 read and transform source text. Modules spawn `ShaderRequest` or `MaterialRequest` entities with their source filenames.

@@ -26,4 +26,4 @@ How a realm's biomes are made and where they lie. Each realm has its own, 12 to 
 - A column is the biome whose `BiomeClimate` is nearest (src/biomes/fun/blend.c), heights blending over the edges
 - `bash bsh/tool.sh maps --regions 16` draws them, `--view` takes pictures from the ground under each one's sky
 
-Tests: realm_biomes (their blocks, counts and covers), biome_map, biome_heights, continent_climate.
+Tests: biome_map, biome_heights, continent_climate.

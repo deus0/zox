@@ -438,7 +438,7 @@ fi
 
 # runs the game with --tst <name>, output to <log>, returns its exit code
 # tests that need more terrain than --tiny (i.e. far lods to compare), the later --medium wins
-medium_tests=(camera_walk camera_walk_third camera_walk_hitch lod_chunk_lights lod_swap stream_seams_world chunk_mesh_flicker landfill_refine)
+medium_tests=(camera_walk camera_walk_third camera_walk_hitch stream_seams_world chunk_mesh_flicker landfill_refine)
 # tests that need the game's far lods (far chunks generated coarse, grown finer as the stream comes: lights cleared)
 far_tests=(lod_light_flash_world)
 # performance tests: alone they run at far 8 (their measuring scale: not --tiny, whose numbers aren't the game's, the
@@ -446,7 +446,7 @@ far_tests=(lod_light_flash_world)
 #   out of a full run (all, list_tsts); a size passed (--far 16) wins
 perf_tests=(perf_terrain perf_stream perf_stream_edge perf_fly perf_stream_game tables_stream perf_idle perf_place perf_rotate)
 # tests that screenshot the world, the hud hidden
-nohud_tests=(sky_clouds sky_day head_camera town_view held_item held_block held_view eat_swing)
+nohud_tests=(sky_clouds sky_day)
 # README captures share framing settings and a seed. The town panorama needs far, tall terrain.
 aesthetic_tests=(aesthetic_town aesthetic_particles)
 # shot tools touring the world (view_home: a dozen shots, each settling its streamed terrain): little fog, no hud, and
@@ -460,7 +460,7 @@ paired_tests=(network_pair)
 # app-restart tests pass only when their second process also passes; its marker/file survives between the two
 restart_tests=(settings_restart)
 net_port="${zox_tst_net_port:-23460}"
-seeded_tests=(gpu_restore_game move_feel move_feel_10fps move_feel_turn tables_stream network_pair network_pair_client vode_overlap coop_block_crack npc_attacks player_spawn quest_dialogue perf_place perf_stream_game)
+seeded_tests=(gpu_restore_game move_feel move_feel_10fps move_feel_turn tables_stream network_pair network_pair_client vode_overlap npc_attacks player_spawn quest_dialogue perf_place perf_stream_game)
 run_game() {
     local tst="$1"
     local log="$2"

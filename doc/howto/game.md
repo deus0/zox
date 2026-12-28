@@ -103,7 +103,7 @@ If you keep a copy of the engine beside the game on each host, give `.gitmodules
 
 ## 6. Its builds
 
-The engine's [game.yml](../../.github/workflows/game.yml) tests each push, builds it for Linux, Windows, Android and web, and on master replaces the
+The engine's [game.yml](../../.github/workflows/game.yml) runs its tests on each push (if its makefile has a `test` goal), builds it for Linux, Windows, Android and web, and on master replaces the
 repo's nightly release. The repo needs one file, `.github/workflows/build.yml`:
 
 ```yaml

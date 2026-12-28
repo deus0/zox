@@ -10,7 +10,7 @@ Code: [src/parts/sys/combine.c](../../src/parts/sys/combine.c) (`body_combine_sy
 [src/bones/sys/skeleton_meshes.c](../../src/bones/sys/skeleton_meshes.c),
 [src/meshing/meshing3/sys/vox_lods.c](../../src/meshing/meshing3/sys/vox_lods.c) (`build_vox_mesh_at_depth`),
 [src/meshing/meshing3/sys/build_colored.c](../../src/meshing/meshing3/sys/build_colored.c) (the face builders),
-[res/shaders/bone.vert](../../res/shaders/bone.vert), tests `chest_weights`, `npc_skeletons`, `skeleton_render`.
+[res/shaders/bone.vert](../../res/shaders/bone.vert), tests `chest_weights`, `npc_skeletons`.
 Also [character.md](../modules/characters.md), [body_equips.md](body_equips.md).
 
 ## Done (2026-11-15, commit ee11b43a3; clothes and double faces 2026-11-18, below)
@@ -106,7 +106,7 @@ Also [character.md](../modules/characters.md), [body_equips.md](body_equips.md).
   from, which `combine_vox_system` had in hand.
 - **Cost:** vertices × bones per mesh per depth (a few thousand vertices × ~15 bones), again on every `SkeletonDirty`,
   plus a pipeline stage (`BuildMeshWeights`) between building and uploading.
-- `BoneSize` is also used by `head_camera` (eye height) and `bone_render` (the debug boxes): those stay.
+- `BoneSize` is also used by the first person camera (eye height) and `bone_render` (the debug boxes): those stay.
 
 ## The plan (as proposed, done above with small changes)
 
@@ -164,7 +164,7 @@ The ground truth exists at the merge, so measure the current weights against it 
 1. `BoneNode` component and `CombineBones`; bones spawned in combine order (or the entry → bone map). No behaviour
    change. The analysis test above. One commit.
 2. Mesh build reads it; remove `generate_weights` and `BuildMeshWeights`. `chest_weights`, `npc_skeletons`,
-   `skeleton_render`, `body_views`, `head_camera`, `held_item` pass. One commit.
+   `body_views` pass. One commit.
 3. Update body_equips.md (its "last bone whose box (1.2 times its size)" line is already out of date) and
    character.md's pipeline line.
 

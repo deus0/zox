@@ -167,7 +167,7 @@ The worker logs failed generation and relaxed-rule fallbacks separately.
 
 `spawn_blueprint_chicken_head` uses the target-volume rule in Shaped with a generated human head and the head
 region of `chicken.vox`. Its Guide input borrows the realm's composite head shape. The donor eyes, beak
-and comb keep their surface relief. Run `bash bsh/tst.sh chicken_head_views` to compare the modes. Each row starts with a source model followed by seeds
+and comb keep their surface relief. The chicken head's two modes compare in rows, each starting with a source model followed by seeds
 23, 24, and 25. The top row is Shaped and the bottom row is Blend. Set
 `zox_tst_chicken_head_depth` to 4, 5, or 6 and `zox_tst_model_compare_angle=front` for the front view.
 With `zox_tst_wfc2_metrics=1`, the fixture also benchmarks seeds 23–54 in each mode.
@@ -334,5 +334,4 @@ bash bsh/tst.sh model_limbs
 bash bsh/tst.sh model_snapshots
 bash bsh/tst.sh all --module shapes
 bash bsh/tst.sh model_views
-bash bsh/tst.sh clothes
 ```

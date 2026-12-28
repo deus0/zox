@@ -62,7 +62,7 @@ itself). fun/on_hit.c makes both.
 - the ball flies past people and grass, and through open portals. So do the other projectiles go through those
   (`projectile_portal`); the ball isn't theirs to hit with (`ProjectileOwnHit`)
 - its sizes, speed and colours: src/skills/portals/set
-- tests: `portal_skill`, `portal_save` (skills), `portal_saves` (the game)
+- tests: `portal_skill`, `portal_save` (skills)
 
 ## Play dead
 
@@ -77,7 +77,7 @@ itself). fun/on_hit.c makes both.
 - hostile npcs leave it be (ai): a monster seeing it doesn't start or keep a battle with it (`monster_aggro_system`),
   and it's no threat (`npc_threat_position`: no chase, swing or flight); once it stops they attack again. Later: aggro
   falls gradually while it lies there
-- tests: `play_dead` (skills), `play_dead_aggro` (ai), `xr_play_dead` (xr)
+- tests: `play_dead` (skills), `play_dead_aggro` (ai)
 
 ### Hooking in (a ragdoll, VR's ghost)
 

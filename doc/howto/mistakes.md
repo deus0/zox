@@ -31,9 +31,9 @@ round, and closing a tab ate memory till the system killed it. In CI it was call
 ## A block that made a realm's skill, 2026-12-28
 Each kind of turret made the skill it shoots with as it was made, a child of the realm: one of the realm's own skills, there
 before the step that makes those, and one `/give skill` would hand to anyone. The turret's tests passed, and the world's, and
-zoxel's `realm_generate` failed in CI: nobody had run the test of the list that got longer.
+zoxel's `realm_generate` (a test of the game, since removed) failed in CI: nobody had run the test of the list that got longer.
 - What one thing alone uses is that thing's child, as a block's textures are: the realm holds what's anyone's
-- A new kind in a realm is a change to the realm: `realm_generate` in its game before a push
+- A new kind in a realm is a change to the realm: its steps keep their order (its game's `realm_generate` test is gone, the rule waits in [refactors.md](../todo/refactors.md))
 
 ## A test changed to pass, its own window lost, 2026-12-28
 
@@ -151,7 +151,7 @@ Grep a diff for `entity [a-z_]*\[[0-9]` before committing.
 `xr_talk_taskbar` was registered as a regular check even though it starts a game, completes an NPC conversation,
 and opens and closes every taskbar tab through simulated controller input. CI killed it at the regular suite's
 200-second limit while it was still clicking tabs. Classify tests by the path they exercise. Mark full player
-journeys with `zox_tst_set_game` (game tests, `zoxel/src/tst/xr`, run by `bsh/game_tests/run.sh`, not the XR job's
+journeys with `zox_tst_set_game` (game tests, run by `bsh/game_tests/run.sh`, not the XR job's
 `bash bsh/tst.sh all --xr-suite`). Keep quick layout, targeting, body and math checks on focused fixtures in their
 owning module (the XR body's: `src/xr/tst/body_fixture.c`).
 
@@ -286,8 +286,7 @@ the camera's worker still wrote the planes, a frame's view a box at the camera, 
 player stood in) hidden for a frame. Game breaking on the Quest and PC, and no test saw it: the flyby moved, and
 `camera_frustum` is pure maths. Before moving a system to a phase, check who writes what it reads: a reader through
 its own query (a filter, `zox_system_ctx`) needs a merge after its writer (`pipeline_syncs` lists the merges, its
-`zox_tst_pipeline_ordered` pairs check them; `cull_frame` sees this one on bare chunks). Stand still too: `tst play_still` fails on any chunk beside the camera
-that stops drawing.
+`zox_tst_pipeline_ordered` pairs check them; `cull_frame` sees this one on bare chunks). Stand still too: a chunk beside the camera that stops drawing is a hole.
 
 The same from reading twice, 2026-12-27: the terrain's stream read its streamers' chunks for the distances and again for the sweep,
 and a worker moved one between the two, so its middle row of columns was dropped as out of range: a row of land missing till it
