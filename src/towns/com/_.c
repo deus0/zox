@@ -19,6 +19,7 @@ zoxc_byte(HomeStyle);   // its type: home_types' index (fun/home.c: its levels, 
 zoxc_byte(HomeFloor);   // building base: terrain at its middle - 1; its floor block is +1, the ground levelled to it
 zoxc_byte(HomeFacing);  // its door faces: 0 +z, 1 +x, 2 -z, 3 -x (fun/build.c), to its town's middle
 zox_tag(PortalHouse);    // a town's building with a portal in it, not a home (fun/portal_house.c)
+zox_tag(ElderHouse);     // a town's building its elder lives in, one a town by its square, not a home to give (ins/elder_house.c)
 zoxc_int2(PortalRegion); // on a town and its portal house: the region its portal leads to the town of (fun/portal_pairs.c)
 zox_tag(PortalScout);    // a portal house's streamer, loading that region so its other end's there (sys/portals.c)
 zoxc_arrayd(RoadSegments, int3);  // a town's roads as segments, two points each (x, its ground or -1, z), fun/paths.c
@@ -52,6 +53,7 @@ void zox_components_towns(ecs* world) {
     zoxd_byte(HomeFloor);
     zoxd_byte(HomeFacing);
     zoxd_tag(PortalHouse);
+    zoxd_tag(ElderHouse);
     zoxd_int2(PortalRegion);
     zoxd_tag(PortalScout);
     zoxd_arrayd(RoadSegments);

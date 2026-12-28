@@ -7,6 +7,26 @@ static byte town_home_fits(const TownShape* shape, int2 at, byte2 size) {
     return inside && town_gate_road_clear(shape, at, size);
 }
 
+#define elder_house_gap 4     // blocks from its town's square to its front
+
+// where a town's elder's house stands: on a side of its square, its door to it, the side across from the gate first (seen as one
+//  comes in), as large as there's room for. 0 if there's none
+static byte elder_house_place(const TownShape* shape, int2* at, byte2* size, byte* facing) {
+    static const byte2 halves[] = { { 4, 6 }, { 4, 5 }, { 3, 5 }, { 3, 4 } };
+    static const byte sides[] = { 2, 1, 3, 0 };
+    for (byte i = 0; i < sizeof(halves) / sizeof(*halves) * 4; i++) {
+        const byte2 half = halves[i / 4];
+        const byte side = (shape->gate_side + sides[i % 4]) & 3;
+        *at = int2_add(shape->center, build_turn(side, 0, town_square_half + elder_house_gap + half.y));
+        *size = side & 1 ? (byte2) { half.y * 2, half.x * 2 } : (byte2) { half.x * 2, half.y * 2 };
+        *facing = (side + 2) & 3;
+        if (town_home_fits(shape, *at, *size)) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
 // TODO: Add Region Position to Town Positions
 // NOTE: Spawns X Towns per region
 void homes_spawn_system(iter* it) {
@@ -65,8 +85,8 @@ void homes_spawn_system(iter* it) {
         }
         // placed: only placed homes count, a failed try left a gap the next ones checked against
         // its square first, in its middle, homes placed round it (fun/town.c)
-        int2 home_positions[spawn_count + 2];
-        byte2 home_sizes[spawn_count + 2];
+        int2 home_positions[spawn_count + 3];
+        byte2 home_sizes[spawn_count + 3];
         home_positions[0] = position->value;
         home_sizes[0] = byte2_single(town_square_half * 2 + 1);
         // clear of its walls, room for a road round them (8 left homes in walls up to 12 thick); its walls curve
@@ -74,7 +94,15 @@ void homes_spawn_system(iter* it) {
         const byte2 padding = byte2_single(zox_getv(e, WallThickness) + 3);
         const TownShape shape = town_shape_of(world, e);
         byte placed = 1;
-        for (int k = 0; k < spawn_count * 3 && placed <= spawn_count; k++) {
+        // its elder's next, so it's always there and by the square, the homes round both
+        byte facing;
+        if (elder_house_place(&shape, &home_positions[placed], &home_sizes[placed], &facing)) {
+            const int2 at = home_positions[placed];
+            spawn_elder_house(world, prefab_elder_house, e, seed->value, at, home_sizes[placed], home_floor_level(terrain_height_at(&th, at)), facing);
+            placed++;
+        }
+        const byte homes_end = placed + spawn_count;
+        for (int k = 0; k < spawn_count * 3 && placed < homes_end; k++) {
             if (!region_place_rect(seed->value + k * 6151, town_position2, town_size2, padding, home_min_size, home_max_size, home_padding, home_positions, home_sizes, placed, NULL, NULL, 0, max_attempts)) {
                 continue;
             }

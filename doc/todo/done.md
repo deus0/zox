@@ -12,6 +12,8 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-29 [dialogues] leaving a talk is asked by dialogues' own event tag, `TriggerLeave`, escape adds it. The core's `TriggerActionE`, which no
   input set, and the system that read it each frame are gone ([talking](../modules/dialogues.md#talking-to-someone), tst dialogue_talk,
   right_click)
+- 2026-12-29 [towns] every town has its elder's house by the square (`home_types`' elder, tst elder_house), a home's roof now has a
+  pitch and eaves of its own in that table ([design](../design/towns.md#elders))
 - 2026-12-29 [skills] a debuff can multiply a stat (`StatMultiplier`) and a kind of character can be born with one that never runs out
   (`BornDebuffLinks`, tst debuff_stat), so an elder is slow in all it does ([how](../modules/stats.md#a-debuff-on-a-stat))
 - 2026-12-29 [turrets] all their systems run on the workers, reading their base by `up` (tst flecs_up_threads: every worker searches at once)

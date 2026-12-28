@@ -20,6 +20,7 @@
 #define home_two_beds 4     // its half width (across) from which it has two beds
 #define home_steps 6        // columns in front of its door stepping to the ground
 #define home_level_height 4 // a level's floor to the next one's
+#define home_hall_height 7  // a hall's walls
 #define home_stairs 4       // stairs to its upper floor, the last level with it
 
 static inline byte home_floor_level(int ground) {
@@ -56,6 +57,10 @@ typedef struct {
     const byte* smash;  // blocks that smash (BlockSmash), smash_count kinds, up to smash_max of them in a home
     byte smash_count;
     byte smash_max;
+    byte stone;         // a hall's walls (its biome's, BlockStone), and what's in and by one: BlockBookshelf, BlockTorch,
+    byte shelf;         //  BlockFlowerBox, 0 for none
+    byte torch;
+    byte flowers;
 } HomeBlocks;
 
 // its stairwell's light (two levels): a window in the wall by its stairs, or a lamp at their top
@@ -66,14 +71,20 @@ typedef struct {
 typedef struct {
     const char* name;
     byte levels;
-    byte peaked;
+    byte peaked;        // blocks its roof rises a column in, 0 flat
     byte wooden;
     byte stair_light;
+    byte eaves;         // columns its roof hangs out over its walls
+    byte raised;        // blocks its floor stands over the ground, on a plinth, steps up to its door
+    byte hall;          // one long room in a timber frame, its walls stone (build_home_hall)
 } HomeType;
 
-// one level types first: deep homes (a half depth of home_deep or more) pick any, the rest only those
-#define home_types_count 5
+// one level types first: deep homes (a half depth of home_deep or more) pick any of the first home_types_any, the rest only
+//  those; the elder's is no home's (ins/elder_house.c)
+#define home_types_count 6
+#define home_types_any 5
 #define home_types_one_level 3
+#define home_type_elder 5
 #define home_deep 4
 static const HomeType home_types[home_types_count] = {
     { "hut", 1, 0, 0, 0 },
@@ -81,6 +92,7 @@ static const HomeType home_types[home_types_count] = {
     { "cabin", 1, 1, 1, 0 },
     { "house", 2, 1, 0, home_stair_window },
     { "tower", 2, 0, 1, home_stair_lamp },
+    { "elder", 1, 2, 0, 0, 1, 2, 1 },
 };
 
 static inline const HomeType* home_type(byte style) {
@@ -90,12 +102,13 @@ static inline const HomeType* home_type(byte style) {
 // its type (HomeStyle) from its seed, those its depth fits
 static inline byte home_type_for(lint seed, byte2 size, byte facing) {
     const int depth = (facing & 1 ? size.x : size.y) / 2;
-    return (byte) ((seed / 7) % (depth >= home_deep ? home_types_count : home_types_one_level));
+    return (byte) ((seed / 7) % (depth >= home_deep ? home_types_any : home_types_one_level));
 }
 
 // its walls' height (HomeHeight): a level's, or two
 static inline byte home_height_of(byte style) {
-    return home_type(style)->levels > 1 ? home_level_height * 2 + 2 : 6;
+    const HomeType* type = home_type(style);
+    return type->levels > 1 ? home_level_height * 2 + 2 : type->hall ? home_hall_height : 6;
 }
 
 // its levels, from its height: two for a two level home's, else one
@@ -110,11 +123,11 @@ static inline TownHome town_home(ecs* world, entity home) {
         zox_has(home, ZoxName) ? zox_get(home, ZoxName)->value : NULL, (uint) zox_getv(home, Seed), zox_has(home, PortalHouse) };
 }
 
-// a town's buildings, its homes then its portal house: how many
+// a town's buildings, its homes, its elder's house, then its portal house: how many
 static inline byte town_buildings(ecs* world, entity town, TownHome* homes, byte most) {
-    const entity kinds[2] = { zox_id(Home), zox_id(PortalHouse) };
+    const entity kinds[] = { zox_id(Home), zox_id(ElderHouse), zox_id(PortalHouse) };
     byte count = 0;
-    for (byte k = 0; k < 2; k++) {
+    for (byte k = 0; k < sizeof(kinds) / sizeof(*kinds); k++) {
         zox_each_child(world, town, kinds[k], home) {
             if (count < most) {
                 homes[count++] = town_home(world, home);
@@ -157,7 +170,7 @@ static inline entity town_home_for(ecs* world, entity town, byte player_index, b
     return count ? homes[player_index % count] : 0;
 }
 
-// the homes of a chunk's region whose columns, or their signs a block out of them, cross the chunk (x from, to
+// the homes of a chunk's region whose columns, or what's out of them (a sign, eaves, steps), cross the chunk (x from, to
 //  inclusive, z too)
 static inline byte town_homes_in(ecs* world, entity region, int2 from, int2 to, TownHome* homes) {
     byte count = 0;
@@ -169,8 +182,9 @@ static inline byte town_homes_in(ecs* world, entity region, int2 from, int2 to, 
         const byte buildings_count = town_buildings(world, town, buildings, town_homes_max);
         for (byte h = 0; h < buildings_count && count < town_homes_max; h++) {
             const TownHome home = buildings[h];
-            if (home.center.x + home.half.x + 1 < from.x || home.center.x - home.half.x - 1 > to.x ||
-                home.center.y + home.half.y + 1 < from.y || home.center.y - home.half.y - 1 > to.y) {
+            const byte out = home_type(home.style)->raised ? home_steps : 1;
+            if (home.center.x + home.half.x + out < from.x || home.center.x - home.half.x - out > to.x ||
+                home.center.y + home.half.y + out < from.y || home.center.y - home.half.y - out > to.y) {
                 continue;
             }
             homes[count++] = home;
@@ -210,11 +224,8 @@ static inline void build_single(Building* b, int3 at, int2 way, byte block, byte
 
 // its furniture: a bed along its back wall, its pillow at a side wall, a table beside its head with a lamp on it;
 //  a second bed in the other corner for a wide home
-static inline void build_home_beds(Building* b, int x, int z, const HomeBlocks* blocks, byte lamp) {
-    for (int side = -1; side <= 1; side += 2) {
-        if (side == 1 && x < home_two_beds) {
-            break;
-        }
+static inline void build_home_beds(Building* b, int x, int z, byte beds, const HomeBlocks* blocks, byte lamp) {
+    for (int side = -1; side < beds; side += 2) {
         build_multi(b, (int3) { side * (x - 1), 2, -z + 1 }, (int3) { 2, 1, 1 }, (int3) { 1, 0, 0 }, (int2) { -side, 0 },
             blocks->bed, blocks->filler);
         build_single(b, (int3) { side * (x - 1), 2, -z + 2 }, (int2) { 0, 1 }, blocks->table, blocks->filler);
@@ -282,13 +293,99 @@ static inline void build_home_smash(Building* b, const TownHome* h, int x, int z
     }
 }
 
+// a raised home's plinth, a block out round its walls, and its steps from its door down to the ground (home_ground_at's): as
+//  deep as the ground can be under them, only what's over it shows
+static inline void build_home_plinth(Building* b, int x, int z, byte block) {
+    const int deep = 1 - home_steps;
+    build_box(b, (int3) { -x - 1, 2, -z - 1 }, (int3) { x + 1, 3, z + 1 }, 0);     // no grass on it
+    build_box(b, (int3) { -x - 1, deep, -z - 1 }, (int3) { x + 1, 1, z + 1 }, block);
+    for (int i = 1; i < home_steps; i++) {
+        build_box(b, (int3) { -home_door_width / 2, deep, z + 1 + i }, (int3) { home_door_width / 2, 1 - i, z + 1 + i }, block);
+    }
+}
+
+// a hall's inside and front: a long table down its middle, lamps on it and seats either side (stairs, their backs to the
+//  walls), shelves by the bed, windows along its sides and by its door, a torch at each front corner
+static inline void build_home_hall(Building* b, int x, int z, const HomeBlocks* blocks) {
+    const int long_half = z - 4;    // clear of its bed and its door
+    for (int i = -long_half; i <= long_half; i++) {
+        build_single(b, (int3) { 0, 2, i }, (int2) { 0, 1 }, blocks->table, blocks->filler);
+        if ((i + long_half) % 2) {
+            continue;
+        }
+        build_single(b, (int3) { 0, 3, i }, (int2) { 0, 1 }, blocks->table_lamp, blocks->filler);
+        build_single(b, (int3) { -1, 2, i }, (int2) { 1, 0 }, blocks->stairs, blocks->filler);
+        build_single(b, (int3) { 1, 2, i }, (int2) { -1, 0 }, blocks->stairs, blocks->filler);
+    }
+    for (int i = 0; i < 4; i++) {
+        build_single(b, (int3) { x - 1 - i / 2, 2 + i % 2, -z + 1 }, (int2) { 0, 1 }, blocks->shelf, blocks->filler);
+    }
+    for (int side = -1; side <= 1; side += 2) {
+        for (int i = -z + 3; i <= z - 2; i += 3) {
+            build_single(b, (int3) { side * x, 3, i }, (int2) { side, 0 }, blocks->window, blocks->filler);
+        }
+        build_single(b, (int3) { side * (x - 1), 3, z }, (int2) { 0, 1 }, blocks->window, blocks->filler);
+        build_single(b, (int3) { side * (x - 1), 2, z + 1 }, (int2) { 0, 1 }, blocks->flowers, blocks->filler);
+        build_single(b, (int3) { side * (x + 1), 2, z + 1 }, (int2) { 0, 1 }, blocks->torch, blocks->filler);
+    }
+}
+
+// its timber frame, over its walls and gables: posts at its corners, beams across its ends at its walls' top, and a post up
+//  each gable. A beam over its table; glow stones in that and in its front gable, seen over the square at night
+static inline void build_home_timber(Building* b, int x, int z, int top, const HomeBlocks* blocks) {
+    for (int end = -1; end <= 1; end += 2) {
+        for (int side = -1; side <= 1; side += 2) {
+            build_box(b, (int3) { side * x, 2, end * z }, (int3) { side * x, top - 1, end * z }, blocks->roof);
+        }
+        build_box(b, (int3) { -x, top, end * z }, (int3) { x, top, end * z }, blocks->roof);
+        build_box(b, (int3) { 0, top, end * z }, (int3) { 0, top + 2 * x - 1, end * z }, blocks->roof);
+    }
+    build_box(b, (int3) { 1 - x, top - 1, 0 }, (int3) { x - 1, top - 1, 0 }, blocks->roof);
+    if (blocks->glow) {
+        build_box(b, (int3) { 0, top - 1, 0 }, (int3) { 0, top - 1, 0 }, blocks->glow);
+        build_box(b, (int3) { 0, top + 2, z }, (int3) { 0, top + 2, z }, blocks->glow);
+    }
+    build_single(b, (int3) { -1, top + 2, z }, (int2) { 0, 1 }, blocks->window, blocks->filler);
+    build_single(b, (int3) { 1, top + 2, z }, (int2) { 0, 1 }, blocks->window, blocks->filler);
+}
+
+// a box of a roof: across its ridge (from, to), up, and along it
+static inline void build_across(Building* b, byte along_x, int2 across, int2 up, int2 along, byte block) {
+    build_box(b, along_x ? (int3) { along.x, up.x, across.x } : (int3) { across.x, up.x, along.x },
+        along_x ? (int3) { along.y, up.y, across.y } : (int3) { across.y, up.y, along.y }, block);
+}
+
+// its roof: flat, or layers rising to a ridge along its longer side, out over its walls by its eaves, gables filling its
+//  ends. How far over its walls' top its ridge is
+static inline int build_home_roof(Building* b, int x, int z, int top, const HomeType* type, byte roof, byte wall) {
+    if (!type->peaked) {
+        build_box(b, (int3) { -x, top, -z }, (int3) { x, top, z }, roof);
+        return 0;
+    }
+    const byte along_x = x >= z;
+    const int half = along_x ? z : x, end = along_x ? x : z, over = end + type->eaves;
+    for (int i = -type->eaves; i <= half; i++) {
+        const int out = half - i;
+        const int2 up = { top + i * type->peaked, top + (i + 1) * type->peaked - 1 };
+        build_across(b, along_x, (int2) { -out, -out }, up, (int2) { -over, over }, roof);
+        build_across(b, along_x, (int2) { out, out }, up, (int2) { -over, over }, roof);
+        for (int side = -1; side <= 1 && i >= 0 && out > 0; side += 2) {
+            build_across(b, along_x, (int2) { 1 - out, out - 1 }, up, (int2) { side * end, side * end }, wall);
+        }
+    }
+    return (half + 1) * type->peaked - 1;
+}
+
 // a home as boxes: its floor, walls, doorway, roof and glow stone, glow set to its glow stone (world blocks)
 static inline void build_home(Building* b, const TownHome* h, const HomeBlocks* blocks, int3* glow) {
     *b = (Building) { .center = h->center, .facing = h->facing, .floor = h->floor };
     const int2 half = home_half_local(h);
     const int x = half.x, z = half.y, top = h->height;
     const HomeType* type = home_type(h->style);
-    const byte wall = type->wooden ? blocks->roof : blocks->wall;
+    const byte wall = type->hall && blocks->stone ? blocks->stone : type->wooden ? blocks->roof : blocks->wall;
+    if (type->raised) {
+        build_home_plinth(b, x, z, blocks->wall);
+    }
     // its floor, a block over its ground
     build_box(b, (int3) { -x, 1, -z }, (int3) { x, 1, z }, blocks->floor);
     // clear the room too: ground levelling leaves water over a floor below the sea (tst home_foundations)
@@ -303,41 +400,24 @@ static inline void build_home(Building* b, const TownHome* h, const HomeBlocks* 
     build_multi(b, (int3) { 0, 2, z }, (int3) { 1, 2, 1 }, (int3) { 0, 0, 1 }, (int2) { 0, -1 }, blocks->door, blocks->door_filler);
     // 1 in 5 homes (by its place) a pot plant on its bedside tables, not a lamp
     const byte potted = blocks->pot_plant && (uint) (h->center.x * 31 + h->center.y * 17) % 5 == 0;
-    build_home_beds(b, x, z, blocks, potted ? blocks->pot_plant : blocks->table_lamp);
-    if (home_levels(h) > 1) {
-        build_home_upper(b, x, z, type->stair_light, blocks);
-    }
-    build_home_smash(b, h, x, z, blocks);
-    build_home_windows(b, x, z, home_levels(h), blocks);
-    build_home_sign(b, 1, z, h->name, blocks);     // beside its door
-    // its roof: flat, or layers rising to a ridge along its longer side, gables filling its ends
-    int rise = 0;
-    if (!type->peaked) {
-        build_box(b, (int3) { -x, top, -z }, (int3) { x, top, z }, blocks->roof);
-    } else if (x >= z) {
-        rise = z;
-        for (int i = 0; i <= z; i++) {
-            build_box(b, (int3) { -x, top + i, -z + i }, (int3) { x, top + i, -z + i }, blocks->roof);
-            build_box(b, (int3) { -x, top + i, z - i }, (int3) { x, top + i, z - i }, blocks->roof);
-            if (-z + i + 1 <= z - i - 1) {
-                build_box(b, (int3) { -x, top + i, -z + i + 1 }, (int3) { -x, top + i, z - i - 1 }, wall);
-                build_box(b, (int3) { x, top + i, -z + i + 1 }, (int3) { x, top + i, z - i - 1 }, wall);
-            }
-        }
+    build_home_beds(b, x, z, x >= home_two_beds && !type->hall ? 2 : 1, blocks, potted ? blocks->pot_plant : blocks->table_lamp);
+    if (type->hall) {
+        build_home_hall(b, x, z, blocks);
     } else {
-        rise = x;
-        for (int i = 0; i <= x; i++) {
-            build_box(b, (int3) { -x + i, top + i, -z }, (int3) { -x + i, top + i, z }, blocks->roof);
-            build_box(b, (int3) { x - i, top + i, -z }, (int3) { x - i, top + i, z }, blocks->roof);
-            if (-x + i + 1 <= x - i - 1) {
-                build_box(b, (int3) { -x + i + 1, top + i, -z }, (int3) { x - i - 1, top + i, -z }, wall);
-                build_box(b, (int3) { -x + i + 1, top + i, z }, (int3) { x - i - 1, top + i, z }, wall);
-            }
+        if (home_levels(h) > 1) {
+            build_home_upper(b, x, z, type->stair_light, blocks);
         }
+        build_home_smash(b, h, x, z, blocks);
+        build_home_windows(b, x, z, home_levels(h), blocks);
+    }
+    build_home_sign(b, 1, z, h->name, blocks);     // beside its door
+    const int ridge = top + build_home_roof(b, x, z, top, type, blocks->roof, wall);
+    if (type->hall) {
+        build_home_timber(b, x, z, top, blocks);
     }
     // its glow stone, set into the middle of its roof (lights the room under it, shows outside)
-    *glow = (int3) { h->center.x, h->floor + top + rise, h->center.y };
+    *glow = (int3) { h->center.x, h->floor + ridge, h->center.y };
     if (blocks->glow) {
-        build_box(b, (int3) { 0, top + rise, 0 }, (int3) { 0, top + rise, 0 }, blocks->glow);
+        build_box(b, (int3) { 0, ridge, 0 }, (int3) { 0, ridge, 0 }, blocks->glow);
     }
 }

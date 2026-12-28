@@ -37,6 +37,9 @@
 - old, told at a glance: hunched, leaning on a crooked cane, slower and in shorter steps, skin darker than the others'. Dressed for comfort: a loose undyed
   cloth over one shoulder, up over the head as a hood and belted, down to the knees, the other shoulder and arm bare, sandals
 - the same person each time you come back. Killed, another takes the place soon after, who is as them in all but memory
+- the elder's house stands by the square, one a town, its door to it, across from the gate so it's the first thing seen: a hall of stone in
+  a timber frame on a plinth, steps up to the door, a steep roof over everything round it, lit at night. Inside one long room, a table with
+  seats for whoever comes to talk, books, a bed at the back. The name's on its sign, and nobody else lives there
 - a traveler who finds the town talks to them ([quests.md](quests.md))
 
 ## Raids

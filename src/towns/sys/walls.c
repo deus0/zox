@@ -137,7 +137,9 @@ void town_walls_system(iter* it) {
             .table = town_block_index(world, realm, zox_id(BlockTable)), .table_lamp = town_block_index(world, realm, zox_id(BlockTableLamp)),
             .pot_plant = town_block_index(world, realm, zox_id(BlockPotPlant)),
             .stairs = town_block_index(world, realm, zox_id(BlockStairs)), .window = town_block_index(world, realm, zox_id(BlockWindow)),
-            .sign = town_block_index(world, realm, zox_id(BlockSignMounted)), .smash = smash, .smash_count = smash_count,
+            .sign = town_block_index(world, realm, zox_id(BlockSignMounted)), .shelf = town_block_index(world, realm, zox_id(BlockBookshelf)),
+            .torch = torch_id,
+            .flowers = town_block_index(world, realm, zox_id(BlockFlowerBox)), .smash = smash, .smash_count = smash_count,
             .smash_max = home_smash_max };
         if (!blocks.filler) {
             lamp_id = 0;
@@ -168,6 +170,7 @@ void town_walls_system(iter* it) {
                     wood_id = biome_block_index(world, biome, zox_id(BlockWood));
                     wood_id = wood_id ? wood_id : bricks_id;
                     blocks.roof = wood_id;
+                    blocks.stone = biome_block_index(world, biome, zox_id(BlockStone));
                 }
                 const byte height = getv_HeightMap(height_map, build_depth, column);
                 const byte town_value = getv_TownMap(town_map, build_depth, column);
