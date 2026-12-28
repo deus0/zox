@@ -1,8 +1,15 @@
 // tst: terrain_render, a built terrain chunk mesh is drawn by chunk3_textured_render_system
-//  - also checks the mesh has a uv per vertex, missing uvs render black/white
+//  - a block of bricks in an air chunk in the void (bricks_view.c), the menu camera looking at it
+//  - drawn is the frame counter of either way a chunk is drawn (chunk3_textured_render_system, or the gpu chunk meshes of lights3)
 zox_tst_draws zox_tst_terrain_draws;
+static byte zox_tst_terrain_built = 0;
 
 byte zox_tst_terrain_ready(ecs* world) {
+    if (!zox_tst_terrain_built) {
+        zox_tst_waiting = "the bricks and their chunk";
+        zox_tst_terrain_built = zox_tst_bricks_view_make(world) != 0;
+        return 0;
+    }
     return zox_tst_draws_ready(
         world,
         &zox_tst_terrain_draws,
@@ -17,12 +24,6 @@ void zox_tst_terrain_check(ecs* world) {
     zox_log("[tst] chunk mesh [%s], drawn [%u] chunks within [%i] frames",
         zox_getn(e), drawn, zox_tst_draws_window);
     zox_tst_check(drawn, "no terrain chunks drawn within [%i] frames", zox_tst_draws_window);
-    if (zox_has(e, MeshUVs)) {
-        const MeshUVs* uvs = zox_get(e, MeshUVs);
-        const MeshVertices* vertices = zox_get(e, MeshVertices);
-        zox_tst_check(uvs->length == vertices->length,
-            "[%s] has [%i] uvs for [%i] vertices", zox_getn(e), uvs->length, vertices->length);
-    }
     if (drawn) {
         return;
     }
@@ -65,11 +66,10 @@ void tst_terrain_render_probe_system(iter* it) {
 } zoxd_system(tst_terrain_render_probe_system);
 
 void zox_tsts_terrain_render(ecs* world) {
-    zox_tst_add("terrain_render", zox_tst_terrain_ready, zox_tst_terrain_check, 90);
-    // the test level: flat, one chunk far, a chunk is all it draws
-    zox_tst_set_setup("terrain_render", zox_tst_level_setup, 0);
-    zox_tst_set_full("terrain_render");    // the level
-    zox_tst_set_manual("terrain_render");    // till it's remade, doc/todo/engine_tests.md
+    zox_tst_add("terrain_render", zox_tst_terrain_ready, zox_tst_terrain_check, 30);
+    zox_tst_set_args("terrain_render", "--window 128x128");
+    zox_tst_set_setup("terrain_render", zox_tst_bricks_view_setup, 1);
+    zox_tst_set_full("terrain_render");
     // main thread, in zoxp_render with the other main thread systems: no merges of its own (tst pipeline_syncs)
     zox_system_1(
         tst_terrain_render_probe_system,

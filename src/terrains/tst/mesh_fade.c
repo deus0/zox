@@ -64,33 +64,6 @@ static void zox_tst_mfade_hold(ecs* world, float hidden, byte out) {
     }
 }
 
-// the bricks, the camera before them, once the air chunk is there: 1 when done
-static byte zox_tst_mfade_build(ecs* world) {
-    const entity chunk = zox_tst_air_chunk(world);
-    if (!chunk) {
-        return 0;
-    }
-    // a block of bricks in the air, the camera in front of it, the void its background
-    const byte bricks = zox_getv(zox_tst_air_block(world, zox_id(BlockBricks)), BlockIndex);
-    for (byte x = 5; x <= 10; x++) for (byte y = 4; y <= 9; y++) for (byte z = 5; z <= 10; z++) {
-        zox_tst_room_set(world, chunk, (byte3) { x, y, z }, bricks, 0);
-    }
-    const entity camera = main_cameras[0];
-    const float3 eye = zox_tst_air_position(world, chunk, (float3) { 7.5f, 7, 15 });
-    zox_tst_lids_make_void(world, camera);
-    zox_setv(camera, Color, ((color) { 0, 0, 0, 255 }));
-    zox_setv(camera, Position3D, eye);
-    zox_setv(camera, Rotation3D, camera_look_at(eye, zox_tst_air_position(world, chunk, (float3) { 7.5f, 6.5f, 7.5f })));
-    nohud = 1;
-    zox_tst_mfade_chunk = chunk;
-    return 1;
-}
-
-void zox_tst_mesh_fade_setup() {
-    terrain_lod_far = 1;
-    world_height_default = 1;
-}
-
 byte zox_tst_mesh_fade_ready(ecs* world) {
     const entity e = zox_tst_mfade_mesh;
     zox_tst_progress(zox_tst_mfade_stage + zox_tst_mfade_frames);
@@ -98,7 +71,8 @@ byte zox_tst_mesh_fade_ready(ecs* world) {
     zox_noise_strength = 0;     // the film grain is new each frame
     switch (zox_tst_mfade_stage) {
         case 0:
-            zox_tst_mfade_stage += zox_tst_mfade_build(world);
+            zox_tst_mfade_chunk = zox_tst_bricks_view_make(world);
+            zox_tst_mfade_stage += zox_tst_mfade_chunk != 0;
             return 0;
         case 1:
             zox_tst_waiting = "a chunk mesh drawn";
@@ -257,7 +231,7 @@ void tst_mesh_fade_probe_system(iter* it) {
 void zox_tsts_mesh_fade(ecs* world) {
     zox_tst_add("mesh_fade", zox_tst_mesh_fade_ready, zox_tst_mesh_fade_check, 30);
     zox_tst_set_args("mesh_fade", "--window 128x128");
-    zox_tst_set_setup("mesh_fade", zox_tst_mesh_fade_setup, 1);
+    zox_tst_set_setup("mesh_fade", zox_tst_bricks_view_setup, 1);
     zox_tst_set_full("mesh_fade");
     zox_system_1(
         tst_mesh_fade_probe_system,
