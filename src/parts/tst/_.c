@@ -5,6 +5,7 @@
 #include "box_body.c"
 #include "head_own.c"
 #include "body_block_res.c"
+#include "genes_walk.c"
 #include "feet_removed.c"
 #include "body_builds.c"
 #include "slot_types.c"
@@ -150,6 +151,9 @@ void zox_tsts_parts(ecs* world) {
     zox_tst_add("body_block_res", zox_tst_body_block_res_ready, zox_tst_body_block_res_check, 60);
     zox_tst_set_setup("body_block_res", NULL, 1);
     zox_tst_set_manual("body_block_res");
+    zox_tst_add("genes_walk", zox_tst_genes_walk_ready, zox_tst_genes_walk_check, 60);
+    zox_tst_set_manual("genes_walk");
+    zox_tst_set_setup("genes_walk", NULL, 1);
     zox_tst_add("head_own", zox_tst_head_own_ready, zox_tst_head_own_check, 20);
     zox_tst_set_manual("head_own");
     zox_tst_add("parts", zox_tst_parts_ready, zox_tst_parts_check, 90);

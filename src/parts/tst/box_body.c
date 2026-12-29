@@ -6,6 +6,8 @@
 
 // the head's size, of a limb's (a game's is 0.82: xr_lean, its eyes out of the shoulders bending)
 float zox_tst_box_head = 1.0f / 3;
+// how far out its thighs hang, of a limb's too (a game's is a quarter: genes_walk, a stance as wide as people's)
+float zox_tst_box_stance = 1.0f / 8;
 
 // a model, a box of voxels (a body voxel each)
 entity zox_tst_box_model(ecs* world, entity realm, const char* name, int3 size, color_rgb fill) {
@@ -55,7 +57,7 @@ void zox_tst_box_body_add(ecs* world, entity realm) {
         (int3) { -body_shoulder_dig, body_shoulder_offset_y(), 0 }, 0, part_side_right);
     zox_add(zox_tst_box_part(world, realm, "box head", zox_slot_head, int3_single((int) (l * zox_tst_box_head))), Head);
     const entity hips = zox_tst_box_part(world, realm, "box hips", zox_slot_hips, (int3) { l / 2, l / 4, l / 3 });
-    zox_tst_box_slots(world, hips, zox_slot_lthigh, zox_slot_rthigh, body_anchor_bottom, (int3) { l / 8, 0, 0 });
+    zox_tst_box_slots(world, hips, zox_slot_lthigh, zox_slot_rthigh, body_anchor_bottom, (int3) { (int) (l * zox_tst_box_stance), 0, 0 });
     const entity thigh = zox_tst_box_part(world, realm, "box thigh", zox_slot_lthigh, (int3) { l / 4, l / 2, l / 4 });
     zox_tst_box_slots(world, thigh, zox_slot_lcalf, zox_slot_rcalf, body_anchor_bottom, int3_zero);
     const entity calf = zox_tst_box_part(world, realm, "box calf", zox_slot_lcalf, (int3) { l / 4, l / 2, l / 4 });

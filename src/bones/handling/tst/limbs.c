@@ -9,7 +9,7 @@ typedef struct { byte held, hands; float up, went, off; int fell; } zox_tst_limb
 static zox_tst_limbs_measure zox_tst_limbs[zox_tst_limbs_kinds_most][zox_tst_limbs_arms];
 
 static int zox_tst_limbs_kinds(void) {
-    const int kinds = sizeof(zox_tst_loco_kinds) / sizeof(zox_tst_loco_kinds[0]);
+    const int kinds = sizeof(zox_tst_loco_plain) / sizeof(zox_tst_loco_plain[0]);
     return kinds < zox_tst_limbs_kinds_most ? kinds : zox_tst_limbs_kinds_most;
 }
 

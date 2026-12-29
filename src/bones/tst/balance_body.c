@@ -32,14 +32,18 @@ static int zox_tst_balance_box_count = 0;
 static float zox_tst_balance_wall = 0;      // its z, 0 none
 
 static void zox_tst_balance_arms(ecs* world, zox_tst_balance_body* b, float leg) {
-    const float3 chest = { 0, leg + 0.2f, 0 };
+    const zox_tst_loco_kind* kind = &zox_tst_loco_kinds[b->kind];
+    const float3 chest = { 0, leg + zox_tst_loco_or(kind->chest, 0.2f), 0 };
     for (byte i = 0; i < zox_tst_balance_arm_count; i++) {
         const float x = i & 1 ? 0.12f : -0.12f, high = leg - (i / 2) * 0.1f;     // a second pair under the first
-        const float3 shoulder = { x, high + 0.3f, 0 }, upper = { x * 1.2f, high + 0.28f, 0 }, elbow = { x * 1.2f, high + 0.16f, 0 }, hand = { x * 1.2f, high + 0.04f, 0 };
-        const entity e = b->arms[i] = zox_tst_loco_bone(world, b->body.skeleton, b->body.chest, shoulder, chest);
-        const entity arm = zox_tst_loco_bone(world, b->body.skeleton, e, upper, shoulder);
-        const entity fore = zox_tst_loco_bone(world, b->body.skeleton, arm, elbow, upper);
-        b->hands[i] = zox_tst_loco_bone(world, b->body.skeleton, fore, hand, elbow);
+        float3 at[4] = { { x, high + 0.3f, 0 }, { x * 1.2f, high + 0.28f, 0 }, { x * 1.2f, high + 0.16f, 0 }, { x * 1.2f, high + 0.04f, 0 } };
+        for (byte j = 0; j < 4 && kind->arm[0].x; j++) {
+            at[j] = (float3) { i & 1 ? kind->arm[j].x : -kind->arm[j].x, high + kind->arm[j].y, kind->arm[j].z };
+        }
+        const entity e = b->arms[i] = zox_tst_loco_bone(world, b->body.skeleton, b->body.chest, at[0], chest);
+        const entity arm = zox_tst_loco_bone(world, b->body.skeleton, e, at[1], at[0]);
+        const entity fore = zox_tst_loco_bone(world, b->body.skeleton, arm, at[2], at[1]);
+        b->hands[i] = zox_tst_loco_bone(world, b->body.skeleton, fore, at[3], at[2]);
         zox_add(arm, ArmBone);
         zox_add(fore, ArmBone);
         zox_add(b->hands[i], HandBone);
@@ -55,7 +59,7 @@ static void zox_tst_balance_spawn(ecs* world, zox_tst_balance_body* b, int kind,
     memset(b, 0, sizeof(*b));
     const zox_tst_loco_kind* k = &zox_tst_loco_kinds[kind];
     const float leg = k->upper + k->lower;
-    const float half = (leg + 0.5f) * 0.5f;
+    const float half = (leg + zox_tst_loco_or(k->head, 0.4f) + 0.1f) * 0.5f;
     zox_tst_loco_raised = half;
     zox_tst_loco_spawn(world, kind);
     b->body = zox_tst_loco[kind];

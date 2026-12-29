@@ -29,4 +29,8 @@ Least and most are the same for all kinds that could have young together, only f
 - `bash bsh/tool.sh view_character villager --crowd 24`: so many side by side, and each one's genes in words (`genome_text`)
 
 ## Tests
-`genome_seed`, `genome_born` (`src/genetics/tst`), and `npc_copies` for a copy's ([tests.md](../engine/tests.md))
+`genome_seed`, `genome_born` (`src/genetics/tst`), and `npc_copies` for a copy's ([tests.md](../engine/tests.md)).
+
+`genes_walk` (`src/parts/tst`) holds a game's ranges to what a body can do: every gene at its least and most, walked and shoved. It reads the list of the game it runs
+in, so a gene that comes to move a joint is in it with nothing added. A body that can't walk means the gene's range is too wide. A range is set as the program
+starts: one changed in an open program needs it started again (`bash bsh/reload.sh --restart`).

@@ -39,6 +39,7 @@ static const zox_tst_loco_part zox_tst_loco_course[] = {
 
 typedef struct {
     float slid, walked;     // metres the foot it stands on (its lowest) moved, the body went
+    float went;             // and its skeleton
     float drift;            // the most a planted foot moved in a frame, of its leg
     float off;              // the most a planted foot was off the ground, of its leg
     float turned;           // the fastest a leg's joint turned, degrees a second
@@ -51,7 +52,7 @@ typedef struct {
     int airborne, frames;   // walking frames no foot was down
 } zox_tst_loco_measure;
 
-static zox_tst_loco_measure zox_tst_loco_measures[zox_tst_loco_rates][zox_tst_loco_bodies];
+static zox_tst_loco_measure zox_tst_loco_measures[zox_tst_loco_rates][zox_tst_loco_most];
 static float zox_tst_loco_slides[zox_tst_loco_parts];     // the person's slide a part, at 60
 static float zox_tst_loco_offs[zox_tst_loco_parts];       // and the most a planted foot was off the ground, metres
 static const double zox_tst_loco_dts[zox_tst_loco_rates] = { 1.0 / 60, 1.0 / 30, 1.0 / 15, 1.0 / 12 };
@@ -122,6 +123,8 @@ static void zox_tst_loco_body_measure(ecs* world, int i, const zox_tst_loco_part
         m->airborne += !downs;
     }
     m->walked += float3_length(b->velocity) * dt;
+    m->went += float3_distance(at, b->at);
+    b->at = at;
     const float height = zox_getv(b->hips, Position3D).y;
     m->bobbed = fmaxf(m->bobbed, fabsf(height - b->hips_height) / dt);
     b->hips_height = height;
@@ -157,16 +160,18 @@ static void zox_tst_loco_move(ecs* world, int i, const zox_tst_loco_part* part, 
     zox_setv(b->skeleton, WalkState, walking ? speed >= 0.15f : speed >= 0.4f);
 }
 
-static byte zox_tst_loco_ready(ecs* world) {
-    const int kinds[zox_tst_loco_bodies] = { 0, 1, 2, 3, 4 };
+// the first count kinds through it at every rate
+void zox_tst_loco_course_run(ecs* world, int count) {
+    int kinds[zox_tst_loco_most];
+    zox_tst_loco_firsts(kinds, count);
     for (zox_tst_loco_rate = 0; zox_tst_loco_rate < zox_tst_loco_rates; zox_tst_loco_rate++) {
         const float dt = (float) zox_tst_loco_dts[zox_tst_loco_rate];
-        zox_tst_loco_begin(world, kinds, zox_tst_loco_bodies, dt);
+        zox_tst_loco_begin(world, kinds, count, dt);
         for (zox_tst_loco_at = 0; zox_tst_loco_at < zox_tst_loco_parts; zox_tst_loco_at++) {
             const zox_tst_loco_part* part = &zox_tst_loco_course[zox_tst_loco_at];
             const int frames = (int) (part->seconds / dt + 0.5f);
             for (int f = 0; f <= frames; f++) {
-                for (int i = 0; i < zox_tst_loco_bodies; i++) {
+                for (int i = 0; i < count; i++) {
                     // its first frame's what the settling left: noted, then its measures begun
                     zox_tst_loco_body_measure(world, i, part, f == frames, dt);
                     if (!zox_tst_loco_at && f < 2) {
@@ -177,19 +182,17 @@ static byte zox_tst_loco_ready(ecs* world) {
                 zox_tst_loco_run(world, dt);
             }
         }
-        zox_tst_loco_end(world, kinds, zox_tst_loco_bodies);
+        zox_tst_loco_end(world, kinds, count);
     }
-    return 1;
 }
 
-static void zox_tst_loco_check(ecs* world) {
-    (void) world;
+void zox_tst_loco_course_check(const char* test, int count) {
     for (int i = 0; i < zox_tst_loco_parts; i++) {
-        zox_log("[tst] locomotion: person, [%s] its feet slid [%.1f]cm, planted off the ground [%.1f]cm", zox_tst_loco_course[i].name,
+        zox_log("[tst] %s: %s, [%s] its feet slid [%.1f]cm, planted off the ground [%.1f]cm", test, zox_tst_loco_kinds[0].name, zox_tst_loco_course[i].name,
             zox_tst_loco_slides[i] * 100, zox_tst_loco_offs[i] * 100);
     }
     for (int r = 0; r < zox_tst_loco_rates; r++) {
-        for (int i = 0; i < zox_tst_loco_bodies; i++) {
+        for (int i = 0; i < count; i++) {
             const zox_tst_loco_measure* m = &zox_tst_loco_measures[r][i];
             const char* name = zox_tst_loco_kinds[i].name;
             const int fps = (int) (1 / zox_tst_loco_dts[r] + 0.5);
@@ -197,11 +200,12 @@ static void zox_tst_loco_check(ecs* world) {
             //  behind is pulled up a frame, its hips as low as they go (feet_drop_most)
             const byte slow = fps < 20;
             const float drift = slow ? 0.15f : 0.03f, off = slow ? 0.12f : 0.05f;
-            zox_log("[tst] [metric] locomotion: %s at %i fps, slid [%.1f]%% of its way, a planted foot moved [%.2f]%% of its leg a frame, off the ground [%.2f]%%, joints [%.0f] degrees a second, hips [%.2f] metres a second up or down",
-                name, fps, 100 * m->slid / m->walked, m->drift * 100, m->off * 100, m->turned, m->bobbed);
-            zox_log("[tst] [metric] locomotion:    lean ahead [%.1f] back [%.1f], standing: feet [%.1f]%% off their place, turned [%.1f], lean [%.2f]; [%i] steps, [%i] by the same foot, [%i] of [%i] frames no foot down",
-                m->lean_ahead, m->lean_back, m->under * 100, m->facing, m->up, m->steps, m->again, m->airborne, m->frames);
+            zox_log("[tst] [metric] %s: %s at %i fps, slid [%.1f]%% of its way, a planted foot moved [%.2f]%% of its leg a frame, off the ground [%.2f]%%, joints [%.0f] degrees a second, hips [%.2f] metres a second up or down",
+                test, name, fps, 100 * m->slid / m->walked, m->drift * 100, m->off * 100, m->turned, m->bobbed);
+            zox_log("[tst] [metric] %s:    lean ahead [%.1f] back [%.1f], standing: feet [%.1f]%% off their place, turned [%.1f], lean [%.2f]; [%i] steps, [%i] by the same foot, [%i] of [%i] frames no foot down",
+                test, m->lean_ahead, m->lean_back, m->under * 100, m->facing, m->up, m->steps, m->again, m->airborne, m->frames);
             zox_tst_check(m->slid / m->walked < 0.03f, "%s at %i fps, its feet slid [%.1f]%% of its way", name, fps, 100 * m->slid / m->walked);
+            zox_tst_check(m->went > 0.98f * m->walked, "%s at %i fps, it went [%.1f] of [%.1f] metres", name, fps, m->went, m->walked);
             zox_tst_check(m->drift < drift, "%s at %i fps, a planted foot moved [%.2f]%% of its leg", name, fps, m->drift * 100);
             zox_tst_check(m->off < off, "%s at %i fps, a planted foot was [%.2f]%% of its leg off the ground", name, fps, m->off * 100);
             zox_tst_check(m->steps > 20 && (zox_tst_loco_kinds[i].legs > 2 || m->again <= m->steps / 10),
@@ -215,6 +219,16 @@ static void zox_tst_loco_check(ecs* world) {
             zox_tst_check(m->facing < 15, "%s at %i fps, standing a foot is turned [%.1f] from its body", name, fps, m->facing);
         }
     }
+}
+
+static byte zox_tst_loco_ready(ecs* world) {
+    zox_tst_loco_course_run(world, zox_tst_loco_bodies);
+    return 1;
+}
+
+static void zox_tst_loco_check(ecs* world) {
+    (void) world;
+    zox_tst_loco_course_check("locomotion", zox_tst_loco_bodies);
 }
 
 void zox_tsts_locomotion(ecs* world) {

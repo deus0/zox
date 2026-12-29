@@ -17,7 +17,7 @@ typedef struct {
     int rolled;     // frames a foot down had an end up
     int down;       // frames a foot was down
 } zox_tst_lj_result;
-static zox_tst_lj_result zox_tst_lj[zox_tst_lj_ankles][zox_tst_loco_bodies];
+static zox_tst_lj_result zox_tst_lj[zox_tst_lj_ankles][zox_tst_loco_most];
 
 static void zox_tst_lj_joint(ecs* world, entity bone, float2 limits, float cone) {
     zox_add(bone, JointHinge);
@@ -55,12 +55,14 @@ static void zox_tst_lj_measure(ecs* world, int kind, zox_tst_lj_result* r) {
     }
 }
 
-static byte zox_tst_lj_ready(ecs* world) {
-    const int kinds[zox_tst_loco_bodies] = { 0, 1, 2, 3, 4 };
+// the first count kinds
+void zox_tst_lj_run(ecs* world, int count) {
+    int kinds[zox_tst_loco_most];
+    zox_tst_loco_firsts(kinds, count);
     const zox_tst_loco_part ahead = { .velocity = { 0, 0, 2 } }, aside = { .velocity = { 1, 0, 0 } };
     for (int a = 0; a < zox_tst_lj_ankles; a++) {
-        zox_tst_loco_begin(world, kinds, zox_tst_loco_bodies, zox_tst_lj_dt);
-        for (int i = 0; i < zox_tst_loco_bodies; i++) {
+        zox_tst_loco_begin(world, kinds, count, zox_tst_lj_dt);
+        for (int i = 0; i < count; i++) {
             const float leg = zox_tst_loco_kinds[i].upper + zox_tst_loco_kinds[i].lower;
             for (int k = 0; k < zox_tst_loco_kinds[i].legs; k++) {
                 const ik_leg* l = &zox_tst_loco[i].legs[k];
@@ -72,32 +74,44 @@ static byte zox_tst_lj_ready(ecs* world) {
             zox_tst_lj[a][i] = (zox_tst_lj_result) { 0 };
         }
         for (int f = 0; f < zox_tst_lj_frames; f++) {
-            for (int i = 0; i < zox_tst_loco_bodies; i++) {
+            for (int i = 0; i < count; i++) {
                 zox_tst_loco_move(world, i, f < zox_tst_lj_frames / 2 ? &ahead : &aside, zox_tst_lj_dt);
             }
             zox_tst_loco_run(world, zox_tst_lj_dt);
-            for (int i = 0; i < zox_tst_loco_bodies; i++) {
+            for (int i = 0; i < count; i++) {
                 zox_tst_lj_measure(world, i, &zox_tst_lj[a][i]);
             }
         }
-        zox_tst_loco_end(world, kinds, zox_tst_loco_bodies);
+        zox_tst_loco_end(world, kinds, count);
     }
+}
+
+void zox_tst_lj_judge(const char* test, int count) {
+    for (int a = 0; a < zox_tst_lj_ankles; a++) {
+        for (int i = 0; i < count; i++) {
+            const zox_tst_lj_result* r = &zox_tst_lj[a][i];
+            const char* name = zox_tst_loco_kinds[i].name;
+            zox_log("[tst] [metric] %s: %s, ankles to [%.1f]: past a limit [%.3f], a sole under the ground [%.1f]%% of its leg, off it [%.1f]%%, rolled [%i] of [%i] frames",
+                test, name, zox_tst_lj_ankle[a], r->past, r->under * 100, r->over * 100, r->rolled, r->down);
+            zox_tst_check(r->past < 0.01f, "%s, ankles to [%.1f], a joint was [%.3f] past its limits", name, zox_tst_lj_ankle[a], r->past);
+            zox_tst_check(r->down > 0 && r->under < 0.03f && r->over < 0.03f, "%s, ankles to [%.1f], of [%i] frames down a sole was [%.3f] of its leg under the ground, [%.3f] off it",
+                name, zox_tst_lj_ankle[a], r->down, r->under, r->over);
+        }
+    }
+}
+
+static byte zox_tst_lj_ready(ecs* world) {
+    zox_tst_lj_run(world, zox_tst_loco_bodies);
     return 1;
 }
 
 static void zox_tst_lj_check(ecs* world) {
     (void) world;
+    zox_tst_lj_judge("leg_joints", zox_tst_loco_bodies);
     for (int a = 0; a < zox_tst_lj_ankles; a++) {
         int rolled = 0;
         for (int i = 0; i < zox_tst_loco_bodies; i++) {
-            const zox_tst_lj_result* r = &zox_tst_lj[a][i];
-            const char* name = zox_tst_loco_kinds[i].name;
-            zox_log("[tst] [metric] leg_joints: %s, ankles to [%.1f]: past a limit [%.3f], a sole under the ground [%.1f]%% of its leg, off it [%.1f]%%, rolled [%i] of [%i] frames",
-                name, zox_tst_lj_ankle[a], r->past, r->under * 100, r->over * 100, r->rolled, r->down);
-            zox_tst_check(r->past < 0.01f, "%s, ankles to [%.1f], a joint was [%.3f] past its limits", name, zox_tst_lj_ankle[a], r->past);
-            zox_tst_check(r->down > 0 && r->under < 0.03f && r->over < 0.03f, "%s, ankles to [%.1f], of [%i] frames down a sole was [%.3f] of its leg under the ground, [%.3f] off it",
-                name, zox_tst_lj_ankle[a], r->down, r->under, r->over);
-            rolled += r->rolled;
+            rolled += zox_tst_lj[a][i].rolled;
         }
         zox_tst_check(rolled > 0, "ankles to [%.1f], no foot rolled: the test tells nothing", zox_tst_lj_ankle[a]);
     }

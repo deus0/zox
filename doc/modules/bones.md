@@ -103,7 +103,7 @@ bone bodies) and XR's; one further off has the walk's swing alone.
   `locomotion_shoved` (manual): shoved, thrown up, limp and up again, near to far and back, a foot on a step.
   `perf_locomotion`: what each system of it costs a body. `feet_planted` (manual): one standing, leant and shifted.
 - They share walk_body.c: only the systems that walk a body, run in order at a fixed step, thousands of frames in a second
-  (a whole engine's frame is 13ms). Checked by breaking the walk nine ways (2026-12-25): `locomotion` alone caught feet
+  (a whole engine's frame is 13ms). Another test can put its own bodies through them (`zox_tst_loco_kinds_set`: `genes_walk`, grown from genes). Checked by breaking the walk nine ways (2026-12-25): `locomotion` alone caught feet
   sliding, hips held up and no lean, `feet_planted` both feet stepping at once, `locomotion_shoved` feet held in the air
   or limp. Change one of them, break it again.
 - A walking person of bare bones costs about 1.1 microseconds a frame for its timing and swing, 1.0 for its planted feet and

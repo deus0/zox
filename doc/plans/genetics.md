@@ -143,8 +143,9 @@ Each lands alone.
    each way, and it isn't seen. Measured with 100, 300 and 1000 people about: average and slowest frame, memory
 5. **Kept.** Arrays of bytes saved and shared, a pal's and a player's genome with them
 6. **After clothes that fit:** legs, body length, shoulders, head size, exact muscle and fat
+   Each goes through `genes_walk` as soon as it moves a joint: walked and shoved at its least and most (height from 1.4 to 2 m and arms from 0.8 to 1.2 pass)
 
-Families, then wolves, start after 5.
+Clothes that fit and feet as physics come before steps 3 to 6 (2026-12-30). Families, then wolves, start after 5.
 
 ## To choose
 

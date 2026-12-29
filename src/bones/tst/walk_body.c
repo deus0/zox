@@ -7,10 +7,17 @@
 #define zox_tst_loco_bodies 5
 #define zox_tst_loco_no_legs 5     // a kind not in the course (locomotion_shoved.c)
 #define zox_tst_loco_legs 4
+#define zox_tst_loco_most 64        // kinds at once
 #define zox_tst_loco_settle 40      // frames
 
-typedef struct { const char* name; float upper; float lower; byte legs; byte crouch; } zox_tst_loco_kind;
-static const zox_tst_loco_kind zox_tst_loco_kinds[zox_tst_loco_bodies + 1] = {
+typedef struct {
+    const char* name;
+    float upper, lower;
+    byte legs, crouch;
+    float across, hips, chest, head;    // its legs out from its middle, the rest up from their tops (0 a person's)
+    float3 arm[4];                      // from there too: its +x shoulder, upper arm, elbow and hand (0 a person's)
+} zox_tst_loco_kind;
+static const zox_tst_loco_kind zox_tst_loco_plain[zox_tst_loco_bodies + 1] = {
     { "person", 0.21f, 0.20f, 2, 0 },
     { "short", 0.11f, 0.11f, 2, 0 },
     { "long", 0.36f, 0.30f, 2, 0 },
@@ -18,6 +25,23 @@ static const zox_tst_loco_kind zox_tst_loco_kinds[zox_tst_loco_bodies + 1] = {
     { "four legs", 0.16f, 0.16f, 4, 0 },
     { "no legs", 0.21f, 0.20f, 0, 0 },
 };
+static const zox_tst_loco_kind* zox_tst_loco_kinds = zox_tst_loco_plain;
+
+// a test's own kinds in their place, NULL these again (parts/tst/genes_walk.c)
+void zox_tst_loco_kinds_set(const zox_tst_loco_kind* kinds) {
+    zox_tst_loco_kinds = kinds ? kinds : zox_tst_loco_plain;
+}
+
+// the first count of them
+static void zox_tst_loco_firsts(int* kinds, int count) {
+    for (int i = 0; i < count; i++) {
+        kinds[i] = i;
+    }
+}
+
+static inline float zox_tst_loco_or(float value, float plain) {
+    return value ? value : plain;
+}
 
 typedef struct {
     entity owner, skeleton, chest, hips;
@@ -26,13 +50,14 @@ typedef struct {
     float4 thigh[zox_tst_loco_legs];
     float4 calf[zox_tst_loco_legs];
     byte stepped[zox_tst_loco_legs];
+    float3 at;                          // last frame's
     float3 velocity;
     float yaw;
     float hips_height;
     int last_foot, lowest;
 } zox_tst_loco_body;
 
-static zox_tst_loco_body zox_tst_loco[zox_tst_loco_bodies + 1];
+static zox_tst_loco_body zox_tst_loco[zox_tst_loco_most];
 static float zox_tst_loco_raised = 0;       // metres its owner's over its ankles (its box's middle: balance_body.c)
 
 static entity zox_tst_loco_bone(ecs* world, entity skeleton, entity parent, float3 at, float3 parent_at) {
@@ -57,7 +82,9 @@ static void zox_tst_loco_spawn(ecs* world, int i) {
     zox_add(b->owner, SkeletonOwner);
     const entity skeleton = b->skeleton = spawn_skeleton(world, b->owner);
     const float leg = kind->upper + kind->lower;
-    const float3 chest = { 0, leg + 0.2f, 0 }, hips = { 0, leg + 0.06f, 0 }, head = { 0, leg + 0.4f, 0 };
+    const float3 chest = { 0, leg + zox_tst_loco_or(kind->chest, 0.2f), 0 }, hips = { 0, leg + zox_tst_loco_or(kind->hips, 0.06f), 0 },
+        head = { 0, leg + zox_tst_loco_or(kind->head, 0.4f), 0 };
+    const float across = zox_tst_loco_or(kind->across, 0.09f);
     b->chest = zox_tst_loco_bone(world, skeleton, skeleton, chest, float3_zero);
     b->hips = zox_tst_loco_bone(world, skeleton, b->chest, hips, chest);
     zox_add(b->hips, HipsBone);
@@ -65,7 +92,7 @@ static void zox_tst_loco_spawn(ecs* world, int i) {
     zox_add(head_bone, HeadBone);
     zox_set_link(world, skeleton, HeadBoneLink, head_bone);
     for (int k = 0; k < kind->legs; k++) {
-        const float x = k & 1 ? 0.09f : -0.09f;
+        const float x = k & 1 ? across : -across;
         const float z = kind->legs > 2 ? (k < 2 ? 0.2f : -0.2f) : 0;
         const float3 thigh = { x, leg, z }, calf = { x, kind->lower, z }, foot = { x, 0, z };
         ik_leg* l = &b->legs[k];

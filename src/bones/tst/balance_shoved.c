@@ -34,7 +34,7 @@ typedef struct {
     float off;          // its feet from their places after, of its leg, the most
     float astray;       // the most it went over off the push's way, from any side (0 along it, 1 across, 2 against)
 } zox_tst_balance_shoved_measure;
-static zox_tst_balance_shoved_measure zox_tst_balance_shoved[zox_tst_balance_shoved_parts][zox_tst_balance_shoved_bodies];
+static zox_tst_balance_shoved_measure zox_tst_balance_shoved[zox_tst_balance_shoved_parts][zox_tst_loco_most];
 
 // a hit and a hard shove from every side, the rest from every other
 static int zox_tst_balance_shoved_step(int part) {
@@ -60,16 +60,17 @@ static void zox_tst_balance_shoved_after(ecs* world, zox_tst_balance_shoved_meas
     }
 }
 
-static void zox_tst_balance_shoved_run(ecs* world, int part, int side) {
-    const int kinds[zox_tst_balance_shoved_bodies] = { 0, 1, 2, 3, 4, zox_tst_loco_no_legs };
+static void zox_tst_balance_shoved_run(ecs* world, int count, int part, int side) {
+    int kinds[zox_tst_loco_most];
+    zox_tst_loco_firsts(kinds, count);
     const float dt = part == zox_tst_balance_shoved_hit_30 ? 1.0f / 30 : (part == zox_tst_balance_shoved_hit_15 ? 1.0f / 15 : 1.0f / 60);
     const float3 way = zox_tst_balance_shoved_way(side);
-    byte stepping[zox_tst_balance_shoved_bodies][zox_tst_loco_legs] = { { 0 } }, fell[zox_tst_balance_shoved_bodies] = { 0 }, stumbled[zox_tst_balance_shoved_bodies] = { 0 };
-    float last[zox_tst_balance_shoved_bodies] = { 0 };
-    zox_tst_balance_begin(world, kinds, zox_tst_balance_shoved_bodies, dt);
+    byte stepping[zox_tst_loco_most][zox_tst_loco_legs] = { { 0 } }, fell[zox_tst_loco_most] = { 0 }, stumbled[zox_tst_loco_most] = { 0 };
+    float last[zox_tst_loco_most] = { 0 };
+    zox_tst_balance_begin(world, kinds, count, dt);
     float calm = 0;
     for (int f = 0; f * dt * 60 < zox_tst_balance_shoved_frames && calm < zox_tst_balance_shoved_calm; f++) {
-        for (int i = 0; i < zox_tst_balance_shoved_bodies; i++) {
+        for (int i = 0; i < count; i++) {
             const zox_tst_balance_body* b = &zox_tst_balance[i];
             const byte again = part == zox_tst_balance_shoved_two_hits && f == 20;
             if (part == zox_tst_balance_shoved_a_push && f * dt < zox_tst_balance_shoved_push_time) {
@@ -79,9 +80,9 @@ static void zox_tst_balance_shoved_run(ecs* world, int part, int side) {
                 zox_tst_balance_kick(world, b, float3_scale(way, part == zox_tst_balance_shoved_a_hard ? zox_tst_balance_shoved_hard : (part == zox_tst_balance_shoved_two_hits ? 2.5f : zox_tst_balance_shoved_hit)), dt);
             }
         }
-        zox_tst_balance_run(world, zox_tst_balance_shoved_bodies, dt);
-        calm = zox_tst_balance_calm(world, zox_tst_balance_shoved_bodies) ? calm + dt : 0;
-        for (int i = 0; i < zox_tst_balance_shoved_bodies; i++) {
+        zox_tst_balance_run(world, count, dt);
+        calm = zox_tst_balance_calm(world, count) ? calm + dt : 0;
+        for (int i = 0; i < count; i++) {
             const zox_tst_balance_body* b = &zox_tst_balance[i];
             const body_balance* now = zox_tst_balance_of(world, b);
             zox_tst_balance_shoved_measure* m = &zox_tst_balance_shoved[part][i];
@@ -105,7 +106,7 @@ static void zox_tst_balance_shoved_run(ecs* world, int part, int side) {
             }
         }
     }
-    for (int i = 0; i < zox_tst_balance_shoved_bodies; i++) {
+    for (int i = 0; i < count; i++) {
         zox_tst_balance_shoved_measure* m = &zox_tst_balance_shoved[part][i];
         m->stumbled += stumbled[i];
         m->fell += fell[i];
@@ -113,28 +114,28 @@ static void zox_tst_balance_shoved_run(ecs* world, int part, int side) {
         m->longest = fmaxf(m->longest, last[i]);
         zox_tst_balance_shoved_after(world, m, &zox_tst_balance[i]);
     }
-    zox_tst_balance_end(world, zox_tst_balance_shoved_bodies);
+    zox_tst_balance_end(world, count);
 }
 
-static byte zox_tst_balance_shoved_ready(ecs* world) {
+// the first count kinds, from every side
+void zox_tst_balance_shoved_all(ecs* world, int count) {
+    memset(zox_tst_balance_shoved, 0, sizeof(zox_tst_balance_shoved));
     for (int part = 0; part < zox_tst_balance_shoved_parts; part++) {
         for (int side = 0; side < zox_tst_balance_shoved_sides; side += zox_tst_balance_shoved_step(part)) {
-            zox_tst_balance_shoved_run(world, part, side);
+            zox_tst_balance_shoved_run(world, count, part, side);
         }
     }
-    return 1;
 }
 
-static void zox_tst_balance_shoved_check(ecs* world) {
-    (void) world;
+void zox_tst_balance_shoved_judge(const char* test, int count) {
     for (int part = 0; part < zox_tst_balance_shoved_parts; part++) {
         const char* what = zox_tst_balance_shoved_names[part];
         const int sides = zox_tst_balance_shoved_sides / zox_tst_balance_shoved_step(part);
-        for (int i = 0; i < zox_tst_balance_shoved_bodies; i++) {
+        for (int i = 0; i < count; i++) {
             const zox_tst_loco_kind* kind = &zox_tst_loco_kinds[i];
             const zox_tst_balance_shoved_measure* m = &zox_tst_balance_shoved[part][i];
-            zox_log("[tst] [metric] balance_shoved: %s, %s: of [%i] sides [%i] stumbled, [%i] fell, [%i] got up, [%i] steady after, [%.2f] seconds at most, [%.1f] steps each, tipped [%.2f] of its leg, its head [%.1f] degrees off level, its trunk and arms [%.1f] radians a second, its legs [%.0f], planted feet slid [%.1f]mm, after [%.1f]%% of its leg off their places",
-                kind->name, what, sides, m->stumbled, m->fell, m->got_up, m->steady, m->longest, (float) m->steps / sides, m->tip, m->level, m->turned, m->legs, m->slid * 1000, m->off * 100);
+            zox_log("[tst] [metric] %s: %s, %s: of [%i] sides [%i] stumbled, [%i] fell, [%i] got up, [%i] steady after, [%.2f] seconds at most, [%.1f] steps each, tipped [%.2f] of its leg, its head [%.1f] degrees off level, its trunk and arms [%.1f] radians a second, its legs [%.0f], planted feet slid [%.1f]mm, after [%.1f]%% of its leg off their places",
+                test, kind->name, what, sides, m->stumbled, m->fell, m->got_up, m->steady, m->longest, (float) m->steps / sides, m->tip, m->level, m->turned, m->legs, m->slid * 1000, m->off * 100);
             zox_tst_check(m->stumbled == sides, "%s, %s: only [%i] of [%i] sides were felt", kind->name, what, m->stumbled, sides);
             zox_tst_check(m->steady == sides, "%s, %s: steady and upright after [%i] of [%i] sides", kind->name, what, m->steady, sides);
             zox_tst_check(m->got_up == m->fell, "%s, %s: fell [%i] times, got up [%i]", kind->name, what, m->fell, m->got_up);
@@ -151,6 +152,16 @@ static void zox_tst_balance_shoved_check(ecs* world) {
             }
         }
     }
+}
+
+static byte zox_tst_balance_shoved_ready(ecs* world) {
+    zox_tst_balance_shoved_all(world, zox_tst_balance_shoved_bodies);
+    return 1;
+}
+
+static void zox_tst_balance_shoved_check(ecs* world) {
+    (void) world;
+    zox_tst_balance_shoved_judge("balance_shoved", zox_tst_balance_shoved_bodies);
 }
 
 void zox_tsts_balance_shoved(void) {

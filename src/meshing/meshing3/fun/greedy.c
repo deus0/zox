@@ -100,8 +100,8 @@ void mesh_greedy(MeshIndicies* indicies, MeshVertices* vertices, MeshColors* col
         span = int_max(span, int_max(int_max(g.u, g.v), g.plane) + 1);
         list[listed++] = g;
     }
-    // deeper than the gpu merges (zox_greedy_depth_max): as it is
-    if (span > octree_size(zox_greedy_depth_max) + 1) {
+    // deeper than the gpu merges (zox_greedy_depth_max), or none a voxel's size (a body whose voxels changed size since: genes_walk): as it is
+    if (!listed || span > octree_size(zox_greedy_depth_max) + 1) {
         zox_free(list);
         zox_free(kept);
         return;
@@ -116,7 +116,7 @@ void mesh_greedy(MeshIndicies* indicies, MeshVertices* vertices, MeshColors* col
     for (int i = 0; i < buckets; i++) {
         starts[i + 1] += starts[i];
     }
-    greedy_face* sorted = zox_malloc(sizeof(greedy_face) * (listed ? listed : 1));
+    greedy_face* sorted = zox_malloc(sizeof(greedy_face) * listed);
     for (int i = 0; i < listed; i++) {
         sorted[starts[list[i].d * span + list[i].plane]++] = list[i];
     }
