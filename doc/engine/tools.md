@@ -140,6 +140,26 @@ all as many blocks tall, so two pictures compare. `--layout` places each kind's 
 panels in the pictures and clips, `4x1`, `2x2` or `1x4`; without it a clip has what fits its size best. The game draws it by `--view-character`
 ([view_character.c](../../src/npcs/dbg/view_character.c)), every frame a thirtieth of a second however slow the computer.
 
+## view_structure: a building from every side, and a day over it
+
+```bash
+bash bsh/tool.sh view_structure elder,house                # a row each: front, side, back, above, inside
+bash bsh/tool.sh view_structure elder --time night         # noon, night, dusk, dawn or an hour
+bash bsh/tool.sh view_structure elder --day 12             # a whole day over it in 12 seconds, a gif and an mp4
+bash bsh/tool.sh view_structure elder --turn --panel front # the camera once round it
+bash bsh/tool.sh view_structure elder --town               # where it stands in a generated town
+```
+
+A town's kinds of building (`home_types`' names, or `portal`), in `out/view_structure/` or `--out <folder>`: `<kinds>_<time>.png`, or
+`<kinds>_day` and `<kinds>_turn` clips. The views come from the building's own size, door and storeys, so a new kind needs
+nothing here: four from outside, then in each storey one by the door looking in and one from the far corner looking back. A clip shows
+the front and the inside, `--panel <views>` picks others.
+- Alone on flat ground it's a town of its own with no walls, nobody about; `--people` has who lives there, and what's wild
+- `--gpu` draws on the gpu. In software a day takes many times as long
+- `--seed` the realm's, `--size <WxH>` a panel's in a picture, the whole of a clip
+- The game draws it by `--view-structure` ([view_structure.c](../../src/towns/dbg/view_structure.c)). What it shares with view_character is in
+  [view.c](../../src/cameras/dbg/view.c) and [pictures.sh](../../bsh/devops/pictures.sh)
+
 ## play: the game played from a shell
 
 `bash bsh/tool.sh play start`, then `bash bsh/tool.sh play <shot> "click 230 230" "key f1" ..`: the game offscreen,

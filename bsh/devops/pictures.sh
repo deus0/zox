@@ -4,6 +4,9 @@
 #   pictures_begin <folder> "$@"        its options: [<seed>] [--seed <n>] [--out <folder>] [--nobuild]
 #   pictures_run <tag> <game args>      the game's log lines by [tag] and its errors; its bmps are written to ${shots}
 #   pictures_draw <tag> <game args>     only that, for a tool making its own of them
+#   pictures_clips_check                which clips to make: gif=1, mp4=1, both if neither, no mp4 without ffmpeg; ${size} even
+#   pictures_clips <name>               its frame_<n>.bmp to <name>.gif (every other, half the size) and .mp4
+#   - pictures_gpu=1 before them: drawn on the gpu, not by software
 #   - <folder>/<seed>_<picture>.png, seed 1; the seed is its world's too. Left as bmps without imagemagick
 #   - on windows its window's hidden (--background), there's no driver without a display
 #   - pictures_game=<game> before them: not the default (bsh/shared/game.sh)
@@ -44,10 +47,11 @@ pictures_draw() {
     mkdir -p "${out}"
     if ! is_windows_host; then
         lavapipe=$(ls /usr/share/vulkan/icd.d/lvp_icd*.json 2>/dev/null | head -1)     # software drawing, no display needed
-        screen=(SDL_VIDEODRIVER=offscreen VK_DRIVER_FILES="${lavapipe}" VK_ICD_FILENAMES="${lavapipe}")
+        screen=(SDL_VIDEODRIVER=offscreen)
+        [[ "${pictures_gpu:-0}" == "1" ]] || screen+=(VK_DRIVER_FILES="${lavapipe}" VK_ICD_FILENAMES="${lavapipe}")
     fi
-    (cd "$(dirname "${bin}")" && env "${screen[@]}" zox_tst_seed="${seed}" nice -n 10 timeout 300 stdbuf -oL "./$(basename "${bin}")" \
-        --background --nosaves --window 1280x720 "$@" 2>&1 | grep -E "\[${tag}\]|ERROR")
+    (cd "$(dirname "${bin}")" && env "${screen[@]}" zox_tst_seed="${seed}" nice -n 10 timeout "${pictures_seconds:-300}" stdbuf -oL "./$(basename "${bin}")" \
+        --background --nosaves --window 1280x720 "$@" 2>&1 | grep --line-buffered -E "\[${tag}\]|ERROR")
 }
 
 pictures_run() {
@@ -64,4 +68,24 @@ pictures_run() {
     done
     rmdir "${shots}"
     ls "${out}/${seed}"_*
+}
+
+pictures_clips_check() {
+    [[ "${size}" =~ ^[0-9]*[02468]x[0-9]*[02468]$ ]] || { echo "!! --size takes WxH, both even"; exit 1; }
+    [[ ${gif} == 0 && ${mp4} == 0 ]] && gif=1 && mp4=1
+    if [[ ${mp4} == 1 ]] && ! command -v ffmpeg > /dev/null; then
+        echo "> no ffmpeg, so no mp4"
+        mp4=0
+    fi
+}
+
+pictures_clips() {
+    local name="$1"
+    if [[ ${gif} == 1 ]]; then
+        magick -delay 7 -loop 0 "${shots}"/frame_*[02468].bmp -resize 50% -layers optimize "${name}.gif"
+    fi
+    if [[ ${mp4} == 1 ]]; then
+        ffmpeg -v error -y -framerate 30 -i "${shots}/frame_%04d.bmp" -c:v libx264 -crf 16 -preset slow -pix_fmt yuv420p \
+            -movflags +faststart "${name}.mp4" < /dev/null
+    fi
 }

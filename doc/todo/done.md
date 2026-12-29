@@ -8,6 +8,12 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-29 [stats] a dead body with a skeleton keeps its size and falls, it shrank away within a second before; slimes still shrink
 - 2026-12-29 [nodes] a graph is a file written by hand, a line a node (io/nodes.md): one reader for both forms, what can be written a table on each kind's
   tag, the nodegraph tool's list too. Files of res/graphs/blocks are blocks of each realm, the clay pot and the weapon rack moved with the same voxels, a stool new
+- 2026-12-29 [tools] `bash bsh/tool.sh view_structure <kinds>` shows a town's buildings from all round and inside, at any hour, a day over
+  them or the camera round them, alone or in a town
+- 2026-12-29 [cameras] a narrow view culled all it looked at: a frustum's planes are worked out from its far edges now (tst camera_frustum)
+- 2026-12-29 [parts] a round belly is fullest over the belt and goes on into the hips; a monocle lies on the eye and its chain on the cheek
+- 2026-12-29 [chunks] an arm beside loose shorts kept its bones and lost its skin at the wrist (tst combine_beside)
+- 2026-12-29 [models] a garment's tiers share one shape, 6 models in place of 16
 - 2026-12-29 [parts] what was left of the equipment module is part of parts, one module with its observers in eve/
 - 2026-12-29 [particles] emitters and streams spawn all their particles as one batch, 10000 a frame in 3.6 ms in place of 12, with a sample and the pattern in the spawning doc
 - 2026-12-29 [tests] the game zoxel keeps no tests: 100 gone, 13765 lines, the rules no engine test asks yet listed in refactors.md

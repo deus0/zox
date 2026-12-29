@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# A town's kinds of building from all round and inside, by day and night (the game's --view-structure, src/towns/dbg/view_structure.c)
+#   bash bsh/tool.sh view_structure <kinds> [--town] [--time <noon|night|dusk|dawn|hour>] [--day [<seconds>]] [--turn] [--gif] [--mp4]
+#     [--panel <views>] [--size <WxH>] [--people] [--gpu] [--seed <n>] [--out <folder>] [--nobuild]
+#   - kinds: hut, cottage, cabin, house, tower, elder, portal; several: "elder,house"
+#   - <folder>/<kinds>_<time>.png: front, side, back, above, then from by the door and the far corner of each storey, a row a
+#     kind (out/view_structure, seed 1), noon unless said. --size is a panel's there, 540x450
+#   - --day: <kinds>_day.gif and .mp4 in its place, a whole day over it from --time (dawn), 12 seconds unless said, its
+#     cameras still; --turn: <kinds>_turn, once round it. Their --size 1280x720, the gif's half that
+#   - --panel: those views alone, a list of front, side, back, above, door, corner, and for a second storey door2, corner2; a
+#     clip's are front,door
+#   - --people: who lives there too, and what's wild round it
+#   - alone on flat ground unless --town: the closest of its kind to the middle of the realm's first region, in its town
+#   - --gpu: drawn on the gpu, not by software: a day in a minute, not many
+set -uo pipefail
+cd "$(dirname "$0")/../.."
+source bsh/devops/pictures.sh
+[[ $# -gt 0 && "$1" != --* ]] || { echo "!! which kinds? bash bsh/tool.sh view_structure elder,house"; exit 1; }
+command -v magick > /dev/null || { echo "!! needs imagemagick"; exit 1; }
+kinds="$1"
+shift
+gif=0
+mp4=0
+time=
+size=
+clip=
+panels=
+views=(--flatlands)
+people=(--nonpcs)
+rest=()
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --gif) gif=1; shift ;;
+        --mp4) mp4=1; shift ;;
+        --gpu) pictures_gpu=1; shift ;;
+        --people) people=(); shift ;;
+        --town) views=(--view-structure-town); shift ;;
+        --time) time="${2:-}"; shift 2 || exit 1 ;;
+        --size) size="${2:-}"; shift 2 || exit 1 ;;
+        --panel) panels="${2:-}"; shift 2 || exit 1 ;;
+        --turn) clip=turn; shift ;;
+        --day) clip=day; seconds=12; shift
+            [[ "${1:-}" =~ ^[0-9]+$ ]] && seconds="$1" && shift ;;
+        *) rest+=("$1"); shift ;;
+    esac
+done
+[[ -n "${time}" ]] || time=$([[ "${clip}" == day ]] && echo dawn || echo noon)
+case "${time}" in
+    noon) hour=12 ;;
+    night) hour=0 ;;
+    dusk) hour=17.6 ;;
+    dawn) hour=6 ;;
+    *) hour="${time}" ;;
+esac
+[[ "${hour}" =~ ^[0-9]+(\.[0-9]+)?$ ]] || { echo "!! --time takes noon, night, dusk, dawn or an hour"; exit 1; }
+[[ -z "${panels}" ]] || views+=(--view-structure-panel "${panels}")
+if [[ -n "${clip}" ]]; then
+    size="${size:-1280x720}"
+    [[ "${clip}" == day ]] && views+=(--view-structure-day "${seconds}") || views+=(--view-structure-turn)
+else
+    size="${size:-540x450}"
+fi
+pictures_clips_check
+pictures_seconds=1800
+pictures_begin out/view_structure "${rest[@]}"
+pictures_draw view_structure --view-structure "${kinds}" --view-structure-out "${shots}" --view-structure-seed "${seed}" \
+    --view-structure-time "${hour}" "${views[@]}" --window "${size}" --tiny --near 4 --nofades --nohud "${people[@]}"
+name="${out}/${kinds//,/_}_${clip:-${time}}"
+if [[ -z "${clip}" ]]; then
+    [[ -s "${shots}/0_0.bmp" ]] || { echo "!! no pictures, what there is: ${shots}"; exit 1; }
+    rows=()
+    for ((i = 0; i < 6; i++)); do
+        [[ -s "${shots}/${i}_0.bmp" ]] && rows+=("(" "${shots}/${i}"_*.bmp +append ")")
+    done
+    magick -background black "${rows[@]}" -append "${name}.png"
+else
+    [[ -s "${shots}/frame_0009.bmp" ]] || { echo "!! no frames, what there is: ${shots}"; exit 1; }
+    pictures_clips "${name}"
+fi
+rm "${shots:?}"/*.bmp
+rmdir "${shots}"
+ls "${name}".*

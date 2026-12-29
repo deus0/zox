@@ -52,13 +52,8 @@ if [[ -n "${layout}" ]]; then
     [[ -n "${size}" || "${layout}" != "2x2" ]] || size=1080x1080
 fi
 size="${size:-1280x720}"
-[[ "${size}" =~ ^[0-9]*[02468]x[0-9]*[02468]$ ]] || { echo "!! --size takes WxH, both even"; exit 1; }
 [[ ${#clips[@]} == 0 || "${clips[1]}" =~ ^(front|side|back|above)$ ]] || { echo "!! --panel takes front, side, back or above"; exit 1; }
-[[ ${gif} == 0 && ${mp4} == 0 ]] && gif=1 && mp4=1
-if [[ ${mp4} == 1 ]] && ! command -v ffmpeg > /dev/null; then
-    echo "> no ffmpeg, so no mp4"
-    mp4=0
-fi
+pictures_clips_check
 pictures_begin out/view_character "${rest[@]}"
 
 # what it writes, at a window's size
@@ -89,13 +84,7 @@ if [[ ${gif} == 1 || ${mp4} == 1 ]]; then
     build=0
     view_draw "${size}" --view-character-frames "${clips[@]}"
 fi
-if [[ ${gif} == 1 ]]; then      # every other frame
-    magick -delay 7 -loop 0 "${shots}"/frame_*[02468].bmp -resize 50% -layers optimize "${name}.gif"
-fi
-if [[ ${mp4} == 1 ]]; then
-    ffmpeg -v error -y -framerate 30 -i "${shots}/frame_%04d.bmp" -c:v libx264 -crf 16 -preset slow -pix_fmt yuv420p \
-        -movflags +faststart "${name}.mp4" < /dev/null
-fi
+pictures_clips "${name}"
 rm "${shots:?}"/*.bmp
 rmdir "${shots}"
 ls "${name}"[._]*

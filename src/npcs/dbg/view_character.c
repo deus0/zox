@@ -5,7 +5,7 @@
 //    front, side, back or above), laid out as big as they fit its window; the same distance for all as many blocks tall,
 //    so two pictures compare
 //  - alone in the void: even light, one plain colour behind, lines a block apart on the ground, which stay as it walks
-//  - each frame view_character_step long whatever it took: idle.bmp, then walk_<0 to 7>.bmp, a step cycle's moments
+//  - each frame view_step long whatever it took: idle.bmp, then walk_<0 to 7>.bmp, a step cycle's moments
 //    (SwingPhase, the first kind's)
 //  - --view-character-frames: frame_<n>.bmp in place of those, a clip's: idle, some steps, idle again, so it loops
 //  - --view-character-holds <a realm item>: in its hand in place of its kind's ("sword": the first whose name ends so)
@@ -14,7 +14,6 @@
 //    muscular, average, fat, then muscular and fat (BodyBuild)
 #define view_character_rows 12
 #define view_character_panels 4
-#define view_character_step (1.0 / 30)
 #define view_character_settle 45        // frames
 #define view_character_idle 45
 #define view_character_starts 30        // walking, till it's at its pace
@@ -154,11 +153,6 @@ static inline byte view_character_angles(const ViewCharacter* view) {
     return view->panel ? 1 : view_character_panels;
 }
 
-// how high a panel of a window that many across is for one that fits its width too
-static inline float view_character_room(int2 window, int count, int across) {
-    return fminf(window.y / (float) (count / across), window.x / (float) across / view_character_wide);
-}
-
 // how many panels across: as laid out, else a row a kind in its pictures, what makes them biggest in a clip
 static int view_character_across(const ViewCharacter* view, int2 window) {
     if (view->across) {
@@ -168,11 +162,7 @@ static int view_character_across(const ViewCharacter* view, int2 window) {
     if (!view->clip) {
         return view_character_panels;
     }
-    int best = 1;
-    for (int i = 2; i <= count; i++) {
-        best = count % i == 0 && view_character_room(window, count, i) >= view_character_room(window, count, best) ? i : best;
-    }
-    return best;
+    return view_across(window, count, view_character_wide);
 }
 
 // its cameras along with it, their middle its blocks', its feet at their bottom
@@ -183,8 +173,8 @@ static void view_character_look(ecs* world, const ViewCharacter* view, byte row)
     const int2 window = zox_getv(main_app, WindowSize);
     const byte angles = view_character_angles(view);
     const int count = view->count * angles, across = view_character_across(view, window);
-    const float shown = tall * (window.y / (float) (count / across)) / view_character_room(window, count, across);
-    const float away = shown / view_character_fill * 0.5f / tanf(view_character_fov * 0.5f * degreesToRadians);
+    const float shown = tall * (window.y / (float) (count / across)) / view_room(window, count, across, view_character_wide);
+    const float away = view_away(shown, view_character_fill, view_character_fov);
     const float3 middle = float3_add(zox_getv(e, Position3D), (float3) { 0, tall * 0.5f - half, 0 });
     for (byte i = 0; i < angles; i++) {
         const entity camera = view->cameras[row * angles + i];
@@ -218,16 +208,6 @@ static void view_character_open_row(ecs* world, ViewCharacter* view, byte row) {
     }
 }
 
-static inline void view_character_shoot(const ViewCharacter* view, const char* name) {
-    snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s/%s.bmp", view->out, name);
-}
-
-static inline void view_character_shoot_frame(ViewCharacter* view) {
-    char name[32];
-    snprintf(name, sizeof(name), "frame_%04i", view->shots++);
-    view_character_shoot(view, name);
-}
-
 // how fast it goes about, its own: its walk by its speed stat, its kind's Stroll of it
 static inline float view_character_speed(ecs* world, entity e) {
     return character3_top_speed(world, e).y * (zox_has(e, Stroll) ? zox_getv(e, Stroll) : 1);
@@ -243,15 +223,7 @@ static byte view_character_opened(ecs* world, ViewCharacter* view) {
     if (!zox_valid(local_game) || !zox_valid(main_app) || view->frames < 5) {
         return 0;
     }
-    // alone on the screen: no menu, nor its scene
-    nohud = 1;
-    if (zox_valid(main_cameras[0])) {
-        const entity menu = zox_get_link(world, main_cameras[0], RenderTextureLink);
-        if (zox_valid(menu)) {
-            zox_add(menu, Invisible);
-        }
-        zox_add(main_cameras[0], CameraIdle);
-    }
+    view_alone(world);
     view->realm = spawn_realm(world, local_game, view->seed);
     realm_generate_start(world, view->realm);
     return 1;
@@ -281,7 +253,7 @@ static byte view_character_stage(ecs* world, ViewCharacter* view) {
             for (byte i = 0; i < view->count; i++) {
                 view_character_open_row(world, view, i);
             }
-            zox_time_step = view_character_step;
+            zox_time_step = view_step;
             return view_character_stands;
         case view_character_stands:
             if (view->frames < view_character_settle) {
@@ -290,10 +262,10 @@ static byte view_character_stage(ecs* world, ViewCharacter* view) {
             if (view->clip) {
                 return view_character_moves;
             }
-            view_character_shoot(view, "idle");
+            view_shoot(view->out, "idle");
             return view_character_steps;
         case view_character_moves:
-            view_character_shoot_frame(view);
+            view_shoot_frame(view->out, &view->shots);
             view->phase = view_character_phase(world, view);
             if (view->frames > view_character_idle + view_character_starts && view->phase < was) {
                 const float speed = view_character_speed(world, view->npcs[0]) / default_vox_scale;
@@ -305,14 +277,14 @@ static byte view_character_stage(ecs* world, ViewCharacter* view) {
             view->cycles += view->frames > view_character_idle + view_character_starts && view->phase < was;
             return view->cycles == view_character_cycles ? view_character_rests : view_character_moves;
         case view_character_rests:
-            view_character_shoot_frame(view);
+            view_shoot_frame(view->out, &view->shots);
             return view->frames == view_character_idle ? view_character_ends : view_character_rests;
         default:
             view->phase = view_character_phase(world, view);
             const float next = view->moment * 2 * (float) M_PI / view_character_moments;
             if (view->frames >= view_character_starts && (view->moment ? view->phase >= next && was < next : view->phase < was)) {
                 snprintf(name, sizeof(name), "walk_%i", view->moment);
-                view_character_shoot(view, name);
+                view_shoot(view->out, name);
                 view->moment++;
             }
             return view->moment == view_character_moments ? view_character_ends : view_character_steps;

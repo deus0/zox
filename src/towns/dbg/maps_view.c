@@ -34,8 +34,7 @@ static int maps_view_busy(ecs* world, entity terrain) {
 static byte maps_view_sky_busy(ecs* world, entity terrain) {
     const entity realm = zox_get_parent(world, terrain), game = zox_valid(realm) ? zox_get_link(world, realm, GameLink) : 0;
     const entity sky = zox_valid(game) ? zox_get_link(world, game, Skybox) : 0;
-    return !zox_get_link(world, maps_view_camera, TunkLink) ||
-        (zox_valid(sky) && (zox_has(sky, SkyBlendStart) || zox_getv(sky, SkyBlend) < 1));
+    return zox_valid(sky) && (zox_has(sky, SkyBlendStart) || zox_getv(sky, SkyBlend) < 1);
 }
 
 // a step of it each frame, 1 once every picture is taken
@@ -74,7 +73,7 @@ static byte maps_view_step(ecs* world, entity terrain) {
         return 0;
     }
     const byte streams = zox_has(maps_view_camera, StreamDirty) || zox_has(maps_view_camera, StreamUpdate) ||
-        maps_view_sky_busy(world, terrain);
+        !zox_get_link(world, maps_view_camera, TunkLink) || maps_view_sky_busy(world, terrain);
     maps_view_settled = streams || maps_view_busy(world, terrain) ? 0 : maps_view_settled + 1;
     if (maps_view_settled == maps_view_settle) {
         zox_mkdirs(maps_dump_out);

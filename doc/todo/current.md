@@ -101,12 +101,8 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - the 36 left in work again (2026-12-29). Fewer phases, 20 today and the goal 6 or fewer, worked out from
         the data first ([phases.md](../plans/phases.md)), waits on its yes (a core change)
 10. [ ] [towns] shops: dyes, a merchant, the shop's house, then buying (in work, [next.md](next.md)), then smithy, farmhouse and guard tower
-      - merchants wear a monocle, in a face slot of its own for glasses and monocles (in work)
       - an npc picks what it wears itself, by what it sees an item is worth ([items.md](../design/items.md#worth)): merchants go for the
         dearest hat they can afford. With the shop's prices, both need an item's worth
-      - [ ] [tools] view_structure, as view_character is for people: any house or structure by its name from every side and inside, at an hour,
-        in its town or alone, and a whole day and night over it as a video (in work, before the shop so it's built with it)
-      - a well fed body is round, its belly swells out of the chest and hips: it reads as a cube stuck on now (in work)
 11. [ ] [towns] the houses there are now, gone over for polish once the shop is in: each type shot by view_structure in and out, by day and
       night, what looks plain or wrong listed with its picture, then done a type at a time, what the shop does well (awning, wide
       windows, lamps, a sign) reused where it fits

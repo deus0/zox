@@ -1,3 +1,4 @@
+#include "view.c"
 void key_down_toggle_streaming(ecs* world, int32_t keycode) {
     if (keycode != zox_key_F3) {
         return;
