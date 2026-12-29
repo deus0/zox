@@ -31,6 +31,8 @@ zox_remove(e, GenerateSound);
 ```
 
 - `[none]` terms go last: fields are read by position (`zox_sys_in` order).
+- Set again by another worker in the phase its reader removes it in, it can be lost: commands merge worker by worker, so the removal may land after the set (seen
+  with a renderer instance's lod, tst `instance_lod_again`). Where a lost one stays wrong for good, an observer on the value does it at once
 - Two readers in one phase: the later one removes it (`ActiveStateDirty`: `element_active_system`, then
   `element_active_link_system` removes it). Say so in a comment at the removal.
 - Tags set on a prefab are copied to its instances, so a prefab can start one dirty (the editor's inspector).

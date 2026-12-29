@@ -223,8 +223,8 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       the screen shows is the one to read. One cause is found and fixed (a portal open as a build without logs saves, [done.md](done.md)): whether it was this one
       is known once a leave fails again, the screen and the log now name what stopped it
 4. [ ] [bones] hands stay flat open as a character walks ([characters.md](characters.md), Hands)
-5. [ ] [models] Block Res changed in the main menu leaves its people as they were, and some small models (2026-12-30). People: a body's
-      depth is read only as it's built, so those there have to be built again (with the genes work, 0.3 item 24). Small models: a lod lost between two workers, being fixed
+5. [ ] [models] Block Res changed in the main menu leaves its people as they were (2026-12-30): a body's
+      depth is read only as it's built, so those there have to be built again (with the genes work, 0.3 item 24)
 6. [ ] [xr] your own hat and head, as the eyes come close: a part they're in isn't drawn, at once. Good for now (2026-12-30): tried in a headset in the first
       week of January, and only if it needs polish then, a fade that starts as the brim comes near, by the same dots a body streams in with
 7. [ ] [models] outlines follow the settings (2026-12-30), both parts looked at together, as one run of a model's graph draws its lines:
@@ -240,13 +240,15 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       one model a pixel (doc/features/outlines.md), and the jelly writes it as a solid does. So it takes the place of what's seen through it, whose lines stop
       at its edge, and its own are as dark as a solid's. Wanted: lines behind it seen through it, its own fainter by how see through it is. The way
       picked (2026-12-30): solid things' lines drawn first, then what's see through blended over them, its own lines blended by how see through it is.
+      One fix for all that's see through, slimes as well as the jelly, by how it's drawn and not by what it is.
       The steps and the cost on both backends written down first
 10. [ ] [stats] a fighting npc's health bar and its label over its head are at times drawn as wide as can be: still there on Windows after the first fix
       (18794d76f, a bar with no most yet), tried 2026-12-30. Looked at next: what a 3D ui's width is divided by, its canvas's height
       (src/ui/canvas3/sys/mesh.c, src/ui/texts/sys/glyph_map.c, positions.c), as it spawns and as its text changes
-11. [ ] [blocks] a torch looks the same at Block Res 4, 5 and 6 (2026-12-30): it was all square boxes, and a box is as square at any detail. Being made again round,
-      with a metal band round the end of its stick and the one on a wall leaning. Then the other small models that are boxes and shouldn't be: lamps,
-      posts, legs of tables and chairs
+11. [ ] [blocks] small models that are square boxes and shouldn't be look the same at Block Res 4, 5 and 6 (2026-12-30): lamps, posts, legs of tables and chairs,
+      made round as the torch is now (`block_graph_round`, [blocks.md](../patterns/blocks.md))
+12. [ ] [quests] the quest tracker's back panel is missing when a new quest is given (2026-12-30, an old one). Looked at first: a tracker spawned with no quest has no
+      words, so its label's made with no size (src/quests/ui/ins/tracker.c, `text_background_system`), and its back has to come once it has some
 ## 0.5 Quest play test 2026-12-21
 1. [ ] [xr] the stat pane on the left wrist: its transforms broken on the Quest (fine in the simulator), smaller
       - 12-21 fixed in the simulator (31ee863b3): full stats hide their bars, the pane drew 4x larger (its metres

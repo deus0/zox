@@ -160,7 +160,7 @@ static const NodeLineInput model_line_tint[] = { { "brightness", &zox_id(PinA), 
     { "glow", &zox_id(PinC), tool_byte, "0" } };
 static const NodeLineInput model_line_swatch[] = { { "color", &zox_id(PinColor), tool_color, NULL, node_line_needed, NULL, model_line_color },
     model_line_byte("glow", "0") };
-static const NodeLineInput model_line_block_box[] = { model_line_shade, model_line_box, { "bulge", &zox_id(PinC), tool_byte },
+static const NodeLineInput model_line_block_box[] = { model_line_shade, model_line_box, { "bulge", &zox_id(PinC), tool_byte }, { "lean", &zox_id(PinD), tool_byte },
     { "blocks", &zox_id(PinB), tool_byte, "1" } };
 static const NodeLineInput model_line_surface[] = { model_line_shade, { "of", &zox_id(NodeSurface), tool_byte, NULL, node_line_needed, model_surface_words } };
 static const NodeLineInput model_line_shades[] = { model_line_switch("sorted", PinA), model_line_switch("secondary", PinB),

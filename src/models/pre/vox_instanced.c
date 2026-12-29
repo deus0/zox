@@ -1,4 +1,4 @@
-// TransformMatrix, Invisible, InstanceLink (set by lod_instance_system)
+// TransformMatrix, Invisible, InstanceLink (as its RenderDepth is set, rendering/sys/instance_lod.c)
 entity spawn_prefab_vox_instanced(ecs *world, entity prefab) {
     zox_prefab_child(prefab);
     zox_prefab_name("vox_instanced");

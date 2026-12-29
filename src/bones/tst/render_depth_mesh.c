@@ -49,10 +49,8 @@ static void zox_tst_render_depth_mesh_check(ecs* world) {
     zox_set_link(world, instance, ModelLink, model);
     for (byte i = 0; i < 2; i++) {
         zox_setv(instance, RenderDepth, i);
-        zox_run(world, zox_id(lod_instance_system));
         zox_tst_check(zox_get_link(world, instance, InstanceLink) == meshes[i],
             "the instance isn't linked to its model's mesh at depth [%i]", i);
-        zox_tst_check(!zox_has(instance, UpdateInstanceLod), "the instance's lod is still work to do");
     }
     zox_delete(instance);
     zox_delete(model);

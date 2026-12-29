@@ -67,6 +67,7 @@ zox_tag(PinCount);
 zox_tag(PinA);               // generic pins: a node knows what each of its means, its ZoxName says (scatter: A voxel)
 zox_tag(PinB);
 zox_tag(PinC);
+zox_tag(PinD);
 zox_tag(NodeRepeat);         // a stacked graph's: its target's step its count times, then on (fun/repeat.c)
 
 void zox_components_nodes(ecs* world) {
@@ -115,5 +116,6 @@ void zox_components_nodes(ecs* world) {
     zoxd_tag(PinA);
     zoxd_tag(PinB);
     zoxd_tag(PinC);
+    zoxd_tag(PinD);
     zoxd_tag(NodeRepeat);
 }

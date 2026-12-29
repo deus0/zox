@@ -25,7 +25,6 @@ byte zox_tst_overlap_stage = 0;
 int zox_tst_overlap_stage_frames = 0;
 int zox_tst_overlap_previous = -1;
 int zox_tst_overlap_quiet = 0;
-byte zox_tst_overlap_frame_activity = 0;
 byte zox_tst_overlap_changed = 0;
 byte zox_tst_overlap_moved = 0;
 byte zox_tst_overlap_reloaded = 0;
@@ -63,7 +62,6 @@ void tst_vode_overlap_system(iter* it) {
     const int terrain_length = octree_size(terrain_depth);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_tst_overlap_frame_activity |= zox_has(e, UpdateInstanceLod);
         zox_sys_i(VoxelLocalPosition, local);
         const entity chunk = zox_get_parent(world, e);
         if (zox_tst_overlap_reloaded && zox_valid(chunk) && zox_has(chunk, Loaded)) {
@@ -106,9 +104,7 @@ static inline void zox_tst_overlap_count_copies(ecs* world) {
     zox_tst_overlap_most = zox_tst_overlap_count > zox_tst_overlap_most ? zox_tst_overlap_count : zox_tst_overlap_most;
     zox_tst_overlap_stage_most = zox_tst_overlap_count > zox_tst_overlap_stage_most ?
         zox_tst_overlap_count : zox_tst_overlap_stage_most;
-    const byte activity = zox_tst_overlap_frame_activity ||
-        (zox_tst_overlap_previous >= 0 && zox_tst_overlap_previous != zox_tst_overlap_count);
-    zox_tst_overlap_frame_activity = 0;
+    const byte activity = zox_tst_overlap_previous >= 0 && zox_tst_overlap_previous != zox_tst_overlap_count;
     zox_tst_overlap_changed |= zox_tst_overlap_stage == 1 && activity;
     zox_tst_overlap_quiet = activity ? 0 : zox_tst_overlap_quiet + 1;
     zox_tst_overlap_previous = zox_tst_overlap_count;

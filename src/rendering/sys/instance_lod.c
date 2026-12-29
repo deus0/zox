@@ -28,42 +28,32 @@ static inline entity get_model_lod_mesh(ecs* world, entity model, byte depth) {
     return finer ? finer : finest;
 }
 
-// an instance links its model's mesh at its lod (get_model_lod_mesh) when its lod changes
-void lod_instance_system(iter* it) {
-    zox_sys_on_begin();
+// an instance draws its model's mesh at depth (get_model_lod_mesh), none while its depth isn't known
+void instance_lod_link(ecs* world, entity e, entity model, byte depth) {
+    if (depth == render_depth_uninitialized) {
+        zox_set_link(world, e, InstanceLink, 0);
+        return;
+    }
+    const entity mesh = zox_valid(model) ? get_model_lod_mesh(world, model, depth) : 0;
+    if (!zox_valid(mesh)) {
+        zox_logw("+ [%s]'s model [%s] has no mesh at depth [%i]", zox_getn(e), zox_getn(model), depth);
+        return;
+    }
+    zox_set_link(world, e, InstanceLink, mesh);
+}
+
+// an instance's RenderDepth set: its mesh at it, at once. As work to do (a tag its system took off) one set again as the last
+//  was done was lost, by the workers' order: it drew at its old depth for good (tst instance_lod_again)
+void instance_depth_event(iter* it) {
     zox_sys_world();
     zox_sys_begin();
     zox_sys_in(RenderDepth);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_sys_i(RenderDepth, rdepth);
-        zox_remove(e, UpdateInstanceLod);
-        entity model = zox_get_link(world, e, ModelLink);
-        if (rdepth->value == render_depth_uninitialized) { //  || rdepth->value == render_depth_invisible) {
-            zox_set_link(world, e, InstanceLink, 0);
-            continue;
-        }
-        if (!zox_valid(model)) {
-            zox_loge("[%s] has invalid Model", zox_get_name(e));
-            continue;
-        }
-        const entity vox_lod = get_model_lod_mesh(world, model, rdepth->value);
-        if (!zox_valid(vox_lod)) {
-            zox_logw("+ %s with model [%s] has invalid vox lod at Depth [%i]", zox_get_name(e), zox_get_name(model), rdepth->value);
-            continue;
-        }
-        zox_set_link(world, e, InstanceLink, vox_lod);
-    }
-    zox_sys_on_end();
-} zoxd_system(lod_instance_system);
-
-// an instance's RenderDepth set: its lod mesh is work to do
-void instance_depth_event(iter* it) {
-    zox_sys_world();
-    for (int i = 0; i < it->count; i++) {
-        zox_sys_e();
-        if (zox_has(e, RendererInstance)) {
-            zox_add(e, UpdateInstanceLod);
+        zox_sys_i(RenderDepth, depth);
+        const entity model = zox_get_link(world, e, ModelLink);
+        if (zox_has(e, RendererInstance) && zox_valid(model)) {
+            instance_lod_link(world, e, model, depth->value);
         }
     }
 }

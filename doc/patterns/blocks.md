@@ -41,6 +41,7 @@ surface voxel=dark of=wood
    position and size together are 16 at most.
    - A later box draws over the earlier ones. `voxel=0` cuts a hole
    - `bulge=0` makes it round, standing up: a barrel's middle is wider with `bulge=2` or 3
+   - `lean=3` with it tilts it: its top is 3 further in z than its bottom, both inside its `size`. Round things are rounder the finer Block Res is
    - Each box is one piece of its surface, so a plank or a post is a box of its own
    - Every part touches another by a side, and one stands on the floor (y 0)
 4. **What they're made of**, last: `surface voxel=<label> of=` `wood` (planks and grain), `staves` (upright planks), `rings` (a log's cut end),
@@ -66,7 +67,7 @@ in one file under `zoxel/src/blocks/ins/`.
 
 - **The palette**: a number a colour, in the order the graph adds them, a `#define` each.
 - **The graph**: start `last` at the graph and pass its address to each [helper](../../src/models/ins/block_graphs.c): `block_graph_tint`,
-  `block_graph_swatch`, `block_graph_box`, `block_graph_round`, `block_graph_surface`. The rules are a file's: sixteenths of a block, later over
+  `block_graph_swatch`, `block_graph_box`, `block_graph_round`, `block_graph_leaning`, `block_graph_surface`. The rules are a file's: sixteenths of a block, later over
   earlier. Repeated shapes go in a loop or a function of their own. Reuse a graph when only the colours change:
   [snow](https://github.com/deus0/zoxel/blob/master/src/blocks/ins/snow.c) uses sand's. More in [nodes](../howto/nodes.md) and [graphs](nodes.md).
 - **The realm's block**: a [role seed](../engine/seeds.md), a pick for its fill, and a `block_pick` for each swatch, by the swatch's name.

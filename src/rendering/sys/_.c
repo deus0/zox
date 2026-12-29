@@ -1,5 +1,5 @@
 #include "initialize.c"
-#include "lod_instance_system.c"
+#include "instance_lod.c"
 #include "settings.c"
 #include "mesh_fade.c"
 
@@ -27,13 +27,6 @@ void zox_systems_rendering(ecs *world) {
         zoxp_gpu_upload,
         [out] rendering.TextureGPULink,
         [none] core.Initialize,
-    );
-    zox_system(
-        lod_instance_system,
-        zoxp_update,
-        [in] rendering.RenderDepth,
-        [none] rendering.RendererInstance,
-        [none] rendering.UpdateInstanceLod
     );
     zox_observer(instance_depth_event, EcsOnSet, [in] rendering.RenderDepth);
     zox_system(

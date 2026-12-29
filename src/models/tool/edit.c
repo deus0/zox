@@ -86,7 +86,7 @@ const char* const* model_nodegraph_pin_options(ecs* world, entity pin, byte* cou
 
 // "node:4:PinA=3": a step's input's own value, by its role
 static byte nodegraph_tool_set_pin(ecs* world, entity graph, const char* edit) {
-    const entity roles[] = { zox_id(PinA), zox_id(PinB), zox_id(PinC), zox_id(PinColor), zox_id(PinCount), zox_id(PinPosition), zox_id(PinSize) };
+    const entity roles[] = { zox_id(PinA), zox_id(PinB), zox_id(PinC), zox_id(PinD), zox_id(PinColor), zox_id(PinCount), zox_id(PinPosition), zox_id(PinSize) };
     int step, value = 0;
     char name[32];
     if (sscanf(edit, "node:%i:%31[^=]=%n", &step, name, &value) != 2 || !value || step < 1) {

@@ -98,34 +98,46 @@ static int block_box_bounds(ecs* world, const StackRun* s, byte depth, int3* low
     return block;
 }
 
-// a box node's round shape (its "bulge" input), up its box: is a voxel in it, its middle wider than its ends by its bulge (voxels)
-static inline byte block_round_has(float bulge, int3 lower, int3 upper, int3 p) {
-    const float up = 2 * (p.y + 0.5f - lower.y) / (upper.y - lower.y) - 1, narrow = bulge * up * up;
-    const float x = (p.x + 0.5f - (lower.x + upper.x) * 0.5f) / fmaxf(0.5f, (upper.x - lower.x) * 0.5f - narrow);
-    const float z = (p.z + 0.5f - (lower.z + upper.z) * 0.5f) / fmaxf(0.5f, (upper.z - lower.z) * 0.5f - narrow);
+// a box node's round shape (its "bulge" input), up its box from one end to the other, in voxels
+typedef struct {
+    float bulge;    // its middle's wider than its ends by this, under 0 it's a box
+    float lean;     // its top's further in z than its bottom by this, both in its box
+} block_round;
+
+// its middle in x and z where it's y high
+static inline float2 block_round_middle(block_round round, int3 lower, int3 upper, int y) {
+    const float at = (y + 0.5f - lower.y) / (upper.y - lower.y);
+    return (float2) { (lower.x + upper.x) * 0.5f, (lower.z + upper.z - round.lean) * 0.5f + round.lean * at };
+}
+
+static inline byte block_round_has(block_round round, int3 lower, int3 upper, int3 p) {
+    const float up = 2 * (p.y + 0.5f - lower.y) / (upper.y - lower.y) - 1, narrow = round.bulge * up * up;
+    const float2 middle = block_round_middle(round, lower, upper, p.y);
+    const float x = (p.x + 0.5f - middle.x) / fmaxf(0.5f, (upper.x - lower.x) * 0.5f - narrow);
+    const float z = (p.z + 0.5f - middle.y) / fmaxf(0.5f, (upper.z - lower.z - round.lean) * 0.5f - narrow);
     return x * x + z * z <= 1;
 }
 
-// its bulge in voxels, block a block's voxels a side, -1 for a box (no "bulge")
-static inline float block_box_bulge(const StackRun* s, int block) {
+// block a block's voxels a side
+static inline block_round block_box_round(const StackRun* s, int block) {
     const byte* bulge = stack_input(s, zox_id(PinC), zox_id(ByteValue));
-    return bulge ? *bulge * block / 16.0f : -1;
+    return (block_round) { bulge ? *bulge * block / 16.0f : -1, model_byte_input(s, zox_id(PinD)) * block / 16.0f };
 }
 
 // a box of its "voxel", or a round one
 static void block_node_box(ecs* world, const StackRun* s, entity vox) {
     const byte depth = zox_getv(vox, NodeDepth);
     int3 lower, upper;
-    const float bulge = block_box_bulge(s, block_box_bounds(world, s, depth, &lower, &upper));
+    const block_round round = block_box_round(s, block_box_bounds(world, s, depth, &lower, &upper));
     spinlock* write_lock = zox_octree_lock(world, vox);
     zox_octree_lock_begin(write_lock);
     VoxelNode* voxels = zox_getm(vox, VoxelNode);
     const byte voxel = model_byte_input(s, zox_id(PinA));
-    if (bulge < 0) {
+    if (round.bulge < 0) {
         furniture_fill(voxels, depth, lower, upper, voxel);
     } else {
         for (int x = lower.x; x < upper.x; x++) for (int y = lower.y; y < upper.y; y++) for (int z = lower.z; z < upper.z; z++) {
-            if (block_round_has(bulge, lower, upper, (int3) { x, y, z })) {
+            if (block_round_has(round, lower, upper, (int3) { x, y, z })) {
                 set_VoxelNode(voxels, depth, (byte3) { x, y, z }, voxel);
             }
         }

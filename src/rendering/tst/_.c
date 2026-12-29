@@ -12,6 +12,7 @@ void zox_tst_chunk_mesh_work_event(iter* it) {
 #include "gpu_restore_pending.c"
 #include "shader_requests.c"
 #include "chunk_order.c"
+#include "instance_lod_again.c"
 
 void zox_tsts_rendering(ecs* world) {
     // a renderer and nothing else: these run in rendering's own rendered build (bsh/tst.sh verified_modules)
@@ -39,4 +40,5 @@ void zox_tsts_rendering(ecs* world) {
     zox_tst_set_game("gpu_restore_android");
 #endif
     zox_tst_add("chunk_order", zox_tst_chunk_order_ready, zox_tst_chunk_order_check, 30);
+    zox_tsts_instance_lod_again(world);
 }

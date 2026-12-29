@@ -245,6 +245,12 @@ void block_graph_round(ecs* world, entity* last, byte blocks, byte3 position, by
     spawn_node_model_input_byte(world, *last, zox_id(PinC), "bulge", bulge);
 }
 
+// one that leans: its top lean u further in z than its bottom, its size with that in it (a torch on a wall)
+void block_graph_leaning(ecs* world, entity* last, byte blocks, byte3 position, byte3 size, byte lean, byte voxel) {
+    block_graph_round(world, last, blocks, position, size, 0, voxel);
+    spawn_node_model_input_byte(world, *last, zox_id(PinD), "lean", lean);
+}
+
 // what a palette colour is made of (surface_type: gen/surfaces.c), its boxes before this drawn so
 void block_graph_surface(ecs* world, entity* last, byte voxel, byte surface) {
     const entity e = block_graph_node(world, last, zox_id(ModelSurfaceNode));

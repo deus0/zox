@@ -161,6 +161,18 @@ Previews are visual reports and marketing in one: screenshots and gifs of what t
 2. wares on stands, highlighted with a price over them when looked at, picked up by a click
 3. buying by talking to the merchant with one, the merchant stopping who leaves without paying
 
+## Flowers for the elder, and your first pal ([quests.md](../design/quests.md), [zoxemon.md](../design/zoxemon.md), asked 2026-12-30)
+The second quest of a chain, offered by the elder once the first (find a town) is handed in:
+1. a quest that follows another: its giver offers it only to who handed in the one before. Any quest can name the one it follows, in the game's data
+2. pick 5 flowers around the town. It's a collect quest, there already. To check: a picked flower is an item, and enough of them grow by every town
+3. handed in, a few pals float round the elder, each with its name over it as a shop's wares have (src/vodes/wares), and you pick one: it's yours, the others leave.
+   Which pals, and how many, is the game's data. What happens if you walk off without picking: they wait with the elder
+
+## Dialogues in 3D on a screen (asked 2026-12-30)
+An engine option, the 2D ones stay, and zoxel picks 3D. A headset has them already, over the speaker's head and facing the player (`dialogue3_place`,
+src/dialogues/fun/ui3.c), so this is the same window for a screen: clicked by the mouse, picked by a gamepad and by touch, big enough to read from where you talk,
+and never behind a wall or past the screen's edge. A setting of the game's, and one a user can change
+
 ## Structures (doc/design/structures.md, after the shop)
 
 1. the smithy and the farmhouse as house types, no farm animals yet

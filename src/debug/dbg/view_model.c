@@ -24,12 +24,12 @@ void view_hide_menu(ecs* world) {
     }
 }
 
-// a model's mesh, once generated and built, else 0
+// a model's finest mesh (as one up close shows), once generated and built, else 0
 entity view_model_mesh(ecs* world, entity model) {
     if (!zox_valid(model) || zox_has(model, Generating)) {
         return 0;
     }
-    const entity mesh = get_lodded_model(world, model, realm_blocks_view_depth);
+    const entity mesh = get_lodded_model(world, model, zox_getv(model, NodeDepth));
     const entity see_through = zox_valid(mesh) ? mesh_see_through_of(world, mesh) : 0;     // a potion's glass
     return zox_valid(mesh) && !zox_has(mesh, BuildMesh) && mesh_index_count(world, mesh) &&
         (!see_through || !zox_has(see_through, BuildMesh)) ? mesh : 0;
@@ -39,7 +39,7 @@ entity view_model_mesh(ecs* world, entity model) {
 void view_model_materials(ecs* world, entity copy, entity source) {
     if (zox_has(source, MaterialIDs)) {
         const MaterialIDs* ids = zox_get(source, MaterialIDs);
-        const entity solid = get_lodded_model(world, source, realm_blocks_view_depth);
+        const entity solid = get_lodded_model(world, source, zox_getv(source, NodeDepth));
         const entity material = zox_get_link(world, mesh_see_through_of(world, solid), MaterialLink);
         set_new_vox_lods_materials(world, copy, zox_getv(source, NodeDepth), ids->value, ids->length, material, NULL);
     }

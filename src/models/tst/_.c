@@ -32,6 +32,7 @@
 #include "icons.c"
 #include "slices.c"
 #include "outline_steps.c"
+#include "round_lean.c"
 
 void zox_tsts_models() {
     zox_tsts_wfc();
@@ -93,6 +94,8 @@ void zox_tsts_models() {
     zox_tst_add("outline_steps", zox_tst_assume_ready, zox_tst_outline_steps_check, 10);
     zox_tst_set_manual("outline_steps");
     zox_tst_set_setup("outline_steps", NULL, 1);
+    zox_tst_add("round_lean", zox_tst_maths_ready, zox_tst_round_lean_check, 10);
+    zox_tst_set_manual("round_lean");
     zox_tst_add("vox_size", zox_tst_vox_size_ready, zox_tst_vox_size_check, 30);
     zox_tst_set_manual("vox_size");
     zox_tst_set_setup("vox_size", NULL, 1);

@@ -67,7 +67,7 @@ static void vode_show_shared(ecs* world, entity vode) {
     zox_delete(zox_get_link(world, vode, UniqueModelLink));
     zox_unlink_all(world, vode, UniqueModelLink);
     zox_set_link(world, vode, ModelLink, shared);
-    zox_add(vode, UpdateInstanceLod);
+    instance_lod_link(world, vode, shared, zox_getv(vode, RenderDepth));
 }
 
 // a chunk's block voxes given their own models or the shared ones back; 1 once none are left to give, room: how many more
