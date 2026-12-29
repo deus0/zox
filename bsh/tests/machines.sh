@@ -16,6 +16,8 @@ declare -A machine_tests=(
     [network_lan_leave]="2"
     [network_lan_voxels]="2"
     [network_lan_vpn]="1 vpn"
+    [network_lan_chat]="2"
+    [network_lan_players]="2"
 )
 # these hold on one machine too: without namespaces they run there, and say so. The rest are skipped
 machine_tests_alone=(network_pair)

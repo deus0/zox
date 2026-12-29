@@ -99,3 +99,21 @@ uint net_room_players(ecs* world, entity player) {
     entity peers[zox_net_peers_max];
     return net_peers(world, link, peers, zox_net_peers_max) + 1;
 }
+
+// the room a player is in, 0 if none (or only browsing). One is linked to it by the player who hosted or joined, and a split screen's
+//  other players, the children of the same game, are in it too
+entity net_room_of(ecs* world, entity player) {
+    entity room = zox_get_link(world, player, NetLink);
+    const entity game = zox_get_parent(world, player);
+    if (!zox_valid(room) && zox_valid(game)) {
+        room = 0;
+        iter it = zox_children(world, game);
+        while (zox_children_next(it)) {
+            for (int i = 0; i < it.count; i++) {
+                const entity link = zox_get_link(world, it.entities[i], NetLink);
+                room = zox_valid(link) ? link : room;
+            }
+        }
+    }
+    return zox_valid(room) && (zox_has(room, NetRoom) || zox_has(room, NetJoined)) ? room : 0;
+}

@@ -1,6 +1,6 @@
 # Sharing like saving
 
-Proposed 2026-12-29, not agreed yet, nothing of it is built. What it's for is in [design/networking.md](../design/networking.md), how [saves](../modules/saves.md) do it is what it follows.
+Agreed 2026-12-29, to be built a step at a time, each looked over before the next. Nothing of it is built yet. What it's for is in [design/networking.md](../design/networking.md), how [saves](../modules/saves.md) do it is what it follows.
 
 **In short**
 - A feature marks a component `Shared`, as it marks one `Saved` today, and a thing `Shared`. The engine sends it, keeps it up to date and removes it
@@ -9,15 +9,14 @@ Proposed 2026-12-29, not agreed yet, nothing of it is built. What it's for is in
 - Every shared thing has an owner that simulates it. The others' copies lack what makes it run, a brain or gravity, so no system has to ask whose it is
 - Each player is told only of what's near them. Someone who joins late is told in the same way, there's no second path
 - If the host drops, a player it had already chosen takes over. The first host's save holds when they're back
-- Only what changed is sent, block edits too. What changes a lot, a place, has a small packet of its own: 8 bytes for an npc walking, 10 kB a second for a whole town
+- Only what changed is sent, block edits too. What changes a lot, a place, has a small packet of its own, sent only when the copy would guess wrong: about 11 bytes a second for an npc walking, 1 kB for a town
 - Eleven steps, each landing alone with its test. No change to the core is needed to start
-- To decide: the three questions at the end
+- What was decided is at the end
 
 ## What a feature writes
 
 ```c
 zox_add(zox_id(StatValue), Shared);         // its definition: this value goes over the network
-zox_add(zox_id(StatValue), SharedTrusted);  // only a trusted host's word counts for it
 zox_add(zox_id(Position3D), Shared);
 zox_add(zox_id(Position3D), SharedOften);   // it changes a lot: a small packet of its own
 
@@ -56,7 +55,7 @@ writes the same bytes as it did.
 - any prefab can be named and any `Saved` value set: here only shared ones, and only by the owner
 - a fixed string is copied as it is, with nothing to say it ends: here it's ended. A place that isn't a number is refused
 - a patch that fails half way leaves what it did, as the load then throws the tree away: here a journal that can't be read ends that connection
-- the search for a prefab by its former name is for old files, and logs each one it misses: not for a peer. How much one may make in a second has a limit
+- the search for a prefab by its former name is for old files, and logs each one it misses: not for a peer.
 
 Sizes, record codes and value lengths are checked already.
 
@@ -97,48 +96,68 @@ Finding rooms, joining, leaving and the realm's seed stay packets of `networking
 
 ## What changes a lot
 
-A place or a turn has a small packet of its own, outside the journal. It's asked for the same way, by a tag:
+A place has a small packet of its own, outside the journal. It's asked for the same way, by a tag, and says which other component carries it on:
 
 ```c
-zox_add(zox_id(Position3D), SharedOften);           // only the newest counts, nothing is resent
+zox_add(zox_id(Position3D), SharedOften);                           // only the newest counts, nothing is resent
 zox_setv(zox_id(Position3D), SharedPack, shared_pack_place);
+zox_set_link(world, zox_id(Position3D), SharedGuess, zox_id(Velocity3D));   // between two of them it goes on by this
 ```
 
-| `SharedPack` | Bytes | Exact to |
+**When one is sent.** The copy walks on by itself at the speed and heading it was last told. The owner keeps what it last sent (`SharedSent`: place, velocity, when), works out where that puts the copy, and
+sends only when the real one is more than 25 cm or 20 degrees off it. Ten a second is the most, never the usual. So one that turned, stopped or was pushed is sent, and one that walks straight isn't.
+As nothing is resent, one that moves is sent every 2 seconds even so. As it stops, that goes by the journal, and then nothing until it moves: physics' jitter stays inside the band, as with `SavedPlace`.
+A thing with no `Velocity3D` (a door, a sign) has no guess: it's where it was last told. One that has it, a boat, needs nothing written for it.
+
+**What's in it.** The packet says a chunk once, the one the player is in. A chunk is 16 blocks of a metre.
+
+| Part | Bytes | |
 |---|---|---|
-| a place | 4, within its chunk, 10 bits a side | a 1024th of the chunk's side: 3 cm if that's 32 m |
-| a turn | 1, its heading | 1.4 degrees. One that tips over needs all of it, 4 |
-| as it is | its size | |
+| its number | 1 | each connection gives its own, the lowest free: a player has some 100 things near. 2 past 127. One is free again once the other side has heard that its thing went |
+| which values are here | 1 | |
+| its place | 3 | its chunk from the player's, 7 either way, in 1. Then x and z in a byte each: 6 cm |
+| its velocity along the ground | 2 | heading to 1.4 degrees, speed to 10 cm a second |
+| **walking** | **7** | |
+| its height | 2 more | in the air, on landing, and in the one every 2 seconds. Else the copy's own feet find the ground, as its land is the same |
+| the way it faces | 1 more | only when that isn't the way it goes: backing off in a fight |
 
-- **A packet**: type 1, tick 2, then for each chunk its place 6 and how many 1, then for each thing its number 2, which of its values are here 1, and the values. Which value is which bit is the
-  order of the thing's `SharedOften` definitions, the same on both sides. No names
-- **An npc walking** is 2 + 1 + 4 + 1 = **8 bytes**, against 32 as it is in memory
-- A UDP packet costs 28 bytes before anything's in it. So all of a peer's go together, and a new packet starts only past 1,200, which any network takes in one piece
-- One that names a thing the journal hasn't brought yet is passed over: the next is a tenth of a second away
-- **Standing still** isn't still: physics jitters. As `character_save_system` does with `SavedPlace`, a value goes only once it's moved past a band from what was last sent (`SharedSent`), here
-  2 cm or 2 degrees, to be tried by eye. As it stops, its last one goes by the journal, so a lost packet leaves nothing wrong
+A number inside its chunk's group was tried on paper and is worse: with so few sent, a group is mostly one thing, so the 6 bytes that say its chunk are paid each time, and walking into the next chunk needs a new number.
 
-**A town, worked out and not measured**: at most 4 npcs a chunk over 25 columns of chunks, 100 npcs, 10 times a second for one client.
+A packet costs 28 bytes before anything's in it, and 9 for its type, tick and chunk. So all of a peer's go in one each tenth of a second, a second one only past 1,200 bytes, and the tenth with nothing to say has none.
 
-| | A tick | A second |
-|---|---|---|
-| all walking, as in memory | 3,200 bytes and 3 packets | 33 kB |
-| all walking, packed | 100 x 8, 25 chunks x 7, 3 and 28: 1,006 bytes, 1 packet | **10 kB** |
-| none walking | nothing | nothing |
+**Bytes a second for one npc**, worked out from the code and not measured. A villager strolls at 0.8 metres a second and goes straight half of the time, then bends its way for 2.6 seconds at up to half a
+radian a second (`npc_look_around`): one is sent a second or so, with the 2 second one counted. Chased it runs at 2.4 and turns three times as hard: about 4 a second, which is a guess.
+
+| | Its own | With its share of the packets, 100 near | Alone near a player |
+|---|---|---|---|
+| standing | 0 | 0 | 0 |
+| walking a street | 7 | **11** | 44 |
+| chased about | 28 | **32** | 180 |
+
+A town of 100 all walking is **1.1 kB a second** for one client, where ten a second for each was 10. Alone it's the packet that costs, not the npc. The player beside it has one going out anyway
+for the other player's place, and then it's 7.
+
+**Where it's worse**
+- **A jump** isn't on the ground, so height goes with it ten times a second: 90 bytes for that second. If many jump, the copy could fly the arc by itself from how it took off
+- **Knocked back**: the copy hears of it a tenth of a second late, having walked on by then, and is eased back over about as long. It never shows a hit it wasn't told of
+- **A crowd pushing**: small pushes stay in the band. A crush sends each up to ten times a second, 74 bytes, about what it was. Copies don't push each other, or they'd be pushed twice
+- **A lost packet**: the copy walks on the old way until the next, 2 seconds at worst: 1.6 metres for a stroll, 5 for a run. Its own land stops it at a wall
+- **Another height**: on a bridge where the way under it is as near, the feet could find the wrong floor. The one every 2 seconds puts it right
+- 25 cm and 20 degrees are to be tried by eye. Half of that is sent about one and a half times as often
 
 ## Block edits in it
 
 A block needn't be an entity: its chunk is one, and an edit is a change of that chunk. A chunk needs no ID, its place says which it is on every machine.
 
-- **What differs from the seed** is kept with the chunk, `ChunkEdits`, one for each block, the last one only. A chunk that comes near is sent those. They're written into its
-  chunk file as a section of their own: a file has the whole octree now, and which of its blocks were edited can't be told from it without making the chunk again. A saved realm's old edits
+- **What differs from the seed** is kept with the chunk, `ChunkEdits`, one for each block, the last one only. A chunk that comes near is sent those. They're written in
+  a file of their own beside its chunk's: that one has the whole octree now, and which of its blocks were edited can't be told from it without making the chunk again. A saved realm's old edits
   then reach clients too, which they don't today
 - **What goes** from chunks3/net: its packet, `NetVoxelOutbox`, `NetVoxelLog` (one list for the whole realm, searched through for each edit and each chunk made), and
   `NetVoxelsSent` for a late joiner
 - **What stays**: only a player's edits are shared, as water and dungeons are made alike by every machine. A client sees its own edit at once, and sends it as an ask. The owner of the
   chunk decides, and its answer goes to everyone, who made it too, so two edits of one block end alike. They go in by the chunk's `VoxelNodeQueue`, marked as from the room. A chunk made again gets its
   edits again
-- **New**: the owner checks an edit is in reach and its block exists. Nothing does today
+- An edit of a block this build doesn't have is dropped, as it would crash. Nothing checks that today
 - **An edit for a chunk not there yet** waits for it by its place. The same place keeps a chunk's edits once it unloads in a realm with no
   file to write them to, as a client's, or they'd be lost there
 - Doors go the same way once opening one goes through the queue. Today it's set straight on the chunk, which nothing hears
@@ -149,7 +168,7 @@ A block needn't be an entity: its chunk is one, and an edit is a change of that 
   number and a count would do too, but then a thing has two identities. With a million things the chance that any two match is about 1 in 37 million
 - **Owner**: `OwnerLink`, from the thing to the peer that runs it. Today it's the
   host, or the player for their own character
-- **Whose word counts**: a value is taken only from its thing's owner. A `SharedTrusted` one is taken only from a trusted host, whoever the owner is
+- **Whose word counts**: a value is taken only from its thing's owner, asked in one place, `share_takes` (below, Cheating)
 
 ## What only the owner's copy has
 
@@ -160,7 +179,7 @@ zox_add(zox_id(Npc), OwnerOnly);            // in ai, beside its definition: a b
 ```
 
 `sharing` leaves those out as it makes another machine's copy, and nothing else. A system that never heard of sharing asks for `Npc` and doesn't find the copy. A copy has
-`SteerTo` instead, the place it was last told, and one system in `sharing` moves it there, as peers' bodies move now.
+`SteerTo` instead, what it was last told, and one system in `sharing` walks it on from there and moves it to that, as peers' bodies move now.
 
 **When the owner changes**, `sharing` takes them off the old copy and puts them on the new one, as its prefab has them. An npc looks round afresh, its place, home, health and level
 go on. One whose value matters (a shot's `Damage`) is marked `Shared` too and is sent with the handover. An owner that vanished can't send it, so its shots are gone.
@@ -194,7 +213,7 @@ skill, which is ours. Harm goes through `change_stat_state`, so that's where a h
 | On the definition | Meaning |
 |---|---|
 | nothing more | reliable and in order, sent when it changes |
-| `SharedOften` | packed small and not resent, at `SharedRate` a second (10 if not set). Once it stops changing its last value goes reliably |
+| `SharedOften` | packed small and not resent, sent when the copy would guess it wrong, `SharedRate` a second at most (10 if not set). Once it stops changing its last value goes reliably |
 | `SharedAll` | to everyone, near or not |
 
 - **Near** is by chunk, as npcs spawn, with a chunk more before it's dropped so nothing flickers at the edge. A link from the peer to the thing says it has been told.
@@ -225,12 +244,13 @@ measure them.
 | Transforms | `Position3D` and `Rotation3D`, `SharedOften`. A body here is steered to them, as peers' are now |
 | Npcs | kind (its prefab), seed, home, level, place. The body is made again from its seed, as a loaded pal's is |
 | Items lying about | the item's link, its count, its place. Its owner decides who picked it up |
-| Health | `StatValue`, `SharedTrusted`, a child of its character |
+| Health | `StatValue`, a child of its character |
 | The realm's time | `ClockTime` on the realm, `SharedAll`, `SharedOften`, once in 5 seconds. Each clock runs on between |
 | Block edits, doors | entries of their chunk, above |
 | Chat | an entry said once. The journal already has the order and the resending, and a line is no longer cut to what a 64 byte packet holds. Its log, its cleaning and its limit on how often stay in logs/net |
 
 A hit on something another machine runs is an ask, the same kind of entry. That's for the combat step, and until then it does nothing.
+An item is asked for the same way: the first to ask its owner gets it, the owner says so once and the item goes, so two friends don't both have it. A player owns their own health, so a hit on one is asked of them.
 
 ## Steps
 
@@ -243,10 +263,10 @@ Each lands alone, with a headless test of several programs seen to fail first.
 3. **A tree comes, changes and goes**: `share`, names, children, links, one observer, joining late, only its owner's word. Test: a bare tree on three machines, one of them late, a link that comes
    before its target, a value from a machine that isn't the owner refused, and one written to a copy caught
 4. **Near.** The host has land only round its own player now, so it keeps some round each peer too, which costs it memory and time for each. Test: a thing far from one client isn't there, and is once it comes near
-5. **What changes a lot, and `OwnerOnly`**: the small packet, the band, copies steered. Test: a thing that moves is where it should be on all, to within what its bytes can say and how far it goes in a tenth of a second,
-   and exactly there once it stops
+5. **What changes a lot, and `OwnerOnly`**: the small packet, the band, copies steered. Test: a thing that moves is where it should be on all, to within the band and how far it goes in a tenth of a second, and exactly there once it stops. One that walks
+   straight is sent once in 2 seconds, counted
 6. **Npcs.** A client's chunks spawn none, the host's spawn round every player. Test: all agree who's there and where. A town measured. `network_lan_copies` starts here
-7. **Block edits**, with `ChunkEdits` in the chunk's file. Before the host drops, as who takes over must have them. Test: `network_lan_voxels` as it is, one joining late, and a saved realm's old edits
+7. **Block edits**, with `ChunkEdits` in a file of their own. Before the host drops, as who takes over must have them. Test: `network_lan_voxels` as it is, one joining late, and a saved realm's old edits
 8. **The host drops**, below
 9. **Players' transforms move over**, and `zox_packet_transform` and the peer's own fields go. After npcs, so what works is replaced by what's proven
 10. **The realm's time, items lying about**
@@ -274,17 +294,31 @@ Not planned here, only not shut out. Changing owner is changing `OwnerLink`.
 - **A region handed over**: the old owner sends the last values reliably, then the new owner and a count of how often it has changed hands. The new one starts only then, so
   nothing is run twice
 - **An owner that vanishes**: the next for that region takes it, as in step 8. What it did in its last moments is lost
-- **Two that disagree**: the higher count holds. If it's the same, the trusted host's word
-- **Cheating**: who owns a part can lie about it, where an npc stood or that it died. So items, money, health, experience and who won are `SharedTrusted`, and a player's part only
-  asks for them. Block edits from a player's part are checked by a trusted host
+- **Two that disagree**: the higher count holds. If it's the same, the first host's word
+
+**Players host the areas they're in, the main host alone has the save files** (2026-12-29, later). Nobody then has to keep land round anyone else.
+- An area's owner sends the main host each `Saved` change of its things and each edit of its chunks, whoever is near. It keeps each until the host says it's written, which isn't the same as heard
+- Those changes are written as for a file, with full names and IDs. The host adds them to the thing's journal without having the thing in its world
+- It writes a chunk's edits without having the chunk, so they're in a file of their own, added to like a journal (step 7)
+- **In the way of it in steps 1 to 4**: nothing, if three things are kept to. A journal is between any two machines, on the peer and never "the host's" (1). Who writes a tree says for which tag and in which
+  form (2). The land kept round a peer is one component on the peer, that nothing else counts on, so it can be taken off (4)
+
+## Cheating, later
+
+It's friends' games for now, so nothing is built against it and none of the steps are for it. There's room: whether a received change is taken is asked in **one place**, `share_takes(world, from, thing, definition)`.
+Today it takes what comes from the thing's owner and nothing else, which is what keeps two machines from disagreeing. These would go in there, with no feature or packet touched:
+- **Trust is a level**, not a yes or no: `TrustLevel` on a player, and on a definition the least it needs, as `SaveLod` is on a root and on a definition. None on a definition needs none. The two are compared.
+  A change from someone below it isn't thrown away: it's an ask to a host trusted enough, which decides. Items, money, health, experience and who won would need the most. Friends start with full trust
+- a block edit in reach of who made it, and a player's part looked over by a host trusted enough
+- how much one may make or ask for in a second
 
 ## The core
 
 Nothing in flecs. One thing in src/_ may be needed, and would be asked for with numbers: `resolve_entity_id` looks through every ID in the world. It's used once for each member
 made, an npc's children too, and everything after goes by number. If step 6 shows it's slow, it needs an index.
 
-## To decide
+## Decided 2026-12-29
 
-1. Saves' random `ID` as the shared identity (recommended), or an owner's number and a count beside it?
-2. Is it right that a split lan becomes two worlds, with the first host's holding after?
-3. Players' transforms move over after npcs (recommended), or before?
+- Saves' random `ID` is the shared identity
+- A split lan is two worlds. The first host's save holds after
+- Players' transforms move over after npcs

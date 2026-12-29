@@ -15,6 +15,9 @@
 #include "fun/_.c"
 #include "eve/_.c"
 #include "ui/_.c"
+#ifndef zox_disable_net
+    #include "net/_.c"
+#endif
 #ifdef zox_tests
 #include "tst/_.c"
 #endif
@@ -24,6 +27,9 @@ void import_logs(ecs* world) {
     zox_components_game_log(world);
     zox_events_game_log(world);
     zox_add_module(logs_ui);
+#ifndef zox_disable_net
+    zox_add_module(logsnet);
+#endif
 #ifdef zox_tests
     zox_tsts_game_log(world);
 #endif

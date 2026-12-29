@@ -10,21 +10,13 @@
  *      with Back and Host
  *  - Host: a new realm or continue one, its room opens as it plays (NetHosting, games/net)
  *  - the pause menu says the room hosted or joined
+ *  - Tab held (ActionPlayers, a gamepad's Select): who is in the room
  *
  *  Off with zox_disable_net.
  */
-zox_tag(MenuMultiplayer);   // the rooms hosting on the lan, a footer to host one
-zox_tag(MenuHostPick);      // hosting: a new realm, or the last one
-zox_tag(NetRoomRow);        // a row's text in the multiplayer menu (its button's ChildIndex, the room it shows)
-zox_tag(NetRoomLabel);      // the pause menu's line: the room hosted or joined
-
-void zoxd_components_netui(ecs* world) {
-    zoxd_tag(MenuMultiplayer);
-    zoxd_tag(MenuHostPick);
-    zoxd_tag(NetRoomRow);
-    zoxd_tag(NetRoomLabel);
-}
-
+#include "com/_.c"
+#include "fun/_.c"
+#include "ins/_.c"
 #define zox_net_menu_rows 6         // rooms shown at once
 #define zox_net_menu_row_chars 34   // a row's width, in characters (a room's name and its players)
 
@@ -242,6 +234,8 @@ void net_room_rows_system(iter* it) {
     zox_sys_on_end();
 } zoxd_system(net_room_rows_system);
 
+#include "sys/_.c"
+
 // the pause menu's room line: under it, the room the first player hosts or joined, and how many play in it
 static inline byte net_room_label_text(ecs* world, entity player, char* text, int size) {
     const entity link = zox_valid(player) ? zox_get_link(world, player, NetLink) : 0;
@@ -295,12 +289,8 @@ void import_hudsnet(ecs* world) {
     zox_module(hudsnet);
     zoxd_components_netui(world);
     add_main_menu_button("Multiplayer", "Join or host a game on the lan", &button_event_menu_multiplayer);
-    zox_system(
-        net_room_rows_system,
-        zoxp_update,
-        [out] texts.TextData,
-        [none] hudsnet.NetRoomRow
-    );
+    spawn_actions_huds_net(world);
+    zox_systems_huds_net(world);
     zox_on_add(net_pause_label_event, [none] huds.MenuPaused);
     zox_on_add(net_joined_menu_event, [none] networking.NetJoined, [none] networking.NetPlayer);
 #ifdef zox_tests

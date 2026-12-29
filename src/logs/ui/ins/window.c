@@ -21,7 +21,7 @@ entity spawn_player_menu_game_log(ecs* world, entity player) {
     const entity canvas = zox_get_link(world, player, CanvasLink);
     const entity character = zox_get_link(world, player, CharacterLink);
     const entity log = zox_valid(character) ? zox_get_child_by_id(world, character, zox_id(GameLog)) : 0;
-    const char* names[] = { "All", "Combat", "Items", "Levels", "Quests" };
+    const char* names[] = { "All", "Combat", "Items", "Levels", "Quests", "Chat" };
     const byte bar_width = window_list_bar_width / 2;
     SpawnList data = {
         .visible_count = game_log_rows,

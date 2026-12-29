@@ -7,6 +7,7 @@ zox_tag(GameLogCombat);
 zox_tag(GameLogItem);
 zox_tag(GameLogLevel);
 zox_tag(GameLogQuest);
+zox_tag(GameLogChat);
 
 void zox_components_game_log(ecs* world) {
     zoxd_tag(GameLog);
@@ -17,4 +18,5 @@ void zox_components_game_log(ecs* world) {
     zoxd_tag(GameLogItem);
     zoxd_tag(GameLogLevel);
     zoxd_tag(GameLogQuest);
+    zoxd_tag(GameLogChat);
 }

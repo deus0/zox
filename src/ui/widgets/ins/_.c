@@ -14,6 +14,7 @@
 #include "scrollbar.c"
 #include "scrollview.c"
 #include "list.c"
+#include "input_line.c"
 #include "item_list.c"
 #include "dropdown.c"
 #include "menu.c"

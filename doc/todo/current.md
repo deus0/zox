@@ -186,14 +186,9 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - a pickup knows who dropped it (a link), and has a cooldown: longer for the one who dropped it, so it isn't sucked straight back, while
         another takes it nearly at once
       - one of a stack, or all of it. What's worn or a shop's ware isn't dropped so
-21. [ ] [networking] playing together on one machine first (2026-12-29)
-      - tests of several programs at once, a host and two or more clients on this machine: finding the room, joining, moving, building, leaving.
-        No graphics in any of them, and the least simulated (tiny flat land, no npcs, `SimulationLod` at its coarsest)
-      - chat: a line typed in the game and a log of what's said, made of the terminal's parts. Reliable messages are there (zox_packet_msg)
-      - hold Tab to see the players in the room (asked 2026-12-29): a list while it's held, the host and yourself marked
-      - one pattern for sharing things, as saves have (2026-12-29): a component's definition is marked as shared and the engine sends, spawns and
-        removes it on the others, no packets by hand for each feature. A proposal first, doc/plans/net_sync.md
-      - npcs from the host by it, its first user: it spawns and moves them, the others spawn none of their own
+21. [ ] [networking] playing on a lan works (2026-12-29): tried between two machines it didn't
+      - done: why it didn't, tests of several programs, chat, the players in the room on Tab ([done.md](done.md))
+      - next: sharing like saving, a step at a time ([engine.md](engine.md#networking))
       - then what's dropped goes through the host, so one player gets it ([engine.md](engine.md#networking))
       - later: between two machines the host's room never showed in the list, not reproduced ([bugs.md](bugs.md))
 22. [ ] [tests] a test of the whole game in a program kept open too (2026-12-29): a game is modules as the engine is, so a change is built alone and

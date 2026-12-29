@@ -7,7 +7,17 @@ Networking, platforms, devops, tests, tools: features to do, by module. The near
 ## Networking
 What it should be: [design](../design/networking.md). Rooms on the lan, how they work: [modules/networking.md](../modules/networking.md), done so far:
 [plans/networking.md](../plans/networking.md). In order, towards playing a whole game together. Each in the net/ sub
-module of the module that owns it, with a two process test (network_pair) where it crosses machines.
+module of the module that owns it, with a test of several programs (network_lan) where it crosses machines.
+- Sharing like saving (2026-12-29): a thing and its components are marked shared and the engine does the rest, [plans/net_sync.md](../plans/net_sync.md). A step at a time, each looked over before the next
+	1. the journal's way there: in order, resent until it arrives. Chat moves onto it
+	2. saves' tree writer and reader in a sub module of their own, opened up to write for a peer too
+	3. a tree comes, changes and goes, with its children and links
+	4. only to who is near
+	5. a place in a small packet, sent when the copy would guess it wrong, and copies without what makes them run
+	6. npcs from the host
+	7. block edits, those from before the room opened too
+	8. the host drops and another takes over
+	9. players' transforms, then 10. the realm's time and items lying about, then 11. health and hits
 - Load the host's chunks: a client asks for the chunks the host has edited or saved (Edited, its chunk files), the
   host sends their octrees (and block datas, actives) in pieces, reliably; the client uses them instead of generating
 	- a saved realm hosted later: its edits from before are in its files, not the room's edit log (chunks3/net)
@@ -21,7 +31,6 @@ module of the module that owns it, with a two process test (network_pair) where 
   (after current.md 0.3 item 13)
 	- between two packets, and when one is lost, the ghost carries on at its speed as it does for the muscles' lateness, further by the packet's age
 	- two machines' bodies won't fall the same way: where a body stands, that it fell and what a hit did are the host's, the limbs each machine's own
-- Chat: messages are reliable already (zox_packet_msg), a box to type in and a log to read them
 - The realm's time and weather from the host (ClockTime), so day and night match
 - The host drops: a player takes over with the world as it is, the first host's save holds when they're back ([design](../design/networking.md#whose-save-holds))
 - Several hosts, and players owning parts of the simulation: later, its design in [networking.md](../design/networking.md#larger-worlds-later)
@@ -35,6 +44,11 @@ module of the module that owns it, with a two process test (network_pair) where 
 - A player joining a game in play: sent its npcs, drops and time, not just its edits
 - Low priority, friends play together for now (2026-12-29): checks against cheating, edits in reach, blocks that exist, a rate limit
 - Rooms past the lan: join by an address, a relay or hole punching, room passwords, a player limit
+	- a server of our own for it, later (2026-12-29), its address in the game's data and never in the engine's code. Oracle's free one gives an arm machine
+	  of 2 cores and 12 GB and 10 TB out a month, and may take back one that sits idle for a week, so a build for arm linux without graphics
+- Two players of a split screen in a room: the second is sent to nobody, and what it says comes under the first's name
+- The host closed or lost: a client is told nothing on screen and plays on alone, till the host's drop is handled
+- A room lets in more than the 32 it handles
 - Bandwidth: transforms quantized and only when changed, only what's near each player (interest), batched packets
 - Tests: a packet loss flag (drop a share of datagrams, reliable packets still arrive), three processes
 
@@ -113,7 +127,6 @@ Design and examples are in [Engine arguments and terminal commands](../engine/ar
   - `split_screen_huds`: two direct canvases and their cameras, without a complete coop game
   - `touch_play`: touch-driven action selection and movement without a full realm
   - `xr_navigator`: the simulated XR navigator and viewport, without a full game
-  - `network_pair`: direct host/client transform and placement checks without the long network soak
 - Core allocated-component stress: extend arrayd_moves and queue_moves with more component combinations, payload
   sizes and table shapes, measuring Flecs' retained tables apart from leaked payloads. Allocation regression tests
   stay in core, not spawning high module game objects to measure them

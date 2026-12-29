@@ -5,7 +5,8 @@ const double game_log_interval = 0.2;    // between lines coming up (sys/show.c)
 const double game_log_seconds = 6;
 const float game_log_fade_time = 1;
 #define game_log_lines_max 6
-#define game_log_bottom 46      // its lowest line's bottom, over the actionbar (scaled by ui_scale)
+#define chat_field_bottom 46    // the line to type in, over the actionbar (logs/net), scaled by ui_scale as the next
+#define game_log_bottom 66      // its lowest line's bottom, over the line to type in
 #define game_log_font_least 10  // its letters at their fewest pixels (a phone's): under it an i loses its dot
 
 // its alpha and its children's (its text's glyphs) to nothing, the last tween deletes it

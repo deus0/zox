@@ -30,7 +30,7 @@ static inline byte peek_at_packet(
 //  - unknown types and packets too short for their type's header are dropped
 //  - acks clear the reliable packet they answer (ReliableQueue)
 //  - reliable packets are acked, and dropped if they came before (NetReceived)
-//  - messages are logged, the rest queued (PacketQueue) for the systems that handle them
+//  - the rest are queued (PacketQueue) for the systems that handle them
 void packet_recieve_system(iter* it) {
     zox_sys_on_begin();
     byte dbg_log = 0;
@@ -104,17 +104,6 @@ void packet_recieve_system(iter* it) {
                 if (net_received_before(&received->value, ip, port, seq)) {
                     continue;
                 }
-            }
-            if (type == zox_packet_msg) {
-                PacketReader r = packet_reader(buffer, size);
-                packet_read_byte(&r);
-                packet_read_ushort(&r);
-                char text[zox_packet_max];
-                packet_read_text(&r, text, sizeof(text));
-                if (dbg_log && r.ok) {
-                    zox_log("[net] message [%s]", text);
-                }
-                continue;
             }
             PacketUpdate update = { .type = type, .ip = ip, .port = port, .size = (byte) size };
             memcpy(update.data, buffer, size);

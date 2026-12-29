@@ -72,19 +72,8 @@ static entity terminal_spawn_panel(ecs* world, entity canvas, int2 size, byte la
 
 // what's in one: the line typed in at the bottom, what was said over it
 static void terminal_spawn_contents(ecs* world, entity panel, int2 size, float scale, byte layer) {
-    const entity2 field = spawn_button(world, prefab_button, panel, "",
-        (int2) { 0, 17 * scale }, (int2) { size.x - 12 * scale, 24 * scale }, (float2) { 0.5f, 0 },
-        zox_alignment_left, terminal_font_size * scale, byte2_single(4 * scale),
-        style_fill(world, zox_id(Button)), style_outline(world, zox_id(Button)), style_font(world, zox_id(Button)), style_font_outline(world, zox_id(Button)));
-    zox_add(field.x, TextLabel);
-    zox_add(field.x, TextInput);
-    zox_add(field.x, Mask);
-    zox_add(field.x, TextInputSubmit);
-    zox_setv(field.x, ClickEvent, &on_click_input_field);
-    zox_setv(field.x, Layer, layer + 1);
-    zox_setv(field.y, Layer, layer + 2);
-    zox_setv(field.y, Anchor, ((float2) { 0, 0.5f }));
-    zox_setv(field.y, LayoutPosition, ((int2) { 4, 0 }));
+    spawn_input_line(world, panel, (int2) { 0, 17 * scale }, (int2) { size.x - 12 * scale, 24 * scale }, (float2) { 0.5f, 0 },
+        terminal_font_size * scale, 4 * scale, layer + 1);
     const int2 log_size = terminal_log_size(size, scale, 0);
     const entity log = spawn_layout2(world, ui_prefab_for(world, prefab_layout2, panel), panel,
         (int2) { 0, -terminal_log_top * scale - log_size.y / 2 }, log_size, (float2) { 0.5f, 1 }, layer + 1);

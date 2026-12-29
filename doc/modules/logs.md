@@ -10,7 +10,7 @@ feel is in [ui.md](../design/ui.md). Not the debug prints (`zox_log`), which are
   children, oldest first. A respawn keeps it: as the body goes (`CharacterJournalUnload`) it waits on the player for the next character
 - `GameLogEntry`: a line, with its text (`TextData`, written as it happens), its time (`GameLogTime`, seconds on its
   realm's clock), a kind and a link to what it's about (`DataLink`, gone with it)
-- the kinds are tags: `GameLogCombat` `GameLogItem` `GameLogLevel` `GameLogQuest`. A kind's text colour is the element
+- the kinds are tags: `GameLogCombat` `GameLogItem` `GameLogLevel` `GameLogQuest` `GameLogChat`. A kind's text colour is the element
   style tagged by it, neutral in the module, a game's own from its theme
 - past `game_log_max` (100) lines the oldest are deleted as one's added (eve)
 - not saved
@@ -30,6 +30,7 @@ caller doesn't check. The module comes after huds and before stats. Who calls it
 | experience, a level reached | stats/sys/experience.c, level_up.c |
 | items picked up | pickups/fun/collision.c |
 | quests done, their rewards | quests/fun/reward.c |
+| what players say | logs/net |
 
 ## On screen
 
@@ -43,7 +44,19 @@ once come up in a row. `spawn_game_log_line` is the line itself (`GameLogLine`),
 links its log (`GameLogLink`) and its filter's kind (`GameLogFilter`, none is all) and is filled on its `Dirty`
 (ui/eve/list.c). At the bottom it follows new lines, scrolled up it stays on its line.
 
+## Chat
+
+T (`ActionChat`) opens a line to type in under the log's lines. It has the keyboard while it's open, so nothing typed moves the player. Enter
+says it, Escape or B closes it. It's src/logs/net, off with `zox_disable_net`.
+
+- `chat_say` puts it in the log of every player on this machine and sends it to the room, reliably (`zox_packet_msg`). A client's goes to its
+  host, which sends it on to the others. Who said it is the player's name, as on its body
+- text from another machine is only shown, never run: at most `chat_text_max` characters, what the font hasn't is dropped, and the host sends
+  it on as the peer it came from, whoever it says it is
+- a player says one a second (`chat_seconds`), a few at once after being quiet (`chat_burst`). The host drops what's past that, and the
+  player's own game leaves the line open to say again
+
 ## Tests
 
 `game_log` (lines, their cap, a respawn), `game_log_owner` (who has it as characters come and go), `game_log_lines` (on screen one at a time), `game_log_window` (its filter,
-following), and `kill_experience` in stats for a kill's lines.
+following), and `kill_experience` in stats for a kill's lines. Chat: `chat_line`, `network_lan_chat`.

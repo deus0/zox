@@ -1,82 +1,114 @@
 # Networking
 
-- Designed around ECS
-- UDP is for most packets due to speed
-- Small packets, lots of them
-- Secure packets made for important stuff, like connecting to a server
-- a player joins a room, and that room is someone hosting a realm/game
-- players can join a lobby and see open rooms
-- passwords can be added to rooms
+Players in one room on a lan, a host and those who joined, over udp. What playing together should be is in
+[design/networking.md](../design/networking.md), what's left to build in the [todo](../todo/engine.md#networking).
 
 ## Modules
 
-`networking` is a base module: transport and rooms, no game code. A game's net code is a `net/` sub module of the
-module that owns it, built on `networking`, each self contained: `bash bsh/build.sh <game> --nonet` builds without
-them (`zox_disable_net`).
+`networking` carries packets and knows rooms and who's in them, no game code. What a module shares is in a `net/` sub module of its own, built on
+it. `bash bsh/build.sh <game> --nonet` builds without any (`zox_disable_net`).
 
 | Module | Holds |
 |---|---|
-| [networking](../../src/networking) | sockets, packets, reliable packets, the packet queue, registered packet types; rooms, discovery, joining, leaving, peers, their streamed transforms (depth 1) |
-| [games/net](../../src/games/net) | a hosting player's room opens as its game plays (named as its realm), each peer joining is sent the realm's seed and height (`realm`, reliable), a client's game loads it, the game's end leaves |
-| [huds/net](../../src/huds/net) | the Multiplayer menu (a main menu button, `add_main_menu_button`), the host pick, the pause menu's room label |
-| [chunks3/net](../../src/chunks/chunks3/net) | players' block edits (`zox_voxel_origin_player` on `VoxelNodeUpdate`) sent through the room (`voxels`, reliable), the host decides and sends them to every peer, edits from the room applied through each chunk's `VoxelNodeQueue` (`zox_voxel_origin_net`: no drops, not sent again), kept (`NetVoxelLog`), sent to peers joining, reapplied to chunks made again |
-| [controllers/net](../../src/controllers/net) | a player's character streamed (`NetTransformLink`), a joined player's spawn at the host's (`SpawnPosition`), peers' bodies |
-
-A module's own packets: `zox_net_register_packet(name, reliable)` as it's imported (its id is its order, the same in
-each process of a build); it reads a room's or net player's `PacketQueue` for them. The welcome carries a hash of
-the registered types: a client of another build doesn't join.
+| [networking](../../src/networking) | sockets, packets, reliable packets, registered packet types, rooms, finding, joining and leaving them, peers and where each is |
+| [games/net](../../src/games/net) | a hosting player's room opens as its game plays, each who joins is sent the realm's seed and height, a client's game loads it, the game's end leaves |
+| [huds/net](../../src/huds/net) | the Multiplayer menu, the host pick, the pause menu's room label, the players in the room |
+| [chunks3/net](../../src/chunks/chunks3/net) | block edits |
+| [controllers/net](../../src/controllers/net) | a player's character streamed, where one who joins spawns, the peers' bodies |
+| [logs/net](../../src/logs/net) | chat |
 
 ## Entities
 
 | Entity | Prefab | What it is |
 |---|---|---|
-| Room | `net_room` | a host's: its socket on a host port (`SERVER_PORT` and the 7 after it), a random `NetRoomId`, its `ZoxName`; `NetLink` its host player, `NetTransformLink` what it streams |
-| Net player | `net_player` | a client's: its socket (any free port), a host connection child, the rooms it found (`NetRoomsFound`, an array), `NetJoined` once welcomed |
-| Peer | `net_peer` | another player in the room: on the host each client (its endpoint), on a client each one the host told it of; `NetPeerId`, its `Seed`, its streamed `NetPosition` and `NetRotation` |
-| Body | `net_body` (controllers/net) | a skeleton character in the realm for each peer (`NetBodyLink`, `NetPeerLink` back: deleted with its peer) |
+| Room | `net_room` | a host's: its socket, a random `NetRoomId`, its `ZoxName` (the realm's) |
+| Net player | `net_player` | a client's: its socket, a host connection child, the rooms it found (`NetRoomsFound`), `NetJoined` once welcomed |
+| Peer | `net_peer` | another player in the room, a child of the room or net player: `NetPeerId` (0 the host's), its `Seed`, `NetPosition`, `NetRotation`. On the host it has the client's address, on a client the host's |
+| Body | `net_body` | a character standing in for a peer (`NetBodyLink`, `NetPeerLink` back: it goes with its peer) |
 
-A player and its room or net player link each other with `NetLink`. In a game the room or net player is a child of
-the realm (games/net), so it goes with it.
+A player and its room or net player link each other with `NetLink`, and what it streams is `NetTransformLink`. In a game the room or net player is a
+child of the realm, so it goes with it. `net_room_of(world, player)` is the room a player is in, a split screen's second player too, who has no
+`NetLink`. `net_peers` lists its peers.
+
+## Finding a room
+
+The Multiplayer menu's net player asks who's hosting once a second (`net_send_discover`), at each of the 8 host ports from 12346. A host answers with its
+room's id, name and how many are in it. One not heard from for 3.5 seconds leaves the list.
+
+It asks at 255.255.255.255, at each network's own broadcast address ([broadcast.c](../../src/networking/fun/broadcast.c)) and on loopback. The first
+alone isn't enough: the system sends it out of one network only, the one with the way out, so with a vpn on it never reached the lan. A host heard
+at two addresses is one room by its id, and the first address is kept.
+
+The host's port is udp, the first free of 12346 to 12353: a firewall there has to let those in, or nobody finds the room.
+
+## Joining and leaving
+
+1. A room's row sends a join with a character seed of the player's own
+2. The host makes a peer of it and welcomes it with its id and a hash of the packet types: a client of another build doesn't join. It's told of the
+   host and the others, they of it, and games/net sends it the realm
+3. The client's game makes the realm from its seed, with no folder, so nothing of it is saved there. Its character spawns where the host's is
+4. A client leaving says so, and the host tells the rest. A host closing its room tells everyone. Both are said three times, as the socket closes after
+5. One not heard from for 15 seconds has left (`zox_net_peer_timeout`), by `zox_net_clock`: a stalled frame moves that a quarter second at most, so a slow
+   load drops nobody
+
+A client told the room closed, or that lost its host, has no peers any more and plays on alone in its copy of the realm. Nothing says so on screen.
 
 ## Packets
 
-A packet's first byte is its type (`src/networking/dat/_.c`). Written and read with `PacketWriter` and `PacketReader`
-(`fun/packet.c`): little endian, bounds checked, a short packet is dropped by its reader.
+A packet is 64 bytes at most (`zox_packet_max`), its first byte its type ([dat](../../src/networking/dat/_.c)). `PacketWriter` and `PacketReader` write and read it,
+little endian. A read past its end gives 0 and clears `ok`, so a reader checks `ok` before it uses anything.
 
-- **Reliable** (`zox_packet_is_reliable`): join, welcome, peer, peer left, chat messages. A sequence number follows the
-  type. The receiver acks it and drops a repeat (`NetReceived`), the sender keeps it in its `ReliableQueue` and
-  resends it every 0.2s until it's acked, giving up after 25 sends.
-- **Unreliable**: transforms (10 a second, `zox_net_transform_rate`, a tick each: an older one is stale and dropped),
-  discover and room replies (asked again each second), pings, and leave and room closed (sent three times, the
-  socket closes after).
+| | Reliable | The rest |
+|---|---|---|
+| Which | join, welcome, a peer came or left, chat, the realm, block edits | transforms, asking for rooms and the answers, pings, goodbyes |
+| Promise | arrives and is handled once | none: the next one replaces a lost one |
+| Order | **none**, a later one can be handled first | an older transform than the last is dropped, by its tick |
+| How | sent every 0.2 s till it's acked (`ReliableQueue`), a repeat dropped by its number (`NetReceived`, the last 64) | sent once |
+| Given up | after 25 sends, 5 seconds, with a warning in the log. Whoever sent it isn't told | |
 
-`packet_recieve_system` reads each datagram whole, drops unknown types, answers acks, and queues the rest
-(`PacketQueue`). The systems that handle a packet read it while it's processed (a frame), then it's removed.
+`packet_recieve_system` puts what comes in the room's or net player's `PacketQueue`. It's there to handle for one frame (`zox_packet_queue_process`), then gone.
 
-## Joining
+## What's shared
 
-1. Multiplayer (main menu): the player's net player asks who's hosting (`zox_packet_discover`, broadcast and
-   loopback, each host port). Hosts answer with their room's id, name and players; the menu lists them.
-2. A room's row: a join (reliable, with a character seed of the player's own: its `Seed`).
-3. The host spawns a peer for it, welcomes it (its peer id, the protocol hash), tells it of the host and the others
-   (peer packets), and tells the others of it. games/net sends it the realm's seed and height.
-4. The client's game loads the realm from its seed (no folder: nothing's saved), its character spawns where the
-   host's is (`SpawnPosition`, set from the host's peer, `player_start_system`), from its own seed.
-5. Playing: each sends its transform to the host, the host relays it to the others and sends its own. A body follows
-   each peer: steered by its velocity (physics moves and collides it, its legs walk by it), turned to its rotation, put
-   there if it's far (a teleport).
-6. Leaving (the game ends): a client says so, the host tells the others; a host closes its room. A peer not heard from
-   for 15 seconds has left (`zox_net_peer_timeout`), timed by `zox_net_clock`: a stalled frame (a load) moves it a
-   quarter second at most, so a hitch drops nobody.
+| What | Who says how it is | How |
+|---|---|---|
+| Where a player is and faces | the machine that plays it | 10 a second, a client's to the host, who sends it on. A body closes on it by its velocity, goes through terrain (`NoClip`, as two machines' land can differ) and is put there if it's 16 metres off |
+| A player's looks | everyone, from its character's seed | its body and name come out the same. It wears a new player's clothes, not what it has on |
+| The land | everyone, from the realm's seed and height | nothing but those is sent |
+| Block edits | the host | a client's goes to the host, who does it and sends it to everyone, the one who made it too: two of one block end as the host's |
+| Chat | the host | sent on as the peer it came from, whoever it says it is. Its limit, cleaning and window are in [logs.md](logs.md#chat) |
+| Who's in the room | the host | Tab held, or a gamepad's Select (`ActionPlayers`), lists them |
 
-## Hosting
+A room keeps every edit made in it, the last of each block (`NetVoxelLog`). One who joins late is sent them all, and a chunk made again has them put back.
 
-The Multiplayer menu's footer: Host, then New Realm or Continue. The player is tagged `NetHosting`; once its game
-plays, games/net opens its room (`net_host`). The pause menu's label says `Hosting <name> :<port> [players]`, or
-`Joined <name> [players]` on a client.
+Not shared, each machine has its own:
+- npcs, fights, health and items, worn, carried or dropped
+- the time of day and the weather
+- a door opened, as it isn't an edit in the chunk's queue
+- a saved realm's edits from before it was hosted
+- the second player of a split screen: others see and hear only the first, and what the second says comes under the first's name
 
-The port is UDP, the first free of 12346 to 12353: a firewall on the host has to let those in. Browsing asks on every network the machine is on
-([broadcast.c](../../src/networking/fun/broadcast.c)), as 255.255.255.255 goes out of one only, the vpn's if there is one.
+## Sharing something
+
+1. `zox_packet_x = zox_net_register_packet("x", reliable)` as your module is imported. Its id is its order, so every program of a build has the same
+2. Send: `packet_writer_reliable(zox_packet_x)`, `packet_write_*`, then `net_send_reliable_from(world, room, address, port, &w)`. A host sends to each of `net_peers`, a
+   client to its `net_host_connection`
+3. Receive: a system over `PacketQueue` takes the ones of your type in `zox_packet_queue_process`. Read the type, then the number if it's reliable, then yours, and check `ok`
+4. Check who sent it before you believe it: `net_peer_at` on a host, `net_endpoint_is` with the host connection on a client. An id in a packet is only what the sender says
+5. A host sends on what the others should have
+6. One who joins late: mark each peer as sent with a tag, as `NetRealmSent` and `NetVoxelsSent` do
+
+[chat](../../src/logs/net/fun/say.c) is the smallest that does all but the last.
+
+## Good to know
+
+- Two programs on one machine find each other over loopback, which hides what goes wrong between two machines. That's why a test's each have one of their own
+- Reliable isn't ordered. What needs an order carries it, or doesn't depend on it: the realm can come before the welcome, a move before its peer
+- A peer spawned this frame isn't a child of its room till the frame's end, so `net_peers` doesn't have it yet
+- A packet handled in the wrong frame is lost for good, as it was acked when it came. A system that can't use it yet has to keep what it needs of it
+- A host with no character yet, or a client that's loading, pings once a second. The 15 seconds run on otherwise
+- Rooms are for 32 peers (`zox_net_peers_max`): a host lets more in, but what goes to each of `net_peers` goes to 32
+- `--net-lose <n>` loses n of 100 packets, `--net-port <n>` moves the ports, so two sets of programs on one machine don't meet
 
 ## Tests
 

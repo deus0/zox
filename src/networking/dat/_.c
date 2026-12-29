@@ -5,7 +5,7 @@
 #define zox_packet_connect         1    // [type]
 #define zox_packet_connect_confirm 2    // [type]
 #define zox_packet_reconnect       3    // [type]
-#define zox_packet_msg             4    // reliable [type][seq][length][text]: a chat message
+#define zox_packet_msg             4    // reliable [type][seq][peer id][length][text]: what a player says (logs/net)
 #define zox_packet_msg_confirm     5    // [type]
 #define zox_packet_ack             6    // [type][seq]: a reliable packet arrived
 #define zox_packet_discover        7    // [type][version]: who's hosting? (broadcast)

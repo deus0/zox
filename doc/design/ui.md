@@ -17,8 +17,9 @@
 - what happened to a player in short lines: "You hit Slime for 4", "You killed Slime", "You got 3 Wood", its colour its kind
 - on screen: the newest lowest at the bottom left, over the action bar, coming up one after another, fading in seconds;
   big news is a toast's
+- what players say is a line of it, by who said it, typed under its lines as the game goes on
 - its window: the time of day in the realm and the line, the newest at the bottom as the lines on screen, so it reads as
-  a story and new ones come where the eye is; filters All, Combat, Items, Levels, Quests
+  a story and new ones come where the eye is; filters All, Combat, Items, Levels, Quests, Chat
 - hits show as their popups do, whole, under 1 its tenths
 
 ## Windows
