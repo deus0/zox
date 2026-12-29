@@ -1,3 +1,4 @@
+| `DropPressed` | a double, on a player's drop action: when it was pressed, till it is let go or held |
 # Actions
 
 An action is a skill a character uses, picked from its action bar. The module keeps the character in step with its active
@@ -18,6 +19,8 @@ gets its placement preview, and `/give` gives a realm's skill or item to a chara
 | System or event | File | What it does |
 |---|---|---|
 | `active_action_system` | `sys/select.c` | maps `ActionIndex` to the actionbar slot's `DataLink` and sets `ActiveAction`, clears it when it dies |
+| `drop_pressed_event` | `eve/drop.c` | a player's drop action pressed: keeps when (`DropPressed`) |
+| `player_drop_system` | `sys/drop.c` | the drop let go in a tap drops one of the picked slot, held 0.5 s the whole stack (`drop_slot_item`, [pickups.md](pickups.md#dropping-by-hand)) |
 | `action_activate_system` | `sys/activate.c` | on the character's `TriggerActionA`, sets the active action's `ActivateBegin`, unless it is dead, the holder plays dead, a weapon it reaches for is not drawn, or it is already activating, warming up or cooling down |
 | `active_action_hold_system` | `sys/hold.c` | on `ActiveActionDirty`, draws or puts back the action's weapon, raises the skeleton's shoulder, spawns the held item's mesh under the hand bone tagged `HeldAction`, its fingers closed round one with a grip (`ItemOffset`), hung to the ground if it's leaned on (`LeanStick`) |
 | `active_action_restore_system` | `sys/hold.c` | re-triggers `ActiveActionDirty` when a character has an active action but its hand holds no `HeldAction` child (the body was rebuilt) |
@@ -31,6 +34,7 @@ gets its placement preview, and `/give` gives a realm's skill or item to a chara
 ## Functions others use
 | Function | Does | Used by |
 |---|---|---|
+| `get_actionbar_slot`, `get_picked_slot` (ui/fun/slot.c) | a character's actionbar slot by its place, and the one it has picked | src/actions/sys/drop.c |
 | `wield_skill_of` (fun/wield.c) | a weapon's skill, its own or its kind's | zoxel's src/tst/actions/move_views.c |
 | `held_slots` (parts/sys/equip.c) | a character's held slots, one a hand, the right's first | src/actions/tst/held_slots.c, src/actions |
 | `wield_slot` (fun/wield.c) | the held slot whose weapon an action uses (the action its skill) | src/actions/sys/activate.c, src/actions/sys/hold.c |
@@ -43,6 +47,8 @@ gets its placement preview, and `/give` gives a realm's skill or item to a chara
 ## Tests
 | Test | Checks |
 |---|---|
+| drop_action | a drop pressed and let go drops one of the picked slot, held the rest, no other slot touched (manual) |
+| drop_thrown | a drop made by the game's own frames is thrown ahead of the character and lies on the floor (manual) |
 | action_data_ui | action slots activate on touch and move arbitrary data without becoming item-only |
 | gizmo_owner | a raycast gizmo is deleted with its owner, an unowned gizmo is not touched |
 | placement_box | the placement gizmo's box for a sized block, matching multi_block_place's cells |

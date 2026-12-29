@@ -276,6 +276,9 @@ broad for every run: it goes through many cases to find where something breaks. 
 | `neural_learns_choice` | small neurons, and a cluster, a few seeds | an action for each of three things seen is learnt from rewards | `bash bsh/tst.sh neural_learns_choice` |
 | `neural_learns_memory` | the same | a cue gone when it's asked for is learnt | `bash bsh/tst.sh neural_learns_memory` |
 | `actionbar_window` | a bare canvas narrower than ten frames, a character with ten action slots | the window is ten by one and no wider than the canvas | `bash bsh/tst.sh actionbar_window` |
+| `drop_action` | a bare player and character, a stack of three in its picked slot | a tap drops one, held the rest, no other slot touched | `bash bsh/tst.sh drop_action` |
+| `drop_thrown` | a bare character over a floor, a drop made by the running game | it is thrown ahead and lies on the floor | `bash bsh/tst.sh drop_thrown` |
+| `pickup_dropper` | a dropper, another and a dropper that goes, items dropped by hand | another takes it after the short wait, the dropper after the long one | `bash bsh/tst.sh pickup_dropper` |
 | `music_crossfade_game` | a whole game started and ended from the menus | the menu music fades out as the realm's fades in, and back (the rules alone are `music_crossfade`) | `bash bsh/tst.sh music_crossfade_game` |
 | `combine_beside` | an arm and a cloth in the same cells, either placed first | none of the arm's voxels are missing; hips and an arm that overlap each keep their middles; no bone shows where they gave way; cloth cut off past an arm goes | `bash bsh/tst.sh combine_beside` |
 | `joint_poses` | a body of twelve boxes in trousers and a coat, combined, meshed and weighted, each joint through all it can do, alone then together, 394 poses | no face torn between parts not joined, no corner pulled open, no skin through the cloth, no piece of the coat on a leg or of the body loose | `bash bsh/tst.sh joint_poses` |

@@ -1,3 +1,5 @@
+| `PickupDropper` | link: who dropped it by hand, on the pickup |
+| `ActionDrop` | tag: the input action that drops, bound in `MapGameplay` (`ins/actions.c`) |
 # Pickups
 
 Dropped items in the world: how they come to be (a character's death, a broken or smashed block), how they move as a
@@ -8,8 +10,19 @@ A pickup prefab is a sphere collider whose `OverlapEvent` is `on_overlap_pickup`
 that overlaps one past its `PickupTime` starts the take — the pickup stops being a body (`pickup_body_stop`), lerps to
 the picker and `pickup_ending` adds it to their actionbar or inventory, then tags the picker `PickupTaken`.
 
+## Dropping by hand
+
+The drop action (`ActionDrop`, G or d-pad down) throws what the picked actionbar slot holds a little ahead of its
+character, which is how players trade. Let go in a tap it drops one, held half a second the whole stack
+(src/actions/sys/drop.c). `drop_slot_item(world, character, slot, count)` does the drop: the stack loses them as when used
+up, so the slot, the held model and the label follow, and the game log says so. A skill, an empty slot and a body part
+are left be, and what is worn is in no actionbar slot.
+
+The pickup links who dropped it (`PickupDropper`). Anyone else can take it after `pickup_delay` (0.5 s), the dropper
+only `pickup_dropper_delay` (3 s) after that, so it is not drawn straight back. A dropper that has gone changes nothing.
+
 ## Components
-The module has no com/ folder; its components are declared in `src/pickups/_.c`.
+`PickupDropper` and `ActionDrop` are declared in `com/_.c`, the older ones in `src/pickups/_.c`.
 
 | Name | What it holds |
 |---|---|
@@ -31,10 +44,13 @@ Registered in `src/pickups/sys/_.c`.
 | `pickup_taken_event` | `fun/collision.c` | an observer on `PickupTaken`: removes the tag at the merge |
 
 ## Functions others use
-None in `fun/`. The way in is `ins/pickup.c`: `spawn_item_world` and `spawn_item_world_from_meta` spawn a world item, and
-`give_or_drop_item` gives a character an item or drops it at its feet when it has no room (a quest's reward, what's bought).
+None in `fun/`. The way in is `ins/`: `spawn_item_world` and `spawn_item_world_from_meta` (`ins/pickup.c`) spawn a world item,
+`give_or_drop_item` there gives a character an item or drops it at its feet when it has no room (a quest's reward, what's bought),
+and `drop_slot_item` (`ins/drop.c`) drops by hand, used by src/actions.
 
 ## Tests
+- `pickup_dropper` (`tst/dropper.c`, manual): another takes a dropped item as soon as anyone may, its dropper only after
+  its longer wait, and a dropper gone holds nobody up
 - `body_drops` (`tst/body_drops.c`): a dying character drops what it carries, a part of its body rarely, two more rarely, never all
   of it
 - `loot_kill` (`tst/loot_kill.c`): a character killed drops its kind's loot group, a kind with none nothing

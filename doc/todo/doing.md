@@ -17,7 +17,6 @@ One line each, its next step named. One that stops with work left has it handed 
 | npcs' ways: the search (A*) over the heat map, villagers going home by it, critters drifting off the roads (the neurals worker) | 0.3 item 2 | the two brains' experiments, one view of what an npc is up to that grows with each |
 | graph files for blocks and items, their viewers | 0.3 item 12 | new blocks, one a task, and turret shots, by the local model |
 | the last systems off the main thread by the local model, fewer phases beside it (15 of 20 tried on a branch) | 0.3 item 9 | the other phases of step 1, landed once arms and legs are in |
-| items dropped by hand, a dropper link and cooldowns, so players trade | 0.3 item 20 | dropped items through the host, once the lan works |
 | playing together: chat, who is in the room, then the sharing plan step by step (agreed 2026-12-29), npcs its sixth | 0.3 item 21 | combat and items from the host ([engine.md](engine.md#networking)) |
 | arms and legs moved by their muscles | 0.3 item 13 | the pose phase out, then fingers that curl |
 

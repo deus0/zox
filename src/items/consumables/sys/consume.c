@@ -58,12 +58,18 @@ byte item_restore(ecs* world, entity e, entity user, float amount) {
     return 1;
 }
 
-// one of its stack used up
-void item_use_one(ecs* world, entity e) {
-    zox_getm(e, Quantity)->value--;
+// count of its stack used up (at most what it holds)
+void item_use_count(ecs* world, entity e, byte count) {
+    Quantity* quantity = zox_getm(e, Quantity);
+    quantity->value -= count < quantity->value ? count : quantity->value;
     zox_add(e, QuantityDirty);
     zox_add(e, Dirty);
     zox_add(e, DataDirty);
+}
+
+// one of its stack used up
+void item_use_one(ecs* world, entity e) {
+    item_use_count(world, e, 1);
 }
 
 // eaten, at the eat swing's first bite: its ConsumeValue added to its user's stat, one used up, its sound

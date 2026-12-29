@@ -23,6 +23,8 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-29 [saves] a continued character waited 40 s for its chunks on a busy PC. Not a hang, two queues: the blocks' textures were made behind the realm's
   items and bodies, with every chunk's mesh waiting on them, then far chunks' meshes went to the gpu before near ones. The blocks' models go
   first now (tst block_models_first), and near meshes (tst gpu_meshes_near_first)
+- 2026-12-29 [pickups] what the picked actionbar slot holds is dropped by hand, G or d-pad down, one by a tap, the stack held,
+  and who dropped it takes it back only 3 s after others may (tst pickup_dropper, drop_action, drop_thrown)
 - 2026-12-29 [vodes] a gamepad was stuck in a bed, a chest and a sign, nothing selected: they changed the player's state and never said so, so its
   navigator stayed off as in play. One function does both now (`player_state_to`), and B or Escape gets out of bed as "Wake" does (tst window_back,
   bed_pad)

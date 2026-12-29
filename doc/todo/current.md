@@ -183,10 +183,9 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
         clothes, plants, quests, sounds
       - what a page can't say simply is a step to make simpler in the engine: a file in place of code, a tool in place of a look by eye
       - each is tried by a small task made from the page alone. What went wrong in it is put right in the page before the next
-20. [ ] [pickups] items dropped by hand, so players can trade them (2026-12-29): an input action for it on every device, the item thrown a little ahead
-      - a pickup knows who dropped it (a link), and has a cooldown: longer for the one who dropped it, so it isn't sucked straight back, while
-        another takes it nearly at once
-      - one of a stack, or all of it. What's worn or a shop's ware isn't dropped so
+20. [ ] [pickups] items dropped by hand on touch and in VR (2026-12-29): the keyboard and gamepad have it
+      ([pickups.md](../modules/pickups.md#dropping-by-hand)). Touch wants a picture and a place for a `TouchButton` whose
+      click adds `KeyDown` to the drop action. VR has no d-pad, its one free button is B, which also closes windows
 21. [ ] [networking] playing on a lan works (2026-12-29): tried between two machines it didn't
       - done: why it didn't, tests of several programs, chat, the players in the room on Tab ([done.md](done.md))
       - next: sharing like saving, a step at a time ([engine.md](engine.md#networking))

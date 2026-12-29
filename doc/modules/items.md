@@ -75,6 +75,7 @@ out from the item each time, nothing keeps it.
 | `give_item` (fun/slot_manager.c): the one way to give an item, the `GivenFirst` slots (an actionbar) then the inventory | src/actions/eve/give.c, src/pickups/fun/collision.c, src/quests/fun/reward.c |
 | `add_item_to_slot_manager` (fun/slot_manager.c): into these slots only | tests (src/quests, src/controllers, zoxel) |
 | `count_user_items`, `take_user_items` (fun/_.c) | src/quests (eve/collect.c, fun/reward.c, tst/collect.c, tst/reward_drop.c) |
+| `item_use_count`, `item_use_one` (consumables/sys/consume.c): so many of a stack used up, its slot and label told | src/pickups/ins/drop.c, src/pals |
 | `block_toggle` (fun/multi_block.c) | src/vodes/activations/sys.c, src/vodes/chests/fun/open.c, src/vodes/doors/fun/_.c |
 | `multi_block_removed` (fun/multi_block.c) | src/pickups/sys/drops.c |
 | `multi_block_fits` (fun/multi_block.c) | src/items/sys/activate.c |

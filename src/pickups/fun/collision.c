@@ -63,9 +63,10 @@ byte on_overlap_pickup(
     {
         return 0;
     }
-    // a fresh drop waits before it can be picked up
+    // a fresh drop waits before it can be picked up, longer for the one that dropped it by hand (a link to one gone is none)
+    const double dropper_wait = zox_get_link(world, pickup, PickupDropper) == user ? pickup_dropper_delay : 0;
     if (zox_has(pickup, PickupTime) &&
-        zox_current_time < zox_getv(pickup, PickupTime))
+        zox_current_time < zox_getv(pickup, PickupTime) + dropper_wait)
     {
         return 0;
     }

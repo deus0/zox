@@ -12,7 +12,6 @@ Items, quests, saves: features to do, by module. The near queue is in [next.md](
 	  output); taking the bed from the output uses the ingredients
 - Placing animates its voxels: the block's voxels spawn in as fading particles, and a better placing sound
 - Chickens drop chicken heads (5%), held in hand as a vox item
-- A drop item button
 - Vox model items in the world: flowers drop as theirs
 - An item's count goes up as its world item reaches you, not when it's picked up
 - Picking up a body item dirties the body: an observer of PickupTaken (pickups, 2026-12-23), its item in PickupItemLink

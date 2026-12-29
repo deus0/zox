@@ -1,3 +1,4 @@
+#include "slot.c"
 byte is_action_frame(ecs* world, entity frame) {
     return zox_valid(frame) && zox_has(frame, ActionFrame);
 }

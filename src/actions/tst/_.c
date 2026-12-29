@@ -1,3 +1,4 @@
+#include "drop.c"
 #include "gizmo_owner.c"
 #include "data_ui.c"
 #include "held_fixture.c"
@@ -18,6 +19,8 @@ void zox_tsts_actions(ecs* world) {
     zox_tsts_placement_box(world);
     zox_tsts_placement_preview(world);
     zox_tsts_give(world);
+    zox_tsts_drop_action(world);
+    zox_tsts_drop_thrown(world);
     zox_tsts_sword_off(world);
     zox_tsts_held_slots(world);
     zox_tst_add("action_realm_skills", zox_tst_action_realm_skills_ready, NULL, 10);

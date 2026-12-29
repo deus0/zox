@@ -3,10 +3,18 @@
 #include "select.c"
 #include "hold.c"
 #include "guard.c"
+#include "drop.c"
 #include "raycaster.c"
 #include "placement_gizmo.c"
 
 void zox_systems_actions(ecs* world) {
+    zox_system_1(
+        player_drop_system,
+        zoxp_spawn,
+        [in] inputs.ZeviceButton,
+        [in] actions.DropPressed,
+        [none] pickups.ActionDrop
+    );
     // a frame after raycast_gizmo_system spawned the gizmo at most: it resizes the gizmo (a set, its one writer)
     zox_system(
         placement_gizmo_system,

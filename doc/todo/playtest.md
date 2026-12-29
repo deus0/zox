@@ -40,7 +40,6 @@ Pals (the rest of these and the portals' are done, 2026-12-25)
 	- need a list items command too
 	- terminal needs a popout ui
 	- terminal can also dock on top, but not move our game ui, so maybe it needs to be on another canvas? idk
-- add in item drop action and input action (z on keyboard?)
 - add a 2 tall, 1 wide mirror, similar to portal, reflects back
 	- add some material roughness on it
 	- maybe noise too idk, creative la
