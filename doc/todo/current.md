@@ -129,6 +129,8 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - a body keeps itself up by its muscles, nothing holds it from outside. Then a brain that learns to (item 1): it feels its tilt, its spin
         and its feet's weight, and asks its ankles, hips, arms and steps for more or less, rewarded for standing. Trained where it can fall
         over and over, beside the balance there is, which stays till the brain is better
+      - hands, arms and legs touch the terrain's voxels, alive and dead: a dead one knows a flat floor under its body only, a living one what its
+        hand reaches for only, so they go into steps and walls and lie on air over an edge. The contact pushes the limb as its muscles do
       - a death is good for a first pass (2026-12-29). Later, what the muscles haven't mended by then: knees and hips that fold as it goes down,
         fingers and feet that come to rest, no limb in the floor as it lands (`view_motion death`)
 14. [ ] [textures] textures from graph files, for zixel first (2026-12-29): a texture's graph written by hand in a file as a block's is, by the
@@ -136,10 +138,18 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
     where it tiles, enlarged, its faults in words). Then
       - zixel's tiles from files
       - its character's sprite made by a graph in place of its own picture (character2.bmp), from parts with their seeds and colours
-      - animated: a graph with an idle and a walk flow, each giving its frames, played by what the character does. zwarm can use the same
+      - animated: a graph with an idle and a walk flow gives a texture group: a child for each flow, its children the frames, drawn once and
+        shared by all that look alike. A character says which flow, one system steps it. zwarm can use the same
       - place rules for tiles (block2s): what a tile looks like goes by what's beside it, a top of its own, sides, corners outside and inside,
         a lone one, and a few that differ by place alone. Said in the block's data or file, picked as its chunk is meshed, no block more
         for each look. Later the same rules for block3s
+15. [ ] [all] what's animated is a group with a child for each flow, its children the frames (2026-12-29), once item 14 has the shape:
+      - [ ] [vodes] animated blocks: a group has any flows by name, in place of two links for off and on. A placed block keeps its flow, set as it's
+        switched. Today `vode_animate_system` goes up to its chunk, terrain and realm each frame, asks an octree if it's on and searches the frames
+      - [ ] [textures] water: its frames textures of a group, drawn and uploaded once, the liquid draws the one shown. Today they're one long
+        array, a frame copied over and uploaded again each time (`texture_animate_system`)
+      - [ ] [textures] cracks the same if it fits (their frames are drawn as a block is hit), then `TextureFrames` is gone
+      - [ ] [animations] one system steps a flow, for textures and models alike
 ## 0.4 Play test 2026-12-29
 1. [ ] [saves] leaving a game says "Your character could not be saved", the main menu is up, and the game's terrain loads back in behind it.
       Reported before and still there. Two parts: why the save fails (its log line first), and a leave that failed has to end in one state,
