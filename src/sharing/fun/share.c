@@ -81,6 +81,53 @@ static void share_make_copy(ecs* world, entity root) {
     dispose_entity_array_d(definitions);
 }
 
+// what a definition that's an owner's alone is on its kind, a thing has again, and what's under it
+static void share_give_owners(ecs* world, const entity_array_d* definitions, entity member) {
+    const entity source = zox_get_link(world, member, SharedSource), kind = source ? source : zox_getp(world, member);
+    for (size_t i = 0; kind && i < definitions->size; i++) {
+        if (zox_has_id(kind, definitions->data[i])) {
+            zox_add_id(member, definitions->data[i]);
+        }
+    }
+    entity_array_d* children = share_children(world, member);
+    for (size_t i = 0; i < children->size; i++) {
+        if (!zox_has(children->data[i], SharedRoot)) {
+            share_give_owners(world, definitions, children->data[i]);
+        }
+    }
+    dispose_entity_array_d(children);
+}
+
+// this machine runs a peer's things from now, those it has copies of: each where it is, with what only an owner has
+//  - who's to do more with one it takes hears of it by ShareTaken
+void share_take_all(ecs* world, entity from) {
+    entity_array_d* definitions = zox_each_collect(world, zox_id(OwnerOnly));
+    entity_array_d* things = zox_linked_collect(world, OwnerLink, from);
+    for (size_t i = 0; i < things->size; i++) {
+        const entity e = things->data[i];
+        zox_unlink(world, e, OwnerLink, from);
+        if (zox_has(e, SteerTo)) {
+            zox_remove(e, SteerTo);
+        }
+        share_give_owners(world, definitions, e);
+        zox_add(e, ShareTaken);
+        zox_add(e, ShareDirty);     // told to who's near
+    }
+    dispose_entity_array_d(things);
+    dispose_entity_array_d(definitions);
+}
+
+// this machine runs nothing that's shared any more, another does: copies of those come
+void share_drop_all(ecs* world) {
+    entity_array_d* things = zox_each_collect(world, zox_id(SharedRoot));
+    for (size_t i = 0; i < things->size; i++) {
+        if (!share_is_copy(world, things->data[i])) {
+            zox_delete(things->data[i]);
+        }
+    }
+    dispose_entity_array_d(things);
+}
+
 static trees_form share_form(trees_numbers* numbers, entity from) {
     return (trees_form) {
         .tag = zox_id(Shared), .root = zox_id(SharedRoot), .slot = zox_id(SharedSource), .numbers = numbers,

@@ -10,10 +10,14 @@
 #   - hills  the land isn't flat
 #   - menus  its game is started from them, and they come with the shaders: a window, small and hidden, in place of --headless
 #   - vpn    another network has the way out, on every machine
+#   - killed its host ends itself without a word, zox_tst_host_killed: that isn't a failure
 declare -A machine_tests=(
     [network_pair]="1 menus"
     [network_lan]="2"
     [network_lan_leave]="2"
+    [network_lan_host_left]="2"
+    [network_lan_host_killed]="2 killed"
+    [network_lan_host_split]="2"
     [network_lan_voxels]="2"
     [network_lan_vpn]="1 vpn"
     [network_lan_chat]="2"
@@ -23,6 +27,7 @@ declare -A machine_tests=(
     [network_lan_moves]="2"
     [network_lan_npcs]="2 npcs"
     [network_lan_door]="1 npcs"
+    [network_lan_host_npcs]="2 npcs killed"
 )
 # these hold on one machine too: without namespaces they run there, and say so. The rest are skipped
 machine_tests_alone=(network_pair)

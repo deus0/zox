@@ -1,5 +1,6 @@
 #include "edits.c"
 #include "saved.c"
+#include "host.c"
 
 void zox_tsts_chunks3net() {
     zox_tst_add("network_edits", zox_tst_network_edits_ready, zox_tst_network_edits_check, 20);
@@ -8,4 +9,7 @@ void zox_tsts_chunks3net() {
     zox_tst_add("network_edits_saved", zox_tst_network_edits_saved_ready, zox_tst_network_edits_saved_check, 20);
     zox_tst_set_setup("network_edits_saved", NULL, 1);
     zox_tst_set_manual("network_edits_saved");
+    zox_tst_add("network_edits_host", zox_tst_network_edits_host_ready, NULL, 20);
+    zox_tst_set_setup("network_edits_host", NULL, 1);
+    zox_tst_set_manual("network_edits_host");
 }

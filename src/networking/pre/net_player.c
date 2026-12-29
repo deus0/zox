@@ -20,6 +20,9 @@ entity spawn_prefab_net_player(ecs *world) {
     zox_setv(e, NetPeerId, 0);
     zox_setv(e, NetTick, 0);
     zox_setv(e, NetSendTime, 0);
+    zox_setv(e, NetSaidTime, 0);
+    zox_setv(e, NetRoomTurn, 0);
+    zox_setv(e, NetJoinSeed, 0);
     zox_add(e, NetRoomsFound);   // the rooms it heard of, browsing
     return e;
 }

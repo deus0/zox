@@ -9,23 +9,25 @@
 #define zox_packet_journal_ack     5    // [type][how many bytes came 4]
 #define zox_packet_ack             6    // [type][seq]: a reliable packet arrived
 #define zox_packet_discover        7    // [type][version]: who's hosting? (broadcast)
-#define zox_packet_room            8    // [type][version][room id 4][players][name length][name]: a host's reply
-#define zox_packet_join            9    // reliable [type][seq][character seed 8]
-#define zox_packet_welcome         10   // reliable [type][seq][your peer id][protocol hash 4]: the packet types match
-#define zox_packet_peer            11   // reliable [type][seq][peer id][character seed 8][position 12][rotation 16]
+#define zox_packet_room            8    // [type][version][room id 4][turn 4][players][name length][name]: a host's reply
+#define zox_packet_join            9    // reliable [type][seq][character seed 8][number 4]: another each time it joins
+#define zox_packet_welcome         10   // reliable [type][seq][your peer id][protocol hash 4][room id 4][turn 4]: the packet types match
+#define zox_packet_peer            11   // reliable [type][seq][peer id][character seed 8][position 12][rotation 16][where it is 6]
 #define zox_packet_peer_left       12   // reliable [type][seq][peer id]
-#define zox_packet_leave           13   // [type]: a client leaving, sent a few times (its socket closes after)
+#define zox_packet_leave           13   // [type]: a client leaving, or its host putting it out, sent a few times (its socket closes after)
 #define zox_packet_transform       14   // [type][peer id][tick 4][position 12][rotation 16]
-#define zox_packet_room_closed     15   // [type]: the host left, sent a few times
+#define zox_packet_room_closed     15   // [type]: the host leaves, sent a few times
 #define zox_packet_ping            16   // [type]: a host without a character to stream says it's still there
 #define zox_packet_loose           17   // [type][where the sender's journal was 4][bytes]: sent once (fun/loose.c)
-#define zox_packet_end             18
+#define zox_packet_hosted          18   // [type][room id 4][turn 4][where 6]: who hosts it now, whoever sent it if there's no port (fun/takeover.c)
+#define zox_packet_fellow          19   // [type]: from one client to another, so what comes that way after gets in
+#define zox_packet_end             20
 // types other modules register (zox_net_register_packet), from here: their ids are their order, the same each build
 #define zox_packet_registered      32
 
 #define zox_packet_max 64           // the largest packet queued (a room's name is cut to fit)
 #define zox_net_packet_big 1200     // a journal's and a loose one's largest, no network on the way cuts it up
-#define zox_net_version 4           // discover and room packets carry it, other versions are ignored
+#define zox_net_version 5           // discover and room packets carry it, other versions are ignored
 #define zox_net_room_name_max 32
 #define zox_net_host_peer 0         // the host's peer id, clients are 1 and up
 
@@ -54,6 +56,8 @@ const char* packet_type_names[] = {
     "Room Closed",
     "Ping",
     "Loose",
+    "Hosted",
+    "Fellow",
 };
 
 // the registered types: names (logs, the protocol hash), and whether each is reliable

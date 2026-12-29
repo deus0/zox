@@ -14,6 +14,8 @@ entity spawn_prefab_net_room(ecs *world) {
     zox_setv(e, NetSequence, 1);
     zox_set(e, NetReceived, { });
     zox_setv(e, NetRoomId, 0);
+    zox_setv(e, NetRoomTurn, 0);
+    zox_setv(e, NetSaidTime, 0);
     // the host's own transforms: their tick and when it last sent one
     zox_setv(e, NetTick, 0);
     zox_setv(e, NetSendTime, 0);

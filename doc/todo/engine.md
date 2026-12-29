@@ -22,14 +22,18 @@ module of the module that owns it, with a test of several programs (network_lan)
 		- the links that wait found by what they wait for, once joining needs it
 	7. done: block edits and doors, kept in files of their own ([saves.md](../modules/saves.md#edits-files)). Left of it:
 		- a sign's words, what a turret has learned and the wares in a shop change without an edit: others don't see it
-		- who placed a block isn't carried, as a player's number is another's on another machine. A peer's turret has no owner here
+		- who placed a block isn't carried, as a player's number is another's on another machine: with step 9, by an identity that's the same on each. A peer's turret has no owner here
 		- a block gone from the realm is air for the host, by its chunk's file, and still the land's own for one who joins
 		- places 4,096 chunks apart have one key (int3_hashmap.c): the second's edits hide the first's, an error says so
-	8. the host drops and another takes over
+	8. done but for the save: the host drops and another takes over ([networking.md](../modules/networking.md#when-the-host-drops)). Left of it:
+		- what's done after isn't saved: which folder it goes in, how the menu shows it and when it's written is to be decided
+		- the other clients' copies go and come again from the new host, faded in. They could stay
+		- a client whose realm hasn't come yet can be the next in line, with no realm to host
+		- npcs killed before come back, as their chunk spawns them again on the new host
+		- a room's news is a toast, not a line in the log
 	9. players' transforms, then 10. the realm's time and items lying about, then 11. health and hits
 - The block table's hash in the welcome: a client with other blocks doesn't join. Edits of those it hasn't are left out now
-- Leaving: a client told the host closed the room or was lost (a toast), back to the main menu; the host told who
-  joined and left
+- Leaving: the host told who joined and left
 - Peers' bodies: their names over them, fading in and out
 - Peers' poses by their ghosts (2026-12-29), not their bones: a player's head and hands are sent, or on a screen where they look and the action they
   began, with what they hold and where they stand. Each machine's own copy of the body follows its ghost by its muscles, as the player's own does
@@ -37,7 +41,6 @@ module of the module that owns it, with a test of several programs (network_lan)
 	- between two packets, and when one is lost, the ghost carries on at its speed as it does for the muscles' lateness, further by the packet's age
 	- two machines' bodies won't fall the same way: where a body stands, that it fell and what a hit did are the host's, the limbs each machine's own
 - The realm's time and weather from the host (ClockTime), so day and night match
-- The host drops: a player takes over with the world as it is, the first host's save holds when they're back ([design](../design/networking.md#whose-save-holds))
 - Several hosts, and players owning parts of the simulation: later, its design in [networking.md](../design/networking.md#larger-worlds-later)
 - Npcs from the host: spawned, moved and removed by it near any player, streamed to clients (who spawn none)
 - Combat through the host: hits on npcs and players sent to it, health and deaths back, respawns
@@ -53,7 +56,6 @@ module of the module that owns it, with a test of several programs (network_lan)
 	  of 2 cores and 12 GB and 10 TB out a month, and may take back one that sits idle for a week, so a build for arm linux without graphics
 - Two players of a split screen in a room: the second is sent to nobody, and what it says comes under the first's name
 - `--splitscreen` with no gamepad ignores scripted input, so a test of two players needs one
-- The host closed or lost: a client is told nothing on screen and plays on alone, till the host's drop is handled
 - A room lets in more than the 32 it handles
 - Bandwidth: transforms quantized and only when changed, only what's near each player (interest), batched packets
 - Tests: a packet loss flag (drop a share of datagrams, reliable packets still arrive), three processes

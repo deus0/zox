@@ -4,6 +4,7 @@ zoxc_int(ShareTestOwn);                 // not shared
 zoxc_float3(ShareTestPlace);
 zoxc_fixed_string(ShareTestText, 16);
 zox_tag(ShareTestTag);
+zox_tag(ShareTestOwner);                // only an owner has it (tst/taken.c)
 zox_tag(ShareTestAll);                  // for everyone, near or not (tst/near.c)
 zox_tag(ShareTestLink);
 zox_tag(ShareTestLinks);
@@ -14,6 +15,7 @@ static void zox_tst_sharing_components(ecs* world) {
     zoxd_float3(ShareTestPlace);
     zoxd_fixed_string(ShareTestText);
     zoxd_tag(ShareTestTag);
+    zoxd_tag(ShareTestOwner);
     zoxd_tag(ShareTestAll);
     zoxd_nf_link(ShareTestLink);
     zoxd_nf_links(ShareTestLinks);

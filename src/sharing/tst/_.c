@@ -2,6 +2,7 @@
 #include "copies.c"
 #include "near.c"
 #include "moves.c"
+#include "taken.c"
 #ifndef zox_disable_net
     #include "lan.c"
     #include "lan_near.c"
@@ -30,6 +31,8 @@ void zox_tsts_sharing(ecs* world) {
     zox_tst_set_manual("sharing_moves_bare");
     zox_tst_add("sharing_moves_owner", zox_tst_sharing_ready, zox_tst_sharing_moves_owner_check, 30);
     zox_tst_set_manual("sharing_moves_owner");
+    zox_tst_add("sharing_taken", zox_tst_sharing_ready, zox_tst_sharing_taken_check, 30);
+    zox_tst_set_manual("sharing_taken");
 #ifndef zox_disable_net
     zox_tst_add_machines("network_lan_sharing", zox_tst_network_lan_sharing_ready, zox_tst_network_lan_sharing_check, 30);
     zox_tst_add_machines("network_lan_near", zox_tst_network_lan_near_ready, zox_tst_network_lan_near_check, 30);

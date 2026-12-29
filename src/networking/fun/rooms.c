@@ -29,14 +29,20 @@ entity net_host(ecs* world, entity player, const char* name) {
     return room;
 }
 
-// a player's net player for browsing rooms: its own port, its host connection set when it joins one
+// a player's net player for browsing rooms, its host connection set when it joins one
+//  - on a host port if one is free: it may host the room it joins later, and is found and let in there (fun/takeover.c)
 entity net_browse(ecs* world, entity player) {
     const entity old = zox_get_link(world, player, NetLink);
     if (zox_valid(old) && zox_has(old, NetPlayer)) {
         return old;
     }
+    int port = 0;
     net_sockets_begin();
-    const entity net_player = spawn_net_player(world, 0, ((byte4) { 0, 0, 0, 0 }), 0);
+    const int sock = open_host_socket(&port);
+    const entity net_player = spawn_net_player(world, port, ((byte4) { 0, 0, 0, 0 }), 0);
+    if (sock >= 0) {
+        zox_setv(net_player, SocketLink, sock);
+    }
     zox_link(world, net_player, NetLink, player);
     zox_link(world, player, NetLink, net_player);
     return net_player;
@@ -90,7 +96,7 @@ void net_leave(ecs* world, entity player) {
     }
 }
 
-// a connection ends from this side: a host's peer is told the room is closed to it and the others that it left, a client leaves
+// a connection ends from this side: a host's peer is told it's out and the others that it left, a client leaves
 void net_drop(ecs* world, entity connection) {
     const entity room = zox_get_parent(world, connection);
     if (!zox_valid(room) || !zox_has(room, NetRoom)) {
@@ -100,7 +106,7 @@ void net_drop(ecs* world, entity connection) {
         }
         return;
     }
-    net_send_goodbye(zox_getv(room, SocketLink), zox_packet_room_closed, zox_getv(connection, TargetNetAddress),
+    net_send_goodbye(zox_getv(room, SocketLink), zox_packet_leave, zox_getv(connection, TargetNetAddress),
         zox_getv(connection, TargetNetPort));
     entity peers[zox_net_peers_max];
     const uint count = net_peers(world, room, peers, zox_net_peers_max);

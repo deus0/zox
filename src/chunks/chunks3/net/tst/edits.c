@@ -70,23 +70,28 @@ static byte zox_tst_nedits_joined(ecs* world, byte machine) {
     return zox_has(m->link, NetJoined);
 }
 
+// the blocks, the three realms and the first one's room
+//  - last_has: how many of the blocks the last one's realm has
+static void zox_tst_nedits_begun(ecs* world, byte last_has) {
+    zox_tst_network_begin();
+    for (byte i = 0; i < 3; i++) {
+        char id[block_id_max];
+        snprintf(id, sizeof(id), "block_edits_%i", i);
+        zox_tst_nedits_blocks[i] = zox_new();
+        zox_set_name(zox_tst_nedits_blocks[i], id);
+    }
+    for (byte i = 0; i < 3; i++) {
+        zox_tst_nedits_spawn(world, &zox_tst_nedits[i], i == 2 ? last_has : 3);
+    }
+    zox_tst_nedits[0].link = net_host(world, zox_new(), "Edits");
+    zox_set_parent(world, zox_tst_nedits[0].link, zox_tst_nedits[0].realm);
+}
+
 byte zox_tst_network_edits_ready(ecs* world) {
     byte* stage = &zox_tst_nedits_stage;
     const int3 a = { -3000, 7, 2 }, b = { 0, 0, 0 }, c = { 1, 0, 0 }, d = { 2, 0, 0 };
     if (*stage == 0) {
-        zox_tst_network_begin();
-        for (byte i = 0; i < 3; i++) {
-            char id[block_id_max];
-            snprintf(id, sizeof(id), "block_edits_%i", i);
-            zox_tst_nedits_blocks[i] = zox_new();
-            zox_set_name(zox_tst_nedits_blocks[i], id);
-        }
-        for (byte i = 0; i < 3; i++) {
-            zox_tst_nedits_spawn(world, &zox_tst_nedits[i], i == 2 ? 2 : 3);
-        }
-        const entity player = zox_new();
-        zox_tst_nedits[0].link = net_host(world, player, "Edits");
-        zox_set_parent(world, zox_tst_nedits[0].link, zox_tst_nedits[0].realm);
+        zox_tst_nedits_begun(world, 2);
         *stage = 1;
     } else if (*stage == 1) {
         zox_tst_waiting = "a client in the room";

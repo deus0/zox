@@ -268,7 +268,7 @@ Each lands alone, with a headless test of several programs seen to fail first.
 6. **Npcs**, done ([what differs](#step-6-as-built)). A client's chunks spawn none, the host's spawn round every player. Test: all agree who's there and where. A town measured. Its test is `network_lan_npcs`.
    A thing that comes goes through every link that waits for something: 55 ms for 1,000 things with 1,000 waiting. It's to be found by the ID it waits for
 7. **Block edits**, done ([what differs](#step-7-as-built)), with `ChunkEdits` in a file of their own. Before the host drops, as who takes over must have them. Test: `network_lan_voxels` as it is, one joining late, a realm saved with the new file and opened again, and a door
-8. **The host drops**, below
+8. **The host drops**, [below](#the-host-drops-step-8), done but for what it saves. Tests: `network_lan_host_left`, `network_lan_host_killed`, `network_lan_host_split`, `network_lan_host_npcs`, `network_edits_host`
 9. **Players' transforms move over**, and `zox_packet_transform` and the peer's own fields go. After npcs, so what works is replaced by what's proven
 10. **The realm's time, items lying about**
 11. **Health and hits**, with asks
@@ -377,7 +377,8 @@ In `chunks3/edits` (what's kept, and its file) and `chunks3/net` (what's told). 
   What only follows by a rule isn't told: water flowing, a fall, a door's other half. Each machine makes that for itself
 - Acts of the world's own things are told by the host alone. On a client only a hit of a player of that machine breaks a block, in `block_damage_queue_system`
 - **Kept by its place, not in the chunk**: an entity a place (`prefab_chunk_edits`), a child of the terrain, found by the place. So it's there while its chunk isn't, on a client too, which has no files
-- **A chunk isn't asked for as it comes near**. One who joins is told every place's, the nearest first, as the journal has room. All of them are needed anyway by who takes over in step 8
+- **A chunk isn't asked for as it comes near**. The plan had it so, and it changed: who takes over from a host that drops must have every edit, and nobody can ask a host that's gone. So one who joins is told every place's, the nearest first,
+  as the journal has room (agreed 2026-12-30)
 - **A block is told by its ID**, as text, a map of those used at the head of each message. That stays right when a voxel is two bytes and the realms' orders differ ([unlimited_blocks.md](unlimited_blocks.md)). Numbering them once a
   connection would save some 15 bytes a message, and needs `trees_numbers` for things that aren't shared
 - One of a block that's not in the realm here is left out and logged
@@ -395,21 +396,33 @@ In `chunks3/edits` (what's kept, and its file) and `chunks3/net` (what's told). 
 | a block edited 200 times, with 2 others | never over 38 edits in the file, 22 at the end |
 | merges a frame | 10, as before |
 
-**Not carried**, each in the [todo](../todo/engine.md#networking): what a turret has learned, a sign's words, wares put in a shop, and who placed a block, as a player's number is another's on another machine.
+**Not carried**, each in the [todo](../todo/engine.md#networking): what a turret has learned, a sign's words, wares put in a shop, and who placed a block. That goes with step 9, with a player's identity that's the same on every machine: their number is another's on another
 
 ## The host drops (step 8)
 
-- **Who**: the host keeps a list of who's next, the longest in the room first, and sends it whenever it changes. So everyone has the same list before it's needed, and
-  nothing is voted on
-- **Agreeing**: each client is sent the others' addresses and pings them now and then, so it's known early who can be reached, firewalls included. Once the host is
-  silent for 15 seconds they turn to the next on the list, who takes over only if it can't hear the host either. Every takeover raises a number that goes in each packet, and
-  the higher one holds. If the lan splits in two, each half goes on alone
-- **What it must hold already**: the realm's seed and time, and every block edit, near or not, also those from before the room opened: each chunk's `ChunkEdits`. Also everything shared that a save would keep, so the next in line is told of those however far. Other npcs come back from
-  their chunk's seed
-- **What it saves**: today a client saves nothing. On taking over it writes the realm to a folder of its own, named by the room and not only the seed, so it
-  can't write over a realm of its own with that seed. Each player's character is saved on their own machine, which is a piece of work of its own
-- **The first host is back**: it hosts its save and the players join it. The other save is kept and not joined to it
-- Test: three machines, the host stopped, the other two agree on a new owner for every thing, and an edit from before is still there
+Worked out and built 2026-12-30, on one lan only, all but what it saves. How it works is in [networking.md](../modules/networking.md#when-the-host-drops).
+
+- **Who**: the lowest peer number still there. Numbers count up, each who joins gets one more than the highest there, so the lowest has been in the room longest.
+  Everyone has the same list already, the peers they're told of, so nothing is voted on
+- **What each knows before**: the address of every other, as the host sees it. It comes with the peer (`zox_packet_peer`). One on the host's own machine
+  is told as that, and each puts the address they know the host by. They ping each other every 5 seconds, so firewalls between them are open both ways by then. The room's id and its
+  number come with the welcome
+- **When**: at once if the host says it's leaving, after 15 seconds of silence if it vanished. The lowest takes over. The next waits 4 seconds more for its word, then does it itself, and so on.
+  One left alone takes over too, so nobody is ever without a host
+- **How the others go on with it**: it keeps its socket, a client's is on a host port from the start, so everyone knows where it is and the menu finds the room there. It tells each of the
+  list once a second, who join it as one joins any host, and keep their numbers and bodies
+- **Two hosts at once**: one who took over keeps telling those it doesn't hear, the old host too. Of two the earlier one goes on, so the first
+  host always does while it runs, as it has the save. A room's number says which host is earlier, `[how many before][who took over]`, so no two are the same. Any other member tells a later host too. The later one:
+	- tells its own players where the room is, and joins it with them
+	- asks the earlier host for what was built since the split, so it isn't lost
+	- so a lan that splits goes on as two, and is one again when it's joined (tst `network_lan_host_split`)
+- **The old host is back**: it joins from the menu as anyone does, or hosts its save again, which is another room
+- **What the new host has**: its own player, every block edit, and the npcs it had copies of. Those get their brain back, and their home, so their chunk doesn't make them a second
+  time. One whose home isn't loaded goes and is made there again
+- **What's lost**: what the host did in its last moments and nobody heard. The npcs that were near others only, and those killed before, are made from the seed again. Npcs' health and who
+  they were after. How things were in between is as each last heard of it
+- **What it saves**: to settle before it's built. Till then what's done after isn't saved, and the players are told that the first host's save holds. Each player's character is saved on their own machine, which is a piece of work of its own
+- Tests, three machines: the host killed, the host leaving and joining again, a lan split in two and joined, and the npcs of a host that's gone
 
 ## Several hosts, later
 

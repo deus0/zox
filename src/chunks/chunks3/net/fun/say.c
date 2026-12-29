@@ -30,3 +30,30 @@ static void edits_say_new(ecs* world, const entity* to, uint count, byte by, con
     }
     dispose_ChunkEdits(&edits);
 }
+
+static void edits_mark_unheard(EditsNew* news) {
+    for (int i = 0; i < news->length; i++) {
+        news->value[i].edit.state |= chunk_edit_unheard;
+    }
+}
+
+// those of a terrain no host has said
+static void edits_say_unheard(ecs* world, entity host, byte by, entity terrain) {
+    const int3_hashmap* map = zox_get(terrain, EditsLinks)->value;
+    for (uint b = 0; map && b < map->size; b++) {
+        for (const int3_hashmap_pair* pair = map->data[b]; pair; pair = pair->next) {
+            if (!zox_valid(pair->value) || !zox_has(pair->value, ChunkEdits)) {
+                continue;
+            }
+            const ChunkEdits* kept = zox_get(pair->value, ChunkEdits);
+            ChunkEdits unheard = { 0 };
+            for (int i = 0; i < kept->length; i++) {
+                if (kept->value[i].state & chunk_edit_unheard) {
+                    add_to_ChunkEdits(&unheard, kept->value[i]);
+                }
+            }
+            edits_say(world, host, by, zox_getv(pair->value, EditsPlace), &unheard);
+            dispose_ChunkEdits(&unheard);
+        }
+    }
+}

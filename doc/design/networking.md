@@ -13,7 +13,7 @@ Playing one world together (2026-12-29). How it works today is in [modules/netwo
 - Tab held shows who's in the room, the host and yourself marked. Let go and it's gone
 - Joining late is no different: what was built, dropped or opened before is there
 - Someone leaving or losing their connection takes nobody else with them. If it's the host, one of
-  the players takes over and the world goes on (2026-12-29). Till that's built the others are told and are back at the main menu
+  the players takes over and the world goes on (2026-12-29). If the host was only out of reach for a while, everyone is back with it once it's heard, with what they built (2026-12-30)
 
 ## Marked as shared, as things are marked as saved
 

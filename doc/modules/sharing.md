@@ -82,6 +82,13 @@ takes for its own legs'. Its height on the ground is its own ground's. One witho
 What makes a thing run, a brain or its gravity, is marked `OwnerOnly` on its definition. A copy is made as its prefab is and then those are taken off it and what's under it, before any system sees it. So a system that asks for one
 finds only what's run here, and none has to ask whose a thing is. One that's marked `Shared` too is told to nobody, with an error in the log.
 
+## When the owner is gone
+
+A copy goes with the connection it came by, unless this machine is to run its things from then on: `share_take_all(world, connection)`. Each keeps its place and its `ID`, has no `OwnerLink` or `SteerTo` any more,
+gets what's `OwnerOnly` on its kind back, and is told to who's near as any of this machine's. It has `ShareTaken` then, which is for the module that made the kind: an npc finds its home by it.
+
+`share_drop_all` is the other way: this machine gives its things up, as another one runs them. Both are called as a room's host changes ([networking.md](networking.md#when-the-host-drops)).
+
 ## How it goes
 
 | When | What |

@@ -39,6 +39,7 @@ void spawn_prefabs_controllers_net(ecs* world) {
 
 #include "bodies.c"
 #include "sys/_.c"
+#include "eve/_.c"
 
 // what a player's room or net player streams: its character, as it changes (spawned, respawned)
 void net_character_link_system(iter* it) {
@@ -106,6 +107,7 @@ void import_controllersnet(ecs* world) {
         [none] players.Player
     );
     define_systems_controllersnet(world);
+    zox_events_controllersnet(world);
     // main thread: it spawns characters
     zox_system_1(
         net_body_spawn_system,

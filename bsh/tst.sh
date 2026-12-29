@@ -748,6 +748,12 @@ run_tst_once() {
     local began=${SECONDS}
     run_game "${tst}" "${log}" "${machines[0]:+0}"
     local code=$?
+    # the host of a test that kills it: the clients say if it passed
+    local killed=0
+    if [[ ${code} == 137 && " ${machine_tests[${tst}]:-} " == *" killed "* && -f "${zox_tst_meet}/killed_0" ]]; then
+        killed=1
+        code=0
+    fi
     ran_seconds=$(( SECONDS - began ))
     if [[ ${code} == "0" && " ${restart_tests[*]} " == *" ${tst} "* ]]; then
         cp "${log}" "${log%.log}_first.log"
@@ -782,7 +788,7 @@ run_tst_once() {
         grep -aq "received signal" "${log}" && code=139
     fi
     # a crash can still exit 0 (segfault handler, or gdb), only a logged pass counts
-    if [[ ${code} == "0" || ${debugged} == "1" ]] && ! grep -aq "\[tst\] \[${tst}\] PASSED" "${log}"; then
+    if [[ ( ${code} == "0" && ${killed} == "0" ) || ${debugged} == "1" ]] && ! grep -aq "\[tst\] \[${tst}\] PASSED" "${log}"; then
         [[ ${code} == "0" ]] && code=3
     elif [[ ${debugged} == "1" ]]; then
         code=0

@@ -87,7 +87,7 @@ yet, it stands by it.
 
 A room's npcs are run by its host, the others have copies of them ([copies](../../src/npcs/copies/_.c), [sharing.md](sharing.md)).
 
-- What's told of one: its kind, `NpcMade` (its seed and its levels over its kind's), its place and turn, and that it's `Dead`. A copy is set up as a spawn does, so its name, look, clothes, what it
+- What's told of one: its kind, `NpcMade` (its seed and its levels over its kind's), its place and turn, its home (`NpcHome`, `HomePosition`) and that it's `Dead`. A copy is set up as a spawn does, so its name, look, clothes, what it
   holds and its quest come out the same
 - A copy has no brain (`Npc`, `Jumper`), so nothing of ai, homes or despawning touches it
 - `npc_kinds_share` names a realm's kinds the same on every machine, once they're made
@@ -97,6 +97,7 @@ A room's npcs are run by its host, the others have copies of them ([copies](../.
 - It walks by its `MoveDirection` and `FaceDirection` as every character does (`character3_steer_system`), so what asks for those is right for a copy too
 - A door its host's npc opens opens on every machine, so a copy walks through (tst network_lan_door)
 - `npc_copy_hide_system` draws a copy as near as an npc is. Whether it's here at all its host says
+- Its host gone and this machine the next, it lives here (`npc_copy_taken`): it has its brain again and is its home chunk's, so that doesn't spawn it a second time. With its home not loaded it goes, and is spawned there again
 - A hit or a ball does nothing to one yet (`share_is_copy`)
 
 ## Functions others use

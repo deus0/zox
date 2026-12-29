@@ -1,7 +1,8 @@
 enum {
     chunk_edit_waits = 1,       // its chunk's own file hasn't got it: it came while that wasn't there
     chunk_edit_unsaved = 2,     // the edits' file hasn't got it
-    chunk_edit_came = 4         // from another machine: it's still to be put in its chunk
+    chunk_edit_came = 4,        // from another machine: it's still to be put in its chunk
+    chunk_edit_unheard = 8      // made here, and the room's host hasn't said it: the next host is told (chunks3/net)
 };
 
 // what a block was made: its kind by its entity, as the numbers of a realm's blocks move when there are more

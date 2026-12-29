@@ -715,7 +715,7 @@ reach src/models/sys/crack.c 3
 reach src/models/sys/load.c 1
 reach src/models/wfc/sys/worker.c 1
 reach src/musics/sys/play.c 2
-reach src/networking/sys/client.c 19
+reach src/networking/sys/client.c 17
 reach src/networking/sys/connect.c 2
 reach src/networking/sys/packet_send.c 1
 reach src/networking/sys/room.c 24

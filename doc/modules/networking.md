@@ -24,7 +24,7 @@ it. `bash bsh/build.sh <game> --nonet` builds without any (`zox_disable_net`).
 |---|---|---|
 | Room | `net_room` | a host's: its socket, a random `NetRoomId`, its `ZoxName` (the realm's) |
 | Net player | `net_player` | a client's: its socket, a host connection child, the rooms it found (`NetRoomsFound`), `NetJoined` once welcomed |
-| Peer | `net_peer` | another player in the room, a child of the room or net player: `NetPeerId` (0 the host's), its `Seed`, `NetPosition`, `NetRotation`. On the host it has the client's address, on a client the host's |
+| Peer | `net_peer` | another player in the room, a child of the room or net player: `NetPeerId` (0 the host's), its `Seed`, `NetPosition`, `NetRotation`. It has the address the host knows it by |
 | Body | `net_body` | a character standing in for a peer (`NetBodyLink`, `NetPeerLink` back: it goes with its peer) |
 
 A player and its room or net player link each other with `NetLink`, and what it streams is `NetTransformLink`. In a game the room or net player is a
@@ -45,14 +45,39 @@ The host's port is udp, the first free of 12346 to 12353: a firewall there has t
 ## Joining and leaving
 
 1. A room's row sends a join with a character seed of the player's own
-2. The host makes a peer of it and welcomes it with its id and a hash of the packet types: a client of another build doesn't join. It's told of the
+2. The host makes a peer of it and welcomes it with its id, the room's id and a hash of the packet types: a client of another build doesn't join. It's told of the
    host and the others, they of it, and games/net sends it the realm
 3. The client's game makes the realm from its seed, with no folder, so nothing of it is saved there. Its character spawns where the host's is
-4. A client leaving says so, and the host tells the rest. A host closing its room tells everyone. Both are said three times, as the socket closes after
+4. A client leaving says so, and the host tells the rest. A host closing its room tells everyone, and the [next one hosts it](#when-the-host-drops). Both are said three times, as the socket closes after
 5. One not heard from for 15 seconds has left (`zox_net_peer_timeout`), by `zox_net_clock`: a stalled frame moves that a quarter second at most, so a slow
    load drops nobody
+6. One that joins again while the host still has it (its network was out, or its program ended and it's back at the same port) is a new peer there with the same id: each join has a number of its own, so the
+   two sides' journals begin together. A client's journal with its next host begins as it's welcomed
 
-A client told the room closed, or that lost its host, has no peers any more and plays on alone in its copy of the realm. Nothing says so on screen.
+## When the host drops
+
+The room goes on with one of its players ([takeover.c](../../src/networking/fun/takeover.c)), whether the host said it leaves or was silent for 15 seconds.
+
+- **Who**: the peer with the lowest `NetPeerId`. One who joins gets one more than the highest there, so that's who has been in the room longest, and everyone knows it already. The next in line waits
+  4 seconds for each one before it, then does it itself. One that's left alone does too
+- **Where**: a peer is told with its address, so each client has everyone's. A client's socket is on a host port from the time it browses, and stays when it hosts, so the menu finds the room there.
+  Clients send each other a packet every 5 seconds (`zox_packet_fellow`), so firewalls between them let the next host's in
+- **How it says so**: `zox_packet_hosted`, once a second to everyone of the room it doesn't hear, the old host too. A client whose host is gone or quiet for 3 seconds joins it as one joins any host. Its peers, their bodies and
+  its own number stay
+- **In place**: the net player becomes the room, the same entity with the same `NetRoomId`. `NetRoomTurn` says which of the room's hosts it is, 0 the first
+- The old host's connection is `NetHostGone` for a frame before it's deleted. [Sharing](sharing.md#when-the-owner-is-gone) takes what came by it on the new host, `RunElsewhere` goes from the realm, and it streams land round its
+  peers as a host does
+- An edit of a client's that the old host never said is asked of the new one (`chunk_edit_unheard`)
+
+**Two hosts at once**, when some couldn't hear a host that's still there. They hear of each other by the same packet, and the earlier one goes on, so the first host
+always does while it runs, and the world is its save's. Any other member tells a later one where its host is too. The later one tells its own players where the room is and is a client again: its npcs go,
+and each block edit made with it since is asked of the earlier host.
+
+So a player whose network was out for a while is back with the host, and a host that was out has everyone back, with what they built meanwhile. A host whose program ended joins from the menu as anyone does.
+
+**Lost**: what the host did in its last moments and nobody heard. Npcs that weren't near the new host, and those killed before, are made from the seed again. Npcs' health, and who they were after.
+
+A player is told by a toast (`NetNews` on them, huds/net). What's done after isn't saved: the new host's realm has no folder, as a client's hasn't.
 
 ## Packets
 
@@ -135,7 +160,7 @@ A thing that's there for everyone: [sharing.md](sharing.md). Something said once
 - A packet handled in the wrong frame is lost for good, as it was acked when it came. A system that can't use it yet has to keep what it needs of it
 - A host with no character yet, or a client that's loading, pings once a second. The 15 seconds run on otherwise
 - Rooms are for 32 peers (`zox_net_peers_max`): a host lets more in, but what goes to each of `net_peers` goes to 32
-- `net_drop(world, connection)` ends one from this side: a host's peer is told the room is closed to it and the others that it left, a client leaves
+- `net_drop(world, connection)` ends one from this side: a host's peer is told it's out and the others that it left, a client leaves
 - `--net-lose <n>` loses n of 100 packets, `--net-port <n>` moves the ports, so two sets of programs on one machine don't meet
 
 ## Tests
@@ -151,6 +176,8 @@ To add one ([lan.c](../../src/networking/tst/lan.c) is the example):
 2. `zox_tst_room_ready` gets them all into the host's room, `zox_tst_meet("step")` waits till every one of them got to a step
 3. `zox_tst_add_machines(name, ready, check, seconds)` in its module's `tst/_.c`
 4. A row in `machine_tests` of [machines.sh](../../bsh/tests/machines.sh): how many clients
+
+A test whose host dies has `killed` in its row: the host calls `zox_tst_host_killed`, and the others wait for each other with `zox_tst_meet_from("step", 1)`. `zox_tst_host_silent` spares a client the 15 seconds.
 
 They check data only at 30 frames a second, so none draws or plays anything (`network_pair` has a window and no cap, as a game's menus come with its shaders). Each has the least of a world too, tiny, flat, its land past the player at the coarsest and
 with no npcs (`machines_least` in machines.sh), so several fit on a PC. A test that needs one of those asks for it in its row, `npcs` or `hills`.

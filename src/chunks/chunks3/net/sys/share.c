@@ -5,6 +5,9 @@ static void edits_share_host(ecs* world, entity room, entity terrain, const Bloc
     uint told_count = 0;
     for (uint i = 0; i < count; i++) {
         const entity peer = peers[i];
+        if (!zox_has(peer, NetJournal)) {
+            continue;       // nothing is said to it or heard of it
+        }
         if (edits_hear(world, peer, terrain, blocks, news)) {
             zox_add(peer, EditsAsked);
         }
@@ -20,16 +23,24 @@ static void edits_share_host(ecs* world, entity room, entity terrain, const Bloc
         }
         told[told_count++] = peer;
     }
+    if (zox_getv(room, NetRoomTurn)) {
+        edits_mark_unheard(news);       // another may host it too: they're asked of that one if it goes on
+    }
     if (!unread) {
         edits_say_new(world, told, told_count, zox_net_host_peer, news);
     }
 }
 
-// its own are asked for and go. What came is kept
+// its own are asked for, and unheard till they come back. A host that's new to it is asked for those of before too
 static void edits_share_client(ecs* world, entity client, entity host, entity terrain, const BlockLinks* blocks, EditsNew* news) {
+    if (!zox_has(host, NetJournal)) {
+        edits_mark_unheard(news);       // not welcomed there yet
+        return;
+    }
     if (!zox_has(host, EditsAsked)) {
         edits_ask(world, host, zox_getv(client, NetPeerId));
         zox_add(host, EditsAsked);
+        edits_say_unheard(world, host, zox_getv(client, NetPeerId), terrain);
     }
     for (int i = news->length - 1; i >= 0; i--) {
         if (news->value[i].rule) {
@@ -37,7 +48,7 @@ static void edits_share_client(ecs* world, entity client, entity host, entity te
         }
     }
     edits_say_new(world, &host, 1, zox_getv(client, NetPeerId), news);
-    resize_EditsNew(news, 0);
+    edits_mark_unheard(news);
     edits_hear(world, host, terrain, blocks, news);
 }
 

@@ -62,7 +62,7 @@ void zox_tst_network_lan_check(ecs* world) {
 
 // tst: network_lan_leave, a client leaves a room of three, then the host closes it
 //  - peer 1 leaves: it's gone for the host and for peer 2, who still have each other
-//  - the host leaves: peer 2 has nobody left
+//  - the host leaves: peer 2 hosts the room, alone
 //  - run: bash bsh/tst.sh network_lan_leave
 static byte zox_tst_lan_leave_stage = 0;
 static byte zox_tst_lan_leave_id = 0;       // which peer this one is
@@ -100,8 +100,8 @@ byte zox_tst_network_lan_leave_ready(ecs* world) {
         }
         zox_tst_lan_leave_stage = 3;
     }
-    zox_tst_waiting = "the closed room to be empty";
-    return (leaves || hosts || !zox_tst_netpeers_count(world, zox_tst_lan_link)) && zox_tst_meet("closed");
+    zox_tst_waiting = "the last one to host the room";
+    return (leaves || hosts || (zox_has(zox_tst_lan_link, NetRoom) && !zox_tst_netpeers_count(world, zox_tst_lan_link))) && zox_tst_meet("closed");
 }
 
 void zox_tst_network_lan_leave_check(ecs* world) {

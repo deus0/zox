@@ -36,7 +36,7 @@ static inline entity net_host_connection(ecs* world, entity net_player) {
     while (zox_children_next(it)) {
         for (int i = 0; i < it.count; i++) {
             const entity e = it.entities[i];
-            if (!found && zox_has(e, NetConnection) && !zox_has(e, NetPeer)) {
+            if (!found && zox_has(e, NetConnection) && !zox_has(e, NetPeer) && !zox_has(e, NetHostGone)) {
                 found = e;
             }
         }
@@ -44,15 +44,6 @@ static inline entity net_host_connection(ecs* world, entity net_player) {
     return found;
 }
 
-// a peer joined, or is already there: its id, seed and transform
-static inline PacketWriter net_peer_packet(byte id, lint seed, float3 position, float4 rotation) {
-    PacketWriter w = packet_writer_reliable(zox_packet_peer);
-    packet_write_byte(&w, id);
-    packet_write_lint(&w, seed);
-    packet_write_float3(&w, position);
-    packet_write_float4(&w, rotation);
-    return w;
-}
 
 static inline PacketWriter net_transform_packet(byte id, uint tick, float3 position, float4 rotation) {
     PacketWriter w = packet_writer(zox_packet_transform);

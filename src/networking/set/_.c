@@ -17,6 +17,10 @@ int zox_net_host_port = SERVER_PORT;   // --net-port: the first host port (paire
 #define zox_net_peer_timeout 15.0       // a peer (or the host) not heard from for this long has left (a client loading
                                         //  can hitch for seconds)
 #define zox_net_goodbye_sends 3         // leave and room closed packets are sent this many times, unacked
+#define zox_net_quiet 3.0               // one heard from within this is there for certain
+#define zox_net_turn_wait 4.0           // the next in line to host waits this long for each before it
+#define zox_net_hosted_seconds 1.0      // who took over a room says so this often to those it doesn't hear
+#define zox_net_fellow_seconds 5.0      // clients send each other something this often
 // Socket Settings
 byte sockets_enabled = 0;
 #ifdef zox_server

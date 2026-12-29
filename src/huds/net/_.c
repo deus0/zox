@@ -11,6 +11,7 @@
  *  - Host: a new realm or continue one, its room opens as it plays (NetHosting, games/net)
  *  - the pause menu says the room hosted or joined
  *  - Tab held (ActionPlayers, a gamepad's Select): who is in the room
+ *  - a toast says when the room's host is another (NetNews)
  *
  *  Off with zox_disable_net.
  */
@@ -281,6 +282,8 @@ void net_joined_menu_event(iter* it) {
     }
 }
 
+#include "eve/_.c"
+
 #ifdef zox_tests
 #include "tst/_.c"
 #endif
@@ -293,6 +296,7 @@ void import_hudsnet(ecs* world) {
     zox_systems_huds_net(world);
     zox_on_add(net_pause_label_event, [none] huds.MenuPaused);
     zox_on_add(net_joined_menu_event, [none] networking.NetJoined, [none] networking.NetPlayer);
+    zox_events_hudsnet(world);
 #ifdef zox_tests
     zox_tsts_huds_net();
 #endif

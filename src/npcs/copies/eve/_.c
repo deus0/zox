@@ -24,8 +24,16 @@ static void npc_copy_died(iter* it) {
     }
 }
 
+static void npc_copy_is_ours(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        npc_copy_taken(world, it->entities[i]);
+    }
+}
+
 void zox_events_npccopies(ecs* world) {
     zox_observe(npc_kinds_made, EcsOnRemove, [none] characters.GenerateCharacters);
     zox_observe(npc_copy_came, EcsOnRemove, [none] core.Loading, [in] npcs.NpcMade);
     zox_on_add(npc_copy_died, [none] core.Dead, [none] npcs.NpcMade);
+    zox_on_add(npc_copy_is_ours, [none] sharing.ShareTaken, [none] npcs.NpcMade);
 }

@@ -8,6 +8,7 @@ entity spawn_prefab_net_peer(ecs* world, entity prefab) {
     zox_setv(e, Seed, 0);
     zox_setv(e, NetTick, 0);
     zox_setv(e, NetLastSeen, 0);
+    zox_setv(e, NetJoinNumber, 0);
     zox_setv(e, NetPosition, float3_zero);
     zox_setv(e, NetRotation, float4_identity);
     return e;

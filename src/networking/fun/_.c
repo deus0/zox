@@ -8,6 +8,7 @@
 #include "journal.c"
 #include "loose.c"
 #include "peers.c"
+#include "takeover.c"
 #include "rooms.c"
 
 void process_arguments_networking(ecs *world, char* args[], int count) {

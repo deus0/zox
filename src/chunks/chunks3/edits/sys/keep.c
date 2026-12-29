@@ -52,7 +52,8 @@ static void chunk_edits_keep(ecs* world, entity terrain, EditsLinks* links, int3
         if (edit->state & chunk_edit_came && there) {
             chunk_put_edit(world, chunk, edit);
         }
-        edit->state = chunk_edit_unsaved | (edit->state & chunk_edit_came && !there ? chunk_edit_waits : 0);
+        edit->state = chunk_edit_unsaved | (edit->state & chunk_edit_unheard) |
+            (edit->state & chunk_edit_came && !there ? chunk_edit_waits : 0);
         if (kept) {
             chunk_edits_put(zox_getm(kept, ChunkEdits), *edit);
         }

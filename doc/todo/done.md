@@ -16,6 +16,9 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-30 [npcs] what one npc is up to, in words over it: what it does and why, where to, who it goes round or waits for, whom it sees, its ground, brain and
   home. By looking at one, by a click in the editor's Scene window, or as text ([tools.md](../engine/tools.md#view_navi-what-npcs-ai-is-up-to), tst npc_says).
   Each module says its own, by the functions that decide it. The Scene window's click inspects who's there, and an npc with a brain has the row that opens it
+- 2026-12-30 [networking] a room goes on when its host leaves or is lost: the player who's been there longest hosts it, with every block edit and the npcs near it, and
+  the others are told and go on with them ([networking.md](../modules/networking.md#when-the-host-drops), tst network_lan_host_left, network_lan_host_killed, network_lan_host_split,
+  network_lan_host_npcs, network_edits_host)
 - 2026-12-30 [ecs] a frame has 14 phases: bones turn to their poses in `zoxp_locals`. A headset has a wait less, its body's head asks earlier and may be a frame behind, the view and ghost hands never are ([phases](../plans/phases.md), tst xr_head_frame, pose_frame)
 - 2026-12-30 [rendering] a body's part the eyes are in isn't drawn for them, so nobody sees into their own hat or into a head a camera goes through ([bone.c](../../src/rendering/rendering3/fun/bone.c), tst bone_round_eyes, xr_lean)
 - 2026-12-30 [turrets] the rarest metals' turrets shoot a laser, a skill anyone could have ([skills.md](../modules/skills.md#where-one-fires-from), `laser_system`): there at once,

@@ -106,7 +106,9 @@ static inline void net_send_discover(int sock) {
 
 // asks to join a room, reliably: it answers with a welcome (zox_packet_welcome)
 static inline byte net_send_join(ecs* world, entity net_player, byte4 ip, ushort port, lint character_seed) {
+    zox_setv(net_player, NetJoinSeed, character_seed);
     PacketWriter w = packet_writer_reliable(zox_packet_join);
     packet_write_lint(&w, character_seed);
+    packet_write_uint(&w, (get_unique_time_seed() ^ (uint) zox_rand()) | 1);
     return net_send_reliable_from(world, net_player, ip, port, &w);
 }

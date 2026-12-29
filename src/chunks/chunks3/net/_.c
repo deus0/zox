@@ -8,8 +8,9 @@
  *
  *  A terrain's edits (chunks3/edits) on networking's rooms, said by the journal (net_say) as the bytes their file has:
  *
- *      - the host decides: a client's own is in its terrain at once, and asked of the host. It's kept there as the host says it, to
- *          everyone, who made it too. So two edits of one block end as the host's
+ *      - the host decides: a client's own is in its terrain at once, and asked of the host. The host says it to everyone, who made
+ *          it too. So two edits of one block end as the host's
+ *      - one the host never said is asked again of the next host (networking/fun/takeover.c)
  *      - a client asks for them once it has a terrain. It's told all there are, those nearest it first and some a frame, and each new one
  *      - what followed from an edit by a rule isn't said by a client: the host's rules did it too
  *

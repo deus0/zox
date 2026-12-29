@@ -16,9 +16,11 @@
 #include "leave.c"
 #include "machines.c"
 #include "lan.c"
+#include "lan_host.c"
 
 void zox_tsts_networking() {
     zox_tsts_lan();
+    zox_tsts_lan_host();
     zox_tst_add("network_ip_endpoints", zox_tst_network_ip_endpoints_ready,
         zox_tst_network_ip_endpoints_check, 10);
     zox_tst_add("network_udp_loopback", zox_tst_network_udp_loopback_ready,

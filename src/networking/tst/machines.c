@@ -18,7 +18,8 @@ uint zox_tst_clients() {
 }
 
 // a file for each program that got here, in a folder the runner empties before they start
-byte zox_tst_meet(const char* step) {
+//  - first: from which of them on it's waited for, 1 once the host is gone
+byte zox_tst_meet_from(const char* step, uint first) {
     const char* folder = getenv("zox_tst_meet");
     char path[1024];
     if (!folder) {
@@ -29,13 +30,17 @@ byte zox_tst_meet(const char* step) {
     if (file) {
         fclose(file);
     }
-    for (uint i = 0; i <= zox_tst_clients(); i++) {
+    for (uint i = first; i <= zox_tst_clients(); i++) {
         snprintf(path, sizeof(path), "%s/%s_%u", folder, step, i);
         if (access(path, F_OK) != 0) {
             return 0;
         }
     }
     return 1;
+}
+
+byte zox_tst_meet(const char* step) {
+    return zox_tst_meet_from(step, 0);
 }
 
 // the host's room, or a client's net player in it, once everyone is there and has heard of everyone, 0 till then
@@ -77,3 +82,21 @@ void zox_tst_add_machines_from(const char* file, const char* name, const char* c
 }
 #define zox_tst_add_machines(name, ready, check, seconds)\
     zox_tst_add_machines_from(__FILE__, name, name "_client", ready, check, seconds)
+
+// a client's first host hasn't been heard for as long as it takes: that's put back in time, not waited for
+void zox_tst_host_silent(ecs* world, entity link) {
+    const entity host = zox_valid(link) && zox_has(link, NetJoined) && !zox_getv(link, NetRoomTurn) ? net_host_connection(world, link) : 0;
+    if (zox_valid(host) && !zox_has(link, NetHostLost)) {
+        zox_setv(host, NetLastSeen, zox_net_clock() - zox_net_peer_timeout - 1);
+    }
+}
+
+// this program ends as it stands, saying nothing to the others: its row in machines.sh has "killed"
+void zox_tst_host_killed() {
+    zox_tst_meet("killed");
+#ifndef zox_windows
+    kill(getpid(), SIGKILL);
+#else
+    _exit(137);
+#endif
+}

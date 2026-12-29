@@ -1,5 +1,5 @@
 // another player in a room, a child of its room (on the host) or net player (on a client)
-//  - ip and port: where it sends from (the host's, on a client: all its peers' packets come through the host)
+//  - ip and port: where it sends from, as the host sees it. On a client it's heard through the host, till it hosts itself
 entity spawn_net_peer(ecs* world, entity parent, byte peer_id, lint seed, byte4 ip, int port) {
     zox_instance(prefab_net_peer);
     zox_name("net_peer");

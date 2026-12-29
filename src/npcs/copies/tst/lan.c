@@ -67,7 +67,8 @@ static int zox_tst_lan_npcs_missing(ecs* world) {
     return missing + (count > theirs ? count - theirs : 0);
 }
 
-static byte zox_tst_network_lan_npcs_ready(ecs* world) {
+// each has the land, and is in the room with land round its player: 1 once they are
+static byte zox_tst_lan_npcs_begun(ecs* world) {
     const byte me = zox_tst_machine();
     byte* stage = &zox_tst_lan_npcs_stage;
     entity realm, terrain;
@@ -99,48 +100,72 @@ static byte zox_tst_network_lan_npcs_ready(ecs* world) {
         *stage = 2;
         return 0;
     }
-    zox_tst_lan_npc npcs[256];
-    int brains;
-    const int count = zox_tst_lan_npcs_here(world, npcs, 256, &brains);
-    zox_tst_check(!me || !brains, "[%i] npcs live on a client's own", brains);
-    if (*stage == 2) {
-        zox_tst_waiting = "npcs round the clients, on every machine";
-        if (count < 8 || !zox_tst_meet("there")) {
-            return 0;
-        }
-        if (!me) {
-            zox_each_begin(NpcMade);
-                zox_remove(e, Npc);
-                zox_remove(e, Jumper);
-                zox_setm(e, MoveDirection, float3_zero);
-                zox_setm(e, FaceDirection, float3_zero);
-            zox_each_end();
-        }
-        *stage = 3;
-        return 0;
+    return 1;
+}
+
+static void zox_tst_lan_npcs_stop(ecs* world) {
+    entity_array_d* npcs = zox_each_collect(world, zox_id(NpcMade));     // to change them after: it takes effect at once here
+    for (size_t i = 0; i < npcs->size; i++) {
+        const entity e = npcs->data[i];
+        zox_remove(e, Npc);
+        zox_remove(e, Jumper);
+        zox_setm(e, MoveDirection, float3_zero);
+        zox_setm(e, FaceDirection, float3_zero);
     }
-    if (*stage == 3) {
+    dispose_entity_array_d(npcs);
+}
+
+// once those the host stopped stand it says where they do: 1 once the others have them there
+//  - first: from which program on they're compared
+static byte zox_tst_lan_npcs_same(ecs* world, byte hosts, uint first) {
+    if (zox_tst_lan_npcs_stage == 3) {
         zox_tst_waiting = "all of them to stand";
         byte stands = 1;
         zox_each_begin(ShareOften);
             stands &= !zox_getv(e, ShareOften).moving && zox_getv(e, ShareOften).still;
         zox_each_end();
-        if (!me && !stands) {
+        if (hosts && !stands) {
             return 0;
         }
-        FILE* file = me ? NULL : zox_tst_lan_npcs_file("wb");
+        zox_tst_lan_npc npcs[256];
+        int brains;
+        const int count = zox_tst_lan_npcs_here(world, npcs, 256, &brains);
+        FILE* file = hosts ? zox_tst_lan_npcs_file("wb") : NULL;
         if (file) {
             fwrite(npcs, sizeof(*npcs), count, file);
             fclose(file);
         }
-        if (!zox_tst_meet("stood")) {
+        if (!zox_tst_meet_from("stood", first)) {
             return 0;
         }
-        *stage = 4;
+        zox_tst_lan_npcs_stage = 4;
         return 0;
     }
     zox_tst_waiting = "the host's npcs where they stand";
-    return !zox_tst_lan_npcs_missing(world) && zox_tst_meet("same");
+    return !zox_tst_lan_npcs_missing(world) && zox_tst_meet_from("same", first);
+}
+
+static byte zox_tst_network_lan_npcs_ready(ecs* world) {
+    const byte me = zox_tst_machine();
+    if (!zox_tst_lan_npcs_begun(world)) {
+        return 0;
+    }
+    zox_tst_lan_npc npcs[256];
+    int brains;
+    const int count = zox_tst_lan_npcs_here(world, npcs, 256, &brains);
+    zox_tst_check(!me || !brains, "[%i] npcs live on a client's own", brains);
+    if (zox_tst_lan_npcs_stage == 2) {
+        zox_tst_waiting = "npcs round the clients, on every machine";
+        if (count < 8 || !zox_tst_meet("there")) {
+            return 0;
+        }
+        if (!me) {
+            zox_tst_lan_npcs_stop(world);
+        }
+        zox_tst_lan_npcs_stage = 3;
+        return 0;
+    }
+    return zox_tst_lan_npcs_same(world, !me, 0);
 }
 
 static void zox_tst_network_lan_npcs_check(ecs* world) {

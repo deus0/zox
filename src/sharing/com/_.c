@@ -7,6 +7,7 @@ zox_tag(SharedSource);      // a member's link to the prefab's child it was made
 zox_tag(SharedRoot);        // on a thing: it's shared, with all under it that holds a shared value (share)
 zox_tag(OwnerLink);         // a copy's link to the peer it came from, whose word it goes by. It goes with it. None on what's run here
 zox_tag(RunElsewhere);      // on a realm: another machine runs what lives in it, here are its copies (a client's game)
+zox_tag(ShareTaken);        // a thing that was another machine's copy: that one's gone, it's run here from now (share_take_all)
 zox_tag(SharedWatched);     // a definition's changes are noted
 zox_tag(ShareIdentify);     // waits for its ID, and those under it (sys/identify.c)
 zox_tag(ShareDirty);        // a thing with something noted
@@ -101,6 +102,7 @@ void zox_components_sharing(ecs* world) {
     zoxd_tag(SharedRoot);
     zoxd_nf_link_owned(OwnerLink);
     zoxd_tag(RunElsewhere);
+    zoxd_tag(ShareTaken);
     zoxd_nf_tag(SharedWatched);
     zoxd_tag(ShareIdentify);
     zoxd_tag(ShareDirty);
