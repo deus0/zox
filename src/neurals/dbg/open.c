@@ -9,6 +9,16 @@ void brain_open(ecs* world, entity brain) {
     }
 }
 
+// a line done to it now, by its own numbers
+//  - they're off it meanwhile: a line can move the brain to another table, and what's read of it there is gone
+byte brain_do(ecs* world, entity brain, char* line) {
+    BrainNumbers numbers = *zox_get(brain, BrainNumbers);
+    *zox_getm(brain, BrainNumbers) = (BrainNumbers) { 0 };
+    const byte done = brain_do_line(world, brain, &numbers, line);
+    *zox_getm(brain, BrainNumbers) = numbers;
+    return done;
+}
+
 static void brain_do_lines(ecs* world, entity brain) {
     BrainLines lines = *zox_get(brain, BrainLines);
     *zox_getm(brain, BrainLines) = (BrainLines) { 0 };
@@ -17,7 +27,7 @@ static void brain_do_lines(ecs* world, entity brain) {
             char line[256];
             snprintf(line, sizeof(line), "%.*s", to - from, lines.value + from);
             from = to + 1;
-            if (!brain_do_line(world, brain, zox_getm(brain, BrainNumbers), line)) {
+            if (!brain_do(world, brain, line)) {
                 zox_log("[brain] a line of it makes no sense [%s]", line);
             }
         }

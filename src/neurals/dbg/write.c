@@ -2,11 +2,11 @@
 //  - a neuron goes by its place in [numbers], one of a cluster's as 10.3
 //  - all: each neuron of a large cluster and every digit of a weight, to read back the same
 //  - its signals are a side's: this frame's once all has run (neural_now), last frame's before that
-static const char* neural_kind_names[] = { "linear", "relu", "tanh" };
+const char* const neural_kind_names[] = { "linear", "relu", "tanh" };
 static const char* neuron_steer_names[] = { "sense", "excite", "threshold", "hold", "rate", "activity", "attention" };
 #define brain_write_most 32     // neurons in a cluster written out one by one, unless it's all wanted
 
-static int brain_number_of(const BrainNumbers* numbers, entity e) {
+int brain_number_of(const BrainNumbers* numbers, entity e) {
     for (int i = 0; i < numbers->length; i++) {
         if (numbers->value[i] == e) {
             return i;

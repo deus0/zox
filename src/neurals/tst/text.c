@@ -1,6 +1,7 @@
 // tst: brain_text, a brain written out and read back is the same one
 //  - neurons of every setting, a cluster, links in every way between them: its text, and what it says and learns after
 //  - a line that makes no sense is refused and does nothing
+//  - lines asked of one that's looked into are done by its own numbers, though they move it to another table
 static entity neural_read_text(ecs* world, FILE* file, BrainNumbers* numbers) {
     const entity brain = spawn_brain(world, prefab_brain);
     zox_setm(brain, Rate, 0.0001f);
@@ -16,7 +17,22 @@ static entity neural_read_text(ecs* world, FILE* file, BrainNumbers* numbers) {
     return brain;
 }
 
+static void brain_asked_check(ecs* world) {
+    const entity brain = spawn_brain(world, prefab_brain);
+    brain_open(world, brain);
+    brain_ask(world, brain, "neuron 1-3 sense 1");
+    brain_ask(world, brain, "act 1-3");
+    brain_ask(world, brain, "brain rate 0.1 room 9");
+    brain_ask(world, brain, "steer 3 1 sense 0.5");
+    zox_run(world, zox_id(brain_lines_system));
+    const BrainNumbers* numbers = zox_get(brain, BrainNumbers);
+    zox_tst_check(numbers->length == 4 && zox_get(brain, NeuronLinks)->length == 3 && zox_has(numbers->value[3], NeuronSteers),
+        "of lines asked for it has [%i] numbers and [%i] outputs", numbers->length, zox_get(brain, NeuronLinks)->length);
+    zox_delete(brain);
+}
+
 static void brain_text_check(ecs* world) {
+    brain_asked_check(world);
     static const char* made[] = {
         "brain rate 0.02 fade 0.7 seed 9", "neuron 1-3 sense 0.5", "neuron 4-7 tanh bias 0.1 hold 0.4 threshold 0.05", "cluster 8 6 rate 0.01 attention 0.5",
         "neuron 8.0-3 relu bias 0.2", "neuron 9 rate 0", "neuron 10-11", "hear 4-7 1-3 ~0.8", "hear 8 4-7 ~0.8", "hear 8.2 8.0-5 ~0.5",

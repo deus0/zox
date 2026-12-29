@@ -160,7 +160,7 @@ static byte brain_script_line(ecs* world, BrainScript* script, char* line) {
         }
         return file != NULL;
     }
-    return brain_do_line(world, script->brain, zox_getm(script->brain, BrainNumbers), line);
+    return brain_do(world, script->brain, line);
 }
 
 static void brain_script_end(BrainScript* script, byte good) {
@@ -216,13 +216,13 @@ void brain_script_system(iter* it) {
     zox_sys_on_end();
 } zoxd_system(brain_script_system);
 
-static void spawn_brain_script(ecs* world, const char* path) {
-    BrainScript script = { .lines = fopen(path, "r"), .wanted = -1 };
+entity spawn_brain_script(ecs* world, const char* path, byte watched) {
+    BrainScript script = { .lines = fopen(path, "r"), .wanted = -1, .watched = watched };
     if (!script.lines) {
         zox_loge("no brain at [%s]", path);
         zox_exit_code = EXIT_FAILURE;
         engine_end();
-        return;
+        return 0;
     }
     const char* slash = strrchr(path, '/');
     snprintf(script.folder, sizeof(script.folder), "%.*s", slash ? (int) (slash - path) + 1 : 0, path);
@@ -234,6 +234,7 @@ static void spawn_brain_script(ecs* world, const char* path) {
     zox_setv(e, FastStep, 1 / 60.0f);
     zox_setv(e, FastLeft, 1e9);
     zox_enable(zox_id(brain_script_system));
+    return e;
 }
 
 static void process_launch_brain(iter* it) {
@@ -241,7 +242,7 @@ static void process_launch_brain(iter* it) {
     for (int i = 0; i < it->count; i++) {
         char* argv[3];
         if (launch_argument(world, it->entities[i], zox_lookup(world, "neurals"), argv)) {
-            spawn_brain_script(world, argv[2]);
+            spawn_brain_script(world, argv[2], 0);
         }
     }
 }
