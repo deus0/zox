@@ -1,4 +1,5 @@
-// where each npc goes: a ribbon from it through each point of its way in turn, its last marked; straight to its TargetPosition for now
+// where each npc goes: a ribbon from it through each point of its way in turn (PathWaypoints), its last marked; with no way straight to its
+//  TargetPosition
 //  - all of them one mesh (NpcWays), made again each frame while the view's on
 #define npc_way_wide 0.25f      // blocks
 #define npc_way_mark 0.3f       // half its last point's square
@@ -53,8 +54,17 @@ void npc_way_system(iter* it) {
                 const float scale = zox_getv(terrain, BlockScale), down = npc_way_over * scale - bounds->value.y;
                 color painted = find_color(world, zox_get_parent(world, terrain), zox_id(ColorComplement), zox_id(ColorLight), zox_id(ColorVivid), color_white);
                 painted.a = npc_way_glow;
-                npc_way_add(&sheet, (float3[]) { { position->value.x, position->value.y + down, position->value.z },
-                    { target->value.x, target->value.y + down, target->value.z } }, 2, scale, painted);
+                const entity npc = it2.entities[j];
+                const byte on_way = behaviour->value == zox_behaviour_path && zox_has(npc, PathWaypoints);
+                const PathWaypoints* way = on_way ? zox_get(npc, PathWaypoints) : NULL;
+                const int count = way ? way->length : 1;
+                float3 points[count + 1];
+                points[0] = (float3) { position->value.x, position->value.y + down, position->value.z };
+                points[1] = (float3) { target->value.x, target->value.y + down, target->value.z };
+                for (int k = 0; way && k < count; k++) {    // on the ground, not where one stands
+                    points[k + 1] = float3_add(way->value[k], (float3) { 0, npc_way_over * scale, 0 });
+                }
+                npc_way_add(&sheet, points, count + 1, scale, painted);
             }
         }
         zox_sys_query_end();

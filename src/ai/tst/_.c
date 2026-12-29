@@ -18,6 +18,7 @@
 #include "route.c"
 #include "talk.c"
 #include "wander_heat.c"
+#include "path_door.c"
 enum { npc_healthy, npc_hurt, npc_coward, npc_calm, npc_follower, npc_idle, npc_count };
 static entity zox_tst_npcs[npc_count], zox_tst_npc_attacker;
 static int zox_tst_npc_frame;
@@ -110,6 +111,9 @@ void zox_tsts_ai() {
     zox_tst_add("npc_wander_heat", zox_tst_maths_ready, zox_tst_wander_heat_check, 10);
     zox_tst_set_manual("npc_wander_heat");
     zox_tst_set_setup("npc_wander_heat", NULL, 1);
+    zox_tst_add("npc_path_door", zox_tst_path_door_ready, zox_tst_path_door_check, 30);
+    zox_tst_set_manual("npc_path_door");
+    zox_tst_set_setup("npc_path_door", NULL, 1);
     zox_tst_add("npc_step", zox_tst_maths_ready, zox_tst_step_check, 10);
     zox_tst_set_setup("npc_step", NULL, 1);
     zox_tst_add("npc_pounce_aim", zox_tst_maths_ready, zox_tst_pounce_aim_check, 10);

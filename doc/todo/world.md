@@ -133,7 +133,6 @@ alone. Its prototype is on the `terrain-shapes` branch.
 	- play test doors (right click opens and closes them, vodes/doors): the swing's direction (to its back, away from
 	  whoever placed it), the creak and the shut, walking through; it's passable as soon as it starts opening and
 	  solid as soon as it starts closing (someone in the doorway is pushed out)
-	- npcs open doors
 	- a door's collider follows its mini voxels as it swings (bugs.md has it swinging through blocks)
 - Grass sways more as you walk through it, with better pass-through sounds
 - Block destruction:

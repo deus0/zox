@@ -10,6 +10,11 @@ void npc_keep(ecs* world, entity e) {
         zox_setv(e, HomeChunk, zox_getv(home, ChunkPosition));
     }
     zox_add(e, NpcKept);
+    // nowhere of its own to be any more
+    zox_set_link(world, e, HomeLink, 0);
+    zox_remove(e, Stays);
+    zox_remove(e, PathPlaces);
+    zox_remove(e, PathWaypoints);
 }
 
 // streamed as any npc again

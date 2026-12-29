@@ -1,6 +1,6 @@
 # Pathfinding: a NaviOctree and A*
 
-The NaviOctree, its view, critters going by it and the search are in (2026-12-29, [navi](../modules/navi.md)), npcs following a way is next. Npcs walk where they want to go (home, a target, a town) round terrain, instead of straight at it.
+The NaviOctree, its view, critters going by it the search and npcs following a way are in (2026-12-29, [navi](../modules/navi.md)). Npcs walk where they want to go (home, a target, a town) round terrain, instead of straight at it.
 
 ## Why
 
@@ -96,8 +96,8 @@ the way home goes along the roads.
    - no path out of a sealed room
    - along a road that's longer
    - a few places over open ground, some of them a frame, and none past the limit
-3. Npcs follow paths. `tst npc_path`: an npc walks round a wall to a goal it couldn't reach straight.
-4. Behaviours use goals: wander, home, attack, follow.
+3. (done) Npcs follow paths, through doors. `tst npc_path_door`.
+4. Behaviours use goals: home at dusk is in (`tst npc_homes`), wander, attack and follow aren't.
 5. Remembering where they were. `tst npc_return`: despawned away from home, it comes back there and walks home.
 
 ## Cost

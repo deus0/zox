@@ -122,11 +122,9 @@ static inline byte terrain_set_active(ecs* world, entity terrain, int3 block, by
     return 1;
 }
 
-// switches a block on or off (a door open, a gravity cube on): every part of it in its chunk's ActiveOctree; returns
-//  1 if it's on now
+// switches a block on or off (a door open, a gravity cube on): every part of it in its chunk's ActiveOctree
 //  - from a worker too (block_activate_system): each part under its chunk's lock
-byte block_toggle(ecs* world, entity terrain, entity realm, int3 base) {
-    const byte on = !terrain_active_at(world, terrain, base);
+void block_switch(ecs* world, entity terrain, entity realm, int3 base, byte on) {
     const byte direction = block_data_direction(terrain_block_data_at(world, terrain, base));
     const int3 size = block_size_of(world, realm_voxel_block(world, realm, terrain_voxel_at(world, terrain, base)));
     for (int x = 0; x < size.x; x++)
@@ -134,6 +132,12 @@ byte block_toggle(ecs* world, entity terrain, entity realm, int3 base) {
     for (int z = 0; z < size.z; z++) {
         terrain_set_active(world, terrain, int3_add(base, block_direction_offset(direction, (int3) { x, y, z })), on);
     }
+}
+
+// the other way from how it is, 1 if it's on now
+byte block_toggle(ecs* world, entity terrain, entity realm, int3 base) {
+    const byte on = !terrain_active_at(world, terrain, base);
+    block_switch(world, terrain, realm, base, on);
     return on;
 }
 

@@ -28,7 +28,7 @@ static byte zox_tst_perf_navi_ready(ecs* world) {
         int3 p;
         for (p.x = -1; p.x <= 1; p.x++) for (p.y = -1; p.y <= 1; p.y++) for (p.z = -1; p.z <= 1; p.z++) {
             if (p.y || p.z || p.x < 0) {
-                zox_tst_navi_chunk(world, p);
+                zox_tst_navi_chunk(world, p, navi_stone);
             }
         }
         return 0;

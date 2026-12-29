@@ -3,3 +3,4 @@
 #define zox_behaviour_flee 2
 #define zox_behaviour_attack 3
 #define zox_behaviour_follow 4
+#define zox_behaviour_path 5        // along the way it asked for (PathWaypoints)

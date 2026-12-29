@@ -69,10 +69,12 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - done when: every clothes item on the thinnest, roundest and tallest body has no skin through it, no gap and no stretched
         pattern, taken off and worn by another it fits them, and a town's bodies cost no more to make than now
       - a worker of its own once the rounder bellies of 10 are in, which change the bodies it fits. Shops go on beside it
-2. [ ] [neurals] brains moving npcs: the proposal is written ([neurals.md](../plans/neurals.md#two-small-brains-for-an-npc)), its experiments come after the ways home
+2. [ ] [neurals] brains moving npcs: the proposal is written ([neurals.md](../plans/neurals.md#two-small-brains-for-an-npc)), its experiments are next
       - its first two jobs (named 2026-12-29): steering round a town, i.e. getting home, and keeping a body upright. A small brain each
       - before getting home: the heat map every npc shares is in ([navi.md](../modules/navi.md)), critters and lower monsters go by it, critters straying off
-        the roads now and then. The search over it is in, next villagers' ways home by it, drawn in the same view
+        the roads now and then. The search over it is in, and villagers go home by it at dusk, through doors and up a shop's stairs, and out in the morning
+      - a town has far fewer beds than villagers (2026-12-29, seed 1: 6 houses with 11 beds to about 70 villagers in its walls), so most are
+        homeless and only some were to be. To decide: more or bigger houses, or fewer villagers
       - then the two brains' experiments (2026-12-29), and one that passes goes into the npcs. Keeping upright is the body's: the player's character gets
         it too, after an npc has it. It works with the animations: a shift of the hips added to the pose they want, nothing else of it touched
       - tools for npc ai grow beside it (2026-12-29): over an npc in the world what it does now, where to and why, what it senses, and its brain opened
@@ -112,7 +114,7 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - its merchant stops you at the door with a ware you haven't paid for, till then it only goes back to its place
       - the talk window covers the merchant's face, their monocle and hat with it: the talk's camera or its window leaves it clear
       - its merchant turns after you while you carry one, now only their head does, as any npc's
-      - its merchant is behind the counter at night too, who should sleep over the shop ([shops.md](../design/shops.md))
+      - its merchant goes up to their bed at night, so nobody's at the counter: whether the shop is shut then, its door locked, is to decide
       - an npc picks what it wears itself, by what it sees an item is worth ([items.md](../design/items.md#worth)): merchants go for the
         dearest hat they can afford. With the shop's prices, both need an item's worth
       - it sells zoxballs, potions, gear and the rest, a kind rolled first so blocks don't fill it, a potion and a zoxball always there

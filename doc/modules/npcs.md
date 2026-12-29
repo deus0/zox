@@ -16,6 +16,7 @@ fun (functions), set (its key and limits), pre (prefabs), dbg, tst.
 | `PopulationMap` | arrayd byte, a region's npc density per chunk column, 0 to 255 |
 | `GeneratePopulation` | tag, a region's `PopulationMap` to make |
 | `NpcHome` | byte, an npc's index in its home chunk's spawns, it comes back as itself, saved |
+| `HomeLink` | link, a villager to the house it sleeps in, one a bed |
 | `NpcKept` | tag, streaming leaves it be, its home doesn't spawn it again |
 | `HomeChunk` | int3, a kept one's home chunk's place, saved |
 | `SettingNpcSpawn`, `SettingNpcRange`, `SettingNoNpcs` | tags, the module's settings |
@@ -34,6 +35,8 @@ All registered in `sys/_.c` (`zox_systems_characters3_terrain`).
 | `npc_despawn_system` | `sys/despawn.c` | zoxp_update: removes an npc past its spawn distance or in an unloaded chunk, unless `NpcKept` |
 | `terrain_characters_spawn_system` | `sys/spawn.c` | zoxp_spawn: spawns npcs per a chunk's `PopulationMap`, at most 4 a frame, links `ChunkCharacters`; the one with a town's middle its elder too (`sys/elder.c`) |
 | `npc_zone_heat_system` | `sys/heat.c` | zoxp_update: a chunk has the heat npcs walk by ([navi](navi.md)) while its `NpcSpawnZone` is active |
+| `npc_home_system` | `sys/homes.c` | zoxp_update: a villager with no house takes the closest in its town with a bed free, one whose beds others have gives it up |
+| `npc_day_system` | `sys/homes.c` | zoxp_update: asks for a villager's way home at dusk and out in the morning |
 | `ghost_hover_system` | `sys/ghost.c` | zoxp_update: eases a ghost's `Velocity3D` so its bottom hovers over the ground under it (no gravity) |
 | `npcs_settings_event`, `npcs_settings_on_dirty` | `sys/settings.c` | observers: apply the settings, `SettingNpcSpawn` sets `character_spawn_rate_max` to its value + 1, `SettingNpcRange` sets `character_spawn_distance`, `SettingNoNpcs` sets `disable_npcs` |
 
@@ -48,12 +51,30 @@ As players do: an npc's ai says what it wants, the move every character has walk
 - how fast is its speed stat, as a player's: nothing sets an npc's speed. `Stroll` shortens its walk (the main menu's walker, a town's people), but not in a hurry: running, fleeing or fighting)
 - a follower walks, unless who leads it says it runs (a pal far behind, `pal_follow_system`)
 - talked to, it follows who talks to it till the dialogue ends (`npc_talk_event`, tst npc_talk_follow)
+- with a way to go (`PathWaypoints`, asked for by [`navi_path_to`](navi.md#the-way-to-somewhere)) and nothing else up, it goes it point by point
+  ([ai/sys/path.c](../../src/ai/sys/path.c)): a fight or talk comes first and it goes on after. It opens a shut door on its way, as a player's use
+  does, and shuts it 2 blocks on once nobody's in it (`DoorOpened`, [ai/sys/doors.c](../../src/ai/sys/doors.c)). One it found open it leaves
 - a step in its way it hops up by the rule of the player's auto jump: `step_ahead` ([items/fun/step.c](../../src/items/fun/step.c))
 - wandering bends its way as it looks around (`npc_look_around`), smooth at any frame rate. What a `Critter` or a `Monster` wanders over
   goes by the [heat](navi.md): a critter heads for ground as warm as where it is or warmer and now and then strays
   to any open ground for 20 seconds (`npc_strays`, by who it is), so they aren't all on the roads, a monster keeps to the mild and the cold, neither
   crosses what nobody can stand on. It goes straight on while there's room, else the longest way to either side, and past its leash home by
   any it can walk
+
+## Homes and nights
+
+A villager sleeps in a house of its town ([fun/homes.c](../../src/npcs/fun/homes.c), [sys/homes.c](../../src/npcs/sys/homes.c)). Lying in the bed isn't in
+yet, it stands by it.
+
+- **Whose:** its `HomeLink`, and the beds are counted by who links to the house. The elder has the elder's house, a merchant their shop, a player's own
+  house is left to them. With no bed left it's homeless: it stays out where it spawned
+- **When:** at dusk by the realm's sky (`realm_sky_light`). Each calls it night at a light of its own, 0.35 to 0.75,
+  so a town turns home over about 20 seconds, not all in a frame
+- **How:** it asks for the way (`navi_path_to`), goes it, and stays (`Stays`) by its bed till it's light. Then back to where it's by day (`HomePosition`), and on as
+  it does
+- A fight, a talk or following someone comes first. With no way there, or its house past the loaded chunks, it goes on as it did and asks again
+  1024 frames on, as does one stuck on its way
+- Nothing of it is saved: they move in again each time
 
 ## Functions others use
 
@@ -101,6 +122,8 @@ In `src/npcs/tst`, registered in `tst/_.c` and the test files.
   (manual) in a level
 - `shoot_burn` (manual) — a shot burns who it hits in a level; the burn alone is `skill_burn` ([skills](skills.md))
 - `npc_aura_poison` (manual) — the game's death aura poisons who's in it, in a level; an aura alone is `aura_poison` (skills)
+- `npc_path_door` (src/ai/tst) — an npc goes the way it has through a shut door, and shuts it behind it
+- `npc_homes` — a bed each, home at dusk, out in the morning, the homeless, a kept one and one talked to
 - `npc_route` (src/ai/tst) — an npc on a route (`RouteNext`, src/ai/sys/route.c) goes on to its waypoint's next near it, round again at the end
 - `npc_sight` (src/ai/tst) — who an npc sees and fights: ahead, behind, too far, past a wall, the next chunk, a pal, a villager's
   pick (ai/sys/sight.c), bare npcs; `monster_sight` (manual) slimes and a player in a level

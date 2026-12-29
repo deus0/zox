@@ -30,8 +30,8 @@ Characters, bodies, physics, combat: features to do, by module. The near queue i
 	- someone in their way is stepped round, a player too, and two who meet each give way a little
 	- a push or a trip makes them stumble and catch themselves, then look at who did it
 	- no two walk alike, and none in a straight line from corner to corner
-- Npcs sleep (2026-12-29): at night a town's people go home to bed, up again in the morning. Lying in a bed is there for a player
-  (vodes/beds, `Sleeping`), an npc has no way to choose one yet
+- Npcs sleep (2026-12-29): at night a town's people go home and out again in the morning ([npcs.md](../modules/npcs.md#homes-and-nights)), standing
+  by their beds till then. Lying in one is there for a player (vodes/beds, `Sleeping`), next for them
 	- most have a home and a bed of their own in it; guards take the night in turns
 	- woken by a noise, a hit, or someone talking to them; a sleeper sees nothing
 	- they go back to where they sleep: a home with a bed first, else their village or camp

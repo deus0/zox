@@ -5,7 +5,7 @@
 #     [--seed <n>] [--time <hour>] [--nobuild]
 #   - <folder>/heat_town.mp4: the closest town to the middle of the realm's first region from high above, 20 seconds unless said
 #     (out/view_navi, seed 1), and heat_town.png from it
-#   - --beside: heat_<kind>.mp4 and .png, along with the closest of that kind to the town
+#   - --beside: heat_<kind>.mp4 and .png, along with one of that kind, those on their way somewhere first
 #   - --by: which of its buildings it's round, a shop unless said (view_structure's kinds)
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -19,7 +19,7 @@ rest=()
 [[ "${1:-}" =~ ^[0-9]+$ ]] && seconds="$1" && shift
 while [[ $# -gt 0 ]]; do
     case "$1" in
-        --beside) name="$2"; seen=(--beside "$2"); near=3; shift 2 ;;
+        --beside) name="$2"; seen=(--beside "$2"); near=5; shift 2 ;;
         --by) by="$2"; shift 2 ;;
         --out) out="$2"; shift 2 ;;
         *) rest+=("$1"); shift ;;

@@ -6,6 +6,14 @@ static inline float npc_observe_time(ecs* world, entity e) {
     return npc_observe_max / (1 + npc_observe_wits * character_intelligence(world, e));
 }
 
+// what it does when nothing's up: goes the way it has, stays, or as its kind does
+static byte npc_calm_behaviour(ecs* world, entity e, byte kinds) {
+    if (zox_has(e, PathWaypoints) && zox_get(e, PathWaypoints)->length) {
+        return zox_behaviour_path;
+    }
+    return zox_has(e, Stays) ? zox_behaviour_idle : kinds;
+}
+
 void behaviour_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
@@ -40,9 +48,8 @@ void behaviour_system(iter* it) {
                 }
             }
         } else if (combat->value == zox_combat_peace) {
-            if (behaviour->value != zox_behaviour_follow &&
-                behaviour->value != default_behaviour->value) {
-                behaviour->value = default_behaviour->value;
+            if (behaviour->value != zox_behaviour_follow) {
+                behaviour->value = npc_calm_behaviour(world, e, default_behaviour->value);
             }
         }
     }

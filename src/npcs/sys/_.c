@@ -6,6 +6,7 @@
 #include "items.c"
 #include "ghost.c"
 #include "heat.c"
+#include "homes.c"
 
 zoxc_system_dirty(NpcSpawnZone);
 
@@ -61,6 +62,29 @@ void zox_systems_characters3_terrain(ecs* world) {
         [none] ai.Npc,
         [none] characters.Character,
         [none] !npcs.NpcKept
+    );
+    zox_system(
+        npc_home_system,
+        zoxp_update,
+        [in] transforms3.Position3D,
+        [none] ai.Npc,
+        [none] characters.Villager,
+        [none] !npcs.NpcKept
+    );
+    zox_system(
+        npc_day_system,
+        zoxp_update,
+        [in] transforms3.Position3D,
+        [in] transforms3.Bounds3D,
+        [in] ai.Behaviour,
+        [in] ai.DefaultBehaviour,
+        [in] players.HomePosition,
+        [none] ai.Npc,
+        [none] (npcs.HomeLink, *),
+        [none] !npcs.NpcKept,
+        [none] !navi.PathGoalDirty,
+        [none] !navi.PathGoalUpdate,
+        [none] !navi.PathPlaces
     );
     // NOTE: Writes to VoxelNode
     zox_system_1(

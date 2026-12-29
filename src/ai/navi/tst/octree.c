@@ -3,14 +3,16 @@
 //    and a torch, each only what makes it one; a zone people live in off to a side
 //  - flat it's a few big nodes. Then a scene is edited in, a thing at a time by itself, and each place's heat read
 //  - and an edit in the chunk beside it reaches its edge
+//  - stairs up out of that one into a chunk of air over it: there's a way up them and down again
 //  - run: bash bsh/tst.sh navi_octree
 enum { navi_stone = 1, navi_road, navi_door, navi_water, navi_torch };
 #define zox_tst_navi_depth 4
 #define zox_tst_navi_top 8      // the first air over its ground
-static entity zox_tst_navi_realm, zox_tst_navi_terrain, zox_tst_navi_chunks[2], zox_tst_navi_zone;
+#define zox_tst_navi_stairs 10  // steps, the last few in the chunk over it
+static entity zox_tst_navi_realm, zox_tst_navi_terrain, zox_tst_navi_chunks[3], zox_tst_navi_zone;
 static byte zox_tst_navi_step;
 
-static entity zox_tst_navi_chunk(ecs* world, int3 position) {
+static entity zox_tst_navi_chunk(ecs* world, int3 position, byte lower) {
     const entity e = zox_new();
     zox_add(e, Chunk3);
     zox_add(e, TerrainChunk);
@@ -23,7 +25,7 @@ static entity zox_tst_navi_chunk(ecs* world, int3 position) {
     VoxelNode* voxels = zox_getm(e, VoxelNode);
     for (byte i = 0; i < octree_length; i++) {
         const byte3 o = octree_positions[i];
-        set_VoxelNode(voxels, 1, o, o.y ? 0 : navi_stone);
+        set_VoxelNode(voxels, 1, o, o.y ? 0 : lower);
     }
     int3_hashmap_add(zox_getm(zox_tst_navi_terrain, ChunkLinks)->value, position, e);
     zox_add_id(e, zox_id(NaviOctree));
@@ -52,7 +54,7 @@ static void zox_tst_navi_world(ecs* world) {
     zox_set_ptr(zox_tst_navi_terrain, ChunkLinks, links);
     zox_set_parent(world, zox_tst_navi_terrain, zox_tst_navi_realm);
     for (byte i = 0; i < 2; i++) {
-        zox_tst_navi_chunks[i] = zox_tst_navi_chunk(world, (int3) { i, 0, 0 });
+        zox_tst_navi_chunks[i] = zox_tst_navi_chunk(world, (int3) { i, 0, 0 }, navi_stone);
     }
 }
 
@@ -68,6 +70,7 @@ static byte zox_tst_navi_octree_ready(ecs* world) {
     const int top = zox_tst_navi_top;
     if (zox_tst_navi_step == 0) {
         zox_tst_navi_world(world);
+        zox_tst_navi_chunks[2] = zox_tst_navi_chunk(world, (int3) { 1, 1, 0 }, 0);
         zox_tst_navi_step = 1;
     } else if (zox_tst_navi_step == 1) {
         zox_tst_waiting = "both chunks' heat";
@@ -101,18 +104,33 @@ static byte zox_tst_navi_octree_ready(ecs* world) {
     } else if (zox_tst_navi_step == 2) {
         zox_tst_waiting = "the wall's heat, 0";
         if (zox_tst_navi_heat(world, 2, top, 2) == navi_none) {
+            for (int i = 0; i < zox_tst_navi_stairs; i++) {
+                zox_tst_navi_edit(world, 20 + i, top + i, 12, navi_stone);
+            }
             zox_tst_navi_edit(world, 16, top, 3, navi_torch);
             zox_tst_navi_step = 3;
         }
     } else {
         zox_tst_waiting = "its edge cold, by a torch in the chunk beside it";
-        return zox_tst_navi_heat(world, 15, top, 3) == navi_cold;
+        return zox_tst_navi_heat(world, 15, top, 3) == navi_cold &&
+            zox_tst_navi_heat(world, 19 + zox_tst_navi_stairs, top + zox_tst_navi_stairs, 12) % navi_unknown;
     }
     return 0;
 }
 
+static byte zox_tst_navi_is_way(ecs* world, int3 from, int3 to) {
+    NaviReader reader = navi_reader(world, zox_tst_navi_terrain);
+    PathPlaces places = { 0 };
+    navi_path_begin(&reader, from, &places);
+    const int last = navi_path_search(&reader, to, 10000, 10000, &places);
+    dispose_PathPlaces(&places);
+    return last >= 0;
+}
+
 static void zox_tst_navi_octree_check(ecs* world) {
     const int top = zox_tst_navi_top;
+    const int3 foot = { 18, top, 12 }, head = { 19 + zox_tst_navi_stairs, top + zox_tst_navi_stairs, 12 };
+    zox_tst_check(zox_tst_navi_is_way(world, foot, head) && zox_tst_navi_is_way(world, head, foot), "there's no way up the stairs, or down");
     const byte grass = zox_tst_navi_heat(world, 2, top, 11), further = zox_tst_navi_heat(world, 14, top, 14);
     const struct { const char* name; byte heat, expected; } places[] = {
         { "on the step", zox_tst_navi_heat(world, 2, top + 1, 6), grass },

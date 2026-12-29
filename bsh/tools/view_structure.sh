@@ -7,7 +7,7 @@
 #     kind (out/view_structure, seed 1), noon unless said. --size is a panel's there, 540x450
 #   - --day: <kinds>_day.gif and .mp4 in its place, a whole day over it from --time (dawn), 12 seconds unless said, its
 #     cameras still; --turn: <kinds>_turn, once round it. Their --size 1280x720, the gif's half that
-#   - --live: <kinds>_live, what goes on there at --time, 20 seconds unless said, its cameras still
+#   - --live: <kinds>_live, what goes on there from --time on, 20 seconds unless said, its cameras still
 #   - --panel: those views alone, a list of front, side, back, above, street, door, corner, and for a second storey door2,
 #     corner2, for a cellar the next (door3), and over, its whole town from high above; a clip's are front,door
 #   - --npcs: with its people, the ground painted by its heat to them and where each goes (src/ai/dbg); --beside: that too, and

@@ -153,11 +153,28 @@ static inline int2 home_door_front(ecs* world, entity home) {
     return int2_add(h.center, build_turn(h.facing, 0, home_half_local(&h).y + 2));
 }
 
-// beside the back-left bed, at its foot, its table at its head
-static inline int3 home_bed_stand_block(const TownHome* h) {
+// how many sleep in it: a bed in a back corner, a second in the other for a wide home, one in a hall and over a shop
+static inline byte home_beds(const TownHome* h) {
+    const HomeType* type = home_type(h->style);
+    return h->portal ? 0 : home_half_local(h).x >= home_two_beds && !type->hall && !type->cellar ? 2 : 1;
+}
+
+// beside a bed, at its foot, its table at its head: the back left one its first, a shop's upstairs at its front
+static inline int3 home_bed_stand_at(const TownHome* h, byte bed) {
+    const byte upstairs = home_type(h->style)->cellar;
     const int2 half = home_half_local(h);
-    const int2 at = int2_add(h->center, build_turn(h->facing, -half.x + 2, -half.y + 2));
-    return (int3) { at.x, h->floor + 2, at.y };
+    const int2 at = int2_add(h->center, build_turn(h->facing, (half.x - 2) * (bed ? 1 : -1), (half.y - 2) * (upstairs ? 1 : -1)));
+    return (int3) { at.x, h->floor + 2 + upstairs * home_level_height, at.y };
+}
+
+static inline int3 home_bed_stand_block(const TownHome* h) {
+    return home_bed_stand_at(h, 0);
+}
+
+// if a block is inside its walls, on any of its floors
+static inline byte home_holds(const TownHome* h, int3 at) {
+    return abs(at.x - h->center.x) < h->half.x && abs(at.z - h->center.y) < h->half.y &&
+        at.y > h->floor + 1 - home_type(h->style)->cellar * home_level_height && at.y <= h->floor + h->height;
 }
 
 static inline float3 home_bed_respawn(ecs* world, entity home, float scale, float half_height) {
@@ -413,7 +430,7 @@ static inline void build_home(Building* b, const TownHome* h, const HomeBlocks* 
     build_home_walls(b, h, wall, blocks);
     // 1 in 5 homes (by its place) a pot plant on its bedside tables, not a lamp
     const byte potted = blocks->pot_plant && (uint) (h->center.x * 31 + h->center.y * 17) % 5 == 0;
-    build_home_beds(b, (int3) { x - 1, 2, -z + 1 }, 1, x >= home_two_beds && !type->hall ? 2 : 1, blocks, potted ? blocks->pot_plant : blocks->table_lamp);
+    build_home_beds(b, (int3) { x - 1, 2, -z + 1 }, 1, home_beds(h), blocks, potted ? blocks->pot_plant : blocks->table_lamp);
     if (type->hall) {
         build_home_hall(b, x, z, blocks);
     } else {

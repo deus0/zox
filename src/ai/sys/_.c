@@ -8,6 +8,8 @@ byte is_debug_attack = 0;
 #include "flee_system.c"
 #include "follow_system.c"
 #include "route.c"
+#include "path.c"
+#include "doors.c"
 #include "behaviour_system.c"
 #include "move.c"
 #include "attack.c"
@@ -120,6 +122,37 @@ void zox_systems_npcs(ecs *world) {
         [out] ai.TargetPosition,
         [none] ai.Npc,
         [none] !physics.DisableMovement,
+    );
+    zox_system(
+        path_follow_system,
+        zoxp_update,
+        [in] ai.Behaviour,
+        [in] transforms3.Position3D,
+        [in] ai.MoveToBuffer,
+        [out] ai.TargetPosition,
+        [out] navi.PathWaypoints,
+        [none] ai.Npc,
+        [none] !physics.DisableMovement
+    );
+    zox_system(
+        npc_door_open_system,
+        zoxp_update,
+        [in] ai.Behaviour,
+        [in] transforms3.Position3D,
+        [in] transforms3.Bounds3D,
+        [in] navi.PathWaypoints,
+        [none] ai.Npc,
+        [none] !ai.DoorOpened,
+        [none] !physics.DisableMovement
+    );
+    zox_filter(someone, [in] transforms3.Position3D, [none] characters.Character);
+    zox_system_ctx(
+        npc_door_shut_system,
+        zoxp_update,
+        someone,
+        [in] transforms3.Position3D,
+        [in] ai.DoorOpened,
+        [none] ai.Npc
     );
     // last: every other says where it goes first
     zox_system(

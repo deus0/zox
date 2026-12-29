@@ -9,7 +9,7 @@
 //  - --view-structure-time <hour>, 12 unless said; every frame view_step long
 //  - <row>_<view>.bmp of each in turn, as big as the window; or a clip, frame_<n>.bmp, of its front and inside its door:
 //    --view-structure-day <seconds> a whole day over it from that hour, its cameras still, --view-structure-turn round it,
-//    --view-structure-live <seconds> as it goes on at that hour, its cameras still
+//    --view-structure-live <seconds> as it goes on from that hour, its cameras still
 //  - --view-structure-panel <names>: those views alone
 //  - --view-structure-out <folder>, --view-structure-seed <the realm's>
 #define view_structure_rows 6
@@ -331,9 +331,10 @@ static byte view_structure_streaming(ecs* world, const ViewStructure* view) {
     return streams || displays || chunks || models || loads || sky || lost;
 }
 
-// its clock: an hour, a day's clip on from there
+// its clock: an hour, a day's clip on from there, one as it goes on at the pace of a day in play
 static void view_structure_clock(ecs* world, const ViewStructure* view) {
-    const float passed = view->day > 0 && view->stage == view_structure_shoots ? view->shots * (float) view_step / view->day : 0;
+    const float lasts = view->day > 0 ? view->day : sun_day_length;
+    const float passed = view->stage == view_structure_shoots ? view->shots * (float) view_step / lasts : 0;
     const float day = fmodf(view->hour / 24 + passed, 1) + 1 - sun_day_start;
     zox_setv(view->realm, ClockTime, (double) day * sun_day_length);
 }

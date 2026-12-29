@@ -177,6 +177,7 @@ the front and the inside, `--panel <views>` picks others.
 ```bash
 bash bsh/tool.sh view_navi                      # the closest town to the first region's middle, from high above
 bash bsh/tool.sh view_navi 30 --beside critter  # half a minute along with a critter there, or a monster or villager
+bash bsh/tool.sh view_navi 60 --beside villager --time 17.4   # home at dusk, its clock going on as in play
 ```
 
 `heat_<town or kind>.mp4` and a still in `out/view_navi/` or `--out <folder>`: the ground painted by its [heat](../modules/navi.md), from the

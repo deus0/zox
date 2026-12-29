@@ -45,8 +45,12 @@ heat itself ([fun/path.c](../../src/ai/navi/fun/path.c)), on the workers and wit
   4096 places is given up (`navi_path_most`). Asked again meanwhile, it begins anew
 - The points are what's left after each shortcut one can walk straight for no more than the way it skips, as wide as who walks it
 
+## Gone along
+An npc with a way walks it (ai's `path_follow_system`): its `TargetPosition` is the first of its `PathWaypoints`, dropped once it's there, so what's left is
+the way still to go. After the last the component goes too. Doors on it: [npcs.md](npcs.md#how-they-move).
+
 ## Seen
-The gizmos window's "Npc Gizmos" paints the ground by it and draws where each npc heads, `bash bsh/tool.sh view_navi` films both
+The gizmos window's "Npc Gizmos" paints the ground by it and draws where each npc heads, its whole way if it has one, `bash bsh/tool.sh view_navi` films both
 ([tools](../engine/tools.md#view_navi-what-npcs-ai-is-up-to)). What's made from a chunk's heat goes by `NaviBuilt`, dirty each time it's worked out anew.
 
 ## Functions others use
@@ -58,8 +62,9 @@ The gizmos window's "Npc Gizmos" paints the ground by it and draws where each np
 | `navi_way` | a way from a place to a taste (`NaviTaste`: the least and most heat on it, the least where it ends): the one wanted while there's room, else the longest to either side, zero if there's none |
 
 ## Tests
-- `navi_octree` — flat ground, a wall, a road, a pit, water, a fire, a town's warmth and an edit, in two bare chunks
+- `navi_octree` — flat ground, a wall, a road, a pit, water, a fire, a town's warmth, an edit and stairs up into the chunk over it, in bare chunks
 - `path_search` — ways over made up octrees: a wall, a hill, a road, a sealed room, open ground, and asked for by an npc
+- `npc_path_door` (ai) — a way gone along, through a door
 - `npc_wander_heat` (ai) — critters and monsters wander by it
 - `npc_zone_heat` (npcs) — a chunk has its heat while npcs spawn in it
 - `perf_navi_octree` — what a chunk's costs, its time and bytes. On 2026-12-29, an optimised build of a 16 block chunk: hilly 118 us and
