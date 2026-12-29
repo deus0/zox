@@ -160,6 +160,14 @@ Previews are visual reports and marketing in one: screenshots and gifs of what t
 1. the realm's dyes in tiers, the merchant and the suit, the shop building (its own house type)
 2. wares on stands, highlighted with a price over them when looked at, picked up by a click
 3. buying by talking to the merchant with one, the merchant stopping who leaves without paying
+4. a traveling merchant for villages with no shop ([shops.md](../design/shops.md#the-traveling-merchant), asked 2026-12-30), after stealing is in: a rug on the
+   ground by the square with wares on it (the shop's, src/vodes/wares), coming and going by the road, of a high level and hostile to a thief
+
+## An elder who can hold their own ([skills.md](../design/skills.md#mana-shield), asked 2026-12-30)
+
+1. the skill mana shield: a hit takes mana first and health once that's gone, a shell seen as it's hit
+2. the skill call allies: allies within its reach (`combat_allies`, src/combat/fun/allies.c) fight who attacked the caller
+3. elders given both and a lot of mana, in the game's data. An npc puts the shield up and calls when attacked
 
 ## Flowers for the elder, and your first pal ([quests.md](../design/quests.md), [zoxemon.md](../design/zoxemon.md), asked 2026-12-30)
 The second quest of a chain, offered by the elder once the first (find a town) is handed in:
@@ -204,6 +212,10 @@ Each its design first, in doc/design/, agreed before it's built.
 - more body types and variation in each: height, build, limbs, face and hair by the seed, so a crowd has no twins. With the build sliders
   (Realm variety, above), after clothes that fit any body
 	- everyone near you is one of a kind, genetically (2026-12-29): [genetics.md](../design/genetics.md)
+	- a DNA viewer, a turning double helix with a rung a gene, seen through a render texture as the character viewer is, later in the editor too
+	  (asked 2026-12-30, [genetics.md](../design/genetics.md#seeing-them)). After the first genes are in: 1) the helix of one character's genes in a window,
+	  2) a rung pointed at says what it is, its part lit up on the character, 3) the pal viewer's two tabs, Body (all it
+	  shows now) and DNA, once pals have genes, the player's mirror the same two for their own character (asked for the first release), 4) in the editor, a gene changed there grows the body again
 - classes: what each is good at and how it plays, the skills it starts with and grows into. src/classes is there and empty
 - character creation: race, body, face, name and class, the character seen turning as it's made, before a new game. The seed's pick stays as the
   random button

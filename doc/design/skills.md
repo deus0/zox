@@ -20,3 +20,15 @@
 - needs a sharp weapon equipped (an axe, a sword)
 - used on a tree: knocks it down, then cuts it up into logs
 - a lumberjack's job makes it better: faster chopping, more wood
+
+## Mana shield
+
+- while it's up, what would hurt you is paid for in mana and not in health. Out of mana, it breaks and the rest goes through
+- so it's worth as much as the mana behind it: a mage's armour. It's seen round you as you're hit
+- an elder has it, and a lot of mana
+
+## Call allies
+
+- a call that brings every ally in reach of it to fight by your side, against who attacked you
+- the reach is the skill's own, as how much it costs and how soon it's ready again are
+- an elder calls as soon as they're attacked, so a town stands up for its elder

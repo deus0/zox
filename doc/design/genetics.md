@@ -34,6 +34,18 @@ It's there for crowds and long views, mostly for what they cost to draw:
 - it changes from one to the other without it being seen
 - its genes are there all along, a few bytes, so it's the same one when it's met again
 
+## Seeing them
+
+A DNA viewer (asked 2026-12-30): one character's genes as a turning double helix, a rung for each gene, its colour by which part of the body it's for and
+how bright by its value. It's seen through a render texture in a window, as the character viewer is, with the character beside it.
+
+- a rung pointed at says its gene and its value, and the part it grows lights up on the character
+- it's one ui for the game and the editor. In the editor a gene can be changed there and the body grows by it
+- the pal viewer has two tabs, Body as it is now and DNA, the same helix of that pal
+- a player's mirror has the same two tabs, of their own character. How it looks isn't settled, for the first release it only has to work, as it shows off that
+  everyone is grown from their genes
+- parent and child side by side show which rungs came from whom
+
 ## Wolves
 
 - the same from the start: a pack is a family, alike in fur and build, and each still its own

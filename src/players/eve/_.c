@@ -14,12 +14,6 @@ void player_input_map_event(iter* it) {
     }
 }
 
-// a state set with no Dirty (asleep in a bed, a chest open)
-void player_input_map_set_event(iter* it) {
-    player_input_map_event(it);
-}
-
 void zox_events_players(ecs* world) {
     zox_on_add(player_input_map_event, [in] players.PlayerState, [none] players.Player, [none] core.Dirty);
-    zox_observer(player_input_map_set_event, EcsOnSet, [in] players.PlayerState, [none] players.Player);
 }

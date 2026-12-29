@@ -38,6 +38,14 @@ merchant's there to talk to.
 - lives over the shop and sleeps there, is behind the counter by day
 - the same person each time you come back
 
+## The traveling merchant
+
+A village with no shop is visited by one now and then (asked 2026-12-30).
+
+- they come by the road and put a rug out on the ground by the square, their wares lying on it. Looked at, picked up and bought as in a shop
+- they stay a while, then roll the rug up and go on to the next. A village has them there some days and not others
+- try to steal from them and they attack you, and they're of a high level: anyone alone on the roads with goods worth having is
+
 ## Dyes
 - a realm has its dyes as it has its metals: each a tier, named, of the realm's own colours, the rarer the more vivid and the dearer
 - the lowest are dull and near the cloth's own colour, what most people wear. The highest are deep and clear, seen across a square

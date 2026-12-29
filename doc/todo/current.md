@@ -82,7 +82,9 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
         is told how late signals are once they come late, a drunk's or a giant's. Decided the same day: a
         brain needn't be the better one, it's there to react and adapt, and it does keep the body up, by a player ([neurals.md](../design/neurals.md#near-and-far)).
         First the feet as physics (decided 2026-12-30): a planted foot's press on the ground moves the body, and the balance rule's push on the whole
-        body goes (`balance_carry`). Falls too often? The balancer is improved, the push doesn't come back
+        body goes (`balance_carry`). Falls too often? The balancer is improved, the push doesn't come back ([feet.md](../plans/feet.md))
+        The plan is agreed ([feet.md](../plans/feet.md)), its steps 1 to 3 begun as one piece, npcs first and the player tried by hand before it's kept. Counted
+        beforehand: grip alone makes more people fall, as sliding feet are what saves them today, so quicker steps come with it
         Grip first, by the block's friction. Shown on ice too: people slip over on it and slide, their feet going from under them (2026-12-30)
         After it: steering tried again with better eyes (asked 2026-12-30). The brain that lost had 3 senses for what's in its way (left, ahead, right),
         a person and a wall felt the same. A fan of 7 to 9 looks, how far each is clear, people apart from walls and whether they come nearer, and a turn as

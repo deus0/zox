@@ -43,6 +43,7 @@
   a timber frame on a plinth, steps up to the door, a steep roof over everything round it, lit at night. Inside one long room, a table with
   seats for whoever comes to talk, books, a bed at the back. The name's on its sign, and nobody else lives there
 - a traveler who finds the town talks to them ([quests.md](quests.md))
+- slow, and not to be picked on: a mana shield with a lot of mana behind it, and attacked they call the town to their side ([skills.md](skills.md#mana-shield))
 
 ## Raids
 

@@ -18,6 +18,7 @@ static byte zox_tst_game_states_ready(ecs* world) {
         zox_tst_gs_terrain = zox_new();
         zox_tst_gs_realm = zox_new();
         zox_setv(zox_tst_gs_realm, ClockScale, 1);
+        zox_setv(zox_tst_gs_realm, Seed, 666);           // the game's terrain spawn reads the realm's seed
         zox_setv(zox_tst_gs_realm, GenerateCounter, 0);     // no steps: core ends its Generating
         zox_set_link(world, zox_tst_gs_realm, TerrainLink, zox_tst_gs_terrain);
         zox_tst_gs_game = zox_new();

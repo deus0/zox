@@ -10,7 +10,7 @@ What zoxel needs for its first Steam release. The goals only, mostly the big one
 | 1 | **It can be trusted** | a character and its world are always there again, and going on takes seconds. Nothing a player does loses work |
 | 2 | **A whole loop** | explore, fight, loot, sell, buy better, go deeper, and each round is a reason for the next. A new player finds it without being told |
 | 3 | **A character of your own** | made at the start: a race, a body, a face, a name and a class. Each class plays its own way, with skills enough to choose between and grow into |
-| 4 | **Many peoples** | several races, each with its own body, land and towns, played or met. More body types within each, and no two people look the same |
+| 4 | **Many peoples** | several races, each with its own body, land and towns, played or met. More body types within each, and no two people look the same, their DNA to look at in a mirror or a pal's viewer |
 | 5 | **A story to follow** | a main quest from the first morning to an ending, through the towns and the deepest dungeon, and enough quests beside it that a town always has one |
 | 6 | **Towns that live** | everyone has a home, a job and a way there. They trade, sleep, talk, give quests and remember you |
 | 7 | **Places worth going** | caves, towers and dungeons with a boss, monsters that belong to their land, and no two realms look alike |
