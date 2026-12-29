@@ -54,6 +54,9 @@ As players do: an npc's ai says what it wants, the move every character has walk
 - with a way to go (`PathWaypoints`, asked for by [`navi_path_to`](navi.md#the-way-to-somewhere)) and nothing else up, it goes it point by point
   ([ai/sys/path.c](../../src/ai/sys/path.c)): a fight or talk comes first and it goes on after. It opens a shut door on its way, as a player's use
   does, and shuts it 2 blocks on once nobody's in it (`DoorOpened`, [ai/sys/doors.c](../../src/ai/sys/doors.c)). One it found open it leaves
+- it walks straight at each point, and bodies push each other past. Two other ways to go to one, a component each, nothing in the game has either yet:
+  `WayRound` goes round walls and people in between ([ai/sys/round.c](../../src/ai/sys/round.c)), `spawn_steer_brain` gives it a small brain that steers
+  ([ai/sys/steer.c](../../src/ai/sys/steer.c)). Which is better: [getting home](../plans/neurals.md#getting-home)
 - a step in its way it hops up by the rule of the player's auto jump: `step_ahead` ([items/fun/step.c](../../src/items/fun/step.c))
 - wandering bends its way as it looks around (`npc_look_around`), smooth at any frame rate. What a `Critter` or a `Monster` wanders over
   goes by the [heat](navi.md): a critter heads for ground as warm as where it is or warmer and now and then strays

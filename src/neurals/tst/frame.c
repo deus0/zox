@@ -1,5 +1,5 @@
 // a frame of every brain there is, a sixtieth of a second, on this thread and at once
-static void neural_frame(ecs* world) {
+void neural_frame(ecs* world) {
     const ordered_children paces = zox_get_ordered_children(world, zox_id(NeuronPace));
     for (int i = paces_held; zox_getv(paces.value[paces.length - 1], ClockDelta) != 1 / 60.0f && i < paces.length; i++) {
         zox_setm(paces.value[i], ClockDelta, 1 / 60.0f);

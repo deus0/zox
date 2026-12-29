@@ -199,6 +199,16 @@ foot slid, how far a hand was off what it reached for, its lowest bone under the
 game that often, a frame each however slow the computer. Its realm needs characters, so the cube won't do: `--game`.
 The game films it by `--view-motion` ([view_motion.c](../../src/npcs/dbg/view_motion.c)).
 
+## view_ways: who gets past whom
+
+```bash
+bash bsh/tool.sh view_ways street,doorway --game zoxel       # or stood, post, wall, all
+```
+
+The same villagers on their way past each other and what's between, side by side by each way there is of walking to a point: straight at it, going
+round (`WayRound`), by a brain (`spawn_steer_brain`). `out/view_ways/<scene>.mp4`, a strip of moments, and who got there, in how long and how long they
+touched. The game films it by `--view-ways` ([view_ways.c](../../src/npcs/dbg/view_ways.c)).
+
 ## play: the game played from a shell
 
 `bash bsh/tool.sh play start`, then `bash bsh/tool.sh play <shot> "click 230 230" "key f1" ..`: the game offscreen,

@@ -30,6 +30,7 @@ void import_npcs(ecs* world) {
     spawn_view_character(world);
     spawn_npc_range_arg(world);
     spawn_view_motion(world);
+    spawn_view_ways(world);
 #ifdef zox_tests
     zox_tsts_npcs(world);
 #endif

@@ -9,6 +9,8 @@ byte is_debug_attack = 0;
 #include "follow_system.c"
 #include "route.c"
 #include "path.c"
+#include "round.c"
+#include "steer.c"
 #include "doors.c"
 #include "behaviour_system.c"
 #include "move.c"
@@ -131,6 +133,44 @@ void zox_systems_npcs(ecs *world) {
         [in] ai.MoveToBuffer,
         [out] ai.TargetPosition,
         [out] navi.PathWaypoints,
+        [none] ai.Npc,
+        [none] !physics.DisableMovement
+    );
+    zox_filter(others_about, [in] transforms3.Position3D, [in] transforms3.Bounds3D, [in] physics3.Velocity3D, [none] characters.Character, [none] !core.Dead);
+    zox_system_ctx(
+        way_round_system,
+        zoxp_update,
+        others_about,
+        [in] transforms3.Position3D,
+        [in] transforms3.Bounds3D,
+        [in] physics3.Velocity3D,
+        [in] ai.TargetPosition,
+        [in] navi.PathWaypoints,
+        [out] ai.WayRound,
+        [none] ai.Npc,
+        [none] !physics.DisableMovement
+    );
+    zox_system_ctx(
+        steer_sense_system,
+        zoxp_update,
+        others_about,
+        [in] transforms3.Position3D,
+        [in] transforms3.Bounds3D,
+        [in] physics3.Velocity3D,
+        [in] navi.PathWaypoints,
+        [out] ai.WaySteered,
+        [none] ai.Npc,
+        [none] !physics.DisableMovement
+    );
+    zox_system(
+        steer_move_system,
+        zoxp_update,
+        [in] ai.Behaviour,
+        [in] transforms3.Rotation3D,
+        [in] navi.PathWaypoints,
+        [out] ai.WaySteered,
+        [out] characters3.MoveDirection,
+        [out] characters3.FaceDirection,
         [none] ai.Npc,
         [none] !physics.DisableMovement
     );

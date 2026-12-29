@@ -24,16 +24,22 @@ void npc_move_system(iter* it) {
         zox_sys_i(MoveToBuffer, buffer);
         zox_sys_o(MoveDirection, move);
         zox_sys_o(FaceDirection, face);
+        if (behaviour->value == zox_behaviour_path && zox_has(e, WaySteered) && zox_has(e, PathWaypoints) &&
+            zox_get(e, WaySteered)->stuck <= zox_get(e, WaySteered)->patience) {
+            continue;       // its brain steers it (steer.c)
+        }
         const float3 to = physics3_flatten(float3_sub(target->value, position->value), character_up(world, e));
         const float distance = behaviour->value == zox_behaviour_idle ? 0 : float3_length(to);
-        const float3 way = distance > npc_turn_min ? float3_scale(to, 1 / distance) : float3_zero;
+        const byte rounds = behaviour->value == zox_behaviour_path && zox_has(e, WayRound);
+        const float3 round = rounds ? zox_get(e, WayRound)->way : float3_zero;
+        const float3 way = rounds ? float3_normalize(round) : distance > npc_turn_min ? float3_scale(to, 1 / distance) : float3_zero;
         const byte attacks = behaviour->value == zox_behaviour_attack;
         face->value = attacks && zox_has(e, RaycastAim) ? float3_sub(zox_getv(e, RaycastAim), position->value) : way;
         const byte runs = behaviour->value == zox_behaviour_flee || (attacks && float3_dot(way, face->value) > 0);
         if (behaviour->value != zox_behaviour_follow && runs != zox_has(e, Running)) {
             zox_set_tag(e, Running, runs);
         }
-        const float length = clampf(distance - buffer->value, 0, 1);
+        const float length = clampf(distance - buffer->value, 0, 1) * (rounds ? float3_length(round) : 1);
         const byte strolls = zox_has(e, Stroll) && !runs && !attacks && !zox_has(e, Running);
         move->value = float3_scale(way, length * (strolls ? zox_getv(e, Stroll) : 1));
         if (length && get_character_can_jump(world, e) && step_ahead(world, e, way)) {

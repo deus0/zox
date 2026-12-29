@@ -16,7 +16,7 @@ Three things went with them, two are back since (2026-12-29). Their code can be 
 
 ## Two small brains for an npc
 
-A proposal to agree to, nothing of it is built (2026-12-29). One brain gets an npc home through a town, another keeps its body upright. They're apart
+The first is tried ([getting home](#getting-home)), the second is a proposal to agree to (2026-12-29). One brain gets an npc home through a town, another keeps its body upright. They're apart
 because one answers every frame and the other a few times a second, and so either can be wrong or switched off without the other.
 
 They needn't be big. A real two wheeled robot kept off walls and out of corners with 2 senses and 2 neurons, and found a light too with 6 senses and
@@ -26,8 +26,8 @@ isn't what's in doubt. Whether ours learn it from rewards in a game is.
 
 ### Getting home
 
-The way stays a route along the roads, point after point, and `route_system` hands it the next one. The brain only steers to that point. It never
-knows the town. Nothing makes routes from a town's roads yet: that's [pathfinding](pathfinding.md)'s, brain or not.
+The way is found by a search over the heat map ([navi](../modules/navi.md#the-way-to-somewhere)) and `path_follow_system` drops each point of it
+(`PathWaypoints`) once it's there. The brain only steers to the next one. It never knows the town.
 
 | | |
 |---|---|
@@ -35,7 +35,7 @@ knows the town. Nothing makes routes from a town's roads yet: that's [pathfindin
 | Does, one of 4 | go on, turn left, turn right, wait |
 | Size | 16 neurons: the senses, 4 between that remember which side of a thing it went, 4 to pick from |
 | Thinks | 10 times a second, so it reacts in 0.3 seconds |
-| Rewarded | for each metre nearer, a bit for arriving, less for pushing at a wall |
+| Rewarded | for each metre nearer, for turning to the point, less for pushing at a wall |
 | Takes the place of | `npc_move_system`, for that npc only, and not in a fight or a flight. Walking itself stays, and the hop up a step |
 | Goes wrong | stuck for some seconds, the old way takes over till the next point |
 
@@ -44,6 +44,36 @@ walks each by today's system, by a brain with weights set by hand like the robot
 
 - No to the whole idea: today's system gets out of the corner too, or the one set by hand doesn't arrive wherever today's does within a tenth more time
 - No to learning it: the learner stays more than a tenth behind the one set by hand. Then npcs are born with the set weights and that's that
+
+**How it went** (2026-12-29). Someone standing in its way, someone coming, and a doorway were tried too, and a third rival: some lines of plain steering
+that look 1.5 metres ahead and take the freest way nearest to straight on. How many of 200 got there, in how long, and how long they touched someone:
+
+| Between | Straight, as today | Going round, plain | Brain, set by hand | Brain, learnt |
+|---|---|---|---|---|
+| nothing | 200, 8.4 s | 200, 8.4 s | 200, 8.6 s | 200, 9.1 s |
+| a post | 191, 18.3 s | 200, 8.5 s | 200, 9.3 s | 200, 10.7 s |
+| a wall | 8 | 200, 9.1 s | 200, 10.5 s | 106, 14.6 s |
+| a corner | 5 | 200, 9.2 s | 181, 10.4 s | 47, 15.5 s |
+| someone standing | 200, 8.6 s, pushed 0.8 m | 200, 8.7 s | 200, 9.2 s | 200, 9.3 s, pushed 0.2 m |
+| someone coming | 200, 9.4 s, touched 0.7 s | 200, 8.5 s | 200, 9.3 s | 200, 9.4 s, touched 0.3 s |
+| a doorway | 200, 8.4 s | 200, 8.4 s | 200, 9.9 s | 200, 12.9 s |
+| one standing in it, for 9 s | 200, 8.6 s, pushed 1.3 m | 200, 10.6 s, pushed 1.3 m | 199, 15.6 s, pushed 0.7 m | 199, 14.8 s, pushed 0.6 m |
+| one coming through it | 200, 10.4 s, touched 1.1 s | 200, 10.6 s | 200, 14.8 s, touched 0.8 s | 199, 14.3 s, touched 0.6 s |
+| two alike through it | 200, 10.4 s, touched 1.1 s | 200, 10.3 s | 200, 15.1 s, touched 1.3 s | 199, 15.9 s, touched 1.7 s |
+
+- **The brain doesn't pass**, by the first line above: in a doorway it's more than a tenth slower than today's, more so with someone in it. It beats
+  today's at walls, and so does the plain steering, which is as good as the best of them or better on every ground but one: it waits for who stands in a doorway, today's
+  shoves through at once
+- The old way takes over when a brain is stuck for 6 seconds, and at doorways that's what gets it through. On its own 71 of 200 get by someone coming
+  through one, 105 when both have the brain, and of the learnt ones 118 get round the wall
+- What it feels of walls gets it wrong at a doorway, whose sides are walls too: feeling only people it went through an empty one in 8.7 s, but 116 got out of
+  the corner and it still took 14.2 s with someone coming through
+- **It isn't learnt either.** From nothing it learns in 2,000 walks to reach a point and to pass people in the open, not to get round a wall. That's likely what
+  only two senses together tell, as feared below. One that knows nothing gets round more often, 183 of 200, but in 28 s: it wanders, and the old way helps. Seven settings of rate and memory were tried, the one best at walls is shown (76 to 118 of 200 by the run)
+- Filmed side by side (`view_ways`): today's look the least alive, they squeeze through each other and march on the spot at a post. Going round looks
+  the most: people step aside early and one lets the other through a door. The brain passes a post as well, but it wanders wide of people and dithers at doors
+- The set weights aren't by hand alone: they were bettered over some 50,000 walks, a few changed at random and the best kept. By hand alone it was 162 at the wall
+- A brain could only learn at all once it slowed down by its point: before, half of them circled it and never got there. It turns by walking, and hears late
 
 ### Keeping a body upright
 
@@ -108,22 +138,23 @@ once, 0.07 and 0.13 seconds late.
 
 | | Brain | One that learns | Today |
 |---|---|---|---|
-| getting home | 0.02 ms | 0.07 ms | `npc_move_system`, never timed: the experiment's first number |
+| getting home | 0.05 ms, and 0.4 ms to look for what's in the way | not timed | `npc_move_system` 0.06 ms, going round 0.3 ms more |
 | upright | 0.06 ms | 0.21 ms | `balance_system` 0.01 ms standing, 0.15 ms if all stumble ([bones](../modules/bones.md)) |
 
-Brains of these shapes, timed on 2026-12-29. For 1,000 it's ten times that, 0.2 and 0.6 ms. Both take 19 KB an npc, 35 KB if they learn. Looking for what's in
-the way isn't in it or timed, and may cost more than the brain. Only bodies near a player are bodies, so upright is for some dozens.
+Timed on 2026-12-29, getting home by 99 npcs on their way at once (`npc_walks_costs`), upright by a brain of its shape. Both take 19 KB an npc, 35 KB if they learn.
+Looking for what's in the way is most of it, for the plain steering too: each looks at everyone there is, so 1,000 cost far more than ten times that. By chunk, or 10
+times a second, would be next. Only bodies near a player are bodies, so upright is for some dozens.
 
 ### What could still stop it
 
 Our brains pick one of a few things, so hips go a set step and not just as far as needed. And they don't learn yet what only two senses together
-tell (xor, 0 of 10): "a wall ahead, and home is left" is close to that. If getting home isn't learnt, that's the first place to look.
+tell (xor, 0 of 10): "a wall ahead, and home is left" is close to that. Getting home wasn't learnt just there, at a wall: the first place to look.
 
 ### To decide
 
-1. **Which goes into the game first?** I'd do both experiments first, they're small. Then getting home, as upright has to wait for the muscles.
-2. **Does every npc learn as it lives?** I'd have all born knowing it, from the experiments, and let only a few learn on: those a player gets to know.
-   What they learnt is saved with them.
+1. **Do npcs go round what's in their way by the plain steering?** I'd say yes, it's a component on an npc (`WayRound`) and no brain. The steering
+   brain stays off, for the brain work to come back to when two senses together can be learnt. Upright waits for its experiment.
+2. **Does every npc learn as it lives?** From this experiment, no: what's learnt in play is worse than what they'd be born with.
 3. **May an npc really fall over from late signals, drunk or huge?** I'd say yes for npcs. A player's body has the same brain, and would sway and stagger
    by it, and fall only from a real shove, as it does today.
 

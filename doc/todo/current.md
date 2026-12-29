@@ -75,6 +75,7 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
         the roads now and then. The search over it is in, and villagers go home by it at dusk, through doors and up a shop's stairs, and out in the morning
       - a town has far fewer beds than villagers (2026-12-29, seed 1: 6 houses with 11 beds to about 70 villagers in its walls), so most are
         homeless and only some were to be. To decide: more or bigger houses, or fewer villagers
+      - the first is tried: plain steering beats a brain at getting home (`WayRound`), so npcs get that, the brain stays off till one can learn walls
       - then the two brains' experiments (2026-12-29), and one that passes goes into the npcs. Keeping upright is the body's: the player's character gets
         it too, after an npc has it. It works with the animations: a shift of the hips added to the pose they want, nothing else of it touched
       - tools for npc ai grow beside it (2026-12-29): over an npc in the world what it does now, where to and why, what it senses, and its brain opened

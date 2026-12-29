@@ -9,6 +9,24 @@ zoxc_float3(TargetPosition);
 zoxc_double(AttackAt);           // its next swing not before, backing off from its threat till near it
 zox_tag(FollowTarget);     // npc -> the entity it follows
 zox_tag(Stays);            // it stays where it is while nothing's up: at home for the night (npcs/sys/homes.c)
+// on one that goes round what is in its way (sys/round.c)
+typedef struct {
+    float3 way;         // it goes now, shorter where there is little room, zero it waits
+    float waited;       // seconds, for one who is in its way
+} WayRound;
+zoxc_custom(WayRound);
+// on one that a brain steers along its way (sys/steer.c, spawn_steer_brain)
+zox_tag(SteerBrain);        // from it to its brain
+typedef struct {
+    float3 way;         // it goes, level
+    float3 point;       // it goes to
+    float left, nearest;    // metres to there, now and at best
+    float stuck;        // seconds it got no nearer
+    float faced;            // how much of its way was to there, 1 all, -1 away
+    float patience;         // seconds stuck, then npc_move_system has it till its next point
+} WaySteered;
+zoxc_custom(WaySteered);
+#define steer_senses 8
 zoxc_int3(DoorOpened);     // the base of the door it opened on its way, to shut behind it (sys/doors.c)
 zox_tag(RouteNext);        // waypoint -> the next: an npc following one goes on to it (sys/route.c)
 
@@ -28,6 +46,9 @@ void zox_components_npcs(ecs* world) {
     zoxd_float3(TargetPosition);
     zoxd_double(AttackAt);
     zoxd_tag(Stays);
+    zoxd(WayRound);
+    zoxd_nf_link(SteerBrain);
+    zoxd(WaySteered);
     zoxd_int3(DoorOpened);
     zoxd_nf_link(FollowTarget);
     zoxd_nf_link(RouteNext);
