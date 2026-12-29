@@ -1,6 +1,9 @@
 // Apply a signed change to a resource and report whether its displayed whole value changed.
 // Callers own the dirty notifications appropriate to discrete or continuous changes.
 byte change_stat_state(ecs* world, entity stat, float delta) {
+    if (share_is_copy(world, zox_get_parent(world, stat))) {
+        return 0;       // its owner's to change
+    }
     const float max = zox_getv(stat, StatValueMax);
     StatValue* value = zox_getm(stat, StatValue);
     const int previous = (int) value->value;

@@ -17,7 +17,7 @@ const float max_mouse_delta2 = 200.0f;
 const double max_rotate_speed = 0.2; //  0.23;
 // first person, the mouse's (and right stick's) turn: at once (0, the old turn, the fallback) or by physics (1, setting
 //  "Physics Turn"): it turns the way it wants to face (FaceDirection), the move turns it after by a torque
-//  (character3_turn); never in a headset (a turn easing sickens)
+//  (physics3_face); never in a headset (a turn easing sickens)
 byte player_physics_turn = 1;
 // a scripted input on every player's (the control pipe's goto, debug/ins/control_goto.c): a left stick and a turn
 //  (radians this frame, as the right stick's), set each frame

@@ -33,15 +33,14 @@ static byte town_middle_ground(ecs* world, const VoxelNode* voxels, const VoxelN
 
 // one who has a place of their own (an elder on its square, a merchant behind its counter): the same person each time, by the
 //  seed, idling there till met. Its chunk's, and what it's linked by (ElderLink): 1 if it spawned
-//  - at: the block it stands in, title: said before its name
-static byte npc_spawn_placed(ecs* world, entity chunk, entity link, entity realm, entity terrain, entity type, const char* title,
+//  - at: the block it stands in
+static byte npc_spawn_placed(ecs* world, entity chunk, entity link, entity realm, entity terrain, entity type,
     uint seed, int3 at, byte facing, float scale, byte distance, byte invisible)
 {
     const float3 position = { (at.x + 0.5f) * scale, (at.y + 0.5f) * scale, (at.z + 0.5f) * scale };
-    char given[64], name[64];
-    snprintf(name, sizeof(name), "%.24s %.32s", title, generate_name(seed, given));
+    char name[64];
     const entity npc = spawn_character3_npc(world, type, realm, terrain, seed, distance, invisible, position,
-        quaternion_from_euler((float3) { 0, facing * 90 * degreesToRadians, 0 }), name);
+        quaternion_from_euler((float3) { 0, facing * 90 * degreesToRadians, 0 }), npc_own_name(world, type, seed, name, sizeof(name)));
     if (!npc) {
         return 0;
     }
@@ -68,7 +67,6 @@ static byte npc_spawn_elder(ecs* world, entity chunk, entity realm, entity terra
         !town_middle_ground(world, voxels, above, depth, chunk_block, &town, &at)) {
         return 0;
     }
-    // called by what it is too ("Elder Boney"): the one to look for
-    return npc_spawn_placed(world, chunk, zox_id(ElderLink), realm, terrain, type, zox_getv(type, ZoxName), zox_getv(town, Seed), at, 0,
+    return npc_spawn_placed(world, chunk, zox_id(ElderLink), realm, terrain, type, zox_getv(town, Seed), at, 0,
         scale, distance, invisible);
 }

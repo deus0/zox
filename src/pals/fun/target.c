@@ -19,6 +19,9 @@ const char* capture_refusal(ecs* world, entity target) {
     if (zox_has(target, PalCaptive) || zox_has(target, PalReleased)) {
         return "already caught";
     }
+    if (share_is_copy(world, target)) {
+        return "only the host can catch that one";
+    }
     return zox_valid(zox_get_child_by_id(world, target, zox_id(StatHealth))) ? NULL : "nothing to catch";
 }
 

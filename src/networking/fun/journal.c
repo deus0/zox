@@ -10,7 +10,7 @@ static void net_journal_drop(byte* value, int length, int size) {
 }
 
 // room for an entry at a journal's end, NULL if it's too big for one
-static byte* net_put_entry(NetJournal* journal, byte kind, int size) {
+byte* net_put_entry(NetJournal* journal, byte kind, int size) {
     if (size < 0 || size > 0xffff) {
         zox_loge("[net] an entry [%i] of [%i] bytes is too big, not sent", kind, size);
         return NULL;
@@ -69,7 +69,12 @@ byte net_next_entry(const NetEntries* entries, const NetJournalHeard* heard, int
     return 1;
 }
 
-// a journal packet, kept for its connection to take (net_journal_receive_system)
+// where the last entry read ends, in all of the bytes that came: at is as net_next_entry left it
+static inline uint net_entry_place(const NetEntries* entries, const NetJournalHeard* heard, int at) {
+    return heard->value.heard - (uint) (entries->length - at);
+}
+
+// a journal or loose packet, kept for its connection to take (net_journal_receive_system)
 static void net_keep_segment(NetSegments* segments, byte4 ip, ushort port, const byte* data, int size) {
     const NetSegment from = { .ip = ip, .port = port, .size = (ushort) size };
     const int at = segments->length, length = at + (int) sizeof(from) + size;

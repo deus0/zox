@@ -18,23 +18,20 @@
 #define zox_packet_transform       14   // [type][peer id][tick 4][position 12][rotation 16]
 #define zox_packet_room_closed     15   // [type]: the host left, sent a few times
 #define zox_packet_ping            16   // [type]: a host without a character to stream says it's still there
-#define zox_packet_end             17
+#define zox_packet_loose           17   // [type][where the sender's journal was 4][bytes]: sent once (fun/loose.c)
+#define zox_packet_end             18
 // types other modules register (zox_net_register_packet), from here: their ids are their order, the same each build
 #define zox_packet_registered      32
 
 #define zox_packet_max 64           // the largest packet queued (a room's name is cut to fit)
-#define zox_net_packet_big 1200     // a journal's largest, no network on the way cuts it up
-#define zox_net_version 2           // discover and room packets carry it, other versions are ignored
+#define zox_net_packet_big 1200     // a journal's and a loose one's largest, no network on the way cuts it up
+#define zox_net_version 4           // discover and room packets carry it, other versions are ignored
 #define zox_net_room_name_max 32
 #define zox_net_host_peer 0         // the host's peer id, clients are 1 and up
 
-// a journal's entries, [kind][size 2] then these. A thing, a chunk and a name have a number for each connection, given as each first goes
-//  - only the last is sent yet. The others come with what writes them (doc/plans/net_sync.md)
-#define zox_net_entry_tree         1    // [thing][ID 8][owner][prefab's name][what differs from it, its members]: it comes
-#define zox_net_entry_members      2    // [thing][member][its parent][prefab's name]...: they come, move and go
-#define zox_net_entry_values       3    // [thing][component's name][bytes]...: values, tags and links that changed
-#define zox_net_entry_gone         4    // [thing]
-#define zox_net_entry_name         5    // [name][text]
+// a journal's entries, [kind][size 2] then these
+//  - a block's isn't sent yet, it comes with what writes it (doc/plans/net_sync.md)
+#define zox_net_entry_shared       1    // [its kind][bytes]: one of sharing's (src/sharing/fun/entries.c)
 #define zox_net_entry_block        6    // [chunk][where in it 3][block][data length][data][active]
 #define zox_net_entry_said         7    // [peer id][type, as a packet's registered][bytes]: it happened once
 
@@ -56,6 +53,7 @@ const char* packet_type_names[] = {
     "Transform",
     "Room Closed",
     "Ping",
+    "Loose",
 };
 
 // the registered types: names (logs, the protocol hash), and whether each is reliable

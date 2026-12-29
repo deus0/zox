@@ -14,6 +14,7 @@ entity spawn_character3_meta_ghost(ecs* world, entity prefab, entity realm, lint
     const entity e = spawn_character3_meta(world, prefab, realm, seed, name, 0);
     zox_add(e, Ghost);
     zox_add(e, DisableGravity);
+    zox_add(e, HeightItself);   // a copy of it hovers for itself (sys/ghost.c)
     const entity material = spawn_vox_material_see_through(world, alpha);
     zox_set_parent(world, material, realm);
     zox_link(world, e, MaterialLink, material);

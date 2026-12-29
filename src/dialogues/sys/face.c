@@ -24,9 +24,9 @@ void dialogue_face_system(iter* it) {
         }
         // the body's yaw, to the speaker (+z ahead)
         const float3 to = float3_sub(zox_getv(target, Position3D), zox_getv(character, Position3D));
-        //  - by a torque, as the move turns it (character3_turn): it has DisableMovement, so the move skips it
+        //  - by a torque, as the move turns it (physics3_face): it has DisableMovement, so the move skips it
         if (to.x * to.x + to.z * to.z > 0.0001f && zox_has(character, Alpha3D) && zox_has(character, Omega3D)) {
-            character3_turn(zox_getv(character, Rotation3D), zox_getm(character, Alpha3D), zox_getv(character, Omega3D), to,
+            physics3_face(zox_getv(character, Rotation3D), zox_getm(character, Alpha3D), zox_getv(character, Omega3D), to,
                 character_up(world, character));
         }
         // the camera levels, its look left to the head

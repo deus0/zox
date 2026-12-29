@@ -40,6 +40,6 @@ static byte npc_spawn_merchant(ecs* world, entity chunk, entity realm, entity te
     int3 at;
     const entity shop = zox_valid(zox_get_link(world, chunk, MerchantLink)) ? 0 : shop_merchant_in(world, chunk_block, octree_size(depth), &h, &at);
     const entity type = shop ? merchant_type(world, types, types_count, town_settled(world, zox_get_parent(world, shop))) : 0;
-    return type && npc_spawn_placed(world, chunk, zox_id(MerchantLink), realm, terrain, type, "Merchant", h.seed, at, h.facing, scale,
+    return type && npc_spawn_placed(world, chunk, zox_id(MerchantLink), realm, terrain, type, h.seed, at, h.facing, scale,
         distance, invisible);
 }

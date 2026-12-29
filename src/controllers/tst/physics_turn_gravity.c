@@ -14,7 +14,7 @@ static void zox_tst_physics_turn_gravity_check(ecs* world) {
     Alpha3D alpha = { 0 };
     const double old_delta = zox_delta_time;
     zox_delta_time = 1.0 / 60.0;
-    character3_turn(rotation, &alpha, float3_zero, face, up);
+    physics3_face(rotation, &alpha, float3_zero, face, up);
     zox_delta_time = old_delta;
     const float3 world_alpha = physics3_body_to_world(rotation, alpha.value);
     const float3 off_up = float3_cross(world_alpha, up);

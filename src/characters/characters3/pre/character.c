@@ -44,6 +44,7 @@ entity spawn_prefab_character3(ecs *world) {
     zox_setv(e, Alpha3D, float3_zero);
     zox_setv(e, MoveDirection, float3_zero);
     zox_setv(e, FaceDirection, float3_zero);
+    zox_add(e, WalksItself);        // a copy of one goes by those too (sys/steer.c)
     zox_setv(e, CharacterSpeed, 1);
     zox_setv(e, Gravity3D, zox_default_gravity);
     zox_add(e, Balanced);    // stands by its balance, tipped by hits (balance3_system)

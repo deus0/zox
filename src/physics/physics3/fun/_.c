@@ -103,3 +103,5 @@ static inline float4 joint_limit(float4 q, float3 axis, float2 limits, float con
         quaternion_from_axis_angle(float3_scale(swing_vector, 1 / swing_angle), cone) : swing;
     return quaternion_rotate(swing_clamped, quaternion_from_axis_angle(axis, clamped));
 }
+
+#include "face.c"

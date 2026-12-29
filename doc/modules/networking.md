@@ -14,8 +14,9 @@ it. `bash bsh/build.sh <game> --nonet` builds without any (`zox_disable_net`).
 | [games/net](../../src/games/net) | a hosting player's room opens as its game plays, each who joins is sent the realm's seed and height, a client's game loads it, the game's end leaves |
 | [huds/net](../../src/huds/net) | the Multiplayer menu, the host pick, the pause menu's room label, the players in the room |
 | [chunks3/net](../../src/chunks/chunks3/net) | block edits |
-| [controllers/net](../../src/controllers/net) | a player's character streamed, where one who joins spawns, the peers' bodies |
+| [controllers/net](../../src/controllers/net) | a player's character streamed, where one who joins spawns, the peers' bodies, land round each peer in a host's room |
 | [logs/net](../../src/logs/net) | chat |
+| [sharing/net](../../src/sharing/net) | what [sharing](sharing.md) tells and hears, in each connection's journal |
 
 ## Entities
 
@@ -55,7 +56,7 @@ A client told the room closed, or that lost its host, has no peers any more and 
 
 ## Packets
 
-A packet is 64 bytes at most (`zox_packet_max`), a journal's 1,200, its first byte its type ([dat](../../src/networking/dat/_.c)). `PacketWriter` and `PacketReader` write and read it,
+A packet is 64 bytes at most (`zox_packet_max`), a journal's or a loose one 1,200, its first byte its type ([dat](../../src/networking/dat/_.c)). `PacketWriter` and `PacketReader` write and read it,
 little endian. A read past its end gives 0 and clears `ok`, so a reader checks `ok` before it uses anything.
 
 | | Reliable | The rest |
@@ -75,12 +76,19 @@ room or a client's host connection, so any two machines can have one. A client's
 
 - `net_say(world, connection, by, type, data, size)` puts in something said once: who by, a type registered like a packet's, and up to 64 kB of the module's own
 - on the other side `net_next_entry` goes through the entries that came, in a system over `NetEntries` and `NetJournalHeard`. Each is there for one frame. The kinds
-  are in [dat](../../src/networking/dat/_.c), and only `zox_net_entry_said` is sent yet. A tree's bytes for the others are written and read by core's [trees](../engine/trees.md)
+  are in [dat](../../src/networking/dat/_.c): `zox_net_entry_said`, and `zox_net_entry_shared` for [sharing's](sharing.md)
 - what's put in within a frame goes together. It's one run of bytes, cut where a packet is full: many small entries share one and a big one takes several
 - the other side answers with how many bytes it has. What's lost is sent again after 0.2 seconds, with all that came after it, for as long as the connection is there. So
   a lost packet holds up what's behind it
 - 16 packets at most are out unanswered
 - what came is taken out of the room in `zoxp_queue_process`, after a barrier: the room's packets are put in it by another worker than its connections'. A system in `zoxp_update` reads it the frame after
+
+## Loose packets
+
+What only counts as it is now, and is more than 64 bytes, goes in a [loose packet](../../src/networking/fun/loose.c) of a connection: once, never again, in any order. `net_put_loose` puts one in, up to 1,195 bytes, and on the other side
+`net_next_loose` goes through those that came, there for one frame.
+
+Each says where its connection's journal was as it was put in. `net_entry_place` says where an entry that came ended. So one that's older than what the journal has said since is known, and left. Only [sharing's](sharing.md#what-moves) go this way: another module's would need a kind first.
 
 ## What's shared
 
@@ -104,7 +112,7 @@ Not shared, each machine has its own:
 
 ## Sharing something
 
-Something said once, that's all of it: register a type, keep it on a tag of yours (`NetSaidType`) and `net_say` it, as [chat](../../src/logs/net/fun/say.c) does. With packets of its own:
+A thing that's there for everyone: [sharing.md](sharing.md). Something said once, that's all of it: register a type, keep it on a tag of yours (`NetSaidType`) and `net_say` it, as [chat](../../src/logs/net/fun/say.c) does. With packets of its own:
 
 1. `zox_packet_x = zox_net_register_packet("x", reliable)` as your module is imported. Its id is its order, so every program of a build has the same
 2. Send: `packet_writer_reliable(zox_packet_x)`, `packet_write_*`, then `net_send_reliable_from(world, room, address, port, &w)`. A host sends to each of `net_peers`, a
@@ -124,6 +132,7 @@ Something said once, that's all of it: register a type, keep it on a tag of your
 - A packet handled in the wrong frame is lost for good, as it was acked when it came. A system that can't use it yet has to keep what it needs of it
 - A host with no character yet, or a client that's loading, pings once a second. The 15 seconds run on otherwise
 - Rooms are for 32 peers (`zox_net_peers_max`): a host lets more in, but what goes to each of `net_peers` goes to 32
+- `net_drop(world, connection)` ends one from this side: a host's peer is told the room is closed to it and the others that it left, a client leaves
 - `--net-lose <n>` loses n of 100 packets, `--net-port <n>` moves the ports, so two sets of programs on one machine don't meet
 
 ## Tests

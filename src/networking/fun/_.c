@@ -6,6 +6,7 @@
 #include "send.c"
 #include "registry.c"
 #include "journal.c"
+#include "loose.c"
 #include "peers.c"
 #include "rooms.c"
 

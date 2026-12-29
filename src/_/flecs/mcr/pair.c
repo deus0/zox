@@ -1,5 +1,8 @@
 // #define zoxl_links
 
+// a link to one target as an id, to go through what has it
+#define zox_pair_id(relation, target) ecs_pair(relation, target)
+
 static inline void zox_link_internal(
     ecs* world,
     entity e,

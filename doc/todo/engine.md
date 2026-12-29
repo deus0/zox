@@ -11,11 +11,16 @@ module of the module that owns it, with a test of several programs (network_lan)
 - Sharing like saving (2026-12-29): a thing and its components are marked shared and the engine does the rest, [plans/net_sync.md](../plans/net_sync.md). A step at a time, each looked over before the next
 	1. done: the journal's way there, and chat on it ([done.md](done.md))
 	2. done: saves' tree writer and reader in core, opened up to write for a peer too ([trees.md](../engine/trees.md))
-	3. a tree comes, changes and goes, with its children and links
-	4. only to who is near
-	5. a place in a small packet, sent when the copy would guess it wrong, and copies without what makes them run
-	6. npcs from the host
-	7. block edits, those from before the room opened too
+	3. done: a tree comes, changes and goes, with its children and links ([sharing.md](../modules/sharing.md))
+	4. done: only to who is near ([sharing.md](../modules/sharing.md#whos-near))
+	5. done: a place in a small packet, sent when the copy would guess it wrong, and copies without what makes them run ([sharing.md](../modules/sharing.md#what-moves))
+	6. done: npcs from the host, walking there by their own move ([npcs.md](../modules/npcs.md#in-a-room)). Left of it:
+		- a pal called out isn't seen by the others, till step 9
+		- a copy that goes is gone at once, where an npc fades
+		- talking to a copy doesn't stop the npc on its host
+		- fewer copies count as moving than npcs do on the host, 42 of 53: find why
+		- the links that wait found by what they wait for, once joining needs it
+	7. block edits and doors (a copy is held by one open on its host and put through), those from before the room opened too
 	8. the host drops and another takes over
 	9. players' transforms, then 10. the realm's time and items lying about, then 11. health and hits
 - Load the host's chunks: a client asks for the chunks the host has edited or saved (Edited, its chunk files), the

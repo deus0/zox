@@ -76,6 +76,8 @@ static byte trees_encode_structure(
     qsort(pending, count, sizeof(*pending), trees_branch_order);
     trees_branch_note* changes = malloc(count * sizeof(*changes));
     if (!changes) return 0;
+    trees_numbers* numbers = buffer->form.numbers;
+    const ulong at = numbers ? trees_thing_number(numbers, zox_getv(root, ID)) : 0;
     size_t used = 0;
     for (size_t i = 0; i < count;) {
         if (trees_redundant_branch(pending, count, &pending[i])) {
@@ -91,6 +93,8 @@ static byte trees_encode_structure(
         last.leaving = first.leaving;
         if (trees_root(world, last.member, buffer->form.root) != root || zox_getv(last.member, ID) != last.id) {
             if (!first.leaving) continue; // A branch that entered and left between writes.
+            // a peer has it in another tree by now, that was written before this one
+            if (numbers && !trees_number_within(numbers, trees_thing_number(numbers, last.id), at)) continue;
             last.member = 0;
             last.depth = UINT_MAX;
         } else {
@@ -105,13 +109,17 @@ static byte trees_encode_structure(
     for (size_t i = 0; i < used && ok; i++) {
         const trees_branch_note* change = &changes[i];
         if (!change->member) {
+            const ulong number = numbers ? trees_thing_number(numbers, change->id) : 0;
+            if (numbers && !number) continue;   // it went with what it was under
             ok = trees_put_byte(buffer, trees_structure_remove) && trees_put_id(buffer, change->id);
+            if (numbers) trees_drop_thing(numbers, number);
             continue;
         }
         const ulong parent = zox_getv(zox_get_parent(world, change->member), ID);
         if (change->leaving) {
             ok = trees_put_byte(buffer, trees_structure_move) &&
-                trees_put_id(buffer, change->id) && trees_put_id(buffer, parent);
+                trees_put_id(buffer, change->id) && trees_put_id(buffer, parent) &&
+                (!numbers || trees_number_thing(numbers, change->id, trees_thing_number(numbers, parent)));
         } else {
             ok = trees_put_byte(buffer, trees_structure_add) &&
                 trees_encode_node(world, buffer, root, change->member, change->id, parent, closing);

@@ -48,6 +48,17 @@ static inline byte npc_chunk_unloaded(ecs* world, entity e) {
     return 0;
 }
 
+// past the near distance it isn't drawn, near again it's faded in
+static void npc_hide_far(ecs* world, entity e, entity chunk) {
+    const byte hidden = zox_has(chunk, RenderDistance) && zox_getv(chunk, RenderDistance) > terrain_lod_near;
+    if (zox_has(e, Invisible) != hidden) {
+        set_entity_render_disabled(world, e, hidden);
+        if (!hidden) {
+            mesh_fade_in(world, e);
+        }
+    }
+}
+
 void npc_despawn_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
@@ -64,13 +75,7 @@ void npc_despawn_system(iter* it) {
             }
             continue;   // else not placed in a chunk yet
         }
-        const byte hidden = zox_has(chunk, RenderDistance) && zox_getv(chunk, RenderDistance) > terrain_lod_near;
-        if (zox_has(e, Invisible) != hidden) {
-            set_entity_render_disabled(world, e, hidden);
-            if (!hidden) {
-                mesh_fade_in(world, e);     // near again: faded in
-            }
-        }
+        npc_hide_far(world, e, chunk);
         // past the spawn distance and its margin (can_spawn.c), by distance: a near chunk still settling its
         //  lods has no spawn zone yet, an npc walking into it stays
         if (!zox_has(chunk, RenderDistance) || zox_getv(chunk, RenderDistance) <= character_spawn_distance + 1) {

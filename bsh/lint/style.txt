@@ -909,9 +909,11 @@ mainthread src/games/sys/_.c 1
 mainthread src/inputs/sys/actions.c 1
 mainthread src/items/sys/_.c 2
 mainthread src/maps/sys/_.c 1
+mainthread src/npcs/copies/sys/_.c 1
 mainthread src/parts/sys/_.c 1
 mainthread src/plots/prof/_.c 3
 mainthread src/saves/sys/_.c 1
+mainthread src/sharing/sys/_.c 1
 mainthread src/streaming/sys/_.c 1
 mainthread src/terrains/voxel/sys/_.c 1
 mainthread src/transforms/transforms2/sys/_.c 1

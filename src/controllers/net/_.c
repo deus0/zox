@@ -12,6 +12,7 @@
  *      - a joined player's character spawns where the host's is (SpawnPosition), from a seed of its own (Seed)
  *      - each peer has a body (NetBody): a skeleton character from its seed, dressed as a player, following its
  *          streamed transform
+ *      - a host keeps land round each of its peers (sys/land.c)
  *
  *  Off with zox_disable_net.
  */
@@ -37,6 +38,7 @@ void spawn_prefabs_controllers_net(ecs* world) {
 }
 
 #include "bodies.c"
+#include "sys/_.c"
 
 // what a player's room or net player streams: its character, as it changes (spawned, respawned)
 void net_character_link_system(iter* it) {
@@ -103,6 +105,7 @@ void import_controllersnet(ecs* world) {
         zoxp_update,
         [none] players.Player
     );
+    define_systems_controllersnet(world);
     // main thread: it spawns characters
     zox_system_1(
         net_body_spawn_system,

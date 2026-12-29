@@ -20,7 +20,7 @@ static void zox_tst_physics_turn_steps_check(ecs* world) {
         const float face_angle = 0.064f * float_min((float) (i + 1), 10);
         const float3 face = float4_rotate_float3(quaternion_from_axis_angle(up, face_angle), (float3) { 0, 0, 1 });
         Alpha3D alpha = { 0 };
-        character3_turn(rotation, &alpha, omega, face, up);
+        physics3_face(rotation, &alpha, omega, face, up);
         omega = float3_add(omega, float3_scale(alpha.value, dt)); // alpha times the step on the spin
         const float3 turn = float3_scale(omega, dt);              // the rotation turns by the spin
         const float angle = float3_length(turn);

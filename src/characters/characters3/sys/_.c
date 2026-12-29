@@ -1,4 +1,5 @@
 #include "move.c"
+#include "steer.c"
 #include "saving.c"
 #include "children.c"
 #include "debug_types.c"
@@ -27,6 +28,18 @@ void character_save_event(iter* it) {
 // after what says how a character moves (its player's input, its ai), so that moves it the same frame: the last to say it
 //  registers this after its own (controllers3), a system runs in its phase in the order it was made
 void zox_system_character3_move(ecs* world) {
+    zox_system(
+        character3_steer_system,
+        zoxp_update,
+        [in] sharing.SteerTo,
+        [in] transforms3.Position3D,
+        [in] transforms3.Rotation3D,
+        [in] physics3.Velocity3D,
+        [out] characters3.MoveDirection,
+        [out] characters3.FaceDirection,
+        [none] sharing.WalksItself,
+        [none] !core.Loading
+    );
     zox_system(
         character3_move_system,
         zoxp_update,

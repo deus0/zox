@@ -1,3 +1,4 @@
+// one that died shrinks, a copy of another machine's too: that it is Dead is all it is told
 void death_animation_system(iter* it) {
     zox_sys_on_begin();
     // zox_sys_world();

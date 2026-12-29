@@ -1,6 +1,6 @@
 # Sharing like saving
 
-Agreed 2026-12-29, built a step at a time, each looked over before the next. Steps 1 ([journals](../modules/networking.md#journals)) and 2 ([trees](../engine/trees.md)) are done. What it's for is in [design/networking.md](../design/networking.md), how [saves](../modules/saves.md) do it is what it follows.
+Agreed 2026-12-29, built a step at a time, each looked over before the next. Steps 1 ([journals](../modules/networking.md#journals)), 2 ([trees](../engine/trees.md)), 3 ([sharing](../modules/sharing.md)), 4 ([near](../modules/sharing.md#whos-near)), 5 ([what moves](../modules/sharing.md#what-moves)) and 6 ([npcs](../modules/npcs.md#in-a-room)) are done. What it's for is in [design/networking.md](../design/networking.md), how [saves](../modules/saves.md) do it is what it follows.
 
 **In short**
 - A feature marks a component `Shared`, as it marks one `Saved` today, and a thing `Shared`. The engine sends it, keeps it up to date and removes it
@@ -182,7 +182,7 @@ zox_add(zox_id(Npc), OwnerOnly);            // in ai, beside its definition: a b
 `SteerTo` instead, what it was last told, and one system in `sharing` walks it on from there and moves it to that, as peers' bodies move now.
 
 **When the owner changes**, `sharing` takes them off the old copy and puts them on the new one, as its prefab has them. An npc looks round afresh, its place, home, health and level
-go on. One whose value matters (a shot's `Damage`) is marked `Shared` too and is sent with the handover. An owner that vanished can't send it, so its shots are gone.
+go on. One whose value matters (a shot's `Damage`) is sent with the handover, by the same writer asked for what's `OwnerOnly`: it's never marked `Shared` too, as then every copy would be told of it. An owner that vanished can't send it, so its shots are gone.
 
 | Kind | Only its owner's copy has | Already right | Systems to change |
 |---|---|---|---|
@@ -260,12 +260,13 @@ Each lands alone, with a headless test of several programs seen to fail first.
    tries. Test: 1,000 numbered entries with some packets dropped on purpose. Chat moves to it, the first small user
 2. **`src/_/trees`**, moved and opened up, done. Nothing sent yet. Test: saves' own, the same bytes for a file, and a tree written with numbers, taken away and read back from memory. Broken and cut
    ones are refused
-3. **A tree comes, changes and goes**: `share`, names, children, links, one observer, joining late, only its owner's word. Test: a bare tree on three machines, one of them late, a link that comes
+3. **A tree comes, changes and goes**, done ([what differs from this plan](#step-3-as-built)): `share`, names, children, links, one observer, joining late, only its owner's word. Test: a bare tree on three machines, one of them late, a link that comes
    before its target, a value from a machine that isn't the owner refused, and one written to a copy caught
-4. **Near.** The host has land only round its own player now, so it keeps some round each peer too, which costs it memory and time for each. Test: a thing far from one client isn't there, and is once it comes near
-5. **What changes a lot, and `OwnerOnly`**: the small packet, the band, copies steered. Test: a thing that moves is where it should be on all, to within the band and how far it goes in a tenth of a second, and exactly there once it stops. One that walks
+4. **Near**, done ([what differs](#step-4-as-built)). The host has land only round its own player now, so it keeps some round each peer too, which costs it memory and time for each. Test: a thing far from one client isn't there, and is once it comes near
+5. **What changes a lot, and `OwnerOnly`**, done ([what differs](#step-5-as-built)): the small packet, the band, copies steered. Test: a thing that moves is where it should be on all, to within the band and how far it goes in a tenth of a second, and exactly there once it stops. One that walks
    straight is sent once in 2 seconds, counted
-6. **Npcs.** A client's chunks spawn none, the host's spawn round every player. Test: all agree who's there and where. A town measured. `network_lan_copies` starts here
+6. **Npcs**, done ([what differs](#step-6-as-built)). A client's chunks spawn none, the host's spawn round every player. Test: all agree who's there and where. A town measured. Its test is `network_lan_npcs`.
+   A thing that comes goes through every link that waits for something: 55 ms for 1,000 things with 1,000 waiting. It's to be found by the ID it waits for
 7. **Block edits**, with `ChunkEdits` in a file of their own. Before the host drops, as who takes over must have them. Test: `network_lan_voxels` as it is, one joining late, and a saved realm's old edits
 8. **The host drops**, below
 9. **Players' transforms move over**, and `zox_packet_transform` and the peer's own fields go. After npcs, so what works is replaced by what's proven
@@ -273,6 +274,103 @@ Each lands alone, with a headless test of several programs seen to fail first.
 11. **Health and hits**, with asks
 
 `network_lan_chat` and `network_lan_voxels` are there already, so what moves over is held to what works today.
+
+## Step 3 as built
+
+What was found better on the way (2026-12-29), the rest of this page is as it was agreed:
+- A thing's root is `SharedRoot`, not `Shared`: who writes a member goes through every definition marked `Shared`, and would go through a thousand things with them
+- `share_kind` marks the prefabs a peer may have things made from
+- An owner is the connection a copy came by. A client isn't told which client runs a thing, only that it's not its own: that's for step 8, the first to need it
+- A peer asks to be told (`share_open`) once it has a world. Before, a realm's names would be nothing to it
+- Sharing has observers of its own, not saves': 0.17 microseconds a value set, only once someone has joined. One for both would have either module know the other
+- A tree's changes are one entry, members and values together, as `trees_encode_changes` writes them. Each peer's are written apart, as its numbers are its own
+- Told on workers, a peer each, the frame after it's noted, not on the main thread: a main thread system there cost two merges a frame (tst `pipeline_syncs`)
+- A number is free as soon as its thing's end is written, as what comes after it in the journal is read after it. Step 5's packets aren't in that order, so they need more
+- A peer far behind keeps what's on its way, and is told the rest after it
+- One mistake on a copy fails any test, not only those of several machines
+- Not done: many members with an ID hold nothing shared and go all the same, and an ID given for sharing puts a member in its saved tree. Step 6 is the first to meet either
+
+## Step 4 as built
+
+- What a peer has been told is its numbers, as in step 3, not a link from it to each thing
+- A peer looks itself, on its worker, and only as it comes to another column. No system goes through every thing for it
+- Near is Euclid by columns, 3, and 4 for what it has already. A thing is in the chunk its `ChunkLink` says, there's no list of our own
+- `SharedAll` is on the definition, as here, and it's the thing that goes to all: one with a `SharedAll` value goes whole, not that value alone. One level, as said above
+- Not done: a copy a client sent has no chunk on the host, so it isn't passed on to other clients once they've a place. The step that brings players' things (9) gives it one, or marks it `SharedAll`
+
+## Step 5 as built
+
+- Only a place and a turn can be `SharedOften`, and a place goes on by `Velocity3D`. `SharedPack` and `SharedGuess` aren't there: nothing else moves, and one tag says it
+- What was last said is kept once for a thing (`ShareOften`), not for each peer. One newly told of it has it said again, to everyone who has it
+- A place is 4 bytes to 1.6 cm, from a point every 64 metres near the peer, not 3 from its chunk: it needs no chunk, so a thing in none can move too. Walking is 8 bytes, not 7
+- A packet has no tick. It has a number of its own and where the journal was, as a stop goes by the journal and the two can overtake each other
+- A copy goes on by itself for 5 seconds, not 2: with 3, one lost packet stood it still for a second (tst `sharing_moves_lost`)
+- Networking has a kind of packet for it, of 1,200 bytes and never sent again. No change in the core
+- Taking off what's `OwnerOnly` goes through a copy as it comes, and again as a member comes to it
+- Measured, 30 npcs near 3 peers: [the cost](../modules/sharing.md#cost)
+- Not done: npcs' copies are pushed there, and don't walk by the move every character has (`MoveDirection`, `FaceDirection`), so what asks for those doesn't know they walk. Step 6 has the first ones to try it on
+
+**What players' own stream has already**, for step 9. It's 34 bytes ten times a second whether they move or not, 340 a second for each player, to each of the others (`zox_packet_transform`, `NetTick`, `NetPosition`, `NetRotation`)
+- the same: a newest one that counts, a speed cap of 24 metres a second, closing 8 times a second on what's off, a jump at 16 metres. Those three numbers are in both and one goes with it
+- its tick, its packet, those two components and `net_body_follow_system` go: `ShareOften`, `SteerTo` and `share_steer_system` do what they do. That one sets a body's velocity, sharing's pushes it
+- a peer's place says who's near it (`share_place_system`), and is heard of by that stream alone. It'd come from its player's thing instead: a link from the peer to it
+- the other way it's a client's thing that goes to the host and on to the others, which `SharedOften` does as it is: a copy is looked at as any thing is
+- a player's body is `NoClip` there as two machines' land can differ. A copy keeps what its prefab has
+
+## Step 6 as built
+
+**What of an npc is shared** (2026-12-29), four definitions and nothing under it:
+
+| What it is there | How it's known |
+|---|---|
+| its kind | the prefab it's made from, by a name that's the same on every machine (`npc_kind_named`) |
+| its seed, its level | `NpcMade`, its seed and the levels it is over its kind's. Its town or region gives those as it spawns, so a copy needn't have either |
+| its place and turn | `Position3D`, `Rotation3D`, as anything that moves |
+| that it's dead | `Dead` |
+| its name, its size and look, its clothes, what it holds, its greeting, its quest | worked out from its kind and its seed. None is sent |
+| asleep, sitting | no npc is either yet: at night one stands by its bed. `Sleeping` is a player's. It gets `Shared` beside its definition the day an npc lies down |
+| its brain, path, home, bed | never sent. `Npc` and `Jumper` are `OwnerOnly`, the rest isn't marked |
+| its health, a swing, what it says | steps 11 and after: a copy is as healthy as its kind |
+
+- `Seed` isn't shared itself: chunks, models, towns and much else have one, and `Shared` is said of a definition, not of who has it
+- Another npc of a kind that was told of already is 78 bytes, the first 170 with the names it brings (tst `npc_copies`)
+- **Saved trees don't grow**: an npc gets an `ID` and nothing under it does. It's in nobody's saved tree, its home chunk only links to it, so a realm's files are as they were. Tst `npc_copies` checks both
+- One that's caught is there no more for the others: a pal goes with its player, step 9
+
+**Where they live** (2026-12-29):
+- A client's land spawns none: its chunks are never a `NpcSpawnZone` while its realm is `RunElsewhere` (`characters_can_spawn_system`, the one check, towns' elders and merchants come after it). Its room says that (`net_realm_elsewhere_system`)
+- The host's land round each peer (step 4) is as good as its own player's: its chunks are zones by the nearest of any of them
+- Each asks to be told as its land is there (`net_share_open_system`), so npcs are the first a game shares
+- A copy hides past the near distance as an npc does, and is gone as its owner's is: at once, not faded
+- A hit on a copy does nothing yet, nor does a ball: `damage_character`, `change_stat_state` and `capture_refusal` ask `share_is_copy`. Step 11 makes them asks
+- Found on the way: one that settled by less than the band as it spawned was never said to rest, and its copies hung 30 cm up. At rest a centimetre off is said now
+
+**How they walk** (2026-12-29):
+- A character's copy is `WalksItself`: where it's to be by now is sharing's to say, `character3_steer_system` asks for it by `MoveDirection` and `FaceDirection`, no more than a stick can. Its own move does the rest,
+  so its legs, its steps' sounds and its balance are as any other's (tst `npc_copies_walk`)
+- It's `Running` as its owner's goes faster than a walk, and when it's a metre late, till it isn't
+- One that floats, a jelly or a ghost, is `HeightItself`: it beats or hovers for itself, and its height is neither told nor corrected
+- More than 3 metres late it's put there. Something is in its way that isn't in its owner's
+
+**Doors, till step 7**: the host's villagers open and shut them, and a client isn't told.
+- It sees the door stay shut. A villager stops at it, and once it's 3 metres late it stands on the other side
+- A door a client opens is open for that client only, and its copies walk through
+- Nothing is done about it in between: step 7 sends a door as it does a block, and then they walk through
+
+**Measured** (2026-12-29), an optimised build, a host and three clients, each on a network of its own on this machine. 70 npcs with bodies of boxes near them all, about 53 walking or fighting:
+
+| | |
+|---|---|
+| joining, all 70 there | 0.5 seconds, 7 kB to each. The longest frame 52 to 67 ms |
+| bytes a second to each, packets' headers too | 3.8 kB. 2.2 of it is its players', as before: npcs are 1.5 to 1.6 |
+| a frame of the host | all threads together 28 to 32 ms of processor, 29 to 30 with nothing shared: the runs differ by more than sharing does |
+| a frame of a client | 29 to 34 ms, 7 to 8 with none there: their bodies cost what they cost the host |
+
+All ran at the 30 frames a second such a test has, so whether a full frame rate holds isn't said by this.
+- About 10 fewer count as moving on a client than on the host. Why isn't looked into
+- **The waiting links' index isn't needed yet**: 70 came at once in one frame of 67 ms at most
+- A saved realm was compared with npcs shared and not (zoxel, `player_game_saves_npcs`): no npc is in its files either way
+- It crashed the host at first, 4 times of 4: `net_journal_receive_system` read a room's packets while another worker still put them in. It's after a barrier now, 3 runs of 3 went well (tst `network_journal`)
 
 ## The host drops (step 8)
 

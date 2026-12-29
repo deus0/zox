@@ -1,5 +1,5 @@
 // A tree as a peer gets it, in memory: another tag's definitions, another mark on its root, numbers for names and IDs.
-//  Written with a change to it, taken away and read back. Cut short or with a wrong number it's refused
+//  Written with a change to it, taken away and read back. Cut short or with a wrong number it's refused, or one its link is to is missing
 zox_tag(TreesTestMark);
 zox_tag(TreesTestLinks);       // marks what a link is
 zox_tag(TreesTestLink);
@@ -22,7 +22,7 @@ static entity zox_tst_read_numbers(ecs* world, trees_numbers* numbers, const tre
     entity root = 0;
     const byte ok = trees_take_names(world, (trees_cursor) { names->data, names->length, form }) &&
         trees_replay(world, (trees_cursor) { tree->data, length, form }, &root, &links) &&
-        trees_replay_links_resolve(world, &links, &form);
+        trees_replay_links_resolve(world, &links, &form) && !links.count;
     free(links.records);
     if (root && !ok) zox_delete(root);
     return ok ? root : 0;

@@ -1,6 +1,7 @@
 // NOTE: Sets the chunks NpcSpawnZone active or not
 //  - becomes active when the chunk is close, at full detail, lod settled, and finished generating
 //  - stays active until it's one chunk past range or below full detail (lod transitions don't despawn npcs)
+//  - never in a realm that's RunElsewhere: a client's npcs, a town's too, are its host's
 //  - checked every frame, as lod changes and generation finish at different times
 //  - but while its last change settles (NpcSpawnZoneDirty, NpcSpawnZoneUpdate)
 void characters_can_spawn_system(iter* it) {
@@ -12,6 +13,7 @@ void characters_can_spawn_system(iter* it) {
     zox_sys_out(NpcSpawnZone);
     entity cached_terrain = 0;
     byte terrain_depth = 0;
+    byte lives_here = 0;
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(RenderDepth, depth);
@@ -35,6 +37,8 @@ void characters_can_spawn_system(iter* it) {
             if (terrain != cached_terrain) {
                 cached_terrain = terrain;
                 terrain_depth = zox_getv(terrain, NodeDepth);
+                const entity realm = zox_get_parent(world, terrain);
+                lives_here = !zox_valid(realm) || !zox_has(realm, RunElsewhere);
             }
             const byte lod_state = zox_has(e, ChunkLodDirty) ?
                 zox_getv(e, ChunkLodDirty) :
@@ -45,7 +49,9 @@ void characters_can_spawn_system(iter* it) {
             const byte full_detail =
                 depth->value == terrain_depth &&
                 zox_getv(e, NodeDepth) == terrain_depth;
-            if (active->value) {
+            if (!lives_here) {
+                new_active = 0;
+            } else if (active->value) {
                 // NOTE: once active, only leaving range or dropping detail deactivates it
                 //  - walking re-dirties lods of nearby chunks, which used to despawn and respawn their npcs
                 new_active = full_detail;

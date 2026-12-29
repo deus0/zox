@@ -90,6 +90,30 @@ void net_leave(ecs* world, entity player) {
     }
 }
 
+// a connection ends from this side: a host's peer is told the room is closed to it and the others that it left, a client leaves
+void net_drop(ecs* world, entity connection) {
+    const entity room = zox_get_parent(world, connection);
+    if (!zox_valid(room) || !zox_has(room, NetRoom)) {
+        const entity player = zox_valid(room) ? zox_get_link(world, room, NetLink) : 0;
+        if (zox_valid(player)) {
+            net_leave(world, player);
+        }
+        return;
+    }
+    net_send_goodbye(zox_getv(room, SocketLink), zox_packet_room_closed, zox_getv(connection, TargetNetAddress),
+        zox_getv(connection, TargetNetPort));
+    entity peers[zox_net_peers_max];
+    const uint count = net_peers(world, room, peers, zox_net_peers_max);
+    for (uint i = 0; i < count; i++) {
+        if (peers[i] != connection) {
+            PacketWriter w = packet_writer_reliable(zox_packet_peer_left);
+            packet_write_byte(&w, zox_getv(connection, NetPeerId));
+            net_send_reliable_from(world, room, zox_getv(peers[i], TargetNetAddress), zox_getv(peers[i], TargetNetPort), &w);
+        }
+    }
+    zox_delete(connection);
+}
+
 // the players in a player's room, itself and its peers, 0 if it's in none
 uint net_room_players(ecs* world, entity player) {
     const entity link = zox_valid(player) ? zox_get_link(world, player, NetLink) : 0;

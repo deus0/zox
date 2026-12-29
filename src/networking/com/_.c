@@ -70,6 +70,8 @@ void zoxd_components_networking(ecs* world) {
     zoxd_queue(ReliableQueue);
     zoxd_arrayd(NetJournal);
     zoxd_arrayd(NetEntries);
+    zoxd_arrayd(NetLoose);
+    zoxd_arrayd(NetLooseHeard);
     zoxd_arrayd(NetSegments);
     zoxd(NetJournalSent);
     zoxd(NetJournalHeard);

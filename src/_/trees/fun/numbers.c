@@ -29,16 +29,45 @@ static ulong trees_name_number(const trees_numbers* numbers, entity target) {
     return 0;
 }
 
-static ulong trees_thing_number(const trees_numbers* numbers, ulong id) {
+// what a peer knows one by, 0 if it isn't there
+ulong trees_thing_number(const trees_numbers* numbers, ulong id) {
     for (size_t i = 0; i < numbers->thing_count; i++) if (numbers->things[i].id == id) return i + 1;
     return 0;
 }
 
 static byte trees_set_thing(trees_numbers* numbers, ulong number, ulong id, entity e) {
     if (!number || !trees_numbers_grow((void**) &numbers->things, &numbers->thing_capacity, number, sizeof(trees_thing))) return 0;
-    numbers->things[number - 1] = (trees_thing) { id, e };
+    numbers->things[number - 1] = (trees_thing) { .id = id, .e = e };
     if (number > numbers->thing_count) numbers->thing_count = number;
     return 1;
+}
+
+// the writer's for one that goes there: what it has, or the lowest free. 0: there was no memory to
+static ulong trees_number_thing(trees_numbers* numbers, ulong id, ulong parent) {
+    ulong number = 0, unused = 0;
+    for (size_t i = 0; i < numbers->thing_count && !number; i++) {
+        if (numbers->things[i].id == id) number = i + 1;
+        else if (!unused && !numbers->things[i].id) unused = i + 1;
+    }
+    if (!number) {
+        number = unused ? unused : numbers->thing_count + 1;
+        if (!trees_set_thing(numbers, number, id, 0)) return 0;
+    }
+    numbers->things[number - 1].parent = (uint) parent;
+    return number;
+}
+
+// whether a numbered one is another, or under it
+static byte trees_number_within(const trees_numbers* numbers, ulong number, ulong of) {
+    for (uint depth = 0; number && number != of && depth < 256; depth++) number = numbers->things[number - 1].parent;
+    return number && number == of;
+}
+
+// the writer's: one went with all under it, their numbers are free
+void trees_drop_thing(trees_numbers* numbers, ulong number) {
+    if (!number) return;
+    for (size_t i = 0; i < numbers->thing_count; i++) numbers->things[i].going = trees_number_within(numbers, i + 1, number);
+    for (size_t i = 0; i < numbers->thing_count; i++) if (numbers->things[i].going) numbers->things[i] = (trees_thing) { 0 };
 }
 
 void trees_numbers_free(trees_numbers* numbers) {

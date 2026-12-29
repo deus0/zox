@@ -115,7 +115,7 @@ Everything is in `zoxp_physics`, in this order:
 - **Push** (walk, swim, wind): add to `Acceleration3D` each frame you want it pushed. It's cleared every frame.
 - **Kick** (jump, knockback, an explosion, a leap): one frame's push, `Acceleration3D += dv / g` (the frame's step,
   `character3_step`) changes its velocity by `dv` exactly: `v' = v keep + a g`.
-- **Turn**: a torque, `Alpha3D` (`character3_turn`), or say where it wants to face.
+- **Turn**: a torque, `Alpha3D` (`physics3_face`), or say where it wants to face.
 - **Characters walking**: don't push them yourself, say where they want to go: `MoveDirection` (and `FaceDirection`,
   `Running`), the move (`character3_move_system`, characters3/sys/move.c) pushes each axis to land on its top speed
   with its drag counted, the same at any frame rate, and turns it by a torque (doc/plans/movement.md).

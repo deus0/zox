@@ -4,6 +4,7 @@
 #include "pair.c"
 #include "voxels.c"
 #include "lan_voxels.c"
+#include "land.c"
 
 void zox_tsts_controllers_net() {
     zox_tst_add("network_body_follow", zox_tst_network_body_follow_ready, zox_tst_network_body_follow_check, 10);
@@ -23,6 +24,8 @@ void zox_tsts_controllers_net() {
     zox_tst_set_app("network_voxels");
 #endif
     zox_tst_add_machines("network_lan_voxels", zox_tst_network_lan_voxels_ready, zox_tst_network_lan_voxels_check, 20);
+    zox_tst_add("network_peer_land", zox_tst_network_peer_land_ready, zox_tst_network_peer_land_check, 60);
+    zox_tst_set_manual("network_peer_land");
     // two processes (bsh/tests/machines.sh): the host in a game, its client from the menus. By hand, they draw
     zox_tst_add("network_pair", zox_tst_network_pair_ready, zox_tst_network_pair_check, 120);
     zox_tst_set_game("network_pair");

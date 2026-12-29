@@ -35,7 +35,8 @@ void zoxd_systems_networking(ecs* world) {
         [out] networking.NetJournal,
         [out] networking.NetJournalSent,
         [out] networking.NetEntries,
-        [out] networking.NetJournalHeard
+        [out] networking.NetJournalHeard,
+        [out] networking.NetLooseHeard
     );
     zox_system(
         net_journal_send_system,
@@ -44,7 +45,8 @@ void zoxd_systems_networking(ecs* world) {
         [in] networking.TargetNetAddress,
         [in] networking.TargetNetPort,
         [in] networking.NetJournal,
-        [out] networking.NetJournalSent
+        [out] networking.NetJournalSent,
+        [out] networking.NetLoose
     );
     zox_system(
         reliable_resend_system,

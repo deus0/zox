@@ -1,7 +1,7 @@
 // Balanced: a body holds itself upright on its gravity by a torque (its balance), never by setting its rotation
 //  (doc/design/physics.md Rotations): characters stand, a hit or a ledge's corner tips them, they right themselves
 //  - the spin that closes its tilt at balance_rate (never more than all of it in a frame, at most balance_spin_max),
-//      the torque that lands its spin there this frame with its spin's drag (as character3_turn turns it), up to
+//      the torque that lands its spin there this frame with its spin's drag (as physics3_face turns it), up to
 //      balance_torque_max: a harder knock than that tips it further before it rights itself
 //  - only its tilt: its spin about its own up (its heading) is left to its turning
 //  - turned right over (a ceiling's flip): it rolls about its forward, so it faces the way it did

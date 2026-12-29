@@ -29,6 +29,7 @@ enum {
     trees_structure_remove
 };
 
+#define trees_max_place 1e7f     // how far a peer's place can be: none is further, and it counts as a chunk still
 enum { trees_max_size = 64 * 1024 * 1024 };     // of one tree, or of one write of its changes
 
 typedef struct {
@@ -36,6 +37,6 @@ typedef struct {
     entity definition;
     const byte* value;
     size_t size;
-    ulong target;       // a link's: an ID in full, or its number (trees_find)
+    ulong target;       // a link's: its ID
     byte schema;
 } trees_field_record;

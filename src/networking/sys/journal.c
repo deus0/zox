@@ -25,7 +25,7 @@ static void net_journal_heard(NetEntries* entries, NetJournalIn* in, uint begins
     }
 }
 
-// a connection's packets of this frame, out of its room's or net player's: its entries whole for this frame, last frame's gone
+// a connection's packets of this frame, out of its room's or net player's: its entries whole for this frame, last frame's gone, its loose ones too
 void net_journal_receive_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_begin();
@@ -37,6 +37,7 @@ void net_journal_receive_system(iter* it) {
     zox_sys_out(NetJournalSent);
     zox_sys_out(NetEntries);
     zox_sys_out(NetJournalHeard);
+    zox_sys_out(NetLooseHeard);
     for (int i = 0; i < it->count; i++) {
         zox_sys_i(TargetNetAddress, ip);
         zox_sys_i(TargetNetPort, port);
@@ -44,6 +45,8 @@ void net_journal_receive_system(iter* it) {
         zox_sys_o(NetJournalSent, sent);
         zox_sys_o(NetEntries, entries);
         zox_sys_o(NetJournalHeard, heard);
+        zox_sys_o(NetLooseHeard, loose);
+        resize_NetLooseHeard(loose, 0);
         NetJournalIn* in = &heard->value;
         if (in->ready) {
             net_journal_drop(entries->value, entries->length, in->ready);
@@ -66,6 +69,8 @@ void net_journal_receive_system(iter* it) {
             }
             if (type == zox_packet_journal_ack) {
                 net_journal_acked(journal, &sent->value, place);
+            } else if (type == zox_packet_loose) {
+                net_keep_loose(loose, place, data + r.at, r.size - r.at);
             } else {
                 net_journal_heard(entries, in, place, data + r.at, r.size - r.at);
                 answers = 1;    // had before too: the answer was lost
@@ -81,7 +86,7 @@ void net_journal_receive_system(iter* it) {
     zox_sys_on_end();
 } zoxd_system(net_journal_receive_system);
 
-// sends what was put in a journal since, all that's out again if the other side has had none of it for a while
+// sends the loose ones, then what was put in a journal since, all that's out again if the other side has had none of it for a while
 void net_journal_send_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_begin();
@@ -90,11 +95,14 @@ void net_journal_send_system(iter* it) {
     zox_sys_in(TargetNetPort);
     zox_sys_in(NetJournal);
     zox_sys_out(NetJournalSent);
+    zox_sys_out(NetLoose);
     for (int i = 0; i < it->count; i++) {
         zox_sys_i(TargetNetAddress, ip);
         zox_sys_i(TargetNetPort, port);
         zox_sys_i(NetJournal, journal);
         zox_sys_o(NetJournalSent, sent);
+        zox_sys_o(NetLoose, loose);
+        net_send_loose(up_SocketLink->value, ip->value, port->value, loose);
         NetJournalOut* out = &sent->value;
         if (!journal->length || !port->value || up_SocketLink->value < 0) {
             continue;

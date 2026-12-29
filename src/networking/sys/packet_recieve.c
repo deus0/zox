@@ -30,7 +30,7 @@ static inline byte peek_at_packet(
 //  - unknown types and packets too short for their type's header are dropped
 //  - acks clear the reliable packet they answer (ReliableQueue)
 //  - reliable packets are acked, and dropped if they came before (NetReceived)
-//  - a journal's are kept as they are for its connection (NetSegments)
+//  - a journal's and loose ones are kept as they are for its connection (NetSegments)
 //  - the rest are queued (PacketQueue) for the systems that handle them
 void packet_recieve_system(iter* it) {
     zox_sys_on_begin();
@@ -69,8 +69,8 @@ void packet_recieve_system(iter* it) {
                 break;      // none left
             }
             const byte type = size ? buffer[0] : 0;
-            const byte is_journal = type == zox_packet_journal || type == zox_packet_journal_ack;
-            if (size > (is_journal ? zox_net_packet_big : zox_packet_max)) {
+            const byte is_segment = type == zox_packet_journal || type == zox_packet_journal_ack || type == zox_packet_loose;
+            if (size > (is_segment ? zox_net_packet_big : zox_packet_max)) {
                 continue;
             }
             if (!zox_packet_is_known(type)) {
@@ -83,7 +83,7 @@ void packet_recieve_system(iter* it) {
                 zox_log("[net] received [%s] from [%i.%i.%i.%i:%u]", zox_get_packet_name(type), ip.x, ip.y, ip.z,
                     ip.w, (uint) port);
             }
-            if (is_journal) {
+            if (is_segment) {
                 net_keep_segment(segments, ip, port, buffer, size);
                 continue;
             }

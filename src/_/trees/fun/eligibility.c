@@ -10,6 +10,10 @@ entity trees_root(ecs* world, entity target, entity mark) {
     return 0;
 }
 
+static byte trees_takes(ecs* world, const trees_form* form, entity thing, entity what) {
+    return !form->takes || form->takes(world, form->from, thing, what);
+}
+
 byte trees_detail_level(ecs* world, const trees_form* form, entity target) {
     const byte* detail = form->detail ? zox_get_id(target, form->detail) : NULL;
     return detail ? *detail : 0;

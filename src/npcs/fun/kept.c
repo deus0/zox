@@ -15,12 +15,14 @@ void npc_keep(ecs* world, entity e) {
     zox_remove(e, Stays);
     zox_remove(e, PathPlaces);
     zox_remove(e, PathWaypoints);
+    zox_remove(e, SharedRoot);      // gone from the others too: it goes where its owner does
 }
 
 // streamed as any npc again
 void npc_let_go(ecs* world, entity e) {
     zox_remove(e, NpcKept);
     zox_remove(e, HomeChunk);
+    share(world, e);
 }
 
 // the homes of a realm's chunk whose npcs are kept, a bit each from first on, count of them (32 at most a word)

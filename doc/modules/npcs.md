@@ -83,6 +83,22 @@ yet, it stands by it.
   1024 frames on, as does one stuck on its way
 - Nothing of it is saved: they move in again each time
 
+## In a room
+
+A room's npcs are run by its host, the others have copies of them ([copies](../../src/npcs/copies/_.c), [sharing.md](sharing.md)).
+
+- What's told of one: its kind, `NpcMade` (its seed and its levels over its kind's), its place and turn, and that it's `Dead`. A copy is set up as a spawn does, so its name, look, clothes, what it
+  holds and its quest come out the same
+- A copy has no brain (`Npc`, `Jumper`), so nothing of ai, homes or despawning touches it
+- `npc_kinds_share` names a realm's kinds the same on every machine, once they're made
+- Anything more an npc of the same kind and seed can differ in has to be `Shared` beside its definition. It has to be on the npc itself: a member that holds a shared value gets an `ID`, and is told with it
+- A kept one (a pal) isn't shared
+- A client's land spawns none (`RunElsewhere` on its realm, in `characters_can_spawn_system`), the host's does round every peer
+- It walks by its `MoveDirection` and `FaceDirection` as every character does (`character3_steer_system`), so what asks for those is right for a copy too
+- A door its host's npc opened is shut for a client till doors are shared: a copy stands at it, then on its other side
+- `npc_copy_hide_system` draws a copy as near as an npc is. Whether it's here at all its host says
+- A hit or a ball does nothing to one yet (`share_is_copy`)
+
 ## Functions others use
 
 The rest of `fun/` is `static inline` in its own file (population.c: none exported).
@@ -91,6 +107,8 @@ The rest of `fun/` is `static inline` in its own file (population.c: none export
 |---|---|---|
 | `spawn_character3_meta_ghost` | `fun/ghost.c` | `zoxel/src/characters/sys/characters.c`: makes a humanoid kind (prefab) a ghost, one body for every ghost |
 | `npc_keep`, `npc_let_go` | `fun/kept.c` | `src/pals/fun/captive.c`: keeps an npc (`NpcKept`, `HomeChunk`) so streaming leaves it be, lets it go |
+| `npc_kind_named` | `copies/fun/kinds.c` | `src/pals/fun/save.c`: a kind and its stats by names that stay |
+| `npc_own_name` | `fun/name.c` | `src/pals/fun/save.c`: what one is called, by its kind and seed |
 
 ## Tests
 

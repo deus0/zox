@@ -28,6 +28,9 @@ static inline void npc_raise_levels(ecs* world, entity npc, entity type, entity 
     if (levels) {
         zox_setv(npc, LevelsRaise, levels);
     }
+    // all another machine needs to make it too, beside its kind (copies/_.c)
+    zox_setv(npc, NpcMade, ((uint2) { seed, levels }));
+    share(world, npc);
 }
 
 // dungeon monsters: the monster rooms of its region's dungeons whose floor is in this chunk (dungeons

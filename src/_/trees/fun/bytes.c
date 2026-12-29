@@ -53,7 +53,7 @@ static byte trees_put_full_id(trees_buffer* buffer, ulong value) {
 }
 
 // 7 bits a byte, the lowest first, the top one set while more follow
-static byte trees_put_number(trees_buffer* buffer, ulong value) {
+byte trees_put_number(trees_buffer* buffer, ulong value) {
     for (; value > 127; value >>= 7) if (!trees_put_byte(buffer, (byte) (value | 128))) return 0;
     return trees_put_byte(buffer, (byte) value);
 }
@@ -62,21 +62,25 @@ static byte trees_put_size(trees_buffer* buffer, ulong size) {
     return buffer->form.numbers ? trees_put_number(buffer, size) : trees_put_full_id(buffer, size);
 }
 
-// a thing by its ID, or a peer by its number, given the first time it's written
+// a thing by its ID, or a peer by its number. 0 if it was never told of it
 byte trees_put_id(trees_buffer* buffer, ulong id) {
-    trees_numbers* numbers = buffer->form.numbers;
-    if (!numbers) return trees_put_full_id(buffer, id);
-    ulong number = id ? trees_thing_number(numbers, id) : 0;
-    if (id && !number) {
-        number = numbers->thing_count + 1;
-        if (!trees_set_thing(numbers, number, id, 0)) return 0;
-    }
-    return trees_put_number(buffer, number);
+    if (!buffer->form.numbers) return trees_put_full_id(buffer, id);
+    const ulong number = id ? trees_thing_number(buffer->form.numbers, id) : 0;
+    return (number || !id) && trees_put_number(buffer, number);
 }
 
 // a thing as it comes: a peer is told which ID its number is
-static byte trees_put_new_id(trees_buffer* buffer, ulong id) {
-    return trees_put_id(buffer, id) && (!buffer->form.numbers || trees_put_full_id(buffer, id));
+static byte trees_put_new_id(trees_buffer* buffer, ulong id, ulong parent) {
+    trees_numbers* numbers = buffer->form.numbers;
+    if (!numbers) return trees_put_full_id(buffer, id);
+    const ulong number = trees_number_thing(numbers, id, parent ? trees_thing_number(numbers, parent) : 0);
+    return number && trees_put_number(buffer, number) && trees_put_full_id(buffer, id);
+}
+
+// what a link is to. A peer may not have it yet, or never: then by its ID
+static byte trees_put_target(trees_buffer* buffer, ulong id) {
+    const byte known = !buffer->form.numbers || trees_thing_number(buffer->form.numbers, id);
+    return known ? trees_put_id(buffer, id) : trees_put_number(buffer, 0) && trees_put_full_id(buffer, id);
 }
 
 static byte trees_put_name(ecs* world, trees_buffer* buffer, entity target) {
@@ -126,7 +130,7 @@ static byte trees_take_full_id(trees_cursor* cursor, ulong* value) {
     return 1;
 }
 
-static byte trees_take_number(trees_cursor* cursor, ulong* value) {
+byte trees_take_number(trees_cursor* cursor, ulong* value) {
     *value = 0;
     for (int shift = 0; shift < 35; shift += 7) {
         const byte* bits = trees_take(cursor, 1);
@@ -157,14 +161,32 @@ entity trees_find(ecs* world, const trees_form* form, ulong key) {
     return zox_alive(e) ? e : 0;
 }
 
-// one that comes: a number that's taken is refused
-static byte trees_take_new_id(ecs* world, trees_cursor* cursor, ulong* key, ulong* id) {
+// one that comes
+static byte trees_take_new_id(trees_cursor* cursor, ulong* key, ulong* id) {
     if (!trees_take_id(cursor, key) || !*key) return 0;
     if (!cursor->form.numbers) {
         *id = *key;
         return 1;
     }
-    return trees_take_full_id(cursor, id) && *id && !trees_find(world, &cursor->form, *key);
+    return trees_take_full_id(cursor, id) && *id;
+}
+
+// the ID of what a link is to. A peer's number that never came gives 0
+static byte trees_take_target(trees_cursor* cursor, ulong* id) {
+    const trees_numbers* numbers = cursor->form.numbers;
+    ulong number;
+    if (!numbers) return trees_take_full_id(cursor, id) && *id;
+    if (!trees_take_number(cursor, &number)) return 0;
+    if (!number) return trees_take_full_id(cursor, id) && *id;
+    *id = number <= numbers->thing_count ? numbers->things[number - 1].id : 0;
+    return 1;
+}
+
+// what a link is to, here: one of theirs, or any
+static entity trees_find_target(ecs* world, const trees_form* form, ulong id) {
+    const ulong number = form->numbers ? trees_thing_number(form->numbers, id) : 0;
+    const entity e = number ? form->numbers->things[number - 1].e : 0;
+    return zox_alive(e) ? e : resolve_entity_id(world, id);
 }
 
 // an older journal's prefab, named by what it was called (its ZoxName) before it had a key of its own (an ore's
@@ -275,7 +297,11 @@ byte trees_take_field(
     } else if (!trees_skip_path(cursor)) {
         return 0;
     }
-    if (*operation == trees_link) return trees_take_id(cursor, &field->target) && field->target;
+    if (*operation == trees_link) {
+        if (!trees_take_target(cursor, &field->target)) return 0;
+        if (!field->target) field->definition = 0;
+        return 1;
+    }
     if (*operation == trees_typed_value) {
         const byte* header = trees_take(cursor, 5);
         if (!header || !header[0]) return 0;

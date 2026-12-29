@@ -16,7 +16,7 @@ char* pals_folder(ecs* world, entity player) {
     return join_path(zox_get(realm, FolderPath)->value, name);
 }
 
-// a realm's kinds and their stats named the same each session, by their name and seed (from the realm's), so a pal's
+// a realm's kinds and their stats named the same each session (npc_kind_named), so a pal's
 //  journal finds its own; its stats are their kind's (SavePrefabSource), not made again beside them
 void pal_kinds_saved(ecs* world, entity realm) {
     entity_array_d* kinds = create_entity_array_d(initial_dynamic_array_size);
@@ -28,17 +28,12 @@ void pal_kinds_saved(ecs* world, entity realm) {
         if (zox_has(kind, PalKind)) {
             continue;
         }
-        char key[56];
-        snprintf(key, sizeof(key), "%.32s_%lli", zox_getv(kind, ZoxName), (long long) zox_getv(kind, Seed));
-        zox_set_persistent_name(world, kind, key);
+        npc_kind_named(world, kind);
         entity_array_d* children = zox_children_collect(world, kind, zox_id(Stat));
         for (size_t j = 0; j < children->size; j++) {
-            const entity stat = children->data[j], base = zox_getp(world, stat);
-            if (!base || !zox_get_name(base)) {
-                continue;
+            if (zox_get_name(children->data[j])) {
+                zox_link(world, children->data[j], SavePrefabSource, children->data[j]);
             }
-            zox_set_persistent_name(world, stat, zox_get_name(base));
-            zox_link(world, stat, SavePrefabSource, stat);
         }
         dispose_entity_array_d(children);
         zox_add(kind, PalKind);
@@ -112,7 +107,7 @@ static void pal_restore(ecs* world, entity pal, entity owner, entity realm, enti
     const entity kind = zox_getp(world, pal);
     const lint seed = zox_getv(pal, Seed);
     char name[64];
-    const char* named = zox_has(kind, Villager) ? generate_name((uint) seed, name) : NULL;
+    const char* named = npc_own_name(world, kind, (uint) seed, name, sizeof(name));
     const byte out = zox_has(pal, PalSummoned);
     setup_character3(world, pal, kind, realm, terrain, seed, 0, 0, zox_getv(pal, Position3D), zox_getv(pal, Rotation3D), named);
     movement_lock(world, pal, movement_lock_chunk |

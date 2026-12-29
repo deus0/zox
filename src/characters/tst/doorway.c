@@ -5,7 +5,7 @@
 //    (zox_tst_doorway_off=0.1: a tenth of a block off it)
 //  - it's through: past the wall (x over 9), on the floor still
 //  - doorway_turned: the same, its body facing 35 degrees off its walk (a headset's body faces the head, not the
-//    stick's way), turned there by its facing's capped torque (FaceDirection, character3_turn): turned, its square
+//    stick's way), turned there by its facing's capped torque (FaceDirection, physics3_face): turned, its square
 //    footprint (0.81 by 0.81) is 1.13 across, wider than the doorway; the frame's contacts turn it to fit (a body
 //    squeezes through, doc/design/physics.md), its facing turns it back past it (set its Rotation3D each frame, it
 //    wedged, or got through by luck)
@@ -96,7 +96,7 @@ byte zox_tst_doorway_ready(ecs* world) {
     velocity.x = zox_tst_doorway_speed;
     velocity.z = 0;
     zox_setv(e, Velocity3D, velocity);
-    // facing its yaw by its turn's capped torque (the move's, character3_turn), as a headset's body faces its head: the
+    // facing its yaw by its turn's capped torque (the move's, physics3_face), as a headset's body faces its head: the
     //  frame's contacts turn it past what fits (it squeezes through), its facing turns it back after
     const float4 facing = quaternion_from_euler((float3) { 0, (zox_tst_doorway_yaw - 90) * degreesToRadians, 0 });
     zox_setv(e, FaceDirection, float4_rotate_float3(facing, (float3) { 0, 0, is_camera_positive_z ? 1 : -1 }));

@@ -96,9 +96,15 @@ static byte trees_write_links(
         if (!identity || !identity->value ||
             !trees_put_byte(buffer, trees_link) ||
             !trees_put_path(world, buffer, definition) ||
-            !trees_put_id(buffer, identity->value)) return 0;
+            !trees_put_target(buffer, identity->value)) return 0;
     }
     return 1;
+}
+
+// whether member has it as a link. With no tag for those, one that has none any more is written as a tag that went
+static byte trees_is_link(ecs* world, const trees_form* form, entity member, entity definition) {
+    return form->link ? zox_has_id(definition, form->link) :
+        !zox_component_size(world, definition) && zox_is_linked_any_internal(world, member, definition);
 }
 
 static byte trees_lost_prefab_links(ecs* world, const trees_form* form, entity member, entity definition, entity base) {
@@ -114,7 +120,7 @@ byte trees_write_definition(
     ecs* world, trees_buffer* buffer, entity member, entity definition, entity base, byte patch, byte closing)
 {
     if (!zox_copies_from_prefab(world, definition)) base = 0;
-    if (zox_has_id(definition, buffer->form.link)) {
+    if (trees_is_link(world, &buffer->form, member, definition)) {
         if (patch || trees_lost_prefab_links(world, &buffer->form, member, definition, base)) {
             if (!trees_put_byte(buffer, trees_clear_links) ||
                 !trees_put_path(world, buffer, definition)) return 0;
@@ -123,7 +129,8 @@ byte trees_write_definition(
         return trees_write_links(world, buffer, member, definition, base, closing);
     }
     if (!zox_has_id(member, definition)) {
-        return (!patch && (!base || !zox_has_id(base, definition))) ||
+        const byte lost = base && (zox_has_id(base, definition) || trees_is_link(world, &buffer->form, base, definition));
+        return (!patch && !lost) ||
             (trees_put_byte(buffer, trees_remove) &&
             trees_put_path(world, buffer, definition));
     }
@@ -155,9 +162,9 @@ static byte trees_encode_node(
     const entity base = zox_getp(world, member);
     const entity source = parent ? zox_get_link_internal(world, member, buffer->form.slot) : 0;
     if ((base && (!zox_is_prefab(base) || zox_has_multiple_prefab_bases(world, member))) ||
-        !trees_put_new_id(buffer, id) || !trees_put_id(buffer, parent) ||
+        (base && !trees_takes(world, &buffer->form, root, base)) || !trees_put_new_id(buffer, id, parent) || !trees_put_id(buffer, parent) ||
         !trees_put_path(world, buffer, base == source ? 0 : base)) return 0;
-    if (source && (!trees_put_byte(buffer, trees_source_operation(world, &buffer->form, member, source)) ||
+    if (source && (!trees_takes(world, &buffer->form, root, source) || !trees_put_byte(buffer, trees_source_operation(world, &buffer->form, member, source)) ||
         !trees_put_path(world, buffer, source))) return 0;
     if (parent && !source) {
         const entity parent_defaults = trees_defaults(world, &buffer->form, zox_get_parent(world, member));

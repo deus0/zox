@@ -2,7 +2,9 @@
 //  machines can have one, a client and its host today
 zoxc_arrayd(NetJournal, byte);      // the entries the other side hasn't had yet, one after the other
 zoxc_arrayd(NetEntries, byte);      // what came from it: the entries to read this frame, then what's not whole yet
-zoxc_arrayd(NetSegments, byte);     // a room's or net player's: its connections' journal packets of this frame, a NetSegment before each
+zoxc_arrayd(NetLoose, byte);        // packets to go once and never again (fun/loose.c)
+zoxc_arrayd(NetLooseHeard, byte);   // and those that came, there for this frame
+zoxc_arrayd(NetSegments, byte);     // a room's or net player's: its connections' journal and loose packets of this frame, a NetSegment before each
 
 typedef struct {
     byte4 ip;

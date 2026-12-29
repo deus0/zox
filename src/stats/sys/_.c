@@ -49,7 +49,7 @@ void zox_systems_stats(ecs *world) {
         zoxp_update,
         [out] animations.AnimationState,
         [out] animations.AnimationStart,
-        [none] core.DeathDirty,
+        [none] core.Dead,
         [none] !bones.SkeletonOwner     // its fall is its death (doc/design/physics.md Bodies)
     );
     zox_system(

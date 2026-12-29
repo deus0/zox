@@ -8,6 +8,7 @@ zoxc_arrayd(PopulationMap, byte);  // a region's npc density a chunk column, 0 t
 zox_tag(GeneratePopulation);    // a region's PopulationMap to make (sys/population.c), its work as it starts generating
 zoxc_byte(NpcHome);         // an npc's index in its home chunk's spawns, it comes back as itself
 zox_tag(NpcKept);           // streaming leaves it be, its home doesn't spawn it again (fun/kept.c): a pal
+zoxc_uint2(NpcMade);         // what one that lives here is made from beside its kind: its seed, and its levels over that
 zox_tag(HomeLink);         // a villager to the house it sleeps in (sys/homes.c), one a bed; the homeless have none
 zoxc_int3(HomeChunk);       // a kept one's home chunk's place
 
@@ -55,6 +56,7 @@ void zox_components_characters3_terrain(ecs* world) {
     zoxd_tag_event(GeneratePopulation);
     zoxd_byte(NpcHome);
     zoxd_tag(NpcKept);
+    zoxd_uint2(NpcMade);
     zoxd_nf_link(HomeLink);
     zoxd_int3(HomeChunk);
     zox_add(zox_id(NpcHome), Saved);

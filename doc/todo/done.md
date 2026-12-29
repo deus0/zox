@@ -27,6 +27,15 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
   search over the ground's heat, along the roads, opening doors and shutting them behind them (tst path_search, npc_path_door, npc_homes)
 - 2026-12-29 [ecs] a frame has 15 phases where it had 20: voxels, lights and saves go in the update, the cameras with the matrices. The same 10 merges and the same speed standing still, 1.93 ms a frame each over 3 runs ([systems.md](../engine/systems.md), tst pipeline_syncs)
 - 2026-12-29 [bones] arms and legs are moved by muscles as strong as each limb is heavy: a shove, a wall or a heavy thing shows in the limb, a planted foot is held to its place and no longer sinks into the ground, a limp body's limbs lie over what's under them, and a character walking into a block's corner isn't thrown over backwards ([physics.md](../modules/physics.md), tst limb_touches limbs_rest walks_into_wall)
+- 2026-12-29 [npcs] in a room the npcs are the host's, round every player, and everyone sees the same ones where they are. They walk there by the move every character has
+  ([npcs.md](../modules/npcs.md#in-a-room), tst npc_copies, npc_copies_walk, network_lan_npcs)
+- 2026-12-29 [networking] a host with several peers no longer crashes as much comes at once: what came was read while another worker still put it in (tst network_journal)
+- 2026-12-29 [sharing] what moves is told in small packets, only as a copy would guess it wrong, and a copy is pushed there. What makes a thing run stays with who runs it
+  ([sharing.md](../modules/sharing.md#what-moves), tst sharing_moves, sharing_moves_lost, sharing_moves_bare, sharing_moves_owner, network_loose, network_lan_moves)
+- 2026-12-29 [sharing] a player in a room is told only of what's near, a big join nearest first and a bit at a time, and the host keeps land round each
+  ([sharing.md](../modules/sharing.md#whos-near), tst sharing_near, sharing_near_first, network_lan_near, network_peer_land). Telling is on workers, a peer each
+- 2026-12-29 [sharing] a thing marked shared is on every machine in a room: it comes with its children and links, changes and goes, also for one who joins late, and only its owner
+  has a say. What can't be read ends that connection (modules/sharing.md, tst sharing_copies, sharing_behind, sharing_broken, network_lan_sharing). Nothing in the game uses it yet
 - 2026-12-29 [saves] a tree is written and read in memory by core (src/_/trees), for a file as before to the byte, or for another machine with its own tag and with numbers
   for names and IDs (engine/trees.md, tst save_tree_bytes, trees_numbers). Nothing is sent by it yet
 - 2026-12-29 [ai] a heat map a chunk that every npc shares ([navi.md](../modules/navi.md)): roads and doorways hot, water, ledges and fire cold. Critters and lower

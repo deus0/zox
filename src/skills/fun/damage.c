@@ -47,7 +47,7 @@ byte damage_character(
     float damage,
     float3 knockback_normal)
 {
-    if (combat_allies(world, user, hit)) {
+    if (combat_allies(world, user, hit) || share_is_copy(world, hit)) {     // a copy's harm is asked for (doc/plans/net_sync.md, step 11)
         return 0;
     }
     // targets defence, ie physical defence (boosted by endurance)

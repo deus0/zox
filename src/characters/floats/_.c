@@ -8,6 +8,7 @@
 // a kind that floats, metres over the ground
 void float_begin(ecs* world, entity e, float height) {
     zox_setv(e, FloatHeight, height);
+    zox_add(e, HeightItself);       // a copy of it beats for itself
     zox_setv(e, FloatPulse, 0);
     zox_set(e, SurfaceProbe, { { .asks = 0 } });
 }
