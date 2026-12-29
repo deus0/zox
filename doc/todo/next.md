@@ -140,6 +140,10 @@ Previews are visual reports and marketing in one: screenshots and gifs of what t
 - goto pathing out of homes, near/goto by a name without its number (an old worktree, aa0ae9024235f4cc4)
 - natural towns: grass, stones, hedges (doc/design/towns.md)
 
+## Unlimited blocks (needed about 2027-01-05 to 2027-01-12)
+- [ ] a chunk has a map of the realm's blocks it holds, so a realm has no limit of 255 ([world.md](world.md), Blocks). A plan first, agreed before it's
+  built: who reads a voxel's byte as a realm's block, what a border of two chunks costs, how a chunk is saved and sent
+
 ## Realm variety (tool: view_realm_blocks)
 - [ ] bodies: muscle and fat as sliders (a percentage each), smooth not five build types; the first pass's five
       models per part blended or the part shaped from the values directly (doc/design/parts.md, Builds)
