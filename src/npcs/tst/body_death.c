@@ -1,6 +1,7 @@
 // tst: body_death, a dead body falls as a ragdoll (doc/design/physics.md Bodies: its fall is its death) and lies
-//  - a villager (zox_tst_npc_world) on a brick floor in an air chunk (its top y 4), killed as death_system does
+//  - a villager (zox_tst_npc_world) on a brick floor in an air chunk (its top y 4), killed as a hit does (PreDeath)
 //  - the skeleton limp, the body down, and its speed under 0.05 m/s for three samples
+//  - its size kept as it lies, it once shrank away before it was down
 //  - no bone's end under the floor past 0.15 blocks (bones/sys/bodies.c bone_limp_step)
 //  - run: bash bsh/tst.sh body_death
 byte zox_tst_body_death_stage = 0;
@@ -60,9 +61,7 @@ byte zox_tst_body_death_ready(ecs* world) {
             zox_getv(e, BodyDirty) != zox_generate_body_end || !zox_has(skeleton, Mass) || zox_getv(skeleton, Mass) <= 0) {
             return 0;
         }
-        movement_lock(world, e, movement_lock_dead);    // as death_system kills it
-        zox_add(e, Dead);
-        zox_setv(e, DiedTime, zox_current_time);
+        zox_add(e, PreDeath);
         zox_tst_body_death_stage = 2;
         return 0;
     }
@@ -93,6 +92,7 @@ void zox_tst_body_death_check(ecs* world) {
     zox_log("[tst] body_death: limp [%i], its up [%.2f], speed [%.3f], its lowest bone [%.3f] blocks under the floor",
         zox_tst_body_death_limp, zox_tst_body_death_up, zox_tst_body_death_speed, zox_tst_body_death_under);
     zox_tst_check(zox_tst_body_death_limp, "its skeleton isn't limp");
+    zox_tst_check(zox_getv(zox_tst_body_death_npc, Scale1) == 1, "its size is [%f]", zox_getv(zox_tst_body_death_npc, Scale1));
     zox_tst_check(zox_tst_body_death_up < 0.5f, "it didn't fall: its up [%f]", zox_tst_body_death_up);
     zox_tst_check(zox_tst_body_death_speed < 0.05f, "it isn't lying still: [%f] m/s", zox_tst_body_death_speed);
     zox_tst_check(zox_tst_body_death_under < 0.15f, "a bone's end is [%f] blocks under the floor", zox_tst_body_death_under);

@@ -50,6 +50,7 @@ void zox_systems_stats(ecs *world) {
         [out] animations.AnimationState,
         [out] animations.AnimationStart,
         [none] core.DeathDirty,
+        [none] !bones.SkeletonOwner     // its fall is its death (doc/design/physics.md Bodies)
     );
     zox_system(
         death_system,

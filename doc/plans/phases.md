@@ -54,8 +54,8 @@ pose phase waits for.
 - A bone turns on its joint in its parent's frame and is placed after its body, so an arm never comes off a body that moved. Only what's
   held to the world is a frame old: a planted foot, a hand on a ledge. Its target is led by the body's own speed for that frame
 - So poses go in update: main and update are left
-- Left out: the head a first person camera is on, which can't lag the view, and a tracked hand or head (XR), which is where the
-  player's is. Both are this frame's with no muscles between, set as main places things
+- Left out: only the view, a first person camera or a headset's, and the ghost hands of VR. They're this frame's, set as main places things. The body follows it by its
+  muscles, in VR too (2026-12-29): its hands and head go after the player's real ones, not exactly, and it can fall over
 - To try first: a planted foot at a run, on stairs and at 30 frames a second. It must not slide or shake with the force that holds it. Bodies too
   far to be simulated have no muscles, their wanted turn is their turn
 
