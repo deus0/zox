@@ -1,6 +1,6 @@
 // tst: pal_guard, a pal out fights who fights its owner and stops when there is no one left (sys/guard.c)
 //  - an owner, its pal out beside it and a foe in a battle with the owner, near: the pal takes the foe as its attacker and goes into battle
-//  - a coward pal does not, and the foe gone the pal leaves the fight (pal_follow_system has it follow again)
+//  - a coward pal does not, and the foe gone the pal leaves the fight, as anyone does (its health bar goes with that), and follows again
 //  - run: bash bsh/tst.sh pal_guard
 static byte zox_tst_pal_guard_ready(ecs* world) {
     (void) world;
@@ -60,7 +60,7 @@ static void zox_tst_pal_guard_check(ecs* world) {
     zox_setv(pal, CombatState, zox_combat_battle);
     zox_setv(pal, Behaviour, zox_behaviour_attack);
     zox_tst_pal_guard_turn(world);
-    zox_tst_check(zox_getv(pal, CombatState) == zox_combat_peace, "no foe left but the pal is in state [%i]", zox_getv(pal, CombatState));
+    zox_tst_check(zox_getv(pal, CombatState) == zox_combat_trigger_leaving, "no foe left but the pal is in state [%i]", zox_getv(pal, CombatState));
     zox_delete(owner);
     zox_delete(pal);
     zox_delete(foe);

@@ -2,6 +2,7 @@
 #include "regen.c"
 #include "experience.c"
 #include "healthbar.c"
+#include "healthbar_once.c"
 #include "levels_raise.c"
 #include "raise_threads.c"
 #include "text.c"
@@ -38,6 +39,9 @@ void zox_tsts_stats(ecs* world) {
     zox_tst_add("statbar_bounds", zox_tst_assume_ready, zox_tst_statbar_bounds_check, 10);
     zox_tst_set_setup("statbar_bounds", NULL, 1);
     zox_tst_set_manual("statbar_bounds");
+    zox_tst_add("healthbar_once", zox_tst_healthbar_once_ready, zox_tst_healthbar_once_check, 10);
+    zox_tst_set_setup("healthbar_once", NULL, 1);
+    zox_tst_set_manual("healthbar_once");
     zox_tst_add("healthbar_bounds", zox_tst_healthbar_bounds_ready, zox_tst_healthbar_bounds_check, 60);
     zox_tst_set_app("healthbar_bounds");
     zox_tst_set_setup("healthbar_bounds", zox_tst_renderer_setup_or(NULL), 1);

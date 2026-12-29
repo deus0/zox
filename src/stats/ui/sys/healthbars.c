@@ -45,6 +45,9 @@ void healthbar_spawner_system(iter* it) {
         if (combat->value != zox_combat_enter_battle) {
             continue;
         }
+        if (zox_valid(zox_get_link(world, e, HealthbarLink))) {
+            continue;   // back into a fight it hadn't left
+        }
         entity health = zox_get_child_by_id(
             world,
             e,

@@ -247,6 +247,9 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
 11. [ ] [blocks] small models that are square boxes and shouldn't be look the same at Block Res 4, 5 and 6 (2026-12-30): lamps, posts, legs of tables and chairs,
       made round as the torch is now (`block_graph_round`, [blocks.md](../patterns/blocks.md))
 13. [ ] [networking] a room of two windows on one PC, tried 2026-12-30, on which build isn't known (npcs and doors weren't shared, so likely one from before that went in):
+      - graphics memory went to 16 GB very fast with two programs, on Windows with vulkan by what was said, which may be why who joins has no terrain and no uis
+        (not shown yet). On Linux, amd, each stays at 1.8 to 2 GB once loaded, alone or in a room, half of it spare slabs. Looked at next: meshes staged into
+        gpu only memory (`ZOX_VK_STAGING=1`), what a card of its own does and this one doesn't
       - the host sees the second player in a landing pose all the time. Looked at first: whether a copy is ever told it stands on the ground
       - who joins has no uis and no terrain, only npcs and block models. Tried again on the newest code first, both windows started by hand as a user does
 ## 0.5 Quest play test 2026-12-21

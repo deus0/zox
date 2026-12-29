@@ -18,6 +18,7 @@ static void pal_tree_enable(ecs* world, entity e, byte enabled) {
 }
 
 // out of any fight: its own, and anyone's with it
+//  - it leaves as anyone does, by its states (combat_state_system), so what came with the fight goes with it: its health bar
 void pal_leave_combat(ecs* world, entity e) {
     entity_array_d* foes = zox_linked_collect(world, AttackerLink, e);
     for (size_t i = 0; i < foes->size; i++) {
@@ -25,8 +26,8 @@ void pal_leave_combat(ecs* world, entity e) {
     }
     dispose_entity_array_d(foes);
     zox_set_link(world, e, AttackerLink, 0);
-    if (zox_has(e, CombatState)) {
-        zox_setv(e, CombatState, zox_combat_peace);
+    if (zox_has(e, CombatState) && zox_getv(e, CombatState) != zox_combat_peace) {
+        zox_setv(e, CombatState, zox_combat_trigger_leaving);
     }
     if (zox_has(e, Behaviour)) {
         unfollow(world, e);
@@ -66,6 +67,9 @@ void pal_put_away(ecs* world, entity e) {
     const entity bar = zox_get_link(world, e, HealthbarLink);
     if (zox_valid(bar)) {
         zox_delete(bar);
+    }
+    if (zox_has(e, CombatState)) {
+        zox_setv(e, CombatState, zox_combat_peace);     // off now, it can't leave by itself
     }
     entity_array_d* burns = zox_children_collect(world, e, zox_id(Dot));
     for (size_t i = 0; i < burns->size; i++) {
