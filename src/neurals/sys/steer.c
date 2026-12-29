@@ -3,6 +3,7 @@ void neuron_steer_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
     zox_sys_begin();
+    zox_sys_in_turn(frames);
     zox_sys_in(NeuronSteers);
     zox_sys_out(NeuronSteered);
     for (int i = 0; i < it->count; i++) {

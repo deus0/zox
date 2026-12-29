@@ -6,13 +6,126 @@ What a brain is made of and does today is in [the module](../modules/neurals.md)
 
 ## What the first brains did
 
-Three things went with them (2026-12-29). Their code can be read in the commit before, `d0b42ba74`.
+Three things went with them, two are back since (2026-12-29). Their code can be read in the commit before, `d0b42ba74`.
 
 | What | For | Then | Now |
 |---|---|---|---|
-| Clusters at a reduced rate | A brain too big to run whole: what mattered less ran every few frames, not never | `src/neurals/fun/schedule.c` | Wanted for big worlds, one rate for a cluster or a whole brain, held between as one that rests |
-| Weights shared between brains | Many of a kind that hold one set, less memory each | `src/neurals/fun/share.c` | Wanted for big worlds, one that begins to learn gets its own |
+| Clusters at a reduced rate | A brain too big to run whole: what mattered less ran every few frames, not never | `src/neurals/fun/schedule.c` | Back, one rate for a cluster or a whole brain ([slower brains](../modules/neurals.md#slower-brains)) |
+| Weights shared between brains | Many of a kind that hold one set, less memory each | `src/neurals/fun/share.c` | Back for clusters of a kind, one that learns gets its own. Small neurons keep theirs beside whom they hear, which is their own brain's |
 | A brain put back to its start | A new task: its signals and memory cleared, what it learnt kept | `src/neurals/fun/reset.c` | Waits for something that needs it |
+
+## Two small brains for an npc
+
+A proposal to agree to, nothing of it is built (2026-12-29). One brain gets an npc home through a town, another keeps its body upright. They're apart
+because one answers every frame and the other a few times a second, and so either can be wrong or switched off without the other.
+
+They needn't be big. A real two wheeled robot kept off walls and out of corners with 2 senses and 2 neurons, and found a light too with 6 senses and
+3 neurons ([2003](https://www.esann.org/sites/default/files/proceedings/legacy/es2003-53.pdf)). Simulated bodies learnt to walk with no neurons
+between senses and muscles at all, though over millions of steps and not on every try ([2018](https://arxiv.org/abs/1803.07055)). So the size
+isn't what's in doubt. Whether ours learn it from rewards in a game is.
+
+### Getting home
+
+The way stays a route along the roads, point after point, and `route_system` hands it the next one. The brain only steers to that point. It never
+knows the town. Nothing makes routes from a town's roads yet: that's [pathfinding](pathfinding.md)'s, brain or not.
+
+| | |
+|---|---|
+| Senses, 8 | the next point: how far aside, how far ahead, how near. Something in its way: left, ahead, right. Its own speed, and that it's stuck |
+| Does, one of 4 | go on, turn left, turn right, wait |
+| Size | 16 neurons: the senses, 4 between that remember which side of a thing it went, 4 to pick from |
+| Thinks | 10 times a second, so it reacts in 0.3 seconds |
+| Rewarded | for each metre nearer, a bit for arriving, less for pushing at a wall |
+| Takes the place of | `npc_move_system`, for that npc only, and not in a fight or a flight. Walking itself stays, and the hop up a step |
+| Goes wrong | stuck for some seconds, the old way takes over till the next point |
+
+**The experiment.** A bare character on flat ground, a point 12 metres off, and in between nothing, a post, a wall, or a corner to get caught in. 200
+walks each by today's system, by a brain with weights set by hand like the robot's, and by one that learnt from nothing in 2,000 walks.
+
+- No to the whole idea: today's system gets out of the corner too, or the one set by hand doesn't arrive wherever today's does within a tenth more time
+- No to learning it: the learner stays more than a tenth behind the one set by hand. Then npcs are born with the set weights and that's that
+
+### Keeping a body upright
+
+It's the body's brain, not the npc's: a player's character has the same one (2026-12-29). The player says where to go, the brain only keeps the body
+up on the way. In vr the body follows the head and hands as well as it can, and the brain is what holds it up under them.
+
+The muscles hold the pose. The brain only shifts the hips over the feet, by asking the same muscles for a bit more. Where a foot has to land to catch
+a fall stays with `balance_system`: it works that out exactly, there's nothing to learn.
+
+**With the animations** (2026-12-29). They stay in charge of how a body moves, the brain is a small part on top:
+
+1. The animation says the pose it wants, a walk, a punch, a crouch, as now
+2. The brain adds a shift of the hips to that pose, a few centimetres at most, and the legs' ik keeps the feet where they stand
+3. The muscles pull the bones to the sum of both
+
+- It senses how far the body is off *the pose that was wanted*, not off straight up. So a lean into a run or a punch isn't corrected, a shove is. What a
+  body means to do is told already (`balance_meant`)
+- Hips only: arms, hands and the head are the animation's, so a swing, a drink or a grip lands where it did
+- Standing steady it asks for nothing, and the animation looks as it was made
+
+**Ahead of the ghost** (2026-12-29). Muscles take a moment, so a body that aims at where the ghost is now (the player's view and hands, [animations](../design/animations.md))
+is always a little behind it. It should aim at where the ghost will be by the time the muscles get there:
+
+1. No brain: the ghost's hand and head carried on at the speed they have, as far ahead as that limb is late. Tried first, it's a line of sums
+2. A brain: it learns how this player moves, so it knows a punch from its start and slows down before the hand stops. Kept if it's nearer than 1
+
+- On a screen the ghost is what's pressed: the body leans into a run, or out of it, as the stick moves and not once it's going
+- What it gets wrong is a sudden stop, the hand going past it. How far past counts as much as how late
+- What's exact stays exact: the view and the ghost hands never wait for a guess
+
+| | |
+|---|---|
+| Senses, 6 | its tilt off the wanted pose and its spin, each forward and sideways. Its weight: left or right foot, heel or toe |
+| Does, one of 5 | nothing, or hips forward, back, left, right |
+| Size | 11 neurons, none between to begin with |
+| Thinks | every frame |
+| Rewarded | a little each moment it's up, less the further it's off, a lot less for a fall |
+| Takes the place of | the part of `balance_system` that presses the feet against a push |
+| Goes wrong | fallen, the brain is held and the body gets up as it does today |
+
+It can't think less often, because being late is what makes a body fall. How big a push a standing body still catches, of what it could with no lateness
+at all (today's rule on a simulated pendulum of its height, with a brain's three frames from sense to act):
+
+| Signals reach the muscles | Child | Grown up |
+|---|---|---|
+| at once | 86% | 90% |
+| 0.07 seconds late | 64% | 73% |
+| 0.13 seconds late | 47% | 59% |
+| 0.2 seconds late | falls by itself | 48% |
+
+That's a drunk with nothing animated, and what a brain is for: today's rule doesn't know its signals are late, a brain can get used to it.
+
+**The experiment.** That pendulum first, no body: a random push every 2 seconds for 10 minutes, by today's rule and by a brain that learnt, with signals at
+once, 0.07 and 0.13 seconds late.
+
+- No: at once it catches less than 80% of the push today's rule does, or late it does no better than today's rule. Then the rule is told how late it is
+  instead, which is simpler
+- Yes: the same on one real body, once arms and legs go by muscles. An npc's first, then the player's, walked by hand and in vr: it has to feel
+  quicker to steer than today. Each animation is filmed with the brain and without: unshoved they look the same, and a hand lands where it did
+
+### What a town of 100 costs, a frame on one worker
+
+| | Brain | One that learns | Today |
+|---|---|---|---|
+| getting home | 0.02 ms | 0.07 ms | `npc_move_system`, never timed: the experiment's first number |
+| upright | 0.06 ms | 0.21 ms | `balance_system` 0.01 ms standing, 0.15 ms if all stumble ([bones](../modules/bones.md)) |
+
+Brains of these shapes, timed on 2026-12-29. For 1,000 it's ten times that, 0.2 and 0.6 ms. Both take 19 KB an npc, 35 KB if they learn. Looking for what's in
+the way isn't in it or timed, and may cost more than the brain. Only bodies near a player are bodies, so upright is for some dozens.
+
+### What could still stop it
+
+Our brains pick one of a few things, so hips go a set step and not just as far as needed. And they don't learn yet what only two senses together
+tell (xor, 0 of 10): "a wall ahead, and home is left" is close to that. If getting home isn't learnt, that's the first place to look.
+
+### To decide
+
+1. **Which goes into the game first?** I'd do both experiments first, they're small. Then getting home, as upright has to wait for the muscles.
+2. **Does every npc learn as it lives?** I'd have all born knowing it, from the experiments, and let only a few learn on: those a player gets to know.
+   What they learnt is saved with them.
+3. **May an npc really fall over from late signals, drunk or huge?** I'd say yes for npcs. A player's body has the same brain, and would sway and stagger
+   by it, and fall only from a real shove, as it does today.
 
 ## What a child inherits
 
@@ -73,6 +186,8 @@ Introduce the `Smart` tag on participating NPCs. When a Smart NPC is instantiate
 Decode the individual's DNA into small neurons and clusters and apply its saved lifetime weight changes by gene ID. Gameplay supplies distinct values per input and keeps weights across decisions. [Neurals module](../../src/neurals/_.c)
 
 ## Learn from movement in play
+
+How it starts is in [two small brains](#two-small-brains-for-an-npc), this is the wider idea.
 
 At a fixed simulation interval, read the AI's movement request, target offset in the character's ground plane, and whether the way ahead is blocked. For the first experiment, let the outputs score idle, forward, back, left and right. Sample an action from those scores and map it to a bounded world-space stick direction. Write that to `characters3.MoveDirection` and its heading to `characters3.FaceDirection`. Clear both when the target disappears, movement is disabled or the character reaches `MoveToBuffer`.
 

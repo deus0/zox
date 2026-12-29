@@ -9,6 +9,7 @@
 #include "growth.c"
 #include "text.c"
 #include "hold.c"
+#include "paces.c"
 #include "frames.c"
 
 static byte neural_ready(ecs* world) {
@@ -42,6 +43,8 @@ static void zox_tsts_neurals(void) {
     zox_tst_add("brain_text", neural_ready, brain_text_check, 10);
     zox_tst_add("brain_held", neural_ready, brain_held_check, 10);
     zox_tst_set_manual("brain_held");
+    zox_tst_add("brain_paces", neural_ready, brain_paces_check, 10);
+    zox_tst_set_manual("brain_paces");
     zox_tst_add("neural_reflex", neural_ready, neural_reflex_check, 10);
     zox_tst_set_manual("neural_reflex");
     zox_tst_add("neural_late_reward", neural_ready, neural_late_reward_check, 10);

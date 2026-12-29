@@ -53,6 +53,9 @@ static void neural_nudged_check(ecs* world) {
             float* traces = zox_malloc((count + 1) * sizeof(float));
             memcpy(traces, zox_get(e, NeuronTraces)->value, count * sizeof(float));
             for (int k = 0; k < count && !zox_has(e, NeuronHold); k++, links++) {
+                if (zox_has(e, Cluster)) {
+                    own_ClusterWeights(zox_getm(e, ClusterWeights));
+                }
                 float* weight = zox_has(e, Cluster) ? &zox_getm(e, ClusterWeights)->value[k] : &zox_getm(e, NeuronLinks)->value[k].weight;
                 neural_nudge(world, &p, weight, traces[k] / 2, &worst, &zeros);     // half stays a frame: twice one frame's
             }

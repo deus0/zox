@@ -36,6 +36,10 @@ static void neural_workers_spawn(ecs* world) {
             neuron_hear(world, brain, all[i * 30], 0, 1);
         }
     }
+    // one goes by a pace, that thinks every frame: its rows have to be on the same workers too
+    const entity pace = zox_new();
+    zox_set(pace, PaceBeat, { .does = { pace_thinks, pace_thinks }, .frames = { 1, 1 } });
+    brain_go_by(world, neural_workers.brains[1], pace, 0);
     zox_run(world, zox_id(neuron_listeners_system));    // what they learn by is there from the first frame, by the program or by hand
 }
 

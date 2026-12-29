@@ -94,7 +94,31 @@ static void cluster_batch_check(ecs* world) {
     zox_tst_check(silent < 10000, "[%i] signals of nothing, the brains hardly ran", silent);
 }
 
-// tst: cluster_kinds, clusters made from a prefab share its wiring, their weights are their own, and outlive it and each other
+// its own weights only once a reward moves them
+static void cluster_kinds_learn(ecs* world, entity kind) {
+    const entity brain = spawn_brain(world, prefab_brain);
+    const entity sense = neural_sensor(world, brain);
+    const entity taught = spawn_cluster(world, kind, brain);
+    cluster_hear_outside(world, taught, &(cluster_source) { sense, 0 }, 1);
+    neuron_hear(world, brain, taught, 1, 0.1f);
+    zox_setv(brain, NeuronRate, 0.1f);
+    zox_setm(sense, NeuronSense, 0.1f);
+    for (int i = 0; i < 20; i++) {
+        neural_frame(world);
+    }
+    const float* kinds = zox_get(kind, ClusterWeights)->value;
+    zox_tst_check(zox_get(taught, ClusterWeights)->value == kinds, "not rewarded yet, it has its own weights");
+    zox_setm(brain, BrainReward, 1);
+    neural_frame(world);
+    neural_frame(world);
+    const float* learnt = zox_get(taught, ClusterWeights)->value;
+    zox_tst_check(learnt != kinds && learnt[1] != 3, "rewarded, its weight is [%f]", learnt[1]);
+    zox_tst_check(kinds[0] == 1 && kinds[1] == 3, "its kind learnt with it, [%f] and [%f]", kinds[0], kinds[1]);
+    zox_delete(brain);
+}
+
+// tst: cluster_kinds, clusters made from a prefab share its wiring and weights, and outlive it and each other
+//  - one whose weight is changed has its own from then on, and so has one whose brain learns once a reward moves it, the others keep theirs
 static void cluster_kinds_check(ecs* world) {
     const entity brain = spawn_brain(world, prefab_brain);
     const entity sense = neural_sensor(world, brain);
@@ -109,9 +133,12 @@ static void cluster_kinds_check(ecs* world) {
     const entity b = spawn_cluster(world, kind, brain);
     zox_tst_check(zox_get(a, ClusterHears)->value == zox_get(b, ClusterHears)->value &&
         zox_get(a, ClusterEnds)->value == zox_get(kind, ClusterEnds)->value, "two of a kind don't share their wiring");
-    zox_tst_check(zox_get(a, ClusterWeights)->value != zox_get(b, ClusterWeights)->value &&
-        zox_get(a, ClusterSignals)->value != zox_get(b, ClusterSignals)->value, "two of a kind share weights or signals");
-    zox_getm(a, ClusterWeights)->value[1] = 5;
+    zox_tst_check(zox_get(a, ClusterWeights)->value == zox_get(b, ClusterWeights)->value, "two of a kind don't share their weights");
+    zox_tst_check(zox_get(a, ClusterSignals)->value != zox_get(b, ClusterSignals)->value, "two of a kind share signals");
+    cluster_hear(world, a, 1, a, 0, 5);
+    zox_tst_check(zox_get(a, ClusterWeights)->value != zox_get(b, ClusterWeights)->value, "changed, it still shares its weights");
+    zox_tst_check(zox_get(b, ClusterWeights)->value == zox_get(kind, ClusterWeights)->value, "the other lost its kind's");
+    cluster_kinds_learn(world, kind);
     zox_delete(kind);
     zox_setm(sense, NeuronSense, 1);
     for (int i = 0; i < 3; i++) {

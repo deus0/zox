@@ -15,7 +15,12 @@ module of the module that owns it, with a two process test (network_pair) where 
 - Block activations (doors, gravity cubes) shared as edits are, once they're on a queue (refactors.md)
 - Leaving: a client told the host closed the room or was lost (a toast), back to the main menu; the host told who
   joined and left
-- Peers' bodies: their names over them, fading in and out, their poses streamed (crouch, swing, what they hold)
+- Peers' bodies: their names over them, fading in and out
+- Peers' poses by their ghosts (2026-12-29), not their bones: a player's head and hands are sent, or on a screen where they look and the action they
+  began, with what they hold and where they stand. Each machine's own copy of the body follows its ghost by its muscles, as the player's own does
+  (after current.md 0.3 item 13)
+	- between two packets, and when one is lost, the ghost carries on at its speed as it does for the muscles' lateness, further by the packet's age
+	- two machines' bodies won't fall the same way: where a body stands, that it fell and what a hit did are the host's, the limbs each machine's own
 - Chat: messages are reliable already (zox_packet_msg), a box to type in and a log to read them
 - The realm's time and weather from the host (ClockTime), so day and night match
 - Npcs from the host: spawned, moved and removed by it near any player, streamed to clients (who spawn none)

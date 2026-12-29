@@ -1,9 +1,9 @@
 // a cluster: an entity that holds many neurons, gone through in one batch
-//  - who hears what is shared by the clusters made alike, their weights and signals are their own
+//  - who hears what and the weights are shared by the clusters made alike, their signals are their own
 //  - a neuron in it hears by number: one of the cluster's own under how many it has, past them one from outside
 zoxc_neural_shared(ClusterEnds, int)        // where each neuron's links end, so also how many neurons
 zoxc_neural_shared(ClusterHears, uint)      // each link's, what it hears
-zoxc_arrayd(ClusterWeights, float)          // each link's
+zoxc_neural_shared(ClusterWeights, float)   // each link's, its own once it learns
 zoxc_arrayd(ClusterSignals, float)          // two sides by the frame as a small neuron's, each its neurons' then those from outside
 
 typedef struct {

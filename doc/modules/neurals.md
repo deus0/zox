@@ -22,8 +22,9 @@ does the same for about 1 ns a link, as its links lie side by side. It's the exc
 ([what each costs](../stats/neurals.md)).
 
 A cluster says and learns exactly what as many small neurons would. It packs only its neurons' links, weights and signals: who steers it,
-how fast it learns and whether it rests are components on it, as on a small one. Clusters made from one prefab share their wiring, their
-weights are their own.
+how fast it learns and whether it rests are components on it, as on a small one. Clusters made from one prefab share their wiring and their
+weights, `cluster_hear_outside` gives each what it hears. One that learns gets weights of its own with the first reward that moves them, and so
+does one whose link is changed.
 
 ## A frame
 
@@ -38,6 +39,22 @@ sort when a link comes or goes. What a neuron says:
 
 The brain picks one of its outputs, the louder the likelier. It draws `Rate` times a second and keeps to that luck between. `BrainCurious` of
 its picks are of anything at all.
+
+## Slower brains
+
+`neural_set_rate(world, e, 15)`: a brain with all it has thinks 15 times a second, or a cluster alone, never more often than its brain. 0 is
+every frame. For one far off, or for what needs no quick answer:
+
+- Between two thoughts nothing of it runs. What it said stays on both sides of its signals, so whoever hears it notices nothing
+- A signal goes one neuron further a thought, so it answers as much later: three thoughts from sensed to acted are 0.2 seconds at 15
+- What holds, fades or waits makes up for the frames between, so a trace lasts as many seconds as at every frame. Rewards between two thoughts
+  are added up to one, the usual counts rewards and not frames
+- A cluster slower than its brain still learns when its brain is rewarded, by what it did when it last thought
+
+Those that think in the same frames share a pace (`NeuronPace`), an entity with a beat (`PaceBeat`). There are as many paces of a rate as frames
+between two thoughts, and brains are spread over them, so none of the frames has them all. Neurons are in tables by their pace, so a system passes over
+all that wait at once, not one by one ([what it saves](../stats/neurals.md#thinking-less-often)). Changing the rate moves a brain and all it has
+to other tables, about 10 us for a small one, and it stops for three frames: for now and then, not for every frame.
 
 ## Learning
 
@@ -90,8 +107,8 @@ it was, however the brain learns.
 
 ## Looking into one
 
-`brain_hold(world, brain, 1)` holds a brain still: all it has gets the tag `NeuronHeld`, nothing of it runs and both sides of each signal stay as they
-were last. Let go, or for some frames with `brain_step`, it goes on as it would have. It can be edited meanwhile.
+`brain_hold(world, brain, 1)` holds a brain still, `BrainHeld`: its pace is one that never thinks, nothing of it runs and both sides of each signal
+stay as they were last. Let go, or for some frames with `brain_step`, it goes on as it would have. It can be edited meanwhile.
 
 [A brain in text](../engine/tools.md#brain): made, run, shown things, edited and printed by lines, or as a graph.
 

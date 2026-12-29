@@ -5,6 +5,7 @@ void cluster_credit_system(iter* it) {
     const byte last = neural_last();
     zox_sys_world();
     zox_sys_begin();
+    zox_sys_in_turn(frames);
     zox_sys_in(ClusterEnds);
     zox_sys_in(ClusterHears);
     zox_sys_in(ClusterWeights);
@@ -40,12 +41,14 @@ void cluster_credit_system(iter* it) {
             credits[listeners->value[j].index] += neuron_owed(world, &listeners->value[j]);
         }
         memset(owes, 0, side * sizeof(float));
+        const float left = neural_left(teacher.fade, frames);
+        const float added = neural_added(teacher.fade, frames);
         int link = 0;
         for (int j = 0; j < ends->length; j++) {
             const float credit = neuron_credit(credits[j], settings ? neuron_slope_steered(said[j], settings[j].threshold, settings[j].kind, by)
                 : neuron_slope_steered(said[j], 0, neural_activation_linear, by));
             for (; link < ends->value[j]; link++) {
-                traces->value[link] = neuron_trace(traces->value[link], teacher.fade, credit, said[hears->value[link]]);
+                traces->value[link] = neuron_trace(traces->value[link], left, added, credit, said[hears->value[link]]);
                 owes[hears->value[link]] += credit * weights->value[link];
             }
         }

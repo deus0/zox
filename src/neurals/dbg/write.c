@@ -104,6 +104,9 @@ static void brain_write_cluster(ecs* world, entity e, int number, byte side, byt
     if (zox_has(e, ClusterAttention)) {
         fprintf(stream, " attention %g", zox_getv(e, ClusterAttention));
     }
+    if (zox_has(e, ThinkRate)) {
+        fprintf(stream, " thinks %i", zox_getv(e, ThinkRate));
+    }
     float least = 0, most = 0, heaviest = 0, trace = 0;
     for (int i = 0; i < ends->length; i++) {
         const float said = neuron_signal_on(world, e, i, side);
@@ -162,6 +165,9 @@ void write_brain(ecs* world, entity brain, const BrainNumbers* numbers, byte sid
     const NeuronLinks* outputs = zox_get(brain, NeuronLinks);
     fprintf(stream, "brain rate %g fade %g curious %g pace %g", zox_has(brain, NeuronRate) ? zox_getv(brain, NeuronRate) : 0,
         zox_getv(brain, TraceFade), zox_getv(brain, BrainCurious), zox_getv(brain, Rate));
+    if (zox_has(brain, ThinkRate)) {
+        fprintf(stream, " thinks %i", zox_getv(brain, ThinkRate));
+    }
     if (zox_has(brain, BrainAttention)) {
         fprintf(stream, " attention %i", zox_getv(brain, BrainAttention));
     }

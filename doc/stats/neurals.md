@@ -72,6 +72,28 @@ Large: 2,096 neurons, 66,048 links, us a brain. Loose: the same with no clusters
 - A link into a small neuron costs 20 to 40 ns, into a cluster about 1. So small neurons up to some dozens, a cluster for more
 - One large brain is spread over the workers by its clusters and neurons. Before it was one worker's
 
+## Thinking less often
+
+At 15 times a second instead of every frame ([slower brains](../modules/neurals.md#slower-brains)), 16 workers, us a frame of a sixtieth of a second:
+the average of 101 frames, the slowest of them after it. 2026-12-29, the middle of three runs.
+
+| Brains | | Every frame | At 15 a second |
+|---|---|---|---|
+| 1,000 small | think | 248, 589 | 140, 201 |
+| | learn too | 839, 1644 | 339, 459 |
+| 1,000 mixed | think | 215, 310 | 131, 315 |
+| | learn too | 599, 1735 | 256, 518 |
+| 10,000 small | think | 1975, 2822 | 913, 1821 |
+| | learn too | 9228, 11098 | 3618, 4765 |
+| 10,000 mixed | think | 1883, 2785 | 744, 1801 |
+| | learn too | 5771, 7349 | 1979, 2500 |
+
+- A quarter of the thoughts takes a third to a half of the time and not a quarter: after each thought the signals are gone through once more, to put them
+  on their other side
+- Brains that think every frame take 2% less to 3% more than in the build before paces at 10,000, 1 to 11% more at 1,000. Runs differ by as much
+- A brain takes up to 30% more memory with a rate: as many tables as paces, each with room to spare
+- A change of rate moves a brain of 22 neurons twice, 5 us each. It waits three frames
+
 ## Memory a brain
 
 10,000 of them, or 16 large, once a load's empty tables are gone ([speed](../flecs/speed.md#empty-tables)):
@@ -82,6 +104,8 @@ Large: 2,096 neurons, 66,048 links, us a brain. Loose: the same with no clusters
 | learns too | 21.5 KB | 11.2 KB | 1.0 MB |
 | before | 2.3 KB | - | 0.5 MB, 1.1 MB learning |
 
+- Clusters of one kind share their wiring and weights till they learn. 16 large brains alike take 149 KB each, not 0.6 MB: 258 KB of what that saves
+  is the weights. Mixed ones, 32 links in their cluster, take 5.9 KB for 6.3 KB. In time it shows nothing sure
 - A small neuron takes about 200 bytes before its links, and 16 a link: 90 are the entity with its three components, 70 its place among its
   brain's children and its part of the brain, the rest its table
 - Traces, what's owed and who listens are only on the neurons of a brain that learns, as much again

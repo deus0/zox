@@ -241,8 +241,8 @@ broad for every run: it goes through many cases to find where something breaks. 
 | Manual test | Goes through | Checks | Run |
 |---|---|---|---|
 | `file_whole` | a realm's info saved again as nothing more can be written | it says so and loads as it was last saved, nothing is left beside it | `bash bsh/tst.sh file_whole` |
-| `neural_frames` | small, mixed and large brains, up to 10,000, thinking and learning on the program's workers | nothing but that they think, logs time a brain and a link, memory, allocations ([stats](../stats/neurals.md)) | `bash bsh/tst.sh neural_frames --release` |
-| `neural_edit_costs` | links and neurons put in and taken out of a running brain, one at a time | that as many are left as before, logs what each costs | `bash bsh/tst.sh neural_edit_costs --release` |
+| `neural_frames` | small, mixed and large brains, up to 10,000, some slow or of one kind, thinking and learning on the program's workers | nothing but that they think, logs time a brain and a link, average and slowest frame, memory, allocations ([stats](../stats/neurals.md)) | `bash bsh/tst.sh neural_frames --release` |
+| `neural_edit_costs` | links and neurons put in and taken out of a running brain and its rate changed, one at a time | that as many are left as before, logs what each costs | `bash bsh/tst.sh neural_edit_costs --release` |
 | `neural_learns_xor` | brains of small neurons and with a cluster, 10 seeds, two senses that only count together | that they learn it, which they don't yet ([todo](../todo/refactors.md#neurals)) | `bash bsh/tst.sh neural_learns_xor` |
 | `tile_looks` | a chunk with a hole and another chunk's gap at its edge, then a tile taken from that chunk | each corner has the look its block's rules say, and the edit changes the one beside it | `bash bsh/tst.sh tile_looks` |
 | `texture_parts` | a graph of a box, a turned limb and a part not shown, on textures of 16 and 32 | each is where it's written at both sizes | `bash bsh/tst.sh texture_parts` |
@@ -253,13 +253,14 @@ broad for every run: it goes through many cases to find where something breaks. 
 | `neuron_maths` | one neuron worked out by hand | what it says for each setting | `bash bsh/tst.sh neuron_maths` |
 | `cluster_batch` | random clusters and as many small neurons | that both say the same | `bash bsh/tst.sh cluster_batch` |
 | `cluster_edits` | links put in and cut in a cluster as it runs, the same done to small neurons | signals, traces and what's owed are the same | `bash bsh/tst.sh cluster_edits` |
-| `cluster_kinds` | clusters of one prefab | that they share its wiring, own their weights and outlive it | `bash bsh/tst.sh cluster_kinds` |
+| `cluster_kinds` | clusters of one prefab | that they share its wiring and weights, own them once changed, and outlive it | `bash bsh/tst.sh cluster_kinds` |
 | `neuron_steered` | a neuron, and a cluster of one, steered each way there is | what they say by hand, and as before once what steered them is gone | `bash bsh/tst.sh neuron_steered` |
 | `cluster_attention` | four clusters, a brain that can attend to one | the loudest runs most, the rest hold what they said and get their turn, one that's asked for runs within some frames | `bash bsh/tst.sh cluster_attention` |
 | `brain_grows` | brains not wired to what they'd need to hear, 6 seeds, with room to grow and with none | with room most learn it, with none none do, and never more neurons than the room | `bash bsh/tst.sh brain_grows` |
 | `brain_prunes` | a brain with weak links of every kind | only those that do nothing go, a grown neuron none hears too | `bash bsh/tst.sh brain_prunes` |
 | `brain_window` | a running brain opened from the inspector, then edited in the window by clicks, fields and the menu | a card a neuron, a wire a source, live signals and thickness by weight; paused it stands still and steps; its text at the end is as if edited by hand | `bash bsh/tst.sh brain_window --module editor` |
 | `brain_held` | two brains alike, one held a while and let go for some frames | it goes on to the digit as the other, one born meanwhile is silent | `bash bsh/tst.sh brain_held` |
+| `brain_paces` | brains that think 15 times a second, and a cluster slower than its brain, beside ones that think every frame | the same thoughts to the digit, a hundred spread over the frames, holds, traces and what a reward teaches near the same | `bash bsh/tst.sh brain_paces` |
 | `brain_genome` | two brains of one genome | its weights are the genome's, one learns and the other and the genome stay | `bash bsh/tst.sh brain_genome` |
 | `neural_nudged` | random brains that learn, some steered | a link's trace is what nudging its weight does to its action's chance | `bash bsh/tst.sh neural_nudged` |
 | `neural_reflex` | brains of zero to some neurons between a sense and the outputs | frames from sensed to acted | `bash bsh/tst.sh neural_reflex` |

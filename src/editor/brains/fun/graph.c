@@ -80,7 +80,7 @@ static uint brain_shape_add(uint shape, uint64_t value) {
 // a number that's another once its neurons, their links or what they are change, but not how much of anything
 static uint brain_shape(ecs* world, entity brain) {
     const ordered_children all = zox_get_ordered_children(world, brain);
-    uint shape = brain_shape_add(2166136261u, zox_has(brain, NeuronHeld));
+    uint shape = brain_shape_add(2166136261u, zox_has(brain, BrainHeld));
     for (int i = -1; i < all.length; i++) {
         const entity e = i < 0 ? brain : all.value[i];
         const NeuronLinks* links = zox_get(e, NeuronLinks);

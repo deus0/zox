@@ -220,13 +220,14 @@ A neuron goes by a number, one of a cluster's as `10.3`. `4-9` and `10.0-7` are 
 |---|---|
 | `neuron 5-12 tanh bias 0.1 hold 0.9 threshold 0.05 rate 0` | small neurons, or new settings for those there are, any of them left out (also `linear`, `relu`). `neuron 10.3 tanh` is one of a cluster's |
 | `neuron 1-4 sense 0` | senses, and what they sense |
-| `cluster 10 16` | a cluster of 16, `rate` after it for its own, `attention 0.5` for how much it calls to run |
+| `cluster 10 16` | a cluster of 16, `rate` after it for its own, `attention 0.5` for how much it calls to run, `thinks 10` for how often |
 | `hear 5-12 1-4 ~0.5` | each of the first hears each of the second, by a weight or a random one up to `~` that. Again for a new weight |
 | `cut 5 1`, `remove 5` | a link gone, a neuron gone and all links to it |
 | `steer 10 5 activity -0.5` | what 5 says turns 10 by that much: its `sense`, `excite`, `threshold`, `hold`, `rate`, `activity`, or a cluster's `attention`. 0 for no more |
 | `act 13-15` | outputs the brain picks from, action 0 the first. A single one is a yes or no |
 | `brain rate 0.02 fade 0.8 curious 0.05 pace 4 seed 3` | how fast it learns, how much of a trace a frame leaves, how often it tries anything, draws a second |
 | `brain attention 2` | how many clusters that have an attention run at once |
+| `brain thinks 15` | how many times a second, 0 every frame |
 | `say 5 1`, `reward 1` | a signal or a reward by hand |
 | `run 10` | so many frames, 60 a second |
 | `pause`, `step 1`, `go` | it stands still and can be edited, goes on for so many frames, or for good. What it does after is what it would have done |

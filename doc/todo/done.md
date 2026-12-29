@@ -7,6 +7,8 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-29 [vodes] a gamepad was stuck in a bed, a chest and a sign, nothing selected: they changed the player's state and never said so, so its
   navigator stayed off as in play. One function does both now (`player_state_to`), and B or Escape gets out of bed as "Wake" does (tst window_back,
   bed_pad)
+- 2026-12-29 [neurals] brains and clusters may think less often (`neural_set_rate`): 10,000 small ones at 15 a second take 0.9 ms a frame and not 2. Clusters of
+  a kind share their weights till one learns (tst brain_paces, cluster_kinds, numbers in doc/stats/neurals.md)
 - 2026-12-29 [neurals] a running brain opens in the node graph window: who says what and who hears it, live, edited as it runs, held still and stepped
   (tst brain_window, view_brain)
 - 2026-12-29 [items] an item is worth what it does and how rare what it's made of is, in the realm's basest coins (`item_worth`, tst item_worth)

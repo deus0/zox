@@ -1,3 +1,15 @@
+// what one made from a prefab hears, each in the place of its kind's
+void cluster_hear_outside(ecs* world, entity e, const cluster_source* outside, int count) {
+    ClusterOutside all = { 0 };
+    initialize_ClusterOutside(&all, count);
+    memcpy(all.value, outside, count * sizeof(cluster_source));
+    zox_set_ptr(e, ClusterOutside, all);
+    dispose_ClusterOutside(&all);
+    for (int i = 0; i < count; i++) {
+        neuron_find_listeners(world, outside[i].source);
+    }
+}
+
 // a cluster's neurons and links as a whole, [hears] as in com/clusters.c. Its weights are copied, its signals start silent
 void cluster_wire(ecs* world, entity e, const int* ends, int neurons, const uint* hears, const float* weights,
     const cluster_source* outside, int outside_count)

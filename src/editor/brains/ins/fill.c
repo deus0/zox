@@ -85,7 +85,7 @@ static void brain_fill_wires(NodegraphFill* fill) {
 static void brain_fill_panel(NodegraphFill* fill, entity window, int top) {
     ecs* world = fill->world;
     const entity brain = fill->root;
-    const byte held = zox_has(brain, NeuronHeld);
+    const byte held = zox_has(brain, BrainHeld);
     brain_rows rows = brain_rows_begin(world, fill->list, held ? "Brain, paused" : "Brain", brain, (int2) { fill->layout.left, top });
     brain_row_buttons(&rows, (const char* const[]) { held ? "Go" : "Pause", "Step" }, (const byte[]) { held ? brain_asks_go : brain_asks_pause,
         brain_asks_step }, 2);

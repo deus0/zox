@@ -43,8 +43,8 @@ Characters, bodies, physics, combat: features to do, by module. The near queue i
   a tumble or hop fights stay_upright_system
 - Npcs remember where they were and walk back home: a despawned npc returns at its home now (NpcHome, its seed),
   it should come back where it was and path home. Needs pathfinding (doc/plans/pathfinding.md):
-	- pathing octrees: walkable space from the voxel octrees, coarse nodes for long paths
-	- A* over them, npcs follow the path; wandering and returning home use it
+	- a NaviOctree a chunk, one for every npc: a heat map of how good it is to walk there, coarse nodes for long paths
+	- A* over it, npcs follow the path; wandering and returning home use it
 - Adding or removing a body part: its item slots go with it, the body ui refreshes, the pose stays (the camera and
   head where they were)
 - Detachable body parts: a "detachable" line in the tooltip, a slightly different frame colour

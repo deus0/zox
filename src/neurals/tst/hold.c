@@ -52,7 +52,7 @@ static void brain_held_check(ecs* world) {
             for (int i = 0; i < 6; i++) {
                 neural_frame(world);
             }
-            zox_tst_check(zox_has(brain, NeuronHeld) && !zox_has(brain, BrainSteps), "let go for [3] frames it isn't held after");
+            zox_tst_check(zox_has(brain, BrainHeld) && !zox_has(brain, BrainSteps), "let go for [3] frames it isn't held after");
             zox_setm(brain, BrainReward, 0);
             brain_hold(world, brain, 0);
         } else {

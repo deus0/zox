@@ -5,6 +5,7 @@ void cluster_think_system(iter* it) {
     const byte last = neural_last();
     zox_sys_world();
     zox_sys_begin();
+    zox_sys_in_turn(frames);
     zox_sys_in(ClusterEnds);
     zox_sys_in(ClusterHears);
     zox_sys_in(ClusterWeights);
@@ -31,7 +32,7 @@ void cluster_think_system(iter* it) {
             for (; link < ends->value[j]; link++) {
                 sum += heard[hears->value[link]] * weights->value[link];
             }
-            said[j] = settings || by ? neuron_say_steered(settings ? settings[j] : (neuron_settings) { 0 }, sum, heard[j], by)
+            said[j] = settings || by ? neuron_say_steered(settings ? settings[j] : (neuron_settings) { 0 }, sum, heard[j], by, frames)
                 : neural_bounded_activation(sum);
         }
     }

@@ -5,6 +5,7 @@ void neuron_think_system(iter* it) {
     const byte last = neural_last();
     zox_sys_world();
     zox_sys_begin();
+    zox_sys_in_turn(frames);
     zox_sys_in(NeuronLinks);
     zox_sys_in(NeuronSense);
     zox_sys_in(NeuronBias);
@@ -26,7 +27,7 @@ void neuron_think_system(iter* it) {
         for (int j = 0; j < links->length; j++) {
             sum += neuron_signal(world, links->value[j].source, links->value[j].index) * links->value[j].weight;
         }
-        signal->value[now] = neuron_say_steered(settings, sum, signal->value[last], NeuronSteered_ ? &NeuronSteered_[i] : NULL);
+        signal->value[now] = neuron_say_steered(settings, sum, signal->value[last], NeuronSteered_ ? &NeuronSteered_[i] : NULL, frames);
     }
     zox_sys_on_end();
 } zoxd_system(neuron_think_system);

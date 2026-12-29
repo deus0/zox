@@ -1,6 +1,6 @@
-# Pathfinding: Pathing Octrees and A*
+# Pathfinding: a NaviOctree and A*
 
-A technical plan, for review before code. Npcs walk where they want to go (home, a target, a town) round terrain,
+The NaviOctree, its view and critters going by it are agreed (2026-12-29), the search and the rest are for review before code. Npcs walk where they want to go (home, a target, a town) round terrain,
 instead of straight at it.
 
 ## Why
@@ -12,48 +12,60 @@ instead of straight at it.
 
 ## The plan
 
-1. **Pathing octrees:** each chunk keeps where an npc can stand, built from its voxels.
-2. **A\*** over them, from an npc to its goal, giving a few waypoints.
+1. **A NaviOctree:** each chunk keeps how good it is to walk anywhere in it, made from its voxels.
+2. **A\*** over it, from an npc to its goal, giving a few waypoints.
 3. **Npcs follow** the waypoints with the existing steering. Wander, attack, follow and home just set a goal.
 
-## Pathing octrees
+## The NaviOctree
 
-A chunk's walkable space, an octree like its voxels (`PathNode`), rebuilt when its voxels change.
+One octree a chunk for every npc (`NaviOctree`), made from the world as it generates, beside its voxels as its `LightOctree` and
+`GravityOctree` are. It's a heat map: a byte a node, how good it is to walk there. It takes the place of the two octrees this plan had, one for
+where an npc can stand and one for what pulls and pushes (2026-12-29).
 
-- **Walkable:** air with a solid voxel under it, and enough air above for a character (2 voxels, a setting).
-- **Values:** 0 blocked, 1 walkable, 2 a step up (a 1 voxel ledge, jumpable), 3 water later.
-- **Coarse nodes:**
-  - an open node whose children are all walkable closes into one walkable node, like voxel octrees do
-  - a flat field is a few big nodes, not 4096 cells
-  - A* works on nodes, so a long path over open ground is a few steps
-- **Between chunks:** an edge cell's neighbour is in the next chunk. The nearby getter (`getv_nearby_*`, 27 chunks) already reads across.
-- **Built:** on a worker after a chunk's voxels generate or change, from the voxel octree. Its lock is held while reading (doc/engine/thread_safety.md).
-- **Lods:** only full detail chunks near the player need it, the same ones npcs spawn in (`NpcSpawnZone`).
+| Heat | Where |
+|---|---|
+| 0 | nobody can stand: solid, no floor, no room over it |
+| cold | water, a ledge over a drop, beside a fire |
+| mild | open ground |
+| warm | nearer a town, by its distance |
+| hot | roads, doorways |
 
-## Fields: a shared octree pulling and pushing
+- **Stand:** air with a solid voxel under it, and enough air above for a character (2 voxels, a setting)
+- **Coarse nodes:** children of one heat close into one node, as voxels do. A flat field is a few big nodes, not 4096 cells, so a long way over it
+  is a few steps
+- **A town's warmth** goes by the distance to it, so a chunk works out its own heat and never waits for its neighbours
+- **Between chunks:** an edge cell's neighbour is in the next chunk. The nearby getter (`getv_nearby_*`, 27 chunks) already reads across
+- **Built:** on a worker when a chunk's voxels generate or change, from the voxel octree. Its lock is held while reading
+  (doc/engine/thread_safety.md)
+- **Lods:** only full detail chunks near the player need it, the same ones npcs spawn in (`NpcSpawnZone`)
+- **What moves isn't in it:** a monster or a player is sensed by the npc itself, so the heat only changes when the world does
+- **Seen:** the ground painted by its heat, by a gizmo, made with it, and over it live where each npc heads and the way it has left to go. A tool films
+  it
 
-Alongside walkability, one shared field octree for everyone (`FieldNode`), coarse (a node a few metres):
+One heat for everyone can't say where one npc's own home is. That's what the search is for: A* over the same octree, a hot node costing less, so
+the way home goes along the roads.
 
-- **Focal points pull:** towns, homes, water, a quest giver, light at night. Each adds a pull falling off with distance.
-- **Dangers push:** monsters, cliffs, a fire, the player for cowards.
-- **A node holds a direction and a strength**, the sum of the pulls and pushes over it. Many npcs read one field,
-  cheaper than each searching.
-- **Wandering** follows the field (towards the town at dusk, away from danger) instead of jitter, A* only when a goal
-  is set (home, a target).
-- **Updated** where something changes (a focal point placed or moved), not every frame.
+## Who uses it how
+
+| Npc | Reads |
+|---|---|
+| Critters | the heat beside them: they wander to where it's as warm or warmer, never into a 0. No search, no brain, today's behaviours |
+| Lower monsters | the same the other way: they keep to the mild and the cold, so a town isn't where they gather |
+| Villagers | the same, and a search when they have somewhere to be |
+| More complex npcs, later | the search's next point is a sense of their brain ([neurals](neurals.md#two-small-brains-for-an-npc)), and a memory of their own |
 
 ## Npc memory: smarter npcs know more
 
 - A smarter npc keeps its own small memory octree (`MemoryNode`): places it's seen, where it found food or danger,
   its own focal points (its house, its workplace).
-- It reads its memory over the shared field: a guard knows the town's gates, a thief knows the back ways.
-- Simple npcs (slimes, chickens) have none, they only read the shared field.
+- It reads its memory over the shared heat: a guard knows the town's gates, a thief knows the back ways.
+- Simple npcs (slimes, chickens) have none, they only read the shared heat.
 - Memory fades (strength decays), so it stays small.
 
 ## A*
 
-- **Nodes:** pathing octree nodes (a node's centre, its size). Neighbours: nodes touching its sides, across chunks too.
-- **Cost:** distance, and more for a step up. Water costs more later.
+- **Nodes:** NaviOctree nodes (a node's centre, its size). Neighbours: nodes touching its sides, across chunks too.
+- **Cost:** distance, less over hot nodes and more over cold ones, and more for a step up.
 - **Heuristic:** straight line distance to the goal.
 - **Limits:** at most N nodes expanded a search (a setting, say 512). No path within that is a fail: it walks straight, as now.
 - **Out:** the waypoints, node centres on the ground, smoothed (skip a waypoint when the next is in straight walkable reach).
@@ -73,7 +85,8 @@ Alongside walkability, one shared field octree for everyone (`FieldNode`), coars
 
 ## Steps, each tested
 
-1. Pathing octrees for chunks. `tst path_octree`: a flat chunk is a few big walkable nodes, a wall blocks, a ledge is a step.
+1. NaviOctrees for chunks, and the gizmo that shows them. `tst navi_octree`: a flat chunk is a few big nodes, a wall is 0, a road is hotter than the
+   grass by it. Critters wander by the heat from here on.
 2. A* on one chunk, then across chunks. `tst path_search` (pure, made up octrees):
    - round a wall
    - up a step
@@ -85,14 +98,13 @@ Alongside walkability, one shared field octree for everyone (`FieldNode`), coars
 
 ## Cost
 
-- Memory: a byte a pathing node, sparse, only for chunks near the player.
+- Memory: a byte a node, sparse, only for chunks near the player.
 - Cpu: building on voxel changes (on workers), and searches with a node limit and a per frame budget.
 - Main thread: none. Requests and answers are components, read and written on workers.
 
 ## Open questions
 
-- Characters of different heights (slimes 1 voxel, bigger beasts 3): one pathing octree for the tallest, or one per height?
+- Characters of different heights (slimes 1 voxel, bigger beasts 3): one NaviOctree for the tallest, or one per height?
 - Flying and swimming npcs: their own walkable rules, later.
 - Should towns keep their own coarse road graph for long trips between them, over A*?
-- Field resolution: one node size everywhere, or finer near towns?
 - Memory size limits per npc, and saving it with the npc.

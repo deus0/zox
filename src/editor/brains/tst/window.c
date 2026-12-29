@@ -179,7 +179,7 @@ static byte brain_window_ready(ecs* world) {
             break;
         case 11:
             zox_tst_waiting = "it paused";
-            if (!zox_has(brain, NeuronHeld) || !brain_window_button(world, list, brain_asks_go)) {
+            if (!zox_has(brain, BrainHeld) || !brain_window_button(world, list, brain_asks_go)) {
                 return 0;
             }
             zox_setm(n[1], NeuronSense, 0.2f);
@@ -195,7 +195,7 @@ static byte brain_window_ready(ecs* world) {
             break;
         case 13:
             zox_tst_waiting = "a step";
-            if (neuron_signal(world, n[1], 0) != 0.2f || !zox_has(brain, NeuronHeld)) {
+            if (neuron_signal(world, n[1], 0) != 0.2f || !zox_has(brain, BrainHeld)) {
                 return 0;
             }
             zox_tst_check(neuron_signal(world, n[3], 0) > tanhf(1.8f), "a frame on, the next has heard it already");

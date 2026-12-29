@@ -22,12 +22,27 @@ static void brain_asked_check(ecs* world) {
     brain_open(world, brain);
     brain_ask(world, brain, "neuron 1-3 sense 1");
     brain_ask(world, brain, "act 1-3");
-    brain_ask(world, brain, "brain rate 0.1 room 9");
+    brain_ask(world, brain, "brain rate 0.1 room 9 thinks 15");
+    brain_ask(world, brain, "cluster 4 2 thinks 5");
     brain_ask(world, brain, "steer 3 1 sense 0.5");
     zox_run(world, zox_id(brain_lines_system));
     const BrainNumbers* numbers = zox_get(brain, BrainNumbers);
-    zox_tst_check(numbers->length == 4 && zox_get(brain, NeuronLinks)->length == 3 && zox_has(numbers->value[3], NeuronSteers),
+    zox_tst_check(numbers->length == 5 && zox_get(brain, NeuronLinks)->length == 3 && zox_has(numbers->value[3], NeuronSteers),
         "of lines asked for it has [%i] numbers and [%i] outputs", numbers->length, zox_get(brain, NeuronLinks)->length);
+    FILE* file = tmpfile();
+    zox_tst_check(file, "no file to write it in");
+    if (file) {
+        char line[256];
+        int rates = 0;
+        write_brain(world, brain, numbers, neural_last(), 1, file);
+        rewind(file);
+        while (fgets(line, sizeof(line), file)) {
+            rates += strstr(line, "brain") == line && strstr(line, " thinks 15 ");
+            rates += strstr(line, "cluster") == line && strstr(line, " thinks 5 ");
+        }
+        zox_tst_check(rates == 2, "[%i] of [2] rates are written", rates);
+        fclose(file);
+    }
     zox_delete(brain);
 }
 

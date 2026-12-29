@@ -69,10 +69,15 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - done when: every clothes item on the thinnest, roundest and tallest body has no skin through it, no gap and no stretched
         pattern, taken off and worn by another it fits them, and a town's bodies cost no more to make than now
       - a worker of its own once the rounder bellies of 10 are in, which change the bodies it fits. Shops go on beside it
-1. [ ] [neurals] brains for big worlds (2026-12-29): clusters and whole brains that think less often, and weights shared by all brains of a kind
-      till one learns, measured with 1,000 and 10,000 brains
-2. [ ] [neurals] brains moving npcs: a proposal first (doc/plans/neurals.md), its design agreed before any of it is built
+2. [ ] [neurals] brains moving npcs: the proposal is written ([neurals.md](../plans/neurals.md#two-small-brains-for-an-npc)), its experiments come after the heat map
       - its first two jobs (named 2026-12-29): steering round a town, i.e. getting home, and keeping a body upright. A small brain each
+      - before getting home: a NaviOctree a chunk (2026-12-29, [pathfinding.md](../plans/pathfinding.md)), one heat map for every npc made with the world.
+        Critters and lower monsters keep the basic ai and go by its heat, more complex npcs come later. Agreed 2026-12-29: the octree, its heat painted on the
+        ground with where npcs head drawn live, films of it, critters going by it. Then the search and its ways drawn the same
+      - then the two brains' experiments (2026-12-29), and one that passes goes into the npcs. Keeping upright is the body's: the player's character gets
+        it too, after an npc has it. It works with the animations: a shift of the hips added to the pose they want, nothing else of it touched
+      - tools for npc ai grow beside it (2026-12-29): over an npc in the world what it does now, where to and why, what it senses, and its brain opened
+        in the node graph window from there. One view that grows with each piece, not a tool each
 4. [ ] [saves] src/saves/settings has folders and no module of its own: made one or folded into saves
 5. [ ] [tests] zoxel's speed runs and picture tools, 10 and 13 of them, moved out of the game: the runs to the modules they measure, run with
       zoxel, the tools to dbg/ folders behind a launch argument. Then the rules its removed tests asked and no engine test does, each
@@ -130,6 +135,9 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
         over and over, beside the balance there is, which stays till the brain is better
       - hands, arms and legs touch the terrain's voxels, alive and dead: a dead one knows a flat floor under its body only, a living one what its
         hand reaches for only, so they go into steps and walls and lie on air over an edge. The contact pushes the limb as its muscles do
+      - the body aims at where the ghost will be, not where it is (2026-12-29), so it feels quicker than now: its hand and head carried on at their
+        speed as far ahead as the limb is late, measured on a punch and a reach by how late and how far past. After the legs, before any brain
+        ([neurals.md](../plans/neurals.md#keeping-a-body-upright))
       - a death is good for a first pass (2026-12-29). Later, what the muscles haven't mended by then: knees and hips that fold as it goes down,
         fingers and feet that come to rest, no limb in the floor as it lands (`view_motion death`)
 14. [ ] [textures] textures from graph files, for zixel first (2026-12-29): a texture's graph written by hand in a file as a block's is, by the

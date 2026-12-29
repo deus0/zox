@@ -17,9 +17,9 @@ static inline neuron_settings neuron_steered_settings(neuron_settings settings, 
     return settings;
 }
 
-static inline float neuron_say_steered(neuron_settings settings, double sum, float before, const NeuronSteered* by) {
-    return !by ? neuron_say(settings, sum, before)
-        : neuron_steered_activity(by) * neuron_say(neuron_steered_settings(settings, by), sum * neuron_steered_sense(by), before);
+static inline float neuron_say_steered(neuron_settings settings, double sum, float before, const NeuronSteered* by, int frames) {
+    return !by ? neuron_say(settings, sum, before, frames)
+        : neuron_steered_activity(by) * neuron_say(neuron_steered_settings(settings, by), sum * neuron_steered_sense(by), before, frames);
 }
 
 static inline float neuron_slope_steered(float said, float threshold, neural_activation_kind kind, const NeuronSteered* by) {

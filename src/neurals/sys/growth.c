@@ -10,6 +10,7 @@ void brain_progress_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
     zox_sys_begin();
+    zox_sys_in_turn(frames);
     zox_sys_in(GrowthWait);
     zox_sys_in(ClockDelta);
     zox_sys_in(BrainUsual);
@@ -17,7 +18,7 @@ void brain_progress_system(iter* it) {
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_o(BrainProgress, progress);
-        progress->left -= ClockDelta_[i].value;
+        progress->left -= ClockDelta_[i].value * frames;
         if (progress->left > 0) {
             continue;
         }

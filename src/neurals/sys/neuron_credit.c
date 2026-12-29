@@ -5,6 +5,7 @@ void neuron_credit_system(iter* it) {
     const byte last = neural_last();
     zox_sys_world();
     zox_sys_begin();
+    zox_sys_in_turn(frames);
     zox_sys_in(NeuronSignal);
     zox_sys_in(NeuronLinks);
     zox_sys_in(NeuronListeners);
@@ -26,6 +27,8 @@ void neuron_credit_system(iter* it) {
         if (traces->length != links->length || owed->length != links->length * 2) {
             continue;       // its links are new, sys/listeners.c gives it as many
         }
+        const float left = neural_left(teacher.fade, frames);
+        const float added = neural_added(teacher.fade, frames);
         float sum = 0;
         for (int j = 0; j < listeners->length; j++) {
             sum += neuron_owed(world, &listeners->value[j]);
@@ -36,7 +39,7 @@ void neuron_credit_system(iter* it) {
         for (int j = 0; j < links->length; j++) {
             const neuron_link link = links->value[j];
             const float heard = credit == 0 ? 0 : neuron_signal(world, link.source, link.index);
-            traces->value[j] = neuron_trace(traces->value[j], teacher.fade, credit, heard);
+            traces->value[j] = neuron_trace(traces->value[j], left, added, credit, heard);
             owed->value[now * links->length + j] = credit * link.weight;
         }
     }

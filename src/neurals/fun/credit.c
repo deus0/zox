@@ -11,8 +11,9 @@ static inline float neuron_credit(float owed, float slope) {
     return clampf(owed * slope, -neural_credit_limit, neural_credit_limit);
 }
 
-static inline float neuron_trace(float trace, float fade, float credit, float heard) {
-    return clampf(trace * fade + credit * heard, -neural_activation_limit, neural_activation_limit);
+// [left] of it and [added] to it since it last did (neural_left, neural_added)
+static inline float neuron_trace(float trace, float left, float added, float credit, float heard) {
+    return clampf(trace * left + added * credit * heard, -neural_activation_limit, neural_activation_limit);
 }
 
 // what a listener owed it last frame

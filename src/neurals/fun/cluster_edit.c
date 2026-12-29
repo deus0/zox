@@ -84,7 +84,9 @@ void cluster_hear(ecs* world, entity e, int neuron, entity source, int index, fl
     const uint heard = source == e ? index : ends->length + at;
     for (int i = neuron ? ends->value[neuron - 1] : 0; i < ends->value[neuron]; i++) {
         if (hears->value[i] == heard) {
-            zox_getm(e, ClusterWeights)->value[i] = weight;
+            ClusterWeights* weights = zox_getm(e, ClusterWeights);
+            own_ClusterWeights(weights);
+            weights->value[i] = weight;
             return;
         }
     }

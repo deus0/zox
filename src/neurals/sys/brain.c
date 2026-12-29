@@ -1,10 +1,11 @@
 #define brain_usual_step 0.05f     // how quickly it gets used to a reward
 
-// what the game gave since last frame, for its neurons to learn by the next
+// what the game gave since it last thought, all of it as one reward, for its neurons to learn by the next time
 void brain_reward_system(iter* it) {
     zox_sys_on_begin();
     const byte now = neural_now();
     zox_sys_begin();
+    zox_sys_in_turn(frames);
     zox_sys_out(BrainReward);
     zox_sys_out(BrainUsual);
     zox_sys_out(BrainRewarded);
@@ -26,6 +27,7 @@ void brain_act_system(iter* it) {
     const byte now = neural_now();
     zox_sys_world();
     zox_sys_begin();
+    zox_sys_in_turn(frames);
     zox_sys_in(NeuronLinks);
     zox_sys_in(Rate);
     zox_sys_in(ClockDelta);
@@ -50,7 +52,7 @@ void brain_act_system(iter* it) {
             chances->value[chances->length - count + j] = neuron_signal(world, links->value[j].source, links->value[j].index);
         }
         neural_softmax(chances->value, chances->length);
-        luck->left -= ClockDelta_[i].value;
+        luck->left -= ClockDelta_[i].value * frames;
         if (luck->left <= 0) {
             uint seed = Seed_[i].value;
             luck->value = seed_next(&seed) / 4294967296.0f;
