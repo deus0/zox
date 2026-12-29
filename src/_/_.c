@@ -56,10 +56,14 @@ void initialize_zox(ecs* world) {
 #include "dat/color.c"
 #include "dat/color_rgb.c"
 #include "fun/_.c"
+#include "trees/_.c"
 #include "time/_.c"
 #include "sys/_.c"
 #include "args/_.c"
 #include "tst/_.c"
+#ifdef zox_tests
+#include "trees/tst/numbers.c"
+#endif
 
 void import_core(ecs* world) {
     zox_module(core);
@@ -73,6 +77,7 @@ void import_core(ecs* world) {
     initialize_tst_args(world);
 #ifdef zox_tests
     zox_tsts_flecs(world);
+    zox_tsts_trees(world);
 #endif
 }
 

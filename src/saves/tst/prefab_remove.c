@@ -306,8 +306,9 @@ static void zox_tst_save_shared_slot_base(ecs* world, byte non_fragment) {
     zox_add(root, Saver);
     assign_entity_id(world, root);
     entity a = 0, b = 0;
-    const byte found = save_tree_find_slot(world, root, left, &a) &&
-        save_tree_find_slot(world, root, right, &b) && a && b;
+    const trees_form form = save_file_form();
+    const byte found = trees_find_slot(world, &form, root, left, &a) &&
+        trees_find_slot(world, &form, root, right, &b) && a && b;
     FILE* file = tmpfile();
     ulong a_id = 0, b_id = 0, dynamic_id = 0;
     byte wrote = 0;
@@ -420,13 +421,13 @@ static void zox_tst_save_legacy_slot_collision(ecs* world) {
     zox_set_name(prefab, "legacy_slot_fixture");
     const entity slot = zox_tst_save_slot(world, prefab, "socket");
     const ulong root_id = 901, child_id = 902;
-    save_tree_buffer frame = { 0 };
+    trees_buffer frame = { 0 };
     FILE* file = tmpfile();
-    const byte written = file && save_tree_put_id(&frame, root_id) &&
-        save_tree_put_id(&frame, 0) && save_tree_put_path(world, &frame, prefab) &&
-        save_tree_put_byte(&frame, save_tree_end) && save_tree_put_id(&frame, child_id) &&
-        save_tree_put_id(&frame, root_id) && save_tree_put_path(world, &frame, slot) &&
-        save_tree_put_byte(&frame, save_tree_end) && save_frame_write(file, frame.data, frame.length);
+    const byte written = file && trees_put_id(&frame, root_id) &&
+        trees_put_id(&frame, 0) && trees_put_path(world, &frame, prefab) &&
+        trees_put_byte(&frame, trees_end) && trees_put_id(&frame, child_id) &&
+        trees_put_id(&frame, root_id) && trees_put_path(world, &frame, slot) &&
+        trees_put_byte(&frame, trees_end) && save_frame_write(file, frame.data, frame.length);
     free(frame.data);
     if (file) rewind(file);
     const entity legacy = written ? save_tree_read(world, file) : 0;
@@ -509,7 +510,7 @@ static void zox_tst_save_prefab_removals_check(ecs* world) {
         const long committed = state->committed;
         zox_unlink(world, managed, SaveTestPrefabLink, kept);
         zox_link(world, managed, SaveTestPrefabLink, kept);
-        zox_tst_check(state->count &&
+        zox_tst_check(state->notes.count &&
             save_journal_flush(world, managed, zox_getv(managed, FileLink), state) &&
             state->committed == committed, "an unchanged copied relationship appended another frame");
         zox_delete(managed);

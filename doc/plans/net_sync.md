@@ -1,6 +1,6 @@
 # Sharing like saving
 
-Agreed 2026-12-29, built a step at a time, each looked over before the next. Step 1 is done ([modules/networking.md](../modules/networking.md#journals)). What it's for is in [design/networking.md](../design/networking.md), how [saves](../modules/saves.md) do it is what it follows.
+Agreed 2026-12-29, built a step at a time, each looked over before the next. Steps 1 ([journals](../modules/networking.md#journals)) and 2 ([trees](../engine/trees.md)) are done. What it's for is in [design/networking.md](../design/networking.md), how [saves](../modules/saves.md) do it is what it follows.
 
 **In short**
 - A feature marks a component `Shared`, as it marks one `Saved` today, and a thing `Shared`. The engine sends it, keeps it up to date and removes it
@@ -30,8 +30,8 @@ Systems aren't told of sharing at all: see [what only the owner's copy has](#wha
 A game's saves are written from memory: only the frames, the sync, compaction and the look back at what's committed touch a file. So a peer is **another place a tree's journal goes to**,
 beside its file.
 
-- **`saves/trees`**, a sub module of saves: writing and reading a tree, component values, IDs, links, structure and the notes of what changed. It's a move of files that are there
-  (component.c, eligibility.c, tree/ but for compact.c, structure.c, the notes in journal.c), and what they write doesn't change by a byte
+- **`src/_/trees`**, in core beside the IDs, as it belongs to neither (2026-12-29): writing and reading a tree, component values, IDs, links, structure and the notes of what changed. It was a move of saves' files
+  (component.c, eligibility.c, tree/ but for compact.c, structure.c, the notes in journal.c), and what they write didn't change by a byte
 - **`saves`** keeps the files: frames, sync, compaction, comparing with what's committed. It uses `trees`
 - **`sharing`**, always built, new: the tags, the owner, copies, near, the numbers. It uses `trees` too, and knows nothing of files
 - **`networking`** carries its bytes, and stays out of a build without net
@@ -39,9 +39,9 @@ beside its file.
 Saves' own tests (tree, delta, structure, schema, component, prefab_remove, prefab_stress, eligibility) go on through files, so they cover what both use. Before the move one more: a fixed tree with fixed IDs
 writes the same bytes as it did.
 
-**What has to be opened up**
+**What is opened up**: by step 2, but for the last two rows, which step 3 does. The names are what they were in saves, most are `trees_` now
 
-| In the code now | Becomes |
+| Before | Becomes |
 |---|---|
 | `Saved` asked for in `save_component_schema`, `save_tree_encode_node`, `save_tree_take_field`, `save_journal_dirty` | the tag is said by who writes: `Saved` for a file, `Shared` for a peer |
 | `save_tree_put_path` and `save_tree_take_path_lookup`: a name of up to 255 bytes each time | a file as now, a peer a number (below) |
@@ -74,9 +74,9 @@ Each connection has one, `NetJournal`, kept in order. Its entries are changes, a
 
 | Entry | From saves | Holds |
 |---|---|---|
-| a tree comes | `save_tree_encode` | its number and ID, its owner, its prefab, what differs from it, slots it lacks, its members the same way |
-| members come, move, go | `save_journal_encode_structure` | their numbers, their parent's |
-| values, tags, links | `save_journal_append_batch` | the thing's number, then the definition's number and its bytes, or the other thing |
+| a tree comes | `trees_encode` | its number and ID, its owner, its prefab, what differs from it, slots it lacks, its members the same way |
+| members come, move, go | `trees_encode_changes` | their numbers, their parent's |
+| values, tags, links | `trees_encode_changes` | the thing's number, then the definition's number and its bytes, or the other thing |
 | a tree goes | new | its number |
 | a name | new | its number and the name |
 | a block edit | new | its chunk's number, where in it, what it is now, its block data (0 to 255 bytes), if it's on |
@@ -258,7 +258,7 @@ Each lands alone, with a headless test of several programs seen to fail first.
 
 1. **The journal's way there**, done. In order, resent until it arrives, up to 1,200 bytes a packet. Reliable packets today can arrive in any order, are 64 bytes at most and are given up on after 25
    tries. Test: 1,000 numbered entries with some packets dropped on purpose. Chat moves to it, the first small user
-2. **`saves/trees`**, moved and opened up, nothing sent yet. Test: saves' own, the same bytes for a file, and a tree written with numbers, taken away and read back from memory. Broken and cut
+2. **`src/_/trees`**, moved and opened up, done. Nothing sent yet. Test: saves' own, the same bytes for a file, and a tree written with numbers, taken away and read back from memory. Broken and cut
    ones are refused
 3. **A tree comes, changes and goes**: `share`, names, children, links, one observer, joining late, only its owner's word. Test: a bare tree on three machines, one of them late, a link that comes
    before its target, a value from a machine that isn't the owner refused, and one written to a copy caught

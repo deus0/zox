@@ -28,36 +28,13 @@ zox_tag(SaveWatched);
 zox_tag(SaveIdentify);
 
 typedef struct {
-    entity member;
-    entity definition;
-    ulong id;
-    byte unchanged;
-} save_pending_field;
-
-typedef struct {
-    entity member;
-    ulong id;
-    size_t sequence;
-    ulong origin;
-    byte leaving;
-    uint depth;
-} save_pending_branch;
-
-typedef struct {
-    save_pending_field* fields;
-    size_t count;
-    size_t capacity;
-    save_pending_branch* branches;
-    size_t branch_count;
-    size_t branch_capacity;
+    trees_notes notes;
     long committed;
     byte detail;
     byte failed;
-    byte overflow;
 #ifdef zox_tests
     int worker;
     double sync_ms;
-    byte fail_field_growth;
 #endif
 } save_journal_state;
 
@@ -69,8 +46,8 @@ static void on_destroyed_SaveJournal(iter* it) {
     for (int i = 0; i < it->count; i++) {
         zox_sys_o(SaveJournal, journal);
         if (journal->value) {
-            free(journal->value->fields);
-            free(journal->value->branches);
+            free(journal->value->notes.fields);
+            free(journal->value->notes.branches);
             free(journal->value);
             journal->value = NULL;
         }

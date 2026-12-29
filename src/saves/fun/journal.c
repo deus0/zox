@@ -15,36 +15,18 @@ static byte save_journal_dirty(ecs* world, entity member, entity definition) {
     const SaveJournal* journal = zox_get(root, SaveJournal);
     if (!journal || !journal->value) return 0;
     save_journal_state* state = journal->value;
-    if (state->count && state->fields[state->count - 1].member == member &&
-        state->fields[state->count - 1].definition == definition) {
-        zox_add(root, SaveDirty);
-        return 1;
+    const size_t before = state->notes.count;
+    const byte lost = state->notes.overflow;
+    zox_add(root, SaveDirty);
+    if (!trees_note_field(world, &state->notes, member, definition)) {
+        if (!lost) zox_logw("Could not queue changes for Saver [%llu]", (unsigned long long) root);
+        return 0;
     }
-    if (state->count == state->capacity) {
-        size_t next = state->capacity ? state->capacity * 2 : 16;
-#ifdef zox_tests
-        if (state->fail_field_growth) next = 0;
-#endif
-        save_pending_field* fields = next > state->capacity && next <= SIZE_MAX / sizeof(*fields) ?
-            realloc(state->fields, next * sizeof(*fields)) : NULL;
-        if (!fields) {
-            if (!state->overflow) zox_logw("Could not queue changes for Saver [%llu]", (unsigned long long) root);
-            state->overflow = 1;
-            zox_add(root, SaveDirty);
-            return 0;
-        }
-        state->fields = fields;
-        state->capacity = next;
-    }
-    if (save_journal_trace) {
+    if (save_journal_trace && state->notes.count != before) {
         zox_log("[journal] queued [%s] of [%llu] (prefab [%s], parent [%s])", save_journal_name(world, definition),
             (unsigned long long) member, save_journal_name(world, zox_getp(world, member)),
             save_journal_name(world, zox_get_parent(world, member)));
     }
-    state->fields[state->count++] = (save_pending_field) {
-        .member = member, .definition = definition, .id = zox_getv(member, ID)
-    };
-    zox_add(root, SaveDirty);
     return 1;
 }
 
@@ -102,7 +84,7 @@ static void save_journal_detail_changed(iter* it) {
         if (state->committed && state->detail > previous) {
             save_journal_queue_detail(world, root, previous, state->detail);
         }
-        if (it->event != EcsOnRemove && state->count) zox_add(root, SaveDirty);
+        if (it->event != EcsOnRemove && state->notes.count) zox_add(root, SaveDirty);
     }
 }
 
@@ -171,7 +153,8 @@ byte save_journal_load_many(ecs* world, const char* const* paths, size_t count, 
     if (!paths || !zox_world_writable(world) || !save_journal_watch_all(world)) return 0;
     save_journal_opening* opening = calloc(count, sizeof(*opening));
     if (!opening) return 0;
-    save_replay_links links = { 0 };
+    trees_replay_links links = { 0 };
+    const trees_form form = save_file_form();
     byte ok = 1;
     for (size_t i = 0; i < count && ok; i++) {
         save_journal_opening* entry = &opening[i];
@@ -184,7 +167,7 @@ byte save_journal_load_many(ecs* world, const char* const* paths, size_t count, 
             ok = roots[i] != 0;
         }
     }
-    ok = ok && save_replay_links_resolve(world, &links);
+    ok = ok && trees_replay_links_resolve(world, &links, &form);
     free(links.records);
     for (size_t i = 0; i < count && ok; i++) {
         save_journal_opening* entry = &opening[i];
@@ -221,58 +204,13 @@ entity save_journal_load(ecs* world, const char* path) {
     return root;
 }
 
-static int save_journal_field_order(const void* left, const void* right) {
-    const save_pending_field* a = left;
-    const save_pending_field* b = right;
-    if (a->id != b->id) return a->id < b->id ? -1 : 1;
-    if (a->member != b->member) return a->member < b->member ? -1 : 1;
-    return (a->definition > b->definition) - (a->definition < b->definition);
-}
-
-static byte save_journal_append_batch(
-    ecs* world, entity root, save_tree_buffer* buffer, const save_pending_field* fields, size_t count, byte closing)
-{
-    entity member = 0;
-    entity base = 0;
-    byte ok = 1;
-    for (size_t i = 0; i < count && ok; i++) {
-        const save_pending_field* field = &fields[i];
-        if (field->unchanged || (i && !save_journal_field_order(field - 1, field)) ||
-            !save_definition_eligible(world, root, field->definition, closing)) continue;
-        if (field->member != member) {
-            if (save_tree_owner(world, field->member) != root) continue;
-            ok = buffer->length ? save_tree_put_byte(buffer, save_tree_end) :
-                save_tree_patch_header(buffer, save_tree_patch_batch_fields);
-            member = field->member;
-            base = save_tree_defaults(world, member);
-            ok = ok && save_tree_put_id(buffer, zox_getv(member, ID));
-        }
-        ok = ok && save_tree_write_definition(world, buffer, member, field->definition, base, 1, closing);
-    }
-    return ok && (!buffer->length || save_tree_put_byte(buffer, save_tree_end));
-}
-
 static byte save_journal_write_pending(
     ecs* world, entity root, FILE* file, save_journal_state* state, byte closing)
 {
-    save_tree_buffer structure = { 0 }, fields = { 0 };
-    byte ok = save_journal_encode_structure(world, root, &structure, state, closing) &&
-        save_journal_append_batch(world, root, &fields, state->fields, state->count, closing);
-    if (ok && structure.length && fields.length) {
-        save_tree_buffer combined = { 0 };
-        ok = save_tree_patch_header(&combined, save_tree_patch_transaction) &&
-            save_tree_put_id(&combined, structure.length) &&
-            save_tree_put(&combined, structure.data, structure.length) &&
-            save_tree_put(&combined, fields.data, fields.length) &&
-            save_frame_write(file, combined.data, combined.length);
-        free(combined.data);
-    } else if (ok && structure.length) {
-        ok = save_frame_write(file, structure.data, structure.length);
-    } else if (ok && fields.length) {
-        ok = save_frame_write(file, fields.data, fields.length);
-    }
-    free(structure.data);
-    free(fields.data);
+    trees_buffer buffer = { .form = save_file_form() };
+    const byte ok = trees_encode_changes(world, &buffer, root, &state->notes, closing) &&
+        (!buffer.length || save_frame_write(file, buffer.data, buffer.length));
+    free(buffer.data);
     return ok;
 }
 
@@ -281,14 +219,14 @@ byte save_journal_why(ecs* world, entity root, char* why, size_t size);    // wh
 static byte save_journal_flush_detail(
     ecs* world, entity root, FILE* file, save_journal_state* state, byte closing)
 {
-    if (!file || !state || (state->committed && state->overflow)) return 0;
+    if (!file || !state || (state->committed && state->notes.overflow)) return 0;
     if (state->failed) {
         clearerr(file);
         if (!save_frame_discard_tail(file, state->committed)) return 0;
     }
     errno = 0;
-    const size_t count = state->count;
-    if (count > 1) qsort(state->fields, count, sizeof(*state->fields), save_journal_field_order);
+    const size_t count = state->notes.count;
+    trees_sort_notes(&state->notes);
     const byte written = state->committed ? save_journal_compare(world, root, file, state, closing) &&
         save_journal_write_pending(world, root, file, state, closing) :
         save_tree_write_detail(world, root, file, closing);
@@ -316,18 +254,8 @@ static byte save_journal_flush_detail(
     }
     state->committed = end;
     state->failed = 0;
-    state->overflow = 0;
-    state->branch_count = 0;
-    size_t pending = 0;
-    for (size_t i = 0; i < state->count; i++) {
-        const save_pending_field field = state->fields[i];
-        if (i && i < count && !save_journal_field_order(&state->fields[i - 1], &field)) continue;
-        if (i >= count || (!closing && save_tree_owner(world, field.member) == root && zox_alive(field.definition) &&
-            zox_has(field.definition, Saved) && !save_definition_at_lod(world, root, field.definition))) {
-            state->fields[pending++] = field;
-        }
-    }
-    state->count = pending;
+    const trees_form form = save_file_form();
+    trees_notes_written(world, &state->notes, root, &form, count, closing);
     return 1;
 }
 

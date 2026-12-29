@@ -79,7 +79,7 @@ static void zox_tst_save_tree_delta_check(ecs* world) {
     if (loaded) zox_delete(loaded);
 
     // A complete but malformed patch is an error even after a valid prefix.
-    const byte malformed[] = { 0, 0, 0, 0, 0, 0, 0, 0, save_tree_patch_remove };
+    const byte malformed[] = { 0, 0, 0, 0, 0, 0, 0, 0, trees_patch_remove };
     zox_tst_check(save_journal_resume(file) && ftell(file) == completed &&
         save_frame_write(file, malformed, sizeof(malformed)), "could not append malformed patch fixture");
     rewind(file);

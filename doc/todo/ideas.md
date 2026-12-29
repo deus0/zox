@@ -53,6 +53,8 @@ Bigger ideas for later.
 	- a language could pick which consonants and vowels it uses, and how syllables are built (cv, cvc, ccv)
 	- the babble would follow the language, not the english letters
 - the translator could be imperfect: untranslated words shown in glyphs, learning a language translates more
+- what's written in the world is in glyphs too, signs first (2026-12-29): signposts, shop signs, a town's name. Look at one and a 3D ui fades in over it with the
+  words, as a shop's price does (`WareLook`, vodes/wares), the same on a screen and in VR. Signposts are made in plain letters till then
 
 ## Multi Chunk Models
 - if models grow past what a frame can mesh (a depth 5 mesh is ~5ms): models split into chunks, like Teardown

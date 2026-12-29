@@ -148,7 +148,7 @@ Gameplay modules declare what persists, Saves writes it:
   sword and plate are `ore_<rank>`, `ore_<rank>_coin`, `ore_<rank>_helm` (zoxel/src/items/sys/items_blocks.c
   `ore_thing_key`, its rank the ore's among the realm's ores). Display text is `ZoxName`, apart from the key.
 - **Migration** of a key: a member whose prefab path is gone is matched to its parent's prefab child whose
-  `ZoxName`, as a key, is the path's last part (saves/fun/tree/bytes.c `save_tree_lookup_former`): journals from
+  `ZoxName`, as a key, is the path's last part (src/_/trees/fun/bytes.c `trees_lookup_former`): journals from
   before keys find their ore things, and the next snapshot writes the key. Neither found, the tree doesn't load
   (it's kept, not guessed). tst save_tree_former_name.
 - A prefab's structural children (the player's actionbar, inventory, skillbook and craftspace slots) are marked
@@ -175,7 +175,7 @@ quests eve).
   tst game_saving, saving_screen, player_save_lost.
 - A key is a contract: an ore's (`ore_<n>`) is its index, the same index its seed comes from (`seed_of`), so a
   key and its look move together. Renaming a key is a migration: a journal naming the old one finds it only by
-  its former display name (save_tree_lookup_former).
+  its former display name (trees_lookup_former).
 - tst: player_game_saves (play, leave to the menu, continue twice: the same ID, place, bed, stats and their maxes,
   currency, slots, worn gear; its first leave's save fails and the game waits in saving till it can; a spare piece of gear without
   a slot taken off, its bonus with it; idle writes nothing), player_game_saves_npcs (the same with npcs about),
@@ -189,8 +189,8 @@ quests eve).
 
 ## Component serialization
 
-After defining a component, opt in with `zox_add(zox_id(Component), Saved)`. `save_component` copies its value
-into a caller-owned buffer and returns the byte count, or zero if it cannot write it. `load_component` takes
+After defining a component, opt in with `zox_add(zox_id(Component), Saved)`. `trees_get_value` copies its value
+into a caller-owned buffer and returns the byte count, or zero if it cannot write it. `trees_set_value` takes
 the component ID and a buffer of exactly that size. It can add the component to an existing entity or update
 its value, and returns zero on invalid input.
 
@@ -215,6 +215,11 @@ The frame writer flushes the C stream. `save_tree_write` writes an initial snaps
 restores it and applies subsequent patch frames. Both use an exclusively owned stream. On reopening an
 update stream, `save_journal_resume` verifies the frame boundaries and checksums, truncates an interrupted
 tail, and positions the stream for appending.
+
+## Trees
+
+A tree is written as bytes in memory and made again from them by core's [trees](../engine/trees.md), told what a file goes by with `save_file_form`. Saves keeps what a file
+needs: frames, sync, compaction and comparing with what's committed.
 
 ## Tree eligibility
 

@@ -53,6 +53,7 @@
 #include "tst/schema.c"
 #include "tst/prefab_remove.c"
 #include "tst/prefab_stress.c"
+#include "tst/tree_bytes.c"
 #include "tst/former_name.c"
 #include "tst/identify_batch.c"
 #include "tst/identify_frame.c"
@@ -93,6 +94,8 @@ void import_saves(ecs* world) {
     zox_tst_add("save_journal", zox_tst_save_roundtrip_ready, zox_tst_save_journal_check, 30);
     zox_tst_add("save_eligibility", zox_tst_save_roundtrip_ready, zox_tst_save_eligibility_check, 30);
     zox_tst_add("save_tree", zox_tst_save_roundtrip_ready, zox_tst_save_tree_check, 30);
+    zox_tst_add("save_tree_bytes", zox_tst_save_roundtrip_ready, zox_tst_save_tree_bytes_check, 30);
+    zox_tst_set_manual("save_tree_bytes");
     zox_tst_add("save_tree_missing_link", zox_tst_save_roundtrip_ready, zox_tst_save_tree_missing_link_check, 30);
     zox_tst_add("save_tree_delta", zox_tst_save_roundtrip_ready, zox_tst_save_tree_delta_check, 30);
     zox_tst_add("save_tree_compact", zox_tst_save_roundtrip_ready, zox_tst_save_tree_compact_check, 30);

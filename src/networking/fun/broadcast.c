@@ -1,5 +1,7 @@
 // Each network this machine is on has a broadcast address of its own. 255.255.255.255 goes out of one network only,
 //  the one with the way out, so a vpn takes it and the lan never hears it
+//  - a page in a browser has no networks to list
+#ifndef zox_web
 #ifdef zox_windows
 typedef INTERFACE_INFO net_interface;
 #else
@@ -61,10 +63,12 @@ static uint net_interface_broadcast(int sock, const net_interface* one) {
     }
     return ip | ~mask;
 }
+#endif
 
 // sends a packet to everyone on every network this machine is on, at a port
 static void net_send_everyone(int sock, ushort port, const PacketWriter* w) {
     net_send_packet(sock, (byte4) { 255, 255, 255, 255 }, port, w);
+#ifndef zox_web
     int count = 0;
     net_interface* list = net_interfaces(sock, &count);
     for (int i = 0; list && i < count; i++) {
@@ -74,4 +78,5 @@ static void net_send_everyone(int sock, ushort port, const PacketWriter* w) {
         }
     }
     free(list);
+#endif
 }

@@ -1,5 +1,5 @@
 // Why a tree can't be written, in plain words: which member, of what, and what's wrong with it. Asked for once a write
-//  failed (the writers only say no), it looks for what they refuse (tree/write.c, tree/bytes.c)
+//  failed (the writers only say no), it looks for what they refuse (src/_/trees)
 
 static const char* save_why_name(ecs* world, entity e) {
     const ZoxName* name = zox_get(e, ZoxName);
@@ -17,6 +17,7 @@ static const char* save_why_path(ecs* world, entity e) {
 }
 
 static byte save_why_member(ecs* world, entity root, entity member, char* why, size_t size) {
+    const trees_form form = save_file_form();
     const char* called = save_why_name(world, member);
     const entity base = zox_getp(world, member);
     if (base) {
@@ -28,8 +29,8 @@ static byte save_why_member(ecs* world, entity root, entity member, char* why, s
         }
     }
     const entity parent_defaults = member == root || zox_get_link(world, member, SavePrefabSource) ? 0 :
-        save_tree_defaults(world, zox_get_parent(world, member));
-    if (parent_defaults && save_tree_unmarked_slot(world, member, base, parent_defaults)) {
+        trees_defaults(world, &form, zox_get_parent(world, member));
+    if (parent_defaults && trees_unmarked_slot(world, member, base, parent_defaults)) {
         snprintf(why, size, "[%s]: a slot of its prefab's that isn't marked as saved", called);
         return 1;
     }
@@ -45,7 +46,7 @@ static byte save_why_member(ecs* world, entity root, entity member, char* why, s
             }
             int index = 0;
             for (entity target; !found && zox_has(definition, SavedLink) &&
-                (target = save_tree_next_link(world, member, definition, &index)); )
+                (target = trees_next_link(world, &form, member, definition, &index)); )
             {
                 const ID* id = zox_get(target, ID);
                 if (!id || !id->value) {
@@ -76,7 +77,7 @@ static byte save_why_tree(ecs* world, entity root, entity member, char* why, siz
 // why root's journal doesn't write; 0: nothing in its tree, its file then (errno)
 byte save_journal_why(ecs* world, entity root, char* why, size_t size) {
     const SaveJournal* journal = zox_get(root, SaveJournal);
-    if (journal && journal->value && journal->value->committed && journal->value->overflow) {
+    if (journal && journal->value && journal->value->committed && journal->value->notes.overflow) {
         snprintf(why, size, "no memory was left to keep its changes");
         return 1;
     }

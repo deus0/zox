@@ -75,7 +75,7 @@ room or a client's host connection, so any two machines can have one. A client's
 
 - `net_say(world, connection, by, type, data, size)` puts in something said once: who by, a type registered like a packet's, and up to 64 kB of the module's own
 - on the other side `net_next_entry` goes through the entries that came, in a system over `NetEntries` and `NetJournalHeard`. Each is there for one frame. The kinds
-  are in [dat](../../src/networking/dat/_.c), and only `zox_net_entry_said` is sent yet
+  are in [dat](../../src/networking/dat/_.c), and only `zox_net_entry_said` is sent yet. A tree's bytes for the others are written and read by core's [trees](../engine/trees.md)
 - what's put in within a frame goes together. It's one run of bytes, cut where a packet is full: many small entries share one and a big one takes several
 - the other side answers with how many bytes it has. What's lost is sent again after 0.2 seconds, with all that came after it, for as long as the connection is there. So
   a lost packet holds up what's behind it

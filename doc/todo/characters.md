@@ -26,6 +26,10 @@ Characters, bodies, physics, combat: features to do, by module. The near queue i
 	- a scent fades over time and is gone, faster the stronger the wind is there
 	- wind by place, an octree a chunk (`WindOctree`): strong on a ridge, still indoors and in a cave. Not made yet, wind is one
 	  for all today. It could carry a scent down its way later
+- Npcs that feel alive (2026-12-29, a pillar of the game), small things anyone notices, by their brains and muscles once those are in ([neurals.md](../design/neurals.md)):
+	- someone in their way is stepped round, a player too, and two who meet each give way a little
+	- a push or a trip makes them stumble and catch themselves, then look at who did it
+	- no two walk alike, and none in a straight line from corner to corner
 - Npcs sleep (2026-12-29): at night a town's people go home to bed, up again in the morning. Lying in a bed is there for a player
   (vodes/beds, `Sleeping`), an npc has no way to choose one yet
 	- most have a home and a bed of their own in it; guards take the night in turns

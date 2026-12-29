@@ -109,7 +109,8 @@ alone. Its prototype is on the `terrain-shapes` branch.
 - Villagers: a tag for npcs living in a town, and roles (a mayor..), a jobs module
 - Districts (design/towns.md): housing, trade, industrial, slums, nobles; each its own homes, look and people, as data
 - A town square at the heart, with market stalls (traders selling the town's goods)
-- Signposts at crossings, pointing the way to districts, the square, the guild, the gate
+- Signposts at crossings, pointing the way to districts, the square, the guild, the gate. On the roads between towns too (2026-12-29): the next town and how far, a
+  dungeon, readable as you walk up
 - Town themes and levels: each town's theme, level, industries and local specialty from its seed, as data
 - Clothing cultures: a town's people dressed in its own styles (equipment colours and parts by the town)
 - Coin: earned by quests, spent on food and on better gear from blacksmiths and other trades

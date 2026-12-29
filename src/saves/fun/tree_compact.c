@@ -10,8 +10,8 @@ static byte save_tree_sync(FILE* file) {
 static byte save_tree_rewrite_journal(
     ecs* world, entity root, const char* path, FILE** source, long* committed, byte force)
 {
-    save_tree_buffer buffer = { 0 };
-    const byte encoded = save_tree_encode(world, &buffer, root, root, 0, 0, 1);
+    trees_buffer buffer = { .form = save_file_form() };
+    const byte encoded = trees_encode(world, &buffer, root, root, 0, 0, 1);
     const size_t size = buffer.length + save_frame_header_size;
     if (!encoded || !buffer.length || (!force && size > (size_t) *committed / 2)) {
         free(buffer.data);
@@ -47,9 +47,10 @@ byte save_tree_compact(ecs* world, const char* path) {
     FILE* source = save_journal_open_managed(path, 0);
     if (!source) return 0;
     long committed;
-    save_replay_links links = { 0 };
+    trees_replay_links links = { 0 };
+    const trees_form form = save_file_form();
     const entity root = save_tree_read_prefix(world, source, &committed, NULL, &links);
-    const byte done = root && save_replay_links_resolve(world, &links) &&
+    const byte done = root && trees_replay_links_resolve(world, &links, &form) &&
         save_tree_rewrite_journal(world, root, path, &source, &committed, 1);
     free(links.records);
     if (root) zox_delete(root);

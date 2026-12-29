@@ -17,10 +17,10 @@ One line each, its next step named. One that stops with work left has it handed 
 | npcs' ways: the search over the heat map is in and critters stray off the roads. On villagers now, home at dusk along the roads and in at their door (the neurals worker) | 0.3 item 2 | the two brains' experiments, one view of what an npc is up to that grows with each |
 | new blocks from graph files, one a task, and turret shots (bullet, smoke, laser), by the local model | 0.3 items 12 and 18 | the rarest metals' turrets shoot the laser |
 | the last systems off the main thread by the local model, fewer phases beside it (15 of 20 tried on a branch) | 0.3 item 9 | the other phases of step 1, landed once arms and legs are in |
-| playing together, the sharing plan ([net_sync.md](../plans/net_sync.md)): chat, the players' list and step 1 are in. On step 2 now, the tree code saves and sharing both use, then up into core as `src/_/trees` | 0.3 item 21 | step 3, a tree that comes, changes and goes, then near, small packets, npcs |
-| arms and legs moved by their muscles: both work, jumping, falling and crouching to look at, its cost to bring down (2.6 ms a frame for 30 walking, 1.6 before) | 0.3 item 13 | first person and VR bodies a little ahead of the hands, the pose phase out, fingers that curl |
+| playing together, the sharing plan ([net_sync.md](../plans/net_sync.md)): chat, the players' list and step 1 are in. Step 2 too, saves and sharing use one tree code in `src/_/trees`. On step 3 now, a tree that comes, changes and goes | 0.3 item 21 | step 4, near, then small packets and npcs |
+| arms and legs moved by their muscles: both work, landing (2026-12-29) | 0.3 item 13 | nobody on what's next: its cost brought down (2.6 ms a frame for 30 walking, 1.6 before), feet on smooth ground, balance by the muscles, first person and VR bodies a little ahead of the hands, the pose phase out, fingers that curl |
 | a floating jelly for the main menu, its body first (starts 2026-12-29 at 20:00) | 0.3 item 17 | its skills, a grab and a sting |
-| unlimited blocks, a plan first (starts as arms and legs hand back) | [next.md](next.md) | the plan read and agreed, then a step at a time |
+| unlimited blocks: the plan is written ([unlimited_blocks.md](../plans/unlimited_blocks.md)), a yes to it is waited for | [next.md](next.md) | its step 1, tables as long as the realm has blocks |
 
 ## Paused
 Begun, nobody on them now.

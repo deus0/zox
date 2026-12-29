@@ -14,7 +14,7 @@ enum save_frame_result {
 
 enum {
     save_frame_header_size = 20,
-    save_frame_max_size = 64 * 1024 * 1024
+    save_frame_max_size = trees_max_size
 };
 
 static ulong save_frame_checksum(const byte* data, size_t length) {

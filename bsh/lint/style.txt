@@ -46,7 +46,6 @@ ecs src/rendering/mcr/render_systems.c 3
 ecs src/rendering/rendering3/eve/mesh_clone_sync.c 2
 ecs src/rendering/rendering3/fun/clones.c 2
 ecs src/saves/fun/journal.c 1
-ecs src/saves/fun/tree/write.c 1
 ecs src/settings/ins/setting.c 1
 ecs src/sky/tst/clouds.c 2
 ecs src/stats/sys/world_labels.c 2
@@ -1235,13 +1234,6 @@ folders src/plots/prof/max_system.c 1
 folders src/plots/prof/system_time.c 1
 folders src/plots/prof/systems.c 1
 folders src/rendering/mcr/render_systems.c 1
-folders src/saves/fun/tree/_.c 1
-folders src/saves/fun/tree/bytes.c 1
-folders src/saves/fun/tree/compact.c 1
-folders src/saves/fun/tree/delta.c 1
-folders src/saves/fun/tree/read.c 1
-folders src/saves/fun/tree/replay_links.c 1
-folders src/saves/fun/tree/write.c 1
 folders src/saves/pathing/_.c 1
 folders src/saves/pathing/and/_.c 1
 folders src/saves/pathing/and/android.c 1

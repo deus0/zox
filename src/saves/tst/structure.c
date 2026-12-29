@@ -40,8 +40,8 @@ static void zox_tst_save_journal_structure_check(ecs* world) {
     zox_link(world, root, SaveTestTreeLink, second);
     zox_set_parent(world, mover, second);
     zox_delete(removed);
-    zox_tst_check(zox_has(root, SaveDirty) && state->branch_count &&
-        save_journal_flush(world, root, file, state) && !state->branch_count,
+    zox_tst_check(zox_has(root, SaveDirty) && state->notes.branch_count &&
+        save_journal_flush(world, root, file, state) && !state->notes.branch_count,
         "structural observers did not commit their pending changes");
     zox_delete(root);
     zox_remove(zox_id(SaveTestFloat), SaveLod);

@@ -12,6 +12,9 @@ So a brain is judged, in this order, by how it
 3. **Learns in play**: a reward changes what it does next
 4. **Runs fast**: enough brains for a town, or one large one
 
+All of it is for one thing: a creature that feels alive, more than a game's usually does (2026-12-29). So in a game one passes only when what it moves looks more natural than
+the plain code did, seen side by side, and not only when its numbers are better.
+
 ## Small neurons
 
 The first kind, and what a brain is made of unless there's a reason not to. Each is an entity of its own, with its own signal, its own

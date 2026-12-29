@@ -240,6 +240,8 @@ broad for every run: it goes through many cases to find where something breaks. 
 |---|---|---|---|
 | `file_whole` | a realm's info saved again as nothing more can be written | it says so and loads as it was last saved, nothing is left beside it | `bash bsh/tst.sh file_whole` |
 | `save_unnamed` | a bare tree with a member of a prefab with no name, then one linked to something with no ID | it is not written and says which member and why, put right it is | `bash bsh/tst.sh save_unnamed` |
+| `save_tree_bytes` | a tree with fixed IDs and each kind of record, saved, changed twice | its file is the bytes it always was | `bash bsh/tst.sh save_tree_bytes` |
+| `trees_numbers` | a tree and a change to it written for a peer in memory, taken away, read back | it comes back as it was, only what's marked for a peer went, a name went once. Cut anywhere or with a wrong number it's refused and leaves nothing | `bash bsh/tst.sh trees_numbers` |
 | `block_models_first` | eight bare models queued, a realm block's asked for last | none of the others is made before the block's | `bash bsh/tst.sh block_models_first` |
 | `gpu_meshes_near_first` | ten bare chunks far and four near, all meshed again at once | no far mesh goes to the gpu while a near one waits | `bash bsh/tst.sh gpu_meshes_near_first` |
 | `navi_octree` | two bare chunks: flat ground, a wall, a road, a pit, water, a fire, a zone people live in, then edits in each | each place's heat by hand, flat ground a few nodes, and an edit makes again only the chunks that read it | `bash bsh/tst.sh navi_octree` |

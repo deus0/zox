@@ -1,4 +1,4 @@
-// tst: portal_save, a caster saved with its two portals and read back (saves/fun/tree), no game
+// tst: portal_save, a caster saved with its two portals and read back (src/_/trees), no game
 //  - they come back its own: the same ids, slots, places, sizes, colours, each leading to the other, one of each
 //  - on no land till their caster is, then on its (portal_land_system); no view, texture or land is in the save
 //  - the skill's next ball is the one it was; a pair with one gone comes back as one, shut

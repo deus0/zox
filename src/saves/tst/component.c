@@ -24,9 +24,9 @@ static void zox_tst_save_components_check(ecs* world) {
     byte* buffer = bytes + 1;
 #define check_saved_scalar(T, expected) \
     zox_setv(source, T, expected); \
-    const size_t size_##T = save_component(world, source, zox_id(T), buffer, sizeof(bytes) - 1); \
+    const size_t size_##T = trees_get_value(world, source, zox_id(T), zox_id(Saved), buffer, sizeof(bytes) - 1); \
     zox_tst_check(size_##T == sizeof(T), #T " wrote the wrong number of bytes"); \
-    zox_tst_check(load_component(world, target, zox_id(T), buffer, size_##T), #T " failed to load"); \
+    zox_tst_check(trees_set_value(world, target, zox_id(T), zox_id(Saved), buffer, size_##T), #T " failed to load"); \
     zox_tst_check(zox_has(target, T) && zox_getv(target, T) == (expected), #T " did not round trip")
     check_saved_scalar(SaveTestByte, 255);
     check_saved_scalar(SaveTestSbyte, -91);
@@ -50,45 +50,45 @@ static void zox_tst_save_components_check(ecs* world) {
     };
     for (size_t i = 0; i < sizeof(excluded) / sizeof(excluded[0]); i++) {
         memset(buffer, 0xA5, sizeof(bytes) - 1);
-        zox_tst_check(!save_component(world, source, excluded[i], buffer, sizeof(bytes) - 1) &&
+        zox_tst_check(!trees_get_value(world, source, excluded[i], zox_id(Saved), buffer, sizeof(bytes) - 1) &&
             buffer[0] == 0xA5, "untagged or unsupported component was written");
         const size_t size = zox_component_size(world, excluded[i]);
-        zox_tst_check(!load_component(world, target, excluded[i], buffer, size) &&
+        zox_tst_check(!trees_set_value(world, target, excluded[i], zox_id(Saved), buffer, size) &&
             !zox_has_id(target, excluded[i]), "untagged or unsupported component was loaded");
     }
 
     const entity component = zox_id(SaveTestInt);
     zox_setv(source, SaveTestInt, 17);
-    const size_t size = save_component(world, source, component, buffer, sizeof(bytes) - 1);
+    const size_t size = trees_get_value(world, source, component, zox_id(Saved), buffer, sizeof(bytes) - 1);
     zox_tst_check(size == sizeof(SaveTestInt), "could not prepare a scalar payload");
-    zox_tst_check(!load_component(world, target, component, buffer, sizeof(SaveTestInt) - 1),
+    zox_tst_check(!trees_set_value(world, target, component, zox_id(Saved), buffer, sizeof(SaveTestInt) - 1),
         "truncated scalar payload was accepted");
-    zox_tst_check(!load_component(world, target, component, buffer, sizeof(SaveTestInt) + 1),
+    zox_tst_check(!trees_set_value(world, target, component, zox_id(Saved), buffer, sizeof(SaveTestInt) + 1),
         "oversized scalar payload was accepted");
-    zox_tst_check(!load_component(world, target, component, NULL, sizeof(SaveTestInt)),
+    zox_tst_check(!trees_set_value(world, target, component, zox_id(Saved), NULL, sizeof(SaveTestInt)),
         "missing scalar payload was accepted");
-    zox_tst_check(!load_component(world, target, UINT64_MAX, buffer, sizeof(SaveTestInt)),
+    zox_tst_check(!trees_set_value(world, target, UINT64_MAX, zox_id(Saved), buffer, sizeof(SaveTestInt)),
         "invalid component id was accepted");
     zox_tst_check(zox_getv(target, SaveTestInt) == -123456, "malformed data replaced the last good value");
     buffer[0] = 0xA5;
-    zox_tst_check(!save_component(world, source, component, buffer, sizeof(SaveTestInt) - 1) &&
+    zox_tst_check(!trees_get_value(world, source, component, zox_id(Saved), buffer, sizeof(SaveTestInt) - 1) &&
         buffer[0] == 0xA5, "short output buffer was modified");
     zox_remove(source, SaveTestInt);
-    zox_tst_check(!save_component(world, source, component, buffer, sizeof(bytes) - 1),
+    zox_tst_check(!trees_get_value(world, source, component, zox_id(Saved), buffer, sizeof(bytes) - 1),
         "absent scalar was written");
     zox_setv(source, ID, 0);
     const ID unassigned = { 0 };
-    zox_tst_check(!save_component(world, source, zox_id(ID), buffer, sizeof(bytes) - 1) &&
-        !load_component(world, target, zox_id(ID), (const byte*) &unassigned, sizeof(unassigned)) &&
+    zox_tst_check(!trees_get_value(world, source, zox_id(ID), zox_id(Saved), buffer, sizeof(bytes) - 1) &&
+        !trees_set_value(world, target, zox_id(ID), zox_id(Saved), (const byte*) &unassigned, sizeof(unassigned)) &&
         !zox_has(target, ID), "an unassigned ID was serialized or restored");
     const ulong identity = 0xfedcba9876543210ull;
     zox_tst_check(restore_entity_id(world, source, identity), "could not assign the 64-bit identity fixture");
-    const size_t identity_size = save_component(world, source, zox_id(ID), buffer, sizeof(bytes) - 1);
+    const size_t identity_size = trees_get_value(world, source, zox_id(ID), zox_id(Saved), buffer, sizeof(bytes) - 1);
     zox_tst_check(identity_size == sizeof(ulong) &&
-        !load_component(world, target, zox_id(ID), buffer, identity_size) && !zox_has(target, ID),
+        !trees_set_value(world, target, zox_id(ID), zox_id(Saved), buffer, identity_size) && !zox_has(target, ID),
         "loading a duplicate identity was allowed or the payload size was wrong");
     zox_delete(source);
-    zox_tst_check(load_component(world, target, zox_id(ID), buffer, identity_size) &&
+    zox_tst_check(trees_set_value(world, target, zox_id(ID), zox_id(Saved), buffer, identity_size) &&
         resolve_entity_id(world, identity) == target, "64-bit identity did not round trip");
     zox_delete(target);
 }
@@ -116,13 +116,13 @@ static void zox_tst_save_portable_check(ecs* world) {
     size_t size;
     byte little_endian = 0;
     if (written && save_frame_read(file, &data, &size) == save_frame_ready) {
-        save_tree_cursor cursor = { data, size };
-        if (save_tree_take(&cursor, 17)) {
-            save_tree_field_record field;
-            while (save_tree_take_field(world, &cursor, &field, 1) && field.operation != save_tree_end) {
+        trees_cursor cursor = { data, size, save_file_form() };
+        if (trees_take(&cursor, 17)) {
+            trees_field_record field;
+            while (trees_take_field(world, &cursor, &field, 1) && field.operation != trees_end) {
                 const byte expected[] = { 4, 3, 2, 1 };
                 if (field.definition == zox_id(SaveTestInt)) {
-                    little_endian = field.operation == save_tree_typed_value && field.schema == 4 &&
+                    little_endian = field.operation == trees_typed_value && field.schema == 4 &&
                         field.size == sizeof(expected) && !memcmp(field.value, expected, sizeof(expected));
                     break;
                 }

@@ -77,6 +77,7 @@ The engine builds for these, all from the same code:
   or the Windows build breaks while Linux is fine. Build with `bsh/devops/windows.sh` when you touch shared code.
 - `long` is 32 bits on Windows (64 on Linux): use `ulong` and `lint` (64 bits everywhere) or `uint64_t`, never
   `long` for ids, keys, times or seeds, and print them with `%llu` / `%lld` and a cast.
+- A header only one system has (`linux/…`, `sys/…`) is kept from the others in src/includes.c, the web too: `bash bsh/devops/web.sh cube` builds it
 - Platform code sits behind `#ifdef` (`zox_windows`, `zox_linux`, `zox_android`, `zox_web`, `zox_xr`), so keep it out of
   gameplay modules.
 - Every target, its output and CI's nightly builds: [DevOps](../engine/devops.md).

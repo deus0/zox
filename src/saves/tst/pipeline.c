@@ -58,7 +58,7 @@ static byte zox_tst_save_journal_pipeline_ready(ecs* world) {
     }
     if (save_pipeline_phase == 2) {
         if (zox_has(root, SaveDirty)) return 0;
-        zox_tst_check(state->committed == save_pipeline_offset && state->count == 1,
+        zox_tst_check(state->committed == save_pipeline_offset && state->notes.count == 1,
             "excluded detail wrote data or its pending change was discarded");
         zox_setv(root, SaveLod, 1);
         zox_setv(child, SaveTestInt, 22);
@@ -66,7 +66,7 @@ static byte zox_tst_save_journal_pipeline_ready(ecs* world) {
         zox_remove(child, SaveTestTag);
         zox_link(world, child, SaveTestTreeLink, root);
         zox_link(world, child, SaveTestTreeLink, child);
-        zox_tst_check(state->count == 4 && zox_has(root, SaveDirty),
+        zox_tst_check(state->notes.count == 4 && zox_has(root, SaveDirty),
             "field observers did not coalesce entity and definition changes");
         save_pipeline_readonly = fopen(zox_tst_path("pipeline.zox"), "rb");
         zox_tst_check(save_pipeline_readonly != NULL, "could not open the failed-write fixture");
@@ -77,7 +77,7 @@ static byte zox_tst_save_journal_pipeline_ready(ecs* world) {
     if (save_pipeline_phase == 3) {
         zox_tst_waiting = "a write to a file that can't be written";
         if (!state->failed) return 0;
-        zox_tst_check(zox_has(root, SaveDirty) && state->count == 4 &&
+        zox_tst_check(zox_has(root, SaveDirty) && state->notes.count == 4 &&
             state->committed == save_pipeline_offset, "failed persistence cleared dirty state");
         if (save_pipeline_readonly) fclose(save_pipeline_readonly);
         save_pipeline_readonly = NULL;
@@ -89,7 +89,7 @@ static byte zox_tst_save_journal_pipeline_ready(ecs* world) {
     }
     if (zox_has(root, SaveDirty)) return 0;
     if (save_pipeline_phase == 4) {
-        zox_tst_check(!state->count && state->committed > save_pipeline_offset,
+        zox_tst_check(!state->notes.count && state->committed > save_pipeline_offset,
             "a retry did not commit its pending changes");
         save_pipeline_offset = state->committed;
         save_pipeline_phase++;

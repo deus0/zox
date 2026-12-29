@@ -10,7 +10,7 @@ What it should be: [design](../design/networking.md). Rooms on the lan, how they
 module of the module that owns it, with a test of several programs (network_lan) where it crosses machines.
 - Sharing like saving (2026-12-29): a thing and its components are marked shared and the engine does the rest, [plans/net_sync.md](../plans/net_sync.md). A step at a time, each looked over before the next
 	1. done: the journal's way there, and chat on it ([done.md](done.md))
-	2. saves' tree writer and reader in a sub module of their own, opened up to write for a peer too
+	2. done: saves' tree writer and reader in core, opened up to write for a peer too ([trees.md](../engine/trees.md))
 	3. a tree comes, changes and goes, with its children and links
 	4. only to who is near
 	5. a place in a small packet, sent when the copy would guess it wrong, and copies without what makes them run

@@ -1,6 +1,0 @@
-#include "bytes.c"
-#include "write.c"
-#include "replay_links.c"
-#include "read.c"
-#include "delta.c"
-#include "compact.c"

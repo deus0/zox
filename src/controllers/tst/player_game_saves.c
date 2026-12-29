@@ -430,7 +430,7 @@ byte zox_tst_player_game_saves_ready(ecs* world) {
                 const entity root = save_tree_owner(world, character);
                 const SaveJournal* journal = root ? zox_get(root, SaveJournal) : NULL;
                 const save_journal_state* state = journal ? journal->value : NULL;
-                if (!zox_tst_pgs_npcs && state && state->count) {
+                if (!zox_tst_pgs_npcs && state && state->notes.count) {
                     return 0;
                 }
             }

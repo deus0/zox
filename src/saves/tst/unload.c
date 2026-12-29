@@ -12,19 +12,19 @@ static void zox_tst_save_journal_overflow(ecs* world) {
     }
     save_journal_state* state = zox_getv(root, SaveJournal);
     FILE* file = zox_getv(root, FileLink);
-    state->fail_field_growth = 1;
+    state->notes.fail_field_growth = 1;
     zox_modified(root, SaveTestInt);
-    zox_tst_check(state->overflow && !state->count &&
+    zox_tst_check(state->notes.overflow && !state->notes.count &&
         save_journal_flush(world, root, file, state) &&
-        state->committed > 0 && !state->overflow, "initial snapshot could not recover from a lost notification");
+        state->committed > 0 && !state->notes.overflow, "initial snapshot could not recover from a lost notification");
     const long committed = state->committed;
-    state->fail_field_growth = 0;
+    state->notes.fail_field_growth = 0;
     zox_setv(root, SaveTestInt, 9);
-    state->capacity = state->count;
-    state->fail_field_growth = 1;
+    state->notes.capacity = state->notes.count;
+    state->notes.fail_field_growth = 1;
     zox_setv(root, SaveTestFloat, 2.5f);
     zox_tst_check(!save_journal_unload(world, root) && zox_alive(root) &&
-        state->committed == committed && state->count && zox_has(root, SaveDirty),
+        state->committed == committed && state->notes.count && zox_has(root, SaveDirty),
         "overflowed journal abandoned a dirty Saver or advanced its committed prefix");
     if (zox_alive(root)) zox_delete(root);
     file = fopen(path, "rb");

@@ -20,7 +20,7 @@ state use a journal. The steps below apply to gameplay trees.
    runtime creation order can change. Follow [persistent child slots](prefabs.md#persistent-child-slots)
    for generated children so replay matches the existing child instead of duplicating it.
 
-[Eligibility](../../src/saves/fun/eligibility.c) also checks `SaveLod`. Omitting a value below its detail
+[Eligibility](../../src/_/trees/fun/eligibility.c) also checks `SaveLod`. Omitting a value below its detail
 threshold differs from explicitly removing it. Use the [journal pipeline](../../src/saves/sys/journal.c)
 for changes, including moves and removals. A successful flush clears `SaveDirty`. Failed writes keep
 pending changes for retry. Exercise [unload and replay](../../src/saves/tst/unload.c) before releasing
@@ -28,14 +28,14 @@ a tree that may still have unsaved work.
 
 ## Check the boundary
 
-For an eligible fixed-size value, [save_component and load_component](../../src/saves/fun/component.c)
+For an eligible fixed-size value, [trees_get_value and trees_set_value](../../src/_/trees/fun/component.c)
 operate on a caller-owned buffer. This example exercises a single value between two live entities in a test.
 
 ```c
 byte buffer[sizeof(GlowRange)];
-const size_t written = save_component(world, source, zox_id(GlowRange), buffer, sizeof(buffer));
+const size_t written = trees_get_value(world, source, zox_id(GlowRange), zox_id(Saved), buffer, sizeof(buffer));
 zox_tst_check(written == sizeof(buffer) &&
-    load_component(world, destination, zox_id(GlowRange), buffer, written) &&
+    trees_set_value(world, destination, zox_id(GlowRange), zox_id(Saved), buffer, written) &&
     zox_getv(destination, GlowRange) == zox_getv(source, GlowRange),
     "range failed to round-trip [%zu bytes]", written);
 ```
