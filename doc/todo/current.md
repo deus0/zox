@@ -223,18 +223,30 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       the screen shows is the one to read. One cause is found and fixed (a portal open as a build without logs saves, [done.md](done.md)): whether it was this one
       is known once a leave fails again, the screen and the log now name what stopped it
 4. [ ] [bones] hands stay flat open as a character walks ([characters.md](characters.md), Hands)
-5. [ ] [models] Block Res changed in the main menu leaves its torches and other small models and its people as they were (2026-12-30). People: a body's
-      depth is read only as it's built, so those there have to be built again. Torches: being looked into
-6. [ ] [xr] your own hat and head, as the eyes come close: a part they're in isn't drawn, at once. To try in a headset, and against a fade that starts as
-      the brim comes near, by the same dots a body streams in with (2026-12-30)
-7. [ ] [models] Outlines changed in the settings only shows on what's made after (2026-12-30): the lines are baked into a block's model as its graph runs
-      (`block_node`, src/models/sys/block.c). The models already there run their graphs again, as Block Res has them do (src/models/ins/refine.c)
+5. [ ] [models] Block Res changed in the main menu leaves its people as they were, and some small models (2026-12-30). People: a body's
+      depth is read only as it's built, so those there have to be built again (with the genes work, 0.3 item 24). Small models: a lod lost between two workers, being fixed
+6. [ ] [xr] your own hat and head, as the eyes come close: a part they're in isn't drawn, at once. Good for now (2026-12-30): tried in a headset in the first
+      week of January, and only if it needs polish then, a fade that starts as the brim comes near, by the same dots a body streams in with
+7. [ ] [models] outlines follow the settings (2026-12-30), both parts looked at together, as one run of a model's graph draws its lines:
+      - Outlines changed only shows on what's made after: the lines are baked into a block's model as its graph runs (`block_node`,
+        src/models/sys/block.c). The models already there run their graphs again, as Block Res has them do (src/models/ins/refine.c)
+      - Block Res changed, the models made again have no outlines. The cause isn't known: the graph runs its outline step again there, so look at
+        what's drawn after it first (a lod's mesh, a solid block's baked faces) with a picture before and after, at each Outlines step
 8. [ ] [ui] the tooltip and the mouse are tiny on a big screen (2560x1440, 2026-12-30). Read in the code, not run: both are made once with the first canvas
       (src/huds/fun/game_ui.c), so a window that grows after leaves them at its first size, menus opened later are right. And the scale stops at 4
-      (`calculate_ui_scale`), what a 1080 high screen gets, so everything is a quarter smaller there than it should be
-9. [ ] [rendering] outlines of see through things don't blend (the jelly over a vine's lines, 2026-12-30). Read in the code, not run: the outline mask keeps one
-      model a pixel (doc/features/outlines.md), so a see through one takes the place of what's seen through it: its lines stop at the jelly's edge
-      and the jelly's own are drawn as dark as a solid's. Wanted: lines behind it seen through it, its own fainter by how see through it is
+      (`calculate_ui_scale`), what a 1080 high screen gets, so everything is a quarter smaller there than it should be. Being fixed
+9. [ ] [rendering] the outline pass and see through drawing don't fit together (the jelly over a vine's lines, 2026-12-30): not the jelly's model, nor the lines baked
+      into blocks. Read in the code, not run: the lines are drawn over the finished picture (`outline()`, render_texture_rgb.frag) from a mask that keeps
+      one model a pixel (doc/features/outlines.md), and the jelly writes it as a solid does. So it takes the place of what's seen through it, whose lines stop
+      at its edge, and its own are as dark as a solid's. Wanted: lines behind it seen through it, its own fainter by how see through it is. The way
+      picked (2026-12-30): solid things' lines drawn first, then what's see through blended over them, its own lines blended by how see through it is.
+      The steps and the cost on both backends written down first
+10. [ ] [stats] a fighting npc's health bar and its label over its head are at times drawn as wide as can be: still there on Windows after the first fix
+      (18794d76f, a bar with no most yet), tried 2026-12-30. Looked at next: what a 3D ui's width is divided by, its canvas's height
+      (src/ui/canvas3/sys/mesh.c, src/ui/texts/sys/glyph_map.c, positions.c), as it spawns and as its text changes
+11. [ ] [blocks] a torch looks the same at Block Res 4, 5 and 6 (2026-12-30): it was all square boxes, and a box is as square at any detail. Being made again round,
+      with a metal band round the end of its stick and the one on a wall leaning. Then the other small models that are boxes and shouldn't be: lamps,
+      posts, legs of tables and chairs
 ## 0.5 Quest play test 2026-12-21
 1. [ ] [xr] the stat pane on the left wrist: its transforms broken on the Quest (fine in the simulator), smaller
       - 12-21 fixed in the simulator (31ee863b3): full stats hide their bars, the pane drew 4x larger (its metres
