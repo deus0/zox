@@ -96,8 +96,15 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
         a move costs a tag, a table change and the data read again on another core
       - the ones worth it work it out on the workers and tag what's to be made, an observer of the tag spawns it after. Many can
         spawn by an observer and need no system on the main thread at all: those are listed too, whatever they cost
-      - the 36 left in work again (2026-12-29). Fewer phases, 20 today and the goal 6 or fewer, worked out from
-        the data first ([phases.md](../plans/phases.md)), waits on its yes (a core change)
+      - the 36 left in work again (2026-12-29). 22 moved, the 25 left say why
+      - fewer phases, 20 today and the goal 6 or fewer, agreed 2026-12-29: one at a time, each measured (average and slowest frame) before the
+        next, once arms and legs are in (item 13). What each needs from the data is in [phases.md](../plans/phases.md)
+        1. phases with no wait between them become one, about 10 left, what leaned on the order inside one written down
+        2. poses go by their skeleton: follow, locals and bodies in one
+        3. a push is its giver's: contacts and physics in update
+        4. sounds and rays in update, matrices measured on the main thread
+        5. tags put on and taken off in one frame, then drawing first
+        6. poses in update, once every limb is moved by its muscles
 10. [ ] [towns] shops: dyes, a merchant, the shop's house, then buying (in work, [next.md](next.md)), then smithy, farmhouse and guard tower
       - an npc picks what it wears itself, by what it sees an item is worth ([items.md](../design/items.md#worth)): merchants go for the
         dearest hat they can afford. With the shop's prices, both need an item's worth
