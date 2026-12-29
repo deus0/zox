@@ -46,6 +46,14 @@ A village with no shop is visited by one now and then (asked 2026-12-30).
 - they stay a while, then roll the rug up and go on to the next. A village has them there some days and not others
 - try to steal from them and they attack you, and they're of a high level: anyone alone on the roads with goods worth having is
 
+## Shut at night
+
+- at dusk the merchant locks the shop's door from the inside and goes up to bed, and unlocks it in the morning (decided 2026-12-30)
+- they do it with the key, an item of theirs that matches that door ([items.md](items.md)). With no key on them they can't
+- a locked door tried rattles and stays shut, and says the shop's closed
+- whoever's still inside at dusk is asked to leave first, so nobody's locked in
+- there's no picking a lock yet
+
 ## Dyes
 - a realm has its dyes as it has its metals: each a tier, named, of the realm's own colours, the rarer the more vivid and the dearer
 - the lowest are dull and near the cloth's own colour, what most people wear. The highest are deep and clear, seen across a square

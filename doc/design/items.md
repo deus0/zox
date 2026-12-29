@@ -6,6 +6,7 @@
     - can light and run away
     - blows up cracked walls which are semi hiding in dungeons or around moutnains
 - Keys: Open locked doors, like zelda, the chains unlock animation
+    - a key fits the one lock it's made for, and locks it as well. Npcs carry and use theirs as a player does, i.e. a merchant their shop's
 - Weapons: they are attached to hand, but are not combined, in order to do things like throw them
 - Throwing Weapons: They are released and thrown, the character will do a animation, like grabbing another from their backpack
 

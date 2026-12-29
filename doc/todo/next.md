@@ -169,6 +169,16 @@ Previews are visual reports and marketing in one: screenshots and gifs of what t
 2. the skill call allies: allies within its reach (`combat_allies`, src/combat/fun/allies.c) fight who attacked the caller
 3. elders given both and a lot of mana, in the game's data. An npc puts the shield up and calls when attacked
 
+## The boss slime ([dungeons.md](../design/dungeons.md#the-boss-slime), asked 2026-12-30)
+
+1. a found chest is never loot itself ([rewards.md](../design/rewards.md), decided 2026-12-30): smashed, its loot spills and no chest drops. That's the main
+   thing. Then it disappears once emptied, one a player put down stays
+2. chests in tiers, each its look and its loot group (src/items/loot, src/vodes/chests)
+3. a boss room, bigger and higher than the others, one a dungeon, with the highest chest in it
+4. the boss: a big slime with big health, its tentacles the skill there is (src/skills/sys/tentacle.c)
+5. the slam and the acid shot, skills any character can have
+6. it splits into smaller slimes as it dies: what a character leaves when it dies is the game's data, so others can
+
 ## Flowers for the elder, and your first pal ([quests.md](../design/quests.md), [zoxemon.md](../design/zoxemon.md), asked 2026-12-30)
 The second quest of a chain, offered by the elder once the first (find a town) is handed in:
 1. a quest that follows another: its giver offers it only to who handed in the one before. Any quest can name the one it follows, in the game's data

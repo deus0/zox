@@ -133,7 +133,9 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - its merchant stops you at the door with a ware you haven't paid for, till then it only goes back to its place
       - the talk window covers the merchant's face, their monocle and hat with it: the talk's camera or its window leaves it clear
       - its merchant turns after you while you carry one, now only their head does, as any npc's
-      - its merchant goes up to their bed at night, so nobody's at the counter: whether the shop is shut then, its door locked, is to decide
+      - it's shut at night (decided 2026-12-30, [shops.md](../design/shops.md#shut-at-night)): 1) a door that can be locked, and kept so with its chunk, 2) a key item
+        that names its lock, 3) the merchant has their shop's and locks up at dusk, unlocks by day, 4) npcs find no way through a locked door they
+        have no key to. Picking locks is for later
       - an npc picks what it wears itself, by what it sees an item is worth ([items.md](../design/items.md#worth)): merchants go for the
         dearest hat they can afford. With the shop's prices, both need an item's worth
       - it sells zoxballs, potions, gear and the rest, a kind rolled first so blocks don't fill it, a potion and a zoxball always there
