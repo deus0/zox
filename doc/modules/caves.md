@@ -16,7 +16,7 @@ region   core Generating: each module's observer adds its work (src/_/fun/genera
                 spawn       spawn_cave_worm (ins/): its children, in the same merge as its GenerateCaves goes
 
 chunk    Generating: landfill → caves → vegetation → towns → dungeons → light (each its tag)
-              cave_chunk_system (sys/chunks.c)  zoxp_octree_write, threaded
+              cave_chunk_system (sys/chunks.c)  zoxp_update, threaded
                 waits       while its region (chunk → TunkLink → RegionLink) is Generating
                 gathers     cave_segments_in (fun/region.c): the segments whose box reaches the chunk
                 carves      cave_carve (fun/geometry.c), under its octree lock, at the chunk's depth

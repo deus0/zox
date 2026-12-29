@@ -335,10 +335,9 @@ stale geometry.
 `chunk_mesh_group_ready` then requires every changed mesh to be planned, built, lit, uploaded, with no pending GPU fence and
 revision-current, with no unfinished generation. Targets with unfinished build/upload tags skip full plan matching until
 that work completes; final publication still performs every readiness and revision check. `chunk_mesh_group_commit`
-performs the visibility changes together in a deferred ECS merge. The queue, transition and hold systems run on the main
-thread in `zoxp_cameras`, after transforms and before rendering, reusing the existing render merge rather than adding
-sync points between layout and IK workers. It remains single-threaded because it can spawn prepared meshes and must not
-mutate an immediate Flecs table while that table is locked.
+performs the visibility changes together in a deferred ECS merge. The transition system runs on the main
+thread in `zoxp_spawn`, as it can spawn prepared meshes, and what it shows is drawn the same frame. What it swaps was queued by a worker the frame
+before (`chunk_mesh_queue_system`), and it asks again if a chunk is still dirty. The healing of borders and the hold run on workers too.
 
 A first reveal has no `ActiveDepth`, so it is open to its neighbours while unseen. Its first mesh and any active
 neighbours' border revisions still publish together. `chunk_first_group` checks that adjacent first meshes do not become

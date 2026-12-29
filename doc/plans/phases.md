@@ -1,7 +1,7 @@
 # Fewer phases
 
-A frame has 20 phases and 10 waits (merges) today, from flecs' own 8 before 2026-09-17. This works out from the data how many it
-needs. The answer on paper is 3, and 2 once poses are forces. Nothing is built or measured yet.
+A frame has 15 phases (20 before 2026-12-29) and 10 waits (merges) today, from flecs' own 8 before 2026-09-17. This works out from the data how many it
+needs. The answer on paper is 3, and 2 once poses are forces. Step 1 is half built, the rest not yet.
 
 ## What a wait is for
 

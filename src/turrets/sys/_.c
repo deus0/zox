@@ -30,7 +30,7 @@ void zox_systems_turrets(ecs* world) {
     );
     zox_system(
         turret_glance_system,
-        zoxp_post_update,
+        zoxp_update,
         [in] core.Target,
         [in] transforms3.Position3D,
         [in] transforms3.Rotation3D,

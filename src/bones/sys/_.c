@@ -42,7 +42,7 @@ void zox_systems_bones(ecs *world) {
     // Builds skeleton meshes from their parents vox
     zox_system(
         skeleton_mesh_build_system,
-        zoxp_octree_read,
+        zoxp_update,
         [in] rendering.RenderDepth,
         [out] rendering.MeshIndicies,
         [out] rendering.MeshVertices,
@@ -54,7 +54,7 @@ void zox_systems_bones(ecs *world) {
     // fills gpu skeleton meshes' grids from their vox, read as the cpu build reads it (sys/skeleton_gpu.c)
     zox_system(
         skeleton_mesh_grid_system,
-        zoxp_octree_read,
+        zoxp_update,
         [in] rendering.RenderDepth,
         [out] rendering.GridVoxels,
         [out] rendering.GridFaces,

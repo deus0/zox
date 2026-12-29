@@ -16,7 +16,7 @@ One line each, its next step named. One that stops with work left has it handed 
 |---|---|---|
 | npcs' ways: the search over the heat map is in and critters stray off the roads. On villagers now, home at dusk along the roads and in at their door (the neurals worker) | 0.3 item 2 | the two brains' experiments, one view of what an npc is up to that grows with each |
 | new blocks from graph files, one a task, and turret shots (bullet, smoke, laser), by the local model | 0.3 items 12 and 18 | the rarest metals' turrets shoot the laser |
-| the last systems off the main thread by the local model, fewer phases beside it (15 of 20 tried on a branch) | 0.3 item 9 | step 1 is measured and landed, then the next |
+| the last systems off the main thread by the local model, fewer phases beside it (15, from 20) | 0.3 item 9 | the other 5 phases of step 1, then poses by their skeleton |
 | playing together, the sharing plan ([net_sync.md](../plans/net_sync.md)): chat, the players' list and step 1 are in. Step 2 too, saves and sharing use one tree code in `src/_/trees`. Step 3 is made (a thing shared comes, changes and goes) and waits for a yes, as core's tree code grew with it. On step 4 now, only what's near | 0.3 item 21 | step 5, small packets, then npcs |
 | a floating jelly for the main menu, its body first (begun 2026-12-29) | 0.3 item 17 | its skills, a grab and a sting |
 | unlimited blocks: the plan is written ([unlimited_blocks.md](../plans/unlimited_blocks.md)), a yes to it is waited for | [next.md](next.md) | its step 1, tables as long as the realm has blocks |

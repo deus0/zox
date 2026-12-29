@@ -18,7 +18,7 @@ void zox_systems_heights(ecs* world) {
     zox_on_add(tunk_heights_generate_event, [out] core.GenerateCounter, [none] tunks.Tunk, [none] core.Generating);
     zox_system(
         landfill_chunk_system,
-        zoxp_octree_write,
+        zoxp_update,
         [in] chunks3.ChunkPosition,
         [in] rendering.RenderDistance,
         [inout] chunks.NodeDepth,

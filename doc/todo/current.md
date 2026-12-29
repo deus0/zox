@@ -99,9 +99,9 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - the ones worth it work it out on the workers and tag what's to be made, an observer of the tag spawns it after. Many can
         spawn by an observer and need no system on the main thread at all: those are listed too, whatever they cost
       - the 36 left in work again (2026-12-29). 22 moved, the 25 left say why
-      - fewer phases, 20 today and the goal 6 or fewer, agreed 2026-12-29: one at a time, each measured (average and slowest frame) before the
+      - fewer phases, 15 today (20 before 2026-12-29) and the goal 6 or fewer, agreed 2026-12-29: one at a time, each measured (average and slowest frame) before the
         next, once arms and legs are in (item 13). What each needs from the data is in [phases.md](../plans/phases.md)
-        1. phases with no wait between them become one, about 10 left, what leaned on the order inside one written down
+        1. phases with no wait between them become one, about 10 left (5 of 10 gone, 15 left, the same speed), what leaned on the order inside one written down
         2. poses go by their skeleton: follow, locals and bodies in one
         3. a push is its giver's: contacts and physics in update
         4. sounds and rays in update, matrices measured on the main thread

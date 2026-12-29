@@ -14,7 +14,7 @@ void zox_systems_chunks3(ecs *world) {
     // NOTE: Writes to VoxelNode
     zox_system(
         clone_vox_system,
-        zoxp_octree_write,
+        zoxp_update,
         [out] CloneVox,
         [out] chunks3.VoxelNode,
         [out] chunks.NodeDepth,
@@ -25,7 +25,7 @@ void zox_systems_chunks3(ecs *world) {
     );
     zox_system(
         combine_vox_system,
-        zoxp_octree_write,
+        zoxp_update,
         [in] chunks3.CombineList,
         [in] chunks3.CombinePositions,
         [out] chunks3.ChunkSize,
@@ -64,7 +64,7 @@ void zox_systems_chunks3(ecs *world) {
     zox_observer(chunk_entities_distance_event, EcsOnSet, [in] rendering.RenderDistance);
     zox_system(
         voxel_octree_optimize_system,
-        zoxp_octree_write,
+        zoxp_update,
         [out] chunks3.VoxelNode,
         [out] chunks3.VoxelNodeLock,
         [none] chunks3.Chunk3,
@@ -92,7 +92,7 @@ void zox_systems_chunks3(ecs *world) {
     );
     zox_system(
         voxel_update_queue_system,
-        zoxp_octree_write,
+        zoxp_update,
         [in] chunks.NodeDepth,
         [out] chunks3.VoxelNodeQueue,
         [out] chunks3.VoxelNode,

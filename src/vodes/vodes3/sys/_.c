@@ -63,7 +63,7 @@ void zox_systems_vodes3(ecs* world) {
     // NOTE: Writes to VoxelNode
     zox_system(
         vodes_despawn_system,
-        zoxp_octree_write,
+        zoxp_update,
         [in] rendering.RenderDepth,
         [out] chunks3.VoxelNode,
         [none] chunks3.BlocksSpawned,
@@ -73,7 +73,7 @@ void zox_systems_vodes3(ecs* world) {
     // NOTE: Writes to VoxelNode
     zox_system(
         vodes_remove_system,
-        zoxp_octree_write,
+        zoxp_update,
         [out] chunks3.VoxelNode,
         [none] chunks3.BlocksSpawned,
         [none] chunks3.VoxelNodePostDirty,
@@ -110,7 +110,7 @@ void zox_systems_vodes3(ecs* world) {
     );
     zox_system_1(
         vodes_spawn_system,
-        zoxp_spawn, // zoxp_octree_write, // zoxp_spawn,
+        zoxp_spawn,
         [in] chunks.NodeDepth,
         [in] rendering.RenderDistance,
         [in] transforms3.Position3D,

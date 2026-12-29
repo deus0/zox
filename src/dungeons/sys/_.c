@@ -31,7 +31,7 @@ void zox_systems_dungeons(ecs* world) {
     // Carves them into chunks as they generate, after towns (towns/sys/walls.c), before their light
     zox_system(
         dungeon_chunk_system,
-        zoxp_octree_write,
+        zoxp_update,
         [in] chunks.NodeDepth,
         [in] chunks3.ChunkPosition,
         [out] core.GenerateCounter,

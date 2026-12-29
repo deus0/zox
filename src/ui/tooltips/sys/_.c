@@ -9,7 +9,7 @@ void zox_systems_tooltips(ecs* world) {
     // After mouse_element_system links the pointer, before the layouts use the fitted position.
     zox_system(
         tooltip_position_system,
-        zoxp_post_update,
+        zoxp_update,
         [in] layouts.Anchor,
         [out] layouts.LayoutPosition,
         [none] tooltips.Tooltip,

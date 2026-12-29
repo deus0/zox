@@ -84,7 +84,7 @@ void zox_systems_lights3(ecs* world) {
     );
     zox_system(
         light_beam_system,
-        zoxp_octree_write,
+        zoxp_update,
         [in] chunks3.VoxelNode,
         [in] chunks3.ChunkNeighbors,
         [out] lights.LightLock,
@@ -96,7 +96,7 @@ void zox_systems_lights3(ecs* world) {
     );
     zox_system(
         light_flood_system,
-        zoxp_octree_write,
+        zoxp_update,
         [in] chunks3.VoxelNode,
         [in] chunks3.ChunkNeighbors,
         [out] lights.LightLock,
@@ -123,7 +123,7 @@ void zox_systems_lights3(ecs* world) {
     // NOTE: This needs to be queue dependent
     zox_system(
         voxel_light_system,
-        zoxp_queue_process, // zoxp_octree_write
+        zoxp_queue_process,
         [in] chunks3.VoxelNodeQueue,
         [in] chunks.NodeDepth,
         [in] chunks3.ChunkNeighbors,
@@ -139,7 +139,7 @@ void zox_systems_lights3(ecs* world) {
     // this kinda has issues atm hmm
     zox_system(
         light_node_reduce_system,
-        zoxp_octree_write,
+        zoxp_update,
         [out] lights.LightLock,
         [out] lights3.LightOctree,
         [out] lights3.BlockLightOctree,
@@ -164,7 +164,7 @@ void zox_systems_lights3(ecs* world) {
     // NOTE: Runs before MeshDirty upload, geometry upload waits for these colors
     zox_system(
         build_smooth_lights_system,
-        zoxp_octree_read,
+        zoxp_update,
         [in] rendering.RenderDepth,
         [in] rendering.MeshColors,
         [none] rendering.ChunkMesh,

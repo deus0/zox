@@ -1,8 +1,8 @@
 #pragma once
 
-extern ecs_entity_t zoxp_begin, zoxp_spawn, zoxp_octree_write, zoxp_octree_read;
-extern ecs_entity_t zoxp_update, zoxp_post_update, zoxp_contacts, zoxp_physics, zoxp_follow, zoxp_locals, zoxp_bodies, zoxp_hierarchy;
-extern ecs_entity_t zoxp_views, zoxp_matrices, zoxp_cameras, zoxp_gpu_upload, zoxp_render;
+extern ecs_entity_t zoxp_begin, zoxp_spawn;
+extern ecs_entity_t zoxp_update, zoxp_contacts, zoxp_physics, zoxp_follow, zoxp_locals, zoxp_bodies, zoxp_hierarchy;
+extern ecs_entity_t zoxp_matrices, zoxp_gpu_upload, zoxp_render;
 extern ecs_entity_t zoxp_end, zoxp_cleanup, zoxp_writable;
 
 // aliases, names for what a system does
@@ -12,11 +12,11 @@ extern ecs_entity_t zoxp_end, zoxp_cleanup, zoxp_writable;
 #define zoxp_inputs_enable zoxp_update
 #define zoxp_inputs_update zoxp_update
 #define zoxp_load zoxp_physics
-#define zoxp_save zoxp_post_update
+#define zoxp_save zoxp_update
 #define zoxp_queue_process zoxp_physics
 #define zoxp_inputs_extract zoxp_spawn
-#define zoxp_voxels_generate zoxp_octree_write
-#define zoxp_voxels_lights zoxp_octree_read
+#define zoxp_voxels_generate zoxp_update
+#define zoxp_voxels_lights zoxp_update
 #define zoxp_time zoxp_end
 #define zoxp_render_end zoxp_end
 #define zoxp_reset zoxp_cleanup
@@ -86,20 +86,15 @@ entity zox_phase_barrier(ecs* world, const char* name, entity after) {
 // the phases, in order (doc/engine/systems.md)
 entity zoxp_begin;              // the frame begun: sdl events, the xr frame
 entity zoxp_spawn;              // main thread: spawning, inputs read
-entity zoxp_gpu_upload;         // main thread: meshes and textures to the gpu
-entity zoxp_octree_write;       // voxel octrees written
-entity zoxp_octree_read;        // voxel octrees read
-entity zoxp_update;             // state, ui, inputs to movement
-entity zoxp_post_update;        // the end of the update: saves written, who may touch whom looked for
+entity zoxp_gpu_upload;         // main thread: meshes and textures to the gpu. With no window it and zoxp_render are off (apps/fun/headless.c)
+entity zoxp_update;             // state, ui, inputs to movement, voxels and lights (their octrees locked), saves written
 entity zoxp_contacts;           // after a barrier: what bodies do to each other, every push of the frame in
 entity zoxp_physics;            // after a barrier: movement, collisions
 entity zoxp_follow;             // after a barrier: what follows moved bodies (trails, ik targets, orbit cameras)
 entity zoxp_locals;             // after a barrier: local transforms placed (ui layouts, ik solves)
 entity zoxp_bodies;             // bones as bodies on their joints, after every pose: posed by their skeleton's worker, in zoxp_locals too
-entity zoxp_hierarchy;          // main thread: local to world transforms, parents first
-entity zoxp_views;              // main thread: what goes by the cameras once they're placed (portals' views, rays at canvases)
-entity zoxp_matrices;           // everything placed: world transforms to matrices, what reads them (sounds, rays)
-entity zoxp_cameras;            // view and projection matrices
+entity zoxp_hierarchy;          // main thread: local to world transforms, parents first, then what goes by them (portals' views, rays at canvases)
+entity zoxp_matrices;           // everything placed: world transforms to matrices, the cameras', what reads them (culling, sounds, rays)
 entity zoxp_render;             // main thread: drawing
 entity zoxp_end;                // main thread: time, the frame presented
 entity zoxp_cleanup;            // states removed, entities destroyed
@@ -111,14 +106,10 @@ void initialize_zox_phases(ecs* world) {
     zoxp_begin = zox_phase(world, "zoxp_begin");
     zox_phase_after(zoxp_spawn, zoxp_begin);
     zox_phase_after(zoxp_gpu_upload, zoxp_spawn);
-    zox_phase_after(zoxp_octree_write, zoxp_gpu_upload);
-    // no barrier between octree writes and reads: both lock the octrees they touch (thread_safety.md)
-    zox_phase_after(zoxp_octree_read, zoxp_octree_write);
-    zox_phase_after(zoxp_update, zoxp_octree_read);
-    zox_phase_after(zoxp_post_update, zoxp_update);
+    zox_phase_after(zoxp_update, zoxp_gpu_upload);
     // pushes are given through links (a skeleton's balance, a player's controls, a hit), by another worker than the one that steps
     //  the body: all of them in before the contacts are worked out from them, and those before a body steps
-    const entity contacts_sync = zox_phase_barrier(world, "zoxp_contacts_sync", zoxp_post_update);
+    const entity contacts_sync = zox_phase_barrier(world, "zoxp_contacts_sync", zoxp_update);
     zox_phase_after(zoxp_contacts, contacts_sync);
     const entity physics_sync = zox_phase_barrier(world, "zoxp_physics_sync", zoxp_contacts);
     zox_phase_after(zoxp_physics, physics_sync);
@@ -130,12 +121,11 @@ void initialize_zox_phases(ecs* world) {
     const entity locals_sync = zox_phase_barrier(world, "zoxp_locals_sync", zoxp_follow);
     zox_phase_after(zoxp_locals, locals_sync);
     zox_phase_after(zoxp_bodies, zoxp_locals);
-    // hierarchy and views are one main thread run: the workers stop and start round it, it needs no barriers
+    // one main thread run: the workers stop and start round it, it needs no barriers. Its systems are in the order their modules use each other,
+    //  transforms first
     zox_phase_after(zoxp_hierarchy, zoxp_bodies);
-    zox_phase_after(zoxp_views, zoxp_hierarchy);
-    zox_phase_after(zoxp_matrices, zoxp_views);
-    zox_phase_after(zoxp_cameras, zoxp_matrices);
-    zox_phase_after(zoxp_render, zoxp_cameras);
+    zox_phase_after(zoxp_matrices, zoxp_hierarchy);
+    zox_phase_after(zoxp_render, zoxp_matrices);
     // zoxp_end (time, present: main thread) straight after zoxp_render, one main thread op, then the cleanup
     //  (multi threaded): between them it made 2 merges (doc/engine/systems.md Audit)
     zox_phase_after(zoxp_end, zoxp_render);

@@ -13,19 +13,14 @@ the one before:
 | `zoxp_begin` | the frame begun: sdl events, the xr frame |
 | `zoxp_spawn` | spawning: characters, ui, chunks' npcs, stats (`zoxp_inputs_extract` too), includes threaded work |
 | `zoxp_gpu_upload` | meshes and textures to the gpu, main thread |
-| `zoxp_octree_write` | voxel octrees written (blocks placed, terrain generated) |
-| `zoxp_octree_read` | octrees read (chunk sides, lights), no barrier, see [thread_safety.md](thread_safety.md) |
 | `zoxp_update` | state and update (`zoxp_state`, `zoxp_initialize`, `zoxp_files`, inputs) |
-| `zoxp_post_update` | the end of the update, in its run: saves written (`zoxp_save`), who may touch whom looked for |
 | `zoxp_contacts` | after a barrier: what bodies do to each other, every push of the frame in |
 | `zoxp_physics` | after a barrier: movement (`zoxp_load`), see [physics.md](../modules/physics.md) |
 | `zoxp_follow` | what follows moved bodies: trails, ik targets, orbit cameras, after a barrier |
 | `zoxp_locals` | after a barrier: local transforms placed, ui layouts, ik solves |
 | `zoxp_bodies` | bones as bodies on their joints, after every pose, by the worker that posed them (bones/muscles/sys/bodies.c) |
-| `zoxp_hierarchy` | main thread: local to world transforms, parents first (see [Trees by depth](#trees-by-depth)) |
-| `zoxp_views` | main thread, the same run: what goes by the cameras once they're placed: portals' views, rays at canvases |
-| `zoxp_matrices` | everything placed: world transforms to matrices, what reads places (sounds, rays) |
-| `zoxp_cameras` | view and projection matrices, chunks culled |
+| `zoxp_hierarchy` | main thread: local to world transforms, parents first, then what goes by them (portals' views, rays at canvases) (see [Trees by depth](#trees-by-depth)) |
+| `zoxp_matrices` | everything placed: world transforms to matrices, the cameras', what reads them (chunks culled, sounds, rays) |
 | `zoxp_render` | drawing, main thread |
 | `zoxp_end` | time, presenting the frame (`zoxp_time`, `zoxp_render_end`), main thread: one run with `zoxp_render` |
 | `zoxp_cleanup` | removing states, destroying (`zoxp_reset`, `zoxp_remove`, `zoxp_destroy`, `zoxp_inputs_reset`) |
@@ -47,17 +42,15 @@ An immediate system's own step ends with none ([when it costs one](thread_safety
 | Phase | Systems | Main thread | Merges | For |
 |---|---|---|---|---|
 | `zoxp_dbg_begin`, `zoxp_begin` | 6 | all | | test frame, sdl events, xr frame begin |
-| `zoxp_spawn` | 124 | all | | spawning, inputs, realm data, sounds |
+| `zoxp_spawn` | 130 | all | | spawning, inputs, realm data, sounds |
 | `zoxp_gpu_upload` | 16 | all | 1 | meshes, textures to the gpu: ends the frame's first main thread run |
-| `zoxp_octree_write`, `zoxp_octree_read` | 14 | | | terrain, lights (octrees locked, no barrier) |
-| `zoxp_update`, `zoxp_post_update` | 174 | | | state, update, ui, inputs to movement, saves' journals |
+| `zoxp_update` | 188 | | | state, ui, inputs to movement, terrain and lights (octrees locked), saves' journals |
 | `zoxp_contacts` | 1 | | | loose bodies solved, one worker |
 | `zoxp_physics` | 12 | | | gravity, movement, collisions |
 | 4 barriers (`*_sync`) | 8 | | 4 | two round the contacts, two in the transform chain ([thread_safety.md](thread_safety.md)) |
 | `zoxp_follow` .. `zoxp_bodies` | 18 | | 1 | ik, layouts, bodies |
-| `zoxp_hierarchy`, `zoxp_views` | 7 | all | 1 | everything placed, one main thread run |
-| `zoxp_matrices` | 11 | | | matrices, sounds, rays |
-| `zoxp_cameras` | 7 | 5 | 1 | view matrices, culling; its main thread systems start the render run |
+| `zoxp_hierarchy` | 7 | all | 1 | everything placed, one main thread run |
+| `zoxp_matrices` | 13 | | 1 | matrices, sounds, rays |
 | `zoxp_render`, `zoxp_end` | 15 | all | 1 | drawing, time, present |
 | `zoxp_cleanup` | 39 | | 1 | resets, destroys |
 | `zoxp_writable` | 2 | `[!]` | | particles in batches; saves' identify, the player's journal and the pals' are off till asked for |

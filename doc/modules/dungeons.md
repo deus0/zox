@@ -21,7 +21,7 @@ region   core Generating: each module's observer adds its work (src/_/fun/genera
 
 chunk    Generating: landfill → caves → vegetation → towns → dungeons → light (each its tag, src/_/fun/generate.c)
                                                           │
-              dungeon_chunk_system (sys/chunks.c) ────────┘  zoxp_octree_write, threaded
+              dungeon_chunk_system (sys/chunks.c) ────────┘  zoxp_update, threaded
                 waits       while its region (chunk → TunkLink → RegionLink) is Generating: its layouts are all in
                 gathers     dungeon_boxes_in (fun/region.c): checks each dungeon's 3D bounds, then its boxes
                 carves      dungeon_boxes_in_chunk (fun/geometry.c), under its octree lock, at the chunk's depth

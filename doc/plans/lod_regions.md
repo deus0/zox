@@ -58,6 +58,6 @@ Leaving a waiting region out of the swap's queue until a mesh it waits on builds
 was reverted as unmaintainable. A plain ECS form needs the region's meshes found from its root:
 
 - MeshGroupOwner as a relationship, (MeshGroupOwner, root) on each prepared mesh (a chunks3 component: core)
-- a root waiting gets a ChunkRegionWaiting tag, left out of chunk_mesh_queue_add_system's query
+- a root waiting gets a ChunkRegionWaiting tag, left out of chunk_mesh_queue_system's query
 - a lights3 transitions system over tagged roots removes the tag once no (MeshGroupOwner, root) mesh still builds
   (BuildMesh, MeshDirty, not MeshBuilt): no counter, no other module writes the tag

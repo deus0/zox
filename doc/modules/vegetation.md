@@ -16,7 +16,7 @@ are the biome's data, not this module's.
 |---|---|---|
 | `vegetation_map_system` | zoxp_update (sys/_.c) | fills a tunk's `VegetationMap` from its `BiomeMap`: per cell the biome's TreeChance makes a tree (`is_tree_at`), with room round it if it's a grown one (`tree_has_room`), else its ground cover (`get_ground_cover`); skipped while `zox_disable_vegetation` |
 | `tunk_vegetation_generate_event` | zox_on_add (sys/_.c) | on a tunk generating, sets `GenerateVegetation` to begin its map |
-| `vegetation_chunk3_system` | zoxp_octree_write (sys/_.c) | draws a chunk's plants into its voxels, top chunks only, after landfill and caves: skips lake dips, dirt, heights outside the grass and stone band, cave mouths; weeds, trees, flowers, soil under non-tree plants; waits for its trees' models before it writes (`grown_trees_wait`); counts `GenerateCounter` down |
+| `vegetation_chunk3_system` | zoxp_update (sys/_.c) | draws a chunk's plants into its voxels, top chunks only, after landfill and caves: skips lake dips, dirt, heights outside the grass and stone band, cave mouths; weeds, trees, flowers, soil under non-tree plants; waits for its trees' models before it writes (`grown_trees_wait`); counts `GenerateCounter` down |
 | `chunk_vegetation_generate_event` | zox_on_add (sys/_.c) | on a terrain chunk generating (not loaded), sets `GenerateVegetation` to begin its plants |
 
 ## Functions others use

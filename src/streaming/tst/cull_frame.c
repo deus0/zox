@@ -1,6 +1,6 @@
 // tst: cull_look, chunk_frustum_system on its own: which of six chunks round a camera it hides, by where the camera is and its lens
 //  - a camera's CameraPlanes aren't looked at (they're written beside it): they're left empty here
-// tst: cull_frame, the same through the frame: a camera turned late in it (zoxp_views, as portal views are placed) has
+// tst: cull_frame, the same through the frame: a camera turned late in it (zoxp_hierarchy, as portal views are placed) has
 //  that frame's draws skip what it no longer sees, and take what it does
 //  - turned to another side every frame, looked at from zoxp_render: a frame old by either way, it's wrong every time
 //  - enough chunks that every worker has some
@@ -140,7 +140,7 @@ static void zox_tsts_cull_frame(ecs* world) {
     zoxd_byte(TstCullSide);
     zox_system_1(
         tst_cull_turn_system,
-        zoxp_views,
+        zoxp_hierarchy,
         [in] streaming.TstCullSide,
         [out] transforms3.Rotation3D
     );

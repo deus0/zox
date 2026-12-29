@@ -67,7 +67,7 @@ A setting, `zox_chunks3_gpu_meshing`: on with vulkan, off with opengl (slower to
   `MeshGPULink` (indices, vertices), `ColorsGPULink` (face lights), `MeshCommandGPULink`, with `MeshFaceRoom` and
   `MeshFence` (rendering/com/gpu_mesh.c). The cpu's mesh build, smooth lights, upload and draw skip it.
 - The existing dirty tags drive it, as the cpu's build then upload: `BuildMesh` (voxels) and `BuildMeshColors`
-  (lights) fill its grids on worker threads (`chunk_gpu_grid_system`, `chunk_gpu_relight_system`, `zoxp_octree_read`
+  (lights) fill its grids on worker threads (`chunk_gpu_grid_system`, `chunk_gpu_relight_system`, `zoxp_update`
   beside the cpu build and smooth lights, 3ms a thread a frame) into `GridVoxels`, `GridLights` (byte arrays),
   `GridPresent`, `GridLightsPresent`, then `MeshDirty`: `chunk_gpu_mesh_system` (main thread, `zoxp_gpu_upload`, 2ms a
   frame) uploads and dispatches them, lit by the realm's solidity, its material's masks, and frees them. A mesh's

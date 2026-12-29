@@ -54,7 +54,7 @@ void import_shaders(ecs* world) {
     zox_on_add(render_resource_request_event, [none] rendering.MaterialRequest);
     zox_system(
         shaders_ready_system,
-        zoxp_octree_write,
+        zoxp_update,
         [none] rendering.ShadersCompiled,
         [none] !rendering.ShadersReady,
     );

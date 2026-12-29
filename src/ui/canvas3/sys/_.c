@@ -35,10 +35,10 @@ void zox_systems_canvas3(ecs *world) {
         [none] layouts.Canvas3
     );
     // by the canvases' matrices, made after it (zoxp_matrices)
-    // main thread: the placing's main thread run (zoxp_views), a ray reads this frame's placed hand and canvas matrices
+    // main thread: the placing's main thread run (zoxp_hierarchy), a ray reads this frame's placed hand and canvas matrices
     zox_system_ctx_1(
         ui3_raycast_system,
-        zoxp_views,
+        zoxp_hierarchy,
         ui3_raycast_elements,
         [out] inputs.ZevicePointerPosition,
         [none] inputs.ZevicePointer

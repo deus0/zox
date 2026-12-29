@@ -101,9 +101,9 @@ own, on with a headset (`xr_head_sync_system`, tst `xr_head_frame`).
 Octrees (`VoxelNode`) are pointer trees: a write can open (allocate) or close (free) nodes, a reader walking it
 at the same time can follow a freed pointer, a segfault.
 
-- **Phases:** writes in `zoxp_octree_write`, reads in `zoxp_octree_read`, with no barrier between them: every
+- **Phases:** writes and reads are both in `zoxp_update`, with no barrier between them: every
   reader and writer locks the octrees it touches. A lock only makes the cores on the same octree wait, a barrier
-  makes them all wait. (`zoxp_octree_sync` was a barrier there until every octree system locked, 2026-11-12.)
+  makes them all wait. (A barrier was there until every octree system locked, 2026-11-12.)
 - **Readers share, a writer is alone** (2026-12-24): `spin_lock_read` lets every reader in together, `spin_lock` waits for them
   all and keeps them out (src/_/flecs/fun/spinlock_inline.c, tst spinlock_threads). Reading under a read lock and writing under it
   is the race again: a function that opens, closes or sets a node takes `spin_lock`.
@@ -131,8 +131,8 @@ at the same time can follow a freed pointer, a segfault.
 
 ### Known risks (2026-11-12)
 
-- `chunk3_load_system` (`zoxp_physics`) and `landfill_chunk_system` (`zoxp_octree_write`) both write new chunks
-  in one op, both locked. Moving the load into the write phase would race landfill's deferred
+- `chunk3_load_system` (`zoxp_physics`) and `landfill_chunk_system` (`zoxp_update`) both write new chunks
+  in one op, both locked. Moving the load into the update would race landfill's deferred
   `GenerateLandfill` (which runs first), not the octree.
 - Spinlocks spin: a long write (a model generating) keeps the readers of that model's octree spinning. Snapshots
   (copy under the lock, work after) would shorten reads if it shows in profiles.
@@ -144,7 +144,7 @@ at the same time can follow a freed pointer, a segfault.
 - Other spinlocks too (a chunk's `ChunkEntities` lock): never take an octree lock while holding one, copy out what you
   need and let it go first. npc sight walked lines under it while a raycast held an octree and wanted it: a deadlock
   (2026-11-21, tst stream_npcs hung once a merge between the two systems went).
-- Write octrees in `zoxp_octree_write` where you can, read them in `zoxp_octree_read` or later.
+- Write and read octrees in `zoxp_update`. A mesh built before the write it needed is built again the frame after, its chunk says it changed.
 - Never keep octree pointers across frames.
 - Deleting, adding or removing components from workers is deferred (commands), safe. Creating an entity there isn't: flecs asserts in debug and
   goes wrong silently in release (tst flecs_worker_create), so tag what to make and let a main thread system in `zoxp_spawn` make it. Reading another

@@ -18,7 +18,7 @@ void zox_systems_vegetation(ecs* world) {
     zox_on_add(tunk_vegetation_generate_event, [out] core.GenerateCounter, [none] tunks.Tunk, [none] core.Generating);
     zox_system(
         vegetation_chunk3_system,
-        zoxp_octree_write,
+        zoxp_update,
         [in] chunks.NodeDepth,
         [in] chunks3.ChunkPosition,
         [out] core.GenerateCounter,

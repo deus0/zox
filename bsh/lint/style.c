@@ -381,7 +381,7 @@ static void check_reaches(File* file, const char* text) {
 #include "calls.c"
 
 static int is_drawing_phase(const char* name, int length) {
-    static const char* const phases[] = { "zoxp_gpu_upload", "zoxp_cameras", "zoxp_render", "zoxp_render_end" };
+    static const char* const phases[] = { "zoxp_gpu_upload", "zoxp_render", "zoxp_render_end" };
     for (size_t i = 0; i < sizeof(phases) / sizeof(phases[0]); i++) {
         if ((int) strlen(phases[i]) == length && !strncmp(name, phases[i], length)) return 1;
     }

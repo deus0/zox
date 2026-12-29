@@ -280,7 +280,7 @@ and the suite's tests run offscreen; a play tester's crash on one backend: run i
 
 ## A system reading another's output through its own query needs a merge between them, 2026-12-21
 
-`chunk_frustum_system` moved into `zoxp_cameras` to cull by this frame's camera (d61fb7999). It reads the camera
+`chunk_frustum_system` moved into the cameras' phase (`zoxp_matrices` now) to cull by this frame's camera (d61fb7999). It reads the camera
 planes through a query of its own, which flecs can't see, so nothing made the workers wait: each worker culled while
 the camera's worker still wrote the planes, a frame's view a box at the camera, and the chunks beside it (the house the
 player stood in) hidden for a frame. Game breaking on the Quest and PC, and no test saw it: the flyby moved, and

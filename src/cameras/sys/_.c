@@ -40,7 +40,7 @@ void zox_systems_cameras(ecs *world) {
     // Combine with transform
     zox_system(
         view_projection_matrix_system,
-        zoxp_cameras,
+        zoxp_matrices,
         [in] transforms.TransformMatrix,
         [in] cameras.ProjectionMatrix,
         [out] cameras.ViewProjectionMatrix,

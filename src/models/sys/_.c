@@ -27,7 +27,7 @@ void zox_systems_models(ecs* world) {
     // writes its own octree (locked), reads its model's
     zox_system(
         vox_crack_system,
-        zoxp_octree_write,
+        zoxp_update,
         [in] textures.VoxCracks,
         [in] models.ModelFrameTarget,
         [in] core.Rate,

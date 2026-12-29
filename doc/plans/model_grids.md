@@ -16,7 +16,7 @@ chunk_colors_gpu_system. A mesh's fill and dispatch are a frame apart (BuildMesh
 ## Goal 1: the split, bodies first
 skeleton_mesh_gpu_system: a fill system (multi threaded) and the dispatch. Measured before and after on the PC
 (a game a minute, its skeleton mesh times) and the Quest walk (bash bsh/vr/quest.sh play tst/vr/perf_walk.txt).
-- done: skeleton_mesh_grid_system (zoxp_octree_read, workers, 3ms a thread) fills GridVoxels (voxels, sides, bones),
+- done: skeleton_mesh_grid_system (zoxp_update, workers, 3ms a thread) fills GridVoxels (voxels, sides, bones),
   GridFaces and MeshVertices, then GridFilled; skeleton_mesh_gpu_system dispatches it. One fill and one count with
   terrain's: gpu_mesh_grid_fill (meshing3 sys/sides.c, smooth_grid_fill's voxels too) and gpu_mesh_grid_faces (a sides
   grid and an extent, optional). PC, a game a minute: the dispatch's slowest frames 23, 13.6, 12.9ms before, 4.4, 4.0,
@@ -25,7 +25,7 @@ skeleton_mesh_gpu_system: a fill system (multi threaded) and the dispatch. Measu
 ## Goal 2: vox models and coloured chunks
 The same split for vox_lod_gpu_mesh_system and chunk_colors_gpu_system (its see through shell's grid too).
 - done: one path for lods, coloured chunks and their see through children: vox_gpu_grid_system fills on workers
-  (zoxp_octree_read, 3ms a thread) and vox_gpu_mesh_system dispatches on the main thread, their grids kept till
+  (zoxp_update, 3ms a thread) and vox_gpu_mesh_system dispatches on the main thread, their grids kept till
   counted. Bodies share its helpers: vox_gpu_source, vox_gpu_fill_grid, vox_gpu_dispatch_grid. A chunk's see through
   child fills the frame after it (BuildMesh from its chunk's fill).
 - room exact: the fill walks the tree again once its sides are filled and counts each drawn node's faces that show

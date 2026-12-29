@@ -23,10 +23,10 @@ void zox_systems_transforms2(ecs* world) {
         [none] !transforms.DisableParentTransform,
         [none] !transforms3.Position3D
     );
-    // main thread: the placing's main thread run (zoxp_views), it reads this frame's placed parents
+    // main thread: the placing's main thread run (zoxp_hierarchy), it reads this frame's placed parents
     zox_system_1(
         root_lines2_system,
-        zoxp_views,
+        zoxp_hierarchy,
         [in] transforms2.LocalLinePoints2,
         [in] transforms2.Position2(up ChildOf),
         [in] ?transforms2.Rotation2(up ChildOf),

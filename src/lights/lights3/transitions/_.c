@@ -6,40 +6,36 @@
 
 void zox_systems_light_transitions(ecs* world) {
     // a frame after a chunk's shown meshes changed, its neighbours' meshes built against another depth of it rebuild
-    zox_system_1(
+    zox_system(
         chunk_border_heal_system,
-        zoxp_cameras,
+        zoxp_update,
         [in] chunks3.ChunkNeighbors,
         [none] meshing3.ChunkShownChanged,
         [none] chunks3.Chunk3,
     );
-    // After the gpu grid fills have merged, the swap sees the meshes each neighbour still owes.
-    zox_system_1(
-        chunk_mesh_queue_clear_system,
-        zoxp_cameras,
-        [out] meshing3.ChunkTransitionQueue,
-    );
-    zox_system_1(
-        chunk_mesh_queue_add_system,
-        zoxp_cameras,
+    zox_filter(
+        lod_dirty_chunks,
         [in] chunks3.ChunkLodDirty,
         [out] meshing3.ChunkTransitionQueued,
-        [none] chunks3.Chunk3,
+        [none] chunks3.Chunk3
     );
-    zox_system_1(
+    zox_system_ctx(
         chunk_mesh_queue_system,
-        zoxp_cameras,
-        [out] meshing3.ChunkTransitionQueue,
+        zoxp_update,
+        lod_dirty_chunks,
+        [out] meshing3.ChunkTransitionQueue
     );
+    // main thread: it spawns meshes. After last frame's gpu grid fills have merged, so it sees what each neighbour still owes, and what it shows is
+    //  drawn this frame
     zox_system_1(
         chunk_mesh_transition_system,
-        zoxp_cameras,
+        zoxp_spawn,
         [in] meshing3.ChunkTransitionQueue,
     );
     // held shown meshes build again once their chunk's relit (hidden ones, swapped out lods, stay held)
-    zox_system_1(
+    zox_system(
         chunk_mesh_hold_system,
-        zoxp_cameras,
+        zoxp_update,
         [none] rendering.ChunkMesh,
         [none] core.BuildDisabled,
         [none] !core.Disabled,

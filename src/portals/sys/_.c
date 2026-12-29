@@ -76,7 +76,7 @@ void zox_systems_portals(ecs* world) {
     // main thread, once the cameras are where they'll draw from (zoxp_hierarchy), before their matrices
     zox_system_ctx_1(
         portal_views_system,
-        zoxp_views,
+        zoxp_hierarchy,
         portals,
         [in] transforms3.Position3D,
         [in] transforms3.Rotation3D,

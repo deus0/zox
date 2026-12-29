@@ -29,7 +29,7 @@ void zox_systems_streaming(ecs* world) {
     //  flyby's holes on a turn). Beside the cameras' own systems, their run ends with the merge before the main thread draws
     zox_system_ctx(
         chunk_frustum_system,
-        zoxp_cameras,
+        zoxp_matrices,
         frustum_cameras,
         [in] transforms3.Position3D,
         [in] transforms3.Bounds3D,
@@ -38,7 +38,7 @@ void zox_systems_streaming(ecs* world) {
     );
     zox_system_ctx(
         tree_frustum_system,
-        zoxp_cameras,
+        zoxp_matrices,
         frustum_cameras,
         [in] transforms3.Position3D,
         [in] transforms3.Bounds3D,

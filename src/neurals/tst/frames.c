@@ -234,7 +234,7 @@ static void neural_frames_report(const neural_frames_case* c) {
 static byte neural_frames_fixture(ecs* world) {
     neural_frames.brains = zox_malloc(10000 * sizeof(entity));
     zox_time_step = 1 / 60.0;     // frames may be shorter, one in four has to think
-    zox_system_1(neural_frames_begin_system, zoxp_octree_read, 0);
+    zox_system_1(neural_frames_begin_system, zoxp_gpu_upload, 0);
     zox_system(neural_frames_reward_system, zoxp_update, [out] neurals.BrainReward);
     zox_system_1(neural_frames_end_system, zoxp_update, 0);
     return 1;

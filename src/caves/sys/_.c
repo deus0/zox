@@ -16,7 +16,7 @@ void zox_systems_caves(ecs* world) {
     zox_on_add(region_caves_generate_event, [out] core.GenerateCounter, [none] regions.Region, [none] core.Generating);
     zox_system(
         cave_chunk_system,
-        zoxp_octree_write,
+        zoxp_update,
         [in] chunks.NodeDepth,
         [in] chunks3.ChunkPosition,
         [out] core.GenerateCounter,

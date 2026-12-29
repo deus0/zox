@@ -43,7 +43,7 @@ void zox_systems_meshing3(ecs *world) {
     // Colored
     zox_system(
         chunk_colors_build_system,
-        zoxp_octree_read,
+        zoxp_update,
         [in] chunks3.VoxelNode,
         [in] chunks.NodeDepth,
         [in] rendering.RenderDepth,
@@ -91,7 +91,7 @@ void zox_systems_meshing3(ecs *world) {
     // Builds lod meshes from their parent VoxLods
     zox_system(
         vox_lod_mesh_build_system,
-        zoxp_octree_read,
+        zoxp_update,
         [in] rendering.RenderDepth,
         [out] rendering.MeshIndicies,
         [out] rendering.MeshVertices,
@@ -104,7 +104,7 @@ void zox_systems_meshing3(ecs *world) {
     //  threads (sys/vox_gpu.c)
     zox_system(
         vox_gpu_grid_system,
-        zoxp_octree_read,
+        zoxp_update,
         [out] rendering.GridVoxels,
         [out] rendering.GridFaces,
         [out] rendering.MeshVertices,
@@ -156,7 +156,7 @@ void zox_systems_meshing3(ecs *world) {
     );
     zox_system(
         chunk_textured_build_system,
-        zoxp_octree_read,
+        zoxp_update,
         [in] rendering.RenderDepth,
         [out] rendering.MeshIndicies,
         [out] rendering.MeshVertices,

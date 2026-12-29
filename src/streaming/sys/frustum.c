@@ -145,7 +145,7 @@ static void camera_frustums(ecs* world, query* query, plane* planes, float6* box
 
 // TODO: Optimize this, perhaps with MegaChunks? Need to reduce the overall calls for >= 10k chunks
 // this sets Invisible for chunks and their children, for those that turned
-//  - by the cameras' places and lenses, still since zoxp_views: it works their frustums out itself, their CameraPlanes
+//  - by the cameras' places and lenses, still since zoxp_hierarchy: it works their frustums out itself, their CameraPlanes
 //    are written beside it by another worker
 //  - its tags land at the merge before the main thread's draws, this frame's (tst cull_frame)
 void chunk_frustum_system(iter* it) {

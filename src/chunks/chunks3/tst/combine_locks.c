@@ -83,7 +83,7 @@ void zox_tsts_combine_locks(ecs* world) {
     zoxd_tag(ZoxTstCombineWrite);
     zox_system(
         zox_tst_combine_write_system,
-        zoxp_octree_write,
+        zoxp_update,
         [out] chunks3.VoxelNode,
         [none] ZoxTstCombineWrite
     );

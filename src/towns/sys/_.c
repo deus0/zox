@@ -28,7 +28,7 @@ void zox_systems_towns(ecs* world) {
     zox_on_add(tunk_towns_generate_event, [out] core.GenerateCounter, [none] tunks.Tunk, [none] core.Generating);
     zox_system(
         town_walls_system,
-        zoxp_octree_write,
+        zoxp_update,
         [in] chunks.NodeDepth,
         [in] chunks3.ChunkPosition,
         [out] core.GenerateCounter,

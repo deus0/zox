@@ -42,7 +42,7 @@ What the first byte holds today (`get_block_data` / `set_block_data`):
 
 ### Who writes it
 
-- `voxel_update_queue_system` (zoxp_octree_write), with the voxel: a `VoxelNodeUpdate`'s `data`, set when its voxel
+- `voxel_update_queue_system` (zoxp_update), with the voxel: a `VoxelNodeUpdate`'s `data`, set when its voxel
   changes, cleared when it's removed or replaced. Placing a bed or door goes through here (`multi_block_place`).
 - `block_toggle` (items/fun/multi_block.c, used by `door_toggle` and the gravity cube; `terrain_set_active`): straight into the chunk's buffer under its octree
   lock, the chunk marked `Edited`; the voxel stays. Not through the queue: the queue only writes data when its voxel

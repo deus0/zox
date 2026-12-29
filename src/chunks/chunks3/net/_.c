@@ -111,7 +111,7 @@ static inline void net_send_voxels(int sock, ReliableQueue* reliables, NetSequen
     }
 }
 
-// a player's edits in a chunk, as they're made (post: once, read before zoxp_octree_write ends them), into its
+// a player's edits in a chunk, as they're made (post: once, read before their systems in zoxp_update end them), into its
 //  realm's room's or net player's outbox
 void net_voxel_collect_system(iter* it) {
     zox_sys_on_begin();
@@ -289,7 +289,7 @@ void import_chunks3net(ecs* world) {
     zoxd_tag(NetVoxelsSent);
     zox_packet_voxels = zox_net_register_packet("voxels", 1);
     spawn_prefabs_chunks3_net(world);
-    // main thread, in zoxp_spawn: before zoxp_octree_write, so each edit is seen once in post (as drops read them);
+    // main thread, in zoxp_spawn: before the voxels are written (zoxp_update), so each edit is seen once in post (as drops read them);
     //  a worker system there sat between main thread ones and cost two merges a frame (pipeline_syncs), and it
     //  writes its realm's room's outbox
     zox_system_1(
