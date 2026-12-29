@@ -71,6 +71,8 @@ An inspected brain, neuron or cluster has the row **open brain**: the running [b
 - A cluster is one card with how many it has and a picture of them, a pixel each, dimmed while it rests
 - A wire is what one hears of another, left to right: orange adds, blue takes away, thick is a heavy weight, bright is loud now. All a cluster
   hears of one is one wire, its heaviest. One round under goes back. Violet steers
+- One with a [pendulum](../engine/tools.md#brain) to keep up has it under its panel, from above: how far its feet reach, where they press (blue), its centre
+  (orange) and where that would come to rest (white). **lost** is how often it lost its footing, of the times it was pushed
 
 Editing it, while it runs or paused:
 

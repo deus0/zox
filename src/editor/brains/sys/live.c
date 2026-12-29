@@ -31,6 +31,22 @@ void brain_picture_system(iter* it) {
     zox_sys_on_end();
 } zoxd_system(brain_picture_system);
 
+void brain_footing_system(iter* it) {
+    zox_sys_on_begin();
+    zox_sys_world();
+    zox_sys_begin();
+    zox_sys_in(Target);
+    zox_sys_in(TextureSize);
+    zox_sys_out(TextureData);
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_e();
+        if (brain_footing_draw(world, Target_[i].value, &TextureData_[i], TextureSize_[i].value)) {
+            zox_add(e, TextureDirty);
+        }
+    }
+    zox_sys_on_end();
+} zoxd_system(brain_footing_system);
+
 void brain_wire_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();

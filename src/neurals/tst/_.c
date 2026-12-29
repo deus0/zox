@@ -11,6 +11,7 @@
 #include "hold.c"
 #include "paces.c"
 #include "frames.c"
+#include "pendulum.c"
 
 static byte neural_ready(ecs* world) {
     (void) world;
@@ -57,6 +58,8 @@ static void zox_tsts_neurals(void) {
     zox_tst_set_manual("neural_learns_memory");
     zox_tst_add("neural_learns_xor", neural_ready, neural_learns_xor_check, 300);
     zox_tst_set_manual("neural_learns_xor");
+    zox_tst_add("neural_pendulum", neural_ready, neural_pendulum_check, 600);
+    zox_tst_set_manual("neural_pendulum");
     zox_tst_add("neural_learns_rates", neural_ready, neural_learns_rates_check, 300);
     zox_tst_set_manual("neural_learns_rates");
     zox_tst_add("neuron_workers", neuron_workers_ready, neuron_workers_check, 10);

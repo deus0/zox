@@ -1,6 +1,6 @@
 // a field's number as text, and what giving it another is as a line of the brain's text
 static const char* const brain_field_names[brain_field_count] = { "says", "sense", "bias", "hold", "threshold", "rate", "weight", "trace",
-    "action", "usual reward", "last reward", "reward it", "line" };
+    "action", "usual reward", "last reward", "lost", "reward it", "line" };
 
 static float brain_field_trace_now(ecs* world, entity e, brain_field field) {
     const NeuronLinks* links = zox_get(e, NeuronLinks);
@@ -50,6 +50,11 @@ void brain_field_text(ecs* world, entity e, brain_field field, char* text, uint 
         const int action = zox_getv(e, BrainAction);
         if (action >= 0 && action < chances->length) {
             snprintf(text, size, "%i at %i%%", action, (int) roundf(chances->value[action] * 100));
+        }
+    } else if (field.kind == brain_field_lost) {
+        const Pendulum* p = zox_get(e, Pendulum);
+        if (p) {
+            snprintf(text, size, "%i of %i", p->value.lost, p->value.pushed);
         }
     } else if (field.kind == brain_field_says && zox_has(e, Cluster)) {
         snprintf(text, size, "%s", zox_has(e, ClusterRests) ? "rests" : "runs");

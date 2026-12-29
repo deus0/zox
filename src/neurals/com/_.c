@@ -7,6 +7,7 @@
 #include "growth.c"
 #include "pace.c"
 #include "script.c"
+#include "pendulum.c"
 
 zox_tag(Brain);
 zox_tag(Neuron);
@@ -26,4 +27,5 @@ static void zox_components_neurals(ecs* world) {
     zox_components_growth(world);
     zox_components_pace(world);
     zox_components_brain_script(world);
+    zox_components_pendulum(world);
 }

@@ -69,7 +69,7 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - done when: every clothes item on the thinnest, roundest and tallest body has no skin through it, no gap and no stretched
         pattern, taken off and worn by another it fits them, and a town's bodies cost no more to make than now
       - a worker of its own once the rounder bellies of 10 are in, which change the bodies it fits. Shops go on beside it
-2. [ ] [neurals] brains moving npcs: the proposal is written ([neurals.md](../plans/neurals.md#two-small-brains-for-an-npc)), its experiments are next
+2. [ ] [neurals] brains moving npcs: both experiments are done ([neurals.md](../plans/neurals.md#two-small-brains-for-an-npc)), plain rules won both
       - its first two jobs (named 2026-12-29): steering round a town, i.e. getting home, and keeping a body upright. A small brain each
       - before getting home: the heat map every npc shares is in ([navi.md](../modules/navi.md)), critters and lower monsters go by it, critters straying off
         the roads now and then. The search over it is in, and villagers go home by it at dusk, through doors and up a shop's stairs, and out in the morning
@@ -77,8 +77,8 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
         homeless and only some were to be. To decide: more or bigger houses, or fewer villagers
       - the first is in: plain steering beat a brain at getting home, so every npc on its way or wandering goes round others by that (`WayRound`), the brain stays
         off till one can learn walls
-      - then the two brains' experiments (2026-12-29), and one that passes goes into the npcs. Keeping upright is the body's: the player's character gets
-        it too, after an npc has it. It works with the animations: a shift of the hips added to the pose they want, nothing else of it touched
+      - the second didn't pass (2026-12-30): on a bare pendulum today's balance rule catches harder pushes than any brain can, as a brain takes 3 frames. The rule
+        is told how late signals are once they come late, a drunk's or a giant's. To decide: what a brain in an npc is for, now neither its way nor its balance needs one
       - tools for npc ai grow beside it (2026-12-29): over an npc in the world what it does now, where to and why, what it senses, and its brain opened
         in the node graph window from there. One view that grows with each piece, not a tool each
 4. [ ] [saves] src/saves/settings has folders and no module of its own: made one or folded into saves

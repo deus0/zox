@@ -31,12 +31,6 @@ static byte brain_read_range(const char* word, brain_range* range) {
     return !*end && range->last >= range->first && range->last < 1000000 && range->to >= range->from;
 }
 
-static byte brain_read_number(const char* word, float* value) {
-    char* end;
-    *value = word ? strtof(word, &end) : 0;
-    return word && end != word && !*end;
-}
-
 // every neuron of a range there is, with which of a cluster's it is: [at] counts them, 0 past the last
 static entity brain_range_at(ecs* world, const BrainNumbers* numbers, brain_range range, int at, int* index) {
     for (int i = range.first; i <= range.last; i++) {
@@ -311,6 +305,9 @@ byte brain_do_line(ecs* world, entity brain, BrainNumbers* numbers, char* line) 
     }
     if (!strcmp(what, "brain")) {
         return brain_do_settings(world, brain, &save);
+    }
+    if (!strcmp(what, "pendulum")) {
+        return brain_do_pendulum(world, brain, &save);
     }
     if (!strcmp(what, "pause") || !strcmp(what, "go")) {
         zox_remove(brain, BrainSteps);

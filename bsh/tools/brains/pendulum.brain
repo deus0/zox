@@ -1,0 +1,15 @@
+# learns to keep a body's centre over its feet as it's pushed about, from nothing: 6 senses, 5 things to do (src/neurals/dbg/pendulum.c)
+brain rate 0.01 fade 0.8 pace 60 seed 3
+neuron 1-6 sense 0          # off its feet aside and ahead, how fast it goes, where its feet press
+neuron 7-11                 # nothing, ahead, back, left, right
+hear 7-11 1-6 ~0.1
+act 7-11
+pendulum height 0.9 pushes 0.8
+run 7200
+print
+run 36000
+print
+# the same pushes by today's rule
+pendulum height 0.9 pushes 0.8 by spring
+run 7200
+print

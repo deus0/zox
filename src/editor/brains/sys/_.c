@@ -18,6 +18,14 @@ static void zox_systems_brains(ecs* world) {
         [none] brains.BrainPicture
     );
     zox_system(
+        brain_footing_system,
+        zoxp_update,
+        [in] core.Target,
+        [in] rendering.TextureSize,
+        [out] textures.TextureData,
+        [none] brains.BrainFooting
+    );
+    zox_system(
         brain_wire_system,
         zoxp_update,
         [in] brains.BrainWire,

@@ -189,8 +189,7 @@ Each its design first, in doc/design/, agreed before it's built.
   and empty. Before character creation, which picks one
 - more body types and variation in each: height, build, limbs, face and hair by the seed, so a crowd has no twins. With the build sliders
   (Realm variety, above), after clothes that fit any body
-	- everyone near you is one of a kind, genetically (2026-12-29), as every tree and vine is: its genes, from its seed, say its build, face, skin, hair and voice,
-	  and a family shares some. Only up close: further off a crowd shares bodies, and each turns into its own as you come near, unseen
+	- everyone near you is one of a kind, genetically (2026-12-29): a draft of its design is in [genetics.md](../design/genetics.md)
 - classes: what each is good at and how it plays, the skills it starts with and grows into. src/classes is there and empty
 - character creation: race, body, face, name and class, the character seen turning as it's made, before a new game. The seed's pick stays as the
   random button

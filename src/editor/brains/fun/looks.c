@@ -56,3 +56,33 @@ static byte brain_picture_draw(ecs* world, entity cluster, TextureData* pixels) 
     }
     return changed;
 }
+static void brain_footing_dot(TextureData* pixels, int2 size, float2 at, color tint) {
+    for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) {
+        const int2 by = { size.x / 2 + (int) roundf(at.x) + x, size.y / 2 + (int) roundf(at.y) + y };
+        if (by.x >= 0 && by.y >= 0 && by.x < size.x && by.y < size.y) {
+            pixels->value[by.y * size.x + by.x] = tint;
+        }
+    }
+}
+
+// its pendulum from above: how far its feet reach, where they press (blue), its centre (orange) and where that would come to rest (white).
+//  0 without one
+static byte brain_footing_draw(ecs* world, entity brain, TextureData* pixels, int2 size) {
+    if (!zox_alive(brain) || !zox_has(brain, Pendulum)) {
+        return 0;
+    }
+    const pendulum* p = &zox_get(brain, Pendulum)->value;
+    const float2 feet = pendulum_feet(p);
+    const float metre = (size.x / 2 - 4) / feet.x;
+    const int2 reach = { size.x / 2 - 4, (int) roundf(feet.y * metre) };
+    for (int i = 0; i < pixels->length; i++) {
+        const int x = abs(i % size.x - size.x / 2), y = abs(i / size.x - size.y / 2);
+        const byte edge = (x == reach.x && y <= reach.y) || (y == reach.y && x <= reach.x);
+        pixels->value[i] = edge ? brain_color_edge : brain_color_quiet;
+    }
+    brain_footing_dot(pixels, size, float2_multiply_float(p->press, metre), brain_color_under);
+    brain_footing_dot(pixels, size, float2_multiply_float(pendulum_rests(p), metre), brain_color_picked);
+    brain_footing_dot(pixels, size, float2_multiply_float(p->tip, metre), brain_color_over);
+    return 1;
+}
+

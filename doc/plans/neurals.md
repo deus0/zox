@@ -129,13 +129,47 @@ at all (today's rule on a simulated pendulum of its height, with a brain's three
 
 That's a drunk with nothing animated, and what a brain is for: today's rule doesn't know its signals are late, a brain can get used to it.
 
-**The experiment.** That pendulum first, no body: a random push every 2 seconds for 10 minutes, by today's rule and by a brain that learnt, with signals at
-once, 0.07 and 0.13 seconds late.
+**The experiment.** That pendulum first, no body, its centre 0.5 metres up (a child's) or 0.9 (grown up), its feet under it. Each loses its footing once
+nothing its feet can do brings it back: a body has to step then. Its signals reach the muscles at once, 0.07 or 0.13 seconds late. Three keep it up:
 
-- No: at once it catches less than 80% of the push today's rule does, or late it does no better than today's rule. Then the rule is told how late it is
-  instead, which is simpler
+- today's rule, a simple spring: its feet press twice as far as where it would come to rest
+- that rule told how late it is, so it reckons ahead by what it has asked already
+- ten brains of 11 neurons, all weights random, that learn by being pushed about
+
+What it has to do to pass (written 2026-12-30, before any brain was taught), for each of the two bodies by at least 8 of its 10 brains:
+
+1. At once it catches at least 80% of the push today's rule does
+2. 0.07 and 0.13 seconds late it catches a bigger push than today's rule. Pushed every 2 seconds for 10 minutes, the same pushes, it loses its footing less often
+3. Late it catches at least 90% of the push the rule that's told does. Else that one is as good and simpler
+4. Left alone it stands still: 5 seconds after a push it's within a centimetre of upright and stays there
+
+- No: the rule is told how late it is, once signals are late at all, and there's no brain
 - Yes: the same on one real body, once arms and legs go by muscles. An npc's first, then the player's, walked by hand and in vr: it has to feel
   quicker to steer than today. Each animation is filmed with the brain and without: unshoved they look the same, and a hand lands where it did
+
+**It didn't pass** (2026-12-30, tst neural_pendulum, two hours of being pushed about for each brain). The hardest push each catches, of the most its feet
+could hold, then how often it lost its footing over the same 299 pushes in 10 minutes:
+
+| Signals late | Today's rule | Told how late | The best with a brain's 3 frames | Ten brains that learnt |
+|---|---|---|---|---|
+| child, at once | 100%, 0 | 100%, 0 | 80%, 0 | 51 to 52%, 57 to 60 |
+| child, 0.07 s | 70%, 19 | 70%, 19 | 55%, 76 | 34 to 37%, 124 to 136 |
+| child, 0.13 s | 55%, 102 | 55%, 85 | 40%, 129 | 16 to 27%, 174 to 230 |
+| child, 0.2 s | falls by itself | 40%, 144 | 30%, 179 | fall by themselves |
+| grown, at once | 100%, 0 | 100%, 0 | 80%, 0 | 54 to 55%, 51 to 52 |
+| grown, 0.07 s | 80%, 0 | 80%, 0 | 65%, 44 | 39 to 42%, 105 to 119 |
+| grown, 0.13 s | 60%, 58 | 60%, 59 | 50%, 88 | 27 to 32%, 150 to 184 |
+| grown, 0.2 s | 50%, 130 | 50%, 99 | 40%, 131 | 16 to 26%, 194 to 223 |
+
+- The brains do learn: from nothing they come to catch as much as one with its weights set by hand, and more once signals are late. All ten stand still at once
+- A brain can't win this. From sense to act it takes 3 frames, a body tips further meanwhile, and nothing makes up for that. Even the best rule there is, made as
+  slow, catches less than today's in every row where today's still stands. The rest that's missing is that a brain picks one of 5: one set by
+  hand catches 75% pushed straight ahead or aside, and 50% between the two, where it can't answer both in full
+- Today's rule catches as much as the lateness allows, up to 0.13 seconds. Later than that it corrects too much: a child falls over by itself, a grown up sways 9 centimetres.
+  Told how late it is, both stand still
+
+So no brain here, and no body was touched. The rule is told how late it is on the day signals come late (a drunk, a giant), by what it has already asked of
+its muscles. What a brain is still for is what no rule says: when to brace, what to lean into, how a mood stands. That's slower than a reflex, and 3 frames don't matter there.
 
 ### What a town of 100 costs, a frame on one worker
 
@@ -157,9 +191,10 @@ tell (xor, 0 of 10): "a wall ahead, and home is left" is close to that. Getting 
 ### To decide
 
 1. ~~Do npcs go round what's in their way by the plain steering?~~ Yes (2026-12-29), every npc has it ([npcs](../modules/npcs.md#how-they-move)). The steering
-   brain stays off, for the brain work to come back to when two senses together can be learnt. Upright is next, starting with its pendulum.
+   brain stays off, for the brain work to come back to when two senses together can be learnt. Upright didn't pass either, on its
+   pendulum (2026-12-30): today's rule keeps the body up.
 2. **Does every npc learn as it lives?** From this experiment, no: what's learnt in play is worse than what they'd be born with.
-3. **May an npc really fall over from late signals, drunk or huge?** I'd say yes for npcs. A player's body has the same brain, and would sway and stagger
+3. **May an npc really fall over from late signals, drunk or huge?** I'd say yes for npcs. A player's body has the same rule, and would sway and stagger
    by it, and fall only from a real shove, as it does today.
 
 ## What a child inherits

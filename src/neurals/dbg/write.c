@@ -179,6 +179,9 @@ void write_brain(ecs* world, entity brain, const BrainNumbers* numbers, byte sid
         fprintf(stream, " %.3f", chances->value[i]);
     }
     fprintf(stream, ", last reward %+.3f past the usual %.3f\n", zox_get(brain, BrainRewarded)->value[side], zox_getv(brain, BrainUsual));
+    if (zox_has(brain, Pendulum)) {
+        brain_write_pendulum(world, brain, stream);
+    }
     for (int i = 1; i < numbers->length; i++) {
         const entity e = numbers->value[i];
         if (zox_alive(e) && zox_has(e, Cluster)) {

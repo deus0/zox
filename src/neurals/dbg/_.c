@@ -1,3 +1,5 @@
+#include "read.c"
+#include "pendulum.c"
 #include "write.c"
 #include "graph.c"
 #include "lines.c"
@@ -18,4 +20,14 @@ void zox_debug_neurals(ecs* world) {
         [out] neurals.BrainNumbers
     );
     zox_disable(zox_id(brain_lines_system));
+    zox_system(pendulum_system, zoxp_update,
+        [in] ?neurals.PaceBeat(up neurals.NeuronPace),
+        [in] neurals.BrainChances,
+        [in] neurals.BrainAction,
+        [in] ?neurals.NeuronRate,
+        [out] neurals.Pendulum,
+        [out] neurals.PendulumAsks,
+        [out] neurals.BrainReward
+    );
+    zox_disable(zox_id(pendulum_system));     // till a brain is given one
 }

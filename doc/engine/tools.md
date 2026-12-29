@@ -280,6 +280,7 @@ A neuron goes by a number, one of a cluster's as `10.3`. `4-9` and `10.0-7` are 
 | `run 10` | so many frames, 60 a second |
 | `pause`, `step 1`, `go` | it stands still and can be edited, goes on for so many frames, or for good. What it does after is what it would have done |
 | `play choice.shown 200` | the situations of a file, times over, with how many it got right. A line of it is frames, what each sense gets, `= 1` the action wanted: rewarded 1 or -1 by it |
+| `pendulum height 0.9 late 0.07 pushes 0.8 by brain` | a body's centre over its feet to keep up, any of them left out: metres up, seconds its signals are late, the hardest push of what its feet could hold, one each 2 seconds. Its first 6 neurons sense it, it does one of 5 (nothing, ahead, back, left, right) and is rewarded by it. `by spring` is today's balance rule and `by told` that told how late it is, to compare. `print` says how often it lost its footing (`bsh/tools/brains/pendulum.brain`) |
 | `print`, `print all` | all of it as lines, what each says and each link's trace after the `#`. A cluster over 32 neurons is summed up without `all` |
 | `changes` | only the lines that differ since the last `print` or `changes` |
 | `brain room 30 wait 10` | it grows, up to 30 neurons, a look at how it does each 10 seconds |

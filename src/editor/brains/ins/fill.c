@@ -82,6 +82,22 @@ static void brain_fill_wires(NodegraphFill* fill) {
     }
 }
 
+// under the brain's panel
+static void brain_fill_footing(NodegraphFill* fill, int2 at) {
+    ecs* world = fill->world;
+    const int2 size = { 57, 33 };
+    const entity e = spawn_ui(world, prefab_element, fill->list, float2_half, (int2) { at.x, at.y - size.y * 3 / 2 }, (int2) { size.x * 3, size.y * 3 }, size);
+    nodegraph_view_layer(world, fill->list, e, 4);
+    zox_add(e, BrainFooting);
+    zox_setv(e, Target, fill->root);
+    TextureData pixels = { 0 };
+    initialize_TextureData(&pixels, size.x * size.y);
+    brain_footing_draw(world, fill->root, &pixels, size);
+    zox_set_ptr(e, TextureData, pixels);
+    dispose_TextureData(&pixels);
+    zox_add(e, TextureDirty);
+}
+
 static void brain_fill_panel(NodegraphFill* fill, entity window, int top) {
     ecs* world = fill->world;
     const entity brain = fill->root;
@@ -92,11 +108,17 @@ static void brain_fill_panel(NodegraphFill* fill, entity window, int top) {
     brain_row(&rows, brain_field_action, 0, 0);
     brain_row(&rows, brain_field_usual, 0, 0);
     brain_row(&rows, brain_field_rewarded, window, 0);
+    if (zox_has(brain, Pendulum)) {
+        brain_row(&rows, brain_field_lost, 0, 0);
+    }
     brain_row(&rows, brain_field_rate, 0, 1);
     brain_row(&rows, brain_field_reward, 0, 1);
     brain_row_caption(&rows, brain_field_names[brain_field_line]);
     brain_row_value(&rows, 30, brain_panel_width - 76, (brain_field) { .kind = brain_field_line }, 1);
     brain_rows_end(&rows);
+    if (zox_has(brain, Pendulum)) {
+        brain_fill_footing(fill, (int2) { fill->layout.left, rows.at.y });
+    }
 }
 
 // all [hearer] hears of [source]: the other end of it, its weight and its trace. The heaviest where one is a cluster, to be read only

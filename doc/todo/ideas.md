@@ -22,9 +22,7 @@ Placed, aiming and shooting ([design](../design/turrets.md)). Left:
 - Mr penguin: a penguin module, a penguin on the taskbar, a render scene of him with 3 buttons to change his hat
 
 ## Genetics
-- DNA per unique npc (an array of bytes), linked in its body parts too: its seed, so all its parts use it
-- A population per region, with data for its whole count
-- Npcs breed, crossing their dna for their kids
+- Its design is in [genetics.md](../design/genetics.md)
 
 ## Affection
 - Npcs have affection or hostility for others: it shifts clan alignment and raises the chance of breeding
