@@ -1,6 +1,7 @@
 // tst: shop_buy, a ware taken, put back, paid for (vodes/wares), in an all air chunk, a bare shop, shelf, coins and buyer
 //  - paying: every price up to what a purse has is paid to the coin, never more of a coin than it has, a price past it not at all
 //  - the buyer looks at the shelf's lower ware, not the one over it, and a use takes that one: carried, unseen on its shelf
+//  - a use on its empty place puts it back
 //  - short of coins, out of the shop or dead, nothing's paid or sold: it's back in its place
 //  - paid for it's the buyer's, the coins less its price, its place sold and the other's not. A slot some is taken from is told
 //  - run: bash bsh/tst.sh shop_buy
@@ -94,6 +95,10 @@ static void zox_tst_shop_buy_check(ecs* world) {
     zox_tst_check(zox_get_link(world, buyer, CarryLink) == wares[0], "a use took [%s], not the ware it's on",
         zox_getn(zox_get_link(world, buyer, CarryLink)));
     zox_tst_check(zox_has(wares[0], Invisible) && !zox_has(wares[1], Invisible), "the ware in hand still lies on its shelf, or its neighbour's gone");
+    zox_tst_buy_take(world, buyer);
+    zox_run(world, zox_id(unlink_system));
+    zox_tst_check(!zox_get_link(world, buyer, CarryLink) && !zox_has(wares[0], Invisible), "a use on its empty place didn't put it back");
+    zox_tst_buy_take(world, buyer);
 
     give_item(world, buyer, copper, 2);
     zox_tst_check(!ware_pay(world, buyer) && count_user_items(world, buyer, copper) == 2 && !count_user_items(world, buyer, item),

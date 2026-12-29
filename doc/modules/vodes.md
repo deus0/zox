@@ -158,7 +158,8 @@ Buying one, from looking to paid ([shops.md](../design/shops.md)):
 - `ware_look_system` links a caster (a player's character, a headset's hand) to the ware its ray passes closest to: `WareLook`. Added, the
   ware turns and its name and price hang over it, unlinked it fades and goes (`eve/price.c`, `ins/label.c`)
 - A use while it's looked at (`ware_take_system`) links the character to it, `CarryLink` ([actions.md](actions.md)): it's drawn in the hand
-  and hidden on its display. The bar dims and a slot beside it has its icon and price (`carry_slot_show`)
+  and hidden on its display. The bar dims and a slot beside it has its icon and price (`carry_slot_show`). A use on
+  its empty place lets go of it again
 - It's still its display's ware, nothing about it is saved. So however the link goes, it's back in its place: a slot of the bar picked, no
   said, death, the game left, or out of its shop (`shop_left_system` in towns). `ware_let_go` is the link's one unlink callback
 - `ware_pay` takes the price in the realm's coins, the basest first with change back (`user_pay`), gives the item, marks its place sold

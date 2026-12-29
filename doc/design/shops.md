@@ -22,6 +22,7 @@ merchant's there to talk to.
   have your own thing in hand again, i.e. to fight, and the ware goes back to its place. Paid, the tag goes and it moves into your things
 - talk to the merchant with it to buy it: they say a word about it and its price, you pay or say no. Paid, it's yours. Said no to, it goes
   back to its place
+- looking at its empty place and clicking puts it back too (2026-12-29)
 - what's sold leaves its place empty till the merchant has more
 
 ## Leaving without paying

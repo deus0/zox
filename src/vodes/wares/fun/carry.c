@@ -16,6 +16,7 @@ static byte ware_looker_plays(ecs* world, entity user) {
 }
 
 // what a caster can take of what its ray's on, 0 none: the ware its ray passes closest to the middle of, in its user's reach, nothing before it
+//  - what its user carries too, where it lay: that's where it's put back
 //  - a ware's no block and stands clear of its display, so a block's ray goes by it
 #define ware_aim_width 0.3f     // blocks from a ware's middle that's still on it, a flat one's hard to hit
 #define ware_aim_behind 0.6f    // blocks a ware can be past what the ray hit: its shelf's front
@@ -27,6 +28,7 @@ static entity ware_aimed(ecs* world, entity caster, entity user) {
     }
     float3 origin, normal;
     raycast_aim(world, raycaster_of(world, caster), &origin, &normal);
+    const entity carried = zox_get_link(world, user, CarryLink);
     const float block = zox_getv(terrain, BlockScale), range = raycast_range_of(world, user);
     const float reach = ray->result ? fminf(range, ray->distance + ware_aim_behind * block) : range;
     float closest = 1;
@@ -35,7 +37,7 @@ static entity ware_aimed(ecs* world, entity caster, entity user) {
         const float3 to = float3_sub(zox_getv(e, Position3D), origin);
         const float along = float3_dot(to, normal);
         const float off = float3_distance(to, float3_scale(normal, along)) / fmaxf(zox_getv(e, Bounds3D).y, ware_aim_width * block);
-        if (along > 0 && along < reach && off < closest && !ware_carried(world, e)) {
+        if (along > 0 && along < reach && off < closest && (e == carried || !ware_carried(world, e))) {
             closest = off;
             found = e;
         }

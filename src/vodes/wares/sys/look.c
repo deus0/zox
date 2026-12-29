@@ -13,7 +13,8 @@ void ware_look_system(iter* it) {
     zox_sys_on_end();
 } zoxd_system(ware_look_system);
 
-// a use on a ware takes it in the hand, what's carried already back to its place (one at a time, CarryLink)
+// a use on a ware takes it in the hand, what's carried already back to its place (one at a time, CarryLink). On the place of what's
+//  carried it puts that back
 void ware_take_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
@@ -24,7 +25,8 @@ void ware_take_system(iter* it) {
         zox_sys_i(TriggerActionB, trigger);
         const entity ware = zox_get_link(world, e, WareLook), linked = zox_get_link(world, e, CharacterLink);
         if (trigger->value == zox_dirty_active && zox_valid(ware)) {
-            zox_set_link(world, zox_valid(linked) ? linked : e, CarryLink, ware);
+            const entity user = zox_valid(linked) ? linked : e;
+            zox_set_link(world, user, CarryLink, ware == zox_get_link(world, user, CarryLink) ? 0 : ware);
         }
     }
     zox_sys_on_end();
