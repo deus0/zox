@@ -165,8 +165,10 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       legs are in (item 13), whose muscles and touching of the terrain its tentacles use
       - floats at a height over the ground by a force of its own, `Flying` is there for it and unused today
       - its bell and tentacles as a skeleton: chains of short bones, soft joints and weak muscles
-      - it drifts to who it wants, grabs or stings with its tentacles. A slime's whip of particles stays the slime's
+      - its tentacles are its body and not a skill (2026-12-29). A skill that stretches them out to reach someone can come after
       - its model from a graph, see through, its colours the realm's, a few kinds by seed. Where they live: caves, water's edge, forests at night
+      - one in the main menu, the pal of the npc walking round there (2026-12-29): it floats along after them and makes the scene. Wanted the same
+        evening: a first one with its bell, drifting and tentacles that trail, no skill
       - wings after it, for what truly flies
 18. [ ] [turrets] shots worth seeing (asked 2026-12-29): today a plain cube of 10 cm by the shoot skill, too small to see across a square
       - a bullet with a model of its own, made by a graph: one leaves the barrel at a time, pointing the way it flies. The skill says its model,
@@ -190,6 +192,9 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - chat: a line typed in the game and a log of what's said, made of the terminal's parts. Reliable messages are there (zox_packet_msg)
       - then what's dropped goes through the host, so one player gets it ([engine.md](engine.md#networking))
       - later: between two machines the host's room never showed in the list, not reproduced ([bugs.md](bugs.md))
+22. [ ] [tests] a test of the whole game in a program kept open too (2026-12-29): a game is modules as the engine is, so a change is built alone and
+      loaded there as well. Today bsh/tests/open.sh sends any test that isn't headless to a program of its own: only what changed is
+      built, but it's linked and started again each time. To find out first is what stops a second open program, one with a window
 
 ## 0.4 Play test 2026-12-29
 0. [ ] [saves] a continued character can wait 40 s or more for its chunks: player_game_saves stalls so in 4 of 8 runs on a busy PC

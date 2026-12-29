@@ -879,7 +879,7 @@ reach src/ui/windows/sys/layout.c 1
 reach src/ui/windows/sys/stack.c 6
 reach src/vegetation/sys/chunks.c 7
 reach src/vegetation/sys/maps.c 8
-reach src/vodes/beds/fun/_.c 10
+reach src/vodes/beds/fun/_.c 7
 reach src/vodes/chests/fun/lid.c 4
 reach src/vodes/chests/sys/lid.c 6
 reach src/vodes/doors/fun/_.c 6
@@ -996,7 +996,6 @@ places src/npcs/sys/settings.c 2
 places src/pals/sys/_.c 9
 places src/pals/sys/settings.c 2
 places src/pals/ui/_.c 7
-places src/pals/ui/com.c 34
 places src/particles/_.c 15
 places src/particles/particles2/_.c 18
 places src/particles/particles3/_.c 6

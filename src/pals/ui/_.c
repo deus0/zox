@@ -1,5 +1,5 @@
 // The player's pals on screen: their window off the taskbar, the key that calls them, and /pal
-#include "com.c"
+#include "com/_.c"
 
 entity spawn_player_menu_pal_viewer(ecs* world, entity player);
 

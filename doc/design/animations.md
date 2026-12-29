@@ -235,7 +235,8 @@ core glowing in it, and tentacles hanging under.
   hurries but when it strikes. A hit knocks it off and it drifts back
 - A tentacle is a chain of ordinary short bones on soft joints, thin and light, with muscles too weak to hold it up. So it trails behind,
   swings on as the bell stops, lies over an edge and slides round a wall, all by the same forces as an arm. Nothing plays it
-- What it does with them is the same muscles asked for more: they curl round who it caught, or go stiff to sting
+- Its tentacles are its body, as arms and legs are, there and moving whatever it does. They aren't a skill (2026-12-29). A skill can use them later:
+  they stretch out to reach someone, by the same muscles asked for more
 - Dead, its muscles let go: the bell sinks and goes flat, its tentacles heap up under it
 
 ## Simulation detail
