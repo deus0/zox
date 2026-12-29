@@ -40,3 +40,28 @@ entity spawn_projectile(
     launch_projectile(world, e, user, skill, float4_rotate_float3(rotation, (float3) { 0, 0, -speed }));
     return e;
 }
+
+// The same drawn as a model, as big as that is: its front (-z) along its way
+entity spawn_projectile_model(
+    ecs* world,
+    entity model,
+    entity user,
+    entity skill,
+    float3 position,
+    float4 rotation,
+    float speed,
+    float damage,
+    color projectile_color)
+{
+    zox_instance(prefab_projectile_model);
+    zox_name("projectile");
+    zox_setv(e, Position3D, position);
+    zox_setv(e, Rotation3D, rotation);
+    zox_setv(e, Color, projectile_color);       // its trail's
+    zox_setv(e, Damage, damage);
+    zox_link(world, e, ModelLink, model);
+    zox_setv(e, MaxRenderDepth, zox_getv(model, MaxRenderDepth));
+    zox_setv(e, RenderDepth, zox_getv(model, MaxRenderDepth));
+    launch_projectile(world, e, user, skill, float4_rotate_float3(rotation, (float3) { 0, 0, -speed }));
+    return e;
+}

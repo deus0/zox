@@ -23,10 +23,10 @@ block_set_turret(world, e, head, skill, range, (float2) { speed, pull });   // b
 ```
 
 - The base lies with its back (-z) on its side. The head is drawn about its middle: barrel +y, top +z
-- `block_set_turret` makes its shots spare the blocks they hit (`SkillSparesBlocks`). How big and how bright they are is the skill's
-  `Scale1` and `Brightness` ([skills.md](skills.md#where-one-fires-from))
+- `block_set_turret` makes its shots spare the blocks they hit (`SkillSparesBlocks`). What they're drawn as is the
+  skill's `ModelLink`, else a cube ([skills.md](skills.md#where-one-fires-from))
 - `spawn_block_graph_turret_base` and `spawn_block_graph_turret_head` are graphs for both: the model's `Color` is the
-  metal, the head's input `eye` its eye's colour
+  metal, the head's input `eye` its eye's colour. `spawn_block_graph_turret_bullet` is a shot for them, its front -z
 
 ## Its side
 `BlockClinging`: its block data is the way to the side it was placed on, from the face aimed at

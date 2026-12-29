@@ -174,9 +174,7 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - [ ] seen when its walker turns a corner: it slips out of view, and hurrying after them its tentacles stream out flat
       - [ ] a skill that stretches its tentacles out to reach someone: a grab and a sting
       - wings after it, for what truly flies
-18. [ ] [turrets] shots worth seeing (asked 2026-12-29): today a plain cube of 10 cm by the shoot skill, too small to see across a square
-      - a bullet with a model of its own, made by a graph: one leaves the barrel at a time, pointing the way it flies. The skill says its model,
-        so a character's shots can have one too
+18. [ ] [turrets] shots worth seeing (asked 2026-12-29). The bullet has its model, left are
       - a flash at the barrel as it fires and smoke that drifts up from it after, by particles, their colours the realm's
       - then a laser for the rare metals' turrets (agreed 2026-12-29), the first skill made by its how-to (19): design/turrets.md
 19. [ ] [docs] (skills done, tried next by a laser) a how-to for each kind of new content (asked 2026-12-29), so one is made by following a page and not by reading the code

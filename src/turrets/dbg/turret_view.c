@@ -23,7 +23,7 @@ static const color turret_view_metals[3] = { { 150, 155, 165, 255 }, { 185, 105,
 static const int3 turret_view_places[3] = { { -1, -1, 0 }, { 1, 0, -1 }, { -1, 1, -1 } };     // from its middle
 static const float3 turret_view_sides[3] = { { 0, -1, 0 }, { 0, 0, -1 }, { 0, 1, 0 } };
 
-static entity turret_view_kind(ecs* world, entity realm, byte i, entity base, entity head) {
+static entity turret_view_kind(ecs* world, entity realm, byte i, entity base, entity head, entity bullet) {
     const byte depth = block_model_depth();
     const color metal = turret_view_metals[i];
     const entity model = spawn_model_lods_generated(world, realm, "turret base", base, metal, depth, i);
@@ -35,8 +35,9 @@ static entity turret_view_kind(ecs* world, entity realm, byte i, entity base, en
     zox_setv(e, BlockLightPass, 1);
     const entity skill = zox_prefab_variant(world, prefab_skill_shoot);
     zox_set_parent(world, skill, realm);
-    zox_setv(skill, SkillRange, 9);
+    zox_setv(skill, SkillRange, 4);     // how fast its shots go: seen in some pictures each
     zox_setv(skill, Color, metal);
+    zox_link(world, skill, ModelLink, spawn_model_lods_generated(world, realm, "turret bullet", bullet, metal, depth, i));
     skill_set_cast(world, skill, 0, 0.8f);
     block_set_turret(world, e, top, skill, 9, (float2) { 3, 12 });
     add_to_BlockLinks(zox_getm(realm, BlockLinks), e);
@@ -120,8 +121,9 @@ void turret_view_system(iter* it) {
             view->middle = (int3) { at.x, at.y + turret_view_high, at.z };
             zox_log("[turrets] room at [%i %i %i]", view->middle.x, view->middle.y, view->middle.z);
             const entity base = spawn_block_graph_turret_base(world, realm), head = spawn_block_graph_turret_head(world, realm);
+            const entity bullet = spawn_block_graph_turret_bullet(world, realm);
             for (byte j = 0; j < 3; j++) {
-                view->blocks[j] = turret_view_kind(world, realm, j, base, head);
+                view->blocks[j] = turret_view_kind(world, realm, j, base, head, bullet);
             }
             zox_add(realm, BlocksDirty);
             view->stage = 1;

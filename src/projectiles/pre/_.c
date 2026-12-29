@@ -16,7 +16,20 @@ entity spawn_prefab_projectile(ecs* world, entity prefab) {
 }
 
 entity prefab_projectile;
+entity prefab_projectile_model;     // one drawn as a model (spawn_projectile_model)
+
+static entity spawn_prefab_projectile_model(ecs* world, entity prefab) {
+    const entity e = spawn_prefab_projectile(world, prefab);
+    zox_setv(e, Rotation3D, quaternion_identity);
+    zox_setv(e, Scale1, 1);
+    zox_setv(e, Color, color_white);
+    zox_setv(e, Brightness, 1);
+    zox_setv(e, MeshFade, 0);       // there at once: it is gone before it would have faded in
+    zox_setv(e, MaxRenderDepth, 0);
+    return e;
+}
 
 void zox_define_prefabs_projectiles(ecs* world) {
     prefab_projectile = spawn_prefab_projectile(world, prefab_cube);
+    prefab_projectile_model = spawn_prefab_projectile_model(world, prefab_vox_instanced);
 }

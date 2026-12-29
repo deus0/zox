@@ -1,4 +1,4 @@
-// Spawns a projectile from raycast point
+// Spawns a projectile from raycast point, drawn as its skill's model (ModelLink) or a cube without one
 #define shoot_speed 4.0f       // a shot's speed a unit of its skill's range, a second
 #define shoot_size 0.1f        // a shot's size, metres, without its skill's own (Scale1)
 
@@ -69,6 +69,11 @@ void shoot_system(iter* it) {
         color projectile_color = zox_has(e, Color) ?
             zox_getv(e, Color) :
             color_white;
+        const entity model = zox_get_link(world, e, ModelLink);
+        if (zox_valid(model)) {
+            spawn_projectile_model(world, model, user, e, position, rotation, shot_speed, damage, projectile_color);
+            continue;
+        }
         const entity shot = spawn_projectile(
             world,
             prefab_projectile,

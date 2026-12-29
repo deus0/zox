@@ -31,7 +31,9 @@ from its middle, in its own frame), else its hand, its camera, or itself. `shoot
 nor a block vox that did (`raycast_voxel_node`'s caster). A skill with no `SkillCost` is free, its user needs no such stat.
 
 What its shot is, is on the skill too: its colour (`Color`), its size in metres (`Scale1`) and its glow (`Brightness`, past 1 it
-blooms), each as usual without. A shot digs what it hits, unless its skill has `SkillSparesBlocks` (tst `shot_spares_blocks`).
+blooms), each as usual without. With a model on the skill (`ModelLink`) the shot is that instead, at the
+model's own size, its front (-z) along its way (`spawn_projectile_model`): `Color` is then its trail's. A shot digs what it hits,
+unless its skill has `SkillSparesBlocks` (tst `shot_spares_blocks`).
 
 ## Debuffs
 

@@ -2,6 +2,7 @@
 //  (combat_fixture.c) with a soul, no player anywhere
 //  - its shots leave from its barrel's end along it and at the monster, a way that's still in its own block there;
 //    its head kicked up by each; its own block isn't hit
+//  - they're drawn as its skill's model, their front along their way
 //  - the monster dies of them, and the turret has the xp for it, by its level
 //  - run: bash bsh/tst.sh turret_shoots
 #define zox_tst_tshoots_at ((byte3) { 8, 8, 8 })
@@ -28,6 +29,7 @@ static void zox_tst_tshoots_solid(ecs* world, entity model) {
 static void zox_tst_tshoots_build(ecs* world, zox_tst_turret* t, entity chunk) {
     t->block = zox_tst_turret_kind(world, zox_tst_world_realm, zox_tst_tshoots_range);
     zox_tst_tshoots_solid(world, zox_get_link(world, t->block, ModelLink));
+    zox_link(world, zox_get_link(world, t->block, TurretSkillLink), ModelLink, zox_get_link(world, t->block, ModelLink));
     const float3 at = zox_tst_air_position(world, chunk, float3_add(byte3_to_float3(zox_tst_tshoots_at), (float3) { 3, 0, 3 }));
     const entity foe = zox_tst_combat_character(world, at, zox_tst_tshoots_health);
     zox_add(foe, Monster);
@@ -57,6 +59,10 @@ static void zox_tst_tshoots_first(ecs* world, zox_tst_turret* t, entity turret) 
                 along, aside, half);
             const float at = float3_dot(way, float3_normalize(float3_sub(zox_getv(t->foes[0], Position3D), middle)));
             zox_tst_check(at > 0.998f, "its first shot went [%.1f] degrees off its foe", acosf(at) * 180 / (float) M_PI);
+            zox_tst_check(zox_get_link(world, shot, ModelLink) == zox_get_link(world, t->block, ModelLink) && zox_getv(shot, RenderDepth) &&
+                !zox_getv(shot, MeshFade), "its shot isn't drawn as its model");
+            const float ahead = float3_dot(way, float4_rotate_float3(zox_getv(shot, Rotation3D), (float3) { 0, 0, -1 }));
+            zox_tst_check(ahead > 0.999f, "its shot's front is [%.1f] degrees off its way", acosf(ahead) * 180 / (float) M_PI);
             t->index = 1;
         }
     zox_each_end();

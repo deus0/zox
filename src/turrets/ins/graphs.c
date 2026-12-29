@@ -36,3 +36,20 @@ entity spawn_block_graph_turret_head(ecs* world, entity realm) {
     block_graph_node(world, &last, zox_id(ModelEndNode));
     return graph;
 }
+
+// what it shoots, as wide as its barrel's end: its nose ahead (-z), a band round its back
+entity spawn_block_graph_turret_bullet(ecs* world, entity realm) {
+    const entity graph = spawn_model_graph(world, realm, "turret bullet", 0);
+    entity last = graph;
+    block_graph_node(world, &last, zox_id(ModelTintNode));
+    block_graph_tint(world, &last, fracture_dark_multiplier);
+    block_graph_box(world, &last, 1, (byte3) { 7, 7, 4 }, (byte3) { 2, 2, 8 }, turret_metal);
+    block_graph_box(world, &last, 1, (byte3) { 6, 7, 6 }, (byte3) { 4, 2, 6 }, turret_metal);
+    block_graph_box(world, &last, 1, (byte3) { 7, 6, 6 }, (byte3) { 2, 4, 6 }, turret_metal);
+    block_graph_box(world, &last, 1, (byte3) { 6, 7, 10 }, (byte3) { 4, 2, 1 }, turret_metal_dark);
+    block_graph_box(world, &last, 1, (byte3) { 7, 6, 10 }, (byte3) { 2, 4, 1 }, turret_metal_dark);
+    block_graph_surface(world, &last, turret_metal, surface_metal);
+    block_graph_surface(world, &last, turret_metal_dark, surface_metal);
+    block_graph_node(world, &last, zox_id(ModelEndNode));
+    return graph;
+}
