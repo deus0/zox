@@ -1,3 +1,4 @@
+#include "place.c"
 zox_tag(Voxel);
 zox_tag(Block);
 zox_tag(BlockBaked);
@@ -217,4 +218,5 @@ void zox_components_blocks(ecs *world) {
     zoxd_entities(BlockLinks);
     zoxd_queue(BlockDamageQueue);
     zoxd_nf_tag(InsideBlockDirty);
+    zoxd_arrayd(PlaceRules);
 }

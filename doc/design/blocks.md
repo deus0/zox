@@ -71,6 +71,12 @@
 * Tall grass keeps to its shared shapes for now (2026-12-26)
 * A video setting says how far out that goes, in chunks: a slider, 0 for none on low end machines
 
+## Looks by place
+- A tile has a look for what's beside it: open above, at a side, a corner out or in, or plain. One graph draws them all, told its open sides
+- Now and then a plain one is odd (pebbles, ore, a shell), by its place, so it's the same each time
+- What's asked of a neighbour: nothing solid there, solid, its own kind, another kind, a tagged one
+- Only tiles so far. A 3D block is to have the same rules, asked by each of its eight corners
+
 ## Dungeon growth
 * Old halls are overgrown in patches, bare stone between: moss over some of the wall's stones, vines over all of it
 * Small chunks of the wall's stone lie on the floor

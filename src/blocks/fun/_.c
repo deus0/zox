@@ -9,6 +9,7 @@ color generate_random_voxel_color() {
 }
 
 #include "solids.c"
+#include "place.c"
 // a block's model's cube, its blocks a side: its BlockSize up to a power of two (a lamp three tall in four), 1 for most
 static inline byte block_cube_blocks(ecs* world, entity block) {
     const int3 size = zox_valid(block) && zox_has(block, BlockSize) ? zox_getv(block, BlockSize) : (int3) { 1, 1, 1 };

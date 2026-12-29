@@ -1,31 +1,39 @@
-// TilemapUVs stores one atlas origin per BlockIndex. Negative origins are unassigned.
+// TilemapUVs stores an atlas origin for each look of each BlockIndex (block2_uv). Negative origins are unassigned.
+static inline int block2_uv(byte index, byte look) {
+    return look * 256 + index;
+}
+
 entity spawn_tilemap2(ecs* world, entity realm) {
-    entity textures[256];
-    int count = 0;
+    entity_array_d* textures = create_entity_array_d(initial_dynamic_array_size);
     iter children = zox_children(world, realm);
     while (zox_children_next(children)) {
         for (int i = 0; i < children.count; i++) {
-            const entity block = children.entities[i];
-            if (zox_has(block, Block2)) {
-                const entity texture = zox_get_child_by_id(world, block, zox_id(Texture));
-                if (texture && count < 256) {
-                    textures[count++] = texture;
+            if (!zox_has(children.entities[i], Block2)) {
+                continue;
+            }
+            iter looks = zox_children(world, children.entities[i]);
+            while (zox_children_next(looks)) {
+                for (int j = 0; j < looks.count; j++) {
+                    if (zox_has(looks.entities[j], Texture)) {
+                        entity_array_d_add(textures, looks.entities[j]);
+                    }
                 }
             }
         }
     }
-    if (!count) {
+    if (!textures->size) {
+        dispose_entity_array_d(textures);
         return 0;
     }
     zox_instance(prefab_tilemap);
     zox_set_unique_name(e, "tilemap2");
     zox_set_parent(world, e, realm);
     zox_add(e, Tilemap2);
-    for (int i = 0; i < count; i++) {
-        zox_link(world, e, TilemapTextureLinks, textures[i]);
+    for (size_t i = 0; i < textures->size; i++) {
+        zox_link(world, e, TilemapTextureLinks, textures->data[i]);
     }
-    const int length = next_power_of_two_root(count);
-    zox_setv(e, TilemapSize, int2_single(length));
+    zox_setv(e, TilemapSize, int2_single(next_power_of_two_root(textures->size)));
+    dispose_entity_array_d(textures);
     generate_begin(world, e, zox_id(GenerateTilemap));
     return e;
 }
@@ -40,7 +48,7 @@ void tilemap2_uv_system(iter* it) {
         zox_sys_e();
         zox_sys_i(TilemapSize, size);
         zox_sys_o(TilemapUVs, uvs);
-        resize_TilemapUVs(uvs, 256);
+        resize_TilemapUVs(uvs, block2_uv(0, block2_looks));
         for (int slot = 0; slot < uvs->length; slot++) {
             uvs->value[slot] = (float2) { -1, -1 };
         }
@@ -52,7 +60,7 @@ void tilemap2_uv_system(iter* it) {
             const entity block = get_block_link(world, texture);
             const BlockIndex* index = block ? zox_get(block, BlockIndex) : NULL;
             if (index && index->value) {
-                uvs->value[index->value] = (float2) {
+                uvs->value[block2_uv(index->value, zox_getv(texture, ChildIndex))] = (float2) {
                     (float) (slot % size->value.x) / size->value.x,
                     (float) (slot / size->value.x) / size->value.y
                 };

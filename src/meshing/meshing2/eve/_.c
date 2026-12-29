@@ -48,6 +48,7 @@ static void mesh_chunk2_parent_event(iter* it) {
 
 static void zox_events_meshing2(ecs* world) {
     zox_observer(tile_mesh2_changed_event, EcsOnSet, [in] chunks2.TileNode, [none] chunks2.Chunk2);
+    zox_on_add(tile_mesh2_changed_event, [none] chunks2.Chunk2, [none] core.Dirty);     // a tile beside it changed
     zox_observer(tile_mesh2_position_event, EcsOnSet, [in] chunks2.Chunk2Position, [none] chunks2.Chunk2);
     zox_on_add(mesh_chunk2_parent_event, [none] meshing2.MeshChunk2Parent);
 }

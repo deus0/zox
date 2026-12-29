@@ -244,6 +244,8 @@ broad for every run: it goes through many cases to find where something breaks. 
 | `neural_frames` | small, mixed and large brains, up to 10,000, thinking and learning on the program's workers | nothing but that they think, logs time a brain and a link, memory, allocations ([stats](../stats/neurals.md)) | `bash bsh/tst.sh neural_frames --release` |
 | `neural_edit_costs` | links and neurons put in and taken out of a running brain, one at a time | that as many are left as before, logs what each costs | `bash bsh/tst.sh neural_edit_costs --release` |
 | `neural_learns_xor` | brains of small neurons and with a cluster, 10 seeds, two senses that only count together | that they learn it, which they don't yet ([todo](../todo/refactors.md#neurals)) | `bash bsh/tst.sh neural_learns_xor` |
+| `tile_looks` | a chunk with a hole and another chunk's gap at its edge, then a tile taken from that chunk | each corner has the look its block's rules say, and the edit changes the one beside it | `bash bsh/tst.sh tile_looks` |
+| `texture_parts` | a graph of a box, a turned limb and a part not shown, on textures of 16 and 32 | each is where it's written at both sizes | `bash bsh/tst.sh texture_parts` |
 | `neural_learns_rates` | choice and memory at four learning rates | nothing but that it runs, logs how many of 10 seeds learn and in how many rewards | `bash bsh/tst.sh neural_learns_rates` |
 | `neuron_maths` | one neuron worked out by hand | what it says for each setting | `bash bsh/tst.sh neuron_maths` |
 | `cluster_batch` | random clusters and as many small neurons | that both say the same | `bash bsh/tst.sh cluster_batch` |

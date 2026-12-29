@@ -14,6 +14,8 @@ Node graphs are how the game is made: what is generated (textures, vox models, b
 - a graph is made in code or in a file, both the same graph once made (decided 2026-12-29). Code where it makes many: variants, parts repeated by a
   rule, a shape worked out from others. A file where it's one thing of its own, better tuned by hand and looked at again and again. Both stay,
   each with samples to learn it from
+- a picture that moves is one graph with flows (idle, walk): a flow says how many frames it has and how fast they go, and what swings in it. The parts
+  are the same in each, no frame is drawn by hand
 
 ## The editor
 

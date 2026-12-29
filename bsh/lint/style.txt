@@ -576,7 +576,7 @@ reach src/apps/sdl/inputs/sys/touchscreen.c 2
 reach src/biomes/sys/climate_maps.c 2
 reach src/biomes/sys/link.c 2
 reach src/biomes/sys/maps.c 3
-reach src/blocks/blocks2/tilemap.c 1
+reach src/blocks/blocks2/tilemap.c 2
 reach src/blocks/sys/indexes.c 1
 reach src/blocks/sys/tilemap.c 3
 reach src/blocks/sys/uvs.c 3

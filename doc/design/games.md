@@ -23,3 +23,9 @@ tile is and where the land goes is the game's.
 | The world | columns of ground, air over them | ground everywhere, no air |
 | In the way | every tile that's solid | water and rock |
 | Camera | close, on the character | further out, to see what's coming |
+
+A tile looks by what's beside it: grass hangs over the edge of its soil, a wall has a dark rim, corners are round, and now and then
+one has pebbles or a shell. See [blocks.md](blocks.md#looks-by-place).
+
+A character is a small person of parts (hair, hat, shirt, arms, legs, scarf), each by its seed. It breathes and blinks when it stands,
+its legs and arms swing as fast as it walks, and it holds a stride in the air.

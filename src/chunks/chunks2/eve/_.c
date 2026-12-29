@@ -8,6 +8,13 @@ static void chunk2_position_event(iter* it) {
         zox_sys_e();
         zox_sys_i(Chunk2Position, position);
         const entity parent = zox_get_parent(world, e);
+        entity around[9];
+        find_chunks2_around(world, parent, position->value, around);
+        for (int j = 0; j < 9; j++) {
+            if (j != 4 && around[j]) {
+                zox_add(around[j], Dirty);      // it has tiles beside its own now
+            }
+        }
         entity neighbors[4];
         for (int j = 0; j < 4; j++) {
             neighbors[j] = find_chunk2(world, parent, int2_add(position->value, directions[j]));

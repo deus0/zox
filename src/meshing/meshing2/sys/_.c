@@ -7,6 +7,7 @@ static void zox_systems_meshing2(ecs* world) {
         [out] rendering.MeshUVs,
         [out] rendering.MeshIndicies,
         [in] chunks2.TileNode(up),
+        [in] chunks2.Chunk2Position(up),
         [none] meshing2.GenerateTileMesh2);
     zox_render3_system(0, tile_mesh2_render_system,
         [in] transforms2.Position2,

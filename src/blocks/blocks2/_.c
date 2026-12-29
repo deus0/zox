@@ -3,6 +3,8 @@ zox_tag(Block2);
 
 entity prefab_block2;
 
+#include "looks.c"
+
 entity find_block2(ecs* world, entity realm, byte index) {
     if (!index || !zox_valid(realm)) {
         return 0;
@@ -20,7 +22,7 @@ entity find_block2(ecs* world, entity realm, byte index) {
     return 0;
 }
 
-entity spawn_block2(ecs* world, entity realm, byte index, lint seed, const char* name, color fill, entity kind) {
+static entity spawn_block2_kind(ecs* world, entity realm, byte index, lint seed, const char* name, color fill, entity kind) {
     if (!index || !zox_valid(realm) || find_block2(world, realm, index)) {
         return 0;
     }
@@ -34,11 +36,44 @@ entity spawn_block2(ecs* world, entity realm, byte index, lint seed, const char*
         zox_add_id(e, kind);
     }
     zox_set_parent(world, e, realm);
+    return e;
+}
 
-    const entity texture = spawn_texture_dirt(world, prefab_texture_noise, seed, fill);
-    zox_link(world, texture, BlockLink, e);
-    zox_setv(texture, ChildIndex, 0);
-    zox_set_parent(world, texture, e);
+static void set_block2_texture(ecs* world, entity block, entity texture, byte look) {
+    zox_link(world, texture, BlockLink, block);
+    zox_setv(texture, ChildIndex, look);
+    zox_set_parent(world, texture, block);
+}
+
+entity spawn_block2(ecs* world, entity realm, byte index, lint seed, const char* name, color fill, entity kind) {
+    const entity e = spawn_block2_kind(world, realm, index, seed, name, fill, kind);
+    if (e) {
+        set_block2_texture(world, e, spawn_texture_dirt(world, prefab_texture_noise, seed, fill), block2_look_plain);
+    }
+    return e;
+}
+
+// one with a look for its open sides (looks.c), all of them graph's; odd and odd_level: how many in a hundred are its odd ones
+entity spawn_block2_graph(ecs* world, entity realm, byte index, lint seed, const char* name, color fill, entity kind, entity graph,
+    byte odd, byte odd_level)
+{
+    const entity e = spawn_block2_kind(world, realm, index, seed, name, fill, kind);
+    if (!e) {
+        return 0;
+    }
+    set_block2_looks(world, e, odd, odd_level);
+    for (byte look = 0; look < block2_looks; look++) {
+        if ((look == block2_look_odd && !odd) || (look == block2_look_odd_level && !odd_level)) {
+            continue;
+        }
+        const entity texture = spawn_texture_dirt(world, prefab_texture_noise, seed, fill);
+        set_texture_graph(world, texture, graph);
+        zox_setv(texture, TextureOpen, block2_look_open(look));
+        if (look == block2_look_odd || look == block2_look_odd_level) {
+            zox_add(texture, TextureOdd);
+        }
+        set_block2_texture(world, e, texture, look);
+    }
     return e;
 }
 

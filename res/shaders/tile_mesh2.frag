@@ -8,4 +8,7 @@ void main() {
     vec2 texel = 1.0 / vec2(textureSize(zexture, 0));
     vec2 uv = atlas_origin + clamp(fract(tile_position) * tile_size, texel * 0.5, tile_size - texel * 0.5);
     color = texture(zexture, uv);
+    if (color.a < 0.5) {
+        discard;    // a corner cut round
+    }
 }
