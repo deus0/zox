@@ -133,7 +133,12 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
     same reader, the graphs in code stay. `view_texture` and `view_texture_graph` beside `view_block` and `view_item` (seeds in a row, tiled
     where it tiles, enlarged, its faults in words). Then
       - zixel's tiles from files
-      - its character's sprite made by a graph in place of its own picture (character2.bmp), from parts with their seeds and colours
+      - its character's sprite made by a graph in place of its own picture (character2.bmp), from parts with their seeds and colours. Its look
+        is 2D anime with Dead Cells' feel (2026-12-29): tall and slim, big hair with locks, two flat tones and a dark outline, strong poses, hair and
+        cloth coming after. The small round ones are kept as files, for later
+        - body, limbs, hair and cloth are shapes along curves (one node, points with a width each), hair a node that places its locks so. A pose is
+          where the points are, hair and cloth follow later; a frame is the curves at their moment of the
+          flow, drawn into its texture
       - animated: a graph with an idle and a walk flow gives a texture group: a child for each flow, its children the frames, drawn once and
         shared by all that look alike. A character says which flow, one system steps it. zwarm can use the same
       - place rules for tiles (block2s): what a tile looks like goes by what's beside it, a top of its own, sides, corners outside and inside,
@@ -146,6 +151,7 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
         array, a frame copied over and uploaded again each time (`texture_animate_system`)
       - [ ] [textures] cracks the same if it fits (their frames are drawn as a block is hit), then `TextureFrames` is gone
       - [ ] [animations] one system steps a flow, for textures and models alike
+16. [ ] [models] the Outlines setting is a scale (2026-12-29): 0 none, 1 half dark, 2 full, for block models and plain textures alike
 ## 0.4 Play test 2026-12-29
 1. [ ] [saves] leaving a game says "Your character could not be saved", the main menu is up, and the game's terrain loads back in behind it.
       Reported before and still there. Two parts: why the save fails (its log line first), and a leave that failed has to end in one state,

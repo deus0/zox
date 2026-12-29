@@ -1,6 +1,7 @@
 # Clothes that fit the body that wears them
 
-Proposed 2026-12-29, nothing built yet ([current.md](../todo/current.md) 0.3). Decided the same day: the shape is read from the body's own voxels,
+Agreed 2026-12-29, clothes that follow the body, on one condition: they don't tear or smear as it moves, which the trial's did. It's the first step's job
+([current.md](../todo/current.md) 0.3). Decided the same day: the shape is read from the body's own voxels,
 clothes are fitted again when it changes, and it may grow towards a cloth simulation.
 
 ## Today
@@ -50,6 +51,11 @@ Its graph, tuned in the editor as any other. New nodes, beside today's colours, 
 Another dye takes the voxels of the fit and its own colours, as suits do now. An item on its own (its icon, on the ground) is its fit on the average body.
 
 ## Joints and layers
+Seen in motion, today's clothes and the trial's (the walks in pictures): sleeves shred at the elbow, a sleeve's cloth stays on the trousers and is drawn out
+as the arm leaves, wide trousers look like one sheet between the legs, a foot comes through its shoe, a leg through the tails. Not traced yet: most look like
+a voxel that moves with the wrong part, or a face between two parts that aren't joined. The trial's 0 skin seen was counted
+standing, so it's counted with each joint anywhere it can go.
+
 - The cloth and the body in it are one solid shape, and every face of it that shows is cloth. With no room for cloth, the skin's own voxel takes
   its colour. So an armpit has no hole, whatever the body (the rule, step 1 holds it to 0)
 - Each voxel moves with the part it was grown from, and parts that are joined blend as skin does. Elbows, knees, waist and neck stretch and stay closed
@@ -81,6 +87,8 @@ The boxes of `spawn_blueprint_shirt` and `spawn_blueprint_shorts`, `gear_builds_
 ## Steps
 Each lands alone, with its picture of the five builds and a bare test in the engine: a body of a few boxes, no realm.
 1. The viewer, the fit, the wear and part nodes. Coats, waistcoats and trousers of merchants. Test: no skin seen on a thin, a wide and a long body, arms down
+   No tearing or smearing either: with each joint posed through its whole range by its own limits, alone and then several together, no face between two parts that aren't joined, none stretched past twice its length but at a
+   joint, no skin seen. Fixed for the body alone first, then with its clothes
    and against the side. Picture: merchants before and after
 2. Shirts, vests and shorts, with the edge node: hems, cuffs, collars, buttons. Test: a hem and a cuff at the end of each body's own part
 3. The body changes. Test: a wider chest makes a new shirt, keeps the trousers' fit, and wears the old till it's ready
@@ -90,9 +98,13 @@ Each lands alone, with its picture of the five builds and a bare test in the eng
 
 ## Seeing it
 `view_character <kind> --builds --bare` (step 1): each body without its clothes beside itself in them, and a line a body in words: "fat merchant: no skin
-seen, 2 gaps at the left elbow", standing and at each moment of a step. In the editor, a cloth's graph previews on a chosen build.
+seen, left elbow past 95 degrees 12 faces torn", standing and with each joint through its range. In the editor, a cloth's graph previews on a chosen build.
+It grows from the tools there are: `poses.sh` (its poses from the joints' own ranges, holes and open edges), its `--weights` and the Paint Weights setting (each
+vertex by its bone), tst `body_weights` and `chest_weights` ([skeletons.md](../features/skeletons.md)).
 
-## To decide
-1. Should clothes follow the body, as in the trial's pictures, in place of the boxy cut? Proposed: yes, a boxy coat is then a loose one
-2. Should tails and skirts get their bone in this work (step 4), or wait for a cloth simulation? Proposed: in this work, legs go through them without it
-3. Should plate keep its hard shape, sized to the body, not follow every curve? Proposed: yes
+## Decided
+1. (2026-12-29) Clothes follow the body as in the trial's pictures, once they hold up in motion
+
+Gone on with as proposed, till it's said otherwise:
+2. Tails and skirts get their bone in this work (step 4): legs go through them without it
+3. Plate keeps its hard shape, sized to the body
