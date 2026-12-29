@@ -105,10 +105,10 @@ static inline int zox_tst_bh_mesh_count(ecs* world, entity chunk) {
 static inline int zox_tst_bh_grid(ecs* world) {
     const byte depth = zox_getv(zox_tst_bh_chunk, NodeDepth);
     byte* buffer = malloc(voxel_grid_cells(depth));
-    byte hides[256];
-    memset(hides, 1, sizeof(hides));
+    link_table materials = { 0 };
+    link_table_of(materials, world, NULL, 0, block_material_of);     // no realm: all solid
     voxel_grid grid;
-    chunk_voxel_grid(world, zox_tst_bh_chunk, 0, depth, hides, buffer, &grid);
+    chunk_voxel_grid(world, zox_tst_bh_chunk, 0, depth, &materials, zox_block_material_solid, buffer, &grid);
     const byte3 p = zox_tst_bh_position;
     const int value = buffer ? grid.voxels[voxel_grid_index(grid.length, p.x, p.y, p.z)] : -1;
     free(grid.borders.samples);

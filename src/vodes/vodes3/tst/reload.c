@@ -22,12 +22,10 @@ static entity zox_tst_vodes_fixture_block(ecs* world, byte depth) {
 
 static entity zox_tst_grass_reload_spawn(ecs* world) {
     const entity terrain = zox_get_parent(world, zox_tst_reload_chunk);
-    const BlockLinks* blocks = zox_get(zox_get_parent(world, terrain), BlockLinks);
     const byte depth = zox_getv(zox_tst_reload_chunk, NodeDepth);
     const float scale = zox_getv(terrain, BlockScale);
-    byte is_vode[blocks->length];
-    zero_memory(is_vode, blocks->length);
-    is_vode[0] = 1;
+    link_table vodes = { 0 };
+    block_table(vodes, zox_get_parent(world, terrain), block_is_vode);
     UpdateBlockEntities data = {
         .chunk_scalev = scale,
         .terrain_block_scale = scale,
@@ -35,7 +33,7 @@ static entity zox_tst_grass_reload_spawn(ecs* world) {
         .render_depth = depth,
         .render_disabled = 0,
     };
-    spawn_vodes_dive(world, &data, zox_tst_reload_chunk, blocks->length, is_vode, blocks->value,
+    spawn_vodes_dive(world, &data, zox_tst_reload_chunk, &vodes,
         zox_getm(zox_tst_reload_chunk, VoxelNode), byte3_zero, 0, depth, int3_zero);
     const VoxelNode* leaf = get_VoxelNode(zox_get(zox_tst_reload_chunk, VoxelNode), depth, (byte3) { 8, 8, 8 });
     if (!is_linked_VoxelNode(leaf)) {

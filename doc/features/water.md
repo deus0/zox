@@ -49,7 +49,7 @@ How water works now: the block, how it's drawn, the sea and lakes, swimming, the
 ## Light
 
 - A sunbeam loses `light_water_decay` (24, lights3/set) in each liquid block it passes (`light_dim`, lights3/fun/
-  solidity.c, the liquids table `update_light_liquids` beside solidity): full sunlight in air over it, 231 in the top
+  solidity.c, the liquids table, `block_liquid_of`, beside solidity): full sunlight in air over it, 231 in the top
   water, 207 under it, and so on to `darklight`. A lake's floor is darker than its beach.
 - There's no beam marker: a beam is known by its light. `light_beam_above` walks up a column (into the chunk above
   too) while each voxel's light is what a beam would give it, until full sunlight; edits use it to find the beam over
@@ -73,7 +73,7 @@ How water works now: the block, how it's drawn, the sea and lakes, swimming, the
   placed water). Flowing water is a block a level, `water 7` to `water 1` (BlockWaterFlowing, zoxel/src/
   blocks/ins/water.c, after water so the blocks before keep their indices): no texture of their own (the see through mesh
   binds the first liquid's, water's), no items, they drop nothing.
-- `WaterLevels` (terrain/fun/water.c): a realm's water voxels by level and levels by voxel; `voxel_is_water`.
+- `WaterLevels` (terrains/voxel/fun/water.c): each liquid's voxels by level; a voxel's level is asked of a table, `voxel_water_level`.
   Swimming, the splash and the view under water take any level (`terrain_water_at`: a flowing block only up to
   its level, unless water is over it).
 - src/terrains/voxel/sys/water_flow.c: a block's water is what flows into it: from water over it 7 (it falls); else from

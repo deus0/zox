@@ -67,7 +67,7 @@ The gizmos window's "Npc Gizmos" paints the ground by it and draws where each np
 - `npc_path_door` (ai) — a way gone along, through a door
 - `npc_wander_heat` (ai) — critters and monsters wander by it
 - `npc_zone_heat` (npcs) — a chunk has its heat while npcs spawn in it
-- `perf_navi_octree` — what a chunk's costs, its time and bytes. On 2026-12-29, an optimised build of a 16 block chunk: hilly 118 us and
+- `perf_navi_octree` — what a chunk's costs, its time and bytes, in realms of 5, 210 and 255 blocks. On 2026-12-29, an optimised build of a 16 block chunk: hilly 118 us and
   28 KB, flat 83 us and 10 KB
 - `perf_path_search` — what a search costs. On 2026-12-29, an optimised build, 90 blocks off: open ground 923 places in 28 frames of 0.11 ms, hills
   2644 in 80 frames of 0.22 ms, its points 0.2 ms once. One given up at 4096 places, 124 frames of 0.37 ms

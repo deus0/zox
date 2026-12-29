@@ -10,7 +10,7 @@ static collider_grid2 tile_ground(ecs* world, entity terrain, collider_tree2* tr
     while (zox_children_next(blocks)) {
         for (int i = 0; i < blocks.count; i++) {
             const entity block = blocks.entities[i];
-            if (zox_has(block, Block2)) {
+            if (zox_has(block, Block2) && zox_getv(block, BlockIndex)) {
                 ground.solid[zox_getv(block, BlockIndex)] = zox_getv(block, BlockCollider) == zox_block_solid;
             }
         }

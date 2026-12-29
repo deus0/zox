@@ -4,14 +4,15 @@
 //  - tst gpu_mesh_lights checks the gpu's corner lights against smooth_face_lights
 
 // gpu meshing's lighting from smooth lighting's: darklight, sunlight and which voxels stop light
-//  - solidity: zox_light_solidity_length bytes, voxel v stops light when solidity[v - 1] (realm_light_solidity)
-static inline GpuMeshLighting gpu_mesh_lighting(const byte* solidity) {
+//  - solidity: its realm's block_solidity_of, the shader's 255 of them
+static inline GpuMeshLighting gpu_mesh_lighting(link_table* solidity) {
     GpuMeshLighting lighting = { .darklight = darklight, .sunlight = sunlight };
-    for (int i = 0; i < zox_light_solidity_length; i++) {
-        if (solidity[i]) {
+    for (int i = 0; i < 255; i++) {
+        const byte stops = link_table_get(solidity, i + 1);
+        if (stops) {
             lighting.solid[i >> 5] |= 1u << (i & 31);
         }
-        if (solidity[i] == light_solidity_open) {   // a door's parts (smooth_is_seal)
+        if (stops == light_solidity_open) {   // a door's parts (smooth_is_seal)
             lighting.seals[i >> 5] |= 1u << (i & 31);
         }
     }

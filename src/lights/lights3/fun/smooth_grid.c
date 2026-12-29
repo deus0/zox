@@ -300,13 +300,14 @@ static inline void smooth_grid_keep_border(smooth_grid* grid, GridBorderSamples*
 //  voxels change, lights stay):
 //  - drawn finer: use the same touching-layer and partial-face rules as the CPU mesh
 //  - open (chunk_side_open, unsettled): its cells are air, every face into it shows
-//  - hides: a voxel's, 1 if it hides the mesh's faces (block_material_hides), air's 0
+//  - materials: its realm's block_material_of, material: the mesh's
 static inline void smooth_grid_borders(
     smooth_grid* grid,
     const VoxelNode** voxels,
     spinlock** voxels_locks,
     byte depth,
-    const byte* hides)
+    link_table* materials,
+    byte material)
 {
     for (byte direction = 0; direction < 6; direction++) {
         const byte axis = direction / 2, positive = direction % 2;
@@ -318,7 +319,7 @@ static inline void smooth_grid_borders(
         }
         const byte open = drawn == chunk_side_open;
         if (!open) spin_lock_read(voxels_locks[j]);
-        voxel_border_fill(grid->voxels, &grid->borders, voxels[j], depth, drawn, direction, hides);
+        voxel_border_fill(grid->voxels, &grid->borders, voxels[j], depth, drawn, direction, materials, material);
         if (!open) {
             spin_unlock_read(voxels_locks[j]);
         }

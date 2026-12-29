@@ -41,28 +41,30 @@ static inline void water_flow_add_around(WaterFlows* flows, int3 block, double a
 }
 
 // the level a liquid flows into a block from round it, 0 none, and which liquid (the highest's, water before oil)
-static inline byte water_flow_into(ecs* world, entity terrain, const WaterLevels* levels, int3 block, byte* liquid) {
+static inline byte water_flow_into(ecs* world, entity terrain, const WaterLevels* levels, link_table* blocks, int3 block, byte* liquid) {
     const int above = terrain_voxel_at(world, terrain, int3_add(block, int3_up));
-    if (voxel_is_water(levels, above)) {
-        *liquid = levels->liquid[above];
+    const byte level_above = voxel_water_level(blocks, above);
+    if (level_above) {
+        *liquid = water_liquid_of(levels, above, level_above);
         return zox_water_level_source - 1;
     }
     byte into = 0;
     for (byte k = 0; k < 4; k++) {
         const int3 side = int3_add(block, water_flow_around[k]);
         const int voxel = terrain_voxel_at(world, terrain, side);
-        if (!voxel_is_water(levels, voxel)) {
+        const byte beside = voxel_water_level(blocks, voxel);
+        if (!beside) {
             continue;
         }
         // water spreads where it lies on something: falling water (over air or flowing water) doesn't
         const int under = terrain_voxel_at(world, terrain, int3_add(side, int3_down));
-        if (under <= 0 || (voxel_is_water(levels, under) && levels->level[under] < zox_water_level_source)) {
+        if (under <= 0 || voxel_water_level(blocks, under) % zox_water_level_source) {
             continue;
         }
-        const byte level = levels->level[voxel] - 1;
-        if (level > into || (level == into && levels->liquid[voxel] < *liquid)) {
+        const byte level = beside - 1, other = water_liquid_of(levels, voxel, beside);
+        if (level > into || (level == into && other < *liquid)) {
             into = level;
-            *liquid = levels->liquid[voxel];
+            *liquid = other;
         }
     }
     return into > zox_water_level_source - 1 ? zox_water_level_source - 1 : into;
@@ -119,6 +121,7 @@ void water_flow_system(iter* it) {
     zox_sys_world();
     zox_sys_begin();
     zox_sys_out(WaterFlows);
+    link_table blocks = { 0 };
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_o(WaterFlows, flows);
@@ -130,6 +133,7 @@ void water_flow_system(iter* it) {
             resize_WaterFlows(flows, 0);
             continue;
         }
+        block_table(blocks, zox_get_parent(world, e), block_level_of);
         const double next = zox_current_time + zox_water_flow_time;
         int done = 0;
         for (int j = 0; j < flows->length && done < zox_water_flows_a_frame;) {
@@ -144,12 +148,12 @@ void water_flow_system(iter* it) {
             done++;
             const int voxel = terrain_voxel_at(world, e, flow.block);
             // air or flowing water: sources and solids stay
-            const byte level = voxel_is_water(&levels, voxel) ? levels.level[voxel] : 0;
+            const byte level = voxel_water_level(&blocks, voxel);
             if (voxel < 0 || (voxel && !level) || level == zox_water_level_source) {
                 continue;
             }
-            byte liquid = level ? levels.liquid[voxel] : 0;
-            const byte into = water_flow_into(world, e, &levels, flow.block, &liquid);
+            byte liquid = level ? water_liquid_of(&levels, voxel, level) : 0;
+            const byte into = water_flow_into(world, e, &levels, &blocks, flow.block, &liquid);
             const byte value = levels.voxel[liquid][into];
             if (value == voxel) {
                 continue;

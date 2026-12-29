@@ -40,7 +40,7 @@ static inline byte spawn_chunk_meshes(
     entity e,
     const VoxelNode* voxels,
     spinlock* lock,
-    const byte* block_materials,
+    link_table* block_materials,
     byte depth,
     float4x4 matrix,
     byte render_disabled,
@@ -91,8 +91,7 @@ static inline byte spawn_chunk_meshes(
 void chunk_mesh_spawn_system(iter* it) {
     zox_sys_on_begin();
     byte dbg_log = 0;
-    byte block_materials[256];
-    entity manager = 0;
+    link_table block_materials = { 0 };
     zox_sys_world();
     zox_sys_begin();
     zox_sys_in(TransformMatrix);
@@ -111,18 +110,15 @@ void chunk_mesh_spawn_system(iter* it) {
             // Refinement waits for the adjacent borders; the LOD spawn pass retries after generation.
             continue;
         }
-        const entity chunk_manager = zox_get_link(world, e, BlockManagerLink);
-        if (!manager || manager != chunk_manager) {
-            manager = chunk_manager;
-            get_block_materials(world, manager, block_materials);
-        }
+        const entity realm = zox_get_link(world, e, BlockManagerLink);
+        block_table(block_materials, realm, block_material_of);
         byte swaps = 0;
         if (spawn_chunk_meshes(
             world,
             e,
             voxels,
             &lock->value,
-            block_materials,
+            &block_materials,
             depth->value,
             matrix->value,
             zox_has(e, Invisible),
@@ -147,8 +143,7 @@ void chunk_mesh_spawn_system(iter* it) {
 void chunk_mesh_spawn2_system(iter* it) {
     zox_sys_on_begin();
     byte dbg_log = 0;
-    byte block_materials[256];
-    entity manager = 0;
+    link_table block_materials = { 0 };
     zox_sys_world();
     zox_sys_begin();
     zox_sys_in(TransformMatrix);
@@ -168,18 +163,15 @@ void chunk_mesh_spawn2_system(iter* it) {
         if (dirty->value != zox_chunk_lod_dirty_spawn) {
             continue;
         }
-        const entity chunk_manager = zox_get_link(world, e, BlockManagerLink);
-        if (!manager || manager != chunk_manager) {
-            manager = chunk_manager;
-            get_block_materials(world, manager, block_materials);
-        }
+        const entity realm = zox_get_link(world, e, BlockManagerLink);
+        block_table(block_materials, realm, block_material_of);
         byte swaps = 0;
         if (spawn_chunk_meshes(
             world,
             e,
             voxels,
             &lock->value,
-            block_materials,
+            &block_materials,
             depth->value,
             matrix->value,
             zox_has(e, Invisible),

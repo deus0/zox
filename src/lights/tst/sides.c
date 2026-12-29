@@ -68,17 +68,14 @@ static inline void zox_tst_sides_fill(VoxelNode* node, byte depth, byte shape, b
 static inline void zox_tst_sides_faces(byte* faces, const VoxelNode* chunk, byte depth, const VoxelNode** neighbors,
     const byte* neighbor_depths)
 {
-    byte drawn[256], hides[256];
-    memset(drawn, 1, sizeof(drawn));
-    memset(hides, 1, sizeof(hides));
-    drawn[0] = hides[0] = 0;
+    link_table materials = { 0 };
+    link_table_of(materials, NULL, NULL, 0, block_material_of);     // no realm: all solid
     byte* buffer = malloc(voxel_grid_cells(depth));
     voxel_grid grid;
-    voxel_grid_fill(&grid, buffer, chunk, neighbors, neighbor_depths, depth, hides);
+    voxel_grid_fill(&grid, buffer, chunk, neighbors, neighbor_depths, depth, &materials, zox_block_material_solid);
     const int length = octree_size(depth);
     for (int x = 0; x < length; x++) for (int y = 0; y < length; y++) for (int z = 0; z < length; z++) {
-        faces[(x * length + y) * length + z] = voxel_grid_shows(&grid, length, voxel_grid_index(grid.length, x, y, z),
-            x, y, z, drawn, hides);
+        faces[(x * length + y) * length + z] = voxel_grid_shows(&grid, length, voxel_grid_index(grid.length, x, y, z), x, y, z);
     }
     free(grid.borders.samples);
     free(buffer);
@@ -186,15 +183,13 @@ static inline void zox_tst_sides_interior() {
         set_VoxelNode(&chunk, depth, (byte3) { x, y, z }, value);
     }
     optimize_reduce_VoxelNode(&chunk);
-    byte drawn[256], hides[256];
-    memset(drawn, 1, sizeof(drawn));
-    memset(hides, 1, sizeof(hides));
-    drawn[0] = hides[0] = 0;
+    link_table materials = { 0 };
+    link_table_of(materials, NULL, NULL, 0, block_material_of);     // no realm: all solid
     byte* buffer = malloc(voxel_grid_cells(depth));
     voxel_grid grid;
     const VoxelNode* neighbors[6] = { 0 };
     byte neighbor_depths[6] = { 0 };
-    voxel_grid_fill(&grid, buffer, &chunk, neighbors, neighbor_depths, depth, hides);
+    voxel_grid_fill(&grid, buffer, &chunk, neighbors, neighbor_depths, depth, &materials, zox_block_material_solid);
     int wrong = 0;
     for (int x = 0; x < length; x++) for (int y = 0; y < length; y++) for (int z = 0; z < length; z++) {
         const byte voxel = getv_VoxelNode(&chunk, depth, (byte3) { x, y, z });
@@ -209,7 +204,7 @@ static inline void zox_tst_sides_interior() {
                 }
             }
         }
-        const byte actual = voxel_grid_shows(&grid, length, voxel_grid_index(grid.length, x, y, z), x, y, z, drawn, hides);
+        const byte actual = voxel_grid_shows(&grid, length, voxel_grid_index(grid.length, x, y, z), x, y, z);
         wrong += actual != expected;
     }
     zox_tst_check(!wrong, "interior: [%i] voxels' faces differ from direct voxel reads", wrong);
@@ -252,21 +247,20 @@ static inline void zox_tst_sides_mesh_case(byte shape) {
         neighbors[d] = &neighbour;
         neighbor_depths[d] = depth;
     }
-    byte drawn[256], hides[256], heights[255] = { 0 };
-    memset(drawn, 1, sizeof(drawn));
-    memset(hides, 1, sizeof(hides));
-    drawn[0] = hides[0] = 0;
+    link_table materials = { 0 }, levels = { 0 };
+    link_table_of(levels, NULL, NULL, 0, block_level_of);
+    link_table_of(materials, NULL, NULL, 0, block_material_of);     // no realm: all solid
     byte* buffer = malloc(voxel_grid_cells(depth));
     voxel_grid grid;
-    voxel_grid_fill(&grid, buffer, &chunk, neighbors, neighbor_depths, depth, hides);
+    voxel_grid_fill(&grid, buffer, &chunk, neighbors, neighbor_depths, depth, &materials, zox_block_material_solid);
     mesh_uvs_build_data mesh = {
         .indicies = create_int_array_d(initial_dynamic_array_size),
         .vertices = create_float3_array_d(initial_dynamic_array_size),
         .uvs = create_float2_array_d(initial_dynamic_array_size),
         .color_rgbs = create_color_array_d(initial_dynamic_array_size)
     };
-    terrain_build_data data = { .whole_texture = 1, .heights = heights, .mesh_data = &mesh };
-    build_textured_grid(&grid, data, depth, length, drawn, hides);
+    terrain_build_data data = { .whole_texture = 1, .levels = &levels, .mesh_data = &mesh };
+    build_textured_grid(&grid, data, depth, length);
     byte expected[512] = { 0 }, actual[512] = { 0 };
     int expected_count = 0;
     for (int x = 0; x < length; x++) for (int y = 0; y < length; y++) for (int z = 0; z < length; z++) {
@@ -423,10 +417,9 @@ void zox_tst_chunk_lod_faces_check(ecs* world) {
     for (byte test = 0; test < sizeof(depth_pairs) / sizeof(depth_pairs[0]); test++) {
     const byte depth = depth_pairs[test][0], fine_depth = depth_pairs[test][1];
     const int length = octree_size(depth), fine_length = octree_size(fine_depth);
-    byte drawn[256], hides[256], heights[255] = { 0 };
-    memset(drawn, 1, sizeof(drawn));
-    memset(hides, 1, sizeof(hides));
-    drawn[0] = hides[0] = 0;
+    link_table materials = { 0 }, levels = { 0 };
+    link_table_of(levels, NULL, NULL, 0, block_level_of);
+    link_table_of(materials, NULL, NULL, 0, block_material_of);     // no realm: all solid
     for (byte d = 0; d < 6; d++) {
         const byte axis = d / 2, positive = d & 1, a = axis == 0 ? 1 : 0, b = axis == 2 ? 1 : 2;
         VoxelNode chunk, fine;
@@ -456,15 +449,15 @@ void zox_tst_chunk_lod_faces_check(ecs* world) {
         neighbor_depths[d] = fine_depth;
         byte* buffer = malloc(voxel_grid_cells(depth));
         voxel_grid grid;
-        voxel_grid_fill(&grid, buffer, &chunk, neighbors, neighbor_depths, depth, hides);
+        voxel_grid_fill(&grid, buffer, &chunk, neighbors, neighbor_depths, depth, &materials, zox_block_material_solid);
         mesh_uvs_build_data mesh = {
             .indicies = create_int_array_d(initial_dynamic_array_size),
             .vertices = create_float3_array_d(initial_dynamic_array_size),
             .uvs = create_float2_array_d(initial_dynamic_array_size),
             .color_rgbs = create_color_array_d(initial_dynamic_array_size)
         };
-        terrain_build_data data = { .whole_texture = 1, .heights = heights, .mesh_data = &mesh };
-        build_textured_grid(&grid, data, depth, length, drawn, hides);
+        terrain_build_data data = { .whole_texture = 1, .levels = &levels, .mesh_data = &mesh };
+        build_textured_grid(&grid, data, depth, length);
         const float detail_scale = 1.0f / (1 << (fine_depth - depth));
         zox_tst_check(mesh.vertices->size == 4 && mesh.indicies->size == 6,
             "[%s] one opening needs one quad, got [%i] vertices and [%i] indices", zox_tst_sides_direction_names[d],
@@ -549,18 +542,16 @@ entity zox_tst_lod_side_mesh = 0, zox_tst_lod_old = 0, zox_tst_lod_neighbor_mate
 byte zox_tst_lod_stage = 0;
 
 static int zox_tst_lod_side_faces(ecs* world, entity chunk, entity mesh, byte depth) {
-    byte drawn[256], hides[256];
-    memset(drawn, 1, sizeof(drawn));
-    memset(hides, 1, sizeof(hides));
-    drawn[0] = hides[0] = 0;
+    link_table materials = { 0 };
+    link_table_of(materials, NULL, NULL, 0, block_material_of);     // no realm: all solid
     byte* buffer = malloc(voxel_grid_cells(depth));
     voxel_grid grid;
-    chunk_voxel_grid(world, chunk, mesh, depth, hides, buffer, &grid);
+    chunk_voxel_grid(world, chunk, mesh, depth, &materials, zox_block_material_solid, buffer, &grid);
     const int length = octree_size(depth);
     int faces = 0;
     for (int y = 0; y < length; y++) for (int z = 0; z < length; z++) {
         const int x = length - 1;
-        faces += (voxel_grid_shows(&grid, length, voxel_grid_index(grid.length, x, y, z), x, y, z, drawn, hides) >>
+        faces += (voxel_grid_shows(&grid, length, voxel_grid_index(grid.length, x, y, z), x, y, z) >>
             direction_right) & 1;
     }
     free(grid.borders.samples);

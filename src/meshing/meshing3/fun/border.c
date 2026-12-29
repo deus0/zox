@@ -32,7 +32,7 @@ static inline float2 voxel_subface_corner(int tile, int span, byte corner) {
 // Called with the neighbour tree locked. Closed nodes and uniformly covered cells use the
 // ordinary padded grid. A partial tile stores 1 for hidden and 2 for visible.
 static inline void voxel_border_fill(byte* grid, voxel_borders* borders, const VoxelNode* tree,
-    byte depth, byte drawn, byte d, const byte* hides)
+    byte depth, byte drawn, byte d, link_table* materials, byte material)
 {
     const int size = 1 << depth, length = size + 2;
     const byte axis = d / 2, positive = d & 1, a = axis == 0 ? 1 : 0, b = axis == 2 ? 1 : 2;
@@ -62,8 +62,9 @@ static inline void voxel_border_fill(byte* grid, voxel_borders* borders, const V
             p[a] = i / k;
             p[b] = i % k;
             value = getv_VoxelNode(node, drawn - depth, (byte3){p[0], p[1], p[2]});
-            hidden += hides[value] != 0;
-            samples[i] = hides[value] ? 1 : 2;
+            const byte hides = block_material_hides(link_table_get(materials, value), material);
+            hidden += hides;
+            samples[i] = hides ? 1 : 2;
         }
         *cell = hidden == k * k ? value : 0;
         if (!hidden || hidden == k * k || !cell[inward]) continue;

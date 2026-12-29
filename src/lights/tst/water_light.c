@@ -89,11 +89,12 @@ void zox_tst_water_light_check(ecs* world) {
     zox_tst_check(d[2] == light_dim(sunlight, darklight) && d[3] == light_dim(d[2], darklight),
         "drained: the water left is lit [%i, %i], not [%i, %i]", d[2], d[3], light_dim(sunlight, darklight), light_dim(light_dim(sunlight, darklight), darklight));
     // covered: a flood step (light_flood_decay: more into water) from the beam beside it or the block over it, the brighter
+    zox_tst_link_table(liquids, 0, 1);
     const byte side[3] = { sunlight, light_dim(sunlight, darklight), light_dim(light_dim(sunlight, darklight), darklight) };
     for (byte i = 1; i < 4; i++) {
         const byte water = i == 1 ? 0 : 1;
-        const byte beside = light_flood_decay(side[i - 1], water, (const byte[]) { 1 }, zox_light_sky, darklight);
-        const byte over = i == 1 ? 0 : light_flood_decay(c[i - 1], water, (const byte[]) { 1 }, zox_light_sky, darklight);
+        const byte beside = light_flood_decay(side[i - 1], water, &liquids, zox_light_sky, darklight);
+        const byte over = i == 1 ? 0 : light_flood_decay(c[i - 1], water, &liquids, zox_light_sky, darklight);
         const byte expected = beside > over ? beside : over;
         zox_tst_check(c[i] == expected, "covered: [%i] under the brick is lit [%i], not [%i] (a flood step from beside or over it)",
             i, c[i], expected);

@@ -23,7 +23,7 @@
 //  - run: bash bsh/tst.sh smooth_lights
 // every face of every voxel at depth: the grid's vertex lights against the trees' (smooth_face_lights), mismatches
 static int zox_tst_smooth_grid_mismatches(const LightOctree** lights, spinlock** lights_locks, const VoxelNode** voxels,
-    spinlock** voxels_locks, const byte* solidity, byte depth)
+    spinlock** voxels_locks, link_table* solidity, byte depth)
 {
     smooth_grid grid = { 0 };
     if (!smooth_grid_fill(&grid, lights, lights_locks, voxels, voxels_locks, depth)) {
@@ -75,9 +75,7 @@ void zox_tst_smooth_lights_check(ecs* world) {
     octree_create(&light_trees[center], sizeof(LightOctree), darklight);
     voxels[center] = &voxel_trees[center];
     lights[center] = &light_trees[center];
-    byte solidity[zox_light_solidity_length];
-    memset(solidity, 0, zox_light_solidity_length);
-    solidity[0] = 1;
+    zox_tst_link_table(solidity, 0, 1, 0);
     VoxelNode* v = &voxel_trees[center];
     LightOctree* l = &light_trees[center];
     // the floor voxel at 1,1,1, its face looks up into 1,2,1
@@ -91,7 +89,7 @@ void zox_tst_smooth_lights_check(ecs* world) {
     }
     set_LightOctree(l, depth, (byte3) { 0, 2, 0 }, 255);
     byte vertex_lights[4];
-    smooth_face_lights(lights, lights_locks, voxels, voxels_locks, solidity, (byte3) { 1, 1, 1 }, depth, direction_up, vertex_lights);
+    smooth_face_lights(lights, lights_locks, voxels, voxels_locks, &solidity, (byte3) { 1, 1, 1 }, depth, direction_up, vertex_lights);
     zox_log("[tst] smooth up face vertices [%i] [%i] [%i] [%i]", vertex_lights[0], vertex_lights[1], vertex_lights[2], vertex_lights[3]);
     // --: both edges solid, the bright corner is hidden (it leaked: (100 + 16 + 16 + 255) / 4 = 96)
     zox_tst_check(vertex_lights[0] == (100 + darklight + darklight + darklight) / 4,
@@ -103,11 +101,11 @@ void zox_tst_smooth_lights_check(ecs* world) {
     zox_tst_check(vertex_lights[2] == 100, "vertex ++ is [%i]", vertex_lights[2]);
     // the chunk's top: the sky above, past it
     set_VoxelNode(v, depth, (byte3) { 3, 3, 3 }, 1);
-    smooth_face_lights(lights, lights_locks, voxels, voxels_locks, solidity, (byte3) { 3, 3, 3 }, depth, direction_up, vertex_lights);
+    smooth_face_lights(lights, lights_locks, voxels, voxels_locks, &solidity, (byte3) { 3, 3, 3 }, depth, direction_up, vertex_lights);
     zox_tst_check(vertex_lights[0] == sunlight && vertex_lights[2] == sunlight, "the sky over the chunk's top isn't sunlight [%i]", vertex_lights[0]);
     // a wall's face into a shut door (voxel 2, light_solidity_open), its filler over it, the floor under: the outside
     //  (-x) sunlit, the room (+x) dark; flat, the room's light (its -x vertices averaged the outside in, lit by a door)
-    solidity[1] = light_solidity_open;
+    solidity.bytes[2] = light_solidity_open;
     set_VoxelNode(v, depth, (byte3) { 2, 1, 2 }, 1);
     set_VoxelNode(v, depth, (byte3) { 2, 1, 3 }, 2);
     set_VoxelNode(v, depth, (byte3) { 2, 2, 3 }, 2);
@@ -116,7 +114,7 @@ void zox_tst_smooth_lights_check(ecs* world) {
     }
     set_LightOctree(l, depth, (byte3) { 1, 1, 3 }, 200);
     set_LightOctree(l, depth, (byte3) { 1, 2, 3 }, 200);
-    smooth_face_lights(lights, lights_locks, voxels, voxels_locks, solidity, (byte3) { 2, 1, 2 }, depth, direction_front, vertex_lights);
+    smooth_face_lights(lights, lights_locks, voxels, voxels_locks, &solidity, (byte3) { 2, 1, 2 }, depth, direction_front, vertex_lights);
     zox_log("[tst] a wall's face into a shut door [%i] [%i] [%i] [%i]", vertex_lights[0], vertex_lights[1], vertex_lights[2], vertex_lights[3]);
     for (byte i = 0; i < 4; i++) {
         zox_tst_check(vertex_lights[i] == darklight, "a wall's face into a shut door took the outside's light, vertex [%i] [%i]", i,
@@ -125,11 +123,11 @@ void zox_tst_smooth_lights_check(ecs* world) {
     // the room lit too: its light
     set_LightOctree(l, depth, (byte3) { 3, 1, 3 }, 120);
     set_LightOctree(l, depth, (byte3) { 3, 2, 3 }, 120);
-    smooth_face_lights(lights, lights_locks, voxels, voxels_locks, solidity, (byte3) { 2, 1, 2 }, depth, direction_front, vertex_lights);
+    smooth_face_lights(lights, lights_locks, voxels, voxels_locks, &solidity, (byte3) { 2, 1, 2 }, depth, direction_front, vertex_lights);
     zox_tst_check(vertex_lights[0] == 120 && vertex_lights[2] == 120, "a wall's face into a door, both sides lit, is [%i] not [120]",
         vertex_lights[0]);
     // the flattened grid the meshes light from gives the same lights, every face
-    const int mismatches = zox_tst_smooth_grid_mismatches(lights, lights_locks, voxels, voxels_locks, solidity, depth);
+    const int mismatches = zox_tst_smooth_grid_mismatches(lights, lights_locks, voxels, voxels_locks, &solidity, depth);
     zox_tst_check(!mismatches, "[%i] faces light differently from the grid than from the trees", mismatches);
     close_VoxelNode(v);
     close_LightOctree(l);
@@ -204,9 +202,7 @@ void zox_tst_lod_lights_check(ecs* world) {
         voxels[chunks[c]] = &voxel_trees[chunks[c]];
         lights[chunks[c]] = &light_trees[chunks[c]];
     }
-    byte solidity[zox_light_solidity_length];
-    memset(solidity, 0, zox_light_solidity_length);
-    solidity[0] = 1;
+    zox_tst_link_table(solidity, 0, 1, 0);
     // a coarse solid voxel (0,0,0) at depth 1, the air above it lit only in its detailed leaves
     set_VoxelNode(&voxel_trees[center], coarse, byte3_zero, 1);
     for (byte x = 0; x < 2; x++) for (byte y = 2; y < 4; y++) for (byte z = 0; z < 2; z++) {
@@ -226,14 +222,14 @@ void zox_tst_lod_lights_check(ecs* world) {
     zox_tst_check(across == 150, "a coarse read into the neighbor chunk's lit leaves gave [%i]", across);
     // smooth lighting at the coarse depth: the up face isn't dark
     byte vertex_lights[4];
-    smooth_face_lights(lights, lights_locks, voxels, voxels_locks, solidity, byte3_zero, coarse, direction_up, vertex_lights);
+    smooth_face_lights(lights, lights_locks, voxels, voxels_locks, &solidity, byte3_zero, coarse, direction_up, vertex_lights);
     zox_log("[tst] coarse up face vertices [%i] [%i] [%i] [%i]", vertex_lights[0], vertex_lights[1], vertex_lights[2], vertex_lights[3]);
     for (byte v = 0; v < 4; v++) {
         zox_tst_check(vertex_lights[v] > darklight * 2, "coarse vertex [%i] is dark [%i]", v, vertex_lights[v]);
     }
     // the grid at the coarse depth and at the detailed one, across the two chunks
-    const int coarse_mismatches = zox_tst_smooth_grid_mismatches(lights, lights_locks, voxels, voxels_locks, solidity, coarse);
-    const int detail_mismatches = zox_tst_smooth_grid_mismatches(lights, lights_locks, voxels, voxels_locks, solidity, detail);
+    const int coarse_mismatches = zox_tst_smooth_grid_mismatches(lights, lights_locks, voxels, voxels_locks, &solidity, coarse);
+    const int detail_mismatches = zox_tst_smooth_grid_mismatches(lights, lights_locks, voxels, voxels_locks, &solidity, detail);
     zox_tst_check(!coarse_mismatches && !detail_mismatches, "the grid lights [%i] coarse and [%i] detailed faces differently from the trees",
         coarse_mismatches, detail_mismatches);
     // Only the air touching a face belongs in its coarse sample, not brighter air farther inside the coarse cell.
@@ -259,7 +255,7 @@ void zox_tst_lod_lights_check(ecs* world) {
         whole_across);
     zox_tst_check(touching_up == 80, "the coarse floor took brighter air above its touching layer [%i]", touching_up);
     zox_tst_check(touching_across == 90, "the coarse side took brighter air beyond its touching layer [%i]", touching_across);
-    const int surface_mismatches = zox_tst_smooth_grid_mismatches(lights, lights_locks, voxels, voxels_locks, solidity,
+    const int surface_mismatches = zox_tst_smooth_grid_mismatches(lights, lights_locks, voxels, voxels_locks, &solidity,
         coarse);
     zox_tst_check(!surface_mismatches, "[%i] coarse surface faces light differently from the grid than from the trees",
         surface_mismatches);
@@ -497,14 +493,13 @@ void zox_tst_gpu_lod_borders_check(ecs* world) {
     grid.voxel_depths[beside] = detail;
     zox_tst_check(smooth_grid_fill(&grid, lights, light_locks, voxels, voxel_locks, coarse), "could not fill the lod grid");
     if (grid.voxels) {
-        byte hides[256] = { 0 };
-        hides[1] = 1;
+        zox_tst_link_table(materials, zox_block_material_none, zox_block_material_solid);
         int stale = 0;
         for (int y = 0; y < size; y++) for (int z = 0; z < size; z++) {
             stale += grid.voxels[voxel_grid_index(grid.length, size, y, z)] == 0;
         }
         zox_tst_check(stale == size * size, "the fixture has no air-valued coarse nodes to test");
-        smooth_grid_borders(&grid, voxels, voxel_locks, coarse, hides);
+        smooth_grid_borders(&grid, voxels, voxel_locks, coarse, &materials, zox_block_material_solid);
         int exposed = 0;
         for (int y = 0; y < size; y++) for (int z = 0; z < size; z++) {
             exposed += grid.voxels[voxel_grid_index(grid.length, size, y, z)] == 0;
@@ -532,9 +527,8 @@ void zox_tst_gpu_lod_borders_check(ecs* world) {
     zox_tst_check(smooth_grid_fill(&grid, lights, light_locks, voxels, voxel_locks, coarse),
         "could not refill the reduced mixed lod grid");
     if (grid.voxels) {
-        byte hides[256] = { 0 };
-        hides[1] = 1;
-        smooth_grid_borders(&grid, voxels, voxel_locks, coarse, hides);
+        zox_tst_link_table(materials, zox_block_material_none, zox_block_material_solid);
+        smooth_grid_borders(&grid, voxels, voxel_locks, coarse, &materials, zox_block_material_solid);
         if (zox_gpu_compute_supported()) {
             uint internal = 0;
             float2 start, span;
@@ -588,9 +582,8 @@ void zox_tst_gpu_lod_depths_check(ecs* world) {
         zox_tst_check(smooth_grid_fill(&grid, lights, light_locks, voxels, locks, coarse),
             "could not fill depth pair [%i to %i]", coarse, detail);
         if (grid.voxels && zox_gpu_compute_supported()) {
-            byte hides[256] = { 0 };
-            hides[1] = 1;
-            smooth_grid_borders(&grid, voxels, locks, coarse, hides);
+            zox_tst_link_table(materials, zox_block_material_none, zox_block_material_solid);
+            smooth_grid_borders(&grid, voxels, locks, coarse, &materials, zox_block_material_solid);
             uint internal = 0;
             float2 start, span;
             const uint faces = zox_tst_gpu_lod_mesh(&grid, coarse, &internal, &start, &span);

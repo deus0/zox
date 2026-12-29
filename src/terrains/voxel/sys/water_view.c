@@ -7,18 +7,16 @@ static inline byte terrain_water_at(ecs* world, entity terrain, float3 position)
     if (!zox_valid(terrain) || !zox_has(terrain, BlockScale)) {
         return 0;
     }
-    WaterLevels levels;
-    if (!water_levels_get(world, zox_get_parent(world, terrain), &levels)) {
-        return 0;
-    }
+    link_table blocks = { 0 };
+    block_table(blocks, zox_get_parent(world, terrain), block_level_of);
     const float scale = zox_getv(terrain, BlockScale);
     const int3 block = real_position_to_block_position(position, scale);
     const int voxel = terrain_voxel_at(world, terrain, block);
-    if (!voxel_is_water(&levels, voxel)) {
+    const byte level = voxel_water_level(&blocks, voxel);
+    if (!level) {
         return 0;
     }
-    const byte level = levels.level[voxel];
-    if (level == zox_water_level_source || voxel_is_water(&levels, terrain_voxel_at(world, terrain, int3_add(block, int3_up)))) {
+    if (level == zox_water_level_source || voxel_water_level(&blocks, terrain_voxel_at(world, terrain, int3_add(block, int3_up)))) {
         return 1;
     }
     const float height = position.y / scale - block.y;

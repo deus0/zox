@@ -1,10 +1,10 @@
 // a realm's liquids by their level (doc/features/water.md Levels): each a source (level 8: BlockWater, BlockOil) and its
 //  flowing blocks 7 to 1 (BlockWaterFlowing, linked to their source: LiquidLink)
+//  - what level a voxel is: its realm's block_level_of (block_table), 0 not a liquid
+//  - which voxel a level of a liquid is, for water to flow: WaterLevels
 #define zox_liquids_max 4
 typedef struct {
     byte voxel[zox_liquids_max][zox_water_level_source + 1];    // a liquid's level's voxel (block index), 0 none
-    byte level[256];                                            // a voxel's level, 0 not a liquid
-    byte liquid[256];                                           // a voxel's liquid, its index in voxel
     byte count;
 } WaterLevels;
 
@@ -17,24 +17,16 @@ static inline byte water_levels_get(ecs* world, entity realm, WaterLevels* level
     const BlockLinks* blocks = zox_get(realm, BlockLinks);
     entity sources[zox_liquids_max];
     // the sources first, a liquid each, then each flowing block under its source's (water's without a link)
-    for (int i = 0; i < blocks->length && i < 255; i++) {
+    for (int i = 0; i < blocks->length && i < block_index_max; i++) {
         const entity block = blocks->value[i];
-        if (levels->count < zox_liquids_max && zox_valid(block) && zox_has(block, BlockWaterLevel) &&
-            zox_getv(block, BlockWaterLevel) == zox_water_level_source)
-        {
+        if (levels->count < zox_liquids_max && block_level_of(world, block) == zox_water_level_source) {
             sources[levels->count] = block;
-            levels->voxel[levels->count][zox_water_level_source] = i + 1;
-            levels->level[i + 1] = zox_water_level_source;
-            levels->liquid[i + 1] = levels->count;
-            levels->count++;
+            levels->voxel[levels->count++][zox_water_level_source] = i + 1;
         }
     }
-    for (int i = 0; i < blocks->length && i < 255; i++) {
+    for (int i = 0; i < blocks->length && i < block_index_max; i++) {
         const entity block = blocks->value[i];
-        if (!zox_valid(block) || !zox_has(block, BlockWaterLevel)) {
-            continue;
-        }
-        const byte level = zox_getv(block, BlockWaterLevel);
+        const byte level = block_level_of(world, block);
         if (!level || level >= zox_water_level_source) {
             continue;
         }
@@ -46,13 +38,20 @@ static inline byte water_levels_get(ecs* world, entity realm, WaterLevels* level
             }
         }
         levels->voxel[liquid][level] = i + 1;
-        levels->level[i + 1] = level;
-        levels->liquid[i + 1] = liquid;
     }
     return levels->count != 0;
 }
 
-// is a voxel a liquid (water, oil), any level
-static inline byte voxel_is_water(const WaterLevels* levels, int voxel) {
-    return voxel > 0 && voxel < 256 && levels->level[voxel];
+// a voxel's liquid, its index in voxel, by its level
+static inline byte water_liquid_of(const WaterLevels* levels, int voxel, byte level) {
+    byte liquid = 0;
+    while (liquid + 1 < levels->count && levels->voxel[liquid][level] != voxel) {
+        liquid++;
+    }
+    return levels->voxel[liquid][level] == voxel ? liquid : 0;
+}
+
+// a voxel's level as a liquid (water, oil), 0 not one, or not loaded (under 0); blocks: its realm's block_level_of
+static inline byte voxel_water_level(link_table* blocks, int voxel) {
+    return voxel > 0 ? link_table_get(blocks, voxel) : 0;
 }

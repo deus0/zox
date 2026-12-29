@@ -44,7 +44,7 @@ typedef struct {
 typedef struct {
     const mesh_uvs_build_data* mesh_data;
     const TilemapUVs* tilemap_uvs;
-    const byte* heights;    // a block's height in eighths, by block index - 1 (BlockWaterLevel: flowing water), 0 full
+    link_table* levels;     // a liquid's: its realm's block_level_of, what flows is lower; NULL for the rest, all full
     byte whole_texture;     // a liquid's mesh: each face its own texture's whole, not a tilemap tile
 } terrain_build_data;
 
@@ -72,16 +72,10 @@ static inline void zox_build_voxel_face(
 void chunk_textured_build_system(iter* it) {
     byte dbg_log = 0;
     byte max_process = !zox_disable_process_skips ? 1 : 0;
-    entity cached_blocks_parent = 0;
-    byte heights[255];
-    memset(heights, 0, 255);
+    link_table levels = { 0 }, materials = { 0 };
     entity tilemap_cache = 0;
     const TilemapUVs* tilemap_uvs = NULL;
-    // grid meshing: the block materials table, a material's drawn and hiding voxels, the grid's buffer, this run's
-    byte block_materials[256];
-    byte grid_drawn[256], grid_hides[256];
-    entity grid_manager = 0;
-    byte grid_material = 255;
+    // grid meshing: the grid's buffer, this run's
     byte* grid_buffer = NULL;
     size_t grid_buffer_size = 0;
     zox_sys_on_begin();
@@ -154,29 +148,19 @@ void chunk_textured_build_system(iter* it) {
             terrain_depth = chunk_depth;
             terrain_scale = zox_getv(chunk, BlockScale);
         }
-        entity blocks_parent = zox_get_link(world, chunk, BlockManagerLink);
+        entity realm = zox_get_link(world, chunk, BlockManagerLink);
 #ifdef zox_safety_checks
-        if (!zox_valid(blocks_parent)) {
+        if (!zox_valid(realm)) {
             zox_loge("Blocks Manager Invalid for [%s]", zox_getn(chunk));
             continue;
         }
 #endif
-        if (blocks_parent != cached_blocks_parent) {
+        block_table(materials, realm, block_material_of);
 #ifdef zox_safety_checks
-            if (!blocks_parent) {
-                zox_loge("Failed to find BlockManagerLink on Chunk from ChunkMeshes");
-                continue;
-            }
-#endif
-            const BlockLinks* blocks = zox_get(blocks_parent, BlockLinks);
-#ifdef zox_safety_checks
-            if (!blocks->length) {
-                continue; // if failed to find terrain parents
-            }
-#endif
-            cached_blocks_parent = blocks_parent;
-            get_block_heights(world, blocks_parent, heights);
+        if (!materials.length) {
+            continue; // if failed to find terrain parents
         }
+#endif
         entity tilemap = zox_get_link(world, chunk, Tilemap);
         if (!zox_valid(tilemap)) {
             continue;
@@ -214,26 +198,22 @@ void chunk_textured_build_system(iter* it) {
             .color_rgbs = create_color_array_d(initial_dynamic_array_size)
         };
         // build out mesh data
+        const byte block_material = zox_has(material, BlockMaterial) ? zox_getv(material, BlockMaterial) : zox_block_material_solid;
+        const byte liquid = block_material_liquid(block_material);
+        if (liquid) {
+            block_table(levels, realm, block_level_of);
+        }
         terrain_build_data data = {
             .tilemap_uvs = tilemap_uvs,
-            .whole_texture = zox_has(material, BlockMaterial) && block_material_liquid(zox_getv(material, BlockMaterial)),
-            .heights = heights,
+            .whole_texture = liquid,
+            .levels = liquid ? &levels : NULL,
             .mesh_data = &mesh_data,
         };
-        const byte block_material = zox_has(material, BlockMaterial) ? zox_getv(material, BlockMaterial) : zox_block_material_solid;
-        if (grid_manager != blocks_parent || grid_material != block_material) {
-            if (grid_manager != blocks_parent) {
-                get_block_materials(world, blocks_parent, block_materials);
-            }
-            grid_manager = blocks_parent;
-            grid_material = block_material;
-            voxel_grid_material(block_materials, block_material, grid_drawn, grid_hides);
-        }
         grid_buffer = voxel_grid_buffer(grid_buffer, &grid_buffer_size, depth->value);
         if (grid_buffer) {
             voxel_grid grid;
-            chunk_voxel_grid(world, chunk, e, depth->value, grid_hides, grid_buffer, &grid);
-            build_textured_grid(&grid, data, depth->value, chunk_scale, grid_drawn, grid_hides);
+            chunk_voxel_grid(world, chunk, e, depth->value, &materials, block_material, grid_buffer, &grid);
+            build_textured_grid(&grid, data, depth->value, chunk_scale);
             free(grid.borders.samples);
         }
 #ifdef zox_tests

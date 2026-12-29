@@ -13,7 +13,7 @@ void npc_home_system(iter* it) {
         zox_sys_e();
         zox_sys_i(Position3D, position);
         const entity terrain = zox_get_link(world, e, TerrainLink);
-        if (!zox_sys_turn(e, npc_home_turn) || !zox_valid(terrain)) {
+        if (!zox_sys_turn(e, npc_home_turn) || !zox_valid(terrain) || !zox_has(terrain, BlockScale)) {      // (a smooth terrain has no houses)
             continue;
         }
         const entity house = zox_get_link(world, e, HomeLink);

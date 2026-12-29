@@ -1,23 +1,24 @@
 // a voxel terrain as colliders3 reads it (collider_grid3), both parts on their caller's stack
 
-// what each voxel is to a body, once for a run of bodies on a terrain: voxel 0, an invalid block and one past the realm's
-//  blocks are air, a block without a BlockCollider is solid
-void voxel_ground_cells(ecs* world, const BlockLinks* blocks, byte cells[256]) {
-    memset(cells, 0, 256);
-    for (int i = 0; i < blocks->length && i < 255; i++) {
-        const entity block = blocks->value[i];
-        if (!zox_valid(block)) {
-            continue;
-        }
-        const BlockCollider* collider = zox_get(block, BlockCollider);
-        const byte value = collider ? collider->value : zox_block_solid;
-        cells[i + 1] = value == zox_block_air ? 0 : collider_cell_solid |
-            (value == zox_block_open ? collider_cell_open : value == zox_block_stairs ? collider_cell_step : 0);
+// what a block is to a body (collider_cell_*): an invalid one is air, one without a BlockCollider solid
+byte block_cell_of(ecs* world, entity block) {
+    if (!zox_valid(block)) {
+        return 0;
     }
+    const BlockCollider* collider = zox_get(block, BlockCollider);
+    const byte value = collider ? collider->value : zox_block_solid;
+    return value == zox_block_air ? 0 : collider_cell_solid |
+        (value == zox_block_open ? collider_cell_open : value == zox_block_stairs ? collider_cell_step : 0);
 }
 
-// a terrain's grid, holding nothing yet
-collider_grid3 voxel_ground(ecs* world, entity terrain, const byte cells[256]) {
+// the realm whose blocks a terrain is made of, 0 if it has nothing to meet
+entity voxel_ground_realm(ecs* world, entity terrain) {
+    const entity realm = zox_get_link(world, terrain, RealmLink);
+    return zox_has(terrain, ChunkLinks) && zox_valid(realm) && zox_has(realm, BlockLinks) && zox_getv(terrain, BlockScale) > 0 ? realm : 0;
+}
+
+// a terrain's grid, holding nothing yet; cells: its realm's block_cell_of, once for a run of bodies on it
+collider_grid3 voxel_ground(ecs* world, entity terrain, link_table* cells) {
     return (collider_grid3) { .cells = cells, .scale = zox_getv(terrain, BlockScale), .depth = zox_getv(terrain, NodeDepth),
         .stride = sizeof(VoxelNode), .type_offset = octree_type_offset_VoxelNode, .active_stride = sizeof(ActiveOctree) };
 }

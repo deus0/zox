@@ -166,7 +166,8 @@ static inline void zox_tst_gpu_alone27(const VoxelNode* voxels, const LightOctre
 
 // meshes the middle of 27 chunks (NULL ones missing) lit on the gpu at depth, checks every corner light against
 //  smooth_face_lights, the mesher keeps the mesh
-static inline void zox_tst_gpu_light_compare(GpuMesher* mesher, const VoxelNode** voxels27, const LightOctree** lights27, const byte* solidity, byte depth, const char* name) {
+static inline void zox_tst_gpu_light_compare(GpuMesher* mesher, const VoxelNode** voxels27, const LightOctree** lights27,
+    link_table* solidity, byte depth, const char* name) {
     const GpuMeshLighting lighting = gpu_mesh_lighting(solidity);
     smooth_grid grid;
     zox_tst_gpu_grid27(&grid, voxels27, lights27, depth);
@@ -249,25 +250,23 @@ void zox_tst_gpu_mesh_lights_check(ecs* world) {
     if (!mesher.program) {
         return;
     }
-    byte solidity[zox_light_solidity_length];
-    memset(solidity, 0, zox_light_solidity_length);
-    solidity[0] = solidity[1] = solidity[2] = 1;
+    zox_tst_link_table(solidity, 0, 1, 1, 1);
     VoxelNode voxels;
     LightOctree lights;
     const VoxelNode* voxels27[27];
     const LightOctree* lights27[27];
     zox_tst_gpu_alone27(&voxels, &lights, voxels27, lights27);
     zox_tst_gpu_light_corner(&voxels, &lights);
-    zox_tst_gpu_light_compare(&mesher, voxels27, lights27, solidity, 2, "corner");
+    zox_tst_gpu_light_compare(&mesher, voxels27, lights27, &solidity, 2, "corner");
     close_VoxelNode(&voxels);
     close_LightOctree(&lights);
     zox_tst_gpu_light_scene(&voxels, &lights, depth);
     for (int d = depth; d >= depth - 2; d--) {
-        zox_tst_gpu_light_compare(&mesher, voxels27, lights27, solidity, d, "terrain");
+        zox_tst_gpu_light_compare(&mesher, voxels27, lights27, &solidity, d, "terrain");
     }
     // times: unlit and lit gpu meshes (the grid's fill included), waited for
     const int runs = 20;
-    const GpuMeshLighting lighting = gpu_mesh_lighting(solidity);
+    const GpuMeshLighting lighting = gpu_mesh_lighting(&solidity);
     double start = get_time_ms();
     for (int r = 0; r < runs; r++) {
         gpu_mesh_VoxelNode(&mesher, &voxels, depth);
@@ -323,9 +322,7 @@ byte zox_tst_gpu_light_views_ready(ecs* world) {
         if (!zox_tst_gpu_light_program || !zox_tst_gpu_light_mesher.program) {
             return 1;
         }
-        byte solidity[zox_light_solidity_length];
-        memset(solidity, 0, zox_light_solidity_length);
-        solidity[0] = solidity[1] = solidity[2] = 1;
+        zox_tst_link_table(solidity, 0, 1, 1, 1);
         VoxelNode voxels;
         LightOctree lights;
         zox_tst_gpu_light_scene(&voxels, &lights, depth);
@@ -334,7 +331,7 @@ byte zox_tst_gpu_light_views_ready(ecs* world) {
         zox_tst_gpu_alone27(&voxels, &lights, voxels27, lights27);
         smooth_grid grid;
         zox_tst_gpu_grid27(&grid, voxels27, lights27, depth);
-        const GpuMeshLighting lighting = gpu_mesh_lighting(solidity);
+        const GpuMeshLighting lighting = gpu_mesh_lighting(&solidity);
         zox_tst_gpu_light_mesher.edge_faces = 0;
         gpu_mesh_smooth_grid(&zox_tst_gpu_light_mesher, &grid, depth, &lighting);
         free(grid.lights);
@@ -462,7 +459,7 @@ int zox_tst_gpu_stress_count = 0;
 byte zox_tst_gpu_stress_voxels = 1;        // the hills roll, else only lights change
 GpuMesher zox_tst_gpu_stress_meshers[zox_tst_gpu_stress_max];
 uint zox_tst_gpu_stress_program = 0;
-byte zox_tst_gpu_stress_solidity[zox_light_solidity_length];
+static zox_tst_link_table(zox_tst_gpu_stress_solidity, 0, 1, 1, 1);
 byte* zox_tst_gpu_stress_solid[zox_tst_gpu_stress_max];         // each chunk's solid cells, for its light flood
 VoxelNode zox_tst_gpu_stress_trees[zox_tst_gpu_stress_max];   // each chunk's voxels (kept when they don't change)
 byte zox_tst_gpu_stress_has_tree[zox_tst_gpu_stress_max];
@@ -497,10 +494,10 @@ static inline void zox_tst_gpu_stress_torches(int i, double time, byte depth, co
 }
 
 // updates every chunk: voxels (if they roll), lights, grid, mesh lit; logs a second's numbers once it passes
-static inline void zox_tst_gpu_stress_update(ecs* world) {
+static void zox_tst_gpu_stress_update(ecs* world) {
     const byte depth = zox_tst_gpu_light_depth;
     const double time = zox_current_time - zox_tst_gpu_stress_start;
-    const GpuMeshLighting lighting = gpu_mesh_lighting(zox_tst_gpu_stress_solidity);
+    const GpuMeshLighting lighting = gpu_mesh_lighting(&zox_tst_gpu_stress_solidity);
     GpuMeshLighting night = lighting;
     night.sunlight = zox_tst_gpu_stress_sky;
     for (int i = 0; i < zox_tst_gpu_stress_count; i++) {
@@ -582,8 +579,6 @@ byte zox_tst_gpu_light_stress_ready(ecs* world) {
         zox_tst_gpu_stress_seconds = seconds_text && seconds_text[0] ? atof(seconds_text) : 6;
         const char* voxels_text = getenv("zox_tst_gpu_voxels");
         zox_tst_gpu_stress_voxels = voxels_text && voxels_text[0] ? atoi(voxels_text) != 0 : 1;
-        memset(zox_tst_gpu_stress_solidity, 0, zox_light_solidity_length);
-        zox_tst_gpu_stress_solidity[0] = zox_tst_gpu_stress_solidity[1] = zox_tst_gpu_stress_solidity[2] = 1;
         const int length = octree_size(zox_tst_gpu_light_depth);
         for (int i = 0; i < zox_tst_gpu_stress_count; i++) {
             zox_tst_check(gpu_mesher_create(&zox_tst_gpu_stress_meshers[i], length * length * length * 3), "gpu mesher [%i] couldn't be made", i);
@@ -638,7 +633,7 @@ void zox_tst_gpu_light_stress_check(ecs* world) {
         const VoxelNode* voxels27[27];
         const LightOctree* lights27[27];
         zox_tst_gpu_alone27(&zox_tst_gpu_stress_trees[0], &zox_tst_gpu_stress_last_lights, voxels27, lights27);
-        zox_tst_gpu_light_compare(mesher, voxels27, lights27, zox_tst_gpu_stress_solidity, zox_tst_gpu_light_depth, "stress last frame");
+        zox_tst_gpu_light_compare(mesher, voxels27, lights27, &zox_tst_gpu_stress_solidity, zox_tst_gpu_light_depth, "stress last frame");
         close_LightOctree(&zox_tst_gpu_stress_last_lights);
     }
     for (int i = 0; i < zox_tst_gpu_stress_count; i++) {

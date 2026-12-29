@@ -174,10 +174,7 @@ static inline void zox_tst_pm_uvs_mesh_dispose(mesh_uvs_build_data* mesh) {
 typedef struct {
     float2 tile_uvs[3 * 24];
     TilemapUVs tilemap_uvs;
-    byte solidity[255];
-    byte heights[255];
-    byte drawn[256];    // the solid material's voxels
-    byte hides[256];    // voxels hiding its faces
+    link_table levels, materials;   // no realm: all solid, full height
     VoxelNodeLock lock;
     byte* grid_buffer;  // the grid's, kept as a system keeps one for its run
 } zox_tst_pm_terrain_world;
@@ -188,11 +185,6 @@ static inline void zox_tst_pm_terrain_world_init(zox_tst_pm_terrain_world* w) {
         w->tile_uvs[i] = (float2) { (tile % 8) / 8.0f + ((i % 4) >= 2) / 8.0f, (tile / 8) / 8.0f + ((i % 4) == 1 || (i % 4) == 2) / 8.0f };
     }
     w->tilemap_uvs = (TilemapUVs) { .value = w->tile_uvs, .length = 3 * 24 };
-    memset(w->solidity, 1, sizeof(w->solidity));
-    memset(w->heights, 0, sizeof(w->heights));
-    memset(w->drawn, 1, sizeof(w->drawn));
-    memset(w->hides, 1, sizeof(w->hides));
-    w->drawn[0] = w->hides[0] = 0;
     spinlock_init(&w->lock.value);
     w->grid_buffer = malloc(voxel_grid_cells(terrain_depth));
 }
@@ -204,15 +196,15 @@ static inline int zox_tst_pm_textured_once(zox_tst_pm_terrain_world* w, const Vo
     mesh_uvs_build_data mesh = zox_tst_pm_uvs_mesh();
     const terrain_build_data data = {
         .tilemap_uvs = &w->tilemap_uvs,
-        .heights = w->heights,
+        .levels = &w->levels,
         .mesh_data = &mesh,
     };
     double begin = get_time_ms();
     voxel_grid g;
-    voxel_grid_fill(&g, w->grid_buffer, chunk, neighbors, neighbor_depths, target, w->hides);
+    voxel_grid_fill(&g, w->grid_buffer, chunk, neighbors, neighbor_depths, target, &w->materials, zox_block_material_solid);
     *prepare_ms += get_time_ms() - begin;
     begin = get_time_ms();
-    build_textured_grid(&g, data, target, 8.0f, w->drawn, w->hides);
+    build_textured_grid(&g, data, target, 8.0f);
     free(g.borders.samples);
     *mesh_ms += get_time_ms() - begin;
     const int faces = mesh.vertices->size / 4;
@@ -386,6 +378,9 @@ void zox_tst_perf_meshing_check(ecs* world) {
     }
     zox_tst_pm_terrain_world w;
     zox_tst_pm_terrain_world_init(&w);
+    w.levels = w.materials = (link_table) { 0 };
+    link_table_of(w.levels, world, NULL, 0, block_level_of);
+    link_table_of(w.materials, world, NULL, 0, block_material_of);
     // each lod with its neighbours at the same lod (most chunks: a ring of land at one lod), then the coarser lods
     //  beside neighbours drawn at full detail (where lods meet, every side here: the worst case)
     // a streamed world's chunks at each lod: columns in its circle (terrain_lod_far, int2_distance as the stream),

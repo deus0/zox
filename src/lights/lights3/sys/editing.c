@@ -34,19 +34,11 @@ void voxel_light_system(iter* it) {
     zox_sys_out(DarkQueue);
     zox_sys_out(LightOctree);
     zox_sys_out(BlockLightOctree);
-    entity realm = 0;
-    byte solidity[zox_light_solidity_length];
-    memset(solidity, 1, zox_light_solidity_length);
+    link_table solidity = { 0 };
     // light each block gives off, a removed emitter darkens what it lit, a placed one lights around it
-    entity emission_realm = 0;
-    byte emission[zox_light_solidity_length];
-    byte3 emission_offset[zox_light_solidity_length];
-    memset(emission, 0, zox_light_solidity_length);
-    memset(emission_offset, 0, sizeof(emission_offset));
+    link_table emission = { 0 };
     // liquids dim the sunbeams through them, water placed or drained relights the beam under it
-    entity liquids_realm = 0;
-    byte liquids[zox_light_solidity_length];
-    memset(liquids, 0, zox_light_solidity_length);
+    link_table liquids = { 0 };
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(VoxelNodeQueue, input_queue);
@@ -61,14 +53,10 @@ void voxel_light_system(iter* it) {
         if (!input_queue->count) {
             continue;
         }
-        // NOTE: Check Blocks Caches
-        update_light_solidity(
-            world,
-            zox_get_link(world, e, BlockManagerLink),
-            &realm,
-            solidity);
-        update_light_emission(world, zox_get_link(world, e, BlockManagerLink), &emission_realm, emission, emission_offset);
-        update_light_liquids(world, zox_get_link(world, e, BlockManagerLink), &liquids_realm, liquids);
+        const entity realm = zox_get_link(world, e, BlockManagerLink);
+        block_table(solidity, realm, block_solidity_of);
+        block_table(emission, realm, block_light_of);
+        block_table(liquids, realm, block_liquid_of);
         const LightOctree* nnodesl[6];
         fetch_neightbor_light_nodes(world, neighbors, nnodesl, zox_light_sky);
         const LightOctree* nnodesl_block[6];
@@ -97,9 +85,10 @@ void voxel_light_system(iter* it) {
                 // a removed emitter (glow stone): darkness out from it at its light, the dark pass then refills from
                 //  the light left, not its own (its neighbours' light came from it, a flood from them kept it lit)
                 //  - from where it gave its light off (BlockLightOffset: a street lamp's head)
-                const byte emitted = update.old_value ? emission[update.old_value - 1] : 0;
+                const byte emitted = link_table_get(&emission, update.old_value);
                 if (emitted) {
-                    const int3 at = emitter_position(update.position, emission_offset[update.old_value - 1], update.old_data);
+                    const byte3 offset = block_light_offset(world, link_table_entity(&emission, update.old_value));
+                    const int3 at = emitter_position(update.position, offset, update.old_data);
                     emitter_queue_dark(dark_queue, side_dark_queues, at, length, (DarkUpdate) {
                         .type = zox_light_type_flood,
                         .depth = depth->value,
@@ -111,7 +100,7 @@ void voxel_light_system(iter* it) {
                 const LightOctree* above = get_neighbor_LightOctree(root_lnode, nnodesl, direction_up, update.position, depth->value);
                 byte light_above = above ? above->value : 0;
                 const byte beam = light_beam_above(root_vnode, root_lnode, nnodesv[direction_up], nnodesl[direction_up],
-                    actives, nactives[direction_up], depth->value, update.position, darklight, solidity, liquids);
+                    actives, nactives[direction_up], depth->value, update.position, darklight, &solidity, &liquids);
                 if (beam) {
                     // the beam comes down through it (a dug block, or drained water: brighter now)
                     a_SunlightQueue(sun_queue, (SunlightUpdate) {
@@ -172,13 +161,14 @@ void voxel_light_system(iter* it) {
                 // a placed emitter lights the air on its sides a step down (solid, the flood skips its own voxel), a step
                 //  down so a removal's darkness (at its light) clears them, equal light counts as another source
                 //  - from its offset (BlockLightOffset: a street lamp's head, a filler over its base)
-                if (emission[update.value - 1]) {
-                    emitter_light_sides(light_queue, side_light_queues, update.position, emission_offset[update.value - 1],
-                        update.data, length, depth->value, emission[update.value - 1]);
+                const byte emitted = link_table_get(&emission, update.value);
+                if (emitted) {
+                    emitter_light_sides(light_queue, side_light_queues, update.position,
+                        block_light_offset(world, link_table_entity(&emission, update.value)), update.data, length, depth->value, emitted);
                 }
                 const byte beam = light_beam_above(root_vnode, root_lnode, nnodesv[direction_up], nnodesl[direction_up],
-                    actives, nactives[direction_up], depth->value, update.position, darklight, solidity, liquids);
-                if (liquids[update.value - 1]) {
+                    actives, nactives[direction_up], depth->value, update.position, darklight, &solidity, &liquids);
+                if (link_table_get(&liquids, update.value)) {
                     // water placed in a beam: the beam from it down is a liquid dimmer
                     if (beam && getv_LightOctree(root_lnode, depth->value, update.position) == beam) {
                         a_DarkQueue(dark_queue, (DarkUpdate) {
@@ -190,7 +180,7 @@ void voxel_light_system(iter* it) {
                     }
                     continue;
                 }
-                if (!light_stops(solidity, actives, depth->value, update.value, update.position)) {
+                if (!light_stops(&solidity, actives, depth->value, update.value, update.position)) {
                     continue;
                 }
                 // TODO: We can add a dark beam here instead
@@ -233,7 +223,7 @@ void voxel_light_system(iter* it) {
                             darklight);
                     }
                     // the beam's light at it before (dimmer if it was water), the beam under it is cleared from there
-                    const byte was_liquid = update.old_value && liquids[update.old_value - 1];
+                    const byte was_liquid = link_table_get(&liquids, update.old_value);
                     a_DarkQueue(dark_queue,
                         (DarkUpdate) {
                             .type = zox_light_type_beam_start,

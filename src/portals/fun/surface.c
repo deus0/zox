@@ -4,17 +4,6 @@
 #define portal_surface_solid 1
 #define portal_surface_unknown 2    // its blocks aren't loaded, or drawn coarser far away
 
-// a terrain's cells as a body meets them, 0 if it has none
-static byte portal_ground(ecs* world, entity terrain, byte cells[256], collider_grid3* grid) {
-    const entity realm = zox_get_link(world, terrain, RealmLink);
-    if (!zox_has(terrain, ChunkLinks) || !zox_valid(realm) || !zox_has(realm, BlockLinks)) {
-        return 0;
-    }
-    voxel_ground_cells(world, zox_get(realm, BlockLinks), cells);
-    *grid = voxel_ground(world, terrain, cells);
-    return grid->scale > 0;
-}
-
 // it holds the trees round a box: how many
 static int portal_ground_hold(collider_grid3* grid, const obb* box) {
     const float3 bounds = obb_bounds(box);
@@ -64,11 +53,13 @@ static byte portal_on_surface(collider_grid3* grid, const quad3* q, byte clear) 
 
 // is what a portal's quad is on still there (portal_surface_*)
 byte portal_surface(ecs* world, entity terrain, const quad3* q) {
-    byte cells[256];
-    collider_grid3 grid;
-    if (!portal_ground(world, terrain, cells, &grid)) {
+    const entity realm = voxel_ground_realm(world, terrain);
+    if (!realm) {
         return portal_surface_unknown;
     }
+    link_table cells = { 0 };
+    block_table(cells, realm, block_cell_of);
+    collider_grid3 grid = voxel_ground(world, terrain, &cells);
     const ChunkLinks* chunks = zox_get(terrain, ChunkLinks);
     const obb box = obb_new(q->position, q->rotation, (float3) { q->half.x, q->half.y, grid.scale });
     const int held = portal_ground_hold(&grid, &box);
@@ -107,11 +98,13 @@ static byte portal_overlaps(ecs* world, entity terrain, const quad3* q, entity e
 //  - all of it on solid blocks (a chunk that isn't there has none), nothing in front of it, over no other portal (`except` aside: the one it replaces)
 //  - 0 without any, the quad as it was
 byte portal_surface_fit(ecs* world, entity terrain, quad3* q, float step, entity except) {
-    byte cells[256];
-    collider_grid3 grid;
-    if (!zox_valid(terrain) || !portal_ground(world, terrain, cells, &grid)) {
+    const entity realm = zox_valid(terrain) ? voxel_ground_realm(world, terrain) : 0;
+    if (!realm) {
         return 0;
     }
+    link_table cells = { 0 };
+    block_table(cells, realm, block_cell_of);
+    collider_grid3 grid = voxel_ground(world, terrain, &cells);
     const ChunkLinks* chunks = zox_get(terrain, ChunkLinks);
     const float2 away_most = { float_max(q->half.x, grid.scale), float_max(q->half.y, grid.scale) };
     const obb box = obb_new(q->position, q->rotation, (float3) { q->half.x + away_most.x, q->half.y + away_most.y, grid.scale });

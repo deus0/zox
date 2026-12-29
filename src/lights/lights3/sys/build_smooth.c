@@ -38,18 +38,18 @@ static inline byte smooth_vertex_light(byte face, byte edge_a, byte edge_b, byte
 static inline byte smooth_is_solid(
     const VoxelNode** voxels,
     spinlock** voxels_locks,
-    const byte* solidity,
+    link_table* solidity,
     byte3 position,
     byte depth,
     sbyte3 offset)
 {
     const byte voxel = getv_nearby_VoxelNode(voxels, voxels_locks, position, depth, offset, 0);
-    return voxel && solidity[voxel - 1];
+    return voxel && link_table_get(solidity, voxel);
 }
 
 // a door's part: stops light only while shut, drawn as a block vox, not a cube
-static inline byte smooth_is_seal(const byte* solidity, byte voxel) {
-    return voxel && solidity[voxel - 1] == light_solidity_open;
+static inline byte smooth_is_seal(link_table* solidity, byte voxel) {
+    return voxel && link_table_get(solidity, voxel) == light_solidity_open;
 }
 
 // a face into a door's part: the darkest of the open air in the 3 x 3 across it (not solid, not a door's part), else
@@ -80,7 +80,7 @@ void smooth_face_lights(
     spinlock** lights_locks,
     const VoxelNode** voxels,
     spinlock** voxels_locks,
-    const byte* solidity,
+    link_table* solidity,
     byte3 position,
     byte depth,
     byte direction,
@@ -104,7 +104,7 @@ void smooth_face_lights(
         for (sbyte sa = -1; sa <= 1; sa++)
         for (sbyte sb = -1; sb <= 1; sb++) {
             const byte voxel = getv_nearby_VoxelNode(voxels, voxels_locks, position, depth, smooth_offset(face, a, sa, b, sb), 0);
-            open[sa + 1][sb + 1] = !voxel || !solidity[voxel - 1];
+            open[sa + 1][sb + 1] = !link_table_get(solidity, voxel);
         }
         const byte sealed = smooth_seal_light(light, open);
         for (byte v = 0; v < 4; v++) {
@@ -139,9 +139,9 @@ static inline byte smooth_grid_voxel(const smooth_grid* grid, byte3 position, sb
         position.z + offset.z + 1];
 }
 
-static inline byte smooth_grid_solid(const smooth_grid* grid, const byte* solidity, byte3 position, sbyte3 offset) {
+static inline byte smooth_grid_solid(const smooth_grid* grid, link_table* solidity, byte3 position, sbyte3 offset) {
     const byte voxel = smooth_grid_voxel(grid, position, offset);
-    return voxel && solidity[voxel - 1];
+    return voxel && link_table_get(solidity, voxel);
 }
 
 // smooth_face_lights from the grid, the same lights (tst smooth_lights compares them); values the grid's sky's
@@ -149,7 +149,7 @@ static inline byte smooth_grid_solid(const smooth_grid* grid, const byte* solidi
 static inline void smooth_face_lights_grid(
     const smooth_grid* grid,
     const byte* values,
-    const byte* solidity,
+    link_table* solidity,
     byte3 position,
     byte direction,
     byte* vertex_lights)
@@ -168,7 +168,7 @@ static inline void smooth_face_lights_grid(
         for (sbyte sa = -1; sa <= 1; sa++)
         for (sbyte sb = -1; sb <= 1; sb++) {
             const byte voxel = smooth_grid_voxel(grid, position, smooth_offset(face, a, sa, b, sb));
-            open[sa + 1][sb + 1] = !voxel || !solidity[voxel - 1];
+            open[sa + 1][sb + 1] = !link_table_get(solidity, voxel);
         }
         const byte sealed = smooth_seal_light(light, open);
         for (byte v = 0; v < 4; v++) {
@@ -192,6 +192,72 @@ static inline byte smooth_subface_light(const byte* light, float a, float b) {
     return (byte)((1-a)*((1-b)*light[0] + b*light[1]) + a*((1-b)*light[3] + b*light[2]));
 }
 
+// a mesh's vertices lit, from the faces its grid shows, in the order they were built: how many, one past what it has
+//  if the mesh is older than its voxels; the lights by the smooth grid, or by the trees without one
+//  - not inlined, as build_textured_grid isn't (perf_realm_blocks: its share of the samples a fifth less)
+__attribute__((noinline)) uint build_smooth_faces(voxel_grid* faces, const smooth_grid* grid, const LightOctree** lights,
+    spinlock** lights_locks, const VoxelNode** voxels, spinlock** voxels_locks, link_table* solidity, link_table* glows, byte depth,
+    const MeshColors* colors)
+{
+    const int size = octree_size(depth);
+    uint ccount = 0;
+    for (int x = 0; x < size && ccount <= colors->length; x++) for (int y = 0; y < size; y++) {
+        int c = voxel_grid_index(faces->length, x, y, 0);
+        for (int z = 0; z < size; z++, c++) {
+            const byte shows = voxel_grid_shows(faces, size, c, x, y, z);
+            if (!shows) {
+                continue;
+            }
+            const byte glow = link_table_get(glows, faces->voxels[c]);
+            for (byte d = 0; d < 6; d++) {
+                if (!((shows >> d) & 1)) {
+                    continue;
+                }
+                if (ccount + voxel_face_vertices_length > colors->length) {
+                    // more faces than the mesh has: it's older than the voxels (rebuilt below)
+                    ccount = colors->length + 1;
+                    break;
+                }
+                const byte3 position = (byte3) { x, y, z };
+                byte vertex_lights[4];
+                byte vertex_blocks[4] = { 0, 0, 0, 0 };
+                if (grid) {
+                    smooth_face_lights_grid(grid, grid->lights, solidity, position, d, vertex_lights);
+                    if (grid->block) {
+                        smooth_face_lights_grid(grid, grid->block, solidity, position, d, vertex_blocks);
+                    }
+                } else {
+                    smooth_face_lights(lights, lights_locks, voxels, voxels_locks, solidity, position, depth, d, vertex_lights);
+                }
+                // r the sky's light, g blocks': the shader takes the brighter of the sky's (in its light) and
+                //  blocks' (view.glsl zox_light)
+                int k;
+                const byte* tile = voxel_border_tile(&faces->borders, d, size, x, y, z, &k);
+                if (!tile) {
+                    for (byte v = 0; v < 4; v++) {
+                        colors->value[ccount++] = (color){vertex_lights[v], vertex_blocks[v], vertex_blocks[v], glow};
+                    }
+                    continue;
+                }
+                for (int t = 0; t < k * k; t++) {
+                    if (tile[t] != 2) continue;
+                    if (ccount + 4 > colors->length) {
+                        ccount = colors->length + 1;
+                        break;
+                    }
+                    for (byte v = 0; v < 4; v++) {
+                        const float2 at = voxel_subface_corner(t, k, v);
+                        const byte sky = smooth_subface_light(vertex_lights, at.x, at.y);
+                        const byte block = smooth_subface_light(vertex_blocks, at.x, at.y);
+                        colors->value[ccount++] = (color){sky, block, block, glow};
+                    }
+                }
+            }
+        }
+    }
+    return ccount;
+}
+
 // NOTE: Rebuilds Lights only when BuildMeshColors is dirty
 void build_smooth_lights_system(iter* it) {
     byte dbg_log = 0;
@@ -202,16 +268,9 @@ void build_smooth_lights_system(iter* it) {
     }
     zox_sys_world();
     zox_sys_begin();
-    // which blocks stop light, rebuilt when the block manager (realm) changes (fun/solidity.c)
-    byte solidity[zox_light_solidity_length];
-    memset(solidity, 1, zox_light_solidity_length);
-    entity realm = 0;
+    // its realm's blocks: which stop light, their materials, and their glow (their faces' colour alpha)
+    link_table solidity = { 0 }, materials = { 0 }, glows = { 0 };
     // grid meshing: the faces from the voxel grid the mesh was built from (build_grid.c), in its order
-    byte block_materials[256];
-    byte block_glows[256];      // a voxel value's glow, its faces' colour alpha (BlockGlow)
-    byte grid_drawn[256], grid_hides[256];
-    entity grid_manager = 0;
-    byte grid_material = 255;
     byte* grid_buffer = NULL;
     size_t grid_buffer_size = 0;
     zox_sys_in(RenderDepth);
@@ -272,7 +331,10 @@ void build_smooth_lights_system(iter* it) {
             nearby_chunks,
             voxels,
             voxels_locks);
-        update_light_solidity(world, zox_get_link(world, chunk, BlockManagerLink), &realm, solidity);
+        const entity realm = zox_get_link(world, chunk, BlockManagerLink);
+        block_table(solidity, realm, block_solidity_of);
+        block_table(materials, realm, block_material_of);
+        block_table(glows, realm, block_glow_of);
         uint ccount = 0;
         smooth_grid grid = { 0 };
         const LightOctree* block_lights[27];
@@ -280,73 +342,13 @@ void build_smooth_lights_system(iter* it) {
         grid.block_lights = block_lights;
         grid.block_apart = 1;   // its vertices keep both: r the sky's, g blocks' (textured3D.vert)
         const byte has_grid = smooth_grid_fill(&grid, lights, lights_locks, voxels, voxels_locks, depth->value);
-        const entity manager = zox_get_link(world, chunk, BlockManagerLink);
         const byte block_material = zox_has(material, BlockMaterial) ? zox_getv(material, BlockMaterial) : zox_block_material_solid;
-        if (grid_manager != manager || grid_material != block_material) {
-            if (grid_manager != manager) {
-                get_block_materials(world, manager, block_materials);
-                get_block_glows(world, manager, block_glows);
-            }
-            grid_manager = manager;
-            grid_material = block_material;
-            voxel_grid_material(block_materials, block_material, grid_drawn, grid_hides);
-        }
         grid_buffer = voxel_grid_buffer(grid_buffer, &grid_buffer_size, depth->value);
         if (grid_buffer) {
             voxel_grid faces;
-            chunk_voxel_grid(world, chunk, e, depth->value, grid_hides, grid_buffer, &faces);
-            const int size = octree_size(depth->value);
-            for (int x = 0; x < size && ccount <= colors->length; x++) for (int y = 0; y < size; y++) {
-                int c = voxel_grid_index(faces.length, x, y, 0);
-                for (int z = 0; z < size; z++, c++) {
-                    const byte shows = voxel_grid_shows(&faces, size, c, x, y, z, grid_drawn, grid_hides);
-                    for (byte d = 0; d < 6 && shows; d++) {
-                        if (!((shows >> d) & 1)) {
-                            continue;
-                        }
-                        if (ccount + voxel_face_vertices_length > colors->length) {
-                            // more faces than the mesh has: it's older than the voxels (rebuilt below)
-                            ccount = colors->length + 1;
-                            break;
-                        }
-                        const byte3 position = (byte3) { x, y, z };
-                        byte vertex_lights[4];
-                        byte vertex_blocks[4] = { 0, 0, 0, 0 };
-                        if (has_grid) {
-                            smooth_face_lights_grid(&grid, grid.lights, solidity, position, d, vertex_lights);
-                            if (grid.block) {
-                                smooth_face_lights_grid(&grid, grid.block, solidity, position, d, vertex_blocks);
-                            }
-                        } else {
-                            smooth_face_lights(lights, lights_locks, voxels, voxels_locks, solidity, position, depth->value, d, vertex_lights);
-                        }
-                        const byte glow = block_glows[faces.voxels[c]];
-                        // r the sky's light, g blocks': the shader takes the brighter of the sky's (in its light) and
-                        //  blocks' (view.glsl zox_light)
-                        int k;
-                        const byte* tile = voxel_border_tile(&faces.borders, d, size, x, y, z, &k);
-                        if (!tile) {
-                            for (byte v = 0; v < 4; v++) {
-                                colors->value[ccount++] = (color){vertex_lights[v], vertex_blocks[v], vertex_blocks[v], glow};
-                            }
-                            continue;
-                        }
-                        for (int t = 0; t < k * k; t++) {
-                            if (tile[t] != 2) continue;
-                            if (ccount + 4 > colors->length) {
-                                ccount = colors->length + 1;
-                                break;
-                            }
-                            for (byte v = 0; v < 4; v++) {
-                                const float2 at = voxel_subface_corner(t, k, v);
-                                const byte sky = smooth_subface_light(vertex_lights, at.x, at.y);
-                                const byte block = smooth_subface_light(vertex_blocks, at.x, at.y);
-                                colors->value[ccount++] = (color){sky, block, block, glow};
-                            }
-                        }
-                    }
-                }
-            }
+            chunk_voxel_grid(world, chunk, e, depth->value, &materials, block_material, grid_buffer, &faces);
+            ccount = build_smooth_faces(&faces, has_grid ? &grid : NULL, lights, lights_locks, voxels, voxels_locks, &solidity, &glows,
+                depth->value, colors);
             free(faces.borders.samples);
         }
         free(grid.lights);

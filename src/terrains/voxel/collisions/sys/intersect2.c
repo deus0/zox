@@ -114,12 +114,8 @@ static float3 collision_parts(ecs* world, collider_grid3* grid, entity e,
     const float3 skeleton_at = zox_getv(skeleton, Position3D);
     const entity head = zox_get_link(world, skeleton, HeadBoneLink);
     const byte limp = zox_has(skeleton, Limp);
-    byte cells[256];
-    for (int i = 0; i < 256; i++) {
-        cells[i] = grid->cells[i] & collider_cell_step ? 0 : grid->cells[i];
-    }
     collider_grid3 stepless = *grid;
-    stepless.cells = cells;
+    stepless.passes = collider_cell_step;
     for (int i = 0; i < bones->length; i++) {
         const entity bone = bones->value[i];
         if (!zox_valid(bone) || !zox_has(bone, BoneSize) || zox_has(bone, WornBone) || collision_part_tracked(world, bone, skeleton)) {
@@ -221,7 +217,7 @@ void terrain_collision_system(iter* it) {
     const physics_step air_step = physics_step_new(air_friction3, sweep_dt);
     const float move_scale_ground = ground_step.keep > 0 ? ground_step.g / ground_step.keep : sweep_dt;
     const float move_scale_air = air_step.keep > 0 ? air_step.g / air_step.keep : sweep_dt;
-    byte cells[256];
+    link_table cells = { 0 };
     collider_grid3 ground = { 0 };
     entity ground_terrain = 0;
     for (int i = 0; i < it->count; i++) {
@@ -250,8 +246,8 @@ void terrain_collision_system(iter* it) {
             continue;
         }
         if (terrain != ground_terrain) {
-            voxel_ground_cells(world, blocks, cells);
-            ground = voxel_ground(world, terrain, cells);
+            block_table(cells, realm, block_cell_of);
+            ground = voxel_ground(world, terrain, &cells);
             ground_terrain = terrain;
         }
         const ChunkLinks* chunks = zox_get(terrain, ChunkLinks);

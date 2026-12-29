@@ -12,8 +12,8 @@ byte sunbeam(
     byte depth, byte3 pos,
     byte light,
     byte min_light,
-    const byte* solidity,
-    const byte* liquids)
+    link_table* solidity,
+    link_table* liquids)
 {
     byte dirty = 0;
     const int length = octree_size(depth);
@@ -29,7 +29,7 @@ byte sunbeam(
             beam_stopped = 1;
             break;
         }
-        if (voxel && liquids[voxel - 1]) {
+        if (link_table_get(liquids, voxel)) {
             light = light_dim(light, min_light);
         }
         spin_lock(lightlock);
@@ -77,12 +77,8 @@ void light_beam_system(iter* it) {
     zox_sys_out(SunlightQueue);
     zox_sys_out(LightQueue);
     zox_sys_out(LightOctree);
-    entity realm = 0;
-    byte solidity[zox_light_solidity_length];
-    memset(solidity, 1, zox_light_solidity_length);
-    entity liquids_realm = 0;
-    byte liquids[zox_light_solidity_length];
-    memset(liquids, 0, zox_light_solidity_length);
+    link_table solidity = { 0 };
+    link_table liquids = { 0 };
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(ChunkNeighbors, neighbors);
@@ -108,13 +104,9 @@ void light_beam_system(iter* it) {
                 continue;
             }
         }
-        // NOTE: Check Blocks Caches
-        update_light_solidity(
-            world,
-            zox_get_link(world, e, BlockManagerLink),
-            &realm,
-            solidity);
-        update_light_liquids(world, zox_get_link(world, e, BlockManagerLink), &liquids_realm, liquids);
+        const entity realm = zox_get_link(world, e, BlockManagerLink);
+        block_table(solidity, realm, block_solidity_of);
+        block_table(liquids, realm, block_liquid_of);
         SunlightQueue* chunk_below_sunlight_queue =
             zox_valid(chunkd) ?
                 zox_getm(chunkd, SunlightQueue) :
@@ -189,8 +181,8 @@ void light_beam_system(iter* it) {
                     beam_pos,
                     light,
                     darklight,
-                    solidity,
-                    liquids))
+                    &solidity,
+                    &liquids))
                 {
                     dirty = 1;
                 }

@@ -82,49 +82,43 @@ static inline void emitter_light_sides(LightQueue* own, LightQueue** sides, byte
     }
 }
 
-// the light each block gives off from its own voxel, 0 for one that gives it off from an offset (a lamp's base: the
-//  dark meeting it can't tell where its head is)
-static inline void emission_from_voxel(const byte* emission, const byte3* emission_offset, byte* glows) {
-    for (int j = 0; j < zox_light_solidity_length; j++) {
-        const byte3 o = emission_offset[j];
-        glows[j] = !o.x && !o.y && !o.z ? emission[j] : 0;
-    }
-}
 
 // every emitter in a chunk's voxels lights its sides, walking the tree (closed nodes of air skipped whole)
 static void emitters_light_node(const VoxelNode* node, const BlockDatas* datas, byte node_depth, byte depth,
-    byte3 position, const byte* emission, const byte3* emission_offset, LightQueue* own, LightQueue** sides, uint* count)
+    byte3 position, link_table* emission, LightQueue* own, LightQueue** sides, uint* count)
 {
     const VoxelNode* kids = node_depth < depth ? get_children_VoxelNode(node) : NULL;
     if (kids) {
         for (byte i = 0; i < octree_length; i++) {
             emitters_light_node(&kids[i], datas, node_depth + 1, depth,
                 octree_child_position(position, i),
-                emission, emission_offset, own, sides, count);
+                emission, own, sides, count);
         }
         return;
     }
     const byte voxel = node->value;
-    if (!voxel || !emission[voxel - 1]) {
+    const byte emitted = link_table_get(emission, voxel);
+    if (!emitted) {
         return;
     }
+    const byte3 offset = block_light_offset(emission->world, link_table_entity(emission, voxel));
     // a closed node above the depth: a cube of them, each one lights (most are inside it, their sides solid)
     const int length = octree_size(depth);
     const byte span = 1 << (depth - node_depth);
     for (byte x = 0; x < span; x++) for (byte y = 0; y < span; y++) for (byte z = 0; z < span; z++) {
         const byte3 p = { position.x * span + x, position.y * span + y, position.z * span + z };
         const byte data = datas ? get_block_data(datas, p) : 0;
-        emitter_light_sides(own, sides, p, emission_offset[voxel - 1], data, length, depth, emission[voxel - 1]);
+        emitter_light_sides(own, sides, p, offset, data, length, depth, emitted);
         (*count)++;
     }
 }
 
 static inline uint emitters_light_chunk(const VoxelNode* voxels, const BlockDatas* datas, byte depth,
-    const byte* emission, const byte3* emission_offset, LightQueue* own, LightQueue** sides)
+    link_table* emission, LightQueue* own, LightQueue** sides)
 {
     uint count = 0;
     if (voxels) {
-        emitters_light_node(voxels, datas, 0, depth, byte3_zero, emission, emission_offset, own, sides, &count);
+        emitters_light_node(voxels, datas, 0, depth, byte3_zero, emission, own, sides, &count);
     }
     return count;
 }

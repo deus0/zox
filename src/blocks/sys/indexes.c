@@ -28,7 +28,7 @@ static void set_block_id(ecs* world, const BlockLinks* blocks, int index) {
     zox_set_name(e, id);
 }
 
-// NOTE: Sets all Realm Block Indexes after dirty
+// NOTE: Sets all Realm Block Indexes after dirty; one past block_index_max has none, said each time
 void realm_blocks_dirty_system(iter* it) {
     zox_sys_on_begin();
     byte dbg_log = 0;
@@ -47,13 +47,17 @@ void realm_blocks_dirty_system(iter* it) {
         }
         for (int j = 0; j < blocks->length; j++) {
             entity block = blocks->value[j];
-            zox_setv(block, BlockIndex, j + 1);
+            zox_setv(block, BlockIndex, j < block_index_max ? j + 1 : 0);
             set_block_id(world, blocks, j);
             if (dbg_log) {
                 zox_log(" - Realm Block [%s]:[%i]",
                     zox_get_name(block),
                     j + 1);
             }
+        }
+        if (blocks->length > block_index_max) {
+            zox_loge("[%s] has [%i] blocks, a voxel holds [%i]: the rest are left out, from [%s]", zox_get_name(e), blocks->length,
+                block_index_max, zox_get_name(blocks->value[block_index_max]));
         }
         zox_remove(e, BlocksDirty);
         zox_add(e, BlocksTilemapUpdate);

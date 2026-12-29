@@ -1,4 +1,5 @@
-// tst: perf_navi_octree, what a chunk's heat costs (navi_build): us to work it out and its bytes, ground flat and hilly
+// tst: perf_navi_octree, what a chunk's heat costs (navi_build): us to work it out and its bytes, ground flat and hilly,
+//   its realm of 5 blocks, 210 (a game's) and 255
 //  - bare: a chunk among the 26 round it, navi_octree's blocks
 //  - run: bash bsh/tests/perf.sh perf_navi_octree --release
 #define zox_tst_navi_times 201
@@ -36,11 +37,23 @@ static byte zox_tst_perf_navi_ready(ecs* world) {
     return 1;
 }
 
+// its realm filled up to a length with blocks none of its chunks has: what each costs a chunk that hasn't got it
+static void zox_tst_perf_navi_fill(ecs* world, int length) {
+    BlockLinks* blocks = zox_getm(zox_tst_navi_realm, BlockLinks);
+    while (blocks->length < length) {
+        const entity block = zox_new();
+        zox_setv(block, BlockCollider, zox_block_solid);
+        add_to_BlockLinks(blocks, block);
+    }
+}
+
 static void zox_tst_perf_navi_check(ecs* world) {
     const char* names[] = { "hills", "flat" };
+    const int lengths[] = { 5, 210, 255 };
     byte warm[16];
     memset(warm, navi_mild, sizeof(warm));
-    for (byte flat = 0; flat < 2; flat++) {
+    for (byte l = 0; l < 3; l++) for (byte flat = 0; flat < 2; flat++) {
+        zox_tst_perf_navi_fill(world, lengths[l]);
         int3 p;
         for (p.x = -1; p.x <= 1; p.x++) for (p.y = -1; p.y <= 1; p.y++) for (p.z = -1; p.z <= 1; p.z++) {
             zox_tst_navi_hills(world, int3_hashmap_get(zox_get(zox_tst_navi_terrain, ChunkLinks)->value, p), flat);
@@ -56,10 +69,13 @@ static void zox_tst_perf_navi_check(ecs* world) {
             collapse_NaviOctree(&octree);
         }
         qsort(times, zox_tst_navi_times, sizeof(double), zox_tst_navi_faster);
-        char what[32];
-        snprintf(what, sizeof(what), "%s, a chunk", names[flat]);
-        zox_tst_perf(what, times[zox_tst_navi_times / 2] * 1000000, "us");
-        zox_tst_perf(what, nodes * sizeof(NaviOctree), "bytes");
+        char what[48], unit[48];
+        snprintf(what, sizeof(what), "%s, a chunk, of %i blocks", names[flat], lengths[l]);
+        snprintf(unit, sizeof(unit), "us, slowest [%.1f]", times[zox_tst_navi_times - 1] * 1000000);
+        zox_tst_perf(what, times[zox_tst_navi_times / 2] * 1000000, unit);
+        if (!l) {
+            zox_tst_perf(what, nodes * sizeof(NaviOctree), "bytes");
+        }
         zox_tst_check(nodes > 1 && nodes < 4681, "[%s] is [%u] nodes", names[flat], nodes);
     }
 }

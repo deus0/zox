@@ -15,7 +15,7 @@ static inline byte town_block_index(ecs* world, entity realm, entity tag) {
 static inline byte town_smash_blocks(ecs* world, entity realm, byte* smash) {
     const BlockLinks* blocks = zox_get(realm, BlockLinks);
     byte count = 0;
-    for (int i = 0; i < blocks->length && i < 255; i++) {
+    for (int i = 0; i < blocks->length && i < block_index_max; i++) {
         if (zox_valid(blocks->value[i]) && zox_has(blocks->value[i], BlockSmash)) {
             smash[count++] = zox_getv(blocks->value[i], BlockIndex);
         }

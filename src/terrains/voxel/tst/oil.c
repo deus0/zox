@@ -58,8 +58,10 @@ byte zox_tst_oil_flow_ready(ecs* world) {
     zox_tst_waiting = "the oil and water to spread";
     WaterLevels levels;
     water_levels_get(world, realm, &levels);
-    const byte oil_liquid = levels.liquid[zox_getv(oil, BlockIndex)];
-    const byte water_liquid = levels.liquid[zox_getv(water, BlockIndex)];
+    link_table blocks = { 0 };
+    block_table(blocks, realm, block_level_of);
+    const byte oil_liquid = water_liquid_of(&levels, zox_getv(oil, BlockIndex), zox_water_level_source);
+    const byte water_liquid = water_liquid_of(&levels, zox_getv(water, BlockIndex), zox_water_level_source);
     const VoxelNode* voxels = zox_get(zox_tst_oil_chunk, VoxelNode);
     const byte depth = zox_getv(zox_tst_oil_chunk, NodeDepth);
     zox_tst_oil_wrong = zox_tst_oil_mixed = 0;
@@ -70,9 +72,9 @@ byte zox_tst_oil_flow_ready(ecs* world) {
         if (to_oil <= 3 || to_water <= 3) {
             const byte liquid = to_oil <= 3 ? oil_liquid : water_liquid;
             const byte level = zox_water_level_source - 1 - (to_oil <= 3 ? to_oil : to_water);
-            if (!voxel_is_water(&levels, voxel) || levels.level[voxel] != level) {
+            if (voxel_water_level(&blocks, voxel) != level) {
                 zox_tst_oil_wrong++;
-            } else if (levels.liquid[voxel] != liquid) {
+            } else if (water_liquid_of(&levels, voxel, level) != liquid) {
                 zox_tst_oil_mixed++;
             }
         }

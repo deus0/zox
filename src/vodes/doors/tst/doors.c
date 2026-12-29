@@ -15,9 +15,9 @@ entity zox_tst_doors_vode = 0;
 
 // solid to terrain collisions (the same check physics makes, voxel_ground)
 static inline byte zox_tst_doors_solid(ecs* world, entity terrain, entity realm, int3 block) {
-    byte cells[256];
-    voxel_ground_cells(world, zox_get(realm, BlockLinks), cells);
-    collider_grid3 grid = voxel_ground(world, terrain, cells);
+    link_table cells = { 0 };
+    block_table(cells, realm, block_cell_of);
+    collider_grid3 grid = voxel_ground(world, terrain, &cells);
     collider_tree3 tree[1];
     collider_grid3_hold(&grid, block, block, 0);
     spinlock* lock[1];

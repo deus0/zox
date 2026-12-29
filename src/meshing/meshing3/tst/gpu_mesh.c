@@ -221,20 +221,18 @@ static inline void zox_tst_gpu_time(GpuMesher* mesher, const VoxelNode* voxels, 
     const byte neighbor_depths[6] = { depth, depth, depth, depth, depth, depth };
     // the cpu's faces: its voxel grid filled, each voxel's showing faces (sys/build_grid.c), what the cpu mesher does
     //  before writing them
-    byte drawn[256], hides[256];
-    memset(drawn, 1, sizeof(drawn));
-    memset(hides, 1, sizeof(hides));
-    drawn[0] = hides[0] = 0;
+    link_table materials = { 0 };
+    link_table_of(materials, NULL, NULL, 0, block_material_of);     // no realm: all solid
     byte* buffer = malloc(voxel_grid_cells(depth));
     const int size = octree_size(depth);
     uint cpu_faces = 0;
     start = get_time_ms();
     for (int r = 0; r < runs; r++) {
         voxel_grid cpu_grid;
-        voxel_grid_fill(&cpu_grid, buffer, voxels, neighbors, neighbor_depths, depth, hides);
+        voxel_grid_fill(&cpu_grid, buffer, voxels, neighbors, neighbor_depths, depth, &materials, zox_block_material_solid);
         cpu_faces = 0;
         for (int x = 0; x < size; x++) for (int y = 0; y < size; y++) for (int z = 0; z < size; z++) {
-            const byte shows = voxel_grid_shows(&cpu_grid, size, voxel_grid_index(cpu_grid.length, x, y, z), x, y, z, drawn, hides);
+            const byte shows = voxel_grid_shows(&cpu_grid, size, voxel_grid_index(cpu_grid.length, x, y, z), x, y, z);
             cpu_faces += __builtin_popcount(shows);
         }
         free(cpu_grid.borders.samples);

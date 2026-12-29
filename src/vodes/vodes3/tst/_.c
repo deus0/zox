@@ -7,6 +7,7 @@
 #include "reload.c"
 #include "block_res.c"
 #include "world_block.c"
+#include "perf_blocks.c"
 #include "lights.c"
 #include "vode_overlap.c"
 #include "stress.c"

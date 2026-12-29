@@ -41,11 +41,11 @@ that say which values are solid. It doesn't know whose trees they are.
    Where there's no tree it's air.
 3. **Physics answers**: `physics2_land` takes away the speed into what was hit and sets `Grounded`.
 
-In 3D it's `collider_grid3`: a block of octrees along x, y and z, and 256 bytes that say what a value is to a body
+In 3D it's `collider_grid3`: a block of octrees along x, y and z, and a table (`link_table`) of what a value is to a body
 (`collider_cell_solid`, `_open` a door, let through when it's on in the tree's second one, `_step` stairs). A tree may be
 coarser than the grid.
 
-1. **Its owner gathers it**, on the stack: `voxel_ground_cells` (`src/terrains/voxel/collisions/fun`) fills the bytes once
+1. **Its owner gathers it**, on the stack: a table of `block_cell_of` (`src/terrains/voxel/collisions/fun`), each block asked as it's met, once
    a run of the system for each terrain, `voxel_ground_trees` finds the chunks round one body, about 74ns. There are
    thousands of chunks, so never all of them.
 2. **Colliders asks it**: `collider_grid3_deepest` gives a turned box's deepest contact and its way out,

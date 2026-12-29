@@ -131,11 +131,8 @@ static inline void chunk_gpu_grid_fill(iter* it, entity tag) {
     zox_sys_out(GridPresent);
     zox_sys_out(GridLightsPresent);
     zox_sys_out(GridBorderSamples);
-    // what hides a mesh's faces, by voxel (its material's, block_material_hides), for borders with finer lods
-    entity manager_cached = 0;
-    byte material_cached = 255;
-    byte materials[256];
-    byte hides[256];
+    // what hides a mesh's faces, for borders with finer lods
+    link_table materials = { 0 };
     int order[it->count];
     chunk_render_distance_order(world, it->entities, it->count, order);
     for (int n = 0; n < it->count; n++) {
@@ -203,19 +200,8 @@ static inline void chunk_gpu_grid_fill(iter* it, entity tag) {
                     z * size + 1 }, depth->value, grid.voxels, grid.length);
             }
             const entity manager = zox_get_link(world, chunk, BlockManagerLink);
-            const byte block_material = zox_getv(material, BlockMaterial);
-            if (manager != manager_cached || block_material != material_cached) {
-                if (manager != manager_cached) {
-                    get_block_materials(world, manager, materials);
-                }
-                manager_cached = manager;
-                material_cached = block_material;
-                hides[0] = 0;
-                for (int v = 1; v < 256; v++) {
-                    hides[v] = block_material_hides(materials[v], block_material);
-                }
-            }
-            smooth_grid_borders(&grid, nearby_voxels, voxels_locks, depth->value, hides);
+            block_table(materials, manager, block_material_of);
+            smooth_grid_borders(&grid, nearby_voxels, voxels_locks, depth->value, &materials, zox_getv(material, BlockMaterial));
             smooth_grid_keep_border(&grid, border_samples, lights_present->value);
             const int cells = gpu_mesh_grid_bytes(depth->value);
             resize_GridVoxels(voxels, voxel_border_grid_bytes(cells, &grid.borders));
@@ -321,11 +307,9 @@ static void chunk_gpu_mesh_send(iter* it, byte near) {
     guint program = 0;
     guint2 grid_buffers = guint2_zero;
     entity manager_cached = 0;
-    entity solidity_manager = 0;
     byte materials[256];
     byte heights[255];
-    byte solidity[zox_light_solidity_length];
-    memset(solidity, 1, zox_light_solidity_length);
+    link_table solidity = { 0 };
     int order[it->count];
     {
         zox_profile_part(gpu_mesh_order);
@@ -411,10 +395,14 @@ static void chunk_gpu_mesh_send(iter* it, byte near) {
         if (manager != manager_cached) {
             manager_cached = manager;
             get_block_materials(world, manager, materials);
-            get_block_heights(world, manager, heights);
+            link_table levels = { 0 };
+            block_table(levels, manager, block_level_of);
+            for (int v = 1; v < 256; v++) {
+                heights[v - 1] = link_table_get(&levels, v) % zox_water_level_source;
+            }
         }
         gpu_mesher_set_heights(&mesher, heights);
-        update_light_solidity(world, manager, &solidity_manager, solidity);
+        block_table(solidity, manager, block_solidity_of);
         gpu_mesher_set_material(&mesher, materials, block_material);
         mesher.edge_faces = 0;
         // its room grown to the faces its grid wants once they're known (read back over its room, GridFaces), just
@@ -424,7 +412,7 @@ static void chunk_gpu_mesh_send(iter* it, byte near) {
             gpu_mesher_grow(&mesher, wanted->value > 6 ? wanted->value : 6);
             room->value = mesher.max_faces;
         }
-        const GpuMeshLighting lighting = gpu_mesh_lighting(solidity);
+        const GpuMeshLighting lighting = gpu_mesh_lighting(&solidity);
         const byte lit = zox_lighting && grid_lights->value;
         mesher.blocks = grid_lights->length >= 2 * (int) gpu_mesh_grid_bytes(depth->value);
         zox_profile_part(gpu_mesh_dispatch);
@@ -587,8 +575,10 @@ static inline uint chunk_gpu_render_meshes(iter* it, byte transparent) {
         const entity manager = zox_get_link(world, chunk, BlockManagerLink);
         if (manager != manager_cached) {
             manager_cached = manager;
+            link_table block_glows = { 0 };
+            block_table(block_glows, manager, block_glow_of);
             byte table[256];
-            get_block_glows(world, manager, table);
+            link_table_copy(&block_glows, table, 256);
             float4 glows[64];
             for (int g = 0; g < 64; g++) {
                 glows[g] = (float4) { table[g * 4] / 255.0f, table[g * 4 + 1] / 255.0f, table[g * 4 + 2] / 255.0f,

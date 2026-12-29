@@ -18,6 +18,7 @@ zox_hashmap(int_hashmap, entity, 0, int, uint,  get_int_hash)
 zox_hashmap(int2_hashmap, entity, 0, int2, uint, get_int2_hash)
 zox_hashmap(int3_hashmap, entity, 0, int3, uint, get_int3_hash)
 
+#include "link_table.c"
 #include "octrees/_.c"
 #include "quadtrees/_.c"
 #ifdef zox_tests

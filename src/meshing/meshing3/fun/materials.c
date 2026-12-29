@@ -54,18 +54,6 @@ static inline uint get_chunk_meshes(ecs* world, entity chunk, entity* meshes) {
     return count;
 }
 
-// each block's liquid height in eighths, by block index - 1; 0 is a full block
-static inline void get_block_heights(ecs* world, entity manager, byte* heights) {
-    memset(heights, 0, 255);
-    const BlockLinks* blocks = zox_valid(manager) && zox_has(manager, BlockLinks) ? zox_get(manager, BlockLinks) : NULL;
-    for (int i = 0; blocks && i < blocks->length && i < 255; i++) {
-        const entity block = blocks->value[i];
-        if (zox_valid(block) && zox_has(block, BlockWaterLevel)) {
-            const byte level = zox_getv(block, BlockWaterLevel);
-            heights[i] = level < zox_water_level_source ? level : 0;
-        }
-    }
-}
 
 // a chunk mesh's chunk: its material's parent
 static inline entity get_chunk_mesh_chunk(ecs* world, entity mesh) {
@@ -118,7 +106,7 @@ static inline entity chunk_mesh_at_depth(ecs* world, entity material, byte depth
     return 0;
 }
 
-static inline byte get_node_materials(const VoxelNode* node, const byte* table);
+static inline byte get_node_materials(const VoxelNode* node, link_table* table);
 
 // the chunk's block materials that need a terrain mesh; air and model-only blocks don't
 static inline byte chunk_mesh_material_mask(ecs* world, entity chunk) {
@@ -129,13 +117,14 @@ static inline byte chunk_mesh_material_mask(ecs* world, entity chunk) {
     if (!has_children_VoxelNode(voxels) && !voxels->value) {
         return 0;
     }
-    byte table[256];
-    get_block_materials(world, zox_get_link(world, chunk, BlockManagerLink), table);
+    link_table table = { 0 };
+    const entity realm = zox_get_link(world, chunk, BlockManagerLink);
+    block_table(table, realm, block_material_of);
     spinlock* lock = zox_has(chunk, VoxelNodeLock) ? &zox_getm(chunk, VoxelNodeLock)->value : NULL;
     if (lock) {
         spin_lock_read(lock);
     }
-    const byte mask = get_node_materials(voxels, table);
+    const byte mask = get_node_materials(voxels, &table);
     if (lock) {
         spin_unlock_read(lock);
     }
@@ -197,13 +186,15 @@ static inline byte get_chunk_sides(ecs* world, entity chunk, byte depth, byte3 p
     if (!zox_valid(chunk) || !zox_has(chunk, VoxelNode)) {
         return 0;
     }
-    byte materials[256];
-    get_block_materials(world, zox_get_link(world, chunk, BlockManagerLink), materials);
+    link_table materials = { 0 };
+    const entity realm = zox_get_link(world, chunk, BlockManagerLink);
+    block_table(materials, realm, block_material_of);
     spinlock* lock = &(zox_getm(chunk, VoxelNodeLock)->value);
     spin_lock_read(lock);
     const byte voxel = getv_VoxelNode(zox_get(chunk, VoxelNode), depth, position);
     spin_unlock_read(lock);
-    if (!voxel || materials[voxel] == zox_block_material_none) {
+    const byte material = link_table_get(&materials, voxel);
+    if (material == zox_block_material_none) {
         return 0;
     }
     const int length = octree_size(depth);
@@ -224,15 +215,15 @@ static inline byte get_chunk_sides(ecs* world, entity chunk, byte depth, byte3 p
         spin_lock_read(holder_lock);
         const byte other = getv_VoxelNode(zox_get(holder, VoxelNode), depth, (byte3) { n.x, n.y, n.z });
         spin_unlock_read(holder_lock);
-        sides |= !(other && block_material_hides(materials[other], materials[voxel])) << (d + 1);
+        sides |= !block_material_hides(link_table_get(&materials, other), material) << (d + 1);
     }
     return sides;
 }
 
 // the block materials in a voxel octree, a bit each (1 << material)
-static inline byte get_node_materials(const VoxelNode* node, const byte* table) {
+static inline byte get_node_materials(const VoxelNode* node, link_table* table) {
     if (!has_children_VoxelNode(node)) {
-        return 1 << table[node->value];
+        return 1 << link_table_get(table, node->value);
     }
     const VoxelNode* kids = get_children_VoxelNode(node);
     byte mask = 0;

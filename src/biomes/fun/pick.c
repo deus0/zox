@@ -50,7 +50,7 @@ static inline void biome_pick_blocks(ecs* world, const BlockLinks* blocks, Biome
     for (byte f = 0; f < count; f++) {
         int best = -1;
         float best_score = FLT_MAX;
-        for (int i = 0; i < blocks->length && i < 256; i++) {
+        for (int i = 0; i < blocks->length && i < block_index_max; i++) {
             const entity block = blocks->value[i];
             if (!zox_has_id(block, families[f]) || !zox_has(block, BlockClimate)) {
                 continue;

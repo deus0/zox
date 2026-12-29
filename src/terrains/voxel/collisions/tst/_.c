@@ -27,11 +27,14 @@
 #include "recording.c"
 #include "limbs.c"
 #include "walks_into.c"
+#include "realm_blocks.c"
 #include "perf_queries.c"
 #include "perf_bodies.c"
 
 void zox_tsts_terrain_collisions() {
     zox_tsts_terrain_low_lod();
+    zox_tst_add("realm_blocks_long", zox_tst_rb_ready, zox_tst_rb_check, 10);
+    zox_tst_set_manual("realm_blocks_long");
     zox_tst_add("grass_burst", zox_tst_grass_burst_ready, zox_tst_grass_burst_check, 5);
     zox_tst_add_physics("terrain_collisions", zox_tst_terrain_collisions_ready, zox_tst_terrain_collisions_check, 40);
     zox_tst_add("terrain_collisions_up", zox_tst_terrain_collisions_ready, zox_tst_terrain_collisions_check, 40);

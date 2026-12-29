@@ -20,6 +20,7 @@ void water_splash_event(iter* it) {
     zox_sys_in(InsideBlockPosition);
     zox_sys_in(Velocity3D);
     zox_sys_out(InsideBlockLast);
+    link_table blocks = { 0 };
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(InsideBlock, inside);
@@ -35,12 +36,10 @@ void water_splash_event(iter* it) {
         if (!zox_valid(terrain)) {
             continue;
         }
-        WaterLevels levels;
-        if (!water_levels_get(world, zox_get_parent(world, terrain), &levels)) {
-            continue;
-        }
-        const byte entering = !voxel_is_water(&levels, was) && voxel_is_water(&levels, inside->value);
-        const byte leaving = voxel_is_water(&levels, was) && !voxel_is_water(&levels, inside->value);
+        block_table(blocks, zox_get_parent(world, terrain), block_level_of);
+        const byte was_in = voxel_water_level(&blocks, was) != 0, is_in = voxel_water_level(&blocks, inside->value) != 0;
+        const byte entering = !was_in && is_in;
+        const byte leaving = was_in && !is_in;
         if (!entering && !leaving) {
             continue;
         }

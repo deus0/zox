@@ -87,7 +87,8 @@ zox_tag(GenerateBlocks);  // a realm's own blocks to make: its work
 zox_tag(BlocksTilemapUpdate);
 zox_tag(BlockFacesModel); // a model its block's faces are baked from: made before the realm's others (models sys/stack.c), all land waits on it
 zoxc_byte(BlockVoxOffset);
-zoxc_byte(BlockIndex);      // NOTE: This includes Air in the index
+zoxc_byte(BlockIndex);      // its voxel: its place in its realm's blocks from 1, 0 air or past block_index_max
+#define block_index_max 255
 zoxc_int3(BlockPosition);
 zox_tag(BlockPointed);     // placed pointing any of 6 ways, the way its placer looked: its block data (block_pointing)
 zox_tag(BlockClinging);    // lies on any of 6 sides, turned to it (vines): its block data chunks3 fun/block_joins.c

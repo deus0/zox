@@ -6,11 +6,12 @@
 //    talked to once that's over
 //  - home, each stays by a bed of its own, and isn't sent there again: one that wanders strolls off as it
 //    gets there. When it's light they're out where they were
+//  - one on a smooth terrain, that has no blocks and so no houses, goes on without a home
 //  - run: bash bsh/tst.sh npc_homes
 #define zox_tst_homes_ground 4
 #define zox_tst_homes_villagers 4
 static byte zox_tst_homes_stage;
-static entity zox_tst_homes_realm, zox_tst_homes_terrain, zox_tst_homes_town, zox_tst_homes_player, zox_tst_homes_kept;
+static entity zox_tst_homes_realm, zox_tst_homes_terrain, zox_tst_homes_smooth, zox_tst_homes_town, zox_tst_homes_player, zox_tst_homes_kept, zox_tst_homes_hill;
 static entity zox_tst_homes_chunk[2], zox_tst_homes_house[3], zox_tst_homes_npc[zox_tst_homes_villagers];
 static float zox_tst_homes_time;
 static int zox_tst_homes_nights = -1;       // to how many it's night half way into dusk
@@ -98,6 +99,10 @@ static void zox_tst_homes_begin(ecs* world) {
     zox_add(zox_tst_homes_player, Player);
     zox_setv(zox_tst_homes_player, HomePosition, zox_tst_homes_stand((float2) { 12.5f, 7.5f }));
     zox_tst_homes_npc[0] = zox_tst_homes_villager(world, zox_tst_homes_at[0]);
+    zox_tst_homes_smooth = zox_new();
+    zox_set_link(world, zox_tst_homes_smooth, RealmLink, realm);
+    zox_tst_homes_hill = zox_tst_homes_villager(world, zox_tst_homes_at[0]);
+    zox_set_link(world, zox_tst_homes_hill, TerrainLink, zox_tst_homes_smooth);
 }
 
 static int zox_tst_homes_live(ecs* world, entity house) {
@@ -229,6 +234,7 @@ static byte zox_tst_homes_ready(ecs* world) {
                 }
             }
             zox_tst_check(homeless == 1, "[%i] of them are homeless, not 1", homeless);
+            zox_tst_check(!zox_is_linked_any(world, zox_tst_homes_hill, HomeLink), "one on a smooth terrain has a home");
             zox_tst_check(!zox_tst_homes_live(world, houses[2]), "someone lives in the player's house");
             zox_tst_check(!zox_has(zox_tst_homes_kept, PathGoal) && !zox_is_linked_any(world, zox_tst_homes_kept, HomeLink), "a kept one has a home here");
             zox_tst_homes_clock(world, 0.4f);
@@ -254,6 +260,8 @@ static void zox_tst_homes_check(ecs* world) {
         zox_delete(zox_tst_homes_npc[i]);
     }
     zox_delete(zox_tst_homes_kept);
+    zox_delete(zox_tst_homes_hill);
+    zox_delete(zox_tst_homes_smooth);
     zox_delete(zox_tst_homes_player);
     zox_delete(zox_tst_homes_town);
     for (byte i = 0; i < 2; i++) {

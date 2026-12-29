@@ -1,5 +1,8 @@
 void place_blocks_add(ecs* world, PlaceBlocks* blocks, entity block) {
     const byte index = zox_getv(block, BlockIndex);
+    if (!index) {   // past what a voxel holds (block_index_max)
+        return;
+    }
     const PlaceRules* rules = zox_get(block, PlaceRules);
     blocks->blocks[index] = block;
     blocks->solid[index] = zox_getv(block, BlockCollider) == zox_block_solid;

@@ -1,92 +1,39 @@
-#define zox_light_solidity_length 255
 #define light_solidity_open 2   // stops light unless it's on (its ActiveOctree, block_light_pass_open: a door's parts)
 
-// Caches if each block stops light, indexed by voxel - 1: 0 passes, 1 stops, light_solidity_open stops while shut
-// NOTE: Only rebuilds when the chunks block manager (realm) changes
-static inline void update_light_solidity(
-    ecs* world,
-    entity manager,
-    entity* cached_manager,
-    byte* solidity)
-{
-    if (*cached_manager == manager) {
-        return;
-    }
-    *cached_manager = manager;
-    if (!zox_valid(manager) ||
-        !zox_has(manager, BlockLinks))
-    {
-        return;
-    }
-    const BlockLinks* blocks = zox_get(manager, BlockLinks);
-    const int length = blocks->length < zox_light_solidity_length ?
-        blocks->length :
-        zox_light_solidity_length;
-    for (int j = 0; j < length; j++) {
-        entity block = blocks->value[j];
-        const byte pass = zox_valid(block) && zox_has(block, BlockLightPass) ? zox_getv(block, BlockLightPass) : 0;
-        solidity[j] = pass == block_light_pass_open ? light_solidity_open : !pass;
-    }
+// what a chunk's lights ask of its realm's blocks (block_table)
+//  - does it stop light: 0 passes, 1 stops, light_solidity_open stops while shut
+byte block_solidity_of(ecs* world, entity block) {
+    const byte pass = zox_valid(block) && zox_has(block, BlockLightPass) ? zox_getv(block, BlockLightPass) : 0;
+    return pass == block_light_pass_open ? light_solidity_open : !pass;
+}
+
+//  - is it a liquid (water): sunbeams dim in them
+byte block_liquid_of(ecs* world, entity block) {
+    return zox_valid(block) && zox_has(block, BlockMaterial) && block_material_liquid(zox_getv(block, BlockMaterial));
+}
+
+//  - the light it gives off, 0 none
+byte block_light_of(ecs* world, entity block) {
+    return zox_valid(block) && zox_has(block, BlockLight) ? zox_getv(block, BlockLight) : 0;
+}
+
+// where from, blocks from its voxel (BlockLightOffset: a street lamp's head), its voxel for most
+static inline byte3 block_light_offset(ecs* world, entity block) {
+    return zox_valid(block) && zox_has(block, BlockLightOffset) ? zox_getv(block, BlockLightOffset) : byte3_zero;
+}
+
+//  - the light it gives off from its own voxel, 0 for one that gives it off from an offset (a lamp's base: the dark
+//    meeting it can't tell where its head is)
+byte block_own_light_of(ecs* world, entity block) {
+    const byte3 o = block_light_offset(world, block);
+    return !o.x && !o.y && !o.z ? block_light_of(world, block) : 0;
 }
 
 // does the voxel at position stop light: solid, or a door's part shut (not on in its chunk's ActiveOctree, vodes/doors)
 //  - actives: its chunk's ActiveOctree, NULL reads a door as shut
-static inline byte light_stops(const byte* solidity, const ActiveOctree* actives, byte depth, byte voxel, byte3 position) {
-    if (!voxel || !solidity[voxel - 1]) {
-        return 0;
-    }
-    return solidity[voxel - 1] != light_solidity_open || !actives || !getv_ActiveOctree(actives, depth, position);
-}
-
-// Caches the light each block gives off (BlockLight, 0 none), indexed by voxel - 1, like solidity
-//  - and where from, blocks from its voxel (BlockLightOffset: a street lamp's head), its voxel for most
-static inline void update_light_emission(
-    ecs* world,
-    entity manager,
-    entity* cached_manager,
-    byte* emission,
-    byte3* emission_offset)
-{
-    if (*cached_manager == manager) {
-        return;
-    }
-    *cached_manager = manager;
-    memset(emission, 0, zox_light_solidity_length);
-    memset(emission_offset, 0, zox_light_solidity_length * sizeof(byte3));
-    if (!zox_valid(manager) || !zox_has(manager, BlockLinks)) {
-        return;
-    }
-    const BlockLinks* blocks = zox_get(manager, BlockLinks);
-    const int length = blocks->length < zox_light_solidity_length ? blocks->length : zox_light_solidity_length;
-    for (int j = 0; j < length; j++) {
-        const entity block = blocks->value[j];
-        emission[j] = zox_valid(block) && zox_has(block, BlockLight) ? zox_getv(block, BlockLight) : 0;
-        emission_offset[j] = emission[j] && zox_has(block, BlockLightOffset) ? zox_getv(block, BlockLightOffset) : byte3_zero;
-    }
-}
-
-// Caches which blocks are liquids (water), indexed by voxel - 1, like solidity: sunbeams dim in them
-static inline void update_light_liquids(
-    ecs* world,
-    entity manager,
-    entity* cached_manager,
-    byte* liquids)
-{
-    if (*cached_manager == manager) {
-        return;
-    }
-    *cached_manager = manager;
-    memset(liquids, 0, zox_light_solidity_length);
-    if (!zox_valid(manager) || !zox_has(manager, BlockLinks)) {
-        return;
-    }
-    const BlockLinks* blocks = zox_get(manager, BlockLinks);
-    const int length = blocks->length < zox_light_solidity_length ? blocks->length : zox_light_solidity_length;
-    for (int j = 0; j < length; j++) {
-        const entity block = blocks->value[j];
-        liquids[j] = zox_valid(block) && zox_has(block, BlockMaterial) &&
-            block_material_liquid(zox_getv(block, BlockMaterial));
-    }
+static inline byte light_stops(link_table* solidity, const ActiveOctree* actives, byte depth, byte voxel, byte3 position) {
+    const byte stops = link_table_get(solidity, voxel);
+    return stops && (stops != light_solidity_open || !actives || !getv_ActiveOctree(actives, depth, position));
 }
 
 // a sunbeam's light after passing one liquid block
@@ -104,9 +51,9 @@ static inline byte light_step(byte light, byte channel) {
 }
 
 // light flooding into a voxel, a step from light (light_step), light_water_decay less into a liquid
-static inline byte light_flood_decay(byte light, byte voxel, const byte* liquids, byte channel, byte min_light) {
+static inline byte light_flood_decay(byte light, byte voxel, link_table* liquids, byte channel, byte min_light) {
     light = light_step(light, channel);
-    return voxel && liquids[voxel - 1] ? light_dim(light, min_light) : light;
+    return link_table_get(liquids, voxel) ? light_dim(light, min_light) : light;
 }
 
 // the light a sunbeam brings down into pos from above, 0 if none reaches it
@@ -122,8 +69,8 @@ static inline byte light_beam_above(
     byte depth,
     byte3 pos,
     byte min_light,
-    const byte* solidity,
-    const byte* liquids)
+    link_table* solidity,
+    link_table* liquids)
 {
     const int length = octree_size(depth);
     byte first = 0;
@@ -154,7 +101,7 @@ static inline byte light_beam_above(
             return first;
         }
         below_light = light;
-        below_liquid = voxel && liquids[voxel - 1];
+        below_liquid = link_table_get(liquids, voxel);
     }
     return 0;
 }

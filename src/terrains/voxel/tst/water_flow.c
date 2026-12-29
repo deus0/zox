@@ -20,9 +20,9 @@ static inline byte zox_tst_flow_edited(ecs* world) {
 }
 
 // a voxel's water level in the flow chunk, 0 not water
-static inline byte zox_tst_flow_level(ecs* world, const WaterLevels* levels, byte3 p) {
+static inline byte zox_tst_flow_level(ecs* world, link_table* levels, byte3 p) {
     const byte voxel = getv_VoxelNode(zox_get(zox_tst_flow_chunk, VoxelNode), zox_getv(zox_tst_flow_chunk, NodeDepth), p);
-    return levels->level[voxel];
+    return voxel_water_level(levels, voxel);
 }
 
 // the flow chunk's edits applied and its meshes built: what its mesh check reads is its voxels'
@@ -80,8 +80,8 @@ byte zox_tst_water_flow_ready(ecs* world) {
         zox_tst_flow_stage = 2;
         return 0;
     }
-    WaterLevels levels;
-    water_levels_get(world, zox_tst_world_realm, &levels);
+    link_table levels = { 0 };
+    block_table(levels, zox_tst_world_realm, block_level_of);
     if (zox_tst_flow_stage == 2) {
         // till it's spread as it should and its mesh rebuilt
         zox_tst_waiting = "the water to fall and spread, then its mesh";

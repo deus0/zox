@@ -138,9 +138,7 @@ void zox_tst_gpu_neighbours_check(ecs* world) {
         return;
     }
     mesher.edge_faces = 0;
-    byte solidity[zox_light_solidity_length];
-    memset(solidity, 0, sizeof(solidity));
-    solidity[0] = solidity[1] = 1;
+    zox_tst_link_table(solidity, 0, 1, 1);
     VoxelNode voxels[27];
     LightOctree lights[27];
     zox_tst_gpu_neighbour_chunks(voxels, lights, depth);
@@ -151,7 +149,7 @@ void zox_tst_gpu_neighbours_check(ecs* world) {
         lights27[i] = &lights[i];
     }
     // all 27 there
-    zox_tst_gpu_light_compare(&mesher, voxels27, lights27, solidity, depth, "neighbours");
+    zox_tst_gpu_light_compare(&mesher, voxels27, lights27, &solidity, depth, "neighbours");
     zox_tst_gpu_neighbour_faces(&mesher, voxels27, depth, "neighbours");
     // three missing: faces into them culled but the top, their lights past the world
     voxels27[OCTREE_INDEX(1, 0, 0)] = NULL;
@@ -160,7 +158,7 @@ void zox_tst_gpu_neighbours_check(ecs* world) {
     lights27[OCTREE_INDEX(0, 1, 0)] = NULL;
     voxels27[OCTREE_INDEX(0, 0, -1)] = NULL;
     lights27[OCTREE_INDEX(0, 0, -1)] = NULL;
-    zox_tst_gpu_light_compare(&mesher, voxels27, lights27, solidity, depth, "missing");
+    zox_tst_gpu_light_compare(&mesher, voxels27, lights27, &solidity, depth, "missing");
     zox_tst_gpu_neighbour_faces(&mesher, voxels27, depth, "missing");
     for (int i = 0; i < 27; i++) {
         close_VoxelNode(&voxels[i]);

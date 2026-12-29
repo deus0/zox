@@ -19,8 +19,8 @@ static inline byte swim_at_shore(ecs* world, entity e) {
     if (terrain_voxel_at(world, terrain, above) != 0) {
         return 0;
     }
-    WaterLevels levels;
-    water_levels_get(world, zox_get_parent(world, terrain), &levels);
+    link_table blocks = { 0 };
+    block_table(blocks, zox_get_parent(world, terrain), block_level_of);
     // the 4 sides round up
     const int3 sides[6] = { int3_left, int3_right, int3_down, int3_up, int3_forward, int3_backward };
     for (byte i = 0; i < 6; i++) {
@@ -28,7 +28,7 @@ static inline byte swim_at_shore(ecs* world, entity e) {
             continue;
         }
         const int voxel = terrain_voxel_at(world, terrain, int3_add(above, sides[i]));
-        if (voxel > 0 && !voxel_is_water(&levels, voxel)) {
+        if (voxel > 0 && !voxel_water_level(&blocks, voxel)) {
             return 1;
         }
     }

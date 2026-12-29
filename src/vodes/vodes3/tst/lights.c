@@ -332,6 +332,7 @@ void zox_tsts_vodes3(ecs* world) {
 #ifndef zox_module_universe
     zox_tst_add("block_vox_lights", zox_tst_block_vox_lights_ready, zox_tst_block_vox_lights_check, 30);
     zox_tst_set_setup("block_vox_lights", NULL, 1);
+    zox_tsts_perf_blocks();
     zox_tsts_grass_reload();
     zox_tst_add("block_res", zox_tst_block_res_ready, zox_tst_block_res_check, 30);
     zox_tst_set_setup("block_res", NULL, 1);

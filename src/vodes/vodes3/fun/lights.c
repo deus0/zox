@@ -5,6 +5,7 @@
 //  - brightness is light / 255, the same as terrain vertex colors (build_smooth_lights_system)
 
 // a chunk's lights, voxels and block actives, its neighbors' and the realm's solidity, read once for its block voxes
+//  - solidity: made by who begins it, once it has (block_table: its bytes are on their stack)
 typedef struct {
     const LightOctree* lights;
     const LightOctree* neighbor_lights[6];
@@ -14,7 +15,7 @@ typedef struct {
     const VoxelNode* neighbor_voxels[6];
     const ActiveOctree* actives;
     const ActiveOctree* neighbor_actives[6];
-    byte solidity[zox_light_solidity_length];
+    link_table solidity;
     byte depth;
     spinlock* locks[14];                       // the chunk's and its neighbors' LightLock and VoxelNodeLock, each once
     byte lock_count;
@@ -53,16 +54,14 @@ static inline byte block_vox_lighting_begin(ecs* world, entity chunk, block_vox_
         }
     }
     zox_octree_locks_read_begin(l->locks, l->lock_count);
-    entity cached = 0;
-    update_light_solidity(world, zox_get_link(world, chunk, BlockManagerLink), &cached, l->solidity);
     return 1;
 }
 
 // does the voxel at position in a tree stop light (a shut door, its filler), no voxels: it passes
-static inline byte block_vox_stops(const block_vox_lighting* l, const VoxelNode* voxels, const ActiveOctree* actives,
+static inline byte block_vox_stops(block_vox_lighting* l, const VoxelNode* voxels, const ActiveOctree* actives,
     byte3 position)
 {
-    return voxels && light_stops(l->solidity, actives, l->depth, getv_VoxelNode(voxels, l->depth, position), position);
+    return voxels && light_stops(&l->solidity, actives, l->depth, getv_VoxelNode(voxels, l->depth, position), position);
 }
 
 // a voxel's light in a tree, 0 without one (a chunk without blocks' light)
@@ -73,7 +72,7 @@ static inline byte block_vox_light_at(const LightOctree* lights, byte depth, byt
 // a block vox's light: the brightest of its own voxel and its 6 sides; one that stops light (a shut door, the filler
 //  over it) holds none of its own, so the darkest of its sides light passes through (a door between a sunlit outside
 //  and a dark room lit as the room: lit by the brightest it glowed inside); sides past the chunk edge from its neighbor
-static inline byte get_block_vox_light(const block_vox_lighting* l, byte3 position, byte channel) {
+static inline byte get_block_vox_light(block_vox_lighting* l, byte3 position, byte channel) {
     const byte block = channel == zox_light_block;
     const LightOctree* own = block ? l->block_lights : l->lights;
     const byte shut = block_vox_stops(l, l->voxels, l->actives, position);
@@ -122,6 +121,7 @@ float get_block_vox_brightness(ecs* world, entity chunk, byte3 position, byte ch
     if (!block_vox_lighting_begin(world, chunk, &l)) {
         return channel == zox_light_block ? 0 : 1;
     }
+    block_table(l.solidity, zox_get_link(world, chunk, BlockManagerLink), block_solidity_of);
     const float brightness = block_vox_light_to_brightness(get_block_vox_light(&l, position, channel));
     zox_octree_locks_read_end(l.locks, l.lock_count);
     return brightness;
@@ -132,6 +132,9 @@ float get_block_vox_brightness(ecs* world, entity chunk, byte3 position, byte ch
 void set_block_vox_brightness(ecs* world, entity chunk, byte3 position, entity e) {
     block_vox_lighting l;
     const byte lit = block_vox_lighting_begin(world, chunk, &l);
+    if (lit) {
+        block_table(l.solidity, zox_get_link(world, chunk, BlockManagerLink), block_solidity_of);
+    }
     zox_setv(e, Brightness, lit ? block_vox_light_to_brightness(get_block_vox_light(&l, position, zox_light_sky)) : 1);
     zox_setv(e, BlockBrightness, lit ? block_vox_light_to_brightness(get_block_vox_light(&l, position, zox_light_block)) : 0);
     zox_octree_locks_read_end(l.locks, l.lock_count);
@@ -157,9 +160,8 @@ FaceLights block_crack_face_lights(ecs* world, entity chunk, byte3 position, flo
     fetch_nearby_lights(world, nearby, sky, lights_locks);
     fetch_nearby_block_lights(world, nearby, blocks);
     fetch_nearby_voxels(world, nearby, voxels, voxels_locks);
-    byte solidity[zox_light_solidity_length];
-    entity cached = 0;
-    update_light_solidity(world, zox_get_link(world, chunk, BlockManagerLink), &cached, solidity);
+    link_table solidity = { 0 };
+    block_table(solidity, zox_get_link(world, chunk, BlockManagerLink), block_solidity_of);
     const byte depth = zox_getv(chunk, NodeDepth);
     byte has_blocks = 0;
     for (byte i = 0; i < 27; i++) {
@@ -167,11 +169,11 @@ FaceLights block_crack_face_lights(ecs* world, entity chunk, byte3 position, flo
     }
     for (byte d = 0; d < 6; d++) {
         byte corners[4];
-        smooth_face_lights(sky, lights_locks, voxels, voxels_locks, solidity, position, depth, d, corners);
+        smooth_face_lights(sky, lights_locks, voxels, voxels_locks, &solidity, position, depth, d, corners);
         // the shader's corners x y z w: --, -+, ++, +- (smooth_vertex_signs' order)
         lights.sky[d] = (float4) { corners[0] / 255.0f, corners[1] / 255.0f, corners[2] / 255.0f, corners[3] / 255.0f };
         if (has_blocks) {
-            smooth_face_lights(blocks, lights_locks, voxels, voxels_locks, solidity, position, depth, d, corners);
+            smooth_face_lights(blocks, lights_locks, voxels, voxels_locks, &solidity, position, depth, d, corners);
             lights.block[d] = (float4) { corners[0] / 255.0f, corners[1] / 255.0f, corners[2] / 255.0f, corners[3] / 255.0f };
         }
     }
@@ -190,6 +192,9 @@ static inline void relight_block_crack(ecs* world, entity chunk, entity crack, b
 void relight_block_voxes(ecs* world, entity chunk) {
     block_vox_lighting l;
     const byte lit = block_vox_lighting_begin(world, chunk, &l);
+    if (lit) {
+        block_table(l.solidity, zox_get_link(world, chunk, BlockManagerLink), block_solidity_of);
+    }
     if (!zox_valid(chunk)) {
         return;
     }

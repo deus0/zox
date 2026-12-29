@@ -14,6 +14,11 @@ what's planned. Written 2026-11-19 with doors (src/vodes/doors). It's the state 
 
 - A block kind (stone, a door) is an entity of the realm, `BlockLinks` holds them; what all blocks of a kind share
   is on it (`BlockCollider`, `BlockSize`, `BlockDoor`), not per voxel.
+- What every reader asks of a kind (its material, its glow, is it solid) goes through a table, `block_table`
+  ([blocks/fun/solids.c](../../src/blocks/fun/solids.c)): as long as the realm's blocks, on the stack of the function that reads
+  voxels, a block asked once, when its first voxel is met. Nothing is kept after. A new question is one function of a block (`block_glow_of`).
+- A voxel holds a byte: a realm's blocks past `block_index_max` (255) get no `BlockIndex`, which is said in the log
+  ([unlimited_blocks.md](../plans/unlimited_blocks.md)).
 - World block entities are spawned by `vodes_spawn_system` (while a game plays) and destroyed by
   `vodes_despawn_system` once their chunk drops below full detail. There's no io for them: anything only on them is
   lost when you walk a chunk or two away, or reload. That's why a door's open state isn't only on its entity.
@@ -56,7 +61,7 @@ What the first byte holds today (`get_block_data` / `set_block_data`):
 - the door hook (`door_on_spawned`): a door's world block entity spawns open or closed.
 - `chunk3_raycast`: a filler's offset to its base, the ray goes into the base's model.
 - `multi_block_removed`: a removed part's fillers or base.
-- terrain collisions (`voxel_ground_cells`): a block whose `BlockCollider` is `zox_block_open` (a
+- terrain collisions (`block_cell_of`): a block whose `BlockCollider` is `zox_block_open` (a
   door, its filler) on in its chunk's `ActiveOctree` is passed through; other blocks switched on stay solid. Only
   looked up in chunks with something on, under the chunk's read lock.
 

@@ -29,11 +29,13 @@ static byte portal_exit_clear(ecs* world, entity terrain, const quad3* out, obb 
     if (!zox_valid(terrain) || !zox_has(terrain, ChunkLinks)) {
         return 1;   // nothing there to be in
     }
-    byte cells[256];
-    collider_grid3 grid;
-    if (!portal_ground(world, terrain, cells, &grid)) {
+    const entity realm = voxel_ground_realm(world, terrain);
+    if (!realm) {
         return 0;
     }
+    link_table cells = { 0 };
+    block_table(cells, realm, block_cell_of);
+    collider_grid3 grid = voxel_ground(world, terrain, &cells);
     const ChunkLinks* chunks = zox_get(terrain, ChunkLinks);
     const float reach = obb_reach(&box, quad3_normal(out));
     float3 local = quad3_local(out, portal_fit(out, &box, box.centre));

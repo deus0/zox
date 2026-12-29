@@ -25,8 +25,8 @@ hold for flood and dark to work: a step is always dimmer, and brighter light is 
 
 ## What stops light: solidity
 
-A block's `BlockLightPass` sets whether light goes through it. It is cached a realm in a solidity table indexed by
-`voxel - 1` (`update_light_solidity`, fun/solidity.c):
+A block's `BlockLightPass` sets whether light goes through it, a system asks once for each block it meets and holds the
+answers in a table by voxel while it runs (`block_table` with `block_solidity_of`, fun/solidity.c; air is 0):
 
 | BlockLightPass | Solidity | Light |
 |---|---|---|

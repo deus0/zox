@@ -1,4 +1,4 @@
-# Unlimited blocks in a realm (2026-12-29, agreed 2026-12-30)
+# Unlimited blocks in a realm (2026-12-29, agreed 2026-12-30, step 1 built)
 
 A realm holds 255 blocks: a voxel is a byte, its block's place in the realm's `BlockLinks` plus one, 0 air. The game's has about 200 (counted from what it
 spawns). Nothing stops the 256th: its `BlockIndex` wraps to 0, it's placed as air, and the 257th is the first block again.
@@ -82,7 +82,7 @@ once, "main" the main thread.
 | meshing3 | cpu grid (`build_grid.c`), borders at other lods (`border.c`), which materials a chunk has (`materials.c`) | workers, main as meshes spawn | grid of two bytes, tables |
 | lights3 | flood, dark, beams, edits, emitters, smooth light, gpu grids | workers | tables, grid |
 | lights3 gpu | dispatch and draw (`gpu_mesh.c`) | main | below |
-| colliders3, terrains | a body's ground (`voxel_ground_cells`), inside a block, unstuck, gravity, underwater, swimming | workers | tables |
+| colliders3, terrains | a body's ground (`voxel_ground`), inside a block, unstuck, gravity, underwater, swimming | workers | tables |
 | ai/navi | the heat map, 27 chunks (`navi_ground_read`) | workers | table |
 | vrays | `chunk3_raycast_system` | workers | the voxel it gives |
 | vodes3 | spawning block models (its `blocks_length` is a byte), lods, damage, their light | main and workers | numbers, table |
@@ -103,6 +103,23 @@ each chunk: the materials a chunk has, the sides of a voxel, the heat map, block
 So a table is as long as the realm's blocks, and a block is asked about when it's first met. It lives on its function's stack, as now, and nothing is kept.
 The cost then goes with the kinds a chunk has, not with the realm's, and should be under today's from the start. This is worth having by itself, and is the
 first step.
+
+**Built 2026-12-30**: `link_table` ([link_table.c](../../src/collections/link_table.c)), and `block_table` over a realm's blocks
+([solids.c](../../src/blocks/fun/solids.c)), one function a question (`block_material_of`). Read by meshing, lights, block models, collisions, portals,
+rays, water, swimming and the heat map. Still 256 long, as each is a voxel's byte: a mesh grid's own drawn and hides (step 4), what the shaders take whole
+(step 5), `BiomePicks.uses`, `smash` and `WaterLevels` (step 3), 2D's (step 7).
+
+`perf_realm_blocks`, an optimised build, microseconds a chunk, 6 runs each way in turns, before then after:
+
+| | 210 blocks | 255 blocks |
+|---|---|---|
+| its materials | 2.8, 1.0 | 3.2, 1.0 |
+| its mesh | 67, 63 | 66, 61 |
+| its smooth lights | 88, 90 | 87, 88 |
+| a flood step | 1.1, 0.7 | 0.8, 0.5 |
+| a block model's light | 2.4, 0.6 | 2.8, 0.6 |
+
+The heat map and bodies are the same within what two runs differ by. A chunk's costs no longer go up with the realm.
 
 ## The gpu
 
@@ -166,8 +183,9 @@ in the steps that change it.
 
 Each lands alone. Until step 7 no number passes 255, so the game plays the same after each.
 
-1. **Tables by the realm's length**, asked as a block is met: blocks, meshing, lights, collisions, water, the heat map. A block past what a voxel holds is
-   logged and left out, no longer wrapped. Test: a bare realm of 300 blocks, the 300th's material, glow and collider asked for
+1. **Tables by the realm's length** (built 2026-12-30, [above](#the-tables)), asked as a block is met: blocks, meshing, lights, collisions, water, the heat
+   map. A block past what a voxel holds is logged and left out, no longer wrapped. Test: a bare realm of 300 blocks, the 300th's
+   material, glow and collider asked for
 2. **Two bytes in a node**, octrees and quadtrees. Test: the `octree_*` ones with values of 1 and 257, alike in their low byte: set, reduce, commonest
    child, copy, and a node still 16 bytes. The files' code writes a node's first byte by its address (`save.c`, `load.c`, `active.c`): a number goes
    between
@@ -186,8 +204,7 @@ Each lands alone. Until step 7 no number passes 255, so the game plays the same 
 Nothing in src/_ changes: two byte components are there (`zoxc_ushort`). Two changes do reach far and want a yes first: the node's shape, shared by every
 tree ([src/collections](../../src/collections)), and `BlockIndex`'s type, which each game compiles against.
 
-## To decide
+## Decided (2026-12-30)
 
-- Two bytes a voxel, with the map in files and not on a chunk in memory (recommended)
-- A block a realm no longer has: air for good once its chunk is saved again (recommended, as today), or kept in the file by its ID so it's back if the
-  block is
+- Two bytes a voxel, with the map in files and not on a chunk in memory
+- A block a realm no longer has is air for good once its chunk is saved again, as today

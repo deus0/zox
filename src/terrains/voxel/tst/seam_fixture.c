@@ -151,6 +151,7 @@ static inline byte zox_tst_sf_settled(ecs* world) {
     if (!zox_tst_sf_parent || zox_tst_chunks_busy(world, zox_tst_sf_parent)) {
         return 0;
     }
+    link_table data = { 0 };
     for (int i = 0; i < zox_tst_sf_chunks_count; i++) {
         const entity chunk = zox_tst_sf_chunks[i];
         if (!zox_valid(chunk) || !zox_has(chunk, VoxelNode) ||
@@ -166,9 +167,8 @@ static inline byte zox_tst_sf_settled(ecs* world) {
         if (!zox_valid(manager)) {
             return 0;
         }
-        byte data[256];
-        get_block_materials(world, manager, data);
-        if (get_node_materials(zox_get(chunk, VoxelNode), data) >> 1) {
+        block_table(data, manager, block_material_of);
+        if (get_node_materials(zox_get(chunk, VoxelNode), &data) >> 1) {
             return 0;
         }
     }

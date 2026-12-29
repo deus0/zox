@@ -23,8 +23,8 @@ static inline byte flood_light(
     byte light,
     byte distance,
     byte min_light,
-    const byte* solidity,
-    const byte* liquids,
+    link_table* solidity,
+    link_table* liquids,
     uint* flooded,
     byte channel)       // its light's: zox_light_sky or zox_light_block, the trees given are its
 {
@@ -167,12 +167,8 @@ void light_flood_system(iter* it) {
     zox_sys_out(LightQueue);
     zox_sys_out(LightOctree);
     zox_sys_out(BlockLightOctree);
-    entity realm = 0;
-    byte solidity[zox_light_solidity_length];
-    memset(solidity, 1, zox_light_solidity_length);
-    entity liquids_realm = 0;
-    byte liquids[zox_light_solidity_length];
-    memset(liquids, 0, zox_light_solidity_length);
+    link_table solidity = { 0 };
+    link_table liquids = { 0 };
     for (int i = 0; i < it->count; i++) {
         if (zox_sys_budget_spent(light_flood)) {
             break;
@@ -190,13 +186,9 @@ void light_flood_system(iter* it) {
         if (!has_light) {
             continue;
         }
-        // NOTE: Check Blocks Caches
-        update_light_solidity(
-            world,
-            zox_get_link(world, e, BlockManagerLink),
-            &realm,
-            solidity);
-        update_light_liquids(world, zox_get_link(world, e, BlockManagerLink), &liquids_realm, liquids);
+        const entity realm = zox_get_link(world, e, BlockManagerLink);
+        block_table(solidity, realm, block_solidity_of);
+        block_table(liquids, realm, block_liquid_of);
         const VoxelNode* neighbor_voxels[6];
         const LightOctree* neighbor_lights_of[2][6];     // each channel's
         spinlock* neighbor_locks[6];
@@ -250,7 +242,7 @@ void light_flood_system(iter* it) {
                 continue;
             }
             byte voxel = getv_VoxelNode(root_vnode, update.depth, update.pos);
-            if (light_stops(solidity, actives, update.depth, voxel, update.pos)) {
+            if (light_stops(&solidity, actives, update.depth, voxel, update.pos)) {
                 if (dbg_log) {
                     zox_log("[%s]: Light Flood Canceled at [%ix%ix%i] l[%i] flooded [%i]",
                         zox_get_name(e),
@@ -281,7 +273,7 @@ void light_flood_system(iter* it) {
                 if (source_lock) {
                     spin_unlock_read(source_lock);
                 }
-                const byte now = light_flood_decay(source_light, voxel, liquids, update.channel, darklight);
+                const byte now = light_flood_decay(source_light, voxel, &liquids, update.channel, darklight);
                 if (now < spread_light) {
                     spread_light = now;
                 }
@@ -324,8 +316,8 @@ void light_flood_system(iter* it) {
                 spread_light,
                 update.distance,
                 darklight,
-                solidity,
-                liquids,
+                &solidity,
+                &liquids,
                 &flooded,
                 update.channel))
             {

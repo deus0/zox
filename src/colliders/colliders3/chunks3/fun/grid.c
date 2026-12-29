@@ -23,7 +23,8 @@ typedef struct {
 typedef struct {
     const collider_tree3* trees;    // along x, then y, then z
     int3 from, size;                // the block of them it holds, counted in trees
-    const byte* cells;              // 256, what a cell is by its value (collider_cell_*)
+    link_table* cells;              // what a cell is by its value (collider_cell_*)
+    byte passes;                    // of those, what is air to this body
     float scale;                    // a cell's size
     byte depth;                     // 1 << depth cells a side of a tree
     byte stride, type_offset, active_stride;    // its trees' nodes (collections)
@@ -94,7 +95,11 @@ static inline byte collider_grid3_flags(collider_grid3* grid, int3 cell) {
     }
     byte3 local;
     const collider_tree3* tree = collider_grid3_tree(grid, cell, &local);
-    const byte flags = tree ? grid->cells[get_octree_value(tree->root, tree->depth, local, grid->stride, grid->type_offset)] : 0;
+    const byte flags = tree ?
+        link_table_get(grid->cells, get_octree_value(tree->root, tree->depth, local, grid->stride, grid->type_offset)) : 0;
+    if (flags & grid->passes) {
+        return 0;
+    }
     if (flags & collider_cell_open && tree->actives && get_octree_value(tree->actives, tree->depth, local, grid->active_stride, 0)) {
         return 0;
     }

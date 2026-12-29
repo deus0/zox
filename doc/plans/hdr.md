@@ -120,7 +120,7 @@ tried and dropped: one brightness for all, no glowing liquids, a mesh and a syst
   night too; vox models, instances and bones `colour * (1 + glow * 3)`.
 - **Blocks**: `BlockGlow`, a byte a block (0 none, 255 4x white); glow stones 85 (2x: its pale stone past
   white, it blooms, its cracks show): at 255 the whole face clipped to flat white, its stone texture lost. The cpu's
-  smooth lights write it into its faces' alpha (`get_block_glows`, a voxel value's table); the gpu's textured draw
+  smooth lights write it into its faces' alpha (`block_glow_of`, a table by voxel); the gpu's textured draw
   looks its voxel (in the vertex's w) up in a `glows` uniform set from the same table, the compute mesher unchanged.
 - tst glow_view (gl: cpu meshes, vulkan: gpu meshes): a glow stone's middle past white (255 255 253); without glow
   (228 212 142).
