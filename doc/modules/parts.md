@@ -9,7 +9,9 @@ A part or gear item is the authoritative attachment definition:
 
 - `BodyPart` or `EquipItem` says whether the item is a body part or gear. `BodyItem` was a duplicate UI filter and is gone;
   `BodyModel` remains on a model group, not an item.
-- `SlotType`, `SlotAnchor`, and `PartOffset` describe how that item attaches.
+- `SlotType`, `SlotAnchor`, and `PartOffset` describe how that item attaches. Offsets are in blueprint voxels (fun/gear.c), the same at any Block Res.
+- `PartCoarser` is how many depths coarser than a body it's used at, 0 for a chest or clothes, 1 for a limb. Its depth is worked out from Block Res each time
+  (`get_item_model_depth`), never kept.
 - Item children tagged `PartSlot` define slots the item provides. Each has its accepted `PartDefinitionLink`, anchor,
   offset, body/gear slot tag, and optional `PartSide` (`part_side_left`, `part_side_right`, or `part_side_any`).
 - A user item reaches its realm definition through Flecs `IsA`; model and attachment data are not copied into every user item.
@@ -76,6 +78,19 @@ sleeves to the wrist. One piece can cover a whole limb (trousers to the shoes): 
 bends at the knee. Where two parts would touch their cloth is left out, and the skin behind it takes the cloth's colour
 (`combine_flesh_colour`, tst `combine_skirt`). Flesh that takes a cell from cloth takes it whole, so the cloth's cut there can't bare the
 bone in it (tst `combine_beside`). Tests: `kind_wears`, `body_builds` (the hump), `town_elder` (all of it worn).
+
+## Block Res changed
+
+Bodies there follow it (eve/block_res.c, sys/refine.c), as blocks do ([models.md](models.md#block-res-changed)):
+
+1. `parts_block_res_changed` (eve/block_res.c) tags every part's and gear's models `RefinePart` and gives each body a `BodyAgain`, the frames it waits, so only a few
+   are combined a frame
+2. `part_refine_event` has the models (a finger's is a prefab, under its hand's item) made again at it by their graphs, on the same entities, all of a part's builds and a head of one's own too. A garment in
+   another's shape takes it again (`ShapeModelLink`).
+3. `body_again_system` sets `BodyDirty` once its parts are made. From there it's as when a hat is put on: the old mesh draws till the new one's ready, and bones keep
+   their pose
+
+A body changed to a Block Res is the one built at it. It's its character's height at any. Gear from a `.vox` file has no graph and keeps its voxels. Test: `body_block_res`.
 
 ## Parts UI
 

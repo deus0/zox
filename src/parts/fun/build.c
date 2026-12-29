@@ -179,6 +179,11 @@ entity part_build_model(ecs* world, entity model, float3 build) {
     return best;
 }
 
+// being made, or to be (made finer: eve/block_res.c)
+static inline byte part_model_generating(ecs* world, entity model) {
+    return zox_has(model, Generating) || zox_has(model, RefinePart);
+}
+
 // any of a part's build models still generating (its body waits for them all), else model
 byte part_builds_generating(ecs* world, entity model) {
     const entity group = part_build_group(world, model);
@@ -186,12 +191,12 @@ byte part_builds_generating(ecs* world, entity model) {
         iter it = zox_children(world, group);
         while (zox_children_next(it)) {
             for (int i = 0; i < it.count; i++) {
-                if (zox_has(it.entities[i], Model) && zox_has(it.entities[i], Generating)) {
+                if (zox_has(it.entities[i], Model) && part_model_generating(world, it.entities[i])) {
                     zox_children_end(it);
                     return 1;
                 }
             }
         }
     }
-    return zox_valid(model) && zox_has(model, Generating);
+    return zox_valid(model) && part_model_generating(world, model);
 }

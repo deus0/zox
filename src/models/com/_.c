@@ -169,6 +169,7 @@ zoxc_byte(ModelFrameTarget);  // the frame a vox heads for, a frame at a time (i
 zox_tag(VoxCracksDirty);      // its cracks changed (a new hit): the frame shown is made again
 zox_tag(VoxGaps);             // its cracks are voxels gone, no crack colour (fun/gaps.c)
 zox_tag(ModelActive);         // a frame of an animation shown while its block is on (rune lights on it)
+zox_tag(ShapeModelLink);      // a model's that takes another's voxels (ModelRun shape): made again it takes them again
 zox_tag(ActiveModelLink);     // a block's model while it's on (its chunk's ActiveOctree), its ModelLink while off
 zox_tag(ModelAnimated);       // a block (and its block voxes) whose models are VoxAnimations (vodes3 animate)
 // voxes
@@ -270,6 +271,7 @@ void zox_components_models(ecs* world) {
     zoxd_tag(VoxCracksDirty);
     zoxd_tag(VoxGaps);
     zoxd_tag(ModelActive);
+    zoxd_nf_link(ShapeModelLink);
     zoxd_nf_link(ActiveModelLink);
     zoxd_tag(ModelAnimated);
     // TODO: Voxes

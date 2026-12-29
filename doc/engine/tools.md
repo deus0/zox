@@ -146,6 +146,8 @@ panels in the pictures and clips, `4x1`, `2x2` or `1x4`; without it a clip has w
 ([view_character.c](../../src/npcs/dbg/view_character.c)), every frame a thirtieth of a second however slow the computer.
 
 `--crowd <n>` is for what makes each of a kind its own ([genetics.md](../modules/genetics.md)): n of the first kind (32 at most), one panel each, still.
+`--res 5,3` changes Block Res to each while they stand, a picture at each and a strip of the frames between.
+`--from 5` starts at that Block Res, to compare one changed to it with.
 `<kinds>_crowd.png`, or `<kinds>_faces.png` with `--faces`, and `_<panel>` after it for another side than the front. It says each one's seed, height and genes.
 
 `--joints` sets the bones straight from each joint's own axis and limits (no walk, physics or ik): alone from end to end, all of a limb's at their

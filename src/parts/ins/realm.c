@@ -77,7 +77,7 @@ entity2 spawn_realm_blueprint_item(
     zox_set_persistent_name(world, item, name);   // saved inventories name it by its path (saves)
     // zox_make_prefab(e2);
     zox_setv(item, SlotType, slot_type);
-    zox_setv(item, MaxRenderDepth, max_depth);
+    zox_setv(item, PartCoarser, body_parts_depth() > max_depth ? body_parts_depth() - max_depth : 0);
     return (entity2) {
         item,
         e

@@ -30,9 +30,12 @@ entity get_item_model(ecs* world, entity e) {
     return model;
 }
 
-// Depth an item model is used at, its MaxRenderDepth, limited by the vox depth
+// Depth an item model is used at, limited by the vox depth: a body part's or gear's by Block Res now, else its MaxRenderDepth
 byte get_item_model_depth(ecs* world, entity e, entity vox) {
     byte vox_depth = zox_getv(vox, NodeDepth);
+    if (zox_has(e, PartCoarser)) {
+        return byte_min(vox_depth, part_depth_now(zox_getv(e, PartCoarser)));
+    }
     if (!zox_has(e, MaxRenderDepth)) {
         return vox_depth;
     }

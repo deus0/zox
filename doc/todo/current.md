@@ -237,8 +237,6 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       the screen shows is the one to read. One cause is found and fixed (a portal open as a build without logs saves, [done.md](done.md)): whether it was this one
       is known once a leave fails again, the screen and the log now name what stopped it
 4. [ ] [bones] hands stay flat open as a character walks ([characters.md](characters.md), Hands)
-5. [ ] [models] Block Res changed in the main menu leaves its people as they were (2026-12-30): a body's
-      depth is read only as it's built, so those there have to be built again (with the genes work, 0.3 item 24)
 6. [ ] [xr] your own hat and head, as the eyes come close: a part they're in isn't drawn, at once. Good for now (2026-12-30): tried in a headset in the first
       week of January, and only if it needs polish then, a fade that starts as the brim comes near, by the same dots a body streams in with
 7. [ ] [models] outlines follow the settings (2026-12-30), both parts looked at together, as one run of a model's graph draws its lines:

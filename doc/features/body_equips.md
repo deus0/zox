@@ -50,7 +50,7 @@ character
 - The **chest** (`spawn_blueprint_chest`) is three ellipsoid blobs, a v like a person's: a narrow belly, wider ribs,
   and a full width yoke where the shoulders join (`get_chest_blobs`, shared with the shirt). It's flatter front to back
   than across (`player_chest_scale`). The shoulders sit level with its top (`body_shoulder_offset_y`) and dig into its
-  sides (`body_shoulder_dig`, scaled with Block Res so a finer body keeps its shape). Past an average build the belly is a ball low at
+  sides (`body_shoulder_dig`). Past an average build the belly is a ball low at
   its front and the waist leans over it, one slope from the ribs down.
 - **Blueprints** are node graphs: a colours node, fill nodes (ellipsoids around a centre), box nodes (a box from a
   corner, voxel 0 cuts air), paint nodes
@@ -130,8 +130,8 @@ Each step sets the next by the character's `BodyDirty` and `GenerateCharacter`.
     character from the blueprint, fitted to its chest). Body parts are ellipsoids, so a box their size already
     hides them: the shirt, shorts and shoes use margin 0 (1 in all for shoes, so they centre on the foot).
   - Sizes are in blueprint voxels, a body voxel each at Block Res 4 (a finer Block Res doubles the body, and the gear's
-    model with it). Offsets from the body (made from `block_depth`) convert with `body_to_gear_blueprint` and
-    `gear_blueprint_to_body`, or at Block Res 5 they come out twice too big (a negative byte froze loading, 2026-11-13).
+    model with it). Places on a body (`PartOffset`, `ItemOffset`) are in them too, turned into the body's voxels as it's
+    combined (`gear_blueprint_to_body`), so a Block Res changed later moves them with it.
   - Sizes are worked out from the parts' blueprint scales (`body_part_voxels`). The limbs' are half
     their blueprint, and the rounding can be a voxel off.
   - At the chest's depth, so the voxels line up. Their colours come from the realm's seed (a cloth and a trim colour).

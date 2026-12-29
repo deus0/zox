@@ -14,6 +14,8 @@
 #   - --crowd <n>: so many (32 at most) of the first kind side by side, each of its own seed, what its genes are in words; no walk or
 #     clip: <kinds>_crowd.png, of its front or a --panel
 #   - --faces: only their heads, close, <kinds>_faces.png
+#   - --res <a>,<b>..: with --crowd, Block Res changed to each while they stand: <kinds>_res<a>.png, and <kinds>_res_strip.png, the change
+#   - --from <n>: at Block Res n from the start, to compare one changed to it with
 #   - --builds: each kind lean, muscular, average, fat, then muscular and fat
 #   - --bare: each body without its clothes too, a row above itself in them
 #   - --painted: the skin painted by the bones that move it, blended as they share it
@@ -36,6 +38,7 @@ mp4=0
 bodies=1
 joints=0
 crowd=0
+res=
 faces=crowd
 views=()
 clips=()
@@ -50,6 +53,8 @@ while [[ $# -gt 0 ]]; do
         --holds) views+=(--view-character-holds "${2:-}"); shift 2 || exit 1 ;;
         --crowd) crowd="${2:-}"; views+=(--view-character-crowd "${crowd}"); shift 2 || exit 1 ;;
         --faces) faces=faces; views+=(--view-character-faces); shift ;;
+        --res) res="${2:-}"; views+=(--view-character-res "${res}"); shift 2 || exit 1 ;;
+        --from) views+=(--block-res "${2:-}"); shift 2 || exit 1 ;;
         --builds) views+=(--view-character-builds); rows=$((rows * 5)); shift ;;
         --bare) views+=(--view-character-bare); bodies=2; shift ;;
         --painted) views+=(--view-character-painted); shift ;;
@@ -104,14 +109,21 @@ fi
 name="${out}/${kinds//,/_}"
 if [[ ${crowd} != 0 ]]; then
     [[ "${crowd}" =~ ^[0-9]+$ ]] || { echo "!! --crowd takes how many"; exit 1; }
+    [[ -z "${res}" || "${res}" =~ ^[1-6](,[1-6])*$ ]] || { echo "!! --res takes Block Res, 1 to 6: 5,3"; exit 1; }
     side="${clips[1]:-front}"
     [[ "${side}" == front ]] && side= || side="_${side}"
     view_draw "${size}" "${clips[@]}"
     [[ -s "${shots}/idle.bmp" ]] || { echo "!! no picture, what there is: ${shots}"; exit 1; }
     magick "${shots}/idle.bmp" "${name}_${faces}${side}.png"
+    for f in "${shots}"/res_*.bmp; do
+        [[ -s "${f}" ]] || continue
+        to="$(basename "${f}" .bmp)"
+        magick "${f}" "${name}_${to/_/}${side}.png"
+    done
+    [[ -z "${res}" ]] || magick montage "${shots}"/frame_*.bmp -tile 8x -geometry 480x+2+2 "${name}_res_strip${side}.png"
     rm "${shots:?}"/*.bmp
     rmdir "${shots}"
-    ls "${name}_${faces}${side}.png"
+    ls "${name}_"*"${side}.png"
     exit 0
 fi
 panel=540

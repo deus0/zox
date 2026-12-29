@@ -1097,6 +1097,13 @@ void combine_vox_system(iter* it) {
         zox_sys_o(RenderDepth, rdepth);
         zox_sys_o(VoxelNode, voctree);
         zox_sys_o(ColorRGBs, colors);
+        byte made = 1;      // one made again (a finer Block Res) has no voxels yet: tried again next frame
+        for (int j = 0; j < voxes->length && made; j++) {
+            made = !zox_valid(voxes->value[j]) || !zox_has(voxes->value[j], Generating);
+        }
+        if (!made) {
+            continue;
+        }
         zox_remove(e, CombineVox);
         if (voxes->length != positions->length) {
             zox_loge("Vox and Positions out of Sync, cannot combine.");

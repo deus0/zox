@@ -2,9 +2,17 @@
 #include "combine.c"
 #include "bones.c"
 #include "equip.c"
+#include "refine.c"
 
 void zox_systems_parts(ecs* world) {
     zox_system_1(parts_window_refresh, zoxp_spawn, [none] parts.PartsDirty);
+    zox_system(
+        body_again_system,
+        zoxp_update,
+        [out] parts.BodyAgain,
+        [out] parts.BodyDirty,
+        [none] bones.SkeletonOwner,
+    );
     zox_system(
         body_combine_system,
         zoxp_update,

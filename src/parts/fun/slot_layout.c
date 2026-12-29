@@ -31,7 +31,7 @@ static float3 parts_slot_body_point(ecs* world, entity skeleton, entity slot, by
             (last_size.x || last_size.y || last_size.z)) {
             const float3 parent_size = byte3_to_float3(zox_getv(parent, PartSize));
             const float3 size = byte3_to_float3(last_size);
-            const float3 offset = zox_has(slot, PartOffset) ? int3_to_float3(zox_getv(slot, PartOffset)) : float3_zero;
+            const float3 offset = zox_has(slot, PartOffset) ? int3_to_float3(gear_offset_to_body(zox_getv(slot, PartOffset))) : float3_zero;
             const float3 reach = float3_scale(float3_add(parent_size, size), 0.5f);
             const float3 centre = float3_add(byte3_to_float3(zox_getv(parent, PartPosition)), float3_scale(parent_size, 0.5f));
             *found = 1;

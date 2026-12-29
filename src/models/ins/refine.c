@@ -4,18 +4,18 @@
 //  - its lod meshes stand for a depth as much finer, and draw as they were till they're meshed again; its run is
 //    budgeted a frame (sys/stack.c)
 
-// a model made again at a finer depth
-static void model_refine(ecs* world, entity model, byte depth) {
-    const byte finer = depth - zox_getv(model, NodeDepth);
-    const int by = octree_size(finer);
+// a model made again at another depth (a block's only finer, a body's parts coarser too: parts/eve/block_res.c)
+void model_refine(ecs* world, entity model, byte depth) {
+    const int finer = depth - zox_getv(model, NodeDepth);
     zox_setm(model, NodeDepth, depth);
     zox_setm(model, ChunkSize, int3_single(octree_size(depth)));
-    zox_setm(model, BlockScale, zox_getv(model, BlockScale) / by);
+    zox_setm(model, BlockScale, ldexpf(zox_getv(model, BlockScale), -finer));
     if (zox_has(model, VoxLods)) {
         zox_setm(model, RenderDepth, depth);
         zox_setm(model, MaxRenderDepth, depth);
     }
-    if (zox_has(model, RubbleHeight)) {     // a grass's stalks, as many and as high (ins/grass.c)
+    if (zox_has(model, RubbleHeight) && finer > 0) {     // a grass's stalks, as many and as high (ins/grass.c)
+        const int by = octree_size(finer);
         zox_setm(model, RubbleHeight, (zox_getv(model, RubbleHeight) + 1) * by - 1);
         zox_setm(model, RubbleCount, zox_getv(model, RubbleCount) * by * by);
     }
@@ -25,6 +25,11 @@ static void model_refine(ecs* world, entity model, byte depth) {
     collapse_VoxelNode(voxels);
     voxels->value = 0;
     resize_ColorRGBs(zox_getm(model, ColorRGBs), 0);
+    if (zox_has(model, MaskOctree)) {       // a hollow's, or its new run draws over the old one
+        MaskOctree* mask = zox_getm(model, MaskOctree);
+        collapse_MaskOctree(mask);
+        mask->value = 0;
+    }
     zox_octree_lock_end(lock);
     if (zox_has(model, ColorGlows)) {
         resize_ColorGlows(zox_getm(model, ColorGlows), 0);
@@ -34,11 +39,11 @@ static void model_refine(ecs* world, entity model, byte depth) {
         for (int i = 0; i < it.count; i++) {
             const entity mesh = it.entities[i];
             if (zox_has(mesh, VoxLodMesh)) {
-                zox_setm(mesh, RenderDepth, zox_getv(mesh, RenderDepth) + finer);
+                zox_setm(mesh, RenderDepth, int_max(0, zox_getv(mesh, RenderDepth) + finer));
             }
         }
     }
-    model_graph_run(world, zox_get_link(world, model, NodeGraphLink), model);
+    model_graph_run_shape(world, zox_get_link(world, model, NodeGraphLink), model, zox_get_link(world, model, ShapeModelLink));
 }
 
 // a block's model, or each of its group's, extra depths past a block's (a bed's 1), if it's drawn finer than it is

@@ -1,0 +1,56 @@
+#define bodies_again_a_frame 2      // a body's combine and mesh are a few milliseconds of a worker each
+
+// an item's models, all of its builds, to be as fine as its part is now
+static void item_models_refine(ecs* world, entity item, byte coarser) {
+    const entity model = zox_is_linked_any(world, item, ModelLink) ? get_model_first(world, zox_get_link(world, item, ModelLink)) : 0;
+    const entity group = part_build_group(world, model);
+    if (!group) {
+        if (zox_valid(model)) {
+            zox_set(model, RefinePart, { coarser });
+        }
+        return;
+    }
+    iter builds = zox_children(world, group);
+    while (zox_children_next(builds)) {
+        for (int i = 0; i < builds.count; i++) {
+            zox_set(builds.entities[i], RefinePart, { coarser });
+        }
+    }
+}
+
+// Block Res changed (its setting's Dirty): every part and body to be made at it (sys/refine.c)
+void parts_block_res_changed(iter* it) {
+    zox_sys_world();
+    // (a realm's items are prefabs, a character's own head's isn't)
+    iter each_it = zox_each(world, PartCoarser);
+    while (zox_each_next(each_it)) {
+        for (int each_i = 0; each_i < each_it.count; each_i++) {
+            zox_each_o(PartCoarser, coarser);
+            item_models_refine(world, each_it.entities[each_i], coarser->value);
+        }
+    }
+    int bodies = 0;
+    zox_each_begin(BodyDirty);
+        if (zox_has(e, SkeletonOwner)) {
+            zox_set(e, BodyAgain, { bodies++ / bodies_again_a_frame });
+        }
+    zox_each_end();
+}
+
+// then each model made again at it, once every observer of the setting is done (models' sets block_depth)
+void part_refine_event(iter* it) {
+    zox_sys_world();
+    zox_sys_begin();
+    zox_sys_in(RefinePart);
+    zox_sys_in(NodeDepth);
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_e();
+        zox_sys_i(RefinePart, coarser);
+        zox_sys_i(NodeDepth, node_depth);
+        zox_remove(e, RefinePart);
+        const byte depth = part_depth_now(coarser->value);
+        if (node_depth->value != depth && zox_valid(zox_get_link(world, e, NodeGraphLink))) {
+            model_refine(world, e, depth);
+        }
+    }
+}

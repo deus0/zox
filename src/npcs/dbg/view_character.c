@@ -15,6 +15,7 @@
 //  - --view-character-crowd <n>: so many of the first kind, each of a seed of its own, a panel each (its front unless said),
 //    their genes in the log
 //  - --view-character-faces: only their heads, close
+//  - --view-character-res <a>,<b>..: a crowd's Block Res changed to each once they stand: frame_<n>.bmp while they do, then res_<a>.bmp
 //  - --view-character-bare: each body without its clothes, then itself in them under it
 //  - --view-character-painted: its skin painted by the bones that move it (paint_weights)
 //  - --view-character-joints: in place of its pictures each body in every way its joints go (parts/dbg/joint_poses.c): what
@@ -37,13 +38,16 @@ static const color view_character_behind = { 118, 126, 136, 255 };
 static const color view_character_line = { 92, 99, 108, 255 };
 
 enum { view_character_opens, view_character_generates, view_character_builds, view_character_stands, view_character_moves,
-    view_character_rests, view_character_steps, view_character_ends };
+    view_character_rests, view_character_steps, view_character_changes, view_character_ends };
 
 typedef struct {
     char kinds[200], out[200], holds[64];
     int seed;
     byte crowd;             // so many of its first kind
     byte faces;             // only their heads
+    char res[16];           // a digit each, a comma between
+    byte res_at;
+    int rested;             // frames they were all built for: one has its old mesh a while after its bones
     byte builds;            // each kind's rows of builds, not one of its own
     byte bare;              // each row twice, without its clothes first
     byte undressed;
@@ -321,6 +325,35 @@ static byte view_character_opened(ecs* world, ViewCharacter* view) {
     return 1;
 }
 
+// Block Res to its next (--view-character-res) while they stand, each frame till they're all at it, then a picture of them
+static byte view_character_change(ecs* world, ViewCharacter* view) {
+    const char to = view->res[view->res_at];
+    if (!view->frames) {
+        zox_each_begin(SettingBlockRes);
+            zox_setm(e, SettingByte, to - '0');
+            zox_add(e, Dirty);
+        zox_each_end();
+    }
+    byte built = 1;
+    for (byte i = 0; i < view->count && built; i++) {
+        built = view_character_built(world, view->npcs[i]) && !zox_has(view->npcs[i], BodyAgain);
+    }
+    view->rested = built && view->frames ? view->rested + 1 : 0;
+    if (view->rested < view_character_settle) {
+        view_shoot_frame(view->out, &view->shots);
+        return view_character_changes;
+    }
+    char name[32];
+    snprintf(name, sizeof(name), "res_%c", to);
+    view_shoot(view->out, name);
+    const byte3 size = zox_getv(view->npcs[0], BodySize);
+    zox_log("[view_character] at Block Res [%c] after [%i] frames, the first is [%ix%ix%i] voxels of [%f]", to, view->frames,
+        size.x, size.y, size.z, zox_getv(view->npcs[0], BlockScale));
+    view->res_at += 2;
+    view->frames = -1;
+    return view->res[view->res_at - 1] ? view_character_changes : view_character_ends;
+}
+
 // a frame of it: the stage it's at next
 static byte view_character_stage(ecs* world, ViewCharacter* view) {
     byte built = 1;
@@ -366,7 +399,9 @@ static byte view_character_stage(ecs* world, ViewCharacter* view) {
                 return view_character_moves;
             }
             view_shoot(view->out, "idle");
-            return view->crowd ? view_character_ends : view_character_steps;
+            return view->crowd ? (view->res[0] ? view_character_changes : view_character_ends) : view_character_steps;
+        case view_character_changes:
+            return view_character_change(world, view);
         case view_character_moves:
             view_shoot_frame(view->out, &view->shots);
             view->phase = view_character_phase(world, view);
@@ -459,6 +494,8 @@ static void process_launch_view_character(iter* it) {
         } else if (!strcmp(argv[1], "--view-character-crowd")) {
             view->crowd = (byte) int_clamp(atoi(argv[2]), 1, view_character_rows);
             view->panel = view->panel ? view->panel : 1;
+        } else if (!strcmp(argv[1], "--view-character-res")) {
+            snprintf(view->res, sizeof(view->res), "%s", argv[2]);
         } else if (!strcmp(argv[1], "--view-character-faces")) {
             view->faces = 1;
         } else if (!strcmp(argv[1], "--view-character-frames")) {
@@ -483,7 +520,7 @@ static void spawn_view_character(ecs* world) {
     static const char* launch_args[] = { "--view-character", "--view-character-out", "--view-character-seed", "--view-character-builds",
         "--view-character-panel", "--view-character-frames", "--view-character-holds",
         "--view-character-layout", "--view-character-bare", "--view-character-painted", "--view-character-joints",
-        "--view-character-crowd", "--view-character-faces" };
+        "--view-character-crowd", "--view-character-faces", "--view-character-res" };
     spawn_launch_args(world, zox_lookup(world, "npcs"), launch_args, sizeof(launch_args) / sizeof(*launch_args));
     zox_on_add(process_launch_view_character, [none] args.ArgInvoke);
     const entity e = zox_new();

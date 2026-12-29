@@ -10,7 +10,7 @@ void zox_dbg_body_part(ecs* world, entity e) {
         return;
     }
     int3 model_size = get_item_model_size(world, e, vox);
-    byte model_depth = zox_getv(e, MaxRenderDepth);
+    byte model_depth = zox_has(e, PartCoarser) ? part_depth_now(zox_getv(e, PartCoarser)) : zox_getv(e, MaxRenderDepth);
     short model_length = octree_size(model_depth);
     byte slot_type = zox_getv(e, SlotType);
     zox_log("Body Part [%s] (%i):", zox_get_name(e), slot_type);

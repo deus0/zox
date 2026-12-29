@@ -52,17 +52,14 @@ static inline void get_chest_blobs(byte3 nsize, float3 build, chest_blob* blobs)
     blobs[4] = (chest_blob) { { cx, (byte) lroundf(ribs_middle + top * 0.12f * h), spine - hump_back }, hump };
 }
 
-// how far the shoulders sit above centred on the chest, in body voxels (character_body_spawn_system): level with the yoke
+// how far the shoulders sit above centred on the chest, in blueprint voxels (fun/gear.c): level with the yoke
 static inline int body_shoulder_offset_y() {
-    const short chest_width = octree_size(body_limb_depth());
+    const short chest_width = body_blueprint_length();
     return (5 * int_floorf(0.56f * chest_width)) / 8;
 }
 
-// how far the shoulders dig into the chest's sides, in body voxels: 2 at Block Res 4, scaled with it so a finer body
-//  keeps its shape (the shoulders' tips under the shirt's sleeves)
-static inline byte body_shoulder_dig() {
-    return body_limb_depth() > 4 ? 2 << (body_limb_depth() - 4) : 2;
-}
+// how far the shoulders dig into the chest's sides, in blueprint voxels (the shoulders' tips under the shirt's sleeves)
+#define body_shoulder_dig 2
 
 // the box a blob fills: its corner (below 0 where it's cut off) and size, in voxels
 static inline void chest_blob_box(chest_blob blob, int3* corner, byte3* size) {

@@ -11,6 +11,9 @@ void model_graph_run_shape(ecs* world, entity graph, entity model, entity shape)
         zox_add(graph, GraphStack);     // a loaded graph's (not saved)
     }
     zox_link(world, model, NodeGraphLink, graph);
+    if (shape) {
+        zox_link(world, model, ShapeModelLink, shape);
+    }
     zox_set(model, ModelRun, { .graph = graph, .shape = shape });
     if (zox_has(model, ModelRunShapes)) {
         resize_ModelRunShapes(zox_getm(model, ModelRunShapes), 0);

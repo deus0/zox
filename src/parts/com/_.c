@@ -25,7 +25,10 @@ zoxc_byte3(BodySize);
 zoxc_byte3(PartPosition);
 zoxc_byte3(PartSize);
 zoxc_byte(PartIndex);  // its CombineList entry + 1 on the body's vox (0 none), for its bone (CombineBones)
-zoxc_int3(PartOffset); // for now
+zoxc_int3(PartOffset);     // in blueprint voxels (fun/gear.c)
+zoxc_byte(PartCoarser);     // a part item's: how many depths coarser than a body's (body_parts_depth), 0 the chest's, 1 a limb's
+zoxc_byte(RefinePart);      // Block Res changed: a part's model to be as fine as it is, this much coarser than a body (eve/block_res.c)
+zoxc_int(BodyAgain);        // a body to combine again once its parts are, after so many frames more: a few bodies a frame
 zoxc_float(ArmLength);  // a body's arm, shoulder to grip, metres (its wearer's, XR): its arms built to it (sys/combine.c)
 zoxc_float(ArmReach);    // a body's arms, times its parts' own length: ArmLength is a wearer's, in metres whatever the body's height, and goes over it
 zoxc_float3(BodyBuild);     // a body's muscle (x), fat (y) and hunch (z), 0 to 1: its parts' models (fun/build.c)
@@ -129,6 +132,9 @@ void zox_components_parts(ecs* world) {
     zoxd_byte3(PartSize);
     zoxd_byte(PartIndex);
     zoxd_int3(PartOffset);
+    zoxd_byte(PartCoarser);
+    zoxd_byte(RefinePart);
+    zoxd_int(BodyAgain);
     zoxd_float(ArmLength);
     zoxd_float(ArmReach);
     zoxd_float3(BodyBuild);

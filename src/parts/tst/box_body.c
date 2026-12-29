@@ -50,9 +50,9 @@ void zox_tst_box_body_add(ecs* world, entity realm) {
     spawn_part_slot_definition(world, chest, 0, zox_slot_hips, body_anchor_bottom, int3_zero, 0, part_side_any);
     // the shoulders level with the chest's yoke, dug into its sides, as a game's (ins/chest.c)
     spawn_part_slot_definition(world, chest, 0, zox_slot_lshoulder, body_anchor_left,
-        (int3) { body_shoulder_dig(), body_shoulder_offset_y(), 0 }, 0, part_side_left);
+        (int3) { body_shoulder_dig, body_shoulder_offset_y(), 0 }, 0, part_side_left);
     spawn_part_slot_definition(world, chest, 0, zox_slot_rshoulder, body_anchor_right,
-        (int3) { -body_shoulder_dig(), body_shoulder_offset_y(), 0 }, 0, part_side_right);
+        (int3) { -body_shoulder_dig, body_shoulder_offset_y(), 0 }, 0, part_side_right);
     zox_add(zox_tst_box_part(world, realm, "box head", zox_slot_head, int3_single((int) (l * zox_tst_box_head))), Head);
     const entity hips = zox_tst_box_part(world, realm, "box hips", zox_slot_hips, (int3) { l / 2, l / 4, l / 3 });
     zox_tst_box_slots(world, hips, zox_slot_lthigh, zox_slot_rthigh, body_anchor_bottom, (int3) { l / 8, 0, 0 });
@@ -82,4 +82,12 @@ void zox_tst_box_arms_add(ecs* world, entity realm) {
     zox_remove(finger, BodyPart);
     zox_add(finger, ItemVox);
     zox_set_parent(world, finger, hand);
+}
+
+// a character of them has nothing of its body left to make: its voxels, its bones
+static byte zox_tst_box_body_built(ecs* world, entity character) {
+    const entity vox = zox_get_link(world, character, VoxLink), skeleton = zox_get_link(world, character, SkeletonLink);
+    return zox_getv(character, BodyDirty) == zox_generate_body_end && !zox_has(character, BodyAgain) && zox_valid(vox) &&
+        !zox_has(vox, CombineVox) && zox_valid(skeleton) && !zox_has(skeleton, SkeletonDirty) &&
+        zox_valid(zox_get_link(world, skeleton, HeadBoneLink));
 }

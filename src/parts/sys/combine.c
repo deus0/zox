@@ -139,11 +139,10 @@ void build_body_parts(ecs *world, entity slot, body_build* b, byte dbg_log) {
     if (!zox_valid(part) || zox_has(slot, SlotDrawn)) {
         return;
     }
-    if (!zox_has(part, MaxRenderDepth)) {
-        zox_loge("Part [%s] has no MaxRenderDepth", zox_get_name(part));
+    if (!zox_has(part, PartCoarser) && !zox_has(part, MaxRenderDepth)) {
+        zox_loge("Part [%s] has no depth", zox_get_name(part));
         return;
     }
-    byte part_max_depth = zox_getv(part, MaxRenderDepth);
     // Get Vox: the one of its body's build
     entity vox = part_build_model(world, item_get_max_depth_vox(world, part), b->build);
     if (!zox_valid(vox)) {
@@ -160,8 +159,8 @@ void build_body_parts(ecs *world, entity slot, body_build* b, byte dbg_log) {
     if (b->arm != 1 && zox_has(part, ArmPart) && !zox_has(part, Shoulder)) {
         part_size.y = int_max(1, (int) roundf(part_size.y * b->arm));
     }
-    if (part_max_depth > *b->max_depth) {
-        *b->max_depth = part_max_depth;
+    if (part_depth > *b->max_depth) {
+        *b->max_depth = part_depth;
     }
     // Get Parent Data
     entity parent_slot = zox_has(slot, SlotOnBack) ? b->slots->data[0] : zox_get_parent(world, slot);    // (the chest first)
@@ -169,14 +168,13 @@ void build_body_parts(ecs *world, entity slot, body_build* b, byte dbg_log) {
     int3 parent_size = parent_slot > 0 && zox_has(parent_slot, PartSize) ? byte3_to_int3(zox_getv(parent_slot, PartSize)) : int3_zero;
     // Calculate Placement Position
     // set part position to parent
-    int3 offset = zox_has(slot, PartOffset) ? zox_getv(slot, PartOffset) : int3_zero;
+    int3 offset = zox_has(slot, PartOffset) ? gear_offset_to_body(zox_getv(slot, PartOffset)) : int3_zero;
     const byte flipped = zox_has(slot, SlotFlipped);
     // moved by its own offset from there (a helm down over the head), its blueprint's voxels in the body's, turned
     //  over with it hung upside down (a sword's grip then at the slot's place)
     if (zox_has(part, ItemOffset)) {
         const int3 own = zox_getv(part, ItemOffset);
-        offset = int3_add(offset, (int3) { gear_blueprint_to_body(own.x),
-            gear_blueprint_to_body(flipped ? -own.y : own.y), gear_blueprint_to_body(own.z) });
+        offset = int3_add(offset, gear_offset_to_body((int3) { own.x, flipped ? -own.y : own.y, own.z }));
     }
     // gear on a part (not over it: clothes fit their grid) placed by its voxels, not its grid (a sword's grid starts at
     //  0, its blade in its middle: it hung 5 voxels to the side and 4 off the back); its grid's whole put at the corner's
@@ -276,7 +274,7 @@ static inline byte item_model_generating(ecs* world, entity item) {
     }
     const entity shared = item_shared_vox(world, item);
     return part_builds_generating(world, get_model_first(world, zox_get_link(world, item, ModelLink))) ||
-        (shared && zox_has(shared, Generating));
+        (shared && part_model_generating(world, shared));
 }
 
 // whether a part on the body, or under it, has a model still generating (its ChunkSize not set yet: a shirt
