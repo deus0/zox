@@ -11,6 +11,9 @@ Node graphs are how the game is made: what is generated (textures, vox models, b
 - every generated texture and vox model comes from a graph
 - choices are nodes: a dialogue offers its replies (accept or decline a quest) and follows the one chosen
 - making things is quick: a window's textures or a new model appear at once, not over seconds
+- a graph is made in code or in a file, both the same graph once made (decided 2026-12-29). Code where it makes many: variants, parts repeated by a
+  rule, a shape worked out from others. A file where it's one thing of its own, better tuned by hand and looked at again and again. Both stay,
+  each with samples to learn it from
 
 ## The editor
 

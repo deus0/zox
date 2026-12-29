@@ -87,6 +87,8 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
 8. [ ] [all] every folder a module or named as a module's parts are (`--list folders`, 223 files): tool/ and tol/ are dbg/, gen/ goes in fun/,
       fun/ has no folders by subject (queued). To decide after: platform folders (windows, android's, openxr), the wrappers of
       sdl, the maths and sounds ones
+      - a rule whose list is empty loses its saved counts (bsh/lint/style.txt), so a single one fails ci, a rule at a time: places and folders
+        first, then the others (ecs 61 files, waits 118, mainthread 29, reach 348, globals 371 on 2026-12-29)
 9. [ ] [flecs] systems off the main thread that neither spawn nor draw: 12 moved on 2026-12-29, 36 left with their reasons
       ([refactors.md](refactors.md))
       - the about 140 that spawn, measured before any moves: what each costs a frame in a played game (`--profile`, by system), and how much
@@ -94,9 +96,34 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
         a move costs a tag, a table change and the data read again on another core
       - the ones worth it work it out on the workers and tag what's to be made, an observer of the tag spawns it after. Many can
         spawn by an observer and need no system on the main thread at all: those are listed too, whatever they cost
+      - the 36 left in work again (2026-12-29). Fewer phases, 20 today and the goal 6 or fewer, worked out from
+        the data first ([phases.md](../plans/phases.md)), waits on its yes (a core change)
 10. [ ] [towns] shops: dyes, a merchant, the shop's house, then buying (in work, [next.md](next.md)), then smithy, farmhouse and guard tower
       - merchants wear a monocle, in a face slot of its own for glasses and monocles (in work)
+      - an npc picks what it wears itself, by what it sees an item is worth ([items.md](../design/items.md#worth)): merchants go for the
+        dearest hat they can afford. With the shop's prices, both need an item's worth
+      - [ ] [tools] view_structure, as view_character is for people: any house or structure by its name from every side and inside, at an hour,
+        in its town or alone, and a whole day and night over it as a video (in work, before the shop so it's built with it)
       - a well fed body is round, its belly swells out of the chest and hips: it reads as a cube stuck on now (in work)
+11. [ ] [towns] the houses there are now, gone over for polish once the shop is in: each type shot by view_structure in and out, by day and
+      night, what looks plain or wrong listed with its picture, then done a type at a time, what the shop does well (awning, wide
+      windows, lamps, a sign) reused where it fits
+12. [ ] [blocks] new blocks made as node graph files, many small ones for the local model (the loading and the tool in work):
+      - today a block's graph is a c function each (zoxel's src/blocks/ins, 57 of them) and only the nodegraph tool runs a graph from a
+        file. First: a game loads a block's graph from a file (its shape, its colours as theme picks, its surfaces), written as text
+        short enough to write by hand, a line a node. Graphs made in code stay as they are, for variants and what a rule makes, with samples of them in
+        the engine. Only blocks that are one of a kind and better tuned by hand move to files, written out by the tool
+      - its tool, `view_block <file or name>`: in seconds, no realm made, the block from its corners with its textures at the game's
+        size, alone, three in a row and on a floor, over a few seeds. And its faults in words: outside its cube, a colour or a node
+        never used, holes in what should be closed, floating bits, over its share of voxels or faces, the same twice
+      - and `view_block_graph <file or name>`: its graph as the editor draws it, every node, pin, value and link, for blocks made in code too
+      - items the same: their graphs gone through, `view_item` and `view_item_graph` by the same code, a file form that isn't for blocks alone
+      - then a block a task, its picture in the review. Wanted for the houses: counter, shelf, display stand and register, awning,
+        forge, bellows, grindstone, water trough, fence and gate, scarecrow, chair, stool, wardrobe, rug, curtains, banner, fireplace, stove,
+        candles, chandelier, clock, painting, herbs hung to dry
+13. [ ] [bones] arms and legs moved by their muscles, as [animations.md](../design/animations.md) has it (in work, 2026-12-29): ik asks for a turn and
+      never writes a bone's, a push, a wall or a heavy thing shows in the limb. An arm first, then legs with their feet planted, then
+      the pose phase is gone ([phases.md](../plans/phases.md#poses-as-forces-and-two-phases)), the hands after
 ## 0.4 Play test 2026-12-29
 1. [ ] [saves] leaving a game says "Your character could not be saved", the main menu is up, and the game's terrain loads back in behind it.
       Reported before and still there. Two parts: why the save fails (its log line first), and a leave that failed has to end in one state,
@@ -104,6 +131,8 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - read, not run yet: a character whose save fails is kept and tried again for 30 s (`character_journal_give_up_time`), and its realm
         with its terrain waits for it (`game_realm_journals_open`, games/sys/state.c), while the player and camera are at the menu
         already. So the terrain streams in round the menu's camera. Why the save fails is still to find
+      - in work (2026-12-29): a saving screen like the loading one, the game whole behind it until all is saved, and only then left. Cancel
+        goes back to the game, and a save that takes too long says so and why, with a way back or out. Why the save fails after, not urgent
 2. [ ] [stats] a health bar and its text are sometimes placed extremely wide. To look at first: a bar's level is the value over its max
       with nothing to stop it past 1 or a max of 0 (stats/ui/sys/statbar.c), and the front's width and place come from it
       (ui/widgets/sys/bar.c). Asked on a bare bar: a value over its max, a max not set yet, a max of 0

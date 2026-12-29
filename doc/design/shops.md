@@ -12,7 +12,8 @@ merchant's there to talk to.
 
 ## Wares
 - they lie about the shop on stands, tables and shelves, each to be walked up to, not listed in a window
-- the one you look at is highlighted, and its price fades in over it, gone again as you look away
+- the one you look at is highlighted, and a 3D ui fades in over it with its name and price, gone again as you look away. It hangs in the
+  world above the item and faces you, the same on a screen and in VR
 - click it to pick it up: it's in your hands, not yours yet
 - talk to the merchant with it to buy it: they say a word about it and its price, you pay or say no. Paid, it's yours. Said no to, it goes
   back to its place

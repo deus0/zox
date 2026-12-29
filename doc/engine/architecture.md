@@ -126,6 +126,10 @@ picked to fit between two others.
 Asked of each new system: if it ran in another phase, would it be wrong, or only a frame late? Late is fine. If it's wrong, look for the tag that
 is missing before looking for a phase. [How tags last a frame](states.md#timing), [the phases](systems.md).
 
+A phase or a wait is worked out from data and never added because it makes a test pass (2026-12-29). Write down which value crosses it, who
+writes it and who needs it this frame. The same entity needs no wait, and neither does what's fine a frame old. A test that fails is a
+question about that value, and the answer is mostly who should own it.
+
 ### A system's order, its worker and its merge are three things
 
 Flecs runs a system on every worker at once, each on its share of the entities it matches. So one system being after another

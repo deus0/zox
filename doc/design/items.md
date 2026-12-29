@@ -82,3 +82,14 @@
 - an item can say how wide it's held instead (a zoxball, a little under the size it's thrown at)
 - an item says where it's held: its own offset, a point in its shape (a sword's grip); without one, its middle
 - the same offset places it worn: a piece moved from its slot's place (a helm down over the head's sides)
+
+## Worth
+Decided 2026-12-29. Every item is worth some coins, by how rare it is and what it's made of. A shop's prices start from it.
+
+People see their own worth in things. It's what the item is worth, by how much money impresses them, and a little of their own taste, so
+no two choose quite alike. An npc picks what it wears by it: of what it can afford, what it sees most in, and nothing where nothing is
+worth it to them. Nobody is made to wear a thing by their job:
+
+- a merchant likes what's dear. In a city that's mostly a top hat, in a village a plain hat or none
+- a villager hardly cares what a thing is worth
+- later the same choice is made at a shop's shelf, over what's found, and over gifts

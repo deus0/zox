@@ -11,6 +11,19 @@ Every task taken from a doc/todo file, its file named (decided 2026-12-22); done
 | inputs, one action layer | [inputs.md](../plans/inputs.md) | steps 1 to 6.4 landed (2026-12-23), 7 and 10 agreed, their core change shown first |
 
 ## Workers
+One line each, its next step named. One that stops with work left has it handed on the same day, or moves to Paused.
+| work | item | next |
+|---|---|---|
+| shops: the merchants' bellies, `view_structure`, the shop building | [current.md](current.md) 0.3 item 10 | wares, worth and buying, then the smithy, farmhouse and guard tower, then the houses' polish |
+| neurals as small neurons and clusters, the brain editor | 0.3 item 1 | the editor's window, then a proposal for npcs' movement |
+| graph files for blocks and items, their viewers | 0.3 item 12 | new blocks, one a task, by the local model |
+| the last 36 systems off the main thread | 0.3 item 9 | fewer phases, once its [plan](../plans/phases.md) has a yes |
+| a saving screen before a game is left | 0.4 item 1 | why the save fails |
+| arms and legs moved by their muscles | 0.3 item 13 | the pose phase out, then fingers that curl |
+| clothes that fit the body | 0.3 item 0 | its plan first, built once the bellies are in |
+
+## Paused
+Begun, nobody on them now.
 - the frame's merges: places and matrices in one phase, billboards after the one wait
 - biomes ([refactors.md](refactors.md) Blocks): their node graphs from the seed too. How they work now: [biomes.md](../features/biomes.md)
 - sounds (doc/plans/sounds.md): the length made ahead from how long recent frames took (100ms at least, about 500 at most: less work in
