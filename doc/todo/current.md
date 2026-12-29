@@ -71,8 +71,8 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - a worker of its own once the rounder bellies of 10 are in, which change the bodies it fits. Shops go on beside it
 2. [ ] [neurals] brains moving npcs: the proposal is written ([neurals.md](../plans/neurals.md#two-small-brains-for-an-npc)), its experiments come after the ways home
       - its first two jobs (named 2026-12-29): steering round a town, i.e. getting home, and keeping a body upright. A small brain each
-      - before getting home: the heat map every npc shares is in ([navi.md](../modules/navi.md)), critters and lower monsters go by it. Critters that reach a
-        road stay on roads, so they drift off now and then. Next the search and villagers' ways home, drawn in the same view
+      - before getting home: the heat map every npc shares is in ([navi.md](../modules/navi.md)), critters and lower monsters go by it, critters straying off
+        the roads now and then. The search over it is in, next villagers' ways home by it, drawn in the same view
       - then the two brains' experiments (2026-12-29), and one that passes goes into the npcs. Keeping upright is the body's: the player's character gets
         it too, after an npc has it. It works with the animations: a shift of the hips added to the pose they want, nothing else of it touched
       - tools for npc ai grow beside it (2026-12-29): over an npc in the world what it does now, where to and why, what it senses, and its brain opened

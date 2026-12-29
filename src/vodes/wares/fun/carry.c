@@ -12,7 +12,7 @@ static byte ware_carried(ecs* world, entity ware) {
 // a player looks at wares only while it plays, anyone else always
 static byte ware_looker_plays(ecs* world, entity user) {
     const entity player = zox_get_link(world, user, PlayerLink);
-    return !zox_valid(player) || zox_getv(player, PlayerState) == zox_player_state_playing;
+    return !zox_valid(player) || !zox_has(player, PlayerState) || zox_getv(player, PlayerState) == zox_player_state_playing;
 }
 
 // what a caster can take of what its ray's on, 0 none: the ware its ray passes closest to the middle of, in its user's reach, nothing before it

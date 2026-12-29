@@ -14,7 +14,7 @@ Every task taken from a doc/todo file, its file named (decided 2026-12-22); done
 One line each, its next step named. One that stops with work left has it handed on the same day, or moves to Paused.
 | work | item | next |
 |---|---|---|
-| npcs' ways: the search (A*) over the heat map, villagers going home by it, critters drifting off the roads (the neurals worker) | 0.3 item 2 | the two brains' experiments, one view of what an npc is up to that grows with each |
+| npcs' ways: the search over the heat map is in and critters stray off the roads. On villagers now, home at dusk along the roads and in at their door (the neurals worker) | 0.3 item 2 | the two brains' experiments, one view of what an npc is up to that grows with each |
 | new blocks from graph files, one a task, and turret shots (bullet, smoke, laser), by the local model | 0.3 items 12 and 18 | the rarest metals' turrets shoot the laser |
 | the last systems off the main thread by the local model, fewer phases beside it (15 of 20 tried on a branch) | 0.3 item 9 | the other phases of step 1, landed once arms and legs are in |
 | playing together, the sharing plan ([net_sync.md](../plans/net_sync.md)): chat, the players' list and step 1 are in. On step 2 now, the tree code saves and sharing both use, then up into core as `src/_/trees` | 0.3 item 21 | step 3, a tree that comes, changes and goes, then near, small packets, npcs |

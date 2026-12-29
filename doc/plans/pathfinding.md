@@ -1,7 +1,6 @@
 # Pathfinding: a NaviOctree and A*
 
-The NaviOctree, its view and critters going by it are in (2026-12-29, [navi](../modules/navi.md)), the search and the rest are for review
-before code. Npcs walk where they want to go (home, a target, a town) round terrain, instead of straight at it.
+The NaviOctree, its view, critters going by it and the search are in (2026-12-29, [navi](../modules/navi.md)), npcs following a way is next. Npcs walk where they want to go (home, a target, a town) round terrain, instead of straight at it.
 
 ## Why
 
@@ -50,7 +49,7 @@ the way home goes along the roads.
 
 | Npc | Reads |
 |---|---|
-| Critters | the heat beside them: they wander to where it's as warm or warmer, never into a 0. No search, no brain, today's behaviours |
+| Critters | the heat beside them: they wander to where it's as warm or warmer, and stray off to open ground now and then, never into a 0. No search, no brain, today's behaviours |
 | Lower monsters | the same the other way: they keep to the mild and the cold, so a town isn't where they gather |
 | Villagers | the same, and a search when they have somewhere to be |
 | More complex npcs, later | the search's next point is a sense of their brain ([neurals](neurals.md#two-small-brains-for-an-npc)), and a memory of their own |
@@ -65,13 +64,16 @@ the way home goes along the roads.
 
 ## A*
 
-- **Nodes:** NaviOctree nodes (a node's centre, its size). Neighbours: nodes touching its sides, across chunks too.
+- **Nodes:** level squares of ground, as wide as the widest NaviOctree node over them: a node alone can hold air over ground of two heights.
+  Neighbours: those touching its sides, across chunks too.
 - **Cost:** distance, less over hot nodes and more over cold ones, and more for a step up.
 - **Heuristic:** straight line distance to the goal.
-- **Limits:** at most N nodes expanded a search (a setting, say 512). No path within that is a fail: it walks straight, as now.
-- **Out:** the waypoints, node centres on the ground, smoothed (skip a waypoint when the next is in straight walkable reach).
-- **Where it runs:** a path request component on the npc (`PathGoal`), a system answers them on workers, a few a frame
-  per worker (a time budget like `zox_sys_budget`). Waypoints go in `PathWaypoints` (an array component).
+- **Limits:** a search that has got to 4096 places is given up, there's no way and it walks straight, as now. 512, the first guess, is under what 90
+  blocks take (923 over open ground, 2644 over hills).
+- **Out:** the waypoints, where one place is left for the next, smoothed (one is skipped when going straight costs no more, so a corner of a road
+  isn't cut over the grass).
+- **Where it runs:** a path request component on the npc (`PathGoal`), a system answers them on workers, 32 places
+  a search and 1 ms a worker each frame. Waypoints go in `PathWaypoints` (an array component).
 
 ## Following
 
@@ -88,11 +90,12 @@ the way home goes along the roads.
 
 1. (done) NaviOctrees for chunks, and the gizmo that shows them. `tst navi_octree`: a flat chunk is a few big nodes, a wall is 0, a road is hotter than the
    grass by it. Critters wander by the heat from here on.
-2. A* on one chunk, then across chunks. `tst path_search` (pure, made up octrees):
+2. (done) A* on one chunk, then across chunks. `tst path_search` (pure, made up octrees):
    - round a wall
    - up a step
    - no path out of a sealed room
-   - a long path stays under the node limit
+   - along a road that's longer
+   - a few places over open ground, some of them a frame, and none past the limit
 3. Npcs follow paths. `tst npc_path`: an npc walks round a wall to a goal it couldn't reach straight.
 4. Behaviours use goals: wander, home, attack, follow.
 5. Remembering where they were. `tst npc_return`: despawned away from home, it comes back there and walks home.

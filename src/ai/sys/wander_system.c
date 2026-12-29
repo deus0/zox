@@ -1,12 +1,21 @@
-// what an npc likes to wander over: a critter goes where it's as warm as here or warmer, a lower monster keeps to the mild and the
-//  cold, neither where nobody can stand. Others anywhere
+#define stray_seconds 20.0      // how long a critter strays, and how long till it may again
+#define stray_chance 3          // one in this many of them
+
+// if one strays at a time, off to colder ground: from who it is and when alone, nothing kept
+static inline byte npc_strays(uint seed, double time) {
+    return position_seed(seed, (int3) { (uint) (time / stray_seconds + seed % 64 / 64.0), 1, 0 }) % stray_chance == 0;
+}
+
+// what an npc likes to wander over: a critter goes where it's as warm as here or warmer, now and then to any open ground (npc_strays),
+//  a lower monster keeps to the mild and the cold, neither where nobody can stand. Others anywhere
 //  - homeward: heading home, wherever it can walk
 static byte wander_taste(ecs* world, entity e, byte here, byte homeward, NaviTaste* taste) {
     if (!zox_has(e, Critter) && !zox_has(e, Monster)) {
         return 0;
     }
     const byte critter = zox_has(e, Critter), stood = here == navi_unknown ? navi_none : here;
-    *taste = (NaviTaste) { navi_none + 1, critter || homeward ? navi_unknown : byte_max(navi_mild, stood), critter && !homeward ? stood : 0 };
+    const byte warmth = npc_strays((uint) e, zox_current_time) ? byte_min(stood, navi_mild) : stood;
+    *taste = (NaviTaste) { navi_none + 1, critter || homeward ? navi_unknown : byte_max(navi_mild, stood), critter && !homeward ? warmth : 0 };
     return 1;
 }
 
@@ -17,8 +26,7 @@ static float3 wander_spot(ecs* world, entity e, float3 position, float3 way, flo
         return float3_scale(way, length);
     }
     const float scale = zox_getv(terrain, BlockScale);
-    const float3 feet = { position.x, position.y - zox_getv(e, Bounds3D).y + scale * 0.25f, position.z };
-    const int3 at = real_position_to_block_position(feet, scale);
+    const int3 at = navi_feet(position, zox_getv(e, Bounds3D), scale);
     NaviTaste taste;
     if (!wander_taste(world, e, navi_heat_at(world, terrain, at), homeward, &taste)) {
         return float3_scale(way, length);

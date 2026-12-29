@@ -50,7 +50,8 @@ As players do: an npc's ai says what it wants, the move every character has walk
 - talked to, it follows who talks to it till the dialogue ends (`npc_talk_event`, tst npc_talk_follow)
 - a step in its way it hops up by the rule of the player's auto jump: `step_ahead` ([items/fun/step.c](../../src/items/fun/step.c))
 - wandering bends its way as it looks around (`npc_look_around`), smooth at any frame rate. What a `Critter` or a `Monster` wanders over
-  goes by the [heat](navi.md): a critter heads for ground as warm as where it is or warmer, a monster keeps to the mild and the cold, neither
+  goes by the [heat](navi.md): a critter heads for ground as warm as where it is or warmer and now and then strays
+  to any open ground for 20 seconds (`npc_strays`, by who it is), so they aren't all on the roads, a monster keeps to the mild and the cold, neither
   crosses what nobody can stand on. It goes straight on while there's room, else the longest way to either side, and past its leash home by
   any it can walk
 
