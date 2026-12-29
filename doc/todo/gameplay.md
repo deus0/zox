@@ -18,6 +18,9 @@ Items, quests, saves: features to do, by module. The near queue is in [next.md](
 - Picking up a body item dirties the body: an observer of PickupTaken (pickups, 2026-12-23), its item in PickupItemLink
 - Placing: the position locked from the click, the camera turning slower while locked (queued: placement-lock)
 
+- Sneaking and stealing, skills: crouched and out of sight a ware can be taken from a shop, what's stolen is marked and being seen has
+  a price ([shops.md](../design/shops.md)). Needs npcs that see and hear (senses)
+
 ## Quests and Dialogue
 - A quest to craft a bed: the npc tells you how (the bed recipe, Items)
 - Direction at the start: a player feels lost. An npc that sees a new player comes up, talks to them and gives the

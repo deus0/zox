@@ -14,7 +14,9 @@ merchant's there to talk to.
 - they lie about the shop on stands, tables and shelves, each to be walked up to, not listed in a window
 - the one you look at is highlighted, and a 3D ui fades in over it with its name and price, gone again as you look away. It hangs in the
   world above the item and faces you, the same on a screen and in VR
-- click it to pick it up: it's in your hands, not yours yet
+- click it to pick it up: it's in your hands, not yours yet. What you held before is put away
+- the actionbar says so: it dims, and a slot of its own shows beside it with the ware and its price on a tag. Pick a slot of the bar and you
+  have your own thing in hand again, i.e. to fight, and the ware goes back to its place. Paid, the tag goes and it moves into your things
 - talk to the merchant with it to buy it: they say a word about it and its price, you pay or say no. Paid, it's yours. Said no to, it goes
   back to its place
 - what's sold leaves its place empty till the merchant has more
@@ -22,6 +24,9 @@ merchant's there to talk to.
 ## Leaving without paying
 - go for the door with a ware you haven't paid for and the merchant stops you and says so: pay, or give it back
 - it's over once you've left the shop: next time they greet you as they always do, the wares in their places
+- it's yours once you've paid, never by leaving with it
+- the merchant watches you while you have a ware: they turn and look after you round the shop
+- to come, sneaking and stealing: unseen by the merchant you can get out with it. It's marked as stolen then, and being seen has a price
 
 ## The merchant
 - dressed the finest in town after its nobles: a fancy suit, a waistcoat and a tailed coat over good trousers, in well dyed cloth

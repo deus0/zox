@@ -75,6 +75,7 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
         edited as it runs (add, link, cut, a weight, a reward, a frame at a time). The same as text in the terminal is in
         (in work)
 2. [ ] [neurals] brains moving npcs: a proposal first (doc/plans/neurals.md), its design agreed before any of it is built
+      - its first two jobs (named 2026-12-29): steering round a town, i.e. getting home, and keeping a body upright. A small brain each
 4. [ ] [saves] src/saves/settings has folders and no module of its own: made one or folded into saves
 5. [ ] [tests] zoxel's speed runs and picture tools, 10 and 13 of them, moved out of the game: the runs to the modules they measure, run with
       zoxel, the tools to dbg/ folders behind a launch argument. Then the rules its removed tests asked and no engine test does, each
@@ -110,6 +111,7 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - its merchant is behind the counter at night too, who should sleep over the shop ([shops.md](../design/shops.md))
       - an npc picks what it wears itself, by what it sees an item is worth ([items.md](../design/items.md#worth)): merchants go for the
         dearest hat they can afford. With the shop's prices, both need an item's worth
+      - taking a ware puts away what you held, the actionbar shows it with its price, the merchant watches you till you pay or put it back
 11. [ ] [towns] the houses there are now, gone over for polish once the shop is in: each type shot by view_structure in and out, by day and
       night, what looks plain or wrong listed with its picture, then done a type at a time, what the shop does well (awning, wide
       windows, lamps, a sign) reused where it fits
