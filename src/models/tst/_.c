@@ -31,6 +31,7 @@
 #include "blocks_first.c"
 #include "icons.c"
 #include "slices.c"
+#include "outline_steps.c"
 
 void zox_tsts_models() {
     zox_tsts_wfc();
@@ -89,6 +90,9 @@ void zox_tsts_models() {
     zox_tst_add("block_motif", zox_tst_block_motif_ready, zox_tst_block_motif_check, 30);
     zox_tst_add("furniture_surfaces", zox_tst_furniture_surfaces_ready, zox_tst_furniture_surfaces_check, 30);
     zox_tst_add("vox_see_through", zox_tst_vox_see_through_ready, zox_tst_vox_see_through_check, 30);
+    zox_tst_add("outline_steps", zox_tst_assume_ready, zox_tst_outline_steps_check, 10);
+    zox_tst_set_manual("outline_steps");
+    zox_tst_set_setup("outline_steps", NULL, 1);
     zox_tst_add("vox_size", zox_tst_vox_size_ready, zox_tst_vox_size_check, 30);
     zox_tst_set_manual("vox_size");
     zox_tst_set_setup("vox_size", NULL, 1);

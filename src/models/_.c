@@ -31,7 +31,7 @@
  *
 */
 byte zox_dbg_model_nodes = 0;
-byte zox_block_outlines = 1;
+byte zox_block_outlines = 2;
 
 #include "dat/_.c"
 #include "set/_.c"

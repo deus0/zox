@@ -38,7 +38,7 @@ static byte zox_tst_texture_border_ready(ecs* world) {
         return 1;
     }
     zox_tst_tb_frames = 0;
-    set_block_texture_outline(world, zox_tst_tb_stage == 2);
+    set_block_texture_outline(world, zox_tst_tb_stage == 2 ? 2 : 0);
     return 0;
 }
 

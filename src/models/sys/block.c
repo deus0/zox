@@ -133,18 +133,6 @@ static void block_node_box(ecs* world, const StackRun* s, entity vox) {
     zox_octree_lock_end(write_lock);
 }
 
-// VoxUniqueColors shades of Color ("secondary": SecondaryColor), each times 1 +- VoxColorRange, then their dark;
-//  its range is all but its last shade (the old builders')
-// a shade of a colour by factor (0.5 to 1.5): its OKLCH lightness scaled, its hue toward blue as it darkens and toward
-//  yellow as it lightens (painters' ramps, doc/plans/colors.md), not every channel scaled (a muddy ramp)
-static inline color_rgb block_shade(const color_rgb fill, float factor) {
-    float3 lch = color_rgb_to_oklch(fill);
-    lch.x *= factor;
-    lch.z = factor < 1 ? hue_toward(lch.z, 265, (1 - factor) * 40) : hue_toward(lch.z, 95, (factor - 1) * 30);
-    lch.y *= factor < 1 ? 1 - (1 - factor) * 0.3f : 1;   // shadows a little greyer
-    return oklch_to_color_rgb(lch);
-}
-
 // a node's "glow": its count shades, the last added (to length), glow it, more as the vox is rarer (an ore's veins);
 //  the colours before none
 static void block_shades_glow(ecs* world, byte glow, entity vox, byte length, byte count) {
@@ -160,6 +148,8 @@ static void block_shades_glow(ecs* world, byte glow, entity vox, byte length, by
     }
 }
 
+// VoxUniqueColors shades of Color ("secondary": SecondaryColor), each times 1 +- VoxColorRange, then their dark;
+//  its range is all but its last shade (the old builders')
 static void block_node_shades(ecs* world, ModelRun* run, const StackRun* s, entity vox) {
     const byte count = zox_has(vox, VoxUniqueColors) ? zox_getv(vox, VoxUniqueColors) : default_unique_colors;
     const float range = zox_has(vox, VoxColorRange) ? zox_getv(vox, VoxColorRange) : default_color_range;
@@ -714,8 +704,10 @@ static void block_node_voxels(ecs* world, ModelRun* run, const StackRun* s, enti
     } else if (zox_has(node, ModelBarkNode)) {
         block_node_bark(voxels, depth, block_bark_colors(colors, color_to_color_rgb(zox_getv(vox, Color))), &random);
     } else if (zox_block_outlines) {
-        add_to_ColorRGBs(colors, color_rgb_black);
-        vox_outlines(voxels, depth, colors->length);
+        if (zox_block_outlines == 2) {
+            add_to_ColorRGBs(colors, color_rgb_black);
+        }
+        vox_outlines(voxels, depth, colors, zox_block_outlines);
     }
     zox_octree_lock_end(write_lock);
     run->seed = random;

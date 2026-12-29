@@ -1,7 +1,7 @@
 // its settings, spawned under the settings entity (Settings Initialize)
 void models_settings(ecs* world, entity e) {
     zox_add(setting_tags(world, spawn_setting_byte_slider(world, e, "Block Res", block_depth, block_depth_limits), zox_id(SettingTabWorld), zox_id(SettingBlockRes)), SettingOnRelease);
-    setting_tags(world, spawn_setting_byte(world, e, "Outlines", zox_block_outlines), zox_id(SettingTabVideo), zox_id(SettingOutlines));
+    setting_tags(world, spawn_setting_byte_slider(world, e, "Outlines", zox_block_outlines, (byte2) { 0, 2 }), zox_id(SettingTabVideo), zox_id(SettingOutlines));
 #ifdef zox_dev
     zox_add(setting_tags(world, spawn_setting_byte_slider(world, e, "Terrain Res", terrain_depth, terrain_depth_limits), zox_id(SettingTabWorld), zox_id(SettingTerrainRes)), SettingOnRelease);
 #endif
@@ -23,10 +23,11 @@ void block_depth_set(ecs* world, byte depth) {
     block_models_refresh(world);
 }
 
-// Outlines: every block's, its model's dark edges and its plain texture's border; a game sets its default (import_zoxgame)
-void block_outlines_set(ecs* world, byte on) {
-    zox_block_outlines = on;
-    set_block_texture_outline(world, on);
+// Outlines: every block's, its model's dark edges and its plain texture's border; a step: 0 off, 1 half dark,
+//  2 full (black); a game sets its default (import_zoxgame)
+void block_outlines_set(ecs* world, byte step) {
+    zox_block_outlines = step;
+    set_block_texture_outline(world, step);
 }
 
 // a setting changed (its Dirty; Block Res and Terrain Res as their slider is let go)

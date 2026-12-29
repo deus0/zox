@@ -166,7 +166,6 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
         array, a frame copied over and uploaded again each time (`texture_animate_system`)
       - [ ] [textures] cracks the same if it fits (their frames are drawn as a block is hit), then `TextureFrames` is gone
       - [ ] [animations] one system steps a flow, for textures and models alike
-16. [ ] [models] the Outlines setting is a scale (2026-12-29): 0 none, 1 half dark, 2 full, for block models and plain textures alike
 17. [ ] [npcs] a floating jelly, a slime's kin (asked 2026-12-29), its design in [animations.md](../design/animations.md#a-floating-jelly). Its body is in
       and one is in the main menu
       - [ ] where they live: caves, water's edge, forests at night. The game's realm has its kind, spawning nowhere
@@ -208,13 +207,7 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       saves first and says so on a saving screen (Cancel, and once it fails why, with Back and Leave without saving), so the error text
       the screen shows is the one to read. One cause is found and fixed (a portal open as a build without logs saves, [done.md](done.md)): whether it was this one
       is known once a leave fails again, the screen and the log now name what stopped it
-2. [ ] [stats] a health bar and its text are sometimes placed extremely wide. To look at first: a bar's level is the value over its max
-      with nothing to stop it past 1 or a max of 0 (stats/ui/sys/statbar.c), and the front's width and place come from it
-      (ui/widgets/sys/bar.c). Asked on a bare bar: a value over its max, a max not set yet, a max of 0
 4. [ ] [bones] hands stay flat open as a character walks ([characters.md](characters.md), Hands)
-5. [ ] [graphics] `--headless` crashes at once on Windows in a build that can draw (Wine, the OpenGL nightly of 2026-12-28): the viewport's
-      clear calls glClearBufferfv (graphics/opengl/fun/viewport.c), never loaded with no screen. Linux's does nothing there, so it only
-      shows on Windows. No camera should be cleared or drawn with no screen, on any system
 ## 0.5 Quest play test 2026-12-21
 1. [ ] [xr] the stat pane on the left wrist: its transforms broken on the Quest (fine in the simulator), smaller
       - 12-21 fixed in the simulator (31ee863b3): full stats hide their bars, the pane drew 4x larger (its metres

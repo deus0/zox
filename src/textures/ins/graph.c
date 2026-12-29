@@ -360,9 +360,11 @@ void spawn_texture_graphs(ecs* world) {
     texture_graph_graybox = spawn_texture_graph_vary(world, "texture_graybox", 1, 0);
 }
 
-// blocks' plain textures' outline, width pixels wide (0 none): the ones made drawn again, then the tilemaps they're on
-void set_block_texture_outline(ecs* world, byte width) {
-    zox_setv(find_node_variable(world, texture_graph_noise, "outline_width"), ByteValue, width);
+// blocks' plain textures' outline by the Outlines setting, 0 none, 1 half dark, 2 black: the ones made drawn again, then the tilemaps they're on
+void set_block_texture_outline(ecs* world, byte step) {
+    zox_setv(find_node_variable(world, texture_graph_noise, "outline_width"), ByteValue, step ? 1 : 0);
+    const color outline = step == 1 ? (color) { 0, 0, 0, 128 } : color_black;
+    zox_setv(find_node_variable(world, texture_graph_noise, "outline"), ColorValue, outline);
     entity_array_d* textures = zox_linked_collect(world, NodeGraphLink, texture_graph_noise);
     for (size_t i = 0; i < textures->size; i++) {
         texture_generate(world, textures->data[i]);
