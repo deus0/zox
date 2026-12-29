@@ -157,6 +157,18 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - it drifts to who it wants, grabs or stings with its tentacles. A slime's whip of particles stays the slime's
       - its model from a graph, see through, its colours the realm's, a few kinds by seed. Where they live: caves, water's edge, forests at night
       - wings after it, for what truly flies
+18. [ ] [turrets] shots worth seeing (asked 2026-12-29): today a plain cube of 10 cm by the shoot skill, too small to see across a square
+      - a bullet with a model of its own, made by a graph: one leaves the barrel at a time, pointing the way it flies. The skill says its model,
+        so a character's shots can have one too
+      - a flash at the barrel as it fires and smoke that drifts up from it after, by particles, their colours the realm's
+      - then a laser for the rare metals' turrets (agreed 2026-12-29), the first skill made by its how-to (19): design/turrets.md
+19. [ ] [docs] a how-to for each kind of new content (asked 2026-12-29), so one is made by following a page and not by reading the code
+      - in howto/, a page a kind and a table of them at the top: what it's for, a file or code, its steps in order with the files they touch,
+        a whole small one to copy, the tool that shows it and its check, when it's done
+      - blocks have one ([patterns/blocks.md](../patterns/blocks.md)): it moves there. Then skills, items, turrets, npcs and monsters, houses,
+        clothes, plants, quests, sounds
+      - what a page can't say simply is a step to make simpler in the engine: a file in place of code, a tool in place of a look by eye
+      - each is tried by a small task made from the page alone. What went wrong in it is put right in the page before the next
 ## 0.4 Play test 2026-12-29
 1. [ ] [saves] leaving a game says "Your character could not be saved": why the save fails (its log line first). A leave now
       saves first and says so on a saving screen (Cancel, and once it fails why, with Back and Leave without saving), so the error text
