@@ -28,6 +28,7 @@ typedef struct {
     entity body;        // what it's on: 0 the world's
     float3 at;          // where on it, its space from its middle (the world's: there)
     float3 out;         // the way out there
+    float3 fingers;     // the way its fingers point along it, the same space
     float3 palm;        // where its palm is now, its body's space
     float3 going;       // metres a second as it was let go
     float blend;        // of the arm, its animation's the rest

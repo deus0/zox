@@ -1,10 +1,12 @@
-// a body's bones made bodies on their joints (Jointed, sys/bodies.c), its skeleton weighed again (Mass 0: by the
+// a body's bones made bodies on their joints (Jointed, muscles/sys/bodies.c), its skeleton weighed again (Mass 0: by the
 //  bodies system, once its voxels are combined), its feet planted (ik/sys/feet.c)
 //  - bone_bodies_make: for one being spawned, its links not to be read yet (its spawner hands them over)
 void bone_bodies_make(ecs* world, entity owner, entity skeleton, const BoneLinks* bones) {
     zox_add(skeleton, SimulationNear);
     zox_add(skeleton, PlantFeet);
     zox_setv(skeleton, Mass, 0);
+    zox_setv(skeleton, MuscleTone, 1);
+    zox_set(skeleton, BoneGround, { { .reach = 0 } });
     // (a body just built has its bones' tags next frame: its limbs are found then, sys/handling.c)
     if (!zox_has(skeleton, Handling)) {
         zox_set(skeleton, Handling, { { 0 } });
@@ -20,8 +22,10 @@ void bone_bodies_make(ecs* world, entity owner, entity skeleton, const BoneLinks
             zox_add(bone, Jointed);
             zox_setv(bone, Mass, 0);
             zox_setv(bone, Omega3D, float3_zero);
-            zox_setv(bone, Alpha3D, float3_zero);
-            zox_setv(bone, JointPose, quaternion_identity);   // a new bone has no turn to read yet
+            zox_setv(bone, JointPose, ((float4) { 0, 0, 0, 0 }));   // as it is, till it's asked for another
+            zox_set(bone, JointDrive, { { .pose = { 0, 0, 0, 0 } } });
+            zox_set(bone, JointLoad, { { 0 } });
+            zox_set(bone, BoneBound, { { .holds = 0 } });
         }
     }
 }
@@ -44,6 +48,9 @@ void bone_bodies_remove(ecs* world, entity skeleton) {
     zox_remove(skeleton, PlantFeet);
     zox_setv(skeleton, FeetDrop, 0);
     zox_remove(skeleton, Mass);
+    zox_remove(skeleton, MuscleTone);
+    zox_remove(skeleton, LimbsRest);
+    zox_remove(skeleton, BoneGround);
     const BoneLinks* bones = zox_get(skeleton, BoneLinks);
     for (int i = 0; i < bones->length; i++) {
         const entity bone = bones->value[i];
@@ -55,13 +62,15 @@ void bone_bodies_remove(ecs* world, entity skeleton) {
             zox_remove(bone, Jointed);
             zox_remove(bone, Mass);
             zox_remove(bone, Omega3D);
-            zox_remove(bone, Alpha3D);
             zox_remove(bone, JointPose);
+            zox_remove(bone, JointDrive);
+            zox_remove(bone, JointLoad);
+            zox_remove(bone, BoneBound);
         }
     }
 }
 
-// a character's body limp (dead, playing dead: sys/bodies.c) or its muscles back
+// a character's body limp (dead, playing dead: muscles/sys/bodies.c) or its muscles back
 void body_limp(ecs* world, entity character, byte limp) {
     const entity skeleton = get_skeleton(world, character);
     if (!zox_valid(skeleton)) {

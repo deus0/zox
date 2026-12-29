@@ -333,8 +333,8 @@ void arm_control_system(iter* it) {
             if (zox_valid(hips)) {
                 const float3 pivot = zox_getv(hips, LocalPosition3D);
                 local = float3_add(local, float3_sub(pivot, float4_rotate_float3(lean, pivot)));
-                zox_setm(root, LocalRotation3D, lean);
-                zox_setm(hips, LocalRotation3D, quaternion_inverse(lean));
+                bone_pose_set(world, root, lean);
+                bone_pose_set(world, hips, quaternion_inverse(lean));
             }
             local.y -= drop;
             zox_setm(root, LocalPosition3D, local);

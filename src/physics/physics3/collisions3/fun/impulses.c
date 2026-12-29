@@ -79,15 +79,15 @@ static int physics3_touching(collider_grid3* grid, const obb* body,
 }
 
 // The contacts' response (doc/design/physics.md Rotations): bodies slide along what they hit, spin and tip from it and
-//  settle onto their faces; bounce_lost_force (.x), landing what its landing keeps
+//  settle onto their faces; landing and wall what each keeps of its speed
 void physics3_respond(collider_grid3* grid, const physics3_push* result,
-        const obb* body, const float4 rotation, const float3 up, const float grip, const float landing, float3* velocity,
-        float3* omega) {
+        const obb* body, const float4 rotation, const float3 up, const float grip, const float landing, const float wall,
+        float3* velocity, float3* omega) {
     float3 points[8];
     for (int i = 0; i < result->count; i++) {
         const float3 n = result->normals[i];
         const int count = physics3_touching(grid, body, rotation, n, result->dynamic & (1 << i), points);
-        const float bounce = fabsf(float3_dot(n, up)) > 0.7f ? landing : bounce_lost_force.x;
+        const float bounce = fabsf(float3_dot(n, up)) > 0.7f ? landing : wall;
         physics3_impulses(rotation, body->half, points, count, n, bounce, grip, velocity, omega);
     }
 }

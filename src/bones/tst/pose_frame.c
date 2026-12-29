@@ -2,7 +2,7 @@
 //  - many arm skeletons (arm_skeleton.c) made near bodies, the first half with no shoulder: the shoulders shared out to the workers
 //    otherwise than their skeletons are
 //  - each frame every hand's target is moved after physics (zoxp_follow), its arm bent to it (arm_ik_system) and its bones turned on
-//    their joints toward that (bone_bodies_system). The pose the joints had (JointPose) is that target's, worked out
+//    their joints toward that (bone_bodies_system). What the joints were turned to (JointDrive) is that target's, worked out
 //    again at the frame's end, not the one before's
 //  - run: bash bsh/tst.sh pose_frame (zox_cores=<n>: that many workers)
 #define zox_tst_pose_bodies 96
@@ -75,14 +75,14 @@ static byte zox_tst_pose_frame_ready(ecs* world) {
             bones[i][0] = arm.bones[0];
             bones[i][1] = arm.bones[arm.length - 2];
             for (byte j = 0; j < 2; j++) {
-                pose[i][j] = zox_getv(bones[i][j], JointPose);
+                pose[i][j] = zox_get(bones[i][j], JointDrive)->value.pose;
             }
         }
         // its pose by its target, the same whatever its arm's at (weight 1)
         zox_run(world, zox_id(arm_ik_system));
         for (int i = 0; i < zox_tst_pose_bodies; i++) {
             for (byte j = 0; j < 2 && bones[i][0]; j++) {
-                const float4 wants = zox_getv(bones[i][j], LocalRotation3D);
+                const float4 wants = zox_getv(bones[i][j], JointPose);
                 const float off = 1 - fabsf(float4_dot(pose[i][j], wants));
                 zox_tst_pose_worst = float_max(zox_tst_pose_worst, off);
                 zox_tst_pose_late += off > 0.0001f;

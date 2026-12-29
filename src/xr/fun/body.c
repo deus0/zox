@@ -625,8 +625,8 @@ void xr_head_bone_system(iter* it) {
         zox_add(head, HeadHeld);
     }
     const entity chest = zox_get_parent(world, head);
-    const float4 chest_inverse = quaternion_inverse(zox_getv(chest, LocalRotation3D));
-    zox_setm(head, LocalRotation3D, quaternion_rotate(chest_inverse, xr_body_head_local(world, character, xr_head_now_rotation)));
+    const float4 chest_inverse = quaternion_inverse(bone_pose(world, chest));
+    bone_pose_set(world, head, quaternion_rotate(chest_inverse, xr_body_head_local(world, character, xr_head_now_rotation)));
     if (!zox_has(head, RestPosition3D)) {
         zox_setv(head, RestPosition3D, zox_getv(head, LocalPosition3D));
         return;

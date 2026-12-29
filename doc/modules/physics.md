@@ -199,7 +199,7 @@ contact ([colliders.md](colliders.md) Cells) and physics3 answers (`src/physics/
    extent is redone from where the body started, one axis at a time, up first, so a fall lands before it slides.
 2. **Push-out**: out of the deepest contact along its way out, up to 4 times, then out of moving solids (doors).
 3. **Last line of defence**: if the centre is still in a solid block, walk it back the way it came (or up).
-4. **Bounce**: velocity into a face is flipped and scaled by `bounce_lost_force` (x and z keep 32%, y 0). A body with a
+4. **Bounce**: velocity into a face is flipped and scaled by `bounce_lost_force` (x and z keep 32%, y 0); one that stands by itself (`Balanced`) keeps none off a wall, it stops there (tst walks_into_wall). A body with a
    `Bounce` (a coin's 0.35) keeps that much of a landing faster than 0.6 m/s, so it hops and then settles.
 5. **Grounded**: `ground_state_grounded` on a top face, then `ground_state_leaving` for a frame, then `ground_state_air`.
 
@@ -243,10 +243,10 @@ XR view on its head) is held where it was and eases up after it (`collision_step
 skeleton). Each planted foot (`PlantFeet`) gets the ground under it over the body's feet (`FootLift` on its thigh,
 `collision_feet`), and `feet.c` stands it there: a foot stays on the step below as the body rises (tst body_stairs).
 
-**Limp** (dead, playing dead): `Limp` on the skeleton turns its muscles off (bones/sys/bodies.c `bone_limp_step`):
-a limb's bones sag to hang under their joints, within their limits, and an end under the ground (the body box's
-bottom) is turned up out of it, its parent asked to help (`Alpha3D` as a lift request). Spins are set each frame, not
-carried, so a body settles and never swings. A death (`Dead` added, bones/eve/bodies.c) makes it limp and tips it
+**Limp** (dead, playing dead): `Limp` on the skeleton turns its muscles off (`limp_spin`, bones/muscles): its limbs swing by
+their weight and drag to a stop, stopped by the terrain as below, and a joint held up that turned less than its weight adds
+in a frame lies still. All of it still, it's left alone (`LimbsRest`, muscles/sys/rest.c) till its body moves, a chunk it's
+in or beside is edited or it's limp no more (tst limbs_rest). Up again its muscles come back over `muscle_wakes` seconds (`MuscleTone`), from how it lay. A death (`Dead` added, bones/eve/bodies.c) makes it limp and tips it
 back to fall by its physics, no animation; it lies `death_body_time` (2 minutes) before it's removed (tst body_death).
 In XR the view leaves a downed body as its ghost: the room's walk carries it, up to `xr_ghost_leash` (2m, scaled)
 away, never turned; up again it's back in the body (xr/fun/body.c `xr_ghost_off`). Meanwhile the
@@ -255,17 +255,31 @@ zoxp_spawn), its neck on the view's.
 
 **Bodies by distance** (doc/design/physics.md Bodies): a body in a chunk nearer than `simulation_distance` (chunks,
 the World tab's Sim Distance, 2) is `SimulationNear` (bones/sys/simulation.c: as it moves chunks, as its chunk's
-distance changes, as the setting does); observers make its bones bodies (`Jointed`, `Omega3D`, `Alpha3D`, `Mass`) and
+distance changes, as the setting does); observers make its bones bodies (`Jointed`, `Omega3D`, `Mass`) and
 back. A bone body is in joint space: its `LocalRotation3D` its turn on its parent, its spin its joint's in its own
 frame, so the hierarchy keeps it on its pivot and a joint never comes apart; the spin systems leave it.
-`bone_bodies_system` (`zoxp_bodies`, after every pose writer, before the hierarchy) reads the pose the animation wrote
-as its target. Its `Mass` is its part's voxels as water (the body's `BoneNode`), the skeleton's their sum; its inertia
-is its box's (`physics3_box_inertia`), not stored. **Pose matching** (`bone_body_step`): a part's spin turns it toward
-its pose (what the animation wrote, `bone_pose_rate` of the gap a second), its change capped by its muscles
-(`bone_muscle`, radians a second squared); it's integrated there (`physics3_turn`), within its joint's limits. A reach
-(ik, a held head) or a tracked body (XR's, a first person player's: its camera rides its head) is joined to its pose.
-Turning to its pose it slows down at once, never past it (tst bone_pose). Contacts turning parts (shoulders first in a door
-frame) come next.
+Its `Mass` is its part's voxels as water (the body's `BoneNode`), the skeleton's their sum; what each joint carries is
+its `JointLoad` (`body_loads`).
+
+**Muscles** (bones/muscles, `bone_bodies_system` in `zoxp_bodies`, by skeleton):
+
+- What animates a bone asks for a turn, `bone_pose_set` or `bone_pose_ease`, never writes `LocalRotation3D`: near it's kept
+  in `JointPose`, far, with no muscles, it's the bone's turn itself. Easing goes on from what was asked, not from where the
+  bone got to.
+- A muscle is as strong as its limb is heavy (`muscle_strength` times its weight held out, over its inertia), so nothing is
+  tuned for a body. It turns fast and slows in time to stop on its pose, the same at any frame rate; a pose
+  that goes on it stays on, neither behind nor ahead (tst bone_pose). What a
+  hand carries (`HandLoad`) slows it and holds it lower.
+- The pose is the whole body's: an arm makes up for a chest that's still on its way.
+- **Contact**: the terrain's collision leaves the solid cells round a body on its skeleton (`BoneGround`). An arm, a leg, or any
+  limb of a limp body, that ends in one is turned back out by its joints, the lighter ones first; a quick limb is moved in
+  steps under half a cell. Straight on to a wall it folds at its elbow. Its fingers go by their hand's box
+  (tst limb_touches). The trunk and head of a living body push the whole body.
+- **Held**: what a hand has hold of binds it there (`BoneBound`), its shoulder giving the last of it.
+  A planted foot is held the same way: with the hip where its body has it and the ankle on its place, the knee's bend and the
+  way the leg leans follow (`touch_stand`), so it doesn't slide. A foot in the air is its muscles' alone, a riser stops it.
+- Tracked bodies (XR's) and a first person player's are still turned to their pose at once
+  (`bone_joined`).
 
 **Joints** come from generation (parts/sys/bones.c `part_joints`, by the part's slot): a hinge (`JointHinge`: elbows,
 knees, ankles, fingers) turns about `JointAxis` (x, the walk's bends) within `JointLimits`, a little off it up to

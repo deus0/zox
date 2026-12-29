@@ -1,16 +1,14 @@
 // An arm as the skeleton built it: a shoulder, its ArmBone children down to the HandBone
 //  (shoulder -> bicep -> forearm -> hand from parts/sys/character.c, any length works)
-#define ik_arm_max 8
-
 typedef struct {
-    entity bones[ik_arm_max];   // the shoulder first, the hand last
+    entity bones[zox_bones_max]; // the shoulder first, the hand last
     byte length;
 } ik_arm;
 
 static inline byte ik_arm_find(ecs* world, entity shoulder, ik_arm* arm) {
     arm->length = 0;
     entity e = shoulder;
-    while (zox_valid(e) && arm->length < ik_arm_max) {
+    while (zox_valid(e) && arm->length < zox_bones_max) {
         arm->bones[arm->length++] = e;
         if (e != shoulder && zox_has(e, HandBone)) {
             return arm->length >= 3;    // a shoulder, an elbow and a hand at least
@@ -31,6 +29,22 @@ static inline float3 ik_arm_rest(ecs* world, const ik_arm* arm, byte from, byte 
         offset = float3_add(offset, zox_getv(arm->bones[i], LocalPosition3D));
     }
     return offset;
+}
+
+// an arm's lengths as it hangs, from its bones as the hierarchy left them (all one frame's): its upper arm's from its
+//  shoulder (its collarbone and ball bend apart, a raised arm's elbow is nearer it), its forearm's
+static inline float ik_arm_length(ecs* world, const ik_arm* arm, float* upper) {
+    const entity elbow = arm->bones[arm->length - 2];
+    const float3 place = zox_getv(elbow, Position3D);
+    const entity ball = arm_ball(world, arm->bones[0]);
+    *upper = float3_distance(zox_getv(arm->bones[0], Position3D), place);
+    if (zox_valid(ball)) {
+        const float scale = zox_has(ball, Scale1) ? zox_getv(ball, Scale1) : 1;
+        const float3 rest = float3_normalize(ik_arm_rest(world, arm, 1, arm->length - 2));
+        *upper = float3_length(float3_add(float3_scale(zox_getv(ball, LocalPosition3D), scale),
+            float3_scale(rest, float3_distance(zox_getv(ball, Position3D), place))));
+    }
+    return *upper + float3_distance(place, zox_getv(arm->bones[arm->length - 1], Position3D));
 }
 
 // Where the hierarchy put a skeleton's bones (last frame) carried to where its owner is now (moved since by physics):
@@ -73,11 +87,11 @@ static inline float4 skeleton_now_rotation(const skeleton_now* s, float4 rotatio
     return quaternion_rotate(quaternion_rotate(s->now_rotation, s->last_inverse), rotation);
 }
 
-// a bone's world turn now; one on the skeleton itself (the chest) from its local turn this frame: a lean or twist set
-//  since the hierarchy placed it (a punch's twist is fast, a frame behind the hand missed its target)
+// a bone's world turn now; one on the skeleton itself (the chest) from its wanted turn this frame (bone_pose): a lean or twist
+//  asked since the hierarchy placed it (a punch's twist is fast, a frame behind the hand missed its target)
 static inline float4 skeleton_now_bone_rotation(ecs* world, const skeleton_now* s, entity skeleton, entity bone) {
     if (zox_get_parent(world, bone) == skeleton && zox_has(bone, LocalRotation3D)) {
-        return quaternion_rotate(s->now_rotation, zox_getv(bone, LocalRotation3D));
+        return quaternion_rotate(s->now_rotation, bone_pose(world, bone));
     }
     return skeleton_now_rotation(s, zox_getv(bone, Rotation3D));
 }
@@ -115,4 +129,29 @@ void ik_arm_stretch(ecs* world, const ik_arm* arm, float k) {
         zox_setv(arm->bones[i], Scale3, ((float3) { scale, scale * k, scale }));
     }
     zox_setv(arm->bones[arm->length - 1], LocalScale3, ((float3) { 1, 1 / k, 1 }));
+}
+
+// what an arm's bent from: the bone that turns its upper arm (its place, its parent's turn), its bones' lengths and rest
+//  lines, the way its elbow points; where its elbow and hand go
+typedef struct {
+    float3 shoulder;
+    float4 parent;
+    float upper, lower;
+    float3 upper_rest, lower_rest;
+    float3 pole;
+    float3 elbow_point, hand_point;
+} ik_arm_bend;
+
+// the upper arm's turn on its parent that brings the hand to a target: its rest line onto the shoulder to elbow, and its
+//  rest front (+z, the way the forearm folds) to the hand's side of the upper arm: the elbow points to the pole; the shortest
+//  turn alone spun the arm about itself, half a turn reaching up (the elbow straight, the arm round the head)
+static inline float4 ik_arm_upper(ik_arm_bend* bend, float3 target) {
+    ik_two_bone(bend->shoulder, bend->upper, bend->lower, target, bend->pole, &bend->elbow_point, &bend->hand_point);
+    const float4 inverse = quaternion_inverse(bend->parent);
+    const float3 upper = float4_rotate_float3(inverse, float3_sub(bend->elbow_point, bend->shoulder));
+    float3 fold = ik_perpendicular(float4_rotate_float3(inverse, float3_sub(bend->hand_point, bend->elbow_point)), float3_normalize(upper));
+    if (float3_length(fold) < 0.001f * bend->lower) {
+        fold = float3_scale(float4_rotate_float3(inverse, bend->pole), -1);    // straight: away from the pole
+    }
+    return ik_turn_to(bend->upper_rest, float3_forward, upper, fold);
 }

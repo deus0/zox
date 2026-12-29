@@ -2,7 +2,7 @@
 
 // a step it can hop up, for an npc and a player's auto jump: a solid block just past its side the way it goes, at its feet,
 //  with room over it for its height and over its head (along its up, any gravity)
-//  - blocks it walks through (plants, vines, bones) are no step. Voxel terrains only
+//  - blocks it walks through (plants, vines, bones) are no step, nor stairs, its feet climb them. Voxel terrains only
 static inline byte step_ahead(ecs* world, entity e, float3 way) {
     const entity terrain = zox_get_link(world, e, TerrainLink);
     if (!zox_valid(terrain) || !zox_has(terrain, BlockScale)) {
@@ -21,7 +21,9 @@ static inline byte step_ahead(ecs* world, entity e, float3 way) {
     const int3 block = real_position_to_block_position(feet, scale);
     const entity realm = zox_get_link(world, terrain, RealmLink);
     const int3 head = real_position_to_block_position(float3_add(position, float3_scale(up, half_height)), scale);
-    if (!block_is_solid_at(world, terrain, realm, block) || block_is_solid_at(world, terrain, realm, int3_add(head, up_block))) {
+    const entity ahead = realm_voxel_block(world, realm, terrain_voxel_at(world, terrain, block));
+    const byte climbed = zox_valid(ahead) && zox_has(ahead, BlockCollider) && zox_getv(ahead, BlockCollider) == zox_block_stairs;
+    if (climbed || !block_is_solid_at(world, terrain, realm, block) || block_is_solid_at(world, terrain, realm, int3_add(head, up_block))) {
         return 0;
     }
     const int height = (int) ceilf(half_height * 2 / scale);

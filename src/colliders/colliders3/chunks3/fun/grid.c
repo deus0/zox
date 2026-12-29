@@ -12,6 +12,14 @@ typedef struct {
     byte depth;             // 1 << depth cells a side, each over several of the grid's when it's coarser
 } collider_tree3;
 
+// the solid cells round a point, copied to be asked later, its trees free again: a bit each, none where size is 0
+#define collider_solids3_most 8
+typedef struct {
+    int3 from, size;            // in cells
+    float scale;                // a cell's size
+    byte solid[collider_solids3_most * collider_solids3_most];  // by x and y, a bit a z
+} collider_solids3;
+
 typedef struct {
     const collider_tree3* trees;    // along x, then y, then z
     int3 from, size;                // the block of them it holds, counted in trees
@@ -20,6 +28,7 @@ typedef struct {
     byte depth;                     // 1 << depth cells a side of a tree
     byte stride, type_offset, active_stride;    // its trees' nodes (collections)
     byte missed;                    // it was asked for a cell it doesn't hold
+    const collider_solids3* solids; // these cells in place of trees
     const obb* hole;                // open where a cell's middle is in it (a body's ColliderHole), NULL for none
 } collider_grid3;
 
@@ -65,6 +74,12 @@ static inline const collider_tree3* collider_grid3_tree(collider_grid3* grid, in
     return tree->root ? tree : NULL;
 }
 
+static inline byte collider_solids3_flags(const collider_solids3* solids, int3 cell) {
+    const uint x = cell.x - solids->from.x, y = cell.y - solids->from.y, z = cell.z - solids->from.z;
+    return x < (uint) solids->size.x && y < (uint) solids->size.y && z < (uint) solids->size.z &&
+        solids->solid[x * collider_solids3_most + y] >> z & 1 ? collider_cell_solid : 0;
+}
+
 // a cell's value, 0 where there's no tree
 static inline byte collider_grid3_value(collider_grid3* grid, int3 cell) {
     byte3 local;
@@ -74,6 +89,9 @@ static inline byte collider_grid3_value(collider_grid3* grid, int3 cell) {
 
 // what a cell is to a body (collider_cell_*), 0 for air
 static inline byte collider_grid3_flags(collider_grid3* grid, int3 cell) {
+    if (grid->solids) {
+        return collider_solids3_flags(grid->solids, cell);
+    }
     byte3 local;
     const collider_tree3* tree = collider_grid3_tree(grid, cell, &local);
     const byte flags = tree ? grid->cells[get_octree_value(tree->root, tree->depth, local, grid->stride, grid->type_offset)] : 0;
@@ -90,4 +108,17 @@ static inline byte collider_grid3_solid(collider_grid3* grid, int3 cell) {
 
 static inline byte collider_grid3_solid_at(collider_grid3* grid, float3 position) {
     return collider_grid3_solid(grid, collider_grid3_cell(grid, position));
+}
+
+// a grid's solid cells as far as `reach` round a point
+static inline void collider_solids3_take(collider_solids3* solids, collider_grid3* grid, float3 at, float reach) {
+    reach = fminf(reach, (collider_solids3_most - 1) * 0.5f * grid->scale);
+    const int3 to = collider_grid3_cell(grid, float3_add(at, float3_single(reach)));
+    *solids = (collider_solids3) { .from = collider_grid3_cell(grid, float3_sub(at, float3_single(reach))), .scale = grid->scale };
+    solids->size = (int3) { to.x - solids->from.x + 1, to.y - solids->from.y + 1, to.z - solids->from.z + 1 };
+    for (int x = 0; x < solids->size.x; x++) for (int y = 0; y < solids->size.y; y++) for (int z = 0; z < solids->size.z; z++) {
+        if (collider_grid3_solid(grid, (int3) { solids->from.x + x, solids->from.y + y, solids->from.z + z })) {
+            solids->solid[x * collider_solids3_most + y] |= 1 << z;
+        }
+    }
 }

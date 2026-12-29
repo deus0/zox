@@ -131,9 +131,9 @@ void spine_lean_system(iter* it) {
         }
         const float3 rest = zox_getv(bones.chest, RestPosition3D);
         const float4 leaned = spine_lean_now(world, e, lean->value);
-        zox_setm(bones.chest, LocalRotation3D, leaned);
+        bone_pose_set(world, bones.chest, leaned);
         zox_setm(bones.chest, LocalPosition3D, spine_chest_position(rest, zox_getv(bones.hips, LocalPosition3D), leaned, shift->value));
-        zox_setm(bones.hips, LocalRotation3D, quaternion_inverse(leaned));
+        bone_pose_set(world, bones.hips, quaternion_inverse(leaned));
     }
     zox_sys_on_end();
 } zoxd_system(spine_lean_system);
@@ -166,11 +166,10 @@ void spine_twist_system(iter* it) {
             continue;
         }
         const float4 turn = spine_twist_turn(world, e, twist->value);
-        zox_setm(bones.chest, LocalRotation3D, turn);
-        zox_setm(bones.hips, LocalRotation3D, quaternion_inverse(turn));
-        LocalRotation3D* head = zox_getm(bones.head, LocalRotation3D);
-        head->value = quaternion_normalize2(quaternion_rotate(
-            quaternion_from_euler((float3) { 0, head_twist->value - twist->value, 0 }), head->value));
+        bone_pose_set(world, bones.chest, turn);
+        bone_pose_set(world, bones.hips, quaternion_inverse(turn));
+        bone_pose_set(world, bones.head, quaternion_normalize2(quaternion_rotate(
+            quaternion_from_euler((float3) { 0, head_twist->value - twist->value, 0 }), bone_pose(world, bones.head))));
         head_twist->value = twist->value;
     }
     zox_sys_on_end();

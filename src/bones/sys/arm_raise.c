@@ -21,7 +21,6 @@ void shoulder_raise_system(iter* it) {
             }
             continue;
         }
-        LocalRotation3D* rotation = zox_getm(shoulder, LocalRotation3D);
         SwingState* swing = zox_getm(shoulder, SwingState);
         if (!state->value) {
             // NOTE: Hands back to the swing system, which slerps it back down
@@ -43,14 +42,13 @@ void shoulder_raise_system(iter* it) {
         if (zox_valid(camera)) {
             head_bone = camera;
         }
-        float4 head_rotation = zox_getv(head_bone, LocalRotation3D);
+        float4 head_rotation = bone_pose(world, head_bone);
         float3 euler = quaternion_to_euler(head_rotation);
         float3 target = (float3) {
             -euler.x - 115 * degrees_to_radians,
             0, 0 };
         euler = target;
-        rotation->value = quaternion_normalize2(
-            quaternion_slerp(rotation->value, euler_to_quaternion(euler), follow_t));
+        arm_pose_ease(world, shoulder, euler_to_quaternion(euler), follow_t);
         // NOTE: Disable Swing
         swing->value = 0;
         // zox_log("Compare Euler: Real: [%f] Target: [%f]", euler.x * radians_to_degrees, test_euler.x * radians_to_degrees);

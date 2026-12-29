@@ -86,9 +86,7 @@ static inline void walk_bend(ecs* world, entity bone, float degrees, float t) {
     if (!zox_valid(bone)) {
         return;
     }
-    LocalRotation3D* rotation = zox_getm(bone, LocalRotation3D);
-    const float4 target = euler_to_quaternion((float3) { degrees * degrees_to_radians, 0, 0 });
-    rotation->value = quaternion_normalize2(quaternion_slerp(rotation->value, target, t));
+    bone_pose_ease(world, bone, euler_to_quaternion((float3) { degrees * degrees_to_radians, 0, 0 }), t);
 }
 
 // which of its body's legs swing together, 1 or -1: a right against a left, and against the one ahead or behind it on
@@ -144,7 +142,7 @@ static inline void walk_limb(ecs* world, entity e, const walk_motion* m, byte li
         //  10 frames a second a whole step) and the stance foot rose and sank 8cm
         float thigh, knee, spread;
         walk_leg_angles(zox_getv(e, SwingAngle), sign, m, 1, &thigh, &knee, &spread);
-        zox_setm(e, LocalRotation3D, euler_to_quaternion((float3) { thigh * degrees_to_radians, 0,
+        bone_pose_set(world, e, euler_to_quaternion((float3) { thigh * degrees_to_radians, 0,
             spread * out * degrees_to_radians }));
         // the knee: its shin, and its foot level again from the crouch
         walk_bend(world, child, knee, 1);
@@ -165,8 +163,7 @@ static inline void walk_limb(ecs* world, entity e, const walk_motion* m, byte li
     x = float_lerp(x, m->tip_ahead > 0 ? -walk_brace_ahead * m->tip_ahead : -walk_brace_back * m->tip_ahead, m->brace);
     z = float_lerp(z, (walk_brace_out - walk_brace_counter * m->tip_side * out) * out, m->brace);
     const float4 target = euler_to_quaternion((float3) { x * degrees_to_radians, 0, z * degrees_to_radians });
-    LocalRotation3D* rotation = zox_getm(e, LocalRotation3D);
-    rotation->value = quaternion_normalize2(quaternion_slerp(rotation->value, target, follow_t));
+    arm_pose_ease(world, e, target, follow_t);
     // the elbow: the upper arm's child, the forearm (bending is less x)
     const entity elbow = zox_valid(child) ? bone_child_bone(world, child) : 0;
     const float more = fmaxf(0, -swing);   // the arm ahead

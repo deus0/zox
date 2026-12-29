@@ -185,6 +185,18 @@ theme's coldest colour to its warmest and nothing where nobody can stand, and li
 - In a game it's the gizmos window's "Npc Gizmos", or `--npc-view`
 - The town and its clip are view_structure's (`--live`, `--panel over`, `--npcs`, `--beside`), so its options go on to it
 - Npcs spawn as far as the "Npc Range" setting, and only their chunks have a heat
+## view_motion: what a body does on real ground
+
+```bash
+bash bsh/tool.sh view_motion death --game zoxel               # a gif, an mp4, a strip of moments, its numbers
+bash bsh/tool.sh view_motion death --game zoxel --mp4 --slow 4 --panel side
+```
+
+A realm's character (`--kind`, a villager unless said) lands on a floor with collisions and gravity, stands a moment, and it's done to it
+as the game does it, filmed from the front, left, back and above in one run. `out/view_motion/<motion>_<kind>.txt` has how far a planted
+foot slid, how far a hand was off what it reached for, its lowest bone under the floor and how long till it's still. `--fps 60` steps the
+game that often, a frame each however slow the computer. Its realm needs characters, so the cube won't do: `--game`.
+The game films it by `--view-motion` ([view_motion.c](../../src/npcs/dbg/view_motion.c)).
 
 ## play: the game played from a shell
 

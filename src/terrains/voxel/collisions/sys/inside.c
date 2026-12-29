@@ -17,6 +17,9 @@ void inside_block_system(iter* it) {
             zox_loge("Terrain invalid in character [%s]", zox_get_name(e));
             continue;
         }
+        if (!zox_has(terrain, ChunkLinks)) {    // a smooth one has no blocks
+            continue;
+        }
         const ChunkLinks* chunks = zox_get(terrain, ChunkLinks);
         float terrain_scale = zox_getv(terrain, BlockScale);
         byte terrain_depth = zox_getv(terrain, NodeDepth);

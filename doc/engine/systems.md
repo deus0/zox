@@ -21,7 +21,7 @@ the one before:
 | `zoxp_physics` | after a barrier: movement (`zoxp_load`), see [physics.md](../modules/physics.md) |
 | `zoxp_follow` | what follows moved bodies: trails, ik targets, orbit cameras, after a barrier |
 | `zoxp_locals` | after a barrier: local transforms placed, ui layouts, ik solves |
-| `zoxp_bodies` | bones as bodies on their joints, after every pose, by the worker that posed them (bones/sys/bodies.c) |
+| `zoxp_bodies` | bones as bodies on their joints, after every pose, by the worker that posed them (bones/muscles/sys/bodies.c) |
 | `zoxp_hierarchy` | main thread: local to world transforms, parents first (see [Trees by depth](#trees-by-depth)) |
 | `zoxp_views` | main thread, the same run: what goes by the cameras once they're placed: portals' views, rays at canvases |
 | `zoxp_matrices` | everything placed: world transforms to matrices, what reads places (sounds, rays) |

@@ -83,25 +83,20 @@ static obb collision_part_box(ecs* world, entity bone, float3 skeleton_at, float
     return obb_new(float3_add(centre, float3_sub(at, skeleton_at)), rotation, float3_scale(zox_getv(bone, BoneSize), scale));
 }
 
-// a limb a driver holds (IKHeld on its shoulder: XR hands on their controllers) goes where it's held, its own way; one on
-//  what it holds or braces against touches it (LimbHold, bones/handling)
-static byte collision_part_held(ecs* world, entity bone, entity skeleton) {
-    for (int i = 0; i < 8 && zox_valid(bone) && bone != skeleton; i++, bone = zox_get_parent(world, bone)) {
+// an arm a driver holds (IKHeld on its shoulder: XR hands on their controllers) goes where it's held
+static byte collision_part_tracked(ecs* world, entity bone, entity skeleton) {
+    for (; zox_valid(bone) && bone != skeleton; bone = zox_get_parent(world, bone)) {
         if (zox_has(bone, IKHeld)) {
             return 1;
-        }
-        if (zox_has(bone, LimbHold)) {
-            const byte state = zox_get(bone, LimbHold)->value.state;
-            return state == limb_on || state == limb_bracing;
         }
     }
     return 0;
 }
 
 // A body with a skeleton collides as its parts too (doc/design/physics.md Colliders): what sticks out of its box (a
-//  head ahead of it, an arm) pushes it out sideways, its feet stand on the body's box; held limbs and worn gear (WornBone:
-//  a hat's brim, a guard) don't
-//      (collision_part_held)
+//  head ahead of it, an arm) pushes it out sideways, its feet stand on the body's box; worn gear (WornBone: a
+//  hat's brim, a guard) doesn't. A near body's arm gives way itself, a limp one's every limb (bone_gives, bones/muscles),
+//  a tracked one (IKHeld: XR hands) goes where it's held
 //  - the head's box reaches forward over the eyes and their near plane (collision_part_eyes): a view never sees in
 //  - a part whose middle is under the top of a step over its feet goes into stairs: a leg reaching the next one pushed the
 //    body back before its box got there to be lifted onto it (tst body_stairs)
@@ -118,6 +113,7 @@ static float3 collision_parts(ecs* world, collider_grid3* grid, entity e,
     const float scale = zox_has(e, Scale1) ? zox_getv(e, Scale1) : 1;
     const float3 skeleton_at = zox_getv(skeleton, Position3D);
     const entity head = zox_get_link(world, skeleton, HeadBoneLink);
+    const byte limp = zox_has(skeleton, Limp);
     byte cells[256];
     for (int i = 0; i < 256; i++) {
         cells[i] = grid->cells[i] & collider_cell_step ? 0 : grid->cells[i];
@@ -126,7 +122,10 @@ static float3 collision_parts(ecs* world, collider_grid3* grid, entity e,
     stepless.cells = cells;
     for (int i = 0; i < bones->length; i++) {
         const entity bone = bones->value[i];
-        if (!zox_valid(bone) || !zox_has(bone, BoneSize) || zox_has(bone, WornBone) || collision_part_held(world, bone, skeleton)) {
+        if (!zox_valid(bone) || !zox_has(bone, BoneSize) || zox_has(bone, WornBone) || collision_part_tracked(world, bone, skeleton)) {
+            continue;
+        }
+        if (zox_has(skeleton, BoneGround) && bone_gives(world, bone, limp)) {
             continue;
         }
         obb part = collision_part_box(world, bone, skeleton_at, float3_add(at, push), scale);
@@ -159,6 +158,22 @@ static float3 collision_parts(ecs* world, collider_grid3* grid, entity e,
     }
     grid->missed |= stepless.missed;
     return push;
+}
+
+// the solid cells round a near body, for its limbs to touch as they move after it (bones/muscles); one whose limp limbs lie
+//  still needs none, and wakes as it goes anywhere
+static void collision_limbs(ecs* world, collider_grid3* grid, entity e, float3 at, byte goes) {
+    const entity skeleton = get_skeleton(world, e);
+    if (zox_valid(skeleton) && zox_has(skeleton, BoneGround)) {
+        if (zox_has(skeleton, LimbsRest)) {
+            if (!goes) {
+                return;
+            }
+            zox_remove(skeleton, LimbsRest);
+        }
+        bone_ground* ground = &zox_getm(skeleton, BoneGround)->value;
+        collider_solids3_take(&ground->cells, grid, at, ground->reach);
+    }
 }
 
 // the chunks a body may hold at once, their trees and locks on its worker's stack (128KB): a real body holds 1 to 8
@@ -290,6 +305,7 @@ void terrain_collision_system(iter* it) {
                 float3_axis_value(body.reach, body.up_axis), body.up, part_normals, &part_count);
             physics3_box_push(&grid, &body, parts_push, part_normals, part_count);
             physics3_box_settle(&grid, &body);
+            collision_limbs(world, &grid, e, body.position, limbs_go(body.velocity, body.omega));
             // its grip: the block just under its feet's middle
             if (body.hit_ground && GroundFriction_) {
                 grip = collision_point_friction(world, blocks, &grid, float3_sub(body.position,

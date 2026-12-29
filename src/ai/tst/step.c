@@ -1,14 +1,16 @@
 // tst: npc_step, an npc hops up only a solid block at its feet with room above it (step_ahead, items/fun/step.c)
 //  - bare: a terrain of one chunk, a stone and a plant (walked through) its realm's; the npc a block before each
-//  - it hopped at every plant, vine and bone in its way
+//  - stairs its feet climb; it hopped at every plant, vine and bone in its way
 //  - run: bash bsh/tst.sh npc_step
 static void zox_tst_step_check(ecs* world) {
-    const entity realm = zox_new(), terrain = zox_new(), chunk = zox_new(), stone = zox_new(), plant = zox_new();
+    const entity realm = zox_new(), terrain = zox_new(), chunk = zox_new(), stone = zox_new(), plant = zox_new(), stairs = zox_new();
     zox_setv(stone, BlockCollider, zox_block_solid);
     zox_setv(plant, BlockCollider, zox_block_air);
+    zox_setv(stairs, BlockCollider, zox_block_stairs);
     BlockLinks blocks = { 0 };
     add_to_BlockLinks(&blocks, stone);
     add_to_BlockLinks(&blocks, plant);
+    add_to_BlockLinks(&blocks, stairs);
     zox_set_ptr(realm, BlockLinks, blocks);
     const byte depth = 2;
     zox_setv(terrain, BlockScale, 1);
@@ -26,7 +28,7 @@ static void zox_tst_step_check(ecs* world) {
     zox_setv(e, Velocity3D, float3_zero);
     const struct { const char* name; byte step, above, hops; } cases[] = {
         { "nothing", 0, 0, 0 }, { "a stone", 1, 0, 1 }, { "a plant", 2, 0, 0 }, { "two stones", 1, 1, 0 },
-        { "a stone with a plant on it", 1, 2, 1 },
+        { "a stone with a plant on it", 1, 2, 1 },  { "stairs", 3, 0, 0 },
     };
     for (byte i = 0; i < sizeof(cases) / sizeof(*cases); i++) {
         VoxelNode* voxels = zox_getm(chunk, VoxelNode);

@@ -280,6 +280,7 @@ void zox_tst_maths_quaternions_check(ecs* world) {
 #include "perf_shapes.c"
 #include "float3_axes.c"
 #include "turn_about.c"
+#include "from_to.c"
 #include "closest_in_hull.c"
 #include "obb_touching.c"
 
@@ -307,6 +308,7 @@ void zox_tsts_maths() {
     zox_tsts_perf_shapes();
     zox_tsts_float3_axes();
     zox_tsts_turn_about();
+    zox_tsts_from_to();
     zox_tsts_closest_in_hull();
     zox_tsts_obb_touching();
 }

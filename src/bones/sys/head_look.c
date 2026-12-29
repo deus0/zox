@@ -28,11 +28,10 @@ void head_look_system(iter* it) {
     const float blend = float_min(1, zox_delta_time * head_look_speed);
     zox_sys_begin();
     zox_sys_in(Position3D);
-    zox_sys_out(LocalRotation3D);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(Position3D, position);
-        zox_sys_o(LocalRotation3D, rotation);
+        const float4 rotation = bone_pose(world, e);
         // ahead: the body's twist (a punch's) turned back off it, so the look holds (ik/sys/spine.c)
         const entity skeleton = zox_get_link(world, e, SkeletonLink);
         if (zox_valid(skeleton) && !zox_has(skeleton, LookLean)) {
@@ -47,10 +46,10 @@ void head_look_system(iter* it) {
         const float4 ahead = quaternion_rotate(untwist, quaternion_inverse(lean));
         // its own turn, off its lean's last (the twist's change is already on it, spine_twist_system): that's eased, the
         //  lean's change at once (eased with it, the view tipped each time a run stopped at a step: tst walk_view)
-        float4 own = rotation->value;
+        float4 own = rotation;
         if (zox_valid(skeleton)) {
             SpineLeanHead* leaned = zox_getm(skeleton, SpineLeanHead);
-            own = quaternion_rotate(leaned->value, quaternion_rotate(quaternion_inverse(untwist), rotation->value));
+            own = quaternion_rotate(leaned->value, quaternion_rotate(quaternion_inverse(untwist), rotation));
             leaned->value = lean;
         }
         const float2 around = zox_valid(skeleton) ? zox_getv(skeleton, LookAround) : float2_zero;
@@ -77,11 +76,11 @@ void head_look_system(iter* it) {
             if (float4_rotate_float3(local, float3_forward).z > head_look_reach) {
                 look = quaternion_slerp(ahead, local, share);
             }
-        } else if (!has_point && float4_equals(rotation->value, idle)) {
+        } else if (!has_point && float4_equals(rotation, idle)) {
             continue;
         }
-        rotation->value = quaternion_normalize2(quaternion_rotate(ahead,
-            quaternion_slerp(own, quaternion_rotate(quaternion_inverse(ahead), look), blend)));
+        bone_pose_set(world, e, quaternion_normalize2(quaternion_rotate(ahead,
+            quaternion_slerp(own, quaternion_rotate(quaternion_inverse(ahead), look), blend))));
     }
     zox_sys_on_end();
 } zoxd_system(head_look_system);

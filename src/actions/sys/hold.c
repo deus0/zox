@@ -5,6 +5,14 @@ static inline float4 held_item_rotation() {
 }
 
 #define held_grip_curl 0.75f
+#define held_item_density 250.0f        // kg a cubic metre of its box: an item doesn't fill it
+
+// what a hand carries by the box of what's in it, none with an empty one: its arm's muscles hold it (bones/muscles)
+static void hold_load(ecs* world, entity hand, float3 box) {
+    if (zox_valid(hand)) {
+        zox_setv(hand, HandLoad, fabsf(box.x * box.y * box.z) * held_item_density);
+    }
+}
 
 // a hand's fingers closed round what has a grip (its kind's ItemOffset), open again without
 static void hold_fingers(ecs* world, entity hand, entity kind) {
@@ -122,6 +130,7 @@ void active_action_hold_system(iter* it) {
         if (zox_has(skeleton, LeanStick)) {
             zox_remove(skeleton, LeanStick);
         }
+        hold_load(world, hand, float3_zero);
         if (!spawn_held) {
             continue;
         }
@@ -174,6 +183,7 @@ void active_action_hold_system(iter* it) {
                 hold_lean(world, skeleton, meta, size);
             }
             zox_add(mesh, HeldAction);
+            hold_load(world, hand, item_mesh_size(world, meta, size));
             zox_setv(mesh, LocalPosition3D, position);
             zox_setv(mesh, LocalRotation3D, rotation);
             // zox_setv(mesh, LocalScale1, scale);

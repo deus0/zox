@@ -42,6 +42,13 @@ static inline float4 quaternion_twist(float4 q, float3 axis) {
     return (float4) { twist.x / length, twist.y / length, twist.z / length, twist.w / length };
 }
 
+// in radians, half a turn either way
+static inline float quaternion_twist_angle(float4 q, float3 axis) {
+    const float4 twist = quaternion_twist(q, axis);
+    const float angle = 2 * atan2f(twist.x * axis.x + twist.y * axis.y + twist.z * axis.z, twist.w);
+    return angle > (float) M_PI ? angle - 2 * (float) M_PI : angle < -(float) M_PI ? angle + 2 * (float) M_PI : angle;
+}
+
 // v without its part along axis (unit)
 static inline float3 ik_perpendicular(float3 v, float3 axis) {
     return float3_sub(v, float3_scale(axis, float3_dot(v, axis)));

@@ -7,8 +7,11 @@
 //  - terrain_hole: a body in a hole a block wide, a part sticking out of its box, walks to its side and jumps out (hole.c)
 //  - terrain_friction: a body slides further on slippery blocks (BlockFriction) than normal ones (friction.c)
 //  - grass_burst: a burst on a vox with a palette takes its colours, not the fallback (grass_burst.c)
+//  - limb_touches: a near body's arm is stopped by a wall and the floor, a limp one lies on it (limbs.c)
+//  - limbs_rest: a limp one lying still is left alone till something moves it (limbs.c)
+//  - walks_into_wall: what stands by itself is stopped by a wall, not thrown back off it (walks_into.c)
 //  - terrain_recording: a fixed script of bodies, each step written down, to compare bit for bit (recording.c)
-//  - performance: perf_voxel_queries, perf_voxel_bodies, perf_voxel_doors (perf_queries.c, perf_bodies.c)
+//  - performance: perf_voxel_queries, perf_voxel_bodies, perf_voxel_doors (perf_queries.c, perf_bodies.c), perf_limbs (limbs.c)
 //  - run: bash bsh/tst.sh terrain_collisions (or _10fps, _30fps, _up, _x, _z), terrain_low_lod,
 //      terrain_ledges (or _10fps, _30fps, _x), terrain_stairs (or _10fps, _30fps, _x), terrain_hole, terrain_friction,
 //      grass_burst
@@ -22,6 +25,8 @@
 #include "friction.c"
 #include "grass_burst.c"
 #include "recording.c"
+#include "limbs.c"
+#include "walks_into.c"
 #include "perf_queries.c"
 #include "perf_bodies.c"
 
@@ -35,6 +40,18 @@ void zox_tsts_terrain_collisions() {
     zox_tst_set_setup("terrain_collisions_x", zox_tst_tc_frame_x_setup, 0);
     zox_tst_add("terrain_collisions_z", zox_tst_terrain_collisions_ready, zox_tst_terrain_collisions_check, 40);
     zox_tst_set_setup("terrain_collisions_z", zox_tst_tc_frame_z_setup, 0);
+    zox_tst_add("limb_touches", zox_tst_limbs_ready, zox_tst_limb_touches_check, 10);
+    zox_tst_add("limbs_rest", zox_tst_limbs_ready, zox_tst_limbs_rest_check, 10);
+    zox_tst_set_setup("limbs_rest", NULL, 1);
+    zox_tst_set_manual("limbs_rest");
+    zox_tst_add("walks_into_wall", zox_tst_limbs_ready, zox_tst_walks_into_check, 10);
+    zox_tst_set_setup("walks_into_wall", NULL, 1);
+    zox_tst_set_manual("walks_into_wall");
+    zox_tst_add("perf_limbs", zox_tst_limbs_ready, zox_tst_perf_limbs_check, 20);
+    zox_tst_set_setup("perf_limbs", NULL, 1);
+    zox_tst_set_perf("perf_limbs");
+    zox_tst_set_setup("limb_touches", NULL, 1);
+    zox_tst_set_manual("limb_touches");
     zox_tst_add_physics("terrain_ledges", zox_tst_terrain_ledges_ready, zox_tst_terrain_ledges_check, 40);
     zox_tst_add_physics("terrain_tipping", zox_tst_terrain_tipping_ready, zox_tst_terrain_tipping_check, 40);
     zox_tst_add("terrain_ledges_x", zox_tst_terrain_ledges_ready, zox_tst_terrain_ledges_check, 40);

@@ -105,18 +105,18 @@ static byte handling_able(ecs* world, const handling_body* b) {
 }
 
 static void handling_limb_let(ecs* world, const handling_body* b, limb_hold* l) {
-    if (l->state == limb_on && zox_valid(l->body)) {
-        // its hand goes on after it as it went
-        l->going = float3_sub(zox_getv(l->body, Velocity3D), zox_getv(b->owner, Velocity3D));
-    } else if (l->state == limb_bracing) {
-        // what it leaned on, the world's now: its hand goes down in front of it (hands_down)
-        if (zox_valid(l->body)) {
-            const float4 rotation = zox_getv(l->body, Rotation3D);
-            l->at = float3_add(zox_getv(l->body, Position3D), float4_rotate_float3(rotation, l->at));
-            l->out = float4_rotate_float3(rotation, l->out);
+    if (l->state != limb_free && zox_valid(l->body)) {
+        // what it was on, the world's now: its palm keeps its turn
+        const float4 rotation = zox_getv(l->body, Rotation3D);
+        l->at = float3_add(zox_getv(l->body, Position3D), float4_rotate_float3(rotation, l->at));
+        l->out = float4_rotate_float3(rotation, l->out);
+        l->fingers = float4_rotate_float3(rotation, l->fingers);
+        if (l->state == limb_on) {
+            // its hand goes on after it as it went
+            l->going = float3_sub(zox_getv(l->body, Velocity3D), zox_getv(b->owner, Velocity3D));
         }
-        l->down = 1;
     }
+    l->down = l->down || l->state == limb_bracing;  // its hand goes down in front of a wall (hands_down)
     if (l->state != limb_free) {
         l->state = limb_letting;
     }

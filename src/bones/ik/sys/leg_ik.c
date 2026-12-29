@@ -12,27 +12,31 @@
 #define ik_foot_roll 0.45f     // radians a stepping foot's toes tip
 #define ik_roll_steps 6         // a rolling foot moves its shin, which moves its limit: the times it is found again
 
+// a foot down is held there, its ankle where the ik has it (rolled over its toes): its muscles bring it, it stays. Stepping
+//  or let go it's its muscles' alone
+static void leg_bind(ecs* world, const ik_leg* leg, byte down, float3 ankle) {
+    if (zox_has(leg->foot, BoneBound)) {
+        zox_setm(leg->foot, BoneBound, ((bone_bound) { .holds = down ? bound_to : bound_free, .place = ankle }));
+    }
+}
+
 // one leg, by its thigh
 static void leg_ik_solve(ecs* world, entity e, float return_t) {
     const IKTarget* target = zox_get(e, IKTarget);
     const IKWeight* weight = zox_get(e, IKWeight);
     const Position3D* position = zox_get(e, Position3D);
-    LocalRotation3D* rotation = zox_getm(e, LocalRotation3D);
     ik_leg leg;
     if (!ik_leg_find(world, e, &leg)) {
         return;
     }
-    LocalRotation3D* calf_rotation = zox_getm(leg.calf, LocalRotation3D);
-    LocalRotation3D* foot_rotation = zox_getm(leg.foot, LocalRotation3D);
     const byte swung = zox_has(e, SwingState) && zox_getv(e, SwingState);
     const float w = weight->value < 0 ? 0 : (weight->value > 1 ? 1 : weight->value);
     if (w <= 0.001f) {
+        leg_bind(world, &leg, 0, float3_zero);
         // straight again, unless the walk swings this leg (it bends the knee, sys/arm_swing.c)
-        if (!swung && !float4_equals(calf_rotation->value, quaternion_identity)) {
-            calf_rotation->value = quaternion_normalize2(quaternion_slerp(calf_rotation->value, quaternion_identity, return_t));
-        }
-        if (!swung && !float4_equals(foot_rotation->value, quaternion_identity)) {
-            foot_rotation->value = quaternion_normalize2(quaternion_slerp(foot_rotation->value, quaternion_identity, return_t));
+        if (!swung) {
+            bone_pose_ease(world, leg.calf, quaternion_identity, return_t);
+            bone_pose_ease(world, leg.foot, quaternion_identity, return_t);
         }
         return;
     }
@@ -67,9 +71,10 @@ static void leg_ik_solve(ecs* world, entity e, float return_t) {
     for (byte k = 0; k < ik_roll_steps && fabsf(float4_dot(turns.foot_world, bend.foot)) < 0.99999f; k++) {
         turns = ik_leg_solve(world, &leg, &bend, ik_foot_roll_ankle(world, leg.foot, scale, target->value, up, bend.foot, turns.foot_world));
     }
-    rotation->value = quaternion_normalize2(quaternion_slerp(rotation->value, turns.thigh, w));
-    calf_rotation->value = quaternion_normalize2(quaternion_slerp(swung ? calf_rotation->value : quaternion_identity, turns.calf, w));
-    foot_rotation->value = quaternion_normalize2(quaternion_slerp(swung ? foot_rotation->value : quaternion_identity, turns.foot, w));
+    leg_bind(world, &leg, w >= 1 && step <= 0, turns.ankle);
+    bone_pose_ease(world, e, turns.thigh, w);
+    bone_pose_set(world, leg.calf, quaternion_normalize2(quaternion_slerp(swung ? bone_pose(world, leg.calf) : quaternion_identity, turns.calf, w)));
+    bone_pose_set(world, leg.foot, quaternion_normalize2(quaternion_slerp(swung ? bone_pose(world, leg.foot) : quaternion_identity, turns.foot, w)));
 }
 
 void leg_ik_system(iter* it) {

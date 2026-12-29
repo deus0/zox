@@ -46,9 +46,8 @@ static inline byte swing_arm_target(ecs* world, const skeleton_now* now, entity 
     // the arm's length from its bones as the hierarchy left them, all last frame's: from the shoulder carried to
     //  now to an elbow not carried it read short by however far the body moved or turned since, the guard
     //  (a share of the reach) pulled in and out turning and walking (choppy, tst skeleton_guard_steady)
-    const float3 elbow = zox_getv(arm.bones[arm.length - 2], Position3D);
-    const float reach = float3_distance(zox_getv(shoulder, Position3D), elbow) +
-        float3_distance(elbow, zox_getv(arm.bones[arm.length - 1], Position3D));
+    float upper;
+    const float reach = ik_arm_length(world, &arm, &upper);
     // the right shoulder's on -x: in is +x
     const float side_sign = zox_getv(shoulder, LocalPosition3D).x < 0 ? 1 : -1;
     const float3 level = float3_normalize((float3) { look.x, 0, look.z });
@@ -201,7 +200,7 @@ void swing_ik_system(iter* it) {
         float4 head_rotation = quaternion_rotate(
             skeleton_now_rotation(&now, zox_valid(head_parent) && zox_has(head_parent, Rotation3D) ?
                 zox_getv(head_parent, Rotation3D) : zox_getv(head, Rotation3D)),
-            zox_valid(head_parent) && zox_has(head_parent, Rotation3D) ? zox_getv(head, LocalRotation3D) : quaternion_identity);
+            zox_valid(head_parent) && zox_has(head_parent, Rotation3D) ? bone_pose(world, head) : quaternion_identity);
         // a first person look: the camera's, or the one held while it roams (free roam: the pose stays)
         const entity camera = zox_get_child_by_id(world, head, zox_id(Camera));
         float4 first_person;
@@ -233,7 +232,7 @@ void swing_ik_system(iter* it) {
         twist->value = float_lerp(pose.twist * side_sign, palm.twist, palm.blend) * weight->value;
         spine_bones spine;
         if (twist->value && spine_bones_find(world, e, &spine)) {
-            zox_setm(spine.chest, LocalRotation3D, spine_twist_turn(world, e, twist->value));
+            bone_pose_set(world, spine.chest, spine_twist_turn(world, e, twist->value));
         }
         float3 pole;
         if (!swing_arm_target(world, &now, shoulder, head_rotation, look, flip, pose, palm.blend ? &palm : NULL, eye, &pole)) {

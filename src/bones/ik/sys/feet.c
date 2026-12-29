@@ -43,6 +43,7 @@
 #define feet_late 0.3f              // of a half cycle: with less left of it a leg waits for its next
 #define feet_early 1.4f             // half cycles before it lands: the soonest a leg lifts; more left, a step's over
 #define feet_reach_slack 1.03f      // of its reach across the ground, before a foot left behind lifts
+#define feet_lost_slack 1.2f        // and of it before the foot still in the air comes down at once
 #define feet_run_reach 0.35f        // of the leg's length: running it lifts from here, its leg straight
 #define feet_drop_most 0.25f        // of the leg's length the hips come down for feet apart
 #define feet_drop_catch 0.5f        // of it, catching itself: a foot flung out behind drags, its hips don't sit down to it
@@ -164,27 +165,31 @@ static inline float foot_walk_reach(const foot_now* foot, const feet_body* body)
     return fmaxf(foot->reach, feet_reach(foot->length, height));
 }
 
+// a planted foot left behind its body past its leg's reach, by slack
+static byte foot_lost(ecs* world, const foot_now* foot, const feet_body* body, float3 hip, float slack) {
+    const float3 off = float3_sub(foot->at, hip);
+    const float reach = float_lerp(foot_walk_reach(foot, body), fmaxf(foot->reach, foot->length * feet_run_reach), body->run);
+    return zox_getv(foot->leg.thigh, FootStep) <= 0 && float3_dot(off, body->velocity) < 0 && float3_length(off) > reach * slack;
+}
+
 // walking: how much of the step left this foot goes this frame, 0 none (planted), by the walk's cycle; held: another
-//  foot's down to stand on, or it's running
-static float foot_walk_share(ecs* world, const foot_now* foot, const feet_body* body, float sign, float3 hip, byte held) {
+//  foot's down to stand on, or it's running; lost: one that's down is left behind (foot_lost)
+static float foot_walk_share(ecs* world, const foot_now* foot, const feet_body* body, float sign, float3 hip, byte held, byte lost) {
     const float pi = (float) M_PI;
     const float left = float_wrap(walk_lift_phase(sign) + pi - body->phase, 2 * (float) M_PI);     // of the cycle, till it lands
     const entity thigh = foot->leg.thigh;
     if (zox_getv(thigh, FootStep) > 0) {
         // (over by what's left of the cycle, not by how far it should have gone this frame: just short of its end, then
-        //  a little past that, it hung there a whole cycle)
-        return left > pi * feet_early ? 1 : body->turn / (left + body->turn);
+        //  a little past that, it hung there a whole cycle; on the frame nearest, as the other lifts: a frame later both were up;
+        //  and at once to hold its body up, the other lost: it turned back and its cycle all but stopped)
+        return lost || left > pi * feet_early || left < body->turn * 0.5f ? 1 : body->turn / (left + body->turn);
     }
-    const float3 off = float3_sub(foot->at, hip);
-    const byte behind = float3_dot(off, body->velocity) < 0;
-    const float reach = float_lerp(foot_walk_reach(foot, body), fmaxf(foot->reach, foot->length * feet_run_reach), body->run);
-    const byte lost = held && behind && left <= pi * feet_early && float3_length(off) > reach * feet_reach_slack;
     // (on the frame nearest: a frame late on a slow one the body was a third of a leg past it)
-    if (!lost && !(left <= fminf(pi + body->turn * 0.5f, pi * feet_early) && left >= pi * feet_late)) {
+    if (!(held && foot_lost(world, foot, body, hip, feet_reach_slack)) && !(left <= fminf(pi + body->turn * 0.5f, pi * feet_early) && left >= pi * feet_late)) {
         return 0;
     }
     foot_step_begin(world, thigh);
-    return body->turn / (left + body->turn);
+    return left > pi * feet_early ? 0.5f : body->turn / (left + body->turn);    // (out of its turn, a quick one: over the next frame)
 }
 
 // where a foot stepping lands walking: its place then, and as far on as its body goes in half the time it stands
@@ -371,8 +376,10 @@ void feet_plant_system(iter* it) {
         const byte still = body.speed < feet_still_speed;
         const int next = planting && !walking && !stepping ? feet_next_step(world, feet, count, still, body.catching ? float3_add(body.reach, float3_scale(body.velocity, 0.1f)) : float3_zero) : -1;
         byte down = 0;      // feet planted
+        byte lost = 0;
         for (byte j = 0; j < count; j++) {
             down += zox_getv(feet[j].leg.thigh, FootStep) <= 0;
+            lost |= walking && body.run <= 0.3f && foot_lost(world, &feet[j], &body, hips[j], feet_lost_slack);
         }
         float lack = 0;     // how far its hips are over what its planted feet reach
         for (byte j = 0; j < count; j++) {
@@ -394,10 +401,16 @@ void feet_plant_system(iter* it) {
                 const float sign = walk_leg_sign(places, count, j);
                 step->value = fmaxf(0, step->value);
                 const byte planted = step->value <= 0;
-                share = foot_walk_share(world, foot, &body, sign, hips[j], body.run > 0.3f || down > 1);
+                share = foot_walk_share(world, foot, &body, sign, hips[j], body.run > 0.3f || down > 1, lost);
                 down -= planted && share > 0;
                 share = fminf(share, delta / fmaxf(delta, (1 - step->value) * feet_quickest_time));
                 land = share > 0 ? foot_walk_land(foot, &body, sign, at) : land;
+                if (share >= 1) {
+                    // down no further than its leg gets with the hips all the way down (it came down early)
+                    const float3 out = float3_sub(land, hips[j]);
+                    const float far_out = float3_length(out), most = feet_reach(foot->length * 0.999f, heights[j] - foot->length * feet_drop_most);
+                    land = far_out > most ? float3_add(hips[j], float3_scale(out, most / far_out)) : land;
+                }
             } else if (step->value > 0 || (next >= 0 && walk_leg_sign(places, count, j) == walk_leg_sign(places, count, next) &&
                 (j == next || foot->off > feet_pair_distance || fabsf(foot->turned) > feet_settle_turn * 0.25f))) {
                 if (step->value <= 0) {

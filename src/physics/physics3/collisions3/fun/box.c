@@ -248,17 +248,18 @@ void physics3_box_settle(collider_grid3* grid, physics3_box* b) {
     }
 
     // what a bounce keeps: along up its landing's (bounce_lost_force.y 0, landings don't bounce, a body's Bounce if
-    //  it has one), .x along the others
+    //  it has one), .x off walls, none of it one that stands by itself: walking on into a wall it was thrown back over
+    //  and over, each a shove to its balance, and it fell
     const float landing = fabsf(float3_dot(b->velocity, up)) > physics3_bounce_min ? b->bounce : bounce_lost_force.y;
+    const float wall = b->balanced ? 0 : bounce_lost_force.x;
     for (byte axis = 0; axis < 3; axis++) {
         if (b->bounced[axis]) {
-            *float3_axis(&b->velocity, axis) *= -(axis == up_axis ? landing :
-                (up_axis == 1 ? float3_axis_value(bounce_lost_force, axis) : bounce_lost_force.x));
+            *float3_axis(&b->velocity, axis) *= -(axis == up_axis ? landing : wall);
         }
     }
     // each contact stops its point moving into it, sliding along it, and turns the body (physics3_respond)
     b->box.centre = b->position;
     const float grip = b->balanced ? physics3_feet_grip : 1;
-    physics3_respond(grid, &b->push, &b->box, b->rotation, up, grip, landing,
+    physics3_respond(grid, &b->push, &b->box, b->rotation, up, grip, landing, wall,
         &b->velocity, b->spins ? &b->omega : NULL);
 }

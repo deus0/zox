@@ -12,7 +12,7 @@ zoxc_float(GroundFriction);   // the grip of the ground under it: its ground dra
                              //  collision sets it from the block it stands on, blocks' BlockFriction); none: 1
 zoxc_float(Bounce);  // what a landing keeps of its speed, back up (a coin's); without one landings don't bounce
 zox_tag(SimulationNear);     // a body nearer than the simulation distance (physics3/set): its parts are bodies (bones/fun/bodies.c)
-zoxc_float(Mass);            // kg: a bone's its part's voxels, a skeleton's its bones' (bones/sys/bodies.c)
+zoxc_float(Mass);            // kg: a bone's its part's voxels, a skeleton's its bones' (bones/muscles/sys/bodies.c)
 
 void zox_components_physics(ecs* world) {
     zoxd_tag(Moveable);

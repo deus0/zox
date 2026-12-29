@@ -31,9 +31,8 @@ static void stick_lean_arm(ecs* world, entity e, entity shoulder, IKWeight* weig
     const float4 body = skeleton_now_rotation(&now, zox_getv(e, Rotation3D));
     const float3 middle = skeleton_now_point(&now, zox_getv(e, Position3D));
     const float3 from = ik_shoulder_rest_point(world, &now, e, shoulder);
-    const float3 elbow = zox_getv(arm->bones[arm->length - 2], Position3D);
-    const float reach = float3_distance(zox_getv(shoulder, Position3D), elbow) +
-        float3_distance(elbow, zox_getv(arm->bones[arm->length - 1], Position3D));
+    float upper;
+    const float reach = ik_arm_length(world, arm, &upper);
     // the body's space: the left foot's place, its sole's under it
     const float4 inverse = quaternion_inverse(body);
     const float3 side = float4_rotate_float3(inverse, float3_sub(from, middle));

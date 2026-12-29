@@ -21,6 +21,8 @@ Current nightly/release blockers; keep intermittent entries here until a full gi
 - doorway_wedged (2026-12-28, once on github in 60 runs): a body turned 45 degrees stuck in front of a doorway, at x 7.6 as if flat against the
   wall. It passes at every steady rate from 5 to 1000 fps, with 60 runs of uneven frames, and set down up to 0.4 blocks off the middle. Its
   frames have a set length now and it says where it stuck and how it's turned: look there if it's seen again
+- doorway_turned and doorway_wedged (2026-12-29, every run, alone): the body gets square to the doorway and stops in it, at x 8.08 and 7.93.
+  doorway, walked straight, passes. They fail the same without the arms by their muscles
 - handling_world (manual) braces or not from run to run (2026-12-26): a shoved villager meets the wall at the edge of
   what makes it brace, 0 to 29 hand frames. To be redone on a bare body, from a set pose and speed
 - npc_attacks (2026-12-22, seed 666): the npc picks Shoot, then 40 seconds pass with the player's health unchanged and it stalls.

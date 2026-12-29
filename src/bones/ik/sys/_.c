@@ -45,7 +45,6 @@ void zox_systems_ik(ecs* world) {
         head_steady_system,
         zoxp_follow,
         [in] transforms3.Position3D,
-        [out] transforms3.LocalRotation3D,
         [none] bones.HeadBone,
         [none] !bones.HeadHeld
     );

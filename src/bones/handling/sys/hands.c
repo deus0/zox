@@ -8,6 +8,7 @@
 #define hands_brace_slow 40.0f          // catching itself, hardly
 #define hands_off 0.05f                 // metres off its place it comes in from
 #define hands_on 0.006f                 // near enough: it's there
+#define hands_there 0.012f              // its real palm, its arm brought there by its muscles: it holds nothing before
 #define hands_clear 0.012f              // metres its palm keeps off what it goes round
 #define hands_blend_rate 7.0f
 #define hands_brace_blend_rate 25.0f
@@ -17,6 +18,8 @@
 #define hands_hung 0.25f                // of it: near enough there
 #define hands_curl_round 0.45f
 #define hands_neck 0.25f                // of half its height, a mouth gets this near by its neck, which isn't posed
+#define hands_turn 12.0f                // radians a second its fingers turn about its palm, on its way
+#define hands_turn_on 1.5f              // and on it, as its arm goes round it
 #define hands_torn 0.15f                // seconds past its reach
 
 static float3 hands_toward(float3 from, float3 to, float speed, float slow, float dt) {
@@ -71,6 +74,13 @@ static void hands_curl(ecs* world, const handling_limb* limb, float curl) {
     }
 }
 
+// on what it touches, or off it
+static void hands_bind(ecs* world, const handling_limb* limb, byte holds, float3 place, float3 normal) {
+    if (!limb->is_head && zox_has(limb->tip, BoneBound)) {
+        zox_setm(limb->tip, BoneBound, ((bone_bound) { holds, limb->palm, place, normal }));
+    }
+}
+
 static void hands_limb(ecs* world, const handling_body* b, const body_handling* h, const handling_limb* limb, limb_hold* l) {
     float3 place = l->at, out = l->out;
     obb box;
@@ -100,7 +110,8 @@ static void hands_limb(ecs* world, const handling_body* b, const body_handling* 
         case limb_bracing:
             hands_reach(b, l, limb, has_box ? &box : NULL, place, out);
             l->blend = fminf(1, l->blend + (l->state == limb_bracing ? hands_brace_blend_rate : hands_blend_rate) * b->dt);
-            if (float3_distance(handling_to_world(b, l->palm), place) < hands_on && l->blend >= 1) {
+            if (float3_distance(handling_to_world(b, l->palm), place) < hands_on && l->blend >= 1 &&
+                (l->state == limb_bracing || float3_distance(limb->palm_now, place) < hands_there)) {
                 if (l->state == limb_reaching) {
                     l->state = limb_on;
                     if (h->kind == handling_hold && h->hands == 1) {
@@ -130,13 +141,25 @@ static void hands_limb(ecs* world, const handling_body* b, const body_handling* 
             if (l->blend <= 0) {
                 *l = (limb_hold) { 0 };
                 hands_curl(world, limb, 0);
+                hands_bind(world, limb, bound_free, float3_zero, float3_zero);
                 zox_setm(limb->root, IKWeight, 0);
                 return;
             }
     }
     const float3 palm = handling_to_world(b, l->palm);
+    out = float3_length(out) > 0.5f ? out : float3_scale(b->ways.front, -1);
+    // laid on it a hand stays as it lies, on its way it turns
+    const float4 space = l->body && has_box ? zox_getv(l->body, Rotation3D) : quaternion_identity;
+    float3 fingers = float4_rotate_float3(space, l->fingers);
+    // by where it goes, not where it is: hanging yet, they would point down a wall it reaches up
+    const byte goes = l->state == limb_reaching || l->state == limb_bracing;
+    limb_fingers(limb, goes ? place : palm, out, (l->state == limb_on || l->braced > 0 ? hands_turn_on : hands_turn) * b->dt, &fingers);
+    l->fingers = float4_rotate_float3(quaternion_inverse(space), fingers);
+    // (reaching for a wall it's falling at, or down off it, its palm goes no further than that)
+    const byte on = l->state == limb_on || (l->state == limb_bracing && l->braced > 0);
+    hands_bind(world, limb, on ? bound_to : l->state == limb_bracing || l->down ? bound_out : bound_free, on ? palm : place, out);
     float4 turn;
-    zox_setm(limb->root, IKTarget, limb_wrist(limb, palm, float3_length(out) > 0.5f ? out : float3_scale(b->ways.front, -1), &turn));
+    zox_setm(limb->root, IKTarget, limb_wrist(limb, palm, out, fingers, &turn));
     zox_setm(limb->root, IKWeight, float_smoothstep(l->blend));
     zox_set(limb->root, IKTargetRotation, { turn });
     // its elbow down and out, further the wider it holds

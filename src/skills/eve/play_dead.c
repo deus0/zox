@@ -1,7 +1,7 @@
 // playing dead (PlayingDead, a character's state): added it falls onto its back and lies still, removed it gets up
 //  - its movement locked (movement_lock_play_dead): no walking, turning or jumping, and no balance, so turned onto its
 //    back it drops and lies there by its physics (its bounds turn with it)
-//  - its skeleton limp (Limp: bones/sys/bodies.c) while it lies
+//  - its skeleton limp (Limp: bones/muscles/sys/bodies.c) while it lies
 //  - hooks: observe PlayingDead's add and remove beside these (VR's ghost, doc/modules/skills.md)
 static inline float4 play_dead_back() {
     return quaternion_from_to((float3) { 0, 0, 1 }, (float3) { 0, 1, 0 });    // its front to the sky

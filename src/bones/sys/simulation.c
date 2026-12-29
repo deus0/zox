@@ -1,6 +1,6 @@
 // Bodies by distance (doc/design/physics.md Bodies, detail by distance): a body in a chunk nearer than the simulation
 //  distance (its chunk's RenderDistance under simulation_distance, physics3/set) is SimulationNear, its parts bodies on
-//  their joints (sys/bodies.c); further its parts are its colliders only, posed (terrains collisions)
+//  their joints (muscles/sys/bodies.c); further its parts are its colliders only, posed (terrains collisions)
 //  - set as it moves chunks (set_entity_chunk), as its chunk's distance changes (body_simulation_chunk_system), and
 //    when the setting does (bodies_simulation_refresh)
 //  - its skeleton's bones made bodies, and back, by observers (eve/bodies.c)

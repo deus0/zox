@@ -246,10 +246,6 @@ static inline float4 quaternion_from_to(float3 from, float3 to) {
     float3 f = float3_normalize(from);
     float3 t = float3_normalize(to);
     float dot = float3_dot(f, t);
-    if (dot > 0.9999f) {
-        // Vectors are almost the same
-        return (float4){ 0, 0, 0, 1 };
-    }
     if (dot < -0.9999f) {
         // Vectors are opposite: pick an arbitrary orthogonal axis
         float3 orthogonal = float3_cross((float3){1, 0, 0}, f);

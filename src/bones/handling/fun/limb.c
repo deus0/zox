@@ -2,6 +2,7 @@
 #define handling_limbs_most 8
 #define handling_reach_share 0.94f      // of an arm's length it holds things at
 #define handling_shrug 1.25f            // of it, its shoulder moving after them (ik_shoulder_reach): further it's torn off
+#define limb_fingers_aside 0.4f         // of its length to a side: its fingers turn as fast as they do
 
 typedef struct {
     entity root;            // the shoulder or the head: its LimbHold's on it
@@ -28,8 +29,8 @@ static byte limb_get(ecs* world, const skeleton_now* now, entity skeleton, entit
             return 0;
         }
         limb->tip = arm.bones[arm.length - 1];
-        const float3 elbow = zox_getv(arm.bones[arm.length - 2], Position3D);
-        limb->length = float3_distance(zox_getv(root, Position3D), elbow) + float3_distance(elbow, zox_getv(limb->tip, Position3D));
+        float upper;
+        limb->length = ik_arm_length(world, &arm, &upper);
         limb->right = zox_getv(root, LocalPosition3D).x < 0;
     }
     const float scale = zox_has(root, Scale1) ? zox_getv(root, Scale1) : 1;
@@ -88,14 +89,27 @@ void limbs_remove(ecs* world, entity skeleton) {
     }
 }
 
-// where a limb's palm goes for a place it's to touch: its wrist's point and its hand's turn, the palm flat on it, its
-//  fingers the way the arm comes
-static float3 limb_wrist(const handling_limb* limb, float3 palm, float3 out, float4* turn) {
-    float3 fingers = physics3_flatten(float3_sub(palm, limb->shoulder), out);
-    fingers = float3_length(fingers) > 0.02f ? float3_normalize(fingers) : physics3_flatten(float3_up, out);
-    if (float3_length(fingers) < 0.01f) {
-        fingers = float3_forward;
+// the way its fingers point along what it's to touch: the way its arm comes, turned there by no more than `turns`, slower
+//  the less its arm comes from a side: straight ahead of its shoulder there is none, and a hair aside turned it right round
+static void limb_fingers(const handling_limb* limb, float3 palm, float3 out, float turns, float3* fingers) {
+    float3 wanted = physics3_flatten(float3_sub(palm, limb->shoulder), out);
+    const float aside = float3_length(wanted);
+    float3 now = physics3_flatten(*fingers, out);
+    if (float3_length(now) < 0.01f) {
+        now = aside > 0.02f ? wanted : physics3_flatten(float3_up, out);
+        now = float3_length(now) > 0.01f ? now : physics3_flatten(float3_forward, out);
     }
+    now = float3_normalize(now);
+    if (aside > 0.0001f) {
+        const float angle = atan2f(float3_dot(float3_cross(now, wanted), out), float3_dot(now, wanted));
+        const float most = turns * fminf(1, aside / (limb->length * limb_fingers_aside));
+        now = float4_rotate_float3(quaternion_from_axis_angle(out, clampf(angle, -most, most)), now);
+    }
+    *fingers = now;
+}
+
+// where a limb's palm goes for a place it's to touch: its wrist's point and its hand's turn, the palm flat on it
+static float3 limb_wrist(const handling_limb* limb, float3 palm, float3 out, float3 fingers, float4* turn) {
     *turn = ik_turn_to((float3) { limb->right ? -1 : 1, 0, 0 }, (float3) { 0, 0, -1 }, float3_scale(out, -1), fingers);
     const float4 hand = quaternion_rotate(*turn, ik_hand_rest_to_target(limb->right));
     return float3_sub(palm, float4_rotate_float3(hand, limb->palm));

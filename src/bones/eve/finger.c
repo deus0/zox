@@ -24,7 +24,7 @@ void on_finger_curl(iter* it) {
         zox_sys_i(ByteValue, finger);
         const byte thumb_root = !finger->value && zox_has(zox_get_parent(world, e), HandBone);
         const float side = zox_getv(e, LocalPosition3D).x < 0 ? -1 : 1;
-        zox_setv(e, LocalRotation3D, finger_segment_turn(curl->value, thumb_root, side));
+        bone_pose_set(world, e, finger_segment_turn(curl->value, thumb_root, side));
     }
 }
 

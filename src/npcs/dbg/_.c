@@ -4,3 +4,4 @@
 #include "questgiver.c"
 #include "view_character.c"
 #include "range.c"
+#include "view_motion.c"

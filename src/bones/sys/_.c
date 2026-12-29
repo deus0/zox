@@ -14,7 +14,6 @@
 #include "skeleton_gpu.c"
 #include "sway.c"
 #include "simulation.c"
-#include "bodies.c"
 zoxc_system_dirty(Skeleton);
 
 void zox_systems_bones(ecs *world) {
@@ -152,7 +151,6 @@ void zox_systems_bones(ecs *world) {
         head_look_system,
         zoxp_update,
         [in] transforms3.Position3D,
-        [out] transforms3.LocalRotation3D,
         [none] HeadBone,
         [none] !HeadHeld
     );
@@ -170,7 +168,6 @@ void zox_systems_bones(ecs *world) {
         [in] physics3.JointAxis,
         [in] physics3.JointLimits,
         [in] physics3.JointCone,
-        [out] transforms3.LocalRotation3D,
         [none] bones.BoneSway,
         [none] !core.Invisible,
     );
@@ -190,13 +187,4 @@ void zox_systems_bones(ecs *world) {
         [none] bones.SimulateChunkBodies
     );
     zox_observer(chunk_bodies_distance_event, EcsOnSet, [in] rendering.RenderDistance);
-    // a near skeleton's bones as bodies on their joints (SimulationNear: fun/bodies.c), after every pose writer
-    zox_system(
-        bone_bodies_system,
-        zoxp_bodies,
-        [in] rendering3.BoneLinks,
-        [out] physics.Mass,
-        [none] bones.Skeleton,
-        [none] physics.SimulationNear
-    );
 }

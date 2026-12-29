@@ -41,7 +41,7 @@ Code: [src/bones](../../src/bones) (the skeleton, its animation state and system
 | zoxp_follow | `spine_lean_system`, `spine_twist_system`, `feet_plant_system` | XR's lean and crouch, a punch's twist, planted feet (`FootPlant`, `FootStep`; the hips lowered to reach them, `FeetDrop`) |
 | zoxp_locals | `arm_ik_system`, `leg_ik_system` | two bone ik by `IKWeight` (0: the walk's), by skeleton: its worker does its bodies next, with no merge |
 | zoxp_locals | `xr_head_bone_system` | a headset's head turn, the head on the view's neck, by the camera: a merge of its own after it |
-| zoxp_bodies | `bone_bodies_system` | a near body's bones as bodies on their joints (`Jointed`), the pose their target |
+| zoxp_bodies | `bone_bodies_system` | a near body's bones turned to their asked pose by their muscles ([physics](physics.md), Muscles) |
 
 - One system poses a skeleton's walking limbs, with the skeleton, on its thread. As systems of their own (they were
   `arm_swing_system`, `leg_swing_system`) the limbs were split across workers and some read the skeleton's phase
@@ -70,7 +70,7 @@ Code: [src/bones](../../src/bones) (the skeleton, its animation state and system
 - Legs ±25 degrees (`SwingAngle` on the thigh), the one swinging ahead lifts its knee (`walk_knee_lift`, by the cosine
   of the phase), straight as it lands. Arms ±28 against them, elbows soft, more as the arm comes ahead. Standing, the
   legs are still and the arms sway 5 degrees.
-- Legs are put on their pose, not eased (the walk's blend already eases idle to walking): eased they lagged the phase,
+- Legs ask for their pose, not eased (the walk's blend already eases idle to walking): eased they lagged the phase,
   at 10 fps a whole step, and the bob drawn from the phase put the stance foot 8cm off the ground. Arms ease (it
   smooths a raise ending).
 - The bob: the root goes down by what the longer leg lost of its height, from each leg's thigh and knee this frame
@@ -89,7 +89,8 @@ bone bodies) and XR's; one further off has the walk's swing alone.
 - A foot down stays where it is in the world (`FootPlant`), facing the way it was put down (`FootFacing`), as the body
   goes over it. Swung by the walk alone the foot on the ground slid as far as the body went.
 - Walking, a leg steps by the walk's phase: it lifts, swings and lands half a stride ahead of its hip by the body's
-  velocity. Standing or slow, it steps when it's too far from under its hip, or turned from it; one side at a time.
+  velocity, both on the frame nearest, so one is down as the other goes. With the other left far behind it (turned back at
+  once) a foot in the air comes down straight away. Standing or slow, it steps when it's too far from under its hip, or turned from it; one side at a time.
 - Its joints hold it as they hold the rest of the body (`bone_joint_limit`), whatever poses it: the knee turns about its
   hinge alone, and a foot its ankle can't keep flat rolls over its toes or heel, its sole's lower end left on the ground
   (`ik_foot_roll_ankle`). Only a held head and an arm's reach (XR's hands) go past their limits. Tst `leg_joints`.
@@ -109,8 +110,7 @@ bone bodies) and XR's; one further off has the walk's swing alone.
   1.2 for its legs (release, 2026-12-25; before it 1.1, nothing and 0.1). Not in it: the ground looked up under each
   planted foot (`collision_feet`), done for every near body now, not XR's alone.
 - Known: a body going from near to further off while it walks has its legs swapped to the swing in a frame (a foot moves
-  a quarter of its leg); a planted foot whose ground is taken or raised under it goes there in a frame; under
-  20 frames a second, setting off or turned back, a foot left behind is pulled up to 2.5cm off the ground for a frame.
+  a quarter of its leg); a planted foot whose ground is taken or raised under it goes there in a frame.
 
 ## Balance
 

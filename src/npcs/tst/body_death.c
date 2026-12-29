@@ -2,7 +2,7 @@
 //  - a villager (zox_tst_npc_world) on a brick floor in an air chunk (its top y 4), killed as a hit does (PreDeath)
 //  - the skeleton limp, the body down, and its speed under 0.05 m/s for three samples
 //  - its size kept as it lies, it once shrank away before it was down
-//  - no bone's end under the floor past 0.15 blocks (bones/sys/bodies.c bone_limp_step)
+//  - no bone's end under the floor past 0.15 blocks (bones/muscles)
 //  - run: bash bsh/tst.sh body_death
 byte zox_tst_body_death_stage = 0;
 entity zox_tst_body_death_npc = 0;

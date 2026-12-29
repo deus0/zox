@@ -493,6 +493,11 @@ byte raycast_terrain(ecs* world, entity caster, entity terrain, float3 ray_origi
     if (!zox_valid(realm)) {
         return 0;
     }
+    if (!zox_has(terrain, ChunkLinks)) {    // a smooth one has no blocks
+        clear_raycast_data(data);
+        data->result = rayhit_none;
+        return data->result;
+    }
     const BlockLinks* voxels = zox_get(realm, BlockLinks);
     const byte terrain_depth = zox_getv(terrain, NodeDepth);
     CharacterRaycast character_raycast = { 0 };

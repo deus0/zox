@@ -26,7 +26,6 @@ void bone_sway_system(iter* it) {
     zox_sys_in(JointAxis);
     zox_sys_in(JointLimits);
     zox_sys_in(JointCone);
-    zox_sys_out(LocalRotation3D);
     const float3 way = float3_normalize(zox_wind);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
@@ -35,7 +34,6 @@ void bone_sway_system(iter* it) {
         zox_sys_i(JointAxis, axis);
         zox_sys_i(JointLimits, limits);
         zox_sys_i(JointCone, cone);
-        zox_sys_o(LocalRotation3D, turn);
         const entity skeleton = zox_get_link(world, e, SkeletonLink);
         if (!zox_valid(skeleton)) {
             continue;
@@ -43,7 +41,7 @@ void bone_sway_system(iter* it) {
         const float3 stands = zox_getv(skeleton, Position3D);
         const float3 wind = float4_rotate_float3(quaternion_inverse(zox_getv(skeleton, Rotation3D)), way);
         const double time = zox_current_time - float3_dot(stands, way) * 0.55f;
-        turn->value = joint_limit(bone_sway_turn(bone_sway_bend / half->value.x, at->value, wind, time), axis->value, limits->value, cone->value);
+        bone_pose_set(world, e, joint_limit(bone_sway_turn(bone_sway_bend / half->value.x, at->value, wind, time), axis->value, limits->value, cone->value));
     }
     zox_sys_on_end();
 } zoxd_system(bone_sway_system);

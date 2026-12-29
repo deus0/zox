@@ -128,9 +128,12 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - Wanted for the houses: counter, shelf, display stand and register, awning,
         forge, bellows, grindstone, water trough, fence and gate, scarecrow, chair, wardrobe, rug, curtains, banner, fireplace, stove,
         candles, chandelier, clock, painting, herbs hung to dry
-13. [ ] [bones] arms and legs moved by their muscles, as [animations.md](../design/animations.md) has it (in work, 2026-12-29): ik asks for a turn and
+13. [ ] [bones] arms and legs moved by their muscles, as [animations.md](../design/animations.md) has it (both are in, 2026-12-29): ik asks for a turn and
       never writes a bone's, a push, a wall or a heavy thing shows in the limb. An arm first, then legs with their feet planted, then
       the pose phase is gone ([phases.md](../plans/phases.md#poses-as-forces-and-two-phases)), the hands after
+      - to mend: 30 walking close by cost 2.6 ms a frame where it was 1.6 (one thread, release), 30 standing 2.4 for 1.8. On smooth ground a foot goes up to
+        5 cm in, a planted one doesn't look that ground up. Walking crouched it slides 9 cm, a hard shove drags one 1.1 m, and at 10 fps one can land
+        up to 23 cm off for a frame
       - a body keeps itself up by its muscles, nothing holds it from outside. Then a brain that learns to (item 1): it feels its tilt, its spin
         and its feet's weight, and asks its ankles, hips, arms and steps for more or less, rewarded for standing. Trained where it can fall
         over and over, beside the balance there is, which stays till the brain is better

@@ -1,5 +1,5 @@
 // tst: leg_joints, a walking body's legs keep to their joints, their feet rolling where an ankle can't bend further
-//  (bones/ik sys/leg_ik.c, sys/bodies.c)
+//  (bones/ik sys/leg_ik.c, muscles/sys/bodies.c)
 //  - each kind of walk_body.c's bodies (long, short, crouched, four legs), its knees and ankles hinges as a generated
 //    body's (parts/sys/bones.c), its feet boxes; ankles that bend half as far too, whatever the body's made of
 //  - a second and a half fast ahead, then as long sideways: every frame each knee and ankle is within its limits
