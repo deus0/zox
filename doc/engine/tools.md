@@ -152,10 +152,11 @@ bash bsh/tool.sh view_structure elder --town               # where it stands in 
 
 A town's kinds of building (`home_types`' names, or `portal`), in `out/view_structure/` or `--out <folder>`: `<kinds>_<time>.png`, or
 `<kinds>_day` and `<kinds>_turn` clips. The views come from the building's own size, door and storeys, so a new kind needs
-nothing here: four from outside, then in each storey one by the door looking in and one from the far corner looking back. A clip shows
+nothing here: four from outside, one of its front from the street, then in each storey one by the door looking in and one from the far corner looking back, its cellar last. A clip shows
 the front and the inside, `--panel <views>` picks others.
 - Alone on flat ground it's a town of its own with no walls, nobody about; `--people` has who lives there, and what's wild
-- `--gpu` draws on the gpu. In software a day takes many times as long
+- Drawn on the gpu, a minute for all its views. `--software` is for a machine with none: near a minute for one view, up to eight for a
+  shop's eleven, a day many times that
 - `--seed` the realm's, `--size <WxH>` a panel's in a picture, the whole of a clip
 - The game draws it by `--view-structure` ([view_structure.c](../../src/towns/dbg/view_structure.c)). What it shares with view_character is in
   [view.c](../../src/cameras/dbg/view.c) and [pictures.sh](../../bsh/devops/pictures.sh)

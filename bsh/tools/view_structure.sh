@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
 # A town's kinds of building from all round and inside, by day and night (the game's --view-structure, src/towns/dbg/view_structure.c)
 #   bash bsh/tool.sh view_structure <kinds> [--town] [--time <noon|night|dusk|dawn|hour>] [--day [<seconds>]] [--turn] [--gif] [--mp4]
-#     [--panel <views>] [--size <WxH>] [--people] [--gpu] [--seed <n>] [--out <folder>] [--nobuild]
-#   - kinds: hut, cottage, cabin, house, tower, elder, portal; several: "elder,house"
-#   - <folder>/<kinds>_<time>.png: front, side, back, above, then from by the door and the far corner of each storey, a row a
+#     [--panel <views>] [--size <WxH>] [--people] [--software] [--seed <n>] [--out <folder>] [--nobuild]
+#   - kinds: hut, cottage, cabin, house, tower, elder, shop, portal; several: "elder,house"
+#   - <folder>/<kinds>_<time>.png: front, side, back, above, from the street, then from by the door and the far corner of each storey, a row a
 #     kind (out/view_structure, seed 1), noon unless said. --size is a panel's there, 540x450
 #   - --day: <kinds>_day.gif and .mp4 in its place, a whole day over it from --time (dawn), 12 seconds unless said, its
 #     cameras still; --turn: <kinds>_turn, once round it. Their --size 1280x720, the gif's half that
-#   - --panel: those views alone, a list of front, side, back, above, door, corner, and for a second storey door2, corner2; a
-#     clip's are front,door
+#   - --panel: those views alone, a list of front, side, back, above, street, door, corner, and for a second storey door2,
+#     corner2, for a cellar the next (door3); a clip's are front,door
 #   - --people: who lives there too, and what's wild round it
 #   - alone on flat ground unless --town: the closest of its kind to the middle of the realm's first region, in its town
-#   - --gpu: drawn on the gpu, not by software: a day in a minute, not many
+#   - drawn on the gpu: --software where there's none, near a minute for one view and minutes for all of them
 set -uo pipefail
 cd "$(dirname "$0")/../.."
 source bsh/devops/pictures.sh
@@ -19,6 +19,7 @@ source bsh/devops/pictures.sh
 command -v magick > /dev/null || { echo "!! needs imagemagick"; exit 1; }
 kinds="$1"
 shift
+pictures_gpu=1
 gif=0
 mp4=0
 time=
@@ -32,7 +33,7 @@ while [[ $# -gt 0 ]]; do
     case "$1" in
         --gif) gif=1; shift ;;
         --mp4) mp4=1; shift ;;
-        --gpu) pictures_gpu=1; shift ;;
+        --software) pictures_gpu=0; shift ;;
         --people) people=(); shift ;;
         --town) views=(--view-structure-town); shift ;;
         --time) time="${2:-}"; shift 2 || exit 1 ;;
@@ -70,7 +71,12 @@ if [[ -z "${clip}" ]]; then
     [[ -s "${shots}/0_0.bmp" ]] || { echo "!! no pictures, what there is: ${shots}"; exit 1; }
     rows=()
     for ((i = 0; i < 6; i++)); do
-        [[ -s "${shots}/${i}_0.bmp" ]] && rows+=("(" "${shots}/${i}"_*.bmp +append ")")
+        [[ -s "${shots}/${i}_0.bmp" ]] || continue
+        rows+=("(")
+        for ((k = 0; k < 11; k++)); do      # (a glob has the eleventh before the third)
+            [[ -s "${shots}/${i}_${k}.bmp" ]] && rows+=("${shots}/${i}_${k}.bmp")
+        done
+        rows+=(+append ")")
     done
     magick -background black "${rows[@]}" -append "${name}.png"
 else

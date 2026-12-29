@@ -3,16 +3,18 @@
 //  - kinds: a list, "elder,house": home_types' names, or "portal"; a row each in its pictures
 //  - alone on flat ground, a small town of its own (the tool passes --flatlands); --view-structure-town: the one of its kind
 //    closest to the middle of the realm's first region, where it stands
-//  - its views from its own size, door and storeys (view_structure_place): front, side, back, above, then in each storey one from
-//    by its door and one from the far corner (door, corner, door2, corner2)
+//  - its views from its own size, door and storeys (view_structure_place): front, side, back, above, street (its front at eye height), then in each storey one from
+//    by its door and one from the far corner (door, corner, door2, corner2), a cellar's last
 //  - --view-structure-time <hour>, 12 unless said; every frame view_step long
 //  - <row>_<view>.bmp of each in turn, as big as the window; or a clip, frame_<n>.bmp, of its front and inside its door:
 //    --view-structure-day <seconds> a whole day over it from that hour, its cameras still, --view-structure-turn round it
 //  - --view-structure-panel <names>: those views alone
 //  - --view-structure-out <folder>, --view-structure-seed <the realm's>
 #define view_structure_rows 6
-#define view_structure_outside 4        // views from outside, then two a storey
-#define view_structure_views 10
+#define view_structure_outside 5        // views from outside, then two a storey
+#define view_structure_views 11
+#define view_structure_street 12        // blocks out of its front one in the street stands
+#define view_structure_street_across -4
 #define view_structure_wide 1.2f        // of a panel's height
 #define view_structure_fov 45.0f
 #define view_structure_inside_fov 85.0f
@@ -47,16 +49,16 @@ typedef struct {
 zoxc_custom(ViewStructure);
 zox_tag(ViewStructures);    // at it: its system runs only then
 
-static const float3 view_structure_ways[view_structure_outside] = { { -0.35f, 0.3f, 1 }, { -1, 0.3f, 0.3f }, { 0.35f, 0.3f, -1 },
+static const float3 view_structure_ways[] = { { -0.35f, 0.3f, 1 }, { -1, 0.3f, 0.3f }, { 0.35f, 0.3f, -1 },
     { -0.5f, 1.3f, 0.8f } };
 
 static const char* view_structure_name(byte view, char* name, int size) {
-    static const char* const outside[] = { "front", "side", "back", "above" };
+    static const char* const outside[] = { "front", "side", "back", "above", "street" };
     if (view < view_structure_outside) {
         return outside[view];
     }
     const byte storey = (view - view_structure_outside) / 2;
-    snprintf(name, size, storey ? "%s%i" : "%s", view & 1 ? "corner" : "door", storey + 1);
+    snprintf(name, size, storey ? "%s%i" : "%s", (view - view_structure_outside) & 1 ? "corner" : "door", storey + 1);
     return name;
 }
 
@@ -64,8 +66,9 @@ static inline byte view_structure_clip(const ViewStructure* view) {
     return view->day > 0 || view->turn;
 }
 
+// its levels, then its cellar
 static byte view_structure_storeys(const TownHome* h) {
-    return h->portal ? 1 : home_levels(h);
+    return h->portal ? 1 : home_levels(h) + home_type(h->style)->cellar;
 }
 
 // its blocks over its floor, its roof's too
@@ -82,9 +85,15 @@ static float3 view_structure_point(const TownHome* h, float3 at, float scale) {
         (h->center.y + 0.5f + at.x * across.y + at.z * out.y) * scale };
 }
 
-// a view's eye and what it looks at; turn: radians round it, one from outside
-static void view_structure_place(const TownHome* h, byte view, float turn, float scale, float3* eye, float3* target) {
+// a view's eye and what it looks at; ground: over its floor, where one in the street stands; turn: radians round it, one from
+//  outside
+static void view_structure_place(const TownHome* h, byte view, int ground, float turn, float scale, float3* eye, float3* target) {
     const int2 half = home_half_local(h);
+    if (view == view_structure_outside - 1) {
+        *eye = view_structure_point(h, (float3) { view_structure_street_across, float_max(5, ground + 4), half.y + view_structure_street }, scale);
+        *target = view_structure_point(h, (float3) { 0, 4.7f, half.y }, scale);
+        return;
+    }
     if (view < view_structure_outside) {
         const float tall = view_structure_tall(h), reach = 2 * sqrtf(half.x * half.x + half.y * half.y) + 1;
         const float3 middle = { 0, 1 + tall * 0.42f, 0 };
@@ -96,7 +105,7 @@ static void view_structure_place(const TownHome* h, byte view, float turn, float
         return;
     }
     const byte inside = view - view_structure_outside;
-    const float up = (inside / 2) * home_level_height;
+    const float up = (inside / 2 < home_levels(h) ? inside / 2 : -1) * home_level_height;
     const float3 door = { 0.2f, up + 4.3f, half.y - 1 }, corner = { half.x - 1.1f, up + 4.5f, 1.1f - half.y };
     const byte far_one = inside & 1;
     *eye = view_structure_point(h, far_one ? corner : door, scale);
@@ -108,7 +117,7 @@ static byte view_structure_is(ecs* world, entity home, const char* name) {
 }
 
 static entity view_structure_closest(ecs* world, const char* name, int2 middle) {
-    const entity kinds[] = { zox_id(Home), zox_id(ElderHouse), zox_id(PortalHouse) };
+    const entity kinds[] = { zox_id(Home), zox_id(ElderHouse), zox_id(ShopHouse), zox_id(PortalHouse) };
     entity found = 0;
     int best = 0;
     for (byte k = 0; k < sizeof(kinds) / sizeof(*kinds); k++) {
@@ -142,7 +151,7 @@ static entity view_structure_alone(ecs* world, ViewStructure* view, const char* 
     if ((style == home_types_count && !portal) || !terrain_heights_begin(world, view->terrain, &th)) {
         return 0;
     }
-    const byte2 half = style == home_type_elder ? (byte2) { 4, 6 } : home_type(style)->levels > 1 ? (byte2) { 4, 5 } : (byte2) { 3, 4 };
+    const byte2 half = style == home_type_elder ? (byte2) { 4, 6 } : style == home_type_shop ? (byte2) { shop_half_wide, 6 } : home_type(style)->levels > 1 ? (byte2) { 4, 5 } : (byte2) { 3, 4 };
     const byte2 size = { half.x * 2, half.y * 2 };
     const byte side = 2 * (home_steps + view_structure_lawn) + size.y;
     // its middle, where its elder stands, out in front of the door
@@ -156,6 +165,9 @@ static entity view_structure_alone(ecs* world, ViewStructure* view, const char* 
     }
     if (style == home_type_elder) {
         return spawn_elder_house(world, prefab_elder_house, town, view->seed, at, size, floor, 0);
+    }
+    if (style == home_type_shop) {
+        return spawn_shop(world, prefab_shop, town, view->seed, at, size, floor, 0);
     }
     const entity e = spawn_home(world, prefab_home, town, view->seed, at, size, floor, 0);
     zox_setv(e, HomeStyle, style);
@@ -224,7 +236,10 @@ static byte view_structure_look(ecs* world, const ViewStructure* view, int shown
         return 0;
     }
     float3 eye, target;
-    view_structure_place(&h, seen, view->turn ? view->shots * 2 * (float) M_PI / view_structure_turn : 0,
+    const int2 street = int2_add(h.center, build_turn(h.facing, view_structure_street_across, home_half_local(&h).y + view_structure_street));
+    TerrainHeights th;
+    const int ground = terrain_heights_begin(world, view->terrain, &th) ? terrain_height_at(&th, street) - h.floor : 0;
+    view_structure_place(&h, seen, ground, view->turn ? view->shots * 2 * (float) M_PI / view_structure_turn : 0,
         zox_getv(view->terrain, BlockScale), &eye, &target);
     zox_setv(camera, Position3D, eye);
     zox_setv(camera, Rotation3D, camera_look_at(eye, target));
