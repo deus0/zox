@@ -1,3 +1,8 @@
+// a stat's share of its most, a bar's level: a most of 0 (none yet) is an empty bar, a value over it a full one
+static inline float statbar_level(float value, float most) {
+    return most > 0 ? clampf(value / most, 0, 1) : 0;
+}
+
 void statbar_system(iter* it) {
     zox_sys_on_begin();
     byte dbg_log = 0;
@@ -18,11 +23,11 @@ void statbar_system(iter* it) {
         } else if (zox_has(stat, StatState)) {
             const StatValue* value = zox_get(stat, StatValue);
             const StatValueMax* max = zox_get(stat, StatValueMax);
-            new_value = value->value / max->value;
+            new_value = statbar_level(value->value, max->value);
         } else if (zox_has(stat, StatLevel)) {
             const ExperienceValue* value = zox_get(stat, ExperienceValue);
             const ExperienceMax* max = zox_get(stat, ExperienceMax);
-            new_value = value->value / max->value;
+            new_value = statbar_level(value->value, max->value);
         }
         if (bar->value != new_value) {
             bar->value = new_value;

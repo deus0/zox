@@ -61,7 +61,7 @@ static void pals_part_refresh(ecs* world, entity e, const pals_shown* shown) {
         const entity health = pal ? pal_health(world, pal) : 0;
         const float value = zox_valid(health) ? zox_getv(health, StatValue) : 0, most = zox_valid(health) ? zox_getv(health, StatValueMax) : 0;
         if (zox_has(e, PalHealthBar)) {
-            zox_setv(e, BarLevel, most > 0 ? float_max(0, float_min(1, value / most)) : 0);
+            zox_setv(e, BarLevel, statbar_level(value, most));
         } else {
             snprintf(text, sizeof(text), "%i/%i", (int) ceilf(value), (int) most);
             pals_text(world, e, text);

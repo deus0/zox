@@ -7,6 +7,7 @@
 #include "text.c"
 #include "npc_stats.c"
 #include "death_falls.c"
+#include "statbar_bounds.c"
 
 static byte zox_tst_stat_state_ready(ecs* world) {
     const entity stat = zox_new();
@@ -33,6 +34,9 @@ void zox_tsts_stats(ecs* world) {
     zox_tst_add("death_falls", zox_tst_death_falls_ready, NULL, 10);
     zox_tst_set_setup("death_falls", NULL, 1);
     zox_tst_set_manual("death_falls");
+    zox_tst_add("statbar_bounds", zox_tst_assume_ready, zox_tst_statbar_bounds_check, 10);
+    zox_tst_set_setup("statbar_bounds", NULL, 1);
+    zox_tst_set_manual("statbar_bounds");
     zox_tst_add("levels_raise_threads", zox_tst_levels_raise_threads_ready, zox_tst_levels_raise_threads_check, 30);
     zox_tst_set_setup("levels_raise_threads", NULL, 1);
     zox_tst_set_manual("levels_raise_threads");
