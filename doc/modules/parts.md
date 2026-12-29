@@ -63,7 +63,12 @@ and `WearLinks` (the realm items it always wears or holds, `equip_worn_items` in
 of an ordinary one's. A hood (ins/hood.c) turns with the head inside the cowl of a `cloth_draped` shirt, which stands off the chest
 so a head held up from a stoop bares no neck.
 Clothes by marks in ins/clothes.c: `cloth_draped` is a cloth over one shoulder, its shorts a `Skirt` (both legs in one,
-`combine_skirt`; where an arm hangs against it the cloth is laid further in, `combine_skirt_give`). Tests: `kind_wears`, `body_builds` (the hump), `town_elder` (all of it worn).
+`combine_skirt`; where an arm hangs against it the cloth is laid further in, `combine_skirt_give`). `cloth_vee` is a waistcoat's, a shirt and cravat (the garment's third
+colour) in its neck; a shirt's blueprint given `tails` is a coat, for the armour slot over it: open in front, lapels, tails, its
+sleeves to the wrist. One piece can cover a whole limb (trousers to the shoes): each of its voxels follows the part it's by, so it
+bends at the knee. Where two parts would touch their cloth is left out, and the skin behind it takes the cloth's colour
+(`combine_flesh_colour`, tst `combine_skirt`). Flesh that takes a cell from cloth takes it whole, so the cloth's cut there can't bare the
+bone in it (tst `combine_beside`). Tests: `kind_wears`, `body_builds` (the hump), `town_elder` (all of it worn).
 
 ## Parts UI
 

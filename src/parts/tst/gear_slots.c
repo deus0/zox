@@ -1,19 +1,20 @@
 // tst: gear_slots, a part's gear slot definitions spawn on the slot it's attached to, each kind's tag on its own, and
 //  a piece of each kind goes in its own slot, not another's
 //  - a fixture part a gear kind, a definition on it (as a game's body data makes them), no realm or body
-#define zox_tst_gear_kinds 13
+#define zox_tst_gear_kinds 14
 static int zox_tst_gear_stage;
 static entity zox_tst_gear_parent, zox_tst_gear_parts[zox_tst_gear_kinds], zox_tst_gear_pieces[zox_tst_gear_kinds],
     zox_tst_gear_slots[zox_tst_gear_kinds];
 
 static const byte zox_tst_gear_types[zox_tst_gear_kinds] = { zox_slot_hat, zox_slot_shirt, zox_slot_armour,
     zox_slot_shorts, zox_slot_shoes, zox_slot_shoulder_guard, zox_slot_gloves, zox_slot_leg_guard, zox_slot_arm_guard, zox_slot_bracer,
-    zox_slot_thigh_guard, zox_slot_back, zox_slot_held };
+    zox_slot_thigh_guard, zox_slot_back, zox_slot_held, zox_slot_face };
 
 static entity zox_tst_gear_tag(ecs* world, byte i) {
     const entity tags[zox_tst_gear_kinds] = { zox_id(HatSlot), zox_id(ShirtSlot), zox_id(ArmourSlot),
         zox_id(ShortsSlot), zox_id(ShoeSlot), zox_id(ShoulderGuardSlot), zox_id(GloveSlot), zox_id(LegGuardSlot),
-        zox_id(ArmGuardSlot), zox_id(BracerSlot), zox_id(ThighGuardSlot), zox_id(BackSlot), zox_id(HeldSlot) };
+        zox_id(ArmGuardSlot), zox_id(BracerSlot), zox_id(ThighGuardSlot), zox_id(BackSlot), zox_id(HeldSlot),
+        zox_id(FaceSlot) };
     return tags[i];
 }
 

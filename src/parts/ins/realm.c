@@ -16,6 +16,8 @@ entity spawn_item_vox(
 }
 
 // NOTE: Spawns model group, texture and item, the item from blueprint: a model the blueprint generates
+//  - shape (0 none): its first model takes that one's voxels, its blueprint its colours alone (model_graph_run_shape)
+//  - out_model (NULL none): its first model
 //  - body parts tag it (spawn_realm_body_part), gear too (spawn_realm_item_equip_blueprint)
 entity2 spawn_realm_blueprint_item(
     ecs* world,
@@ -26,7 +28,9 @@ entity2 spawn_realm_blueprint_item(
     const char* name,
     lint seed,
     byte2 texture_size,
-    byte slot_type)
+    byte slot_type,
+    entity shape,
+    entity* out_model)
 {
     // entity e2 = zox_prefab_from_parent(world, prefab_model_group);
     entity e = zox_ins(world, prefab_model_group);
@@ -47,13 +51,13 @@ entity2 spawn_realm_blueprint_item(
             part_model_fill,
             max_depth,
             vseed);
-        model_graph_run(
-            world,
-            blueprint,
-            model);
+        model_graph_run_shape(world, blueprint, model, j ? 0 : shape);
         if (j == 0) {
             max_depth_vox = model;
         }
+    }
+    if (out_model) {
+        *out_model = max_depth_vox;
     }
     // NOTE: Uses first model and highest depth one
     entity model = max_depth_vox;
@@ -92,7 +96,7 @@ entity2 spawn_realm_body_part(
     byte2 texture_size,
     byte slot_type)
 {
-    entity2 e = spawn_realm_blueprint_item(world, parent, variants, max_depth, blueprint, name, seed, texture_size, slot_type);
+    entity2 e = spawn_realm_blueprint_item(world, parent, variants, max_depth, blueprint, name, seed, texture_size, slot_type, 0, NULL);
     zox_add(e.x, BodyPart);
     zox_add(e.y, BodyModel);
     return e;

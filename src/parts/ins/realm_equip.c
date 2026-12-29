@@ -23,6 +23,7 @@ entity spawn_realm_item_equip(
 }
 
 // gear made from a blueprint (a shirt), like body parts are (spawn_realm_blueprint_item, doc/features/body_equips.md)
+//  - shape, out_model: spawn_realm_blueprint_item's
 entity2 spawn_realm_item_equip_blueprint(
     ecs* world,
     entity realm,
@@ -30,11 +31,13 @@ entity2 spawn_realm_item_equip_blueprint(
     byte model_depth,
     const char* name,
     byte slot_type,
-    entity blueprint)
+    entity blueprint,
+    entity shape,
+    entity* out_model)
 {
     const short length = octree_size(model_depth);
     const entity2 e = spawn_realm_blueprint_item(world, realm, 1, model_depth, blueprint, name, seed,
-        byte2_single(length), slot_type);
+        byte2_single(length), slot_type, shape, out_model);
     zox_add(e.x, EquipItem);
     part_item_attachment_type(world, e.x, slot_type);
     return e;

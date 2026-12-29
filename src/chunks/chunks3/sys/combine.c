@@ -81,7 +81,9 @@ static inline byte combine_part_covered(const CombineParents* parents, byte entr
 //  part, it adds no voxel
 static inline void combine_part_set(combine_parts* parts, int3 position, byte entry, byte is_over, byte visible) {
     if (!is_over) {
+        // (no longer cloth's, if one placed before was here: cut as cloth it left a hole, its bones seen)
         combine_parts_set(parts, position, entry + 1);
+        parts->entries[(position.x * parts->size.y + position.y) * parts->size.z + position.z] = 0;
         return;
     }
     const byte part = combine_parts_get(parts, position);
@@ -484,6 +486,13 @@ static inline void combine_place_cell(const combine_place* place, int3 position,
     }
     if (parts && !place->is_over && combine_part_touches(parts, position, place->entry + 1)) {
         return;
+    }
+    // nor cloth in place of a part it doesn't cover (shorts, an arm hanging against them)
+    if (parts && place->is_over) {
+        const byte part = combine_parts_get(parts, position);
+        if (part && part != combine_part_unset && !parts->covers[place->entry * 256 + part]) {
+            return;
+        }
     }
     place->body[((size_t) position.x * place->body_length + position.y) * place->body_length + position.z] = value;
     if (!place->is_over) {

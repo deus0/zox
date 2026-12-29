@@ -76,6 +76,8 @@ doc/howto/tests.md), then the bug fixed there; the game test stays a tool, or go
   By design, read 2026-12-22: the test level turns them off (zox_tst_level_vodes, src/vodes/_.c). Left: say so in tests.md
 - tables_stream (terrains, headless) stalls in terrains' module build: "a small terrain stream step to settle (gpu
   buffers [0] ...)" (2026-12-12)
+- view_character "city merchant,town merchant,village merchant,villager" with --seed 3 or 4 once drew a black background with huge
+  blocks of the characters' colours while another gpu test ran; seed 3 alone again was clean (2026-12-29)
 
 ## Play test findings
 - towns/glow_light (module suite) segfaulted once in CI (2026-12-18, run 50301845324) in getv_LightOctree, before the

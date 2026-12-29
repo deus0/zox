@@ -50,6 +50,17 @@ void zox_tst_camera_frustum_check(ecs* world) {
     const zox_tst_frustum near_sighted = zox_tst_frustum_make(float3_zero, quaternion_identity, aspect, fov, 50);
     zox_tst_check(zox_tst_frustum_sees(&near_sighted, (float3) { 0, 0, -40 }, 1), "a far 50 camera doesn't see a box 40 ahead");
     zox_tst_check(!zox_tst_frustum_sees(&near_sighted, (float3) { 0, 0, -80 }, 1), "a far 50 camera sees a box 80 ahead");
+    // narrow views far from the origin, from all round what they look at: their near corners are next to one another
+    int blind = 0;
+    for (int fov_narrow = 15; fov_narrow <= 45; fov_narrow += 15) {
+        for (int turn = 0; turn < 360; turn += 10) {
+            const float3 middle = { 64, 8, 128 };
+            const float3 eye = float3_add(middle, (float3) { 14 * sinf(turn * degreesToRadians), 5, 14 * cosf(turn * degreesToRadians) });
+            const zox_tst_frustum narrow = zox_tst_frustum_make(eye, camera_look_at(eye, middle), 1.2f, fov_narrow, camera_far_distance);
+            blind += !zox_tst_frustum_sees(&narrow, middle, 0.5f);
+        }
+    }
+    zox_tst_check(!blind, "[%i] of 108 narrow views don't see what they look at", blind);
     // random cameras and points, against the projection
     uint seed = 777;
     int missed = 0;

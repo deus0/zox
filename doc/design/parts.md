@@ -15,7 +15,7 @@
 ## Gear slots
 
 Each body part carries the gear slots that fit it:
-- head: a hat or helm; neck: an amulet
+- head: a hat or helm, and glasses or a monocle on the face, worn together; neck: an amulet
 - shoulders: shoulder guards
 - upper arms: bicep guards; forearms: forearm guards; wrists: bracers or bands; hands: gloves, and a held slot each (Held)
 - chest: a shirt, armour, a backpack
@@ -27,6 +27,7 @@ Each body part carries the gear slots that fit it:
 - body types read apart from a few metres: lean, muscular, average, fat, and muscular and fat
 - muscle broadens the shoulders, upper arms, chest and calves; fat widens the hips and thighs and pushes the belly out
   front, softening the limbs (their muscle shows less); low both reads thin
+- a well fed belly is round: it swells smoothly from the ribs, widest low, and rounds away to the sides and under. Clothes follow it
 - widths run from about 0.7 to 1.4 times an average body's; heights stay the same (its height fits its character)
 - clothes and armour follow the body: a fat villager's shirt shows its belly, a lean one's isn't baggy
 - a kind can lean one way: guards are muscular, not heavy

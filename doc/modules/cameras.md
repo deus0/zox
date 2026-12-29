@@ -71,7 +71,7 @@ Code: [src/cameras](../../src/cameras) (components, matrices, viewports), [src/r
 | `camera_look_at` | 500 cameras: the target in the middle, up stays up |
 | `camera_viewport_spawn` | 4 viewport cameras sized, projected, resized with the window, each its own far distance, forgotten when deleted |
 | `camera_downscale` | `viewport_downscale` 4 on a bare app: render cameras a quarter of their cell, screen cameras the whole, through a resize (headless) |
-| `camera_frustum` | known boxes and 14k random points against the projection: nothing seen is culled, nothing hidden kept |
+| `camera_frustum` | known boxes, narrow views and 14k random points against the projection: nothing seen is culled, nothing hidden kept |
 | `camera_filter` | screenshots: a filtered camera draws only its own, an unfiltered one skips others' |
 | `model_views` | a realm model from 4 viewports on gray (`bash bsh/tools/model.sh <name>`), each view drew it |
 

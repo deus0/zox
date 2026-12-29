@@ -12,6 +12,7 @@
 #include "plate.c"
 #include "hood.c"
 #include "cane.c"
+#include "eyewear.c"
 #include "remains.c"  // head.c's nodes
 // gear and the Parts window
 #include "parts_window.c"

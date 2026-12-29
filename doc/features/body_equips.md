@@ -21,7 +21,8 @@ character
    ├─ shirt slot (EquipSlot, ShirtSlot, anchor over) → shirt item
    ├─ armour slot (EquipSlot, ArmourSlot, anchor over, after the shirt so drawn over it) → a cuirass
    ├─ head slot (anchor top) → head
-   │  └─ hat slot (EquipSlot, HatSlot, anchor top) → hat item
+   │  ├─ hat slot (EquipSlot, HatSlot, anchor top) → hat item
+   │  └─ face slot (EquipSlot, FaceSlot, anchor forward) → glasses, a monocle
    ├─ hips slot (anchor bottom) → hips
    │  ├─ shorts slot (EquipSlot, ShortsSlot, anchor over, PartOffset down zox_shorts_leg) → shorts item
    │  └─ thighs → calves → feet
@@ -49,7 +50,8 @@ character
 - The **chest** (`spawn_blueprint_chest`) is three ellipsoid blobs, a v like a person's: a narrow belly, wider ribs,
   and a full width yoke where the shoulders join (`get_chest_blobs`, shared with the shirt). It's flatter front to back
   than across (`player_chest_scale`). The shoulders sit level with its top (`body_shoulder_offset_y`) and dig into its
-  sides (`body_shoulder_dig`, scaled with Block Res so a finer body keeps its shape).
+  sides (`body_shoulder_dig`, scaled with Block Res so a finer body keeps its shape). Past an average build the belly is a ball low at
+  its front and the waist leans over it, one slope from the ribs down.
 - **Blueprints** are node graphs: a colours node, fill nodes (ellipsoids around a centre), box nodes (a box from a
   corner, voxel 0 cuts air), paint nodes
   (a corner box, they recolour voxels already there), and an end node.
@@ -116,7 +118,7 @@ Each step sets the next by the character's `BodyDirty` and `GenerateCharacter`.
 
 ## Gear
 
-- **Gear slots** are attach slots tagged `EquipSlot`, plus what they hold (`HatSlot`, `ShirtSlot`, `ShortsSlot`,
+- **Gear slots** are attach slots tagged `EquipSlot`, plus what they hold (`HatSlot`, `FaceSlot`, `ShirtSlot`, `ShortsSlot`,
   `ShoeSlot`).
 - The equipment menu (`spawn_player_menu_equipment`) lists every `EquipSlot` on the body.
   - Dropping an item there only checks it is an `EquipItem`.
@@ -140,6 +142,7 @@ Each step sets the next by the character's `BodyDirty` and `GenerateCharacter`.
     cuts). Trim: hem, collar, cuffs, and marks (`cloth_buttons`, `cloth_stripes`, `cloth_pocket`), each a node or two
     added to its graph: stripes are a model node of their own (`ModelStripesNode`). The realm has fitted and loose **Shirts** and sleeveless **Vests**;
     players wear the first shirt and keep the first vest as an inventory spare.
+    One for a build past average is round: ellipsoids over the belly and waist, tubes for the rest and the sleeves.
   - **Shorts** (`spawn_blueprint_shorts`): a waist box over the hips, a leg over each thigh, `zox_shorts_leg` long.
     Their slot's `PartOffset` drops them that far, so the waist lines up with the hips. Trim: waistband, hems,
     and marks: a drawstring, a stripe down each side, or a seam and pockets. Three fitted or loose variants share
@@ -147,6 +150,11 @@ Each step sets the next by the character's `BodyDirty` and `GenerateCharacter`.
   - **Shoes** (`spawn_blueprint_shoe`): one shoe, worn in both feet's slots, up all but the foot's top voxel. Its
     upright, toe and heel edges are bevelled.
     Trim: sole, collar, laces.
+  - **Eyewear** (`spawn_blueprint_eyewear`): a rim round each lens, open, fitted to the head's eyes (`head_eyes`). One lens is a
+    monocle on a chain, two are glasses with a bridge and arms. Each piece lies on the head's own face there (`head_face`): the rim round
+    the eye's socket, the chain down the cheek.
+  - One shape serves a garment's tiers and dyes: the first is made whole, the others copy its voxels and mask and only colour them
+    (`ModelRun.shape`, `spawn_blueprint_recolour`).
   - They sit over their part (anchor over). Clothes merge after their sibling slots, so they cover them.
   - The shirt fills one `Shape3Union` through a Fill Shape node. Its Hollow node writes that outer union to `MaskOctree`
     and cuts a centred scaled output, preserving the visible shell on bodies and world-item drops without independent

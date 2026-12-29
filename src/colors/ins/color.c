@@ -110,27 +110,35 @@ static inline float oklch_max_chroma(float lightness, float hue) {
     return low;
 }
 
-// the theme's rarity colours, each tagged its rarity (rarity_tag): 5 hues 72 apart from a seeded one, the one with the
-//  most chroma on screen the rarest's, so each rarity's more vivid than the last for any theme
-static void spawn_theme_rarity_colors(ecs* world, entity theme, uint* random) {
-    const float start = color_random(random) * 360;
-    float hues[5], most[5];
+// five hues as a ramp of rarities (0 to 4): the hue with the most chroma on screen the rarest's, each more vivid than
+//  the last, whatever the hues
+//  - lightness: each rarity's; chroma: how much of its hue's most it takes
+static void rarity_ramp(float* hues, const float* lightness, const float* chroma, float3* lchs) {
+    float most[5];
     for (byte i = 0; i < 5; i++) {
-        hues[i] = hue_wrap(start + i * 72);
         most[i] = oklch_max_chroma(0.7f, hues[i]);
     }
     for (byte i = 1; i < 5; i++) for (byte j = i; j > 0 && most[j - 1] > most[j]; j--) {
         const float h = hues[j]; hues[j] = hues[j - 1]; hues[j - 1] = h;
         const float m = most[j]; most[j] = most[j - 1]; most[j - 1] = m;
     }
-    float3 lchs[5];
     for (byte r = 0; r < 5; r++) {
-        const float l = color_rarity_lightness[r];
-        lchs[r] = (float3) { l, oklch_max_chroma(l, hues[r]) * color_rarity_chroma[r], hues[r] };
+        lchs[r] = (float3) { lightness[r], oklch_max_chroma(lightness[r], hues[r]) * chroma[r], hues[r] };
     }
     for (sbyte r = 3; r >= 0; r--) {
         lchs[r].y = fminf(lchs[r].y, lchs[r + 1].y * 0.85f);   // below the rarer's
     }
+}
+
+// the theme's rarity colours, each tagged its rarity (rarity_tag): 5 hues 72 apart from a seeded one (rarity_ramp)
+static void spawn_theme_rarity_colors(ecs* world, entity theme, uint* random) {
+    const float start = color_random(random) * 360;
+    float hues[5];
+    for (byte i = 0; i < 5; i++) {
+        hues[i] = hue_wrap(start + i * 72);
+    }
+    float3 lchs[5];
+    rarity_ramp(hues, color_rarity_lightness, color_rarity_chroma, lchs);
     for (byte r = 0; r < 5; r++) {
         zox_instance(prefab_color);
         zox_add_id(e, rarity_tag(r));

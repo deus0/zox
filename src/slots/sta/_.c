@@ -30,6 +30,7 @@
 #define zox_slot_thigh_guard 27 // over a thigh (a cuisse)
 #define zox_slot_back 28        // on the chest's back (a backpack)
 #define zox_slot_held 29        // what a hand holds (a sword)
+#define zox_slot_face 30        // on the face (glasses, a monocle)
 
 // what each kind of body part and gear slot is called, by its SlotType (zox_slot_head..)
 static const char* slot_type_names[] = {
@@ -63,6 +64,7 @@ static const char* slot_type_names[] = {
     "Thigh Guard",
     "Backpack",
     "Held",
+    "Face",
 };
 
 const char* slot_type_name(byte type) {

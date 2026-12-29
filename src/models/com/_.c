@@ -79,6 +79,7 @@ zoxc_arrayd(ModelRunShapes, ModelRunShape);    // a model's run's create shape n
                                                 //  not entities), with its ModelRun
 typedef struct {
     entity graph;
+    entity shape;               // another model whose voxels it takes first, once made: its graph its colours alone, 0 none
     lint seed;                  // its random state, 0 till a node seeds it from its model's
     byte step;                  // its next step: it goes on from it after a wfc (GenerateWfc) or past a frame's budget
     int part;                   // more of its step to do (a limbs node's: limbs/sys/run.c), 0 when it's all done

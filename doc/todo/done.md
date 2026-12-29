@@ -12,12 +12,18 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-29 [particles] emitters and streams spawn all their particles as one batch, 10000 a frame in 3.6 ms in place of 12, with a sample and the pattern in the spawning doc
 - 2026-12-29 [tests] the game zoxel keeps no tests: 100 gone, 13765 lines, the rules no engine test asks yet listed in refactors.md
 - 2026-12-29 [characters] three components nothing read are gone: Character2DLink, CharactersChanceMax, CharactersEverSpawned
+- 2026-12-29 [parts] a face slot (`FaceSlot`) beside the hat's, with glasses and a monocle for it, which merchants are born wearing
+- 2026-12-29 [parts] a well fed body is round: its belly swells low out of the ribs, its shirt, waistcoat and coat with it
 - 2026-12-29 [build] a game builds on Windows from PowerShell or cmd: its link was made by a bash whose links Windows' make can't see through,
   the makefile picks git's bash itself (howto/game.md)
 - 2026-12-29 [lint] lint_style fails on a component, system or observer declared outside `com/`, `sys/`, `eve/`, and on a folder that's
   neither a module nor a part of one ([rule](../engine/coding_standards.md))
 - 2026-12-29 [flecs] ways to spawn, change, tag, ask and delete measured, and the rules the engine stands on tested (doc/flecs/speed.md)
 - 2026-12-29 [tests] a test by name opens the program it runs in, core and manual ones too, out of the line of runs: a second, not a build ([how](../engine/tools.md#bshreloadsh-a-program-kept-open))
+- 2026-12-29 [colors] a realm has dyes, one a rarity, of its theme's hues and more vivid the rarer ([how](../modules/colors.md#dyes),
+  tst dyes)
+- 2026-12-29 [parts] merchants, a kind a suit, dressed in a tailed coat, waistcoat and trousers of the middling dye to the best
+  ([design](../design/shops.md)); no skin shows where cloth is left out between two limbs (tst combine_skirt)
 - 2026-12-29 [ecs] a link takes 1 KB, not 17 in a world of 60,000: flecs' sparse sets keep no pages for the ids before their first (doc/flecs/patches.md, tst flecs_link_pages)
 - 2026-12-29 [items] loot is entities, groups of loots with their chances ([loot](../modules/items.md#loot)): dungeons and their chests,
   kills and smashed blocks link one, zoxel spawns its own. A chest a player places is empty (tst loot_roll, dungeon_chest_loot)

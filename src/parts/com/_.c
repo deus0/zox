@@ -46,6 +46,7 @@ zox_tag(EquipSlot);
 zox_tag(Equipped);       // an item worn in an equip slot, saved: a restored body wears it again
 zox_tag(TakenOff);       // an item its wearer took off, saved: not worn again by itself (a sword put on the action bar)
 zox_tag(HatSlot);
+zox_tag(FaceSlot);       // on the face, in front of the head: glasses, a monocle
 zox_tag(MenuEquipment);
 zox_tag(EquipFrame);
 zox_tag(EquipIcon);
@@ -136,6 +137,7 @@ void zox_components_parts(ecs* world) {
     zoxd_tag(TakenOff);
     zox_add(zox_id(TakenOff), Saved);
     zoxd_tag(HatSlot);
+    zoxd_tag(FaceSlot);
     zoxd_tag(MenuEquipment);
     zoxd_tag(EquipFrame);
     zoxd_tag(EquipIcon);

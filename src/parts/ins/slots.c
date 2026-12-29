@@ -10,7 +10,7 @@ void part_item_attachment_type(ecs* world, entity item, byte type) {
         part_item_attachment(world, item, body_anchor_over, (int3) { 0, -gear_blueprint_to_body(zox_shorts_leg), 0 });
     } else {
         part_item_attachment(world, item, type == zox_slot_core ? body_anchor_core :
-            type == zox_slot_head ? body_anchor_top : body_anchor_over, int3_zero);
+            type == zox_slot_head ? body_anchor_top : type == zox_slot_face ? body_anchor_forward : body_anchor_over, int3_zero);
     }
 }
 

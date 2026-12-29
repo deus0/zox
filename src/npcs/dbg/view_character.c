@@ -61,6 +61,7 @@ static const float3 view_character_build_rows[] = { { 0, 0, 0 }, { 1, 0, 0 }, { 
 static entity view_character_kind(ecs* world, entity realm, const char* name) {
     const struct { const char* name; entity tag; } named[] = {
         { "villager", zox_id(Villager) }, { "guard", zox_id(Guard) }, { "elder", zox_id(Elder) },
+        { "merchant", zox_id(Merchant) },
         { "slime", zox_id(CharacterSlime) }, { "ghost", zox_id(Ghost) }, { "critter", zox_id(Critter) } };
     entity tag = 0, found = 0;
     for (byte i = 0; i < sizeof(named) / sizeof(*named); i++) {

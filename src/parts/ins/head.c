@@ -1,3 +1,32 @@
+// its eyes, in its voxels: how far from its middle, how high, how big
+static inline byte3 head_eyes(byte3 nsize) {
+    return (byte3) { byte_max(1, nsize.x / 8), (29 * nsize.y) / 50, byte_max(1, nsize.x / 7) };
+}
+
+// its cranium's and jaw's middles and sizes, in its voxels: a tall cranium, a narrower jaw lower and forward
+typedef struct {
+    byte3 cranium_centre, cranium_size, jaw_centre, jaw_size;
+} head_shape;
+
+static inline head_shape head_shape_of(byte3 nsize) {
+    return (head_shape) {
+        { nsize.x / 2, (31 * nsize.y) / 50, (12 * nsize.z) / 25 }, { (4 * nsize.x) / 5, (18 * nsize.y) / 25, (21 * nsize.z) / 25 },
+        { nsize.x / 2, (21 * nsize.y) / 50, (11 * nsize.z) / 20 }, { (3 * nsize.x) / 5, (2 * nsize.y) / 5, (18 * nsize.z) / 25 } };
+}
+
+// how far front its face is at a place on it, across and up in its voxels, -1 past its edge: what's worn lies on it
+static inline float head_face(byte3 nsize, float x, float y) {
+    const head_shape shape = head_shape_of(nsize);
+    const byte3 centres[] = { shape.cranium_centre, shape.jaw_centre }, sizes[] = { shape.cranium_size, shape.jaw_size };
+    float front = -1;
+    for (byte i = 0; i < 2; i++) {
+        const float a = (x - centres[i].x) / (sizes[i].x * 0.5f), b = (y - centres[i].y) / (sizes[i].y * 0.5f);
+        const float left = 1 - a * a - b * b;
+        front = left > 0 ? float_max(front, centres[i].z + sizes[i].z * 0.5f * sqrtf(left)) : front;
+    }
+    return front;
+}
+
 // a head's nodes, no end yet: x its first, y its last; its neck or not (a skull)
 entity2 spawn_blueprint_head_nodes(
     ecs* world,
@@ -11,19 +40,16 @@ entity2 spawn_blueprint_head_nodes(
     entity e = spawn_node_model_colors(world, skin_color, 1);
     // a person's head (y up, the face to +z): a tall cranium, a narrower jaw lower and forward, a neck under them
     //  - the neck: from the bottom up into the jaw, a little back (tst realm_models checks it)
-    const byte3 cranium_centre = { nsize.x / 2, (31 * nsize.y) / 50, (12 * nsize.z) / 25 };
-    const byte3 cranium_size = { (4 * nsize.x) / 5, (18 * nsize.y) / 25, (21 * nsize.z) / 25 };
-    const byte3 jaw_centre = { nsize.x / 2, (21 * nsize.y) / 50, (11 * nsize.z) / 20 };
-    const byte3 jaw_size = { (3 * nsize.x) / 5, (2 * nsize.y) / 5, (18 * nsize.z) / 25 };
+    const head_shape shape = head_shape_of(nsize);
     // the neck: a fill centred on the bottom edge, its lower half cut off, widest at the bottom (into the shoulders)
     //  (a box's corner and size round apart when scaled to the model, it came out lopsided)
     const byte3 neck_centre = { nsize.x / 2, 0, (11 * nsize.z) / 25 };
     const byte3 neck_size = { (9 * nsize.x) / 25, (16 * nsize.y) / 25, (9 * nsize.z) / 25 };
     const entity cranium_shape = realm ? child_named(world, realm, zox_id(Shape3), "cranium") : 0;
-    entity e2 = spawn_node_model_fit(world, zox_id(ModelFillNode), cranium_shape, cranium_centre, cranium_size, 1, depth);
+    entity e2 = spawn_node_model_fit(world, zox_id(ModelFillNode), cranium_shape, shape.cranium_centre, shape.cranium_size, 1, depth);
     new_link_single_node(world, e, e2);
     const entity jaw_shape = realm ? child_named(world, realm, zox_id(Shape3), "jaw") : 0;
-    entity jaw = spawn_node_model_fit(world, zox_id(ModelFillNode), jaw_shape, jaw_centre, jaw_size, 1, depth);
+    entity jaw = spawn_node_model_fit(world, zox_id(ModelFillNode), jaw_shape, shape.jaw_centre, shape.jaw_size, 1, depth);
     new_link_single_node(world, e2, jaw);
     e2 = jaw;
     if (is_necked) {
@@ -33,16 +59,9 @@ entity2 spawn_blueprint_head_nodes(
     }
     // spawn eyes
     entity eye_place_type = zox_id(ModelPaintNode); // fill | paint;
-    byte eye_ridge = nsize.x / 8;
-    byte eye_size = nsize.x / 7;
     // mid face, the neck's under it
-    byte eye_pos_y = (29 * nsize.y) / 50;
-    if (eye_ridge == 0) {
-        eye_ridge = 1;
-    }
-    if (eye_size == 0) {
-        eye_size = 1;
-    }
+    const byte3 eyes = head_eyes(nsize);
+    const byte eye_ridge = eyes.x, eye_pos_y = eyes.y, eye_size = eyes.z;
     // painted from the head's middle to its front: paint only colours solid voxels, so the eyes land on the face
     //  wherever its surface is (a jaw or cranium shape moves it), the inside painted unseen
     byte eye_pos_z = nsize.z / 2;

@@ -35,22 +35,26 @@ void calculate_frustum_bounds_d3(
     }
 }
 
+// its planes, normals in
+//  - by its far edges and those from near to far: the near ones are too short for the floats they come from, a side turned
+//    by them can shut out all the camera sees (tst camera_frustum, narrow views)
 void frustum_to_planes_d3(
     double3 *frustum,
     plane *planes)
 {
-    // Left (swap 3 and 4)
-    planes[0] = calculate_plane_from_points_d3(frustum[0], frustum[4], frustum[3]);
-    // Right (swap 2 and 1)
-    planes[1] = calculate_plane_from_points_d3(frustum[5], frustum[1], frustum[2]);
-    // Bottom (swap 1 and 0)
-    planes[2] = calculate_plane_from_points_d3(frustum[4], frustum[0], frustum[1]);
-    // Top (swap 6 and 7)
+    // Left
+    planes[0] = calculate_plane_from_points_d3(frustum[0], frustum[4], frustum[7]);
+    // Right
+    planes[1] = calculate_plane_from_points_d3(frustum[5], frustum[1], frustum[6]);
+    // Bottom
+    planes[2] = calculate_plane_from_points_d3(frustum[4], frustum[0], frustum[5]);
+    // Top
     planes[3] = calculate_plane_from_points_d3(frustum[3], frustum[7], frustum[6]);
-    // Near (swap 2 and 3)
-    planes[4] = calculate_plane_from_points_d3(frustum[1], frustum[3], frustum[2]);
-    // Far (swap 6 and 5)
+    // Far
     planes[5] = calculate_plane_from_points_d3(frustum[7], frustum[5], frustum[6]);
+    // Near: the far one's turned round, through a near corner
+    planes[4].normal = float3_scale(planes[5].normal, -1);
+    planes[4].distance = double3_dot(float3_to_double3(planes[4].normal), frustum[1]);
 }
 
 // nearer its clip plane than this a camera draws unclipped, metres: the tilted near plane would pass through its eye, and

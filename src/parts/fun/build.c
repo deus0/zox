@@ -129,8 +129,9 @@ void part_builds_spawn(ecs* world, entity2 part, entity graph, byte depth, lint 
 //  wears the nearest (part_build_model), placed at its own size (chunks3's combine_fitted): one fitted to every build
 //  at once was the fattest's on a lean body, its sides out by the arms (their bones, the torso moving with the arms)
 //  - all from its one seed: the worn one is the item's own colours and pattern
+//  - models: each build's, its first given; shaped, all given, another item's: these take their voxels, blueprints[i] their colours
 void gear_builds_spawn(ecs* world, entity group, entity owner, const entity* blueprints, byte depth, lint seed,
-    const float3* builds, byte count)
+    const float3* builds, byte count, entity* models, byte shaped)
 {
     // its realm owns each blueprint, as the first's (spawn_realm_blueprint_item): before any return, unowned they
     //  outlived the game (tst end_game_cleanup)
@@ -144,7 +145,10 @@ void gear_builds_spawn(ecs* world, entity group, entity owner, const entity* blu
     for (byte i = 1; i < count; i++) {
         const entity model = spawn_model_lods_generated(world, group, zox_get_name(group), 0, part_model_fill, depth,
             seed);
-        model_graph_run(world, blueprints[i], model);
+        model_graph_run_shape(world, blueprints[i], model, shaped ? models[i] : 0);
+        if (!shaped) {
+            models[i] = model;
+        }
         zox_set(model, BodyBuild, { builds[i] });
     }
 }

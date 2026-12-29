@@ -27,6 +27,13 @@ colours as its children, each a `ColorEntity` with three tags:
   and `ColorMatchLinks`, the many it goes with.
 - A theme's mood from its seed: chroma scale 0.55-1.6, lightness shift ±0.06, so realms differ.
 
+### Dyes
+
+`spawn_dyes(world, owner, dyes)` (`ins/dye.c`) makes the owner's dyes, its children: a `Dye` a rarity (core's tags), its hue one of the
+theme's own, the rarer the more vivid (`rarity_ramp`, the theme's rarity colours are made by it too). `find_dye(world, owner,
+rarity)` finds one. A realm's are a step of its own (`GenerateDyes`, after its theme), named by the game; its gear waits on them.
+Test: `dyes`.
+
 ### Colours that go together
 
 `link_theme_matches` links each colour to its matches (`ColorMatchLinks`): the vivid colours at least 75 degrees round the

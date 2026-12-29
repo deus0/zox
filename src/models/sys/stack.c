@@ -115,6 +115,24 @@ static byte model_stack_run(ecs* world, entity model, ModelRun* run, const Graph
     return 1;
 }
 
+// the voxels of the model its run takes its shape from (their colours its own graph's), once that's made; 0 till then
+static byte model_shape_copy(ecs* world, entity model, ModelRun* run) {
+    const entity shape = run->shape;
+    if (zox_valid(shape) && zox_has(shape, Generating)) {
+        return 0;
+    }
+    run->shape = 0;
+    if (!zox_valid(shape) || !zox_has(shape, VoxelNode)) {
+        zox_loge("[model_shape_copy] [%s]'s shape is gone", zox_getn(model));
+        return 1;
+    }
+    zox_set_ptr(model, VoxelNode, *zox_get(shape, VoxelNode));      // copied (its copy hook)
+    if (zox_has(shape, MaskOctree)) {
+        zox_set_ptr(model, MaskOctree, *zox_get(shape, MaskOctree));
+    }
+    return 0;       // set this frame
+}
+
 // models' runs, till the frame's budget: done, their run and Generating gone
 void model_stack_system(iter* it) {
     zox_sys_on_begin();
@@ -127,6 +145,9 @@ void model_stack_system(iter* it) {
         const byte valid = zox_valid(run->graph);
         if (valid && !zox_has(run->graph, GraphStack)) {
             continue;   // its stack added this frame
+        }
+        if (valid && run->shape && !model_shape_copy(world, e, run)) {
+            continue;
         }
         if (valid && !run->step && !run->waiting && model_run_link(world, e, run->graph)) {
             continue;   // its own values linked this frame

@@ -37,6 +37,8 @@ NodeGraph "head"  (spawn_model_graph: a "size" variable, Byte3Value zero)
   parts and clothes. `model_graph_run(world, graph, model)` runs it on a model: its stack (`GraphStack`, nodes/fun/stack.c,
   compiled once per graph, again after an edit) runs its nodes in order, all at once (sys/stack.c), within a frame
   budget (4 ms, 30 in debug builds); a run past it goes on next frame from its next step.
+- **A shape shared** (`model_graph_run_shape(world, graph, model, shape)`): the model takes the voxels and mask of another once that's
+  made (`ModelRun.shape`), and its own graph only colours them. For the same thing in other materials.
 - **Pins**: a node's `NodeInput` and `NodeOutput` children, tagged by role (`PinShape`, `PinSize`; models' own
   `PinSource`, `PinDetail`, `PinCutout`), found by `find_node_pin` (architecture.md "Types are tags"). An input is wired (`VariableLink`) to a graph
   variable or a node's output, or holds its own value (a value component, or `ValueLink` to an entity), like an

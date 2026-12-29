@@ -43,6 +43,7 @@ zox_tag(ColorVivid);
 #include "dat/_.c"
 #include "ins/color.c"
 #include "ins/pick.c"
+#include "ins/dye.c"
 #include "sys/_.c"
 #include "dbg/_.c"
 #ifdef zox_tests
@@ -50,6 +51,7 @@ zox_tag(ColorVivid);
 #include "tst/themes.c"
 #include "tst/linear.c"
 #include "tst/hues.c"
+#include "tst/dyes.c"
 #include "tst/hsv.c"
 #include "tst/merge.c"
 #endif
