@@ -131,6 +131,8 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
         is 2D anime with Dead Cells' feel (2026-12-29): tall and slim, big hair with locks, two flat tones and a dark outline, strong poses, hair and
         cloth coming after. In as files with joints, curves and hair ([patterns/textures.md](../patterns/textures.md)), a first pass: better hands,
         boots and outline, hair and coat apart in colour, an idle that breathes
+      - its animation is worked on from recordings of play (asked 2026-12-29): a scripted walk, stop, turn, jump and land in a real world, as a clip and
+        a strip, the same run each time so a change is seen beside the one before
       - zwarm's characters by the same flows ([flow.c](../../src/animations/com/flow.c))
       - place rules (`PlaceRules`, 2D tiles have them) for block3s, and trees and dungeons' tiles by them
 15. [ ] [all] what's animated is a group with a child for each flow, its children the frames (2026-12-29), once item 14 has the shape:
