@@ -17,6 +17,7 @@ void render_material2_system(iter* it) {
     zox_gpu_enable_blend();
     // zox_gpu_disable_depth_test();
     // zox_gpu_disable_culling();
+    zox_sys_world();
     zox_sys_begin();
     zox_sys_in(Position2);
     zox_sys_in(Rotation2);
@@ -24,7 +25,8 @@ void render_material2_system(iter* it) {
     zox_sys_in(FlipX);
     zox_sys_in(Brightness);
     zox_sys_in(MaterialGPULink);
-    zox_sys_in(TextureGPULink);
+    zox_sys_in(TextureGPULink);     // its own, or none: its MeshTextureLink's, one many can share
+    zox_sys_in(PictureScale);
     for (int i = 0; i < it->count; i++) {
         zox_sys_i(Position2, position2);
         zox_sys_i(Rotation2, rotation2D);
@@ -32,18 +34,24 @@ void render_material2_system(iter* it) {
         zox_sys_i(FlipX, flip);
         zox_sys_i(Brightness, brightness);
         zox_sys_i(MaterialGPULink, materialGPULink);
-        zox_sys_i(TextureGPULink, texture);
+        zox_sys_e();
+        const entity shared = TextureGPULink_ ? 0 : zox_get_link(world, e, MeshTextureLink);
+        const uint texture = TextureGPULink_ ? TextureGPULink_[i].value : shared ? zox_getv(shared, TextureGPULink) : 0;
 
+        if (!texture) {
+            continue;
+        }
         uint material = materialGPULink->value;
         if (!material) {
             zox_loge("invalid material2D");
             continue;
         }
 
+        const float wide = PictureScale_ ? PictureScale_[i].value : 1, up = scale1D->value * (wide - 1) / 2;
         MaterialTextured2D attributes = create_MaterialTextured2D(material);
 
         zox_gpu_material(material);
-        zox_gpu_bind_texture(texture->value);
+        zox_gpu_bind_texture(texture);
 
         zox_gpu_bind_buffer_element(global_mesh2.x);
         zox_gpu_bind_buffer_array(global_mesh2.y);
@@ -52,9 +60,9 @@ void render_material2_system(iter* it) {
         zox_gpu_enable_attribute_float2(attributes.vertex_uv);
 
         zox_gpu_float4x4(attributes.camera_matrix, render_camera_matrix);
-        zox_gpu_float3(attributes.position, (float3) { position2->value.x, position2->value.y, position_z });
+        zox_gpu_float3(attributes.position, (float3) { position2->value.x, position2->value.y + up, position_z });
         zox_gpu_float(attributes.angle, rotation2D->value);
-        zox_gpu_float(attributes.scale, scale1D->value);
+        zox_gpu_float(attributes.scale, scale1D->value * wide);
         zox_gpu_float(attributes.flip, flip->value);
         zox_gpu_float(attributes.brightness, brightness->value);
         zox_gpu_float(attributes.alpha, 1);

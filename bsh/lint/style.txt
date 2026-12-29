@@ -756,6 +756,7 @@ reach src/quests/eve/action.c 2
 reach src/quests/sys/map_marker.c 1
 reach src/quests/ui/eve/icon.c 3
 reach src/quests/ui/sys/filter.c 1
+reach src/rendering/rendering2/sys/render_basic.c 1
 reach src/rendering/rendering3/eve/mesh_clone_sync.c 3
 reach src/rendering/rendering3/sys/render_chunks.c 4
 reach src/rendering/rendering3/sys/vox_instance_render_system.c 2
@@ -934,7 +935,6 @@ places src/cameras/cameras3/sys/_.c 1
 places src/cameras/sys/_.c 1
 places src/caves/sys/_.c 2
 places src/characters/_.c 1
-places src/characters/characters2/_.c 2
 places src/characters/characters3/sys/_.c 2
 places src/characters/jump/_.c 16
 places src/characters/player_characters/sys/_.c 4

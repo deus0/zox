@@ -1,6 +1,17 @@
-// its picture: the game's own (res/textures/characters/character2), with none a circle in its kind's colours, else its realm's
+// its picture: a group of flows by its graph (res/graphs/textures/character2.graph), else the game's own still one
+//  (res/textures/characters/character2), with neither a circle in its kind's colours, else its realm's
 //  theme's
 static void character2_picture(ecs* world, entity e, entity prefab, entity realm) {
+    const entity graph = zox_valid(realm) ? find_texture_graph(world, "character2") : 0;
+    if (graph) {
+        const lint seed = seed_of(zox_has(realm, Seed) ? zox_getv(realm, Seed) : 0, "character2", 0);
+        zox_remove(e, TextureGPULink);      // its frames have theirs
+        zox_setv(e, PictureScale, (float) zox_getv(graph, TextureSize).x / character2_pixels);
+        zox_setv(e, Character2Doing, 255);
+        zox_setv(e, Brightness, 1);         // its colours as they were picked
+        add_flow_player(world, e, spawn_texture_group(world, realm, graph, seed));
+        return;
+    }
     const entity picture = string_hashmap_get(files_hashmap_textures, new_string_data("character2"));
     if (picture) {
         clone_texture_data(world, e, picture);

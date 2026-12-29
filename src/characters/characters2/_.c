@@ -1,15 +1,18 @@
 int spawn_characters2D_count = 64;
 int2 character2DTextureSize = { 16, 16 };
+#define character2_pixels 32     // of a picture by a graph, across its size (Scale1): two tiles of 16
 
-zox_tag(Character2D);
-
+#include "com/_.c"
 #include "pre/_.c"
 #include "ins/_.c"
 #include "fun/spawn_many.c"
-#include "sys/bob_spawn_system.c"
+#include "sys/_.c"
+#include "eve/_.c"
 
 void import_characters2(ecs* world) {
     zox_module(characters2);
-    zoxd_tag(Character2D);
+    zox_components_characters2(world);
     spawn_prefabs_characters2(world);
+    zox_events_characters2(world);
+    zox_systems_characters2(world);
 }

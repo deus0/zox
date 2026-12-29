@@ -105,7 +105,8 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       night, what looks plain or wrong listed with its picture, then done a type at a time, what the shop does well (awning, wide
       windows, lamps, a sign) reused where it fits
 12. [ ] [blocks] new blocks made as node graph files, many small ones for the local model, a block a task: written as in
-      [patterns/blocks.md](../patterns/blocks.md), its sheet and `view_block`'s `no faults` in the review
+      [patterns/blocks.md](../patterns/blocks.md), its sheet and `view_block`'s `no faults` in the review. Eight tasks of two or three are
+      queued (2026-12-29, blocks-*), their files go to the game as they land
       - Wanted for the houses: counter, shelf, display stand and register, awning,
         forge, bellows, grindstone, water trough, fence and gate, scarecrow, chair, wardrobe, rug, curtains, banner, fireplace, stove,
         candles, chandelier, clock, painting, herbs hung to dry
@@ -122,20 +123,16 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
 14. [ ] [textures] textures from graph files, for zixel first (2026-12-29): a texture's graph written by hand in a file as a block's is, by the
     same reader, the graphs in code stay. `view_texture` and `view_texture_graph` beside `view_block` and `view_item` (seeds in a row, tiled
     where it tiles, enlarged, its faults in words). Then
-      - zixel's tiles from files
+      - a flow that wraps, joints, curves and hair have no test of their own, and `view_texture_graph` stalls on a character's 59 lines
+        ("the fitted nodegraph and its rendered labels"). A graph holds 64 steps, a pose more needs room
       - its character's look is agreed (2026-12-29): tall, anime like, hair and coat along curves that trail. Then idle and walk as texture groups
       - simple trees behind the ground in a layer of their own, nothing collides with them, a few kinds by seed in the realm's colours
       - its character's sprite made by a graph in place of its own picture (character2.bmp), from parts with their seeds and colours. Its look
         is 2D anime with Dead Cells' feel (2026-12-29): tall and slim, big hair with locks, two flat tones and a dark outline, strong poses, hair and
-        cloth coming after. The small round ones are kept as files, for later
-        - body, limbs, hair and cloth are shapes along curves (one node, points with a width each), hair a node that places its locks so. A pose is
-          where the points are, hair and cloth follow later; a frame is the curves at their moment of the
-          flow, drawn into its texture
-      - animated: a graph with an idle and a walk flow gives a texture group: a child for each flow, its children the frames, drawn once and
-        shared by all that look alike. A character says which flow, one system steps it. zwarm can use the same
-      - place rules for tiles (block2s): what a tile looks like goes by what's beside it, a top of its own, sides, corners outside and inside,
-        a lone one, and a few that differ by place alone. Said in the block's data or file, picked as its chunk is meshed, no block more
-        for each look. Later the same rules for block3s
+        cloth coming after. In as files with joints, curves and hair ([patterns/textures.md](../patterns/textures.md)), a first pass: better hands,
+        boots and outline, hair and coat apart in colour, an idle that breathes
+      - zwarm's characters by the same flows ([flow.c](../../src/animations/com/flow.c))
+      - place rules (`PlaceRules`, 2D tiles have them) for block3s, and trees and dungeons' tiles by them
 15. [ ] [all] what's animated is a group with a child for each flow, its children the frames (2026-12-29), once item 14 has the shape:
       - [ ] [vodes] animated blocks: a group has any flows by name, in place of two links for off and on. A placed block keeps its flow, set as it's
         switched. Today `vode_animate_system` goes up to its chunk, terrain and realm each frame, asks an octree if it's on and searches the frames

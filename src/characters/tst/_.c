@@ -10,6 +10,7 @@
 #include "crouch_speed.c"
 #include "jump.c"
 #include "character2.c"
+#include "character2_flow.c"
 #include "player_start.c"
 
 void zox_tsts_characters(ecs* world) {
@@ -39,4 +40,7 @@ void zox_tsts_characters(ecs* world) {
     zox_tst_set_setup("crouch_speed", NULL, 1);
     zox_tst_add("character2_circle", zox_tst_character2_circle_ready, zox_tst_character2_circle_check, 10);
     zox_tst_set_setup("character2_circle", NULL, 1);
+    zox_tst_add("character2_flow", zox_tst_character2_flow_ready, NULL, 10);
+    zox_tst_set_setup("character2_flow", NULL, 1);
+    zox_tst_set_manual("character2_flow");
 }
