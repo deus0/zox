@@ -163,7 +163,7 @@ static const NodeLineInput model_line_decay[] = { model_line_byte("decay", "50")
 // what the model is for
 static const NodeLineInput model_line_block[] = { { "fill", NULL, tool_color, NULL, node_line_needed, NULL, model_line_fill, model_line_fill_text },
     { "sound", NULL, tool_byte, "wood", 0, NULL, model_line_hit, model_line_hit_text }, { "smash", NULL, tool_byte, NULL, 0, NULL, model_line_smash, model_line_smash_text },
-    { "health", &zox_id(BlockHealth), tool_float2 }, { "tag", NULL, tool_byte, NULL, 0, NULL, model_line_tag, model_line_tag_text } };
+    { "health", &zox_id(BlockHealth), tool_float2 }, { "light", &zox_id(BlockLight), tool_byte }, { "tag", NULL, tool_byte, NULL, 0, NULL, model_line_tag, model_line_tag_text } };
 static const NodeLineInput model_line_item[] = { { "fill", NULL, tool_color, NULL, 0, NULL, model_line_fill, model_line_fill_text } };
 
 static entity model_line_node(ecs* world, entity kind) {

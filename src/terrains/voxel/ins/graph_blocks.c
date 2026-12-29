@@ -53,6 +53,9 @@ entity spawn_realm_graph_block(ecs* world, entity realm, lint realm_seed, entity
     if (zox_has(graph, BlockHealth)) {
         zox_setv(e, BlockHealth, zox_getv(graph, BlockHealth));
     }
+    if (zox_has(graph, BlockLight)) {
+        zox_setv(e, BlockLight, zox_getv(graph, BlockLight));
+    }
     const SoundEffect* hit = graph_block_sound(world, zox_get_link(world, graph, HitSoundLink), hit_sounds, hit_sounds_count);
     const SoundEffect* smash = graph_block_sound(world, zox_get_link(world, graph, BreakSoundLink), break_sounds, break_sounds_count);
     if (hit) {

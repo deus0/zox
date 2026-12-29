@@ -30,6 +30,7 @@ surface voxel=dark of=wood
      realm. The names are in the game's [colors.c](https://github.com/deus0/zoxel/blob/master/src/colors/sys/colors.c), and a wrong one is answered with all of them
    - `sound=` how it sounds hit, `wood` unless said
    - `smash=clay health=3,5` it breaks apart with that sound. Its health is from the first number to the second, a hit takes 1 to 3
+   - `light=240` it gives off light, 255 the most
    - `tag=BlockClayPot` only for code that looks for its kind ([the tags](../../src/blocks/com/_.c))
 2. **Its colours**, before the boxes, each with a label the boxes call it by:
    - `tint <label>` the fill, `brightness=0.6` a darker one of it
