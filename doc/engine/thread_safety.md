@@ -90,10 +90,10 @@ thread -> matrices. Each step reads what the one before wrote. Placing (hierarch
 run since 2026-12-27: flecs merges as it goes from the workers to the main thread and back, so it needs no barriers
 ([Trees by depth](systems.md#trees-by-depth)). `trail_system` and `layout3_system` are multi threaded.
 
-Bone bodies (`zoxp_bodies`) have no barrier (2026-12-26): what poses a near body's bones in `zoxp_locals` walks the
-skeletons, as they do, so one worker poses a skeleton's limbs and then turns its bones (tst `pose_frame`). A system that poses
-bones by anything else (its limbs, a camera) runs on another worker and races them: XR's head does, so it has a merge of its
-own, on with a headset (`xr_head_sync_system`, tst `xr_head_frame`).
+Bones turned to their poses (`bone_bodies_system`, the last of the bones' in `zoxp_locals`) have no barrier (2026-12-26): what poses a near
+body's bones there walks the skeletons, as it does, so one worker poses a skeleton's limbs and then turns its bones (tst `pose_frame`). A system
+that poses bones by anything else (its limbs, a camera) runs on another worker and races them, so it asks in an earlier phase: a headset
+asks for its body's head in `zoxp_update` (2026-12-30, tst `xr_head_frame`). A body may be a frame behind, only the view and ghost hands can't.
 
 
 ## Octrees

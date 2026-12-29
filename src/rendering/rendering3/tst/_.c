@@ -45,6 +45,7 @@ void zox_tst_check_camera_filter(ecs* world, entity e) {
 #include "mesh_colors_wait.c"
 #include "instance_commands.c"
 #include "mesh_not_uploaded.c"
+#include "bone_round_eyes.c"
 
 void zox_tsts_rendering3(ecs* world) {
     zox_tsts_vox_instance_overlap(world);
@@ -55,4 +56,6 @@ void zox_tsts_rendering3(ecs* world) {
     zox_tst_add("instance_commands", zox_tst_maths_ready, zox_tst_instance_commands_check, 10);
     zox_tst_add("mesh_not_uploaded", zox_tst_maths_ready, zox_tst_mesh_not_uploaded_check, 10);
     zox_tst_set_manual("mesh_not_uploaded");
+    zox_tst_add("bone_round_eyes", zox_tst_maths_ready, zox_tst_bone_round_eyes_check, 10);
+    zox_tst_set_manual("bone_round_eyes");
 }

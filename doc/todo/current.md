@@ -112,9 +112,9 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - the ones worth it work it out on the workers and tag what's to be made, an observer of the tag spawns it after. Many can
         spawn by an observer and need no system on the main thread at all: those are listed too, whatever they cost
       - the 36 left in work again (2026-12-29). 22 moved, the 25 left say why
-      - fewer phases, 15 today (20 before 2026-12-29) and the goal 6 or fewer, agreed 2026-12-29: one at a time, each measured (average and slowest frame) before the
+      - fewer phases, 14 today (20 before 2026-12-29) and the goal 6 or fewer, agreed 2026-12-29: one at a time, each measured (average and slowest frame) before the
         next, once arms and legs are in (item 13). What each needs from the data is in [phases.md](../plans/phases.md)
-        1. phases with no wait between them become one, 5 of 10 gone, 15 left. The other 5 lean on their order and save no wait, so each goes with the step that
+        1. phases with no wait between them become one, 6 of 10 gone, 14 left. The other 4 lean on their order and save no wait, so each goes with the step that
            frees it (2026-12-30)
         2. poses in update (brought forward 2026-12-30): what poses a limb only asks for a turn now (`bone_pose_set`) and its muscles take it there, so a frame
            old is fine for all but a view: a first person camera, a headset's hands and head. A planted foot at a run and at 30 frames a second is tried first

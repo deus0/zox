@@ -1,6 +1,6 @@
 # Fewer phases
 
-A frame has 15 phases (20 before 2026-12-29) and 10 waits (merges) today, from flecs' own 8 before 2026-09-17. This works out from the data how many it
+A frame has 14 phases (20 before 2026-12-29) and 10 waits (merges) today, from flecs' own 8 before 2026-09-17. This works out from the data how many it
 needs. The answer on paper is 3, and 2 once poses are forces. Step 1 is half built, the rest not yet.
 
 ## What a wait is for
@@ -77,9 +77,9 @@ Each step stands alone, and is measured (average and slowest frame) before the n
 
 1. Names only: phases with no wait between them become one. 20 to about 10, no system does anything new. What leaned on the order inside
    one is written down, with what it hands over, and answered by the three questions
-   Five are gone, the other five aren't names only (2026-12-30): inside a phase systems run in the order their modules are made, and each leans on its place
-   - bodies into locals: right for all but a headset's head, posed by its camera's worker after the bones have turned (tst xr_head_frame, 0.6 radians
-     off). It joins once that head goes by its skeleton's row, in step 2
+   Six are gone, the other four aren't names only (2026-12-30): inside a phase systems run in the order their modules are made, and each leans on its place
+   - bodies into locals is done: a headset's head asks earlier and is a frame behind, as a body may be. What it saw into then, its hat, isn't drawn
+     while the eyes are in it (tst bone_round_eyes)
    - end into render: the window's module is made first, so a frame would be shown before it's drawn
    - uploads into render: Vulkan sends a frame's uploads before its draws, so one already drawn would have the next one's data (read in the code, not run).
      Into spawn it's fine by that, but a program with no window turns uploads off by their phase

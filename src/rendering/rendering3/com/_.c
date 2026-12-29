@@ -11,6 +11,8 @@ zoxc_float2(SwayBounds);    // mesh bottom y, mesh height - for sway top verts
 #include "material_bone.c"
 #include "split.c"
 zoxc_float3(BonePosition);      // Local to skeleton
+zoxc_float3(BoneSize);          // half its part's size
+zoxc_float3(BoneCentre);        // its part's middle, the skeleton's space at rest (BonePosition is its pivot, the joint)
 zoxc_arrayd(BoneIndexes, byte4);   // a vertex's bones: { bone, other bone, its weight 0-255, 0 } (bones/sys/generate.c)
 zoxc_arrayd(BoneLinks, entity);
 
@@ -43,6 +45,8 @@ void zox_components_rendering3(ecs* world) {
     zoxd(MaterialBasic3D);
     zoxd_guint_dest(BoneIndexGPULink);
     zoxd_float3(BonePosition);
+    zoxd_float3(BoneSize);
+    zoxd_float3(BoneCentre);
     zoxd_arrayd(BoneIndexes);
     zoxd_arrayd(BoneLinks);
     zoxd(MaterialBone);

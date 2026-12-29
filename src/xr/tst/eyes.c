@@ -1,7 +1,6 @@
 // The eyes inside the body, for the XR body's tests (look_down, lean): each frame the eyes (on the body, fun/body.c)
-//  against every part of it, each bone's box round its part's middle (BoneCentre, BoneSize half sizes) turned with
-//  it, the head and hat too (the eyes sit a voxel in front of the face): inside one, the player sees into their own
-//  body
+//  against every part of it, each bone's box (rendering3/fun/bone.c): inside one, the player sees into their own body. Its head
+//  isn't drawn while the eyes are in it, so it may be
 //  - the eyes' near plane sees in before they're in: within zox_tst_xr_eyes_near of a box counts
 #define zox_tst_xr_eyes_near 0.01f
 float zox_tst_xr_eyes_worst = -99;      // the most the eyes were in a part, metres (under 0: out of them all)
@@ -26,13 +25,11 @@ void zox_tst_xr_eyes_measure(ecs* world, const char* doing) {
         if (!zox_valid(bone)) {
             continue;
         }
-        const float4 rotation = zox_getv(bone, Rotation3D);
-        const float3 centre = float3_add(zox_getv(bone, Position3D), float4_rotate_float3(rotation,
-            float3_scale(float3_sub(zox_getv(bone, BoneCentre), zox_getv(bone, BonePosition)), scale)));
-        const float3 local = float4_rotate_float3(quaternion_inverse(rotation), float3_sub(eye, centre));
-        const float3 size = float3_scale(zox_getv(bone, BoneSize), scale);
-        // in by the least of its axes (under 0: out)
-        const float in = fminf(fminf(size.x - fabsf(local.x), size.y - fabsf(local.y)), size.z - fabsf(local.z));
+        // the head and what's on it may be behind the eyes: a part round them isn't drawn (rendering3/fun/bone.c)
+        if (zox_has(bone, HeadBone) && bone_round_eyes(world, bone, eye, scale)) {
+            continue;
+        }
+        const float in = bone_depth(world, bone, eye, scale);
         if (in > worst) {
             worst = in;
             worst_bone = bone;

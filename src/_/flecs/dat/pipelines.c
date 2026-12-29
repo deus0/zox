@@ -1,7 +1,7 @@
 #pragma once
 
 extern ecs_entity_t zoxp_begin, zoxp_spawn;
-extern ecs_entity_t zoxp_update, zoxp_contacts, zoxp_physics, zoxp_follow, zoxp_locals, zoxp_bodies, zoxp_hierarchy;
+extern ecs_entity_t zoxp_update, zoxp_contacts, zoxp_physics, zoxp_follow, zoxp_locals, zoxp_hierarchy;
 extern ecs_entity_t zoxp_matrices, zoxp_gpu_upload, zoxp_render;
 extern ecs_entity_t zoxp_end, zoxp_cleanup, zoxp_writable;
 
@@ -91,8 +91,7 @@ entity zoxp_update;             // state, ui, inputs to movement, voxels and lig
 entity zoxp_contacts;           // after a barrier: what bodies do to each other, every push of the frame in
 entity zoxp_physics;            // after a barrier: movement, collisions
 entity zoxp_follow;             // after a barrier: what follows moved bodies (trails, ik targets, orbit cameras)
-entity zoxp_locals;             // after a barrier: local transforms placed (ui layouts, ik solves)
-entity zoxp_bodies;             // bones as bodies on their joints, after every pose: posed by their skeleton's worker, in zoxp_locals too
+entity zoxp_locals;             // after a barrier: local transforms placed (ui layouts, ik solves), then bones turned to their poses (bone_bodies_system, last of the bones')
 entity zoxp_hierarchy;          // main thread: local to world transforms, parents first, then what goes by them (portals' views, rays at canvases)
 entity zoxp_matrices;           // everything placed: world transforms to matrices, the cameras', what reads them (culling, sounds, rays)
 entity zoxp_render;             // main thread: drawing
@@ -114,16 +113,14 @@ void initialize_zox_phases(ecs* world) {
     const entity physics_sync = zox_phase_barrier(world, "zoxp_physics_sync", zoxp_contacts);
     zox_phase_after(zoxp_physics, physics_sync);
     // the transform chain, a merge before each step: physics -> follow -> locals -> hierarchy -> matrices, each reads what the step
-    //  before wrote. Bodies go straight after locals: what poses a skeleton's bones there walks the skeletons too, so one worker
-    //  does both (tst pose_frame)
+    //  before wrote. A skeleton's bones are posed and turned by the same worker, in the order their systems are made (tst pose_frame)
     const entity follow_sync = zox_phase_barrier(world, "zoxp_follow_sync", zoxp_physics);
     zox_phase_after(zoxp_follow, follow_sync);
     const entity locals_sync = zox_phase_barrier(world, "zoxp_locals_sync", zoxp_follow);
     zox_phase_after(zoxp_locals, locals_sync);
-    zox_phase_after(zoxp_bodies, zoxp_locals);
     // one main thread run: the workers stop and start round it, it needs no barriers. Its systems are in the order their modules use each other,
     //  transforms first
-    zox_phase_after(zoxp_hierarchy, zoxp_bodies);
+    zox_phase_after(zoxp_hierarchy, zoxp_locals);
     zox_phase_after(zoxp_matrices, zoxp_hierarchy);
     zox_phase_after(zoxp_render, zoxp_matrices);
     // zoxp_end (time, present: main thread) straight after zoxp_render, one main thread op, then the cleanup

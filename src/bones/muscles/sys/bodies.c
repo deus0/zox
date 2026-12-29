@@ -9,7 +9,7 @@
 //  - its spin is what it turned by, so what stopped it (a limit, the ground) leaves it none to go on with
 //  - a tentacle (TentacleBone) trails: its weight, the air and weak muscles, all of its bones' turns out of how it's carried
 //  - limp (Limp: dead, playing dead): no muscles, its limbs' weight swings them; its trunk is held by the body's box
-//  - zoxp_bodies: after every pose writer, before the hierarchy places them. No merge before it: its limbs are posed by the same
+//  - zoxp_locals, last of the bones' there: after every pose writer, before the hierarchy places them. No merge before it: its limbs are posed by the same
 //    worker (zoxp_locals' ik walks skeletons, tst pose_frame)
 #define bone_step_share 0.4f        // of a cell a limb goes at once
 #define bone_steps_most 6

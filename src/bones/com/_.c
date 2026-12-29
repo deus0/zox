@@ -2,9 +2,7 @@ zox_tag(Bone);
 zox_tag(Skeleton);
 zox_tag(PaintedSkeleton);
 zoxc_dirty(Skeleton);
-zoxc_float3(BoneSize);
 zoxc_float3(RestPosition3D);    // on a bone the rig moves: its LocalPosition3D at rest (a chest leaning, ik/sys/spine.c; a shoulder reaching, ik/sys/arm_ik.c)
-zoxc_float3(BoneCentre);    // its part's middle, the skeleton's space at rest (BonePosition is its pivot, the joint)
 zox_tag(BoneSway);         // on a jointed bone: it bends in the wind, by how thin it is (sys/sway.c)
 zox_tag(HeadBone);
 zox_tag(WornBone);      // worn gear's (a hat, a guard, a cape): drawn, not collided (doc/design/physics.md Colliders)
@@ -106,8 +104,6 @@ void zox_components_bones(ecs* world) {
     zoxd_tag(Bone);
     zoxd_tag(Skeleton);
     zoxd_tag(PaintedSkeleton);
-    zoxd_float3(BoneSize);
-    zoxd_float3(BoneCentre);
     zoxd_float3(RestPosition3D);
     zoxd_tag(BoneSway);
     zoxd_tag(HeadBone);

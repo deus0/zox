@@ -1,3 +1,4 @@
+#include "bone.c"
 #include "split.c"
 #include "bind_mesh.c"
 #include "clones.c"

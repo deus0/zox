@@ -5,7 +5,7 @@ void zox_systems_muscles(ecs* world) {
     // a near skeleton's bones as bodies on their joints (SimulationNear: fun/bodies.c), after every pose writer
     zox_system(
         bone_bodies_system,
-        zoxp_bodies,
+        zoxp_locals,
         [in] rendering3.BoneLinks,
         [out] physics.Mass,
         [out] muscles.MuscleTone,

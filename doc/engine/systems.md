@@ -17,8 +17,7 @@ the one before:
 | `zoxp_contacts` | after a barrier: what bodies do to each other, every push of the frame in |
 | `zoxp_physics` | after a barrier: movement (`zoxp_load`), see [physics.md](../modules/physics.md) |
 | `zoxp_follow` | what follows moved bodies: trails, ik targets, orbit cameras, after a barrier |
-| `zoxp_locals` | after a barrier: local transforms placed, ui layouts, ik solves |
-| `zoxp_bodies` | bones as bodies on their joints, after every pose, by the worker that posed them (bones/muscles/sys/bodies.c) |
+| `zoxp_locals` | after a barrier: local transforms placed, ui layouts, ik solves, then bones turned to their poses by the worker that posed them (bones/muscles/sys/bodies.c) |
 | `zoxp_hierarchy` | main thread: local to world transforms, parents first, then what goes by them (portals' views, rays at canvases) (see [Trees by depth](#trees-by-depth)) |
 | `zoxp_matrices` | everything placed: world transforms to matrices, the cameras', what reads them (chunks culled, sounds, rays) |
 | `zoxp_render` | drawing, main thread |
@@ -36,7 +35,7 @@ The aliases (`zoxp_state` is `zoxp_update` and so on) are names for what a syste
 
 ## Audit (2026-12-26)
 
-Active systems by phase in a game (`tst pipeline_syncs`), and the merges each ends with. 10 merges, one more with a headset.
+Active systems by phase in a game (`tst pipeline_syncs`), and the merges each ends with. 10 merges, with a headset too.
 An immediate system's own step ends with none ([when it costs one](thread_safety.md#keeping-merges-few)).
 
 | Phase | Systems | Main thread | Merges | For |
@@ -48,7 +47,7 @@ An immediate system's own step ends with none ([when it costs one](thread_safety
 | `zoxp_contacts` | 1 | | | loose bodies solved, one worker |
 | `zoxp_physics` | 12 | | | gravity, movement, collisions |
 | 4 barriers (`*_sync`) | 8 | | 4 | two round the contacts, two in the transform chain ([thread_safety.md](thread_safety.md)) |
-| `zoxp_follow` .. `zoxp_bodies` | 18 | | 1 | ik, layouts, bodies |
+| `zoxp_follow`, `zoxp_locals` | 18 | | 1 | ik, layouts, bodies |
 | `zoxp_hierarchy` | 7 | all | 1 | everything placed, one main thread run |
 | `zoxp_matrices` | 13 | | 1 | matrices, sounds, rays |
 | `zoxp_render`, `zoxp_end` | 15 | all | 1 | drawing, time, present |

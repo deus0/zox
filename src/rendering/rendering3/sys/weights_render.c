@@ -1,11 +1,3 @@
-// a bone's matrix as bone.vert takes it (bone_rows): its first 3 rows (columns x y z w), its pivot folded into their w
-static inline void bone_rows(float4x4 m, float3 pivot, float4* rows) {
-    const float* c = &m.x.x;
-    for (int r = 0; r < 3; r++) {
-        rows[r] = (float4) { c[r], c[4 + r], c[8 + r], c[12 + r] - c[r] * pivot.x - c[4 + r] * pivot.y - c[8 + r] * pivot.z };
-    }
-}
-
 // a skinned body's see through material: its owner's (a ghost's kind's MaterialLink, a TransparentMaterial), else 0
 static inline entity skeleton3_see_through(ecs* world, entity owner) {
     const entity material = zox_valid(owner) ? zox_get_link(world, owner, MaterialLink) : 0;
@@ -106,7 +98,7 @@ static void skeleton3_render(iter* it, byte see_through) {
                 // zox_loge("Bone at [%s] has no TransformMatrix on Skeleton [%s]", zox_getn(bone), zox_getn(e));
                 continue;
             }
-            bone_rows(float4x4_multiply(zox_getv(bone, TransformMatrix), inverse), zox_getv(bone, BonePosition), &rows[j * 3]);
+            bone_draw_rows(world, bone, owner, inverse, &rows[j * 3]);
         }
         zox_gpu_float4_array(material_attributes->bone_rows, rows, bones->length * 3);
         zox_gpu_array_buffer_byte4(material_attributes->bone_index, bone_indicies->value);

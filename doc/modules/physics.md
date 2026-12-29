@@ -261,7 +261,7 @@ frame, so the hierarchy keeps it on its pivot and a joint never comes apart; the
 Its `Mass` is its part's voxels as water (the body's `BoneNode`), the skeleton's their sum; what each joint carries is
 its `JointLoad` (`body_loads`).
 
-**Muscles** (bones/muscles, `bone_bodies_system` in `zoxp_bodies`, by skeleton):
+**Muscles** (bones/muscles, `bone_bodies_system` in `zoxp_locals`, by skeleton):
 
 - What animates a bone asks for a turn, `bone_pose_set` or `bone_pose_ease`, never writes `LocalRotation3D`: near it's kept
   in `JointPose`, far, with no muscles, it's the bone's turn itself. Easing goes on from what was asked, not from where the

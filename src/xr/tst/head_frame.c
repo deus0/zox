@@ -1,7 +1,7 @@
 // tst: xr_head_frame, a near body's head is turned to where the headset is that same frame
 //  - on the XR body fixture, its bones made bodies on their joints (bone_bodies_add, as a game's), the headset turned from side to
 //    side each frame: the pose the head's joint had (JointDrive) is the headset's of that frame, not the one before's
-//  - the head is posed by the camera's worker, turned by the skeleton's: a merge between them (xr_head_sync_system). One camera
+//  - the head is posed by the camera's worker, turned by the skeleton's: a merge between them, the phases' own. One camera
 //    and one body can fall to the same worker, so the merge is looked for too
 //  - run: bash bsh/tst.sh xr_head_frame
 static int zox_tst_xr_head_frames;

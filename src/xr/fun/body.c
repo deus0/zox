@@ -603,9 +603,9 @@ void xr_room_walk_system(iter* it) {
 //    newer lean: the head drawn is where the eyes are (fun/body.c xr_body_eyes_unled)
 //  - the head goes where the view goes past the body's reach (xr_body_view_off), the eyes with it: they rose from its
 //    face into its hat's brim (tst xr_lean)
-// multi threaded, the xr camera its one entity (one worker runs it), zoxp_locals after the walk (the same worker):
-//  after physics turned the body (in zoxp_physics it raced the spin, the head turned off the eyes, tst xr_lean), before
-//  the hierarchy; head_look_system leaves it (HeadHeld)
+// - a body's head, its muscles turn it: it may be a frame behind the headset, the eyes and ghost hands aren't (doc/design/animations.md).
+//  So it's asked for in zoxp_update, before the barriers its bones are turned after: nothing races it, no wait of its own
+//  (tst xr_head_frame). head_look_system leaves it (HeadHeld)
 void xr_head_bone_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
@@ -645,14 +645,6 @@ void xr_head_bone_system(iter* it) {
     zox_setm(head, LocalPosition3D, float4_rotate_float3(chest_inverse, float3_sub(on_skeleton, zox_getv(chest, LocalPosition3D))));
     zox_sys_on_end();
 } zoxd_system(xr_head_bone_system);
-
-// the head is posed by the camera's worker, its bones are bodies by their skeleton's (bone_bodies_system, zoxp_bodies): they
-//  wait for it at a merge, as at a phase's barrier (zox_phase_barrier), one only a headset's game has (tst xr_head_frame)
-void xr_head_sync_system(iter* it) {
-    zox_sys_on_begin();
-    (void) it;
-    zox_sys_on_end();
-} zoxd_system(xr_head_sync_system);
 
 // a body placed (its Placed event, place_character: a teleport, a test's), not any set of its Position3D (a save's
 //  notify sets it too, it dropped the lead mid walk): the view goes with it, no lead left to walk it back to where it was
@@ -720,12 +712,10 @@ void zox_systems_xr_body(ecs* world) {
     //  the same frame's); a frame late, the body catching up anyway. In zoxp_update it raced the move (Rotation3D),
     //  the stick (xr_stick_lead) and the mouse turn (xr_stick_turn)
     zox_system(xr_room_walk_system, zoxp_locals, [none] cameras.XrCamera);
-    zox_system(xr_head_bone_system, zoxp_locals, [none] cameras.XrCamera, [out] ZoxSync());
-    zox_system(xr_head_sync_system, zoxp_locals, [none] ZoxSync);
+    zox_system(xr_head_bone_system, zoxp_update, [none] cameras.XrCamera);
     zox_system_1(xr_ghost_body_system, zoxp_spawn, [none] cameras.XrCamera);
     // off without a headset (xr_systems_boot)
     zox_set_enabled_id(ecs_id(xr_room_walk_system), 0);
     zox_set_enabled_id(ecs_id(xr_head_bone_system), 0);
-    zox_disable(zox_id(xr_head_sync_system));
     zox_set_enabled_id(ecs_id(xr_ghost_body_system), 0);
 }
