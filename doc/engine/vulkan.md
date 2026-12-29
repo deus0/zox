@@ -44,8 +44,8 @@ bash bsh/tools/compare_backends.sh                                         # eve
 | `draw.c` | a draw: pipeline from the state (cached per program), descriptor sets, the draw |
 | `workers.c` | `RenderParallel` systems recorded in parts on 8 threads (secondary command buffers) |
 | `targets.c` | render textures (fbos, rbos), drawn unflipped (gl's rows) |
-| `compute.c` | compute programs, storage buffers, dispatch in gl's order, read back, indirect draws |
-| `tst/` | `vulkan_clear`, `vulkan_shaders`, `vulkan_skipped_frames`, `vulkan_busy_uploads` |
+| `compute.c` | compute programs, storage buffers, dispatch in gl's order, read back, indirect draws. `zox_gpu_compute_room` is asked before a mesh's first dispatch: no once half the frame's rings are used, so the other half is there for all of a mesh, however big. A dispatch past them is dropped |
+| `tst/` | `vulkan_clear`, `vulkan_shaders`, `vulkan_skipped_frames`, `vulkan_busy_uploads`, `vulkan_compute_room` |
 
 Gl and vulkan differences and how they're met: y down (a negative viewport; render textures unflipped), depth 0 to 1
 (each vertex shader wrapped), loose uniforms (gathered), per stage locations and bindings (spir-v patched),
@@ -58,7 +58,7 @@ deferral and repeated allocation. Direct render-target allocation keeps its exis
 
 ## Tests
 
-`vulkan_clear`, `vulkan_shaders`, `vulkan_skipped_frames`, `vulkan_busy_uploads`, `sdl_vulkan_surface` (`--visible`), `particle_mesh`, `instance_views`,
+`vulkan_clear`, `vulkan_shaders`, `vulkan_skipped_frames`, `vulkan_busy_uploads`, `vulkan_compute_room`, `sdl_vulkan_surface` (`--visible`), `particle_mesh`, `instance_views`,
 `perf_idle`, and the whole render set runs on `--vulkan`: model_views, sky_clouds, underwater, lines_render,
 body_views, terrain_render, gpu_restore(_game), gpu_mesh(_views), gpu_mesh_lights, gpu_light_views.
 gpu_restore runs on both backends in every run (`zox_tst_set_vulkan`, `tst.sh all --vulkan-suite`,

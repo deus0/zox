@@ -217,6 +217,7 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       the whole body. Both the same graph with other values, which genes run between later
       - from the inside out (decided 2026-12-30): a skeleton with the proportions of anime, then muscle, fat, skin, face and hair, each looked at alone
         ([art.md](../design/art.md#a-body-from-the-inside-out))
+      - its picture tool (`view_model`: soft shadows, a backdrop, a turn) is kept as a general one, for any block, item or creature, and for posts and the store page
       - he has broader shoulders and short hair, she carries more fat at the hips, thighs and chest and has longer hair. Fat and muscle are inputs of both
       - a silhouette tool first: any figure in flat black from four sides, several values in a row, and the shape's worked on by it before anything's drawn on it
       - proportions, then head, hands and hair, then a turnover at depth 9 on a gradient backdrop, for posting and to judge the shapes by, then how they read at Block Res 4 to 6
@@ -259,7 +260,7 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
         about 2 to 2.3 with meshes staged as a card of its own has them. Found: while no image can be had to draw to (a window minimised, or being resized) a frame is
         skipped and nothing it replaced is freed, 838 MB to 3.2 GB in 8 seconds as a world loads. Fixed: a skipped frame still sends its uploads.
         Found next: back from minimised as it loads, every model's meshed again in one frame, each upload as big as the biggest before it, over 3 GB in a second.
-        Not shown yet to be what filled that PC. Looked at with it: a minimised window's time stops, in a room too
+        Not shown yet to be what filled that PC
       - the host sees the second player in a landing pose all the time. Looked at first: whether a copy is ever told it stands on the ground
       - who joins has no uis and no terrain, only npcs and block models. Tried again on the newest code first, both windows started by hand as a user does
 ## 0.5 Quest play test 2026-12-21

@@ -381,6 +381,9 @@ static void chunk_gpu_mesh_send(iter* it, byte near) {
         if (!tilemap_uvs) {
             continue;
         }
+        if (!zox_gpu_compute_room()) {
+            break;      // the frame's full: they stay MeshDirty for the next
+        }
         zox_sys_budget_start(chunk_gpu_mesh);
         if (!command->value.x) {
             command->value = gpu_mesh_command_pair();

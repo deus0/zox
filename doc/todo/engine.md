@@ -113,10 +113,10 @@ Design and examples are in [Engine arguments and terminal commands](../engine/ar
 	| the same, joiner | 1839 MB | 946 MB | 943 MB | 59 MB |
 	| meshes staged (`ZOX_VK_STAGING=1`), host | 2332 MB | 1464 MB | 988 MB | 115 MB |
 	| the same, joiner | 1999 MB | 1138 MB | 967 MB | 120 MB |
-- [ ] [vulkan] a window back from being minimised makes every model's mesh again in one frame (GpuRestore): 0.3 to 0.9 seconds its longest frame, measured in
-  release (2026-12-30). Minimised while its world loaded, that frame runs out of uniform memory too ("the frame's rings are full", about 4000 times,
-  `vk_rings_max`) and those dispatches are dropped: a model may be left without its mesh till it's meshed again. Not seen in the pictures taken
-- [ ] [items] made while the window is minimised, about 170 item cubes fail ("Failed [gpu_material_program] for spawn_cube"): spawn_cube wants the gpu at once
+- [ ] [vulkan] a window back from being minimised makes every model's mesh again (GpuRestore), measured in release on Linux with other work on the PC (2026-12-30): its first four frames
+  take 0.6 to 2.5 seconds together, the longest 0.3 to 1.2, then 25 to 120 ms each. Seven thousand models of a room are still coming in after 60 frames, about 25 a frame by the
+  budget there is (2 ms, `zox_vox_gpu_budget_ms`), the nearest not first. To look at: what the first and the fourth frame wait on, and nearest first
+- [ ] [rendering] `spawn_material` and `spawn_material_from_ids` (rendering/pre/material.c) want the gpu at once, so one made while it's gone isn't. Only the debug's render texture cubes use them
 - Dynamic modules ([plan](../plans/dynamic_modules.md)): hot swap games in the editor (a shared library it loads; flecs can't unregister components, a swap
 	may restart the world), add and remove modules with an editor ui
 

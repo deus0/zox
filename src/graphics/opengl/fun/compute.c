@@ -238,6 +238,11 @@ static inline void zox_gpu_compute_uniform_float2_array(guint program, const cha
     glUniform2fv(glGetUniformLocation(program, name), count, (const float*) values);
 }
 
+// may more be dispatched this frame (vulkan's rings, vulkan/fun/compute.c): the driver keeps its own
+static inline byte zox_gpu_compute_room() {
+    return 1;
+}
+
 // runs the bound program over groups, then makes its writes visible to reads, draws and copies after it
 static inline void zox_gpu_compute_dispatch(uint groups_x, uint groups_y, uint groups_z) {
 #ifndef zox_disable_compute

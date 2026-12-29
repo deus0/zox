@@ -321,6 +321,13 @@ void vulkan_compute_barrier(VkCommandBuffer commands, byte after) {
         after ? others | VK_PIPELINE_STAGE_HOST_BIT : VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT, 0, 1, &barrier, 0, NULL, 0, NULL);
 }
 
+// may more be meshed this frame: under half of its rings and pools used, the rest kept for its draws. Asked before a mesh's
+//  first dispatch, whatever its size: it has the other half, so none is too big to ever go. 0: left for the next frame
+static inline byte zox_gpu_compute_room() {
+    vulkan_frame_wait();
+    return vk_ctx->ring_index < vk_rings_max / 2 && vk_ctx->pool_index < vk_pools_max / 2;
+}
+
 static inline void zox_gpu_compute_dispatch(uint groups_x, uint groups_y, uint groups_z) {
     vk_program* program = vk_program_of(vk_compute_bound);
     if (!program || !program->compute_pipeline) {

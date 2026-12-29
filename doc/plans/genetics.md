@@ -18,7 +18,7 @@ A byte each: 0 is the least, 255 the most. These are what people are born with. 
 
 | Gene | Least to most | Changes | Read by |
 |---|---|---|---|
-| height | 1.5 to 1.85 m | the whole body, clothes too | `HeightFloat`, there now |
+| height | 1.5 to 1.8 m | the whole body, clothes too | `HeightFloat`, there now |
 | muscle | 0 to 1 | the nearest of the 6 builds | `BodyBuild`, there now |
 | fat | 0 to 1 | the same | `BodyBuild` |
 | hunch | 0 to 0.25 | the bend of its back | `BodyBuild` |
@@ -155,5 +155,5 @@ Clothes that fit and feet as physics come before steps 3 to 6 (2026-12-30). Fami
 | 2 | Exact muscle and fat now, or the nearest of 6 | the nearest of 6 until clothes fit, or skin shows through shirts |
 | 3 | Leg and body lengths now, or after clothes fit | after. Height and arms now |
 | 4 | Saves and sharing take an array of bytes (core) | yes, at step 5 |
-| 5 | How different people are | gentle at first, 1.5 to 1.85 m, then set by looking at the crowd |
+| 5 | How different people are | gentle at first, 1.5 to 1.8 m, then set by looking at the crowd |
 | 6 | Hair and eye colours from the realm's theme, or natural ones | the theme's, as skin is |

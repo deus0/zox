@@ -188,8 +188,16 @@ float3 share_off(ecs* world, entity e, float3 place, float3 from) {
 
 enum { share_says_nothing, share_says_move, share_says_rest };
 
+// a place that can be told: a number, in the world. Who's told of another can't read it, and takes nothing more of what it's told
+static byte share_is_place(float3 place) {
+    return fabsf(place.x) < trees_max_place && fabsf(place.y) < trees_max_place && fabsf(place.z) < trees_max_place;
+}
+
 // a tick of one: how it goes now against how a copy would by what was last said
 static byte share_often_tick(ecs* world, entity e, share_often* often, float3 place, byte asked, double now) {
+    if (!share_is_place(place)) {
+        return share_says_nothing;
+    }
     const float3 went = share_off(world, e, place, often->last);
     const share_steer* steer = zox_has(e, SteerTo) ? &zox_get(e, SteerTo)->value : NULL;
     const byte arrives = steer && steer->rest && float3_length(share_off(world, e, place, steer->told.place));     // a copy that isn't there yet

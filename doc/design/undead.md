@@ -4,6 +4,7 @@ Skeletons, zombies and ghouls. A body is built from the inside out ([art.md](art
 
 - **A skeleton** is the first layer alone. It's light and quick, and comes apart when it's hit hard
 - **A zombie** is all of them, worn through: skin and muscle missing in places, bone showing, a sick colour. Slow and heavy, with a leg that drags
+- holy light harms them, healing too, and dark magic heals them ([skills.md](skills.md#light-and-dark))
 - **A ghoul** still has its skin, gone dark and grimy (2026-12-30)
 - **Anybody can be one:** what they were in life still shows, so a giant's skeleton is a giant's, a wolf's is a wolf's, and an elder's is bent
 - they come out at night ([rendering.md](../todo/rendering.md)), and in dungeons and ruins

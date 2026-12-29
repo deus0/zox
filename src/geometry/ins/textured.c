@@ -18,13 +18,12 @@ entity spawn_cube_textured_with_shader(
     if (!zox_valid(shader_entity)) {
         return e;
     }
-    guint2 shader = zox_getv(shader_entity, ShaderGPULink);
-    zox_link(world, e, ShaderLink, shader_entity);
-    guint gpu_material = spawn_gpu_material_program(shader);
-    if (gpu_material) {
-        zox_setv(e, MaterialGPULink, gpu_material);
-        MaterialTextured3D attributes = create_MaterialTextured3D(gpu_material);
+    const guint material = link_gpu_material(world, e, shader_entity);
+    if (material) {
+        const MaterialTextured3D attributes = create_MaterialTextured3D(material);
         zox_set_data(e, MaterialTextured3D, attributes);
+    } else {
+        zox_add(e, MaterialTextured3D);     // the restore looks its uniforms up
     }
     return e;
 }

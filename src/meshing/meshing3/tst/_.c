@@ -5,6 +5,7 @@
 #include "model_icon.c"
 #include "gpu_mesh.c"
 #include "gpu_vox_colors.c"
+#include "gpu_frame_full.c"
 #include "mesh_unique.c"
 #include "ao_corners.c"
 
@@ -21,4 +22,9 @@ void zox_tsts_meshing3(ecs* world) {
     zox_tsts_model_icon();
     zox_tsts_chunks3_gpu_mesh();
     zox_tsts_chunks3_gpu_vox_colors();
+    zox_tst_add("gpu_mesh_frame_full", zox_tst_gpu_frame_full_ready, zox_tst_gpu_frame_full_check, 60);
+    zox_tst_set_args("gpu_mesh_frame_full", "--window 128x128");
+    zox_tst_set_app("gpu_mesh_frame_full");
+    zox_tst_set_setup("gpu_mesh_frame_full", zox_tst_renderer_setup_or(NULL), 1);
+    zox_tst_set_manual("gpu_mesh_frame_full");
 }

@@ -9,7 +9,7 @@ What zoxel needs for its first Steam release, an early access one (decided 2026-
 |---|---|---|
 | 1 | **It can be trusted** | a character and its world are always there again, and going on takes seconds. Nothing a player does loses work |
 | 2 | **A whole loop** | explore, fight, loot, sell, buy better, go deeper, and each round is a reason for the next. A new player finds it without being told |
-| 3 | **A character of your own** | made at the start on a simple screen: the character turning, its race, class and name, and a random button. The full one, body and face, comes in early access. Each class plays its own way, with skills enough to choose between and grow into |
+| 3 | **A character of your own** | made at the start on a simple screen: the character turning, its race, class and name, and a random button. The full one, body and face, comes in early access. Each class plays its own way, with skills enough to choose between and grow into ([classes.md](../design/classes.md)). The dark mage is one of them, with skeletons to raise |
 | 4 | **Many peoples** | several races, each with its own body, land and towns, played or met. More body types within each, and no two people look the same, their DNA to look at in a mirror or a pal's viewer |
 | 5 | **Quests to follow** | a town always has one, and they lead from the first morning out to the dungeons. The main story comes in early access |
 | 6 | **Towns that live** | everyone has a home, a job and a way there. They trade, sleep, talk, give quests and remember you |

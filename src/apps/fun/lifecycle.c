@@ -10,7 +10,7 @@ void opengl_dispose_resources(ecs *world) {
         did_dispose_resources = 1;
         rendering = 0;
         minimized = 1;
-        updating_time = 0;
+        updating_time = zox_has(main_app, KeepsTime);
         zox_add(main_app, GpuDispose);
         zox_remove(main_app, GpuDispose);
 #ifdef zox_tests
@@ -34,5 +34,21 @@ void opengl_restore_resources(ecs *world) {
         minimized = 0;
         updating_time = 1;
         skip_time_to_current();
+    }
+}
+
+// a reason to keep time comes while it's minimised (a room joined), or goes (it's out of the room: alone, its time stops)
+static void app_keeps_time_event(iter* it) {
+    (void) it;
+    if (did_dispose_resources && !updating_time) {
+        updating_time = 1;
+        skip_time_to_current();
+    }
+}
+
+static void app_stops_time_event(iter* it) {
+    (void) it;
+    if (did_dispose_resources) {
+        updating_time = 0;
     }
 }

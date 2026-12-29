@@ -20,6 +20,20 @@ Underground spaces under the terrain, explored with the player's light, a home f
 - Ores in their walls, monsters living in them.
 - Caves are dark: the player's light and glowing ores light them.
 
+## Worlds under a dead sun
+
+Some worlds' sun has gone out (2026-12-30). On top it's black and frozen, with a dull red disc in the sky that gives no day ([lighting.md](lighting.md#two-suns)). Everyone who's left lives below.
+
+- caves as big as valleys, lit by mushrooms that glow: tall ones like trees, shelves of them up the walls, small ones underfoot like grass. Blue, green, violet, a colour for each kind and
+  place, so a cavern has its own light
+- they breathe: they're dim and bright in turns, slowly, and that's the day people keep there. All of a cavern goes dark together at night
+- they're all there is to live by: light, food, wood to build with, a drink. A town is round its oldest mushroom, homes in the stems, bridges from cap to cap, spores drifting down
+  like snow
+- the people are pale, with large dark eyes and long hands, and see well where you don't. Daylight is a story to them, and a torch hurts their eyes ([genetics.md](genetics.md))
+- a cave that's dark is one where the mushrooms have died, and what lives there likes it so
+- going up is the dangerous way: frozen towns from before, the undead, the oldest ruins lying open
+- for those born there it's home, not a hell: warm, close, soft light everywhere
+
 ## Open questions
 
 - Monsters spawning in caves only.

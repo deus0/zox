@@ -185,12 +185,34 @@ Later, a play test of a world boss by a whole group in one room: several program
 out, and what it sees and has told back in words. The same orders are what a player gives pals, and a captain guards.
 Then the demon, once races are in and people have their new bodies. The stone guardian is an idea still.
 
+## Land from node graphs ([graphs.md](../design/graphs.md#land))
+Its design is a plan first, for a yes:
+
+1. a graph that makes one chunk's voxels from its tunk's height, beside the code: the same land from both, block for block, and its time a chunk against today's
+2. each node runs over a whole chunk's numbers at once, on a worker, by the nodes models have where they're the same maths
+3. a view of a graph's land, a chunk alone and wide from above, as a picture, so one can be made and judged from a file alone, as blocks are
+4. then the tunk's own maps, caves, what grows. Each lands when it's as fast as what it replaces. Homes, towns and dungeons stay placed in after
+5. a realm's graphs are saved with it and given to who joins, so its land stays the same as the game changes ([saves.md](../modules/saves.md))
+
+## Worlds under a dead sun ([caves.md](../design/caves.md#worlds-under-a-dead-sun))
+A realm of its own kind, after caverns as big as valleys and two suns ([rendering.md](rendering.md)). What can come before, in any cave:
+
+1. glowing mushrooms as blocks, small and tall, in a few colours, by the light of the block graphs (candles are one)
+2. they grow in damp caves, more of them deeper, so a cavern has its own light
+3. the biome Underground Mushroom is there already with its colours (src/biomes/fun/presets.c) and nothing underground to be in
+
 ## Skeletons and zombies ([undead.md](../design/undead.md))
 After the new bodies are in the game (current.md 0.3 item 25), whose layers they are:
 
 1. a skeleton: the bones alone, on the skeleton that walks already
 2. a zombie: the body with some of its layers gone, a colour and a walk of its own
 3. they spawn at night, and in dungeons
+
+## Bodies that stay ([physics.md](../design/physics.md#the-dead-stay))
+1. a body at rest costs nothing a frame: its bones, muscles and brain stop, a shove wakes it. Measured with 100 lying about
+2. it's saved, and stays for days
+3. how it fell is kept with it, and played backwards by what brings it back ([physics.md](../design/physics.md#the-fall-kept)). Tried bare first: a body shoved over, then up again
+4. after the new bodies: it ages a layer at a time, and what raises it or brings it back is a skill
 
 ## The first quests ([quests.md](../design/quests.md#the-first-quests))
 Rats, a town, flowers, wolves, a dungeon. For the first release:
@@ -249,9 +271,12 @@ Each its design first, in doc/design/, agreed before it's built.
 	  ([genetics.md](../design/genetics.md#seeing-them)). After the first genes are in: 1) the helix of one character's genes in a window,
 	  2) a rung pointed at says what it is, its part lit up on the character, 3) the pal viewer's two tabs, Body (all it
 	  shows now) and DNA, once pals have genes, the player's mirror the same two for their own character (for the first release), 4) in the editor, a gene changed there grows the body again
-- classes: what each is good at and how it plays, the skills it starts with and grows into. src/classes is there and empty
+- classes ([classes.md](../design/classes.md)): what each is good at and how it plays, the skills it starts with and grows into. The dark mage first: skeletons (above), then dark bolt, drain and raise dead,
+  and the priest's with them, as light and dark are one work. src/classes is there and empty
 - character creation, a simple screen first (2026-12-30): before a new game, the character seen turning, its race, class and name, and a random button. It can be in
   before races and classes are, with the name and the random button, and they join it as they come. The full one, body and face, is after the release
 - more skills, each from [its how-to](../howto/skills.md), enough for every class to choose between
+  - healing and holy ones ([skills.md](../design/skills.md#healing-and-holy-skills)): heal, holy smite and holy shield first (the shield beside mana shield, they share most), then the wave and the zone,
+    resurrect last, as what a death leaves behind has to be there for it
 - more quests: other objectives than slaying and fetching, chains, by the town's people and the guild
 - after the release ([mvp.md](mvp.md)), a main story: written first, a page. Its places, people and boss are the game's own data, a realm's seed says where

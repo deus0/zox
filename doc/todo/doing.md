@@ -18,12 +18,13 @@ One line each, its next step named. One that stops with work left has it handed 
 | new blocks from graph files, one a task, by the local model | 0.3 item 12 | more of them |
 | the last systems off the main thread by the local model, fewer phases beside it (14, from 20) | 0.3 item 9 | poses in the update |
 | playing together, the sharing plan ([net_sync.md](../plans/net_sync.md)): chat, and the players' list are in. Steps 1 to 8 are in (blocks and doors, a thing shared comes, changes and goes, to who is near, moves in small packets, and npcs are the host's, and another player takes over when the host goes) | 0.3 item 21, 0.4 item 13 | graphics memory that fills in a room, then the two other bugs of a real try, then the new host's save |
-| unlimited blocks ([unlimited_blocks.md](../plans/unlimited_blocks.md)), agreed 2026-12-30: tables as long as the realm has blocks and two bytes in a node, steps 1 and 2, are in | [next.md](next.md) | edits, rays and generators, step 3, begun |
-| an art pass on the people, a woman and a man as a base for the genes, beside the other four (2026-12-30) | 0.3 item 25 | their proportions first |
-| genes that make each villager one of a kind, the body first ([genetics.md](../design/genetics.md)), agreed 2026-12-30 | 0.3 item 24 | height, arms and faces now, then it waits (2026-12-30): clothes that fit and feet come first, so its bodies can go further, then the rest of the body and wolves, item 23 |
+| unlimited blocks ([unlimited_blocks.md](../plans/unlimited_blocks.md)), agreed 2026-12-30: tables as long as the realm has blocks and two bytes in a node, and what carries one, steps 1 to 3 of 8, are in | [next.md](next.md) | the cpu's grids, step 4, begun |
+| an art pass on the people, a woman and a man as a base for the genes | 0.3 item 25 | their skeletons, then muscle, fat, skin and a face |
+| clothes that fit the body that wears them ([clothes_fit.md](../plans/clothes_fit.md)), now that no two bodies are alike | 0.3 item 0 | step 1, coats and trousers of merchants made round the body's own shape |
 
 ## Paused
 Begun, nobody on them now.
+- genes ([current.md](current.md) 0.3 item 24): height, build, arms, skin and faces are in. The rest of the body, then families and wolves, after clothes that fit and feet
 - the floating jelly ([current.md](current.md) 0.3 item 17): its body floats in the main menu. Next where they live, then its skills, a grab and a sting
 - arms and legs by their muscles ([current.md](current.md) 0.3 item 13): both are in. Next what they cost, feet on smooth ground, balance by the muscles, then
   first person and VR bodies a little ahead of the hands, the pose phase out, fingers that curl

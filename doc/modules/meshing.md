@@ -27,7 +27,7 @@ Two parts of meshing live in lights3 as they need the light octrees: terrain's g
 
 ### Tests
 
-`bash bsh/tst.sh all --module meshing` builds it with only the modules it uses. `vox_mesh_grid` and `vox_materials` check the cpu walks, `gpu_mesh` and `gpu_vox_colors` the compute mesher against them, `chunk_mesh_unique` and `chunk_mesh_priority` the chunk's meshes. `perf_meshing` times them all.
+`bash bsh/tst.sh all --module meshing` builds it with only the modules it uses. `vox_mesh_grid` and `vox_materials` check the cpu walks, `gpu_mesh` and `gpu_vox_colors` the compute mesher against them, `gpu_mesh_frame_full` more of them than a frame holds, `chunk_mesh_unique` and `chunk_mesh_priority` the chunk's meshes. `perf_meshing` times them all.
 
 ## Meshing2
 

@@ -1,3 +1,18 @@
+// a spawned thing's own material from its shader (MaterialGPULink), 0 and an error if it couldn't be made
+//  - while the gpu is let go of (a minimised window) it's 0 too, but written down as what was let go of is: the restore
+//    makes it (tst cube_gpu_gone)
+guint link_gpu_material(ecs* world, entity e, entity shader) {
+    const guint material = spawn_gpu_material_program(zox_getv(shader, ShaderGPULink));
+    zox_link(world, e, ShaderLink, shader);
+    zox_setv(e, MaterialGPULink, material);
+    if (!material && did_dispose_resources) {
+        zox_disposed_add(&disposed_materials, e);
+    } else if (!material && render_backend != zox_render_backend_headless) {
+        zox_loge("[%s] has no material, its shader isn't on the gpu", zox_getn(e));
+    }
+    return material;
+}
+
 // lets go of every mesh, texture, shader and material on the gpu
 void gpu_dispose_rendering(ecs* world) {
     zox_each_begin(MeshGPULink);

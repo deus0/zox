@@ -27,6 +27,9 @@ void zox_tsts_characters(ecs* world) {
     zox_tst_set_setup("jump_asked", NULL, 1);
     zox_tst_add("jump_landed", zox_tst_maths_ready, zox_tst_jump_landed_check, 10);
     zox_tst_set_setup("jump_landed", NULL, 1);
+    zox_tst_add("jump_no_time", zox_tst_maths_ready, zox_tst_jump_no_time_check, 10);
+    zox_tst_set_setup("jump_no_time", NULL, 1);
+    zox_tst_set_manual("jump_no_time");
     zox_tst_add("jump_strokes", zox_tst_maths_ready, zox_tst_jump_strokes_check, 10);
     zox_tst_set_setup("jump_strokes", NULL, 1);
     zox_tst_add("player_start", zox_tst_maths_ready, zox_tst_player_start_check, 10);

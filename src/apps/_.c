@@ -21,9 +21,9 @@ void zox_sdl_vulkan_found(SDL_Window* window);
     #include "glfw/_.c"
 #endif
 #include "fun/_.c"
-#include "eve/_.c"
 #include "sys/_.c"
 #include "fun/headless.c"      // turns a system of them on
+#include "eve/_.c"
 
 void module_dispose_apps(ecs* world, void* ctx) {
     (void) world;

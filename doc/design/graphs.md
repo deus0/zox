@@ -22,6 +22,25 @@ Node graphs are how the game is made: what is generated (textures, vox models, b
   of the flow, so what hangs from it (hair, a scarf, a coat's tail) is where it was a little before, later towards its end
 - hair is a node that places locks round a head by its seed, each a curve
 
+## Land
+
+To come (2026-12-30): a chunk is a vox as any model is, so a graph makes it as well. A new kind of world is a file, tuned while looking at it, and not code.
+
+- the nodes are the maths: noise, a distance, a curve, a mix, a mask, a fill of a block up to a height. One graph goes from numbers to the chunk's voxels
+- what it takes in is what's known of the place: where the chunk is, its tunk's maps (height, biome, climate), the realm's seed and blocks ([tunks.md](../modules/tunks.md))
+- a tunk's maps are flat pictures, and can be made by graphs the same way, once for all the chunks over each other
+- a biome is its values and, if it's stranger than others, a graph of its own: floating islands, valleys under a dead sun ([caves.md](caves.md)), pillars
+- a realm's seed picks numbers in it and never code. The same graph gives the same land on every machine
+- **what's built isn't in it**: homes, towns, dungeons and bridges are things of their own, placed into the land ([structures.md](structures.md)). They ask how high and how steep it
+  is, and the ground levelled for them is drawn over the tunk's maps before the graph reads those, as towns and roads do now
+- each node works on the whole chunk at a time and not voxel by voxel, to be as fast as what's written by hand
+- seen as a chunk alone, as any vox is, and as wide land from above, as a value is turned
+- a chunk of a world can be looked into: its graph opened with what went in at that place, and what each node made of it, so what's odd in the land is found at the node it comes from
+- **a realm keeps the graphs it was made by**, in its own folder. Today it keeps its seed and the chunks that were changed, and the rest is made again by whatever the code is by
+  then, so a better mountain moves the land of every old world and leaves a step round what was built. With its graphs an old world stays as it was, and new ones get the new land
+- who joins a room is given the host's graphs with the seed, so both make the same land whatever version or changes each has
+- a node's maths is kept once worlds are made by it: a better noise is a new node beside it
+
 ## The editor
 
 - graphs are designed in the editor: placed, linked, their variables tuned, the result previewed as it changes

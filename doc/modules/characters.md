@@ -63,7 +63,7 @@ One way for every character, 3D or 2D ([jump](../../src/characters/jump/_.c)). I
 - **After a landing** a 2D character waits `zox_jump_land_time2` seconds before its next jump, a 3D one jumps at once.
 - In water an ask is a stroke up ([swimming](../features/water.md#swimming)).
 
-Tests: `jump_asked`, `jump_landed`, `jump_strokes` (bare characters at 240, 60 and 10 frames a second), `jump_uneven`, `jump_press`, `jump_tap`.
+Tests: `jump_asked`, `jump_landed`, `jump_strokes` (bare characters at 240, 60 and 10 frames a second), `jump_no_time` (a frame of no time), `jump_uneven`, `jump_press`, `jump_tap`.
 
 ### Floating
 

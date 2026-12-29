@@ -144,7 +144,7 @@ void skeleton_mesh_gpu_system(iter* it) {
         const byte dispatched = vox_gpu_dispatch_grid(world, e, ready ? &source : NULL, 3, grid, wanted->value, &skin,
             mesh->value, colors->value, &room->value, count);
         zox_vox_gpu_budget_used += get_time_ms() - begin;
-        if (dispatched == vox_gpu_dispatch_refill) {
+        if (dispatched == vox_gpu_dispatch_refill || dispatched == vox_gpu_dispatch_wait) {
             continue;
         }
         // built now (no faces), or once its count's back (vox_gpu_count_system)

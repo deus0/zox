@@ -23,7 +23,7 @@ static byte zox_tst_netpeers_send_transform(ecs* world, entity player, byte id, 
 
 // spawns a room and players, joins them one at a time (each welcomed before the next asks): stage 3 on, then 4 once
 //  all are in
-static byte zox_tst_netpeers_joined_ready(ecs* world, byte* stage, entity* room, entity* players, int count) {
+byte zox_tst_netpeers_joined_ready(ecs* world, byte* stage, entity* room, entity* players, int count) {
     if (*stage < 3) {
         if (!zox_tst_network_spawn_ready(world, stage, room, players, count)) {
             return 0;

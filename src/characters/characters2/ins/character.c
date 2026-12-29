@@ -43,10 +43,8 @@ entity spawn_character2(
     character2_picture(world, e, prefab, realm);
     // TODO: Just use global material here
     // (headless has no shaders)
-    const guint gpu_material = zox_valid(shader_textured2D) ? spawn_gpu_material_program(zox_getv(shader_textured2D, ShaderGPULink)) : 0;
-    if (gpu_material) {
-        zox_link(world, e, ShaderLink, shader_textured2D);
-        zox_setv(e, MaterialGPULink, gpu_material);
+    if (zox_valid(shader_textured2D)) {
+        link_gpu_material(world, e, shader_textured2D);
     }
     return e;
 }

@@ -4,6 +4,15 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 **Contents:** [12-30](#2026-12-30) · [12-29](#2026-12-29) · [12-28](#2026-12-28) · [12-27](#2026-12-27) · [12-26](#2026-12-26) · [12-25](#2026-12-25) · [12-24](#2026-12-24) · [12-23](#2026-12-23) · [12-22](#2026-12-22) · [12-21](#2026-12-21) · [12-19](#2026-12-19) · [12-15](#2026-12-15) · [12-14](#2026-12-14) · [12-12](#2026-12-12) · [12-11](#2026-12-11) · [12-10](#2026-12-10) · [12-09](#2026-12-09) · [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
 ## 2026-12-30
+- 2026-12-30 [networking] a minimised window in a room keeps its time: the host's npcs stood still for everyone while its window was down. Alone it stops as before. Minimised, any
+  program rests to 60 frames a second: with nothing to wait for it took 1.9 cores at the menu and 2.8 in play, now 0.5 and 2.1. A program with no window rested a whole
+  sixtieth on top of each frame's work, so it ran slower than 60 (tst network_keeps_time)
+- 2026-12-30 [networking] a joiner lost every npc and player for good within a second of the host's window being minimised: a jump in a frame of no time pushed by no number, that npc's place
+  wasn't one either, and who was told of it could read nothing more. A jump waits for time, and a place that isn't one is never told (tst jump_no_time, sharing_moves_nowhere)
+- 2026-12-30 [rendering] cubes and bodies made while the window was minimised never showed: their material wants the gpu at once. It's made as the gpu's back (about 170 of the
+  sky's clouds in a world that loaded minimised, tst cube_gpu_gone)
+- 2026-12-30 [vulkan] models stayed without a mesh after a window came back: more were meshed in that frame than its rings hold, and the rest were dropped, 2128 of 4000 in the test. They wait
+  for the next frames (tst gpu_mesh_frame_full, vulkan_compute_room)
 - 2026-12-30 [uis] the letters and front of a health bar were spread as wide as can be over a slime as it pounced: the squash is a Scale3, and what has no scale of
   its own under a canvas went by that one, further up, and not by the canvas's. The nearest scale up now, in 2D too. Since 2026-12-27, not a thing of
   Windows (tst transform3_scale_nearest, healthbar_bounds with squashed fighters)

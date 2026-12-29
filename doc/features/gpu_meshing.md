@@ -74,6 +74,8 @@ A setting, `zox_chunks3_gpu_meshing`: on with vulkan, off with opengl (slower to
   main thread part is ~0.03ms (the dispatch ~0.02ms), a streaming burst ~60 meshes a frame.
   Near chunks go first (`chunk_gpu_mesh_near_system`, `terrain_lod_near`, the same budget): a load screen waits on them alone
   (tst gpu_meshes_near_first).
+- A frame's rings can be full before its budget is (`zox_gpu_compute_room`, [vulkan.md](../engine/vulkan.md)), as when every model is meshed again after a restore: the rest keep
+  their `GridFilled` or `MeshDirty` and go in the next frames (2026-12-30, tst gpu_mesh_frame_full). They were dropped, read as models with no faces
 - As many faces must be written as were counted: a mesh that wrote others is logged once (`[gpu mesh] mesh [..] counted [..] faces
   and wrote [..]`, tagged `MeshMiswritten`), a driver's fault
 - `chunk_gpu_mesh_count_system` reads its count once the fence passes: over its room it grows and gets `BuildMesh`,

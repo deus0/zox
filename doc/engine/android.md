@@ -41,7 +41,7 @@ publication and non-background centre pixels required. The adb runner also minim
 focus-loss/restore events, the same process id, and crash and graphics errors. `gpu_restore_android` does this in a live
 game with terrain and UI visible, and checks the real dispose/restore hooks, GPU resource counts and before/after views.
 Initialization systems record entities whose GPU creation was skipped while disposed, and the normal disposed lists restore
-exactly those entities. Do not infer this from `MeshDirty` or `BuildMesh`: doing so allocated 24 unwanted colour buffers
+exactly those entities, materials too (`link_gpu_material`, rendering/fun/gpu_links.c, 2026-12-30: what's spawned meanwhile has its material made as the gpu's back). Do not infer this from `MeshDirty` or `BuildMesh`: doing so allocated 24 unwanted colour buffers
 for invisible block models. `gpu_restore_pending` covers an initialization interrupted by disposal and an entity spawned
 afterward (six checks); `gpu_restore_game` requires exact native resource counts before and after restoration.
 On 2026-12-06 the x86_64 Vulkan emulator using the host Radeon 780M passed `render_smoke` (8,000 red cube pixels),

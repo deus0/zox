@@ -29,6 +29,9 @@ Rendering, XR, cutscenes, sounds: features to do, by module. The near queue is i
 	- [ ] light that comes off a lit block, its colour in it: a red wall warms the floor beside it. One bounce of the flood, first
 	  tried on a still room and compared with the same room rendered in MagicaVoxel
 	- [ ] the sun from a side: what stands in its way is in shade, longer in the evening ([lighting](../plans/lighting.md))
+	- [ ] two suns ([design](../design/lighting.md#two-suns)): a realm can have any number and their light is summed, but a camera gets one direction and colour
+	  (the brightest's) and the sky draws one. So a second of each for the camera and the shaders, an orbit of its own for each (`DayLength`, `DayStart` are there, its
+	  tilt isn't), and zoxel picks a realm's suns by its seed. Drawing two and lighting faces by both needs no shadows, those come with the sun from a side
 	- each measured: the light's time a chunk, its memory, fps, on the headset too
 - Settings that suit the device (2026-12-24): on a first run the game times a few seconds of play, then sets Downscale and the
   view distance by it. A slider moved by hand stays as it was put. Slow phones on web need it most, web draws at full

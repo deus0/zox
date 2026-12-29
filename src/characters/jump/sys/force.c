@@ -12,7 +12,7 @@ void jump_force_system(iter* it) {
     for (int i = 0; i < it->count; i++) {
         zox_sys_o(Acceleration3D, acc);
         zox_sys_o(Jump, jump);
-        if (jump->value <= 0) {
+        if (jump->value <= 0 || delta_time <= 0) {     // a stopped clock: a share of no time isn't a number, and its place wasn't after
             continue;
         }
         if (jump->value > zox_jump_time) {

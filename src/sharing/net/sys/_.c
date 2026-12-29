@@ -1,8 +1,14 @@
 #include "receive.c"
 #include "send.c"
 #include "place.c"
+#include "keep_time.c"
 
 void zox_systems_sharingnet(ecs* world) {
+    zox_system(
+        net_keeps_time_system,
+        zoxp_update,
+        [none] apps.App
+    );
     zox_system(
         share_place_system,
         zoxp_update,

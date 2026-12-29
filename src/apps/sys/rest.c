@@ -1,7 +1,7 @@
 #ifndef zox_windows
 #include <time.h>
 #endif
-// a program with no window has no screen to wait for: what's left of a sixtieth of a second is slept, or its frames would take
+// a program with no window, or a minimised one, has no screen to wait for: what's left of a sixtieth of a second is slept, or its frames would take
 //  every core for nobody
 //  - not in a test, nor a run made fast (timing's time_fast): those want every frame they can get. --fps asks for its own rate
 #define headless_frame (1.0 / 60)      // seconds

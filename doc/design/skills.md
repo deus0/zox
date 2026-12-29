@@ -32,3 +32,35 @@
 - a call that brings every ally in reach of it to fight by your side, against who attacked you
 - the reach is the skill's own, as how much it costs and how soon it's ready again are
 - an elder calls as soon as they're attacked, so a town stands up for its elder
+
+## Light and dark
+
+- **Holy light** heals the living and harms the undead
+- **Dark magic** is its mirror: it heals the undead and harms everyone else
+- so each skill of either is one thing, and who it lands on says what it does. A heal zone burns a zombie that walks into it, and a dark one mends it
+
+## Healing and holy skills
+
+A healer's set, for a priest's class and for anyone who learns them. Light that's warm and soft on friends, and hard and white on what's hit.
+
+- **Heal:** one friend, or yourself. Quick and cheap, a few in a row for a big wound. With nobody aimed at it's yours
+- **Heal wave:** leaves your hand for a hurt friend and goes on to the next one near them, a few times, each a little less. It finds who needs it most
+- **Heal zone:** a ring of light on the ground that heals who stands in it, for as long as it lasts. A place to fall back to, so a fight has a middle
+- **Holy smite:** a bolt of light from above on one enemy. It hurts the undead far more ([undead.md](undead.md))
+- **Holy shield:** a shell of light round a friend that takes so much harm and then breaks. Its harm is counted for itself, where a mana shield is paid from your own mana
+- **Resurrect:** brings back someone who's died, by their body, with part of their health. It takes long, and all your mana, so not in the thick of it. They rise as they fell, backwards
+  ([physics.md](physics.md#the-fall-kept))
+
+Ideas, not agreed yet:
+- someone dead stays by their body as a ghost ([ghosts.md](ghosts.md)) and sees who's trying. The longer they've been dead the harder it is, till the body's gone
+- who you heal remembers it: a town likes a healer, and a villager brought back never forgets
+
+## Dark magic
+
+A necromancer's set, and what the undead and their masters use. Slow, cold and dim, light going out where it lands. All proposals:
+
+- **Drain:** takes health from the living and gives it to who cast it
+- **Dark bolt:** harms the living, and mends one of the undead it hits
+- **Blight:** a dark ring on the ground, the heal zone's mirror. Grass dies in it
+- **Raise dead:** a body gets up and fights for you a while, as whichever of the undead is left of it. It gets up by its own fall turned round, wrongly ([physics.md](physics.md#the-fall-kept))
+- who uses it is seen to: people shy away, guards ask questions, and it shows on the skin over time

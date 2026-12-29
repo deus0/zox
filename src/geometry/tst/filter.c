@@ -164,4 +164,9 @@ void zox_tsts_geometry() {
     zox_tst_set_app("camera_filter");
     zox_tst_set_app("render_smoke");
     zox_tst_set_app("restore_smoke_cube");
+    zox_tst_add("cube_gpu_gone", zox_tst_cube_gone_ready, zox_tst_cube_gone_check, 30);
+    zox_tst_set_setup("cube_gpu_gone", zox_tst_render_smoke_setup, 1);
+    zox_tst_set_args("cube_gpu_gone", "--window 64x64");
+    zox_tst_set_app("cube_gpu_gone");
+    zox_tst_set_manual("cube_gpu_gone");
 }

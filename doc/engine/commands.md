@@ -28,7 +28,7 @@ and add it to this doc and to `--help` too.
 | `--nodecor` | no window decorations | apps |
 | `--window WxH` | a window this size, windowed (tests that draw little: `zox_tst_set_args`, [tests.md](../howto/tests.md) Render tests) | [apps](../../src/apps/_.c) |
 | `--background` | hidden window, no sound, no mouse lock or focus pause (tests use it) | apps |
-| `-z` `--headless` | no window, a game in text plays in the terminal. Sixty frames a second at most, unless `--fps` says | apps |
+| `-z` `--headless` | no window, a game in text plays in the terminal. Sixty frames a second at most, unless `--fps` says, as a minimised window has | apps |
 | `--vsync` `--enablevsync` | vsync on | apps |
 | `--novsync` `--disablevsync` | vsync off | apps |
 | `-tu` `--tinyui` | UI scale 1 | [ui](../../src/ui/fun/arguments.c) |

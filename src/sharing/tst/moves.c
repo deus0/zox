@@ -6,6 +6,8 @@
 //  - sharing_moves_lost: its turn's packet never comes. Then all of them come after what the journal says, or before the thing itself
 //  - sharing_moves_bare: things without bodies are moved there
 //  - sharing_moves_owner: what's its owner's alone isn't on a copy, nor on its part, and one marked Shared too is told to nobody
+//  - sharing_moves_nowhere: a thing whose place isn't one (not a number, or past the world's end) has nothing said of it, and what's
+//    said of another beside it is read: one such ended the peer, which lost every copy it had (2026-12-30)
 //  - no frames: its clock is the test's own, and what the frames would run is run here
 //  - run: bash bsh/tst.sh sharing_moves
 enum {
@@ -301,4 +303,40 @@ static void zox_tst_sharing_moves_owner_check(ecs* world) {
         zox_add_id(own[1], zox_id(Shared));
     }
     zox_delete(kind);
+}
+
+static void zox_tst_sharing_moves_nowhere_check(ecs* world) {
+    zox_tst_shared_moves_begin(world);
+    const entity kind = zox_tst_shared_moves_kind(world, 0), to = zox_tst_sharing_peer(world), from = zox_tst_sharing_peer(world);
+    entity things[2];
+    for (byte i = 0; i < 2; i++) {
+        things[i] = zox_ins(world, kind);
+        zox_setv(things[i], Position3D, ((float3) { 10, 0, i }));
+        share(world, things[i]);
+    }
+    share_peer* peer = zox_getv(to, SharePeer);
+    int packets = 0, unread = 0;
+    for (int i = 0; i < 300; i++) {
+        zox_current_time += 1.0 / 60;
+        const float nowhere = i < 150 ? NAN : 1e9f;
+        zox_setm(things[0], Position3D, i < 30 ? float3_zero : float3_single(nowhere));
+        zox_setm(things[1], Position3D, ((float3) { 10 + i / 30.0f, 0, 1 }));
+        zox_setm(things[1], Velocity3D, ((float3) { 2, 0, 0 }));
+        zox_tst_shared_moves_tell(world);
+        byte what;
+        trees_cursor packet;
+        for (size_t at = 0; share_next_entry(&peer->moves, &at, &what, &packet); packets++) {
+            unread += !share_moved_hear_packet(world, from, zox_getv(from, SharePeer), packet, share_entry_place(&packet), zox_current_time);
+        }
+        peer->moves.length = peer->out.length = 0;
+    }
+    zox_tst_check(packets > 1, "[%i] packets of the thing that has a place", packets);
+    zox_tst_check(!unread, "[%i] of [%i] packets can't be read", unread, packets);
+    for (byte i = 0; i < 2; i++) {
+        zox_delete(things[i]);
+    }
+    zox_delete(kind);
+    zox_delete(to);
+    zox_delete(from);
+    zox_tst_shared_moves_end(world);
 }

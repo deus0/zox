@@ -25,3 +25,15 @@
 - Some creatures hunt in the dark, some flee from light. A lit room is safer from the first, a torch keeps the second off
 - Plants grow by it
 - Anything can make shade to hide in: a crown, a table, a wall you built
+
+## Two suns
+
+Some worlds have two, each in an orbit of its own. It says at a look that this isn't home ([art.md](art.md#where-it-comes-from)).
+
+- a big warm one and a small one, white or blue. Each lights things from where it is, in its own colour, so a wall is gold on one side and pale blue on the other
+- two shadows of everything, that swing apart and together over the day, each filled a little by the other sun's colour
+- their days differ, so no two days are the same: a noon with both is fierce and flat, an evening of one is the morning of the other
+- now and then one goes behind the other, and it's dim and strange for a while
+- a night without either is rare on some worlds, and worth fearing: it's when the undead walk ([undead.md](undead.md))
+- how many suns, their sizes, colours and orbits are the realm's, from its seed. One is the common thing
+- on some it's dead, and their people live in caves by the light of mushrooms ([caves.md](caves.md#worlds-under-a-dead-sun))

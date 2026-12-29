@@ -5,6 +5,7 @@
 //  - jump_landed: it lands once, on ground it's on after its push, not on the ground it leaves; then it can jump again, a 2D
 //    one after zox_jump_land_time2, in seconds (it was counted in frames, longer the slower they were)
 //  - jump_strokes: in water it's pushed up a frame each time it's asked, with no jump begun
+//  - jump_no_time: a frame of no time as it's pushed (a minimised window's clock) pushes by nothing, and it jumps as high after
 //  - run: bash bsh/tst.sh jump_landed
 static const double zox_tst_jump_frames[] = { 1.0 / 240, 1.0 / 60, 0.1 };
 static int zox_tst_jumps_seen, zox_tst_lands_seen;
@@ -137,4 +138,27 @@ static void zox_tst_jump_strokes_check(ecs* world) {
     }
     zox_tst_check(!zox_has(e, Jump), "a stroke began a jump");
     zox_delete(e);
+}
+
+static void zox_tst_jump_no_time_check(ecs* world) {
+    const double delta = zox_delta_time;
+    zox_delta_time = 1.0 / 60;
+    float speeds[2];
+    for (byte stops = 0; stops < 2; stops++) {
+        const entity e = zox_tst_jumper(world, 0);
+        zox_setv(e, Jump, zox_jump_time);
+        speeds[stops] = zox_tst_jump_step(world, e, 0);
+        if (stops) {
+            zox_delta_time = 0;
+            zox_run(world, zox_id(jump_force_system));
+            const float push = zox_getv(e, Acceleration3D).y;
+            zox_tst_check(push == 0, "a frame of no time pushes by [%f]", push);
+            zox_setv(e, Acceleration3D, float3_zero);
+            zox_delta_time = 1.0 / 60;
+        }
+        speeds[stops] += zox_tst_jump_pushed(world, e, 0);
+        zox_delete(e);
+    }
+    zox_tst_check(fabsf(speeds[0] - speeds[1]) < 0.001f, "it jumps at [%f], with a frame of no time in it at [%f]", speeds[0], speeds[1]);
+    zox_delta_time = delta;
 }

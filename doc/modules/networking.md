@@ -54,6 +54,10 @@ The host's port is udp, the first free of 12346 to 12353: a firewall there has t
 6. One that joins again while the host still has it (its network was out, or its program ended and it's back at the same port) is a new peer there with the same id: each join has a number of its own, so the
    two sides' journals begin together. A client's journal with its next host begins as it's welcomed
 
+**In a room, a minimised program's time goes on** (2026-12-30): the host's npcs walk and its room is answered, who joined follows along. Alone it stops, as before.
+`net_keeps_time_system` ([keep_time.c](../../src/sharing/net/sys/keep_time.c)) is the one place that decides it, by there being a room (`NetRoom`) or one it's in (`NetJoined`): it puts
+`KeepsTime` on the app or takes it off, so no way out of a room has to remember. Minimised, a program draws nothing and rests to 60 frames a second, alone too.
+
 ## When the host drops
 
 The room goes on with one of its players ([takeover.c](../../src/networking/fun/takeover.c)), whether the host said it leaves or was silent for 15 seconds.

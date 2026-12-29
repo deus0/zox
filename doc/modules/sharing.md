@@ -74,6 +74,7 @@ takes for its own legs'. Its height on the ground is its own ground's. One witho
 - `WalksItself` on a prefab: its copies aren't pushed along or turned here, its own move does that by `SteerTo` (characters: [characters3/sys/steer.c](../../src/characters/characters3/sys/steer.c)). It can go no faster than it can, so it's put there from 3 metres off, not 16
 - `HeightItself` on one: how high it is is its own doing (one that floats), neither told nor corrected
 - Anything but those two marked `SharedOften` goes as any other, with an error in the log
+- A place that isn't a number, or is past the world's end, isn't told: who's told can't read it, and takes nothing more from that peer (2026-12-30)
 - One without a `Velocity3D` has no speed to say, so it's said each time it's 25 cm on
 - A thing marked needs a `Position3D` of its own as it's shared
 
@@ -153,4 +154,4 @@ Thirty npcs that walk 2 to 8 metres every 3 to 7 seconds, near each of 3 peers, 
 
 ## Tests
 
-`sharing_copies`, `sharing_between`, `sharing_behind`, `sharing_broken`, `sharing_near`, `sharing_near_first`, `sharing_moves`, `sharing_moves_lost`, `sharing_moves_bare` and `sharing_moves_owner` in one world, `network_lan_sharing`, `network_lan_near` and `network_lan_moves` on three machines, in [tests.md](../engine/tests.md).
+`sharing_copies`, `sharing_between`, `sharing_behind`, `sharing_broken`, `sharing_near`, `sharing_near_first`, `sharing_moves`, `sharing_moves_lost`, `sharing_moves_bare`, `sharing_moves_nowhere` and `sharing_moves_owner` in one world, `network_lan_sharing`, `network_lan_near` and `network_lan_moves` on three machines, in [tests.md](../engine/tests.md).

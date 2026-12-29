@@ -323,6 +323,7 @@ byte vox_gpu_fill_grid(ecs* world, const vox_gpu_source* source, byte grids, Gri
 }
 
 #define vox_gpu_dispatch_refill 3   // its depth changed since it filled: filled again (BuildMesh), nothing dispatched
+#define vox_gpu_dispatch_wait 4     // the frame has no room for more (zox_gpu_compute_room): it stays GridFilled for the next
 
 // dispatches a gpu vox mesh's filled grid (GridFilled, grids as filled) from its source (NULL gone: nothing drawn),
 //  main thread, a vox_gpu_dispatch_* returned: its count comes back (vox_gpu_count_system), its grid kept till then
@@ -337,6 +338,9 @@ byte vox_gpu_dispatch_grid(ecs* world, entity e, const vox_gpu_source* source, b
             zox_remove(e, GridFilled);
             zox_add(e, BuildMesh);
             return vox_gpu_dispatch_refill;
+        }
+        if (!zox_gpu_compute_room()) {
+            return vox_gpu_dispatch_wait;
         }
         const VoxelNode* neighbors[6];
         const entity vox = source->vox;
