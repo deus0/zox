@@ -11,6 +11,10 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-29 [saves] leaving a game saves first in a saving state with its screen (Cancel, and once it failed why with Back and Leave without saving), the retry at the menu and its 30 s gone: the terrain no longer loads back behind the menu
 - 2026-12-29 [neurals] one kind of brain, small neurons an entity each beside clusters: they steer each other, clusters take turns when a brain can't
   run them all, a brain that stops getting better grows. The packed brain is gone (modules/neurals.md), xor isn't learnt yet
+- 2026-12-29 [towns] a town and a city have a shop, a village seldom (`home_types`' shop, fun/shop.c, tst shop): its front, a counter and stands, its
+  merchant's home over it, a cellar, its merchant behind the counter by the town's rank. Its furniture is files of res/graphs/blocks
+- 2026-12-29 [tools] view_structure shows a front from the street and a cellar, on the gpu unless `--software`, its views in order past ten
+- 2026-12-29 [nodes] a block's file says the light it gives off (`light=`)
 - 2026-12-29 [flecs] ten more systems off the main thread, 22 of 48, the 25 left with their reasons beside them ([refactors.md](refactors.md))
 - 2026-12-29 [stats] a dead body with a skeleton keeps its size and falls, it shrank away within a second before; slimes still shrink
 - 2026-12-29 [tools] `view_block` and `view_item`: one of them from every side with other seeds, its faults in words, its graph as the editor draws it, and a

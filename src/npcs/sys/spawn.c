@@ -96,6 +96,7 @@ static inline byte npcs_spawn_dungeon_monsters(ecs* world, entity chunk, entity 
 }
 
 #include "elder.c"
+#include "merchant.c"
 
 // its column's population on its region's map (fun/population.c): towns busy, the wild quiet, all of it till the map's made
 static inline int npc_chunk_population(ecs* world, entity chunk) {
@@ -230,6 +231,9 @@ void terrain_characters_spawn_system(iter* it) {
             int3_scale(chunk_position->value, chunk_length), chunk_length, cscale->value, seed->value,
             realm_characters, realm_characters_count, render_distance->value, zox_has(e, Invisible));
         npcs_spawned_this_frame += npc_spawn_elder(world, e, realm, terrain, voctree, voctree_above, depth->value,
+            int3_scale(chunk_position->value, chunk_length), cscale->value, realm_characters, realm_characters_count,
+            render_distance->value, zox_has(e, Invisible));
+        npcs_spawned_this_frame += npc_spawn_merchant(world, e, realm, terrain, depth->value,
             int3_scale(chunk_position->value, chunk_length), cscale->value, realm_characters, realm_characters_count,
             render_distance->value, zox_has(e, Invisible));
         if (weights_total <= 0) {

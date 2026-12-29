@@ -8,6 +8,7 @@
  *      - Walls
  *      - Roads, street lamps
  *      - Highways between them (fun/highways.c)
+ *      - A shop by its square, its merchant's home over it (fun/shop.c)
  *      - A portal to another town, in a building of its own (fun/portal_house.c)
  *      - NPCs
  *      - Respawn Points
@@ -23,6 +24,7 @@ byte zox_disable_homes = 0;
 #include "fun/build.c"
 #include "fun/home.c"
 #include "fun/portal_house.c"
+#include "fun/shop.c"
 #include "fun/paths.c"
 #include "fun/astar.c"
 #include "fun/town.c"

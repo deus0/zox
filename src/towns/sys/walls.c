@@ -140,7 +140,13 @@ void town_walls_system(iter* it) {
             .sign = town_block_index(world, realm, zox_id(BlockSignMounted)), .shelf = town_block_index(world, realm, zox_id(BlockBookshelf)),
             .torch = torch_id,
             .flowers = town_block_index(world, realm, zox_id(BlockFlowerBox)), .smash = smash, .smash_count = smash_count,
-            .smash_max = home_smash_max };
+            .smash_max = home_smash_max,
+            .shop_window = town_block_index(world, realm, zox_id(BlockShopWindow)), .awning = town_block_index(world, realm, zox_id(BlockAwning)),
+            .awning_edge = town_block_index(world, realm, zox_id(BlockAwningEdge)), .shop_sign = town_block_index(world, realm, zox_id(BlockShopSign)),
+            .lantern = town_block_index(world, realm, zox_id(BlockLanternMounted)), .stand = town_block_index(world, realm, zox_id(BlockDisplayStand)),
+            .display = town_block_index(world, realm, zox_id(BlockDisplayShelf)), .counter = town_block_index(world, realm, zox_id(BlockCounter)),
+            .till = town_block_index(world, realm, zox_id(BlockTill)), .stool = town_block_index(world, realm, zox_id(BlockStool)),
+            .crate = town_block_index(world, realm, zox_id(BlockCrate)), .barrel = town_block_index(world, realm, zox_id(BlockBarrel)) };
         if (!blocks.filler) {
             lamp_id = 0;
         }
@@ -221,6 +227,8 @@ void town_walls_system(iter* it) {
             int3 glow_block;
             if (homes[k].portal) {
                 build_portal_house(&building, &homes[k], &blocks);
+            } else if (homes[k].style == home_type_shop) {
+                build_shop(&building, &homes[k], &blocks, &glow_block);
             } else {
                 build_home(&building, &homes[k], &blocks, &glow_block);
             }

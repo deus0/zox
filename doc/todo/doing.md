@@ -14,7 +14,7 @@ Every task taken from a doc/todo file, its file named (decided 2026-12-22); done
 One line each, its next step named. One that stops with work left has it handed on the same day, or moves to Paused.
 | work | item | next |
 |---|---|---|
-| shops: the shop building | [current.md](current.md) 0.3 item 10 | wares, worth and buying, then the smithy, farmhouse and guard tower, then the houses' polish |
+| shops: their wares, worth and buying | [current.md](current.md) 0.3 item 10 | the smithy, farmhouse and guard tower, then the houses' polish |
 | neurals as small neurons and clusters, the brain editor | 0.3 item 1 | the editor's window, then slower clusters and shared weights, then a proposal for npcs' movement |
 | graph files for blocks and items, their viewers | 0.3 item 12 | new blocks, one a task, by the local model |
 | the last 25 systems off the main thread, one at a time by the local model | 0.3 item 9 | fewer phases, one at a time once arms and legs are in |

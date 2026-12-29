@@ -7,24 +7,43 @@ static byte town_home_fits(const TownShape* shape, int2 at, byte2 size) {
     return inside && town_gate_road_clear(shape, at, size);
 }
 
-#define elder_house_gap 4     // blocks from its town's square to its front
+#define town_square_gap 4     // blocks from its square to the front of a building on it
+#define shop_village_one_in 4   // villages with one
+#define shop_square_of 4        // of this many shops, all but one try its square first
 
-// where a town's elder's house stands: on a side of its square, its door to it, the side across from the gate first (seen as one
-//  comes in), as large as there's room for. 0 if there's none
-static byte elder_house_place(const TownShape* shape, int2* at, byte2* size, byte* facing) {
-    static const byte2 halves[] = { { 4, 6 }, { 4, 5 }, { 3, 5 }, { 3, 4 } };
+static const byte2 elder_house_halves[] = { { 4, 6 }, { 4, 5 }, { 3, 5 }, { 3, 4 }, { 0, 0 } };
+static const byte2 shop_halves[] = { { shop_half_wide, 6 }, { shop_half_wide, shop_half_deep_least }, { 0, 0 } };
+
+// where a building stands on a side of its town's square, its door to it, the side across from the gate first (seen as one comes
+//  in), as large as there's room for of its halves (across and deep, the largest first), clear of those placed. 0 if there's none
+static byte town_square_place(const TownShape* shape, const byte2* halves, const int2* positions, const byte2* sizes, byte placed,
+    int2* at, byte2* size, byte* facing)
+{
     static const byte sides[] = { 2, 1, 3, 0 };
-    for (byte i = 0; i < sizeof(halves) / sizeof(*halves) * 4; i++) {
+    for (int i = 0; halves[i / 4].x; i++) {
         const byte2 half = halves[i / 4];
         const byte side = (shape->gate_side + sides[i % 4]) & 3;
-        *at = int2_add(shape->center, build_turn(side, 0, town_square_half + elder_house_gap + half.y));
+        *at = int2_add(shape->center, build_turn(side, 0, town_square_half + town_square_gap + half.y));
         *size = side & 1 ? (byte2) { half.y * 2, half.x * 2 } : (byte2) { half.x * 2, half.y * 2 };
         *facing = (side + 2) & 3;
-        if (town_home_fits(shape, *at, *size)) {
+        byte clear = town_home_fits(shape, *at, *size);
+        for (byte k = 0; k < placed && clear; k++) {
+            clear = abs(at->x - positions[k].x) * 2 > size->x + sizes[k].x + 2 || abs(at->y - positions[k].y) * 2 > size->y + sizes[k].y + 2;
+        }
+        if (clear) {
             return 1;
         }
     }
     return 0;
+}
+
+static inline byte elder_house_place(const TownShape* shape, int2* at, byte2* size, byte* facing) {
+    return town_square_place(shape, elder_house_halves, NULL, NULL, 0, at, size, facing);
+}
+
+// whether a town has a shop: every town and city, a village seldom
+static byte town_has_shop(ecs* world, entity town, lint seed) {
+    return town_settled(world, town) > settled_village || seed_of(seed, "shop", 0) % shop_village_one_in == 0;
 }
 
 // TODO: Add Region Position to Town Positions
@@ -85,8 +104,8 @@ void homes_spawn_system(iter* it) {
         }
         // placed: only placed homes count, a failed try left a gap the next ones checked against
         // its square first, in its middle, homes placed round it (fun/town.c)
-        int2 home_positions[spawn_count + 3];
-        byte2 home_sizes[spawn_count + 3];
+        int2 home_positions[spawn_count + 4];
+        byte2 home_sizes[spawn_count + 4];
         home_positions[0] = position->value;
         home_sizes[0] = byte2_single(town_square_half * 2 + 1);
         // clear of its walls, room for a road round them (8 left homes in walls up to 12 thick); its walls curve
@@ -100,6 +119,23 @@ void homes_spawn_system(iter* it) {
             const int2 at = home_positions[placed];
             spawn_elder_house(world, prefab_elder_house, e, seed->value, at, home_sizes[placed], home_floor_level(terrain_height_at(&th, at)), facing);
             placed++;
+        }
+        // its shop: by the square more often than not, else among the homes, there too when the square's full
+        if (town_has_shop(world, e, seed->value)) {
+            int2* at = &home_positions[placed];
+            byte2* shop_size = &home_sizes[placed];
+            byte found = seed_of(seed->value, "shop place", 0) % shop_square_of &&
+                town_square_place(&shape, shop_halves, home_positions, home_sizes, placed, at, shop_size, &facing);
+            for (int k = 0; k < portal_house_tries && !found; k++) {
+                found = region_place_rect(seed->value + 4099 + k * 6151, town_position2, town_size2, padding, byte2_single(shop_half_wide * 2),
+                    byte2_single(shop_half_wide * 2 + 1), home_padding, home_positions, home_sizes, placed, NULL, NULL, 0, max_attempts) &&
+                    town_home_fits(&shape, *at, *shop_size);
+                facing = home_facing_to(*at, position->value);
+            }
+            if (found) {
+                spawn_shop(world, prefab_shop, e, position_seed2(seed->value, *at), *at, *shop_size, home_floor_level(terrain_height_at(&th, *at)), facing);
+                placed++;
+            }
         }
         const byte homes_end = placed + spawn_count;
         for (int k = 0; k < spawn_count * 3 && placed < homes_end; k++) {

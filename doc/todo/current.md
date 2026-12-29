@@ -106,11 +106,15 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
         5. tags put on and taken off in one frame, then drawing first
         6. poses in update, once every limb is moved by its muscles
 10. [ ] [towns] shops: dyes, a merchant, the shop's house, then buying (in work, [next.md](next.md)), then smithy, farmhouse and guard tower
+      - done: dyes, merchants, the shop's house with its merchant in it. Next its stock, worth and buying
+      - its merchant is behind the counter at night too, who should sleep over the shop ([shops.md](../design/shops.md))
       - an npc picks what it wears itself, by what it sees an item is worth ([items.md](../design/items.md#worth)): merchants go for the
         dearest hat they can afford. With the shop's prices, both need an item's worth
 11. [ ] [towns] the houses there are now, gone over for polish once the shop is in: each type shot by view_structure in and out, by day and
       night, what looks plain or wrong listed with its picture, then done a type at a time, what the shop does well (awning, wide
       windows, lamps, a sign) reused where it fits
+      - the elder's house at night: its windows are dark from outside though it's lit inside
+      - upper floors are bare, a table and a lamp: the shop's has a home's things (`build_shop_home`)
 12. [ ] [blocks] new blocks made as node graph files, many small ones for the local model, a block a task: written as in
       [patterns/blocks.md](../patterns/blocks.md), its sheet and `view_block`'s `no faults` in the review. Eight tasks of two or three are
       queued (2026-12-29, blocks-*), their files go to the game as they land
@@ -170,6 +174,8 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - what a page can't say simply is a step to make simpler in the engine: a file in place of code, a tool in place of a look by eye
       - each is tried by a small task made from the page alone. What went wrong in it is put right in the page before the next
 ## 0.4 Play test 2026-12-29
+0. [ ] [saves] a continued character can wait 40 s or more for its chunks: player_game_saves stalls so in 4 of 8 runs on a busy PC
+      (2026-12-29), before the shops too. What the chunks wait on is to find, a real continue would hang as long ([bugs.md](bugs.md))
 1. [ ] [saves] leaving a game says "Your character could not be saved": why the save fails (its log line first). A leave now
       saves first and says so on a saving screen (Cancel, and once it fails why, with Back and Leave without saving), so the error text
       the screen shows is the one to read

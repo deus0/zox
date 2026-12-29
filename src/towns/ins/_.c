@@ -1,4 +1,5 @@
 #include "town.c"
 #include "home.c"
 #include "elder_house.c"
+#include "shop.c"
 #include "portal_house.c"

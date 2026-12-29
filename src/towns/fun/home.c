@@ -61,6 +61,8 @@ typedef struct {
     byte shelf;         //  BlockFlowerBox, 0 for none
     byte torch;
     byte flowers;
+    byte shop_window, awning, awning_edge, shop_sign, lantern;  // a shop's front (fun/shop.c), BlockShopWindow and so on
+    byte stand, display, counter, till, stool, crate, barrel;   //  and inside
 } HomeBlocks;
 
 // its stairwell's light (two levels): a window in the wall by its stairs, or a lamp at their top
@@ -77,14 +79,16 @@ typedef struct {
     byte eaves;         // columns its roof hangs out over its walls
     byte raised;        // blocks its floor stands over the ground, on a plinth, steps up to its door
     byte hall;          // one long room in a timber frame, its walls stone (build_home_hall)
+    byte cellar;        // a level under its ground
 } HomeType;
 
 // one level types first: deep homes (a half depth of home_deep or more) pick any of the first home_types_any, the rest only
-//  those; the elder's is no home's (ins/elder_house.c)
-#define home_types_count 6
+//  those; the elder's and a shop are no home's (ins/elder_house.c, shop.c)
+#define home_types_count 7
 #define home_types_any 5
 #define home_types_one_level 3
 #define home_type_elder 5
+#define home_type_shop 6
 #define home_deep 4
 static const HomeType home_types[home_types_count] = {
     { "hut", 1, 0, 0, 0 },
@@ -93,6 +97,7 @@ static const HomeType home_types[home_types_count] = {
     { "house", 2, 1, 0, home_stair_window },
     { "tower", 2, 0, 1, home_stair_lamp },
     { "elder", 1, 2, 0, 0, 1, 2, 1 },
+    { "shop", 2, 1, 0, 0, 1, 0, 0, 1 },
 };
 
 static inline const HomeType* home_type(byte style) {
@@ -123,9 +128,9 @@ static inline TownHome town_home(ecs* world, entity home) {
         zox_has(home, ZoxName) ? zox_get(home, ZoxName)->value : NULL, (uint) zox_getv(home, Seed), zox_has(home, PortalHouse) };
 }
 
-// a town's buildings, its homes, its elder's house, then its portal house: how many
+// a town's buildings, its homes, its elder's house, its shop, then its portal house: how many
 static inline byte town_buildings(ecs* world, entity town, TownHome* homes, byte most) {
-    const entity kinds[] = { zox_id(Home), zox_id(ElderHouse), zox_id(PortalHouse) };
+    const entity kinds[] = { zox_id(Home), zox_id(ElderHouse), zox_id(ShopHouse), zox_id(PortalHouse) };
     byte count = 0;
     for (byte k = 0; k < sizeof(kinds) / sizeof(*kinds); k++) {
         zox_each_child(world, town, kinds[k], home) {
@@ -182,7 +187,7 @@ static inline byte town_homes_in(ecs* world, entity region, int2 from, int2 to, 
         const byte buildings_count = town_buildings(world, town, buildings, town_homes_max);
         for (byte h = 0; h < buildings_count && count < town_homes_max; h++) {
             const TownHome home = buildings[h];
-            const byte out = home_type(home.style)->raised ? home_steps : 1;
+            const byte out = home_type(home.style)->raised ? home_steps : 2;
             if (home.center.x + home.half.x + out < from.x || home.center.x - home.half.x - out > to.x ||
                 home.center.y + home.half.y + out < from.y || home.center.y - home.half.y - out > to.y) {
                 continue;
@@ -222,14 +227,15 @@ static inline void build_single(Building* b, int3 at, int2 way, byte block, byte
     build_multi(b, at, int3_one, (int3) { 0, 0, 1 }, way, block, filler);
 }
 
-// its furniture: a bed along its back wall, its pillow at a side wall, a table beside its head with a lamp on it;
-//  a second bed in the other corner for a wide home
-static inline void build_home_beds(Building* b, int x, int z, byte beds, const HomeBlocks* blocks, byte lamp) {
+// its furniture: a bed along a wall, its pillow at a side wall, a table beside its head with a lamp on it; a second bed in
+//  the other corner for a wide home
+//  - at: the second bed's pillow, the first's across from it; in: the way from its wall into the room, along z
+static inline void build_home_beds(Building* b, int3 at, int in, byte beds, const HomeBlocks* blocks, byte lamp) {
     for (int side = -1; side < beds; side += 2) {
-        build_multi(b, (int3) { side * (x - 1), 2, -z + 1 }, (int3) { 2, 1, 1 }, (int3) { 1, 0, 0 }, (int2) { -side, 0 },
+        build_multi(b, (int3) { side * at.x, at.y, at.z }, (int3) { 2, 1, 1 }, (int3) { 1, 0, 0 }, (int2) { -side, 0 },
             blocks->bed, blocks->filler);
-        build_single(b, (int3) { side * (x - 1), 2, -z + 2 }, (int2) { 0, 1 }, blocks->table, blocks->filler);
-        build_single(b, (int3) { side * (x - 1), 3, -z + 2 }, (int2) { 0, 1 }, lamp, blocks->filler);
+        build_single(b, (int3) { side * at.x, at.y, at.z + in }, (int2) { 0, 1 }, blocks->table, blocks->filler);
+        build_single(b, (int3) { side * at.x, at.y + 1, at.z + in }, (int2) { 0, 1 }, lamp, blocks->filler);
     }
 }
 
@@ -376,14 +382,12 @@ static inline int build_home_roof(Building* b, int x, int z, int top, const Home
     return (half + 1) * type->peaked - 1;
 }
 
-// a home as boxes: its floor, walls, doorway, roof and glow stone, glow set to its glow stone (world blocks)
-static inline void build_home(Building* b, const TownHome* h, const HomeBlocks* blocks, int3* glow) {
+// its shell: its floor, its walls, its room cleared, its door
+static inline void build_home_walls(Building* b, const TownHome* h, byte wall, const HomeBlocks* blocks) {
     *b = (Building) { .center = h->center, .facing = h->facing, .floor = h->floor };
     const int2 half = home_half_local(h);
     const int x = half.x, z = half.y, top = h->height;
-    const HomeType* type = home_type(h->style);
-    const byte wall = type->hall && blocks->stone ? blocks->stone : type->wooden ? blocks->roof : blocks->wall;
-    if (type->raised) {
+    if (home_type(h->style)->raised) {
         build_home_plinth(b, x, z, blocks->wall);
     }
     // its floor, a block over its ground
@@ -398,9 +402,18 @@ static inline void build_home(Building* b, const TownHome* h, const HomeBlocks* 
     // its doorway, in the middle of its front, a door in it: its face out, it swings in (its model's +z, inwards)
     build_box(b, (int3) { 0, 2, z }, (int3) { 0, 3, z }, 0);
     build_multi(b, (int3) { 0, 2, z }, (int3) { 1, 2, 1 }, (int3) { 0, 0, 1 }, (int2) { 0, -1 }, blocks->door, blocks->door_filler);
+}
+
+// a home as boxes: its shell, furniture, roof and glow stone, glow set to its glow stone (world blocks)
+static inline void build_home(Building* b, const TownHome* h, const HomeBlocks* blocks, int3* glow) {
+    const int2 half = home_half_local(h);
+    const int x = half.x, z = half.y, top = h->height;
+    const HomeType* type = home_type(h->style);
+    const byte wall = type->hall && blocks->stone ? blocks->stone : type->wooden ? blocks->roof : blocks->wall;
+    build_home_walls(b, h, wall, blocks);
     // 1 in 5 homes (by its place) a pot plant on its bedside tables, not a lamp
     const byte potted = blocks->pot_plant && (uint) (h->center.x * 31 + h->center.y * 17) % 5 == 0;
-    build_home_beds(b, x, z, x >= home_two_beds && !type->hall ? 2 : 1, blocks, potted ? blocks->pot_plant : blocks->table_lamp);
+    build_home_beds(b, (int3) { x - 1, 2, -z + 1 }, 1, x >= home_two_beds && !type->hall ? 2 : 1, blocks, potted ? blocks->pot_plant : blocks->table_lamp);
     if (type->hall) {
         build_home_hall(b, x, z, blocks);
     } else {

@@ -27,6 +27,16 @@ zox_tag(BlockLanternPost);     // a lantern post stood on the one under it, 1 x 
 zox_tag(BlockBeehive);          // a beehive stood on the one under it, 1 x 1 x 1
 zox_tag(BlockCauldron);         // a cauldron stood on the one under it, 1 x 1 x 1
 zox_tag(BlockWeaponRack);       // a weapon rack stood on the one under it, 1 x 1 x 1
+zox_tag(BlockStool);            // a stool, 1 x 1 x 1. It and those below are a game's files' (res/graphs/blocks), a shop's (towns/fun/shop.c)
+zox_tag(BlockShopWindow);       // an open window, a thin frame and no glass
+zox_tag(BlockAwning);           // cloth sloping down from a wall, and past it its low edge
+zox_tag(BlockAwningEdge);
+zox_tag(BlockShopSign);         // a board on a wall with a coin on it
+zox_tag(BlockLanternMounted);   // a lantern on a bracket from a wall
+zox_tag(BlockDisplayStand);     // one ware lies on it
+zox_tag(BlockDisplayShelf);     // against a wall
+zox_tag(BlockCounter);          // a counter, side by side in a row
+zox_tag(BlockTill);             // a register on one
 zox_tag(BlockSign);            // a sign stood on the ground on its stick, 1 x 1 x 1, words on its board (vodes/signs)
 zox_tag(BlockSignMounted);     // one hung flat on a block's side, what a BlockSign is placed as there (BlockSideLink)
 zox_tag(BlockTorch);           // a torch stood on the ground, 1 x 1 x 1, it gives off light and flames (BlockFire)
@@ -144,6 +154,16 @@ void zox_components_blocks(ecs *world) {
     zoxd_tag(BlockWeaponRack);
     zoxd_tag(BlockSign);
     zoxd_tag(BlockSignMounted);
+    zoxd_tag(BlockStool);
+    zoxd_tag(BlockShopWindow);
+    zoxd_tag(BlockAwning);
+    zoxd_tag(BlockAwningEdge);
+    zoxd_tag(BlockShopSign);
+    zoxd_tag(BlockLanternMounted);
+    zoxd_tag(BlockDisplayStand);
+    zoxd_tag(BlockDisplayShelf);
+    zoxd_tag(BlockCounter);
+    zoxd_tag(BlockTill);
     zoxd_tag(BlockTorch);
     zoxd_tag(BlockTorchMounted);
     zoxd_tag(BlockMounted);
