@@ -70,10 +70,7 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
         pattern, taken off and worn by another it fits them, and a town's bodies cost no more to make than now
       - a worker of its own once the rounder bellies of 10 are in, which change the bodies it fits. Shops go on beside it
 1. [ ] [neurals] brains for big worlds (2026-12-29): clusters and whole brains that think less often, and weights shared by all brains of a kind
-      till one learns, measured with 1,000 and 10,000 brains (in work, after the editor)
-   - [ ] [editor] a brain editor beside it: a running brain in the node graph window, its neurons, clusters, links by weight and signals live,
-        edited as it runs (add, link, cut, a weight, a reward, a frame at a time). The same as text in the terminal is in
-        (in work)
+      till one learns, measured with 1,000 and 10,000 brains
 2. [ ] [neurals] brains moving npcs: a proposal first (doc/plans/neurals.md), its design agreed before any of it is built
       - its first two jobs (named 2026-12-29): steering round a town, i.e. getting home, and keeping a body upright. A small brain each
 4. [ ] [saves] src/saves/settings has folders and no module of its own: made one or folded into saves
@@ -111,6 +108,8 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - its merchant is behind the counter at night too, who should sleep over the shop ([shops.md](../design/shops.md))
       - an npc picks what it wears itself, by what it sees an item is worth ([items.md](../design/items.md#worth)): merchants go for the
         dearest hat they can afford. With the shop's prices, both need an item's worth
+      - it sells zoxballs, potions, gear and the rest, a kind rolled first so blocks don't fill it, a potion and a zoxball always there
+      - decor for your home is a kind of its own there (furniture, rugs, paintings, clocks), new ones made as files turn up by themselves
       - taking a ware puts away what you held, the actionbar shows it with its price, the merchant watches you till you pay or put it back
 11. [ ] [towns] the houses there are now, gone over for polish once the shop is in: each type shot by view_structure in and out, by day and
       night, what looks plain or wrong listed with its picture, then done a type at a time, what the shop does well (awning, wide
@@ -168,7 +167,7 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
         so a character's shots can have one too
       - a flash at the barrel as it fires and smoke that drifts up from it after, by particles, their colours the realm's
       - then a laser for the rare metals' turrets (agreed 2026-12-29), the first skill made by its how-to (19): design/turrets.md
-19. [ ] [docs] a how-to for each kind of new content (asked 2026-12-29), so one is made by following a page and not by reading the code
+19. [ ] [docs] (skills done, tried next by a laser) a how-to for each kind of new content (asked 2026-12-29), so one is made by following a page and not by reading the code
       - in howto/, a page a kind and a table of them at the top: what it's for, a file or code, its steps in order with the files they touch,
         a whole small one to copy, the tool that shows it and its check, when it's done
       - blocks have one ([patterns/blocks.md](../patterns/blocks.md)): it moves there. Then skills, items, turrets, npcs and monsters, houses,
