@@ -23,6 +23,7 @@ static inline byte zox_tst_npc_zone_changing(ecs* world, entity chunk) {
 #include "dialogue_aim.c"
 #include "npc_talk.c"
 #include "visibility.c"
+#include "zone_heat.c"
 #include "find_quest.c"
 
 #include "npc_attacks.c"
@@ -145,6 +146,9 @@ void zox_tsts_npcs(ecs* world) {
     zox_tsts_chest_weights(world);
     zox_tsts_body_sim(world);
     zox_tsts_body_joints(world);
+    zox_tst_add("npc_zone_heat", zox_tst_zone_heat_ready, zox_tst_zone_heat_check, 10);
+    zox_tst_set_manual("npc_zone_heat");
+    zox_tst_set_setup("npc_zone_heat", NULL, 1);
     zox_tst_add("body_stairs", zox_tst_body_stairs_ready, zox_tst_body_stairs_check, 60);
     zox_tst_set_manual("body_stairs");
     zox_tst_set_setup("body_stairs", NULL, 1);

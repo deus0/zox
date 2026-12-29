@@ -4,6 +4,8 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 **Contents:** [12-29](#2026-12-29) · [12-28](#2026-12-28) · [12-27](#2026-12-27) · [12-26](#2026-12-26) · [12-25](#2026-12-25) · [12-24](#2026-12-24) · [12-23](#2026-12-23) · [12-22](#2026-12-22) · [12-21](#2026-12-21) · [12-19](#2026-12-19) · [12-15](#2026-12-15) · [12-14](#2026-12-14) · [12-12](#2026-12-12) · [12-11](#2026-12-11) · [12-10](#2026-12-10) · [12-09](#2026-12-09) · [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
 ## 2026-12-29
+- 2026-12-29 [ai] a heat map a chunk that every npc shares ([navi.md](../modules/navi.md)): roads and doorways hot, water, ledges and fire cold. Critters and lower
+  monsters wander by it and off no ledge, it's painted on the ground with where each npc heads (Npc Gizmos), filmed by `view_navi` (tst navi_octree, npc_wander_heat)
 - 2026-12-29 [textures] zixel is drawn from texture files: tiles by what is beside them, trees behind the ground, a character of curves that walks,
   leaps, turns round and lands. Sand reads as sand in every realm
 - 2026-12-29 [networking] chat: T opens a line over the log, Enter says it to everyone in the room, by who said it. Text from another machine is only shown, bounded and
@@ -11,7 +13,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-29 [networking] a room wasn't found from another machine when a vpn had the way out: 255.255.255.255 goes out of one network only. Asked on each now. Tests of
   several programs, each on a machine of its own with nothing drawn, showed it (tst network_lan_vpn, network_lan)
 - 2026-12-29 [towns] a shop's wares are bought: looked at one turns with its name and price over it, taken it's in the hand and on a slot of its own
-  beside the dimmed bar, the merchant takes the price with change back. Not paid for, it's back in its place (tst shop_buy)
+  beside the dimmed bar, the merchant takes the price with change back. Not paid for, it's back in its place, and a use on its empty place puts it back too (tst shop_buy)
 - 2026-12-29 [meshing] coins, food and potions had blank icons: a model smaller than its grid was read a depth too coarse (tst model_icon)
 - 2026-12-29 [items] what's taken from a stack shows on its slot at once, the old count stayed till something else changed it (tst shop_buy)
 - 2026-12-29 [inputs] a right click counts as using the mouse: it did nothing till a key or the left button had been pressed

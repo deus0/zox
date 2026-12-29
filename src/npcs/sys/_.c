@@ -5,6 +5,7 @@
 #include "population.c"
 #include "items.c"
 #include "ghost.c"
+#include "heat.c"
 
 zoxc_system_dirty(NpcSpawnZone);
 
@@ -46,6 +47,13 @@ void zox_systems_characters3_terrain(ecs* world) {
         [none] voxel_terrains.TerrainChunk,
         [none] npcs.NpcSpawnZoneUpdate,
         [none] npcs.CharactersSpawned,
+    );
+    zox_system(
+        npc_zone_heat_system,
+        zoxp_update,
+        [in] npcs.NpcSpawnZone,
+        [none] voxel_terrains.TerrainChunk,
+        [none] npcs.NpcSpawnZoneUpdate,
     );
     zox_system(
         npc_despawn_system,

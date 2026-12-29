@@ -28,6 +28,7 @@ void import_npcs(ecs* world) {
     zox_components_characters3_terrain(world);
     zox_systems_characters3_terrain(world);
     spawn_view_character(world);
+    spawn_npc_range_arg(world);
 #ifdef zox_tests
     zox_tsts_npcs(world);
 #endif

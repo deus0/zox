@@ -3,3 +3,4 @@
 #include "skeleton.c"
 #include "questgiver.c"
 #include "view_character.c"
+#include "range.c"

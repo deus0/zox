@@ -69,11 +69,10 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - done when: every clothes item on the thinnest, roundest and tallest body has no skin through it, no gap and no stretched
         pattern, taken off and worn by another it fits them, and a town's bodies cost no more to make than now
       - a worker of its own once the rounder bellies of 10 are in, which change the bodies it fits. Shops go on beside it
-2. [ ] [neurals] brains moving npcs: the proposal is written ([neurals.md](../plans/neurals.md#two-small-brains-for-an-npc)), its experiments come after the heat map
+2. [ ] [neurals] brains moving npcs: the proposal is written ([neurals.md](../plans/neurals.md#two-small-brains-for-an-npc)), its experiments come after the ways home
       - its first two jobs (named 2026-12-29): steering round a town, i.e. getting home, and keeping a body upright. A small brain each
-      - before getting home: a NaviOctree a chunk (2026-12-29, [pathfinding.md](../plans/pathfinding.md)), one heat map for every npc made with the world.
-        Critters and lower monsters keep the basic ai and go by its heat, more complex npcs come later. Agreed 2026-12-29: the octree, its heat painted on the
-        ground with where npcs head drawn live, films of it, critters going by it. Then the search and its ways drawn the same
+      - before getting home: the heat map every npc shares is in ([navi.md](../modules/navi.md)), critters and lower monsters go by it. Critters that reach a
+        road stay on roads, so they drift off now and then. Next the search and villagers' ways home, drawn in the same view
       - then the two brains' experiments (2026-12-29), and one that passes goes into the npcs. Keeping upright is the body's: the player's character gets
         it too, after an npc has it. It works with the animations: a shift of the hips added to the pose they want, nothing else of it touched
       - tools for npc ai grow beside it (2026-12-29): over an npc in the world what it does now, where to and why, what it senses, and its brain opened
@@ -111,6 +110,7 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
 10. [ ] [towns] shops, then smithy, farmhouse and guard tower
       - done: dyes, merchants, the shop's house with its merchant in it, an item's worth, its stock, buying
       - its merchant stops you at the door with a ware you haven't paid for, till then it only goes back to its place
+      - the talk window covers the merchant's face, their monocle and hat with it: the talk's camera or its window leaves it clear
       - its merchant turns after you while you carry one, now only their head does, as any npc's
       - its merchant is behind the counter at night too, who should sleep over the shop ([shops.md](../design/shops.md))
       - an npc picks what it wears itself, by what it sees an item is worth ([items.md](../design/items.md#worth)): merchants go for the
@@ -204,9 +204,6 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
 2. [ ] [stats] a health bar and its text are sometimes placed extremely wide. To look at first: a bar's level is the value over its max
       with nothing to stop it past 1 or a max of 0 (stats/ui/sys/statbar.c), and the front's width and place come from it
       (ui/widgets/sys/bar.c). Asked on a bare bar: a value over its max, a max not set yet, a max of 0
-3. [ ] [items] potions' icons are blank in a chest and the bag, 30 s after it's opened (seen in a dungeon's chest). A cookie's too, `view_item
-      cookie` says so: `model_bake_step` (meshing3/fun/model_bake.c) draws a depth 5 model a depth coarser for a 16 pixel icon though it fits
-      whole, and there is nothing at that depth
 4. [ ] [bones] hands stay flat open as a character walks ([characters.md](characters.md), Hands)
 5. [ ] [graphics] `--headless` crashes at once on Windows in a build that can draw (Wine, the OpenGL nightly of 2026-12-28): the viewport's
       clear calls glClearBufferfv (graphics/opengl/fun/viewport.c), never loaded with no screen. Linux's does nothing there, so it only

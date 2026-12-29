@@ -23,11 +23,13 @@ typedef struct {
 zox_tag(ViewGrid);              // on the debug module: its picture tools draw a grid round what they picture (--grid)
 zox_tag(ViewRealmBlocks);       // drawing its pictures (--blocks), until the last
 zoxc(RealmBlocksView, realm_blocks_view);
+zox_tag(SettingNpcGizmos);      // what npcs' ai is up to, drawn in the world (ai/dbg)
 
 void zox_components_debug(ecs* world) {
     zoxd_tag(ViewGrid);
     zoxd_tag(ViewRealmBlocks);
     zoxd(RealmBlocksView);
+    zoxd_nf_tag(SettingNpcGizmos);
     zoxd_tag(DrawModelSheet);
     zoxd(ModelSheet);
 }

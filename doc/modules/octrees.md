@@ -37,6 +37,7 @@ logic, and `octree_components` for the flecs hooks (ctor, copy, clone, table mov
 | `BoneNode` | basic | which body part a voxel came from (doc/features/skeletons.md) | 0 |
 | `ActiveOctree` | basic | what's switched on (a door open, a gravity cube on), saved, doc/modules/blocks.md | 0 (off) |
 | `GravityOctree` | basic | where gravity pulls (terrain/gravity, doc/modules/physics.md) | 0 (the realm's) |
+| `NaviOctree` | basic | how good it is to walk there, for npcs (ai/navi, doc/modules/navi.md) | 255 (not worked out) |
 
 `zoxc_octree_basic(T, default)` or `zoxc_octree_linked(T, default)` ([com/octree.c](../../src/collections/octrees/com/octree.c))
 makes the component with its hooks (the tree is freed on remove, cloned on copy, moved on move) and every type's

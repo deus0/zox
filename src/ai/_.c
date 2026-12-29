@@ -16,9 +16,11 @@ float default_npc_follow_distance = 0.45f;
 #include "pre/_.c"
 #include "ins/_.c"
 #include "fun/skills.c"   // before its systems, they pick skills by it
+#include "navi/_.c"      // before its systems, they go by its heat
 #include "sys/_.c"
 #include "fun/_.c"
 #include "eve/_.c"
+#include "dbg/_.c"
 #ifdef zox_tests
 #include "tst/_.c"
 #endif
@@ -26,9 +28,11 @@ float default_npc_follow_distance = 0.45f;
 void import_ai(ecs* world) {
     zox_module(ai);
     zox_components_npcs(world);
+    zox_add_module(navi);
     zox_systems_npcs(world);
     spawn_prefabs_npcs(world);
     zox_events_ai(world);
+    zox_systems_npc_view(world);
 #ifdef zox_tests
     zox_tsts_ai();
 #endif

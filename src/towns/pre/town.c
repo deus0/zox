@@ -1,6 +1,7 @@
 entity spawn_prefab_town(ecs* world) {
     zox_prefab();
     zox_add(e, Town);
+    zox_add(e, ZoneSettled);
     zox_set(e, Seed, { 0 });
     zox_add(e, GenerateName);
     zox_set(e, GenerateTown, { 1 });

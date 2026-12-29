@@ -29,6 +29,9 @@ static void gizmos_settings_spawn(iter* it) {
         const entity gravity = spawn_setting_byte(world, settings, "Gravity Gizmos", zox_debug_gravity);
         setting_tags(world, gravity, zox_id(SettingTabDebug), zox_id(SettingGravityGizmos));
         zox_add(gravity, SettingGizmo);
+        const entity npcs = spawn_setting_byte(world, settings, "Npc Gizmos", zox_is_enabled(zox_id(npc_way_system)));
+        setting_tags(world, npcs, zox_id(SettingTabDebug), zox_id(SettingNpcGizmos));
+        zox_add(npcs, SettingGizmo);
         const entity intersect = spawn_setting_byte(world, settings, "Intersects", zox_dbg_intersect);
         setting_tags(world, intersect, zox_id(SettingTabDebug), zox_id(SettingIntersectGizmos));
         zox_add(intersect, SettingGizmo);
@@ -83,6 +86,8 @@ static void gizmos_settings_apply(iter* it) {
             set_light_debug_systems(world, value);
         } else if (zox_has(setting, SettingGravityGizmos)) {
             set_gravity_gizmos(world, value);
+        } else if (zox_has(setting, SettingNpcGizmos)) {
+            set_npc_view(world, value);
         } else if (zox_has(setting, SettingIntersectGizmos)) {
             set_intersect_gizmos(world, value);
         } else if (zox_has(setting, SettingCameraGizmos)) {

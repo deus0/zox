@@ -1,7 +1,7 @@
 # Pathfinding: a NaviOctree and A*
 
-The NaviOctree, its view and critters going by it are agreed (2026-12-29), the search and the rest are for review before code. Npcs walk where they want to go (home, a target, a town) round terrain,
-instead of straight at it.
+The NaviOctree, its view and critters going by it are in (2026-12-29, [navi](../modules/navi.md)), the search and the rest are for review
+before code. Npcs walk where they want to go (home, a target, a town) round terrain, instead of straight at it.
 
 ## Why
 
@@ -30,7 +30,8 @@ where an npc can stand and one for what pulls and pushes (2026-12-29).
 | warm | nearer a town, by its distance |
 | hot | roads, doorways |
 
-- **Stand:** air with a solid voxel under it, and enough air above for a character (2 voxels, a setting)
+- **Stand:** air with a solid voxel under it, and enough air above for a character (2 voxels)
+- **Air over it:** up to 3 blocks up has its ground's heat, so flat ground closes and an npc in a hop still reads it
 - **Coarse nodes:** children of one heat close into one node, as voxels do. A flat field is a few big nodes, not 4096 cells, so a long way over it
   is a few steps
 - **A town's warmth** goes by the distance to it, so a chunk works out its own heat and never waits for its neighbours
@@ -85,7 +86,7 @@ the way home goes along the roads.
 
 ## Steps, each tested
 
-1. NaviOctrees for chunks, and the gizmo that shows them. `tst navi_octree`: a flat chunk is a few big nodes, a wall is 0, a road is hotter than the
+1. (done) NaviOctrees for chunks, and the gizmo that shows them. `tst navi_octree`: a flat chunk is a few big nodes, a wall is 0, a road is hotter than the
    grass by it. Critters wander by the heat from here on.
 2. A* on one chunk, then across chunks. `tst path_search` (pure, made up octrees):
    - round a wall

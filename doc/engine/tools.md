@@ -158,6 +158,7 @@ bash bsh/tool.sh view_structure elder --time night         # noon, night, dusk, 
 bash bsh/tool.sh view_structure elder --day 12             # a whole day over it in 12 seconds, a gif and an mp4
 bash bsh/tool.sh view_structure elder --turn --panel front # the camera once round it
 bash bsh/tool.sh view_structure elder --town               # where it stands in a generated town
+bash bsh/tool.sh view_structure shop --town --people --live 20 --panel over   # what goes on in its whole town, from above
 ```
 
 A town's kinds of building (`home_types`' names, or `portal`), in `out/view_structure/` or `--out <folder>`: `<kinds>_<time>.png`, or
@@ -170,6 +171,20 @@ the front and the inside, `--panel <views>` picks others.
 - `--seed` the realm's, `--size <WxH>` a panel's in a picture, the whole of a clip
 - The game draws it by `--view-structure` ([view_structure.c](../../src/towns/dbg/view_structure.c)). What it shares with view_character is in
   [view.c](../../src/cameras/dbg/view.c) and [pictures.sh](../../bsh/devops/pictures.sh)
+
+## view_navi: what npcs' ai is up to
+
+```bash
+bash bsh/tool.sh view_navi                      # the closest town to the first region's middle, from high above
+bash bsh/tool.sh view_navi 30 --beside critter  # half a minute along with a critter there, or a monster or villager
+```
+
+`heat_<town or kind>.mp4` and a still in `out/view_navi/` or `--out <folder>`: the ground painted by its [heat](../modules/navi.md), from the
+theme's coldest colour to its warmest and nothing where nobody can stand, and live over it a line from each npc to where it heads.
+- It's one view ([src/ai/dbg](../../src/ai/dbg/_.c)), what's shown of npcs' ai is a part of it: `npc_way_add` takes a way of any number of points
+- In a game it's the gizmos window's "Npc Gizmos", or `--npc-view`
+- The town and its clip are view_structure's (`--live`, `--panel over`, `--npcs`, `--beside`), so its options go on to it
+- Npcs spawn as far as the "Npc Range" setting, and only their chunks have a heat
 
 ## play: the game played from a shell
 

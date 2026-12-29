@@ -1,5 +1,34 @@
+// what an npc likes to wander over: a critter goes where it's as warm as here or warmer, a lower monster keeps to the mild and the
+//  cold, neither where nobody can stand. Others anywhere
+//  - homeward: heading home, wherever it can walk
+static byte wander_taste(ecs* world, entity e, byte here, byte homeward, NaviTaste* taste) {
+    if (!zox_has(e, Critter) && !zox_has(e, Monster)) {
+        return 0;
+    }
+    const byte critter = zox_has(e, Critter), stood = here == navi_unknown ? navi_none : here;
+    *taste = (NaviTaste) { navi_none + 1, critter || homeward ? navi_unknown : byte_max(navi_mild, stood), critter && !homeward ? stood : 0 };
+    return 1;
+}
+
+// from it to where it wanders, a length off or as far as the ground is to its taste, zero if there's nowhere for it to go
+static float3 wander_spot(ecs* world, entity e, float3 position, float3 way, float length, byte homeward) {
+    const entity terrain = zox_get_link(world, e, TerrainLink);
+    if (!zox_valid(terrain) || !zox_has(terrain, ChunkLinks) || !zox_has(terrain, BlockScale) || !zox_has(e, Bounds3D)) {
+        return float3_scale(way, length);
+    }
+    const float scale = zox_getv(terrain, BlockScale);
+    const float3 feet = { position.x, position.y - zox_getv(e, Bounds3D).y + scale * 0.25f, position.z };
+    const int3 at = real_position_to_block_position(feet, scale);
+    NaviTaste taste;
+    if (!wander_taste(world, e, navi_heat_at(world, terrain, at), homeward, &taste)) {
+        return float3_scale(way, length);
+    }
+    return navi_way(world, terrain, position, way, length, at.y, taste);
+}
+
 // an npc wandering: its heading (to its TargetPosition, set wander_length ahead each frame) turned as it looks around,
 //  its target set ahead along it again; past its leash it heads home
+//  - over ground it likes (wander_taste): straight on while there's room, else its longest way; with none it stands and looks for one
 //  - by its clock (ClockDelta, its realm's): paused it doesn't turn
 void wander_system(iter* it) {
     zox_sys_on_begin();
@@ -31,17 +60,21 @@ void wander_system(iter* it) {
         }
         const float turn = npc_look_around((uint) e, zox_current_time).x * clock->value;
         heading = float3_normalize(float4_rotate_float3(quaternion_from_euler((float3) { 0, turn, 0 }), heading));
-        // leashed: past it, it heads home (until A* and pathing octrees, todo)
+        // leashed: past it, it heads home (until the search for a way there, doc/plans/pathfinding.md)
+        byte homeward = 0;
         if (zox_has(e, HomePosition)) {
             const float3 home = zox_getv(e, HomePosition);
             const float3 to_home = { home.x - position->value.x, 0, home.z - position->value.z };
             if (to_home.x * to_home.x + to_home.z * to_home.z > leash * leash) {
                 heading = float3_normalize(to_home);
+                homeward = 1;
             }
         }
 
+        const float3 spot = wander_spot(world, e, position->value, heading, wander_length, homeward);
+
         // Move slightly in that direction
-        target->value = float3_add(position->value, float3_scale(heading, wander_length));
+        target->value = float3_add(position->value, spot);
 
         if (is_debug_wander) {
             const float debug_length = 1.0f;
@@ -104,4 +137,3 @@ void wander_system(iter* it) {
         }
     }
 } zoxd_system(wander_system)*/
-

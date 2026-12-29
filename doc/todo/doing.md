@@ -14,17 +14,17 @@ Every task taken from a doc/todo file, its file named (decided 2026-12-22); done
 One line each, its next step named. One that stops with work left has it handed on the same day, or moves to Paused.
 | work | item | next |
 |---|---|---|
-| shops: stock on the shelves, then buying from the merchant | [current.md](current.md) 0.3 item 10 | selling, the stop at the door, then the smithy, farmhouse and guard tower, then the houses' polish |
-| a NaviOctree a chunk, one heat map for every npc: the octree, its heat painted on the ground, critters going by it (the neurals worker) | 0.3 item 2 | the search and its ways home, the two brains' experiments, one view of what an npc is up to that grows with each |
+| npcs' ways: the search (A*) over the heat map, villagers going home by it, critters drifting off the roads (the neurals worker) | 0.3 item 2 | the two brains' experiments, one view of what an npc is up to that grows with each |
 | graph files for blocks and items, their viewers | 0.3 item 12 | new blocks, one a task, and turret shots, by the local model |
 | the last systems off the main thread by the local model, fewer phases beside it (15 of 20 tried on a branch) | 0.3 item 9 | the other phases of step 1, landed once arms and legs are in |
 | items dropped by hand, a dropper link and cooldowns, so players trade | 0.3 item 20 | dropped items through the host, once the lan works |
 | playing together: chat, who is in the room, then the sharing plan step by step (agreed 2026-12-29), npcs its sixth | 0.3 item 21 | combat and items from the host ([engine.md](engine.md#networking)) |
-| saves kept: why a character is not saved on leaving, why a continued one waits for its chunks | 0.4 items 0 and 1 | a game that ends without the saving state ([bugs.md](bugs.md)) |
 | arms and legs moved by their muscles | 0.3 item 13 | the pose phase out, then fingers that curl |
 
 ## Paused
 Begun, nobody on them now.
+- shops ([current.md](current.md) 0.3 item 10): buying is in. Next selling, the stop at the door, then the smithy, farmhouse and guard tower, the houses' polish
+- saves: a game that ends without the saving state ([bugs.md](bugs.md)), ending the whole game first, then a coop player leaving and the program quitting
 - clothes grown to fit each body ([current.md](current.md) 0.3 item 0): nothing tears in motion any more, the fit's six steps are next ([plan](../plans/clothes_fit.md))
 - texture graphs from files ([current.md](current.md) 0.3 item 14): zixel's tiles, trees and character are in, zwarm's tiles and character next
 - the frame's merges: places and matrices in one phase, billboards after the one wait

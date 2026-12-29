@@ -33,6 +33,7 @@ All registered in `sys/_.c` (`zox_systems_characters3_terrain`).
 | `terrain_characters_despawn_system` | `sys/despawn.c` | zoxp_update: clears `CharactersSpawned` on chunks whose zone went inactive |
 | `npc_despawn_system` | `sys/despawn.c` | zoxp_update: removes an npc past its spawn distance or in an unloaded chunk, unless `NpcKept` |
 | `terrain_characters_spawn_system` | `sys/spawn.c` | zoxp_spawn: spawns npcs per a chunk's `PopulationMap`, at most 4 a frame, links `ChunkCharacters`; the one with a town's middle its elder too (`sys/elder.c`) |
+| `npc_zone_heat_system` | `sys/heat.c` | zoxp_update: a chunk has the heat npcs walk by ([navi](navi.md)) while its `NpcSpawnZone` is active |
 | `ghost_hover_system` | `sys/ghost.c` | zoxp_update: eases a ghost's `Velocity3D` so its bottom hovers over the ground under it (no gravity) |
 | `npcs_settings_event`, `npcs_settings_on_dirty` | `sys/settings.c` | observers: apply the settings, `SettingNpcSpawn` sets `character_spawn_rate_max` to its value + 1, `SettingNpcRange` sets `character_spawn_distance`, `SettingNoNpcs` sets `disable_npcs` |
 
@@ -48,7 +49,10 @@ As players do: an npc's ai says what it wants, the move every character has walk
 - a follower walks, unless who leads it says it runs (a pal far behind, `pal_follow_system`)
 - talked to, it follows who talks to it till the dialogue ends (`npc_talk_event`, tst npc_talk_follow)
 - a step in its way it hops up by the rule of the player's auto jump: `step_ahead` ([items/fun/step.c](../../src/items/fun/step.c))
-- wandering bends its way as it looks around (`npc_look_around`), smooth at any frame rate
+- wandering bends its way as it looks around (`npc_look_around`), smooth at any frame rate. What a `Critter` or a `Monster` wanders over
+  goes by the [heat](navi.md): a critter heads for ground as warm as where it is or warmer, a monster keeps to the mild and the cold, neither
+  crosses what nobody can stand on. It goes straight on while there's room, else the longest way to either side, and past its leash home by
+  any it can walk
 
 ## Functions others use
 

@@ -14,6 +14,7 @@ map draws the parts that fall in it. The same seed places the same.
 | `RegionLinks` | a hashmap, region positions (int2) to region entities |
 | `PlacementZone` | a tag, an area placed in a region (`fun/zones.c`): a circle (`Radius`) or a rect (`ZoneSize`) |
 | `ZoneSize` | byte2, a rect zone's size |
+| `ZoneSettled` | a tag, people live in this zone: the ground round it is warm to npcs ([navi](navi.md)) |
 
 ## Systems and events
 None registered: `zox_systems_regions` (sys/_.c) is empty and the module's one system, `region_spawn_system`

@@ -4,21 +4,25 @@
 //  - alone on flat ground, a small town of its own (the tool passes --flatlands); --view-structure-town: the one of its kind
 //    closest to the middle of the realm's first region, where it stands
 //  - its views from its own size, door and storeys (view_structure_place): front, side, back, above, street (its front at eye height), then in each storey one from
-//    by its door and one from the far corner (door, corner, door2, corner2), a cellar's last
+//    by its door and one from the far corner (door, corner, door2, corner2), a cellar's last. And its whole town from high over it
+//    (over), only when it's asked for
 //  - --view-structure-time <hour>, 12 unless said; every frame view_step long
 //  - <row>_<view>.bmp of each in turn, as big as the window; or a clip, frame_<n>.bmp, of its front and inside its door:
-//    --view-structure-day <seconds> a whole day over it from that hour, its cameras still, --view-structure-turn round it
+//    --view-structure-day <seconds> a whole day over it from that hour, its cameras still, --view-structure-turn round it,
+//    --view-structure-live <seconds> as it goes on at that hour, its cameras still
 //  - --view-structure-panel <names>: those views alone
 //  - --view-structure-out <folder>, --view-structure-seed <the realm's>
 #define view_structure_rows 6
 #define view_structure_outside 5        // views from outside, then two a storey
 #define view_structure_views 11
+#define view_structure_over 255         // its town's, no storey's
 #define view_structure_street 12        // blocks out of its front one in the street stands
 #define view_structure_street_across -4
 #define view_structure_wide 1.2f        // of a panel's height
 #define view_structure_fov 45.0f
 #define view_structure_inside_fov 85.0f
 #define view_structure_fill 0.85f
+#define view_structure_over_fill 1.05f  // little but its town, a bright sky round it darkens the picture
 #define view_structure_lawn 12          // blocks of open ground round one alone
 #define view_structure_settle 30        // frames with nothing left to do: lights spread, its people settle
 #define view_structure_moved 6          // of them again at each view
@@ -33,7 +37,7 @@ typedef struct {
     int seed;
     byte town, turn;
     float hour;
-    float day;              // a day's clip, seconds long, 0 none
+    float day, live;        // a day's clip and one at its hour, seconds long, 0 none
     byte stage;
     int frames, settled, shots;
     byte count;
@@ -54,6 +58,9 @@ static const float3 view_structure_ways[] = { { -0.35f, 0.3f, 1 }, { -1, 0.3f, 0
 
 static const char* view_structure_name(byte view, char* name, int size) {
     static const char* const outside[] = { "front", "side", "back", "above", "street" };
+    if (view == view_structure_over) {
+        return "over";
+    }
     if (view < view_structure_outside) {
         return outside[view];
     }
@@ -63,7 +70,7 @@ static const char* view_structure_name(byte view, char* name, int size) {
 }
 
 static inline byte view_structure_clip(const ViewStructure* view) {
-    return view->day > 0 || view->turn;
+    return view->day > 0 || view->live > 0 || view->turn;
 }
 
 // its levels, then its cellar
@@ -214,6 +221,9 @@ static void view_structure_choose(ecs* world, ViewStructure* view) {
     if (asked[0]) {
         snprintf(names, sizeof(names), "%s", asked);
         for (char* rest = names, *name; (name = strtok_r(rest, ",", &rest));) {
+            if (!strcmp(name, "over") && view->views_count < view_structure_views) {
+                view->views[view->views_count++] = view_structure_over;
+            }
             for (byte i = 0; i < view_structure_outside + storeys * 2 && view->views_count < view_structure_views; i++) {
                 char own[16];
                 if (!strcmp(view_structure_name(i, own, sizeof(own)), name)) {
@@ -228,10 +238,32 @@ static void view_structure_choose(ecs* world, ViewStructure* view) {
     view->views_count = view->views_count ? view->views_count : int_min(view_structure_outside + storeys * 2, view_structure_views);
 }
 
+// high over a building's town, all of it in sight
+static byte view_structure_look_over(ecs* world, const ViewStructure* view, entity home, entity camera) {
+    const entity town = zox_get_parent(world, home);
+    if (!zox_valid(town) || !zox_has(town, ZoneSize)) {
+        return 0;
+    }
+    const float scale = zox_getv(view->terrain, BlockScale);
+    const int2 middle = zox_getv(town, BlockPosition2);
+    const byte2 size = zox_getv(town, ZoneSize);
+    const float away = view_away(float_max(size.y, size.x / view_structure_wide), view_structure_over_fill, view_structure_fov);
+    const float3 target = { (middle.x + 0.5f) * scale, zox_getv(home, HomeFloor) * scale, (middle.y + 0.5f) * scale };
+    const float3 eye = float3_add(target, float3_scale(float3_normalize((float3) { 0, 1, -0.35f }), away * scale));
+    zox_setv(camera, Position3D, eye);
+    zox_setv(camera, Rotation3D, camera_look_at(eye, target));
+    zox_setv(camera, FieldOfView, view_structure_fov);
+    zox_setv(camera, StreamerLevel, stream_level_tunk);     // far from its home, whose tunks are loaded
+    return 1;
+}
+
 // a row's view on a camera, 0 if it hasn't that storey
 static byte view_structure_look(ecs* world, const ViewStructure* view, int shown, entity camera) {
     const TownHome h = town_home(world, view->homes[shown / view->views_count]);
     const byte seen = view->views[shown % view->views_count];
+    if (seen == view_structure_over) {
+        return view_structure_look_over(world, view, view->homes[shown / view->views_count], camera);
+    }
     if (seen >= view_structure_outside + view_structure_storeys(&h) * 2) {
         return 0;
     }
@@ -262,7 +294,11 @@ static void view_structure_open(ecs* world, ViewStructure* view) {
     const float scale = zox_getv(view->terrain, BlockScale);
     for (byte row = 0; row < view->count; row++) {
         const TownHome h = town_home(world, view->homes[row]);
-        view->streamers[row] = spawn_streamer(world, prefab_streamer, view->terrain, view_structure_point(&h, (float3) { 0, 2, 0 }, scale));
+        const entity town = zox_get_parent(world, view->homes[row]);
+        const byte over = view->views[0] == view_structure_over && zox_valid(town) && zox_has(town, BlockPosition2);
+        const int2 middle = over ? zox_getv(town, BlockPosition2) : h.center;
+        view->streamers[row] = spawn_streamer(world, prefab_streamer, view->terrain,
+            float3_scale((float3) { middle.x + 0.5f, h.floor + 2, middle.y + 0.5f }, scale));
         zox_setv(view->streamers[row], StreamerLevel, stream_level_tunk);
     }
     const int count = view->count * view->views_count;
@@ -280,16 +316,19 @@ static void view_structure_open(ecs* world, ViewStructure* view) {
 
 static byte view_structure_streaming(ecs* world, const ViewStructure* view) {
     const int chunks = maps_view_busy(world, view->terrain), models = zox_count_types(ModelRun);
-    byte streams = zox_has(view->terrain, Loading) || zox_count_types(StockDisplay) || chunks || models || maps_view_sky_busy(world, view->terrain) ||
-        !zox_get_link(world, view->camera ? view->camera : view->cameras[0], TunkLink);
+    const int displays = zox_count_types(StockDisplay);
+    const byte loads = zox_has(view->terrain, Loading), sky = maps_view_sky_busy(world, view->terrain);
+    const byte lost = !zox_get_link(world, view->camera ? view->camera : view->cameras[0], TunkLink);
+    byte streams = 0;
     for (byte row = 0; row < view->count; row++) {
         const entity e = view->streamers[row];
         streams |= zox_has(e, StreamDirty) || zox_has(e, StreamUpdate);
     }
     if (view->frames % 60 == 59) {
-        zox_log("[view_structure] [%i] chunks and [%i] models to go", chunks, models);
+        zox_log("[view_structure] [%i] chunks, [%i] models and [%i] displays to go%s%s%s%s", chunks, models, displays, loads ? ", loading" : "",
+            sky ? ", its sky blends" : "", lost ? ", its camera has no biome" : "", streams ? ", streaming" : "");
     }
-    return streams;
+    return streams || displays || chunks || models || loads || sky || lost;
 }
 
 // its clock: an hour, a day's clip on from there
@@ -357,7 +396,7 @@ static byte view_structure_stage(ecs* world, ViewStructure* view) {
             } while (view->shown < view->count * view->views_count && !view_structure_look(world, view, view->shown, view->camera));
             return view->shown < view->count * view->views_count ? view_structure_streams : view_structure_ends;
         default: {
-            const int frames = view->turn ? view_structure_turn : (int) (view->day / view_step);
+            const int frames = view->turn ? view_structure_turn : (int) (float_max(view->day, view->live) / view_step);
             if (!frames) {
                 char name[16];
                 snprintf(name, sizeof(name), "%i_%i", view->shown / view->views_count, view->shown % view->views_count);
@@ -421,6 +460,8 @@ static void process_view_structure(ecs* world, char** argv) {
         view->hour = atof(argv[2]);
     } else if (!strcmp(option, "-day")) {
         view->day = atof(argv[2]);
+    } else if (!strcmp(option, "-live")) {
+        view->live = atof(argv[2]);
     } else if (!strcmp(option, "-turn")) {
         view->turn = 1;
     } else {
@@ -440,7 +481,8 @@ static void spawn_view_structure(ecs* world) {
     );
     zox_disable(zox_id(view_structure_system));
     static const char* launch_args[] = { "--view-structure", "--view-structure-out", "--view-structure-seed", "--view-structure-time",
-        "--view-structure-day", "--view-structure-turn", "--view-structure-town", "--view-structure-panel" };
+        "--view-structure-day", "--view-structure-turn", "--view-structure-town", "--view-structure-panel",
+        "--view-structure-live" };
     spawn_launch_args(world, zox_lookup(world, "towns"), launch_args, sizeof(launch_args) / sizeof(*launch_args));
     const entity e = zox_new();
     zox_set_name(e, "view_structure");
