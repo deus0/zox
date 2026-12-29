@@ -1,3 +1,5 @@
+#include "flow.c"
+
 zox_tag(Idling);
 zox_tag(OscillatePosition3D);
 zoxc_float3(OscillateStartPosition3D);
@@ -39,6 +41,7 @@ zox_tag(ShakeLink);         // target -> its active shake
 zox_tag(TweenLink);         // target -> its running tweens (many: a float each, spawn_lerp_float ends one it replaces)
 
 void zox_components_animations(ecs* world) {
+    zox_components_flows(world);
     zoxd_tag(Idling);
     zoxd_tag(OscillatePosition3D);
     zoxd_float3(OscillateStartPosition3D);

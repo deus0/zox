@@ -18,6 +18,7 @@ static byte zox_tst_animation_ready(ecs* world) {
 #include "shake.c"
 #include "tween_replace.c"
 #include "lerp_gone.c"
+#include "flow.c"
 
 void zox_tsts_animations(ecs* world) {
     zox_tst_add("easing_curves", zox_tst_easing_curves_ready, zox_tst_easing_curves_check, 10);
@@ -35,4 +36,7 @@ void zox_tsts_animations(ecs* world) {
     zox_tst_set_setup("tween_replace", NULL, 1);
     zox_tst_add("lerp_gone", zox_tst_animation_ready, zox_tst_lerp_gone_check, 20);
     zox_tst_set_setup("lerp_gone", NULL, 1);
+    zox_tst_add("flow_play", zox_tst_flow_play_ready, zox_tst_flow_play_check, 10);
+    zox_tst_set_setup("flow_play", NULL, 1);
+    zox_tst_set_manual("flow_play");
 }

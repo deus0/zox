@@ -1,3 +1,4 @@
+#include "flow.c"
 // a new lerp of a target's component ends one still running on it (its TweenLink, it ended, deleted, writes no
 //  more): a pause then a resume quickly had both run, the slower one's value won (a paused camera back to the game's
 //  vignette); an ended tween's deleted, its link goes with it

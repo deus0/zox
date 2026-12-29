@@ -1,3 +1,4 @@
+#include "flow.c"
 #include "eternal_rotation_system.c"    // move this to animation module
 #include "shrink_system.c"
 #include "idle_system.c"
@@ -12,6 +13,15 @@
 #include "shake.c"
 
 void zox_systems_animations(ecs* world) {
+    zox_system(
+        flow_step_system,
+        zoxp_update,
+        [in] animations.FlowSpeed,
+        [in] animations.FlowStride,
+        [in] core.Rate,
+        [in] animations.AnimationLinks,
+        [out] animations.FlowTurn
+    );
     zox_system(
         eternal_rotation_system,
         zoxp_update,
