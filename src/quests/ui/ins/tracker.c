@@ -39,7 +39,7 @@ entity spawn_quest_tracker(
         text ? text : "", // "Quest Tracker",
         font_size,
         zox_alignment_top_right,
-        0,
+        2,      // over the views of the game (0, a viewport's 1), uis too: on their layer its back went behind them as its words changed
         style_fill(world, zox_id(Button)),
         style_outline(world, zox_id(Button)),
         style_font(world, zox_id(Button)),

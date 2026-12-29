@@ -1,3 +1,12 @@
+// a tooltip at the uis' scale now, whatever it was made at: its letters and its edges
+void tooltip_scale(ecs* world, entity e) {
+    const byte font = 5 * ui_scale;
+    zox_setv(e, TextFontSize, font);
+    zox_setv(e, TextResolution, int_max(font, zox_texts_min_resolution));
+    zox_setv(e, TextPadding, ((byte2) { 3 * ui_scale, 2 * ui_scale }));
+    zox_add(e, Refresh);
+}
+
 static inline void set_tooltip_text(
     ecs* world,
     entity ui,

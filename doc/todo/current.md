@@ -232,9 +232,6 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
         src/models/sys/block.c). The models already there run their graphs again, as Block Res has them do (src/models/ins/refine.c)
       - Block Res changed, the models made again have no outlines. The cause isn't known: the graph runs its outline step again there, so look at
         what's drawn after it first (a lod's mesh, a solid block's baked faces) with a picture before and after, at each Outlines step
-8. [ ] [ui] the tooltip and the mouse are tiny on a big screen (2560x1440, 2026-12-30). Read in the code, not run: both are made once with the first canvas
-      (src/huds/fun/game_ui.c), so a window that grows after leaves them at its first size, menus opened later are right. And the scale stops at 4
-      (`calculate_ui_scale`), what a 1080 high screen gets, so everything is a quarter smaller there than it should be. Being fixed
 9. [ ] [rendering] the outline pass and see through drawing don't fit together (the jelly over a vine's lines, 2026-12-30): not the jelly's model, nor the lines baked
       into blocks. Read in the code, not run: the lines are drawn over the finished picture (`outline()`, render_texture_rgb.frag) from a mask that keeps
       one model a pixel (doc/features/outlines.md), and the jelly writes it as a solid does. So it takes the place of what's seen through it, whose lines stop
@@ -244,11 +241,14 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       The steps and the cost on both backends written down first
 10. [ ] [stats] a fighting npc's health bar and its label over its head are at times drawn as wide as can be: still there on Windows after the first fix
       (18794d76f, a bar with no most yet), tried 2026-12-30. Looked at next: what a 3D ui's width is divided by, its canvas's height
-      (src/ui/canvas3/sys/mesh.c, src/ui/texts/sys/glyph_map.c, positions.c), as it spawns and as its text changes
+      (src/ui/canvas3/sys/mesh.c, src/ui/texts/sys/glyph_map.c, positions.c), as it spawns and as its text changes.
+      A front reaching up to 1.9 of its back for one frame as health fell is fixed (2026-12-30, tst healthbar_bounds), which isn't as wide as seen, so go on:
+      a Windows build in Wine with that test, then a resize that comes as the element's still being made
 11. [ ] [blocks] small models that are square boxes and shouldn't be look the same at Block Res 4, 5 and 6 (2026-12-30): lamps, posts, legs of tables and chairs,
       made round as the torch is now (`block_graph_round`, [blocks.md](../patterns/blocks.md))
-12. [ ] [quests] the quest tracker's back panel is missing when a new quest is given (2026-12-30, an old one). Looked at first: a tracker spawned with no quest has no
-      words, so its label's made with no size (src/quests/ui/ins/tracker.c, `text_background_system`), and its back has to come once it has some
+13. [ ] [networking] a room of two windows on one PC, tried 2026-12-30, on which build isn't known (npcs and doors weren't shared, so likely one from before that went in):
+      - the host sees the second player in a landing pose all the time. Looked at first: whether a copy is ever told it stands on the ground
+      - who joins has no uis and no terrain, only npcs and block models. Tried again on the newest code first, both windows started by hand as a user does
 ## 0.5 Quest play test 2026-12-21
 1. [ ] [xr] the stat pane on the left wrist: its transforms broken on the Quest (fine in the simulator), smaller
       - 12-21 fixed in the simulator (31ee863b3): full stats hide their bars, the pane drew 4x larger (its metres

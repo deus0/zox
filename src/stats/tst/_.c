@@ -8,6 +8,7 @@
 #include "npc_stats.c"
 #include "death_falls.c"
 #include "statbar_bounds.c"
+#include "healthbar_bounds.c"
 
 static byte zox_tst_stat_state_ready(ecs* world) {
     const entity stat = zox_new();
@@ -37,6 +38,10 @@ void zox_tsts_stats(ecs* world) {
     zox_tst_add("statbar_bounds", zox_tst_assume_ready, zox_tst_statbar_bounds_check, 10);
     zox_tst_set_setup("statbar_bounds", NULL, 1);
     zox_tst_set_manual("statbar_bounds");
+    zox_tst_add("healthbar_bounds", zox_tst_healthbar_bounds_ready, zox_tst_healthbar_bounds_check, 60);
+    zox_tst_set_app("healthbar_bounds");
+    zox_tst_set_setup("healthbar_bounds", zox_tst_renderer_setup_or(NULL), 1);
+    zox_tst_set_manual("healthbar_bounds");
     zox_tst_add("levels_raise_threads", zox_tst_levels_raise_threads_ready, zox_tst_levels_raise_threads_check, 30);
     zox_tst_set_setup("levels_raise_threads", NULL, 1);
     zox_tst_set_manual("levels_raise_threads");

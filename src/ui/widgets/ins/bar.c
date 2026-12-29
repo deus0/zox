@@ -20,8 +20,9 @@ entity3 spawn_bar(
 {
     const entity e = spawn_uic(world, prefab, parent, anchor, position, size, size, back_fill, back_outline);
     zox_name("bar");
-    const entity front = spawn_uic(world, prefab_element_frame, e, float2_centre, int2_zero, size, size, front_fill,
+    const entity front = spawn_uic(world, prefab_element_frame, e, float2_left, int2_zero, size, size, front_fill,
         front_outline);
+    zox_setv(front, MeshAlignment, zox_alignment_left);     // it grows from its left edge, which stays
     zox_set_unique_name(front, "bar_front");
     zox_add(front, BarFront);
     const entity label = spawn_text(world, prefab_text, e, int2_zero, float2_half, font_size, zox_alignment_centre,

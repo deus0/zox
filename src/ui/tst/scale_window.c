@@ -24,6 +24,10 @@ static byte zox_tst_ui_scale_window_ready(ecs* world) {
     }
     const float wide = zox_getv(setting, SettingFloat);
     zox_tst_check(ui_scale == wide && wide == zox_getv(setting, SettingFloatBounds).y, "a wide window's scale is [%f]", wide);
+    // a bigger screen has them as big for its size
+    zox_tst_ui_scale_window_size(world, app, (int2) { 2560, 1440 });
+    const float big = zox_getv(setting, SettingFloat);
+    zox_tst_check(fabsf(big / wide - 1440 / 1080.0f) < 0.01f, "at 1440 high it's [%f], [%f] at 1080", big, wide);
     // a phone's: it fits across, its scale too
     zox_tst_ui_scale_window_size(world, app, (int2) { 390, 844 });
     const float upright = zox_getv(setting, SettingFloat);

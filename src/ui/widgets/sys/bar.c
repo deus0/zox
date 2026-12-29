@@ -14,12 +14,6 @@ void elementbar_system(iter* it) {
             zox_logw("Frontbar not found in [%s]", zox_getn(e));
             continue;
         }
-#ifdef zox_safety_checks
-        if (!zox_has(frontbar, LayoutPosition)) {
-            zox_loge("frontbar missing LayoutPosition");
-            continue;
-        }
-#endif
         // # Important: Check if busy still
         if (zox_has(frontbar, Initialize)) {
             continue;
@@ -46,9 +40,6 @@ void elementbar_system(iter* it) {
         int new_size = (int) floor(parent_size->value.x * percentage->value);
         if (size->value.x != new_size) {
             size->value.x = new_size;
-            int2 new_position = { -(parent_size->value.x - new_size) / 2, 0 };
-            // left aligned inside parent
-            zox_setv(frontbar, LayoutPosition, new_position);
             zox_add(frontbar, LayoutSizeDirty);
             if (dbg_log) {
                 zox_log("Frontbar Dirty [%s] Size [%i] Parent Width [%i] Percentage [%f]",

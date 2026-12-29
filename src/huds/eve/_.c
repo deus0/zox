@@ -4,6 +4,7 @@
 #include "pause.c"
 #include "held.c"
 #include "navigator.c"
+#include "ui_scale.c"
 // Player
 #include "respawn.c"
 #include "load.c"
@@ -38,6 +39,7 @@ void player_state_huds_event(iter* it) {
 }
 
 void zox_events_huds(ecs* world) {
+    zox_on_add(ui_scale_huds_event, [none] ui.SettingUIScale, [none] settings.Setting, [none] core.Dirty);
     zox_on_add(setting_released_event, [in] interactions.DraggableState, [none] interactions.SlideEvent, [none] core.Dirty);
     zox_on_add(terminal_resize_event, [none] huds.MenuTerminal, [none] core.Dirty);
     zox_on_add(terminal_canvas_event, [none] layouts.Canvas, [none] core.Dirty);

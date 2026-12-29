@@ -42,7 +42,8 @@ static byte zox_tst_ui_bars_ready(ecs* world) {
         if (zox_getv(fronts[i], LayoutSize).x != width) {
             return 0;
         }
-        zox_tst_check(zox_getv(fronts[i], LayoutPosition).x == -(size.x - width) / 2, "bar [%i]'s front left its left edge", i);
+        zox_tst_check(!zox_getv(fronts[i], LayoutPosition).x && !zox_getv(fronts[i], Anchor).x && zox_getv(fronts[i], MeshAlignment) == zox_alignment_left,
+            "bar [%i]'s front left its left edge", i);
     }
     // the owned one's front laid out as the other's, a frame or more on (layout3_system, its mesh)
     const float3 at = zox_getv(fronts[1], LocalPosition3D), owned_at = zox_getv(fronts[2], LocalPosition3D);

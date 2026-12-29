@@ -1,3 +1,25 @@
+#define mouse_ui_scaled (byte) (8 * ui_scale)
+#define held_ui_scaled (int) (default_icon_size / 4 * ui_scale)
+
+// the mouse's cursor at the uis' scale now
+void mouse_ui_scale(ecs* world, entity e) {
+    const entity texture = string_hashmap_get(files_hashmap_textures, new_string_data("cursor"));
+    if (!texture) {
+        zox_loge("[cursor] mouse texture not found");
+        return;
+    }
+    const int2 size = int2_single(mouse_ui_scaled);
+    clone_texture_data_scale(world, e, texture, size);
+    zox_setv(e, LayoutSize, size);
+    zox_add(e, LayoutSizeDirty);
+}
+
+// what it holds, at that scale too
+static inline void held_ui_scale(ecs* world, entity e) {
+    zox_setv(e, LayoutSize, int2_single(held_ui_scaled));
+    zox_add(e, LayoutSizeDirty);
+}
+
 void autostart_continue(ecs* world, entity player);
 
 // TODO: Refactor to Cameras (camera spawning) + UIs (canvas spawning)
@@ -100,11 +122,7 @@ void spawn_player_screen(
         if (i == 0) {
             // custom cursor
             // SDL_ShowCursor(SDL_DISABLE);
-            entity texture_mouse = string_hashmap_get(files_hashmap_textures, new_string_data("cursor"));
-            if (!texture_mouse) {
-                zox_loge("[cursor] mouse texture not found");
-            }
-            byte mouse_ui_size = 8 * ui_scale;
+            const byte mouse_ui_size = mouse_ui_scaled;
             entity mouse_ui = spawn_mouse_icon(
                 world,
                 prefab_element,
@@ -117,13 +135,7 @@ void spawn_player_screen(
             zox_set_unique_name(mouse_ui, "mouse_ui");
             zox_add(mouse_ui, MouseElement);
             zox_setv(mouse_ui, MeshAlignment, zox_alignment_top_left);
-            clone_texture_data_scale(
-                world,
-                mouse_ui,
-                texture_mouse,
-                int2_single(mouse_ui_size));
-            zox_set(mouse_ui, LayoutSize, { int2_single(mouse_ui_size) });
-            zox_add(mouse_ui, LayoutSizeDirty);
+            mouse_ui_scale(world, mouse_ui);
             if (local_mouse) {
                 zox_link(world, local_mouse, TextureLink, mouse_ui);
                 // zox_setv(local_mouse, TextureLink, mouse_ui);
@@ -134,7 +146,7 @@ void spawn_player_screen(
         // the held item (picked up from a slot): every player's, on the mouse for the first player's mouse, else
         //  top right (data_mouse_corner_system: a navigator has no pointer)
         {
-            int icon_size = (default_icon_size / 4) * ui_scale;
+            const int icon_size = held_ui_scaled;
             entity e2 = spawn_mouse_icon(
                 world,
                 prefab_element,

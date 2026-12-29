@@ -376,6 +376,9 @@ broad for every run: it goes through many cases to find where something breaks. 
 | `tentacle_trail` | a tentacle of five bones under a body carried along, then stopped, at 10, 30 and 60 fps | hangs down still, trails as far behind at each, comes to rest | `bash bsh/tst.sh tentacle_trail` |
 | `float_height` | one that floats over flat ground, then shoved, at 10, 30 and 60 fps | round its height by its beats and never still, knocked off and back | `bash bsh/tst.sh float_height` |
 | `outline_steps` | a small block of one colour, its Outlines at 0, 1 and 2 | its edges as they were, one darker shade added once, the black | `bash bsh/tst.sh outline_steps` |
+| `ui_scale_kept` | the menus, their UI Scale set to half and back | the mouse, what it holds and the tooltip are at it too, though made once | `bash bsh/tst.sh ui_scale_kept` |
+| `quest_tracker_back` | a tracker made with no quest, one given, a picture over all the canvas at layer 0 | its back is as big as its words, and seen over the picture | `bash bsh/tst.sh quest_tracker_back` |
+| `healthbar_bounds` | 24 fighters in and out of fights, their health up and down, for 320 frames | no part of a health bar is placed or as wide as past its canvas | `bash bsh/tst.sh healthbar_bounds` |
 | `statbar_bounds` | a bare stat over its most, with no most yet, under 0 | its bar is full, empty, empty | `bash bsh/tst.sh statbar_bounds` |
 | `maths_obb_touching` | turned boxes apart, touching and overlapping | the points they touch at, the way out and how far | `bash bsh/tst.sh maths_obb_touching --module maths` |
 | `crowd_apart` | two that stand in each other, one walked into, light and heavy, one dropped on a head, a dead one, 30 to 90 fps | apart softly, the light one further, then still; the dead one left be | `bash bsh/tst.sh crowd_apart --module physics` |
