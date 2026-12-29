@@ -3,10 +3,19 @@ typedef enum {
     tool_byte, tool_byte3, tool_ushort, tool_int, tool_int3, tool_float, tool_float2, tool_float3, tool_color, tool_float6
 } NodegraphPropertyType;
 
+// the graph's variables a file has named so far, each with the value component it has: nothing made is readable yet (io/lines.c)
+#define node_line_names 64
+typedef struct {
+    entity variables[node_line_names], types[node_line_names];
+    char names[node_line_names][32];
+    int count;
+} NodeLineNames;
+
 // what's before a line, for what reads a word of its own (a theme pick, a sound): on is its node, its graph on the first line
 typedef struct {
     entity graph, on;
     const char* label;      // the words after its kind, "" if none
+    NodeLineNames* names;
 } NodeLineAt;
 
 #define node_line_needed 1  // it has to be written

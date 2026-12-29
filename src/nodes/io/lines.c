@@ -18,7 +18,41 @@ typedef struct {
     int steps;
     byte colours;               // in the palette so far, node_line_unknown once they can't be told
     char labels[node_line_labels][32];      // a colour's, by its number less one
+    NodeLineNames names;
 } NodeLines;
+
+// the graph's variable called name of type, made the first time it's asked for; 0 if there's one of another type, or no room
+entity node_line_variable(ecs* world, const NodeLineAt* at, const char* name, entity type) {
+    NodeLineNames* names = at->names;
+    for (int i = 0; i < names->count; i++) {
+        if (!strcmp(names->names[i], name)) {
+            return names->types[i] == type ? names->variables[i] : 0;
+        }
+    }
+    if (names->count == node_line_names) {
+        return 0;
+    }
+    const entity e = spawn_node_variable(world, at->graph, name);
+    static const double nothing[4] = { 0 };
+    zox_set_id_bytes(e, type, zox_id_size(type), nothing);
+    names->variables[names->count] = e;
+    names->types[names->count] = type;
+    snprintf(names->names[names->count++], sizeof(names->names[0]), "%s", name);
+    return e;
+}
+
+// the one the lines before made, 0 if there's none of type; what there is in list (NULL to leave out)
+entity find_node_line_variable(const NodeLineAt* at, const char* name, entity type, char* list, int size) {
+    entity found = 0;
+    int length = 0;
+    for (int i = 0; i < at->names->count; i++) {
+        if (at->names->types[i] == type) {
+            found = !strcmp(at->names->names[i], name) ? at->names->variables[i] : found;
+            length += list && length < size ? snprintf(list + length, size - length, "%s%s", length ? ", " : "", at->names->names[i]) : 0;
+        }
+    }
+    return found;
+}
 
 static void node_lines_refuse(NodeLines* lines, const char* format, ...) {
     char text[1400];
@@ -42,6 +76,7 @@ void node_kind_word(ecs* world, entity kind, char* word, int size) {
     while (tag[i] && !(tag[i] >= 'A' && tag[i] <= 'Z')) {
         i++;
     }
+    i = strcmp(tag + i, "Node") ? i : 0;       // FillNode: fill
     for (; tag[i] && strcmp(tag + i, "Node") && length < size - 2; i++) {
         const byte upper = tag[i] >= 'A' && tag[i] <= 'Z';
         if (upper && length) {
@@ -152,7 +187,7 @@ static void node_lines_input(ecs* world, NodeLines* lines, entity on, const Node
     char expected[1024];
     NodegraphEntries value = { 0 };
     if (input->set) {
-        const NodeLineAt at = { lines->graph, on, label };
+        const NodeLineAt at = { lines->graph, on, label, &lines->names };
         expected[0] = 0;
         if (!input->set(world, &at, text, expected, sizeof(expected))) {
             node_lines_refuse(lines, "[%s=%s] takes %s", input->name, text, expected);
@@ -314,7 +349,7 @@ entity load_nodegraph_lines(ecs* world, FILE* file, const char* path, int* wrong
         }
         char* text = node_lines_trim(buffer);
         if (text[0]) {
-            ended = lines.thing && !strncmp(text, "end", 3);
+            ended = lines.thing && lines.thing->end && !strncmp(text, lines.thing->end, strcspn(lines.thing->end, " "));
             node_lines_read(world, &lines, text);
             if (!lines.thing) {
                 break;      // it isn't known what the others can be

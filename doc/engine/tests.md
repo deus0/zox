@@ -246,6 +246,9 @@ broad for every run: it goes through many cases to find where something breaks. 
 | `neural_learns_xor` | brains of small neurons and with a cluster, 10 seeds, two senses that only count together | that they learn it, which they don't yet ([todo](../todo/refactors.md#neurals)) | `bash bsh/tst.sh neural_learns_xor` |
 | `tile_looks` | a chunk with a hole and another chunk's gap at its edge, then a tile taken from that chunk | each corner has the look its block's rules say, and the edit changes the one beside it | `bash bsh/tst.sh tile_looks` |
 | `texture_parts` | a graph of a box, a turned limb and a part not shown, on textures of 16 and 32 | each is where it's written at both sizes | `bash bsh/tst.sh texture_parts` |
+| `texture_file` | a texture's file with two flows, then one with a wrong line | its flows and frames by name, a part moved by where its frame is, the same look again the same group, the wrong line refused | `bash bsh/tst.sh texture_file` |
+| `flow_play` | three players of one group: one walking, one still, one asked for a flow there isn't | each is on its own frame, a stride goes by speed and a rate by time, another flow is from its start | `bash bsh/tst.sh flow_play` |
+| `character2_flow` | a bare 2D character moving, then still | it plays its walk at its speed, then its idle | `bash bsh/tst.sh character2_flow` |
 | `neural_learns_rates` | choice and memory at four learning rates | nothing but that it runs, logs how many of 10 seeds learn and in how many rewards | `bash bsh/tst.sh neural_learns_rates` |
 | `neuron_maths` | one neuron worked out by hand | what it says for each setting | `bash bsh/tst.sh neuron_maths` |
 | `cluster_batch` | random clusters and as many small neurons | that both say the same | `bash bsh/tst.sh cluster_batch` |

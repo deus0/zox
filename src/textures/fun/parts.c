@@ -1,5 +1,5 @@
 // parts of a picture, a character's or a thing's (sys/parts.c): a box with round corners, or a limb of two
-//  halves. Places and sizes in 32nds of it, y up from its lower left, so a graph draws at any size
+//  halves. Places and sizes in pixels of its graph's own size, 32 if it has none, y up from its lower left, so a graph draws at any
 #define texture_part_units 32.0f
 
 typedef struct {
@@ -54,8 +54,8 @@ TexturePart create_texture_box(float2 position, float2 size, float round) {
 }
 
 // part in its colour, its top pixels lit and its lowest shaded by shade; its tip in tip_color
-void draw_texture_part(color* data, int2 size, const TexturePart* part, color c, color tip_color, float shade) {
-    const float2 unit = { texture_part_units / size.x, texture_part_units / size.y };
+void draw_texture_part(color* data, int2 size, const TexturePart* part, color c, color tip_color, float shade, float units) {
+    const float2 unit = { units / size.x, units / size.y };
     for (int y = 0; y < size.y; y++) {
         for (int x = 0; x < size.x; x++) {
             const float2 p = { (x + 0.5f) * unit.x, (y + 0.5f) * unit.y };

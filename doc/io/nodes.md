@@ -17,7 +17,7 @@ block box voxel=wood position=2,8,2 size=12,2,12
 
 | Part | Meaning |
 | --- | --- |
-| The first line | What the file is and its name: `block <name>`, `item <name>`, `model <name>`, then what's known of it as inputs |
+| The first line | What the file is and its name: `block <name>`, `item <name>`, `model <name>`, `texture <name>`, then what's known of it as inputs |
 | A line's first words | Its node's kind, as the editor shows it (`block box`) |
 | A label | Words between the kind and its inputs. A colour's (one word) stands for its number in the lines after |
 | `name=value` | An input. Numbers have commas and no spaces between, words are listed when one is wrong |
@@ -28,7 +28,7 @@ block box voxel=wood position=2,8,2 size=12,2,12
 - A line holds a node's own inputs. A node wired to another's shape or holding a struct (wfc, motifs, creepers, bones) needs the full form.
 - `bash bsh/tool.sh nodegraph --schema` lists every node with its inputs and defaults (`lines`).
 - A module says what can be written with a `NodeLine` on each kind's tag and on the tag of what a file is, tables of its own:
-  [models' are here](../../src/models/io/lines.c). There's no list in the reader.
+  [models' are here](../../src/models/io/lines.c), [textures' here](../../src/textures/io/lines.c). There's no list in the reader.
 - Files in `res/graphs`, the engine's and its game's, are loaded as the app starts ([graph_file.c](../../src/models/eve/graph_file.c)).
   A `block` is spawned in each realm ([blocks.md](../patterns/blocks.md)).
 

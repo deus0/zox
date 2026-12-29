@@ -83,6 +83,7 @@ void zox_tst_texture_outline_check(ecs* world) {
 #include "compare.c"
 #include "nodes.c"
 #include "parts.c"
+#include "file.c"
 #include "perf_graphs.c"
 #include "stress_graphs.c"
 #include "stack_budget.c"
@@ -122,6 +123,8 @@ void zox_tsts_textures() {
     zox_tst_add("texture_nodes", zox_tst_texture_nodes_ready, zox_tst_texture_nodes_check, 30);
     zox_tst_add("texture_parts", zox_tst_textures_ready, zox_tst_texture_parts_check, 30);
     zox_tst_set_manual("texture_parts");
+    zox_tst_add("texture_file", zox_tst_textures_ready, zox_tst_texture_file_check, 30);
+    zox_tst_set_manual("texture_file");
     zox_tst_add("perf_texture_graphs", zox_tst_perf_texture_graphs_ready, zox_tst_perf_texture_graphs_check, 120);
     zox_tst_set_perf("perf_texture_graphs");
     zox_tst_add("stress_texture_graphs", zox_tst_stress_texture_graphs_ready, zox_tst_stress_texture_graphs_check, 120);

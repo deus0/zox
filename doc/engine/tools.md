@@ -595,6 +595,19 @@ depth (4, 5, 6: 16, 32, 64 voxels a side), a column an angle (4 corners, from ab
 right naming its kind and depth. `--grid` draws a grid round each, a cell a block, its size in blocks beside its depth. The kinds are tst block_vox_graphs'. Tool `block_views`
 ([src/debug/tol](../../src/debug/tol/block_views.c)), the graphs: [block_vox_nodes.md](../plans/block_vox_nodes.md).
 
+## view_texture, view_texture_graph: a texture and what's wrong with it
+
+```bash
+bash bsh/tool.sh view_texture grass,my_tile.graph       # by its name in the game, or a file
+bash bsh/tool.sh view_texture_graph grass               # its nodes, pins and links as the editor draws them
+```
+
+`out/view_texture/<name>.png`, enlarged with hard pixels, drawn on the cpu. Its rows: other seeds, other realms' colours, then for a tile its
+looks by its open sides, an island of it and more of it beside itself, and for one with flows a row of frames each, `<name>_<flow>.gif` too.
+`--game` for another game's, `--seed`, `--out`. It fails when there's a fault, said in words: nothing drawn, a line that changes nothing in any seed or frame, a tile
+that doesn't meet itself, a picture that touches its frame. How to write one: [textures](../patterns/textures.md).
+Code: [textures/dbg/sheet.c](../../src/textures/dbg/sheet.c).
+
 ## view_forest: a world's trees
 
 `bash bsh/tools/view_forest.sh --gpu --vulkan --release` finds the wood nearest the player and saves four pictures under

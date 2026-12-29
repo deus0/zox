@@ -7,3 +7,4 @@
 #include "generate.c"
 #include "parts.c"
 #include "ground.c"
+#include "curve.c"

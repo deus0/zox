@@ -86,18 +86,23 @@ static float texture_band(int i, int length, float depth, float ragged, uint see
     return depth + ragged * (0.65f * rough + 0.35f * slow);
 }
 
-// c along the sides that are open (texture_open_*) of those asked for, depth pixels deep, its lower rim shaded
+// how far within the band of each side of its tile a pixel is, under 0 past it (left, right, bottom, top)
+static void texture_bands(float in[4], int2 at, int2 size, int2 tile, float depth, float ragged, uint seed) {
+    const int2 p = { at.x % tile.x, at.y % tile.y };
+    const float to[4] = { p.x, tile.x - 1 - p.x, p.y, tile.y - 1 - p.y };
+    for (byte i = 0; i < 4; i++) {
+        in[i] = texture_band(i < 2 ? at.y : at.x, i < 2 ? size.y : size.x, depth, ragged, seed + i) - to[i];
+    }
+}
+
+// c along the sides of each tile that are open (texture_open_*) of those asked for, depth pixels deep, its lower rim shaded
 //  - an inside corner's (its two sides closed, the tile past the corner open) where the bands of the tiles beside it meet
 //  - c of no alpha cuts it away
-void draw_texture_edge(color* data, int2 size, byte open, byte sides, float depth, float ragged, color c, float shade, uint seed) {
+void draw_texture_edge(color* data, int2 size, int2 tile, byte open, byte sides, float depth, float ragged, color c, float shade, uint seed) {
     for (int y = 0; y < size.y; y++) {
         for (int x = 0; x < size.x; x++) {
-            const float to[4] = { x, size.x - 1 - x, y, size.y - 1 - y };
-            float in[4];     // how far within each side's band, under 0 past it
-            for (byte i = 0; i < 4; i++) {
-                in[i] = texture_band(i < 2 ? y : x, i < 2 ? size.y : size.x, depth, ragged, seed + i) - to[i];
-            }
-            float most = 0;
+            float in[4], most = 0;
+            texture_bands(in, (int2) { x, y }, size, tile, depth, ragged, seed);
             for (byte i = 0; i < 4; i++) {
                 most = open & sides & (1 << i) ? float_max(most, in[i]) : most;
             }
@@ -115,16 +120,32 @@ void draw_texture_edge(color* data, int2 size, byte open, byte sides, float dept
     }
 }
 
-// where two open sides meet its corner is cut round, by round pixels
-void draw_texture_corners(color* data, int2 size, byte open, float round) {
+// all but the bands along sides cut away: what's left lies over the tiles beside
+void draw_texture_spill(color* data, int2 size, int2 tile, byte sides, float depth, float ragged, uint seed) {
     for (int y = 0; y < size.y; y++) {
         for (int x = 0; x < size.x; x++) {
-            const byte right = x >= size.x / 2, top = y >= size.y / 2;
-            const byte sides = (right ? texture_open_right : texture_open_left) | (top ? texture_open_top : texture_open_bottom);
-            const float2 in = { round - (right ? size.x - 1 - x : x) - 0.5f, round - (top ? size.y - 1 - y : y) - 0.5f };
-            if ((open & sides) == sides && in.x > 0 && in.y > 0 && in.x * in.x + in.y * in.y > round * round) {
+            float in[4];
+            byte kept = 0;
+            texture_bands(in, (int2) { x, y }, size, tile, depth, ragged, seed);
+            for (byte i = 0; i < 4; i++) {
+                kept |= (sides & (1 << i)) && in[i] > 0;
+            }
+            if (!kept) {
                 data[y * size.x + x] = color_clear;
             }
+        }
+    }
+}
+
+// where two open sides of a tile meet its corner is cut round, by round pixels
+void draw_texture_corners(color* data, int2 size, int2 tile, byte open, float round) {
+    for (int i = 0; i < size.x * size.y; i++) {
+        const int x = i % size.x % tile.x, y = i / size.x % tile.y;
+        const byte right = x >= tile.x / 2, top = y >= tile.y / 2;
+        const byte sides = (right ? texture_open_right : texture_open_left) | (top ? texture_open_top : texture_open_bottom);
+        const float2 in = { round - (right ? tile.x - 1 - x : x) - 0.5f, round - (top ? tile.y - 1 - y : y) - 0.5f };
+        if ((open & sides) == sides && in.x > 0 && in.y > 0 && in.x * in.x + in.y * in.y > round * round) {
+            data[i] = color_clear;
         }
     }
 }

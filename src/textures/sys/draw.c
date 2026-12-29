@@ -65,6 +65,8 @@ static const byte* texture_depths(ecs* world, entity e, int2 size) {
     return depths && depths->length == size.x * size.y ? depths->value : NULL;
 }
 
+#include "values.c"
+
 // one node's step on e's pixels (data, made its size by the stack)
 static byte texture_step(const StackRun* run, entity e, TextureData* data, int2 size) {
     ecs* world = run->world;
@@ -150,25 +152,35 @@ static void texture_snapshot(ecs* world, entity e, entity node, const TextureDat
     zox_link(world, snapshot, TextureLink, snapshot);
 }
 
-// e drawn by graph's stack, its own values from it
-byte texture_stack_run_values(ecs* world, entity e, entity graph, TextureData* data, int2 size,
-    const StackValue* values, int count)
+// e drawn by graph's stack, its own values from it: the frame it is of a flow, or the first; its step left_out not run (-1 none)
+byte texture_stack_run_without(ecs* world, entity e, entity graph, TextureData* data, int2 size,
+    const StackValue* values, int count, int left_out)
 {
     const GraphStack* stack = graph_stack(world, graph);
-    StackSlot slots[node_stack_variables];
-    const int slots_count = stack_slots_named(world, stack, slots, values, count);
-    StackRun run = { world, NULL, slots, slots_count, 0, stack };
+    StackSlot slots[node_stack_variables] = { 0 };
+    stack_slots_named(world, stack, slots, values, count);
+    texture_stack_picks(world, e, stack, slots);
+    TextureFlowRun flow = { zox_get_link(world, e, TextureFlowNodeLink), zox_has(e, FlowTurn) ? zox_getv(e, FlowTurn) : 0 };
+    StackRun run = { world, NULL, slots, stack->variables_count, 0, stack };
     const byte snapshots = zox_has(e, StackSnapshots);
     byte handled = 1;
     resize_TextureData(data, size.x * size.y);
+    memset(data->value, 0, data->length * sizeof(color));     // clear, a graph of parts fills nothing
     for (int i = 0; i < stack->count; i++) {
         run.step = &stack->steps[i];
-        handled &= texture_step(&run, e, data, size);
+        if (i == left_out) {
+            continue;
+        }
+        handled &= texture_value_step(&run, slots, &flow) || texture_step(&run, e, data, size);
         if (snapshots) {
             texture_snapshot(world, e, run.step->node, data, size);
         }
     }
     return handled;
+}
+
+byte texture_stack_run_values(ecs* world, entity e, entity graph, TextureData* data, int2 size, const StackValue* values, int count) {
+    return texture_stack_run_without(world, e, graph, data, size, values, count, -1);
 }
 
 void texture_stack_run(ecs* world, entity e, entity graph, TextureData* data, int2 size) {

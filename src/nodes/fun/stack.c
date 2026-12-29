@@ -105,7 +105,7 @@ byte stack_slot_set(const GraphStack* stack, StackSlot* slots, entity variable, 
 }
 
 // run's step's input role, no pin if it has none; one of a node with more than its step keeps (more) looked up
-static StackInput stack_input_find(const StackRun* run, entity role) {
+StackInput stack_input_find(const StackRun* run, entity role) {
     ecs* world = run->world;
     for (byte i = 0; i < run->step->count; i++) {
         if (zox_has_id(run->step->inputs[i].pin, role)) {
@@ -114,6 +114,26 @@ static StackInput stack_input_find(const StackRun* run, entity role) {
     }
     const entity pin = run->step->more ? find_node_pin(world, run->step->node, zox_id(NodeInput), role) : 0;
     return pin ? graph_stack_input(world, run->stack, pin) : (StackInput) { 0 };
+}
+
+// all of run's step's inputs of role in their order, most of them at most (a curve's points); how many
+int stack_inputs(const StackRun* run, entity role, StackInput* inputs, int most) {
+    ecs* world = run->world;
+    int count = 0;
+    if (!run->step->more) {
+        for (byte i = 0; i < run->step->count && count < most; i++) {
+            if (zox_has_id(run->step->inputs[i].pin, role)) {
+                inputs[count++] = run->step->inputs[i];
+            }
+        }
+        return count;
+    }
+    entity pins[node_variables_max];
+    const uint pins_count = zox_get_children_by_id(world, run->step->node, pins, node_variables_max, role);
+    for (uint i = 0; i < pins_count && count < most; i++) {
+        inputs[count++] = graph_stack_input(world, run->stack, pins[i]);
+    }
+    return count;
 }
 
 // the source of run's step's input role, 0 if it has none
@@ -133,26 +153,30 @@ static entity stack_input_own(const StackRun* run, const StackInput* input) {
     return input->variable && run->own ? find_process_value(run->world, run->own, input->source) : 0;
 }
 
-// the value run's step's input role reads (of type: ColorValue): the run's own (its variable's place), its holder's
-//  own, else its source's; NULL if it has none, an error if its source is another type (a variable of the wrong type
-//  wired to it)
-const void* stack_input(const StackRun* run, entity role, entity type) {
+// the value an input of run's step reads (of type: ColorValue): the run's own (its variable's place), its holder's own,
+//  else its source's; NULL if it has none, an error if its source is another type (a variable of the wrong type wired to it)
+const void* stack_input_of(const StackRun* run, const StackInput* input, entity type) {
     ecs* world = run->world;
-    const StackInput input = stack_input_find(run, role);
-    if (!input.source) {
+    if (!input->source) {
         return NULL;
     }
-    if (!zox_has_id(input.source, type)) {
-        zox_loge("[stack_input] [%s]'s input [%s] isn't a [%s]", zox_getn(run->step->node), zox_get_name(role),
+    if (!zox_has_id(input->source, type)) {
+        zox_loge("[stack_input] [%s]'s input [%s] isn't a [%s]", zox_getn(run->step->node), zox_getn(input->pin),
             zox_get_name(type));
         return NULL;
     }
-    const StackData* slot = stack_input_slot(run, &input);
+    const StackData* slot = stack_input_slot(run, input);
     if (slot) {
         return slot;
     }
-    const entity own = stack_input_own(run, &input);
-    return own && zox_has_id(own, type) ? zox_get_id(own, type) : zox_get_id(input.source, type);
+    const entity own = stack_input_own(run, input);
+    return own && zox_has_id(own, type) ? zox_get_id(own, type) : zox_get_id(input->source, type);
+}
+
+// the same of its input role
+const void* stack_input(const StackRun* run, entity role, entity type) {
+    const StackInput input = stack_input_find(run, role);
+    return stack_input_of(run, &input, type);
 }
 
 // the entity run's step's input role references (ValueLink: a shape), 0 if none: the run's own (.e), its holder's
@@ -180,4 +204,15 @@ byte stack_budget_over(double budget, double* frame, double* began) {
         *began = now;
     }
     return now - *began > budget;
+}
+
+// whether a step of graph's is of kind
+byte graph_has_step(ecs* world, entity graph, entity kind) {
+    const GraphStack* stack = graph_stack(world, graph);
+    for (int i = 0; i < stack->count; i++) {
+        if (zox_has_id(stack->steps[i].node, kind)) {
+            return 1;
+        }
+    }
+    return 0;
 }

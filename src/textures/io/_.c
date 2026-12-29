@@ -10,6 +10,7 @@ zox_tag(TextureFile);
 #include "sys/save.c"
 #include "fun/assets.c"
 #include "sys/load.c"
+#include "lines.c"
 
 void import_textures_io(ecs* world) {
     zox_module(textures_io);
