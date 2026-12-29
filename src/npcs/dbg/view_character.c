@@ -12,6 +12,10 @@
 //  - --view-character-layout <across>x<down>: a kind's four panels placed so, the kinds under each other
 //  - --view-character-out <folder>, --view-character-seed <the realm's>, --view-character-builds: each kind lean,
 //    muscular, average, fat, then muscular and fat (BodyBuild)
+//  - --view-character-bare: each body without its clothes, then itself in them under it
+//  - --view-character-painted: its skin painted by the bones that move it (paint_weights)
+//  - --view-character-joints: in place of its pictures each body in every way its joints go (parts/dbg/joint_poses.c): what
+//    tears or shows in the log, joint_<body>_<nn>_<joint>.png the worst of each, marked, painted by bone and plain
 #define view_character_rows 12
 #define view_character_panels 4
 #define view_character_settle 45        // frames
@@ -34,6 +38,9 @@ typedef struct {
     char kinds[200], out[200], holds[64];
     int seed;
     byte builds;            // each kind's rows of builds, not one of its own
+    byte bare;              // each row twice, without its clothes first
+    byte undressed;
+    byte joints;            // its joints' poses, not its pictures
     byte clip;              // its frames wanted, not its pictures
     byte panel;             // one of view_character_panel_names alone, from 1
     byte across;            // a kind's panels, 0 a row of them in its pictures, what makes them biggest in a clip
@@ -114,7 +121,7 @@ static entity view_character_spawn(ecs* world, entity realm, entity kind, byte r
 static byte view_character_spawn_rows(ecs* world, ViewCharacter* view) {
     char names[200];
     snprintf(names, sizeof(names), "%s", view->kinds);
-    const byte builds = view->builds ? sizeof(view_character_build_rows) / sizeof(float3) : 1;
+    const byte bodies = view->bare ? 2 : 1, builds = (view->builds ? sizeof(view_character_build_rows) / sizeof(float3) : 1) * bodies;
     for (char* rest = names, *name; (name = strtok_r(rest, ",", &rest));) {
         const entity kind = view_character_kind(world, view->realm, name);
         if (zox_valid(kind) && view->holds[0]) {
@@ -123,12 +130,60 @@ static byte view_character_spawn_rows(ecs* world, ViewCharacter* view) {
         for (byte i = 0; zox_valid(kind) && i < builds && view->count < view_character_rows; i++) {
             const entity e = view_character_spawn(world, view->realm, kind, view->count);
             if (view->builds) {
-                zox_setv(e, BodyBuild, view_character_build_rows[i]);
+                zox_setv(e, BodyBuild, view_character_build_rows[i / bodies]);
             }
             view->npcs[view->count++] = e;
         }
     }
     return view->count;
+}
+
+// those to be bare without their clothes, once they've been dressed
+static void view_character_undress(ecs* world, ViewCharacter* view) {
+    for (byte i = 0; i < view->count; i += 2) {
+        const entity e = view->npcs[i];
+        const entity body = zox_get_child_by_id(world, e, zox_id(Body));
+        entity_array_d* slots = get_equip_slots_in_children(world, body, zox_id(EquipSlot));
+        for (size_t k = 0; k < slots->size; k++) {
+            const entity worn = zox_get_link(world, slots->data[k], DataLink);
+            if (zox_getv(slots->data[k], SlotAnchor) == body_anchor_over && zox_valid(worn)) {
+                zox_delete(worn);
+            }
+        }
+        dispose_entity_array_d(slots);
+        zox_setv(e, BodyDirty, zox_generate_body_start);
+    }
+}
+
+// a body in words: its kind, its build, bare
+static void view_character_name(const ViewCharacter* view, byte row, char* name, int size) {
+    static const char* const builds[] = { "lean", "muscular", "average", "fat", "muscular and fat" };
+    const byte bodies = view->bare ? 2 : 1, each = view->builds ? sizeof(builds) / sizeof(*builds) : 1;
+    char names[200];
+    snprintf(names, sizeof(names), "%s", view->kinds);
+    char* rest = names;
+    char* kind = strtok_r(rest, ",", &rest);
+    for (byte i = 0; i < row / (each * bodies) && kind; i++) {
+        kind = strtok_r(rest, ",", &rest);
+    }
+    snprintf(name, size, "%s%s%s%s", view->bare && !(row % 2) ? "bare " : "", view->builds ? builds[row / bodies % each] : "",
+        view->builds ? " " : "", kind ? kind : "body");
+}
+
+static void view_character_joints(ecs* world, const ViewCharacter* view) {
+    for (byte i = 0; i < view->count; i++) {
+        char name[64];
+        view_character_name(view, i, name, sizeof(name));
+        skin_body* body = malloc(sizeof(skin_body));
+        if (skin_body_read(world, get_skeleton(world, view->npcs[i]), body)) {
+            joint_run run = { .body = body, .name = name, .out = view->out };
+            joint_poses_run(&run);
+            skin_body_free(body);
+        } else {
+            zox_loge("[view_character] no skin of [%s]", name);
+        }
+        free(body);
+    }
 }
 
 static byte view_character_built(ecs* world, entity e) {
@@ -250,6 +305,16 @@ static byte view_character_stage(ecs* world, ViewCharacter* view) {
             if (!built || view->frames < 30) {
                 return view_character_builds;
             }
+            if (view->bare && !view->undressed) {
+                view_character_undress(world, view);
+                view->undressed = 1;
+                view->frames = 0;
+                return view_character_builds;
+            }
+            if (view->joints) {
+                view_character_joints(world, view);
+                return view_character_ends;
+            }
             for (byte i = 0; i < view->count; i++) {
                 view_character_open_row(world, view, i);
             }
@@ -347,6 +412,12 @@ static void process_launch_view_character(iter* it) {
             const char* below = strchr(argv[2], 'x');
             const int across = atoi(argv[2]), down = below ? atoi(below + 1) : 0;
             view->across = across > 0 && across * down == view_character_panels ? across : 0;
+        } else if (!strcmp(argv[1], "--view-character-bare")) {
+            view->bare = 1;
+        } else if (!strcmp(argv[1], "--view-character-painted")) {
+            paint_weights = 1;
+        } else if (!strcmp(argv[1], "--view-character-joints")) {
+            view->joints = 1;
         } else if (!strcmp(argv[1], "--view-character-frames")) {
             view->clip = 1;
         } else {
@@ -368,7 +439,7 @@ static void spawn_view_character(ecs* world) {
     zox_disable(zox_id(view_character_system));
     static const char* launch_args[] = { "--view-character", "--view-character-out", "--view-character-seed", "--view-character-builds",
         "--view-character-panel", "--view-character-frames", "--view-character-holds",
-        "--view-character-layout" };
+        "--view-character-layout", "--view-character-bare", "--view-character-painted", "--view-character-joints" };
     spawn_launch_args(world, zox_lookup(world, "npcs"), launch_args, sizeof(launch_args) / sizeof(*launch_args));
     zox_on_add(process_launch_view_character, [none] args.ArgInvoke);
     const entity e = zox_new();

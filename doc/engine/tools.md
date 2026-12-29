@@ -131,6 +131,9 @@ bash bsh/tool.sh view_character guard --mp4 --panel side --size 1920x1080
 bash bsh/tool.sh view_character villager --builds --seed 7   # lean, muscular, average, fat, both
 bash bsh/tool.sh view_character elder --mp4 --layout 2x2         # square, 1080x1080 unless there is a --size
 bash bsh/tool.sh view_character elder --holds sword            # in its hand in place of its own
+bash bsh/tool.sh view_character merchant --builds --bare     # each body without its clothes too, a row above itself in them
+bash bsh/tool.sh view_character merchant --painted           # the skin painted by the bones that move it
+bash bsh/tool.sh view_character merchant --builds --joints   # every joint through all it can do, for tears and skin through cloth
 ```
 
 A realm's kinds (elder, merchant, guard, villager, slime, ghost, critter, or a kind's own name) alone on plain ground: front, left, back
@@ -139,6 +142,13 @@ and from above, still and walking, in `out/view_character/` or `--out <folder>`.
 all as many blocks tall, so two pictures compare. `--layout` places each kind's four
 panels in the pictures and clips, `4x1`, `2x2` or `1x4`; without it a clip has what fits its size best. The game draws it by `--view-character`
 ([view_character.c](../../src/npcs/dbg/view_character.c)), every frame a thirtieth of a second however slow the computer.
+
+`--joints` sets the bones straight from each joint's own axis and limits (no walk, physics or ik): alone from end to end, all of a limb's at their
+ends, both sides together, then 32 at random. In words, a line a joint: `left elbow past 95 bent, at worst 160 bent: 12 faces torn by city
+coat 12`. Torn: a face between two parts that aren't joined drawn past twice its length. Seen into: the inside of the skin, two pixels wide or
+more. Bone: a voxel out in the air of a colour its part has only inside it.
+Limbs inside each other are counted apart, that isn't the clothes' fault. `<body>_joints.png` has each joint at its worst: what's wrong in
+red, painted by bone, and as it looks. About 15 seconds a body
 
 ## view_structure: a building from every side, and a day over it
 
@@ -854,7 +864,7 @@ These look at the game through the test harness (they run a `*_views` test): [ne
 | Script | Runs | Saves |
 |---|---|---|
 | `bsh/tools/body.sh` | tst body_views | the player's character from 4 sides |
-| `bsh/tools/poses.sh`, `bsh/tools/ik_poses.sh` | tst body_poses, ik_poses | its poses, for holes in its skin |
+| `bsh/tools/ik_poses.sh` | tst ik_poses | its poses by its rig |
 | `bsh/tools/walk.sh`, `bsh/tools/punch.sh` | tst walk_views, punch_views | the walk and the punch as gifs |
 | `bsh/tools/model.sh` | tst model_views | a realm model from 4 sides |
 | `bsh/tools/gpu_lights.sh`, `bsh/tools/gpu_mesh.sh` | tst gpu_light_views, gpu_mesh_views | gpu meshing's views |

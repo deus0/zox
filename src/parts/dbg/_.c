@@ -1,3 +1,5 @@
+#include "skin_body.c"
+#include "joint_poses.c"
 void zox_dbg_body_part(ecs* world, entity e) {
     if (!zox_valid(e)) {
         return;

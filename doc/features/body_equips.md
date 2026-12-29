@@ -178,7 +178,7 @@ Each step sets the next by the character's `BodyDirty` and `GenerateCharacter`.
 4. To give it to players, call `equip_realm_item` with the slot and item tags. Town villagers use `equip_item` with
    their seeded variant; add to `zoxel_shirt_variants` or `zoxel_shorts_variants` when adding one of those.
 5. Name its `SlotType` in `slot_names` (tooltips).
-6. Test it with `body_poses` and `body_weights`, and look at the body.
+6. Look at it in every way the body moves: `bash bsh/tool.sh view_character <a kind wearing it> --joints --builds`.
 
 ## Tests
 

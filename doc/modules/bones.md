@@ -255,7 +255,7 @@ their lengths and the skin stays closed. A tree's limbs use it ([limbs](models.m
 |---|---|
 | `bash bsh/tools/punch.sh` | the punch from 4 angles: `tst/punch_views/punch.gif` (its speed), `punch_slow.gif` (2s), `tst/punch_views.png` |
 | `bash bsh/tools/walk.sh` | the walk: `tst/walk_views/walk.gif`, `crouch.gif`, `course.gif` (stops, turns, a run), `tst/walk_views.png` |
-| `bash bsh/tools/poses.sh` | `body_poses`: held poses from 4 views, holes painted magenta (`--weights`: painted by bone) |
+| `bash bsh/tool.sh view_character <kinds> --joints` | each body in every way its joints go: what tears or shows through marked, painted by bone, as it looks ([tools](../engine/tools.md)) |
 | `bash bsh/tools/ik_poses.sh` | the ik rig's poses (reaching, leaning, crouching) |
 | `bash bsh/tools/body.sh` | `body_views`: the whole character, still |
 | `--bones` (any of them) | bone gizmos over the body see through and painted by bone: a line joint to joint, a box round each part turned with it, in its bone's paint. In game: the Gizmos debug ui (g), Bones |
@@ -283,7 +283,7 @@ magick /tmp/f_0[0-9].png -crop 960x540+0+0 +repage -resize 50% +append /tmp/stri
    there. Copy a new test across, swapping what the old code lacks (`BoneCentre` → `BonePosition`).
 5. Run it at both window sizes (the test's and `--1080p`): a fix that only holds at one frame rate isn't one.
 6. Then the touched tests: `punch_views walk_views crouch punch_motion skeleton_guard_steady punch_wind_up swing_motion
-   arms_in_step body_poses body_weights ik_poses feet_planted
+   arms_in_step joint_poses ik_poses feet_planted
    xr_body xr_lean xr_look_down`.
 
 ## Lessons

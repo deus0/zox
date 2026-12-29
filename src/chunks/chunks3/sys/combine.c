@@ -7,6 +7,9 @@
 typedef struct {
     byte* cells;
     byte* entries;                  // each open cell's clothes entry + 1 (its part grown once all are placed), 0 none
+    byte* worn;                     // the clothes whose voxel each cell shows, entry + 1, 0 a part's own
+    byte* under;                    // the voxel of other clothes it's over, 0 none (combine_over_give)
+    byte* cuts;                     // where a part's own voxels gave way (combine_cut_heal)
     int3 size;
     const CombineParents* parents;
     const CombineOver* over;        // each entry's flags
@@ -19,6 +22,8 @@ typedef struct {
 } combine_parts;
 
 #define combine_part_unset 255
+#define combine_cut_flesh 1         // (cuts) flesh was here and gave way
+#define combine_cut_bared 2         // was inside its part, its colour not its skin's
 
 static inline byte combine_parts_get(const combine_parts* parts, int3 p) {
     if (p.x < 0 || p.y < 0 || p.z < 0 || p.x >= parts->size.x || p.y >= parts->size.y || p.z >= parts->size.z) {
@@ -83,7 +88,8 @@ static inline void combine_part_set(combine_parts* parts, int3 position, byte en
     if (!is_over) {
         // (no longer cloth's, if one placed before was here: cut as cloth it left a hole, its bones seen)
         combine_parts_set(parts, position, entry + 1);
-        parts->entries[(position.x * parts->size.y + position.y) * parts->size.z + position.z] = 0;
+        const int at = (position.x * parts->size.y + position.y) * parts->size.z + position.z;
+        parts->entries[at] = parts->worn[at] = parts->under[at] = 0;
         return;
     }
     const byte part = combine_parts_get(parts, position);
@@ -104,13 +110,54 @@ static inline byte combine_parts_joined(const CombineParents* parents, byte a, b
     return parent_a == b || parent_b == a;
 }
 
+// how far a cell is out from its part's middle, 0 there and 1 at its sides, squared
+static inline float combine_part_out(const combine_parts* parts, int3 p, byte part) {
+    const int3 origin = parts->origins[part - 1], size = parts->placed[part - 1];
+    const float x = (2 * (p.x - origin.x) + 1 - size.x) / (float) int_max(1, size.x);
+    const float z = (2 * (p.z - origin.z) + 1 - size.z) / (float) int_max(1, size.z);
+    return x * x + z * z;
+}
+
+// of two voxels that touch, their parts not joined, the one further out from its own part's middle gives way: an arm
+//  against wide hips and the hips each keep their middles, neither cut to loose bits (whichever was placed last was)
+static inline byte combine_part_yields(const combine_parts* parts, int3 p, byte part, int3 other_p, byte other) {
+    return combine_part_out(parts, p, part) > combine_part_out(parts, other_p, other);
+}
+
 // a part's voxel there would touch (or be over) a part it isn't joined to: left out, a gap between them, so neither
 //  part's faces there are culled and each skin stays closed as they move apart (the faces between touching parts
-//  were kept before, many unseen ones, tst body_poses)
+//  were kept before, many unseen ones)
 static inline byte combine_part_touches(const combine_parts* parts, int3 p, byte part) {
     for (byte d = 0; d < 7; d++) {
         const byte other = combine_parts_get(parts, d == 6 ? p : int3_add(p, get_direction_int3(d)));
         if (other && other != combine_part_unset && !combine_parts_joined(parts->parents, part, other)) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// how many parts a part hangs from
+static inline byte combine_part_level(const CombineParents* parents, byte part) {
+    byte level = 0;
+    for (part = parents->value[part - 1]; part && part - 1 < parents->length && level < 255; part = parents->value[part - 1]) {
+        level++;
+    }
+    return level;
+}
+
+// clothes of a part there give way: to a part's own voxel they touch, not joined to it, and to clothes about one that hangs
+//  from fewer parts (a coat's tail is the hips', not a strip on the sleeve beside it), of as many to those nearer its middle
+static inline byte combine_cloth_gives(const combine_parts* parts, int3 p, byte part) {
+    for (byte d = 0; d < 6; d++) {
+        const int3 q = int3_add(p, get_direction_int3(d));
+        const byte other = combine_parts_get(parts, q);
+        if (!other || other == combine_part_unset || combine_parts_joined(parts->parents, part, other)) {
+            continue;
+        }
+        const byte level = combine_part_level(parts->parents, part), other_level = combine_part_level(parts->parents, other);
+        if (!parts->entries[(q.x * parts->size.y + q.y) * parts->size.z + q.z] || level > other_level ||
+            (level == other_level && !combine_part_yields(parts, q, other, p, part))) {
             return 1;
         }
     }
@@ -311,8 +358,9 @@ static void combine_skirt_give(combine_parts* parts, byte* voxels, int length, i
 
 // a clothes cell left out bares what it covered: the flesh of its part behind it, past the hollow between them, takes
 //  its cloth's colour: a sleeve against a coat's side, a trouser leg against a hand
+//  - part: its own (or one joined to it), or combine_part_unset for any its cloth (worn) covers
 #define combine_bared_reach 4
-static inline void combine_flesh_colour(const combine_parts* parts, byte* voxels, int length, int3 position, byte part, byte value) {
+static inline void combine_flesh_colour(const combine_parts* parts, byte* voxels, int length, int3 position, byte part, byte value, byte worn) {
     for (byte d = 0; d < 6; d++) {
         int3 q = position;
         for (byte step = 0; step < combine_bared_reach; step++) {
@@ -322,12 +370,158 @@ static inline void combine_flesh_colour(const combine_parts* parts, byte* voxels
             if (!cell || !*cell) {
                 continue;
             }
-            if (other == part && !parts->entries[(q.x * parts->size.y + q.y) * parts->size.z + q.z]) {
+            const int at = (q.x * parts->size.y + q.y) * parts->size.z + q.z;
+            const byte its = part == combine_part_unset ? other != part && parts->covers[(worn - 1) * 256 + other] : combine_parts_joined(parts->parents, part, other);
+            if (its && !parts->entries[at] && !parts->worn[at]) {
                 *cell = value;
+                parts->worn[at] = worn;
             }
             break;
         }
     }
+}
+
+// a part's voxel there has room: those it touches of parts not joined to its own are taken out if each gives way, else it
+//  is left out itself (0). What clothed them clothes the flesh behind
+static byte combine_place_room(const combine_parts* parts, byte* voxels, int length, int3 position, byte part) {
+    byte touched[7], count = 0;
+    for (byte d = 0; d < 7; d++) {
+        const int3 q = d == 6 ? position : int3_add(position, get_direction_int3(d));
+        const byte other = combine_parts_get(parts, q);
+        if (other && other != combine_part_unset && !combine_parts_joined(parts->parents, part, other)) {
+            if (!combine_part_yields(parts, q, other, position, part)) {
+                parts->cuts[(position.x * parts->size.y + position.y) * parts->size.z + position.z] = combine_cut_flesh;
+                return 0;
+            }
+            touched[count++] = d;
+        }
+    }
+    for (byte n = 0; n < count; n++) {
+        const int3 p = touched[n] == 6 ? position : int3_add(position, get_direction_int3(touched[n]));
+        const int at = (p.x * parts->size.y + p.y) * parts->size.z + p.z;
+        byte* cell = &voxels[((size_t) p.x * length + p.y) * length + p.z];
+        const byte other = parts->cells[at], value = *cell, worn = parts->worn[at];
+        *cell = 0;
+        parts->cuts[at] = parts->entries[at] ? 0 : combine_cut_flesh;
+        parts->cells[at] = parts->entries[at] = parts->worn[at] = parts->under[at] = 0;
+        if (worn && value) {
+            combine_flesh_colour(parts, voxels, length, p, other, value, worn);
+        }
+    }
+    return 1;
+}
+
+// clothes over other clothes give way where they're about a part that isn't joined to the one under them: a coat's sleeve
+//  hanging into the trousers was a patch of coat on the leg, left there as the arm swung
+//  - which part they're about there: grown through their own cells from those over nothing worn, the most of a cell's
+//    neighbours, a step at a time (as the open cells grow)
+//  - not on the part they're worn on nor one beside it: a coat's side behind the arm is the coat's
+static void combine_over_give(const combine_parts* parts, byte* voxels, int length) {
+    const int cells = parts->size.x * parts->size.y * parts->size.z;
+    const int offsets[6] = { -parts->size.y * parts->size.z, parts->size.y * parts->size.z, -parts->size.z,
+        parts->size.z, -1, 1 };
+    int count = 0;
+    for (int i = 0; i < cells; i++) {
+        count += parts->under[i] != 0;
+    }
+    if (!count) {
+        return;
+    }
+    int* over = malloc(count * sizeof(int));
+    byte* grown = malloc(count);
+    byte* about = calloc(cells, 1);
+    count = 0;
+    for (int i = 0; i < cells; i++) {
+        if (parts->under[i]) {
+            over[count++] = i;
+        }
+    }
+    // (those not grown yet first in the list)
+    for (int left = count, before = count + 1; left < before;) {
+        before = left;
+        for (int n = 0; n < left; n++) {
+            const int i = over[n];
+            const int3 p = combine_parts_position(parts, i);
+            const byte within[6] = { p.x > 0, p.x < parts->size.x - 1, p.y > 0, p.y < parts->size.y - 1, p.z > 0,
+                p.z < parts->size.z - 1 };
+            byte found[6] = { 0 }, best = 0, most = 0;
+            for (byte d = 0; d < 6; d++) {
+                const int j = i + offsets[d];
+                found[d] = !within[d] || parts->worn[j] != parts->worn[i] ? 0 : parts->under[j] ? about[j] : parts->cells[j];
+                if (!found[d]) {
+                    continue;
+                }
+                byte same = 0;
+                for (byte k = 0; k <= d; k++) {
+                    same += found[k] == found[d];
+                }
+                if (same > most || (same == most && found[d] < best)) {
+                    most = same;
+                    best = found[d];
+                }
+            }
+            grown[n] = best;
+        }
+        for (int n = left - 1; n >= 0; n--) {
+            if (grown[n]) {
+                const int i = over[n];
+                about[i] = grown[n];
+                over[n] = over[--left];
+                over[left] = i;
+            }
+        }
+    }
+    for (int n = 0; n < count; n++) {
+        const int i = over[n];
+        const byte on = parts->parents ? parts->parents->value[parts->worn[i] - 1] : 0;
+        if (about[i] && parts->cells[i] && !combine_parts_joined(parts->parents, about[i], parts->cells[i]) &&
+            !(on && combine_parts_joined(parts->parents, on, parts->cells[i]))) {
+            const int3 q = combine_parts_position(parts, i);
+            voxels[((size_t) q.x * length + q.y) * length + q.z] = parts->under[i];
+        } else {
+            parts->under[i] = 0;
+        }
+    }
+    free(about);
+    free(grown);
+    free(over);
+}
+
+// the hollow between a cloth and the body in it is filled with the cloth, so the two are one solid skin: hollow, the body's own
+//  skin inside came through the cloth and its back was seen as a joint bent (tst joint_poses)
+//  - only where it's shut in all round, by the cloth or the body: a coat's open front stays open
+static void combine_hollow_fill(const combine_parts* parts, byte* voxels, int length, const int* clothes, int count) {
+    static const byte ways[4] = { 0, 1, 4, 5 };     // (get_direction_int3's across)
+    byte* fills = malloc(count + 1);
+    for (int n = 0; n < count; n++) {
+        const int3 p = combine_parts_position(parts, clothes[n]);
+        const byte entry = parts->entries[clothes[n]];
+        byte value = 0, shut = !voxels[((size_t) p.x * length + p.y) * length + p.z];
+        for (byte w = 0; w < 4 && shut; w++) {
+            int3 q = p;
+            byte seen = 0, part;
+            do {
+                q = int3_add(q, get_direction_int3(ways[w]));
+                part = combine_parts_get(parts, q);     // (0 past the grid)
+                seen = part ? voxels[((size_t) q.x * length + q.y) * length + q.z] : 0;
+            } while (part && !seen);
+            shut = seen != 0;
+            const int at = (q.x * parts->size.y + q.y) * parts->size.z + q.z;
+            // (its own colour, not one given back)
+            if (seen && !value && parts->worn[at] == entry && !parts->under[at]) {
+                value = seen;
+            }
+        }
+        fills[n] = shut ? value : 0;
+    }
+    for (int n = 0; n < count; n++) {
+        if (fills[n]) {
+            const int3 p = combine_parts_position(parts, clothes[n]);
+            voxels[((size_t) p.x * length + p.y) * length + p.z] = fills[n];
+            parts->worn[clothes[n]] = parts->entries[clothes[n]];
+        }
+    }
+    free(fills);
 }
 
 // open clothes cells grow the closest covered part reachable inside their volume, a cellular automaton through the
@@ -404,7 +598,9 @@ static inline void combine_parts_resolve(combine_parts* parts, byte* voxels, int
             parts->cells[clothes[n]] = parts->entries[clothes[n]];
         }
     }
-    // then clothes touching a part they aren't joined to are left out (both sides, so it's the same either way round), a
+    combine_over_give(parts, voxels, length);
+    combine_hollow_fill(parts, voxels, length, clothes, count);
+    // then clothes touching a part they aren't joined to are left out where they give way (both, of two legs), a
     //  skirt's between two legs moving with what holds them both, closed across: found first, then done
     byte* moves = malloc(count + 1);
     for (int n = 0; n < count; n++) {
@@ -412,7 +608,7 @@ static inline void combine_parts_resolve(combine_parts* parts, byte* voxels, int
         const byte part = parts->cells[i];
         const int3 position = combine_parts_position(parts, i);
         const byte skirt = parts->entries[i] && (parts->over->value[parts->entries[i] - 1] & combine_skirt);
-        moves[n] = !part || !combine_part_touches(parts, position, part) ? part : skirt ? combine_part_shared(parts, position, part) : 0;
+        moves[n] = !part || !combine_cloth_gives(parts, position, part) ? part : skirt ? combine_part_shared(parts, position, part) : 0;
     }
     for (int n = 0; n < count; n++) {
         const int i = clothes[n];
@@ -424,7 +620,7 @@ static inline void combine_parts_resolve(combine_parts* parts, byte* voxels, int
             const byte value = *cell;
             *cell = 0;
             if (value) {
-                combine_flesh_colour(parts, voxels, length, q, part, value);
+                combine_flesh_colour(parts, voxels, length, q, part, value, parts->worn[i]);
             }
             if (value && (parts->over->value[parts->entries[i] - 1] & combine_skirt)) {
                 combine_skirt_give(parts, voxels, length, q, part, value);
@@ -433,6 +629,267 @@ static inline void combine_parts_resolve(combine_parts* parts, byte* voxels, int
     }
     free(moves);
     free(clothes);
+}
+
+// of a voxel's neighbours, corner to corner too, the parts joined to its own, and if two of them aren't joined to each other:
+//  1, 2 on opposite sides of it along an axis
+//  - most are inside their part or have one other by them: read by the grid's own steps, and no further than that
+static byte combine_parts_apart(const combine_parts* parts, int i, byte* beside) {
+    const byte part = parts->cells[i];
+    const int3 p = combine_parts_position(parts, i), size = parts->size;
+    const byte edge = !p.x || !p.y || !p.z || p.x == size.x - 1 || p.y == size.y - 1 || p.z == size.z - 1;
+    const byte* at = parts->cells + i;
+    const int up = size.z, across = size.y * size.z;
+    if (!edge && at[-1] == part && at[1] == part && at[-up] == part && at[up] == part && at[-across] == part && at[across] == part) {
+        return 0;       // (inside its part)
+    }
+    byte kinds[27], count = 0;
+    for (byte n = 0; n < 27; n++) {
+        const int3 step = { n / 9 - 1, n / 3 % 3 - 1, n % 3 - 1 };
+        const byte other = edge ? combine_parts_get(parts, int3_add(p, step)) :
+            at[step.x * across + step.y * up + step.z];
+        beside[n] = other == part ? 0 : other;
+        if (!beside[n] || (count && kinds[count - 1] == other)) {
+            continue;
+        }
+        byte k = 0;
+        while (k < count && kinds[k] != other) {
+            k++;
+        }
+        if (k == count) {
+            kinds[count++] = other;
+        }
+    }
+    byte apart = 0;
+    for (byte a = 0; a < count; a++) {
+        const byte joined = combine_parts_joined(parts->parents, part, kinds[a]);
+        for (byte n = 0; n < 27 && !joined; n++) {
+            beside[n] = beside[n] == kinds[a] ? 0 : beside[n];
+        }
+        for (byte b = 0; b < a && joined; b++) {
+            apart |= combine_parts_joined(parts->parents, part, kinds[b]) && !combine_parts_joined(parts->parents, kinds[a], kinds[b]);
+        }
+    }
+    for (int n = 0; n < 27 * 27 && apart == 1; n++) {
+        const byte a = beside[n / 27], b = beside[n % 27];
+        if (a && b && a != b && !combine_parts_joined(parts->parents, a, b)) {
+            const byte x = n / 27, y = n % 27;
+            apart += y / 9 - x / 9 == 2 || y / 3 % 3 - x / 3 % 3 == 2 || y % 3 - x % 3 == 2;
+        }
+    }
+    return apart;
+}
+
+// a voxel of another part beside this one is held to its part by nothing else (a finger's end on a knuckle: no more than one
+//  other of its own beside it)
+static byte combine_part_holds(const combine_parts* parts, int i) {
+    const byte part = parts->cells[i];
+    const int3 p = combine_parts_position(parts, i);
+    for (byte d = 0; d < 6; d++) {
+        const int3 q = int3_add(p, get_direction_int3(d));
+        const byte other = combine_parts_get(parts, q);
+        if (!other || other == part || !combine_parts_joined(parts->parents, part, other)) {
+            continue;
+        }
+        byte held = 0;
+        for (byte k = 0; k < 6; k++) {
+            const int3 r = int3_add(q, get_direction_int3(k));
+            const byte at = combine_parts_get(parts, r);
+            held += at == other ? 1 : at == part && !int3_equals(r, p) ? 2 : 0;
+        }
+        if (held < 2) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// two parts that aren't joined meet about a voxel of the part between them (two legs at the hips, a chest and an upper
+//  arm at the collarbone): each face there gets corners of joined parts. One voxel wide, a face went from leg to leg and was
+//  drawn out as they parted (tst joint_poses)
+//  - its neighbours of theirs become the between one's: it's three wide or more. Only once: again and again it ran down the
+//    gap between the two, the arm's own skin made the shoulder's
+//  - then those still one wide, at the end of the gap, are taken out, the gap a voxel deeper, till there are none but
+//    those that hold a part on
+//  - those that meet at one corner of a voxel are bone_parts_vertex's
+static void combine_parts_between(const combine_parts* parts, byte* voxels, int length) {
+    const int cells = parts->size.x * parts->size.y * parts->size.z;
+    byte* wider = calloc(cells + 1, 1);
+    byte beside[27];
+    for (int i = 0; i < cells; i++) {
+        const int3 p = combine_parts_position(parts, i);
+        if (!voxels[((size_t) p.x * length + p.y) * length + p.z]) {
+            parts->cells[i] = 0;        // (a cloth's hollow, no part of the body)
+        }
+    }
+    int thin = 0;
+    int* thins = malloc((cells + 1) * sizeof(int));
+    for (int i = 0; i < cells; i++) {
+        const byte part = parts->cells[i];
+        if (!part || !combine_parts_apart(parts, i, beside)) {
+            continue;
+        }
+        thins[thin++] = i;
+        const int3 p = combine_parts_position(parts, i);
+        for (byte n = 0; n < 27; n++) {
+            const int3 q = int3_add(p, (int3) { n / 9 - 1, n / 3 % 3 - 1, n % 3 - 1 });
+            // (not where that would touch one it isn't joined to)
+            const int j = (q.x * parts->size.y + q.y) * parts->size.z + q.z;
+            if (beside[n] && !combine_part_touches(parts, q, part)) {
+                wider[j] = part;
+            }
+        }
+    }
+    // (those one wide now are among those and the ones made wider: cutting only takes neighbours away. One kept for what it holds
+    //  may let go after)
+    const int found = thin;
+    for (int n = 0; n < found; n++) {
+        wider[thins[n]] = wider[thins[n]] ? wider[thins[n]] : parts->cells[thins[n]];
+    }
+    thin = 0;
+    for (int i = 0; i < cells; i++) {
+        if (wider[i]) {
+            parts->cells[i] = wider[i];
+            thins[thin++] = i;
+        }
+    }
+    for (byte cut = 1; cut;) {
+        cut = 0;
+        for (int n = 0; n < thin; n++) {
+            wider[n] = parts->cells[thins[n]] && combine_parts_apart(parts, thins[n], beside) == 2 && !combine_part_holds(parts, thins[n]);
+        }
+        for (int n = 0; n < thin; n++) {
+            const int i = thins[n];
+            if (wider[n]) {
+                const int3 p = combine_parts_position(parts, i);
+                byte* cell = &voxels[((size_t) p.x * length + p.y) * length + p.z];
+                const byte part = parts->cells[i], value = *cell;
+                parts->cuts[i] = parts->entries[i] ? 0 : combine_cut_flesh;
+                parts->cells[i] = *cell = 0;
+                cut = 1;
+                if (value && parts->worn[i]) {
+                    combine_flesh_colour(parts, voxels, length, p, part, value, parts->worn[i]);
+                }
+            }
+        }
+    }
+    free(thins);
+    free(wider);
+}
+
+// clothes nothing holds to the body are taken out: a strip of sleeve beside a coat's tail, once what lay between it and the
+//  arm gave way, swung there by itself. Held: reached from a part's own voxel through those of joined parts. Clothes held
+//  nowhere are kept: worn clear of the body, not cut from it
+static void combine_loose_give(const combine_parts* parts, byte* voxels, int length) {
+    const int cells = parts->size.x * parts->size.y * parts->size.z;
+    byte* held = calloc(cells + 1, 1);
+    int* queue = malloc((cells + 1) * sizeof(int));
+    byte worn[256] = { 0 };         // the clothes held somewhere, by entry + 1
+    int head = 0, tail = 0;
+    for (int i = 0; i < cells; i++) {
+        if (parts->cells[i] && !parts->entries[i]) {
+            held[i] = 1;
+            queue[tail++] = i;
+        }
+    }
+    while (head < tail) {
+        const int i = queue[head++];
+        const int3 p = combine_parts_position(parts, i);
+        for (byte d = 0; d < 6; d++) {
+            const int3 q = int3_add(p, get_direction_int3(d));
+            const byte other = combine_parts_get(parts, q);
+            const int j = (q.x * parts->size.y + q.y) * parts->size.z + q.z;
+            if (other && !held[j] && voxels[((size_t) q.x * length + q.y) * length + q.z] &&
+                combine_parts_joined(parts->parents, parts->cells[i], other)) {
+                held[j] = worn[parts->entries[j]] = 1;
+                queue[tail++] = j;
+            }
+        }
+    }
+    for (int i = 0; i < cells; i++) {
+        if (parts->cells[i] && !held[i] && worn[parts->entries[i]]) {
+            const int3 p = combine_parts_position(parts, i);
+            byte* cell = &voxels[((size_t) p.x * length + p.y) * length + p.z];
+            const byte part = parts->cells[i], value = *cell;
+            parts->cells[i] = *cell = 0;
+            if (value) {
+                combine_flesh_colour(parts, voxels, length, p, part, value, parts->entries[i]);
+            }
+        }
+    }
+    free(queue);
+    free(held);
+}
+
+// flesh cut from beside another part laid bare what's inside it, its bones: that takes its skin's colour, the nearest
+//  voxel's of its part that's out in the air, a voxel at a time
+static void combine_cut_heal(const combine_parts* parts, byte* voxels, int length) {
+    const int cells = parts->size.x * parts->size.y * parts->size.z;
+    int* bared = malloc((cells + 1) * sizeof(int));
+    int count = 0;
+    for (int i = 0; i < cells; i++) {
+        if (!parts->cells[i] || parts->entries[i] || parts->worn[i]) {
+            continue;
+        }
+        const int3 p = combine_parts_position(parts, i);
+        byte cut = 0, out = 0;
+        for (byte d = 0; d < 6 && !out; d++) {
+            const int3 q = int3_add(p, get_direction_int3(d));
+            const byte other = combine_parts_get(parts, q);
+            const int j = (q.x * parts->size.y + q.y) * parts->size.z + q.z;
+            if (!other && q.x >= 0 && q.y >= 0 && q.z >= 0 && q.x < parts->size.x && q.y < parts->size.y && q.z < parts->size.z &&
+                (parts->cuts[j] & combine_cut_flesh)) {
+                cut = 1;
+            } else {
+                out = !other || parts->entries[j];
+            }
+        }
+        if (cut && !out) {
+            parts->cuts[i] |= combine_cut_bared;
+            bared[count++] = i;
+        }
+    }
+    byte* found = malloc(count + 1);
+    for (byte healed = 1; healed && count;) {
+        healed = 0;
+        for (int n = 0; n < count; n++) {
+            const int3 p = combine_parts_position(parts, bared[n]);
+            const byte part = parts->cells[bared[n]];
+            byte closest = 4;
+            found[n] = 0;
+            for (byte s = 0; s < 27; s++) {
+                const int3 by = { s / 9 - 1, s / 3 % 3 - 1, s % 3 - 1 }, q = int3_add(p, by);
+                const byte far_by = abs(by.x) + abs(by.y) + abs(by.z);
+                const int j = (q.x * parts->size.y + q.y) * parts->size.z + q.z;
+                if (!far_by || far_by >= closest || combine_parts_get(parts, q) != part || (parts->cuts[j] & combine_cut_bared)) {
+                    continue;
+                }
+                for (byte d = 0; d < 6; d++) {
+                    const int3 r = int3_add(q, get_direction_int3(d));
+                    const byte other = combine_parts_get(parts, r);
+                    if (!other || parts->entries[(r.x * parts->size.y + r.y) * parts->size.z + r.z]) {
+                        found[n] = voxels[((size_t) q.x * length + q.y) * length + q.z];
+                        closest = far_by;
+                        break;
+                    }
+                }
+            }
+        }
+        int left = 0;
+        for (int n = 0; n < count; n++) {
+            if (found[n]) {
+                const int3 p = combine_parts_position(parts, bared[n]);
+                voxels[((size_t) p.x * length + p.y) * length + p.z] = found[n];
+                parts->cuts[bared[n]] &= ~combine_cut_bared;
+                healed = 1;
+            } else {
+                bared[left++] = bared[n];
+            }
+        }
+        count = left;
+    }
+    free(found);
+    free(bared);
 }
 
 // the grid written to the BoneNode, its voxels' parts: into the body's grid (its voxels done with), built in one pass
@@ -484,17 +941,31 @@ static inline void combine_place_cell(const combine_place* place, int3 position,
     if (!value) {
         return;
     }
-    if (parts && !place->is_over && combine_part_touches(parts, position, place->entry + 1)) {
+    if (parts && !place->is_over && !combine_place_room(parts, place->body, place->body_length, position, place->entry + 1)) {
         return;
     }
     // nor cloth in place of a part it doesn't cover (shorts, an arm hanging against them)
     if (parts && place->is_over) {
         const byte part = combine_parts_get(parts, position);
         if (part && part != combine_part_unset && !parts->covers[place->entry * 256 + part]) {
+            combine_flesh_colour(parts, place->body, place->body_length, position, combine_part_unset, value, place->entry + 1);
             return;
         }
     }
-    place->body[((size_t) position.x * place->body_length + position.y) * place->body_length + position.z] = value;
+    byte* cell = &place->body[((size_t) position.x * place->body_length + position.y) * place->body_length + position.z];
+    if (parts && !place->is_over && *cell && combine_parts_get(parts, position) == combine_part_unset) {
+        // (an arm in place of the cloth it hangs into)
+        const byte worn = parts->worn[(position.x * parts->size.y + position.y) * parts->size.z + position.z];
+        combine_flesh_colour(parts, place->body, place->body_length, position, combine_part_unset, *cell, worn);
+    }
+    if (parts && place->is_over) {
+        const int at = (position.x * parts->size.y + position.y) * parts->size.z + position.z;
+        if (parts->worn[at] && parts->worn[at] != place->entry + 1) {
+            parts->under[at] = *cell;
+        }
+        parts->worn[at] = place->entry + 1;
+    }
+    *cell = value;
     if (!place->is_over) {
         *place->flesh_low = int3_min_each(*place->flesh_low, position);
         *place->flesh_high = int3_max_each(*place->flesh_high, position);
@@ -697,6 +1168,9 @@ void combine_vox_system(iter* it) {
             parts_grid.size = int3_min_each(parts_grid.size, (int3) { length, length, length });
             parts_grid.cells = calloc((size_t) parts_grid.size.x * parts_grid.size.y * parts_grid.size.z + 1, 1);
             parts_grid.entries = calloc((size_t) parts_grid.size.x * parts_grid.size.y * parts_grid.size.z + 1, 1);
+            parts_grid.worn = calloc((size_t) parts_grid.size.x * parts_grid.size.y * parts_grid.size.z + 1, 1);
+            parts_grid.under = calloc((size_t) parts_grid.size.x * parts_grid.size.y * parts_grid.size.z + 1, 1);
+            parts_grid.cuts = calloc((size_t) parts_grid.size.x * parts_grid.size.y * parts_grid.size.z + 1, 1);
             parts_grid.covers = combine_covers(parents, voxes->length);
             parts = &parts_grid;
         }
@@ -792,6 +1266,11 @@ void combine_vox_system(iter* it) {
         }
         if (parts) {
             combine_parts_resolve(parts, body, body_length);
+            if (parents) {
+                combine_parts_between(parts, body, body_length);
+                combine_loose_give(parts, body, body_length);
+                combine_cut_heal(parts, body, body_length);
+            }
         }
         zox_octree_locks_read_end(locks, locks_count);
         // mesh readers take the same lock
@@ -809,6 +1288,9 @@ void combine_vox_system(iter* it) {
             combine_parts_write(parts, body, body_length, bone_nodes, ndepth->value);
             free(parts->cells);
             free(parts->entries);
+            free(parts->worn);
+            free(parts->under);
+            free(parts->cuts);
             free(parts->covers);
         }
         free(body);

@@ -39,7 +39,7 @@ Also [character.md](../modules/characters.md), [body_equips.md](body_equips.md).
 - Cost: an octree walk a lookup made it 31-36ms a body; the parts are flattened to a grid at the mesh's depth once
   (`bone_parts_fill`), 6.4ms at worst (the box weights were 12ms), 0.15ms a frame on average.
 - Box weights (`bone_vertex_score`) are gone. `BoneSize` stays for the head camera and the debug boxes.
-- Holes as parts move apart (2026-11-16, tst `body_poses`, `bash bsh/tools/poses.sh`): the body is one vox, so the faces
+- Holes as parts move apart (2026-11-16, its tst gone, `joint_poses` now): the body is one vox, so the faces
   where two parts only touch (an arm against the chest, the shirt's hem on the thighs) were culled; moved apart, the
   skin was open there (an arm raised opened the chest's side). Skeleton meshes now keep a face between voxels whose
   bones aren't the same, parent or child (`vox_mesh_parts`, meshing3/sys/build_colored.c, both the grid and the octree
@@ -49,7 +49,7 @@ Also [character.md](../modules/characters.md), [body_equips.md](body_equips.md).
   (rounding each order apart left hairline cracks bent 90 degrees). The test checks every edge of the rest mesh is
   closed per joined piece (242 open before), no joint corner parts in 12 poses, and saves the poses' screenshots.
 - Clothes' parts and no double faces (2026-11-18, a play test: skinning very deformed). The painted view
-  (tst `body_weights`, `bash bsh/tools/poses.sh --weights`, the Paint Weights setting: bone.vert colours each vertex by its
+  (`bash bsh/tool.sh view_character <kinds> --painted`, the Paint Weights setting: bone.vert colours each vertex by its
   bones) showed sleeves split diagonally between shoulder and bicep, a thigh's part up the shorts into the shirt: a
   clothes voxel past the body took the first part found within 3 voxels, in loop order, and one resolved counted for
   the next, so parts crawled along the clothes. Now `combine_parts_resolve` floods out from the body a layer at a
@@ -57,8 +57,23 @@ Also [character.md](../modules/characters.md), [body_equips.md](body_equips.md).
   part it's nearest to through the clothes. With the parts clean, the touching-parts faces (`vox_mesh_parts`) went:
   parts not joined (`CombineParents`, an entry's parent entry, set by parts) never touch, a voxel's gap left between
   them (a body voxel isn't placed there, a clothes voxel is taken out), so every culled face is between joined parts.
-  body_poses: 0 open edges at Block Res 4 and 5 (242 with the old resolve, no double faces). The combine works on a
+  Then: 0 open edges at Block Res 4 and 5 (242 with the old resolve, no double faces). The combine works on a
   flat grid of parts the body's size (octree lookups made it 26ms, now 12ms at Block Res 5, it was 11ms).
+- Torn faces and patches of cloth on another limb (2026-12-29, each joint put through all it can do, `bash bsh/tool.sh view_character
+  <kinds> --joints`, tst `joint_poses`):
+  - Two parts that touch and aren't joined: the voxel further out from its own part's middle gives way (`combine_part_yields`). The one
+    placed later did, and a thin arm hanging into wide hips lost all but slivers
+  - A corner where two parts meet that aren't joined, with the one between them (a chest, a collarbone, an upper arm), moves with that
+    one alone (`bone_parts_vertex` and its gpu twin, tst `corner_between`)
+  - A part one voxel wide between two others (the hips where the legs meet) had faces from leg to leg. It's made three wide, or the gap a
+    voxel deeper (`combine_parts_between`)
+  - A coat covers what hangs from the chest, so its sleeve's voxels painted the trousers they hung into, and stayed there as the arm
+    swung. Cloth about one part gives the voxel back to the cloth under it on another (`combine_over_give`)
+  - The hollow between a cloth and the skin in it is filled with the cloth (`combine_hollow_fill`): the skin, bent, came through
+  - Cloth cut off from the body as the rest gave way is taken out (`combine_loose_give`, tst `combine_beside`), and cloths about two
+    parts that touch: the one that hangs from more parts gives way, so a coat's tail is the hips' and not a strip on the sleeve
+  - Flesh cut from beside another part laid the bone in it bare. What a cut bares takes the colour of its part's nearest skin
+    (`combine_cut_heal`, tst `combine_beside`)
 - Later: the blend is a voxel wide (the corner); wider (sample further from the corner) if joints bend sharply;
   cloth simulation for capes and skirts (they follow the bone under them for now, which is fine).
 

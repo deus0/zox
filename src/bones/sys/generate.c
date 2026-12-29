@@ -137,6 +137,25 @@ static inline byte4 bone_parts_vertex(const bone_parts* b, float3 p, byte bone) 
             }
         }
     }
+    // parts meeting there that aren't joined to each other (a chest and an upper arm, the shoulder between them): the one
+    //  between them alone, whichever has the most voxels. Else a face of the arm had a corner of the chest's, and was drawn
+    //  out as the arm swung (tst corner_between)
+    byte between = 255, apart = 0, most = 0;
+    for (byte i = 0; i < count; i++) {
+        byte beside = 0;
+        for (byte j = 0; j < count && joined[i]; j++) {
+            const byte linked = joined[j] && i != j && bone_parts_joined(b, kinds[i], kinds[j]);
+            beside += linked;
+            apart |= joined[j] && i != j && !linked;
+        }
+        if (beside && (between == 255 || beside > most || (beside == most && kinds[i] < kinds[between]))) {
+            between = i;
+            most = beside;
+        }
+    }
+    if (apart) {
+        return (byte4) { kinds[between], kinds[between], 0, 0 };
+    }
     // the two with the most voxels, the lower bone first when equal
     byte first = 255, second = 255;
     for (byte i = 0; i < count; i++) {
@@ -157,7 +176,7 @@ static inline byte4 bone_parts_vertex(const bone_parts* b, float3 p, byte bone) 
         return (byte4) { kinds[first], kinds[first], 0, 0 };
     }
     // the weight from the lower bone's share, the other's is 255 less it: either order the same blend (rounding each
-    //  order's own share apart left a hairline crack where faces listed them the other way, tst body_poses sit)
+    //  order's own share apart left a hairline crack where faces listed them the other way, a body sitting)
     const byte low = kinds[first] < kinds[second] ? first : second;
     const byte low_weight = (byte) ((255 * counts[low] + (counts[first] + counts[second]) / 2) / (counts[first] + counts[second]));
     // the face's own bone first when it's one of them

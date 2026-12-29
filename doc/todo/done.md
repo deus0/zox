@@ -28,6 +28,11 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
   merchant's home over it, a cellar, its merchant behind the counter by the town's rank. Its furniture is files of res/graphs/blocks
 - 2026-12-29 [tools] view_structure shows a front from the street and a cellar, on the gpu unless `--software`, its views in order past ten
 - 2026-12-29 [nodes] a block's file says the light it gives off (`light=`)
+- 2026-12-29 [parts] clothes and bodies don't tear as they move: ten merchants and ten villagers put through all their joints can do, no face torn on
+  any, up to 1569 before. Causes and rules in [skeletons.md](../features/skeletons.md). Placing a body takes up to twice as long for it, 20 ms against 10 on a
+  lean merchant in the dev build, on a worker once a body
+- 2026-12-29 [tools] `bash bsh/tool.sh view_character <kinds> --joints` finds what tears or shows skin at each joint, in words and a sheet, `--bare` and
+  `--painted` beside it. bsh/tools/poses.sh and tst body_poses and body_weights did the same with less, gone
 - 2026-12-29 [flecs] ten more systems off the main thread, 22 of 48, the 25 left with their reasons beside them ([refactors.md](refactors.md))
 - 2026-12-29 [stats] a dead body with a skeleton keeps its size and falls, it shrank away within a second before; slimes still shrink
 - 2026-12-29 [tools] `view_block` and `view_item`: one of them from every side with other seeds, its faults in words, its graph as the editor draws it, and a

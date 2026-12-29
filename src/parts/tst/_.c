@@ -9,7 +9,7 @@
 #include "menu_tabs.c"
 #include "clothes.c"
 #include "body_views.c"
-#include "body_poses.c"
+#include "joint_poses.c"
 #include "hand_poses.c"
 #include "arm_length.c"
 #include "ik_poses.c"
@@ -143,6 +143,7 @@ void zox_tsts_parts(ecs* world) {
     zox_tst_add("feet_removed", zox_tst_feet_removed_ready, zox_tst_feet_removed_check, 60);
     zox_tst_set_setup("feet_removed", NULL, 1);
     zox_tsts_body_builds(world);
+    zox_tsts_joint_poses(world);
 #ifndef zox_module_universe
     zox_tst_add("parts", zox_tst_parts_ready, zox_tst_parts_check, 90);
     zox_tst_set_manual("parts");
@@ -157,7 +158,6 @@ void zox_tsts_parts(ecs* world) {
     zox_tsts_spare_clothes(world);
 #ifndef zox_module_universe
     zox_tsts_body_views(world);
-    zox_tsts_body_poses(world);
     zox_tsts_hand_poses(world);
     zox_tsts_arm_length(world);
     zox_tsts_ik_poses(world);

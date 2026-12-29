@@ -1,6 +1,7 @@
 # Clothes that fit the body that wears them
 
-Agreed 2026-12-29, clothes that follow the body, on one condition: they don't tear or smear as it moves, which the trial's did. It's the first step's job
+Agreed 2026-12-29, clothes that follow the body, on one condition: they don't tear or smear as it moves, which the trial's did. That's put right for the
+body and today's clothes (Joints and layers), and the fit is held to the same check
 ([current.md](../todo/current.md) 0.3). Decided the same day: the shape is read from the body's own voxels,
 clothes are fitted again when it changes, and it may grow towards a cloth simulation.
 
@@ -51,10 +52,23 @@ Its graph, tuned in the editor as any other. New nodes, beside today's colours, 
 Another dye takes the voxels of the fit and its own colours, as suits do now. An item on its own (its icon, on the ground) is its fit on the average body.
 
 ## Joints and layers
-Seen in motion, today's clothes and the trial's (the walks in pictures): sleeves shred at the elbow, a sleeve's cloth stays on the trousers and is drawn out
-as the arm leaves, wide trousers look like one sheet between the legs, a foot comes through its shoe, a leg through the tails. Not traced yet: most look like
-a voxel that moves with the wrong part, or a face between two parts that aren't joined. The trial's 0 skin seen was counted
-standing, so it's counted with each joint anywhere it can go.
+Every joint of ten merchants and ten villagers (five builds, bare and dressed) put through all it can do, alone then together, 860 poses a body
+(`view_character <kinds> --builds --bare --joints`). What tore and smeared, traced 2026-12-29 and put right in how a body is placed, so it holds for a fit too
+([skeletons.md](../features/skeletons.md)):
+- Loose bits at an elbow: where an arm and a hip touch, whichever was placed last lost its voxels. A thin or round body's forearm was slivers, bare too
+- Cloth of a sleeve left on the trousers: a coat covers all that hangs from the chest, legs too, so a sleeve painted the thigh it hung into
+- Skin drawn out from leg to leg, and at the shoulders: a part one voxel wide between two others, or a corner where three meet
+- Skin through cloth in a bend: the hollow between them
+- Trousers like one sheet: two legs of one colour a voxel apart. Each moves with its own bones, nothing to put right
+- The foot through its shoe: only the trial's, its shoe left out the part search. A step 5 shoe moves with the ankle alone
+
+No face is torn on any of the twenty now. Left for the fit, which knows the part each voxel was grown from:
+- Skin at rest under the coat, beside the hips: 30 voxels on the lean merchant (5 before this), 22 on the muscular one as before. Not traced (step 1)
+- Shorts a voxel off a waist show skin: 4 to 50 voxels at rest on each villager, more in a pose on the lean and fat (step 2)
+- Cloth ends at a wrist or ankle move with the hand or foot when that's nearer (step 2, the edge node)
+- An open coat's tails show their inside as a leg goes through (step 4)
+- Placing a body takes up to twice as long as before, 20 ms against 10 on a lean merchant in the dev build. A fit is made once and shared, so it takes
+  what it can of this with it (step 1)
 
 - The cloth and the body in it are one solid shape, and every face of it that shows is cloth. With no room for cloth, the skin's own voxel takes
   its colour. So an armpit has no hole, whatever the body (the rule, step 1 holds it to 0)
@@ -86,10 +100,8 @@ The boxes of `spawn_blueprint_shirt` and `spawn_blueprint_shorts`, `gear_builds_
 
 ## Steps
 Each lands alone, with its picture of the five builds and a bare test in the engine: a body of a few boxes, no realm.
-1. The viewer, the fit, the wear and part nodes. Coats, waistcoats and trousers of merchants. Test: no skin seen on a thin, a wide and a long body, arms down
-   No tearing or smearing either: with each joint posed through its whole range by its own limits, alone and then several together, no face between two parts that aren't joined, none stretched past twice its length but at a
-   joint, no skin seen. Fixed for the body alone first, then with its clothes
-   and against the side. Picture: merchants before and after
+1. The fit, the wear and part nodes (the viewer and its check are done, 2026-12-29). Coats, waistcoats and trousers of merchants. Test: no skin seen on a
+   thin, a wide and a long body, arms down and against the side, and none of the faults above in any pose of `joint_poses`. Picture: merchants before and after
 2. Shirts, vests and shorts, with the edge node: hems, cuffs, collars, buttons. Test: a hem and a cuff at the end of each body's own part
 3. The body changes. Test: a wider chest makes a new shirt, keeps the trousers' fit, and wears the old till it's ready
 4. The hang node: tails, the robe, skirts, then their bone. Test: it hangs clear of what's under it, and a leg forward pushes it
@@ -97,10 +109,9 @@ Each lands alone, with its picture of the five builds and a bare test in the eng
 6. The old way removed, fits nobody wears dropped. Test: bodies alike share one, the last gone takes it along
 
 ## Seeing it
-`view_character <kind> --builds --bare` (step 1): each body without its clothes beside itself in them, and a line a body in words: "fat merchant: no skin
-seen, left elbow past 95 degrees 12 faces torn", standing and with each joint through its range. In the editor, a cloth's graph previews on a chosen build.
-It grows from the tools there are: `poses.sh` (its poses from the joints' own ranges, holes and open edges), its `--weights` and the Paint Weights setting (each
-vertex by its bone), tst `body_weights` and `chest_weights` ([skeletons.md](../features/skeletons.md)).
+`view_character <kind> --builds --bare`: each body without its clothes above itself in them. With `--joints` each in every way it can move, in words
+("fat merchant: left hip past 4 forward, at worst 126 back: 2 faces torn by city trousers") and a sheet of pictures. `--painted`: by the bones that move it.
+In the editor, a cloth's graph previews on a chosen build.
 
 ## Decided
 1. (2026-12-29) Clothes follow the body as in the trial's pictures, once they hold up in motion

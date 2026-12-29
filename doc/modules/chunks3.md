@@ -224,8 +224,8 @@ of each slice. So build it as a pass over the slices after the walkers, not insi
 - `generate_weights_parts` (bones): finds a face's voxel half a voxel behind its middle and blends corners by the 8
   voxels around them. A merged quad's middle isn't one voxel; with the "same bone, no blend" rule its bone is known
   from the key, emit it with the quad instead.
-- tst `body_poses`: counts open edges per face and joint cracks per corner, it'll need to treat a quad's edges as
-  spans (or only check meshes that aren't merged).
+- `skin_body` (parts/dbg, tst `joint_poses`): counts corners pulled apart, it takes a face's 4 corners, a merged quad's too
+  (its voxel is found by where in the face it is looked at).
 - `build_smooth_lights_system`: matches by order (above).
 - the gpu mesher: same rules, later.
 - tst `vox_mesh_grid`: compares the two walkers face for face; compare them after merging too.
@@ -242,7 +242,7 @@ of each slice. So build it as a pass over the slices after the walkers, not insi
    - `vox_instances_stress --gpu --release`: instanced frame time before and after (a fixture model, not grass)
 3. Grass stalks one colour each (a palette index a stalk, not a voxel), so their sides merge: an art choice, to be
    decided first.
-4. Skeleton meshes: same bone, no joint blend, bones emitted with the quad; body_poses passing.
+4. Skeleton meshes: same bone, no joint blend, bones emitted with the quad; joint_poses passing.
 5. Terrain: textures repeating in a tile, then the light decision above; perf_fly and terrain_render, dig_light (no
    flash).
 6. The gpu mesher, if it's used by then.

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # A realm's kinds of character from four sides, still and walking (the game's --view-character, src/npcs/dbg/view_character.c)
 #   bash bsh/tool.sh view_character <kinds> [--gif] [--mp4] [--size <WxH>] [--panel <front|side|back|above>]
-#     [--layout <across>x<down>] [--holds <item>] [--builds] [--seed <n>] [--out <folder>] [--nobuild]
+#     [--layout <across>x<down>] [--holds <item>] [--builds] [--bare] [--painted] [--joints] [--seed <n>] [--out <folder>] [--nobuild]
 #   - kinds: elder, merchant, guard, villager, slime, ghost, critter or a kind's own name; several: "elder,villager"
 #   - always <folder>/<kinds>_idle.png and _walk.png: front, left, back, from above, a row a kind; _walk_strip.png: a step
 #     cycle's eight moments from the left (out/view_character, seed 1)
@@ -12,6 +12,10 @@
 #     there's a --size), 4x1, 1x4
 #   - --holds: a realm item in the hand in place of the kind's own, by the end of its name (sword)
 #   - --builds: each kind lean, muscular, average, fat, then muscular and fat
+#   - --bare: each body without its clothes too, a row above itself in them
+#   - --painted: the skin painted by the bones that move it, blended as they share it
+#   - --joints: no still and walk, each body in every way its joints go: <folder>/<body>_joints.png, a row a joint at its worst
+#     (what's wrong red, painted by bone, as it looks), and in words what tears or shows through and the angle it begins at
 #   - pictures compare with any other's of a kind as many blocks tall
 set -uo pipefail
 cd "$(dirname "$0")/../.."
@@ -26,6 +30,8 @@ size=
 layout=
 gif=0
 mp4=0
+bodies=1
+joints=0
 views=()
 clips=()
 rest=()
@@ -38,9 +44,13 @@ while [[ $# -gt 0 ]]; do
         --panel) clips=(--view-character-panel "${2:-}"); shift 2 || exit 1 ;;
         --holds) views+=(--view-character-holds "${2:-}"); shift 2 || exit 1 ;;
         --builds) views+=(--view-character-builds); rows=$((rows * 5)); shift ;;
+        --bare) views+=(--view-character-bare); bodies=2; shift ;;
+        --painted) views+=(--view-character-painted); shift ;;
+        --joints) joints=1; shift ;;
         *) rest+=("$1"); shift ;;
     esac
 done
+rows=$((rows * bodies))
 across=4
 down=1
 if [[ -n "${layout}" ]]; then
@@ -63,6 +73,26 @@ view_draw() {
     pictures_draw view_character --view-character "${kinds}" --view-character-out "${shots}" --view-character-seed "${seed}" \
         "${views[@]}" "$@" --window "${window}" --nopost --nofades --nohud --noskybox
 }
+
+if [[ ${joints} == 1 ]]; then
+    pictures_seconds=1800       # (860 poses a body, looked at from six sides)
+    view_draw 320x180 --view-character-joints
+    found="$(for f in "${shots}"/joint_*_00_rest.png; do [[ -s "${f}" ]] && basename "${f}" _00_rest.png; done)"
+    [[ -n "${found}" ]] || { echo "!! no pictures, what there is: ${shots}"; exit 1; }
+    while read -r body; do
+        labels=()
+        for f in "${shots}/${body}"_[0-9][0-9]_*.png; do
+            label="${f#"${shots}/${body}"_??_}"
+            label="${label%.png}"
+            labels+=(-label "${label//_/ }" "${f}")
+        done
+        magick montage "${labels[@]}" -tile 2x -geometry 900x+6+6 -background "#303030" -fill white "${out}/${body#joint_}_joints.png"
+        ls "${out}/${body#joint_}_joints.png"
+    done <<< "${found}"
+    rm "${shots:?}"/*.png
+    rmdir "${shots}"
+    exit 0
+fi
 
 name="${out}/${kinds//,/_}"
 panel=540
