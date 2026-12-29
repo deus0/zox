@@ -75,6 +75,7 @@ bash bsh/tool.sh play stop
 | `gif <file.gif> [fps]` / `gif end` | the screen recorded till its end (15 frames a second) |
 | `target` | replies with the element under the mouse, its layer and parent, the mouse's lock; in XR the right hand's ray's too, and each hand's voxel ray and trigger (held, its device, disabled), the character's triggers and reach; then each game ray (left, right, and the head's while no hands are tracked): the block's name, position and distance, the character's name and kind, or nothing |
 | `near <word> [radius]` | the 5 closest blocks (door, bed) or characters (villager, slime, quest giver, a name or an entity number) within radius blocks (8): `yaw` from the body's facing (`aim` with the head at 0 0), `heading` in the head's room (`head <heading> <pitch>` looks at it), `pitch`, distance |
+| `npc <word> [radius]` | what the closest of `near`'s characters is up to, in the words the npc view has over it: what it does, why, where to |
 | `move x y z` | the character put that many blocks away at once, so chunks stream in |
 | `export <from> <parts> <file>` | entities and their children written to a file ([export.md](export.md)) |
 | `goto <word> [radius]` / `goto off` | the character walks itself to the nearest match (`near`'s: `shop` and `ware` too, or a ware by its item's name), a moving one followed, a step hopped, till within a block and a half and facing it (in XR the body, the view following); replies `goto: reached ...`, or `goto: stuck at ...` (4s without half a block, 40s at most); no pathing yet |

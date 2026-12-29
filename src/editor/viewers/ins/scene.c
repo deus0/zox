@@ -18,6 +18,28 @@ static void scene_grid_toggle(ecs* world, ClickEventData event) {
     texture_recolor(world, event.clicked);
 }
 
+// a click on it inspects who's there, i.e. an npc: a ray from its camera through the mouse
+#define scene_pick_range 128.0f     // metres
+static void scene_pick(ecs* world, ClickEventData event) {
+    const entity camera = zox_get_link(world, event.clicked, CameraLink), canvas = zox_get_parent_by_id(world, event.clicked, zox_id(Canvas));
+    const entity mouse = zox_valid(event.clicker) ? zox_get_child_by_id(world, event.clicker, zox_id(Mouse)) : 0;
+    const entity pointer = mouse ? zox_get_child_by_id(world, mouse, zox_id(ZevicePointer)) : 0;
+    CanvasViewport viewport;
+    if (!pointer || !zox_valid(camera) || !zox_valid(local_terrain) || !get_canvas_viewport(world, canvas, &viewport)) {
+        return;
+    }
+    const int4 bounds = get_element_pointer_bounds(world, &viewport, event.clicked, zox_getv(event.clicked, Position2), zox_getv(event.clicked, LayoutSize));
+    const int2 at = zox_getv(pointer, ZevicePointerPosition);
+    double3 corners[8];
+    calculate_new_frustum(world, camera, 1, corners);
+    const Ray ray = camera_point_to_ray_d3(corners, (double2) { (at.x - bounds.x) / (double) int_max(1, bounds.y - bounds.x),
+        (at.y - bounds.z) / (double) int_max(1, bounds.w - bounds.z) });
+    RaycastVoxelData data = { 0 };
+    if (raycast_terrain(world, 0, local_terrain, ray.origin, ray.normal, scene_pick_range, &data) == rayhit_character) {
+        inspector_select_target(world, event.clicker, data.chunk);
+    }
+}
+
 entity spawn_window_scene(ecs* world, entity canvas) {
     const int2 size = int2_half(zox_getv(canvas, LayoutSize));
     const entity3 e3 = spawn_viewer_window(world, canvas, "Scene", float2_half, size, editor_icon_scene);
@@ -30,6 +52,10 @@ entity spawn_window_scene(ecs* world, entity canvas) {
             (float3) { sinf(euler.y) * scene_start_back, scene_start_up, cosf(euler.y) * scene_start_back });
     }
     const entity2 view = spawn_viewer_picture(world, e3.z, size, position, euler);
+    zox_add(view.x, Clickable);
+    zox_setv(view.x, ClickState, 0);
+    zox_setv(view.x, Clicker, 0);
+    zox_setv(view.x, ClickEvent, &scene_pick);
     zox_add(view.y, SceneCamera);
     zox_setv(view.y, FlySpeed, scene_start_speed);
     spawn_ground_grid(world, view.y, (ground_grid) { editor_grid_line, editor_axis_x, editor_axis_z });

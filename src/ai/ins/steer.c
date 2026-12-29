@@ -40,7 +40,7 @@ entity spawn_steer_brain(ecs* world, entity npc, const float* weights) {
     zox_set_ptr(brain, NeuronLinks, picks);
     dispose_NeuronLinks(&picks);
     zox_set_parent_non_fragment(world, brain, npc);     // it goes with it
-    zox_set_link(world, npc, SteerBrain, brain);
+    zox_set_link(world, npc, BrainLink, brain);
     zox_set(npc, WaySteered, { .patience = steer_patience });
     return brain;
 }

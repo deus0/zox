@@ -39,8 +39,11 @@ static inline void view_shoot(const char* out, const char* name) {
     snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s/%s.bmp", out, name);
 }
 
+// a clip's next, with no window it only goes on
 static inline void view_shoot_frame(const char* out, int* shots) {
     char name[32];
     snprintf(name, sizeof(name), "frame_%04i", (*shots)++);
-    view_shoot(out, name);
+    if (!headless) {
+        view_shoot(out, name);
+    }
 }

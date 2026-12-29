@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # A town's kinds of building from all round and inside, by day and night (the game's --view-structure, src/towns/dbg/view_structure.c)
 #   bash bsh/tool.sh view_structure <kinds> [--town] [--time <noon|night|dusk|dawn|hour>] [--day [<seconds>]] [--turn] [--gif] [--mp4]
-#     [--live [<seconds>]] [--npcs] [--beside <critter|monster|villager>] [--panel <views>] [--size <WxH>] [--people] [--software] [--seed <n>] [--out <folder>] [--nobuild]
+#     [--live [<seconds>]] [--text] [--npcs] [--beside <critter|monster|villager>] [--panel <views>] [--size <WxH>] [--people] [--software] [--seed <n>] [--out <folder>] [--nobuild]
 #   - kinds: hut, cottage, cabin, house, tower, elder, shop, portal; several: "elder,house"
 #   - <folder>/<kinds>_<time>.png: front, side, back, above, from the street, then from by the door and the far corner of each storey, a row a
 #     kind (out/view_structure, seed 1), noon unless said. --size is a panel's there, 540x450
@@ -12,6 +12,7 @@
 #     corner2, for a cellar the next (door3), and over, its whole town from high above; a clip's are front,door
 #   - --npcs: with its people, the ground painted by its heat to them and where each goes (src/ai/dbg); --beside: that too, and
 #     its cameras go along with one of a kind (bash bsh/tool.sh view_navi)
+#   - --text: with --beside no picture, what that one's up to in words every 2 seconds, into <kinds>_live.txt. No gpu nor screen
 #   - --people: who lives there too, and what's wild round it
 #   - --near: chunks of full detail round it, 4 unless said
 #   - alone on flat ground unless --town: the closest of its kind to the middle of the realm's first region, in its town
@@ -26,6 +27,7 @@ shift
 pictures_gpu=1
 gif=0
 mp4=0
+text=0
 time=
 size=
 clip=
@@ -38,6 +40,7 @@ while [[ $# -gt 0 ]]; do
     case "$1" in
         --gif) gif=1; shift ;;
         --mp4) mp4=1; shift ;;
+        --text) text=1; shift ;;
         --software) pictures_gpu=0; shift ;;
         --people) people=(); shift ;;
         --town) views=(--view-structure-town); shift ;;
@@ -72,11 +75,20 @@ else
     size="${size:-540x450}"
 fi
 pictures_clips_check
+[[ ${text} == 0 ]] || people=(--npc-says --headless "${people[@]:1}")      # nothing painted, only said
 pictures_seconds=1800
 pictures_begin out/view_structure "${rest[@]}"
-pictures_draw view_structure --view-structure "${kinds}" --view-structure-out "${shots}" --view-structure-seed "${seed}" \
-    --view-structure-time "${hour}" "${views[@]}" --window "${size}" --tiny --near "${near}" --far "${near}" --nofades --nohud "${people[@]}"
+draw=(--view-structure "${kinds}" --view-structure-out "${shots}" --view-structure-seed "${seed}" --view-structure-time "${hour}" "${views[@]}"
+    --window "${size}" --tiny --near "${near}" --far "${near}" --nofades --nohud "${people[@]}")
 name="${out}/${kinds//,/_}_${clip:-${time}}"
+if [[ ${text} == 1 ]]; then
+    mkdir -p "${out}"
+    pictures_draw npc "${draw[@]}" | sed -u 's/^.*\[npc\] \{0,1\}//' > "${name}.txt"
+    rmdir "${shots}"
+    ls "${name}.txt"
+    exit 0
+fi
+pictures_draw view_structure "${draw[@]}"
 if [[ -z "${clip}" ]]; then
     [[ -s "${shots}/0_0.bmp" ]] || { echo "!! no pictures, what there is: ${shots}"; exit 1; }
     rows=()

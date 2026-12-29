@@ -2,6 +2,7 @@
 //  - opened it's a tab over the view, picked, seen by a camera of its own; the game's camera stays where it is
 //  - the wheel moves its camera ahead; the right button held, a move of the mouse turns it, W flies it a frame's way at its
 //    speed (a fixed clock) and the wheel changes that speed, not its place; let go, W does nothing
+//  - it's clicked as a button is (who's there gets inspected)
 //  - the game's tab picked, its camera draws no more, till it's picked again
 //  - the grid by pictures, both cameras over plain ground: the scene's differs with its button off, the game's is as it was
 //    before there was a grid
@@ -151,15 +152,25 @@ static byte zox_tst_scene_view_ready(ecs* world) {
             zox_setv(t->camera, Euler, float3_zero);
             break;
         case 12:
+            zox_tst_mouse(t->at, 1);
+            break;
+        case 13:
+            zox_tst_waiting = "the left button's click on it";
+            zox_tst_mouse(t->at, 0);
+            if (zox_getv(t->picture, Clicker) != dbg_player) {
+                return 0;
+            }
+            break;
+        case 14:
             t->bounds = zox_tst_viewer_bounds(world, canvas, t->picture);
             if (!zox_tst_viewer_shot(1)) {
                 return 0;
             }
             break;
-        case 13:
+        case 15:
             zox_tst_click(world, dbg_player, dock_tab_button(world, canvas, 0));
             break;
-        case 14:
+        case 16:
             zox_tst_waiting = "the scene behind the game's tab, its camera idle";
             if (!zox_has(t->window, DockBehind) || !zox_has(t->camera, CameraIdle)) {
                 return 0;
@@ -168,17 +179,17 @@ static byte zox_tst_scene_view_ready(ecs* world) {
                 return 0;
             }
             break;
-        case 15:
+        case 17:
             zox_tst_click(world, dbg_player, dock_tab_button(world, canvas, t->window));
             break;
-        case 16:
+        case 18:
             zox_tst_waiting = "the scene again, its camera drawing";
             if (zox_has(t->window, DockBehind) || zox_has(t->camera, CameraIdle)) {
                 return 0;
             }
             zox_tst_click(world, dbg_player, zox_get_child_by_id_recursive(world, t->window, zox_id(SceneGridButton)));
             break;
-        case 17:
+        case 19:
             zox_tst_waiting = "the grid off";
             if (zox_getv(zox_get_child_by_id_recursive(world, t->window, zox_id(SceneGridButton)), ActiveState)) {
                 return 0;

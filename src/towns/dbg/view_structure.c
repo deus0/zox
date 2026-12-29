@@ -307,7 +307,7 @@ static void view_structure_open(ecs* world, ViewStructure* view) {
         view_structure_look(world, view, 0, view->camera);
         return;
     }
-    const int across = view_across(zox_getv(main_app, WindowSize), count, view_structure_wide);
+    const int across = zox_has(main_app, WindowSize) ? view_across(zox_getv(main_app, WindowSize), count, view_structure_wide) : count;    // --headless has no window
     for (int i = 0; i < count; i++) {
         view->cameras[i] = view_structure_camera(world, view, viewport_grid_cell(i, across, count / across));
         view_structure_look(world, view, i, view->cameras[i]);
@@ -328,7 +328,7 @@ static byte view_structure_streaming(ecs* world, const ViewStructure* view) {
         zox_log("[view_structure] [%i] chunks, [%i] models and [%i] displays to go%s%s%s%s", chunks, models, displays, loads ? ", loading" : "",
             sky ? ", its sky blends" : "", lost ? ", its camera has no biome" : "", streams ? ", streaming" : "");
     }
-    return streams || displays || chunks || models || loads || sky || lost;
+    return streams || chunks || models || (!headless && (displays || loads || sky || lost));
 }
 
 // its clock: an hour, a day's clip on from there, one as it goes on at the pace of a day in play

@@ -17,13 +17,9 @@ static void control_line(char* out, size_t size, const char* line) {
     snprintf(out + length, size > length ? size - length : 0, "%s%s", length ? "\n" : "", line);
 }
 
-// a character's kind: a quest giver, villager, slime, monster, critter, player
+// a character's kind, a quest giver first
 static const char* control_character_kind(ecs* world, entity e) {
-    if (zox_valid(zox_get_link(world, e, PlayerLink))) {
-        return "player";
-    }
-    return zox_has(e, QuestGiver) ? "quest giver" : zox_has(e, Villager) ? "villager" : zox_has(e, CharacterSlime) ? "slime" :
-        zox_has(e, Monster) ? "monster" : zox_has(e, Critter) ? "critter" : "character";
+    return zox_has(e, QuestGiver) ? "quest giver" : character_kind(world, e);
 }
 
 // a block's name (its ZoxName), "" if none
@@ -249,4 +245,22 @@ static void control_near(ecs* world, entity player, const char* rest, char* out,
         snprintf(text, sizeof(text), "near %s: none within %i blocks", word, radius);
         control_line(out, size, text);
     }
+}
+
+// npc <name, kind or number> [radius in blocks]: what the closest is up to
+static void control_npc(ecs* world, entity player, const char* rest, char* out, size_t size) {
+    char word[32], text[npc_says_length];
+    int radius;
+    float3 eyes;
+    control_found found[control_near_max];
+    const int count = control_find(world, player, rest, found, &eyes, word, &radius);
+    for (int i = 0; i < count; i++) {
+        if (zox_valid(found[i].e) && zox_has(found[i].e, Npc)) {
+            control_line(out, size, found[i].label);
+            npc_says(world, found[i].e, text, sizeof(text));
+            control_line(out, size, text);
+            return;
+        }
+    }
+    control_line(out, size, "npc <name, kind or number> [radius]: none about");
 }

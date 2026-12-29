@@ -25,6 +25,7 @@ static inline byte zox_tst_npc_zone_changing(ecs* world, entity chunk) {
 #include "visibility.c"
 #include "zone_heat.c"
 #include "homes.c"
+#include "says.c"
 #include "find_quest.c"
 
 #include "npc_attacks.c"
@@ -153,6 +154,9 @@ void zox_tsts_npcs(ecs* world) {
     zox_tst_add("npc_homes", zox_tst_homes_ready, zox_tst_homes_check, 60);
     zox_tst_set_manual("npc_homes");
     zox_tst_set_setup("npc_homes", NULL, 1);
+    zox_tst_add("npc_says", zox_tst_says_ready, zox_tst_says_check, 30);
+    zox_tst_set_manual("npc_says");
+    zox_tst_set_setup("npc_says", NULL, 1);
     zox_tst_add("body_stairs", zox_tst_body_stairs_ready, zox_tst_body_stairs_check, 60);
     zox_tst_set_manual("body_stairs");
     zox_tst_set_setup("body_stairs", NULL, 1);

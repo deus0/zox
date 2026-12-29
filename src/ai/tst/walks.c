@@ -506,7 +506,7 @@ static void walks_learn_check(ecs* world) {
             learnt[p][i] = walk_random(&seeds[p], i < (steer_senses + 1) * steer_between ? 0.1f : 0.3f);
         }
         walkers[p] = (walk_walker) { .e = walk_spawn(world, terrain, walk_brain, learnt[p]), .other = walk_spawn(world, terrain, walk_today, NULL) };
-        const entity brain = zox_get_link(world, walkers[p].e, SteerBrain);
+        const entity brain = zox_get_link(world, walkers[p].e, BrainLink);
         zox_setv(brain, NeuronRate, 0.002f);
         zox_setv(brain, TraceFade, 0.96f);
         zox_setm(brain, Seed, seed_stream(p + 1, 12));
@@ -534,7 +534,7 @@ static void walks_learn_check(ecs* world) {
         }
     }
     for (int p = 0; p < pupils; p++) {
-        walk_brain_weights(world, zox_get_link(world, walkers[p].e, SteerBrain), learnt[p]);
+        walk_brain_weights(world, zox_get_link(world, walkers[p].e, BrainLink), learnt[p]);
         walk_despawn_both(world, &walkers[p]);
     }
     zox_delete(terrain);

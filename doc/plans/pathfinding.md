@@ -100,6 +100,20 @@ the way home goes along the roads.
 4. Behaviours use goals: home at dusk is in (`tst npc_homes`), wander, attack and follow aren't.
 5. Remembering where they were. `tst npc_return`: despawned away from home, it comes back there and walks home.
 
+## One view of what an npc is up to
+
+Agreed 2026-12-29, made 2026-12-30: over an npc what it does and why, where to, who it goes round, what it senses, its home, its brain.
+
+- It grows from the npc view ([src/ai/dbg](../../src/ai/dbg/_.c), "Npc Gizmos"): it has npcs' ways and the ground's heat in the world already, a switch that
+  costs nothing off, and a tool that films it (view_navi). The debug label is one text on the screen about anything, the inspector lists
+  components, not what they come to, view_ways and view_motion are staged scenes
+- A part is one line, a function of the module whose data it says (`npc_says_add`). The words over an npc, in the terminal and in a film's text are the
+  same ones
+- Who: whoever an open inspector is on, picked by a click in the scene window, else the last one a player looked at, or the one a film goes along with.
+  Kept on who looks, not on the npc
+- **Why** isn't held by an npc: a behaviour is a byte, a way asked for doesn't say what for. It's worked out again by the very functions that decide
+  (is it night to it, is it badly hurt, does it stray), so it can't drift from them. What those can't tell isn't said
+
 ## Cost
 
 - Memory: a byte a node, sparse, only for chunks near the player.

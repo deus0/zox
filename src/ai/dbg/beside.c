@@ -1,25 +1,52 @@
 // --npc-view-beside <kind>: a picture tool's cameras (CameraViewport) go along with one npc, the closest of a kind in the open
 //  under them: critter, monster or villager. One on its way somewhere (PathWaypoints) before one that's only about,
-//  and on to the next once it's there
+//  and on to the next once it's there or indoors. The camera goes round it to where no wall is between
 #define npc_beside_fov 55.0f
-static const float3 npc_beside_from = { -5, 8, -9 };     // blocks from it to the camera
+#define npc_beside_side 7.4f        // blocks from it to the camera, to the side and up
+#define npc_beside_up 6.0f
+#define npc_beside_words 4          // blocks over it that are to be seen too: its words
+#define npc_beside_turn 1.5f        // radians a second round it
 
-zox_tag(NpcBeside);         // on its system the kind asked for, on a camera the one it goes with
+zox_tag(NpcBeside);         // on its system the kind asked for. A camera's NpcViewed is the one it goes with
 
-// one on the ground with nothing between it and the camera beside it: not on a roof nor indoors
+static inline float3 npc_beside_eye(float3 at, float yaw, float scale) {
+    return float3_add(at, float3_scale((float3) { sinf(yaw) * npc_beside_side, npc_beside_up, cosf(yaw) * npc_beside_side }, scale));
+}
+
+// nothing between it and its words and a camera round there
+static byte npc_beside_open(ecs* world, entity terrain, float3 at, float yaw, float scale) {
+    const float3 eye = npc_beside_eye(at, yaw, scale);
+    for (byte up = 0; up <= npc_beside_words; up += npc_beside_words) {
+        const float3 from = { at.x, at.y + up * scale, at.z };
+        for (byte i = 0; i <= 16; i++) {
+            if (terrain_voxel_at(world, terrain, real_position_to_block_position(float3_lerp(from, eye, i / 16.0f), scale)) > 0) {
+                return 0;
+            }
+        }
+    }
+    return 1;
+}
+
+// the way round it that's open and least of a turn from yaw, as a turn, false if none is
+static byte npc_beside_round(ecs* world, entity terrain, float3 at, float yaw, float scale, float* turn) {
+    for (byte i = 0; i <= 12; i++) {
+        *turn = (i % 2 ? 1 : -1) * ((i + 1) / 2) * (float) M_PI / 6;
+        if (npc_beside_open(world, terrain, at, yaw + *turn, scale)) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// one on the ground that can be seen from somewhere round it: not on a roof nor indoors
 static byte npc_beside_clear(ecs* world, entity terrain, float3 at, float scale) {
     const int3 block = real_position_to_block_position(at, scale);
     TerrainHeights heights;
     if (!terrain_heights_begin(world, terrain, &heights) || block.y > terrain_height_at(&heights, (int2) { block.x, block.z }) + navi_drop) {
         return 0;
     }
-    for (byte i = 1; i <= 16; i++) {
-        const float3 seen = float3_add(at, float3_scale(npc_beside_from, scale * i / 16));
-        if (terrain_voxel_at(world, terrain, real_position_to_block_position(seen, scale)) > 0) {
-            return 0;
-        }
-    }
-    return 1;
+    float turn;
+    return npc_beside_round(world, terrain, at, 0, scale, &turn);
 }
 
 static inline byte npc_beside_on_way(ecs* world, entity e) {
@@ -66,20 +93,28 @@ void npc_beside_system(iter* it) {
         zox_sys_o(Position3D, position);
         zox_sys_o(Rotation3D, rotation);
         zox_sys_o(FieldOfView, fov);
-        entity npc = zox_get_link(world, e, NpcBeside);
-        const byte lost = !zox_valid(npc) || zox_has(npc, Dead);
+        const entity last = zox_get_link(world, e, NpcViewed);
+        entity npc = last;
+        const entity ground = zox_valid(npc) ? zox_get_link(world, npc, TerrainLink) : 0;
+        const byte lost = !zox_valid(ground) || zox_has(npc, Dead) || !npc_beside_clear(world, ground, zox_getv(npc, Position3D), zox_getv(ground, BlockScale));
         if (lost || !npc_beside_on_way(world, npc)) {
             const entity found = npc_beside_find(world, zox_get_link(world, it->system, NpcBeside), position->value);
             if (found && (lost || npc_beside_on_way(world, found))) {
                 npc = found;
-                zox_set_link(world, e, NpcBeside, npc);
-            } else if (lost) {
+                zox_set_link(world, e, NpcViewed, npc);
+            } else if (!zox_valid(ground)) {
                 continue;
             }
         }
         const entity terrain = zox_get_link(world, npc, TerrainLink);
         const float3 at = zox_getv(npc, Position3D);
-        const float3 eye = float3_add(at, float3_scale(npc_beside_from, zox_getv(terrain, BlockScale)));
+        const float scale = zox_getv(terrain, BlockScale), yaw = atan2f(position->value.x - at.x, position->value.z - at.z);
+        const float most = npc == last ? npc_beside_turn * zox_delta_time : (float) M_PI;
+        float turn;
+        if (!npc_beside_round(world, terrain, at, yaw, scale, &turn)) {
+            turn = 0;
+        }
+        const float3 eye = npc_beside_eye(at, yaw + clampf(turn, -most, most), scale);
         position->value = eye;
         rotation->value = camera_look_at(eye, at);
         fov->value = npc_beside_fov;

@@ -1,10 +1,10 @@
-// tst: brain_window, a running brain opened from the inspector and edited in the window by clicks and fields: its text is as if by hand
+// tst: brain_window, a running brain opened from the inspector on whose it is and edited in the window by clicks and fields: its text is as if by hand
 //  - a card a neuron and a wire for all one hears of another, the heavier the thicker
 //  - live: what a sense says is on its card, by text and colour, with nothing drawn again
 //  - one's output then another's input links them, again cuts it. A weight, a bias and a line of text are typed
 //  - paused it stands still, a step is a frame. A neuron's added and one removed by the menu
 entity zox_tst_nodegraph_view_open_row(ecs* world, entity canvas);      // tst/nodegraph_view.c
-static entity brain_window_brain;
+static entity brain_window_brain, brain_window_owner;
 
 static entity brain_window_part(ecs* world, entity list, entity target, entity tag) {
     entity_array_d* parts = zox_children_collect(world, list, tag);
@@ -77,6 +77,8 @@ static byte brain_window_ready(ecs* world) {
             zox_tst_mouse_end();
             canvas = get_editor_canvas(world);
             brain_window_brain = spawn_brain(world, prefab_brain);
+            brain_window_owner = zox_new();
+            zox_set_link(world, brain_window_owner, BrainLink, brain_window_brain);
             break;
         case 1:
             brain_open(world, brain);
@@ -87,7 +89,7 @@ static byte brain_window_ready(ecs* world) {
             for (uint i = 0; i < sizeof(made) / sizeof(*made); i++) {
                 brain_ask(world, brain, made[i]);
             }
-            inspector_select_target(world, dbg_player, brain);
+            inspector_select_target(world, dbg_player, brain_window_owner);
             break;
         }
         case 3: {
@@ -256,5 +258,6 @@ static void brain_window_check(ecs* world) {
     }
     zox_tst_check(found == sizeof(wanted) / sizeof(*wanted), "its text has no [%s] where it should", wanted[found % (sizeof(wanted) / sizeof(*wanted))]);
     fclose(text);
+    zox_delete(brain_window_owner);
     zox_delete(brain_window_brain);
 }

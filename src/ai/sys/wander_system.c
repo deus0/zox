@@ -6,6 +6,14 @@ static inline byte npc_strays(uint seed, double time) {
     return position_seed(seed, (int3) { (uint) (time / stray_seconds + seed % 64 / 64.0), 1, 0 }) % stray_chance == 0;
 }
 
+// metres from its place (HomePosition) before it turns back
+#define wander_leash 12.0f
+
+static inline byte wander_is_far(float3 at, float3 home) {
+    const float x = home.x - at.x, z = home.z - at.z;
+    return x * x + z * z > wander_leash * wander_leash;
+}
+
 // what an npc likes to wander over: a critter goes where it's as warm as here or warmer, now and then to any open ground (npc_strays),
 //  a lower monster keeps to the mild and the cold, neither where nobody can stand. Others anywhere
 //  - homeward: heading home, wherever it can walk
@@ -41,7 +49,6 @@ static float3 wander_spot(ecs* world, entity e, float3 position, float3 way, flo
 void wander_system(iter* it) {
     zox_sys_on_begin();
     const float wander_length    = 5.0f;  // units per second
-    const float leash = 12.0f;          // units from home before it turns back (no pathing yet, it walks straight)
     zox_sys_world()
     zox_sys_begin()
     zox_sys_in(Behaviour)
@@ -72,9 +79,8 @@ void wander_system(iter* it) {
         byte homeward = 0;
         if (zox_has(e, HomePosition)) {
             const float3 home = zox_getv(e, HomePosition);
-            const float3 to_home = { home.x - position->value.x, 0, home.z - position->value.z };
-            if (to_home.x * to_home.x + to_home.z * to_home.z > leash * leash) {
-                heading = float3_normalize(to_home);
+            if (wander_is_far(position->value, home)) {
+                heading = float3_normalize((float3) { home.x - position->value.x, 0, home.z - position->value.z });
                 homeward = 1;
             }
         }

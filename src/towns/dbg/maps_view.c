@@ -18,6 +18,10 @@ static int maps_view_busy(ecs* world, entity terrain) {
             if (!zox_has(chunk, Chunk3)) {
                 continue;
             }
+            if (headless) {     // with no gpu none's ever lit or meshed whole
+                busy += zox_has(chunk, Generating);
+                continue;
+            }
             busy += zox_has(chunk, Generating) || zox_has(chunk, ChunkLodDirty) || zox_chunk_lighting_busy(world, chunk);
             entity meshes[zox_chunk_meshes_max];
             const uint count = get_chunk_meshes(world, chunk, meshes);

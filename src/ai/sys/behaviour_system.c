@@ -6,6 +6,12 @@ static inline float npc_observe_time(ecs* world, entity e) {
     return npc_observe_max / (1 + npc_observe_wits * character_intelligence(world, e));
 }
 
+// hurt badly: a fighter flees too, back in once it heals
+static byte npc_is_hurt(ecs* world, entity e) {
+    const entity health = zox_get_child_by_id(world, e, zox_id(StatHealth));
+    return zox_valid(health) && zox_getv(health, StatValue) < npc_flee_health * zox_getv(health, StatValueMax);
+}
+
 // what it does when nothing's up: goes the way it has, stays, or as its kind does
 static byte npc_calm_behaviour(ecs* world, entity e, byte kinds) {
     if (zox_has(e, PathWaypoints) && zox_get(e, PathWaypoints)->length) {
@@ -28,10 +34,7 @@ void behaviour_system(iter* it) {
         zox_sys_o(Behaviour, behaviour);
         // only flee if in “wander” mode and not frozen
         if (combat->value == zox_combat_battle) {
-            // a coward flees, and a fighter hurt badly (npc_flee_health of its health), back in once it heals
-            const entity health = zox_get_child_by_id(world, e, zox_id(StatHealth));
-            const byte is_hurt = zox_valid(health) && zox_getv(health, StatValue) < npc_flee_health * zox_getv(health, StatValueMax);
-            const byte is_coward = zox_has(e, Coward) || is_hurt;
+            const byte is_coward = zox_has(e, Coward) || npc_is_hurt(world, e);
             if (is_coward && behaviour->value != zox_behaviour_flee) {
                 behaviour->value = zox_behaviour_flee;
                 if (is_debug_behaviour) {

@@ -31,6 +31,7 @@ as they are, and the game keeps running. It's a window like the others: tear its
 | E, Q while held | up, down |
 | Wheel while held | faster, slower |
 | Wheel | ahead, back |
+| Click someone | inspect them, i.e. an npc: what it's up to is over it with the gizmos' [Npc Gizmos](../engine/tools.md#view_navi-what-npcs-ai-is-up-to) on |
 
 - It starts behind the game's camera and looks the same way. The land there is what's loaded round the player.
 - The `g` in its header hides and shows the grid: a line a metre at height 0, a bolder one each ten, x red and z blue. Land
@@ -64,7 +65,7 @@ Code: `src/editor/viewers`, each kind a line of the list in `eve/open.c`. Tests:
 
 ## Brains
 
-An inspected brain, neuron or cluster has the row **open brain**: the running [brain](neurals.md) in the node graph window, live.
+An inspected brain, neuron or cluster, or an npc with one (its `BrainLink`), has the row **open brain**: the running [brain](neurals.md) in the node graph window, live.
 
 - A card is a neuron, its number in the brain's text on it. Orange says more than nothing, blue less, the louder the brighter. The action
   picked has a white edge

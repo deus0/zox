@@ -1,7 +1,11 @@
-entity2 spawn_label3(
+// a text in a box of its own over someone, any lines of it: its font's size and the box in the same pixels, scale the box's height in metres
+entity2 spawn_box3(
     ecs *world,
     const char* text,
     byte font_size,
+    int2 canvas_size,
+    byte2 padding,
+    byte alignment,
     color fill,
     color outline,
     color font_fill,
@@ -12,13 +16,7 @@ entity2 spawn_label3(
     entity text_prefab)     // prefab_text3, or prefab_text3_mapped: one mesh from a glyph map
 {
     entity2 output = { };
-    byte2 padding = byte2_single(12);
     float3 spawn_position = float3_zero;
-    size_t length = strlen(text);
-    int2 canvas_size  = {
-        length * font_size + padding.x * 2,
-        font_size + padding.y * 2
-    };
     entity e = spawn_canvas3(
         world,
         prefab_canvas3,
@@ -44,9 +42,9 @@ entity2 spawn_label3(
                 text_prefab,
                 panel,
                 int2_zero,
-                float2_centre,
+                alignment == zox_alignment_top_left ? (float2) { 0, 1 } : float2_centre,
                 font_size,
-                zox_alignment_centre,
+                alignment,
                 padding,
                 text,
                 font_fill,
@@ -58,4 +56,23 @@ entity2 spawn_label3(
     }
     canvas3_follow(world, e, owner, place);
     return output;
+}
+
+// one line of it, the box as long
+entity2 spawn_label3(
+    ecs *world,
+    const char* text,
+    byte font_size,
+    color fill,
+    color outline,
+    color font_fill,
+    color font_outline,
+    float scale,
+    entity owner,
+    byte place,
+    entity text_prefab)     // prefab_text3, or prefab_text3_mapped: one mesh from a glyph map
+{
+    const byte2 padding = byte2_single(12);
+    const int2 size = { strlen(text) * font_size + padding.x * 2, font_size + padding.y * 2 };
+    return spawn_box3(world, text, font_size, size, padding, zox_alignment_centre, fill, outline, font_fill, font_outline, scale, owner, place, text_prefab);
 }

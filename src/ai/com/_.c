@@ -17,7 +17,6 @@ typedef struct {
 } WayRound;
 zoxc_custom(WayRound);
 // on one that a brain steers along its way (sys/steer.c, spawn_steer_brain)
-zox_tag(SteerBrain);        // from it to its brain
 typedef struct {
     float3 way;         // it goes, level
     float3 point;       // it goes to
@@ -48,7 +47,6 @@ void zox_components_npcs(ecs* world) {
     zoxd_double(AttackAt);
     zoxd_tag(Stays);
     zoxd(WayRound);
-    zoxd_nf_link(SteerBrain);
     zoxd(WaySteered);
     zoxd_int3(DoorOpened);
     zoxd_nf_link(FollowTarget);

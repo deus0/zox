@@ -14,7 +14,7 @@ Every task taken from a doc/todo file, its file named (decided 2026-12-22); done
 One line each, its next step named. One that stops with work left has it handed on the same day, or moves to Paused.
 | work | item | next |
 |---|---|---|
-| npcs' ways and brains: home at dusk through doors, going round each other on the way and as they wander are in. A brain that keeps a body upright was tried on a pendulum and lost to today's rule. On the one view of what an npc is up to now (the neurals worker) | 0.3 item 2 | feet as physics, then a brain that keeps a real body up, a reflex under it |
+| npcs' ways and brains: home at dusk through doors, going round each other on the way and as they wander are in. A brain that keeps a body upright was tried on a pendulum and lost to today's rule. The one view of what an npc is up to is in (the neurals worker) | 0.3 item 2 | feet as physics, then a brain that keeps a real body up, a reflex under it |
 | new blocks from graph files, one a task, by the local model | 0.3 item 12 | more of them |
 | the last systems off the main thread by the local model, fewer phases beside it (14, from 20) | 0.3 item 9 | poses in the update |
 | playing together, the sharing plan ([net_sync.md](../plans/net_sync.md)): chat, and the players' list are in. Steps 1 to 7 are in (blocks and doors, a thing shared comes, changes and goes, to who is near, moves in small packets, and npcs are the host's). On step 8 now, the host dropping | 0.3 item 21 | step 8, another player takes over when the host goes |

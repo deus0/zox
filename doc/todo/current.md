@@ -89,7 +89,8 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
         sharp as needed in place of one of 4 moves. The same walks as before, trained by keeping the best of many, then by reward
         Next: on a real body, the brain balancing and today's rule a reflex under it that only acts as it's about to go over. Seen beside the plain rule, pushed
         and walking. A brain senses to acts in 3 frames: see first if its balance can go by a shorter way, sense to act in one
-        in the node graph window from there. One view that grows with each piece, not a tool each
+      - tools for npc ai grow beside it (2026-12-29): over an npc in words what it does, why, where to and who it sees is in, its brain opens from there
+        ([tools.md](../engine/tools.md#view_navi-what-npcs-ai-is-up-to)). What comes next is a line more there, not a tool of its own
 4. [ ] [saves] src/saves/settings has folders and no module of its own: made one or folded into saves
 5. [ ] [tests] zoxel's speed runs and picture tools, 10 and 13 of them, moved out of the game: the runs to the modules they measure, run with
       zoxel, the tools to dbg/ folders behind a launch argument. Then the rules its removed tests asked and no engine test does, each
@@ -226,6 +227,14 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       depth is read only as it's built, so those there have to be built again. Torches: being looked into
 6. [ ] [xr] your own hat and head, as the eyes come close: a part they're in isn't drawn, at once. To try in a headset, and against a fade that starts as
       the brim comes near, by the same dots a body streams in with (2026-12-30)
+7. [ ] [models] Outlines changed in the settings only shows on what's made after (2026-12-30): the lines are baked into a block's model as its graph runs
+      (`block_node`, src/models/sys/block.c). The models already there run their graphs again, as Block Res has them do (src/models/ins/refine.c)
+8. [ ] [ui] the tooltip and the mouse are tiny on a big screen (2560x1440, 2026-12-30). Read in the code, not run: both are made once with the first canvas
+      (src/huds/fun/game_ui.c), so a window that grows after leaves them at its first size, menus opened later are right. And the scale stops at 4
+      (`calculate_ui_scale`), what a 1080 high screen gets, so everything is a quarter smaller there than it should be
+9. [ ] [rendering] outlines of see through things don't blend (the jelly over a vine's lines, 2026-12-30). Read in the code, not run: the outline mask keeps one
+      model a pixel (doc/features/outlines.md), so a see through one takes the place of what's seen through it: its lines stop at the jelly's edge
+      and the jelly's own are drawn as dark as a solid's. Wanted: lines behind it seen through it, its own fainter by how see through it is
 ## 0.5 Quest play test 2026-12-21
 1. [ ] [xr] the stat pane on the left wrist: its transforms broken on the Quest (fine in the simulator), smaller
       - 12-21 fixed in the simulator (31ee863b3): full stats hide their bars, the pane drew 4x larger (its metres

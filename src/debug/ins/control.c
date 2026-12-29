@@ -18,6 +18,7 @@
 //    name or entity number; town: a town's middle, house: a home's, shop, ware), each's yaw from the body's facing, heading (the
 //    head's room: head heading pitch), pitch, distance | goto <the same> [radius]: the character walks itself to the
 //    nearest (control_goto.c) | goto off
+//  - npc <the same> [radius]: what the closest one is up to, in the words the npc view has over it (ai/dbg/says.c)
 //  - move x y z: the character put that many blocks away at once, i.e. to make chunks stream in
 //  - profile <name>: the profiler started, its raw data into tst/profile/<name>/ | profile end | profile log: its report
 //  - export <from> <parts> <file>: entities and their children written to a file for a tool (dbg/export.c)
@@ -454,6 +455,10 @@ static void control_run(ecs* world, entity e, char* line) {
         if (sscanf(rest, "%63s %255s %255[^\n]", from, parts, file) == 3) {
             export_entities(world, control_mouse_target(world, player), from, parts, file, said, sizeof(said));
         }
+        control_reply(said);
+    } else if (!strcmp(verb, "npc")) {
+        char said[600] = "";
+        control_npc(world, player, rest, said, sizeof(said));
         control_reply(said);
     } else if (!strcmp(verb, "near")) {
         char found[1100] = "";

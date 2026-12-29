@@ -178,12 +178,21 @@ the front and the inside, `--panel <views>` picks others.
 bash bsh/tool.sh view_navi                      # the closest town to the first region's middle, from high above
 bash bsh/tool.sh view_navi 30 --beside critter  # half a minute along with a critter there, or a monster or villager
 bash bsh/tool.sh view_navi 60 --beside villager --time 17.4   # home at dusk, its clock going on as in play
+bash bsh/tool.sh view_navi 60 --beside villager --time 17.4 --text   # the same evening in words, no gpu nor screen
 ```
 
 `heat_<town or kind>.mp4` and a still in `out/view_navi/` or `--out <folder>`: the ground painted by its [heat](../modules/navi.md), from the
 theme's coldest colour to its warmest and nothing where nobody can stand, and live over it a line from each npc to where it heads.
-- It's one view ([src/ai/dbg](../../src/ai/dbg/_.c)), what's shown of npcs' ai is a part of it: `npc_way_add` takes a way of any number of points
+- It's one view ([src/ai/dbg](../../src/ai/dbg/_.c)), what's shown of npcs' ai is a part of it
 - In a game it's the gizmos window's "Npc Gizmos", or `--npc-view`
+- Over one npc is what it's up to, a line a part: what it **does** and **why**, where **to**, who it goes **round** or waits for, whom it **sees**, the
+  ground it's **on**, its **brain** and its **home**. A dash is nothing to say
+- Whose: in a game the last one you looked at (within 24 metres), or the one inspected in the editor: click it in the Scene window. One with a
+  brain has the inspector's **open brain** row. With `--beside` the one the film goes along with
+- As text: `--text` writes them every 2 seconds into `heat_<kind>.txt`, with the hour. In a game played from a shell `npc villager`, or a name or
+  number ([play](../howto/playtest.md#playing-from-a-shell-the-control-pipe))
+- Another part: a function that writes its line, given to `npc_says_add(world, "name", ...)` by the module whose data it is
+  ([npcs/dbg/says.c](../../src/npcs/dbg/says.c)). It only reads. Of several by one name the first with something to say is shown
 - The town and its clip are view_structure's (`--live`, `--panel over`, `--npcs`, `--beside`), so its options go on to it
 - Npcs spawn as far as the "Npc Range" setting, and only their chunks have a heat
 ## view_motion: what a body does on real ground

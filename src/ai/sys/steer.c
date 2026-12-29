@@ -75,7 +75,7 @@ void steer_sense_system(iter* it) {
         zox_sys_i(Velocity3D, velocity);
         zox_sys_i(PathWaypoints, points);
         zox_sys_o(WaySteered, steered);
-        const entity terrain = zox_get_link(world, e, TerrainLink), brain = zox_get_link(world, e, SteerBrain);
+        const entity terrain = zox_get_link(world, e, TerrainLink), brain = zox_get_link(world, e, BrainLink);
         if (!zox_valid(terrain) || !zox_valid(brain) || !points->length || float3_length(steered->way) < 0.5f) {
             continue;
         }
@@ -125,7 +125,7 @@ void steer_move_system(iter* it) {
         zox_sys_o(WaySteered, steered);
         zox_sys_o(MoveDirection, move);
         zox_sys_o(FaceDirection, face);
-        const entity brain = zox_get_link(world, e, SteerBrain);
+        const entity brain = zox_get_link(world, e, BrainLink);
         if (behaviour->value != zox_behaviour_path || !points->length || !zox_valid(brain) || steered->stuck > steered->patience || float3_length(steered->way) < 0.5f) {
             steered->way = steer_faces(rotation);       // where it goes on from
             continue;

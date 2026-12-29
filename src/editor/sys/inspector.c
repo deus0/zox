@@ -162,6 +162,12 @@ void inspector_search_event(iter* it) {
     }
 }
 
+// the brain it is, a part of one, or one's whose brain it is (an npc's), 0 none
+static entity inspector_brain(ecs* world, entity e) {
+    const entity its = zox_get_link(world, e, BrainLink);
+    return zox_has(e, Brain) || brain_view_part(world, e) ? e : zox_valid(its) ? its : 0;
+}
+
 // an observer on InspectorDirty (non fragmenting, removed after)
 void inspector_spawn_event(iter* it) {
     const ClickEvent on_click = (ClickEvent) { &button_event_clicked_inspector };
@@ -190,11 +196,11 @@ void inspector_spawn_event(iter* it) {
         // a nodegraph or a music, or a node or a note in one: a row first to open it (ins/nodegraph/, ins/music.c)
         const byte valid = !searching && zox_valid(target->value);
         const byte graph = valid && (zox_has(target->value, NodeGraph) || zox_has(target->value, Node));
-        const byte brain = valid && (zox_has(target->value, Brain) || brain_view_part(world, target->value));
+        const entity brain = valid ? inspector_brain(world, target->value) : 0;
         if (graph || brain || (valid && (zox_has(target->value, Music) || zox_has(target->value, Note)))) {
             const entity open = spawn_editor_list_row(world, list, prefab_button, graph ? "open graph" : brain ? "open brain" : "open music",
                 font_size->value, color_yellow, shown++, 0);
-            zox_setv(open, Target, target->value);
+            zox_setv(open, Target, brain ? brain : target->value);
             zox_setv(open, ClickEvent, graph || brain ? &button_event_open_nodegraph : &button_event_open_music);
         }
         shown += valid ? spawn_viewer_rows(world, list, font_size->value, target->value, shown) : 0;

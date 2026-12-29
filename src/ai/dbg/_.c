@@ -1,13 +1,17 @@
 /*
  * What npcs' ai is up to, seen in the world: one view, each part of it a system of its own that runs only while it's on
- *  - the ground by its heat (paint.c), where each npc goes (way.c)
- *  - the gizmos' "Npc Gizmos" (debug/ins/gizmos.c) or --npc-view switches it on. bsh/tool.sh view_navi films it
+ *  - the ground by its heat (paint.c), where each npc goes (way.c), and over one npc in words what it does and why (card.c): a part of
+ *    that is a line, added by the module whose data it is (says.c, npc_says_add)
+ *  - the gizmos' "Npc Gizmos" (debug/ins/gizmos.c) or --npc-view switches it on. bsh/tool.sh view_navi films it, or says it
  */
 zox_tag(HeatPaint);         // a chunk's painted ground, its child
 zox_tag(NpcWays);           // the mesh of all npcs' ways
 #include "sheet.c"
 #include "paint.c"
 #include "way.c"
+#include "says.c"
+#include "parts.c"
+#include "card.c"
 #include "beside.c"
 
 static void npc_view_each(ecs* world, entity id, byte repaint) {
@@ -30,6 +34,9 @@ void set_npc_view(ecs* world, byte enabled) {
     zox_set_enabled(npc_way_system, enabled);
     zox_set_enabled(heat_paint_system, enabled);
     zox_set_enabled(heat_paint_gone_system, enabled);
+    zox_set_enabled(npc_look_system, enabled);
+    zox_set_enabled(npc_card_system, enabled);
+    zox_set_enabled(npc_card_text_system, enabled);
     if (enabled) {
         Sheet none = { 0 };
         zox_add(sheet_spawn(world, 0, float3_zero, &none), NpcWays);
@@ -37,6 +44,10 @@ void set_npc_view(ecs* world, byte enabled) {
     } else {
         npc_view_each(world, zox_id(NpcWays), 0);
         npc_view_each(world, zox_id(HeatPaint), 0);
+        npc_view_each(world, zox_id(NpcCard), 0);
+        zox_each_begin(Player);
+            zox_unlink_all(world, e, NpcViewed);
+        zox_each_end();
     }
 }
 
@@ -53,6 +64,8 @@ static void npc_view_launched(iter* it) {
             const entity kind = !strcmp(argv[2], "monster") ? zox_id(Monster) : !strcmp(argv[2], "villager") ? zox_id(Villager) : zox_id(Critter);
             zox_link(world, zox_id(npc_beside_system), NpcBeside, kind);
             zox_enable(zox_id(npc_beside_system));
+        } else if (!strcmp(argv[1], "--npc-says")) {
+            zox_enable(zox_id(npc_says_system));
         }
     }
 }
@@ -61,6 +74,12 @@ void zox_systems_npc_view(ecs* world) {
     zoxd_tag(HeatPaint);
     zoxd_tag(NpcWays);
     zoxd_nf_link(NpcBeside);
+    zoxd(NpcSays);
+    zoxd_nf_link(NpcViewed);
+    zoxd_nf_link(NpcCardLink);
+    zoxd_tag(NpcCard);
+    zoxd_tag(NpcCardText);
+    npc_says_ai(world);
     zox_system_1(
         heat_paint_system,
         zoxp_spawn,
@@ -89,11 +108,20 @@ void zox_systems_npc_view(ecs* world) {
         [out] cameras.FieldOfView,
         [none] cameras.CameraViewport,
     );
+    zox_system(npc_look_system, zoxp_update, [none] players.Player);
+    // main thread: it spawns ui
+    zox_system_1(npc_card_system, zoxp_spawn, [none] (ai.NpcViewed, *), [none] !ai.NpcCardText);
+    zox_system(npc_card_text_system, zoxp_update, [out] texts.TextData, [none] ai.NpcCardText);
+    zox_system(npc_says_system, zoxp_update, [none] (ai.NpcViewed, *), [none] cameras.CameraViewport);
+    zox_disable(zox_id(npc_look_system));
+    zox_disable(zox_id(npc_card_system));
+    zox_disable(zox_id(npc_card_text_system));
+    zox_disable(zox_id(npc_says_system));
     zox_disable(zox_id(heat_paint_system));
     zox_disable(zox_id(heat_paint_gone_system));
     zox_disable(zox_id(npc_way_system));
     zox_disable(zox_id(npc_beside_system));
-    static const char* launch_args[] = { "--npc-view", "--npc-view-beside" };
+    static const char* launch_args[] = { "--npc-view", "--npc-view-beside", "--npc-says" };
     spawn_launch_args(world, zox_lookup(world, "ai"), launch_args, sizeof(launch_args) / sizeof(*launch_args));
     zox_on_add(npc_view_launched, [none] args.ArgInvoke);
 }
