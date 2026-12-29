@@ -15,9 +15,9 @@ One line each, its next step named. One that stops with work left has it handed 
 | work | item | next |
 |---|---|---|
 | npcs' ways: home at dusk and through doors are in, going round people and walls by plain steering now goes into the game, looked for by chunk (the neurals worker) | 0.3 item 2 | the brain that keeps a body upright, then one view of what an npc is up to |
-| new blocks from graph files, one a task, and turret shots (bullet, smoke, laser), by the local model | 0.3 items 12 and 18 | the rarest metals' turrets shoot the laser |
+| new blocks from graph files, one a task, and turret shots (the bullet and smoke are in, the laser is being made), by the local model | 0.3 items 12 and 18 | the rarest metals' turrets shoot the laser |
 | the last systems off the main thread by the local model, fewer phases beside it (15, from 20) | 0.3 item 9 | the other 5 phases of step 1, then poses by their skeleton |
-| playing together, the sharing plan ([net_sync.md](../plans/net_sync.md)): chat, the players' list and steps 1 and 2 are in. Steps 3, 4 and 5 are made on a branch (a thing shared comes, changes and goes, to who is near, and moves in small packets) and wait for a yes, as core's tree code grew with them. On step 6 now, npcs | 0.3 item 21 | step 7, block edits |
+| playing together, the sharing plan ([net_sync.md](../plans/net_sync.md)): chat, the players' list and steps 1 and 2 are in. Steps 3 to 6 are made on a branch (a thing shared comes, changes and goes, to who is near, moves in small packets, and npcs are the host's) and wait for a yes, as core's tree code grew with them. On step 7 now, block edits and doors | 0.3 item 21 | step 8, another player takes over when the host goes |
 | unlimited blocks: the plan is written ([unlimited_blocks.md](../plans/unlimited_blocks.md)), a yes to it is waited for | [next.md](next.md) | its step 1, tables as long as the realm has blocks |
 
 ## Paused
