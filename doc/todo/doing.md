@@ -18,17 +18,19 @@ One line each, its next step named. One that stops with work left has it handed 
 | new blocks from graph files, one a task, by the local model | 0.3 item 12 | more of them |
 | the last systems off the main thread by the local model, fewer phases beside it (14, from 20) | 0.3 item 9 | poses in the update |
 | playing together, the sharing plan ([net_sync.md](../plans/net_sync.md)): chat, and the players' list are in. Steps 1 to 8 are in (blocks and doors, a thing shared comes, changes and goes, to who is near, moves in small packets, and npcs are the host's, and another player takes over when the host goes) | 0.3 item 21, 0.4 item 13 | graphics memory that fills in a room, then the two other bugs of a real try, then the new host's save |
-| unlimited blocks ([unlimited_blocks.md](../plans/unlimited_blocks.md)), agreed 2026-12-30: step 1, tables as long as the realm has blocks, is in | [next.md](next.md) | two bytes in a node, step 2, begun |
-| genes that make each villager one of a kind, the body first ([genetics.md](../design/genetics.md)), agreed 2026-12-30 | 0.3 item 24 | wolves, item 23 |
+| unlimited blocks ([unlimited_blocks.md](../plans/unlimited_blocks.md)), agreed 2026-12-30: tables as long as the realm has blocks and two bytes in a node, steps 1 and 2, are in | [next.md](next.md) | edits, rays and generators, step 3, begun |
+| an art pass on the people, a woman and a man as a base for the genes, beside the other four (2026-12-30) | 0.3 item 25 | their proportions first |
+| genes that make each villager one of a kind, the body first ([genetics.md](../design/genetics.md)), agreed 2026-12-30 | 0.3 item 24 | height, arms and faces now, then it waits (2026-12-30): clothes that fit and feet come first, so its bodies can go further, then the rest of the body and wolves, item 23 |
 
 ## Paused
 Begun, nobody on them now.
 - the floating jelly ([current.md](current.md) 0.3 item 17): its body floats in the main menu. Next where they live, then its skills, a grab and a sting
 - arms and legs by their muscles ([current.md](current.md) 0.3 item 13): both are in. Next what they cost, feet on smooth ground, balance by the muscles, then
   first person and VR bodies a little ahead of the hands, the pose phase out, fingers that curl
-- next for a worker, as soon as one of the four is done: the smithy, farmhouse and guard tower, the houses' polish and a more natural town layout. Shops ([current.md](current.md) 0.3 item 10): buying is in. Next selling, the stop at the door, then the smithy, farmhouse and guard tower, the houses' polish
+- after the clothes, for the next worker free: the smithy, farmhouse and guard tower, the houses' polish and a more natural town layout. Shops ([current.md](current.md) 0.3 item 10): buying is in. Next selling, the stop at the door, then the smithy, farmhouse and guard tower, the houses' polish
 - saves: a game that ends without the saving state ([bugs.md](bugs.md)), ending the whole game first, then a coop player leaving and the program quitting
-- clothes grown to fit each body ([current.md](current.md) 0.3 item 0): nothing tears in motion any more, the fit's six steps are next ([plan](../plans/clothes_fit.md))
+- first in line, in the place of the genes once their steps now are handed over (2026-12-30): clothes grown to fit each body ([current.md](current.md) 0.3 item 0). Nothing
+  tears in motion any more, the fit's six steps are next ([plan](../plans/clothes_fit.md))
 - texture graphs from files ([current.md](current.md) 0.3 item 14): zixel's tiles, trees and character are in, zwarm's tiles and character next
 - the frame's merges: places and matrices in one phase, billboards after the one wait
 - biomes ([refactors.md](refactors.md) Blocks): their node graphs from the seed too. How they work now: [biomes.md](../features/biomes.md)

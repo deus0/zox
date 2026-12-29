@@ -6,7 +6,8 @@
 
 #define zox_octree_functions(T, default_value, type_offset_value)\
 static const size_t octree_type_offset_##T = type_offset_value;\
-_Static_assert(offsetof(T, value) == octree_value_offset, #T "'s value must follow its ptr");\
+_Static_assert(offsetof(T, value) == octree_value_offset && sizeof(((T*) 0)->value) == sizeof(ushort),\
+    #T "'s value must be a ushort after its ptr");\
 \
 static inline void create_##T(T* node) { octree_create(node, sizeof(T), default_value); }\
 static inline void close_##T(T* node) { octree_close(node, sizeof(T), octree_type_offset_##T); }\
@@ -24,7 +25,7 @@ static inline const T* get_##T(const T* node, byte depth, byte3 position) {\
 static inline T* getm_##T(T* node, byte depth, byte3 position) {\
     return (T*) get_octree(node, depth, position, sizeof(T), octree_type_offset_##T);\
 }\
-static inline byte getv_##T(const T* node, byte depth, byte3 position) {\
+static inline ushort getv_##T(const T* node, byte depth, byte3 position) {\
     return get_octree_value(node, depth, position, sizeof(T), octree_type_offset_##T);\
 }\
 static inline T* open_##T(T* node, byte depth, byte3 position) {\
@@ -32,19 +33,19 @@ static inline T* open_##T(T* node, byte depth, byte3 position) {\
 }\
 static inline T* open_one_##T(T* node) { return open_##T(node, 1, byte3_zero); }\
 /* set_: new children take their parent's value, set_clean_: new children are 0 */\
-static inline T* set_##T(T* node, byte depth, byte3 position, byte value) {\
+static inline T* set_##T(T* node, byte depth, byte3 position, ushort value) {\
     return (T*) set_octree_value(node, depth, position, value, 1, sizeof(T), octree_type_offset_##T);\
 }\
-static inline byte set_clean_##T(T* node, byte depth, byte3 position, byte value) {\
+static inline byte set_clean_##T(T* node, byte depth, byte3 position, ushort value) {\
     return set_octree_value(node, depth, position, value, 0, sizeof(T), octree_type_offset_##T) != NULL;\
 }\
 \
 static inline byte reduce_##T(T* node) { return reduce_octree_node(node, sizeof(T), octree_type_offset_##T); }\
 static inline void optimize_by_max_##T(T* node) { reduce_to_max_octree_node(node, sizeof(T), octree_type_offset_##T); }\
-static inline byte get_max_value_##T(const T* node) {\
+static inline ushort get_max_value_##T(const T* node) {\
     return get_octree_max_value(node, sizeof(T), octree_type_offset_##T);\
 }\
-static inline byte is_in_##T(const T* node, byte value) {\
+static inline byte is_in_##T(const T* node, ushort value) {\
     return is_in_octree(node, sizeof(T), octree_type_offset_##T, value);\
 }\
 static inline byte3 get_bounds_##T(const T* node, byte depth) {\
@@ -60,15 +61,15 @@ static inline const T* get_neighbor_##T(const T* root, const T** neighbors, byte
         octree_type_offset_##T);\
 }\
 /* the value at position + offset, from the 27 trees around (OCTREE_INDEX), each under its lock */\
-static inline byte getv_nearby_##T(const T** octrees, spinlock** locks, byte3 position, byte depth, sbyte3 offset,\
-    byte oob_value)\
+static inline ushort getv_nearby_##T(const T** octrees, spinlock** locks, byte3 position, byte depth, sbyte3 offset,\
+    ushort oob_value)\
 {\
     return octree_getv_nearby((const void**) octrees, locks, position, depth, offset, sizeof(T),\
         octree_type_offset_##T, oob_value, 0);\
 }\
 /* as getv_nearby_, a node above the leaves gives its lit leaves' mean (lights read at a coarser lod) */\
-static inline byte getv_nearby_max_##T(const T** octrees, spinlock** locks, byte3 position, byte depth,\
-    sbyte3 offset, byte oob_value)\
+static inline ushort getv_nearby_max_##T(const T** octrees, spinlock** locks, byte3 position, byte depth,\
+    sbyte3 offset, ushort oob_value)\
 {\
     return octree_getv_nearby((const void**) octrees, locks, position, depth, offset, sizeof(T),\
         octree_type_offset_##T, oob_value, 1);\

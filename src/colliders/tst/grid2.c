@@ -2,7 +2,7 @@
 //  - two trees of 4 cells a side beside each other, left and right of 0: a floor of rock along the bottom row, a wall
 //    in the right one; past them there's no tree, so nothing stops it
 //  - run: bash bsh/tst.sh collider_grid2
-typedef struct { void* ptr; byte value; } zox_tst_grid2_node;
+typedef struct { void* ptr; ushort value; } zox_tst_grid2_node;
 
 static byte zox_tst_grid2_ready(ecs* world) {
     (void) world;

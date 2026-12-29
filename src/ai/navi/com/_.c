@@ -9,7 +9,7 @@
 
 typedef struct {
     void* ptr;
-    byte value;
+    ushort value;
 } NaviOctree;
 
 zoxc_octree_basic(NaviOctree, navi_unknown);

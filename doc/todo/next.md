@@ -179,6 +179,15 @@ Previews are visual reports and marketing in one: screenshots and gifs of what t
 5. the slam and the acid shot, skills any character can have
 6. it splits into smaller slimes as it dies: what a character leaves when it dies is the game's data, so others can
 
+## The first quests ([quests.md](../design/quests.md#the-first-quests), asked 2026-12-30)
+Rats, a town, flowers, wolves, a dungeon. For the first release:
+1. a new game starts by a village, not a town, and one there offers the first quest
+2. a rat, a small creature on four legs, on the wolf's skeleton (current.md, 0.3 item 23)
+3. a quest names the one it follows (step 1 of the flowers below), and a slay quest names its kind: rats, wolves
+4. the quest to find a dungeon, as the one to find a town is, then its boss slain (the boss slime below)
+5. a giver asks only for what's there: a slay quest is offered while its kind lives near, the nearest town and dungeon are the ones named. Then quests made
+   from what npcs need and see, with the world's simulation ([simulation.md](../design/simulation.md))
+
 ## Flowers for the elder, and your first pal ([quests.md](../design/quests.md), [zoxemon.md](../design/zoxemon.md), asked 2026-12-30)
 The second quest of a chain, offered by the elder once the first (find a town) is handed in:
 1. a quest that follows another: its giver offers it only to who handed in the one before. Any quest can name the one it follows, in the game's data
@@ -228,8 +237,8 @@ Each its design first, in doc/design/, agreed before it's built.
 	  2) a rung pointed at says what it is, its part lit up on the character, 3) the pal viewer's two tabs, Body (all it
 	  shows now) and DNA, once pals have genes, the player's mirror the same two for their own character (asked for the first release), 4) in the editor, a gene changed there grows the body again
 - classes: what each is good at and how it plays, the skills it starts with and grows into. src/classes is there and empty
-- character creation: race, body, face, name and class, the character seen turning as it's made, before a new game. The seed's pick stays as the
-  random button
+- character creation, a simple screen first (2026-12-30): before a new game, the character seen turning, its race, class and name, and a random button. It can be in
+  before races and classes are, with the name and the random button, and they join it as they come. The full one, body and face, is after the release
 - more skills, each from [its how-to](../howto/skills.md), enough for every class to choose between
 - more quests: other objectives than slaying and fetching, chains, by the town's people and the guild
-- a main story: written first, a page. Its places, people and boss are the game's own data, a realm's seed says where
+- after the release ([mvp.md](mvp.md)), a main story: written first, a page. Its places, people and boss are the game's own data, a realm's seed says where

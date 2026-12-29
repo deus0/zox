@@ -1,7 +1,7 @@
 // a node of a chunk's gravity field: a byte a voxel (fun.c), byte only nodes as LightOctree's
 typedef struct {
     void* ptr;
-    byte value;
+    ushort value;
 } GravityOctree;
 
 zoxc_octree_basic(GravityOctree, 0);

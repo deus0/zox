@@ -3,7 +3,7 @@
 //    (2 a side), has a wall of rock at x 1 and a door on the cell before it: solid until it's on in the second tree
 //  - contacts and sweeps over their seam, a tree that's missing, a cell past the trees it holds
 //  - run: bash bsh/tst.sh collider_grid3
-typedef struct { void* ptr; byte value; } zox_tst_grid3_node;
+typedef struct { void* ptr; ushort value; } zox_tst_grid3_node;
 
 static byte zox_tst_grid3_ready(ecs* world) {
     (void) world;

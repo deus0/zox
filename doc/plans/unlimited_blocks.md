@@ -1,4 +1,4 @@
-# Unlimited blocks in a realm (2026-12-29, agreed 2026-12-30, step 1 built)
+# Unlimited blocks in a realm (2026-12-29, agreed 2026-12-30, steps 1 and 2 built)
 
 A realm holds 255 blocks: a voxel is a byte, its block's place in the realm's `BlockLinks` plus one, 0 air. The game's has about 200 (counted from what it
 spawns). Nothing stops the 256th: its `BlockIndex` wraps to 0, it's placed as air, and the 257th is the first block again.
@@ -10,7 +10,7 @@ chunks no bigger, and saves that stay right when the realm's blocks change.
 
 **A voxel holds its realm's block in two bytes, and the map goes with a chunk's bytes in its file and what's sent, not in its memory.**
 
-- `VoxelNode` is 16 bytes: a pointer (8), its value (1), its type (1) and 6 bytes of nothing, there to keep the next pointer aligned. A two byte value uses
+- `VoxelNode` is 16 bytes: a pointer (8), its value (1 before step 2), its type (1) and 6 bytes of nothing, there to keep the next pointer aligned. A two byte value uses
   one of those. So a chunk is no bigger, which is what the map was to pay for
 - A voxel is the same number in every chunk of a realm, as now. Nothing that looks across a border has to translate
 - In a file the numbers do have to be explained, as they move when blocks are added. There the chunk writes its map: the lasting ID of each block it holds
@@ -47,7 +47,7 @@ Four bytes a voxel would fit the node as well. Grids and what goes to the gpu wo
 
 ## In memory
 
-- **The tree.** All octree types share one set of functions, which read the value as a byte. The value is made two bytes in every type, not only in voxels:
+- **The tree** (built 2026-12-30). All octree types share one set of functions, which read the value as a byte. The value is made two bytes in every type, not only in voxels:
   they all have the same empty bytes, so none grows and no function is told which it has. Light, bones and heat go on under 256. The quadtrees of 2D worlds
   the same
 - **Grids** are for one function's work and stay bytes for light, bones and models. A terrain's voxels get one of two bytes
@@ -121,6 +121,24 @@ rays, water, swimming and the heat map. Still 256 long, as each is a voxel's byt
 
 The heat map and bodies are the same within what two runs differ by. A chunk's costs no longer go up with the realm.
 
+## A node of two bytes
+
+**Built 2026-12-30**: `value` is a `ushort` in every type, a node still 16 bytes. The functions of both trees take and give it. What still cuts a number over 255,
+each its own step: the locals and structs of those who read a voxel (3), the grids (4), a flat node for the gpu (5), files (6, a chunk's is
+written as before), 2D's flat arrays and `collider_grid2`'s table of solids (7).
+
+Before and after in turns, an optimised build, 8 runs each way, the middle one:
+
+| | before | after |
+|---|---|---|
+| a chunk's mesh, 210 blocks | 84.5 us | 83.3 us |
+| its smooth lights | 119.8 us | 120.5 us |
+| its materials | 1.64 us | 1.64 us |
+| a flood step | 1.22 us | 1.07 us |
+| a world meshed (`perf_meshing`) | 72.2 ms | 73.7 ms |
+
+The same within what two runs differ by, bodies (`perf_voxel_bodies`) too.
+
 ## The gpu
 
 | | Now | Then |
@@ -186,7 +204,7 @@ Each lands alone. Until step 7 no number passes 255, so the game plays the same 
 1. **Tables by the realm's length** (built 2026-12-30, [above](#the-tables)), asked as a block is met: blocks, meshing, lights, collisions, water, the heat
    map. A block past what a voxel holds is logged and left out, no longer wrapped. Test: a bare realm of 300 blocks, the 300th's
    material, glow and collider asked for
-2. **Two bytes in a node**, octrees and quadtrees. Test: the `octree_*` ones with values of 1 and 257, alike in their low byte: set, reduce, commonest
+2. **Two bytes in a node** (built 2026-12-30, [numbers](#a-node-of-two-bytes)), octrees and quadtrees. Test: the `octree_*` ones with values of 1 and 257, alike in their low byte: set, reduce, commonest
    child, copy, and a node still 16 bytes. The files' code writes a node's first byte by its address (`save.c`, `load.c`, `active.c`): a number goes
    between
 3. **What carries a voxel**: edits, rays, places to build, what generators hold, the packet. `lint_style` finds a voxel or a `BlockIndex` put in a byte.

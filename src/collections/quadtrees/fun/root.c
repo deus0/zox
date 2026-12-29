@@ -84,7 +84,7 @@ static inline void *set_quadtree_value(
     void *node,
     byte target_depth,
     byte2 position,
-    byte value,
+    ushort value,
     byte inherit,
     size_t stride)
 {
@@ -95,7 +95,7 @@ static inline void *set_quadtree_value(
     return node;
 }
 
-static inline byte get_quadtree_value(
+static inline ushort get_quadtree_value(
     const void *node,
     byte target_depth,
     byte2 position,

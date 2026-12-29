@@ -1,16 +1,16 @@
 // Quadtree Node Basics
-//  - a node is { void* ptr; byte value; }, ptr first, value right after it
+//  - a node is { void* ptr; ushort value; }, ptr first, value right after it
 //  - 2D: each node has 4 children (byte2 positions), no links
 
 #define quadtree_value_offset sizeof(void*)
 
 // a node's value, at quadtree_value_offset in every node type
-static inline byte quadtree_value(const void* node) {
-    return *(const byte*)((const char*) node + quadtree_value_offset);
+static inline ushort quadtree_value(const void* node) {
+    return *(const ushort*)((const char*) node + quadtree_value_offset);
 }
 
-static inline void quadtree_set_value(void* node, byte value) {
-    *(byte*)((char*) node + quadtree_value_offset) = value;
+static inline void quadtree_set_value(void* node, ushort value) {
+    *(ushort*)((char*) node + quadtree_value_offset) = value;
 }
 
 // a child's position one depth down: its parent's doubled, offset by the child index
@@ -30,7 +30,7 @@ static inline void* quadtree_child(void* node, size_t stride, byte index) {
 static inline void quadtree_create(
     void* node,
     size_t stride,
-    byte value)
+    ushort value)
 {
     memset(node, 0, stride);
     quadtree_set_value(node, value);
@@ -50,7 +50,7 @@ static inline byte quadtree_open(
         return 0;
     }
     *ptr = kids;
-    byte value = quadtree_value(node);
+    const ushort value = quadtree_value(node);
     for (byte i = 0; i < 4; i++) {
         quadtree_create(
             quadtree_child(kids, stride, i),
@@ -110,7 +110,7 @@ static inline void quadtree_move(
     void* dst,
     void* src,
     size_t stride,
-    byte default_value)
+    ushort default_value)
 {
     memcpy(dst, src, stride);
     quadtree_create(src, stride, default_value);

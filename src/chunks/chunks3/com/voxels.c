@@ -1,6 +1,6 @@
 typedef struct {
     void* ptr;
-    byte value;
+    ushort value;
     byte type;          // node_type_closed (0), or node_type_instance (255): ptr is an OctreeLink, not children
 } VoxelNode;
 

@@ -9,7 +9,7 @@
 //  - run: bash bsh/tst.sh octree_components
 typedef struct {
     void* ptr;
-    byte value;
+    ushort value;
     byte type;
 } TstOctree;
 

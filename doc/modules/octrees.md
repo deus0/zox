@@ -12,9 +12,11 @@ logic, and `octree_components` for the flecs hooks (ctor, copy, clone, table mov
 ## A node
 
 ```c
-{ void* ptr; byte value; [byte type;] }     // 16 bytes with padding
+{ void* ptr; ushort value; [byte type;] }   // 16 bytes with padding
 ```
 
+- `value` is two bytes in every type, asserted as each is declared. No voxel passes 255 yet: grids, files and what the gpu reads
+  hold a byte ([unlimited_blocks.md](../plans/unlimited_blocks.md)). Light, bones and heat stay under 256.
 - `ptr` first, `value` right after it: every function works on any node type through its size (`stride`) and its
   `type_offset`, there's one implementation ([base.c](../../src/collections/octrees/fun/base.c)).
 - Closed: `ptr` is NULL, the node is its `value` for its whole cube. Open: `ptr` is a block of 8 children (one

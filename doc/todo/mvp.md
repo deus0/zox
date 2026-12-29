@@ -1,6 +1,6 @@
 # MVP
 
-What zoxel needs for its first Steam release. The goals only, mostly the big ones: how each is made is in the designs, its work in
+What zoxel needs for its first Steam release, an early access one (decided 2026-12-30). The goals only, mostly the big ones: how each is made is in the designs, its work in
 [current.md](current.md), [next.md](next.md) and the lists by area. What zoxel is: [overview](https://github.com/deus0/zoxel/blob/master/doc/overview.md).
 
 ## The game
@@ -9,9 +9,9 @@ What zoxel needs for its first Steam release. The goals only, mostly the big one
 |---|---|---|
 | 1 | **It can be trusted** | a character and its world are always there again, and going on takes seconds. Nothing a player does loses work |
 | 2 | **A whole loop** | explore, fight, loot, sell, buy better, go deeper, and each round is a reason for the next. A new player finds it without being told |
-| 3 | **A character of your own** | made at the start: a race, a body, a face, a name and a class. Each class plays its own way, with skills enough to choose between and grow into |
+| 3 | **A character of your own** | made at the start on a simple screen: the character turning, its race, class and name, and a random button. The full one, body and face, comes in early access. Each class plays its own way, with skills enough to choose between and grow into |
 | 4 | **Many peoples** | several races, each with its own body, land and towns, played or met. More body types within each, and no two people look the same, their DNA to look at in a mirror or a pal's viewer |
-| 5 | **A story to follow** | a main quest from the first morning to an ending, through the towns and the deepest dungeon, and enough quests beside it that a town always has one |
+| 5 | **Quests to follow** | a town always has one, and they lead from the first morning out to the dungeons. The main story comes in early access |
 | 6 | **Towns that live** | everyone has a home, a job and a way there. They trade, sleep, talk, give quests and remember you |
 | 7 | **Places worth going** | caves, towers and dungeons with a boss, monsters that belong to their land, and no two realms look alike |
 | 8 | **Pals** | caught, called on, and grown fond of: the catalogue is worth filling |
@@ -33,8 +33,15 @@ What zoxel needs for its first Steam release. The goals only, mostly the big one
 
 1. What a player can lose or get stuck on: goals 1 and 2
 2. What everything else stands on, while it's cheap to change: bodies, unlimited blocks, npcs finding their way
-3. What makes it yours and a world: goals 3 to 8, the races, skills and classes before the story, which leads through all of it. Then 10
+3. What makes it yours and a world: goals 3 to 8: skills, monsters and races, then classes, with the simple creation screen early so the way into a game is whole. Then 10
 4. What gets it out: 11 to 13. A small release with the loop whole is better than a big one with holes
+
+## In early access, after the release
+
+Decided 2026-12-30:
+
+- the main story: a main quest from the first morning to an ending, through the towns and the deepest dungeon
+- the full character creation: body, face and hair by their genes
 
 ## Not in it
 

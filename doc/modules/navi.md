@@ -5,7 +5,7 @@ A submodule of ai ([src/ai/navi](../../src/ai/navi/_.c)), whose behaviours go by
 data it's worked out from. Towns and npcs come after it: a town only tags its zone, and npcs say which chunks have one.
 
 ## The heat
-`NaviOctree` beside a chunk's voxels, a byte a node, closed where all under it are alike (doc/modules/octrees.md).
+`NaviOctree` beside a chunk's voxels, 0 to 255 a node, closed where all under it are alike (doc/modules/octrees.md).
 
 | Heat | Where |
 |---|---|

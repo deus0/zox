@@ -6,7 +6,7 @@
 // same layout as the quadtree nodes: children ptr first, value right after it
 typedef struct {
     void* ptr;
-    byte value;
+    ushort value;
 } TstQuad;
 
 zox_quadtree_functions(TstQuad, 0)
@@ -136,6 +136,7 @@ void zox_tst_quadtree_clone_check(ecs* world) {
 
 #include "packed.c"
 #include "packed_quadtree_has.c"
+#include "wide_values.c"
 
 void zox_tsts_quadtrees(ecs* world) {
     const double timeout = 30;
@@ -147,4 +148,6 @@ void zox_tsts_quadtrees(ecs* world) {
     zox_tst_add("packed_quadtree_memory", zox_tst_quadtrees_ready, zox_tst_packed_quadtree_memory_check, timeout);
     zox_tst_add("packed_quadtree_has", zox_tst_quadtrees_ready, zox_tst_packed_quadtree_has_check, timeout);
     zox_tst_set_setup("packed_quadtree_has", NULL, 1);
+    zox_tst_add("quadtree_wide_values", zox_tst_quadtrees_ready, zox_tst_quadtree_wide_values_check, timeout);
+    zox_tst_set_manual("quadtree_wide_values");
 }

@@ -87,7 +87,7 @@ static inline void *set_octree_value(
     void *node,
     byte target_depth,
     byte3 position,
-    byte value,
+    ushort value,
     byte inherit,
     size_t stride,
     size_t type_offset)
@@ -99,7 +99,7 @@ static inline void *set_octree_value(
     return node;
 }
 
-static inline byte get_octree_value(
+static inline ushort get_octree_value(
     const void *node,
     byte target_depth,
     byte3 position,
@@ -154,10 +154,10 @@ static inline byte3 byte3_offset_wrap(
 }
 
 // the min value of a node's leaves, an open node's own value is stale (set when it split), only its leaves count
-static inline void octree_leaf_min(const void* node, size_t stride, size_t type_offset, byte* min) {
+static inline void octree_leaf_min(const void* node, size_t stride, size_t type_offset, ushort* min) {
     const void* children = octree_children(node, type_offset);
     if (!children) {
-        const byte value = octree_value(node);
+        const ushort value = octree_value(node);
         *min = value < *min ? value : *min;
         return;
     }
@@ -166,12 +166,12 @@ static inline void octree_leaf_min(const void* node, size_t stride, size_t type_
     }
 }
 
-static inline void octree_leaf_sum_above(const void* node, size_t stride, size_t type_offset, byte floor, double volume,
+static inline void octree_leaf_sum_above(const void* node, size_t stride, size_t type_offset, ushort floor, double volume,
     double* sum, double* weight)
 {
     const void* children = octree_children(node, type_offset);
     if (!children) {
-        const byte value = octree_value(node);
+        const ushort value = octree_value(node);
         if (value > floor) {
             *sum += value * volume;
             *weight += volume;
@@ -187,25 +187,25 @@ static inline void octree_leaf_sum_above(const void* node, size_t stride, size_t
 //  darkest (the solid voxels' darklight in a light tree: the lit air it holds), its darkest if they're all that
 //  - was their max: a coarse cell took its brightest voxel's light, its lod drew far brighter than the finer ones
 //    (102 to 248 swapping to the coarsest), lights flashed as lods swapped (tst chunk_mesh_flicker)
-static inline byte octree_lit_leaf_mean(const void* node, size_t stride, size_t type_offset) {
+static inline ushort octree_lit_leaf_mean(const void* node, size_t stride, size_t type_offset) {
     if (!octree_children(node, type_offset)) {
         return octree_value(node);
     }
-    byte min = 255;
+    ushort min = USHRT_MAX;
     octree_leaf_min(node, stride, type_offset, &min);
     double sum = 0, weight = 0;
     octree_leaf_sum_above(node, stride, type_offset, min, 1, &sum, &weight);
-    return weight > 0 ? (byte) (sum / weight + 0.5) : min;
+    return weight > 0 ? (ushort) (sum / weight + 0.5) : min;
 }
 
-static inline byte octree_max_leaf_value(const void* node, size_t stride, size_t type_offset) {
+static inline ushort octree_max_leaf_value(const void* node, size_t stride, size_t type_offset) {
     const void* children = octree_children(node, type_offset);
     if (!children) {
         return octree_value(node);
     }
-    byte max = 0;
+    ushort max = 0;
     for (byte i = 0; i < octree_length; i++) {
-        const byte value = octree_max_leaf_value(octree_child((void*) children, i, stride), stride, type_offset);
+        const ushort value = octree_max_leaf_value(octree_child((void*) children, i, stride), stride, type_offset);
         max = value > max ? value : max;
     }
     return max;
@@ -301,7 +301,7 @@ static inline void octree_from_grid(void* node, size_t stride, size_t type_offse
 
 // NOTE: Gets voxel from neighbouring chunk if position crosses boundary
 //  - leaf_max: a node above the leaves (a coarse lod reading a detailed tree) gives its lit leaves' mean, not its own value
-static inline byte octree_getv_nearby(
+static inline ushort octree_getv_nearby(
     const void** octrees,
     spinlock** locks,
     byte3 position,
@@ -309,7 +309,7 @@ static inline byte octree_getv_nearby(
     sbyte3 offset,
     size_t stride,
     size_t type_offset,
-    byte oob_value,
+    ushort oob_value,
     byte leaf_max)
 {
     if (!octrees || depth >= 7) {
@@ -344,7 +344,7 @@ static inline byte octree_getv_nearby(
         stride,
         type_offset
     );
-    const byte value = !octree ? oob_value :
+    const ushort value = !octree ? oob_value :
         leaf_max ? octree_lit_leaf_mean(octree, stride, type_offset) :
         octree_value(octree);
     spin_unlock_read(lock);

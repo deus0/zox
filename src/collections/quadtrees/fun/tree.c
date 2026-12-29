@@ -17,7 +17,7 @@ static inline byte reduce_quadtree_node(
             quadtree_child(kids, stride, i),
             stride);
     }
-    byte first_value = quadtree_value(kids);
+    ushort first_value = quadtree_value(kids);
     for (byte i = 0; i < 4; i++) {
         void* child = quadtree_child(kids, stride, i);
         // NOTE: any child with children of its own blocks the collapse

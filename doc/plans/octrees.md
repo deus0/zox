@@ -21,7 +21,7 @@ a decision.
 | `TstNode` (linked), `TstBasicNode`, `TstOctree` (component) | | collections/octrees/tst | tests |
 | flat nodes (`uint`: value 8 bits, first child 24) | | fun/flatten.c | the gpu's layout |
 
-Every node is 16 bytes (ptr 8, value 1, padding), `value` always at offset 8: now a `_Static_assert` per type.
+Every node is 16 bytes (ptr 8, value 2 since 2026-12-30, padding), `value` always at offset 8: now a `_Static_assert` per type.
 
 ### Files
 

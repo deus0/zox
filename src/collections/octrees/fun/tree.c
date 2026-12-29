@@ -1,7 +1,7 @@
 // Tree Traversal Functions
 //  - linked nodes count as leaves with their value, they are never collapsed or walked into
 
-static inline byte get_octree_max_value(
+static inline ushort get_octree_max_value(
     const void* node,
     size_t stride,
     size_t type_offset)
@@ -9,13 +9,13 @@ static inline byte get_octree_max_value(
     if (!node) {
         return 0;
     }
-    byte max = octree_value(node);
+    ushort max = octree_value(node);
     void* children = octree_children(node, type_offset);
     if (!children) {
         return max;
     }
     for (byte i = 0; i < octree_length; i++) {
-        byte child_max = get_octree_max_value(
+        ushort child_max = get_octree_max_value(
             octree_child(children, i, stride),
             stride,
             type_offset);
@@ -39,7 +39,7 @@ static inline byte collapse_octree_branch(
     if (!kids) {
         return 0;
     }
-    byte first_value = octree_value(kids);
+    ushort first_value = octree_value(kids);
     for (byte i = 0; i < octree_length; i++) {
         void* child = octree_child(kids, i, stride);
         // NOTE: a link or children both use ptr, so any ptr blocks the collapse
@@ -101,7 +101,7 @@ static inline byte is_in_octree(
     const void* node,
     size_t stride,
     size_t type_offset,
-    byte check)
+    ushort check)
 {
     if (!node) {
         return 0;
@@ -128,16 +128,16 @@ static inline byte is_in_octree(
 
 // most popular value of 8 children, first found wins ties
 //  - skip_air: air never wins (VoxelNode), so lods of thin solids stay visible
-static inline byte octree_children_mode(
+static inline ushort octree_children_mode(
     void* kids,
     size_t stride,
     byte skip_air)
 {
-    byte child_values[octree_length];
+    ushort child_values[octree_length];
     byte child_counts[octree_length] = { 0 };
     byte child_count = 0;
     for (byte i = 0; i < octree_length; i++) {
-        byte value = octree_value(octree_child(kids, i, stride));
+        ushort value = octree_value(octree_child(kids, i, stride));
         byte j;
         for (j = 0; j < child_count; j++) {
             if (child_values[j] == value) {
@@ -150,7 +150,7 @@ static inline byte octree_children_mode(
         child_counts[j]++;
     }
     byte max_count = 0;
-    byte mode_value = 0;
+    ushort mode_value = 0;
     for (byte i = 0; i < child_count; i++) {
         if (skip_air && !child_values[i]) {
             continue;
@@ -228,14 +228,14 @@ static inline void reduce_to_max_octree_node(
     if (!kids) {
         return;
     }
-    byte max_value = 0;
+    ushort max_value = 0;
     for (byte i = 0; i < octree_length; i++) {
         void* child = octree_child(kids, i, stride);
         reduce_to_max_octree_node(
             child,
             stride,
             type_offset);
-        byte value = octree_value(child);
+        ushort value = octree_value(child);
         if (value > max_value) {
             max_value = value;
         }
@@ -254,7 +254,7 @@ static inline void get_octree_bounds_node(
     if (!node) {
         return;
     }
-    byte value = octree_value(node);
+    ushort value = octree_value(node);
     void* children = octree_children(node, type_offset);
     // Solid leaf fills entire region
     if (!children) {
@@ -338,7 +338,7 @@ static inline void octree_clone_at_depth(
 //  below coarse is walked, the face's half of its children (a lookup from the root for every fine cell was ~10us a
 //  chunk face). level 0 and want 0 from the root
 static inline byte octree_face_same_at_depths(const void* node, byte level, byte coarse, byte fine, byte axis,
-    byte positive, byte want, size_t stride, size_t type_offset)
+    byte positive, ushort want, size_t stride, size_t type_offset)
 {
     if (level == coarse) {
         want = octree_value(node);

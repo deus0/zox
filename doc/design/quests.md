@@ -23,3 +23,24 @@
 
 - a town's elder takes in the quest to find a town, from whoever comes, wherever they first found one ([towns.md](towns.md#elders))
 - npcs in towns, marked by `!`; the adventurers guild has hunts on a board ([guilds.md](guilds.md))
+
+## The first quests
+
+They lead a new player from a village out to a dungeon, each a little further and harder than the last (2026-12-30). They're the start of the main quest,
+which goes on from there in early access ([mvp.md](../todo/mvp.md)).
+
+1. rats round the village: kill a few, close to home
+2. from the village to a town, down the road: found, its elder welcomes you
+3. flowers for the elder, and your first pal
+4. wolves, out in the wilds near the town
+5. a dungeon, the first one, down to its boss
+
+## Out of the world
+
+Most quests come from what's going on where their giver lives, not from a list (2026-12-30).
+
+- a giver asks for what's truly wrong: rats are in the village's stores, wolves are on the road, someone's out of food. No wolves near, no wolf quest
+- what you do is done: the wolves you killed are gone and the road's safe, till others move in
+- who asks has a reason you can see, and knows only what they've seen or been told. Another who saw the same can ask for it too
+- one thing leads to another: the wolves come down to the road because something in the dungeon drove them out
+- so the first quests are picked by the world too: their order is set, which village, which town and which dungeon are the ones really near you

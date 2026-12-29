@@ -2,7 +2,8 @@ byte save_voxel_node(FILE* out, const VoxelNode* node) {
     if (!node) {
         return 1;
     }
-    if (fwrite(&node->value, sizeof(byte), 1, out) != 1) {
+    const byte value = node->value; // a byte in the file
+    if (fwrite(&value, sizeof(byte), 1, out) != 1) {
         zox_loge("[save_voxel_node:1] Failed to write node value.");
         return 1;
     }

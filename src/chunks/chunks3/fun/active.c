@@ -14,8 +14,8 @@ static inline byte active_octree_any(const ActiveOctree* actives) {
 
 static byte save_active_node(FILE* out, const ActiveOctree* node) {
     const ActiveOctree* kids = get_children_ActiveOctree(node);
-    const byte has_kids = kids != NULL;
-    if (fwrite(&node->value, 1, 1, out) != 1 || fwrite(&has_kids, 1, 1, out) != 1) {
+    const byte value = node->value, has_kids = kids != NULL;    // a byte in the file
+    if (fwrite(&value, 1, 1, out) != 1 || fwrite(&has_kids, 1, 1, out) != 1) {
         return 0;
     }
     for (byte i = 0; has_kids && i < octree_length; i++) {
@@ -35,10 +35,11 @@ byte save_active_octree(FILE* out, const ActiveOctree* actives) {
 }
 
 byte load_active_octree(FILE* in, ActiveOctree* node, byte depth) {
-    byte has_kids = 0;
-    if (fread(&node->value, 1, 1, in) != 1 || fread(&has_kids, 1, 1, in) != 1) {
+    byte value = 0, has_kids = 0;
+    if (fread(&value, 1, 1, in) != 1 || fread(&has_kids, 1, 1, in) != 1) {
         return 0;
     }
+    node->value = value;
     if (!has_kids) {
         collapse_ActiveOctree(node);
         return 1;

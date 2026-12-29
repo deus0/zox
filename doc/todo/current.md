@@ -213,8 +213,15 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
 22. [ ] [tests] a test of the whole game in a program kept open too (2026-12-29): a game is modules as the engine is, so a change is built alone and
       loaded there as well. Today bsh/tests/open.sh sends any test that isn't headless to a program of its own: only what changed is
       built, but it's linked and started again each time. To find out first is what stops a second open program, one with a window
+25. [ ] [characters] an art pass on the people (asked 2026-12-30): a woman and a man, stylised, slim tapering limbs, a big rounded head, large eyes, hair in locks, one skin over
+      the whole body. Bones first from a few proportions, then flesh grown out from them by nodes, both the same graph with other values, which genes run between later
+      - he has broader shoulders and short hair, she carries more fat at the hips, thighs and chest and has longer hair. Fat and muscle are inputs of both
+      - proportions, then head, hands and hair, then a turnover at depth 9 on a gradient backdrop, for posting and to judge the shapes by, then how they read at Block Res 4 to 6
+      - after it, on its own word: into the game in place of today's parts, and clothes on them
 24. [ ] [genetics] everyone near you grown from their own genes, a byte a property, the body first ([genetics.md](../design/genetics.md), agreed 2026-12-30):
       villagers, then families, then the wolves of 23
+      - bodies at both ends of their genes, and mixed ones, are walked and shoved bare as `locomotion` and `balance_shoved` do (asked 2026-12-30): one that can't
+        walk narrows that gene. Four legs by the same tests, with the wolf
 23. [ ] [npcs] wolves, soon (asked 2026-12-29): the first body on four legs in the game, after arms and legs by muscles are in, which it walks by
       - a four legged skeleton: hips and a chest on a level spine, a neck, a head with a muzzle and ears, a tail, paws. Its parts are drawn by graphs as a
         person's are, fur from the realm's theme. The bones walk, turn and are shoved on four legs already, bare (tst locomotion, balance_shoved)
@@ -247,8 +254,11 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       made round as the torch is now (`block_graph_round`, [blocks.md](../patterns/blocks.md))
 13. [ ] [networking] a room of two windows on one PC, tried 2026-12-30, on which build isn't known (npcs and doors weren't shared, so likely one from before that went in):
       - graphics memory went to 16 GB very fast with two programs, on Windows with vulkan by what was said, which may be why who joins has no terrain and no uis
-        (not shown yet). On Linux, amd, each stays at 1.8 to 2 GB once loaded, alone or in a room, half of it spare slabs. Looked at next: meshes staged into
-        gpu only memory (`ZOX_VK_STAGING=1`), what a card of its own does and this one doesn't
+        (not shown yet). On Linux, amd, each stays at 1.8 to 2 GB once loaded, alone or in a room, half of it spare slabs, and
+        about 2 to 2.3 with meshes staged as a card of its own has them. Found: while no image can be had to draw to (a window minimised, or being resized) a frame is
+        skipped and nothing it replaced is freed, 838 MB to 3.2 GB in 8 seconds as a world loads. Fixed: a skipped frame still sends its uploads.
+        Found next: back from minimised as it loads, every model's meshed again in one frame, each upload as big as the biggest before it, over 3 GB in a second.
+        Not shown yet to be what filled that PC. Looked at with it: a minimised window's time stops, in a room too
       - the host sees the second player in a landing pose all the time. Looked at first: whether a copy is ever told it stands on the ground
       - who joins has no uis and no terrain, only npcs and block models. Tried again on the newest code first, both windows started by hand as a user does
 ## 0.5 Quest play test 2026-12-21

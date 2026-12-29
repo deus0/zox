@@ -5,7 +5,7 @@ zox_tag(Chunk2NeighborLink);
 zoxc_int2(Chunk2Position);
 
 // The chunk owns the root and all of its descendants. Leaves store BlockIndex values.
-typedef struct { void* ptr; byte value; } TileNode;
+typedef struct { void* ptr; ushort value; } TileNode;
 zoxc_quadtree(TileNode, 0);
 
 void zox_components_chunks2(ecs* world) {

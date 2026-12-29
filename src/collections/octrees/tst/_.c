@@ -7,14 +7,14 @@
 // same layout as VoxelNode: children ptr first, value after it, then type
 typedef struct {
     void* ptr;
-    byte value;
+    ushort value;
     byte type;
 } TstNode;
 
 // same layout as LightOctree / SidesOctree: no type
 typedef struct {
     void* ptr;
-    byte value;
+    ushort value;
 } TstBasicNode;
 
 zox_octree_functions(TstNode, 0, offsetof(TstNode, type));
@@ -952,6 +952,7 @@ void zox_tst_octree_from_grid_check(ecs* world) {
 }
 
 #include "components.c"
+#include "wide_values.c"
 
 void zox_tsts_octrees(ecs* world) {
     const double timeout = 30;
@@ -969,4 +970,6 @@ void zox_tsts_octrees(ecs* world) {
     zox_tst_add("octree_leaks", zox_tst_octrees_ready, zox_tst_octree_leaks_check, timeout);
     zox_tst_add("octree_validate", zox_tst_octrees_ready, zox_tst_octree_validate_check, timeout);
     zox_tst_add("octree_components", zox_tst_octrees_ready, zox_tst_octree_components_check, timeout);
+    zox_tst_add("octree_wide_values", zox_tst_octrees_ready, zox_tst_octree_wide_values_check, timeout);
+    zox_tst_set_manual("octree_wide_values");
 }

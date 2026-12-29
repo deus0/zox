@@ -59,7 +59,7 @@ zoxc_arrayd(BlockDatas, byte);
 //  it; later a wire's power level. Nothing on: one node, 0
 typedef struct {
     void* ptr;
-    byte value;
+    ushort value;
 } ActiveOctree;
 zoxc_octree_basic(ActiveOctree, 0);
 

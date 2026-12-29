@@ -1,11 +1,12 @@
 // depth is how much deeper the file may go: a damaged file whose has_children bytes are all 1 would recurse until the
 // stack runs out, at depth 0 it is refused
 byte load_voxel_node(ecs* world, FILE* in, VoxelNode* node, byte depth) {
-    // read value of node
-    if (fread(&node->value, sizeof(byte), 1, in) != 1) {
+    byte value = 0;     // a byte in the file
+    if (fread(&value, sizeof(byte), 1, in) != 1) {
         zox_log("[load_voxel_node:1] read error.");
         return 0;
     }
+    node->value = value;
     // read has children
     byte has_children = 0;
     if (fread(&has_children, sizeof(byte), 1, in) != 1) {
