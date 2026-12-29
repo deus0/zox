@@ -1,3 +1,4 @@
+#include "../brains/com/_.c"
 zox_tag(HierarchySlot);
 zox_tag(HierarchyReveal);    // a hierarchy list keeps its selected row in view, until scrolled (editor_select)
 zox_tag(EditorElement);

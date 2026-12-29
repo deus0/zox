@@ -239,6 +239,25 @@ A neuron goes by a number, one of a cluster's as `10.3`. `4-9` and `10.0-7` are 
 
 Its code is [src/neurals/dbg](../../src/neurals/dbg/script.c).
 
+### A brain in the window
+
+The same file, seen in the [editor's window](../modules/editor.md#brains):
+
+```sh
+bash bsh/tool.sh view_brain my.brain --out out/brains    # its pictures, drawn by software with no display
+bash bsh/tool.sh view_brain my.brain --open              # a window of its own, to look into it and edit it
+```
+
+Lines only for it, each done once what's before it is:
+
+| Line | Does |
+|---|---|
+| `show pick 5` | that neuron picked, 0 none |
+| `show shot thinking` | a picture, `thinking.png` |
+| `show clip 90` | a gif of the next 90 frames, named as the file, the lines after it done meanwhile |
+
+Each frame is drawn, so long learning is quicker with the brain tool: what it prints is a file that goes on from there.
+
 ## Nodegraph
 
 Run a saved model or texture graph through its content module. The first run

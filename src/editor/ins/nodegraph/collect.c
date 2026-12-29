@@ -2,7 +2,7 @@
 entity get_nodegraph_root(ecs* world, entity e) {
     entity root = 0;
     for (int depth = 0; zox_valid(e) && depth < 1024; depth++, e = zox_get_parent(world, e)) {
-        if (zox_has(e, NodeGraph)) {
+        if (zox_has(e, NodeGraph) || zox_has(e, Brain)) {
             return e;
         }
         if (zox_has(e, Node)) {
@@ -14,10 +14,39 @@ entity get_nodegraph_root(ecs* world, entity e) {
     return root;
 }
 
+// where it starts: a graph at what it links to, or one that is only its first node there
+static entity_array_d* nodegraph_starts(ecs* world, entity root) {
+    entity_array_d* starts = create_entity_array_d(initial_dynamic_array_size);
+    if (zox_has(root, Brain)) {
+        brain_view_starts(world, root, starts);
+    } else if (zox_has(root, NodeGraph)) {
+        zox_each_link(world, root, NodeLink, start) {
+            entity_array_d_add(starts, start);
+        }
+    } else if (zox_valid(root)) {
+        entity_array_d_add(starts, root);
+    }
+    return starts;
+}
+
+// what comes after a node
+static entity_array_d* nodegraph_next(ecs* world, entity node) {
+    entity_array_d* next = create_entity_array_d(initial_dynamic_array_size);
+    if (brain_view_part(world, node)) {
+        brain_view_next(world, zox_get_parent(world, node), node, next);
+    } else {
+        zox_each_link(world, node, NodeLink, e) {
+            entity_array_d_add(next, e);
+        }
+    }
+    return next;
+}
+
 typedef struct {
     entity node;
     int column;
     int row;
+    int lift;       // pixels down from its row's place
     int width;
     int pin_width[2];
     byte properties_open;
@@ -34,6 +63,14 @@ static void nodegraph_view_add(NodegraphViewNode_array_d* nodes, entity node, in
         row += nodes->data[i].column == column;
     }
     NodegraphViewNode_array_d_add(nodes, ((NodegraphViewNode) { .node = node, .column = column, .row = row }));
+}
+
+// each of them, then those are let go
+static void nodegraph_view_add_all(NodegraphViewNode_array_d* nodes, entity_array_d* added, int column) {
+    for (size_t i = 0; i < added->size; i++) {
+        nodegraph_view_add(nodes, added->data[i], column);
+    }
+    dispose_entity_array_d(added);
 }
 
 static size_t nodegraph_view_index(const NodegraphViewNode_array_d* nodes, entity node) {
@@ -58,9 +95,11 @@ static void nodegraph_view_rank(ecs* world, NodegraphViewNode_array_d* nodes) {
         return;
     }
     for (size_t i = 0; i < nodes->size; i++) {
-        zox_each_link(world, nodes->data[i].node, NodeLink, next) {
-            incoming[nodegraph_view_index(nodes, next)]++;
+        entity_array_d* next = nodegraph_next(world, nodes->data[i].node);
+        for (size_t j = 0; j < next->size; j++) {
+            incoming[nodegraph_view_index(nodes, next->data[j])]++;
         }
+        dispose_entity_array_d(next);
     }
     size_t visited = 0;
     for (; visited < nodes->size; visited++) {
@@ -72,11 +111,13 @@ static void nodegraph_view_rank(ecs* world, NodegraphViewNode_array_d* nodes) {
             break;
         }
         incoming[i] = -1;
-        zox_each_link(world, nodes->data[i].node, NodeLink, next) {
-            const size_t j = nodegraph_view_index(nodes, next);
+        entity_array_d* next = nodegraph_next(world, nodes->data[i].node);
+        for (size_t k = 0; k < next->size; k++) {
+            const size_t j = nodegraph_view_index(nodes, next->data[k]);
             rank[j] = int_max(rank[j], rank[i] + 1);
             incoming[j]--;
         }
+        dispose_entity_array_d(next);
     }
     if (visited == nodes->size) {
         memset(incoming, 0, nodes->size * sizeof(int));
@@ -91,18 +132,10 @@ static void nodegraph_view_rank(ecs* world, NodegraphViewNode_array_d* nodes) {
 
 static NodegraphViewNode_array_d* nodegraph_view_collect(ecs* world, entity root) {
     NodegraphViewNode_array_d* nodes = create_NodegraphViewNode_array_d(initial_dynamic_array_size);
-    if (zox_has(root, NodeGraph)) {
-        zox_each_link(world, root, NodeLink, start) {
-            nodegraph_view_add(nodes, start, 0);
-        }
-    } else if (zox_valid(root)) {
-        nodegraph_view_add(nodes, root, 0);
-    }
+    nodegraph_view_add_all(nodes, nodegraph_starts(world, root), 0);
     for (size_t i = 0; i < nodes->size; i++) {
         const NodegraphViewNode node = nodes->data[i];
-        zox_each_link(world, node.node, NodeLink, next) {
-            nodegraph_view_add(nodes, next, node.column + 1);
-        }
+        nodegraph_view_add_all(nodes, nodegraph_next(world, node.node), node.column + 1);
     }
     nodegraph_view_rank(world, nodes);
     return nodes;
@@ -117,18 +150,16 @@ int get_nodegraph_view_nodes(ecs* world, entity root, NodegraphViewNode* nodes, 
 }
 
 static void nodegraph_view_collect_loose(ecs* world, entity graph, NodegraphViewNode_array_d* nodes) {
-    if (zox_has(graph, NodeGraph)) {
+    if (zox_has(graph, Brain)) {
+        entity_array_d* loose = create_entity_array_d(initial_dynamic_array_size);
+        brain_view_loose(world, graph, loose);
+        nodegraph_view_add_all(nodes, loose, 0);
+    } else if (zox_has(graph, NodeGraph)) {
         const size_t linked = nodes->size;
-        entity_array_d* loose = zox_children_collect(world, graph, zox_id(Node));
-        for (size_t i = 0; i < loose->size; i++) {
-            nodegraph_view_add(nodes, loose->data[i], 0);
-        }
-        dispose_entity_array_d(loose);
+        nodegraph_view_add_all(nodes, zox_children_collect(world, graph, zox_id(Node)), 0);
         for (size_t i = linked; i < nodes->size; i++) {
             const NodegraphViewNode node = nodes->data[i];
-            zox_each_link(world, node.node, NodeLink, next) {
-                nodegraph_view_add(nodes, next, node.column + 1);
-            }
+            nodegraph_view_add_all(nodes, nodegraph_next(world, node.node), node.column + 1);
         }
     }
 }

@@ -120,6 +120,10 @@ static const char* const* nodegraph_value_options(ecs* world, entity target, byt
 }
 
 static void nodegraph_step_label(ecs* world, entity node, char* label, uint size) {
+    if (brain_view_part(world, node)) {
+        brain_view_label(world, node, label, size);
+        return;
+    }
     if (zox_has(node, ZoxName)) {
         get_editor_entity_label(world, node, label, size);
         return;

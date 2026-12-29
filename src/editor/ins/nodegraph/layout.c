@@ -12,6 +12,8 @@ typedef struct {
 
 zoxel_dynamic_array(NodegraphViewPlace)
 
+NodegraphViewLayout brain_view_measure(ecs* world, NodegraphViewNode_array_d* nodes);
+
 static int nodegraph_label_width(const char* label, int font) {
     return calculate_zext_size((const byte*) label, strlen(label), font, (byte2) { 4, 2 }, default_line_padding).x + 12;
 }
@@ -31,6 +33,9 @@ static void nodegraph_measure_property(entity component, const char* label, cons
 static NodegraphViewLayout nodegraph_view_measure(ecs* world, NodegraphViewNode_array_d* nodes,
     const entity_array_d* variables, int preview_room, entity window)
 {
+    if (nodes->size && brain_view_part(world, nodes->data[0].node)) {
+        return brain_view_measure(world, nodes);
+    }
     NodegraphViewLayout layout = { .panel = nodegraph_view_panel, .pin = nodegraph_view_pin, .variables = nodegraph_view_panel };
     int rows = 0;
     char label[256];
@@ -120,7 +125,7 @@ static int2 nodegraph_layout_place(NodegraphViewLayout layout, NodegraphViewNode
     return (int2) {
         column * layout.stride.x - (int_min(layout.columns, nodegraph_view_wrap) - 1) * layout.stride.x / 2,
         ((layout.bands - 1) * layout.rows * layout.stride.y / 2) -
-            (band * layout.rows + node.row) * layout.stride.y
+            (band * layout.rows + node.row) * layout.stride.y - node.lift
     };
 }
 
@@ -195,4 +200,3 @@ static void nodegraph_execution_route(ecs* world, NodegraphViewLayout layout, No
     }
     points[5] = end;
 }
-

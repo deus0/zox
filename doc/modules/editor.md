@@ -62,6 +62,33 @@ where it is. It plays a copy, the sound itself isn't triggered.
 
 Code: `src/editor/viewers`, each kind a line of the list in `eve/open.c`. Tests: `texture_view`, `model_view`, `sound_view`, `viewer_open`.
 
+## Brains
+
+An inspected brain, neuron or cluster has the row **open brain**: the running [brain](neurals.md) in the node graph window, live.
+
+- A card is a neuron, its number in the brain's text on it. Orange says more than nothing, blue less, the louder the brighter. The action
+  picked has a white edge
+- A cluster is one card with how many it has and a picture of them, a pixel each, dimmed while it rests
+- A wire is what one hears of another, left to right: orange adds, blue takes away, thick is a heavy weight, bright is loud now. All a cluster
+  hears of one is one wire, its heaviest. One round under goes back. Violet steers
+
+Editing it, while it runs or paused:
+
+| Do | For |
+|---|---|
+| click a neuron | its numbers on the right, whom it hears and who hears it, the wires that aren't its own faded |
+| type into a number, Enter | another weight, bias, sense, hold, threshold, rate. What's typed at **says** is said once |
+| click an output, then an input | the second hears the first, or no more if it did |
+| right click | a neuron or a sense added; on one: act by it, move it, remove it |
+| **Pause**, **Step**, **Go** | it stands still, a frame at a time, on |
+| **reward it** | a reward by hand |
+| **line** | any line of [its text](../engine/tools.md#brain) |
+
+Each is a line of its text, done between two frames, so it's what a game or a file would do. To picture one or open one from a file:
+[its tool](../engine/tools.md#a-brain-in-the-window).
+
+Code: `src/editor/brains`. Test: `brain_window`.
+
 ## Visual tests
 
 In debug builds, press **J**, choose **Window → Tests**, or enter `/show-tests` in the terminal. The window groups the app's visual test entities into 2D UI, 3D UI, World, and Stress tabs. Use a button or enter a command such as `/test text` to run the same test. The app registers these tests before a realm loads.

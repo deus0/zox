@@ -93,5 +93,7 @@ it was, however the brain learns.
 `brain_hold(world, brain, 1)` holds a brain still: all it has gets the tag `NeuronHeld`, nothing of it runs and both sides of each signal stay as they
 were last. Let go, or for some frames with `brain_step`, it goes on as it would have. It can be edited meanwhile.
 
-[A brain in text](../engine/tools.md#brain): made, run, shown things, edited and printed by lines, or as a graph. Its tests are in
+[A brain in text](../engine/tools.md#brain): made, run, shown things, edited and printed by lines, or as a graph.
+
+[In a window](editor.md#brains): the running brain as a node graph, its signals, weights and rewards live, edited by clicks. Its tests are in
 [tests.md](../engine/tests.md).

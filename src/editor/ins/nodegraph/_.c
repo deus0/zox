@@ -43,6 +43,15 @@ static void button_event_nodegraph_execution(ecs* world, ClickEventData event);
 static void button_event_nodegraph_enum(ecs* world, ClickEventData event);
 static void button_event_nodegraph_property_toggle(ecs* world, ClickEventData event);
 static void button_event_nodegraph_properties(ecs* world, ClickEventData event);
+// what it asks of a brain opened in it (brains/)
+byte brain_view_part(ecs* world, entity e);
+void brain_view_starts(ecs* world, entity brain, entity_array_d* starts);
+void brain_view_next(ecs* world, entity brain, entity e, entity_array_d* next);
+void brain_view_loose(ecs* world, entity brain, entity_array_d* loose);
+void brain_view_label(ecs* world, entity e, char* label, uint size);
+void brain_view_opened(ecs* world, entity window, entity brain);
+void brain_view_menu(ecs* world, entity list, entity brain, entity under, int2 at, byte up);
+void brain_field_submit(ecs* world, entity window, entity field, const char* text);
 #include "collect.c"
 #include "value.c"
 #include "layout.c"

@@ -150,7 +150,8 @@ static entity spawn_nodegraph_window_mode(ecs* world, entity canvas, entity grap
     char title[96];
     char name[64];
     get_editor_entity_label(world, root, name, sizeof(name));
-    snprintf(title, sizeof(title), "Nodegraph %s", name);
+    const byte brain = zox_has(root, Brain);
+    snprintf(title, sizeof(title), "%s %s", brain ? "Brain" : "Nodegraph", brain ? "" : name);
     const entity4 e4 = spawn_editor_window(world, prefab_nodegraph_window, canvas, title, float2_half,
         capture ? int2_sub(canvas_size, int2_single(16)) :
             (int2) { canvas_size.x * 3 / 5, canvas_size.y * 3 / 5 }, nodegraph_view_font, editor_icon_nodegraph);
@@ -166,9 +167,12 @@ static entity spawn_nodegraph_window_mode(ecs* world, entity canvas, entity grap
             zox_link(world, e4.x, NodegraphPreviewLink, preview);
             zox_set_parent_non_fragment(world, preview, e4.x);
         }
-    } else {
+    } else if (!brain) {
         delay_event(world, &nodegraph_prepare_preview_delayed, e4.x, 0.1);
         zox_setv(e4.x, NodegraphPreviewPending, nodegraph_preview_queued);
+    }
+    if (brain) {
+        brain_view_opened(world, e4.x, root);
     }
     delay_event(world, &nodegraph_window_fill_delayed, e4.x, 0);
     return e4.x;

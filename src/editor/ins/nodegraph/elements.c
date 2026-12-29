@@ -34,7 +34,7 @@ static entity spawn_nodegraph_view_button(ecs* world, entity list, const char* t
     return e2.x;
 }
 
-static entity nodegraph_spawn_value_field(ecs* world, entity list, entity target, const char* value,
+static entity2 nodegraph_spawn_value_field(ecs* world, entity list, entity target, const char* value,
     int2 position, int2 size, byte font)
 {
     const byte layer = zox_getv(list, Layer) + 5;
@@ -43,7 +43,7 @@ static entity nodegraph_spawn_value_field(ecs* world, entity list, entity target
     zox_setv(field.x, Target, target);
     nodegraph_view_layer(world, list, field.x, 5);
     zox_setv(field.y, Layer, layer + 1);
-    return field.x;
+    return field;
 }
 
 static void nodegraph_view_socket(ecs* world, entity list, int2 at, color tint) {
@@ -139,9 +139,8 @@ static void nodegraph_draw_property(entity component, const char* label, const c
         zox_setv(field, ClickEvent, &button_event_nodegraph_property_toggle);
         nodegraph_view_layer(world, draw->list, field, 5);
     } else {
-        field = nodegraph_spawn_value_field(world, draw->list, draw->node, value, at, size, nodegraph_pin_font);
+        field = nodegraph_spawn_value_field(world, draw->list, draw->node, value, at, size, nodegraph_pin_font).x;
     }
     zox_set_link(world, field, NodegraphPropertyLink, component);
     draw->at.y -= nodegraph_pin_step;
 }
-

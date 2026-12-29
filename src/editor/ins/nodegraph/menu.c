@@ -145,7 +145,7 @@ static entity nodegraph_view_at(ecs* world, entity list, int2 at) {
             const entity target = socket ? socket : zox_has(child, Target) ? zox_getv(child, Target) : 0;
             const PanBase* base = zox_get(child, PanBase);
             if (!base || !zox_valid(target) ||
-                !(zox_has(target, Node) || zox_has(target, NodeVariable) || zox_has(target, NodeInput)) ||
+                !(zox_has(target, Node) || brain_view_part(world, target) || zox_has(target, NodeVariable) || zox_has(target, NodeInput)) ||
                 zox_has(child, NodegraphValueField) || zox_has(child, NodegraphMenuKind) ||
                 zox_get_link(world, child, NodegraphPropertyLink)) {
                 continue;
@@ -193,7 +193,7 @@ void nodegraph_view_menu(ecs* world, entity list, entity player, int2 at) {
     (void) player;
     const entity window = zox_get_parent_by_id(world, list, zox_id(NodegraphUI));
     const entity graph = window ? zox_getv(window, Target) : 0;
-    if (!zox_valid(graph) || !zox_has(graph, NodeGraph)) {
+    if (!zox_valid(graph) || !(zox_has(graph, NodeGraph) || zox_has(graph, Brain))) {
         return;
     }
     const entity moving = zox_get_link(world, window, NodegraphMoveLink);
@@ -208,6 +208,10 @@ void nodegraph_view_menu(ecs* world, entity list, entity player, int2 at) {
     char label[80];
     int index = 0;
     const byte up = at.y * zox_getv(list, ListZoom) + zox_getv(list, ListScrollY) < 0;    // below the view's middle
+    if (zox_has(graph, Brain)) {
+        brain_view_menu(world, list, graph, under, at, up);
+        return;
+    }
     if (under) {
         if (zox_has(under, NodeInput)) {
             if (zox_get_link(world, under, VariableLink)) {
@@ -245,4 +249,3 @@ void nodegraph_view_menu(ecs* world, entity list, entity player, int2 at) {
         spawn_nodegraph_menu_item(world, list, variable_kinds[i], at, index++, up, nodegraph_menu_byte + i, graph);
     }
 }
-

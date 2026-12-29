@@ -190,11 +190,12 @@ void inspector_spawn_event(iter* it) {
         // a nodegraph or a music, or a node or a note in one: a row first to open it (ins/nodegraph/, ins/music.c)
         const byte valid = !searching && zox_valid(target->value);
         const byte graph = valid && (zox_has(target->value, NodeGraph) || zox_has(target->value, Node));
-        if (graph || (valid && (zox_has(target->value, Music) || zox_has(target->value, Note)))) {
-            const entity open = spawn_editor_list_row(world, list, prefab_button, graph ? "open graph" : "open music",
+        const byte brain = valid && (zox_has(target->value, Brain) || brain_view_part(world, target->value));
+        if (graph || brain || (valid && (zox_has(target->value, Music) || zox_has(target->value, Note)))) {
+            const entity open = spawn_editor_list_row(world, list, prefab_button, graph ? "open graph" : brain ? "open brain" : "open music",
                 font_size->value, color_yellow, shown++, 0);
             zox_setv(open, Target, target->value);
-            zox_setv(open, ClickEvent, graph ? &button_event_open_nodegraph : &button_event_open_music);
+            zox_setv(open, ClickEvent, graph || brain ? &button_event_open_nodegraph : &button_event_open_music);
         }
         shown += valid ? spawn_viewer_rows(world, list, font_size->value, target->value, shown) : 0;
         for (int j = 0; j < count; j++) {

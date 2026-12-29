@@ -11,6 +11,8 @@ typedef struct {
     NodegraphViewLayout layout;
 } NodegraphFill;
 
+void brain_view_fill(NodegraphFill* fill, entity window);
+
 static byte nodegraph_snapshot_visible(const TextureData* pixels) {
     for (size_t i = 0; pixels && i < pixels->length; i++) {
         if (pixels->value[i].a) {
@@ -152,7 +154,7 @@ static void nodegraph_fill_start(NodegraphFill* fill) {
             const int2 end = { center.x - node.width / 2, center.y };
             const int gutter = socket.x + 20;
             const int2 points[] = { socket, { gutter, socket.y }, { gutter, end.y }, end };
-            spawn_panel_wire(world, fill->list, points, 4, nodegraph_socket_color, fill->layer);
+            spawn_panel_wire(world, fill->list, points, 4, nodegraph_socket_color, panel_wire_thickness, fill->layer, NULL);
         }
     }
 }
@@ -169,7 +171,7 @@ static void nodegraph_fill_execution(NodegraphFill* fill) {
                 nodegraph_execution_route(world, fill->layout, node, fill->nodes->data[j], points);
                 const color tint = zox_has(next, NodeTrue) ? color_green : zox_has(next, NodeFalse) ? color_red :
                     nodegraph_execution_color;
-                spawn_panel_wire(world, fill->list, points, 6, tint, fill->layer);
+                spawn_panel_wire(world, fill->list, points, 6, tint, panel_wire_thickness, fill->layer, NULL);
             }
         }
     }
@@ -235,12 +237,12 @@ static void nodegraph_fill_result(NodegraphFill* fill) {
     const int2 start = { from.x + node.width / 2, from.y };
     const int2 end = { at.x - layout.result.x / 2, at.y };
     if (node.column % nodegraph_view_wrap == int_min(layout.columns, nodegraph_view_wrap) - 1) {
-        spawn_panel_wire(world, fill->list, (int2[]) { start, end }, 2, nodegraph_execution_color, fill->layer);
+        spawn_panel_wire(world, fill->list, (int2[]) { start, end }, 2, nodegraph_execution_color, panel_wire_thickness, fill->layer, NULL);
     } else {
         const int gutter = start.x + 18;
         const int lane = from.y - (layout.rows - 1 - node.row) * layout.stride.y - layout.below - 24;
         const int2 points[] = { start, { gutter, from.y }, { gutter, lane }, { end.x - 16, lane }, { end.x - 16, end.y }, end };
-        spawn_panel_wire(world, fill->list, points, 6, nodegraph_execution_color, fill->layer);
+        spawn_panel_wire(world, fill->list, points, 6, nodegraph_execution_color, panel_wire_thickness, fill->layer, NULL);
     }
     nodegraph_view_socket(world, fill->list, end, nodegraph_execution_color);
     const int body = nodegraph_result_icon + 20;
@@ -278,7 +280,7 @@ static void nodegraph_fill_wires(NodegraphFill* fill) {
         const int first_band = first < 0 ? -1 : first / nodegraph_view_wrap, last_band = last / nodegraph_view_wrap;
         if (first_band == last_band && last == first + 1 && outgoing < incoming) {
             const int2 points[] = { from, { outgoing, from.y }, { outgoing, to.y }, to };
-            spawn_panel_wire(world, fill->list, points, 4, tint, fill->layer);
+            spawn_panel_wire(world, fill->list, points, 4, tint, panel_wire_thickness, fill->layer, NULL);
             continue;
         }
         const int source_lane = top - (int_max(0, first_band) * layout.rows + layout.rows - 1) * layout.stride.y -
@@ -288,14 +290,14 @@ static void nodegraph_fill_wires(NodegraphFill* fill) {
         if (source_lane == target_lane) {
             const int2 points[] = { from, { outgoing, from.y }, { outgoing, source_lane }, { incoming, source_lane },
                 { incoming, to.y }, to };
-            spawn_panel_wire(world, fill->list, points, 6, tint, fill->layer);
+            spawn_panel_wire(world, fill->list, points, 6, tint, panel_wire_thickness, fill->layer, NULL);
             continue;
         }
         // between bands: round their left
         const int corridor = layout.left + layout.variables.x / 2 + offset;
         const int2 points[] = { from, { outgoing, from.y }, { outgoing, source_lane }, { corridor, source_lane },
             { corridor, target_lane }, { incoming, target_lane }, { incoming, to.y }, to };
-        spawn_panel_wire(world, fill->list, points, 8, tint, fill->layer);
+        spawn_panel_wire(world, fill->list, points, 8, tint, panel_wire_thickness, fill->layer, NULL);
     }
 }
 
@@ -310,6 +312,12 @@ static void nodegraph_fill_title(NodegraphFill* fill, lint seed) {
         int_max((layout.bands - 1) * layout.rows * layout.stride.y / 2 + 120, (int) fill->variables->size * 36 + 32) };
     spawn_nodegraph_view_button(world, fill->list, label, at, (int2) { nodegraph_label_width(label, 18), 32 }, 18,
         editor_button_outline, fill->root, 4);
+}
+
+static void nodegraph_fill_end(NodegraphFill* fill) {
+    dispose_NodegraphViewPlace_array_d(fill->pins);
+    dispose_entity_array_d(fill->variables);
+    dispose_NodegraphViewNode_array_d(fill->nodes);
 }
 
 // fills the window's pan view with the graph: its nodes and their pins, links, wires and variables, its created nodes
@@ -329,6 +337,11 @@ void fill_nodegraph_view(ecs* world, entity list, entity root) {
     nodegraph_view_collect_loose(world, root, fill.nodes);
     const int preview_room = fill.steps_shown && fill.preview ? nodegraph_preview_room(world, root, fill.selected != 0) : 0;
     fill.layout = nodegraph_view_measure(world, fill.nodes, fill.variables, preview_room, window);
+    if (zox_has(root, Brain)) {
+        brain_view_fill(&fill, window);
+        nodegraph_fill_end(&fill);
+        return;
+    }
     if (window && zox_has(window, NodegraphCapture)) {
         nodegraph_fill_title(&fill, zox_getv(window, NodegraphPreviewSeed));
     }
@@ -342,7 +355,5 @@ void fill_nodegraph_view(ecs* world, entity list, entity root) {
     nodegraph_fill_variables(&fill);
     nodegraph_fill_result(&fill);
     nodegraph_fill_wires(&fill);
-    dispose_NodegraphViewPlace_array_d(fill.pins);
-    dispose_entity_array_d(fill.variables);
-    dispose_NodegraphViewNode_array_d(fill.nodes);
+    nodegraph_fill_end(&fill);
 }

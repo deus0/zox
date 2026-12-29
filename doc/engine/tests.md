@@ -258,6 +258,7 @@ broad for every run: it goes through many cases to find where something breaks. 
 | `cluster_attention` | four clusters, a brain that can attend to one | the loudest runs most, the rest hold what they said and get their turn, one that's asked for runs within some frames | `bash bsh/tst.sh cluster_attention` |
 | `brain_grows` | brains not wired to what they'd need to hear, 6 seeds, with room to grow and with none | with room most learn it, with none none do, and never more neurons than the room | `bash bsh/tst.sh brain_grows` |
 | `brain_prunes` | a brain with weak links of every kind | only those that do nothing go, a grown neuron none hears too | `bash bsh/tst.sh brain_prunes` |
+| `brain_window` | a running brain opened from the inspector, then edited in the window by clicks, fields and the menu | a card a neuron, a wire a source, live signals and thickness by weight; paused it stands still and steps; its text at the end is as if edited by hand | `bash bsh/tst.sh brain_window --module editor` |
 | `brain_held` | two brains alike, one held a while and let go for some frames | it goes on to the digit as the other, one born meanwhile is silent | `bash bsh/tst.sh brain_held` |
 | `brain_genome` | two brains of one genome | its weights are the genome's, one learns and the other and the genome stay | `bash bsh/tst.sh brain_genome` |
 | `neural_nudged` | random brains that learn, some steered | a link's trace is what nudging its weight does to its action's chance | `bash bsh/tst.sh neural_nudged` |

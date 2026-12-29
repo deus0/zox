@@ -25,7 +25,7 @@ void button_event_nodegraph_node(ecs* world, ClickEventData event) {
         return;
     }
     inspector_select_target(world, event.clicker, node);
-    if (window && zox_has(node, Node)) {
+    if (window && (zox_has(node, Node) || brain_view_part(world, node))) {
         zox_set_link(world, window, NodegraphSelectedLink, node);
         nodegraph_window_refresh(world, window);
     }
@@ -152,9 +152,12 @@ void nodegraph_value_submit_event(iter* it) {
         zox_remove(field, TextInputSubmitted);
         const entity window = zox_get_parent_by_id(world, field, zox_id(NodegraphUI));
         char* text = input_field_value(world, field);
-        nodegraph_commit_value(world, window, zox_getv(field, Target),
-            zox_get_link(world, field, NodegraphPropertyLink), text);
+        if (zox_has(field, BrainField)) {
+            brain_field_submit(world, window, field, text);
+        } else {
+            nodegraph_commit_value(world, window, zox_getv(field, Target),
+                zox_get_link(world, field, NodegraphPropertyLink), text);
+        }
         free(text);
     }
 }
-

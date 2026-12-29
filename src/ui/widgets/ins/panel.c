@@ -55,17 +55,33 @@ entity spawn_panel_socket(ecs* world, entity parent, int2 at, color tint, byte i
     return socket;
 }
 
-static void panel_wire_segment(ecs* world, entity parent, int2 from, int2 to, color tint, byte layer) {
+#define panel_wire_lines 3
+#define panel_wire_thickness 2
+typedef struct {
+    color tint;
+    float thickness;
+    byte layer;
+    entity* lines;      // each line it is made of, or NULL
+    int count;
+} PanelWire;
+
+static void panel_wire_segment(ecs* world, entity parent, int2 from, int2 to, PanelWire* wire) {
     if (!int2_equals(from, to)) {
-        const entity line = spawn_ui_line2(world, parent, from, to, float2_half, float2_half, tint, 2, 0,
-            float2_zero, int2_zero, layer);
+        const entity line = spawn_ui_line2(world, parent, from, to, float2_half, float2_half, wire->tint, wire->thickness, 0,
+            float2_zero, int2_zero, wire->layer);
         const byte base = zox_getv(parent, Layer);
-        zox_setv(line, BonusLayer, layer > base ? layer - base - 1 : 0);
+        zox_setv(line, BonusLayer, wire->layer > base ? wire->layer - base - 1 : 0);
+        if (wire->lines) {
+            wire->lines[wire->count] = line;
+        }
+        wire->count++;
     }
 }
 
 // Soften right-angle bends while preserving the anchors and route corridors.
-void spawn_panel_wire(ecs* world, entity parent, const int2* points, int count, color tint, byte layer) {
+//  - its lines are put in [lines] if it is not NULL, panel_wire_lines a point at most, and how many there are returned
+int spawn_panel_wire(ecs* world, entity parent, const int2* points, int count, color tint, float thickness, byte layer, entity* lines) {
+    PanelWire wire = { tint, thickness, layer, lines, 0 };
     int2 at = points[0];
     for (int i = 1; i < count; i++) {
         const int2 corner = points[i];
@@ -84,13 +100,14 @@ void spawn_panel_wire(ecs* world, entity parent, const int2* points, int count, 
             const int2 a = { corner.x - incoming.x * radius / first, corner.y - incoming.y * radius / first };
             const int2 b = { corner.x + outgoing.x * radius / second, corner.y + outgoing.y * radius / second };
             const int2 middle = { (a.x + b.x + 2 * corner.x) / 4, (a.y + b.y + 2 * corner.y) / 4 };
-            panel_wire_segment(world, parent, at, a, tint, layer);
-            panel_wire_segment(world, parent, a, middle, tint, layer);
-            panel_wire_segment(world, parent, middle, b, tint, layer);
+            panel_wire_segment(world, parent, at, a, &wire);
+            panel_wire_segment(world, parent, a, middle, &wire);
+            panel_wire_segment(world, parent, middle, b, &wire);
             at = b;
         } else {
-            panel_wire_segment(world, parent, at, corner, tint, layer);
+            panel_wire_segment(world, parent, at, corner, &wire);
             at = corner;
         }
     }
+    return wire.count;
 }
