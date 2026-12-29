@@ -32,6 +32,7 @@ void tile_mesh2_render_system(iter* it) {
         zox_gpu_float3(attributes.position, (float3) { position->value.x, position->value.y, 0 });
         zox_gpu_float(attributes.scale, scale->value);
         zox_gpu_float2(tile_size, (float2) { 1.0f / tiles.x, 1.0f / tiles.y });
+        zox_gpu_float(zox_gpu_get_material_property(program->value, "tile_span"), block2_span);
         zox_gpu_bind_texture(texture->value);
         zox_gpu_bind_buffer_element(mesh->value.x);
         zox_gpu_bind_buffer_array(mesh->value.y);

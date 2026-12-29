@@ -39,7 +39,9 @@ static entity spawn_block2_kind(ecs* world, entity realm, byte index, lint seed,
     return e;
 }
 
-static void set_block2_texture(ecs* world, entity block, entity texture, byte look) {
+static void set_block2_texture(ecs* world, entity block, entity texture, int2 size, byte look) {
+    zox_setv(texture, TextureSize, int2_multiply1(size, block2_span));
+    zox_setv(texture, TextureSpan, block2_span);
     zox_link(world, texture, BlockLink, block);
     zox_setv(texture, ChildIndex, look);
     zox_set_parent(world, texture, block);
@@ -48,12 +50,13 @@ static void set_block2_texture(ecs* world, entity block, entity texture, byte lo
 entity spawn_block2(ecs* world, entity realm, byte index, lint seed, const char* name, color fill, entity kind) {
     const entity e = spawn_block2_kind(world, realm, index, seed, name, fill, kind);
     if (e) {
-        set_block2_texture(world, e, spawn_texture_dirt(world, prefab_texture_noise, seed, fill), block2_look_plain);
+        set_block2_texture(world, e, spawn_texture_dirt(world, prefab_texture_noise, seed, fill), zox_getv(prefab_texture_noise, TextureSize), block2_look_plain);
     }
     return e;
 }
 
 // one with a look for its open sides (looks.c), all of them graph's; odd and odd_level: how many in a hundred are its odd ones
+//  - a graph with a spill node lies over its neighbours of other kinds, the lower BlockIndex over the higher
 entity spawn_block2_graph(ecs* world, entity realm, byte index, lint seed, const char* name, color fill, entity kind, entity graph,
     byte odd, byte odd_level)
 {
@@ -62,17 +65,24 @@ entity spawn_block2_graph(ecs* world, entity realm, byte index, lint seed, const
         return 0;
     }
     set_block2_looks(world, e, odd, odd_level);
+    const byte drawn = graph && texture_mode == zox_texture_mode_default, spills = drawn && graph_has_step(world, graph, zox_id(TextureSpillNode));
+    const int2 size = zox_getv(drawn && zox_has(graph, TextureSize) ? graph : prefab_texture_noise, TextureSize);
     for (byte look = 0; look < block2_looks; look++) {
-        if ((look == block2_look_odd && !odd) || (look == block2_look_odd_level && !odd_level)) {
+        const byte spill = block2_look_spill(look);
+        if ((look == block2_look_odd && !odd) || (look == block2_look_odd_level && !odd_level) || (spill && !spills)) {
             continue;
         }
         const entity texture = spawn_texture_dirt(world, prefab_texture_noise, seed, fill);
-        set_texture_graph(world, texture, graph);
+        zox_link(world, texture, TextureColorsLink, realm);
+        if (drawn) {
+            set_texture_graph(world, texture, graph);
+        }
         zox_setv(texture, TextureOpen, block2_look_open(look));
+        zox_setv(texture, TextureSpill, spill);
         if (look == block2_look_odd || look == block2_look_odd_level) {
             zox_add(texture, TextureOdd);
         }
-        set_block2_texture(world, e, texture, look);
+        set_block2_texture(world, e, texture, size, look);
     }
     return e;
 }

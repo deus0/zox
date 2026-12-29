@@ -17,8 +17,8 @@ static void tile_looks_setup(ecs* world) {
     memset(tiles, 1, sizeof(tiles));
     tiles[20 * chunk2_length] = 0;
     tile_looks_east = spawn_chunk2(world, parent, (int2) { 1, 0 }, tiles);
-    mesh_chunk2_parent(world, parent, tile_looks_atlas, 1);
-    tile_looks_mesh = zox_get_link(world, chunk, TileMesh2Link);
+    tile_looks_mesh = spawn_tile_mesh2(world, chunk, tile_looks_atlas, zox_new(), 1);   // never drawn, so it runs with no gpu
+    zox_add(tile_looks_mesh, Invisible);
 }
 
 // the look drawn at a place in tiles, -1 for none

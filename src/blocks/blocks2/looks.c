@@ -2,6 +2,7 @@
 //  - a tile is drawn as four quarters, each by its own corner's rules. So five pictures do every way its sides can be open:
 //    a quarter with both its sides open is from the picture open all round, one with its top open from the one open above and below..
 //  - they're one graph's, told their sides (TextureOpen), so what's drawn meets across the quarters
+#define block2_span 2        // a picture is this many tiles each way: what's on it repeats every other tile, a tile of it by its place
 enum {
     block2_look_plain,
     block2_look_all,        // both sides of its corner open
@@ -10,6 +11,8 @@ enum {
     block2_look_inside,     // only past its corner
     block2_look_odd,        // plain, now and then
     block2_look_odd_level,  // level, now and then
+    block2_look_spill_level,    // of its kind over the tile above or below, of another (its graph's spill node), cut to a ragged band
+    block2_look_spill_pillar,   // left or right
     block2_looks
 };
 
@@ -48,4 +51,10 @@ static byte block2_look_open(byte look) {
     const byte across = texture_open_left | texture_open_right, up = texture_open_bottom | texture_open_top;
     return look == block2_look_all ? across | up : look == block2_look_level || look == block2_look_odd_level ? up :
         look == block2_look_pillar ? across : look == block2_look_inside ? texture_open_corners : 0;
+}
+
+// the sides look lies over another kind from, 0 for a tile's own
+static byte block2_look_spill(byte look) {
+    return look == block2_look_spill_level ? texture_open_bottom | texture_open_top :
+        look == block2_look_spill_pillar ? texture_open_left | texture_open_right : 0;
 }

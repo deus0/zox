@@ -8,6 +8,7 @@ typedef struct {
     const PlaceBlocks* blocks;                  // NULL: every tile plain
     byte tiles[tile_mesh2_side * tile_mesh2_side];
     byte looks[chunk2_length * chunk2_length][4];   // its quarters', x bit + y bit * 2
+    byte spills[chunk2_length * chunk2_length][4];  // the kind beside that lies over it, 0 none: left, right, below, above
     float2* vertices;
     float2* uvs;
     int* indices;
@@ -38,6 +39,12 @@ static void tile_mesh2_tiles(TileMesh2Build* build, const TileNode* const around
     }
 }
 
+// whether the atlas has index lying over others (block2_look_spill_*)
+static byte tile_mesh2_spills(const TilemapUVs* atlas, byte index) {
+    const int at = block2_uv(index, block2_look_spill_level);
+    return at < atlas->length && atlas->value[at].x >= 0;
+}
+
 // chunk's place: the same tile rolls the same looks however often it's meshed
 static void tile_mesh2_looks(ecs* world, TileMesh2Build* build, int2 chunk) {
     for (int y = 0; y < chunk2_length; y++) {
@@ -45,6 +52,12 @@ static void tile_mesh2_looks(ecs* world, TileMesh2Build* build, int2 chunk) {
             byte* looks = build->looks[y * chunk2_length + x];
             const byte* own = &build->tiles[(y + 1) * tile_mesh2_side + x + 1];
             memset(looks, 0, 4);
+            const byte beside[4] = { own[-1], own[1], own[-tile_mesh2_side], own[tile_mesh2_side] };
+            for (byte i = 0; i < 4; i++) {
+                const byte over = *own && beside[i] && beside[i] != *own && tile_mesh2_spills(build->atlas, beside[i]) &&
+                    (beside[i] < *own || !tile_mesh2_spills(build->atlas, *own));
+                build->spills[y * chunk2_length + x][i] = over ? beside[i] : 0;
+            }
             if (!build->blocks->rules[*own]) {
                 continue;
             }
@@ -65,11 +78,12 @@ static byte tile_mesh2_look(const TileMesh2Build* build, int x, int y, int lengt
     if (!build->blocks) {
         return 0;
     }
+    static const byte none[4] = { 0 };
     const byte look = build->looks[y * chunk2_length + x][0];
     for (int ty = y; ty < y + length; ty++) {
         for (int tx = x; tx < x + length; tx++) {
             const byte* looks = build->looks[ty * chunk2_length + tx];
-            if (looks[0] != look || looks[1] != look || looks[2] != look || looks[3] != look) {
+            if (looks[0] != look || looks[1] != look || looks[2] != look || looks[3] != look || memcmp(build->spills[ty * chunk2_length + tx], none, 4)) {
                 return tile_mesh2_mixed;
             }
         }
@@ -115,8 +129,15 @@ static void tile_mesh2_emit(TileMesh2Build* build, const TileNode* node, int x, 
         if (half) {
             tile_mesh2_emit(build, children ? children + i : node, x + (i & 1) * half, y + (i >> 1) * half, half);
         } else {
-            tile_mesh2_quad(build, (float2) { x + (i & 1) * 0.5f, y + (i >> 1) * 0.5f }, 0.5f, node->value,
-                build->looks[y * chunk2_length + x][i]);
+            const float2 at = { x + (i & 1) * 0.5f, y + (i >> 1) * 0.5f };
+            const byte* spills = build->spills[y * chunk2_length + x];
+            tile_mesh2_quad(build, at, 0.5f, node->value, build->looks[y * chunk2_length + x][i]);
+            if (spills[i & 1]) {        // after it, at its depth: drawn over it
+                tile_mesh2_quad(build, at, 0.5f, spills[i & 1], block2_look_spill_pillar);
+            }
+            if (spills[2 + (i >> 1)]) {
+                tile_mesh2_quad(build, at, 0.5f, spills[2 + (i >> 1)], block2_look_spill_level);
+            }
         }
     }
 }

@@ -71,6 +71,28 @@ static void tile_mesh2_check(ecs* world) {
     }
     zox_log("[tst] [metric] tile mesh checkerboard with looks: %i vertices, %.3f ms per build", vertices.length,
         (get_time_ms() - looks_start) / repeats);
+    // of two kinds that spill, the lower lies over the higher beside it: its picture again on the higher's two corners there
+    float2 spill_origins[block2_looks * 256];
+    for (int i = 0; i < block2_looks * 256; i++) {
+        spill_origins[i] = (float2) { -1, -1 };
+    }
+    spill_origins[1] = float2_zero;
+    spill_origins[2] = (float2) { 0.5f, 0 };
+    for (int i = 1; i <= 2; i++) {
+        spill_origins[block2_uv(i, block2_look_spill_level)] = spill_origins[block2_uv(i, block2_look_spill_pillar)] = (float2) { 0, 0.5f };
+    }
+    const TilemapUVs spill_atlas = { .length = block2_looks * 256, .value = spill_origins };
+    memset(tiles, 2, sizeof(tiles));
+    tiles[5 + 5 * chunk2_length] = 1;
+    from_array_TileNode(&root, chunk2_depth, tiles);
+    build_tile_mesh2(world, around, &blocks, int2_zero, &spill_atlas, &vertices, &uvs, &indices);
+    int spilled = 0, on = 0;
+    for (int i = 0; i < vertices.length; i += 4) {
+        const float2 from = vertices.value[i];
+        spilled += uvs.value[i].y == 0.5f;
+        on += uvs.value[i].y == 0.5f && floorf(from.x) == 5 && floorf(from.y) == 5;
+    }
+    zox_tst_check(spilled == 8 && !on, "[%i] corners round the lower kind have it over them, [%i] on itself", spilled, on);
     collapse_TileNode(&root);
     dispose_MeshVertices2D(&vertices);
     dispose_MeshUVs(&uvs);

@@ -75,6 +75,7 @@
 - A tile has a look for what's beside it: open above, at a side, a corner out or in, or plain. One graph draws them all, told its open sides
 - Now and then a plain one is odd (pebbles, ore, a shell), by its place, so it's the same each time
 - What's asked of a neighbour: nothing solid there, solid, its own kind, another kind, a tagged one
+- Where two kinds meet, bits of one lie over the other, so the line between them is ragged
 - Only tiles so far. A 3D block is to have the same rules, asked by each of its eight corners
 
 ## Dungeon growth
