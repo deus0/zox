@@ -77,23 +77,23 @@ void zox_systems_controllers3(ecs *world) {
         [in] players.PlayerState,
         [none] players.Player
     );
-    zox_system_1(
+    zox_system(
         actions_shortcut_system,
-        zoxp_spawn,
+        zoxp_update,
         [none] players.Player
     );
-    // as the actions are filled, so a use pressed with it (eve/use.c) is the same frame's
-    zox_system_1(
+    // a frame old action at most when a use is pressed with it (eve/use.c)
+    zox_system(
         player3d_primary_system,
-        zoxp_spawn,
+        zoxp_update,
         [in] inputs.ZeviceButton,
         [none] inputs.ActionPrimary
     );
     // flying (free roam, F1): debug builds only
 // #ifdef zox_debug
-    zox_system_1(
+    zox_system(
         free_roam_toggle_system,
-        zoxp_spawn,
+        zoxp_update,
         [in] inputs.ZeviceButton,
         [none] controllers3.ActionFreeCamera
     );
@@ -125,10 +125,10 @@ void zox_systems_controllers3(ecs *world) {
         zoxp_update,
         [none] players.Player
     );
-    // as the uses are (block_activate_system's are a door's), its answer spawns a window
-    zox_system_1(
+    // after the uses are, its answer is asked by TriggerTalk (block_activate_system's are a door's)
+    zox_system(
         player_talk_system,
-        zoxp_spawn,
+        zoxp_update,
         [in] core.TriggerActionB,
         [none] !raycasts.RaycastHanded
     );

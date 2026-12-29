@@ -65,6 +65,7 @@ An immediate system's own step ends with none ([when it costs one](thread_safety
 
 - Placing is one main thread run (2026-12-27): it needs no waits between its steps, where the threaded walk had three.
 - Main thread systems are all in runs together, none between multi threaded ones (`lint_systems` clean).
+- Main thread systems that neither create nor draw (2026-12-29): 25 left of 48, each with its reason beside it and in [refactors.md](../todo/refactors.md#systems-idle-on-the-main-thread)
 - What a merge is for, asked of each (17 to 12): culling works out its frustums itself, so it's threaded beside the cameras; an
   immediate system with nothing asked of it is off (a tag's observer turns it on, the same frame); a skeleton's worker
   poses its limbs and turns its bones. The two round the contacts were there by accident and are needed, so they're barriers now.

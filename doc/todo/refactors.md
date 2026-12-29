@@ -18,16 +18,28 @@ Code to restructure, cleanup and optimizations. New features are in [next.md](ne
 
 ## Systems idle on the main thread
 
-- 36 systems of the engine run on the main thread and neither create nor draw (2026-12-29, `bash bsh/lint/style.sh --list mainthread src`), the
-  most in ui, turrets, pals, huds and controllers. Each goes to `zoxp_update` on the workers, a few at a time
-  (2026-12-29, [rules](../engine/systems.md)); some may have a reason the lint can't see, a call through a pointer or the frame's clock
-  - Moved so far (2026-12-29): load bar and chunks text, icon shine end, follow pose, zoxball pose, pal slot once, levels raise, quantity zero,
-    map position, load lids, data mouse corner, pal guard
-  - `timed_event_system`: calls a function it is given, and some create (`delay_spawn_menu_realm`), `events/sys/timed.c`
-  - `dungeon_block_system`: adds to a chunk's `VoxelNodeQueue`, which its own system walks and adds to (tst queue_threads crashed unlocked)
-  - `map_view_system`: makes a tunk's `TunkMapColors` in place (`tunk_map_colors`), the tunk should make its own
-  - `item_activate_system`, `item_swing_system`: `skeleton_swing_begin` writes the swing where `swing_mark_system` reads it, an ask the skeleton answers
-  - `game_state_system`: its timing is checked by `menu_flow` and `end_game_cleanup`, which hang here with it on the main thread as well
+- 25 systems of the engine run on the main thread and neither create nor draw (2026-12-29, `bash bsh/lint/style.sh --list mainthread src`, 11 off the
+  list since 36: ten moved, one the lint now knows creates, `zox_ins`). A reason is written beside each in its `zox_system_1`. Each goes to
+  `zoxp_update` on the workers once its reason is answered ([rules](../engine/systems.md))
+  - Moved (2026-12-29, 22): load bar and chunks text, icon shine end, follow pose, zoxball pose, pal slot once, levels raise, quantity zero,
+    map position, load lids, data mouse corner, pal guard, action shortcuts, primary use, free roam toggle, talk aim, block table, placement
+    gizmo, pan view, journal prepare, character save (it adds `PlaceMoved`, `character_save_event` tells the journal at the merge), wrist stats
+  - Wait for a call through a pointer that may create: `timed_event_system` (`delay_spawn_menu_realm`), `sphere_collide_system` (the pickup's
+    overlap makes a delay entity), `navigation_slider_system` (SlideEvent), `navigation_tabs_system` (a tab's ClickEvent), `stream_end_system`
+    (StreamEndEvent, and three globals the load bar reads: they should be components of the terrain)
+  - Wait for a shared write: `dungeon_block_system` (a chunk's `VoxelNodeQueue`, tst queue_threads crashed unlocked), `map_view_system` (a
+    tunk's `TunkMapColors`, the tunk should make its own), `item_activate_system` and `item_swing_system` (`skeleton_swing_begin` writes where
+    `swing_mark_system` reads, an ask the skeleton answers), `net_voxel_collect_system` (many chunks append to one room's outbox),
+    `net_voxel_system` (other entities' queues), `tunk_unload_system` (its terrain's `TunkLinks` from many tunks)
+  - Wait for a state read by value on its one frame (the increment runs in `zoxp_update` before a worker reader): `character_restored_equips_system`
+    (`GenerateCharacter` at `zox_dirty_end`), `game_state_system`. A work tag each answers it. `menu_flow` and `end_game_cleanup` hang here for
+    another reason, the cube game has no main menu they wait for
+  - Wait for this frame's data in the main thread runs (phase analysis, not changed here): `ui3_raycast_system`, `root_lines2_system` (placed
+    parents and matrices), `text_fit_system` (before its glyphs spawn, or a text spawns at the unfit size and again), `input_field_system` (takes
+    the keys before the shortcuts, and globals), `input_actions_system` (fills actions from the devices extracted the same phase)
+  - Truly the main thread: `xr_frame_begin_system` (waits for and begins the headset's frame), `headless_rest_system` (a sleep),
+    `save_identify_system` (immediate, an ID needs the writable world), `frame_samples_system` (the frame's end)
+  - `system_time_add_system`, `system_delta_log_system`: built only with `zox_time_systems`, no test builds it, so a move is unproved
 - A shot's flight and what it hits (`projectile_hit_system`) and a swing's mark (`melee_hit`) find and hurt in one go: finding on the workers,
   the hurt by `on_skill_hit` as the pounce and the tentacle ([parts](../modules/skills.md#its-three-parts)). `aura_dot_system` too, its debuffs
 - **Systems that spawn and also work things out** (2026-12-29, about 190 on the main thread, read one by one): the work goes to `zoxp_update` on

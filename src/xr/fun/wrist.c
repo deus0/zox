@@ -45,5 +45,5 @@ void xr_wrist_stats_system(iter* it) {
 } zoxd_system(xr_wrist_stats_system);
 
 void zox_systems_xr_wrist(ecs* world) {
-    zox_system_1(xr_wrist_stats_system, zoxp_spawn, [none] statsui.StatBars);
+    zox_system(xr_wrist_stats_system, zoxp_update, [none] statsui.StatBars);
 }

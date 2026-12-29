@@ -4,7 +4,7 @@
 //  index moved.
 //  - a block gone from the realm loads as air
 //  - a table from before IDs (a line its block's name and seed) reads as the first block of each name
-//  - main thread, it reads and writes files, once a realm a game
+//  - it reads and writes files, once a realm a game
 #define block_table_max 255
 
 // reads blocks.txt, an ID a line, line n is index n, returns how many (0 if none)

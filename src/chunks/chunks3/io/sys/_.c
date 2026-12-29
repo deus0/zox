@@ -3,10 +3,9 @@
 #include "block_table.c"
 
 void zox_systems_chunksio(ecs* world) {
-    // main thread: reads and writes the realm's block table and remaps saved chunks (files)
-    zox_system_1(
+    zox_system(
         block_table_system,
-        zoxp_spawn,
+        zoxp_update,
         [in] blocks.BlockLinks,
         [none] realms.Realm,
         [none] blocks.BlockTableDirty

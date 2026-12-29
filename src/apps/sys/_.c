@@ -3,6 +3,7 @@
 
 void zox_systems_apps(ecs* world) {
     // off till the program has no window (fun/headless.c)
+    // main thread: it sleeps what is left of the frame (a sleep, fun/headless.c)
     zox_system_1(
         headless_rest_system,
         zoxp_cleanup,

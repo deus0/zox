@@ -236,6 +236,7 @@ void xr_render_system(iter* it) {
 
 void zox_systems_xr_runtime(ecs* world) {
     // first, so the inputs (zoxp_inputs_extract) read the controllers at the frame's display time
+    // main thread: it waits for and begins the headset's frame (xrWaitFrame, xrBeginFrame through the runtime)
     zox_system_1(xr_frame_begin_system, zoxp_begin, 0);
     // zoxp_begin, before every reader: the main thread ones in zoxp_spawn (navigator_shift_system, huds before xr)
     zox_system_1(

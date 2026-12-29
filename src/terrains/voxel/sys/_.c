@@ -96,7 +96,7 @@ void zox_systems_terrain(ecs *world) {
         [out] chunks3.ChunkLinks,
         [none] voxel_terrains.Terrain,
     );
-    // left land, a little a frame (sys/stream_unload.c): main thread, it edits its terrain's links
+    // left land, a little a frame (sys/stream_unload.c): main thread, it edits its terrain's links, one array from many tunks
     zox_system_1(
         tunk_unload_system,
         zoxp_spawn,

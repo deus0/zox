@@ -39,7 +39,7 @@ void zox_systems_texts(ecs *world) {
         [none] !texts.TextWrap,
         [none] core.Update,
     );
-    // main thread: it deletes glyphs a new font size respawns
+    // main thread: it fits before glyph_spawn_system of the same phase, else a text spawns its glyphs at the unfit size and respawns them
     zox_system_1(
         text_fit_system,
         zoxp_spawn,

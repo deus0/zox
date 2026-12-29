@@ -47,6 +47,7 @@ void zox_systems_profiler(ecs* world) {
     memset(data.value, 0, data.length * sizeof(double));    // unrecorded frames are none, not malloc's garbage
     zox_set_ptr(frame_times_samples, DoubleData, data);
     dispose_DoubleData(&data);
+    // main thread: it samples the frame's own end (zox_frame_delta) in the main thread run of zoxp_time
     zox_system_1(
         frame_samples_system,
         zoxp_time,
@@ -67,6 +68,7 @@ void zox_systems_profiler(ecs* world) {
 #ifdef zox_time_systems
     add_system_log_components(world);
     fps_curve = spawn_fps_curve(world);
+    // the two below stay on the main thread: they are built only with zox_time_systems and no test builds it, so a move would be unproved
     // a system's SystemDeltaCache onto its curve
     zox_system_1(
         system_time_add_system,

@@ -2,8 +2,8 @@
 //  - once a second at most, and only 10 cm or a turn away from the place its journal last heard of (SavedPlace):
 //    a standing character's few mm of physics jitter writes nothing, its unload saves its exact place
 //  - its journal (saves) writes the change at the save phase, comparing it with what it holds
-//  - saves alone is told (save_member_changed), no set: nothing else needs to hear it
-//  - main thread (its journal's pending list), with the spawn phase's; its once a second the clock crossing one
+//  - saves alone is told (save_member_changed, by character_save_event at the merge), no set: nothing else needs to hear it
+//  - it asks with PlaceMoved on its worker, its journal's pending list is written by the observer alone; once a second, the clock crossing one
 #define character_save_distance 0.1f
 #define character_save_turn 0.02f
 
@@ -30,8 +30,7 @@ void character_save_system(iter* it) {
             continue;
         }
         place->value = (float4) { position->value.x, position->value.y, position->value.z, heading };
-        save_member_changed(world, e, zox_id(Position3D));
-        save_member_changed(world, e, zox_id(Rotation3D));
+        zox_add(e, PlaceMoved);
     }
     zox_sys_on_end();
 } zoxd_system(character_save_system);

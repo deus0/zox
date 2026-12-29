@@ -47,7 +47,7 @@ void zox_systems_streaming(ecs* world) {
     // add_system_process_counter(world, zox_id(chunk_frustum_system));
     // zox_set(zox_id(chunk_frustum_system), SystemDeltaMax, {  zox_lag_cutoff * 2 });
     // streams
-    // main thread
+    // main thread: it writes three globals the load bar and tests read and calls StreamEndEvent through a pointer
     zox_filter(stream_end_streamers, [none] streaming.Streamer);
     zox_system_ctx_1(
         stream_end_system,

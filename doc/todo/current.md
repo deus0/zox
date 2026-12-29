@@ -89,7 +89,7 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       sdl, the maths and sounds ones
       - a rule whose list is empty loses its saved counts (bsh/lint/style.txt), so a single one fails ci, a rule at a time: places and folders
         first, then the others (ecs 61 files, waits 118, mainthread 29, reach 348, globals 371 on 2026-12-29)
-9. [ ] [flecs] systems off the main thread that neither spawn nor draw: 12 moved on 2026-12-29, 36 left with their reasons
+9. [ ] [flecs] systems off the main thread that neither spawn nor draw: 22 moved on 2026-12-29, 25 left with their reasons
       ([refactors.md](refactors.md))
       - the about 140 that spawn, measured before any moves: what each costs a frame in a played game (`--profile`, by system), and how much
         of that is working things out. Worth a move only where that is real work: a system split over 4 workers pays from about 50 us, and

@@ -33,6 +33,7 @@ void zox_systems_maps(ecs* world) {
         [none] maps.Map,
         // [none] maps.Minimap
     );
+    // main thread: it makes a tunk's TunkMapColors in place (tunk_map_colors), the tunk should make its own
     zox_system_1(
         map_view_system,
         zoxp_spawn,

@@ -7,10 +7,10 @@
 #include "placement_gizmo.c"
 
 void zox_systems_actions(ecs* world) {
-    // main thread, after raycast_gizmo_system (vrays, same phase, registered first): it resizes the gizmo it placed
-    zox_system_1(
+    // a frame after raycast_gizmo_system spawned the gizmo at most: it resizes the gizmo (a set, its one writer)
+    zox_system(
         placement_gizmo_system,
-        zoxp_spawn,
+        zoxp_update,
         [in] actions.ActiveAction,
         [none] vrays.GizmoOwner
     );

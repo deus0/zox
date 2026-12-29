@@ -6,15 +6,15 @@
 void zox_systems_navigation(ecs* world) {
     zox_observer(navigation_device_mode_changed, EcsOnSet, [none] inputs.DeviceModeDirty);
     zox_on_add(window_navigation_pending_event, [none] windows.Window);
-    // main thread: slide and tab events set settings and texts
-    zox_system_1(
+    zox_system(
         navigation_pan_view_system,
-        zoxp_spawn,
+        zoxp_update,
         [in] core.Target,
         [none] inputs.DeviceNavigator,
         [none] !core.Disabled,
         [none] ui.Navigator
     );
+    // main thread: its SlideEvent is called through a pointer, it sets settings and texts
     zox_system_1(
         navigation_slider_system,
         zoxp_spawn,
@@ -24,6 +24,7 @@ void zox_systems_navigation(ecs* world) {
         [none] !core.Disabled,
         [none] ui.Navigator
     );
+    // main thread: a tab's ClickEvent is called through a pointer, it spawns windows
     zox_system_1(
         navigation_tabs_system,
         zoxp_spawn,

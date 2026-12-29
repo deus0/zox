@@ -10,5 +10,6 @@ void input_actions_system(iter* it) {
 // after every device's extract, before the readers: registered by the players (their module's between the apps' and the
 //  ui's, a phase's systems run in that order)
 void zox_systems_input_actions(ecs* world) {
+    // main thread: it fills every player's actions from the devices extracted the same phase, readers in zoxp_spawn need them this frame
     zox_system_1(input_actions_system, zoxp_inputs_extract, [none] inputs.InputActions);
 }

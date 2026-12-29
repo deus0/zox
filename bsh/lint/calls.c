@@ -43,7 +43,7 @@ static int next_function(int from, const char* name, int length) {
 
 // the main thread's own calls: an entity created, the gpu, the window, the speakers
 static int is_main_thread_call(const char* name, int length) {
-    static const char* const names[] = { "zox_instance", "zox_clone", "zox_new", "zox_bulk_spawn", "zox_make_prefab" };
+    static const char* const names[] = { "zox_instance", "zox_ins", "zox_clone", "zox_new", "zox_bulk_spawn", "zox_make_prefab" };
     static const char* const starts[] = { "spawn_", "zox_gpu_", "SDL_", "zox_sdl_", "Mix_", "vulkan_", "opengl_" };
     static const char* const apis[] = { "gl", "vk", "xr" };     // glClear, vkQueueSubmit, xrWaitFrame
     const char* after = name + length;

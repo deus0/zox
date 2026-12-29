@@ -36,6 +36,7 @@ void zox_systems_parts(ecs* world) {
         [none] players.PlayerCharacter,
         [none] !saves.Loaded     // a character its journal restored has its starting gifts
     );
+    // main thread: it reads GenerateCharacter's state by value on the one frame it is zox_dirty_end, its increment runs in zoxp_update before a worker reader would
     zox_system_1(
         character_restored_equips_system,
         zoxp_spawn,

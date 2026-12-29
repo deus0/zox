@@ -29,13 +29,6 @@ void zox_systems_saves(ecs* world) {
     );
     zox_disable(zox_id(save_identify_system));
     zox_observe_disabled(save_identify_asked, EcsOnAdd, [none] saves.SaveIdentify);     // a disabled one asks too
-    zox_system_1(
-        save_journal_prepare_system,
-        zoxp_spawn,
-        [none] saves.SaveJournal,
-        [none] saves.SaveDirty,
-        [out] !saves.Saving,
-    );
     zox_system(
         save_journal_system,
         zoxp_save,
@@ -44,6 +37,14 @@ void zox_systems_saves(ecs* world) {
         [none] saves.Saver,
         [none] saves.SaveDirty,
         [out] saves.Saving,
+    );
+    // after it in its phase, so what it asks for is written the next frame: before it, the frame waits for its tag (tst pipeline_syncs)
+    zox_system(
+        save_journal_prepare_system,
+        zoxp_save,
+        [none] saves.SaveJournal,
+        [none] saves.SaveDirty,
+        [out] !saves.Saving,
     );
     zox_observe_disabled(save_journal_detail_changed, EcsOnSet, [in] saves.SaveLod, [in] saves.SaveJournal);
     zox_observe_disabled(save_journal_detail_changed, EcsOnRemove, [in] saves.SaveLod, [in] saves.SaveJournal);
