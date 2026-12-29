@@ -280,7 +280,7 @@ void insert_node_before(ecs* world, entity node, entity before) {
 }
 
 // node kinds a graph editor can create, each module registering its own (models: "shape3")
-#define node_kinds_max 32
+#define node_kinds_max 64
 typedef entity (*node_kind_spawn)(ecs* world);
 typedef struct {
     const char* name;

@@ -48,7 +48,7 @@ static TextureRegion texture_step_region(const StackRun* run, int2 size) {
 
 // a module's own texture node (glyphs' GlyphNode): its tag and its step (add_texture_step)
 typedef void (*texture_step_draw)(const StackRun* run, entity e, TextureData* data, int2 size);
-#define texture_step_kinds_max 8
+#define texture_step_kinds_max 32
 struct { entity tag; texture_step_draw draw; } texture_step_kinds[texture_step_kinds_max];
 byte texture_step_kinds_count = 0;
 
@@ -112,6 +112,8 @@ static byte texture_step(const StackRun* run, entity e, TextureData* data, int2 
     } else if (zox_has(node, OutlineNode) && !stack_input_source(run, zox_id(PinFill)) && texture_depths(world, e, size)) {
         draw_texture_outline_depth(data->value, texture_depths(world, e, size), size,
             texture_input_color(run, zox_id(PinColor), color_black), texture_input_byte(run, zox_id(PinThickness), 1));
+    } else if (zox_has(node, OutlineNode) && !stack_input_source(run, zox_id(PinFill))) {
+        draw_texture_outline_round(data->value, size, texture_input_color(run, zox_id(PinColor), color_black));
     } else if (zox_has(node, OutlineNode)) {
         draw_texture_outline(data->value, size, texture_input_color(run, zox_id(PinFill), color_white),
             texture_input_color(run, zox_id(PinColor), color_black), texture_input_byte(run, zox_id(PinThickness), 1));
@@ -131,7 +133,9 @@ static byte texture_step(const StackRun* run, entity e, TextureData* data, int2 
     }
     for (byte i = 0; i < texture_step_kinds_count; i++) {
         if (zox_has_id(node, texture_step_kinds[i].tag)) {
-            texture_step_kinds[i].draw(run, e, data, size);
+            if (texture_input_byte(run, zox_id(PinShown), 1)) {
+                texture_step_kinds[i].draw(run, e, data, size);
+            }
             handled = 1;
         }
     }

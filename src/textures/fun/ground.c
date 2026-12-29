@@ -1,0 +1,130 @@
+// a ground's picture (a tile's), each meets itself at its sides (sys/parts.c draws them for their nodes). y up from its lower left
+#define texture_open_left 1
+#define texture_open_right 2
+#define texture_open_bottom 4
+#define texture_open_top 8
+#define texture_open_corners 16
+
+static float texture_random(uint seed, int x, int y) {
+    return (position_seed2(seed, (int2) { x, y }) & 0xFFFF) / 65535.0f;
+}
+
+static int texture_wrap(int x, int size) {
+    return ((x % size) + size) % size;
+}
+
+// stones, count across and up, gaps between them width pixels in c; each its own shade by vary, its top lit
+void draw_texture_cells(color* data, int2 size, int count, float width, color c, float vary, uint seed) {
+    count = int_max(1, int_min(count, size.x));
+    byte* cells = malloc(size.x * size.y * 2);
+    byte* gaps = cells + size.x * size.y;
+    for (int y = 0; y < size.y; y++) {
+        for (int x = 0; x < size.x; x++) {
+            const float2 p = { (x + 0.5f) * count / size.x, (y + 0.5f) * count / size.y };
+            float first = 1e9f, second = 1e9f;
+            int nearest = 0;
+            for (int cy = (int) p.y - 2; cy <= (int) p.y + 2; cy++) {
+                for (int cx = (int) p.x - 2; cx <= (int) p.x + 2; cx++) {
+                    const int2 cell = { texture_wrap(cx, count), texture_wrap(cy, count) };
+                    const float2 at = { cx + 0.15f + 0.7f * texture_random(seed, cell.x, cell.y), cy + 0.15f + 0.7f * texture_random(seed + 1, cell.x, cell.y) };
+                    const float d = float2_distance(p, at);
+                    if (d < first) {
+                        second = first;
+                        first = d;
+                        nearest = cell.y * count + cell.x;
+                    } else {
+                        second = float_min(second, d);
+                    }
+                }
+            }
+            cells[y * size.x + x] = (byte) nearest;
+            gaps[y * size.x + x] = (second - first) * size.x / count < width;
+        }
+    }
+    for (int y = 0; y < size.y; y++) {
+        for (int x = 0; x < size.x; x++) {
+            const int i = y * size.x + x;
+            const byte over = gaps[texture_wrap(y + 1, size.y) * size.x + x], under = gaps[texture_wrap(y - 1, size.y) * size.x + x];
+            const float shade = (texture_random(seed + 2, cells[i], 0) - 0.5f) * 2 * vary;
+            data[i] = gaps[i] ? c : texture_tone(data[i], shade + (over ? 0.16f : under ? -0.12f : 0));
+        }
+    }
+    free(cells);
+}
+
+// count bits of c, up to most pixels wide, their tops lit
+void draw_texture_specks(color* data, int2 size, int count, int most, color c, uint seed) {
+    for (int i = 0; i < count; i++) {
+        const int2 at = { texture_random(seed, i, 0) * size.x, texture_random(seed, i, 1) * size.y };
+        const int width = 1 + (int) (texture_random(seed, i, 2) * most), height = 1 + (int) (texture_random(seed, i, 3) * (width + 1) / 2);
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                if (width > 2 && height > 1 && y == height - 1 && (x == 0 || x == width - 1)) {
+                    continue;   // its upper corners off
+                }
+                data[texture_wrap(at.y + y, size.y) * size.x + texture_wrap(at.x + x, size.x)] = texture_tone(c, height > 1 && y == height - 1 ? 0.15f : 0);
+            }
+        }
+    }
+}
+
+// soft bands across, count of them up it, amount lighter and darker
+void draw_texture_ripples(color* data, int2 size, int count, float amount, uint seed) {
+    const float tau = 2 * (float) M_PI, a = texture_random(seed, 0, 0), b = texture_random(seed, 1, 0);
+    for (int y = 0; y < size.y; y++) {
+        for (int x = 0; x < size.x; x++) {
+            const float u = (x + 0.5f) / size.x, v = (y + 0.5f) / size.y;
+            const float wave = sinf(tau * (v * count + a + 0.18f * sinf(tau * (u + b)) + 0.1f * sinf(tau * (2 * u + a))));
+            data[y * size.x + x] = texture_tone(data[y * size.x + x], amount * (wave > 0.6f ? 1 : wave < -0.5f ? -0.8f : 0));
+        }
+    }
+}
+
+// how deep a side's band is at i along it, ragged by up to that much more: the same at both its ends
+static float texture_band(int i, int length, float depth, float ragged, uint seed) {
+    const float rough = texture_random(seed, i, 0), slow = 0.5f + 0.5f * sinf(2 * (float) M_PI * (i * 2.0f / length + texture_random(seed, -1, 0)));
+    return depth + ragged * (0.65f * rough + 0.35f * slow);
+}
+
+// c along the sides that are open (texture_open_*) of those asked for, depth pixels deep, its lower rim shaded
+//  - an inside corner's (its two sides closed, the tile past the corner open) where the bands of the tiles beside it meet
+//  - c of no alpha cuts it away
+void draw_texture_edge(color* data, int2 size, byte open, byte sides, float depth, float ragged, color c, float shade, uint seed) {
+    for (int y = 0; y < size.y; y++) {
+        for (int x = 0; x < size.x; x++) {
+            const float to[4] = { x, size.x - 1 - x, y, size.y - 1 - y };
+            float in[4];     // how far within each side's band, under 0 past it
+            for (byte i = 0; i < 4; i++) {
+                in[i] = texture_band(i < 2 ? y : x, i < 2 ? size.y : size.x, depth, ragged, seed + i) - to[i];
+            }
+            float most = 0;
+            for (byte i = 0; i < 4; i++) {
+                most = open & sides & (1 << i) ? float_max(most, in[i]) : most;
+            }
+            if (open & texture_open_corners) {
+                for (byte i = 0; i < 4; i++) {
+                    const byte across = i & 1, up = 2 + (i >> 1);
+                    most = (sides & (1 << across)) && (sides & (1 << up)) ? float_max(most, float_min(in[across], in[up])) : most;
+                }
+            }
+            if (most > 0) {
+                const float light = texture_random(seed + 9, x, y / 3);
+                data[y * size.x + x] = c.a ? texture_tone(c, most <= 1 ? -shade : (light - 0.5f) * shade) : c;
+            }
+        }
+    }
+}
+
+// where two open sides meet its corner is cut round, by round pixels
+void draw_texture_corners(color* data, int2 size, byte open, float round) {
+    for (int y = 0; y < size.y; y++) {
+        for (int x = 0; x < size.x; x++) {
+            const byte right = x >= size.x / 2, top = y >= size.y / 2;
+            const byte sides = (right ? texture_open_right : texture_open_left) | (top ? texture_open_top : texture_open_bottom);
+            const float2 in = { round - (right ? size.x - 1 - x : x) - 0.5f, round - (top ? size.y - 1 - y : y) - 0.5f };
+            if ((open & sides) == sides && in.x > 0 && in.y > 0 && in.x * in.x + in.y * in.y > round * round) {
+                data[y * size.x + x] = color_clear;
+            }
+        }
+    }
+}

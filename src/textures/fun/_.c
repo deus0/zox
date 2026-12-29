@@ -5,3 +5,5 @@
 #include "swap.c"
 #include "gpu.c"
 #include "generate.c"
+#include "parts.c"
+#include "ground.c"

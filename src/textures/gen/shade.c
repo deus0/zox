@@ -108,3 +108,23 @@ void draw_texture_glow(color* data, int2 size, color glow, float radius) {
         }
     }
 }
+
+// outline round what's drawn on data, a pixel wide, off its corners
+void draw_texture_outline_round(color* data, int2 size, color outline) {
+    const int count = size.x * size.y;
+    byte* drawn = malloc(count);
+    for (int i = 0; i < count; i++) {
+        drawn[i] = data[i].a != 0;
+    }
+    for (int y = 0; y < size.y; y++) {
+        for (int x = 0; x < size.x; x++) {
+            const int i = y * size.x + x;
+            const byte beside = (x && drawn[i - 1]) || (x < size.x - 1 && drawn[i + 1]) || (y && drawn[i - size.x]) ||
+                (y < size.y - 1 && drawn[i + size.x]);
+            if (!drawn[i] && beside) {
+                data[i] = outline;
+            }
+        }
+    }
+    free(drawn);
+}

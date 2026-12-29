@@ -17,6 +17,7 @@ byte texture_upload_rate = 0; // 8;
 #include "ins/_.c"
 #include "io/_.c"
 #include "sys/_.c"
+#include "ins/parts.c"
 #include "tool/_.c"
 #ifdef zox_tests
 #include "tst/_.c"
@@ -38,6 +39,7 @@ void import_textures(ecs* world) {
 #endif
     spawn_prefabs_textures_core(world);
     spawn_texture_graphs(world);
+    add_texture_part_kinds(world);
     import_texture_tool(world);
     zox_add_module(textures_io);
 }

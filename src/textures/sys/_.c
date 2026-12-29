@@ -1,6 +1,7 @@
 #include "animate_noise_system.c"
 #include "upload.c"
 #include "draw.c"
+#include "parts.c"
 #include "tilemap.c"
 #include "texture_animate.c"
 #include "crack.c"

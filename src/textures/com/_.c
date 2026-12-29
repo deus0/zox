@@ -16,6 +16,8 @@ zox_tag(GenerateTilemapUVs);
 zox_tag(GenerateVoxTexture); // a vox texture baked from its model's side (chunks3)
 zoxc_byte(OutlineThickness);
 zoxc_byte(FrameCorner);
+zoxc_byte(TextureOpen);          // a tile's sides with nothing past them (texture_open_*), its graph's "open"
+zox_tag(TextureOdd);             // the odd one of a tile's, its graph's "odd"
 zoxc_double(AnimateTexture);    // a time an animated texture last changed (cracks' last frame step)
 // zoxc_uint(TilemapIndex);
 zoxc_int2(TilemapSize);
@@ -28,12 +30,22 @@ zox_tag(FillShape2Node);     // its "color" over its region: its "shape" (shapes
 zox_tag(GradientNode);        // its region shaded lighter at its top and darker at its bottom by its "gradient"
 zox_tag(BevelNode);          // its region's first ring raised: "light", "dark"
 zox_tag(NoiseNode);          // its region brightened by up to its "amount", by its "seed"
-zox_tag(OutlineNode);        // its "fill" coloured shape's edge, "thickness" wide, its "color"; no "fill": round a model's picture
+zox_tag(OutlineNode);        // its "fill" coloured shape's edge, "thickness" wide, its "color"; no "fill": round what's drawn
 zox_tag(VaryNode);           // each pixel's channels varied up to its "amount" either side, by its "seed"
 zox_tag(GlowNode);           // its "color" soft round the middle, its "radius" of the texture, its alpha its strength
 zox_tag(ShadeNode);          // a model's picture lit by its depth (TextureDepth): "light", "dark", "rim" (gen/shade.c)
 zox_tag(BorderNode);         // its region's border, "width" wide, its "color" over it by its alpha
 zox_tag(WaterNode);          // ripple frames over its "color", by its "seed", animated (gen/water.c)
+// a ground's (fun/ground.c, sys/parts.c): their sides that are open "open" (texture_open_*, the texture's TextureOpen)
+zox_tag(CellsNode);          // stones, "count" across, gaps "width" wide in its "color", each its own shade by "amount"
+zox_tag(SpecksNode);         // "count" bits of its "color", up to "width" wide
+zox_tag(RipplesNode);        // "count" soft bands lighter and darker by "amount"
+zox_tag(EdgeNode);           // its "color" along its open "sides", "width" deep and "ragged" more
+zox_tag(CornersNode);        // its corners between two open sides cut "round"
+// a picture's parts (fun/parts.c, sys/parts.c)
+zox_tag(TextureBoxNode);     // its "color" in a box at "position" of "size", its corners "round", "amount" shaded under and lit over
+zox_tag(TextureLimbNode);    // one hung from "position", "size" its width and length, forward by "turn", back by "bend" at its middle,
+                             //  the last "tip" of it "tip color" (a hand), "toe" ahead (a shoe)
 zox_tag(TextureOutputNode);  // a texture graph's last node: its "texture" input drawn, uploaded
 // pin roles of texture nodes (nodes' common ones: PinColor, PinShape, PinSeed)
 zox_tag(PinTexture);
@@ -48,6 +60,16 @@ zox_tag(PinFill);
 zox_tag(PinThickness);
 zox_tag(PinRim);
 zox_tag(PinRadius);
+zox_tag(PinShown);           // 0: a part or a ground node is left out
+zox_tag(PinTipColor);
+zox_tag(PinToe);
+zox_tag(PinTip);
+zox_tag(PinBend);
+zox_tag(PinTurn);
+zox_tag(PinRound);
+zox_tag(PinRagged);
+zox_tag(PinSides);
+zox_tag(PinOpen);
 zox_tag(TilemapTextureLinks); // links a tilemap to all its block textures, in order
 zoxc_arrayd(TextureData, color)
 zoxc_arrayd(TilemapUVs, float2)
@@ -93,6 +115,8 @@ void zox_components_textures(ecs* world) {
     // zoxd_uint(TilemapIndex);
     zoxd_byte(OutlineThickness);
     zoxd_byte(FrameCorner);
+    zoxd_byte(TextureOpen);
+    zoxd_tag(TextureOdd);
     zoxd_double(AnimateTexture);
     zoxd_int2(TilemapSize);
     zoxd_nf_link(TextureLink);
@@ -109,6 +133,13 @@ void zox_components_textures(ecs* world) {
     zoxd_tag(GlowNode);
     zoxd_tag(ShadeNode);
     zoxd_tag(WaterNode);
+    zoxd_tag(CellsNode);
+    zoxd_tag(SpecksNode);
+    zoxd_tag(RipplesNode);
+    zoxd_tag(EdgeNode);
+    zoxd_tag(CornersNode);
+    zoxd_tag(TextureBoxNode);
+    zoxd_tag(TextureLimbNode);
     zoxd_tag(TextureOutputNode);
     zoxd_tag(PinTexture);
     zoxd_tag(PinCorner);
@@ -122,6 +153,16 @@ void zox_components_textures(ecs* world) {
     zoxd_tag(PinThickness);
     zoxd_tag(PinRim);
     zoxd_tag(PinRadius);
+    zoxd_tag(PinShown);
+    zoxd_tag(PinTipColor);
+    zoxd_tag(PinToe);
+    zoxd_tag(PinTip);
+    zoxd_tag(PinBend);
+    zoxd_tag(PinTurn);
+    zoxd_tag(PinRound);
+    zoxd_tag(PinRagged);
+    zoxd_tag(PinSides);
+    zoxd_tag(PinOpen);
     zoxd_nf_links(TilemapTextureLinks);
     zoxd_arrayd(TextureData);
     zoxd_arrayd(TilemapUVs);

@@ -9,7 +9,7 @@
 // a texture's own values of its graph's variables by their names (set once a run, read by place): its colours (a
 //  mask's its channels, TextureMask), its frame's sizes, its seed, its model, the side it's of and its glow; returns
 //  how many
-#define texture_stack_values_max 13
+#define texture_stack_values_max 15
 int texture_stack_values(ecs* world, entity texture, StackValue* values) {
     const byte mask = zox_has(texture, TextureMask);
     const color outline = mask ? (color) { 0, texture_mask_base, 0, 255 } :
@@ -33,7 +33,9 @@ int texture_stack_values(ecs* world, entity texture, StackValue* values) {
         { "seed", { .i = zox_has(texture, Seed) ? (int) zox_getv(texture, Seed) : 0 } },
         { "model", { .e = zox_get_link(world, texture, ModelLink) } },
         { "side", { .b = zox_has(texture, VoxBakeSide) ? zox_getv(texture, VoxBakeSide) : 0 } },
-        { "glow", { .c = zox_has(texture, GlowColor) ? zox_getv(texture, GlowColor) : color_clear } } };
+        { "glow", { .c = zox_has(texture, GlowColor) ? zox_getv(texture, GlowColor) : color_clear } },
+        { "open", { .b = zox_has(texture, TextureOpen) ? zox_getv(texture, TextureOpen) : 0 } },
+        { "odd", { .b = zox_has(texture, TextureOdd) } } };
     memcpy(values, own, sizeof(own));
     return texture_stack_values_max;
 }
@@ -59,7 +61,7 @@ entity texture_graph_byte(ecs* world, entity graph, const char* name, byte value
     return e;
 }
 
-static entity texture_graph_int(ecs* world, entity graph, const char* name, int value) {
+entity texture_graph_int(ecs* world, entity graph, const char* name, int value) {
     const entity e = spawn_node_variable(world, graph, name);
     zox_setv(e, IntValue, value);
     return e;
