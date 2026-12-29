@@ -39,23 +39,26 @@ static inline float oklch_temperature(const float3 lch) {
 }
 
 // the harmonies' hues from the base (two choices: the theme picks one), the lightnesses' and chromas' ranges
-const float color_harmony_hues[6][2] = { { 0, 0 }, { 30, -30 }, { 180, 180 }, { 150, 210 }, { 120, 240 }, { 0, 0 } };
-const float2 color_lightness_ranges[3] = { { 0.24f, 0.34f }, { 0.46f, 0.6f }, { 0.72f, 0.86f } };
-const float2 color_chroma_ranges[2] = { { 0.03f, 0.07f }, { 0.12f, 0.19f } };
+#define color_harmonies 6
+#define color_lightnesses 3
+#define color_chromas 2
+const float color_harmony_hues[color_harmonies][2] = { { 0, 0 }, { 30, -30 }, { 180, 180 }, { 150, 210 }, { 120, 240 }, { 0, 0 } };
+const float2 color_lightness_ranges[color_lightnesses] = { { 0.24f, 0.34f }, { 0.46f, 0.6f }, { 0.72f, 0.86f } };
+const float2 color_chroma_ranges[color_chromas] = { { 0.03f, 0.07f }, { 0.12f, 0.19f } };
 
 static inline entity color_harmony_tag(ecs* world, byte i) {
-    const entity tags[6] = { zox_id(ColorBase), zox_id(ColorAnalogous), zox_id(ColorComplement), zox_id(ColorSplit),
+    const entity tags[color_harmonies] = { zox_id(ColorBase), zox_id(ColorAnalogous), zox_id(ColorComplement), zox_id(ColorSplit),
         zox_id(ColorTriadic), zox_id(ColorNeutral) };
     return tags[i];
 }
 
 static inline entity color_lightness_tag(ecs* world, byte i) {
-    const entity tags[3] = { zox_id(ColorDark), zox_id(ColorMid), zox_id(ColorLight) };
+    const entity tags[color_lightnesses] = { zox_id(ColorDark), zox_id(ColorMid), zox_id(ColorLight) };
     return tags[i];
 }
 
 static inline entity color_chroma_tag(ecs* world, byte i) {
-    const entity tags[2] = { zox_id(ColorMuted), zox_id(ColorVivid) };
+    const entity tags[color_chromas] = { zox_id(ColorMuted), zox_id(ColorVivid) };
     return tags[i];
 }
 
@@ -158,9 +161,9 @@ static inline float hues_apart(float a, float b) {
 // each colour linked to those it goes with (ColorMatchLinks): vivid ones across the wheel from it, darker or lighter
 //  than it; a neutral, with no hue to speak of, goes with any
 //  - lchs: theirs, as made: a system's not in them yet (deferred)
-static void link_theme_matches(ecs* world, entity made[6][3][2], float3 lchs[6][3][2]) {
-    for (byte h = 0; h < 6; h++) for (byte l = 0; l < 3; l++) for (byte c = 0; c < 2; c++) {
-        for (byte h2 = 0; h2 < 5; h2++) for (byte l2 = 0; l2 < 3; l2++) {
+static void link_theme_matches(ecs* world, entity made[color_harmonies][color_lightnesses][color_chromas], float3 lchs[color_harmonies][color_lightnesses][color_chromas]) {
+    for (byte h = 0; h < color_harmonies; h++) for (byte l = 0; l < color_lightnesses; l++) for (byte c = 0; c < color_chromas; c++) {
+        for (byte h2 = 0; h2 < 5; h2++) for (byte l2 = 0; l2 < color_lightnesses; l2++) {
             if (l2 != l && (h == 5 || hues_apart(lchs[h][l][c].z, lchs[h2][l2][1].z) >= 75)) {
                 zox_link(world, made[h][l][c], ColorMatchLinks, made[h2][l2][1]);
             }
@@ -183,11 +186,11 @@ entity spawn_color_theme(ecs* world, entity owner, lint seed) {
     // a theme's mood: how colourful (some realms muted, some saturated) and how bright overall
     const float chroma_scale = 0.55f + color_random(&random) * 1.05f;
     const float lightness_shift = (color_random(&random) - 0.5f) * 0.12f;
-    entity made[6][3][2];
-    float3 lchs[6][3][2];
-    for (byte h = 0; h < 6; h++) {
+    entity made[color_harmonies][color_lightnesses][color_chromas];
+    float3 lchs[color_harmonies][color_lightnesses][color_chromas];
+    for (byte h = 0; h < color_harmonies; h++) {
         const byte side = color_random(&random) < 0.5f;   // a harmony's side of the wheel, its whole ramp's
-        for (byte l = 0; l < 3; l++) {
+        for (byte l = 0; l < color_lightnesses; l++) {
         float vivid_chroma = 1;
         for (sbyte c = 1; c >= 0; c--) {   // vivid first: muted at most half its chroma (on screen, after the gamut)
         float3 lch = make_theme_lch(&random, base_hue, chroma_scale, lightness_shift, side, h, l, c);
@@ -202,7 +205,7 @@ entity spawn_color_theme(ecs* world, entity owner, lint seed) {
         }
         }
     }
-    for (byte h = 0; h < 6; h++) for (byte l = 0; l < 3; l++) for (byte c = 0; c < 2; c++) {
+    for (byte h = 0; h < color_harmonies; h++) for (byte l = 0; l < color_lightnesses; l++) for (byte c = 0; c < color_chromas; c++) {
         const entity e2 = made[h][l][c];
         if (l > 0) {
             zox_link(world, e2, ColorDarkerLink, made[h][l - 1][c]);
@@ -334,17 +337,17 @@ color find_coolest_color(ecs* world, entity owner, entity lightness, entity chro
 // the owner's theme colour with the same colour tags as tagged (a harmony, a lightness, a chroma: a ui style's pick)
 color find_color_like(ecs* world, entity owner, entity tagged, color fallback) {
     entity harmony = 0, lightness = 0, chroma = 0;
-    for (byte i = 0; i < 6; i++) {
+    for (byte i = 0; i < color_harmonies; i++) {
         if (zox_has_id(tagged, color_harmony_tag(world, i))) {
             harmony = color_harmony_tag(world, i);
         }
     }
-    for (byte i = 0; i < 3; i++) {
+    for (byte i = 0; i < color_lightnesses; i++) {
         if (zox_has_id(tagged, color_lightness_tag(world, i))) {
             lightness = color_lightness_tag(world, i);
         }
     }
-    for (byte i = 0; i < 2; i++) {
+    for (byte i = 0; i < color_chromas; i++) {
         if (zox_has_id(tagged, color_chroma_tag(world, i))) {
             chroma = color_chroma_tag(world, i);
         }

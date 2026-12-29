@@ -46,11 +46,15 @@ surface voxel=dark of=wood
 
 A graph holds 64 lines after the first. The whole format, and what a wrong line says: [io/nodes.md](../io/nodes.md#short-form).
 
-Check it, two realms side by side in `tst/realm_blocks/realms.png`:
+Check it, no build needed:
 
 ```sh
-bash bsh/tool.sh view_realm_blocks "stool,crate" --realms 2
+bash bsh/tool.sh view_block my_jar.graph        # out/view_block/my_jar.png, and its faults in words
+bash bsh/tool.sh view_block_graph my_jar.graph  # each line's node, with the block as it leaves it
 ```
+
+A block is done when it says `no faults` and the picture is what you meant ([what's looked for](../engine/tools.md#view_block-and-view_item-one-block-or-item-and-its-faults)).
+To start from a block made in code, `view_block "lantern post" --write my_post.graph` writes it as a file.
 
 ## In code
 

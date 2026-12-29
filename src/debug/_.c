@@ -37,6 +37,7 @@ static void process_launch_debug(iter* it) {
             entity_export_launch(world, argv[2]);
         }
         realm_blocks_view_argument(world, argv[1], argv[2]);
+        model_sheet_argument(world, argv[1], argv[2]);
     }
 }
 
@@ -57,6 +58,7 @@ void import_debug(ecs* world) {
         [in] raycasts.RaycastNormal
     );
     spawn_realm_blocks_view(world);
+    spawn_model_sheets(world);
     register_entity_export(world);
     zoxd_systems_light3_debug(world);
     zox_systems_tunks_debug(world);

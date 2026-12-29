@@ -23,7 +23,7 @@ void set_model_graph_picks(ecs* world, entity realm, entity graph, entity model)
         const entity pick = zox_get_link(world, variables[i], ValueLink);
         if (pick && zox_has(pick, ColorPick)) {
             model_run_set(world, model, graph, zox_get(variables[i], ZoxName)->value, zox_id(ColorValue),
-                (StackData) { .c = find_pick_color(world, realm, pick, color_white) });
+                (StackData) { .c = find_color_like(world, realm, pick, color_white) });
         }
     }
 }
@@ -43,7 +43,7 @@ entity spawn_realm_graph_block(ecs* world, entity realm, lint realm_seed, entity
     const char* name = zox_get(graph, ZoxName)->value;
     const lint seed = seed_of(realm_seed, name, 0);
     const entity pick = zox_get_link(world, graph, ValueLink), kind = zox_get_link(world, graph, BlockKindLink);
-    const color fill = pick ? vary_color(find_pick_color(world, realm, pick, color_white), seed, 0.5f) : color_white;
+    const color fill = pick ? vary_color(find_color_like(world, realm, pick, color_white), seed, 0.5f) : color_white;
     const entity model = spawn_model_lods_generated(world, realm, name, graph, fill, block_model_depth(), seed);
     set_model_graph_picks(world, realm, graph, model);
     const entity e = spawn_realm_block_graph(world, realm, seed, name, fill, model);

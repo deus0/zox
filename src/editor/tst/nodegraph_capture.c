@@ -193,7 +193,9 @@ static byte nodegraph_capture_ready(ecs* world) {
         const int icon_count = list ? zox_get_children_by_id(world, list, icons, node_stack_max, zox_id(NodegraphStepIcon)) : 0;
         const int pending = list ? capture_pending_labels(world, list) : 0;
         const int generating = zox_count_types(Generating);
-        zox_tst_progress(4.0 + (icon_count + 1.0) / (node_stack_max + 2) / (1.0 + pending + generating));
+        // its panels are drawn before its labels, a few a frame: a big graph is 20 s of them on a busy computer
+        const int drawing = zox_count_types(Generate);
+        zox_tst_progress(4.0 + (icon_count + 1.0) / (node_stack_max + 2) / (1.0 + pending + generating + drawing));
         if (!list || icon_count != visible_icons || generating || pending) {
             settled = 0;
             return 0;

@@ -19,6 +19,7 @@ typedef struct {
     char texts[realm_blocks_row][24];
 } realm_blocks_view;
 
+#include "model_sheet.c"
 zox_tag(ViewGrid);              // on the debug module: its picture tools draw a grid round what they picture (--grid)
 zox_tag(ViewRealmBlocks);       // drawing its pictures (--blocks), until the last
 zoxc(RealmBlocksView, realm_blocks_view);
@@ -27,4 +28,6 @@ void zox_components_debug(ecs* world) {
     zoxd_tag(ViewGrid);
     zoxd_tag(ViewRealmBlocks);
     zoxd(RealmBlocksView);
+    zoxd_tag(DrawModelSheet);
+    zoxd(ModelSheet);
 }

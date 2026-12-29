@@ -35,6 +35,8 @@ subject at a time, and those to play are in games. One is named by its last fold
 | **nodes** | |
 | [texture](nodes/texture/_.c) | a texture drawn by a node graph built in code, shown on a turning cube |
 | [model](nodes/model/_.c) | a voxel model made by a node graph of a size, colours and filled shapes, shown turning |
+| [crates](nodes/crates/_.c) | a block's graph made in code, its planks in a loop, and three crates of it, each its own seed's |
+| [stool](nodes/stool/_.c) | a block's graph written by hand in a file beside it, a line a node, shown turning |
 | [pins](nodes/pins/_.c) | a node's pin wired to a variable, the texture's own value of it changed each second and the graph run again |
 | [file](nodes/file/_.c) | a graph saved to a file, deleted and loaded back, drawing the same texture |
 | [sound](nodes/sound/_.c) | a ping made by a sound graph, played on an input action of its own, a key bound to it |
@@ -78,8 +80,10 @@ What they look like:
 | [push](physics/push/_.c) | [texture](nodes/texture/_.c) | [model](nodes/model/_.c) |
 | [<img src="../img/samples/pins.gif" width="270" alt="pins">](nodes/pins/_.c) | [<img src="../img/samples/file.gif" width="270" alt="file">](nodes/file/_.c) | [<img src="../img/samples/lift.gif" width="270" alt="lift">](levels/lift/_.c) |
 | [pins](nodes/pins/_.c) | [file](nodes/file/_.c) | [lift](levels/lift/_.c) |
-| [<img src="../img/samples/door.gif" width="270" alt="door">](levels/door/_.c) | [<img src="../img/samples/stones.gif" width="270" alt="stones">](levels/stones/_.c) | |
-| [door](levels/door/_.c) | [stones](levels/stones/_.c) | |
+| [<img src="../img/samples/door.gif" width="270" alt="door">](levels/door/_.c) | [<img src="../img/samples/stones.gif" width="270" alt="stones">](levels/stones/_.c) | [<img src="../img/samples/crates.gif" width="270" alt="crates">](nodes/crates/_.c) |
+| [door](levels/door/_.c) | [stones](levels/stones/_.c) | [crates](nodes/crates/_.c) |
+| [<img src="../img/samples/stool.gif" width="270" alt="stool">](nodes/stool/_.c) | | |
+| [stool](nodes/stool/_.c) | | |
 
 ## Run one
 

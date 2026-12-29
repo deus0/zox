@@ -104,18 +104,10 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
 11. [ ] [towns] the houses there are now, gone over for polish once the shop is in: each type shot by view_structure in and out, by day and
       night, what looks plain or wrong listed with its picture, then done a type at a time, what the shop does well (awning, wide
       windows, lamps, a sign) reused where it fits
-12. [ ] [blocks] new blocks made as node graph files, many small ones for the local model (the loading and the tool in work):
-      - today a block's graph is a c function each (zoxel's src/blocks/ins, 57 of them) and only the nodegraph tool runs a graph from a
-        file. First: a game loads a block's graph from a file (its shape, its colours as theme picks, its surfaces), written as text
-        short enough to write by hand, a line a node. Graphs made in code stay as they are, for variants and what a rule makes, with samples of them in
-        the engine. Only blocks that are one of a kind and better tuned by hand move to files, written out by the tool
-      - its tool, `view_block <file or name>`: in seconds, no realm made, the block from its corners with its textures at the game's
-        size, alone, three in a row and on a floor, over a few seeds. And its faults in words: outside its cube, a colour or a node
-        never used, holes in what should be closed, floating bits, over its share of voxels or faces, the same twice
-      - and `view_block_graph <file or name>`: its graph as the editor draws it, every node, pin, value and link, for blocks made in code too
-      - items the same: their graphs gone through, `view_item` and `view_item_graph` by the same code, a file form that isn't for blocks alone
-      - then a block a task, its picture in the review. Wanted for the houses: counter, shelf, display stand and register, awning,
-        forge, bellows, grindstone, water trough, fence and gate, scarecrow, chair, stool, wardrobe, rug, curtains, banner, fireplace, stove,
+12. [ ] [blocks] new blocks made as node graph files, many small ones for the local model, a block a task: written as in
+      [patterns/blocks.md](../patterns/blocks.md), its sheet and `view_block`'s `no faults` in the review
+      - Wanted for the houses: counter, shelf, display stand and register, awning,
+        forge, bellows, grindstone, water trough, fence and gate, scarecrow, chair, wardrobe, rug, curtains, banner, fireplace, stove,
         candles, chandelier, clock, painting, herbs hung to dry
 13. [ ] [bones] arms and legs moved by their muscles, as [animations.md](../design/animations.md) has it (in work, 2026-12-29): ik asks for a turn and
       never writes a bone's, a push, a wall or a heavy thing shows in the limb. An arm first, then legs with their feet planted, then
@@ -164,7 +156,9 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
 2. [ ] [stats] a health bar and its text are sometimes placed extremely wide. To look at first: a bar's level is the value over its max
       with nothing to stop it past 1 or a max of 0 (stats/ui/sys/statbar.c), and the front's width and place come from it
       (ui/widgets/sys/bar.c). Asked on a bare bar: a value over its max, a max not set yet, a max of 0
-3. [ ] [items] potions' icons are blank in a chest and the bag, 30 s after it's opened (seen in a dungeon's chest)
+3. [ ] [items] potions' icons are blank in a chest and the bag, 30 s after it's opened (seen in a dungeon's chest). A cookie's too, `view_item
+      cookie` says so: `model_bake_step` (meshing3/fun/model_bake.c) draws a depth 5 model a depth coarser for a 16 pixel icon though it fits
+      whole, and there is nothing at that depth
 4. [ ] [bones] hands stay flat open as a character walks ([characters.md](characters.md), Hands)
 5. [ ] [graphics] `--headless` crashes at once on Windows in a build that can draw (Wine, the OpenGL nightly of 2026-12-28): the viewport's
       clear calls glClearBufferfv (graphics/opengl/fun/viewport.c), never loaded with no screen. Linux's does nothing there, so it only

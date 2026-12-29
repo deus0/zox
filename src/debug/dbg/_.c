@@ -1,4 +1,7 @@
 #include "view_label.c"
 #include "view_grid.c"
+#include "view_model.c"
 #include "realm_blocks.c"
+#include "graph_faults.c"
+#include "model_sheet.c"
 #include "export.c"

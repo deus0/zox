@@ -40,10 +40,14 @@ pointer_away() { say "mouse 383 215"; sleep 1; }
 prep_texture() { pointer_away; }
 prep_file() { pointer_away; }
 prep_model() { pointer_away; }
+prep_crates() { pointer_away; }
+prep_stool() { pointer_away; }
 prep_pins() { pointer_away; }
 play_texture() { sleep 4; }
 play_file() { sleep 4; }
 play_model() { sleep 8; }
+play_crates() { sleep 8; }
+play_stool() { sleep 8; }
 play_pins() { sleep 8; }
 play_button() { for _ in 1 2 3 4 5; do say "click 192 146"; sleep 0.8; done; }
 play_voxels() { say "down right"; sleep 0.3; say "hold w"; sleep 1.5; turn 3 60; sleep 2; say "let w" "up right"; }

@@ -1,4 +1,4 @@
-#define nodegraph_tool_property_max 19
+#define nodegraph_tool_property_max 21
 
 static byte2 nodegraph_tool_byte_range(entity component) {
     if (component == zox_id(NodeDepth)) return (byte2) { 1, 7 };
@@ -11,6 +11,7 @@ static byte2 nodegraph_tool_byte_range(entity component) {
         component == zox_id(WfcStructureStrength)) {
         return (byte2) { 0, 100 };
     }
+    if (component == zox_id(NodeSurface)) return (byte2) { surface_wood, surface_end - 1 };
     return (byte2) { 0, UINT8_MAX };
 }
 
@@ -19,6 +20,8 @@ static int nodegraph_tool_properties(NodegraphProperty* properties) {
         { "Shape3Position", zox_id(Shape3Position), tool_byte3 },
         { "Shape3Size", zox_id(Shape3Size), tool_byte3 },
         { "NodeDepth", zox_id(NodeDepth), tool_byte },
+        { "NodeSurface", zox_id(NodeSurface), tool_byte },
+        { "CellGrid", zox_id(CellGrid), tool_byte3 },
         { "WfcRules", zox_id(WfcRules), tool_ushort },
         { "WfcAutoFeatures", zox_id(WfcAutoFeatures), tool_byte },
         { "WfcFeatureStrength", zox_id(WfcFeatureStrength), tool_byte },

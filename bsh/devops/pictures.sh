@@ -28,7 +28,8 @@ pictures_begin() {
             *) echo "!! unknown [$1]"; exit 1 ;;
         esac
     done
-    shots=$(mktemp -d)
+    mkdir -p tst
+    shots=$(mktemp -d "${PWD}/tst/shots.XXXXXX")     # on disk, /tmp is often memory
 }
 
 # builds and runs it, its pictures left in ${shots}

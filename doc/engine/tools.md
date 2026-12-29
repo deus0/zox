@@ -621,6 +621,39 @@ and one after a change compare.
 - About 20 seconds a realm for all, `--nobuild` for the last build
 - The game does it, hidden, with `--blocks` ([src/debug/dbg](../../src/debug/dbg/realm_blocks.c)) and quits
 
+## view_block and view_item: one block or item and its faults
+
+```bash
+bash bsh/tool.sh view_block stool                               # by its name in a realm
+bash bsh/tool.sh view_block my_jar.graph,"clay pot"             # a file anywhere, several with commas between
+bash bsh/tool.sh view_block crate --write out/crate.graph       # its graph as a file in the short form, made in code or not
+bash bsh/tool.sh view_block_graph stool                         # its graph as the editor draws it, a picture by each step
+bash bsh/tool.sh view_item cookie                               # an item, view_item_graph its graph
+```
+
+A sheet each, `<name>.png`: from four corners and below, its sides and top, three in a row on a floor and three other seeds. An item has its
+icon in place of the floor. Its graph is `<name>_graph.png`. They go in `out/view_block` and `out/view_item`, or `--out <folder>`.
+
+What's wrong is said in a line each and the tool fails, so a script can ask it. A line the reader refused is `<file>:<line>`
+([short form](../io/nodes.md#short-form)), the rest is looked for in the voxels each node leaves:
+
+| Fault | Of |
+| --- | --- |
+| a box goes past the cube | blocks |
+| a node changes nothing, or later ones draw over all of it | both |
+| a colour never used | both |
+| bits that touch nothing | both, an item is one piece |
+| a hole, an inside seen through a gap under 2 wide | blocks |
+| too many faces, 13000 a cube (a crate has the most of any block, 10752) | blocks |
+| other seeds give the same voxels | blocks |
+| a blank icon | items, by their name |
+
+- Its last line has its nodes, colours, voxels, faces and a hash of its voxels: the same hash, the same block
+- `--seed <n>` is the realm its colours and seed are from, 1 without
+- 10 to 15 seconds for one and about 7 more for each after, no build unless code changed. An item by its name makes a whole realm first
+- The game does it, hidden, with `--model-sheet` ([model_sheet.c](../../src/debug/dbg/model_sheet.c), [graph_faults.c](../../src/debug/dbg/graph_faults.c)) and
+  quits. A graph's picture is [nodegraph](#nodegraph)'s
+
 ## block_shot: blocks in a world
 
 ```bash

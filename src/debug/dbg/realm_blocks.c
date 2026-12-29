@@ -4,7 +4,6 @@
 //    name), or items (its items that aren't blocks)
 //  - --blocks-realms <n>: realms of seeds 1 to n; --blocks-out <folder>: realm_<seed>_<page>.bmp each, 7 a page
 //  - each from a corner 45 degrees round and above, so 3 sides show; labelled with its name and its realm's seed
-#define realm_blocks_view_depth 5
 #define realm_blocks_view_settle 10     // frames for a new realm's blocks to be indexed
 #define realm_blocks_view_drawn 40      // frames for labels and meshes to be made and on the gpu
 #define realm_blocks_view_wait 6000     // frames until a model never built is left out (grass's variants)
@@ -28,14 +27,14 @@ static entity realm_blocks_view_vox(ecs* world, entity e) {
     return 0;
 }
 
-// the realm's child of a name or ID
+// the realm's block or item of a name or ID, not the graph of the same name that makes it
 static entity realm_blocks_view_named(ecs* world, entity realm, const char* name) {
     iter it = zox_children(world, realm);
     while (zox_children_next(it)) {
         for (int i = 0; i < it.count; i++) {
             const entity e = it.entities[i];
             const char* id = zox_getn(e);
-            if (zox_has(e, ZoxName) && (!strcmp(zox_getv(e, ZoxName), name) || (id && !strcmp(id, name)))) {
+            if ((zox_has(e, Block) || zox_has(e, Item)) && zox_has(e, ZoxName) && (!strcmp(zox_getv(e, ZoxName), name) || (id && !strcmp(id, name)))) {
                 zox_children_end(it);
                 return e;
             }
@@ -95,31 +94,12 @@ static entity realm_blocks_view_pick(ecs* world, const realm_blocks_view* view, 
     return e;
 }
 
-// a model's mesh, once generated and built, else 0
-static entity realm_blocks_view_mesh(ecs* world, entity model) {
-    if (!zox_valid(model) || zox_has(model, Generating)) {
-        return 0;
-    }
-    const entity mesh = get_lodded_model(world, model, realm_blocks_view_depth);
-    const entity see_through = zox_valid(mesh) ? mesh_see_through_of(world, mesh) : 0;     // a potion's glass
-    return zox_valid(mesh) && !zox_has(mesh, BuildMesh) && mesh_index_count(world, mesh) &&
-        (!see_through || !zox_has(see_through, BuildMesh)) ? mesh : 0;
-}
-
 // a camera a block, a row of them; the menu and its view hidden
 static void realm_blocks_view_begin(ecs* world, realm_blocks_view* view) {
     for (int i = 0; i < realm_blocks_row; i++) {
-        const entity camera = spawn_viewport_camera(world, main_app, dbg_view_spot, quaternion_identity, dbg_view_fov,
-            viewport_grid_cell(i, realm_blocks_row, 1));
-        zox_add(camera, CameraFilter);
-        zox_setv(camera, Color, ((color) { 96, 96, 96, 255 }));
-        view->cameras[i] = camera;
+        view->cameras[i] = spawn_view_camera(world, viewport_grid_cell(i, realm_blocks_row, 1));
     }
-    zox_delete(zox_get_link(world, zox_players[0], MenuStart));
-    const entity menu = zox_get_link(world, main_cameras[0], RenderTextureLink);
-    if (zox_valid(menu)) {
-        zox_add(menu, Invisible);
-    }
+    view_hide_menu(world);
 }
 
 // a stage of it, its frames from 0
@@ -150,22 +130,7 @@ static byte realm_blocks_view_copy(ecs* world, realm_blocks_view* view) {
         }
     }
     for (int i = 0; i < realm_blocks_row; i++) {
-        const entity source = sources[i];
-        view->models[i] = 0;
-        if (!source) {
-            continue;
-        }
-        const byte depth = zox_getv(source, NodeDepth);
-        const entity copy = spawn_vox_lods(world, 0, view->texts[i], depth, NULL);
-        zox_setv(copy, CloneVox, 1);
-        zox_set_link(world, copy, CloneVoxLink, source);
-        if (zox_has(source, MaterialIDs)) {     // its see through voxels (a potion's glass) too
-            const MaterialIDs* ids = zox_get(source, MaterialIDs);
-            const entity solid = get_lodded_model(world, source, realm_blocks_view_depth);
-            const entity material = zox_get_link(world, mesh_see_through_of(world, solid), MaterialLink);
-            set_new_vox_lods_materials(world, copy, depth, ids->value, ids->length, material, NULL);
-        }
-        view->models[i] = copy;
+        view->models[i] = sources[i] ? spawn_view_model_copy(world, sources[i], view->texts[i]) : 0;
     }
     return 1;
 }
@@ -176,7 +141,7 @@ static void realm_blocks_view_show(ecs* world, realm_blocks_view* view) {
     const int window_cell = zox_getv(main_app, WindowSize).x / realm_blocks_row, margin = 6 * ui_scale, half = 7 * ui_scale;
     const float3 direction = float3_normalize((float3) { 1, 1.2f, 1 });
     for (int i = 0; i < realm_blocks_row; i++) {
-        const entity mesh = realm_blocks_view_mesh(world, view->models[i]), camera = view->cameras[i];
+        const entity mesh = view_model_mesh(world, view->models[i]), camera = view->cameras[i];
         view->clones[i] = view->labels[i] = view->grids[i] = 0;
         if (!mesh) {
             continue;
@@ -189,24 +154,8 @@ static void realm_blocks_view_show(ecs* world, realm_blocks_view* view) {
             view_grid_fit(&lower, &upper, float3_single(-side * 0.5f), cell);
         }
         box_sphere(lower, upper, &centre, &radius);
-        const entity clone = spawn_mesh3_clone(world, mesh);
-        zox_add(clone, VoxMesh);
-        zox_set_unique_name(clone, "realm_blocks_model");
-        zox_setv(clone, Position3D, float3_sub(dbg_view_spot, centre));
-        zox_setv(clone, Rotation3D, quaternion_identity);
-        zox_setv(clone, Scale1, 1);
-        zox_link(world, clone, CameraRenderer, camera);
-        const entity glass = spawn_mesh3_clone_see_through(world, mesh, clone);
-        if (glass) {
-            zox_link(world, glass, CameraRenderer, camera);
-        }
-        view->clones[i] = clone;
-        const float distance = radius / sinf(dbg_view_fov * 0.5f * degreesToRadians) * 1.1f;
-        const float3 position = float3_add(dbg_view_spot, float3_scale(direction, distance));
-        zox_setv(camera, Position3D, position);
-        zox_setv(camera, Rotation3D, camera_look_at(position, dbg_view_spot));
-        zox_setv(camera, CameraNearDistance, distance - radius * 1.2f);
-        zox_setv(camera, CameraFarDistance, distance + radius * 1.2f);
+        view->clones[i] = spawn_view_clone(world, mesh, camera, float3_sub(dbg_view_spot, centre));
+        const float distance = view_camera_fit(world, camera, direction, radius);
         char text[64], blocks[24] = "";
         if (view_grid_on(world)) {
             const float3 to_spot = float3_sub(dbg_view_spot, centre);
@@ -234,8 +183,7 @@ static void realm_blocks_view_clear(ecs* world, const realm_blocks_view* view) {
 static void realm_blocks_view_step(ecs* world, entity e, realm_blocks_view* view) {
     view->frames++;
     if (view->stage == 0) {
-        if (zox_valid(main_app) && zox_has(main_app, ShadersReady) && zox_valid(local_game) && zox_valid(main_cameras[0]) &&
-            zox_valid(zox_get_link(world, zox_players[0], MenuStart))) {
+        if (view_tools_ready(world)) {
             realm_blocks_view_begin(world, view);
             realm_blocks_view_realm(world, view);
         }
@@ -246,7 +194,7 @@ static void realm_blocks_view_step(ecs* world, entity e, realm_blocks_view* view
         }
     } else if (view->stage == 2) {
         for (int i = 0; i < realm_blocks_row; i++) {
-            if (view->models[i] && !realm_blocks_view_mesh(world, view->models[i])) {
+            if (view->models[i] && !view_model_mesh(world, view->models[i])) {
                 if (view->frames < realm_blocks_view_wait) {
                     return;
                 }

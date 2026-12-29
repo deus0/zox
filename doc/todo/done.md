@@ -8,6 +8,8 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
   run them all, a brain that stops getting better grows. The packed brain is gone (modules/neurals.md), xor isn't learnt yet
 - 2026-12-29 [flecs] ten more systems off the main thread, 22 of 48, the 25 left with their reasons beside them ([refactors.md](refactors.md))
 - 2026-12-29 [stats] a dead body with a skeleton keeps its size and falls, it shrank away within a second before; slimes still shrink
+- 2026-12-29 [tools] `view_block` and `view_item`: one of them from every side with other seeds, its faults in words, its graph as the editor draws it, and a
+  graph made in code written as a file, the same voxels read back ([how](../engine/tools.md#view_block-and-view_item-one-block-or-item-and-its-faults), samples crates and stool)
 - 2026-12-29 [nodes] a graph is a file written by hand, a line a node (io/nodes.md): one reader for both forms, what can be written a table on each kind's
   tag, the nodegraph tool's list too. Files of res/graphs/blocks are blocks of each realm, the clay pot and the weapon rack moved with the same voxels, a stool new
 - 2026-12-29 [tools] `bash bsh/tool.sh view_structure <kinds>` shows a town's buildings from all round and inside, at any hour, a day over
