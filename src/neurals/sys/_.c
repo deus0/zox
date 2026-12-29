@@ -146,28 +146,7 @@ void zox_systems_neurals(ecs* world) {
         [out] ?neurals.NeuronOwed,
         [none] neurals.Brain
     );
-    zox_system(
-        brain_progress_system,
-        zoxp_update,
-        [in] neurals.GrowthWait,
-        [in] timing.ClockDelta,
-        [in] neurals.BrainUsual,
-        [out] neurals.BrainProgress,
-        [none] neurals.BrainRoom
-    );
-    zox_system_1(
-        brain_grow_system,
-        zoxp_spawn,
-        [in] neurals.BrainRoom,
-        [in] neurals.NeuronLinks,
-        [out] core.Seed,
-        [none] neurals.BrainGrows
-    );
-    zox_system(
-        brain_prune_system,
-        zoxp_update,
-        [none] neurals.BrainPrunes
-    );
+    // of tags that follow each other the second's system comes first (doc/engine/states.md#timing)
     // those with a rate of their own keep all their links
     zox_system(
         neuron_prune_system,
@@ -188,5 +167,27 @@ void zox_systems_neurals(ecs* world) {
         [in] neurals.ClusterOutside,
         [none] neurals.NeuronPrunes,
         [none] !neurals.NeuronRate
+    );
+    zox_system(
+        brain_prune_system,
+        zoxp_update,
+        [none] neurals.BrainPrunes
+    );
+    zox_system(
+        brain_progress_system,
+        zoxp_update,
+        [in] neurals.GrowthWait,
+        [in] timing.ClockDelta,
+        [in] neurals.BrainUsual,
+        [out] neurals.BrainProgress,
+        [none] neurals.BrainRoom
+    );
+    zox_system_1(
+        brain_grow_system,
+        zoxp_spawn,
+        [in] neurals.BrainRoom,
+        [in] neurals.NeuronLinks,
+        [out] core.Seed,
+        [none] neurals.BrainGrows
     );
 }

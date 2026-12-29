@@ -4,6 +4,16 @@ When a realm opens for the first time, its Smart NPCs already have ancestors. Re
 
 What a brain is made of and does today is in [the module](../modules/neurals.md).
 
+## What the first brains did
+
+Three things went with them (2026-12-29). Their code can be read in the commit before, `d0b42ba74`.
+
+| What | For | Then | Now |
+|---|---|---|---|
+| Clusters at a reduced rate | A brain too big to run whole: what mattered less ran every few frames, not never | `src/neurals/fun/schedule.c` | Wanted for big worlds, one rate for a cluster or a whole brain, held between as one that rests |
+| Weights shared between brains | Many of a kind that hold one set, less memory each | `src/neurals/fun/share.c` | Wanted for big worlds, one that begins to learn gets its own |
+| A brain put back to its start | A new task: its signals and memory cleared, what it learnt kept | `src/neurals/fun/reset.c` | Waits for something that needs it |
+
 ## What a child inherits
 
 Extend the genetics module’s packed genome storage with founder generation, crossover and mutation. Neurals owns decoding neural genes into an executable graph and evaluating it. The game chooses which NPC kinds breed together, the conditions they encounter and which outcomes matter. This follows Shiffman’s population loop of variation, evaluation, selection and reproduction. [Genetics module](../../src/genetics/_.c) · [Evolutionary Computing](https://natureofcode.com/genetic-algorithms/) · [Neuroevolution](https://natureofcode.com/neuroevolution/)

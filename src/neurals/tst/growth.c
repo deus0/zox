@@ -24,11 +24,18 @@ static neural_pupil neural_unwired_pupil(ecs* world, uint seed, int room) {
 // a frame of the program for brains that grow
 static void neural_growing_frame(ecs* world) {
     neural_frame(world);
-    zox_run(world, zox_id(brain_progress_system));
-    zox_run(world, zox_id(brain_grow_system));
-    zox_run(world, zox_id(brain_prune_system));
     zox_run(world, zox_id(neuron_prune_system));
     zox_run(world, zox_id(cluster_prune_system));
+    zox_run(world, zox_id(brain_prune_system));
+    zox_run(world, zox_id(brain_progress_system));
+    zox_run(world, zox_id(brain_grow_system));
+}
+
+// its neurons are told in one frame and let go in the next
+static void neural_prune(ecs* world, entity brain) {
+    zox_add(brain, BrainPrunes);
+    neural_growing_frame(world);
+    neural_growing_frame(world);
 }
 
 // tst: brain_grows, choice by brains that don't hear what they'd need to: left as they are they can't learn it, with room they grow the way
@@ -110,8 +117,7 @@ static void brain_prunes_check(ecs* world) {
     }
     static const int expected[] = { 1, 2, 2, 2, 1, 1 };
     for (int look = 0; look < 3; look++) {
-        zox_add(brain, BrainPrunes);
-        neural_growing_frame(world);
+        neural_prune(world, brain);
         for (int i = 0; i < 6; i++) {
             const int links = zox_get(hearers[i], NeuronLinks)->length;
             zox_tst_check(links == expected[i], "look [%i], [%i] has [%i] links, not [%i]", look, i, links, expected[i]);
@@ -119,8 +125,7 @@ static void brain_prunes_check(ecs* world) {
     }
     neuron_cut(world, hearers[4], grown, 0);
     neural_frame(world);
-    zox_add(brain, BrainPrunes);
-    neural_growing_frame(world);
+    neural_prune(world, brain);
     zox_tst_check(!zox_alive(grown) && zox_alive(hearers[4]), "a grown neuron none hears stays, or one that was there went");
     zox_delete(brain);
 }
