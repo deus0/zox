@@ -210,9 +210,13 @@ void zox_tst_block_vox_hits_check(ecs* world) {
             continue;
         }
         const float feet = zox_getv(npc, Position3D).y - zox_getv(npc, Bounds3D).y;
-        zox_log("[tst] npc on %s: feet at [%.2f] blocks, its top [%.2f]", names[i], feet / scale, tops[i] / scale);
-        zox_tst_check(fabsf(feet - tops[i]) < 0.2f * scale, "the npc dropped onto %s stands at [%.2f] blocks, not its top [%.2f]",
-            names[i], feet / scale, tops[i] / scale);
+        // off its middle, one that fell by its side didn't go through
+        const int3 b = zox_tst_bvhits_bed, d = zox_tst_bvhits_door;
+        const float3 off = float3_scale(float3_sub(zox_getv(npc, Position3D), zox_tst_bvhits_middle(i ? d : (int3) { b.x + 1, b.y, b.z }, scale)), 1 / scale);
+        zox_log("[tst] npc on %s: feet at [%.2f] blocks, its top [%.2f], off its middle by [%.2f %.2f]", names[i], feet / scale,
+            tops[i] / scale, off.x, off.z);
+        zox_tst_check(fabsf(feet - tops[i]) < 0.2f * scale, "the npc dropped onto %s stands at [%.2f] blocks, not its top [%.2f], off its middle by [%.2f %.2f]",
+            names[i], feet / scale, tops[i] / scale, off.x, off.z);
     }
 }
 

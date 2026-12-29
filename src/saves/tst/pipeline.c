@@ -75,7 +75,9 @@ static byte zox_tst_save_journal_pipeline_ready(ecs* world) {
         return 0;
     }
     if (save_pipeline_phase == 3) {
-        zox_tst_check(zox_has(root, SaveDirty) && state->count == 4 && state->failed &&
+        zox_tst_waiting = "a write to a file that can't be written";
+        if (!state->failed) return 0;
+        zox_tst_check(zox_has(root, SaveDirty) && state->count == 4 &&
             state->committed == save_pipeline_offset, "failed persistence cleared dirty state");
         if (save_pipeline_readonly) fclose(save_pipeline_readonly);
         save_pipeline_readonly = NULL;
