@@ -30,7 +30,7 @@ void water_splash_event(iter* it) {
         if (last->value == inside->value) {
             continue;
         }
-        const byte was = last->value;
+        const ushort was = last->value;
         last->value = inside->value;
         const entity terrain = zox_get_link(world, e, TerrainLink);
         if (!zox_valid(terrain)) {

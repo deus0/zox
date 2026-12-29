@@ -3,7 +3,7 @@ void spawned_block_vox(
     ecs* world,
     VoxelNode* octree,
     entity chunk,
-    byte block_index,
+    ushort block_index,
     entity block,
     byte3 positionl,
     int3 positionv,
@@ -190,7 +190,7 @@ void spawn_vodes_dive(
         return;
     }
     // check if out of bounds
-    byte block_index = octree->value - 1;
+    const ushort block_index = octree->value - 1;
     if (octree->value > vodes->length) {
         zox_loge("Vode Block ID OOB [%i of %i]",
             block_index,

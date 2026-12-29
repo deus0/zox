@@ -169,7 +169,8 @@ Previews are visual reports and marketing in one: screenshots and gifs of what t
 2. the skill call allies: allies within its reach (`combat_allies`, src/combat/fun/allies.c) fight who attacked the caller
 3. elders given both and a lot of mana, in the game's data. An npc puts the shield up and calls when attacked
 
-## The boss slime ([dungeons.md](../design/dungeons.md#the-boss-slime), asked 2026-12-30)
+## Bosses ([bosses.md](../design/bosses.md), asked 2026-12-30)
+The slime first:
 
 1. a found chest is never loot itself ([rewards.md](../design/rewards.md), decided 2026-12-30): smashed, its loot spills and no chest drops. That's the main
    thing. Then it disappears once emptied, one a player put down stays
@@ -178,6 +179,8 @@ Previews are visual reports and marketing in one: screenshots and gifs of what t
 4. the boss: a big slime with big health, its tentacles the skill there is (src/skills/sys/tentacle.c)
 5. the slam and the acid shot, skills any character can have
 6. it splits into smaller slimes as it dies: what a character leaves when it dies is the game's data, so others can
+
+Then the demon, once races are in and people have their new bodies. The stone guardian is an idea still.
 
 ## The first quests ([quests.md](../design/quests.md#the-first-quests), asked 2026-12-30)
 Rats, a town, flowers, wolves, a dungeon. For the first release:

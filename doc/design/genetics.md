@@ -17,6 +17,10 @@ What makes each living thing one of a kind, and what its young take after it in.
 - **A gene** is one byte that says how much of one thing: how tall, how long its legs are, which nose (decided 2026-12-30). A kind (villager, wolf)
   has a list of its genes, each with a name, a least and a most
 - **A race** or a kind narrows them: orcs are wide, a wolf's legs are long. What it leaves alone is free
+- **Height is everyone's own:** people are 150 to 180 cm, a woman about 155 on average and a man about 175 (2026-12-30)
+- **Proportions are a race's, round a human middle:** how long its legs are, how wide its shoulders, how big its head. A person's is the middle all of them are
+  measured from, as it's what our eyes know best, and most races stay close enough to it to feel for. The further off, the stranger or the more
+  dangerous it looks, so far off is kept for what should ([art.md](art.md))
 - **At birth** without parents each gene comes from the seed. With two, each comes from one or the other, and now and then one is changed a little
 - **From genes to a body**: the graphs that draw its parts take them as inputs. No model is made by hand for it
 - **They change the body first** (decided 2026-12-30). Then they pick which stats an npc raises as it gains a level, and may give some more for the

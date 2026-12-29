@@ -71,7 +71,7 @@ void unstuck_system(iter* it) {
         // voxel
         spinlock* chunk_lock = zox_octree_lock(world, chunk);   // writers can run alongside (thread_safety.md)
         zox_octree_read_begin(chunk_lock);
-        byte voxel = getv_VoxelNode(voctree, cdepth, pointl);
+        ushort voxel = getv_VoxelNode(voctree, cdepth, pointl);
         zox_octree_read_end(chunk_lock);
         // If in air, we just cache inside position
         if (!voxel || !colliders[voxel]) {

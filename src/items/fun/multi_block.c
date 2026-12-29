@@ -26,14 +26,14 @@ static inline byte terrain_queue_update(ecs* world, entity terrain, int3 block, 
     return 1;
 }
 
-static inline byte terrain_queue_voxel_from(ecs* world, entity terrain, int3 block, byte value, byte data,
+static inline byte terrain_queue_voxel_from(ecs* world, entity terrain, int3 block, ushort value, byte data,
     byte origin)
 {
     return terrain_queue_update(world, terrain, block, (VoxelNodeUpdate) { .value = value, .data = data, .origin = origin });
 }
 
 // the game's (a multi block's other parts as one goes): every machine makes these itself
-static inline byte terrain_queue_voxel(ecs* world, entity terrain, int3 block, byte value, byte data) {
+static inline byte terrain_queue_voxel(ecs* world, entity terrain, int3 block, ushort value, byte data) {
     return terrain_queue_voxel_from(world, terrain, block, value, data, zox_voxel_origin_game);
 }
 
@@ -156,7 +156,7 @@ static inline byte block_is_solid_at(ecs* world, entity terrain, entity realm, i
 // does a block (value) fit at base turned to direction: every voxel of its box air (grass is never replaced: aimed at,
 //  the block goes before it, item_place_aim), and a sized one stood on ground, solid under each of its bottom cells
 //  - the rules of a place (multi_block_place) and of its preview (placement_gizmo_system)
-byte multi_block_fits(ecs* world, entity terrain, entity realm, int3 base, byte value, byte direction) {
+byte multi_block_fits(ecs* world, entity terrain, entity realm, int3 base, ushort value, byte direction) {
     const int3 size = block_size_of(world, realm_voxel_block(world, realm, value));
     for (int x = 0; x < size.x; x++)
     for (int y = 0; y < size.y; y++)
@@ -177,7 +177,7 @@ byte multi_block_fits(ecs* world, entity terrain, entity realm, int3 base, byte 
 //  - a player's (activate): its edits are shared with its room (zox_voxel_origin_player)
 //  - a single one's block data is data (a pointed block's way, block_pointing), 0 for none, then who placed it (BlockPlacer:
 //    1 + a player's index), 0 not kept
-byte multi_block_place_by(ecs* world, entity terrain, entity realm, int3 base, byte value, byte direction, byte data,
+byte multi_block_place_by(ecs* world, entity terrain, entity realm, int3 base, ushort value, byte direction, byte data,
     byte placer) {
     if (!multi_block_fits(world, terrain, realm, base, value, direction)) {
         return 0;
@@ -189,7 +189,7 @@ byte multi_block_place_by(ecs* world, entity terrain, entity realm, int3 base, b
             .active = zox_valid(block) && zox_has(block, BlockChest),   // as one looted: a chest placed is empty
             .origin = zox_voxel_origin_player });
     }
-    const byte filler = block_filler_voxel(world, realm, block);
+    const ushort filler = block_filler_voxel(world, realm, block);
     if (!filler) {
         zox_loge("[multi_block_place] the realm has no filler block");
         return 0;
@@ -208,7 +208,7 @@ byte multi_block_place_by(ecs* world, entity terrain, entity realm, int3 base, b
     return 1;
 }
 
-byte multi_block_place(ecs* world, entity terrain, entity realm, int3 base, byte value, byte direction, byte data) {
+byte multi_block_place(ecs* world, entity terrain, entity realm, int3 base, ushort value, byte direction, byte data) {
     return multi_block_place_by(world, terrain, realm, base, value, direction, data, 0);
 }
 
@@ -222,7 +222,7 @@ static inline byte block_needs_ground(ecs* world, entity block) {
 
 // a part of a sized block was removed (old its voxel, old_data its block data): removes the rest
 //  - and what stood on it (block_needs_ground): grass, flowers, a bed's part
-void multi_block_removed(ecs* world, entity terrain, entity realm, int3 position, byte old, byte old_data, byte origin) {
+void multi_block_removed(ecs* world, entity terrain, entity realm, int3 position, ushort old, byte old_data, byte origin) {
     const int3 above = { position.x, position.y + 1, position.z };
     if (block_needs_ground(world, realm_voxel_block(world, realm, terrain_voxel_at(world, terrain, above)))) {
         terrain_queue_voxel_from(world, terrain, above, 0, 0, origin);

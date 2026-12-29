@@ -78,7 +78,7 @@ void terrain_collision_system(iter* it) {
                     // octree reads locked, its writers can run alongside (thread_safety.md)
                     spinlock* chunk_lock = zox_octree_lock(world, chunk);
                     zox_octree_lock_begin(chunk_lock);
-                    byte voxel = getv_VoxelNode(voxel_octree, chunk_depth, local_position);
+                    ushort voxel = getv_VoxelNode(voxel_octree, chunk_depth, local_position);
                     zox_octree_lock_end(chunk_lock);
                     byte solid = voxel ?
                         zox_getv(blocks->value[voxel - 1], BlockCollider) != zox_block_air :
@@ -149,7 +149,7 @@ void terrain_collision_system(iter* it) {
                     spinlock* locked[7];
                     const byte locked_count = zox_lock_voxel_trees(chunk_lock, neighbor_locks, locked);
                     const VoxelNode* adjacent = get_neighbor_VoxelNode(voxel_octree, neighbor_voxel_octrees, face_direction, local_position, chunk_depth);
-                    const byte adjacent_value = adjacent ? adjacent->value : 0;
+                    const ushort adjacent_value = adjacent ? adjacent->value : 0;
                     zox_unlock_voxel_trees(locked, locked_count);
                     byte adjacent_solid = 0;
                     if (adjacent_value) {

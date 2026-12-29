@@ -3,7 +3,7 @@ static ChunkEdit chunk_edit_of(ecs* world, entity chunk, const BlockLinks* block
     const byte depth = zox_getv(chunk, NodeDepth);
     spinlock* lock = zox_octree_lock(world, chunk);
     zox_octree_read_begin(lock);
-    const byte value = getv_VoxelNode(zox_get(chunk, VoxelNode), depth, position);
+    const ushort value = getv_VoxelNode(zox_get(chunk, VoxelNode), depth, position);
     byte length;
     const byte* data = get_block_data_bytes(zox_get(chunk, BlockDatas), position, &length);
     const ChunkEdit edit = { .block = value && value <= blocks->length ? blocks->value[value - 1] : 0, .position = position,

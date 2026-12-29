@@ -203,7 +203,8 @@ static byte zox_tst_landfill_ores_ready(ecs* world) {
 
 static void zox_tst_landfill_ores_check(ecs* world) {
     (void) world;
-    const byte ids[2] = { 7, 9 }, rarities[2] = { 0, 4 }, stone = 3;
+    const ushort ids[2] = { 7, 9 }, stone = 3;
+    const byte rarities[2] = { 0, 4 };
     const uint seed = 666;
     int counts[2] = { 0 }, beside = 0, total = 0, differ = 0, empty = 0;
     for (int x = 0; x < 128; x++) for (int y = -64; y < 64; y++) for (int z = 0; z < 128; z++) {

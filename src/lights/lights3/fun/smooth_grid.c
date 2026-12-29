@@ -23,7 +23,7 @@ static inline byte smooth_grid_lit(const LightOctree* lights) {
 
 #define smooth_grid_depth_max 5
 
-static inline byte smooth_surface_voxel(
+static inline ushort smooth_surface_voxel(
     const VoxelNode** voxels,
     spinlock** locks,
     sbyte3 chunk,
@@ -43,7 +43,7 @@ static inline byte smooth_surface_voxel(
         return 0;
     }
     spin_lock_read(locks[index]);
-    const byte voxel = getv_VoxelNode(root, depth, local);
+    const ushort voxel = getv_VoxelNode(root, depth, local);
     spin_unlock_read(locks[index]);
     return voxel;
 }

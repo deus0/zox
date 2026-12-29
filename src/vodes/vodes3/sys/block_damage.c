@@ -31,7 +31,7 @@ void block_damage_queue_system(iter* it) {
             if (elsewhere && !(zox_valid(update.user) && zox_valid(zox_get_link(world, update.user, PlayerLink)))) {
                 continue;
             }
-            byte index = getv_VoxelNode(voxel_octree, depth->value, update.position);
+            const ushort index = getv_VoxelNode(voxel_octree, depth->value, update.position);
             if (!index || index - 1 >= blocks->length) {
                 continue;
             }

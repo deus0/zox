@@ -9,7 +9,7 @@
 
 void zox_tst_home_smash_check(ecs* world) {
     (void) world;
-    const byte smash[2] = { zox_tst_hs_first, zox_tst_hs_first + 1 };
+    const ushort smash[2] = { zox_tst_hs_first, zox_tst_hs_first + 1 };
     HomeBlocks blocks = { .wall = zox_tst_hf_wall, .floor = zox_tst_hf_floor, .roof = 3, .bed = zox_tst_hf_bed,
         .filler = zox_tst_hf_filler, .door = 10, .door_filler = 11, .table = zox_tst_hf_table, .table_lamp = zox_tst_hf_lamp,
         .stairs = zox_tst_hf_stairs, .window = zox_tst_hf_window, .smash = smash, .smash_count = 2 };

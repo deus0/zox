@@ -4,7 +4,7 @@
 //  - which voxel a level of a liquid is, for water to flow: WaterLevels
 #define zox_liquids_max 4
 typedef struct {
-    byte voxel[zox_liquids_max][zox_water_level_source + 1];    // a liquid's level's voxel (block index), 0 none
+    ushort voxel[zox_liquids_max][zox_water_level_source + 1];    // a liquid's level's voxel (block index), 0 none
     byte count;
 } WaterLevels;
 

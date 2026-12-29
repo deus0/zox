@@ -191,7 +191,7 @@ static inline byte get_chunk_sides(ecs* world, entity chunk, byte depth, byte3 p
     block_table(materials, realm, block_material_of);
     spinlock* lock = &(zox_getm(chunk, VoxelNodeLock)->value);
     spin_lock_read(lock);
-    const byte voxel = getv_VoxelNode(zox_get(chunk, VoxelNode), depth, position);
+    const ushort voxel = getv_VoxelNode(zox_get(chunk, VoxelNode), depth, position);
     spin_unlock_read(lock);
     const byte material = link_table_get(&materials, voxel);
     if (material == zox_block_material_none) {
@@ -213,7 +213,7 @@ static inline byte get_chunk_sides(ecs* world, entity chunk, byte depth, byte3 p
         }
         spinlock* holder_lock = &(zox_getm(holder, VoxelNodeLock)->value);
         spin_lock_read(holder_lock);
-        const byte other = getv_VoxelNode(zox_get(holder, VoxelNode), depth, (byte3) { n.x, n.y, n.z });
+        const ushort other = getv_VoxelNode(zox_get(holder, VoxelNode), depth, (byte3) { n.x, n.y, n.z });
         spin_unlock_read(holder_lock);
         sides |= !block_material_hides(link_table_get(&materials, other), material) << (d + 1);
     }

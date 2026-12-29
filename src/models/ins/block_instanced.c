@@ -30,7 +30,7 @@ entity spawn_block_vox_instanced(
     entity prefab,
     entity block,
     entity vox,
-    byte block_index,
+    ushort block_index,
     byte render_depth,
     byte render_disabled,
     byte3 positionl,

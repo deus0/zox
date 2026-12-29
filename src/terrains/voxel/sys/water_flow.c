@@ -71,7 +71,7 @@ static inline byte water_flow_into(ecs* world, entity terrain, const WaterLevels
 }
 
 // queues a voxel at a world block position on its chunk, 0 if its chunk isn't loaded
-static inline byte water_flow_set(ecs* world, entity terrain, int3 block, byte value) {
+static inline byte water_flow_set(ecs* world, entity terrain, int3 block, ushort value) {
     const byte depth = zox_getv(terrain, NodeDepth);
     const int length = octree_size(depth);
     const int3 chunk_position = block_position_to_chunk_position(block, depth);
@@ -154,7 +154,7 @@ void water_flow_system(iter* it) {
             }
             byte liquid = level ? water_liquid_of(&levels, voxel, level) : 0;
             const byte into = water_flow_into(world, e, &levels, &blocks, flow.block, &liquid);
-            const byte value = levels.voxel[liquid][into];
+            const ushort value = levels.voxel[liquid][into];
             if (value == voxel) {
                 continue;
             }

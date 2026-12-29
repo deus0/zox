@@ -1,0 +1,87 @@
+# Art
+
+How things are shaped, and why. Colours are in [colors.md](colors.md), how things move in [animations.md](animations.md).
+
+## What we're after
+
+An anime adventure in voxels, as Sword Art Online is one, with people built as strong and clear as Ghost in the Shell's: a bright, clean world you'd want to live in, people with grace, gear you want at first sight, and danger that's
+beautiful too. Simple shapes, elegant ones. A thing is drawn with as few as say what it is, and each of those is a good one.
+
+### Where it comes from
+
+What we take from each, never its characters:
+
+- **Sword Art Online**, the main one: a bright world to live in, towers and floors to climb, gear with a clean line, light and glass when a skill lands
+- **Ghost in the Shell:** bodies built strong and clear, a quiet face, machines and people side by side
+- **Neon Genesis Evangelion:** its Japanese look, plain frames with much left empty and still, and its mechas: tall, slim robots with long limbs, big shoulders and a small horned
+  head, in one bold colour and its accent
+- **Trigun:** its alien world: a planet that isn't ours, wide dry land under a strange sky, more than one sun or moon, old ships and machines half buried in it, plants that
+  shouldn't be there, towns that hold on round what still works
+
+## Simple and elegant
+
+Ideas from Japanese art that we work by:
+
+- **Kanso, simplicity:** take away till taking more would lose it. One strong shape and one detail beat five details
+- **Ma, the space between:** what's left empty is part of the picture. A plain wall makes its one window matter. Gaps, between an arm and a waist or two locks of hair, are drawn as
+  carefully as what's round them
+- **Fukinsei, uneven balance:** not the same on both sides. A lock that falls the other way, a sword on one hip, a roof with one long side. Balanced, not mirrored
+- **Shizen, natural:** as if it grew so. Curves that a branch or falling cloth would make
+- **Shibui, quiet beauty:** it doesn't shout. The finest thing in the room is often the plainest, made well
+- **Notan, dark beside light:** squint till there are only two tones. If that's a good picture, the rest will be
+
+## Shape
+
+- **The silhouette first.** In flat black it says what it is, which way it looks and what it's like. If it doesn't, no detail will
+- **What a shape says:** round is friendly and soft, square is steady and strong, a triangle is quick, sharp or dangerous. Each thing leans on one, a little of another
+  makes it interesting
+- **Big, middle, small:** one big shape, a few middle ones, a little small detail, never all alike. Detail sits in a few places (a face, a hand, a hem), with rest between
+- **Thin beside thick, calm beside busy:** slim legs under a wide coat, a quiet body and wild hair
+- **A straight against a curve:** a limb is flatter on one side and rounder on the other, and the curves of its two sides don't sit level. Two alike make a sausage
+- **Taper:** limbs, blades, hair and roofs go from thick to thin, and end on purpose, in a point or a clean cut
+- **One line through it:** a sweep that runs from head to foot, or from hilt to tip, across all its parts
+- **Alike, not the same:** a row of windows, a crest of spikes: each a little other than the last
+
+## In voxels
+
+- A curve is steps that grow or shrink evenly (4, 3, 2, 1, 1). Steps that jump about look broken, equal ones look like a stair
+- A shape on its own is two voxels thick or more, one voxel is for a highlight or an edge
+- Detail comes in clusters. A lone voxel of another colour is noise
+- It has to read at the coarsest detail it's drawn at, not only at its best. What's lost there wasn't the shape, so the shape comes first
+- Block edges can be drawn or not, as each user likes, so a shape never leans on them
+
+## Colour and light, in short
+
+- Few colours that differ clearly: a main one, a second, and an accent in one or two places
+- Two tones of a colour, lit and in shade, in clean areas. No speckle, no gradient on a small thing
+- The eye goes where dark meets light and where the accent is, so that's where the face, the door or the weak spot goes
+
+## By kind
+
+| | Leans on | |
+|---|---|---|
+| people | long gentle curves | 6 to 7 heads tall (decided 2026-12-30), and plainly grown up by their build. Seen from the front, the side and the back before anything goes on them. Limbs go wide, narrow, wide, narrow, with thin joints. Real shoulders, legs about half of the height, feet with weight. Large eyes in a quiet face, hair with a shape of its own. No limb a box |
+| a man, a woman | square, round | broad shoulders over narrow hips, or narrow sloping shoulders over a narrow waist, her hips the widest part of her and low, at the thigh. From the side a soft S. Few curves and long ones, none at a joint. He's about a head taller on average, her own head a little smaller too. Told apart in flat black, and everyone is somewhere between and beyond ([genetics.md](genetics.md)) |
+| giants, half giants | big square masses | 8 heads or a little over: the same body with a smaller head for its size, heavier bones and hands |
+| friendly creatures | round | big heads, short legs, eyes low and wide apart |
+| dangerous ones | triangles | forward leaning, points at the front, small bright eyes |
+| mechas and machines | long limbs, big shoulders | a slim giant with a small head: plates over a dark frame, thin joints that show how it moves, one bold colour and its accent, one light for an eye. Turrets are their small kin ([turrets.md](turrets.md)) |
+| bosses | one huge simple shape | one idea each, seen at once across a dark room, with one accent that says where to strike |
+| gear | one good line | a blade's sweep, a shoulder's plate. Rarer isn't more spikes, it's a better shape and a deeper colour |
+| houses | a big roof | wide eaves over plain walls, wood that shows how it's built, warm light in few windows |
+| nature | what grows | see [trees.md](trees.md): open to the sky, clumps with air between |
+
+## Making one
+
+1. What is it, in three words? A shy tall guard. Those are what it's judged by
+2. Silhouettes, many and quickly, from four sides, in flat black. Pick one, push it further, look again
+3. The shape in one grey, lit softly, turning: flat spots, pinches and tubes show there
+4. Two tones, then colours, then the few details
+5. Small, as it's seen in the game, beside others of its kind
+6. Take one thing away
+
+## References
+
+- Dorr Bothwell and Marlys Mayfield, *Notan: The Dark-Light Principle of Design*
+- Arthur Wesley Dow, *Composition*: line, dark and light, and colour, by way of Japanese prints
+- Jun'ichiro Tanizaki, *In Praise of Shadows*: why less light and plain things can be lovelier

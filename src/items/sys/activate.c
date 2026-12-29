@@ -94,7 +94,7 @@ void item_activate_system(iter* it) {
 } zoxd_system(item_activate_system);
 
 // who its block keeps as placing it (BlockPlacer): 1 + its player's index, 0 no one
-static byte block_placer(ecs* world, entity realm, byte value, entity user) {
+static byte block_placer(ecs* world, entity realm, ushort value, entity user) {
     const entity block = realm_voxel_block(world, realm, value), player = zox_get_link(world, user, PlayerLink);
     return zox_valid(player) && zox_valid(block) && zox_has(block, BlockPlacer) ? 1 + get_player_index(player) : 0;
 }

@@ -144,9 +144,9 @@ static inline int dungeon_boxes_in_chunk(VoxelNode* voctree, byte depth, int3 ch
     const DungeonBox* boxes, int count, DungeonBlocks blocks)
 {
     int changed = 0;
-    const byte targets[] = { blocks.wall, blocks.ceiling, blocks.floor, 0 };
+    const ushort targets[] = { blocks.wall, blocks.ceiling, blocks.floor, 0 };
     for (byte pass = 0; pass < 4; pass++) {
-        const byte target = targets[pass];
+        const ushort target = targets[pass];
         for (int i = 0; i < count; i++) {
             const DungeonBox slab = pass == 1 || pass == 2 ? dungeon_box_slab(&boxes[i], pass == 1) : boxes[i];
             const DungeonBox* box = &slab;
@@ -162,7 +162,7 @@ static inline int dungeon_boxes_in_chunk(VoxelNode* voctree, byte depth, int3 ch
                 for (int y = from.y; y <= to.y; y++) {
                     for (int z = from.z; z <= to.z; z++) {
                         const byte3 position = { x, y, z };
-                        const byte value = getv_VoxelNode(voctree, depth, position);
+                        const ushort value = getv_VoxelNode(voctree, depth, position);
                         if (value == target || !value) {
                             continue;
                         }
@@ -187,7 +187,7 @@ static inline int dungeon_boxes_in_chunk(VoxelNode* voctree, byte depth, int3 ch
                 continue;
             }
             const byte3 position = int3_to_byte3(p);
-            const byte value = getv_VoxelNode(voctree, depth, position);
+            const ushort value = getv_VoxelNode(voctree, depth, position);
             if (value == blocks.wall || value == blocks.floor || value == blocks.ceiling) {
                 set_VoxelNode(voctree, depth, position, blocks.glow);
                 changed++;
@@ -199,7 +199,7 @@ static inline int dungeon_boxes_in_chunk(VoxelNode* voctree, byte depth, int3 ch
 
 // chests in a chunk at full detail (its first block chunk_block): the chest block, its direction in its block data
 static inline int dungeon_chests_in_chunk(VoxelNode* voctree, BlockDatas* datas, byte depth, int3 chunk_block,
-    const DungeonChestSpot* chests, int count, byte chest) {
+    const DungeonChestSpot* chests, int count, ushort chest) {
     const int length = octree_size(depth);
     int written = 0;
     for (int i = 0; i < count; i++) {

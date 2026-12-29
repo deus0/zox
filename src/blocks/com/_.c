@@ -107,10 +107,10 @@ zox_tag(BlockUniqueGraph);  // a block of a kind of its own up close (a flower):
 zoxc_float(BlockUniqueColor);  // how much the colours of one vary from its shared shape's (vary_color), none without: vines join in one colour
 zoxc_entities(BlockLinks)
 zox_tag(BlockManagerLink);
-zoxc_byte(InsideBlock);
+zoxc_ushort(InsideBlock);
 zoxc_int3(InsideBlockPosition);
 zoxc_double(InsideBlockTime);
-zoxc_byte(InsideBlockLast);
+zoxc_ushort(InsideBlockLast);
 zox_tag(BlockSoundTrigger);
 zoxc_entity(BlockSound);        // Links Block to a Sound
 zoxc_float2(BlockHealth);
@@ -210,7 +210,7 @@ void zox_components_blocks(ecs *world) {
     zoxd_byte(BlockMaterial);
     zoxd_byte(BlockVoxOffset);
     zoxd_byte(BlockIndex);
-    zoxd_byte(InsideBlock);
+    zoxd_ushort(InsideBlock);
     zoxd_tag(BlocksDirty);
     zoxd_tag_event(GenerateBlocks);
     zoxd_tag(BlocksTilemapUpdate);
@@ -227,7 +227,7 @@ void zox_components_blocks(ecs *world) {
     zoxd_int3(InsideBlockPosition);
     zoxd_float(BlockScale);
     zoxd_double(InsideBlockTime);
-    zoxd_byte(InsideBlockLast);
+    zoxd_ushort(InsideBlockLast);
     zoxd_float2(BlockHealth);
     zoxd_byte(BlockCrumble);
     zoxd_tag(BlockDecor);

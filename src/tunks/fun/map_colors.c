@@ -56,7 +56,7 @@ byte tunk_map_colors(ecs* world, entity tunk) {
     for (position.x = 0; position.x < side; position.x++) {
         for (position.z = 0; position.z < side; position.z++) {
             // from the top of the world, down to the first block
-            byte top_voxel = 0;
+            ushort top_voxel = 0;
             int top_height = 255;
             for (int k = stack->length - 1; k >= 0 && !top_voxel; k--) {
                 if (!stackv[k]) {
@@ -64,7 +64,7 @@ byte tunk_map_colors(ecs* world, entity tunk) {
                 }
                 for (sbyte y = side - 1; y >= 0; y--) {
                     position.y = y;
-                    const byte voxel = getv_VoxelNode(stackv[k], chunk_depth, position);
+                    const ushort voxel = getv_VoxelNode(stackv[k], chunk_depth, position);
                     if (voxel) {
                         top_voxel = voxel;
                         top_height = k * side + y;

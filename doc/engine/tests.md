@@ -256,6 +256,7 @@ broad for every run: it goes through many cases to find where something breaks. 
 | `realm_blocks_long` | a bare realm of 300 blocks, numbered | the 300th's material, glow and collider are its own, each block has its index up to the 255 a voxel holds and none after | `bash bsh/tst.sh realm_blocks_long` |
 | `octree_wide_values` | a root and its eight children, by hand, of 1 and 257, then of 0 and 256 | they are told apart set, reduced, copied, moved and as the commonest child, 256 is not air, a node is still two pointers long | `bash bsh/tst.sh octree_wide_values` |
 | `quadtree_wide_values` | the same with four children of 1 and 257 | told apart set, reduced, copied and moved | `bash bsh/tst.sh quadtree_wide_values` |
+| `edit_wide_values` | a bare chunk, 300 put in a voxel by its edits, then 44 | 300 is there, then 44 over 300: a byte on the way makes the second no edit | `bash bsh/tst.sh edit_wide_values` |
 | `block_models_first` | eight bare models queued, a realm block's asked for last | none of the others is made before the block's | `bash bsh/tst.sh block_models_first` |
 | `gpu_meshes_near_first` | ten bare chunks far and four near, all meshed again at once | no far mesh goes to the gpu while a near one waits | `bash bsh/tst.sh gpu_meshes_near_first` |
 | `navi_octree` | two bare chunks: flat ground, a wall, a road, a pit, water, a fire, a zone people live in, then edits in each | each place's heat by hand, flat ground a few nodes, and an edit makes again only the chunks that read it | `bash bsh/tst.sh navi_octree` |
@@ -462,7 +463,7 @@ Add a test that would have caught it, small: when the bug is in one function, ca
 
 | Area | Tests |
 |---|---|
-| Lints (scripts, no game) | `lint_systems`: system names, signatures, timers (bsh/lint/systems.sh) `lint_maps`: the maps tool on dumps made by hand (bsh/lint/maps.c) `lint_style`: no new raw `ecs_` calls outside src/_ and no new globals outside tests, no new system on the main thread that neither creates nor draws (bsh/lint/style.sh, what is there today allowed by its count a file) `lint_links`: no exclusive link unlinked then linked in one go (bsh/lint/links.sh) |
+| Lints (scripts, no game) | `lint_systems`: system names, signatures, timers (bsh/lint/systems.sh) `lint_maps`: the maps tool on dumps made by hand (bsh/lint/maps.c) `lint_style`: no new raw `ecs_` calls outside src/_ and no new globals outside tests, no new system on the main thread that neither creates nor draws, no voxel kept in a byte (bsh/lint/style.sh, what is there today allowed by its count a file) `lint_links`: no exclusive link unlinked then linked in one go (bsh/lint/links.sh) |
 | Core | `hashmaps` `arrayd` `arrayd_moves` `queue_moves` (allocated components through ecs table moves) `links_api` `links_cleanup` `flecs_wildcard_remove` (a flecs bug worked round, fails once flecs fixes it) `flecs_link_pages` (what a link takes doesn't grow with the world) `children` `node_graphs` `spawn_queue` |
 | Maths | `maths_vectors` `maths_quaternions` |
 | Neurals | `neuron_flow` (a signal goes one neuron a frame, a new one enters each) `neuron_edits` (neurons and links added, cut and deleted as it runs, the rest undisturbed) `neuron_workers` (they think and learn the same on every worker as on one thread) `brain_text` (a brain written as text and read back is the same one, a wrong line refused) |

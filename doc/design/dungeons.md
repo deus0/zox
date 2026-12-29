@@ -32,14 +32,6 @@
 - mossy dirt: soil in the dark turns mossy over time, a lit block (doc/plans/lit_blocks.md), so old dungeons are
   mossier; brought into sunlight it dries back to soil
 
-## The boss slime
+## Its boss
 
-The first boss (asked 2026-12-30), at the end of a dungeon.
-
-- a slime many times the size of the others, with health to match, in a room of its own: bigger and higher than the rest, with space to run round it
-- it fights by its skills, each seen coming:
-  - tentacles that reach out and grab
-  - a slam: it springs up and comes down flat, and what's by where it lands is hurt and thrown back
-  - acid shot at you from further off
-- killed, it splits into smaller slimes, and the fight's over once they're dead too
-- its room has a chest of a higher tier than any other in the dungeon, seen to be better before it's opened
+At the end, in a room of its own, with the dungeon's best chest: [bosses.md](bosses.md).

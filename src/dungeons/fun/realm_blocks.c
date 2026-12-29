@@ -22,17 +22,17 @@ void spawn_dungeon_blocks(ecs* world, entity e, entity wall) {
 
 // the block indexes a dungeon's made of
 typedef struct {
-    byte wall, floor, ceiling, glow;
+    ushort wall, floor, ceiling, glow;
 } DungeonBlocks;
 
-static inline byte dungeon_block_index(ecs* world, entity realm, entity tag, byte none) {
+static inline ushort dungeon_block_index(ecs* world, entity realm, entity tag, ushort none) {
     const entity block = zox_valid(realm) ? zox_get_child_by_id(world, realm, tag) : 0;
     return zox_valid(block) ? zox_getv(block, BlockIndex) : none;
 }
 
 // a realm's: its walls' under and over a room where it has no floor or ceiling, no glow stones if it has none (0)
 static inline DungeonBlocks dungeon_blocks_of(ecs* world, entity realm) {
-    const byte wall = dungeon_block_index(world, realm, zox_id(BlockDungeonBricks), 0);
+    const ushort wall = dungeon_block_index(world, realm, zox_id(BlockDungeonBricks), 0);
     return (DungeonBlocks) { wall, dungeon_block_index(world, realm, zox_id(BlockDungeonFloor), wall),
         dungeon_block_index(world, realm, zox_id(BlockDungeonCeiling), wall),
         dungeon_block_index(world, realm, zox_id(BlockGlowStone), 0) };

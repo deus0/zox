@@ -21,7 +21,7 @@ static inline int3 shop_merchant_block(const TownHome* h) {
 }
 
 // a pair of pieces, one either side
-static inline void build_pair(Building* b, int3 at, int2 way, byte block, byte filler) {
+static inline void build_pair(Building* b, int3 at, int2 way, ushort block, ushort filler) {
     build_single(b, at, way, block, filler);
     build_single(b, (int3) { -at.x, at.y, at.z }, (int2) { -way.x, way.y }, block, filler);
 }
@@ -120,7 +120,8 @@ static inline void build_shop_cellar(Building* b, const TownHome* h, int x, int 
     uint state = seed_stream(h->seed, 0x5348);
     for (int i = 0; i < shop_stock_most; i++) {
         const int side = i % 2 ? 1 : -1, at = z - 1 - i / 2 * 2;
-        const byte tall = 1 + seed_next(&state) % 2, block = seed_next(&state) % 3 ? blocks->crate : blocks->barrel;
+        const byte tall = 1 + seed_next(&state) % 2;
+        const ushort block = seed_next(&state) % 3 ? blocks->crate : blocks->barrel;
         for (int k = 0; k < tall && at > 2 - z; k++) {
             build_single(b, (int3) { side * (x - 1), y + 1 + k, at }, (int2) { -side, 0 }, block, blocks->filler);
         }
@@ -135,7 +136,7 @@ static inline void build_shop_cellar(Building* b, const TownHome* h, int x, int 
 
 // timber over its walls: posts at its corners, a beam round it at its upper floor, its upper walls pale between
 static inline void build_shop_timber(Building* b, int x, int z, int floor, int top, const HomeBlocks* blocks) {
-    const byte pale = blocks->stone ? blocks->stone : blocks->wall;
+    const ushort pale = blocks->stone ? blocks->stone : blocks->wall;
     for (int end = -1; end <= 1; end += 2) {
         build_box(b, (int3) { -x, floor + 1, end * z }, (int3) { x, top - 1, end * z }, pale);
         build_box(b, (int3) { end * x, floor + 1, -z }, (int3) { end * x, top - 1, z }, pale);

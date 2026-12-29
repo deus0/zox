@@ -11,10 +11,11 @@ void chunk_put_edit(ecs* world, entity chunk, const ChunkEdit* edit) {
     if (edit->block && (!zox_valid(edit->block) || !zox_has(edit->block, BlockIndex))) {
         return;
     }
-    const byte depth = zox_getv(chunk, NodeDepth), value = edit->block ? zox_getv(edit->block, BlockIndex) : 0;
+    const byte depth = zox_getv(chunk, NodeDepth);
+    const ushort value = edit->block ? zox_getv(edit->block, BlockIndex) : 0;
     spinlock* lock = zox_octree_lock(world, chunk);
     zox_octree_read_begin(lock);
-    const byte is = getv_VoxelNode(zox_get(chunk, VoxelNode), depth, edit->position);
+    const ushort is = getv_VoxelNode(zox_get(chunk, VoxelNode), depth, edit->position);
     const byte data = get_block_data(zox_get(chunk, BlockDatas), edit->position);
     const byte on = getv_ActiveOctree(zox_get(chunk, ActiveOctree), depth, edit->position);
     zox_octree_read_end(lock);

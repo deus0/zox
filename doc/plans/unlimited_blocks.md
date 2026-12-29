@@ -1,4 +1,4 @@
-# Unlimited blocks in a realm (2026-12-29, agreed 2026-12-30, steps 1 and 2 built)
+# Unlimited blocks in a realm (2026-12-29, agreed 2026-12-30, steps 1, 2 and 3 built)
 
 A realm holds 255 blocks: a voxel is a byte, its block's place in the realm's `BlockLinks` plus one, 0 air. The game's has about 200 (counted from what it
 spawns). Nothing stops the 256th: its `BlockIndex` wraps to 0, it's placed as air, and the 257th is the first block again.
@@ -107,7 +107,7 @@ first step.
 **Built 2026-12-30**: `link_table` ([link_table.c](../../src/collections/link_table.c)), and `block_table` over a realm's blocks
 ([solids.c](../../src/blocks/fun/solids.c)), one function a question (`block_material_of`). Read by meshing, lights, block models, collisions, portals,
 rays, water, swimming and the heat map. Still 256 long, as each is a voxel's byte: a mesh grid's own drawn and hides (step 4), what the shaders take whole
-(step 5), `BiomePicks.uses`, `smash` and `WaterLevels` (step 3), 2D's (step 7).
+(step 5), 2D's (step 7).
 
 `perf_realm_blocks`, an optimised build, microseconds a chunk, 6 runs each way in turns, before then after:
 
@@ -124,7 +124,7 @@ The heat map and bodies are the same within what two runs differ by. A chunk's c
 ## A node of two bytes
 
 **Built 2026-12-30**: `value` is a `ushort` in every type, a node still 16 bytes. The functions of both trees take and give it. What still cuts a number over 255,
-each its own step: the locals and structs of those who read a voxel (3), the grids (4), a flat node for the gpu (5), files (6, a chunk's is
+each its own step: the grids (4), a flat node for the gpu (5), files (6, a chunk's is
 written as before), 2D's flat arrays and `collider_grid2`'s table of solids (7).
 
 Before and after in turns, an optimised build, 8 runs each way, the middle one:
@@ -138,6 +138,31 @@ Before and after in turns, an optimised build, 8 runs each way, the middle one:
 | a world meshed (`perf_meshing`) | 72.2 ms | 73.7 ms |
 
 The same within what two runs differ by, bodies (`perf_voxel_bodies`) too.
+
+## What carries a voxel
+
+**Built 2026-12-30**: whoever reads a voxel and keeps it has a `ushort`: an edit (`VoxelNodeUpdate`, its `value` and `old_value`, still 16 bytes), a ray's hit
+(`RaycastVoxelData.voxel`), a place to build (`BlockPlace`), a building's boxes and pieces, what landfill, trees, towns and dungeons put down, water's
+levels, the block a body is in (`InsideBlock`), and the readers in light, collision and the maps. Lists of 256 blocks there are as long as they need to be.
+
+- Edits shared with a room and kept in a file name their block by its ID already, so no packet carries a voxel and there was nothing to do in one
+- `lint_style`'s rule `voxels` fails on a new one: `getv_VoxelNode`, `getv_TileNode` or a `BlockIndex` kept in a `byte`, or returned as one. A model's
+  voxels are colours of its palette and stay bytes, so src/models, src/parts and src/bones aren't looked at. It can't see a node's `value` read by its
+  field, or one passed on
+- What's left of it is in bsh/lint/style.txt, each with its step: `block_table.c` (6), `chunk2_read_tile`, `place_blocks_add` and 2D's scenery (7)
+
+Before and after in turns, an optimised build, 8 runs each way, the PC busy with other work. The least, then the middle one:
+
+| | before | after |
+|---|---|---|
+| a chunk's mesh, 210 blocks | 62.0, 78.3 us | 63.6, 80.9 us |
+| its smooth lights | 87.9, 113.7 us | 90.1, 118.8 us |
+| its materials | 1.01, 1.48 us | 1.05, 1.56 us |
+| 768 block models placed (`perf_vode_edits`) | 4.0, 4.5 ms | 3.8, 5.7 ms |
+| spawned | 29.3, 32.0 ms | 28.2, 39.1 ms |
+| removed | 42.9, 49.4 ms | 42.4, 57.7 ms |
+
+The least are within 4 in a hundred. The middle ones are higher after, from three runs the PC was slow in as a whole.
 
 ## The gpu
 
@@ -182,8 +207,10 @@ sections  as now
 each edit.
 
 **Sent**, a chunk's map would go again with each edit. A connection numbers names already (`trees_numbers`, [net_sync.md](net_sync.md)): a block's ID goes
-once, a number of a byte or two after. An ID the other build doesn't have is seen as it comes, and the edit dropped, which nothing checks today. Until that
-step an edit's value is two bytes of its packet, 16 for 15.
+once, a number of a byte or two after. An ID the other build doesn't have is seen as it comes, and the edit dropped, which nothing checks today.
+
+Edits go this way already, in their file and to a room (`chunks3/edits/fun/bytes.c`): a block's ID once, a kind's number for each edit, up to 255 kinds at a time. No
+packet carries a voxel.
 
 ## Memory and time
 
@@ -207,15 +234,15 @@ Each lands alone. Until step 7 no number passes 255, so the game plays the same 
 2. **Two bytes in a node** (built 2026-12-30, [numbers](#a-node-of-two-bytes)), octrees and quadtrees. Test: the `octree_*` ones with values of 1 and 257, alike in their low byte: set, reduce, commonest
    child, copy, and a node still 16 bytes. The files' code writes a node's first byte by its address (`save.c`, `load.c`, `active.c`): a number goes
    between
-3. **What carries a voxel**: edits, rays, places to build, what generators hold, the packet. `lint_style` finds a voxel or a `BlockIndex` put in a byte.
-   Test: an edit of 300 through the queue, its `old_value` after the next
+3. **What carries a voxel** (built 2026-12-30, [below the node](#what-carries-a-voxel)): edits, rays, places to build, what generators hold. `lint_style` finds a voxel or a `BlockIndex` put in a byte.
+   Test: an edit of 300 through the queue, then 44 over it, its `old_value` 300
 4. **The cpu's grid**. Test: a chunk of 1 beside a chunk of 257, one solid and one water, their faces and uvs. `perf_meshing` before and after
 5. **The gpu's grid**, its blocks' numbers and the glow in the vertex. Test: the same two on both meshers. `gpu_mesh_uvs`, `gpu_mesh_materials`, and by eye
    on the headset
 6. **Files with their map**. `block_table.c` goes. Test: a chunk saved, the realm's blocks shuffled and one taken out, the chunk read. One of 300 kinds
 7. **`BlockIndex` two bytes**, a number kept once given, 2D with it. Test: the lit chunks' fixture with 300 fillers before its blocks, and the tests of
-   edits, light, collision and rays run on it, so whatever still cuts a number fails. The game's own notes of a limit of 255 go
-8. **`ChunkEdits` and IDs in what's sent**, as net_sync's step 7
+   edits, light, collision and rays run on it, so whatever still cuts a number fails. `SpawnBlock.index` with it. The game's own notes of a limit of 255 go
+8. **`ChunkEdits` and IDs in what's sent**, as net_sync's step 7. They're in already: what's left is a test of it with a realm past 255
 
 ## Core
 

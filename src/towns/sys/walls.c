@@ -6,18 +6,21 @@
 //  work as it starts generating: the observer below), after its vegetation (its query's !GenerateVegetation)
 
 // a realm's block by its tag, its voxel (BlockIndex), 0 if it has none
-static inline byte town_block_index(ecs* world, entity realm, entity tag) {
+static inline ushort town_block_index(ecs* world, entity realm, entity tag) {
     const entity block = zox_get_child_by_id(world, realm, tag);
     return zox_valid(block) ? zox_getv(block, BlockIndex) : 0;
 }
 
-// a realm's blocks that smash (BlockSmash), their voxels; returns how many
-static inline byte town_smash_blocks(ecs* world, entity realm, byte* smash) {
+// a realm's blocks that smash (BlockSmash), their voxels put in smash (NULL to only count them); returns how many
+static inline ushort town_smash_blocks(ecs* world, entity realm, ushort* smash) {
     const BlockLinks* blocks = zox_get(realm, BlockLinks);
-    byte count = 0;
+    ushort count = 0;
     for (int i = 0; i < blocks->length && i < block_index_max; i++) {
         if (zox_valid(blocks->value[i]) && zox_has(blocks->value[i], BlockSmash)) {
-            smash[count++] = zox_getv(blocks->value[i], BlockIndex);
+            if (smash) {
+                smash[count] = zox_getv(blocks->value[i], BlockIndex);
+            }
+            count++;
         }
     }
     return count;
@@ -85,7 +88,7 @@ void town_walls_system(iter* it) {
             continue;
         }
 #endif
-        byte bricks_id = zox_getv(wall, BlockIndex);
+        ushort bricks_id = zox_getv(wall, BlockIndex);
 #ifdef zox_safety_checks
         if (!bricks_id) {
             zox_loge("Bricks ID Invalid");
@@ -94,14 +97,14 @@ void town_walls_system(iter* it) {
 #endif
         // a glow stone on each home, lit with the chunk's other emitters (lights3/sys/emitters.c)
         const entity glow = zox_get_child_by_id(world, realm, zox_id(BlockGlowStone));
-        const byte glow_id = zox_valid(glow) ? zox_getv(glow, BlockIndex) : 0;
+        const ushort glow_id = zox_valid(glow) ? zox_getv(glow, BlockIndex) : 0;
         // furniture and street lamps, sized blocks (items/fun/multi_block.c), only at full detail with block data
         const entity door = zox_get_child_by_id(world, realm, zox_id(BlockDoor));
         const entity bed = zox_get_child_by_id(world, realm, zox_id(BlockBed));
         const entity filler = zox_get_child_by_id(world, realm, zox_id(BlockFiller));
         const entity lamp = zox_get_child_by_id(world, realm, zox_id(BlockLamp));
-        byte lamp_id = datas && zox_valid(lamp) ? zox_getv(lamp, BlockIndex) : 0;
-        const byte torch_id = datas ? town_block_index(world, realm, zox_id(BlockTorch)) : 0;
+        ushort lamp_id = datas && zox_valid(lamp) ? zox_getv(lamp, BlockIndex) : 0;
+        const ushort torch_id = datas ? town_block_index(world, realm, zox_id(BlockTorch)) : 0;
         byte length = octree_size(build_depth);
         int3 chunk_block_position = chunk_position_to_block_position(cposition->value, terrain_depth);
         byte hmultiplier = octree_size(terrain_depth - build_depth);
@@ -127,10 +130,13 @@ void town_walls_system(iter* it) {
         spinlock* write_lock = zox_octree_lock(world, e);
         zox_octree_lock_begin(write_lock);
         entity biome = 0;
-        byte road_id = 0;
-        byte wood_id = bricks_id;
-        byte smash[255];
-        const byte smash_count = homes_count ? town_smash_blocks(world, realm, smash) : 0;
+        ushort road_id = 0;
+        ushort wood_id = bricks_id;
+        const ushort smash_count = homes_count ? town_smash_blocks(world, realm, NULL) : 0;
+        ushort smash[smash_count + 1];
+        if (smash_count) {
+            town_smash_blocks(world, realm, smash);
+        }
         HomeBlocks blocks = { .wall = bricks_id, .floor = bricks_id, .roof = wood_id, .glow = glow_id,
             .door = zox_valid(door) ? zox_getv(door, BlockIndex) : 0, .bed = zox_valid(bed) ? zox_getv(bed, BlockIndex) : 0,
             .filler = zox_valid(filler) ? zox_getv(filler, BlockIndex) : 0, .door_filler = block_filler_voxel(world, realm, door),

@@ -24,7 +24,7 @@ byte sunbeam(
     byte beam_stopped = 0;
     for (int y = pos.y; y >= 0; y--) {
         pos.y = y;
-        const byte voxel = getv_VoxelNode(root_vnode, depth, pos);
+        const ushort voxel = getv_VoxelNode(root_vnode, depth, pos);
         if (light_stops(solidity, actives, depth, voxel, pos)) {
             beam_stopped = 1;
             break;

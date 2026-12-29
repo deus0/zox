@@ -88,7 +88,7 @@ static inline void block_cracks_new(VoxCracks* cracks, int length, float3 local,
 }
 
 // a block's cracks: a vox of its model in its voxel's place, its first hit's cracks, its frame from its health
-entity spawn_block_crack(ecs* world, entity block, entity meta, byte block_index, byte3 position, float3 center,
+entity spawn_block_crack(ecs* world, entity block, entity meta, ushort block_index, byte3 position, float3 center,
     float block_scale, float3 local, float3 normal, byte frame)
 {
     const entity e = spawn_block_stand_in(world, prefab_block_crack, meta, block_index, position, center, block_scale);
@@ -139,7 +139,7 @@ static void spawn_block_stats(ecs* world, entity e, entity realm, float health, 
 }
 
 // a damaged block's health: its stats, its cracks drawing it
-entity spawn_block_health(ecs* world, entity chunk, entity meta, byte block_index, byte3 position, float health,
+entity spawn_block_health(ecs* world, entity chunk, entity meta, ushort block_index, byte3 position, float health,
     float max, float3 center, float block_scale, float3 local, float3 normal)
 {
     const entity e = zox_ins(world, prefab_block_health);

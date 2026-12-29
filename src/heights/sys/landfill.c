@@ -24,7 +24,7 @@ static inline uint landfill_hash(int3 p, uint seed) {
 
 // a block in the stone: an ore's (ids, its rarities) or the stone; a cell of 4 blocks a side is one ore's patch at 1 in
 //  32 << its rarity, half its blocks the ore
-static inline byte landfill_ore(int3 block, uint seed, const byte* ids, const byte* rarities, byte count, byte stone) {
+static inline ushort landfill_ore(int3 block, uint seed, const ushort* ids, const byte* rarities, byte count, ushort stone) {
     if (!count) {
         return stone;
     }
@@ -162,7 +162,7 @@ void landfill_chunk_system(iter* it) {
             world,
             realm,
             zox_id(BlockObsidian));
-        byte obsidian_id =
+        ushort obsidian_id =
             zox_valid(obsidian) ?
                 zox_getv(obsidian, BlockIndex) :
                 0;
@@ -173,7 +173,8 @@ void landfill_chunk_system(iter* it) {
         }
 #endif
         // the realm's ores (BlockOre, zoxel's src/blocks/ins/ore.c): patches in the stone, by their rarity
-        byte ore_ids[landfill_ores_max], ore_rarities[landfill_ores_max], ore_count = 0;
+        ushort ore_ids[landfill_ores_max];
+        byte ore_rarities[landfill_ores_max], ore_count = 0;
         const uint ore_seed = (uint) zox_getv(realm, Seed);
         iter ores_it = zox_children(world, realm);
         while (zox_children_next(ores_it)) {
@@ -186,7 +187,7 @@ void landfill_chunk_system(iter* it) {
             }
         }
         const entity water = zox_get_child_by_id(world, realm, zox_id(BlockWater));
-        const byte water_id = zox_valid(water) ? zox_getv(water, BlockIndex) : 0;
+        const ushort water_id = zox_valid(water) ? zox_getv(water, BlockIndex) : 0;
         // lakes: their levels, one a cell (a chunk spans 4 cells at most), worked out once a chunk
         TerrainHeights th;
         const byte has_lakes = water_id && terrain_heights_begin(world, terrain, &th);
@@ -195,11 +196,11 @@ void landfill_chunk_system(iter* it) {
         byte lake_count = 0;
         // set our variables for our loop
         entity biome = 0;
-        byte soil_id = 0;
-        byte sand_id = 0;
-        byte snow_id = 0;
-        byte ice_id = 0;
-        byte stone_id = 0;
+        ushort soil_id = 0;
+        ushort sand_id = 0;
+        ushort snow_id = 0;
+        ushort ice_id = 0;
+        ushort stone_id = 0;
         // write_lock_VoxelNode(voctree);
         for (position.z = 0; position.z < length; position.z++) {
             for (position.x = 0; position.x < length; position.x++) {
@@ -260,7 +261,7 @@ void landfill_chunk_system(iter* it) {
                     const int water_top = (water_level - chunk_block_position.y) >> shift;
                     const int water_end = int_min(water_top, length - 1);
                     // high water's top frozen, as the ground's snow over it (its biome's BlockIce)
-                    const byte top_id = water_level >= snow_height && ice_id ? ice_id : water_id;
+                    const ushort top_id = water_level >= snow_height && ice_id ? ice_id : water_id;
                     spin_lock(&lock->value);
                     for (int y = water_start; y <= water_end; y++) {
                         set_clean_VoxelNode(voctree, build_depth, (byte3) { position.x, y, position.z }, y == water_top ? top_id : water_id);
@@ -274,7 +275,7 @@ void landfill_chunk_system(iter* it) {
                 // Get Top Positions from Height Map
                 byte local_height = (height - chunk_block_position.y) >> shift;
                 local_height = int_clamp(local_height, 0, length - 1);
-                byte top_material;
+                ushort top_material;
                 if (height >= snow_height && snow_id) {
                     top_material = snow_id;
                 } else if (height >= stone_height) {

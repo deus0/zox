@@ -44,7 +44,7 @@ static inline byte chunk_voxel_solid(
     if (!byte3_in_bounds(voxel_positionl, chunk_size)) {
         return 0;
     }
-    const byte voxel = getv_VoxelNode(node, terrain_depth, voxel_positionl);
+    const ushort voxel = getv_VoxelNode(node, terrain_depth, voxel_positionl);
     if (chunk_scale_out) {
         *chunk_scale_out = terrain_scale / ((float)ddepth);
     }

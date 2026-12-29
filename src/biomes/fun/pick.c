@@ -5,6 +5,7 @@
 //  - no two biomes the same first two (a ground and a stone)
 #define biome_pick_used 0.12f       // of the whole climate range, further for each biome that has it
 #define biome_pick_random 0.08f     // the seed's part
+#define biome_families_max 8        // picked for a biome
 
 // of some blocks, the first with a tag
 static inline entity biome_picked(ecs* world, const BlockLinks* blocks, entity tag) {
@@ -20,17 +21,27 @@ static inline entity biome_block(ecs* world, entity biome, entity tag) {
     return biome_picked(world, zox_get(biome, BlockLinks), tag);
 }
 
-static inline byte biome_block_index(ecs* world, entity biome, entity tag) {
+static inline ushort biome_block_index(ecs* world, entity biome, entity tag) {
     const entity block = biome_block(world, biome, tag);
     return block ? zox_getv(block, BlockIndex) : 0;
 }
 
-// what a realm's biomes have picked so far: how many have each block, and each one's first two
+// what a realm's biomes have picked so far: every block, one for each that has it, and each one's first two
 typedef struct {
-    byte uses[256];
+    entity used[zox_biomes_max * biome_families_max];
+    int used_count;
     entity firsts[zox_biomes_max], seconds[zox_biomes_max];
     byte count;
 } BiomePicks;
+
+// how many have a block
+static inline int biome_pick_uses(const BiomePicks* picks, entity block) {
+    int uses = 0;
+    for (int i = 0; i < picks->used_count; i++) {
+        uses += picks->used[i] == block;
+    }
+    return uses;
+}
 
 static inline byte biome_picked_together(const BiomePicks* picks, entity first, entity second) {
     for (byte i = 0; i < picks->count; i++) {
@@ -58,7 +69,7 @@ static inline void biome_pick_blocks(ecs* world, const BlockLinks* blocks, Biome
             if (f == 1 && biome_picked_together(picks, firsts[0], block)) {
                 continue;
             }
-            const float score = biome_climate_distance(at, climate_unit(zox_getv(block, BlockClimate))) + picks->uses[i] * biome_pick_used +
+            const float score = biome_climate_distance(at, climate_unit(zox_getv(block, BlockClimate))) + biome_pick_uses(picks, block) * biome_pick_used +
                 seed_next_range(&state, 0, 1000) / 1000.0f * biome_pick_random;
             if (score < best_score) {
                 best_score = score;
@@ -69,7 +80,9 @@ static inline void biome_pick_blocks(ecs* world, const BlockLinks* blocks, Biome
             continue;
         }
         const entity block = blocks->value[best];
-        picks->uses[best]++;
+        if (picks->used_count < zox_biomes_max * biome_families_max) {
+            picks->used[picks->used_count++] = block;
+        }
         if (f < 2) {
             firsts[f] = block;
         }

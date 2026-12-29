@@ -96,7 +96,7 @@ static void emitters_light_node(const VoxelNode* node, const BlockDatas* datas, 
         }
         return;
     }
-    const byte voxel = node->value;
+    const ushort voxel = node->value;
     const byte emitted = link_table_get(emission, voxel);
     if (!emitted) {
         return;

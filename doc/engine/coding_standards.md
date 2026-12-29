@@ -151,7 +151,7 @@ Flecs is used through the `zox_` macros in `src/_/flecs/mcr/`, raw flecs stays i
 - Calls: `zox_add`, `zox_setv`, `zox_get_link`.., not `ecs_*` in module code. Missing one? Add a macro to `mcr/`.
 - A value written in place is `zox_setm(e, T, v)`, never `zox_getm(e, T)->value = v`; `zox_getm` is for changing part of one, or reading and
   writing it (2026-12-26). When each lands: [thread_safety.md](thread_safety.md).
-- `bash bsh/tst.sh lint_style` fails on a new raw call, a value set through `zox_getm`, a link asked for by `zox_has`, and on a new variable outside ECS ([no globals](architecture.md#reactions-are-observers-on-event-tags)), tests aside; in tests, on a new wait for seconds or frames ([howto](tests.md#timing-sensitive-tests)).
+- `bash bsh/tst.sh lint_style` fails on a new raw call, a value set through `zox_getm`, a link asked for by `zox_has`, a voxel kept in a byte, and on a new variable outside ECS ([no globals](architecture.md#reactions-are-observers-on-event-tags)), tests aside; in tests, on a new wait for seconds or frames ([howto](tests.md#timing-sensitive-tests)).
 - Discuss new Flecs features such as custom events or traits before adopting them.
 - Use [events](../patterns/events.md) for discrete changes and [states](states.md) for multi-step transitions.
   Check `pipeline_syncs` after a scheduling change.

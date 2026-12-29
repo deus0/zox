@@ -16,7 +16,7 @@ or bones: the ground, how far the body came, its parts, its feet on steps and th
 
 // The grip of the block at a point (its BlockFriction), 1 for air or a block without one
 static inline float collision_point_friction(ecs* world, const BlockLinks* blocks, collider_grid3* grid, float3 position) {
-    const byte voxel = collider_grid3_value(grid, collider_grid3_cell(grid, position));
+    const ushort voxel = collider_grid3_value(grid, collider_grid3_cell(grid, position));
     const entity block = voxel && voxel <= blocks->length ? blocks->value[voxel - 1] : 0;
     return zox_valid(block) && zox_has(block, BlockFriction) ? zox_getv(block, BlockFriction) : 1;
 }

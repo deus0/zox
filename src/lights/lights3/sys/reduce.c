@@ -1,62 +1,17 @@
-static inline byte reduce_max_octree_node(
-    void* node,
-    size_t stride,
-    size_t value_offset)
-{
-    if (!node) {
-        return 0;
-    }
-
-    void** ptr = (void**) node;
-    void* kids = *ptr;
-
-    // Leaf.
+// a node's value the most of its children's, collapsed when they're closed and all of that one; returns it
+static inline ushort reduce_max_octree_node(void* node, size_t stride) {
+    void* kids = octree_children(node, 0);
     if (!kids) {
-        return *(byte*)((char*) node + value_offset);
+        return octree_value(node);
     }
-
-    byte max_value = 0;
-
-    for (byte i = 0; i < 8; i++) {
-        void* child = (char*) kids + i * stride;
-
-        byte child_max = reduce_max_octree_node(
-            child,
-            stride,
-            value_offset
-        );
-
-        if (child_max > max_value) {
-            max_value = child_max;
-        }
+    ushort max = 0;
+    for (byte i = 0; i < octree_length; i++) {
+        const ushort value = reduce_max_octree_node(octree_child(kids, i, stride), stride);
+        max = value > max ? value : max;
     }
-
-    // Always update this node from its children.
-    *(byte*)((char*) node + value_offset) = max_value;
-
-    // Collapse only when every child is a leaf
-    // and every child has the same value.
-    byte can_collapse = 1;
-
-    for (byte i = 0; i < 8; i++) {
-        void* child = (char*) kids + i * stride;
-
-        if (*(void**) child != NULL) {
-            can_collapse = 0;
-            break;
-        }
-
-        byte value = *(byte*)((char*) child + value_offset);
-        if (value != max_value) {
-            can_collapse = 0;
-            break;
-        }
-    }
-    if (can_collapse) {
-        free(kids);
-        *ptr = NULL;
-    }
-    return max_value;
+    octree_set_value(node, max);
+    collapse_octree_branch(node, stride, 0);
+    return max;
 }
 
 // Groups same nodes when dirty
@@ -73,11 +28,8 @@ void light_node_reduce_system(iter* it) {
         if (locks_enabled) {
             spin_lock(&lightlock->value);
         }
-        reduce_max_octree_node(
-            lights,
-            sizeof(LightOctree),
-            offsetof(LightOctree, value));
-        reduce_max_octree_node(block_lights, sizeof(BlockLightOctree), offsetof(BlockLightOctree, value));
+        reduce_max_octree_node(lights, sizeof(LightOctree));
+        reduce_max_octree_node(block_lights, sizeof(BlockLightOctree));
         if (locks_enabled) {
             spin_unlock(&lightlock->value);
         }

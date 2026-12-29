@@ -6,7 +6,7 @@
 // a tree's blocks, picked once a biome
 typedef struct {
     entity models;      // its ModelGroup, or its one model
-    byte tree, trunk;   // their voxels, 0 it has none
+    ushort tree, trunk;  // their voxels, 0 it has none
     byte cube;          // blocks a side of its model
 } GrownTree;
 

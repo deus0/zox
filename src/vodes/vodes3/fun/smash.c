@@ -161,7 +161,7 @@ void spawn_smash_chips(ecs* world, entity model, const VoxCracks* cracks, byte f
             continue;
         }
         const byte3 at = { i / (length * length), i / length % length, i % length };
-        const byte value = getv_VoxelNode(voxels, depth, at);
+        const ushort value = getv_VoxelNode(voxels, depth, at);
         if (!value || value > colors->length) {
             continue;
         }

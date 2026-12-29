@@ -84,11 +84,11 @@ void vegetation_chunk3_system(iter* it) {
         }
 #endif
         entity biome = 0;
-        byte soil_grass_id = 0;
-        byte grass_id = 0;
-        byte wood_id = 0;
-        byte flower_id = 0;
-        byte leaves_id = 0;
+        ushort soil_grass_id = 0;
+        ushort grass_id = 0;
+        ushort wood_id = 0;
+        ushort flower_id = 0;
+        ushort leaves_id = 0;
         GrownTree grown = { 0 };
         // its octree locked while written, readers can run alongside (thread_safety.md)
         spinlock* write_lock = zox_octree_lock(world, e);

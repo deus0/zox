@@ -3,7 +3,7 @@
 
 // one of a prefab's in a voxel's place; 0 for a block with no model of its own (water, a textured block), the chunk
 //  draws it
-entity spawn_block_stand_in(ecs* world, entity prefab, entity meta, byte block_index, byte3 position, float3 center,
+entity spawn_block_stand_in(ecs* world, entity prefab, entity meta, ushort block_index, byte3 position, float3 center,
     float block_scale)
 {
     const entity model = zox_get_link(world, meta, ModelLink);

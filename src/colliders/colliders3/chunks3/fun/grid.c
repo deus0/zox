@@ -82,7 +82,7 @@ static inline byte collider_solids3_flags(const collider_solids3* solids, int3 c
 }
 
 // a cell's value, 0 where there's no tree
-static inline byte collider_grid3_value(collider_grid3* grid, int3 cell) {
+static inline ushort collider_grid3_value(collider_grid3* grid, int3 cell) {
     byte3 local;
     const collider_tree3* tree = collider_grid3_tree(grid, cell, &local);
     return tree ? get_octree_value(tree->root, tree->depth, local, grid->stride, grid->type_offset) : 0;

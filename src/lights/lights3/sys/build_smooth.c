@@ -43,12 +43,12 @@ static inline byte smooth_is_solid(
     byte depth,
     sbyte3 offset)
 {
-    const byte voxel = getv_nearby_VoxelNode(voxels, voxels_locks, position, depth, offset, 0);
+    const ushort voxel = getv_nearby_VoxelNode(voxels, voxels_locks, position, depth, offset, 0);
     return voxel && link_table_get(solidity, voxel);
 }
 
 // a door's part: stops light only while shut, drawn as a block vox, not a cube
-static inline byte smooth_is_seal(link_table* solidity, byte voxel) {
+static inline byte smooth_is_seal(link_table* solidity, ushort voxel) {
     return voxel && link_table_get(solidity, voxel) == light_solidity_open;
 }
 
@@ -103,7 +103,7 @@ void smooth_face_lights(
         byte open[3][3];
         for (sbyte sa = -1; sa <= 1; sa++)
         for (sbyte sb = -1; sb <= 1; sb++) {
-            const byte voxel = getv_nearby_VoxelNode(voxels, voxels_locks, position, depth, smooth_offset(face, a, sa, b, sb), 0);
+            const ushort voxel = getv_nearby_VoxelNode(voxels, voxels_locks, position, depth, smooth_offset(face, a, sa, b, sb), 0);
             open[sa + 1][sb + 1] = !link_table_get(solidity, voxel);
         }
         const byte sealed = smooth_seal_light(light, open);

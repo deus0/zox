@@ -48,7 +48,7 @@ static void gravity_sources_node(const gravity_source_search* search, const Acti
     const byte span = 1 << (search->depth - node_depth);
     for (byte x = 0; x < span; x++) for (byte y = 0; y < span; y++) for (byte z = 0; z < span; z++) {
         const byte3 local = { position.x * span + x, position.y * span + y, position.z * span + z };
-        const byte voxel = getv_VoxelNode(search->voxels, search->depth, local);
+        const ushort voxel = getv_VoxelNode(search->voxels, search->depth, local);
         gravity_sources* sources = search->sources;
         if (voxel && voxel <= search->blocks->length && zox_has(search->blocks->value[voxel - 1], BlockGravity) &&
             sources->count < gravity_sources_max) {
@@ -187,7 +187,7 @@ void on_gravity_voxels(iter* it) {
             const BlockLinks* blocks = zox_get(realm, BlockLinks);
             for (int j = 0; j < queue->count; j++) {
                 const VoxelNodeUpdate* update = &queue->ptr[j];
-                const byte old = update->old_value;
+                const ushort old = update->old_value;
                 if (update->state != zox_voxel_queue_post || !update->old_active || !old ||
                     old > blocks->length || !zox_has(blocks->value[old - 1], BlockGravity)) {
                     continue;

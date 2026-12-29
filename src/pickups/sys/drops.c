@@ -160,7 +160,7 @@ void terrain_item_drop_system(iter* it) {
             if (update.state != zox_voxel_queue_post || update.flowed) {
                 continue;
             }
-            byte voxel = update.old_value;
+            const ushort voxel = update.old_value;
             if (!voxel) {
                 // zox_loge("Voxel Dropped is Air at [%ix%ix%i]", update.position.x, update.position.y, update.position.z);
                 continue;

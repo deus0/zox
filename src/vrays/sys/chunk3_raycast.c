@@ -232,7 +232,7 @@ byte raycast_voxel_node(ecs *world, entity caster, const BlockLinks* voxels, con
             }
             return rayhit_character;
         }
-        byte hit_voxel = 0;
+        ushort hit_voxel = 0;
         byte cell_free = 1;
         byte is_in_bounds = byte3_in_bounds(positionl, chunk_size);
         // A step in an unloaded chunk is air: no octree read, no hit, the ray steps on
@@ -242,7 +242,7 @@ byte raycast_voxel_node(ecs *world, entity caster, const BlockLinks* voxels, con
             node_voxel = sub_octree;
         }
         if (is_in_bounds && hit_voxel) {
-            byte block_index = hit_voxel - 1;
+            const ushort block_index = hit_voxel - 1;
             if (!raycasting_terrain) {
                 data->distance = ray_distancef;
                 data->normal = int3_to_float3(hit_normal);
@@ -276,7 +276,7 @@ byte raycast_voxel_node(ecs *world, entity caster, const BlockLinks* voxels, con
                     const byte leads = block_filler_step(get_block_data(datas, int3_to_byte3(base)), led, &base);
                     base_node = leads && int3_in_bounds(base, byte3_to_int3(chunk_size)) ?
                         getm_VoxelNode((VoxelNode*) root_voctree, chunk_depth, int3_to_byte3(base)) : NULL;
-                    const byte base_voxel = base_node ? base_node->value : 0;
+                    const ushort base_voxel = base_node ? base_node->value : 0;
                     base_block = base_voxel && base_voxel <= voxels->length ? voxels->value[base_voxel - 1] : 0;
                 }
                 if (base_block && zox_has(base_block, BlockVox)) {

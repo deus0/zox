@@ -1,4 +1,4 @@
-// Ten rules read from the source (doc/engine/architecture.md), each problem counted per file against a baseline
+// Eleven rules read from the source (doc/engine/architecture.md), each problem counted per file against a baseline
 //  - ecs: a raw ecs_ name outside the flecs layer (src/_), zox_ wrappers are for that
 //  - globals: a variable outside a function, or a static one inside it. State is in ECS. Not counted: tests, const tables,
 //    module settings (set/) and prefabs (prefab_*)
@@ -16,16 +16,19 @@
 //    (zox_on_add, zox_observer) in eve/. Not counted: samples, tests, dbg/, a link's own cleanup (zox_on_unlink), what a material's or shader's own file declares (mat/, shd/, sha/)
 //  - folders: a file in a folder that's no module (its _.c has no import_ function) and isn't one of a module's parts (folder_names,
 //    doc/howto/onboarding.md#inside-a-module). Not counted: samples
+//  - voxels: a voxel read, or a block's BlockIndex, kept in a byte or returned as one: it's a ushort (doc/plans/unlimited_blocks.md). Not counted: one
+//    compared or looked up, tests, dbg/, models' own voxels (colours of a palette, 255 at most), a node's value read by a field
 //  - style <baseline> --list <rule> [word]: every place of a rule, in paths with word (src/chunks)
 //  - style <baseline> --list creates [word]: the main thread systems that create, not a rule
-//  - style <baseline> [--save] < files, a path a line (they are too many for a windows command line): fails for a file over its count, --save writes today's counts
+//  - style <baseline> [--save] < files, a path a line (they are too many for a windows command line): fails for a file over its count, --save writes today's counts and
+//    keeps what is noted after one (when it goes)
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-typedef enum { check_ecs, check_globals, check_shaders, check_setm, check_waits, check_reach, check_mainthread, check_haslink, check_places, check_folders, checks_count } Check;
-static const char* const check_names[checks_count] = { "ecs", "globals", "shaders", "setm", "waits", "reach", "mainthread", "haslink", "places", "folders" };
+typedef enum { check_ecs, check_globals, check_shaders, check_setm, check_waits, check_reach, check_mainthread, check_haslink, check_places, check_folders, check_voxel, checks_count } Check;
+static const char* const check_names[checks_count] = { "ecs", "globals", "shaders", "setm", "waits", "reach", "mainthread", "haslink", "places", "folders", "voxels" };
 
 typedef struct {
     const char* path;
@@ -426,6 +429,70 @@ static void check_mainthreads(File* file, const char* text) {
     }
 }
 
+// a call that gives a voxel at c, its length up to its ), 0 for none: a tree of them read, a block's BlockIndex, a finder of one
+static int voxel_read(const char* c) {
+    static const char* const reads[] = { "getv_VoxelNode", "getv_nearby_VoxelNode", "getv_TileNode", "zox_getv" };
+    const int name = word_length(c);
+    if (!name || c[name] != '(') return 0;
+    const char* end = c + name;
+    int depth = 0;
+    do {
+        depth += (*end == '(') - (*end == ')');
+    } while (*end++ && depth);
+    if (depth) return 0;
+    const int length = (int) (end - c);
+    if (name > 12 && (!strncmp(c + name - 12, "_block_index", 12) || !strncmp(c + name - 13, "_filler_voxel", 13))) return length;
+    for (size_t i = 0; i < sizeof(reads) / sizeof(*reads); i++) {
+        if ((int) strlen(reads[i]) != name || strncmp(c, reads[i], name)) continue;
+        return strncmp(c, "zox_getv", 8) || !strncmp(word_back(c, end - 1), "BlockIndex)", 11) ? length : 0;
+    }
+    return 0;
+}
+
+// a voxel read from c to end and kept as it is: not compared, not a truth, not something else's argument or index
+static const char* voxel_kept(const char* c, const char* end) {
+    int inside = 0;
+    for (; c < end; c++) {
+        inside += (*c == '(' || *c == '[') - (*c == ')' || *c == ']');
+        const int length = inside || is_word(c[-1]) ? 0 : voxel_read(c);
+        if (!length) continue;
+        const char* before = c - 1;
+        while (isspace((unsigned char) *before)) before--;
+        const char* after = c + length;
+        while (isspace((unsigned char) *after)) after++;
+        if (*before != '!' && !strchr("=!<>&|?", *after)) return c;
+        c += length - 1;
+    }
+    return NULL;
+}
+
+static void check_voxels(File* file, const char* text) {
+    int line = 1, depth = 0, gives_byte = 0;    // of the function it's in
+    const char* start = text;                   // its statement's
+    for (const char* c = text; *c; c++) {
+        line += *c == '\n';
+        const int is_return = depth && gives_byte && !strncmp(c, "return ", 7) && (c == text || !is_word(c[-1]));
+        if (is_return || (depth && !strncmp(c, "byte ", 5) && !is_word(c[-1]))) {
+            const char* const end = c + strcspn(c, ";");
+            const char* const from = is_return ? c + 6 : memchr(c, '=', end - c);
+            const char* const read = from && *end == ';' ? voxel_kept(from + 1, end) : NULL;
+            if (read) {
+                int at = line;
+                for (const char* l = c; l < read; l++) at += *l == '\n';
+                problem(file, check_voxel, at, read, voxel_read(read));
+            }
+        }
+        if (*c == '{') {
+            const char* const arguments = depth ? NULL : memchr(start, '(', c - start);
+            if (arguments) gives_byte = has_word(start, arguments, "byte");
+            depth++;
+        } else if (*c == '}') {
+            depth -= depth > 0;
+        }
+        if (!depth && (*c == '}' || *c == ';')) start = c + 1;
+    }
+}
+
 static char* read_text(const char* path) {
     FILE* in = fopen(path, "rb");
     if (!in) return NULL;
@@ -473,11 +540,17 @@ static int is_sample(const char* path) {
     return name && !strcmp(name, "/_.c");
 }
 
+// where voxels are a model's, colours of its palette, no more than 255
+static int is_palette_file(const char* path) {
+    return !strncmp(path, "src/models/", 11) || !strncmp(path, "src/parts/", 10) || !strncmp(path, "src/bones/", 10) ||
+        !strcmp(path, "src/meshing/meshing3/fun/model_bake.c");
+}
+
 static int read_file(File* file) {
     memset(file->counts, 0, sizeof(file->counts));
     for (int i = 0; i < checks_count; i++) {
         const int in_tests = strstr(file->path, "/tst/") != NULL;
-        if (i == check_waits ? !in_tests : i == check_ecs || i == check_setm || i == check_reach || i == check_mainthread || i == check_haslink || i == check_places || i == check_folders ? !strncmp(file->path, "src/_/", 6) :
+        if (i == check_waits ? !in_tests : i == check_ecs || i == check_setm || i == check_reach || i == check_mainthread || i == check_haslink || i == check_places || i == check_folders || i == check_voxel ? !strncmp(file->path, "src/_/", 6) :
             in_tests || strstr(file->path, "/set/")) continue;
         if ((i == check_reach || i == check_mainthread) && (in_tests || strstr(file->path, "/dbg/"))) continue;
         if (i == check_places && (in_tests || strstr(file->path, "/dbg/") || !strncmp(file->path, "sam/", 4) || is_sample(file->path))) continue;
@@ -485,6 +558,7 @@ static int read_file(File* file) {
             if (strncmp(file->path, "sam/", 4) && !is_sample(file->path)) check_folder(file);
             continue;
         }
+        if (i == check_voxel && (in_tests || strstr(file->path, "/dbg/") || is_palette_file(file->path))) continue;
         char* text = read_text(file->path);
         if (!text) return 0;
         if (i != check_shaders) blank(text, i == check_globals || i == check_mainthread || i == check_places);    // a shader is its strings
@@ -496,23 +570,27 @@ static int read_file(File* file) {
         else if (i == check_mainthread) check_mainthreads(file, text);
         else if (i == check_haslink) check_has_links(file, text);
         else if (i == check_places) check_declarations(file, text);
+        else if (i == check_voxel) check_voxels(file, text);
         else check_shader_text(file, text);
         free(text);
     }
     return 1;
 }
 
-static int allowed(const char* baseline, Check check, const char* path) {
-    char line[512], name[16], file[448];
-    int count, found = 0;
-    FILE* in = fopen(baseline, "r");
-    while (in && !found && fgets(line, sizeof(line), in)) {
-        if (sscanf(line, "%15s %447s %d", name, file, &count) == 3 && !strcmp(name, check_names[check]) && !strcmp(file, path)) {
-            found = count;
-        }
+// a file's count in the baseline's text, 0 for none, and what's noted after it (up to the line's end), kept by --save
+static int allowed(const char* baseline, Check check, const char* path, const char** note, int* note_length) {
+    char key[512];
+    const int length = snprintf(key, sizeof(key), "%s %s ", check_names[check], path);
+    *note_length = 0;
+    for (const char* line = baseline; line && *line; line = strchr(line, '\n'), line += line != NULL) {
+        if (strncmp(line, key, length)) continue;
+        char* end;
+        const int count = (int) strtol(line + length, &end, 10);
+        *note = end;
+        *note_length = (int) strcspn(end, "\r\n");
+        return count;
     }
-    if (in) fclose(in);
-    return found;
+    return 0;
 }
 
 // the paths on stdin, a line each
@@ -573,6 +651,7 @@ int main(int argc, char** argv) {
         if (argc < 5 || strstr(files[i], argv[4])) read_file(&file);
     }
     if (list && !creates) return 0;
+    char* const baseline = read_text(argv[1]);
     FILE* out = save ? fopen(argv[1], "w") : NULL;
     int totals[checks_count] = { 0 }, over = 0, under = 0;
     for (int check = 0; !creates && check < checks_count; check++) {
@@ -584,9 +663,11 @@ int main(int argc, char** argv) {
             }
             const int count = file.counts[check];
             totals[check] += count;
-            if (out && count) fprintf(out, "%s %s %d\n", check_names[check], files[i], count);
+            const char* note = "";
+            int note_length;
+            const int most = allowed(baseline, (Check) check, files[i], &note, &note_length);
+            if (out && count) fprintf(out, "%s %s %d%.*s\n", check_names[check], files[i], count, note_length, note);
             if (save) continue;
-            const int most = allowed(argv[1], (Check) check, files[i]);
             under += count < most;
             if (count > most) {
                 over++;
@@ -597,6 +678,7 @@ int main(int argc, char** argv) {
         }
     }
     if (out) fclose(out);
+    free(baseline);
     int kinds[system_kinds] = { 0 };
     for (int i = 0; i < files_count; i++) {
         char* text = !strncmp(files[i], "src/", 4) && !strstr(files[i], "/tst/") && !strstr(files[i], "/dbg/") ? read_text(files[i]) : NULL;
@@ -618,7 +700,7 @@ int main(int argc, char** argv) {
     if (under) printf("[%d] files have fewer than their baseline: bash bsh/lint/style.sh --save\n", under);
     printf("[tst] [lint_style] systems: [%d] on the workers, on the main thread [%d] create, [%d] draw, place or play sounds, [%d] do neither\n",
         kinds[system_worker], kinds[system_creates], kinds[system_draws], kinds[system_idle]);
-    printf("[tst] [lint_style] %s [%d] raw ecs names, [%d] globals, [%d] shader faults, [%d] values set by getm, [%d] timed waits, [%d] reaches past a row, [%d] idle on the main thread, [%d] links asked by zox_has, [%d] declarations out of place, [%d] files in folders of other names, [%d] files over their baseline\n",
-        over ? "FAILED" : "PASSED", totals[check_ecs], totals[check_globals], totals[check_shaders], totals[check_setm], totals[check_waits], totals[check_reach], totals[check_mainthread], totals[check_haslink], totals[check_places], totals[check_folders], over);
+    printf("[tst] [lint_style] %s [%d] raw ecs names, [%d] globals, [%d] shader faults, [%d] values set by getm, [%d] timed waits, [%d] reaches past a row, [%d] idle on the main thread, [%d] links asked by zox_has, [%d] declarations out of place, [%d] files in folders of other names, [%d] voxels in bytes, [%d] files over their baseline\n",
+        over ? "FAILED" : "PASSED", totals[check_ecs], totals[check_globals], totals[check_shaders], totals[check_setm], totals[check_waits], totals[check_reach], totals[check_mainthread], totals[check_haslink], totals[check_places], totals[check_folders], totals[check_voxel], over);
     return over != 0;
 }

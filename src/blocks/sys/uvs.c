@@ -77,7 +77,10 @@ void tilemap_uv_system(iter* it) {
                 continue;
             }
             uint tilemap_index = texture_index - 1; // zox_getv(texture, TilemapIndex);
-            byte block_index = zox_getv(block, BlockIndex) - 1;
+            const ushort voxel = zox_getv(block, BlockIndex);
+            if (!voxel) {
+                continue;   // past block_index_max: no voxel draws it
+            }
             // Now
             byte face_index =
                 zox_has(texture, ChildIndex) ?
@@ -89,7 +92,7 @@ void tilemap_uv_system(iter* it) {
                 single_texture ?
                     faces_per_block :
                     1;
-            int block_uv_index = block_index * faces_per_block * uvs_per_face;
+            int block_uv_index = (voxel - 1) * faces_per_block * uvs_per_face;
             int uv_index =
                 block_uv_index +
                 (single_texture ? 0 : face_index * uvs_per_face);
@@ -131,9 +134,9 @@ void tilemap_uv_system(iter* it) {
                             unit_sizef));
                 uv_index += uvs_per_face;
             }
-            if (dbg_log >= 2) { // && block_index == 1) {
+            if (dbg_log >= 2) { // && voxel == 2) {
                 zox_log("   - Block [%i], Face [%i], UV Index [%i]",
-                    block_index,
+                    voxel - 1,
                     face_index,
                     uv_index);
             }

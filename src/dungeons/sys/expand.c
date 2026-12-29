@@ -47,7 +47,7 @@ void dungeon_block_system(iter* it) {
         if (!zox_valid(place->value)) {
             continue;
         }
-        byte place_id = zox_getv(place->value, BlockIndex);
+        ushort place_id = zox_getv(place->value, BlockIndex);
         if (!place_id) {
             zox_loge("Dungeon Wall is Empty.");
             continue;
@@ -113,7 +113,7 @@ void dungeon_block_system(iter* it) {
                     zox_octree_read_begin(check_lock);
                     const VoxelNode* check_subnode = get_VoxelNode((VoxelNode*) check_node, check_node_depth, check_positionl);
                     const byte check_exists = check_subnode != NULL;
-                    const byte check_value = check_exists ? check_subnode->value : 0;
+                    const ushort check_value = check_exists ? check_subnode->value : 0;
                     zox_octree_read_end(check_lock);
                     if (!check_exists || check_value == place_id || (check_value && (check_value == blocks.floor || check_value == blocks.ceiling))) {
                         continue;

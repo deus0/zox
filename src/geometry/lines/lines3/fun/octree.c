@@ -25,7 +25,7 @@ static void debug_octree_node(ecs* world, const debug_octree_style* style, const
         byte depth, float3 position, float scale) {
     const byte* kids = depth < style->target_depth ? octree_children(node, style->type_offset) : NULL;
     if (!kids) {
-        const byte value = octree_value(node);
+        const ushort value = octree_value(node);
         if (value == style->ignore || (style->skip_solid && compare &&
             octree_value(compare))) {
             return;

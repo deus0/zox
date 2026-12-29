@@ -36,7 +36,7 @@ static inline int terrain_voxel_at(ecs* world, entity terrain, int3 block) {
     };
     spinlock* lock = zox_octree_lock(world, chunk);
     zox_octree_read_begin(lock);
-    const byte voxel = getv_VoxelNode(zox_get(chunk, VoxelNode), depth, local);
+    const ushort voxel = getv_VoxelNode(zox_get(chunk, VoxelNode), depth, local);
     zox_octree_read_end(lock);
     return voxel;
 }

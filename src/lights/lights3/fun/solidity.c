@@ -31,7 +31,7 @@ byte block_own_light_of(ecs* world, entity block) {
 
 // does the voxel at position stop light: solid, or a door's part shut (not on in its chunk's ActiveOctree, vodes/doors)
 //  - actives: its chunk's ActiveOctree, NULL reads a door as shut
-static inline byte light_stops(link_table* solidity, const ActiveOctree* actives, byte depth, byte voxel, byte3 position) {
+static inline byte light_stops(link_table* solidity, const ActiveOctree* actives, byte depth, ushort voxel, byte3 position) {
     const byte stops = link_table_get(solidity, voxel);
     return stops && (stops != light_solidity_open || !actives || !getv_ActiveOctree(actives, depth, position));
 }
@@ -51,7 +51,7 @@ static inline byte light_step(byte light, byte channel) {
 }
 
 // light flooding into a voxel, a step from light (light_step), light_water_decay less into a liquid
-static inline byte light_flood_decay(byte light, byte voxel, link_table* liquids, byte channel, byte min_light) {
+static inline byte light_flood_decay(byte light, ushort voxel, link_table* liquids, byte channel, byte min_light) {
     light = light_step(light, channel);
     return link_table_get(liquids, voxel) ? light_dim(light, min_light) : light;
 }
@@ -84,7 +84,7 @@ static inline byte light_beam_above(
             return 0;
         }
         const byte3 p = { pos.x, up ? y - length : y, pos.z };
-        const byte voxel = v ? getv_VoxelNode(v, depth, p) : 0;
+        const ushort voxel = v ? getv_VoxelNode(v, depth, p) : 0;
         if (light_stops(solidity, up ? up_actives : actives, depth, voxel, p)) {
             return 0;
         }

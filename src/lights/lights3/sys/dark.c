@@ -1,6 +1,6 @@
 // an emitter the dark meets beside the voxel it darkened (position) lights it again: its light came from the
 //  emitter, the dark took it (a hole over it covered, the sun's dark flooding the room), and nothing else lit it back
-static inline void dark_relight_emitter(LightQueue* light_queue, link_table* glows, byte voxel, byte3 position, byte depth) {
+static inline void dark_relight_emitter(LightQueue* light_queue, link_table* glows, ushort voxel, byte3 position, byte depth) {
     const byte emitted = zox_no_emitters || !light_queue || !glows ? 0 : link_table_get(glows, voxel);
     if (!emitted) {
         return;
@@ -78,7 +78,7 @@ static inline byte dark_flood_light(
                 if (voxel_lock) {
                     spin_lock_read(voxel_lock);
                 }
-                byte voxel = getv_VoxelNode(n_root_vnode, depth, pos);
+                ushort voxel = getv_VoxelNode(n_root_vnode, depth, pos);
                 if (voxel_lock) {
                     spin_unlock_read(voxel_lock);
                 }
@@ -133,7 +133,7 @@ static inline byte dark_flood_light(
             continue;
         }
         // --- in-chunk ---
-        byte voxel = getv_VoxelNode(root_vnode, depth, pos);
+        ushort voxel = getv_VoxelNode(root_vnode, depth, pos);
         if (light_stops(solidity, actives, depth, voxel, pos)) {
             dark_relight_emitter(light_queue, glows, voxel, positionl, depth);
             continue; // solid → stop (light passes water, so does its dark)
@@ -254,7 +254,7 @@ byte dark_sunbeam(
     for (int y = top; y >= 0; y--) {
         pos.y = y;
         if (!started || y != top) {
-            const byte voxel = getv_VoxelNode(root_vnode, depth, pos);
+            const ushort voxel = getv_VoxelNode(root_vnode, depth, pos);
             if (light_stops(solidity, actives, depth, voxel, pos)) {
                 beam_stopped = 1;
                 break;
@@ -321,7 +321,7 @@ byte dark_sunbeam(
         byte relit = type == zox_light_type_dim_start ? light : light_dim(light, min_light);
         for (int y = top; y >= flood_start; y--) {
             pos.y = y;
-            const byte voxel = getv_VoxelNode(root_vnode, depth, pos);
+            const ushort voxel = getv_VoxelNode(root_vnode, depth, pos);
             if (link_table_get(liquids, voxel)) {
                 relit = light_dim(relit, min_light);
             }

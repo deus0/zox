@@ -64,7 +64,7 @@ static inline byte flood_light(
             if (voxel_lock) {
                 spin_lock_read(voxel_lock);
             }
-            byte neighbor_voxel = getv_VoxelNode(
+            ushort neighbor_voxel = getv_VoxelNode(
                 neighbor_voxels2,
                 depth,
                 pos);
@@ -104,7 +104,7 @@ static inline byte flood_light(
             continue;
         }
         // --- In-chunk: READ voxel, WRITE light in our own chunk only. ---
-        byte voxel = getv_VoxelNode(voxels, depth, pos);
+        ushort voxel = getv_VoxelNode(voxels, depth, pos);
         if (light_stops(solidity, actives, depth, voxel, pos)) {
             continue;
         }
@@ -241,7 +241,7 @@ void light_flood_system(iter* it) {
                 //  zox_loge("[r_LightQueue] position oob [%ix%ix%i]", pos.x, pos.y, pos.z);
                 continue;
             }
-            byte voxel = getv_VoxelNode(root_vnode, update.depth, update.pos);
+            ushort voxel = getv_VoxelNode(root_vnode, update.depth, update.pos);
             if (light_stops(&solidity, actives, update.depth, voxel, update.pos)) {
                 if (dbg_log) {
                     zox_log("[%s]: Light Flood Canceled at [%ix%ix%i] l[%i] flooded [%i]",

@@ -22,7 +22,7 @@ typedef struct {
     entity realm;
     int3 base;
     int3 size;
-    byte value;
+    ushort value;
     byte direction;
     byte data;
 } BlockPlace;

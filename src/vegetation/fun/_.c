@@ -57,7 +57,7 @@ static inline byte is_canopy(int dx, int dy, int dz) {
 // a tree's part inside one chunk (its bottom at chunk_y, global blocks): its trunk over the ground (height) and its
 //  canopy round the trunk's top, clipped to the chunk; the chunk above draws the rest (tst vegetation_across)
 static inline void vegetation_draw_tree(VoxelNode* voxels, byte depth, byte3 position, int chunk_y, byte hmultiplier,
-    int height, int trunk, byte wood_id, byte leaves_id)
+    int height, int trunk, ushort wood_id, ushort leaves_id)
 {
     const byte length = octree_size(depth);
     for (int h = 1; h <= trunk; h++) {
