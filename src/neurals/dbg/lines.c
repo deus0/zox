@@ -303,6 +303,20 @@ byte brain_do_line(ecs* world, entity brain, BrainNumbers* numbers, char* line) 
     if (!strcmp(what, "brain")) {
         return brain_do_settings(world, brain, &save);
     }
+    if (!strcmp(what, "pause") || !strcmp(what, "go")) {
+        zox_remove(brain, BrainSteps);
+        brain_hold(world, brain, *what == 'p');
+        return 1;
+    }
+    if (!strcmp(what, "step")) {
+        const char* word = strtok_r(NULL, " ", &save);
+        value = 1;
+        if ((word && !brain_read_number(word, &value)) || value < 1) {
+            return 0;
+        }
+        brain_step(world, brain, value);
+        return 1;
+    }
     if (!strcmp(what, "reward")) {
         if (!brain_read_number(strtok_r(NULL, " ", &save), &value)) {
             return 0;

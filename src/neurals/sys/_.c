@@ -8,10 +8,26 @@
 #include "learn.c"
 #include "brain.c"
 #include "growth.c"
+#include "hold.c"
 
 // each reads what other neurons wrote last frame, and writes only its own
 //  - a neuron's row is on one worker in all of these, they match the same tables: it finds who hears it, thinks, credits, then learns
 void zox_systems_neurals(ecs* world) {
+    zox_system(
+        neuron_hold_system,
+        zoxp_update,
+        [out] ?neurals.NeuronSignal,
+        [out] ?neurals.ClusterSignals,
+        [out] ?neurals.NeuronOwed,
+        [out] ?neurals.ClusterCall,
+        [out] ?neurals.BrainRewarded,
+        [none] neurals.NeuronHeld
+    );
+    zox_system(
+        brain_step_system,
+        zoxp_update,
+        [out] neurals.BrainSteps
+    );
     zox_system(
         neuron_listeners_system,
         zoxp_update,
@@ -28,7 +44,8 @@ void zox_systems_neurals(ecs* world) {
         neuron_steer_system,
         zoxp_update,
         [in] neurals.NeuronSteers,
-        [out] neurals.NeuronSteered
+        [out] neurals.NeuronSteered,
+        [none] !neurals.NeuronHeld
     );
     zox_system(
         cluster_call_system,
@@ -36,13 +53,15 @@ void zox_systems_neurals(ecs* world) {
         [in] neurals.ClusterAttention,
         [in] ?neurals.NeuronSteered,
         [out] ?neurals.ClusterCall,
-        [none] neurals.Cluster
+        [none] neurals.Cluster,
+        [none] !neurals.NeuronHeld
     );
     zox_system(
         brain_attend_system,
         zoxp_update,
         [in] neurals.BrainAttention,
-        [none] neurals.Brain
+        [none] neurals.Brain,
+        [none] !neurals.NeuronHeld
     );
     zox_system(
         cluster_rest_system,
@@ -50,7 +69,8 @@ void zox_systems_neurals(ecs* world) {
         [out] neurals.ClusterSignals,
         [out] ?neurals.NeuronTraces,
         [out] ?neurals.NeuronOwed,
-        [none] neurals.ClusterRests
+        [none] neurals.ClusterRests,
+        [none] !neurals.NeuronHeld
     );
     zox_system(
         neuron_think_system,
@@ -63,7 +83,8 @@ void zox_systems_neurals(ecs* world) {
         [in] ?neurals.NeuronThreshold,
         [in] ?neurals.NeuronSteered,
         [out] neurals.NeuronSignal,
-        [none] neurals.Neuron
+        [none] neurals.Neuron,
+        [none] !neurals.NeuronHeld
     );
     zox_system(
         cluster_think_system,
@@ -76,7 +97,8 @@ void zox_systems_neurals(ecs* world) {
         [in] ?neurals.NeuronSteered,
         [out] neurals.ClusterSignals,
         [none] neurals.Cluster,
-        [none] !neurals.ClusterRests
+        [none] !neurals.ClusterRests,
+        [none] !neurals.NeuronHeld
     );
     zox_system(
         neuron_credit_system,
@@ -89,7 +111,8 @@ void zox_systems_neurals(ecs* world) {
         [in] ?neurals.NeuronSteered,
         [out] neurals.NeuronTraces,
         [out] neurals.NeuronOwed,
-        [none] neurals.Neuron
+        [none] neurals.Neuron,
+        [none] !neurals.NeuronHeld
     );
     zox_system(
         cluster_credit_system,
@@ -104,7 +127,8 @@ void zox_systems_neurals(ecs* world) {
         [out] neurals.NeuronTraces,
         [out] neurals.NeuronOwed,
         [none] neurals.Cluster,
-        [none] !neurals.ClusterRests
+        [none] !neurals.ClusterRests,
+        [none] !neurals.NeuronHeld
     );
     zox_system(
         neuron_learn_system,
@@ -113,7 +137,8 @@ void zox_systems_neurals(ecs* world) {
         [in] neurals.NeuronTraces,
         [in] ?neurals.NeuronSteered,
         [out] neurals.NeuronLinks,
-        [none] neurals.Neuron
+        [none] neurals.Neuron,
+        [none] !neurals.NeuronHeld
     );
     zox_system(
         cluster_learn_system,
@@ -122,7 +147,8 @@ void zox_systems_neurals(ecs* world) {
         [in] neurals.NeuronTraces,
         [in] ?neurals.NeuronSteered,
         [out] neurals.ClusterWeights,
-        [none] neurals.Cluster
+        [none] neurals.Cluster,
+        [none] !neurals.NeuronHeld
     );
     zox_system(
         brain_reward_system,
@@ -130,7 +156,8 @@ void zox_systems_neurals(ecs* world) {
         [out] neurals.BrainReward,
         [out] neurals.BrainUsual,
         [out] neurals.BrainRewarded,
-        [none] neurals.Brain
+        [none] neurals.Brain,
+        [none] !neurals.NeuronHeld
     );
     zox_system(
         brain_act_system,
@@ -144,7 +171,8 @@ void zox_systems_neurals(ecs* world) {
         [out] neurals.BrainChances,
         [out] neurals.BrainAction,
         [out] ?neurals.NeuronOwed,
-        [none] neurals.Brain
+        [none] neurals.Brain,
+        [none] !neurals.NeuronHeld
     );
     // of tags that follow each other the second's system comes first (doc/engine/states.md#timing)
     // those with a rate of their own keep all their links
@@ -180,7 +208,8 @@ void zox_systems_neurals(ecs* world) {
         [in] timing.ClockDelta,
         [in] neurals.BrainUsual,
         [out] neurals.BrainProgress,
-        [none] neurals.BrainRoom
+        [none] neurals.BrainRoom,
+        [none] !neurals.NeuronHeld
     );
     zox_system_1(
         brain_grow_system,

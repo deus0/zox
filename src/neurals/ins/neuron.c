@@ -9,6 +9,7 @@ entity spawn_neuron(ecs* world, entity prefab, entity brain) {
     zox_name("neuron");
     zox_set_parent_non_fragment(world, e, brain);
     zox_add(e, FindListeners);
+    zox_set_tag(e, NeuronHeld, zox_has(brain, NeuronHeld));
     return e;
 }
 
@@ -18,6 +19,7 @@ entity spawn_cluster(ecs* world, entity prefab, entity brain) {
     zox_name("cluster");
     zox_set_parent_non_fragment(world, e, brain);
     zox_add(e, FindListeners);
+    zox_set_tag(e, NeuronHeld, zox_has(brain, NeuronHeld));
     return e;
 }
 

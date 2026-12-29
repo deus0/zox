@@ -5,6 +5,7 @@
 #include "steering.c"
 #include "attention.c"
 #include "growth.c"
+#include "hold.c"
 #include "script.c"
 
 zox_tag(Brain);
@@ -23,5 +24,6 @@ static void zox_components_neurals(ecs* world) {
     zox_components_steering(world);
     zox_components_attention(world);
     zox_components_growth(world);
+    zox_components_hold(world);
     zox_components_brain_script(world);
 }

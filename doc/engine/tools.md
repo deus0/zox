@@ -229,6 +229,7 @@ A neuron goes by a number, one of a cluster's as `10.3`. `4-9` and `10.0-7` are 
 | `brain attention 2` | how many clusters that have an attention run at once |
 | `say 5 1`, `reward 1` | a signal or a reward by hand |
 | `run 10` | so many frames, 60 a second |
+| `pause`, `step 1`, `go` | it stands still and can be edited, goes on for so many frames, or for good. What it does after is what it would have done |
 | `play choice.shown 200` | the situations of a file, times over, with how many it got right. A line of it is frames, what each sense gets, `= 1` the action wanted: rewarded 1 or -1 by it |
 | `print`, `print all` | all of it as lines, what each says and each link's trace after the `#`. A cluster over 32 neurons is summed up without `all` |
 | `changes` | only the lines that differ since the last `print` or `changes` |

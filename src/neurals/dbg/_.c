@@ -1,6 +1,7 @@
 #include "write.c"
 #include "graph.c"
 #include "lines.c"
+#include "open.c"
 #include "script.c"
 
 void zox_debug_neurals(ecs* world) {
@@ -12,4 +13,9 @@ void zox_debug_neurals(ecs* world) {
         [out] neurals.BrainScript
     );
     zox_disable(zox_id(brain_script_system));
+    zox_system_immediate_all(brain_lines_system, zoxp_writable,
+        [out] neurals.BrainLines,
+        [out] neurals.BrainNumbers
+    );
+    zox_disable(zox_id(brain_lines_system));
 }
