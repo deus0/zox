@@ -45,6 +45,11 @@ entity spawn_ware(ecs* world, entity vode, byte place, entity item, byte count, 
         zox_add(mesh, WareMesh);
         zox_setv(mesh, Brightness, 1);
         zox_setv(mesh, BlockBrightness, 0);
+        zox_setv(mesh, LocalRotation3D, quaternion_identity);
     }
     return e;
 }
+
+#include "price.c"
+#include "pay.c"
+#include "carry.c"

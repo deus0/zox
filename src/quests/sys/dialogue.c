@@ -1,7 +1,7 @@
 // a third of villagers give quests, picked by their seed (the same ones after a load), and every elder
 static inline byte is_quest_giver(ecs* world, entity e) {
     return zox_has(e, Elder) ||
-        (zox_has(e, Villager) && zox_has(e, Seed) && ((uint64_t) zox_getv(e, Seed) / 7) % 3 == 0);
+        (zox_has(e, Villager) && !zox_has(e, Merchant) && zox_has(e, Seed) && ((uint64_t) zox_getv(e, Seed) / 7) % 3 == 0);
 }
 
 // of quest dialogues, those of the quests an elder takes in (find quests: a town found) to the front, or all the others:
@@ -18,7 +18,7 @@ static uint quest_dialogues_of(ecs* world, entity* trees, uint count, byte elder
 }
 
 // Links a npc to a dialogue: a quest giver (is_quest_giver, tagged QuestGiver) one of the realm's quest dialogues and
-//  that dialogue's quest to give (its QuestLink), the rest a greeting
+//  that dialogue's quest to give (its QuestLink), a merchant what its realm's say (WareDialogue), the rest a greeting
 void character_dialogue_system(iter* it) {
     zox_sys_on_begin();
     uint capacity = 256;
@@ -40,7 +40,10 @@ void character_dialogue_system(iter* it) {
             length = quest_dialogues_of(world, trees, length, zox_has(e, Elder));
             is_give_quest = length > 0;     // its realm has none for it: it greets
         }
-        if (!is_give_quest) {
+        if (zox_has(e, Merchant)) {
+            length = zox_get_children_by_id(world, realm, trees, capacity, zox_id(WareDialogue));
+        }
+        if (!is_give_quest && !length) {
             length = zox_get_children_by_id(world, realm, trees, capacity, zox_id(Greetings));
         }
         if (!length) {

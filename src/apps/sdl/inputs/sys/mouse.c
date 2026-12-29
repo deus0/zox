@@ -111,6 +111,7 @@ void mouse_input_system(iter* it) {
                 if (zox_has(e2, ZevicePointerRight)) {
                     ZevicePointerRight* clicker = zox_getm(e2, ZevicePointerRight);
                     clicker->value = get_button_click_state(clicker->value, button_pressed_right);
+                    any_input->value |= devices_get_pressed(clicker->value);
                     if (dbg_log && clicker->value) {
                         zox_log("Mouse Right Clicked [%ix%i]", clicker->value);
                     }

@@ -82,6 +82,8 @@ doc/howto/tests.md), then the bug fixed there; the game test stays a tool, or go
   blocks of the characters' colours while another gpu test ran; seed 3 alone again was clean (2026-12-29)
 
 ## Play test findings
+- a scroll bar shows on the actionbar's end once a talk is over, all its slots fit (2026-12-29, any villager's talk)
+- clothes held in the hand (shorts) fill a third of the view in first person, from your own bar as from a shop (2026-12-29)
 - towns/glow_light (module suite) segfaulted once in CI (2026-12-18, run 50301845324) in getv_LightOctree, before the
   flood's neighbour voxel lock (1dc3b6def); passed 3 of 3 locally since. Watch for it again
 From playing the game: confirm, reproduce in a test, then fix. Fixed ones go to done.md.

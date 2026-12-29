@@ -11,6 +11,7 @@
 #include "elder_house.c"
 #include "shop.c"
 #include "shop_stock.c"
+#include "shop_buy.c"
 #include "home_light.c"
 #include "tunk_generate.c"
 #include "highways_by_hand.c"
@@ -63,6 +64,7 @@ void zox_tsts_towns(ecs* world) {
     zox_tsts_elder_house();
     zox_tsts_shop();
     zox_tsts_shop_stock();
+    zox_tsts_shop_buy();
     zox_tst_add("home_light", zox_tst_home_light_ready, zox_tst_home_light_check, 120);
     zox_tst_set_setup("home_light", NULL, 1);
     zox_tst_add("home_light_border", zox_tst_home_light_border_ready, zox_tst_home_light_border_check, 120);

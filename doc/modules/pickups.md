@@ -31,9 +31,8 @@ Registered in `src/pickups/sys/_.c`.
 | `pickup_taken_event` | `fun/collision.c` | an observer on `PickupTaken`: removes the tag at the merge |
 
 ## Functions others use
-None: every function in `fun/` is used only inside the module. The way in is `ins/`: `spawn_item_world` and
-`spawn_item_world_from_meta` (`ins/pickup.c`) spawn a world item, and `spawn_item_world_from_meta` is used by
-`src/quests/fun/reward.c`.
+None in `fun/`. The way in is `ins/pickup.c`: `spawn_item_world` and `spawn_item_world_from_meta` spawn a world item, and
+`give_or_drop_item` gives a character an item or drops it at its feet when it has no room (a quest's reward, what's bought).
 
 ## Tests
 - `body_drops` (`tst/body_drops.c`): a dying character drops what it carries, a part of its body rarely, two more rarely, never all

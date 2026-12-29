@@ -5,26 +5,27 @@
 //    behind; from its right its own depths, wider than tall sides the right way up
 //  - its icon waits while its model is Generating, then draws within a few frames; round it an outline, past that clear
 //  - an icon with a glow: the same picture, colour behind it; one without is the same as spawn_texture_from_vox's
+//  - a small model, the same in the corner of a grid twice as big (a coin, food, a potion), has the same picture, not none
 //  - the graph never written
 //  - zox_tst_shot=1 saves them: tst/meshing/model_icon/
 //  - run: bash bsh/tst.sh model_icon
 #define zox_tst_mi_depth 4
-static entity zox_tst_mi_model;
-static entity zox_tst_mi_icons[3];      // plain, by the old name, with a glow
+static entity zox_tst_mi_model, zox_tst_mi_small;
+static entity zox_tst_mi_icons[4];      // plain, by the old name, with a glow, the small model's
 static int zox_tst_mi_frames;
 static byte zox_tst_mi_early;
 static char* zox_tst_mi_before;
 static const color zox_tst_mi_glow = { 60, 220, 120, 220 };
 
-static void zox_tst_mi_spawn(ecs* world) {
+static entity zox_tst_mi_spawn(ecs* world, byte depth) {
     const entity e = zox_new();
     VoxelNode tree;
     create_VoxelNode(&tree);
     for (int y = 0; y < 12; y++) for (int x = 0; x < 12; x++) for (int z = 0; z < 2; z++) {
-        set_VoxelNode(&tree, zox_tst_mi_depth, (byte3) { x, y, (x < 6 ? 14 : 8) + z }, 1);
+        set_VoxelNode(&tree, depth, (byte3) { x, y, (x < 6 ? 14 : 8) + z }, 1);
     }
-    set_VoxelNode(&tree, zox_tst_mi_depth, (byte3) { 3, 6, 15 }, 2);
-    set_VoxelNode(&tree, zox_tst_mi_depth, (byte3) { 3, 6, 14 }, 3);
+    set_VoxelNode(&tree, depth, (byte3) { 3, 6, 15 }, 2);
+    set_VoxelNode(&tree, depth, (byte3) { 3, 6, 14 }, 3);
     zox_set_ptr(e, VoxelNode, tree);
     collapse_VoxelNode(&tree);
     color_rgb palette[3] = { { 100, 110, 120 }, { 240, 240, 240 }, { 200, 0, 0 } };
@@ -33,11 +34,11 @@ static void zox_tst_mi_spawn(ecs* world) {
     const MaterialIDs materials = { .value = kinds, .length = 3 };
     zox_set_ptr(e, ColorRGBs, colors);
     zox_set_ptr(e, MaterialIDs, materials);
-    zox_setv(e, NodeDepth, zox_tst_mi_depth);
+    zox_setv(e, NodeDepth, depth);
     zox_setv(e, ChunkSize, ((int3) { 12, 12, 16 }));
     initialize_voxel_lock(world, e);
     zox_add(e, Generating);
-    zox_tst_mi_model = e;
+    return e;
 }
 
 byte zox_tst_model_icon_ready(ecs* world) {
@@ -45,15 +46,17 @@ byte zox_tst_model_icon_ready(ecs* world) {
     const int frame = zox_tst_mi_frames++;
     if (!frame) {
         zox_tst_mi_before = zox_tst_graph_text(world, zox_get_link(world, prefab_model_icon, NodeGraphLink), "graph_before.txt");
-        zox_tst_mi_spawn(world);
+        zox_tst_mi_model = zox_tst_mi_spawn(world, zox_tst_mi_depth);
+        zox_tst_mi_small = zox_tst_mi_spawn(world, zox_tst_mi_depth + 1);
         const byte2 size = byte2_single(octree_size(zox_tst_mi_depth));
         zox_tst_mi_icons[0] = spawn_model_icon(world, zox_tst_mi_model, size, direction_front, color_clear);
         zox_tst_mi_icons[1] = spawn_texture_from_vox(world, zox_tst_mi_model, size, direction_front);
         zox_tst_mi_icons[2] = spawn_model_icon(world, zox_tst_mi_model, size, direction_front, zox_tst_mi_glow);
+        zox_tst_mi_icons[3] = spawn_model_icon(world, zox_tst_mi_small, size, direction_front, color_clear);
         return 0;
     }
     byte drawn = 0;
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < 4; i++) {
         drawn += !texture_generating(world, zox_tst_mi_icons[i]);
     }
     if (frame < 8) {
@@ -62,9 +65,10 @@ byte zox_tst_model_icon_ready(ecs* world) {
     }
     if (frame == 8) {
         zox_remove(zox_tst_mi_model, Generating);
+        zox_remove(zox_tst_mi_small, Generating);
         return 0;
     }
-    return drawn == 3;
+    return drawn == 4;
 }
 
 static void zox_tst_model_icon_bake(ecs* world) {
@@ -86,8 +90,8 @@ static void zox_tst_model_icon_bake(ecs* world) {
 void zox_tst_model_icon_check(ecs* world) {
     zox_tst_check(!zox_tst_mi_early, "[%i] icons drawn while their model was generating", zox_tst_mi_early);
     zox_tst_model_icon_bake(world);
-    const TextureData* data[3];
-    for (int i = 0; i < 3; i++) {
+    const TextureData* data[4];
+    for (int i = 0; i < 4; i++) {
         data[i] = zox_get(zox_tst_mi_icons[i], TextureData);
         zox_tst_check(data[i]->length == 256, "icon [%i] has [%i] pixels", i, data[i]->length);
         if (data[i]->length != 256) {
@@ -96,7 +100,7 @@ void zox_tst_model_icon_check(ecs* world) {
     }
     // 12 x 12 in the middle of 16: from 2 on
     const TextureDepth* depths = zox_get(zox_tst_mi_icons[0], TextureDepth);
-    int wrong = 0, clear = 0, outline = 0, same = 0, glowing = 0;
+    int wrong = 0, clear = 0, outline = 0, same = 0, glowing = 0, lost = 0;
     for (int y = 0; y < 16; y++) {
         for (int x = 0; x < 16; x++) {
             const int i = y * 16 + x;
@@ -106,6 +110,7 @@ void zox_tst_model_icon_check(ecs* world) {
             clear += !in && !ring && data[0]->value[i].a;
             outline += ring && !color_equal(data[0]->value[i], color_black);
             same += (in || ring) && !color_equal(data[0]->value[i], data[2]->value[i]);
+            lost += data[0]->value[i].a != data[3]->value[i].a;
             glowing += !in && !ring && data[2]->value[i].a && data[2]->value[i].g == zox_tst_mi_glow.g;
         }
     }
@@ -113,6 +118,7 @@ void zox_tst_model_icon_check(ecs* world) {
     zox_tst_check(!clear && !outline, "[%i] pixels round it aren't clear, [%i] of its outline aren't black", clear, outline);
     zox_tst_check(!same && glowing > 20, "with a glow [%i] of its own pixels changed, [%i] glow round it", same, glowing);
     zox_tst_check(!memcmp(data[0]->value, data[1]->value, 256 * sizeof(color)), "spawn_texture_from_vox's icon isn't the same");
+    zox_tst_check(!lost, "[%i] pixels of a small model's icon aren't its own at full size", lost);
     const color* icon = data[0]->value;
     const color lit = icon[13 * 16 + 2], away = icon[2 * 16 + 13], foot = icon[6 * 16 + 8], past = icon[6 * 16 + 11];
     const color glass = icon[8 * 16 + 5], beside = icon[8 * 16 + 4];
@@ -125,10 +131,11 @@ void zox_tst_model_icon_check(ecs* world) {
         save_texture_to_bmp(zox_tst_path("icon.bmp"), data[0], int2_single(16));
         save_texture_to_bmp(zox_tst_path("icon_glow.bmp"), data[2], int2_single(16));
     }
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < 4; i++) {
         zox_delete(zox_tst_mi_icons[i]);
     }
     zox_delete(zox_tst_mi_model);
+    zox_delete(zox_tst_mi_small);
 }
 
 void zox_tsts_model_icon() {

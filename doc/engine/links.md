@@ -126,7 +126,9 @@ void zox_components_chunks3(ecs* world) {
 }
 ```
 
-- Callbacks are queued and run once per frame at `zoxp_begin`, so they can add, remove and delete as normal.
+- Callbacks are queued and run once per frame at `zoxp_begin`, so they can add, remove and delete as normal. They can't make an
+  entity (`spawn_*`, `zox_new`): the workers are on, flecs stops there with "cannot create entities in multithreaded mode"
+  (a shop's label, 2026-12-29).
 - `e` may already be deleted (when the linking entity was deleted). Check `zox_valid(e)` before changing it.
 - `target` is 0 if it was deleted.
 

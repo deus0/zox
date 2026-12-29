@@ -104,3 +104,17 @@ entity spawn_item_world(
     }
     return pickup;
 }
+
+// gives a character count of a realm item; with no room for it, it drops at its feet
+byte give_or_drop_item(ecs* world, entity character, entity item, byte count) {
+    if (give_item(world, character, item, count)) {
+        return 1;
+    }
+    if (!zox_has(character, Position3D)) {
+        return 0;
+    }
+    const entity pickup = spawn_item_world_from_meta(world, zox_get_link(world, character, RealmLink),
+        zox_get_link(world, character, TerrainLink), item, zox_getv(character, Position3D), item_pickup_scale);
+    zox_setv(pickup, Quantity, count);
+    return 1;
+}

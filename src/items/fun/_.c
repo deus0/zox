@@ -109,6 +109,11 @@ void take_user_items(ecs* world, entity user, entity item, uint count) {
             quantity->value -= taken;
             count -= taken;
             zox_add(e, QuantityDirty);
+            zox_each_linked(world, DataLink, e, slot) {
+                if (zox_has(slot, Slot)) {
+                    zox_add(slot, DataDirty);   // its count shown
+                }
+            }
         }
     }
 }

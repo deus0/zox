@@ -1,4 +1,4 @@
-// tst: quest_reward_drop, a quest's reward with no room for it drops at the character's feet (fun/reward.c give_or_drop_item)
+// tst: quest_reward_drop, a quest's reward with no room for it drops at the character's feet (pickups' give_or_drop_item)
 //  - quest_collect's character, its 4 slots full of other items: handing in drops the hat and the 7 coins as pickups there,
 //      its slots hold what they did
 //  - another with a slot free: the hat goes in it, only the coins drop

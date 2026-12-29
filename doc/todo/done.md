@@ -10,6 +10,11 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
   cleaned, the host limits how often (modules/logs.md, tst chat_line, network_lan_chat). Tab held, or Select, lists who's in the room, the host and yourself marked (tst network_lan_players)
 - 2026-12-29 [networking] a room wasn't found from another machine when a vpn had the way out: 255.255.255.255 goes out of one network only. Asked on each now. Tests of
   several programs, each on a machine of its own with nothing drawn, showed it (tst network_lan_vpn, network_lan)
+- 2026-12-29 [towns] a shop's wares are bought: looked at one turns with its name and price over it, taken it's in the hand and on a slot of its own
+  beside the dimmed bar, the merchant takes the price with change back. Not paid for, it's back in its place (tst shop_buy)
+- 2026-12-29 [meshing] coins, food and potions had blank icons: a model smaller than its grid was read a depth too coarse (tst model_icon)
+- 2026-12-29 [items] what's taken from a stack shows on its slot at once, the old count stayed till something else changed it (tst shop_buy)
+- 2026-12-29 [inputs] a right click counts as using the mouse: it did nothing till a key or the left button had been pressed
 - 2026-12-29 [vodes] a gamepad was stuck in a bed, a chest and a sign, nothing selected: they changed the player's state and never said so, so its
   navigator stayed off as in play. One function does both now (`player_state_to`), and B or Escape gets out of bed as "Wake" does (tst window_back,
   bed_pad)

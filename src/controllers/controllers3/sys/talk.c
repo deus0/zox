@@ -2,6 +2,7 @@
 //  - first person who its ray is on, an XR hand (a caster for a character: CharacterLink) who its own is on
 //  - its body seen (third person, from above, a platformer) who its ray is on too, else the closest in front of it; no one
 //    when its ray's on a block with a use, a door: that's what it uses (block_activate_system)
+//  - no one while it's on a ware (WareLook): that's what it takes (ware_take_system)
 void player_talk_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
@@ -10,7 +11,7 @@ void player_talk_system(iter* it) {
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(TriggerActionB, trigger);
-        if (trigger->value != zox_dirty_active) {
+        if (trigger->value != zox_dirty_active || zox_is_linked_any(world, e, WareLook)) {
             continue;
         }
         const entity linked = zox_get_link(world, e, CharacterLink);

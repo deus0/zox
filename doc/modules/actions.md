@@ -12,6 +12,7 @@ gets its placement preview, and `/give` gives a realm's skill or item to a chara
 | `ActiveActionDirty` | a state, the active action changed: the hand and the reach update on it |
 | `ActionIndex` | a byte, the action's slot in the action bar |
 | `HeldAction` | a tag, marks the mesh of an item held in the hand |
+| `CarryLink` | a link from a character to what it carries that isn't its own, a shop's ware ([vodes.md](vodes.md#wares)): held over what's picked on its bar, `ActiveAction` 0 meanwhile. A slot picked lets go of it |
 
 ## Systems and events
 | System or event | File | What it does |

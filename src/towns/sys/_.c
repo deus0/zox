@@ -8,6 +8,7 @@
 #include "map_marker.c"
 #include "start.c"
 #include "stock.c"
+#include "shop_left.c"
 
 void zox_systems_towns(ecs* world) {
     zox_system(
@@ -105,6 +106,7 @@ void zox_systems_towns(ecs* world) {
         [none] towns.StockDisplay,
         [none] (chunks3.ChunkLink, *)
     );
+    zox_system(shop_left_system, zoxp_update, [in] transforms3.Position3D, [none] (actions.CarryLink, *));
     zox_on_add(town_left_event, [none] towns.TownLeft);
     zox_filter(towns, [in] blocks.BlockPosition2, [none] towns.Town);
     zox_system_ctx_1(

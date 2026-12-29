@@ -108,14 +108,15 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
         4. sounds and rays in update, matrices measured on the main thread
         5. tags put on and taken off in one frame, then drawing first
         6. poses in update, once every limb is moved by its muscles
-10. [ ] [towns] shops: dyes, a merchant, the shop's house, then buying (in work, [next.md](next.md)), then smithy, farmhouse and guard tower
-      - done: dyes, merchants, the shop's house with its merchant in it, an item's worth, its stock. Next buying
+10. [ ] [towns] shops, then smithy, farmhouse and guard tower
+      - done: dyes, merchants, the shop's house with its merchant in it, an item's worth, its stock, buying
+      - its merchant stops you at the door with a ware you haven't paid for, till then it only goes back to its place
+      - its merchant turns after you while you carry one, now only their head does, as any npc's
       - its merchant is behind the counter at night too, who should sleep over the shop ([shops.md](../design/shops.md))
       - an npc picks what it wears itself, by what it sees an item is worth ([items.md](../design/items.md#worth)): merchants go for the
         dearest hat they can afford. With the shop's prices, both need an item's worth
       - it sells zoxballs, potions, gear and the rest, a kind rolled first so blocks don't fill it, a potion and a zoxball always there
       - decor for your home is a kind of its own there (furniture, rugs, paintings, clocks), new ones made as files turn up by themselves
-      - taking a ware puts away what you held, the actionbar shows it with its price, the merchant watches you till you pay or put it back
 11. [ ] [towns] the houses there are now, gone over for polish once the shop is in: each type shot by view_structure in and out, by day and
       night, what looks plain or wrong listed with its picture, then done a type at a time, what the shop does well (awning, wide
       windows, lamps, a sign) reused where it fits

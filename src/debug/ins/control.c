@@ -15,7 +15,7 @@
 //    its layer and parent, the mouse's lock, in XR the right hand's selection and its ray's canvas, then each game
 //    ray's block or character (target: each hand's, the head's while it's cast, control_rays.c)
 //  - near <block, kind or name> [radius]: the closest blocks or characters (door, bed, villager, slime, quest giver, a
-//    name or entity number; town: a town's middle, house: a home's), each's yaw from the body's facing, heading (the
+//    name or entity number; town: a town's middle, house: a home's, shop, ware), each's yaw from the body's facing, heading (the
 //    head's room: head heading pitch), pitch, distance | goto <the same> [radius]: the character walks itself to the
 //    nearest (control_goto.c) | goto off
 //  - move x y z: the character put that many blocks away at once, i.e. to make chunks stream in

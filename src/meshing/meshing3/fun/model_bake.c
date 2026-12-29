@@ -92,7 +92,8 @@ static void model_bake_place(color* data, byte* depths, int2 size, const color* 
 }
 
 // a model bake node's step: its "model" (PinA) drawn from its "side" (PinB) in the middle of e's pixels, over what's
-//  there, its depths e's (TextureDepth); at a coarser depth if it's too big for them
+//  there, its depths e's (TextureDepth); at a coarser depth if it's too big for them (a small
+//  model in a bigger grid isn't: its voxels fit)
 void model_bake_step(const StackRun* run, entity e, TextureData* data, int2 size) {
     ecs* world = run->world;
     TextureDepth* depths = zox_has(e, TextureDepth) ? zox_getm(e, TextureDepth) : NULL;
@@ -120,8 +121,7 @@ void model_bake_step(const StackRun* run, entity e, TextureData* data, int2 size
         .depth = model_depth,
         .side = side ? *side : direction_front };
     v.size = vox_side_size(zox_getv(model, ChunkSize), v.side);
-    const byte texture_depth = next_power_of_two_root(int_max(size.x, size.y));
-    while (v.depth && (v.depth > texture_depth || v.size.x > size.x || v.size.y > size.y)) {
+    while (v.depth && (v.size.x > size.x || v.size.y > size.y)) {
         v.depth--;
         v.size = (int2) { (v.size.x + 1) / 2, (v.size.y + 1) / 2 };
     }

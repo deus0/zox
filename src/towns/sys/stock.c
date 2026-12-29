@@ -15,6 +15,10 @@ static entity shop_at(ecs* world, int3 block) {
     return found;
 }
 
+static entity shop_at_position(ecs* world, entity terrain, float3 position) {
+    return shop_at(world, real_position_to_block_position(position, zox_getv(terrain, BlockScale)));
+}
+
 // one of a group's by a seed, the dearest of a roll for each step settled
 static LootItem shop_pick(ecs* world, entity group, uint seed, byte settled) {
     LootItem best = { 0 };

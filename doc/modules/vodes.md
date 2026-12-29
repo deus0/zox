@@ -17,7 +17,7 @@ a hit block's health and its cracks.
 |---|---|---|
 | [vodes3](../../src/vodes/vodes3) | block voxes spawned, lit, shown and let go; one of a kind up close; health, cracks, smashing, fire | 2370 |
 | [chests](../../src/vodes/chests) | the lid, its window, its loot | 610 |
-| [wares](../../src/vodes/wares) | what lies on a display for sale | 110 |
+| [wares](../../src/vodes/wares) | what lies on a display for sale, taken, carried and paid for | 604 |
 | [signs](../../src/vodes/signs) | words on a board or a side | 320 |
 | [beds](../../src/vodes/beds) | sleeping, waking, the respawn point | 310 |
 | [doors](../../src/vodes/doors) | opening, the swing about a hinge | 250 |
@@ -152,6 +152,18 @@ A shop stocks its displays ([towns/sys/stock.c](../../src/towns/sys/stock.c)): a
 - Shelves take the group's loots in turn, so as many places in a row as it has loots show one of each. A loot that's an item is always
   that one: what every shop has. A stand has any
 - Each roll is made once more for each step the town is settled (`town_settled`), the dearest kept (`item_worth`)
+
+Buying one, from looking to paid ([shops.md](../design/shops.md)):
+
+- `ware_look_system` links a caster (a player's character, a headset's hand) to the ware its ray passes closest to: `WareLook`. Added, the
+  ware turns and its name and price hang over it, unlinked it fades and goes (`eve/price.c`, `ins/label.c`)
+- A use while it's looked at (`ware_take_system`) links the character to it, `CarryLink` ([actions.md](actions.md)): it's drawn in the hand
+  and hidden on its display. The bar dims and a slot beside it has its icon and price (`carry_slot_show`)
+- It's still its display's ware, nothing about it is saved. So however the link goes, it's back in its place: a slot of the bar picked, no
+  said, death, the game left, or out of its shop (`shop_left_system` in towns). `ware_let_go` is the link's one unlink callback
+- `ware_pay` takes the price in the realm's coins, the basest first with change back (`user_pay`), gives the item, marks its place sold
+- A merchant's talk is a graph of the realm's (`spawn_ware_dialogue`, the game's lines). Its nodes go on by themselves (`ware_talk_event`):
+  `NodeCarries` offers what's carried or greets, `NodePay`, `NodePutBack`. A tavern can use them as they are
 
 ## Chests
 

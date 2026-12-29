@@ -7,8 +7,7 @@ static inline float4 held_item_rotation() {
 #define held_grip_curl 0.75f
 
 // a hand's fingers closed round what has a grip (its kind's ItemOffset), open again without
-static void hold_fingers(ecs* world, entity hand, entity held) {
-    const entity kind = zox_valid(held) ? zox_getp(world, held) : 0;
+static void hold_fingers(ecs* world, entity hand, entity kind) {
     const float curl = zox_valid(kind) && zox_has(kind, ItemOffset) ? held_grip_curl : 0;
     hand_bone_curl(world, hand, (float[5]) { curl, curl, curl, curl, curl });
 }
@@ -54,9 +53,12 @@ void active_action_hold_system(iter* it) {
             continue;
         }
         // its weapon (fun/wield.c): drawn as its skill's picked, put back as another is (an item: back at once)
-        const entity stand_in = zox_valid(aaction->value) ? zox_get_link(world, aaction->value, ActionHeld) : 0;
+        //  - carrying something, that's what's held, its own put back as for any item
+        const entity carried = zox_get_link(world, e, CarryLink);
+        const entity stand_in = zox_valid(carried) ? zox_get_link(world, carried, ItemLink) :
+            zox_valid(aaction->value) ? zox_get_link(world, aaction->value, ActionHeld) : 0;
         const byte item_picked = zox_valid(stand_in) || (zox_valid(aaction->value) && zox_has(aaction->value, Item));
-        const entity picked = wield_wanted(world, e, aaction->value);
+        const entity picked = item_picked ? 0 : wield_wanted(world, e, aaction->value);
         entity drawn = wield_drawn(world, e);
         // leaning on it, no skill using it: in the hand from the start
         const byte leans = picked && wield_slot(world, e, aaction->value) != picked;
@@ -72,7 +74,8 @@ void active_action_hold_system(iter* it) {
             wield_reach(world, e, picked ? picked : drawn, picked ? aaction->value : zox_get_link(world, drawn, DataLink));
         }
         // held: the item picked, else its weapon while it's out
-        const entity held = item_picked ? aaction->value : drawn ? zox_get_link(world, drawn, DataLink) : 0;
+        const entity held = item_picked ? (zox_valid(carried) ? carried : aaction->value) : drawn ? zox_get_link(world, drawn, DataLink) : 0;
+        const entity meta = zox_valid(stand_in) ? stand_in : zox_valid(held) ? zox_getp(world, held) : 0;
         entity skeleton = zox_get_link(world, e, SkeletonLink);
         if (!zox_valid(skeleton)) {
             continue;
@@ -108,7 +111,7 @@ void active_action_hold_system(iter* it) {
             }
         }
         if (zox_valid(hand)) {
-            hold_fingers(world, hand, held);
+            hold_fingers(world, hand, meta);
         }
         // its guard further out while it holds an item (bones/dat/swings.c swing_guard_held)
         if (spawn_held && !zox_has(skeleton, HoldingItem)) {
@@ -126,7 +129,6 @@ void active_action_hold_system(iter* it) {
         float3 position = zox_valid(hand) ?
             hand_position :
             body_position;
-        entity meta = item_picked && zox_valid(stand_in) ? stand_in : zox_getp(world, held);
         // its model still meshing: held once it is (active_action_restore_system asks again), not a cube for now
         if (!item_mesh_ready(world, meta)) {
             continue;
@@ -201,7 +203,7 @@ void active_action_restore_system(iter* it) {
         zox_sys_e();
         zox_sys_i(ActiveAction, aaction);
         zox_sys_o(ActiveActionDirty, dirty);
-        if (dirty->value || (!action_holds_item(world, aaction->value) && !wield_drawn(world, e) &&
+        if (dirty->value || (!action_holds_item(world, aaction->value) && !wield_drawn(world, e) && !zox_is_linked_any(world, e, CarryLink) &&
             !(zox_has(e, LeansOnHeld) && wield_wanted(world, e, aaction->value)))) {
             continue;
         }

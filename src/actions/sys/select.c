@@ -59,7 +59,8 @@ void active_action_system(iter* it) {
             // zox_loge("Actionslot invalid");
             continue;
         }
-        entity action = zox_get_link(world, action_slot, DataLink);
+        // its own put away while it carries something (CarryLink)
+        entity action = zox_is_linked_any(world, e, CarryLink) ? 0 : zox_get_link(world, action_slot, DataLink);
         if (action != aaction->value) {
             aaction->value = action;
             dirty->value = zox_dirty_trigger;

@@ -10,7 +10,7 @@
 #define worth_stat 3.0f         // each point it adds to its wearer's stats
 #define coin_step 10
 
-static uint coin_worth(byte level) {
+uint coin_worth(byte level) {
     uint worth = 1;
     for (byte i = 1; i < level; i++) {
         worth *= coin_step;

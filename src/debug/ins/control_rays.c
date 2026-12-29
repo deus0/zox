@@ -156,21 +156,36 @@ static void control_near_characters(ecs* world, entity player, float3 eyes, cons
     zox_each_end();
 }
 
-// the places within reach: "town" a town's middle, "house" or "home" a home's (at the eyes' height: goto walks flat)
+// a shop's wares within reach: "ware", or named as their item is
+static void control_near_wares(ecs* world, float3 eyes, const char* word, float reach, control_found* found, int* count) {
+    zox_each_begin(Ware);
+        const float3 at = zox_getv(e, Position3D);
+        const entity item = zox_get_link(world, e, ItemLink);
+        const char* name = zox_valid(item) && zox_has(item, ZoxName) ? zox_getv(item, ZoxName) : "";
+        if (float3_distance(eyes, at) <= reach && (control_name_has("ware", word) || control_name_has(name, word))) {
+            char label[80];
+            snprintf(label, sizeof(label), "%s [ware %u]", name, ware_price(world, e));
+            control_near_add(found, count, eyes, at, e, label);
+        }
+    zox_each_end();
+}
+
+// the places within reach: "town" a town's middle, "house" or "home" a home's, "shop" (at the eyes' height: goto walks flat)
 static void control_near_places(ecs* world, float3 eyes, const char* word, float reach, float scale, control_found* found, int* count) {
     const byte town = !strcmp(word, "town"), home = !strcmp(word, "house") || !strcmp(word, "home");
-    if (!town && !home) {
+    const byte shop = !strcmp(word, "shop");
+    if (!town && !home && !shop) {
         return;
     }
     zox_each_begin(BlockPosition2);
-        if (town ? !zox_has(e, Town) : !zox_has(e, Home)) {
+        if (town ? !zox_has(e, Town) : shop ? !zox_has(e, ShopHouse) : !zox_has(e, Home)) {
             continue;
         }
         const int2 p = zox_getv(e, BlockPosition2);
         const float3 at = { (p.x + 0.5f) * scale, eyes.y, (p.y + 0.5f) * scale };
         if (float3_distance(eyes, at) <= reach) {
             char label[80];
-            snprintf(label, sizeof(label), "%s [%i %i]", town ? "town" : "home", p.x, p.y);
+            snprintf(label, sizeof(label), "%s [%i %i]", town ? "town" : shop ? "shop" : "home", p.x, p.y);
             control_near_add(found, count, eyes, at, 0, label);
         }
     zox_each_end();
@@ -198,12 +213,14 @@ static int control_find(ecs* world, entity player, const char* rest, control_fou
     if (!word[0] || !zox_valid(camera) || !zox_valid(local_terrain)) {
         return -1;
     }
+    const float block = zox_getv(local_terrain, BlockScale), places = *radius * block;    // known far past the blocks that are
     *radius = int_max(1, int_min(*radius, 64));
     *eyes = zox_getv(camera, Position3D);
     int count = 0;
     control_near_blocks(world, local_terrain, *eyes, word, *radius, found, &count);
-    control_near_characters(world, player, *eyes, word, *radius * zox_getv(local_terrain, BlockScale), found, &count);
-    control_near_places(world, *eyes, word, *radius * zox_getv(local_terrain, BlockScale), zox_getv(local_terrain, BlockScale), found, &count);
+    control_near_characters(world, player, *eyes, word, *radius * block, found, &count);
+    control_near_wares(world, *eyes, word, *radius * block, found, &count);
+    control_near_places(world, *eyes, word, places, block, found, &count);
     qsort(found, count, sizeof(*found), control_found_closer);
     return count;
 }

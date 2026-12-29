@@ -2,7 +2,7 @@ byte is_action_frame(ecs* world, entity frame) {
     return zox_valid(frame) && zox_has(frame, ActionFrame);
 }
 
-// a player swapped its action (set_character_action adds ActionSwapped): its sound
+// a player swapped its action (set_character_action adds ActionSwapped): its sound, its own thing in hand again, what it carried let go of
 //  - added from worker threads too (a touch tap's click system), the observer runs at the merge on the main thread
 //  - a non fragmenting tag, so removing it here doesn't move the character's table
 void on_action_swapped(iter* it) {
@@ -10,6 +10,7 @@ void on_action_swapped(iter* it) {
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         spawn_sound_from_file_name(world, prefab_sound, "swap_action", 0, 1);
+        zox_set_link(world, e, CarryLink, 0);
         zox_remove(e, ActionSwapped);
     }
 }
