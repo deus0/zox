@@ -226,6 +226,18 @@ Examples include:
 
 The movement should emerge from each creature's skeleton, proportions, joints and movement style. A creature's anatomy should influence how it walks, turns, balances and interacts with the world.
 
+### A floating jelly
+
+A slime's kin that floats and doesn't fly, after the jellyfish of Metroid and Hollow Knight (2026-12-29). A soft round bell, see through, a
+core glowing in it, and tentacles hanging under.
+
+- It keeps itself up by a push of its own: the bell squeezes and it rises, then sinks slowly as it opens. It never holds still in the air, and never
+  hurries but when it strikes. A hit knocks it off and it drifts back
+- A tentacle is a chain of ordinary short bones on soft joints, thin and light, with muscles too weak to hold it up. So it trails behind,
+  swings on as the bell stops, lies over an edge and slides round a wall, all by the same forces as an arm. Nothing plays it
+- What it does with them is the same muscles asked for more: they curl round who it caught, or go stiff to sting
+- Dead, its muscles let go: the bell sinks and goes flat, its tentacles heap up under it
+
 ## Simulation detail
 
 Animation and physical simulation should scale with distance.

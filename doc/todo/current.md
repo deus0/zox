@@ -150,6 +150,13 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - [ ] [textures] cracks the same if it fits (their frames are drawn as a block is hit), then `TextureFrames` is gone
       - [ ] [animations] one system steps a flow, for textures and models alike
 16. [ ] [models] the Outlines setting is a scale (2026-12-29): 0 none, 1 half dark, 2 full, for block models and plain textures alike
+17. [ ] [npcs] a floating jelly, a slime's kin (asked 2026-12-29), its design in [animations.md](../design/animations.md#a-floating-jelly). Once arms and
+      legs are in (item 13), whose muscles and touching of the terrain its tentacles use
+      - floats at a height over the ground by a force of its own, `Flying` is there for it and unused today
+      - its bell and tentacles as a skeleton: chains of short bones, soft joints and weak muscles
+      - it drifts to who it wants, grabs or stings with its tentacles. A slime's whip of particles stays the slime's
+      - its model from a graph, see through, its colours the realm's, a few kinds by seed. Where they live: caves, water's edge, forests at night
+      - wings after it, for what truly flies
 ## 0.4 Play test 2026-12-29
 1. [ ] [saves] leaving a game says "Your character could not be saved": why the save fails (its log line first). A leave now
       saves first and says so on a saving screen (Cancel, and once it fails why, with Back and Leave without saving), so the error text
