@@ -135,26 +135,28 @@ byte vulkan_frame_begin() {
     return 1;
 }
 
-// submits what's recorded (the pass already ended), after the uploads: the frame's first submit waits for its
-// image, the last signals the present; returns its fence, the next part recording apart (all its parts used: they're
-// waited, then reused)
+// submits what's recorded (the pass already ended), after the uploads, or the uploads alone (a frame skipped):
+// the frame's first submit waits for its image, the last signals the present; returns its fence, the next part recording
+// apart (all its parts used: they're waited, then reused)
 VkFence vulkan_submit(byte last) {
     const uint slot = vk_submit_slot();
     const VkCommandBuffer buffers[2] = { vk_uploads[slot], vk_commands[slot] };
-    vulkan_timestamp_end(buffers[1], slot);
-    vkEndCommandBuffer(buffers[1]);
+    if (vk_recording) {
+        vulkan_timestamp_end(buffers[1], slot);
+        vkEndCommandBuffer(buffers[1]);
+    }
     if (vk_uploading) {
         vkEndCommandBuffer(buffers[0]);
     }
     const VkPipelineStageFlags stage = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
-    const byte waits = vk_surface && !vk_submitted;
-    const byte signals = vk_surface && last;
+    const byte waits = vk_surface && vk_recording && !vk_submitted;
+    const byte signals = vk_surface && vk_recording && last;
     const VkSubmitInfo submit = {
         .sType = VK_STRUCTURE_TYPE_SUBMIT_INFO,
         .waitSemaphoreCount = waits,
         .pWaitSemaphores = &vk_acquired[vk_frame],
         .pWaitDstStageMask = &stage,
-        .commandBufferCount = vk_uploading ? 2 : 1,
+        .commandBufferCount = vk_uploading + vk_recording,
         .pCommandBuffers = vk_uploading ? buffers : &buffers[1],
         .signalSemaphoreCount = signals,
         .pSignalSemaphores = &vk_rendered[vk_image],
@@ -181,7 +183,6 @@ static inline void vulkan_frame_next() {
     vk_submit = 0;
     vk_frame = (vk_frame + 1) % vk_frames_max;
     vk_frame_waited = 0;
-    vk_frames_presented++;
 }
 
 // the frame done with nothing presented (OpenXR's eyes, each submitted as drawn: xr/openxr/vulkan.c): what's left
@@ -194,12 +195,26 @@ void vulkan_frame_finish() {
     }
     if (vk_submitted) {
         vulkan_frame_next();
+        vk_frames_presented++;
     }
+}
+
+// nothing to draw to (a minimised window has no size on windows, a surface lost): what was uploaded is submitted all the same, and the
+//  next frame in flight goes on. Else none of it is ever done or freed, gigabytes as a world loads (tst vulkan_skipped_frames)
+static void vulkan_frame_skip() {
+    if (!vk_device) {
+        return;
+    }
+    if (vk_uploading) {
+        vulkan_submit(0);
+    }
+    vulkan_frame_next();
 }
 
 // submits and presents the frame (an empty one clears to vk_clear_color)
 void vulkan_frame_end() {
     if (!vulkan_frame_begin()) {
+        vulkan_frame_skip();
         return;
     }
     vulkan_target_frame_if_texture();
@@ -222,6 +237,7 @@ void vulkan_frame_end() {
         }
     }
     vulkan_frame_next();
+    vk_frames_presented++;
 }
 
 // clears a rect of the target (its depth only: depth_only), in gl's coordinates (from the bottom left)

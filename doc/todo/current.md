@@ -216,6 +216,7 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
 25. [ ] [characters] an art pass on the people (asked 2026-12-30): a woman and a man, stylised, slim tapering limbs, a big rounded head, large eyes, hair in locks, one skin over
       the whole body. Bones first from a few proportions, then flesh grown out from them by nodes, both the same graph with other values, which genes run between later
       - he has broader shoulders and short hair, she carries more fat at the hips, thighs and chest and has longer hair. Fat and muscle are inputs of both
+      - a silhouette tool first: any figure in flat black from four sides, several values in a row, and the shape's worked on by it before anything's drawn on it
       - proportions, then head, hands and hair, then a turnover at depth 9 on a gradient backdrop, for posting and to judge the shapes by, then how they read at Block Res 4 to 6
       - after it, on its own word: into the game in place of today's parts, and clothes on them
 24. [ ] [genetics] everyone near you grown from their own genes, a byte a property, the body first ([genetics.md](../design/genetics.md), agreed 2026-12-30):

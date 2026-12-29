@@ -103,6 +103,20 @@ Design and examples are in [Engine arguments and terminal commands](../engine/ar
   ccache every build (~20s: a temp path or time in them?)
 
 ## Engine
+- [ ] [vulkan] slabs keep the memory a loading world needed for a moment (src/graphics/vulkan/fun/slabs.c never gives a block back): a block wholly free given back once
+  the world has loaded. Little is left of it since a busy buffer's new memory is as big as what's written. A room of two zoxels, release, 1280x720, flat after loading
+  (2026-12-30):
+
+	| | own memory, before | spare in slabs, before | own memory now | spare now |
+	|---|---|---|---|---|
+	| meshes in host visible memory, host | 1812 MB | 941 MB | 963 MB | 50 MB |
+	| the same, joiner | 1839 MB | 946 MB | 943 MB | 59 MB |
+	| meshes staged (`ZOX_VK_STAGING=1`), host | 2332 MB | 1464 MB | 988 MB | 115 MB |
+	| the same, joiner | 1999 MB | 1138 MB | 967 MB | 120 MB |
+- [ ] [vulkan] a window back from being minimised makes every model's mesh again in one frame (GpuRestore): 0.3 to 0.9 seconds its longest frame, measured in
+  release (2026-12-30). Minimised while its world loaded, that frame runs out of uniform memory too ("the frame's rings are full", about 4000 times,
+  `vk_rings_max`) and those dispatches are dropped: a model may be left without its mesh till it's meshed again. Not seen in the pictures taken
+- [ ] [items] made while the window is minimised, about 170 item cubes fail ("Failed [gpu_material_program] for spawn_cube"): spawn_cube wants the gpu at once
 - Dynamic modules ([plan](../plans/dynamic_modules.md)): hot swap games in the editor (a shared library it loads; flecs can't unregister components, a swap
 	may restart the world), add and remove modules with an editor ui
 

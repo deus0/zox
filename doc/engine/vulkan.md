@@ -33,19 +33,19 @@ bash bsh/tools/compare_backends.sh                                         # eve
 | `set/_.c`, `dat/_.c` | globals and structs: device, target, frames, tables, a context per thread |
 | `instance.c` `device.c` | instance (validation in debug), device (largePoints, wideLines), memory helpers |
 | `target.c` | swapchain or offscreen image (`--background`), depth, passes; resize, rotation (upright, android), surface lost and found |
-| `frame.c` | a frame: opens at the first draw, `app_gpu_end_system` submits and presents; clears |
+| `frame.c` | a frame: opens at the first draw, `app_gpu_end_system` submits and presents; clears. With nothing to draw to (no size, no surface) its uploads are submitted alone, so they're done and what they replaced is freed (2026-12-30) |
 | `read.c` | reading the frame back (screenshots, tests), the frame carries on after |
 | `table.c` `garbage.c` | gl style ids; serials: a resource the gpu still reads is freed when that submission's done |
 | `slabs.c` | buffers carved from 4MB blocks (no allocation per mesh); gpu only blocks where memory isn't host visible |
 | `ring.c` | per frame: uniforms and client arrays copied in, descriptor pools, upload commands |
 | `shaders.c` | gl source to spir-v (shaderc): `#version 450`, loose uniforms gathered (`zox_uniforms`), vertex depth remapped, rgb outputs written with alpha 1; reflection |
 | `programs.c` | linking: varyings and bindings patched by name; uniforms written per context |
-| `buffers.c` `textures.c` `ubo.c` `state.c` | gl's buffer, attribute, texture, uniform buffer and switch calls |
+| `buffers.c` `textures.c` `ubo.c` `state.c` | gl's buffer, attribute, texture, uniform buffer and switch calls. A buffer written while a frame still reads it gets new memory, as big as what's written (2026-12-30) |
 | `draw.c` | a draw: pipeline from the state (cached per program), descriptor sets, the draw |
 | `workers.c` | `RenderParallel` systems recorded in parts on 8 threads (secondary command buffers) |
 | `targets.c` | render textures (fbos, rbos), drawn unflipped (gl's rows) |
 | `compute.c` | compute programs, storage buffers, dispatch in gl's order, read back, indirect draws |
-| `tst/` | `vulkan_clear`, `vulkan_shaders` |
+| `tst/` | `vulkan_clear`, `vulkan_shaders`, `vulkan_skipped_frames`, `vulkan_busy_uploads` |
 
 Gl and vulkan differences and how they're met: y down (a negative viewport; render textures unflipped), depth 0 to 1
 (each vertex shader wrapped), loose uniforms (gathered), per stage locations and bindings (spir-v patched),
@@ -58,7 +58,7 @@ deferral and repeated allocation. Direct render-target allocation keeps its exis
 
 ## Tests
 
-`vulkan_clear`, `vulkan_shaders`, `sdl_vulkan_surface` (`--visible`), `particle_mesh`, `instance_views`,
+`vulkan_clear`, `vulkan_shaders`, `vulkan_skipped_frames`, `vulkan_busy_uploads`, `sdl_vulkan_surface` (`--visible`), `particle_mesh`, `instance_views`,
 `perf_idle`, and the whole render set runs on `--vulkan`: model_views, sky_clouds, underwater, lines_render,
 body_views, terrain_render, gpu_restore(_game), gpu_mesh(_views), gpu_mesh_lights, gpu_light_views.
 gpu_restore runs on both backends in every run (`zox_tst_set_vulkan`, `tst.sh all --vulkan-suite`,

@@ -77,8 +77,9 @@ byte vulkan_buffer_reserve(vk_buffer* buffer, VkDeviceSize bytes, byte keep) {
     if (buffer->buffer && bytes <= buffer->capacity && !vk_busy(buffer->used)) {
         return 1;
     }
+    // as much as it's for now, not what it once had: one big write made every small one after as big (tst vulkan_busy_uploads)
     // a little over: R8G8B8 colors read as R8G8B8A8 on gpus without it read a byte past the last
-    const vk_allocation allocation = vulkan_slab_allocate((bytes > buffer->capacity ? bytes : buffer->capacity) + 16,
+    const vk_allocation allocation = vulkan_slab_allocate(bytes + 16,
         vk_meshes_staged && !buffer->host);
     if (!allocation.handle) {
         return 0;
