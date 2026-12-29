@@ -454,9 +454,10 @@ aesthetic_tests=(aesthetic_town aesthetic_particles)
 tour_tests=(view_home)
 # tests that need the same world every run (picture comparisons, movement and the two-process network pair);
 # seed 666, zox_tst_seed overrides it
-# two processes: each runs with its <name>_client beside it (a second game, its own log), both must pass; they meet on
-#   a net port of their own (--net-port), not a game hosting on the machine
-paired_tests=(network_pair)
+# several programs at once: each of machine_tests (bsh/tests/machines.sh) runs with its <name>_client beside it, one a client, on
+#   machines of their own. All must pass, one failing ends the others; they meet on a net port of their own (--net-port), not a
+#   game hosting on the machine
+source bsh/tests/machines.sh
 # app-restart tests pass only when their second process also passes; its marker/file survives between the two
 restart_tests=(settings_restart)
 net_port="${zox_tst_net_port:-23460}"
@@ -464,6 +465,9 @@ seeded_tests=(gpu_restore_game move_feel move_feel_10fps move_feel_turn tables_s
 run_game() {
     local tst="$1"
     local log="$2"
+    local machine_enter=() mode=("${mode_args[@]}")
+    [[ -n "${3:-}" ]] && machines_enter "$3"
+    [[ -n ${machine_tests[${tst%_client}]:-} ]] && machines_least "${tst%_client}" && mode+=("${machine_least[@]}")
     if [[ " $module_apps " == *" $tst "* ]]; then
         local bin_dir=${render_bin%/*} bin_name=${render_bin##*/}
     fi
@@ -485,7 +489,7 @@ run_game() {
     local own_args
     own_args=$(cat "${log_dir}/list.log" "${log_dir}/list_render.log" 2>/dev/null | grep -m 1 -aoP "\[tst\] args: ${tst} \K.*")
     [[ -n ${own_args} ]] && read -r -a own_args_array <<< "${own_args}" && test_args+=("${own_args_array[@]}")
-    [[ " ${paired_tests[*]} " == *" ${tst%_client} "* ]] && test_args+=(--net-port "${net_port}")
+    [[ -n ${machine_tests[${tst%_client}]:-} ]] && test_args+=(--net-port "${net_port}")
     test_args+=("${sweep_args[@]}")
     local seconds="${timeout_seconds}"
     # far lods load and stream a while: room for them
@@ -528,11 +532,12 @@ run_game() {
     # exec, so $! is timeout's pid, and killing it takes the game down with it
     (
         cd "${bin_dir}" &&
-        exec timeout -k 5 "${seconds}" "${cap[@]}" "${seed_env[@]}" "${soft_env[@]}" nice -n 10 \
-            "${debugger[@]}" "./${bin_name}" --tst "${tst}" --autostart "${mode_args[@]}" "${args[@]}" "${test_args[@]}" \
+        exec timeout -k 5 "${seconds}" "${cap[@]}" "${seed_env[@]}" "${soft_env[@]}" nice -n 10 "${machine_enter[@]}" \
+            "${debugger[@]}" "./${bin_name}" --tst "${tst}" --autostart "${mode[@]}" "${args[@]}" "${test_args[@]}" \
             > "${log}" 2>&1
     ) &
     local pid=$!
+    [[ -n ${machine_tests[${tst%_client}]:-} ]] && echo "${pid}" > "${log%.log}.pid"
     local spammed=0
     local lowmem=0
     local onmali=0
@@ -692,23 +697,56 @@ run_tst() {
     return ${code}
 }
 
+# ends a program of a test of several, all of its process group (its timeout leads one), by the process its run wrote down
+stop_game() {
+    local pid
+    pid=$(cat "${1%.log}.pid" 2> /dev/null)
+    [[ -n ${pid} ]] && kill -KILL -- "-${pid}" 2> /dev/null
+}
+
 run_tst_once() {
     local tst="$1"
     local dir
     dir=$(tst_dir "${tst}")
     local log="${dir}/${tst}$2.log"
     echo "> tst [${tst}]${sweep_args[*]:+ ${sweep_args[*]}}"
-    # a paired test's client, a second game beside it
-    local partner_pid=""
-    local partner="${tst}_client"
-    local partner_log="${dir}/${partner}.log"
-    if [[ " ${paired_tests[*]} " == *" ${tst} "* ]]; then
-        echo "> tst [${partner}], beside it"
-        run_game "${partner}" "${partner_log}" > /dev/null &
-        partner_pid=$!
+    # a test of several machines: its clients beside it, each a log of its own (the second's is <name>_client_2.log)
+    local clients=0 partner="${tst}_client" partner_pids=() partner_logs=() i
+    if [[ -n ${machine_tests[${tst}]:-} ]]; then
+        clients=$(machines_clients "${tst}")
+        if ! machines_open "${tst}" "${dir}/machines.log"; then
+            sed 's/^/    | /' "${dir}/machines.log"
+            if [[ " ${machine_tests_alone[*]} " != *" ${tst} "* ]]; then
+                echo "    !! SKIPPED [${tst}], NOT TESTED: no network namespaces here (unshare -Urn), its machines can't be made"
+                return 77
+            fi
+            echo "    !! no network namespaces here, on ONE machine: it doesn't say it works between two"
+        fi
+        # which program each is, and where they say how far they got (src/networking/tst/machines.c)
+        export zox_tst_clients="${clients}" zox_tst_machine=0 zox_tst_meet="${dir}/${tst}_meet"
+        mkdir -p "${zox_tst_meet}"
+        find "${zox_tst_meet}" -type f -delete
+        rm -f "${log%.log}.pid"
+        for (( i = 1; i <= clients; i++ )); do
+            partner_logs+=("${dir}/${partner}$( (( i > 1 )) && echo "_${i}" ).log")
+            echo "> tst [${partner}], beside it, log [${partner_logs[i - 1]#"${root}/"}]"
+            : > "${partner_logs[i - 1]}"
+            {
+                zox_tst_machine=${i}
+                run_game "${partner}" "${partner_logs[i - 1]}" "${machines[i]:+${i}}" > /dev/null
+                partner_code=$?
+                if [[ ${partner_code} == 0 ]] && ! grep -aq "\[tst\] \[${partner}\] PASSED" "${partner_logs[i - 1]}"; then
+                    partner_code=3
+                fi
+                # nobody waits for one that's gone
+                [[ ${partner_code} == 0 ]] || stop_game "${log}"
+                exit "${partner_code}"
+            } &
+            partner_pids+=($!)
+        done
     fi
     local began=${SECONDS}
-    run_game "${tst}" "${log}"
+    run_game "${tst}" "${log}" "${machines[0]:+0}"
     local code=$?
     ran_seconds=$(( SECONDS - began ))
     if [[ ${code} == "0" && " ${restart_tests[*]} " == *" ${tst} "* ]]; then
@@ -716,17 +754,23 @@ run_tst_once() {
         run_game "${tst}" "${log}"
         code=$?
     fi
-    if [[ -n "${partner_pid}" ]]; then
-        wait "${partner_pid}"
-        local partner_code=$?
-        if [[ ${partner_code} != "0" ]] || ! grep -aq "\[tst\] \[${partner}\] PASSED" "${partner_log}"; then
-            echo "    !! its client failed [${partner_code}], log [${partner_log#${root}/}]"
-            grep -a "\[tst\]" "${partner_log}" | tail -n 5 | sed 's/^/    | /'
-            cp "${partner_log}" "${dir}/${partner}_failed_$(date +%H%M%S).log"
-            [[ ${code} == "0" ]] && code=4
-        else
-            grep -a "\[tst\] \[${partner}\]" "${partner_log}" | tail -n 1 | sed 's/^/    /'
-        fi
+    if (( clients )); then
+        local partner_log partner_code
+        for (( i = 0; i < clients; i++ )); do
+            partner_log="${partner_logs[i]}"
+            [[ ${code} == 0 ]] || stop_game "${partner_log}"
+            wait "${partner_pids[i]}"
+            partner_code=$?
+            if [[ ${partner_code} != "0" ]]; then
+                echo "    !! its client $(( i + 1 )) failed [${partner_code}], log [${partner_log#${root}/}]"
+                grep -a "\[tst\]" "${partner_log}" | tail -n 5 | sed 's/^/    | /'
+                cp "${partner_log}" "${partner_log%.log}_failed_$(date +%H%M%S).log"
+                [[ ${code} == "0" ]] && code=4
+            else
+                grep -a "\[tst\] \[${partner}\]" "${partner_log}" | tail -n 1 | sed 's/^/    /'
+            fi
+        done
+        machines_close
     fi
     # failed or not: a failure's worth a look too
     if [[ ${record} == "1" ]] && grep -aq "\[tst\] recorded \[" "${log}"; then
@@ -887,7 +931,7 @@ list_suite_tsts() {
     local registered="${log_dir}/registered.list" paired
     list_tsts > "$registered" || return $?
     local excluded=("" "${skips[@]}")
-    for paired in "${paired_tests[@]}"; do
+    for paired in "${!machine_tests[@]}"; do
         excluded+=("${paired}_client")
     done
     # a game's tests are its modules' (gam/<game>/_.c and its sub modules), the lints the engine half's
@@ -1073,6 +1117,7 @@ runs=$((${#tsts[@]} * repeat))
 echo "> running [${#tsts[@]}] tests x [${repeat}] (timeout ${timeout_seconds}s, memory ${memory_max})"
 passed=()
 failed=()
+skipped=()    # what it needs isn't here (77): never counted as passed
 for ((r = 1; r <= repeat; r++)); do
     [[ ${repeat} != "1" ]] && echo "> repeat [${r}/${repeat}]"
     for tst in "${tsts[@]}"; do
@@ -1087,6 +1132,8 @@ for ((r = 1; r <= repeat; r++)); do
         if [[ ${ok} == "1" ]]; then
             passed+=("${tst}")
             record_result "${tst}" "${started}" PASSED
+        elif [[ ${code} == 77 ]]; then
+            skipped+=("${tst}")
         else
             failed+=("${tst}")
             record_result "${tst}" "${started}" FAILED "${code}"
@@ -1095,8 +1142,10 @@ for ((r = 1; r <= repeat; r++)); do
 done
 echo ""
 echo "> passed [${#passed[@]}/${runs}]"
+[[ ${#skipped[@]} != 0 ]] && echo "!! SKIPPED, not tested: ${skipped[*]}"
 if [[ ${#failed[@]} != 0 ]]; then
     echo "!! failed: ${failed[*]}"
     exit 1
 fi
+[[ ${#passed[@]} == 0 && ${#skipped[@]} != 0 ]] && exit 77
 exit 0

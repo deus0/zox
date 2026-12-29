@@ -60,7 +60,12 @@ for game in "${games[@]}"; do
         skipped+=("$game")
         continue
     fi
-    bash "${tst}" "$game" "${args[@]}" || failed+=("$game")
+    bash "${tst}" "$game" "${args[@]}"
+    case $? in
+        0) ;;
+        77) skipped+=("$game") ;;     # it can't be run here, said why above
+        *) failed+=("$game") ;;
+    esac
 done
 run_count=$((${#games[@]} - ${#skipped[@]}))
 echo "> game tests: [$(($run_count - ${#failed[@]}))/$run_count] passed${failed:+, failed: ${failed[*]}}${skipped:+, skipped: ${skipped[*]}}"

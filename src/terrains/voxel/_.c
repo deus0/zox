@@ -74,8 +74,8 @@ void import_voxel_terrains(ecs* world) {
     }
 #endif
     static const char* launch_args[] = { "--gpu_meshing", "--greedy_meshing", "--no_greedy_meshing", "--vox_gpu_meshing",
-        "--vox_cpu_meshing", "--cpu_meshing", "--flatlands", "--tiny", "--medium", "--near", "--far", "--vertical", "--large" };
-    spawn_launch_args(world, zox_lookup(world, "voxel_terrains"), launch_args, 13);
+        "--vox_cpu_meshing", "--cpu_meshing", "--flatlands", "--coarse", "--tiny", "--medium", "--near", "--far", "--vertical", "--large" };
+    spawn_launch_args(world, zox_lookup(world, "voxel_terrains"), launch_args, 14);
     zox_on_add(process_launch_voxel_terrains, [none] args.ArgInvoke);
     spawn_prefabs_terrain(world);
     zox_events_terrain(world);

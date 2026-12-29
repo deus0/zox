@@ -45,6 +45,8 @@ void process_arguments_terrain(ecs *world, char* args[], int count) {
         } else if (strcmp(args[i], "--flatlands") == 0) {
             zox_flatlands = 1;
             zox_log("+ [flatlands] flat terrain")
+        } else if (strcmp(args[i], "--coarse") == 0) {
+            terrain_lods_coarsest = 1;
         } else if (strcmp(args[i], "--tiny") == 0) {
             terrain_size_tiny = 1;
             terrain_lod_far = 3;

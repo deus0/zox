@@ -5,7 +5,7 @@ Networking, platforms, devops, tests, tools: features to do, by module. The near
 - The second camera only in game, for the second player (and its inputs)
 
 ## Networking
-Rooms on the lan, how they work: [engine/networking.md](../modules/networking.md), done so far:
+What it should be: [design](../design/networking.md). Rooms on the lan, how they work: [modules/networking.md](../modules/networking.md), done so far:
 [plans/networking.md](../plans/networking.md). In order, towards playing a whole game together. Each in the net/ sub
 module of the module that owns it, with a two process test (network_pair) where it crosses machines.
 - Load the host's chunks: a client asks for the chunks the host has edited or saved (Edited, its chunk files), the
@@ -23,6 +23,8 @@ module of the module that owns it, with a two process test (network_pair) where 
 	- two machines' bodies won't fall the same way: where a body stands, that it fell and what a hit did are the host's, the limbs each machine's own
 - Chat: messages are reliable already (zox_packet_msg), a box to type in and a log to read them
 - The realm's time and weather from the host (ClockTime), so day and night match
+- The host drops: a player takes over with the world as it is, the first host's save holds when they're back ([design](../design/networking.md#whose-save-holds))
+- Several hosts, and players owning parts of the simulation: later, its design in [networking.md](../design/networking.md#larger-worlds-later)
 - Npcs from the host: spawned, moved and removed by it near any player, streamed to clients (who spawn none)
 - Combat through the host: hits on npcs and players sent to it, health and deaths back, respawns
 - Items through the host: drops and pickups decided by it (one player gets a drop), crafting and inventories stay
@@ -31,7 +33,7 @@ module of the module that owns it, with a two process test (network_pair) where 
 - A client's character saved: where it was and what it carried in the host's realm (on the client, by the room's id,
   or on the host)
 - A player joining a game in play: sent its npcs, drops and time, not just its edits
-- Checks on what clients send: edits in reach, blocks that exist, a rate limit
+- Low priority, friends play together for now (2026-12-29): checks against cheating, edits in reach, blocks that exist, a rate limit
 - Rooms past the lan: join by an address, a relay or hole punching, room passwords, a player limit
 - Bandwidth: transforms quantized and only when changed, only what's near each player (interest), batched packets
 - Tests: a packet loss flag (drop a share of datagrams, reliable packets still arrive), three processes

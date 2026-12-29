@@ -16,8 +16,8 @@ static int zox_tst_thw_heavy_loops = 100;
 static ecs_entity_t zox_tst_thw_entities[zox_tst_ways_max];
 
 static int zox_tst_thw_all(void) {
-    const long cpus = sysconf(_SC_NPROCESSORS_ONLN);
-    return cpus > 4 ? (int) cpus : 8;
+    const int cpus = get_cpu_count();
+    return cpus > 4 ? cpus : 8;
 }
 
 // threads 1 is the main thread alone (no workers), the others a worker set of that size

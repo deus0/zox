@@ -37,6 +37,8 @@
 #else
     #include <arpa/inet.h>
     #include <sys/socket.h>
+    #include <linux/if.h>       // net/if.h hides ifreq from _POSIX_C_SOURCE (defines.c)
+    #include <sys/ioctl.h>
 #endif
 // Platforms
 #ifdef zox_windows

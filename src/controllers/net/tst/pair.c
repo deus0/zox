@@ -1,5 +1,5 @@
 // tst: network_pair, two games on one machine: one hosts, the other joins, each sees the other's body move
-//  - run with its client beside it (bsh/tst.sh paired_tests, a second process), on a net port of their own
+//  - run with its client beside it (bsh/tests/machines.sh, a second process on a machine of its own), on a net port of their own
 //  - network_pair, the host: in a game, hosting (NetHosting); its client's peer joins, its body spawns, the client
 //    moves and the body follows it there; the client's block comes into its terrain, it places one back; it passes
 //    once the client has left (its leave packet)

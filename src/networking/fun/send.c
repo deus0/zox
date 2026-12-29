@@ -92,15 +92,15 @@ static inline byte net_received_before(NetReceivedRing* ring, byte4 ip, ushort p
     return 0;
 }
 
-// asks who's hosting: on the lan (broadcast) and this machine, each host port (several can host on one machine)
+#include "broadcast.c"
+
+// asks who's hosting: on every network it is on (broadcast.c) and this machine, each host port (several can host on one machine)
 static inline void net_send_discover(int sock) {
     PacketWriter w = packet_writer(zox_packet_discover);
     packet_write_byte(&w, zox_net_version);
-    const byte4 targets[2] = { { 255, 255, 255, 255 }, { 127, 0, 0, 1 } };
-    for (byte t = 0; t < 2; t++) {
-        for (int port = zox_net_host_port; port < zox_net_host_port + zox_net_host_ports; port++) {
-            net_send_packet(sock, targets[t], port, &w);
-        }
+    for (int port = zox_net_host_port; port < zox_net_host_port + zox_net_host_ports; port++) {
+        net_send_everyone(sock, port, &w);
+        net_send_packet(sock, (byte4) { 127, 0, 0, 1 }, port, &w);
     }
 }
 

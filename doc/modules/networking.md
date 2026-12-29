@@ -75,12 +75,29 @@ The Multiplayer menu's footer: Host, then New Realm or Continue. The player is t
 plays, games/net opens its room (`net_host`). The pause menu's label says `Hosting <name> :<port> [players]`, or
 `Joined <name> [players]` on a client.
 
+The port is UDP, the first free of 12346 to 12353: a firewall on the host has to let those in. Browsing asks on every network the machine is on
+([broadcast.c](../../src/networking/fun/broadcast.c)), as 255.255.255.255 goes out of one only, the vpn's if there is one.
+
 ## Tests
 
-`network_pair` runs two processes (tst.sh `paired_tests`): a host in a game and a client joining from the menus. Both
-use seed 666 by default (`zox_tst_seed` overrides it), so their terrain isn't another test variable. Each block placement
-waits for its target chunk and VoxelNodeQueue: advancing without queueing an edit on a slow client left the host waiting
-for a packet that was never sent, and the client waiting for the host's answer.
+A test of several programs is a host, `<name>`, and its clients, `<name>_client`, each on a machine of its own
+([machines.sh](../../bsh/tests/machines.sh)): a Linux network namespace with an address on a private lan, so a broadcast reaches the others and
+loopback doesn't. It needs no root and nothing of the PC's network is touched. All have to pass, one failing ends the others, and each keeps
+its log in `tst/<module>/<name>/`. Where namespaces aren't allowed it's skipped and says so, `network_pair` alone runs on one machine there.
 
-`bash bsh/tst.sh network_*`: see the Networking row in [tests.md](../engine/tests.md). One process plays a side; rooms, net
+To add one ([lan.c](../../src/networking/tst/lan.c) is the example):
+
+1. A ready and a check function, the same two for every program. `zox_tst_machine()` says which this one is, 0 the host
+2. `zox_tst_room_ready` gets them all into the host's room, `zox_tst_meet("step")` waits till every one of them got to a step
+3. `zox_tst_add_machines(name, ready, check, seconds)` in its module's `tst/_.c`
+4. A row in `machine_tests` of [machines.sh](../../bsh/tests/machines.sh): how many clients
+
+They check data only at 30 frames a second, so none draws or plays anything (`network_pair` has a window and no cap, as a game's menus come with its shaders). Each has the least of a world too, tiny, flat, its land past the player at the coarsest and
+with no npcs (`machines_least` in machines.sh), so several fit on a PC. A test that needs one of those asks for it in its row, `npcs` or `hills`.
+
+`network_pair` is the whole game, a host in a game and a client joining from the menus. It draws, so it's run by hand and in no suite. Both use seed 666 by default (`zox_tst_seed`
+overrides it), so their terrain isn't another test variable. Each block placement waits for its target chunk and VoxelNodeQueue: advancing without
+queueing an edit on a slow client left the host waiting for a packet that was never sent, and the client waiting for the host's answer.
+
+`bash bsh/tst.sh network_*`: see the Networking row in [tests.md](../engine/tests.md). In the others one process plays a side; rooms, net
 players and peers from their prefabs play the other.

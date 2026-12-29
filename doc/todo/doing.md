@@ -19,13 +19,13 @@ One line each, its next step named. One that stops with work left has it handed 
 | graph files for blocks and items, their viewers | 0.3 item 12 | new blocks, one a task, and turret shots, by the local model |
 | the last systems off the main thread by the local model, fewer phases beside it (15 of 20 tried on a branch) | 0.3 item 9 | the other phases of step 1, landed once arms and legs are in |
 | items dropped by hand, a dropper link and cooldowns, so players trade | 0.3 item 20 | dropped items through the host, once the lan works |
-| playing together: tests of several programs on one machine, chat | 0.3 item 21 | npcs, combat and items from the host ([engine.md](engine.md#networking)) |
+| playing together: chat, who is in the room, then the sharing plan step by step (agreed 2026-12-29), npcs its sixth | 0.3 item 21 | combat and items from the host ([engine.md](engine.md#networking)) |
 | saves kept: why a character is not saved on leaving, why a continued one waits for its chunks | 0.4 items 0 and 1 | a game that ends without the saving state ([bugs.md](bugs.md)) |
 | arms and legs moved by their muscles | 0.3 item 13 | the pose phase out, then fingers that curl |
-| clothes that fit the body, no tearing in motion first | 0.3 item 0 | shirts, vests and shorts, step 2 of its [plan](../plans/clothes_fit.md) |
 
 ## Paused
 Begun, nobody on them now.
+- clothes grown to fit each body ([current.md](current.md) 0.3 item 0): nothing tears in motion any more, the fit's six steps are next ([plan](../plans/clothes_fit.md))
 - texture graphs from files ([current.md](current.md) 0.3 item 14): zixel's tiles, trees and character are in, zwarm's tiles and character next
 - the frame's merges: places and matrices in one phase, billboards after the one wait
 - biomes ([refactors.md](refactors.md) Blocks): their node graphs from the seed too. How they work now: [biomes.md](../features/biomes.md)

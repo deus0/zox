@@ -73,6 +73,7 @@ On boards without desktop GL (i.e. the Mali boards), the game falls back to ES b
 | `--vox_gpu_meshing` | vox models' lod and skeleton meshes meshed, coloured and skinned by a compute shader, [chunks3.md](../modules/chunks3.md); vulkan's default | terrain |
 | `--vox_cpu_meshing` | vox models meshed on the cpu; opengl's default | terrain |
 | `--greedy_meshing` / `--no_greedy_meshing` | vox models' faces merged where they draw the same (on by default), the Video setting "Greedy Meshing", [chunks3.md](../modules/chunks3.md) | terrain |
+| `--coarse` | land past the near distance is simulated and drawn at its coarsest at once, not finer step by step: the least a world takes to make | terrain |
 | `--near <n>` | terrain high-detail radius (1–8, capped by far distance); smaller values reduce near octree and meshing work | terrain |
 | `--far <n>` | terrain stream distance n (height as set) | terrain |
 | `--vertical <n>` | a new realm's height n ([World height](../modules/realms.md#world-height)): the land scales with it (n / 4: taller, hills and lakes wider, the sea with them), heights are bytes (255 at most) | terrain |

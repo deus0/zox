@@ -59,6 +59,9 @@ static inline byte camera_distance_to_terrain_render_depth(byte distance) {
     if (disable_terrain_lods) {
         return terrain_depth;
     }
+    if (terrain_lods_coarsest) {
+        return distance > terrain_lod_near ? 0 : terrain_depth;
+    }
     return camera_distance_to_render_depth(
         distance,
         terrain_depth,

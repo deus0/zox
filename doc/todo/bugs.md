@@ -6,7 +6,7 @@ cause and the fix.
 **Contents:**
 - [Tests](#tests): [Flaky broken tests](#flaky-broken-tests), [Test fixes](#test-fixes), [Game tests to reduce](#game-tests-to-reduce), [Other test failures](#other-test-failures)
 - [Play test findings](#play-test-findings)
-- [Engine bugs](#engine-bugs)
+- [Engine bugs](#engine-bugs): [Networking](#networking)
 - [Game bugs](#game-bugs): [XR](#xr), [Platforms](#platforms)
 
 ## Tests
@@ -169,6 +169,22 @@ From playing the game: confirm, reproduce in a test, then fix. Fixed ones go to 
   radius is redone from its end less `velocity * dt`, but drag took it further than that (`v g`, not `v_end dt`), so the start of the
   move isn't tested. At 10fps on the ground, thrown at 90 m/s from x 1.2, it's redone from 3.03 and a ridge at 2 is missed; at 60fps
   from 1.27, and without drag, it stops. `physics3_move_capsule`; the voxel sweep already works its start back through the drag
+
+### Networking
+
+- [ ] **a room on the lan never showed on another machine** (2026-12-29). Which machines isn't known. What was found, each could be it:
+  - a vpn took the question, fixed since (`network_lan_vpn`): it was sent to 255.255.255.255 alone, which goes out of one network only, the one
+    with the way out. To check: whether either machine had a vpn up that day
+  - a firewall drops it: a host has to let UDP 12346 to 12353 in, and a client's can drop the answer, as it asked everyone and one replies. To
+    check: the same two machines with those ports allowed on both. An address typed in would get past the client's, not the host's
+  - our Android builds don't ask for `android.permission.INTERNET` (SDL's manifest has it commented out), so a phone or headset gets no socket. To
+    check: `unzip -p <apk> AndroidManifest.xml | tr -d '\0' | grep -ao 'android.permission.[A-Z_]*'`. As a host it may need a multicast
+    lock too (`CHANGE_WIFI_MULTICAST_STATE`), wifi can leave broadcasts out without one
+  - an empty list only says Looking for rooms: it should say which networks it asks on, and what can be in the way
+- [ ] a client of another build joins and is told nothing (2026-12-29, read in the code): its menu goes back to the list, only its log says why, and
+  the host keeps a peer for it for 15 seconds. To check: register one more packet type in one of two programs
+- [ ] a client that joins while the host has no character (dead, not spawned yet) never sees the host (2026-12-29, read in the code): the host's
+  peer packet is sent only with the welcome (`net_room_system`). To check: a host in `network_lan` that gets its `NetTransformLink` after the join
 
 ## Game bugs
 - [lights] an edit can leave a voxel a step too bright (2026-12-26): a roof put over a floor in lights' chunk fixture, about 2 in 5 runs the

@@ -9,6 +9,7 @@ cd "$(dirname "$0")/../.."
 source bsh/devops/objects.sh
 source bsh/devops/open_program.sh
 source bsh/shared/game.sh
+source bsh/tests/machines.sh
 fresh() { echo "> fresh: $1"; exit 75; }
 begin() { bash bsh/tests/slot.sh bash bsh/reload.sh --restart --game "$1" || exit 2; }
 name=$1
@@ -30,6 +31,7 @@ if ! grep -rqF --include='*.c' "\"${name%_[13]0fps}\"" src gam/*/; then
     echo "!! unknown test [${name}], bash bsh/tst.sh list has them"
     exit 1
 fi
+[[ -z ${machine_tests[${name%_client}]:-} ]] || fresh "[${name}] is several programs, each on a machine of its own"
 seconds=${zox_tst_timeout:-200}
 games=$(open_games)
 if [[ -z ${games} ]] || { [[ -n ${game} ]] && ! grep -qx "${game}" <<< "${games}"; }; then

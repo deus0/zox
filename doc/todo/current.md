@@ -190,6 +190,10 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - tests of several programs at once, a host and two or more clients on this machine: finding the room, joining, moving, building, leaving.
         No graphics in any of them, and the least simulated (tiny flat land, no npcs, `SimulationLod` at its coarsest)
       - chat: a line typed in the game and a log of what's said, made of the terminal's parts. Reliable messages are there (zox_packet_msg)
+      - hold Tab to see the players in the room (asked 2026-12-29): a list while it's held, the host and yourself marked
+      - one pattern for sharing things, as saves have (2026-12-29): a component's definition is marked as shared and the engine sends, spawns and
+        removes it on the others, no packets by hand for each feature. A proposal first, doc/plans/net_sync.md
+      - npcs from the host by it, its first user: it spawns and moves them, the others spawn none of their own
       - then what's dropped goes through the host, so one player gets it ([engine.md](engine.md#networking))
       - later: between two machines the host's room never showed in the list, not reproduced ([bugs.md](bugs.md))
 22. [ ] [tests] a test of the whole game in a program kept open too (2026-12-29): a game is modules as the engine is, so a change is built alone and
