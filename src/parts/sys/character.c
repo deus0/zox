@@ -21,12 +21,6 @@ void character_body_spawn_system(iter* it) {
         if (zox_valid(zox_get_link(world, e, ModelLink))) {
             continue;       // its body is its model's limbs, it has no parts
         }
-        // its build from its seed, in its kind's range (fun/build.c); kept once it has one (a saved character's)
-        if (!zox_has(e, BodyBuild) && zox_has(e, Seed)) {
-            const float4 range = zox_has(e, BodyBuildRange) ? zox_getv(e, BodyBuildRange) : body_build_range_any;
-            zox_setv(e, BodyBuild, body_build_from_seed((uint) zox_getv(e, Seed), range,
-                zox_has(e, BodyHunch) ? zox_getv(e, BodyHunch) : 0));
-        }
         // flatten children items into array
         entity realm = zox_get_link(world, e, RealmLink);
         entity_array_d* items = zox_children_collect(world, realm, zox_id(Item));
@@ -91,6 +85,7 @@ void character_body_spawn_system(iter* it) {
         {
             entity head = spawn_user_item_body(world, e, realm_head, zox_slot_head);
             zox_set_link(world, eslot_head, DataLink, head);
+            body_head_model(world, e, head, realm_head, 0);     // npcs live only where the land is at SimulationLod 0
             part_slot_spawn_gear(world, eslot_head, realm_head, part_side_any);
         }
         // Test slot systems

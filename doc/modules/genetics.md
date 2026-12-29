@@ -1,0 +1,32 @@
+# Genetics
+
+What makes one of a kind its own: a byte a gene, from its seed, and what each changes. The feature: [genetics.md](../design/genetics.md).
+Which genes there are and how far each goes is a game's data, this module knows nothing of people.
+
+## Components
+| Component | What it holds |
+|---|---|
+| `Genes` | a kind's list of genes, inherited by its characters. Each `Gene` has a name, what a byte of 0 and of 255 are (least, most), the part of that its kind is born with (from, to), and the float it changes: a component and where in it |
+| `Genome` | one's own genes, a byte each in its kind's order. Also a brain's packed genes, on an entity of its own ([neurals.md](neurals.md)) |
+| `GenomeLink` | a brain's genome |
+
+## How one gets its genes
+1. A kind is given `Genes` where it's made (`zox_set_ptr`). `gene_narrow` keeps one to a part of its range, or to one value
+2. One of the kind is spawned and its `Seed` set. `genome_born_event` (eve/) makes its `Genome` from the seed and its kind's `Genes`
+3. `genome_set` writes what the genes change (`HeightFloat`, `BodyBuild`), a component once with all its genes in it
+4. Systems read those components, never the genome
+
+It's done as the seed is set, before a system sees the character, so no system's order matters and no frame passes. A gene's byte comes from the
+seed and the gene's name (`gene_from_seed`): the same on every machine, so a room's copies come out as their host's, and a gene added or moved
+leaves the others as they were. A gene renamed is a new one to everybody.
+
+`Seed` is saved, a genome isn't: one that's loaded has its seed set again and gets the same genes, as long as the game's list is the same. Genes that
+don't come from a seed (had from parents, chosen) can't be kept yet ([the plan](../plans/genetics.md), step 5).
+
+Least and most are the same for all kinds that could have young together, only from and to differ, so a byte means the same in both.
+
+## To look at them
+- `bash bsh/tool.sh view_character villager --crowd 24`: so many side by side, and each one's genes in words (`genome_text`)
+
+## Tests
+`genome_seed`, `genome_born` (`src/genetics/tst`), and `npc_copies` for a copy's ([tests.md](../engine/tests.md))

@@ -1,7 +1,7 @@
 # Genes for a body
 
 A proposal of 2026-12-30 for step 1 of [the design](../design/genetics.md): a villager's body from its genes, and a tool that shows a crowd of them.
-Steps 1 to 3 are agreed (2026-12-30) with the picks at the end. Step 4 is core and waits for a yes.
+Steps 1 to 3 are agreed (2026-12-30) with the picks at the end. Step 5 is core and waits for a yes.
 
 ## Today
 
@@ -14,27 +14,28 @@ Steps 1 to 3 are agreed (2026-12-30) with the picks at the end. Step 4 is core a
 
 ## 1. The genes
 
-A byte each: 0 is the least, 255 the most. The numbers are first guesses, to be set by looking at the crowd.
+A byte each: 0 is the least, 255 the most. These are what people are born with. The first twelve are set by looking at the crowd (2026-12-30), hair's are guesses.
 
 | Gene | Least to most | Changes | Read by |
 |---|---|---|---|
 | height | 1.5 to 1.85 m | the whole body, clothes too | `HeightFloat`, there now |
 | muscle | 0 to 1 | the nearest of the 6 builds | `BodyBuild`, there now |
 | fat | 0 to 1 | the same | `BodyBuild` |
-| hunch | 0 to 0.5 | the bend of its back | `BodyBuild` |
-| arms | 0.93 to 1.07 | arm length | `ArmLength`, there now |
-| skin shade | 0.7 to 1.1 | how dark its skin is | `SkinShade`, there now |
-| eye colour | the theme's eye colours | its eyes | the head's graph |
-| eye size | 1 to 2 voxels | its eyes | the head's graph |
-| eye gap | 2 to 4 voxels | its eyes | the head's graph |
-| nose length | 0 to 2 voxels | a new box on its face | the head's graph |
-| nose width | 1 to 3 voxels | the same | the head's graph |
-| ears | 0 to 2 voxels | a new box each side | the head's graph |
+| hunch | 0 to 0.25 | the bend of its back | `BodyBuild` |
+| arms | 0.9 to 1.1 | arm length | `ArmReach` |
+| skin shade | 0.7 to 1.15 | how dark its skin is | `SkinShade`, there now |
+| eye colour | the theme's, turned up to 130 degrees round the hues, short of skin's | its eyes | the head's graph, as all of a `Face` |
+| eye size | 1 to 3 voxels | its eyes | the head's graph |
+| eye gap | 1 to 3 voxels from its middle | its eyes | the head's graph |
+| eye height | 2 voxels up or down | its eyes | the head's graph |
+| nose length | flat to 2 voxels | a new box on its face | the head's graph |
+| nose width | 1 or 3 voxels | the same | the head's graph |
+| ears | none to 2 voxels | a new box each side | the head's graph |
 | hair style | none, short, long, tail | a new part on its head | the hair's graph |
 | hair length | 1 to 6 voxels | the same | the hair's graph |
 | hair colour | the theme's hair colours | the same | the hair's graph |
 
-- 15 bytes. Later ones go on the end: legs, body length, shoulders, head size, voice
+- 16 bytes. Later ones go on the end: legs, body length, shoulders, head size, voice
 - **The game declares them** in one const table: a name, a least, a most, and what it sets, a component of the body or a variable of a part's graph
 - **The engine's genetics module** makes a genome from a seed, reads one gene as a value and sets what the table names. It knows nothing of people
 - **A kind narrows a gene** by a least and a most of its own. That takes over from `BodyBuildRange`
@@ -61,7 +62,8 @@ cells to mesh. What that costs here wasn't measured. So lengths must not add up 
 
 - **Can go in now:** height, muscle, fat and hunch by the 6 builds, arms, skin shade, eyes, nose, ears, hair
 - **Wait for [clothes that fit](clothes_fit.md):** legs, body length, shoulders, head size, exact muscle and fat. Hats and helms are cut for one head
-- Hair is hidden under a hat, helm or hood. A nose stays small enough for a helm and eyewear, to be checked in the crowd
+- Hair is hidden under a hat, helm or hood. Guards have flat noses, as a longer one stands out of a helm, and merchants plain faces, as
+  a monocle is cut for one eye
 
 ## 3. When one has a body of its own
 
@@ -73,10 +75,16 @@ The design's rule is a body of its own at `SimulationLod` 0. In the code:
 - another player's machine has copies with the same seed, so the same genes and the same body
 - blocks have a distance of their own (Unique Blocks, 2 chunks), and so do ragdolls
 
-**Recommended: its own from birth, no change over.** It's the design's rule, with nothing beside it to keep in step. When npcs live further off, simulated
-less, those past 0 wear the shared body.
+**Decided 2026-12-30: its own at `SimulationLod` 0, the one its kind shares past it.** Today that's its own from birth, as all npcs are at 0. The change
+over is wanted for more people and for drawing further off, so what makes a body's models takes a lod: 0 its own, further off the shared build
+nearest to its genes. Height, arms and shade are its own at every lod, they cost no model.
 
-Drawing needs no answer of its own yet. A host makes heads it doesn't see, a tenth of a millisecond each. If exact bodies prove heavier, "seen from this
+- **What sets it:** the `SimulationLod` of the tunk it stands in, no second distance. It's by the nearest player of all, so it's one answer for a
+  room, and what moves bones is the same wherever it's simulated
+- **What drawing needs beside it:** its own coarser meshes by `RenderDepth`, as now, and one thing more, whether this machine's camera is near. A host's
+  people round another player are at 0, and it draws none of them
+
+That second one isn't needed yet. A host makes heads it doesn't see, a tenth of a millisecond each. If exact bodies prove heavier, "seen from this
 machine" is added then, for shapes only: what moves bones has to be the same wherever it's simulated.
 
 ## 4. What it costs
@@ -112,8 +120,8 @@ That's paid for every npc today, with 290 KB of voxels and bones each. What gene
 
 ## 5. The change over, unseen
 
-None is needed from birth: it's shown once its parts are ready, as now. For later, the way is there, the one a hat put on takes: the old mesh stays until the
-new one is ready, and bones keep their pose. If bones never change in it, only the skin's shape does. Reasoned from the code, not run mid step. The step that needs it films one walking.
+It's to be built (step 4). Until then none happens: a body's shown once its parts are ready. The way is there, the one a hat put on takes: the old mesh stays until the
+new one is ready, and bones keep their pose. If bones never change in it, only the skin's shape does. Reasoned from the code, not run mid step. Step 4 films it.
 
 ## 6. Saves
 
@@ -127,22 +135,24 @@ new one is ready, and bones keep their pose. If bones never change in it, only t
 
 Each lands alone.
 
-1. **Genes and the crowd.** The table, a genome from a seed of any size (not 10,000), and height, muscle, fat, hunch, arms and shade set from it. `view_character`
+1. **Genes and the crowd** (done 2026-12-30). The table, a genome from a seed of any size (not 10,000), and height, muscle, fat, hunch, arms and shade set from it. `view_character`
    gets `--crowd <n>`: that many of a kind side by side, dressed, each with its genes in the text. Engine tests: one seed gives one genome, a gene stays in its range
-2. **Faces.** Eyes, nose and ears as variables of the head's graph, a head each
+2. **Faces** (done 2026-12-30). Eyes, nose and ears as variables of the head's graph, a head each
 3. **Hair.** Its part, styles and colours, hidden under what covers it
-4. **Kept.** Arrays of bytes saved and shared, a pal's and a player's genome with them
-5. **After clothes that fit:** legs, body length, shoulders, head size, exact muscle and fat
+4. **People further off.** Npcs past the land at `SimulationLod` 0, at the lod of the tunk they stand in, wearing shared bodies. One walking is filmed as it changes
+   each way, and it isn't seen. Measured with 100, 300 and 1000 people about: average and slowest frame, memory
+5. **Kept.** Arrays of bytes saved and shared, a pal's and a player's genome with them
+6. **After clothes that fit:** legs, body length, shoulders, head size, exact muscle and fat
 
-Families, then wolves, start after 4.
+Families, then wolves, start after 5.
 
 ## To choose
 
 | | Choice | Pick |
 |---|---|---|
-| 1 | Its own body from birth, or only when near | from birth: all npcs are near today, and a head costs a tenth of a millisecond |
+| 1 | Its own body from birth, or only when near | its own at `SimulationLod` 0, shared past it (decided 2026-12-30). All npcs are at 0 today |
 | 2 | Exact muscle and fat now, or the nearest of 6 | the nearest of 6 until clothes fit, or skin shows through shirts |
 | 3 | Leg and body lengths now, or after clothes fit | after. Height and arms now |
-| 4 | Saves and sharing take an array of bytes (core) | yes, at step 4 |
+| 4 | Saves and sharing take an array of bytes (core) | yes, at step 5 |
 | 5 | How different people are | gentle at first, 1.5 to 1.85 m, then set by looking at the crowd |
 | 6 | Hair and eye colours from the realm's theme, or natural ones | the theme's, as skin is |

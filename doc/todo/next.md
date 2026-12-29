@@ -126,7 +126,7 @@ Previews are visual reports and marketing in one: screenshots and gifs of what t
 - outlines: a cheaper pass as a second option, compared by screenshots after a VR look
 
 ## Settings (doc/design/settings.md)
-- [ ] the main menu turns settings down if it lags, a step at a time and told with an Undo ([settings.md](../design/settings.md#lag), asked 2026-12-29).
+- [ ] the main menu turns settings down if it lags, a step at a time and told with an Undo ([settings.md](../design/settings.md#lag)).
   First Minimum, one setting with everything at its least, and what each setting costs measured, so the dearest goes first
 
 - a Refresh Rate slider, its steps the display's rates (the screen's modes on a desktop, the headset's in VR), the
@@ -160,16 +160,16 @@ Previews are visual reports and marketing in one: screenshots and gifs of what t
 1. the realm's dyes in tiers, the merchant and the suit, the shop building (its own house type)
 2. wares on stands, highlighted with a price over them when looked at, picked up by a click
 3. buying by talking to the merchant with one, the merchant stopping who leaves without paying
-4. a traveling merchant for villages with no shop ([shops.md](../design/shops.md#the-traveling-merchant), asked 2026-12-30), after stealing is in: a rug on the
+4. a traveling merchant for villages with no shop ([shops.md](../design/shops.md#the-traveling-merchant)), after stealing is in: a rug on the
    ground by the square with wares on it (the shop's, src/vodes/wares), coming and going by the road, of a high level and hostile to a thief
 
-## An elder who can hold their own ([skills.md](../design/skills.md#mana-shield), asked 2026-12-30)
+## An elder who can hold their own ([skills.md](../design/skills.md#mana-shield))
 
 1. the skill mana shield: a hit takes mana first and health once that's gone, a shell seen as it's hit
 2. the skill call allies: allies within its reach (`combat_allies`, src/combat/fun/allies.c) fight who attacked the caller
 3. elders given both and a lot of mana, in the game's data. An npc puts the shield up and calls when attacked
 
-## Bosses ([bosses.md](../design/bosses.md), asked 2026-12-30)
+## Bosses ([bosses.md](../design/bosses.md))
 The slime first:
 
 1. a found chest is never loot itself ([rewards.md](../design/rewards.md), decided 2026-12-30): smashed, its loot spills and no chest drops. That's the main
@@ -180,9 +180,19 @@ The slime first:
 5. the slam and the acid shot, skills any character can have
 6. it splits into smaller slimes as it dies: what a character leaves when it dies is the game's data, so others can
 
+Then the skinless giant, the first world boss, once people have their new bodies: its body of many chunks that stream in and its walk are tried bare first, as the most is unknown there.
+Later, a play test of a world boss by a whole group in one room: several programs, each player led by orders in words (go for the left leg, fall back) that its brain carries
+out, and what it sees and has told back in words. The same orders are what a player gives pals, and a captain guards.
 Then the demon, once races are in and people have their new bodies. The stone guardian is an idea still.
 
-## The first quests ([quests.md](../design/quests.md#the-first-quests), asked 2026-12-30)
+## Skeletons and zombies ([undead.md](../design/undead.md))
+After the new bodies are in the game (current.md 0.3 item 25), whose layers they are:
+
+1. a skeleton: the bones alone, on the skeleton that walks already
+2. a zombie: the body with some of its layers gone, a colour and a walk of its own
+3. they spawn at night, and in dungeons
+
+## The first quests ([quests.md](../design/quests.md#the-first-quests))
 Rats, a town, flowers, wolves, a dungeon. For the first release:
 1. a new game starts by a village, not a town, and one there offers the first quest
 2. a rat, a small creature on four legs, on the wolf's skeleton (current.md, 0.3 item 23)
@@ -191,14 +201,14 @@ Rats, a town, flowers, wolves, a dungeon. For the first release:
 5. a giver asks only for what's there: a slay quest is offered while its kind lives near, the nearest town and dungeon are the ones named. Then quests made
    from what npcs need and see, with the world's simulation ([simulation.md](../design/simulation.md))
 
-## Flowers for the elder, and your first pal ([quests.md](../design/quests.md), [zoxemon.md](../design/zoxemon.md), asked 2026-12-30)
+## Flowers for the elder, and your first pal ([quests.md](../design/quests.md), [zoxemon.md](../design/zoxemon.md))
 The second quest of a chain, offered by the elder once the first (find a town) is handed in:
 1. a quest that follows another: its giver offers it only to who handed in the one before. Any quest can name the one it follows, in the game's data
 2. pick 5 flowers around the town. It's a collect quest, there already. To check: a picked flower is an item, and enough of them grow by every town
 3. handed in, a few pals float round the elder, each with its name over it as a shop's wares have (src/vodes/wares), and you pick one: it's yours, the others leave.
    Which pals, and how many, is the game's data. What happens if you walk off without picking: they wait with the elder
 
-## Dialogues in 3D on a screen (asked 2026-12-30)
+## Dialogues in 3D on a screen
 An engine option, the 2D ones stay, and zoxel picks 3D. A headset has them already, over the speaker's head and facing the player (`dialogue3_place`,
 src/dialogues/fun/ui3.c), so this is the same window for a screen: clicked by the mouse, picked by a gamepad and by touch, big enough to read from where you talk,
 and never behind a wall or past the screen's edge. A setting of the game's, and one a user can change
@@ -225,7 +235,7 @@ and never behind a wall or past the screen's edge. A setting of the game's, and 
   - Cut the screenshot settles in xr_ui_over and xr_ui_steady: one middle-pixel measure per state, not per shot (xr_ui_over in, 12 frames a shot; xr_ui_steady left)
   - Run the batch once: list_scroll, door, terminal
 
-## A character's own and a story ([mvp.md](mvp.md) goals 3 to 5, asked 2026-12-29)
+## A character's own and a story ([mvp.md](mvp.md) goals 3 to 5)
 Each its design first, in doc/design/, agreed before it's built.
 - a player's character and an npc made one thing, only what drives it differs ([simulation.md](../design/simulation.md#who-controls-whom), 2026-12-30): first a list of
   what asks for `PlayerCharacter` (35 lines outside the tests) and why, then each moved to what it means, a few at a time
@@ -236,9 +246,9 @@ Each its design first, in doc/design/, agreed before it's built.
   (Realm variety, above), after clothes that fit any body
 	- everyone near you is one of a kind, genetically (2026-12-29): [genetics.md](../design/genetics.md)
 	- a DNA viewer, a turning double helix with a rung a gene, seen through a render texture as the character viewer is, later in the editor too
-	  (asked 2026-12-30, [genetics.md](../design/genetics.md#seeing-them)). After the first genes are in: 1) the helix of one character's genes in a window,
+	  ([genetics.md](../design/genetics.md#seeing-them)). After the first genes are in: 1) the helix of one character's genes in a window,
 	  2) a rung pointed at says what it is, its part lit up on the character, 3) the pal viewer's two tabs, Body (all it
-	  shows now) and DNA, once pals have genes, the player's mirror the same two for their own character (asked for the first release), 4) in the editor, a gene changed there grows the body again
+	  shows now) and DNA, once pals have genes, the player's mirror the same two for their own character (for the first release), 4) in the editor, a gene changed there grows the body again
 - classes: what each is good at and how it plays, the skills it starts with and grows into. src/classes is there and empty
 - character creation, a simple screen first (2026-12-30): before a new game, the character seen turning, its race, class and name, and a random button. It can be in
   before races and classes are, with the name and the random button, and they join it as they come. The full one, body and face, is after the release

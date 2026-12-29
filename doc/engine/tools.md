@@ -132,6 +132,8 @@ bash bsh/tool.sh view_character villager --builds --seed 7   # lean, muscular, a
 bash bsh/tool.sh view_character elder --mp4 --layout 2x2         # square, 1080x1080 unless there is a --size
 bash bsh/tool.sh view_character elder --holds sword            # in its hand in place of its own
 bash bsh/tool.sh view_character merchant --builds --bare     # each body without its clothes too, a row above itself in them
+bash bsh/tool.sh view_character villager --crowd 24          # so many of a kind, each its own, and their genes in words
+bash bsh/tool.sh view_character villager --crowd 12 --faces --panel side   # their heads alone, close
 bash bsh/tool.sh view_character merchant --painted           # the skin painted by the bones that move it
 bash bsh/tool.sh view_character merchant --builds --joints   # every joint through all it can do, for tears and skin through cloth
 ```
@@ -142,6 +144,9 @@ and from above, still and walking, in `out/view_character/` or `--out <folder>`.
 all as many blocks tall, so two pictures compare. `--layout` places each kind's four
 panels in the pictures and clips, `4x1`, `2x2` or `1x4`; without it a clip has what fits its size best. The game draws it by `--view-character`
 ([view_character.c](../../src/npcs/dbg/view_character.c)), every frame a thirtieth of a second however slow the computer.
+
+`--crowd <n>` is for what makes each of a kind its own ([genetics.md](../modules/genetics.md)): n of the first kind (32 at most), one panel each, still.
+`<kinds>_crowd.png`, or `<kinds>_faces.png` with `--faces`, and `_<panel>` after it for another side than the front. It says each one's seed, height and genes.
 
 `--joints` sets the bones straight from each joint's own axis and limits (no walk, physics or ik): alone from end to end, all of a limb's at their
 ends, both sides together, then 32 at random. In words, a line a joint: `left elbow past 95 bent, at worst 160 bent: 12 faces torn by city

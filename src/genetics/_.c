@@ -6,29 +6,21 @@
  * |                                                                  |
  * +------------------------------------------------------------------+
  */
+// Uses Core and Maths. How it works: doc/modules/genetics.md
+#include "com/_.c"
+#include "fun/_.c"
+#include "ins/_.c"
+#include "eve/_.c"
 
-zoxc_arrayd(Genome, byte)
-zox_tag(GenomeLink);
-
-// Genomes own their packed bytes independently of any live brain.
-entity spawn_genome(ecs* world, const byte* bytes, int length) {
-    if (!bytes || length <= 0) {
-        return 0;
-    }
-    entity e = zox_new();
-    zox_add(e, Genome);
-    Genome* genome = zox_getm(e, Genome);
-    resize_Genome(genome, length);
-    if (genome->length != length) {
-        zox_delete(e);
-        return 0;
-    }
-    memcpy(genome->value, bytes, length);
-    return e;
-}
+#ifdef zox_tests
+#include "tst/_.c"
+#endif
 
 void import_genetics(ecs* world) {
     zox_module(genetics);
-    zoxd_arrayd(Genome);
-    zoxd_nf_link(GenomeLink);
+    zox_components_genetics(world);
+    zox_events_genetics(world);
+#ifdef zox_tests
+    zox_tsts_genetics();
+#endif
 }

@@ -116,7 +116,7 @@ alone. Its prototype is on the `terrain-shapes` branch.
 - Coin: earned by quests, spent on food and on better gear from blacksmiths and other trades
 
 ## Blocks
-- Unlimited blocks in a realm (asked 2026-12-29): a chunk has a block map of its own, the realm's blocks it holds, and its voxels stay a byte that
+- Unlimited blocks in a realm: a chunk has a block map of its own, the realm's blocks it holds, and its voxels stay a byte that
   says which of those. So a realm can have more than 255 (`BlockIndex` is a byte today) and a chunk is no bigger, only one chunk is held to 255
 	- a block new to a chunk goes on its map as it's placed or generated. One with nothing left of it can be taken off as the chunk is saved
 	- a chunk's map is saved with it, so a save stays right when the realm's blocks change ([refactors.md](refactors.md), a block dictionary)

@@ -1,6 +1,6 @@
 // tst: npc_copies, an npc told to a peer is the same one on another machine
 //  - in one world: a villager and a monster as they spawn, told, deleted, then said by another peer
-//  - each is of its kind, with its name, seed, levels and its kind's stats, place and turn, in the realm and its land. It has no brain
+//  - each is of its kind, with its name, seed, genes, levels and its kind's stats, place and turn, in the realm and its land. It has no brain
 //  - only the npc itself has an ID, so nothing under it is told, nor would be saved
 //  - a hit on a copy does nothing yet
 //  - one dies: its copy is dead. One caught is there no more
@@ -18,6 +18,11 @@ static byte zox_tst_npc_copies_ready(ecs* world) {
     const entity level = zox_tst_realm_stat(world, realm, prefab_stat_level, zox_id(StatLevel));
     const entity health = zox_tst_realm_stat(world, realm, prefab_stat_state, zox_id(StatHealth));
     zox_each_link(world, realm, CharacterLinks, kind) {
+        Genes genes = { 0 };
+        initialize_Genes(&genes, 1);
+        genes.value[0] = (Gene) { "height", 1, 2, 1, 2, zox_id(HeightFloat), 0 };
+        zox_set_ptr(kind, Genes, genes);
+        dispose_Genes(&genes);
         spawn_stat_level(world, kind, level, 3);
         spawn_stat_state(world, kind, health, 5, 5);
     }
@@ -55,6 +60,7 @@ static void zox_tst_npc_copies_of(ecs* world, entity kind) {
     snprintf(name, sizeof(name), "%s", zox_getv(npc, ZoxName));
     trees_buffer made = zox_tst_sharing_told(world, to);
     const ulong id = zox_getv(npc, ID);
+    const float tall = zox_has(npc, HeightFloat) ? zox_getv(npc, HeightFloat) : 0;
     const entity second = zox_tst_npc_copies_spawn(world, kind, seed + 1);
     trees_buffer again = zox_tst_sharing_told(world, to);
     zox_log("[tst] [%s] is [%zu] bytes, another of its kind [%zu]", name, made.length, again.length);
@@ -76,6 +82,7 @@ static void zox_tst_npc_copies_of(ecs* world, entity kind) {
             "[%s] came as [%s] of seed [%lli]", name, zox_getv(copy, ZoxName), (long long) zox_getv(copy, Seed));
         zox_tst_check(character_stat_tagged(world, copy, zox_id(StatLevel), -1) == 3 && zox_has(copy, LevelsRaise) &&
             zox_getv(copy, LevelsRaise) == zox_tst_npc_copies_level, "[%s] hasn't its kind's stats, or its levels over them", name);
+        zox_tst_check(tall >= 1 && zox_has(copy, HeightFloat) && zox_getv(copy, HeightFloat) == tall, "[%s] has other genes here", name);
         zox_tst_check(float3_equals(zox_getv(copy, Position3D), zox_tst_npc_void) &&
             fabsf(share_angle(share_facing_of(zox_getv(copy, Rotation3D)) - 2)) < 0.01f, "[%s] is somewhere else, or turned", name);
         zox_tst_check(zox_get_link(world, copy, TerrainLink) == zox_tst_world_terrain && zox_get_parent(world, copy) == zox_tst_world_realm,

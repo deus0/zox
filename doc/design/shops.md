@@ -40,7 +40,7 @@ merchant's there to talk to.
 
 ## The traveling merchant
 
-A village with no shop is visited by one now and then (asked 2026-12-30).
+A village with no shop is visited by one now and then.
 
 - they come by the road and put a rug out on the ground by the square, their wares lying on it. Looked at, picked up and bought as in a shop
 - they stay a while, then roll the rug up and go on to the next. A village has them there some days and not others

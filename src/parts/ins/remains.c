@@ -13,9 +13,13 @@ static entity spawn_remains_graph(ecs* world, entity realm, const char* name, en
 
 // a head's: its eyes rotted out to their sockets, a nose and a mouth painted on it to go with them
 entity spawn_block_graph_skull(ecs* world, entity realm) {
-    entity2 head = spawn_blueprint_head_nodes(world, realm, byte3_single(28), nodegraph_max_depth, remains_flesh, remains_flesh, 0);
-    const byte3 boxes[] = { { 13, 11, 18 }, { 2, 3, 14 }, { 8, 6, 18 }, { 12, 1, 14 } };     // each a corner, a size
-    for (byte i = 0; i < 4; i += 2) {
+    const byte3 nsize = byte3_single(28);
+    entity2 head = spawn_blueprint_head_nodes(world, realm, nsize, nodegraph_max_depth, remains_flesh, 0);
+    head.y = node_chain(world, head.y, spawn_node_model_colors(world, remains_flesh, 1));
+    const Face plain = head_face_plain(nsize);
+    const face_boxes face = head_face_boxes(nsize, &plain);
+    const byte3 boxes[] = { face.eyes[0], face.eye, face.eyes[1], face.eye, { 13, 11, 18 }, { 2, 3, 14 }, { 8, 6, 18 }, { 12, 1, 14 } };     // each a corner, a size
+    for (byte i = 0; i < 8; i += 2) {
         head.y = node_chain(world, head.y, spawn_node_model_at(world, prefab_node_model, zox_id(ModelPaintNode), boxes[i], boxes[i + 1], 2));
     }
     return spawn_remains_graph(world, realm, "block skull", head, 1);

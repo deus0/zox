@@ -11,6 +11,9 @@
 #   - --layout: each kind's four panels in the clips and pictures, the kinds under each other: 2x2 (square, 1080x1080 unless
 #     there's a --size), 4x1, 1x4
 #   - --holds: a realm item in the hand in place of the kind's own, by the end of its name (sword)
+#   - --crowd <n>: so many (32 at most) of the first kind side by side, each of its own seed, what its genes are in words; no walk or
+#     clip: <kinds>_crowd.png, of its front or a --panel
+#   - --faces: only their heads, close, <kinds>_faces.png
 #   - --builds: each kind lean, muscular, average, fat, then muscular and fat
 #   - --bare: each body without its clothes too, a row above itself in them
 #   - --painted: the skin painted by the bones that move it, blended as they share it
@@ -32,6 +35,8 @@ gif=0
 mp4=0
 bodies=1
 joints=0
+crowd=0
+faces=crowd
 views=()
 clips=()
 rest=()
@@ -43,6 +48,8 @@ while [[ $# -gt 0 ]]; do
         --layout) layout="${2:-}"; shift 2 || exit 1 ;;
         --panel) clips=(--view-character-panel "${2:-}"); shift 2 || exit 1 ;;
         --holds) views+=(--view-character-holds "${2:-}"); shift 2 || exit 1 ;;
+        --crowd) crowd="${2:-}"; views+=(--view-character-crowd "${crowd}"); shift 2 || exit 1 ;;
+        --faces) faces=faces; views+=(--view-character-faces); shift ;;
         --builds) views+=(--view-character-builds); rows=$((rows * 5)); shift ;;
         --bare) views+=(--view-character-bare); bodies=2; shift ;;
         --painted) views+=(--view-character-painted); shift ;;
@@ -95,6 +102,18 @@ if [[ ${joints} == 1 ]]; then
 fi
 
 name="${out}/${kinds//,/_}"
+if [[ ${crowd} != 0 ]]; then
+    [[ "${crowd}" =~ ^[0-9]+$ ]] || { echo "!! --crowd takes how many"; exit 1; }
+    side="${clips[1]:-front}"
+    [[ "${side}" == front ]] && side= || side="_${side}"
+    view_draw "${size}" "${clips[@]}"
+    [[ -s "${shots}/idle.bmp" ]] || { echo "!! no picture, what there is: ${shots}"; exit 1; }
+    magick "${shots}/idle.bmp" "${name}_${faces}${side}.png"
+    rm "${shots:?}"/*.bmp
+    rmdir "${shots}"
+    ls "${name}_${faces}${side}.png"
+    exit 0
+fi
 panel=540
 view_draw "$((panel * across))x$((panel * down * rows))"
 if [[ ! -s "${shots}/walk_7.bmp" ]]; then

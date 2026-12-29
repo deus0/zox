@@ -40,7 +40,7 @@ It's there for crowds and long views, mostly for what they cost to draw:
 
 ## Seeing them
 
-A DNA viewer (asked 2026-12-30): one character's genes as a turning double helix, a rung for each gene, its colour by which part of the body it's for and
+A DNA viewer: one character's genes as a turning double helix, a rung for each gene, its colour by which part of the body it's for and
 how bright by its value. It's seen through a render texture in a window, as the character viewer is, with the character beside it.
 
 - a rung pointed at says its gene and its value, and the part it grows lights up on the character

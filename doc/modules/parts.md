@@ -36,8 +36,10 @@ A hand's `HeldSlot` tagged `SlotOnBack` is its hand's child, but its item is pla
 
 ## Builds
 
-A body's `BodyBuild` (muscle x, fat y, hunch z, 0 to 1) is set once by `character_body_spawn_system` from its `Seed`, in its kind's
-`BodyBuildRange` (the game's data) or any build, and is `Saved`. A realm's chest, hips and limbs have one model per build
+A body's `BodyBuild` (muscle x, fat y, hunch z, 0 to 1) comes from its character's genes ([genetics.md](genetics.md)), as do its height
+(`HeightFloat`), its arms (`ArmReach`, times their own length; a wearer's `ArmLength` in metres goes over it) and its skin (`SkinShade`). None of
+these needs a model of its own: they're applied as its parts are combined, so any body can have them. Without genes it's an average body.
+A realm's chest, hips and limbs have one model per build
 in their model group (`part_builds_spawn`, fun/build.c; the game's 6: average first, lean, muscular, fat, both, hunched): one
 graph per part, its lobes create shape nodes placed and sized by graph variables (`at0`, `lobe0` on), each model's run
 setting its own from the part's shape (`limb_lobes`, `hips_lobes`, `chest_lobes`, with the part's weight: how much muscle
@@ -56,9 +58,14 @@ Res 4 cloth is a voxel thick, a side and a sleeve can be one wall: posed models 
 the nearest picked), `view_character villager
 --builds` (a tool, [tools.md](../engine/tools.md): one across builds).
 
-A kind's look is data on it, kept by its npcs: `BodyHunch` (its build's z: a hump on its chest's model, and its skeleton's
-`SpineStoop`, [bones.md](bones.md)), `SkinShade` (its parts' colours times it, its gear's their own: chunks3's `CombineShade`)
-and `WearLinks` (the realm items it always wears or holds, `equip_worn_items` in sys/equip.c).
+A person's head is a model of its own (`body_head_model`, ins/head.c), made with its head item and gone with it: its realm's head's graph, run with the
+character's `Face` (eyes, nose, ears, eye colour) as the graph's variables. It takes a `SimulationLod`: 0 is its own, further off it keeps its realm's head, as one without
+a `Face` does. Npcs all live at 0, so 0 is what's asked. A head of its own is placed by its realm's head's size, so hats and eyewear, cut for that, sit where they did, and
+a nose and ears stand out past it. Test: `head_own`.
+
+A hunch (its build's z) is a hump on its chest's model and its skeleton's `SpineStoop` ([bones.md](bones.md)). `SkinShade` is its parts' colours
+times it, its gear's their own (chunks3's `CombineShade`). A kind's own look is data on it, kept by its npcs: its genes, and
+`WearLinks` (the realm items it always wears or holds, `equip_worn_items` in sys/equip.c).
 `LeansOnHeld` is a kind that leans on what its right hand's held slot has ([actions.md](actions.md)), `WalkStride` its steps' length,
 of an ordinary one's. A hood (ins/hood.c) turns with the head inside the cowl of a `cloth_draped` shirt, which stands off the chest
 so a head held up from a stoop bares no neck.

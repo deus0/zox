@@ -21,6 +21,12 @@ entity item_get_max_depth_vox(ecs* world, entity part) {
     return vox;
 }
 
+// the model an item has of its own, not its kind's (a character's head: body_head_model): its kind's vox, else 0
+static entity item_shared_vox(ecs* world, entity item) {
+    const entity kind = zox_get_link(world, item, PartDefinitionLink);
+    return zox_valid(kind) && zox_get_link(world, kind, ModelLink) != zox_get_link(world, item, ModelLink) ? item_get_max_depth_vox(world, kind) : 0;
+}
+
 // a body's parts as they're combined (its vox's lists), each entry's slot (a hand's fingers: the hand's)
 typedef struct {
     CombineList* voxes;
@@ -186,6 +192,11 @@ void build_body_parts(ecs *world, entity slot, body_build* b, byte dbg_log) {
             part_size);
     }
     const int3 grid_size = part_size;
+    // one of its own is placed as its kind's, all on it too: its nose and ears stand past that
+    const entity shared = item_shared_vox(world, part);
+    if (shared) {
+        part_size = get_item_model_size(world, part, shared);
+    }
     int3 grid_low = int3_zero;
     int3 low, high;
     if (zox_has(slot, EquipSlot) && anchor != body_anchor_over && vox_filled_bounds(world, vox, &low, &high)) {
@@ -263,7 +274,9 @@ static inline byte item_model_generating(ecs* world, entity item) {
     if (!zox_valid(item) || !zox_is_linked_any(world, item, ModelLink)) {
         return 0;
     }
-    return part_builds_generating(world, get_model_first(world, zox_get_link(world, item, ModelLink)));
+    const entity shared = item_shared_vox(world, item);
+    return part_builds_generating(world, get_model_first(world, zox_get_link(world, item, ModelLink))) ||
+        (shared && zox_has(shared, Generating));
 }
 
 // whether a part on the body, or under it, has a model still generating (its ChunkSize not set yet: a shirt
@@ -352,7 +365,7 @@ static void body_build_run(ecs* world, body_build* b, entity chest_slot, byte db
     build_body_parts(world, chest_slot, b, dbg_log);
 }
 
-// its parts' colours by its kind's (SkinShade), its gear's their own
+// its parts' colours by its own shade (SkinShade), its gear's their own
 static void body_shade_set(ecs* world, entity vox, entity character) {
     if (zox_has(character, SkinShade)) {
         zox_set(vox, CombineShade, { zox_getv(character, SkinShade) });
@@ -404,7 +417,8 @@ void body_combine_system(iter* it) {
         const float fit = body_parts_fit_scale(world, build.positions, build.heights, slots_used,
             zox_has(e, HeightFloat) ? zox_getv(e, HeightFloat) : body_height_metres);
         // its arms built again to its arm's length, with one (its height is its legs', chest's and head's: the fit holds)
-        build.arm = zox_has(e, ArmLength) ? body_arm_scale(world, &build, fit, zox_getv(e, ArmLength)) : 1;
+        build.arm = zox_has(e, ArmLength) ? body_arm_scale(world, &build, fit, zox_getv(e, ArmLength)) :
+            zox_has(e, ArmReach) ? zox_getv(e, ArmReach) : 1;
         if (fabsf(build.arm - 1) > 0.01f) {
             body_build_run(world, &build, chest_slot, dbg_log);
         }

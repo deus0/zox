@@ -14,7 +14,7 @@ The one at the end of a dungeon ([dungeons.md](dungeons.md)), and why you went d
 
 ## The boss slime
 
-The first one (asked 2026-12-30).
+The first one.
 
 - a slime many times the size of the others, with health to match
 - tentacles that reach out and grab
@@ -24,7 +24,7 @@ The first one (asked 2026-12-30).
 
 ## The demon
 
-A boss of a humanoid demon race (asked 2026-12-30). What follows is a proposal.
+A boss of a humanoid demon race. What follows is a proposal.
 
 - tall and slim, taller than people by two heads, long arms, horns that sweep back in one line with its spine. Elegant, not a brute: it stands quite still, and that's what's
   frightening. Dark, with one accent that glows: its eyes, and the core in its chest
@@ -51,3 +51,42 @@ An idea, not agreed yet (2026-12-30): a machine of the old world, left deep down
 - its limbs are legs and arms as any body's, so it walks, is shoved and stumbles by the same muscles, heavier
 - it fights with a laser and its fists, the turrets' skills grown large. Plates come off as they're hit, and what's under them is where to strike
 - beaten and mended, it might one day be ridden
+
+## World bosses
+
+Some aren't at the end of a dungeon but out in the world, walking it. They make it feel bigger than you, and older.
+
+- seen from very far: over a forest, against the sunset. You hear and feel it before you see it, each step a thump and a shake
+- it isn't there for you. It has a way of its own across the land, and most who meet it go round
+- one at a time in a region, and people talk of it: which town it passed, which it's coming to
+- made for many: a town's adventurers, its guards and turrets, your pals, and a group of players in one room, all in the same fight. Alone you go round it
+- the guild calls for it ([guilds.md](guilds.md)): word comes that one is on its way, a bell rings, and adventurers gather at the gate, those from towns nearby too. Who comes depends on what they
+  think of the town and of you
+- they fight as you do, by their own skills and wits: some hold it, some climb, some run. They can die, and the town remembers who stood there
+- everyone who was in it has a share of what it leaves
+- what it treads on breaks: trees, fences, roofs
+
+## The skinless giant
+
+The first world boss. What follows is a proposal.
+
+- a giant with no skin: all wet dark muscle and pale tendon, bone at the knuckles, knees and jaw. It's a person's body without its last layers
+  ([art.md](art.md#a-body-from-the-inside-out)), at a giant's proportions, many times a house tall
+- made by the old people below ([history.md](history.md#the-old-world-beneath)) and never finished. It climbed out by itself. Nobody says so: a mark in their script is
+  on its back, and dungeons nearby have the same one
+- slow, silent, its head a little on one side as if it's listening. It looks into windows. It's calm till it's hurt, and then it isn't
+- it comes at dusk and stands still by day, so a town has a day to get ready, or to leave
+- it's fought by its body: legs first, so it kneels, then arms, then what's in its back. A muscle that's cut stops pulling, so it really limps and really falls
+- beaten, it lies where it fell as a place of its own for a while: bones to climb and to dig
+
+### A body of many chunks
+
+A person is one grid of voxels, 64 a side at most. A giant is many, as terrain is, so it streams in as terrain does:
+
+- each chunk of it belongs to a bone, and moves with it
+- from far away it's its bones and a few coarse chunks, so its shape is there on the horizon at once. As it comes near they're made finer, the nearest ones first
+- the walk needs only the bones, so it goes on walking where nobody has it drawn, and in lands that aren't streamed in
+- a chunk that's hit is cut on its own, and only that one is made again
+- to be found out: how skin bends where two chunks meet at a joint, and what one costs beside a town
+
+It needs feet that break blocks and damage to a single muscle too.

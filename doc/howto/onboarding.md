@@ -341,7 +341,7 @@ When build flags or a build script changed, run `bash bsh/tst.sh lint_builds`: `
   - test logs are unbuffered, so a crash keeps its last lines
   ```
 
-- Docs and comments date a decision (`decided 2026-12-22`) and never name who made it.
+- Docs and comments date a decision (`decided 2026-12-22`) and never name who made it. Never note that something was asked for either: say what it is.
 - A doc line is for someone who uses the engine a year from now. What only the one doing the task needs (a command run once, a
   build made by hand, how something was tested) stays out of the docs, a comment at the top of its script is enough.
 - Pull with rebase, so the history stays one line: `git config pull.rebase true` (a plain pull merged and split it).

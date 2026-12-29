@@ -27,11 +27,19 @@ zoxc_byte3(PartSize);
 zoxc_byte(PartIndex);  // its CombineList entry + 1 on the body's vox (0 none), for its bone (CombineBones)
 zoxc_int3(PartOffset); // for now
 zoxc_float(ArmLength);  // a body's arm, shoulder to grip, metres (its wearer's, XR): its arms built to it (sys/combine.c)
-zoxc_float3(BodyBuild);     // a body's muscle (x), fat (y) and hunch (z), 0 to 1: its parts' models (fun/build.c); its character's, saved
-zoxc_float4(BodyBuildRange);    // a character kind's builds: muscle from x to y, fat from z to w (the game's data)
-zoxc_float(BodyHunch);       // a character kind's hunch, 0 straight to 1: its build's z (an elder's back bent with age)
+zoxc_float(ArmReach);    // a body's arms, times its parts' own length: ArmLength is a wearer's, in metres whatever the body's height, and goes over it
+zoxc_float3(BodyBuild);     // a body's muscle (x), fat (y) and hunch (z), 0 to 1: its parts' models (fun/build.c)
+// a face's shape, in its head's blueprint's voxels (two of its own), each rounded: one value to who reads it, as a colour is (ins/head.c)
+typedef struct {
+    float eye_size, eye_gap;    // gap from its middle to an eye
+    float eye_height;
+    float eye_turn;             // of its realm's eye colour round the hues, degrees
+    float nose_length, nose_width;      // 0 long: none. Narrow under 4 wide, else broad
+    float ears;                 // how far out, 0 none
+} Face;
+zoxc_custom(Face);
 zoxc_float(WalkStride);      // a character kind's steps, how long they are of a body's own (an old one's shorter), more of them for it; none: 1
-zoxc_float(SkinShade);       // a character kind's skin, times its realm's own colour (below 1 darker): its body parts', not what it wears
+zoxc_float(SkinShade);       // a body's skin, times its realm's own colour (below 1 darker): its parts', not what it wears
 
 #define zox_generate_body_start 1
 #define zox_generate_body_combine 1
@@ -122,12 +130,11 @@ void zox_components_parts(ecs* world) {
     zoxd_byte(PartIndex);
     zoxd_int3(PartOffset);
     zoxd_float(ArmLength);
+    zoxd_float(ArmReach);
     zoxd_float3(BodyBuild);
-    zoxd_float4(BodyBuildRange);
-    zoxd_float(BodyHunch);
+    zoxd(Face);
     zoxd_float(WalkStride);
     zoxd_float(SkinShade);
-    zox_add(zox_id(BodyBuild), Saved);  // its looks, as its seed (a body's parts regenerate, its build kept)
     zoxd_tag(EquipItem);
     zoxd_tag_event(GenerateGear);
     zoxd_tag_event(GeneratePartGear);

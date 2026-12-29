@@ -80,6 +80,20 @@ Ideas from Japanese art that we work by:
 5. Small, as it's seen in the game, beside others of its kind
 6. Take one thing away
 
+## A body from the inside out
+
+Decided 2026-12-30: a body is built as living ones are, a layer at a time, each a shape of its own that can be looked at alone.
+
+1. **Skeleton**: a skull, spine, ribs, shoulder blades, pelvis and long bones, joined as real ones are. Its proportions are held against anime's, not a real body's: a
+   big round skull with large sockets, a small jaw, long legs, slim ribs. Everything over it is only as good as this
+2. **Muscle**: each from one bone to another over the joint it bends, firm, with an edge where two meet
+3. **Fat**: soft pads in the places bodies keep it. It hangs, and hides the edges under it. None over a collarbone, an elbow or a shin
+4. **Skin**: one smooth cover, tight where bone is near
+5. **Face and hair**: eyes in their sockets, cheeks over cheekbones
+
+It fits the rest of the game. Bones and muscles are what moves a body in the simulation ([animations.md](animations.md)), so what's seen and what pulls can be the same.
+Genes change a layer ([genetics.md](genetics.md)): longer bones, more muscle, where fat sits. Another race starts from another skeleton. And the dead are left as what's under them.
+
 ## References
 
 - Dorr Bothwell and Marlys Mayfield, *Notan: The Dark-Light Principle of Design*

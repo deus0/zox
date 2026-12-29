@@ -1,28 +1,22 @@
-// a body's build (BodyBuild): its muscle, fat and hunch, 0 to 1; a character's from its seed, in its kind's range
-//  (BodyBuildRange, the game's data: a guard's muscular), saved with it
+// a body's build (BodyBuild): its muscle, fat and hunch, 0 to 1; a character's from its genes
+//  (genetics: its kind's are the game's data, a guard's muscular)
 //  - a realm's part (a chest, hips, a limb) has a model per build (part_builds_spawn): one graph, its lobes' places and
 //    sizes graph variables ("at0", "lobe0" on) each model's run sets its own of, worked out by its shape (limb.c,
 //    hips.c, chest.c) from its blueprint size, across about 0.7 to 1.4 times its widths (body_build_reach)
 //  - a part's lobes start at 0 across (its voxels' bounds its size: a body centres it by them), its heights kept
 //  - a body's part is the model nearest its build (part_build_model); clothes over it stretched across with it
 //    (chunks3's combine_over_size)
-//  - hunched (BodyHunch, an elder's): its chest's model with a hump, its spine leaning ahead at rest (SpineStoop), its walk and
+//  - hunched (an elder): its chest's model with a hump, its spine leaning ahead at rest (SpineStoop), its walk and
 //    all else over it
 #define body_lobes_max 8            // the most lobes a part's shape gives (part_lobes' capacity), a chest's 5
 #define body_build_middle ((float3) { 0.5f, 0.5f, 0 })     // an average build: realm parts' first, clothes fitted to it
 #define body_build_reach 1.4f       // a part's widest build, its blueprint size's times: its blueprint is that wide
-#define body_build_range_any ((float4) { 0, 1, 0, 1 })
 #define body_hunch_stoop 0.5f       // a full hunch's lean ahead at rest, radians (SpineStoop)
 
 // lobe i's graph variable names: its place ("at0") and its size ("lobe0")
 static inline void body_lobe_names(byte i, char* place, char* size, size_t length) {
     snprintf(place, length, "at%i", i);
     snprintf(size, length, "lobe%i", i);
-}
-
-// a character's build from its seed, in a range (muscle x to y, fat z to w), its kind's hunch
-static inline float3 body_build_from_seed(uint seed, float4 range, float hunch) {
-    return (float3) { seed_rangef(seed * 7u + 1, range.x, range.y), seed_rangef(seed * 13u + 5, range.z, range.w), hunch };
 }
 
 // a part's shape for its builds: its blueprint size (an average build's), a limb's taper, and how much muscle (x) and

@@ -963,7 +963,6 @@ places src/editor/sys/_.c 7
 places src/games/_.c 1
 places src/games/net/_.c 5
 places src/games/sys/_.c 2
-places src/genetics/_.c 4
 places src/geometry/_.c 8
 places src/geometry/capsules/_.c 2
 places src/geometry/lines/_.c 4

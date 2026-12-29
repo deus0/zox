@@ -86,7 +86,7 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
         The plan is agreed ([feet.md](../plans/feet.md)), its steps 1 to 3 begun as one piece, npcs first and the player tried by hand before it's kept. Counted
         beforehand: grip alone makes more people fall, as sliding feet are what saves them today, so quicker steps come with it
         Grip first, by the block's friction. Shown on ice too: people slip over on it and slide, their feet going from under them (2026-12-30)
-        After it: steering tried again with better eyes (asked 2026-12-30). The brain that lost had 3 senses for what's in its way (left, ahead, right),
+        After it: steering tried again with better eyes. The brain that lost had 3 senses for what's in its way (left, ahead, right),
         a person and a wall felt the same. A fan of 7 to 9 looks, how far each is clear, people apart from walls and whether they come nearer, and a turn as
         sharp as needed in place of one of 4 moves. The same walks as before, trained by keeping the best of many, then by reward
         Next: on a real body, the brain balancing and today's rule a reflex under it that only acts as it's about to go over. Seen beside the plain rule, pushed
@@ -126,7 +126,7 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
         5. tags put on and taken off in one frame, then drawing first
 10. [ ] [towns] shops, then smithy, farmhouse and guard tower
       - none of the three is begun (2026-12-30). A worker has them next, with 11 and the town's layout under it, once one of the four now is done
-      - a town laid out more naturally (asked 2026-12-30): today its roads are spikes out from its square. As towns grow: along the road that came
+      - a town laid out more naturally: today its roads are spikes out from its square. As towns grow: along the road that came
         through first, side lanes off it that bend and meet, houses facing their lane and close together by the square, looser further out, the land
         followed. Agreed 2026-12-30: drawn from above first by many seeds, two or three ways to pick from, then built
       - done: dyes, merchants, the shop's house with its merchant in it, an item's worth, its stock, buying
@@ -176,7 +176,7 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
         is 2D anime with Dead Cells' feel (2026-12-29): tall and slim, big hair with locks, two flat tones and a dark outline, strong poses, hair and
         cloth coming after. In as files with joints, curves and hair ([patterns/textures.md](../patterns/textures.md)),
         it stands, walks, leaps, turns round and lands
-      - its animation is worked on from recordings of play (asked 2026-12-29): a scripted walk, stop, turn, jump and land in a real world, as a clip and
+      - its animation is worked on from recordings of play: a scripted walk, stop, turn, jump and land in a real world, as a clip and
         a strip, the same run each time so a change is seen beside the one before
       - zwarm's characters by the same flows ([flow.c](../../src/animations/com/flow.c))
       - place rules (`PlaceRules`, 2D tiles have them) for block3s, and trees and dungeons' tiles by them
@@ -187,7 +187,7 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
         array, a frame copied over and uploaded again each time (`texture_animate_system`)
       - [ ] [textures] cracks the same if it fits (their frames are drawn as a block is hit), then `TextureFrames` is gone
       - [ ] [animations] one system steps a flow, for textures and models alike
-17. [ ] [npcs] a floating jelly, a slime's kin (asked 2026-12-29), its design in [animations.md](../design/animations.md#a-floating-jelly). Its body is in
+17. [ ] [npcs] a floating jelly, a slime's kin, its design in [animations.md](../design/animations.md#a-floating-jelly). Its body is in
       and one is in the main menu
       - [ ] where they live: caves, water's edge, forests at night. The game's realm has its kind, spawning nowhere
       - [ ] dead, its bell goes flat and its tentacles heap up under it
@@ -195,7 +195,7 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - [ ] a skill that stretches its tentacles out to reach someone: a grab and a sting
       - wings after it, for what truly flies
 18. [ ] [turrets] a turret's smoke is faint: puffs that are bigger and grow. Its bullets and laser are in (2026-12-30)
-19. [ ] [docs] (skills done, tried next by a laser) a how-to for each kind of new content (asked 2026-12-29), so one is made by following a page and not by reading the code
+19. [ ] [docs] (skills done, tried next by a laser) a how-to for each kind of new content, so one is made by following a page and not by reading the code
       - in howto/, a page a kind and a table of them at the top: what it's for, a file or code, its steps in order with the files they touch,
         a whole small one to copy, the tool that shows it and its check, when it's done
       - blocks have one ([patterns/blocks.md](../patterns/blocks.md)): it moves there. Then skills, items, turrets, npcs and monsters, houses,
@@ -213,17 +213,19 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
 22. [ ] [tests] a test of the whole game in a program kept open too (2026-12-29): a game is modules as the engine is, so a change is built alone and
       loaded there as well. Today bsh/tests/open.sh sends any test that isn't headless to a program of its own: only what changed is
       built, but it's linked and started again each time. To find out first is what stops a second open program, one with a window
-25. [ ] [characters] an art pass on the people (asked 2026-12-30): a woman and a man, stylised, slim tapering limbs, a big rounded head, large eyes, hair in locks, one skin over
-      the whole body. Bones first from a few proportions, then flesh grown out from them by nodes, both the same graph with other values, which genes run between later
+25. [ ] [characters] an art pass on the people: a woman and a man, stylised, slim tapering limbs, a big rounded head, large eyes, hair in locks, one skin over
+      the whole body. Both the same graph with other values, which genes run between later
+      - from the inside out (decided 2026-12-30): a skeleton with the proportions of anime, then muscle, fat, skin, face and hair, each looked at alone
+        ([art.md](../design/art.md#a-body-from-the-inside-out))
       - he has broader shoulders and short hair, she carries more fat at the hips, thighs and chest and has longer hair. Fat and muscle are inputs of both
       - a silhouette tool first: any figure in flat black from four sides, several values in a row, and the shape's worked on by it before anything's drawn on it
       - proportions, then head, hands and hair, then a turnover at depth 9 on a gradient backdrop, for posting and to judge the shapes by, then how they read at Block Res 4 to 6
       - after it, on its own word: into the game in place of today's parts, and clothes on them
 24. [ ] [genetics] everyone near you grown from their own genes, a byte a property, the body first ([genetics.md](../design/genetics.md), agreed 2026-12-30):
       villagers, then families, then the wolves of 23
-      - bodies at both ends of their genes, and mixed ones, are walked and shoved bare as `locomotion` and `balance_shoved` do (asked 2026-12-30): one that can't
+      - bodies at both ends of their genes, and mixed ones, are walked and shoved bare as `locomotion` and `balance_shoved` do: one that can't
         walk narrows that gene. Four legs by the same tests, with the wolf
-23. [ ] [npcs] wolves, soon (asked 2026-12-29): the first body on four legs in the game, after arms and legs by muscles are in, which it walks by
+23. [ ] [npcs] wolves, soon: the first body on four legs in the game, after arms and legs by muscles are in, which it walks by
       - a four legged skeleton: hips and a chest on a level spine, a neck, a head with a muzzle and ears, a tail, paws. Its parts are drawn by graphs as a
         person's are, fur from the realm's theme. The bones walk, turn and are shoved on four legs already, bare (tst locomotion, balance_shoved)
       - its design first, in animations.md. Proposed: a trot, a run, a bite, a howl and lying down

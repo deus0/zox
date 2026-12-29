@@ -77,7 +77,7 @@ static inline byte npcs_spawn_dungeon_monsters(ecs* world, entity chunk, entity 
                 type = rolled < 0 && zox_has(types[k], Monster) ? types[k] : 0;
             }
             const float turn = seed_next_range(&rng, 0, 360) * degreesToRadians;
-            const uint npc_seed = seed_next(&rng) % 10000;  // every draw made, spawned or not: the rest stay put
+            const uint npc_seed = seed_next(&rng);  // every draw made, spawned or not: the rest stay put
             if (!type || (alive[home / 32] & (1u << (home & 31)))) {
                 continue;
             }
@@ -273,7 +273,7 @@ void terrain_characters_spawn_system(iter* it) {
                 zox_loge("failed to find a spawn character_meta");
                 continue;
             }
-            lint npc_seed = rand_range(0, 10000);
+            lint npc_seed = zox_rand();
             float3 position = byte3_to_float3(in_chunk_position);
             float3_scale_p(&position, cscale->value);
             float3_add_float3_p(&position, positionf->value); // chunk
