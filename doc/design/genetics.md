@@ -46,6 +46,15 @@ how bright by its value. It's seen through a render texture in a window, as the 
   everyone is grown from their genes
 - parent and child side by side show which rungs came from whom
 
+## Races evolve
+
+Races have evolution trees (an idea of 2026-12-30, its details still to agree on).
+
+- a tree starts from one race and branches: each branch takes its parent's genes, narrowed or pushed further, and may add skills and stats
+- so a branch is data, a race with a parent, and a new one is made by saying what differs
+- two readings of it, one or both: a character evolves along the tree as it grows, or the tree is a race's history, which peoples came from which
+- the DNA viewer can show it: which rungs a branch changed
+
 ## Wolves
 
 - the same from the start: a pack is a family, alike in fur and build, and each still its own
@@ -57,6 +66,7 @@ how bright by its value. It's seen through a render texture in a window, as the 
 2. Families that look alike
 3. Wolves, by the same genes
 4. Races, then character creation
+   - evolution trees on the races, once a few are in
 5. Strength and speed, then breeding, pals first
 6. The brain's
 

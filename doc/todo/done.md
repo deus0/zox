@@ -4,6 +4,9 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 **Contents:** [12-30](#2026-12-30) · [12-29](#2026-12-29) · [12-28](#2026-12-28) · [12-27](#2026-12-27) · [12-26](#2026-12-26) · [12-25](#2026-12-25) · [12-24](#2026-12-24) · [12-23](#2026-12-23) · [12-22](#2026-12-22) · [12-21](#2026-12-21) · [12-19](#2026-12-19) · [12-15](#2026-12-15) · [12-14](#2026-12-14) · [12-12](#2026-12-12) · [12-11](#2026-12-11) · [12-10](#2026-12-10) · [12-09](#2026-12-09) · [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
 ## 2026-12-30
+- 2026-12-30 [uis] the letters and front of a health bar were spread as wide as can be over a slime as it pounced: the squash is a Scale3, and what has no scale of
+  its own under a canvas went by that one, further up, and not by the canvas's. The nearest scale up now, in 2D too. Since 2026-12-27, not a thing of
+  Windows (tst transform3_scale_nearest, healthbar_bounds with squashed fighters)
 - 2026-12-30 [pals] a pal out had one more health bar over its head for each foe: with none left it was at peace at once, without the leaving that takes
   its bar away. It leaves a fight as anyone does now, and a character that has a bar gets no other (tst healthbar_once, pal_guard)
 - 2026-12-30 [ui] the mouse, what it holds and the tooltip follow the UI Scale as it's changed or the window grows, and a screen past 1080 high has its uis as much bigger

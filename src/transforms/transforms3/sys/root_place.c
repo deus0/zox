@@ -26,8 +26,8 @@ void root_place3_system(iter* it) {
     if (zox_has(up_Position3D_e, DisableTransform)) {
         return;
     }
-    // the parent's own scale, over one from further up
-    const byte is_scale1 = up_Scale1 && up_Scale1_e == up_Position3D_e && up_Scale3_e != up_Position3D_e;
+    // the nearest scale up, its own first
+    const byte is_scale1 = up_Scale1 && up_Scale3 && zox_is_nearer_up(world, up_Position3D_e, up_Scale1_e, up_Scale3_e);
     const place3 parent = { up_Position3D->value, up_Rotation3D->value, scales_to_float3(up_Scale1, is_scale1 ? NULL : up_Scale3) };
     for (int i = 0; i < it->count; i++) {
         zox_sys_o(Position3D, position);

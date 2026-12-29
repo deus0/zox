@@ -243,11 +243,6 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       picked (2026-12-30): solid things' lines drawn first, then what's see through blended over them, its own lines blended by how see through it is.
       One fix for all that's see through, slimes as well as the jelly, by how it's drawn and not by what it is.
       The steps and the cost on both backends written down first
-10. [ ] [stats] a fighting npc's health bar and its label over its head are at times drawn as wide as can be: still there on Windows after the first fix
-      (18794d76f, a bar with no most yet), tried 2026-12-30. Looked at next: what a 3D ui's width is divided by, its canvas's height
-      (src/ui/canvas3/sys/mesh.c, src/ui/texts/sys/glyph_map.c, positions.c), as it spawns and as its text changes.
-      A front reaching up to 1.9 of its back for one frame as health fell is fixed (2026-12-30, tst healthbar_bounds), which isn't as wide as seen, so go on:
-      a Windows build in Wine with that test, then a resize that comes as the element's still being made
 11. [ ] [blocks] small models that are square boxes and shouldn't be look the same at Block Res 4, 5 and 6 (2026-12-30): lamps, posts, legs of tables and chairs,
       made round as the torch is now (`block_graph_round`, [blocks.md](../patterns/blocks.md))
 13. [ ] [networking] a room of two windows on one PC, tried 2026-12-30, on which build isn't known (npcs and doors weren't shared, so likely one from before that went in):

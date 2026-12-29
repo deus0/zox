@@ -24,8 +24,8 @@ void root_place2_system(iter* it) {
     if (zox_has(up_Position2_e, DisableTransform)) {
         return;
     }
-    // the parent's own scale, over one from further up
-    const byte is_scale1 = up_Scale1 && up_Scale1_e == up_Position2_e && up_Scale2_e != up_Position2_e;
+    // the nearest scale up, its own first
+    const byte is_scale1 = up_Scale1 && up_Scale2 && zox_is_nearer_up(world, up_Position2_e, up_Scale1_e, up_Scale2_e);
     const float2 parent_scale = scales_to_float2(up_Scale1, is_scale1 ? NULL : up_Scale2);
     const float parent_rotation = up_Rotation2 ? up_Rotation2->value : 0;
     for (int i = 0; i < it->count; i++) {
@@ -54,6 +54,7 @@ void root_place2_system(iter* it) {
 // a line's ends, from its parent's place
 void root_lines2_system(iter* it) {
     zox_sys_on_begin();
+    zox_sys_world();
     zox_sys_begin();
     zox_sys_in(LocalLinePoints2);
     zox_sys_in_up(Position2);
@@ -61,7 +62,7 @@ void root_lines2_system(iter* it) {
     zox_sys_in_up(Scale1);
     zox_sys_in_up(Scale2);
     zox_sys_out(LinePoints2);
-    const byte is_scale1 = up_Scale1 && up_Scale1_e == up_Position2_e && up_Scale2_e != up_Position2_e;
+    const byte is_scale1 = up_Scale1 && up_Scale2 && zox_is_nearer_up(world, up_Position2_e, up_Scale1_e, up_Scale2_e);
     const float2 scale = scales_to_float2(up_Scale1, is_scale1 ? NULL : up_Scale2);
     const float rotation = up_Rotation2 ? up_Rotation2->value : 0;
     for (int i = 0; i < it->count; i++) {

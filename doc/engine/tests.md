@@ -389,6 +389,7 @@ broad for every run: it goes through many cases to find where something breaks. 
 | `quest_tracker_back` | a tracker made with no quest, one given, a picture over all the canvas at layer 0 | its back is as big as its words, and seen over the picture | `bash bsh/tst.sh quest_tracker_back` |
 | `healthbar_once` | a bare character into battle three times with no leaving between, then out | it has one health bar, the first, then none | `bash bsh/tst.sh healthbar_once` |
 | `healthbar_bounds` | 24 fighters in and out of fights, their health up and down, for 320 frames | no part of a health bar is placed or as wide as past its canvas | `bash bsh/tst.sh healthbar_bounds` |
+| `transform3_scale_nearest` | a character with a Scale3, a canvas of its own Scale1 over it, a bar and a letter with none, then the kinds the other way round | the bar and the letter are placed by the canvas's scale | `bash bsh/tst.sh transform3_scale_nearest` |
 | `statbar_bounds` | a bare stat over its most, with no most yet, under 0 | its bar is full, empty, empty | `bash bsh/tst.sh statbar_bounds` |
 | `maths_obb_touching` | turned boxes apart, touching and overlapping | the points they touch at, the way out and how far | `bash bsh/tst.sh maths_obb_touching --module maths` |
 | `crowd_apart` | two that stand in each other, one walked into, light and heavy, one dropped on a head, a dead one, 30 to 90 fps | apart softly, the light one further, then still; the dead one left be | `bash bsh/tst.sh crowd_apart --module physics` |

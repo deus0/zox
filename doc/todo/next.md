@@ -219,6 +219,7 @@ Each its design first, in doc/design/, agreed before it's built.
   what asks for `PlayerCharacter` (35 lines outside the tests) and why, then each moved to what it means, a few at a time
 - races: catmen, orcs and more ([starting.md](../design/starting.md)), each its proportions, head, skin or fur, voice and land, as data. src/races is there
   and empty. Before character creation, which picks one
+	- with evolution trees on them after ([genetics.md](../design/genetics.md#races-evolve), 2026-12-30), so a race's data names the one it comes from
 - more body types and variation in each: height, build, limbs, face and hair by the seed, so a crowd has no twins. With the build sliders
   (Realm variety, above), after clothes that fit any body
 	- everyone near you is one of a kind, genetically (2026-12-29): [genetics.md](../design/genetics.md)

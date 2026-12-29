@@ -53,6 +53,9 @@ static byte zox_tst_healthbar_bounds_ready(ecs* world) {
             zox_setv(e, Position3D, ((float3) { i * 2, 0, 3 }));
             zox_setv(e, Rotation3D, quaternion_identity);
             zox_setv(e, Scale1, 1);
+            if (i & 1) {
+                zox_setv(e, Scale3, float3_one);    // squashed, as one that pounces: no scale for its bar to go by
+            }
             zox_setv(e, Bounds3D, float3_single(0.5f));
             zox_set_link(world, e, RealmLink, zox_new());
             const entity health = zox_new();
