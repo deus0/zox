@@ -69,13 +69,11 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - done when: every clothes item on the thinnest, roundest and tallest body has no skin through it, no gap and no stretched
         pattern, taken off and worn by another it fits them, and a town's bodies cost no more to make than now
       - a worker of its own once the rounder bellies of 10 are in, which change the bodies it fits. Shops go on beside it
-1. [ ] [neurals] back to ecs: small neurons, an entity each, beside cluster neurons, one entity of many worked through in a batch, so there
-      is both ecs control and batch processing (doc/design/neurals.md). Every neuron runs every frame on its sources' last signals
-      (decided 2026-12-29: responsive and fluid first, learning may be worse and is polished after). Its reaction, learning and speed in
-      doc/stats/neurals.md (in work)
+1. [ ] [neurals] brains for big worlds (2026-12-29): clusters and whole brains that think less often, and weights shared by all brains of a kind
+      till one learns, measured with 1,000 and 10,000 brains (in work, after the editor)
    - [ ] [editor] a brain editor beside it: a running brain in the node graph window, its neurons, clusters, links by weight and signals live,
-        edited as it runs (add, link, cut, a weight, a reward, a frame at a time). The same as text in the terminal, to debug one with no
-        window (in work, the text first)
+        edited as it runs (add, link, cut, a weight, a reward, a frame at a time). The same as text in the terminal is in
+        (in work)
 2. [ ] [neurals] brains moving npcs: a proposal first (doc/plans/neurals.md), its design agreed before any of it is built
 4. [ ] [saves] src/saves/settings has folders and no module of its own: made one or folded into saves
 5. [ ] [tests] zoxel's speed runs and picture tools, 10 and 13 of them, moved out of the game: the runs to the modules they measure, run with
@@ -133,6 +131,8 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
     same reader, the graphs in code stay. `view_texture` and `view_texture_graph` beside `view_block` and `view_item` (seeds in a row, tiled
     where it tiles, enlarged, its faults in words). Then
       - zixel's tiles from files
+      - its character's look is agreed (2026-12-29): tall, anime like, hair and coat along curves that trail. Then idle and walk as texture groups
+      - simple trees behind the ground in a layer of their own, nothing collides with them, a few kinds by seed in the realm's colours
       - its character's sprite made by a graph in place of its own picture (character2.bmp), from parts with their seeds and colours. Its look
         is 2D anime with Dead Cells' feel (2026-12-29): tall and slim, big hair with locks, two flat tones and a dark outline, strong poses, hair and
         cloth coming after. The small round ones are kept as files, for later
