@@ -15,10 +15,12 @@ One line each, its next step named. One that stops with work left has it handed 
 | work | item | next |
 |---|---|---|
 | npcs' ways: the search (A*) over the heat map, villagers going home by it, critters drifting off the roads (the neurals worker) | 0.3 item 2 | the two brains' experiments, one view of what an npc is up to that grows with each |
-| graph files for blocks and items, their viewers | 0.3 item 12 | new blocks, one a task, and turret shots, by the local model |
+| new blocks from graph files, one a task, and turret shots (bullet, smoke, laser), by the local model | 0.3 items 12 and 18 | the rarest metals' turrets shoot the laser |
 | the last systems off the main thread by the local model, fewer phases beside it (15 of 20 tried on a branch) | 0.3 item 9 | the other phases of step 1, landed once arms and legs are in |
-| playing together: chat, who is in the room, then the sharing plan step by step (agreed 2026-12-29), npcs its sixth | 0.3 item 21 | combat and items from the host ([engine.md](engine.md#networking)) |
-| arms and legs moved by their muscles | 0.3 item 13 | the pose phase out, then fingers that curl |
+| playing together, the sharing plan ([net_sync.md](../plans/net_sync.md)): chat, the players' list and step 1 are in. On step 2 now, the tree code saves and sharing both use, then up into core as `src/_/trees` | 0.3 item 21 | step 3, a tree that comes, changes and goes, then near, small packets, npcs |
+| arms and legs moved by their muscles: both work, jumping, falling and crouching to look at, its cost to bring down (2.6 ms a frame for 30 walking, 1.6 before) | 0.3 item 13 | first person and VR bodies a little ahead of the hands, the pose phase out, fingers that curl |
+| a floating jelly for the main menu, its body first (starts 2026-12-29 at 20:00) | 0.3 item 17 | its skills, a grab and a sting |
+| unlimited blocks, a plan first (starts as arms and legs hand back) | [next.md](next.md) | the plan read and agreed, then a step at a time |
 
 ## Paused
 Begun, nobody on them now.
@@ -37,5 +39,7 @@ Begun, nobody on them now.
 - zoxai: the speed bench and research (its doc/research), the slot scheduler
 
 ## Next up
+- wolves ([current.md](current.md) 0.3 item 23), once arms and legs are in
+- races and body types, then character creation ([next.md](next.md))
 - test_windows goals 3-4, player_shirt goal 2, tests_tidy goal 4: once their earlier goal is in
 - the Quest walk's lowest lows after the combine (tst/vr/perf_walk.txt)

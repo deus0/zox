@@ -55,18 +55,31 @@ A client told the room closed, or that lost its host, has no peers any more and 
 
 ## Packets
 
-A packet is 64 bytes at most (`zox_packet_max`), its first byte its type ([dat](../../src/networking/dat/_.c)). `PacketWriter` and `PacketReader` write and read it,
+A packet is 64 bytes at most (`zox_packet_max`), a journal's 1,200, its first byte its type ([dat](../../src/networking/dat/_.c)). `PacketWriter` and `PacketReader` write and read it,
 little endian. A read past its end gives 0 and clears `ok`, so a reader checks `ok` before it uses anything.
 
 | | Reliable | The rest |
 |---|---|---|
-| Which | join, welcome, a peer came or left, chat, the realm, block edits | transforms, asking for rooms and the answers, pings, goodbyes |
+| Which | join, welcome, a peer came or left, the realm, block edits | transforms, asking for rooms and the answers, pings, goodbyes |
 | Promise | arrives and is handled once | none: the next one replaces a lost one |
 | Order | **none**, a later one can be handled first | an older transform than the last is dropped, by its tick |
 | How | sent every 0.2 s till it's acked (`ReliableQueue`), a repeat dropped by its number (`NetReceived`, the last 64) | sent once |
 | Given up | after 25 sends, 5 seconds, with a warning in the log. Whoever sent it isn't told | |
 
 `packet_recieve_system` puts what comes in the room's or net player's `PacketQueue`. It's there to handle for one frame (`zox_packet_queue_process`), then gone.
+
+## Journals
+
+What has to come in order, whole and for certain goes in a connection's journal (`NetJournal`), [fun](../../src/networking/fun/journal.c) and [sys](../../src/networking/sys/journal.c). It's on the connection, a peer in a
+room or a client's host connection, so any two machines can have one. A client's other peers have none: they're heard through the host.
+
+- `net_say(world, connection, by, type, data, size)` puts in something said once: who by, a type registered like a packet's, and up to 64 kB of the module's own
+- on the other side `net_next_entry` goes through the entries that came, in a system over `NetEntries` and `NetJournalHeard`. Each is there for one frame. The kinds
+  are in [dat](../../src/networking/dat/_.c), and only `zox_net_entry_said` is sent yet
+- what's put in within a frame goes together. It's one run of bytes, cut where a packet is full: many small entries share one and a big one takes several
+- the other side answers with how many bytes it has. What's lost is sent again after 0.2 seconds, with all that came after it, for as long as the connection is there. So
+  a lost packet holds up what's behind it
+- 16 packets at most are out unanswered
 
 ## What's shared
 
@@ -76,7 +89,7 @@ little endian. A read past its end gives 0 and clears `ok`, so a reader checks `
 | A player's looks | everyone, from its character's seed | its body and name come out the same. It wears a new player's clothes, not what it has on |
 | The land | everyone, from the realm's seed and height | nothing but those is sent |
 | Block edits | the host | a client's goes to the host, who does it and sends it to everyone, the one who made it too: two of one block end as the host's |
-| Chat | the host | sent on as the peer it came from, whoever it says it is. Its limit, cleaning and window are in [logs.md](logs.md#chat) |
+| Chat | the host | by journal, sent on as the peer it came from, whoever it says it is. Its limit, cleaning and window are in [logs.md](logs.md#chat) |
 | Who's in the room | the host | Tab held, or a gamepad's Select (`ActionPlayers`), lists them |
 
 A room keeps every edit made in it, the last of each block (`NetVoxelLog`). One who joins late is sent them all, and a chunk made again has them put back.
@@ -90,6 +103,8 @@ Not shared, each machine has its own:
 
 ## Sharing something
 
+Something said once, that's all of it: register a type, keep it on a tag of yours (`NetSaidType`) and `net_say` it, as [chat](../../src/logs/net/fun/say.c) does. With packets of its own:
+
 1. `zox_packet_x = zox_net_register_packet("x", reliable)` as your module is imported. Its id is its order, so every program of a build has the same
 2. Send: `packet_writer_reliable(zox_packet_x)`, `packet_write_*`, then `net_send_reliable_from(world, room, address, port, &w)`. A host sends to each of `net_peers`, a
    client to its `net_host_connection`
@@ -98,12 +113,12 @@ Not shared, each machine has its own:
 5. A host sends on what the others should have
 6. One who joins late: mark each peer as sent with a tag, as `NetRealmSent` and `NetVoxelsSent` do
 
-[chat](../../src/logs/net/fun/say.c) is the smallest that does all but the last.
+[The realm's](../../src/games/net/_.c) is the smallest.
 
 ## Good to know
 
 - Two programs on one machine find each other over loopback, which hides what goes wrong between two machines. That's why a test's each have one of their own
-- Reliable isn't ordered. What needs an order carries it, or doesn't depend on it: the realm can come before the welcome, a move before its peer
+- A reliable packet isn't ordered, a journal is, and neither waits for the other. What needs an order carries it, or doesn't depend on it: the realm can come before the welcome, a move before its peer
 - A peer spawned this frame isn't a child of its room till the frame's end, so `net_peers` doesn't have it yet
 - A packet handled in the wrong frame is lost for good, as it was acked when it came. A system that can't use it yet has to keep what it needs of it
 - A host with no character yet, or a client that's loading, pings once a second. The 15 seconds run on otherwise

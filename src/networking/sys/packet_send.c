@@ -50,10 +50,10 @@ void fake_packet_send_system(iter* it) {
         struct sockaddr_in send_addr = byte4_to_ip(target->value, target_port->value);
         byte packet_size = 1;
         byte send_buffer[] = { zox_packet_connect };
-        // a message is reliable: its sequence after its type (these aren't resent, they're test noise)
+        // a reliable one has its sequence after its type (these aren't resent, they're test noise)
         static ushort fake_seq = 1;
         byte *send_buffer_2 = convert_from_ascii_text_at(send_text, 4);
-        send_buffer_2[0] = zox_packet_msg;
+        send_buffer_2[0] = zox_packet_peer_left;
         send_buffer_2[1] = fake_seq & 0xff;
         send_buffer_2[2] = fake_seq >> 8;
         fake_seq++;

@@ -1,3 +1,4 @@
+#include "journal.c"
 #include "connection.c"
 #include "player.c"
 #include "room.c"

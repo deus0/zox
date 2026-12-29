@@ -1,6 +1,7 @@
 // a module's own packet type: registered as it's imported (so its id is its order, the same in every process of a
 //  build), sent and read by the module (it reads a room's or net player's PacketQueue for it)
 //  - reliable: acked and resent (a sequence number after its type, packet_writer_reliable)
+//  - or it's a type of thing said in a journal (net_say), not a packet: reliable is 0, the journal sees to it
 byte zox_net_register_packet(const char* name, byte reliable) {
     if (zox_net_packets_count >= 256) {
         zox_loge("[net] too many packet types, [%s] not registered", name);

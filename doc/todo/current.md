@@ -194,6 +194,11 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
 22. [ ] [tests] a test of the whole game in a program kept open too (2026-12-29): a game is modules as the engine is, so a change is built alone and
       loaded there as well. Today bsh/tests/open.sh sends any test that isn't headless to a program of its own: only what changed is
       built, but it's linked and started again each time. To find out first is what stops a second open program, one with a window
+23. [ ] [npcs] wolves, soon (asked 2026-12-29): the first body on four legs in the game, after arms and legs by muscles are in, which it walks by
+      - a four legged skeleton: hips and a chest on a level spine, a neck, a head with a muzzle and ears, a tail, paws. Its parts are drawn by graphs as a
+        person's are, fur from the realm's theme. The bones walk, turn and are shoved on four legs already, bare (tst locomotion, balance_shoved)
+      - its design first, in animations.md. Proposed: a trot, a run, a bite, a howl and lying down
+      - proposed: monsters of the wild, in a pack that keeps together, on open and cold ground by the heat map ([navi.md](../modules/navi.md)). Its loot, voice and zoxball
 
 ## 0.4 Play test 2026-12-29
 1. [ ] [saves] leaving a game says "Your character could not be saved": why the save fails (its log line first). A leave now

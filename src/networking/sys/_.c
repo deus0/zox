@@ -5,6 +5,7 @@
 #include "connect.c"
 #include "room.c"
 #include "client.c"
+#include "journal.c"
 
 void zoxd_systems_networking(ecs* world) {
     zox_system(
@@ -20,7 +21,29 @@ void zoxd_systems_networking(ecs* world) {
         [out] networking.PacketQueue,
         [out] networking.ReliableQueue,
         [out] networking.NetReceived,
+        [out] networking.NetSegments,
         [none] networking.PacketReciever,
+    );
+    zox_system(
+        net_journal_receive_system,
+        zoxp_update,
+        [in] networking.SocketLink(up),
+        [in] networking.NetSegments(up),
+        [in] networking.TargetNetAddress,
+        [in] networking.TargetNetPort,
+        [out] networking.NetJournal,
+        [out] networking.NetJournalSent,
+        [out] networking.NetEntries,
+        [out] networking.NetJournalHeard
+    );
+    zox_system(
+        net_journal_send_system,
+        zoxp_update,
+        [in] networking.SocketLink(up),
+        [in] networking.TargetNetAddress,
+        [in] networking.TargetNetPort,
+        [in] networking.NetJournal,
+        [out] networking.NetJournalSent
     );
     zox_system(
         reliable_resend_system,

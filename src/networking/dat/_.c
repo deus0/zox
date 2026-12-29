@@ -5,8 +5,8 @@
 #define zox_packet_connect         1    // [type]
 #define zox_packet_connect_confirm 2    // [type]
 #define zox_packet_reconnect       3    // [type]
-#define zox_packet_msg             4    // reliable [type][seq][peer id][length][text]: what a player says (logs/net)
-#define zox_packet_msg_confirm     5    // [type]
+#define zox_packet_journal         4    // [type][where its first byte goes 4][bytes]: a connection's entries (fun/journal.c)
+#define zox_packet_journal_ack     5    // [type][how many bytes came 4]
 #define zox_packet_ack             6    // [type][seq]: a reliable packet arrived
 #define zox_packet_discover        7    // [type][version]: who's hosting? (broadcast)
 #define zox_packet_room            8    // [type][version][room id 4][players][name length][name]: a host's reply
@@ -23,17 +23,28 @@
 #define zox_packet_registered      32
 
 #define zox_packet_max 64           // the largest packet queued (a room's name is cut to fit)
-#define zox_net_version 1           // discover and room packets carry it, other versions are ignored
+#define zox_net_packet_big 1200     // a journal's largest, no network on the way cuts it up
+#define zox_net_version 2           // discover and room packets carry it, other versions are ignored
 #define zox_net_room_name_max 32
 #define zox_net_host_peer 0         // the host's peer id, clients are 1 and up
+
+// a journal's entries, [kind][size 2] then these. A thing, a chunk and a name have a number for each connection, given as each first goes
+//  - only the last is sent yet. The others come with what writes them (doc/plans/net_sync.md)
+#define zox_net_entry_tree         1    // [thing][ID 8][owner][prefab's name][what differs from it, its members]: it comes
+#define zox_net_entry_members      2    // [thing][member][its parent][prefab's name]...: they come, move and go
+#define zox_net_entry_values       3    // [thing][component's name][bytes]...: values, tags and links that changed
+#define zox_net_entry_gone         4    // [thing]
+#define zox_net_entry_name         5    // [name][text]
+#define zox_net_entry_block        6    // [chunk][where in it 3][block][data length][data][active]
+#define zox_net_entry_said         7    // [peer id][type, as a packet's registered][bytes]: it happened once
 
 const char* packet_type_names[] = {
     "None",
     "Connect",
     "Connect Confirm",
     "Reconnect",
-    "Message",
-    "Message Confirm",
+    "Journal",
+    "Journal Ack",
     "Ack",
     "Discover",
     "Room",
@@ -70,7 +81,7 @@ static inline byte zox_packet_is_reliable(byte type) {
     if (type >= zox_packet_registered) {
         return type < zox_net_packets_count && zox_net_packet_reliables[type];
     }
-    return type == zox_packet_msg || type == zox_packet_join || type == zox_packet_welcome || type == zox_packet_peer ||
+    return type == zox_packet_join || type == zox_packet_welcome || type == zox_packet_peer ||
         type == zox_packet_peer_left;
 }
 

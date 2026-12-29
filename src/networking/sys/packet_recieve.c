@@ -24,12 +24,13 @@ static inline byte peek_at_packet(
 }
 
 // a datagram bigger than this is read short and dropped: no zox packet is
-#define zox_net_read_max 512
+#define zox_net_read_max (zox_net_packet_big + 1)
 
 // reads every datagram waiting on a socket, whole, one at a time:
 //  - unknown types and packets too short for their type's header are dropped
 //  - acks clear the reliable packet they answer (ReliableQueue)
 //  - reliable packets are acked, and dropped if they came before (NetReceived)
+//  - a journal's are kept as they are for its connection (NetSegments)
 //  - the rest are queued (PacketQueue) for the systems that handle them
 void packet_recieve_system(iter* it) {
     zox_sys_on_begin();
@@ -41,11 +42,14 @@ void packet_recieve_system(iter* it) {
     zox_sys_out(PacketQueue);
     zox_sys_out(ReliableQueue);
     zox_sys_out(NetReceived);
+    zox_sys_out(NetSegments);
     for (int i = 0; i < it->count; i++) {
         zox_sys_i(SocketLink, socket);
         zox_sys_o(PacketQueue, queue);
         zox_sys_o(ReliableQueue, reliables);
         zox_sys_o(NetReceived, received);
+        zox_sys_o(NetSegments, segments);
+        resize_NetSegments(segments, 0);    // last frame's
         if (socket->value < 0) {
             continue;
         }
@@ -64,10 +68,11 @@ void packet_recieve_system(iter* it) {
                 (void) error;
                 break;      // none left
             }
-            if (size == 0 || size > zox_packet_max) {
+            const byte type = size ? buffer[0] : 0;
+            const byte is_journal = type == zox_packet_journal || type == zox_packet_journal_ack;
+            if (size > (is_journal ? zox_net_packet_big : zox_packet_max)) {
                 continue;
             }
-            const byte type = buffer[0];
             if (!zox_packet_is_known(type)) {
                 if (dbg_log) zox_log("[net] dropped an unknown packet [%i]", type);
                 continue;
@@ -77,6 +82,10 @@ void packet_recieve_system(iter* it) {
             if (dbg_log) {
                 zox_log("[net] received [%s] from [%i.%i.%i.%i:%u]", zox_get_packet_name(type), ip.x, ip.y, ip.z,
                     ip.w, (uint) port);
+            }
+            if (is_journal) {
+                net_keep_segment(segments, ip, port, buffer, size);
+                continue;
             }
             if (type == zox_packet_ack) {
                 PacketReader r = packet_reader(buffer, size);

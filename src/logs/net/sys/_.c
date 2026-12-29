@@ -6,9 +6,9 @@ void zox_systems_logsnet(ecs* world) {
     zox_system_1(
         chat_receive_system,
         zoxp_spawn,
-        [in] networking.PacketQueue,
-        [out] networking.ReliableQueue,
-        [out] networking.NetSequence
+        [in] networking.NetEntries,
+        [in] networking.NetJournalHeard,
+        [out] networking.NetJournal
     );
     zox_system_1(
         chat_open_system,

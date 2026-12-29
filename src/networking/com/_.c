@@ -25,6 +25,7 @@ zoxc_float4(NetRotation);   // and rotation
 zoxc_arrayd(PacketData, byte);
 #include "socket_link.c"
 #include "packet_queue.c"
+#include "journal.c"
 
 // a room a client heard of (zox_packet_room): where it is, its id, how many play in it, when it was last heard
 typedef struct {
@@ -67,4 +68,10 @@ void zoxd_components_networking(ecs* world) {
     zoxd_dest(SocketLink);
     zoxd_queue(PacketQueue);
     zoxd_queue(ReliableQueue);
+    zoxd_arrayd(NetJournal);
+    zoxd_arrayd(NetEntries);
+    zoxd_arrayd(NetSegments);
+    zoxd(NetJournalSent);
+    zoxd(NetJournalHeard);
+    zoxd_byte(NetSaidType);
 }

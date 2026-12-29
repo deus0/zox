@@ -5,9 +5,7 @@ New ideas, whimsy, the future: features to do, by module. The near queue is in [
 New modules and features, each its own module.
 
 ## Quadpeds
-- A four legged skeleton and a wolf npc: new body parts and animations, a head generated differently to the
-  humanoid ones, a tail (more bones per part later, the same simple methods for now); polish the blueprint system
-  body parts use
+- Four legged npcs past the wolf ([current.md](current.md) 0.3 item 23)
 
 ## Turrets
 Placed, aiming and shooting ([design](../design/turrets.md)). Left:

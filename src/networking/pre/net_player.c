@@ -11,6 +11,7 @@ entity spawn_prefab_net_player(ecs *world) {
     // zox_add(e, TargetNetAddress);
     // zox_add(e, TargetNetPort);
     zox_add(e, PacketQueue);
+    zox_add(e, NetSegments);
     // reliable packets: sent until acked, repeats dropped
     zox_add(e, ReliableQueue);
     zox_setv(e, NetSequence, 1);

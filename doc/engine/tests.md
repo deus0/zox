@@ -311,6 +311,7 @@ broad for every run: it goes through many cases to find where something breaks. 
 | `dungeon_chest_loot` | bare chests in a dungeon, beside it and in no tunk, their region generating then done | the dungeon's chest has its group whichever came first, none is left waiting | `bash bsh/tst.sh dungeon_chest_loot` |
 | `loot_kill` | two bare kinds, one with a loot group of an item, one of each dead | the first drops the item, the second nothing | `bash bsh/tst.sh loot_kill` |
 | `load_chunks_text` | a text with `LoadUIChunks`, the counts set by hand, run twice | it says Chunks [loaded/near] and asks for its draw once, the same counts asks nothing | `bash bsh/tst.sh load_chunks_text` |
+| `network_journal` | a room and a net player, a third of all packets lost | a thousand numbered entries, one of 5,000 bytes, come once each, whole and in order, and one the other way | `bash bsh/tst.sh network_journal` |
 | `network_lan` | a host and two clients, three programs on machines of their own | the room found by asking the lan and not on loopback, each sees all the others where they moved | `bash bsh/tst.sh network_lan` |
 | `network_lan_chat` | the same three with a log each, then a client sending twenty lines at once as another | what each says is in every log by its name, cleaned of control characters, the flood is cut short and is its sender's | `bash bsh/tst.sh network_lan_chat` |
 | `chat_line` | the menu canvas and a keyboard, a character with a log | T opens the line, what's typed moves nobody, Enter says it and Escape doesn't | `bash bsh/tst.sh chat_line` |

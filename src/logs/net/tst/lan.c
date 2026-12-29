@@ -36,6 +36,15 @@ static byte zox_tst_lan_chat_id(ecs* world, byte machine) {
     return zox_net_host_peer;
 }
 
+// whether all it put in its journals has come to who it's for
+static byte zox_tst_lan_chat_sent(ecs* world) {
+    byte sent = 1;
+    zox_each_child(world, zox_tst_lan_chat_link, zox_id(NetJournal), connection) {
+        sent &= !zox_get(connection, NetJournal)->length;
+    }
+    return sent;
+}
+
 byte zox_tst_network_lan_chat_ready(ecs* world) {
     const byte me = zox_tst_machine();
     if (zox_tst_lan_chat_stage == 0) {
@@ -77,14 +86,14 @@ byte zox_tst_network_lan_chat_ready(ecs* world) {
             const entity host = net_host_connection(world, zox_tst_lan_chat_link);
             const byte other = zox_tst_lan_chat_id(world, 2);
             for (int i = 0; i < zox_tst_lan_chat_flood; i++) {
-                chat_send(world, zox_tst_lan_chat_link, host, other, "flood");
+                chat_send(world, host, other, "flood");
             }
         }
         zox_tst_lan_chat_stage = 3;
         return 0;
     }
-    // acked is received: client 1's by the host, then the host's by client 2
-    const byte sent = !zox_get(zox_tst_lan_chat_link, ReliableQueue)->count;
+    // out of the journal is received: client 1's by the host, then the host's by client 2
+    const byte sent = zox_tst_lan_chat_sent(world);
     if (zox_tst_lan_chat_stage == 3) {
         zox_tst_waiting = "the flood to reach the host";
         if (!(me != 1 || sent) || !zox_tst_meet("flooded")) {

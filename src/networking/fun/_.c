@@ -5,6 +5,7 @@
 #include "packet.c"
 #include "send.c"
 #include "registry.c"
+#include "journal.c"
 #include "peers.c"
 #include "rooms.c"
 

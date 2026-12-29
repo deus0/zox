@@ -8,6 +8,7 @@ entity spawn_prefab_net_room(ecs *world) {
     zox_add(e, PacketReciever);
     zox_add(e, PacketSender);
     zox_add(e, PacketQueue);
+    zox_add(e, NetSegments);
     // reliable packets: sent until acked, repeats dropped
     zox_add(e, ReliableQueue);
     zox_setv(e, NetSequence, 1);

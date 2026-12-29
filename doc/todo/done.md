@@ -6,6 +6,8 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 ## 2026-12-29
 - 2026-12-29 [ai] a heat map a chunk that every npc shares ([navi.md](../modules/navi.md)): roads and doorways hot, water, ledges and fire cold. Critters and lower
   monsters wander by it and off no ledge, it's painted on the ground with where each npc heads (Npc Gizmos), filmed by `view_navi` (tst navi_octree, npc_wander_heat)
+- 2026-12-29 [networking] each connection has a journal: what's said comes in order, whole and once, however much is lost, and can be bigger than a packet. Chat goes
+  by it, its lines up to 100 letters from 59 (modules/networking.md, tst network_journal)
 - 2026-12-29 [textures] zixel is drawn from texture files: tiles by what is beside them, trees behind the ground, a character of curves that walks,
   leaps, turns round and lands. Sand reads as sand in every realm
 - 2026-12-29 [networking] chat: T opens a line over the log, Enter says it to everyone in the room, by who said it. Text from another machine is only shown, bounded and

@@ -8,6 +8,9 @@ entity spawn_net_peer(ecs* world, entity parent, byte peer_id, lint seed, byte4 
     zox_setv(e, TargetNetAddress, ip);
     zox_setv(e, TargetNetPort, port);
     zox_setv(e, NetLastSeen, zox_net_clock());
+    if (zox_has(parent, NetRoom)) {
+        add_net_journal(world, e);      // a client's peers are heard through its host
+    }
     zox_set_parent(world, e, parent);
     return e;
 }

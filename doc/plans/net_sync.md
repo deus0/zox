@@ -1,6 +1,6 @@
 # Sharing like saving
 
-Agreed 2026-12-29, to be built a step at a time, each looked over before the next. Nothing of it is built yet. What it's for is in [design/networking.md](../design/networking.md), how [saves](../modules/saves.md) do it is what it follows.
+Agreed 2026-12-29, built a step at a time, each looked over before the next. Step 1 is done ([modules/networking.md](../modules/networking.md#journals)). What it's for is in [design/networking.md](../design/networking.md), how [saves](../modules/saves.md) do it is what it follows.
 
 **In short**
 - A feature marks a component `Shared`, as it marks one `Saved` today, and a thing `Shared`. The engine sends it, keeps it up to date and removes it
@@ -84,7 +84,7 @@ Each connection has one, `NetJournal`, kept in order. Its entries are changes, a
 
 - A change is only noted as it's made and written once a send, so a value set five times between goes once, the last
 - A thing is a whole tree from the start: an npc comes with its children and links, not in later steps
-- saves' frame of 20 bytes is for a file cut short. A datagram has a length and a checksum already, so here it's a type and a sequence number
+- saves' frame of 20 bytes is for a file cut short. A datagram has a length and a checksum already, so here it's a type and which byte of the whole its first is, as an entry can be bigger than a packet
 - An entry goes once the other side has it, as there's no file to replay: a late joiner is told what is, not what was
 - An entry about something not here yet waits for it and holds up nothing else
 - The price of one order: a lost packet holds back what's behind it until it's sent again, 0.2 seconds or so. On a lan that's rare. It's why a big join goes a piece at a time
@@ -256,7 +256,7 @@ An item is asked for the same way: the first to ask its owner gets it, the owner
 
 Each lands alone, with a headless test of several programs seen to fail first.
 
-1. **The journal's way there.** In order, resent until it arrives, up to 1,200 bytes a packet. Reliable packets today can arrive in any order, are 64 bytes at most and are given up on after 25
+1. **The journal's way there**, done. In order, resent until it arrives, up to 1,200 bytes a packet. Reliable packets today can arrive in any order, are 64 bytes at most and are given up on after 25
    tries. Test: 1,000 numbered entries with some packets dropped on purpose. Chat moves to it, the first small user
 2. **`saves/trees`**, moved and opened up, nothing sent yet. Test: saves' own, the same bytes for a file, and a tree written with numbers, taken away and read back from memory. Broken and cut
    ones are refused

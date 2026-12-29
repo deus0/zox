@@ -11,7 +11,7 @@
  *
  *  Off with zox_disable_net.
  */
-#define chat_text_max (zox_packet_max - 5)  // a message fits its packet: its type, sequence, who said it and its length
+#define chat_text_max 100                   // a line's letters: they still read at this many across the line to type in
 #define chat_columns 36                     // a longer line goes on in the next, as wide as the log's window shows
 #define chat_seconds 1.0                    // a player says one this often
 #define chat_burst 4.0                      // and this many seconds' worth at once, after being quiet
@@ -29,6 +29,7 @@
 void import_logsnet(ecs* world) {
     zox_module(logsnet);
     zox_components_logsnet(world);
+    zox_setv(zox_id(GameLogChat), NetSaidType, zox_net_register_packet("chat", 0));
     zox_setv(prefab_net_peer, ChatTime, 0);
     zox_setv(prefab_player, ChatTime, 0);
     spawn_actions_chat(world);

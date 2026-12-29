@@ -57,12 +57,9 @@ static void chat_show(ecs* world, entity player, entity speaker, const char* nam
     }
 }
 
-// from a room or net player, reliably, as the peer of an id
-static void chat_send(ecs* world, entity link, entity to, byte id, const char* text) {
-    PacketWriter w = packet_writer_reliable(zox_packet_msg);
-    packet_write_byte(&w, id);
-    packet_write_text(&w, text, chat_text_max);
-    net_send_reliable_from(world, link, zox_getv(to, TargetNetAddress), zox_getv(to, TargetNetPort), &w);
+// into a connection's journal, as the peer of an id
+static void chat_send(ecs* world, entity to, byte id, const char* text) {
+    net_say(world, to, id, zox_getv(zox_id(GameLogChat), NetSaidType), text, (int) strlen(text));
 }
 
 // a host's to every peer but the one who said it
@@ -71,7 +68,7 @@ static void chat_send_peers(ecs* world, entity room, entity speaker, byte id, co
     const uint count = net_peers(world, room, peers, zox_net_peers_max);
     for (uint i = 0; i < count; i++) {
         if (peers[i] != speaker) {
-            chat_send(world, room, peers[i], id, text);
+            chat_send(world, peers[i], id, text);
         }
     }
 }
@@ -90,7 +87,7 @@ byte chat_say(ecs* world, entity player, const char* typed) {
     if (link && zox_has(link, NetRoom)) {
         chat_send_peers(world, link, 0, zox_net_host_peer, text);
     } else if (link) {
-        chat_send(world, link, net_host_connection(world, link), zox_getv(link, NetPeerId), text);
+        chat_send(world, net_host_connection(world, link), zox_getv(link, NetPeerId), text);
     }
     const entity character = zox_get_link(world, player, CharacterLink);
     generate_name(zox_valid(character) && zox_has(character, Seed) ? (uint) zox_getv(character, Seed) : 0, name);
@@ -98,30 +95,28 @@ byte chat_say(ecs* world, entity player, const char* typed) {
     return 1;
 }
 
-// one that came: a host's from a peer, sent on as that peer whoever it says it is, or a client's from its host
-static void chat_receive(ecs* world, entity e, const PacketUpdate* update) {
-    PacketReader r = packet_reader(update->data, update->size);
+// one that came: from a peer to its host, sent on as that peer whoever it says it is, or from a client's host
+static void chat_receive(ecs* world, entity connection, PacketReader* r) {
+    const byte id = packet_read_byte(r), type = packet_read_byte(r);
+    if (!r->ok || type != zox_getv(zox_id(GameLogChat), NetSaidType)) {
+        return;     // another module's
+    }
     char text[chat_text_max + 1], name[64] = "Someone";
-    packet_read_byte(&r);
-    packet_read_ushort(&r);
-    const byte id = packet_read_byte(&r);
-    packet_read_text(&r, text, sizeof(text));
-    if (!r.ok || !chat_clean(text)) {
+    snprintf(text, sizeof(text), "%.*s", r->size - r->at, (const char*) r->data + r->at);
+    if (!chat_clean(text)) {
         return;
     }
+    const entity e = zox_get_parent(world, connection);     // its room or net player
     entity peers[zox_net_peers_max];
     const uint count = net_peers(world, e, peers, zox_net_peers_max);
     entity speaker;
     if (zox_has(e, NetRoom)) {
-        speaker = net_peer_at(world, peers, count, update->ip, (int) update->port);
-        if (!speaker || !chat_allowed(world, speaker)) {
+        speaker = connection;
+        if (!zox_has(speaker, ChatTime) || !chat_allowed(world, speaker)) {
             return;
         }
         chat_send_peers(world, e, speaker, zox_getv(speaker, NetPeerId), text);
     } else {
-        if (!net_endpoint_is(world, net_host_connection(world, e), update->ip, (int) update->port)) {
-            return;
-        }
         speaker = net_peer_by_id(world, peers, count, id);
     }
     if (speaker) {

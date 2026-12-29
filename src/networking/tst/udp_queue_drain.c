@@ -14,7 +14,7 @@ byte zox_tst_network_udp_queue_drain_ready(ecs* world) {
         if (!zox_tst_network_spawn_ready(world, &zox_tst_net_drain_stage, &zox_tst_net_drain_room, zox_tst_net_drain_players, 2)) {
             return 0;
         }
-        const byte message[] = { zox_packet_msg, 1, 0, 2, 'O', 'K' };   // reliable: its sequence, 1
+        const byte message[] = { zox_packet_peer_left, 1, 0, 2, 'O', 'K' };   // reliable: its sequence, 1
         zox_tst_net_drain_sent =
             zox_tst_network_player_send(world, zox_tst_net_drain_players[0], message, (int) sizeof(message)) &&
             zox_tst_network_send_connect(world, zox_tst_net_drain_players[0]) &&

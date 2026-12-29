@@ -7,5 +7,6 @@ entity spawn_net_connection(
     zox_name("net_connection");
     zox_setv(e, TargetNetAddress, target_ip);
     zox_setv(e, TargetNetPort, target_port);
+    add_net_journal(world, e);
     return e;
 }

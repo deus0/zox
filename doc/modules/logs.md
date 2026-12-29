@@ -49,7 +49,7 @@ links its log (`GameLogLink`) and its filter's kind (`GameLogFilter`, none is al
 T (`ActionChat`) opens a line to type in under the log's lines. It has the keyboard while it's open, so nothing typed moves the player. Enter
 says it, Escape or B closes it. It's src/logs/net, off with `zox_disable_net`.
 
-- `chat_say` puts it in the log of every player on this machine and sends it to the room, reliably (`zox_packet_msg`). A client's goes to its
+- `chat_say` puts it in the log of every player on this machine and sends it to the room, by its journal ([networking.md](networking.md#journals)). A client's goes to its
   host, which sends it on to the others. Who said it is the player's name, as on its body
 - text from another machine is only shown, never run: at most `chat_text_max` characters, what the font hasn't is dropped, and the host sends
   it on as the peer it came from, whoever it says it is
