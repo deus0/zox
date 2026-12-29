@@ -29,8 +29,8 @@ Code to restructure, cleanup and optimizations. New features are in [next.md](ne
     (StreamEndEvent, and three globals the load bar reads: they should be components of the terrain)
   - Wait for a shared write: `dungeon_block_system` (a chunk's `VoxelNodeQueue`, tst queue_threads crashed unlocked), `map_view_system` (a
     tunk's `TunkMapColors`, the tunk should make its own), `item_activate_system` and `item_swing_system` (`skeleton_swing_begin` writes where
-    `swing_mark_system` reads, an ask the skeleton answers), `net_voxel_collect_system` (many chunks append to one room's outbox),
-    `net_voxel_system` (other entities' queues), `tunk_unload_system` (its terrain's `TunkLinks` from many tunks)
+    `swing_mark_system` reads, an ask the skeleton answers), `chunk_edits_collect_system` (many chunks append to one terrain's new edits),
+    `chunk_edits_keep_system` (other entities' queues, and it spawns), `tunk_unload_system` (its terrain's `TunkLinks` from many tunks)
   - Wait for a state read by value on its one frame (the increment runs in `zoxp_update` before a worker reader): `character_restored_equips_system`
     (`GenerateCharacter` at `zox_dirty_end`), `game_state_system`. A work tag each answers it. `menu_flow` and `end_game_cleanup` hang here for
     another reason, the cube game has no main menu they wait for
@@ -125,9 +125,6 @@ is next, 50 at a time). Smallest first, an item is open only while live code sti
   testable with a block manager and chunk alone, without realm-stat or presentation setup
 - Share the tests' cpu/gpu drawn-face readback and voxel-face lookup rather than each test reimplementing vertex
   strides, packed directions and gpu command reads
-- Block activations (doors opened and shut, gravity cubes switched) on a queue like block edits (VoxelNodeQueue)
-	- now terrain_set_active sets ActiveOctree straight (items/fun/multi_block.c), so chunks3/net can't see them to
-	  share with a room: queued with an origin (zox_voxel_origin_*), its net code shares them as it does edits
 - Chunk datas self contained: their own max depth, not the global `terrain_depth` (TerrainDepth was renamed, the
   global is still read, i.e. chunks3/fun/lods.c)
 - A window's title as data, its header spawned by a system: spawning only sets data, the header code apart

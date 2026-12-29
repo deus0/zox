@@ -22,6 +22,7 @@ declare -A machine_tests=(
     [network_lan_near]="2"
     [network_lan_moves]="2"
     [network_lan_npcs]="2 npcs"
+    [network_lan_door]="1 npcs"
 )
 # these hold on one machine too: without namespaces they run there, and say so. The rest are skipped
 machine_tests_alone=(network_pair)

@@ -25,7 +25,7 @@ static ulong save_frame_checksum(const byte* data, size_t length) {
     return hash;
 }
 
-static byte save_frame_write(FILE* file, const byte* data, size_t length) {
+byte save_frame_write(FILE* file, const byte* data, size_t length) {
     if (!length || length > save_frame_max_size) return 0;
     byte header[save_frame_header_size] = { 'Z', 'O', 'X', '1' };
     const ulong checksum = save_frame_checksum(data, length);
@@ -39,7 +39,7 @@ static byte save_frame_write(FILE* file, const byte* data, size_t length) {
 }
 
 // The caller owns data after save_frame_ready. Other results leave it empty.
-static enum save_frame_result save_frame_read(FILE* file, byte** data, size_t* length) {
+enum save_frame_result save_frame_read(FILE* file, byte** data, size_t* length) {
     *data = NULL;
     *length = 0;
     byte header[save_frame_header_size];

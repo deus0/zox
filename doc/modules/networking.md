@@ -13,7 +13,7 @@ it. `bash bsh/build.sh <game> --nonet` builds without any (`zox_disable_net`).
 | [networking](../../src/networking) | sockets, packets, reliable packets, registered packet types, rooms, finding, joining and leaving them, peers and where each is |
 | [games/net](../../src/games/net) | a hosting player's room opens as its game plays, each who joins is sent the realm's seed and height, a client's game loads it, the game's end leaves |
 | [huds/net](../../src/huds/net) | the Multiplayer menu, the host pick, the pause menu's room label, the players in the room |
-| [chunks3/net](../../src/chunks/chunks3/net) | block edits |
+| [chunks3/net](../../src/chunks/chunks3/net) | block edits, those [chunks3/edits](../../src/chunks/chunks3/edits) keeps |
 | [controllers/net](../../src/controllers/net) | a player's character streamed, where one who joins spawns, the peers' bodies, land round each peer in a host's room |
 | [logs/net](../../src/logs/net) | chat |
 | [sharing/net](../../src/sharing/net) | what [sharing](sharing.md) tells and hears, in each connection's journal |
@@ -97,17 +97,20 @@ Each says where its connection's journal was as it was put in. `net_entry_place`
 | Where a player is and faces | the machine that plays it | 10 a second, a client's to the host, who sends it on. A body closes on it by its velocity, goes through terrain (`NoClip`, as two machines' land can differ) and is put there if it's 16 metres off |
 | A player's looks | everyone, from its character's seed | its body and name come out the same. It wears a new player's clothes, not what it has on |
 | The land | everyone, from the realm's seed and height | nothing but those is sent |
-| Block edits | the host | a client's goes to the host, who does it and sends it to everyone, the one who made it too: two of one block end as the host's |
+| Block edits | the host | by journal. A block placed or broken and a switch turned (a door, a gravity cube, a chest). A client's goes to the host, who does it and tells everyone, the one who made it too: two of one block end as the host's |
 | Chat | the host | by journal, sent on as the peer it came from, whoever it says it is. Its limit, cleaning and window are in [logs.md](logs.md#chat) |
 | Who's in the room | the host | Tab held, or a gamepad's Select (`ActionPlayers`), lists them |
 
-A room keeps every edit made in it, the last of each block (`NetVoxelLog`). One who joins late is sent them all, and a chunk made again has them put back.
+Every terrain keeps its edits, the last of each block, by its chunk's place (`ChunkEdits`, [saves.md](saves.md#edits-files)). One who joins is told them all, the nearest first, and a chunk made again has them put back.
+- What an npc, a turret or a blast does to a block the host tells. On a client only its own player's hits break one
+- What follows by a rule isn't told, each machine makes it: water flowing, what stood on a broken block, a door's other half
+- Whether a peer's edit is taken is one function's to say, `edits_takes`: any is
+- A realm saved before 2026-12-30 shows its old edits to the host only
 
 Not shared, each machine has its own:
 - npcs, fights, health and items, worn, carried or dropped
 - the time of day and the weather
-- a door opened, as it isn't an edit in the chunk's queue
-- a saved realm's edits from before it was hosted
+- a sign's words, what a turret has learned, the wares in a shop, and who placed a block
 - the second player of a split screen: others see and hear only the first, and what the second says comes under the first's name
 
 ## Sharing something
@@ -120,7 +123,7 @@ A thing that's there for everyone: [sharing.md](sharing.md). Something said once
 3. Receive: a system over `PacketQueue` takes the ones of your type in `zox_packet_queue_process`. Read the type, then the number if it's reliable, then yours, and check `ok`
 4. Check who sent it before you believe it: `net_peer_at` on a host, `net_endpoint_is` with the host connection on a client. An id in a packet is only what the sender says
 5. A host sends on what the others should have
-6. One who joins late: mark each peer as sent with a tag, as `NetRealmSent` and `NetVoxelsSent` do
+6. One who joins late: mark each peer as sent with a tag, as `NetRealmSent` does
 
 [The realm's](../../src/games/net/_.c) is the smallest.
 

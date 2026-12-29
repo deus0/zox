@@ -24,8 +24,13 @@ void block_damage_queue_system(iter* it) {
             continue;
         }
         const BlockLinks* blocks = zox_get(manager, BlockLinks);
+        const byte elsewhere = zox_has(manager, RunElsewhere);
         while (queue->count) {
             BlockDamageUpdate update = remove_BlockDamageQueue(queue);
+            // another machine runs the realm: what its npcs and turrets break it says (chunks3/net), only a player's own is broken here
+            if (elsewhere && !(zox_valid(update.user) && zox_valid(zox_get_link(world, update.user, PlayerLink)))) {
+                continue;
+            }
             byte index = getv_VoxelNode(voxel_octree, depth->value, update.position);
             if (!index || index - 1 >= blocks->length) {
                 continue;

@@ -27,11 +27,11 @@ matching seeds, and each is a body like a player's (from its character seed, wal
 - [ ] Fade a peer's body in and out, rather than appearing and vanishing.
 - [ ] Join by typing an address (rooms past the lan).
 - [ ] A client's toast when the host closes the room or is lost, and back to the main menu.
-- [ ] Block edits, npcs and the realm's time shared through the room (a joined realm drifts from the host's now).
+- [ ] The realm's time shared through the room (a joined realm drifts from the host's now).
 - [x] Two game processes in a test (`network_pair`, `network_lan`).
 - [x] Share block edits (chunks3/net: players' edits through the room, the host decides, kept and sent to joiners,
-      reapplied to chunks made again; `network_voxels`).
-- [ ] Share doors opening (block activations on a queue first, refactors.md).
-- [ ] A saved realm's edits from before it was hosted: send its edited chunks to clients (their octrees, in pieces).
+      reapplied to chunks made again; `network_edits`).
+- [x] Share doors opening (`network_lan_door`).
+- [x] A saved realm's edits, in files of their own (`network_edits_saved`).
 
 What's next, towards playing a whole game together: [engine.md, Networking](../todo/engine.md#networking).

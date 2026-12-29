@@ -150,17 +150,17 @@ for the other player's place, and then it's 7.
 A block needn't be an entity: its chunk is one, and an edit is a change of that chunk. A chunk needs no ID, its place says which it is on every machine.
 
 - **What differs from the seed** is kept with the chunk, `ChunkEdits`, one for each block, the last one only. A chunk that comes near is sent those. They're written in
-  a file of their own beside its chunk's: that one has the whole octree now, and which of its blocks were edited can't be told from it without making the chunk again. A saved realm's old edits
-  then reach clients too, which they don't today
+  a file of their own beside its chunk's: that one has the whole octree now, and which of its blocks were edited can't be told from it without making the chunk again.
+  Those of a realm saved before that aren't told
 - **What goes** from chunks3/net: its packet, `NetVoxelOutbox`, `NetVoxelLog` (one list for the whole realm, searched through for each edit and each chunk made), and
   `NetVoxelsSent` for a late joiner
-- **What stays**: only a player's edits are shared, as water and dungeons are made alike by every machine. A client sees its own edit at once, and sends it as an ask. The owner of the
+- **What stays**: water and dungeons aren't shared, as every machine makes them alike. A client sees its own edit at once, and sends it as an ask. The owner of the
   chunk decides, and its answer goes to everyone, who made it too, so two edits of one block end alike. They go in by the chunk's `VoxelNodeQueue`, marked as from the room. A chunk made again gets its
   edits again
-- An edit of a block this build doesn't have is dropped, as it would crash. Nothing checks that today
+- An edit of a block this build doesn't have is dropped, as it would crash
 - **An edit for a chunk not there yet** waits for it by its place. The same place keeps a chunk's edits once it unloads in a realm with no
   file to write them to, as a client's, or they'd be lost there
-- Doors go the same way once opening one goes through the queue. Today it's set straight on the chunk, which nothing hears
+- Doors go the same way: a switch is an edit too
 
 ## Who a thing is, and whose
 
@@ -267,7 +267,7 @@ Each lands alone, with a headless test of several programs seen to fail first.
    straight is sent once in 2 seconds, counted
 6. **Npcs**, done ([what differs](#step-6-as-built)). A client's chunks spawn none, the host's spawn round every player. Test: all agree who's there and where. A town measured. Its test is `network_lan_npcs`.
    A thing that comes goes through every link that waits for something: 55 ms for 1,000 things with 1,000 waiting. It's to be found by the ID it waits for
-7. **Block edits**, with `ChunkEdits` in a file of their own. Before the host drops, as who takes over must have them. Test: `network_lan_voxels` as it is, one joining late, and a saved realm's old edits
+7. **Block edits**, done ([what differs](#step-7-as-built)), with `ChunkEdits` in a file of their own. Before the host drops, as who takes over must have them. Test: `network_lan_voxels` as it is, one joining late, a realm saved with the new file and opened again, and a door
 8. **The host drops**, below
 9. **Players' transforms move over**, and `zox_packet_transform` and the peer's own fields go. After npcs, so what works is replaced by what's proven
 10. **The realm's time, items lying about**
@@ -352,10 +352,7 @@ What was found better on the way (2026-12-29), the rest of this page is as it wa
 - One that floats, a jelly or a ghost, is `HeightItself`: it beats or hovers for itself, and its height is neither told nor corrected
 - More than 3 metres late it's put there. Something is in its way that isn't in its owner's
 
-**Doors, till step 7**: the host's villagers open and shut them, and a client isn't told.
-- It sees the door stay shut. A villager stops at it, and once it's 3 metres late it stands on the other side
-- A door a client opens is open for that client only, and its copies walk through
-- Nothing is done about it in between: step 7 sends a door as it does a block, and then they walk through
+**Doors**: a copy waited at a door its host's npc had opened, till step 7 shared them.
 
 **Measured** (2026-12-29), an optimised build, a host and three clients, each on a network of its own on this machine. 70 npcs with bodies of boxes near them all, about 53 walking or fighting:
 
@@ -367,10 +364,38 @@ What was found better on the way (2026-12-29), the rest of this page is as it wa
 | a frame of a client | 29 to 34 ms, 7 to 8 with none there: their bodies cost what they cost the host |
 
 All ran at the 30 frames a second such a test has, so whether a full frame rate holds isn't said by this.
-- About 10 fewer count as moving on a client than on the host. Why isn't looked into
+- About 10 fewer counted as moving on a client than on the host. Measured again the day after, with npcs going home at dusk, it wasn't so: 29.1 moving on the host and 29.4 on each client. 36 npcs came that time, not 70, so what it was isn't known
 - **The waiting links' index isn't needed yet**: 70 came at once in one frame of 67 ms at most
 - A saved realm was compared with npcs shared and not (zoxel, `player_game_saves_npcs`): no npc is in its files either way
 - It crashed the host at first, 4 times of 4: `net_journal_receive_system` read a room's packets while another worker still put them in. It's after a barrier now, 3 runs of 3 went well (tst `network_journal`)
+
+## Step 7 as built
+
+In `chunks3/edits` (what's kept, and its file) and `chunks3/net` (what's told). What it holds is in [saves.md](../modules/saves.md#edits-files), how it's told in [networking.md](../modules/networking.md#whats-shared).
+
+- **What an edit is** (2026-12-29): an act. A block placed or broken by anyone, a player, an npc, a turret or a blast, and a switch turned (a door, a gravity cube, a chest), with the block data the act sets.
+  What only follows by a rule isn't told: water flowing, a fall, a door's other half. Each machine makes that for itself
+- Acts of the world's own things are told by the host alone. On a client only a hit of a player of that machine breaks a block, in `block_damage_queue_system`
+- **Kept by its place, not in the chunk**: an entity a place (`prefab_chunk_edits`), a child of the terrain, found by the place. So it's there while its chunk isn't, on a client too, which has no files
+- **A chunk isn't asked for as it comes near**. One who joins is told every place's, the nearest first, as the journal has room. All of them are needed anyway by who takes over in step 8
+- **A block is told by its ID**, as text, a map of those used at the head of each message. That stays right when a voxel is two bytes and the realms' orders differ ([unlimited_blocks.md](unlimited_blocks.md)). Numbering them once a
+  connection would save some 15 bytes a message, and needs `trees_numbers` for things that aren't shared
+- One of a block that's not in the realm here is left out and logged
+- **Doors**: a switch is an edit of its base. It's done on the other machine by what switches it there, so its parts, light and sound come with it. A copy walks through it as its npc did (tst `network_lan_door`)
+- A block broken on another machine takes its other parts here too, and drops nothing. Before, half a door stayed
+- What two machines say of one block at once ends as the host's last word
+
+**Measured** (2026-12-29 and 30), on this machine:
+
+| | |
+|---|---|
+| an edit, alone in the file | 44 bytes, its block's ID and a checksum with it |
+| 5,000 edits in a place | 25 kB, 5 bytes each. Written in 0.7 ms and read in 0.7 to 0.8 |
+| one who joins a realm edited in 1,000 places | has them all in 0.04 seconds, over loopback |
+| a block edited 200 times, with 2 others | never over 38 edits in the file, 22 at the end |
+| merges a frame | 10, as before |
+
+**Not carried**, each in the [todo](../todo/engine.md#networking): what a turret has learned, a sign's words, wares put in a shop, and who placed a block, as a player's number is another's on another machine.
 
 ## The host drops (step 8)
 

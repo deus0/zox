@@ -14,20 +14,16 @@
  *    switches on or off (block_toggle), flipping gravity round it (src/terrains/voxel/gravity)
  *  - any entity with TriggerActionB and a ray (raycast_of): a player's character today, npcs later; or
  *    a caster for a character (CharacterLink: an XR left hand, its own ray) in the character's range
+ *  - what another machine switched (HeardSwitches, chunks3/edits) is switched here the same way
  */
-#include "sys.c"
+#include "sys/_.c"
 #ifdef zox_tests
 #include "tst/_.c"
 #endif
 
 void import_activations(ecs* world) {
     zox_module(activations);
-    zox_system(
-        block_activate_system,
-        zoxp_update,
-        [in] core.TriggerActionB,
-        [none] !raycasts.RaycastHanded
-    );
+    zox_systems_activations(world);
 #if defined(zox_tests) && !defined(zox_module_universe)
     zox_tsts_activations(world);
 #endif

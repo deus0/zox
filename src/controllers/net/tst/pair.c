@@ -44,6 +44,25 @@ static byte zox_tst_net_pair_place(ecs* world, entity player, int3 offset, int3*
     return 1;
 }
 
+// whether a block that was kept as an edit, other than this one, is in the terrain
+static byte zox_tst_net_pair_placed_there(ecs* world, entity player, int3 other) {
+    const entity terrain = zox_tst_net_pair_terrain(world, player);
+    if (!zox_valid(terrain)) {
+        return 0;
+    }
+    byte found = 0;
+    zox_each_begin(EditsPlace);
+        const ChunkEdits* edits = zox_get(e, ChunkEdits);
+        const int length = octree_size(zox_getv(terrain, NodeDepth));
+        for (int i = 0; i < edits->length && !found; i++) {
+            const byte3 at = edits->value[i].position;
+            const int3 block = int3_add(int3_scale(zox_getv(e, EditsPlace), length), (int3) { at.x, at.y, at.z });
+            found = !int3_equals(block, other) && edits->value[i].block && terrain_voxel_at(world, terrain, block) == 1;
+        }
+    zox_each_end();
+    return found;
+}
+
 // the host's room's first peer, 0 till one joins
 static entity zox_tst_net_pair_peer(ecs* world, entity player) {
     const entity room = zox_get_link(world, player, NetLink);
@@ -102,8 +121,7 @@ byte zox_tst_network_pair_ready(ecs* world) {
     if (zox_tst_net_pair_stage == 4) {
         // the client's block: in the room's log, and in the host's terrain
         zox_tst_waiting = "the client's placed block in the host's terrain";
-        const NetVoxelLog* log = zox_get(room, NetVoxelLog);
-        if (!log->length || terrain_voxel_at(world, zox_tst_net_pair_terrain(world, player), log->value[0].block) != 1) {
+        if (!zox_tst_net_pair_placed_there(world, player, (int3) { 0, -9999, 0 })) {
             return 0;
         }
         if (!zox_tst_net_pair_place(world, player, (int3) { 0, 4, 0 }, &zox_tst_net_pair_host_block)) {
@@ -198,15 +216,7 @@ byte zox_tst_network_pair_client_ready(ecs* world) {
     }
     // the host places one once it has the client's: another block in the log, in the client's terrain
     zox_tst_waiting = "the host's placed block in the client's terrain";
-    const NetVoxelLog* log = zox_get(net_player, NetVoxelLog);
-    for (int i = 0; i < log->length; i++) {
-        if (!int3_equals(log->value[i].block, zox_tst_net_pair_host_block) &&
-            terrain_voxel_at(world, zox_tst_net_pair_terrain(world, player), log->value[i].block) == 1)
-        {
-            return 1;
-        }
-    }
-    return 0;
+    return zox_tst_net_pair_placed_there(world, player, zox_tst_net_pair_host_block);
 }
 
 void zox_tst_network_pair_client_check(ecs* world) {

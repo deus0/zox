@@ -2,6 +2,7 @@
 #include "walk.c"
 #ifndef zox_disable_net
     #include "lan.c"
+    #include "door.c"
 #endif
 
 void zox_tsts_npccopies(ecs* world) {
@@ -14,5 +15,6 @@ void zox_tsts_npccopies(ecs* world) {
     zox_tst_set_setup("npc_copies_walk", NULL, 1);
 #ifndef zox_disable_net
     zox_tst_add_machines("network_lan_npcs", zox_tst_network_lan_npcs_ready, zox_tst_network_lan_npcs_check, 40);
+    zox_tst_add_machines("network_lan_door", zox_tst_network_lan_door_ready, zox_tst_network_lan_door_check, 40);
 #endif
 }

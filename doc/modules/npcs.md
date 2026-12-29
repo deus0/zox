@@ -95,7 +95,7 @@ A room's npcs are run by its host, the others have copies of them ([copies](../.
 - A kept one (a pal) isn't shared
 - A client's land spawns none (`RunElsewhere` on its realm, in `characters_can_spawn_system`), the host's does round every peer
 - It walks by its `MoveDirection` and `FaceDirection` as every character does (`character3_steer_system`), so what asks for those is right for a copy too
-- A door its host's npc opened is shut for a client till doors are shared: a copy stands at it, then on its other side
+- A door its host's npc opens opens on every machine, so a copy walks through (tst network_lan_door)
 - `npc_copy_hide_system` draws a copy as near as an npc is. Whether it's here at all its host says
 - A hit or a ball does nothing to one yet (`share_is_copy`)
 

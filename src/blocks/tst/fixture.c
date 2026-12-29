@@ -27,6 +27,9 @@ entity zox_tst_blocks_add(ecs* world, entity manager, byte material, color fill)
     BlockLinks* blocks = zox_getm(manager, BlockLinks);
     add_to_BlockLinks(blocks, block);
     zox_setv(block, BlockIndex, blocks->length);
+    char id[block_id_max];
+    snprintf(id, sizeof(id), "block_fixture_%i", blocks->length);
+    zox_set_name(block, id);
     zox_setv(block, BlockMaterial, material);
     zox_setv(block, BlockModel, zox_block_solid);
     zox_setv(block, BlockCollider, block_material_liquid(material) ? zox_block_air : zox_block_solid);

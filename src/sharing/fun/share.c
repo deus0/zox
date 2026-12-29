@@ -36,7 +36,7 @@ static entity share_root(ecs* world, entity member) {
 
 // another machine runs it: what's done to it here is that one's to do
 byte share_is_copy(ecs* world, entity e) {
-    return zox_is_linked_any(world, e, OwnerLink);
+    return zox_valid(e) && zox_is_linked_any(world, e, OwnerLink);
 }
 
 // whether what a peer says is taken, asked for everything that comes: a thing by its owner alone

@@ -22,6 +22,7 @@ entity spawn_terrain(
     TunkLinks tunks = { .value = create_int2_hashmap(32) };
     zox_set_ptr(e, TunkLinks, tunks);
     dispose_TunkLinks(&tunks);
+    terrain_keep_edits(world, e);
     zox_link(world, realm, TerrainLink, e);
     zox_link(world, e, ClockLink, realm);
     if (tilemap) {

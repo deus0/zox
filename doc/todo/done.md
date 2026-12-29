@@ -12,6 +12,9 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
   for 108 of them, 0.55 ms for 1,092 (tst npc_walks_round, npc_walks_costs)
 - 2026-12-30 [npcs] a villager home for the night strolled off from its bed and was sent back, over and over: it was looked at only once a second. Now each 8 frames
   (tst npc_homes)
+- 2026-12-30 [networking] block edits and doors go to the others by the journal, and a realm's are in files of their own, so one who joins a saved realm has them
+  ([saves.md](../modules/saves.md#edits-files), [net_sync.md](../plans/net_sync.md#step-7-as-built)). A door an npc opens is open for all and its copy walks through
+- 2026-12-30 [blocks] a door or bed broken on another machine left its other half standing here. It all goes now, and drops nothing here (tst network_lan_door)
 
 ## 2026-12-29
 - 2026-12-29 [turrets] a turret shoots a bullet in its own metal, a model made by a graph: any skill that shoots can have a model for its shot, and its barrel flashes and smokes

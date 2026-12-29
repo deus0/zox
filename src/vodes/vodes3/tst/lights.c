@@ -307,6 +307,9 @@ void zox_tsts_vodes3(ecs* world) {
 #ifndef zox_module_universe
     zox_tst_add("block_health", zox_tst_block_health_ready, zox_tst_block_health_check, 60);
     zox_tst_set_setup("block_health", NULL, 1);
+    zox_tst_add("block_damage_elsewhere", zox_tst_block_damage_elsewhere_ready, zox_tst_block_damage_elsewhere_check, 60);
+    zox_tst_set_setup("block_damage_elsewhere", NULL, 1);
+    zox_tst_set_manual("block_damage_elsewhere");
     zox_tst_add("block_crack_textured", zox_tst_block_health_ready, zox_tst_block_health_check, 60);
     zox_tst_set_setup("block_crack_textured", zox_tst_block_crack_textured_setup, 1);
     zox_tst_add("block_smash", zox_tst_block_smash_ready, zox_tst_block_smash_check, 60);

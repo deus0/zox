@@ -22,6 +22,7 @@
 #ifdef zox_tests
 #include "tst/_.c"
 #endif
+#include "edits/_.c"
 #ifndef zox_disable_net
     #include "net/_.c"
 #endif
@@ -42,6 +43,7 @@ void import_chunks3(ecs* world) {
     zox_tsts_combine_locks(world);
 #endif
 #ifndef zox_disable_net
-    zox_add_module(chunks3net);
+    zox_add_module(chunks3net);     // its systems are added among those of edits
 #endif
+    zox_add_module(chunks3edits);
 }

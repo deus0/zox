@@ -36,6 +36,7 @@ publication lets HUDs emit `ScreenReady`; render-texture creation still uses its
 | `realm.txt` | seed, name, seconds played, last played, time of day, height, trees of blocks or not | a new realm, loading it, ending a game | the load menu, loading |
 | `blocks.txt` | each block index's persistent ID, a line each | after the realm's blocks generate | the same, to remap chunks |
 | `chunk_<x>_<y>_<z>.dat` | a chunk's voxels and block data | edited chunks, on save | the chunk streaming in |
+| `edits_<x>_<y>_<z>.dat` | what was done to a chunk's blocks, the last of each ([below](#edits-files)) | as it's done, added at its end | all as the realm's terrain is made |
 | `player.journal` | the player's character tree: place, seed, bed, stats, skills, quests, items, slots, portals | its changes, each save phase | a continued game |
 | `pals/<player>/<ID>.journal` | a pal: the caught character's own tree ([pals.md](pals.md#saves)) | its changes, each save phase, and as it's put away | a continued game |
 | `player.dat` | an older realm's character: position, heading, bed | no longer | migrating a realm without a journal |
@@ -99,6 +100,29 @@ sections  zero or more, until the file ends:
   octree lock, and cleared when the voxel changes.
 - tst: chunk_io (octrees), block_datas_io (sections, sizes), block_data_queue (in game: set, saved, loaded, cleared),
   doors and door_save (what's on, through a file).
+
+### edits files
+
+What was done to a chunk since it was made from the seed (src/chunks/chunks3/edits): a block placed or broken by anyone, a switch turned. For others: a room's players are told these, and one who takes over a
+room starts from them.
+
+**Which file is the truth for what**: `chunk_<x>_<y>_<z>.dat` is how this realm's chunk is, water that flowed and all. The edits file is what others are told of it. Nothing reads both to work out one thing.
+A chunk read from its `.dat` gets only the edits that came while it wasn't there. One made from the seed gets all of them.
+
+```
+frame     the journal's: a mark, a size, a checksum, then its bytes (saves/io/fun/journal.c)
+bytes     version (1), the place (3 numbers), a map of the IDs of the blocks used, how many edits, then each:
+          its position (3), its block in the map (1, 0 air), what it has (1), then those: data, who placed it, on
+```
+
+- Added to at its end as a journal is, a frame a save. A block's last edit is the one that counts
+- Written again whole and short past twice as many as are kept and 32 more, so one block edited over and over doesn't grow it. That goes beside it first, as the others do
+- A block is named by its ID, never its index, so nothing is remapped as blocks are added or the order changes. One of a block the realm no longer has is left out, with a warning
+- An end that's broken, by a crash as it was written: all before it is read, and it's written whole with the next edit
+- An edit that waits for its chunk, made by another player where the host has no land, says so and is put in as the chunk comes
+- A client's realm has no folder: it keeps them the same way and writes none
+- A realm saved before 2026-12-30 has none for its old chunks. It loads as it did, and its old edits aren't told
+- tst: chunk_edits_file, network_edits_saved
 
 ### player.journal
 

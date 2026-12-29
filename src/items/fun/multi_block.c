@@ -123,6 +123,7 @@ static inline byte terrain_set_active(ecs* world, entity terrain, int3 block, by
 }
 
 // switches a block on or off (a door open, a gravity cube on): every part of it in its chunk's ActiveOctree
+//  - an edit, of its base alone (chunks3/edits)
 //  - from a worker too (block_activate_system): each part under its chunk's lock
 void block_switch(ecs* world, entity terrain, entity realm, int3 base, byte on) {
     const byte direction = block_data_direction(terrain_block_data_at(world, terrain, base));
@@ -132,6 +133,9 @@ void block_switch(ecs* world, entity terrain, entity realm, int3 base, byte on) 
     for (int z = 0; z < size.z; z++) {
         terrain_set_active(world, terrain, int3_add(base, block_direction_offset(direction, (int3) { x, y, z })), on);
     }
+    byte3 local;
+    const entity chunk = terrain_chunk_local(world, terrain, base, &local);
+    chunk_block_switched(world, chunk, local);
 }
 
 // the other way from how it is, 1 if it's on now
@@ -218,10 +222,10 @@ static inline byte block_needs_ground(ecs* world, entity block) {
 
 // a part of a sized block was removed (old its voxel, old_data its block data): removes the rest
 //  - and what stood on it (block_needs_ground): grass, flowers, a bed's part
-void multi_block_removed(ecs* world, entity terrain, entity realm, int3 position, byte old, byte old_data) {
+void multi_block_removed(ecs* world, entity terrain, entity realm, int3 position, byte old, byte old_data, byte origin) {
     const int3 above = { position.x, position.y + 1, position.z };
     if (block_needs_ground(world, realm_voxel_block(world, realm, terrain_voxel_at(world, terrain, above)))) {
-        terrain_queue_voxel(world, terrain, above, 0, 0);
+        terrain_queue_voxel_from(world, terrain, above, 0, 0, origin);
     }
     const entity block = realm_voxel_block(world, realm, old);
     if (!zox_valid(block)) {
@@ -236,7 +240,7 @@ void multi_block_removed(ecs* world, entity terrain, entity realm, int3 position
         const int3 base = int3_add(position, block_offset_decode(old_data));
         const entity b = realm_voxel_block(world, realm, terrain_voxel_at(world, terrain, base));
         if (zox_valid(b) && (zox_has(b, BlockFiller) || block_is_multi(block_size_of(world, b)))) {
-            terrain_queue_voxel(world, terrain, base, 0, 0);
+            terrain_queue_voxel_from(world, terrain, base, 0, 0, origin);
         }
     }
     if (!part && !block_is_multi(block_size_of(world, block))) {
@@ -254,7 +258,7 @@ void multi_block_removed(ecs* world, entity terrain, entity realm, int3 position
         }
         const byte data = terrain_block_data_at(world, terrain, at);
         if (data && int3_equals(int3_add(at, block_offset_decode(data)), position)) {
-            terrain_queue_voxel(world, terrain, at, 0, 0);
+            terrain_queue_voxel_from(world, terrain, at, 0, 0, origin);
         }
     }
 }

@@ -18,16 +18,16 @@ module of the module that owns it, with a test of several programs (network_lan)
 		- a pal called out isn't seen by the others, till step 9
 		- a copy that goes is gone at once, where an npc fades
 		- talking to a copy doesn't stop the npc on its host
-		- fewer copies count as moving than npcs do on the host, 42 of 53: find why
+		- fewer copies counted as moving than npcs did on the host once, 42 of 53. Not so on 2026-12-30, 29 of both with 36 npcs: look again if a town of 70 shows it
 		- the links that wait found by what they wait for, once joining needs it
-	7. block edits and doors (a copy is held by one open on its host and put through), those from before the room opened too
+	7. done: block edits and doors, kept in files of their own ([saves.md](../modules/saves.md#edits-files)). Left of it:
+		- a sign's words, what a turret has learned and the wares in a shop change without an edit: others don't see it
+		- who placed a block isn't carried, as a player's number is another's on another machine. A peer's turret has no owner here
+		- a block gone from the realm is air for the host, by its chunk's file, and still the land's own for one who joins
+		- places 4,096 chunks apart have one key (int3_hashmap.c): the second's edits hide the first's, an error says so
 	8. the host drops and another takes over
 	9. players' transforms, then 10. the realm's time and items lying about, then 11. health and hits
-- Load the host's chunks: a client asks for the chunks the host has edited or saved (Edited, its chunk files), the
-  host sends their octrees (and block datas, actives) in pieces, reliably; the client uses them instead of generating
-	- a saved realm hosted later: its edits from before are in its files, not the room's edit log (chunks3/net)
-	- the block table's hash in the welcome: a client with other blocks (or other block indexes) doesn't join
-- Block activations (doors, gravity cubes) shared as edits are, once they're on a queue (refactors.md)
+- The block table's hash in the welcome: a client with other blocks doesn't join. Edits of those it hasn't are left out now
 - Leaving: a client told the host closed the room or was lost (a toast), back to the main menu; the host told who
   joined and left
 - Peers' bodies: their names over them, fading in and out
