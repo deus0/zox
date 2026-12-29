@@ -1,7 +1,7 @@
 // tst: npc_walks, npcs going to a point 12 metres off by today's way (npc_move_system) and others, many walks of each
 //  - bare: no bodies, no game. A lane a walk, all at once, in a terrain of their own: nothing between, a post, a wall, a corner
 //    (a wall with a side to get caught in), someone standing there, someone coming (they meet halfway), then the same with a
-//    doorway a block wide between
+//    doorway a block wide between, last one off to the side of a doorway they go to by the search's own way
 //  - moved by the game's own systems, a sixtieth of a second a frame
 //  - logs who got there and how long it took, and what one sees: touching walls and others, pushing them about, going
 //    sideways, turning, standing
@@ -19,9 +19,10 @@
 #define walk_door_waits 9.0f        // seconds till who stands in the doorway goes on
 
 typedef enum { walk_nothing, walk_post, walk_wall, walk_corner, walk_stands, walk_meets, walk_meets_alike, walk_through, walk_door_stands,
-    walk_door_meets, walk_door_alike, walk_grounds } walk_ground;
+    walk_door_meets, walk_door_alike, walk_door_aside, walk_grounds } walk_ground;
 static const char* walk_ground_names[] = { "nothing", "a post", "a wall", "a corner", "someone standing", "someone coming", "two alike",
-    "a doorway", "one standing in it", "one coming through", "two alike through" };
+    "a doorway", "one standing in it", "one coming through", "two alike through",
+    "a doorway aside" };
 
 typedef struct {
     float start, goal;              // metres across its lane
@@ -42,11 +43,19 @@ static walk_lane walk_lane_of(int lane, int ground) {
     l.post = (int) floorf((l.start + l.goal) / 2 / walk_block);
     l.shift = (int) floorf(walk_random(&seed, 1.5f) + 0.5f);
     l.side = walk_random(&seed, 1) < 0 ? -1 : 1;
+    if (ground == walk_door_aside) {
+        l.start = walk_door * walk_block + walk_random(&seed, 3);
+    }
     l.off = walk_random(&seed, 0.2f);
     l.late = walk_random(&seed, 0.5f);
     l.speed = 1 + walk_random(&seed, 0.1f);
     l.speed_other = 1 + walk_random(&seed, 0.1f);
     return l;
+}
+
+// how far off its wall it starts, and how far to its side: by a doorway it has to turn into it
+static inline float walk_start_off(int ground) {
+    return ground == walk_door_aside ? 2.5f : 6;
 }
 
 static inline byte walk_has_door(int ground) {
@@ -115,6 +124,8 @@ static entity walk_spawn(ecs* world, entity terrain, walk_by by, const float* we
     zox_setv(e, MoveDirection, float3_zero);
     zox_setv(e, FaceDirection, float3_zero);
     zox_setv(e, CharacterSpeed, 1);
+    zox_setv(e, ChunkPosition, int3_zero);
+    zox_add(e, LinkChunk);
     if (by == walk_round) {
         zox_set(e, WayRound, { 0 });
     } else if (by == walk_brain) {
@@ -164,11 +175,33 @@ static void walk_go(ecs* world, entity e, const float3* points, int count) {
 #define walk_middle ((walk_across + 0.5f) * walk_block)
 #define walk_gate ((walk_door + 0.5f) * walk_block)
 
+// by the way the search finds, as an npc has it
+static void walk_search(ecs* world, entity e, float3 goal) {
+    NaviReader reader = navi_reader(world, zox_get_link(world, e, TerrainLink));
+    const float3 half = zox_getv(e, Bounds3D);
+    const int3 from = navi_feet(zox_getv(e, Position3D), half, reader.scale), to = navi_feet(goal, half, reader.scale);
+    PathPlaces places = { 0 };
+    PathWaypoints way = { 0 };
+    navi_path_begin(&reader, from, &places);
+    const int last = navi_path_search(&reader, to, navi_path_most, navi_path_most, &places);
+    if (last >= 0) {
+        navi_path_way(&reader, from, to, half.x / reader.scale, &places, last, &way);
+    }
+    zox_set_ptr(e, PathWaypoints, way);
+    zox_setv(e, Behaviour, zox_behaviour_path);
+    dispose_PathPlaces(&places);
+    dispose_PathWaypoints(&way);
+}
+
 // there, or back, through the doorway if there's one
 static void walk_send(ecs* world, entity e, int lane, int ground, byte back) {
     const walk_lane l = walk_lane_of(lane, ground);
     float3 points[3];
     int count = 0;
+    if (ground == walk_door_aside) {
+        walk_search(world, e, walk_place(lane, ground, l.goal, walk_middle + 6));
+        return;
+    }
     if (walk_has_door(ground)) {
         points[count++] = walk_place(lane, ground, walk_gate, walk_middle + (back ? 1 : -1));
         points[count++] = walk_place(lane, ground, walk_gate, walk_middle + (back ? -1 : 1));
@@ -202,7 +235,7 @@ static void walk_begin(ecs* world, walk_walker* w, int lane, int ground) {
     const walk_lane l = walk_lane_of(lane, ground);
     const entity e = w->e, other = w->other;
     *w = (walk_walker) { .e = e, .other = other, .lane = lane, .ground = ground, .time = -1 };
-    walk_put(world, e, walk_place(lane, ground, l.start, walk_middle - 6), l.speed, l.off * 2);
+    walk_put(world, e, walk_place(lane, ground, l.start, walk_middle - walk_start_off(ground)), l.speed, l.off * 2);
     walk_send(world, e, lane, ground, 0);
     if (!other) {
         return;
@@ -257,13 +290,14 @@ static byte walk_step(ecs* world, walk_walker* w) {
     return w->time >= 0;
 }
 
-#define walk_systems 13
+#define walk_systems 15
+#define walk_costs 7        // the first of them, an npc's own
 
 // costs: seconds each took is added, if they're wanted
 static void walk_frame(ecs* world, double* costs) {
-    const entity systems[walk_systems] = { 0, zox_id(path_follow_system), zox_id(way_round_system), zox_id(steer_sense_system), zox_id(steer_move_system),
+    const entity systems[walk_systems] = { 0, zox_id(wander_system), zox_id(path_follow_system), zox_id(way_round_system), zox_id(steer_sense_system), zox_id(steer_move_system),
         zox_id(npc_move_system), zox_id(character3_move_system), zox_id(loose3_system), zox_id(gravity3_system), zox_id(balance3_system),
-        zox_id(friction3_system), zox_id(spin3_damped_system), zox_id(terrain_collision_system) };
+        zox_id(friction3_system), zox_id(spin3_damped_system), zox_id(terrain_collision_system), zox_id(chunk_link_system) };
     zox_current_time += walk_dt;
     for (byte i = 0; i < walk_systems; i++) {
         const double began = get_time_ms();
@@ -278,15 +312,33 @@ static void walk_frame(ecs* world, double* costs) {
     }
 }
 
-static entity walk_terrain(ecs* world, int lanes) {
-    int3* chunks = zox_malloc(lanes * walk_grounds * 2 * sizeof(int3));
+// ground with its heat and its entities a chunk, wide by long chunks
+static entity walk_ground_spawn(ecs* world, int wide, int length, zox_tst_tc_solid_fun is_solid) {
+    int3* chunks = zox_malloc(wide * length * sizeof(int3));
     int count = 0;
-    for (int x = 0; x < lanes; x++) for (int z = 0; z < walk_grounds * 2; z++) {
+    for (int x = 0; x < wide; x++) for (int z = 0; z < length; z++) {
         chunks[count++] = (int3) { x, 0, z };
     }
-    const entity terrain = zox_tst_tc_spawn_terrain(world, chunks, count, walk_is_solid);
+    const entity terrain = zox_tst_tc_spawn_terrain(world, chunks, count, is_solid);
+    const entity realm = zox_get_link(world, terrain, RealmLink);
+    byte warm[16];
+    memset(warm, navi_mild, sizeof(warm));
+    for (int i = 0; i < count; i++) {
+        const entity chunk = int3_hashmap_get(zox_get(terrain, ChunkLinks)->value, chunks[i]);
+        zox_add(chunk, ChunkEntities);
+        zox_set(chunk, VoxelNodeQueue, { 0 });
+        zox_setv(chunk, RenderDistance, 0);
+        NaviOctree heat = { NULL, navi_none };
+        navi_build(world, terrain, realm, chunks[i], zox_tst_tc_depth, warm, &heat);
+        zox_set_ptr(chunk, NaviOctree, heat);
+        collapse_NaviOctree(&heat);
+    }
     zox_free(chunks);
     return terrain;
+}
+
+static inline entity walk_terrain(ecs* world, int lanes) {
+    return walk_ground_spawn(world, lanes, walk_grounds * 2, walk_is_solid);
 }
 
 static void walk_add(walk_sums* s, const walk_walker* w) {
@@ -375,6 +427,8 @@ static void walks_round_check(ecs* world) {
     for (int i = 0; i < walk_grounds; i++) {
         zox_tst_check(sums[i].there == walk_lanes, "[%s]: [%i] of [%i] got there", walk_ground_names[i], sums[i].there, walk_lanes);
     }
+    // straight at it, today's take 7.7 s at most
+    zox_tst_check(sums[walk_door_aside].slowest < 9, "one took [%f] s by a doorway aside: it dithers there", sums[walk_door_aside].slowest);
     walk_check_polite(sums);
 }
 
@@ -392,24 +446,26 @@ static void walks_brain_check(ecs* world) {
     walk_check_polite(sums);
 }
 
-// what each system takes, a hundred npcs on their way at once each way and who's in theirs, nothing else running
+// what each system takes, a hundred npcs and a thousand on their way at once each way and who's in theirs, nothing else running
 static void walks_costs_check(ecs* world) {
-    enum { lanes = 9, seconds = 5 };
-    static const char* const names[walk_systems] = { "brains", "path", "round", "sense", "steer", "npc move", "move", "loose", "gravity", "balance",
-        "friction", "spin", "terrain" };
+    enum { most = 91, seconds = 5 };
+    static const char* const names[walk_systems] = { "brains", "wander", "path", "round", "sense", "steer", "npc move", "move", "loose", "gravity", "balance",
+        "friction", "spin", "terrain", "chunks" };
     static const char* const by[] = { "today", "round", "brain" };
     const double was_time = zox_current_time, was_delta = zox_delta_time;
     zox_delta_time = walk_dt;
-    const entity terrain = walk_terrain(world, lanes);
-    const float* weights[lanes];
-    for (int i = 0; i < lanes; i++) {
+    const entity terrain = walk_terrain(world, most);
+    const float* weights[most];
+    for (int i = 0; i < most; i++) {
         weights[i] = steer_by_hand;
     }
-    for (byte k = 0; k <= walk_brain; k++) {
-        walk_walker walkers[lanes * walk_grounds];
+    for (byte n = 0; n < 2 * (walk_brain + 1); n++) {
+        const byte k = n % (walk_brain + 1);
+        const int lanes = n > walk_brain ? most : 9;
+        walk_walker walkers[most * walk_grounds];
         double costs[walk_systems] = { 0 };
         walk_lanes_once(world, terrain, k, lanes, k == walk_brain ? weights : NULL, seconds, walkers, costs);
-        for (int i = 0; i < 6; i++) {
+        for (int i = 0; i < walk_costs; i++) {
             zox_log("[tst] [metric] %-6s [%i] on their way: %-9s [%.1f] us a frame", by[k], lanes * walk_grounds, names[i], costs[i] * 1000 * walk_dt / seconds);
         }
     }
@@ -435,7 +491,7 @@ static void walks_learn_check(ecs* world) {
     enum { pupils = 10, own_lanes = 20, walks = 2000, look = 250 };
     // the easy first, all of them by half of its walks
     static const byte school[walk_grounds] = { walk_nothing, walk_through, walk_stands, walk_post, walk_meets, walk_meets_alike, walk_wall, walk_corner,
-        walk_door_meets, walk_door_alike, walk_door_stands };
+        walk_door_meets, walk_door_alike, walk_door_stands, walk_door_aside };
     const double was_time = zox_current_time, was_delta = zox_delta_time;
     zox_delta_time = walk_dt;
     const entity terrain = walk_terrain(world, pupils * own_lanes);

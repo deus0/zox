@@ -4,7 +4,8 @@
 //    One more put in a full house gives it up
 //  - the sun going down a little a frame: none is off home by day, half way it's night to about half, the homeless and a kept one never, one
 //    talked to once that's over
-//  - home, each stays by a bed of its own; when it's light they're out where they were
+//  - home, each stays by a bed of its own, and isn't sent there again: one that wanders strolls off as it
+//    gets there. When it's light they're out where they were
 //  - run: bash bsh/tst.sh npc_homes
 #define zox_tst_homes_ground 4
 #define zox_tst_homes_villagers 4
@@ -13,6 +14,8 @@ static entity zox_tst_homes_realm, zox_tst_homes_terrain, zox_tst_homes_town, zo
 static entity zox_tst_homes_chunk[2], zox_tst_homes_house[3], zox_tst_homes_npc[zox_tst_homes_villagers];
 static float zox_tst_homes_time;
 static int zox_tst_homes_nights = -1;       // to how many it's night half way into dusk
+static int zox_tst_homes_ways[zox_tst_homes_villagers];     // times each went on its way home
+static byte zox_tst_homes_going[zox_tst_homes_villagers];
 static const byte zox_tst_homes_beds[3] = { 1, 2, 0 };      // the third's the player's
 static const float2 zox_tst_homes_at[zox_tst_homes_villagers] = { { 9.5f, 2.5f }, { 12.5f, 13.5f }, { 14.5f, 2.5f }, { 28.5f, 14.5f } };
 
@@ -109,11 +112,20 @@ static inline entity zox_tst_homes_of(ecs* world, byte i) {
     return zox_get_link(world, zox_tst_homes_npc[i], HomeLink);
 }
 
-// each a step along its way, if it's on one
+// each a step along its way, if it's on one. One sent home that isn't strolls off
 static void zox_tst_homes_walk(ecs* world) {
     for (byte i = 0; i < zox_tst_homes_villagers; i++) {
         const entity e = zox_tst_homes_npc[i];
-        if (!zox_valid(e) || zox_getv(e, Behaviour) != zox_behaviour_path) {
+        if (!zox_valid(e)) {
+            continue;
+        }
+        const byte goes = zox_getv(e, Behaviour) == zox_behaviour_path, night = zox_tst_homes_stage == 4 || zox_tst_homes_stage == 5;
+        zox_tst_homes_ways[i] += night && goes && !zox_tst_homes_going[i];
+        zox_tst_homes_going[i] = goes;
+        if (!goes) {
+            if (night && zox_has(e, PathGoal) && zox_getv(e, Behaviour) == zox_behaviour_wander) {
+                zox_setv(e, Position3D, float3_add(zox_getv(e, Position3D), (float3) { 0.05f, 0, 0 }));
+            }
             continue;
         }
         float3 at = zox_getv(e, Position3D), way = float3_sub(zox_getv(e, TargetPosition), at);
@@ -207,6 +219,7 @@ static byte zox_tst_homes_ready(ecs* world) {
                     zox_tst_check(!zox_has(e, PathGoal) && !zox_has(e, Stays), "the homeless one's off home");
                     continue;
                 }
+                zox_tst_check(zox_tst_homes_ways[i] == 1, "it was sent home [%i] times", zox_tst_homes_ways[i]);
                 const TownHome h = town_home(world, house);
                 const float3 at = zox_getv(e, Position3D);
                 zox_tst_check(home_holds(&h, real_position_to_block_position(at, 1)), "it stays at [%.1f %.1f], not in its house", at.x, at.z);

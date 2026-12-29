@@ -61,7 +61,6 @@ static void steer_does(ecs* world, entity brain, float* does) {
 
 void steer_sense_system(iter* it) {
     zox_sys_on_begin();
-    zox_sys_query();
     zox_sys_world();
     zox_sys_begin();
     zox_sys_in(Position3D);
@@ -80,16 +79,18 @@ void steer_sense_system(iter* it) {
         if (!zox_valid(terrain) || !zox_valid(brain) || !points->length || float3_length(steered->way) < 0.5f) {
             continue;
         }
-        const entity realm = zox_get_link(world, terrain, RealmLink);
-        const float scale = navi_reader(world, terrain).scale, wide = (half->value.x + half->value.z) / 2;
+        const float wide = (half->value.x + half->value.z) / 2;
         const float speed = character3_top_speed(world, e).y;
         const float3 to = { points->value[0].x - position->value.x, 0, points->value[0].z - position->value.z };
         const float left = float3_length(to), length = way_look;
         const float3 ways[3] = { way_turned(steered->way, -steer_feels_aside), steered->way, way_turned(steered->way, steer_feels_aside) };
         float frees[3] = { length, length, length };
-        way_free_others(world, query, e, position->value, wide, speed, length, ways, 3, frees);
+        const WayLook look = { e, position->value, wide, speed, length };
+        way_free_others(world, terrain, &look, ways, 3, frees);
+        NaviReader reader = navi_reader(world, terrain);
+        const int feet = navi_feet(position->value, half->value, reader.scale).y;
         for (byte k = 0; k < 3; k++) {
-            frees[k] = way_free_ground(world, terrain, realm, scale, position->value, ways[k], wide * way_ground_wide, frees[k]);
+            frees[k] = float_min(frees[k], way_free_ground(&reader, position->value, feet, ways[k], wide * way_ground_wide, length));
         }
         const float nearer = steer_progress(steered, left, points->value[0], (float) zox_delta_time);
         const float angle = left > 0.01f ? steer_angle(steered->way, to) : 0;

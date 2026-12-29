@@ -10,6 +10,7 @@ entity spawn_prefab_character3_npc(ecs *world, entity prefab) {
     zox_set(e, TargetPosition, { float3_zero });
     zox_set(e, AttackAt, { 0 });
     zox_set(e, Target, { 0 });    // the closest player it sees (sys/sight.c)
+    zox_set(e, WayRound, { 0 });  // on a way it goes round who is in it (sys/round.c)
     zox_add(e, Invisible);
     // Spawn Actionbar slots
     /*entity actionbar = spawn_slots(world, e, 4);

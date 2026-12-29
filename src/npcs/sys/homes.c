@@ -1,5 +1,5 @@
 #define npc_home_turn 256       // frames between looks for a home
-#define npc_way_turn 64         // and for if it should be off
+#define npc_way_turn 8          // and for if it should be off, or it's there: soon enough that it hasn't strolled off again
 #define npc_way_again 1024      // and for another way, on one already: it's stuck, or there was none
 #define npc_home_there 1        // blocks from its place it's there
 

@@ -54,9 +54,12 @@ As players do: an npc's ai says what it wants, the move every character has walk
 - with a way to go (`PathWaypoints`, asked for by [`navi_path_to`](navi.md#the-way-to-somewhere)) and nothing else up, it goes it point by point
   ([ai/sys/path.c](../../src/ai/sys/path.c)): a fight or talk comes first and it goes on after. It opens a shut door on its way, as a player's use
   does, and shuts it 2 blocks on once nobody's in it (`DoorOpened`, [ai/sys/doors.c](../../src/ai/sys/doors.c)). One it found open it leaves
-- it walks straight at each point, and bodies push each other past. Two other ways to go to one, a component each, nothing in the game has either yet:
-  `WayRound` goes round walls and people in between ([ai/sys/round.c](../../src/ai/sys/round.c)), `spawn_steer_brain` gives it a small brain that steers
-  ([ai/sys/steer.c](../../src/ai/sys/steer.c)). Which is better: [getting home](../plans/neurals.md#getting-home)
+- between points, and as it wanders, it goes round who and what is in its way: every npc has `WayRound` from its prefab and `way_round_system` ([ai/sys/round.c](../../src/ai/sys/round.c)) sets it, 8 times
+  a second on a frame of its own. It looks 1.5 metres ahead, at who's in the chunks round it and at the [heat](navi.md) of the ground, so a shut door and a step are ways and a wall
+  and a ledge aren't, and takes the freest way nearest to straight on. For someone in a doorway it waits a second, then they push each other past.
+  A wanderer looks at the ground only once someone is in its way, so alone it costs next to nothing
+- chasing and fleeing go straight, and bodies push each other past
+- a small brain can steer it in its place (`spawn_steer_brain`, [ai/sys/steer.c](../../src/ai/sys/steer.c)), which nothing in the game has: [how they compare](../plans/neurals.md#getting-home)
 - a step in its way it hops up by the rule of the player's auto jump: `step_ahead` ([items/fun/step.c](../../src/items/fun/step.c))
 - wandering bends its way as it looks around (`npc_look_around`), smooth at any frame rate. What a `Critter` or a `Monster` wanders over
   goes by the [heat](navi.md): a critter heads for ground as warm as where it is or warmer and now and then strays
@@ -73,7 +76,8 @@ yet, it stands by it.
   house is left to them. With no bed left it's homeless: it stays out where it spawned
 - **When:** at dusk by the realm's sky (`realm_sky_light`). Each calls it night at a light of its own, 0.35 to 0.75,
   so a town turns home over about 20 seconds, not all in a frame
-- **How:** it asks for the way (`navi_path_to`), goes it, and stays (`Stays`) by its bed till it's light. Then back to where it's by day (`HomePosition`), and on as
+- **How:** it asks for the way (`navi_path_to`), goes it, and stays (`Stays`) by its bed till it's light. It looks if it's there each 8 frames, before it has
+  strolled off again. Then back to where it's by day (`HomePosition`), and on as
   it does
 - A fight, a talk or following someone comes first. With no way there, or its house past the loaded chunks, it goes on as it did and asks again
   1024 frames on, as does one stuck on its way

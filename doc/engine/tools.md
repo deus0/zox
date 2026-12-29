@@ -206,7 +206,7 @@ bash bsh/tool.sh view_ways street,doorway --game zoxel       # or stood, post, w
 ```
 
 The same villagers on their way past each other and what's between, side by side by each way there is of walking to a point: straight at it, going
-round (`WayRound`), by a brain (`spawn_steer_brain`). `out/view_ways/<scene>.mp4`, a strip of moments, and who got there, in how long and how long they
+round as npcs do (`WayRound`), by a brain (`spawn_steer_brain`). `out/view_ways/<scene>.mp4`, a strip of moments, and who got there, in how long and how long they
 touched. The game films it by `--view-ways` ([view_ways.c](../../src/npcs/dbg/view_ways.c)).
 
 ## play: the game played from a shell

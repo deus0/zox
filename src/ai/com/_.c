@@ -9,10 +9,11 @@ zoxc_float3(TargetPosition);
 zoxc_double(AttackAt);           // its next swing not before, backing off from its threat till near it
 zox_tag(FollowTarget);     // npc -> the entity it follows
 zox_tag(Stays);            // it stays where it is while nothing's up: at home for the night (npcs/sys/homes.c)
-// on one that goes round what is in its way (sys/round.c)
+// how one on its way goes round what is in it (sys/round.c): off the straight way to where it heads, 0 of all is straight on
 typedef struct {
-    float3 way;         // it goes now, shorter where there is little room, zero it waits
-    float waited;       // seconds, for one who is in its way
+    float turn;         // radians, right is more
+    float slowed;       // of its walk, 1 it waits
+    float waited;       // seconds, for someone in its way
 } WayRound;
 zoxc_custom(WayRound);
 // on one that a brain steers along its way (sys/steer.c, spawn_steer_brain)

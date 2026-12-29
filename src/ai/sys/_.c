@@ -136,24 +136,21 @@ void zox_systems_npcs(ecs *world) {
         [none] ai.Npc,
         [none] !physics.DisableMovement
     );
-    zox_filter(others_about, [in] transforms3.Position3D, [in] transforms3.Bounds3D, [in] physics3.Velocity3D, [none] characters.Character, [none] !core.Dead);
-    zox_system_ctx(
+    zox_system(
         way_round_system,
         zoxp_update,
-        others_about,
+        [in] ai.Behaviour,
         [in] transforms3.Position3D,
         [in] transforms3.Bounds3D,
         [in] physics3.Velocity3D,
         [in] ai.TargetPosition,
-        [in] navi.PathWaypoints,
         [out] ai.WayRound,
         [none] ai.Npc,
         [none] !physics.DisableMovement
     );
-    zox_system_ctx(
+    zox_system(
         steer_sense_system,
         zoxp_update,
-        others_about,
         [in] transforms3.Position3D,
         [in] transforms3.Bounds3D,
         [in] physics3.Velocity3D,

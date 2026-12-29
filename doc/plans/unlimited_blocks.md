@@ -1,4 +1,4 @@
-# Unlimited blocks in a realm (proposal, 2026-12-29)
+# Unlimited blocks in a realm (2026-12-29, agreed 2026-12-30)
 
 A realm holds 255 blocks: a voxel is a byte, its block's place in the realm's `BlockLinks` plus one, 0 air. The game's has about 200 (counted from what it
 spawns). Nothing stops the 256th: its `BlockIndex` wraps to 0, it's placed as air, and the 257th is the first block again.

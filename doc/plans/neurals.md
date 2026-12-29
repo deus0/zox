@@ -61,6 +61,9 @@ that look 1.5 metres ahead and take the freest way nearest to straight on. How m
 | one coming through it | 200, 10.4 s, touched 1.1 s | 200, 10.6 s | 200, 14.8 s, touched 0.8 s | 199, 14.3 s, touched 0.6 s |
 | two alike through it | 200, 10.4 s, touched 1.1 s | 200, 10.3 s | 200, 15.1 s, touched 1.3 s | 199, 15.9 s, touched 1.7 s |
 
+In the game since (2026-12-29), each looking 10 times a second and at the ground's heat: as good or better on every ground, one standing in a doorway 9.5 s. Off to the
+side of a doorway, by the search's own way, it's 6.4 s as straight at it. There it turned back and forth at first: its edge was over the doorway's side, now only its middle counts for straight on.
+
 - **The brain doesn't pass**, by the first line above: in a doorway it's more than a tenth slower than today's, more so with someone in it. It beats
   today's at walls, and so does the plain steering, which is as good as the best of them or better on every ground but one: it waits for who stands in a doorway, today's
   shoves through at once
@@ -138,12 +141,13 @@ once, 0.07 and 0.13 seconds late.
 
 | | Brain | One that learns | Today |
 |---|---|---|---|
-| getting home | 0.05 ms, and 0.4 ms to look for what's in the way | not timed | `npc_move_system` 0.06 ms, going round 0.3 ms more |
+| getting home | 0.05 ms, and 0.4 ms to look for what's in the way | not timed | `npc_move_system` 0.1 ms, going round 0.047 ms more |
 | upright | 0.06 ms | 0.21 ms | `balance_system` 0.01 ms standing, 0.15 ms if all stumble ([bones](../modules/bones.md)) |
 
 Timed on 2026-12-29, getting home by 99 npcs on their way at once (`npc_walks_costs`), upright by a brain of its shape. Both take 19 KB an npc, 35 KB if they learn.
-Looking for what's in the way is most of it, for the plain steering too: each looks at everyone there is, so 1,000 cost far more than ten times that. By chunk, or 10
-times a second, would be next. Only bodies near a player are bodies, so upright is for some dozens.
+Looking for what's in the way was most of it, 0.3 ms for the plain steering while each looked at everyone there is each frame. By the chunks round it and 8 times
+a second it's 0.047 ms for 108 npcs and 0.55 ms for 1,092. For those who wander it's 0.005 ms for 100 about a town, 0.065 ms for 1,000, and 0.096 ms for
+100 packed in one chunk (`npc_wanders_costs`, 2026-12-30). Only bodies near a player are bodies, so upright is for some dozens.
 
 ### What could still stop it
 
@@ -152,8 +156,8 @@ tell (xor, 0 of 10): "a wall ahead, and home is left" is close to that. Getting 
 
 ### To decide
 
-1. **Do npcs go round what's in their way by the plain steering?** I'd say yes, it's a component on an npc (`WayRound`) and no brain. The steering
-   brain stays off, for the brain work to come back to when two senses together can be learnt. Upright waits for its experiment.
+1. ~~Do npcs go round what's in their way by the plain steering?~~ Yes (2026-12-29), every npc has it ([npcs](../modules/npcs.md#how-they-move)). The steering
+   brain stays off, for the brain work to come back to when two senses together can be learnt. Upright is next, starting with its pendulum.
 2. **Does every npc learn as it lives?** From this experiment, no: what's learnt in play is worse than what they'd be born with.
 3. **May an npc really fall over from late signals, drunk or huge?** I'd say yes for npcs. A player's body has the same brain, and would sway and stagger
    by it, and fall only from a real shove, as it does today.

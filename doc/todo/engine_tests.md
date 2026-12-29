@@ -47,3 +47,5 @@ How to remake one:
 - [ ] `network_join_game`: the join and the seed it brings, no land to load
 
 ## A game's data: the engine's rule taken out
+- [ ] `block_break_streaming_world` finds no block to break in any of its six tries, with zoxel too (seen 2026-12-30). It passed on 2026-12-22. Whether its search
+      or the game changed is not known: look at what its first stage finds, then make it a bare one if it can be

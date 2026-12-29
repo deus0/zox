@@ -119,9 +119,10 @@ static void view_ways_spawn(ecs* world, ViewWays* view) {
             quaternion_from_euler((float3) { 0, yaw, 0 }), NULL);
         zox_setv(e, DefaultBehaviour, zox_behaviour_idle);
         zox_remove(e, Jumper);      // no hops by chance
-        if (lane == 1) {
-            zox_set(e, WayRound, { 0 });
-        } else if (lane == 2) {
+        if (lane != 1) {
+            zox_remove(e, WayRound);
+        }
+        if (lane == 2) {
             spawn_steer_brain(world, e, steer_by_hand);
         }
         view->npcs[lane][i] = e;
