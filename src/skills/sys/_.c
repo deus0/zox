@@ -5,6 +5,7 @@
 #include "character.c"
 #include "melee.c"
 #include "shoot.c"
+#include "laser.c"
 #include "pounce.c"
 #include "tentacle.c"
 #include "projectile_hit.c"
@@ -49,6 +50,15 @@ void zox_systems_skills(ecs *world) {
         [in] skills.SkillDamage,
         [in] skills.SkillDamageMax,
         [none] skills.Shoot
+    );
+    zox_system_1(
+        laser_system,
+        zoxp_spawn,
+        [in] timers.Activate,
+        [in] skills.SkillRange,
+        [in] skills.SkillDamage,
+        [in] skills.SkillDamageMax,
+        [none] skills.Laser
     );
     zox_system_1(
         tentacle_activate_system,

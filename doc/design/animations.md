@@ -200,7 +200,8 @@ little, a wall stops its hand, and it can fall over while the player stands. Wha
 in the machine.
 
 A body keeps itself up, all the time and by the same muscles (2026-12-29). It leans against a push, shifts its hips over its feet, steps to
-catch itself and puts its arms out, as anyone does without thinking of it. Nothing holds it upright from outside. How well it does so is
+catch itself and puts its arms out, as anyone does without thinking of it. Nothing holds it upright from outside. Its feet are physics (decided 2026-12-30): a planted
+foot presses on the ground by its leg's muscles, and the ground pushes the body back. If it falls too often its balancer is made better, never a hidden push added. How well it does so is
 its own: a drunk, a child and a guard stand differently. Later a brain can learn it ([neurals.md](neurals.md)), each body to keep up
 its own shape.
 

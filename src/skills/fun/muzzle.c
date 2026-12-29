@@ -17,3 +17,10 @@ void user_muzzle(ecs* world, entity user, float3* position, float4* rotation) {
         *rotation = quaternion_rotate(*rotation, euler_to_quaternion((float3) { -90 * degrees_to_radians, 0, 0 }));
     }
 }
+
+// which way what goes straight and at once is fired: at what its user aims at (RaycastAim), else along user_muzzle's rotation
+float3 user_aim_way(ecs* world, entity user, float3 position, float4 rotation) {
+    return zox_has(user, RaycastAim) ?
+        float3_normalize(float3_sub(zox_getv(user, RaycastAim), position)) :
+        float4_rotate_float3(rotation, (float3) { 0, 0, -1 });
+}

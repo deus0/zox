@@ -1,5 +1,5 @@
 // --turret-view <folder>: pictures of turrets on a floor, a wall and a ceiling, then quits (bsh/tools/view_turrets.sh)
-//  - a stone room without a front, dug by its camera, a kind of turret for each side of it, three metals
+//  - a stone room without a front, dug by its camera, a kind of turret for each side of it, three metals, the ceiling's a laser
 //  - a red box, their foe, comes in from the left, goes round the room and away: frame_<n>.bmp all the while
 #define turret_view_wait 90.0       // seconds, then it gives up
 #define turret_view_step (1 / 30.0) // seconds a frame, once its first is taken
@@ -33,11 +33,14 @@ static entity turret_view_kind(ecs* world, entity realm, byte i, entity base, en
     snprintf(name, sizeof(name), "view turret %i", i);
     const entity e = spawn_realm_block_model(world, realm, i, name, metal, 1, depth, model, model, direction_front);
     zox_setv(e, BlockLightPass, 1);
-    const entity skill = zox_prefab_variant(world, prefab_skill_shoot);
+    const byte is_laser = i == 2;      // the gold one
+    const entity skill = zox_prefab_variant(world, is_laser ? prefab_skill_laser : prefab_skill_shoot);
     zox_set_parent(world, skill, realm);
-    zox_setv(skill, SkillRange, 4);     // how fast its shots go: seen in some pictures each
-    zox_setv(skill, Color, metal);
-    zox_link(world, skill, ModelLink, spawn_model_lods_generated(world, realm, "turret bullet", bullet, metal, depth, i));
+    zox_setv(skill, SkillRange, is_laser ? 9 : 4);     // a shot's is how fast it goes: seen in some pictures each
+    zox_setv(skill, Color, (is_laser ? (color) { 60, 190, 255, 255 } : metal));
+    if (!is_laser) {
+        zox_link(world, skill, ModelLink, spawn_model_lods_generated(world, realm, "turret bullet", bullet, metal, depth, i));
+    }
     skill_set_cast(world, skill, 0, 0.8f);
     block_set_turret(world, e, top, skill, 9, (float2) { 3, 12 });
     add_to_BlockLinks(zox_getm(realm, BlockLinks), e);
@@ -80,6 +83,8 @@ static entity turret_view_foe(ecs* world, entity terrain, int3 middle) {
     }
     const entity e = spawn_lit_mesh(world, terrain, float3_zero, vertices, indices, colors);
     zox_add(e, Monster);
+    zox_setv(e, Rotation3D, quaternion_identity);
+    zox_setv(e, Bounds3D, float3_single(0.4f * zox_getv(terrain, BlockScale)));     // so shots end at it
     zox_add(e, Dead);       // till it comes in
     byte3 local;
     const entity chunk = terrain_chunk_local(world, terrain, middle, &local);

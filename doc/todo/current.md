@@ -74,12 +74,17 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - before getting home: the heat map every npc shares is in ([navi.md](../modules/navi.md)), critters and lower monsters go by it, critters straying off
         the roads now and then. The search over it is in, and villagers go home by it at dusk, through doors and up a shop's stairs, and out in the morning
       - a town has far fewer beds than villagers (2026-12-29, seed 1: 6 houses with 11 beds to about 70 villagers in its walls), so most are
-        homeless and only some were to be. To decide: more or bigger houses, or fewer villagers
+        homeless and only some were to be. The picks: houses with room for families, and as many villagers as
+        a town's beds hold with a few homeless over (with item 10)
       - the first is in: plain steering beat a brain at getting home, so every npc on its way or wandering goes round others by that (`WayRound`), the brain stays
         off till one can learn walls
       - the second didn't pass (2026-12-30): on a bare pendulum today's balance rule catches harder pushes than any brain can, as a brain takes 3 frames. The rule
-        is told how late signals are once they come late, a drunk's or a giant's. To decide: what a brain in an npc is for, now neither its way nor its balance needs one
-      - tools for npc ai grow beside it (2026-12-29): over an npc in the world what it does now, where to and why, what it senses, and its brain opened
+        is told how late signals are once they come late, a drunk's or a giant's. Decided the same day: a
+        brain needn't be the better one, it's there to react and adapt, and it does keep the body up, by a player ([neurals.md](../design/neurals.md#near-and-far)).
+        First the feet as physics (decided 2026-12-30): a planted foot's press on the ground moves the body, and the balance rule's push on the whole
+        body goes (`balance_carry`). Falls too often? The balancer is improved, the push doesn't come back
+        Next: on a real body, the brain balancing and today's rule a reflex under it that only acts as it's about to go over. Seen beside the plain rule, pushed
+        and walking. A brain senses to acts in 3 frames: see first if its balance can go by a shorter way, sense to act in one
         in the node graph window from there. One view that grows with each piece, not a tool each
 4. [ ] [saves] src/saves/settings has folders and no module of its own: made one or folded into saves
 5. [ ] [tests] zoxel's speed runs and picture tools, 10 and 13 of them, moved out of the game: the runs to the modules they measure, run with
@@ -105,13 +110,18 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - the 36 left in work again (2026-12-29). 22 moved, the 25 left say why
       - fewer phases, 15 today (20 before 2026-12-29) and the goal 6 or fewer, agreed 2026-12-29: one at a time, each measured (average and slowest frame) before the
         next, once arms and legs are in (item 13). What each needs from the data is in [phases.md](../plans/phases.md)
-        1. phases with no wait between them become one, about 10 left (5 of 10 gone, 15 left, the same speed), what leaned on the order inside one written down
-        2. poses go by their skeleton: follow, locals and bodies in one
-        3. a push is its giver's: contacts and physics in update
+        1. phases with no wait between them become one, 5 of 10 gone, 15 left. The other 5 lean on their order and save no wait, so each goes with the step that
+           frees it (2026-12-30)
+        2. poses in update (brought forward 2026-12-30): what poses a limb only asks for a turn now (`bone_pose_set`) and its muscles take it there, so a frame
+           old is fine for all but a view: a first person camera, a headset's hands and head. A planted foot at a run and at 30 frames a second is tried first
+        3. a push is its giver's: contacts and physics in update. Few give one to another's row: balance, what's held, a turret's shot
         4. sounds and rays in update, matrices measured on the main thread
         5. tags put on and taken off in one frame, then drawing first
-        6. poses in update, once every limb is moved by its muscles
 10. [ ] [towns] shops, then smithy, farmhouse and guard tower
+      - none of the three is begun (2026-12-30). A worker has them next, with 11 and the town's layout under it, once one of the four now is done
+      - a town laid out more naturally (asked 2026-12-30): today its roads are spikes out from its square. As towns grow: along the road that came
+        through first, side lanes off it that bend and meet, houses facing their lane and close together by the square, looser further out, the land
+        followed. Agreed 2026-12-30: drawn from above first by many seeds, two or three ways to pick from, then built
       - done: dyes, merchants, the shop's house with its merchant in it, an item's worth, its stock, buying
       - its merchant stops you at the door with a ware you haven't paid for, till then it only goes back to its place
       - the talk window covers the merchant's face, their monocle and hat with it: the talk's camera or its window leaves it clear
@@ -175,9 +185,7 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - [ ] seen when its walker turns a corner: it slips out of view, and hurrying after them its tentacles stream out flat
       - [ ] a skill that stretches its tentacles out to reach someone: a grab and a sting
       - wings after it, for what truly flies
-18. [ ] [turrets] shots worth seeing (asked 2026-12-29). The bullet has its model and the barrel smokes, left is a laser for the
-      rare metals' turrets (agreed 2026-12-29), the first skill made by its how-to (19): design/turrets.md. Its smoke is
-      faint: puffs that are bigger and grow
+18. [ ] [turrets] a turret's smoke is faint: puffs that are bigger and grow. Its bullets and laser are in (2026-12-30)
 19. [ ] [docs] (skills done, tried next by a laser) a how-to for each kind of new content (asked 2026-12-29), so one is made by following a page and not by reading the code
       - in howto/, a page a kind and a table of them at the top: what it's for, a file or code, its steps in order with the files they touch,
         a whole small one to copy, the tool that shows it and its check, when it's done
@@ -196,6 +204,8 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
 22. [ ] [tests] a test of the whole game in a program kept open too (2026-12-29): a game is modules as the engine is, so a change is built alone and
       loaded there as well. Today bsh/tests/open.sh sends any test that isn't headless to a program of its own: only what changed is
       built, but it's linked and started again each time. To find out first is what stops a second open program, one with a window
+24. [ ] [genetics] everyone near you grown from their own genes, a byte a property, the body first ([genetics.md](../design/genetics.md), agreed 2026-12-30):
+      villagers, then families, then the wolves of 23
 23. [ ] [npcs] wolves, soon (asked 2026-12-29): the first body on four legs in the game, after arms and legs by muscles are in, which it walks by
       - a four legged skeleton: hips and a chest on a level spine, a neck, a head with a muzzle and ears, a tail, paws. Its parts are drawn by graphs as a
         person's are, fur from the realm's theme. The bones walk, turn and are shoved on four legs already, bare (tst locomotion, balance_shoved)

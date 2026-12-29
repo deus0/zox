@@ -4,6 +4,7 @@ entity prefab_poison;
 entity prefab_burn;
 entity prefab_skill_melee;
 entity prefab_skill_shoot;
+entity prefab_skill_laser;
 entity prefab_skill_tentacle;
 entity prefab_skill_play_dead;
 #include "skill.c"
@@ -12,6 +13,7 @@ entity prefab_skill_play_dead;
 #include "burn.c"
 #include "melee.c"
 #include "shoot.c"
+#include "laser.c"
 #include "tentacle.c"
 #include "play_dead.c"
 
@@ -24,6 +26,9 @@ void spawn_prefabs_skills(ecs* world) {
         world,
         prefab_skill);
     prefab_skill_shoot = spawn_prefab_shoot(
+        world,
+        prefab_skill);
+    prefab_skill_laser = spawn_prefab_laser(
         world,
         prefab_skill);
     prefab_skill_tentacle = spawn_prefab_tentacle(world, prefab_skill);

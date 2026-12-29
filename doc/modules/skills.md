@@ -35,6 +35,9 @@ blooms), each as usual without. With a model on the skill (`ModelLink`) the shot
 model's own size, its front (-z) along its way (`spawn_projectile_model`): `Color` is then its trail's. A shot digs what it hits,
 unless its skill has `SkillSparesBlocks` (tst `shot_spares_blocks`).
 
+A laser (`prefab_skill_laser`, `laser_system`) is there at once: a beam (`spawn_beam`) in the skill's `Color` as far as its `SkillRange`, to the first in its way
+(`skill_raycast`, which a shot's hit asks too). It hurts a character and leaves a block whole (tst `laser_hit`).
+
 ## Debuffs
 
 A realm's debuffs are prefabs under it, one on a character is an instance, its child, gone after its `DamageTime` (0: never by

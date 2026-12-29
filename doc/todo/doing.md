@@ -14,18 +14,19 @@ Every task taken from a doc/todo file, its file named (decided 2026-12-22); done
 One line each, its next step named. One that stops with work left has it handed on the same day, or moves to Paused.
 | work | item | next |
 |---|---|---|
-| npcs' ways and brains: home at dusk through doors, going round each other on the way and as they wander are in. A brain that keeps a body upright was tried on a pendulum and lost to today's rule. On the one view of what an npc is up to now (the neurals worker) | 0.3 item 2 | what a brain in an npc is for, to be decided |
-| new blocks from graph files, one a task, and turret shots (the bullet and smoke are in, the laser is being made), by the local model | 0.3 items 12 and 18 | the rarest metals' turrets shoot the laser |
-| the last systems off the main thread by the local model, fewer phases beside it (15, from 20) | 0.3 item 9 | the other 5 phases of step 1, then poses by their skeleton |
+| npcs' ways and brains: home at dusk through doors, going round each other on the way and as they wander are in. A brain that keeps a body upright was tried on a pendulum and lost to today's rule. On the one view of what an npc is up to now (the neurals worker) | 0.3 item 2 | feet as physics, then a brain that keeps a real body up, a reflex under it |
+| new blocks from graph files, one a task, by the local model | 0.3 item 12 | more of them |
+| the last systems off the main thread by the local model, fewer phases beside it (15, from 20) | 0.3 item 9 | poses in the update, a headset's head by its skeleton first |
 | playing together, the sharing plan ([net_sync.md](../plans/net_sync.md)): chat, and the players' list are in. Steps 1 to 7 are in (blocks and doors, a thing shared comes, changes and goes, to who is near, moves in small packets, and npcs are the host's). On step 8 now, the host dropping | 0.3 item 21 | step 8, another player takes over when the host goes |
 | unlimited blocks ([unlimited_blocks.md](../plans/unlimited_blocks.md)), agreed 2026-12-30: step 1 now, tables as long as the realm has blocks | [next.md](next.md) | its step 2 |
+| genes that make each villager one of a kind, the body first ([genetics.md](../design/genetics.md)), agreed 2026-12-30 | 0.3 item 24 | wolves, item 23 |
 
 ## Paused
 Begun, nobody on them now.
 - the floating jelly ([current.md](current.md) 0.3 item 17): its body floats in the main menu. Next where they live, then its skills, a grab and a sting
 - arms and legs by their muscles ([current.md](current.md) 0.3 item 13): both are in. Next what they cost, feet on smooth ground, balance by the muscles, then
   first person and VR bodies a little ahead of the hands, the pose phase out, fingers that curl
-- shops ([current.md](current.md) 0.3 item 10): buying is in. Next selling, the stop at the door, then the smithy, farmhouse and guard tower, the houses' polish
+- next for a worker, as soon as one of the four is done: the smithy, farmhouse and guard tower, the houses' polish and a more natural town layout. Shops ([current.md](current.md) 0.3 item 10): buying is in. Next selling, the stop at the door, then the smithy, farmhouse and guard tower, the houses' polish
 - saves: a game that ends without the saving state ([bugs.md](bugs.md)), ending the whole game first, then a coop player leaving and the program quitting
 - clothes grown to fit each body ([current.md](current.md) 0.3 item 0): nothing tears in motion any more, the fit's six steps are next ([plan](../plans/clothes_fit.md))
 - texture graphs from files ([current.md](current.md) 0.3 item 14): zixel's tiles, trees and character are in, zwarm's tiles and character next
@@ -40,7 +41,6 @@ Begun, nobody on them now.
 - zoxai: the speed bench and research (its doc/research), the slot scheduler
 
 ## Next up
-- wolves ([current.md](current.md) 0.3 item 23), once arms and legs are in
 - races and body types, then character creation ([next.md](next.md))
 - test_windows goals 3-4, player_shirt goal 2, tests_tidy goal 4: once their earlier goal is in
 - the Quest walk's lowest lows after the combine (tst/vr/perf_walk.txt)

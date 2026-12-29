@@ -185,11 +185,13 @@ Previews are visual reports and marketing in one: screenshots and gifs of what t
 
 ## A character's own and a story ([mvp.md](mvp.md) goals 3 to 5, asked 2026-12-29)
 Each its design first, in doc/design/, agreed before it's built.
+- a player's character and an npc made one thing, only what drives it differs ([simulation.md](../design/simulation.md#who-controls-whom), 2026-12-30): first a list of
+  what asks for `PlayerCharacter` (35 lines outside the tests) and why, then each moved to what it means, a few at a time
 - races: catmen, orcs and more ([starting.md](../design/starting.md)), each its proportions, head, skin or fur, voice and land, as data. src/races is there
   and empty. Before character creation, which picks one
 - more body types and variation in each: height, build, limbs, face and hair by the seed, so a crowd has no twins. With the build sliders
   (Realm variety, above), after clothes that fit any body
-	- everyone near you is one of a kind, genetically (2026-12-29): a draft of its design is in [genetics.md](../design/genetics.md)
+	- everyone near you is one of a kind, genetically (2026-12-29): [genetics.md](../design/genetics.md)
 - classes: what each is good at and how it plays, the skills it starts with and grows into. src/classes is there and empty
 - character creation: race, body, face, name and class, the character seen turning as it's made, before a new game. The seed's pick stays as the
   random button

@@ -6,6 +6,7 @@ zox_tag(Skillbook);
 zox_tag(Dot);
 zox_tag(Melee);
 zox_tag(Shoot);
+zox_tag(Laser);                // an instant beam from user_muzzle to the first thing in its way (sys/laser.c)
 zox_tag(SkillSparesBlocks);    // its shots end at a block and leave it whole (a turret's: a town's walls stand behind who it misses)
 zox_tag(Tentacle);           // a whip of particles from its user's body, out at its aim and back (sys/tentacle.c)
 zox_tag(AuraDot);
@@ -55,6 +56,7 @@ void zox_components_skills(ecs* world) {
     zoxd_tag(Melee);
     zoxd_byte(SkillSwings);
     zoxd_tag(Shoot);
+    zoxd_tag(Laser);
     zoxd_tag(SkillSparesBlocks);
     zoxd_tag(Tentacle);
     zoxd_tag(AuraDot);

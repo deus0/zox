@@ -10,7 +10,7 @@
 - with nothing to aim at it looks slowly from side to side
 - each metal a realm has is a kind of its own, named after it, in its colour. How rare the metal is makes it better at everything alike:
   how far it sees, how fast it turns, how hard and how often it shoots, how much it takes, the rarest about twice the commonest
-- the rarest metals' turrets shoot a laser in place of bullets (to come): a skill of its own that anyone could have, a beam from the barrel
+- the rarest metals' turrets shoot a laser in place of bullets: a skill of its own that anyone could have, a beam from the barrel
   to what it hits, there at once, in its realm's magic colour. The others keep bullets, so a kind is known by what it shoots
 - once its barrel is on it, it shoots it, its head kicked up a little by each shot. It fights beside who placed it, as a pal does,
   and goes on fighting without them

@@ -15,6 +15,22 @@ So a brain is judged, in this order, by how it
 All of it is for one thing: a creature that feels alive, more than a game's usually does (2026-12-29). So in a game one passes only when what it moves looks more natural than
 the plain code did, seen side by side, and not only when its numbers are better.
 
+It's there to make an npc react and adapt, not to be right (decided 2026-12-30). It keeps the body up, and it decides what someone is like and what they do
+about what happens: who they stop for, what they shy from, when they brace, dawdle, follow or lose their temper. Small differences between two of them
+grow into different days, a little chaos, so a town is worth watching. A mistake it makes, a stumble too, is part of that, as long as it isn't stuck and
+isn't silly for long.
+
+## Near and far
+
+Who has a brain goes by how closely they're simulated (`SimulationLod`, [simulation.md](simulation.md)), the one measure there is for near and far (2026-12-30):
+
+- in full, by a player: a brain, for the body's balance as for what they do
+- further off: plain code that does the same job simply, a rule for the balance, a state for what they do
+- a brain that comes back near is the one it was: its weights are kept, its signals start at rest
+- a brain's signals go to the body's muscles and to nothing else (2026-12-30): it never pushes or turns the body from outside
+- the plain balance rule stays under a brain as a reflex (agreed 2026-12-30). It only acts as a body is truly about to go over, so a brain is free to sway, stagger and
+  learn without a town lying on its face
+
 ## Small neurons
 
 The first kind, and what a brain is made of unless there's a reason not to. Each is an entity of its own, with its own signal, its own
@@ -105,3 +121,9 @@ kind begin alike and grow apart.
 ## Seeing it
 
 A brain can be drawn as it runs: its neurons, its links by their weight, and the signals moving along them.
+
+## References
+
+- Daniel Shiffman, [The Nature of Code](https://natureofcode.com): [neural networks](https://natureofcode.com/neural-networks/) from one neuron up,
+  [steering](https://natureofcode.com/autonomous-agents/), and [neuroevolution](https://natureofcode.com/neuroevolution/), brains that are bred
+  ([genetics.md](genetics.md))

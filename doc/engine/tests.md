@@ -398,6 +398,7 @@ broad for every run: it goes through many cases to find where something breaks. 
 | `fall_view` | the level's first person player shoved off its feet | its view goes over and back up with it, no snap, never in the ground, as it was after | `bash bsh/tst.sh fall_view` |
 | `camera_walk` `camera_walk_third` `camera_walk_hitch` (a 50ms frame every 37th) | standing and 8 directions, by walking, running, jumping, crouching and punching, by looking left, ahead and right, among bumps and walls, over chunks' edges | the view never snaps, a first person one never jumps on its body | `bash bsh/tests/camera_walk.sh [60 240]` (frames a second): both, a table and every frame in a csv |
 | `shot_spares_blocks` | two shots on two blocks, one's skill sparing them | that block stands, the other breaks | `bash bsh/tst.sh shot_spares_blocks` |
+| `laser_hit` | a laser used once, one ahead of it, one past its range and one behind | the one ahead is hurt, the others not | `bash bsh/tst.sh laser_hit` |
 | `turret_joints` | a turret's bare parts on a floor, a wall and a ceiling, stepped by hand | onto points all round, never over its motor nor past a limit, back after a knock ([turrets.md](../modules/turrets.md#tests)) | `bash bsh/tst.sh turret_joints` |
 | `turret_place` | a turret placed on the 6 sides of a block, one dug | it lies on the side aimed at, its parts with it | `bash bsh/tst.sh turret_place` |
 | `turret_sight` | a placed turret and two foes, seven cases | which one it aims at | `bash bsh/tst.sh turret_sight` |

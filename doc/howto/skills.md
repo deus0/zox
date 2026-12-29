@@ -50,6 +50,7 @@ In the engine's `src/skills`, a file of its name in each folder it needs. [Play 
        zox_prefab_child(prefab);
        zox_prefab_name("leap");
        zox_add(e, Leap);
+       zox_set(e, SkillCost, { 0 });      // skill_pay_cost reads it
        return e;
    }
    ```
@@ -58,12 +59,16 @@ In the engine's `src/skills`, a file of its name in each folder it needs. [Play 
    [sys/_.c](../../src/skills/sys/_.c). Its row is the skill, its user is the parent. It acts where `Activate` is `zox_dirty_active`, and only once
    `skill_pay_cost` says its user could pay.
    - One that spawns something is a `zox_system_1` in `zoxp_spawn`. Any other is a `zox_system` in `zoxp_update`
-   - Where it starts and which way is `user_muzzle`'s answer: a hand, a turret's barrel, a camera
+   - Its query lists what it reads, and its prefab has all of that
+   - Where it starts is `user_muzzle`'s answer: a hand, a turret's barrel, a camera. Which way is
+     `user_aim_way`'s, for what flies straight, as [the laser](../../src/skills/sys/laser.c)
+   - What's first in a line's way, block or character, is `skill_raycast`'s
 4. **Who it hits**: it never hurts anyone itself.
    - One hit there and then calls `skill_hit(world, skill, user, hit, way)`: its damage, its sound and its debuffs
    - One that goes on for a while links who it reached by `SkillHit`, and the hit follows ([its three parts](../modules/skills.md#its-three-parts))
-5. **Its test**, on two bare characters of the [combat fixture](../../src/skills/tst/combat_fixture.c): used once, the other's health is lower by its
-   damage. Out of its reach, nothing changes. By hand first, with a row in [tests.md](../engine/tests.md).
+5. **Its test**, on two bare characters of the [combat fixture](../../src/skills/tst/combat_fixture.c): used once, the other's health is lower
+   (an npc's damage is 0.7 of the skill's). Out of its reach, nothing changes. A skill is an entity with its parts, a child of its user: `Activate` set to
+   `zox_dirty_active`, then `zox_run(world, zox_id(leap_system))`. By hand first, with a row in [tests.md](../engine/tests.md).
 6. **The game's own**, as above, with its numbers.
 
 It's done when its test passes and fails with its system off, `bash bsh/tst.sh lint` passes, and it was used in the game.

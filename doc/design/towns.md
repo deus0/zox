@@ -12,6 +12,8 @@
 
 ## Layout
 
+- grown, not drawn (2026-12-30): one road came through first, houses stood along it, lanes left it where there was reason to and met again. No star of
+  straight roads out from the square
 - districts: housing, trade, industrial, slums, nobles and more, each its own look and people
 - a town square at its heart, with market stalls
 - signposts through the town show the way to its districts and places

@@ -77,8 +77,17 @@ Each step stands alone, and is measured (average and slowest frame) before the n
 
 1. Names only: phases with no wait between them become one. 20 to about 10, no system does anything new. What leaned on the order inside
    one is written down, with what it hands over, and answered by the three questions
-2. Poses by skeleton: follow, locals and bodies become pose
+   Five are gone, the other five aren't names only (2026-12-30): inside a phase systems run in the order their modules are made, and each leans on its place
+   - bodies into locals: right for all but a headset's head, posed by its camera's worker after the bones have turned (tst xr_head_frame, 0.6 radians
+     off). It joins once that head goes by its skeleton's row, in step 2
+   - end into render: the window's module is made first, so a frame would be shown before it's drawn
+   - uploads into render: Vulkan sends a frame's uploads before its draws, so one already drawn would have the next one's data (read in the code, not run).
+     Into spawn it's fine by that, but a program with no window turns uploads off by their phase
+   - begin into spawn: a headset's hands and head would be read by some systems before they're located
+   - writable into cleanup: an immediate system between threaded ones is a merge each
+   None saves a wait, so they're not done for their own sake. Each goes with the step that takes its reason away
+2. Poses in update, brought forward on 2026-12-30: every driver and the ik ask for a turn (`JointPose`) and muscles take the bone there, so nothing waits for
+   them but a view. What still can't be a frame old is put on the main thread with the camera, or goes by its skeleton's row
 3. Pushes owned by their givers: contacts and physics go in update
 4. Sounds and rays to update, then matrices measured on the main thread
 5. The tags' question, then drawing first
-6. The ik asks the muscles, an arm first, then legs, then pose joins update
