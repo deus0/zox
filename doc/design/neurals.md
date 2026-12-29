@@ -56,6 +56,26 @@ goes one neuron further a frame, and something new can be sensed while the last 
 - The actions' signals are chances, and one is picked by them. Stronger is likelier, never certain, so it goes on trying things. It keeps
   to its pick for a moment rather than flicker between two, and changes it at once when what it senses changes
 
+## From a neuron to a muscle
+
+A brain can move a body by its muscles ([animations.md](animations.md)), and its signals take time to get there (2026-12-29): a few frames to the
+neck, more to the hands and feet, more again in a big body. The delay is the body's, so the same brain feels different in another:
+
+- drunk, the signals come late. It corrects too late and too much, so it sways and steps to catch itself. Nobody animates a drunk
+- tired they're a little late and weak, frightened quick and strong, cold or poisoned late in the limbs first
+- a brain learns to stand with the delay it has. One used to its body is steady, and the same one drunk isn't, till it has drunk for years
+
+The first thing for a brain to learn this way is to keep its body up: it feels its tilt, its spin and its feet's weight, and is rewarded for
+standing.
+
+Two videos close to what's wanted here:
+
+- [Flexible Muscle-Based Locomotion for Bipedal Creatures](https://www.youtube.com/watch?v=pgaEE27nsQw) (2013,
+  [its paper](https://www.cs.ubc.ca/~van/papers/2013-TOG-MuscleBasedBipeds/index.html)): two legged creatures walk by simulated muscles, with
+  no animation given to them and a delay on every signal
+- [An Indie Approach to Procedural Animation](https://www.youtube.com/watch?v=LNidsMesxSE) (GDC 2014, David Rosen on Overgrowth): natural
+  movement from a few poses and physics, with no brain
+
 ## Learning
 
 It learns by what was lately active. Each link remembers for a moment how much it had to do with what the brain did, and that memory fades.
