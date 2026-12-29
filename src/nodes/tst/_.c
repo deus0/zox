@@ -159,6 +159,7 @@ void zox_tst_node_graphs_check(ecs* world) {
 #include "repeat.c"
 #include "save_many.c"
 #include "save_truncated.c"
+#include "lines.c"
 
 void zox_tsts_nodes(ecs* world) {
     zox_on_add(zox_tst_nodes_on_begin, [none] nodes.NodeRun, [none] core.Begin);
@@ -192,4 +193,5 @@ void zox_tsts_nodes(ecs* world) {
     zox_tst_set_setup("node_graph_starts", NULL, 1);
     zox_tst_add("node_repeat", zox_tst_node_prefabs_ready, zox_tst_node_repeat_check, 30);
     zox_tst_set_setup("node_repeat", NULL, 1);
+    zox_tsts_node_lines(world);
 }

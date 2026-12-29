@@ -111,41 +111,43 @@ static byte model_tool_collect(ecs* world, NodegraphToolRun* run) {
         report->hierarchy_solved, report->hierarchy_skipped, report->structure_overlap, report->structure_union) > 0;
 }
 
-static int nodegraph_tool_kinds(entity* kinds) {
-    const entity supported[] = {
-        zox_id(ModelFillNode), zox_id(ModelBoxNode), zox_id(ModelHollowNode), zox_id(ModelFillShapeNode),
-        zox_id(ModelPaintNode), zox_id(ModelSprinkleNode), zox_id(ModelSpeckleNode), zox_id(ModelColorsNode),
-        zox_id(ModelSizeNode), zox_id(ModelShapeNode), zox_id(ModelMutateNode), zox_id(ModelTracesNode),
-        zox_id(ModelLedsNode), zox_id(ModelRuneNode), zox_id(ModelEndNode), zox_id(ModelWfcNode), zox_id(ModelWfc2Node),
-        zox_id(ModelShadesNode), zox_id(ModelRampNode), zox_id(ModelVoronoiNode), zox_id(ModelNoiseNode),
-        zox_id(ModelErodeNode), zox_id(ModelFieldNode), zox_id(ModelLayerNode), zox_id(ModelBorderNode),
-        zox_id(ModelTuftsNode), zox_id(ModelStrataNode), zox_id(ModelPebblesNode), zox_id(ModelRootsNode),
-        zox_id(ModelSunNode), zox_id(ModelGrainNode), zox_id(ModelVeinsNode), zox_id(ModelOutlineNode),
-        zox_id(ModelTintNode), zox_id(ModelSwatchNode), zox_id(ModelBlockBoxNode), zox_id(ModelRubbleNode),
-        zox_id(ModelGrowthRingsNode), zox_id(ModelBarkNode), zox_id(ModelFallNode), zox_id(ModelDarkNode),
-        zox_id(ModelCellsNode), zox_id(ModelMotifNode), zox_id(ModelRingsNode), zox_id(ModelBandNode), zox_id(ModelHueNode), zox_id(ModelStemsNode), zox_id(ModelCreepersNode),
-        zox_id(ModelBonesNode), zox_id(ModelDecayNode), zox_id(ModelTossNode),
-        zox_id(ModelSurfaceNode), zox_id(ModelStripesNode),
-    };
-    memcpy(kinds, supported, sizeof(supported));
-    return sizeof(supported) / sizeof(*supported);
+// the model nodes there are (io/lines.c), kinds disposed by its caller
+static entity_array_d* nodegraph_tool_kinds(ecs* world) {
+    entity_array_d* all = zox_each_collect(world, zox_id(NodeLine));
+    entity_array_d* kinds = create_entity_array_d(initial_dynamic_array_size);
+    for (size_t i = 0; i < all->size; i++) {
+        const NodeLine* line = zox_get(all->data[i], NodeLine);
+        if (!line->word && line->graph == &zox_id(ModelGraph)) {
+            entity_array_d_add(kinds, all->data[i]);
+        }
+    }
+    dispose_entity_array_d(all);
+    return kinds;
+}
+
+// is each of a chain's nodes one of them, once
+static byte nodegraph_tool_known(ecs* world, const entity* nodes, int count) {
+    entity_array_d* kinds = nodegraph_tool_kinds(world);
+    byte known = 1;
+    for (int i = 0; i < count && known; i++) {
+        int matches = 0;
+        for (size_t j = 0; j < kinds->size; j++) {
+            matches += zox_has_id(nodes[i], kinds->data[j]);
+        }
+        known = matches == 1;
+        if (!known) {
+            zox_loge("[nodegraph] unsupported or ambiguous node kind at step %i", i + 1);
+        }
+    }
+    dispose_entity_array_d(kinds);
+    return known;
 }
 
 static byte nodegraph_tool_validate(ecs* world, entity graph) {
-    entity kinds[64], visited[node_stack_max];
-    const int kinds_count = nodegraph_tool_kinds(kinds);
+    entity visited[node_stack_max];
     int count;
-    if (!nodegraph_tool_chain(world, graph, visited, &count)) {
+    if (!nodegraph_tool_chain(world, graph, visited, &count) || !nodegraph_tool_known(world, visited, count)) {
         return 0;
-    }
-    for (int i = 0; i < count; i++) {
-        const entity node = visited[i];
-        int matches = 0;
-        for (int i = 0; i < kinds_count; i++) matches += zox_has_id(node, kinds[i]);
-        if (matches != 1) {
-            zox_loge("[nodegraph] unsupported or ambiguous node kind at step %i", i + 1);
-            return 0;
-        }
     }
     zox_add(graph, GraphStack);
     const GraphStack* stack = graph_stack(world, graph);
@@ -214,12 +216,23 @@ static byte nodegraph_tool_schema(ecs* world, const NodegraphToolRun* run) {
         fputc('}', file);
     }
     fputs("],\"nodes\":[", file);
-    entity kinds[64];
-    const int kinds_count = nodegraph_tool_kinds(kinds);
-    for (int i = 0; i < kinds_count; i++) {
-        fprintf(file, "%s\"%s\"", i ? "," : "", zox_get_name(kinds[i]));
+    entity_array_d* kinds = nodegraph_tool_kinds(world);
+    for (size_t i = 0; i < kinds->size; i++) {
+        fprintf(file, "%s\"%s\"", i ? "," : "", zox_get_name(kinds->data[i]));
     }
-    fputs("],\"pins\":{"
+    fputs("],\"lines\":{", file);       // as they're written in a file
+    for (size_t i = 0; i < kinds->size; i++) {
+        const NodeLine* line = zox_get(kinds->data[i], NodeLine);
+        char word[32];
+        node_kind_word(world, kinds->data[i], word, sizeof(word));
+        fprintf(file, "%s\"%s\":\"%s", i ? "," : "", word, line->whole ? "only in the full form" : "");
+        for (byte j = 0; j < line->count; j++) {
+            fprintf(file, "%s%s%s%s", j ? " " : "", line->inputs[j].name, line->inputs[j].value ? "=" : "", line->inputs[j].value ? line->inputs[j].value : "");
+        }
+        fputc('"', file);
+    }
+    dispose_entity_array_d(kinds);
+    fputs("},\"pins\":{"
         "\"PinSource\":\"voxel\",\"PinDetail\":\"voxel\",\"PinWfcMode\":\"byte\","
         "\"PinShape\":\"shape\",\"PinCutout\":\"shape\",\"PinWfcContain\":\"shape\","
         "\"PinWfcFill\":\"shape\",\"PinPosition\":\"byte3\",\"PinSize\":\"byte3\"}}\n", file);
@@ -260,7 +273,8 @@ static byte model_tool_ready(ecs* world, entity model) {
 
 entity model_tool_start(ecs* world, NodegraphToolRun* run) {
     const entity model = zox_ins(world, prefab_vox_data);
-    zox_setv(model, Color, color_white);         // a block's: its nodes shade it (sys/block.c), its cracks and soil the second
+    // a block's: its nodes shade it (sys/block.c), its graph's own if it came with one, its cracks and soil the second
+    zox_setv(model, Color, zox_has(run->graph, Color) ? zox_getv(run->graph, Color) : color_white);
     zox_setv(model, SecondaryColor, color_gray);
     zox_set(model, ModelRunReport, { .stage_folder = run->snapshots && run->output[0] ? run->output : NULL });
     zox_setv(model, NodeDepth, run->depth);

@@ -104,6 +104,10 @@ typedef struct {
 } ModelRunReport;
 zoxc_custom(ModelRunReport);
 zox_tag(ModelGraph);        // a model graph (spawn_model_graph): it can be previewed (eve/snapshot.c)
+zox_tag(BlockGraph);        // one that is a block (its file's first line, io/lines.c): what the block is, on it, a block each realm (terrains/voxel/ins/graph_blocks.c)
+zox_tag(BlockKindLink);     // a block graph to the tag its blocks get (BlockClayPot), for the code that looks for their kind
+zox_tag(ItemGraph);         // one that is an item's
+zox_tag(GraphFile);         // a graph's file of res/graphs, its AssetLink the graph
 zoxc_byte(EyeRidge);
 zoxc_byte3(EyeSize);
 zoxc_byte3(CellGrid);         // a cells node's cells across the block on each axis (bricks 4, 8, 4)
@@ -249,6 +253,10 @@ void zox_components_models(ecs* world) {
     zoxd_arrayd(ModelRunShapes);
     zoxd(ModelRunReport);
     zoxd_tag(ModelGraph);
+    zoxd_tag(BlockGraph);
+    zoxd_nf_link(BlockKindLink);
+    zoxd_tag(ItemGraph);
+    zoxd_tag(GraphFile);
     zoxd_byte(EyeRidge);
     zoxd_byte3(EyeSize);
     zoxd_byte3(CellGrid);

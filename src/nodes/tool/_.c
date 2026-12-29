@@ -182,32 +182,6 @@ void nodegraph_tool_generate(ecs* world, NodegraphToolRun* run,
 
 #include "edit.c"
 
-byte nodegraph_tool_chain(ecs* world, entity graph, entity* nodes, int* count) {
-    *count = 0;
-    for (entity previous = graph; previous;) {
-        if (zox_get_links_count(world, previous, NodeLink) > 1) {
-            zox_loge("[nodegraph] execution chain branches after step %i", *count);
-            return 0;
-        }
-        const entity node = zox_get_link(world, previous, NodeLink);
-        if (!node) {
-            break;
-        }
-        if (*count == node_stack_max || !zox_valid(node) || !zox_has(node, Node)) {
-            return 0;
-        }
-        for (int i = 0; i < *count; i++) {
-            if (nodes[i] == node) {
-                zox_loge("[nodegraph] execution chain cycles back to step %i", i + 1);
-                return 0;
-            }
-        }
-        nodes[(*count)++] = node;
-        previous = node;
-    }
-    return *count > 0;
-}
-
 // a stack graph (kind its content tag) opened for a run, a built in one or its input's: its chain checked, its edits
 //  applied, saved resolved. 0 finishes the run
 byte nodegraph_tool_open_stack(ecs* world, NodegraphToolRun* run, entity built_in, entity kind,

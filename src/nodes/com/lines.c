@@ -1,0 +1,42 @@
+// A graph's file as a user writes it (io/lines.c): a line a node, its kind, then its inputs by name
+typedef enum {
+    tool_byte, tool_byte3, tool_ushort, tool_int, tool_int3, tool_float, tool_float2, tool_float3, tool_color, tool_float6
+} NodegraphPropertyType;
+
+// what's before a line, for what reads a word of its own (a theme pick, a sound): on is its node, its graph on the first line
+typedef struct {
+    entity graph, on;
+    const char* label;      // the words after its kind, "" if none
+} NodeLineAt;
+
+#define node_line_needed 1  // it has to be written
+#define node_line_shade 2   // a colour of the palette: its number, or the label of the line that added it
+typedef struct {
+    const char* name;
+    entity* at;                     // its pin's role (PinA), or a component of the node (Shape3Size)
+    NodegraphPropertyType type;
+    const char* value;              // what it is when it isn't written, NULL: the node goes without it
+    byte flags;
+    const char* const* words;       // a byte's values by name, NULL past the last
+    // reads it in place of the type; 0 if it can't, what it takes in expected
+    byte (*set)(ecs*, const NodeLineAt*, const char* text, char* expected, int size);
+    byte (*text)(ecs*, entity on, char* text, int size);        // what set read, written back; 0 if there's none
+} NodeLineInput;
+
+#define node_line_counted 255       // its "count" of colours
+#define node_line_unknown 254       // some, not known till it runs: labels aren't colours after it
+// on a node kind's tag (ModelTintNode), or on the tag of what a file is (its first line's: BlockGraph): the kinds there are,
+//  found by a query
+typedef struct {
+    entity* graph;                  // the graphs it's in (ModelGraph)
+    const NodeLineInput* inputs;
+    byte count;
+    byte colours;                   // it adds this many to the palette
+    byte whole;                     // only the full form holds its settings
+    // a first line's:
+    const char* word;               // as written, NULL for a node's: its tag's (node_kind_word)
+    entity (*begin)(ecs*, const char* name);
+    entity (*node)(ecs*, entity kind);
+    const char* end;                // its last line, added when it isn't written
+} NodeLine;
+zoxc_custom(NodeLine);

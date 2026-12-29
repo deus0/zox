@@ -25,6 +25,6 @@ const color glow = vary_color(wood, seed, 0.5f);
 ```
 
 Use the same role and index for the same definition across loads. Use distinct indices for siblings.
-Test repeatability with a fixed seed, then inspect more than one realm. The [weapon rack](https://github.com/deus0/zoxel/blob/master/src/blocks/ins/weapon_rack.c)
+Test repeatability with a fixed seed, then inspect more than one realm. The [lantern post](https://github.com/deus0/zoxel/blob/master/src/blocks/ins/lantern_post.c)
 combines a reusable graph, a role seed and per-realm swatches. See [adding a block](blocks.md),
 [theme picks](https://github.com/deus0/zoxel/blob/master/src/colors/sys/colors.c) and [seeds](../engine/seeds.md).

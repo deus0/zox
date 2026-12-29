@@ -46,6 +46,8 @@ const SoundEffect* hit_sounds[] = { &hit_sound_flesh, &hit_sound_slime, &hit_sou
 // what a thing sounds like as it breaks apart (link_break_sound), a kind's played in place of the block break chime
 const SoundEffect break_sound_wood = { "wood smash", instrument_smash_wood, 41, 49, 0.42f, 0.52f, 2.4f, 2.7f };
 const SoundEffect break_sound_clay = { "clay smash", instrument_smash_clay, 47, 55, 0.42f, 0.52f, 2.0f, 2.3f };
+const SoundEffect* break_sounds[] = { &break_sound_wood, &break_sound_clay };
+#define break_sounds_count 2
 
 // a sound picked within an effect's ranges
 static inline entity spawn_sound_effect_data(ecs* world, const SoundEffect* effect) {

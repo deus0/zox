@@ -115,6 +115,9 @@ void import_models(ecs* world) {
     add_node_preview(spawn_model_preview);                      // and its previews (eve/snapshot.c)
     node_graph_spawn_new = spawn_model_graph_new;               // and its New > Graph
     spawn_file_type_voxes(world);
+    set_model_lines(world);
+    spawn_file_type_graphs(world);
+    zox_events_models(world);
     zox_on_add(vox_file_initialize_event, [none] models.VoxFile, [none] core.Initialize);
     zox_on_add(vox_file_register_event, [none] models.VoxFile, [none] saves.Loaded);
     static const char* launch_args[] = { "--noblockvoxes", "--nominivoxes", "--nodegraph-tool", "--models-nodegraph-tool", "--block-res",

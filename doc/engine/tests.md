@@ -280,6 +280,9 @@ broad for every run: it goes through many cases to find where something breaks. 
 | `data_mouse_corner` | a canvas of a player on a gamepad, then on the mouse, with the held icon | off the mouse it is in the top right corner with no device link, on it follows the mouse | `bash bsh/tst.sh data_mouse_corner` |
 | `pal_guard` | an owner, its summoned pal and a foe in a fight with the owner | the pal takes the foe and fights, a coward does not, no foe left it leaves the fight | `bash bsh/tst.sh pal_guard` |
 | `flecs_tag_reads` | 4096 blocks of numbers changed in place every fourth frame by some workers, read by others | read by its tag none is half written, how many are as they're written logged | `bash bsh/tst.sh flecs_tag_reads` |
+| `node_lines_read` | a graph file written by hand, its kinds the test's own bare ones | its nodes in order with their label, values, defaults and the end added | `bash bsh/tst.sh node_lines_read` |
+| `node_lines_refused` | eleven files with a wrong line each | none loads, and the wrong line's number is known | `bash bsh/tst.sh node_lines_refused` |
+| `node_lines_written` | the read graph written again | the same text, no defaults in it | `bash bsh/tst.sh node_lines_written` |
 | `flecs_system_all` | six bare entities in three tables, a system that spawns a batch of what it gathered | one call goes through them all, the batch is there in that call with its values | `bash bsh/tst.sh flecs_system_all` |
 | `particle_batch` | 40 emitters in tables of their own, every other one cubes, a rate of 0, one below, one emitter deleted | each lets out its rate, of its prefab, in its bounds, with its values | `bash bsh/tst.sh particle_batch` |
 | `particle_batch_ends` | a batch of 25 on fixed frames, their emitter deleted | all there till their life is over, then none | `bash bsh/tst.sh particle_batch_ends` |

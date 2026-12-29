@@ -50,3 +50,7 @@ static void vox_file_register_event(iter* it) {
         string_hashmap_add(files_hashmap_voxes, new_string_data(filename), model);
     }
 }
+
+void spawn_file_type_graphs(ecs* world) {
+    zox_add(spawn_file_type(world, "graphs", ".graph", 0), GraphFile);
+}

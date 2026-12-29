@@ -2,6 +2,7 @@
 // globals for now...
 byte grayscale_mode = 0;
 color viewport_clear_color = { 0, 0, 0, 255 };
+#include "com/_.c"
 zoxc_color(Color);
 zoxc_color(SecondaryColor);
 zoxc_color(TertiaryColor);        // a third, its second's partner (a triad)
@@ -41,6 +42,7 @@ zox_tag(ColorVivid);
 #include "fun/_.c"
 #include "dat/_.c"
 #include "ins/color.c"
+#include "ins/pick.c"
 #include "sys/_.c"
 #include "dbg/_.c"
 #ifdef zox_tests
@@ -74,6 +76,7 @@ void import_colorz(ecs* world) {
     zoxd_tag(ColorTheme);
     zoxd_tag_event(GenerateTheme);
     zoxd_tag(ColorEntity);
+    zox_components_colors_com(world);
     zoxd_float3(ColorLCH);
     zoxd_float(ColorTemperature);
     zoxd_nf_link(ColorDarkerLink);

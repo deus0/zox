@@ -21,23 +21,8 @@ entity spawn_model_graph_new(ecs* world, const char* name) {
 //  ModelFillShapeNode is "fill shape"
 void set_model_node_kind(ecs* world, entity e, entity kind) {
     zox_add_id(e, kind);
-    const char* tag = zox_get_name(kind);
     char name[32];
-    int length = 0;
-    for (int i = 5; tag[i] && length < (int) sizeof(name) - 2; i++) {    // past "Model"
-        if (!strcmp(tag + i, "Node")) {
-            break;
-        }
-        if (tag[i] >= 'A' && tag[i] <= 'Z') {
-            if (length) {
-                name[length++] = ' ';
-            }
-            name[length++] = tag[i] - 'A' + 'a';
-        } else {
-            name[length++] = tag[i];
-        }
-    }
-    name[length] = 0;
+    node_kind_word(world, kind, name, sizeof(name));
     set_ZoxName(world, e, name);
 }
 

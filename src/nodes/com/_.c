@@ -1,3 +1,4 @@
+#include "lines.c"
 // Types
 zox_tag(Node);
 zox_tag(NodeGraph);         // a graph: its nodes and variables its children, its starts its NodeLinks
@@ -67,6 +68,7 @@ zox_tag(PinC);
 zox_tag(NodeRepeat);         // a stacked graph's: its target's step its count times, then on (fun/repeat.c)
 
 void zox_components_nodes(ecs* world) {
+    zoxd(NodeLine);
     zoxd_tag(Node);
     zoxd_int2(NodegraphPlace);
     zoxd_tag(NodeGraph);

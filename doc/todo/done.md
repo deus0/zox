@@ -6,6 +6,8 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 ## 2026-12-29
 - 2026-12-29 [flecs] ten more systems off the main thread, 22 of 48, the 25 left with their reasons beside them ([refactors.md](refactors.md))
 - 2026-12-29 [stats] a dead body with a skeleton keeps its size and falls, it shrank away within a second before; slimes still shrink
+- 2026-12-29 [nodes] a graph is a file written by hand, a line a node (io/nodes.md): one reader for both forms, what can be written a table on each kind's
+  tag, the nodegraph tool's list too. Files of res/graphs/blocks are blocks of each realm, the clay pot and the weapon rack moved with the same voxels, a stool new
 - 2026-12-29 [parts] what was left of the equipment module is part of parts, one module with its observers in eve/
 - 2026-12-29 [particles] emitters and streams spawn all their particles as one batch, 10000 a frame in 3.6 ms in place of 12, with a sample and the pattern in the spawning doc
 - 2026-12-29 [tests] the game zoxel keeps no tests: 100 gone, 13765 lines, the rules no engine test asks yet listed in refactors.md

@@ -18,3 +18,4 @@ int peek(FILE* file) {
 #include "read2.c"
 #include "write.c"
 #include "files.c"
+#include "lines.c"

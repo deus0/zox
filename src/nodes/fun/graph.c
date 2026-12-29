@@ -407,3 +407,30 @@ byte node_snapshots_in_order(ecs* world, entity graph, entity target, entity* sn
     }
     return 1;
 }
+
+// a graph's nodes in their order, 0 if it has none, too many, branches or goes round
+byte nodegraph_tool_chain(ecs* world, entity graph, entity* nodes, int* count) {
+    *count = 0;
+    for (entity previous = graph; previous;) {
+        if (zox_get_links_count(world, previous, NodeLink) > 1) {
+            zox_loge("[nodegraph] execution chain branches after step %i", *count);
+            return 0;
+        }
+        const entity node = zox_get_link(world, previous, NodeLink);
+        if (!node) {
+            break;
+        }
+        if (*count == node_stack_max || !zox_valid(node) || !zox_has(node, Node)) {
+            return 0;
+        }
+        for (int i = 0; i < *count; i++) {
+            if (nodes[i] == node) {
+                zox_loge("[nodegraph] execution chain cycles back to step %i", i + 1);
+                return 0;
+            }
+        }
+        nodes[(*count)++] = node;
+        previous = node;
+    }
+    return *count > 0;
+}

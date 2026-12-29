@@ -1,6 +1,40 @@
 # Nodegraph files
 
-A `.graph` file is a line-oriented description of one ECS graph. Entity
+A `.graph` file holds one graph, in the short form written by hand or the full form the editor saves.
+
+## Short form
+
+The same graph written by hand, a line a node in the order they run ([io/lines.c](../../src/nodes/io/lines.c)). The loader tells the two
+forms apart by the first word, so whatever opens a graph opens both.
+
+```
+# a comment, to the end of its line
+block stool fill=wood
+tint wood
+tint dark brightness=0.6
+block box voxel=wood position=2,8,2 size=12,2,12
+```
+
+| Part | Meaning |
+| --- | --- |
+| The first line | What the file is and its name: `block <name>`, `item <name>`, `model <name>`, then what's known of it as inputs |
+| A line's first words | Its node's kind, as the editor shows it (`block box`) |
+| A label | Words between the kind and its inputs. A colour's (one word) stands for its number in the lines after |
+| `name=value` | An input. Numbers have commas and no spaces between, words are listed when one is wrong |
+
+- An input left out is its default, one with none is needed. The last line a kind of file always has (a block's `end cube=1`) is added when
+  it isn't written.
+- A wrong line is logged as `file:line: what's wrong, what was expected`, every one of them, and the file isn't loaded.
+- A line holds a node's own inputs. A node wired to another's shape or holding a struct (wfc, motifs, creepers, bones) needs the full form.
+- `bash bsh/tool.sh nodegraph --schema` lists every node with its inputs and defaults (`lines`).
+- A module says what can be written with a `NodeLine` on each kind's tag and on the tag of what a file is, tables of its own:
+  [models' are here](../../src/models/io/lines.c). There's no list in the reader.
+- Files in `res/graphs`, the engine's and its game's, are loaded as the app starts ([graph_file.c](../../src/models/eve/graph_file.c)).
+  A `block` is spawned in each realm ([blocks.md](../patterns/blocks.md)).
+
+## Full form
+
+What `save_nodegraph` and the editor write: a line-oriented description of one ECS graph. Entity
 numbers are zero-based file ordinals. Entity 0 is the root. Later entities
 represent its nodes, variables, pins, and owned content such as shapes.
 

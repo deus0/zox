@@ -1,0 +1,219 @@
+// What a graph's file can say of a model (nodes/io/lines.c reads it, doc/patterns/blocks.md): the kinds of its nodes with their inputs, and what the
+//  model is for, a block, an item or neither
+//  - the one list of the model nodes: the nodegraph tool's --schema and its checks are of it too
+static const char* const model_surface_words[] = {
+    [surface_wood] = "wood", [surface_staves] = "staves", [surface_rings] = "rings", [surface_metal] = "metal", [surface_cloth] = "cloth",
+    [surface_straw] = "straw", [surface_clay] = "clay", [surface_end] = NULL
+};
+static const char* const model_switch_words[] = { "0", "1", NULL };
+
+// the pick called text; a build with no game has none (a module's tool or test): any word is one there, its colour white
+static byte model_line_pick(ecs* world, const char* text, entity* pick, char* expected, int size) {
+    *pick = find_color_pick(world, text, expected, size);
+    return *pick || (!expected[0] && isalpha((unsigned char) text[0]));
+}
+
+// a node's colour: the theme's by its pick's name, a variable of the graph each model sets its own of, called by the line's label; or its own numbers
+static byte model_line_color(ecs* world, const NodeLineAt* at, const char* text, char* expected, int size) {
+    const int length = snprintf(expected, size, "red,green,blue or a pick: ");
+    entity pick;
+    double numbers[3];
+    if (model_line_pick(world, text, &pick, expected + length, size - length)) {
+        const entity variable = spawn_node_variable(world, at->graph, at->label[0] ? at->label : text);
+        zox_setv(variable, ColorValue, color_white);
+        if (pick) {
+            zox_link(world, variable, ValueLink, pick);
+        }
+        spawn_node_input_named(world, at->on, zox_id(PinColor), "color", variable, 0);
+        return 1;
+    }
+    if (!nodegraph_parse_values(text, numbers, 3, 0, UINT8_MAX, 1)) {
+        return 0;
+    }
+    const entity pin = spawn_node_input_named(world, at->on, zox_id(PinColor), "color", 0, 0);
+    zox_setv(pin, ColorValue, ((color) { numbers[0], numbers[1], numbers[2], 255 }));
+    return 1;
+}
+
+// the graph's own colour, its tints': a pick, each model's a little off it by its seed
+static byte model_line_fill(ecs* world, const NodeLineAt* at, const char* text, char* expected, int size) {
+    const int length = snprintf(expected, size, "a pick: ");
+    entity pick;
+    const byte is = model_line_pick(world, text, &pick, expected + length, size - length);
+    if (pick) {
+        zox_link(world, at->graph, ValueLink, pick);
+    }
+    return is;
+}
+
+// a material's sound by its name's first word (wood of "wood smash"), NULL if none is
+static const SoundEffect* model_line_sound(const SoundEffect* const* sounds, int count, const char* text, char* expected, int size) {
+    int length = 0;
+    for (int i = 0; i < count; i++) {
+        const int word = strcspn(sounds[i]->name, " ");
+        if ((int) strlen(text) == word && !strncmp(sounds[i]->name, text, word)) {
+            return sounds[i];
+        }
+        length += snprintf(expected + length, length < size ? size - length : 0, "%s%.*s", i ? ", " : "", word, sounds[i]->name);
+    }
+    return NULL;
+}
+
+static byte model_line_hit(ecs* world, const NodeLineAt* at, const char* text, char* expected, int size) {
+    const SoundEffect* sound = model_line_sound(hit_sounds, hit_sounds_count, text, expected, size);
+    if (sound) {
+        link_hit_sound(world, at->graph, at->graph, sound);
+    }
+    return sound != NULL;
+}
+
+static byte model_line_smash(ecs* world, const NodeLineAt* at, const char* text, char* expected, int size) {
+    const SoundEffect* sound = model_line_sound(break_sounds, break_sounds_count, text, expected, size);
+    if (sound) {
+        zox_add(at->graph, BlockSmash);
+        link_break_sound(world, at->graph, at->graph, sound);
+    }
+    return sound != NULL;
+}
+
+// a block's tag, for the code that looks for its kind (a town's jars: BlockClayPot)
+static byte model_line_tag(ecs* world, const NodeLineAt* at, const char* text, char* expected, int size) {
+    char path[96];
+    snprintf(path, sizeof(path), "blocks.%s", text);
+    const entity tag = zox_lookup(world, path);
+    snprintf(expected, size, "a tag of the blocks module, as BlockClayPot (src/blocks/com/_.c)");
+    if (!tag || zox_id_size(tag)) {
+        return 0;
+    }
+    zox_link(world, at->graph, BlockKindLink, tag);
+    return 1;
+}
+
+// the same written back
+static byte model_line_link_name(ecs* world, entity to, char* text, int size) {
+    return zox_valid(to) && snprintf(text, size, "%s", zox_get(to, ZoxName)->value) > 0;
+}
+
+static byte model_line_fill_text(ecs* world, entity graph, char* text, int size) {
+    return model_line_link_name(world, zox_get_link(world, graph, ValueLink), text, size);
+}
+
+static byte model_line_sound_text(ecs* world, entity sound, char* text, int size) {
+    if (!zox_valid(sound)) {
+        return 0;
+    }
+    snprintf(text, size, "%s", zox_get(sound, SoundEffectData)->value.name);
+    text[strcspn(text, " ")] = 0;
+    return 1;
+}
+
+static byte model_line_hit_text(ecs* world, entity graph, char* text, int size) {
+    return model_line_sound_text(world, zox_get_link(world, graph, HitSoundLink), text, size);
+}
+
+static byte model_line_smash_text(ecs* world, entity graph, char* text, int size) {
+    return zox_has(graph, BlockSmash) && model_line_sound_text(world, zox_get_link(world, graph, BreakSoundLink), text, size);
+}
+
+static byte model_line_tag_text(ecs* world, entity graph, char* text, int size) {
+    const entity tag = zox_get_link(world, graph, BlockKindLink);
+    return tag && snprintf(text, size, "%s", zox_get_name(tag)) > 0;
+}
+
+#define model_line_shade { "voxel", &zox_id(PinA), tool_byte, NULL, node_line_needed | node_line_shade }
+#define model_line_count(value) { "count", &zox_id(PinB), tool_byte, value }
+// a box in a 32nd of the model, a round one's position its middle
+#define model_line_box { "position", &zox_id(Shape3Position), tool_byte3, NULL, node_line_needed }, \
+    { "size", &zox_id(Shape3Size), tool_byte3, NULL, node_line_needed }
+#define model_line_switch(name, pin) { name, &zox_id(pin), tool_byte, "0", 0, model_switch_words }
+#define model_line_byte(name, value) { name, &zox_id(PinA), tool_byte, value }
+
+static const NodeLineInput model_line_draw[] = { model_line_shade, model_line_box };
+static const NodeLineInput model_line_dots[] = { model_line_shade, model_line_count("5"), model_line_box,
+    { "depth", &zox_id(NodeDepth), tool_byte } };
+static const NodeLineInput model_line_stripes[] = { model_line_shade, model_line_count("2"), model_line_box };
+static const NodeLineInput model_line_hollow[] = { model_line_byte("thickness", "1"), model_line_box };
+static const NodeLineInput model_line_colors[] = { { "color", &zox_id(PinColor), tool_color, NULL, 0, NULL, model_line_color },
+    { "count", &zox_id(PinCount), tool_byte, "1" }, model_line_switch("complement", PinA),
+    { "low", &zox_id(PinB), tool_float3 }, { "high", &zox_id(PinC), tool_float3 } };
+static const NodeLineInput model_line_size[] = { { "min", &zox_id(PinSize), tool_float3, NULL, node_line_needed },
+    { "max", &zox_id(PinA), tool_float3, NULL, node_line_needed }, model_line_switch("same_xz", PinB), model_line_switch("same_xy", PinC) };
+static const NodeLineInput model_line_mutate[] = { { "range", &zox_id(PinA), tool_float3, NULL, node_line_needed } };
+static const NodeLineInput model_line_traces[] = { model_line_shade, model_line_count("8") };
+static const NodeLineInput model_line_leds[] = { model_line_shade, { "spacing", &zox_id(PinB), tool_byte, "4" } };
+static const NodeLineInput model_line_rune[] = { model_line_shade };
+static const NodeLineInput model_line_end[] = { model_line_switch("cube", PinA) };
+// a block's
+static const NodeLineInput model_line_tint[] = { { "brightness", &zox_id(PinA), tool_float, "1" }, model_line_switch("complement", PinB),
+    { "glow", &zox_id(PinC), tool_byte, "0" } };
+static const NodeLineInput model_line_swatch[] = { { "color", &zox_id(PinColor), tool_color, NULL, node_line_needed, NULL, model_line_color },
+    model_line_byte("glow", "0") };
+static const NodeLineInput model_line_block_box[] = { model_line_shade, model_line_box, { "bulge", &zox_id(PinC), tool_byte },
+    { "blocks", &zox_id(PinB), tool_byte, "1" } };
+static const NodeLineInput model_line_surface[] = { model_line_shade, { "of", &zox_id(NodeSurface), tool_byte, NULL, node_line_needed, model_surface_words } };
+static const NodeLineInput model_line_shades[] = { model_line_switch("sorted", PinA), model_line_switch("secondary", PinB),
+    { "glow", &zox_id(PinC), tool_byte, "0" } };
+static const NodeLineInput model_line_ramp[] = { model_line_byte("steps", "10") };
+static const NodeLineInput model_line_voronoi[] = { model_line_byte("regions", "16") };
+static const NodeLineInput model_line_pebbles[] = { model_line_byte("count", "3"), model_line_switch("secondary", PinB) };
+static const NodeLineInput model_line_counted[] = { model_line_byte("count", "3") };
+static const NodeLineInput model_line_cells[] = { { "grid", &zox_id(CellGrid), tool_byte3, NULL, node_line_needed } };
+static const NodeLineInput model_line_decay[] = { model_line_byte("decay", "50") };
+
+// what the model is for
+static const NodeLineInput model_line_block[] = { { "fill", NULL, tool_color, NULL, node_line_needed, NULL, model_line_fill, model_line_fill_text },
+    { "sound", NULL, tool_byte, "wood", 0, NULL, model_line_hit, model_line_hit_text }, { "smash", NULL, tool_byte, NULL, 0, NULL, model_line_smash, model_line_smash_text },
+    { "health", &zox_id(BlockHealth), tool_float2 }, { "tag", NULL, tool_byte, NULL, 0, NULL, model_line_tag, model_line_tag_text } };
+static const NodeLineInput model_line_item[] = { { "fill", NULL, tool_color, NULL, 0, NULL, model_line_fill, model_line_fill_text } };
+
+static entity model_line_node(ecs* world, entity kind) {
+    const entity boxes[] = { zox_id(ModelFillNode), zox_id(ModelBoxNode), zox_id(ModelHollowNode), zox_id(ModelPaintNode),
+        zox_id(ModelSprinkleNode), zox_id(ModelSpeckleNode), zox_id(ModelStripesNode) };
+    for (byte i = 0; i < sizeof(boxes) / sizeof(*boxes); i++) {
+        if (boxes[i] == kind) {
+            return spawn_node_model_in(world, prefab_node_model, kind, byte3_zero, byte3_zero);
+        }
+    }
+    return spawn_node_model(world, prefab_node_model, kind);
+}
+
+#define model_line_inputs(list) list, sizeof(list) / sizeof(*list)
+#define model_line(kind, adds, list) { &zox_id(kind), { &zox_id(ModelGraph), model_line_inputs(list), adds } }
+#define model_line_plain(kind, adds) { &zox_id(kind), { &zox_id(ModelGraph), .colours = adds } }
+#define model_line_whole(kind) { &zox_id(kind), { &zox_id(ModelGraph), .colours = node_line_unknown, .whole = 1 } }
+#define model_line_first(kind, name, list, last) { &zox_id(kind), { &zox_id(ModelGraph), model_line_inputs(list), .word = name, \
+    .begin = spawn_model_graph_new, .node = model_line_node, .end = last } }
+
+void set_model_lines(ecs* world) {
+    const struct { entity* kind; NodeLine line; } kinds[] = {
+        model_line_first(BlockGraph, "block", model_line_block, "end cube=1"),
+        model_line_first(ItemGraph, "item", model_line_item, "end"),
+        { &zox_id(ModelGraph), { &zox_id(ModelGraph), .word = "model", .begin = spawn_model_graph_new, .node = model_line_node, .end = "end" } },
+        model_line(ModelTintNode, 1, model_line_tint), model_line(ModelSwatchNode, 1, model_line_swatch),
+        model_line(ModelBlockBoxNode, 0, model_line_block_box), model_line(ModelSurfaceNode, surface_shades - 1, model_line_surface),
+        model_line(ModelShadesNode, node_line_unknown, model_line_shades), model_line(ModelRampNode, node_line_unknown, model_line_ramp),
+        model_line(ModelVoronoiNode, 0, model_line_voronoi), model_line(ModelPebblesNode, 2, model_line_pebbles),
+        model_line(ModelRootsNode, 0, model_line_counted), model_line(ModelVeinsNode, 0, model_line_counted),
+        model_line(ModelCellsNode, 0, model_line_cells), model_line(ModelDecayNode, 0, model_line_decay),
+        model_line(ModelTossNode, 0, model_line_counted), model_line_plain(ModelNoiseNode, 0), model_line_plain(ModelErodeNode, 0),
+        model_line_plain(ModelFieldNode, 0), model_line_plain(ModelLayerNode, 0), model_line_plain(ModelBorderNode, 0),
+        model_line_plain(ModelTuftsNode, 0), model_line_plain(ModelStrataNode, 0), model_line_plain(ModelSunNode, 0),
+        model_line_plain(ModelGrainNode, 0), model_line_plain(ModelOutlineNode, node_line_unknown), model_line_plain(ModelRubbleNode, 0),
+        model_line_plain(ModelGrowthRingsNode, 0), model_line_plain(ModelBarkNode, node_line_unknown), model_line_plain(ModelFallNode, 0),
+        model_line_plain(ModelDarkNode, 0), model_line_plain(ModelRingsNode, 0), model_line_plain(ModelBandNode, 0),
+        model_line_plain(ModelHueNode, 0), model_line_plain(ModelStemsNode, 0),
+        // an item's, any model's
+        model_line(ModelColorsNode, node_line_counted, model_line_colors), model_line(ModelSizeNode, 0, model_line_size),
+        model_line(ModelFillNode, 0, model_line_draw), model_line(ModelBoxNode, 0, model_line_draw), model_line(ModelPaintNode, 0, model_line_draw),
+        model_line(ModelHollowNode, 0, model_line_hollow), model_line(ModelSprinkleNode, 0, model_line_dots),
+        model_line(ModelSpeckleNode, 0, model_line_dots), model_line(ModelStripesNode, 0, model_line_stripes),
+        model_line(ModelMutateNode, 0, model_line_mutate), model_line(ModelTracesNode, 0, model_line_traces),
+        model_line(ModelLedsNode, 0, model_line_leds), model_line(ModelRuneNode, 0, model_line_rune), model_line(ModelEndNode, 0, model_line_end),
+        // their settings aren't a line's: a shape or a model of another entity, a struct
+        model_line_whole(ModelShapeNode), model_line_whole(ModelFillShapeNode), model_line_whole(ModelWfcNode), model_line_whole(ModelWfc2Node),
+        model_line_whole(ModelMotifNode), model_line_whole(ModelCreepersNode), model_line_whole(ModelBonesNode),
+    };
+    for (size_t i = 0; i < sizeof(kinds) / sizeof(*kinds); i++) {
+        zox_set_ptr(*kinds[i].kind, NodeLine, kinds[i].line);
+    }
+}

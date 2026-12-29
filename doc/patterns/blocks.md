@@ -1,110 +1,83 @@
 # Add a block
 
-Follow the [weapon rack](https://github.com/deus0/zoxel/blob/master/src/blocks/ins/weapon_rack.c) from its palette to a rendered model.
-Zoxel owns the design in [zoxel/src/blocks](https://github.com/deus0/zoxel/blob/master/src/blocks/_.c). The engine provides
-[graph helpers](../../src/models/ins/block_graphs.c), common terrain kinds and interactions such as
-opening a door. See [realm data](realms.md) for the ownership boundary.
+A block is a small graph: colours, boxes of them, and what each colour is made of. One of a kind (a stool, a jar) is a file, with no code.
+One made by a rule (a crate's planks, variants of each other) is [made in code](#in-code). Both run the same nodes.
 
-## 1. Define palette indices
+## As a file
 
-Keep the palette, graph builder and realm spawn in one file under `zoxel/src/blocks/ins/`. Index 1 uses
-the block's `Color`. Additional indices follow the order in which the graph adds tints and swatches.
+A file in the game's `res/graphs/blocks/`, `<name>.graph`. The game needs no build for it and every realm gets the block.
 
-```c
-#define weapon_rack_wood 1
-#define weapon_rack_wood_dark 2
-#define weapon_rack_steel 3
-#define weapon_rack_hilt 4
-entity block_graph_weapon_rack = 0;
+```
+# a stool: a round seat on four legs, a bar between them on each side
+block stool fill=wood
+tint wood
+tint dark brightness=0.6
+block box voxel=wood position=2,9,2 size=12,3,12 bulge=0        # the seat, round
+block box voxel=dark position=4,0,4 size=2,9,2                  # the legs
+block box voxel=dark position=10,0,4 size=2,9,2
+block box voxel=dark position=4,0,10 size=2,9,2
+block box voxel=dark position=10,0,10 size=2,9,2
+block box voxel=wood position=6,4,4 size=4,1,2                  # the bars
+block box voxel=wood position=6,4,10 size=4,1,2
+block box voxel=wood position=4,4,6 size=2,1,4
+block box voxel=wood position=10,4,6 size=2,1,4
+surface voxel=wood of=wood
+surface voxel=dark of=wood
 ```
 
-## 2. Build the graph
+1. **The first line**: `block <name>`, then
+   - `fill=` its main colour, needed. A colour is a pick of the realm's theme by name (`wood`, `clay`, `steel`), so it's another in each
+     realm. The names are in the game's [colors.c](https://github.com/deus0/zoxel/blob/master/src/colors/sys/colors.c), and a wrong one is answered with all of them
+   - `sound=` how it sounds hit, `wood` unless said
+   - `smash=clay health=3,5` it breaks apart with that sound. Its health is from the first number to the second, a hit takes 1 to 3
+   - `tag=BlockClayPot` only for code that looks for its kind ([the tags](../../src/blocks/com/_.c))
+2. **Its colours**, before the boxes, each with a label the boxes call it by:
+   - `tint <label>` the fill, `brightness=0.6` a darker one of it
+   - `swatch <label> color=<pick>` another colour, `glow=255` it shines
+3. **Its boxes**: a cube of 16 a side. `position` is the box's low corner, x,y,z, y up, its front +z. `size` is how far it goes from there, so
+   position and size together are 16 at most.
+   - A later box draws over the earlier ones. `voxel=0` cuts a hole
+   - `bulge=0` makes it round, standing up: a barrel's middle is wider with `bulge=2` or 3
+   - Each box is one piece of its surface, so a plank or a post is a box of its own
+   - Every part touches another by a side, and one stands on the floor (y 0)
+4. **What they're made of**, last: `surface voxel=<label> of=` `wood` (planks and grain), `staves` (upright planks), `rings` (a log's cut end),
+   `metal` (a lit rim, scratches, rivets), `cloth`, `straw` or `clay`. It's also what makes each seed's block another. A colour that glows
+   or is see through has none.
 
-Start `last` at the graph and pass its address to each operation. A tint scales the base color.
-A swatch names a separate input that defaults to white until the realm supplies a color. A box takes
-a corner and a size in sixteenths. Keep the result within 0–16 on each axis. Factor repeated shapes such as
-swords into a local helper. See the [node catalogue](../howto/nodes.md) and [graph pattern](nodes.md).
+A graph holds 64 lines after the first. The whole format, and what a wrong line says: [io/nodes.md](../io/nodes.md#short-form).
 
-Then say what each colour is made of, with a `block_graph_surface` each after the boxes. The flat colour gets planks and
-grain (`surface_wood`), upright planks (`surface_staves`), a log's cut end (`surface_rings`), a lit rim, scratches and
-rivets on a hoop (`surface_metal`), a weave (`surface_cloth`), strands (`surface_straw`) or pressed clay (`surface_clay`), all in shades of itself
-([surfaces.c](../../src/models/gen/surfaces.c)). Each box is one piece of it, so draw a plank or a post as its own box.
-A barrel or a jar is round: `block_graph_round` in place of a box.
-Leave a colour out to keep it flat: soil, petals, glowing or see through glass, a sign's board under its words.
+Check it, two realms side by side in `tst/realm_blocks/realms.png`:
 
-```c
-entity spawn_block_graph_weapon_rack(ecs* world) {
-    const entity graph = spawn_model_graph(world, 0, "block weapon rack", 0);
-    entity last = graph;
-    block_graph_node(world, &last, zox_id(ModelTintNode));
-    block_graph_tint(world, &last, fracture_dark_multiplier);
-    block_graph_swatch(world, graph, &last, "steel", 0);     // the blades
-    block_graph_swatch(world, graph, &last, "hilt", 0);
-    block_graph_box(world, &last, 1, (byte3) { 0, 0, 2 }, (byte3) { 16, 2, 9 }, weapon_rack_wood_dark);    // the base
-    // Remaining posts, bars and outer swords omitted from this excerpt.
-    block_graph_rack_sword(world, &last, 7, 11);
-    block_graph_surface(world, &last, weapon_rack_wood, surface_wood);
-    block_graph_surface(world, &last, weapon_rack_wood_dark, surface_wood);
-    block_graph_surface(world, &last, weapon_rack_steel, surface_metal);
-    block_graph_surface(world, &last, weapon_rack_hilt, surface_metal);
-    block_graph_node(world, &last, zox_id(ModelEndNode));
-    return graph;
-}
+```sh
+bash bsh/tool.sh view_realm_blocks "stool,crate" --realms 2
 ```
 
-Reuse a graph when only the colors change. [Snow](https://github.com/deus0/zoxel/blob/master/src/blocks/ins/snow.c) uses the sand graph.
+## In code
 
-A solid ground has no graph file: [spawn_model_motif](../../src/models/ins/block_motif.c) gives it a graph of its own, a
+Follow the [lantern post](https://github.com/deus0/zoxel/blob/master/src/blocks/ins/lantern_post.c): its palette, its graph and its realm's block
+in one file under `zoxel/src/blocks/ins/`.
+
+- **The palette**: a number a colour, in the order the graph adds them, a `#define` each.
+- **The graph**: start `last` at the graph and pass its address to each [helper](../../src/models/ins/block_graphs.c): `block_graph_tint`,
+  `block_graph_swatch`, `block_graph_box`, `block_graph_round`, `block_graph_surface`. The rules are a file's: sixteenths of a block, later over
+  earlier. Repeated shapes go in a loop or a function of their own. Reuse a graph when only the colours change:
+  [snow](https://github.com/deus0/zoxel/blob/master/src/blocks/ins/snow.c) uses sand's. More in [nodes](../howto/nodes.md) and [graphs](nodes.md).
+- **The realm's block**: a [role seed](../engine/seeds.md), a pick for its fill, and a `block_pick` for each swatch, by the swatch's name.
+  [spawn_home_block](https://github.com/deus0/zoxel/blob/master/src/blocks/fun/home.c) makes furniture, with `NULL, 0` for no swatches. A custom model calls
+  `set_block_picks` itself, as [bed.c](https://github.com/deus0/zoxel/blob/master/src/blocks/ins/bed.c).
+- **Its place**: include the file and create the graph in [ins/_.c](https://github.com/deus0/zoxel/blob/master/src/blocks/ins/_.c), append the spawn in
+  [realm.c](https://github.com/deus0/zoxel/blob/master/src/blocks/sys/realm.c), a natural block in
+  [families.c](https://github.com/deus0/zoxel/blob/master/src/blocks/sys/families.c) with the climate it suits ([biomes.md](../features/biomes.md)).
+
+A new material gets a pick in [colors.c](https://github.com/deus0/zoxel/blob/master/src/colors/sys/colors.c): its harmony, lightness and chroma. Files can name it
+then too. Terrain blocks take a hue of the theme by their seed (`realm_seeded_color`). What a block does is set on its definition, such as
+[friction for ice](https://github.com/deus0/zoxel/blob/master/src/blocks/ins/ice.c).
+
+## A solid ground
+
+It has no boxes: [spawn_model_motif](../../src/models/ins/block_motif.c) gives it a graph of its own, a
 `motif` node, its child, deleted with it. The node's `NodeMotif` holds the pattern ([motifs.c](../../src/models/gen/motifs.c)),
 its size, its gaps and how much its second and third colours take. Those colours come from its first, by the theme's links
 ([colors.md](../modules/colors.md)). A game gives each kind a `BlockMotifs`, the motifs it comes in and how it feels, as in
 [motifs.c](https://github.com/deus0/zoxel/blob/master/src/blocks/fun/motifs.c): a family's blocks take a motif each (`block_motif_turn`), a named ground its
 own, as [basalt.c](https://github.com/deus0/zoxel/blob/master/src/blocks/ins/basalt.c). `bash bsh/tool.sh view_realm_blocks` shows a change across realms.
-
-## 3. Choose colors and a seed
-
-Derive a [role seed](../engine/seeds.md). Each `block_pick` maps a graph input name to a theme pick.
-Use [spawn_home_block](https://github.com/deus0/zoxel/blob/master/src/blocks/fun/home.c) for furniture, passing `NULL, 0` for no swatches.
-A custom model can call `set_block_picks` directly, as in [bed.c](https://github.com/deus0/zoxel/blob/master/src/blocks/ins/bed.c).
-
-```c
-static const block_pick weapon_rack_picks[] = { { "steel", theme_pick_steel }, { "hilt", theme_pick_metal } };
-
-entity spawn_zoxel_block_weapon_rack(ecs* world, entity realm, lint realm_seed) {
-    const lint seed = seed_of(realm_seed, "weapon rack", 0);
-    return spawn_home_block(world, realm, seed, "weapon rack", block_graph_weapon_rack,
-        vary_color(realm_color(world, realm, (theme_pick) theme_pick_wood), seed, 0.5f), zox_id(BlockWeaponRack),
-        block_picks(weapon_rack_picks));
-}
-```
-
-Choose harmony, lightness and chroma in [colors.c](https://github.com/deus0/zoxel/blob/master/src/colors/sys/colors.c) if a material needs a
-new pick. Steel shares metal's hue and uses greater lightness. Terrain blocks take a hue of the theme by their seed (`realm_seeded_color`).
-Set physical properties on the definition, such as [friction for ice](https://github.com/deus0/zoxel/blob/master/src/blocks/ins/ice.c).
-
-## 4. Register the definition
-
-- Include the file and create its graph in [ins/_.c](https://github.com/deus0/zoxel/blob/master/src/blocks/ins/_.c).
-- Append the spawn to [realm.c](https://github.com/deus0/zoxel/blob/master/src/blocks/sys/realm.c), a natural block to [families.c](https://github.com/deus0/zoxel/blob/master/src/blocks/sys/families.c)
-  with the climate it suits ([biomes.md](../features/biomes.md)).
-  Inserting a block in the middle shifts later indices and requires save remapping.
-- If another system selects the kind, register its tag alongside [the other block tags](../../src/blocks/com/_.c).
-
-## 5. Check the graph
-
-Add a case with the name, graph, fill, seed and depth to [the game fixture](https://github.com/deus0/zoxel/blob/master/src/blocks/tst/_.c).
-
-```c
-    { "weapon rack", &block_graph_weapon_rack, { 120, 80, 45, 255 }, 12, 0, 0, { 0 }, 5 },
-```
-
-`block_vox_graphs` (`bash bsh/tst.sh block_vox_graphs`) checks the engine's block graphs for solid voxels, valid palette indices and identical
-output from the same seed. Its fixture uses white swatches because it has no realm.
-
-## 6. Inspect realm colors
-
-```sh
-bash bsh/tool.sh view_realm_blocks "weapon rack,crate,snow,sand" --realms 2
-```
-
-Open `tst/realm_blocks/realms.png`. Each row is a realm seed ([tools.md](../engine/tools.md)). Compare the silhouette and the contrast between wood, steel and hilts across both palettes.

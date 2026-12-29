@@ -252,13 +252,8 @@ static int nodegraph_read_index(const char* text) {
     return errno || end == text || *end || value < 0 || value > INT_MAX ? -1 : (int) value;
 }
 
-// reads a graph saved by save_nodegraph under parent, 0 if it couldn't
-entity load_nodegraph(ecs* world, entity parent, const char* path) {
-    FILE* file = fopen(path, "r");
-    if (!file) {
-        zox_loge("[load_nodegraph] can't read [%s]", path);
-        return 0;
-    }
+// a graph of save_nodegraph's records under parent, 0 if it couldn't (io/load.c); file closed
+entity load_nodegraph_records(ecs* world, entity parent, FILE* file, const char* path) {
     entity_array_d* list = create_entity_array_d(initial_dynamic_array_size);
     size_t capacity = 256;
     char* line = malloc(capacity);

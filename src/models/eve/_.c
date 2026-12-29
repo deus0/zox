@@ -5,3 +5,8 @@
 #include "rune.c"
 #include "shape.c"
 #include "snapshot.c"
+#include "graph_file.c"
+
+void zox_events_models(ecs* world) {
+    zox_on_add(graph_file_initialize_event, [in] saves.FolderPath, [none] models.GraphFile, [none] core.Initialize);
+}
