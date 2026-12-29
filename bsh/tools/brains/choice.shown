@@ -1,0 +1,4 @@
+# frames, what each sense gets, = the action wanted at the end
+24 1 0 0 1 = 1
+24 0 1 0 1 = 2
+24 0 0 1 1 = 0

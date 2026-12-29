@@ -182,6 +182,37 @@ A zoxel realm generated on the menus, one of its graphs opened in the editor's n
 ([editor/ins/nodegraph/](../../src/editor/ins/nodegraph/_.c)), saved to `out/graph_view/1_graph_view.png`: the
 game's `--graph-view` (src/editor/dbg/graph_view.c). In the game itself: the inspector's "open graph" row.
 
+## Brain
+
+A brain in text, for looking into how one learns or trying one out with no game ([neurals](../design/neurals.md)): made, run, shown things,
+rewarded and edited by the lines of a file, and printed as it goes. The same functions a game uses, on the running program's frames.
+
+```sh
+bash bsh/tool.sh brain bsh/tools/brains/choice.brain    # learns three actions, then a neuron's added and one taken out
+bash bsh/tool.sh brain -                                # the lines typed or piped in
+bash bsh/tool.sh brain --build <file>                   # built again first, after a change to src/neurals
+```
+
+A neuron goes by a number, one of a cluster's as `10.3`. `4-9` and `10.0-7` are many at once. After a `#` nothing counts.
+
+| Line | Does |
+|---|---|
+| `neuron 5-12 tanh bias 0.1 hold 0.9 threshold 0.05 rate 0` | small neurons, or new settings for those there are, any of them left out (also `linear`, `relu`). `neuron 10.3 tanh` is one of a cluster's |
+| `neuron 1-4 sense 0` | senses, and what they sense |
+| `cluster 10 16` | a cluster of 16, `rate` after it for its own |
+| `hear 5-12 1-4 ~0.5` | each of the first hears each of the second, by a weight or a random one up to `~` that. Again for a new weight |
+| `cut 5 1`, `remove 5` | a link gone, a neuron gone and all links to it |
+| `act 13-15` | outputs the brain picks from, action 0 the first. A single one is a yes or no |
+| `brain rate 0.02 fade 0.8 curious 0.05 pace 4 seed 3` | how fast it learns, how much of a trace a frame leaves, how often it tries anything, draws a second |
+| `say 5 1`, `reward 1` | a signal or a reward by hand |
+| `run 10` | so many frames, 60 a second |
+| `play choice.shown 200` | the situations of a file, times over, with how many it got right. A line of it is frames, what each sense gets, `= 1` the action wanted: rewarded 1 or -1 by it |
+| `print`, `print all` | all of it as lines, what each says and each link's trace after the `#`. A cluster over 32 neurons is summed up without `all` |
+| `changes` | only the lines that differ since the last `print` or `changes` |
+| `save my.brain` | written to a file that makes it again |
+
+Its code is [src/neurals/dbg](../../src/neurals/dbg/script.c).
+
 ## Nodegraph
 
 Run a saved model or texture graph through its content module. The first run

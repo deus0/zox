@@ -1,9 +1,14 @@
 #include "storage.c"
+#include "neurons.c"
+#include "clusters.c"
+#include "learning.c"
+#include "script.c"
 
 zox_tag(Brain);
 zox_tag(BinaryBrain);
 zox_tag(Neuron);
 zox_tag(NeuralCluster);
+zox_tag(Cluster);
 zox_tag(InputNeuron);
 zox_tag(OutputNeuron);
 zox_tag(BrainLink);
@@ -63,10 +68,15 @@ typedef struct {
 zoxc_custom(NeuralGrowth);
 
 static void zox_components_neurals(ecs* world) {
+    zox_components_neurons(world);
+    zox_components_clusters(world);
+    zox_components_learning(world);
+    zox_components_brain_script(world);
     zoxd_tag(Brain);
     zoxd_tag(BinaryBrain);
     zoxd_tag(Neuron);
     zoxd_tag(NeuralCluster);
+    zoxd_tag(Cluster);
     zoxd_tag(InputNeuron);
     zoxd_tag(OutputNeuron);
     zoxd_nf_link(BrainLink);

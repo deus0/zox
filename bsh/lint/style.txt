@@ -23,6 +23,8 @@ ecs src/meshing/meshing3/sys/vox_gpu.c 4
 ecs src/meshing/meshing3/tst/icon_bake.c 2
 ecs src/models/sys/fill.c 1
 ecs src/musics/tst/_.c 5
+ecs src/neurals/tst/frame.c 1
+ecs src/neurals/tst/workers.c 1
 ecs src/nodes/fun/save.c 47
 ecs src/npcs/sys/spawn.c 2
 ecs src/npcs/tst/find_quest.c 3

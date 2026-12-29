@@ -1,3 +1,4 @@
+#include "neuron.c"
 #include "modulation.c"
 #include "memory.c"
 #include "brain.c"

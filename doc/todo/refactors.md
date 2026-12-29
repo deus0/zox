@@ -736,6 +736,11 @@ Performance work: measured first, compared after.
 	  dialogue pairs a npc
 - greedy meshing for terrain: see Refactors (vox models done)
 
+### Neurals
+
+- The xor task from random weights isn't learnt by the flowing brains (tst `neural_learns_xor`, manual, 0 of 10 seeds in 4096 rewards, 2026-12-29).
+  Choice and memory are. Two senses that only count together want both layers to find it at once
+
 ### Ideas
 
 - Nodegraph shape groups: let a group own related fill, cutout, paint, and hollow-mask nodes and their shared fitting

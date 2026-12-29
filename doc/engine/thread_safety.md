@@ -25,7 +25,8 @@ Three facts systems in one op stand on:
 - **One worker has a row.** Which worker gets an entity comes of its table's count and the worker's index alone, and tables don't change
   between merges. So every multi threaded system of an op that matches an entity runs it on the same worker, in order: systems
   that touch only the entity they walk, and what it alone owns, need no merge (a body's forces, step, then collision). Not so for
-  an entity reached through a link, a parent or a query of its own, nor in a query with a non fragmenting term.
+  an entity reached through a link, a parent or a query of its own, nor in a query with a non fragmenting term or one `up` a `Parent`
+  (tst `neuron_workers`: a brain's neurons were shared out another way with such a term, and learnt otherwise each run).
 - **A set waits, a setm doesn't.** `zox_set`, `zox_setv`, adds and removes from a system land at the next merge; `zox_setm` writes in
   place. Taking a merge away makes every set that crossed it later.
 - A multi threaded system with no terms runs on every worker: `if (zox_stage_index(world)) return;` leaves it to one (`loose3_system`).
