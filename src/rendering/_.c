@@ -92,6 +92,9 @@ void import_rendering(ecs* world) {
         zoxp_begin,
         0
     );
+    if (headless) {     // no gpu to clear with: its calls aren't loaded
+        zox_disable(zox_id(viewport_clear_system));
+    }
 #ifdef zox_tests
     zox_tsts_rendering(world);
 #endif
