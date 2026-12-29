@@ -276,6 +276,8 @@ static byte save_journal_write_pending(
     return ok;
 }
 
+byte save_journal_why(ecs* world, entity root, char* why, size_t size);    // why.c
+
 static byte save_journal_flush_detail(
     ecs* world, entity root, FILE* file, save_journal_state* state, byte closing)
 {
@@ -284,6 +286,7 @@ static byte save_journal_flush_detail(
         clearerr(file);
         if (!save_frame_discard_tail(file, state->committed)) return 0;
     }
+    errno = 0;
     const size_t count = state->count;
     if (count > 1) qsort(state->fields, count, sizeof(*state->fields), save_journal_field_order);
     const byte written = state->committed ? save_journal_compare(world, root, file, state, closing) &&
@@ -302,7 +305,11 @@ static byte save_journal_flush_detail(
     }
     if (end < state->committed || !synced) {
         if (!state->failed) {
-            zox_logw("[saves] a journal of [%s] couldn't be written, it's tried again", zox_getn(root));
+            char why[256];
+            const int error = errno;     // write, flush or sync set it (0 before them)
+            zox_logw("[saves] a journal of [%s] couldn't be written, it's tried again: %s", zox_getn(root),
+                save_journal_why(world, root, why, sizeof(why)) ? why : error ? strerror(error) : "its file failed");
+            errno = error;
         }
         state->failed = 1;
         return 0;

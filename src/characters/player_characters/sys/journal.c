@@ -104,7 +104,9 @@ static void character_journal_unload(ecs* world) {
         }
         const double start = get_time_ms();
         if (!save_journal_unload(world, e)) {
-            zox_loge("the character [%s] couldn't save, its last save is kept", zox_get_name(e));
+            char why[128] = "its file couldn't be written";
+            save_journal_why(world, e, why, sizeof(why));
+            zox_loge("the character [%s] couldn't save, its last save is kept: %s", zox_getn(e), why);
             character_notice(world, player, character_notice_lost);
             zox_delete(e);      // its file closed, unflushed: its journal's last frame its last good save
             continue;

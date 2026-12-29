@@ -57,6 +57,9 @@ static void zox_tst_psv_look(ecs* world, int looks) {
 }
 
 byte zox_tst_portal_save_ready(ecs* world) {
+    // a build without logs names no other prefab, one with them by an id that changes: neither can be saved
+    const char* name = zox_get_name(prefab_portal_cast);
+    zox_tst_check(name && !strcmp(name, "portal_cast"), "a saved portal's prefab is named [%s], not by a key that stays", name ? name : "nothing");
     const int3 chunks[] = { { 0, 0, 0 } };
     const entity terrain = zox_tst_tc_spawn_terrain(world, chunks, 1, zox_tst_psk_solid);
     entity caster = zox_new(), portals[2];

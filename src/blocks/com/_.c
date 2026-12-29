@@ -85,6 +85,7 @@ zoxc_byte(BlockMaterial);  // zox_block_material_*: what a cube block's faces dr
 zox_tag(BlocksDirty);
 zox_tag(GenerateBlocks);  // a realm's own blocks to make: its work
 zox_tag(BlocksTilemapUpdate);
+zox_tag(BlockFacesModel); // a model its block's faces are baked from: made before the realm's others (models sys/stack.c), all land waits on it
 zoxc_byte(BlockVoxOffset);
 zoxc_byte(BlockIndex);      // NOTE: This includes Air in the index
 zoxc_int3(BlockPosition);
@@ -212,6 +213,7 @@ void zox_components_blocks(ecs *world) {
     zoxd_tag(BlocksDirty);
     zoxd_tag_event(GenerateBlocks);
     zoxd_tag(BlocksTilemapUpdate);
+    zoxd_tag(BlockFacesModel);
     zoxd_byte3(VoxelLocalPosition);
     zoxd_int2(BlockPosition2);
     zoxd_int2(BlockSize2);

@@ -49,10 +49,20 @@ void zox_systems_models(ecs* world) {
     );
     zox_observer(renderer_depth_event, EcsOnSet, [in] rendering.RenderDepth);
     // a model's graph run by its stack (sys/stack.c); prefabs' too (a realm part's models, its bodies' instances)
+    //  - the blocks' faces' models first, on the same budget
+    zox_system_1(
+        model_stack_blocks_system,
+        zoxp_spawn,
+        [out] models.ModelRun,
+        [none] blocks.BlockFacesModel,
+        [none] !models.GenerateWfc,
+        [none] ?Prefab,
+    );
     zox_system_1(
         model_stack_system,
         zoxp_spawn,
         [out] models.ModelRun,
+        [none] !blocks.BlockFacesModel,
         [none] !models.GenerateWfc,
         [none] ?Prefab,
     );

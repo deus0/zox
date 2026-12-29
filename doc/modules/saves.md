@@ -141,6 +141,9 @@ Gameplay modules declare what persists, Saves writes it:
 - A member names its prefab by path, so saved prefabs keep their keys: `zox_set_persistent_name` (core),
   set after the parent, unique under it (`Sword_2`), a key cut past 55 chars says so. The realm is
   `realm_<seed>`, its stat, skill, item and quest definitions their code names (`health`).
+  `zox_prefab_name` is no such key: a build without logs sets no name at all, one with them ends it in the entity's id. A member
+  of a prefab with no name can't be written, so its whole tree can't: `save_journal_why` says which, on the saving screen and
+  in the log (tst save_unnamed, portal_save).
 - A key is the definition's role, never a generated name: an ore's name is a seed's, so its block item, coin,
   sword and plate are `ore_<rank>`, `ore_<rank>_coin`, `ore_<rank>_helm` (zoxel/src/items/sys/items_blocks.c
   `ore_thing_key`, its rank the ore's among the realm's ores). Display text is `ZoxName`, apart from the key.

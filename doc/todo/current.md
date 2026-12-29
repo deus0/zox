@@ -197,11 +197,10 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       built, but it's linked and started again each time. To find out first is what stops a second open program, one with a window
 
 ## 0.4 Play test 2026-12-29
-0. [ ] [saves] a continued character can wait 40 s or more for its chunks: player_game_saves stalls so in 4 of 8 runs on a busy PC
-      (2026-12-29), before the shops too. What the chunks wait on is to find, a real continue would hang as long ([bugs.md](bugs.md))
 1. [ ] [saves] leaving a game says "Your character could not be saved": why the save fails (its log line first). A leave now
       saves first and says so on a saving screen (Cancel, and once it fails why, with Back and Leave without saving), so the error text
-      the screen shows is the one to read
+      the screen shows is the one to read. One cause is found and fixed (a portal open as a build without logs saves, [done.md](done.md)): whether it was this one
+      is known once a leave fails again, the screen and the log now name what stopped it
 2. [ ] [stats] a health bar and its text are sometimes placed extremely wide. To look at first: a bar's level is the value over its max
       with nothing to stop it past 1 or a max of 0 (stats/ui/sys/statbar.c), and the front's width and place come from it
       (ui/widgets/sys/bar.c). Asked on a bare bar: a value over its max, a max not set yet, a max of 0

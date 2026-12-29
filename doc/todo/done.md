@@ -15,6 +15,12 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-29 [meshing] coins, food and potions had blank icons: a model smaller than its grid was read a depth too coarse (tst model_icon)
 - 2026-12-29 [items] what's taken from a stack shows on its slot at once, the old count stayed till something else changed it (tst shop_buy)
 - 2026-12-29 [inputs] a right click counts as using the mouse: it did nothing till a key or the left button had been pressed
+- 2026-12-29 [saves] a character with a cast portal open could never be saved by a build without logs: its portal's prefab had no name there, and one member
+  that can't be named fails the whole journal. It has a lasting name (tst portal_save). A save that fails says which member, what of it and why, in
+  the log and on the saving screen (`save_journal_why`, tst save_unnamed)
+- 2026-12-29 [saves] a continued character waited 40 s for its chunks on a busy PC. Not a hang, two queues: the blocks' textures were made behind the realm's
+  items and bodies, with every chunk's mesh waiting on them, then far chunks' meshes went to the gpu before near ones. The blocks' models go
+  first now (tst block_models_first), and near meshes (tst gpu_meshes_near_first)
 - 2026-12-29 [vodes] a gamepad was stuck in a bed, a chest and a sign, nothing selected: they changed the player's state and never said so, so its
   navigator stayed off as in play. One function does both now (`player_state_to`), and B or Escape gets out of bed as "Wake" does (tst window_back,
   bed_pad)

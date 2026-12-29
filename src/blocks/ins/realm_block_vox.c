@@ -22,6 +22,7 @@ entity spawn_realm_block_baked_model(
     zox_setv(e, BlockModel, zox_block_solid);
     if (model) {
         zox_set_link(world, e, ModelLink, model);
+        zox_add(model, BlockFacesModel);
     }
     zox_set_parent(world, e, parent);
     // if not bake

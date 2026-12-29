@@ -239,6 +239,9 @@ broad for every run: it goes through many cases to find where something breaks. 
 | Manual test | Goes through | Checks | Run |
 |---|---|---|---|
 | `file_whole` | a realm's info saved again as nothing more can be written | it says so and loads as it was last saved, nothing is left beside it | `bash bsh/tst.sh file_whole` |
+| `save_unnamed` | a bare tree with a member of a prefab with no name, then one linked to something with no ID | it is not written and says which member and why, put right it is | `bash bsh/tst.sh save_unnamed` |
+| `block_models_first` | eight bare models queued, a realm block's asked for last | none of the others is made before the block's | `bash bsh/tst.sh block_models_first` |
+| `gpu_meshes_near_first` | ten bare chunks far and four near, all meshed again at once | no far mesh goes to the gpu while a near one waits | `bash bsh/tst.sh gpu_meshes_near_first` |
 | `neural_frames` | small, mixed and large brains, up to 10,000, some slow or of one kind, thinking and learning on the program's workers | nothing but that they think, logs time a brain and a link, average and slowest frame, memory, allocations ([stats](../stats/neurals.md)) | `bash bsh/tst.sh neural_frames --release` |
 | `neural_edit_costs` | links and neurons put in and taken out of a running brain and its rate changed, one at a time | that as many are left as before, logs what each costs | `bash bsh/tst.sh neural_edit_costs --release` |
 | `neural_learns_xor` | brains of small neurons and with a cluster, 10 seeds, two senses that only count together | that they learn it, which they don't yet ([todo](../todo/refactors.md#neurals)) | `bash bsh/tst.sh neural_learns_xor` |

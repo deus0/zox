@@ -292,12 +292,14 @@ void (*test_chunk_draw)(entity, entity, entity, byte, float);   // set by tests 
 
 // NOTE: Meshes a gpu chunk mesh from its grids (MeshDirty: filled), uploads and dispatches them, then frees them;
 //  main thread, with the other gpu uploads, within a budget a frame
-void chunk_gpu_mesh_system(iter* it) {
+//  - near: the chunks a load screen waits on (terrain_lod_near), a system of their own before the rest's, on the same
+//    budget: flecs keeps meshes in tables by what they have, each sorted alone, and a far table came first with 200
+//    waiting (a continued character's land; tst gpu_meshes_near_first)
+static void chunk_gpu_mesh_send(iter* it, byte near) {
     // the gpu let go of (android's background): nothing's made till it's restored (fun/gpu_restore.c)
     if (did_dispose_resources) {
         return;
     }
-    zox_sys_on_begin();
     zox_sys_budget(chunk_gpu_mesh, zox_chunk_gpu_mesh_budget_ms);
     zox_sys_world();
     zox_sys_begin();
@@ -346,11 +348,15 @@ void chunk_gpu_mesh_system(iter* it) {
         zox_sys_o(MeshFence, fence);
         const entity material = zox_get_parent(world, e);
         const entity chunk = zox_valid(material) ? zox_get_parent(world, material) : 0;
+        const byte distance = zox_valid(chunk) ? zox_getv(chunk, RenderDistance) : 255;
+        if ((distance <= terrain_lod_near) != near) {
+            continue;
+        }
         // past the budget only a placed block's (an edited chunk at the camera's or beside it): a stream step's
         //  thousands queued in other tables held it seconds (tst perf_place's crossing place); nearest first, so the
         //  rest of this table is further
         if (zox_sys_budget_spent(chunk_gpu_mesh)) {
-            if (!zox_valid(chunk) || zox_getv(chunk, RenderDistance) > 1) {
+            if (distance > 1) {
                 break;
             }
             if (!zox_has(chunk, Edited)) {
@@ -435,6 +441,17 @@ void chunk_gpu_mesh_system(iter* it) {
         zox_remove(e, MeshDirty);
         zox_sys_budget_end(chunk_gpu_mesh);
     }
+}
+
+void chunk_gpu_mesh_near_system(iter* it) {
+    zox_sys_on_begin();
+    chunk_gpu_mesh_send(it, 1);
+    zox_sys_on_end();
+} zoxd_system(chunk_gpu_mesh_near_system);
+
+void chunk_gpu_mesh_system(iter* it) {
+    zox_sys_on_begin();
+    chunk_gpu_mesh_send(it, 0);
     zox_sys_on_end();
 } zoxd_system(chunk_gpu_mesh_system);
 

@@ -6,6 +6,7 @@
 #include "journal_compare.c"
 #include "structure.c"
 #include "journal.c"
+#include "why.c"
 #include "terminal.c"
 #include "realm_info.c"
 #include "files.c"

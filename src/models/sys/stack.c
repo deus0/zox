@@ -134,8 +134,9 @@ static byte model_shape_copy(ecs* world, entity model, ModelRun* run) {
 }
 
 // models' runs, till the frame's budget: done, their run and Generating gone
-void model_stack_system(iter* it) {
-    zox_sys_on_begin();
+//  - two systems of it, the models blocks' faces are baked from (BlockFacesModel) first: the tilemap needs them all, and
+//    every chunk's mesh waits on the tilemap (behind a realm's items and bodies, a continued character waited 40 seconds)
+static void model_stack_runs(iter* it) {
     zox_sys_world();
     zox_sys_begin();
     zox_sys_out(ModelRun);
@@ -161,5 +162,16 @@ void model_stack_system(iter* it) {
             zox_remove(e, Generating);
         }
     }
+}
+
+void model_stack_blocks_system(iter* it) {
+    zox_sys_on_begin();
+    model_stack_runs(it);
+    zox_sys_on_end();
+} zoxd_system(model_stack_blocks_system);
+
+void model_stack_system(iter* it) {
+    zox_sys_on_begin();
+    model_stack_runs(it);
     zox_sys_on_end();
 } zoxd_system(model_stack_system);

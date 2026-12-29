@@ -5,6 +5,7 @@
 static void game_saving_update(ecs* world, entity game, entity realm, byte* target, byte* wait, double since) {
     byte done = 1;
     const char* why = NULL;
+    char reason[sizeof(GameSavingError)];
     iter it = zox_each(world, SaveJournal);
     while (zox_each_next(it)) {
         for (int i = 0; i < it.count; i++) {
@@ -19,7 +20,8 @@ static void game_saving_update(ecs* world, entity game, entity realm, byte* targ
             errno = 0;
             if (!save_journal_flush_now(world, root)) {
                 done = 0;
-                why = errno ? strerror(errno) : "its file couldn't be written";
+                why = save_journal_why(world, root, reason, sizeof(reason)) ? reason :
+                    errno ? strerror(errno) : "its file couldn't be written";
             }
         }
     }

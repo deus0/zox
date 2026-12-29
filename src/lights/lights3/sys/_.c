@@ -222,6 +222,24 @@ void zox_systems_lights3(ecs* world) {
         [none] rendering.GpuMesh,
     );
     zox_system_1(
+        chunk_gpu_mesh_near_system,
+        zoxp_gpu_upload,
+        [in] rendering.RenderDepth,
+        [in] rendering.MeshGPULink,
+        [in] rendering.ColorsGPULink,
+        [in] rendering.UvsGPULink,
+        [in] rendering.GridVoxels,
+        [in] rendering.GridLights,
+        [in] rendering.GridPresent,
+        [in] rendering.GridLightsPresent,
+        [in] rendering.GridFaces,
+        [out] rendering.MeshCommandGPULink,
+        [out] rendering.MeshFaceRoom,
+        [out] rendering.MeshFence,
+        [none] rendering.GpuMesh,
+        [none] rendering.MeshDirty,
+    );
+    zox_system_1(
         chunk_gpu_mesh_system,
         zoxp_gpu_upload,
         [in] rendering.RenderDepth,

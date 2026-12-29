@@ -45,6 +45,7 @@
 #include "tst/pipeline.c"
 #include "tst/concurrent.c"
 #include "tst/reopen.c"
+#include "tst/unnamed.c"
 #include "tst/stress.c"
 #include "tst/structure.c"
 #include "tst/multi_journal.c"
@@ -99,6 +100,8 @@ void import_saves(ecs* world) {
     zox_tst_add("save_journal_pipeline", zox_tst_save_journal_pipeline_ready, zox_tst_save_journal_pipeline_check, 30);
     zox_tst_add("save_journal_concurrent", zox_tst_save_journal_concurrent_ready, zox_tst_save_journal_concurrent_check, 30);
     zox_tst_add("save_journal_reopen", zox_tst_save_roundtrip_ready, zox_tst_save_journal_reopen_check, 30);
+    zox_tst_add("save_unnamed", zox_tst_save_roundtrip_ready, zox_tst_save_unnamed_check, 30);
+    zox_tst_set_manual("save_unnamed");
     zox_tst_add("save_journal_structure", zox_tst_save_roundtrip_ready, zox_tst_save_journal_structure_check, 30);
     zox_tst_add("save_journal_transfer", zox_tst_save_roundtrip_ready, zox_tst_save_journal_transfer_check, 30);
     zox_tst_add("save_journal_group", zox_tst_save_roundtrip_ready, zox_tst_save_journal_group_check, 30);

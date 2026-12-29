@@ -25,7 +25,7 @@ entity spawn_prefab_portal_ball(ecs* world, entity prefab) {
 // a caster's portal, gone with its surface
 entity spawn_prefab_portal_cast(ecs* world, entity prefab) {
     zox_prefab_child(prefab);
-    zox_prefab_name("portal_cast");
+    zox_set_persistent_name(world, e, "portal_cast");   // its saved casters name it (saves: a prefab's path)
     zox_setv(e, PortalSlot, 0);
     zox_setv(e, PortalAttached, 0);
     return e;

@@ -8,7 +8,7 @@ entity zox_tst_bb_chunk[zox_tst_bb_chunks];
 byte zox_tst_bb_solid = 1;
 int zox_tst_bb_stage = 0;
 
-static inline entity zox_tst_bb_spawn(ecs* world, int index) {
+static inline entity zox_tst_bb_spawn_solid(ecs* world, int index) {
     const int3 position = { index, 0, 0 };
     const entity chunk = spawn_chunk3_parent_chunk(world, prefab_chunk_lit, zox_tst_bb_parent, position, terrain_depth);
     zox_add(chunk, SunnyChunk);
@@ -20,8 +20,11 @@ static inline entity zox_tst_bb_spawn(ecs* world, int index) {
     voxels->value = zox_tst_bb_solid;
     zox_octree_lock_end(lock);
     zox_tst_chunk_light_stage(world, chunk);
-    zox_tst_bb_chunk[index] = chunk;
     return chunk;
+}
+
+static inline entity zox_tst_bb_spawn(ecs* world, int index) {
+    return zox_tst_bb_chunk[index] = zox_tst_bb_spawn_solid(world, index);
 }
 
 static inline void zox_tst_bb_unload(ecs* world, int index) {
@@ -401,6 +404,8 @@ void zox_tst_block_break_streaming_setup() {
 }
 
 
+#include "near_meshes.c"
+
 void zox_tsts_block_breaks(ecs* world) {
     zox_tst_add("block_break_damage", zox_tst_block_break_damage_ready, zox_tst_block_break_damage_check, 60);
     zox_tst_set_setup("block_break_damage", zox_tst_world_setup, 1);
@@ -409,6 +414,11 @@ void zox_tsts_block_breaks(ecs* world) {
     zox_tst_set_args("block_break_dispatch", "--window 128x128");
     zox_tst_set_setup("block_break_dispatch", zox_tst_block_break_manual_setup, 1);
     zox_tst_set_app("block_break_dispatch");
+    zox_tst_add("gpu_meshes_near_first", zox_tst_gpu_meshes_near_first_ready, zox_tst_gpu_meshes_near_first_check, 60);
+    zox_tst_set_manual("gpu_meshes_near_first");
+    zox_tst_set_args("gpu_meshes_near_first", "--window 128x128");
+    zox_tst_set_setup("gpu_meshes_near_first", zox_tst_gpu_meshes_near_first_setup, 1);
+    zox_tst_set_app("gpu_meshes_near_first");
     zox_tst_add("block_break_streaming", zox_tst_block_break_streaming_ready, zox_tst_block_break_streaming_check, 60);
     zox_tst_set_args("block_break_streaming", "--window 128x128");
     zox_tst_set_setup("block_break_streaming", zox_tst_block_break_streaming_setup, 1);
