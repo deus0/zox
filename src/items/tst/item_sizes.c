@@ -3,6 +3,7 @@
 //      mesh's vertices' extent, logged; they match, or it's scaled by the wrong size (grass was half a mushroom)
 //  - small things (a cookie, a coin, a potion): at most half their grid of voxels a side, each held as wide as the
 //      holder's (they were as big in the hand as a head)
+//  - a clone's glass (a potion's) is where the clone is
 //  - a realm of its own (world_only.c, no game, no player)
 //  - run: bash bsh/tst.sh item_sizes
 
@@ -102,6 +103,25 @@ byte zox_tst_item_sizes_ready(ecs* world) {
     return steady >= 3 || ++frames > 300;
 }
 
+// a cloned mesh's glass, its model's see through mesh, is where the clone is
+static void zox_tst_item_sizes_glass_check(ecs* world) {
+    const entity model = zox_get_link(world, zox_tst_item_sizes_small[2], ModelLink), mesh = get_max_model_mesh(world, model);
+    const entity source = spawn_mesh3_clone(world, mesh), clone = spawn_mesh3_clone(world, mesh);
+    zox_add(source, TransparentMesh);
+    zox_setv(source, RenderDepth, zox_getv(mesh, RenderDepth));
+    zox_set_parent(world, source, model);
+    const float3 at = { 1, 2, 3 };
+    zox_setv(clone, Position3D, at);
+    zox_setv(clone, Rotation3D, quaternion_identity);
+    zox_setv(clone, Scale1, 1);
+    const entity glass = spawn_mesh3_clone_see_through(world, mesh, clone);
+    zox_run(world, zox_id(root_place3_system));
+    zox_tst_check(zox_valid(glass) && zox_has(glass, Position3D) && float3_distance(zox_getv(glass, Position3D), at) < 0.001f,
+        "a clone's glass isn't where it is");
+    zox_delete(clone);
+    zox_delete(source);
+}
+
 void zox_tst_item_sizes_check(ecs* world) {
     const entity realm = zox_tst_world_realm;
     int count = 0;
@@ -142,6 +162,7 @@ void zox_tst_item_sizes_check(ecs* world) {
     }
     zox_tst_check(count >= 2 + zox_tst_small_items, "only [%i] vox items", count);
     zox_tst_item_sizes_small_check(world);
+    zox_tst_item_sizes_glass_check(world);
 }
 
 void zox_tsts_item_sizes(ecs* world) {

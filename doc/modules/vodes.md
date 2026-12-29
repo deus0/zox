@@ -5,7 +5,7 @@ a hit block's health and its cracks.
 
 - Module: [src/vodes](../../src/vodes): [vodes3](../../src/vodes/vodes3) (block voxes, block health, cracks),
   [doors](../../src/vodes/doors), [beds](../../src/vodes/beds), [chests](../../src/vodes/chests),
-  [signs](../../src/vodes/signs) ([signs.md](../features/signs.md)),
+  [signs](../../src/vodes/signs) ([signs.md](../features/signs.md)), [wares](../../src/vodes/wares),
   [activations](../../src/vodes/activations) (using a block), its settings in [set/_.c](../../src/vodes/set/_.c)
 - Where a placed block's data lives (its voxel, `BlockDatas`, its entity): [blocks.md](blocks.md)
 - The cracks' data and textures: [textures/gen/crack.c](../../src/textures/gen/crack.c); a crack vox's frames:
@@ -17,6 +17,7 @@ a hit block's health and its cracks.
 |---|---|---|
 | [vodes3](../../src/vodes/vodes3) | block voxes spawned, lit, shown and let go; one of a kind up close; health, cracks, smashing, fire | 2370 |
 | [chests](../../src/vodes/chests) | the lid, its window, its loot | 610 |
+| [wares](../../src/vodes/wares) | what lies on a display for sale | 110 |
 | [signs](../../src/vodes/signs) | words on a board or a side | 320 |
 | [beds](../../src/vodes/beds) | sleeping, waking, the respawn point | 310 |
 | [doors](../../src/vodes/doors) | opening, the swing about a hinge | 250 |
@@ -132,6 +133,25 @@ terrain collisions skip an open one.
   A player's eyes close and a window with "Wake" shows
 - `Waking` (the button, dying) stands it beside the bed, on ground with room for it if there's any
 - A bed is a player's respawn point (`HomePosition`), and it heals faster asleep
+
+## Wares
+
+A ware (`Ware`) is an item for sale lying on a display block, its vode's child, so it comes and goes with it. It's no pickup: touching it
+takes nothing.
+
+- A `BlockDisplayStand` has one place, a `BlockDisplayShelf` two, a board each (`block_ware_places`). `spawn_ware` lays an item there, as
+  big as fits, a staff on its side. Its `ItemLink` is the realm's item, its `Quantity` how many, its `ChildIndex` its place
+- A place that's sold is a bit of the block's active byte (`ware_sold`), saved with its chunk as a door's is, so it needs no store
+- `ware_light_system` (update) lights its mesh (`WareMesh`) as its display is lit
+
+A shop stocks its displays ([towns/sys/stock.c](../../src/towns/sys/stock.c)): a display's vode spawned gets `StockDisplay`, and
+`shop_stock_system` (spawn, main thread) puts wares on it once their models are meshed, each a `ShopLink` to its shop.
+
+- They come from the realm's loot group with the `ShopLoot` tag ([loot](items.md)), by the shop's seed and the block's place. No such
+  group, empty shelves
+- Shelves take the group's loots in turn, so as many places in a row as it has loots show one of each. A loot that's an item is always
+  that one: what every shop has. A stand has any
+- Each roll is made once more for each step the town is settled (`town_settled`), the dearest kept (`item_worth`)
 
 ## Chests
 

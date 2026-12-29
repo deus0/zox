@@ -7,6 +7,7 @@
 #include "in_town.c"
 #include "map_marker.c"
 #include "start.c"
+#include "stock.c"
 
 void zox_systems_towns(ecs* world) {
     zox_system(
@@ -96,6 +97,14 @@ void zox_systems_towns(ecs* world) {
         [none] players.PlayerCharacter
     );
     zox_system(town_start_system, zoxp_update, [none] player_characters.SpawnPlaceAsked);
+    // main thread: it spawns
+    zox_system_1(
+        shop_stock_system,
+        zoxp_spawn,
+        [in] blocks.VoxelLocalPosition,
+        [none] towns.StockDisplay,
+        [none] (chunks3.ChunkLink, *)
+    );
     zox_on_add(town_left_event, [none] towns.TownLeft);
     zox_filter(towns, [in] blocks.BlockPosition2, [none] towns.Town);
     zox_system_ctx_1(

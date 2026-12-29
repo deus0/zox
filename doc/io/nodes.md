@@ -9,7 +9,7 @@ forms apart by the first word, so whatever opens a graph opens both.
 
 ```
 # a comment, to the end of its line
-block stool fill=wood
+block stool fill=wood decor=1
 tint wood
 tint dark brightness=0.6
 block box voxel=wood position=2,8,2 size=12,2,12

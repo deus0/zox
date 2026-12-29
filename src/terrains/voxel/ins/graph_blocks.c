@@ -50,6 +50,9 @@ entity spawn_realm_graph_block(ecs* world, entity realm, lint realm_seed, entity
     if (kind) {
         zox_add_id(e, kind);
     }
+    if (zox_has(graph, BlockDecor)) {
+        zox_add(e, BlockDecor);
+    }
     if (zox_has(graph, BlockHealth)) {
         zox_setv(e, BlockHealth, zox_getv(graph, BlockHealth));
     }

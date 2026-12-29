@@ -165,6 +165,10 @@ entity spawn_mesh3_clone_see_through(ecs* world, entity mesh, entity clone) {
     zox_add(e, VoxMesh);
     zox_add(e, TransparentMesh);
     zox_link(world, e, MaterialLink, zox_get_link(world, see_through, MaterialLink));
+    zox_setv(e, Position3D, float3_zero);   // placed on its clone (root_place3_system): without it's drawn at 0 0 0
+    zox_setv(e, Scale1, 1);
+    zox_setv(e, Brightness, 1);     // the sky's light and no blocks', as a mesh with neither
+    zox_setv(e, BlockBrightness, 0);
     zox_setv(e, LocalPosition3D, float3_zero);
     zox_setv(e, LocalScale1, 1);
     zox_setv(e, Rotation3D, quaternion_identity);

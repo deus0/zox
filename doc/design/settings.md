@@ -27,3 +27,11 @@
 
 - no height setting: the wearer's height is measured from the floor each session and after a view reset
   (doc/design/vr.md); only VR's input choices (Stick Select) are settings
+
+## Lag
+
+- the main menu turns settings down by itself if it lags (2026-12-29), so a first game on a slow machine plays well without a visit to the settings
+- it waits till loading is done, then a few seconds of slow frames count, not one hitch. Down a step at a time, the dearest first, until it's smooth
+- it says so once, what it turned down, with an Undo. What a player has set by hand is never changed, and nothing goes back up by itself
+- the lowest step is Minimum, one setting that has everything at its least, what is drawn and how closely things far off are simulated. A player can pick it too
+- a menu that's smooth doesn't mean the game is: playing that lags only offers it, as a look that changes in the middle of a fight is worse

@@ -21,6 +21,7 @@ byte zox_disable_vodes = 0;
 #include "beds/_.c"
 #include "chests/_.c"
 #include "signs/_.c"
+#include "wares/_.c"
 #include "activations/_.c"
 #include "dbg/_.c"
 
@@ -39,6 +40,7 @@ void import_vodes(ecs* world) {
     zox_add_module(beds);
     zox_add_module(chests);
     zox_add_module(signs);
+    zox_add_module(wares);
     zox_add_module(activations);
     zox_debug_vodes(world);
 #ifdef zox_tests

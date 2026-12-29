@@ -113,6 +113,7 @@ zox_tag(BlockSoundTrigger);
 zoxc_entity(BlockSound);        // Links Block to a Sound
 zoxc_float2(BlockHealth);
 zoxc_byte(BlockCrumble);      // how much it falls apart as it cracks: of 255, its cracked voxels gone (sand most)
+zox_tag(BlockDecor);          // stands in a home to look nice or be used there (a table, a lamp, a rug): what a shop sells for one
 zox_tag(BlockSmash);          // it smashes: a hit opens gaps in it, at no health it falls apart in pieces (vodes3/fun/smash.c),
                               //  dropping its drop entries (pickups/sys/drops.c), not itself; a block vox 1 x 1 x 1, hollow
 zoxc_float(BlockFriction);    // its grip: a body standing on it gets this much of the ground's drag and push (GroundFriction,
@@ -226,6 +227,7 @@ void zox_components_blocks(ecs *world) {
     zoxd_byte(InsideBlockLast);
     zoxd_float2(BlockHealth);
     zoxd_byte(BlockCrumble);
+    zoxd_tag(BlockDecor);
     zoxd_tag(BlockSmash);
     zoxd_float(BlockFriction);
     zoxd_nf_link(BlockSideLink);

@@ -89,6 +89,14 @@ static byte model_line_tag(ecs* world, const NodeLineAt* at, const char* text, c
     return 1;
 }
 
+// a thing for a home, decor=1
+static byte model_line_decor(ecs* world, const NodeLineAt* at, const char* text, char* expected, int size) {
+    const byte is = !strcmp(text, "1");
+    snprintf(expected, size, "0 or 1");
+    zox_set_tag(at->graph, BlockDecor, is);
+    return is || !strcmp(text, "0");
+}
+
 // the same written back
 static byte model_line_link_name(ecs* world, entity to, char* text, int size) {
     return zox_valid(to) && snprintf(text, size, "%s", zox_get(to, ZoxName)->value) > 0;
@@ -118,6 +126,10 @@ static byte model_line_smash_text(ecs* world, entity graph, char* text, int size
 static byte model_line_tag_text(ecs* world, entity graph, char* text, int size) {
     const entity tag = zox_get_link(world, graph, BlockKindLink);
     return tag && snprintf(text, size, "%s", zox_get_name(tag)) > 0;
+}
+
+static byte model_line_decor_text(ecs* world, entity graph, char* text, int size) {
+    return zox_has(graph, BlockDecor) && snprintf(text, size, "1") > 0;
 }
 
 #define model_line_shade { "voxel", &zox_id(PinA), tool_byte, NULL, node_line_needed | node_line_shade }
@@ -163,7 +175,8 @@ static const NodeLineInput model_line_decay[] = { model_line_byte("decay", "50")
 // what the model is for
 static const NodeLineInput model_line_block[] = { { "fill", NULL, tool_color, NULL, node_line_needed, NULL, model_line_fill, model_line_fill_text },
     { "sound", NULL, tool_byte, "wood", 0, NULL, model_line_hit, model_line_hit_text }, { "smash", NULL, tool_byte, NULL, 0, NULL, model_line_smash, model_line_smash_text },
-    { "health", &zox_id(BlockHealth), tool_float2 }, { "light", &zox_id(BlockLight), tool_byte }, { "tag", NULL, tool_byte, NULL, 0, NULL, model_line_tag, model_line_tag_text } };
+    { "health", &zox_id(BlockHealth), tool_float2 }, { "light", &zox_id(BlockLight), tool_byte }, { "tag", NULL, tool_byte, NULL, 0, NULL, model_line_tag, model_line_tag_text },
+    { "decor", NULL, tool_byte, NULL, 0, NULL, model_line_decor, model_line_decor_text } };
 static const NodeLineInput model_line_item[] = { { "fill", NULL, tool_color, NULL, 0, NULL, model_line_fill, model_line_fill_text } };
 
 static entity model_line_node(ecs* world, entity kind) {

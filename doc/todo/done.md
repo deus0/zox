@@ -11,6 +11,9 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
   a kind share their weights till one learns (tst brain_paces, cluster_kinds, numbers in doc/stats/neurals.md)
 - 2026-12-29 [neurals] a running brain opens in the node graph window: who says what and who hears it, live, edited as it runs, held still and stepped
   (tst brain_window, view_brain)
+- 2026-12-29 [towns] a shop's shelves are full: wares by kind and the town's size, a sold one's place stays empty (tst shop_stock). A block that's
+  decor says so (`decor=1`), shops sell it. A potion's
+  glass was drawn at 0 0 0, not on the potion (tst item_sizes)
 - 2026-12-29 [items] an item is worth what it does and how rare what it's made of is, in the realm's basest coins (`item_worth`, tst item_worth)
 - 2026-12-29 [textures] textures are files of nodes: tiles that look by what is beside them and spill over their neighbours, 2D characters of joints, curves
   and hair, played as a group with a child for each flow (patterns/textures.md, view_texture, tst flow_play, tile_looks, texture_file)

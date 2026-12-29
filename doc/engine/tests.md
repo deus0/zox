@@ -292,6 +292,7 @@ broad for every run: it goes through many cases to find where something breaks. 
 | `feet_planted` | one bare skeleton standing, its spine leant, shifted slowly sideways, the same without `PlantFeet` | planted feet stay, step one at a time and settle under it; not planted they slide | `bash bsh/tst.sh feet_planted` |
 | `loot_roll` | two bare loot groups of three items, 300 seeds, then one item more | nothing at a chance of 0, always at 100, one of many gives one, the same seed the same loot | `bash bsh/tst.sh loot_roll` |
 | `item_worth` | bare items, one a rarity, a skill or a stat each | the rarer or the more it does the more it's worth, a coin its level's | `bash bsh/tst.sh item_worth` |
+| `shop_stock` | a bare shop, shelf and loot group in an air chunk, 100 seeds | the same wares each time, a bigger town's worth no less, a ware at each place, a sold one's stays empty and its neighbour's doesn't, none outside a shop | `bash bsh/tst.sh shop_stock` |
 | `loot_nested` | a bare group in a group, and one in itself | the inner one's loot comes, the other ends | `bash bsh/tst.sh loot_nested` |
 | `chest_fill` | a bare chest and its kind with loot groups, bare slots filled from one | its own group before its kind's, none with neither, its items in the first slots | `bash bsh/tst.sh chest_fill` |
 | `dungeon_chest_loot` | bare chests in a dungeon, beside it and in no tunk, their region generating then done | the dungeon's chest has its group whichever came first, none is left waiting | `bash bsh/tst.sh dungeon_chest_loot` |

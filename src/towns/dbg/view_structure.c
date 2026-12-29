@@ -280,7 +280,7 @@ static void view_structure_open(ecs* world, ViewStructure* view) {
 
 static byte view_structure_streaming(ecs* world, const ViewStructure* view) {
     const int chunks = maps_view_busy(world, view->terrain), models = zox_count_types(ModelRun);
-    byte streams = zox_has(view->terrain, Loading) || chunks || models || maps_view_sky_busy(world, view->terrain) ||
+    byte streams = zox_has(view->terrain, Loading) || zox_count_types(StockDisplay) || chunks || models || maps_view_sky_busy(world, view->terrain) ||
         !zox_get_link(world, view->camera ? view->camera : view->cameras[0], TunkLink);
     for (byte row = 0; row < view->count; row++) {
         const entity e = view->streamers[row];

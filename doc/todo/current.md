@@ -109,7 +109,7 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
         5. tags put on and taken off in one frame, then drawing first
         6. poses in update, once every limb is moved by its muscles
 10. [ ] [towns] shops: dyes, a merchant, the shop's house, then buying (in work, [next.md](next.md)), then smithy, farmhouse and guard tower
-      - done: dyes, merchants, the shop's house with its merchant in it, an item's worth. Next its stock and buying
+      - done: dyes, merchants, the shop's house with its merchant in it, an item's worth, its stock. Next buying
       - its merchant is behind the counter at night too, who should sleep over the shop ([shops.md](../design/shops.md))
       - an npc picks what it wears itself, by what it sees an item is worth ([items.md](../design/items.md#worth)): merchants go for the
         dearest hat they can afford. With the shop's prices, both need an item's worth
@@ -182,6 +182,17 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
         clothes, plants, quests, sounds
       - what a page can't say simply is a step to make simpler in the engine: a file in place of code, a tool in place of a look by eye
       - each is tried by a small task made from the page alone. What went wrong in it is put right in the page before the next
+20. [ ] [pickups] items dropped by hand, so players can trade them (2026-12-29): an input action for it on every device, the item thrown a little ahead
+      - a pickup knows who dropped it (a link), and has a cooldown: longer for the one who dropped it, so it isn't sucked straight back, while
+        another takes it nearly at once
+      - one of a stack, or all of it. What's worn or a shop's ware isn't dropped so
+21. [ ] [networking] playing together on one machine first (2026-12-29)
+      - tests of several programs at once, a host and two or more clients on this machine: finding the room, joining, moving, building, leaving.
+        No graphics in any of them, and the least simulated (tiny flat land, no npcs, `SimulationLod` at its coarsest)
+      - chat: a line typed in the game and a log of what's said, made of the terminal's parts. Reliable messages are there (zox_packet_msg)
+      - then what's dropped goes through the host, so one player gets it ([engine.md](engine.md#networking))
+      - later: between two machines the host's room never showed in the list, not reproduced ([bugs.md](bugs.md))
+
 ## 0.4 Play test 2026-12-29
 0. [ ] [saves] a continued character can wait 40 s or more for its chunks: player_game_saves stalls so in 4 of 8 runs on a busy PC
       (2026-12-29), before the shops too. What the chunks wait on is to find, a real continue would hang as long ([bugs.md](bugs.md))

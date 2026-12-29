@@ -276,6 +276,9 @@ static void model_sheet_describe(ecs* world, const model_sheet* view, entity sou
         zox_add(graph, BlockSmash);
         zox_link(world, graph, BreakSoundLink, smash);
     }
+    if (zox_has(thing, BlockDecor)) {
+        zox_add(graph, BlockDecor);
+    }
     if (zox_has(thing, BlockHealth)) {
         zox_setv(graph, BlockHealth, zox_getv(thing, BlockHealth));
     }

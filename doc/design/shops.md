@@ -12,6 +12,9 @@ merchant's there to talk to.
 
 ## Wares
 - they lie about the shop on stands, tables and shelves, each to be walked up to, not listed in a window
+- of every kind: potions, zoxballs, food, clothes, hats, armour, swords, and decor for a home. Always a potion and a zoxball a new
+  player can afford
+- the bigger the town the dearer the wares, and the more of the stands have gear on them
 - the one you look at is highlighted, and a 3D ui fades in over it with its name and price, gone again as you look away. It hangs in the
   world above the item and faces you, the same on a screen and in VR
 - click it to pick it up: it's in your hands, not yours yet. What you held before is put away

@@ -126,6 +126,8 @@ Previews are visual reports and marketing in one: screenshots and gifs of what t
 - outlines: a cheaper pass as a second option, compared by screenshots after a VR look
 
 ## Settings (doc/design/settings.md)
+- [ ] the main menu turns settings down if it lags, a step at a time and told with an Undo ([settings.md](../design/settings.md#lag), asked 2026-12-29).
+  First Minimum, one setting with everything at its least, and what each setting costs measured, so the dearest goes first
 
 - a Refresh Rate slider, its steps the display's rates (the screen's modes on a desktop, the headset's in VR), the
   highest by default, changed live; disabled with VSync off (the game runs as fast as it can)
@@ -179,3 +181,16 @@ Previews are visual reports and marketing in one: screenshots and gifs of what t
   - Keep the play-stage gate only for the voxel readers (xr_door); drop it for the rest
   - Cut the screenshot settles in xr_ui_over and xr_ui_steady: one middle-pixel measure per state, not per shot (xr_ui_over in, 12 frames a shot; xr_ui_steady left)
   - Run the batch once: list_scroll, door, terminal
+
+## A character's own and a story ([mvp.md](mvp.md) goals 3 to 5, asked 2026-12-29)
+Each its design first, in doc/design/, agreed before it's built.
+- races: catmen, orcs and more ([starting.md](../design/starting.md)), each its proportions, head, skin or fur, voice and land, as data. src/races is there
+  and empty. Before character creation, which picks one
+- more body types and variation in each: height, build, limbs, face and hair by the seed, so a crowd has no twins. With the build sliders
+  (Realm variety, above), after clothes that fit any body
+- classes: what each is good at and how it plays, the skills it starts with and grows into. src/classes is there and empty
+- character creation: race, body, face, name and class, the character seen turning as it's made, before a new game. The seed's pick stays as the
+  random button
+- more skills, each from [its how-to](../howto/skills.md), enough for every class to choose between
+- more quests: other objectives than slaying and fetching, chains, by the town's people and the guild
+- a main story: written first, a page. Its places, people and boss are the game's own data, a realm's seed says where

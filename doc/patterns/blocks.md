@@ -9,7 +9,7 @@ A file in the game's `res/graphs/blocks/`, `<name>.graph`. The game needs no bui
 
 ```
 # a stool: a round seat on four legs, a bar between them on each side
-block stool fill=wood
+block stool fill=wood decor=1
 tint wood
 tint dark brightness=0.6
 block box voxel=wood position=2,9,2 size=12,3,12 bulge=0        # the seat, round
@@ -32,6 +32,8 @@ surface voxel=dark of=wood
    - `smash=clay health=3,5` it breaks apart with that sound. Its health is from the first number to the second, a hit takes 1 to 3
    - `light=240` it gives off light, 255 the most
    - `tag=BlockClayPot` only for code that looks for its kind ([the tags](../../src/blocks/com/_.c))
+   - `decor=1` it's for a home: a table, chair, lamp, pot plant, bookshelf, rug, clock, painting, stool or vase. Shops sell those. Not for what's
+     outside, stores or works: a barrel, a beehive, a lantern post, a counter
 2. **Its colours**, before the boxes, each with a label the boxes call it by:
    - `tint <label>` the fill, `brightness=0.6` a darker one of it
    - `swatch <label> color=<pick>` another colour, `glow=255` it shines
