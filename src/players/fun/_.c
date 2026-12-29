@@ -25,6 +25,13 @@ static inline void setup_player(
     spawn_input_actions(world, e);
 }
 
+// a player into another state, said to all who answer it (Dirty: its uis, its navigators)
+void player_state_to(ecs* world, entity player, byte state) {
+    zox_setv(player, PlayerState, state);
+    zox_setv(player, PlayerStateDirty, zox_dirty_trigger);
+    zox_add(player, Dirty);
+}
+
 // a player's place in zox_players (0 if it isn't one)
 static inline byte get_player_index(entity e) {
     for (byte i = 0; i < players_playing; i++) {

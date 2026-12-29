@@ -90,10 +90,11 @@ void button_event_wake(ecs* world, ClickEventData event) {
     character_wake(world, zox_get_link(world, event.clicker, CharacterLink));
 }
 
+// closed (B, Escape) it wakes too
 static inline entity spawn_sleep_ui(ecs* world, entity player) {
     SpawnListElement elements[1] = { { .text = sleep_ui_wake, .on_click = { &button_event_wake } } };
     const entity e = spawn_window_list(world, prefab_window, player, sleep_ui_header,
-        zox_huds_element_font_size * ui_scale, zox_huds_element_font_size * ui_scale, (ClickEvent) { NULL }, 0, 0, 0,
+        zox_huds_element_font_size * ui_scale, zox_huds_element_font_size * ui_scale, (ClickEvent) { &button_event_wake }, 1, 0, 0,
         zox_huds_window_alignment, zox_huds_window_anchor, byte2_single(zox_huds_list_padding * ui_scale), NULL,
         elements, 1, 1).x;
     zox_set_unique_name(e, "sleep_ui");
@@ -156,7 +157,7 @@ void on_sleeping(iter* it) {
         player_mouse_lock(world, player, 0);
         spawn_sleep_ui(world, player);
         if (zox_getv(player, PlayerState) == zox_player_state_playing) {
-            zox_setv(player, PlayerState, zox_player_state_sleeping);   // its ui navigated, its controls off
+            player_state_to(world, player, zox_player_state_sleeping);   // its ui navigated, its controls off
         }
     }
 }
@@ -199,9 +200,7 @@ void on_waking(iter* it) {
         }
         player_mouse_lock(world, player, 1);
         if (zox_getv(player, PlayerState) == zox_player_state_sleeping) {
-            zox_setv(player, PlayerState, zox_player_state_play_trigger);   // as a dialogue ends
-            zox_setv(player, PlayerStateDirty, zox_dirty_trigger);
-            zox_add(player, Dirty);
+            player_state_to(world, player, zox_player_state_play_trigger);   // as a dialogue ends
         }
         const entity canvas = zox_get_link(world, player, CanvasLink);
         const entity ui = zox_valid(canvas) ? zox_get_child_by_id(world, canvas, zox_id(SleepUI)) : 0;

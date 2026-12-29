@@ -279,6 +279,7 @@ broad for every run: it goes through many cases to find where something breaks. 
 | `vox_size` | a vox model at every depth, 1 to 7 | as big at each, filled to its bounds, no gap under it | `bash bsh/tst.sh vox_size` |
 | `trail_stack` | uis of 4 heights over one head, one gone, one resized, then its owner dead | none overlap, in their order, the rest close up; the dead's stay put | `bash bsh/tst.sh trail_stack` |
 | `dialogue_choices` | a dialogue's line with two choices, a gamepad on Next | the pad's on the first choice, back on Next once they go | `bash bsh/tst.sh dialogue_choices` |
+| `bed_pad` | a player asleep in a bed of a bare terrain, a gamepad | the pad is on Wake, B wakes it | `bash bsh/tst.sh bed_pad` |
 | `chest_taken` | a chest's item taken into a saved slot, then one without an ID | the character saves and comes back with it; one it can't name is left out, the rest saved | `bash bsh/tst.sh chest_taken` |
 | `burn_death` | a character burnt to death, killed by a hit, by its first, and deleted in its fight | its health bar and other uis fade out, none come after | `bash bsh/tst.sh burn_death` |
 | `debuff_stat` | a bare kind with a debuff halving its speed and one on another stat, a character of it, a level, the debuffs off | its speed is the half, the half of the more, then the whole, its stat untouched | `bash bsh/tst.sh debuff_stat` |

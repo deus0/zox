@@ -13,7 +13,7 @@ void block_window_begins(ecs* world, entity player, entity character) {
     player_mouse_lock(world, player, 0);
     movement_lock(world, character, movement_lock_chest);
     if (zox_getv(player, PlayerState) == zox_player_state_playing) {
-        zox_setv(player, PlayerState, zox_player_state_looting);   // its controls off, its windows clicked
+        player_state_to(world, player, zox_player_state_looting);   // its controls off, its windows clicked
     }
 }
 
@@ -24,9 +24,7 @@ void block_window_ends(ecs* world, entity player) {
         movement_unlock(world, character, movement_lock_chest);
     }
     if (zox_getv(player, PlayerState) == zox_player_state_looting) {
-        zox_setv(player, PlayerState, zox_player_state_play_trigger);   // as a dialogue ends
-        zox_setv(player, PlayerStateDirty, zox_dirty_trigger);
-        zox_add(player, Dirty);
+        player_state_to(world, player, zox_player_state_play_trigger);   // as a dialogue ends
     }
 }
 

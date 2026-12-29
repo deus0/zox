@@ -33,6 +33,7 @@
 #include "datagrid_empty.c"
 
 #include "navigator.c"
+#include "window_back.c"
 #include "taskbar.c"
 #include "taskbar_icons.c"
 #include "split_join.c"
@@ -174,4 +175,6 @@ void zox_tsts_huds(ecs* world) {
     zox_tst_add("datagrid_empty", zox_tst_datagrid_empty_ready, zox_tst_datagrid_empty_check, 30);
     zox_tst_huds_set_app("datagrid_empty");
     zox_tsts_navigator(world);
+    zox_tst_add("window_back", zox_tst_window_back_ready, zox_tst_ui_fixture_check, 20);
+    zox_tst_huds_set_app("window_back");
 }

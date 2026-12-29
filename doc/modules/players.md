@@ -23,6 +23,7 @@ the player's input map. What its inputs do is in [controllers](controllers.md).
 |---|---|---|
 | `player_game_state_event` | sys/game.c | on a game's state change, sets each child `Player`'s `PlayerStateTarget`: the end to the_end, a terrain spawn to loading, none to main_menu_begin, paused to pause_begin, resumed to resume_begin |
 | `player_state_system` | sys/state.c | applies `PlayerStateTarget` and removes it; times pause_begin, resume_begin and respawning; steps the simple next states (loading to starting, play_begin to playing, ...) |
+| `player_state_to` | fun/_.c | a player into another state from an observer or a window's function, said to all who answer it (`Dirty`): never set `PlayerState` alone |
 | `player_input_map_event` | eve/_.c | on `PlayerState` added: gameplay's map when playing, the menus' when paused, neither in any other state |
 | `player_input_map_set_event` | eve/_.c | the same on a state set with no Dirty (asleep in a bed, a chest open) |
 
