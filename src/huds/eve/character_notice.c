@@ -1,7 +1,5 @@
 static const char* character_notice_texts[] = {
     [character_notice_not_loaded] = "Your character didn't load, its journal is kept",
-    [character_notice_not_saved] = "Your character didn't save, trying again",
-    [character_notice_saved] = "Your character saved",
     [character_notice_lost] = "Your character couldn't save, its last save is kept",
 };
 

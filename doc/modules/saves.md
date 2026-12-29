@@ -162,15 +162,19 @@ Gameplay modules declare what persists, Saves writes it:
   band: physics jitter writes nothing; characters3/sys/saving.c), a stat on its `DataDirty` (a regenerating
 one when its whole number changes), an item on its `QuantityDirty`, a quest on its `DataDirty` (stats, items,
 quests eve).
-- A failed save keeps the character and retries each save phase; its realm waits (games/sys/state.c) while a
-  journal in it is open. One that still fails after `character_journal_give_up_time` (30 s, a disk gone) is let
-  go: the player's told ("Your character couldn't save, its last save is kept"), its journal on disk as it last
-  saved, its realm goes. tst player_save_lost.
+- Leaving a game saves first: the game's `saving` state (games/sys/state.c) writes the journals of its realm each frame
+  (`save_journal_flush_now`, they append, so what was saved stays good) with the game whole and still, then the end
+  follows. Taking longer than half a second shows its screen (Cancel); past `zox_game_saving_time` (30 s) the game
+  stays in saving with `GameSavingFailed` and the error kept, its screen offers Back or Leave without saving, never
+  leaving by itself. Nothing retries at the menu: a character whose save still fails there (leaving without saving)
+  is let go, the player's told ("Your character couldn't save, its last save is kept"), its journal as it last
+  saved. Quitting the program, a coop player leaving and a network client's leave go to the end without it.
+  tst game_saving, saving_screen, player_save_lost.
 - A key is a contract: an ore's (`ore_<n>`) is its index, the same index its seed comes from (`seed_of`), so a
   key and its look move together. Renaming a key is a migration: a journal naming the old one finds it only by
   its former display name (save_tree_lookup_former).
 - tst: player_game_saves (play, leave to the menu, continue twice: the same ID, place, bed, stats and their maxes,
-  currency, slots, worn gear; its first save fails, the player's told, it recovers; a spare piece of gear without
+  currency, slots, worn gear; its first leave's save fails and the game waits in saving till it can; a spare piece of gear without
   a slot taken off, its bonus with it; idle writes nothing), player_game_saves_npcs (the same with npcs about),
   journal_failed (a corrupt journal: back at the menu, untouched; mended, it continues).
 - Collections: a system that moves the entities it finds (identify, the journal's load, bind and unload, a restored

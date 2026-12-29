@@ -49,8 +49,11 @@ static byte zox_tst_saving_screen_ready(ecs* world) {
             break;
         case 1:
             zox_tst_waiting = "the saving screen, after a moment";
-            if (!menu || !zox_tst_find_click(world, menu, &button_event_saving_cancel) ||
-                zox_tst_saving_screen_frames < 20)
+            int2 at;
+            const entity cancel = menu ? zox_tst_find_click(world, menu, &button_event_saving_cancel) : 0;
+            static zox_tst_ui_settle settle_saving;
+            if (!cancel || !zox_tst_ui_pointer_position(world, shared_canvas, cancel, &at) ||
+                !zox_tst_ui_settled(world, shared_canvas, menu, &settle_saving) || settle_saving.held < 10)
             {
                 return 0;
             }
@@ -64,7 +67,11 @@ static byte zox_tst_saving_screen_ready(ecs* world) {
         case 2: {
             zox_tst_waiting = "the failed screen";
             const entity leave = menu ? zox_tst_find_click(world, menu, &button_event_saving_leave) : 0;
-            if (!leave || zox_tst_saving_screen_frames < 20) {
+            int2 at;
+            static zox_tst_ui_settle settle_failed;
+            if (!leave || !zox_tst_ui_pointer_position(world, shared_canvas, leave, &at) ||
+                !zox_tst_ui_settled(world, shared_canvas, menu, &settle_failed) || settle_failed.held < 10)
+            {
                 return 0;
             }
             if (!zox_tst_saving_screen_picture("saving_failed.png")) {

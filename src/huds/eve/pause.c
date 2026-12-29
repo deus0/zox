@@ -38,8 +38,8 @@ void player_state_pause_ui(ecs* world, entity player, byte state) {
     } else if (state == zox_player_state_paused) {
         // the game paused (Start, Escape): its pause menu; else the player's game menus (Y, R), the game going on
         const entity game = zox_get_link(world, player, GameLink);
-        if (zox_valid(game) && zox_getv(game, GameState) == zox_game_state_paused) {
-            // the pause menu's one for all, on the shared canvas (game_state_pause_menu)
+        if (zox_valid(game) && (zox_getv(game, GameState) == zox_game_state_paused || zox_getv(game, GameState) == zox_game_state_saving)) {
+            // the pause menu's one for all, on the shared canvas (game_state_pause_menu), or the saving screen's
         } else if (game_ui_has_taskbar && !zox_valid(zox_get_child_by_id(world, canvas, zox_id(Taskbar)))) {
             spawn_taskbar(world, canvas);
             // the first game menu open for a gamepad (or a headset's hands) to select in; a mouse or touch clicks

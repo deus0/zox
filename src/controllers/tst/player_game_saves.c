@@ -5,7 +5,7 @@
 //    twice), its inventory's stack and its actionbar's skill (their slots link them)
 //  - the gear it wears (hat, shirt, shorts, shoes) worn again; its second leave adds a spare hat (one with stats) marked
 //    worn, its bonus counted (a bigger body's journal): restored, it's taken off, its stats as without it
-//  - its first save fails: kept, it saves when it can
+//  - its first leave's save fails: the game stays whole in its saving state, the character there, till it can save
 //  - left and continued twice, checked each time: the second catches what piles up on a load (stats, gear twice)
 //  - then, its regenerating stats filled, standing still: its journal writes nothing more (an unchanged state), without
 //    npcs about only
@@ -220,15 +220,14 @@ void zox_tst_player_game_saves_setup() {
     disable_npcs = 1;
 }
 
-// player_save_lost: its first save never recovers (its disk gone): after its give up time the realm goes, the
-//  player's told, its journal as it last saved (its bytes unchanged), the menu reached
+// player_save_lost: its first save never recovers (its disk gone): saving says it failed and stays, leaving without
+//  saving ends the game, the player's told, its journal as it last saved (its bytes unchanged), the menu reached
 byte zox_tst_pgs_lost = 0, zox_tst_pgs_lost_told = 0;
 long zox_tst_pgs_lost_bytes = 0;
 
 void zox_tst_player_save_lost_setup() {
     zox_tst_player_game_saves_setup();
     zox_tst_pgs_lost = 1;
-    character_journal_give_up_time = 3;
 }
 
 // player_game_saves_npcs: the same with the realm's npcs about (they spawn, walk, fight): its continue's the same
@@ -329,29 +328,49 @@ byte zox_tst_player_game_saves_ready(ecs* world) {
                 free(path);
             }
             zox_tst_load_time = zox_getv(local_realm, ClockTime);     // the continue checks the realm's clock again
-            zox_setv(local_game, GameStateTarget, zox_game_state_the_end);
+            zox_setv(local_game, GameStateTarget, zox_game_state_saving);
             zox_tst_pgs_stage = 2;
             return 0;
         }
-        case 2:
+        case 2: {
             zox_tst_waiting = "the main menu, the character saved and gone";
-            if (zox_alive(zox_tst_pgs_character) && zox_has(zox_tst_pgs_character, CharacterJournalFailed) &&
-                !zox_tst_pgs_failed_kept)
-            {
-                // its save failed and it's kept: it can save now, the player's told
+            const byte game_state = zox_getv(local_game, GameState);
+            if (!zox_tst_pgs_cycle && !zox_tst_pgs_failed_kept) {
+                // its save fails: the game stays in saving, whole, a second
+                zox_tst_waiting = "saving, its save failing";
+                if (game_state != zox_game_state_saving || zox_current_time - zox_getv(local_game, GameStateTime) < 1) {
+                    return 0;
+                }
                 zox_tst_pgs_failed_kept = 1;
-                zox_tst_pgs_time = zox_current_time;
-                zox_tst_check(zox_valid(zox_get_child_by_id(world, zox_get_link(world, player, CanvasLink),
-                    zox_id(Toast))), "the player wasn't told its character didn't save (a toast)");
+                zox_tst_check(zox_alive(zox_tst_pgs_character) && zox_valid(zox_get_link(world, local_realm, TerrainLink)),
+                    "saving, the game isn't whole (its character or terrain is gone)");
+                zox_tst_check(!zox_has(local_game, GameSavingFailed), "it said it failed before its time");
+                if (zox_tst_pgs_lost) {
+                    zox_setv(local_game, GameStateTime, zox_current_time - zox_game_saving_time - 1);
+                }
             }
             if (zox_tst_pgs_lost && zox_tst_pgs_failed_kept == 1) {
-                // it never recovers: given up, its realm goes, the player's told (a toast as it's let go)
+                // it never recovers: past its time it says why and stays, leaving without saving lets the character go
+                zox_tst_waiting = "its save failed, saving";
+                if (game_state == zox_game_state_saving) {
+                    if (!zox_has(local_game, GameSavingFailed)) {
+                        return 0;
+                    }
+                    zox_tst_check(zox_get(local_game, GameSavingError)->value[0], "its save failed with no reason");
+                    zox_tst_check(zox_alive(zox_tst_pgs_character), "its save failed, the character was let go");
+                    zox_tst_pgs_failed_kept = 3;
+                    button_event_saving_leave(world, (ClickEventData) { .clicker = player });
+                    return 0;
+                }
+            }
+            if (zox_tst_pgs_lost && zox_tst_pgs_failed_kept == 3) {
+                // let go with a toast as it is (the menu's canvas)
                 if (!zox_alive(zox_tst_pgs_character) && !zox_tst_pgs_lost_told) {
                     zox_tst_pgs_lost_told = 1 + zox_valid(zox_get_child_by_id(world,
                         zox_get_link(world, player, CanvasLink), zox_id(Toast)));
                 }
                 if (zox_alive(zox_tst_pgs_character) || zox_getv(player, PlayerState) != zox_player_state_main_menu) {
-                    zox_tst_waiting = "its save given up, the main menu";
+                    zox_tst_waiting = "leaving without saving, the main menu";
                     return 0;
                 }
                 if (zox_tst_pgs_stream) {
@@ -360,9 +379,8 @@ byte zox_tst_player_game_saves_ready(ecs* world) {
                 }
                 return 1;
             }
-            if (zox_tst_pgs_failed_kept == 1 && zox_current_time - zox_tst_pgs_time >= 1) {
-                // a second of retries, its realm waiting: the fault clears
-                zox_tst_check(zox_alive(zox_tst_pgs_character), "its failed save wasn't kept while retrying");
+            if (zox_tst_pgs_failed_kept == 1) {
+                // the fault clears: it goes on to its end, saved
                 zox_tst_pgs_failed_kept = 2;
                 FileLink* file = zox_getm(zox_tst_pgs_character, FileLink);
                 fclose(file->value);
@@ -372,7 +390,7 @@ byte zox_tst_player_game_saves_ready(ecs* world) {
                 return 0;
             }
             if (!zox_tst_pgs_cycle) {
-                zox_tst_check(zox_tst_pgs_failed_kept, "its failed save wasn't kept to try again");
+                zox_tst_check(zox_tst_pgs_failed_kept, "its failed save wasn't kept in saving");
             }
             // continue again, through the menus
             zox_tst_load_stage = 0;
@@ -380,6 +398,7 @@ byte zox_tst_player_game_saves_ready(ecs* world) {
             zox_tst_continue_confirmed = 0;
             zox_tst_pgs_stage = 3;
             return 0;
+        }
         case 3:
             zox_tst_waiting = "the continued character";
             if (!zox_tst_continue_game_ready(world) || !zox_valid(character) || zox_is_disabled(character)) {

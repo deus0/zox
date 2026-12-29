@@ -124,6 +124,9 @@ From playing the game: confirm, reproduce in a test, then fix. Fixed ones go to 
   the minimap crashed; a crash switching windows (tests coop_map_markers, navigator_inventory pass)
 
 ## Engine bugs
+- [ ] a game that ends without the saving state can lose a character's save (2026-12-29): a coop player leaving, a network client leaving
+  and a game ended by a journal that fails to load go to the end at once, and quitting the program goes as before (save_journal_shutdown). A
+  character whose save fails there is let go with a toast, its journal as it last saved; only a leave from the pause menu waits and asks
 - a dark column one pixel wide at the screen's left edge, from the outline pass (2026-12-28)
 - the first press or tap after changing device (pad, keys, touch) only changes the device, what it was for isn't done (2026-12-28)
 - vulkan's validation reports `mask_texture` bound to a colour texture where a mask of whole numbers goes, as a voxel world starts

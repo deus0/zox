@@ -2,7 +2,7 @@
 //  - on character_saves' bare fixture. Each asked by a worker (zox_tst_ask, saves), checked at that same frame's end: one leaves,
 //    comes back, leaves disabled (quit before its chunk's in), and a respawn's new one takes the file its old one lets go
 //    of in the one frame, its ID given that frame too
-//  - a disk that's full: tried again each frame with nobody asking, till there's room
+//  - a disk that's full: its character goes, its journal as it was (the game saved first, nothing tries again)
 //  - one whose ID is late: its journal waits, and begins the frame its ID is there
 //  - nobody asks: character_journal_system is off, no merge
 //  - run: bash bsh/tst.sh character_journal_frame (zox_cores=<n>: that many workers)
@@ -68,31 +68,21 @@ static byte zox_tst_journal_frame_ready(ecs* world) {
             return 0;
         case 7:
             return 0;
-        case 8: {
-            const byte kept = zox_alive(t->character) && zox_has(t->character, CharacterJournalFailed);
-            zox_tst_check(kept && on, "its save failed, it isn't kept and tried again");
-            if (!kept) {
-                return 1;
-            }
-            FileLink* file = zox_getm(t->character, FileLink);
-            fclose(file->value);
-            file->value = zox_tst_jframe_stream;    // room again
+        case 8:
+            zox_tst_check(!zox_alive(t->character) && !on, "its save failed, it's kept: the game saved first, nothing tries again");
+            fclose(zox_tst_jframe_stream);     // the one it had, its disk
             return 0;
-        }
         case 9:
-            zox_tst_check(!zox_alive(t->character), "there's room again, it isn't saved at the frame's end");
-            return 0;
-        case 10:
             zox_tst_check(!on, "it saved, and its merge is there");
             t->character = zox_tst_jframe_spawn(world, t);
             zox_link(world, t->player, CharacterLink, t->character);
             zox_remove(t->character, SaveIdentify);     // its ID is late
             return 0;
-        case 11:
+        case 10:
             zox_tst_check(!zox_has(t->character, SaveJournal) && on, "it has no ID yet, its journal doesn't wait for it");
             zox_tst_ask(world, t->character, zox_id(SaveIdentify));
             return 0;
-        case 12:
+        case 11:
             zox_tst_check(zox_has(t->character, SaveJournal), "it has its ID, it has no journal at the frame's end");
             return 0;
     }

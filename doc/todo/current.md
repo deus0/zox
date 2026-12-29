@@ -151,14 +151,9 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - [ ] [animations] one system steps a flow, for textures and models alike
 16. [ ] [models] the Outlines setting is a scale (2026-12-29): 0 none, 1 half dark, 2 full, for block models and plain textures alike
 ## 0.4 Play test 2026-12-29
-1. [ ] [saves] leaving a game says "Your character could not be saved", the main menu is up, and the game's terrain loads back in behind it.
-      Reported before and still there. Two parts: why the save fails (its log line first), and a leave that failed has to end in one state,
-      the game with its message or the menu with the world gone, never both
-      - read, not run yet: a character whose save fails is kept and tried again for 30 s (`character_journal_give_up_time`), and its realm
-        with its terrain waits for it (`game_realm_journals_open`, games/sys/state.c), while the player and camera are at the menu
-        already. So the terrain streams in round the menu's camera. Why the save fails is still to find
-      - in work (2026-12-29): a saving screen like the loading one, the game whole behind it until all is saved, and only then left. Cancel
-        goes back to the game, and a save that takes too long says so and why, with a way back or out. Why the save fails after, not urgent
+1. [ ] [saves] leaving a game says "Your character could not be saved": why the save fails (its log line first). A leave now
+      saves first and says so on a saving screen (Cancel, and once it fails why, with Back and Leave without saving), so the error text
+      the screen shows is the one to read
 2. [ ] [stats] a health bar and its text are sometimes placed extremely wide. To look at first: a bar's level is the value over its max
       with nothing to stop it past 1 or a max of 0 (stats/ui/sys/statbar.c), and the front's width and place come from it
       (ui/widgets/sys/bar.c). Asked on a bare bar: a value over its max, a max not set yet, a max of 0

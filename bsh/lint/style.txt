@@ -118,7 +118,6 @@ globals src/characters/characters2/_.c 2
 globals src/characters/characters3/_.c 3
 globals src/characters/characters3/pre/_.c 2
 globals src/characters/jump/sys/force.c 1
-globals src/characters/player_characters/sys/journal.c 1
 globals src/characters/player_characters/sys/spawn.c 3
 globals src/chunks/_.c 1
 globals src/chunks/chunks3/dat/_.c 1

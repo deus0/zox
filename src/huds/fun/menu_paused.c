@@ -6,6 +6,13 @@ void button_event_end_game(ecs *world, ClickEventData event) {
         zox_loge("Game Invalid in end game");
         return;
     }
+    const entity pause_menu = get_pause_menu(world);
+    if (zox_valid(pause_menu)) {
+        zox_delete(pause_menu);
+    }
+    if (zox_valid(shared_canvas)) {
+        despawn_shared_canvas(world);
+    }
     const byte state = zox_getv(game, GameState);
     zox_setv(game, GameStateTarget, state == zox_game_state_playing || state == zox_game_state_paused ?
         zox_game_state_saving : zox_game_state_the_end);

@@ -4,8 +4,8 @@
 //  - character_saves: moved, a stat changed, a stack in its inventory, a hat worn, a skill's slot and a bed: saved and
 //    loaded twice (left the second time while it waits for its chunk, its bed was lost there), each as it left and
 //    nothing twice; nothing changed, its journal doesn't grow
-//  - character_save_fails: a journal that can't be written keeps its character, once it can it saves; given up, the
-//    character goes and its journal stays as it last saved
+//  - character_save_fails: a journal that can't be written (the game left without saving): the character goes and its
+//    journal stays as it last saved
 //  - character_journal_broken: a damaged journal loads no character, ends the game and stays as it was; mended it loads
 typedef struct {
     entity game, realm, player, character;
@@ -193,32 +193,15 @@ static FILE* zox_tst_csave_full_disk(ecs* world, zox_tst_csave* t) {
 static void zox_tst_character_save_fails_check(ecs* world) {
     zox_tst_csave t = zox_tst_csave_begin(world, "character_save_fails");
     FILE* stream = zox_tst_csave_full_disk(world, &t);
+    const long bytes = character_journal_bytes(t.path);
+    const float saved = zox_getv(t.character, Position3D).x;
     zox_setv(t.character, Position3D, ((float3) { 9, 5, 9 }));
     zox_tst_csave_leave(world, &t);
-    zox_tst_csave_step(world);      // tried again
-    zox_tst_check(zox_alive(t.character) && zox_has(t.character, CharacterJournalFailed), "a failed save lost its character");
-    if (zox_alive(t.character)) {
-        FileLink* file = zox_getm(t.character, FileLink);
-        fclose(file->value);
-        file->value = stream;       // room again
-        zox_tst_csave_step(world);
-    }
-    zox_tst_check(!zox_alive(t.character), "its disk has room again, it didn't save");
+    zox_tst_check(!zox_alive(t.character), "a failed save kept its character (nothing tries again)");
+    zox_tst_check(character_journal_bytes(t.path) == bytes, "a failed save changed its journal");
+    fclose(stream);
     zox_tst_csave_continue(world, &t);
-    zox_tst_check(zox_valid(t.character) && zox_getv(t.character, Position3D).x == 9, "the save tried again was lost");
-    if (zox_valid(t.character)) {
-        // never again: given up
-        stream = zox_tst_csave_full_disk(world, &t);
-        const long bytes = character_journal_bytes(t.path);
-        zox_setv(t.character, Position3D, ((float3) { 20, 5, 9 }));
-        zox_tst_csave_leave(world, &t);
-        character_journal_give_up(world, t.character);
-        zox_tst_check(!zox_alive(t.character), "given up, its character stays: its realm can't go");
-        zox_tst_check(character_journal_bytes(t.path) == bytes, "given up, its journal changed");
-        fclose(stream);
-        zox_tst_csave_continue(world, &t);
-        zox_tst_check(zox_valid(t.character) && zox_getv(t.character, Position3D).x == 9, "its last good save is lost");
-    }
+    zox_tst_check(zox_valid(t.character) && zox_getv(t.character, Position3D).x == saved, "its last good save is lost");
     zox_tst_csave_end(world, &t);
 }
 

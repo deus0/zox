@@ -1,18 +1,3 @@
-// a journal still open in a realm (a character whose save failed, retrying): the realm can't go yet
-static inline byte game_realm_journals_open(ecs* world, entity realm) {
-    iter it = zox_each(world, SaveJournal);
-    while (zox_each_next(it)) {
-        for (int i = 0; i < it.count; i++) {
-            const entity e = it.entities[i];
-            if (zox_get_link(world, e, RealmLink) == realm) {
-                zox_children_end(it);
-                return 1;
-            }
-        }
-    }
-    return 0;
-}
-
 // saving, leaving a game: each frame the journals of its realm are written (their files append, so what was saved
 //  before stays good), the game whole and still. All written: the end follows. It never ends by itself past its time,
 //  it says it failed (GameSavingFailed, why in GameSavingError) and stays, back or leaving is asked for
@@ -126,10 +111,8 @@ void game_state_system(iter* it) {
                 }
             }
         } else if (target->value == zox_game_state_the_clean) {
-            // a save that failed is retried: its realm (its prefabs) waits for it
-            // (the screen fades out first: the realm doesn't vanish in front of it)
-            is_update = !game_realm_journals_open(world, realm) &&
-                (!is_end_game_delays || zox_current_time - time->value >= zox_game_fade_time);
+            // the screen fades out first: the realm doesn't vanish in front of it
+            is_update = !is_end_game_delays || zox_current_time - time->value >= zox_game_fade_time;
         } else {
             is_update = 1;
         }

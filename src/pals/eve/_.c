@@ -35,7 +35,7 @@ void pals_player_state_event(iter* it) {
         zox_sys_i(PlayerState, state);
         if (state->value == zox_player_state_the_end) {
             pals_slots_keep(world, e);
-            zox_setv(e, PalsUnload, zox_current_time);
+            zox_add(e, PalsUnload);
         }
     }
 }

@@ -267,6 +267,9 @@ byte zox_tst_end_game_ready(ecs* world) {
             break;
         case 5:
             zox_tst_waiting = "the main menu after ending the game, settled";
+            // what goes and the menu's own land coming in count as progress, as when it loads (a busy pc took 40s, 2026-12-29)
+            zox_tst_progress(zox_tst_end_game_round * 100 + zox_tst_end_game_stage +
+                (zox_gpu_buffers_live + zox_gpu_buffers_freed) * 1000.0);
             if (!main_menu || state != zox_game_none || zox_tst_end_game_frames < zox_tst_end_game_settle_frames) {
                 return 0;
             }

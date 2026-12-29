@@ -58,7 +58,7 @@ zox_tag(PalIconWanted);         // away, its icon to make if it has none (sys/jo
 zox_tag(PalStored);             // just put away: written as it is
 zox_tag(PalCalled);             // loaded, it was out: out again once its owner's standing there
 zox_tag(PalsLoaded);            // a player's are back from their journals, this game
-zoxc_double(PalsUnload);        // a player's game ended then: theirs saved and removed
+zox_tag(PalsUnload);           // a player's game ended then: theirs saved and removed
 zox_tag(SettingPalLimit);
 zox_tag(PalCaptive);            // a character a ball has hold of: no other takes it
 zoxc_float3(PalSpot);           // where a captive stood, and lands again
@@ -121,7 +121,7 @@ void zox_components_pals(ecs* world) {
     zoxd_tag(PalStored);
     zoxd_tag(PalCalled);
     zoxd_tag(PalsLoaded);
-    zoxd_double(PalsUnload);
+    zoxd_tag(PalsUnload);
     zoxd_tag(SettingPalLimit);
     zox_add(zox_id(PalOrder), Saved);
     zox_add(zox_id(PalBall), Saved);

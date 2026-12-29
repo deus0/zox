@@ -8,6 +8,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
   and hair, played as a group with a child for each flow (patterns/textures.md, view_texture, tst flow_play, tile_looks, texture_file)
 - 2026-12-29 [saves] a full disk lost a realm: realm.txt, saved chunks, the block table and the settings were emptied, then written. Written beside and
   swapped in once whole now (`zox_file_begin`, `zox_file_end`), a save that can't be written leaves the last one (tst file_whole)
+- 2026-12-29 [saves] leaving a game saves first in a saving state with its screen (Cancel, and once it failed why with Back and Leave without saving), the retry at the menu and its 30 s gone: the terrain no longer loads back behind the menu
 - 2026-12-29 [neurals] one kind of brain, small neurons an entity each beside clusters: they steer each other, clusters take turns when a brain can't
   run them all, a brain that stops getting better grows. The packed brain is gone (modules/neurals.md), xor isn't learnt yet
 - 2026-12-29 [flecs] ten more systems off the main thread, 22 of 48, the 25 left with their reasons beside them ([refactors.md](refactors.md))

@@ -3,11 +3,10 @@
 //  - a new one's journal begins; one put away is written as it is then (disabled, the journals' own system passes it by)
 //  - which slot of the bar and of the box each is in is kept on it as it changes, and one that's nowhere put in the box
 //  - one dressed for its portrait goes back in (dress.c)
-//  - the game ending (PalsUnload, eve/_.c), each saved and removed; one that fails stays and is tried again, its realm
-//    waits for it, till pal_save_give_up seconds have gone
+//  - the game ending (PalsUnload, eve/_.c), each saved and removed; one that fails is removed too, its journal as it
+//    last saved (the game saved first, games/sys/state.c: a failure there was asked about)
 //  - off, with no merge, till one of these is asked for or what holds a pal changes (pals_journal_asked, pal_held_asked), on while
 //    one waits (tst pals_journal_frame)
-#define pal_save_give_up 30.0
 
 // gives back whether a player's are to be loaded yet, once their character's and its terrain are there
 static byte pals_journal_load(ecs* world) {
@@ -115,8 +114,6 @@ static void pals_journal_unload(ecs* world) {
     for (size_t i = 0; i < players->size; i++) {
         const entity player = players->data[i];
         entity_array_d* pals = zox_linked_collect(world, PalOwner, player);
-        const byte given_up = zox_current_time - zox_getv(player, PalsUnload) > pal_save_give_up;
-        byte left = 0;
         for (size_t j = 0; j < pals->size; j++) {
             const entity pal = pals->data[j];
             // physics moves it without telling
@@ -127,23 +124,17 @@ static void pals_journal_unload(ecs* world) {
             if (!zox_has(pal, SaveJournal)) {
                 zox_delete(pal);
             } else if (!save_journal_unload(world, pal)) {
-                if (given_up) {
-                    zox_loge("the pal [%s] couldn't save, its last save is kept", zox_get_name(pal));
-                    zox_delete(pal);
-                } else {
-                    left = 1;
-                }
+                zox_loge("the pal [%s] couldn't save, its last save is kept", zox_get_name(pal));
+                zox_delete(pal);
             }
         }
         dispose_entity_array_d(pals);
-        if (!left) {
-            const entity box = pal_box(world, player);
-            if (box) {
-                zox_delete(box);
-            }
-            zox_remove(player, PalsUnload);
-            zox_remove(player, PalsLoaded);
+        const entity box = pal_box(world, player);
+        if (box) {
+            zox_delete(box);
         }
+        zox_remove(player, PalsUnload);
+        zox_remove(player, PalsLoaded);
     }
     dispose_entity_array_d(players);
 }

@@ -8,8 +8,6 @@ zox_tag(CharacterJournalUnload);    // on a character: save and remove it (the g
 // on a player, set as its journal has something to tell them (shown by huds)
 enum {
     character_notice_not_loaded,
-    character_notice_not_saved,
-    character_notice_saved,
     character_notice_lost
 };
 zoxc_byte(CharacterNotice);
