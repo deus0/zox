@@ -1,51 +1,98 @@
-# Clothes fitted to their wearer: one garment, its fits cached
+# Clothes that fit the body that wears them
 
-Picked up again 2026-12-29 ([current.md](../todo/current.md), 0.3), parked from 2026-12-21 till then.
+Proposed 2026-12-29, nothing built yet ([current.md](../todo/current.md) 0.3). Decided the same day: the shape is read from the body's own voxels,
+clothes are fitted again when it changes, and it may grow towards a cloth simulation.
 
-Decided 2026-12-29, in place of the two ways below: a garment reads the body's present voxels and is made round them, when it's put on
-and again whenever the body's shape changes. The body's shape as inputs of the garment's node graph was the other way thought of; the
-voxels were chosen, they hold for any body however it was made.
+## Today
+- A shirt is boxes worked out from the chest's numbers, a model for each of the 6 builds. A body between two wears the nearest
+- With the merchants' suits a realm makes 58 clothes models for 22 items (counted in the code), worn or not. A new build adds a model to every shirt,
+  a new dye 5. Suits come in 2 builds, so the belly of a merchant both muscular and fat
+  comes through his waistcoat
+- A body and its clothes are placed in one grid by `combine_vox_system`, on a worker. At that moment every voxel of the bare body and the part it
+  belongs to is there, at full detail (about 31 by 63 by 20), read as an array. Nothing uses it to shape the cloth
+- Cloth with no room (a sleeve by the ribs) is cut out after. Those are the gaps at armpits and elbows
+- Anything put on or off (`BodyDirty`) places the whole body again and makes its bones and meshes again. A changed `BodyBuild` alone does nothing
 
-- to work out first: which voxels a garment asks (the part under its slot, its neighbours' at the seams), how its cut is kept (a neck, a
-  hem, tails, lapels: marks placed by where the body's edges are), what tells it the body changed, and where its fit is kept so two alike
-  bodies share one
-- like a small cloth simulator, run as it's fitted and not each frame: tight parts lie on the body, loose ones (tails, a skirt, a wide
-  sleeve) hang down from where they're held and rest on what's under them. Tight first, hanging after
+## The way
+Cloth is grown out from the body's voxels, as a node in the item's graph. The result, a **fit**, is a model kept with the item and shared by every body
+of that shape.
 
-Decided 2026-12-24, for next week: a shirt fits any chest and adapts to each body. Its fits are cached by the chest item
-they were made for (a shirt and a chest: one model), so everyone with that chest shares it. This replaces the cache by
-rounded build below.
+A trial in the combine (thrown away) did this for five builds of merchant and villager. Skin showing where cloth should be, in voxels:
 
-Parked: five build models (61b63b663) serve for now. Two ways when it's picked up: graph variables (new union and inset
-nodes on run shapes, bevels too: 300-400 lines, editable in the graph editor), or a fit function a garment registers,
-run on first wear and cached under its item (about 100 lines).
+| | lean | muscular | average | fat | both |
+|---|---|---|---|---|---|
+| merchant, now / trial | 76 / 8 | 75 / 0 | 0 / 47 | 10 / 21 | 302 / 13 |
+| villager, now / trial | 137 / 0 | 179 / 0 | 199 / 0 | 249 / 0 | 277 / 0 |
 
-Today (61b63b663) a shirt has a model per game build, five made with the realm. The plan: one garment whose graph
-takes its fit as variables, a model made for a wearer's fit when it's first worn and cached under its item.
+What the trial left: a thin arm lying against a coat, the 47 and 21 of the average and fat merchants (not traced yet, the suits of today are made for
+those two), and legs that go through coat tails in a stride. Step 1 brings the first two to 0, step 4 is for the tails.
 
-## Shape
-- The garment's graph (spawn_blueprint_shirt) takes its fit as graph variables, as a part's lobes do
-  (spawn_blueprint_build_lobes: "at0", "lobe0" set by model_run_set): each box's corner and size ("box0" ... the
-  chest boxes, the caps, the tubes), worked out from a build by the game's fit function (chest_fit_boxes alone).
-  Its union and inset shape nodes read them, so one graph makes any fit.
-- The item's model group holds its fits: each a model linked to the chest item it fits, the first the realm's average
-  (as now). A chest's own build models (part_builds_spawn) each count as a chest.
-- Every fit has the item's seed, so its colours are the item's: gear_builds_spawn gives each build another now.
-- A body wearing it (parts' body combine, where part_build_model picks a part's model): the group's model for its chest,
-  else a new model run from the graph with that chest's variables, Generating until done; the body waits as it waits for
-  a part's builds (part_builds_generating).
-- The fit's variables from a build: a function a garment kind registers (the shirt's from chest_fit_boxes and the
-  shoulders), engine side in parts; the game gives its data (margins, sleeves) as today.
+Not chosen: growing it inside each body's combine, with no model kept. It's less code, but every body pays for its cloth each time it's built, it can't
+be seen or tuned as a graph, and alike bodies share nothing.
 
-## What changes
-- parts: gear fits (find or make a fit model, its variables from the build), replacing gear_builds_spawn
-- the shirt blueprint: shapes from variables (its boxes as create shape nodes fed by variables, unioned)
-- chunks3: combine_fitted stays (fits are placed at their own size)
-- tests: clothes over builds (lean to heavy, each fitted: its torso within a margin of its chest's sides), at every
-  Block Res; `view_character villager --builds` to look at
+## What a cloth is
+Its graph, tuned in the editor as any other. New nodes, beside today's colours, paint, stripes and box:
+- **wear**: the parts it covers and how far down the last one (a short sleeve half the upper arm), how loose it is in voxels, how thick, and how
+  straight it falls: tight follows every curve, loose drops straight from what sticks out, a belly or the shoulders
+- **part**: where a part of this body is, its corner and size, for the nodes after it. A button line, a pocket or a neck is put by the chest, not at a number
+- **edge**: paints or cuts along its ends: hem, cuff, collar
+- **hang**: cloth past where the body holds it: from which edge, how long, behind or all round. A slit is a box cut out
 
-## Open
-- Shorts and other clothes the same way once the shirt's in.
-- Cache size: a fit for each chest item a shirt is worn over, a realm's few in practice. Whether they go when nobody wears
-  them.
-- A chest that isn't made from lobes (an imported vox): its shape read from its voxels, not its build.
+## How a fit is made
+1. `body_combine_system` (a worker) lists the body's parts as now. For a cloth it looks in the item's models for one made round the same parts at the same
+   places. A fit keeps what it was made round in the lists a body has already (`CombineList`, `CombinePositions`, `CombineHeights`), so nothing new is stored
+2. None there: the item is tagged, and a short system on the main thread spawns the model. One is made at a time for an item, so two alike bodies get one
+3. Its graph runs as any model's. The wear and hang steps go to a worker and the run waits for them, as it does for wfc. The rest keeps the
+   4 ms a frame graphs have
+4. The body waits for it, as it waits for models now. One already standing keeps its old look till then
+5. The combine places the fit as it is. Each of its voxels knows its body part already, so the search for that is gone
+
+Another dye takes the voxels of the fit and its own colours, as suits do now. An item on its own (its icon, on the ground) is its fit on the average body.
+
+## Joints and layers
+- The cloth and the body in it are one solid shape, and every face of it that shows is cloth. With no room for cloth, the skin's own voxel takes
+  its colour. So an armpit has no hole, whatever the body (the rule, step 1 holds it to 0)
+- Each voxel moves with the part it was grown from, and parts that are joined blend as skin does. Elbows, knees, waist and neck stretch and stay closed
+- An arm and the ribs, or two legs, keep a voxel between them, so they part cleanly. A skirt is closed there and moves with the hips
+- A shirt overlaps the hips, trousers reach over the waist: no line of skin as the body leans
+- Each slot is a voxel further out: shirt and trousers, then coat, then armour. A coat doesn't need to know which shirt is under it
+- Plate keeps its hard shape, sized by the part node
+
+## Loose cloth
+A coat's tails, a skirt or a cape drop from the outline of what holds them and rest on what's under them. They move with the hips, or the chest for a cape.
+Then each hanging piece gets a bone at its edge, pushed by the legs and lagging behind a turn. Later a row of such bones down it is the start of a cloth
+simulation, with the same fit and the same graph. That isn't built here.
+
+## When the body changes
+A changed build, part or kind marks the body dirty, as gear does. A cloth whose parts are the same finds the fit it had, only the others are made. The body
+itself is still placed as a whole. A fit nobody wears goes after a while.
+
+## Cost
+- Measured (dev build with this file optimised, ten bodies at once, a busy PC): a shirt or waistcoat 1.3 to 3 ms, trousers 1.9 to 3.3, a coat 3.7 to 8.
+  Once for a shape and an item, on a worker
+- Measured there too: the search for each cloth voxel's part, 2.2 to 5.3 ms for every body, goes. Placing a body, 3.5 to 6.4 ms, stays
+- Estimated: 22 clothes models with a realm in place of 58, the rest as they're first worn. A town of alike bodies makes at most 6 fits an item
+- Not measured: the Quest, and memory. Step 1 measures both
+
+## What goes
+The boxes of `spawn_blueprint_shirt` and `spawn_blueprint_shorts`, `gear_builds_spawn`, `chest_fit_boxes`, stretching (`combine_over_size`), the part search
+(`combine_parts_resolve`), and the hollow's `MaskOctree`: about 600 lines. An item is on the old way till its step, and the last step removes it.
+
+## Steps
+Each lands alone, with its picture of the five builds and a bare test in the engine: a body of a few boxes, no realm.
+1. The viewer, the fit, the wear and part nodes. Coats, waistcoats and trousers of merchants. Test: no skin seen on a thin, a wide and a long body, arms down
+   and against the side. Picture: merchants before and after
+2. Shirts, vests and shorts, with the edge node: hems, cuffs, collars, buttons. Test: a hem and a cuff at the end of each body's own part
+3. The body changes. Test: a wider chest makes a new shirt, keeps the trousers' fit, and wears the old till it's ready
+4. The hang node: tails, the robe, skirts, then their bone. Test: it hangs clear of what's under it, and a leg forward pushes it
+5. Shoes, gloves and plate by the part node. Test: a guard's plate over a shirt on each body
+6. The old way removed, fits nobody wears dropped. Test: bodies alike share one, the last gone takes it along
+
+## Seeing it
+`view_character <kind> --builds --bare` (step 1): each body without its clothes beside itself in them, and a line a body in words: "fat merchant: no skin
+seen, 2 gaps at the left elbow", standing and at each moment of a step. In the editor, a cloth's graph previews on a chosen build.
+
+## To decide
+1. Should clothes follow the body, as in the trial's pictures, in place of the boxy cut? Proposed: yes, a boxy coat is then a loose one
+2. Should tails and skirts get their bone in this work (step 4), or wait for a cloth simulation? Proposed: in this work, legs go through them without it
+3. Should plate keep its hard shape, sized to the body, not follow every curve? Proposed: yes

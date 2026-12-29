@@ -21,6 +21,7 @@ One line each, its next step named. One that stops with work left has it handed 
 | a saving screen before a game is left | 0.4 item 1 | why the save fails |
 | arms and legs moved by their muscles | 0.3 item 13 | the pose phase out, then fingers that curl |
 | clothes that fit the body | 0.3 item 0 | its plan first, built once the bellies are in |
+| texture graphs from files, zixel's tiles and its character's sprite | 0.3 item 14 | the idle and walk flows, then zwarm's |
 
 ## Paused
 Begun, nobody on them now.

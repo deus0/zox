@@ -127,6 +127,15 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - a body keeps itself up by its muscles, nothing holds it from outside. Then a brain that learns to (item 1): it feels its tilt, its spin
         and its feet's weight, and asks its ankles, hips, arms and steps for more or less, rewarded for standing. Trained where it can fall
         over and over, beside the balance there is, which stays till the brain is better
+14. [ ] [textures] textures from graph files, for zixel first (2026-12-29): a texture's graph written by hand in a file as a block's is, by the
+    same reader, the graphs in code stay. `view_texture` and `view_texture_graph` beside `view_block` and `view_item` (seeds in a row, tiled
+    where it tiles, enlarged, its faults in words). Then
+      - zixel's tiles from files
+      - its character's sprite made by a graph in place of its own picture (character2.bmp), from parts with their seeds and colours
+      - animated: a graph with an idle and a walk flow, each giving its frames, played by what the character does. zwarm can use the same
+      - place rules for tiles (block2s): what a tile looks like goes by what's beside it, a top of its own, sides, corners outside and inside,
+        a lone one, and a few that differ by place alone. Said in the block's data or file, picked as its chunk is meshed, no block more
+        for each look. Later the same rules for block3s
 ## 0.4 Play test 2026-12-29
 1. [ ] [saves] leaving a game says "Your character could not be saved", the main menu is up, and the game's terrain loads back in behind it.
       Reported before and still there. Two parts: why the save fails (its log line first), and a leave that failed has to end in one state,
