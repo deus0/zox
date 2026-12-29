@@ -75,7 +75,7 @@ static neural_pupil neural_pupil_spawn(ecs* world, uint seed, byte clustered, fl
         settings[i] = (neuron_settings) { .kind = neural_activation_tanh };
         for (int j = 0; j < (i < 8 ? 6 : 8); j++, link++) {
             hears[link] = i < 8 ? middle + j : j;
-            weights[link] = neural_oracle_random(&random, 0.5f);
+            weights[link] = neural_random(&random, 0.5f);
         }
         ends[i] = link;
     }
@@ -98,7 +98,7 @@ static neural_pupil neural_pupil_spawn(ecs* world, uint seed, byte clustered, fl
     for (int i = 0; i < 3; i++) {
         const entity output = neural_pupil_neuron(world, p.brain, neural_activation_linear);
         for (int j = 8; j < middle; j++) {
-            neuron_hear(world, output, clustered ? cluster : small[j], clustered ? j : 0, neural_oracle_random(&random, 0.1f));
+            neuron_hear(world, output, clustered ? cluster : small[j], clustered ? j : 0, neural_random(&random, 0.1f));
         }
         neuron_hear(world, p.brain, output, 0, 1);
     }

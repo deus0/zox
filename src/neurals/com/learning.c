@@ -18,6 +18,7 @@ typedef struct {
 } BrainLuck;
 zoxc_custom(BrainLuck);
 
+// what follows is only on the neurons of a brain that learns (sys/listeners.c gives it them)
 // each link's part in what was lately done, fading
 zoxc_arrayd(NeuronTraces, float)
 // what's passed back to those heard, how much a little more of each would have helped: two sides by the frame
@@ -30,7 +31,7 @@ typedef struct {
     int index;
 } neuron_listener;
 zoxc_arrayd(NeuronListeners, neuron_listener)
-zox_tag(FindListeners);         // someone hears it since, or doesn't
+zox_tag(FindListeners);         // new, or someone hears it since, or doesn't, or its brain has begun to learn
 
 static void zox_components_learning(ecs* world) {
     zoxd_float(NeuronRate);

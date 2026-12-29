@@ -3,6 +3,7 @@
 //  - all: each neuron of a large cluster and every digit of a weight, to read back the same
 //  - its signals are a side's: this frame's once all has run (neural_now), last frame's before that
 static const char* neural_kind_names[] = { "linear", "relu", "tanh" };
+static const char* neuron_steer_names[] = { "sense", "excite", "threshold", "hold", "rate", "activity", "attention" };
 #define brain_write_most 32     // neurons in a cluster written out one by one, unless it's all wanted
 
 static int brain_number_of(const BrainNumbers* numbers, entity e) {
@@ -49,6 +50,12 @@ static void brain_write_heard(ecs* world, const BrainNumbers* numbers, entity so
     }
 }
 
+// as it's written: one faded to nothing has no sign
+static inline float brain_trace(const NeuronTraces* traces, int link) {
+    const float trace = traces && link < traces->length ? traces->value[link] : 0;
+    return fabsf(trace) < 0.0005f ? 0 : trace;
+}
+
 static void brain_write_neuron(ecs* world, entity e, int number, byte side, FILE* stream) {
     fprintf(stream, "neuron %i", number);
     brain_write_settings((neuron_settings) {
@@ -74,7 +81,7 @@ static void brain_write_neuron_links(ecs* world, entity e, int number, const Bra
         if (zox_alive(link.source)) {
             fprintf(stream, "hear %i", number);
             brain_write_heard(world, numbers, link.source, link.index, stream);
-            fprintf(stream, " %.*g  # trace %.3f\n", all ? 9 : 4, link.weight, traces->value[i]);
+            fprintf(stream, " %.*g  # trace %.3f\n", all ? 9 : 4, link.weight, brain_trace(traces, i));
         } else {
             fprintf(stream, "# %i hears one that's gone\n", number);
         }
@@ -94,6 +101,9 @@ static void brain_write_cluster(ecs* world, entity e, int number, byte side, byt
     if (zox_has(e, NeuronRate)) {
         fprintf(stream, " rate %g", zox_getv(e, NeuronRate));
     }
+    if (zox_has(e, ClusterAttention)) {
+        fprintf(stream, " attention %g", zox_getv(e, ClusterAttention));
+    }
     float least = 0, most = 0, heaviest = 0, trace = 0;
     for (int i = 0; i < ends->length; i++) {
         const float said = neuron_signal_on(world, e, i, side);
@@ -102,9 +112,10 @@ static void brain_write_cluster(ecs* world, entity e, int number, byte side, byt
     }
     for (int i = 0; i < weights->length; i++) {
         heaviest = fmaxf(heaviest, fabsf(weights->value[i]));
-        trace = fmaxf(trace, fabsf(traces->value[i]));
+        trace = fmaxf(trace, fabsf(brain_trace(traces, i)));
     }
-    fprintf(stream, "  # %i links, says %.3f to %.3f, heaviest %.3f, largest trace %.3f\n", weights->length, least, most, heaviest, trace);
+    fprintf(stream, "  # %i links, says %.3f to %.3f, heaviest %.3f, largest trace %.3f%s\n", weights->length, least, most, heaviest, trace,
+        zox_has(e, ClusterRests) ? ", rests" : "");
     for (int i = 0; settings && brain_writes_whole(world, e, all) && i < ends->length; i++) {
         fprintf(stream, "neuron %i.%i", number, i);
         brain_write_settings(settings->value[i], stream);
@@ -128,7 +139,19 @@ static void brain_write_cluster_links(ecs* world, entity e, int number, const Br
             }
             fprintf(stream, "hear %i.%i", number, i);
             brain_write_heard(world, numbers, heard.source, heard.index, stream);
-            fprintf(stream, " %.*g  # trace %.3f\n", all ? 9 : 4, weights->value[link], traces->value[link]);
+            fprintf(stream, " %.*g  # trace %.3f\n", all ? 9 : 4, weights->value[link], brain_trace(traces, link));
+        }
+    }
+}
+
+static void brain_write_steers(ecs* world, entity e, int number, const BrainNumbers* numbers, FILE* stream) {
+    const NeuronSteers* steers = zox_get(e, NeuronSteers);
+    for (int i = 0; steers && i < steers->length; i++) {
+        const neuron_steering by = steers->value[i];
+        if (zox_alive(by.source)) {
+            fprintf(stream, "steer %i", number);
+            brain_write_heard(world, numbers, by.source, by.index, stream);
+            fprintf(stream, " %s %.9g  # by %.3f\n", neuron_steer_names[by.what], by.weight, zox_get(e, NeuronSteered)->value[by.what]);
         }
     }
 }
@@ -139,6 +162,12 @@ void write_brain(ecs* world, entity brain, const BrainNumbers* numbers, byte sid
     const NeuronLinks* outputs = zox_get(brain, NeuronLinks);
     fprintf(stream, "brain rate %g fade %g curious %g pace %g", zox_has(brain, NeuronRate) ? zox_getv(brain, NeuronRate) : 0,
         zox_getv(brain, TraceFade), zox_getv(brain, BrainCurious), zox_getv(brain, Rate));
+    if (zox_has(brain, BrainAttention)) {
+        fprintf(stream, " attention %i", zox_getv(brain, BrainAttention));
+    }
+    if (zox_has(brain, BrainRoom)) {
+        fprintf(stream, " room %i wait %g", zox_getv(brain, BrainRoom), zox_getv(brain, GrowthWait));
+    }
     fprintf(stream, "  # action %i of", zox_getv(brain, BrainAction));
     for (int i = 0; i < chances->length; i++) {
         fprintf(stream, " %.3f", chances->value[i]);
@@ -162,6 +191,7 @@ void write_brain(ecs* world, entity brain, const BrainNumbers* numbers, byte sid
         } else if (brain_writes_whole(world, e, all)) {
             brain_write_cluster_links(world, e, i, numbers, all, stream);
         }
+        brain_write_steers(world, e, i, numbers, stream);
     }
     for (int i = 0; i < outputs->length; i++) {
         if (zox_alive(outputs->value[i].source)) {

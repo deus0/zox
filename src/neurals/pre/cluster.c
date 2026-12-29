@@ -9,8 +9,5 @@ entity spawn_prefab_cluster(ecs* world) {
     zox_add(e, ClusterWeights);
     zox_add(e, ClusterSignals);
     zox_add(e, ClusterOutside);
-    zox_add(e, NeuronTraces);
-    zox_add(e, NeuronOwed);
-    zox_add(e, NeuronListeners);
     return e;
 }

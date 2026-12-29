@@ -1,3 +1,17 @@
+#if defined(__GLIBC__) && !defined(__SANITIZE_ADDRESS__)
+#include <malloc.h>
+#define neural_has_heap 1
+static lint neural_heap(void) {
+    const struct mallinfo2 info = mallinfo2();
+    return (lint) info.uordblks + (lint) info.hblkhd;
+}
+#else
+#define neural_has_heap 0
+static lint neural_heap(void) {
+    return 0;
+}
+#endif
+
 // tst: neural_frames, what brains cost a frame of the running program, its workers and their waits in it
 //  - small: 4 senses, 16 neurons, 2 outputs, 54 links, each neuron an entity. mixed: its 16 a cluster
 //  - large: 32 senses, 4 clusters of 512, 16 outputs, 66048 links. loose: the same, each neuron an entity
@@ -6,7 +20,7 @@
 //  - logs the median frame of each in microseconds, and the same a brain and a link; no speed is asserted
 //  - zox_neural_frames=mixed: only those that begin so. Their bytes are right only in a fresh program, tables are reused after
 //  - run: zox_cores=1 bash bsh/tst.sh neural_frames --release, then without zox_cores for every worker
-enum { neural_frames_warm = 20, neural_frames_timed = 101 };
+enum { neural_frames_warm = 40, neural_frames_timed = 101 };
 
 typedef enum { neural_frames_small, neural_frames_mixed, neural_frames_large, neural_frames_loose } neural_frames_kind;
 
@@ -96,7 +110,7 @@ static entity neural_frames_brain(ecs* world, uint seed, int senses, int layers,
     for (int l = 0; l < layers; l++) {
         for (int i = 0; i < width * fan; i++) {
             hears[i] = width + (i % fan * (count / fan) + seed_next_range(&seed, 0, int_max(1, count / fan))) % count;
-            weights[i] = neural_oracle_random(&seed, 0.1f);
+            weights[i] = neural_random(&seed, 0.1f);
         }
         for (int i = 0; i < width; i++) {
             ends[i] = (i + 1) * fan;
@@ -125,7 +139,7 @@ static entity neural_frames_brain(ecs* world, uint seed, int senses, int layers,
         const entity output = spawn_neuron(world, prefab_neuron, brain);
         for (int j = 0; j < output_fan; j++) {
             const int from = (i + j) % width;
-            neuron_hear(world, output, before[from], clustered ? from : 0, neural_oracle_random(&seed, 0.1f));
+            neuron_hear(world, output, before[from], clustered ? from : 0, neural_random(&seed, 0.1f));
         }
         neuron_hear(world, brain, output, 0, 1);
     }
@@ -194,14 +208,17 @@ static byte neural_frames_ready(ecs* world) {
     const int last = neural_frames_warm + neural_frames_timed;
     if (neural_frames.frame == 0) {
         neural_frames.learns = c->learns;
-        const lint before = neural_test_heap();
+        neural_frames.heap = neural_heap();
         for (int i = 0; i < c->count; i++) {
             neural_frames.brains[i] = neural_frames_spawn(world, c->kind, c->learns, i + 1);
             neural_frames.wrong += !neural_frames.brains[i];
         }
-        neural_frames.heap = neural_test_heap() - before;
+    }
+    if (neural_frames.frame == 5) {
+        delete_empty_tables(world);     // as after a load
     }
     if (neural_frames.frame == neural_frames_warm) {
+        neural_frames.heap = neural_heap() - neural_frames.heap;     // with what learning gave them
         neural_frames.allocations = zox_allocation_count();
     }
     if (neural_frames.frame < last) {

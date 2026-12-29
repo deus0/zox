@@ -7,8 +7,8 @@ one expensive operation or many cheap visits. Count both. See [profiling](../how
 
 An isolated function microbenchmark times repeated calls on prepared inputs. Build with optimizations, warm up,
 time a batch with a monotonic clock, and consume or check its results so the compiler preserves the work.
-Report time per call and the input size. The neural benchmark prepares its brains before timing
-`neural_evaluate`. [Function benchmark](../../src/neurals/tst/benchmark.c)
+Report time per call and the input size. The neural one prepares its brains, then times
+whole frames of them. [Frames](../../src/neurals/tst/frames.c)
 
 An application performance test runs the real pipeline. Use it for frame time, load time, worker merges,
 GPU waits or interactions between systems. A cheaper function call may have little effect on the whole frame.

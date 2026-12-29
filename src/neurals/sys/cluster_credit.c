@@ -11,6 +11,7 @@ void cluster_credit_system(iter* it) {
     zox_sys_in(ClusterSignals);
     zox_sys_in(NeuronListeners);
     zox_sys_in(ClusterSettings);
+    zox_sys_in(NeuronSteered);
     zox_sys_out(NeuronTraces);
     zox_sys_out(NeuronOwed);
     neural_teacher teacher = { 0 };
@@ -27,7 +28,11 @@ void cluster_credit_system(iter* it) {
         zox_sys_o(NeuronTraces, traces);
         zox_sys_o(NeuronOwed, owed);
         const neuron_settings* settings = ClusterSettings_ ? ClusterSettings_[i].value : NULL;
+        const NeuronSteered* by = NeuronSteered_ ? &NeuronSteered_[i] : NULL;
         const int side = signals->length / 2;
+        if (traces->length != weights->length || owed->length != signals->length) {
+            continue;
+        }
         const float* said = signals->value + last * side;
         float* credits = owed->value + last * side;
         float* owes = owed->value + now * side;
@@ -37,8 +42,8 @@ void cluster_credit_system(iter* it) {
         memset(owes, 0, side * sizeof(float));
         int link = 0;
         for (int j = 0; j < ends->length; j++) {
-            const float credit = neuron_credit(credits[j], settings ? neuron_slope(said[j], settings[j].threshold, settings[j].kind)
-                : neuron_slope(said[j], 0, neural_activation_linear));
+            const float credit = neuron_credit(credits[j], settings ? neuron_slope_steered(said[j], settings[j].threshold, settings[j].kind, by)
+                : neuron_slope_steered(said[j], 0, neural_activation_linear, by));
             for (; link < ends->value[j]; link++) {
                 traces->value[link] = neuron_trace(traces->value[link], teacher.fade, credit, said[hears->value[link]]);
                 owes[hears->value[link]] += credit * weights->value[link];

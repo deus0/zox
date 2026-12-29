@@ -11,6 +11,7 @@ void neuron_think_system(iter* it) {
     zox_sys_in(NeuronKind);
     zox_sys_in(NeuronHold);
     zox_sys_in(NeuronThreshold);
+    zox_sys_in(NeuronSteered);
     zox_sys_out(NeuronSignal);
     for (int i = 0; i < it->count; i++) {
         zox_sys_i(NeuronLinks, links);
@@ -25,7 +26,7 @@ void neuron_think_system(iter* it) {
         for (int j = 0; j < links->length; j++) {
             sum += neuron_signal(world, links->value[j].source, links->value[j].index) * links->value[j].weight;
         }
-        signal->value[now] = neuron_say(settings, sum, signal->value[last]);
+        signal->value[now] = neuron_say_steered(settings, sum, signal->value[last], NeuronSteered_ ? &NeuronSteered_[i] : NULL);
     }
     zox_sys_on_end();
 } zoxd_system(neuron_think_system);

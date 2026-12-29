@@ -29,8 +29,16 @@ static void neural_nudged_check(ecs* world) {
         zox_setm(p.brain, Rate, 0.0001f);       // one action all along
         zox_setm(p.brain, TraceFade, 0.5f);
         uint seed = i / 2 + 1;
+        const ordered_children steered = zox_get_ordered_children(world, p.brain);
+        for (int j = 0; i > 1 && j < steered.length; j++) {
+            const entity e = steered.value[j];      // the later ones turned up and down too, that's part of what a weight does
+            if (zox_has(e, Cluster) || zox_has(e, NeuronKind)) {
+                neuron_steer_by(world, e, p.senses[0], 0, neuron_steer_sense, 0.5f);
+                neuron_steer_by(world, e, p.senses[1], 0, neuron_steer_activity, zox_getv(p.senses[1], NeuronSense) > 0 ? -0.4f : 0.4f);
+            }
+        }
         for (int j = 0; j < 4; j++) {
-            zox_setm(p.senses[j], NeuronSense, neural_oracle_random(&seed, 1));
+            zox_setm(p.senses[j], NeuronSense, neural_random(&seed, 1));
         }
         for (int j = 0; j < 300; j++) {
             neural_frame(world);
@@ -41,7 +49,7 @@ static void neural_nudged_check(ecs* world) {
         const ordered_children all = zox_get_ordered_children(world, p.brain);
         for (int j = 0; j < all.length; j++) {
             const entity e = all.value[j];
-            const int count = zox_get(e, NeuronTraces)->length;
+            const int count = zox_has(e, NeuronTraces) ? zox_get(e, NeuronTraces)->length : 0;
             float* traces = zox_malloc((count + 1) * sizeof(float));
             memcpy(traces, zox_get(e, NeuronTraces)->value, count * sizeof(float));
             for (int k = 0; k < count && !zox_has(e, NeuronHold); k++, links++) {

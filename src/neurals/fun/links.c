@@ -1,5 +1,5 @@
 static inline byte neuron_in_brain(ecs* world, entity e) {
-    return zox_alive(e) && zox_has(e, NeuronListeners);
+    return zox_alive(e) && (zox_has(e, Neuron) || zox_has(e, Cluster));
 }
 
 static inline void neuron_find_listeners(ecs* world, entity source) {
@@ -8,7 +8,8 @@ static inline void neuron_find_listeners(ecs* world, entity source) {
     }
 }
 
-// its traces and what it owes, for [links] and [heard] as they are now: each was at [from], -1 a new one
+// its traces and what it owes, if its brain learns, for [links] and [heard] as they are now: each was at [from], -1 a new one
+//  - [had] NULL: none yet of it
 static void neuron_keep_credit(ecs* world, entity e, const NeuronTraces* had_traces, int links, const int* links_from,
     const NeuronOwed* had_owed, int heard, const int* heard_from)
 {
@@ -22,12 +23,10 @@ static void neuron_keep_credit(ecs* world, entity e, const NeuronTraces* had_tra
     }
     for (int i = 0; i < heard; i++) {
         for (int side = 0; side < 2; side++) {
-            owed.value[side * heard + i] = heard_from[i] >= 0 && heard_from[i] < had ? had_owed->value[side * had + heard_from[i]] : 0;
+            owed.value[side * heard + i] = had && heard_from[i] >= 0 && heard_from[i] < had ? had_owed->value[side * had + heard_from[i]] : 0;
         }
     }
-    if (had_traces) {       // a brain has none, its outputs aren't learnt
-        zox_set_ptr(e, NeuronTraces, traces);
-    }
+    zox_set_ptr(e, NeuronTraces, traces);
     zox_set_ptr(e, NeuronOwed, owed);
     dispose_NeuronTraces(&traces);
     dispose_NeuronOwed(&owed);
@@ -42,7 +41,10 @@ static void neuron_set_links(ecs* world, entity e, NeuronLinks* links, int* from
     for (int i = 0; i < links->length; i++) {
         neuron_find_listeners(world, links->value[i].source);
     }
-    neuron_keep_credit(world, e, zox_get(e, NeuronTraces), links->length, from, zox_get(e, NeuronOwed), links->length, from);
+    if (zox_has(e, NeuronOwed)) {
+        neuron_keep_credit(world, e, zox_get(e, NeuronTraces), links->length, from, zox_get(e, NeuronOwed), links->length, from);
+    }
+    zox_add(e, FindListeners);
     zox_set_ptr(e, NeuronLinks, *links);
     dispose_NeuronLinks(links);
     zox_free(from);

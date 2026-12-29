@@ -1225,11 +1225,6 @@ folders src/musics/cnv/midi_note.c 1
 folders src/musics/cnv/midi_save.c 1
 folders src/musics/notes/_.c 1
 folders src/musics/songs/_.c 1
-folders src/neurals/fun/edit/_.c 1
-folders src/neurals/fun/edit/connection.c 1
-folders src/neurals/fun/edit/plan.c 1
-folders src/neurals/fun/edit/publish.c 1
-folders src/neurals/fun/edit/stage.c 1
 folders src/nodes/tool/_.c 1
 folders src/nodes/tool/edit.c 1
 folders src/particles/sha/_.c 1

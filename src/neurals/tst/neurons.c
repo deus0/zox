@@ -1,5 +1,9 @@
 // small neurons, each an entity: a signal goes one of them a frame, all of them think every frame
 
+static float neural_random(uint* seed, float limit) {
+    return limit * (seed_next_range(seed, 0, 2001) - 1000) / 1000.0f;
+}
+
 static entity neural_sensor(ecs* world, entity brain) {
     const entity e = spawn_neuron(world, prefab_neuron, brain);
     zox_setv(e, NeuronSense, 0);

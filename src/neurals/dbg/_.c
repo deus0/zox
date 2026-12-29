@@ -1,5 +1,5 @@
-#include "graph.c"
 #include "write.c"
+#include "graph.c"
 #include "lines.c"
 #include "script.c"
 

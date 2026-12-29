@@ -15,8 +15,8 @@ static entity neural_random_cluster(ecs* world, entity brain, uint* seed, const 
         outside[i] = (cluster_source) { sources[i], 0 };
     }
     for (int i = 0; i < neurons; i++) {
-        settings[i] = (neuron_settings) { neural_oracle_random(seed, 0.5f), fabsf(neural_oracle_random(seed, 0.9f)),
-            fabsf(neural_oracle_random(seed, 0.1f)), seed_next_range(seed, 0, 3) };
+        settings[i] = (neuron_settings) { neural_random(seed, 0.5f), fabsf(neural_random(seed, 0.9f)),
+            fabsf(neural_random(seed, 0.1f)), seed_next_range(seed, 0, 3) };
         if (small) {
             small[i] = spawn_neuron(world, prefab_neuron, brain);
             zox_setv(small[i], NeuronBias, settings[i].bias);
@@ -30,7 +30,7 @@ static entity neural_random_cluster(ecs* world, entity brain, uint* seed, const 
             for (int k = i ? ends[i - 1] : 0; k < links; k++) {
                 again |= hears[k] == hears[links];
             }
-            weights[links] = neural_oracle_random(seed, 0.5f);
+            weights[links] = neural_random(seed, 0.5f);
             links += !again;
         }
         ends[i] = links;
@@ -52,7 +52,7 @@ static entity neural_random_cluster(ecs* world, entity brain, uint* seed, const 
 }
 
 // tst: cluster_batch, a cluster says exactly what as many small neurons do
-//  - 40 random ones of 1 to 32 neurons of every kind, 30 frames each, and a small neuron that hears one in each
+//  - 40 random ones of 1 to 32 neurons of every kind, every other one steered every way, 30 frames each, and a small neuron that hears one in each
 static void cluster_batch_check(ecs* world) {
     int wrong = 0;
     int silent = 0;
@@ -66,13 +66,20 @@ static void cluster_batch_check(ecs* world) {
         }
         const int neurons = seed_next_range(&seed, 1, 33);
         const entity e = neural_random_cluster(world, brain, &seed, senses, 3, neurons, small);
+        for (int i = 0; i < neuron_steer_attention && round % 2; i++) {
+            const float weight = neural_random(&seed, 0.5f);
+            neuron_steer_by(world, e, senses[i % 3], 0, i, weight);
+            for (int j = 0; j < neurons; j++) {
+                neuron_steer_by(world, small[j], senses[i % 3], 0, i, weight);
+            }
+        }
         const int one = seed_next_range(&seed, 0, neurons);
         const entity hears_small = neural_hearer(world, brain, small[one], 2);
         const entity hears_cluster = spawn_neuron(world, prefab_neuron, brain);
         neuron_hear(world, hears_cluster, e, one, 2);
         for (int frame = 0; frame < 30; frame++) {
             for (int i = 0; i < 3; i++) {
-                zox_setm(senses[i], NeuronSense, neural_oracle_random(&seed, 1));
+                zox_setm(senses[i], NeuronSense, neural_random(&seed, 1));
             }
             neural_frame(world);
             for (int i = 0; i < neurons; i++) {
@@ -162,10 +169,11 @@ static void cluster_edits_check(ecs* world) {
         zox_set_parent_non_fragment(world, e, other);
         zox_setv(brain, NeuronRate, 0);
         zox_setv(other, NeuronRate, 0);
+        zox_run(world, zox_id(neuron_listeners_system));
         for (int frame = 0; frame < 80; frame++) {
             const int to = seed_next_range(&seed, 0, 8);
             const int from = seed_next_range(&seed, 5, 12);        // mostly senses, so some are heard by none
-            const float weight = neural_oracle_random(&seed, 0.5f);
+            const float weight = neural_random(&seed, 0.5f);
             float owed[2][2][4];
             cluster_owed_senses(world, e, senses, owed[0]);
             if (frame >= 40) {
@@ -184,7 +192,7 @@ static void cluster_edits_check(ecs* world) {
                 owed_lost += after == 0 && before != 0;
             }
             for (int i = 0; i < 4; i++) {
-                zox_setm(senses[i], NeuronSense, neural_oracle_random(&seed, 1));
+                zox_setm(senses[i], NeuronSense, neural_random(&seed, 1));
             }
             neural_frame(world);
             for (int i = 0; i < 8; i++) {

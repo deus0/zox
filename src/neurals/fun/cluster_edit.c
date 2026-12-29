@@ -39,11 +39,14 @@ static void cluster_edit_link(cluster_edit* edit, uint heard, float weight, int 
 static void cluster_edit_end(ecs* world, entity e, cluster_edit* edit) {
     ClusterSignals had = { 0 };
     ClusterSignals signals = { 0 };
+    const byte learns = zox_has(e, NeuronOwed);
     NeuronTraces traces = { 0 };
     NeuronOwed owed = { 0 };
     clone_ClusterSignals(&had, zox_get(e, ClusterSignals));
-    clone_NeuronTraces(&traces, zox_get(e, NeuronTraces));
-    clone_NeuronOwed(&owed, zox_get(e, NeuronOwed));
+    if (learns) {
+        clone_NeuronTraces(&traces, zox_get(e, NeuronTraces));
+        clone_NeuronOwed(&owed, zox_get(e, NeuronOwed));
+    }
     const int heard = edit->neurons + edit->outside_count;
     initialize_ClusterSignals(&signals, 2 * heard);
     for (int side = 0; side < 2; side++) {
@@ -53,7 +56,9 @@ static void cluster_edit_end(ecs* world, entity e, cluster_edit* edit) {
     }
     cluster_wire(world, e, edit->ends, edit->neurons, edit->hears, edit->weights, edit->outside, edit->outside_count);
     zox_set_ptr(e, ClusterSignals, signals);
-    neuron_keep_credit(world, e, &traces, edit->links, edit->links_from, &owed, heard, edit->heard_from);
+    if (learns) {
+        neuron_keep_credit(world, e, &traces, edit->links, edit->links_from, &owed, heard, edit->heard_from);
+    }
     dispose_ClusterSignals(&had);
     dispose_ClusterSignals(&signals);
     dispose_NeuronTraces(&traces);
@@ -172,6 +177,7 @@ void neuron_remove(ecs* world, entity e) {
     neuron_cut(world, brain, e, -1);
     for (int i = 0; i < all.length; i++) {
         const entity other = all.value[i];
+        neuron_steer_cut(world, other, e);
         if (other != e && zox_has(other, Cluster)) {
             cluster_cut(world, other, -1, e, -1);
         } else if (other != e) {

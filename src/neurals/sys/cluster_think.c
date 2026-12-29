@@ -10,6 +10,7 @@ void cluster_think_system(iter* it) {
     zox_sys_in(ClusterWeights);
     zox_sys_in(ClusterOutside);
     zox_sys_in(ClusterSettings);
+    zox_sys_in(NeuronSteered);
     zox_sys_out(ClusterSignals);
     for (int i = 0; i < it->count; i++) {
         zox_sys_i(ClusterEnds, ends);
@@ -18,6 +19,7 @@ void cluster_think_system(iter* it) {
         zox_sys_i(ClusterOutside, outside);
         zox_sys_o(ClusterSignals, signals);
         const neuron_settings* settings = ClusterSettings_ ? ClusterSettings_[i].value : NULL;
+        const NeuronSteered* by = NeuronSteered_ ? &NeuronSteered_[i] : NULL;
         float* heard = signals->value + last * (signals->length / 2);
         float* said = signals->value + now * (signals->length / 2);
         for (int j = 0; j < outside->length; j++) {
@@ -29,7 +31,8 @@ void cluster_think_system(iter* it) {
             for (; link < ends->value[j]; link++) {
                 sum += heard[hears->value[link]] * weights->value[link];
             }
-            said[j] = settings ? neuron_say(settings[j], sum, heard[j]) : neural_bounded_activation(sum);
+            said[j] = settings || by ? neuron_say_steered(settings ? settings[j] : (neuron_settings) { 0 }, sum, heard[j], by)
+                : neural_bounded_activation(sum);
         }
     }
     zox_sys_on_end();

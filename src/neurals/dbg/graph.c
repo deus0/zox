@@ -1,62 +1,51 @@
-// Export the current graph for Graphviz. The caller supplies and owns the stream.
-void write_neural_graph(ecs* world, entity brain, FILE* stream) {
-    const NeuralSignals* signals = zox_get(brain, NeuralSignals);
-    if (!signals) {
-        return;
-    }
-    const NeuralConnections* edges = zox_get(brain, NeuralConnections);
-    const NeuralIdentities* identities = zox_get(brain, NeuralIdentities);
-    const NeuralPrevious* previous = zox_get(brain, NeuralPrevious);
-    const ordered_children children = zox_get_ordered_children(world, brain);
-    fprintf(stream, "digraph brain {\n");
-    for (int i = 0; i < children.length; i++) {
-        const entity e = children.value[i];
-        const uint first_slot = neural_child_slot(world, e, identities != NULL);
-        if (first_slot == UINT_MAX) {
-            continue;
-        }
-        const NeuralNeurons* neurons = zox_get(e, NeuralNeurons);
-        const NeuralConnections* cluster_edges = zox_get(e, NeuralConnections);
-        const NeuralIncoming* incoming = zox_get(e, NeuralIncoming);
-        const int count = neurons ? neurons->length : 1;
-        const int2 range = incoming ? incoming->value : (int2) { 0, 0 };
-        if (neurons) {
-            fprintf(stream, "  subgraph cluster_%u {\n", zox_getv(e, NeuronId));
-        }
-        for (int j = 0; j < count; j++) {
-            const uint slot = first_slot + j;
-            const uint node = identities ? identities->value[slot].id : slot;
-            fprintf(stream, "  n%u [label=\"%u: %g\"];\n", node, node, signals->value[slot]);
-        }
-        if (neurons) {
-            fprintf(stream, "  }\n");
-        }
-        int first = range.x;
-        for (int j = 0; j < count; j++) {
-            const int end = neurons ? neurons->value[j] : range.y;
-            const NeuralConnections* links = neurons ? cluster_edges : edges;
-            for (; first < end; first++) {
-                const uint source = links->sources[first];
-                const byte delayed = (source & neural_delayed_bit) != 0;
-                const uint slot = neural_source_slot(source, previous) & ~neural_delayed_bit;
-                const uint neuron = identities ? identities->value[slot].id : slot;
-                const uint target = identities ? identities->value[first_slot + j].id : first_slot + j;
-                fprintf(stream, "  n%u -> n%u [label=\"%g\"%s];\n",
-                    neuron, target, links->weights[first], delayed ? ", style=dashed" : "");
-            }
+// a brain as a graph for graphviz (DOT): a neuron a node with what it says, a link an arrow with its weight, steering dotted
+//  - a cluster is one node, its links from the same one outside one arrow with how many they are
+//  - the stream is the caller's
+static void brain_graph_links(ecs* world, entity e, int number, const BrainNumbers* numbers, FILE* stream) {
+    const NeuronLinks* links = zox_get(e, NeuronLinks);
+    for (int i = 0; links && i < links->length; i++) {
+        if (zox_alive(links->value[i].source)) {
+            fprintf(stream, "  n%i -> n%i [label=\"%g\"];\n", brain_number_of(numbers, links->value[i].source), number, links->value[i].weight);
         }
     }
-    const NeuralModulators* mods = zox_get(brain, NeuralModulators);
-    if (mods) {
-        const char* labels[] = { "sensitivity", "threshold", "learning rate", "persistence", "excitation", "activity", "attention" };
-        for (int i = 0; i < mods->length; i++) {
-            const neural_modulator mod = mods->value[i];
-            const uint src = previous->value[mod.source].neuron;
-            const uint dst = mod.target / 2;
-            fprintf(stream, "  n%u -> n%u [label=\"%s%s: %g\", style=dotted];\n",
-                identities ? identities->value[src].id : src, identities ? identities->value[dst].id : dst,
-                mod.target % 2 ? "" : "cluster ",
-                labels[mod.property], mod.weight);
+    const ClusterOutside* outside = zox_get(e, ClusterOutside);
+    const ClusterHears* hears = zox_get(e, ClusterHears);
+    for (int i = 0; outside && i < outside->length; i++) {
+        byte again = !zox_alive(outside->value[i].source);
+        for (int j = 0; j < i; j++) {
+            again |= outside->value[j].source == outside->value[i].source;
+        }
+        int count = 0;
+        for (int j = 0; !again && j < hears->length; j++) {
+            const int from = (int) hears->value[j] - zox_get(e, ClusterEnds)->length;
+            count += from >= 0 && outside->value[from].source == outside->value[i].source;
+        }
+        if (count) {
+            fprintf(stream, "  n%i -> n%i [label=\"%i links\"];\n", brain_number_of(numbers, outside->value[i].source), number, count);
+        }
+    }
+    const NeuronSteers* steers = zox_get(e, NeuronSteers);
+    for (int i = 0; steers && i < steers->length; i++) {
+        if (zox_alive(steers->value[i].source)) {
+            fprintf(stream, "  n%i -> n%i [label=\"%s %g\", style=dotted];\n", brain_number_of(numbers, steers->value[i].source), number,
+                neuron_steer_names[steers->value[i].what], steers->value[i].weight);
+        }
+    }
+}
+
+void write_brain_graph(ecs* world, entity brain, const BrainNumbers* numbers, byte side, FILE* stream) {
+    fprintf(stream, "digraph brain {\n  n0 [label=\"action %i\", shape=box];\n", zox_getv(brain, BrainAction));
+    for (int i = 1; i < numbers->length; i++) {
+        const entity e = numbers->value[i];
+        if (zox_alive(e) && zox_has(e, Cluster)) {
+            fprintf(stream, "  n%i [label=\"%i: %i neurons\", shape=box3d];\n", i, i, zox_get(e, ClusterEnds)->length);
+        } else if (zox_alive(e)) {
+            fprintf(stream, "  n%i [label=\"%i: %g\"];\n", i, i, neuron_signal_on(world, e, 0, side));
+        }
+    }
+    for (int i = 0; i < numbers->length; i++) {
+        if (zox_alive(numbers->value[i])) {
+            brain_graph_links(world, numbers->value[i], i, numbers, stream);
         }
     }
     fprintf(stream, "}\n");

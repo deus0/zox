@@ -66,11 +66,22 @@ Large: 2,096 neurons, 66,048 links, us a brain. Loose: the same with no clusters
 | 16, 16 workers | thinks | 22 | - | 15 |
 | | learns too | 65 | - | 94 |
 
+- These are from before steering, attention and growth. Since then, medians in turns with that build: small brains think in 22 to 57% less time,
+  as those that don't learn carry nothing for it, mixed ones in 11 to 35% less, large ones the same to 7% more. Learning by small ones on one
+  worker takes 7% more at 100 brains, 23% more at 1,000, 13% less at 10,000
 - A link into a small neuron costs 20 to 40 ns, into a cluster about 1. So small neurons up to some dozens, a cluster for more
 - One large brain is spread over the workers by its clusters and neurons. Before it was one worker's
 
 ## Memory a brain
 
-| Small | Mixed | Large in clusters | Large, loose | Before, small | Before, large |
-|---|---|---|---|---|---|
-| 13.6 KB | 6.7 KB | 0.9 MB | 3.0 MB | 2.3 KB | 0.5 MB, 1.1 MB learning |
+10,000 of them, or 16 large, once a load's empty tables are gone ([speed](../flecs/speed.md#empty-tables)):
+
+| | Small | Mixed | Large in clusters |
+|---|---|---|---|
+| thinks | 10.6 KB | 5.8 KB | 0.6 MB |
+| learns too | 21.5 KB | 11.2 KB | 1.0 MB |
+| before | 2.3 KB | - | 0.5 MB, 1.1 MB learning |
+
+- A small neuron takes about 200 bytes before its links, and 16 a link: 90 are the entity with its three components, 70 its place among its
+  brain's children and its part of the brain, the rest its table
+- Traces, what's owed and who listens are only on the neurons of a brain that learns, as much again

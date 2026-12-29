@@ -1,5 +1,4 @@
-// Immutable graph buffers outlive the brain that supplied them. A header is
-// allocated with the payload, and ECS copies retain the same buffer.
+// arrays shared by all copied from one, i.e. a cluster's wiring by its kind: freed with the last that has it, never written once shared
 typedef union {
     unsigned references;
     double alignment;
@@ -59,62 +58,4 @@ zox_copy(T, dst, src, { \
 static void initialize_##T(T* ptr, int length) { \
     ptr->value = neural_buffer_new((size_t) length * sizeof(type)); \
     ptr->length = ptr->value ? length : 0; \
-}
-
-typedef struct {
-    uint* sources;
-    float* weights;
-    int length;
-} NeuralConnections;
-zoxc_custom(NeuralConnections);
-
-zox_ctor(NeuralConnections, ptr, { *ptr = (NeuralConnections) { 0 }; })
-
-static void dispose_NeuralConnections(NeuralConnections* edges) {
-    neural_buffer_release(edges->sources);
-    if (edges->weights) {
-        zox_free(edges->weights);
-    }
-    *edges = (NeuralConnections) { 0 };
-}
-
-zox_dtor(NeuralConnections, ptr, { dispose_NeuralConnections(ptr); })
-zox_move(NeuralConnections, dst, src, {
-    if (dst != src) {
-        dispose_NeuralConnections(dst);
-        *dst = *src;
-        *src = (NeuralConnections) { 0 };
-    }
-})
-zox_copy(NeuralConnections, dst, src, {
-    if (dst != src) {
-        float* weights = src->length ? zox_malloc(src->length * sizeof(float)) : NULL;
-        dispose_NeuralConnections(dst);
-        if (weights) {
-            memcpy(weights, src->weights, src->length * sizeof(float));
-            neural_buffer_retain(src->sources);
-            *dst = (NeuralConnections) { src->sources, weights, src->length };
-        }
-    }
-})
-
-static void initialize_NeuralConnections(NeuralConnections* edges, int length) {
-    if (length > 0) {
-        edges->sources = neural_buffer_new(length * sizeof(uint));
-        edges->weights = zox_malloc(length * sizeof(float));
-        if (!edges->sources || !edges->weights) {
-            dispose_NeuralConnections(edges);
-        } else {
-            edges->length = length;
-        }
-    }
-}
-
-static neural_connection neural_connection_at(const NeuralConnections* edges, int slot) {
-    return (neural_connection) { edges->sources[slot], edges->weights[slot] };
-}
-
-static void neural_initialize_edge(NeuralConnections* edges, int slot, neural_connection edge) {
-    edges->sources[slot] = edge.source;
-    edges->weights[slot] = edge.weight;
 }

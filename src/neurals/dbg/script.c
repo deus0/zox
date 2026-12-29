@@ -141,10 +141,15 @@ static byte brain_script_line(ecs* world, entity e, BrainScript* script, char* l
         brain_script_changes(world, e, script, 1);
         return 1;
     }
-    if (!strcmp(word, "save")) {
+    if (!strcmp(word, "save") || !strcmp(word, "graph")) {
         FILE* file = brain_script_open(script, name, "w");
-        if (file) {
+        if (file && *word == 'g') {
+            brain_number_neurons(world, script->brain, zox_getm(e, BrainNumbers));
+            write_brain_graph(world, script->brain, zox_get(e, BrainNumbers), neural_now(), file);
+        } else if (file) {
             brain_script_print(world, e, script, 1, file);
+        }
+        if (file) {
             fclose(file);
         }
         return file != NULL;

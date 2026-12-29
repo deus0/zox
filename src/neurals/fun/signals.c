@@ -25,3 +25,9 @@ float neuron_signal_on(ecs* world, entity e, int index, byte side) {
 float neuron_signal(ecs* world, entity e, int index) {
     return neuron_signal_on(world, e, index, neural_last());
 }
+
+// how loud a cluster called last frame, 0 it didn't, -1 one that always runs
+static inline float cluster_called(ecs* world, entity e) {
+    const ClusterCall* call = zox_get(e, ClusterCall);
+    return call ? call->value[neural_last()] : -1;
+}

@@ -5,14 +5,16 @@ void neuron_learn_system(iter* it) {
     zox_sys_begin();
     zox_sys_in(NeuronRate);
     zox_sys_in(NeuronTraces);
+    zox_sys_in(NeuronSteered);
     zox_sys_out(NeuronLinks);
     neural_teacher teacher = { 0 };
     for (int i = 0; i < it->count; i++) {
         zox_sys_i(NeuronTraces, traces);
         zox_sys_o(NeuronLinks, links);
         neural_find_teacher(world, it->entities[i], &teacher);
-        const float step = teacher.reward * (NeuronRate_ ? NeuronRate_[i].value : teacher.rate);
-        for (int j = 0; step != 0 && j < links->length; j++) {
+        const float step = teacher.reward * neuron_rate_steered(NeuronRate_ ? NeuronRate_[i].value : teacher.rate,
+            NeuronSteered_ ? &NeuronSteered_[i] : NULL);
+        for (int j = 0; step != 0 && j < int_min(links->length, traces->length); j++) {
             neural_learn(&links->value[j].weight, traces->value[j], step);
         }
     }
@@ -25,14 +27,16 @@ void cluster_learn_system(iter* it) {
     zox_sys_begin();
     zox_sys_in(NeuronRate);
     zox_sys_in(NeuronTraces);
+    zox_sys_in(NeuronSteered);
     zox_sys_out(ClusterWeights);
     neural_teacher teacher = { 0 };
     for (int i = 0; i < it->count; i++) {
         zox_sys_i(NeuronTraces, traces);
         zox_sys_o(ClusterWeights, weights);
         neural_find_teacher(world, it->entities[i], &teacher);
-        const float step = teacher.reward * (NeuronRate_ ? NeuronRate_[i].value : teacher.rate);
-        for (int j = 0; step != 0 && j < weights->length; j++) {
+        const float step = teacher.reward * neuron_rate_steered(NeuronRate_ ? NeuronRate_[i].value : teacher.rate,
+            NeuronSteered_ ? &NeuronSteered_[i] : NULL);
+        for (int j = 0; step != 0 && j < int_min(weights->length, traces->length); j++) {
             neural_learn(&weights->value[j], traces->value[j], step);
         }
     }

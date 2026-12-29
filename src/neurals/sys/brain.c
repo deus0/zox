@@ -40,7 +40,6 @@ void brain_act_system(iter* it) {
         zox_sys_o(BrainLuck, luck);
         zox_sys_o(BrainChances, chances);
         zox_sys_o(BrainAction, action);
-        zox_sys_o(NeuronOwed, owed);
         const int count = links->length;
         if (!count) {
             continue;
@@ -65,7 +64,8 @@ void brain_act_system(iter* it) {
             picked++;
         }
         action->value = picked;
-        for (int j = 0; j < count; j++) {
+        NeuronOwed* owed = NeuronOwed_ ? &NeuronOwed_[i] : NULL;
+        for (int j = 0; owed && owed->length == count * 2 && j < count; j++) {
             const int output = chances->length - count + j;
             owed->value[now * count + j] = (picked == output) - chances->value[output];
         }

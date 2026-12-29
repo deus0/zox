@@ -72,11 +72,11 @@ static byte brain_do_neuron(ecs* world, entity brain, BrainNumbers* numbers, bra
         }
         words[count++] = word;
     }
-    float bias = 0, hold = 0, threshold = 0, rate = 0, sense = 0;
+    float bias = 0, hold = 0, threshold = 0, rate = 0, sense = 0, attention = 0;
     int kind = -1;
-    byte has[5] = { 0 };
-    static const char* names[] = { "bias", "hold", "threshold", "rate", "sense" };
-    float* values[] = { &bias, &hold, &threshold, &rate, &sense };
+    byte has[6] = { 0 };
+    static const char* names[] = { "bias", "hold", "threshold", "rate", "sense", "attention" };
+    float* values[] = { &bias, &hold, &threshold, &rate, &sense, &attention };
     for (int i = 0; i < count; i++) {
         byte known = 0;
         for (int j = 0; j < 3; j++) {
@@ -85,7 +85,7 @@ static byte brain_do_neuron(ecs* world, entity brain, BrainNumbers* numbers, bra
                 known = 1;
             }
         }
-        for (int j = 0; j < 5 && !known; j++) {
+        for (int j = 0; j < 6 && !known; j++) {
             if (!strcmp(words[i], names[j])) {
                 known = has[j] = i + 1 < count && brain_read_number(words[i + 1], values[j]);
                 i++;
@@ -99,6 +99,9 @@ static byte brain_do_neuron(ecs* world, entity brain, BrainNumbers* numbers, bra
     for (int number = range.first; number <= range.last; number++) {
         entity e = brain_numbered(world, numbers, number);
         if (range.from >= 0 && (!e || !zox_has(e, Cluster) || range.to >= zox_get(e, ClusterEnds)->length || has[3] || has[4])) {
+            return 0;
+        }
+        if (has[5] && (range.from >= 0 || !e || !zox_has(e, Cluster))) {
             return 0;
         }
         if (range.from >= 0) {
@@ -135,18 +138,26 @@ static byte brain_do_neuron(ecs* world, entity brain, BrainNumbers* numbers, bra
         if (has[4]) {
             zox_setv(e, NeuronSense, sense);
         }
+        if (has[5]) {
+            zox_setv(e, ClusterAttention, attention);
+        }
     }
     return 1;
 }
 
 static byte brain_do_cluster(ecs* world, entity brain, BrainNumbers* numbers, brain_range range, char** save) {
     float neurons;
-    float rate = 0;
+    float rate = 0, attention = 0;
     const byte sized = brain_read_number(strtok_r(NULL, " ", save), &neurons);
-    const char* word = strtok_r(NULL, " ", save);
-    if (!sized || neurons < 1 || neurons > 65536 || range.from >= 0 || range.first != range.last ||
-        brain_numbered(world, numbers, range.first) ||
-        (word && (strcmp(word, "rate") || !brain_read_number(strtok_r(NULL, " ", save), &rate))))
+    byte known = 1, rated = 0, attended = 0;
+    for (char* word = strtok_r(NULL, " ", save); word && known; word = strtok_r(NULL, " ", save)) {
+        rated |= !strcmp(word, "rate");
+        attended |= !strcmp(word, "attention");
+        known = !strcmp(word, "rate") ? brain_read_number(strtok_r(NULL, " ", save), &rate)
+            : !strcmp(word, "attention") && brain_read_number(strtok_r(NULL, " ", save), &attention);
+    }
+    if (!known || !sized || neurons < 1 || neurons > 65536 || range.from >= 0 || range.first != range.last ||
+        brain_numbered(world, numbers, range.first))
     {
         return 0;
     }
@@ -155,8 +166,11 @@ static byte brain_do_cluster(ecs* world, entity brain, BrainNumbers* numbers, br
     const entity e = spawn_cluster(world, prefab_cluster, brain);
     cluster_wire(world, e, ends, neurons, NULL, NULL, NULL, 0);
     zox_free(ends);
-    if (word) {
+    if (rated) {
         zox_setv(e, NeuronRate, rate);
+    }
+    if (attended) {
+        zox_setv(e, ClusterAttention, attention);
     }
     return brain_number_new(world, numbers, range.first, e);
 }
@@ -202,6 +216,31 @@ static byte brain_do_link(ecs* world, entity brain, const BrainNumbers* numbers,
     return 1;
 }
 
+// 8 4 activity -0.5: what 4 says, by this much, turns 8's activity. A cluster's neurons all together
+static byte brain_do_steer(ecs* world, const BrainNumbers* numbers, brain_range to, char** save) {
+    brain_range from;
+    float weight;
+    int index, what = 0;
+    const byte read = brain_read_range(strtok_r(NULL, " ", save), &from);
+    const char* word = strtok_r(NULL, " ", save);
+    while (word && what < neuron_steer_count && strcmp(word, neuron_steer_names[what])) {
+        what++;
+    }
+    const entity source = read ? brain_range_at(world, numbers, from, 0, &index) : 0;
+    if (!source || !word || what == neuron_steer_count || to.from >= 0 || !brain_read_number(strtok_r(NULL, " ", save), &weight)) {
+        return 0;
+    }
+    byte done = 0;
+    for (int i = to.first; i <= to.last; i++) {
+        const entity e = brain_numbered(world, numbers, i);
+        if (e) {
+            neuron_steer_by(world, e, source, index, what, weight);
+            done = 1;
+        }
+    }
+    return done;
+}
+
 static byte brain_do_settings(ecs* world, entity brain, char** save) {
     for (char* word = strtok_r(NULL, " ", save); word; word = strtok_r(NULL, " ", save)) {
         float value;
@@ -216,6 +255,12 @@ static byte brain_do_settings(ecs* world, entity brain, char** save) {
             zox_setm(brain, BrainCurious, value);
         } else if (!strcmp(word, "pace")) {
             zox_setm(brain, Rate, fmaxf(0.0001f, value));
+        } else if (!strcmp(word, "attention")) {
+            zox_setv(brain, BrainAttention, value);
+        } else if (!strcmp(word, "room")) {
+            zox_setv(brain, BrainRoom, value);
+        } else if (!strcmp(word, "wait")) {
+            zox_setm(brain, GrowthWait, value);
         } else if (!strcmp(word, "seed")) {
             zox_setm(brain, Seed, value);
         } else {
@@ -276,6 +321,9 @@ byte brain_do_line(ecs* world, entity brain, BrainNumbers* numbers, char* line) 
     }
     if (!strcmp(what, "hear") || !strcmp(what, "cut")) {
         return brain_do_link(world, brain, numbers, range, *what == 'c', &save);
+    }
+    if (!strcmp(what, "steer")) {
+        return brain_do_steer(world, numbers, range, &save);
     }
     if (!strcmp(what, "say")) {
         return brain_do_say(world, numbers, range, &save);

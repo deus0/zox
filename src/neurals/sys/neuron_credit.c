@@ -10,6 +10,7 @@ void neuron_credit_system(iter* it) {
     zox_sys_in(NeuronListeners);
     zox_sys_in(NeuronKind);
     zox_sys_in(NeuronThreshold);
+    zox_sys_in(NeuronSteered);
     zox_sys_out(NeuronTraces);
     zox_sys_out(NeuronOwed);
     neural_teacher teacher = { 0 };
@@ -22,12 +23,16 @@ void neuron_credit_system(iter* it) {
         zox_sys_i(NeuronListeners, listeners);
         zox_sys_o(NeuronTraces, traces);
         zox_sys_o(NeuronOwed, owed);
+        if (traces->length != links->length || owed->length != links->length * 2) {
+            continue;       // its links are new, sys/listeners.c gives it as many
+        }
         float sum = 0;
         for (int j = 0; j < listeners->length; j++) {
             sum += neuron_owed(world, &listeners->value[j]);
         }
-        const float credit = neuron_credit(sum, neuron_slope(NeuronSignal_[i].value[last],
-            NeuronThreshold_ ? NeuronThreshold_[i].value : 0, NeuronKind_ ? NeuronKind_[i].value : neural_activation_linear));
+        const float credit = neuron_credit(sum, neuron_slope_steered(NeuronSignal_[i].value[last],
+            NeuronThreshold_ ? NeuronThreshold_[i].value : 0, NeuronKind_ ? NeuronKind_[i].value : neural_activation_linear,
+            NeuronSteered_ ? &NeuronSteered_[i] : NULL));
         for (int j = 0; j < links->length; j++) {
             const neuron_link link = links->value[j];
             const float heard = credit == 0 ? 0 : neuron_signal(world, link.source, link.index);

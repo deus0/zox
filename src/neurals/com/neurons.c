@@ -1,3 +1,10 @@
+typedef enum {
+    neural_activation_linear,
+    neural_activation_relu,
+    neural_activation_tanh,
+} neural_activation_kind;
+#define neural_activation_limit 1024.0f     // the loudest signal
+
 // a small neuron: an entity under its brain, what it hears and how much of it are its own
 //  - its signal has two sides, by the frame: this frame's is written, last frame's read, so all neurons can run at once on any worker
 typedef struct {

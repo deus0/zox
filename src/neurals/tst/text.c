@@ -18,9 +18,10 @@ static entity neural_read_text(ecs* world, FILE* file, BrainNumbers* numbers) {
 
 static void brain_text_check(ecs* world) {
     static const char* made[] = {
-        "brain rate 0.02 fade 0.7 seed 9", "neuron 1-3 sense 0.5", "neuron 4-7 tanh bias 0.1 hold 0.4 threshold 0.05", "cluster 8 6 rate 0.01",
+        "brain rate 0.02 fade 0.7 seed 9", "neuron 1-3 sense 0.5", "neuron 4-7 tanh bias 0.1 hold 0.4 threshold 0.05", "cluster 8 6 rate 0.01 attention 0.5",
         "neuron 8.0-3 relu bias 0.2", "neuron 9 rate 0", "neuron 10-11", "hear 4-7 1-3 ~0.8", "hear 8 4-7 ~0.8", "hear 8.2 8.0-5 ~0.5",
-        "hear 9 8.1-2 0.5", "hear 4 9 -0.3", "hear 10-11 8 ~0.3", "hear 10-11 9 ~0.3", "act 10-11", "cut 8.3 4-5", "cut 10 8.1", "remove 6", "neuron 2 sense 1",
+        "hear 9 8.1-2 0.5", "hear 4 9 -0.3", "hear 10-11 8 ~0.3", "hear 10-11 9 ~0.3", "act 10-11", "cut 8.3 4-5", "cut 10 8.1", "remove 6", "steer 4-5 9 sense 0.5", "steer 8 4 activity -0.25", "steer 8 8.1 hold 0.1", "brain attention 1",
+        "neuron 2 sense 1",
     };
     FILE* files[2] = { tmpfile(), tmpfile() };
     zox_tst_check(files[0] && files[1], "no files to write it in");
@@ -59,9 +60,9 @@ static void brain_text_check(ecs* world) {
         count++;
         zox_tst_check(fgets(lines[1], 256, after[1]) && !strcmp(lines[0], lines[1]), "it was [%s] read back it's [%s]", lines[0], lines[1]);
     }
-    zox_tst_check(count == 1 + 10 + 6 + 47 + 2, "[%i] lines of it", count);
+    zox_tst_check(count == 1 + 10 + 6 + 47 + 4 + 2, "[%i] lines of it", count);
     static const char* wrong[] = { "neuron", "neuron 0", "neuron 4 tanhh", "neuron 4 bias", "hear 4 40 1", "hear 4 1", "hear 8.9 1 1", "cluster 4 6",
-        "cluster 20 0", "say 40 1", "brain rate", "act 6", "think 4" };
+        "cluster 20 0", "say 40 1", "brain rate", "act 6", "steer 4 5", "steer 4 5 sence 1", "steer 8.1 5 sense 1", "steer 40 5 sense 1", "neuron 4 attention 1", "think 4" };
     for (int i = 0; i < (int) (sizeof(wrong) / sizeof(*wrong)); i++) {
         char line[64];
         snprintf(line, sizeof(line), "%s", wrong[i]);

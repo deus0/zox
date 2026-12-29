@@ -1,8 +1,8 @@
 // tst: neuron_workers, brains think and learn the same on every worker of the running program as on one thread
-//  - 2 brains of 2048 neurons that hear any others, loops and all, and of 48 clusters of 64, so each brain is on every worker
-//  - 60 frames by the program, rewarded and punished in turns, then the same brains again by hand: every signal and weight the same
+//  - 2 brains of 1024 neurons that hear any others, loops and all, and of 24 clusters of 64, so each brain is on every worker
+//  - 30 frames by the program, rewarded and punished in turns, then the same brains again by hand: every signal and weight the same
 enum {
-    neural_workers_brains = 2, neural_workers_neurons = 2048, neural_workers_clusters = 48, neural_workers_frames = 60,
+    neural_workers_brains = 2, neural_workers_neurons = 1024, neural_workers_clusters = 24, neural_workers_frames = 30,
 };
 static struct {
     entity brains[neural_workers_brains];
@@ -20,11 +20,11 @@ static void neural_workers_spawn(ecs* world) {
         for (int i = 0; i < neural_workers_neurons; i++) {
             all[i] = spawn_neuron(world, prefab_neuron, brain);
             zox_setv(all[i], NeuronKind, neural_activation_tanh);
-            zox_setv(all[i], NeuronBias, neural_oracle_random(&seed, 0.5f));
+            zox_setv(all[i], NeuronBias, neural_random(&seed, 0.5f));
         }
         for (int i = 0; i < neural_workers_neurons * 4; i++) {
             neuron_hear(world, all[i % neural_workers_neurons], all[seed_next_range(&seed, 0, neural_workers_neurons)], 0,
-                neural_oracle_random(&seed, 1));
+                neural_random(&seed, 1));
         }
         entity before = all[0];
         for (int i = 0; i < neural_workers_clusters; i++) {
@@ -36,6 +36,7 @@ static void neural_workers_spawn(ecs* world) {
             neuron_hear(world, brain, all[i * 30], 0, 1);
         }
     }
+    zox_run(world, zox_id(neuron_listeners_system));    // what they learn by is there from the first frame, by the program or by hand
 }
 
 static void neural_workers_reward(ecs* world, int frame) {

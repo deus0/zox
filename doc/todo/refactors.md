@@ -752,6 +752,10 @@ Performance work: measured first, compared after.
 
 - The xor task from random weights isn't learnt by the flowing brains (tst `neural_learns_xor`, manual, 0 of 10 seeds in 4096 rewards, 2026-12-29).
   Choice and memory are. Two senses that only count together want both layers to find it at once
+  - It learns three of the four situations and is then sure of a wrong answer in the last. The rare curious picks leave traces far
+    larger than its sure ones do, and those that go wrong in what it knows push the same answer up in what looks alike
+  - Tried and no better (2026-12-29): rates from 0.0003 to 0.03, room to grow 33 neurons, those with fixed links, weights that fade with
+    each reward. Owing by the chance it was really picked with: 2 of 6 at one rate
 
 ### Ideas
 

@@ -32,18 +32,10 @@ void cluster_wire(ecs* world, entity e, const int* ends, int neurons, const uint
     dispose_ClusterWeights(&new_weights);
     dispose_ClusterSignals(&signals);
     dispose_ClusterOutside(&new_outside);
-    NeuronTraces traces = { 0 };
-    NeuronOwed owed = { 0 };
-    initialize_NeuronTraces(&traces, links);
-    initialize_NeuronOwed(&owed, 2 * (neurons + outside_count));
-    if (links) {
-        memset(traces.value, 0, links * sizeof(float));
+    if (zox_has(e, NeuronOwed)) {
+        neuron_keep_credit(world, e, NULL, links, NULL, NULL, neurons + outside_count, NULL);
     }
-    memset(owed.value, 0, owed.length * sizeof(float));
-    zox_set_ptr(e, NeuronTraces, traces);
-    zox_set_ptr(e, NeuronOwed, owed);
-    dispose_NeuronTraces(&traces);
-    dispose_NeuronOwed(&owed);
+    zox_add(e, FindListeners);
     for (int i = 0; i < outside_count; i++) {
         neuron_find_listeners(world, outside[i].source);
     }

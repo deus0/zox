@@ -219,17 +219,21 @@ A neuron goes by a number, one of a cluster's as `10.3`. `4-9` and `10.0-7` are 
 |---|---|
 | `neuron 5-12 tanh bias 0.1 hold 0.9 threshold 0.05 rate 0` | small neurons, or new settings for those there are, any of them left out (also `linear`, `relu`). `neuron 10.3 tanh` is one of a cluster's |
 | `neuron 1-4 sense 0` | senses, and what they sense |
-| `cluster 10 16` | a cluster of 16, `rate` after it for its own |
+| `cluster 10 16` | a cluster of 16, `rate` after it for its own, `attention 0.5` for how much it calls to run |
 | `hear 5-12 1-4 ~0.5` | each of the first hears each of the second, by a weight or a random one up to `~` that. Again for a new weight |
 | `cut 5 1`, `remove 5` | a link gone, a neuron gone and all links to it |
+| `steer 10 5 activity -0.5` | what 5 says turns 10 by that much: its `sense`, `excite`, `threshold`, `hold`, `rate`, `activity`, or a cluster's `attention`. 0 for no more |
 | `act 13-15` | outputs the brain picks from, action 0 the first. A single one is a yes or no |
 | `brain rate 0.02 fade 0.8 curious 0.05 pace 4 seed 3` | how fast it learns, how much of a trace a frame leaves, how often it tries anything, draws a second |
+| `brain attention 2` | how many clusters that have an attention run at once |
 | `say 5 1`, `reward 1` | a signal or a reward by hand |
 | `run 10` | so many frames, 60 a second |
 | `play choice.shown 200` | the situations of a file, times over, with how many it got right. A line of it is frames, what each sense gets, `= 1` the action wanted: rewarded 1 or -1 by it |
 | `print`, `print all` | all of it as lines, what each says and each link's trace after the `#`. A cluster over 32 neurons is summed up without `all` |
 | `changes` | only the lines that differ since the last `print` or `changes` |
+| `brain room 30 wait 10` | it grows, up to 30 neurons, a look at how it does each 10 seconds |
 | `save my.brain` | written to a file that makes it again |
+| `graph my.dot` | as a graph for graphviz: neurons nodes, links arrows, steering dotted |
 
 Its code is [src/neurals/dbg](../../src/neurals/dbg/script.c).
 

@@ -1,5 +1,2 @@
 #include "neuron.c"
-#include "modulation.c"
-#include "memory.c"
-#include "brain.c"
-#include "learning.c"
+#include "genome.c"
