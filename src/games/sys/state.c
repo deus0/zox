@@ -13,6 +13,50 @@ static inline byte game_realm_journals_open(ecs* world, entity realm) {
     return 0;
 }
 
+// saving, leaving a game: each frame the journals of its realm are written (their files append, so what was saved
+//  before stays good), the game whole and still. All written: the end follows. It never ends by itself past its time,
+//  it says it failed (GameSavingFailed, why in GameSavingError) and stays, back or leaving is asked for
+//  - a character's first save waits for its ID (sys/identify.c)
+static void game_saving_update(ecs* world, entity game, entity realm, byte* target, double since) {
+    byte done = 1;
+    const char* why = NULL;
+    iter it = zox_each(world, SaveJournal);
+    while (zox_each_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            const entity root = it.entities[i];
+            if (zox_get_link(world, root, RealmLink) != realm) {
+                continue;
+            }
+            if (save_journal_identifying(world, root)) {
+                done = 0;
+                continue;
+            }
+            errno = 0;
+            if (!save_journal_flush_now(world, root)) {
+                done = 0;
+                why = errno ? strerror(errno) : "its file couldn't be written";
+            }
+        }
+    }
+    if (done) {
+        *target = zox_game_state_the_end;
+        return;
+    }
+    if (zox_current_time - since >= zox_game_saving_time && !zox_has(game, GameSavingFailed)) {
+        zox_loge("[game_saving] the game [%s] couldn't save in [%i] seconds (since [%.2f] now [%.2f]): %s", zox_getn(game), zox_game_saving_time, since, zox_current_time,
+            why ? why : "a save waits for its ID");
+        zox_add(game, GameSavingFailed);
+        set_GameSavingError(world, game, why ? why : "a save is still waiting");
+    }
+}
+
+// back to the game as it was (paused or playing): nothing was taken down
+void game_saving_cancel(ecs* world, entity game) {
+    if (zox_getv(game, GameState) == zox_game_state_saving) {
+        zox_setv(game, GameStateTarget, zox_getv(game, LastGameState));
+    }
+}
+
 void game_state_system(iter* it) {
     zox_sys_on_begin();
     byte dbg_log = 0;
@@ -34,10 +78,13 @@ void game_state_system(iter* it) {
             wait->value--;
             continue;
         }
+        entity realm = zox_get_link(world, e, RealmLink);
+        if (state->value == zox_game_state_saving && target->value == zox_game_state_saving && zox_valid(realm)) {
+            game_saving_update(world, e, realm, &target->value, time->value);
+        }
         if (target->value == state->value) {
             continue;
         }
-        entity realm = zox_get_link(world, e, RealmLink);
         // the_clean deletes the realm, so returning to none (the main menu) doesn't need one
         if (!zox_valid(realm) && target->value != zox_game_none && target->value != zox_game_boot) {
             zox_loge("[game_state_system] Invalid [realm]");
@@ -116,7 +163,9 @@ void game_state_system(iter* it) {
             target->value = zox_game_state_playing;
         }
         // Remove realm (TODO: Move to realm event
-        else if (state->value == zox_game_state_the_end) {
+        else if (state->value == zox_game_state_saving) {
+            zox_remove(e, GameSavingFailed);    // a try each time it's entered
+        } else if (state->value == zox_game_state_the_end) {
             target->value = zox_game_state_the_clean;
             if (dbg_log) {
                 zox_log("Game Set To [Clean] [%s]",

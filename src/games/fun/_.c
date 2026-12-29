@@ -11,13 +11,13 @@ static inline entity get_player_game(ecs* world, const entity player) {
     dispose_events_games();
 }*/
 
-// paused, the realm's clock stops (its ClockScale 0), all under it with it (timing/sys/clock.c); playing it runs again
+// paused or saving, the realm's clock stops (its ClockScale 0), all under it with it (timing/sys/clock.c); playing it runs again
 void game_realm_clock(ecs* world, entity game, byte state) {
     const entity realm = zox_get_link(world, game, RealmLink);
     if (!zox_valid(realm) || !zox_has(realm, ClockScale)) {
         return;
     }
-    if (state == zox_game_state_paused) {
+    if (state == zox_game_state_paused || state == zox_game_state_saving) {
         zox_setv(realm, ClockScale, 0);
     } else if (state == zox_game_state_playing) {
         zox_setv(realm, ClockScale, 1);

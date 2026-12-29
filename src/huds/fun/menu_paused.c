@@ -12,7 +12,10 @@ void end_game_after_fade(ecs* world, entity player) {
         delay_event(world, &end_game_after_fade, player, 0.05);
         return;
     }
-    zox_setv(game, GameStateTarget, zox_game_state_the_end);
+    // its journals are written first (games/sys/state.c), the end follows
+    const byte state = zox_getv(game, GameState);
+    zox_setv(game, GameStateTarget, state == zox_game_state_playing || state == zox_game_state_paused ?
+        zox_game_state_saving : zox_game_state_the_end);
 }
 
 void button_event_end_game(ecs *world, ClickEventData event) {

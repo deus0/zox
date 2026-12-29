@@ -93,7 +93,11 @@ static void zox_tst_game_states_check(ecs* world) {
     zox_tst_check(zox_tst_gs_paused_scale == 0, "paused, the realm's clock scale is [%.2f], not 0", zox_tst_gs_paused_scale);
 }
 
+#include "saving.c"
+
 void zox_tsts_game_states(ecs* world) {
     zox_tst_add("game_states", zox_tst_game_states_ready, zox_tst_game_states_check, 10);
     zox_tst_set_setup("game_states", NULL, 1);
+    zox_tst_add("game_saving", zox_tst_game_saving_ready, zox_tst_game_saving_check, 20);
+    zox_tst_set_setup("game_saving", NULL, 1);
 }

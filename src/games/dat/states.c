@@ -15,5 +15,7 @@
 #define zox_game_state_respawn_on_pause 11
 #define zox_game_state_the_end 12
 #define zox_game_state_the_clean 13
+#define zox_game_state_saving 14     // leaving: its journals written first, the game whole and still (the end follows once all are)
+#define zox_game_saving_time 30      // seconds saving may take before it says it failed (it never ends the game by itself)
 // #define zox_game_state_end 12
 #define zox_game_fade_time 1        // seconds dark before a load begins (game_state_system)

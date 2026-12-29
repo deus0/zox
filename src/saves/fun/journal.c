@@ -365,7 +365,7 @@ static byte save_journal_finish_roots(ecs* world, entity subtree) {
 
 // a member under root still waiting for its ID (SaveIdentify): unsaved yet, the tree isn't complete
 //  - the waiting ones, iterated (usually none): no table
-static byte save_journal_identifying(ecs* world, entity root) {
+byte save_journal_identifying(ecs* world, entity root) {
     byte waiting = 0;
     iter it = zox_each_id(world, zox_id(SaveIdentify));
     while (zox_each_next(it)) {
