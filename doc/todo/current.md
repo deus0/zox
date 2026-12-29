@@ -83,6 +83,10 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
         brain needn't be the better one, it's there to react and adapt, and it does keep the body up, by a player ([neurals.md](../design/neurals.md#near-and-far)).
         First the feet as physics (decided 2026-12-30): a planted foot's press on the ground moves the body, and the balance rule's push on the whole
         body goes (`balance_carry`). Falls too often? The balancer is improved, the push doesn't come back
+        Grip first, by the block's friction. Shown on ice too: people slip over on it and slide, their feet going from under them (2026-12-30)
+        After it: steering tried again with better eyes (asked 2026-12-30). The brain that lost had 3 senses for what's in its way (left, ahead, right),
+        a person and a wall felt the same. A fan of 7 to 9 looks, how far each is clear, people apart from walls and whether they come nearer, and a turn as
+        sharp as needed in place of one of 4 moves. The same walks as before, trained by keeping the best of many, then by reward
         Next: on a real body, the brain balancing and today's rule a reflex under it that only acts as it's about to go over. Seen beside the plain rule, pushed
         and walking. A brain senses to acts in 3 frames: see first if its balance can go by a shorter way, sense to act in one
         in the node graph window from there. One view that grows with each piece, not a tool each
@@ -218,6 +222,10 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       the screen shows is the one to read. One cause is found and fixed (a portal open as a build without logs saves, [done.md](done.md)): whether it was this one
       is known once a leave fails again, the screen and the log now name what stopped it
 4. [ ] [bones] hands stay flat open as a character walks ([characters.md](characters.md), Hands)
+5. [ ] [models] Block Res changed in the main menu leaves its torches and other small models and its people as they were (2026-12-30). People: a body's
+      depth is read only as it's built, so those there have to be built again. Torches: being looked into
+6. [ ] [xr] your own hat and head, as the eyes come close: a part they're in isn't drawn, at once. To try in a headset, and against a fade that starts as
+      the brim comes near, by the same dots a body streams in with (2026-12-30)
 ## 0.5 Quest play test 2026-12-21
 1. [ ] [xr] the stat pane on the left wrist: its transforms broken on the Quest (fine in the simulator), smaller
       - 12-21 fixed in the simulator (31ee863b3): full stats hide their bars, the pane drew 4x larger (its metres
