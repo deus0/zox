@@ -34,6 +34,9 @@ static void zox_tst_spares_shoot(ecs* world, zox_tst_spares* t, entity chunk) {
 
 static byte zox_tst_shot_spares_blocks_ready(ecs* world) {
     zox_tst_step(1 / 60.0);
+    if (!zox_valid(main_app) || !zox_has(main_app, ShadersReady)) {
+        return 0;       // a shot is a cube, it has a shader
+    }
     const entity chunk = zox_tst_air_chunk(world);
     if (!chunk) {
         return 0;
@@ -66,6 +69,7 @@ static void zox_tst_shot_spares_blocks_check(ecs* world) {
 void zox_tsts_shot_spares_blocks(ecs* world) {
     zoxd(TstSpares);
     zox_tst_add("shot_spares_blocks", zox_tst_shot_spares_blocks_ready, zox_tst_shot_spares_blocks_check, 30);
-    zox_tst_set_setup("shot_spares_blocks", NULL, 1);
+    zox_tst_set_app("shot_spares_blocks");
+    zox_tst_set_setup("shot_spares_blocks", zox_tst_renderer_setup_or(NULL), 1);
     zox_tst_set_manual("shot_spares_blocks");     // new ones are by hand first (doc/engine/tests.md)
 }
