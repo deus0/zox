@@ -3,7 +3,7 @@
 //  - cancel gives the game back as it was, nothing taken down
 //  - the file written again, the game goes on to its end
 //  - bare entities: a game, its realm, a journal of a root linked to the realm (its file read only: a full disk)
-//  - run: bash bsh/tst.sh game_saving --module games
+//  - run: bash bsh/tst.sh game_saving
 #define zox_tst_saving_still_frames 20
 static entity zox_tst_saving_game, zox_tst_saving_realm, zox_tst_saving_root;
 static FILE* zox_tst_saving_stream;

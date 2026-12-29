@@ -17,7 +17,7 @@ static inline byte game_realm_journals_open(ecs* world, entity realm) {
 //  before stays good), the game whole and still. All written: the end follows. It never ends by itself past its time,
 //  it says it failed (GameSavingFailed, why in GameSavingError) and stays, back or leaving is asked for
 //  - a character's first save waits for its ID (sys/identify.c)
-static void game_saving_update(ecs* world, entity game, entity realm, byte* target, double since) {
+static void game_saving_update(ecs* world, entity game, entity realm, byte* target, byte* wait, double since) {
     byte done = 1;
     const char* why = NULL;
     iter it = zox_each(world, SaveJournal);
@@ -42,6 +42,7 @@ static void game_saving_update(ecs* world, entity game, entity realm, byte* targ
         *target = zox_game_state_the_end;
         return;
     }
+    *wait = zox_game_saving_retry_frames;     // a disk that fails is tried again in a while, not each frame
     if (zox_current_time - since >= zox_game_saving_time && !zox_has(game, GameSavingFailed)) {
         zox_loge("[game_saving] the game [%s] couldn't save in [%i] seconds (since [%.2f] now [%.2f]): %s", zox_getn(game), zox_game_saving_time, since, zox_current_time,
             why ? why : "a save waits for its ID");
@@ -74,13 +75,16 @@ void game_state_system(iter* it) {
         zox_sys_o(LastGameState, last);
         zox_sys_o(GameStateWait, wait);
         zox_sys_o(GameStateTime, time);
+        if (state->value == zox_game_state_saving && target->value != zox_game_state_saving) {
+            wait->value = 0;    // cancelled (or ended): at once
+        }
         if (wait->value) {
             wait->value--;
             continue;
         }
         entity realm = zox_get_link(world, e, RealmLink);
         if (state->value == zox_game_state_saving && target->value == zox_game_state_saving && zox_valid(realm)) {
-            game_saving_update(world, e, realm, &target->value, time->value);
+            game_saving_update(world, e, realm, &target->value, &wait->value, time->value);
         }
         if (target->value == state->value) {
             continue;

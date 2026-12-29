@@ -116,14 +116,7 @@ static byte character_journal_unload(ecs* world) {
         const entity e = characters->data[i];
         const entity player = zox_get_link(world, e, PlayerLink);
         if (!zox_has(e, CharacterJournalFailed)) {      // its last state, once (a failed save retries)
-            if (zox_valid(player) && zox_has(player, HomePosition)) {
-                zox_setv(e, HomePosition, zox_getv(player, HomePosition));
-            } else if (zox_has(e, HomePosition)) {
-                zox_remove(e, HomePosition);
-            }
-            // physics moves it without telling: its last place is saved now
-            zox_modified(e, Position3D);
-            zox_modified(e, Rotation3D);
+            character_journal_last_state(world, e);
         }
         if (!zox_has(e, SaveJournal)) {
             zox_delete(e);      // unsaved: a joined room's realm

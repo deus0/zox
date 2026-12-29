@@ -46,7 +46,16 @@ void player_game_state_event(iter* it) {
                     zox_log("Game Setting player [%s] to Paused", zox_get_name(e2));
                 }
                 zox_setv(e2, PlayerStateTarget, zox_player_state_pause_begin);
-            } else if (last->value == zox_game_state_paused && state->value == zox_game_state_playing) {
+            } else if (state->value == zox_game_state_saving) {
+                // leaving: still as paused, the saving screen takes the input (a pause already holds them)
+                const byte player_state = zox_getv(e2, PlayerState);
+                if (player_state == zox_player_state_pause_begin || player_state == zox_player_state_paused) {
+                    continue;
+                }
+                zox_setv(e2, PlayerStateTarget, zox_player_state_pause_begin);
+            } else if ((last->value == zox_game_state_paused || last->value == zox_game_state_saving) &&
+                state->value == zox_game_state_playing)
+            {
                 if (dbg_log) {
                     zox_log("Game Setting player [%s] to Resume", zox_get_name(e2));
                 }

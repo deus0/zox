@@ -25,7 +25,8 @@ void player_state_pause_ui(ecs* world, entity player, byte state) {
         // the touch buttons go while the game's paused; in its own menus their menus button closes them
         const entity pausing_game = zox_get_link(world, player, GameLink);
         const byte game_paused = zox_valid(pausing_game) && (zox_getv(pausing_game, GameState) == zox_game_state_paused ||
-            zox_getv(pausing_game, GameStateTarget) == zox_game_state_paused);
+            zox_getv(pausing_game, GameStateTarget) == zox_game_state_paused ||
+            zox_getv(pausing_game, GameState) == zox_game_state_saving);
         if (game_paused) {
             dispose_menu_game_touch(world, player);
         }
