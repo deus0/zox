@@ -84,7 +84,7 @@
 - the same offset places it worn: a piece moved from its slot's place (a helm down over the head's sides)
 
 ## Worth
-Decided 2026-12-29. Every item is worth some coins, by how rare it is and what it's made of. A shop's prices start from it.
+Decided 2026-12-29. Every item is worth some coins, by what it does and how rare what it's made of is. A shop's prices start from it.
 
 People see their own worth in things. It's what the item is worth, by how much money impresses them, and a little of their own taste, so
 no two choose quite alike. An npc picks what it wears by it: of what it can afford, what it sees most in, and nothing where nothing is

@@ -48,6 +48,17 @@ and a game spawns its own: the engine has no group. With none, a chest is empty 
 - A group that's in itself stops 8 deep, with an error.
 - `GenerateLoot` is a realm's work of making its groups, for the game's own step.
 
+## Worth
+
+`item_worth(world, item)` ([fun/worth.c](../../src/items/fun/worth.c)) is what one of a realm's items is worth, in its basest coins. It's worked
+out from the item each time, nothing keeps it.
+
+- A base for its kind (the ground's blocks, blocks somebody made, what's worn or held), and more for what it does: what it restores,
+  its skill's or its block's damage, the stats it adds.
+- All of it doubled for each rarity up of what it's made of: its own rarity tag, or its block's. A game tags what it makes of a metal or a dye.
+- A coin is worth its level's, ten of the one under it.
+- What somebody would give for it is their own factor on top.
+
 ## Systems and events
 | Name | File | What it does |
 |---|---|---|
@@ -89,5 +100,6 @@ and a game spawns its own: the engine has no group. With none, a chest is empty 
 | `vode_links_unload` (tst/vode_links.c) | a wide and a tall block vox across chunk edges unloaded and reloaded, their parts still found, no dangling links |
 | `vode_links_stream` (tst/vode_links_stream.c) | the same across chunk edges in streamed land, the streamer leaves and comes back |
 | `loot_roll` (loot/tst/roll.c) | a group's chances and quantities, one of many, the same seed the same loot with one added at the end |
+| `item_worth` (tst/worth.c) | rarer is worth more, its own or its block's, so is what heals, harms or adds to stats, a coin its level's |
 | `loot_nested` (loot/tst/roll.c) | a group in a group gives its loot, one in itself ends |
 | `perf_vode_edits`, `vode_edits_stress` (tst/vode_edits_perf.c) | many block voxes placed and removed, their phases timed over rounds |

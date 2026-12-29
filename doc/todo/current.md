@@ -107,7 +107,7 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
         5. tags put on and taken off in one frame, then drawing first
         6. poses in update, once every limb is moved by its muscles
 10. [ ] [towns] shops: dyes, a merchant, the shop's house, then buying (in work, [next.md](next.md)), then smithy, farmhouse and guard tower
-      - done: dyes, merchants, the shop's house with its merchant in it. Next its stock, worth and buying
+      - done: dyes, merchants, the shop's house with its merchant in it, an item's worth. Next its stock and buying
       - its merchant is behind the counter at night too, who should sleep over the shop ([shops.md](../design/shops.md))
       - an npc picks what it wears itself, by what it sees an item is worth ([items.md](../design/items.md#worth)): merchants go for the
         dearest hat they can afford. With the shop's prices, both need an item's worth

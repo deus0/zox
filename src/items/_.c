@@ -16,6 +16,7 @@ byte zox_disable_textured_items = 0;
 #include "sys/_.c"
 #include "eve/_.c"
 #include "consumables/_.c"
+#include "fun/worth.c"         // reads what a consumable restores
 #include "loot/_.c"
 #include "dbg/_.c"
 #include "tst/_.c"

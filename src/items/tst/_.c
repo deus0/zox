@@ -18,6 +18,7 @@
 #include "give_item.c"
 #include "item_graph.c"
 #include "icon_tooltip.c"
+#include "worth.c"
 
 void zox_tsts_items(ecs* world) {
 #ifndef zox_module_universe
@@ -49,6 +50,9 @@ void zox_tsts_items(ecs* world) {
     zox_tsts_all_given(world);
     zox_tst_add("give_item", zox_tst_give_item_ready, zox_tst_give_item_check, 10);
     zox_tst_set_setup("give_item", NULL, 1);
+    zox_tst_add("item_worth", zox_tst_item_worth_ready, zox_tst_item_worth_check, 10);
+    zox_tst_set_setup("item_worth", NULL, 1);
+    zox_tst_set_manual("item_worth");
     zox_tsts_item_graph(world);
     zox_tsts_icon_tooltip(world);
     zox_tst_add("quantity_zero_swing", zox_tst_quantity_zero_ready, zox_tst_quantity_zero_check, 20);
