@@ -10,7 +10,7 @@ void setting_save_system(iter* it) {
     }
     const char* app_name = settings_game_name;
     const char* filepath = get_settings_file(app_name);
-    FILE* file = fopen(filepath, "w");
+    FILE* file = zox_file_begin(filepath);
     if (!file) {
         zox_loge("failed to open settings file [%s]: %s", filepath, strerror(errno));
         return;
@@ -46,6 +46,6 @@ void setting_save_system(iter* it) {
         }
         //  fprintf(f, "%s:string:%s\n",s.name, s.value_string);
     }
-    fclose(file);
+    zox_file_end(file, filepath);
     zox_sys_on_end();
 } zoxd_system(setting_save_system);

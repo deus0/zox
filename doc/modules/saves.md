@@ -40,6 +40,9 @@ publication lets HUDs emit `ScreenReady`; render-texture creation still uses its
 | `pals/<player>/<ID>.journal` | a pal: the caught character's own tree ([pals.md](pals.md#saves)) | its changes, each save phase, and as it's put away | a continued game |
 | `player.dat` | an older realm's character: position, heading, bed | no longer | migrating a realm without a journal |
 
+Each but the journals is written beside itself first (`<file>.new`) and takes the old one's place once it's whole: `zox_file_begin`, `zox_file_end`
+(saves/io/fun/whole.c). A save that can't be written, on a full disk, leaves the last one as it was.
+
 ### realm.txt
 
 Plain text, a `key value` line each (src/saves/fun/realm_info.c, `RealmInfo`):

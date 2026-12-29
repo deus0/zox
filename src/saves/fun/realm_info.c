@@ -46,15 +46,16 @@ byte load_realm_info(const char* folder, RealmInfo* info) {
 
 byte save_realm_info(const char* folder, const RealmInfo* info) {
     char* path = join_paths(folder, "realm.txt");
-    FILE* file = path ? fopen(path, "w") : NULL;
-    free(path);
+    FILE* file = path ? zox_file_begin(path) : NULL;
     if (!file) {
+        free(path);
         return 0;
     }
     fprintf(file, "seed %u\nname %s\nplayed %u\nlast %lld\ntime %.2f\nheight %u\nblocktrees %u\n", info->seed, info->name, info->played, (long long) info->last,
         info->time, info->height, info->block_trees);
-    fclose(file);
-    return 1;
+    const byte saved = zox_file_end(file, path);
+    free(path);
+    return saved;
 }
 
 // time played as text: 2h 5m, 5m, or under a minute

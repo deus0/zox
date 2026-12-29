@@ -54,12 +54,12 @@ static inline byte block_table_remap_chunk(ecs* world, const char* path, const b
     fclose(in);
     if (loaded) {
         remap_VoxelNode(&node, remap);
-        FILE* out = fopen(path, "wb");
+        FILE* out = zox_file_begin(path);
         if (out) {
             save_voxel_node(out, &node);
             // its block datas and what's on kept (they stay with their voxel, its index moved or not)
             save_chunk_sections(out, &datas, &actives);
-            fclose(out);
+            zox_file_end(out, path);
         }
     }
     dispose_BlockDatas(&datas);
@@ -112,12 +112,12 @@ void block_table_system(iter* it) {
             free_files(&files);
             zox_log("[block_table] [%s] block indices moved, [%i] saved chunks remapped", zox_get_name(e), remapped);
         }
-        FILE* file = fopen(path, "w");
+        FILE* file = zox_file_begin(path);
         if (file) {
             for (int j = 0; j < current_count; j++) {
                 fprintf(file, "%s\n", zox_get_name(blocks->value[j]));
             }
-            fclose(file);
+            zox_file_end(file, path);
         }
         free(path);
     }

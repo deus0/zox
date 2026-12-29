@@ -56,6 +56,7 @@
 #include "tst/identify_batch.c"
 #include "tst/identify_frame.c"
 #include "tst/journal_waits.c"
+#include "tst/file_whole.c"
 #endif
 
 static void process_launch_saves(iter* it) {
@@ -76,6 +77,11 @@ void import_saves(ecs* world) {
 #ifdef zox_tests
     zox_tst_add("file_names", zox_tst_file_names_ready, zox_tst_file_names_check, 30);
     zox_tst_add("binary_size", zox_tst_binary_size_ready, zox_tst_binary_size_check, 30);
+#ifdef zox_linux
+    zox_tst_add("file_whole", zox_tst_assume_ready, zox_tst_file_whole_check, 5);
+    zox_tst_set_setup("file_whole", NULL, 1);
+    zox_tst_set_manual("file_whole");
+#endif
     zox_tst_add("save_journal_unload", zox_tst_save_roundtrip_ready, zox_tst_save_journal_unload_check, 30);
     zox_tst_add("save_journal_waits", zox_tst_save_roundtrip_ready, zox_tst_journal_waits_check, 10);
     zox_tst_add("save_tree_schema", zox_tst_save_roundtrip_ready, zox_tst_save_tree_schema_check, 30);

@@ -240,6 +240,7 @@ broad for every run: it goes through many cases to find where something breaks. 
 
 | Manual test | Goes through | Checks | Run |
 |---|---|---|---|
+| `file_whole` | a realm's info saved again as nothing more can be written | it says so and loads as it was last saved, nothing is left beside it | `bash bsh/tst.sh file_whole` |
 | `neural_frames` | small, mixed and large brains, up to 10,000, thinking and learning on the program's workers | nothing but that they think, logs time a brain and a link, memory, allocations ([stats](../stats/neurals.md)) | `bash bsh/tst.sh neural_frames --release` |
 | `neural_edit_costs` | links and neurons put in and taken out of a running brain, one at a time | that as many are left as before, logs what each costs | `bash bsh/tst.sh neural_edit_costs --release` |
 | `neural_learns_xor` | brains of small neurons and with a cluster, 10 seeds, two senses that only count together | that they learn it, which they don't yet ([todo](../todo/refactors.md#neurals)) | `bash bsh/tst.sh neural_learns_xor` |

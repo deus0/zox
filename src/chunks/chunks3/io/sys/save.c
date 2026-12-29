@@ -67,7 +67,7 @@ void chunk3_save_system(iter* it) {
             continue;
         }
         char* path = join_path(game_path->value, filename);
-        FILE* file = fopen(path, "wb");
+        FILE* file = zox_file_begin(path);
         if (file == NULL) {
             zox_loge("Error saving [%s]", path);
             free(path);
@@ -77,9 +77,7 @@ void chunk3_save_system(iter* it) {
         save_voxel_node(file, node);
         save_chunk_sections(file, datas, actives);
         spin_unlock_read(&lock->value);
-        if (fclose(file) != 0) {
-            zox_loge("Failed to close file: %s", path);
-        }
+        zox_file_end(file, path);
         free(path);
     }
     zox_sys_on_end();
