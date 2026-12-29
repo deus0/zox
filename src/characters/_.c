@@ -6,6 +6,7 @@ byte zox_no_humanoids = 0;
 #include "pre/_.c"
 #include "dbg/_.c"
 #include "jump/_.c"
+#include "floats/_.c"
 #include "characters2/_.c"
 #include "characters3/_.c"
 #include "player_characters/_.c"
@@ -36,6 +37,7 @@ void import_characters(ecs* world) {
     zox_on_add(process_launch_characters, [none] args.ArgInvoke);
     spawn_prefabs_characters(world);
     zox_add_module(jumps);
+    zox_add_module(floats);
     zox_add_module(characters2);
     zox_add_module(characters3);
     zox_add_module(player_characters);

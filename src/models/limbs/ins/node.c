@@ -4,6 +4,7 @@ typedef struct {
     float2 count, length, from, spread;
     float count_vary, length_vary, spread_vary;
     float radius, tip, flare, shorter, rise, wander, bark;
+    float ring;
     byte pieces, bones;
 } LimbsLook;
 
@@ -26,6 +27,7 @@ entity block_graph_limbs(ecs* world, entity* last, entity source, const LimbsLoo
     spawn_node_model_input(world, e, zox_id(PinLimbRise), "rise", number, &look->rise);
     spawn_node_model_input(world, e, zox_id(PinLimbWander), "wander", number, &look->wander);
     spawn_node_model_input(world, e, zox_id(PinLimbBark), "bark", number, &look->bark);
+    spawn_node_model_input(world, e, zox_id(PinLimbRing), "ring", number, &look->ring);
     spawn_node_model_input_byte(world, e, zox_id(PinLimbPieces), "pieces", look->pieces);
     spawn_node_model_input_byte(world, e, zox_id(PinLimbBones), "bones", look->bones);
     return spawn_node_output(world, e, zox_id(PinLimbs));
@@ -40,6 +42,26 @@ void block_graph_clumps(ecs* world, entity* last, entity source, float2 size, fl
     spawn_node_model_input(world, e, zox_id(PinClumpHeight), "height", zox_id(FloatValue), &height);
 }
 
+// a bell in the middle of the cube: its radius (a range) of the cube's side, its height and skirt of that, its rim's
+//  radius of it (0: closed, a ball), how many lobes (a range), how deep (rough), how thick its wall is; its output, as a limbs node's: from its middle up to its top
+typedef struct {
+    float2 size, lobes;
+    float height, skirt, rim, rough, wall;
+} BellLook;
+
+entity block_graph_bell(ecs* world, entity* last, const BellLook* look) {
+    const entity e = block_graph_add(world, last, zox_id(ModelBellNode));
+    const entity range = zox_id(Float2Value), number = zox_id(FloatValue);
+    spawn_node_model_input(world, e, zox_id(PinSize), "size", range, &look->size);
+    spawn_node_model_input(world, e, zox_id(PinCount), "lobes", range, &look->lobes);
+    spawn_node_model_input(world, e, zox_id(PinClumpHeight), "height", number, &look->height);
+    spawn_node_model_input(world, e, zox_id(PinBellSkirt), "skirt", number, &look->skirt);
+    spawn_node_model_input(world, e, zox_id(PinLimbTip), "rim", number, &look->rim);
+    spawn_node_model_input(world, e, zox_id(PinRough), "rough", number, &look->rough);
+    spawn_node_model_input(world, e, zox_id(PinBellWall), "wall", number, &look->wall);
+    return spawn_node_output(world, e, zox_id(PinLimbs));
+}
+
 // the graph editor's create menu
 static entity spawn_node_model_limbs_default(ecs* world) {
     entity e = 0;
@@ -52,5 +74,12 @@ static entity spawn_node_model_limbs_default(ecs* world) {
 static entity spawn_node_model_clumps_default(ecs* world) {
     entity e = 0;
     block_graph_clumps(world, &e, 0, (float2) { 0.06f, 0.08f }, 0.4f, 0.8f);
+    return e;
+}
+
+static entity spawn_node_model_bell_default(ecs* world) {
+    entity e = 0;
+    const BellLook look = { .size = { 0.25f, 0.3f }, .lobes = { 6, 9 }, .height = 0.8f, .skirt = 0.5f, .rim = 0.8f, .rough = 0.12f, .wall = 1.5f };
+    block_graph_bell(world, &e, &look);
     return e;
 }

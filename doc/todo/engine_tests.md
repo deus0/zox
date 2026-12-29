@@ -33,6 +33,7 @@ How to remake one:
 - [ ] `free_roam_pose`
 - [ ] `touch_actions`
 - [ ] `move_feel`, `move_feel_10fps`
+- [ ] `physics_turn`: waits for a player's character, a sample without one never has it
 - [ ] `coop_join_continue`
 - [ ] `coop_map_markers`
 

@@ -2,7 +2,7 @@
 # A realm's kinds of character from four sides, still and walking (the game's --view-character, src/npcs/dbg/view_character.c)
 #   bash bsh/tool.sh view_character <kinds> [--gif] [--mp4] [--size <WxH>] [--panel <front|side|back|above>]
 #     [--layout <across>x<down>] [--holds <item>] [--builds] [--bare] [--painted] [--joints] [--seed <n>] [--out <folder>] [--nobuild]
-#   - kinds: elder, merchant, guard, villager, slime, ghost, critter or a kind's own name; several: "elder,villager"
+#   - kinds: elder, merchant, guard, villager, slime, jelly, ghost, critter or a kind's own name; several: "elder,villager"
 #   - always <folder>/<kinds>_idle.png and _walk.png: front, left, back, from above, a row a kind; _walk_strip.png: a step
 #     cycle's eight moments from the left (out/view_character, seed 1)
 #   - <kinds>.gif and .mp4 (it needs ffmpeg), both unless one's asked for: idle, some steps, idle again, looping

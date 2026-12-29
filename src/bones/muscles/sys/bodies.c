@@ -7,6 +7,7 @@
 //  - its joint's limits hold it whatever asks (joint_limit: a hinge's bend, a ball's twist and swing, parts/sys/bones.c)
 //  - its limbs are stopped by what they touch, the terrain's cells round it (BoneGround) as they're turned (fun/touch.c)
 //  - its spin is what it turned by, so what stopped it (a limit, the ground) leaves it none to go on with
+//  - a tentacle (TentacleBone) trails: its weight, the air and weak muscles, all of its bones' turns out of how it's carried
 //  - limp (Limp: dead, playing dead): no muscles, its limbs' weight swings them; its trunk is held by the body's box
 //  - zoxp_bodies: after every pose writer, before the hierarchy places them. No merge before it: its limbs are posed by the same
 //    worker (zoxp_locals' ik walks skeletons, tst pose_frame)
@@ -15,20 +16,22 @@
 #define limb_rests 0.03f            // metres or radians a second, slower it lies still
 #define bone_joined_rate 60.0f      // of its gap a second, one its pose still has at once
 
-// its limb's root, 0 a trunk's: a shoulder, a thigh, the neck
+// its limb's root, 0 a trunk's: a shoulder, a thigh, the neck, a tentacle's first
 static entity bone_limb_root(ecs* world, entity bone) {
     for (; zox_valid(bone) && zox_has(bone, Bone); bone = zox_get_parent(world, bone)) {
-        if (zox_has(bone, ShoulderBone) || zox_has(bone, ThighBone) || zox_has(bone, HeadBone)) {
+        if (zox_has(bone, ShoulderBone) || zox_has(bone, ThighBone) || zox_has(bone, HeadBone) ||
+            zox_has(bone, TentacleBone))
+        {
             return bone;
         }
     }
     return 0;
 }
 
-// a limb that gives way to what it touches: an arm of its own (not XR's held one), a leg, any limp one. The others' body does
+// a limb that gives way to what it touches: an arm of its own (not XR's held one), a leg, a tentacle, any limp one. The others' body does
 //  (terrains collisions asks too)
 static inline byte bone_root_gives(ecs* world, entity root, byte limp) {
-    return zox_valid(root) && (limp || zox_has(root, ThighBone) || (zox_has(root, ShoulderBone) && !zox_has(root, IKHeld)));
+    return zox_valid(root) && (limp || zox_has(root, ThighBone) || zox_has(root, TentacleBone) || (zox_has(root, ShoulderBone) && !zox_has(root, IKHeld)));
 }
 
 byte bone_gives(ecs* world, entity bone, byte limp) {
@@ -75,7 +78,8 @@ static int muscle_body_get(ecs* world, entity skeleton, const BoneLinks* links, 
         bone->pose = bone_pose(world, e);
         bone_pose_set(world, e, bone->pose);    // one nobody asks anything of stays as it is
         bone->spin = zox_getv(e, Omega3D);
-        bone->off = float3_scale(zox_getv(e, LocalPosition3D), scale);
+        bone->off = zox_has(parent, Scale3) ? float3_multiply(zox_getv(e, LocalPosition3D), zox_getv(parent, Scale3)) :
+            float3_scale(zox_getv(e, LocalPosition3D), scale);     // (a bell squeezed takes what hangs from it along)
         bone->root = bone_limb_root(world, e);
         const float inertia = zox_get(e, JointLoad)->value.inertia;
         bone->easy = 1 / fmaxf(inertia, 1e-6f);
@@ -149,6 +153,16 @@ static void bone_limp_turn(ecs* world, muscle_body* b, body_bone* bone, float dt
     }
     bone->spin = limp_spin(bone->spin, &zox_get(bone->e, JointLoad)->value, quaternion_rotate(muscle_parent_rotation(b, bone), bone->was),
         b->up, b->gravity, dt);
+}
+
+// a tentacle's: how its place moved since last frame carries it, the body under it, its squeeze and the bones before it
+static void bone_trail_turn(ecs* world, muscle_body* b, body_bone* bone, float dt) {
+    const float4 parent = muscle_parent_rotation(b, bone);
+    muscle_place(b, bone);
+    const float3 carried = float3_scale(float3_sub(bone->point, zox_getv(bone->e, Position3D)), 1 / dt);
+    const float4 turned = trail_turned(zox_getv(bone->e, Rotation3D), quaternion_rotate(parent, bone->pose), &zox_get(bone->e, JointLoad)->value,
+        float3_scale(b->up, -b->gravity * trail_fall), carried, dt);
+    bone->spin = float3_scale(physics3_rotation_turn(quaternion_rotate(quaternion_inverse(quaternion_rotate(parent, bone->was)), turned)), 1 / dt);
 }
 
 // its limbs' boxes, a hand's round its fingers as they're curled now
@@ -276,6 +290,8 @@ static void body_muscles(ecs* world, entity skeleton, const BoneLinks* links, Mu
         bone->gives = bone_root_gives(world, bone->root, limp);
         if (limp) {
             bone_limp_turn(world, &b, bone, dt);
+        } else if (zox_valid(bone->root) && zox_has(bone->root, TentacleBone)) {
+            bone_trail_turn(world, &b, bone, dt);
         } else {
             bone_muscle_turn(world, &b, bone, hand, dt, fmaxf(tone->value, 0.02f), held || viewed, viewed ? 1 / dt : bone_joined_rate);
         }

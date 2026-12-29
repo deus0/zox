@@ -265,15 +265,19 @@ additional pass did not change the results.
 
 ## Limbs
 
-`src/models/limbs`: two nodes any graph can use for what branches (a tree, a root, a coral, antlers), as wfc in the
-models scope. A tree is five of them (zoxel/src/trees/ins/tree.c).
+`src/models/limbs`: nodes any graph can use for what branches or hangs (a tree, a root, a coral, antlers, a jelly), as wfc in
+the models scope. A tree is five of them (zoxel/src/trees/ins/tree.c), a jelly three (zoxel/src/characters/sys/jelly.c).
 
 - **limbs** grows tapered limbs from its "source", another limbs node's output, or one up from the floor's middle with
   none wired. A pin a value (limbs/com says each). Lengths and radii are its parent limb's times these, so a graph is any
   size. A range (`Float2Value`) is picked once a model, then varied a limb by the same pin's "vary"
+  - with a "ring" they grow evenly round their parent's start (its "from" under 0: below it), that much of its radius out,
+    and hang down: strands
 - **clumps** puts a rough round at the end of each of its source's limbs. A voxel's only drawn if every one from it in to
   the middle is, so none floats
-- Both draw in the latest shades (`shades`, then limbs, then `shades` with "secondary", then clumps), and only into air:
+- **bell** is a hollow dome open under, in the middle of the cube, its rim in lobes: one limb of one piece, to grow others
+  from. With a rim of 0 and a thick wall it's a solid ball
+- All draw in the latest shades (`shades`, then limbs, then `shades` with "secondary", then clumps), and only into air:
   where two limbs meet the first keeps its voxels
 - A model keeps its pieces (`ModelLimbs`, parents first) and each voxel's piece (`BoneNode`, its place + 1; past 254 its
   parent's). `CombineBones` says each piece's bone, as a body's parts do. The run adds and clears these itself
@@ -287,6 +291,11 @@ models scope. A tree is five of them (zoxel/src/trees/ins/tree.c).
   `spawn_limbs_body(world, model, position, rotation)` stands one in the world by itself with its limbs as bones
   (`limb_bones_system`, once the model is done): a ball joint along each piece the graph made a bone, bending as easily as
   it's thin ([sway](bones.md#swaying-in-the-wind)). Past `zox_bones_max` bones a piece moves with its parent
+- Limbs that hang (a "ring") are [tentacles](bones.md#tentacles), a bell's bone a `BellBone`. The bodies of all of them count to
+  `zox_bones_max`, 64: 12 strands of 4 or 5 pieces and a bell are 57
+- A kind of character with a grown model (`ModelLink` and `SkeletonOwner` both) has a body of its limbs, no parts
+  (`character_children_spawn_system`), its box its bell (`FleshSize`). Its `CoreLink` is a model shown solid in that limb: a see
+  through body's glowing core
 - A limb is never thinner than 0.87 of a voxel (half its diagonal), else it had gaps
 - Tst: `model_limbs` (a seed's voxels are the same each time, each limb starts on its parent, no voxel is loose)
 

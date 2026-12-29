@@ -185,6 +185,19 @@ leaned a little with the wind (`zox_wind`, src/weathers), then swaying along it 
 quicker. It needs a joint (`JointAxis`, `JointLimits`, `JointCone`) and stays within it. Only turns are written, so bones keep
 their lengths and the skin stays closed. A tree's limbs use it ([limbs](models.md#limbs)). Tst: `bone_sway`.
 
+## Tentacles
+
+A limb whose first bone is tagged `TentacleBone` trails (`bone_trail_turn`, bones/muscles). Its bones are ordinary ones on ball joints, of any count
+and length, no animation writes them. A model's limbs that hang are made so ([limbs](models.md#limbs)), a skeleton of your own needs only the tag.
+
+- It's light and thin, so the air stops it as soon as nothing moves it: no spin is kept, a bone turns as fast as it's driven (`trail_turned`)
+- What drives it: how its place moved since the last frame leaves it behind (its body, a bell's squeeze and the bones before it, all in one), its weight
+  sinks it at `trail_fall` seconds of its gravity, and its muscles close `trail_pull` of what's left to its pose a second, too weak to hold it up
+- Its joints' limits and the terrain stop it as any limb that gives way, and limp (`Limp`) it swings as one
+- A body further than `simulation_distance` has it as it was built, turning with its body
+
+Tst: `tentacle_trail`.
+
 ## Crouching
 
 - `CrouchState` on the skeleton (bit 1 held, bit 2 toggled), eased into `CrouchBlend`. The player: left control held,

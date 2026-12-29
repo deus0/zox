@@ -68,7 +68,7 @@ static entity view_character_kind(ecs* world, entity realm, const char* name) {
     const struct { const char* name; entity tag; } named[] = {
         { "villager", zox_id(Villager) }, { "guard", zox_id(Guard) }, { "elder", zox_id(Elder) },
         { "merchant", zox_id(Merchant) },
-        { "slime", zox_id(CharacterSlime) }, { "ghost", zox_id(Ghost) }, { "critter", zox_id(Critter) } };
+        { "slime", zox_id(CharacterSlime) }, { "jelly", zox_id(CharacterJelly) }, { "ghost", zox_id(Ghost) }, { "critter", zox_id(Critter) } };
     entity tag = 0, found = 0;
     for (byte i = 0; i < sizeof(named) / sizeof(*named); i++) {
         tag = strcmp(named[i].name, name) ? tag : named[i].tag;
@@ -186,10 +186,25 @@ static void view_character_joints(ecs* world, const ViewCharacter* view) {
     }
 }
 
+// how far under its middle it goes: its box, or the lowest its model's limbs hang (a jelly's)
+static float view_character_under(ecs* world, entity e) {
+    float under = zox_getv(e, Bounds3D).y;
+    const entity model = zox_get_link(world, e, VoxLink);
+    const ModelLimbs* limbs = zox_valid(model) && zox_has(model, ModelLimbs) ? zox_get(model, ModelLimbs) : NULL;
+    for (int i = 0; limbs && i < limbs->length; i++) {
+        under = fmaxf(under, (limbs->value[0].from.y - limbs->value[i].to.y) * zox_getv(model, BlockScale));
+    }
+    return under;
+}
+
 static byte view_character_built(ecs* world, entity e) {
     const entity skeleton = get_skeleton(world, e);
     if (!zox_valid(skeleton)) {
-        return !zox_has(e, BodyDirty);
+        return !zox_has(e, BodyDirty) && !zox_has(e, SkeletonOwner);
+    }
+    if (zox_valid(zox_get_link(world, e, ModelLink))) {      // a body of its model's limbs, no parts
+        const entity drawn = zox_get_link(world, skeleton, ActiveMesh);
+        return zox_valid(drawn) && !zox_has(drawn, SkeletonMeshStale) && is_skeleton_mesh_ready(world, drawn);
     }
     const entity body = zox_get_child_by_id(world, e, zox_id(Body)), mesh = zox_get_link(world, skeleton, ActiveMesh);
     const entity hand = zox_get_link(world, skeleton, HandBoneLink);
@@ -223,14 +238,15 @@ static int view_character_across(const ViewCharacter* view, int2 window) {
 // its cameras along with it, their middle its blocks', its feet at their bottom
 static void view_character_look(ecs* world, const ViewCharacter* view, byte row) {
     const entity e = view->npcs[row];
-    const float half = zox_getv(e, Bounds3D).y;
-    const float tall = view_character_block() * ceilf(half * 2 / view_character_block() - 0.1f);
+    const float under = view_character_under(world, e);
+    const float high = under + zox_getv(e, Bounds3D).y;
+    const float tall = view_character_block() * ceilf(high / view_character_block() - 0.1f);
     const int2 window = zox_getv(main_app, WindowSize);
     const byte angles = view_character_angles(view);
     const int count = view->count * angles, across = view_character_across(view, window);
     const float shown = tall * (window.y / (float) (count / across)) / view_room(window, count, across, view_character_wide);
     const float away = view_away(shown, view_character_fill, view_character_fov);
-    const float3 middle = float3_add(zox_getv(e, Position3D), (float3) { 0, tall * 0.5f - half, 0 });
+    const float3 middle = float3_add(zox_getv(e, Position3D), (float3) { 0, tall * 0.5f - under, 0 });
     for (byte i = 0; i < angles; i++) {
         const entity camera = view->cameras[row * angles + i];
         const float3 eye = float3_add(middle, float3_scale(float3_normalize(view_character_ways[view->panel ? view->panel - 1 : i]), away));
@@ -242,7 +258,7 @@ static void view_character_look(ecs* world, const ViewCharacter* view, byte row)
 static void view_character_open_row(ecs* world, ViewCharacter* view, byte row) {
     const float block = view_character_block();
     const float3 at = zox_getv(view->npcs[row], Position3D);
-    const float ground = at.y - zox_getv(view->npcs[row], Bounds3D).y;
+    const float ground = at.y - view_character_under(world, view->npcs[row]);
     const byte angles = view_character_angles(view);
     const int across = view_character_across(view, zox_getv(main_app, WindowSize));
     for (byte i = 0; i < angles; i++) {

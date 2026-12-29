@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # What a character's body does on real ground, filmed from four sides (the game's --view-motion, src/npcs/dbg/view_motion.c)
 #   bash bsh/tool.sh view_motion <motion>[,more] [--kind <kind>] [--gif] [--mp4] [--fps <30|60>] [--slow <n>]
-#     [--size <WxH>] [--panel <front|side|back|above>] [--game <name>] [--seed <n>] [--out <folder>] [--nobuild]
+#     [--size <WxH>] [--panel <front|side|back|above|round>] [--game <name>] [--seed <n>] [--out <folder>] [--nobuild]
 #   - motions: death, shove (a light one, a hard one), walk, run, stop, stairs, slope, punch, reach, stand,
 #     punch_wall, reach_wall, death_stairs, death_edge, jump, crouch, drop (off a ledge); or all
 #   - <folder>/<motion>_<kind>.gif and .mp4 (it needs ffmpeg), both unless one's asked for; _strip.png: eight moments from
@@ -11,7 +11,7 @@
 #     their bodies cost a frame
 #   - --kind: a villager unless said, as view_character's; --game: the one whose realm it's from (zoxel), bsh/shared/game.sh's unless said
 #   - --fps: the game's own steps a second (30), a frame each, however slow the computer; --slow 4: played four times slower
-#   - --size: the mp4's, 1280x720 unless said, the gif's half that; --panel: that side alone
+#   - --size: the mp4's, 1280x720 unless said, the gif's half that; --panel: that side alone, round closer and turning round it
 set -uo pipefail
 cd "$(dirname "$0")/../.."
 source bsh/devops/pictures.sh
@@ -47,7 +47,7 @@ while [[ $# -gt 0 ]]; do
 done
 [[ "${fps}" =~ ^[1-9][0-9]*$ && "${slow}" =~ ^[1-9][0-9]*$ ]] || { echo "!! --fps and --slow take a number"; exit 1; }
 [[ "${size}" =~ ^[0-9]*[02468]x[0-9]*[02468]$ ]] || { echo "!! --size takes WxH, both even"; exit 1; }
-[[ -z "${panel}" || "${panel}" =~ ^(front|side|back|above)$ ]] || { echo "!! --panel takes front, side, back or above"; exit 1; }
+[[ -z "${panel}" || "${panel}" =~ ^(front|side|back|above|round)$ ]] || { echo "!! --panel takes front, side, back, above or round"; exit 1; }
 [[ ${gif} == 0 && ${mp4} == 0 ]] && gif=1 && mp4=1
 if [[ ${mp4} == 1 ]] && ! command -v ffmpeg > /dev/null; then
     echo "> no ffmpeg, so no mp4"

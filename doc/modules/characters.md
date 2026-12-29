@@ -65,6 +65,20 @@ One way for every character, 3D or 2D ([jump](../../src/characters/jump/_.c)). I
 
 Tests: `jump_asked`, `jump_landed`, `jump_strokes` (bare characters at 240, 60 and 10 frames a second), `jump_uneven`, `jump_press`, `jump_tap`.
 
+### Floating
+
+`float_begin(world, kind, metres)` makes a kind of character float ([floats](../../src/characters/floats/_.c)), a jelly at 1.1 over its ground.
+
+- **Its force** (`float_system`): held up against its gravity, pushed as its bell closes and drawn down by the same over the whole beat (`FloatPulse`), so
+  it rises and sinks about its height. A weak spring brings it back to `FloatHeight` and a slow push that turns by its seed keeps it drifting.
+  Only forces, so a hit moves it and it comes back. Dead, asleep or held still it has none
+- **Its ground** is what's under it by a probe (`SurfaceProbe`), blocks, smooth ground or a crate, up to `float_reach` under its height. Over none it sinks
+- **It swims**: the move pushes it as its bell closes (`float_stroke`), so it's slow to speed up and to stop
+- **Its bell** (`BellBone`) gets narrower and taller with the beat (`float_squeeze_system`), what hangs from it is taken along ([tentacles](bones.md#tentacles))
+- `Flying` (physics3) isn't used for it: a byte that's on or off has no height to hold
+
+Tests: `float_height`.
+
 ---
 
 ## Where Things Live

@@ -9,6 +9,7 @@
 #include "hit_sound_links.c"
 #include "crouch_speed.c"
 #include "jump.c"
+#include "floats.c"
 #include "character2.c"
 #include "character2_flow.c"
 #include "player_start.c"
@@ -19,6 +20,9 @@ void zox_tsts_characters(ecs* world) {
     zox_tsts_doorway(world);
     zox_tsts_character_light(world);
     zox_tsts_step_gap(world);
+    zox_tst_add("float_height", zox_tst_maths_ready, zox_tst_float_height_check, 10);
+    zox_tst_set_setup("float_height", NULL, 1);
+    zox_tst_set_manual("float_height");
     zox_tst_add("jump_asked", zox_tst_maths_ready, zox_tst_jump_asked_check, 10);
     zox_tst_set_setup("jump_asked", NULL, 1);
     zox_tst_add("jump_landed", zox_tst_maths_ready, zox_tst_jump_landed_check, 10);

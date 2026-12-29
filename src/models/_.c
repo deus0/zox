@@ -111,6 +111,7 @@ void import_models(ecs* world) {
     add_graph_node_kind("stripes", zox_id(ModelGraph), spawn_node_model_stripes_default);
     add_graph_node_kind("limbs", zox_id(ModelGraph), spawn_node_model_limbs_default);
     add_graph_node_kind("clumps", zox_id(ModelGraph), spawn_node_model_clumps_default);
+    add_graph_node_kind("bell", zox_id(ModelGraph), spawn_node_model_bell_default);
     add_graph_node_kind("end", zox_id(ModelGraph), spawn_node_model_end);
     add_node_preview(spawn_model_preview);                      // and its previews (eve/snapshot.c)
     node_graph_spawn_new = spawn_model_graph_new;               // and its New > Graph

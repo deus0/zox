@@ -167,14 +167,12 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - [ ] [textures] cracks the same if it fits (their frames are drawn as a block is hit), then `TextureFrames` is gone
       - [ ] [animations] one system steps a flow, for textures and models alike
 16. [ ] [models] the Outlines setting is a scale (2026-12-29): 0 none, 1 half dark, 2 full, for block models and plain textures alike
-17. [ ] [npcs] a floating jelly, a slime's kin (asked 2026-12-29), its design in [animations.md](../design/animations.md#a-floating-jelly). Once arms and
-      legs are in (item 13), whose muscles and touching of the terrain its tentacles use
-      - floats at a height over the ground by a force of its own, `Flying` is there for it and unused today
-      - its bell and tentacles as a skeleton: chains of short bones, soft joints and weak muscles
-      - its tentacles are its body and not a skill (2026-12-29). A skill that stretches them out to reach someone can come after
-      - its model from a graph, see through, its colours the realm's, a few kinds by seed. Where they live: caves, water's edge, forests at night
-      - one in the main menu, the pal of the npc walking round there (2026-12-29): it floats along after them and makes the scene. Wanted the same
-        evening: a first one with its bell, drifting and tentacles that trail, no skill
+17. [ ] [npcs] a floating jelly, a slime's kin (asked 2026-12-29), its design in [animations.md](../design/animations.md#a-floating-jelly). Its body is in
+      and one is in the main menu
+      - [ ] where they live: caves, water's edge, forests at night. The game's realm has its kind, spawning nowhere
+      - [ ] dead, its bell goes flat and its tentacles heap up under it
+      - [ ] seen when its walker turns a corner: it slips out of view, and hurrying after them its tentacles stream out flat
+      - [ ] a skill that stretches its tentacles out to reach someone: a grab and a sting
       - wings after it, for what truly flies
 18. [ ] [turrets] shots worth seeing (asked 2026-12-29): today a plain cube of 10 cm by the shoot skill, too small to see across a square
       - a bullet with a model of its own, made by a graph: one leaves the barrel at a time, pointing the way it flies. The skill says its model,

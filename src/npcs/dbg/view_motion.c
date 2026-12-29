@@ -7,7 +7,8 @@
 //  - its cameras go along with it, not with each sway of it
 //  - each frame a step long whatever it took: frame_<n>.bmp, and what its feet, hands and bones did, a line at the end
 //  - --view-motion-kind <kind>: as view_character's, a villager unless said; --view-motion-seed <the realm's>
-//  - --view-motion-fps <n>: the game's steps a second; --view-motion-panel <front|side|back|above>: that one alone
+//  - --view-motion-fps <n>: the game's steps a second; --view-motion-panel <front|side|back|above|round>: that one alone,
+//    round closer and turning round it, once in view_motion_round_seconds
 //  - --view-motion-out <folder>
 //  - --view-motion-crowd <n>: that many of them do it, none filmed: what their bodies cost a frame, over its last half
 #define view_motion_chunks 5            // ahead of where it starts, a row of three across
@@ -25,6 +26,9 @@
 #define view_motion_wide 1.5f           // of a panel's height, its width
 #define view_motion_slack 0.1f          // metres it goes before its cameras do, staying where it is
 #define view_motion_room 1.6f           // of its height, what its cameras show
+#define view_motion_round (view_character_panels + 1)    // a panel that goes round it, closer
+#define view_motion_round_room 1.15f
+#define view_motion_round_seconds 10.0f
 #define view_motion_bones 64
 #define view_motion_crowd_most 32
 #define view_motion_systems 5
@@ -422,7 +426,8 @@ static inline byte view_motion_angles(const ViewMotion* view) {
 }
 
 static void view_motion_look(ecs* world, ViewMotion* view) {
-    const float tall = view_motion_room * view->tall;
+    const byte turns = view->panel == view_motion_round;
+    const float tall = (turns ? view_motion_round_room : view_motion_room) * view->tall;
     const byte goes = view_motion_kinds[view->motion].goes;
     const float3 at = zox_getv(view->npc, Position3D);
     const float slack = goes ? 0 : view_motion_slack;
@@ -431,11 +436,13 @@ static void view_motion_look(ecs* world, ViewMotion* view) {
     if (far_off > slack) {
         view->middle = float3_add(view->middle, float3_scale(off, (far_off - slack) / far_off));
     }
-    const float ground = view_motion_ground(view, view_motion_scale(world, view), view->middle) + tall * 0.36f;
+    const float ground = view_motion_ground(view, view_motion_scale(world, view), view->middle) + tall * (turns ? 0.5f : 0.36f);
     view->middle.y += (ground - view->middle.y) * (1 - expf(-6.0f / view->fps));
     const float away = view_away(tall, view_character_fill, view_character_fov);
     for (byte i = 0; i < view_motion_angles(view); i++) {
-        const float3 eye = float3_add(view->middle, float3_scale(float3_normalize(view_character_ways[view->panel ? view->panel - 1 : i]), away));
+        const float angle = 2 * M_PI * view->shots / (view_motion_round_seconds * view->fps);
+        const float3 way = turns ? (float3) { sinf(angle), 0.12f, cosf(angle) } : view_character_ways[view->panel ? view->panel - 1 : i];
+        const float3 eye = float3_add(view->middle, float3_scale(float3_normalize(way), away));
         zox_setv(view->cameras[i], Position3D, eye);
         zox_setv(view->cameras[i], Rotation3D, camera_look_at(eye, view->middle));
     }
@@ -455,7 +462,8 @@ static void view_motion_open(ecs* world, ViewMotion* view) {
     const byte count = view_motion_angles(view);
     const int across = view_across(zox_getv(main_app, WindowSize), count, view_motion_wide);
     view->middle = float3_add(view->start, (float3) { 0, 0.5f, 0 });
-    view->tall = 2 * zox_getv(view->npc, Bounds3D).y;
+    const byte floats = zox_has(view->npc, FloatHeight);
+    view->tall = zox_getv(view->npc, Bounds3D).y + (floats ? zox_getv(view->npc, FloatHeight) : zox_getv(view->npc, Bounds3D).y);
     for (byte i = 0; i < count; i++) {
         view->cameras[i] = spawn_viewport_camera(world, main_app, view->middle, quaternion_identity, view_character_fov,
             viewport_grid_cell(i, across, count / across));
@@ -538,8 +546,9 @@ static byte view_motion_stage(ecs* world, ViewMotion* view) {
                 return view_motion_ends;
             }
             // where it was put, whatever it landed on
-            return zox_getv(view->npc, Grounded) == ground_state_grounded && zox_has(view->npc, SimulationNear) &&
-                view->frames > view->fps ? view_motion_films : view_motion_lands;
+            // (one that floats comes to its height)
+            return (zox_has(view->npc, FloatHeight) ? view->frames > view->fps * 5 : zox_getv(view->npc, Grounded) == ground_state_grounded) &&
+                zox_has(view->npc, SimulationNear) && view->frames > view->fps ? view_motion_films : view_motion_lands;
         default:
             if (t >= 0) {
                 for (int i = 0; i < view->crowd - 1; i++) {
@@ -625,6 +634,7 @@ static void process_launch_view_motion(iter* it) {
             for (byte j = 0; j < view_character_panels; j++) {
                 view->panel = strcmp(view_character_panel_names[j], argv[2]) ? view->panel : j + 1;
             }
+            view->panel = strcmp("round", argv[2]) ? view->panel : view_motion_round;
         }
     }
 }

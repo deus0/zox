@@ -11,6 +11,10 @@
 #define muscle_quickest 1200.0f     // and at most: fingers weigh next to nothing
 #define muscle_fastest 25.0f         // radians a second, no muscle turns a joint faster
 #define limp_drag 7.0f              // of its spin, a second
+#define trail_fall 0.06f            // seconds of its gravity a tentacle's falls at, in the air: what it weighs against its drag
+#define trail_pull 0.5f             // of its gap a second its weak muscles close
+#define trail_fastest 4.0f          // metres a second it feels itself carried
+#define trail_step 0.02f            // seconds, a longer frame is more of them
 
 // radians a second squared it can turn its limb by, with a weight in its hand
 static float muscle_quick(const joint_load* load, float held, float held_off, float gravity) {
@@ -57,4 +61,23 @@ static float3 limp_spin(float3 spin, const joint_load* load, float4 rotation, fl
         spin = float3_add(spin, float3_scale(float4_rotate_float3(quaternion_inverse(rotation), pull), dt));
     }
     return float3_scale(spin, expf(-limp_drag * dt));
+}
+
+// a tentacle's bone after a frame, the world's: light and thin, the air stops it as soon as nothing moves it, so it goes as
+//  fast as it's driven and no spin's kept. Its weight sinks it (falls, slowly), being carried leaves it behind (carried,
+//  metres a second), its muscles pull it a little to its pose
+static float4 trail_turned(float4 rotation, float4 pose, const joint_load* load, float3 falls, float3 carried, float dt) {
+    const float each = load->inertia > 1e-9f ? load->mass / load->inertia : 0, fast = float3_length(carried);
+    const float3 blown = float3_sub(falls, float3_scale(carried, fast > trail_fastest ? trail_fastest / fast : 1));
+    const int steps = 1 + (int) (dt / trail_step);
+    for (int i = 0; i < steps; i++) {
+        const float3 lever = float4_rotate_float3(rotation, load->centre);
+        const float3 gap = physics3_rotation_turn(quaternion_rotate(pose, quaternion_inverse(rotation)));
+        const float3 turn = float3_scale(float3_add(float3_scale(float3_cross(lever, blown), each), float3_scale(gap, trail_pull)), dt / steps);
+        const float much = float3_length(turn);
+        if (much > 1e-7f) {
+            rotation = quaternion_normalize2(quaternion_rotate(quaternion_from_axis_angle(float3_scale(turn, 1 / much), much), rotation));
+        }
+    }
+    return rotation;
 }

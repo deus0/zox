@@ -136,7 +136,7 @@ bash bsh/tool.sh view_character merchant --painted           # the skin painted 
 bash bsh/tool.sh view_character merchant --builds --joints   # every joint through all it can do, for tears and skin through cloth
 ```
 
-A realm's kinds (elder, merchant, guard, villager, slime, ghost, critter, or a kind's own name) alone on plain ground: front, left, back
+A realm's kinds (elder, merchant, guard, villager, slime, jelly, ghost, critter, or a kind's own name) alone on plain ground: front, left, back
 and from above, still and walking, in `out/view_character/` or `--out <folder>`. It leaves `<kinds>_idle.png`, `<kinds>_walk.png`,
 `<kinds>_walk_strip.png` (a step cycle's eight moments), and `<kinds>.gif` and `<kinds>.mp4`, which loop. The distance is the same for
 all as many blocks tall, so two pictures compare. `--layout` places each kind's four

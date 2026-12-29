@@ -71,6 +71,11 @@ static inline void setup_character3(
     if (zox_valid(material)) {
         zox_link(world, e, MaterialLink, material);
     }
+    // its kind's core (a jelly's, in a body of limbs)
+    const entity core = zox_get_link(world, prefab, CoreLink);
+    if (zox_valid(core)) {
+        zox_link(world, e, CoreLink, core);
+    }
     // its kind's streamer (a ghost's particles off its hips), its own: a kind's children aren't its instances'
     const entity streamer = zox_get_child_by_id(world, prefab, zox_id(ParticleStreamer));
     if (zox_valid(streamer) && !zox_valid(zox_get_child_by_id(world, e, zox_id(ParticleStreamer)))) {

@@ -47,6 +47,7 @@ module of the module that owns it, with a test of several programs (network_lan)
 	- a server of our own for it, later (2026-12-29), its address in the game's data and never in the engine's code. Oracle's free one gives an arm machine
 	  of 2 cores and 12 GB and 10 TB out a month, and may take back one that sits idle for a week, so a build for arm linux without graphics
 - Two players of a split screen in a room: the second is sent to nobody, and what it says comes under the first's name
+- `--splitscreen` with no gamepad ignores scripted input, so a test of two players needs one
 - The host closed or lost: a client is told nothing on screen and plays on alone, till the host's drop is handled
 - A room lets in more than the 32 it handles
 - Bandwidth: transforms quantized and only when changed, only what's near each player (interest), batched packets

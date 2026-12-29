@@ -17,12 +17,12 @@ One line each, its next step named. One that stops with work left has it handed 
 | npc brains: their ways home at dusk and through doors are in, two brains tried beside the plain way now, steering and keeping upright (the neurals worker) | 0.3 item 2 | one view of what an npc is up to that grows with each, then stepping round each other |
 | new blocks from graph files, one a task, and turret shots (bullet, smoke, laser), by the local model | 0.3 items 12 and 18 | the rarest metals' turrets shoot the laser |
 | the last systems off the main thread by the local model, fewer phases beside it (15, from 20) | 0.3 item 9 | the other 5 phases of step 1, then poses by their skeleton |
-| playing together, the sharing plan ([net_sync.md](../plans/net_sync.md)): chat, the players' list and step 1 are in. Step 2 too, saves and sharing use one tree code in `src/_/trees`. Step 3 is made (a thing shared comes, changes and goes) and waits for a yes, as core's tree code grew with it. On step 4 now, only what's near | 0.3 item 21 | step 5, small packets, then npcs |
-| a floating jelly for the main menu, its body first (begun 2026-12-29) | 0.3 item 17 | its skills, a grab and a sting |
+| playing together, the sharing plan ([net_sync.md](../plans/net_sync.md)): chat, the players' list and steps 1 and 2 are in. Steps 3, 4 and 5 are made on a branch (a thing shared comes, changes and goes, to who is near, and moves in small packets) and wait for a yes, as core's tree code grew with them. On step 6 now, npcs | 0.3 item 21 | step 7, block edits |
 | unlimited blocks: the plan is written ([unlimited_blocks.md](../plans/unlimited_blocks.md)), a yes to it is waited for | [next.md](next.md) | its step 1, tables as long as the realm has blocks |
 
 ## Paused
 Begun, nobody on them now.
+- the floating jelly ([current.md](current.md) 0.3 item 17): its body floats in the main menu. Next where they live, then its skills, a grab and a sting
 - arms and legs by their muscles ([current.md](current.md) 0.3 item 13): both are in. Next what they cost, feet on smooth ground, balance by the muscles, then
   first person and VR bodies a little ahead of the hands, the pose phase out, fingers that curl
 - shops ([current.md](current.md) 0.3 item 10): buying is in. Next selling, the stop at the door, then the smithy, farmhouse and guard tower, the houses' polish

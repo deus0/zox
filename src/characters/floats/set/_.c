@@ -1,0 +1,11 @@
+const float float_beat = 2.6f;          // seconds a beat
+const float float_closes = 0.32f;       // of a beat its bell closes in, opening the rest of it
+const float float_push = 0.6f;          // metres a second a beat gives it, up
+const float float_spring = 1.1f;        // a second squared: how it's drawn to its height
+const float float_drag = 1.1f;          // a second, up and down: a bell's wide
+const float float_gives = 0.7f;         // metres off its height, further it's drawn no harder
+const float float_drift = 0.14f;        // metres a second squared, any way along the ground
+const float float_reach = 4;            // metres under its height it feels the ground for
+const float2 float_grip = { 0.04f, 0.3f };     // of a walker's push its strokes have, its bell open and closing
+const float2 float_paces = { 0.88f, 1.14f };     // each its own beat, of that, by its seed
+const float2 float_squeeze = { 0.2f, 0.16f };   // closed, how much narrower and taller its bell is

@@ -12,6 +12,8 @@ UI, map, inputs, editor: features to do, by module. The near queue is in [next.m
 - Game uis in the realm's colours, so play feels apart from the main menu
 - Button highlights: their own HighlightColor and outline colour, lerped to, not just brightness
 - A smaller close button: a square with a circle pattern, an icon instead of the X
+- The quest tracker's text is cut off in a small window and in split screen (2026-12-29)
+- The font's brackets and apostrophe are hard to read (2026-12-29)
 - Glyphs for keys and buttons
 - Loading screen: a cancel button (queued: loading-cancel), what the realm is doing (queued: loading-realm-stage)
 - The game log ([logs.md](../modules/logs.md)), to decide or do (2026-12-24):

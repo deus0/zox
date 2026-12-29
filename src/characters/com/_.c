@@ -6,6 +6,7 @@ zox_tag(CharacterLink);      // links any entity to a character
 zox_tag(CharacterLinks);   // links to many character metas, i.e. from a realm
 zox_tag(GenerateCharacters);  // a realm's character kinds to make: its work
 zox_tag(CharacterSlime);   // a slime character meta
+zox_tag(CharacterJelly);   // a jelly's, a soft bell that floats
 zox_tag(Villager);         // a character meta living in towns, spawns most there (npcs/fun/population.c)
 zox_tag(Guard);           // a villager kind keeping its town: armoured, armed (the game dresses it)
 zox_tag(Elder);           // a villager kind that speaks for its town: one in each, by its square (npcs/sys/elder.c)
@@ -30,6 +31,7 @@ void zox_components_characters(ecs* world) {
     zoxd_nf_links(CharacterLinks);
     zoxd_tag_event(GenerateCharacters);
     zoxd_tag(CharacterSlime);
+    zoxd_tag(CharacterJelly);
     zoxd_tag(Villager);
     zoxd_tag(Guard);
     zoxd_tag(Elder);

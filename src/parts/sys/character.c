@@ -18,6 +18,9 @@ void character_body_spawn_system(iter* it) {
         if (state->value != zox_dirty_active) {
             continue;
         }
+        if (zox_valid(zox_get_link(world, e, ModelLink))) {
+            continue;       // its body is its model's limbs, it has no parts
+        }
         // its build from its seed, in its kind's range (fun/build.c); kept once it has one (a saved character's)
         if (!zox_has(e, BodyBuild) && zox_has(e, Seed)) {
             const float4 range = zox_has(e, BodyBuildRange) ? zox_getv(e, BodyBuildRange) : body_build_range_any;

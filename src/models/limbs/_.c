@@ -2,6 +2,7 @@
 #include "set/_.c"
 #include "gen/limb.c"
 #include "gen/clump.c"
+#include "fun/bell.c"
 #include "fun/trunk.c"
 #include "ins/node.c"
 #include "ins/body.c"

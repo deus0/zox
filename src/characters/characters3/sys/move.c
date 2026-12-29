@@ -112,7 +112,8 @@ void character3_move_system(iter* it) {
             movement.z *= crouch_speed;
         }
         // its ground's grip (ice's little): its push as its drag, the same top speed, slower to it and to a stop
-        const float grip = physics3_grip(world, e);
+        //  one that floats swims, in strokes (floats)
+        const float grip = physics3_grip(world, e) * (zox_has(e, FloatPulse) ? float_stroke(zox_getv(e, FloatPulse)) : 1);
         movement.x *= grip;
         movement.z *= grip;
         // along the ground: flat against its up (its gravity's, any way)

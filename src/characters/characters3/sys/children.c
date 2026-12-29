@@ -2,6 +2,7 @@
 //  - with a model: a renderer child instancing its models lod mesh
 //  - CharacterUnique: a cloned vox child with its own lod meshes, and a renderer child for those
 //  - SkeletonOwner: a combined vox child for its body parts, and a skeleton child (SkeletonLink)
+//    - with a model too: its body is the limbs that one grew (models/limbs), a jelly
 // NOTE: Spawned from a system so meta characters (prefabs) don't get children
 void character_children_spawn_system(iter* it) {
     zox_sys_on_begin();
@@ -16,6 +17,10 @@ void character_children_spawn_system(iter* it) {
         zox_sys_i(RenderDepth, rdepth);
         entity model = zox_get_link(world, e, ModelLink);
         if (state->value != zox_dirty_active) {
+            continue;
+        }
+        if (zox_has(e, SkeletonOwner) && zox_valid(model)) {
+            limbs_body_begin(world, e, model);
             continue;
         }
         if (zox_has(e, SkeletonOwner)) {
