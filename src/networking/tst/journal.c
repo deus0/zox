@@ -63,5 +63,8 @@ void zox_tst_network_journal_check(ecs* world) {
     zox_net_lose_percent = 0;
     zox_tst_check(zox_tst_journal_next == zox_tst_journal_count, "[%i] of [%i] entries came", zox_tst_journal_next, zox_tst_journal_count);
     zox_tst_check(!zox_tst_journal_wrong, "[%i] came out of order or not whole", zox_tst_journal_wrong);
+    // a race is luck, so by where they run: a worker reads what another put in the room, only a barrier has it done by then
+    zox_tst_check(zox_has_id(zox_id(packet_recieve_system), zoxp_update) && !zox_has_id(zox_id(net_journal_receive_system), zoxp_update),
+        "a room's segments are read as they're still put in it");
     zox_tst_check(zox_tst_journal_back == 1, "[%i] came the other way, expected one", zox_tst_journal_back);
 }

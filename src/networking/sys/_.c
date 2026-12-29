@@ -24,9 +24,10 @@ void zoxd_systems_networking(ecs* world) {
         [out] networking.NetSegments,
         [none] networking.PacketReciever,
     );
+    // after a barrier: a room's segments are put in it by another worker than its connections' (tst network_journal)
     zox_system(
         net_journal_receive_system,
-        zoxp_update,
+        zoxp_queue_process,
         [in] networking.SocketLink(up),
         [in] networking.NetSegments(up),
         [in] networking.TargetNetAddress,

@@ -7,6 +7,15 @@ out as food. Its tests rolled the kinds, never an item out of a realm.
 - A test asks for the thing itself, the item in the chest, not only the roll before it
 - Found because a new test failed and wasn't made to pass by changing the test
 
+## A parent read while another worker wrote it, 2026-12-29
+
+A room's packets were put in the room by one system and read by its connections through `(up)` in the next, both in `zoxp_update`. Each test passed: they had
+few packets. With 70 npcs and three peers the host crashed within a second, every time, as the array moved while it was read.
+
+- One worker has a row, but not its parent's, nor what it links to ([thread_safety.md](../engine/thread_safety.md)). A system that reads what another writes there goes
+  after a barrier: `zoxp_queue_process` for what's filled in the update
+- What's built for many is run once with many, in an optimised build, before it's called done
+
 ## The main thread blamed on flecs, 2026-12-29
 Five of the turrets' systems and the pounce were on the main thread. The turrets' because they read their base, a parent, and a line in the
 docs said flecs can't search up a tree on several threads. It can: the line came from an old crash and was never tried again. The

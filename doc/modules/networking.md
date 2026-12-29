@@ -80,6 +80,7 @@ room or a client's host connection, so any two machines can have one. A client's
 - the other side answers with how many bytes it has. What's lost is sent again after 0.2 seconds, with all that came after it, for as long as the connection is there. So
   a lost packet holds up what's behind it
 - 16 packets at most are out unanswered
+- what came is taken out of the room in `zoxp_queue_process`, after a barrier: the room's packets are put in it by another worker than its connections'. A system in `zoxp_update` reads it the frame after
 
 ## What's shared
 
