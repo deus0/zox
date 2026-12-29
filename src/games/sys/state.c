@@ -127,7 +127,9 @@ void game_state_system(iter* it) {
             }
         } else if (target->value == zox_game_state_the_clean) {
             // a save that failed is retried: its realm (its prefabs) waits for it
-            is_update = !game_realm_journals_open(world, realm);
+            // (the screen fades out first: the realm doesn't vanish in front of it)
+            is_update = !game_realm_journals_open(world, realm) &&
+                (!is_end_game_delays || zox_current_time - time->value >= zox_game_fade_time);
         } else {
             is_update = 1;
         }

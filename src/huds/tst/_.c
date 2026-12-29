@@ -4,6 +4,7 @@
 #include "boots.c"
 #include "start_label.c"
 #include "end_game.c"
+#include "saving_screen.c"
 #include "load_bar.c"
 #include "load_lids.c"
 #include "data_mouse_corner.c"
@@ -79,6 +80,9 @@ void zox_tsts_huds(ecs* world) {
     zox_tst_huds_set_app("start_label");
     zox_tst_add("menu_flow", zox_tst_menu_flow_ready, zox_tst_menu_flow_check, 120);
     zox_tst_set_game("menu_flow");
+    zox_tst_add("saving_screen", zox_tst_saving_screen_ready, zox_tst_saving_screen_check, 30);
+    zox_tst_huds_set_app("saving_screen");
+    zox_tst_set_manual("saving_screen");
     zox_tst_add("end_game_cleanup", zox_tst_end_game_ready, zox_tst_end_game_check, 180);
     // the whole game, a minute or two: manual, its joining and split are tst split_join
     zox_tst_set_game("end_game_cleanup");

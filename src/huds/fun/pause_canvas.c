@@ -1,4 +1,5 @@
 extern entity spawn_menu_paused(ecs*, entity);
+extern entity spawn_menu_saving(ecs*, entity, const char*);
 // the pause menu: one over the whole window for every player (in split screen too), on a canvas no player owns
 //  (shared_canvas, with its own ui camera), spawned as the game pauses and gone as it plays; any player's gamepad
 //  navigates it (element_navigation_begin_system), any click resumes or leaves for all
@@ -115,13 +116,47 @@ void delayed_spawn_menu_paused(ecs* world, entity game) {
     }
 }
 
+// the saving screen, where the pause menu is: Cancel, or once it failed why with Back and Leave. Only when saving isn't done
+//  in a moment (a quick save doesn't flash it). It looks again twice a second while saving: the failed one takes the
+//  saving one's place (it carries the game's GameSavingFailed tag, to tell them apart)
+void delayed_spawn_menu_saving(ecs* world, entity game) {
+    const entity canvas = pause_menu_canvas(world);
+    if (!zox_valid(game) || zox_getv(game, GameState) != zox_game_state_saving || !zox_valid(canvas)) {
+        return;
+    }
+    delay_event(world, &delayed_spawn_menu_saving, game, zox_game_saving_screen_time);
+    const byte failed = zox_has(game, GameSavingFailed);
+    const entity shown = zox_get_child_by_id(world, canvas, zox_id(MenuSaving));
+    if (zox_valid(shown)) {
+        if (zox_has(shown, GameSavingFailed) == failed) {
+            return;
+        }
+        zox_delete(shown);
+    }
+    spawn_menu_saving(world, canvas, failed ? zox_get(game, GameSavingError)->value : NULL);
+    for (int i = 0; i < players_playing; i++) {
+        zox_each_child(world, zox_players[i], zox_id(DeviceNavigator), device) {
+            raycaster_select_element(world, device, 0);
+        }
+    }
+}
+
 // as the game pauses, the pause menu (a frame later, its canvas spawned); as it plays or ends, gone
+//  - saving, its screen after a moment (the pause menu goes, the game under it still)
 void game_state_pause_menu(ecs* world, entity game, byte state) {
     if (state == zox_game_state_paused) {
         if (!zox_huds3D) {
             spawn_shared_canvas(world);
         }
         delay_event(world, &delayed_spawn_menu_paused, game, 0.01f);
+    } else if (state == zox_game_state_saving) {
+        if (zox_valid(shared_canvas)) {
+            despawn_shared_canvas(world);    // the pause menu goes
+        }
+        if (!zox_huds3D) {
+            spawn_shared_canvas(world);      // empty till its screen's due (laid out by then)
+        }
+        delay_event(world, &delayed_spawn_menu_saving, game, zox_game_saving_screen_time);
     } else if (zox_valid(shared_canvas)) {
         despawn_shared_canvas(world);
     }

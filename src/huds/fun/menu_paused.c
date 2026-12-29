@@ -1,44 +1,30 @@
-// the game ends once the screen has faded out (the realm vanished, then it faded)
-//  - the delay could end before the fade did (0.86 faded): waits for its fade in step to finish
-void end_game_after_fade(ecs* world, entity player) {
-    const entity game = zox_valid(player) ? zox_get_link(world, player, GameLink) : 0;
+// Leave: the game saves first (games/sys/state.c), its saving screen shows if that takes a moment (pause_canvas.c); then it ends,
+//  the screen fading out before the realm goes (huds/eve/end.c)
+void button_event_end_game(ecs *world, ClickEventData event) {
+    entity game = zox_get_link(world, event.clicker, GameLink);
     if (!zox_valid(game)) {
+        zox_loge("Game Invalid in end game");
         return;
     }
-    const entity canvas = player_own_canvas(world, player);
-    const entity overlay = zox_valid(canvas) ? zox_get_child_by_id(world, canvas, zox_id(CanvasOverlay)) : 0;
-    // its first step fades in (trigger_canvas_fade_transition), then it's dark
-    if (zox_valid(overlay) && zox_has(overlay, AnimationIndex) && zox_getv(overlay, AnimationIndex) == 0) {
-        delay_event(world, &end_game_after_fade, player, 0.05);
-        return;
-    }
-    // its journals are written first (games/sys/state.c), the end follows
     const byte state = zox_getv(game, GameState);
     zox_setv(game, GameStateTarget, state == zox_game_state_playing || state == zox_game_state_paused ?
         zox_game_state_saving : zox_game_state_the_end);
 }
 
-void button_event_end_game(ecs *world, ClickEventData event) {
-    entity player = event.clicker;
-    entity game = zox_get_link(world, player, GameLink);
-    if (!zox_valid(game)) {
-        zox_loge("Game Invalid in end game");
-        return;
+// the saving screen's Cancel, or its failed one's Back: the game as it was
+void button_event_saving_cancel(ecs* world, ClickEventData event) {
+    const entity game = zox_get_link(world, event.clicker, GameLink);
+    if (zox_valid(game)) {
+        game_saving_cancel(world, game);
     }
-    const entity pause_menu = get_pause_menu(world);
-    if (zox_valid(pause_menu)) {
-        zox_delete(pause_menu);
-    }
-    if (zox_valid(shared_canvas)) {
-        despawn_shared_canvas(world);
-    }
-    if (!is_end_game_delays) {
+}
+
+// the failed screen's Leave: ends the game, what couldn't be written stays as it last saved
+void button_event_saving_leave(ecs* world, ClickEventData event) {
+    const entity game = zox_get_link(world, event.clicker, GameLink);
+    if (zox_valid(game) && zox_getv(game, GameState) == zox_game_state_saving) {
         zox_setv(game, GameStateTarget, zox_game_state_the_end);
-        return;
     }
-    // fades out, then ends (game_state_end_huds keeps it dark while the realm goes, fades the menu in)
-    trigger_canvas_fade_transition(world, player_own_canvas(world, player), end_game_delay_fade, 1);
-    delay_event(world, &end_game_after_fade, player, end_game_delay_fade);
 }
 
 void pause_resume(ecs *world, entity player) {

@@ -458,6 +458,7 @@ Sorted by duration, longest first. A test run by itself updates its own row (bsh
 | `octree_components` | 1.04 | Pass | 2026-12-05 | linux |
 | `terrain_gpu_mesh` | 1.04 | Pass | 2026-12-05 | linux |
 | `terrain_meshing_underside` | 1.04 | Pass | 2026-12-05 | linux |
+| `start_label` | 0.77 | Pass | 2026-12-29 | linux |
 | `boots` | 0.67 | Pass | 2026-12-27 | linux |
 | `animation_shake` | 0.54 | Pass | 2026-12-05 | linux |
 | `block_datas_io` | 0.54 | Pass | 2026-12-05 | linux |
