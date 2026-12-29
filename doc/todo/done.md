@@ -4,6 +4,8 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 **Contents:** [12-29](#2026-12-29) · [12-28](#2026-12-28) · [12-27](#2026-12-27) · [12-26](#2026-12-26) · [12-25](#2026-12-25) · [12-24](#2026-12-24) · [12-23](#2026-12-23) · [12-22](#2026-12-22) · [12-21](#2026-12-21) · [12-19](#2026-12-19) · [12-15](#2026-12-15) · [12-14](#2026-12-14) · [12-12](#2026-12-12) · [12-11](#2026-12-11) · [12-10](#2026-12-10) · [12-09](#2026-12-09) · [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
 ## 2026-12-29
+- 2026-12-29 [textures] zixel is drawn from texture files: tiles by what is beside them, trees behind the ground, a character of curves that walks,
+  leaps, turns round and lands. Sand reads as sand in every realm
 - 2026-12-29 [vodes] a gamepad was stuck in a bed, a chest and a sign, nothing selected: they changed the player's state and never said so, so its
   navigator stayed off as in play. One function does both now (`player_state_to`), and B or Escape gets out of bed as "Wake" does (tst window_back,
   bed_pad)

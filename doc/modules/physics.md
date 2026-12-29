@@ -58,6 +58,18 @@ ground walked on is `zox_block_air`. It sets `Grounded`, so [jumping](characters
 `set_character2_jumper` gives a character gravity, `jump2_force_system` kicks it to `zox_jump_tiles2` tiles high.
 Tests: `tile_collision` (10, 30 and 60fps).
 
+### Scenery
+
+`src/terrains/tiles/scenery/`: what stands on the ground behind it (trees, bushes), touched by nothing.
+
+- `spawn_scenery2_kind(world, realm, name, block, chance, graph, looks)` adds a kind to a realm: the block it stands on, its
+  chance of a hundred spots, its texture graph and how many seeds of it are drawn
+- a chunk made or changed stands its own again (`GenerateScenery2`, `scenery2_stand_system`): a spot is a column whose roll by
+  the realm's seed is the least of those round it, on a tile with nothing over it. The same each time, freed with the chunk
+- they share their kind's pictures and one material, and draw behind the tiles by `PictureDepth`
+
+Test: `tile_scenery`.
+
 ## The rule: add forces, never set velocity
 
 Systems **add** to `Acceleration3D` (and `Alpha3D` for spin), they never set or change `Velocity3D`, `Omega3D` or a

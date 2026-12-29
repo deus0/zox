@@ -43,7 +43,9 @@ typedef struct {
     byte count, more;       // the inputs it keeps, and has it more
     StackInput inputs[node_step_inputs];
 } StackStep;
-#define node_stack_max 64
+// a graph is as deep as it has nodes, each the child of the one before: flecs stops at 128 deep (FLECS_DAG_DEPTH_MAX), so under it
+//  with room for a pin and what the graph itself is in. A step is 208 bytes, 23 KB a graph with a stack; an array by it 1 KB at most
+#define node_stack_max 112
 #define node_stack_variables 64
 typedef struct {
     entity graph;           // its graph's: a copy's (a cloned or instanced graph) compiled again for its own nodes

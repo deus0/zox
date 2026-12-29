@@ -188,6 +188,7 @@ static byte nodegraph_capture_ready(ecs* world) {
         phase++;
     } else if (phase == 4) {
         zox_tst_waiting = "the fitted nodegraph and its rendered labels";
+        draw_textures_now(world);   // its window is as big as its graph, a frame of it slow: all drawn at once
         const entity list = get_editor_window_list(world, capture_window);
         entity icons[node_stack_max];
         const int icon_count = list ? zox_get_children_by_id(world, list, icons, node_stack_max, zox_id(NodegraphStepIcon)) : 0;

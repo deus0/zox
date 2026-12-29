@@ -100,6 +100,7 @@ static void texture_curve_step(const StackRun* run, entity e, TextureData* data,
 
 // a head's hair: its locks placed round it by the seed, each a curve that hangs (texture_curve_hang)
 //  - behind it: from its crown to its nape, falling. Over it: its mass, from nape to brow, with a fringe over the face and a bright streak
+//  - "side" is which way its head looks: 1 its picture's, -1 the other, between them it's seen from the front
 static void texture_hair_step(const StackRun* run, entity e, TextureData* data, int2 size) {
     const StackInput head = stack_input_find(run, zox_id(PinPosition));
     const float phase = texture_turn(run->world, e), unit = texture_units(run->world, e) / size.x;
@@ -110,11 +111,12 @@ static void texture_hair_step(const StackRun* run, entity e, TextureData* data, 
     const float spread = texture_input_float(run, zox_id(PinFan), 40), wave = texture_input_float(run, zox_id(PinCurl), 10);
     const float turn = texture_input_float(run, zox_id(PinTurn), 0), width = texture_input_float(run, zox_id(PinWidth), 4);
     const float shade = texture_input_float(run, zox_id(PinShade), 0.35f);
+    const float side = texture_input_float(run, zox_id(PinSide), 1);
     const color c = texture_input_tone(run);
     TextureShape mass = create_texture_shape(size);
     if (over) {
-        const TextureCurve cap = { { { at.x - radius * 0.75f, at.y - radius * 0.35f }, { at.x - radius * 0.65f, at.y + radius * 0.35f },
-            { at.x - radius * 0.05f, at.y + radius * 0.7f }, { at.x + radius * 0.6f, at.y + radius * 0.5f } },
+        const TextureCurve cap = { { { at.x - side * radius * 0.75f, at.y - radius * 0.35f }, { at.x - side * radius * 0.65f, at.y + radius * 0.35f },
+            { at.x - side * radius * 0.05f, at.y + radius * 0.7f }, { at.x + side * radius * 0.6f, at.y + radius * 0.5f } },
             { radius * 0.6f, radius * 1.05f, radius * 1.05f, radius * 0.6f }, 4, 0 };
         texture_shape_curve(&mass, size, unit, &cap);
     }
@@ -123,8 +125,8 @@ static void texture_hair_step(const StackRun* run, entity e, TextureData* data, 
         const float part = locks > 1 ? (float) i / (locks - 1) : 0.5f, own = texture_random(seed, i, over), other = texture_random(seed, i, 2 + over);
         // over: from behind the ear to the brow, shorter to the front. Behind: down its back, the lowest first
         const float place = over ? 170 - 130 * part : 215 - 95 * part, out = over ? 0.55f : 0.7f;
-        const float2 root = { at.x + cosf(place * degreesToRadians) * radius * out, at.y + sinf(place * degreesToRadians) * radius * out };
-        const float way = turn + (over ? spread * (part - 0.3f) : spread * (0.1f - part)) + 14 * (own - 0.5f);
+        const float2 root = { at.x + side * cosf(place * degreesToRadians) * radius * out, at.y + sinf(place * degreesToRadians) * radius * out };
+        const float way = side * (turn + (over ? spread * (part - 0.3f) : spread * (0.1f - part)) + 14 * (own - 0.5f));
         curves[i] = (TextureCurve) { { root }, { width * (0.85f + 0.4f * other) }, 1, 0 };
         texture_curve_hang(run, e, &head, &curves[i], length * (0.75f + 0.5f * own) * (over ? 1.3f - 0.95f * part : 1), way, 0.9f,
             wave * (other > 0.5f ? 1 : -1), 0.06f * part);
@@ -143,7 +145,7 @@ static void texture_hair_step(const StackRun* run, entity e, TextureData* data, 
     for (int p = 0; p < size.x * size.y && over; p++) {
         const float2 from = { (p % size.x + 0.5f) * unit - at.x, (p / size.x + 0.5f) * unit - at.y };
         const float distance = sqrtf(from.x * from.x + from.y * from.y) / radius;
-        if (mass.in[p] && color_equal(data->value[p], c) && distance > 0.72f && distance < 0.95f && from.y > radius * 0.35f && from.x > -radius * 0.6f) {
+        if (mass.in[p] && color_equal(data->value[p], c) && distance > 0.72f && distance < 0.95f && from.y > radius * 0.35f && from.x * (side < 0 ? -1 : 1) > -radius * 0.6f) {
             data->value[p] = texture_tone(c, shine);
         }
     }
@@ -161,4 +163,14 @@ static void texture_box_joint_step(const StackRun* run, entity e, TextureData* d
     texture_shape_box(&shape, size, unit, float2_add(corner, half), half, texture_input_float(run, zox_id(PinRound), 0));
     draw_texture_shape(data->value, size, &shape, texture_input_tone(run), texture_input_float(run, zox_id(PinShade), 0), texture_input_byte(run, zox_id(PinInk), 0));
     dispose_texture_shape(&shape);
+}
+
+// a clump of leaves on a joint
+static void texture_leaves_step(const StackRun* run, entity e, TextureData* data, int2 size) {
+    const StackInput on = stack_input_find(run, zox_id(PinPosition));
+    const float scale = size.x / texture_units(run->world, e);
+    const float2 at = float2_add(texture_joint_at(run, &on, texture_turn(run->world, e), 0), texture_input_float2(run, zox_id(PinOffset), float2_zero));
+    const float2 half = float2_multiply_float(texture_input_float2(run, zox_id(PinSize), (float2) { 16, 12 }), scale / 2);
+    draw_texture_leaves(data->value, size, float2_multiply_float(at, scale), half, texture_input_byte(run, zox_id(PinCount), 60),
+        texture_input_float(run, zox_id(PinWidth), 4) * scale, texture_input_tone(run), texture_input_float(run, zox_id(PinShade), 0.35f), texture_input_seed(run));
 }

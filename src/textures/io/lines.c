@@ -82,6 +82,10 @@ static byte texture_line_turn(ecs* world, const NodeLineAt* at, const char* text
     return texture_line_number(world, at, zox_id(PinTurn), "turn", text, expected, size);
 }
 
+static byte texture_line_side(ecs* world, const NodeLineAt* at, const char* text, char* expected, int size) {
+    return texture_line_number(world, at, zox_id(PinSide), "side", text, expected, size);
+}
+
 static byte texture_line_bend(ecs* world, const NodeLineAt* at, const char* text, char* expected, int size) {
     return texture_line_number(world, at, zox_id(PinBend), "bend", text, expected, size);
 }
@@ -295,6 +299,25 @@ static byte texture_line_pick(ecs* world, const NodeLineAt* at, const char* text
     return texture_line_makes(world, at, zox_id(ColorValue), expected, size);
 }
 
+// a colour made before it
+static byte texture_line_made(ecs* world, const NodeLineAt* at, entity role, const char* name, const char* text, char* expected, int size) {
+    const entity variable = find_node_line_variable(at, text, zox_id(ColorValue), expected, size);
+    if (variable) {
+        texture_line_wire(world, at, role, name, variable);
+    }
+    return variable != 0;
+}
+
+// those like it aren't picked
+static byte texture_line_unlike(ecs* world, const NodeLineAt* at, const char* text, char* expected, int size) {
+    return texture_line_made(world, at, zox_id(PinOf), "unlike", text, expected, size);
+}
+
+// the one nearest to it is, no seed
+static byte texture_line_like(ecs* world, const NodeLineAt* at, const char* text, char* expected, int size) {
+    return texture_line_made(world, at, zox_id(PinLike), "like", text, expected, size);
+}
+
 static byte texture_line_size(ecs* world, const NodeLineAt* at, const char* text, char* expected, int size) {
     double pixels;
     snprintf(expected, size, "its pixels a side, 8 to 128");
@@ -358,14 +381,18 @@ static const NodeLineInput texture_line_curve[] = { texture_line_colored, textur
 static const NodeLineInput texture_line_hair[] = { texture_line_colored, texture_line_set("on", NULL, node_line_needed, texture_line_head),
     { "over", &zox_id(PinOver), tool_byte, "0" }, { "locks", &zox_id(PinCount), tool_byte, "5" }, texture_line_float("radius", PinRadius, "5"),
     texture_line_float("length", PinHang, "8"), texture_line_float("width", PinWidth, "4"), texture_line_float("fan", PinFan, "40"),
-    texture_line_float("curl", PinCurl, "10"), texture_line_cel, texture_line_hangs, texture_line_seeded, texture_line_if };
+    texture_line_float("curl", PinCurl, "10"), texture_line_set("side", NULL, 0, texture_line_side), texture_line_cel, texture_line_hangs, texture_line_seeded, texture_line_if };
+static const NodeLineInput texture_line_leaves[] = { texture_line_colored, texture_line_set("on", NULL, node_line_needed, texture_line_head),
+    { "offset", &zox_id(PinOffset), tool_float2 }, texture_line_place("size", PinSize), texture_line_count("60"), texture_line_float("width", PinWidth, "4"),
+    texture_line_float("shade", PinShade, "0.35"), texture_line_seeded, texture_line_if };
 static const NodeLineInput texture_line_outline[] = { texture_line_set("color", NULL, node_line_needed, texture_line_color) };
 // values
 static const NodeLineInput texture_line_swatches[] = { texture_line_set("color", NULL, node_line_needed, texture_line_swatch) };
-static const NodeLineInput texture_line_picks[] = { texture_line_set("from", NULL, node_line_needed, texture_line_pick), texture_line_seeded };
+static const NodeLineInput texture_line_picks[] = { texture_line_set("from", NULL, node_line_needed, texture_line_pick),
+    texture_line_set("unlike", NULL, 0, texture_line_unlike), texture_line_set("like", NULL, 0, texture_line_like), texture_line_float("lean", PinAmount, NULL), texture_line_seeded };
 static const NodeLineInput texture_line_rolls[] = { texture_line_set("chance", NULL, node_line_needed, texture_line_roll), texture_line_seeded };
 static const NodeLineInput texture_line_flows[] = { texture_line_set("frames", NULL, node_line_needed, texture_line_flow),
-    texture_line_float("rate", PinB, "0"), texture_line_float("stride", PinC, "0") };
+    texture_line_float("rate", PinB, "0"), texture_line_float("stride", PinC, "0"), texture_line_float("once", PinA, "0") };
 static const NodeLineInput texture_line_waves[] = { texture_line_set("amount", NULL, node_line_needed, texture_line_wave),
     texture_line_float("start", PinA, "0"), texture_line_float("times", PinB, "1"), texture_line_float("middle", PinC, "0") };
 static const NodeLineInput texture_line_beats[] = { texture_line_set("from", NULL, node_line_needed, texture_line_beat),
@@ -396,6 +423,7 @@ void set_texture_lines(ecs* world) {
         texture_line(TextureLimbNode, texture_line_limb), texture_line(TextureSwatchNode, texture_line_swatches),
         texture_line(TextureJointNode, texture_line_joint), texture_line(TextureKneeNode, texture_line_knee),
         texture_line(TextureCurveNode, texture_line_curve), texture_line(TextureHairNode, texture_line_hair),
+        texture_line(TextureLeavesNode, texture_line_leaves),
         texture_line(TexturePickNode, texture_line_picks), texture_line(TextureRollNode, texture_line_rolls),
         texture_line(TextureFlowNode, texture_line_flows), texture_line(TextureWaveNode, texture_line_waves),
         texture_line(TextureBeatNode, texture_line_beats) };

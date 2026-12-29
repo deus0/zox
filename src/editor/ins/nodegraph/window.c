@@ -163,6 +163,11 @@ static entity spawn_nodegraph_window_mode(ecs* world, entity canvas, entity grap
     zox_add(e4.w, NodegraphView);
     if (capture) {
         zox_add(e4.x, NodegraphCapture);
+        // its body is as big as its graph, 200 million pixels of a long one: a small flat colour stretched, not a frame drawn that size
+        zox_remove(e4.z, FixToLayout);
+        zox_remove(e4.z, TextureMask);
+        set_texture_graph(world, e4.z, texture_graph_fill);
+        zox_setv(e4.z, TextureSize, int2_single(16));
         if (preview) {
             zox_link(world, e4.x, NodegraphPreviewLink, preview);
             zox_set_parent_non_fragment(world, preview, e4.x);

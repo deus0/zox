@@ -20,7 +20,7 @@ corners round=3.5
 - **A colour** is a pick of the realm's theme (`soil`), so it's another in each realm, or `red,green,blue`. A wrong name is answered with all
   of them. `light=` makes it lighter, or darker under 0
 - **A name** is made once and used after, by the word before its inputs:
-  `pick skin from=pale,tan` one of them by the seed, `roll hatted chance=35` for `shown=hatted`, `swatch line color=28,24,46`
+  `pick skin from=pale,tan` one of them by the seed (`unlike=hair`: none that looks like that one; `like=warm lean=0.5`: the nearest to it, and half way on to it), `roll hatted chance=35` for `shown=hatted`, `swatch line color=28,24,46`
 - `bash bsh/tool.sh nodegraph --schema` lists every node and its inputs
 
 Look at it, and read what's wrong with it:
@@ -48,12 +48,19 @@ Points first, then shapes on them, the furthest away first. [zixel's](https://gi
 - With `length=` a curve hangs on from its last joint: a scarf, a coat's tail. `turn` is the way it hangs (0 down, over 0 forward), `swing` how far it
   sways, `lag` how late its end is
 - `hair front on=head color=hair over=1 locks=5 length=5` places locks by the seed, before the face or behind the head
+- `leaves crown on=top size=66,42 count=190 width=5 color=leaf` is a clump of leaves on a joint, `width` the length of one: a few overlap, those further back darker (`light=-0.12`)
+- hair's `side` is which way its head looks: 1 as drawn, -1 the other, near 0 from the front (a turn round)
 - `box` for a head, a hand, an eye, `on=` a joint
 
 ## Moving
 
 - `flow walk frames=8 stride=1.1` starts a flow: what moves in it is on the lines after. `stride` is how far one turn walks, in its own sizes. `rate=6` is frames a
-  second instead
+  second instead, `once=1` stops on its last frame
 - `joint foot at=30,3,28,3,22,3,17,3` goes through its poses in one turn, `start=0.5` half a turn later, `times=2` twice
 - `wave`, `beat` make a number or a yes and no that change over the flow
+- What hangs goes round with its flow too: a wave of one name in each flow, `wave stream amount=6 middle=-20 times=2`, then `turn=stream`
+- A 2D character plays `idle`, `walk` and `air`: off the ground its turn is from leaping up (the start) to falling (the end).
+  With a `turn` and a `land` in its file (`once=1`) it plays them as it turns round and comes down. A turn's first pose still looks the old way, the
+  picture is flipped with it (`PictureFlip`)
+- A graph has 112 steps at most, its output one of them: a file with more is refused
 - What's drawn is written once, for every flow. `spawn_texture_group` makes them all, `play_flow` picks one ([flow.c](../../src/animations/com/flow.c))

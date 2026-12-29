@@ -12,6 +12,12 @@ static uint texture_value_seed(const StackRun* run, entity variable) {
     return (uint) seed_of(texture_input_int(run, zox_id(PinSeed), 0), zox_get(variable, ZoxName)->value, 0);
 }
 
+#define texture_pick_near 120      // of 765, red, green and blue: less is alike
+
+static int texture_color_far(color a, color b) {
+    return abs(a.r - b.r) + abs(a.g - b.g) + abs(a.b - b.b);
+}
+
 static color texture_value_pick(const StackRun* run, uint seed) {
     ecs* world = run->world;
     color colors[node_step_inputs] = { color_white };
@@ -22,6 +28,27 @@ static color texture_value_pick(const StackRun* run, uint seed) {
             colors[count++] = *c;
         }
     }
+    const color* like = stack_input(run, zox_id(PinLike), zox_id(ColorValue));
+    if (like) {
+        int nearest = 0;
+        for (int i = 1; i < count; i++) {
+            nearest = texture_color_far(colors[i], *like) < texture_color_far(colors[nearest], *like) ? i : nearest;
+        }
+        const color is = colors[nearest];
+        const float lean = texture_input_float(run, zox_id(PinAmount), 0);      // and on towards it, for a realm with none near
+        return (color) { (byte) (is.r + (like->r - is.r) * lean), (byte) (is.g + (like->g - is.g) * lean), (byte) (is.b + (like->b - is.b) * lean), is.a };
+    }
+    // those like the one it is to stand out from left out, if any are left
+    const color* unlike = stack_input(run, zox_id(PinOf), zox_id(ColorValue));
+    int far = 0;
+    for (int i = 0; unlike && i < count; i++) {
+        const color c = colors[i];
+        if (texture_color_far(c, *unlike) > texture_pick_near) {
+            colors[i] = colors[far];
+            colors[far++] = c;
+        }
+    }
+    count = far ? far : count;
     return colors[seed_range(seed, 0, int_max(1, count))];
 }
 

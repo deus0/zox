@@ -52,10 +52,12 @@ void zox_systems_basics2D(ecs *world) {
         [in] transforms2.Rotation2,
         [in] transforms.Scale1,
         [in] rendering2.FlipX,
+        [in] ?rendering2.PictureFlip,
         [in] rendering.Brightness,
-        [in] rendering.MaterialGPULink,
+        [in] ?rendering.MaterialGPULink,
         [in] ?rendering.TextureGPULink,
         [in] ?rendering2.PictureScale,
+        [in] ?rendering2.PictureDepth,
         [none] !rendering.MeshGPULink,
         [none] !core.Initialize,
     );

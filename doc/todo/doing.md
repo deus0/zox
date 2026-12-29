@@ -23,10 +23,10 @@ One line each, its next step named. One that stops with work left has it handed 
 | saves kept: why a character is not saved on leaving, why a continued one waits for its chunks | 0.4 items 0 and 1 | a game that ends without the saving state ([bugs.md](bugs.md)) |
 | arms and legs moved by their muscles | 0.3 item 13 | the pose phase out, then fingers that curl |
 | clothes that fit the body, no tearing in motion first | 0.3 item 0 | shirts, vests and shorts, step 2 of its [plan](../plans/clothes_fit.md) |
-| texture graphs from files, zixel's tiles and its character's sprite | 0.3 item 14 | a turn, a landing and sand that reads as sand, then zwarm's |
 
 ## Paused
 Begun, nobody on them now.
+- texture graphs from files ([current.md](current.md) 0.3 item 14): zixel's tiles, trees and character are in, zwarm's tiles and character next
 - the frame's merges: places and matrices in one phase, billboards after the one wait
 - biomes ([refactors.md](refactors.md) Blocks): their node graphs from the seed too. How they work now: [biomes.md](../features/biomes.md)
 - sounds (doc/plans/sounds.md): the length made ahead from how long recent frames took (100ms at least, about 500 at most: less work in

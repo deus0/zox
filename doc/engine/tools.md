@@ -617,6 +617,16 @@ depth (4, 5, 6: 16, 32, 64 voxels a side), a column an angle (4 corners, from ab
 right naming its kind and depth. `--grid` draws a grid round each, a cell a block, its size in blocks beside its depth. The kinds are tst block_vox_graphs'. Tool `block_views`
 ([src/debug/tol](../../src/debug/tol/block_views.c)), the graphs: [block_vox_nodes.md](../plans/block_vox_nodes.md).
 
+## play_clip: the same play every time, as a clip
+
+```bash
+bash bsh/tool.sh play_clip gam/zixel/dbg/moves.txt --game zixel      # out/clips/moves.mp4, moves_strip.png
+```
+
+The [control pipe's](../howto/playtest.md) lines from a file, played by a clock of 60 frames a second whatever the machine takes: the same seed
+and moves is the same run. Record one before a change to how something moves and one after it, then compare the strips (a picture every 6
+frames, 10 a second) before the clips. `--nobuild` when only a graph's file changed, it isn't in the build.
+
 ## view_texture, view_texture_graph: a texture and what's wrong with it
 
 ```bash

@@ -74,6 +74,11 @@ static entity spawn_texture_hair_default(ecs* world) {
         { zox_id(PinHang), 'f', { 8 } }, { zox_id(PinColor), 'c' }, { zox_id(PinSeed), 'i' } }, 5);
 }
 
+static entity spawn_texture_leaves_default(ecs* world) {
+    return spawn_texture_pins(world, zox_id(TextureLeavesNode), (TexturePin[]) { { zox_id(PinCount), 'b', { 60 } }, { zox_id(PinSize), '2', { 16, 12 } },
+        { zox_id(PinWidth), 'f', { 4 } }, { zox_id(PinColor), 'c' }, { zox_id(PinSeed), 'i' } }, 5);
+}
+
 void add_texture_part_kinds(ecs* world) {
     const struct { const char* name; entity tag; node_kind_spawn spawn; texture_step_draw draw; } kinds[] = {
         { "cells", zox_id(TextureCellsNode), spawn_texture_cells_default, texture_cells_step },
@@ -85,7 +90,8 @@ void add_texture_part_kinds(ecs* world) {
         { "box", zox_id(TextureBoxNode), spawn_texture_box_default, texture_box_step },
         { "limb", zox_id(TextureLimbNode), spawn_texture_limb_default, texture_limb_step },
         { "curve", zox_id(TextureCurveNode), spawn_texture_curve_default, texture_curve_step },
-        { "hair", zox_id(TextureHairNode), spawn_texture_hair_default, texture_hair_step } };
+        { "hair", zox_id(TextureHairNode), spawn_texture_hair_default, texture_hair_step },
+        { "leaves", zox_id(TextureLeavesNode), spawn_texture_leaves_default, texture_leaves_step } };
     for (byte i = 0; i < sizeof(kinds) / sizeof(*kinds); i++) {
         add_graph_node_kind(kinds[i].name, zox_id(TextureGraph), kinds[i].spawn);
         add_texture_step(kinds[i].tag, kinds[i].draw);

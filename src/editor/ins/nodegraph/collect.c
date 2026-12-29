@@ -183,6 +183,9 @@ static byte nodegraph_has_stack_room(ecs* world, entity graph) {
     NodegraphViewNode_array_d* nodes = nodegraph_view_collect(world, graph);
     const byte room = nodes->size < node_stack_max;
     dispose_NodegraphViewNode_array_d(nodes);
+    if (!room) {
+        zox_loge("[nodegraph] [%s] has [%i] nodes, no room for more", zox_getn(graph), node_stack_max);
+    }
     return room;
 }
 

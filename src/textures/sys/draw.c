@@ -200,6 +200,43 @@ static byte texture_stack_over() {
     return stack_budget_over(texture_stack_budget, &frame, &began);
 }
 
+// e of size drawn on data by its graph, 0 while it waits: its graph's stack to be made, its model to be done
+static byte texture_stack_draw(ecs* world, entity e, int2 size, TextureData* data) {
+    const entity graph = zox_get_link(world, e, NodeGraphLink);
+    if (!zox_valid(graph) || !zox_has(graph, NodeGraphStacked)) {
+        return 0;
+    }
+    if (!zox_has(graph, GraphStack)) {
+        zox_add(graph, GraphStack);     // a loaded graph's (not saved)
+        return 0;
+    }
+    // a model's icon: it waits for its model, its graph still running over frames
+    const entity model = zox_get_link(world, e, ModelLink);
+    if (zox_valid(model) && zox_has(model, Generating)) {
+        return 0;
+    }
+    texture_stack_run(world, e, graph, data, size);
+    zox_remove(e, Generate);
+    zox_add(e, TextureDirty);
+    return 1;
+}
+
+// every texture there is to generate drawn now, whatever it takes: a capture's, its frames slow anyway (nodegraph_capture)
+void draw_textures_now(ecs* world) {
+    entity_array_d* all = zox_each_collect(world, zox_id(Generate));
+    for (size_t i = 0; i < all->size; i++) {
+        const entity e = all->data[i];
+        if (zox_has(e, NodeGraphLinker) && zox_has(e, TextureSize) && zox_has(e, TextureData)) {
+            TextureData data = { 0 };       // its own: drawing adds to the world, what it has may move
+            if (texture_stack_draw(world, e, zox_getv(e, TextureSize), &data)) {
+                zox_set_ptr(e, TextureData, data);
+            }
+            dispose_TextureData(&data);
+        }
+    }
+    dispose_entity_array_d(all);
+}
+
 // textures to generate (core Generate) drawn by their graphs' stacks, uploaded; past the frame's budget they keep it,
 //  drawn in the next frames'
 //  - it runs before every system that changes a texture (zoxp_begin): one added again in the merge that removes it
@@ -214,25 +251,9 @@ void texture_stack_system(iter* it) {
         zox_sys_e();
         zox_sys_i(TextureSize, size);
         zox_sys_o(TextureData, data);
-        const entity graph = zox_get_link(world, e, NodeGraphLink);
-        if (!zox_valid(graph) || !zox_has(graph, NodeGraphStacked)) {
-            continue;
+        if (!texture_stack_over()) {
+            texture_stack_draw(world, e, size->value, data);
         }
-        if (!zox_has(graph, GraphStack)) {
-            zox_add(graph, GraphStack);     // a loaded graph's (not saved)
-            continue;
-        }
-        // a model's icon: it waits for its model, its graph still running over frames
-        const entity model = zox_get_link(world, e, ModelLink);
-        if (zox_valid(model) && zox_has(model, Generating)) {
-            continue;
-        }
-        if (texture_stack_over()) {
-            continue;
-        }
-        texture_stack_run(world, e, graph, data, size->value);
-        zox_remove(e, Generate);
-        zox_add(e, TextureDirty);
     }
     zox_sys_on_end();
 } zoxd_system(texture_stack_system);

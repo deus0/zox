@@ -125,6 +125,10 @@ void zox_tsts_textures() {
     zox_tst_set_manual("texture_parts");
     zox_tst_add("texture_file", zox_tst_textures_ready, zox_tst_texture_file_check, 30);
     zox_tst_set_manual("texture_file");
+    zox_tst_add("texture_joints", zox_tst_textures_ready, zox_tst_texture_joints_check, 30);
+    zox_tst_set_manual("texture_joints");
+    zox_tst_add("texture_pick", zox_tst_textures_ready, zox_tst_texture_pick_check, 30);
+    zox_tst_set_manual("texture_pick");
     zox_tst_add("perf_texture_graphs", zox_tst_perf_texture_graphs_ready, zox_tst_perf_texture_graphs_check, 120);
     zox_tst_set_perf("perf_texture_graphs");
     zox_tst_add("stress_texture_graphs", zox_tst_stress_texture_graphs_ready, zox_tst_stress_texture_graphs_check, 120);

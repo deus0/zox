@@ -143,14 +143,12 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
 14. [ ] [textures] textures from graph files, for zixel first (2026-12-29): a texture's graph written by hand in a file as a block's is, by the
     same reader, the graphs in code stay. `view_texture` and `view_texture_graph` beside `view_block` and `view_item` (seeds in a row, tiled
     where it tiles, enlarged, its faults in words). Then
-      - a flow that wraps, joints, curves and hair have no test of their own, and `view_texture_graph` stalls on a character's 59 lines
-        ("the fitted nodegraph and its rendered labels"). A graph holds 64 steps, a pose more needs room
+      - hair, a scarf and leaves have no test of their own
       - its character's look is agreed (2026-12-29): tall, anime like, hair and coat along curves that trail. Then idle and walk as texture groups
-      - simple trees behind the ground in a layer of their own, nothing collides with them, a few kinds by seed in the realm's colours
       - its character's sprite made by a graph in place of its own picture (character2.bmp), from parts with their seeds and colours. Its look
         is 2D anime with Dead Cells' feel (2026-12-29): tall and slim, big hair with locks, two flat tones and a dark outline, strong poses, hair and
-        cloth coming after. In as files with joints, curves and hair ([patterns/textures.md](../patterns/textures.md)), a first pass: better hands,
-        boots and outline, hair and coat apart in colour, an idle that breathes
+        cloth coming after. In as files with joints, curves and hair ([patterns/textures.md](../patterns/textures.md)),
+        it stands, walks, leaps, turns round and lands
       - its animation is worked on from recordings of play (asked 2026-12-29): a scripted walk, stop, turn, jump and land in a real world, as a clip and
         a strip, the same run each time so a change is seen beside the one before
       - zwarm's characters by the same flows ([flow.c](../../src/animations/com/flow.c))

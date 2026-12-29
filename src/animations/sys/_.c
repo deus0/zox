@@ -20,7 +20,8 @@ void zox_systems_animations(ecs* world) {
         [in] animations.FlowStride,
         [in] core.Rate,
         [in] animations.AnimationLinks,
-        [out] animations.FlowTurn
+        [out] animations.FlowTurn,
+        [none] ?animations.FlowOnce
     );
     zox_system(
         eternal_rotation_system,

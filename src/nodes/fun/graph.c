@@ -420,7 +420,11 @@ byte nodegraph_tool_chain(ecs* world, entity graph, entity* nodes, int* count) {
         if (!node) {
             break;
         }
-        if (*count == node_stack_max || !zox_valid(node) || !zox_has(node, Node)) {
+        if (*count == node_stack_max) {
+            zox_loge("[nodegraph] [%s] has over [%i] nodes", zox_getn(graph), node_stack_max);
+            return 0;
+        }
+        if (!zox_valid(node) || !zox_has(node, Node)) {
             return 0;
         }
         for (int i = 0; i < *count; i++) {

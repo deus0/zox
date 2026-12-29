@@ -67,6 +67,13 @@ const GraphStack* graph_stack(ecs* world, entity graph) {
         stack->count = 0;
         stack->variables_count = zox_get_children_by_id(world, graph, stack->variables, node_stack_variables,
             zox_id(NodeVariable));
+        if (stack->variables_count == node_stack_variables) {       // full, or more than it holds
+            entity_array_d* all = zox_children_collect(world, graph, zox_id(NodeVariable));
+            if (all->size > node_stack_variables) {
+                zox_loge("[graph_stack] [%s] has [%i] variables, over [%i]", zox_getn(graph), (int) all->size, node_stack_variables);
+            }
+            dispose_entity_array_d(all);
+        }
         for (entity node = zox_get_link(world, graph, NodeLink); zox_valid(node); node = zox_get_link(world, node, NodeLink)) {
             if (stack->count == node_stack_max) {
                 zox_loge("[graph_stack] [%s] has over [%i] nodes", zox_getn(graph), node_stack_max);

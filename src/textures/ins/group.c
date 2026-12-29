@@ -55,7 +55,10 @@ entity spawn_texture_group(ecs* world, entity owner, entity graph, lint seed) {
         for (int j = 0; j < count; j++) {
             frames[j] = spawn_texture_frame(world, owner, graph, seed, node, (float) j / count);
         }
-        spawn_flow(world, e, label ? label + 1 : name, texture_input_float(&run, zox_id(PinB), 0), texture_input_float(&run, zox_id(PinC), 0), frames, count);
+        const entity flow = spawn_flow(world, e, label ? label + 1 : name, texture_input_float(&run, zox_id(PinB), 0), texture_input_float(&run, zox_id(PinC), 0), frames, count);
+        if (texture_input_float(&run, zox_id(PinA), 0)) {
+            zox_add(flow, FlowOnce);
+        }
         flows++;
     }
     if (!flows) {       // a still picture

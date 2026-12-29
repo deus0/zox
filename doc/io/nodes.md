@@ -73,7 +73,8 @@ embedded external asset paths. Names occupy one line and use the engine's 63-byt
 ownership hooks are omitted. The loader can skip IDs or prefabs from modules
 that are absent, so opening a graph in a smaller build may omit some data.
 The file can hold more than the stack executor can run in one chain. A compiled
-stack currently supports 64 steps and eight inputs per step.
+stack holds 112 steps (`node_stack_max`, under the 128 deep flecs lets a graph be), 64 variables and eight inputs per step; a graph past
+them is refused or says so as an error.
 
 Model graphs can have a `size` variable of type `Byte3Value`. Generation reads
 it by name before the first step, even if the editor shows no wire. A zero

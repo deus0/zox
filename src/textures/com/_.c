@@ -54,6 +54,7 @@ zox_tag(TextureJointNode);   // a named place, its "at" key poses gone through i
 zox_tag(TextureKneeNode);    // one between two others, a limb's "length" bent to a side by "bow"
 zox_tag(TextureCurveNode);   // a shape "through" joints, "width" wide at each: a limb, a torso. With "length" it hangs on from the last: a scarf, a tail
 zox_tag(TextureHairNode);    // a head's locks of hair, each a curve that hangs, placed by its seed; "over" its face or behind it
+zox_tag(TextureLeavesNode);  // a clump of "count" leaves of its "size" on a joint, each "width" long (fun/leaves.c)
 // values, by the name their variable has (PinOut), for the nodes after them (sys/values.c)
 zox_tag(TextureSwatchNode);  // a colour
 zox_tag(TexturePickNode);    // one of its colours by the texture's seed
@@ -93,6 +94,8 @@ zox_tag(PinSwing);           // degrees either way at its end
 zox_tag(PinLag);             // of a turn its end is behind its root
 zox_tag(PinFan);             // degrees between the first and last lock of hair
 zox_tag(PinCurl);            // degrees a lock bends one way and back
+zox_tag(PinSide);            // hair's: which way its head looks, 1 to -1
+zox_tag(PinLike);            // a pick's colour to be near: the nearest of its is picked
 zox_tag(PinOver);            // the hair before the face, not behind the head
 zox_tag(PinSides);
 zox_tag(PinOpen);
@@ -185,6 +188,7 @@ void zox_components_textures(ecs* world) {
     zoxd_tag(TextureKneeNode);
     zoxd_tag(TextureCurveNode);
     zoxd_tag(TextureHairNode);
+    zoxd_tag(TextureLeavesNode);
     zoxd_tag(TextureOutputNode);
     zoxd_tag(PinTexture);
     zoxd_tag(PinCorner);
@@ -212,6 +216,8 @@ void zox_components_textures(ecs* world) {
     zoxd_tag(PinInk);
     zoxd_tag(PinSwing);
     zoxd_tag(PinLag);
+    zoxd_tag(PinSide);
+    zoxd_tag(PinLike);
     zoxd_tag(PinOver);
     zoxd_tag(PinHang);
     zoxd_tag(PinFan);

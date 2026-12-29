@@ -8,6 +8,7 @@ static void character2_picture(ecs* world, entity e, entity prefab, entity realm
         zox_remove(e, TextureGPULink);      // its frames have theirs
         zox_setv(e, PictureScale, (float) zox_getv(graph, TextureSize).x / character2_pixels);
         zox_setv(e, Character2Doing, 255);
+        zox_setv(e, PictureFlip, 0);
         zox_setv(e, Brightness, 1);         // its colours as they were picked
         add_flow_player(world, e, spawn_texture_group(world, realm, graph, seed));
         return;
