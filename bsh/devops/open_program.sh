@@ -16,12 +16,14 @@ is_open() {
     binary=$(readlink "/proc/${pid:-none}/exe" 2> /dev/null) && [[ ${binary% (deleted)} == "$(open_binary "$1")" ]]
 }
 
-# their games, the newest built first
+# their games, the newest built first. One whose game isn't linked here any more is closed: its sources are gone, nothing builds for it
 open_games() {
-    local pid
-    for pid in $(ls -t tst/reload/*/pid 2> /dev/null); do
-        pid=${pid%/pid}
-        ! is_open "${pid##*/}" || echo "${pid##*/}"
+    local game
+    for game in $(ls -t tst/reload/*/pid 2> /dev/null); do
+        game=${game%/pid}
+        game=${game##*/}
+        is_open "${game}" || continue
+        [[ -f gam/${game}/_.c ]] && echo "${game}" || stop_program "${game}"
     done
 }
 
