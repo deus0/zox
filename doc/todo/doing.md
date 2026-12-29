@@ -17,10 +17,10 @@ One line each, its next step named. One that stops with work left has it handed 
 | shops: the merchants' bellies, `view_structure`, the shop building | [current.md](current.md) 0.3 item 10 | wares, worth and buying, then the smithy, farmhouse and guard tower, then the houses' polish |
 | neurals as small neurons and clusters, the brain editor | 0.3 item 1 | the editor's window, then a proposal for npcs' movement |
 | graph files for blocks and items, their viewers | 0.3 item 12 | new blocks, one a task, by the local model |
-| the last 36 systems off the main thread | 0.3 item 9 | fewer phases, once its [plan](../plans/phases.md) has a yes |
+| the last 25 systems off the main thread, one at a time by the local model | 0.3 item 9 | fewer phases, once its [plan](../plans/phases.md) has a yes |
 | a saving screen before a game is left | 0.4 item 1 | why the save fails |
 | arms and legs moved by their muscles | 0.3 item 13 | the pose phase out, then fingers that curl |
-| clothes that fit the body | 0.3 item 0 | its plan first, built once the bellies are in |
+| clothes that fit the body | 0.3 item 0 | its [plan](../plans/clothes_fit.md) waits for a yes, then built once the bellies are in |
 | texture graphs from files, zixel's tiles and its character's sprite | 0.3 item 14 | the idle and walk flows, then zwarm's |
 
 ## Paused

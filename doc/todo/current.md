@@ -90,6 +90,8 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - a rule whose list is empty loses its saved counts (bsh/lint/style.txt), so a single one fails ci, a rule at a time: places and folders
         first, then the others (ecs 61 files, waits 118, mainthread 29, reach 348, globals 371 on 2026-12-29)
 9. [ ] [flecs] systems off the main thread that neither spawn nor draw: 22 moved on 2026-12-29, 25 left with their reasons
+      - then the ones that spawn and also think (audited 2026-12-29): first the auras' search for who is near, what's sensed, a projectile's ray.
+        The search goes to the workers and tags what it found, an observer spawns from the tag
       ([refactors.md](refactors.md))
       - the about 140 that spawn, measured before any moves: what each costs a frame in a played game (`--profile`, by system), and how much
         of that is working things out. Worth a move only where that is real work: a system split over 4 workers pays from about 50 us, and
@@ -127,6 +129,8 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - a body keeps itself up by its muscles, nothing holds it from outside. Then a brain that learns to (item 1): it feels its tilt, its spin
         and its feet's weight, and asks its ankles, hips, arms and steps for more or less, rewarded for standing. Trained where it can fall
         over and over, beside the balance there is, which stays till the brain is better
+      - a death is good for a first pass (2026-12-29). Later, what the muscles haven't mended by then: knees and hips that fold as it goes down,
+        fingers and feet that come to rest, no limb in the floor as it lands (`view_motion death`)
 14. [ ] [textures] textures from graph files, for zixel first (2026-12-29): a texture's graph written by hand in a file as a block's is, by the
     same reader, the graphs in code stay. `view_texture` and `view_texture_graph` beside `view_block` and `view_item` (seeds in a row, tiled
     where it tiles, enlarged, its faults in words). Then
