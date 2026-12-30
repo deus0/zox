@@ -1,6 +1,6 @@
+#include "clock.c"
 #include "timers.c"
 #include "time_destroy.c"
-#include "clock.c"
 #include "fast.c"
 
 void zox_systems_timing(ecs* world) {

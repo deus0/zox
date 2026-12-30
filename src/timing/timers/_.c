@@ -1,6 +1,7 @@
 byte zox_log_activations = 0;
 
 #include "com/_.c"
+#include "fun/_.c"
 #include "sys/_.c"
 
 void zox_prefab_addc_user_timings(ecs* world, entity e) {

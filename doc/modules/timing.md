@@ -14,7 +14,7 @@ Clocks (a realm's, its terrain's, the things in it), timers, warmups and cooldow
 | System | File | What it does |
 |---|---|---|
 | `clock_system` | sys/clock.c | each clock: `ClockTime` += the frame's delta times the scales up its `ClockLink` chain, into `ClockDelta`; first in the frame's update, before what moves by them |
-| `timer_system` | sys/timers.c | counts `TimerTime` down by `zox_delta_time`; at 0 sets `TimerState` 1 and rearms `TimerTime` to `TimerRate` |
+| `timer_system` | sys/timers.c | counts `TimerTime` down by its clock's delta (`clock_delta_of`: its `ClockLink`'s, its `ClockScale`, the frame's with none); at 0 sets `TimerState` 1 and rearms `TimerTime` to `TimerRate` |
 | `destroy_in_time_system` | sys/time_destroy.c | counts `DestroyInTime` down (a step capped at 0.1s) in the frame's destroy, deletes the entity at 0; 0 means no life |
 | `time_fast_system` | sys/fast.c | counts `FastLeft` down by the frame's time, ends the run at 0 |
 | `time_fast_set_event`, `time_fast_ended_event` | eve/_.c | `FastStep` set or gone: core's `zox_time_step`, so how long every frame is |
@@ -37,7 +37,8 @@ called by whatever saw something worth stopping for. Whoever began it hears of b
 - It's the whole program's time, not one realm's: one entity at a time has it. A realm alone goes by its `ClockScale`.
 
 ## Functions others use
-src/timing has no fun/ folder. The one function it offers is `zox_prefab_addc_user_timings` (timers/_.c): it sets the
+`timer_busy(world, e)` (timers/fun/_.c): whether it's warming up, cooling down or about to, asked before `ActivateBegin` is set by
+what uses a skill by itself (a turret). `zox_prefab_addc_user_timings` (timers/_.c): it sets the
 warmup and cooldown components on an entity (the times to 0.5). Its callers: src/items/consumables/ins/consumable.c,
 src/items/ins/block.c, src/items/pre/active.c, src/skills/pre/skill.c.
 
