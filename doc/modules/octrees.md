@@ -130,12 +130,13 @@ so they're research notes, not plans; each would need its own doc/plans doc and 
    one each: ground, walls and water's edge repeat the same few. Values of two bytes then cost near what a byte does. To solve: a shared one is never written,
    an edit makes its node one of its own or finds the one it now is. Many workers look them up at once, and one is freed only once nobody points to it.
    Count first how many eights of real chunks are alike.
-   **Pointer or value, never both.** A closed node has no children and an open one is no single block, so the two can share the 8 bytes and the type says
-   which it is. The type fits in the pointer's lowest bits, always 0 as a block of nodes starts at a multiple of 8, so a node is 8 bytes. With the eights a
-   full chunk is about 13 KB (worked out). What needs both today: an open node's value is what a far chunk is drawn from, it goes in front of its children. A
-   linked one's goes in its `OctreeLink`. Then 3, below, isn't needed.
-   **Simple first** (decided 2026-12-30). The struct stays one that's read at a glance, and only its own few functions know how a node is kept: is it open, its
-   children, its value, its link. No walk looks at bits or offsets itself. If it can't be kept so, the plain node of a pointer, a value and a type stays.
+   **An 8 byte node** (decided 2026-12-30), built with the eights. A closed node has no children and an open one is no single block, so a pointer or a value
+   shares the 8 bytes, and what it is goes in the pointer's lowest bits, always 0 as a block of nodes starts at a multiple of 8. A node just over the smallest
+   voxels is its 8 values and nothing else: all its bits are theirs, so a walk knows it by its depth, and closed is 8 alike. A full chunk of 16 a side is
+   about 5 KB with a value of a byte (585 nodes, worked out). To solve: an open node's value, what a far chunk is drawn from, goes in front of its
+   children or is worked out from them, and a linked one's in its `OctreeLink`. Then 3, below, isn't needed.
+   **Simple all the same.** The struct has a comment over it that draws each kind of node bit by bit, with why, and only its own few functions know how one is
+   kept: is it open, its children, its value, its link. No walk looks at bits itself. Eights in a plain node first, measured, then the 8 bytes on top.
 3. **8 byte nodes.** A 32 bit child index into a per tree array instead of a pointer halves the memory and makes a
    tree one allocation (free is one call, a copy is a memcpy, the gpu layout for free: flatten.c is nearly this).
    A big change: every `ptr` use goes through `octree_children`, which helps, but links and the locks need care.

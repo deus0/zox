@@ -122,6 +122,8 @@ Design and examples are in [Engine arguments and terminal commands](../engine/ar
 
 ## Platforms
 - A glut build: glut spawns the window, every sdl call we use wrapped for it
+- [ ] Saves of an older version, a plan before the Steam release (2026-12-30). Till then a format changes freely and an old world may lose what it had: it's alpha. The plan says what
+  a save says of its own version, which changes are carried over and how, what a player is told when one can't be, and a test with a save of each version kept
 - Steam release pipeline (`src/platforms/steam`), for the upcoming launch:
   - Build Linux and Windows Steam releases against the Steamworks SDK; fetch the SDK from an authorised private source,
     not the public repository, and compile with the Steam integration enabled

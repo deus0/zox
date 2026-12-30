@@ -222,6 +222,9 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       the whole body. Both the same graph with other values, which genes run between later
       - from the inside out (decided 2026-12-30): a skeleton with the proportions of anime, then muscle, fat, skin, face and hair, each looked at alone
         ([art.md](../design/art.md#a-body-from-the-inside-out))
+      - the shape comes right before hair (2026-12-30), with simple eyes, lips and ears on it to judge the head by: seen as plain grey clay with no suit on, smooth as a mannequin. Legs are apart from the crotch
+        down, fat is a layer over all of it, thick and thin by place, its value plain to see from lean to heavy, and hips, shoulders and neck flow
+      - once the shape is right: clothes on it and their details, folds, seams and hems, and cloth that moves as they do ([clothes_fit.md](../plans/clothes_fit.md)), and its hair
       - its picture tool (`view_model`: soft shadows, a backdrop, a turn) is kept as a general one, for any block, item or creature, and for posts and the store page
       - he has broader shoulders and short hair, she carries more fat at the hips, thighs and chest and has longer hair. Fat and muscle are inputs of both
       - a silhouette tool first: any figure in flat black from four sides, several values in a row, and the shape's worked on by it before anything's drawn on it
@@ -233,8 +236,13 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - [ ] modifier genes: one that moves the ranges of others, a list of them one after the other. A woman's and a man's first, with the ranges the art pass finds, then a race's, age, and what
         one's turned into (a ghoul). `gene_narrow` does it for a whole kind today, this is for each one born
       villagers, then families, then the wolves of 23
-      - genes kept as every component a save has: a list of bytes is a value like any other in `src/_/trees`, in the journal once it changes, shared the same way (agreed
-        2026-12-30). For children, a made character and one that's turned: from a seed alone they come back by themselves today
+      - [ ] a character's genome is an entity of its own under it, all of it the genetics module's (2026-12-30): it's made from the character's seed, or loaded, or had from
+        parents, and as its bytes are set it writes what they change on the character. A given one wins over a seed's, a rule of that one entity. Only a given one is saved or
+        told to a room: a seed's comes back by itself, and on every npc it cost 21 bytes more a time it's told of (86 for 65). Lists of bytes can be saved and shared already
+        ([trees.md](../engine/trees.md)).
+        A gene that changes makes it a given one: its journal has the change, a room is told, and the body is made again by it on every machine. A child's is given from its
+        birth, so it's told with the child. Tests: one changed and loaded again, one changed in a room, a child born in a room
+        A brain's genome is one already (`GenomeLink`), the viewer of DNA looks at it, and modifier genes can be children of it
       - bodies at both ends of their genes, and mixed ones, are walked and shoved bare as `locomotion` and `balance_shoved` do: one that can't
         walk narrows that gene. Four legs by the same tests, with the wolf
 23. [ ] [npcs] wolves, soon: the first body on four legs in the game, after arms and legs by muscles are in, which it walks by

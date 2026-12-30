@@ -39,7 +39,7 @@ A byte each: 0 is the least, 255 the most. These are what people are born with. 
 - **The game declares them** in one const table: a name, a least, a most, and what it sets, a component of the body or a variable of a part's graph
 - **The engine's genetics module** makes a genome from a seed, reads one gene as a value and sets what the table names. It knows nothing of people
 - **A kind narrows a gene** by a least and a most of its own. That takes over from `BodyBuildRange`
-- `Genome` goes on the character itself. Systems go on reading `HeightFloat` and the rest, never the genome
+- `Genome` is on an entity of its own under the character (2026-12-30, on the character itself till that's built). Systems go on reading `HeightFloat` and the rest, never the genome
 - Two parents and mutation come with families. A wolf is another table
 
 ## 2. How it reaches the body
@@ -141,8 +141,8 @@ Each lands alone.
 3. **Hair.** Its part, styles and colours, hidden under what covers it
 4. **People further off.** Npcs past the land at `SimulationLod` 0, at the lod of the tunk they stand in, wearing shared bodies. One walking is filmed as it changes
    each way, and it isn't seen. Measured with 100, 300 and 1000 people about: average and slowest frame, memory
-5. **Kept.** A genome is saved as any other component is: marked to be, written in its character's journal when it changes, and shared with a room by the same mark. No file or
-   path of its own. What's missing is one kind of value in `src/_/trees`, a list of bytes with its length (`trees_value_schema`, its write, read and compare)
+5. **Kept.** A genome is an entity under its character, the genetics module's: made from the seed, loaded, or had from parents. One that's given is saved and shared as any other
+   component is (a list of bytes, [trees.md](../engine/trees.md)). A seed's own is neither, it comes back by itself
 6. **After clothes that fit:** legs, body length, shoulders, head size, exact muscle and fat
    Each goes through `genes_walk` as soon as it moves a joint: walked and shoved at its least and most (height from 1.4 to 2 m and arms from 0.8 to 1.2 pass)
 

@@ -147,7 +147,7 @@ Previews are visual reports and marketing in one: screenshots and gifs of what t
 - [ ] after it, **the smallest voxels by eight** (agreed 2026-12-30): a node over the smallest voxels holds their 8 block numbers itself, so a tree's last level goes, up to
   three quarters of a chunk's memory or more ([octrees.md](../modules/octrees.md), Optimisation). First a page of plan: every walk that's given a node at the last
   level, where a door's or a torch's entity goes instead, light's and models' trees the same way. A value is a byte, so the eight fit in the
-  pointer's place, and a node is a pointer or a value and never both. Then `perf_meshing`, generation and a game's memory before and after
+  pointer's place, and then a node of 8 bytes in all, about 5 KB a full chunk where it's 74.9 KB now (worked out). Then `perf_meshing`, generation and a game's memory before and after
 - [ ] later, eights that are alike kept once and shared, found by their hash (2026-12-30, the same place in octrees.md). Counted on real chunks first
 
 ## Realm variety (tool: view_realm_blocks)
