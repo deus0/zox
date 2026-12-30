@@ -1,13 +1,14 @@
 // the steps of a ground's nodes (fun/ground.c) and of a picture's parts (fun/parts.c). Lengths in pixels of the graph's own size
 //  (texture_units), so one graph draws every size; "light" lightens a node's colour, or darkens it under 0
 // how many of its graph's numbers are across a picture: the size it says, or 32
-static float texture_units(ecs* world, entity e) {
-    const entity graph = zox_get_link(world, e, NodeGraphLink);
+static float texture_units(const StackRun* run, entity e) {
+    ecs* world = run->world;
+    const entity graph = run->outer ? run->stack->graph : zox_get_link(world, e, NodeGraphLink);
     return graph && zox_has(graph, TextureSize) ? zox_getv(graph, TextureSize).x : texture_part_units;
 }
 
 static float texture_input_pixels(const StackRun* run, entity e, entity role, float fallback, int2 size) {
-    return texture_input_float(run, role, fallback) * size.x / texture_units(run->world, e);
+    return texture_input_float(run, role, fallback) * size.x / texture_units(run, e);
 }
 
 static float2 texture_input_float2(const StackRun* run, entity role, float2 fallback) {
@@ -76,7 +77,7 @@ static void texture_spill_step(const StackRun* run, entity e, TextureData* data,
 
 // a part's place, moved up whole pixels: a head that bobs keeps its shape
 static float2 texture_input_place(const StackRun* run, entity e, int2 size) {
-    const float unit = texture_units(run->world, e) / size.y;
+    const float unit = texture_units(run, e) / size.y;
     float2 place = texture_input_float2(run, zox_id(PinPosition), float2_zero);
     place.y += roundf(texture_input_float(run, zox_id(PinUp), 0) / unit) * unit;
     return place;
@@ -93,7 +94,7 @@ static void texture_box_step(const StackRun* run, entity e, TextureData* data, i
     const TexturePart part = create_texture_box(texture_input_place(run, e, size),
         texture_input_float2(run, zox_id(PinSize), float2_one), texture_input_float(run, zox_id(PinRound), 0));
     const color c = texture_input_tone(run);
-    draw_texture_part(data->value, size, &part, c, c, texture_input_float(run, zox_id(PinAmount), 0), texture_units(run->world, e));
+    draw_texture_part(data->value, size, &part, c, c, texture_input_float(run, zox_id(PinAmount), 0), texture_units(run, e));
 }
 
 static void texture_limb_step(const StackRun* run, entity e, TextureData* data, int2 size) {
@@ -101,6 +102,6 @@ static void texture_limb_step(const StackRun* run, entity e, TextureData* data, 
         texture_input_float2(run, zox_id(PinSize), float2_one), texture_input_float(run, zox_id(PinTurn), 0),
         texture_input_float(run, zox_id(PinBend), 0), texture_input_float(run, zox_id(PinTip), 0), texture_input_float(run, zox_id(PinToe), 0));
     draw_texture_part(data->value, size, &part, texture_input_tone(run), texture_input_color(run, zox_id(PinTipColor), color_white),
-        texture_input_float(run, zox_id(PinAmount), 0), texture_units(run->world, e));
+        texture_input_float(run, zox_id(PinAmount), 0), texture_units(run, e));
 }
 

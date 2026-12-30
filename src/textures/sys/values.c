@@ -71,6 +71,10 @@ static byte texture_value_step(const StackRun* run, StackSlot* slots, TextureFlo
         return 1;
     }
     const entity variable = stack_input_source(run, zox_id(PinOut));
+    const byte place = graph_stack_variable(run->stack, variable);
+    if (run->outer && swatches && place && slots[place - 1].set) {
+        return 1;       // the graph it's in says which colour (sys/sub.c)
+    }
     StackData value = { 0 };
     if (joints) {       // which step says where it is (sys/curve.c reads it at any moment), one on: 0 is none
         value.i = (int) (run->step - run->stack->steps) + 1;

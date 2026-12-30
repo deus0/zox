@@ -115,3 +115,49 @@ static void zox_tst_texture_pick_check(ecs* world) {
     zox_delete(owner);
     zox_delete(graph);
 }
+
+// tst: texture_sub_graph, a graph in another ("graph <name>", sys/sub.c, nodes' fun/sub.c) is drawn where it's told, as large, in the colour it's
+//  given, over or behind; by its own swatch if it's given none. One in itself is left out, it doesn't go round for good
+static entity texture_sub_load(ecs* world, const char* lines) {
+    int wrong = 0;
+    const char* path = zox_tst_path("texture_sub.graph");
+    FILE* file = fopen(path, "w+");
+    if (!file) {
+        return 0;
+    }
+    fputs(lines, file);
+    rewind(file);
+    const entity graph = load_nodegraph_lines(world, file, path, &wrong);
+    fclose(file);
+    zox_tst_check(graph, "the file isn't loaded, line [%i] is wrong", wrong);
+    return graph;
+}
+
+static void zox_tst_texture_sub_graph_check(ecs* world) {
+    const color red = { 200, 0, 0, 255 }, blue = { 0, 0, 200, 255 }, green = { 0, 200, 0, 255 };
+    const entity part = texture_sub_load(world, "texture sub_tst_part size=8\nswatch color color=200,0,0\nbox color=color position=0,0 size=4,4\n");
+    const entity whole = texture_sub_load(world, "texture sub_tst_whole size=16\nswatch sea color=0,0,200\nbox color=0,200,0 position=8,8 size=2,2\n"
+        "graph sub_tst_part\ngraph sub_tst_part color=sea offset=8,0 scale=2\ngraph sub_tst_part offset=8,8 over=0\n");
+    const entity round = texture_sub_load(world, "texture sub_tst_round size=16\nbox color=200,0,0 position=0,0 size=4,4\ngraph sub_tst_round offset=8,8\n");
+    if (!part || !whole || !round) {
+        return;
+    }
+    const entity frame = zox_new();
+    zox_link(world, frame, NodeGraphLink, whole);
+    TextureData data = { 0 };
+    texture_stack_run(world, frame, whole, &data, int2_single(16));
+    const struct { const char* name; int x, y; color is; } wants[] = { { "in its own colour", 1, 1, red }, { "past it", 5, 1, color_clear },
+        { "given a colour", 9, 1, blue }, { "twice as large", 15, 7, blue }, { "behind what's drawn", 9, 9, green }, { "seen past it", 11, 11, red } };
+    for (int i = 0; i < 6; i++) {
+        const color c = data.value[wants[i].y * 16 + wants[i].x];
+        zox_tst_check(color_equal(c, wants[i].is), "[%s] it's [%i %i %i %i]", wants[i].name, c.r, c.g, c.b, c.a);
+    }
+    zox_link(world, frame, NodeGraphLink, round);
+    texture_stack_run(world, frame, round, &data, int2_single(16));
+    zox_tst_check(color_equal(data.value[17], red) && !data.value[9 * 16 + 9].a, "one in itself is drawn in itself");
+    dispose_TextureData(&data);
+    zox_delete(frame);
+    zox_delete(part);
+    zox_delete(whole);
+    zox_delete(round);
+}

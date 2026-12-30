@@ -23,17 +23,18 @@ typedef struct {
     byte set;
 } StackSlot;                // a run's own value of a graph variable, at the variable's place (GraphStack variables)
 
-typedef struct {
+typedef struct StackRun {
     ecs* world;
     const StackStep* step;
     const StackSlot* values;    // by its stack's variables' places, count of them (0: none of its own)
     int count;
     entity own;             // its holder (a model): its own variables (node_variable_own) in place of its graph's
     const GraphStack* stack;    // its steps' (an off chain target compiled by it: node_repeat_target)
+    const struct StackRun* outer;   // the run of the graph this one's is in (fun/sub.c), 0 if it's in none
 } StackRun;
 
 // variable's place in stack's variables, one on: 0 if it isn't one (or there's no stack)
-static byte graph_stack_variable(const GraphStack* stack, entity variable) {
+byte graph_stack_variable(const GraphStack* stack, entity variable) {
     for (byte i = 0; stack && i < stack->variables_count; i++) {
         if (stack->variables[i] == variable) {
             return i + 1;

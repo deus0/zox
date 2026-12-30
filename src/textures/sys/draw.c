@@ -67,6 +67,8 @@ static const byte* texture_depths(ecs* world, entity e, int2 size) {
 
 #include "values.c"
 
+static void texture_sub_step(const StackRun* run, entity e, TextureData* data, int2 size);      // sub.c
+
 // one node's step on e's pixels (data, made its size by the stack)
 static byte texture_step(const StackRun* run, entity e, TextureData* data, int2 size) {
     ecs* world = run->world;
@@ -82,7 +84,11 @@ static byte texture_step(const StackRun* run, entity e, TextureData* data, int2 
         }
         return handled;
     }
-    if (zox_has(node, FillNode)) {
+    if (zox_has(node, NodeGraphNode)) {
+        if (texture_input_byte(run, zox_id(PinShown), 1)) {
+            texture_sub_step(run, e, data, size);
+        }
+    } else if (zox_has(node, FillNode)) {
         generate_texture_fill(data->value, size, texture_input_color(run, zox_id(PinColor), color_white));
     } else if (zox_has(node, FillShape2Node) || zox_has(node, BevelNode) || zox_has(node, NoiseNode) ||
         zox_has(node, BorderNode) || zox_has(node, GradientNode))
@@ -206,8 +212,7 @@ static byte texture_stack_draw(ecs* world, entity e, int2 size, TextureData* dat
     if (!zox_valid(graph) || !zox_has(graph, NodeGraphStacked)) {
         return 0;
     }
-    if (!zox_has(graph, GraphStack)) {
-        zox_add(graph, GraphStack);     // a loaded graph's (not saved)
+    if (!node_sub_graphs_ready(world, graph, zox_id(TextureGraph), 0)) {      // a loaded graph's stack isn't saved
         return 0;
     }
     // a model's icon: it waits for its model, its graph still running over frames

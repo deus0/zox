@@ -385,6 +385,8 @@ static const NodeLineInput texture_line_hair[] = { texture_line_colored, texture
 static const NodeLineInput texture_line_leaves[] = { texture_line_colored, texture_line_set("on", NULL, node_line_needed, texture_line_head),
     { "offset", &zox_id(PinOffset), tool_float2 }, texture_line_place("size", PinSize), texture_line_count("60"), texture_line_float("width", PinWidth, "4"),
     texture_line_float("shade", PinShade, "0.35"), texture_line_seeded, texture_line_if };
+static const NodeLineInput texture_line_graph[] = { texture_line_set("color", NULL, 0, texture_line_color), { "offset", &zox_id(PinOffset), tool_float2 },
+    texture_line_float("scale", PinAmount, NULL), { "over", &zox_id(PinOver), tool_byte }, texture_line_if };
 static const NodeLineInput texture_line_outline[] = { texture_line_set("color", NULL, node_line_needed, texture_line_color) };
 // values
 static const NodeLineInput texture_line_swatches[] = { texture_line_set("color", NULL, node_line_needed, texture_line_swatch) };
@@ -425,6 +427,7 @@ void set_texture_lines(ecs* world) {
         texture_line(TextureCurveNode, texture_line_curve), texture_line(TextureHairNode, texture_line_hair),
         texture_line(TextureLeavesNode, texture_line_leaves),
         texture_line(TexturePickNode, texture_line_picks), texture_line(TextureRollNode, texture_line_rolls),
+        texture_line(NodeGraphNode, texture_line_graph),
         texture_line(TextureFlowNode, texture_line_flows), texture_line(TextureWaveNode, texture_line_waves),
         texture_line(TextureBeatNode, texture_line_beats) };
     for (size_t i = 0; i < sizeof(kinds) / sizeof(*kinds); i++) {
@@ -437,7 +440,8 @@ entity find_texture_graph(ecs* world, const char* name) {
     entity_array_d* graphs = zox_each_collect(world, zox_id(TextureGraph));
     entity found = 0;
     for (size_t i = 0; i < graphs->size; i++) {
-        found = !strcmp(zox_get(graphs->data[i], ZoxName)->value, name) ? graphs->data[i] : found;
+        const char* named = zox_get(graphs->data[i], ZoxName)->value;
+        found = !strcmp(named, name) || name_is(name, named) ? graphs->data[i] : found;
     }
     dispose_entity_array_d(graphs);
     return found;

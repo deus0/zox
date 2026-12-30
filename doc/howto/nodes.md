@@ -76,6 +76,11 @@ scatter) moves its run's seed on, so each round differs. A target that waits (a 
 (dialogue, quests) don't run it. Generic pin tags (`PinA`, `PinB`, `PinC`) are for nodes whose pins have no shared role:
 the node knows what each means and names it (`spawn_node_input_named`: its editor label). tst node_repeat.
 
+A graph node (`NodeGraphNode`, [fun/sub.c](../../src/nodes/fun/sub.c)) runs another graph where it is among its own steps, the one its name says ("graph <name>").
+A runner meeting one calls `node_sub_graph` for it (0 and an error for no such graph, or one that it's in) and runs its steps with a `StackRun` whose `outer` is its
+own. Before a graph runs, `node_sub_graphs_ready` sees that all in it have a stack. Textures run it ([a graph in another](../patterns/textures.md#a-graph-in-another)).
+tst texture_sub_graph.
+
 Use `new_link_single_node` for an ordinary owned link. It adds `NodeLink` and parents the next node without fragmenting
 its table. Branch graphs must set `NextNodeLink`; otherwise advancing without an explicit choice is not deterministic
 behaviour to rely on.

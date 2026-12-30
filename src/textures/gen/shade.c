@@ -87,6 +87,17 @@ void draw_texture_outline_depth(color* data, const byte* depths, int2 size, colo
     }
 }
 
+// over laid on a pixel by its alpha, all of it where nothing is
+static void texture_lay(color* under, color over) {
+    if (!under->a) {
+        *under = over.a ? over : *under;
+        return;
+    }
+    const byte a = byte_max(under->a, over.a);
+    *under = color_mix(over, *under, over.a / 255.0f);
+    under->a = a;
+}
+
 // a soft round glow from the middle, gone by radius of the way to its sides, as strong as its alpha: over what's drawn,
 //  its own alpha where nothing is
 void draw_texture_glow(color* data, int2 size, color glow, float radius) {
@@ -95,16 +106,9 @@ void draw_texture_glow(color* data, int2 size, color glow, float radius) {
     }
     for (int y = 0; y < size.y; y++) {
         for (int x = 0; x < size.x; x++) {
-            color* c = &data[y * size.x + x];
             const float dx = (2 * x + 1.0f) / size.x - 1, dy = (2 * y + 1.0f) / size.y - 1;
             const byte a = (byte) (glow.a * (1 - float_smoothstep(sqrtf(dx * dx + dy * dy) / radius)));
-            if (!c->a) {
-                *c = a ? (color) { glow.r, glow.g, glow.b, a } : *c;
-            } else {
-                const byte under = c->a;
-                *c = color_mix(glow, *c, a / 255.0f);
-                c->a = byte_max(under, a);
-            }
+            texture_lay(&data[y * size.x + x], (color) { glow.r, glow.g, glow.b, a });
         }
     }
 }

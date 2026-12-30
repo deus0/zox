@@ -30,6 +30,14 @@ bash bsh/tool.sh view_texture grass
 bash bsh/tool.sh view_texture_graph grass
 ```
 
+## A graph in another
+
+`graph skill_back color=fire` draws another file's texture in this one, by its name, so what many share is drawn once: a skill's back, a head.
+
+- `offset=4,0 scale=0.5` where its lower left corner is and how large it is, `over=0` behind what's drawn so far, `shown=` as any part
+- `color` is its swatch called `color`; its other colours are its own. Its outline goes round only it, so a back goes last: `graph skill_back over=0`
+- One that's in itself is left out with an error, as is a name no file has
+
 ## A tile
 
 - `fill`, then `specks`, `cells` (stones) or `ripples`. They go on from one tile to the next

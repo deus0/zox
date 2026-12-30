@@ -15,7 +15,8 @@ static entity find_texture_group(ecs* world, entity owner, entity graph, lint se
     return 0;
 }
 
-static entity spawn_texture_frame(ecs* world, entity owner, entity graph, lint seed, entity node, float turn) {
+// a graph drawn once: a flow's node a turn through it, or still (node 0)
+entity spawn_texture_frame(ecs* world, entity owner, entity graph, lint seed, entity node, float turn) {
     const entity e = spawn_texture(world, prefab_texture, zox_has(graph, TextureSize) ? zox_getv(graph, TextureSize) : int2_single(16));
     zox_setv(e, Seed, seed);
     zox_setv(e, FlowTurn, turn);

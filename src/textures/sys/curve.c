@@ -14,7 +14,8 @@ static float2 texture_joint_at(const StackRun* run, const StackInput* input, flo
     ecs* world = run->world;
     const byte place = input->variable;
     const int step = place && place <= run->count && run->values[place - 1].set ? run->values[place - 1].value.i : 0;
-    if (!step || deep == texture_joints_deep) {
+    // not a step: its line's left out and a frame's own value has its name (a tip, dbg/sheet.c)
+    if (step < 1 || step > run->stack->count || deep == texture_joints_deep) {
         return float2_zero;
     }
     StackRun at = *run;
@@ -70,7 +71,7 @@ static void texture_curve_hang(const StackRun* run, entity e, const StackInput* 
 static void texture_curve_step(const StackRun* run, entity e, TextureData* data, int2 size) {
     ecs* world = run->world;
     StackInput points[texture_curve_points], widths[texture_curve_points];
-    const float phase = texture_turn(world, e), unit = texture_units(world, e) / size.x;
+    const float phase = texture_turn(world, e), unit = texture_units(run, e) / size.x;
     TextureCurve curve = { .count = stack_inputs(run, zox_id(PinPosition), points, texture_curve_points - 2), .sharp = texture_input_float(run, zox_id(PinCorner), 0) };
     const int widths_count = stack_inputs(run, zox_id(PinWidth), widths, texture_curve_points);
     const float2* offset = stack_input(run, zox_id(PinOffset), zox_id(Float2Value));
@@ -103,7 +104,7 @@ static void texture_curve_step(const StackRun* run, entity e, TextureData* data,
 //  - "side" is which way its head looks: 1 its picture's, -1 the other, between them it's seen from the front
 static void texture_hair_step(const StackRun* run, entity e, TextureData* data, int2 size) {
     const StackInput head = stack_input_find(run, zox_id(PinPosition));
-    const float phase = texture_turn(run->world, e), unit = texture_units(run->world, e) / size.x;
+    const float phase = texture_turn(run->world, e), unit = texture_units(run, e) / size.x;
     const float2 at = texture_joint_at(run, &head, phase, 0);
     const uint seed = (uint) seed_of(texture_input_int(run, zox_id(PinSeed), 0), "hair", 0);    // both halves of one head's the same
     const byte over = texture_input_byte(run, zox_id(PinOver), 0), locks = int_min(texture_hair_locks, texture_input_byte(run, zox_id(PinCount), 5));
@@ -154,7 +155,7 @@ static void texture_hair_step(const StackRun* run, entity e, TextureData* data, 
 
 // a box on a joint, cel shaded as a curve is
 static void texture_box_joint_step(const StackRun* run, entity e, TextureData* data, int2 size, const StackInput* joint) {
-    const float unit = texture_units(run->world, e) / size.x;
+    const float unit = texture_units(run, e) / size.x;
     const float2 half = float2_multiply_float(texture_input_float2(run, zox_id(PinSize), float2_one), 0.5f);
     const float2 middle = float2_add(texture_joint_at(run, joint, texture_turn(run->world, e), 0), texture_input_float2(run, zox_id(PinOffset), float2_zero));
     TextureShape shape = create_texture_shape(size);
@@ -168,7 +169,7 @@ static void texture_box_joint_step(const StackRun* run, entity e, TextureData* d
 // a clump of leaves on a joint
 static void texture_leaves_step(const StackRun* run, entity e, TextureData* data, int2 size) {
     const StackInput on = stack_input_find(run, zox_id(PinPosition));
-    const float scale = size.x / texture_units(run->world, e);
+    const float scale = size.x / texture_units(run, e);
     const float2 at = float2_add(texture_joint_at(run, &on, texture_turn(run->world, e), 0), texture_input_float2(run, zox_id(PinOffset), float2_zero));
     const float2 half = float2_multiply_float(texture_input_float2(run, zox_id(PinSize), (float2) { 16, 12 }), scale / 2);
     draw_texture_leaves(data->value, size, float2_multiply_float(at, scale), half, texture_input_byte(run, zox_id(PinCount), 60),
