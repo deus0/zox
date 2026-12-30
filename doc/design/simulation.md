@@ -3,6 +3,7 @@
 The world lives by itself, as in Dwarf Fortress: what happens in it comes from its land, its people and what they did before, not from a script or
 a list of looks. It's the deepest part of the game and grows a system at a time over a long while. How it's built is in
 [its plan](../plans/world_simulation.md).
+How big a step it takes, and how years go by, is [time.md](time.md).
 
 ## What it means
 

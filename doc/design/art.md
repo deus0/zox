@@ -32,7 +32,7 @@ Ideas from Japanese art that we work by:
 
 ## Shape
 
-- **The silhouette first.** In flat black it says what it is, which way it looks and what it's like. If it doesn't, no detail will
+- **Overall shapes and silhouette are what matters.** The rest serves them: detail is only added where it makes the shape clearer. In flat black it says what it is, which way it looks and what it's like. If it doesn't, no detail will
 - **What a shape says:** round is friendly and soft, square is steady and strong, a triangle is quick, sharp or dangerous. Each thing leans on one, a little of another
   makes it interesting
 - **Big, middle, small:** one big shape, a few middle ones, a little small detail, never all alike. Detail sits in a few places (a face, a hand, a hem), with rest between
@@ -55,6 +55,15 @@ Ideas from Japanese art that we work by:
 - Few colours that differ clearly: a main one, a second, and an accent in one or two places
 - Two tones of a colour, lit and in shade, in clean areas. No speckle, no gradient on a small thing
 - The eye goes where dark meets light and where the accent is, so that's where the face, the door or the weak spot goes
+
+## A head
+
+Built from three simple shapes, whoever it is:
+
+- a circle, a band under it that narrows to the cheeks, a flat triangle to the chin. A soft low cheek and a small chin for a woman, a wider band and longer chin for a man, and any between
+- eyes at the middle of its height or just under, large, an eye's width between them. Nose and mouth small and close together below. Ears from the eyes to the nose
+- a thin neck that runs into the shoulders in one curve
+- hair is a shell clearly bigger than the skull, from the crown in three groups: the fringe in points to the brow, locks before the ears, the back outside them. One band of light across it
 
 ## By kind
 

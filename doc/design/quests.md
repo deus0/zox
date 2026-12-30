@@ -44,3 +44,22 @@ Most quests come from what's going on where their giver lives, not from a list (
 - who asks has a reason you can see, and knows only what they've seen or been told. Another who saw the same can ask for it too
 - one thing leads to another: the wolves come down to the road because something in the dungeon drove them out
 - so the first quests are picked by the world too: their order is set, which village, which town and which dungeon are the ones really near you
+
+## What's said depends on who you are
+
+A line, a choice in a dialogue or a whole quest can have conditions (2026-12-30). Those who don't meet them never see it, so two players hear different things from the same person.
+
+- **Your class** ([classes.md](classes.md)): a dark mage can tell a frightened town what the plague is and isn't ([virus.md](virus.md#not-dark-magic)), a priest is asked to see to the sick, a ranger
+  knows the tracks. It opens a way of its own through a quest, never the only one: each quest can be done by anyone
+- **How they feel about it:** some won't talk to a dark mage at first, or ask more for their wares, till they know you
+- the same way by anything true of you: your race, a level, what you wear or hold, what you've done, a quest done or refused, if you're sick
+- or true of the place: night, rain, a town that's afraid
+- a choice that's there by your class shows its icon, so it's seen to be yours
+- conditions add up: all of them, or any of them, and the opposite of one
+
+It's in the dialogue's graph as a node: what it asks for, a way on if so and a way on if not ([graphs.md](graphs.md)). A quest's giver asks the same way before it offers it.
+
+### Quests for it
+
+- **The blamed mage** (proposed): a plague comes to a town and its dark mage is locked up for it. Find who brought it in. As a dark mage you're under suspicion yourself, as a priest you can see who's
+  sick, as anyone else you ask around and follow the marks

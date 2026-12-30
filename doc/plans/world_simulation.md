@@ -121,5 +121,5 @@ done since on top.
 - how fast the world's years pass while playing
 - a planet's time (idea, 2026-12-22): its spin gives the day (`DayLength`, 20 minutes now, the sun's), its orbit the year and
   seasons, its tilt how strong they are, moons the same a level down, each planet its own. Set by what feels good in a
-  play session, not by physics: a day 20 to 40 minutes, a year 8 to 12 days. All from the one clock, so it saves and skips ahead
+  play session, not by physics: a day 20 minutes, a year 10 days (decided 2026-12-30, [time.md](../design/time.md)). All from the one clock, so it saves and skips ahead
 - where the time goes: the realm has it now, though it is the place's rather than the data's

@@ -304,6 +304,8 @@ Test the nudge by fixing all inputs except affection and comparing offer probabi
 
 ## System, the realm’s story director
 
+What it is for the world and for a user is in [director.md](../design/director.md), the years it runs in [time.md](../design/time.md).
+
 **System** is a larger neural net that directs the main story. Give each running realm one System entity with its own `BrainLink`. Each game supplies its story beats, possible interventions and world facts. System decides when and how to set a beat in motion. An NPC brain still decides how that individual responds. Start with one authored arc and a small set of interventions so a playtest can trace a story from setup to consequence.
 
 **Example.** An early beat calls for the player to discover what is threatening a town. System sees that the player is nearby, the threat is still active and a guard has witnessed it. It nudges the guard to bring up the threat. The guard’s speech policy combines that nudge with urgency and affection and may hint, warn or offer the quest. If the player walks past, the beat stays open. On a later turn System might schedule an encounter on the road through the game’s event handler. Discovering the threat through either route satisfies the beat. A later beat that requires a quest hand-in waits for the actual hand-in. [Quest states and actions](../../src/quests/com/_.c)

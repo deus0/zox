@@ -126,6 +126,13 @@ Rendering, XR, cutscenes, sounds: features to do, by module. The near queue is i
   (gitignored), for trailers later
 
 ## Sounds and Music
+- [ ] a world that's heard ([sounds.md](../design/sounds.md), 2026-12-30), in this order:
+	1. a bed of sound for a place, by biome and hour, a few sounds each, in 3D where they come from something: wind, leaves, insects, water
+	2. rain, with the weather below: what it falls on, the roof over you, wind before it and drips after
+	3. battle music that grows in from low, where it starts at once and a third louder than the overworld's now
+	4. a bard who plays in the world (a tavern first, one of the structures), then a shop's radio: a song from a place, as sounds are
+	5. a few notes under a dialogue by its mood
+	6. an echo in caves, and what's heard through a wall or a shut door
 - Music per biome: each biome its own track
 - Battle music, later: a boss's own, more drums the more foes, a sting as the last one falls
 - Synth instruments (a pad synth?), for a Metroid Prime like sound

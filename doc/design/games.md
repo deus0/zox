@@ -11,6 +11,9 @@ kind of game: what it needs goes in the engine, the game itself is data and rule
 | zeland | 3D, third person | a cozy adventure: explore an island and collect ([its design](https://github.com/deus0/zeland/blob/master/doc/design.md)) | terrain without voxels, its physics | a walk about an island, rocks to pick up |
 | zedit | windows | the editor | the editor's windows, docks and node graphs | opens on its windows |
 
+An idea for one later (2026-12-30, no name yet): you're the [director](director.md). A map of a world, its years going by, events to spend on it and people who live with them. It grows out of the tool
+that watches a world's years ([time.md](time.md#watching-it)), so it comes after that, and what it refines is the world's simulation.
+
 ## 2D: zixel and zwarm
 The two share everything that isn't the point of view: tile blocks, chunks of tiles, the tilemap, the 2D character,
 its camera. A thing only one needs is still an engine module when it's general (gravity, a swarm's steering); what a

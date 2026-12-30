@@ -22,7 +22,7 @@ A stick with a burning head, stood on the ground or leaned from a block's side. 
 
 ## Villages
 
-A village's streets have torches where a town's or a city's have lamps ([towns](../design/towns.md#variety)). `Village` marks a town
+A village's streets have torches where a town's or a city's have lamps ([towns](../design/towns.md#each-its-own)). `Village` marks a town
 that isn't its region's main one.
 
 ## Tests

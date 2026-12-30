@@ -19,10 +19,23 @@
 - signposts through the town show the way to its districts and places
 - homes of many types (sizes, levels, roofs, walls), varied within a town
 
-## Variety
+## Each its own
 
-- each town has a theme and a level, and its own industries and local specialty (what it makes, sells and eats)
-- clothing cultures: a town's people dress in its own styles
+A town has a few values of its own (2026-12-30), from its seed, its land and what has happened to it. Every graph that makes something of it takes them in: its houses, walls, lamps, signs and the
+way its streets run. So a town looks like one place, and no two look alike.
+
+| Value | From | What it changes |
+|---|---|---|
+| its land | the biome, what's near | what walls and roofs are made of, how steep roofs are where it snows, thick walls in the heat |
+| its people | the race whose land it is | door heights, round or pointed shapes, their colours and signs |
+| what it lives by | mines, the sea, fields, a road | which kinds of house it has: forges, boats and nets, barns, inns |
+| rich or poor | trade, and what it lost | levels, glass, carving, lamps, or patched walls and bare ground |
+| how old it is | the years it has grown | crooked lanes and worn stone in its middle, straighter and newer at its edge |
+| its own taste | the seed alone | one or two habits all its houses share: a colour of door, a crooked chimney, flower boxes, a bend in the roof's edge |
+
+- a house has its own seed as well and strays a little from its town, never out of it
+- they change: a raid or a plague makes it poorer, a new mine richer, and what's built after shows it
+- each has a level too, and a specialty: what it makes, sells and eats. Its people dress in its own style
 - villages are poorer than towns and cities: torches on their streets, not lamps
 - the bigger a place the stronger its people: about level 8 in a village, 16 in a town, 32 in a city, each a quarter more or
   less, its guards a few levels over them

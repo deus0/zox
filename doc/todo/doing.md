@@ -17,9 +17,9 @@ One line each, its next step named. One that stops with work left has it handed 
 | npcs' ways and brains: home at dusk through doors, going round each other on the way and as they wander are in. A brain that keeps a body upright was tried on a pendulum and lost to today's rule. The one view of what an npc is up to is in (the neurals worker) | 0.3 item 2 | feet as physics ([feet.md](../plans/feet.md)) steps 1 to 3 now, their review with films of people on ice, then a brain that keeps a real body up, a reflex under it |
 | new blocks from graph files, one a task, by the local model | 0.3 item 12 | more of them |
 | the last systems off the main thread by the local model, fewer phases beside it (14, from 20) | 0.3 item 9 | poses in the update |
-| playing together, the sharing plan ([net_sync.md](../plans/net_sync.md)): chat, and the players' list are in. Steps 1 to 8 are in (blocks and doors, a thing shared comes, changes and goes, to who is near, moves in small packets, and npcs are the host's, and another player takes over when the host goes) | 0.3 item 21, 0.4 item 13 | graphics memory that fills in a room, then the two other bugs of a real try, then the new host's save |
+| playing together, the sharing plan ([net_sync.md](../plans/net_sync.md)): chat, and the players' list are in. Steps 1 to 8 are in (blocks and doors, a thing shared comes, changes and goes, to who is near, moves in small packets, and npcs are the host's, and another player takes over when the host goes) | 0.3 item 21, 0.4 item 13 | the pose of who joined and the pause menu in a room, pictures of both screens, then the new host's save |
 | unlimited blocks ([unlimited_blocks.md](../plans/unlimited_blocks.md)), agreed 2026-12-30: tables as long as the realm has blocks and two bytes in a node, and what carries one, steps 1 to 3 of 8, are in | [next.md](next.md) | the cpu's grids, step 4, begun |
-| an art pass on the people, a woman and a man as a base for the genes | 0.3 item 25 | their skeletons, then muscle, fat, skin and a face |
+| an art pass on the people, a woman and a man as a base for the genes | 0.3 item 25 | bones and muscle are in pictures, then a graph within a graph, fat, skin, a face and hair |
 | clothes that fit the body that wears them ([clothes_fit.md](../plans/clothes_fit.md)), now that no two bodies are alike | 0.3 item 0 | step 1, coats and trousers of merchants made round the body's own shape |
 
 ## Paused
@@ -30,8 +30,6 @@ Begun, nobody on them now.
   first person and VR bodies a little ahead of the hands, the pose phase out, fingers that curl
 - after the clothes, for the next worker free: the smithy, farmhouse and guard tower, the houses' polish and a more natural town layout. Shops ([current.md](current.md) 0.3 item 10): buying is in. Next selling, the stop at the door, then the smithy, farmhouse and guard tower, the houses' polish
 - saves: a game that ends without the saving state ([bugs.md](bugs.md)), ending the whole game first, then a coop player leaving and the program quitting
-- first in line, in the place of the genes once their steps now are handed over (2026-12-30): clothes grown to fit each body ([current.md](current.md) 0.3 item 0). Nothing
-  tears in motion any more, the fit's six steps are next ([plan](../plans/clothes_fit.md))
 - texture graphs from files ([current.md](current.md) 0.3 item 14): zixel's tiles, trees and character are in, zwarm's tiles and character next
 - the frame's merges: places and matrices in one phase, billboards after the one wait
 - biomes ([refactors.md](refactors.md) Blocks): their node graphs from the seed too. How they work now: [biomes.md](../features/biomes.md)

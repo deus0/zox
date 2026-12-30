@@ -22,6 +22,18 @@ Node graphs are how the game is made: what is generated (textures, vox models, b
   of the flow, so what hangs from it (hair, a scarf, a coat's tail) is where it was a little before, later towards its end
 - hair is a node that places locks round a head by its seed, each a curve
 
+## Structures
+
+To come, before land (2026-12-30): a house is a vox too, a voxel a block, so a graph makes it as it makes a chair. A new kind of building is a file ([structures.md](structures.md)).
+
+- its nodes say what a builder would: a room, walls round it, a floor over it, a roof of a kind (gable, hip, a spire), a door, a row of windows, stairs, a chimney, a room beside a room
+- it's drawn in roles and not blocks: wall, frame, roof, floor, glass. The town it's in says what each is made of there, so one church is of wood in the woods and of sandstone in the dry
+- what it takes in: how wide and deep and how many levels, which way its door looks, a seed, and **its town's own values** ([towns.md](towns.md#each-its-own)). So one file gives a street of cottages
+  with no two alike, and those of another town are plainly another town's
+- **places are marked in it:** a bed, a chest, a counter, a forge, where someone stands to work, where a lamp hangs. What lives there finds them by those
+- one structure can be in another: a tower on a church, a stall on a shop, dungeon rooms later
+- checked as blocks are, in words: a door that's shut in, a level with no way up, a room with no light, a bed nobody reaches. And seen from outside, from above, and a level at a time
+
 ## Land
 
 To come (2026-12-30): a chunk is a vox as any model is, so a graph makes it as well. A new kind of world is a file, tuned while looking at it, and not code.

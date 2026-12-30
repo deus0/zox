@@ -61,6 +61,10 @@ Characters, bodies, physics, combat: features to do, by module. The near queue i
 - A debug view of an npc's voxel positions (porcupine style)
 
 ## Bodies and Animations
+- [ ] hair physics (2026-12-30), after the people's own hair is made ([art.md](../design/art.md#a-head)): each lock is a short chain of points from the head, that hangs, swings after it
+  as it turns or runs, and settles. It lies on the head, neck and shoulders and never goes through them, and wind and water move it. The same thing carries a scarf, a coat's hem,
+  a tail, long ears. By forces on the points, as bodies are ([physics.md](../design/physics.md)). Close up only, further off it's still. zixel's hair trails in its poses already, the look to
+  match. First one long lock on a bare head that turns
 - Crouch polish (doc/modules/bones.md, tst crouch, bash bsh/tools/walk.sh)
 	- the upper body leans a little ahead crouched (the spine's lean is XR's now and owns the root's place: share it)
 	- a smaller collision body crouched (Bounds3D lower, stand up only with room above), to fit under low gaps

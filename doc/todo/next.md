@@ -185,6 +185,20 @@ Later, a play test of a world boss by a whole group in one room: several program
 out, and what it sees and has told back in words. The same orders are what a player gives pals, and a captain guards.
 Then the demon, once races are in and people have their new bodies. The stone guardian is an idea still.
 
+## A world's years ([time.md](../design/time.md))
+After towns are laid out anew. First as small as it can be: one empty land, a few settlers and a hundred years, a map drawn every ten, no houses and no blocks. It's step 1 of
+[its plan](../plans/world_simulation.md#steps). It works if a look at the maps makes you want to know what happened to a town.
+Beside it the map that's watched as it goes ([time.md](../design/time.md#watching-it)): play and pause, layers, a town's lines, then events put in by hand.
+After it the [director](../design/director.md), who picks the events, by plain rules first.
+
+## Structures from node graphs ([graphs.md](../design/graphs.md#structures))
+Before the land ones, with the new house types (current.md 0.3 item 11):
+
+1. a graph that makes one hut, drawn in roles, and view_structure shows it from a file as view_block does
+2. the cottage as a file beside the code: the same rooms, doors and beds, and what a town costs to make as before
+3. places marked in it (bed, chest, counter, work), read by homes and shops in place of what the code knows
+4. new kinds as files, small ones for the local model: church, smithy, farmhouse, guard tower, longhouse. Then the old ones, and their code goes
+
 ## Land from node graphs ([graphs.md](../design/graphs.md#land))
 Its design is a plan first, for a yes:
 
@@ -207,12 +221,21 @@ After the new bodies are in the game (current.md 0.3 item 25), whose layers they
 1. a skeleton: the bones alone, on the skeleton that walks already
 2. a zombie: the body with some of its layers gone, a colour and a walk of its own
 3. they spawn at night, and in dungeons
+4. the virus ([virus.md](../design/virus.md)): after modifier genes (current.md 0.3 item 24). A bite gives it, its days as a stat that grows, the look by the modifier, a cure by holy light. Then a
+   town with one sick in it, as a quest
+   - a player who turns: guards against them, hidden by the dark and a hood, cured by the priest in the church ([virus.md](../design/virus.md#when-its-you)). The church is a house type of its own
 
 ## Bodies that stay ([physics.md](../design/physics.md#the-dead-stay))
 1. a body at rest costs nothing a frame: its bones, muscles and brain stop, a shove wakes it. Measured with 100 lying about
 2. it's saved, and stays for days
 3. how it fell is kept with it, and played backwards by what brings it back ([physics.md](../design/physics.md#the-fall-kept)). Tried bare first: a body shoved over, then up again
 4. after the new bodies: it ages a layer at a time, and what raises it or brings it back is a skill
+
+## Conditions in dialogues ([quests.md](../design/quests.md#whats-said-depends-on-who-you-are))
+1. a condition node in a dialogue's graph: a tag or a value asked of who's talking, a way on if so and one if not. First by level and what's worn, which are there now
+2. a choice with a condition is left out for who doesn't meet it, and shows its icon for who does
+3. the same asked before a quest is offered
+4. the class, once a character has one
 
 ## The first quests ([quests.md](../design/quests.md#the-first-quests))
 Rats, a town, flowers, wolves, a dungeon. For the first release:

@@ -223,6 +223,8 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - proportions, then head, hands and hair, then a turnover at depth 9 on a gradient backdrop, for posting and to judge the shapes by, then how they read at Block Res 4 to 6
       - after it, on its own word: into the game in place of today's parts, and clothes on them
 24. [ ] [genetics] everyone near you grown from their own genes, a byte a property, the body first ([genetics.md](../design/genetics.md), agreed 2026-12-30):
+      - [ ] modifier genes: one that moves the ranges of others, a list of them one after the other. A woman's and a man's first, with the ranges the art pass finds, then a race's, age, and what
+        one's turned into (a ghoul). `gene_narrow` does it for a whole kind today, this is for each one born
       villagers, then families, then the wolves of 23
       - bodies at both ends of their genes, and mixed ones, are walked and shoved bare as `locomotion` and `balance_shoved` do: one that can't
         walk narrows that gene. Four legs by the same tests, with the wolf
@@ -255,14 +257,9 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
 11. [ ] [blocks] small models that are square boxes and shouldn't be look the same at Block Res 4, 5 and 6 (2026-12-30): lamps, posts, legs of tables and chairs,
       made round as the torch is now (`block_graph_round`, [blocks.md](../patterns/blocks.md))
 13. [ ] [networking] a room of two windows on one PC, tried 2026-12-30, on which build isn't known (npcs and doors weren't shared, so likely one from before that went in):
-      - graphics memory went to 16 GB very fast with two programs, on Windows with vulkan by what was said, which may be why who joins has no terrain and no uis
-        (not shown yet). On Linux, amd, each stays at 1.8 to 2 GB once loaded, alone or in a room, half of it spare slabs, and
-        about 2 to 2.3 with meshes staged as a card of its own has them. Found: while no image can be had to draw to (a window minimised, or being resized) a frame is
-        skipped and nothing it replaced is freed, 838 MB to 3.2 GB in 8 seconds as a world loads. Fixed: a skipped frame still sends its uploads.
-        Found next: back from minimised as it loads, every model's meshed again in one frame, each upload as big as the biggest before it, over 3 GB in a second.
-        Not shown yet to be what filled that PC
+      - [ ] the pause menu in a room stops the realm's clock (`game_realm_clock`, src/games/fun/_.c), so a host who opens it stops the world for everyone (read in the code, not run). In a room it's only
+        a menu over a world that goes on, alone it pauses as now
       - the host sees the second player in a landing pose all the time. Looked at first: whether a copy is ever told it stands on the ground
-      - who joins has no uis and no terrain, only npcs and block models. Tried again on the newest code first, both windows started by hand as a user does
 ## 0.5 Quest play test 2026-12-21
 1. [ ] [xr] the stat pane on the left wrist: its transforms broken on the Quest (fine in the simulator), smaller
       - 12-21 fixed in the simulator (31ee863b3): full stats hide their bars, the pane drew 4x larger (its metres

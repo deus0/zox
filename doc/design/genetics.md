@@ -21,6 +21,13 @@ What makes each living thing one of a kind, and what its young take after it in.
 - **Proportions are a race's, round a human middle:** how long its legs are, how wide its shoulders, how big its head. A person's is the middle all of them are
   measured from, as it's what our eyes know best, and most races stay close enough to it to feel for. The further off, the stranger or the more
   dangerous it looks, so far off is kept for what should ([art.md](art.md))
+- **Nobody is the right shape:** real bodies differ widely, so there's no one body the others stray from. A body is made of big shapes (jaw, shoulders, hips, belly, thighs, arms) and each has its own
+  gene, from one shape to another. The body leans to whichever its genes say, bone first, then muscle and fat over it ([art.md](art.md#a-body-from-the-inside-out)).
+- **A modifier gene** makes nothing itself: it changes what others come to. It names some genes and for each a range to move it into, or how much to add. Modifiers go one after the
+  other, so a race's, a woman's and an age's all act on the same shoulders
+- **A woman and a man differ a lot**, by a modifier gene that moves many others at once, each to a range of its own: shoulders, hips, jaw, brow, height, how thick
+  the bones are, how much muscle and where, where fat sits, hair. The ranges hardly meet in shoulders, hips and jaw, so it's told at a glance in silhouette, and women differ among
+  themselves as widely as men do. Both are made by the same graphs. A child gets it from one parent, and the rest from both
 - **At birth** without parents each gene comes from the seed. With two, each comes from one or the other, and now and then one is changed a little
 - **From genes to a body**: the graphs that draw its parts take them as inputs. No model is made by hand for it
 - **They change the body first** (decided 2026-12-30). Then they pick which stats an npc raises as it gains a level, and may give some more for the
