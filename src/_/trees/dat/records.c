@@ -32,6 +32,13 @@ enum {
 #define trees_max_place 1e7f     // how far a peer's place can be: none is further, and it counts as a chunk still
 enum { trees_max_size = 64 * 1024 * 1024 };     // of one tree, or of one write of its changes
 
+// a list of bytes as its component holds it, any zoxc_bytes
+typedef struct {
+    int length;
+    byte* value;
+    spinlock lock;
+} trees_bytes;
+
 typedef struct {
     byte operation;
     entity definition;

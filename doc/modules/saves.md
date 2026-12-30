@@ -219,7 +219,7 @@ the component ID and a buffer of exactly that size. It can add the component to 
 its value, and returns zero on invalid input.
 
 Supported registrations include the fixed-width numeric types and their vectors, float
-rotations and matrices, colors, and fixed strings. The caller-owned buffer APIs use
+rotations and matrices, colors, fixed strings, and lists of bytes (`zoxc_bytes`, `zoxd_bytes`), of any length and none. The caller-owned buffer APIs use
 native representation. Validation covers IDs, eligibility and buffer lengths. Runtime
 entity handles are represented by saved relationships. The gameplay save files continue
 to use the formats above.
@@ -272,8 +272,8 @@ with the same width. External link targets must already exist or be present in t
 group. Failed replay deletes the partially
 recreated tree. This snapshot format supports a single prefab base per entity, up to 256 tree
 levels and 255 bytes per qualified path. New value records carry a base-type code and
-a 32-bit length. Numeric lanes use little-endian encoding, and fixed strings preserve
-their registered bytes. Older native scalar records remain readable on a matching ABI.
+a 32-bit length. Numeric lanes use little-endian encoding, fixed strings preserve
+their registered bytes, and a list is its bytes alone, written again whole when one changes. Older native scalar records remain readable on a matching ABI.
 Builds that predate typed records cannot replay new snapshots.
 
 ### Prefab tree reconstruction

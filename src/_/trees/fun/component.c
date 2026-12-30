@@ -4,7 +4,7 @@ typedef struct {
     size_t size;
 } trees_value_format;
 
-enum { trees_value_legacy_last = 9, trees_value_string = 64 };
+enum { trees_value_legacy_last = 9, trees_value_string = 64, trees_value_list };
 
 // The numeric codes are part of the journal format.
 //  - tag: what marks the ones that go
@@ -50,7 +50,26 @@ trees_value_format trees_value_schema(ecs* world, entity component, entity tag) 
     if (zox_has(component, FixedString)) {
         return (trees_value_format) { trees_value_string, 1, zox_component_size(world, component) };
     }
+    if (zox_has(component, ByteList)) {
+        return (trees_value_format) { trees_value_list, 1, sizeof(trees_bytes) };
+    }
     return (trees_value_format) { 0 };
+}
+
+// a value's own bytes and how many: a list's are what it points at, none of an empty one
+const byte* trees_value_data(trees_value_format format, const void* value, size_t* size) {
+    const trees_bytes* list = value;
+    const byte listed = format.code == trees_value_list;
+    *size = listed ? (size_t) list->length : format.size;
+    return listed ? list->value : value;
+}
+
+// two values of one component
+byte trees_same_value(ecs* world, entity component, const void* a, const void* b) {
+    if (!zox_has(component, ByteList)) return !memcmp(a, b, zox_component_size(world, component));
+    const trees_bytes* first = a;
+    const trees_bytes* second = b;
+    return first->length == second->length && (!first->length || !memcmp(first->value, second->value, first->length));
 }
 
 size_t trees_value_size(ecs* world, entity component, entity tag) {
@@ -59,19 +78,30 @@ size_t trees_value_size(ecs* world, entity component, entity tag) {
 
 // Copies a marked component's native bytes to a caller-owned buffer. Zero means no bytes written.
 size_t trees_get_value(ecs* world, entity target, entity component, entity tag, byte* buffer, size_t capacity) {
-    const size_t size = trees_value_size(world, component, tag);
-    if (!size || size > capacity || !buffer || !zox_alive(target)) return 0;
+    const trees_value_format format = trees_value_schema(world, component, tag);
+    if (!format.size || !buffer || !zox_alive(target)) return 0;
     const void* value = zox_get_id(target, component);
     if (!value) return 0;
     if (component == zox_id(ID) && !((const ID*) value)->value) return 0;
-    memcpy(buffer, value, size);
+    size_t size;
+    const byte* bytes = trees_value_data(format, value, &size);
+    if (!size || size > capacity) return 0;
+    memcpy(buffer, bytes, size);
     return size;
 }
 
 // Applies exactly one marked component. Invalid inputs leave the destination untouched.
 byte trees_set_value(ecs* world, entity target, entity component, entity tag, const byte* buffer, size_t length) {
-    const size_t size = trees_value_size(world, component, tag);
-    if (!size || size != length || !buffer || !zox_alive(target)) return 0;
+    const trees_value_format format = trees_value_schema(world, component, tag);
+    const size_t size = format.size;
+    if (!size || !zox_alive(target)) return 0;
+    if (format.code == trees_value_list) {
+        if (length > trees_max_size || (length && !buffer)) return 0;
+        trees_bytes list = { .length = (int) length, .value = length ? (byte*) buffer : NULL };
+        zox_set_id_bytes(target, component, size, &list);   // copied by its hook
+        return 1;
+    }
+    if (size != length || !buffer) return 0;
     if (component == zox_id(ID)) {
         ID identity;
         memcpy(&identity, buffer, sizeof(identity));

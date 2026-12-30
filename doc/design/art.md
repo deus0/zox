@@ -17,6 +17,7 @@ What we take from each, never its characters:
   head, in one bold colour and its accent
 - **Trigun:** its alien world: a planet that isn't ours, wide dry land under a strange sky, more than one sun or moon, old ships and machines half buried in it, plants that
   shouldn't be there, towns that hold on round what still works
+- **Frieren:** its faces, about the plainest and clearest anime has: a calm face of few lines, large eyes, a small sharp chin. The main race is drawn by the same points
 
 ## Simple and elegant
 
@@ -73,8 +74,13 @@ What makes a person ours is the shape under everything else, one anime shape tha
 
 Built from three simple shapes, whoever it is:
 
-- a circle, a band under it that narrows to the cheeks, a flat triangle to the chin. A soft low cheek and a small chin for a woman, a wider band and longer chin for a man, and any between
-- eyes at the middle of its height or just under, large, an eye's width between them. Nose and mouth small and close together below. Ears from the eyes to the nose
+- a circle, a band under it that narrows to the cheeks, a flat triangle to the chin. The cheeks sit in from the skull, softly full and low, then a clean line to the chin
+- **the main race's jaw is sharp**, human as anime draws it: a woman's comes to a small pointed chin, a man's is a little wider, jaw and chin both, and still tapers. Other races are
+  told apart here first: a broad jaw, a long chin, a muzzle
+- **ears are a race's own**, round for the main race, long and pointed for one like elves (a race to come, its name and colours our own). Who has another race's ears has its blood: only size and a slight tilt differ within one
+- eyes at the middle of its height or just under, large, an eye's width between them. A dark, thick upper lid with a flick at its outer end draws the eye, the lower one hardly there,
+  a big iris with one light in it, a thin brow over it. The nose is a small point, no nostrils and no hard bridge, the mouth one short line, both close together below. Ears from the eyes to the nose
+- from the side and three quarters: a round brow, a dip at the eyes, the cheek out again, then in to the chin. Under it a flat plane back to the neck. Most faces fail here, not from the front
 - a thin neck that runs into the shoulders in one curve
 - hair is a shell clearly bigger than the skull, from the crown in three groups: the fringe in points to the brow, locks before the ears, the back outside them. One band of light across it
 
@@ -83,7 +89,7 @@ Built from three simple shapes, whoever it is:
 | | Leans on | |
 |---|---|---|
 | people | long gentle curves | 6 to 7 heads tall (decided 2026-12-30), and plainly grown up by their build. Seen from the front, the side and the back before anything goes on them. Limbs go wide, narrow, wide, narrow, with thin joints. Real shoulders, legs about half of the height, feet with weight. Large eyes in a quiet face, hair with a shape of its own. No limb a box |
-| a man, a woman | square, round | broad shoulders over narrow hips, or narrow sloping shoulders over a narrow waist, her hips the widest part of her and low, at the thigh. From the side a soft S. Few curves and long ones, none at a joint. He's about a head taller on average, her own head a little smaller too. Told apart in flat black, and everyone is somewhere between and beyond ([genetics.md](genetics.md)) |
+| a man, a woman | square, round | broad shoulders over narrow hips, or narrow sloping shoulders over a small waist, about six tenths of her hips, and those round, the widest part of her and low, at the thigh. He's lean and never swollen. From the side a soft S. Few curves and long ones, none at a joint. He's about a head taller on average, her own head a little smaller too. Told apart in flat black, and everyone is somewhere between and beyond ([genetics.md](genetics.md)) |
 | giants, half giants | big square masses | 8 heads or a little over: the same body with a smaller head for its size, heavier bones and hands |
 | friendly creatures | round | big heads, short legs, eyes low and wide apart |
 | dangerous ones | triangles | forward leaning, points at the front, small bright eyes |

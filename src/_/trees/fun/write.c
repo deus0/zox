@@ -134,8 +134,7 @@ byte trees_write_definition(
             (trees_put_byte(buffer, trees_remove) &&
             trees_put_path(world, buffer, definition));
     }
-    const size_t size = zox_component_size(world, definition);
-    if (!size) {
+    if (!zox_component_size(world, definition)) {
         return (!patch && base && zox_has_id(base, definition)) ||
             (trees_put_byte(buffer, trees_tag) && trees_put_path(world, buffer, definition));
     }
@@ -143,15 +142,17 @@ byte trees_write_definition(
     const void* value = zox_get_id(member, definition);
     if (!format.size || !value) return 0;
     const void* inherited = base ? zox_get_id(base, definition) : NULL;
-    if (inherited && !memcmp(value, inherited, size)) {
+    if (inherited && trees_same_value(world, definition, value, inherited)) {
         return !patch || (trees_put_byte(buffer, trees_reset) &&
             trees_put_path(world, buffer, definition));
     }
+    size_t size;
+    const byte* bytes = trees_value_data(format, value, &size);
     if (size > trees_max_size) return 0;
     byte header[5] = { format.code };
     for (int i = 0; i < 4; i++) header[i + 1] = (byte) (size >> (8 * i));
     if (!trees_put_byte(buffer, trees_typed_value) || !trees_put_path(world, buffer, definition) ||
-        !trees_put(buffer, header, sizeof(header)) || !trees_put(buffer, value, size)) return 0;
+        !trees_put(buffer, header, sizeof(header)) || (size && !trees_put(buffer, bytes, size))) return 0;
     trees_little_endian(buffer->data + buffer->length - size, size, format.lane);
     return 1;
 }

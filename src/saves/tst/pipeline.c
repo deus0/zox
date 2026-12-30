@@ -26,6 +26,7 @@ static byte zox_tst_save_journal_pipeline_ready(ecs* world) {
         assign_entity_id(world, save_pipeline_root);
         save_pipeline_id = assign_entity_id(world, save_pipeline_child);
         zox_setv(save_pipeline_child, SaveTestInt, 1);
+        zox_tst_save_list(world, save_pipeline_child, (byte[]) { 1, 2, 3 }, 3);
         zox_setv(save_pipeline_child, SaveTestFloat, 1.0f);
         zox_setv(zox_id(SaveTestFloat), SaveLod, 1);
         zox_setv(save_pipeline_root, SaveLod, 1);
@@ -99,6 +100,8 @@ static byte zox_tst_save_journal_pipeline_ready(ecs* world) {
         zox_setv(child, SaveTestInt, 99);
         zox_setv(child, SaveTestInt, 24);
         zox_modified(child, SaveTestFloat);
+        zox_tst_save_list(world, child, (byte[]) { 9 }, 1);
+        zox_tst_save_list(world, child, (byte[]) { 1, 2, 3 }, 3);
         zox_unlink(world, child, SaveTestTreeLink, root);
         zox_unlink(world, child, SaveTestTreeLink, child);
         zox_link(world, child, SaveTestTreeLink, child);

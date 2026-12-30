@@ -7,6 +7,8 @@ static void zox_tst_save_tree_delta_check(ecs* world) {
     zox_make_prefab(prefab);
     zox_set_name(prefab, "save_delta_fixture");
     zox_setv(prefab, SaveTestDouble, 2.0);
+    const byte kinds[] = { 1, 2 }, own[] = { 3, 4, 5 }, later[] = { 6 };
+    zox_tst_save_list(world, prefab, kinds, 2);
     const entity child = zox_ins(world, prefab);
     const entity removed = zox_new();
     zox_add(root, Saver);
@@ -22,6 +24,8 @@ static void zox_tst_save_tree_delta_check(ecs* world) {
     zox_setv(child, SaveTestUint, 5);
     zox_setv(child, SaveTestByte, 9);
     zox_setv(child, SaveTestDouble, 8.0);
+    zox_tst_save_list(world, child, own, 3);
+    zox_tst_save_list(world, root, own, 3);
     zox_link(world, child, SaveTestTreeLink, root);
     zox_tst_check(save_tree_write(world, root, file), "could not write the initial tree");
     const long snapshot = ftell(file);
@@ -36,16 +40,21 @@ static void zox_tst_save_tree_delta_check(ecs* world) {
     zox_set_parent(world, added, child);
     const ulong added_id = assign_entity_id(world, added);
     zox_add(added, SaveTestTag);
+    zox_tst_save_list(world, added, own, 0);
     zox_tst_check(save_tree_append_branch(world, file, added), "could not append a branch addition");
 
     zox_setv(child, SaveTestInt, 22);
     zox_setv(child, SaveTestByte, 10); // Not in the change set.
     zox_setv(child, SaveTestDouble, 2.0);
+    zox_tst_save_list(world, child, kinds, 2);      // its kind's again
+    zox_tst_save_list(world, root, own, 1);
+    const entity listed = zox_id(SaveTestList);
+    zox_tst_check(save_tree_append_fields(world, file, root, &listed, 1), "could not append a shorter list");
     zox_remove(child, SaveTestUint);
     zox_unlink(world, child, SaveTestTreeLink, root);
     zox_link(world, child, SaveTestTreeLink, added);
     const entity changed[] = {
-        zox_id(SaveTestInt), zox_id(SaveTestUint), zox_id(SaveTestDouble), zox_id(SaveTestTreeLink)
+        zox_id(SaveTestInt), zox_id(SaveTestUint), zox_id(SaveTestDouble), zox_id(SaveTestList), zox_id(SaveTestTreeLink)
     };
     zox_tst_check(save_tree_append_fields(world, file, child, changed, sizeof(changed) / sizeof(changed[0])),
         "could not append selected changed definitions");
@@ -57,6 +66,7 @@ static void zox_tst_save_tree_delta_check(ecs* world) {
 
     zox_delete(root);
     zox_setv(prefab, SaveTestDouble, 4.0);
+    zox_tst_save_list(world, prefab, later, 1);
     rewind(file);
     const entity loaded = save_tree_read(world, file);
     const entity restored = resolve_entity_id(world, child_id);
@@ -71,6 +81,8 @@ static void zox_tst_save_tree_delta_check(ecs* world) {
             "an unselected definition or excluded LOD overwrote committed data");
         zox_tst_check(zox_getv(restored, SaveTestDouble) == 4.0,
             "reset did not restore the current prefab default");
+        zox_tst_check(zox_tst_save_list_is(world, loaded, own, 1) && zox_tst_save_list_is(world, added_again, own, 0) &&
+            zox_tst_save_list_is(world, restored, later, 1), "a list came back other than it was, or not as its prefab's");
         zox_tst_check(zox_get_link(world, restored, SaveTestTreeLink) == added_again &&
             !zox_get_link_index(world, restored, SaveTestTreeLink, 1) &&
             zox_get_parent(world, added_again) == restored && zox_has(added_again, SaveTestTag),

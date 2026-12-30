@@ -159,6 +159,16 @@ byte remove_at_##T(T *ptr, int index) {\
     zoxd(T);\
     zox_define_hooks(T);
 
+// a list of bytes that can be saved and shared as any value (core's trees)
+#define zoxc_bytes(T) \
+    zoxc_arrayd(T, byte) \
+    _Static_assert(sizeof(T) == sizeof(trees_bytes) && offsetof(T, value) == offsetof(trees_bytes, value) && \
+        offsetof(T, lock) == offsetof(trees_bytes, lock), #T " isn't laid out as trees_bytes");
+
+#define zoxd_bytes(T) \
+    zoxd_arrayd(T) \
+    zox_add(zox_id(T), ByteList);
+
 #define clear_memory_component(name, component)\
     dispose_##name(component);
 

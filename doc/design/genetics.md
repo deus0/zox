@@ -59,12 +59,25 @@ how bright by its value. It's seen through a render texture in a window, as the 
 
 ## Races evolve
 
-Races have evolution trees (an idea of 2026-12-30, its details still to agree on).
+A race is a tree, and one of it moves along its branches by meeting their conditions (decided 2026-12-30).
 
 - a tree starts from one race and branches: each branch takes its parent's genes, narrowed or pushed further, and may add skills and stats
-- so a branch is data, a race with a parent, and a new one is made by saying what differs
-- two readings of it, one or both: a character evolves along the tree as it grows, or the tree is a race's history, which peoples came from which
-- the DNA viewer can show it: which rungs a branch changed
+- so a branch is data: a race with a parent, what differs, and its conditions. A new one is made by saying those
+- **conditions** are things done or lived through, not only a level: a boss beaten, a place reached, an item used, a class kept to, years in the dark. Several together, and some
+  are found out and not told
+- **it happens in a cocoon** (2026-12-30): once the conditions are met light wraps round you, thread by thread, and closes. It rests a while, glowing and breathing, a shape moving in it.
+  Then it cracks open and you step out changed. Pals and npcs do it too, so finding one in the wild is something to stop for. The new body is made while nobody can see it
+- **its light hints at what's coming** (2026-12-30): the hue is the element of the branch, warm for fire, pale blue for ice, violet for dark. How rare it is shows in how much light
+  there is and how it moves: a common one glows softly and evenly, a rare one pulses, throws sparks and lights the ground around it. A hint and never a name, so two branches of one
+  element look alike till it opens
+- evolved, you're still yourself: your own genes stay, the branch's modifier goes over them (above), so your face is still yours under the horns
+- the tree is a race's history as well: whole peoples took a branch long ago, and their towns are its places ([history.md](history.md))
+
+Proposed, not agreed yet:
+- npcs evolve by the same conditions, seldom, so an old hermit in a cave may have become something
+- one way only: a branch taken is kept, and a child is born of the branch its parents are on
+- being turned into a ghoul ([undead.md](undead.md)) is a branch too, one nobody asked for
+- the DNA viewer shows the tree, the branches near you and what's known of their conditions
 
 ## Wolves
 

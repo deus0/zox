@@ -40,4 +40,7 @@ use it. An ID goes once, with its thing, and its number is the next one's once t
 - `trees_find` has the thing of an ID or a number
 - The world must be writable. A read that fails leaves what it made for its caller to delete
 
+A value is copied as it is in memory, but for a list of bytes, which is what it points at (`trees_value_data`). Its component is made with `zoxc_bytes` and `zoxd_bytes`
+(src/collections/arrays/arrayd.c), marked `ByteList` by that, and two are the same if their bytes are (`trees_same_value`). A list of anything else can't be written.
+
 What the records are is in [saves.md](../modules/saves.md#initial-tree-snapshots). `save_tree_bytes` holds a file's bytes to what they were, `trees_numbers` a tree in numbers.

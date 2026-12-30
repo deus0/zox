@@ -62,19 +62,21 @@ static size_t save_journal_first_field(save_journal_comparison comparison, ulong
 static byte save_journal_matches_prefab(ecs* world, const trees_field_note* pending, entity base) {
     const entity definition = pending->definition;
     const entity inherited = base && zox_copies_from_prefab(world, definition) ? base : 0;
-    const size_t size = zox_component_size(world, definition);
-    if (!size) {
+    if (!zox_component_size(world, definition)) {
         return zox_has_id(pending->member, definition) ==
             (inherited && zox_has_id(inherited, definition));
     }
     const void* live = zox_get_id(pending->member, definition);
     const void* saved = inherited ? zox_get_id(inherited, definition) : NULL;
-    return live && saved ? !memcmp(live, saved, size) : live == saved;
+    return live && saved ? trees_same_value(world, definition, live, saved) : live == saved;
 }
 
 static byte save_journal_matches_value(ecs* world, entity member, const trees_field_record* field) {
-    const byte* current = zox_get_id(member, field->definition);
-    if (!current || !trees_value_compatible(world, field, zox_id(Saved))) return 0;
+    const void* value = zox_get_id(member, field->definition);
+    if (!value || !trees_value_compatible(world, field, zox_id(Saved))) return 0;
+    size_t size;
+    const byte* current = trees_value_data(trees_value_schema(world, field->definition, zox_id(Saved)), value, &size);
+    if (size != field->size) return 0;
 #if __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
     if (field->operation == trees_typed_value) {
         const byte lane = trees_value_schema(world, field->definition, zox_id(Saved)).lane;
@@ -86,7 +88,7 @@ static byte save_journal_matches_value(ecs* world, entity member, const trees_fi
         return 1;
     }
 #endif
-    return !memcmp(current, field->value, field->size);
+    return !size || !memcmp(current, field->value, size);
 }
 
 static byte save_journal_compare_member(

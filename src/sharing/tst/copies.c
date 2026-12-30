@@ -93,6 +93,25 @@ static entity zox_tst_sharing_part(ecs* world, entity thing) {
     return part;
 }
 
+static void zox_tst_sharing_list(ecs* world, entity e, int length) {
+    ShareTestList list = { 0 };
+    initialize_ShareTestList(&list, length);
+    for (int i = 0; i < length; i++) {
+        list.value[i] = i + 7;
+    }
+    zox_set_ptr(e, ShareTestList, list);
+    dispose_ShareTestList(&list);
+}
+
+static byte zox_tst_sharing_list_is(ecs* world, entity e, int length) {
+    const ShareTestList* list = zox_get(e, ShareTestList);
+    byte same = list && list->length == length;
+    for (int i = 0; same && i < length; i++) {
+        same = list->value[i] == i + 7;
+    }
+    return same;
+}
+
 // a thing with a value of each sort, linked to another nobody's told of
 static entity zox_tst_sharing_thing(ecs* world, entity kind, entity other) {
     const entity thing = zox_ins(world, kind);
@@ -100,6 +119,7 @@ static entity zox_tst_sharing_thing(ecs* world, entity kind, entity other) {
     zox_setv(thing, ShareTestOwn, 5);
     zox_setv(thing, ShareTestPlace, ((float3) { 1, -2, 3.5f }));
     zox_set(thing, ShareTestText, { "a name" });
+    zox_tst_sharing_list(world, thing, 5);
     zox_add(thing, ShareTestTag);
     zox_link(world, thing, ShareTestLink, other);
     zox_link(world, thing, ShareTestLinks, other);
@@ -121,6 +141,7 @@ void zox_tst_sharing_copies_check(ecs* world) {
     // set twice, one comes with a value set only after, one goes
     zox_setv(thing, ShareTestInt, 11);
     zox_setv(thing, ShareTestInt, 12);
+    zox_tst_sharing_list(world, thing, 0);
     zox_remove(thing, ShareTestTag);
     const entity made = zox_new();
     zox_set_parent(world, made, thing);
@@ -164,7 +185,7 @@ void zox_tst_sharing_copies_check(ecs* world) {
     const entity copy = resolve_entity_id(world, thing_id), part = resolve_entity_id(world, part_id);
     zox_tst_check(copy && zox_getp(world, copy) == kind && zox_getv(copy, ShareTestInt) == 10 && !zox_has(copy, ShareTestOwn) &&
         float3_equals(zox_getv(copy, ShareTestPlace), ((float3) { 1, -2, 3.5f })) &&
-        !strcmp(zox_get(copy, ShareTestText)->value, "a name") && zox_has(copy, ShareTestTag) && !zox_has(copy, Loading) &&
+        !strcmp(zox_get(copy, ShareTestText)->value, "a name") && zox_tst_sharing_list_is(world, copy, 5) && zox_has(copy, ShareTestTag) && !zox_has(copy, Loading) &&
         zox_get_link(world, copy, OwnerLink) == from, "a thing came other than it was");
     zox_tst_check(part && zox_get_parent(world, part) == copy && zox_get_children_count(world, copy) == 1 &&
         zox_getv(part, ShareTestInt) == 20, "its prefab's part came other than it was");
@@ -175,7 +196,7 @@ void zox_tst_sharing_copies_check(ecs* world) {
         zox_is_linked(world, copy, ShareTestLinks, part), "its links aren't what's here of them");
     zox_tst_sharing_say(world, from, &said[1], said[1].length);
     const entity came = resolve_entity_id(world, made_id);
-    zox_tst_check(zox_getv(copy, ShareTestInt) == 12 && !zox_has(copy, ShareTestTag) && !zox_alive(part) && came &&
+    zox_tst_check(zox_getv(copy, ShareTestInt) == 12 && zox_tst_sharing_list_is(world, copy, 0) && !zox_has(copy, ShareTestTag) && !zox_alive(part) && came &&
         zox_get_parent(world, came) == copy && zox_getv(came, ShareTestInt) == 40, "its changes came other than they were");
     zox_tst_sharing_say(world, from, &said[2], said[2].length);
     const entity friend = resolve_entity_id(world, other_id);

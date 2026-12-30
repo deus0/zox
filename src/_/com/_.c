@@ -46,6 +46,7 @@ zoxc_ulong(ID); // Persistent entity identity; zero is unassigned.
 zoxc_entity2(ParentChanged);
 zoxc_lint(Seed);
 zox_tag(FixedString);
+zox_tag(ByteList);       // on a component that's a list of bytes (zoxd_bytes): trees can write it
 zoxc_fixed_string(ZoxName, 64);
 // generic values: data any module can hold, i.e. a nodegraph's variables (nodes/fun/variables.c)
 zoxc_byte(ByteValue);
@@ -144,6 +145,7 @@ void zox_components_core(ecs* world) {
     zoxd_not_inherited(ID);
     zoxd_lint(Seed);
     zoxd_tag(FixedString);
+    zoxd_tag(ByteList);
     zoxd_fixed_string(ZoxName);
     zoxd_byte(ByteValue);
     zoxd_byte3(Byte3Value);

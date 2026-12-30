@@ -3,6 +3,7 @@ zoxc_int(ShareTestInt);
 zoxc_int(ShareTestOwn);                 // not shared
 zoxc_float3(ShareTestPlace);
 zoxc_fixed_string(ShareTestText, 16);
+zoxc_bytes(ShareTestList);
 zox_tag(ShareTestTag);
 zox_tag(ShareTestOwner);                // only an owner has it (tst/taken.c)
 zox_tag(ShareTestAll);                  // for everyone, near or not (tst/near.c)
@@ -14,6 +15,7 @@ static void zox_tst_sharing_components(ecs* world) {
     zoxd_int(ShareTestOwn);
     zoxd_float3(ShareTestPlace);
     zoxd_fixed_string(ShareTestText);
+    zoxd_bytes(ShareTestList);
     zoxd_tag(ShareTestTag);
     zoxd_tag(ShareTestOwner);
     zoxd_tag(ShareTestAll);
@@ -24,8 +26,8 @@ static void zox_tst_sharing_components(ecs* world) {
 // marked by the tests that share them, so no other pays for it
 static entity zox_tst_sharing_kind(ecs* world) {
     const entity shared[] = { zox_id(ShareTestInt), zox_id(ShareTestPlace), zox_id(ShareTestText), zox_id(ShareTestTag),
-        zox_id(ShareTestLink), zox_id(ShareTestLinks) };
-    for (byte i = 0; i < 6; i++) {
+        zox_id(ShareTestLink), zox_id(ShareTestLinks), zox_id(ShareTestList) };
+    for (byte i = 0; i < 7; i++) {
         zox_add_id(shared[i], zox_id(Shared));
     }
     const entity prefab = zox_new(), part = zox_new();

@@ -13,8 +13,22 @@ zoxc_float3(SaveTestPosition);
 zoxc_float4(SaveTestRotation);
 zoxc_color(SaveTestColor);
 zoxc_fixed_string(SaveTestString, 512);
+zoxc_bytes(SaveTestList);
 zoxc_entity(SaveTestReference);
 zox_tag(SaveTestTag);
+
+static void zox_tst_save_list(ecs* world, entity e, const byte* bytes, int length) {
+    SaveTestList list = { 0 };
+    initialize_SaveTestList(&list, length);
+    if (length) memcpy(list.value, bytes, length);
+    zox_set_ptr(e, SaveTestList, list);
+    dispose_SaveTestList(&list);
+}
+
+static byte zox_tst_save_list_is(ecs* world, entity e, const byte* bytes, int length) {
+    const SaveTestList* list = zox_get(e, SaveTestList);
+    return list && list->length == length && (!length || !memcmp(list->value, bytes, length));
+}
 
 static void zox_tst_save_components_check(ecs* world) {
     const entity source = zox_new();
@@ -105,6 +119,8 @@ static void zox_tst_save_portable_check(ecs* world) {
     zox_setv(source, SaveTestPosition, ((float3) { 1.5f, -2.25f, 3.75f }));
     zox_setv(source, SaveTestRotation, ((float4) { 0, 0, 0.6f, 0.8f }));
     zox_setv(source, SaveTestColor, ((color) { 67, 89, 123, 255 }));
+    const byte listed[] = { 0, 255, 7 };
+    zox_tst_save_list(world, source, listed, sizeof(listed));
     char string[400];
     memset(string, 's', sizeof(string) - 1);
     string[sizeof(string) - 1] = 0;
@@ -143,7 +159,7 @@ static void zox_tst_save_portable_check(ecs* world) {
         rotation && rotation->value.z == 0.6f && rotation->value.w == 0.8f &&
         tint && !memcmp(&tint->value, &(color) { 67, 89, 123, 255 }, sizeof(color)) &&
         vector && !memcmp(&vector->value, &(byte4) { 1, 2, 3, 4 }, sizeof(byte4)) &&
-        text && !memcmp(text->value, string, sizeof(string)), "portable base types did not round trip");
+        text && !memcmp(text->value, string, sizeof(string)) && zox_tst_save_list_is(world, restored, listed, sizeof(listed)), "portable base types did not round trip");
     if (restored) zox_delete(restored);
     fclose(file);
 }
@@ -164,6 +180,7 @@ static void zox_tst_save_components_register(ecs* world) {
     zoxd_float4(SaveTestRotation);
     zoxd_color(SaveTestColor);
     zoxd_fixed_string(SaveTestString);
+    zoxd_bytes(SaveTestList);
     zoxd_entity(SaveTestReference);
     zoxd_tag(SaveTestTag);
     const entity marked[] = {
@@ -171,7 +188,7 @@ static void zox_tst_save_components_register(ecs* world) {
         zox_id(SaveTestInt), zox_id(SaveTestUint), zox_id(SaveTestLint), zox_id(SaveTestUlong),
         zox_id(SaveTestFloat), zox_id(SaveTestDouble),
         zox_id(SaveTestVector), zox_id(SaveTestPosition), zox_id(SaveTestRotation),
-        zox_id(SaveTestColor), zox_id(SaveTestString), zox_id(SaveTestReference), zox_id(SaveTestTag)
+        zox_id(SaveTestColor), zox_id(SaveTestString), zox_id(SaveTestList), zox_id(SaveTestReference), zox_id(SaveTestTag)
     };
     for (size_t i = 0; i < sizeof(marked) / sizeof(marked[0]); i++) {
         zox_add(marked[i], Saved);

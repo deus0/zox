@@ -65,6 +65,8 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       suit makes five models now, one a build, and a body between two builds wears the nearest
       - the way (decided 2026-12-29): the shape is read from the body's own voxels as they are, and the cloth is made round it, its
         thickness and cut kept from the item. No builds, no shape data beside the voxels, so any body fits
+      - the cloth falls and settles on the body as a fit is made, a cloth simulation of some tens of steps, so a sleeve hangs in one line and isn't
+        painted on each piece of an arm (2026-12-30). Later the same runs each frame for what hangs loose: tails, skirts, capes
       - a body that changes its shape (fatter, a new part, another kind) has its clothes fitted again
       - done when: every clothes item on the thinnest, roundest and tallest body has no skin through it, no gap and no stretched
         pattern, taken off and worn by another it fits them, and a town's bodies cost no more to make than now
@@ -224,11 +226,15 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - he has broader shoulders and short hair, she carries more fat at the hips, thighs and chest and has longer hair. Fat and muscle are inputs of both
       - a silhouette tool first: any figure in flat black from four sides, several values in a row, and the shape's worked on by it before anything's drawn on it
       - proportions, then head, hands and hair, then a turnover at depth 9 on a gradient backdrop, for posting and to judge the shapes by, then how they read at Block Res 4 to 6
+      - what sets one apart is chosen by genes and gear, a list of each that anything goes with: hair short, long, tied, in tails or braids, fringes,
+        earrings and collars as gear. Ears aren't among them: their shape is what a race is known by, round for the main one
       - after it, on its own word: into the game in place of today's parts, and clothes on them
 24. [ ] [genetics] everyone near you grown from their own genes, a byte a property, the body first ([genetics.md](../design/genetics.md), agreed 2026-12-30):
       - [ ] modifier genes: one that moves the ranges of others, a list of them one after the other. A woman's and a man's first, with the ranges the art pass finds, then a race's, age, and what
         one's turned into (a ghoul). `gene_narrow` does it for a whole kind today, this is for each one born
       villagers, then families, then the wolves of 23
+      - genes kept as every component a save has: a list of bytes is a value like any other in `src/_/trees`, in the journal once it changes, shared the same way (agreed
+        2026-12-30). For children, a made character and one that's turned: from a seed alone they come back by themselves today
       - bodies at both ends of their genes, and mixed ones, are walked and shoved bare as `locomotion` and `balance_shoved` do: one that can't
         walk narrows that gene. Four legs by the same tests, with the wolf
 23. [ ] [npcs] wolves, soon: the first body on four legs in the game, after arms and legs by muscles are in, which it walks by

@@ -2,7 +2,11 @@ static byte trees_reset_field(ecs* world, const trees_form* form, entity member,
     const entity base = trees_defaults(world, form, member);
     if (!zox_copies_from_prefab(world, definition)) return 0;
     const void* value = base ? zox_get_id(base, definition) : NULL;
-    if (value) return trees_set_value(world, member, definition, form->tag, value, trees_value_size(world, definition, form->tag));
+    if (value) {
+        size_t size;
+        const byte* bytes = trees_value_data(trees_value_schema(world, definition, form->tag), value, &size);
+        return trees_set_value(world, member, definition, form->tag, bytes, size);
+    }
     zox_remove_id(member, definition);
     return 1;
 }
@@ -34,7 +38,7 @@ static byte trees_sound_value(byte* value, trees_value_format format) {
 
 static byte trees_read_sound_value(ecs* world, entity member, const trees_field_record* field, entity tag) {
     const trees_value_format format = trees_value_schema(world, field->definition, tag);
-    byte* native = malloc(field->size);
+    byte* native = malloc(field->size + 1);     // an empty list's too
     if (!native) return 0;
     memcpy(native, field->value, field->size);
     if (field->operation == trees_typed_value) trees_little_endian(native, field->size, format.lane);
@@ -50,7 +54,7 @@ static byte trees_read_value(ecs* world, entity member, const trees_field_record
     if (form->numbers) return trees_read_sound_value(world, member, field, tag);
 #if __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
     if (field->operation == trees_typed_value) {
-        byte* native = malloc(field->size);
+        byte* native = malloc(field->size + 1);
         if (!native) return 0;
         memcpy(native, field->value, field->size);
         trees_little_endian(native, field->size, trees_value_schema(world, field->definition, tag).lane);

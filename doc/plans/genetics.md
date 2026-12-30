@@ -1,7 +1,7 @@
 # Genes for a body
 
 A proposal of 2026-12-30 for step 1 of [the design](../design/genetics.md): a villager's body from its genes, and a tool that shows a crowd of them.
-Steps 1 to 3 are agreed (2026-12-30) with the picks at the end. Step 5 is core and waits for a yes.
+Steps 1 to 3 are agreed (2026-12-30) with the picks at the end. Step 5 is core, its way agreed the same day (Saves, below).
 
 ## Today
 
@@ -126,8 +126,8 @@ new one is ready, and bones keep their pose. If bones never change in it, only t
 ## 6. Saves
 
 - One that lives in a town isn't saved. It comes back from its place's seed
-- A pal and a player keep their genome, 15 bytes. That needs saves and sharing to take an array of bytes, a small change in `src/_/trees`, **which is core and
-  needs a yes**
+- A pal and a player keep their genome, 15 bytes. That needs saves and sharing to take an array of bytes, a small change in `src/_/trees`: one more kind of
+  value there, saved and journalled as the rest are
 - Genes chosen, or had from two parents, can't come from a seed, so families and character creation need it too
 - More genes on the end leave the old ones as they were
 
@@ -141,7 +141,8 @@ Each lands alone.
 3. **Hair.** Its part, styles and colours, hidden under what covers it
 4. **People further off.** Npcs past the land at `SimulationLod` 0, at the lod of the tunk they stand in, wearing shared bodies. One walking is filmed as it changes
    each way, and it isn't seen. Measured with 100, 300 and 1000 people about: average and slowest frame, memory
-5. **Kept.** Arrays of bytes saved and shared, a pal's and a player's genome with them
+5. **Kept.** A genome is saved as any other component is: marked to be, written in its character's journal when it changes, and shared with a room by the same mark. No file or
+   path of its own. What's missing is one kind of value in `src/_/trees`, a list of bytes with its length (`trees_value_schema`, its write, read and compare)
 6. **After clothes that fit:** legs, body length, shoulders, head size, exact muscle and fat
    Each goes through `genes_walk` as soon as it moves a joint: walked and shoved at its least and most (height from 1.4 to 2 m and arms from 0.8 to 1.2 pass)
 

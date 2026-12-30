@@ -8,6 +8,7 @@ Choose by lifetime and by what can change during the walk.
 | Ask something about a list's entities by their place, thousands of times in a function (a voxel's block) | `link_table_of` ([link_table.c](../../src/collections/link_table.c)), for blocks `block_table` | The function's stack, each entity asked once when met |
 | Move or delete rows in an immediate pass | `zox_each_collect` or `zox_children_collect` | Caller disposes the growable array |
 | Keep a variable-length buffer on an entity | `zoxc_arrayd` with `zoxd_arrayd` | Component lifecycle owns the allocation |
+| Keep bytes that are saved or shared | `zoxc_bytes` with `zoxd_bytes` | The same array, and [trees](../engine/trees.md) can write it once it's marked `Saved` or `Shared` |
 | Store a genuinely fixed shape | A value such as `float3` or a bounded format field | Containing object |
 
 ## Collect before moving rows

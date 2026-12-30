@@ -270,6 +270,7 @@ byte trees_take_node_base(ecs* world, trees_cursor* cursor, entity* target) {
 
 byte trees_value_compatible(ecs* world, const trees_field_record* field, entity tag) {
     const trees_value_format format = trees_value_schema(world, field->definition, tag);
+    if (format.code == trees_value_list) return field->operation == trees_typed_value && field->schema == format.code;
     return field->size == format.size && (field->operation == trees_typed_value ?
         field->schema == format.code : format.code <= trees_value_legacy_last);
 }
@@ -308,7 +309,7 @@ byte trees_take_field(
         field->schema = header[0];
         field->size = 0;
         for (int i = 0; i < 4; i++) field->size |= (size_t) header[i + 1] << (8 * i);
-        return field->size && (field->value = trees_take(cursor, field->size));
+        return (field->size || field->schema == trees_value_list) && (field->value = trees_take(cursor, field->size));
     }
     if (*operation != trees_value) return 1;
     const byte* size = trees_take(cursor, 1);
