@@ -1,5 +1,5 @@
-// the player's stat bars each hide after this many seconds without changing (no regen, no damage)
-const float statbars_hide_time = 5;
+// the player's stat bars each hide after this many seconds without changing (no regen, no damage), 0 they stay
+float statbars_hide_time = 5;
 // the panel: its bars stacked, a gap between, a padding round them (a fitting list: hidden bars' gaps close)
 #define statbars_bar_padding ((int) (6 * ui_scale))
 #define statbars_panel_padding_y ((int) (4 * ui_scale))
@@ -7,6 +7,8 @@ const float statbars_hide_time = 5;
 //  - its height with every bar shown: a hidden bar's row closes, the pane shrinking with it (list_grow)
 float statbars3_height = 0.025f;                    // metres tall (0.05 was large on the wrist, Quest 2026-12-21)
 float3 statbars3_offset = { -0.14f, 0.1f, -0.5f };  // metres from the head, as the fps display's top right
+
+byte statbars_window = 1;                           // its window's back and frame, 0 the bars alone
 
 entity spawn_stats_panel(
     ecs* world,
@@ -91,6 +93,14 @@ entity spawn_stats_panel(
     entity body = e2.z;
     zox_set_unique_name(e, "statbars");
     zox_add(e,  StatBars);
+    if (!statbars_window) {
+        zox_setv(e, FillColor, color_clear);
+        zox_setv(e, OutlineColor, color_clear);
+        zox_setv(e2.y, FillColor, color_clear);
+        zox_setv(e2.y, OutlineColor, color_clear);
+        zox_setv(body, FillColor, color_clear);
+        zox_setv(body, OutlineColor, color_clear);
+    }
     // its bars a list fitting the shown ones (hidden bars' gaps close, the window shrinks, its top kept)
     zox_setv(body, ListPadding, ((byte2) { 0, statbars_bar_padding }));
     zox_setv(body, ListMargins, ((byte2) { panel_padding.x, panel_padding.y }));
@@ -134,7 +144,7 @@ entity spawn_stats_panel(
         //    isn't full shows (it's regenerating, or hurt), hiding once it stops changing
         if (bar) {
             zox_setv(bar, ChildIndex, i);
-            if (!zox_has(stat, StatLevel)) {
+            if (!zox_has(stat, StatLevel) && statbars_hide_time > 0) {
                 const byte full = zox_has(stat, StatState) && zox_getv(stat, StatValueMax) > 0 &&
                     zox_getv(stat, StatValue) >= zox_getv(stat, StatValueMax);
                 zox_setv(bar, AutoHide, statbars_hide_time);

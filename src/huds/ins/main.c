@@ -33,7 +33,7 @@ void add_main_menu_button(const char* text, const char* tooltip, void (*on_click
 }
 
 // List Menus adjust to the menu size
-entity spawn_main_menu(
+entity spawn_menu_main(
     ecs *world,
     entity player,
     const char* base_header)
@@ -169,3 +169,5 @@ entity spawn_main_menu(
     zox_add(spawned[int_min(main_menu_left_by, elements_count - 1)], NavigationStart);
     return e;
 }
+
+entity (*spawn_main_menu)(ecs*, entity, const char*) = &spawn_menu_main;      // the main menu, a game's own if it has one (a MenuMain)

@@ -1,4 +1,5 @@
 extern entity spawn_menu_paused(ecs*, entity);
+entity (*spawn_pause_menu)(ecs*, entity) = &spawn_menu_paused;      // what a paused game shows, a MenuPaused: a game's own at times (its end)
 extern entity spawn_menu_saving(ecs*, entity, const char*);
 // the pause menu: one over the whole window for every player (in split screen too), on a canvas no player owns
 //  (shared_canvas, with its own ui camera), spawned as the game pauses and gone as it plays; any player's gamepad
@@ -107,7 +108,7 @@ void delayed_spawn_menu_paused(ecs* world, entity game) {
         zox_valid(zox_get_child_by_id(world, canvas, zox_id(MenuPaused)))) {
         return;
     }
-    spawn_menu_paused(world, canvas);
+    spawn_pause_menu(world, canvas);
     // every player's navigators select in it (one in its own game menus was kept there)
     for (int i = 0; i < players_playing; i++) {
         zox_each_child(world, zox_players[i], zox_id(DeviceNavigator), device) {

@@ -229,8 +229,11 @@ void element_render_system(iter* it) {
             }
             continue;
         }
+        // its MeshTextureLink's, one many can share, else its own
+        const entity shared = zox_get_link(world, e, MeshTextureLink);
+        const uint picture = zox_valid(shared) ? zox_getv(shared, TextureGPULink) : texture->value;
 #ifdef zox_safety_checks
-        if (!mesh->value.x || !mesh->value.y || !uvs->value || !texture->value) {
+        if (!mesh->value.x || !mesh->value.y || !uvs->value || !picture) {
             if (dbg_log) {
                 zox_logw("Mesh Invalid [%s] at L[%i]", zox_get_name(e), layer);
             }
@@ -264,7 +267,7 @@ void element_render_system(iter* it) {
             .matrix = matrix->value,
             .mesh = mesh->value,
             .uvs = uvs->value,
-            .texture = texture->value,
+            .texture = picture,
             .mask = ui_mask_uniform(world, e),
         };
         if (data.mask) {

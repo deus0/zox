@@ -66,6 +66,14 @@ panel), its depth write would clip the far one instead of it showing through.
 - If it shows: sort the canvases back to front (cost: a sort of every canvas a frame), at least the translucent ones, or
   only those near each other on screen. Reassess sorting all UIs then.
 
+# Coming in and going
+
+src/ui/fun/pop.c, each a tween (animations):
+
+- `ui_pop_in`, `ui_pop_out`: grows from nothing, shrinks away and is deleted. Every window's
+- `ui_slide_in(world, e, from, delay)`: slides to its place from so many pixels over it (less than 0, under it). One after
+  another with a delay each, i.e. zwarm's level up cards. It moves by `LayoutShift`, so its `LayoutPosition` stays its place
+
 # 2D and 3D from the same code
 
 Games use both: 2D canvases (the screen) and 3D ones (labels over npcs, health bars, XR's menus). 3D uis are built by
@@ -138,6 +146,12 @@ Post Processing and its effects):
   navigator passes hidden rows over
 - tests: `toggle_group` (a fitting window: off its rows hide and it shrinks, on they're back), `options_tabs` (the
   Video tab's group clicked off and on, tst/options_video.bmp and options_video_off.bmp)
+
+# A game's own menus
+
+- `spawn_pause_menu`: what's spawned as the game pauses, `spawn_menu_paused` without one. A game sets its own to show something
+  else at times (an end screen, a pick of rewards) and hands the rest to `spawn_menu_paused`. It spawns a `MenuPaused`.
+- `add_main_menu_button(text, tooltip, on_click)`: a button more on the main menu.
 
 # The navigator: LT and RT through the taskbar
 

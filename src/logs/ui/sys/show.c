@@ -1,5 +1,8 @@
 // a log's new lines on its player's screen, the oldest first, one each game_log_interval however many came at once
 void game_log_show_system(iter* it) {
+    if (!game_log_lines_shown) {
+        return;
+    }
     zox_sys_on_begin();
     zox_sys_world();
     zox_sys_begin();

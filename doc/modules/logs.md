@@ -37,6 +37,7 @@ caller doesn't check. The module comes after huds and before stats. Who calls it
 `game_log_show_system` shows the lines tagged `GameLogNew`, the oldest first, one every `game_log_interval`, so many at
 once come up in a row. `spawn_game_log_line` is the line itself (`GameLogLine`), fading after `game_log_seconds`, at most
 `game_log_lines_max` up; a notice that isn't logged calls it itself.
+`game_log_lines_shown` 0 (a game's setting) shows none, they're still logged.
 
 ## The window
 

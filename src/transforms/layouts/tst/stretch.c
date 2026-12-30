@@ -86,3 +86,22 @@ static void zox_tst_layout_dirty_check(ecs* world) {
     }
     zox_delete(e);
 }
+
+// one shifted (LayoutShift, ui_slide_in's) is so many pixels up off its place, back on it at 0
+static void zox_tst_layout_shift_check(ecs* world) {
+    const entity canvas = zox_tst_layout_element(world, 0, (int2) { 440, 300 }), e = zox_tst_layout_element(world, canvas, (int2) { 20, 10 });
+    zox_add(canvas, Canvas);
+    zox_setv(e, LayoutPosition, ((int2) { 30, 40 }));
+    zox_setv(e, Anchor, float2_half);
+    zox_setv(e, LocalPosition2, float2_zero);
+    zox_run(world, zox_id(layout_system));
+    const float2 place = zox_getv(e, LocalPosition2);
+    zox_setv(e, LayoutShift, -150);
+    zox_run(world, zox_id(layout_system));
+    const float2 shifted = zox_getv(e, LocalPosition2);
+    zox_tst_check(shifted.x == place.x && fabsf(shifted.y - place.y + 0.5f) < 0.001f, "it's [%f] up, half its canvas down is -0.5", shifted.y - place.y);
+    zox_setv(e, LayoutShift, 0);
+    zox_run(world, zox_id(layout_system));
+    zox_tst_check(zox_getv(e, LocalPosition2).y == place.y, "it isn't back on its place");
+    zox_delete(canvas);
+}

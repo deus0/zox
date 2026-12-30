@@ -2,6 +2,7 @@
 //  their children with them, i.e. a window opening, its button appearing, it closing, the stat bars hiding
 const float ui_pop_in_time = 0.22f;
 const float ui_pop_out_time = 0.16f;
+const float ui_slide_in_time = 0.4f;
 
 // grows from nothing to its size, overshooting a little
 void ui_pop_in(ecs* world, entity e) {
@@ -11,6 +12,17 @@ void ui_pop_in(ecs* world, entity e) {
     zox_setv(e, LocalScale1, 0);
     const entity tween = zox_lerp_float_ins(e, LocalScale1, 0, 1, ui_pop_in_time);
     zox_setv(tween, AnimationEase, zox_ease_out_back);
+}
+
+// slides to its place from so many pixels over it (under it, less than 0), fast then settling, after delay seconds
+void ui_slide_in(ecs* world, entity e, float from, double delay) {
+    if (!zox_valid(e)) {
+        return;
+    }
+    zox_setv(e, LayoutShift, from);
+    const entity tween = zox_lerp_float_ins(e, LayoutShift, from, 0, ui_slide_in_time);
+    zox_setv(tween, AnimationStartTime, zox_current_time + delay);
+    zox_setv(tween, AnimationEase, zox_ease_out);
 }
 
 // shrinks to nothing, its tween

@@ -1,4 +1,5 @@
 // the log on screen: its new lines at the bottom left (ins/line.c), its window off the taskbar (ins/window.c)
+byte game_log_lines_shown = 1;     // new lines come up on screen, 0 in its window alone
 #include "com/_.c"
 #include "fun/_.c"
 #include "ins/_.c"

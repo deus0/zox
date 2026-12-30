@@ -90,7 +90,7 @@ static inline void update_layout_recursive(
     {
         int2 layout_position = zox_getv(e, LayoutPosition);
         layout_position.x -= scroll_x;
-        layout_position.y += scroll_y;
+        layout_position.y += scroll_y + (zox_has(e, LayoutShift) ? (int) zox_getv(e, LayoutShift) : 0);
         float2 position_anchor = zox_getv(e, Anchor);
         LocalPosition2* local_position = zox_getm(e, LocalPosition2);
         local_position->value = get_layout_pixel_position(

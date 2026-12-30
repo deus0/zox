@@ -48,6 +48,7 @@ static void zox_tsts_layouts(void) {
     zox_tst_set_setup("layout_limits", NULL, 1);
     zox_tst_add("layout_stretch", zox_tst_maths_ready, zox_tst_layout_stretch_check, 5);
     zox_tst_add("layout_anchors", zox_tst_maths_ready, zox_tst_layout_anchors_check, 5);
+    zox_tst_add("layout_shift", zox_tst_maths_ready, zox_tst_layout_shift_check, 5);
     zox_tst_add("layout_dirty", zox_tst_maths_ready, zox_tst_layout_dirty_check, 5);
     zox_tst_add("list_element_align", zox_tst_maths_ready, zox_tst_list_element_check, 5);
     zox_tst_add("list_fit_hidden", zox_tst_maths_ready, zox_tst_list_fit_check, 5);

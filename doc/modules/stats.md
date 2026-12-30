@@ -129,7 +129,7 @@ It has no `CombatState`, so it regenerates at the full rate.
 - ai: an npc's intelligence says how long it watches its threat before each attack (`npc_observe_time`,
   ai/sys/behaviour_system.c), `character_intelligence` ([fun/speed.c](../../src/stats/fun/speed.c))
   reads it, on a change, not every frame.
-- ui: statbars (health over heads, the player's), the stats window, its icons and tooltips (src/stats/ui)
+- ui: statbars (health over heads, the player's, on a window or with `statbars_window` 0 alone), the stats window, its icons and tooltips (src/stats/ui)
 
 ## Tests
 

@@ -11,6 +11,7 @@ zoxc_byte(Layer);
 zoxc_byte(BonusLayer); // for shifting things above others
 // Positions
 zoxc_int2(LayoutPosition);
+zoxc_float(LayoutShift);        // pixels up off its place, as it slides to it (ui_slide_in)
 zoxc_int2(CanvasPosition);
 zoxc_int4(LayoutConstraints);
 zoxc_int4(LayoutClip); // canvas pixels: left, right, bottom, top
@@ -46,6 +47,7 @@ void zox_components_layouts2(ecs* world) {
     zoxd_byte(BonusLayer);
     // local positions
     zoxd_int2(LayoutPosition);
+    zoxd_float(LayoutShift);
     zoxd_int4(LayoutConstraints);
     zoxd_int4(LayoutClip);
     zoxd_int2(CanvasPosition);

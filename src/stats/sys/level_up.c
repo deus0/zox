@@ -61,6 +61,10 @@ void level_up_system(iter* it) {
         } else {
             spawn_sound_effect(world, sound_effect_level_up, parent);
         }
+        if (zox_has(parent, Position2)) {
+            zox_add(e, Dirty);
+            continue;       // a 2D one's is its game's to show
+        }
         const float3 bounds = zox_has(parent, Bounds3D) ? zox_getv(parent, Bounds3D) : float3_single(0.25f);    // a block has none
         // Spawns level up particles
         entity e2 = spawn_particle3D_emitter(

@@ -1,4 +1,4 @@
-entity spawn_main_menu(ecs*, entity, const char*);
+extern entity (*spawn_main_menu)(ecs*, entity, const char*);
 byte pause_options_close(ecs*, entity);
 
 // the options menu closed: back to the menu it was opened from, the pause menu while the game is paused
