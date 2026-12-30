@@ -27,7 +27,7 @@ export SDL_AUDIODRIVER=dummy zox_tst_seed="${seed}"
 bash bsh/tools/play.sh start "${game}" ${build[@]+"${build[@]}"} --window "${size}" --autostart
 trap 'bash bsh/tools/play.sh stop' EXIT
 # its own clock from the start, then long enough for a world to be made and stood in
-{ echo "time 0.0166667"; echo "wait 900"; echo "gif ${gif} 60"; grep -v '^#' "${moves}"; echo "gif end"; } > tst/play/ctl
+{ echo "time 0.0166667"; echo "wait 900"; echo "gif ${gif} 60"; grep -v '^#' "${moves}"; echo "gif end"; } >> tst/play/ctl
 for _ in $(seq 1 600); do grep -q "^gif of" tst/play/ctl.out && break; sleep 0.5; done
 grep "^gif of" tst/play/ctl.out || { echo "!! no clip made, see [tst/play/game.log]"; exit 1; }
 ffmpeg -v error -y -min_delay 1 -i "${gif}" -r 60 -vf "pad=ceil(iw/2)*2:ceil(ih/2)*2" -crf 14 -pix_fmt yuv420p -movflags +faststart "${out}/${name}.mp4" < /dev/null

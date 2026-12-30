@@ -61,6 +61,21 @@ link_folder() {
         "$(cygpath -w "${target}")" > /dev/null
 }
 
+# host_path <path>: as a program built for this machine reads it (C:/.. on windows)
+host_path() {
+    if [[ ${host_os} == "windows" ]]; then cygpath -m "$1"; else echo "$1"; fi
+}
+
+# bmp_to_png <from> <to>: with magick, on windows without it its own drawing library
+bmp_to_png() {
+    if command -v magick > /dev/null 2>&1; then
+        magick "$1" "$2"
+        return
+    fi
+    [[ ${host_os} == "windows" ]] || { echo "ERROR: magick is needed for a png" >&2; return 1; }
+    powershell.exe -NoProfile -Command "Add-Type -AssemblyName System.Drawing; \$b = [Drawing.Image]::FromFile('$(host_path "$1")'); \$b.Save('$(host_path "$2")', [Drawing.Imaging.ImageFormat]::Png); \$b.Dispose()"
+}
+
 # the samples (sam/<kind>/<name>/_.c) are named by their last folder, so one name is one sample
 #   sample_names       each name, one a line, in the order of the folders. fails if two folders share one
 #   find_sample <name> its folder, i.e. sam/ui/button. fails if there's none
