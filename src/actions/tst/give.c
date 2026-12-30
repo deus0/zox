@@ -54,6 +54,12 @@ static void zox_tst_give_check(ecs* world) {
     zox_set_persistent_name(world, ritem, "stone_key");
     reply = zox_tst_give(world, arg, panel, "item me stone_key");
     zox_tst_check(!strcmp(reply, "Given 1 Stone"), "/give item me stone_key, what it's saved by, gave [%s]", reply);
+    const entity rauto = zox_tst_give_realm_data(world, realm, prefab_skill, "nova");
+    zox_delete(actionbar);
+    zox_tst_check(!strcmp(zox_tst_give(world, arg, panel, "skill me nova"), "No empty slot"), "a skill was given with no slot for it");
+    zox_add(character, AutoActions);
+    reply = zox_tst_give(world, arg, panel, "skill me nova");
+    zox_tst_check(!strcmp(reply, "Given Nova") && character_knows(world, character, rauto), "one that uses its skills by itself was given [%s]", reply);
     reply = zox_tst_give(world, arg, panel, "skill me fly");
     zox_tst_check(!strcmp(reply, "No such skill"), "an unknown skill gave [%s]", reply);
     reply = zox_tst_give(world, arg, panel, "skill you play_dead");

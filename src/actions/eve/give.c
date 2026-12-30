@@ -36,12 +36,26 @@ static const char* give_skill(ecs* world, entity character, entity rskill) {
     if (!slot) {
         slot = give_slot(world, character, zox_id(Skillbook));
     }
+    if (!slot && zox_has(character, AutoActions)) {     // used by itself, off no bar
+        spawn_user_skill(world, character, rskill);
+        return "Given";
+    }
     if (!slot) {
         return "No empty slot";
     }
     zox_set_link(world, slot, DataLink, spawn_user_skill(world, character, rskill));
     zox_add(slot, DataDirty);
     return "Given";
+}
+
+// a character's realm, a 2D one's by its player's game
+static entity give_realm(ecs* world, entity character) {
+    const entity realm = zox_get_link(world, character, RealmLink), player = zox_get_link(world, character, PlayerLink);
+    if (zox_valid(realm) || !zox_valid(player)) {
+        return realm;
+    }
+    const entity game = zox_get_parent(world, player);
+    return zox_valid(game) ? zox_get_link(world, game, RealmLink) : 0;
 }
 
 static const char* give_run(ecs* world, entity request) {
@@ -59,7 +73,7 @@ static const char* give_run(ecs* world, entity request) {
     if (!zox_valid(character)) {
         return "No such character (me)";
     }
-    const entity realm = zox_get_link(world, character, RealmLink);
+    const entity realm = give_realm(world, character);
     const entity tag = skill ? zox_id(Skill) : zox_id(Item);
     entity found = child_named(world, realm, tag, name);
     if (!found && zox_valid(realm)) {
