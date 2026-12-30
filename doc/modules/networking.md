@@ -54,9 +54,11 @@ The host's port is udp, the first free of 12346 to 12353: a firewall there has t
 6. One that joins again while the host still has it (its network was out, or its program ended and it's back at the same port) is a new peer there with the same id: each join has a number of its own, so the
    two sides' journals begin together. A client's journal with its next host begins as it's welcomed
 
-**In a room, a minimised program's time goes on** (2026-12-30): the host's npcs walk and its room is answered, who joined follows along. Alone it stops, as before.
+**In a room time goes on** (2026-12-30), with a window minimised or the pause menu open: the host's npcs walk and its room is answered, who joined follows along. Alone both stop it, as before.
+The menu is over a world that runs, and its player's character stands in it: npcs see it and it can be hit. A host with nobody in its room is in a room too. A leaving host's world runs on as it saves, all of
+its journals written in one frame.
 `net_keeps_time_system` ([keep_time.c](../../src/sharing/net/sys/keep_time.c)) is the one place that decides it, by there being a room (`NetRoom`) or one it's in (`NetJoined`): it puts
-`KeepsTime` on the app or takes it off, so no way out of a room has to remember. Minimised, a program draws nothing and rests to 60 frames a second, alone too.
+`KeepsTime` on the app and its realm or takes it off, so no way out of a room has to remember. Minimised, a program draws nothing and rests to 60 frames a second, alone too.
 
 ## When the host drops
 
@@ -123,7 +125,7 @@ Each says where its connection's journal was as it was put in. `net_entry_place`
 
 | What | Who says how it is | How |
 |---|---|---|
-| Where a player is and faces | the machine that plays it | 10 a second, a client's to the host, who sends it on. A body closes on it by its velocity, goes through terrain (`NoClip`, as two machines' land can differ) and is put there if it's 16 metres off |
+| Where a player is, faces, and whether it stands on the ground | the machine that plays it | 10 a second, a client's to the host, who sends it on. A body closes on it by its velocity, goes through terrain (`NoClip`, as two machines' land can differ) and is put there if it's 16 metres off |
 | A player's looks | everyone, from its character's seed | its body and name come out the same. It wears a new player's clothes, not what it has on |
 | The land | everyone, from the realm's seed and height | nothing but those is sent |
 | Block edits | the host | by journal. A block placed or broken and a switch turned (a door, a gravity cube, a chest). A client's goes to the host, who does it and tells everyone, the one who made it too: two of one block end as the host's |

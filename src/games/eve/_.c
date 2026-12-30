@@ -14,3 +14,21 @@ void game_play_at_boot_event(iter* it) {
         }
     }
 }
+
+// others go by a realm's time, or no more: a game paused in it already runs on, or stops
+static void realm_keeps_time_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        const entity realm = it->entities[i];
+        zox_each_begin(Game);
+            if (zox_get_link(world, e, RealmLink) == realm) {
+                game_realm_clock(world, e, zox_getv(e, GameState), it->event == EcsOnAdd);
+            }
+        zox_each_end();
+    }
+}
+
+void zox_events_games(ecs* world) {
+    zox_on_add(realm_keeps_time_event, [none] timing.KeepsTime, [none] realms.Realm);
+    zox_observer(realm_keeps_time_event, EcsOnRemove, [none] timing.KeepsTime, [none] realms.Realm);
+}

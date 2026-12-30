@@ -45,18 +45,19 @@ static inline entity net_host_connection(ecs* world, entity net_player) {
 }
 
 
-static inline PacketWriter net_transform_packet(byte id, uint tick, float3 position, float4 rotation) {
+static inline PacketWriter net_transform_packet(byte id, uint tick, float3 position, float4 rotation, byte on_ground) {
     PacketWriter w = packet_writer(zox_packet_transform);
     packet_write_byte(&w, id);
     packet_write_uint(&w, tick);
     packet_write_float3(&w, position);
     packet_write_float4(&w, rotation);
+    packet_write_byte(&w, on_ground);
     return w;
 }
 
 // a transform packet read: 0 if it's incomplete or its numbers aren't (nan, huge)
 static inline byte net_read_transform(const PacketUpdate* update, byte* id, uint* tick, float3* position,
-    float4* rotation)
+    float4* rotation, byte* on_ground)
 {
     PacketReader r = packet_reader(update->data, update->size);
     packet_read_byte(&r);
@@ -64,7 +65,21 @@ static inline byte net_read_transform(const PacketUpdate* update, byte* id, uint
     *tick = packet_read_uint(&r);
     *position = packet_read_float3(&r);
     *rotation = packet_read_float4(&r);
+    *on_ground = packet_read_byte(&r) != 0;
     return r.ok && packet_float3_valid(*position) && packet_float4_valid(*rotation);
+}
+
+// a peer as its machine has it now
+static inline void net_peer_moved(ecs* world, entity peer, uint tick, float3 position, float4 rotation, byte on_ground) {
+    zox_setv(peer, NetTick, tick);
+    zox_setv(peer, NetPosition, position);
+    zox_setv(peer, NetRotation, rotation);
+    zox_setv(peer, NetOnGround, on_ground);
+}
+
+// whether a peer, or what's streamed, stands on the ground: one that doesn't say does
+static inline byte net_stands(ecs* world, entity e) {
+    return !zox_has(e, NetOnGround) || zox_getv(e, NetOnGround);
 }
 
 // what a room or net player streams (NetTransformLink: a player's character, in a game), 0 if nothing yet

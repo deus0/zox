@@ -195,8 +195,9 @@ void net_room_system(iter* it) {
                 uint peer_tick;
                 float3 position;
                 float4 rotation;
+                byte on_ground;
                 // only a peer's own: from its endpoint, with its id
-                if (!from || !net_read_transform(update, &id, &peer_tick, &position, &rotation) ||
+                if (!from || !net_read_transform(update, &id, &peer_tick, &position, &rotation, &on_ground) ||
                     id != zox_getv(from, NetPeerId))
                 {
                     continue;
@@ -204,9 +205,7 @@ void net_room_system(iter* it) {
                 if (peer_tick <= zox_getv(from, NetTick)) {
                     continue;   // stale: one sent after it came first
                 }
-                zox_setv(from, NetTick, peer_tick);
-                zox_setv(from, NetPosition, position);
-                zox_setv(from, NetRotation, rotation);
+                net_peer_moved(world, from, peer_tick, position, rotation, on_ground);
                 // to the others, as it came
                 for (uint k = 0; k < count; k++) {
                     if (zox_valid(peers[k]) && peers[k] != from) {
@@ -262,7 +261,8 @@ void net_room_system(iter* it) {
         if (zox_valid(host_character) && zox_current_time - send_time->value >= 1.0 / zox_net_transform_rate) {
             send_time->value = zox_current_time;
             tick->value++;
-            PacketWriter w = net_transform_packet(zox_net_host_peer, tick->value, host_position, host_rotation);
+            PacketWriter w = net_transform_packet(zox_net_host_peer, tick->value, host_position, host_rotation,
+                net_stands(world, host_character));
             for (uint k = 0; k < count; k++) {
                 if (zox_valid(peers[k])) {
                     net_send_packet(sock, zox_getv(peers[k], TargetNetAddress), zox_getv(peers[k], TargetNetPort), &w);

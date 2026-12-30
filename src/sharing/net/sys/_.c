@@ -7,7 +7,7 @@ void zox_systems_sharingnet(ecs* world) {
     zox_system(
         net_keeps_time_system,
         zoxp_update,
-        [none] apps.App
+        [none] apps.App || [none] realms.Realm
     );
     zox_system(
         share_place_system,

@@ -94,11 +94,51 @@ static void zox_tst_game_states_check(ecs* world) {
     zox_tst_check(zox_tst_gs_paused_scale == 0, "paused, the realm's clock scale is [%.2f], not 0", zox_tst_gs_paused_scale);
 }
 
+// tst: game_keeps_time, a paused game's realm others go by (KeepsTime) runs on
+//  - a bare game and realm. Paused or saving its clock stops, with KeepsTime on the realm it doesn't
+//  - KeepsTime put on or taken off while it's paused: it runs, it stops. While it plays it changes nothing
+//  - run: bash bsh/tst.sh game_keeps_time
+static float zox_tst_game_clock(ecs* world, entity game, entity realm, byte state) {
+    zox_setv(game, GameState, state);
+    zox_setv(game, GameStateTarget, state);
+    zox_add(game, Dirty);
+    zox_remove(game, Dirty);
+    return zox_getv(realm, ClockScale);
+}
+
+static void zox_tst_game_keeps_time_check(ecs* world) {
+    const entity realm = zox_new(), game = zox_new();
+    zox_add(realm, Realm);
+    zox_setv(realm, ClockScale, 1);
+    zox_add(game, Game);
+    zox_set_link(world, game, RealmLink, realm);
+    const byte stops[] = { zox_game_state_paused, zox_game_state_saving };
+    for (byte i = 0; i < 2; i++) {
+        zox_tst_check(zox_tst_game_clock(world, game, realm, zox_game_state_playing) == 1, "it plays and its clock is stopped");
+        zox_tst_check(zox_tst_game_clock(world, game, realm, stops[i]) == 0, "alone in state [%i] its clock runs", stops[i]);
+        zox_add(realm, KeepsTime);
+        zox_tst_check(zox_getv(realm, ClockScale) == 1, "others came in state [%i], its clock is still stopped", stops[i]);
+        zox_remove(realm, KeepsTime);
+        zox_tst_check(zox_getv(realm, ClockScale) == 0, "the others went in state [%i], its clock runs on", stops[i]);
+        zox_tst_game_clock(world, game, realm, zox_game_state_playing);
+        zox_add(realm, KeepsTime);
+        zox_tst_check(zox_tst_game_clock(world, game, realm, stops[i]) == 1, "others go by it, in state [%i] its clock stopped", stops[i]);
+        zox_tst_game_clock(world, game, realm, zox_game_state_playing);
+        zox_remove(realm, KeepsTime);
+        zox_tst_check(zox_getv(realm, ClockScale) == 1, "the others went as it plays, its clock stopped");
+    }
+    zox_delete(game);
+    zox_delete(realm);
+}
+
 #include "saving.c"
 
 void zox_tsts_game_states(ecs* world) {
     zox_tst_add("game_states", zox_tst_game_states_ready, zox_tst_game_states_check, 10);
     zox_tst_set_setup("game_states", NULL, 1);
+    zox_tst_add("game_keeps_time", zox_tst_maths_ready, zox_tst_game_keeps_time_check, 10);
+    zox_tst_set_setup("game_keeps_time", NULL, 1);
+    zox_tst_set_manual("game_keeps_time");
     zox_tst_add("game_saving", zox_tst_game_saving_ready, zox_tst_game_saving_check, 20);
     zox_tst_set_setup("game_saving", NULL, 1);
     zox_tst_set_manual("game_saving");

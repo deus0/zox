@@ -68,6 +68,24 @@ static byte share_tell_changes(ecs* world, share_peer* peer, entity root, ulong 
     return ok;
 }
 
+// the first of a thing's members that's made from what isn't share_kind, 0 none
+static entity share_untold_member(ecs* world, entity root, entity member) {
+    const entity base = zox_getp(world, member), source = zox_get_link(world, member, SharedSource);
+    if (!share_id(world, member) || (member != root && zox_has(member, SharedRoot))) {
+        return 0;
+    }
+    if ((base && !share_takes(world, 0, root, base)) || (source && !share_takes(world, 0, root, source))) {
+        return member;
+    }
+    entity_array_d* children = share_children(world, member);
+    entity found = 0;
+    for (size_t i = 0; i < children->size && !found; i++) {
+        found = share_untold_member(world, root, children->data[i]);
+    }
+    dispose_entity_array_d(children);
+    return found;
+}
+
 // a peer has a thing as it is now: its changes, whole if it wasn't there, or nothing if it has it and nothing's noted (notes NULL)
 static void share_tell_peer(ecs* world, share_peer* peer, entity root, const trees_notes* notes) {
     const ulong id = share_id(world, root), number = trees_thing_number(&peer->told, id);
@@ -88,8 +106,12 @@ static void share_tell_peer(ecs* world, share_peer* peer, entity root, const tre
     trees_buffer tree = { .form = share_form(&peer->told, 0) };
     const byte ok = trees_encode(world, &tree, root, root, 0, 0, 1) && share_tell_entry(peer, share_entry_tree, &tree);
     if (!ok) {
-        zox_loge("[share] [%s] can't be told: its [%zu] bytes are past [%i], or it or a member is made from what isn't share_kind",
-            zox_getn(root), tree.length, share_entry_max);
+        const entity member = share_untold_member(world, root, root), base = member ? zox_getp(world, member) : 0;
+        if (member) {
+            zox_loge("[share] [%s] can't be told: its [%s] is made from [%s], which isn't share_kind", zox_getn(root), zox_getn(member), base ? zox_getn(base) : "");
+        } else {
+            zox_loge("[share] [%s] can't be told: at [%zu] bytes of [%i] a value or a link of it can't be written", zox_getn(root), tree.length, share_entry_max);
+        }
         trees_drop_thing(&peer->told, trees_thing_number(&peer->told, id));
     } else if (zox_has(root, ShareOften)) {
         zox_add(root, ShareAsked);

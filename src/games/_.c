@@ -54,6 +54,7 @@ void import_games(ecs* world) {
 #endif
     zox_components_games(world);
     zox_systems_games(world);
+    zox_events_games(world);
     spawn_launch_arg(world, zox_lookup(world, "games"), "--freeroam");
     zox_on_add(process_launch_games, [none] args.ArgInvoke);
     spawn_prefabs_games(world);

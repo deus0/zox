@@ -40,8 +40,22 @@ void net_body_spawn_system(iter* it) {
     zox_sys_on_end();
 } zoxd_system(net_body_spawn_system);
 
+// a character that's streamed: whether it stands on the ground goes with it
+void net_on_ground_system(iter* it) {
+    zox_sys_on_begin();
+    zox_sys_begin();
+    zox_sys_in(Grounded);
+    zox_sys_out(NetOnGround);
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_i(Grounded, grounded);
+        zox_sys_o(NetOnGround, stands);
+        stands->value = grounded->value == ground_state_grounded;
+    }
+    zox_sys_on_end();
+} zoxd_system(net_on_ground_system);
+
 // a peer's body follows its streamed transform: steered by its velocity (physics moves it, collides it, and its legs
-//  walk by it, walk_state_system), turned towards its rotation
+//  walk by it, walk_state_system), turned towards its rotation. On the ground or not as its player is
 void net_body_follow_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
@@ -49,16 +63,19 @@ void net_body_follow_system(iter* it) {
     zox_sys_in(Position3D);
     zox_sys_out(Velocity3D);
     zox_sys_out(Rotation3D);
+    zox_sys_out(Grounded);
     const float turn = float_min(1, zox_net_body_turn * zox_delta_time);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(Position3D, position);
         zox_sys_o(Velocity3D, velocity);
         zox_sys_o(Rotation3D, rotation);
+        zox_sys_o(Grounded, grounded);
         const entity peer = zox_get_link(world, e, NetPeerLink);
         if (!zox_valid(peer)) {
             continue;
         }
+        grounded->value = net_stands(world, peer) ? ground_state_grounded : ground_state_air;
         const float3 target = zox_getv(peer, NetPosition);
         const float3 offset = float3_sub(target, position->value);
         const float distance = float3_length(offset);

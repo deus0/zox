@@ -105,6 +105,7 @@ void zox_systems_stats(ecs *world) {
         [in] core.ZoxName,
         [in] transforms3.Position3D,
         [none] SpawnNameLabel,
+        [none] !stats.LevelsRaise,   // its label is written once, with the level it has then
         [none] !core.Dead
     );
 }

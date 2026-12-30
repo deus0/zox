@@ -11,9 +11,6 @@ zox_tag(WindowSizeDirty);
 zox_tag(ScreenReady);
 zox_tag(GpuDispose);
 zox_tag(GpuRestore);
-// on the app: its time goes on while its window is minimised, others wait on it. Who has a reason sets it (sharing/net, in a room).
-//  The tags above say what the window or the gpu does, none what the world does behind it
-zox_tag(KeepsTime);
 
 // its settings, each its own tag (a setting's observer finds it by it, not its name)
 zox_tag(SettingFullscreen);
@@ -36,5 +33,4 @@ void zox_components_apps(ecs *world) {
     zoxd_nf_tag(ScreenReady);
     zoxd_nf_tag(GpuDispose);
     zoxd_nf_tag(GpuRestore);
-    zoxd_nf_tag(KeepsTime);
 }

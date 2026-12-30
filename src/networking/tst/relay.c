@@ -55,7 +55,8 @@ byte zox_tst_network_transform_relay_ready(ecs* world) {
         uint tick;
         float3 position;
         float4 rotation;
-        if (update->type == zox_packet_transform && net_read_transform(update, &id, &tick, &position, &rotation) &&
+        byte on_ground;
+        if (update->type == zox_packet_transform && net_read_transform(update, &id, &tick, &position, &rotation, &on_ground) &&
             tick == 3)
         {
             zox_tst_net_relay_stale_relayed = 1;
@@ -77,6 +78,7 @@ void zox_tst_network_transform_relay_check(ecs* world) {
         room_at.x, room_at.y, room_at.z);
     zox_tst_check(float3_equals(watched_at, at), "player 2's peer 1 is at [%f %f %f], expected [1 2 3]",
         watched_at.x, watched_at.y, watched_at.z);
+    zox_tst_check(!zox_getv(room_peer, NetOnGround) && !zox_getv(watched, NetOnGround), "player 1 is in the air and is on the ground at the others");
     zox_tst_check(zox_getv(room_peer, NetTick) == 6, "the room's peer 1 is at tick [%u], expected [6]",
         zox_getv(room_peer, NetTick));
     zox_tst_check(!zox_tst_net_relay_stale_relayed, "the stale transform was relayed to player 2");

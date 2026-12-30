@@ -15,9 +15,9 @@ static entity zox_tst_netpeers_peer(ecs* world, entity e, byte id) {
     return net_peer_by_id(world, peers, count, id);
 }
 
-// sends a transform from a test player's socket to its room
+// sends a transform from a test player's socket to its room, in the air
 static byte zox_tst_netpeers_send_transform(ecs* world, entity player, byte id, uint tick, float3 position) {
-    PacketWriter w = net_transform_packet(id, tick, position, float4_identity);
+    PacketWriter w = net_transform_packet(id, tick, position, float4_identity, 0);
     return zox_tst_network_player_send(world, player, w.data, w.size);
 }
 

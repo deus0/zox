@@ -3,12 +3,14 @@
 //    between each: only in a room does its time go on
 //  - the room and who joined just deleted, nothing said to anyone: no way out of a room has to know of it
 //  - the room deleted while it's minimised: its time stops
+//  - a realm there is kept by the same (its game paused, games/fun): with the app, and let go with it
 //  - run: bash bsh/tst.sh network_keeps_time
 static byte zox_tst_keep_time_stage = 0;
 static byte zox_tst_keep_time_net = 0;          // the fixture's stage
 static entity zox_tst_keep_time_app = 0;        // the program's own, put back
 static entity zox_tst_keep_time_room = 0;
 static entity zox_tst_keep_time_player = 0;
+static entity zox_tst_keep_time_realm = 0;
 static byte zox_tst_keep_time_went[4];          // alone, hosting, joined, out
 
 static byte zox_tst_keep_time_minimised(ecs* world) {
@@ -23,6 +25,8 @@ byte zox_tst_network_keeps_time_ready(ecs* world) {
         zox_tst_keep_time_app = main_app;
         main_app = zox_new();
         zox_add(main_app, App);
+        zox_tst_keep_time_realm = zox_new();
+        zox_add(zox_tst_keep_time_realm, Realm);
         zox_tst_keep_time_stage = 1;
         return 0;
     }
@@ -35,7 +39,7 @@ byte zox_tst_network_keeps_time_ready(ecs* world) {
             return 0;
         }
         zox_tst_waiting = "the app to keep its time in a room";
-        if (!zox_has(main_app, KeepsTime)) {
+        if (!zox_has(main_app, KeepsTime) || !zox_has(zox_tst_keep_time_realm, KeepsTime)) {
             return 0;
         }
         zox_tst_keep_time_went[1] = zox_tst_keep_time_minimised(world);
@@ -55,12 +59,13 @@ byte zox_tst_network_keeps_time_ready(ecs* world) {
         return 0;
     }
     zox_tst_waiting = "the app's time its own out of the room";
-    if (zox_has(main_app, KeepsTime)) {
+    if (zox_has(main_app, KeepsTime) || zox_has(zox_tst_keep_time_realm, KeepsTime)) {
         return 0;
     }
     zox_tst_keep_time_went[3] = updating_time;
     opengl_restore_resources(world);
     zox_delete(main_app);
+    zox_delete(zox_tst_keep_time_realm);
     main_app = zox_tst_keep_time_app;
     return 1;
 }

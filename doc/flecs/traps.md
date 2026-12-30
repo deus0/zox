@@ -51,6 +51,8 @@ What bit us, or would have, and the test that shows it (`bash bsh/tst.sh <name>`
 
 ## Queries
 
+- **An or with a link that isn't in tables.** `A || (Link, *)` with a non fragmenting link matches the first of a table and few after it: 3 of 10 (2026-12-30), and some of a room's villagers had no clothes for it. Give it an id that is
+  in tables. No test has it yet.
 - **A system flecs doesn't take is missing, quietly.** A query it can't read (`[None]` for `[none]`, which 4.2.0 let by) makes no system and
   only its work is missed. Observers log it (tst pipeline_syncs counts the systems).
 

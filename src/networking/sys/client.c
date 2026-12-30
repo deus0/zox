@@ -160,7 +160,8 @@ void net_client_system(iter* it) {
                 uint peer_tick;
                 float3 position;
                 float4 rotation;
-                if (!from_host || !joined || !net_read_transform(update, &id, &peer_tick, &position, &rotation) ||
+                byte on_ground;
+                if (!from_host || !joined || !net_read_transform(update, &id, &peer_tick, &position, &rotation, &on_ground) ||
                     id == own_id->value)
                 {
                     continue;
@@ -169,9 +170,7 @@ void net_client_system(iter* it) {
                 if (!peer || peer_tick <= zox_getv(peer, NetTick)) {
                     continue;   // not heard of yet (its peer packet comes), or stale
                 }
-                zox_setv(peer, NetTick, peer_tick);
-                zox_setv(peer, NetPosition, position);
-                zox_setv(peer, NetRotation, rotation);
+                net_peer_moved(world, peer, peer_tick, position, rotation, on_ground);
             } else if (update->type == zox_packet_hosted) {
                 // another hosts its room: its own host says so, or its host is quiet and a peer does it now
                 const NetHosted said = net_read_hosted(update);
@@ -250,7 +249,7 @@ void net_client_system(iter* it) {
         }
         tick->value++;
         PacketWriter w = net_transform_packet(own_id->value, tick->value, zox_getv(streamed, Position3D),
-            zox_getv(streamed, Rotation3D));
+            zox_getv(streamed, Rotation3D), net_stands(world, streamed));
         net_send_packet(sock, host_ip, host_port, &w);
     }
     zox_sys_on_end();

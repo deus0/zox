@@ -4,8 +4,8 @@
 void zox_apps_events(ecs* world) {
     zox_on_add(app_unseen_event, [none] apps.GpuDispose);
     zox_on_add(app_seen_event, [none] apps.GpuRestore);
-    zox_on_add(app_keeps_time_event, [none] apps.KeepsTime);
-    zox_observer(app_stops_time_event, EcsOnRemove, [none] apps.KeepsTime);
+    zox_on_add(app_keeps_time_event, [none] timing.KeepsTime);
+    zox_observer(app_stops_time_event, EcsOnRemove, [none] timing.KeepsTime);
     zox_on_add(
         zox_settings_apps,
         [none] settings.Settings,

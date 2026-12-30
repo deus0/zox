@@ -1,5 +1,5 @@
 // another player in a room: on the host each client's connection (its endpoint, TargetNetAddress), on a client each
-//  one the host told it of; its streamed transform (NetPosition, NetRotation)
+//  one the host told it of; its streamed transform (NetPosition, NetRotation, NetOnGround)
 entity spawn_prefab_net_peer(ecs* world, entity prefab) {
     zox_prefab_child(prefab);
     zox_prefab_name("net_peer");
@@ -11,6 +11,7 @@ entity spawn_prefab_net_peer(ecs* world, entity prefab) {
     zox_setv(e, NetJoinNumber, 0);
     zox_setv(e, NetPosition, float3_zero);
     zox_setv(e, NetRotation, float4_identity);
+    zox_setv(e, NetOnGround, 1);
     return e;
 }
 

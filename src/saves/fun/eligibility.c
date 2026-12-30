@@ -25,11 +25,11 @@ byte save_definition_at_lod(ecs* world, entity root, entity definition) {
     return trees_definition_eligible(world, &form, root, definition, 0);
 }
 
-// A child made under a persistent tree (an identified parent, or one waiting for its ID) waits for its own ID
+// A child made under a persistent tree (its parent in a Saver's, or waiting for its ID) waits for its own ID
+//  - an ID alone is no reason: one that's shared has one too, and is in no file
 //  - spawn functions call it, so gameplay decides what persists; others (npcs) stay unidentified
 void save_identify_child(ecs* world, entity child, entity parent) {
-    const ID* id = zox_get(parent, ID);
-    if ((id && id->value) || zox_has(parent, SaveIdentify)) {
+    if (save_tree_owner(world, parent) || zox_has(parent, SaveIdentify)) {
         zox_add(child, SaveIdentify);
     }
 }

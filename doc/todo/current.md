@@ -265,10 +265,6 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       The steps and the cost on both backends written down first
 11. [ ] [blocks] small models that are square boxes and shouldn't be look the same at Block Res 4, 5 and 6 (2026-12-30): lamps, posts, legs of tables and chairs,
       made round as the torch is now (`block_graph_round`, [blocks.md](../patterns/blocks.md))
-13. [ ] [networking] a room of two windows on one PC, tried 2026-12-30, on which build isn't known (npcs and doors weren't shared, so likely one from before that went in):
-      - [ ] the pause menu in a room stops the realm's clock (`game_realm_clock`, src/games/fun/_.c), so a host who opens it stops the world for everyone (read in the code, not run). In a room it's only
-        a menu over a world that goes on, alone it pauses as now
-      - the host sees the second player in a landing pose all the time. Looked at first: whether a copy is ever told it stands on the ground
 ## 0.5 Quest play test 2026-12-21
 1. [ ] [xr] the stat pane on the left wrist: its transforms broken on the Quest (fine in the simulator), smaller
       - 12-21 fixed in the simulator (31ee863b3): full stats hide their bars, the pane drew 4x larger (its metres

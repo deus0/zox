@@ -28,7 +28,8 @@ entity spawn_prefab_net_body(ecs* world) {
     zox_prefab_name("net_body");
     zox_add(e, NetBody);
     zox_add(e, DisableGravity);
-    // not stopped by this machine's terrain: it goes where its player is (their worlds can differ, a door, an edit)
+    // not stopped by this machine's terrain: it goes where its player is (their worlds can differ, a door, an edit). So nothing here
+    //  tells it stands on the ground either, its player does (NetOnGround)
     zox_add(e, NoClip);
     return e;
 }
@@ -54,6 +55,9 @@ void net_character_link_system(iter* it) {
         const entity character = zox_get_link(world, e, CharacterLink);
         if (zox_get_link(world, link, NetTransformLink) != character) {
             zox_set_link(world, link, NetTransformLink, zox_valid(character) ? character : 0);
+        }
+        if (zox_valid(character) && !zox_has(character, NetOnGround)) {
+            zox_add(character, NetOnGround);
         }
         // joined and not spawned yet: it spawns at the host's character (once it's heard of it)
         if (!zox_has(link, NetJoined) || zox_valid(character)) {
@@ -123,6 +127,7 @@ void import_controllersnet(ecs* world) {
         [in] transforms3.Position3D,
         [out] physics3.Velocity3D,
         [out] transforms3.Rotation3D,
+        [out] physics.Grounded,
         [none] controllersnet.NetBody
     );
     // main thread: it spawns gear items

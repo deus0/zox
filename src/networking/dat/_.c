@@ -15,7 +15,7 @@
 #define zox_packet_peer            11   // reliable [type][seq][peer id][character seed 8][position 12][rotation 16][where it is 6]
 #define zox_packet_peer_left       12   // reliable [type][seq][peer id]
 #define zox_packet_leave           13   // [type]: a client leaving, or its host putting it out, sent a few times (its socket closes after)
-#define zox_packet_transform       14   // [type][peer id][tick 4][position 12][rotation 16]
+#define zox_packet_transform       14   // [type][peer id][tick 4][position 12][rotation 16][on the ground 1]
 #define zox_packet_room_closed     15   // [type]: the host leaves, sent a few times
 #define zox_packet_ping            16   // [type]: a host without a character to stream says it's still there
 #define zox_packet_loose           17   // [type][where the sender's journal was 4][bytes]: sent once (fun/loose.c)
@@ -27,7 +27,7 @@
 
 #define zox_packet_max 64           // the largest packet queued (a room's name is cut to fit)
 #define zox_net_packet_big 1200     // a journal's and a loose one's largest, no network on the way cuts it up
-#define zox_net_version 5           // discover and room packets carry it, other versions are ignored
+#define zox_net_version 6           // discover and room packets carry it, other versions are ignored
 #define zox_net_room_name_max 32
 #define zox_net_host_peer 0         // the host's peer id, clients are 1 and up
 

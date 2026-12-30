@@ -102,7 +102,7 @@ byte zox_tst_network_host_game_ready(ecs* world) {
         // its transform, every frame (unreliable, as a client's would come)
         static uint tick = 0;
         PacketWriter w = net_transform_packet(zox_getv(zox_tst_netui_host_client, NetPeerId), ++tick,
-            zox_tst_netui_host_at, float4_identity);
+            zox_tst_netui_host_at, float4_identity, 1);
         const entity host = net_host_connection(world, zox_tst_netui_host_client);
         net_send_packet(zox_tst_network_socket(world, zox_tst_netui_host_client), zox_getv(host, TargetNetAddress),
             zox_getv(host, TargetNetPort), &w);

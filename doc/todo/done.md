@@ -7,6 +7,11 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-30 [blocks] the wall torch's head leans with its stick: a leaning round box had level ends, so what was on it stood up straight. Its ends are square to its lean (tst round_lean)
 - 2026-12-30 [bones] an npc that's near is held and moved by what its feet press on the ground, by each block's grip, and slips on ice (steps 1 to 3 of [feet.md](../plans/feet.md), tst stand_grip stand_rates stand_view)
 - 2026-12-30 [meshing] the grids a chunk is meshed and lit from hold two bytes a voxel, step 4 of [unlimited_blocks.md](../plans/unlimited_blocks.md) (tst wide_voxel_faces). `bash bsh/tool.sh voxel_bytes` finds where one is still cut
+- 2026-12-30 [stats] an npc's name label could say its kind's level, not its own: written once, before `LevelsRaise` was given. It waits for that (tst name_label_level)
+- 2026-12-30 [networking] npcs missing for who joined: one dressed after it had an ID from sharing gave its clothes IDs as a saved character does, and couldn't be told of (`save_identify_child`, tst npc_copies)
+- 2026-12-30 [networking] the pause menu in a room is over a world that goes on. A host who opened it stopped every npc for who joined (seen between two programs), and who joined stopped its own copies. Alone it pauses as
+  before (tst game_keeps_time)
+- 2026-12-30 [networking] a player is no longer in a landing pose for good on the others' screens: it goes through their land, so nothing there told it that it stands. Its own machine says it now (tst network_body_follow)
 - 2026-12-30 [vulkan] graphics memory went to 16 GB with two programs open, and who joined had no terrain and no uis for it. A window that can't be drawn to (minimised, being resized) skipped its frames and
   freed nothing it replaced, 838 MB to 3.2 GB in 8 seconds. A skipped frame sends its uploads and frees now. Measured on Linux only: taken as fixed, back in the todos if it's seen again
 - 2026-12-30 [networking] a minimised window in a room keeps its time: the host's npcs stood still for everyone while its window was down. Alone it stops as before. Minimised, any

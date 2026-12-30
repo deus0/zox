@@ -20,4 +20,10 @@ void define_systems_controllersnet(ecs* world) {
         [none] networking.NetPlayer,
         [none] networking.NetJoined
     );
+    zox_system(
+        net_on_ground_system,
+        zoxp_update,
+        [in] physics.Grounded,
+        [out] networking.NetOnGround
+    );
 }

@@ -30,6 +30,7 @@ zox_tag(NetHostGone);       // a host's connection that's over: deleted the next
 zoxc_byte(NetNews);         // on a player, what it's to be told of its room (net_news_*), set each time
 zoxc_float3(NetPosition);   // a peer's streamed position, its body follows it
 zoxc_float4(NetRotation);   // and rotation
+zoxc_byte(NetOnGround);     // whether that stands on the ground, as its own machine has it: on what's streamed, and heard on a peer
 zoxc_arrayd(PacketData, byte);
 #include "socket_link.c"
 #include "packet_queue.c"
@@ -101,6 +102,7 @@ void zoxd_components_networking(ecs* world) {
     zoxd_arrayd(NetMissing);
     zoxd_float3(NetPosition);
     zoxd_float4(NetRotation);
+    zoxd_byte(NetOnGround);
     zoxd(NetReceived);
     zoxd_arrayd(PacketData);
     zoxd_dest(SocketLink);

@@ -4,6 +4,7 @@
 #include "healthbar.c"
 #include "healthbar_once.c"
 #include "levels_raise.c"
+#include "name_label.c"
 #include "raise_threads.c"
 #include "text.c"
 #include "npc_stats.c"
@@ -31,6 +32,9 @@ void zox_tsts_stats(ecs* world) {
     zox_tst_set_setup("healthbar_style", NULL, 1);
     zox_tst_add("levels_raise", zox_tst_levels_raise_ready, NULL, 10);
     zox_tst_set_setup("levels_raise", NULL, 1);
+    zox_tst_add("name_label_level", zox_tst_name_label_ready, NULL, 10);
+    zox_tst_set_setup("name_label_level", NULL, 1);
+    zox_tst_set_manual("name_label_level");
     zox_tst_add("npc_stats", zox_tst_npc_stats_ready, NULL, 10);
     zox_tst_set_setup("npc_stats", NULL, 1);
     zox_tst_add("death_falls", zox_tst_death_falls_ready, NULL, 10);

@@ -69,6 +69,12 @@ static void zox_tst_npc_copies_of(ecs* world, entity kind) {
     zox_delete(second);
     zox_tst_check(zox_tst_npc_copies_ids(world, npc) == 1, "[%i] of it have an ID, not itself alone", zox_tst_npc_copies_ids(world, npc));
     zox_tst_check(!save_tree_owner(world, npc), "it's in a saved tree, which grows with its ID");
+    // dressed after it was told of: what it wears isn't told, nor saved
+    const entity worn = zox_new();
+    zox_set_parent(world, worn, npc);
+    save_identify_child(world, worn, npc);
+    zox_run(world, zox_id(save_identify_system));
+    zox_tst_check(!zox_has(worn, SaveIdentify) && zox_tst_npc_copies_ids(world, npc) == 1, "what it was given has an ID, it can't be told");
     zox_add(npc, Dead);
     trees_buffer died = zox_tst_sharing_told(world, to);
     npc_keep(world, npc);

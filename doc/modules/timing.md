@@ -7,7 +7,7 @@ Clocks (a realm's, its terrain's, the things in it), timers, warmups and cooldow
 ## Components
 | Where | What |
 |---|---|
-| `src/timing/com/` | `ClockTime` (a clock's seconds passed), `ClockDelta` (this frame's seconds, 0 paused: what its systems move by, not `zox_delta_time`), `ClockScale` (its rate of the clock it follows, 1, 0 stopped), `ClockLink` (the clock it follows, a terrain its realm's, a character its terrain's), none the frame's; `TimerRate` (its period), `TimerTime` (seconds to its next tick), `TimerState` (1 the frame it ticks), `DestroyInTime` (an entity's life left in seconds, 0 none), `FastStep` (while one has it the program runs faster: seconds a frame passes), `FastLeft` (seconds of that to go) |
+| `src/timing/com/` | `ClockTime` (a clock's seconds passed), `ClockDelta` (this frame's seconds, 0 paused: what its systems move by, not `zox_delta_time`), `ClockScale` (its rate of the clock it follows, 1, 0 stopped), `KeepsTime` (others go by its time, nothing here stops it), `ClockLink` (the clock it follows, a terrain its realm's, a character its terrain's), none the frame's; `TimerRate` (its period), `TimerTime` (seconds to its next tick), `TimerState` (1 the frame it ticks), `DestroyInTime` (an entity's life left in seconds, 0 none), `FastStep` (while one has it the program runs faster: seconds a frame passes), `FastLeft` (seconds of that to go) |
 | `src/timing/timers/com/` | `WarmupTime`, `CooldownTime` (a warmup's and a cooldown's seconds), `WarmupAt`, `CooldownAt` (when each began, `zox_current_time`, 0 not running), `ActivateBegin` (state: begun), `WarmupState`, `CooldownState` (state: set when each has run), `Activate` (state), `CanActivate` (stats resource will validate this) |
 
 ## Systems and events
@@ -40,6 +40,8 @@ called by whatever saw something worth stopping for. Whoever began it hears of b
 src/timing has no fun/ folder. The one function it offers is `zox_prefab_addc_user_timings` (timers/_.c): it sets the
 warmup and cooldown components on an entity (the times to 0.5). Its callers: src/items/consumables/ins/consumable.c,
 src/items/ins/block.c, src/items/pre/active.c, src/skills/pre/skill.c.
+
+- A realm's scale is 0 while its game's paused or saving (src/games/fun), but not while it has `KeepsTime`: others go by its time ([a room](networking.md)).
 
 ## Tests
 - `clock_chain`: a realm's clock (scale 1), its terrain's (0.5) and a thing's (2): each moves by the scales up its chain;
