@@ -27,8 +27,8 @@ seed=${seed:-0}
 graphs=raw/graphs
 output="out/graph-examples/seed-$seed"
 mkdir -p -- "$output"
-exec {examples_lock}>"$output/.examples.lock"
-if ! flock -n "$examples_lock"; then
+source bsh/devops/host.sh
+if ! lock_file "$output/.examples.lock" --try; then
     printf 'An examples run already owns %s\n' "$output" >&2
     exit 2
 fi

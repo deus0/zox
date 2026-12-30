@@ -102,6 +102,51 @@ link_sample() {
     link_folder "../${folder}" "gam/$1"
 }
 
+# lock_file <file> [--try]: one script at a time has it, till it ends however it does. The others wait, or with --try fail
+#   - flock where there is one. git bash has none: a folder there, <file>.d/<pid>, gone as the script exits
+#   - a killed script's folder is taken by the next, its pid is gone: only one of those waiting can remove that name, so
+#     none takes a lock that's just been taken
+#   - a script with an EXIT trap of its own sets it after, with unlock_files in it
+held_locks=()
+unlock_files() {
+    local lock
+    for lock in "${held_locks[@]}"; do
+        rmdir "${lock}/$$" "${lock}" 2> /dev/null || true
+    done
+}
+lock_file() {
+    local lock="$1" try="${2:-}" owner told=0
+    if command -v flock > /dev/null; then
+        local lock_fd       # its number only, it's open till the script ends
+        exec {lock_fd}> "${lock}" || return 1
+        flock -n "${lock_fd}" && return 0
+        [[ ${try} == --try ]] && return 1
+        echo "waiting for another run on ${lock}"
+        flock "${lock_fd}"
+        return
+    fi
+    until mkdir "${lock}.d" 2> /dev/null; do
+        [[ -d "$(dirname "${lock}")" ]] || { echo "!! no folder for [${lock}]" >&2; return 1; }
+        owner=$(ls "${lock}.d" 2> /dev/null)
+        if [[ -z ${owner} ]]; then
+            # just being taken or let go of, unless it's old: killed right then. rmdir only takes an empty one
+            [[ -n $(find "${lock}.d" -maxdepth 0 -mmin +1 2> /dev/null) ]] && rmdir "${lock}.d" 2> /dev/null
+        elif ! kill -0 "${owner}" 2> /dev/null; then
+            rmdir "${lock}.d/${owner}" 2> /dev/null && rmdir "${lock}.d" 2> /dev/null
+            continue
+        elif [[ ${try} == --try ]]; then
+            return 1
+        elif [[ ${told} == 0 ]]; then
+            echo "waiting for another run on ${lock} (process ${owner})"
+            told=1
+        fi
+        sleep 0.2
+    done
+    mkdir "${lock}.d/$$" || return 1
+    held_locks+=("${lock}.d")
+    trap unlock_files EXIT
+}
+
 windows_tar() {
     "$(cygpath -u "${SYSTEMROOT}")/System32/tar.exe" "$@"
 }
