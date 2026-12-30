@@ -9,6 +9,11 @@ void character_journal_last_state(ecs* world, entity character) {
     } else if (zox_has(character, HomePosition)) {
         zox_remove(character, HomePosition);
     }
+    if (zox_has(character, Position2)) {
+        zox_modified(character, Position2);
+        zox_modified(character, Rotation2);
+        return;
+    }
     zox_modified(character, Position3D);
     zox_modified(character, Rotation3D);
 }

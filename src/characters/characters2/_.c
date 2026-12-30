@@ -3,9 +3,12 @@ int2 character2DTextureSize = { 16, 16 };
 #define character2_pixels 32     // of a picture by a graph, across its size (Scale1): two tiles of 16
 
 #include "com/_.c"
+#include "set/_.c"
 #include "pre/_.c"
 #include "ins/_.c"
 #include "fun/spawn_many.c"
+#include "fun/turn.c"
+#include "fun/slow.c"
 #include "sys/_.c"
 #include "eve/_.c"
 

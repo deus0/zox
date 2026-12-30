@@ -1,5 +1,6 @@
 zox_tag(Character);
 zox_tag(CharacterUnique);
+zoxc_float(CharacterSpeed);     // its speed stat, 1 a player's start: kept by stats (sys/speed.c), the move scales by it
 zoxc_state(GenerateCharacter);
 zox_tag(CharacterLink);      // links any entity to a character
 #define zox_realm_characters_max 64
@@ -26,6 +27,7 @@ zox_tag(TitleLink);
 void zox_components_characters(ecs* world) {
     zoxd_tag(Character);
     zoxd_tag(CharacterUnique);
+    zoxd_float(CharacterSpeed);
     zoxd_state(GenerateCharacter);
     zoxd_nf_link(CharacterLink);
     zoxd_nf_links(CharacterLinks);

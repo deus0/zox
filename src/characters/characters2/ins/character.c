@@ -1,8 +1,15 @@
-// its picture: a group of flows by its graph (res/graphs/textures/character2.graph), else the game's own still one
+// the graph a 2D character is drawn by, 0 none. A game with more than one look sets its own
+static entity find_graph_character2(ecs* world, entity e) {
+    (void) e;
+    return find_texture_graph(world, "character2");
+}
+entity (*find_character2_graph)(ecs*, entity) = &find_graph_character2;
+
+// its picture: a group of flows by its graph (find_character2_graph: res/graphs/textures/character2.graph), else the game's own still one
 //  (res/textures/characters/character2), with neither a circle in its kind's colours, else its realm's
 //  theme's
 static void character2_picture(ecs* world, entity e, entity prefab, entity realm) {
-    const entity graph = zox_valid(realm) ? find_texture_graph(world, "character2") : 0;
+    const entity graph = zox_valid(realm) ? find_character2_graph(world, e) : 0;
     if (graph) {
         const lint seed = seed_of(zox_has(realm, Seed) ? zox_getv(realm, Seed) : 0, "character2", 0);
         zox_remove(e, TextureGPULink);      // its frames have theirs
@@ -29,15 +36,9 @@ static void character2_picture(ecs* world, entity e, entity prefab, entity realm
     set_texture_graph(world, e, texture_graph_circle);
 }
 
-entity spawn_character2(
-    ecs *world,
-    entity prefab,
-    entity realm,
-    float2 position)
-{
-    zox_instance(prefab);
+// how it's drawn: a new one's and a loaded one's (none of it is saved)
+void dress_character2(ecs* world, entity e, entity prefab, entity realm) {
     zox_add(e, PreInitialize);
-    zox_setv(e, Position2, position);
     zox_setv(e, Brightness,
         0.8f + ((zox_rand() % 101) / 100.0f) * 0.6f);
     character2_picture(world, e, prefab, realm);
@@ -46,6 +47,17 @@ entity spawn_character2(
     if (zox_valid(shader_textured2D)) {
         link_gpu_material(world, e, shader_textured2D);
     }
+}
+
+entity spawn_character2(
+    ecs *world,
+    entity prefab,
+    entity realm,
+    float2 position)
+{
+    zox_instance(prefab);
+    zox_setv(e, Position2, position);
+    dress_character2(world, e, prefab, realm);
     return e;
 }
 

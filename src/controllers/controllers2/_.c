@@ -1,6 +1,5 @@
 #include "dat/settings.c"
 zox_tag(PlayerCharacter2);
-zoxc_float2(Movement2);
 #include "pre/_.c"
 #include "fun/act.c"
 #include "sys/_.c"
@@ -10,7 +9,6 @@ zoxc_float2(Movement2);
 void import_controllers2(ecs* world) {
     zox_module(controllers2);
     zoxd_tag(PlayerCharacter2);
-    zoxd_float2(Movement2);
     zox_systems_controllers2(world);
     spawn_prefabs_controllers2(world);
 }

@@ -81,7 +81,7 @@ static void character_journal_load(ecs* world) {
             zox_link(world, character, RealmLink, realm);
         }
         const entity terrain = zox_get_link(world, realm, TerrainLink);
-        if (zox_valid(camera) && zox_valid(terrain)) {
+        if (zox_valid(camera) && zox_valid(terrain) && zox_has(character, Position3D)) {
             const float4 rotation = zox_getv(character, Rotation3D);
             const float3 euler = { 0, quaternion_to_euler_y2(rotation), 0 };
             game_start_camera_at(world, camera, terrain, zox_getv(character, Position3D), euler, rotation);

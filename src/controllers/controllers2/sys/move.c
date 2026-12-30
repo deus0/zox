@@ -7,17 +7,6 @@ static float2 player2_wants(float2 stick) {
     return length > 1 ? (float2) { wants.x / length, wants.y / length } : wants;
 }
 
-// from above, a character turns its picture's top to where it walks, by a torque; stood still it stops turning
-static void turn_character2(ecs* world, entity e, float2 wants, float steps) {
-    float spin = 0;
-    if (wants.x || wants.y) {
-        const float left = -atan2f(wants.y, wants.x) - zox_getv(e, Rotation2);
-        spin = atan2f(sinf(left), cosf(left)) * float_min(turn_rate2, steps);     // the short way round
-    }
-    Alpha2D* torque = zox_getm(e, Alpha2D);
-    torque->value += (spin - zox_getv(e, Torque2D)) * float_min(turn_grip2, steps);
-}
-
 // a player walks its 2D character by forces (doc/modules/physics.md)
 //  - from above: pushed every way against its drag, topping out at its speed, turned to where it walks
 //  - with gravity (a platformer's): pushed along the ground toward its speed, or to a stop, less in the air; its jump let
