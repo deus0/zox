@@ -16,6 +16,11 @@ A skill used over time (`SkillUsing` on its user) is three parts that know nothi
 
 - A new one is a system that moves and something that links `SkillHit`. It never hurts anyone itself
 - One hit a use: the link stays till the skill ends (`skill_using_end`)
+- A 2D user has no skeleton to swing nor ray to aim: its melee hits as it's used, all within its
+  `SkillRange` and `SkillArc` before it, its picture the skill's `FlowGroupLink` (tst `melee2`). A whole arc is a nova
+- `SkillSlows` on a 2D skill: who it hits goes at a part of their speed for some seconds (`slow_character2`, tst `slow2`)
+- `melee_hit` lands every melee, 3D and 2D: `find_melee3` finds who by its user's ray, its twin `find_melee2` by the bodies' chunks
+  (`find_bodies2_near`)
 - A swing (`melee_hit`) and a shot (`projectile_hit_system`) still find and hurt in one go, by the same `skill_hit_character`
 
 ## Giving one
@@ -26,8 +31,9 @@ skillbook (skills) or the inventory (items, stacked as a pickup's). `tst give_co
 
 ## Where one fires from
 
-`user_muzzle` (fun/muzzle.c) answers for every user: what it fires from (`MuzzleLink`, a thing with a `Muzzle`: its barrel's end
-from its middle, in its own frame), else its hand, its camera, or itself. `shoot_system` asks it. A shot never hits who shot it,
+`user_shoot_point` (projectiles' fun/shoot_point.c) answers for every user: what it fires from (`MuzzleLink`, a thing with a `Muzzle`: its barrel's end
+from its middle, in its own frame), else its hand, its camera, or itself. `shoot_system` asks it. A 2D user's is `user_shoot_point2`,
+at its `Target` or the way it faces, and its shot a `prefab_projectile2` (tst `projectile2`). A shot never hits who shot it,
 nor a block vox that did (`raycast_voxel_node`'s caster). A skill with no `SkillCost` is free, its user needs no such stat.
 
 What its shot is, is on the skill too: its colour (`Color`), its size in metres (`Scale1`) and its glow (`Brightness`, past 1 it

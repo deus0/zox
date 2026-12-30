@@ -20,7 +20,7 @@ entity spawn_realm_skill_shoot(
         name,
         tname,
         ecolor);
-    zox_link(world, e, SkillResource, resource);
+    zox_set_link(world, e, SkillResource, resource);       // none for one that costs nothing
     zox_setv(e, SkillCost, cost);
     zox_setv(e, SkillDamage, value);
     zox_setv(e, SkillDamageMax, vmax);

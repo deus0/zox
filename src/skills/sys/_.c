@@ -9,6 +9,7 @@
 #include "pounce.c"
 #include "tentacle.c"
 #include "projectile_hit.c"
+#include "projectile2_hit.c"
 #include "play_dead.c"
 
 void zox_systems_skills(ecs *world) {
@@ -92,6 +93,16 @@ void zox_systems_skills(ecs *world) {
         zoxp_spawn,
         [in] transforms3.Position3D,
         [in] physics3.Velocity3D,
+        [in] combat.Damage,
+        [none] projectiles.Projectile,
+        [none] !projectiles.ProjectileOwnHit
+    );
+    zox_system_1(
+        projectile2_hit_system,
+        zoxp_spawn,
+        [in] transforms2.Position2,
+        [in] physics2.Velocity2D,
+        [in] transforms.Scale1,
         [in] combat.Damage,
         [none] projectiles.Projectile,
         [none] !projectiles.ProjectileOwnHit

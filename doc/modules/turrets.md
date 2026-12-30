@@ -61,7 +61,7 @@ xp. Its parts, skill and soul are made again from that as its block vox spawns.
 
 ## Other attacks
 `turret_fire_system` uses any `Skill` of a turret's and knows none. A beam, an area or something that slows is another skill given to
-`block_set_turret`, with its own system in skills (as `shoot_system`) that asks `user_muzzle` where from. What a hit leaves on
+`block_set_turret`, with its own system in skills (as `shoot_system`) that asks `user_shoot_point` where from. What a hit leaves on
 who it hits is the skill's `OnHitLinks`.
 
 ## Health

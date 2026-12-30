@@ -15,7 +15,7 @@ entity spawn_realm_skill_melee(
     float swing)
 {
     entity e = spawn_realm_skill(world, parent, prefab, name, tname, ecolor);
-    zox_link(world, e, SkillResource, resource);
+    zox_set_link(world, e, SkillResource, resource);       // none for one that costs nothing
     zox_set(e, SkillCost, { cost });
     zox_set(e, SkillDamage, { value });
     zox_set(e, SkillDamageMax, { vmax });

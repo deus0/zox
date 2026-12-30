@@ -82,11 +82,6 @@ void zox_systems_turrets(ecs* world) {
         zoxp_update,
         [in] core.Target(up ChildOf),
         [in] ai.TargetPosition(up ChildOf),
-        [in] timers.Activate,
-        [in] timers.WarmupState,
-        [in] timers.WarmupAt,
-        [in] timers.CooldownState,
-        [in] timers.CooldownAt,
         [out] timers.ActivateBegin,
         [none] skills.Skill,
         [none] turrets.Turret(up ChildOf)

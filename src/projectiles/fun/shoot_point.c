@@ -1,6 +1,6 @@
 // where a user fires from and which way (-z of its rotation): what it fires with (MuzzleLink: a turret's head), from its
 //  barrel's end along it; else its hand, its view, or itself
-void user_muzzle(ecs* world, entity user, float3* position, float4* rotation) {
+void user_shoot_point(ecs* world, entity user, float3* position, float4* rotation) {
     const entity with = zox_get_link(world, user, MuzzleLink);
     const entity skeleton = get_skeleton(world, user);
     const entity hand = zox_valid(skeleton) ? zox_get_link(world, skeleton, HandBoneLink) : 0;
@@ -18,7 +18,7 @@ void user_muzzle(ecs* world, entity user, float3* position, float4* rotation) {
     }
 }
 
-// which way what goes straight and at once is fired: at what its user aims at (RaycastAim), else along user_muzzle's rotation
+// which way what goes straight and at once is fired: at what its user aims at (RaycastAim), else along user_shoot_point's rotation
 float3 user_aim_way(ecs* world, entity user, float3 position, float4 rotation) {
     return zox_has(user, RaycastAim) ?
         float3_normalize(float3_sub(zox_getv(user, RaycastAim), position)) :

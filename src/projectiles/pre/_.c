@@ -29,7 +29,19 @@ static entity spawn_prefab_projectile_model(ecs* world, entity prefab) {
     return e;
 }
 
+// a 2D one: a quad in its colour, on its way till it meets a body (skills' projectile2_hit_system)
+entity prefab_projectile2;
+
+static entity spawn_prefab_projectile2(ecs* world, entity prefab) {
+    zox_prefab_child(prefab);
+    zox_prefab_name("projectile2");
+    zox_add(e, Projectile);
+    zox_setv(e, Damage, 0);
+    return e;
+}
+
 void zox_define_prefabs_projectiles(ecs* world) {
+    prefab_projectile2 = spawn_prefab_projectile2(world, prefab_particle2_quad);
     prefab_projectile = spawn_prefab_projectile(world, prefab_cube);
     prefab_projectile_model = spawn_prefab_projectile_model(world, prefab_vox_instanced);
 }

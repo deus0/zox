@@ -6,7 +6,7 @@ zox_tag(Skillbook);
 zox_tag(Dot);
 zox_tag(Melee);
 zox_tag(Shoot);
-zox_tag(Laser);                // an instant beam from user_muzzle to the first thing in its way (sys/laser.c)
+zox_tag(Laser);                // an instant beam from user_shoot_point to the first thing in its way (sys/laser.c)
 zox_tag(SkillSparesBlocks);    // its shots end at a block and leave it whole (a turret's: a town's walls stand behind who it misses)
 zox_tag(Tentacle);           // a whip of particles from its user's body, out at its aim and back (sys/tentacle.c)
 zox_tag(AuraDot);
@@ -25,6 +25,10 @@ zoxc_float(SkillCost);
 zoxc_byte(SkillSwings);       // the swings a melee skill picks from at random each use, a bit a kind (bones/dat/swings.c: a
                                 //  slash's cut or stab), 0 a punch
 zoxc_float2(SkillReach);     // the distances it lands at (min, max): an npc picks its skill by it (ai/fun/skills.c)
+zox_tag(SkillStrikes);        // a 2D melee skill that comes down on who's in its range, at random, wherever its user faces
+zoxc_byte(SkillCount);        // how many it does at once: a strike's bolts
+zoxc_float(SkillArc);        // how wide a 2D melee skill lands before its user, radians (fun/melee_find.c)
+zoxc_float2(SkillSlows);     // a 2D skill's hit slows: to x of its speed, y seconds (characters2's Slowed)
 zox_tag(Burn);               // a dot that burns (pre/burn.c)
 zoxc_double(DamageTime);     // seconds a debuff's damage goes on, 0 for as long as it's on (an aura's)
 zox_tag(OnHitLinks);         // skill -> its realm's debuffs it puts on who it hits or touches (fun/on_hit.c)
@@ -34,8 +38,6 @@ zoxc_double(SkillUsedAt);    // its start
 zox_tag(SkillReleased);      // a skill in use let go (a pounce leapt)
 zox_tag(SkillHit);           // a skill in use -> who it hit, once
 zoxc_float3(SkillTarget);
-zoxc_float3(Muzzle);         // on what's fired from: its barrel's end from its middle, in its frame, along its barrel
-zox_tag(MuzzleLink);         // a user -> what it fires from (a turret's head), its hand without one (fun/muzzle.c)
 zox_tag(PlayDead);           // a skill: its user plays dead (pre/play_dead.c)
 zox_tag(PlayingDead);        // a character playing dead: a state of its own (not Sleeping, Dead), its add and remove the
                              //  events its pose, npcs and later a ragdoll hook (eve/play_dead.c, doc/modules/skills.md)    // where it's aimed, set as it starts (a tentacle's tip: a step aside dodges it)
@@ -66,6 +68,10 @@ void zox_components_skills(ecs* world) {
     zoxd_float(SkillRange);
     zoxd_float(SkillCost);
     zoxd_float2(SkillReach);
+    zoxd_float(SkillArc);
+    zoxd_tag(SkillStrikes);
+    zoxd_byte(SkillCount);
+    zoxd_float2(SkillSlows);
     zoxd_tag(Burn);
     zoxd_double(DamageTime);
     zoxd_nf_links(OnHitLinks);
@@ -76,8 +82,6 @@ void zox_components_skills(ecs* world) {
     zoxd_nf_link(SkillHit);
     zoxd_float3(SkillTarget);
     zoxd_byte(SkillActive);
-    zoxd_float3(Muzzle);
-    zoxd_nf_link(MuzzleLink);
     zoxd_tag(PlayDead);
     zoxd_nf_tag(PlayingDead);
     // a character's progress, saved in its journal (saves)

@@ -15,6 +15,7 @@
 #include "eve/_.c"
 #include "ui/_.c"
 #include "auras/_.c"
+#include "skills2/_.c"
 #include "tst/_.c"
 #include "portals/_.c"      // its tests use the fixtures above
 
@@ -41,6 +42,7 @@ void import_skills(ecs* world) {
     zox_events_skills(world);
     zox_add_module(skills_ui);
     zox_add_module(auras);
+    zox_add_module(skills2);
     zox_add_module(portal_skills);
 #ifdef zox_tests
     zox_tsts_aura_particles(world);
@@ -58,5 +60,8 @@ void import_skills(ecs* world) {
     zox_tst_set_setup("burn_death", zox_tst_world_setup, 1);
     zox_tst_add("damage_resolution", zox_tst_damage_resolution_ready, NULL, 10);
     zox_tst_set_setup("damage_resolution", NULL, 1);
+    zox_tst_add("projectile2", zox_tst_projectile2_ready, zox_tst_projectile2_check, 10);
+    zox_tst_add("melee2", zox_tst_projectile2_ready, zox_tst_melee2_check, 10);
+    zox_tst_add("slow2", zox_tst_projectile2_ready, zox_tst_slow2_check, 10);
 #endif
 }

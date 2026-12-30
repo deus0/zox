@@ -1,6 +1,17 @@
 // Spawns a projectile from raycast point, drawn as its skill's model (ModelLink) or a cube without one
 #define shoot_speed 4.0f       // a shot's speed a unit of its skill's range, a second
 #define shoot_size 0.1f        // a shot's size, metres, without its skill's own (Scale1)
+#define shoot_speed2 2.0f      // a 2D one's speed, and how much further than its range it goes
+#define shoot_reach2 1.25f
+
+// a 2D user's: from its shoot point along its plane
+static entity shoot2(ecs* world, entity skill, entity user, float range, float damage, color tint) {
+    float2 from, way;
+    user_shoot_point2(world, user, &from, &way);
+    const float speed = shoot_speed2 * range;
+    return spawn_projectile2(world, user, skill, from, (float2) { way.x * speed, way.y * speed },
+        zox_has(skill, Scale1) ? zox_getv(skill, Scale1) : shoot_size, shoot_reach2 / shoot_speed2, damage, tint);
+}
 
 void shoot_system(iter* it) {
     zox_sys_on_begin();
@@ -38,9 +49,19 @@ void shoot_system(iter* it) {
         if (!skill_pay_cost(world, e, user)) {
             continue;
         }
+        // projectile takes the skills color
+        const color projectile_color = zox_has(e, Color) ? zox_getv(e, Color) : color_white;
+        const float damage = get_skill_damage(world, e, user, damage_min->value, damage_max->value);
+        if (zox_has(user, Position2)) {
+            const entity shot = shoot2(world, e, user, range->value, damage, projectile_color);
+            if (zox_has(e, Brightness)) {
+                zox_setv(shot, Brightness, zox_getv(e, Brightness));
+            }
+            continue;
+        }
         float3 position;
         float4 rotation;
-        user_muzzle(world, user, &position, &rotation);
+        user_shoot_point(world, user, &position, &rotation);
         const float shot_speed = shoot_speed * range->value;
         // one aiming (an npc at its threat, RaycastAim) shoots at where its attacker will be, compensating for the
         // projectile's gravity over that flight
@@ -59,16 +80,6 @@ void shoot_system(iter* it) {
             to_aim = float3_sub(to_aim, float3_scale(gravity, 0.5f * flight * flight));
             rotation = quaternion_from_between_vectors((float3) { 0, 0, -1 }, float3_normalize(to_aim));
         }
-        float damage = get_skill_damage(
-            world,
-            e,
-            user,
-            damage_min->value,
-            damage_max->value);
-        // projectile takes the skills color
-        color projectile_color = zox_has(e, Color) ?
-            zox_getv(e, Color) :
-            color_white;
         const entity model = zox_get_link(world, e, ModelLink);
         if (zox_valid(model)) {
             spawn_projectile_model(world, model, user, e, position, rotation, shot_speed, damage, projectile_color);

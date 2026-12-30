@@ -71,6 +71,9 @@ byte skill_hit_character(ecs* world, entity skill, entity user, entity hit, floa
         return 0;
     }
     skill_on_hit(world, skill, user, hit);
+    if (zox_has(skill, SkillSlows) && zox_has(hit, CharacterSpeed) && !zox_has(hit, Dead)) {
+        slow_character2(world, hit, zox_getv(skill, SkillSlows));
+    }
     return 1;
 }
 

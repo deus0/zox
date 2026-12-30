@@ -32,15 +32,7 @@ void action_activate_system(iter* it) {
         if (slot && !zox_has(slot, SlotDrawn)) {
             continue;
         }
-        byte is_activate = zox_has(e2, Activate) ? zox_getv(e2, Activate) : 0;
-        byte is_activate_begin = zox_has(e2, ActivateBegin) ? zox_getv(e2, ActivateBegin) : 0;
-        byte warmup_state = zox_has(e2, WarmupState) ? zox_getv(e2, WarmupState) : 0;
-        double warmup_at = zox_has(e2, WarmupAt) ? zox_getv(e2, WarmupAt) : 0;
-        byte is_warmup = warmup_state || warmup_at;
-        byte cooldown_state = zox_has(e2, CooldownState) ? zox_getv(e2, CooldownState) : 0;
-        double cooldown_at = zox_has(e2, CooldownAt) ? zox_getv(e2, CooldownAt) : 0;
-        byte is_cooldown = cooldown_state || cooldown_at;
-        if (is_activate || is_activate_begin || is_warmup || is_cooldown) {
+        if (timer_busy(world, e2)) {
             continue;
         }
         zox_set(e2, ActivateBegin, { zox_dirty_trigger });

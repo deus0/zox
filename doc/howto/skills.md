@@ -60,7 +60,7 @@ In the engine's `src/skills`, a file of its name in each folder it needs. [Play 
    `skill_pay_cost` says its user could pay.
    - One that spawns something is a `zox_system_1` in `zoxp_spawn`. Any other is a `zox_system` in `zoxp_update`
    - Its query lists what it reads, and its prefab has all of that
-   - Where it starts is `user_muzzle`'s answer: a hand, a turret's barrel, a camera. Which way is
+   - Where it starts is `user_shoot_point`'s answer: a hand, a turret's barrel, a camera. Which way is
      `user_aim_way`'s, for what flies straight, as [the laser](../../src/skills/sys/laser.c)
    - What's first in a line's way, block or character, is `skill_raycast`'s
 4. **Who it hits**: it never hurts anyone itself.

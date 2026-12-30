@@ -65,3 +65,20 @@ entity spawn_projectile_model(
     launch_projectile(world, e, user, skill, float4_rotate_float3(rotation, (float3) { 0, 0, -speed }));
     return e;
 }
+
+// a 2D one, for its life of seconds
+entity spawn_projectile2(ecs* world, entity user, entity skill, float2 position, float2 velocity, float scale, float life, float damage, color tint) {
+    zox_instance(prefab_projectile2);
+    zox_name("projectile2");
+    zox_setv(e, Position2, position);
+    zox_setv(e, Rotation2, atan2f(velocity.y, velocity.x) + 45 * degrees_to_radians);   // a corner first
+    zox_setv(e, Velocity2D, velocity);
+    zox_setv(e, Scale1, scale);
+    zox_setv(e, DestroyInTime, life);
+    zox_setv(e, Damage, damage);
+    zox_setv(e, Color, tint);
+    zox_set_link(world, e, ProjectileUser, user);
+    zox_set_link(world, e, ProjectileSkill, skill);
+    zox_set_link(world, e, TerrainLink, zox_get_link(world, user, TerrainLink));
+    return e;
+}

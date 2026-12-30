@@ -28,7 +28,7 @@ void laser_system(iter* it) {
         }
         float3 position;
         float4 rotation;
-        user_muzzle(world, user, &position, &rotation);
+        user_shoot_point(world, user, &position, &rotation);
         const float3 way = user_aim_way(world, user, position, rotation);
         const entity terrain = zox_get_link(world, user, TerrainLink);
         RaycastVoxelData data = { 0 };

@@ -21,7 +21,7 @@ void turret_on_shot(iter* it) {
         }
         float3 position;
         float4 rotation;
-        user_muzzle(world, user, &position, &rotation);
+        user_shoot_point(world, user, &position, &rotation);
         const float3 way = float4_rotate_float3(rotation, (float3) { 0, 0, -1 });
         const color shot_color = zox_has(e, Color) ? zox_getv(e, Color) : (color) { 0, 0, 0, 0 };
         // the flash: the shot's own colour, thrown along the barrel, gone in a breath

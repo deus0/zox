@@ -9,5 +9,6 @@ entity spawn_prefab_melee(ecs *world, entity prefab) {
     zox_set(e, SwingTime, { 0.5f });
     zox_set(e, SkillSwings, { 0 });
     zox_set(e, SkillReach, { { 0, 1.75f } });   // its ray's 1.5 to the body's side
+    zox_setv(e, SkillArc, 90 * degrees_to_radians);
     return e;
 }
