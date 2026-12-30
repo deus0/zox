@@ -46,6 +46,10 @@ float2 map_view_pixel(ecs* world, entity view, float2 block, float2 player) {
 
 // draws the view round block at, returns 1 if every tunk it shows had its colours
 byte draw_map_view(ecs* world, entity terrain, int2 at, int2 texels, int blocks_per_texel, TextureData* data, const color* old, int2 old_at) {
+    if (map_land2(world, terrain)) {
+        draw_map_tiles(world, terrain, at, texels, blocks_per_texel, data);
+        return 1;
+    }
     const int tunk_length = octree_size(zox_getv(terrain, NodeDepth));
     const TunkLinks* tunks = zox_get(terrain, TunkLinks);
     const int sx = zox_maps_flip_x ? -1 : 1, sz = zox_maps_flip_z ? -1 : 1;
@@ -110,19 +114,19 @@ void map_view_system(iter* it) {
         const entity terrain = zox_valid(map) ? zox_get_link(world, map, TerrainLink) : 0;
         const entity player = zox_valid(map) ? zox_get_link(world, map, PlayerLink) : 0;
         const entity character = zox_valid(player) ? zox_get_link(world, player, CharacterLink) : 0;
-        if (!zox_valid(terrain) || !zox_valid(character) || !zox_has(terrain, TunkLinks)) {
+        if (!zox_valid(terrain) || !zox_valid(character) || !map_has_land(world, terrain)) {
             continue;
         }
         // its texels: its size over a texel's pixels, or as its map's zoom sets (a bare view, its size its texels)
-        const int texels_zoom = (2 * zox_getv(map, MapZoom) + 1) * octree_size(zox_getv(terrain, NodeDepth)) /
+        const int texels_zoom = (2 * zox_getv(map, MapZoom) + 1) * map_chunk_length(world, terrain) /
             blocks_per_texel->value;
         const byte sized = zox_has(e, LayoutSize) && zox_has(e, MapTexelPixels) && zox_getv(e, MapTexelPixels) > 0;
         const int2 view_size = zox_has(e, LayoutSize) ? zox_getv(e, LayoutSize) : int2_single(texels_zoom);
         const float texel_pixels = sized ? zox_getv(e, MapTexelPixels) : 1;
         const int2 texels_base = sized ? (int2) { int_max(1, (int) roundf(view_size.x / texel_pixels)),
             int_max(1, (int) roundf(view_size.y / texel_pixels)) } : int2_single(texels_zoom);
-        const float scale = zox_getv(terrain, BlockScale);
-        const float3 position = zox_getv(character, Position3D);
+        const float scale = map_block_scale(world, terrain);
+        const float3 position = map_position(world, character);
         const int2 block = { (int) floorf(position.x / scale), (int) floorf(position.z / scale) };
         const byte pans = zox_has(e, ListPannable);
         const MapLook look = map_view_look(block, blocks_per_texel->value, texels_base, view_size,

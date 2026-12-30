@@ -1,12 +1,16 @@
 // a kind of place (towns, dungeons: their modules' systems) closest to a map's player, a marker each (ins/place_marker.c),
-//  on the map's edge when off it, or none then (`edge` 0); the closest one solid, the others fainter
+//  on the map's edge when off it, or none then (`edge` 0); the closest one solid, the others as faint as asked (`others`)
 #define map_places_shown 3
+#define map_places_faint 0.5f
+#define map_places_most 32
 
-// a system's query's places marked on each map view, each marker of this kind (its style's too), pixels times the ui's scale
-void map_place_markers(iter* it, entity kind, int pixels, byte edge) {
+// a system's query's places marked on each map view, each marker of this kind (its style's too), pixels times the ui's scale,
+//  most of them (map_places_most at most)
+void map_place_markers(iter* it, entity kind, int pixels, byte edge, int most, float others) {
     zox_sys_query();
     zox_sys_world();
     zox_sys_begin();
+    most = int_min(most, map_places_most);
     const int2 size = int2_single(pixels * ui_scale);
     zox_sys_in(LayoutSize);
     zox_sys_in(TextureSize);
@@ -22,12 +26,12 @@ void map_place_markers(iter* it, entity kind, int pixels, byte edge) {
         if (!zox_valid(character) || !zox_valid(terrain) || texels->value.x <= 0) {
             continue;
         }
-        const float scale = zox_getv(terrain, BlockScale);
-        const float3 at3 = zox_getv(character, Position3D);
+        const float scale = map_block_scale(world, terrain);
+        const float3 at3 = map_position(world, character);
         const float2 from = { at3.x / scale, at3.z / scale };
-        entity found[map_places_shown] = { 0 };
-        float2 places[map_places_shown];
-        float distances[map_places_shown];
+        entity found[map_places_most] = { 0 };
+        float2 places[map_places_most];
+        float distances[map_places_most];
         int count = 0;
         zox_sys_query_begin();
         while (zox_sys_query_loop()) {
@@ -46,10 +50,10 @@ void map_place_markers(iter* it, entity kind, int pixels, byte edge) {
                 while (k > 0 && distances[k - 1] > distance) {
                     k--;
                 }
-                if (k == map_places_shown) {
+                if (k == most) {
                     continue;
                 }
-                count = int_min(count + 1, map_places_shown);
+                count = int_min(count + 1, most);
                 for (int l = count - 1; l > k; l--) {
                     found[l] = found[l - 1];
                     places[l] = places[l - 1];
@@ -61,7 +65,7 @@ void map_place_markers(iter* it, entity kind, int pixels, byte edge) {
             }
         }
         // those it has, any more than its places gone
-        entity markers[map_places_shown];
+        entity markers[map_places_most];
         int markers_count = 0;
         zox_each_child(world, body, kind, child) {
             if (markers_count < count) {
@@ -82,7 +86,7 @@ void map_place_markers(iter* it, entity kind, int pixels, byte edge) {
             if (spawned || !int2_equals(zox_getv(marker, LayoutPosition), next)) {
                 zox_setv(marker, LayoutPosition, next);
             }
-            const float alpha = j ? 0.5f : 1;
+            const float alpha = j ? others : 1;
             if (spawned || !zox_has(marker, Alpha) || zox_getv(marker, Alpha) != alpha) {
                 zox_setv(marker, Alpha, alpha);
             }

@@ -14,7 +14,7 @@ entity spawn_map(
     }
     int2 tunk_position = int2_zero;
     entity camera = zox_get_link(world, player, CameraLink);
-    if (zox_valid(camera)) {
+    if (zox_valid(camera) && zox_has(camera, StreamPosition2)) {
         tunk_position = zox_getv(camera, StreamPosition2);
     }
     // float2 position_anchor = float2_top_right;

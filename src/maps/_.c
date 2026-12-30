@@ -36,6 +36,7 @@ float bigmap_alpha = 0.8f;
 byte minimap_zoom = 4;
 float minimap_alpha = 0.46f;
 #include "com/_.c"
+#include "fun/_.c"
 #include "pre/_.c"
 #include "ins/_.c"
 #include "sys/_.c"

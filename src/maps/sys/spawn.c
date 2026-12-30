@@ -161,7 +161,9 @@ void map_initialize_system(iter* it) {
             zox_setv(e3, OutlineThickness, arrow_thickness);
             zox_link(world, e3, PlayerLink, player);
         }
-        spawn_map_compass(world, body, layer + 3);
+        if (!map_land2(world, terrain)) {       // its up is the screen's
+            spawn_map_compass(world, body, layer + 3);
+        }
         // the other local players, a marker each, its colour by player (map_marker_system places them)
         for (int j = 0; j < players_playing; j++) {
             if (zox_players[j] == player || !zox_valid(zox_players[j])) {

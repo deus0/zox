@@ -42,6 +42,8 @@ The maps module draws the world on a map: a minimap on the player's canvas, the 
 
 `player_state_minimaps` (eve/minimap.c) spawns or destroys the player's Minimap child of its canvas at play-begin and pause or respawn-begin; the zoxel game calls it from its player state (zoxel/src/eve/_.c).
 
+A 2D land (chunks2) is mapped by the same view: a texel a tile, its block's colour (`fun/land.c`). Its game sets `zox_maps_flip_z` to 0.
+
 ## Functions others use
 
 There is no fun folder; the spawn functions and flip flags in `_.c`, ins/ and pre/ are used outside the module:
@@ -58,6 +60,7 @@ There is no fun folder; the spawn functions and flip flags in `_.c`, ins/ and pr
 ## Tests
 
 - `map_pixel` (tst/map_pixel.c): a map moves per texel, keeps its land aligned, and redraws when a chunk changes
+- `map2` (tst/map2.c): a 2D land's tiles on its map
 - `map_marker_edge` (tst/marker_edge.c): a place off the map put on its edge, the way it is (map_marker_fit)
 - `map_markers` (tst/markers.c): the other players on a map: where they are from its player, a block as the view draws it
 - `map_look` (tst/look.c): what a map view shows: round its player, or a big map panned and zoomed off them

@@ -10,12 +10,12 @@ void zox_styles_towns(ecs* world) {
 
 void map_town_marker_system(iter* it) {
     zox_sys_on_begin();
-    map_place_markers(it, zox_id(MapTownMarker), map_town_pixels, 1);
+    map_place_markers(it, zox_id(MapTownMarker), map_town_pixels, 1, map_places_shown, map_places_faint);
     zox_sys_on_end();
 } zoxd_system(map_town_marker_system);
 
 void map_portal_marker_system(iter* it) {
     zox_sys_on_begin();
-    map_place_markers(it, zox_id(MapPortalMarker), map_portal_pixels, 0);
+    map_place_markers(it, zox_id(MapPortalMarker), map_portal_pixels, 0, map_places_shown, map_places_faint);
     zox_sys_on_end();
 } zoxd_system(map_portal_marker_system);

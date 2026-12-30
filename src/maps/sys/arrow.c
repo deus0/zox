@@ -24,8 +24,8 @@ void map_arrow_system(iter* it) {
         const entity view = zox_valid(body) ? zox_get_child_by_id(world, body, zox_id(MapView)) : 0;
         const entity terrain = zox_valid(map) ? zox_get_link(world, map, TerrainLink) : 0;
         if (zox_valid(view) && zox_valid(terrain) && zox_has(view, ListPannable) && zox_getv(view, TextureSize).x > 0) {
-            const float scale = zox_getv(terrain, BlockScale);
-            const float3 p = zox_getv(character, Position3D);
+            const float scale = map_block_scale(world, terrain);
+            const float3 p = map_position(world, character);
             const float2 at = map_view_pixel(world, view, (float2) { p.x / scale, p.z / scale }, (float2) { p.x / scale, p.z / scale });
             const int2 half = int2_divide1(zox_getv(view, LayoutSize), 2);
             const int2 next = { int_clamp((int) roundf(at.x), -half.x, half.x), int_clamp((int) roundf(at.y), -half.y, half.y) };
@@ -33,16 +33,7 @@ void map_arrow_system(iter* it) {
                 position->value = next;
             }
         }
-        float4 rotation3 = zox_getv(character, Rotation3D);
-        float3 euler = quaternion_to_euler(rotation3);
-        if (zox_maps_flip_z) {
-            // euler.x = 180 * degrees_to_radians;
-            // euler.y += 90 * degrees_to_radians;
-            // euler.y = - euler.y + 180 * degrees_to_radians;
-            // flip x axis
-            euler.y += 180 * degrees_to_radians;
-        }
-        rotation->value = euler.y; //  + 180 * degrees_to_radians;
+        rotation->value = map_facing(world, character);
         if (dbg_log) {
             zox_log("Map Arrow [%s] Rotation Set [%f]",
                 zox_getn(e),

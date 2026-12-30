@@ -33,8 +33,8 @@ void player_state_minimaps(
                 zox_getn(game));
             return;
         }
-        entity terrain = zox_get_link(world, realm, TerrainLink);
-        // the map draws a voxel terrain's tunks: none to draw without one (a poly game, zeland)
+        entity terrain = map_land(world, realm);
+        // the map draws a voxel terrain's tunks, or a 2D one's tiles: none to draw without one (a poly game, zeland)
         if (!zox_valid(terrain)) {
             return;
         }

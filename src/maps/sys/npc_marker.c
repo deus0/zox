@@ -39,7 +39,7 @@ void map_npc_marker_system(iter* it) {
         if (!zox_valid(character) || !zox_valid(terrain)) {
             continue;
         }
-        const float3 from = zox_getv(character, Position3D);
+        const float3 from = map_position(world, character);
         const float2 half = { view_size->value.x / 2.0f, view_size->value.y / 2.0f };
         zox_sys_query_begin();
         while (zox_sys_query_loop()) {

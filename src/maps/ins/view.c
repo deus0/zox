@@ -4,7 +4,7 @@
 entity spawn_map_view(ecs* world, entity body, int2 body_size, entity terrain, byte zoom, int2 size, byte layer,
     float alpha)
 {
-    const int tunk_length = octree_size(zox_getv(terrain, NodeDepth));
+    const int tunk_length = map_chunk_length(world, terrain);
     const int blocks = (2 * zoom + 1) * tunk_length;
     const int pixels = int_max(1, int_min(size.x, size.y));
     const byte blocks_per_texel = (byte) int_max(1, (blocks + pixels - 1) / pixels);

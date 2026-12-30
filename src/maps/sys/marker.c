@@ -1,6 +1,6 @@
 // where a character is on a map's view from its player's (world positions), in pixels from its middle (map_view_pixel)
 float2 map_view_offset(ecs* world, entity view, entity terrain, float3 from, float3 to) {
-    const float scale = zox_getv(terrain, BlockScale);
+    const float scale = map_block_scale(world, terrain);
     return map_view_pixel(world, view, (float2) { to.x / scale, to.z / scale }, (float2) { from.x / scale, from.z / scale });
 }
 
@@ -45,8 +45,8 @@ void map_marker_system(iter* it) {
         if (zox_getv(view, TextureSize).x <= 0) {
             continue;
         }
-        float2 at = map_view_offset(world, view, terrain, zox_getv(character, Position3D),
-            zox_getv(other_character, Position3D));
+        float2 at = map_view_offset(world, view, terrain, map_position(world, character),
+            map_position(world, other_character));
         at = map_marker_fit(at, zox_getv(view, LayoutSize), marker_size->value);
         const int2 next = { (int) roundf(at.x), (int) roundf(at.y) };
         if (!int2_equals(position->value, next)) {
@@ -55,11 +55,7 @@ void map_marker_system(iter* it) {
         if (!zox_valid(zox_get_link(world, e, PlayerLink))) {
             continue;
         }
-        float3 euler = quaternion_to_euler(zox_getv(other_character, Rotation3D));
-        if (zox_maps_flip_z) {
-            euler.y += 180 * degrees_to_radians;
-        }
-        rotation->value = euler.y;
+        rotation->value = map_facing(world, other_character);
     }
     zox_sys_on_end();
 } zoxd_system(map_marker_system);
