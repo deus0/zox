@@ -3,3 +3,4 @@
 #include "put.c"
 #include "switched.c"
 #include "file.c"
+#include "folder.c"

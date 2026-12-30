@@ -46,7 +46,8 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
   Each module says its own, by the functions that decide it. The Scene window's click inspects who's there, and an npc with a brain has the row that opens it
 - 2026-12-30 [networking] a room goes on when its host leaves or is lost: the player who's been there longest hosts it, with every block edit and the npcs near it, and
   the others are told and go on with them ([networking.md](../modules/networking.md#when-the-host-drops), tst network_lan_host_left, network_lan_host_killed, network_lan_host_split,
-  network_lan_host_npcs, network_edits_host)
+  network_lan_host_npcs, network_edits_host). What's done after is saved as a realm of its own, marked in the load menu (network_edits_kept), and one still
+  loading is passed over (network_lan_host_unready)
 - 2026-12-30 [ecs] a frame has 14 phases: bones turn to their poses in `zoxp_locals`. A headset has a wait less, its body's head asks earlier and may be a frame behind, the view and ghost hands never are ([phases](../plans/phases.md), tst xr_head_frame, pose_frame)
 - 2026-12-30 [rendering] a body's part the eyes are in isn't drawn for them, so nobody sees into their own hat or into a head a camera goes through ([bone.c](../../src/rendering/rendering3/fun/bone.c), tst bone_round_eyes, xr_lean)
 - 2026-12-30 [genetics] everyone has genes, a byte each from their seed: height, build, arms, skin and a face of their own ([genetics.md](../modules/genetics.md), tst genome_seed,

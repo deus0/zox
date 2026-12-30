@@ -215,6 +215,8 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - next: sharing like saving, a step at a time ([engine.md](engine.md#networking))
       - then what's dropped goes through the host, so one player gets it ([engine.md](engine.md#networking))
       - later: between two machines the host's room never showed in the list, not reproduced ([bugs.md](bugs.md))
+      - [ ] two players under half a metre apart: the arm beside the other one lifts, and goes down as they part (seen 2026-12-30 from the host's side, not the landing pose, cause not known)
+      - [ ] `name_label_level` crashed once in the open reload program, just after its system's query was edited (2026-12-30), and passed in a fresh one: whether a reload loses a system's context (`zox_system_ctx`)
 22. [ ] [tests] a test of the whole game in a program kept open too (2026-12-29): a game is modules as the engine is, so a change is built alone and
       loaded there as well. Today bsh/tests/open.sh sends any test that isn't headless to a program of its own: only what changed is
       built, but it's linked and started again each time. To find out first is what stops a second open program, one with a window

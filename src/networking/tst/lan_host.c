@@ -116,6 +116,36 @@ void zox_tst_network_lan_host_check(ecs* world) {
     zox_tst_check(news == expected, "its player was told [%i], expected [%i]", news, expected);
 }
 
+// tst: network_lan_host_unready, who has nothing to host yet is passed over
+//  - peer 1 is next and isn't ready (NetNotReady) as the host leaves: peer 2 hosts, and peer 1 goes on with it
+//  - run: bash bsh/tst.sh network_lan_host_unready
+byte zox_tst_network_lan_host_unready_ready(ecs* world) {
+    const byte me = zox_tst_lan_host_me;
+    byte* stage = &zox_tst_lan_host_stage;
+    if (*stage == 0) {
+        if (zox_tst_lan_host_begun(world)) {
+            if (zox_tst_lan_host_me == 1) {
+                zox_add(zox_tst_lan_link, NetNotReady);
+            }
+            *stage = zox_tst_meet("begun");
+        }
+        return 0;
+    }
+    if (!me) {
+        if (*stage == 1) {
+            net_leave(world, zox_tst_lan_player);
+            *stage = 2;
+        }
+        return zox_tst_meet("taken");
+    }
+    zox_tst_waiting = "peer 2 to host, and to see each other there";
+    zox_tst_lan_host_move(world, 1);
+    const entity link = zox_tst_lan_host_link(world);
+    zox_tst_check(me != 1 || (link && !zox_has(link, NetRoom)), "peer 1 hosts, with nothing to");
+    return link && (me == 2 ? zox_has(link, NetRoom) && zox_tst_lan_host_sees(world, 1, 1, 1) :
+        zox_has(link, NetJoined) && zox_tst_lan_host_sees(world, zox_net_host_peer, 2, 1)) && zox_tst_meet("taken");
+}
+
 // tst: network_lan_host_split, two hosts of one room end as one
 //  - all three hear nobody: the room is three, each with a host of its own. They hear each other again: all are in the first host's
 //  - then nobody hears the host alone: peer 1 hosts with peer 2, and once the host is heard they are in its room again
@@ -183,5 +213,6 @@ void zox_tst_network_lan_host_split_check(ecs* world) {
 static void zox_tsts_lan_host() {
     zox_tst_add_machines("network_lan_host_left", zox_tst_network_lan_host_left_ready, zox_tst_network_lan_host_check, 20);
     zox_tst_add_machines("network_lan_host_killed", zox_tst_network_lan_host_killed_ready, zox_tst_network_lan_host_check, 20);
+    zox_tst_add_machines("network_lan_host_unready", zox_tst_network_lan_host_unready_ready, NULL, 20);
     zox_tst_add_machines("network_lan_host_split", zox_tst_network_lan_host_split_ready, zox_tst_network_lan_host_split_check, 40);
 }

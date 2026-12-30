@@ -11,6 +11,7 @@
  *      - a hosting player's room opens once its game plays (NetHosting), named as its realm, in its realm
  *      - each peer joining is sent the realm's seed and height (zox_packet_realm, reliable)
  *      - a client's game loads that realm, not saved (it has no folder)
+ *      - a client that takes the room over keeps it from then on, in a folder of its own (eve/_.c)
  *      - the game's end leaves the room (a host closes it)
  *
  *  Off with zox_disable_net.
@@ -150,6 +151,10 @@ void game_state_net_event(iter* it) {
         }
         for (uint j = 0; j < count; j++) {
             const entity player = players[j];
+            const entity link = zox_get_link(world, player, NetLink);
+            if (playing && zox_valid(link) && zox_has(link, NetNotReady)) {
+                zox_remove(link, NetNotReady);
+            }
             if (playing && zox_has(player, NetHosting) && !zox_valid(zox_get_link(world, player, NetLink))) {
                 const entity realm = zox_get_link(world, e, RealmLink);
                 if (!zox_valid(realm)) {
@@ -172,6 +177,12 @@ void game_state_net_event(iter* it) {
     }
 }
 
+#include "fun/_.c"
+#include "eve/_.c"
+#ifdef zox_tests
+#include "tst/_.c"
+#endif
+
 void import_gamesnet(ecs* world) {
     zox_module(gamesnet);
     zoxd_tag(NetRealmSent);
@@ -190,5 +201,9 @@ void import_gamesnet(ecs* world) {
         [in] networking.PacketQueue,
         [none] networking.NetPlayer
     );
+    zox_events_gamesnet(world);
     zox_on_add(game_state_net_event, [in] games.GameState, [none] games.Game, [none] core.Dirty);
+#ifdef zox_tests
+    zox_tsts_gamesnet();
+#endif
 }

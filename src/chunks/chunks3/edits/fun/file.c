@@ -3,6 +3,12 @@
 #define chunk_edits_file "edits_%i_%i_%i.dat"
 #define chunk_edits_spare 32        // older ones a file may have more than it's twice
 
+// the place a file is of, 0 if it's no edits' file
+static byte chunk_edits_file_place(const char* name, int3* place) {
+    int end = 0;
+    return sscanf(name, chunk_edits_file "%n", &place->x, &place->y, &place->z, &end) == 3 && end && !name[end];
+}
+
 static byte chunk_edits_are_many(int written, int kept) {
     return written > 2 * kept + chunk_edits_spare;
 }

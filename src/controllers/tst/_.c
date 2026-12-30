@@ -1,4 +1,5 @@
 #include "character_saves.c"
+#include "character_folder.c"
 #include "journal_frame.c"
 #include "void_player.c"
 #include "bodiless_player.c"

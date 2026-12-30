@@ -25,10 +25,8 @@ module of the module that owns it, with a test of several programs (network_lan)
 		- who placed a block isn't carried, as a player's number is another's on another machine: with step 9, by an identity that's the same on each. A peer's turret has no owner here
 		- a block gone from the realm is air for the host, by its chunk's file, and still the land's own for one who joins
 		- places 4,096 chunks apart have one key (int3_hashmap.c): the second's edits hide the first's, an error says so
-	8. done but for the save: the host drops and another takes over ([networking.md](../modules/networking.md#when-the-host-drops)). Left of it:
-		- what's done after isn't saved: which folder it goes in, how the menu shows it and when it's written is to be decided
+	8. done: the host drops and another takes over ([networking.md](../modules/networking.md#when-the-host-drops)). Left of it:
 		- the other clients' copies go and come again from the new host, faded in. They could stay
-		- a client whose realm hasn't come yet can be the next in line, with no realm to host
 		- npcs killed before come back, as their chunk spawns them again on the new host
 		- a room's news is a toast, not a line in the log
 	9. players' transforms, then 10. the realm's time and items lying about, then 11. health and hits

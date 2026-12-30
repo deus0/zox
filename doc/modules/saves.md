@@ -7,7 +7,7 @@ save formats change without keeping older saves loading. Every format has an io 
 
 - Saves root: `~/.local/share/zoxel` (Linux), `%USERPROFILE%\AppData\Local\zoxel` (Windows), the app's files dir
   (Android). Tests use `/tmp/zoxel_nosaves_<pid>` (`--nosaves`, src/saves/fun/terminal.c), deleted after the run.
-- One folder a realm, named by its seed: `<root>/zoxel/<seed>/`. Its path is the realm's `FolderPath`.
+- One folder a realm, named by its seed: `<root>/zoxel/<seed>/`. One taken over in a room is `<seed>_<room id>` ([networking.md](networking.md#when-the-host-drops)). Its path is the realm's `FolderPath`.
 - `~/.config/zoxel/settings.cfg`: the player's settings (src/settings), not part of a realm.
 
 ## Asset loading
@@ -33,7 +33,7 @@ publication lets HUDs emit `ScreenReady`; render-texture creation still uses its
 
 | File | What | Written | Read |
 |---|---|---|---|
-| `realm.txt` | seed, name, seconds played, last played, time of day, height, trees of blocks or not | a new realm, loading it, ending a game | the load menu, loading |
+| `realm.txt` | seed, name, seconds played, last played, time of day, height, trees of blocks or not, taken over in a room or not | a new realm, loading it, ending a game | the load menu, loading |
 | `blocks.txt` | each block index's persistent ID, a line each | after the realm's blocks generate | the same, to remap chunks |
 | `chunk_<x>_<y>_<z>.dat` | a chunk's voxels and block data | edited chunks, on save | the chunk streaming in |
 | `edits_<x>_<y>_<z>.dat` | what was done to a chunk's blocks, the last of each ([below](#edits-files)) | as it's done, added at its end | all as the realm's terrain is made |
@@ -43,6 +43,16 @@ publication lets HUDs emit `ScreenReady`; render-texture creation still uses its
 
 Each but the journals is written beside itself first (`<file>.new`) and takes the old one's place once it's whole: `zox_file_begin`, `zox_file_end`
 (saves/io/fun/whole.c). A save that can't be written, on a full disk, leaves the last one as it was.
+
+### A realm that gets a folder as it runs
+
+A client's realm has none, till it takes its room over (2026-12-30). Its `FolderPath` is set then and `FolderBegun` put on it, and each module that saves begins there by an observer of that:
+
+1. chunks3 writes `blocks.txt`, the order of its blocks, and puts chunks from before in that order
+2. once that's done every edit is written, each file whole, and so are the chunks that were edited and are there. An edit of a chunk that isn't there waits for it, as its file is older or none. What the folder had of a block nobody edited since is put in the world
+3. each player's character begins its journal, and so do their pals
+
+tst: network_edits_kept, character_folder_begun
 
 ### realm.txt
 
@@ -56,6 +66,7 @@ last 1763200000
 time 4321.50
 height 3
 blocktrees 0
+taken 0
 ```
 
 - `played` adds the time since entering or loading the realm when a game ends (`realm_info_played`).
@@ -120,7 +131,7 @@ bytes     version (1), the place (3 numbers), a map of the IDs of the blocks use
 - A block is named by its ID, never its index, so nothing is remapped as blocks are added or the order changes. One of a block the realm no longer has is left out, with a warning
 - An end that's broken, by a crash as it was written: all before it is read, and it's written whole with the next edit
 - An edit that waits for its chunk, made by another player where the host has no land, says so and is put in as the chunk comes
-- A client's realm has no folder: it keeps them the same way and writes none
+- A client's realm has no folder: it keeps them the same way and writes none, till it takes the room over ([above](#a-realm-that-gets-a-folder-as-it-runs))
 - A realm saved before 2026-12-30 has none for its old chunks. It loads as it did, and its old edits aren't told
 - tst: chunk_edits_file, network_edits_saved
 

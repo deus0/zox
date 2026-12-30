@@ -1,6 +1,6 @@
 // a realm's info, realm.txt in its save folder: its seed, name, seconds played, when last played (unix time), its
 //  clock (ClockTime: its time of day, its suns' days), its WorldHeight (0 none kept: a new realm's), its
-//  trees (blocktrees 1: WorldBlockTrees)
+//  trees (blocktrees 1: WorldBlockTrees), whether it was taken over in a room (taken 1, games/net)
 //  - lines of "key value"
 #define realm_name_length 32
 typedef struct {
@@ -11,6 +11,7 @@ typedef struct {
     double time;
     byte height;
     byte block_trees;
+    byte taken;
 } RealmInfo;
 
 byte load_realm_info(const char* folder, RealmInfo* info) {
@@ -38,6 +39,8 @@ byte load_realm_info(const char* folder, RealmInfo* info) {
             info->height = (byte) strtoul(line + 7, NULL, 10);
         } else if (!strncmp(line, "blocktrees ", 11)) {
             info->block_trees = line[11] == '1';
+        } else if (!strncmp(line, "taken ", 6)) {
+            info->taken = line[6] == '1';
         }
     }
     fclose(file);
@@ -51,8 +54,8 @@ byte save_realm_info(const char* folder, const RealmInfo* info) {
         free(path);
         return 0;
     }
-    fprintf(file, "seed %u\nname %s\nplayed %u\nlast %lld\ntime %.2f\nheight %u\nblocktrees %u\n", info->seed, info->name, info->played, (long long) info->last,
-        info->time, info->height, info->block_trees);
+    fprintf(file, "seed %u\nname %s\nplayed %u\nlast %lld\ntime %.2f\nheight %u\nblocktrees %u\ntaken %u\n", info->seed, info->name, info->played, (long long) info->last,
+        info->time, info->height, info->block_trees, info->taken);
     const byte saved = zox_file_end(file, path);
     free(path);
     return saved;

@@ -24,6 +24,7 @@ zoxc_double(NetSendTime);   // when it last sent its transform, or a discover
 zoxc_double(NetSaidTime);   // when a host that took over last said so, or a client something to the others (zox_net_clock)
 zoxc_double(NetHostLost);   // on a net player whose host is gone: since when
 zoxc_lint(NetJoinSeed);     // what it joined with, and joins the next host with
+zox_tag(NetNotReady);       // on a joined net player with nothing to host yet, its world is still loading (games/net): passed over as the host goes
 zoxc_uint(NetJoinNumber);   // on a host's peer: which of its joins that was, 0 none yet, it came with the room (fun/takeover.c)
 zox_tag(NetClosed);         // a host connection whose host said it leaves
 zox_tag(NetHostGone);       // a host's connection that's over: deleted the next frame
@@ -50,7 +51,10 @@ zoxc_arrayd(NetRoomsFound, NetRoomInfo);    // a browsing net player's, till eac
 
 enum {
     net_news_hosts = 1,         // the host is gone, it hosts the room now
-    net_news_other_host = 2     // another does
+    net_news_other_host = 2,    // another does
+    net_news_kept = 3,          // and what it hosts is saved from now on (games/net)
+    net_news_not_kept = 4,      // or can't be
+    net_news_gone = 5           // the room is gone before anything came of it: its player looks for others
 };
 
 typedef struct {
@@ -95,6 +99,7 @@ void zoxd_components_networking(ecs* world) {
     zoxd_double(NetSaidTime);
     zoxd_double(NetHostLost);
     zoxd_lint(NetJoinSeed);
+    zoxd_tag(NetNotReady);
     zoxd_uint(NetJoinNumber);
     zoxd_tag(NetClosed);
     zoxd_tag(NetHostGone);

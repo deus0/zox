@@ -226,7 +226,14 @@ void net_client_system(iter* it) {
         }
         // the host gone quiet, or it said it leaves: the next of its players takes over
         if (lost) {
-            if (zox_net_clock() - zox_getv(e, NetHostLost) >= zox_net_turn_wait * net_turn_rank(world, peers, count, own_id->value)) {
+            const double since = zox_net_clock() - zox_getv(e, NetHostLost);
+            if (zox_has(e, NetNotReady)) {
+                // the next one does, and it goes on with that. With nobody to and no realm heard of, it's out
+                if (!zox_has(e, Seed) && since >= zox_net_turn_wait * (count + 1)) {
+                    net_look_again(world, e, host, peers, count);
+                    continue;
+                }
+            } else if (since >= zox_net_turn_wait * net_turn_rank(world, peers, count, own_id->value)) {
                 net_take_over(world, e, host, peers, count);
                 continue;
             }

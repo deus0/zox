@@ -38,7 +38,25 @@ static void character_game_saving_event(iter* it) {
     }
 }
 
+// its realm has a folder from now on: its players' characters begin their journals there
+static void character_folder_begun_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        const entity game = zox_get_link(world, it->entities[i], GameLink);
+        if (!zox_valid(game)) {
+            continue;
+        }
+        zox_each_child(world, game, zox_id(Player), player) {
+            const entity character = zox_get_link(world, player, CharacterLink);
+            if (zox_valid(character) && !zox_has(character, SaveJournal)) {
+                zox_add(character, CharacterJournalBind);
+            }
+        }
+    }
+}
+
 void zox_events_player_characters(ecs* world) {
+    zox_on_add(character_folder_begun_event, [none] realms.Realm, [none] saves.FolderBegun);
     zox_on_add(character_game_saving_event, [in] games.GameState, [none] games.Game, [none] core.Dirty);
     zox_on_add(player_character_state_event, [in] players.PlayerState, [none] players.Player, [none] core.Dirty);
 }

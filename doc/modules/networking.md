@@ -47,7 +47,7 @@ The host's port is udp, the first free of 12346 to 12353: a firewall there has t
 1. A room's row sends a join with a character seed of the player's own
 2. The host makes a peer of it and welcomes it with its id, the room's id and a hash of the packet types: a client of another build doesn't join. It's told of the
    host and the others, they of it, and games/net sends it the realm
-3. The client's game makes the realm from its seed, with no folder, so nothing of it is saved there. Its character spawns where the host's is
+3. The client's game makes the realm from its seed, with no folder, so nothing of it is saved there unless it [takes the room over](#when-the-host-drops). Its character spawns where the host's is
 4. A client leaving says so, and the host tells the rest. A host closing its room tells everyone, and the [next one hosts it](#when-the-host-drops). Both are said three times, as the socket closes after
 5. One not heard from for 15 seconds has left (`zox_net_peer_timeout`), by `zox_net_clock`: a stalled frame moves that a quarter second at most, so a slow
    load drops nobody
@@ -83,7 +83,21 @@ So a player whose network was out for a while is back with the host, and a host 
 
 **Lost**: what the host did in its last moments and nobody heard. Npcs that weren't near the new host, and those killed before, are made from the seed again. Npcs' health, and who they were after.
 
-A player is told by a toast (`NetNews` on them, huds/net). What's done after isn't saved: the new host's realm has no folder, as a client's hasn't.
+**Whose save it is after** (2026-12-30): the first host's has all till it went. From then on the next host's realm has a folder of its own, `<saves>/<seed>_<room id>/` ([games/net](../../src/games/net/fun/_.c)). It's never the
+player's own realm of that seed, and is never joined to the first host's save.
+
+- It begins with what the new host has then: every block edit, the chunks they changed, the time of day, its character and its pals. So it has what was built before too
+- The load menu has it as a realm of its own, "taken over" after its name (`taken` in realm.txt)
+- If the room goes back to an earlier host, the folder is still written for as long as the player is in the room, and it goes on in it when they host again. Joining the same room later and taking it over goes on in it too:
+  what was built there alone is put back in the world and told to everyone. The player's character is then the one they have, not the one saved there
+- `FolderBegun` on the realm is what each module that saves begins by ([saves.md](saves.md#a-realm-that-gets-a-folder-as-it-runs))
+
+A player is told by a toast (`NetNews` on them, huds/net) that they host and that it's saved, or that it couldn't be.
+
+**One who isn't ready is passed over**: a client whose game is still loading has nothing to host (`NetNotReady`, games/net). It waits, the next one hosts 4 seconds later and it goes on with that one. If nobody does and it hasn't
+heard of a realm yet, it's back at the rooms' menu. With a realm it's alone in, it hosts once its game plays.
+
+**Addresses**: the players in a room know each other's, as the next host needs them. Fine among friends, to look at again before strangers can join (2026-12-30).
 
 ## Packets
 

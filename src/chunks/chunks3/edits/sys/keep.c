@@ -26,8 +26,7 @@ static byte chunk_edits_read_folder(ecs* world, entity terrain, EditsLinks* link
     FileList files = get_files((char*) folder->value, 1);
     for (int i = 0; i < files.count; i++) {
         int3 place;
-        int end = 0;
-        if (sscanf(files.filenames[i], chunk_edits_file "%n", &place.x, &place.y, &place.z, &end) != 3 || !end || files.filenames[i][end]) {
+        if (!chunk_edits_file_place(files.filenames[i], &place)) {
             continue;
         }
         ChunkEdits edits = { 0 };

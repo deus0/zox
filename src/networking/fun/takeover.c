@@ -1,5 +1,6 @@
 // A room whose host is gone goes on with one of its players (doc/modules/networking.md#when-the-host-drops)
 //  - the one with the lowest number takes over. The next waits net_turn_wait more for its word, then does it itself
+//  - one with nothing to host yet (NetNotReady) doesn't: the next does as its wait ends
 //  - who took over says so once a second to those it doesn't hear: who lost their host go to it. Of two hosts the earlier goes on, so the
 //    first one always does
 
@@ -9,7 +10,7 @@ static inline uint net_turn_next(uint turn, byte id) {
 }
 
 // something its player is to be told of its room, however often it happens (huds/net)
-static void net_news(ecs* world, entity e, byte news) {
+void net_news(ecs* world, entity e, byte news) {
     const entity player = zox_get_link(world, e, NetLink);
     if (zox_valid(player)) {
         zox_setv(player, NetNews, news);
@@ -122,10 +123,10 @@ static void net_take_over(ecs* world, entity e, entity host, const entity* peers
     zox_remove(e, NetRoomsFound);
     zox_remove(e, NetJoined);
     zox_remove(e, NetPlayer);
+    net_news(world, e, net_news_hosts);     // before it's a room: who saves it says more
     zox_add(e, NetRoom);
     zox_add(host, NetHostGone);     // after it's a room: who hears of this asks
     zox_log("[net] the host is gone, this one hosts the room from now, as its peer [%i] was", id);
-    net_news(world, e, net_news_hosts);
 }
 
 // a joined net player goes on with another host, that it joins as it did the first
@@ -136,6 +137,20 @@ static void net_follow(ecs* world, entity e, NetEndpoint at, uint turn) {
     zox_setv(e, NetRoomTurn, turn);
     net_send_join(world, e, at.ip, at.port, zox_getv(e, NetJoinSeed));
     zox_log("[net] the room goes on at [%i.%i.%i.%i:%i]", at.ip.x, at.ip.y, at.ip.z, at.ip.w, at.port);
+}
+
+// a net player whose room is gone before it had anything of it looks for rooms again
+static void net_look_again(ecs* world, entity e, entity host, const entity* peers, uint count) {
+    for (uint i = 0; i < count; i++) {
+        zox_delete(peers[i]);
+    }
+    zox_add(host, NetHostGone);
+    zox_set_parent(world, spawn_net_connection(world, ((byte4) { 0, 0, 0, 0 }), 0), e);
+    zox_remove(e, NetHostLost);
+    zox_remove(e, NetNotReady);
+    zox_remove(e, NetJoined);
+    zox_log("[net] the room is gone, looking for others");
+    net_news(world, e, net_news_gone);
 }
 
 // a client's host is another from now. Its peers stay if that's one of them, else it's told of them again

@@ -154,12 +154,14 @@ entity spawn_menu_load(ecs *world, entity player) {
             const RealmInfo* info = &sorted[i].info;
             if (info->name[0]) {
                 free(folder);
-                folder = strdup(info->name);
+                char text[realm_name_length + 16];
+                snprintf(text, sizeof(text), "%s%s", info->name, info->taken ? ", taken over" : "");
+                folder = strdup(text);
             }
             char played[32];
             realm_played_text(info->played, played, sizeof(played));
-            char* tooltip = malloc(64);
-            snprintf(tooltip, 64, "seed %u\nplayed %s", info->seed, played);
+            char* tooltip = malloc(96);
+            snprintf(tooltip, 96, "seed %u\nplayed %s%s", info->seed, played, info->taken ? "\ntaken over from its host" : "");
             // NOTE: the list takes save_path (frees it), text and tooltip are freed below
             elements[elements_count++] = (SpawnListElement) {
                 .text = folder,

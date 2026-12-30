@@ -17,6 +17,7 @@ declare -A machine_tests=(
     [network_lan_leave]="2"
     [network_lan_host_left]="2"
     [network_lan_host_killed]="2 killed"
+    [network_lan_host_unready]="2"
     [network_lan_host_split]="2"
     [network_lan_voxels]="2"
     [network_lan_vpn]="1 vpn"

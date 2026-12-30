@@ -237,9 +237,13 @@ static void zox_tst_character_journal_broken_check(ecs* world) {
     zox_tst_csave_end(world, &t);
 }
 
+static void zox_tst_character_folder_check(ecs* world);
+
 static void zox_tsts_character_saves(ecs* world) {
     (void) world;
     zox_tst_add("character_saves", zox_tst_csave_ready, zox_tst_character_saves_check, 30);
     zox_tst_add("character_save_fails", zox_tst_csave_ready, zox_tst_character_save_fails_check, 30);
     zox_tst_add("character_journal_broken", zox_tst_csave_ready, zox_tst_character_journal_broken_check, 30);
+    zox_tst_add("character_folder_begun", zox_tst_csave_ready, zox_tst_character_folder_check, 30);
+    zox_tst_set_manual("character_folder_begun");
 }

@@ -2,7 +2,7 @@
 //  - realm.txt saved and loaded back, its clock (time of day), height and trees too
 //  - a seed from text: digits its number, other text hashed
 //  - time played as text (under a minute, 5m, 2h 5m)
-//  - the load menu: three realms, its buttons their names, last played first, each one's tooltip its seed and time
+//  - the load menu: three realms, its buttons their names, one of them taken over in a room, last played first, each one's tooltip its seed and time
 //  - run: bash bsh/tst.sh realm_info
 int zox_tst_realm_info_stage = 0;
 int zox_tst_realm_info_frames = 0;
@@ -49,7 +49,7 @@ byte zox_tst_realm_info_ready(ecs* world) {
         // saved and loaded back
         const long now = (long) time(NULL);
         zox_tst_realm_info_make(saves, "a", (RealmInfo) { .seed = 11, .name = "Old Lands", .played = 7500, .last = now - 300, .time = 4321.5, .height = 7, .block_trees = 1 });
-        zox_tst_realm_info_make(saves, "b", (RealmInfo) { .seed = 22, .name = "Newest", .played = 300, .last = now - 10 });
+        zox_tst_realm_info_make(saves, "b", (RealmInfo) { .seed = 22, .name = "Newest", .played = 300, .last = now - 10, .taken = 1 });
         zox_tst_realm_info_make(saves, "c", (RealmInfo) { .seed = 33, .name = "Middle", .played = 20, .last = now - 100 });
         char folder[520];
         snprintf(folder, sizeof(folder), "%s/a", saves);
@@ -98,7 +98,7 @@ byte zox_tst_realm_info_ready(ecs* world) {
         zox_getv(list, LayoutSize).x == zox_getv(view, LayoutSize).x, "the unscrollable realm list isn't centred in its view");
     entity buttons[8] = { 0 };
     const int count = zox_tst_realm_info_buttons(world, menu, buttons, 0);
-    const char* expected[] = { "Newest", "Middle", "Old Lands" };
+    const char* expected[] = { "Newest, taken over", "Middle", "Old Lands" };
     zox_tst_check(count == 3, "the load menu lists [%i] realms, not 3", count);
     for (int i = 0; i < 3 && i < count; i++) {
         const entity label = zox_get_child_by_id_recursive(world, buttons[i], zox_id(Text));

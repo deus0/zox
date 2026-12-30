@@ -1,9 +1,13 @@
 static const char* net_news_texts[] = {
-    [net_news_hosts] = "You host now, the first host's save holds",
-    [net_news_other_host] = "The host changed, the first one's save holds",
+    [net_news_hosts] = "You host now",
+    [net_news_other_host] = "Another player hosts now",
+    [net_news_kept] = "You host, saved as a new realm",
+    [net_news_not_kept] = "You host, but it isn't saved",
+    [net_news_gone] = "The room is gone",
 };
 
-// a room's host is gone or changed: a toast says so to its player
+// a room's host is gone or changed: a toast says so to its player. One left with no room is back at the rooms' menu, that closed as it was
+//  welcomed
 void net_news_event(iter* it) {
     zox_sys_world();
     zox_sys_begin();
@@ -11,7 +15,11 @@ void net_news_event(iter* it) {
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(NetNews, news);
-        spawn_toast(world, zox_get_link(world, e, CanvasLink), net_news_texts[news->value]);
+        const entity canvas = zox_get_link(world, e, CanvasLink);
+        if (news->value == net_news_gone && zox_valid(canvas) && !zox_get_child_by_id(world, canvas, zox_id(MenuMultiplayer))) {
+            spawn_menu_multiplayer(world, e, canvas, net_browse(world, e));
+        }
+        spawn_toast(world, canvas, net_news_texts[news->value]);
     }
 }
 

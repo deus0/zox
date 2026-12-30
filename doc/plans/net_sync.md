@@ -268,7 +268,7 @@ Each lands alone, with a headless test of several programs seen to fail first.
 6. **Npcs**, done ([what differs](#step-6-as-built)). A client's chunks spawn none, the host's spawn round every player. Test: all agree who's there and where. A town measured. Its test is `network_lan_npcs`.
    A thing that comes goes through every link that waits for something: 55 ms for 1,000 things with 1,000 waiting. It's to be found by the ID it waits for
 7. **Block edits**, done ([what differs](#step-7-as-built)), with `ChunkEdits` in a file of their own. Before the host drops, as who takes over must have them. Test: `network_lan_voxels` as it is, one joining late, a realm saved with the new file and opened again, and a door
-8. **The host drops**, [below](#the-host-drops-step-8), done but for what it saves. Tests: `network_lan_host_left`, `network_lan_host_killed`, `network_lan_host_split`, `network_lan_host_npcs`, `network_edits_host`
+8. **The host drops**, [below](#the-host-drops-step-8), done. Tests: `network_lan_host_left`, `network_lan_host_killed`, `network_lan_host_split`, `network_lan_host_npcs`, `network_edits_host`, `network_lan_host_unready`, `network_not_ready`, `network_edits_kept`
 9. **Players' transforms move over**, and `zox_packet_transform` and the peer's own fields go. After npcs, so what works is replaced by what's proven
 10. **The realm's time, items lying about**
 11. **Health and hits**, with asks
@@ -400,7 +400,7 @@ In `chunks3/edits` (what's kept, and its file) and `chunks3/net` (what's told). 
 
 ## The host drops (step 8)
 
-Worked out and built 2026-12-30, on one lan only, all but what it saves. How it works is in [networking.md](../modules/networking.md#when-the-host-drops).
+Worked out and built 2026-12-30, on one lan only. How it works is in [networking.md](../modules/networking.md#when-the-host-drops).
 
 - **Who**: the lowest peer number still there. Numbers count up, each who joins gets one more than the highest there, so the lowest has been in the room longest.
   Everyone has the same list already, the peers they're told of, so nothing is voted on
@@ -421,7 +421,9 @@ Worked out and built 2026-12-30, on one lan only, all but what it saves. How it 
   time. One whose home isn't loaded goes and is made there again
 - **What's lost**: what the host did in its last moments and nobody heard. The npcs that were near others only, and those killed before, are made from the seed again. Npcs' health and who
   they were after. How things were in between is as each last heard of it
-- **What it saves**: to settle before it's built. Till then what's done after isn't saved, and the players are told that the first host's save holds. Each player's character is saved on their own machine, which is a piece of work of its own
+- **What it saves**: a realm of its own in `<seed>_<room id>`, from the takeover on, beginning with all it has then (decided and built 2026-12-30). Never the player's own realm of that seed, never joined to the first host's save.
+  Players' characters saved on their own machines is a piece of work of its own
+- **Not ready**: one whose game is still loading is passed over
 - Tests, three machines: the host killed, the host leaving and joining again, a lan split in two and joined, and the npcs of a host that's gone
 
 ## Several hosts, later

@@ -21,6 +21,8 @@ zox_tag(SaveDirty);
 zox_tag(Saving);
 zox_tag(FolderPathLink); // Link our entities to realm for folder path
 zoxc_fixed_string(FolderPath, 512);
+zox_tag(FolderBegun);            // on a realm that ran without a folder and has one now: each module that saves begins there with what it has. Taken off by
+                                //  the last to (chunks3/edits/eve/folder.c)
 zoxc_fixed_string(SaveGamePath, 32); // TODO: Reduce this size for FilePaths
 zoxc(FileLink, FILE*);
 zox_tag(SaveWatched);
@@ -96,6 +98,7 @@ void zox_components_saves(ecs* world) {
     zoxd_nf_tag(Saving);
     zoxd_nf_link(FolderPathLink);
     zoxd_fixed_string(FolderPath);
+    zoxd_tag(FolderBegun);
     zoxd_fixed_string(SaveGamePath);
     zoxd(FileLink);
     zoxd_not_inherited(FileLink);
