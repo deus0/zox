@@ -82,7 +82,7 @@ static inline void zox_tst_seam_reset() {
 }
 
 // the voxel at p (at resolution, the chunk's voxels a side 2^resolution) as a mesh at depth sees it
-static inline byte zox_tst_seam_voxel(const VoxelNode* node, byte resolution, byte depth, int3 p) {
+static inline ushort zox_tst_seam_voxel(const VoxelNode* node, byte resolution, byte depth, int3 p) {
     for (byte d = 0; d < depth && has_children_VoxelNode(node); d++) {
         const byte shift = resolution - 1 - d;
         const byte child = ((p.x >> shift) & 1) | (((p.y >> shift) & 1) << 1) | (((p.z >> shift) & 1) << 2);
@@ -92,7 +92,7 @@ static inline byte zox_tst_seam_voxel(const VoxelNode* node, byte resolution, by
 }
 
 // Use the meshed generation when checking a CPU mesh during a swap.
-static inline byte zox_tst_mesh_border_voxel(ecs* world, entity mesh, const VoxelNode* current,
+static inline ushort zox_tst_mesh_border_voxel(ecs* world, entity mesh, const VoxelNode* current,
     byte resolution, byte depth, int3 p, byte direction) {
     if (!zox_test_capture_mesh_border) {
         return zox_tst_seam_voxel(current, resolution, depth, p);
@@ -268,7 +268,7 @@ static inline int zox_tst_seam_mesh_faces(ecs* world, entity mesh, byte resoluti
         if (liquid && y > side - cell_size && y < side && corners[1].y == y && corners[2].y == y && corners[3].y == y) {
             const int3 p = { (int) ((corners[0].x + corners[2].x) * 0.5f), side - 1,
                 (int) ((corners[0].z + corners[2].z) * 0.5f) };
-            const byte voxel = zox_tst_mesh_border_voxel(world, mesh, zox_get(chunk, VoxelNode), resolution, depth, p, direction_up);
+            const ushort voxel = zox_tst_mesh_border_voxel(world, mesh, zox_get(chunk, VoxelNode), resolution, depth, p, direction_up);
             const BlockLinks* blocks = zox_get(zox_get_link(world, chunk, BlockManagerLink), BlockLinks);
             const entity block = blocks && voxel && voxel <= blocks->length ? blocks->value[voxel - 1] : 0;
             if (zox_valid(block) && zox_has(block, BlockWaterLevel)) {
@@ -391,7 +391,7 @@ static inline void zox_tst_seam_side(ecs* world, entity cx, entity cy, const zox
             const byte entity_x = zox_tst_seam_entity_drawn(world, cx, pxi);
             const byte entity_y = zox_tst_seam_entity_drawn(world, cy, pyi);
             for (byte i = 0; i < x->count; i++) {
-                const byte voxel = zox_tst_mesh_border_voxel(world, x->mesh[i], vx, resolution, x->depth[i], pxi, direction);
+                const ushort voxel = zox_tst_mesh_border_voxel(world, x->mesh[i], vx, resolution, x->depth[i], pxi, direction);
                 const byte covered = x->cover[i][direction * side * side + u * side + v];
                 const byte stable = x->stable && y->stable;
                 // Solid quads occupy whole fine cells; two quads on one of them overlap.
@@ -406,9 +406,10 @@ static inline void zox_tst_seam_side(ecs* world, entity cx, entity cy, const zox
                     if (stable) result->extra_stable += covered != 0;
                     continue;
                 }
-                byte hidden = 0, hiding_voxel = 0, hiding_depth = 0;
+                byte hidden = 0, hiding_depth = 0;
+                ushort hiding_voxel = 0;
                 for (byte j = 0; j < y->count && !hidden; j++) {
-                    const byte other = zox_tst_mesh_border_voxel(world, y->mesh[j], vy, resolution, y->depth[j], pyi, direction ^ 1);
+                    const ushort other = zox_tst_mesh_border_voxel(world, y->mesh[j], vy, resolution, y->depth[j], pyi, direction ^ 1);
                     hidden = other && materials[other] == y->material[j] && block_material_hides(materials[other], x->material[i]);
                     if (hidden) {
                         hiding_voxel = other;
@@ -474,7 +475,7 @@ static inline void zox_tst_seam_side(ecs* world, entity cx, entity cy, const zox
                             const int3 other_at = { other_position[0], other_position[1], other_position[2] };
                             byte hides = 0;
                             for (byte j = 0; j < y->count && !hides; j++) {
-                                const byte other = zox_tst_mesh_border_voxel(world, y->mesh[j], vy, resolution, y->depth[j], other_at, direction ^ 1);
+                                const ushort other = zox_tst_mesh_border_voxel(world, y->mesh[j], vy, resolution, y->depth[j], other_at, direction ^ 1);
                                 hides = other && materials[other] == y->material[j] &&
                                     block_material_hides(materials[other], x->material[i]);
                             }
@@ -625,7 +626,7 @@ static inline void zox_tst_seam_inside(ecs* world, entity chunk, const zox_tst_s
 {
     const int side = 1 << resolution;
     const VoxelNode* node = zox_get(chunk, VoxelNode);
-    byte* voxels = malloc(side * side * side);
+    ushort* voxels = malloc(side * side * side * sizeof(ushort));
     for (byte i = 0; i < drawn->count; i++) {
         const byte material = drawn->material[i];
         if (block_material_liquid(material)) {
@@ -646,7 +647,7 @@ static inline void zox_tst_seam_inside(ecs* world, entity chunk, const zox_tst_s
                 if (!p[axis]) {
                     continue;
                 }
-                const byte low = voxels[n - step], high = voxels[n];
+                const ushort low = voxels[n - step], high = voxels[n];
                 const int owed = (low && materials[low] == material && !(high && block_material_hides(materials[high], material)))
                     + (high && materials[high] == material && !(low && block_material_hides(materials[low], material)));
                 const int covered = drawn->inner[i][((axis * (side + 1) + p[axis]) * side + p[axis == 0 ? 1 : 0]) * side + p[axis == 2 ? 1 : 2]];

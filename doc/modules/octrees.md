@@ -69,7 +69,7 @@ tree a node a line.
   lod reading a detailed tree gets its leaves' max.
 - After a batch of writes: `reduce` (8 equal closed children collapse into their parent), `optimize` (parents get lod
   values), or both in one pass (`optimize_reduce_octree_node`).
-- `octree_fill_grid` (root.c): a tree's voxels at a depth into a flat grid of bytes, clipped to the grid (a
+- `octree_fill_grid` (root.c): a tree's voxels at a depth into a flat grid, a byte or two a cell, clipped to the grid (a
   neighbour's border slab costs only that slab), `leaf_max` for lights. For systems that read most of a tree.
 - `octree_from_grid` (root.c): the other way, a closed tree built from such a grid in one pass, fully reduced (a
   uniform cube a leaf); `high` bounds the data, cubes past it 0 leaves unread. For systems that write most of a tree:

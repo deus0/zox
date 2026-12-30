@@ -1,5 +1,5 @@
 #ifdef zox_tests
-zoxc_arrayd(TestMeshBorder, byte);
+zoxc_arrayd(TestMeshBorder, ushort);
 byte zox_test_capture_mesh_border = 0;
 #endif
 zox_tag(ModelBakeNode);     // a texture graph's: one side of its "model" drawn, its depths kept (fun/model_bake.c)

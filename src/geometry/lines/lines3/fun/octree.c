@@ -31,7 +31,7 @@ static void debug_octree_node(ecs* world, const debug_octree_style* style, const
             return;
         }
         const float3 center = float3_add(position, float3_single(scale * 0.5f));
-        debug_cubec(world, center, float3_single(scale * debug_octree_padding), style->color(value), debug_octree_thickness);
+        debug_cubec(world, center, float3_single(scale * debug_octree_padding), style->color((byte) value), debug_octree_thickness);
         return;
     }
     const byte* compare_kids = compare ? octree_children(compare, style->compare_type_offset) : NULL;

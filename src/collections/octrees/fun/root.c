@@ -211,11 +211,12 @@ static inline ushort octree_max_leaf_value(const void* node, size_t stride, size
     return max;
 }
 
-// A tree's voxels at target depth written into a grid of bytes (length a side, x then y then z), for systems that
+// A tree's voxels at target depth written into a grid (length a side, x then y then z), for systems that
 //  read most of a tree: one walk, then plain indexing (doc/modules/octrees.md)
 //  - the tree's corner sits at origin in the grid, cells outside the grid are skipped (a neighbour's border slab)
 //  - a closed or linked node fills its whole cube, as walk_octree reads it
 //  - leaf_max: an open node at the target depth gives its lit leaves' mean (lights, octree_lit_leaf_mean), else its own value
+//  - cell: a cell of the grid in bytes, 1 (light, a model's colours) or 2 (a realm's blocks)
 //  - stop: no deeper than this (a neighbour drawn at a coarser lod), its nodes fill their cubes at target's scale
 static inline void octree_fill_grid_stop(
     const void* node,
@@ -225,7 +226,8 @@ static inline void octree_fill_grid_stop(
     byte target,
     int3 position,
     int3 origin,
-    byte* grid,
+    void* grid,
+    byte cell,
     int length,
     byte leaf_max,
     byte stop)
@@ -241,25 +243,41 @@ static inline void octree_fill_grid_stop(
     if (kids) {
         for (byte i = 0; i < octree_length; i++) {
             octree_fill_grid_stop(octree_child((void*) kids, i, stride), stride, type_offset, depth + 1, target,
-                octree_child_position_int3(position, i), origin, grid, length, leaf_max, stop);
+                octree_child_position_int3(position, i), origin, grid, cell, length, leaf_max, stop);
         }
         return;
     }
-    const byte value = leaf_max ? octree_lit_leaf_mean(node, stride, type_offset) :
+    const ushort value = leaf_max ? octree_lit_leaf_mean(node, stride, type_offset) :
         octree_value(node);
+    if (span == 1) {        // in the grid, by the look above
+        const int at = (start.x * length + start.y) * length + start.z;
+        if (cell == sizeof(byte)) {
+            ((byte*) grid)[at] = (byte) value;
+        } else {
+            ((ushort*) grid)[at] = value;
+        }
+        return;
+    }
     const int x0 = start.x < 0 ? 0 : start.x, x1 = start.x + span > length ? length : start.x + span;
     const int y0 = start.y < 0 ? 0 : start.y, y1 = start.y + span > length ? length : start.y + span;
     const int z0 = start.z < 0 ? 0 : start.z, z1 = start.z + span > length ? length : start.z + span;
     for (int x = x0; x < x1; x++)
     for (int y = y0; y < y1; y++) {
-        memset(grid + (x * length + y) * length + z0, value, z1 - z0);
+        const int row = (x * length + y) * length;
+        if (cell == sizeof(byte)) {
+            memset((byte*) grid + row + z0, value, z1 - z0);
+            continue;
+        }
+        for (int z = z0; z < z1; z++) {
+            ((ushort*) grid)[row + z] = value;
+        }
     }
 }
 
 static inline void octree_fill_grid(const void* node, size_t stride, size_t type_offset, byte depth, byte target,
-    int3 position, int3 origin, byte* grid, int length, byte leaf_max)
+    int3 position, int3 origin, void* grid, byte cell, int length, byte leaf_max)
 {
-    octree_fill_grid_stop(node, stride, type_offset, depth, target, position, origin, grid, length, leaf_max, target);
+    octree_fill_grid_stop(node, stride, type_offset, depth, target, position, origin, grid, cell, length, leaf_max, target);
 }
 
 // builds a closed tree from a grid (octree_fill_grid's layout: x, then y, then z, length each), the other way round:

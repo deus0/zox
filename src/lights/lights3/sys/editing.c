@@ -14,7 +14,7 @@ static inline byte edit_side_light(const LightOctree* lights, const LightOctree*
         }
         const LightOctree* side = get_neighbor_LightOctree(lights, neighbors, dir, position, depth);
         if (side && side->value > brightest) {
-            brightest = side->value;
+            brightest = (byte) side->value;
         }
     }
     return brightest;

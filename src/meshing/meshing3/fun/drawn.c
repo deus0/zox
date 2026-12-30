@@ -5,7 +5,7 @@
 //  - a grid's cells are (x * length + y) * length + z, a chunk's corner at origin (build_grid.c, smooth_grid.c)
 
 // a chunk's drawn voxels in a grid, the chunk's corner at origin, only while the grid is at its full detail
-static inline void voxel_grid_hide_drawn(ecs* world, entity chunk, int3 origin, byte depth, byte* grid, int length) {
+static inline void voxel_grid_hide_drawn(ecs* world, entity chunk, int3 origin, byte depth, ushort* grid, int length) {
     if (!zox_valid(chunk) || !zox_has(chunk, VoxelsDrawn) || depth != zox_getv(chunk, NodeDepth)) {
         return;
     }

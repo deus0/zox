@@ -31,7 +31,7 @@ static inline float2 voxel_subface_corner(int tile, int span, byte corner) {
 
 // Called with the neighbour tree locked. Closed nodes and uniformly covered cells use the
 // ordinary padded grid. A partial tile stores 1 for hidden and 2 for visible.
-static inline void voxel_border_fill(byte* grid, voxel_borders* borders, const VoxelNode* tree,
+static inline void voxel_border_fill(ushort* grid, voxel_borders* borders, const VoxelNode* tree,
     byte depth, byte drawn, byte d, link_table* materials, byte material)
 {
     const int size = 1 << depth, length = size + 2;
@@ -43,7 +43,7 @@ static inline void voxel_border_fill(byte* grid, voxel_borders* borders, const V
         p[a] = u;
         p[b] = v;
         p[axis] = positive ? size : -1;
-        byte* cell = grid + ((p[0] + 1) * length + p[1] + 1) * length + p[2] + 1;
+        ushort* cell = grid + ((p[0] + 1) * length + p[1] + 1) * length + p[2] + 1;
         if (drawn == 255) {
             *cell = 0;
             continue;
@@ -56,7 +56,7 @@ static inline void voxel_border_fill(byte* grid, voxel_borders* borders, const V
         }
         p[axis] = positive ? 0 : k - 1;
         int hidden = 0;
-        byte value = 0;
+        ushort value = 0;
         byte samples[k * k];
         for (int i = 0; i < k * k; i++) {
             p[a] = i / k;
@@ -81,6 +81,13 @@ static inline void voxel_border_fill(byte* grid, voxel_borders* borders, const V
     }
 }
 
+// a grid's voxels as the gpu takes them, a byte each: one past 255 is cut here (doc/plans/unlimited_blocks.md, step 5)
+static inline void voxel_grid_pack(byte* destination, const ushort* grid, uint cells) {
+    for (uint i = 0; i < cells; i++) {
+        destination[i] = grid[i];
+    }
+}
+
 // Only uploads with fine planes carry this trailer. The 27 low presence bits retain their
 // usual meaning. The first word is the total upload size, then the six plane descriptors.
 #define voxel_border_present (1u << 31)
@@ -88,8 +95,8 @@ static inline uint voxel_border_grid_bytes(uint cells, const voxel_borders* bord
     return borders->length ? cells + 7 * sizeof(uint) + borders->length : cells;
 }
 
-static inline void voxel_border_pack(byte* destination, const byte* grid, uint cells, const voxel_borders* borders) {
-    memcpy(destination, grid, cells);
+static inline void voxel_border_pack(byte* destination, const ushort* grid, uint cells, const voxel_borders* borders) {
+    voxel_grid_pack(destination, grid, cells);
     if (!borders->length) return;
     const uint bytes = voxel_border_grid_bytes(cells, borders);
     memcpy(destination + cells, &bytes, sizeof(uint));

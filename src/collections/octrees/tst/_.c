@@ -931,7 +931,7 @@ void zox_tst_octree_from_grid_check(ecs* world) {
         zox_tst_check(!zox_tst_octree_count_reducible(&root), "built from a grid with [%i] uniform branches open",
             zox_tst_octree_count_reducible(&root));
         octree_fill_grid(&root, sizeof(TstNode), octree_type_offset_TstNode, 0, zox_tst_octree_depth, int3_zero,
-            int3_zero, back, length, 0);
+            int3_zero, back, sizeof(byte), length, 0);
         zox_tst_check(!memcmp(grid, back, zox_tst_octree_volume), "from a grid and back [%i] differs", f);
         zox_tst_octree_free(&root);
     }

@@ -64,7 +64,7 @@ void vox_gpu_fill(byte* grid, const VoxelNode* root, const VoxelNode** neighbors
         const int s = d & 1 ? 1 : -1;
         trees[OCTREE_INDEX(0, 0, 0) + (d >> 1 == 0 ? s : d >> 1 == 1 ? s * 3 : s * 9)] = neighbors[d];
     }
-    *present = gpu_mesh_grid_fill(grid, grid + gpu_mesh_grid_bytes(depth), trees, NULL, depth, NULL, materials, kind,
+    *present = gpu_mesh_grid_fill(grid, sizeof(byte), grid + gpu_mesh_grid_bytes(depth), trees, NULL, depth, NULL, materials, kind,
         shape);
 }
 

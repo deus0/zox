@@ -176,7 +176,7 @@ typedef struct {
     TilemapUVs tilemap_uvs;
     link_table levels, materials;   // no realm: all solid, full height
     VoxelNodeLock lock;
-    byte* grid_buffer;  // the grid's, kept as a system keeps one for its run
+    ushort* grid_buffer;    // the grid's, kept as a system keeps one for its run
 } zox_tst_pm_terrain_world;
 
 static inline void zox_tst_pm_terrain_world_init(zox_tst_pm_terrain_world* w) {
@@ -186,7 +186,7 @@ static inline void zox_tst_pm_terrain_world_init(zox_tst_pm_terrain_world* w) {
     }
     w->tilemap_uvs = (TilemapUVs) { .value = w->tile_uvs, .length = 3 * 24 };
     spinlock_init(&w->lock.value);
-    w->grid_buffer = malloc(voxel_grid_cells(terrain_depth));
+    w->grid_buffer = malloc(voxel_grid_bytes(terrain_depth, 0));
 }
 
 // one textured mesh from its grid: its prepare (the grid filled) and write times added

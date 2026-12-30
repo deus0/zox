@@ -5,7 +5,7 @@
 typedef struct {
     voxel_borders borders;
     byte* lights;
-    byte* voxels;
+    ushort* voxels;
     int length;         // the chunk's voxels a side at depth, + 2
     byte present[27];   // which of the 27 chunks have lights, a missing one reads as past the world
     byte voxels_present[27];    // which have voxels, a missing one is air (gpu meshing culls faces into it)
@@ -72,7 +72,7 @@ static inline void smooth_surface_light_leaves(
         }
         return;
     }
-    const byte light = octree_value(node);
+    const byte light = (byte) octree_value(node);
     if (light <= darklight || smooth_surface_voxel(voxels, voxels_locks, chunk, position, depth, sbyte3_zero)) {
         return;
     }
@@ -96,7 +96,7 @@ static inline byte smooth_surface_light_node(
     spinlock** voxels_locks)
 {
     if (!octree_children(node, type_offset)) {
-        return octree_value(node);
+        return (byte) octree_value(node);
     }
     uint sum = 0, weight = 0;
     smooth_surface_light_leaves(node, stride, type_offset, depth, position, chunk, voxels, voxels_locks, &sum, &weight);
@@ -182,11 +182,11 @@ static inline byte smooth_grid_fill(
     const size_t cells = (size_t) grid->length * grid->length * grid->length;
     // a pad after each (calloc): gpu meshing uploads whole uints (gpu_mesh_grid_bytes, depth 0's 27 is 28)
     const size_t padded = (cells + 3) & ~(size_t) 3;
-    grid->lights = calloc(padded * 2, 1);
+    grid->lights = calloc(padded, sizeof(byte) + sizeof(ushort));
     if (!grid->lights) {
         return 0;
     }
-    grid->voxels = grid->lights + padded;
+    grid->voxels = (ushort*) (grid->lights + padded);
     byte* block_temp = NULL;
     for (sbyte z = -1; z <= 1; z++)
     for (sbyte y = -1; y <= 1; y++)
@@ -197,7 +197,7 @@ static inline byte smooth_grid_fill(
         if (grid->present[i]) {
             spin_lock_read(lights_locks[i]);
             octree_fill_grid(lights[i], sizeof(LightOctree), octree_type_offset_LightOctree, 0, depth, int3_zero, origin,
-                grid->lights, grid->length, 1);
+                grid->lights, sizeof(byte), grid->length, 1);
             smooth_grid_surface_fill(lights[i], sizeof(LightOctree), octree_type_offset_LightOctree, 0, depth,
                 byte3_zero, (sbyte3) { x, y, z }, origin, grid->lights, grid->length, voxels, voxels_locks);
             // blocks' light (only chunks with some): its own grid, or the brighter of it and the sky's
@@ -210,7 +210,7 @@ static inline byte smooth_grid_fill(
                 byte* block = *block_grid;
                 if (block) {
                     octree_fill_grid(glow, sizeof(LightOctree), octree_type_offset_LightOctree, 0, depth, int3_zero, origin,
-                        block, grid->length, 1);
+                        block, sizeof(byte), grid->length, 1);
                     smooth_grid_surface_fill(glow, sizeof(LightOctree), octree_type_offset_LightOctree, 0, depth,
                         byte3_zero, (sbyte3) { x, y, z }, origin, block, grid->length, voxels, voxels_locks);
                     if (!grid->block_apart) {
@@ -240,7 +240,7 @@ static inline byte smooth_grid_fill(
         stops[i] = grid->use_neighbor_depths && i != OCTREE_INDEX(0, 0, 0) && grid->voxel_depths[i] < depth ?
             grid->voxel_depths[i] : depth;
     }
-    const uint present = gpu_mesh_grid_fill(grid->voxels, NULL, voxels, voxels_locks, depth, stops, NULL, 0, NULL);
+    const uint present = gpu_mesh_grid_fill(grid->voxels, sizeof(ushort), NULL, voxels, voxels_locks, depth, stops, NULL, 0, NULL);
     for (byte i = 0; i < 27; i++) {
         grid->voxels_present[i] = (present >> i) & 1;
     }
@@ -253,7 +253,8 @@ static inline void smooth_grid_keep_border(smooth_grid* grid, GridBorderSamples*
     const int n = grid->length;
     const int size = n - 2;
     const int samples = n * n * n - size * size * size;
-    // each slot its light and voxel, then (its second half) its blocks' light: a lamp's light at a chunk's edge kept too
+    // each slot its light and voxel (one past 255 cut, doc/plans/unlimited_blocks.md step 5), then (its second half) its
+    //  blocks' light: a lamp's light at a chunk's edge kept too
     if (cache->length != samples * 2) {
         resize_GridBorderSamples(cache, samples * 2);
         previous = 0;
@@ -285,7 +286,7 @@ static inline void smooth_grid_keep_border(smooth_grid* grid, GridBorderSamples*
                 }
                 restored |= 1u << j;
             } else {
-                cache->value[slot] = grid->lights[i] | ((ushort) grid->voxels[i] << 8);
+                cache->value[slot] = grid->lights[i] | (grid->voxels[i] << 8);
                 cache->value[samples + slot] = grid->block ? grid->block[i] : 0;
             }
             slot++;

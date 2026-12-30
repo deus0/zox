@@ -134,13 +134,13 @@ static inline byte smooth_grid_light(const smooth_grid* grid, const byte* values
     return values[(x * grid->length + y) * grid->length + z];
 }
 
-static inline byte smooth_grid_voxel(const smooth_grid* grid, byte3 position, sbyte3 offset) {
+static inline ushort smooth_grid_voxel(const smooth_grid* grid, byte3 position, sbyte3 offset) {
     return grid->voxels[((position.x + offset.x + 1) * grid->length + position.y + offset.y + 1) * grid->length +
         position.z + offset.z + 1];
 }
 
 static inline byte smooth_grid_solid(const smooth_grid* grid, link_table* solidity, byte3 position, sbyte3 offset) {
-    const byte voxel = smooth_grid_voxel(grid, position, offset);
+    const ushort voxel = smooth_grid_voxel(grid, position, offset);
     return voxel && link_table_get(solidity, voxel);
 }
 
@@ -167,7 +167,7 @@ static inline void smooth_face_lights_grid(
         byte open[3][3];
         for (sbyte sa = -1; sa <= 1; sa++)
         for (sbyte sb = -1; sb <= 1; sb++) {
-            const byte voxel = smooth_grid_voxel(grid, position, smooth_offset(face, a, sa, b, sb));
+            const ushort voxel = smooth_grid_voxel(grid, position, smooth_offset(face, a, sa, b, sb));
             open[sa + 1][sb + 1] = !link_table_get(solidity, voxel);
         }
         const byte sealed = smooth_seal_light(light, open);
@@ -271,7 +271,7 @@ void build_smooth_lights_system(iter* it) {
     // its realm's blocks: which stop light, their materials, and their glow (their faces' colour alpha)
     link_table solidity = { 0 }, materials = { 0 }, glows = { 0 };
     // grid meshing: the faces from the voxel grid the mesh was built from (build_grid.c), in its order
-    byte* grid_buffer = NULL;
+    ushort* grid_buffer = NULL;
     size_t grid_buffer_size = 0;
     zox_sys_in(RenderDepth);
     zox_sys_in(MeshColors);
@@ -343,7 +343,7 @@ void build_smooth_lights_system(iter* it) {
         grid.block_apart = 1;   // its vertices keep both: r the sky's, g blocks' (textured3D.vert)
         const byte has_grid = smooth_grid_fill(&grid, lights, lights_locks, voxels, voxels_locks, depth->value);
         const byte block_material = zox_has(material, BlockMaterial) ? zox_getv(material, BlockMaterial) : zox_block_material_solid;
-        grid_buffer = voxel_grid_buffer(grid_buffer, &grid_buffer_size, depth->value);
+        grid_buffer = voxel_grid_buffer(grid_buffer, &grid_buffer_size, depth->value, materials.length);
         if (grid_buffer) {
             voxel_grid faces;
             chunk_voxel_grid(world, chunk, e, depth->value, &materials, block_material, grid_buffer, &faces);

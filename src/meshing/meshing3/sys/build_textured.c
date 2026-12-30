@@ -76,7 +76,7 @@ void chunk_textured_build_system(iter* it) {
     entity tilemap_cache = 0;
     const TilemapUVs* tilemap_uvs = NULL;
     // grid meshing: the grid's buffer, this run's
-    byte* grid_buffer = NULL;
+    ushort* grid_buffer = NULL;
     size_t grid_buffer_size = 0;
     zox_sys_on_begin();
     zox_sys_world();
@@ -209,7 +209,7 @@ void chunk_textured_build_system(iter* it) {
             .levels = liquid ? &levels : NULL,
             .mesh_data = &mesh_data,
         };
-        grid_buffer = voxel_grid_buffer(grid_buffer, &grid_buffer_size, depth->value);
+        grid_buffer = voxel_grid_buffer(grid_buffer, &grid_buffer_size, depth->value, materials.length);
         if (grid_buffer) {
             voxel_grid grid;
             chunk_voxel_grid(world, chunk, e, depth->value, &materials, block_material, grid_buffer, &grid);

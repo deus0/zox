@@ -16,9 +16,9 @@ enum { place_inside, place_border, place_lod, places };
 static const char* const place_names[places] = { "inside chunks", "between chunks", "between lods" };
 static const char* const side_names[6] = { "-x", "+x", "-y", "+y", "-z", "+z" };
 
-typedef struct { int depth; float block_scale; unsigned char materials[256]; } Terrain;
+typedef struct { int depth; float block_scale; const unsigned char* materials; } Terrain;
 typedef struct { int material, depth, state, vertices_count, indices_count; float* vertices; int* indices; } Mesh;
-typedef struct { int terrain, depth, at[3], changing, meshes, meshes_count; unsigned char* voxels[8]; int next; } Chunk;
+typedef struct { int terrain, depth, at[3], changing, meshes, meshes_count; const unsigned short* voxels[8]; int next; } Chunk;
 typedef struct { long owed, missing, extra; } Faces;
 typedef struct { int chunk, mesh; long wrong, missing, extra, turned, broken; int cell[3], side; } Worst;
 
@@ -79,7 +79,7 @@ static void load(const char* path) {
                 terrains = export_grown(terrains, terrains_count, sizeof(Terrain));
                 Terrain* t = &terrains[terrains_count++];
                 *t = (Terrain) { .depth = export_int_of(parent, "chunks.NodeDepth", 0), .block_scale = 1 };
-                memcpy(t->materials, materials->data, 256);
+                t->materials = materials->data;
                 if (scale) {
                     memcpy(&t->block_scale, scale->data, sizeof(float));
                 }
@@ -93,7 +93,7 @@ static void load(const char* path) {
                 || export_int_of(e, "chunks3.ChunkLodDirty", 0);
             // only as deep as it's drawn, far off
             for (long done = 0; done < voxels->count && c->depth < 7; done += 1l << (c->depth * 3)) {
-                c->voxels[++c->depth] = voxels->data + done;
+                c->voxels[++c->depth] = (const unsigned short*) voxels->data + done;
             }
         } else if (export_part_of(e, "rendering.ChunkMesh") && chunks_count && parent >= 0) {
             load_mesh(e);

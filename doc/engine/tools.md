@@ -795,6 +795,18 @@ Use it to look for hollows, gaps and thin walls that can't be seen from outside.
 - Written from the voxels, nothing's drawn on the gpu: the game's `--model-slices`
   ([src/models/dbg](../../src/models/dbg/slices.c), test model_slices)
 
+## voxel_bytes: where a voxel is cut to a byte
+
+```sh
+bash bsh/tool.sh voxel_bytes           # cube's, about 40 seconds
+bash bsh/tool.sh voxel_bytes zoxel     # with a game's own code
+```
+
+A realm's voxels are two bytes ([unlimited_blocks.md](../plans/unlimited_blocks.md)). Each place one is put in a byte still, by the compiler's word:
+file, line, what's cut, then how many. It works on a copy of the source in `tst/voxel_bytes`, with `BlockIndex` taken as two bytes. Tests, `dbg/` and
+models (colours of a palette) are left out. So is a cut written out, `(byte) value`, which says the value is never a block. `lint_style` finds the
+plain ones in a second, this finds one that goes by a parameter or a field too.
+
 ## mesh_faces: is every chunk face there
 
 ```bash

@@ -104,7 +104,7 @@ static inline int zox_tst_bh_mesh_count(ecs* world, entity chunk) {
 // the chunk's mesh grid (as its meshes are built, build_grid.c) at the block's voxel
 static inline int zox_tst_bh_grid(ecs* world) {
     const byte depth = zox_getv(zox_tst_bh_chunk, NodeDepth);
-    byte* buffer = malloc(voxel_grid_cells(depth));
+    ushort* buffer = malloc(voxel_grid_bytes(depth, 0));
     link_table materials = { 0 };
     link_table_of(materials, world, NULL, 0, block_material_of);     // no realm: all solid
     voxel_grid grid;

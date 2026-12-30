@@ -157,7 +157,8 @@ void zox_tst_lod_lights_check(ecs* world) {
         zox_delete(path[i]);
     }
     // A shaded neighbour unloads and later returns with a different light.
-    byte levels[27] = { 0 }, blocks[27] = { 0 };
+    byte levels[27] = { 0 };
+    ushort blocks[27] = { 0 };
     smooth_grid edge = { .length = 3, .lights = levels, .voxels = blocks };
     GridBorderSamples border = { 0 };
     const byte left = OCTREE_INDEX(-1, 0, 0);
@@ -605,6 +606,8 @@ void zox_tst_gpu_lod_depths_check(ecs* world) {
     }
 }
 
+#include "wide_voxel_faces.c"
+
 entity zox_tst_gpu_plan_mesh;
 entity zox_tst_gpu_plan_chunks[27];
 byte zox_tst_gpu_plan_stage = 0;
@@ -672,6 +675,9 @@ void zox_tsts_lights() {
     zox_tst_set_args("glow_view", "--window 128x128");
     zox_tst_set_setup("glow_view", zox_tst_glow_view_setup, 1);
     zox_tst_set_app("glow_view");
+    zox_tst_add("wide_voxel_faces", zox_tst_maths_ready, zox_tst_wide_voxel_faces_check, 10);
+    zox_tst_set_setup("wide_voxel_faces", NULL, 1);
+    zox_tst_set_manual("wide_voxel_faces");
     zox_tst_add("lod_lights", zox_tst_smooth_lights_ready, zox_tst_lod_lights_check, 30);
     // the gpu ones wait on a compute context (they passed with no checks headless)
     zox_tst_add("gpu_compute_minimal", zox_tst_gpu_mesh_lights_ready, zox_tst_gpu_compute_minimal_check, 10);

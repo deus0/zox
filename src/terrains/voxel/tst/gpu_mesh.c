@@ -61,7 +61,7 @@ static inline uint zox_tst_gpu_terrain_reference(const smooth_grid* grid, byte d
     const int length = grid->length;
     uint faces = 0;
     for (int x = 0; x < size; x++) for (int y = 0; y < size; y++) for (int z = 0; z < size; z++) {
-        const byte voxel = grid->voxels[((x + 1) * length + y + 1) * length + z + 1];
+        const ushort voxel = grid->voxels[((x + 1) * length + y + 1) * length + z + 1];
         if (!voxel || materials[voxel] != material) {
             continue;
         }
@@ -72,7 +72,7 @@ static inline uint zox_tst_gpu_terrain_reference(const smooth_grid* grid, byte d
                 faces += d == direction_up;
                 continue;
             }
-            const byte next = grid->voxels[((n.x + 1) * length + n.y + 1) * length + n.z + 1];
+            const ushort next = grid->voxels[((n.x + 1) * length + n.y + 1) * length + n.z + 1];
             faces += !block_material_hides(materials[next], material);
         }
     }

@@ -70,7 +70,7 @@ static inline void zox_tst_sides_faces(byte* faces, const VoxelNode* chunk, byte
 {
     link_table materials = { 0 };
     link_table_of(materials, NULL, NULL, 0, block_material_of);     // no realm: all solid
-    byte* buffer = malloc(voxel_grid_cells(depth));
+    ushort* buffer = malloc(voxel_grid_bytes(depth, 0));
     voxel_grid grid;
     voxel_grid_fill(&grid, buffer, chunk, neighbors, neighbor_depths, depth, &materials, zox_block_material_solid);
     const int length = octree_size(depth);
@@ -185,7 +185,7 @@ static inline void zox_tst_sides_interior() {
     optimize_reduce_VoxelNode(&chunk);
     link_table materials = { 0 };
     link_table_of(materials, NULL, NULL, 0, block_material_of);     // no realm: all solid
-    byte* buffer = malloc(voxel_grid_cells(depth));
+    ushort* buffer = malloc(voxel_grid_bytes(depth, 0));
     voxel_grid grid;
     const VoxelNode* neighbors[6] = { 0 };
     byte neighbor_depths[6] = { 0 };
@@ -250,7 +250,7 @@ static inline void zox_tst_sides_mesh_case(byte shape) {
     link_table materials = { 0 }, levels = { 0 };
     link_table_of(levels, NULL, NULL, 0, block_level_of);
     link_table_of(materials, NULL, NULL, 0, block_material_of);     // no realm: all solid
-    byte* buffer = malloc(voxel_grid_cells(depth));
+    ushort* buffer = malloc(voxel_grid_bytes(depth, 0));
     voxel_grid grid;
     voxel_grid_fill(&grid, buffer, &chunk, neighbors, neighbor_depths, depth, &materials, zox_block_material_solid);
     mesh_uvs_build_data mesh = {
@@ -447,7 +447,7 @@ void zox_tst_chunk_lod_faces_check(ecs* world) {
         byte neighbor_depths[6] = { depth, depth, depth, depth, depth, depth };
         neighbors[d] = &fine;
         neighbor_depths[d] = fine_depth;
-        byte* buffer = malloc(voxel_grid_cells(depth));
+        ushort* buffer = malloc(voxel_grid_bytes(depth, 0));
         voxel_grid grid;
         voxel_grid_fill(&grid, buffer, &chunk, neighbors, neighbor_depths, depth, &materials, zox_block_material_solid);
         mesh_uvs_build_data mesh = {
@@ -544,7 +544,7 @@ byte zox_tst_lod_stage = 0;
 static int zox_tst_lod_side_faces(ecs* world, entity chunk, entity mesh, byte depth) {
     link_table materials = { 0 };
     link_table_of(materials, NULL, NULL, 0, block_material_of);     // no realm: all solid
-    byte* buffer = malloc(voxel_grid_cells(depth));
+    ushort* buffer = malloc(voxel_grid_bytes(depth, 0));
     voxel_grid grid;
     chunk_voxel_grid(world, chunk, mesh, depth, &materials, zox_block_material_solid, buffer, &grid);
     const int length = octree_size(depth);

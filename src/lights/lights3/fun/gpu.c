@@ -26,5 +26,12 @@ static inline void gpu_mesh_smooth_grid(GpuMesher* mesher, const smooth_grid* gr
         present |= (uint) grid->voxels_present[i] << i;
         lights_present |= (uint) grid->present[i] << i;
     }
-    gpu_mesh_grid(mesher, grid->voxels, grid->lights, depth, present, lights_present, lighting);
+    const uint cells = gpu_mesh_grid_bytes(depth);
+    byte* voxels = malloc(cells);
+    if (!voxels) {
+        return;
+    }
+    voxel_grid_pack(voxels, grid->voxels, cells);
+    gpu_mesh_grid(mesher, voxels, grid->lights, depth, present, lights_present, lighting);
+    free(voxels);
 }

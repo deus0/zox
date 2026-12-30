@@ -6,9 +6,9 @@
 //    target (what's under the mouse)
 //  - parts, with commas between: a component's, tag's or link's name (rendering.RenderDepth), or
 //      all        every plain component, tag and link an entity has
-//      voxels     its voxels as bytes, x then y then z, at every depth from 1 voxel to its full detail; those drawn by
+//      voxels     its voxels, two bytes each, x then y then z, at every depth from 1 voxel to its full detail; those drawn by
 //                 entities of their own are air
-//      materials  its blocks' materials by voxel, 256 bytes (get_block_materials)
+//      materials  its blocks' materials by voxel, a byte each: air's, then every block's (block_material_of)
 //      mesh       what its mesh is drawn with, from the gpu if it was meshed there: vertices, indices, uvs, colors, lights
 //    and with a colon only those with a component have it: mesh:rendering.ChunkMesh (a world's models are most of its size)
 //  - the file: export_magic, then an entity after its parent, each followed by its parts; ints of 4 bytes, ids of 8
@@ -111,21 +111,21 @@ static void export_voxels(ecs* world, FILE* file, entity e) {
     for (byte depth = 0; depth <= full; depth++) {
         count += 1 << (depth * 3);
     }
-    byte* voxels = malloc(count);
+    ushort* voxels = malloc(count * sizeof(ushort));
     if (!voxels) {
         return;
     }
-    byte* at = voxels;
+    ushort* at = voxels;
     spinlock* lock = zox_octree_lock(world, e);
     zox_octree_read_begin(lock);
     for (byte depth = 0; depth <= full; depth++) {
         octree_fill_grid(zox_get(e, VoxelNode), sizeof(VoxelNode), octree_type_offset_VoxelNode, 0, depth, int3_zero, int3_zero,
-            at, octree_size(depth), 0);
+            at, sizeof(ushort), octree_size(depth), 0);
         voxel_grid_hide_drawn(world, e, int3_zero, depth, at, octree_size(depth));
         at += 1 << (depth * 3);
     }
     zox_octree_read_end(lock);
-    export_write_part(file, "voxels", 1, count, voxels);
+    export_write_part(file, "voxels", sizeof(ushort), count, voxels);
     free(voxels);
 }
 
@@ -161,9 +161,16 @@ static void export_every_component(ecs* world, FILE* file, entity e) {
 static void export_materials(ecs* world, FILE* file, entity e) {
     const entity manager = zox_get_link(world, e, BlockManagerLink);
     if (zox_valid(manager)) {
-        byte materials[256];
-        get_block_materials(world, manager, materials);
-        export_write_part(file, "materials", 1, sizeof(materials), materials);
+        link_table table = { 0 };
+        block_table(table, manager, block_material_of);
+        const int count = table.length + 1;     // by value: air, then each block
+        byte* materials = malloc(count);
+        if (!materials) {
+            return;
+        }
+        link_table_copy(&table, materials, count);
+        export_write_part(file, "materials", 1, count, materials);
+        free(materials);
     }
 }
 

@@ -1,4 +1,4 @@
-# Unlimited blocks in a realm (2026-12-29, agreed 2026-12-30, steps 1, 2 and 3 built)
+# Unlimited blocks in a realm (2026-12-29, agreed 2026-12-30, steps 1 to 4 built)
 
 A realm holds 255 blocks: a voxel is a byte, its block's place in the realm's `BlockLinks` plus one, 0 air. The game's has about 200 (counted from what it
 spawns). Nothing stops the 256th: its `BlockIndex` wraps to 0, it's placed as air, and the 257th is the first block again.
@@ -106,7 +106,7 @@ first step.
 
 **Built 2026-12-30**: `link_table` ([link_table.c](../../src/collections/link_table.c)), and `block_table` over a realm's blocks
 ([solids.c](../../src/blocks/fun/solids.c)), one function a question (`block_material_of`). Read by meshing, lights, block models, collisions, portals,
-rays, water, swimming and the heat map. Still 256 long, as each is a voxel's byte: a mesh grid's own drawn and hides (step 4), what the shaders take whole
+rays, water, swimming and the heat map. Still 256 long, as each is a voxel's byte: what the shaders take whole
 (step 5), 2D's (step 7).
 
 `perf_realm_blocks`, an optimised build, microseconds a chunk, 6 runs each way in turns, before then after:
@@ -124,7 +124,7 @@ The heat map and bodies are the same within what two runs differ by. A chunk's c
 ## A node of two bytes
 
 **Built 2026-12-30**: `value` is a `ushort` in every type, a node still 16 bytes. The functions of both trees take and give it. What still cuts a number over 255,
-each its own step: the grids (4), a flat node for the gpu (5), files (6, a chunk's is
+each its own step: the gpu's grids and flat node (5), files (6, a chunk's is
 written as before), 2D's flat arrays and `collider_grid2`'s table of solids (7).
 
 Before and after in turns, an optimised build, 8 runs each way, the middle one:
@@ -163,6 +163,29 @@ Before and after in turns, an optimised build, 8 runs each way, the PC busy with
 | removed | 42.9, 49.4 ms | 42.4, 57.7 ms |
 
 The least are within 4 in a hundred. The middle ones are higher after, from three runs the PC was slow in as a whole.
+
+## The cpu's grid
+
+**Built 2026-12-30**: the grids a chunk's faces and smooth light are made from hold a `ushort` a voxel (`voxel_grid`, `smooth_grid`). Light in them, and
+a model's whole grid, stay a byte: the functions that fill one from a tree are told how big a cell is.
+
+- What a mesh draws and what hides its faces is asked of a block as it's met, and kept after the voxels in the same buffer, as long as the realm's blocks
+- A number past 255 is still cut where a grid goes to the gpu (`voxel_grid_pack`) and where a mesh keeps its border (`GridBorderSamples`), both step 5
+- `bash bsh/tool.sh voxel_bytes` lists each place left that cuts one, by the compiler's word: 13. Step 5 has 2, step 6 has 2, step 7 the rest
+- `--export` writes a voxel in two bytes and as many materials as there are blocks
+
+Before and after in turns, an optimised build, 22 runs each way (8 for the grids alone), the PC busy with other work. The least, then the middle one:
+
+| | before | after |
+|---|---|---|
+| a world meshed (`perf_meshing`) | 62.3, 73.6 ms | 60.4, 74.1 ms |
+| a chunk's mesh, 210 blocks | 61.8, 84.5 us | 64.4, 86.9 us |
+| its smooth lights | 87.6, 120.5 us | 90.3, 125.8 us |
+| a grid with its light, 16 a side (`perf_lights`) | 2.20, 3.22 ms | 1.85, 3.42 ms |
+
+The least are within 5 in a hundred. The first way was 7 slower for a world: each face cut its neighbour's number to the tables' length. So a number past the
+realm's blocks is made the first past them in one pass as the grid is filled, and a face looks no more. Air is passed over first, and a tree's smallest cubes are
+written without the loops for a big one.
 
 ## The gpu
 
@@ -236,7 +259,7 @@ Each lands alone. Until step 7 no number passes 255, so the game plays the same 
    between
 3. **What carries a voxel** (built 2026-12-30, [below the node](#what-carries-a-voxel)): edits, rays, places to build, what generators hold. `lint_style` finds a voxel or a `BlockIndex` put in a byte.
    Test: an edit of 300 through the queue, then 44 over it, its `old_value` 300
-4. **The cpu's grid**. Test: a chunk of 1 beside a chunk of 257, one solid and one water, their faces and uvs. `perf_meshing` before and after
+4. **The cpu's grid** (built 2026-12-30, [below](#the-cpus-grid)). Test: a chunk of 1 beside a chunk of 257, one solid and one water, their faces and uvs. `perf_meshing` before and after
 5. **The gpu's grid**, its blocks' numbers and the glow in the vertex. Test: the same two on both meshers. `gpu_mesh_uvs`, `gpu_mesh_materials`, and by eye
    on the headset
 6. **Files with their map**. `block_table.c` goes. Test: a chunk saved, the realm's blocks shuffled and one taken out, the chunk read. One of 300 kinds

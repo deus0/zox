@@ -14,7 +14,7 @@ static inline byte active_octree_any(const ActiveOctree* actives) {
 
 static byte save_active_node(FILE* out, const ActiveOctree* node) {
     const ActiveOctree* kids = get_children_ActiveOctree(node);
-    const byte value = node->value, has_kids = kids != NULL;    // a byte in the file
+    const byte value = (byte) node->value, has_kids = kids != NULL;    // a byte in the file
     if (fwrite(&value, 1, 1, out) != 1 || fwrite(&has_kids, 1, 1, out) != 1) {
         return 0;
     }
