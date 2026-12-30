@@ -35,6 +35,7 @@ Moves values on entities over time: fades, position lerps, float tweens, shakes,
 | `fadeout_system` | sys/fadeout_system.c | smoothsteps Alpha to 0 over FadeOutTime, by a life's own countdown when there is one |
 | `oscillate_system` | sys/oscillate_system.c | oscillates LocalPosition3D with a sine around its start position |
 | `lerp_to_entity_system` | sys/lerp_to_entity.c | lerps Position3D towards its target entity's position |
+| `lerp_to_entity2_system` | sys/lerp_to_entity2.c | the same for a Position2 |
 | `lerp_to_position_system` | sys/position.c | lerps Position3D between two positions |
 | `lerp_float_system` | sys/lerp.c | tweens a target's float component, eased; done it adds AnimationEnded and deletes itself, and its target if AnimationDeletesTarget |
 | `shake_position_system` | sys/shake.c | shakes a target's LocalPosition3D with random offsets fading over its duration, restores the origin |
@@ -42,7 +43,7 @@ Moves values on entities over time: fades, position lerps, float tweens, shakes,
 ## Functions others use
 | Function | Does | Used by |
 |---|---|---|
-| `lerp_to_entity` (fun/lerp.c) | eases an entity's Position3D towards another's | src/pickups/fun/collision.c |
+| `lerp_to_entity` (fun/lerp.c) | eases an entity's Position3D, or its Position2, towards another's | src/pickups/fun/collision.c |
 | `lerp_to_position` (fun/lerp.c) | eases an entity's Position3D between two positions | src/ui/widgets/ins/popup3.c |
 | `add_eternal_euler` (fun/eternal.c) | sets EternalRotation from euler angles | src/debug/fun, src/huds/dbg/mirror.c, src/items/dbg |
 | `zox_lerp_float`, `zox_lerp_float_ins` (macros in fun/_.c, over ins's spawn_lerp_float_old, spawn_lerp_float) | tween a target's float component | src/controllers, src/huds, src/vodes/beds, src/debug, src/logs, src/sky, src/ui |

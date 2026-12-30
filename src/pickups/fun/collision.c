@@ -1,16 +1,4 @@
-void pickup_ending(
-    ecs* world,
-    entity user,
-    entity pickup)
-{
-    // it or who picked it up gone while it flew to them (its delayed event: a game ended)
-    if (!zox_valid(pickup)) {
-        return;
-    }
-    if (!zox_valid(user)) {
-        zox_delete(pickup);
-        return;
-    }
+static void pickup_give_item(ecs* world, entity user, entity pickup) {
     // If bugged
     entity base_item = zox_get_link(world, pickup, ItemLink);
     if (!zox_valid(base_item)) {
@@ -37,6 +25,28 @@ void pickup_ending(
         zox_getn(base_item));
     zox_setv(pickup, PickedUp, 0);
     zox_setv(pickup, CollisionDisabled, 0);
+}
+
+// what flew to its picker is its: experience, or an item for its slots (pickup_give_item)
+void pickup_ending(
+    ecs* world,
+    entity user,
+    entity pickup)
+{
+    // it or who picked it up gone while it flew to them (its delayed event: a game ended)
+    if (!zox_valid(pickup)) {
+        return;
+    }
+    if (!zox_valid(user)) {
+        zox_delete(pickup);
+        return;
+    }
+    if (zox_has(pickup, ExperienceValue)) {
+        experience_add(world, user, zox_getv(pickup, ExperienceValue), 0);
+        zox_delete(pickup);
+        return;
+    }
+    pickup_give_item(world, user, pickup);
 }
 
 // PickupTaken lasts until the merge its observers run at

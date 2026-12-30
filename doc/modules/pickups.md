@@ -10,6 +10,12 @@ A pickup prefab is a sphere collider whose `OverlapEvent` is `on_overlap_pickup`
 that overlaps one past its `PickupTime` starts the take — the pickup stops being a body (`pickup_body_stop`), lerps to
 the picker and `pickup_ending` adds it to their actionbar or inventory, then tags the picker `PickupTaken`.
 
+One with an `ExperienceValue` is experience, not an item: `pickup_ending` gives it to its taker's level (`experience_add`).
+
+A 2D one is the same prefab's twin (`prefab_pickup2`, both `spawn_prefab_pickup*` by `set_prefab_pickup`), spawned by
+`spawn_pickup2` with a picture (a texture group, its flow played). It's no body: `pickup2_touch_system` finds who's within
+their `SphereRadius` of it and the rest is shared.
+
 ## Dropping by hand
 
 The drop action (`ActionDrop`, G or d-pad down) throws what the picked actionbar slot holds a little ahead of its
@@ -40,6 +46,7 @@ Registered in `src/pickups/sys/_.c`.
 |---|---|---|
 | `character_item_drop_system` | `sys/drops.c` | drops a character's items into the world as pickups; its body parts rarely (a roll), its gear and inventory always; and what its kind's loot group gives (`LootLink` on its prefab, [items.md](items.md#loot)) |
 | `terrain_item_drop_system` | `sys/drops.c` | a voxel removed from a chunk drops its block item, or what a smashable block's loot group gives; flowing water's edits drop nothing |
+| `pickup2_touch_system` | `sys/touch2.c` | a 2D pickup in a `PickUpperer`'s reach (`SphereRadius`) is taken, as `on_overlap_pickup` |
 | `pickup_sound_system` | `sys/sounds.c` | on a taken pickup: a coin clinks by its metal (`ByteValue`), anything else plays "pickup2" |
 | `pickup_taken_event` | `fun/collision.c` | an observer on `PickupTaken`: removes the tag at the merge |
 

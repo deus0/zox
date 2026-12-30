@@ -44,11 +44,8 @@ static entity flow_frame(const AnimationLinks* frames, float turn) {
     return frames->value[int_min(frames->length - 1, turn * frames->length)];
 }
 
-// e goes on with the flow of its group called name, from turn of it, that frame shown at once; its first flow if there's none called that
-void play_flow_from(ecs* world, entity e, const char* name, float turn) {
-    const entity group = zox_get_link(world, e, FlowGroupLink);
-    const entity named = group ? find_flow(world, group, name) : 0;
-    const entity flow = named || !group ? named : zox_get_child_by_id(world, group, zox_id(Flow));
+// e goes on with a flow, from turn of it, that frame shown at once: one just spawned too, its group not on it yet
+void show_flow(ecs* world, entity e, entity flow, float turn) {
     if (flow && flow != zox_get_link(world, e, FlowLink)) {
         const AnimationLinks* frames = zox_get(flow, AnimationLinks);
         zox_link(world, e, FlowLink, flow);
@@ -63,6 +60,13 @@ void play_flow_from(ecs* world, entity e, const char* name, float turn) {
             zox_remove(e, FlowOnce);
         }
     }
+}
+
+// e goes on with the flow of its group called name, from turn of it, that frame shown at once; its first flow if there's none called that
+void play_flow_from(ecs* world, entity e, const char* name, float turn) {
+    const entity group = zox_get_link(world, e, FlowGroupLink);
+    const entity named = group ? find_flow(world, group, name) : 0;
+    show_flow(world, e, named || !group ? named : zox_get_child_by_id(world, group, zox_id(Flow)), turn);
 }
 
 void play_flow(ecs* world, entity e, const char* name) {

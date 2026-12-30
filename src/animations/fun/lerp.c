@@ -1,5 +1,7 @@
+// drawn to another by its place, a 2D one on its plane
 void lerp_to_entity(ecs* world, entity e, entity target, float delay, float length) {
-    float3 position = zox_getv(e, Position3D);
+    const float2 flat = zox_has(e, Position2) ? zox_getv(e, Position2) : float2_zero;
+    const float3 position = zox_has(e, Position2) ? (float3) { flat.x, flat.y, 0 } : zox_getv(e, Position3D);
     zox_set(e, AnimationStart, { zox_current_time });
     zox_set(e, AnimationDelay, { delay });
     zox_set(e, AnimationLength, { length });

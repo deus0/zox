@@ -1,8 +1,24 @@
 #include "sounds.c"
+#include "touch2.c"
 
 #include "drops.c"
 
 void zox_systems_pickups(ecs* world) {
+    zox_filter(
+        pickuppers2,
+        [in] transforms2.Position2,
+        [in] colliders3.SphereRadius,
+        [none] pickups.PickUpperer
+    );
+    zox_system_ctx_1(
+        pickup2_touch_system,
+        zoxp_spawn,
+        pickuppers2,
+        [in] transforms2.Position2,
+        [in] colliders3.SphereRadius,
+        [in] colliders.CollisionDisabled,
+        [none] pickups.Pickup
+    );
     zox_system_1(
         character_item_drop_system,
         zoxp_spawn,

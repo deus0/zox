@@ -8,6 +8,7 @@
 #include "animate_alpha_system.c"
 #include "oscillate_system.c"
 #include "lerp_to_entity.c"
+#include "lerp_to_entity2.c"
 #include "position.c"
 #include "lerp.c"
 #include "shake.c"
@@ -94,6 +95,17 @@ void zox_systems_animations(ecs* world) {
         [in] AnimationDelay,
         [in] AnimationLength,
         [out] transforms3.Position3D
+    );
+    zox_system(
+        lerp_to_entity2_system,
+        zoxp_update,
+        [in] AnimationState,
+        [in] AnimationPositionStart,
+        [in] LerpToTarget,
+        [in] AnimationStart,
+        [in] AnimationDelay,
+        [in] AnimationLength,
+        [out] transforms2.Position2
     );
     zox_system(
         lerp_to_position_system,
