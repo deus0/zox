@@ -19,6 +19,7 @@
 #include "sys/_.c"
 #include "eve/_.c"
 #include "ui/_.c"
+#include "pals2/_.c"
 #ifdef zox_tests
 #include "tst/_.c"
 #endif
@@ -30,6 +31,7 @@ void import_pals(ecs* world) {
     zox_systems_pals(world);
     zox_events_pals(world);
     zox_add_module(pals_ui);
+    zox_add_module(pals2);
 #ifdef zox_tests
     zox_tsts_pals(world);
 #endif

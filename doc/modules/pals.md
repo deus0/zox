@@ -166,3 +166,9 @@ character, saved in the same journal.
 Tests: `capture_chance`, `zoxball_catch`, `pal_rules` (whose they are, the limit, allies, fainting, the box), `zoxball_pose` (a ball's halves posed from its lid, tilt and glow), `pal_slot_once` (a pal in one slot of a bar) here, each
 under 3 seconds; `npc_kept`
 (npcs: streaming); and the speed run `perf_pals`; `maths_ballistics` (maths).
+
+## 2D (src/pals/pals2)
+Whatever a 2D skill summons is a pal (src/skills/skills2: `SkillSummons`, `SkillCount` of them out). `spawn_pal2` makes a 2D
+character one: on its owner's side, going for who's near its owner, biting once in reach.
+- a pal item (`pal2_item`) summons as a skill does, as many as are stacked, used from an action bar or by itself (`AutoActions`)
+- its level is its summoner's (the skill or item), from its pals' kills (`pal2_learn`), so one that's lost comes back as strong
