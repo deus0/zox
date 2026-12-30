@@ -58,6 +58,7 @@ void zox_systems_physics3(ecs *world) {
         [out] transforms3.Position3D,
         [in] ?timing.ClockDelta,
         [in] ?physics.GroundFriction,
+        [in] ?physics3.GroundPush3D,
         [none] physics.Frictioned
     );
     zox_system(

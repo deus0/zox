@@ -15,4 +15,5 @@ void zox_components_npccopies(ecs* world) {
     zox_add(zox_id(HomePosition), Shared);
     zox_add(zox_id(Npc), OwnerOnly);
     zox_add(zox_id(Jumper), OwnerOnly);
+    zox_add(zox_id(StandsOnFeet), OwnerOnly);    // it walks to where its host has it, whatever its feet do
 }

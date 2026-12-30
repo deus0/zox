@@ -11,6 +11,16 @@ zoxc_float3(Velocity3D);
 zoxc_float3(Acceleration3D);
 zoxc_float3(Omega3D);
 zoxc_float3(Alpha3D);
+// what the ground gives a body that stands on its own feet, by what they press on it (bones/sys/stand.c, its one writer, whole each frame)
+//  - not Acceleration3D, that many add to: two workers adding at once lose one of them, and a push has to be there whole
+//  - while they hold it its drag is theirs too, the ground has none of its own on it
+typedef struct {
+    float3 push;        // metres a second squared, across the ground
+    float3 means;       // metres a second it means to go, its move goes by that and not by what a shove made of it
+    byte holds;         // a foot is down, else it has the ground's own drag, or the air's
+} ground_push;
+zoxc(GroundPush3D, ground_push);
+zoxc_float3(MovePush3D);        // with it: how hard its own move wants to go, for its feet to give (characters3/sys/move.c)
 // move to new sub module - Forces
 zoxc_float3(Gravity3D);
 zoxc_byte(Flying);
@@ -31,6 +41,8 @@ void zox_components_physics3(ecs *world) {
     zoxd_float3(Acceleration3D);
     zoxd_float3(Omega3D);
     zoxd_float3(Alpha3D);
+    zoxd(GroundPush3D);
+    zoxd_float3(MovePush3D);
     zoxd_float3(Gravity3D);
     zoxd_float3(LastPosition3D);
     zoxd_float3(LastUnstuck3);

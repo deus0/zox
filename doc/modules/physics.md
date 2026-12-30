@@ -105,7 +105,7 @@ Everything is in `zoxp_physics`, in this order:
 |---|---|---|
 | `Velocity3D` only | `velocity3_system` (`p += v dt`) | |
 | `Acceleration3D` | `acceleration3_system` | |
-| `Acceleration3D`, `Frictioned`, `Grounded` | `friction3_system` (drag: ground 6, air 1) | |
+| `Acceleration3D`, `Frictioned`, `Grounded` | `friction3_system` (drag: ground 6, air 1; none and `GroundPush3D` instead while its feet have it) | |
 | `Frictioned` without `Grounded` | `acceleration3_loose_system` (no drag) | |
 | `Omega3D` only | | `omega3_system` (`omega3_damped_system` if `Frictioned`) |
 | `Omega3D` and `Alpha3D` | | `spin3_system` (`spin3_damped_system` if `Frictioned`) |
@@ -113,6 +113,8 @@ Everything is in `zoxp_physics`, in this order:
 ## Making things move
 
 - **Push** (walk, swim, wind): add to `Acceleration3D` each frame you want it pushed. It's cleared every frame.
+- **What its feet press** (an npc's, [bones.md](bones.md#on-its-own-feet)): `GroundPush3D`, by one writer, whole, a frame at a time. In
+  `Acceleration3D` it would be one of many pushes added in any order, and nobody could tell what its feet gave from a shove.
 - **Kick** (jump, knockback, an explosion, a leap): one frame's push, `Acceleration3D += dv / g` (the frame's step,
   `character3_step`) changes its velocity by `dv` exactly: `v' = v keep + a g`.
 - **Turn**: a torque, `Alpha3D` (`physics3_face`), or say where it wants to face.

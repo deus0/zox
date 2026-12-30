@@ -99,6 +99,8 @@ static void capsule_bone_role(ecs* world, entity skeleton, entity e, int k, byte
     zox_setv(e, FootFacing, float3_zero);
     zox_setv(e, FootStepFrom, float3_zero);
     zox_setv(e, FootLift, 0);
+    zox_setv(e, FootGrip, 1);
+    zox_setv(e, FootSlide, float3_zero);
     zox_setv(e, FootStep, 0);
 }
 

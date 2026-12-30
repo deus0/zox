@@ -163,7 +163,7 @@ void zox_tsts_npcs(ecs* world) {
     zox_tst_add("body_death", zox_tst_body_death_ready, zox_tst_body_death_check, 60);
     zox_tst_set_manual("body_death");
     zox_tst_set_setup("body_death", NULL, 1);
-    zox_tst_add("balance_fall", zox_tst_balance_fall_ready, zox_tst_balance_fall_check, 30);
+    zox_tst_add("balance_fall", zox_tst_balance_fall_ready, zox_tst_balance_fall_check, 60);
     zox_tst_set_manual("balance_fall");
     zox_tst_set_setup("balance_fall", NULL, 1);
     zox_tst_add("handling_world", zox_tst_handling_world_ready, zox_tst_handling_world_check, 30);

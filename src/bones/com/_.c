@@ -60,8 +60,13 @@ typedef struct {
     float time;             // seconds in its state
     byte state;
     byte catching;          // its feet are to catch it now, not walk
+    float3 means;           // one on its own feet (sys/stand.c): metres a second it means to go
+    float3 expected;        // and what its last push leaves it at, all else is a shove
+    float flight;           // seconds no foot of it has been down
+    float3 place;           // where it stands: stood straight over its feet, eased as they land (stand_place)
 } body_balance;
 zoxc(Balance, body_balance);    // on a near body's skeleton (sys/balance.c)
+zox_tag(StandsOnFeet);          // a character that near is held and moved by what its feet press on the ground alone (GroundPush3D, sys/stand.c): an npc
 zoxc_float4(HeadLook);          // on a skeleton: its head's own turn, over the level head its body carries (ik/sys/head_steady.c)
 zoxc_double(SwingStart);
 zoxc_float(SwingSpeed);
@@ -157,6 +162,7 @@ void zox_components_bones(ecs* world) {
     zoxd_float(JumpCrouch);
     zoxd_byte(WalkSpeed);
     zoxd(Balance);
+    zoxd_tag(StandsOnFeet);
     zoxd_float4(HeadLook);
     zoxd_dirty(Skeleton);
 }

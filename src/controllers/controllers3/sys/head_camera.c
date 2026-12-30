@@ -39,6 +39,7 @@ float3 head_camera_offset(ecs* world, entity skeleton, entity head_bone) {
 
 // a first person camera takes a part of its body's walk bob (WalkBob), the rest taken off it: the whole of it, a
 //  sharp low at every footfall, was too strong; the body keeps it all, its feet on the ground (tst walk_bob)
+//  - and as big a part of its sway over its feet (stand_place)
 //  - not XR's: its eyes are the headset's
 //  - its body off its feet (Balance), its eyes stay over the ground it lies on: its face down on it they were under it, nothing
 //    to see
@@ -63,6 +64,16 @@ static float3 head_camera_lift(ecs* world, entity skeleton, entity head, float3 
     return float3_scale(float4_rotate_float3(quaternion_inverse(rotation), up), lift / scale);
 }
 
+// how far one on its own feet has swayed off them, in its head's space
+static float3 head_camera_sway(ecs* world, entity skeleton, entity head) {
+    const entity character = zox_get_parent(world, skeleton);
+    if (!zox_valid(character) || !zox_has(character, GroundPush3D)) {
+        return float3_zero;
+    }
+    const float3 sway = float3_sub(zox_getv(character, Position3D), stand_place(world, character));
+    return float3_scale(float4_rotate_float3(quaternion_inverse(zox_getv(head, Rotation3D)), sway), 1 / (zox_has(skeleton, Scale1) ? zox_getv(skeleton, Scale1) : 1));
+}
+
 void head_camera_bob_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
@@ -79,6 +90,7 @@ void head_camera_bob_system(iter* it) {
         }
         float3 eyes = head_camera_offset(world, e, head);
         eyes.y += bob->value * (1 - head_camera_bob);
+        eyes = float3_sub(eyes, float3_scale(head_camera_sway(world, e, head), 1 - head_camera_bob));
         eyes = float3_add(eyes, head_camera_lift(world, e, head, eyes));
         zox_setm(camera, LocalPosition3D, eyes);
     }

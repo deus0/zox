@@ -43,6 +43,11 @@ void bone_bodies_remove(ecs* world, entity skeleton) {
     }
     balance_release(world, skeleton);
     zox_remove(skeleton, Handling);
+    const entity owner = zox_get_parent(world, skeleton);
+    if (zox_valid(owner)) {
+        zox_remove(owner, GroundPush3D);
+        zox_remove(owner, MovePush3D);
+    }
     limbs_remove(world, skeleton);
     zox_remove(skeleton, SimulationNear);
     zox_remove(skeleton, PlantFeet);

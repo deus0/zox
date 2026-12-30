@@ -49,7 +49,9 @@ void zox_system_character3_move(ecs* world) {
         [in] physics3.Omega3D,
         [out] transforms3.Rotation3D,
         [out] physics3.Acceleration3D,
-        [out] physics3.Alpha3D
+        [out] physics3.Alpha3D,
+        [out] ?physics3.MovePush3D,
+        [in] ?physics3.GroundPush3D
     );
 }
 

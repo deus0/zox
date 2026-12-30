@@ -43,6 +43,8 @@ void character3_move_system(iter* it) {
     zox_sys_out(Rotation3D);
     zox_sys_out(Acceleration3D);
     zox_sys_out(Alpha3D);
+    zox_sys_out(MovePush3D);
+    zox_sys_in(GroundPush3D);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(MoveDirection, move);
@@ -52,6 +54,11 @@ void character3_move_system(iter* it) {
         zox_sys_o(Rotation3D, rotation);
         zox_sys_o(Acceleration3D, acceleration);
         zox_sys_o(Alpha3D, alpha);
+        // on its own feet it only asks: they give what they can (bones/sys/stand.c)
+        MovePush3D* asks = MovePush3D_ ? &MovePush3D_[i] : NULL;
+        if (asks) {
+            asks->value = float3_zero;
+        }
         if (zox_has(e, DisableMovement)) {
             continue;
         }
@@ -95,12 +102,17 @@ void character3_move_system(iter* it) {
         const float3 push_x = physics3_flatten(float4_rotate_float3(frame, (float3) { movement.x, 0, 0 }), up);
         // held back while the axis would pass its top speed (its velocity and push measured as it faced)
         const float4 inverse = float4_inverse(facing);
-        const float3 velocity_local = float4_rotate_float3(inverse, velocity->value);
-        const float3 acceleration_local = float4_rotate_float3(inverse, acceleration->value);
-        const physics_step step = character3_step(world, e);
+        const float3 velocity_local = float4_rotate_float3(inverse, asks && GroundPush3D_ ? GroundPush3D_[i].value.means : velocity->value);
+        const float3 acceleration_local = asks ? float3_zero : float4_rotate_float3(inverse, acceleration->value);
+        const physics_step step = asks ? physics_step_new(physics3_drag(1, grip), (float) zox_delta_time) : character3_step(world, e);
         const float3 pushed = acceleration->value;
         const float push_forward = character3_axis_push(step, velocity_local.z, acceleration_local.z, movement.z, max_speed.y);
         const float push_side = character3_axis_push(step, velocity_local.x, acceleration_local.x, movement.x, max_speed.x);
+        if (asks) {
+            asks->value = float3_add(movement.z ? float3_scale(push_z, push_forward / movement.z) : float3_zero,
+                movement.x ? float3_scale(push_x, push_side / movement.x) : float3_zero);
+            continue;
+        }
         if (movement.z) {
             acceleration->value = float3_add(acceleration->value, float3_scale(push_z, push_forward / movement.z));
         }

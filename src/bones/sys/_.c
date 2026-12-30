@@ -9,6 +9,7 @@
 #include "arm_swing.c"
 #include "arm_control.c"
 #include "balance.c"
+#include "stand.c"
 #include "arm_raise.c"
 #include "skeleton_meshes.c"
 #include "skeleton_gpu.c"

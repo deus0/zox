@@ -32,7 +32,7 @@ static byte zox_tst_balance_fall_ready(ecs* world) {
     }
     if (!zox_tst_balance_fall_npc) {
         zox_tst_balance_fall_npc = spawn_character3_npc(world, zox_tst_realm_humanoid(world, realm), realm, terrain, 1, 0, 0,
-            zox_tst_air_position(world, chunk, (float3) { 7, 5, 5 }), quaternion_identity, NULL);
+            zox_tst_air_position(world, chunk, (float3) { 7, 5, 7 }), quaternion_identity, NULL);
         return 0;
     }
     const entity e = zox_tst_balance_fall_npc;
@@ -50,7 +50,7 @@ static byte zox_tst_balance_fall_ready(ecs* world) {
             return 0;
         }
         if (zox_tst_balance_fall_frame > 40) {
-            physics3_kick(world, e, (float3) { 0, 0, 3.0f });
+            physics3_kick(world, e, (float3) { 0, 0, -3 });       // (and the hard one back over its floor)
             zox_tst_balance_fall_stage = 2;
             zox_tst_balance_fall_frame = 0;
         }

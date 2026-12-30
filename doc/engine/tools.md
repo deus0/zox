@@ -215,6 +215,18 @@ foot slid, how far a hand was off what it reached for, its lowest bone under the
 game that often, a frame each however slow the computer. Its realm needs characters, so the cube won't do: `--game`.
 The game films it by `--view-motion` ([view_motion.c](../../src/npcs/dbg/view_motion.c)).
 
+`ice` is two villagers and a guard side by side, from stone onto the realm's ice: one walks on, one stops and turns round, one runs, and the first is
+shoved near its end. `crossing` is the same on stone all the way. `--shove <m/s>` sets that shove and `shove`'s, `--grip` the ice's friction.
+`--panel eyes` films from where a headset on it would see (`stand_place`).
+
+```bash
+bash bsh/tool.sh view_motion stand,walk,run --game zoxel --falls 60 --shove 0,2.5,3.5 --grip 1,0.15 --fps 60,30
+```
+
+`--falls <seconds>` films nothing and counts how often one falls: eight of a kind, no two alike, on their way back and forth, each kicked every 4
+seconds from its own side. A line for each shove, grip of the floor, kind and frames a second asked. No window and no graphics card, a minute of
+eight takes about half a minute.
+
 ## view_ways: who gets past whom
 
 ```bash

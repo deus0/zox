@@ -219,6 +219,7 @@ static void view_character_genes(ecs* world, const ViewCharacter* view) {
     }
 }
 
+// (with no window it has no mesh, its bones are all there is)
 static byte view_character_built(ecs* world, entity e) {
     const entity skeleton = get_skeleton(world, e);
     if (!zox_valid(skeleton)) {
@@ -226,7 +227,7 @@ static byte view_character_built(ecs* world, entity e) {
     }
     if (zox_valid(zox_get_link(world, e, ModelLink))) {      // a body of its model's limbs, no parts
         const entity drawn = zox_get_link(world, skeleton, ActiveMesh);
-        return zox_valid(drawn) && !zox_has(drawn, SkeletonMeshStale) && is_skeleton_mesh_ready(world, drawn);
+        return headless || (zox_valid(drawn) && !zox_has(drawn, SkeletonMeshStale) && is_skeleton_mesh_ready(world, drawn));
     }
     const entity body = zox_get_child_by_id(world, e, zox_id(Body)), mesh = zox_get_link(world, skeleton, ActiveMesh);
     const entity hand = zox_get_link(world, skeleton, HandBoneLink);
@@ -234,7 +235,7 @@ static byte view_character_built(ecs* world, entity e) {
         return 0;       // what it leans on isn't in its hand yet
     }
     return zox_valid(body) && zox_getv(body, PartIndex) && zox_getv(e, BodyDirty) == zox_generate_body_end &&
-        zox_valid(mesh) && !zox_has(mesh, SkeletonMeshStale) && is_skeleton_mesh_ready(world, mesh);
+        (headless || (zox_valid(mesh) && !zox_has(mesh, SkeletonMeshStale) && is_skeleton_mesh_ready(world, mesh)));
 }
 
 static inline float view_character_block() {

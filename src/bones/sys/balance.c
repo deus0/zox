@@ -1,4 +1,5 @@
 // A near body's balance (Balance on its skeleton: its bones bodies, SimulationNear): its centre of mass over its feet
+//  (one that stands on its own feet goes by stand.c from where it tips on: a player's, a copy's and any other by what follows)
 //  - its shove is how fast it's pushed that it didn't mean: its velocity changing in a frame by more than its legs or drag
 //    could (a hit's kick, another body, a wall it ran into), gone at the ground's drag. What stops it holds it up too: half,
 //    and none of it at a run or slower (it stops on its feet).
@@ -32,6 +33,8 @@
 #define balance_foot 0.12f              // of its leg's length: a foot's size round its ankle
 #define balance_foot_most 2.0f          // of its leg's length: a foot further from its place isn't one it stands on
 #define balance_jump 0.5f               // metres in a frame past its speed's: it was put there
+#define feet_catch_time 0.15f           // a step's to catch itself (ik/sys/feet.c)
+#define stand_catch_time 0.08f          // and one on its own feet, a third harder a shove it catches than at 0.1 (sys/stand.c)
 #define balance_step_time 0.15f         // seconds ahead a step catches it
 #define balance_step_most 1.0f          // of its leg's length: the furthest a step reaches past what it stands on
 #define balance_reach_most 0.75f        // and from its place
@@ -61,9 +64,18 @@ typedef struct {
     byte legs;
     byte stepping;      // one's on its way
     float2 feet[balance_points_max];    // those it stands on, from under its centre of mass at rest
+    float2 offs[walk_legs_max];     // its feet, those in the air too, from where they'd be stood straight
+    entity thighs[balance_points_max];
+    byte legs_all;      // with those in the air
+    float lands;        // seconds till the one on its way is down
     float foot;         // their size
     float3 pushed;      // its middle's push over them this frame (balance_push)
 } balance_support;
+
+// on its own feet (stand.c)
+byte balance_stand(ecs* world, entity owner, body_balance* b, balance_support* s, byte walking, float dt);
+void stand_off(ecs* world, entity owner, body_balance* b, float3 velocity);
+void stand_goes(ecs* world, entity owner, body_balance* b, float3 off, float dt);
 
 static inline float2 balance_flat(const balance_support* s, float3 v) {
     return (float2) { float3_dot(v, s->right), float3_dot(v, s->front) };
@@ -104,7 +116,8 @@ static void balance_centre(ecs* world, const BoneLinks* bones, float3* rest, flo
 // its feet from under its centre of mass, its box without legs
 //  - one stepping holds where it is over the ground now: low, it's put down there if it has to be
 //  - a foot left behind as its body slides drags after it (its drag on the ground is its feet's): balance_slide_share of the way
-static void balance_support_get(ecs* world, entity owner, entity skeleton, const BoneLinks* bones, balance_support* s) {
+//  - planted: those down alone, where they are (sys/stand.c)
+static void balance_support_get(ecs* world, entity owner, entity skeleton, const BoneLinks* bones, balance_support* s, byte planted) {
     const float3 at = zox_getv(owner, Position3D);
     const float4 rotation = zox_getv(owner, Rotation3D);
     const float scale = zox_has(skeleton, Scale1) ? zox_getv(skeleton, Scale1) : 1;
@@ -114,9 +127,10 @@ static void balance_support_get(ecs* world, entity owner, entity skeleton, const
     const float3 velocity = physics3_flatten(zox_getv(owner, Velocity3D), s->up);
     const float3 sliding = float3_length(velocity) > 0.05f ? float3_normalize(velocity) : float3_zero;
     float ground = 0;
-    s->legs = s->stepping = 0;
+    s->legs = s->legs_all = s->stepping = 0;
+    s->lands = 0;
     s->leg = 0;
-    for (int i = 0; i < bones->length && s->legs < walk_legs_max; i++) {
+    for (int i = 0; i < bones->length && s->legs_all < walk_legs_max; i++) {
         const entity thigh = bones->value[i];
         const entity shin = zox_valid(thigh) && zox_has(thigh, ThighBone) && zox_has(thigh, FootPlant) ? bone_child_bone(world, thigh) : 0;
         const entity ankle = zox_valid(shin) ? bone_child_bone(world, shin) : 0;
@@ -132,14 +146,20 @@ static void balance_support_get(ecs* world, entity owner, entity skeleton, const
         const float3 foot = zox_getv(thigh, IKWeight) <= 0 || float3_distance(held, stands) > leg * balance_foot_most ? stands : held;
         s->leg = fmaxf(s->leg, leg);
         const float trails = fminf(0, float3_dot(float3_sub(foot, stands), sliding));
-        const float2 from = balance_flat(s, float3_sub(float3_sub(foot, float3_scale(sliding, trails * balance_slide_share)), over));
+        const float2 from = balance_flat(s, float3_sub(planted ? foot : float3_sub(foot, float3_scale(sliding, trails * balance_slide_share)), over));
         s->stepping |= step > 0;
-        s->feet[s->legs++] = from;
+        s->offs[s->legs_all++] = balance_flat(s, float3_sub(foot, stands));
         ground += float3_dot(stands, s->up);
+        if (planted && step > 0) {
+            s->lands = fmaxf(s->lands, (1 - step) * stand_catch_time);
+            continue;
+        }
+        s->thighs[s->legs] = thigh;
+        s->feet[s->legs++] = from;
     }
     const float3 half = zox_has(owner, Bounds3D) ? zox_getv(owner, Bounds3D) : float3_single(0.25f);
-    if (s->legs) {
-        ground /= s->legs;
+    if (s->legs_all) {
+        ground /= s->legs_all;
         s->foot = s->leg * balance_foot;
     } else {
         ground = float3_dot(at, s->up) - half.y;
@@ -154,10 +174,15 @@ static inline float4 balance_turned(ecs* world, entity owner, const body_balance
     return quaternion_rotate(zox_getv(owner, Rotation3D), quaternion_inverse(b->rotation));
 }
 
-// put somewhere else (a portal, a respawn), not moved there: it goes on as it was, turned as its body is
-static void balance_jumped(ecs* world, entity owner, body_balance* b, float dt) {
+// put somewhere else (a portal, a respawn), not moved there
+static byte balance_put(ecs* world, entity owner, const body_balance* b, float dt) {
     const float speed = fmaxf(float3_length(b->velocity), float3_length(zox_getv(owner, Velocity3D)));
-    if (float3_distance(zox_getv(owner, Position3D), b->position) < speed * dt * 2 + balance_jump) {
+    return float3_distance(zox_getv(owner, Position3D), b->position) >= speed * dt * 2 + balance_jump;
+}
+
+// then it goes on as it was, turned as its body is
+static void balance_jumped(ecs* world, entity owner, body_balance* b, float dt) {
+    if (!balance_put(world, owner, b, dt)) {
         return;
     }
     const float4 turn = balance_turned(world, owner, b);
@@ -384,6 +409,17 @@ static void balance_fallen(ecs* world, entity owner, entity skeleton, body_balan
     }
 }
 
+// one that stands on its feet is given what they press, once its legs are on it (a body just built has its bones' tags next frame)
+static void stand_on(ecs* world, entity owner, const BoneLinks* bones) {
+    for (int i = 0; i < bones->length; i++) {
+        if (zox_valid(bones->value[i]) && zox_has(bones->value[i], ThighBone) && zox_has(bones->value[i], FootSlide)) {
+            zox_set(owner, GroundPush3D, { { .holds = 0 } });
+            zox_set(owner, MovePush3D, { float3_zero });
+            return;
+        }
+    }
+}
+
 void balance_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
@@ -424,9 +460,18 @@ void balance_system(iter* it) {
         const ushort locks = zox_has(owner, MovementLocks) ? zox_getv(owner, MovementLocks) : 0;
         const byte held = locks & ~movement_lock_fallen || (!locks && zox_has(owner, DisableMovement));
         const byte airborne = air->value > 0.5f || fabsf(float3_dot(velocity, s.up)) > walk_air_speed;
-        const float3 shoved = held || airborne || !b->known ? float3_zero : balance_shoved(world, owner, b, &s, velocity, dt);
+        const byte stands = zox_has(owner, GroundPush3D);
+        if (!stands && zox_has(owner, StandsOnFeet)) {
+            stand_on(world, owner, bones);
+        }
+        const float3 shoved = held || airborne || !b->known || stands ? float3_zero : balance_shoved(world, owner, b, &s, velocity, dt);
         if (b->state && b->known) {
             balance_jumped(world, owner, b, dt);
+        }
+        const byte put = !b->known || balance_put(world, owner, b, dt);
+        if (stands && (put || held || airborne || b->state >= balance_falling)) {
+            stand_off(world, owner, b, physics3_flatten(velocity, s.up));
+            stand_goes(world, owner, b, float3_zero, put ? 1 : dt);
         }
         b->velocity = velocity;
         b->position = zox_getv(owner, Position3D);
@@ -441,7 +486,7 @@ void balance_system(iter* it) {
             }
             continue;
         }
-        if (!b->state) {
+        if (!b->state && !stands) {
             b->brace *= expf(-balance_calm_rate * dt);
             b->brace = b->brace < 0.005f ? 0 : b->brace;
             if (float3_equals(shoved, float3_zero) && float3_equals(s.pushed, float3_zero)) {
@@ -453,9 +498,14 @@ void balance_system(iter* it) {
         s.front = float3_length(front) > 0.1f ? float3_normalize(front) :
             float3_normalize(physics3_flatten(float4_rotate_float3(rotation, float3_up), s.up));
         s.right = float3_cross(s.up, s.front);
-        balance_support_get(world, owner, e, bones, &s);
+        balance_support_get(world, owner, e, bones, &s, stands && b->state < balance_falling);
         if (b->state >= balance_falling) {
             balance_fallen(world, owner, e, b, &s, dip, dt);
+            continue;
+        }
+        if (stands && !s.legs_all) {
+            stand_off(world, owner, b, physics3_flatten(velocity, s.up));     // (its legs aren't on it yet)
+            stand_goes(world, owner, b, float3_zero, dt);
             continue;
         }
         b->shove = float3_add(b->shove, shoved);
@@ -465,14 +515,17 @@ void balance_system(iter* it) {
             b->reach = float3_zero;
             continue;
         }
-        const byte lost = balance_tip(world, owner, b, &s, walk->value, dt);
+        const byte lost = stands ? balance_stand(world, owner, b, &s, walk->value, dt) : balance_tip(world, owner, b, &s, walk->value, dt);
         dip->value = fmaxf(dip->value, balance_dip * b->brace);
-        if (lost && s.legs) {
+        if (lost && s.legs_all) {
+            if (stands) {
+                stand_off(world, owner, b, physics3_flatten(velocity, s.up));
+            }
             movement_lock(world, owner, movement_lock_fallen);
             b->reach = float3_zero;
             b->facing = s.front;
             balance_state_set(b, balance_falling);
-        } else if (float3_length(b->shove) < 0.05f && float3_length(b->tip) < 0.02f * s.leg && float3_length(b->tipping) < 0.05f) {
+        } else if (!stands && float3_length(b->shove) < 0.05f && float3_length(b->tip) < 0.02f * s.leg && float3_length(b->tipping) < 0.05f) {
             balance_still(b);
             balance_state_set(b, balance_steady);
         } else {

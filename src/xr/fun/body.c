@@ -114,7 +114,7 @@ static inline float3 xr_stick_lead_now(ecs* world, entity character) {
     if (!xr_stick_started) {
         return float3_zero;
     }
-    const float3 now = zox_getv(character, Position3D);
+    const float3 now = stand_place(world, character);
     float3 base = character != xr_stick_body ? float3_zero : float3_sub(xr_stick_lead, float3_sub(now, xr_stick_body_from));
     base.y = 0;
     float3 stick = float3_scale(xr_stick_frame_velocity, xr_stick_frame_dt);
@@ -267,8 +267,8 @@ static void xr_view_turn(ecs* world, entity character, float turn) {
     }
 }
 
-// where the view's body stands now (skeleton_now): carried to the view's facing and the body's standing place (its
-//  height held at the last upright one while it's down): the body's turning and tipping never move the view
+// where the view's body stands now (skeleton_now): carried to the view's facing and the body's standing place (stand_place: it
+//  doesn't sway with the body over its feet, its height held at the last upright one while it's down): the body's turning and tipping never move the view
 static skeleton_now xr_body_now(ecs* world, entity character, entity skeleton) {
     skeleton_now now = skeleton_now_get(world, skeleton);
     if (!zox_valid(skeleton)) {
@@ -277,7 +277,7 @@ static skeleton_now xr_body_now(ecs* world, entity character, entity skeleton) {
     // the view's facing for the body's: the body turning after the view doesn't swing the neck
     const float4 level = xr_stick_started ? quaternion_rotate(xr_view_rotation, quaternion_inverse(xr_body_turn_around())) :
         xr_body_level(world, character);
-    float3 stand = zox_getv(character, Position3D);
+    float3 stand = stand_place(world, character);
     if (xr_stick_started && !xr_body_is_upright(world, character)) {
         const float3 up = character_up(world, character);
         stand = float3_add(stand, float3_scale(up, float3_dot(float3_sub(xr_body_stand, stand), up)));
@@ -507,7 +507,7 @@ void xr_room_walk_system(iter* it) {
         xr_ghost_off = float3_zero;
     }
     xr_stick_started = 1;
-    xr_stick_body_from = zox_getv(character, Position3D);
+    xr_stick_body_from = stand_place(world, character);
     xr_stick_body = character;
     xr_stick_frame_velocity = xr_stick_velocity;
     xr_stick_frame_dt = (float) zox_delta_time;

@@ -143,6 +143,22 @@ down, getting up: one body goes through them by its own weight, nothing plays an
   By the engine's own frames: `balance_fall` (a villager on real ground), `fall_view` (a first person view).
 - It costs a body 0.08 microseconds steady, 1.5 stumbling, its head 0.23 (release, 128 bodies, 2026-12-25, `perf_locomotion`).
 
+### On its own feet
+
+A near npc (`StandsOnFeet`, on its prefab) is moved and held by what its feet press on the ground and nothing else (`bones/sys/stand.c`). A
+player's body, a copy over the network, one far off and one without legs go by the rule above.
+
+- Its tip is no number: it's where its middle is over its planted feet. Pressing on one side of its middle the ground pushes it to the other,
+  worked out exactly for a frame, so it's the same at any frame rate.
+- It writes one thing, whole: `GroundPush3D` on the body, the push, whether its feet have it, and how fast it means to go. The body's step takes
+  it in place of the ground's drag ([physics.md](physics.md#a-frame)).
+- The move doesn't push it, it asks (`MovePush3D`), and gets as much as a leg reaches for. All else that changes its velocity is a shove's.
+- A foot holds sideways as much as its block's grip (`FootGrip`, `BlockFriction`) of what it carries. Past that it slides (`FootSlide`).
+- It catches itself by quicker steps than a player's (`stand_catch_time`), one after the other, each down where its leg gets to by then.
+- `stand_place` is where it stands: straight over its feet, eased as they land. A view goes there and not with its body (`xr_body_now`,
+  `head_camera_bob_system`, which leaves a share of the sway in).
+- Tst, manual: `stand_grip`, `stand_rates`, `stand_view`. How often one falls: `view_motion --falls` ([tools.md](../engine/tools.md)).
+
 ## Handling
 
 `src/bones/handling`: a near body reaches for, holds, pushes and drags real things (`Loose3D`,

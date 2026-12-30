@@ -109,6 +109,8 @@ static void zox_tst_loco_spawn(ecs* world, int i) {
         zox_setv(l->thigh, FootFacing, float3_zero);
         zox_setv(l->thigh, FootStepFrom, float3_zero);
         zox_setv(l->thigh, FootLift, 0);
+        zox_setv(l->thigh, FootGrip, 1);
+        zox_setv(l->thigh, FootSlide, float3_zero);
         zox_setv(l->thigh, FootStep, 0);
     }
     zox_setv(skeleton, CrouchState, kind->crouch);

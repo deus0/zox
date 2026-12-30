@@ -254,6 +254,8 @@ static void spawn_part_bones(ecs* world, part_bones* b, const part_bone* parent,
         zox_setv(e, FootFacing, float3_zero);
         zox_setv(e, FootStepFrom, float3_zero);
         zox_setv(e, FootLift, 0);
+        zox_setv(e, FootGrip, 1);
+        zox_setv(e, FootSlide, float3_zero);
         zox_setv(e, FootStep, 0);
     }
     // Now Recursively add parts

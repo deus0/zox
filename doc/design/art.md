@@ -42,6 +42,19 @@ Ideas from Japanese art that we work by:
 - **One line through it:** a sweep that runs from head to foot, or from hilt to tip, across all its parts
 - **Alike, not the same:** a row of windows, a crest of spikes: each a little other than the last
 
+## The core shape
+
+What makes a person ours is the shape under everything else, one anime shape that all of them share. It's how you'd know the game from a single dark figure.
+
+- **Colour and size don't touch it.** Tall or short, slight or heavy, any skin, hair or clothes: genes move how much, never how the line runs. In flat black and scaled to
+  one height, any crowd looks drawn by the same hand
+- **What it is:** a big round skull over a small face that narrows to the chin, a slim neck, a short body and long legs, limbs that taper in long curves to small wrists, knees
+  and ankles, and hands and feet drawn simply. One line runs from the ear over the shoulder to the hand, and another from the armpit in to the waist, out over the hip and down to
+  the foot
+- **Real anatomy is under it and serves it.** It says where a curve swells and why. Where the two disagree the anime line wins
+- **Strong isn't swollen.** Muscle makes a line firmer and an edge clearer. A strong man is broad and still lean, his shoulders run out of his neck and are no balls set on it
+- **A race may have another core**, on purpose and only as its own skeleton: that's what makes it a race and not a person in another colour. The rest of the game's style stays
+
 ## In voxels
 
 - A curve is steps that grow or shrink evenly (4, 3, 2, 1, 1). Steps that jump about look broken, equal ones look like a stair

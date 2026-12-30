@@ -2,15 +2,20 @@
 //  (bsh/tools/view_motion.sh, which makes its clips of what's written here)
 //  - death, shove (a hit, then one that floors it), walk, run, stop, stairs, slope, punch, reach, stand: it lands, stands a
 //    moment, and it's done to it as the game does it. A reach and a punch into a wall, a death on stairs and over an edge too
+//  - crossing, ice: two villagers and a guard side by side, one walks on, one stops and turns round, one runs, and near its end the
+//    first is shoved. Stone all the way, or the realm's ice from view_motion_ice_at (--view-motion-grip is then the ice's)
 //  - alone in a world of its own: a stone floor in chunks of air, a smooth terrain for a slope. By every system the game
 //    runs, near, so its bones are bodies
 //  - its cameras go along with it, not with each sway of it
 //  - each frame a step long whatever it took: frame_<n>.bmp, and what its feet, hands and bones did, a line at the end
 //  - --view-motion-kind <kind>: as view_character's, a villager unless said; --view-motion-seed <the realm's>
-//  - --view-motion-fps <n>: the game's steps a second; --view-motion-panel <front|side|back|above|round>: that one alone,
-//    round closer and turning round it, once in view_motion_round_seconds
+//  - --view-motion-fps <n>: the game's steps a second; --view-motion-panel <front|side|back|above|round|eyes>: that one
+//    alone, round closer and turning round it, once in view_motion_round_seconds, eyes a headset's view from it (stand_place)
 //  - --view-motion-out <folder>
 //  - --view-motion-crowd <n>: that many of them do it, none filmed: what their bodies cost a frame, over its last half
+//  - --view-motion-falls <seconds>: a crowd in a row, no two alike, does it over and over that long, back and forth along its way: how often one
+//    falls, a headless run's too. --view-motion-shove <speed>: each kicked that hard every view_motion_shoves seconds, from ways
+//    round it. --view-motion-grip <friction>: its floor's
 #define view_motion_chunks 5            // ahead of where it starts, a row of three across
 #define view_motion_floor 3             // the floor's blocks up its chunks
 #define view_motion_height 100          // its chunks up, out of sight of the menu's scene
@@ -27,15 +32,24 @@
 #define view_motion_slack 0.1f          // metres it goes before its cameras do, staying where it is
 #define view_motion_room 1.6f           // of its height, what its cameras show
 #define view_motion_round (view_character_panels + 1)    // a panel that goes round it, closer
+#define view_motion_eyes (view_character_panels + 2)     // where a headset would see it from
+#define view_motion_eyes_up 0.92f       // of its height
 #define view_motion_round_room 1.15f
 #define view_motion_round_seconds 10.0f
 #define view_motion_bones 64
 #define view_motion_crowd_most 32
-#define view_motion_systems 5
+#define view_motion_systems 7
+#define view_motion_shoves 4.0f         // seconds between them
+#define view_motion_ice_at 3.0f         // metres ahead
+#define view_motion_cast 3              // who crosses it
+#define view_motion_cast_apart 1.0f     // metres
+#define view_motion_cast_room 1.7f      // of one's
+#define view_motion_there 9.0f          // metres ahead a crowd turns round at
+#define view_motion_lanes 1.4f         // metres between one counted and the next: none knocks another over
 
 enum { view_motion_death, view_motion_shove, view_motion_walk, view_motion_run, view_motion_stop, view_motion_upstairs,
     view_motion_upslope, view_motion_punch, view_motion_reach, view_motion_stand, view_motion_punch_wall, view_motion_reach_wall,
-    view_motion_death_stairs, view_motion_death_edge, view_motion_jump, view_motion_crouch, view_motion_drop, view_motions };
+    view_motion_death_stairs, view_motion_death_edge, view_motion_jump, view_motion_crouch, view_motion_drop, view_motion_crossing, view_motion_ice, view_motions };
 typedef struct {
     const char* name;
     float seconds;      // filmed, after it stood
@@ -44,7 +58,8 @@ typedef struct {
 static const view_motion_kind view_motion_kinds[view_motions] = { { "death", 4, 0 }, { "shove", 7, 0 }, { "walk", 4, 1 },
     { "run", 3, 1 }, { "stop", 3.5f, 1 }, { "stairs", 5, 1 }, { "slope", 4, 1 }, { "punch", 3, 0 }, { "reach", 3, 0 }, { "stand", 10, 0 },
     { "punch_wall", 3, 0 }, { "reach_wall", 3, 0 }, { "death_stairs", 5, 0 }, { "death_edge", 5, 0 },
-    { "jump", 4, 1 }, { "crouch", 5, 1 }, { "drop", 3, 1 } };
+    { "jump", 4, 1 }, { "crouch", 5, 1 }, { "drop", 3, 1 }, { "crossing", 12, 1 }, { "ice", 12, 1 } };
+static const char* view_motion_cast_kinds[view_motion_cast] = { "villager", "guard", "villager" };
 
 enum { view_motion_opens, view_motion_generates, view_motion_lays, view_motion_builds, view_motion_lands, view_motion_films, view_motion_ends };
 
@@ -80,9 +95,25 @@ typedef struct {
     entity others[view_motion_crowd_most];
     double costs[view_motion_systems];  // seconds, over the frames they're taken
     int cost_frames;
+    float falls_for, shove, grip;       // seconds they're counted, 0 not; a kick's speed, 0 none; its floor's friction, 0 as it is
+    int shoved;                 // kicks given
+    byte was[view_motion_crowd_most + 1];       // each one's balance the frame before
+    byte back[view_motion_crowd_most + 1];      // on its way back
+    int kicked[view_motion_crowd_most + 1];     // its kicks so far
+    int falls, down_frames, off_frames, fall_frames;
+    double went;                // metres, all of them
 } ViewMotion;
 zoxc_custom(ViewMotion);
 zox_tag(ViewMotions);       // at it: its system runs only then
+
+static inline byte view_motion_casts(const ViewMotion* view) {
+    return view->motion == view_motion_crossing || view->motion == view_motion_ice;
+}
+
+// how many are with it
+static inline int view_motion_others(const ViewMotion* view) {
+    return view_motion_casts(view) && !view->crowd ? view_motion_cast - 1 : int_max(0, view->crowd - 1);
+}
 
 // blocks its floor rises from where it starts, that many blocks ahead of it
 static int view_motion_rises(const ViewMotion* view, int ahead) {
@@ -161,13 +192,13 @@ static void view_motion_open_land(ecs* world, const ViewMotion* view) {
 }
 
 // a chunk's stone: the floor, what rises from it
-static void view_motion_lay_chunk(const ViewMotion* view, VoxelNodeQueue* queue, int length, int x, int z, byte laid, byte stair) {
+static void view_motion_lay_chunk(const ViewMotion* view, VoxelNodeQueue* queue, int length, int x, int z, byte laid, byte stair, byte ice, int ice_at) {
     for (int bx = 0; bx < length; bx++) for (int bz = 0; bz < length; bz++) {
         const int ahead = z * length + bz - length / 2;
-        const int up = x && view->motion == view_motion_upstairs ? 0 : view_motion_rises(view, ahead);
+        const int up = x && view->motion == view_motion_upstairs && !view->falls_for ? 0 : view_motion_rises(view, ahead);
         for (int i = int_min(0, up); i <= up; i++) {
             const byte rises = i == up && view_motion_stepped(view) && view_motion_rises(view, ahead - 1) < up;
-            a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .value = rises ? stair : laid, .position = (byte3) { bx, view_motion_floor + i, bz } });
+            a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .value = rises ? stair : ahead >= ice_at ? ice : laid, .position = (byte3) { bx, view_motion_floor + i, bz } });
         }
     }
 }
@@ -179,6 +210,11 @@ static void view_motion_lay(ecs* world, ViewMotion* view) {
     const entity stone = zox_get_child_by_id(world, view->realm, zox_id(BlockStone));
     const entity stairs = zox_get_child_by_id(world, view->realm, zox_id(BlockStairs));
     const byte laid = zox_valid(stone) ? zox_getv(stone, BlockIndex) : 1;
+    const entity ice = view->motion == view_motion_ice ? zox_get_child_by_id(world, view->realm, zox_id(BlockIce)) : 0;
+    const entity gripped = ice ? ice : stone;
+    if (view->grip > 0 && zox_valid(gripped)) {
+        zox_set(gripped, BlockFriction, { view->grip });
+    }
     if (view_motion_stepped(view) && !zox_valid(stairs)) {
         zox_loge("[view_motion] the realm has no stairs");
     }
@@ -187,7 +223,7 @@ static void view_motion_lay(ecs* world, ViewMotion* view) {
         const entity chunk = int3_hashmap_get(chunks, (int3) { x, height, z });
         if (zox_valid(chunk)) {
             view_motion_lay_chunk(view, zox_getm(chunk, VoxelNodeQueue), length, x, z, laid,
-                zox_valid(stairs) ? zox_getv(stairs, BlockIndex) : laid);
+                zox_valid(stairs) ? zox_getv(stairs, BlockIndex) : laid, zox_valid(ice) ? zox_getv(ice, BlockIndex) : laid, (int) (view_motion_ice_at / scale));
         }
     }
     const float middle = (length / 2 + 0.5f) * scale;
@@ -206,12 +242,17 @@ static void view_motion_lay_slope(ecs* world, ViewMotion* view) {
     zox_add(view->terrain, Dirty);
 }
 
-static entity view_motion_spawn(ecs* world, const ViewMotion* view, float3 off) {
-    const entity kind = view_character_kind(world, view->realm, view->kind);
+// how far aside of its middle one of a row is
+static inline float view_motion_across(const ViewMotion* view, int i) {
+    return (i + 1) / 2 * (i % 2 ? 1 : -1) * (view->falls_for > 0 ? view_motion_lanes : view_motion_casts(view) ? view_motion_cast_apart : 0.9f);
+}
+
+static entity view_motion_spawn(ecs* world, const ViewMotion* view, const char* name, int seed, float3 off) {
+    const entity kind = view_character_kind(world, view->realm, name);
     if (!zox_valid(kind)) {
         return 0;
     }
-    const entity e = spawn_character3_npc(world, kind, view->realm, view->terrain, view->seed, 0, 0,
+    const entity e = spawn_character3_npc(world, kind, view->realm, view->terrain, seed, 0, 0,
         float3_add(view->start, float3_add(off, (float3) { 0, 0.75f, 0 })), quaternion_identity, NULL);
     zox_setv(e, DefaultBehaviour, zox_behaviour_idle);
     zox_remove(e, Jumper);      // npcs hop now and then by chance: filmed, it does what it is told
@@ -228,6 +269,20 @@ static void view_motion_go(ecs* world, entity e, byte goes, byte runs) {
     zox_setv(e, TargetPosition, float3_add(zox_getv(e, Position3D), (float3) { 0, 0, 10 }));
     if (zox_has(e, Running) != runs) {
         zox_set_tag(e, Running, runs);
+    }
+}
+
+// one of those who cross, by which it is
+static void view_motion_cross(ecs* world, ViewMotion* view, int i, entity e, float t) {
+    const byte turns = i == 1 && t > 6.5f && t < 8;
+    view_motion_go(world, e, i != 1 || t < 5.5f || t > 6.5f, i == 2 && t > 4 && t < 6);
+    if (turns) {
+        zox_setv(e, TargetPosition, float3_add(zox_getv(e, Position3D), (float3) { 0, 0, -10 }));
+    }
+    if (!i && !view->step && t > 9.5f) {
+        const float speed = view->shove > 0 ? view->shove : 2.5f;
+        physics3_kick(world, e, (float3) { speed * 0.8f, 0, speed * 0.6f });
+        view->step = 1;
     }
 }
 
@@ -252,7 +307,7 @@ static void view_motion_do(ecs* world, ViewMotion* view, float t) {
             return;
         case view_motion_shove:
             if (view->step == 0 || (view->step == 1 && t > 2)) {
-                view_motion_hit(world, e, view->step ? 13 : 3);
+                view_motion_hit(world, e, view->shove > 0 ? view->shove : view->step ? 13 : 3);
                 view->step++;
             }
             return;
@@ -402,7 +457,7 @@ static void view_motion_report(ecs* world, const ViewMotion* view) {
 static void view_motion_cost_add(ecs* world, entity system, double seconds, byte multi_threaded, void* ctx) {
     (void) world, (void) multi_threaded;
     const entity systems[view_motion_systems] = { zox_id(terrain_collision_system), zox_id(bone_bodies_system), zox_id(feet_plant_system),
-        zox_id(leg_ik_system), zox_id(arm_ik_system) };
+        zox_id(leg_ik_system), zox_id(arm_ik_system), zox_id(balance_system), zox_id(character3_move_system) };
     for (byte i = 0; i < view_motion_systems; i++) {
         ((ViewMotion*) ctx)->costs[i] += system == systems[i] ? seconds : 0;
     }
@@ -416,9 +471,56 @@ static void view_motion_cost(ecs* world, ViewMotion* view, float left) {
     view->cost_frames++;
     if (left <= 0) {
         const double micro = 1000000.0 / view->cost_frames;
-        zox_log("[view_motion] [%i] of them, microseconds a frame: collisions [%.1f] muscles [%.1f] feet [%.1f] leg ik [%.1f] arm ik [%.1f]", view->crowd,
-            view->costs[0] * micro, view->costs[1] * micro, view->costs[2] * micro, view->costs[3] * micro, view->costs[4] * micro);
+        zox_log("[view_motion] [%i] of them, microseconds a frame: collisions [%.1f] muscles [%.1f] feet [%.1f] leg ik [%.1f] arm ik [%.1f] balance [%.1f] move [%.1f]", view->crowd,
+            view->costs[0] * micro, view->costs[1] * micro, view->costs[2] * micro, view->costs[3] * micro, view->costs[4] * micro, view->costs[5] * micro,
+            view->costs[6] * micro);
     }
+}
+
+// one of a crowd counted: back and forth, kicked as the rest are, what its balance came to
+static void view_motion_count(ecs* world, ViewMotion* view, int i, float t) {
+    const entity e = i ? view->others[i - 1] : view->npc;
+    const entity skeleton = get_skeleton(world, e);
+    if (!zox_valid(skeleton) || !zox_has(skeleton, Balance)) {
+        return;
+    }
+    const float3 at = zox_getv(e, Position3D), velocity = zox_getv(e, Velocity3D);
+    if (view_motion_kinds[view->motion].goes) {
+        const float ahead = at.z - view->start.z;
+        view->back[i] = view->back[i] ? ahead > 0.5f : ahead > view_motion_there;
+        view_motion_go(world, e, 1, view->motion == view_motion_run);
+        zox_setv(e, TargetPosition, ((float3) { view->start.x + view_motion_across(view, i), at.y, view->start.z + (view->back[i] ? -3 : view_motion_there + 3) }));
+    }
+    // (each at its own moment and from its own side, and the other way after, so none ends up far off)
+    const float turn = t / view_motion_shoves - i / (float) int_max(1, view->crowd);
+    if (view->shove > 0 && turn >= view->kicked[i] + 1) {
+        const int before = view->kicked[i]++;
+        const float way = (before / 2 + i * 5) * 2.4f + before % 2 * M_PI;
+        physics3_kick(world, e, (float3) { sinf(way) * view->shove, 0, cosf(way) * view->shove });
+        view->shoved++;
+    }
+    const byte state = zox_get(skeleton, Balance)->value.state, was = view->was[i];
+    view->falls += state == balance_falling && was < balance_falling;
+    view->off_frames += state == balance_unsteady;
+    view->down_frames += state >= balance_falling;
+    view->fall_frames++;
+    view->went += sqrtf(velocity.x * velocity.x + velocity.z * velocity.z) / view->fps;
+    view->was[i] = state;
+}
+
+static void view_motion_counts(ecs* world, ViewMotion* view, float t, float left) {
+    const int bodies = int_max(1, view->crowd);
+    for (int i = 0; i < bodies; i++) {
+        view_motion_count(world, view, i, t);
+    }
+    if (left > 0) {
+        return;
+    }
+    const float minutes = int_max(1, view->fall_frames) / (float) view->fps / 60;
+    zox_log("[view_motion] falls: %s, shoved [%.1f] grip [%.2f] at %i a second, [%i] bodies [%.1f] minutes in all: [%.2f] falls a minute, [%.0f]%% of [%i] shoves, "
+        "stumbles [%.0f]%% of the time, down [%.0f]%%, goes [%.2f] m a second", view_motion_kinds[view->motion].name, view->shove, view->grip,
+        view->fps, bodies, minutes, view->falls / minutes, view->falls * 100.0f / int_max(1, view->shoved), view->shoved, view->off_frames * 100.0f / int_max(1, view->fall_frames),
+        view->down_frames * 100.0f / int_max(1, view->fall_frames), view->went / (minutes * 60));
 }
 
 static inline byte view_motion_angles(const ViewMotion* view) {
@@ -427,9 +529,17 @@ static inline byte view_motion_angles(const ViewMotion* view) {
 
 static void view_motion_look(ecs* world, ViewMotion* view) {
     const byte turns = view->panel == view_motion_round;
-    const float tall = (turns ? view_motion_round_room : view_motion_room) * view->tall;
+    float tall = (turns ? view_motion_round_room : view_motion_room) * (view_motion_casts(view) ? view_motion_cast_room : 1) * view->tall;
     const byte goes = view_motion_kinds[view->motion].goes;
-    const float3 at = zox_getv(view->npc, Position3D);
+    float3 at = zox_getv(view->npc, Position3D);
+    const int others = view->crowd ? 0 : view_motion_others(view);
+    for (int i = 0; i < others; i++) {
+        at = float3_lerp(at, zox_getv(view->others[i], Position3D), 1.0f / (i + 2));
+    }
+    for (int i = 0; i < others; i++) {
+        // all of them seen, however far apart they end up
+        tall = fmaxf(tall, (float3_distance(at, zox_getv(view->others[i], Position3D)) * 2 + view->tall) / view_motion_wide);
+    }
     const float slack = goes ? 0 : view_motion_slack;
     float3 off = { at.x - view->middle.x, 0, at.z - view->middle.z };
     const float far_off = float3_length(off);
@@ -441,10 +551,16 @@ static void view_motion_look(ecs* world, ViewMotion* view) {
     const float away = view_away(tall, view_character_fill, view_character_fov);
     for (byte i = 0; i < view_motion_angles(view); i++) {
         const float angle = 2 * M_PI * view->shots / (view_motion_round_seconds * view->fps);
-        const float3 way = turns ? (float3) { sinf(angle), 0.12f, cosf(angle) } : view_character_ways[view->panel ? view->panel - 1 : i];
+        const float3 way = turns ? (float3) { sinf(angle), 0.12f, cosf(angle) } : view_character_ways[view->panel && view->panel <= view_character_panels ? view->panel - 1 : i];
         const float3 eye = float3_add(view->middle, float3_scale(float3_normalize(way), away));
         zox_setv(view->cameras[i], Position3D, eye);
         zox_setv(view->cameras[i], Rotation3D, camera_look_at(eye, view->middle));
+    }
+    if (view->panel == view_motion_eyes) {
+        const float3 stands = stand_place(world, view->npc);
+        const float3 eye = { stands.x, view_motion_ground(view, view_motion_scale(world, view), stands) + view->tall * view_motion_eyes_up, stands.z + 0.15f };
+        zox_setv(view->cameras[0], Position3D, eye);
+        zox_setv(view->cameras[0], Rotation3D, camera_look_at(eye, float3_add(eye, (float3) { 0, -0.35f, 1 })));
     }
 }
 
@@ -468,7 +584,7 @@ static void view_motion_open(ecs* world, ViewMotion* view) {
         view->cameras[i] = spawn_viewport_camera(world, main_app, view->middle, quaternion_identity, view_character_fov,
             viewport_grid_cell(i, across, count / across));
         zox_setv(view->cameras[i], Color, view_character_behind);
-        for (int j = -6; j <= 40; j++) {
+        for (int j = -6; j <= 40 && !view_motion_casts(view); j++) {
             float3 from = { view->start.x - 2, 0, view->start.z + (j + 0.5f) * 0.5f };
             from.y = view_motion_ground(view, view_motion_scale(world, view), from) + 0.005f;
             const entity line = spawn_line3_alpha(world, from, float3_add(from, (float3) { 4, 0, 0 }), 3, 0, view_character_line);
@@ -476,12 +592,15 @@ static void view_motion_open(ecs* world, ViewMotion* view) {
         }
     }
     zox_delete_safe(zox_get_link(world, view->npc, MarkerLink));     // a quest's over its head
+    for (int i = 0; i < view_motion_others(view); i++) {
+        zox_delete_safe(zox_get_link(world, view->others[i], MarkerLink));
+    }
 }
 
 // a frame of it: the stage it's at next
 static byte view_motion_stage(ecs* world, ViewMotion* view) {
     const float t = view->frames / (float) view->fps - view_motion_stands;
-    const float left = view_motion_kinds[view->motion].seconds - t;
+    const float left = (view->falls_for > 0 ? view->falls_for : view_motion_kinds[view->motion].seconds) - t;
     switch (view->stage) {
         case view_motion_opens:
             if (!zox_valid(local_game) || !zox_valid(main_app) || view->frames < 5) {
@@ -520,24 +639,27 @@ static byte view_motion_stage(ecs* world, ViewMotion* view) {
                 return view_motion_builds;      // its ground's in
             }
             if (!zox_valid(view->npc)) {
-                view->npc = view_motion_spawn(world, view, float3_zero);
-                for (int i = 0; i < view->crowd - 1; i++) {
+                const byte casts = view_motion_casts(view) && !view->crowd;
+                view->npc = view_motion_spawn(world, view, casts ? view_motion_cast_kinds[0] : view->kind, view->seed, float3_zero);
+                for (int i = 0; i < view_motion_others(view); i++) {
                     const int k = i + 1;        // rows of ten, a metre apart
-                    view->others[i] = view_motion_spawn(world, view, (float3) { (k % 10 + 1) / 2 * (k % 2 ? 0.9f : -0.9f), 0, k / 10 });
+                    view->others[i] = view_motion_spawn(world, view, casts ? view_motion_cast_kinds[k] : view->kind, view->seed + (casts || view->falls_for > 0 ? k : 0), (float3) { view_motion_across(view, k % 10), 0, k / 10 });
                 }
                 return zox_valid(view->npc) ? view_motion_builds : view_motion_ends;
             }
             if (!view_character_built(world, view->npc)) {
                 return view_motion_builds;
             }
-            for (int i = 0; i < view->crowd - 1; i++) {
+            for (int i = 0; i < view_motion_others(view); i++) {
                 if (!view_character_built(world, view->others[i])) {
                     return view_motion_builds;
                 }
             }
             bodies_simulation_refresh(world);   // (a smooth terrain has no chunk to bring it near by)
             view_motion_size(world, view);
-            view_motion_open(world, view);
+            if (!view->falls_for && !headless) {
+                view_motion_open(world, view);
+            }
             zox_time_step = 1.0 / view->fps;
             return view_motion_lands;
         case view_motion_lands:
@@ -550,13 +672,24 @@ static byte view_motion_stage(ecs* world, ViewMotion* view) {
             return (zox_has(view->npc, FloatHeight) ? view->frames > view->fps * 5 : zox_getv(view->npc, Grounded) == ground_state_grounded) &&
                 zox_has(view->npc, SimulationNear) && view->frames > view->fps ? view_motion_films : view_motion_lands;
         default:
+            if (view->falls_for > 0) {
+                if (t >= 0) {
+                    view_motion_counts(world, view, t, left);
+                }
+                return left > 0 ? view_motion_films : view_motion_ends;
+            }
             if (t >= 0) {
-                for (int i = 0; i < view->crowd - 1; i++) {
+                for (int i = 0; i < view->crowd - 1 && !view_motion_casts(view); i++) {
                     ViewMotion other = *view;
                     other.npc = view->others[i];
                     view_motion_do(world, &other, t);
                 }
-                view_motion_do(world, view, t);
+                for (int i = 0; i <= view_motion_others(view) && view_motion_casts(view); i++) {
+                    view_motion_cross(world, view, i, i ? view->others[i - 1] : view->npc, t);
+                }
+                if (!view_motion_casts(view)) {
+                    view_motion_do(world, view, t);
+                }
                 view_motion_cost(world, view, left);
                 view_motion_measure(world, view, t, left);
             }
@@ -628,6 +761,12 @@ static void process_launch_view_motion(iter* it) {
                 zox_loge("[view_motion] at most [%i] of them, not [%s]", view->crowd, argv[2]);
             }
             zox_measure_system_times(zox_world_of(world));
+        } else if (!strcmp(argv[1], "--view-motion-falls")) {
+            view->falls_for = atof(argv[2]);
+        } else if (!strcmp(argv[1], "--view-motion-shove")) {
+            view->shove = atof(argv[2]);
+        } else if (!strcmp(argv[1], "--view-motion-grip")) {
+            view->grip = atof(argv[2]);
         } else if (!strcmp(argv[1], "--view-motion-fps")) {
             view->fps = int_max(1, atoi(argv[2]));
         } else {
@@ -635,6 +774,7 @@ static void process_launch_view_motion(iter* it) {
                 view->panel = strcmp(view_character_panel_names[j], argv[2]) ? view->panel : j + 1;
             }
             view->panel = strcmp("round", argv[2]) ? view->panel : view_motion_round;
+            view->panel = strcmp("eyes", argv[2]) ? view->panel : view_motion_eyes;
         }
     }
 }
@@ -651,7 +791,8 @@ static void spawn_view_motion(ecs* world) {
     );
     zox_disable(zox_id(view_motion_system));
     static const char* launch_args[] = { "--view-motion", "--view-motion-out", "--view-motion-kind", "--view-motion-seed",
-        "--view-motion-fps", "--view-motion-panel", "--view-motion-crowd" };
+        "--view-motion-fps", "--view-motion-panel", "--view-motion-crowd", "--view-motion-falls", "--view-motion-shove",
+        "--view-motion-grip" };
     spawn_launch_args(world, zox_lookup(world, "npcs"), launch_args, sizeof(launch_args) / sizeof(*launch_args));
     zox_on_add(process_launch_view_motion, [none] args.ArgInvoke);
     const entity e = zox_new();

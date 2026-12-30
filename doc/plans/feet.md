@@ -1,7 +1,8 @@
 # Feet as physics
 
 A planted foot presses on the ground by its leg's muscles, and the ground's push back is what moves and holds the body. Nothing else does.
-Decided 2026-12-30, the first step before a brain balances anyone ([neurals.md](neurals.md#keeping-a-body-upright)). A plan to agree to, nothing is built.
+Decided 2026-12-30, the first step before a brain balances anyone ([neurals.md](neurals.md#keeping-a-body-upright)). Steps 1 to 3 are built for
+npcs ([what came of it](#what-came-of-steps-1-to-3)), 4 and 5 aren't.
 
 ## Today
 
@@ -29,14 +30,15 @@ side, 113 of them. A hit in the game is 1.5 to 3.5 m/s. In brackets, falls a min
 | nothing: standing, walking, running | 0 | 0 | 0 | |
 | nothing: stairs, a slope | 0 | | 0 (stairs) | |
 | 3.5 standing | 0 | 0 | 0 | |
-| 3.5 walking | 2% (0.25) | 6% (0.9) | 0 | 0 |
-| 3.5 running | 11% (1.5) | 13% (1.9) | 0 | |
-| 3.5 on stairs, on a slope | 2%, 0 | | 0 (stairs) | |
+| 3.5 walking | 1% (0.12) | 7% (1.0) | 0 | 0 |
+| 3.5 running | 11% (1.5) | 12% (1.6) | 0 | |
+| 3.5 on stairs, on a slope | 1%, 0 | | 0 (stairs) | |
 | 5 standing | 0 | | | |
-| 6 standing | 35% (4.9) | 29% (4.1) | | |
+| 6 standing | 31% (4.4) | 29% (4.1) | | |
 | 7 standing | 85% (12) | | | |
 
-- Walking and shoved at 3.5 it's 10% at 60 frames a second, 2% at 30 and 1% at 15. It should be the same at each
+- Walking and shoved at 3.5 it's 4% at 60 frames a second, 1% at 30 and 15. It was first counted as 10% at 60: some of those kicks were given twice, by the count's own
+  rounding
 - Ice is no harder than stone today. The balance never asks what the ground is
 
 ### What 30 of them cost
@@ -48,6 +50,76 @@ Microseconds a frame, every worker's added up, 60 frames a second, release, lowe
 | standing | 1390 | 2640 | 155 | 199 | 102 | 33 | 14 |
 | walking | 1547 | 2794 | 183 | 202 | 103 | 36 | 51 |
 | shoved | 1449 | 2685 | 160 | 198 | 105 | 51 | 15 |
+
+## What came of steps 1 to 3
+
+Built 2026-12-30 for npcs that are near. A player's body, a headset's too, goes on by today's way until it's been tried by hand, and so do copies over the
+network, bodies far off and those without legs. Which it is, is what the body has (`StandsOnFeet`). How it works: [bones.md](../modules/bones.md#on-its-own-feet).
+
+Falls of 113 shoves, 30 frames a second unless said, today's before the arrow (two numbers where two counts differed):
+
+| Shoved at | Villager, stone | Guard in plate, stone | Villager, ice | Guard, ice |
+|---|---|---|---|---|
+| nothing, 10 minutes each: standing, walking, running, stairs, slope | none | none (walking, running) | 0, 0.1 to 0.4 and 4 a minute (standing, walking, running) | 0.9 and 4.3 a minute (walking, running) |
+| 2.5 standing, walking, running | 0, 1, 0% → 0, 0, 0% | 0, 3, 2% → 0, 0, 0% | 0, 0, 0% → 57, 27, 29% | |
+| 3.5 standing, walking, running | 0, 1, 11% → 5 to 12, 0, 0% | 0, 7, 12% → 0, 0, 0% | 0, 0, 0% → 38, 29 to 35, 12 to 15% | |
+| 3.5 at 60 frames a second | 0, 4, 12% → 0, 0, 0% | | | |
+| 3.5 at 15 | 0, 1, 5% → 0, 0, 0% | | | |
+| 3.5 on stairs, on a slope | 1, 0% → 0, 0% | | | |
+| 5, 6, 7 standing | 0, 31, 85% → 0, 18, 95% | | | |
+
+The balancer's betters, one at a time:
+
+| | 2.5 standing | 3.5 standing | 2.5 walking | 3.5 walking | 3.5 running | |
+|---|---|---|---|---|---|---|
+| the ground's push, a step in 0.15 s | 96% | | 13% | | | |
+| a step in 0.10 s | 0% | 58% | 2% | 2% | 17% | |
+| steps as far as a whole leg, not 3/4 | 0% | 58% | 9% | 17% | 23% | worse, taken back |
+| a press half or twice as far past where it'd rest | 0% | the same | 11% | | | no help, taken back |
+| it's over at a whole leg past its feet, not 85% | | 0% | | 0% | 4% | but 32% standing at 60 |
+| a step in 0.08 s | | 0% | | 0% | 3% | the same at 60, 6% at 15 |
+| a foot comes down only as far as its leg gets by then | 0% | 0% | 0% | 0% | 6% | it slid 6 cm in after it was down |
+| a foot out of its leg's reach comes off, whatever the other does | 0% | 0 to 12% | 0% | 0% | 0% | it was dragged up to 15 cm |
+
+Not needed so far, so not built: ankles, arms, the hips' own turn.
+
+- The next step begins as one lands, by the feet as they were
+- Quicker than its feet can come round under it (6.4 m/s for a villager) it falls. Without that one shoved at 13 ran it off
+- Shoved it now goes further, as nothing but its feet slows it: standing and shoved at 3.5 about 2 m, today 0.7
+- **A planted foot still slides over 1 cm on stone at times**, one of the things to stop at (below). Shoved standing, walking, running and stopping it's 0. The furthest, today's
+  before the arrow:
+
+  | | 30 frames a second | 60 |
+  |---|---|---|
+  | villagers and a guard cross stone, one shoved at 3.5 | 9.0 → 4.6 cm | 8.3 → 0 |
+  | shoved at 3.5, standing | 16.5 → 0 | 15.5 → 0 |
+  | stairs | 1.1 → 1.1 | 2.0 → 2.6 |
+
+  The 4.6 is a trailing foot pulled along for a frame or two: its hip has gone further than its leg reaches. To lift any foot more than 3% of a leg off where it's
+  held was tried: stairs at 60 came to 1.4, the crossing stayed at 4.6. Taken out again
+- **Not in it: what a muscle has.** The push is bounded by where its feet are and by their grip, not yet by a leg's strength (2 above), so a limp or tired leg gives as much
+  as a fresh one
+- What an npc's hands push against counts as a shove, not as its own doing (`balance_meant` is the other way's). An npc at a crate hasn't been tried
+- A foot on a smooth terrain has a stone's grip: it has no blocks to ask
+
+What 30 of them cost, as [today's](#what-30-of-them-cost) was measured, today's before the arrow:
+
+| | feet | balance | move |
+|---|---|---|---|
+| standing | 155 → 156 | 33 → 324 | 14 → 13 |
+| walking | 183 → 186 | 36 → 322 | 51 → 40 |
+| running | 183 → 195 | 35 → 329 | 51 → 43 |
+| shoved | 160 → 161 | 51 → 332 | 15 → 14 |
+
+**The balance takes 280 to 295 µs more, over the 200 to stop at.** Collisions, muscles and arms are as they were, within their spread. About half of a body's balance is
+`balance_centre`: the weight of all its 45 bones added up each frame, where today only one shoved needs it. A third is finding its feet among them, a tenth the rule itself.
+Its centre of mass at rest never changes. Kept on its skeleton as it's built, and its height taken from that and not from its pose now, about half would go, which should leave some
+140 µs more than today (worked out from the shares, not measured). It isn't built: it's one more thing kept, and a crouched body would count as a bit too tall.
+
+The view, on a body given `StandsOnFeet` in the simulator: 1.280 m/s of the stick's 1.280, turned and tilted 0 as it's knocked over, the wall, water, leaning and looking down
+as they were. Bare (`stand_view`): stood a minute it goes 0.00 mm, shoved at 3 it goes 1.52 m straight there with nothing back, its body up to 18 cm off it on the way.
+
+**Where it stands by the marks set below.** Good enough is met. Two of the things to stop at are too: the cost, and feet sliding over 1 cm at times.
 
 ## Better grip alone makes more falls
 
@@ -130,6 +202,9 @@ Each is filmed beside today's from the same shoves (`view_motion`) and counted b
 | 5 | falling by weight alone, upright by the hips' muscles, up again by hands and knees | `balance_fall`, `balance_rise`, `Balanced` off for these | falls, getting up |
 
 What can't go by muscles yet: getting up. A lying body needs its hands and knees to press as feet do, so its turn from outside goes last, and stays if step 5 can't do it.
+
+**Getting up comes before step 4** (2026-12-30): on the ice film it's what looks out of place, all else is natural. The first pass has the parts of it by
+the body's own limbs, its hands, knees and feet each held where they press, and the turn from outside no quicker than those get it up.
 
 **Good enough**, 30 frames a second: nobody unshoved falls on stone in 10 minutes. Shoved at 2.5, at most 1 in 10 falls, at 3.5 at most 1 in 3. The same within a few in a hundred at 60 and 15.
 
