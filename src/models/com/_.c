@@ -1,5 +1,6 @@
 #include "../wfc/com/_.c"
 #include "../limbs/com/_.c"
+#include "../wear/com/_.c"
 
 zox_tag(Model);
 zox_tag(PinCutout);
@@ -74,6 +75,7 @@ zox_tag(ModelStemsNode);        // stems up from the bottom in the shades' lower
 typedef struct {
     entity pin;                 // a create shape node's output
     byte3 position, size;
+    byte own;                   // in its model's own voxels, not a blueprint's (a part node's)
 } ModelRunShape;
 zoxc_arrayd(ModelRunShapes, ModelRunShape);    // a model's run's create shape nodes' boxes (made and read in its run:
                                                 //  not entities), with its ModelRun
@@ -193,6 +195,7 @@ void zox_components_models(ecs* world) {
     zoxd_tag(Model);
     zox_components_wfc(world);
     zox_components_limbs(world);
+    zox_components_wear(world);
     zoxd_tag(PinCutout);
     zoxd_tag(ModelGroup);
     zoxd_tag(ModelCharacter);

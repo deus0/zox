@@ -6,6 +6,7 @@ typedef struct {
     byte3 bounds;
     byte value;
     byte round;         // a fill's kind round each box's centre (shape3_ellipsoid, cylinder, cone), else shape3_box
+    byte own;           // its boxes are in the model's own voxels (a part node's)
     byte thickness;     // a hollow with no cutout: its inside cut this far in, in the model's voxels
     VoxelNode* voxels;
     MaskOctree* mask;   // a hollow's outer: its MaskOctree, not voxels
@@ -20,7 +21,9 @@ static inline void model_shape_transform(byte depth, byte3 bounds, byte3* positi
 
 static void model_shape_write_box(byte3 position, byte3 size, void* data) {
     ModelShapeWrite* write = data;
-    model_shape_transform(write->depth, write->bounds, &position, &size);
+    if (!write->own) {
+        model_shape_transform(write->depth, write->bounds, &position, &size);
+    }
     if (write->mask) {
         const int3 end = {
             int_min(position.x + size.x, octree_size(write->depth)),
@@ -72,7 +75,10 @@ static void model_write_shape(ecs* world, entity node, ModelFillInput input, Mod
         if (kind && zox_has(kind, Shape3Volume) && zox_get(kind, Shape3Volume)->kind <= shape3_cone) {
             write->round = zox_get(kind, Shape3Volume)->kind;
         }
-        model_shape_write_box(input.local->position, input.local->size, write);
+        write->own = input.local->own;
+        if (!write->own || input.local->size.x) {      // (no such part of it: nothing)
+            model_shape_write_box(input.local->position, input.local->size, write);
+        }
         return;
     }
     const entity shape = input.shape;
@@ -127,7 +133,7 @@ void model_fill_step(ecs* world, ModelRun* run, const StackRun* s, entity vox) {
         fill_type = 0;
     }
     const byte3 bounds = model_run_size(run);
-    ModelShapeWrite write = { model_depth, bounds, fill_type, zox_has(node, ModelFillNode) ? shape3_ellipsoid : shape3_box, 0, zox_getm(vox, VoxelNode), NULL };
+    ModelShapeWrite write = { model_depth, bounds, fill_type, zox_has(node, ModelFillNode) ? shape3_ellipsoid : shape3_box, 0, 0, zox_getm(vox, VoxelNode), NULL };
     const ModelFillInput cutout = hollow ? model_fill_input(run, s, zox_id(PinCutout)) : (ModelFillInput) { 0 };
     if (hollow) {
         write.mask = zox_getm(vox, MaskOctree);
@@ -137,7 +143,7 @@ void model_fill_step(ecs* world, ModelRun* run, const StackRun* s, entity vox) {
     zox_octree_lock_begin(write_lock);
     model_write_shape(world, node, input, &write);
     if (cutout.local || cutout.shape) {
-        write = (ModelShapeWrite) { model_depth, bounds, 0, 0, 0, write.voxels, NULL };
+        write = (ModelShapeWrite) { model_depth, bounds, 0, 0, 0, 0, write.voxels, NULL };
         model_write_shape(world, node, cutout, &write);
     }
     zox_octree_lock_end(write_lock);

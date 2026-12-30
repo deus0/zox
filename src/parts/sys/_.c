@@ -1,5 +1,6 @@
 #include "character.c"
 #include "combine.c"
+#include "wear_average.c"
 #include "bones.c"
 #include "equip.c"
 #include "refine.c"
@@ -20,6 +21,12 @@ void zox_systems_parts(ecs* world) {
         [out] parts.BodySize,
         [out] blocks.BlockScale,
         [none] bones.SkeletonOwner,
+    );
+    zox_system(
+        wear_average_system,
+        zoxp_update,
+        [none] models.WearAverage,
+        [none] ?Prefab,
     );
     zox_system_1(
         character_body_spawn_system,

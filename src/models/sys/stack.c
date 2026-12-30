@@ -1,6 +1,7 @@
 // model graphs run by their stacks (nodes/fun/stack.c): a model's run (ModelRun, ins/process.c) its graph's nodes in
 //  order, each a step on its voxels and colours with its run's state (its seed, size, palette, shapes), no process
 //  - a wfc step waits for its wfc (GenerateWfc, wfc/sys/worker.c: worker threads), the run going on from the next after
+//    (a wear step too: GenerateWear, wear/sys/worker.c)
 //  - a preview's (StackSnapshots: eve/snapshot.c) each step snapshotted as it finishes, none otherwise
 // seconds a frame running them, the rest go on next frame; debug builds (-O0) run many times slower
 //  - a realm's load (tst menu_flow, 2026-12-14): 232 runs, about 1 ms each in release (5 at -O0), done in 50 frames
@@ -39,7 +40,7 @@ static byte model_repeat_step(ecs* world, ModelRun* run, const StackRun* s, enti
     return 0;
 }
 
-// one step on run's model; 1 if it waits (a wfc)
+// one step on run's model; 1 if it waits (a wfc, a wear)
 static byte model_step(ecs* world, ModelRun* run, const StackRun* s, entity vox) {
     const entity node = s->step->node;
     if (zox_has(node, NodeRepeat)) {
@@ -75,6 +76,10 @@ static byte model_step(ecs* world, ModelRun* run, const StackRun* s, entity vox)
         model_surface_step(world, run, s, vox);
     } else if (limb_node(world, node)) {
         model_limbs_step(world, run, s, vox);
+    } else if (zox_has(node, ModelPartNode)) {
+        model_part_step(world, s, vox);
+    } else if (zox_has(node, ModelWearNode)) {
+        return model_wear_start(world, vox);
     } else if (zox_has(node, ModelEndNode)) {
         model_end_step(world, s, vox);
     } else {
@@ -130,6 +135,7 @@ static byte model_shape_copy(ecs* world, entity model, ModelRun* run) {
     if (zox_has(shape, MaskOctree)) {
         zox_set_ptr(model, MaskOctree, *zox_get(shape, MaskOctree));
     }
+    wear_shape_copy(world, model, shape);
     return 0;       // set this frame
 }
 

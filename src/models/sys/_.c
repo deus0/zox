@@ -56,6 +56,7 @@ void zox_systems_models(ecs* world) {
         [out] models.ModelRun,
         [none] blocks.BlockFacesModel,
         [none] !models.GenerateWfc,
+        [none] !models.GenerateWear,
         [none] ?Prefab,
     );
     zox_system_1(
@@ -64,9 +65,11 @@ void zox_systems_models(ecs* world) {
         [out] models.ModelRun,
         [none] !blocks.BlockFacesModel,
         [none] !models.GenerateWfc,
+        [none] !models.GenerateWear,
         [none] ?Prefab,
     );
     zox_systems_wfc(world);
+    zox_systems_wear(world);
     zox_systems_limbs(world);
     // its settings: spawned under the settings entity, applied when one changes
     models_settings_events(world);

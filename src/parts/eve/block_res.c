@@ -37,6 +37,21 @@ void parts_block_res_changed(iter* it) {
     zox_each_end();
 }
 
+// a cloth made round a body: the average one's lists are listed again (its parts are finer), and what was made round others goes, made
+//  again as they're put together
+static void wear_model_refine(ecs* world, entity model, byte depth) {
+    iter it = zox_children(world, zox_get_parent(world, model));
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            if (zox_has(it.entities[i], Model) && it.entities[i] != model) {
+                zox_delete(it.entities[i]);
+            }
+        }
+    }
+    zox_remove(model, CombineList);
+    model_refine(world, model, depth);
+}
+
 // then each model made again at it, once every observer of the setting is done (models' sets block_depth)
 void part_refine_event(iter* it) {
     zox_sys_world();
@@ -48,8 +63,13 @@ void part_refine_event(iter* it) {
         zox_sys_i(RefinePart, coarser);
         zox_sys_i(NodeDepth, node_depth);
         zox_remove(e, RefinePart);
-        const byte depth = part_depth_now(coarser->value);
-        if (node_depth->value != depth && zox_valid(zox_get_link(world, e, NodeGraphLink))) {
+        const byte wear = zox_has(e, WearModel), depth = part_depth_now(coarser->value) + wear;
+        if (node_depth->value == depth || !zox_valid(zox_get_link(world, e, NodeGraphLink))) {
+            continue;
+        }
+        if (wear) {
+            wear_model_refine(world, e, depth);
+        } else {
             model_refine(world, e, depth);
         }
     }

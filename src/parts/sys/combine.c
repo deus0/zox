@@ -67,6 +67,16 @@ static inline byte body_build_shift(ecs* world, body_build* b, int3* position) {
     return 1;
 }
 
+// the body's size with an entry in it, a deeper grid once it's past it
+static inline void body_build_grow(body_build* b, int3 position, int3 size) {
+    b->size->x = int_max(b->size->x, position.x + size.x);
+    b->size->y = int_max(b->size->y, position.y + size.y);
+    b->size->z = int_max(b->size->z, position.z + size.z);
+    if (int_max(b->size->x, int_max(b->size->y, b->size->z)) >= octree_size(*b->max_depth)) {
+        *b->max_depth = *b->max_depth + 1;
+    }
+}
+
 // an entry onto the body at position (shifted to fit), the body grown round it; 0 if it doesn't fit
 static inline byte body_build_add(ecs* world, body_build* b, entity slot, entity vox, byte depth, byte over, int3* position,
     int3 size)
@@ -77,13 +87,7 @@ static inline byte body_build_add(ecs* world, body_build* b, entity slot, entity
         zox_logw("Part [%s] past the body's bounds", zox_get_name(vox));
         return 0;
     }
-    b->size->x = int_max(b->size->x, position->x + size.x);
-    b->size->y = int_max(b->size->y, position->y + size.y);
-    b->size->z = int_max(b->size->z, position->z + size.z);
-    // a deeper grid once the body's past it
-    if (int_max(b->size->x, int_max(b->size->y, b->size->z)) >= octree_size(*b->max_depth)) {
-        *b->max_depth = *b->max_depth + 1;
-    }
+    body_build_grow(b, *position, size);
     add_to_CombineOver(b->overs, over);
     add_to_CombineList(b->voxes, vox);
     add_to_CombinePositions(b->positions, int3_to_byte3(*position));
@@ -126,6 +130,23 @@ static inline byte body_entry_parent(ecs* world, entity slot, int k) {
     return zox_valid(parent_slot) && zox_has(parent_slot, PartIndex) ? zox_getv(parent_slot, PartIndex) : 0;
 }
 
+// where a part goes on its parent: on that side of it, centred across the others (clothes over it from its bottom up). back: how
+//  deep what's on that is already
+int3 body_anchor_place(byte anchor, int3 parent_position, int3 parent_size, int3 size, int3 offset, int back) {
+    const int3 at = int3_add(parent_position, offset);
+    const int3 centred = int3_add(at, (int3) { (parent_size.x - size.x) / 2, (parent_size.y - size.y) / 2, (parent_size.z - size.z) / 2 });
+    switch (anchor) {
+        case body_anchor_top: return (int3) { centred.x, at.y + parent_size.y, centred.z };
+        case body_anchor_right: return (int3) { at.x + parent_size.x, centred.y, centred.z };
+        case body_anchor_forward: return (int3) { centred.x, centred.y, at.z + parent_size.z };
+        case body_anchor_bottom: return (int3) { centred.x, at.y - size.y, centred.z };
+        case body_anchor_left: return (int3) { at.x - size.x, centred.y, centred.z };
+        case body_anchor_back: return (int3) { centred.x, centred.y, at.z - back - size.z };
+        case body_anchor_over: return (int3) { centred.x, at.y, centred.z };
+        default: return at;
+    }
+}
+
 // NOTE: Recursively add parts to the body
 void build_body_parts(ecs *world, entity slot, body_build* b, byte dbg_log) {
     entity part = zox_get_link(world, slot, DataLink);
@@ -147,6 +168,15 @@ void build_body_parts(ecs *world, entity slot, body_build* b, byte dbg_log) {
     entity vox = part_build_model(world, item_get_max_depth_vox(world, part), b->build);
     if (!zox_valid(vox)) {
         zox_loge("Part [%s] has Invalid Vox", zox_get_name(part));
+        return;
+    }
+    // clothes made round the body: which model and where once all it's on is placed (body_fits_place)
+    if (zox_has(vox, WearModel)) {
+        const entity on = zox_get_parent(world, slot);
+        int3 place = zox_valid(on) && zox_has(on, PartPosition) ? byte3_to_int3(zox_getv(on, PartPosition)) : int3_zero;
+        if (body_build_add(world, b, slot, vox, zox_getv(vox, NodeDepth), combine_over | combine_fitted | combine_worn | combine_fit, &place, int3_zero)) {
+            zox_setm(slot, PartIndex, b->positions->length);
+        }
         return;
     }
     if (!zox_has(vox, ChunkSize)) {
@@ -209,27 +239,12 @@ void build_body_parts(ecs *world, entity slot, body_build* b, byte dbg_log) {
         grid_low = low;
         part_size = int3_add(int3_sub(high, low), int3_single(1));
     }
-    int3 part_position = int3_add(byte3_to_int3(parent_position), offset);
-    // Anchor position from parent: on its side, centred across the others (clothes over it from its bottom up)
-    const int3 centred = int3_add(part_position, (int3) { (parent_size.x - part_size.x) / 2, (parent_size.y - part_size.y) / 2,
-        (parent_size.z - part_size.z) / 2 });
     if (anchor == body_anchor_core) {
         *b->size = int3_to_byte3(part_size);
-    } else if (anchor == body_anchor_top) {
-        part_position = (int3) { centred.x, part_position.y + parent_size.y, centred.z };
-    } else if (anchor == body_anchor_right) {
-        part_position = (int3) { part_position.x + parent_size.x, centred.y, centred.z };
-    } else if (anchor == body_anchor_forward) {
-        part_position = (int3) { centred.x, centred.y, part_position.z + parent_size.z };
-    } else if (anchor == body_anchor_bottom) {
-        part_position = (int3) { centred.x, parent_position.y + offset.y - part_size.y, centred.z };
-    } else if (anchor == body_anchor_left) {
-        part_position = (int3) { parent_position.x + offset.x - part_size.x, centred.y, centred.z };
-    } else if (anchor == body_anchor_back) {
-        part_position = (int3) { centred.x, centred.y, parent_position.z + offset.z - b->back - part_size.z };
+    }
+    int3 part_position = body_anchor_place(anchor, byte3_to_int3(parent_position), parent_size, part_size, offset, b->back);
+    if (anchor == body_anchor_back) {
         b->back += part_size.z;
-    } else if (anchor == body_anchor_over) {
-        part_position = (int3) { centred.x, part_position.y, centred.z };
     }
     int3 grid_position = int3_sub(part_position, grid_low);
     if (!body_build_add(world, b, slot, vox, part_depth, (anchor == body_anchor_over ? combine_over : 0) |
@@ -363,6 +378,39 @@ static void body_build_run(ecs* world, body_build* b, entity chest_slot, byte db
     build_body_parts(world, chest_slot, b, dbg_log);
 }
 
+// each cloth that's made round a body in the one made round this (models/wear's wear_fit), put where that was: 0 if one's yet to be
+//  made, asked for
+static byte body_fits_place(ecs* world, entity vox, body_build* b) {
+    const int count = b->voxes->length;
+    int3 corners[count + 1];
+    entity fits[count + 1];
+    byte made = 1;
+    for (int k = 0; k < count; k++) {
+        fits[k] = b->overs->value[k] & combine_fit ? wear_fit(world, b->voxes->value[k], vox, &corners[k]) : 0;
+        made &= !(b->overs->value[k] & combine_fit) || (fits[k] && !zox_has(fits[k], Generating));
+    }
+    int3 moved = int3_zero;
+    for (int k = 0; k < count && made; k++) {
+        if (!fits[k]) {
+            continue;
+        }
+        const int3 from = int3_add(corners[k], moved);
+        int3 at = from;
+        const int3 size = zox_getv(fits[k], ChunkSize);
+        body_build_shift(world, b, &at);
+        moved = int3_add(moved, int3_sub(at, from));
+        body_build_grow(b, at, size);
+        b->voxes->value[k] = fits[k];
+        b->positions->value[k] = int3_to_byte3(at);
+        b->depths->value[k] = zox_getv(fits[k], NodeDepth);
+        b->heights->value[k] = size.y;
+        const entity slot = b->slots->data[k];
+        zox_setm(slot, PartPosition, int3_to_byte3(at));
+        zox_setm(slot, PartSize, int3_to_byte3(size));
+    }
+    return made;
+}
+
 // its parts' colours by its own shade (SkinShade), its gear's their own
 static void body_shade_set(ecs* world, entity vox, entity character) {
     if (zox_has(character, SkinShade)) {
@@ -407,9 +455,10 @@ void body_combine_system(iter* it) {
             continue;
         }
         byte max_depth = 0;
+        byte3 size = byte3_zero;
         entity_array_d* slots_used = create_entity_array_d(1);
         body_build build = { zox_getm(vox, CombineList), zox_getm(vox, CombinePositions), zox_getm(vox, CombineDepths),
-            zox_getm(vox, CombineHeights), zox_getm(vox, CombineOver), slots_used, &body_size->value, &max_depth, 1,
+            zox_getm(vox, CombineHeights), zox_getm(vox, CombineOver), slots_used, &size, &max_depth, 1,
             zox_has(e, BodyBuild) ? zox_getv(e, BodyBuild) : (float3) { -1, -1, 0 } };
         body_build_run(world, &build, chest_slot, dbg_log);
         const float fit = body_parts_fit_scale(world, build.positions, build.heights, slots_used,
@@ -420,13 +469,21 @@ void body_combine_system(iter* it) {
         if (fabsf(build.arm - 1) > 0.01f) {
             body_build_run(world, &build, chest_slot, dbg_log);
         }
-        // each entry's parent entry, joined parts may touch (combine_vox_system)
+        // each entry's parent entry, joined parts may touch (combine_vox_system), and what it is
         CombineParents* parents = zox_getm(vox, CombineParents);
+        CombineSlots* kinds = zox_getm(vox, CombineSlots);
         resize_CombineParents(parents, 0);
+        resize_CombineSlots(kinds, 0);
         for (int k = 0; k < slots_used->size; k++) {
             add_to_CombineParents(parents, body_entry_parent(world, slots_used->data[k], k));
+            add_to_CombineSlots(kinds, zox_has(slots_used->data[k], SlotType) ? zox_getv(slots_used->data[k], SlotType) : 0);
         }
+        const byte dressed = body_fits_place(world, vox, &build);
         dispose_entity_array_d(slots_used);
+        if (!dressed) {
+            continue;       // (it wears what it did till they're made)
+        }
+        body_size->value = size;
         // NOTE: Keep at consistent scale
         // TODO: We should make this same scale as npcs
         block_scale->value = fit / octree_size(body_limb_depth() + 2);

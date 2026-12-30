@@ -225,6 +225,7 @@ void set_model_lines(ecs* world) {
         // their settings aren't a line's: a shape or a model of another entity, a struct
         model_line_whole(ModelShapeNode), model_line_whole(ModelFillShapeNode), model_line_whole(ModelWfcNode), model_line_whole(ModelWfc2Node),
         model_line_whole(ModelMotifNode), model_line_whole(ModelCreepersNode), model_line_whole(ModelBonesNode),
+        model_line_whole(ModelWearNode), model_line_whole(ModelPartNode),
     };
     for (size_t i = 0; i < sizeof(kinds) / sizeof(*kinds); i++) {
         zox_set_ptr(*kinds[i].kind, NodeLine, kinds[i].line);

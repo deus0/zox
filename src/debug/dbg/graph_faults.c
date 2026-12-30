@@ -202,7 +202,7 @@ static void graph_faults_steps(ecs* world, GraphFaults* faults, const entity* sn
         graph_step_text(world, node, step, text, sizeof(text));
         graph_faults_box(world, faults, node, text);
         if (!changed && !coloured && !zox_has(node, ModelEndNode) && !zox_has(node, ModelSizeNode) &&
-            !zox_has(node, ModelShapeNode) && !zox_has(node, ModelMutateNode)) {
+            !zox_has(node, ModelShapeNode) && !zox_has(node, ModelPartNode) && !zox_has(node, ModelMutateNode)) {
             graph_fault(faults, "%s changes nothing", text);
         }
         free(before);

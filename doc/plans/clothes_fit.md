@@ -5,7 +5,9 @@ body and today's clothes (Joints and layers), and the fit is held to the same ch
 ([current.md](../todo/current.md) 0.3). Decided the same day: the shape is read from the body's own voxels,
 clothes are fitted again when it changes, and it may grow towards a cloth simulation.
 
-## Today
+Step 1 is done (2026-12-30): merchants' coats, waistcoats and trousers. How it works is in [parts.md](../modules/parts.md#clothes-that-fit).
+
+## Today (before step 1, and the clothes whose step hasn't come)
 - A shirt is boxes worked out from the chest's numbers, a model for each of the 6 builds. A body between two wears the nearest
 - With the merchants' suits a realm makes 58 clothes models for 22 items (counted in the code), worn or not. A new build adds a model to every shirt,
   a new dye 5. Suits come in 2 builds, so the belly of a merchant both muscular and fat
@@ -34,22 +36,23 @@ be seen or tuned as a graph, and alike bodies share nothing.
 
 ## What a cloth is
 Its graph, tuned in the editor as any other. New nodes, beside today's colours, paint, stripes and box:
-- **wear**: the parts it covers and how far down the last one (a short sleeve half the upper arm), how loose it is in voxels, how thick, and how
-  straight it falls: tight follows every curve, loose drops straight from what sticks out, a belly or the shoulders
-- **part**: where a part of this body is, its corner and size, for the nodes after it. A button line, a pocket or a neck is put by the chest, not at a number
+- **wear**: how much it covers of the chest, hips, arms and legs (a short sleeve is a third of an arm), how loose it is in voxels, how
+  straight it falls: tight follows every curve, loose drops straight from what sticks out, a belly or the shoulders. And if it's one piece round both legs.
+  It has no thickness of its own: it's solid down to the skin
+- **part**: a box on a part of this body, its corner and size as shares of the part's, for the nodes after it. A button line, a pocket or a neck is put by the chest, not at a number
 - **edge**: paints or cuts along its ends: hem, cuff, collar
 - **hang**: cloth past where the body holds it: from which edge, how long, behind or all round. A slit is a box cut out
 
 ## How a fit is made
 1. `body_combine_system` (a worker) lists the body's parts as now. For a cloth it looks in the item's models for one made round the same parts at the same
-   places. A fit keeps what it was made round in the lists a body has already (`CombineList`, `CombinePositions`, `CombineHeights`), so nothing new is stored
-2. None there: the item is tagged, and a short system on the main thread spawns the model. One is made at a time for an item, so two alike bodies get one
+   places. A fit keeps what it was made round in the lists a body has already (`CombineList`, `CombinePositions`, `CombineHeights`), and one new one, what each part is (`CombineSlots`)
+2. None there: the item's model gets a `WearFit`, which body wants one, and a short system on the main thread spawns it. One is made at a time for an item, so two alike bodies get one
 3. Its graph runs as any model's. The wear and hang steps go to a worker and the run waits for them, as it does for wfc. The rest keeps the
    4 ms a frame graphs have
-4. The body waits for it, as it waits for models now. One already standing keeps its old look till then
+4. The body stays dirty till all its fits are made. One already standing keeps its old look till then. A changed Block Res makes the parts again, then the fits
 5. The combine places the fit as it is. Each of its voxels knows its body part already, so the search for that is gone
 
-Another dye takes the voxels of the fit and its own colours, as suits do now. An item on its own (its icon, on the ground) is its fit on the average body.
+What's exactly alike shares a fit: the same part models at the same places. Another dye takes the voxels of the fit and its own colours, as suits do now. An item on its own (its icon, on the ground) is its fit on the average body.
 
 ## Joints and layers
 Every joint of ten merchants and ten villagers (five builds, bare and dressed) put through all it can do, alone then together, 860 poses a body
@@ -63,7 +66,6 @@ Every joint of ten merchants and ten villagers (five builds, bare and dressed) p
 - The foot through its shoe: only the trial's, its shoe left out the part search. A step 5 shoe moves with the ankle alone
 
 No face is torn on any of the twenty now. Left for the fit, which knows the part each voxel was grown from:
-- Skin at rest under the coat, beside the hips: 30 voxels on the lean merchant (5 before this), 22 on the muscular one as before. Not traced (step 1)
 - Shorts a voxel off a waist show skin: 4 to 50 voxels at rest on each villager, more in a pose on the lean and fat (step 2)
 - Cloth ends at a wrist or ankle move with the hand or foot when that's nearer (step 2, the edge node)
 - An open coat's tails show their inside as a leg goes through (step 4)
@@ -88,11 +90,13 @@ A changed build, part or kind marks the body dirty, as gear does. A cloth whose 
 itself is still placed as a whole. A fit nobody wears goes after a while.
 
 ## Cost
-- Measured (dev build with this file optimised, ten bodies at once, a busy PC): a shirt or waistcoat 1.3 to 3 ms, trousers 1.9 to 3.3, a coat 3.7 to 8.
-  Once for a shape and an item, on a worker
-- Measured there too: the search for each cloth voxel's part, 2.2 to 5.3 ms for every body, goes. Placing a body, 3.5 to 6.4 ms, stays
-- Estimated: 22 clothes models with a realm in place of 58, the rest as they're first worn. A town of alike bodies makes at most 6 fits an item
-- Not measured: the Quest, and memory. Step 1 measures both
+- Measured at step 1, release on the PC, 20 merchants of 20 seeds asked for at once, three runs each:
+  - placing a body with all it wears, 12.7 to 13.4 ms before, 7.0 to 7.5 ms now: the search for each cloth voxel's part is gone
+  - a wear step 3.2 to 4.1 ms, at most 8.9, on a worker. A coat has two. 25 steps for the 20, all dressed 0.7 to 0.8 s after the first began
+  - 16 fits made: 12 coats, 2 waistcoats, 2 trousers. The suits' voxels went from 9 models of 1.05 MB to 25 of 1.95 MB
+- Bodies share a fit when they have the same part models at the same places and heights, no less: nearly alike would bare skin or leave gaps. 20 people of one
+  shape make one fit an item. With nobody alike it's a fit each, about 0.2 MB of voxels a suit, 4 MB for 20
+- Not measured: the Quest, a whole town, and the parts beside the voxels (a byte each, more nodes)
 
 ## What goes
 The boxes of `spawn_blueprint_shirt` and `spawn_blueprint_shorts`, `gear_builds_spawn`, `chest_fit_boxes`, stretching (`combine_over_size`), the part search

@@ -96,6 +96,33 @@ static void skin_cloth_name(ecs* world, entity vox, char* name) {
     }
 }
 
+// clothes made round it (combine_fit): theirs are where their own voxels went, and they cover a part's rows they've any on
+static void skin_body_fit(ecs* world, skin_body* b, entity vox, entity cloth, int j, const byte* its, const byte* flesh) {
+    const byte depth = zox_getv(vox, NodeDepth), own_depth = zox_getv(cloth, NodeDepth);
+    const int length = b->length, own = octree_size(own_depth);
+    const byte3 from = zox_get(vox, CombinePositions)->value[j];
+    byte* covered = calloc(256 * length, 1);
+    combine_fit_covers(world, vox, j, covered, length);
+    for (int i = 0; i < length * length * length; i++) {
+        const int3 at = { i / (length * length), (i / length) % length, i % length };
+        const int3 p = { at.x - from.x, at.y - from.y, at.z - from.z };
+        if (b->bones_grid[i] == 255) {
+            continue;
+        }
+        const byte part = getv_BoneNode(zox_get(vox, BoneNode), depth, int3_to_byte3(at));
+        const byte inside = p.x >= 0 && p.y >= 0 && p.z >= 0 && p.x < own && p.y < own && p.z < own;
+        const byte value = getv_VoxelNode(zox_get(vox, VoxelNode), depth, int3_to_byte3(at));
+        // (or in any cloth's colour where it covers: skin it dyed, chunks3's combine_skin_dye, or one's edge in the next one's)
+        if ((its[value] && inside && getv_VoxelNode(zox_get(cloth, VoxelNode), own_depth, int3_to_byte3(p))) || (covered[part * length + at.y] && !flesh[value])) {
+            b->cloths[i] = j + 1;
+        }
+        if (covered[part * length + at.y]) {
+            b->covers[i] = j + 1;
+        }
+    }
+    free(covered);
+}
+
 // whose each voxel is (its colour one of a cloth's there), and which clothes cover it (inside their volume, as placed)
 static void skin_body_cloths(ecs* world, skin_body* b, entity vox) {
     const CombineList* list = zox_get(vox, CombineList);
@@ -127,6 +154,10 @@ static void skin_body_cloths(ecs* world, skin_body* b, entity vox) {
         byte its[256] = { 0 };
         for (int c = 0; c < colors->length && c < 255; c++) {
             its[c + 1] = skin_palette_has(zox_get(cloth, ColorRGBs), colors->value[c], over->value[j] & combine_worn ? 1 : shade);
+        }
+        if (over->value[j] & combine_fit) {
+            skin_body_fit(world, b, vox, cloth, j, its, flesh);
+            continue;
         }
         const byte own_depth = zox_getv(cloth, NodeDepth), at_depth = depths->value[j] < own_depth ? depths->value[j] : own_depth;
         const int3 own = get_vox_size_at_depth(zox_getv(cloth, ChunkSize), own_depth, at_depth);

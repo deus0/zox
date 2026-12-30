@@ -1077,6 +1077,360 @@ static byte* combine_remaps(ecs* world, const CombineList* voxes, const CombineO
     return remaps;
 }
 
+// a body's lists as they're combined (parts' sys/combine.c), each as long as its voxes or none
+typedef struct {
+    const CombineList* voxes;
+    const CombinePositions* positions;
+    const CombineDepths* depths;        // to sample each at, as models only store max depth voxels
+    const CombineHeights* heights;
+    const CombineOver* over;
+    const CombineParents* parents;
+} combine_lists;
+
+static combine_lists combine_lists_of(ecs* world, entity e) {
+    combine_lists l = { zox_get(e, CombineList), zox_get(e, CombinePositions) };
+    const int count = l.voxes->length;
+    l.depths = zox_has(e, CombineDepths) ? zox_get(e, CombineDepths) : NULL;
+    l.depths = l.depths && l.depths->length == count ? l.depths : NULL;
+    l.heights = zox_has(e, CombineHeights) ? zox_get(e, CombineHeights) : NULL;
+    l.heights = l.heights && l.heights->length == count ? l.heights : NULL;
+    l.over = zox_has(e, CombineOver) ? zox_get(e, CombineOver) : NULL;
+    l.over = l.over && l.over->length == count ? l.over : NULL;
+    l.parents = zox_has(e, CombineParents) ? zox_get(e, CombineParents) : NULL;
+    l.parents = l.parents && l.parents->length == count ? l.parents : NULL;
+    return l;
+}
+
+// a part's size as it's placed: at the depth it's sampled at, as high as its height (0 its own)
+int3 combine_entry_size(ecs* world, entity vox, byte depth, byte height) {
+    int3 size = zox_has(vox, ChunkSize) ? zox_getv(vox, ChunkSize) : int3_zero;
+    if (zox_has(vox, NodeDepth) && depth < zox_getv(vox, NodeDepth)) {
+        size = get_vox_size_at_depth(size, zox_getv(vox, NodeDepth), depth);
+    }
+    size.y = height ? height : size.y;
+    return size;
+}
+
+static inline int3 combine_list_size(ecs* world, const combine_lists* l, int j) {
+    const entity vox = l->voxes->value[j];
+    const int3 size = combine_entry_size(world, vox, l->depths ? l->depths->value[j] : 255, l->heights ? l->heights->value[j] : 0);
+    return l->over && (l->over->value[j] & combine_fitted) ? size :
+        combine_over_size(world, combine_over_part(l->voxes, l->over, l->parents, j), size);
+}
+
+// the grid its entries fill, room more past them, no longer than length
+static combine_parts combine_parts_begin(ecs* world, const combine_lists* l, int length, int3 room) {
+    combine_parts parts = { .parents = l->parents, .over = l->over };
+    for (int j = 0; j < l->voxes->length; j++) {
+        const entity vox = l->voxes->value[j];
+        if (zox_valid(vox) && zox_has(vox, ChunkSize) && zox_has(vox, NodeDepth)) {
+            parts.size = int3_max_each(parts.size, int3_add(byte3_to_int3(l->positions->value[j]), combine_list_size(world, l, j)));
+        }
+    }
+    parts.size = int3_min_each(int3_add(parts.size, room), (int3) { length, length, length });
+    const size_t cells = (size_t) parts.size.x * parts.size.y * parts.size.z + 1;
+    parts.cells = calloc(cells, 1);
+    parts.entries = calloc(cells, 1);
+    parts.worn = calloc(cells, 1);
+    parts.under = calloc(cells, 1);
+    parts.cuts = calloc(cells, 1);
+    parts.covers = combine_covers(l->parents, l->voxes->length);
+    return parts;
+}
+
+static void combine_parts_end(combine_parts* parts) {
+    free(parts->cells);
+    free(parts->entries);
+    free(parts->worn);
+    free(parts->under);
+    free(parts->cuts);
+    free(parts->covers);
+}
+
+// what it's placed into: a grid length a side, its parts (none: no BoneNode), its size and its flesh's bounds (the parts'
+//  voxels, clothes left out: FleshSize, its bounds collide by them, not a sleeve's)
+typedef struct {
+    byte* voxels;
+    int length;
+    combine_parts* parts;
+    int3 size, flesh_low, flesh_high;
+} combine_body;
+
+// one of its voxes into it, its colours the body's by remap
+static void combine_entry_place(ecs* world, combine_body* body, const combine_lists* l, int j, const byte* remap) {
+    const entity vox = l->voxes->value[j];
+    if (!zox_valid(vox)) {
+        return;
+    }
+    if (!zox_has(vox, NodeDepth) || !zox_has(vox, ChunkSize)) {
+        zox_loge("Combining Vox [%s] has no [NodeDepth] or [ChunkSize]", zox_get_name(vox));
+        return;
+    }
+    combine_parts* parts = body->parts;
+    const byte is_over = l->over && (l->over->value[j] & combine_over);
+    const byte flipped = l->over && (l->over->value[j] & combine_flipped);
+    const MaskOctree* cloth_volume = is_over && zox_has(vox, MaskOctree) ? zox_get(vox, MaskOctree) : NULL;
+    const byte own_depth = zox_getv(vox, NodeDepth), vox_depth = l->depths ? byte_min(l->depths->value[j], own_depth) : own_depth;
+    const int3 vox_size = combine_entry_size(world, vox, vox_depth, 0), origin = byte3_to_int3(l->positions->value[j]);
+    // its height placed: its rows repeated (or skipped) to it, an arm generated longer (parts/sys/combine.c); its width and
+    //  depth too (clothes over a part of another build)
+    const int3 placed = combine_list_size(world, l, j);
+    if (parts) {
+        parts->masks[j] = cloth_volume;
+        parts->origins[j] = origin;
+        parts->depths[j] = vox_depth;
+        parts->sizes[j] = vox_size;
+        parts->placed[j] = placed;
+    }
+    // each own cell's placed cells, each axis: x and z stretched across (combine_across), its rows repeated
+    //  or skipped to its height (flipped: upside down)
+    const int3 placed_own = int3_max_each(vox_size, int3_one);
+    int low_x[placed_own.x], high_x[placed_own.x], low_y[placed_own.y], high_y[placed_own.y],
+        low_z[placed_own.z], high_z[placed_own.z];
+    int* lows[3] = { low_x, low_y, low_z };
+    int* highs[3] = { high_x, high_y, high_z };
+    const int places[3] = { placed.x, placed.y, placed.z };
+    const int owns[3] = { vox_size.x, vox_size.y, vox_size.z };
+    for (byte a = 0; a < 3; a++) {
+        for (int o = 0; o < owns[a]; o++) {
+            lows[a][o] = INT_MAX;
+            highs[a][o] = 0;
+        }
+        for (int at = 0; at < places[a]; at++) {
+            int o = a == 1 ? at * owns[a] / places[a] : combine_across(at, owns[a], places[a]);
+            if (a == 1 && flipped) {
+                o = owns[a] - 1 - o;
+            }
+            lows[a][o] = at < lows[a][o] ? at : lows[a][o];
+            highs[a][o] = at + 1 > highs[a][o] ? at + 1 : highs[a][o];
+        }
+    }
+    const combine_place place = {
+        .parts = parts,
+        .body = body->voxels,
+        .body_length = body->length,
+        .remap = remap,
+        .entry = j,
+        .is_over = is_over,
+        .depth = vox_depth,
+        .own = vox_size,
+        .origin = origin,
+        .low = { low_x, low_y, low_z },
+        .high = { high_x, high_y, high_z },
+        .size = &body->size,
+        .flesh_low = &body->flesh_low,
+        .flesh_high = &body->flesh_high,
+    };
+    combine_place_node(&place, zox_get(vox, VoxelNode), parts ? cloth_volume : NULL, 0, int3_zero);
+}
+
+static inline byte entries_has(const byte* entries, byte part) {
+    return memchr(entries + 1, part, 255) != NULL;
+}
+
+// the body's entry (+ 1, 0 none) of each part (+ 1) a fit, its entry j, was made round
+static void combine_fit_entries(const combine_lists* l, int j, const CombineList* made, const CombinePositions* places, byte* entries) {
+    const int3 origin = byte3_to_int3(l->positions->value[j]);
+    memset(entries, 0, 256);
+    for (int k = 0; k < made->length && k < 255; k++) {
+        for (int i = 0; i < l->voxes->length && !entries[k + 1]; i++) {
+            entries[k + 1] = l->voxes->value[i] == made->value[k] && !(l->over && (l->over->value[i] & combine_over)) &&
+                int3_equals(byte3_to_int3(l->positions->value[i]), int3_add(origin, byte3_to_int3(places->value[k]))) ? i + 1 : 0;
+        }
+    }
+}
+
+// what of another fit under fit j hangs out from under its edge (each falls its own way) takes its colour, a row at a time down: from
+//  its cells out through theirs to air, under a row that's its own
+static void combine_fit_over(const combine_parts* parts, byte* voxels, int length, int j) {
+    static const byte ways[4] = { 0, 1, 4, 5 };     // (get_direction_int3's across)
+    const int3 size = parts->size;
+    int3 p;
+    for (p.y = size.y - 2; p.y >= 0; p.y--)
+    for (p.x = 0; p.x < size.x; p.x++)
+    for (p.z = 0; p.z < size.z; p.z++)
+    for (byte w = 0; w < 4 && parts->entries[(p.x * size.y + p.y) * size.z + p.z] == j + 1; w++) {
+        const int3 way = get_direction_int3(ways[w]);
+        int count = 0;
+        int3 q = int3_add(p, way);
+        for (; combine_parts_get(parts, q); q = int3_add(q, way), count++) {
+            const int at = (q.x * size.y + q.y) * size.z + q.z;
+            if (!parts->entries[at] || !parts->worn[at] || parts->worn[at] > j || !(parts->over->value[parts->worn[at] - 1] & combine_fit) ||
+                parts->worn[at + size.z] != j + 1) {
+                count = 0;
+                break;
+            }
+        }
+        for (; count; count--) {
+            q = int3_sub(q, way);
+            voxels[((size_t) q.x * length + q.y) * length + q.z] = voxels[((size_t) p.x * length + p.y) * length + p.z];
+            parts->worn[(q.x * size.y + q.y) * size.z + q.z] = j + 1;
+        }
+    }
+}
+
+// clothes made round this body's own parts (combine_fit), each of its voxels' parts known (its BoneNode, of the parts it lists as
+//  it was made: those of the body with the same voxes, as far from each other)
+//  - on the skin it's that skin's colour, out in the air a voxel of that part. None on a part it wasn't made round, nor by one its own
+//    isn't joined to (an arm hanging against trousers), nor over what's worn over it
+//  - a voxel of no part is where its own cloth had no room (by its sleeve): only clothes under it take its colour
+static void combine_fit_place(ecs* world, combine_body* body, const combine_lists* l, int j, const byte* remap) {
+    const entity fit = l->voxes->value[j];
+    combine_parts* parts = body->parts;
+    if (!parts || !zox_valid(fit) || !zox_has(fit, BoneNode) || !zox_has(fit, CombineList) || !zox_has(fit, CombinePositions)) {
+        return;
+    }
+    const CombineList* made = zox_get(fit, CombineList);
+    const CombinePositions* places = zox_get(fit, CombinePositions);
+    const int3 origin = byte3_to_int3(l->positions->value[j]);
+    byte entries[256];
+    combine_fit_entries(l, j, made, places, entries);
+    const byte depth = zox_getv(fit, NodeDepth);
+    const int length = octree_size(depth);
+    const size_t volume = (size_t) length * length * length;
+    byte* voxels = calloc(volume, 1);
+    byte* bones = calloc(volume, 1);
+    octree_fill_grid(zox_get(fit, VoxelNode), sizeof(VoxelNode), octree_type_offset_VoxelNode, 0, depth, int3_zero, int3_zero, voxels, sizeof(byte), length, 0);
+    octree_fill_grid(zox_get(fit, BoneNode), sizeof(BoneNode), octree_type_offset_BoneNode, 0, depth, int3_zero, int3_zero, bones, sizeof(byte), length, 0);
+    const int3 size = parts->size;
+    int3 p;
+    for (p.x = 0; p.x < length; p.x++)
+    for (p.y = 0; p.y < length; p.y++)
+    for (p.z = 0; p.z < length; p.z++) {
+        const size_t from = ((size_t) p.x * length + p.y) * length + p.z;
+        const byte value = remap[voxels[from]], part = entries[bones[from]];
+        const int3 q = int3_add(origin, p);
+        if (!voxels[from] || !value || q.x < 0 || q.y < 0 || q.z < 0 || q.x >= size.x || q.y >= size.y || q.z >= size.z) {
+            continue;
+        }
+        const int at = (q.x * size.y + q.y) * size.z + q.z;
+        byte* cell = &body->voxels[((size_t) q.x * body->length + q.y) * body->length + q.z];
+        const byte flesh = parts->cells[at] && !parts->entries[at];
+        if (!bones[from] && parts->entries[at] && parts->worn[at] && parts->worn[at] <= j) {
+            *cell = value;      // (no room for it: what's under it in its colour)
+            parts->worn[at] = j + 1;
+        }
+        if (!part || parts->worn[at] > j + 1 || (flesh ? !entries_has(entries, parts->cells[at]) : combine_part_touches(parts, q, part))) {
+            continue;
+        }
+        *cell = value;
+        parts->worn[at] = j + 1;
+        if (!flesh) {
+            parts->cells[at] = part;
+            parts->entries[at] = j + 1;
+            body->size = int3_max_each(body->size, q);
+        }
+    }
+    combine_fit_over(parts, body->voxels, body->length, j);
+    free(voxels);
+    free(bones);
+}
+
+// a body's flesh alone, placed as in combine_vox_system: a grid of each cell's part (its entry + 1, 0 air), size its sides, room cells
+//  more past its high ones (x, then y, then z); the caller frees it. For what's made round it (models/wear)
+byte* combine_flesh(ecs* world, entity e, int3 room, int3* size) {
+    combine_lists l = combine_lists_of(world, e);
+    l.over = NULL;
+    const int length = octree_size(zox_getv(e, NodeDepth));
+    spinlock* locks[int_max(l.voxes->length, 1)];
+    int locks_count = 0;
+    for (int j = 0; j < l.voxes->length; j++) {
+        locks_count = zox_octree_locks_add(locks, locks_count, zox_octree_lock(world, l.voxes->value[j]));
+    }
+    zox_octree_locks_read_begin(locks, locks_count);
+    combine_parts parts = combine_parts_begin(world, &l, length, room);
+    combine_body body = { calloc((size_t) length * length * length, 1), length, &parts, int3_zero, int3_single(255), int3_single(-1) };
+    byte solid[256];
+    memset(solid, 1, sizeof(solid));
+    for (int j = 0; j < l.voxes->length; j++) {
+        combine_entry_place(world, &body, &l, j, solid);
+    }
+    if (l.parents) {
+        combine_parts_between(&parts, body.voxels, length);
+    }
+    zox_octree_locks_read_end(locks, locks_count);
+    *size = parts.size;
+    byte* cells = parts.cells;
+    parts.cells = NULL;
+    combine_parts_end(&parts);
+    free(body.voxels);
+    return cells;
+}
+
+// which of a body's entries (+ 1) entry j, a fit, has cloth on at row y of the body: covered set for each
+void combine_fit_covers(ecs* world, entity e, int j, byte* covered, int rows) {
+    const combine_lists l = combine_lists_of(world, e);
+    const entity fit = l.voxes->value[j];
+    byte entries[256];
+    const CombinePositions* places = zox_get(fit, CombinePositions);
+    const CombineHeights* heights = zox_get(fit, CombineHeights);
+    combine_fit_entries(&l, j, zox_get(fit, CombineList), places, entries);
+    const byte depth = zox_getv(fit, NodeDepth);
+    const int length = octree_size(depth);
+    int3 p;
+    for (p.x = 0; p.x < length; p.x++)
+    for (p.y = 0; p.y < length && p.y + l.positions->value[j].y < rows; p.y++)
+    for (p.z = 0; p.z < length; p.z++) {
+        const byte its = getv_BoneNode(zox_get(fit, BoneNode), depth, int3_to_byte3(p)), part = entries[its];
+        // (its own rows: a collar's over it covers nothing)
+        if (part && p.y >= places->value[its - 1].y && p.y < places->value[its - 1].y + heights->value[its - 1]) {
+            covered[part * rows + p.y + l.positions->value[j].y] = 1;
+        }
+    }
+}
+
+// a cell of flesh with air by it, its part (0 none). apart: or a part it isn't joined to, that can move off it (an arm by the hips)
+static inline byte combine_skin_part(const combine_parts* parts, int3 p, byte apart) {
+    const int3 size = parts->size;
+    const int at = (p.x * size.y + p.y) * size.z + p.z;
+    if (!parts->cells[at] || parts->entries[at]) {
+        return 0;
+    }
+    for (byte d = 0; d < 6; d++) {
+        const int3 q = int3_add(p, get_direction_int3(d));
+        const byte other = q.x < 0 || q.y < 0 || q.z < 0 || q.x >= size.x || q.y >= size.y || q.z >= size.z ? 0 : parts->cells[(q.x * size.y + q.y) * size.z + q.z];
+        if (!other || (apart && !combine_parts_joined(parts->parents, other, parts->cells[at]))) {
+            return parts->cells[at];
+        }
+    }
+    return 0;
+}
+
+// each cell's skin as clothes are put on: what a cloth couldn't tell was skin (by an arm, bared as parts parted) is found by it
+static byte* combine_skin(const combine_parts* parts) {
+    byte* skin = calloc((size_t) parts->size.x * parts->size.y * parts->size.z + 1, 1);
+    int3 p;
+    for (p.x = 0; p.x < parts->size.x; p.x++)
+    for (p.y = 0; p.y < parts->size.y; p.y++)
+    for (p.z = 0; p.z < parts->size.z; p.z++) {
+        skin[(p.x * parts->size.y + p.y) * parts->size.z + p.z] = combine_skin_part(parts, p, 0);
+    }
+    return skin;
+}
+
+// skin that wasn't then takes the colour of its part's beside it in its row: a cloth that covers a part covers its rows
+static void combine_skin_dye(combine_parts* parts, byte* body, int length, const byte* skin) {
+    static const byte ways[4] = { 0, 1, 4, 5 };     // (across)
+    const int3 size = parts->size;
+    int3 p;
+    for (byte sweep = 0; sweep < 2; sweep++)
+    for (p.x = 1; p.x < size.x - 1; p.x++)
+    for (p.y = 0; p.y < size.y; p.y++)
+    for (p.z = 1; p.z < size.z - 1; p.z++) {
+        const int at = (p.x * size.y + p.y) * size.z + p.z;
+        const byte part = parts->worn[at] ? 0 : combine_skin_part(parts, p, 1);
+        for (byte w = 0; w < 4 && part && part != skin[at]; w++) {
+            const int3 q = int3_add(p, get_direction_int3(ways[w]));
+            const int by = (q.x * size.y + q.y) * size.z + q.z;
+            if (parts->cells[by] == part && parts->worn[by]) {
+                body[((size_t) p.x * length + p.y) * length + p.z] = body[((size_t) q.x * length + q.y) * length + q.z];
+                parts->worn[at] = parts->worn[by];
+                break;
+            }
+        }
+    }
+}
+
 void combine_vox_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
@@ -1109,22 +1463,7 @@ void combine_vox_system(iter* it) {
             zox_loge("Vox and Positions out of Sync, cannot combine.");
             continue;
         }
-        // zox_log("Combining Voxes [%i]", voxes->length);
-        // NOTE: Optional depths to sample each vox at, as models only store max depth voxels
-        const CombineDepths* depths = zox_has(e, CombineDepths) ?
-            zox_get(e, CombineDepths) : NULL;
-        if (depths && depths->length != voxes->length) {
-            depths = NULL;
-        }
-        const CombineHeights* heights = zox_has(e, CombineHeights) ? zox_get(e, CombineHeights) : NULL;
-        if (heights && heights->length != voxes->length) {
-            heights = NULL;
-        }
-        // TODO: calculate the overall size first
-        // add each vox to the current node
-        int3 new_csize = int3_zero;
-        // set voctree here
-        // TODO: set voctree depth and set to air
+        const combine_lists l = combine_lists_of(world, e);
         // its parts' octrees and palettes read locked while they're copied: one still made or optimized would free the
         //  nodes walked (body_death crashed on 4 cores, 2026-12-25); then its own to write, never both (thread_safety.md)
         spinlock* locks[int_max(voxes->length, 1)];
@@ -1140,144 +1479,38 @@ void combine_vox_system(iter* it) {
         byte* body = calloc((size_t) body_length * body_length * body_length, 1);
         // each voxel's part, for its bone (BoneNode, doc/features/skeletons.md)
         BoneNode* bone_nodes = zox_has(e, BoneNode) ? zox_getm(e, BoneNode) : NULL;
-        const CombineOver* over = zox_has(e, CombineOver) ? zox_get(e, CombineOver) : NULL;
-        if (over && over->length != voxes->length) {
-            over = NULL;
-        }
-        byte* remaps = combine_remaps(world, voxes, over, zox_has(e, CombineShade) ? zox_getv(e, CombineShade) : 1, &palette);
-        // its flesh: the parts' voxels, clothes left out (FleshSize: its bounds collide by them, not a sleeve's)
-        int3 flesh_low = int3_single(255), flesh_high = int3_single(-1);
-        const CombineParents* parents = zox_has(e, CombineParents) ? zox_get(e, CombineParents) : NULL;
-        if (parents && parents->length != voxes->length) {
-            parents = NULL;
-        }
-        combine_parts parts_grid = { .parents = parents, .over = over };
+        byte* remaps = combine_remaps(world, voxes, l.over, zox_has(e, CombineShade) ? zox_getv(e, CombineShade) : 1, &palette);
+        combine_parts parts_grid = { 0 };
         combine_parts* parts = NULL;
         if (bone_nodes) {
-            // the body's size from its entries (each placed at its position, its model's size)
-            for (int j = 0; j < voxes->length; j++) {
-                const entity vox = voxes->value[j];
-                if (!zox_valid(vox) || !zox_has(vox, ChunkSize) || !zox_has(vox, NodeDepth)) {
-                    continue;
-                }
-                int3 vox_size = zox_getv(vox, ChunkSize);
-                if (depths && depths->value[j] < zox_getv(vox, NodeDepth)) {
-                    vox_size = get_vox_size_at_depth(vox_size, zox_getv(vox, NodeDepth), depths->value[j]);
-                }
-                if (heights && heights->value[j]) {
-                    vox_size.y = heights->value[j];
-                }
-                vox_size = (over && (over->value[j] & combine_fitted) ? vox_size :
-                combine_over_size(world, combine_over_part(voxes, over, parents, j), vox_size));
-                parts_grid.size = int3_max_each(parts_grid.size, int3_add(byte3_to_int3(positions->value[j]), vox_size));
-            }
-            const int length = octree_size(ndepth->value);
-            parts_grid.size = int3_min_each(parts_grid.size, (int3) { length, length, length });
-            parts_grid.cells = calloc((size_t) parts_grid.size.x * parts_grid.size.y * parts_grid.size.z + 1, 1);
-            parts_grid.entries = calloc((size_t) parts_grid.size.x * parts_grid.size.y * parts_grid.size.z + 1, 1);
-            parts_grid.worn = calloc((size_t) parts_grid.size.x * parts_grid.size.y * parts_grid.size.z + 1, 1);
-            parts_grid.under = calloc((size_t) parts_grid.size.x * parts_grid.size.y * parts_grid.size.z + 1, 1);
-            parts_grid.cuts = calloc((size_t) parts_grid.size.x * parts_grid.size.y * parts_grid.size.z + 1, 1);
-            parts_grid.covers = combine_covers(parents, voxes->length);
+            parts_grid = combine_parts_begin(world, &l, body_length, int3_zero);
             parts = &parts_grid;
         }
+        combine_body placed = { body, body_length, parts, int3_zero, int3_single(255), int3_single(-1) };
         for (int j = 0; j < voxes->length; j++) {
-            entity vox = voxes->value[j];
-            if (!zox_valid(vox)) {
-                continue;
+            if (!l.over || !(l.over->value[j] & combine_fit)) {
+                combine_entry_place(world, &placed, &l, j, remaps + j * 256);
             }
-            if (!zox_has(vox, NodeDepth)) {
-                zox_loge("Combining Vox [%s] has no [NodeDepth]", zox_get_name(vox));
-                continue;
-            }
-            if (!zox_has(vox, ChunkSize)) {
-                zox_loge("Combining Vox [%s] has no [ChunkSize]", zox_get_name(vox));
-                continue;
-            }
-            const byte is_over = over && (over->value[j] & combine_over);
-            const byte flipped = over && (over->value[j] & combine_flipped);
-            const MaskOctree* cloth_volume = is_over && zox_has(vox, MaskOctree) ? zox_get(vox, MaskOctree) : NULL;
-            /*if (ndepth->value != zox_getv(vox, NodeDepth)) {
-                zox_logw("We don't support adding different depths yet");
-                continue;
-            }*/
-            // NOTE: Colors, we will need to make a lookup table for index placement
-            byte3 vposition = positions->value[j];
-            byte vox_depth = zox_getv(vox, NodeDepth);
-            int3 vox_size = zox_getv(vox, ChunkSize);
-            if (depths && depths->value[j] < vox_depth) {
-                vox_size = get_vox_size_at_depth(vox_size, vox_depth, depths->value[j]);
-                vox_depth = depths->value[j];
-            }
-            if (parts) {
-                parts->masks[j] = cloth_volume;
-                parts->origins[j] = byte3_to_int3(vposition);
-                parts->depths[j] = vox_depth;
-            }
-            const VoxelNode* vox_octree = zox_get(vox, VoxelNode);
-            // NOTE: For now lets assume same depth
-            // add aoctree into voctree
-            // account for depth difference
-            // position, size for placement into new grid?
-            // combine colors too
-            // its height placed: its rows repeated (or skipped) to it, an arm generated longer (parts/sys/combine.c)
-            // its width and depth too (clothes over a part of another build)
-            int3 placed = (over && (over->value[j] & combine_fitted) ? vox_size :
-                combine_over_size(world, combine_over_part(voxes, over, parents, j), vox_size));
-            placed.y = heights && heights->value[j] ? heights->value[j] : vox_size.y;
-            if (parts) {
-                parts->sizes[j] = vox_size;
-                parts->placed[j] = placed;
-            }
-            // each own cell's placed cells, each axis: x and z stretched across (combine_across), its rows repeated
-            //  or skipped to its height (flipped: upside down)
-            const int3 placed_own = int3_max_each(vox_size, int3_one);
-            int low_x[placed_own.x], high_x[placed_own.x], low_y[placed_own.y], high_y[placed_own.y],
-                low_z[placed_own.z], high_z[placed_own.z];
-            int* lows[3] = { low_x, low_y, low_z };
-            int* highs[3] = { high_x, high_y, high_z };
-            const int places[3] = { placed.x, placed.y, placed.z };
-            const int owns[3] = { vox_size.x, vox_size.y, vox_size.z };
-            for (byte a = 0; a < 3; a++) {
-                for (int o = 0; o < owns[a]; o++) {
-                    lows[a][o] = INT_MAX;
-                    highs[a][o] = 0;
-                }
-                for (int at = 0; at < places[a]; at++) {
-                    int o = a == 1 ? at * owns[a] / places[a] : combine_across(at, owns[a], places[a]);
-                    if (a == 1 && flipped) {
-                        o = owns[a] - 1 - o;
-                    }
-                    lows[a][o] = at < lows[a][o] ? at : lows[a][o];
-                    highs[a][o] = at + 1 > highs[a][o] ? at + 1 : highs[a][o];
-                }
-            }
-            const combine_place place = {
-                .parts = parts,
-                .body = body,
-                .body_length = body_length,
-                .remap = remaps + j * 256,
-                .entry = j,
-                .is_over = is_over,
-                .depth = vox_depth,
-                .own = vox_size,
-                .origin = byte3_to_int3(vposition),
-                .low = { low_x, low_y, low_z },
-                .high = { high_x, high_y, high_z },
-                .size = &new_csize,
-                .flesh_low = &flesh_low,
-                .flesh_high = &flesh_high,
-            };
-            combine_place_node(&place, vox_octree, parts ? cloth_volume : NULL, 0, int3_zero);
-            // zox_log(" + vox %i [%s] c[%i] at [%ix%ix%i] of s[%ix%ix%i]", j, zox_get_name(vox), acolors->length, vposition.x, vposition.y, vposition.z, vox_size.x, vox_size.y, vox_size.z);
         }
         if (parts) {
             combine_parts_resolve(parts, body, body_length);
-            if (parents) {
+            byte fits = 0;
+            for (int j = 0; j < voxes->length; j++) {
+                if (l.over && (l.over->value[j] & combine_fit)) {
+                    combine_fit_place(world, &placed, &l, j, remaps + j * 256);
+                    fits = 1;
+                }
+            }
+            byte* skin = fits ? combine_skin(parts) : NULL;
+            if (l.parents) {
                 combine_parts_between(parts, body, body_length);
                 combine_loose_give(parts, body, body_length);
                 combine_cut_heal(parts, body, body_length);
+                if (fits) {
+                    combine_skin_dye(parts, body, body_length, skin);
+                }
             }
+            free(skin);
         }
         zox_octree_locks_read_end(locks, locks_count);
         // mesh readers take the same lock
@@ -1288,24 +1521,19 @@ void combine_vox_system(iter* it) {
         voctree->value = 0;
         collapse_VoxelNode(voctree);
         octree_from_grid(voctree, sizeof(VoxelNode), octree_type_offset_VoxelNode, 0, ndepth->value, int3_zero, body,
-            body_length, int3_add(new_csize, int3_one));
+            body_length, int3_add(placed.size, int3_one));
         if (parts) {
             bone_nodes->value = 0;
             collapse_BoneNode(bone_nodes);
             combine_parts_write(parts, body, body_length, bone_nodes, ndepth->value);
-            free(parts->cells);
-            free(parts->entries);
-            free(parts->worn);
-            free(parts->under);
-            free(parts->cuts);
-            free(parts->covers);
+            combine_parts_end(parts);
         }
         free(body);
         free(remaps);
         zox_octree_lock_end(write_lock);
-        csize->value = new_csize;
+        csize->value = placed.size;
         if (zox_has(e, FleshSize)) {
-            zox_setv(e, FleshSize, flesh_high.x >= 0 ? int3_sub(flesh_high, flesh_low) : new_csize);
+            zox_setv(e, FleshSize, placed.flesh_high.x >= 0 ? int3_sub(placed.flesh_high, placed.flesh_low) : placed.size);
         }
         // NOTE: Vox data is always at max depth, its owners RenderDepth picks the mesh
         rdepth->value = ndepth->value;

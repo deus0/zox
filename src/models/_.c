@@ -46,6 +46,7 @@ byte zox_block_outlines = 2;
 #include "eve/_.c"
 #include "wfc/_.c"
 #include "limbs/_.c"
+#include "wear/_.c"
 #include "poly/_.c"
 #include "sys/_.c"
 #include "tool/_.c"
@@ -112,6 +113,8 @@ void import_models(ecs* world) {
     add_graph_node_kind("limbs", zox_id(ModelGraph), spawn_node_model_limbs_default);
     add_graph_node_kind("clumps", zox_id(ModelGraph), spawn_node_model_clumps_default);
     add_graph_node_kind("bell", zox_id(ModelGraph), spawn_node_model_bell_default);
+    add_graph_node_kind("wear", zox_id(ModelGraph), spawn_node_model_wear_default);
+    add_graph_node_kind("part", zox_id(ModelGraph), spawn_node_model_part_default);
     add_graph_node_kind("end", zox_id(ModelGraph), spawn_node_model_end);
     add_node_preview(spawn_model_preview);                      // and its previews (eve/snapshot.c)
     node_graph_spawn_new = spawn_model_graph_new;               // and its New > Graph

@@ -6,7 +6,6 @@ void process_node_model_stripes(ecs* world, entity node, entity vox, byte value,
         zox_loge("[stripes] node [%s] voxel [%i] isn't one of [%i] colors", zox_getn(node), value, colors->length);
         return;
     }
-    shift_node_transform(model_depth, &position, &size);
     const byte width = model_depth > nodegraph_max_depth ? 1 << (model_depth - nodegraph_max_depth) : 1;
     VoxelNode* voctree = zox_getm(vox, VoxelNode);
     spinlock* write_lock = zox_octree_lock(world, vox);

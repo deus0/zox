@@ -33,10 +33,12 @@
 #include "slices.c"
 #include "outline_steps.c"
 #include "round_lean.c"
+#include "../wear/tst/wear_fit.c"
 
 void zox_tsts_models() {
     zox_tsts_wfc();
     zox_tsts_limbs();
+    zox_tsts_wear();
     zox_tst_add("vox_crack", zox_tst_vox_crack_ready, zox_tst_vox_crack_check, 30);
     zox_tst_add("vox_gaps", zox_tst_maths_ready, zox_tst_vox_gaps_check, 30);
     zox_tst_add("model_slices", zox_tst_model_slices_ready, zox_tst_model_slices_check, 30);

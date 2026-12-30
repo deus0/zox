@@ -72,12 +72,44 @@ times it, its gear's their own (chunks3's `CombineShade`). A kind's own look is 
 of an ordinary one's. A hood (ins/hood.c) turns with the head inside the cowl of a `cloth_draped` shirt, which stands off the chest
 so a head held up from a stoop bares no neck.
 Clothes by marks in ins/clothes.c: `cloth_draped` is a cloth over one shoulder, its shorts a `Skirt` (both legs in one,
-`combine_skirt`; where an arm hangs against it the cloth is laid further in, `combine_skirt_give`). `cloth_vee` is a waistcoat's, a shirt and cravat (the garment's third
-colour) in its neck; a shirt's blueprint given `tails` is a coat, for the armour slot over it: open in front, lapels, tails, its
-sleeves to the wrist. One piece can cover a whole limb (trousers to the shoes): each of its voxels follows the part it's by, so it
+`combine_skirt`; where an arm hangs against it the cloth is laid further in, `combine_skirt_give`). One piece can cover a whole limb (trousers to the shoes): each of its voxels follows the part it's by, so it
 bends at the knee. Where two parts would touch their cloth is left out, and the skin behind it takes the cloth's colour
 (`combine_flesh_colour`, tst `combine_skirt`). Flesh that takes a cell from cloth takes it whole, so the cloth's cut there can't bare the
 bone in it (tst `combine_beside`). Tests: `kind_wears`, `body_builds` (the hump), `town_elder` (all of it worn).
+
+## Clothes that fit
+
+A cloth whose graph has a **wear** node is made round the body that wears it (`src/models/wear`; a merchant's coat, waistcoat and trousers,
+zoxel/src/characters/sys/suits.c). Its model for one body's shape is a **fit**. The rest of the clothes are on the old way above till their step of
+[the plan](../plans/clothes_fit.md).
+
+- `spawn_realm_item_wear` (ins/realm_equip.c) makes the item. Its own model is the fit on the average body, for its icon and on the ground:
+  `wear_average_system` lists the realm's own parts as they'd be placed. `WearModel` marks it. Fits are its siblings in its model group
+- A fit keeps the parts it was made round (`CombineList`, `CombinePositions`, `CombineHeights`, `CombineSlots`..) and each voxel's part (`BoneNode`, its
+  place in those lists + 1). A body has the same lists, `CombineSlots` being what each part is
+- `wear_part` (fun/parts.c) is the one table from a slot to what cloth can be on: chest, hips, arm, leg. A new kind of body adds its slots there
+
+Nodes:
+
+- **wear**: how much of each it covers (`chest` from its bottom up, `hips`, `arms`, `legs` from their tops down), `loose` in blueprint voxels, `fall` from 0 (follows
+  every curve) to 1 (straight down from what sticks out), `joined` for one piece round both legs. A second one goes over the first, and gives way to it where their
+  parts aren't joined, so a coat's sleeves come after its body
+- **part**: a box from and to a share of a part's own, out of its "shape", for a paint or a box (voxel 0 cuts). Both arms are one box, so what's cut by the legs cuts a sleeve
+  beside them: sleeves go after it
+- Rules in the wear step (sys/worker.c, a worker): the cloth is filled to the skin, the skin under it takes its colour two voxels deep, cloth beside
+  a part its own isn't joined to is left out. There a voxel of no part is kept, which only colours clothes under it
+
+On a body:
+
+1. `body_combine_system` lists its parts, then `body_fits_place` asks `wear_fit` for each cloth's fit: one with exactly the same parts at the same places
+2. None yet: `WearFit` on the item's model says which body wants one, `wear_fit_spawn_system` spawns it (one an item a frame) and its graph runs. The body
+   stays `BodyDirty` and wears what it did till they're all made
+3. `combine_fit_place` (chunks3) places it as it is, no search for whose each voxel is
+
+Skin the cloth could not tell was bare (by an arm, or where parts parted) takes its colour as the body is placed, by row (chunks3's `combine_skin_dye`).
+What of a fit hangs out from under the edge of the one over it (each falls its own way) takes that one's colour (`combine_fit_over`).
+Another dye has the first's shape (`ShapeModelLink`): its fit takes the voxels and parts of the first's for that body. Test: `wear_fit`. `view_character merchant --builds --joints` says
+what shows through in any pose.
 
 ## Block Res changed
 
@@ -86,7 +118,7 @@ Bodies there follow it (eve/block_res.c, sys/refine.c), as blocks do ([models.md
 1. `parts_block_res_changed` (eve/block_res.c) tags every part's and gear's models `RefinePart` and gives each body a `BodyAgain`, the frames it waits, so only a few
    are combined a frame
 2. `part_refine_event` has the models (a finger's is a prefab, under its hand's item) made again at it by their graphs, on the same entities, all of a part's builds and a head of one's own too. A garment in
-   another's shape takes it again (`ShapeModelLink`).
+   another's shape takes it again (`ShapeModelLink`). A cloth made round bodies lists the average one again and its other fits go, made again as bodies ask (`wear_model_refine`).
 3. `body_again_system` sets `BodyDirty` once its parts are made. From there it's as when a hat is put on: the old mesh draws till the new one's ready, and bones keep
    their pose
 

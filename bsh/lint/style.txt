@@ -713,6 +713,8 @@ reach src/meshing/meshing3/sys/vox_texture.c 5
 reach src/models/ins/files.c 1
 reach src/models/sys/crack.c 3
 reach src/models/sys/load.c 1
+reach src/models/wear/sys/fit.c 2
+reach src/models/wear/sys/worker.c 1
 reach src/models/wfc/sys/worker.c 1
 reach src/musics/sys/play.c 2
 reach src/networking/sys/client.c 17
@@ -738,7 +740,7 @@ reach src/particles/particles2/sys/noise.c 1
 reach src/particles/particles3/sys/stream.c 1
 reach src/parts/ins/slots.c 1
 reach src/parts/sys/bones.c 16
-reach src/parts/sys/combine.c 9
+reach src/parts/sys/combine.c 11
 reach src/physics/physics3/loose3/sys/loose.c 2
 reach src/pickups/sys/drops.c 3
 reach src/pickups/sys/sounds.c 1
@@ -1213,6 +1215,7 @@ folders src/models/tool/_.c 1
 folders src/models/tool/edit.c 1
 folders src/models/tool/features.c 1
 folders src/models/tool/nodegraph.c 1
+folders src/models/wear/_.c 1
 folders src/models/wfc/_.c 1
 folders src/musics/cnv/_.c 1
 folders src/musics/cnv/midi.c 1

@@ -18,6 +18,9 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
   sky's clouds in a world that loaded minimised, tst cube_gpu_gone)
 - 2026-12-30 [vulkan] models stayed without a mesh after a window came back: more were meshed in that frame than its rings hold, and the rest were dropped, 2128 of 4000 in the test. They wait
   for the next frames (tst gpu_mesh_frame_full, vulkan_compute_room)
+- 2026-12-30 [parts] a merchant's coat, waistcoat and trousers are made round the body that wears them ([parts.md](../modules/parts.md#clothes-that-fit), step 1 of
+  [clothes_fit.md](../plans/clothes_fit.md)): grown out of its own voxels by a graph's wear node, shared by bodies of one shape. No skin under them on any of the five builds, at
+  rest or in a pose, no holes at the armpits, and a belly has its waistcoat. Block Res changed makes them again (tst wear_fit)
 - 2026-12-30 [uis] the letters and front of a health bar were spread as wide as can be over a slime as it pounced: the squash is a Scale3, and what has no scale of
   its own under a canvas went by that one, further up, and not by the canvas's. The nearest scale up now, in 2D too. Since 2026-12-27, not a thing of
   Windows (tst transform3_scale_nearest, healthbar_bounds with squashed fighters)

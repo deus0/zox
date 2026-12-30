@@ -82,14 +82,17 @@ static const ModelRunShape* model_run_shape(ecs* world, entity model, entity sou
     return NULL;
 }
 
-// the box of a step's "shape" input (its bounds, a union's all of them), scaled to the run's size as a paint's or
-//  sprinkle's: 0 if it has none
-byte model_node_box(ecs* world, const ModelRun* run, const StackRun* s, byte3* position, byte3* size) {
+// the box of a step's "shape" input (its bounds, a union's all of them) in the voxels of a model depth deep, scaled to
+//  the run's size as a paint's or sprinkle's: 0 if it has none
+byte model_node_box(ecs* world, const ModelRun* run, const StackRun* s, byte depth, byte3* position, byte3* size) {
     const entity source = stack_input_source(s, zox_id(PinShape));
     const ModelRunShape* local = model_run_shape(world, s->own, source);
     if (local) {
         *position = local->position;
         *size = local->size;
+        if (local->own) {
+            return size->x != 0;
+        }
     } else {
         const entity shape = source ? zox_get_link(world, source, ValueLink) : 0;
         if (!zox_valid(shape)) {
@@ -106,5 +109,6 @@ byte model_node_box(ecs* world, const ModelRun* run, const StackRun* s, byte3* p
     if (!byte3_equals(scale, byte3_zero)) {
         scale_node_transform(scale, position, size);
     }
+    shift_node_transform(depth, position, size);
     return 1;
 }

@@ -30,6 +30,7 @@ Each body part carries the gear slots that fit it:
 - a well fed belly is round: it swells smoothly from the ribs, widest low, and rounds away to the sides and under. Clothes follow it
 - widths run from about 0.7 to 1.4 times an average body's; heights stay the same (its height fits its character)
 - clothes and armour follow the body: a fat villager's shirt shows its belly, a lean one's isn't baggy
+- a cloth is made for the body it's on: no skin at an armpit, waist or wrist, and it bends with the joints. People of one shape share it (2026-12-30: merchants' suits, the rest to come)
 - a kind can lean one way: guards are muscular, not heavy
 
 ## Held
