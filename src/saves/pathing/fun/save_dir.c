@@ -15,6 +15,9 @@ void set_no_saves(byte value) {
 #else
         snprintf(zox_saves_root, sizeof(zox_saves_root), "/tmp/zoxel_nosaves_%i", (int) getpid());
 #endif
+        if (has_path_directory(zox_saves_root)) {      // another's that had this pid, its saves and settings aren't ours
+            delete_dir(zox_saves_root);
+        }
         zox_mkdir(zox_saves_root);
     }
 }
