@@ -54,9 +54,11 @@ hours, ending the test with the headset off adb. Watch its battery:
 
 `--control <fifo>` (src/debug/ins/control.c) plays the game from lines written to a pipe, a line a frame, as a
 player's mouse and keyboard would: no window needed (offscreen, software rendering), nothing on your desktop moves.
+The same on Windows, where the pipe is a plain file: add lines to its end (`echo "key w" >> ctl`), that works on both.
 
 ```sh
 bash bsh/tool.sh play start            # builds, starts zoxel offscreen (another game of gam/: play start <game>)
+bash bsh/tool.sh play start zwarm --show    # in a window, to watch
 bash bsh/tool.sh play menu "click 230 230" "wait 40"     # then tst/play/menu.png to look at
 bash bsh/tool.sh play stop
 ```
@@ -75,6 +77,7 @@ bash bsh/tool.sh play stop
 | `gif <file.gif> [fps]` / `gif end` | the screen recorded till its end (15 frames a second) |
 | `target` | replies with the element under the mouse, its layer and parent, the mouse's lock; in XR the right hand's ray's too, and each hand's voxel ray and trigger (held, its device, disabled), the character's triggers and reach; then each game ray (left, right, and the head's while no hands are tracked): the block's name, position and distance, the character's name and kind, or nothing |
 | `near <word> [radius]` | the 5 closest blocks (door, bed) or characters (villager, slime, quest giver, a name or an entity number) within radius blocks (8): `yaw` from the body's facing (`aim` with the head at 0 0), `heading` in the head's room (`head <heading> <pitch>` looks at it), `pitch`, distance |
+| `sees` | what a 2D player's character senses, to play by instead of screenshots: its place and health, each `enemy`, `ally` and `thing` with how far it is in tiles (x right, y up) and `seen`, `heard` (no name) or `known` (sensed before), the ground round it (`#` solid), each button with where to click, each text; `sees end` is the last. The first gives it its senses, a cone ahead ([senses.md](../modules/senses.md)) |
 | `npc <word> [radius]` | what the closest of `near`'s characters is up to, in the words the npc view has over it: what it does, why, where to |
 | `move x y z` | the character put that many blocks away at once, so chunks stream in |
 | `export <from> <parts> <file>` | entities and their children written to a file ([export.md](export.md)) |

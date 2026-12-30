@@ -18,6 +18,7 @@
 //    name or entity number; town: a town's middle, house: a home's, shop, ware), each's yaw from the body's facing, heading (the
 //    head's room: head heading pitch), pitch, distance | goto <the same> [radius]: the character walks itself to the
 //    nearest (control_goto.c) | goto off
+//  - sees: what a 2D player's character senses, the ground by it and the ui shown, as lines (control_sees.c)
 //  - npc <the same> [radius]: what the closest one is up to, in the words the npc view has over it (ai/dbg/says.c)
 //  - move x y z: the character put that many blocks away at once, i.e. to make chunks stream in
 //  - profile <name>: the profiler started, its raw data into tst/profile/<name>/ | profile end | profile log: its report
@@ -460,6 +461,10 @@ static void control_run(ecs* world, entity e, char* line) {
         char said[600] = "";
         control_npc(world, player, rest, said, sizeof(said));
         control_reply(said);
+    } else if (!strcmp(verb, "sees")) {
+        char seen[control_sees_size] = "";
+        control_sees(world, player, window.y, seen, sizeof(seen));
+        control_reply(seen);
     } else if (!strcmp(verb, "near")) {
         char found[1100] = "";
         control_near(world, player, rest, found, sizeof(found));
@@ -568,16 +573,20 @@ static void control_pipe_result_event(iter* it) {
     }
 }
 
-// --control <fifo>: made if missing, opened to read without blocking (and to write, so it never ends when a writer's
-//  echo closes it), replies to <fifo>.out
-void control_pipe_open(ecs* world, const char* path) {
+// what lines are added to (echo line >> path, on any machine), read as they come without blocking, made if missing: a fifo
+//  (opened to write too, so it never ends when a writer's echo closes it), on windows, that has none, a plain file emptied here
+static int control_lines_open(const char* path) {
 #ifdef zox_windows
-    zox_loge("[control] no fifos on windows");
-    return;
+    return open(path, O_RDONLY | O_CREAT | O_TRUNC | O_BINARY, 0600);
 #else
     mkfifo(path, 0600);
-    control_pipe.fd = open(path, O_RDWR | O_NONBLOCK);
+    return open(path, O_RDWR | O_NONBLOCK);
 #endif
+}
+
+// --control <path>: lines read from there, replies to <path>.out
+void control_pipe_open(ecs* world, const char* path) {
+    control_pipe.fd = control_lines_open(path);
     char out[512];
     snprintf(out, sizeof(out), "%s.out", path);
     control_pipe.out = fopen(out, "a");
