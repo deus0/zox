@@ -147,6 +147,15 @@ lock_file() {
     trap unlock_files EXIT
 }
 
+# host_path <path>: whole, as a program built here reads it: c:/.. on windows, git bash's /c/.. is only its own
+host_path() {
+    if [[ ${host_os} == "windows" ]]; then
+        cygpath -m "$(realpath -- "$1")"
+    else
+        realpath -- "$1"
+    fi
+}
+
 windows_tar() {
     "$(cygpath -u "${SYSTEMROOT}")/System32/tar.exe" "$@"
 }

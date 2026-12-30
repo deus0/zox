@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Process a content nodegraph in its isolated module.
 set -euo pipefail
+source "$(dirname -- "${BASH_SOURCE[0]}")/../devops/host.sh"
 
 usage() {
     cat <<'HELP'
@@ -55,7 +56,7 @@ while (($#)); do
             if [[ "$1" == --bind ]]; then
                 asset="${2#*=}"
                 if [[ ! -f "$asset" ]]; then printf 'Asset is missing: %s\n' "$asset" >&2; exit 2; fi
-                edits+=("bind ${2%%=*}=$(realpath -- "$asset")")
+                edits+=("bind ${2%%=*}=$(host_path "$asset")")
             else
                 edits+=("set $2")
             fi
@@ -85,7 +86,7 @@ if ((schema)); then
 elif [[ -n "$template" && -z "$input" && "$template" =~ ^(coin|wfc|wfc2|shape-box|gravity-cube|texture-frame|texture-noise|sound-organ)$ ]]; then
     input="template:$template"
 elif [[ -z "$template" && -f "$input" ]]; then
-    input=$(realpath -- "$input")
+    input=$(host_path "$input")
 else
     printf 'Supply an existing graph with --input FILE or choose a supported --template\n' >&2
     exit 2
@@ -94,10 +95,10 @@ if [[ ! "$seed" =~ ^[0-9]+$ || ! "$seeds" =~ ^[1-9][0-9]*$ || ! "$depth" =~ ^[1-
     printf 'Expected a nonnegative seed, positive seed count, depth 1–7 and frame count 1–255\n' >&2
     exit 2
 fi
-repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)
+repo=$(host_path "$(dirname -- "${BASH_SOURCE[0]}")/../..")
 if [[ -n "$output" ]]; then
     mkdir -p -- "$output"
-    output=$(realpath -- "$output")
+    output=$(host_path "$output")
 fi
 cd -- "$repo"
 source bsh/shared/game.sh
@@ -110,8 +111,7 @@ if [[ -z "$output" ]]; then
     output="$repo/out/$graph_name"
     mkdir -p -- "$output"
 fi
-exec {output_lock}>"$output/.nodegraph.lock"
-if ! flock -n "$output_lock"; then
+if ! lock_file "$output/.nodegraph.lock" --try; then
     printf 'A nodegraph run already owns %s\n' "$output" >&2
     exit 2
 fi
@@ -141,25 +141,22 @@ fi
 launch="--$module-nodegraph-tool"
 # The new request format and launch flags require a fresh binary on the first run.
 build_name="nodegraph_${module}_v2"
-binary="$repo/bin/$build_name/$build_name.bin"
-exec {build_lock}>tst/nodegraph/build.lock
+binary="$repo/bin/$build_name/$build_name${host_exe:-.bin}"
+# its programs are built and run by one at a time, so none is built again under a run
+lock_file tst/nodegraph/build.lock >&2
 request=$(mktemp /tmp/zox-nodegraph.XXXXXXXX)
-trap 'unlink "$request"' EXIT
+trap 'unlock_files; unlink "$request"' EXIT
 printf '%s\n' "$input" "$output" "$seed" "$seeds" "$depth" "$snapshots" "$views" "$frames" >"$request"
 if ((${#edits[@]})); then printf '%s\n' "${edits[@]}" >>"$request"; fi
 cp -- "$request" "$output/settings.txt"
 generation_ms=0
 if ((!layout_only)); then
     if [[ "$build" == yes || ( "$build" == auto && ! -x "$binary" ) ]]; then
-        flock -x "$build_lock"
-        if [[ "$build" == yes || ( "$build" == auto && ! -x "$binary" ) ]]; then
-            if ! bash bsh/build.sh "$zox_game_name" --module "$module" --headless --logs --release --out "$build_name" >"$output/build.log" 2>&1; then
-                tail -30 "$output/build.log" >&2
-                exit 1
-            fi
+        if ! bash bsh/build.sh "$zox_game_name" --module "$module" --headless --logs --release --out "$build_name" >"$output/build.log" 2>&1; then
+            tail -30 "$output/build.log" >&2
+            exit 1
         fi
     fi
-    flock -s "$build_lock"
     if [[ ! -x "$binary" ]]; then
         printf 'The isolated content binary is missing. Run without --nobuild.\n' >&2
         exit 2
@@ -189,13 +186,12 @@ fi
 
 if ((preview)); then
     preview_dir=$(mktemp -d /tmp/zox-graph-preview.XXXXXXXX)
-    trap 'unlink "$request"; [[ ! -f "$preview_dir/settings" ]] || unlink "$preview_dir/settings"; [[ ! -f "$preview_dir/graph.png" ]] || unlink "$preview_dir/graph.png"; rmdir "$preview_dir"' EXIT
+    trap 'unlock_files; unlink "$request"; [[ ! -f "$preview_dir/settings" ]] || unlink "$preview_dir/settings"; [[ ! -f "$preview_dir/graph.png" ]] || unlink "$preview_dir/graph.png"; rmdir "$preview_dir"' EXIT
     {
         if ((layout_only)); then printf '%s\n' "$input"; else printf '%s\n' "$output/resolved.graph"; fi
         tail -n +2 "$request"
     } >"$preview_dir/settings"
-    editor_bin="$repo/tst/bin/tst_nodegraph_preview_opengl/tst_nodegraph_preview_opengl.bin"
-    flock -x "$build_lock"
+    editor_bin="$repo/tst/bin/tst_nodegraph_preview_opengl/tst_nodegraph_preview_opengl${host_exe:-.bin}"
     if [[ "$build" == yes || ( "$build" == auto && ! -x "$editor_bin" ) ]]; then
         if ! zox_extra_dflags=-Dzox_tests bash bsh/build.sh --module editor --opengl --debug --logs \
             --out tst/bin/tst_nodegraph_preview_opengl >"$output/preview-build.log" 2>&1; then
@@ -203,7 +199,6 @@ if ((preview)); then
             exit 1
         fi
     fi
-    flock -s "$build_lock"
     if [[ ! -x "$editor_bin" ]]; then
         printf 'The isolated Editor binary is missing. Run without --nobuild.\n' >&2
         exit 2
@@ -212,13 +207,19 @@ if ((preview)); then
     capture_environment=()
     if ((layout_only)); then capture_environment+=(zox_nodegraph_layout_only=1); fi
     if [[ "$(uname -m)" == aarch64 ]]; then egl_device=2; fi
+    # drawn in software by mesa, windows has none: there it's hidden on the gpu, as bsh/tst.sh's tests
+    draw_args=()
+    if [[ ${host_os} != windows ]]; then
+        draw_args=(--gles)
+        capture_environment+=(SDL_VIDEODRIVER=offscreen SDL_HINT_EGL_DEVICE="${zox_tst_egl_device:-$egl_device}"
+            __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json
+            LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe EGL_PLATFORM=surfaceless)
+    fi
     preview_start=${EPOCHREALTIME/./}
     if ! (cd "$(dirname "$editor_bin")" &&
-        SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=offscreen SDL_HINT_EGL_DEVICE="${zox_tst_egl_device:-$egl_device}" \
-        __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json \
-        LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe EGL_PLATFORM=surfaceless \
+        SDL_AUDIODRIVER=dummy \
         zox_nodegraph_capture_request="$preview_dir/settings" zox_nodegraph_capture_path="$preview_dir/graph.png" \
-        env "${capture_environment[@]}" timeout -k 5 150 "./${editor_bin##*/}" --tst nodegraph_capture --background --gles --nosaves
+        env "${capture_environment[@]}" timeout -k 5 150 "./${editor_bin##*/}" --tst nodegraph_capture --background "${draw_args[@]}" --nosaves
     ) >"$output/preview.log" 2>&1; then
         tail -30 "$output/preview.log" >&2
         exit 1

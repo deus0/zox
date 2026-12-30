@@ -261,6 +261,7 @@ void zox_tsts_editor() {
     zox_tst_add("inspector_tooltip", zox_tst_inspector_tooltip_ready, zox_tst_ui_fixture_check, 15);
     zox_tst_add("nodegraph_capture", nodegraph_capture_ready, NULL, 120);
     zox_tst_set_tool("nodegraph_capture");
+    zox_tst_set_setup("nodegraph_capture", nodegraph_capture_setup, 1);
     zox_tst_set_app("nodegraph_capture");
     zox_tst_add("nodegraph_view", zox_tst_nodegraph_view_ready, zox_tst_nodegraph_view_check, 30);
     zox_tst_set_args("nodegraph_view", "--window 640x360");    // its layout needs the room

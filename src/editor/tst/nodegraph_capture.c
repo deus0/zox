@@ -1,6 +1,8 @@
 // The command-line viewer uses the editor module's isolated UI fixture and the normal graph window.
 static NodegraphToolRun capture_run;
 static entity capture_window, capture_icons[node_stack_max + 1];
+static const char* capture_fault;
+static byte capture_layout_only;
 static int capture_count, capture_icons_count;     // its steps, their icons and the result's (a sound's waves are its nodes')
 
 static byte capture_resolved_edit(ecs* world, entity graph, char* edit) {
@@ -93,9 +95,41 @@ static int capture_ui_count(ecs* world, entity parent) {
     return count;
 }
 
+// what's asked for read and its window sized, or why it can't be
+static const char* capture_open(ecs* world) {
+    const char* path = getenv("zox_nodegraph_capture_path");
+    NodegraphToolRun* run = &capture_run;
+    if (!path || strlen(path) >= sizeof(zox_screenshot_request) ||
+        !nodegraph_tool_read_request(run, getenv("zox_nodegraph_capture_request"))) {
+        return "invalid capture request";
+    }
+    run->graph = load_nodegraph(world, 0, run->input);
+    if (!run->graph || !nodegraph_tool_edits(world, run, capture_resolved_edit,
+            zox_has(run->graph, ModelGraph) ? model_tool_bind : texture_tool_bind)) {
+        return "cannot open the resolved graph or restore its asset bindings";
+    }
+    capture_layout_only = getenv("zox_nodegraph_layout_only") != NULL;
+    entity chain[node_stack_max];
+    if (!capture_layout_only && !nodegraph_tool_chain(world, run->graph, chain, &capture_count)) {
+        return "the resolved graph has no executable chain";
+    }
+    window_size_override = nodegraph_view_capture_size(world, run->graph,
+        capture_layout_only ? 0 : nodegraph_preview_room(world, run->graph, 0));
+    run->snapshots = 1;
+    run->output[0] = 0;
+    return NULL;
+}
+
+// before the first frame, its window too: that frame draws, and on windows no gpu call is there before a window is
+static void nodegraph_capture_setup(void) {
+    capture_fault = capture_open(zox_tst_world);
+#if defined(zox_module_universe) && defined(zox_sdl)
+    zox_tst_ui_fixture_setup();
+#endif
+}
+
 static byte nodegraph_capture_ready(ecs* world) {
     static int phase, settled, visible_icons;
-    static byte layout_only;
     static double opened, stable_since;
     if (phase != 4) {
         zox_tst_progress(phase);
@@ -103,30 +137,11 @@ static byte nodegraph_capture_ready(ecs* world) {
     const char* path = getenv("zox_nodegraph_capture_path");
     NodegraphToolRun* run = &capture_run;
     if (phase == 0) {
-        zox_tst_waiting = "the resolved graph and generation options";
-        if (!path || strlen(path) >= sizeof(zox_screenshot_request) ||
-            !nodegraph_tool_read_request(run, getenv("zox_nodegraph_capture_request"))) {
-            zox_tst_check(0, "invalid capture request");
+        if (capture_fault) {
+            zox_tst_check(0, "%s", capture_fault);
             return 1;
         }
-        run->graph = load_nodegraph(world, 0, run->input);
-        if (!run->graph || !nodegraph_tool_edits(world, run, capture_resolved_edit,
-                zox_has(run->graph, ModelGraph) ? model_tool_bind : texture_tool_bind)) {
-            zox_tst_check(0, "cannot open the resolved graph or restore its asset bindings");
-            return 1;
-        }
-        layout_only = getenv("zox_nodegraph_layout_only") != NULL;
-        entity chain[node_stack_max];
-        if (!layout_only && !nodegraph_tool_chain(world, run->graph, chain, &capture_count)) {
-            zox_tst_check(0, "the resolved graph has no executable chain");
-            return 1;
-        }
-        window_size_override = nodegraph_view_capture_size(world, run->graph,
-            layout_only ? 0 : nodegraph_preview_room(world, run->graph, 0));
-        run->snapshots = 1;
-        run->output[0] = 0;
         phase++;
-        return 0;
     }
     const entity canvas = zox_tst_ui_fixture_canvas(world);
     if (!canvas) {
@@ -137,7 +152,7 @@ static byte nodegraph_capture_ready(ecs* world) {
         zox_tst_mouse_end();
         const entity tooltip = zox_get_child_by_id(world, canvas, zox_id(Tooltip));
         zox_delete_safe(tooltip);
-        if (layout_only) {
+        if (capture_layout_only) {
             opened = get_time_ms();
             capture_window = spawn_nodegraph_window_mode(world, canvas, run->graph, 0, run->seed, 1);
             phase = 4;
