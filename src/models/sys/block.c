@@ -101,7 +101,7 @@ static int block_box_bounds(ecs* world, const StackRun* s, byte depth, int3* low
 // a box node's round shape (its "bulge" input), up its box from one end to the other, in voxels
 typedef struct {
     float bulge;    // its middle's wider than its ends by this, under 0 it's a box
-    float lean;     // its top's further in z than its bottom by this, both in its box
+    float lean;     // it's tilted, further in z by this over its box's height, its ends square to it
 } block_round;
 
 // its middle in x and z where it's y high
@@ -110,12 +110,20 @@ static inline float2 block_round_middle(block_round round, int3 lower, int3 uppe
     return (float2) { (lower.x + upper.x) * 0.5f, (lower.z + upper.z - round.lean) * 0.5f + round.lean * at };
 }
 
+// how far along it p is, -1 its bottom end and 1 its top one: past them is out of it. Tilted, an end reaches its box by one edge
+static inline float block_round_along(block_round round, int3 lower, int3 upper, int3 p) {
+    const float high = (upper.y - lower.y) * 0.5f, wide = (upper.z - lower.z - round.lean) * 0.5f, slope = round.lean / (2 * high);
+    const float y = p.y + 0.5f - lower.y - high, z = p.z + 0.5f - (lower.z + upper.z) * 0.5f;
+    // a hair more, or one just at its end is in or out by rounding
+    return (y + slope * z) / (fmaxf(0.5f, high * (1 + slope * slope) - wide * slope) + 0.001f);
+}
+
 static inline byte block_round_has(block_round round, int3 lower, int3 upper, int3 p) {
-    const float up = 2 * (p.y + 0.5f - lower.y) / (upper.y - lower.y) - 1, narrow = round.bulge * up * up;
+    const float up = block_round_along(round, lower, upper, p), narrow = round.bulge * up * up;
     const float2 middle = block_round_middle(round, lower, upper, p.y);
     const float x = (p.x + 0.5f - middle.x) / fmaxf(0.5f, (upper.x - lower.x) * 0.5f - narrow);
     const float z = (p.z + 0.5f - middle.y) / fmaxf(0.5f, (upper.z - lower.z - round.lean) * 0.5f - narrow);
-    return x * x + z * z <= 1;
+    return fabsf(up) <= 1 && x * x + z * z <= 1;
 }
 
 // block a block's voxels a side

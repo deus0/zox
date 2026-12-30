@@ -146,7 +146,8 @@ static inline double zox_tst_physics_phase(ecs* world, double* moves_ms) {
     *moves_ms = 0;
     for (int i = 0; i < zox_systems_count; i++) {
         const entity system = zox_systems[i];
-        if (!zox_has_id(system, zoxp_physics)) {
+        // (one of code since reloaded is gone)
+        if (!zox_valid(system) || !zox_has_id(system, zoxp_physics)) {
             continue;
         }
         const double begin = get_time_ms();

@@ -41,7 +41,8 @@ surface voxel=dark of=wood
    position and size together are 16 at most.
    - A later box draws over the earlier ones. `voxel=0` cuts a hole
    - `bulge=0` makes it round, standing up: a barrel's middle is wider with `bulge=2` or 3
-   - `lean=3` with it tilts it: its top is 3 further in z than its bottom, both inside its `size`. Round things are rounder the finer Block Res is
+   - `lean=3` with it tilts it: over its height it goes 3 further in z, all inside its `size`, its ends square to it. What's on the end of one that
+     leans has the same lean for its height (3 over 9 high is 1 over 3), or it stands up straight on it. Round things are rounder the finer Block Res is
    - Each box is one piece of its surface, so a plank or a post is a box of its own
    - Every part touches another by a side, and one stands on the floor (y 0)
 4. **What they're made of**, last: `surface voxel=<label> of=` `wood` (planks and grain), `staves` (upright planks), `rings` (a log's cut end),

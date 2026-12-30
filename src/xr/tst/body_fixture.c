@@ -200,7 +200,7 @@ static inline byte zox_tst_xs_fixture_ready(ecs* world) {
         zox_remove(character, DisableMovement);
         zox_remove(xr_camera, Roaming);
         attach_camera_to_character(world, xr_camera, character);
-        zox_setv(dbg_player, PlayerState, zox_player_state_playing);
+        player_state_to(world, dbg_player, zox_player_state_playing);     // its controls on by it
         zox_setv(dbg_player, DeviceMode, zox_device_mode_gamepad);
         zox_setv(dbg_player, DeviceModeDirty, zox_dirty_active);
         for (byte i = 0; i < 2; i++) {

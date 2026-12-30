@@ -143,9 +143,12 @@ Previews are visual reports and marketing in one: screenshots and gifs of what t
 - natural towns: grass, stones, hedges (doc/design/towns.md)
 
 ## Unlimited blocks (needed about 2027-01-05 to 2027-01-12)
-- [ ] a chunk has a map of the realm's blocks it holds, so a realm has no limit of 255 ([world.md](world.md), Blocks). A plan first, agreed before it's
-  built: who reads a voxel's byte as a realm's block, what a border of two chunks costs, how a chunk is saved and sent.
-  Agreed to begin (2026-12-29) with that plan, as arms and legs are done
+- [ ] a realm has no limit of 255 blocks: 8 steps, 1 to 4 built, each chunk with a map of the blocks it holds, its voxels a byte ([the plan](../plans/unlimited_blocks.md))
+- [ ] after it, **the smallest voxels by eight** (agreed 2026-12-30): a node over the smallest voxels holds their 8 block numbers itself, so a tree's last level goes, up to
+  three quarters of a chunk's memory or more ([octrees.md](../modules/octrees.md), Optimisation). First a page of plan: every walk that's given a node at the last
+  level, where a door's or a torch's entity goes instead, light's and models' trees the same way. A value is a byte, so the eight fit in the
+  pointer's place, and a node is a pointer or a value and never both. Then `perf_meshing`, generation and a game's memory before and after
+- [ ] later, eights that are alike kept once and shared, found by their hash (2026-12-30, the same place in octrees.md). Counted on real chunks first
 
 ## Realm variety (tool: view_realm_blocks)
 - [ ] bodies: muscle and fat as sliders (a percentage each), smooth not five build types; the first pass's five

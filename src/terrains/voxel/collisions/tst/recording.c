@@ -166,6 +166,7 @@ static void zox_tst_tr_skeleton(ecs* world, entity e, byte foot) {
     if (foot) {
         zox_add(skeleton, PlantFeet);
         zox_setv(bone, FootLift, 0);
+        zox_setv(bone, FootGrip, 1);
         zox_setv(bone, FootPlant, float3_add(zox_getv(e, Position3D), at));
     } else {
         zox_set_link(world, skeleton, HeadBoneLink, bone);

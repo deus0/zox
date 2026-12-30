@@ -122,6 +122,20 @@ so they're research notes, not plans; each would need its own doc/plans doc and 
 2. **Blocks of 8 from a pool.** One malloc per opened node today; a per thread pool of 128 byte blocks would cut
    allocator time in generation and remove fragmentation (the heap grows ~22mb a game, bugs.md). Measure
    malloc's share in generation first (`ZOX_SAMPLE_ALL`, look for `malloc` and `_int_malloc` leaves).
+   **The smallest voxels by eight.** A node over them holds their 8 values where it holds a pointer now, so the last level is no nodes: 16 bytes for 8
+   values of two, by a pointer, or in the pointer's own place if a value is a byte. The last level is seven eighths of a tree. A full chunk of 16 a side is
+   74.9 KB now, 17.6 KB so, 9.4 KB with a value of a byte (worked out, none measured, malloc's own not counted). To solve: a smallest node
+   holds the entity of a block with one (a door, a torch) in that pointer, which goes elsewhere, and every walk that's given a node at the last level.
+   **The same eight kept once**, after that. Eights that are alike, found by a hash of their values, are one that all their nodes point to, in place of a new
+   one each: ground, walls and water's edge repeat the same few. Values of two bytes then cost near what a byte does. To solve: a shared one is never written,
+   an edit makes its node one of its own or finds the one it now is. Many workers look them up at once, and one is freed only once nobody points to it.
+   Count first how many eights of real chunks are alike.
+   **Pointer or value, never both.** A closed node has no children and an open one is no single block, so the two can share the 8 bytes and the type says
+   which it is. The type fits in the pointer's lowest bits, always 0 as a block of nodes starts at a multiple of 8, so a node is 8 bytes. With the eights a
+   full chunk is about 13 KB (worked out). What needs both today: an open node's value is what a far chunk is drawn from, it goes in front of its children. A
+   linked one's goes in its `OctreeLink`. Then 3, below, isn't needed.
+   **Simple first** (decided 2026-12-30). The struct stays one that's read at a glance, and only its own few functions know how a node is kept: is it open, its
+   children, its value, its link. No walk looks at bits or offsets itself. If it can't be kept so, the plain node of a pointer, a value and a type stays.
 3. **8 byte nodes.** A 32 bit child index into a per tree array instead of a pointer halves the memory and makes a
    tree one allocation (free is one call, a copy is a memcpy, the gpu layout for free: flatten.c is nearly this).
    A big change: every `ptr` use goes through `octree_children`, which helps, but links and the locks need care.

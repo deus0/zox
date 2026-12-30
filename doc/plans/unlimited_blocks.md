@@ -1,4 +1,14 @@
-# Unlimited blocks in a realm (2026-12-29, agreed 2026-12-30, steps 1 to 4 built)
+# Unlimited blocks in a realm (2026-12-29, steps 1 to 4 built, changed 2026-12-30)
+
+**A voxel in a chunk's tree goes back to one byte, a place in its chunk's map of the realm's blocks it holds** (decided 2026-12-30, A below). Two bytes were free only
+as a node has empty bytes: a smaller node, with the smallest voxels by eight ([octrees.md](../modules/octrees.md)), has none, and eight of one byte fit where its
+pointer is. What this page says of B is to be written again for it, before step 6. Of what's built only the node's value (step 2) turns back:
+
+- a realm's block is a number of two bytes wherever it's outside a tree, as steps 3, 4, 5 and 7 have it: edits, rays, generators, grids with a border from 26 other chunks,
+  a border kept after its chunk went
+- so a tree is read through its chunk's map as a grid is filled or a voxel asked for, and written through it, one place each for that
+- to say: how a map grows as workers write, when an entry goes, and what a chunk of more than 255 kinds does
+- simple first: a plain map, one function to read a voxel through it and one to write, no second way beside them
 
 A realm holds 255 blocks: a voxel is a byte, its block's place in the realm's `BlockLinks` plus one, 0 air. The game's has about 200 (counted from what it
 spawns). Nothing stops the 256th: its `BlockIndex` wraps to 0, it's placed as air, and the 257th is the first block again.
@@ -274,5 +284,5 @@ tree ([src/collections](../../src/collections)), and `BlockIndex`'s type, which 
 
 ## Decided (2026-12-30)
 
-- Two bytes a voxel, with the map in files and not on a chunk in memory
+- A byte a voxel in a chunk's tree, a place in the map on its chunk, the same map in its file. Two bytes for a realm's block everywhere else
 - A block a realm no longer has is air for good once its chunk is saved again, as today

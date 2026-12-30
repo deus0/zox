@@ -430,7 +430,7 @@ broad for every run: it goes through many cases to find where something breaks. 
 | `laser_hit` | a laser used once, one ahead of it, one past its range and one behind | the one ahead is hurt, the others not | `bash bsh/tst.sh laser_hit` |
 | `bone_round_eyes` | two bones, the eyes in one's box, then out of it | the one they are in is drawn with no size, the other whole | `bash bsh/tst.sh bone_round_eyes` |
 | `instance_lod_again` | 256 instances, the depth of each set again as its last is linked, by every worker | each draws its model at the last depth set. It needs `--module`, the open program has one thread | `bash bsh/tst.sh instance_lod_again --module rendering` |
-| `round_lean` | a round box of a block graph that leans | it goes from one end of its box to the other, straight, its corners cut | `bash bsh/tst.sh round_lean` |
+| `round_lean` | a round box of a block graph that leans, and a wide band of one | it goes over its box with its lean, its corners cut, its ends square to it and as thick all over | `bash bsh/tst.sh round_lean` |
 | `turret_joints` | a turret's bare parts on a floor, a wall and a ceiling, stepped by hand | onto points all round, never over its motor nor past a limit, back after a knock ([turrets.md](../modules/turrets.md#tests)) | `bash bsh/tst.sh turret_joints` |
 | `turret_place` | a turret placed on the 6 sides of a block, one dug | it lies on the side aimed at, its parts with it | `bash bsh/tst.sh turret_place` |
 | `turret_sight` | a placed turret and two foes, seven cases | which one it aims at | `bash bsh/tst.sh turret_sight` |

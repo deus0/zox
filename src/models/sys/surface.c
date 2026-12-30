@@ -85,7 +85,7 @@ static void surface_round(VoxelNode* voxels, byte depth, byte colour, surface_ty
         for (; way < 4; way++) {
             const int3 out = int3_add((int3) { x, y, z }, ways[way]);
             const byte outside = out.x < 0 || out.y < 0 || out.z < 0 || out.x >= length || out.y >= length || out.z >= length;
-            if ((way > 1 || out.y < lower.y || out.y >= upper.y) &&
+            if ((way > 1 || fabsf(block_round_along(shape, lower, upper, out)) > 1) &&
                 (outside || !getv_VoxelNode(voxels, depth, int3_to_byte3(out)))) {
                 break;
             }
