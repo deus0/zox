@@ -31,11 +31,17 @@ it is set before the tag is. A `Sensed` is remembered 30 seconds (`sense_memory`
 - Hearing: by how fast the other goes, a run the loudest. One who stands still isn't heard.
 - Less clearly than 0.1 (`sense_least`) isn't sensed.
 
+## 2D
+A 2D character (characters2) seen from above has the same senses, its distances in its terrain's tiles: a cone the way its
+picture faces, no solid tile between (`tile_line_clear`, a liquid one is seen over), steps heard all round by a share of
+`walk_tiles2`. Its `Sensed` has a `Position2`. It senses whatever is `Sensable`: 2D characters, pickups.
+
 ## Systems
 | System | File | What it does |
 |---|---|---|
 | `sense_notice_system` | sys/notice.c | spawn: a `Sensed` for each living character someone senses and doesn't know of yet |
 | `sensed_system` | sys/sensed.c | update, on workers: each `Sensed` kept true, its place, clearness, times and tags, or forgotten |
+| `sense_notice2_system`, `sensed2_system` | sys/notice2.c, sys/sensed2.c | their 2D twins |
 
 Characters come by a query, not by who's in a chunk: a chunk's list is read under its lock, and a raycast holds an octree
 while it takes that lock, so a line of sight checked under it deadlocks.
@@ -49,4 +55,5 @@ A `Sensed` needs no one behind it: a scent on the ground would be one with a pla
 
 ## Tests
 - `senses_who`: ahead, behind, past the wall, too far, in the dark and at midnight, running and standing.
+- `senses_who2`: the 2D ones: ahead, behind, past a rock, over water, walking, a thing on the ground, turned round.
 - `sensed_lost`: its place goes with them while seen, stays when they're out of sight or gone, and is forgotten.
