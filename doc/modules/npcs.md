@@ -67,6 +67,20 @@ As players do: an npc's ai says what it wants, the move every character has walk
   crosses what nobody can stand on. It goes straight on while there's room, else the longest way to either side, and past its leash home by
   any it can walk
 
+## In 2D
+
+A 2D npc is two entities ([npcs2](../../src/npcs/npcs2/_.c)): its body, a `character2`, and an `Npc2`, its child, that drives it
+(`spawn_npc2(world, character, buffer)`). They meet at the body's `Movement2` alone.
+
+| System | On | What it does |
+|---|---|---|
+| `npc2_target_system` | the npc2 | zoxp_update: its `Target` is the nearest player's character, none while they're paused |
+| `npc2_chase_system` | the npc2 | zoxp_update: its body's `Movement2` goes straight there, slowly as it wakes, to stop `MoveToBuffer` from it |
+| `character2_move_system` | the body | zoxp_contacts, in [characters2](../../src/characters/characters2/sys/move.c): pushed by its `Movement2` as fast as its `CharacterSpeed`, its picture flipped to face there, then clears it: with nobody asking it stands |
+| `character2_crowd_system` | the body | zoxp_contacts: 2D characters keep off each other. Each looks at all, fine for a hundred |
+
+A player's 2D character is still moved by its own system (`controller2_move_system`), not by its `Movement2`.
+
 ## Homes and nights
 
 A villager sleeps in a house of its town ([fun/homes.c](../../src/npcs/fun/homes.c), [sys/homes.c](../../src/npcs/sys/homes.c)). Lying in the bed isn't in
@@ -158,6 +172,7 @@ In `src/npcs/tst`, registered in `tst/_.c` and the test files.
 - `slime_tentacle_wall` — a slime's tentacle stops at a wall (it hit through them)
 - `villager_guard` (manual) — a villager fights a slime in a level; the rule alone is `npc_sight`
 - `dungeon_monsters` — a dungeon's monster rooms spawn their monsters as a chunk holding their floor spawns its npcs
+- `npc2_drives` — a 2D character goes the way its npc2 has it go, stops short of who it goes for, and stands with nobody asking
 - `town_villagers` — every town has villagers: each chunk inside a town spawns one at least, its first a villager
 - `town_villagers_xr` — the same ready and check as `town_villagers`
 - `npc_talk` — game test (bsh/game_tests/run.sh npc_talk): talking to an npc as a player does, aimed at it, a right click, then its gamepad's Next and A till the dialogue ends

@@ -16,6 +16,7 @@
 #include "tst/_.c"
 #endif
 #include "copies/_.c"
+#include "npcs2/_.c"
 
 #ifdef zox_tests
 // the test level (games/tst/level.c): no npcs streamed in, a test spawns its own
@@ -38,6 +39,7 @@ void import_npcs(ecs* world) {
 #endif
     spawn_prefabs_characters3_terrain(world);
     zox_add_module(npccopies);
+    zox_add_module(npcs2);
 #ifdef zox_tests
     zox_tst_add_level(zox_tst_level_npcs);
 #endif
