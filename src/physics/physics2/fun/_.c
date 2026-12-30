@@ -17,3 +17,14 @@ static inline void physics2_land(Velocity2D* velocity, Grounded* grounded, byte2
     velocity->value.y = hit.y ? 0 : velocity->value.y;
     grounded->value = stands && velocity->value.y <= 0 ? ground_state_grounded : ground_state_air;
 }
+
+// a change of a body's speed all at once (a hit's), as the force that gives it in the frame's step (physics3_kick)
+static inline void physics2_kick(ecs* world, entity e, float2 dv) {
+    const physics_step step = physics_step_new(zox_has(e, Frictioned) ? friction2D : 0, (float) zox_delta_time);
+    if (!zox_has(e, Acceleration2D) || step.g <= 0) {
+        return;
+    }
+    Acceleration2D* acceleration = zox_getm(e, Acceleration2D);
+    acceleration->value.x += dv.x / step.g;
+    acceleration->value.y += dv.y / step.g;
+}

@@ -26,3 +26,28 @@ static collider_grid2 tile_ground(ecs* world, entity terrain, collider_tree2* tr
     }
     return ground;
 }
+
+int2 tile_at_position(float2 position, float scale) {
+    return (int2) { (int) floorf(position.x / scale), (int) floorf(position.y / scale) };
+}
+
+// the bodies with their middles this near a place, by the chunks it reaches. Returns how many, at most max
+int find_bodies2_near(ecs* world, entity terrain, float2 at, float radius, entity* bodies, int max) {
+    const float scale = zox_getv(terrain, Scale1);
+    const int2 from = chunk2_world_to_chunk(tile_at_position((float2) { at.x - radius, at.y - radius }, scale));
+    const int2 to = chunk2_world_to_chunk(tile_at_position((float2) { at.x + radius, at.y + radius }, scale));
+    int count = 0;
+    for (int y = from.y; y <= to.y; y++) {
+        for (int x = from.x; x <= to.x; x++) {
+            const entity chunk = find_chunk2(world, terrain, (int2) { x, y });
+            const Chunk2Entities* entities = chunk ? zox_get(chunk, Chunk2Entities) : NULL;
+            for (int i = 0; entities && i < entities->length && count < max; i++) {
+                const entity e = entities->value[i];
+                if (zox_valid(e) && float2_distance(zox_getv(e, Position2), at) <= radius) {
+                    bodies[count++] = e;
+                }
+            }
+        }
+    }
+    return count;
+}

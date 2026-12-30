@@ -81,11 +81,13 @@ static void zox_tst_tile_check(ecs* world) {
 }
 
 #include "perf_tiles.c"
+#include "linking.c"
 
 static void zox_tsts_tile_terrains(void) {
     zox_tst_add_physics("tile_collision", zox_tst_tile_ready, zox_tst_tile_check, 30);
     zox_tst_set_setup("tile_collision", NULL, 1);
     zox_tst_set_setup("tile_collision_10fps", zox_tst_physics_10fps, 1);
     zox_tst_set_setup("tile_collision_30fps", zox_tst_physics_30fps, 1);
+    zox_tst_add("chunk2_links", zox_tst_links2_ready, zox_tst_links2_check, 10);
     zox_tsts_perf_tiles();
 }

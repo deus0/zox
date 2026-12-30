@@ -2,6 +2,7 @@ entity spawn_chunk2_parent(ecs* world, entity owner) {
     zox_instance(prefab_chunk2_parent);
     zox_set_unique_name(e, "chunk2_parent");
     zox_set_parent(world, e, owner);
+    zox_set_link(world, e, ClockLink, owner);
     return e;
 }
 

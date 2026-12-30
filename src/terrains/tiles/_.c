@@ -12,6 +12,8 @@
  * */
 
 #include "fun/_.c"
+#include "fun/way.c"
+#include "fun/sight.c"
 #include "ins/_.c"
 #include "sys/_.c"
 #include "scenery/_.c"

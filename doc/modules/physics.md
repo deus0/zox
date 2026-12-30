@@ -58,6 +58,10 @@ ground walked on is `zox_block_air`. It sets `Grounded`, so [jumping](characters
 `set_character2_jumper` gives a character gravity, `jump2_force_system` kicks it to `zox_jump_tiles2` tiles high.
 Tests: `tile_collision` (10, 30 and 60fps).
 
+`chunk2_link_system` links each body to the chunk it's in (`Chunk2Link`), which lists it (`Chunk2Entities`), after the frame's move.
+`find_bodies2_near` gives those near a place by the lists, i.e. who a blow lands on. A chunk is bigger than a screen: bodies pushing
+each other apart in a crowd are mostly in one. Test: `chunk2_links`.
+
 ### Scenery
 
 `src/terrains/tiles/scenery/`: what stands on the ground behind it (trees, bushes), touched by nothing.
