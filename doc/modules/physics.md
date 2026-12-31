@@ -62,6 +62,14 @@ Tests: `tile_collision` (10, 30 and 60fps).
 `find_bodies2_near` gives those near a place by the lists, i.e. who a blow lands on. A chunk is bigger than a screen: bodies pushing
 each other apart in a crowd are mostly in one. Test: `chunk2_links`.
 
+### Streaming
+
+A game's 2D world has no end: `set_terrain2_streamed(world, terrain, rows, tile_at)` gives a terrain the rule its tiles come from
+and the rows of chunks it has, `set_streamer2(world, character, terrain, reach)` has it made round a character, `reach` columns
+each way. `chunk2_stream_system` makes a chunk a frame, the nearest first, and deletes a column once it's 2 past everyone's reach.
+A chunk's tiles are its seed's, so it comes back the same; one written to does not, nothing saves it yet.
+Test: `zixel_stream` ([zixel](https://github.com/deus0/zixel)).
+
 ### Scenery
 
 `src/terrains/chunks2/scenery/`: what stands on the ground behind it (trees, bushes), touched by nothing.

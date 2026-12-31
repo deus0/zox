@@ -26,17 +26,22 @@ entity spawn_chunk2(ecs* world, entity parent, int2 position, const byte* tiles)
     return e;
 }
 
-// the chunks of a rectangle, from to to (both in it), each tile from the game's rule (Tile2At) for its seed
+// a chunk, each tile from the game's rule (Tile2At) for its seed
+entity spawn_chunk2_ruled(ecs* world, entity parent, int2 position, lint seed, Tile2At tile_at) {
+    byte tiles[chunk2_length * chunk2_length];
+    for (int y = 0; y < chunk2_length; y++) {
+        for (int x = 0; x < chunk2_length; x++) {
+            tiles[x + y * chunk2_length] = tile_at(seed, chunk2_local_to_world(position, (int2) { x, y }));
+        }
+    }
+    return spawn_chunk2(world, parent, position, tiles);
+}
+
+// the chunks of a rectangle, from to to (both in it)
 void spawn_chunks2(ecs* world, entity parent, int2 from, int2 to, lint seed, Tile2At tile_at) {
     for (int cy = from.y; cy <= to.y; cy++) {
         for (int cx = from.x; cx <= to.x; cx++) {
-            byte tiles[chunk2_length * chunk2_length];
-            for (int y = 0; y < chunk2_length; y++) {
-                for (int x = 0; x < chunk2_length; x++) {
-                    tiles[x + y * chunk2_length] = tile_at(seed, chunk2_local_to_world((int2) { cx, cy }, (int2) { x, y }));
-                }
-            }
-            spawn_chunk2(world, parent, (int2) { cx, cy }, tiles);
+            spawn_chunk2_ruled(world, parent, (int2) { cx, cy }, seed, tile_at);
         }
     }
 }
