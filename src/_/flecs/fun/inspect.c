@@ -20,6 +20,22 @@ static inline entity zox_get_id_at(
     return type && index >= 0 && index < type->count ? type->array[index] : 0;
 }
 
+// the component or tag on e that has component itself, 0 if none does: a thing's kind, by what's on its kinds' tags
+static inline entity zox_get_id_with(
+    ecs* world,
+    entity e,
+    entity component)
+{
+    const ecs_type_t* type = ecs_get_type(world, e);
+    for (int i = 0; type && i < type->count; i++) {
+        const entity id = type->array[i];
+        if (!(id & ~ECS_COMPONENT_MASK) && ecs_has_id(world, id, component)) {
+            return id;
+        }
+    }
+    return 0;
+}
+
 // an id without its flags (i.e. override), the component itself
 static inline entity zox_id_component(entity id) {
     return id & ECS_COMPONENT_MASK;
@@ -52,6 +68,11 @@ static inline uint zox_component_size(
 static inline int zox_get_tables_count(ecs* world) {
     const ecs_world_info_t* info = ecs_get_world_info(world);
     return info ? info->table_count : 0;
+}
+
+// frames since it began
+static inline int64_t zox_get_frames_count(ecs* world) {
+    return ecs_get_world_info(world)->frame_count_total;
 }
 
 // deletes the world's tables that are empty two walks in a row, from one of them on for some seconds

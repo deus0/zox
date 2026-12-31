@@ -27,6 +27,7 @@
 void import_nodes(ecs* world) {
     zox_module(nodes);
     zox_components_nodes(world);
+    set_node_numbers(world);
     zox_systems_nodes(world);
     zox_events_nodes(world);
     spawn_prefabs_nodes(world);

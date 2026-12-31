@@ -11,6 +11,7 @@ typedef union {
     float f;
     byte3 b3;
     entity e;               // a reference (an item graph's model, texture or item)
+    float3 f3;
 } StackData;
 
 typedef struct {

@@ -1,3 +1,6 @@
 #include "values.c"
+#include "file.c"
+#include "sums.c"
 #include "lines.c"
+#include "numbers.c"
 #include "load.c"

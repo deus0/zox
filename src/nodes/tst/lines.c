@@ -13,7 +13,7 @@ zoxc_byte3(LinesTestPlace);
 
 static const char* const node_lines_test_words[] = { "flat", "shiny", NULL };
 static const NodeLineInput node_lines_test_tint[] = { { "brightness", &zox_id(PinA), tool_float, "1" },
-    { "look", &zox_id(PinB), tool_byte, "flat", 0, node_lines_test_words } };
+    { "look", &zox_id(PinB), tool_byte, "flat", 0, node_lines_test_words }, { "called", &zox_id(PinCalled), tool_text } };
 static const NodeLineInput node_lines_test_box[] = { { "voxel", &zox_id(PinA), tool_byte, NULL, node_line_needed | node_line_shade },
     { "place", &zox_id(LinesTestPlace), tool_byte3, NULL, node_line_needed } };
 static const NodeLineInput node_lines_test_end[] = { { "whole", &zox_id(PinA), tool_byte, "0" } };
@@ -42,8 +42,8 @@ static void node_lines_test_kinds(ecs* world) {
     zoxd_tag(LinesEndNode);
     zoxd_tag(LinesManyNode);
     zoxd_byte3(LinesTestPlace);
-    zox_set(zox_id(LinesTestGraph), NodeLine, { &zox_id(LinesTestGraph), .word = "thing", .begin = node_lines_test_graph, .node = node_lines_test_node, .end = "end whole=1" });
-    zox_set(zox_id(LinesTintNode), NodeLine, { &zox_id(LinesTestGraph), node_lines_test_tint, 2, 1 });
+    zox_set(zox_id(LinesTestGraph), NodeLine, { &zox_id(LinesTestGraph), .word = "thing", .begin = node_lines_test_graph, .node = node_lines_test_node, .end = "end whole=1", .numbers = 1 });
+    zox_set(zox_id(LinesTintNode), NodeLine, { &zox_id(LinesTestGraph), node_lines_test_tint, 3, 1 });
     zox_set(zox_id(LinesBoxNode), NodeLine, { &zox_id(LinesTestGraph), node_lines_test_box, 2 });
     zox_set(zox_id(LinesEndNode), NodeLine, { &zox_id(LinesTestGraph), node_lines_test_end, 1 });
     // its last has a pin of its own, to be found by
@@ -72,7 +72,7 @@ static const char node_lines_test_text[] =
     "thing red box\n"
     "\n"
     "tint red brightness=0.5   # its colour\n"
-    "tint\n"
+    "tint called=\"a stool legs=4\" look=shiny\n"
     "box voxel=red place=1,2,3\n"
     "box voxel=0 place=4,5,6\n";
 
@@ -93,6 +93,7 @@ static void node_lines_read_check(ecs* world) {
     }
     zox_tst_check(!strcmp(zox_getv(graph, ZoxName), "red box") && zox_has(graph, LinesTestGraph), "the graph isn't a thing called red box");
     zox_tst_check(zox_has(nodes[0], LinesTintNode) && zox_getv(pins[0], FloatValue) == 0.5f && zox_getv(pins[1], FloatValue) == 1, "the tints aren't 0.5 and their default");
+    zox_tst_check(!strcmp(node_pin_text(world, nodes[1], zox_id(PinCalled)), "a stool legs=4"), "the words in quotes aren't one text");
     zox_tst_check(zox_has(nodes[2], LinesBoxNode) && zox_getv(pins[2], ByteValue) == 1 && byte3_equals(zox_getv(nodes[2], LinesTestPlace), (byte3) { 1, 2, 3 }),
         "the box isn't red's at 1,2,3");
     zox_tst_check(zox_has(nodes[4], LinesEndNode) && zox_getv(pins[3], ByteValue) == 1, "the last isn't a whole end");
@@ -121,7 +122,7 @@ static void node_lines_refused_check(ecs* world) {
 }
 
 static void node_lines_written_check(ecs* world) {
-    static const char expected[] = "thing red box\ntint red brightness=0.5\ntint\nbox voxel=red place=1,2,3\nbox voxel=0 place=4,5,6\n";
+    static const char expected[] = "thing red box\ntint red brightness=0.5\ntint look=shiny called=\"a stool legs=4\"\nbox voxel=red place=1,2,3\nbox voxel=0 place=4,5,6\n";
     int wrong;
     const entity graph = node_lines_test_load(world, node_lines_test_text, &wrong);
     const char* path = zox_tst_path("written.graph");

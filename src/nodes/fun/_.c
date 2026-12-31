@@ -22,6 +22,8 @@ void new_link_single_node(ecs* world, entity e, entity e2) {
 
 #include "graph.c"
 #include "stack.c"
+#include "kind.c"
+#include "numbers.c"
 #include "repeat.c"
 #include "sub.c"
 #include "save.c"

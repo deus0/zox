@@ -412,7 +412,7 @@ void set_model_lines(ecs* world) {
         model_line(ModelMutateNode, 0, model_line_mutate), model_line(ModelTracesNode, 0, model_line_traces),
         model_line(ModelLedsNode, 0, model_line_leds), model_line(ModelRuneNode, 0, model_line_rune), model_line(ModelEndNode, 0, model_line_end),
         model_line(ModelWearNode, 0, model_line_wear), model_line(ModelPartNode, 0, model_line_part), model_line(ModelEdgeNode, 0, model_line_edge),
-        { &zox_id(ModelGraphNode), { &zox_id(ModelGraph), .another = 1 } },
+        { &zox_id(ModelGraphNode), { &zox_id(ModelGraph), node_line_another_in, 1, .another = 1 } },
         // a body's
         model_line(ModelToneNode, 1, model_line_tone), model_line(ModelSkeletonNode, 0, model_line_skeleton), model_line(ModelFleshNode, 0, model_line_flesh), model_line(ModelPadNode, 0, model_line_pad), model_line(ModelStrandNode, 0, model_line_strand),
         model_line(ModelSmoothNode, 0, model_line_smooth),

@@ -27,6 +27,7 @@ static const NodegraphPropertyKind nodegraph_property_kinds[] = {
     [tool_float2] = { "float2", 2, tool_floats, -FLT_MAX, FLT_MAX },
     [tool_float3] = { "float3", 3, tool_floats, -FLT_MAX, FLT_MAX },
     [tool_color] = { "rgba", 4, tool_bytes, 0, UINT8_MAX },
+    [tool_text] = { "text", 0, tool_bytes, 0, 0 },
     [tool_float6] = { "float6", 6, tool_floats, -FLT_MAX, FLT_MAX },
 };
 
@@ -46,6 +47,7 @@ static const struct { const char* name; entity* component; NodegraphPropertyType
     { "Float2Value", &zox_id(Float2Value), tool_float2 },
     { "Float3Value", &zox_id(Float3Value), tool_float3 },
     { "ColorValue", &zox_id(ColorValue), tool_color },
+    { "TextValue", &zox_id(TextValue), tool_text },
 };
 #define nodegraph_values_count (sizeof(nodegraph_values) / sizeof(*nodegraph_values))
 
@@ -75,6 +77,10 @@ void nodegraph_format_property(NodegraphPropertyType type, const void* data, cha
     const NodegraphPropertyKind kind = nodegraph_property_kinds[type];
     size_t offset = 0;
     text[0] = 0;
+    if (type == tool_text) {
+        snprintf(text, size, "%s", (const char*) data);
+        return;
+    }
     for (int i = 0; i < kind.count && offset < size; i++) {
         char value[32];
         switch (kind.entry) {
