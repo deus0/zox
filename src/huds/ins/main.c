@@ -38,8 +38,8 @@ entity spawn_menu_main(
     entity player,
     const char* base_header)
 {
-    byte window_alignment = zox_huds_window_alignment;
-    float2 window_anchor = zox_huds_window_anchor;
+    byte window_alignment = main_menu_alignment;
+    float2 window_anchor = main_menu_anchor;
     byte header_font_size = 32 * ui_scale;
     byte list_font_size = zox_huds_element_font_size * ui_scale;
     byte2 padding = byte2_single(8 * ui_scale);

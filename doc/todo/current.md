@@ -296,6 +296,7 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
 26. [ ] [reload] game code loaded again while it runs, on windows itself (2026-12-31, another time): only through wsl today (`bash bsh/reload.sh --wsl`).
       Its steps: [dynamic_modules.md](../plans/dynamic_modules.md) step 8
 27. [ ] [levels] graphs that reload in realtime (2026-12-31): a level's file saved, the open game has it ([engine.md](engine.md), Tools)
+      - 2027-01-01: builds do, in a debug build (`builder_reload`, src/builder/sys/watch.c). Left: a level's own lines, textures, and builds with solid boxes someone stands on
 28. [ ] [bones] a fallen body never got up, in zoxel and zoles (2026-12-31): kneeling, a foot wasn't where it's to stand, so it lay down and tried the
       same again for good. After a try that fails it's turned upright now (`capsule_rises`). Left of it:
       - a capsule body's legs are too short for it: its first try fails each time, 2 seconds lost
@@ -303,8 +304,28 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
 30. [ ] [tests] to verify, changed on 2026-12-31 with only their own tests run: the suites of bones, portals, levels, builder, senses, ai, turrets and
       controllers, and lint. What changed: getting up, a flung body faces out of a wall portal, no outlines in a portal with Post Processing off,
       senses stop at solid boxes, an npc's portal aim, the first person eye stops before a solid box
+31. [ ] [models] Zeland's trees and rocks as node graphs (2026-12-31, later, not begun), on the builder and `models/poly` as the cake and the desk are
+  ([poly_models.md](../plans/poly_models.md)): `rock_generate` and `tree_generate` (src/models/poly/fun) become files of `res/graphs/poly`
+    - they look the same: the same rocks and the three kinds of tree (`tree_fir`, `tree_broad`, `tree_tall`), a picture of each before and after
+    - the same values are given: a rock's seed, box and moss, a tree's seed and all of its `tree_form`
+    - Zeland's side stays as it is: `rocks.c` and `trees.c` (its src/eve) place them on its ground by a seed, what's solid of them, felling, and how
+      many triangles and milliseconds a chunk of them takes
+    - the builder first needs: a seed in a graph that lines draw numbers from, a colour a face, and a mesh made once and shared by those alike
 29. [ ] [neurals] getting up by a neural net (2026-12-31, later), for better looking motion: `balance_rises` says what it has to do for every kind of
       body, the way there is now stays for when it can't ([neurals.md](../plans/neurals.md))
+32. [ ] [nodes] a check of every nodegraph file, headless (2027-01-01): `bash bsh/tool.sh check_graphs [<folder or file>..]`, for a project to know what an engine
+      upgrade asks of its files before it runs:
+      - every `.graph` of a game and of the engine read, all kinds of them: a line, a pin or a value nothing takes, a file that isn't there, what a wire
+        can't carry. Each said with its file and line, and the exit code 1 with any, for CI and a commit's hook
+      - then run without a window: a node that refuses its inputs, a build that places nothing
+      - warnings: faces that lie on each other and would flicker (`builder_overlaps_said`, src/builder/ins/build.c, is there), a value or a name nothing reads
+      - 2027-01-01: a level's whole is asked for those faces by zoles' `zoles_level` (`builder_overlaps_there`)
+      - what a file was written for: names that changed in the engine listed with what they are now, so a file can be told, and later rewritten, from old to new
+33. [ ] [rendering] studio pictures (2027-01-01, later): `view_poly --studio`, a picture that takes the time it needs, to show a model off
+      - soft shadows, light bounced off what's beside it, a lamp or three and a plain backdrop, many samples a pixel, and no hurry
+      - its own renderer over a model's triangles (src/builder/fun/balls.c finds what a line hits already), or the game's with each frame's light a little moved
+        and all of them added up: the second is less to write, and glass and glow come with it
+      - an option of the tool: the game's own light stays as it is
 
 ## 0.4 Play test 2026-12-29
 1. [ ] [saves] leaving a game says "Your character could not be saved": why the save fails (its log line first). A leave now
