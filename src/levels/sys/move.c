@@ -1,6 +1,6 @@
 // doors and lifts move by their power: a door up while it has it and down again without, a lift up and down while it has it, waiting at
 //  each end so one can step on and off, down and there without
-//  - neither comes down on someone or something under it
+//  - neither comes down on someone or something under it, nor does a door's half shut on them
 #define level_lift_waits 3.0f       // seconds at each end
 #define level_mover_under 0.15f     // metres under it that have to be clear
 
@@ -58,8 +58,14 @@ void level_move_system(iter* it) {
             next = clampf(next + (powered ? dt : -dt) / takes, 0, 1);
         }
         const float up = lift ? level_lift_height(next, seconds->value) : next;
-        const float y = rest->value.y + rise->value * up;
-        if (y < position->value.y) {
+        const float3 to = float3_add(rest->value, float3_scale(rise->value, up));
+        if (next < phase->value && (rise->value.x || rise->value.z)) {
+            const obb there = obb_aligned(to, float3_scale(half->value, 0.98f));      // not the floor nor its other half
+            if (level_mover_on_someone(world, &there)) {
+                continue;
+            }
+        }
+        if (to.y < position->value.y) {
             obb under = obb_aligned(position->value, half->value);
             under.centre.y -= half->value.y + level_mover_under * 0.5f;
             under.half.y = level_mover_under * 0.5f;
@@ -68,7 +74,7 @@ void level_move_system(iter* it) {
             }
         }
         phase->value = next;
-        position->value.y = y;
+        position->value = to;
     }
     zox_sys_on_end();
 } zoxd_system(level_move_system);

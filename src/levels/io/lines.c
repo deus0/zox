@@ -4,6 +4,8 @@
 #define level_line_size(value) { "size", &zox_id(PinSize), tool_float3, value }
 #define level_line_signal { "signal", &zox_id(PinCount), tool_byte, "1" }
 #define level_line_yes(name, role, value) { name, &zox_id(role), tool_byte, value, 0, level_yes_words }
+#define level_line_look { "look", &zox_id(PinCalled), tool_text }
+#define level_line_frame { "frame", &zox_id(PinC), tool_text }      // what of it stays where it is
 static const char* const level_yes_words[] = { "no", "yes", NULL };
 static const char* const level_wall_words[] = { "none", "walls", "north", "south", "east", "west", "all", NULL };    // which take portals: north +z, east +x
 static const char* const level_press_words[] = { "any", "crate", "all", NULL };
@@ -13,16 +15,16 @@ static const NodeLineInput level_line_room[] = { level_line_at, level_line_size(
     { "portals", &zox_id(PinB), tool_byte, "none", 0, level_wall_words } };
 static const NodeLineInput level_line_box[] = { level_line_at, level_line_size("1,1,1"), level_line_number("tilt", PinA, "0"),
     level_line_yes("portals", PinB, "no"), level_line_number("turn", PinC, "0") };
-static const NodeLineInput level_line_build[] = { { "from", &zox_id(PinCalled), tool_byte, NULL, node_line_needed, NULL, builder_line_called, builder_line_called_text },
+static const NodeLineInput level_line_build[] = { { "from", &zox_id(PinCalled), tool_text, NULL, node_line_needed },
     level_line_at, level_line_number("turn", PinC, "0"), level_line_yes("portals", PinB, "no") };
 static const NodeLineInput level_line_doorway[] = { level_line_at, level_line_size("2,2.5,2") };
 static const NodeLineInput level_line_door[] = { level_line_at, level_line_size("2,2.5,0.3"), level_line_signal, level_line_number("rise", PinA, "2.4"),
-    level_line_number("seconds", PinB, "0.8") };
+    level_line_number("seconds", PinB, "0.8"), level_line_number("slide", PinC, "0"), level_line_look };
 static const NodeLineInput level_line_lift[] = { level_line_at, level_line_size("2,0.2,2"), level_line_signal, level_line_number("rise", PinA, "3"),
-    level_line_number("seconds", PinB, "3") };
+    level_line_number("seconds", PinB, "3"), level_line_look, level_line_frame };
 static const NodeLineInput level_line_switch[] = { level_line_at, level_line_size("1.2,0.06,1.2"), level_line_signal,
-    { "by", &zox_id(PinA), tool_byte, "any", 0, level_press_words }, level_line_yes("stays", PinB, "no") };
-static const NodeLineInput level_line_crate[] = { level_line_at, level_line_size("0.5,0.5,0.5"), level_line_number("mass", PinA, "6"),
+    { "by", &zox_id(PinA), tool_byte, "any", 0, level_press_words }, level_line_yes("stays", PinB, "no"), level_line_look, level_line_frame };
+static const NodeLineInput level_line_crate[] = { level_line_at, level_line_size("0.5,0.5,0.5"), level_line_number("mass", PinA, "6"), level_line_look,
     level_line_yes("alone", PinB, "no") };
 static const NodeLineInput level_line_portal[] = { level_line_at, level_line_size("1.2,2,0"), level_line_number("turn", PinC, "0"),
     { "pair", &zox_id(PinA), tool_byte, "1" }, { "signal", &zox_id(PinCount), tool_byte, "0" } };
@@ -53,7 +55,7 @@ static void set_level_lines(ecs* world) {
         level_line(LevelBuildNode, level_line_build), level_line(LevelDoorwayNode, level_line_doorway), level_line(LevelDoorNode, level_line_door), level_line(LevelLiftNode, level_line_lift),
         level_line(LevelSwitchNode, level_line_switch), level_line(LevelCrateNode, level_line_crate), level_line(LevelSpawnNode, level_line_spot),
         level_line(LevelWayNode, level_line_spot), level_line(LevelPortalNode, level_line_portal),
-        { &zox_id(LevelGraphNode), { &zox_id(LevelGraph), .another = 1 } },
+        { &zox_id(LevelGraphNode), { &zox_id(LevelGraph), node_line_another_in, 1, .another = 1 } },
     };
     for (size_t i = 0; i < sizeof(kinds) / sizeof(*kinds); i++) {
         zox_set_ptr(*kinds[i].kind, NodeLine, kinds[i].line);

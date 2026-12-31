@@ -24,7 +24,7 @@ zox_tag(LevelSpawn);            // someone starts here, or again once they fall 
 zox_tag(LevelWay);              // whoever finds a way walks by it (a Position3D, fun/path.c)
 zox_tag(LevelLift);
 zoxc_float3(LevelRest);         // where a door or a lift is with no power, and what falls out of the level is put back at
-zoxc_float(LevelRise);          // metres up it goes
+zoxc_float3(LevelRise);         // metres it goes: up, or a door's half to its side
 zoxc_float(LevelPhase);         // how far up it is, 0 to 1; a lift's to 2, 1 to 2 down again
 zoxc_float(LevelSeconds);       // it takes to go up
 zox_tag(LevelSwitch);           // a plate: its Bounds3D, what stands over it presses it
@@ -60,7 +60,7 @@ void zox_components_levels(ecs* world) {
     zoxd_tag(LevelWay);
     zoxd_tag(LevelLift);
     zoxd_float3(LevelRest);
-    zoxd_float(LevelRise);
+    zoxd_float3(LevelRise);
     zoxd_float(LevelPhase);
     zoxd_float(LevelSeconds);
     zoxd_tag(LevelSwitch);
