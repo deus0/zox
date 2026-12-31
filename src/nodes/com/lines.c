@@ -42,6 +42,7 @@ typedef struct {
     byte count;
     byte colours;                   // it adds this many to the palette
     byte whole;                     // only the full form holds its settings
+    byte another;                   // it runs another file's nodes (NodeGraphNode): its words are the file and values for what's in it
     // a first line's:
     const char* word;               // as written, NULL for a node's: its tag's (node_kind_word)
     entity (*begin)(ecs*, const char* name);
@@ -49,3 +50,8 @@ typedef struct {
     const char* end;                // its last line, added when it isn't written
 } NodeLine;
 zoxc_custom(NodeLine);
+// on a node of another file's: its line's words, to write them back
+typedef struct {
+    char text[512];
+} NodeGraphWords;
+zoxc_custom(NodeGraphWords);

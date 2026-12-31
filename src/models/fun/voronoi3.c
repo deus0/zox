@@ -2,7 +2,7 @@
 static inline int voronoi_distance(
     byte3 point,
     byte3 point_2,
-    byte length)
+    ushort length)
 {
     int dx = (int) point.x - point_2.x;
     int dy = (int) point.y - point_2.y;
@@ -25,7 +25,7 @@ static inline int get_closest_index3(
     byte3 point,
     byte3* points,
     int points_length,
-    byte length)
+    ushort length)
 {
     int smallest_distance = 0x7fffffff;
     int smallest_index = 0;
@@ -58,14 +58,14 @@ void voronoi3(
         return;
     }
 
-    byte length = powers_of_two[depth];
+    ushort length = octree_size(depth);
     // as many points at every depth, its regions as big against the cube (depth 4's were a third of it, 6's a fifth)
     const int points_length = voronoi3_points;
     int voxels_length = length * length * length;
 
     byte3 points[points_length];
     byte regions[points_length];
-    byte region_voxels[voxels_length];
+    byte* region_voxels = malloc(voxels_length);
 
     uint mask = (uint) length - 1;
     int point_closeness = int_max(1, length / 6);
@@ -112,20 +112,20 @@ void voronoi3(
             noise_rand(random_state) % vregions);
     }
 
-    byte3 position;
+    ushort3 position;
 
     // Build Voronoi regions.
     for (position.x = 0; position.x < length; position.x++) {
         for (position.y = 0; position.y < length; position.y++) {
             for (position.z = 0; position.z < length; position.z++) {
                 int region_index = get_closest_index3(
-                    position,
+                    ushort3_to_byte3(position),
                     points,
                     points_length,
                     length);
 
                 int index = byte3_array_indexl(
-                    position,
+                    ushort3_to_byte3(position),
                     length);
 
                 region_voxels[index] = regions[region_index];
@@ -138,7 +138,7 @@ void voronoi3(
         for (position.y = 0; position.y < length; position.y++) {
             for (position.z = 0; position.z < length; position.z++) {
                 int index = byte3_array_indexl(
-                    position,
+                    ushort3_to_byte3(position),
                     length);
 
                 byte region_voxel = region_voxels[index];
@@ -170,11 +170,12 @@ void voronoi3(
                 set_VoxelNode(
                     node,
                     depth,
-                    position,
+                    ushort3_to_byte3(position),
                     value);
             }
         }
     }
+    free(region_voxels);
 }
 
 /*#define closest_dist_check_macro(x, y, z) {\

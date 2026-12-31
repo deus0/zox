@@ -24,18 +24,18 @@ static inline byte block_cell_shade(uint salt, int x, int y, int z, byte2 shades
 //  dark, every other row staggered half a cell, a cell's edge voxels chipped to the dark now and then (more on bigger
 //  blocks)
 static void block_node_cells(VoxelNode* voxels, byte depth, byte3 grid, byte2 shades, byte dark, uint* random) {
-    const byte size = octree_size(depth);
+    const ushort size = octree_size(depth);
     if (size == 1) {
         set_VoxelNode(voxels, depth, byte3_zero, dark);
         return;
     }
     const byte gap = 1;
-    const byte w = byte_max(2, size / byte_max(1, grid.x));
-    const byte h = byte_max(2, size / byte_max(1, grid.y));
-    const byte d = byte_max(2, size / byte_max(1, grid.z));
+    const ushort w = int_max(2, size / byte_max(1, grid.x));
+    const ushort h = int_max(2, size / byte_max(1, grid.y));
+    const ushort d = int_max(2, size / byte_max(1, grid.z));
     const byte chip_chance = byte_max(1, size / 8);   // percent
     const uint salt = noise_rand(random);
-    byte3 p;
+    ushort3 p;
     for (p.y = 0; p.y < size; p.y++) {
         const byte row = p.y / (h + gap);
         const int stagger = row & 1 ? w / 2 + gap : 0;
@@ -57,7 +57,7 @@ static void block_node_cells(VoxelNode* voxels, byte depth, byte3 grid, byte2 sh
                         voxel = v < shades.x ? shades.x : v > shades.y ? shades.y : v;
                     }
                 }
-                set_VoxelNode(voxels, depth, p, voxel);
+                set_VoxelNode(voxels, depth, ushort3_to_byte3(p), voxel);
             }
         }
     }
@@ -78,13 +78,13 @@ static void block_node_rings(ColorRGBs* colors, VoxelNode* voxels, byte depth, b
     for (byte k = shades.x; k < shades.y && k < colors->length; k++) {
         color_rgb_multiply_float(&colors->value[k], k % 2 == 0 ? 0.9f : 1.3f);
     }
-    const byte size = octree_size(depth);
+    const ushort size = octree_size(depth);
     const byte period = byte_max(2, size / 6);
     const byte range = byte_max(1, shades.y - shades.x + 1);
-    const sbyte centre = size / 2;
-    byte3 p;
+    const int centre = size / 2;
+    ushort3 p;
     for (p.y = 0; p.y < size; p.y++) for (p.x = 0; p.x < size; p.x++) for (p.z = 0; p.z < size; p.z++) {
-        const sbyte dx = (sbyte) p.x - centre, dz = (sbyte) p.z - centre;
+        const int dx = p.x - centre, dz = p.z - centre;
         const byte ring = ((byte) (dx * dx + dz * dz) / period) & 1;
         byte v = shades.x + noise_rand(random) % range;
         if (ring) {
@@ -95,7 +95,7 @@ static void block_node_rings(ColorRGBs* colors, VoxelNode* voxels, byte depth, b
         if ((p.y + noise_rand(random)) & 1) {
             v -= v > shades.x;
         }
-        set_VoxelNode(voxels, depth, p, v);
+        set_VoxelNode(voxels, depth, ushort3_to_byte3(p), v);
     }
 }
 
@@ -104,10 +104,10 @@ static void block_node_band(ColorRGBs* colors, VoxelNode* voxels, byte depth, by
     for (byte k = shades.x; k < shades.y && k < colors->length; k++) {
         color_rgb_multiply_float(&colors->value[k], 0.6f);
     }
-    const byte size = octree_size(depth);
+    const ushort size = octree_size(depth);
     const byte thickness = size > 16 ? 2 : 1;
     const byte range = byte_max(1, shades.y - shades.x + 1);
-    byte3 p;
+    ushort3 p;
     for (p.y = 0; p.y < size; p.y++) for (p.x = 0; p.x < size; p.x++) for (p.z = 0; p.z < size; p.z++) {
         if (p.x >= thickness && p.x < size - thickness && p.z >= thickness && p.z < size - thickness) {
             continue;
@@ -116,7 +116,7 @@ static void block_node_band(ColorRGBs* colors, VoxelNode* voxels, byte depth, by
         if ((p.y + noise_rand(random)) & 1) {
             v -= v > shades.x;
         }
-        set_VoxelNode(voxels, depth, p, v);
+        set_VoxelNode(voxels, depth, ushort3_to_byte3(p), v);
     }
 }
 
@@ -149,7 +149,7 @@ static void block_node_stems(VoxelNode* voxels, byte depth, byte2 stem, byte2 to
         return;
     }
     fill_octree(voxels, 0, depth);   // air (a regenerate's old stems gone)
-    const byte size = octree_size(depth);
+    const ushort size = octree_size(depth);
     const byte stalks_only = depth <= 2;
     const byte margin = stalks_only ? 0 : byte_max(1, size / 8);
     const int area = size * size;
@@ -209,13 +209,13 @@ static void block_node_motif(ecs* world, ModelRun* run, const StackRun* s, entit
     block_shades_glow(world, model_byte_input(s, zox_id(PinA)), vox, first + motif_gap + motif_accents, motif_accents);
     model_run_range(run, (byte2) { first + 1, first + motif_shades });
     model_run_dark(run, first + motif_gap);
-    const byte length = octree_size(depth);
+    const ushort length = octree_size(depth);
     const float u = 16.0f / length;
     const uint salt = noise_rand(random);
-    byte3 p;
+    ushort3 p;
     for (p.x = 0; p.x < length; p.x++) for (p.y = 0; p.y < length; p.y++) for (p.z = 0; p.z < length; p.z++) {
         const float3 at = { (p.x + 0.5f) * u, (p.y + 0.5f) * u, (p.z + 0.5f) * u };
-        set_VoxelNode(voxels, depth, p, first + motif_voxel(m, at, salt, random));
+        set_VoxelNode(voxels, depth, ushort3_to_byte3(p), first + motif_voxel(m, at, salt, random));
     }
 }
 

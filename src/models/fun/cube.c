@@ -1,6 +1,6 @@
 // fills a box, clipped to the octree: ints, so a box past 255 (i.e. a byte that wrapped) can't loop forever
 void voctree_fill_cube(VoxelNode* voctree, byte ndepth, byte value, byte3 position, byte3 size) {
-    const int length = powers_of_two_byte[ndepth];
+    const int length = octree_size(ndepth);
     const int3 end = {
         int_min(position.x + size.x, length),
         int_min(position.y + size.y, length),

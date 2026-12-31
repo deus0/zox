@@ -61,7 +61,7 @@ entity spawn_realm_block_model(
     zox_set_parent(world, block, parent);
     // NOTE: Spawns a VoxTexture for the Items!
     {
-        byte length = octree_size(depth);
+        ushort length = octree_size(depth);
         int2 texture_size = int2_single(length);
         entity texture = spawn_texture(
             world,

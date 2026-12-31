@@ -83,6 +83,20 @@ static void block_node_tint(ecs* world, ModelRun* run, const StackRun* s, entity
     block_node_color(world, run, vox, c, model_byte_input(s, zox_id(PinC)));
 }
 
+// one of the palette's colours, lighter over 0 and darker under it, its hue turned and its colour stronger
+static void block_node_tone(ecs* world, ModelRun* run, const StackRun* s, entity vox) {
+    const ColorRGBs* colors = zox_get(vox, ColorRGBs);
+    const byte of = model_byte_input(s, zox_id(PinA));
+    if (!of || of > colors->length) {
+        zox_loge("[tone] there's no colour %i before it", of);
+        return;
+    }
+    const float light = limb_pin(s, zox_id(PinLight)), turn = limb_pin(s, zox_id(PinTurn)), more = limb_pin(s, zox_id(PinAmount));
+    const float3 is = color_rgb_to_hsv(colors->value[of - 1]);
+    block_node_color(world, run, vox, hsv_to_color_rgb((float3) { zox_fmod(is.x + turn + 360, 360), clampf(is.y * (1 + more), 0, 100),
+        clampf(is.z * (1 + light), 0, 100) }), 0);
+}
+
 // a box node's voxels, lower up to upper, clipped to the cube: its Shape3Position and Shape3Size in u, a 16th of a
 //  block, the cube "blocks" blocks a side; returns a block's voxels a side
 static int block_box_bounds(ecs* world, const StackRun* s, byte depth, int3* lower, int3* upper) {
@@ -216,45 +230,45 @@ static void block_node_ramp(ecs* world, ModelRun* run, const StackRun* s, entity
 
 // a field of intertwined waves through the cube, each voxel its height on the range's colours: sand's
 static void block_node_field(VoxelNode* voxels, byte depth, byte2 range) {
-    const byte size = octree_size(depth);
+    const ushort size = octree_size(depth);
     const float turn = 6.28318530718f / size;
-    byte3 p;
+    ushort3 p;
     for (p.x = 0; p.x < size; p.x++) for (p.y = 0; p.y < size; p.y++) for (p.z = 0; p.z < size; p.z++) {
         const float x = turn * p.x, y = turn * p.y, z = turn * p.z;
         float f = sinf(x * 3 + cosf(z * 2)) + sinf(y * 4 + cosf(x * 3)) + sinf(z * 5 + cosf(y * 2));
         f += 0.7f * sinf(x + y + z) + 0.5f * cosf(2 * x - y + z) + 0.4f * sinf(3 * z - x);
         f = (f + 4.6f) / 9.2f;
         f = f < 0 ? 0 : f > 1 ? 1 : f;
-        set_VoxelNode(voxels, depth, p, range.x + (byte) (f * (range.y - range.x)));
+        set_VoxelNode(voxels, depth, ushort3_to_byte3(p), range.x + (byte) (f * (range.y - range.x)));
     }
 }
 
 // a band over the top, its bottom a third down less up to 5 a column, of random shades in range: a grass top
 static void block_node_layer(VoxelNode* voxels, byte depth, byte2 range, uint* random) {
-    const byte length = octree_size(depth);
-    byte3 p;
+    const ushort length = octree_size(depth);
+    ushort3 p;
     for (p.x = 0; p.x < length; p.x++) for (p.z = 0; p.z < length; p.z++) {
         const byte bottom = length - length / 3 - noise_rand(random) % 6;
         for (p.y = bottom; p.y < length; p.y++) {
-            set_voxel_safe(voxels, depth, p, range.x + noise_rand(random) % (range.y - range.x));
+            set_voxel_safe(voxels, depth, ushort3_to_byte3(p), range.x + noise_rand(random) % (range.y - range.x));
         }
     }
 }
 
 // a voxel in range above or below a solid one outside it (not the dark): the dark, a seam between two layers
 static void block_node_border(VoxelNode* voxels, byte depth, byte2 range, byte dark) {
-    const byte length = octree_size(depth);
-    byte3 p;
+    const ushort length = octree_size(depth);
+    ushort3 p;
     for (p.x = 0; p.x < length; p.x++) for (p.z = 0; p.z < length; p.z++) for (p.y = 1; p.y < length - 1; p.y++) {
-        const byte voxel = getv_VoxelNode(voxels, depth, p);
+        const byte voxel = getv_VoxelNode(voxels, depth, ushort3_to_byte3(p));
         if (voxel < range.x || voxel > range.y) {
             continue;
         }
-        const byte up = getv_VoxelNode(voxels, depth, byte3_up(p));
-        const byte down = getv_VoxelNode(voxels, depth, byte3_down(p));
+        const byte up = getv_VoxelNode(voxels, depth, byte3_up(ushort3_to_byte3(p)));
+        const byte down = getv_VoxelNode(voxels, depth, byte3_down(ushort3_to_byte3(p)));
         if ((up && up != dark && (up < range.x || up > range.y)) ||
             (down && down != dark && (down < range.x || down > range.y))) {
-            set_VoxelNode(voxels, depth, p, dark);
+            set_VoxelNode(voxels, depth, ushort3_to_byte3(p), dark);
         }
     }
 }
@@ -279,8 +293,8 @@ static inline void block_shade_at(VoxelNode* voxels, byte depth, byte3 p, byte2 
 // bands across the cube 1 to 3 voxels deep, each a shade lighter, darker or as it is, their edges wavering a
 //  voxel: layered rock and earth
 static void block_node_strata(VoxelNode* voxels, byte depth, byte2 range, uint* random) {
-    const byte length = octree_size(depth);
-    int shifts[64];
+    const ushort length = octree_size(depth);
+    int shifts[length];
     for (int y = 0; y < length;) {
         const int shift = (int) (noise_rand(random) % 3) - 1;
         for (int k = 1 + noise_rand(random) % 3; k > 0 && y < length; k--, y++) {
@@ -288,11 +302,11 @@ static void block_node_strata(VoxelNode* voxels, byte depth, byte2 range, uint* 
         }
     }
     const uint waver = noise_rand(random);
-    byte3 p;
+    ushort3 p;
     for (p.x = 0; p.x < length; p.x++) for (p.z = 0; p.z < length; p.z++) {
         const int lift = ((p.x + waver) / 3 + (p.z + (waver >> 8)) / 4) & 1;
         for (p.y = 0; p.y < length; p.y++) {
-            block_shade_at(voxels, depth, p, range, shifts[p.y + lift < length ? p.y + lift : p.y]);
+            block_shade_at(voxels, depth, ushort3_to_byte3(p), range, shifts[p.y + lift < length ? p.y + lift : p.y]);
         }
     }
 }
@@ -350,21 +364,21 @@ static void block_node_roots(VoxelNode* voxels, byte depth, byte dark, byte coun
 
 // lit from above: the top third a shade lighter, the bottom third a shade darker, a voxel under air lighter again
 static void block_node_sun(VoxelNode* voxels, byte depth, byte2 range) {
-    const byte length = octree_size(depth);
-    byte3 p;
+    const ushort length = octree_size(depth);
+    ushort3 p;
     for (p.x = 0; p.x < length; p.x++) for (p.z = 0; p.z < length; p.z++) for (p.y = 0; p.y < length; p.y++) {
-        const byte open = p.y < length - 1 && !getv_VoxelNode(voxels, depth, byte3_up(p));
-        block_shade_at(voxels, depth, p, range, p.y * 3 / length - 1 + open);
+        const byte open = p.y < length - 1 && !getv_VoxelNode(voxels, depth, byte3_up(ushort3_to_byte3(p)));
+        block_shade_at(voxels, depth, ushort3_to_byte3(p), range, p.y * 3 / length - 1 + open);
     }
 }
 
 // each voxel of range a shade up or down, one in two as it is: fine grain
 static void block_node_grain(VoxelNode* voxels, byte depth, byte2 range, uint* random) {
-    const byte length = octree_size(depth);
-    byte3 p;
+    const ushort length = octree_size(depth);
+    ushort3 p;
     for (p.x = 0; p.x < length; p.x++) for (p.y = 0; p.y < length; p.y++) for (p.z = 0; p.z < length; p.z++) {
         const uint roll = noise_rand(random) % 4;
-        block_shade_at(voxels, depth, p, range, roll == 0 ? -1 : roll == 1 ? 1 : 0);
+        block_shade_at(voxels, depth, ushort3_to_byte3(p), range, roll == 0 ? -1 : roll == 1 ? 1 : 0);
     }
 }
 
@@ -423,8 +437,7 @@ static inline uint block_node_hash(uint salt, int a, int b, int c) {
 // a stone: an ellipsoid of radii r at c, broken flat on the side of cut (each -1 to 1), of tone, a shade lighter on
 //  top and darker below, set where it's air; heights: its columns' tops
 static void block_rubble_stone(VoxelNode* voxels, byte depth, int3 c, int3 r, int3 cut, byte tone, byte2 range,
-    byte heights[64][64]) {
-    const int length = octree_size(depth);
+    int length, byte heights[length][length]) {
     for (int x = -r.x; x <= r.x; x++) for (int y = -r.y; y <= r.y; y++) for (int z = -r.z; z <= r.z; z++) {
         const int3 q = { c.x + x, c.y + y, c.z + z };
         const float d = (float) (x * x) / (r.x * r.x) + (float) (y * y) / (r.y * r.y) + (float) (z * z) / (r.z * r.z);
@@ -475,13 +488,13 @@ static byte block_fall_step(byte* grid, int length, uint* random) {
 static void block_node_fall(VoxelNode* voxels, byte depth, uint* random) {
     const int length = octree_size(depth);
     byte* grid = malloc(length * length * length);
-    byte3 p;
+    ushort3 p;
     for (p.x = 0; p.x < length; p.x++) for (p.y = 0; p.y < length; p.y++) for (p.z = 0; p.z < length; p.z++) {
-        grid[(p.x * length + p.y) * length + p.z] = getv_VoxelNode(voxels, depth, p);
+        grid[(p.x * length + p.y) * length + p.z] = getv_VoxelNode(voxels, depth, ushort3_to_byte3(p));
     }
     for (int i = 0; i < length * 2 && block_fall_step(grid, length, random); i++) { }
     for (p.x = 0; p.x < length; p.x++) for (p.y = 0; p.y < length; p.y++) for (p.z = 0; p.z < length; p.z++) {
-        set_VoxelNode(voxels, depth, p, grid[(p.x * length + p.y) * length + p.z]);
+        set_VoxelNode(voxels, depth, ushort3_to_byte3(p), grid[(p.x * length + p.y) * length + p.z]);
     }
     free(grid);
 }
@@ -490,11 +503,11 @@ static void block_node_fall(VoxelNode* voxels, byte depth, uint* random) {
 //  sunk into the pile, a tone each from range; then chips, a voxel or so of the dark or a shade, scattered around
 static void block_node_rubble(VoxelNode* voxels, byte depth, byte2 range, byte dark, uint* random) {
     const int length = octree_size(depth), scale = block_node_scale(length);
-    if (length > 64 || range.y < range.x + 2) {
+    if (range.y < range.x + 2) {
         return;
     }
     fill_octree(voxels, 0, depth);   // air (a regenerate's old rubble gone)
-    byte heights[64][64];
+    byte heights[length][length];
     memset(heights, 0, sizeof(heights));
     const int piles = 2 + noise_rand(random) % 2;
     for (int i = 0; i < piles; i++) {
@@ -512,7 +525,7 @@ static void block_node_rubble(VoxelNode* voxels, byte depth, byte2 range, byte d
             const byte tone = range.x + 1 + noise_rand(random) % (range.y - range.x - 1);
             const int3 cut = { (int) (noise_rand(random) % 3) - 1, (int) (noise_rand(random) % 2), (int) (noise_rand(random) % 3) - 1 };
             if (floor < length / 3) {
-                block_rubble_stone(voxels, depth, (int3) { sx, floor + (r.y + 1) / 2, sz }, r, cut, tone, range, heights);
+                block_rubble_stone(voxels, depth, (int3) { sx, floor + (r.y + 1) / 2, sz }, r, cut, tone, range, length, heights);
             }
         }
     }
@@ -594,11 +607,8 @@ static void block_bark_plates(byte* plates, int length, int scale, uint* random)
 //  plate cracked across now and then
 static void block_node_bark(VoxelNode* voxels, byte depth, byte2 bark, uint* random) {
     const int length = octree_size(depth), scale = block_node_scale(length), thick = int_max(1, scale * 3 / 2);
-    if (length > 64) {
-        return;
-    }
-    byte plates[4][64];
-    int shifts[4][64];
+    byte plates[4][length];
+    int shifts[4][length];
     for (byte side = 0; side < 4; side++) {
         block_bark_plates(plates[side], length, scale, random);
         for (int y = 0, shift = 0; y < length; y++) {
@@ -739,7 +749,7 @@ byte block_node(ecs* world, entity node) {
         zox_has(node, ModelLayerNode) || zox_has(node, ModelBorderNode) || zox_has(node, ModelTuftsNode) ||
         zox_has(node, ModelStrataNode) || zox_has(node, ModelPebblesNode) || zox_has(node, ModelRootsNode) ||
         zox_has(node, ModelSunNode) || zox_has(node, ModelGrainNode) || zox_has(node, ModelVeinsNode) ||
-        zox_has(node, ModelOutlineNode) || zox_has(node, ModelTintNode) || zox_has(node, ModelSwatchNode) ||
+        zox_has(node, ModelOutlineNode) || zox_has(node, ModelTintNode) || zox_has(node, ModelSwatchNode) || zox_has(node, ModelToneNode) ||
         zox_has(node, ModelBlockBoxNode) || zox_has(node, ModelRubbleNode) || zox_has(node, ModelGrowthRingsNode) ||
         zox_has(node, ModelBarkNode) || zox_has(node, ModelFallNode) || zox_has(node, ModelCreepersNode) ||
         zox_has(node, ModelBonesNode) || zox_has(node, ModelDecayNode) || zox_has(node, ModelTossNode);
@@ -756,6 +766,8 @@ void model_block_step(ecs* world, ModelRun* run, const StackRun* s, entity vox) 
         block_node_ramp(world, run, s, vox);
     } else if (zox_has(node, ModelTintNode)) {
         block_node_tint(world, run, s, vox);
+    } else if (zox_has(node, ModelToneNode)) {
+        block_node_tone(world, run, s, vox);
     } else if (zox_has(node, ModelSwatchNode)) {
         const color* input = stack_input(s, zox_id(PinColor), zox_id(ColorValue));   // its model's own, else its graph's
         block_node_color(world, run, vox, color_to_color_rgb(input ? *input : color_white), model_byte_input(s, zox_id(PinA)));

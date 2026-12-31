@@ -33,6 +33,23 @@ block box voxel=wood position=2,8,2 size=12,2,12
   A `block` is spawned in each realm ([blocks.md](../patterns/blocks.md)), an `item` with a `slot` too, a cloth
   ([parts.md](../modules/parts.md#a-cloth-as-a-file)).
 
+A `graph` line runs another file's nodes at its place in the stack, on the same voxels, limbs and colours, as if they were written there
+(models only so far):
+
+```
+model eve
+graph file=eve_bones jaw=0.2
+graph file=muscles
+skin voxel=bone shade=bone_dark
+```
+
+- `file` is one beside it, by its name alone. It's a whole graph of its own too, its first line and last one passed over here.
+- Any other `name=value` is for the first line in it with such an input, `label.name=value` for the line so labelled, and passes on through the
+  graph lines in it. One nothing takes is an error.
+- Colours' labels go in and out of it: a line after it can use its `bone`.
+- Files can be in one another as deep as wanted, each with 112 steps of its own. One that leads back to itself is refused with its line.
+- It's a copy: a `surface of=` in it looks back only at its own file's boxes, and a run of it seeds as the one long file would.
+
 ## Full form
 
 What `save_nodegraph` and the editor write: a line-oriented description of one ECS graph. Entity
@@ -73,7 +90,7 @@ format has no version header, name escaping, portable numeric encoding, or
 embedded external asset paths. Names occupy one line and use the engine's 63-byte ZoxName limit. Components requiring
 ownership hooks are omitted. The loader can skip IDs or prefabs from modules
 that are absent, so opening a graph in a smaller build may omit some data.
-The file can hold more than the stack executor can run in one chain. A compiled
+The file can hold more than the stack executor can run in one chain (a `graph` node's graph has its own). A compiled
 stack holds 112 steps (`node_stack_max`, under the 128 deep flecs lets a graph be), 64 variables and eight inputs per step; a graph past
 them is refused or says so as an error.
 

@@ -7,14 +7,14 @@ void vnoise3(
     byte black_voxel,
     uint* random_state)
 {
-    byte length = powers_of_two_byte[depth];
+    ushort length = octree_size(depth);
 
-    byte3 position;
+    ushort3 position;
 
     for (position.x = 0; position.x < length; position.x++) {
         for (position.y = 0; position.y < length; position.y++) {
             for (position.z = 0; position.z < length; position.z++) {
-                if (getv_VoxelNode(voctree, depth, position) == black_voxel) {
+                if (getv_VoxelNode(voctree, depth, ushort3_to_byte3(position)) == black_voxel) {
                     continue;
                 }
                 byte value = noise_rand_range(
@@ -24,7 +24,7 @@ void vnoise3(
                 set_voxel_safe(
                     voctree,
                     depth,
-                    position,
+                    ushort3_to_byte3(position),
                     value);
             }
         }
@@ -69,7 +69,7 @@ void vnoise3_spray_side(
         return;
     }
 
-    byte length = powers_of_two_byte[depth];
+    ushort length = octree_size(depth);
 
     if (penetrations.x >= length) {
         penetrations.x = length - 1;
@@ -79,7 +79,7 @@ void vnoise3_spray_side(
         penetrations.y = length;
     }
 
-    byte3 position;
+    ushort3 position;
 
     if (direction == direction_up) {
         for (position.x = 0; position.x < length; position.x++) {
@@ -99,7 +99,7 @@ void vnoise3_spray_side(
                     set_VoxelNode(
                         voctree,
                         depth,
-                        position,
+                        ushort3_to_byte3(position),
                         value);
                 }
             }
@@ -128,7 +128,7 @@ void vnoise3_spray_side(
                     set_VoxelNode(
                         voctree,
                         depth,
-                        position,
+                        ushort3_to_byte3(position),
                         value);
                 }
             }
@@ -157,7 +157,7 @@ void vnoise3_spray_side(
                     set_VoxelNode(
                         voctree,
                         depth,
-                        position,
+                        ushort3_to_byte3(position),
                         value);
                 }
             }

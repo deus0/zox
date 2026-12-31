@@ -14,7 +14,7 @@ static inline int byte3_array_index(byte3 input, byte3 size) {
     return input.z + size.z * (input.y + size.y * input.x);
 }
 
-static inline int byte3_array_indexl(byte3 input, byte length) {
+static inline int byte3_array_indexl(byte3 input, ushort length) {
     return input.z + length * (input.y + length * input.x);
 }
 

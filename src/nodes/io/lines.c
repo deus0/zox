@@ -6,7 +6,16 @@
 #define node_line_size 512
 #define node_line_labels 64
 
+// a value from a line that runs this file's graph, for the first input called name in it (of the line labelled so: "red.brightness")
 typedef struct {
+    const char* name;
+    const char* value;
+    byte used;
+} NodeLineGiven;
+
+#define node_line_values 32      // most a file= line gives the lines of its file
+
+typedef struct NodeLines {
     ecs* world;
     const char* path;
     int number;                 // its line
@@ -19,6 +28,9 @@ typedef struct {
     byte colours;               // in the palette so far, node_line_unknown once they can't be told
     char labels[node_line_labels][32];      // a colour's, by its number less one
     NodeLineNames names;
+    struct NodeLines* outer;    // the file whose line runs this one's graph, NULL for a graph of its own
+    NodeLineGiven* given;
+    int given_count;
 } NodeLines;
 
 // the graph's variable called name of type, made the first time it's asked for; 0 if there's one of another type, or no room
@@ -207,9 +219,23 @@ static void node_lines_input(ecs* world, NodeLines* lines, entity on, const Node
     zox_set_id_bytes(pin, type, zox_id_size(type), &value);
 }
 
+// what the line that runs this file gives for an input called name of the line labelled label, NULL if nothing or an earlier line had it
+static const char* node_lines_given(NodeLines* lines, const char* name, const char* label) {
+    const size_t length = strlen(label);
+    for (int i = 0; i < lines->given_count; i++) {
+        NodeLineGiven* g = &lines->given[i];
+        if (!g->used && (!strcmp(g->name, name) || (length && !strncmp(g->name, label, length) && g->name[length] == '.' && !strcmp(g->name + length + 1, name)))) {
+            g->used = 1;
+            return g->value;
+        }
+    }
+    return NULL;
+}
+
 // words: a line's "name=value"s, split in place; each of line's inputs set, by what's written or its default
 static void node_lines_inputs(ecs* world, NodeLines* lines, entity on, const NodeLine* line, const char* kind, const char* label, char* words) {
-    const char* values[32] = { 0 };
+    const char* values[line->count + 1];
+    memset(values, 0, sizeof(values));
     char takes[256] = "";
     int length = 0;
     for (byte i = 0; i < line->count; i++) {
@@ -233,6 +259,10 @@ static void node_lines_inputs(ecs* world, NodeLines* lines, entity on, const Nod
         } else {
             values[i] = value;
         }
+    }
+    for (byte i = 0; i < line->count; i++) {
+        const char* given = node_lines_given(lines, line->inputs[i].name, label);
+        values[i] = given ? given : values[i];
     }
     for (byte i = 0; i < line->count; i++) {
         const NodeLineInput* input = &line->inputs[i];
@@ -259,6 +289,122 @@ static void node_lines_inputs(ecs* world, NodeLines* lines, entity on, const Nod
         }
         lines->colours = added >= node_line_unknown || lines->colours + added >= node_line_unknown ? node_line_unknown : lines->colours + added;
     }
+}
+
+static char* node_lines_trim(char* text) {
+    text[strcspn(text, "#\r\n")] = 0;
+    for (char* c = text; *c; c++) {
+        *c = *c == '\t' ? ' ' : *c;
+    }
+    while (*text == ' ') {
+        text++;
+    }
+    for (size_t length = strlen(text); length && text[length - 1] == ' '; length--) {
+        text[length - 1] = 0;
+    }
+    return text;
+}
+
+// is file the short form, not the full one (its first record "entity 0"): read again from its start after
+byte nodegraph_is_lines(FILE* file) {
+    char buffer[node_line_size];
+    char* text = "";
+    while (!text[0] && fgets(buffer, sizeof(buffer), file)) {
+        text = node_lines_trim(buffer);
+    }
+    rewind(file);
+    return text[0] && strncmp(text, "entity ", 7);
+}
+
+static entity node_lines_load(ecs* world, NodeLines* lines, FILE* file);
+
+// words of a line that runs another file's graph: file=<its name, beside this one>, then values for what's in it. on's graph is a copy of its
+//  own, so they're written on it as it's read. Its colours are this file's from here on, and its last line is this file's
+static void node_lines_another(ecs* world, NodeLines* lines, entity on, char* words) {
+    NodeGraphWords written = { 0 };
+    snprintf(written.text, sizeof(written.text), "%s", words);
+    if (strlen(words) >= sizeof(written.text)) {
+        node_lines_refuse(lines, "a graph line's words are at most %i letters", (int) sizeof(written.text) - 1);
+        return;
+    }
+    NodeLineGiven given[node_line_values * 2];
+    int count = 0;
+    const char* name = NULL;
+    for (char* word = strtok(words, " "); word; word = strtok(NULL, " ")) {
+        char* value = strchr(word, '=');
+        if (!value || !value[1] || count == node_line_values) {
+            node_lines_refuse(lines, "[%s] has to be name=value, no spaces in it, %i of them at most", word, node_line_values);
+            return;
+        }
+        *value++ = 0;
+        if (!strcmp(word, "file")) {
+            name = value;
+        } else {
+            given[count++] = (NodeLineGiven) { word, value };
+        }
+    }
+    if (!name || strpbrk(name, "/\\.")) {
+        node_lines_refuse(lines, "[graph] needs [file], the name of one beside this one with no folder or ending");
+        return;
+    }
+    // what this file's given by the line that runs it is before what it says itself
+    const int own = count;
+    for (int i = 0; i < lines->given_count && count < node_line_values * 2; i++) {
+        byte said = 0;
+        for (int j = 0; j < own && !lines->given[i].used; j++) {
+            if (!strcmp(given[j].name, lines->given[i].name)) {
+                given[j].value = lines->given[i].value;
+                lines->given[i].used = said = 1;
+            }
+        }
+        if (!said && !lines->given[i].used) {
+            given[count++] = lines->given[i];
+        }
+    }
+    const char* slash = strrchr(lines->path, '/'), *back = strrchr(lines->path, '\\');
+    slash = back > slash ? back : slash;
+    char path[1024];
+    snprintf(path, sizeof(path), "%.*s%s.graph", slash ? (int) (slash - lines->path) + 1 : 0, lines->path, name);
+    for (const NodeLines* file = lines; file; file = file->outer) {
+        if (!strcmp(file->path, path)) {
+            node_lines_refuse(lines, "[file=%s] leads back to itself", name);
+            return;
+        }
+    }
+    FILE* file = fopen(path, "r");
+    if (!file || !nodegraph_is_lines(file)) {
+        node_lines_refuse(lines, "[file=%s] is no file in the short form: [%s]", name, path);
+        if (file) {
+            fclose(file);
+        }
+        return;
+    }
+    NodeLines* inner = calloc(1, sizeof(NodeLines));
+    *inner = (NodeLines) { .path = path, .kinds = lines->kinds, .colours = lines->colours, .outer = lines, .given = given, .given_count = count };
+    memcpy(inner->labels, lines->labels, sizeof(lines->labels));
+    const entity graph = node_lines_load(world, inner, file);
+    fclose(file);
+    lines->colours = inner->colours;
+    memcpy(lines->labels, inner->labels, sizeof(lines->labels));
+    free(inner);
+    if (!graph) {
+        node_lines_refuse(lines, "[file=%s] is wrong", name);
+        return;
+    }
+    for (int i = 0; i < own; i++) {
+        if (!given[i].used) {
+            node_lines_refuse(lines, "[file=%s] has no line with an input [%s]", name, given[i].name);
+        }
+    }
+    for (int i = own; i < count; i++) {
+        for (int j = 0; j < lines->given_count; j++) {
+            lines->given[j].used |= given[i].used && lines->given[j].name == given[i].name;
+        }
+    }
+    // the graph's own child, not the node's: a node is as deep as it's far along (node_stack_max)
+    zox_set_parent_non_fragment(world, graph, lines->graph);
+    zox_link(world, on, NodeGraphLink, graph);
+    zox_set_ptr(on, NodeGraphWords, written);
 }
 
 // a line, no comment or space at its ends: the first what the file is, the others a node each after the one before
@@ -289,8 +435,15 @@ static void node_lines_read(ecs* world, NodeLines* lines, char* text) {
             node_lines_refuse(lines, "[%s] needs its name after it", word);
             return;
         }
+        if (lines->outer && line->graph != lines->outer->thing->graph) {
+            node_lines_refuse(lines, "[%s] can't be in a [%s]", word, lines->outer->thing->word);
+            return;
+        }
         lines->thing = line;
         lines->graph = lines->last = on = line->begin(world, label);
+        if (lines->outer) {
+            return;     // what the outer one is, it is
+        }
         zox_add_id(on, kind);
     } else if (line->whole) {
         node_lines_refuse(lines, "[%s] can't be a line, only the editor's full form holds its settings", word);
@@ -308,66 +461,55 @@ static void node_lines_read(ecs* world, NodeLines* lines, char* text) {
         new_link_single_node(world, lines->last, on);
         lines->last = on;
     }
+    if (line->another) {
+        node_lines_another(world, lines, on, inputs ? inputs : text + strlen(text));
+        return;
+    }
     node_lines_inputs(world, lines, on, line, word, label, inputs ? inputs : text + strlen(text));
 }
 
-static char* node_lines_trim(char* text) {
-    text[strcspn(text, "#\r\n")] = 0;
-    for (char* c = text; *c; c++) {
-        *c = *c == '\t' ? ' ' : *c;
-    }
-    while (*text == ' ') {
-        text++;
-    }
-    for (size_t length = strlen(text); length && text[length - 1] == ' '; length--) {
-        text[length - 1] = 0;
-    }
-    return text;
-}
-
-// is file the short form, not the full one (its first record "entity 0"): read again from its start after
-byte nodegraph_is_lines(FILE* file) {
+// lines' file read, a graph of its own or in place of an outer file's line: that one's first line is what it all is, and its last ends it.
+//  0 if any line of it is wrong
+static entity node_lines_load(ecs* world, NodeLines* lines, FILE* file) {
     char buffer[node_line_size];
-    char* text = "";
-    while (!text[0] && fgets(buffer, sizeof(buffer), file)) {
-        text = node_lines_trim(buffer);
+    byte ended = 0;
+    while (fgets(buffer, sizeof(buffer), file)) {
+        lines->number++;
+        if (!strchr(buffer, '\n') && strlen(buffer) == sizeof(buffer) - 1) {
+            node_lines_refuse(lines, "a line is at most %i letters", node_line_size - 2);
+            break;
+        }
+        char* text = node_lines_trim(buffer);
+        if (text[0]) {
+            ended = lines->thing && lines->thing->end && !strncmp(text, lines->thing->end, strcspn(lines->thing->end, " "));
+            if (ended && lines->outer) {
+                break;
+            }
+            node_lines_read(world, lines, text);
+            if (!lines->thing) {
+                break;      // it isn't known what the others can be
+            }
+        }
     }
-    rewind(file);
-    return text[0] && strncmp(text, "entity ", 7);
+    if (lines->thing && !lines->steps) {
+        node_lines_refuse(lines, "it has no nodes, a line each after the first");
+    } else if (lines->thing && lines->thing->end && !ended && !lines->outer) {
+        snprintf(buffer, sizeof(buffer), "%s", lines->thing->end);
+        node_lines_read(world, lines, buffer);
+    }
+    if (lines->errors && lines->graph) {
+        zox_delete(lines->graph);
+    }
+    return lines->errors ? 0 : lines->graph;
 }
 
 // the graph of a file in the short form, 0 if any line of it is wrong, the first of them in wrong (load_nodegraph)
 entity load_nodegraph_lines(ecs* world, FILE* file, const char* path, int* wrong) {
     NodeLines lines = { .world = world, .path = path, .kinds = zox_each_collect(world, zox_id(NodeLine)) };
-    char buffer[node_line_size];
-    byte ended = 0;
-    while (fgets(buffer, sizeof(buffer), file)) {
-        lines.number++;
-        if (!strchr(buffer, '\n') && strlen(buffer) == sizeof(buffer) - 1) {
-            node_lines_refuse(&lines, "a line is at most %i letters", node_line_size - 2);
-            break;
-        }
-        char* text = node_lines_trim(buffer);
-        if (text[0]) {
-            ended = lines.thing && lines.thing->end && !strncmp(text, lines.thing->end, strcspn(lines.thing->end, " "));
-            node_lines_read(world, &lines, text);
-            if (!lines.thing) {
-                break;      // it isn't known what the others can be
-            }
-        }
-    }
-    if (lines.thing && !lines.steps) {
-        node_lines_refuse(&lines, "it has no nodes, a line each after the first");
-    } else if (lines.thing && lines.thing->end && !ended) {
-        snprintf(buffer, sizeof(buffer), "%s", lines.thing->end);
-        node_lines_read(world, &lines, buffer);
-    }
+    const entity graph = node_lines_load(world, &lines, file);
     dispose_entity_array_d(lines.kinds);
-    if (lines.errors && lines.graph) {
-        zox_delete(lines.graph);
-    }
     *wrong = lines.wrong;
-    return lines.errors ? 0 : lines.graph;
+    return graph;
 }
 
 // what's written of a graph's node
@@ -454,6 +596,10 @@ static void node_lines_write_inputs(ecs* world, const NodeLine* line, entity on,
 
 static byte node_lines_write(ecs* world, FILE* file, const NodeLine* thing, entity node, entity kind, int step, byte* colours, char labels[][32]) {
     const NodeLine* line = kind ? zox_get(kind, NodeLine) : NULL;
+    if (line && line->another && zox_has(node, NodeGraphWords)) {
+        *colours = node_line_unknown;       // its file's, not counted here: numbers after it
+        return fprintf(file, "graph %s\n", zox_get(node, NodeGraphWords)->text) > 0;
+    }
     const entity unheld = line && !line->whole ? node_lines_unheld(world, node, line) : 0;
     if (!line || line->whole || unheld) {
         zox_loge("[graph] node %i [%s] can't be a line, only the full form holds it%s%s", step, zox_get(node, ZoxName)->value,

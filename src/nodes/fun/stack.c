@@ -224,3 +224,13 @@ byte graph_has_step(ecs* world, entity graph, entity kind) {
     }
     return 0;
 }
+
+// whether a step of graph's is of kind, or one of a graph's in it
+byte node_graph_has(ecs* world, entity graph, entity kind) {
+    for (entity node = zox_get_link(world, graph, NodeLink); zox_valid(node); node = zox_get_link(world, node, NodeLink)) {
+        if (zox_has_id(node, kind) || (zox_has(node, NodeGraphNode) && node_graph_has(world, zox_get_link(world, node, NodeGraphLink), kind))) {
+            return 1;
+        }
+    }
+    return 0;
+}

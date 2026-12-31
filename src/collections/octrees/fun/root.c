@@ -268,6 +268,32 @@ static inline octree_node octree_from_grid(byte depth, byte target, int3 positio
     return octree_join(kids, 0);
 }
 
+// the child of a node on the way to a place, bits above it (0 a voxel's own): places past a byte too, where octree_index_at can't go
+static inline byte octree_index_on_way(int3 place, byte bit) {
+    return (place.x >> bit & 1) | (place.y >> bit & 1) << 1 | (place.z >> bit & 1) << 2;
+}
+
+// for writing: the node of a tree at a place of a level, opened down to it, so a part built by itself can be put there
+static inline octree_node* octree_open_to(octree_node* node, byte level, int3 place) {
+    for (int bit = level - 1; bit >= 0; bit--) {
+        if (!octree_has_nodes(*node) && !octree_open(node, octree_value(*node))) {
+            return NULL;
+        }
+        node = octree_child_at(node, octree_index_on_way(place, bit));
+    }
+    return node;
+}
+
+static inline void octree_put(octree_node* root, byte level, int3 place, octree_node part) {
+    octree_node* node = octree_open_to(root, level, place);
+    if (node) {
+        octree_collapse(node);
+        *node = part;
+    } else {
+        octree_collapse(&part);
+    }
+}
+
 // NOTE: Gets voxel from neighbouring chunk if position crosses boundary
 //  - leaf_max: a node above the leaves (a coarse lod reading a detailed tree) gives its lit leaves' mean, not its own value
 static inline byte octree_getv_nearby(

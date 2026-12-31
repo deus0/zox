@@ -34,7 +34,7 @@ entity spawn_block_vox_meta(
         zox_set_link(world, e, ModelLink, data.model);
         zox_add(data.model, BlockFacesModel);
     }
-    byte length = octree_size(depth);
+    ushort length = octree_size(depth);
     int2 vox_texture_size = int2_single(length);
     // spawn vox_texture's
     for (byte i = 0; i < 6; i++) {

@@ -41,7 +41,7 @@ static inline byte model_color_is_bone(color_rgb c) {
 
 // bones in a part's flesh, in shades of bone, darker under other bone
 void build_vox_bones(VoxelNode* voxels, byte depth, byte2 bone, uint* random) {
-    if (depth > 6) {
+    if (depth > block_model_finest) {
         return;
     }
     int3 low, size;
@@ -109,7 +109,7 @@ static byte model_is_hollow(const ModelCells* bones, int3 p) {
 
 // percent of a model's flesh gone, in patches, all that isn't bone (is_bone by its voxel) at 100; dark its hollows' voxel
 void build_vox_decay(VoxelNode* voxels, byte depth, const byte* is_bone, byte dark, byte percent, uint* random) {
-    if (depth > 6 || !percent) {
+    if (depth > block_model_finest || !percent) {
         return;
     }
     int3 low, size;

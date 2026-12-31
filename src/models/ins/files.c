@@ -79,3 +79,17 @@ NamedGraph* collect_graph_files(ecs* world, entity kind, int* count) {
 void spawn_file_type_graphs(ecs* world) {
     zox_add(spawn_file_type(world, "graphs", ".graph", 0), GraphFile);
 }
+
+// the graph of a loaded file by the end of its path ("people/eve.graph"), 0 if there's none
+entity find_graph_file(ecs* world, const char* path) {
+    entity_array_d* files = zox_each_collect(world, zox_id(GraphFile));
+    const size_t length = strlen(path);
+    entity graph = 0;
+    for (size_t i = 0; i < files->size && !graph; i++) {
+        const char* own = zox_has(files->data[i], FolderPath) ? zox_get(files->data[i], FolderPath)->value : NULL;
+        const size_t whole = own ? strlen(own) : 0;
+        graph = whole >= length && !strcmp(own + whole - length, path) ? zox_get_link(world, files->data[i], AssetLink) : 0;
+    }
+    dispose_entity_array_d(files);
+    return zox_valid(graph) ? graph : 0;
+}

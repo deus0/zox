@@ -69,7 +69,7 @@ zox_tag(PinB);
 zox_tag(PinC);
 zox_tag(PinD);
 zox_tag(NodeRepeat);         // a stacked graph's: its target's step its count times, then on (fun/repeat.c)
-zox_tag(NodeGraphNode);      // a stacked graph's: another graph's steps, the graph its name says (fun/sub.c)
+zox_tag(NodeGraphNode);      // a stacked graph's: another graph's nodes in place of it, then on. A texture's by its name (fun/sub.c), a model's by its NodeGraphLink, a copy of its own (io/lines.c)
 
 void zox_components_nodes(ecs* world) {
     zoxd(NodeLine);
@@ -120,4 +120,5 @@ void zox_components_nodes(ecs* world) {
     zoxd_tag(PinD);
     zoxd_tag(NodeRepeat);
     zoxd_tag(NodeGraphNode);
+    zoxd(NodeGraphWords);
 }

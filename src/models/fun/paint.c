@@ -1,7 +1,7 @@
 // paints solid voxels in a box (pp the corner, ps its size, as voctree_fill_cube), air stays air
 //  (it covered ps + 1 a side, eyes a voxel too wide: tst model_nodes)
 void voctree_paint(VoxelNode* voctree, byte ndepth, byte value, byte3 pp, byte3 ps) {
-    byte vlength = powers_of_two_byte[ndepth];
+    ushort vlength = octree_size(ndepth);
     byte3 vmax = (byte3) {
         int_clamp(pp.x + ps.x, 0, 255),
         int_clamp(pp.y + ps.y, 0, 255),

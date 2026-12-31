@@ -5,6 +5,17 @@ static const char* const model_surface_words[] = {
     [surface_wood] = "wood", [surface_staves] = "staves", [surface_rings] = "rings", [surface_metal] = "metal", [surface_cloth] = "cloth",
     [surface_straw] = "straw", [surface_clay] = "clay", [surface_end] = NULL
 };
+static const char* const model_body_words[] = {
+    [body_none] = "none", [body_hips] = "hips", [body_waist] = "waist", [body_chest] = "chest", [body_neck] = "neck", [body_head] = "head",
+    [body_shoulder] = "shoulder", [body_upper_arm] = "upper_arm", [body_forearm] = "forearm", [body_hand] = "hand", [body_thigh] = "thigh",
+    [body_shin] = "shin", [body_foot] = "foot", [body_hair] = "hair", [body_end] = NULL
+};
+static const char* const model_group_words[] = {
+    [group_none] = "none", [group_face] = "face", [group_neck] = "neck", [group_chest] = "chest", [group_bust] = "bust", [group_shoulder] = "shoulder",
+    [group_arm_front] = "arm_front", [group_arm_back] = "arm_back", [group_forearm] = "forearm", [group_hand] = "hand", [group_back] = "back", [group_side] = "side",
+    [group_belly] = "belly", [group_seat] = "seat", [group_hip] = "hip", [group_thigh_front] = "thigh_front", [group_thigh_inner] = "thigh_inner",
+    [group_thigh_back] = "thigh_back", [group_calf_front] = "calf_front", [group_calf_back] = "calf_back", [group_foot] = "foot", [group_end] = NULL
+};
 static const char* const model_switch_words[] = { "0", "1", NULL };
 static const char* const wear_part_words[] = { "nothing", "chest", "hips", "arms", "legs", NULL };       // wear/fun/parts.c's
 static const char* const wear_end_words[] = { "low", "high", NULL };
@@ -76,6 +87,68 @@ static byte model_line_smash(ecs* world, const NodeLineAt* at, const char* text,
         link_break_sound(world, at->graph, at->graph, sound);
     }
     return sound != NULL;
+}
+
+// a list of numbers, a pin of input's role each in their order: a flesh's rings, as a texture's curve's widths
+static byte model_line_list(ecs* world, const NodeLineAt* at, entity role, const char* name, const char* text, int most, char* expected, int size) {
+    double numbers[flesh_rings];
+    int count = 1;
+    for (const char* c = text; *c; c++) {
+        count += *c == ',';
+    }
+    snprintf(expected, size, "1 to %i numbers, commas between", most);
+    if (count > most || !nodegraph_parse_values(text, numbers, count, -1000, 1000, 0)) {
+        return 0;
+    }
+    for (int i = 0; i < count; i++) {
+        const entity pin = spawn_node_input_named(world, at->on, role, name, 0, 0);
+        zox_setv(pin, FloatValue, numbers[i]);
+    }
+    return 1;
+}
+
+static byte model_line_width(ecs* world, const NodeLineAt* at, const char* text, char* expected, int size) {
+    return model_line_list(world, at, zox_id(PinWidth), "width", text, flesh_rings, expected, size);
+}
+
+static byte model_line_depth(ecs* world, const NodeLineAt* at, const char* text, char* expected, int size) {
+    return model_line_list(world, at, zox_id(PinDepth), "depth", text, flesh_rings, expected, size);
+}
+
+static byte model_line_push(ecs* world, const NodeLineAt* at, const char* text, char* expected, int size) {
+    return model_line_list(world, at, zox_id(PinPush), "push", text, flesh_rings, expected, size);
+}
+
+static byte model_line_at(ecs* world, const NodeLineAt* at, const char* text, char* expected, int size) {
+    return model_line_list(world, at, zox_id(PinStart), "at", text, 2, expected, size);
+}
+
+static byte model_line_bow(ecs* world, const NodeLineAt* at, const char* text, char* expected, int size) {
+    return model_line_list(world, at, zox_id(PinBow), "bow", text, 3, expected, size);
+}
+
+static byte model_line_jaw(ecs* world, const NodeLineAt* at, const char* text, char* expected, int size) {
+    return model_line_list(world, at, zox_id(PinJaw), "jaw", text, 2, expected, size);
+}
+
+static byte model_line_jaw_at(ecs* world, const NodeLineAt* at, const char* text, char* expected, int size) {
+    return model_line_list(world, at, zox_id(PinJawAt), "jaw_at", text, 2, expected, size);
+}
+
+static byte model_line_jaw_push(ecs* world, const NodeLineAt* at, const char* text, char* expected, int size) {
+    return model_line_list(world, at, zox_id(PinJawPush), "jaw_push", text, 2, expected, size);
+}
+
+static byte model_line_ends(ecs* world, const NodeLineAt* at, const char* text, char* expected, int size) {
+    return model_line_list(world, at, zox_id(PinEnds), "ends", text, 2, expected, size);
+}
+
+static byte model_line_hips_at(ecs* world, const NodeLineAt* at, const char* text, char* expected, int size) {
+    return model_line_list(world, at, zox_id(PinHipsAt), "hips_at", text, 2, expected, size);
+}
+
+static byte model_line_aside(ecs* world, const NodeLineAt* at, const char* text, char* expected, int size) {
+    return model_line_list(world, at, zox_id(PinAside), "aside", text, flesh_rings, expected, size);
 }
 
 // a block's tag, for the code that looks for its kind (a town's jars: BlockClayPot)
@@ -203,9 +276,80 @@ static const NodeLineInput model_line_pebbles[] = { model_line_byte("count", "3"
 static const NodeLineInput model_line_counted[] = { model_line_byte("count", "3") };
 static const NodeLineInput model_line_cells[] = { { "grid", &zox_id(CellGrid), tool_byte3, NULL, node_line_needed } };
 static const NodeLineInput model_line_decay[] = { model_line_byte("decay", "50") };
+// a body's (flesh/com)
+#define model_line_number(name, pin, value) { name, &zox_id(pin), tool_float, value }
+#define model_line_bone { "on", &zox_id(PinBone), tool_byte, NULL, node_line_needed, model_body_words }
+#define model_line_group { "group", &zox_id(PinGroup), tool_byte, NULL, 0, model_group_words }
+static const NodeLineInput model_line_skeleton[] = { model_line_number("tall", PinTall, "0.94"), model_line_number("heads", PinHeads, "7"),
+    model_line_number("legs", PinLegs, "0.52"), model_line_number("knee", PinKnee, "0.5"), model_line_number("ankle", PinAnkle, "0.3"),
+    model_line_number("neck", PinNeck, "0.3"), model_line_number("shoulders", PinShoulders, "1.4"), model_line_number("slope", PinSlope, "0.15"), model_line_number("shoulders_back", PinShouldersBack, "0"),
+    model_line_number("hips", PinHips, "0.7"), model_line_number("waist", PinWaist, "1"), model_line_number("arms", PinArms, "0.32"),
+    model_line_number("elbow", PinElbow, "0.52"), model_line_number("hand", PinHand, "0.6"), model_line_number("foot", PinFoot, "0.9"),
+    model_line_number("frame", PinFrame, "1"), model_line_number("arch", PinArch, "0.06"), model_line_number("arms_out", PinArmsOut, "20"),
+    model_line_number("elbow_bend", PinElbowBend, "8"), model_line_number("stance", PinStance, "0.7"), model_line_number("toes_out", PinToesOut, "12"),
+    model_line_number("muscle", PinMuscle, "0.5"), model_line_number("muscle_high", PinMuscleHigh, "0.5"), model_line_number("fat", PinFat, "0.3"), model_line_number("fat_low", PinFatLow, "0.5"), model_line_number("jaw", PinJaw, "0.5"),
+    model_line_number("ease", PinEase, "0"), model_line_number("sway", PinSway, "1"), model_line_number("ribs", PinRibs, "0.8"),
+    model_line_number("arm_frame", PinArmFrame, "1"), model_line_number("leg_frame", PinLegFrame, "1"), model_line_number("hips_tall", PinHipsTall, "0"),
+    model_line_number("bust", PinBust, "0") };
+static const NodeLineInput model_line_flesh[] = { model_line_bone, model_line_number("from", PinStart, "0"), model_line_number("to", PinFinish, "1"),
+    { "width", &zox_id(PinWidth), tool_float, NULL, node_line_needed, NULL, model_line_width },
+    { "depth", &zox_id(PinDepth), tool_float, NULL, 0, NULL, model_line_depth }, { "push", &zox_id(PinPush), tool_float, NULL, 0, NULL, model_line_push },
+    { "aside", &zox_id(PinAside), tool_float, NULL, 0, NULL, model_line_aside }, model_line_number("blend", PinBlend, "0.1"), model_line_number("round", PinRound, "1"),
+    model_line_number("square", PinSquare, "0"), model_line_number("muscle", PinMuscle, "0"), model_line_number("muscle_high", PinMuscleHigh, "0"), model_line_number("fat", PinFat, "0"),
+    model_line_number("fat_low", PinFatLow, "0"), model_line_number("jaw", PinJaw, "0") };
+static const NodeLineInput model_line_pad[] = { model_line_bone, model_line_number("at", PinStart, "0.5"), model_line_number("aside", PinAside, "0"),
+    model_line_number("push", PinPush, "0"), model_line_number("wide", PinWidth, "0.3"), model_line_number("long", PinHeight, "0.4"),
+    model_line_number("thick", PinAmount, "0"), model_line_number("hang", PinHang, "0"), model_line_number("firm", PinFirm, "0"), model_line_number("muscle", PinMuscle, "0"), model_line_number("muscle_high", PinMuscleHigh, "0"),
+    model_line_number("fat", PinFat, "0"), model_line_number("fat_low", PinFatLow, "0"), model_line_number("bust", PinBust, "0"), model_line_group };
+static const NodeLineInput model_line_strand[] = { model_line_bone, { "onto", &zox_id(PinOnto), tool_byte, NULL, 0, model_body_words },
+    { "at", &zox_id(PinStart), tool_float, NULL, 0, NULL, model_line_at }, { "aside", &zox_id(PinAside), tool_float, NULL, 0, NULL, model_line_aside },
+    { "push", &zox_id(PinPush), tool_float, NULL, 0, NULL, model_line_push }, { "bow", &zox_id(PinBow), tool_float, NULL, 0, NULL, model_line_bow },
+    { "width", &zox_id(PinWidth), tool_float, NULL, node_line_needed, NULL, model_line_width }, model_line_number("flat", PinFlat, "1"),
+    model_line_number("blend", PinBlend, "0.02"), { "beads", &zox_id(PinBeads), tool_byte, "0" }, { "hole", &zox_id(PinHole), tool_byte, "0" },
+    { "jaw", &zox_id(PinJaw), tool_float, NULL, 0, NULL, model_line_jaw }, { "jaw_at", &zox_id(PinJawAt), tool_float, NULL, 0, NULL, model_line_jaw_at },
+    { "jaw_push", &zox_id(PinJawPush), tool_float, NULL, 0, NULL, model_line_jaw_push }, model_line_number("jaw_width", PinJawWidth, "0"),
+    { "hips_at", &zox_id(PinHipsAt), tool_float, NULL, 0, NULL, model_line_hips_at },
+    { "ends", &zox_id(PinEnds), tool_float, "0.1", 0, NULL, model_line_ends },
+    { "color", &zox_id(PinA), tool_byte, NULL, node_line_shade }, { "shade", &zox_id(PinB), tool_byte, NULL, node_line_shade },
+    { "tendon", &zox_id(PinC), tool_byte, NULL, node_line_shade }, model_line_number("muscle", PinMuscle, "0"),
+    model_line_number("muscle_high", PinMuscleHigh, "0"), model_line_group };
+static const NodeLineInput model_line_smooth[] = { model_line_bone, model_line_number("at", PinStart, "0.5"), model_line_number("aside", PinAside, "0"),
+    model_line_number("push", PinPush, "0"), model_line_number("wide", PinWidth, "0.3"), model_line_number("long", PinHeight, "0.4"),
+    model_line_number("much", PinAmount, "1"), model_line_number("firm", PinFirm, "0") };
+static const NodeLineInput model_line_stroke[] = { model_line_bone, { "onto", &zox_id(PinOnto), tool_byte, NULL, 0, model_body_words },
+    { "at", &zox_id(PinStart), tool_float, NULL, 0, NULL, model_line_at }, { "aside", &zox_id(PinAside), tool_float, NULL, 0, NULL, model_line_aside },
+    { "push", &zox_id(PinPush), tool_float, NULL, 0, NULL, model_line_push }, { "bow", &zox_id(PinBow), tool_float, NULL, 0, NULL, model_line_bow },
+    { "width", &zox_id(PinWidth), tool_float, NULL, node_line_needed, NULL, model_line_width }, model_line_number("high", PinAmount, "0"),
+    model_line_number("firm", PinFirm, "0"), { "jaw", &zox_id(PinJaw), tool_float, NULL, 0, NULL, model_line_jaw },
+    { "jaw_at", &zox_id(PinJawAt), tool_float, NULL, 0, NULL, model_line_jaw_at }, { "jaw_push", &zox_id(PinJawPush), tool_float, NULL, 0, NULL, model_line_jaw_push },
+    { "hips_at", &zox_id(PinHipsAt), tool_float, NULL, 0, NULL, model_line_hips_at }, model_line_number("muscle", PinMuscle, "0"),
+    model_line_number("muscle_high", PinMuscleHigh, "0"), model_line_number("fat", PinFat, "0"), model_line_number("fat_low", PinFatLow, "0"),
+    model_line_number("bust", PinBust, "0") };
+static const NodeLineInput model_line_cover[] = { model_line_shade, { "shade", &zox_id(PinB), tool_byte, NULL, node_line_needed | node_line_shade },
+    { "hem", &zox_id(PinC), tool_byte, NULL, node_line_shade }, model_line_bone, model_line_number("from", PinStart, "-9"),
+    model_line_number("to", PinFinish, "9"), model_line_number("dip", PinDip, "0") };
+static const NodeLineInput model_line_mark[] = { model_line_shade, model_line_bone, model_line_number("at", PinStart, "0.5"), model_line_number("aside", PinAside, "0"),
+    model_line_number("width", PinWidth, "0.1"), model_line_number("height", PinHeight, "0.1"), model_line_number("curve", PinCurve, "0"),
+    model_line_number("tilt", PinTilt, "0"), { "both", &zox_id(PinBoth), tool_byte, "1" } };
+static const NodeLineInput model_line_feature[] = { model_line_bone, model_line_number("at", PinStart, "0"), model_line_number("aside", PinAside, "0"),
+    model_line_number("push", PinPush, "0"), model_line_number("size", PinRadius, "1"), model_line_number("wide", PinWidth, "1"), model_line_number("high", PinHeight, "1"),
+    model_line_number("tilt", PinTilt, "0"), model_line_number("lean", PinLean, "0") };
+// the words of a texture's hair line, lengths in heads
+static const NodeLineInput model_line_hair[] = { { "color", &zox_id(PinA), tool_byte, NULL, node_line_needed | node_line_shade },
+    { "light", &zox_id(PinLight), tool_byte, NULL, node_line_needed | node_line_shade }, { "shade", &zox_id(PinShade), tool_byte, NULL, node_line_needed | node_line_shade },
+    { "on", &zox_id(PinBone), tool_byte, "head", 0, model_body_words }, { "over", &zox_id(PinOver), tool_byte, "0" }, { "locks", &zox_id(PinCount), tool_byte, "5" },
+    model_line_number("length", PinHang, "0.6"), model_line_number("width", PinWidth, "0.3"), model_line_number("radius", PinRadius, "0.1"),
+    model_line_number("fan", PinFan, "120"), model_line_number("turn", PinTurn, "0"), model_line_number("high", PinHigh, "0.6"), model_line_number("lift", PinLift, "0"),
+    model_line_number("curl", PinCurl, "10"), model_line_number("side", PinSide, "0"), model_line_number("part", PinPart, "0"), model_line_number("air", PinAir, "0"),
+    model_line_number("sweep", PinSweep, "0"), model_line_number("vary", PinVary, "0"), { "seed", &zox_id(PinSeed), tool_byte, "0" } };
+static const NodeLineInput model_line_skin[] = { model_line_shade, { "shade", &zox_id(PinB), tool_byte, NULL, node_line_needed | node_line_shade },
+    model_line_number("soft", PinBlend, "0"), model_line_number("thick", PinAmount, "0"), model_line_number("even", PinEven, "1"), model_line_number("wrap", PinWrap, "0"), model_line_number("keep", PinKeep, "0"),
+    model_line_number("crease", PinCrease, "0"), model_line_number("crease_wide", PinCreaseWide, "0.07"), model_line_number("face", PinFace, "1"), model_line_number("flat", PinFlat, "0"), { "fat", &zox_id(PinC), tool_byte, NULL, node_line_shade },
+    { "fat_shade", &zox_id(PinD), tool_byte, NULL, node_line_shade } };
+static const NodeLineInput model_line_tone[] = { { "of", &zox_id(PinA), tool_byte, NULL, node_line_needed | node_line_shade },
+    model_line_number("light", PinLight, "0"), model_line_number("turn", PinTurn, "0"), model_line_number("more", PinAmount, "0") };
 
 // a cloth's (wear/ins/node.c)
-#define model_line_number(name, pin, value) { name, &zox_id(pin), tool_float, value }
 #define model_line_of { "of", &zox_id(PinWearPart), tool_byte, NULL, node_line_needed, wear_part_words }
 static const NodeLineInput model_line_wear[] = { model_line_shade, model_line_number("chest", PinWearChest, "0"), model_line_number("hips", PinWearHips, "0"),
     model_line_number("arms", PinWearArms, "0"), model_line_number("legs", PinWearLegs, "0"), model_line_number("loose", PinWearLoose, "1"),
@@ -268,6 +412,12 @@ void set_model_lines(ecs* world) {
         model_line(ModelMutateNode, 0, model_line_mutate), model_line(ModelTracesNode, 0, model_line_traces),
         model_line(ModelLedsNode, 0, model_line_leds), model_line(ModelRuneNode, 0, model_line_rune), model_line(ModelEndNode, 0, model_line_end),
         model_line(ModelWearNode, 0, model_line_wear), model_line(ModelPartNode, 0, model_line_part), model_line(ModelEdgeNode, 0, model_line_edge),
+        { &zox_id(NodeGraphNode), { &zox_id(ModelGraph), .another = 1 } },
+        // a body's
+        model_line(ModelToneNode, 1, model_line_tone), model_line(ModelSkeletonNode, 0, model_line_skeleton), model_line(ModelFleshNode, 0, model_line_flesh), model_line(ModelPadNode, 0, model_line_pad), model_line(ModelStrandNode, 0, model_line_strand),
+        model_line(ModelSmoothNode, 0, model_line_smooth),
+        model_line(ModelStrokeNode, 0, model_line_stroke),
+        model_line(ModelCoverNode, 0, model_line_cover), model_line(ModelMarkNode, 0, model_line_mark), model_line(ModelFeatureNode, 0, model_line_feature), model_line(ModelSkinNode, 0, model_line_skin), model_line(ModelHairNode, 0, model_line_hair),
         // their settings aren't a line's: a shape or a model of another entity, a struct
         model_line_whole(ModelShapeNode), model_line_whole(ModelFillShapeNode), model_line_whole(ModelWfcNode), model_line_whole(ModelWfc2Node),
         model_line_whole(ModelMotifNode), model_line_whole(ModelCreepersNode), model_line_whole(ModelBonesNode),

@@ -1,7 +1,7 @@
 // A model bigger than a block (a bed: two blocks a side, a depth more, doc/plans/multi_block_vox.md)
-//  - its depth: extra depths past a block's, at most a model's lods' last (vox_lods; a street lamp's at Block Res 5)
+//  - its depth: extra depths past a block's, at most one past the finest a block's model is (a street lamp's at Block Res 5)
 static inline byte block_furniture_depth(byte extra) {
-    return block_model_depth() + extra < model_lods_max_length ? block_model_depth() + extra : model_lods_max_length - 1;
+    return byte_min(block_model_depth() + extra, block_model_finest + 1);
 }
 
 //  - its render depth: the chunk's shifted by its extra depths, so it keeps a block's detail (the same voxels a block)

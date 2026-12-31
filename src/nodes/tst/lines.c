@@ -2,11 +2,13 @@
 //  - node_lines_read: comments, a label, a pin, a component, a default and the end added are what the file says
 //  - node_lines_refused: a file with one wrong line isn't loaded, and its number is known
 //  - node_lines_written: a graph written comes back the same, and what's a default isn't written
+//  - node_lines_many: a node of 40 inputs reads its last one, and the rest are their default (past 32 it was "written twice")
 //  - run: bash bsh/tst.sh node_lines_read --module nodes
 zox_tag(LinesTestGraph);
 zox_tag(LinesTintNode);
 zox_tag(LinesBoxNode);
 zox_tag(LinesEndNode);
+zox_tag(LinesManyNode);
 zoxc_byte3(LinesTestPlace);
 
 static const char* const node_lines_test_words[] = { "flat", "shiny", NULL };
@@ -15,6 +17,10 @@ static const NodeLineInput node_lines_test_tint[] = { { "brightness", &zox_id(Pi
 static const NodeLineInput node_lines_test_box[] = { { "voxel", &zox_id(PinA), tool_byte, NULL, node_line_needed | node_line_shade },
     { "place", &zox_id(LinesTestPlace), tool_byte3, NULL, node_line_needed } };
 static const NodeLineInput node_lines_test_end[] = { { "whole", &zox_id(PinA), tool_byte, "0" } };
+
+#define node_lines_test_many 40
+static char node_lines_test_many_names[node_lines_test_many][8];
+static NodeLineInput node_lines_test_many_inputs[node_lines_test_many];
 
 static entity node_lines_test_graph(ecs* world, const char* name) {
     return spawn_nodegraph(world, 0, name);
@@ -34,11 +40,18 @@ static void node_lines_test_kinds(ecs* world) {
     zoxd_tag(LinesTintNode);
     zoxd_tag(LinesBoxNode);
     zoxd_tag(LinesEndNode);
+    zoxd_tag(LinesManyNode);
     zoxd_byte3(LinesTestPlace);
     zox_set(zox_id(LinesTestGraph), NodeLine, { &zox_id(LinesTestGraph), .word = "thing", .begin = node_lines_test_graph, .node = node_lines_test_node, .end = "end whole=1" });
     zox_set(zox_id(LinesTintNode), NodeLine, { &zox_id(LinesTestGraph), node_lines_test_tint, 2, 1 });
     zox_set(zox_id(LinesBoxNode), NodeLine, { &zox_id(LinesTestGraph), node_lines_test_box, 2 });
     zox_set(zox_id(LinesEndNode), NodeLine, { &zox_id(LinesTestGraph), node_lines_test_end, 1 });
+    // its last has a pin of its own, to be found by
+    for (byte i = 0; i < node_lines_test_many; i++) {
+        snprintf(node_lines_test_many_names[i], sizeof(node_lines_test_many_names[i]), "in%i", i);
+        node_lines_test_many_inputs[i] = (NodeLineInput) { node_lines_test_many_names[i], i == node_lines_test_many - 1 ? &zox_id(PinB) : &zox_id(PinA), tool_float, "1" };
+    }
+    zox_set(zox_id(LinesManyNode), NodeLine, { &zox_id(LinesTestGraph), node_lines_test_many_inputs, node_lines_test_many });
 }
 
 static entity node_lines_test_load(ecs* world, const char* text, int* wrong) {
@@ -123,11 +136,26 @@ static void node_lines_written_check(ecs* world) {
     zox_delete_safe(graph);
 }
 
+static void node_lines_many_check(ecs* world) {
+    int wrong = -1;
+    const entity graph = node_lines_test_load(world, "thing wide\nmany in39=7\n", &wrong);
+    entity nodes[node_stack_max];
+    int count = 0;
+    const byte there = graph && nodegraph_tool_chain(world, graph, nodes, &count) && count == 2;
+    zox_tst_check(there && !wrong, "it isn't read, wrong line [%i]", wrong);
+    if (there) {
+        const entity first = find_node_pin(world, nodes[0], zox_id(NodeInput), zox_id(PinA)), last = find_node_pin(world, nodes[0], zox_id(NodeInput), zox_id(PinB));
+        zox_tst_check(first && zox_getv(first, FloatValue) == 1 && last && zox_getv(last, FloatValue) == 7, "its last isn't the 7 that's written, or its first not its default");
+        zox_delete(graph);
+    }
+}
+
 static void zox_tsts_node_lines(ecs* world) {
     node_lines_test_kinds(world);
     const struct { const char* name; void (*check)(ecs*); } tests[] = { { "node_lines_read", node_lines_read_check },
-        { "node_lines_refused", node_lines_refused_check }, { "node_lines_written", node_lines_written_check } };
-    for (byte i = 0; i < 3; i++) {
+        { "node_lines_refused", node_lines_refused_check }, { "node_lines_written", node_lines_written_check },
+        { "node_lines_many", node_lines_many_check } };
+    for (byte i = 0; i < sizeof(tests) / sizeof(*tests); i++) {
         zox_tst_add(tests[i].name, zox_tst_node_prefabs_ready, tests[i].check, 10);
         zox_tst_set_setup(tests[i].name, NULL, 1);
         zox_tst_set_manual(tests[i].name);

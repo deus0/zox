@@ -27,7 +27,7 @@ void build_vox_tufts(
     uint count,
     uint seed)
 {
-    const byte length = octree_size(depth);
+    const ushort length = octree_size(depth);
     const uint mask = (uint) length - 1;
     uint state = 0x9e3779b9u ^ (seed * 747796405u) ^ ((uint) depth << 24);
     if (count > (uint) length * length) {

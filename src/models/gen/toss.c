@@ -21,7 +21,7 @@ static float4 toss_turn(int3 size, uint* random) {
 }
 
 void build_vox_toss(VoxelNode* voxels, byte depth, byte count, uint* random) {
-    if (depth > 6) {
+    if (depth > block_model_finest) {
         return;
     }
     int3 low, size;
