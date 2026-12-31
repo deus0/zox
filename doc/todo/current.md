@@ -230,20 +230,20 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - he has broader shoulders and short hair, she carries more fat at the hips, thighs and chest and has longer hair. Fat and muscle are inputs of both
       - a silhouette tool first: any figure in flat black from four sides, several values in a row, and the shape's worked on by it before anything's drawn on it
       - proportions, then head, hands and hair, then a turnover at depth 9 on a gradient backdrop, for posting and to judge the shapes by, then how they read at Block Res 4 to 6
+      - depth 9 is right for muscles and sculpting (2026-12-30). Depth 10 is tried once on the finished shape, the same picture beside it at 9, with its memory and time
+      - she's about nine tenths there (2026-12-30): her head and chest are furthest off, the rest is touch ups. He needs more, slimmer and less of a wedge
+      - a film of the layers in one turn, bones, muscle, fat, then skin, each growing over the one before, made again after each change (`view_model`)
+      - checked against pictures and meshes found for it, ours laid over them, then a few races and monsters the same way
       - what sets one apart is chosen by genes and gear, a list of each that anything goes with: hair short, long, tied, in tails or braids, fringes,
         earrings and collars as gear. Ears aren't among them: their shape is what a race is known by, round for the main one
       - after it, on its own word: into the game in place of today's parts, and clothes on them
+      - next, once the shapes are right (2026-12-30): the light on them in the game nearer to the picture tool's (soft shadows, dark where things meet, light bounced off what's near), and
+        how they move: weight, a lean into a turn, hands and head that follow, on the new bodies' own muscles and joints ([animations.md](../design/animations.md))
 24. [ ] [genetics] everyone near you grown from their own genes, a byte a property, the body first ([genetics.md](../design/genetics.md), agreed 2026-12-30):
       - [ ] modifier genes: one that moves the ranges of others, a list of them one after the other. A woman's and a man's first, with the ranges the art pass finds, then a race's, age, and what
         one's turned into (a ghoul). `gene_narrow` does it for a whole kind today, this is for each one born
       villagers, then families, then the wolves of 23
-      - [ ] a character's genome is an entity of its own under it, all of it the genetics module's (2026-12-30): it's made from the character's seed, or loaded, or had from
-        parents, and as its bytes are set it writes what they change on the character. A given one wins over a seed's, a rule of that one entity. Only a given one is saved or
-        told to a room: a seed's comes back by itself, and on every npc it cost 21 bytes more a time it's told of (86 for 65). Lists of bytes can be saved and shared already
-        ([trees.md](../engine/trees.md)).
-        A gene that changes makes it a given one: its journal has the change, a room is told, and the body is made again by it on every machine. A child's is given from its
-        birth, so it's told with the child. Tests: one changed and loaded again, one changed in a room, a child born in a room
-        A brain's genome is one already (`GenomeLink`), the viewer of DNA looks at it, and modifier genes can be children of it
+      - what one was turned into, a child's genes and a creator's go by `genome_give` ([genetics.md](../modules/genetics.md#a-seeds-genes-and-given-ones)), and modifier genes can be children of a genome
       - [ ] heights that gather round a middle, women's 160 cm and men's 180 (2026-12-30, the ranges are in the design page). A gene's first byte is any of its part alike now
         (`gene_from_seed`), all people 150 to 180. With the modifier gene of a woman and a man, and doorways looked at for a man of 190 in a hat
       - bodies at both ends of their genes, and mixed ones, are walked and shoved bare as `locomotion` and `balance_shoved` do: one that can't

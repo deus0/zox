@@ -23,6 +23,7 @@ Nothing else is called. A value set, a tag, a link, a child that comes or goes i
 - What a link is isn't marked: who has it has a target. One to a prefab isn't said
 - A thing a machine shares gets an `ID` at the frame's end, and its members and what they link to. **Saves see it**: a member with an ID in a saved tree is saved with it
 - Every member with an ID goes, by its prefab, though it holds nothing shared
+- A member with `ShareApart` is each machine's own: nothing of it is told, nor of what's under it (genes that come back from a seed). Taken off, it goes as any other
 
 ## Whose it is
 

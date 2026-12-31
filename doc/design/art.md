@@ -18,6 +18,10 @@ What we take from each, never its characters:
 - **Trigun:** its alien world: a planet that isn't ours, wide dry land under a strange sky, more than one sun or moon, old ships and machines half buried in it, plants that
   shouldn't be there, towns that hold on round what still works
 - **Frieren:** its faces, about the plainest and clearest anime has: a calm face of few lines, large eyes, a small sharp chin. The main race is drawn by the same points
+- **Persona and Catherine:** anime people of a grown up world, drawn slim and well dressed, told apart by a haircut and a coat, and screens with a style of their own: a few hard
+  colours, slanted shapes, a menu that's as much the game's look as its people
+
+This is zoxel's look and lives in its own graphs and theme. The engine knows bones, muscle, fat and skin and no style, so another game can look like nothing here.
 
 ## Simple and elegant
 
@@ -55,6 +59,8 @@ What makes a person ours is the shape under everything else, one anime shape tha
 - **Real anatomy is under it and serves it.** It says where a curve swells and why. Where the two disagree the anime line wins
 - **Strong isn't swollen.** Muscle makes a line firmer and an edge clearer. A strong man is broad and still lean, his shoulders run out of his neck and are no balls set on it
 - **A race may have another core**, on purpose and only as its own skeleton: that's what makes it a race and not a person in another colour. The rest of the game's style stays
+- **The main race is the game's face.** Its people are what a picture, a video or the store page leads with, so they keep the anime proportions closely. Others may break them as
+  far as they like, ogres, ghouls, demons, the oddly made: they're met in the world, and read stranger beside people who don't
 
 ## In voxels
 

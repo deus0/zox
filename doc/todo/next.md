@@ -125,6 +125,19 @@ Previews are visual reports and marketing in one: screenshots and gifs of what t
   first, then profile the frame
 - outlines: a cheaper pass as a second option, compared by screenshots after a VR look
 
+## A body from a sketch (after the mvp)
+- [ ] a sketch or a photo laid over a model, see through, lined up by the top of the head and the soles, with how wide each is by height (`view_model --over`)
+- [ ] a model's outline from the front, side and back as a sheet to draw over, with lines at each head's height. What's drawn on it lines up by itself
+- [ ] a tool that fits a graph's numbers to a drawing: it changes the pins it's told, a little at a time, and keeps what brings the two outlines nearer, by height. A front and a side
+  view, as one alone says nothing of depth. Each pin stays in its range, so what comes out is still a body, and it's saved as a graph like any other to go on with by hand
+- [ ] any graph with number pins, a creature or a sword too. A new race starts from the skeleton nearest to it
+- [ ] what an outline can't say (muscles, a face, folds) is by hand after, over the same sketch
+
+## Finer voxels as cards improve
+- [ ] Block Res 7 (128 voxels a side of a block, a body is depth 10 there), the usual one on a strong card some day. The slider ends at 6 and 4 is the default.
+  Four times the faces and up to eight times the voxels a step, so the small nodes come first ([plan](../plans/unlimited_blocks.md)). Then measured at 5, 6 and 7:
+  memory, a mesh and a body's combine in time, and which lods show it. Bodies, clothes and blocks are made from graphs, so they need no new art
+
 ## Settings (doc/design/settings.md)
 - [ ] the main menu turns settings down if it lags, a step at a time and told with an Undo ([settings.md](../design/settings.md#lag)).
   First Minimum, one setting with everything at its least, and what each setting costs measured, so the dearest goes first

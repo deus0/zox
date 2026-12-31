@@ -29,8 +29,20 @@ void gene_narrow(Genes* genes, const char* name, float from, float to) {
     zox_loge("no gene [%s] to narrow", name);
 }
 
-// what one's genes change, each component written once, whole: what no gene is of in it is 0
+// one's genome, an entity under it, 0 none. A brain has its by a link (GenomeLink)
+entity genome_of(ecs* world, entity character) {
+    return zox_get_child_by_id(world, character, zox_id(Genome));
+}
+
+// it had it from its seed, which it comes back from: not saved, nor told to a room. Any other was given it
+static inline byte genome_is_of_seed(ecs* world, entity genome) {
+    return zox_has(genome, ShareApart);
+}
+
+// what one's genes change, each component written once, whole: what no gene is of in it is 0. A gene its kind got since the genome was made
+//  is its seed's
 void genome_set(ecs* world, entity e, const Genes* genes, const Genome* genome) {
+    const lint seed = zox_has(e, Seed) ? zox_getv(e, Seed) : 0;
     for (int i = 0; i < genes->length; i++) {
         const entity component = genes->value[i].component;
         const uint size = zox_id_size(component);
@@ -41,7 +53,7 @@ void genome_set(ecs* world, entity e, const Genes* genes, const Genome* genome) 
         if (!first) {
             continue;
         }
-        for (int j = i; j < genes->length && j < genome->length; j++) {
+        for (int j = i; j < genes->length; j++) {
             const Gene* gene = &genes->value[j];
             if (gene->component != component) {
                 continue;
@@ -50,11 +62,19 @@ void genome_set(ecs* world, entity e, const Genes* genes, const Genome* genome) 
                 zox_loge("gene [%s] is of no float in its component", gene->name);
                 return;
             }
-            const float its = gene_value(gene, genome->value[j]);
+            const float its = gene_value(gene, j < genome->length ? genome->value[j] : gene_from_seed(gene, seed));
             memcpy(value + gene->offset, &its, sizeof(its));
         }
         zox_set_id_bytes(e, component, size, value);
     }
+}
+
+static void genome_write(ecs* world, entity genome, const byte* bytes, int length) {
+    Genome value = { 0 };
+    initialize_Genome(&value, length);
+    memcpy(value.value, bytes, length);
+    zox_set_ptr(genome, Genome, value);
+    dispose_Genome(&value);
 }
 
 // one's genes in words, each after a space: "height 1.62". Nothing without them

@@ -51,7 +51,7 @@ static void share_note_value(ecs* world, entity member, entity definition, entit
 }
 
 static void share_note_branch(ecs* world, entity member, entity parent, byte leaving) {
-    const entity root = share_root(world, parent);
+    const entity root = zox_alive(member) && zox_has(member, ShareApart) ? 0 : share_root(world, parent);
     share_notes* notes = share_noting(world, root);
     if (!notes) {
         return;

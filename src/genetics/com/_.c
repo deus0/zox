@@ -1,4 +1,4 @@
-zoxc_arrayd(Genome, byte)       // one's own genes, a byte each: 0 a gene's least, 255 its most
+zoxc_bytes(Genome);     // one's own genes, a byte each: 0 a gene's least, 255 its most. On an entity of its own, under whose they are (ins/_.c)
 zox_tag(GenomeLink);
 
 // one gene of a kind: how much of one thing. What it changes is a float in a component, so what reads that knows nothing of genes
@@ -12,8 +12,11 @@ typedef struct {
 zoxc_arrayd(Genes, Gene);       // a kind's list, its characters' by inheritance. A Genome has the bytes alone: what each is, is its kind's to say
 
 void zox_components_genetics(ecs* world) {
-    zoxd_arrayd(Genome);
+    zoxd_bytes(Genome);
     zoxd_nf_link(GenomeLink);
     zoxd_arrayd(Genes);
     zoxd_inherited(Genes);
+    // a genome that was given (the rest are ShareApart, with no ID)
+    zox_add(zox_id(Genome), Saved);
+    zox_add(zox_id(Genome), Shared);
 }

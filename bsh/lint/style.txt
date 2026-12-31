@@ -557,7 +557,6 @@ reach src/actions/sys/raycaster.c 4
 reach src/actions/sys/select.c 1
 reach src/actions/ui/sys/castbar.c 4
 reach src/ai/eve/summon.c 1
-reach src/ai/sys/behaviour_system.c 2
 reach src/ai/sys/follow_system.c 1
 reach src/ai/sys/glance.c 3
 reach src/ai/sys/route.c 1
@@ -611,7 +610,6 @@ reach src/chunks/chunks3/io/sys/save.c 1
 reach src/chunks/chunks3/net/sys/share.c 2
 reach src/chunks/chunks3/sys/block_scale.c 2
 reach src/chunks/chunks3/sys/clone.c 6
-reach src/chunks/chunks3/sys/combine.c 7
 reach src/chunks/chunks3/sys/entities_lod.c 3
 reach src/chunks/chunks3/sys/find_neighbor.c 2
 reach src/continents/sys/land.c 1
@@ -666,6 +664,7 @@ reach src/editor/sys/inspector_label.c 1
 reach src/editor/sys/max_system_time.c 3
 reach src/editor/viewers/sys/scene.c 1
 reach src/games/net/_.c 5
+reach src/genetics/eve/_.c 1
 reach src/geometry/lines/lines3/sys/cubes.c 2
 reach src/heights/sys/landfill.c 9
 reach src/heights/sys/maps.c 1
@@ -708,7 +707,7 @@ reach src/meshing/meshing2/eve/_.c 3
 reach src/meshing/meshing2/sys/build.c 1
 reach src/meshing/meshing2/sys/render.c 3
 reach src/meshing/meshing3/sys/build_colored.c 7
-reach src/meshing/meshing3/sys/build_textured.c 10
+reach src/meshing/meshing3/sys/build_textured.c 8
 reach src/meshing/meshing3/sys/vox_texture.c 5
 reach src/models/ins/files.c 1
 reach src/models/sys/crack.c 3
@@ -717,10 +716,10 @@ reach src/models/wear/sys/fit.c 2
 reach src/models/wear/sys/worker.c 1
 reach src/models/wfc/sys/worker.c 1
 reach src/musics/sys/play.c 2
-reach src/networking/sys/client.c 17
+reach src/networking/sys/client.c 14
 reach src/networking/sys/connect.c 2
 reach src/networking/sys/packet_send.c 1
-reach src/networking/sys/room.c 24
+reach src/networking/sys/room.c 21
 reach src/npcs/sys/can_spawn.c 1
 reach src/npcs/sys/despawn.c 1
 reach src/npcs/sys/ghost.c 1
@@ -738,6 +737,7 @@ reach src/pals/ui/party.c 4
 reach src/particles/particles2/sys/emit.c 15
 reach src/particles/particles2/sys/noise.c 1
 reach src/particles/particles3/sys/stream.c 1
+reach src/parts/eve/genome.c 1
 reach src/parts/ins/slots.c 1
 reach src/parts/sys/bones.c 16
 reach src/parts/sys/combine.c 11
@@ -863,7 +863,7 @@ reach src/ui/tooltips/sys/position.c 5
 reach src/ui/touch/sys/joysticks.c 2
 reach src/ui/widgets/eve/item_list.c 14
 reach src/ui/widgets/eve/menubar.c 2
-reach src/ui/widgets/sys/bar.c 4
+reach src/ui/widgets/sys/bar.c 3
 reach src/ui/widgets/sys/drag.c 14
 reach src/ui/widgets/sys/input.c 1
 reach src/ui/widgets/sys/lit.c 3
@@ -892,16 +892,15 @@ reach src/vodes/vodes3/sys/can.c 1
 reach src/vodes/vodes3/sys/despawn.c 1
 reach src/vodes/vodes3/sys/lods.c 1
 reach src/vodes/vodes3/sys/smash.c 4
-reach src/vodes/vodes3/sys/spawn.c 3
+reach src/vodes/vodes3/sys/spawn.c 2
 reach src/vodes/vodes3/sys/unique.c 2
 reach src/vrays/sys/raycast_gizmo.c 9
-reach src/xr/fun/body.c 20
+reach src/xr/fun/body.c 19
 reach src/xr/fun/controller.c 1
 reach src/xr/fun/runtime.c 2
 mainthread sam/basics/states/_.c 1
 mainthread sam/levels/door/_.c 1
 mainthread sam/nodes/sound/_.c 1
-mainthread src/apps/sys/_.c 1
 mainthread src/chunks/chunks3/edits/sys/_.c 1
 mainthread src/chunks/chunks3/net/sys/_.c 1
 mainthread src/colliders/colliders3/sys/_.c 1

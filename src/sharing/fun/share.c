@@ -30,7 +30,9 @@ void share_kind(ecs* world, entity prefab) {
 
 // the shared thing one is or is in, 0 if none
 static entity share_root(ecs* world, entity member) {
-    while (zox_alive(member) && !zox_has(member, SharedRoot)) member = zox_get_parent(world, member);
+    while (zox_alive(member) && !zox_has(member, SharedRoot)) {
+        member = zox_has(member, ShareApart) ? 0 : zox_get_parent(world, member);
+    }
     return zox_alive(member) ? member : 0;
 }
 

@@ -141,7 +141,7 @@ Each lands alone.
 3. **Hair.** Its part, styles and colours, hidden under what covers it
 4. **People further off.** Npcs past the land at `SimulationLod` 0, at the lod of the tunk they stand in, wearing shared bodies. One walking is filmed as it changes
    each way, and it isn't seen. Measured with 100, 300 and 1000 people about: average and slowest frame, memory
-5. **Kept.** A genome is an entity under its character, the genetics module's: made from the seed, loaded, or had from parents. One that's given is saved and shared as any other
+5. **Kept** (done 2026-12-30). A genome is an entity under its character, the genetics module's: made from the seed, loaded, or had from parents. One that's given is saved and shared as any other
    component is (a list of bytes, [trees.md](../engine/trees.md)). A seed's own is neither, it comes back by itself
 6. **After clothes that fit:** legs, body length, shoulders, head size, exact muscle and fat
    Each goes through `genes_walk` as soon as it moves a joint: walked and shoved at its least and most (height from 1.4 to 2 m and arms from 0.8 to 1.2 pass)

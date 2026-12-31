@@ -4,6 +4,7 @@ zox_tag(SharedOften);       // beside it, on Position3D or Rotation3D: a thing's
 zox_tag(OwnerOnly);         // on a definition that isn't Shared: only who runs a thing has it, a copy is made without (fun/share.c)
 zox_tag(SharedKind);        // on a prefab: a peer may have things made from it, or from what's in it or made of it (share_kind)
 zox_tag(SharedSource);      // a member's link to the prefab's child it was made from, on that child to itself
+zox_tag(ShareApart);        // on a member: each machine makes its own, nothing of it is told
 zox_tag(SharedRoot);        // on a thing: it's shared, with all under it that holds a shared value (share)
 zox_tag(OwnerLink);         // a copy's link to the peer it came from, whose word it goes by. It goes with it. None on what's run here
 zox_tag(RunElsewhere);      // on a realm: another machine runs what lives in it, here are its copies (a client's game)
@@ -99,6 +100,7 @@ void zox_components_sharing(ecs* world) {
     zoxd_nf_tag(SharedKind);
     zoxd_not_inherited(SharedKind);
     zoxd_nf_link(SharedSource);
+    zoxd_tag(ShareApart);
     zoxd_tag(SharedRoot);
     zoxd_nf_link_owned(OwnerLink);
     zoxd_tag(RunElsewhere);

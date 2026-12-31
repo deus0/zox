@@ -213,7 +213,7 @@ static void view_character_genes(ecs* world, const ViewCharacter* view) {
     for (byte i = 0; view->crowd && i < view->count; i++) {
         const entity e = view->npcs[i];
         char text[400];
-        genome_text(zox_get(e, Genes), zox_get(e, Genome), text, sizeof(text));
+        genome_text(zox_get(e, Genes), zox_get(genome_of(world, e), Genome), text, sizeof(text));
         zox_log("[view_character] [%i] of seed [%lli], [%.2f] metres:%s", i + 1, (long long) zox_getv(e, Seed),
             2 * zox_getv(e, Bounds3D).y / default_vox_scale, text);
     }

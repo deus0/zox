@@ -2,6 +2,7 @@
 //  - in one world: a villager and a monster as they spawn, told, deleted, then said by another peer
 //  - each is of its kind, with its name, seed, genes, levels and its kind's stats, place and turn, in the realm and its land. It has no brain
 //  - only the npc itself has an ID, so nothing under it is told, nor would be saved
+//  - one given its genes, as a child is, comes with them, and as they change its copy's do too: one genome here, its seed's gone
 //  - a hit on a copy does nothing yet
 //  - one dies: its copy is dead. One caught is there no more
 //  - run: bash bsh/tst.sh npc_copies
@@ -114,7 +115,55 @@ static void zox_tst_npc_copies_of(ecs* world, entity kind) {
     zox_delete(from);
 }
 
+static void zox_tst_npc_genome_is(ecs* world, ulong id, byte value, const char* when) {
+    const entity copy = resolve_entity_id(world, id), genome = copy ? genome_of(world, copy) : 0;
+    int count = 0;
+    if (copy) {
+        zox_each_child(world, copy, zox_id(Genome), one) {
+            count += one != 0;
+        }
+    }
+    zox_tst_check(count == 1 && zox_get(genome, Genome)->length == 1 && zox_get(genome, Genome)->value[0] == value &&
+        fabsf(zox_getv(copy, HeightFloat) - 1 - value / 255.0f) < 0.0001f, "%s: its copy has [%i] genomes, not that one", when, count);
+}
+
+static void zox_tst_npc_copies_given(ecs* world, entity kind) {
+    const entity to = zox_tst_sharing_peer(world), from = zox_tst_sharing_peer(world);
+    zox_getv(from, SharePeer)->asked = 0;
+    const entity npc = zox_tst_npc_copies_spawn(world, kind, 77);
+    const byte born = 210, changed = 30;
+    genome_give(world, npc, &born, 1);
+    trees_buffer made = zox_tst_sharing_told(world, to);
+    const ulong id = zox_getv(npc, ID);
+    genome_give(world, npc, &changed, 1);
+    trees_buffer change = zox_tst_sharing_told(world, to);
+    // one that had its seed's when it was told of
+    const entity other = zox_tst_npc_copies_spawn(world, kind, 78);
+    trees_buffer plain = zox_tst_sharing_told(world, to);
+    const ulong other_id = zox_getv(other, ID);
+    genome_give(world, other, &changed, 1);
+    trees_buffer later = zox_tst_sharing_told(world, to);
+    zox_log("[tst] one with genes given it is [%zu] bytes, a change of them [%zu], one's first [%zu]", made.length, change.length, later.length);
+    zox_delete(npc);
+    zox_delete(other);
+    zox_tst_sharing_say(world, from, &made, made.length);
+    zox_tst_npc_genome_is(world, id, born, "born with them");
+    zox_tst_sharing_say(world, from, &change, change.length);
+    zox_tst_npc_genome_is(world, id, changed, "changed");
+    zox_tst_sharing_say(world, from, &plain, plain.length);
+    zox_tst_sharing_say(world, from, &later, later.length);
+    zox_tst_npc_genome_is(world, other_id, changed, "given after");
+    zox_tst_check(!zox_has(from, ShareBroken), "what was said of them can't be read");
+    trees_buffer* told[] = { &made, &change, &plain, &later };
+    for (byte i = 0; i < 4; i++) {
+        free(told[i]->data);
+    }
+    zox_delete(to);
+    zox_delete(from);
+}
+
 static void zox_tst_npc_copies_check(ecs* world) {
+    zox_tst_npc_copies_given(world, zox_tst_realm_humanoid(world, zox_tst_world_realm));
     zox_tst_npc_copies_of(world, zox_tst_realm_humanoid(world, zox_tst_world_realm));
     zox_tst_npc_copies_of(world, zox_tst_realm_kind(world, zox_tst_world_realm, zox_id(Monster)));
 }

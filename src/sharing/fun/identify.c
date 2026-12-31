@@ -26,7 +26,7 @@ static byte share_identify_branch(ecs* world, const entity_array_d* definitions,
     byte holds = share_holds(world, definitions, member);
     entity_array_d* children = share_children(world, member);
     for (size_t i = 0; i < children->size; i++) {
-        if (!zox_has(children->data[i], SharedRoot) && !zox_is_prefab(children->data[i])) {
+        if (!zox_has(children->data[i], SharedRoot) && !zox_has(children->data[i], ShareApart) && !zox_is_prefab(children->data[i])) {
             holds |= share_identify_branch(world, definitions, children->data[i]);
         }
     }
