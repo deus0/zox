@@ -14,6 +14,20 @@ game's code is yours, and it stays on the engine it was tested with till you mov
 On Linux you need git, make, gcc, cmake and what `bash zox/bsh/deps.sh` lists (apt's names); on Windows [Git for Windows](https://git-scm.com)
 and make, from PowerShell or Git Bash.
 
+## In one go
+
+From a checkout of the engine, [new.sh](../../bsh/new.sh) does steps 1 to 3 and writes the file of step 6, a readme and a boot test too:
+
+```bash
+bash bsh/new.sh <game>                          # beside the engine, from the sample cube
+bash bsh/new.sh <game> --sample thirdperson     # from another sample
+cd ../<game> && make run
+```
+
+- `--into <folder>` makes it elsewhere, `--beside` is for a game kept at the same hosts and owner as the engine (step 5's two hosts)
+- It commits nothing and makes no repo online: that's step 5
+- The steps by hand, and what each is for, are below
+
 ## 1. The project and the engine
 
 ```bash
