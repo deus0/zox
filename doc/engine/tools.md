@@ -136,6 +136,9 @@ bash bsh/tool.sh view_character villager --crowd 24          # so many of a kind
 bash bsh/tool.sh view_character villager --crowd 12 --faces --panel side   # their heads alone, close
 bash bsh/tool.sh view_character merchant --painted           # the skin painted by the bones that move it
 bash bsh/tool.sh view_character merchant --builds --joints   # every joint through all it can do, for tears and skin through cloth
+bash bsh/tool.sh view_character villager --parts              # one picture: it stands beside its open Parts window
+pictures_game=zoxel bash bsh/tool.sh view_character eve --character-res 5    # another game's kind, at a Character Res
+pictures_game=zoxel bash bsh/tool.sh view_character eve --character-res 6 --turn 6,30 --beside gam/zoxel/res/graphs/people/eve.graph   # eve_turn.mp4: in the game, its parts, never cut
 ```
 
 A realm's kinds (elder, merchant, guard, villager, slime, jelly, ghost, critter, or a kind's own name) alone on plain ground: front, left, back
@@ -146,9 +149,11 @@ panels in the pictures and clips, `4x1`, `2x2` or `1x4`; without it a clip has w
 ([view_character.c](../../src/npcs/dbg/view_character.c)), every frame a thirtieth of a second however slow the computer.
 
 `--crowd <n>` is for what makes each of a kind its own ([genetics.md](../modules/genetics.md)): n of the first kind (32 at most), one panel each, still.
-`--res 5,3` changes Block Res to each while they stand, a picture at each and a strip of the frames between.
-`--from 5` starts at that Block Res, to compare one changed to it with.
+`--res 5,3` changes Character Res to each while they stand, a picture at each and a strip of the frames between.
 `<kinds>_crowd.png`, or `<kinds>_faces.png` with `--faces`, and `_<panel>` after it for another side than the front. It says each one's seed, height and genes.
+`--turn 6,30` turns the kind once round in 6 seconds at 30 frames, `<kinds>_turn.mp4`, with `<kinds>_turn.png` from four sides. On the left as the game draws it, next the
+same body as the game put it together from its parts, drawn by `view_model`, and with `--beside <graph>` the whole body that graph grows, never cut, at the same depth. The
+same camera for all, so the first two compare the light and the last two compare the voxels. `--smooth` gives the last two a surface as marching cubes make it.
 
 `--joints` sets the bones straight from each joint's own axis and limits (no walk, physics or ik): alone from end to end, all of a limb's at their
 ends, both sides together, then 32 at random. In words, a line a joint: `left elbow past 95 bent, at worst 160 bent: 12 faces torn by city
@@ -183,7 +188,7 @@ the front and the inside, `--panel <views>` picks others.
 
 ```bash
 bash bsh/tool.sh view_navi                      # the closest town to the first region's middle, from high above
-bash bsh/tool.sh view_navi 30 --beside critter  # half a minute along with a critter there, or a monster or villager
+bash bsh/tool.sh view_navi 30 --beside critter  # half a minute along with a critter there, or a monster, a villager, or a kind by its name (eve: nothing painted)
 bash bsh/tool.sh view_navi 60 --beside villager --time 17.4   # home at dusk, its clock going on as in play
 bash bsh/tool.sh view_navi 60 --beside villager --time 17.4 --text   # the same evening in words, no gpu nor screen
 ```
@@ -779,6 +784,76 @@ and one after a change compare.
 - About 20 seconds a realm for all, `--nobuild` for the last build
 - The game does it, hidden, with `--blocks` ([src/debug/dbg](../../src/debug/dbg/realm_blocks.c)) and quits
 
+## view_model: any model, lit, turning or as a shape
+
+```bash
+bash bsh/tool.sh view_model my_body.graph                       # out/view_model/my_body_<angle>.png, four sides on a backdrop
+bash bsh/tool.sh view_model stool cookie bob.vox --look dark --sheet --name three       # a block, an item and a file, a row each in one picture
+bash bsh/tool.sh view_model my_body.graph --post                # to show it: a turn of 8 seconds and stills 2160 high
+bash bsh/tool.sh view_model my_body.graph --part upper_arm:left  # one part of it, made alone where it is on the body
+bash bsh/tool.sh view_model my_body.graph --silhouette --try "shoulders 1.2 1.4 1.6"    # its shape in black, a row a value
+```
+
+For how a thing looks and whether its shape reads. Its faults are [view_block's](#view_block-and-view_item-one-block-or-item-and-its-faults).
+
+- `--over mesh.obj --spot chest,0.74,0.16,0` measures the surface itself at a spot, which an outline can't: its name, the height it looks at, how high the view is (both of the
+  model's height) and the angle, as many as you like. A picture each of ours, the mesh, and ours in blue where it comes out too far, orange where too little, white where it's right,
+  then in red where it faces another way: light shows that, so it's where one form goes wrongly into the next.
+  With it a grid of how much, in hundredths of the height, and how much of the spot is within half of one and faces within 10 degrees
+- A mesh (`.obj`, y up, its front to +z) is drawn in the same light and as high as a person's graph (`--tall 0.868` of the cube). Beside graphs one camera sees them all, so they line up
+- `--color e8ccbc` gives a mesh that colour, so skin is held against skin. Layers side by side are best in their own colours (red muscle, yellow fat), a single form in `--grey`
+- A `.graph` or `.vox` file, or the name of a block or item, whose graph `view_block --write` gives. A name's game may need a build first, a file never does
+- Looks: `studio` (the plain one), `--look dark`, `--grey` for its form with no colours, `--smooth` for its surface as marching cubes would make it, with no steps, `--look groups` for a body's muscles and fat each in a colour of its own, by the `group` of its strands and pads, `--silhouette`
+- All of a model fits its picture. To compare sizes give one `--camera <middle>,<high>,<down>`, of the model's cube and degrees
+- `--layers` makes one film of its files, bones to skin say, each growing over the last from the feet up as it turns, its `--label` in a corner. `--depth 6,7,8` is then one a layer
+- `--over my.obj` lays a mesh over the model, both see through, and says how wide and deep each is by height, to find what is off in a shape
+- `--silhouette --over my.obj` lays the two in flat colour on each other from each side: black where both are, ours blue, the mesh orange. It says how much is the same, how far apart
+  the edges are, and how wide neck, waist, hips, thigh, knee, calf and ankle are and how high, on both. The first thing to look at when a body is off
+- `--sheet` puts the views in one picture, `--label` names a row, `--lines 0.25,50,cm` draws a line each quarter of the cube with its name
+- `--depth` 7 unless said (9 at most), `--turn <seconds>,<fps>`, `--size`, `--angles`, `--backdrop`, `--color` for a block's fill. All of them: the tool with no words
+- The cpu draws it, with no window: each voxel's light is by the slope of what's round it, shadows and the darker hollows by rays through the voxels
+- A character put together of parts isn't one model, so it isn't drawn here: `view_character`
+
+Code: [models/dbg/picture.c](../../src/models/dbg/picture.c), picture_lit.c the light, picture_smooth.c the surface without steps.
+
+## view_body: a body's layers, its outline and how near it is to a mesh
+
+```bash
+bash bsh/tool.sh view_body eve.graph                            # out/view_body/eve_layers.png: bones, muscles, fat and skin across, four sides down
+bash bsh/tool.sh view_body eve.graph --over woman.obj --pose "arms_out=47 elbow_bend=4"     # the mesh beside them, the outline and the score too
+bash bsh/tool.sh view_body eve.graph --over woman.obj --only score
+bash bsh/tool.sh view_body eve.graph --over woman.obj --only edges --angles 0,90 --depth 9      # where her edges are, up her height
+bash bsh/tool.sh view_body adam.graph --over woman.obj --only quality   # how clean his form is, beside a sculpt that is: they needn't be alike
+bash bsh/tool.sh view_body eve.graph --only turn --wear shirt.graph --wear hair_long.graph      # eve_turn.mp4: bones, muscles, fat, skin, shirt and hair as it turns, coarse to fine
+bash bsh/tool.sh view_body eve.graph --only turn --wear hair_long.graph --each --voxels --depth 5,6,7,8   # eve_turn_5.mp4 to eve_turn_8.mp4, a film a depth
+bash bsh/tool.sh view_body eve.graph --only turn --wear hair_long.graph --bust --depth 8    # eve_bust.mp4: her head, neck and the tops of her shoulders, as a sculpt is shown
+```
+
+The one to run after every change to a person, before and after. It draws with [view_model](#view_model-any-model-lit-turning-or-as-a-shape), each part at once, about half a minute for all of it.
+
+- **Layers**: the first wrong one is the one to fix, not the one over it. The first three files a body's graph runs are its bones, muscles and fat, and each picture is all of it up to there
+- **Outline**: flat, black where both are, blue where ours sticks out, orange where the mesh does. Orange on both sides of a corner says the slope next to it is too thin, not that the corner is too big.
+  With it how wide neck, waist, hips, thigh, knee, calf and ankle are on both, and how high
+- **Edges**: `from 90 at 42, left 0.7 -0.1, right 7.2 -0.2, gap 0.0 +0.0`: 42 hundredths up, how far each edge is from the middle, then how far it sticks out past the mesh's (+) or falls short (-).
+  From 90 its front is on the right. For a line that doesn't flow: read a column downwards. A run of + next to a run of - is a curve that turns too soon, + on one side and - on the other the
+  whole length is a bone in the wrong place, and the same size of both higher up is a form that sits too high. `--depth 9` tells 0.2 apart, 8 only 0.4
+- **Score**: a line a side, how far off its surface is, how much of it is in place and how much faces the same way. Arms, hands and feet hardly count in it, so look at those.
+  It lines both up by their depth, so a longer foot moves the front's and the back's scores against each other: read the four sides together
+- **Quality**: how clean a form is, not how near. Both bodies are measured by themselves and alike, so a good sculpt of any shape says what clean is. From feet to chin, arms left out, a line a side and one of all:
+  - *turns away*: how far each place turns away from the middle of those on both sides of it, degrees. A ball or a round limb is 0. *Lumps* is how much of it does by more than 4. Red in `<body>_quality.png`:
+    a thin line down a limb is a seam between two muscles, a line across it a form that ends at once, a patch a real form (a chest, a seat), which the mesh has too
+  - *bends*: how often an outline changes the way it bends, and *bent* how far it turns in all, degrees. A dot each. Few and long curves read as one line. Judge by *bent*, as the number of bends goes by small ones too
+  - at depth 8 the anime reference has 20 in a hundred lumps, a skin that settles nowhere 44. Each is measured by its own voxels, so the mesh's numbers are the same whatever it's beside.
+    Compare two runs only at one `--depth` and `--size`: 9 shows seams that 8 is too coarse for
+  - *arms*: they're left out of all that, so they have a line of their own: how thick the thinnest place over the hand is, beside the mesh's, and how thick each 4 hundredths up from the fingertips.
+    `!! one of its is broken` is a wrist or a finger row worn right through. They're to be held away from the trunk (`--pose`), else it says they aren't apart
+- `--pose` sets pins of its bones for the picture, so both stand alike. The files stay as they are
+- **Turn**: a film of how a body is made. It turns as its muscles, fat and skin come over its bones, then what it wears, a layer a `--wear`, each named in a corner with its depth. Put clothes before hair.
+  Each layer is finer than the one before (`--depth 6,7,8`, the last for those after). `--each` makes a film a depth instead, all layers at that one. `--voxels` shows it as the game has it. A turn at depth 8 takes some minutes, as every part of the film grows its own
+- `--skin e8ccbc` for the clay's colour, on both. `--depth`, `--angles`, `--size`, `--camera` and `--tall` as view_model has them
+
+A place of it close up: `view_model --over --spot`. Several values of a pin: `view_model --silhouette --try`. How to go about it: [character_art.md](../design/character_art.md).
+
 ## view_block and view_item: one block or item and its faults
 
 ```bash
@@ -790,7 +865,8 @@ bash bsh/tool.sh view_item cookie                               # an item, view_
 ```
 
 A sheet each, `<name>.png`: from four corners and below, its sides and top, three in a row on a floor and three other seeds. An item has its
-icon in place of the floor. Its graph is `<name>_graph.png`. They go in `out/view_block` and `out/view_item`, or `--out <folder>`.
+icon in place of the floor. Its graph is `<name>_graph.png`. They go in `out/view_block` and `out/view_item`, or `--out <folder>`. Larger, lit and
+turning: [view_model](#view_model-any-model-lit-turning-or-as-a-shape).
 
 What's wrong is said in a line each and the tool fails, so a script can ask it. A line the reader refused is `<file>:<line>`
 ([short form](../io/nodes.md#short-form)), the rest is looked for in the voxels each node leaves:

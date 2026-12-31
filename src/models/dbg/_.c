@@ -1,12 +1,20 @@
 #include "slices.c"
+#include "picture.c"
 
 void zox_debug_models(ecs* world) {
     zoxd(ModelSlices);
-    // off till its launch argument asks for a run, a tool never on in a game (tst pipeline_syncs)
+    zoxd(ModelPicture);
+    // off till their launch arguments ask for a run, tools never on in a game (tst pipeline_syncs)
     zox_system_1(
         model_slices_system,
         zoxp_dbg_end,
         [out] models.ModelSlices
     );
     zox_disable(zox_id(model_slices_system));
+    zox_system_1(
+        model_picture_system,
+        zoxp_dbg_end,
+        [out] models.ModelPicture
+    );
+    zox_disable(zox_id(model_picture_system));
 }

@@ -2,7 +2,7 @@
 # What view_block, view_block_graph, view_item and view_item_graph share: names or .graph files drawn by the game (--model-sheet,
 #   src/debug/dbg/model_sheet.c)
 #   source bsh/devops/model_sheet.sh, from a script in bsh/tools:
-#   model_sheet_begin <folder> <what> "$@"     <name or file>[,more] [--seed <n>] [--out <folder>] [--build] [--nobuild]
+#   model_sheet_begin <folder> <what> "$@"     <name or file>[,more] [--seed <n>] [--out <folder>] [--build] [--nobuild] [--write <file or folder>]
 #   model_sheet_run [<game args>]              its log lines by [view], a file's by [graph]; fails if any says fault
 #   - its game is built only when its code is newer than its build: a graph's file isn't in it, so that needs none
 #   - the game is the one with res/graphs, or zox_game_name's
@@ -27,8 +27,13 @@ model_sheet_begin() {
     shift
     force=0
     rest=()
-    for file in "$@"; do
-        [[ "${file}" == "--build" ]] && force=1 || rest+=("${file}")
+    write=
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            --build) force=1; shift ;;
+            --write) write="$(realpath -m "${2:?a file or a folder}")"; shift 2 ;;
+            *) rest+=("$1"); shift ;;
+        esac
     done
     pictures_begin "${folder}" ${rest[@]+"${rest[@]}"}
     printf "%s" "${names}" > "${shots}/names"
@@ -108,7 +113,7 @@ model_sheet_graphs() {
 # each one's graph in the short form: to a file, or one each into a folder
 model_sheet_lines() {
     local to="$1" status=0 graph
-    model_sheet_run --model-sheet-write --model-sheet-out "${shots}" | sed '/: written to \[/d' || status=1
+    model_sheet_run --model-sheet-write --model-sheet-out "${shots}" "${@:2}" | sed '/: written to \[/d' || status=1
     for graph in "${shots}"/*.graph; do
         [[ -s "${graph}" ]] || continue
         [[ "${to}" == *.graph ]] && name="${to}" || name="${to}/$(basename "${graph}")"
@@ -118,4 +123,13 @@ model_sheet_lines() {
     done
     rmdir "${shots}"
     return "${status}"
+}
+
+# each one's sheet, or with --write its graph
+model_sheet_show() {
+    if [[ -n "${write}" ]]; then
+        model_sheet_lines "${write}" "$@"
+    else
+        model_sheet_sheets "$@"
+    fi
 }

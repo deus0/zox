@@ -299,6 +299,52 @@ the models scope. A tree is five of them (zoxel/src/trees/ins/tree.c), a jelly t
 - A limb is never thinner than 0.87 of a voxel (half its diagonal), else it had gaps
 - Tst: `model_limbs` (a seed's voxels are the same each time, each limb starts on its parent, no voxel is loose)
 
+## Flesh
+A body grown from the inside out by a graph (`src/models/flesh`), its lengths in heads. One file a layer, a file of files runs them in order: bones, muscles,
+fat, face, skin. A node only adds to what the skin node draws at the end, so it's the last:
+
+| Line | What it is |
+|---|---|
+| `skeleton` | a person's bones from proportions: how tall, how many heads, shoulders (`shoulders` wide, `slope` down and `shoulders_back`), hips, legs, and how much muscle and fat |
+| `flesh` | a mass round a bone, up to six rings of width and depth along it |
+| `strand` | a line from a place on one bone to a place on another, thick or thin along it: a bone, a muscle. `hole=1` cuts it out |
+| `pad` | a soft place that lies over what's under it: fat, a full muscle, a hollow. It can hang, and be firm at its edge |
+| `feature` | where the strands and marks after it go and how big they are: an eye, an ear, a mouth |
+| `mark`, `cover` | a shape painted on the front of a bone, and round under a ledge there (an eyelid), a colour over part of one |
+| `stroke` | a brush's line on the skin itself, after it has settled: a fold, a collarbone, the edge of an arm |
+| `smooth` | a place where the skin smooths over more (`much`), as wide and long as it says, or less with `much` under 0. A place gets 1 at most, so where `even` is 1 a line can only take away |
+| `skin` | all of it as voxels, smoothed over by `soft` as far as `even` says |
+| `hair` | a row of locks from the scalp, each a leaf with a dark edge that lies over the rows before it: from the nape up, so upper rows end over lower ones |
+
+- A skin settles over what's under it, so a groove between two strands or pads is filled. All over it wipes out what muscle and fat built up, so `even` is low (0.3) and
+  `smooth` lines say where a groove shouldn't show. `face` is the same for a head and hands. A limb goes into the trunk as softly as it's smooth there: under an arm it isn't.
+  What should be seen as a line is a stroke
+- The shape is the muscles' and the fat's: once those two match what it's compared with, the skin only wraps them. `wrap=1` fills what lies between and is never under the
+  fat, 0 settles fat's own bumps too. A mass the skin's file adds hides what's missing under it
+- `keep=1` on a skin gives back what settling wears off: a form keeps its size and only what's narrower than `soft` goes. With no `keep` a `soft` past 0.1 wears a leg thin, with it 0.25 takes the
+  seams between muscles away and leaves her outline. It does what `flat` and `wrap` were for, so both are 0 with it. What's narrow and should stay (the valley down a chest or a seat, a foot) gets a
+  `smooth` line under 0, laid over the valley and not over its sides. Not where two legs meet, or there's a pinhole.
+  It settles over muscle as over fat, so a limb thinner than it settles over wears through: a wrist gets such a line too.
+  A line reaches all round its place, so a wide one at a chest left the ribs showing on her back: put it well out in front (`push=0.8`). The wider it settles the longer a body takes
+- `stroke on=chest at=0.2,0.35 aside=0.1,0.9 push=0.5 width=0.13 high=-0.05 firm=0.6`: from, to and a bow as a strand's, on both sides. `high` over 0 raises the
+  skin, under 0 presses it in, more by `muscle`, `fat` and `bust` as a pad is. `firm` 0 is round, 1 comes to an edge. It lies on the skin nearest to its line
+  (`push` needn't be right, only on its side), fades at both its ends and adds up with others
+- Seen as clay without the steps of its voxels: `view_model --grey --smooth` ([tools.md](../engine/tools.md#view_model-any-model-lit-turning-or-as-a-shape))
+- `crease` on a skin sinks it where two groups of muscle meet, and where a group's two sides do, so nobody draws each line. It goes by the `group` of a strand's line, fades the
+  deeper the muscles lie under fat and where they thin into tendons. In heads: 0.04 is soft, past 0.06 it cuts into flat muscles
+- Hair goes in a file of its own over the skin, with its colour and a `cover` of the scalp in the same one, so a gap shows no skin. Rows in this order: a thin closed one from the nape (`width=0.46`, `radius=0.06`,
+  `vary` near 0), one over it to the ears, then the locks that are seen: many, narrow (`width` 0.14 to 0.2) and thick (`radius` 0.16 to 0.2), so each has a ridge. A lock before each ear (`over=1 locks=2`) and
+  the fringe (`over=1`) last. The closed rows are what lets thin locks part without skin between them. A lock comes to a point over its last 0.6 heads, so a fringe that ends at the brows is
+  made longer than the way there (1.15). `vary` turns locks apart too, so a row that hangs down the back has slits over 0.3.
+  `shade` and `light` the same as `color` leave the lines to the locks' own shape, which few voxels show better than specks of another colour
+- Judged by a sheet of four layers from four sides and what it's compared with under them: a graph that ends in a skin after the bones, the muscles, the fat, then all of it, and
+  the mesh, one `view_model` with one `--camera`
+- A model with `ModelPart` is one part of its body alone: a bone it starts at and its side. All of the graph runs, only the skin leaves the rest out, so its voxels are the ones the whole has
+  there. Parts are cut at the joints whatever body it is (`fun/part.c`): a head has its neck, a waist is halved between hips and chest. It takes nearly as long as the whole
+- All of a body's parts come from one growth: `model_cut_from` makes a model a part of a whole one, grown or still growing, and `model_cut_system` cuts each on a worker (`sys/cut.c`). Each has its corner at 0,
+  `ModelCut` keeps where that was and its joint. The same voxels as the part made alone
+- Tst: `flesh_strokes`, `flesh_smooth`, `flesh_keep`, `flesh_crease`, `flesh_hang`, `flesh_shoulders`, `flesh_hair`, `flesh_part`
+
 ## Poly models
 `src/models/poly`: triangles from a seed, no voxels, each face its own colour for the lit material. `spawn_rock_mesh` makes a boulder that
 fills a box (`rock_generate`, pure: a ball of 80 faces, its corners pushed in, its sides cut flat); the same seed is the same rock.
