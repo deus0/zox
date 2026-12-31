@@ -1,0 +1,24 @@
+# a screen on its stand, looking south, a few lines on it
+build monitor
+value wide=0.5 high=0.31 raised=0.12 lines=6
+value shell=42,42,44 glass=20,34,40 text=120,230,170
+texture painted_skin from=painted
+material shell_look texture=painted_skin color=$shell
+material glass_look color=$glass glow=0.05
+material text_look color=$text glow=0.2
+box case at=0,$raised,0 size=$wide,$high,0.035 bevel=0.006
+box neck at=0,0.01,0.03 size=0.05,$raised+0.08,0.03
+box foot at=0,0,0.02 size=0.24,0.014,0.17 bevel=0.004
+combine shell of=case,neck,foot
+apply material of=shell material=shell_look
+box pane at=0,$raised+0.018,-0.0185 size=$wide-0.036,$high-0.036,0.002
+apply material of=pane material=glass_look
+box line at=$wide*0.14,$raised+$high-0.07,-0.0205 size=$wide*0.5,0.008,0.002
+box line_other at=$wide*0.22,$raised+$high-0.09,-0.0205 size=$wide*0.34,0.008,0.002
+combine text of=line,line_other
+repeat of=text count=$lines/2 at=0,-0.055,0
+apply material of=text material=text_look
+combine all of=shell,pane,text
+uv mapping of=all as=box size=0.5
+generate mesh monitor of=all
+spawn mesh of=monitor solid=no

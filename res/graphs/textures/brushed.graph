@@ -1,0 +1,7 @@
+# metal brushed one way: long thin lines, lighter and darker. Light, its colour its material's
+texture brushed size=128 tile=1
+fill color=225,225,225
+each i=1,30
+box color=floor(random($i,196,250)),floor(random($i,196,250)),floor(random($i,196,250)) position=floor(random($i+40,0,90)),floor(random($i+80,0,127)) size=floor(random($i+120,40,150)),1
+next
+vary amount=6

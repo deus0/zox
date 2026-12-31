@@ -1,0 +1,57 @@
+# where someone works: a desk with a screen or two, a keyboard, a telephone, papers, a lamp and a mug, and their chair pushed back. All of files of
+#  their own, each at its place here. Sat at from the south. screens 1 or 2, away is how far back the chair is, seed how the papers lie
+build workstation
+value width=1.6 height=0.74 screens=2 away=0.55 seed=4 text=120,230,170 cloth=178,84,40 mug=196,60,50 lampshade=60,96,84
+material paper_look color=236,232,220
+material mug_look color=$mug
+texture painted_skin from=painted
+texture brushed_skin from=brushed
+material lamp_look texture=painted_skin color=$lampshade
+material brass_look texture=brushed_skin color=176,146,88
+material bulb_look color=255,226,160 glow=0.3
+graph file=desk width=$width height=$height
+graph file=monitor at=0.02+0.27*($screens-1),$height,0.12 turn=0,-10*($screens-1),0 text=$text
+graph file=monitor at=-0.3,$height,0.12 turn=0,12,0 text=$text lines=4 if=less(1,$screens)
+graph file=keyboard at=0.02,$height,-0.17
+graph file=telephone at=$width/2-0.18,$height,-0.05 turn=0,14,0
+graph file=chair at=0.06,0,-$away-0.1 turn=0,24,0 cloth=$cloth
+
+# a pile of paper, each sheet a little its own way
+box sheet at=0,0,0 size=0.21,0.0016,0.297
+repeat of=sheet count=9 at=0,0.0022,0
+jitter of=sheet turn=0,7,0 move=0.006,0,0.006 seed=$seed
+transform of=sheet turn=0,-12,0
+transform of=sheet at=-$width/2+0.2,$height+0.0005,-0.12
+apply material of=sheet material=paper_look
+# a mug: turned, hollow, its handle a tube
+revolve mug_body points=0,0,0.036,0,0.04,0.006,0.041,0.088,0.036,0.088,0.035,0.01,0,0.01 sides=24
+tube mug_handle points=0.038,0.072,0,0.066,0.07,0,0.07,0.036,0,0.038,0.02,0 thick=0.01 sides=8 steps=5
+combine mug_all of=mug_body,mug_handle
+recalculate normals of=mug_all angle=40
+transform of=mug_all turn=0,-40,0
+transform of=mug_all at=-$width/2+0.4,$height,-0.24
+apply material of=mug_all material=mug_look
+# a lamp: a foot, an arm in two with its springs, a shade that looks down
+revolve foot points=0,0,0.075,0,0.075,0.012,0.03,0.022,0,0.022 sides=26
+tube arm points=0,0.02,0,0.02,0.2,0.05,0.1,0.38,-0.05 thick=0.012 sides=8 bend=0.02
+coil spring at=0,0.05,0 size=0.022,0.09,0.022 turns=9 thick=0.003 sides=5
+transform of=spring turn=14,0,-6
+revolve shade points=0.02,0.06,0.028,0.06,0.075,-0.03,0.07,-0.03,0.022,0.052 sides=26
+ball bulb at=0,-0.02,0 size=0.045,0.045,0.045 sides=14
+transform of=shade turn=24,0,10
+transform of=bulb turn=24,0,10
+transform of=shade at=0.1,0.36,-0.06
+transform of=bulb at=0.1,0.36,-0.06
+combine lamp_green of=foot,shade
+combine lamp_brass of=arm,spring
+recalculate normals of=lamp_green angle=35
+recalculate normals of=lamp_brass angle=40
+apply material of=lamp_green material=lamp_look
+apply material of=lamp_brass material=brass_look
+apply material of=bulb material=bulb_look
+combine lamp of=lamp_green,lamp_brass,bulb
+transform of=lamp at=-$width/2+0.12,$height,0.2
+combine things of=sheet,mug_all,lamp
+uv mapping of=things as=box size=0.5
+generate mesh pieces of=things
+spawn mesh of=pieces solid=no

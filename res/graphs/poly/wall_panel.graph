@@ -1,0 +1,60 @@
+# a wall's panel that a machine holds: a cast slab on four rams and a frame behind it, its face to the south. The wall's hole is at 0, its middle
+#  out is how far it's pushed out of the wall, lean how many degrees its foot is further out than its head: at 0 and 0 it's a wall
+build wall_panel
+value size=2 out=0.45 lean=9 thick=0.12 seed=2
+value dark=44,48,56 steel=158,164,172 light=255,170,60 slab=255,255,255
+value half=$size/2 gap=$size*0.3 further=$gap*2*sin($lean)
+texture cast from=cast seed=$seed
+material slab_look texture=cast color=$slab brightness=1.05
+material dark_look color=$dark
+material steel_look color=$steel
+material light_look color=$light glow=0.2
+
+# the slab: one tile of its texture over the whole face
+box slab at=0,-$half+0.01,0 size=$size-0.02,$size-0.02,$thick bevel=0.02
+uv mapping of=slab as=box size=$size
+texture transform of=slab offset=0.5,0.5
+apply material of=slab material=slab_look
+# ribs it's held by, and a hinge at each ram's end
+box rib at=$gap,-$half*0.85,$thick/2+0.03 size=0.1,$size*0.85,0.06 bevel=0.01
+mirror of=rib axis=x
+box cross at=0,-0.05,$thick/2+0.03 size=$size*0.7,0.1,0.05 bevel=0.01
+box lamp at=0,$half*0.55,$thick/2+0.022 size=$size*0.3,0.03,0.05
+combine held of=rib,cross
+transform of=slab turn=-$lean,0,0 at=0,0,-$out-$further/2-$thick/2
+transform of=held turn=-$lean,0,0 at=0,0,-$out-$further/2-$thick/2
+transform of=lamp turn=-$lean,0,0 at=0,0,-$out-$further/2-$thick/2
+
+# a ram: a sleeve in the wall, a rod from it to the slab, as long as it takes. The two at the foot go further
+cylinder sleeve size=0.13,0.3,0.13 sides=18
+cylinder ring size=0.16,0.035,0.16 sides=18
+cylinder rod size=0.075,$out+0.26,0.075 sides=16
+cylinder rod_low size=0.075,$out+0.26+$further,0.075 sides=16
+transform of=sleeve turn=-90,0,0
+transform of=ring turn=-90,0,0
+transform of=rod turn=-90,0,0
+transform of=rod_low turn=-90,0,0
+transform of=sleeve at=$gap,$gap,0.3
+transform of=ring at=$gap,$gap,0.03
+transform of=rod at=$gap,$gap,0.28
+transform of=rod_low at=$gap,-$gap,0.28
+mirror of=sleeve axis=y
+mirror of=ring axis=y
+combine rods of=rod,rod_low
+mirror of=sleeve axis=x
+mirror of=ring axis=x
+mirror of=rods axis=x
+# the frame the sleeves are in, and a hose to each upper one
+sweep frame points=-0.05,-0.04,0.05,-0.04,0.05,0.04,-0.05,0.04 path=-$gap,-$gap,0.2,-$gap,$gap,0.2,$gap,$gap,0.2,$gap,-$gap,0.2 loop=yes
+tube hose points=$gap-0.06,$gap-0.02,0.1,$gap*0.5,$gap*0.55,0.06,$gap*0.2,$gap*0.7,0.12,0,$gap,0.18 thick=0.035 sides=8 steps=6
+mirror of=hose axis=x
+combine dark of=held,sleeve,frame,hose
+combine steel of=ring,rods
+recalculate normals of=dark angle=35
+recalculate normals of=steel angle=40
+apply material of=dark material=dark_look
+apply material of=steel material=steel_look
+apply material of=lamp material=light_look
+combine all of=slab,dark,steel,lamp
+generate mesh wall_panel of=all
+spawn mesh of=wall_panel solid=no

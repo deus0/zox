@@ -1,0 +1,47 @@
+# half of a heavy door 1.8 wide and 2.4 high, the west one, around the middle of its doorway: turned over it's the other half, their seam
+#  leans across the middle and through an eye. A level's door wears it: door slide=1.15 look=gate_leaf
+build gate_leaf
+value seam=0.14 gap=0.006 thick=0.2
+value metal=206,210,214 dark=44,48,56 light=255,140,30
+texture painted_skin from=painted
+texture rubber_skin from=rubber
+material metal_look texture=painted_skin color=$metal
+material dark_look texture=rubber_skin color=$dark
+material light_look color=$light glow=0.3
+
+polygon slab points=-0.9,0,0-$seam-$gap,0,0-$seam-$gap,0.72,$seam-$gap,1.68,$seam-$gap,2.4,-0.9,2.4 height=$thick
+apply material of=slab material=dark_look
+transform of=slab at=0,0-$thick/2,0
+polygon upper points=-0.82,1.62,-0.13,1.62,0.07,1.8,0.07,2.32,-0.62,2.32,-0.82,2.12 height=$thick+0.05
+polygon lower points=-0.82,0.08,-0.21,0.08,-0.21,0.68,-0.4,0.86,-0.82,0.86 height=$thick+0.05
+polygon middle points=-0.82,0.94,-0.4,0.94,-0.32,1.2,-0.4,1.54,-0.82,1.54 height=$thick+0.05
+combine plates of=upper,lower,middle
+apply material of=plates material=metal_look
+transform of=plates at=0,0-$thick/2-0.025,0
+box bar at=-0.61,0-$thick/2-0.035,1.2 size=0.26,$thick+0.07,0.035
+box slot at=-0.61,0-$thick/2-0.03,1.2 size=0.32,$thick+0.06,0.09
+apply material of=slot material=dark_look
+apply material of=bar material=light_look
+
+# (what's in another is cut a little shorter at the seam, or their ends flicker as the door opens)
+cylinder socket at=0,0-$thick/2-0.05,1.2 size=0.56,$thick+0.1,0.56 sides=24
+cut of=socket at=0.48,-0.5,1.06 size=1,1,2 turn=0,16.26,0
+apply material of=socket material=dark_look
+cylinder ring at=0,0-$thick/2-0.06,1.2 size=0.44,$thick+0.12,0.44 sides=24
+cut of=ring at=0.477,-0.5,1.06 size=1,1,2 turn=0,16.26,0
+apply material of=ring material=metal_look
+cylinder iris at=0,0-$thick/2-0.065,1.2 size=0.32,$thick+0.13,0.32 sides=24
+cut of=iris at=0.474,-0.5,1.06 size=1,1,2 turn=0,16.26,0
+apply material of=iris material=dark_look
+cylinder eye at=0,0-$thick/2-0.07,1.2 size=0.2,$thick+0.14,0.2 sides=24
+cut of=eye at=0.471,-0.5,1.06 size=1,1,2 turn=0,16.26,0
+apply material of=eye material=light_look
+combine eyes of=socket,ring,iris,eye
+combine whole of=slab,plates,bar,slot
+transform of=whole turn=-90,0,0
+transform of=eyes turn=-90,0,0
+
+combine all of=whole,eyes
+uv mapping of=all as=box size=0.5
+generate mesh leaf of=all
+spawn mesh of=leaf solid=no

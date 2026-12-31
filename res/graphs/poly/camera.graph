@@ -1,0 +1,81 @@
+# a camera that watches a room, on a wall behind it (its back at 0, it looks south): a bracket, a motor under it that turns it, an arm down one side to a
+#  second motor, and there a barrel in two shells with a hooded eye. turn and down aim it, each by its motor
+build camera
+value turn=25 down=18 shell=222,224,226 dark=48,52,60 steel=140,146,154 eye=255,70,45
+texture painted_skin from=painted
+texture rubber_skin from=rubber
+texture brushed_skin from=brushed
+material shell_look texture=painted_skin color=$shell
+material dark_look texture=rubber_skin color=$dark
+material black_look texture=rubber_skin color=22,23,26
+material steel_look texture=brushed_skin color=$steel
+material eye_look color=$eye glow=0.25
+
+# the bracket: a plate with four screws, and an arm out of it that steps up
+box plate at=0,-0.09,-0.01 size=0.15,0.18,0.02 bevel=0.006
+cylinder screw at=0.055,0,0 size=0.018,0.028,0.018 sides=6
+repeat of=screw count=2 at=-0.11,0,0
+transform of=screw turn=-90,0,0
+transform of=screw at=0,-0.07,-0.001
+repeat of=screw count=2 at=0,0.14,0
+sweep beam points=-0.3,0.02,-0.12,0.02,-0.05,-0.05,0,-0.05,0,0.03,-0.03,0.03,-0.1,0.1,-0.3,0.1 path=0.05,0,0,-0.05,0,0 round=0.012
+bevel of=beam amount=0.004
+cylinder cap at=0,0.095,-0.235 size=0.11,0.022,0.11 sides=24
+cylinder turner at=0,-0.045,-0.235 size=0.1,0.07,0.1 sides=24
+cylinder collar at=0,0.005,-0.235 size=0.12,0.02,0.12 sides=24
+combine mount of=beam,turner,collar,cap
+
+# what the first motor turns: a bracket out to the side and the arm down it, a bearing at its foot
+box shoulder at=0.075,-0.04,0 size=0.11,0.05,0.055 bevel=0.006
+sweep arm points=-0.024,-0.03,0.024,-0.03,0.024,0.03,-0.024,0.03 path=0.135,0.02,0,0.135,-0.22,0 sizes=1.1,1.1,0.75,0.8 round=0.008
+revolve bearing points=0,-0.03,0.042,-0.03,0.048,-0.022,0.048,0.022,0.042,0.03,0.022,0.03,0.022,0.022,0,0.022 sides=24
+transform of=bearing turn=0,0,-90
+transform of=bearing at=0.138,-0.23,0
+tube hose points=0.12,-0.02,0.04,0.12,-0.05,0.11,0.13,-0.17,0.12,0.135,-0.225,0.045 thick=0.022 sides=8 steps=6
+pipe rib at=0,-0.0145,0 size=0.029,0.029,0.006 thick=0.005 sides=8
+follow of=rib path=0.12,-0.02,0.04,0.12,-0.05,0.11,0.13,-0.17,0.12,0.135,-0.225,0.045 count=22 steps=6
+combine hose of=hose,rib
+combine swing of=shoulder,arm
+
+# the barrel, along z with its eye south: an outline turned round it, cut in two shells by a seam, a hood over the eye
+revolve barrel points=0,-0.15,0.05,-0.15,0.078,-0.12,0.098,-0.05,0.102,0.02,0.096,0.09,0.086,0.14,0.074,0.14,0.07,0.105,0,0.105 sides=32
+recalculate normals of=barrel angle=35
+ring seam points=0.09,0.045,0.103,0.045,0.103,0.051,0.09,0.051 sides=32
+ring rim points=0.066,0.12,0.076,0.12,0.076,0.146,0.066,0.146 sides=32
+revolve lens points=0,0.1,0.068,0.1,0.066,0.12,0.05,0.128,0.046,0.114,0,0.114 sides=28
+revolve iris points=0,0.112,0.04,0.112,0.03,0.12,0,0.126 sides=6
+ball pupil at=0,0.12,0 size=0.02,0.012,0.02 sides=10
+ring hood points=0.09,0.06,0.106,0.04,0.11,0.19,0.105,0.19 from=20 turn=140 sides=14
+transform of=barrel turn=-90,0,0
+combine black of=lens,seam,rim,pupil
+transform of=black turn=-90,0,0
+transform of=iris turn=-90,0,0
+transform of=hood turn=-90,0,0
+box side at=0.1,-0.02,0.01 size=0.03,0.04,0.09 bevel=0.006
+box vent at=-0.095,-0.03,0.03 size=0.012,0.05,0.007
+repeat of=vent count=5 at=0,0,-0.014
+combine black of=black,vent
+combine pale of=barrel,hood
+apply material of=pale material=shell_look
+apply material of=black material=black_look
+apply material of=iris material=eye_look
+apply material of=side material=dark_look
+combine head of=pale,black,iris,side
+transform of=head turn=-$down,0,0
+transform of=head at=0,-0.23,0
+
+apply material of=swing material=dark_look
+apply material of=bearing material=steel_look
+apply material of=hose material=black_look
+combine turned of=swing,bearing,hose,head
+transform of=turned turn=0,$turn,0
+transform of=turned at=0,-0.045,-0.235
+apply material of=mount material=dark_look
+apply material of=plate material=dark_look
+apply material of=screw material=steel_look
+combine rest of=mount,plate,screw
+recalculate normals of=rest angle=30
+combine all of=rest,turned
+uv mapping of=all as=box size=0.5
+generate mesh camera of=all
+spawn mesh of=camera solid=no

@@ -1,0 +1,35 @@
+# a robot's thigh, its joint is at 0 and all of it in a robot's heights (its feet 0, its head's top 1): tall is that in metres. It looks north: a shell over its front and side, the knee's drum
+build robot_thigh
+value shell=226,228,230 band=235,130,70 dark=40,43,50 steel=138,144,152 light=130,240,250 tall=1.6 smooth=35 eyes=2 side=1
+texture painted_skin from=painted
+texture rubber_skin from=rubber
+texture brushed_skin from=brushed
+material shell_look texture=painted_skin color=$shell
+material band_look texture=painted_skin color=$band
+material dark_look texture=rubber_skin color=$dark
+material steel_look texture=brushed_skin color=$steel
+material light_look color=$light glow=0.25
+cylinder bone at=0,-0.21,0 size=0.042,0.2,0.042 sides=14
+sweep shell points=-0.5,-0.25,-0.25,-0.5,0.25,-0.5,0.5,-0.25,0.5,0.25,0.25,0.5,-0.25,0.5,-0.5,0.25 round=0.12 path=0,0.03,0,0,0.016,0,0,-0.05,0.002,0,-0.15,0,0,-0.172,0 sizes=0.06,0.068,0.08,0.09,0.088,0.102,0.066,0.076,0.052,0.06 steps=2
+revolve knee points=0,-0.034,0.027,-0.034,0.032,-0.028,0.032,0.028,0.027,0.034,0,0.034 sides=24
+transform of=knee turn=0,0,90
+transform of=knee at=0,-0.22,0
+revolve cap points=0,-0.038,0.017,-0.038,0.017,0.038,0,0.038 sides=16
+transform of=cap turn=0,0,90
+transform of=cap at=0,-0.22,0
+# a plate down its front, a seam round it
+sweep plate points=-0.026,-0.006,0.026,-0.006,0.02,0.008,-0.02,0.008 path=0,0.0,0.047,0,-0.05,0.052,0,-0.12,0.044 sizes=0.8,1,1,1,0.65,1 steps=2
+combine pale of=shell
+apply material of=pale material=shell_look
+combine tinted of=plate
+apply material of=tinted material=band_look
+combine black of=bone,knee
+apply material of=black material=dark_look
+combine metal of=cap
+apply material of=metal material=steel_look
+combine all of=pale,tinted,black,metal
+uv mapping of=all as=box size=0.3
+recalculate normals of=all angle=$smooth
+transform of=all scale=$tall,$tall,$tall
+generate mesh robot_thigh of=all
+spawn mesh of=robot_thigh solid=no

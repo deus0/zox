@@ -1,0 +1,51 @@
+# a storage crate as a chamber has it: a dark core held by eight corners and a strap along each edge, a plate in every side with a lit ring. As large as its size, which is what's solid of it
+build crate
+value size=0.4 high=0.4 deep=0.4 light=255,170,70 shell=206,210,214 band=214,140,70 dark=44,48,56
+value least_side=least($size,least($high,$deep)) edge=$least_side*0.26 ring=$least_side*0.17
+texture painted_skin from=painted
+texture rubber_skin from=rubber
+material shell_look texture=painted_skin color=$shell
+material band_look texture=painted_skin color=$band
+material dark_look texture=rubber_skin color=$dark
+material light_look color=$light glow=0.2
+box core at=0,0.018,0 size=$size-0.036,$high-0.036,$deep-0.036
+# eight corners, and between two the strap, a little lower
+each x=0,1
+each y=0,1
+each z=0,1
+box corner at=($x-0.5)*($size-$edge),$y*($high-$edge),($z-0.5)*($deep-$edge) size=$edge,$edge,$edge bevel=0.012
+combine corners of=corner if=less($x+$y+$z,1)
+combine corners of=corners,corner if=less(0,$x+$y+$z)
+next
+next
+next
+each x=0,1
+each y=0,1
+box strap at=0,0.006+$y*($high-0.052),($x-0.5)*($deep-0.052) size=$size-$edge*2,0.04,0.04
+box upright at=($x-0.5)*($size-0.052),$edge,($y-0.5)*($deep-0.052) size=0.04,$high-$edge*2,0.04
+box side at=($x-0.5)*($size-0.052),0.006+$y*($high-0.052),0 size=0.04,0.04,$deep-$edge*2
+combine straps of=strap,upright,side if=less($x+$y,1)
+combine straps of=straps,strap,upright,side if=less(0,$x+$y)
+next
+next
+# a side's plate and its ring, made on top at 0 and turned to each of the six
+each i=0,5
+revolve hub points=0,-0.02,$ring*1.5,-0.02,$ring*1.5,-0.011,$ring*1.4,-0.006,0,-0.006 sides=8
+transform of=hub turn=0,22.5,0
+ring glow points=$ring*0.75,-0.012,$ring,-0.012,$ring,-0.002,$ring*0.75,-0.002 sides=24
+apply material of=hub material=shell_look
+apply material of=glow material=light_look
+combine plate of=hub,glow
+transform of=plate at=0,pick(less($i,2),$high*0.5,pick(less($i,4),$size*0.5,$deep*0.5)),0
+transform of=plate turn=pick(less($i,2),$i*180,pick(less($i,4),0,90+($i-4)*180)),0,pick(less($i,2),0,pick(less($i,4),90+($i-2)*180,0))
+transform of=plate at=0,$high*0.5,0
+combine plates of=plate if=less($i,1)
+combine plates of=plates,plate if=less(0,$i)
+next
+apply material of=core material=dark_look
+apply material of=corners material=shell_look
+apply material of=straps material=band_look
+combine all of=core,corners,straps,plates
+uv mapping of=all as=box size=0.4
+generate mesh crate of=all
+spawn mesh of=crate solid=no

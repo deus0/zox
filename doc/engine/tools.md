@@ -360,6 +360,18 @@ Lines only for it, each done once what's before it is:
 
 Each frame is drawn, so long learning is quicker with the brain tool: what it prints is a file that goes on from there.
 
+## Poly models
+
+A model of `res/graphs/poly` as a picture, drawn by the game's own renderer in the [turntable](../../sam/nodes/turntable/_.c), 3 seconds each once that's built:
+
+```bash
+bash bsh/tool.sh view_poly robot "cake layers=4"        # out/view_poly/robot.png, cake_layers=4.png
+bash bsh/tool.sh view_poly robot --from 35 --down 10    # from where round it, and how far down on it: -25 looks up at a lamp
+bash bsh/tool.sh view_poly fountain --turn --graph      # a gif all the way round, and a picture of its nodes
+```
+
+It says what's wrong in the file, and which faces lie on each other. To work on one with it open: `bash bsh/build.sh turntable --run --model robot`, then save its file.
+
 ## Nodegraph
 
 Run a saved model or texture graph through its content module. The first run

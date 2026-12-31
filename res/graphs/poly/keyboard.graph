@@ -1,0 +1,50 @@
+# a keyboard, typed at from the south, so its left is east: rows of keys, a row of others over them, a space bar and a number pad (pad=0: none)
+#  its body is as wide and deep as its keys take
+build keyboard
+value rows=4 columns=14 pad=4 tops=12 space=6 key=0.016 gap=0.003 tall=0.009 thick=0.018 border=0.012 split=0.014 tilt=4
+value body=226,214,180 keys=62,58,54 others=214,110,48 marks=232,222,196
+value pitch=$key+$gap main=$columns*$pitch across=$pad*$pitch
+value width=$main+$across+$split+$border*2 depth=($rows+2)*$pitch+$split/2+$border*2
+value left=$width/2-$border-$pitch/2 first=$depth/2-$border-$pitch/2 second=$first-$pitch-$split/2 last=$second-$rows*$pitch
+value mods=($columns-$space)/2
+
+texture painted_skin from=painted
+material body_look texture=painted_skin color=$body
+material keys_look color=$keys
+material others_look color=$others
+material marks_look color=$marks
+
+box body size=$width,$thick,$depth bevel=0.005
+apply material of=body material=body_look
+
+box cap size=$key,$tall,$key bevel=0.0015
+transform of=cap faces=top scale=0.8,1,0.8
+apply material of=cap material=keys_look
+
+transform main of=cap at=$left,$thick-0.003,$second
+repeat of=main count=$columns at=0-$pitch,0,0
+repeat of=main count=$rows at=0,0,0-$pitch
+
+transform pads of=cap at=$border+$across-$pitch/2-$width/2,$thick-0.003,$second
+repeat of=pads count=$pad at=0-$pitch,0,0
+repeat of=pads count=$rows+1 at=0,0,0-$pitch
+
+transform mod of=cap at=$left,$thick-0.003,$last
+repeat of=mod count=$mods at=0-$pitch,0,0
+repeat of=mod count=2 at=0-($mods+$space)*$pitch,0,0
+box bar size=$space*$pitch-$gap,$tall,$key bevel=0.0015
+transform of=bar faces=top scale=0.96,1,0.8
+transform of=bar at=$left+$pitch/2-$main/2,$thick-0.003,$last
+apply material of=bar material=keys_look
+
+transform others of=cap at=$left-($columns-$tops)*$pitch,$thick-0.003,$first
+repeat of=others count=$tops at=0-$pitch,0,0
+apply material of=others material=others_look
+transform escape of=cap at=$left,$thick-0.003,$first
+apply material of=escape material=marks_look
+
+combine all of=body,main,pads,mod,bar,others,escape
+uv mapping of=all as=box size=0.5
+transform of=all turn=0-$tilt,0,0
+generate mesh keyboard of=all
+spawn mesh of=keyboard

@@ -6,6 +6,7 @@
  * |                                                      |
  * +------------------------------------------------------+
  *
+ *  - or from a graph of the builder's lines: res/graphs/poly, a cake, a desk (doc/modules/models.md)
  *  - no voxels: triangles, each its own colour, for the lit material (doc/modules/models.md)
  */
 #include "fun/rock.c"

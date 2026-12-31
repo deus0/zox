@@ -1,0 +1,73 @@
+# a screen on an arm from a wall, looking south, its back plate at 0: a thick frame with its corners cut, a lit bar under it, what it says and a chart
+#  tilt leans it down to who stands under it, bars is how many the chart has
+build wall_monitor
+value wide=0.9 high=0.54 reach=0.22 tilt=10 lines=5 bars=7 seed=3
+value shell=206,210,214 dark=40,44,52 glass=16,28,36 text=120,220,240 warn=255,170,60
+value back=-$reach half=$wide/2 up=$high/2
+texture painted_skin from=painted
+texture rubber_skin from=rubber
+material shell_look texture=painted_skin color=$shell
+material dark_look texture=rubber_skin color=$dark
+material glass_look color=$glass glow=0.05
+material text_look color=$text glow=0.25
+material warn_look color=$warn glow=0.25
+
+# the frame, all made with the screen's middle at 0, looking south
+sweep frame points=-0.028,0.03,-0.028,-0.02,-0.012,-0.036,0.018,-0.036,0.03,-0.024,0.03,0.03 path=-$half,-$up,0,-$half,$up,0,$half,$up,0,$half,-$up,0 loop=yes bend=0.05
+box screen at=0,-$up,0.004 size=$wide,$high,0.024
+box case at=0,-$up*0.8,0.05 size=$wide*0.8,$high*0.8,0.07 bevel=0.02
+box fin at=0,-$up*0.6,0.088 size=$wide*0.6,0.012,0.012
+repeat of=fin count=6 at=0,$high*0.11,0
+box chin at=0,-$up-0.07,0.004 size=$wide*0.4,0.05,0.045 bevel=0.012
+box bar at=0,-$up-0.052,-0.02 size=$wide*0.24,0.012,0.006
+
+# what it says: a heading, lines each as long as its number says, a chart to the west
+box heading at=$half*0.42,$up*0.62,-0.0095 size=$wide*0.44,0.034,0.004
+combine words of=heading
+each i=1,$lines
+value long=$wide*random($seed*5+$i,0.2,0.46)
+box line at=$half*0.86-$long/2,$up*0.5-$i*$high*0.115,-0.0095 size=$long,0.016,0.004
+combine words of=words,line
+next
+each i=1,$bars
+value tall=$high*random($seed*9+$i,0.12,0.62)
+box column at=-$half*0.12-$i*$half*0.78/$bars,-$up*0.66,-0.0095 size=$half*0.42/$bars,$tall,0.004
+combine chart of=column if=less($i,2)
+combine chart of=chart,column if=less(1,$i)
+next
+box base at=-$half*0.51,-$up*0.72,-0.0095 size=$half*0.86,0.008,0.004
+combine chart of=chart,base
+
+combine black of=case,fin,chin
+combine alarms of=chart,bar
+transform of=black turn=-$tilt,0,0 at=0,0,$back
+transform of=frame turn=-$tilt,0,0 at=0,0,$back
+transform of=screen turn=-$tilt,0,0 at=0,0,$back
+transform of=words turn=-$tilt,0,0 at=0,0,$back
+transform of=alarms turn=-$tilt,0,0 at=0,0,$back
+
+# the arm: a plate with its bolts, a knuckle, a beam to the case, a cable that hangs to the wall
+box plate at=0,-0.12,-0.012 size=0.2,0.24,0.024 bevel=0.006
+cylinder bolt size=0.024,0.014,0.024 sides=6
+transform of=bolt turn=-90,0,0
+transform of=bolt at=0.075,0.09,-0.022
+mirror of=bolt axis=x
+mirror of=bolt axis=y
+box beam at=0,-0.035,$back/2+0.03 size=0.08,0.07,$reach-0.08 bevel=0.012
+revolve knuckle points=0,-0.06,0.04,-0.06,0.046,-0.05,0.046,0.05,0.04,0.06,0,0.06 sides=20
+transform of=knuckle turn=0,0,90
+transform of=knuckle at=0,0,-0.05
+tube cable points=0.1,-0.06,$back+0.09,0.14,-0.2,$back+0.12,0.1,-0.24,-0.06,0.07,-0.16,-0.02 thick=0.016 sides=6 steps=6
+combine black of=black,plate,beam,knuckle,cable
+recalculate normals of=black angle=30
+recalculate normals of=frame angle=30
+apply material of=black material=dark_look
+apply material of=bolt material=shell_look
+apply material of=frame material=shell_look
+apply material of=screen material=glass_look
+apply material of=words material=text_look
+apply material of=alarms material=warn_look
+combine all of=black,bolt,frame,screen,words,alarms
+uv mapping of=all as=box size=0.5
+generate mesh wall_monitor of=all
+spawn mesh of=wall_monitor solid=no

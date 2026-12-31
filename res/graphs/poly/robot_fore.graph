@@ -1,0 +1,34 @@
+# a robot's forearm, its joint is at 0 and all of it in a robot's heights (its feet 0, its head's top 1): tall is that in metres. It looks north: a shell wider to its wrist, a band round it, a lit gauge along its outside, two rods to the hand
+build robot_fore
+value shell=226,228,230 band=235,130,70 dark=40,43,50 steel=138,144,152 light=130,240,250 tall=1.6 smooth=35 eyes=2 side=1
+texture painted_skin from=painted
+texture rubber_skin from=rubber
+texture brushed_skin from=brushed
+material shell_look texture=painted_skin color=$shell
+material band_look texture=painted_skin color=$band
+material dark_look texture=rubber_skin color=$dark
+material steel_look texture=brushed_skin color=$steel
+material light_look color=$light glow=0.25
+sweep shell points=-0.5,-0.25,-0.25,-0.5,0.25,-0.5,0.5,-0.25,0.5,0.25,0.25,0.5,-0.25,0.5,-0.5,0.25 round=0.12 path=0,-0.024,0,0,-0.034,0,0,-0.08,0,0,-0.124,0,0,-0.133,0 sizes=0.04,0.042,0.054,0.056,0.066,0.07,0.058,0.062,0.048,0.052 steps=2
+ring band points=0.028,0,0.0385,0,0.0385,0.015,0.028,0.015 sides=24 at=0,-0.12,0
+box gauge at=0.0325*$side,-0.1,0 size=0.006,0.05,0.01
+cylinder bone at=0,-0.034,0 size=0.028,0.044,0.028 sides=14
+cylinder rod at=0.011,-0.159,0 size=0.009,0.029,0.009 sides=8
+repeat of=rod count=2 at=-0.022,0,0
+revolve wrist points=0,-0.156,0.017,-0.156,0.022,-0.149,0.022,-0.14,0.017,-0.132,0,-0.132 sides=18
+combine pale of=shell
+apply material of=pale material=shell_look
+combine tinted of=band
+apply material of=tinted material=band_look
+combine black of=bone,wrist
+apply material of=black material=dark_look
+combine metal of=rod
+apply material of=metal material=steel_look
+combine lit of=gauge
+apply material of=lit material=light_look
+combine all of=pale,tinted,black,metal,lit
+uv mapping of=all as=box size=0.3
+recalculate normals of=all angle=$smooth
+transform of=all scale=$tall,$tall,$tall
+generate mesh robot_fore of=all
+spawn mesh of=robot_fore solid=no

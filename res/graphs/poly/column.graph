@@ -1,0 +1,30 @@
+# a stone column: a base, a shaft with flutes cut out of it, a capital
+#  turn twists its shaft, by degrees. It can be wired: a number node's name in place of a number
+build column
+value height=3 wide=0.5 flutes=12 turn=0 stone=200,192,176
+value foot=$wide*0.4 cap=$wide*0.44
+value shaft=$height-$foot-$cap round=$wide/2
+material stone_look color=$stone
+
+cylinder shaft size=$wide,$shaft,$wide sides=$flutes*2
+cylinder flute at=$round,$wide*0.15,0 size=$wide*0.17,$shaft-$wide*0.3,$wide*0.17 sides=8
+repeat of=flute count=$flutes turn=0,360/$flutes,0
+carve of=shaft with=flute
+each i=1,7
+slice of=shaft at=0,$i*$shaft/8,0 along=0,1,0
+next
+twist of=shaft turn=turn
+taper of=shaft to=0.86
+transform of=shaft at=0,$foot,0
+
+box plinth size=$wide*1.5,$foot*0.45,$wide*1.5 bevel=$wide*0.04
+revolve ring at=0,$foot*0.45,0 points=0,0,$round*1.35,0,$round*1.42,$foot*0.12,$round*1.35,$foot*0.25,$round*1.12,$foot*0.33,$round*1.12,$foot*0.42,$round,$foot*0.55,0,$foot*0.55 sides=24
+revolve neck at=0,$height-$cap,0 points=0,0,$round*0.86,0,$round*0.98,$cap*0.08,$round*0.9,$cap*0.16,$round*1.05,$cap*0.4,$round*1.4,$cap*0.62,0,$cap*0.62 sides=24
+box slab at=0,$height-$cap*0.38,0 size=$wide*1.5,$cap*0.38,$wide*1.5 bevel=$wide*0.04
+combine ends of=ring,neck
+recalculate normals of=ends angle=50
+combine all of=shaft,plinth,ends,slab
+apply material of=all material=stone_look
+bake light of=all size=$wide reach=$wide*0.4
+generate mesh column of=all
+spawn mesh of=column

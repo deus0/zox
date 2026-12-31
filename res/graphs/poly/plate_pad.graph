@@ -1,0 +1,35 @@
+# what's stood on in a plate_frame: an eight sided lid in four treads, a lit ring in the middle, on a sleeve and a spring. It goes down as one
+build plate_pad
+value size=1.2 high=0.075 light=255,150,40 shell=150,156,164 dark=44,48,56
+value half=$size/2 wide=$half/cos(22.5) ring=$size*0.17
+texture painted_skin from=painted
+texture rubber_skin from=rubber
+material shell_look texture=painted_skin color=$shell
+material dark_look texture=rubber_skin color=$dark
+material light_look color=$light glow=0.15
+# the lid under the treads, seen in the gaps between them
+revolve lid points=0,$high-0.05,$wide-0.03,$high-0.05,$wide,$high-0.034,$wide,$high-0.014,$wide-0.01,$high-0.008,0,$high-0.008 sides=8
+# a tread: a quarter, two of its sides and a half of the ones beside them
+ring tread points=$ring+0.02,$high-0.02,$wide-0.022,$high-0.02,$wide-0.022,$high-0.004,$wide-0.034,$high,$ring+0.026,$high,$ring+0.02,$high-0.004 from=22.5 turn=90 sides=2
+box gap_end at=0,$high-0.05,0 size=0.014,0.2,$size*1.2
+box gap_side at=0,$high-0.05,0 size=$size*1.2,0.2,0.014
+repeat of=tread count=4 turn=0,90,0
+carve of=tread with=gap_end,gap_side
+ring glow points=$ring-0.02,$high-0.03,$ring+0.006,$high-0.03,$ring+0.006,$high-0.004,$ring-0.02,$high-0.004 sides=32
+revolve hub points=0,$high-0.03,$ring-0.03,$high-0.03,$ring-0.03,$high-0.006,$ring-0.036,$high,0,$high sides=32
+# grip: ribs across each tread
+box rib at=$half*0.6,$high-0.002,0 size=0.012,0.007,$half*0.3 bevel=0.002
+repeat of=rib count=4 at=0.035,0,0
+transform of=rib turn=0,45,0
+repeat of=rib count=4 turn=0,90,0
+apply material of=lid material=dark_look
+combine shells of=tread,hub
+apply material of=shells material=shell_look
+combine dark of=rib
+apply material of=dark material=dark_look
+apply material of=glow material=light_look
+combine all of=lid,shells,dark,glow
+uv mapping of=all as=box size=0.5
+recalculate normals of=all angle=25
+generate mesh plate_pad of=all
+spawn mesh of=plate_pad solid=no

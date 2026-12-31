@@ -1,0 +1,33 @@
+# a robot's upper arm, its joint is at 0 and all of it in a robot's heights (its feet 0, its head's top 1): tall is that in metres. It looks north: a dark rod in a shell open behind, a piston down its back, the elbow's drum
+build robot_upper
+value shell=226,228,230 band=235,130,70 dark=40,43,50 steel=138,144,152 light=130,240,250 tall=1.6 smooth=35 eyes=2 side=1
+texture painted_skin from=painted
+texture rubber_skin from=rubber
+texture brushed_skin from=brushed
+material shell_look texture=painted_skin color=$shell
+material band_look texture=painted_skin color=$band
+material dark_look texture=rubber_skin color=$dark
+material steel_look texture=brushed_skin color=$steel
+material light_look color=$light glow=0.25
+cylinder bone at=0,-0.15,0 size=0.028,0.145,0.028 sides=12
+ring shell points=0.024,-0.132,0.029,-0.132,0.034,-0.085,0.034,-0.038,0.028,-0.024,0.023,-0.024,0.028,-0.044,0.028,-0.082 from=-50 turn=280 sides=20
+cylinder piston at=0,-0.135,-0.022 size=0.013,0.065,0.013 sides=10
+cylinder rod at=0,-0.075,-0.022 size=0.007,0.055,0.007 sides=8
+revolve elbow points=0,-0.027,0.024,-0.027,0.028,-0.022,0.028,0.022,0.024,0.027,0,0.027 sides=22
+transform of=elbow turn=0,0,90
+transform of=elbow at=0.005*$side,-0.165,0
+revolve cap points=0,-0.031,0.015,-0.031,0.015,0.031,0,0.031 sides=16
+transform of=cap turn=0,0,90
+transform of=cap at=0.005*$side,-0.165,0
+combine pale of=shell
+apply material of=pale material=shell_look
+combine black of=bone,elbow,piston
+apply material of=black material=dark_look
+combine metal of=rod,cap
+apply material of=metal material=steel_look
+combine all of=pale,black,metal
+uv mapping of=all as=box size=0.3
+recalculate normals of=all angle=$smooth
+transform of=all scale=$tall,$tall,$tall
+generate mesh robot_upper of=all
+spawn mesh of=robot_upper solid=no

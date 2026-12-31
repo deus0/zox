@@ -1,0 +1,31 @@
+# a robot's shin, its joint is at 0 and all of it in a robot's heights (its feet 0, its head's top 1): tall is that in metres. It looks north: a shell that flares to its ankle, a plate over the knee, a piston behind that pushes its foot
+build robot_calf
+value shell=226,228,230 band=235,130,70 dark=40,43,50 steel=138,144,152 light=130,240,250 tall=1.6 smooth=35 eyes=2 side=1
+texture painted_skin from=painted
+texture rubber_skin from=rubber
+texture brushed_skin from=brushed
+material shell_look texture=painted_skin color=$shell
+material band_look texture=painted_skin color=$band
+material dark_look texture=rubber_skin color=$dark
+material steel_look texture=brushed_skin color=$steel
+material light_look color=$light glow=0.25
+sweep shell points=-0.5,-0.25,-0.25,-0.5,0.25,-0.5,0.5,-0.25,0.5,0.25,0.25,0.5,-0.25,0.5,-0.5,0.25 round=0.12 path=0,-0.032,0.002,0,-0.046,0,0,-0.09,-0.004,0,-0.165,0,0,-0.182,0 sizes=0.052,0.052,0.07,0.078,0.08,0.096,0.06,0.066,0.05,0.056 steps=2
+sweep guard points=-0.026,-0.008,0.026,-0.008,0.02,0.01,-0.02,0.01 path=0,0.03,0.034,0,0.0,0.044,0,-0.05,0.043,0,-0.115,0.041 sizes=0.8,1,1.1,1,1,1,0.6,0.8 steps=2
+cylinder bone at=0,-0.21,0 size=0.036,0.2,0.036 sides=14
+cylinder piston at=0,-0.12,-0.054 size=0.018,0.075,0.018 sides=12
+cylinder rod at=0,-0.2,-0.05 size=0.009,0.09,0.009 sides=8
+box mount at=0,-0.052,-0.045 size=0.024,0.014,0.03 bevel=0.004
+combine pale of=shell
+apply material of=pale material=shell_look
+combine tinted of=guard
+apply material of=tinted material=band_look
+combine black of=bone,piston,mount
+apply material of=black material=dark_look
+combine metal of=rod
+apply material of=metal material=steel_look
+combine all of=pale,tinted,black,metal
+uv mapping of=all as=box size=0.3
+recalculate normals of=all angle=$smooth
+transform of=all scale=$tall,$tall,$tall
+generate mesh robot_calf of=all
+spawn mesh of=robot_calf solid=no

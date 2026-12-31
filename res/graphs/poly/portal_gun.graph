@@ -1,0 +1,40 @@
+# a gun that shoots portals: a round pale shell round a lit tube, a dark nose with three claws. Held at 0,0,0 by its grip, it points north
+build portal_gun
+value claws=3
+value shell=232,234,238 dark=44,47,56 light=90,200,255 band=235,130,70
+texture painted_skin from=painted
+texture rubber_skin from=rubber
+material shell_look texture=painted_skin color=$shell
+material dark_look texture=rubber_skin color=$dark
+material light_look color=$light glow=0.35
+material band_look texture=painted_skin color=$band
+
+revolve body points=0,-0.1,0.05,-0.1,0.062,-0.07,0.066,0,0.056,0.09,0.044,0.13,0,0.13 sides=20
+revolve ring points=0.064,-0.005,0.071,-0.005,0.071,0.02,0.064,0.02 sides=20
+revolve tube points=0,0.13,0.03,0.13,0.03,0.2,0,0.2 sides=14
+revolve nose points=0.024,0.2,0.05,0.2,0.05,0.225,0.036,0.24,0.024,0.24 sides=18
+ball muzzle at=0,0.215,0 size=0.046,0.03,0.046 sides=12
+combine shells of=body
+recalculate normals of=shells angle=40
+apply material of=shells material=shell_look
+apply material of=ring material=band_look
+combine lights of=tube,muzzle
+apply material of=lights material=light_look
+apply material of=nose material=dark_look
+tube claw points=0,0.15,0.045,0,0.21,0.085,0,0.27,0.07,0,0.3,0.045 thick=0.013 sides=6 steps=3
+repeat of=claw count=$claws turn=0,360/$claws,0
+apply material of=claw material=dark_look
+combine barrel of=shells,ring,lights,nose,claw
+transform of=barrel turn=90,0,0
+transform of=barrel at=0,0.085,0.05
+
+box grip at=0,-0.045,-0.005 size=0.034,0.08,0.045 bevel=0.01
+box spine at=0,0.135,0.02 size=0.026,0.03,0.14 bevel=0.008
+combine darks of=grip,spine
+apply material of=darks material=dark_look
+box gauge at=0,0.163,0.02 size=0.012,0.005,0.09
+apply material of=gauge material=light_look
+combine all of=barrel,darks,gauge
+uv mapping of=all as=box size=0.5
+generate mesh gun of=all
+spawn mesh of=gun solid=no

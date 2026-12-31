@@ -1,0 +1,48 @@
+# a desk telephone, its front to the south: a body that leans back, buttons on its front, a handset in its cradle and its cord
+build telephone
+value width=0.17 depth=0.19 height=0.085 soft=0.012 handset=0.23 grip=0.028
+value rows=4 columns=3 button=0.013 gap=0.005
+value shell=196,26,22 dark=40,36,36 face=232,222,196
+value lean=$height*0.7 pitch=$button+$gap back=0.012 squeeze=0.8
+value held=$height+0.042
+
+texture painted_skin from=painted
+texture rubber_skin from=rubber
+material shell_look texture=painted_skin color=$shell brightness=1.1
+material dark_look texture=rubber_skin color=$dark
+material face_look color=$face
+
+box body size=$width,$height,$depth bevel=$soft
+transform of=body faces=top scale=$squeeze,1,($depth-$lean-$back)/$depth at=0,0,($lean-$back)/2
+recalculate normals of=body angle=50
+apply material of=body material=shell_look
+
+box plate size=$columns*$pitch+0.012,0.003,$rows*$pitch+0.012 bevel=0.0015
+apply material of=plate material=dark_look
+box button at=0-($columns-1)*$pitch/2,0.002,0-($rows-1)*$pitch/2 size=$button,0.007,$button bevel=0.002
+apply material of=button material=face_look
+repeat of=button count=$columns at=$pitch,0,0
+repeat of=button count=$rows at=0,0,$pitch
+combine pad of=plate,button
+align of=pad onto=body faces=south
+
+box rest at=0-$width*0.26,$height-0.004,$lean*0.4 size=0.022,0.034,0.05 bevel=0.005
+repeat of=rest count=2 at=$width*0.52,0,0
+apply material of=rest material=dark_look
+
+tube bar at=0,$held,$lean*0.4 points=0-$handset/2,0,0,0-$handset*0.3,0.016,0,$handset*0.3,0.016,0,$handset/2,0,0 thick=$grip sides=14 steps=5
+revolve cup at=0-$handset/2,$held-0.036,$lean*0.4 points=0,0.003,0.02,0.003,0.022,0,0.031,0.002,0.032,0.012,0.022,0.036,0.012,0.046,0,0.05 sides=18
+repeat of=cup count=2 at=$handset,0,0
+combine handset of=bar,cup
+recalculate normals of=handset angle=60
+apply material of=handset material=shell_look
+
+tube cord points=0-$handset/2,$held-0.03,$lean*0.4,0-$handset/2-0.03,$height*0.4,0.02,0-$handset/2-0.05,0.004,0.03,0-$handset/2-0.02,0.004,$depth*0.45,0-$width*0.3,0.012,$depth*0.45 thick=0.006 sides=8 steps=8
+recalculate normals of=cord angle=60
+apply material of=cord material=dark_look
+
+combine all of=body,pad,rest,handset,cord
+uv mapping of=all as=box size=0.5
+bake light of=all size=0.03 reach=0.05
+generate mesh telephone of=all
+spawn mesh of=telephone

@@ -1,0 +1,7 @@
+# rubber and dark casings: a grain, dust in it, worn lighter here and there. Light, its colour its material's
+texture rubber size=64 tile=1
+fill color=215,215,215
+cells color=215,215,215 light=0.05 count=4 width=12 amount=0.08
+specks color=215,215,215 light=0.2 count=60 width=1
+specks color=215,215,215 light=-0.25 count=90 width=1
+vary amount=18

@@ -1,0 +1,91 @@
+# a courtyard, of other models: paving, an arcade all round it on columns, a fountain, lamps, trees in their beds and grass
+#  size is how far it is across, bays how many columns a side. seed: other trees, other stones
+build courtyard
+value size=14 bays=5 high=3.2 seed=1 stone=204,196,180 turn=60
+value half=$size/2 gap=$size/$bays slab=1
+value rows=floor($size/$slab)
+material stone_look color=$stone
+material path_look color=176,170,158
+material roof_look color=172,92,64
+material soil_look color=92,70,52
+material grass_look color=112,150,70
+
+# paving, each slab its own shade and a little off
+box slab at=$slab/2-$size/2,-0.12,$slab/2-$size/2 size=$slab*0.97,0.12,$slab*0.97 bevel=0.015
+repeat of=slab count=$rows at=$slab,0,0
+repeat of=slab count=$rows at=0,0,$slab
+jitter of=slab move=0,0.012,0 turn=0.5,0.6,0.5 seed=$seed
+vary of=slab amount=0.22 seed=$seed
+apply material of=slab material=path_look
+box bed at=0,-0.3,0 size=$size+3,0.2,$size+3
+apply material of=bed material=soil_look
+
+# columns all round, every one of a file's, and an arch from each to the next
+part column file=column height=$high-0.6 wide=0.42 turn=turn stone=$stone
+follow columns of=column path=-$half,0,-$half,-$half,0,$half,$half,0,$half,$half,0,-$half count=$bays*4 steps=1 loop=yes upright=yes
+# a bay of wall with an arch cut out of it, repeated along a side, and that side four times
+value spring=$high-0.6 open=$gap-0.42
+box bay at=0,$spring,0 size=$gap,$open/2+0.3,0.36
+cylinder hole at=0,-0.5,0 size=$open,1,$open sides=28
+transform of=hole at=0,$spring,0 turn=90,0,0
+carve of=bay with=hole
+transform of=bay at=$gap/2-$half,0,$half
+repeat of=bay count=$bays at=$gap,0,0
+repeat of=bay count=4 turn=0,90,0
+sweep cornice at=0,$spring+$open/2+0.3,0 points=-0.24,0,-0.3,0.1,-0.3,0.18,0.3,0.18,0.3,0.1,0.24,0 path=-$half,0,-$half,-$half,0,$half,$half,0,$half,$half,0,-$half loop=yes
+combine arcade of=bay,cornice
+apply material of=arcade material=stone_look
+box tile size=0.2,0.05,0.6 bevel=0.02
+transform of=tile turn=-18,0,0
+follow roof of=tile path=-$half,0,-$half,-$half,0,$half,$half,0,$half,$half,0,-$half count=$rows*4*4 steps=1 loop=yes upright=yes
+transform of=roof at=0,$spring+$open/2+0.5,0
+vary of=roof amount=0.25 seed=$seed
+apply material of=roof material=roof_look
+
+part fountain file=fountain radius=$size*0.1 turn=turn stone=$stone
+
+# lamps by the fountain, as high as the columns less a bit: worked out as it runs
+number whole is=high
+subtract lamps a=whole b=0.5
+part lamp file=street_lamp tall=lamps
+transform of=lamp at=$size*0.27,0,0
+repeat of=lamp count=4 turn=0,90,0
+
+# a bed in each corner: a box with another taken out of it, soil, grass strewn on that and a tree of two kinds
+value wide=$size*0.16 off=$size*0.3
+box edge at=0,0,0 size=$wide,0.4,$wide bevel=0.04
+box inside at=0,0.2,0 size=$wide-0.24,1,$wide-0.24
+carve of=edge with=inside
+apply material of=edge material=stone_look
+box soil at=0,0.05,0 size=$wide-0.2,0.26,$wide-0.2
+subdivide of=soil faces=top times=2
+roughen of=soil faces=top amount=0.05 seed=$seed
+apply material of=soil material=soil_look
+box blade size=0.03,0.26,0.012
+taper of=blade to=0.15
+bend of=blade turn=35 toward=z
+scatter grass of=blade onto=soil faces=top count=170 seed=$seed scale=0.6,1.3 up=world
+jitter of=grass turn=12,180,12 seed=$seed
+paint of=grass color=110,110,110 to=0,0,0
+apply material of=grass material=grass_look
+part tree file=tree seed=$seed tall=2.6 crown=0.95 leaves=200
+part other file=tree seed=$seed+4 tall=3 crown=1.05 leaves=200 leaf=136,142,58
+combine bed_a of=edge,soil,grass,tree
+combine bed_b of=edge,soil,grass,other
+transform of=bed_a at=$off,0.02,$off
+transform of=bed_b at=-$off,0.02,$off
+combine beds of=bed_a,bed_b
+repeat of=beds count=2 turn=0,180,0
+
+generate mesh ground of=slab
+spawn mesh of=ground
+generate mesh earth of=bed
+spawn mesh of=earth
+combine walls of=columns,arcade,roof
+generate mesh arcade_mesh of=walls
+spawn mesh of=arcade_mesh
+combine middle of=fountain,lamp
+generate mesh middle_mesh of=middle
+spawn mesh of=middle_mesh
+generate mesh beds_mesh of=beds
+spawn mesh of=beds_mesh solid=no

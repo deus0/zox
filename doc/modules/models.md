@@ -356,6 +356,36 @@ then leaves by kind (`tree_fir` tiers of cones, `tree_broad` a ball on the trunk
 fits it to its height and crown. The mesh is the entity's own, gone with it, as a rock's; one draw each. Tst: `rock_shape`, `tree_shape`.
 Pictures: `bash bsh/tool.sh view_trees`.
 
+**By graphs**: `res/graphs/poly` are models built by [the builder's](builder.md) lines, in every game. `spawn_build(world, parent, "cake layers=3", at,
+turn)` puts one in the world, its values after its name, each file's own at its top. Metres, fronts to the south.
+
+| Model | Values |
+| :--- | :--- |
+| `cake` | `radius layers height filling`, `cover` how far down its icing comes (0 to 1), `cherries cherry candles candle ring`, `rim` of its plate, colours `sponge cream icing fruit wax board` |
+| `telephone` | `width depth height handset grip`, buttons `rows columns button gap`, colours `shell dark face` |
+| `desk` | `width depth height top leg inset`, `drawers drawer drawer_wide`, `panel` at its back, colours `board frame front` |
+| `keyboard` | `rows columns pad tops space`, `key gap tall thick border tilt`, colours `body keys others marks`. As large as its keys take |
+| `portal_gun` | `claws`, colours `shell dark light band`. Held at 0,0,0 by its grip, it points north |
+| `gate_leaf` | `seam gap thick`, colours `metal dark light`: half of a door 1.8 by 2.4, for a level's `door slide= look=` ([levels](levels.md)) |
+| `gate_frame` | `deep`, colours `metal pale light`: a frame through a wall that thick round the same doorway |
+| `monitor` | `wide high raised lines`, colours `shell glass text` |
+| `chair` | `seat wide back feet`, colours `cloth frame` |
+| `column`, `tree`, `street_lamp`, `fountain`, `courtyard` | at the top of each: a town square and what's in it |
+| `pressure_plate` | `size high`, colour `light`. Of `plate_frame`, that stays, and `plate_pad`, that goes down: a level's `switch look= frame=` |
+| `lift_platform`, `lift_frame` | `size high thick`: a deck on a ram, and its collar and rails. A level's `lift look= frame=` |
+| `ceiling_light`, `camera` | hang from a ceiling, and off a wall to the south |
+| `wall_monitor` | `wide high reach tilt`, what it shows `lines bars seed`, colours `shell dark glass text warn` |
+| `wall_panel` | `size out lean`: a cast slab four rams push out of a wall |
+| `observation_window` | `wide high deep panes`, `blinds` how far down they are, 0 to 1 |
+| `bridge_emitter` | `wide`, `reach` metres of light, 0 off |
+| `workstation` | `width height screens away seed`, colours `text cloth mug lampshade`: a desk with all that's on it, and its chair |
+| `crate` | `size high deep`, colours `light shell band dark`: a level's `crate look=` |
+| `robot` | `tall eyes smooth`, colours `band light`. A line a bone, `robot_head` to `robot_foot`, a person's build: worn by a body ([bones](bones.md#a-body-of-a-model)) |
+
+A picture of any, with its values: `bash bsh/tool.sh view_poly "cake layers=4"` ([tools](../engine/tools.md#poly-models)).
+
+Tst: `poly_graphs`. What any model could use is a line of the builder's, a file here only puts lines together.
+
 ## Scaling and writes
 
 A model-size node can scale blueprint coordinates to a variant's bounds. The model writer then shifts them from the

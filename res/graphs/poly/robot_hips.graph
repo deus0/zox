@@ -1,0 +1,29 @@
+# a robot's hips, its joint is at 0 and all of it in a robot's heights (its feet 0, its head's top 1): tall is that in metres. It looks north: a motor its waist turns in, a shell over it, a drum for each leg
+build robot_hips
+value shell=226,228,230 band=235,130,70 dark=40,43,50 steel=138,144,152 light=130,240,250 tall=1.6 smooth=35 eyes=2
+texture painted_skin from=painted
+texture rubber_skin from=rubber
+texture brushed_skin from=brushed
+material shell_look texture=painted_skin color=$shell
+material band_look texture=painted_skin color=$band
+material dark_look texture=rubber_skin color=$dark
+material steel_look texture=brushed_skin color=$steel
+material light_look color=$light glow=0.25
+cylinder motor at=0,-0.035,0 size=0.09,0.04,0.09 sides=24
+sweep pelvis points=-0.5,-0.3,-0.32,-0.5,0.32,-0.5,0.5,-0.3,0.5,0.3,0.32,0.5,-0.32,0.5,-0.5,0.3 round=0.12 path=0,-0.11,0,0,-0.093,0,0,-0.055,0,0,-0.026,0 sizes=0.04,0.075,0.064,0.108,0.15,0.132,0.132,0.118 steps=2
+sweep belt points=-0.066,-0.006,0.066,-0.006,0.052,0.008,-0.052,0.008 path=0,-0.03,0.06,0,-0.06,0.063,0,-0.098,0.048 sizes=0.9,1,0.8,1,0.35,0.8 steps=2
+cylinder drum at=0,-0.1,0 size=0.056,0.2,0.056 sides=22
+transform of=drum turn=0,0,90
+transform of=drum at=0,-0.055,0
+combine pale of=pelvis
+apply material of=pale material=shell_look
+combine tinted of=belt
+apply material of=tinted material=band_look
+combine black of=motor,drum
+apply material of=black material=dark_look
+combine all of=pale,tinted,black
+uv mapping of=all as=box size=0.3
+recalculate normals of=all angle=$smooth
+transform of=all scale=$tall,$tall,$tall
+generate mesh robot_hips of=all
+spawn mesh of=robot_hips solid=no

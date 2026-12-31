@@ -1,0 +1,9 @@
+# a fine weave, a thread over and a thread under, worn in patches. Light, its colour its material's
+texture cloth size=128 tile=1
+fill color=228,228,228
+cells color=228,228,228 light=-0.05 count=5 width=24 amount=0.05
+each i=0,31
+box color=212,212,212 position=$i*4,0 size=1,256
+box color=218,218,218 position=0,$i*4 size=256,1
+next
+vary amount=16

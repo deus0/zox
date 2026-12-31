@@ -1,0 +1,5 @@
+# a plate that's stood on, whole: a level's switch wears its two halves apart, so the pad goes down in its frame
+build pressure_plate
+value size=1.2 high=0.075 light=255,150,40
+graph file=plate_frame size=$size light=$light
+graph file=plate_pad size=$size high=$high light=$light

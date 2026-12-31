@@ -1,0 +1,36 @@
+# a robot's shoulder, its joint is at 0 and all of it in a robot's heights (its feet 0, its head's top 1): tall is that in metres. It looks north: the drum its arm swings on, a plate over it. side is 1 to the east, -1 to the west
+build robot_shoulder
+value shell=226,228,230 band=235,130,70 dark=40,43,50 steel=138,144,152 light=130,240,250 tall=1.6 smooth=35 eyes=2 side=1
+texture painted_skin from=painted
+texture rubber_skin from=rubber
+texture brushed_skin from=brushed
+material shell_look texture=painted_skin color=$shell
+material band_look texture=painted_skin color=$band
+material dark_look texture=rubber_skin color=$dark
+material steel_look texture=brushed_skin color=$steel
+material light_look color=$light glow=0.25
+revolve drum points=0,-0.02,0.036,-0.02,0.042,-0.012,0.042,0.024,0.036,0.03,0.022,0.03,0.022,0.024,0,0.024 sides=24
+transform of=drum turn=0,0,-90
+transform of=drum at=0.045,0,0
+# a plate: part of a ball, thick
+ball plate at=0,-0.058,0 size=0.116,0.116,0.116 sides=20
+delete of=plate below=0.012
+thicken of=plate amount=0.008
+transform of=plate at=0.05,0.004,0
+transform of=drum scale=1,1,1
+cylinder bolt at=0.05,0.06,0 size=0.018,0.008,0.018 sides=6
+transform turner of=drum turn=0,90-90*$side,0
+transform of=plate turn=0,90-90*$side,0
+transform of=bolt turn=0,90-90*$side,0
+combine tinted of=plate
+apply material of=tinted material=band_look
+combine black of=turner
+apply material of=black material=dark_look
+combine metal of=bolt
+apply material of=metal material=steel_look
+combine all of=tinted,black,metal
+uv mapping of=all as=box size=0.3
+recalculate normals of=all angle=$smooth
+transform of=all scale=$tall*0.88,$tall*0.88,$tall*0.88
+generate mesh robot_shoulder of=all
+spawn mesh of=robot_shoulder solid=no

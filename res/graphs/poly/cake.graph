@@ -1,0 +1,65 @@
+# a cake on its plate: layers with cream between, icing over them as far down as cover (0 to 1), cherries round its edge, candles
+#  spawn_build(world, parent, "cake layers=3 cherries=12", ..). A plate alone: layers=0 isn't one, it has 1 or more
+build cake
+value radius=0.15 layers=2 height=0.065 filling=0.012 cover=0.6 coat=0.006 sides=32
+value sponge=196,142,84 cream=250,238,208 icing=86,46,24 fruit=206,20,22 wax=250,240,214 board=214,140,62
+value cherries=8 cherry=0.034 candles=1 candle=0.1 ring=0 rim=0.045
+value board_high=0.006 total=$layers*($height+$filling)-$filling
+value top=$total+$coat iced=$total*(1-$cover) edge=$radius+$coat
+
+texture shaved from=flakes size=128
+material sponge_look color=$sponge
+material cream_look color=$cream
+material icing_look color=$icing texture=shaved brightness=1.5
+material fruit_look color=$fruit brightness=1.15
+material wax_look color=$wax glow=0.15
+material flame_look color=255,190,80 glow=0.35
+material board_look color=$board
+
+revolve layer points=0,0,$radius,0,$radius,$height,0,$height sides=$sides
+recalculate normals of=layer angle=40
+apply material of=layer material=sponge_look
+repeat of=layer count=$layers at=0,$height+$filling,0
+revolve spread at=0,$height,0 points=0,0,$radius-0.003,0,$radius+0.003,$filling/2,$radius-0.003,$filling,0,$filling sides=$sides
+recalculate normals of=spread angle=60
+apply material of=spread material=cream_look
+repeat of=spread count=$layers-1 at=0,$height+$filling,0
+
+revolve coat points=$edge,$iced,$edge,$total-0.012,$edge-0.004,$total-0.002,$edge-0.014,$top,0,$top sides=$sides
+recalculate normals of=coat angle=50
+uv mapping of=coat as=round size=0.16
+apply material of=coat material=icing_look
+
+revolve dollop points=0,0,$cherry*0.75,0,$cherry*0.85,$cherry*0.2,$cherry*0.5,$cherry*0.5,0,$cherry*0.6 sides=14
+recalculate normals of=dollop angle=70
+apply material of=dollop material=cream_look
+ball berry at=0,$cherry*0.35,0 size=$cherry,$cherry*0.92,$cherry sides=14
+recalculate normals of=berry angle=80
+apply material of=berry material=fruit_look
+combine topping of=dollop,berry
+transform of=topping at=$radius*0.76,$top,0
+repeat of=topping count=$cherries turn=0,360/$cherries,0
+
+cylinder stick size=0.014,$candle,0.014 sides=12
+recalculate normals of=stick angle=60
+apply material of=stick material=wax_look
+revolve flame at=0,$candle+0.004,0 points=0,0,0.0055,0.008,0.0045,0.016,0,0.032 sides=10
+recalculate normals of=flame angle=90
+apply material of=flame material=flame_look
+combine candle of=stick,flame
+transform of=candle at=$ring,$top,0
+repeat of=candle count=$candles turn=0,360/$candles,0
+
+combine whole of=layer,spread,coat,topping,candle
+transform of=whole at=0,$board_high,0
+
+cylinder board size=($edge+$rim)*2,$board_high,($edge+$rim)*2 sides=24
+cylinder scallop at=$edge+$rim,0,0 size=0.05,$board_high,0.05 sides=12
+repeat of=scallop count=24 turn=0,15,0
+combine boards of=board,scallop
+apply material of=boards material=board_look
+
+combine all of=whole,boards
+bake light of=all size=0.03 reach=0.08
+generate mesh cake of=all
+spawn mesh of=cake

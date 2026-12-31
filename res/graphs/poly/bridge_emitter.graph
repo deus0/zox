@@ -1,0 +1,59 @@
+# what makes a bridge of light: a housing on a wall, two jaws that hold its edges and a slot of light between them. Its slot's at 0, it looks south
+#  wide is how wide the bridge is, reach how far it goes, in metres: 0 it's off
+build bridge_emitter
+value wide=1.6 reach=1.5
+value shell=208,212,216 dark=42,46,54 steel=150,156,164 light=110,220,255
+value half=$wide/2 on=less(0.01,$reach)
+texture painted_skin from=painted
+texture rubber_skin from=rubber
+texture brushed_skin from=brushed
+material shell_look texture=painted_skin color=$shell
+material dark_look texture=rubber_skin color=$dark
+material steel_look texture=brushed_skin color=$steel
+material light_look color=$light glow=0.25
+material beam_look color=$light alpha=0.35 glow=0.05
+
+# the housing: a wedge, thick at the wall, its upper and lower halves apart by the slot
+sweep upper points=0,0.02,0,0.2,-0.06,0.2,-0.2,0.09,-0.24,0.05,-0.24,0.02 path=$half+0.05,0,0,-$half-0.05,0,0
+box panel at=0,0.062,-0.19 size=$wide*0.24,0.02,0.09
+# a jaw at each end: what the bridge's edge is held between, a coil round its neck
+polygon jaw points=0,-0.02,0.12,-0.02,0.15,-0.3,0.1,-0.44,0.05,-0.44,0.04,-0.26,0,-0.22 height=0.2 round=0.02
+bevel of=jaw amount=0.012
+transform of=jaw at=$half+0.04,-0.1,0
+box jaw_lamp at=$half+0.165,-0.03,-0.2 size=0.03,0.06,0.18
+cylinder core at=$half+0.13,-0.17,-0.09 size=0.1,0.34,0.1 sides=20
+coil winding at=$half+0.13,0.1,-0.09 size=0.13,0.06,0.13 turns=4 thick=0.014 sides=6
+transform winding_low of=winding at=0,-0.26,0
+combine windings of=winding,winding_low
+mirror of=jaw axis=x
+mirror of=jaw_lamp axis=x
+mirror of=core axis=x
+mirror of=windings axis=x
+# fins over the top where its heat goes, a cable in at the back
+box fin at=-$half+0.12,0.1,-0.075 size=0.018,0.13,0.13
+repeat of=fin count=floor(($wide-0.24)/0.06)+1 at=0.06,0,0
+mirror lower of=upper axis=y
+combine shells of=upper
+combine lowers of=lower
+box throat at=0,-0.03,-0.1 size=$wide,0.06,0.18
+box slot at=0,-0.008,-0.196 size=$wide-0.04,0.016,0.02
+tube cable points=$half*0.5,-0.14,-0.06,$half*0.55,-0.3,-0.07,$half*0.5,-0.42,-0.03,$half*0.5,-0.6,-0.02 thick=0.04 sides=8 steps=5
+combine dark of=jaw,throat,cable,core,panel
+combine steel of=fin,windings
+combine lit of=slot,jaw_lamp
+recalculate normals of=dark angle=30
+recalculate normals of=windings angle=40
+apply material of=shells material=shell_look
+apply material of=lowers material=shell_look
+apply material of=dark material=dark_look
+apply material of=steel material=steel_look
+apply material of=lit material=light_look
+combine all of=shells,lowers,dark,steel,lit
+uv mapping of=all as=box size=0.5
+generate mesh bridge_emitter of=all
+spawn mesh of=bridge_emitter solid=no
+# the bridge itself, thin enough to see the end of
+box beam at=0,-0.006,-0.21-$reach/2 size=$wide,0.012,$reach if=$on
+apply material of=beam material=beam_look if=$on
+generate mesh bridge of=beam if=$on
+spawn mesh of=bridge solid=no if=$on

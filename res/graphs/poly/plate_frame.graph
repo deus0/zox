@@ -1,0 +1,60 @@
+# round a plate that's stood on: an eight sided ring of shells with a lit gauge in each, held down by four sprung clamps, and the cable that takes its
+#  signal away. The pad in it is plate_pad, of the same size: how far that is across. light says what presses it
+build plate_frame
+value size=1.2 light=255,150,40 shell=212,214,216 dark=44,48,56 steel=150,156,164
+# (an outline is as far out as its corners: this much more than its sides)
+value half=$size/2 in=($half+0.018)/cos(22.5) out=($half+0.17)/cos(22.5)
+texture painted_skin from=painted
+texture rubber_skin from=rubber
+texture brushed_skin from=brushed
+material shell_look texture=painted_skin color=$shell
+material dark_look texture=rubber_skin color=$dark
+material steel_look texture=brushed_skin color=$steel
+material light_look color=$light glow=0.15
+
+# what the shells sit on, and a shell a side between two clamps
+ring base points=$in,0,$out+0.012,0,$out+0.012,0.02,$in+0.02,0.03,$in,0.03 sides=8
+ring shell points=$in+0.012,0.018,$out,0.018,$out-0.012,0.04,$out-0.045,0.062,$in+0.03,0.062,$in+0.012,0.05 from=25.5 turn=39 sides=1 round=0.006
+repeat of=shell count=4 turn=0,90,0
+ring corner points=$in+0.006,0.018,$out+0.004,0.018,$out-0.012,0.044,$out-0.05,0.054,$in+0.006,0.054 from=-21.5 turn=43 sides=1
+repeat of=corner count=4 turn=0,90,0
+# a gauge along each shell, sunk a little
+ring gauge points=$in+0.075,0.04,$in+0.098,0.04,$in+0.098,0.0635,$in+0.075,0.0635 from=30.5 turn=29 sides=1
+repeat of=gauge count=4 turn=0,90,0
+
+# a clamp, to the east: a foot bolted to the floor, two cheeks, a spring round its rod between them
+polygon foot points=$half+0.12,-0.1,$half+0.4,-0.065,$half+0.4,0.065,$half+0.12,0.1 height=0.026 round=0.02
+bevel of=foot amount=0.004
+sweep cheek points=$half+0.09,0.02,$half+0.36,0.02,$half+0.36,0.045,$half+0.3,0.105,$half+0.17,0.115,$half+0.09,0.085 path=0,0,-0.014,0,0,0.014 round=0.015
+bevel of=cheek amount=0.003
+transform cheek_other of=cheek at=0,0,0.062
+transform of=cheek at=0,0,-0.062
+cylinder rod size=0.018,0.17,0.018 sides=10
+coil spring size=0.062,0.15,0.062 turns=6 thick=0.012 at=0,0.01,0
+combine sprung of=rod,spring
+transform of=sprung turn=0,0,90 at=$half+0.29,0.075,0
+cylinder pin at=0,-0.09,0 size=0.034,0.18,0.034 sides=12
+transform of=pin turn=90,0,0
+transform of=pin at=$half+0.3,0.06,0
+box block at=$half+0.1,0.03,0 size=0.05,0.075,0.096 bevel=0.008
+box block_other at=$half+0.315,0.03,0 size=0.045,0.075,0.096 bevel=0.008
+cylinder bolt at=$half+0.37,0.024,0.035 size=0.026,0.012,0.026 sides=6
+transform bolt_other of=bolt at=0,0,-0.07
+combine clamp_dark of=foot,cheek,cheek_other,block,block_other
+combine clamp_steel of=sprung,pin,bolt,bolt_other
+repeat of=clamp_dark count=4 turn=0,90,0
+repeat of=clamp_steel count=4 turn=0,90,0
+
+tube cable points=$half*0.6,0.014,$half+0.16,$half*0.62,0.014,$half+0.3,$half*0.9,0.014,$half+0.34,$half*0.95,0.012,$half+0.6 thick=0.026 sides=8 bend=0.08
+combine dark of=base,corner,clamp_dark,cable
+recalculate normals of=dark angle=30
+recalculate normals of=clamp_steel angle=40
+recalculate normals of=shell angle=30
+apply material of=dark material=dark_look
+apply material of=clamp_steel material=steel_look
+apply material of=shell material=shell_look
+apply material of=gauge material=light_look
+combine all of=dark,clamp_steel,shell,gauge
+uv mapping of=all as=box size=0.5
+generate mesh plate_frame of=all
+spawn mesh of=plate_frame solid=no

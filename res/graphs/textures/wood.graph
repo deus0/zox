@@ -1,0 +1,9 @@
+# a board's grain, along it: long lines, close and far, a knot. Light, its colour its material's
+texture wood size=128 tile=1
+fill color=232,232,232
+each i=1,22
+box color=floor(random($i,180,222)),floor(random($i,176,216)),floor(random($i,168,206)) position=floor(random($i+30,0,80)),floor(random($i+60,0,127)) size=floor(random($i+90,50,180)),floor(random($i+150,1,3))
+next
+specks color=205,198,188 light=-0.16 count=16 width=2
+ripples count=2 amount=0.05
+vary amount=6

@@ -1,0 +1,45 @@
+# a tree: a trunk that leans, roots, branches each its own by seed, and leaves strewn on clumps at their ends
+build tree
+value tall=3.2 thick=0.3 branches=6 crown=1.3 leaves=260 seed=1
+value bark=112,84,62 leaf=104,140,62
+material bark_look color=$bark
+material leaf_look color=$leaf brightness=1.1
+value lean=random($seed,-0.25,0.25) top=$tall*0.72
+
+tube trunk points=0,-0.05,0,$lean*0.3,$top*0.35,0.05,$lean,$top*0.7,-0.04,$lean*0.8,$top,0 thick=$thick sides=10 steps=4 end=0.5
+tube root points=0,$thick*1.1,0,$thick*0.8,$thick*0.4,0,$thick*2.1,-0.04,0 thick=$thick*0.62 sides=7 steps=4 end=0.25
+repeat of=root count=5 turn=0,72,0
+jitter of=root turn=0,14,0 size=0.2 seed=$seed
+
+each i=1,$branches
+value way=360/$branches*$i+random($seed*31+$i,-18,18) far=$crown*random($seed*17+$i,0.62,1) up=random($seed*13+$i,0.05,0.42)*$tall
+value from=$top*random($seed*7+$i,0.68,0.98)
+tube limb points=$lean*0.85,$from,0,$lean+sin($way)*$far*0.5,$from+$up*0.35,cos($way)*$far*0.5,$lean+sin($way)*$far,$from+$up,cos($way)*$far thick=$thick*0.42 sides=6 steps=3 end=0.3
+ball clump at=$lean+sin($way)*$far,$from+$up-$crown*0.3,cos($way)*$far size=$crown*random($i+$seed,0.8,1.15),$crown*0.72,$crown*random($i-$seed,0.8,1.15) sides=10
+combine limbs of=limb if=less($i,2)
+combine limbs of=limbs,limb if=less(1,$i)
+combine clumps of=clump if=less($i,2)
+combine clumps of=clumps,clump if=less(1,$i)
+next
+ball crest at=$lean,$top+$tall*0.06,0 size=$crown*1.1,$crown*0.8,$crown*1.1 sides=10
+combine clumps of=clumps,crest
+
+combine timber of=trunk,root,limbs
+recalculate normals of=timber angle=70
+paint of=timber color=150,150,150 to=255,255,255
+apply material of=timber material=bark_look
+jitter of=clumps move=0.05,0.05,0.05 seed=$seed
+
+box leaf at=0,0,0.05 size=0.12,0.012,0.2
+taper of=leaf to=0.3 axis=z
+scatter strewn of=leaf onto=clumps count=$leaves seed=$seed scale=0.8,1.7
+jitter of=strewn turn=35,60,35 seed=$seed+1
+combine foliage of=clumps,strewn
+paint of=foliage color=130,140,130 to=255,255,255
+vary of=foliage amount=0.16 seed=$seed
+recalculate normals of=foliage angle=60
+apply material of=foliage material=leaf_look
+generate mesh wood of=timber
+spawn mesh of=wood
+generate mesh green of=foliage
+spawn mesh of=green solid=no

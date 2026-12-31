@@ -1,0 +1,8 @@
+# shavings pressed into each other: chocolate, bark, chips of wood. Grey, its colour its material's
+texture flakes size=128 tile=1
+fill color=150,150,150
+cells color=175,175,175 light=-0.2 count=9 width=9 amount=0.16
+specks color=235,235,235 light=0.2 count=60 width=4
+specks color=70,70,70 light=-0.3 count=90 width=3
+ripples count=5 amount=0.12
+vary amount=26

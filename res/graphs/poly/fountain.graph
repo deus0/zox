@@ -1,0 +1,41 @@
+# a fountain: a ring of cut stones round the water, a twisted column with a bowl on it, and water that falls from its rim
+build fountain
+value radius=1.6 stones=18 high=1.5 spouts=8 turn=120
+value stone=190,184,170 water=96,168,190
+material stone_look color=$stone
+material water_look color=$water alpha=0.75 glow=0.12
+value edge=2*$radius*sin(180/$stones) bowl=$radius*0.5
+
+box block size=$edge*0.96,0.42,0.34 bevel=0.035
+box coping at=0,0.42,0 size=$edge*0.98,0.09,0.44 bevel=0.03
+combine block of=block,coping
+transform of=block at=0,0,$radius
+repeat of=block count=$stones turn=0,360/$stones,0
+jitter of=block turn=0,1.5,0 move=0.008,0,0.008 seed=4
+vary of=block amount=0.14 seed=3
+cylinder floor size=$radius*2,0.05,$radius*2 sides=$stones
+
+part stem file=column height=$high wide=0.42 flutes=10 turn=turn stone=$stone
+# a bowl: half a ball with a smaller one taken out of it
+ball bowl at=0,$high-$bowl*0.25,0 size=$bowl*2,$bowl*1.1,$bowl*2 sides=20
+box above at=0,$high+$bowl*0.3,0 size=$bowl*3,$bowl*2,$bowl*3
+ball hollow at=0,$high-$bowl*0.09,0 size=$bowl*1.76,$bowl*0.9,$bowl*1.76 sides=20
+carve of=bowl with=above,hollow
+recalculate normals of=bowl angle=40
+combine masonry of=block,floor,bowl
+apply material of=masonry material=stone_look
+combine masonry of=masonry,stem
+bake light of=masonry size=0.4 reach=0.25
+
+cylinder pool at=0,0.05,0 size=$radius*1.92,0.24,$radius*1.92 sides=$stones
+cylinder brim at=0,$high+$bowl*0.18,0 size=$bowl*1.7,0.02,$bowl*1.7 sides=20
+tube fall points=$bowl*0.9,$high+$bowl*0.26,0,$bowl*1.15,$high+$bowl*0.32,0,$bowl*1.35,$high*0.75,0,$bowl*1.45,0.27,0 thick=0.05 sides=6 steps=5 end=1.8
+repeat of=fall count=$spouts turn=0,360/$spouts,0
+revolve jet at=0,$high+$bowl*0.18,0 points=0,0,0.05,0,0.02,0.25,0.05,0.36,0.03,0.42,0,0.44 sides=8
+combine wet of=pool,brim,fall,jet
+recalculate normals of=wet angle=60
+apply material of=wet material=water_look
+generate mesh stonework of=masonry
+spawn mesh of=stonework
+generate mesh water of=wet
+spawn mesh of=water solid=no
