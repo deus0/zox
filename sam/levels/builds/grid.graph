@@ -1,0 +1,11 @@
+# a metre of a graybox: a light line round it, fainter ones each quarter
+texture grid size=64 tile=1
+fill color=126,130,136
+box line color=138,142,148 position=16,0 size=1,128
+box line color=138,142,148 position=32,0 size=1,128
+box line color=138,142,148 position=48,0 size=1,128
+box line color=138,142,148 position=0,16 size=128,1
+box line color=138,142,148 position=0,32 size=128,1
+box line color=138,142,148 position=0,48 size=128,1
+box edge color=200,204,210 position=0,0 size=128,2
+box edge side color=200,204,210 position=0,0 size=2,128

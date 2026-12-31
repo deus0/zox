@@ -1,0 +1,39 @@
+# a concrete wall to walk through: a doorway, a window with a frame, sunken panels, a plinth and a coping
+build wall
+texture concrete from=concrete seed=3
+material raw texture=concrete brightness=1.3
+material dark texture=concrete color=150,154,166
+material sunk texture=concrete color=196,206,222
+material trim color=232,132,48
+
+box wall size=8,3.2,0.5
+cut of=wall at=-2.2,0,0 size=1.4,2.3,1                  # the doorway
+cut of=wall at=2.2,1.1,0 size=1.6,1.2,1                 # the window
+uv mapping of=wall as=box size=2                        # a panel of concrete is 2 metres
+apply material of=wall material=raw
+cut of=wall at=0,0.5,-0.25 size=1.6,2.2,0.2             # panels sunk in both its faces: what a cut makes is its last
+apply material of=wall faces=last material=sunk
+cut of=wall at=0,0.5,0.25 size=1.6,2.2,0.2
+apply material of=wall faces=last material=sunk
+cut of=wall at=2.2,2.6,-0.25 size=2.6,0.25,0.2
+apply material of=wall faces=last material=trim
+
+box plinth size=8.2,0.3,0.7
+cut of=plinth at=-2.2,0,0 size=1.46,2.3,2
+apply material of=plinth material=dark
+
+box coping at=0,3.2,0 size=8.3,0.16,0.76
+inset of=coping faces=top amount=0.12
+extrude of=coping faces=last distance=0.1
+apply material of=coping material=dark
+
+box frame at=2.2,1,0 size=1.8,1.4,0.66                  # round the window, a little inside it
+cut of=frame at=2.2,1.14,0 size=1.52,1.12,1
+box lintel at=-2.2,2.3,0 size=1.8,0.14,0.66
+combine trims of=frame,lintel
+apply material of=trims material=trim
+
+combine all of=wall,plinth,coping,trims
+bake light of=all size=0.25                             # dark corners, and the sun's shadows
+generate mesh whole of=all
+spawn mesh of=whole

@@ -1,0 +1,30 @@
+# a row of arches on round columns, one made and the rest of it an array
+build arcade
+texture concrete from=concrete seed=8
+material raw texture=concrete brightness=1.3
+material metal color=90,120,150
+
+arch vault at=0,2.4,0 size=3,1.4,0.6 thick=0.35 sides=16
+cylinder column at=-1.32,0,0 size=0.42,2.4,0.42 sides=16
+recalculate normals of=column angle=40                  # round to look at
+uv mapping of=column faces=sides as=round size=1
+box foot at=-1.32,0,0 size=0.6,0.2,0.6
+box head at=-1.32,2.25,0 size=0.56,0.15,0.64
+combine pillar of=column,foot,head
+apply material of=pillar material=raw
+apply material of=vault material=raw
+combine bay of=vault,pillar
+bake light of=bay size=0.4
+bake light of=pillar size=0.4
+generate mesh bays of=bay
+array row of=bays count=5,1,1 spacing=2.65,0,0
+generate mesh pillars of=pillar                         # the last arch's other side
+spawn mesh of=pillars at=13.25,0,0
+
+pipe duct size=0.3,13.4,0.3 thick=0.04 sides=12
+recalculate normals of=duct angle=40
+apply material of=duct material=metal
+generate mesh ducts of=duct
+spawn mesh first of=ducts at=-1.4,4,0.2 turn=0,0,-90
+instance mesh second of=first at=-1.4,4,-0.2 turn=0,0,-90
+parent of=second to=row

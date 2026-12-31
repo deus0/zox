@@ -20,7 +20,7 @@ void level_build_system(iter* it) {
         zox_sys_e();
         zox_sys_i(ZoxName, name);
         const entity graph = level_graph_find(world, name->value);
-        if (!graph || !level_graph_ready(world, graph)) {
+        if (!graph || !level_graph_ready(world, e, graph)) {
             continue;
         }
         level_build b = { .world = world, .level = e, .alone = zox_has(e, LevelAlone) };
@@ -29,7 +29,8 @@ void level_build_system(iter* it) {
         zox_logv("[level] [%s] built, [%i] boxes", name->value, b.boxes_count);
         zox_free(b.boxes);
         zox_free(b.wires);
-        zox_add(e, LevelBuilt);
+        zox_remove(e, BuilderWaits);
+        zox_add(e, LevelBuilt);     // its portals open (eve/_.c)
     }
     zox_sys_on_end();
 } zoxd_system(level_build_system);

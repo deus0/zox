@@ -4,7 +4,7 @@
 #define level_path_step 0.35f       // up in a stride, or down
 #define level_path_drop 3.0f        // off an edge, down to the ground it goes on along
 #define level_path_far 14.0f        // metres walked straight at most
-#define level_path_side 0.22f       // either side of it that's clear
+#define level_path_side 0.28f       // either side of it that's clear
 #define level_portal_lip 0.1f       // metres a portal's off the ground that one still walks in at
 #define level_portal_drop 4.0f      // and out of, down to it
 #define level_portal_front 0.6f     // metres out of a portal it's walked to first

@@ -45,6 +45,7 @@ subject at a time, and those to play are in games. One is named by its last fold
 | [lift](levels/lift/_.c) | a level with a ledge and a solid box that rises and falls, a walker rides it up |
 | [door](levels/door/_.c) | a door that lifts while the walker stands on the pad under it, found by a query inside a system |
 | [stones](levels/stones/_.c) | stepping stones that rise and fall one after the other, crossed on foot |
+| [builds](levels/builds/_.c) | a concrete wall, a house and a row of arches, each built by a graph in a file beside it |
 | **physics** | |
 | [fall](physics/fall/_.c) | two boxes fall under gravity, one through air that slows it |
 | [push](physics/push/_.c) | the same push on two boxes, one in the air and one on the ground that stops it sooner |

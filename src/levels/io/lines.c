@@ -13,6 +13,8 @@ static const NodeLineInput level_line_room[] = { level_line_at, level_line_size(
     { "portals", &zox_id(PinB), tool_byte, "none", 0, level_wall_words } };
 static const NodeLineInput level_line_box[] = { level_line_at, level_line_size("1,1,1"), level_line_number("tilt", PinA, "0"),
     level_line_yes("portals", PinB, "no"), level_line_number("turn", PinC, "0") };
+static const NodeLineInput level_line_build[] = { { "from", &zox_id(PinCalled), tool_byte, NULL, node_line_needed, NULL, builder_line_called, builder_line_called_text },
+    level_line_at, level_line_number("turn", PinC, "0"), level_line_yes("portals", PinB, "no") };
 static const NodeLineInput level_line_doorway[] = { level_line_at, level_line_size("2,2.5,2") };
 static const NodeLineInput level_line_door[] = { level_line_at, level_line_size("2,2.5,0.3"), level_line_signal, level_line_number("rise", PinA, "2.4"),
     level_line_number("seconds", PinB, "0.8") };
@@ -22,6 +24,8 @@ static const NodeLineInput level_line_switch[] = { level_line_at, level_line_siz
     { "by", &zox_id(PinA), tool_byte, "any", 0, level_press_words }, level_line_yes("stays", PinB, "no") };
 static const NodeLineInput level_line_crate[] = { level_line_at, level_line_size("0.5,0.5,0.5"), level_line_number("mass", PinA, "6"),
     level_line_yes("alone", PinB, "no") };
+static const NodeLineInput level_line_portal[] = { level_line_at, level_line_size("1.2,2,0"), level_line_number("turn", PinC, "0"),
+    { "pair", &zox_id(PinA), tool_byte, "1" }, { "signal", &zox_id(PinCount), tool_byte, "0" } };
 static const NodeLineInput level_line_spot[] = { level_line_at };
 
 static entity spawn_level_graph(ecs* world, const char* name) {
@@ -46,9 +50,9 @@ static void set_level_lines(ecs* world) {
     const struct { entity* kind; NodeLine line; } kinds[] = {
         { &zox_id(LevelGraph), { &zox_id(LevelGraph), .word = "level", .begin = spawn_level_graph, .node = spawn_level_node } },
         level_line(LevelPlaceNode, level_line_place), level_line(LevelRoomNode, level_line_room), level_line(LevelBoxNode, level_line_box),
-        level_line(LevelDoorwayNode, level_line_doorway), level_line(LevelDoorNode, level_line_door), level_line(LevelLiftNode, level_line_lift),
+        level_line(LevelBuildNode, level_line_build), level_line(LevelDoorwayNode, level_line_doorway), level_line(LevelDoorNode, level_line_door), level_line(LevelLiftNode, level_line_lift),
         level_line(LevelSwitchNode, level_line_switch), level_line(LevelCrateNode, level_line_crate), level_line(LevelSpawnNode, level_line_spot),
-        level_line(LevelWayNode, level_line_spot),
+        level_line(LevelWayNode, level_line_spot), level_line(LevelPortalNode, level_line_portal),
         { &zox_id(LevelGraphNode), { &zox_id(LevelGraph), .another = 1 } },
     };
     for (size_t i = 0; i < sizeof(kinds) / sizeof(*kinds); i++) {

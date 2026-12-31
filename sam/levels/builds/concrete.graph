@@ -1,0 +1,14 @@
+# poured concrete: grey with stains in it, a joint round each panel and the holes its forms were tied through
+texture concrete size=128 tile=1
+fill color=168,168,163
+cells color=168,168,163 light=-0.05 count=6 width=20 amount=0.04
+specks color=168,168,163 light=0.05 count=10 width=5
+specks color=168,168,163 light=-0.09 count=26 width=2
+ripples count=2 amount=0.04
+vary amount=8
+box joint color=112,112,110 position=0,0 size=256,3
+box joint side color=112,112,110 position=0,0 size=3,256
+box hole color=96,96,94 position=24,24 size=6,6 round=3
+box hole color=96,96,94 position=104,24 size=6,6 round=3
+box hole color=96,96,94 position=24,104 size=6,6 round=3
+box hole color=96,96,94 position=104,104 size=6,6 round=3

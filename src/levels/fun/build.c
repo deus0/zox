@@ -161,6 +161,35 @@ static void level_crate(level_build* b, const StackRun* s, float3 at, byte secti
     zox_setv(e, LevelSection, section);
 }
 
+// the name of the build a node asks for
+static const char* level_build_name(ecs* world, entity node) {
+    const entity pin = find_node_pin(world, node, zox_id(NodeInput), zox_id(PinCalled));
+    return pin ? zox_get(pin, ZoxName)->value : "";
+}
+
+static void level_building(level_build* b, const StackRun* s, float3 at) {
+    ecs* world = b->world;
+    const float4 turn = quaternion_from_axis_angle(float3_up, level_float(s, zox_id(PinC)) * degreesToRadians);
+    spawn_build_now(world, b->level, level_build_name(world, s->step->node), at, turn, level_byte(s, zox_id(PinB)) ? 0 : zox_id(PortalProof));
+}
+
+// one there from the start, facing north by its turn: it leads to the other of its pair (fun/portal.c)
+static void level_portal(level_build* b, const StackRun* s, float3 at, byte section) {
+    ecs* world = b->world;
+    const float3 size = level_float3(s, zox_id(PinSize));
+    const byte signal = level_byte(s, zox_id(PinCount));
+    const float4 turn = quaternion_from_axis_angle(float3_up, level_float(s, zox_id(PinC)) * degreesToRadians);
+    const entity e = spawn_portal(world, prefab_portal, 0, (float3) { at.x, at.y + size.y * 0.5f, at.z }, turn, (float2) { size.x, size.y },
+        (color) { 255, 190, 90, 255 }, 0);
+    zox_set_parent(world, e, b->level);
+    zox_setv(e, LevelSection, section);
+    zox_setv(e, LevelPair, level_byte(s, zox_id(PinA)));
+    if (signal) {
+        zox_add(e, LevelGated);
+        level_wire_add(b, (level_wire) { e, section, signal, 0 });
+    }
+}
+
 static void level_spot(level_build* b, float3 at, byte section, entity kind) {
     ecs* world = b->world;
     const entity e = zox_new();
@@ -193,6 +222,8 @@ static void level_graph_run(level_build* b, entity graph, float3 place) {
             box.rotation = quaternion_rotate(turn, tilt);
             box.box = obb_new(box.box.centre, box.rotation, box.box.half);
             level_box_add(b, box);
+        } else if (zox_has(node, LevelBuildNode)) {
+            level_building(b, &s, at);
         } else if (zox_has(node, LevelDoorwayNode)) {
             level_doorway(b, &s, at);
         } else if (zox_has(node, LevelDoorNode)) {
@@ -204,6 +235,8 @@ static void level_graph_run(level_build* b, entity graph, float3 place) {
             level_switch(b, &s, at, section);
         } else if (zox_has(node, LevelCrateNode)) {
             level_crate(b, &s, at, section);
+        } else if (zox_has(node, LevelPortalNode)) {
+            level_portal(b, &s, at, section);
         } else if (zox_has(node, LevelSpawnNode)) {
             level_spot(b, at, section, zox_id(LevelSpawn));
         } else if (zox_has(node, LevelWayNode)) {
@@ -212,8 +245,8 @@ static void level_graph_run(level_build* b, entity graph, float3 place) {
     }
 }
 
-// whether graph and all those in it have a stack to run, one that hasn't given it for the next frame
-static byte level_graph_ready(ecs* world, entity graph) {
+// whether graph and all those in it have a stack to run, one that hasn't given it for the next frame, and what level builds is there
+static byte level_graph_ready(ecs* world, entity level, entity graph) {
     byte ready = 1;
     if (!zox_has(graph, GraphStack)) {
         zox_add(graph, GraphStack);
@@ -221,7 +254,9 @@ static byte level_graph_ready(ecs* world, entity graph) {
     }
     for (entity node = zox_get_link(world, graph, NodeLink); zox_valid(node); node = zox_get_link(world, node, NodeLink)) {
         if (zox_has(node, LevelGraphNode)) {
-            ready &= level_graph_ready(world, zox_get_link(world, node, NodeGraphLink));
+            ready &= level_graph_ready(world, level, zox_get_link(world, node, NodeGraphLink));
+        } else if (zox_has(node, LevelBuildNode)) {
+            ready &= builder_ready(world, level, level_build_name(world, node));
         }
     }
     return ready;

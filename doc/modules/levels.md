@@ -31,11 +31,13 @@ A file's first line `place at=0,0,0` is what `at=` on its `graph` line moves: al
 | `place at=` | where the rest of the file is from |
 | `room at= size= thick= portals=` | a floor, walls and a ceiling; `size` is inside them. `portals` is `none`, `walls`, `all` or a side |
 | `box at= size= tilt= turn= portals=` | a wall, a ledge, a ramp (`tilt`, degrees); `portals=yes` opens to them and is lighter |
+| `build from= at= turn= portals=` | walls or a house by a graph of their own ([builder](builder.md)), before a `doorway` or after: that doesn't cut them |
 | `doorway at= size=` | a hole in every room and box above it in the graph |
 | `door at= size= signal= rise= seconds=` | goes up while powered |
 | `lift at= size= signal= rise= seconds=` | up and down while powered, 3 seconds at each end |
 | `switch at= size= signal= by= stays=` | a plate, by `any` one, a `crate`, or `all` of the characters. `stays=yes`: once on, always |
 | `crate at= size= mass= alone=` | loose. `alone=yes`: only for one on their own |
+| `portal at= size= turn= pair= signal=` | one that's there from the start, out to the north by its `turn`. The two of a level with the same `pair` lead to each other. With a `signal` they're shut until it has been on |
 | `spawn at=` | where one starts, and comes back to after a fall |
 | `way at=` | a place characters without a player can walk by |
 | `graph file=` | another file |
@@ -51,4 +53,6 @@ A file's first line `place at=0,0,0` is what `at=` on its `graph` line moves: al
 
 ## Tests
 
-`level_cut` (a hole cut in a box), `level_crate` (a loose box on solid ones, and through a hole).
+`level_cut` (a hole cut in a box), `level_crate` (a loose box on solid ones, and through a hole),
+`level_build` (builds in a level), `level_portal` (its own portals, and one waiting for its switch), `level_sight`
+(senses see no further than a solid box).
