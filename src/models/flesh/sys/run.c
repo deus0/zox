@@ -505,7 +505,8 @@ static void model_hair_step(ecs* world, ModelRun* run, const StackRun* s, entity
     look.front = float3_cross(look.across, look.up);
     look.centre = float3_add(root.from, float3_add(float3_scale(look.up, 0.56f * head), float3_scale(look.front, -0.05f * head)));
     // the rows before it lie under it
-    for (int i = 0, last = 0; i < limbs->length; i++) {
+    entity last = 0;
+    for (int i = 0; i < limbs->length; i++) {
         if (limbs->value[i].part == body_hair && limbs->value[i].pin != last && limbs->value[i].pin != s->step->node) {
             last = limbs->value[i].pin;
             look.over += 0.1f;

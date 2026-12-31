@@ -39,6 +39,10 @@ static inline float hair_out(const HairLook* look, float3 p, float3* out) {
     return at;
 }
 
+static inline byte hair_is(byte voxel, byte3 tones) {
+    return voxel && (voxel == tones.x || voxel == tones.y || voxel == tones.z);
+}
+
 // if a body's voxel is at p, hair isn't: the flesh has no muscle and fat in it, a shoulder as it's drawn does
 static inline byte hair_in_body(const HairLook* look, float3 p) {
     const int length = look->draw->length;
@@ -46,7 +50,7 @@ static inline byte hair_in_body(const HairLook* look, float3 p) {
         return 0;
     }
     const byte voxel = flesh_voxel_at(look->draw, (int3) { p.x, p.y, p.z });
-    return voxel && voxel != look->tones.x && voxel != look->tones.y && voxel != look->tones.z;
+    return voxel && !hair_is(voxel, look->tones);
 }
 
 // a lock from round its head (degrees from its front, + its left) and up it (0 its ears' height, 1 its crown), size of the usual; own: its
@@ -116,7 +120,7 @@ static byte hair_between(const LimbDraw* draw, int3 p, byte3 tones) {
                 const int3 at = int3_add(p, int3_scale(ways[i], way * off));
                 const byte in = at.x >= 0 && at.y >= 0 && at.z >= 0 && at.x < draw->length && at.y < draw->length && at.z < draw->length;
                 const byte voxel = in ? flesh_voxel_at(draw, at) : 0;
-                found = voxel && (voxel == tones.x || voxel == tones.y || voxel == tones.z);
+                found = hair_is(voxel, tones);
                 apart += found ? off : 0;
             }
             apart += found ? 0 : hair_slit + 2;
@@ -130,13 +134,12 @@ static byte hair_between(const LimbDraw* draw, int3 p, byte3 tones) {
 
 // the line a lock leaves beside it in the hair it lies on: cut out down to under its middle, dark at its floor, and never through to what's beneath
 static void hair_groove(const LimbDraw* draw, int3 place, float3 flat, float v, byte piece, byte3 tones) {
-    const byte voxel = flesh_voxel_at(draw, place);
-    if (!voxel || (voxel != tones.x && voxel != tones.y && voxel != tones.z)) {
+    if (!hair_is(flesh_voxel_at(draw, place), tones)) {
         return;
     }
     const int3 under = { int_clamp(roundf(place.x - flat.x), 0, draw->length - 1), int_clamp(roundf(place.y - flat.y), 0, draw->length - 1), int_clamp(roundf(place.z - flat.z), 0, draw->length - 1) };
     const int3 deeper = { int_clamp(roundf(place.x - 2 * flat.x), 0, draw->length - 1), int_clamp(roundf(place.y - 2 * flat.y), 0, draw->length - 1), int_clamp(roundf(place.z - 2 * flat.z), 0, draw->length - 1) };
-    if (v > hair_floor && flesh_voxel_at(draw, under) && flesh_voxel_at(draw, deeper)) {      // two left under it, a row over it cuts again
+    if (v > hair_floor && hair_is(flesh_voxel_at(draw, under), tones) && hair_is(flesh_voxel_at(draw, deeper), tones)) {      // two of hair left under it, a row over it cuts again
         flesh_voxel_add(draw, place, 0, 0, tones);
         const byte lowest = flesh_voxel_at(draw, under);
         if (lowest == tones.x || lowest == tones.y) {
