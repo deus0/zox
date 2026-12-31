@@ -1,0 +1,150 @@
+zox_tag(BuilderGraph);          // a build's graph, its nodes (io/lines.c says what each takes):
+//  shapes
+zox_tag(BuilderBoxNode);
+zox_tag(BuilderPlaneNode);
+zox_tag(BuilderCylinderNode);
+zox_tag(BuilderStairsNode);
+zox_tag(BuilderPrismNode);
+zox_tag(BuilderRampNode);
+zox_tag(BuilderArchNode);
+zox_tag(BuilderPipeNode);
+zox_tag(BuilderPolygonNode);
+zox_tag(BuilderFaceNode);
+zox_tag(BuilderMeshNode);
+//  on a geometry
+zox_tag(BuilderExtrudeNode);
+zox_tag(BuilderInsetNode);
+zox_tag(BuilderSubdivideNode);
+zox_tag(BuilderSliceNode);
+zox_tag(BuilderCutNode);
+zox_tag(BuilderTransformNode);
+zox_tag(BuilderAlignNode);
+zox_tag(BuilderMirrorNode);
+zox_tag(BuilderFlipNode);
+zox_tag(BuilderDeleteNode);
+zox_tag(BuilderRoughenNode);
+zox_tag(BuilderCombineNode);
+zox_tag(BuilderJoinNode);
+//  how its corners are lit, and a texture lies on them
+zox_tag(BuilderRecalculateNormalsNode);
+zox_tag(BuilderSetNormalsNode);
+zox_tag(BuilderBakeLightNode);
+zox_tag(BuilderUvMappingNode);
+zox_tag(BuilderSetUvNode);
+zox_tag(BuilderTextureTransformNode);
+//  what it's drawn with
+zox_tag(BuilderMaterialNode);
+zox_tag(BuilderMaterialPropertiesNode);
+zox_tag(BuilderTextureNode);
+zox_tag(BuilderApplyMaterialNode);
+zox_tag(BuilderApplyTextureNode);
+//  what's put in the world
+zox_tag(BuilderGenerateMeshNode);
+zox_tag(BuilderPlaceNode);
+zox_tag(BuilderSpawnMeshNode);
+zox_tag(BuilderInstanceMeshNode);
+zox_tag(BuilderArrayNode);
+zox_tag(BuilderSetTransformNode);
+zox_tag(BuilderParentNode);
+zox_tag(BuilderOriginNode);
+zox_tag(BuilderGraphNode);
+// what's on a wire: a graph's variable has the one it carries, so only what fits is wired (fun/kinds.c). Its byte says nothing, the value is its
+//  run's (dat/run.c): a tag has no size for a file's variable to be made of (nodes' node_line_variable)
+zoxc_byte(GeometryValue);        // faces to work on
+zoxc_byte(MeshValue);            // what's drawn of one
+zoxc_byte(MaterialValue);        // how it's drawn
+zoxc_byte(TextureValue);         // a picture
+zoxc_byte(TransformValue);       // a place, a turn and a scale
+zoxc_byte(PlacedValue);          // something in the world
+// pins of its own
+zox_tag(PinFaces);               // which faces, by the way they look (builder_faces_words)
+zox_tag(PinAbove);               // and metres their middle is over
+zox_tag(PinBelow);
+zox_tag(PinScale);
+zox_tag(PinMaterial);
+zox_tag(PinBy);                  // a transform
+zox_tag(PinOwner);                  // what's parented to
+zox_tag(PinSurface);                // a geometry it's put on
+zox_tag(PinCalled);                // a name: a texture's graph, a mesh, a material
+zox_tag(PinPoints);              // a corner each
+
+zox_tag(Build);                 // a graph's name (ZoxName), what it makes its children
+zox_tag(BuilderDone);             // all of it's there
+zox_tag(BuilderWaits);            // a graph it needs isn't read yet
+zox_tag(BuilderPiece);            // something a graph placed: its sections and what's solid of it its children
+zox_tag(BuilderSection);          // a mesh of one material
+zox_tag(BuilderSolid);            // a SolidBox of one
+zox_tag(BuilderSource);           // a mesh with a name graphs can start from (mesh from=)
+zox_tag(BuilderTextureWaits);     // its texture (TextureLink) isn't drawn yet
+
+void zox_components_builder(ecs* world) {
+    zoxd_tag(BuilderGraph);
+    zoxd_tag(BuilderBoxNode);
+    zoxd_tag(BuilderPlaneNode);
+    zoxd_tag(BuilderCylinderNode);
+    zoxd_tag(BuilderStairsNode);
+    zoxd_tag(BuilderPrismNode);
+    zoxd_tag(BuilderRampNode);
+    zoxd_tag(BuilderArchNode);
+    zoxd_tag(BuilderPipeNode);
+    zoxd_tag(BuilderPolygonNode);
+    zoxd_tag(BuilderFaceNode);
+    zoxd_tag(BuilderMeshNode);
+    zoxd_tag(BuilderExtrudeNode);
+    zoxd_tag(BuilderInsetNode);
+    zoxd_tag(BuilderSubdivideNode);
+    zoxd_tag(BuilderSliceNode);
+    zoxd_tag(BuilderCutNode);
+    zoxd_tag(BuilderTransformNode);
+    zoxd_tag(BuilderAlignNode);
+    zoxd_tag(BuilderMirrorNode);
+    zoxd_tag(BuilderFlipNode);
+    zoxd_tag(BuilderDeleteNode);
+    zoxd_tag(BuilderRoughenNode);
+    zoxd_tag(BuilderCombineNode);
+    zoxd_tag(BuilderJoinNode);
+    zoxd_tag(BuilderRecalculateNormalsNode);
+    zoxd_tag(BuilderSetNormalsNode);
+    zoxd_tag(BuilderBakeLightNode);
+    zoxd_tag(BuilderUvMappingNode);
+    zoxd_tag(BuilderSetUvNode);
+    zoxd_tag(BuilderTextureTransformNode);
+    zoxd_tag(BuilderMaterialNode);
+    zoxd_tag(BuilderMaterialPropertiesNode);
+    zoxd_tag(BuilderTextureNode);
+    zoxd_tag(BuilderApplyMaterialNode);
+    zoxd_tag(BuilderApplyTextureNode);
+    zoxd_tag(BuilderGenerateMeshNode);
+    zoxd_tag(BuilderPlaceNode);
+    zoxd_tag(BuilderSpawnMeshNode);
+    zoxd_tag(BuilderInstanceMeshNode);
+    zoxd_tag(BuilderArrayNode);
+    zoxd_tag(BuilderSetTransformNode);
+    zoxd_tag(BuilderParentNode);
+    zoxd_tag(BuilderOriginNode);
+    zoxd_tag(BuilderGraphNode);
+    zoxd_byte(GeometryValue);
+    zoxd_byte(MeshValue);
+    zoxd_byte(MaterialValue);
+    zoxd_byte(TextureValue);
+    zoxd_byte(TransformValue);
+    zoxd_byte(PlacedValue);
+    zoxd_tag(PinFaces);
+    zoxd_tag(PinAbove);
+    zoxd_tag(PinBelow);
+    zoxd_tag(PinScale);
+    zoxd_tag(PinMaterial);
+    zoxd_tag(PinBy);
+    zoxd_tag(PinOwner);
+    zoxd_tag(PinSurface);
+    zoxd_tag(PinCalled);
+    zoxd_tag(PinPoints);
+    zoxd_tag(Build);
+    zoxd_tag(BuilderDone);
+    zoxd_tag(BuilderWaits);
+    zoxd_tag(BuilderPiece);
+    zoxd_tag(BuilderSection);
+    zoxd_tag(BuilderSolid);
+    zoxd_tag(BuilderSource);
+    zoxd_tag(BuilderTextureWaits);
+}
