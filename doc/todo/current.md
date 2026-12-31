@@ -326,6 +326,9 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - its own renderer over a model's triangles (src/builder/fun/balls.c finds what a line hits already), or the game's with each frame's light a little moved
         and all of them added up: the second is less to write, and glass and glow come with it
       - an option of the tool: the game's own light stays as it is
+34. [ ] [tests] lint finds every wait on a frame count (2027-01-01): `waits` missed `return done && zox_tst_poly_frames > 8` in poly_graphs and
+      found `zox_tst_door_frames > 20` in level_door. Any counter a ready function adds to and then compares, whatever its name or how small, with a
+      line of each kind in its own test
 
 ## 0.4 Play test 2026-12-29
 1. [ ] [saves] leaving a game says "Your character could not be saved": why the save fails (its log line first). A leave now

@@ -25,10 +25,9 @@ static const struct {
 };
 #define zox_tst_poly_count ((int) (sizeof(zox_tst_poly_models) / sizeof(*zox_tst_poly_models)))
 static entity zox_tst_poly_made[zox_tst_poly_count + 1];
-static int zox_tst_poly_frames;
 
 byte zox_tst_poly_graphs_ready(ecs* world) {
-    if (!zox_tst_poly_frames++) {
+    if (!zox_tst_poly_made[0]) {
         const char* const files[] = { "textures/flakes", "textures/cast", "textures/painted", "textures/brushed", "textures/rubber", "textures/wood", "textures/cloth", "poly/cake", "poly/telephone", "poly/desk", "poly/keyboard",
             "poly/portal_gun", "poly/gate_leaf", "poly/gate_frame", "poly/monitor", "poly/chair",
             "poly/column", "poly/tree", "poly/street_lamp", "poly/fountain", "poly/courtyard",
@@ -45,12 +44,12 @@ byte zox_tst_poly_graphs_ready(ecs* world) {
         }
         return 0;
     }
-    zox_tst_waiting = "the models";
-    byte done = 1;
+    zox_tst_waiting = "the models, and the wrong one refused";
+    byte done = zox_has(zox_tst_poly_made[zox_tst_poly_count], BuilderWaits);
     for (int i = 0; i < zox_tst_poly_count; i++) {
         done &= zox_has(zox_tst_poly_made[i], BuilderDone);
     }
-    return done && zox_tst_poly_frames > 8;
+    return done;
 }
 
 // how many triangles a build's or a piece's meshes have, and those of all placed with it
