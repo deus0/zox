@@ -194,6 +194,9 @@ Design and examples are in [Engine arguments and terminal commands](../engine/ar
 - 2D rendering tests
 
 ## Gizmos, Debug and Tools
+- Graphs that reload in realtime (2026-12-31): a graph's file saved and what it made is made again in the open game, no restart: a level and its
+  builds ([levels.md](../modules/levels.md), [builder.md](../modules/builder.md)), blocks, items and textures after. Whoever is in it stays where they
+  are, and a file with a mistake in it keeps what's there and logs the line. Game code reloading is [dynamic_modules.md](../plans/dynamic_modules.md), windows its step 8
 - [ ] a graph in another is one way for every module (2026-12-31): a texture's names a graph and runs its steps (src/nodes/fun/sub.c), a model's names a file, takes values for what's in it and
   has a copy of its own (src/nodes/io/lines.c). The values are what textures lack, the names what models lack
 - Voxelize polygon models (2026-12-31): a tool that makes a mesh (`.obj`) into voxels at a depth, written as a `.vox` (`write_vox`, src/models/io/write.c)

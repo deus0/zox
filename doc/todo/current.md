@@ -290,6 +290,18 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
         person's are, fur from the realm's theme. The bones walk, turn and are shoved on four legs already, bare (tst locomotion, balance_shoved)
       - its design first, in animations.md. Proposed: a trot, a run, a bite, a howl and lying down
       - proposed: monsters of the wild, in a pack that keeps together, on open and cold ground by the heat map ([navi.md](../modules/navi.md)). Its loot, voice and zoxball
+26. [ ] [reload] game code loaded again while it runs, on windows itself (2026-12-31, another time): only through wsl today (`bash bsh/reload.sh --wsl`).
+      Its steps: [dynamic_modules.md](../plans/dynamic_modules.md) step 8
+27. [ ] [levels] graphs that reload in realtime (2026-12-31): a level's file saved, the open game has it ([engine.md](engine.md), Tools)
+28. [ ] [bones] a fallen body never got up, in zoxel and zoles (2026-12-31): kneeling, a foot wasn't where it's to stand, so it lay down and tried the
+      same again for good. After a try that fails it's turned upright now (`capsule_rises`). Left of it:
+      - a capsule body's legs are too short for it: its first try fails each time, 2 seconds lost
+      - zoxel's people looked at in the game, and what hinders theirs
+30. [ ] [tests] to verify, changed on 2026-12-31 with only their own tests run: the suites of bones, portals, levels, builder, senses, ai, turrets and
+      controllers, and lint. What changed: getting up, a flung body faces out of a wall portal, no outlines in a portal with Post Processing off,
+      senses stop at solid boxes, an npc's portal aim, the first person eye stops before a solid box
+29. [ ] [neurals] getting up by a neural net (2026-12-31, later), for better looking motion: `balance_rises` says what it has to do for every kind of
+      body, the way there is now stays for when it can't ([neurals.md](../plans/neurals.md))
 
 ## 0.4 Play test 2026-12-29
 1. [ ] [saves] leaving a game says "Your character could not be saved": why the save fails (its log line first). A leave now
