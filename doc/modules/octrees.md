@@ -15,7 +15,7 @@ logic, and `octree_components` for the flecs hooks (ctor, copy, clone, table mov
 { void* ptr; ushort value; [byte type;] }   // 16 bytes with padding
 ```
 
-- `value` is two bytes in every type, asserted as each is declared. No voxel passes 255 yet: grids, files and what the gpu reads
+- `value` is two bytes in every type, asserted as each is declared. No voxel passes 255 yet: `BlockIndex`, files and 2D
   hold a byte ([unlimited_blocks.md](../plans/unlimited_blocks.md)). Light, bones and heat stay under 256.
 - `ptr` first, `value` right after it: every function works on any node type through its size (`stride`) and its
   `type_offset`, there's one implementation ([base.c](../../src/collections/octrees/fun/base.c)).
@@ -74,8 +74,8 @@ tree a node a line.
 - `octree_from_grid` (root.c): the other way, a closed tree built from such a grid in one pass, fully reduced (a
   uniform cube a leaf); `high` bounds the data, cubes past it 0 leaves unread. For systems that write most of a tree:
   a body's combine places into a grid and builds its voxels and bones once (tst `octree_from_grid`).
-- [flatten.c](../../src/collections/octrees/fun/flatten.c): the tree as one array of uints (value in 8 bits, first child index in
-  24), the layout a gpu shader reads (doc/features/gpu_meshing.md), breadth first.
+- [flatten.c](../../src/collections/octrees/fun/flatten.c): the tree as one array of uints (value in 16 bits, which 8 are its children in
+  16), the layout a gpu shader reads (doc/features/gpu_meshing.md), breadth first.
 
 ## Threads
 

@@ -10,9 +10,9 @@ zoxc_uint(MeshFaceRoom);
 zoxc_ulong(MeshFence);
 // its chunk's grids to mesh (lights3/fun/smooth_grid.c's layout), filled on worker threads, kept till its count's back
 //  (meshed again from them if it didn't fit), then freed
-zoxc_arrayd(GridVoxels, byte);
+zoxc_arrayd(GridVoxels, byte);        // as uploaded: a chunk's two bytes a voxel (then its fine borders), a model's one
 zoxc_arrayd(GridLights, byte);
-zoxc_arrayd(GridBorderSamples, ushort);
+zoxc_arrayd(GridBorderSamples, uint);  // a border cell's voxel, light and blocks' light (smooth_grid_keep_border)
 zoxc_uint(GridPresent);         // nearby chunks with voxels, bit OCTREE_INDEX
 zoxc_uint(GridLightsPresent);   // nearby chunks with lights
 // a model's grids filled on worker threads (GridVoxels: its voxels, sides and bones), its dispatch's turn the next
@@ -78,7 +78,8 @@ void on_destroyed_GridGPULink(iter* it) {
     }
 }
 
-// a tilemap's uvs as a storage buffer for gpu meshing (24 a block), uploaded on its first gpu mesh: its own link, not
+// a tilemap's uvs as a storage buffer for gpu meshing, its realm's blocks in front (gpu_mesh_blocks_buffer), uploaded
+//  on its first gpu mesh: its own link, not
 //  UvsGPULink (the mesh initialize systems gave that a plain empty buffer, over the uploaded one, leaking it)
 zoxc_guint(TilemapUVsGPULink);
 

@@ -79,7 +79,7 @@ void zox_tst_octree_flatten_check(ecs* world) {
             const int length = octree_size(d);
             for (int x = 0; x < length; x++) for (int y = 0; y < length; y++) for (int z = 0; z < length; z++) {
                 const byte expected = getv_VoxelNode(&voxels, d, (byte3) { x, y, z });
-                const byte flat = flat_voxel_get(nodes, d, (int3) { x, y, z });
+                const ushort flat = flat_voxel_get(nodes, d, (int3) { x, y, z });
                 if (flat != expected) {
                     if (!wrong) {
                         zox_tst_check(0, "[%s] voxel [%ix%ix%i] at depth [%i] flat [%i] octree [%i]",
@@ -275,9 +275,10 @@ void zox_tst_gpu_mesh_check(ecs* world) {
     // a lower block (flowing water, its height 3 eighths): one alone, its top and its sides' tops at 3 / 8; one under
     //  it (no top showing) full
     {
-        byte heights[255] = { 0 };
-        heights[1] = 3;     // voxel 2
-        gpu_mesher_set_heights(&mesher, heights);
+        const uint stone = gpu_mesh_block(zox_block_material_solid, 0, 0, 1);
+        const uint kinds[3] = { stone, gpu_mesh_block(zox_block_material_solid, 0, 3, 1), stone };     // voxel 2 the lower
+        const uint blocks = gpu_mesh_blocks_buffer(kinds, 2, NULL, 0);
+        gpu_mesher_set_blocks(&mesher, blocks, zox_block_material_solid, 0);
         VoxelNode voxels = { 0 };
         const byte small_depth = 2;
         set_VoxelNode(&voxels, small_depth, (byte3) { 1, 0, 1 }, 2);
@@ -301,8 +302,7 @@ void zox_tst_gpu_mesh_check(ecs* world) {
         //  block (1,1,1): the same at 1 + 3/8, 12 more
         zox_log("[tst] [metric] gpu_mesh heights: [%i] faces, [%i] corners at 3/8 of a block, [%i] at other heights", faces, lowered, wrong);
         zox_tst_check(lowered == 24 && !wrong, "a lower block's corners: [%i] at its height (not 24), [%i] wrong", lowered, wrong);
-        memset(heights, 0, sizeof(heights));
-        gpu_mesher_set_heights(&mesher, heights);
+        zox_gpu_dispose_buffer(blocks);
         collapse_VoxelNode(&voxels);
     }
     gpu_mesher_dispose(&mesher);
@@ -401,8 +401,12 @@ void zox_tst_gpu_uvs_check(ecs* world) {
     for (int i = 0; i < 3 * 24; i++) {
         uvs[i] = (float2) { i, 0.5f };
     }
-    const uint uvs_buffer = zox_gpu_storage_buffer(sizeof(uvs), uvs);
-    gpu_mesher_set_uvs(&mesher, uvs_buffer);
+    uint kinds[4];
+    for (int i = 0; i < 4; i++) {
+        kinds[i] = gpu_mesh_block(zox_block_material_solid, i + 1, 0, 1);    // its glow its number, a vertex says whose it is
+    }
+    const uint blocks = gpu_mesh_blocks_buffer(kinds, 3, uvs, 3 * 24);
+    gpu_mesher_set_blocks(&mesher, blocks, zox_block_material_solid, 1);
     gpu_mesh_VoxelNode(&mesher, &voxels, depth);
     const uint faces = gpu_mesher_read_faces(&mesher);
     zox_tst_check(faces, "no gpu faces");
@@ -452,7 +456,7 @@ void zox_tst_gpu_uvs_check(ecs* world) {
     free(vertices);
     free(vertex_uvs);
     gpu_mesher_dispose(&mesher);
-    zox_gpu_dispose_buffer(uvs_buffer);
+    zox_gpu_dispose_buffer(blocks);
     collapse_VoxelNode(&voxels);
 }
 

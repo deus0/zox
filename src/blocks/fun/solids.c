@@ -27,7 +27,7 @@ byte block_level_of(ecs* world, entity block) {
     return zox_valid(block) && zox_has(block, BlockWaterLevel) ? zox_getv(block, BlockWaterLevel) : 0;
 }
 
-// each voxel value's material whole, 256 of them: for a shader, or a tool
+// each voxel value's material whole, 256 of them: for a tool
 static inline void get_block_materials(ecs* world, entity realm, byte* bytes) {
     link_table materials = { 0 };
     block_table(materials, realm, block_material_of);

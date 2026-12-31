@@ -14,6 +14,7 @@
 #include "seal.c"
 #include "settings_live.c"
 #include "perf.c"
+#include "perf_gpu.c"
 // tst: smooth_lights, a face's vertices are lit by the air around them (lights3/sys/build_smooth.c)
 //  - a vertex is the face's light, its two edges' and its corner's averaged (smooth_vertex_light)
 //  - a corner behind two solid edges doesn't leak its light round them, it counts as darklight
@@ -164,12 +165,12 @@ void zox_tst_lod_lights_check(ecs* world) {
     const byte left = OCTREE_INDEX(-1, 0, 0);
     edge.present[left] = edge.voxels_present[left] = 1;
     levels[4] = 75;
-    blocks[4] = 3;
+    blocks[4] = 300;
     smooth_grid_keep_border(&edge, &border, 0);
     edge.present[left] = edge.voxels_present[left] = 0;
     levels[4] = blocks[4] = 0;
     smooth_grid_keep_border(&edge, &border, 1u << left);
-    zox_tst_check(edge.present[left] && levels[4] == 75 && blocks[4] == 3 && !edge.voxels_present[left],
+    zox_tst_check(edge.present[left] && levels[4] == 75 && blocks[4] == 300 && !edge.voxels_present[left],
         "unloaded border changed its shade or remained present for face culling");
     edge.voxels_present[left] = 1;
     levels[4] = 190;
@@ -292,12 +293,16 @@ static inline uint zox_tst_gpu_lod_mesh(const smooth_grid* grid, byte depth, uin
         present |= (uint) grid->voxels_present[i] << i;
     }
     const uint cells = gpu_mesh_grid_bytes(depth);
+    const uint stone = gpu_mesh_block(zox_block_material_solid, 0, 0, 1);
+    const uint blocks = gpu_mesh_blocks_buffer(&stone, 0, NULL, 0);    // every voxel past its blocks
+    gpu_mesher_set_blocks(&mesher, blocks, zox_block_material_solid, 0);
     byte* packed = malloc(voxel_border_grid_bytes(cells, &grid->borders));
     voxel_border_pack(packed, grid->voxels, cells, &grid->borders);
     if (grid->borders.length) present |= voxel_border_present;
     gpu_mesh_grid(&mesher, packed, NULL, depth, present, 0, NULL);
     free(packed);
     const uint faces = gpu_mesher_read_faces(&mesher);
+    zox_gpu_dispose_buffer(blocks);
     float4* vertices = malloc(sizeof(float4) * 4 * (faces ? faces : 1));
     if (vertices && faces) {
         zox_gpu_storage_read(mesher.vertices, 0, sizeof(float4) * 4 * faces, vertices);
@@ -401,16 +406,15 @@ void zox_tst_gpu_liquid_minimal_check(ecs* world) {
         zox_tst_check(0, "could not create the minimal liquid mesher");
         return;
     }
-    float2 uv_data[24] = { 0 };
-    const uint uv_buffer = zox_gpu_storage_buffer(sizeof(uv_data), uv_data);
-    gpu_mesher_set_uvs(&mesher, uv_buffer);
-    gpu_mesher_set_whole_texture(&mesher);
+
     mesher.edge_faces = 0;
     for (byte mode = 0; mode < 3; mode++) {
-        byte heights[255] = { 0 };
-        heights[0] = mode ? 4 : 0;
-        gpu_mesher_set_heights(&mesher, heights);
-        byte packed[28] = { 0 }, light_grid[54] = { 0 };
+        const uint kind = gpu_mesh_block(zox_block_material_liquid, 0, mode ? 4 : 0, 0);
+        const uint blocks = gpu_mesh_blocks_buffer(&kind, 0, NULL, 0);
+        gpu_mesher_set_blocks(&mesher, blocks, zox_block_material_liquid, 1);
+        gpu_mesher_set_whole_texture(&mesher);
+        ushort packed[28] = { 0 };
+        byte light_grid[54] = { 0 };
         packed[13] = 1;
         memset(light_grid, 255, 27);
         mesher.blocks = mode == 2;
@@ -442,8 +446,8 @@ void zox_tst_gpu_liquid_minimal_check(ecs* world) {
             zox_tst_check(fabsf(high.x - low.x - 1) < 0.01f && fabsf(high.y - low.y - 1) < 0.01f,
                 "liquid mode [%i] uvs do not span the whole texture", mode);
         }
+        zox_gpu_dispose_buffer(blocks);
     }
-    zox_gpu_dispose_buffer(uv_buffer);
     gpu_mesher_dispose(&mesher);
 }
 
@@ -678,6 +682,11 @@ void zox_tsts_lights() {
     zox_tst_add("wide_voxel_faces", zox_tst_maths_ready, zox_tst_wide_voxel_faces_check, 10);
     zox_tst_set_setup("wide_voxel_faces", NULL, 1);
     zox_tst_set_manual("wide_voxel_faces");
+    zox_tst_add("wide_voxel_gpu", zox_tst_gpu_mesh_lights_ready, zox_tst_wide_voxel_gpu_check, 10);
+    zox_tst_set_args("wide_voxel_gpu", "--window 128x128");
+    zox_tst_set_setup("wide_voxel_gpu", zox_tst_renderer_setup_or(NULL), 1);
+    zox_tst_set_app("wide_voxel_gpu");
+    zox_tst_set_manual("wide_voxel_gpu");
     zox_tst_add("lod_lights", zox_tst_smooth_lights_ready, zox_tst_lod_lights_check, 30);
     // the gpu ones wait on a compute context (they passed with no checks headless)
     zox_tst_add("gpu_compute_minimal", zox_tst_gpu_mesh_lights_ready, zox_tst_gpu_compute_minimal_check, 10);
@@ -690,6 +699,11 @@ void zox_tsts_lights() {
     zox_tst_add("perf_lights", zox_tst_maths_ready, zox_tst_pl_check, 30);
     zox_tst_set_setup("perf_lights", NULL, 1);
     zox_tst_set_perf("perf_lights");
+    zox_tst_add("perf_gpu_mesh", zox_tst_pgm_ready, zox_tst_pgm_check, 60);
+    zox_tst_set_args("perf_gpu_mesh", "--window 128x128");
+    zox_tst_set_setup("perf_gpu_mesh", zox_tst_renderer_setup_or(NULL), 1);
+    zox_tst_set_app("perf_gpu_mesh");
+    zox_tst_set_perf("perf_gpu_mesh");
     // chunks meshed and drawn, or a compute context, no game: the renderer fixture in lights' own build
     static const char* app_tests[] = { "water_light", "light_pass", "block_sides", "edit_neighbours", "gpu_compute_minimal", "gpu_mesh_minimal",
         "gpu_liquid_minimal", "gpu_lod_borders", "gpu_lod_depths" };

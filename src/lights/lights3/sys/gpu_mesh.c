@@ -22,16 +22,14 @@ uint zox_chunk_gpu_meshes_grown = 0;   // meshes that didn't fit their room, mes
 uint zox_chunk_gpu_meshes_baked_dark = 0;
 #define zox_chunk_gpu_mesh_budget_ms 1.5     // main thread, uploads and dispatches
 #define zox_chunk_gpu_grid_budget_ms 3.0     // a worker thread's, filling grids (as chunk sides)
+// the most a chunk's light grid is, half its voxels' (the buffers grow to what's uploaded)
 #define zox_chunk_gpu_grid_bytes ((octree_size(smooth_grid_depth_max) + 2) * (octree_size(smooth_grid_depth_max) + 2) * \
     (octree_size(smooth_grid_depth_max) + 2))
-
 
 // a mesher for one mesh: its terrain's program and grid buffers (ComputeGPULink, GridGPULink), the mesh's outputs
 static inline GpuMesher chunk_gpu_mesher(guint program, guint2 grid, guint2 mesh, guint lights, guint uvs, guint2 command, uint room, ulong fence) {
     GpuMesher mesher;
     memset(&mesher, 0, sizeof(GpuMesher));
-    memset(mesher.drawn, 255, sizeof(mesher.drawn));
-    memset(mesher.hides, 255, sizeof(mesher.hides));
     mesher.program = program;
     mesher.voxels = grid.x;
     mesher.lights = grid.y;
@@ -48,7 +46,8 @@ static inline GpuMesher chunk_gpu_mesher(guint program, guint2 grid, guint2 mesh
     return mesher;
 }
 
-// a tilemap's uvs on the gpu (its TilemapUVsGPULink, written in place), 0 while it generates
+// a tilemap's uvs on the gpu, its realm's blocks in front (gpu_mesh_realm_blocks; its TilemapUVsGPULink, written in place), 0
+//  while it generates
 static inline guint chunk_gpu_tilemap_uvs(ecs* world, entity tilemap) {
     if (!zox_valid(tilemap) || !zox_has(tilemap, TilemapUVs) || zox_has(tilemap, Generating)) {
         return 0;
@@ -63,7 +62,7 @@ static inline guint chunk_gpu_tilemap_uvs(ecs* world, entity tilemap) {
     if (!uvs->value || !uvs->length) {
         return 0;
     }
-    const guint buffer = zox_gpu_storage_buffer(uvs->length * sizeof(float2), uvs->value);
+    const guint buffer = gpu_mesh_realm_blocks(world, zox_get_link(world, tilemap, RealmLink), uvs);
     zox_setm(tilemap, TilemapUVsGPULink, buffer);
     return buffer;
 }
@@ -247,10 +246,10 @@ void chunk_gpu_relight_system(iter* it) {
 } zoxd_system(chunk_gpu_relight_system);
 
 #ifdef zox_tests
-void (*test_gpu_chunk_dispatched)(ecs*, entity, entity, byte, const byte*);   // set by tests (vodes)
+void (*test_gpu_chunk_dispatched)(ecs*, entity, entity, byte, const ushort*);   // set by tests (vodes)
 
 // Snapshot the grid generation behind the command dispatched now; visible gpu meshes read that command this frame.
-static void capture_test_gpu_mesh_border(ecs* world, entity e, byte depth, const byte* grid) {
+static void capture_test_gpu_mesh_border(ecs* world, entity e, byte depth, const ushort* grid) {
     if (!zox_test_capture_mesh_border || !zox_has(e, TestMeshBorder)) {
         return;
     }
@@ -306,10 +305,6 @@ static void chunk_gpu_mesh_send(iter* it, byte near) {
     guint tilemap_uvs = 0;
     guint program = 0;
     guint2 grid_buffers = guint2_zero;
-    entity manager_cached = 0;
-    byte materials[256];
-    byte heights[255];
-    link_table solidity = { 0 };
     int order[it->count];
     {
         zox_profile_part(gpu_mesh_order);
@@ -349,10 +344,10 @@ static void chunk_gpu_mesh_send(iter* it, byte near) {
         }
         const entity terrain = zox_valid(chunk) ? zox_get_parent(world, chunk) : 0;
         const uint cells = gpu_mesh_grid_bytes(depth->value);
-        uint expected_bytes = cells;
+        uint expected_bytes = cells * sizeof(ushort);
         if (present->value & voxel_border_present) {
-            if (grid_voxels->length < (int)(cells + 7 * sizeof(uint))) continue;
-            memcpy(&expected_bytes, grid_voxels->value + cells, sizeof(uint));
+            if (grid_voxels->length < (int)(expected_bytes + 7 * sizeof(uint))) continue;
+            memcpy(&expected_bytes, grid_voxels->value + expected_bytes, sizeof(uint));
         }
         if (!zox_valid(terrain) || grid_voxels->length != (int)expected_bytes) {
             continue;
@@ -389,24 +384,11 @@ static void chunk_gpu_mesh_send(iter* it, byte near) {
             command->value = gpu_mesh_command_pair();
         }
         GpuMesher mesher = chunk_gpu_mesher(program, grid_buffers, mesh->value, lights->value, uvs->value, command->value, room->value, fence->value);
-        gpu_mesher_set_uvs(&mesher, tilemap_uvs);
         const byte block_material = zox_getv(material, BlockMaterial);
+        gpu_mesher_set_blocks(&mesher, tilemap_uvs, block_material, 1);
         if (block_material_liquid(block_material)) {
             gpu_mesher_set_whole_texture(&mesher);
         }
-        const entity manager = zox_get_link(world, chunk, BlockManagerLink);
-        if (manager != manager_cached) {
-            manager_cached = manager;
-            get_block_materials(world, manager, materials);
-            link_table levels = { 0 };
-            block_table(levels, manager, block_level_of);
-            for (int v = 1; v < 256; v++) {
-                heights[v - 1] = link_table_get(&levels, v) % zox_water_level_source;
-            }
-        }
-        gpu_mesher_set_heights(&mesher, heights);
-        block_table(solidity, manager, block_solidity_of);
-        gpu_mesher_set_material(&mesher, materials, block_material);
         mesher.edge_faces = 0;
         // its room grown to the faces its grid wants once they're known (read back over its room, GridFaces), just
         //  before it's meshed again (till then its last faces drawn); vulkan needs room for at least one voxel
@@ -415,7 +397,7 @@ static void chunk_gpu_mesh_send(iter* it, byte near) {
             gpu_mesher_grow(&mesher, wanted->value > 6 ? wanted->value : 6);
             room->value = mesher.max_faces;
         }
-        const GpuMeshLighting lighting = gpu_mesh_lighting(&solidity);
+        const GpuMeshLighting lighting = { .darklight = darklight, .sunlight = sunlight };
         const byte lit = zox_lighting && grid_lights->value;
         mesher.blocks = grid_lights->length >= 2 * (int) gpu_mesh_grid_bytes(depth->value);
         zox_profile_part(gpu_mesh_dispatch);
@@ -423,9 +405,9 @@ static void chunk_gpu_mesh_send(iter* it, byte near) {
             lights_present->value, lit ? &lighting : NULL);
         fence->value = mesher.fence;
 #ifdef zox_tests
-        capture_test_gpu_mesh_border(world, e, depth->value, grid_voxels->value);
+        capture_test_gpu_mesh_border(world, e, depth->value, (const ushort*) grid_voxels->value);
         if (test_gpu_chunk_dispatched) {
-            test_gpu_chunk_dispatched(world, chunk, e, depth->value, grid_voxels->value);
+            test_gpu_chunk_dispatched(world, chunk, e, depth->value, (const ushort*) grid_voxels->value);
         }
 #endif
         // its grids kept till its count's back (chunk_gpu_mesh_count_system)
@@ -534,7 +516,6 @@ static inline uint chunk_gpu_render_meshes(iter* it, byte transparent) {
     }
     entity terrain_cached = 0;
     entity tilemap_cached = 0;
-    entity manager_cached = 0;
     guint program = 0;
     byte terrain_depth = 0;
     float terrain_scale = 1;
@@ -560,34 +541,18 @@ static inline uint chunk_gpu_render_meshes(iter* it, byte transparent) {
         }
         if (terrain != terrain_cached) {
             terrain_cached = terrain;
-            manager_cached = 0;     // its program's glows set again
             program = zox_has(terrain, MaterialGPULink) ? zox_getv(terrain, MaterialGPULink) : 0;
             terrain_depth = zox_getv(terrain, NodeDepth);
             terrain_scale = zox_getv(terrain, BlockScale);
             if (program) {
                 zox_gpu_material(program);
                 // the camera's once, each draw its own place (a vertex constant, not a uniform: a changed uniform
-                //  copies its whole block, glows too, each draw)
+                //  copies its whole block, each draw)
                 zox_gpu_program_float4x4(program, "camera_matrix", render_camera_matrix);
             }
         }
         if (!program) {
             continue;
-        }
-        // each voxel value's glow (BlockGlow), the shader's glows
-        const entity manager = zox_get_link(world, chunk, BlockManagerLink);
-        if (manager != manager_cached) {
-            manager_cached = manager;
-            link_table block_glows = { 0 };
-            block_table(block_glows, manager, block_glow_of);
-            byte table[256];
-            link_table_copy(&block_glows, table, 256);
-            float4 glows[64];
-            for (int g = 0; g < 64; g++) {
-                glows[g] = (float4) { table[g * 4] / 255.0f, table[g * 4 + 1] / 255.0f, table[g * 4 + 2] / 255.0f,
-                    table[g * 4 + 3] / 255.0f };
-            }
-            zox_gpu_program_float4_array(program, "glows", glows, 64);
         }
         const entity own = transparent ? zox_get_link(world, e, MeshTextureLink) : 0;
         const entity tilemap = zox_valid(own) ? own : zox_get_link(world, e, MaterialLink);

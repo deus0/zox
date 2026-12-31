@@ -9,6 +9,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-31 [sky] clouds behind a 2D world, a graph's pictures (tst clouds2)
 
 ## 2026-12-30
+- 2026-12-30 [blocks] the graphics card reads two bytes a voxel, so a realm past 255 blocks is meshed right there too (step 5 of [unlimited_blocks.md](../plans/unlimited_blocks.md), tst wide_voxel_gpu)
 - 2026-12-30 [blocks] three glowing mushrooms as graph files, one as high as a block, three small ones and shelves for a wall, for caves under a dead sun. Nothing places them yet
 - 2026-12-30 [blocks] the wall torch's head leans with its stick: a leaning round box had level ends, so what was on it stood up straight. Its ends are square to its lean (tst round_lean)
 - 2026-12-30 [bones] an npc that's near is held and moved by what its feet press on the ground, by each block's grip, and slips on ice (steps 1 to 3 of [feet.md](../plans/feet.md), tst stand_grip stand_rates stand_view)

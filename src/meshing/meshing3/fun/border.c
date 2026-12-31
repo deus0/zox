@@ -81,25 +81,21 @@ static inline void voxel_border_fill(ushort* grid, voxel_borders* borders, const
     }
 }
 
-// a grid's voxels as the gpu takes them, a byte each: one past 255 is cut here (doc/plans/unlimited_blocks.md, step 5)
-static inline void voxel_grid_pack(byte* destination, const ushort* grid, uint cells) {
-    for (uint i = 0; i < cells; i++) {
-        destination[i] = grid[i];
-    }
-}
-
 // Only uploads with fine planes carry this trailer. The 27 low presence bits retain their
 // usual meaning. The first word is the total upload size, then the six plane descriptors.
 #define voxel_border_present (1u << 31)
 static inline uint voxel_border_grid_bytes(uint cells, const voxel_borders* borders) {
-    return borders->length ? cells + 7 * sizeof(uint) + borders->length : cells;
+    const uint bytes = cells * sizeof(ushort);
+    return borders->length ? bytes + 7 * sizeof(uint) + borders->length : bytes;
 }
 
+// the grid as the gpu takes it, its voxels as they are
 static inline void voxel_border_pack(byte* destination, const ushort* grid, uint cells, const voxel_borders* borders) {
-    voxel_grid_pack(destination, grid, cells);
+    const uint voxels = cells * sizeof(ushort);
+    memcpy(destination, grid, voxels);
     if (!borders->length) return;
     const uint bytes = voxel_border_grid_bytes(cells, borders);
-    memcpy(destination + cells, &bytes, sizeof(uint));
-    memcpy(destination + cells + sizeof(uint), borders->plane, sizeof(borders->plane));
-    memcpy(destination + cells + 7 * sizeof(uint), borders->samples, borders->length);
+    memcpy(destination + voxels, &bytes, sizeof(uint));
+    memcpy(destination + voxels + sizeof(uint), borders->plane, sizeof(borders->plane));
+    memcpy(destination + voxels + 7 * sizeof(uint), borders->samples, borders->length);
 }

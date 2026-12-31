@@ -3,35 +3,35 @@
 //      from its 26 neighbours; a coarse light is the area-weighted mean of its air touching voxel surfaces
 //  - tst gpu_mesh_lights checks the gpu's corner lights against smooth_face_lights
 
-// gpu meshing's lighting from smooth lighting's: darklight, sunlight and which voxels stop light
-//  - solidity: its realm's block_solidity_of, the shader's 255 of them
-static inline GpuMeshLighting gpu_mesh_lighting(link_table* solidity) {
-    GpuMeshLighting lighting = { .darklight = darklight, .sunlight = sunlight };
-    for (int i = 0; i < 255; i++) {
-        const byte stops = link_table_get(solidity, i + 1);
-        if (stops) {
-            lighting.solid[i >> 5] |= 1u << (i & 31);
-        }
-        if (stops == light_solidity_open) {   // a door's parts (smooth_is_seal)
-            lighting.seals[i >> 5] |= 1u << (i & 31);
-        }
-    }
-    return lighting;
+// what a block is to the shader (gpu_mesh_block), 0 what a voxel past a realm's blocks is
+static inline uint gpu_mesh_block_of(ecs* world, entity block) {
+    return gpu_mesh_block(block_material_of(world, block), block_glow_of(world, block),
+        block_level_of(world, block) % zox_water_level_source, block_solidity_of(world, block));
 }
 
-// meshes a chunk on the gpu from its smooth grid (smooth_grid_fill at depth), lighting NULL leaves it unlit
+// a realm's blocks on the gpu (gpu_mesh_blocks_buffer), with its tilemap's uvs, 0 without memory
+static inline guint gpu_mesh_realm_blocks(ecs* world, entity realm, const TilemapUVs* uvs) {
+    const BlockLinks* links = zox_valid(realm) ? zox_get(realm, BlockLinks) : NULL;
+    const int count = links ? links->length : 0;
+    uint* blocks = malloc((count + 1) * sizeof(uint));
+    if (!blocks) {
+        return 0;
+    }
+    for (int i = 0; i <= count; i++) {
+        blocks[i] = gpu_mesh_block_of(world, i < count ? links->value[i] : 0);
+    }
+    const guint buffer = gpu_mesh_blocks_buffer(blocks, count, uvs->value, uvs->length);
+    free(blocks);
+    return buffer;
+}
+
+// meshes a chunk on the gpu from its smooth grid (smooth_grid_fill at depth), the mesher's blocks set, lighting NULL leaves
+//  it unlit
 static inline void gpu_mesh_smooth_grid(GpuMesher* mesher, const smooth_grid* grid, byte depth, const GpuMeshLighting* lighting) {
     uint present = 0, lights_present = 0;
     for (byte i = 0; i < 27; i++) {
         present |= (uint) grid->voxels_present[i] << i;
         lights_present |= (uint) grid->present[i] << i;
     }
-    const uint cells = gpu_mesh_grid_bytes(depth);
-    byte* voxels = malloc(cells);
-    if (!voxels) {
-        return;
-    }
-    voxel_grid_pack(voxels, grid->voxels, cells);
-    gpu_mesh_grid(mesher, voxels, grid->lights, depth, present, lights_present, lighting);
-    free(voxels);
+    gpu_mesh_grid(mesher, grid->voxels, grid->lights, depth, present, lights_present, lighting);
 }

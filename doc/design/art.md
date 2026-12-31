@@ -120,7 +120,8 @@ Decided 2026-12-30: a body is built as living ones are, a layer at a time, each 
 5. **Face and hair**: eyes in their sockets, cheeks over cheekbones
 
 It fits the rest of the game. Bones and muscles are what moves a body in the simulation ([animations.md](animations.md)), so what's seen and what pulls can be the same.
-Genes change a layer ([genetics.md](genetics.md)): longer bones, more muscle, where fat sits. Another race starts from another skeleton. And the dead are left as what's under them.
+Genes change a layer ([genetics.md](genetics.md)): longer bones, more muscle, where fat sits. Another race starts from another skeleton, and that goes for alien ones too:
+four arms, legs that bend back or a long neck are bones first, and muscle, fat and skin follow them. And the dead are left as what's under them.
 
 ## References
 

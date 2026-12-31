@@ -245,6 +245,8 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
         A gene that changes makes it a given one: its journal has the change, a room is told, and the body is made again by it on every machine. A child's is given from its
         birth, so it's told with the child. Tests: one changed and loaded again, one changed in a room, a child born in a room
         A brain's genome is one already (`GenomeLink`), the viewer of DNA looks at it, and modifier genes can be children of it
+      - [ ] heights that gather round a middle, women's 160 cm and men's 180 (2026-12-30, the ranges are in the design page). A gene's first byte is any of its part alike now
+        (`gene_from_seed`), all people 150 to 180. With the modifier gene of a woman and a man, and doorways looked at for a man of 190 in a hat
       - bodies at both ends of their genes, and mixed ones, are walked and shoved bare as `locomotion` and `balance_shoved` do: one that can't
         walk narrows that gene. Four legs by the same tests, with the wolf
 23. [ ] [npcs] wolves, soon: the first body on four legs in the game, after arms and legs by muscles are in, which it walks by

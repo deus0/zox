@@ -164,11 +164,20 @@ static inline void zox_tst_gpu_alone27(const VoxelNode* voxels, const LightOctre
     lights27[OCTREE_INDEX(0, 0, 0)] = lights;
 }
 
+// a realm of stones for the gpu, stopping light as solidity says, each its number for a glow (a vertex says whose it is)
+static inline uint zox_tst_gpu_blocks(link_table* solidity) {
+    uint blocks[solidity->length + 1];
+    for (int i = 0; i <= solidity->length; i++) {
+        blocks[i] = gpu_mesh_block(zox_block_material_solid, i + 1, 0, link_table_get(solidity, i + 1));
+    }
+    return gpu_mesh_blocks_buffer(blocks, solidity->length, NULL, 0);
+}
+
 // meshes the middle of 27 chunks (NULL ones missing) lit on the gpu at depth, checks every corner light against
-//  smooth_face_lights, the mesher keeps the mesh
+//  smooth_face_lights, the mesher (its blocks set, as solidity) keeps the mesh
 static inline void zox_tst_gpu_light_compare(GpuMesher* mesher, const VoxelNode** voxels27, const LightOctree** lights27,
     link_table* solidity, byte depth, const char* name) {
-    const GpuMeshLighting lighting = gpu_mesh_lighting(solidity);
+    const GpuMeshLighting lighting = { darklight, sunlight };
     smooth_grid grid;
     zox_tst_gpu_grid27(&grid, voxels27, lights27, depth);
     gpu_mesh_smooth_grid(mesher, &grid, depth, &lighting);
@@ -251,6 +260,8 @@ void zox_tst_gpu_mesh_lights_check(ecs* world) {
         return;
     }
     zox_tst_link_table(solidity, 0, 1, 1, 1);
+    const uint blocks = zox_tst_gpu_blocks(&solidity);
+    gpu_mesher_set_blocks(&mesher, blocks, zox_block_material_solid, 0);
     VoxelNode voxels;
     LightOctree lights;
     const VoxelNode* voxels27[27];
@@ -266,7 +277,7 @@ void zox_tst_gpu_mesh_lights_check(ecs* world) {
     }
     // times: unlit and lit gpu meshes (the grid's fill included), waited for
     const int runs = 20;
-    const GpuMeshLighting lighting = gpu_mesh_lighting(&solidity);
+    const GpuMeshLighting lighting = { darklight, sunlight };
     double start = get_time_ms();
     for (int r = 0; r < runs; r++) {
         gpu_mesh_VoxelNode(&mesher, &voxels, depth);
@@ -285,6 +296,7 @@ void zox_tst_gpu_mesh_lights_check(ecs* world) {
     zox_log("[tst] [metric] gpu_mesh_lights terrain depth [%i]: gpu unlit [%.3fms], lit [%.3fms] (both with the grid's fill)", depth, unlit_ms, lit_ms);
     close_VoxelNode(&voxels);
     close_LightOctree(&lights);
+    zox_gpu_dispose_buffer(blocks);
     gpu_mesher_dispose(&mesher);
 }
 
@@ -331,9 +343,12 @@ byte zox_tst_gpu_light_views_ready(ecs* world) {
         zox_tst_gpu_alone27(&voxels, &lights, voxels27, lights27);
         smooth_grid grid;
         zox_tst_gpu_grid27(&grid, voxels27, lights27, depth);
-        const GpuMeshLighting lighting = gpu_mesh_lighting(&solidity);
+        const GpuMeshLighting lighting = { darklight, sunlight };
+        const uint blocks = zox_tst_gpu_blocks(&solidity);
+        gpu_mesher_set_blocks(&zox_tst_gpu_light_mesher, blocks, zox_block_material_solid, 0);
         zox_tst_gpu_light_mesher.edge_faces = 0;
         gpu_mesh_smooth_grid(&zox_tst_gpu_light_mesher, &grid, depth, &lighting);
+        zox_gpu_dispose_buffer(blocks);
         free(grid.lights);
         close_VoxelNode(&voxels);
         close_LightOctree(&lights);
@@ -459,6 +474,7 @@ int zox_tst_gpu_stress_count = 0;
 byte zox_tst_gpu_stress_voxels = 1;        // the hills roll, else only lights change
 GpuMesher zox_tst_gpu_stress_meshers[zox_tst_gpu_stress_max];
 uint zox_tst_gpu_stress_program = 0;
+uint zox_tst_gpu_stress_blocks = 0;
 static zox_tst_link_table(zox_tst_gpu_stress_solidity, 0, 1, 1, 1);
 byte* zox_tst_gpu_stress_solid[zox_tst_gpu_stress_max];         // each chunk's solid cells, for its light flood
 VoxelNode zox_tst_gpu_stress_trees[zox_tst_gpu_stress_max];   // each chunk's voxels (kept when they don't change)
@@ -497,9 +513,7 @@ static inline void zox_tst_gpu_stress_torches(int i, double time, byte depth, co
 static void zox_tst_gpu_stress_update(ecs* world) {
     const byte depth = zox_tst_gpu_light_depth;
     const double time = zox_current_time - zox_tst_gpu_stress_start;
-    const GpuMeshLighting lighting = gpu_mesh_lighting(&zox_tst_gpu_stress_solidity);
-    GpuMeshLighting night = lighting;
-    night.sunlight = zox_tst_gpu_stress_sky;
+    const GpuMeshLighting night = { darklight, zox_tst_gpu_stress_sky };
     for (int i = 0; i < zox_tst_gpu_stress_count; i++) {
         double start = get_time_ms();
         VoxelNode* voxels = &zox_tst_gpu_stress_trees[i];
@@ -580,9 +594,11 @@ byte zox_tst_gpu_light_stress_ready(ecs* world) {
         const char* voxels_text = getenv("zox_tst_gpu_voxels");
         zox_tst_gpu_stress_voxels = voxels_text && voxels_text[0] ? atoi(voxels_text) != 0 : 1;
         const int length = octree_size(zox_tst_gpu_light_depth);
+        zox_tst_gpu_stress_blocks = zox_tst_gpu_blocks(&zox_tst_gpu_stress_solidity);
         for (int i = 0; i < zox_tst_gpu_stress_count; i++) {
             zox_tst_check(gpu_mesher_create(&zox_tst_gpu_stress_meshers[i], length * length * length * 3), "gpu mesher [%i] couldn't be made", i);
             zox_tst_gpu_stress_meshers[i].edge_faces = 0;
+            gpu_mesher_set_blocks(&zox_tst_gpu_stress_meshers[i], zox_tst_gpu_stress_blocks, zox_block_material_solid, 0);
             zox_tst_gpu_stress_solid[i] = malloc(length * length * length);
             zox_tst_gpu_stress_has_tree[i] = 0;
         }
@@ -643,6 +659,7 @@ void zox_tst_gpu_light_stress_check(ecs* world) {
             close_VoxelNode(&zox_tst_gpu_stress_trees[i]);
         }
     }
+    zox_gpu_dispose_buffer(zox_tst_gpu_stress_blocks);
 }
 
 void gpu_light_stress_render_system(iter* it) {

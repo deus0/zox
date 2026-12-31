@@ -200,7 +200,7 @@ static void zox_tst_bbm_position_for(ecs* world) {
     zox_tst_bbm_target = zox_tst_bb_target(world, zox_tst_bbm_chunk, zox_tst_bbm_position);
 }
 
-static void zox_tst_bbm_dispatched(ecs* world, entity chunk, entity mesh, byte depth, const byte* grid) {
+static void zox_tst_bbm_dispatched(ecs* world, entity chunk, entity mesh, byte depth, const ushort* grid) {
     if (!zox_tst_bbm_awaiting || chunk != zox_tst_bbm_chunk ||
         depth != zox_getv(chunk, NodeDepth) || zox_tst_bb_voxel(world, chunk, zox_tst_bbm_position))
     {
@@ -307,7 +307,7 @@ static void zox_tst_bbs_return(ecs* world) {
     zox_tst_bbs_returned = 1;
 }
 
-static void zox_tst_bbs_dispatched(ecs* world, entity chunk, entity mesh, byte depth, const byte* grid) {
+static void zox_tst_bbs_dispatched(ecs* world, entity chunk, entity mesh, byte depth, const ushort* grid) {
     (void) grid;
     if (!zox_tst_bbs_awaiting || chunk != zox_tst_bbs_chunk || zox_has(mesh, Disabled) ||
         depth != zox_getv(chunk, NodeDepth) || zox_tst_bb_voxel(world, chunk, zox_tst_bbs_position))

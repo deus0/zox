@@ -253,13 +253,13 @@ static inline void smooth_grid_keep_border(smooth_grid* grid, GridBorderSamples*
     const int n = grid->length;
     const int size = n - 2;
     const int samples = n * n * n - size * size * size;
-    // each slot its light and voxel (one past 255 cut, doc/plans/unlimited_blocks.md step 5), then (its second half) its
-    //  blocks' light: a lamp's light at a chunk's edge kept too
-    if (cache->length != samples * 2) {
-        resize_GridBorderSamples(cache, samples * 2);
+    // each slot its voxel (bits 0-15), its light (16-23) and its blocks' light (24-31): a lamp's light at a chunk's edge kept
+    //  too
+    if (cache->length != samples) {
+        resize_GridBorderSamples(cache, samples);
         previous = 0;
     }
-    if (!cache->value || cache->length != samples * 2) {
+    if (!cache->value || cache->length != samples) {
         return;
     }
     int slot = 0;
@@ -275,9 +275,10 @@ static inline void smooth_grid_keep_border(smooth_grid* grid, GridBorderSamples*
             const byte j = OCTREE_INDEX(dx, dy, dz);
             const int i = (x * n + y) * n + z;
             if (!grid->present[j] && (previous & (1u << j))) {
-                grid->lights[i] = (byte) cache->value[slot];
-                grid->voxels[i] = cache->value[slot] >> 8;
-                const byte block = (byte) cache->value[samples + slot];
+                const uint sample = cache->value[slot];
+                grid->voxels[i] = sample & 65535;
+                grid->lights[i] = (sample >> 16) & 255;
+                const byte block = sample >> 24;
                 if (block && grid->block_apart && !grid->block) {
                     grid->block = calloc(((size_t) n * n * n + 3) & ~(size_t) 3, 1);
                 }
@@ -286,8 +287,7 @@ static inline void smooth_grid_keep_border(smooth_grid* grid, GridBorderSamples*
                 }
                 restored |= 1u << j;
             } else {
-                cache->value[slot] = grid->lights[i] | (grid->voxels[i] << 8);
-                cache->value[samples + slot] = grid->block ? grid->block[i] : 0;
+                cache->value[slot] = grid->voxels[i] | (grid->lights[i] << 16) | ((uint) (grid->block ? grid->block[i] : 0) << 24);
             }
             slot++;
         }

@@ -5,8 +5,8 @@ What exists (a tested proof of concept with smooth lighting, 2026-11-14; neighbo
 measured, and the plan to put it in the game.
 
 Code: [src/lights/lights3/fun/smooth_grid.c](../../src/lights/lights3/fun/smooth_grid.c) (`smooth_grid`: a chunk and
-a voxel of border from its 26 neighbours as bytes, shared with cpu smooth lighting),
-[src/lights/lights3/fun/gpu.c](../../src/lights/lights3/fun/gpu.c) (`gpu_mesh_smooth_grid`, `gpu_mesh_lighting`),
+a voxel of border from its 26 neighbours, two bytes a voxel and one a light, shared with cpu smooth lighting),
+[src/lights/lights3/fun/gpu.c](../../src/lights/lights3/fun/gpu.c) (`gpu_mesh_smooth_grid`, `gpu_mesh_realm_blocks`),
 [src/meshing/meshing3/fun/gpu_mesh.c](../../src/meshing/meshing3/fun/gpu_mesh.c) (the compute and draw shaders, `GpuMesher`),
 [src/graphics/opengl/fun/compute.c](../../src/graphics/opengl/fun/compute.c) (`zox_gpu_*` storage buffers, programs,
 dispatch, indirect draw), setting `zox_chunks3_gpu_meshing` ([src/meshing/meshing3/set/_.c](../../src/meshing/meshing3/set/_.c)).
@@ -19,25 +19,28 @@ Tests: [src/meshing/meshing3/tst/gpu_mesh.c](../../src/meshing/meshing3/tst/gpu_
 Before changing the shader: [the rules for compute shaders](../modules/rendering.md#compute-shaders), a phone breaks what a PC draws right.
 
 1. **Grid** (`smooth_grid_fill`, the same one cpu smooth lighting fills): the chunk's voxels and lights at the meshed
-   depth, `(2^depth + 2)³` of them, voxels packed to bytes as they go up, a voxel of border read from its 26 neighbours (`octree_fill_grid`). A
+   depth, `(2^depth + 2)³` of them, uploaded as they are, a voxel of border read from its 26 neighbours (`octree_fill_grid`). A
    node above the depth is its value for its whole cube, as `walk_octree` reads it, so meshing at a lower depth is a
    LOD; lights take an open node's brightest leaf (`getv_nearby_max_LightOctree`). Which neighbours have voxels and
-   lights goes in two 27 bit masks (`present`, `lights_present`). A 16³ chunk's grid is 5.8KB a tree, a 32³'s 39KB.
+   lights goes in two 27 bit masks (`present`, `lights_present`). A 16³ chunk's voxels are 11.7KB and its
+   lights 5.8KB, a 32³'s 79KB and 39KB.
    (It replaced flattened octrees, `flatten_octree`, which needed a tree walk a read and had no neighbours: the gpu
    part got several times faster, Measurements.)
 2. **Mesh** (`gpu_mesh_grid`): the grids are uploaded to storage buffers, one invocation per voxel reads its voxel and
    its 6 neighbours, across the chunk's border too (`voxel_at`). Each solid voxel face next to air
    claims a slot by adding 6 to an indirect draw command's index count, and writes 4 vertices, 6 indices and 4 vertex
-   lights. Vertices are `vec4`: the corner in voxels, `w` packs the voxel, direction, the corner's light and its side of
+   lights. Vertices are `vec4`: the corner in voxels, `w` packs the block's glow (a model's voxel), direction, the corner's light and its side of
    the face (`gpu_mesh_vertex_*`).
    - **Lit** (the lights grid and a `GpuMeshLighting` given): each corner by smooth lighting's rule (`smooth_face_lights`):
      the face's, its two edges' and its corner's lights averaged, a corner behind two solid edges is darklight, in a
-     chunk without lights sunlight above and darklight elsewhere, solids from a 256 bit mask of the realm's solidity.
+     chunk without lights sunlight above and darklight elsewhere, solids by what each block is.
+   - **What a block is** (`gpu_mesh_block`): its material, glow, height and if it stops light, one number a block in front of
+     the tilemap's uvs, a buffer as long as the realm (`gpu_mesh_blocks_buffer`, `gpu_mesher_set_blocks`).
    - Each vertex also holds its face's 4 corner lights in one `uint`, so a fragment can blend them across the face.
    - `edge_faces` (default 1): a face into a missing chunk; 0 culls it except the top, as cpu sides do.
-   - **Materials** (`gpu_mesher_set_material`): a chunk material's mesh draws only its block material's voxels, a face
-     hidden by a neighbour that hides it (`block_material_hides`: solid, or the same material), two 256 bit masks
-     (`drawn`, `hides`); block voxes (no cube faces) are neither. All voxels by default (models).
+   - **Materials**: a chunk material's mesh draws only its block material's voxels, a face
+     hidden by a neighbour that hides it (`block_material_hides`: solid, or the same material); block voxes (no cube faces)
+     are neither. A model's are two 256 bit masks (`drawn`, `hides`, `gpu_mesher_set_material`), all its voxels by default.
 3. **Draw** (`gpu_mesher_draw`): the vertex, light and index buffers are bound as a vertex array and drawn with
    `glDrawElementsIndirect`, the index count read by the gpu from the command. Nothing comes back to the cpu. Colours
    from a palette, each direction a fixed shade, lit by `light_mode`:
@@ -70,7 +73,7 @@ A setting, `zox_chunks3_gpu_meshing`: on with vulkan, off with opengl (slower to
   (lights) fill its grids on worker threads (`chunk_gpu_grid_system`, `chunk_gpu_relight_system`, `zoxp_update`
   beside the cpu build and smooth lights, 3ms a thread a frame) into `GridVoxels`, `GridLights` (byte arrays),
   `GridPresent`, `GridLightsPresent`, then `MeshDirty`: `chunk_gpu_mesh_system` (main thread, `zoxp_gpu_upload`, 2ms a
-  frame) uploads and dispatches them, lit by the realm's solidity, its material's masks, and frees them. A mesh's
+  frame) uploads and dispatches them, and frees them. A mesh's
   main thread part is ~0.03ms (the dispatch ~0.02ms), a streaming burst ~60 meshes a frame.
   Near chunks go first (`chunk_gpu_mesh_near_system`, `terrain_lod_near`, the same budget): a load screen waits on them alone
   (tst gpu_meshes_near_first).
@@ -85,7 +88,7 @@ A setting, `zox_chunks3_gpu_meshing`: on with vulkan, off with opengl (slower to
   the cpu (`GpuMesh` removed).
 - Room starts at a face every two voxel columns: in `terrain_gpu_mesh` ~30% of meshes grow once, ~30% of the room is
   used. It never shrinks yet.
-- Textured: the compute shader writes each vertex's tilemap uv (the tilemap's `TilemapUVs` uploaded once into its
+- Textured: the compute shader writes each vertex's tilemap uv (the tilemap's `TilemapUVs`, its realm's blocks in front, uploaded once into its
   `TilemapUVsGPULink`, the mesh's uvs in its own `UvsGPULink`), the cpu's uv for the same block, direction and corner.
   Liquids instead use the cpu's full-face `voxel_face_uvs`, supplied as compute uniforms, and their flowing heights.
 - `chunk_gpu_render_system` draws opaque meshes straight from their buffers with an indirect draw: texel × light (the

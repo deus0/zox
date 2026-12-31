@@ -57,7 +57,7 @@ greedy pass because repeating atlas UVs and the separate smooth-lighting pass ne
 ### Grid layout
 
 At render depth `d`, `size = 2^d` and `length = size + 2`. The chunk occupies coordinates `0 .. size - 1`; one cell of
-border surrounds it. The byte index is:
+border surrounds it. A cell's index is:
 
 ```c
 ((x + 1) * length + (y + 1)) * length + (z + 1)

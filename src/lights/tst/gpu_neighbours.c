@@ -139,6 +139,8 @@ void zox_tst_gpu_neighbours_check(ecs* world) {
     }
     mesher.edge_faces = 0;
     zox_tst_link_table(solidity, 0, 1, 1);
+    const uint blocks = zox_tst_gpu_blocks(&solidity);
+    gpu_mesher_set_blocks(&mesher, blocks, zox_block_material_solid, 0);
     VoxelNode voxels[27];
     LightOctree lights[27];
     zox_tst_gpu_neighbour_chunks(voxels, lights, depth);
@@ -165,6 +167,7 @@ void zox_tst_gpu_neighbours_check(ecs* world) {
         close_LightOctree(&lights[i]);
     }
     gpu_mesher_dispose(&mesher);
+    zox_gpu_dispose_buffer(blocks);
 }
 
 void zox_tsts_lights_gpu_neighbours(ecs* world) {

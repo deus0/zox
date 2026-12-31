@@ -17,10 +17,13 @@ What makes each living thing one of a kind, and what its young take after it in.
 - **A gene** is one byte that says how much of one thing: how tall, how long its legs are, which nose (decided 2026-12-30). A kind (villager, wolf)
   has a list of its genes, each with a name, a least and a most
 - **A race** or a kind narrows them: orcs are wide, a wolf's legs are long. What it leaves alone is free
-- **Height is everyone's own:** people are 150 to 180 cm, a woman about 155 on average and a man about 175 (2026-12-30)
+- **Height is everyone's own**, most near the middle and few at the ends: women 150 to 175 cm, most of them 155 to 165, men 165 to 190, most of them 175 to 185. So a man is
+  about a head taller, and a tall woman is taller than a short man
 - **Proportions are a race's, round a human middle:** how long its legs are, how wide its shoulders, how big its head. A person's is the middle all of them are
   measured from, as it's what our eyes know best, and most races stay close enough to it to feel for. The further off, the stranger or the more
   dangerous it looks, so far off is kept for what should ([art.md](art.md))
+- **What marks a race is genes too:** its ears (pointed, a cat's, others from fantasy), a tail, horns for demons and more. Someone of mixed blood shows it, half an elf has ears
+  between the two. Drawn with the races, so until then people have round ears
 - **Nobody is the right shape:** real bodies differ widely, so there's no one body the others stray from. A body is made of big shapes (jaw, shoulders, hips, belly, thighs, arms) and each has its own
   gene, from one shape to another. The body leans to whichever its genes say, bone first, then muscle and fat over it ([art.md](art.md#a-body-from-the-inside-out)).
 - **A modifier gene** makes nothing itself: it changes what others come to. It names some genes and for each a range to move it into, or how much to add. Modifiers go one after the

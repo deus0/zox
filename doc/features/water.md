@@ -90,7 +90,7 @@ How water works now: the block, how it's drawn, the sea and lakes, swimming, the
 - Flowing water's own edits are marked (`VoxelNodeUpdate.flowed`): they start no flows of their own and drop nothing.
 - Drawn thinner (meshing3/sys/build_textured.c, `heights` from BlockWaterLevel): a flowing block's top face and its
   sides' tops at level / 8 of a block, unless water is over it (no top face, drawn full). The gpu mesher (a proof
-  of concept, off) does the same from `gpu_mesher_set_heights` (tst gpu_mesh).
+  of concept, off) does the same from the height in what a block is (`gpu_mesh_block`, tst gpu_mesh).
 - Generated water (landfill) doesn't flow: only edits do.
 
 ## Swimming

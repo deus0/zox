@@ -90,7 +90,7 @@ static byte moving_break_test;
 static byte awaiting_first_dispatch;
 static int first_dispatch_checks;
 
-static void check_first_break_dispatch(ecs* world, entity chunk, entity mesh, byte depth, const byte* grid) {
+static void check_first_break_dispatch(ecs* world, entity chunk, entity mesh, byte depth, const ushort* grid) {
     if (!awaiting_first_dispatch || chunk != break_chunk || zox_has(mesh, Disabled) ||
         depth != zox_getv(chunk, NodeDepth) || getv_VoxelNode(zox_get(chunk, VoxelNode), depth, break_pos)) return;
     awaiting_first_dispatch = 0;
