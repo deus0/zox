@@ -8,7 +8,9 @@ entity spawn_lit_mesh(ecs* world, entity parent, float3 position, MeshVertices v
     dispose_MeshVertices(&vertices);
     dispose_MeshIndicies(&indices);
     dispose_MeshColors(&colors);
-    zox_link(world, e, MaterialLink, material_colored3D_lit);
+    if (material_colored3D_lit) {       // none with no screen
+        zox_link(world, e, MaterialLink, material_colored3D_lit);
+    }
     zox_add(e, MeshDirty);
     if (parent) {
         zox_set_parent(world, e, parent);

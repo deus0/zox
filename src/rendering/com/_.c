@@ -66,6 +66,7 @@ zoxc_int(InstanceCommand);  // a mesh's place in the instance renderer's command
 // Links
 zox_tag(MaterialLink);
 zox_tag(ShaderLink);
+zox_tag(ShaderLitLink);          // on a shader: the one that draws as it does, lit by the sun as it draws
 zox_tag(ShaderVertexLink);
 zox_tag(ShaderFragmentLink); // links to a shader entity
 zox_tag(InstanceLink);     // links an instance renderer to the lod mesh it draws
@@ -183,6 +184,7 @@ void zox_components_rendering(ecs *world) {
     zox_add_id(zox_id(MeshLink), EcsExclusive);     // one mesh each; it fragments, unlike a zoxd_nf_link
     zoxd_nf_link(RendererLink);
     zoxd_nf_link(ShaderLink);
+    zoxd_nf_link(ShaderLitLink);
     zoxd_nf_link(ShaderVertexLink);
     zoxd_nf_link(ShaderFragmentLink);
     zoxd_nf_link(ModelLink);

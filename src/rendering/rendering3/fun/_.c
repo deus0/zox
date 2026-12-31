@@ -21,6 +21,10 @@ void zox_shaders_rendering3(ecs *world) {
     spawn_material_colored3_lit(world);
     spawn_material_colored3_faces(world);
     shader_textured3D = spawn_shader_request(world, "shader_textured3", "textured3D.vert", "textured3D.frag");
+    const entity lit = spawn_shader_request(world, "shader_textured3_lit", "textured3D_lit.vert", "textured3D_lit.frag");
+    if (shader_textured3D && lit) {
+        zox_link(world, shader_textured3D, ShaderLitLink, lit);
+    }
     shader_textured3_overlay = spawn_shader_request(world, "shader_textured3_overlay", "textured3D.vert", "textured3_overlay.frag");
     spawn_material_element3(world);
 #ifndef zox_disable_rendering_instances

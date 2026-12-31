@@ -70,6 +70,7 @@ To add a value for every shader:
 
 A shader for things in the world takes the sky's light: multiply the colour by `zox_lit(sky, block, glow)` (or `zox_light(sky, block)`
 without a glow): colored3D_faces.frag, vox_instance.vert, bone.vert, textured3D.vert, or by `sky_tint.xyz` (clouds, the sky).
+`textured3D_lit` and `colored3D_lit` work the sun out for each flat face as it's drawn, for what turns.
 Things not in the world don't: the 3D uis draw with `textured3D_unlit.vert` (material_element3), the same at night.
 
 ## Shared blocks

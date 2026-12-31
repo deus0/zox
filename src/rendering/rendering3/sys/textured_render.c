@@ -8,6 +8,12 @@ static inline void textured3_draw(float4x4 matrix, guint2 mesh, guint uvs, guint
     if (attributes->alpha >= 0) {
         zox_gpu_float(attributes->alpha, alpha);
     }
+    const byte lit = attributes->model_matrix >= 0;
+    if (lit) {
+        zox_gpu_float3(attributes->sun_direction, float3_normalize(render_sun_direction));
+        zox_gpu_float3(attributes->sun_light, render_sun_light);
+        zox_gpu_float3(attributes->ambient_light, render_ambient_light);
+    }
     zox_gpu_bind_buffer_element(mesh.x);
     opengl_enable_vertex_buffer(attributes->vertex_position, mesh.y);
     opengl_enable_uv_buffer(attributes->vertex_uv, uvs);
@@ -15,6 +21,9 @@ static inline void textured3_draw(float4x4 matrix, guint2 mesh, guint uvs, guint
     for (byte half = 0; half < mesh_split_count(split); half++) {
         const float4x4 model = mesh_split_begin(split, half, matrix, attributes->split_plane);
         zox_gpu_float4x4(attributes->mvp_matrix, float4x4_multiply(model, render_camera_matrix));
+        if (lit) {
+            zox_gpu_float4x4(attributes->model_matrix, model);
+        }
         zox_gpu_render3(indicies);
     }
     mesh_split_end(split, attributes->split_plane);
