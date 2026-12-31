@@ -22,29 +22,7 @@
 #include "tst/pixelation.c"
 #endif
 
-static void process_launch_post_processing(iter* it) {
-    zox_sys_world();
-    for (int i = 0; i < it->count; i++) {
-        char* argv[3];
-        if (launch_argument(world, it->entities[i], zox_lookup(world, "post_processing"), argv)) {
-            process_arguments_post_processing(world, argv, 3);
-        }
-    }
-}
-
-static void gpu_dispose_hdr_output_event(iter* it) {
-    zox_sys_world();
-    gpu_dispose_hdr_output(world);
-}
-
-static void gpu_restore_hdr_output_event(iter* it) {
-    zox_sys_world();
-    gpu_restore_hdr_output(world);
-}
-
 void import_post_processing(ecs* world) {
-    zox_on_add(gpu_dispose_hdr_output_event, [none] apps.GpuDispose);
-    zox_on_add(gpu_restore_hdr_output_event, [none] apps.GpuRestore);
     zox_module(post_processing);
     zox_components_post_processing(world);
     spawn_prefabs_post_processing(world);
@@ -52,7 +30,6 @@ void import_post_processing(ecs* world) {
         "--pixelation", "--nopixelation", "--hdr", "--nohdr", "--hdr-canvas" };
     spawn_launch_args(world, zox_lookup(world, "post_processing"), launch_args,
         sizeof(launch_args) / sizeof(*launch_args));
-    zox_on_add(process_launch_post_processing, [none] args.ArgInvoke);
     // hdr output (fun/output.c): the frame into its canvas before the cameras, encoded after everything's drawn, run by
     //  the camera and app systems (graphics/dat/hdr_output.c)
     zox_hdr_output_begin = hdr_output_begin;

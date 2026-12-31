@@ -2,6 +2,7 @@
 #include "instance_lod.c"
 #include "settings.c"
 #include "mesh_fade.c"
+#include "viewport_clear.c"
 
 void zox_systems_rendering(ecs *world) {
     zox_system_1(
@@ -28,7 +29,6 @@ void zox_systems_rendering(ecs *world) {
         [out] rendering.TextureGPULink,
         [none] core.Initialize,
     );
-    zox_observer(instance_depth_event, EcsOnSet, [in] rendering.RenderDepth);
     zox_system(
         mesh_fade_system,
         zoxp_update,
@@ -36,6 +36,9 @@ void zox_systems_rendering(ecs *world) {
         [in] ?rendering.MeshRenderCount,
         [none] rendering.MeshFading
     );
-    // its settings: spawned under the settings entity, applied when one changes
-    rendering_settings_events(world);
+    zox_system_1(
+        viewport_clear_system,
+        zoxp_begin,
+        0
+    );
 }

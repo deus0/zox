@@ -20,8 +20,20 @@ static void poly_game_terrain_event(iter* it) {
     }
 }
 
+static void process_launch_poly_terrains(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        char* argv[3];
+        if (launch_argument(world, it->entities[i], zox_lookup(world, "poly_terrains"), argv)) {
+            process_arguments_poly_terrains(world, argv, 3);
+        }
+    }
+}
+
 static void zox_events_poly_terrains(ecs* world) {
     zox_on_add(poly_mesh_event, [in] poly_terrains.PolyHeights, [in] poly_terrains.PolyCells, [in] core.Size2,
         [none] poly_terrains.PolyTerrain, [none] core.Dirty);
     zox_on_add(poly_game_terrain_event, [in] games.GameState, [none] games.Game, [none] core.Dirty);
+    zox_on_add(process_launch_poly_terrains, [none] args.ArgInvoke);
+    zox_on_add(poly_map_boot_event, [none] core.Booted);
 }

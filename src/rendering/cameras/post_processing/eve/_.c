@@ -134,6 +134,26 @@ static void post_processing_viewport_camera_event(iter* it) {
     }
 }
 
+static void process_launch_post_processing(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        char* argv[3];
+        if (launch_argument(world, it->entities[i], zox_lookup(world, "post_processing"), argv)) {
+            process_arguments_post_processing(world, argv, 3);
+        }
+    }
+}
+
+static void gpu_dispose_hdr_output_event(iter* it) {
+    zox_sys_world();
+    gpu_dispose_hdr_output(world);
+}
+
+static void gpu_restore_hdr_output_event(iter* it) {
+    zox_sys_world();
+    gpu_restore_hdr_output(world);
+}
+
 void zox_events_post_processing(ecs* world) {
     zox_on_add(post_processing_settings_event, [none] settings.Settings, [none] core.Initialize);
     zox_on_add(camera_grading_event, [none] post_processing.CameraGrading);
@@ -144,4 +164,7 @@ void zox_events_post_processing(ecs* world) {
         [none] settings.Setting,
         [none] core.Dirty,
     );
+    zox_on_add(gpu_dispose_hdr_output_event, [none] apps.GpuDispose);
+    zox_on_add(gpu_restore_hdr_output_event, [none] apps.GpuRestore);
+    zox_on_add(process_launch_post_processing, [none] args.ArgInvoke);
 }

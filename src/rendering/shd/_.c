@@ -19,6 +19,8 @@ zoxc_arrayd(ShaderSource, char);
 #include "fun/io.c"
 #include "sys/load.c"
 #include "sys/requests.c"
+#include "sys/_.c"
+#include "eve/_.c"
 
 void dispose_shaders(ecs *world, void *ctx) {
     dispose_files_shaders();
@@ -35,27 +37,6 @@ void import_shaders(ecs* world) {
     zox_module_dispose(dispose_shaders);
     spawn_prefabs_shaders(world);
     spawn_file_types_shaders(world);
-    zox_on_add(shader_file_manager_event, [none] saves.FileManager, [none] core.Initialize);
-    zox_on_add(shader_file_register_event, [none] shaders.ShaderFile, [none] saves.Loaded);
-    zox_system(
-        shader_file_load_system,
-        zoxp_files,
-        [in] saves.FolderPath,
-        [none] shaders.ShaderFile,
-        [none] core.Loading,
-    );
-    zox_system_immediate(
-        shader_requests_system,
-        zoxp_gpu_upload,
-        [none] saves.FileManager,
-        [none] saves.FilesReady,
-    );
-    zox_on_add(render_resource_request_event, [none] rendering.ShaderRequest);
-    zox_on_add(render_resource_request_event, [none] rendering.MaterialRequest);
-    zox_system(
-        shaders_ready_system,
-        zoxp_update,
-        [none] rendering.ShadersCompiled,
-        [none] !rendering.ShadersReady,
-    );
+    zox_systems_shaders(world);
+    zox_events_shaders(world);
 }

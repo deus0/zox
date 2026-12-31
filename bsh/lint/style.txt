@@ -219,8 +219,9 @@ globals src/graphics/vulkan/fun/views.c 1
 globals src/graphics/vulkan/fun/workers.c 10
 globals src/heights/_.c 1
 globals src/heights/sys/landfill.c 5
-globals src/huds/_.c 2
+globals src/huds/_.c 1
 globals src/huds/com/taskbar.c 1
+globals src/huds/eve/_.c 1
 globals src/huds/fun/huds3.c 5
 globals src/huds/fun/menu_main.c 1
 globals src/huds/fun/pause_canvas.c 4 a game brings its own pause menu
@@ -675,8 +676,8 @@ reach src/controllers/controllers3/sys/walk.c 1
 reach src/controllers/free_roam/sys/move.c 2
 reach src/controllers/free_roam/sys/rotate.c 1
 reach src/controllers/free_roam/sys/toggle.c 3
-reach src/controllers/net/_.c 1
 reach src/controllers/net/bodies.c 2
+reach src/controllers/net/sys/_.c 1
 reach src/controllers/sys/game.c 1
 reach src/debug/fun/lights3/sides.c 2
 reach src/debug/fun/tunks/heights.c 2
@@ -993,10 +994,6 @@ places src/chunks/chunks3/animations/_.c 2
 places src/chunks/chunks3/sys/_.c 1
 places src/classes/_.c 2
 places src/continents/sys/_.c 2
-places src/controllers/controllers2/_.c 2
-places src/controllers/controllers2/sys/_.c 2
-places src/controllers/controllers3/game/_.c 1
-places src/controllers/net/_.c 11
 places src/controllers/sys/_.c 1
 places src/debug/_.c 3
 places src/debug/fun/lights3/_.c 1
@@ -1011,14 +1008,7 @@ places src/editor/sys/_.c 7
 places src/games/_.c 1
 places src/games/net/_.c 5
 places src/games/sys/_.c 2
-places src/geometry/_.c 8
-places src/geometry/capsules/_.c 2
-places src/geometry/lines/_.c 4
-places src/geometry/lines/lines2/_.c 3
-places src/geometry/lines/lines3/_.c 8
 places src/heights/sys/_.c 2
-places src/huds/_.c 3
-places src/huds/net/_.c 3
 places src/inputs/_.c 2
 places src/inputs/sys/settings.c 1
 places src/items/ui/sys/_.c 1
@@ -1026,9 +1016,6 @@ places src/lights/_.c 2
 places src/lights/lights3/_.c 2
 places src/lights/lights3/sys/_.c 3
 places src/lights/lights3/transitions/_.c 4
-places src/meshing/meshing3/_.c 2
-places src/meshing/meshing3/sys/_.c 2
-places src/meshing/meshing3/sys/settings.c 2
 places src/models/_.c 6
 places src/models/sys/_.c 1
 places src/models/sys/settings.c 2
@@ -1037,8 +1024,6 @@ places src/mountains/sys/_.c 2
 places src/musics/_.c 1
 places src/musics/sys/_.c 1
 places src/networking/_.c 3
-places src/npcs/sys/_.c 2
-places src/npcs/sys/settings.c 2
 places src/pals/sys/_.c 9
 places src/pals/sys/settings.c 2
 places src/pals/ui/_.c 7
@@ -1046,7 +1031,6 @@ places src/particles/_.c 15
 places src/particles/particles2/_.c 18
 places src/particles/particles3/_.c 6
 places src/particles/particles3/sys/_.c 1
-places src/physics/physics2/_.c 14
 places src/pickups/_.c 12
 places src/pickups/sys/_.c 1
 places src/players/_.c 1
@@ -1055,15 +1039,7 @@ places src/plots/prof/_.c 6
 places src/projectiles/_.c 12
 places src/raycasts/_.c 8
 places src/reload/eve/registers.c 2
-places src/rendering/_.c 4
-places src/rendering/cameras/_.c 3
-places src/rendering/cameras/post_processing/_.c 3
-places src/rendering/cameras/sys/_.c 1
-places src/rendering/rendering2/_.c 5
-places src/rendering/rendering3/_.c 10
-places src/rendering/shd/_.c 7
-places src/rendering/sys/_.c 1
-places src/rendering/sys/settings.c 2
+places src/rendering/cameras/_.c 1
 places src/saves/_.c 1
 places src/saves/com/_.c 2
 places src/saves/fun/journal.c 1
@@ -1079,12 +1055,7 @@ places src/sounds/sys/settings.c 2
 places src/sounds/tool/_.c 4
 places src/space/_.c 6
 places src/stats/_.c 1
-places src/terrains/poly/_.c 2
-places src/terrains/voxel/_.c 1
-places src/terrains/voxel/gravity/_.c 4
-places src/terrains/voxel/gravity/com.c 6
 places src/terrains/voxel/gravity/dbg.c 1
-places src/terrains/voxel/sys/_.c 2
 places src/textures/_.c 1
 places src/textures/io/_.c 6
 places src/textures/tool/_.c 4

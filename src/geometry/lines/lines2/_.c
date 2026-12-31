@@ -7,23 +7,17 @@
 #include "ins/_.c"
 #include "fun/_.c"
 #include "sys/_.c"
+#include "eve/_.c"
 #ifdef zox_tests
 #include "tst/render.c"
 #endif
 
-static void gpu_restore_lines2_event(iter* it) {
-    zox_sys_world();
-    gpu_restore_lines2(world);
-}
-
 void import_lines2(ecs* world) {
-    zox_on_add(gpu_restore_lines2_event, [none] rendering.RenderingRestored);
     zox_module(lines2);
     zox_components_lines2(world);
-    zoxd(MaterialLine2D);
+    zox_events_lines2(world);
     zox_systems_line2(world);
     spawn_prefabs_lines2D(world);
-    zox_on_add(material_line2D_ready_event, [none] rendering.MaterialReady, [none] lines2.MaterialLine2D);
     zox_shaders_lines2(world);
 #ifdef zox_tests
 #ifndef zox_module_universe

@@ -61,8 +61,6 @@ void zox_systems_terrain(ecs *world) {
         [none] chunks3.Chunk3,
         [none] !core.Initialize,
     );
-    zox_observer(terrain_chunk_initialized_event, EcsOnRemove, [none] voxel_terrains.TerrainChunk,
-        [none] streaming.StreamedChunk, [none] core.Initialize);
     // NOTE: Dies when out of range
     // Streaming Terrain Chunks
     zox_filter(
@@ -128,9 +126,5 @@ void game_state_terrain_event(iter* it) {
         zox_sys_i(GameState, state);
         game_state_terrain(world, e, state->value);
     }
-}
-
-void zox_events_terrain(ecs *world) {
-    zox_on_add(game_state_terrain_event, [in] games.GameState, [none] games.Game, [none] core.Dirty);
 }
 

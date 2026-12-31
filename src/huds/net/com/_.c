@@ -7,7 +7,7 @@ zox_tag(NetPlayersList);    // who they are, there while it's held
 zox_tag(NetPlayerRow);      // a player of it
 zox_tag(NetPlayerRowLink);  // a row -> its peer, or the player's own room or net player
 
-void zoxd_components_netui(ecs* world) {
+void zox_components_netui(ecs* world) {
     zoxd_tag(MenuMultiplayer);
     zoxd_tag(MenuHostPick);
     zoxd_tag(NetRoomRow);

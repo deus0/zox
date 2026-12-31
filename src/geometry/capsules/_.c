@@ -12,7 +12,7 @@
  *    its shape and add Dirty to build it again
  *  - zeland's character looks like one, its collider the same shape (Capsule, terrains/poly/collisions)
  */
-zox_tag(CapsuleMesh);
+#include "com/_.c"
 #include "set/_.c"
 #include "fun/mesh.c"
 #include "pre/_.c"
@@ -24,7 +24,7 @@ zox_tag(CapsuleMesh);
 
 void import_capsules(ecs* world) {
     zox_module(capsules);
-    zoxd_tag(CapsuleMesh);
+    zox_components_capsules(world);
     spawn_prefabs_capsules(world);
     zox_events_capsules(world);
 #ifdef zox_tests

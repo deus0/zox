@@ -41,8 +41,3 @@ void population_map_system(iter* it) {
     }
     zox_sys_on_end();
 } zoxd_system(population_map_system);
-
-// a region starts generating (core Generating): its population map is work to do
-void region_population_generate_event(iter* it) {
-    generate_steps_begin(it, zox_id(GeneratePopulation));
-}

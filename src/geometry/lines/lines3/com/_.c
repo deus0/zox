@@ -16,6 +16,33 @@ typedef struct {
 } ground_grid;
 zoxc(GroundGrid, ground_grid);
 
+typedef struct {
+    gint position;
+    gint color;
+    gint camera_matrix;
+} MaterialLine3D;
+zoxc_custom(MaterialLine3D);
+
+typedef struct {
+    gint t;
+    gint start;
+    gint end;
+    gint color;
+    gint camera_matrix;
+} MaterialLine3DInstanced;
+zoxc_custom(MaterialLine3DInstanced);
+
+typedef struct {
+    gint vertex_position;
+    gint mvp_matrix;
+    gint eye;
+    gint zero;
+    gint line_color;
+    gint x_color;
+    gint z_color;
+} MaterialGroundGrid;
+zoxc_custom(MaterialGroundGrid);
+
 void zox_components_lines3(ecs* world) {
     zoxd_tag(Line3D);
     zoxd_tag(CubeLines);
@@ -30,4 +57,7 @@ void zox_components_lines3(ecs* world) {
     zoxd_float(CubeLineShrink);
     zoxd_byte(CubeLineSides);
     zoxd(GroundGrid);
+    zoxd(MaterialLine3D);
+    zoxd(MaterialLine3DInstanced);
+    zoxd(MaterialGroundGrid);
 }

@@ -23,6 +23,34 @@ void net_news_event(iter* it) {
     }
 }
 
+void net_pause_label_event(iter* it) {
+    zox_sys_world();
+    char text[96];
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_e();
+        if (!net_room_label_text(world, zox_players[0], text, sizeof(text))) {
+            continue;
+        }
+        const byte font_size = zox_huds_element_font_size * ui_scale;
+        const entity label = spawn_text(world, prefab_text, e, (int2) { 0, -font_size }, (float2) { 0.5f, 0 }, font_size,
+            zox_alignment_centre, byte2_single(2 * ui_scale), text, style_font(world, zox_id(Header)), style_font_outline(world, zox_id(Header)));
+        zox_set_unique_name(label, "net_room_label");
+        zox_add(label, NetRoomLabel);
+    }
+}
+
+// welcomed into a room: its player's multiplayer menu closes, as the realm loads
+void net_joined_menu_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_e();
+        const entity player = zox_get_link(world, e, NetLink);
+        net_menu_close(world, zox_valid(player) ? zox_get_link(world, player, CanvasLink) : 0, zox_id(MenuMultiplayer));
+    }
+}
+
 void zox_events_hudsnet(ecs* world) {
+    zox_on_add(net_pause_label_event, [none] huds.MenuPaused);
+    zox_on_add(net_joined_menu_event, [none] networking.NetJoined, [none] networking.NetPlayer);
     zox_observer(net_news_event, EcsOnSet, [in] networking.NetNews);
 }

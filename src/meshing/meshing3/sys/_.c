@@ -12,8 +12,6 @@
 #include "trigger.c"
 
 void zox_systems_meshing3(ecs *world) {
-    // a voxel its entity stops drawing: its chunk draws it again (fun/drawn.c)
-    zox_observer(voxel_drawn_removed, EcsOnRemove, [in] blocks.VoxelLocalPosition, [none] meshing3.VoxelDrawn);
     zox_system(
         vox_texture_system,
         zoxp_update,
@@ -115,7 +113,6 @@ void zox_systems_meshing3(ecs *world) {
         [none] !core.PreInitialize,
         [none] !core.Initialize,
     );
-    zox_observer(chunk_neighbors_changed_event, EcsOnSet, [in] chunks3.ChunkNeighbors, [none] chunks3.Chunk3);
     zox_system(
         chunk_sides_trigger_system,
         zoxp_update,

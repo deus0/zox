@@ -1,14 +1,3 @@
-typedef struct {
-    gint vertex_position;
-    gint mvp_matrix;
-    gint eye;
-    gint zero;
-    gint line_color;
-    gint x_color;
-    gint z_color;
-} MaterialGroundGrid;
-zoxc_custom(MaterialGroundGrid);
-
 MaterialGroundGrid create_MaterialGroundGrid(guint material) {
     return (MaterialGroundGrid) {
         .vertex_position = zox_gpu_get_material_attribute(material, "vertex_position"),

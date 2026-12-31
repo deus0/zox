@@ -12,6 +12,7 @@
 #include "fun/_.c"
 #include "dbg/_.c"
 #include "sys/_.c"
+#include "eve/_.c"
 #ifdef zox_tests
 #include "tst/_.c"
 #endif
@@ -29,6 +30,8 @@ void import_npcs(ecs* world) {
     zox_module(npcs);
     zox_components_characters3_terrain(world);
     zox_systems_characters3_terrain(world);
+    // its settings: spawned under the settings entity, applied when one changes
+    zox_events_characters3_terrain(world);
     spawn_view_character(world);
     spawn_npc_range_arg(world);
     npc_says_npcs(world);

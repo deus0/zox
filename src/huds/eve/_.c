@@ -38,6 +38,28 @@ void player_state_huds_event(iter* it) {
     player_state_each(it, player_state_respawn_ui);
 }
 
+static void process_launch_huds(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        char* argv[3];
+        if (launch_argument(world, it->entities[i], zox_lookup(world, "huds"), argv)) {
+            process_arguments_huds(world, argv, 3);
+        }
+    }
+}
+
+// --continue (its own arg): the newest save continued at boot, a new realm if none (huds/eve/new_game.c)
+static entity huds_continue_arg = 0;
+
+static void process_launch_continue(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        if (huds_continue_arg && zox_get_link(world, it->entities[i], ArgLink) == huds_continue_arg) {
+            zox_autostart_continue = 1;
+        }
+    }
+}
+
 void zox_events_huds(ecs* world) {
     zox_on_add(ui_scale_huds_event, [none] ui.SettingUIScale, [none] settings.Setting, [none] core.Dirty);
     zox_on_add(setting_released_event, [in] interactions.DraggableState, [none] interactions.SlideEvent, [none] core.Dirty);
@@ -54,4 +76,7 @@ void zox_events_huds(ecs* world) {
     zox_observer(disconnect_screen_hide, EcsOnRemove, [none] inputs.DeviceLost, [none] players.Player);
     zox_on_add(tap_particles_start_event, [none] interactions.Press, [none] !interactions.SilentHold, [none] ui_containers.DataUI, [none] widgets.Icon);
     zox_on_add(hold_particles_star_event, [none] interactions.HoldCompleted, [none] !interactions.SilentHold, [none] ui_containers.DataUI, [none] widgets.Icon);
+    zox_on_add(game_ui_shaders_ready_event, [none] rendering.ShadersReady);
+    zox_on_add(process_launch_huds, [none] args.ArgInvoke);
+    zox_on_add(process_launch_continue, [none] args.ArgInvoke);
 }

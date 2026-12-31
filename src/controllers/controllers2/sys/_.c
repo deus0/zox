@@ -9,6 +9,4 @@ void zox_systems_controllers2(ecs *world) {
         [in] inputs.ZeviceStick,
         [none] inputs.ActionMove
     );
-    zox_on_add(player_game2_start_event, [in] players.PlayerState, [none] players.Player2, [none] core.Dirty);
-    zox_on_add(player_game2_end_event, [in] players.PlayerState, [none] players.Player2, [none] core.Dirty);
 }

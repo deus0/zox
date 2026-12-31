@@ -30,28 +30,6 @@ byte zox_disable_screen_fader = 0;
     #include "net/_.c"
 #endif
 
-static void process_launch_huds(iter* it) {
-    zox_sys_world();
-    for (int i = 0; i < it->count; i++) {
-        char* argv[3];
-        if (launch_argument(world, it->entities[i], zox_lookup(world, "huds"), argv)) {
-            process_arguments_huds(world, argv, 3);
-        }
-    }
-}
-
-// --continue (its own arg): the newest save continued at boot, a new realm if none (huds/eve/new_game.c)
-static entity huds_continue_arg = 0;
-
-static void process_launch_continue(iter* it) {
-    zox_sys_world();
-    for (int i = 0; i < it->count; i++) {
-        if (huds_continue_arg && zox_get_link(world, it->entities[i], ArgLink) == huds_continue_arg) {
-            zox_autostart_continue = 1;
-        }
-    }
-}
-
 void import_huds(ecs* world) {
     zox_module(huds);
     ui_window3_pose = huds3_window_pose;
@@ -62,11 +40,8 @@ void import_huds(ecs* world) {
     zox_systems_game_ui(world);
     spawn_prefabs_game_ui(world);
     zox_events_huds(world);
-    zox_on_add(game_ui_shaders_ready_event, [none] rendering.ShadersReady);
     spawn_launch_arg(world, zox_lookup(world, "huds"), "--autostart");
-    zox_on_add(process_launch_huds, [none] args.ArgInvoke);
     huds_continue_arg = spawn_launch_arg(world, zox_lookup(world, "huds"), "--continue");
-    zox_on_add(process_launch_continue, [none] args.ArgInvoke);
     spawn_taskbar_manager(world);
     add_taskbar_button(world, (TaskbarData) {
         .index = 10,

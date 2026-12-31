@@ -1,6 +1,7 @@
 zox_tag(CharactersSpawned);
 zoxc_byte(NpcSpawnZone);
 zoxc_dirty(NpcSpawnZone);   // it changed: spawns wait till it settles, a chunk leaving it readies to spawn again
+zoxc_system_dirty(NpcSpawnZone);
 zox_tag(ChunkCharacters);  // links a terrain chunk to the npcs it spawned, their home
 zox_tag(ElderLink);        // a terrain chunk to its town's elder, while it's about (sys/elder.c)
 zox_tag(MerchantLink);     // a terrain chunk to its shop's merchant, the same (sys/merchant.c)

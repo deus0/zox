@@ -20,9 +20,11 @@
  *    (terrain_gravity_system), and stands on it: its up turned to its gravity's (gravity_upright_system), a Balanced one by its own torque (balance3_system)
  *  - debug: the gizmos' Gravity button draws the fields round the camera (dbg.c)
  */
-#include "com.c"
+#include "com/_.c"
 #include "fun.c"
 #include "sys.c"
+#include "sys/_.c"
+#include "eve/_.c"
 #include "dbg.c"
 
 void prefab_add_gravity(ecs* world) {
@@ -32,24 +34,8 @@ void prefab_add_gravity(ecs* world) {
 void import_gravities(ecs* world) {
     zox_module(gravities);
     zox_components_gravities(world);
-    zox_on_add(on_gravity_voxels, [none] chunks3.VoxelNodeDirty, [none] gravities.GravityOctree);
-    zox_on_add(on_gravity_dirty, [none] gravities.GravityDirty);
-    zox_system(
-        terrain_gravity_system,
-        zoxp_update,
-        [in] transforms3.Position3D,
-        [out] physics3.Gravity3D,
-        [none] gravities.TerrainGravity
-    );
-    zox_system(
-        gravity_upright_system,
-        zoxp_update,
-        [in] physics3.Gravity3D,
-        [out] transforms3.Rotation3D,
-        [none] gravities.TerrainGravity,
-        [none] !physics3.Balanced,          // those right themselves by a torque (balance3_system)
-        [none] !physics.DisableMovement     // laid on a bed (beds), held by something else
-    );
+    zox_systems_gravity(world);
+    zox_events_gravity(world);
     zoxd_systems_gravity_debug(world);
     prefab_add_gravity(world);
 }

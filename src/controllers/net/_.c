@@ -16,9 +16,8 @@
  *
  *  Off with zox_disable_net.
  */
-zox_tag(NetBody);           // a character standing in for a peer: its transform streamed, its body a player's
-zox_tag(NetBodyLink);       // a peer -> the character standing in for it
-zox_tag(NetPeerLink);       // a character -> the peer it stands in for, deleted with it
+#include "com/_.c"
+
 entity prefab_net_body;
 
 // a peer's body: a skeleton character, like a player's, that physics moves but doesn't pull down or collide (its
@@ -42,103 +41,17 @@ void spawn_prefabs_controllers_net(ecs* world) {
 #include "sys/_.c"
 #include "eve/_.c"
 
-// what a player's room or net player streams: its character, as it changes (spawned, respawned)
-void net_character_link_system(iter* it) {
-    zox_sys_on_begin();
-    zox_sys_world();
-    for (int i = 0; i < it->count; i++) {
-        zox_sys_e();
-        const entity link = zox_get_link(world, e, NetLink);
-        if (!zox_valid(link)) {
-            continue;
-        }
-        const entity character = zox_get_link(world, e, CharacterLink);
-        if (zox_get_link(world, link, NetTransformLink) != character) {
-            zox_set_link(world, link, NetTransformLink, zox_valid(character) ? character : 0);
-        }
-        if (zox_valid(character) && !zox_has(character, NetOnGround)) {
-            zox_add(character, NetOnGround);
-        }
-        // joined and not spawned yet: it spawns at the host's character (once it's heard of it)
-        if (!zox_has(link, NetJoined) || zox_valid(character)) {
-            continue;
-        }
-        entity peers[zox_net_peers_max];
-        const uint count = net_peers(world, link, peers, zox_net_peers_max);
-        const entity host = net_peer_by_id(world, peers, count, zox_net_host_peer);
-        if (zox_valid(host)) {
-            zox_setv(e, SpawnPosition, zox_getv(host, NetPosition));
-        }
-    }
-    zox_sys_on_end();
-} zoxd_system(net_character_link_system);
-
-// the game's end: a joined player's own seed and spawn go (its next game is its own)
-void game_state_controllers_net_event(iter* it) {
-    zox_sys_world();
-    zox_sys_begin();
-    zox_sys_in(GameState);
-    for (int i = 0; i < it->count; i++) {
-        zox_sys_i(GameState, state);
-        if (state->value != zox_game_state_the_end) {
-            continue;
-        }
-        for (int j = 0; j < players_playing; j++) {
-            const entity player = zox_players[j];
-            if (zox_valid(player) && zox_has(player, SpawnPosition)) {
-                zox_remove(player, SpawnPosition);
-            }
-            if (zox_valid(player) && zox_has(player, Seed)) {
-                zox_remove(player, Seed);
-            }
-        }
-    }
-}
-
 #ifdef zox_tests
 #include "tst/_.c"
 #endif
 
 void import_controllersnet(ecs* world) {
     zox_module(controllersnet);
-    zoxd_tag(NetBody);
-    zoxd_nf_link(NetBodyLink);
-    zoxd_nf_link_owned(NetPeerLink);
+    zox_components_controllers_net(world);
     spawn_prefabs_controllers_net(world);
-    zox_system(
-        net_character_link_system,
-        zoxp_update,
-        [none] players.Player
-    );
+    zox_systems_controllers_net(world);
     define_systems_controllersnet(world);
     zox_events_controllersnet(world);
-    // main thread: it spawns characters
-    zox_system_1(
-        net_body_spawn_system,
-        zoxp_spawn,
-        [in] core.Seed,
-        [in] networking.NetPosition,
-        [in] networking.NetRotation,
-        [none] networking.NetPeer
-    );
-    zox_system(
-        net_body_follow_system,
-        zoxp_update,
-        [in] transforms3.Position3D,
-        [out] physics3.Velocity3D,
-        [out] transforms3.Rotation3D,
-        [out] physics.Grounded,
-        [none] controllersnet.NetBody
-    );
-    // main thread: it spawns gear items
-    zox_system_1(
-        net_body_equips_system,
-        zoxp_spawn,
-        [in] characters.GenerateCharacter,
-        [out] parts.BodyDirty,
-        [none] controllersnet.NetBody
-    );
-    zox_on_add(game_state_controllers_net_event, [in] games.GameState, [none] games.Game, [none] core.Dirty);
 #ifdef zox_tests
     zox_tsts_controllers_net();
 #endif

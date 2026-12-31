@@ -30,11 +30,11 @@ int stream_slots_lod = 0, stream_slots_distance = 0, stream_slots_spawn = 0;
 #include "pre/_.c"
 #include "ins/_.c"
 #include "fun/_.c"
-#include "eve/_.c"
 #include "dbg/_.c"
 #include "sys/_.c"
 #include "collisions/_.c"
 #include "gravity/_.c"
+#include "eve/_.c"
 #ifdef zox_tests
 #include "tst/_.c"
 #endif
@@ -51,16 +51,6 @@ void zox_tst_level_terrain() {
 }
 #endif
 
-static void process_launch_voxel_terrains(iter* it) {
-    zox_sys_world();
-    for (int i = 0; i < it->count; i++) {
-        char* argv[3];
-        if (launch_argument(world, it->entities[i], zox_lookup(world, "voxel_terrains"), argv)) {
-            process_arguments_terrain(world, argv, 3);
-        }
-    }
-}
-
 void import_voxel_terrains(ecs* world) {
     zox_module(voxel_terrains);
     zox_components_terrain(world);
@@ -76,7 +66,6 @@ void import_voxel_terrains(ecs* world) {
     static const char* launch_args[] = { "--gpu_meshing", "--greedy_meshing", "--no_greedy_meshing", "--vox_gpu_meshing",
         "--vox_cpu_meshing", "--cpu_meshing", "--flatlands", "--coarse", "--tiny", "--medium", "--near", "--far", "--vertical", "--large" };
     spawn_launch_args(world, zox_lookup(world, "voxel_terrains"), launch_args, 14);
-    zox_on_add(process_launch_voxel_terrains, [none] args.ArgInvoke);
     spawn_prefabs_terrain(world);
     zox_events_terrain(world);
     zox_add_module(terrain_collisions);

@@ -46,20 +46,3 @@ void rendering_settings_on_dirty(iter* it) {
         }
     }
 }
-
-static void rendering_settings_event(iter* it) {
-    zox_sys_world();
-    for (int i = 0; i < it->count; i++) {
-        rendering_settings(world, it->entities[i]);
-    }
-}
-
-void rendering_settings_events(ecs* world) {
-    zox_on_add(rendering_settings_event, [none] settings.Settings, [none] core.Initialize);
-    zox_on_add(
-        rendering_settings_on_dirty,
-        [in] core.ZoxName,
-        [none] settings.Setting,
-        [none] core.Dirty,
-    );
-}

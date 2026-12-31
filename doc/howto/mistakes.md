@@ -475,3 +475,7 @@ Tests stopped saving pictures and reading them back, so their pixel counters too
 of the same folder kept giving a name: C passes one pointer for the other with a warning nobody read, it counted text as colours and failed
 only in CI. The helper also took its size from the first test's own variable, 0 in any other test. Four tests of a game broke the same way.
 When a shared function's arguments change, grep every use before the first build, and what it needs comes in as an argument.
+
+## A stash dropped blind, 2026-12-31
+To see if a test failed without its change, a task ran `git stash`, a failed `git stash pop` and then `git stash drop`. It dropped its own only
+by luck: every worktree shares one list of stashes, and the top one can be anyone's. Commit on the branch first, then compare with master.

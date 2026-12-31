@@ -26,33 +26,11 @@ entity material_basic3D;
 #include "tst/_.c"
 #endif
 
-static void gpu_dispose_rendering3_event(iter* it) {
-    zox_sys_world();
-    gpu_dispose_rendering3(world);
-}
-
-static void gpu_restore_rendering3_event(iter* it) {
-    zox_sys_world();
-    gpu_restore_rendering3(world);
-}
-
 void import_rendering3(ecs* world) {
-    zox_on_add(gpu_dispose_rendering3_event, [none] apps.GpuDispose);
-    zox_on_add(gpu_restore_rendering3_event, [none] rendering.RenderingRestored);
     zox_module(rendering3);
     zox_gpu_share_block("InstanceMatrices", zox_instance_matrices_binding);
     zox_components_rendering3(world);
     zox_systems_basics3(world);
-    zox_on_add(material_basic3D_ready_event, [none] rendering.MaterialReady, [none] rendering3.MaterialBasic3D);
-    zox_on_add(material_colored3D_ready_event, [none] rendering.MaterialReady, [none] rendering3.MaterialColored3D);
-    zox_on_add(material_colored3D_lit_ready_event, [none] rendering.MaterialReady, [none] rendering3.MaterialColoredLit3D);
-    zox_on_add(material_colored3D_faces_ready_event, [none] rendering.MaterialReady, [none] rendering3.MaterialColoredFaces3D);
-    zox_on_add(material_element3_ready_event, [none] rendering.MaterialReady, [none] rendering3.MaterialTextured3D);
-    zox_on_add(material_bone_ready_event, [none] rendering.MaterialReady, [none] rendering3.MaterialBone);
-#ifndef zox_disable_rendering_instances
-    zox_on_add(material_vox_instance_ready_event, [none] rendering.MaterialReady, [none] rendering3.MaterialVoxInstance);
-    zox_on_add(material_vox_instance_sway_ready_event, [none] rendering.MaterialReady, [none] rendering3.MaterialVoxInstanceSway);
-#endif
     zox_shaders_rendering3(world);
 #ifdef zox_tests
     zox_tsts_rendering3(world);

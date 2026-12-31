@@ -1,11 +1,5 @@
 // uses custom fadeout with fog!
 //  - its shader and material are entities (restored with the rest), their uniform locations a component on the material
-typedef struct {
-    gint position;
-    gint color;
-    gint camera_matrix;
-} MaterialLine3D;
-zoxc_custom(MaterialLine3D);
 
 MaterialLine3D create_MaterialLine3D(guint material) {
     return (MaterialLine3D) {
@@ -17,14 +11,6 @@ MaterialLine3D create_MaterialLine3D(guint material) {
 
 // instanced: every line in one draw, like particles (line3D_instanced.vert)
 //  - line_t is per vertex (0, 1), the line's start, end and color are per instance
-typedef struct {
-    gint t;
-    gint start;
-    gint end;
-    gint color;
-    gint camera_matrix;
-} MaterialLine3DInstanced;
-zoxc_custom(MaterialLine3DInstanced);
 
 MaterialLine3DInstanced create_MaterialLine3DInstanced(guint material) {
     return (MaterialLine3DInstanced) {

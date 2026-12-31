@@ -18,6 +18,7 @@ byte zox_new_ui_renderer = 1;
 #include "shd/_.c"
 #include "fun/gpu_links.c"
 #include "fun/initialize.c"
+#include "eve/_.c"
 #ifdef zox_tests
     #include "tst/fixture.c"   // before rendering2 and rendering3's tests
 #endif
@@ -30,68 +31,27 @@ byte zox_new_ui_renderer = 1;
     #include "tst/_.c"
 #endif
 
-// void viewport_clear(ecs* world) {
-void viewport_clear_system(iter* it) {
-    zox_sys_on_begin();
-    float4 clear = color_to_float4(viewport_clear_color);
-    zox_gpu_set_clear_color(clear);
-    zox_gpu_clear_viewport();
-    zox_sys_on_end();
-} zoxd_system(viewport_clear_system);
-
-static void process_launch_rendering(iter* it) {
-    zox_sys_world();
-    for (int i = 0; i < it->count; i++) {
-        char* argv[3];
-        if (launch_argument(world, it->entities[i], zox_lookup(world, "rendering"), argv)) {
-            process_arguments_rendering(world, argv, 3);
-        }
-    }
-}
-
-static void gpu_dispose_rendering_event(iter* it) {
-    zox_sys_world();
-    gpu_dispose_rendering(world);
-}
-
-static void gpu_restore_rendering_event(iter* it) {
-    zox_sys_world();
-    gpu_restore_rendering(world);
-    for (int i = 0; i < it->count; i++) {
-        zox_add(it->entities[i], RenderingRestored);
-        zox_remove(it->entities[i], RenderingRestored);
-    }
-}
-
 void import_rendering(ecs* world) {
     zox_module(rendering);
     zox_launch_help("Game",
         "        --fog <n>           the Fog setting, 0 to 1 (i.e. 0.03 to see far)\n"
         "        --fades, --nofades  the Fades setting: chunks dithered in and out, or shown at once\n");
-    zox_on_add(gpu_dispose_rendering_event, [none] apps.GpuDispose);
-    zox_on_add(gpu_restore_rendering_event, [none] apps.GpuRestore);
     zox_gpu_share_block("RenderView", zox_render_view_binding);
     zox_gpu_share_block("RenderEyes", zox_render_eyes_binding);
     initialize_render_loop();
     // ecs defines
     zox_components_rendering(world);
     zox_systems_rendering(world);
+    zox_events_rendering(world);
     spawn_prefabs_rendering(world);
     static const char* launch_args[] = { "-e", "--opengles", "--nopost", "--fog", "--fades", "--nofades" };
     spawn_launch_args(world, zox_lookup(world, "rendering"), launch_args, 6);
-    zox_on_add(process_launch_rendering, [none] args.ArgInvoke);
     zox_module_dispose(on_module_dispose_rendering);
     // prefab spawning
     zox_add_module(shaders);
     zox_add_module(rendering2);
     zox_add_module(rendering3);
     zox_add_module(render_cameras);
-    // add_to_update_loop(viewport_clear);
-    zox_system_1(
-        viewport_clear_system,
-        zoxp_begin,
-        0
-    );
     if (headless) {     // no gpu to clear with: its calls aren't loaded
         zox_disable(zox_id(viewport_clear_system));
     }

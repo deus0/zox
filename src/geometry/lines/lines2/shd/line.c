@@ -1,12 +1,3 @@
-// 2D lines' material, an entity (restored with the rest), its uniform locations a component on it
-typedef struct {
-    gint position;
-    gint color;
-    gint depth;
-    gint camera_matrix;
-} MaterialLine2D;
-zoxc_custom(MaterialLine2D);
-
 MaterialLine2D create_MaterialLine2D(guint material) {
     return (MaterialLine2D) {
         .position = zox_gpu_get_material_attribute(material, "position"),

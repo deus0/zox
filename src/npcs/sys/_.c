@@ -8,8 +8,6 @@
 #include "heat.c"
 #include "homes.c"
 
-zoxc_system_dirty(NpcSpawnZone);
-
 void zox_systems_characters3_terrain(ecs* world) {
     zoxd_system_dirty(NpcSpawnZone);
     zox_system_1(
@@ -30,7 +28,6 @@ void zox_systems_characters3_terrain(ecs* world) {
         [none] npcs.GeneratePopulation,
         [none] !towns.GenerateTowns     // from its towns
     );
-    zox_on_add(region_population_generate_event, [out] core.GenerateCounter, [none] regions.Region, [none] core.Generating);
     zox_system(
         characters_can_spawn_system,
         zoxp_update,
@@ -114,6 +111,4 @@ void zox_systems_characters3_terrain(ecs* world) {
         [none] characters.Ghost,
         [none] !physics.DisableMovement
     );
-    // its settings: spawned under the settings entity, applied when one changes
-    npcs_settings_events(world);
 }

@@ -138,5 +138,11 @@ void zox_systems_controllers3(ecs *world) {
         [out] bones.WalkState,
         [none] bones.Skeleton
     );
+    zox_system(
+        player_pause_system,
+        zoxp_update,
+        [in] players.PlayerStateDirty,
+        [none] players.Player
+    );
 
 }
