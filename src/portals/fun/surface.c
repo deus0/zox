@@ -74,31 +74,16 @@ byte portal_surface(ecs* world, entity terrain, const quad3* q) {
     return on ? portal_surface_solid : portal_surface_none;
 }
 
-// does a quad overlap a portal in its world, but for one
-static byte portal_overlaps(ecs* world, entity terrain, const quad3* q, entity except) {
-    const float thick = 0.1f;
-    const float side = 0.01f;     // two side by side don't
-    const obb box = obb_new(q->position, q->rotation, (float3) { q->half.x - side, q->half.y - side, thick });
-    byte overlaps = 0;
-    zox_each_begin(Portal);
-        if (overlaps || e == except || zox_get_link(world, e, TerrainLink) != terrain) {
-            continue;
-        }
-        const quad3 other = portal_quad(world, e);
-        const obb box2 = obb_new(other.position, other.rotation, (float3) { other.half.x, other.half.y, thick });
-        float3 normal;
-        float depth;
-        overlaps = obb_contact(&box, &box2, &normal, &depth);
-    zox_each_end();
-    return overlaps;
-}
-
 // finds a portal room on the surface it's put on: where it is, else the nearest place along it, up to half its size away
 //  - `step` metres at a time, at least a block away
 //  - all of it on solid blocks (a chunk that isn't there has none), nothing in front of it, over no other portal (`except` aside: the one it replaces)
 //  - 0 without any, the quad as it was
+//  - with no terrain it's on the solid boxes (fun/boxes.c)
 byte portal_surface_fit(ecs* world, entity terrain, quad3* q, float step, entity except) {
-    const entity realm = zox_valid(terrain) ? voxel_ground_realm(world, terrain) : 0;
+    if (!zox_valid(terrain)) {
+        return portal_boxes_fit(world, q, step, except);
+    }
+    const entity realm = voxel_ground_realm(world, terrain);
     if (!realm) {
         return 0;
     }

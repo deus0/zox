@@ -2,8 +2,15 @@
 //  gathered once a run of a system for the capsules it moves, nothing kept. And a capsule's push out of them
 typedef struct {
     obb* boxes;
+    entity* entities;   // whose each is
     int count;
 } collider_boxes3;
+
+static inline void collider_boxes3_dispose(collider_boxes3* boxes) {
+    zox_free(boxes->boxes);
+    zox_free(boxes->entities);
+    *boxes = (collider_boxes3) { 0 };
+}
 
 static inline collider_boxes3 collider_boxes3_gather(ecs* world) {
     collider_boxes3 found = { 0 };
@@ -13,12 +20,55 @@ static inline collider_boxes3 collider_boxes3_gather(ecs* world) {
         if (found.count + it.count > held) {
             held = int_max(found.count + it.count, held * 2);
             found.boxes = zox_realloc(found.boxes, held * sizeof(obb));
+            found.entities = zox_realloc(found.entities, held * sizeof(entity));
         }
         for (int i = 0; i < it.count; i++) {
+            found.entities[found.count] = it.entities[i];
             found.count += collider_moving_box(world, it.entities[i], &found.boxes[found.count]);
         }
     }
     return found;
+}
+
+// the same with a way through them (a body's ColliderHole): each it goes in cut round it. The caller disposes both
+static inline collider_boxes3 collider_boxes3_open(const collider_boxes3* boxes, const obb* hole) {
+    collider_boxes3 open = { 0 };
+    if (!boxes->count) {
+        return open;
+    }
+    int held = boxes->count + 12;
+    open.boxes = zox_realloc(NULL, held * sizeof(obb));
+    open.entities = zox_realloc(NULL, held * sizeof(entity));
+    for (int i = 0; i < boxes->count; i++) {
+        obb left[6];
+        const int count = obb_cut(&boxes->boxes[i], hole, left);
+        if (open.count + count > held) {
+            held = held * 2 + 6;
+            open.boxes = zox_realloc(open.boxes, held * sizeof(obb));
+            open.entities = zox_realloc(open.entities, held * sizeof(entity));
+        }
+        for (int j = 0; j < count; j++) {
+            open.entities[open.count] = boxes->entities[i];
+            open.boxes[open.count++] = left[j];
+        }
+    }
+    return open;
+}
+
+// the first of them a way from one point to another goes in: its place in them, -1 for none, how far along (0 to 1) and the way out there
+static inline int collider_boxes3_ray(const collider_boxes3* boxes, float3 from, float3 to, float* along, float3* normal) {
+    int first = -1;
+    *along = 1;
+    for (int i = 0; i < boxes->count; i++) {
+        float at;
+        float3 out;
+        if (obb_ray(&boxes->boxes[i], from, to, &at, &out) && (first < 0 || at < *along)) {
+            first = i;
+            *along = at;
+            *normal = out;
+        }
+    }
+    return first;
 }
 
 // how far a line's point is past a box's half sizes, 0 on the axes it's inside on

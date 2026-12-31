@@ -1,5 +1,6 @@
 #include "near.c"
 #include "loose.c"
+#include "box.c"
 
 void zox_systems_loose3(ecs* world) {
     // before the bodies' own steps: it reads the frame's forces and adds what they do to each other
@@ -28,5 +29,22 @@ void zox_systems_loose3(ecs* world) {
         zoxp_follow,
         [in] OnLoose3D,
         [out] physics.Grounded
+    );
+}
+
+// after the bodies' own steps (physics3): where their move really left them
+void zox_systems_loose3_boxes(ecs* world) {
+    zox_system(
+        loose_box_collision_system,
+        zoxp_physics,
+        [in] transforms3.Bounds3D,
+        [in] transforms3.Rotation3D,
+        [out] transforms3.Position3D,
+        [out] physics3.Velocity3D,
+        [out] physics3.Omega3D,
+        [out] physics.Grounded,
+        [out] loose3.GroundNormal,
+        [none] loose3.Loose3D,
+        [none] !colliders.NoClip
     );
 }

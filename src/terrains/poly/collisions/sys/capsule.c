@@ -29,6 +29,6 @@ void poly_capsule_collision_system(iter* it) {
         physics3_capsule_frame(world, e, &ground, &capsule, dt, &position->value, &velocity->value, &grounded->value);
         poly_feet(world, e, ground.heights, ground.origin, position->value.y + capsule.offset.y - capsule.height * 0.5f);
     }
-    zox_free(ground.boxes.boxes);
+    collider_boxes3_dispose(&ground.boxes);
     zox_sys_on_end();
 } zoxd_system(poly_capsule_collision_system);

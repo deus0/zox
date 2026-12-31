@@ -255,3 +255,41 @@ static inline byte obb_ray(const obb* b, const float3 from, const float3 to, flo
     *along = in;
     return in >= 0 && in <= out;
 }
+
+// what's left of a box with another cut out of it: up to 6 boxes round the hole, turned as it is. How many, itself if they're apart
+//  - the hole's as the box sees it: the box round it along its own axes
+static inline int obb_cut(const obb* b, const obb* hole, obb left[6]) {
+    const float3 d = float3_sub(hole->centre, b->centre);
+    float low[3] = { -b->half.x, -b->half.y, -b->half.z }, high[3] = { b->half.x, b->half.y, b->half.z };
+    float from[3], to[3];
+    for (byte i = 0; i < 3; i++) {
+        const float middle = float3_dot(d, b->axes[i]), reach = obb_reach(hole, b->axes[i]);
+        from[i] = middle - reach;
+        to[i] = middle + reach;
+        if (from[i] >= high[i] || to[i] <= low[i]) {
+            left[0] = *b;
+            return 1;
+        }
+    }
+    int count = 0;
+    for (byte i = 0; i < 3; i++) {
+        const float ends[2][2] = { { low[i], from[i] }, { to[i], high[i] } };
+        for (byte side = 0; side < 2; side++) {
+            if (ends[side][1] - ends[side][0] < 1e-3f) {
+                continue;
+            }
+            obb piece = { b->centre, { b->axes[0], b->axes[1], b->axes[2] }, float3_zero };
+            float half[3];
+            for (byte j = 0; j < 3; j++) {
+                const float begin = j == i ? ends[side][0] : low[j], end = j == i ? ends[side][1] : high[j];
+                half[j] = (end - begin) * 0.5f;
+                piece.centre = float3_add(piece.centre, float3_scale(b->axes[j], (begin + end) * 0.5f));
+            }
+            piece.half = (float3) { half[0], half[1], half[2] };
+            left[count++] = piece;
+        }
+        low[i] = fmaxf(low[i], from[i]);
+        high[i] = fminf(high[i], to[i]);
+    }
+    return count;
+}

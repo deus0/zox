@@ -18,8 +18,14 @@ void capsule_box_collision_system(iter* it) {
         zox_sys_o(Position3D, position);
         zox_sys_o(Velocity3D, velocity);
         zox_sys_o(Grounded, grounded);
-        physics3_capsule_frame(world, e, &ground, &capsule, dt, &position->value, &velocity->value, &grounded->value);
+        if (zox_has(e, ColliderHole)) {
+            collider_ground3 open = { .boxes = collider_boxes3_open(&ground.boxes, &zox_get(e, ColliderHole)->value) };
+            physics3_capsule_frame(world, e, &open, &capsule, dt, &position->value, &velocity->value, &grounded->value);
+            collider_boxes3_dispose(&open.boxes);
+        } else {
+            physics3_capsule_frame(world, e, &ground, &capsule, dt, &position->value, &velocity->value, &grounded->value);
+        }
     }
-    zox_free(ground.boxes.boxes);
+    collider_boxes3_dispose(&ground.boxes);
     zox_sys_on_end();
 } zoxd_system(capsule_box_collision_system);
