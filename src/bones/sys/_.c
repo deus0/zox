@@ -143,6 +143,8 @@ void zox_systems_bones(ecs *world) {
         [out] bones.JumpCrouch,
         [out] bones.WalkBob,
         [out] bones.MotionVelocity,
+        [out] bones.HipsTilt,
+        [out] bones.IdlePhase,
         [out] bones.MotionLean,
         [out] bones.MotionLeanSpeed,
         [in] bones.FeetDrop,

@@ -3,6 +3,10 @@ zoxc_float4(JointPose);     // the turn on its parent it's asked for (bone_pose_
 typedef struct {
     float4 pose;            // what it was asked for last frame, zeros as it's not known
     float3 speed;           // radians a second that went then, its own axes
+    float3 loose;           // how far it's swung off that by being carried (fun/loose.c), its parent's axes
+    float3 loose_speed;
+    float3 went;            // its joint's place then, metres a second
+    float3 turned;          // and its parent, radians a second, the world's
 } joint_drive;
 zoxc(JointDrive, joint_drive);
 // what a joint carries at rest, all that hangs from it (fun/weigh.c)

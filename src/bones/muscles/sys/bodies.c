@@ -4,6 +4,7 @@
 //    comes apart
 //  - its pose is what it's asked for (JointPose), its muscle turns it there (fun/muscle.c). It's a turn over the whole
 //    body: a chest still on its way leaves its arm more to turn, not its hand off its place
+//  - a game's can be loose on their joints (limb_loose, fun/loose.c): carried off they trail, stopped they swing on
 //  - its joint's limits hold it whatever asks (joint_limit: a hinge's bend, a ball's twist and swing, parts/sys/bones.c)
 //  - its limbs are stopped by what they touch, the terrain's cells round it (BoneGround) as they're turned (fun/touch.c)
 //  - its spin is what it turned by, so what stopped it (a limit, the ground) leaves it none to go on with
@@ -118,24 +119,50 @@ static float bone_held(ecs* world, entity hand, const body_bone* bone, float* of
     return zox_getv(hand, HandLoad);
 }
 
-static void bone_muscle_turn(ecs* world, muscle_body* b, body_bone* bone, entity hand, float dt, float tone, byte tracked, float rate) {
+// how loose it is on its joint: a limb the ik has (a planted foot's, a hand on its target) isn't
+static float bone_loose_share(ecs* world, entity skeleton, const body_bone* bone) {
+    if (limb_loose <= 0 || !zox_valid(bone->root) || zox_has(bone->e, FingerBone)) {
+        return 0;
+    }
+    const float weight = zox_has(bone->root, IKWeight) ? zox_getv(bone->root, IKWeight) : 0;
+    if (zox_has(bone->root, HeadBone)) {
+        const byte looks = zox_has(skeleton, LookTarget) && zox_valid(zox_getv(skeleton, LookTarget));
+        return limb_loose * head_loose_share * (looks ? head_loose_look : 1);
+    }
+    return limb_loose * (1 - fminf(1, weight));
+}
+
+static void bone_muscle_turn(ecs* world, entity skeleton, muscle_body* b, body_bone* bone, entity hand, float dt, float tone, byte tracked, float rate) {
     const float4 parent = muscle_parent_rotation(b, bone);
     const float4 asked = bone->parent < 0 ? b->rotation : b->bones[bone->parent].pose_world;
     const byte free = bone_free(world, bone->root);
-    const float4 pose = free ? bone->pose : bone_joint_limit(world, bone->e, bone->pose);
-    bone->pose_world = quaternion_rotate(asked, pose);
-    const float3 goes = muscle_goes(&zox_getm(bone->e, JointDrive)->value, pose, dt);
-    float4 target = quaternion_rotate(quaternion_inverse(parent), bone->pose_world);
-    target = free ? target : bone_joint_limit(world, bone->e, target);
-    const float3 gap = physics3_rotation_turn(quaternion_rotate(quaternion_inverse(bone->was), target));
-    if (bone_joined(world, bone->root, tracked)) {
-        bone->spin = float3_scale(gap, fminf(rate, 1 / dt));
-        return;
-    }
+    float4 pose = free ? bone->pose : bone_joint_limit(world, bone->e, bone->pose);
     const joint_load* load = &zox_get(bone->e, JointLoad)->value;
     float off;
     float3 lever = float3_zero;
     const float held = bone_held(world, hand, bone, &off, &lever);
+    joint_drive* drive = &zox_getm(bone->e, JointDrive)->value;
+    float4 loose = quaternion_identity;
+    const byte joined = bone_joined(world, bone->root, tracked);
+    if (limb_loose > 0 && !joined) {
+        muscle_place(b, bone);
+        const float3 went = float3_scale(float3_sub(bone->point, zox_getv(bone->e, Position3D)), 1 / dt);
+        const float3 turned = float3_scale(physics3_rotation_turn(quaternion_rotate(parent, quaternion_inverse(zox_getv(zox_get_parent(world, bone->e), Rotation3D)))), 1 / dt);
+        const float3 moment = float3_add(float3_scale(float4_rotate_float3(quaternion_rotate(parent, bone->was), load->centre), load->mass), float3_scale(lever, held));
+        loose = muscle_loose(drive, moment, load->inertia + held * off * off, parent, went, turned, bone_loose_share(world, skeleton, bone), b->gravity, dt);
+    }
+    const float3 goes = muscle_goes(drive, pose, dt);
+    if (!float4_equals(loose, quaternion_identity)) {
+        pose = bone_joint_limit(world, bone->e, quaternion_rotate(loose, pose));
+    }
+    bone->pose_world = quaternion_rotate(asked, pose);
+    float4 target = quaternion_rotate(quaternion_inverse(parent), bone->pose_world);
+    target = free ? target : bone_joint_limit(world, bone->e, target);
+    const float3 gap = physics3_rotation_turn(quaternion_rotate(quaternion_inverse(bone->was), target));
+    if (joined) {
+        bone->spin = float3_scale(gap, fminf(rate, 1 / dt));
+        return;
+    }
     const float quick = muscle_quick(load, held, off, b->gravity) * tone;
     float3 pulled = float3_zero;
     if (held) {
@@ -293,7 +320,7 @@ static void body_muscles(ecs* world, entity skeleton, const BoneLinks* links, Mu
         } else if (zox_valid(bone->root) && zox_has(bone->root, TentacleBone)) {
             bone_trail_turn(world, &b, bone, dt);
         } else {
-            bone_muscle_turn(world, &b, bone, hand, dt, fmaxf(tone->value, 0.02f), held || viewed, viewed ? 1 / dt : bone_joined_rate);
+            bone_muscle_turn(world, skeleton, &b, bone, hand, dt, fmaxf(tone->value, 0.02f), held || viewed, viewed ? 1 / dt : bone_joined_rate);
         }
         bone->turned = bone->was;
         physics3_turn(&bone->turned, float3_scale(bone->spin, dt), dt);

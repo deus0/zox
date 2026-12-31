@@ -33,7 +33,7 @@ for _ in $(seq 1 600); do grep -q "^gif of" tst/play/ctl.out && break; sleep 0.5
 grep "^gif of" tst/play/ctl.out || { echo "!! no clip made, see [tst/play/game.log]"; exit 1; }
 if ! command -v ffmpeg > /dev/null; then
     mv "${gif}" "${out}/${name}.gif"
-    python bsh/tools/gif_frames.py "${out}/${name}.gif" "${out}/${name}_strip.png" 8 every 12
+    python bsh/tools/gif_frames.py "${out}/${name}.gif" "${out}/${name}_strip.png" 12 every 6
     echo "+ [${out}/${name}.gif] [${out}/${name}_strip.png] (no ffmpeg for an mp4)"
     exit 0
 fi

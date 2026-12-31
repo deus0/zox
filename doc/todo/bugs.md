@@ -32,6 +32,9 @@ Current nightly/release blockers; keep intermittent entries here until a full gi
 - body_stairs (2026-12-25, four at once, before its own 30fps clock): in about half its runs the skeleton jumps up 15 to 20 blocks a second. The same before
   balance; twice in 26 runs it also climbed only 3.8 of 4 blocks, not seen in 26 before it
 - xr_door (2026-12-25, four at once): about 1 run in 16 never starts playing, still loading at its limit. The same before balance
+- walk_view (2026-12-31): over blocks the first person view turns 0.082 radians, over its 0.06, the same every run since it has its own clock.
+  By the real one it was 0.05 to 0.15, now and then under
+- walk_bob (2026-12-31): 1.45cm running every run, its most is 1.3. Older:
 - walk_bob (2026-12-25, busy machine): now and then the view bobs 1.31cm running, not 1.23. The same before balance
 - stream_seams_world (2026-12-22, debug build): ends at its 480s limit, still loading land; passes in release (vulkan, 2026-12-27)
 - quest play test (scripted, 2026-12-16, unverified): no HUD in the world (no taskbar, stats or action bar); the control

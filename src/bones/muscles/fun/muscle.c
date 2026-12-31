@@ -29,7 +29,8 @@ static float3 muscle_goes(joint_drive* drive, float4 pose, float dt) {
     const byte known = drive->pose.x || drive->pose.y || drive->pose.z || drive->pose.w;
     const float3 goes = known ? float3_scale(physics3_rotation_turn(quaternion_rotate(quaternion_inverse(drive->pose), pose)), 1 / dt) : float3_zero;
     const float3 went = drive->speed;
-    *drive = (joint_drive) { pose, goes };
+    drive->pose = pose;
+    drive->speed = goes;
     return float3_dot(goes, went) <= 0 ? float3_zero : float3_length(went) < float3_length(goes) ? went : goes;
 }
 

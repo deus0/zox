@@ -1,5 +1,6 @@
 # Frames of a gif beside each other in one picture, read by nothing but python: a strip to look at where there is no ffmpeg
 #   python bsh/tools/gif_frames.py <gif> <out.png> <columns> <frame>.. | every <n>
+#   every: round the middle, where a player is
 import sys,struct,zlib
 b=open(sys.argv[1],'rb').read(); cols=int(sys.argv[3]); every=int(sys.argv[5]) if sys.argv[4]=="every" else 0; want=[] if every else [int(x) for x in sys.argv[4:]]
 w,h,f=struct.unpack('<HHB',b[6:11]); p=13; pal=None
@@ -45,10 +46,12 @@ while p<len(b) and b[p]!=0x3b:
         k+=1
     else: break
 print('frames',k,w,h)
-want=[x for x in want if x in out]; rows=(len(want)+cols-1)//cols; img=bytearray(rows*h*cols*w*3)
+want=[x for x in want if x in out]; rows=(len(want)+cols-1)//cols; gw,gh=w,h
+if every: w=h=gh//2
+l,t=(gw-w)//2,(gh-h)//2; img=bytearray(rows*h*cols*w*3)
 for n,x in enumerate(want):
     for j in range(h):
-        o=((n//cols*h+j)*cols*w+n%cols*w)*3; img[o:o+w*3]=out[x][j*w*3:(j+1)*w*3]
+        o=((n//cols*h+j)*cols*w+n%cols*w)*3; img[o:o+w*3]=out[x][((t+j)*gw+l)*3:((t+j)*gw+l+w)*3]
 raw=b''.join(b'\0'+bytes(img[j*cols*w*3:(j+1)*cols*w*3]) for j in range(rows*h))
 ch=lambda t,d: struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d))
 open(sys.argv[2],'wb').write(b'\x89PNG\r\n\x1a\n'+ch(b'IHDR',struct.pack('>IIBBBBB',cols*w,rows*h,8,2,0,0,0))+ch(b'IDAT',zlib.compress(raw,1))+ch(b'IEND',b''))

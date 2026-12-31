@@ -68,6 +68,11 @@ Code: [src/bones](../../src/bones) (the skeleton, its animation state and system
   `MotionVelocity` is behind the body's), 9 degrees at most, and eases upright, never faster than
   `motion_lean_fastest`: a first person view is on the head. A game can put it on a spring (`motion_lean_spring`, `motion_lean_damp`),
   so it swings past and settles, and have the head trail the body (`head_trail`, `head_loll`): [set](../../src/bones/set/_.c).
+- What makes it lively is off until a game sets it, all in [set](../../src/bones/set/_.c): walking, its upper body over the foot it stands on
+  (`walk_waddle`), its shoulders against its hips (`walk_twist`, `walk_hips_turn`), those lower on the side that steps (`walk_hips_drop`) and
+  as the ground under its feet slopes (`hips_ground`, eased in `HipsTilt`); into a hill (`walk_climb_lean`); bowed about to jump and by how hard it
+  lands (`walk_dip_bow`, on the lean's spring: it comes up past upright and settles); standing, its weight from a foot to the other
+  and its breath (`idle_shift`, `idle_breathe`, its own `IdlePhase`), its feet still. A first person view has none of it, its head's turned back by the same lean.
 - Legs ±25 degrees (`SwingAngle` on the thigh), the one swinging ahead lifts its knee (`walk_knee_lift`, by the cosine
   of the phase), straight as it lands. Arms ±28 against them, elbows soft, more as the arm comes ahead. Standing, the
   legs are still and the arms sway 5 degrees.
@@ -81,6 +86,18 @@ Code: [src/bones](../../src/bones) (the skeleton, its animation state and system
   the walk's part of the drop, a crouch and a landing stay whole. The body keeps its bob, or its feet leave the ground.
 - Written in place (`zox_setm`), not `zox_setv`: deferred, the root moved a frame after the legs.
 - Not a body with `RestPosition3D` on its root: XR's, the spine places it.
+
+## Loose limbs
+
+`bones/muscles/fun/loose.c`, a near body's, off until a game sets `limb_loose`.
+
+- Each joint of an arm, the neck and a leg in the air feels how its place changed speed: set off its arm's left behind, stopped it swings on,
+  comes back past where it hangs and settles. A hand feels its arm's swing too, so it goes on after it. Walking, turning, landing and
+  shoves all drive it by themselves, none is told of
+- Its limb's length and mass set how fast: a short arm quick, a long one slow, one with a weight in its hand (`HandLoad`) slower. No numbers per body
+- On top of the pose it's asked for, under its joint's limits, its muscle and what it touches. What the ik has (a planted foot, a hand on
+  something) isn't loose; a head looking at something is a little (`head_loose_look`)
+- Tst `body_loose`: a person, short and long limbs at 60, 30 and 15 frames a second. How it looks: a clip (`play_clip`), from the side and close
 
 ## Planted feet
 

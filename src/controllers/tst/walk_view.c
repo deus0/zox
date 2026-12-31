@@ -60,6 +60,7 @@ byte zox_tst_walk_view_ready(ecs* world) {
     const float3 up = float4_rotate_float3(zox_getv(character, Rotation3D), float3_up);
     const float height = float3_dot(float3_sub(zox_getv(camera, Position3D), zox_getv(skeleton, Position3D)), up);
     if (zox_tst_wv_stage == 0) {
+        zox_tst_step(1.0 / 60);    // its own clock: by the real one the same walk turned the camera 0.05 to 0.15
         zox_tst_pad = zox_tst_spawn_pad(world, dbg_player);
         spawn_device_button(world, prefab_zevice_button, zox_tst_pad, zox_btn_x, 6);
         zox_tst_wv_course(world, character);
@@ -124,6 +125,7 @@ void zox_tst_walk_view_check(ecs* world) {
 void zox_tsts_walk_view(ecs* world) {
     (void) world;
     zox_tst_add("walk_view", zox_tst_walk_view_ready, zox_tst_walk_view_check, 60);
+    zox_tst_set_seed("walk_view", 7);
     zox_tst_set_game("walk_view");
     zox_tst_set_setup("walk_view", zox_tst_level_setup, 0);
 }

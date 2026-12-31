@@ -19,6 +19,8 @@ entity spawn_prefab_skeleton(ecs *world) {
     zox_setv(e, WalkBob, 0);
     zox_setv(e, JumpCrouch, 0);
     zox_setv(e, MotionVelocity, float3_zero);
+    zox_setv(e, HipsTilt, 0);
+    zox_setv(e, IdlePhase, 0);
     zox_setv(e, MotionLean, float3_zero);
     zox_setv(e, MotionLeanSpeed, float3_zero);
     zox_setv(e, FeetDrop, 0);
