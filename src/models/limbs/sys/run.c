@@ -38,12 +38,10 @@ static inline uint limbs_seed(ecs* world, entity vox) {
 }
 
 // a model about to run a graph with limbs: what they write, its last run's cleared; 1 if it was added now
-static byte model_limbs_begin(ecs* world, entity model, const GraphStack* stack) {
-    byte limbs = 0;
-    for (byte i = 0; i < stack->count && !limbs; i++) {
-        limbs = zox_has(stack->steps[i].node, ModelLimbsNode) || zox_has(stack->steps[i].node, ModelBellNode);
-    }
-    if (!limbs) {
+static byte model_limbs_begin(ecs* world, entity model, entity graph) {
+    if (!node_graph_has(world, graph, zox_id(ModelLimbsNode)) && !node_graph_has(world, graph, zox_id(ModelBellNode)) &&
+        !node_graph_has(world, graph, zox_id(ModelSkeletonNode)))
+    {
         return 0;
     }
     if (!zox_has(model, ModelLimbs)) {
@@ -68,7 +66,7 @@ static byte model_limbs_begin(ecs* world, entity model, const GraphStack* stack)
 static LimbDraw limb_draw_begin(ecs* world, const ModelRun* run, entity vox) {
     const byte depth = zox_getv(vox, NodeDepth);
     return (LimbDraw) { zox_getm(vox, VoxelNode), zox_getm(vox, BoneNode), depth, octree_size(depth), run->range,
-        seed_stream((uint) zox_getv(vox, Seed), run->step) };
+        seed_stream((uint) zox_getv(vox, Seed), run->ran) };
 }
 
 // a piece's place in BoneNode, its nearest parent's that has one past the byte
@@ -148,7 +146,7 @@ static float3 limb_way(float3 parent, float spread, float turn) {
 
 // a limbs node's pieces, on each of its source's limbs
 static void model_limbs_grow(ecs* world, const ModelRun* run, const StackRun* s, entity vox, entity pin) {
-    uint random = seed_stream(limbs_seed(world, vox), run->step), own = seed_stream((uint) zox_getv(vox, Seed), run->step);
+    uint random = seed_stream(limbs_seed(world, vox), run->ran), own = seed_stream((uint) zox_getv(vox, Seed), run->ran);
     const float unlike = zox_has(vox, LimbsLike) ? model_limb_unlike : 0;
     ModelLimbs* limbs = zox_getm(vox, ModelLimbs);
     const int side = octree_size(zox_getv(vox, NodeDepth));
@@ -219,7 +217,7 @@ static void model_clump_grow(const StackRun* s, const LimbDraw* draw, const Mode
 
 // a bell node's one piece, from its middle up to its top, and its voxels
 static void model_bell_grow(ecs* world, const ModelRun* run, const StackRun* s, entity vox) {
-    uint random = seed_stream(limbs_seed(world, vox), run->step);
+    uint random = seed_stream(limbs_seed(world, vox), run->ran);
     ModelLimbs* limbs = zox_getm(vox, ModelLimbs);
     const LimbDraw draw = limb_draw_begin(world, run, vox);
     LimbBell bell = { .centre = float3_single(draw.length * 0.5f), .radius = limb_pick(&random, limb_range(s, zox_id(PinSize))) * draw.length,

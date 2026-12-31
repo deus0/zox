@@ -43,6 +43,10 @@ static byte model_repeat_step(ecs* world, ModelRun* run, const StackRun* s, enti
 // one step on run's model; 1 if it waits (a wfc, a wear)
 static byte model_step(ecs* world, ModelRun* run, const StackRun* s, entity vox) {
     const entity node = s->step->node;
+    if (zox_has(node, ModelGraphNode)) {
+        zox_loge("[model_step] [%s] is a whole graph: it isn't repeated", zox_getn(node));
+        return 0;
+    }
     if (zox_has(node, NodeRepeat)) {
         return model_repeat_step(world, run, s, vox);
     }
@@ -79,6 +83,8 @@ static byte model_step(ecs* world, ModelRun* run, const StackRun* s, entity vox)
     } else if (wear_node(world, node)) {
         // (in the shape of another it has its cloth already, only its colours are its own)
         return zox_get_link(world, vox, ShapeModelLink) ? 0 : model_wear_start(world, vox);
+    } else if (flesh_node(world, node)) {
+        model_flesh_node_step(world, run, s, vox);
     } else if (zox_has(node, ModelEndNode)) {
         model_end_step(world, s, vox);
     } else {
@@ -87,36 +93,79 @@ static byte model_step(ecs* world, ModelRun* run, const StackRun* s, entity vox)
     return 0;
 }
 
+// into a graph node's graph: its nodes next, on the same model; 0 if its stack's only added now
+static byte model_run_into(ecs* world, entity model, ModelRun* run, entity node) {
+    const entity graph = zox_get_link(world, node, NodeGraphLink);
+    if (!zox_valid(graph)) {
+        zox_loge("[model_run_into] [%s] has no graph", zox_getn(node));
+        return 1;
+    }
+    if (!zox_has(graph, GraphStack)) {
+        zox_add(graph, GraphStack);
+        return 0;
+    }
+    add_to_ModelRunLevels(zox_getm(model, ModelRunLevels), ((ModelRunLevel) { run->graph, run->step }));
+    run->graph = graph;
+    run->step = 0;
+    return 1;
+}
+
 // model's run's steps from its next till it ends (1), waits for a wfc, or the frame's budget is spent
-static byte model_stack_run(ecs* world, entity model, ModelRun* run, const GraphStack* stack) {
+static byte model_stack_run(ecs* world, entity model, ModelRun* run) {
+    ModelRunLevels* levels = zox_getm(model, ModelRunLevels);
+    // a snapshot a node of its own graph
     const byte snapshots = zox_has(model, StackSnapshots);
-    if (!run->step && !run->waiting) {
+    if (!run->begun) {
+        run->begun = 1;
         model_run_begin(world, model, run);
     }
     if (run->waiting) {
         run->waiting = 0;   // its wfc done
-        if (snapshots) {
-            spawn_model_snapshot(world, model, stack->steps[run->step - 1].node);
+        if (snapshots && !levels->length) {
+            spawn_model_snapshot(world, model, graph_stack(world, run->graph)->steps[run->step - 1].node);
         }
     }
-    while (run->step < stack->count) {
+    while (1) {
+        const GraphStack* stack = graph_stack(world, run->graph);
+        if (run->step == stack->count) {
+            if (!levels->length) {
+                return 1;
+            }
+            // back out, after the node it was in
+            const ModelRunLevel level = levels->value[levels->length - 1];
+            resize_ModelRunLevels(levels, levels->length - 1);
+            run->graph = level.graph;
+            run->step = level.step;
+            if (snapshots && !levels->length) {
+                spawn_model_snapshot(world, model, graph_stack(world, run->graph)->steps[run->step - 1].node);
+            }
+            continue;
+        }
         if (model_stack_over()) {
             return 0;
         }
         const StackRun s = { world, &stack->steps[run->step++], NULL, 0, model, stack };
+        if (zox_has(s.step->node, ModelGraphNode)) {
+            if (!model_run_into(world, model, run, s.step->node)) {
+                run->step--;
+                return 0;
+            }
+            continue;
+        }
+        run->ran++;
         if (model_step(world, run, &s, model)) {
             run->waiting = 1;
             return 0;
         }
         if (run->part) {
             run->step--;        // more of it, this frame or the next
+            run->ran--;
             continue;
         }
-        if (snapshots) {
+        if (snapshots && !levels->length) {
             spawn_model_snapshot(world, model, s.step->node);
         }
     }
-    return 1;
 }
 
 // the voxels of the model its run takes its shape from (their colours its own graph's), once that's made; 0 till then
@@ -155,15 +204,20 @@ static void model_stack_runs(iter* it) {
         if (valid && run->shape && !model_shape_copy(world, e, run)) {
             continue;
         }
-        if (valid && !run->step && !run->waiting && model_run_link(world, e, run->graph)) {
+        if (valid && !run->begun && model_run_link(world, e, run->graph)) {
             continue;   // its own values linked this frame
         }
-        if (valid && !run->step && !run->waiting && model_limbs_begin(world, e, graph_stack(world, run->graph))) {
+        if (valid && !run->begun && model_limbs_begin(world, e, run->graph)) {
             continue;   // what its limbs write added this frame
         }
-        if (!valid || model_stack_run(world, e, run, graph_stack(world, run->graph))) {
+        if (valid && !run->begun && model_flesh_begin(world, e, run->graph)) {
+            continue;   // what its flesh is kept in too
+        }
+        if (!valid || model_stack_run(world, e, run)) {
             zox_remove(e, ModelRun);
             zox_remove(e, ModelRunShapes);
+            zox_remove(e, ModelRunLevels);
+            model_flesh_end(world, e);
             zox_remove(e, Generating);
         }
     }

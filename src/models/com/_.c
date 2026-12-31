@@ -1,6 +1,7 @@
 #include "../wfc/com/_.c"
 #include "../limbs/com/_.c"
 #include "../wear/com/_.c"
+#include "../flesh/com/_.c"
 
 zox_tag(Model);
 zox_tag(PinCutout);
@@ -61,6 +62,8 @@ zox_tag(ModelVeinsNode);        // veins of the latest shades wandering over the
 // furniture's (a bed, a door, a lamp, a chest): a palette colour a node, a box a node
 zox_tag(ModelTintNode);         // a colour: the vox's Color times its "brightness", or that one's "complement"
 zox_tag(ModelSwatchNode);       // a colour: its input (PinColor), a graph variable its model sets its own of
+zox_tag(ModelGraphNode);     // another file's nodes in place of it, then on: its NodeGraphLink, a copy of its own (nodes' io/lines.c)
+zox_tag(ModelToneNode);         // a colour: an earlier one of the palette's, lighter or darker, its hue turned
 zox_tag(ModelBlockBoxNode);     // a box of its "voxel", Shape3Position and Shape3Size in u (a 16th of a block)
 zox_tag(ModelSurfaceNode);      // the voxels seen of a colour ("voxel") drawn as a material (NodeSurface), in shades of it
 zoxc_byte(NodeSurface);         // a surface node's material (surface_type)
@@ -83,6 +86,8 @@ typedef struct {
     entity shape;               // another model whose voxels it takes first, once made: its graph its colours alone, 0 none
     lint seed;                  // its random state, 0 till a node seeds it from its model's
     byte step;                  // its next step: it goes on from it after a wfc (GenerateWfc) or past a frame's budget
+    byte begun;                 // its size and own values found, its first step may be next again after
+    uint ran;                   // nodes run before its next, those of graphs in its graph too: what nodes seed by, so a graph in files is as one
     int part;                   // more of its step to do (a limbs node's: limbs/sys/run.c), 0 when it's all done
     byte waiting;               // its step before a wfc, its snapshot (a preview's) taken once it's done
     byte palette;               // its palette nodes set: range, dark (model_run_has_range, model_run_has_dark: sys/block.c)
@@ -93,6 +98,12 @@ typedef struct {
 } ModelRun;                 // a model's graph run by its stack (sys/stack.c), on the model till it's done; its own
                             //  values its model's variables (model_run_set)
 zoxc_custom(ModelRun);
+typedef struct {
+    entity graph;
+    byte step;                  // its next, once the graph in it is done
+} ModelRunLevel;
+zoxc_arrayd(ModelRunLevels, ModelRunLevel);    // the graphs a model's run is inside of, its own first: with its ModelRun, whose graph and step
+                                                //  are the innermost's
 typedef struct {
     uint attempts, fallbacks, failures;
     uint hierarchy_solved, hierarchy_skipped;
@@ -247,6 +258,8 @@ void zox_components_models(ecs* world) {
     zoxd_tag(ModelVeinsNode);
     zoxd_tag(ModelTintNode);
     zoxd_tag(ModelSwatchNode);
+    zoxd_tag(ModelGraphNode);
+    zoxd_tag(ModelToneNode);
     zoxd_tag(ModelBlockBoxNode);
     zoxd_tag(ModelSurfaceNode);
     zoxd_byte(NodeSurface);
@@ -255,6 +268,7 @@ void zox_components_models(ecs* world) {
     zoxd_tag(ModelStemsNode);
     zoxd(ModelRun);
     zoxd_arrayd(ModelRunShapes);
+    zoxd_arrayd(ModelRunLevels);
     zoxd(ModelRunReport);
     zoxd_tag(ModelGraph);
     zoxd_tag(BlockGraph);

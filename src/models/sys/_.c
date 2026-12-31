@@ -71,6 +71,7 @@ void zox_systems_models(ecs* world) {
     zox_systems_wfc(world);
     zox_systems_wear(world);
     zox_systems_limbs(world);
+    zox_systems_flesh(world);
     // its settings: spawned under the settings entity, applied when one changes
     models_settings_events(world);
 }

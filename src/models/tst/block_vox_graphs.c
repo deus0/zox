@@ -6,11 +6,12 @@
 //    legendary one's more than a common one's, the same seed)
 //  - blended (a grass block): a grass band 5 to 10 deep over soil in every column (inside the edges' outline), a seam
 //    of the grass's dark between
+//  - rubble again at the finest a block's model is (block_model_finest)
 //  - furniture (bed, door, lamp, chest, stairs) at the game's depths (a block 32 voxels); stairs two square steps: its
 //    front half (+z) solid to half height, its back half to its top
 //  - writes block_voxes.bmp: a row a case, its front and top, then another seed's (air black)
 //  - run: bash bsh/tst.sh block_vox_graphs
-#define zox_tst_block_vox_cases 19
+#define zox_tst_block_vox_cases 20
 #define zox_tst_block_vox_ore_case 15    // common, then legendary
 #define zox_tst_block_vox_blended 14
 entity zox_tst_block_vox_new[zox_tst_block_vox_cases], zox_tst_block_vox_again[zox_tst_block_vox_cases],
@@ -139,6 +140,7 @@ const zox_tst_block_vox_case zox_tst_block_vox_cases_data[zox_tst_block_vox_case
         zox_tst_block_vox_ore, 5 },
     { "grass", &block_graph_rubble, { 60, 150, 50, 255 }, 31, 0.34f },
     { "stairs", &block_graph_stairs, { 120, 80, 45, 255 }, 670, 0, { 0 }, 5, zox_tst_block_vox_stairs },
+    { "rubble finest", &block_graph_debris, { 120, 100, 80, 255 }, 31, 0.34f, { 0 }, block_model_finest, zox_tst_block_vox_flowers },
 };
 
 // a case's settings on a vox (its own components), then its graph run on it (the block_views tool's too)

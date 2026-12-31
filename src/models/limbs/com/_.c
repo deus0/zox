@@ -36,6 +36,8 @@ typedef struct {
     byte bone;                  // 1 it moves by itself, else as the piece before it does
     byte hangs;                 // 1 it grew in a ring (PinLimbRing): a strand, limp
     byte bell;                  // 1 a bell node's
+    byte part;                  // which of a body it is (flesh/com: body_hips..), 0 a plain limb's
+    sbyte side;                 // 1 its left, -1 its right, 0 its middle
 } ModelLimb;                    // a straight piece of a limb
 zoxc_arrayd(ModelLimbs, ModelLimb);     // a grown model's pieces, parents first: BoneNode's voxels are a piece's place + 1
 zoxc_lint(LimbsLike);           // the Seed of a model whose limbs this one's are like, its own only turning them a little and

@@ -35,12 +35,16 @@
 #include "round_lean.c"
 #include "../wear/tst/wear_fit.c"
 #include "../wear/tst/cloth_drape.c"
+#include "quality.c"
+#include "arms.c"
+#include "graph_in_graph.c"
 
 void zox_tsts_models() {
     zox_tsts_wfc();
     zox_tsts_limbs();
     zox_tsts_wear();
     zox_tsts_drape();
+    zox_tsts_flesh();
     zox_tst_add("vox_crack", zox_tst_vox_crack_ready, zox_tst_vox_crack_check, 30);
     zox_tst_add("vox_gaps", zox_tst_maths_ready, zox_tst_vox_gaps_check, 30);
     zox_tst_add("model_slices", zox_tst_model_slices_ready, zox_tst_model_slices_check, 30);
@@ -98,8 +102,15 @@ void zox_tsts_models() {
     zox_tst_add("outline_steps", zox_tst_assume_ready, zox_tst_outline_steps_check, 10);
     zox_tst_set_manual("outline_steps");
     zox_tst_set_setup("outline_steps", NULL, 1);
+    zox_tst_add("model_quality", zox_tst_maths_ready, zox_tst_quality_check, 10);
+    zox_tst_set_setup("model_quality", NULL, 1);
+    zox_tst_add("model_arms", zox_tst_maths_ready, zox_tst_arms_check, 10);
+    zox_tst_set_setup("model_arms", NULL, 1);
     zox_tst_add("round_lean", zox_tst_maths_ready, zox_tst_round_lean_check, 10);
     zox_tst_set_manual("round_lean");
+    zox_tst_add("graph_in_graph", zox_tst_gig_ready, zox_tst_gig_check, 30);
+    zox_tst_set_manual("graph_in_graph");
+    zox_tst_set_setup("graph_in_graph", NULL, 1);
     zox_tst_add("vox_size", zox_tst_vox_size_ready, zox_tst_vox_size_check, 30);
     zox_tst_set_manual("vox_size");
     zox_tst_set_setup("vox_size", NULL, 1);

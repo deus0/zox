@@ -75,7 +75,7 @@ const GraphStack* graph_stack(ecs* world, entity graph) {
             }
             dispose_entity_array_d(all);
         }
-        for (entity node = zox_get_link(world, graph, NodeLink); zox_valid(node); node = zox_get_link(world, node, NodeLink)) {
+        for (entity node = zox_valid(graph) ? zox_get_link(world, graph, NodeLink) : 0; zox_valid(node); node = zox_get_link(world, node, NodeLink)) {
             if (stack->count == node_stack_max) {
                 zox_loge("[graph_stack] [%s] has over [%i] nodes", zox_getn(graph), node_stack_max);
                 break;
@@ -227,8 +227,8 @@ byte graph_has_step(ecs* world, entity graph, entity kind) {
 
 // whether a step of graph's is of kind, or one of a graph's in it
 byte node_graph_has(ecs* world, entity graph, entity kind) {
-    for (entity node = zox_get_link(world, graph, NodeLink); zox_valid(node); node = zox_get_link(world, node, NodeLink)) {
-        if (zox_has_id(node, kind) || (zox_has(node, NodeGraphNode) && node_graph_has(world, zox_get_link(world, node, NodeGraphLink), kind))) {
+    for (entity node = zox_valid(graph) ? zox_get_link(world, graph, NodeLink) : 0; zox_valid(node); node = zox_get_link(world, node, NodeLink)) {
+        if (zox_has_id(node, kind) || node_graph_has(world, zox_get_link(world, node, NodeGraphLink), kind)) {
             return 1;
         }
     }

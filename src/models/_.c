@@ -47,6 +47,7 @@ byte zox_block_outlines = 2;
 #include "wfc/_.c"
 #include "limbs/_.c"
 #include "wear/_.c"
+#include "flesh/_.c"
 #include "poly/_.c"
 #include "sys/_.c"
 #include "tool/_.c"
@@ -69,6 +70,8 @@ static void process_launch_models(iter* it) {
                 zox_enable(zox_id(nodegraph_tool_system));
             } else if (!strcmp(argv[1], "--model-slices")) {
                 model_slices_launch(world, argv[2]);
+            } else if (!strcmp(argv[1], "--model-picture")) {
+                model_picture_launch(world, argv[2]);
             } else if (!strcmp(argv[1], "--block-res")) {
                 const int depth = argv[2] ? atoi(argv[2]) : 0;
                 if (depth >= block_depth_limits.x && depth <= block_depth_limits.y) {
@@ -87,9 +90,10 @@ void import_models(ecs* world) {
     zox_module(models);
     zox_launch_help("Game",
         "        --nominivoxes       no block voxes (--noblockvoxes)\n"
-        "        --block-res <n>     blocks' and bodies' depth (the Block Res setting)\n");
+        "        --block-res <n>     blocks' depth (the Block Res setting)\n");
     zox_module_dispose(dispose_models);
     zox_add_module(poly_models);
+    zox_add_module(flesh_models);
     zox_components_models(world);
     zox_on_add(model_wfc_feature_properties_event, [none] models.ModelWfcNode || models.ModelWfc2Node);
     zoxd_tag(NodegraphTool);
@@ -126,8 +130,8 @@ void import_models(ecs* world) {
     zox_on_add(vox_file_initialize_event, [none] models.VoxFile, [none] core.Initialize);
     zox_on_add(vox_file_register_event, [none] models.VoxFile, [none] saves.Loaded);
     static const char* launch_args[] = { "--noblockvoxes", "--nominivoxes", "--nodegraph-tool", "--models-nodegraph-tool", "--block-res",
-        "--model-slices" };
-    spawn_launch_args(world, zox_lookup(world, "models"), launch_args, 6);
+        "--model-slices", "--model-picture" };
+    spawn_launch_args(world, zox_lookup(world, "models"), launch_args, 7);
     zox_on_add(process_launch_models, [none] args.ArgInvoke);
 #ifdef zox_tests
     zox_tsts_models();

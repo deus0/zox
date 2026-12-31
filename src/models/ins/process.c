@@ -17,8 +17,10 @@ void model_graph_run_shape(ecs* world, entity graph, entity model, entity shape)
     zox_set(model, ModelRun, { .graph = graph, .shape = shape });
     if (zox_has(model, ModelRunShapes)) {
         resize_ModelRunShapes(zox_getm(model, ModelRunShapes), 0);
+        resize_ModelRunLevels(zox_getm(model, ModelRunLevels), 0);
     } else {
         zox_add(model, ModelRunShapes);
+        zox_add(model, ModelRunLevels);
     }
     zox_add(model, Generating);
 }

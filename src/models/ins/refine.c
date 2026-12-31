@@ -43,7 +43,13 @@ void model_refine(ecs* world, entity model, byte depth) {
             }
         }
     }
-    model_graph_run_shape(world, zox_get_link(world, model, NodeGraphLink), model, zox_get_link(world, model, ShapeModelLink));
+    const entity graph = zox_get_link(world, model, NodeGraphLink);
+    if (zox_valid(graph)) {
+        model_graph_run_shape(world, graph, model, zox_get_link(world, model, ShapeModelLink));
+    } else {
+        zox_add(model, CutModel);       // a part of a whole body, cut again once that is (flesh/sys/cut.c)
+        zox_add(model, Generating);
+    }
 }
 
 // a block's model, or each of its group's, extra depths past a block's (a bed's 1), if it's drawn finer than it is

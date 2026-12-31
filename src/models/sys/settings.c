@@ -7,7 +7,7 @@ void models_settings(ecs* world, entity e) {
 #endif
 }
 
-// Block Res: blocks' depth, their prefabs' sizes to it, then the blocks already made (bodies follow by themselves, parts/sys/refine.c)
+// Block Res: blocks' depth, their prefabs' sizes to it, then the blocks already made (bodies have their own, parts/fun/depth.c)
 void block_depth_set(ecs* world, byte depth) {
     block_depth = depth;
     const int2 size = int2_single(powers_of_two[block_depth]);
