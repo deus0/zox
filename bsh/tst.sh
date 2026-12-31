@@ -510,6 +510,10 @@ run_game() {
     [[ " ${medium_tests[*]} " == *" ${tst} "* ]] && seconds=$(( timeout_seconds > 500 ? timeout_seconds : 500 ))
     local seed_env=()
     [[ " ${seeded_tests[*]} " == *" ${tst} "* ]] && seed_env=(env "zox_tst_seed=${zox_tst_seed:-666}")
+    # the test's own (zox_tst_set_seed)
+    local own_seed
+    own_seed=$(cat "${log_dir}/list.log" "${log_dir}/list_render.log" 2>/dev/null | grep -m 1 -aoP "\[tst\] seed: ${tst} \K[0-9-]+")
+    [[ -n ${own_seed} ]] && seed_env=(env "zox_tst_seed=${zox_tst_seed:-${own_seed}}")
     if [[ " ${aesthetic_tests[*]} " == *" ${tst} "* ]]; then
         test_args+=(--fog 0.025 --nohud --nouis --tst-timescale 3)
         seed_env=(env "zox_tst_seed=${zox_tst_seed:-375758414}")

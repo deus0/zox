@@ -34,6 +34,7 @@ typedef struct zox_tst {
     byte stress;    // a big load checked (bsh/tests/perf.sh --kind stress): out of all
     byte vulkan;    // runs on vulkan too (bsh/tst.sh all --vulkan-suite), opengl's suite runs it as ever
     const char* args;   // launched with these too (zox_tst_set_args: "--window 64x64"), listed for bsh/tst.sh
+    lint seed;          // its world's, every run (zox_tst_set_seed), 0 a new one
     const char* sweep;  // run once per value of this launch argument, sweep_from to sweep_to (zox_tst_set_sweep)
     int sweep_from;
     int sweep_to;

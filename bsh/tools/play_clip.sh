@@ -21,15 +21,22 @@ while (( $# )); do
     esac
 done
 name="$(basename "${moves%.*}")"
+source bsh/devops/host.sh
 gif="${PWD}/tst/play/${name}.gif"
 mkdir -p "${out}"
 export SDL_AUDIODRIVER=dummy zox_tst_seed="${seed}"
 bash bsh/tools/play.sh start "${game}" ${build[@]+"${build[@]}"} --window "${size}" --autostart
 trap 'bash bsh/tools/play.sh stop' EXIT
 # its own clock from the start, then long enough for a world to be made and stood in
-{ echo "time 0.0166667"; echo "wait 900"; echo "gif ${gif} 60"; grep -v '^#' "${moves}"; echo "gif end"; } >> tst/play/ctl
+{ echo "time 0.0166667"; echo "wait 900"; echo "gif $(host_path "${gif}") 60"; grep -v '^#' "${moves}"; echo "gif end"; } >> tst/play/ctl
 for _ in $(seq 1 600); do grep -q "^gif of" tst/play/ctl.out && break; sleep 0.5; done
 grep "^gif of" tst/play/ctl.out || { echo "!! no clip made, see [tst/play/game.log]"; exit 1; }
+if ! command -v ffmpeg > /dev/null; then
+    mv "${gif}" "${out}/${name}.gif"
+    python bsh/tools/gif_frames.py "${out}/${name}.gif" "${out}/${name}_strip.png" 8 every 12
+    echo "+ [${out}/${name}.gif] [${out}/${name}_strip.png] (no ffmpeg for an mp4)"
+    exit 0
+fi
 ffmpeg -v error -y -min_delay 1 -i "${gif}" -r 60 -vf "pad=ceil(iw/2)*2:ceil(ih/2)*2" -crf 14 -pix_fmt yuv420p -movflags +faststart "${out}/${name}.mp4" < /dev/null
 # round the middle, where a player is
 ffmpeg -v error -y -i "${out}/${name}.mp4" -vf "select=not(mod(n\,6)),crop=ih*0.5:ih*0.5,tile=16x$(( ($(ffprobe -v error -count_frames -select_streams v -show_entries stream=nb_read_frames -of csv=p=0 "${out}/${name}.mp4") / 6 + 15) / 16 ))" -frames:v 1 "${out}/${name}_strip.png" < /dev/null

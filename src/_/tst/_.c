@@ -251,6 +251,17 @@ void zox_tst_set_args(const char* name, const char* args) {
     zox_loge("[tst] can't give args, no test [%s]", name);
 }
 
+// Its world is this one every run (bsh/tst.sh reads "[tst] seed: <name> <seed>"), zox_tst_seed=<seed> overrides it
+void zox_tst_set_seed(const char* name, lint seed) {
+    for (int i = 0; i < zox_tsts_count; i++) {
+        if (strcmp(zox_tsts[i].name, name) == 0) {
+            zox_tsts[i].seed = seed;
+            return;
+        }
+    }
+    zox_loge("[tst] can't give a seed, no test [%s]", name);
+}
+
 // Runs a test once per value of a launch argument, from to to, each its own process, passing only if every run does
 //  (bsh/tst.sh reads "[tst] sweep: <name> <arg> <from> <to>"): a setting the test holds for all its values (Block Res,
 //  "--block-res"), one test, not a copy a value
@@ -492,6 +503,9 @@ void zox_tst_start() {
         }
         if (zox_tsts[i].args) {
             zox_log("[tst] args: %s %s", zox_tsts[i].name, zox_tsts[i].args);
+        }
+        if (zox_tsts[i].seed) {
+            zox_log("[tst] seed: %s %lld", zox_tsts[i].name, (long long) zox_tsts[i].seed);
         }
         if (zox_tsts[i].sweep) {
             zox_log("[tst] sweep: %s %s %i %i", zox_tsts[i].name, zox_tsts[i].sweep, zox_tsts[i].sweep_from, zox_tsts[i].sweep_to);

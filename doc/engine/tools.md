@@ -717,7 +717,27 @@ bash bsh/tool.sh play_clip gam/zixel/dbg/moves.txt --game zixel      # out/clips
 
 The [control pipe's](../howto/playtest.md) lines from a file, played by a clock of 60 frames a second whatever the machine takes: the same seed
 and moves is the same run. Record one before a change to how something moves and one after it, then compare the strips (a picture every 6
-frames, 10 a second) before the clips. `--nobuild` when only a graph's file changed, it isn't in the build.
+frames, 10 a second) before the clips. `--nobuild` when only a graph's file changed, it isn't in the build. Without ffmpeg it keeps the gif, its
+strip made by `python bsh/tools/gif_frames.py <gif> <out.png> <columns> <frame>.. | every <n>`, which puts any frames of a gif side by side.
+
+## metrics: what tests measure, before and after
+
+```bash
+bash bsh/tool.sh metrics zeland_feel zeland_feel_slopes --game zeland --as before
+bash bsh/tool.sh metrics zeland_feel zeland_feel_slopes --game zeland --against before     # changed lines, each number before>now
+```
+
+Runs tests and keeps the `[metric]` lines they log in `out/metrics/<name>/`, and a table of every frame (`<test>.csv`) where a test writes one. For tuning how
+something moves: a check says it's within its limits, this says what a setting did to every number.
+
+### Working on how a character moves
+
+1. **Measure**: keep the numbers first (`metrics --as before`), and a clip (`play_clip`). What feels wrong should show in one of them, else measure that too
+2. **Change** one thing and compare: `metrics --against before`, the clips' strips
+3. **At 60, 30 and 15 frames a second**: a feel that's a frame rate's isn't one. Tests step by a fixed time (`zox_tst_step`)
+4. **On more than one world**: `zox_tst_seed=<n>` before the command. One seed passes by luck, a boulder or a crease in the land shows on another
+5. **A jump in a trace** isn't always one in the game: a test that skips frames (waiting for the ground) hides what happened in them
+6. **Play it.** Numbers say it's steady, not that it's fun
 
 ## view_texture, view_texture_graph: a texture and what's wrong with it
 

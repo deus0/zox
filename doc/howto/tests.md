@@ -126,6 +126,8 @@ Do not copy a fixture or make a lower module call a higher module's helper.
   `bash bsh/tool.sh test_windows` lists every test's window, whether its file reads the screen and the KB its
   screenshots take under `tst/`, biggest screenshot first: the window column shows what each test sets, or the
   default, so a test that grew a big window is easy to spot.
+- **The same world every run.** `zox_tst_set_seed("zeland_walk", 7)` beside its `zox_tst_add` when its answer hangs on the land:
+  a random one fails one run in so many, whenever a rock is in the way. `zox_tst_seed=<seed>` before the command tries another.
 - **A setting swept, not copied.** A test that must hold at every value of a setting (Block Res) is swept over it:
   `zox_tst_set_sweep("furniture_place", "--block-res", 4, block_depth_limits.y)`. Its list says `[tst] sweep: <name> <arg>
   <from> <to>`; `bsh/tst.sh` runs it a process a value (logs `<name>_<value>.log`), failing if any does. Never a copy
