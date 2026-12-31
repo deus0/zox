@@ -1,9 +1,10 @@
 // --npc-view-beside <kind>: a picture tool's cameras (CameraViewport) go along with one npc, the closest of a kind in the open
-//  under them: critter, monster or villager. One on its way somewhere (PathWaypoints) before one that's only about,
+//  under them: critter, monster, villager or a kind's own name (its system's ZoxName). One on its way somewhere (PathWaypoints) before one that's only about,
 //  and on to the next once it's there or indoors. The camera goes round it to where no wall is between
 #define npc_beside_fov 55.0f
 #define npc_beside_side 7.4f        // blocks from it to the camera, to the side and up
 #define npc_beside_up 6.0f
+#define npc_beside_close 0.4f       // of that, by a kind's own name: to see how it looks
 #define npc_beside_words 4          // blocks over it that are to be seen too: its words
 #define npc_beside_turn 1.5f        // radians a second round it
 
@@ -53,16 +54,25 @@ static inline byte npc_beside_on_way(ecs* world, entity e) {
     return zox_getv(e, Behaviour) == zox_behaviour_path;
 }
 
-static entity npc_beside_find(ecs* world, entity kind, float3 by) {
+// whether it's of the kind of that name, any if none is asked for
+static byte npc_beside_named(ecs* world, entity system, entity e) {
+    if (!zox_has(system, ZoxName)) {
+        return 1;
+    }
+    const entity kind = zox_get_prefab(world, e);
+    return zox_valid(kind) && zox_has(kind, ZoxName) && name_is(zox_getv(kind, ZoxName), zox_getv(system, ZoxName));
+}
+
+static entity npc_beside_find(ecs* world, entity system, float3 by) {
     entity found = 0;
     float best = 0;
     byte on_way = 0;
-    iter it = zox_each_id(world, kind);
+    iter it = zox_each_id(world, zox_get_link(world, system, NpcBeside));
     while (zox_each_next(it)) {
         for (int i = 0; i < it.count; i++) {
             const entity e = it.entities[i];
             const entity terrain = zox_has(e, Npc) && !zox_is_prefab(e) ? zox_get_link(world, e, TerrainLink) : 0;
-            if (!zox_valid(terrain) || !zox_has(e, TargetPosition)) {
+            if (!zox_valid(terrain) || !zox_has(e, TargetPosition) || !npc_beside_named(world, system, e)) {
                 continue;
             }
             const float3 at = zox_getv(e, Position3D);
@@ -98,7 +108,7 @@ void npc_beside_system(iter* it) {
         const entity ground = zox_valid(npc) ? zox_get_link(world, npc, TerrainLink) : 0;
         const byte lost = !zox_valid(ground) || zox_has(npc, Dead) || !npc_beside_clear(world, ground, zox_getv(npc, Position3D), zox_getv(ground, BlockScale));
         if (lost || !npc_beside_on_way(world, npc)) {
-            const entity found = npc_beside_find(world, zox_get_link(world, it->system, NpcBeside), position->value);
+            const entity found = npc_beside_find(world, it->system, position->value);
             if (found && (lost || npc_beside_on_way(world, found))) {
                 npc = found;
                 zox_set_link(world, e, NpcViewed, npc);
@@ -114,7 +124,7 @@ void npc_beside_system(iter* it) {
         if (!npc_beside_round(world, terrain, at, yaw, scale, &turn)) {
             turn = 0;
         }
-        const float3 eye = npc_beside_eye(at, yaw + clampf(turn, -most, most), scale);
+        const float3 eye = npc_beside_eye(at, yaw + clampf(turn, -most, most), scale * (zox_has(it->system, ZoxName) ? npc_beside_close : 1));
         position->value = eye;
         rotation->value = camera_look_at(eye, at);
         fov->value = npc_beside_fov;

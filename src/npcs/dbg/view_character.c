@@ -15,7 +15,10 @@
 //  - --view-character-crowd <n>: so many of the first kind, each of a seed of its own, a panel each (its front unless said),
 //    their genes in the log
 //  - --view-character-faces: only their heads, close
-//  - --view-character-res <a>,<b>..: a crowd's Block Res changed to each once they stand: frame_<n>.bmp while they do, then res_<a>.bmp
+//  - --view-character-res <a>,<b>..: a crowd's Character Res changed to each once they stand: frame_<n>.bmp while they do, then res_<a>.bmp
+//  - --view-character-parts: parts.bmp alone, the first kind from its front and its Parts window open beside it
+//  - --view-character-turn <frames>: in place of its pictures the camera once round the first kind, as if it turned, frame_<n>.bmp, seen as view_model sees a model (picture.c), and
+//    <kind>.voxels, its body as it was put together, for that to draw
 //  - --view-character-bare: each body without its clothes, then itself in them under it
 //  - --view-character-painted: its skin painted by the bones that move it (paint_weights)
 //  - --view-character-joints: in place of its pictures each body in every way its joints go (parts/dbg/joint_poses.c): what
@@ -28,6 +31,10 @@
 #define view_character_cycles 3         // of steps in its frames
 #define view_character_moments 8        // of the last cycle
 #define view_character_fov 30.0f
+#define view_character_turn_fov 20.0f       // and how high and how much of its cube a turn shows, and how far down it looks
+#define view_character_turn_at 0.45f
+#define view_character_turn_tall 1.04f
+#define view_character_turn_down 0.0524f
 #define view_character_fill 0.85f      // of a panel's height, one as tall as its blocks
 #define view_character_wide 0.62f       // of its blocks' height, the most it is wide (its arms, a step)
 #define view_character_ground 20        // lines ahead
@@ -38,7 +45,7 @@ static const color view_character_behind = { 118, 126, 136, 255 };
 static const color view_character_line = { 92, 99, 108, 255 };
 
 enum { view_character_opens, view_character_generates, view_character_builds, view_character_stands, view_character_moves,
-    view_character_rests, view_character_steps, view_character_changes, view_character_ends };
+    view_character_rests, view_character_steps, view_character_changes, view_character_parts, view_character_turns, view_character_ends };
 
 typedef struct {
     char kinds[200], out[200], holds[64];
@@ -52,6 +59,8 @@ typedef struct {
     byte bare;              // each row twice, without its clothes first
     byte undressed;
     byte joints;            // its joints' poses, not its pictures
+    byte parts;             // parts.png too: the first kind with its Parts window open beside it
+    int turn;               // how many frames it turns in, not its pictures
     byte clip;              // its frames wanted, not its pictures
     byte panel;             // one of view_character_panel_names alone, from 1
     byte across;            // a kind's panels, 0 a row of them in its pictures, what makes them biggest in a clip
@@ -197,6 +206,16 @@ static void view_character_joints(ecs* world, const ViewCharacter* view) {
     }
 }
 
+static void view_character_write(ecs* world, const ViewCharacter* view) {
+    char name[64], path[300];
+    view_character_name(view, 0, name, sizeof(name));
+    snprintf(path, sizeof(path), "%s/%s.voxels", view->out, name);
+    const entity vox = get_skeleton_vox(world, get_skeleton(world, view->npcs[0]));
+    if (!zox_valid(vox) || !write_picture_voxels(path, zox_get(vox, VoxelNode), zox_get(vox, ColorRGBs), zox_getv(vox, NodeDepth))) {
+        zox_loge("[view_character] no body of [%s] written", name);
+    }
+}
+
 // how far under its middle it goes: its box, or the lowest its model's limbs hang (a jelly's)
 static float view_character_under(ecs* world, entity e) {
     float under = zox_getv(e, Bounds3D).y;
@@ -212,8 +231,11 @@ static float view_character_under(ecs* world, entity e) {
 static void view_character_genes(ecs* world, const ViewCharacter* view) {
     for (byte i = 0; view->crowd && i < view->count; i++) {
         const entity e = view->npcs[i];
-        char text[400];
-        genome_text(zox_get(e, Genes), zox_get(genome_of(world, e), Genome), text, sizeof(text));
+        const entity genome = genome_of(world, e);
+        char text[400] = " none";
+        if (zox_valid(genome)) {
+            genome_text(zox_get(e, Genes), zox_get(genome, Genome), text, sizeof(text));
+        }
         zox_log("[view_character] [%i] of seed [%lli], [%.2f] metres:%s", i + 1, (long long) zox_getv(e, Seed),
             2 * zox_getv(e, Bounds3D).y / default_vox_scale, text);
     }
@@ -252,7 +274,7 @@ static int view_character_across(const ViewCharacter* view, int2 window) {
         return view->across;
     }
     const int count = view->count * view_character_angles(view);
-    if (!view->clip && !view->crowd) {
+    if (!view->clip && !view->crowd && !view->parts) {
         return view_character_panels;
     }
     return view_across(window, count, view_character_wide);
@@ -262,6 +284,17 @@ static int view_character_across(const ViewCharacter* view, int2 window) {
 static void view_character_look(ecs* world, const ViewCharacter* view, byte row) {
     const entity e = view->npcs[row];
     const float under = view_character_under(world, e);
+    if (view->turn) {
+        const entity vox = get_skeleton_vox(world, get_skeleton(world, e));
+        const float cube = zox_getv(vox, BlockScale) * octree_size(zox_getv(vox, NodeDepth));
+        const float3 at = float3_add(zox_getv(e, Position3D), (float3) { 0, view_character_turn_at * cube - under, 0 });
+        const float round = view->shots * 2 * (float) M_PI / view->turn, level = cosf(view_character_turn_down);
+        const float3 back = { -sinf(round) * level, sinf(view_character_turn_down), cosf(round) * level };
+        const float3 eye = float3_add(at, float3_scale(back, view_character_turn_tall * cube * 0.5f / tanf(view_character_turn_fov * 0.5f * degreesToRadians)));
+        zox_setv(view->cameras[0], Position3D, eye);
+        zox_setv(view->cameras[0], Rotation3D, camera_look_at(eye, at));
+        return;
+    }
     const float high = under + zox_getv(e, Bounds3D).y;
     const float tall = view_character_block() * ceilf(high / view_character_block() - 0.1f);
     const int2 window = zox_getv(main_app, WindowSize);
@@ -271,8 +304,10 @@ static void view_character_look(ecs* world, const ViewCharacter* view, byte row)
     const float shown = (head ? view_character_head * view_character_block() : tall) * (window.y / (float) (count / across)) /
         view_room(window, count, across, view_character_wide);
     const float away = view_away(shown, view_character_fill, view_character_fov);
+    // its window beside it: it stands at a third of the screen
+    const float aside = view->parts ? shown * window.x / window.y * 0.2f : 0;
     const float3 middle = head ? float3_add(zox_getv(head, Position3D), (float3) { 0, view_character_head_up * view_character_block(), 0 }) :
-        float3_add(zox_getv(e, Position3D), (float3) { 0, tall * 0.5f - under, 0 });
+        float3_add(zox_getv(e, Position3D), (float3) { aside, tall * 0.5f - under, 0 });
     for (byte i = 0; i < angles; i++) {
         const entity camera = view->cameras[row * angles + i];
         const float3 eye = float3_add(middle, float3_scale(float3_normalize(view_character_ways[view->panel ? view->panel - 1 : i]), away));
@@ -288,7 +323,7 @@ static void view_character_open_row(ecs* world, ViewCharacter* view, byte row) {
     const byte angles = view_character_angles(view);
     const int across = view_character_across(view, zox_getv(main_app, WindowSize));
     for (byte i = 0; i < angles; i++) {
-        const entity camera = spawn_viewport_camera(world, main_app, at, quaternion_identity, view_character_fov,
+        const entity camera = spawn_viewport_camera(world, main_app, at, quaternion_identity, view->turn ? view_character_turn_fov : view_character_fov,
             viewport_grid_cell(row * angles + i, across, view->count * angles / across));
         zox_setv(camera, Color, view_character_behind);
         view->cameras[row * angles + i] = camera;
@@ -326,11 +361,11 @@ static byte view_character_opened(ecs* world, ViewCharacter* view) {
     return 1;
 }
 
-// Block Res to its next (--view-character-res) while they stand, each frame till they're all at it, then a picture of them
+// Character Res to its next (--view-character-res) while they stand, each frame till they're all at it, then a picture of them
 static byte view_character_change(ecs* world, ViewCharacter* view) {
     const char to = view->res[view->res_at];
     if (!view->frames) {
-        zox_each_begin(SettingBlockRes);
+        zox_each_begin(SettingCharacterRes);
             zox_setm(e, SettingByte, to - '0');
             zox_add(e, Dirty);
         zox_each_end();
@@ -347,12 +382,28 @@ static byte view_character_change(ecs* world, ViewCharacter* view) {
     char name[32];
     snprintf(name, sizeof(name), "res_%c", to);
     view_shoot(view->out, name);
-    const byte3 size = zox_getv(view->npcs[0], BodySize);
-    zox_log("[view_character] at Block Res [%c] after [%i] frames, the first is [%ix%ix%i] voxels of [%f]", to, view->frames,
+    const ushort3 size = zox_getv(view->npcs[0], BodySize);
+    zox_log("[view_character] at Character Res [%c] after [%i] frames, the first is [%ix%ix%i] voxels of [%f]", to, view->frames,
         size.x, size.y, size.z, zox_getv(view->npcs[0], BlockScale));
     view->res_at += 2;
     view->frames = -1;
     return view->res[view->res_at - 1] ? view_character_changes : view_character_ends;
+}
+
+// its Parts window as in play, at the right of the screen: the player its own only while it opens, or it would be played
+static void view_character_open_parts(ecs* world, const ViewCharacter* view) {
+    const entity canvas = zox_get_link(world, dbg_player, CanvasLink);
+    const entity menu = zox_valid(canvas) ? zox_get_child_by_id(world, canvas, zox_id(MenuMain)) : 0;
+    zox_delete_safe(menu);
+    zox_delete_safe(zox_get_link(world, dbg_player, MenuStart));
+    const entity window = spawn_player_menu_body(world, dbg_player);
+    if (zox_valid(window)) {
+        zox_setv(window, Anchor, ((float2) { 0.7f, 0.5f }));
+    } else {
+        zox_loge("[view_character] no Parts window of [%s]", view->kinds);
+    }
+    nohud = 0;
+    zox_unlink(world, dbg_player, CharacterLink, view->npcs[0]);
 }
 
 // a frame of it: the stage it's at next
@@ -391,6 +442,16 @@ static byte view_character_stage(ecs* world, ViewCharacter* view) {
             }
             view_character_genes(world, view);
             zox_time_step = view_step;
+            if (view->turn) {
+                view_character_write(world, view);
+                zox_remove(view->npcs[0], Npc);     // no looking around as it's looked at
+                zox_setv(get_skeleton(world, view->npcs[0]), LookAround, float2_zero);
+                return view_character_turns;
+            }
+            if (view->parts) {
+                zox_link(world, dbg_player, CharacterLink, view->npcs[0]);     // whose window it is
+                return view_character_parts;
+            }
             return view_character_stands;
         case view_character_stands:
             if (view->frames < view_character_settle) {
@@ -403,6 +464,21 @@ static byte view_character_stage(ecs* world, ViewCharacter* view) {
             return view->crowd ? (view->res[0] ? view_character_changes : view_character_ends) : view_character_steps;
         case view_character_changes:
             return view_character_change(world, view);
+        case view_character_parts:
+            if (!view->frames) {
+                view_character_open_parts(world, view);
+            }
+            if (view->frames < view_character_settle * 4) {     // its icons too
+                return view_character_parts;
+            }
+            view_shoot(view->out, "parts");
+            return view_character_ends;
+        case view_character_turns:
+            if (view->frames < view_character_settle) {
+                return view_character_turns;
+            }
+            view_shoot_frame(view->out, &view->shots);
+            return view->shots >= view->turn ? view_character_ends : view_character_turns;
         case view_character_moves:
             view_shoot_frame(view->out, &view->shots);
             view->phase = view_character_phase(world, view);
@@ -490,6 +566,12 @@ static void process_launch_view_character(iter* it) {
             view->bare = 1;
         } else if (!strcmp(argv[1], "--view-character-painted")) {
             paint_weights = 1;
+        } else if (!strcmp(argv[1], "--view-character-parts")) {
+            view->parts = 1;
+            view->panel = 1;
+        } else if (!strcmp(argv[1], "--view-character-turn")) {
+            view->turn = int_max(1, atoi(argv[2]));
+            view->panel = 1;
         } else if (!strcmp(argv[1], "--view-character-joints")) {
             view->joints = 1;
         } else if (!strcmp(argv[1], "--view-character-crowd")) {
@@ -521,7 +603,7 @@ static void spawn_view_character(ecs* world) {
     static const char* launch_args[] = { "--view-character", "--view-character-out", "--view-character-seed", "--view-character-builds",
         "--view-character-panel", "--view-character-frames", "--view-character-holds",
         "--view-character-layout", "--view-character-bare", "--view-character-painted", "--view-character-joints",
-        "--view-character-crowd", "--view-character-faces", "--view-character-res" };
+        "--view-character-crowd", "--view-character-faces", "--view-character-res", "--view-character-parts", "--view-character-turn" };
     spawn_launch_args(world, zox_lookup(world, "npcs"), launch_args, sizeof(launch_args) / sizeof(*launch_args));
     zox_on_add(process_launch_view_character, [none] args.ArgInvoke);
     const entity e = zox_new();

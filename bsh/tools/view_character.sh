@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # A realm's kinds of character from four sides, still and walking (the game's --view-character, src/npcs/dbg/view_character.c)
 #   bash bsh/tool.sh view_character <kinds> [--gif] [--mp4] [--size <WxH>] [--panel <front|side|back|above>]
-#     [--layout <across>x<down>] [--holds <item>] [--builds] [--bare] [--painted] [--joints] [--seed <n>] [--out <folder>] [--nobuild]
+#     [--layout <across>x<down>] [--holds <item>] [--builds] [--bare] [--painted] [--joints] [--parts] [--turn <seconds>,<fps> [--beside <graph>] [--smooth]] [--character-res <n>] [--seed <n>] [--out <folder>] [--nobuild]
 #   - kinds: elder, merchant, guard, villager, slime, jelly, ghost, critter or a kind's own name; several: "elder,villager"
 #   - always <folder>/<kinds>_idle.png and _walk.png: front, left, back, from above, a row a kind; _walk_strip.png: a step
 #     cycle's eight moments from the left (out/view_character, seed 1)
@@ -14,13 +14,17 @@
 #   - --crowd <n>: so many (32 at most) of the first kind side by side, each of its own seed, what its genes are in words; no walk or
 #     clip: <kinds>_crowd.png, of its front or a --panel
 #   - --faces: only their heads, close, <kinds>_faces.png
-#   - --res <a>,<b>..: with --crowd, Block Res changed to each while they stand: <kinds>_res<a>.png, and <kinds>_res_strip.png, the change
-#   - --from <n>: at Block Res n from the start, to compare one changed to it with
+#   - --res <a>,<b>..: with --crowd, Character Res changed to each while they stand: <kinds>_res<a>.png, and <kinds>_res_strip.png, the change
 #   - --builds: each kind lean, muscular, average, fat, then muscular and fat
 #   - --bare: each body without its clothes too, a row above itself in them
 #   - --painted: the skin painted by the bones that move it, blended as they share it
 #   - --joints: no still and walk, each body in every way its joints go: <folder>/<body>_joints.png, a row a joint at its worst
 #     (what's wrong red, painted by bone, as it looks), and in words what tears or shows through and the angle it begins at
+#   - --parts: <kinds>_parts.png alone, the kind with its Parts window open beside it
+#   - --turn 6,30: <kinds>_turn.mp4, the kind turning once round, as the game draws it and beside it the same body, as the game put it together from its parts, in
+#     view_model's light. --beside eve.graph: the whole body that graph grows too, never cut, as fine. <kinds>_turn.png: from four sides. --smooth: the last two as marching
+#     cubes make a surface, else their voxels
+#   - --character-res: the Character Res setting, 4 unless said, 7 at most: a body is finer with it
 #   - pictures compare with any other's of a kind as many blocks tall
 set -uo pipefail
 cd "$(dirname "$0")/../.."
@@ -40,6 +44,11 @@ joints=0
 crowd=0
 res=
 faces=crowd
+parts=0
+turn=
+beside=
+smooth=()
+fine=()
 views=()
 clips=()
 rest=()
@@ -54,11 +63,15 @@ while [[ $# -gt 0 ]]; do
         --crowd) crowd="${2:-}"; views+=(--view-character-crowd "${crowd}"); shift 2 || exit 1 ;;
         --faces) faces=faces; views+=(--view-character-faces); shift ;;
         --res) res="${2:-}"; views+=(--view-character-res "${res}"); shift 2 || exit 1 ;;
-        --from) views+=(--block-res "${2:-}"); shift 2 || exit 1 ;;
         --builds) views+=(--view-character-builds); rows=$((rows * 5)); shift ;;
         --bare) views+=(--view-character-bare); bodies=2; shift ;;
         --painted) views+=(--view-character-painted); shift ;;
         --joints) joints=1; shift ;;
+        --parts) parts=1; shift ;;
+        --turn) turn="${2:-}"; shift 2 || exit 1 ;;
+        --beside) beside="${2:-}"; shift 2 || exit 1 ;;
+        --smooth) smooth=(--smooth); shift ;;
+        --character-res) fine=(--character-res "${2:-}"); shift 2 || exit 1 ;;
         *) rest+=("$1"); shift ;;
     esac
 done
@@ -83,7 +96,7 @@ view_draw() {
     local window="$1"
     shift
     pictures_draw view_character --view-character "${kinds}" --view-character-out "${shots}" --view-character-seed "${seed}" \
-        "${views[@]}" "$@" --window "${window}" --nopost --nofades --nohud --noskybox
+        "${views[@]}" "${fine[@]}" "$@" --window "${window}" --nopost --nofades --nohud --noskybox
 }
 
 if [[ ${joints} == 1 ]]; then
@@ -106,10 +119,64 @@ if [[ ${joints} == 1 ]]; then
     exit 0
 fi
 
+if [[ -n "${turn}" ]]; then
+    [[ "${turn}" =~ ^[0-9]+,[0-9]+$ ]] || { echo "!! --turn takes seconds and frames a second: 6,30"; exit 1; }
+    [[ -z "${beside}" || -f "${beside}" ]] || { echo "!! no file [${beside}]"; exit 1; }
+    name="${out}/${kinds//,/_}_turn"
+    fps="${turn#*,}"
+    frames=$((${turn%,*} * fps))
+    panel=600x900
+    view_draw "${panel}" --view-character-turn "${frames}"
+    body="$(find "${shots}" -name '*.voxels' -print -quit)"
+    [[ -s "${body}" && -s "${shots}/$(printf 'frame_%04i.bmp' $((frames - 1)))" ]] || { echo "!! no turn, what there is: ${shots}"; exit 1; }
+    mv -- "${body}" "${shots}/parts.voxels"
+    side="$(head -n 1 "${shots}/parts.voxels" | tr -dc '0-9')" depth=0
+    while ((1 << depth < side)); do depth=$((depth + 1)); done
+    # the same camera and backdrop as the game's (view_character_turn_*)
+    clay() { bash bsh/tools/view_model.sh "$1" "${smooth[@]}" --depth "${depth}" --turn "${turn}" --angles "" --size "${panel}" --camera 0.45,1.04,3 --backdrop 767e88,767e88 --out "${shots}/$2"; }
+    films=(-framerate "${fps}" -i "${shots}/frame_%04d.bmp") labels=("in the game")
+    clay "${shots}/parts.voxels" cut || exit 1
+    films+=(-i "${shots}/cut/parts.mp4") labels+=("its parts, our light")
+    if [[ -n "${beside}" ]]; then
+        clay "${beside}" whole || exit 1
+        films+=(-i "${shots}/whole/$(basename "${beside%.graph}").mp4") labels+=("whole, our light")
+    fi
+    count=${#labels[@]} joined=""
+    for i in "${!labels[@]}"; do
+        magick -background none -fill '#e8e4da' -font "$(fc-match -f '%{file}' sans:bold)" -pointsize 24 label:"${labels[i]}" "${shots}/label_${i}.png"
+        films+=(-i "${shots}/label_${i}.png")
+        joined+="[${i}:v]scale=${panel/x/:}:flags=area,setsar=1[v${i}];[v${i}][$((count + i)):v]overlay=20:H-h-20[p${i}];"
+    done
+    for i in "${!labels[@]}"; do joined+="[p${i}]"; done
+    ffmpeg -loglevel error -y "${films[@]}" -filter_complex "${joined}hstack=inputs=${count}[all]" -map "[all]" -frames:v "${frames}" -c:v libx264 -crf 16 -pix_fmt yuv420p \
+        -movflags +faststart "${name}.mp4" < /dev/null || exit 1
+    rows=()
+    for eighth in 0 1 2 4; do
+        ffmpeg -loglevel error -y -i "${name}.mp4" -vf "select=eq(n\,$((frames * eighth / 8)))" -frames:v 1 "${shots}/side_${eighth}.png" < /dev/null
+        rows+=("${shots}/side_${eighth}.png")
+    done
+    magick montage "${rows[@]}" -tile 2x -geometry +0+0 "${name}.png"
+    find "${shots}" -mindepth 1 -delete
+    rmdir "${shots}"
+    ls "${name}".*
+    exit 0
+fi
+
+if [[ ${parts} == 1 ]]; then
+    pictures_draw view_character --view-character "${kinds}" --view-character-out "${shots}" --view-character-seed "${seed}" \
+        --view-character-parts "${fine[@]}" --window 1280x720 --nopost --nofades --noskybox
+    [[ -s "${shots}/parts.bmp" ]] || { echo "!! no picture, what there is: ${shots}"; exit 1; }
+    magick "${shots}/parts.bmp" "${out}/${kinds//,/_}_parts.png"
+    rm "${shots:?}"/*.bmp
+    rmdir "${shots}"
+    ls "${out}/${kinds//,/_}_parts.png"
+    exit 0
+fi
+
 name="${out}/${kinds//,/_}"
 if [[ ${crowd} != 0 ]]; then
     [[ "${crowd}" =~ ^[0-9]+$ ]] || { echo "!! --crowd takes how many"; exit 1; }
-    [[ -z "${res}" || "${res}" =~ ^[1-6](,[1-6])*$ ]] || { echo "!! --res takes Block Res, 1 to 6: 5,3"; exit 1; }
+    [[ -z "${res}" || "${res}" =~ ^[1-7](,[1-7])*$ ]] || { echo "!! --res takes Character Res, 1 to 7: 5,3"; exit 1; }
     side="${clips[1]:-front}"
     [[ "${side}" == front ]] && side= || side="_${side}"
     view_draw "${size}" "${clips[@]}"

@@ -61,7 +61,11 @@ static void npc_view_launched(iter* it) {
         if (!strcmp(argv[1], "--npc-view")) {
             set_npc_view(world, 1);
         } else if (!strcmp(argv[1], "--npc-view-beside")) {
-            const entity kind = !strcmp(argv[2], "monster") ? zox_id(Monster) : !strcmp(argv[2], "villager") ? zox_id(Villager) : zox_id(Critter);
+            const byte critter = !strcmp(argv[2], "critter"), monster = !strcmp(argv[2], "monster"), villager = !strcmp(argv[2], "villager");
+            const entity kind = critter ? zox_id(Critter) : monster ? zox_id(Monster) : villager ? zox_id(Villager) : zox_id(Npc);
+            if (kind == zox_id(Npc)) {
+                set_ZoxName(world, zox_id(npc_beside_system), argv[2]);
+            }
             zox_link(world, zox_id(npc_beside_system), NpcBeside, kind);
             zox_enable(zox_id(npc_beside_system));
         } else if (!strcmp(argv[1], "--npc-says")) {
