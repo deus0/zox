@@ -1,0 +1,33 @@
+/*
+ * +------------------------------------------------------------------+
+ * | Zox Module: Levels                                               |
+ * |                                                                  |
+ * |  Rooms - Doors - Lifts - Switches - Crates, By Node Graphs       |
+ * |                                                                  |
+ * |  Uses: Nodes - Bones (solid boxes) - Loose3 - Portals            |
+ * |                                                                  |
+ * +------------------------------------------------------------------+
+ *
+ *  - a level is a graph of res/graphs (its first line "level <name>"): each line a room, a wall, a doorway, a switch.. in solid boxes,
+ *    no terrain. A room is a file of its own and a level a file that puts them together (graph file=)
+ *  - spawn_level(world, parent, name) builds one, once its file's read
+ *  - doc/modules/levels.md
+ */
+#include "com/_.c"
+#include "fun/_.c"
+#include "ins/_.c"
+#include "io/lines.c"
+#include "sys/_.c"
+#ifdef zox_tests
+#include "tst/_.c"
+#endif
+
+void import_levels(ecs* world) {
+    zox_module(levels);
+    zox_components_levels(world);
+    set_level_lines(world);
+    zox_systems_levels(world);
+#ifdef zox_tests
+    zox_tsts_levels();
+#endif
+}

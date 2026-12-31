@@ -20,6 +20,8 @@ Two places joined: what goes in one comes out of the other. `src/portals`; it kn
 - on the ground, checked first: `portal_surface_fit`, then `portal_place`; add `PortalAttached` for it to go with its wall
 - something of its own that goes through: `portal_crossing`, then `quad3_carry` and `quad3_turn` of the pair it gives
 - know a body went through: an observer of `PortalTraversed` on it
+- what a body holds goes when it goes, in its hands ([bones](bones.md)); let go of halfway, by itself
+- with no terrain they open on solid boxes, but one that's `PortalProof` ([levels](levels.md))
 - played: `/give skill me portal`, then the skill's slot and the use button. The first ball opens the blue one, the
   second the red, the next moves the blue again
 
@@ -150,6 +152,8 @@ from anywhere.
   the nearest of those. However many portals there are, or facing each other, it's never more
 - **See Through Portals**, a toggle on the options' Video tab, on by default (`/set see-through-portals 0`): off, every
   portal is its colour, no view is drawn and their textures go after `portal_view_keep`. You still go through. In XR too
+- **Snap Portals**, a toggle on the Game tab, on by default (`/set snap-portals 0`): off, one shot opens right where it lands, moved only as
+  far as it has to be to fit, and onto the floor from under 0.2 metres over it. A game sets its own default (`portal_snap`)
 - `portal_view_scale` its resolution to the screen's, `portal_view_rate` frames to a picture (it stays lined up between,
   a picture keeps the matrix it was drawn with). Each is a launch argument, the depth and how far it streams too ([commands](../engine/commands.md))
 - `portal_views_spawn_system` makes views on the main thread, `portal_views_system` moves them on the workers
@@ -232,7 +236,7 @@ If it's too much, the settings above are there to try: fewer views, less deep, h
 - XR: a hand's ray stops at a portal, and with OpenGL's multiview portals are only their colour
 - light and sound don't come through, nor does an npc's path or its sight
 - a portal's picture ends where the land streamed round its way out does (`portal_stream_far`)
-- its settings but See Through Portals are launch arguments, not in Options
+- its settings but See Through Portals and Snap Portals are launch arguments, not in Options
 
 ## Tests
 
