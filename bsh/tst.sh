@@ -64,6 +64,17 @@ if [[ -z ${zox_tst_slot:-} && " $* " == *" --record "* && ! ${1:-all} =~ ^(all|l
     fi
 fi
 
+# on windows, all of it in wsl (bsh/devops/wsl.sh): there a test by name runs in the program kept open
+if [[ " $* " == *" --wsl "* ]]; then
+    for option in "$@"; do
+        shift
+        [[ ${option} == --wsl ]] || set -- "$@" "${option}"
+    done
+    if [[ $(uname) != Linux ]]; then
+        exec bash "$(dirname "${BASH_SOURCE[0]}")/devops/wsl.sh" bsh/tst.sh "$@"
+    fi
+fi
+
 # a test by name runs in the program open in this worktree (bsh/reload.sh), started if none is, or is said why not and is fresh.
 #  Not in ci, where a run is one build. It takes no place in the line below, only its start does: a test there is a second
 if [[ -z ${zox_tst_fresh:-} && ! ${1:-all} =~ ^(all|list|stress|code_stats|module_builds|lint.*|perf_.*|-.*)$ ]] && [[ -z ${zox_tst_slot:-} && -z ${CI:-} && $(uname) == Linux ]]; then

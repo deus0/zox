@@ -4,10 +4,22 @@
 #   bash bsh/reload.sh --restart       built and started again: core, a component, whatever can't be taken in
 #   bash bsh/reload.sh --stop             every one open here, or --game's
 #   bash bsh/reload.sh --game <name>   with any of those: this game's (bsh/shared/game.sh's), each has its own
+#   bash bsh/reload.sh --wsl           on windows: with any of those, in wsl (bsh/devops/wsl.sh). Not yet without
 #   then bash bsh/tst.sh <test> runs in it. How: doc/engine/modules.md
 set -euo pipefail
 cd "$(dirname "$0")/.."
 source bsh/devops/host.sh
+if [[ ${host_os} == windows ]]; then
+    if [[ " $* " != *" --wsl "* ]]; then
+        echo "!! todo: windows itself can't reload yet (doc/plans/dynamic_modules.md). In wsl it can: bash bsh/reload.sh --wsl${*:+ $*}" >&2
+        exit 2
+    fi
+    for option in "$@"; do
+        shift
+        [[ ${option} == --wsl ]] || set -- "$@" "${option}"
+    done
+    exec bash bsh/devops/wsl.sh bsh/reload.sh "$@"
+fi
 source bsh/devops/objects.sh
 source bsh/devops/open_program.sh
 source bsh/shared/game.sh
@@ -17,6 +29,7 @@ action=reload
 while (( $# )); do
     case $1 in
         --restart|--stop) action=${1#--} ;;
+        --wsl) ;;       # there already
         --game)
             shift
             game=${1-}
@@ -24,7 +37,7 @@ while (( $# )); do
             link_sample "${game}"
             [[ ${game} =~ ^[a-z_0-9]+$ && -f gam/${game}/_.c ]] || { echo "!! no game [${game}]" >&2; exit 2; }
             ;;
-        *) sed -n '2,7s/^# \?//p' "$0" >&2; exit 2 ;;
+        *) sed -n '2,8s/^# \?//p' "$0" >&2; exit 2 ;;
     esac
     shift
 done

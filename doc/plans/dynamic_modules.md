@@ -35,6 +35,13 @@ builds only: releases, web and phones stay one program.
    - [x] a changed header reaches its users: `static inline` functions, `#define`s, constants (`library_inlines`)
    - [x] what a module registers, new, changed or gone (a system, its query, an observer, a test), taken without a restart (`library_registers`)
 7. [ ] Later, less of a priority (2026-12-26): the editor lists the modules, with load and unload, and swaps the game it has open
+8. [ ] On windows itself. Till then it's in wsl (`bsh/reload.sh --wsl`)
+   - [ ] a copy of the running program: there's no fork, a test and what an import registers are each run in one. `RtlCloneUserProcess` may
+     do, tried in a small program first; else a program started for each test, its boot paid every time
+   - [ ] a module linked to the program's own functions and variables: a dll sees 65535 exports at most. Linked at their addresses instead
+     (`ld --just-symbols`, the program at a fixed base)
+   - [ ] the program's symbols from its COFF table ([symbols.c](../../src/reload/fun/symbols.c)), the jumps by `VirtualProtect`
+   - [ ] the scripts without `/proc`, `setsid` and `flock` ([open_program.sh](../../bsh/devops/open_program.sh)), and its control pipe
 
 ## To watch
 - A function's first bytes are written over, so the program's own code is writable for that moment: a kernel can forbid it

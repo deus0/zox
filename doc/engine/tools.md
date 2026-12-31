@@ -267,6 +267,21 @@ bash bsh/reload.sh --stop
   (`bash bsh/tests/open_callers.sh` checks it with ten)
 - `--fresh` decides before a commit: everything built as it is, a world of its own
 
+### On windows
+
+Windows itself can't yet ([todo](../plans/dynamic_modules.md#steps-each-with-its-test)), it says so. With `--wsl` it's done in wsl:
+
+```bash
+bash bsh/reload.sh --wsl --game zeland         # the first copies the worktree and builds it all, minutes
+bash bsh/tst.sh npc2_drives --wsl --game zeland
+```
+
+- An edit is tested in 3 to 4 seconds
+- Its copy is on wsl's own disk, `~/.cache/zox/<folder>`, one a worktree: what changed here is copied first, each time. Its logs and builds
+  stay there
+- It needs a wsl with `build-essential` (`zox_wsl=<name>` picks one of several)
+- It's the linux build: what only windows does (its headers, a path, `long`) is seen by a `--fresh` run without `--wsl`
+
 ## view_graph: a realm's graph in the editor
 
 ```bash

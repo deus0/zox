@@ -52,6 +52,7 @@ Builds fetch what they need themselves, flecs (our fork) and SDL as submodules.
 |---|---|
 | `make build` / `make run` | release build / build with logs and timings and run |
 | `make dev` / `make rund` | build debug with logs / build and run debug |
+| `bash bsh/reload.sh` | a program kept open that takes in what you change, how to work day to day, `--wsl` on windows ([the loop](#7-tests)) |
 | `make gdb` | debug build under gdb |
 | `bash bsh/build.sh <game> --logs` | debug build only, without running (build.sh builds dev by default, `--release` for an optimised one) |
 | [Build targets](../../makefile) | [Build guide](build.md) |
@@ -230,12 +231,20 @@ Use the following levels in builds with logging enabled.
 Before committing a code change, run the tests that cover the changed behavior and affected modules.
 Use the automated test harness to run a focused test or a module's suite.
 
-The everyday loop on linux keeps a headless program open, so a test's result is about a second away:
+The main way to work, on linux x64 and in windows' wsl: `bsh/reload.sh` keeps a headless program open and loads what you changed into it, only those
+modules built, so a test's result is about a second after an edit:
 
 ```bash
-bash bsh/tst.sh player_spawn          # after each edit: what changed goes into it, then the test runs there. The first opens it, a minute or more
+bash bsh/reload.sh                    # what changed is taken in. The first opens the program, a minute or more
+bash bsh/tst.sh player_spawn          # after each edit: the same, then the test runs in it
+bash bsh/reload.sh --restart          # core or a component changed, it says when
+bash bsh/reload.sh --stop             # done for the day
 bash bsh/tst.sh player_spawn --fresh  # once before a commit: a program of its own
 ```
+
+`--game <name>` picks the game, each has its own open. On windows give both `--wsl`, i.e.
+`bash bsh/reload.sh --wsl`, then `bash bsh/tst.sh player_spawn --wsl`: they run in wsl, on a copy it keeps in step ([more](../engine/tools.md#on-windows)). `--fresh`
+is without it, on windows itself.
 
 The first line says where it ran, `fresh` and why when it can't be the open one ([more](../engine/tools.md#bshreloadsh-a-program-kept-open)).
 An option (`--module`, `--nobuild`, `--unity`) builds a program for that one run: leave it out while you work.

@@ -3,6 +3,7 @@
 cat <<'HELP'
 bash bsh/tst.sh <name>                    one test: exit 0 passed. One tst.sh at a time on a machine
 bash bsh/reload.sh                        a program kept open that takes in what changed: tests by name then run in it, a second each
+                                          on windows both take --wsl
 bash bsh/tst.sh list                      every test's name
 bash bsh/tst.sh all --module <module>     one module's tests
 bash bsh/tst.sh all                       everything (slow)
