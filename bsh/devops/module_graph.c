@@ -706,6 +706,57 @@ static Hash local_variables(SourceFile *file) {
     return locals;
 }
 
+// is the name from start to end declared on its line: a parameter, a pointer, a static, a later one of a list, a system's own (zox_sys_o(T, name))
+static int is_declared(const char *line, const char *start, const char *end) {
+    static const char *const others[] = { "return", "else", "case", "goto", "extern", "sizeof" };
+    const char *type = skip(line, blanks);
+    if (!strncmp(type, "extern", 6) && !is_word(type[6])) return 0;
+    const char *after = skip(end, blanks), *before = start;
+    while (before > line && strchr(blanks, before[-1])) before--;
+    if (before == line) return 0;
+    if (before[-1] == ',') return (after[0] == '=' && after[1] != '=') || ((!strncmp(type, "zox_sys_", 8) || !strncmp(type, "zox_each_", 9)) && *after == ')');
+    if (before[-1] == '*') {        // "T *a" and "T* a" are declarations, "a * b" a sum
+        const char *star = before;
+        while (star > line && star[-1] == '*') star--;
+        if (star == line || (before != start && !is_word(star[-1]))) return 0;
+        before = star;
+        while (before > line && strchr(blanks, before[-1])) before--;
+    } else if (before == start) return 0;
+    const char *word = before;
+    while (word > line && is_word(word[-1])) word--;
+    if (word == before || isdigit((unsigned char) *word)) return 0;
+    for (size_t i = 0; i < sizeof(others) / sizeof(*others); i++) {
+        if (strlen(others[i]) == (size_t) (before - word) && !strncmp(word, others[i], (size_t) (before - word))) return 0;
+    }
+    return 1;
+}
+
+// a field of a struct (a.name, a->name), never a global
+static int is_field(const char *line, const char *start) {
+    return start > line && (start[-1] == '.' || (start > line + 1 && start[-1] == '>' && start[-2] == '-'));
+}
+
+// every name the file declares itself, whatever global of another module has it too
+static Hash declared_names(SourceFile *file) {
+    Hash names;
+    hash_init(&names);
+    size_t offset = 0;
+    while (file->clean[offset]) {
+        char *line = next_line(file->clean, &offset);
+        for (const char *cursor = line; *cursor;) {
+            if (!is_word(*cursor)) { cursor++; continue; }
+            const char *start = cursor;
+            while (is_word(*cursor)) cursor++;
+            if (!is_declared(line, start, cursor)) continue;
+            char *name = xstrndup(start, (size_t) (cursor - start));
+            hash_set(&names, name, (void *) 1);
+            free(name);
+        }
+        free(line);
+    }
+    return names;
+}
+
 static void qualified_edge(SourceFile *file, const char *name, int line) {
     const char *dot = strchr(name, '.');
     if (!dot) return;
@@ -728,7 +779,7 @@ static void qualified_edge(SourceFile *file, const char *name, int line) {
 }
 
 static void collect_edges(SourceFile *file) {
-    Hash locals = local_variables(file);
+    Hash locals = local_variables(file), declared = declared_names(file);
     size_t offset = 0;
     int line_number = 0;
     while (file->clean[offset]) {
@@ -760,7 +811,7 @@ static void collect_edges(SourceFile *file) {
                 // functions, types and macros; a global is "data": a name a local or parameter may shadow
                 const char *provider = sole_provider(name);
                 if (provider) add_edge(file->module, provider, "symbol", name, file->path, line_number);
-                else if ((provider = sole_data_provider(name))) add_edge(file->module, provider, "data", name, file->path, line_number);
+                else if (!hash_get(&declared, name) && !is_field(line, start) && (provider = sole_data_provider(name))) add_edge(file->module, provider, "data", name, file->path, line_number);
             }
             if (*cursor == '.' && (isalpha((unsigned char) cursor[1]) || cursor[1] == '_')) {
                 const char *end = cursor + 1;

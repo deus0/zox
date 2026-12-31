@@ -5,7 +5,7 @@
 #     calls: functions, macros and C types. variables: globals, settings, tables, prefabs and #defines of a value
 #     ecs: nothing but components and tags
 #   not told apart: a component in a system's own query from one fetched from another entity (that is health_reach), a use in a
-#   test from one in the game, a local named as another module's global, and what a macro makes (a component's own functions)
+#   test from one in the game, and what a macro makes (a component's own functions)
 
 modules_note='a link is its worst kind: externs (declared by hand), calls (functions, macros, types),
   variables (globals, settings, #defines), ecs (components and tags only)'

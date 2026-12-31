@@ -8,7 +8,7 @@ bash bsh/devops/module_deps.sh > "$report"
 mkdir -p doc/stats
 out="doc/stats/dependencies.md"
 
-printf '# Module dependencies\n\nGenerated from source by `bash bsh/devops/module_deps_doc.sh`; do not edit.\n\n' > "$out"
+printf '# Module dependencies\n\nGenerated from source by `bash bsh/devops/module_deps_doc.sh`; do not edit. As a picture: `bash bsh/docs/module_map.sh`.\n\n' > "$out"
 declare -a modules=()
 declare -A seen=()
 declare -A dependencies=()

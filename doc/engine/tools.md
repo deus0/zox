@@ -64,8 +64,8 @@ with no colour and asks nothing, so a script or a test can read any of them.
   - calls: a function, a macro or a C type. These tie two modules' code together, so look at them next
   - variables: a global, a setting, a table, a prefab or a `#define` of a value
   - ecs: components and tags only, what they are for
-  - It can't tell a component in a system's own query from one fetched from another entity (`health_reach` does), a use in a
-    test from one in the game, or a local with the name of another module's global. `bash bsh/devops/module_deps.sh --kinds` prints every name with its place
+  - It can't tell a component in a system's own query from one fetched from another entity (`health_reach` does), or a use in a
+    test from one in the game. `bash bsh/devops/module_deps.sh --kinds` prints every name with its place
 - tests: test files by module, the slowest tests and how long they take, from CI's last run of master (its
   tests release, fetched at most once an hour)
 - git: the files changed most, commits by day, this week's change by module
@@ -85,6 +85,7 @@ Run these from the checkout. Pass files or directories to scope the command. The
 ```sh
 bash bsh/docs/check.sh doc/patterns
 bash bsh/docs/stats.sh --all doc/patterns
+bash bsh/docs/module_map.sh chunks --open
 bash bsh/docs/find.sh --headings 'process|graph' doc
 bash bsh/docs/find.sh --section '^## 9\. Git$' doc/howto/onboarding.md
 ```
@@ -93,6 +94,8 @@ bash bsh/docs/find.sh --section '^## 9\. Git$' doc/howto/onboarding.md
   inline source paths under `src/`, `gam/`, `bsh/` and `res/`. It skips external URLs and fenced examples.
   Source links can use `:12` or `#L12` for a line. Any issue gives a nonzero exit status.
   The generated headers `src/modules.h` and `src/_/_.h` can be absent in a clean checkout when referenced without a line or anchor.
+- `module_map.sh` draws which module uses which (needs graphviz), low ones at the bottom, a link against the import order in red.
+  With a module it draws all it uses and all that use it. `--all` draws every link, which only helps zoomed in.
 - `stats.sh` shows directory totals. `--all` adds individual documents. Estimated tokens are bytes
   divided by four, rounded up.
 - `find.sh` takes a case-insensitive ripgrep expression and prints paths, line numbers and excerpts.

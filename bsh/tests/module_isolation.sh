@@ -33,6 +33,18 @@ int local_height(void) {
 int external_height(void) { return 1; }
 SRC
 bash bsh/devops/module_deps.sh --universe layout > universe.h
+# a global of another module: used by its name, not where the file has its own of that name or a field is called it
+echo 'int tree_count = 0;' > src/trees/count.c
+cat > src/layout/shadow.c <<'SRC'
+int by_parameter(int tree_count) { return tree_count; }
+SRC
+cat > src/layout/field.c <<'SRC'
+int by_field(Tree* tree) { return tree->tree_count; }
+SRC
+if bash bsh/devops/module_deps.sh --kinds | grep tree_count; then exit 1; fi
+echo 'int by_name(void) { return tree_count; }' > src/layout/named.c
+bash bsh/devops/module_deps.sh --kinds | grep -P '^layout\ttrees\tvariables\ttree_count\t' > /dev/null
+rm src/trees/count.c src/layout/{shadow,field,named}.c
 cat > src/layout/query.h <<'SRC'
 // extern int tree_height(void);
 extern int core_count;

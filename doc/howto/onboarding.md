@@ -120,7 +120,7 @@ objects and game targets.
 
 Start at `_.c`. It includes the sections of the module and defines `import_<module>`. Follow the includes
 and registrations into the folders below. The [dependency report](../stats/dependencies.md) is generated
-by `bash bsh/devops/module_deps_doc.sh`.
+by `bash bsh/devops/module_deps_doc.sh`, a picture of it by `bash bsh/docs/module_map.sh [module] --open`.
 
 | Folder | Holds |
 |---|---|
