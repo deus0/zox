@@ -127,6 +127,8 @@ corner order also matter to model skeleton-weight generation.
 ## GPU pipeline and performance constraints
 
 1. Worker threads fill `GridVoxels`, `GridLights` and 27-bit presence masks under the relevant octree locks.
+   A chunk's voxels are packed: the blocks met listed once, each cell a place in that list in 4, 8 or 16 bits
+   ([grid_pack.c](../../src/meshing/meshing3/fun/grid_pack.c)), which `voxel_at` reads in the shader.
 2. `MeshDirty` moves the filled grids to the main thread. Uploads and dispatches have a small per-frame budget.
 3. One compute invocation handles one voxel. It tests the six neighbours and atomically claims a face slot, writing four
    vertices, six indices, UVs and corner lights.

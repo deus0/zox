@@ -217,7 +217,7 @@ static inline void zox_tst_gpu_time(GpuMesher* mesher, const VoxelNode* voxels, 
     }
     const double gpu_only_ms = (get_time_ms() - start) / runs;
     free(grid);
-    const VoxelNode* neighbors[6] = { NULL };
+    chunk_voxels neighbors[6] = { { NULL } };
     const byte neighbor_depths[6] = { depth, depth, depth, depth, depth, depth };
     // the cpu's faces: its voxel grid filled, each voxel's showing faces (sys/build_grid.c), what the cpu mesher does
     //  before writing them
@@ -229,7 +229,7 @@ static inline void zox_tst_gpu_time(GpuMesher* mesher, const VoxelNode* voxels, 
     start = get_time_ms();
     for (int r = 0; r < runs; r++) {
         voxel_grid cpu_grid;
-        voxel_grid_fill(&cpu_grid, buffer, voxels, neighbors, neighbor_depths, depth, &materials, zox_block_material_solid);
+        voxel_grid_fill(&cpu_grid, buffer, (chunk_voxels) { (VoxelNode*) voxels }, neighbors, neighbor_depths, depth, &materials, zox_block_material_solid);
         cpu_faces = 0;
         for (int x = 0; x < size; x++) for (int y = 0; y < size; y++) for (int z = 0; z < size; z++) {
             const byte shows = voxel_grid_shows(&cpu_grid, size, voxel_grid_index(cpu_grid.length, x, y, z), x, y, z);

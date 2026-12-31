@@ -36,14 +36,14 @@ static inline byte smooth_vertex_light(byte face, byte edge_a, byte edge_b, byte
 
 // does the voxel at offset from position stop light (missing chunks are air)
 static inline byte smooth_is_solid(
-    const VoxelNode** voxels,
+    const chunk_voxels* voxels,
     spinlock** voxels_locks,
     link_table* solidity,
     byte3 position,
     byte depth,
     sbyte3 offset)
 {
-    const ushort voxel = getv_nearby_VoxelNode(voxels, voxels_locks, position, depth, offset, 0);
+    const ushort voxel = smooth_surface_voxel(voxels, voxels_locks, sbyte3_zero, position, depth, offset);
     return voxel && link_table_get(solidity, voxel);
 }
 
@@ -78,7 +78,7 @@ static inline sbyte3 smooth_offset(sbyte3 face, sbyte3 a, sbyte sign_a, sbyte3 b
 void smooth_face_lights(
     const LightOctree** lights,
     spinlock** lights_locks,
-    const VoxelNode** voxels,
+    const chunk_voxels* voxels,
     spinlock** voxels_locks,
     link_table* solidity,
     byte3 position,
@@ -99,11 +99,11 @@ void smooth_face_lights(
         light[sa + 1][sb + 1] = getv_nearby_surface_LightOctree(lights, lights_locks, voxels, voxels_locks, position,
             depth, smooth_offset(face, a, sa, b, sb), oob);
     }
-    if (smooth_is_seal(solidity, getv_nearby_VoxelNode(voxels, voxels_locks, position, depth, face, 0))) {
+    if (smooth_is_seal(solidity, smooth_surface_voxel(voxels, voxels_locks, sbyte3_zero, position, depth, face))) {
         byte open[3][3];
         for (sbyte sa = -1; sa <= 1; sa++)
         for (sbyte sb = -1; sb <= 1; sb++) {
-            const ushort voxel = getv_nearby_VoxelNode(voxels, voxels_locks, position, depth, smooth_offset(face, a, sa, b, sb), 0);
+            const ushort voxel = smooth_surface_voxel(voxels, voxels_locks, sbyte3_zero, position, depth, smooth_offset(face, a, sa, b, sb));
             open[sa + 1][sb + 1] = !link_table_get(solidity, voxel);
         }
         const byte sealed = smooth_seal_light(light, open);
@@ -196,7 +196,7 @@ static inline byte smooth_subface_light(const byte* light, float a, float b) {
 //  if the mesh is older than its voxels; the lights by the smooth grid, or by the trees without one
 //  - not inlined, as build_textured_grid isn't (perf_realm_blocks: its share of the samples a fifth less)
 __attribute__((noinline)) uint build_smooth_faces(voxel_grid* faces, const smooth_grid* grid, const LightOctree** lights,
-    spinlock** lights_locks, const VoxelNode** voxels, spinlock** voxels_locks, link_table* solidity, link_table* glows, byte depth,
+    spinlock** lights_locks, const chunk_voxels* voxels, spinlock** voxels_locks, link_table* solidity, link_table* glows, byte depth,
     const MeshColors* colors)
 {
     const int size = octree_size(depth);
@@ -313,7 +313,7 @@ void build_smooth_lights_system(iter* it) {
         // const VoxelNode* root_voxels = zox_get(chunk, VoxelNode);
         entity nearby_chunks[27];
         const LightOctree* lights[27];
-        const VoxelNode* voxels[27];
+        chunk_voxels voxels[27];
         spinlock* lights_locks[27];
         spinlock* voxels_locks[27];
         fetch_nearby_chunks(

@@ -22,7 +22,7 @@ static byte zox_tst_edit_wide_values_ready(ecs* world) {
     VoxelNodeQueue* queue = zox_getm(e, VoxelNodeQueue);
     if (queue->count && queue->ptr[0].state == zox_voxel_queue_post) {
         zox_tst_ewv_was[zox_tst_ewv_edits - 1] = queue->ptr[0].old_value;
-        zox_tst_ewv_held[zox_tst_ewv_edits - 1] = getv_VoxelNode(zox_get(e, VoxelNode), 2, at);
+        zox_tst_ewv_held[zox_tst_ewv_edits - 1] = chunk_voxel(chunk_voxels_of(world, e), 2, at);
     }
     if (queue->count) {
         return 0;

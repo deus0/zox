@@ -15,8 +15,8 @@ static entity zox_tst_tunk_chunk(ecs* world) {
 }
 
 static void zox_tst_tunk_voxel(ecs* world, entity chunk, byte3 position, byte value) {
-    VoxelNode* node = zox_getm(chunk, VoxelNode);
-    set_VoxelNode(node, zox_tst_tunk_depth, position, value);
+    const chunk_voxels node = chunk_voxels_of(world, chunk);
+    set_chunk_voxel(node, zox_tst_tunk_depth, position, value, 0);
 }
 
 static color zox_tst_tunk_expected(byte block, int height) {

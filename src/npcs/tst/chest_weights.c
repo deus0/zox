@@ -165,5 +165,6 @@ void zox_tst_chest_weights_check(ecs* world) {
 void zox_tsts_chest_weights(ecs* world) {
     zox_tst_add("chest_weights", zox_tst_chest_weights_ready, zox_tst_chest_weights_check, 120);
     zox_tst_set_manual("chest_weights");
+    zox_tst_set_game("chest_weights");
     zox_tst_set_setup("chest_weights", NULL, 1);
 }

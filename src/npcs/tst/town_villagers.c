@@ -46,11 +46,11 @@ static inline void zox_tst_tv_ground(ecs* world) {
     const byte depth = zox_getv(zox_tst_world_terrain, NodeDepth);
     for (int i = 0; i < zox_tst_tv_chunks; i++) {
         const entity chunk = zox_tst_tv_chunk[i];
-        VoxelNode* node = zox_getm(chunk, VoxelNode);
+        const chunk_voxels node = chunk_voxels_of(world, chunk);
         for (int x = 0; x < zox_tst_tv_length; x++) for (int y = 0; y < 4; y++) for (int z = 0; z < zox_tst_tv_length; z++) {
-            set_VoxelNode(node, depth, (byte3) { x, y, z }, 1);
+            set_chunk_voxel(node, depth, (byte3) { x, y, z }, 1, 0);
         }
-        optimize_reduce_VoxelNode(node);    // as generated: its parents hold their most common solid
+        optimize_reduce_VoxelNode(node.tree);    // as generated: its parents hold their most common solid
         zox_setv(chunk, RenderDistance, 0);
         zox_setv(chunk, NpcSpawnZone, 1);
     }

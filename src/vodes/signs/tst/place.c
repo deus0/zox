@@ -82,7 +82,7 @@ static inline void zox_tst_splace_check_placed(ecs* world, entity chunk) {
         zox_getv(zox_tst_air_block(world, zox_id(BlockSignMounted)), BlockIndex) };
     for (byte i = 0; i < zox_tst_splace_count; i++) {
         const ZoxTstSignPlace* p = &zox_tst_splaces[i];
-        const byte value = getv_VoxelNode(zox_get(chunk, VoxelNode), zox_getv(chunk, NodeDepth), zox_tst_splace_local(i));
+        const byte value = chunk_voxel(chunk_voxels_of(world, chunk), zox_getv(chunk, NodeDepth), zox_tst_splace_local(i));
         zox_tst_check(value == signs[p->block], "[%s] holds [%i], not [%i]", p->name, value, signs[p->block]);
         if (p->block) {
             const byte data = get_block_data(zox_get(chunk, BlockDatas), zox_tst_splace_local(i));
@@ -156,10 +156,10 @@ byte zox_tst_sign_place_ready(ecs* world) {
         zox_tst_splace_queue(world, chunk, (byte3) { 9, 4, 8 }, 0);
         zox_tst_sign_next(s, 3);
     } else if (s->stage == 3) {
-        const VoxelNode* voxels = zox_get(chunk, VoxelNode);
+        const chunk_voxels voxels = chunk_voxels_of(world, chunk);
         const byte depth = zox_getv(chunk, NodeDepth);
-        zox_tst_check(!getv_VoxelNode(voxels, depth, zox_tst_splace_local(0)), "the standing sign stayed without its ground");
-        zox_tst_check(getv_VoxelNode(voxels, depth, zox_tst_splace_local(1)), "the hung sign went with its wall");
+        zox_tst_check(!chunk_voxel(voxels, depth, zox_tst_splace_local(0)), "the standing sign stayed without its ground");
+        zox_tst_check(chunk_voxel(voxels, depth, zox_tst_splace_local(1)), "the hung sign went with its wall");
         zox_tst_splace_check_words(zox_get(chunk, BlockDatas), "after its wall was dug");
         zox_tst_splace_queue(world, chunk, zox_tst_splace_local(1), 0);
         zox_tst_sign_next(s, 4);

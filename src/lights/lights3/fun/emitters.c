@@ -84,19 +84,19 @@ static inline void emitter_light_sides(LightQueue* own, LightQueue** sides, byte
 
 
 // every emitter in a chunk's voxels lights its sides, walking the tree (closed nodes of air skipped whole)
-static void emitters_light_node(const VoxelNode* node, const BlockDatas* datas, byte node_depth, byte depth,
+static void emitters_light_node(chunk_voxels voxels, const VoxelNode* node, const BlockDatas* datas, byte node_depth, byte depth,
     byte3 position, link_table* emission, LightQueue* own, LightQueue** sides, uint* count)
 {
     const VoxelNode* kids = node_depth < depth ? get_children_VoxelNode(node) : NULL;
     if (kids) {
         for (byte i = 0; i < octree_length; i++) {
-            emitters_light_node(&kids[i], datas, node_depth + 1, depth,
+            emitters_light_node(voxels, &kids[i], datas, node_depth + 1, depth,
                 octree_child_position(position, i),
                 emission, own, sides, count);
         }
         return;
     }
-    const ushort voxel = node->value;
+    const ushort voxel = chunk_block_of(voxels, node);
     const byte emitted = link_table_get(emission, voxel);
     if (!emitted) {
         return;
@@ -113,12 +113,12 @@ static void emitters_light_node(const VoxelNode* node, const BlockDatas* datas, 
     }
 }
 
-static inline uint emitters_light_chunk(const VoxelNode* voxels, const BlockDatas* datas, byte depth,
+static inline uint emitters_light_chunk(chunk_voxels voxels, const BlockDatas* datas, byte depth,
     link_table* emission, LightQueue* own, LightQueue** sides)
 {
     uint count = 0;
-    if (voxels) {
-        emitters_light_node(voxels, datas, 0, depth, byte3_zero, emission, own, sides, &count);
+    if (voxels.tree) {
+        emitters_light_node(voxels, voxels.tree, datas, 0, depth, byte3_zero, emission, own, sides, &count);
     }
     return count;
 }

@@ -1,14 +1,3 @@
-void fetch_neightbor_voxel_nodes(
-    ecs* world,
-    const ChunkNeighbors* neighbors,
-    const VoxelNode** nodes
-) {
-    for (int i = 0; i < 6; i++) {
-        const entity e = neighbors->value[i];
-        nodes[i] = zox_valid(e) && zox_has(e, VoxelNode) ? zox_get(e, VoxelNode) : NULL;
-    }
-}
-
 // a generating chunk's light steps left (sys/generated.c), in its GenerateCounter: the rest are its voxels' steps
 static inline byte chunk_light_steps(ecs* world, entity e) {
     return zox_has(e, GenerateChunkLight) + zox_has(e, GenerateChunkSunlit);
@@ -29,10 +18,10 @@ static inline byte chunk_unmade(ecs* world, entity e) {
 }
 
 // neighbours still being made left out (their voxels NULL): a flood stops at them as at a chunk not there
-static inline void fetch_neighbors_unmade(ecs* world, const ChunkNeighbors* neighbors, const VoxelNode** nodes) {
+static inline void fetch_neighbors_unmade(ecs* world, const ChunkNeighbors* neighbors, chunk_voxels* nodes) {
     for (int i = 0; i < 6; i++) {
         if (chunk_unmade(world, neighbors->value[i])) {
-            nodes[i] = NULL;
+            nodes[i] = (chunk_voxels) { NULL };
         }
     }
 }

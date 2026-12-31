@@ -16,7 +16,7 @@ void voxel_update_queue_system(iter* it) {
         zox_sys_e();
         zox_sys_i(NodeDepth, depth);
         zox_sys_o(VoxelNodeQueue, queue);
-        zox_sys_o(VoxelNode, voxels);
+        zox_sys_voxels(voxels);
         zox_sys_o(VoxelNodeLock, lock);
         // optional: only terrain chunks have block datas (vox models don't)
         BlockDatas* datas = BlockDatas_ ? &BlockDatas_[i] : NULL;
@@ -35,16 +35,9 @@ void voxel_update_queue_system(iter* it) {
             }
             // zox_voxel_queue_process
             spin_lock(&lock->value);
-            update->old_value = getv_VoxelNode(
-                voxels,
-                depth->value,
-                update->position);
+            update->old_value = chunk_voxel(voxels, depth->value, update->position);
             // TODO: Grab the value when setting instead
-            if (set_VoxelNode(
-                voxels,
-                depth->value,
-                update->position,
-                update->value))
+            if (set_chunk_voxel(voxels, depth->value, update->position, update->value, 0))
             {
                 updated = 1;
                 // the sides it's on: their neighbours' faces against it change

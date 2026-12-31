@@ -16,7 +16,7 @@ void vegetation_chunk3_system(iter* it) {
         zox_sys_i(NodeDepth, depth);
         zox_sys_i(ChunkPosition, chunk_position);
         zox_sys_o(GenerateCounter, counter);
-        zox_sys_o(VoxelNode, voctree);
+        zox_sys_voxels(voxels);
         BlockDatas* datas = BlockDatas_ ? &BlockDatas_[i] : NULL;
         if (zox_disable_vegetation) {
             generate_step_end(world, e, zox_id(GenerateVegetation), counter);
@@ -155,11 +155,7 @@ void vegetation_chunk3_system(iter* it) {
                         position.y = (global_y - chunk_block_position.y) / hmultiplier;
                         if (position.y >= 0 && position.y < length) {
                             if (height >= chunk_block_position.y && height < chunk_block_position.y + length) {
-                                set_VoxelNode(
-                                    voctree,
-                                    build_depth,
-                                    position,
-                                    soil_grass_id);
+                                set_chunk_voxel(voxels, build_depth, position, soil_grass_id, 0);
                             }
                         }
                     }
@@ -174,12 +170,8 @@ void vegetation_chunk3_system(iter* it) {
                         if (global_y >= chunk_block_position.y) {
                             position.y = (global_y - chunk_block_position.y) / hmultiplier;
                             if (position.y >= 0 && position.y < length) {
-                                if (!getv_VoxelNode(voctree, build_depth, position)) {
-                                    set_VoxelNode(
-                                        voctree,
-                                        build_depth,
-                                        position,
-                                        grass_id);
+                                if (!chunk_voxel(voxels, build_depth, position)) {
+                                    set_chunk_voxel(voxels, build_depth, position, grass_id, 0);
                                 }
                             }
                         }
@@ -188,14 +180,14 @@ void vegetation_chunk3_system(iter* it) {
                     const int2 column = (int2) { chunk_block_position.x + position.x * hmultiplier,
                         chunk_block_position.z + position.z * hmultiplier };
                     if (grown.tree && datas) {
-                        grown_tree_draw(world, voctree, datas, build_depth, chunk_block_position,
+                        grown_tree_draw(world, voxels, datas, build_depth, chunk_block_position,
                             (int3) { column.x, height + 1, column.y }, &grown);
                         continue;
                     }
                     // a trunk, seeded height, and leaves around its top (vegetation/fun), the canopy stays in the
                     //  tree's cell, so in this chunk's columns
                     const int trunk = get_tree_height(column, zox_getv(terrain, Seed));
-                    vegetation_draw_tree(voctree, build_depth, position, chunk_block_position.y, hmultiplier, height,
+                    vegetation_draw_tree(voxels, build_depth, position, chunk_block_position.y, hmultiplier, height,
                         trunk, wood_id, leaves_id);
                 } else if (veggie == zox_vegetation_flowers) {
                     if (flower_id) {
@@ -203,12 +195,8 @@ void vegetation_chunk3_system(iter* it) {
                         if (global_y >= chunk_block_position.y) {
                             position.y = (global_y - chunk_block_position.y) / hmultiplier;
                             if (position.y >= 0 && position.y < length) {
-                                if (!getv_VoxelNode(voctree, build_depth, position)) {
-                                    set_VoxelNode(
-                                        voctree,
-                                        build_depth,
-                                        position,
-                                        flower_id);
+                                if (!chunk_voxel(voxels, build_depth, position)) {
+                                    set_chunk_voxel(voxels, build_depth, position, flower_id, 0);
                                 }
                             }
                         }

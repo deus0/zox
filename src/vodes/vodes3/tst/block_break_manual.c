@@ -15,9 +15,9 @@ static inline entity zox_tst_bb_spawn_solid(ecs* world, int index) {
     zox_add(chunk, BottomChunk);
     spinlock* lock = zox_octree_lock(world, chunk);
     zox_octree_lock_begin(lock);
-    VoxelNode* voxels = zox_getm(chunk, VoxelNode);
-    collapse_VoxelNode(voxels);
-    voxels->value = zox_tst_bb_solid;
+    const chunk_voxels voxels = chunk_voxels_of(world, chunk);
+    collapse_VoxelNode(voxels.tree);
+    set_chunk_voxel(voxels, 0, byte3_zero, zox_tst_bb_solid, 0);
     zox_octree_lock_end(lock);
     zox_tst_chunk_light_stage(world, chunk);
     return chunk;
@@ -75,7 +75,7 @@ static inline entity zox_tst_bb_ready(ecs* world) {
 }
 
 static inline byte zox_tst_bb_voxel(ecs* world, entity chunk, byte3 position) {
-    return getv_VoxelNode(zox_get(chunk, VoxelNode), zox_getv(chunk, NodeDepth), position);
+    return chunk_voxel(chunk_voxels_of(world, chunk), zox_getv(chunk, NodeDepth), position);
 }
 
 static inline int3 zox_tst_bb_target(ecs* world, entity chunk, byte3 position) {
@@ -200,7 +200,7 @@ static void zox_tst_bbm_position_for(ecs* world) {
     zox_tst_bbm_target = zox_tst_bb_target(world, zox_tst_bbm_chunk, zox_tst_bbm_position);
 }
 
-static void zox_tst_bbm_dispatched(ecs* world, entity chunk, entity mesh, byte depth, const ushort* grid) {
+static void zox_tst_bbm_dispatched(ecs* world, entity chunk, entity mesh, byte depth, const byte* grid) {
     if (!zox_tst_bbm_awaiting || chunk != zox_tst_bbm_chunk ||
         depth != zox_getv(chunk, NodeDepth) || zox_tst_bb_voxel(world, chunk, zox_tst_bbm_position))
     {
@@ -215,7 +215,7 @@ static void zox_tst_bbm_dispatched(ecs* world, entity chunk, entity mesh, byte d
     const int length = (1 << depth) + 2;
     const int cell = ((zox_tst_bbm_position.x + 1) * length + zox_tst_bbm_position.y + 1) * length +
         zox_tst_bbm_position.z + 1;
-    zox_tst_bbm_grid[zox_tst_bbm_trial] = grid[cell];
+    zox_tst_bbm_grid[zox_tst_bbm_trial] = voxel_grid_block(grid, cell);
     zox_tst_bbm_remaining[zox_tst_bbm_trial] = punched_faces(world, chunk, zox_tst_bbm_position);
 }
 
@@ -307,7 +307,7 @@ static void zox_tst_bbs_return(ecs* world) {
     zox_tst_bbs_returned = 1;
 }
 
-static void zox_tst_bbs_dispatched(ecs* world, entity chunk, entity mesh, byte depth, const ushort* grid) {
+static void zox_tst_bbs_dispatched(ecs* world, entity chunk, entity mesh, byte depth, const byte* grid) {
     (void) grid;
     if (!zox_tst_bbs_awaiting || chunk != zox_tst_bbs_chunk || zox_has(mesh, Disabled) ||
         depth != zox_getv(chunk, NodeDepth) || zox_tst_bb_voxel(world, chunk, zox_tst_bbs_position))

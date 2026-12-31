@@ -13,7 +13,7 @@ byte find_position_in_terrain(
     int3 chunk_position = block_position_to_chunk_position(block_position, terrain_depth);
     const ChunkLinks* chunks = zox_get(terrain, ChunkLinks);
     entity chunk;
-    const VoxelNode *voxel_node_above = NULL;
+    chunk_voxels above = { NULL };
     byte node_depth = 0;
     byte found_position = 0;
     byte3 in_chunk_position = byte3_zero;
@@ -22,7 +22,7 @@ byte find_position_in_terrain(
     const byte2 column = (byte2) { ((block_position.x % length) + length) % length, ((block_position.z % length) + length) % length };
     for (byte pass = 0; pass < 2 && !found_position; pass++) {
         const byte exact = !pass;
-        voxel_node_above = NULL;
+        above = (chunk_voxels) { NULL };
         for (sbyte y = height; y >= -height; y--) {
             chunk_position.y = y;
             chunk = int3_hashmap_get(chunks->value, chunk_position);
@@ -50,18 +50,18 @@ byte find_position_in_terrain(
                 zox_player_spawn_blocked = "a chunk in the column is being deleted";
                 return 0;
             }
-            const VoxelNode* chunkd = zox_get(chunk, VoxelNode);
+            const chunk_voxels voxels = chunk_voxels_of(world, chunk);
             node_depth = zox_getv(chunk, NodeDepth);
             const byte ground = exact && node_depth == terrain_depth ?
-                find_position_on_ground(chunkd, voxel_node_above, node_depth, column) : 255;
+                find_position_on_ground(voxels, above, node_depth, column) : 255;
             if (ground != 255) {
                 in_chunk_position = (byte3) { column.x, ground, column.y };
                 found_position = 1;
                 break;
             }
             if (!exact && find_random_position_on_ground(
-                chunkd,
-                voxel_node_above,
+                voxels,
+                above,
                 node_depth,
                 200,
                 &in_chunk_position))
@@ -69,7 +69,7 @@ byte find_position_in_terrain(
                 found_position = 1;
                 break;
             }
-            voxel_node_above = chunkd;
+            above = voxels;
         }
     }
     if (!found_position) {

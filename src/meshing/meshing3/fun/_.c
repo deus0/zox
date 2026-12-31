@@ -2,6 +2,7 @@
 #include "ao6.c"
 #include "ao27.c"
 #include "border.c"
+#include "grid_pack.c"
 #include "gpu_mesh.c"
 #include "materials.c"
 #include "faces.c"

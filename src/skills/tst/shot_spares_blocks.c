@@ -14,7 +14,7 @@ static inline byte3 zox_tst_spares_at(byte i) {
 
 static byte zox_tst_spares_voxel(ecs* world, byte i) {
     const entity chunk = zox_tst_air_chunk(world);
-    return getv_VoxelNode(zox_get(chunk, VoxelNode), zox_getv(chunk, NodeDepth), zox_tst_spares_at(i));
+    return chunk_voxel(chunk_voxels_of(world, chunk), zox_getv(chunk, NodeDepth), zox_tst_spares_at(i));
 }
 
 static void zox_tst_spares_shoot(ecs* world, zox_tst_spares* t, entity chunk) {

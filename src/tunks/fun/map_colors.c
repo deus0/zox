@@ -17,18 +17,18 @@ byte tunk_map_colors(ecs* world, entity tunk) {
     if (!stack->length) {
         return 0;
     }
-    const VoxelNode* stackv[stack->length];
+    chunk_voxels stackv[stack->length];
     byte chunk_depth = 0;
     for (int k = stack->length - 1; k >= 0; k--) {
         const entity chunk = stack->value[k];
-        stackv[k] = 0;
+        stackv[k] = (chunk_voxels) { NULL };
         if (!zox_valid(chunk)) {
             continue;
         }
         if (zox_has(chunk, Generating)) {
             return 0;
         }
-        stackv[k] = zox_get(chunk, VoxelNode);
+        stackv[k] = chunk_voxels_of(world, chunk);
         chunk_depth = zox_getv(chunk, NodeDepth);
     }
     const entity terrain = zox_get_parent(world, tunk);
@@ -59,12 +59,12 @@ byte tunk_map_colors(ecs* world, entity tunk) {
             ushort top_voxel = 0;
             int top_height = 255;
             for (int k = stack->length - 1; k >= 0 && !top_voxel; k--) {
-                if (!stackv[k]) {
+                if (!stackv[k].tree) {
                     continue;
                 }
                 for (sbyte y = side - 1; y >= 0; y--) {
                     position.y = y;
-                    const ushort voxel = getv_VoxelNode(stackv[k], chunk_depth, position);
+                    const ushort voxel = chunk_voxel(stackv[k], chunk_depth, position);
                     if (voxel) {
                         top_voxel = voxel;
                         top_height = k * side + y;

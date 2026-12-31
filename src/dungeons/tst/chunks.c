@@ -58,7 +58,7 @@ static inline int zox_tst_dc_carve(const zox_tst_dc_grid* g, int index, const Du
         }
     }
     const byte length = octree_size(g->depth);
-    return dungeon_boxes_in_chunk(&g->chunks[index], g->depth, low, octree_size(zox_tst_dc_depth - g->depth), length,
+    return dungeon_boxes_in_chunk((chunk_voxels) { &g->chunks[index] }, g->depth, low, octree_size(zox_tst_dc_depth - g->depth), length,
         reaching, reaching_count, zox_tst_dc_blocks);
 }
 

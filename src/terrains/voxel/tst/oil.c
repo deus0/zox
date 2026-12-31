@@ -62,13 +62,13 @@ byte zox_tst_oil_flow_ready(ecs* world) {
     block_table(blocks, realm, block_level_of);
     const byte oil_liquid = water_liquid_of(&levels, zox_getv(oil, BlockIndex), zox_water_level_source);
     const byte water_liquid = water_liquid_of(&levels, zox_getv(water, BlockIndex), zox_water_level_source);
-    const VoxelNode* voxels = zox_get(zox_tst_oil_chunk, VoxelNode);
+    const chunk_voxels voxels = chunk_voxels_of(world, zox_tst_oil_chunk);
     const byte depth = zox_getv(zox_tst_oil_chunk, NodeDepth);
     zox_tst_oil_wrong = zox_tst_oil_mixed = 0;
     // the floor's blocks within 3 of each source (Manhattan), each its own liquid at its level
     for (int x = 1; x <= 13; x++) for (int z = 1; z <= 13; z++) {
         const int to_oil = abs(x - 3) + abs(z - 7), to_water = abs(x - 11) + abs(z - 7);
-        const byte voxel = getv_VoxelNode(voxels, depth, (byte3) { x, 4, z });
+        const byte voxel = chunk_voxel(voxels, depth, (byte3) { x, 4, z });
         if (to_oil <= 3 || to_water <= 3) {
             const byte liquid = to_oil <= 3 ? oil_liquid : water_liquid;
             const byte level = zox_water_level_source - 1 - (to_oil <= 3 ? to_oil : to_water);

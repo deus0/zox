@@ -58,11 +58,11 @@ static inline byte vox_gpu_budget_turn(uint* turn) {
 void vox_gpu_fill(byte* grid, const VoxelNode* root, const VoxelNode** neighbors, const byte* materials, byte kind,
     byte depth, uint* present, gpu_mesh_shape* shape)
 {
-    const VoxelNode* trees[27] = { NULL };
-    trees[OCTREE_INDEX(0, 0, 0)] = root;
+    chunk_voxels trees[27] = { { NULL } };
+    trees[OCTREE_INDEX(0, 0, 0)].tree = (VoxelNode*) root;
     for (byte d = 0; neighbors && d < 6; d++) {
         const int s = d & 1 ? 1 : -1;
-        trees[OCTREE_INDEX(0, 0, 0) + (d >> 1 == 0 ? s : d >> 1 == 1 ? s * 3 : s * 9)] = neighbors[d];
+        trees[OCTREE_INDEX(0, 0, 0) + (d >> 1 == 0 ? s : d >> 1 == 1 ? s * 3 : s * 9)].tree = (VoxelNode*) neighbors[d];
     }
     *present = gpu_mesh_grid_fill(grid, sizeof(byte), grid + gpu_mesh_grid_bytes(depth), trees, NULL, depth, NULL, materials, kind,
         shape);

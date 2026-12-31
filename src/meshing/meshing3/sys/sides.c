@@ -151,7 +151,7 @@ static inline void gpu_mesh_grid_shape(const VoxelNode* node, const byte* materi
 //      (ambient occlusion stops at the chunk, vox_lookup_solid)
 //  - shape (a sided mesh's, NULL none): its drawn cells' corners and faces, by node once its sides are all filled
 //      (gpu_mesh_grid_shape): its bounds and room without a pass over its cells
-static inline uint gpu_mesh_grid_fill(void* voxels, byte cell, byte* sides, const VoxelNode** trees, spinlock** locks, byte depth,
+static inline uint gpu_mesh_grid_fill(void* voxels, byte cell, byte* sides, const chunk_voxels* trees, spinlock** locks, byte depth,
     const byte* stops, const byte* materials, byte kind, gpu_mesh_shape* shape)
 {
     const int size = octree_size(depth);
@@ -161,7 +161,7 @@ static inline uint gpu_mesh_grid_fill(void* voxels, byte cell, byte* sides, cons
     for (sbyte y = -1; y <= 1; y++)
     for (sbyte x = -1; x <= 1; x++) {
         const byte i = OCTREE_INDEX(x, y, z);
-        if (!trees[i] || (locks && !locks[i])) {
+        if (!trees[i].tree || (locks && !locks[i])) {
             continue;
         }
         present |= 1u << i;
@@ -170,11 +170,10 @@ static inline uint gpu_mesh_grid_fill(void* voxels, byte cell, byte* sides, cons
             spin_lock_read(locks[i]);
         }
         if (!sides || i == OCTREE_INDEX(0, 0, 0)) {
-            octree_fill_grid_stop(trees[i], sizeof(VoxelNode), octree_type_offset_VoxelNode, 0, depth, int3_zero,
-                origin, voxels, cell, length, 0, stops ? stops[i] : depth);
+            chunk_voxels_fill(trees[i], depth, stops ? stops[i] : depth, origin, voxels, cell, length);
         }
         if (sides) {
-            gpu_mesh_grid_sides(trees[i], materials, kind, 0, depth, int3_zero, origin, sides, length);
+            gpu_mesh_grid_sides(trees[i].tree, materials, kind, 0, depth, int3_zero, origin, sides, length);
         }
         if (locks) {
             spin_unlock_read(locks[i]);
@@ -185,11 +184,11 @@ static inline uint gpu_mesh_grid_fill(void* voxels, byte cell, byte* sides, cons
         shape->extent[1] = int3_zero;
         shape->faces = 0;
         const byte middle = OCTREE_INDEX(0, 0, 0);
-        if (sides && trees[middle] && (!locks || locks[middle])) {
+        if (sides && trees[middle].tree && (!locks || locks[middle])) {
             if (locks) {
                 spin_lock_read(locks[middle]);
             }
-            gpu_mesh_grid_shape(trees[middle], materials, kind, 0, depth, int3_zero, sides, length, shape);
+            gpu_mesh_grid_shape(trees[middle].tree, materials, kind, 0, depth, int3_zero, sides, length, shape);
             if (locks) {
                 spin_unlock_read(locks[middle]);
             }

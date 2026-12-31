@@ -43,7 +43,7 @@ void town_walls_system(iter* it) {
         zox_sys_i(NodeDepth, depth);
         zox_sys_i(ChunkPosition, cposition);
         zox_sys_o(GenerateCounter, counter);
-        zox_sys_o(VoxelNode, voctree);
+        zox_sys_voxels(voxels);
         BlockDatas* datas = BlockDatas_ ? &BlockDatas_[i] : NULL;
         if (zox_disable_towns) {
             generate_step_end(world, e, zox_id(GenerateTowns), counter);
@@ -195,34 +195,34 @@ void town_walls_system(iter* it) {
                 const int chunk_y = chunk_block_position.y;
                 if (town_value == zox_town_type_road) {
                     // its roads and square paved, the rest of its ground left as it is
-                    town_set_block(voctree, build_depth, &position, height, chunk_y, hmultiplier, length, road_id);
+                    town_set_block(voxels, build_depth, &position, height, chunk_y, hmultiplier, length, road_id);
                 } else if (town_value == zox_town_type_highway) {
-                    town_set_block(voctree, build_depth, &position, int_max(height, sea), chunk_y, hmultiplier, length, road_id);
+                    town_set_block(voxels, build_depth, &position, int_max(height, sea), chunk_y, hmultiplier, length, road_id);
                 } else if (town_value == zox_town_type_lamp) {
                     // its base and fillers, each with its block data (its direction, their offsets down to it)
                     if (!lamp_id || hmultiplier != 1) {
                         continue;
                     }
                     for (int h = 0; h < 3; h++) {
-                        if (town_set_block(voctree, build_depth, &position, height + 1 + h, chunk_y, hmultiplier, length, h ? blocks.filler : lamp_id)) {
+                        if (town_set_block(voxels, build_depth, &position, height + 1 + h, chunk_y, hmultiplier, length, h ? blocks.filler : lamp_id)) {
                             set_block_data(datas, position, h ? block_offset_encode((int3) { 0, -h, 0 }) : 1);
                         }
                     }
                 } else if (town_value == zox_town_type_torch) {
                     if (torch_id && hmultiplier == 1 &&
-                        town_set_block(voctree, build_depth, &position, height + 1, chunk_y, hmultiplier, length, torch_id)) {
+                        town_set_block(voxels, build_depth, &position, height + 1, chunk_y, hmultiplier, length, torch_id)) {
                         set_block_data(datas, position, 1);
                     }
                 } else if (town_value == zox_town_type_wall || town_value == zox_town_type_wall_edge || town_value == zox_town_type_wall_spike) {
                     // walls, their edges a block higher, spikes two
                     const int top = wall_height + (town_value == zox_town_type_wall_edge) + (town_value == zox_town_type_wall_spike) * 2;
                     for (int h = 1; h <= top; h++) {
-                        town_set_block(voctree, build_depth, &position, height + h, chunk_y, hmultiplier, length, bricks_id);
+                        town_set_block(voxels, build_depth, &position, height + h, chunk_y, hmultiplier, length, bricks_id);
                     }
                 } else if (town_value == zox_town_type_gate) {
                     // the gate: a gap under its wall
                     for (int h = gate_height; h <= wall_height; h++) {
-                        town_set_block(voctree, build_depth, &position, height + h, chunk_y, hmultiplier, length, bricks_id);
+                        town_set_block(voxels, build_depth, &position, height + h, chunk_y, hmultiplier, length, bricks_id);
                     }
                 }
             }
@@ -238,7 +238,7 @@ void town_walls_system(iter* it) {
             } else {
                 build_home(&building, &homes[k], &blocks, &glow_block);
             }
-            build_in_chunk(voctree, datas, build_depth, chunk_block_position, hmultiplier, length, &building);
+            build_in_chunk(voxels, datas, build_depth, chunk_block_position, hmultiplier, length, &building);
         }
         zox_octree_lock_end(write_lock);
         generate_step_end(world, e, zox_id(GenerateTowns), counter);

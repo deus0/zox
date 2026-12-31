@@ -119,8 +119,7 @@ static void export_voxels(ecs* world, FILE* file, entity e) {
     spinlock* lock = zox_octree_lock(world, e);
     zox_octree_read_begin(lock);
     for (byte depth = 0; depth <= full; depth++) {
-        octree_fill_grid(zox_get(e, VoxelNode), sizeof(VoxelNode), octree_type_offset_VoxelNode, 0, depth, int3_zero, int3_zero,
-            at, sizeof(ushort), octree_size(depth), 0);
+        chunk_voxels_fill(chunk_voxels_of(world, e), depth, depth, int3_zero, at, sizeof(ushort), octree_size(depth));
         voxel_grid_hide_drawn(world, e, int3_zero, depth, at, octree_size(depth));
         at += 1 << (depth * 3);
     }

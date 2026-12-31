@@ -145,7 +145,7 @@ static inline void zox_tst_gpu_locks27(spinlock* lock_values, spinlock** voxels_
 }
 
 // the middle of 27 chunks (NULL ones missing) as a smooth grid at depth, what the gpu meshes (free grid->lights)
-static inline void zox_tst_gpu_grid27(smooth_grid* grid, const VoxelNode** voxels27, const LightOctree** lights27, byte depth) {
+static inline void zox_tst_gpu_grid27(smooth_grid* grid, const chunk_voxels* voxels27, const LightOctree** lights27, byte depth) {
     spinlock lock_values[54];
     spinlock* voxels_locks[27];
     spinlock* lights_locks[27];
@@ -155,12 +155,12 @@ static inline void zox_tst_gpu_grid27(smooth_grid* grid, const VoxelNode** voxel
 }
 
 // one chunk alone as 27 (its neighbours missing)
-static inline void zox_tst_gpu_alone27(const VoxelNode* voxels, const LightOctree* lights, const VoxelNode** voxels27, const LightOctree** lights27) {
+static inline void zox_tst_gpu_alone27(VoxelNode* voxels, const LightOctree* lights, chunk_voxels* voxels27, const LightOctree** lights27) {
     for (byte i = 0; i < 27; i++) {
-        voxels27[i] = NULL;
+        voxels27[i] = (chunk_voxels) { NULL };
         lights27[i] = NULL;
     }
-    voxels27[OCTREE_INDEX(0, 0, 0)] = voxels;
+    voxels27[OCTREE_INDEX(0, 0, 0)] = (chunk_voxels) { voxels };
     lights27[OCTREE_INDEX(0, 0, 0)] = lights;
 }
 
@@ -175,7 +175,7 @@ static inline uint zox_tst_gpu_blocks(link_table* solidity) {
 
 // meshes the middle of 27 chunks (NULL ones missing) lit on the gpu at depth, checks every corner light against
 //  smooth_face_lights, the mesher (its blocks set, as solidity) keeps the mesh
-static inline void zox_tst_gpu_light_compare(GpuMesher* mesher, const VoxelNode** voxels27, const LightOctree** lights27,
+static inline void zox_tst_gpu_light_compare(GpuMesher* mesher, const chunk_voxels* voxels27, const LightOctree** lights27,
     link_table* solidity, byte depth, const char* name) {
     const GpuMeshLighting lighting = { darklight, sunlight };
     smooth_grid grid;
@@ -264,7 +264,7 @@ void zox_tst_gpu_mesh_lights_check(ecs* world) {
     gpu_mesher_set_blocks(&mesher, blocks, zox_block_material_solid, 0);
     VoxelNode voxels;
     LightOctree lights;
-    const VoxelNode* voxels27[27];
+    chunk_voxels voxels27[27];
     const LightOctree* lights27[27];
     zox_tst_gpu_alone27(&voxels, &lights, voxels27, lights27);
     zox_tst_gpu_light_corner(&voxels, &lights);
@@ -338,7 +338,7 @@ byte zox_tst_gpu_light_views_ready(ecs* world) {
         VoxelNode voxels;
         LightOctree lights;
         zox_tst_gpu_light_scene(&voxels, &lights, depth);
-        const VoxelNode* voxels27[27];
+        chunk_voxels voxels27[27];
         const LightOctree* lights27[27];
         zox_tst_gpu_alone27(&voxels, &lights, voxels27, lights27);
         smooth_grid grid;
@@ -533,7 +533,7 @@ static void zox_tst_gpu_stress_update(ecs* world) {
         zox_tst_gpu_scene_lights(&lights, depth, zox_tst_gpu_stress_solid[i], zox_tst_gpu_stress_sky, torches, 2, zox_tst_gpu_stress_torch);
         zox_tst_gpu_stress_ms_lights += get_time_ms() - start;
         start = get_time_ms();
-        const VoxelNode* voxels27[27];
+        chunk_voxels voxels27[27];
         const LightOctree* lights27[27];
         zox_tst_gpu_alone27(voxels, &lights, voxels27, lights27);
         smooth_grid grid;
@@ -646,7 +646,7 @@ void zox_tst_gpu_light_stress_check(ecs* world) {
     if (zox_tst_gpu_stress_has_last) {
         GpuMesher* mesher = &zox_tst_gpu_stress_meshers[0];
         mesher->edge_faces = 1;
-        const VoxelNode* voxels27[27];
+        chunk_voxels voxels27[27];
         const LightOctree* lights27[27];
         zox_tst_gpu_alone27(&zox_tst_gpu_stress_trees[0], &zox_tst_gpu_stress_last_lights, voxels27, lights27);
         zox_tst_gpu_light_compare(mesher, voxels27, lights27, &zox_tst_gpu_stress_solidity, zox_tst_gpu_light_depth, "stress last frame");

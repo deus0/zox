@@ -59,7 +59,7 @@ static inline void zox_tst_pve_ground_at(ecs* world, int3 block) {
     const entity chunk = terrain_chunk_local(world, zox_tst_world_terrain, block, &local);
     spinlock* lock = zox_octree_lock(world, chunk);
     zox_octree_lock_begin(lock);
-    set_VoxelNode(zox_getm(chunk, VoxelNode), zox_getv(chunk, NodeDepth), local, zox_tst_vox_ground(world));
+    set_chunk_voxel(chunk_voxels_of(world, chunk), zox_getv(chunk, NodeDepth), local, zox_tst_vox_ground(world), 0);
     zox_octree_lock_end(lock);
     zox_add(chunk, VoxelNodeDirty);
 }

@@ -117,8 +117,8 @@ static inline int zox_tst_bh_grid(ecs* world) {
 }
 
 static inline entity zox_tst_bh_linked(ecs* world) {
-    const VoxelNode* tree = zox_get(zox_tst_bh_chunk, VoxelNode);
-    const VoxelNode* leaf = get_VoxelNode(tree, zox_getv(zox_tst_bh_chunk, NodeDepth), zox_tst_bh_position);
+    const chunk_voxels tree = chunk_voxels_of(world, zox_tst_bh_chunk);
+    const VoxelNode* leaf = get_VoxelNode(tree.tree, zox_getv(zox_tst_bh_chunk, NodeDepth), zox_tst_bh_position);
     return leaf && is_linked_VoxelNode(leaf) ? get_entity_VoxelNode(leaf) : 0;
 }
 
@@ -175,7 +175,7 @@ byte zox_tst_block_health_ready(ecs* world) {
         if (zox_tst_bh_mesh_before < 0 || !zox_tst_bh_faces_before) {
             return 0;
         }
-        const byte solid = getv_VoxelNode(zox_get(zox_tst_bh_chunk, VoxelNode), zox_getv(zox_tst_bh_chunk, NodeDepth),
+        const byte solid = chunk_voxel(chunk_voxels_of(world, zox_tst_bh_chunk), zox_getv(zox_tst_bh_chunk, NodeDepth),
             zox_tst_bh_position);
         const BlockLinks* blocks = zox_get(zox_tst_chunks_realm, BlockLinks);
         const entity meta = solid && solid <= blocks->length ? blocks->value[solid - 1] : 0;
@@ -260,8 +260,8 @@ byte zox_tst_block_health_ready(ecs* world) {
     if (!zox_tst_bh_healed) {
         zox_tst_bh_healed = 1;
         zox_tst_bh_unlinked = !zox_tst_bh_linked(world);
-        const VoxelNode* tree = zox_get(zox_tst_bh_chunk, VoxelNode);
-        zox_tst_bh_voxel_kept = getv_VoxelNode(tree, zox_getv(zox_tst_bh_chunk, NodeDepth), zox_tst_bh_position) != 0;
+        const chunk_voxels tree = chunk_voxels_of(world, zox_tst_bh_chunk);
+        zox_tst_bh_voxel_kept = chunk_voxel(tree, zox_getv(zox_tst_bh_chunk, NodeDepth), zox_tst_bh_position) != 0;
         zox_tst_bh_grid_healed = zox_tst_bh_grid(world);
         zox_log("[tst] healed after [%i] frames, its cracks' frame down to [%i]", zox_tst_bh_frames, zox_tst_bh_frame_least);
         zox_tst_bh_frames = 0;

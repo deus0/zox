@@ -31,7 +31,7 @@ void zox_tst_vegetation_across_check(ecs* world) {
     for (int height = length - 8; height < length; height++) {
         VoxelNode chunks[2] = { { 0 }, { 0 } };
         for (byte c = 0; c < 2; c++) {
-            vegetation_draw_tree(&chunks[c], zox_tst_va_depth, position, c * length, 1, height, trunk,
+            vegetation_draw_tree((chunk_voxels) { &chunks[c] }, zox_tst_va_depth, position, c * length, 1, height, trunk,
                 zox_tst_va_wood, zox_tst_va_leaves);
         }
         const int top = height + trunk;

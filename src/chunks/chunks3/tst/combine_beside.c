@@ -88,7 +88,7 @@ static int zox_tst_beside_shared(ecs* world, byte arm_first, char* row) {
         zox_setv(parts[i], ChunkSize, ((int3) { i == 0 ? 8 : (i == 1) == arm_first ? 3 : 5, 8, 3 }));
         add_to_ColorRGBs(zox_getm(parts[i], ColorRGBs), bone);
         for (byte x = 1; i && x < ((i == 1) == arm_first ? 2 : 4); x++) for (byte y = 1; y < 4; y++) {
-            set_VoxelNode(zox_getm(parts[i], VoxelNode), zox_tst_skirt_depth, (byte3) { x, y, 1 }, 2);
+            set_chunk_voxel(chunk_voxels_of(world, parts[i]), zox_tst_skirt_depth, (byte3) { x, y, 1 }, 2, 0);
         }
         zox_getm(e, CombineList)->value[i] = parts[i];
         zox_getm(e, CombinePositions)->value[i] = i && (i == 1) == arm_first ? (byte3) { 4, 0, 0 } : byte3_zero;

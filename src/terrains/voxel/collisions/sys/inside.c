@@ -40,7 +40,7 @@ void inside_block_system(iter* it) {
             zox_loge("Invalid [%s] Chunk Components [%lu]", zox_get_name(chunk), chunk);
             continue;
         }
-        const VoxelNode* voctree = zox_get(chunk, VoxelNode);
+        const chunk_voxels voxels = chunk_voxels_of(world, chunk);
         byte cdepth = zox_getv(chunk, NodeDepth);
         byte length2 = octree_size(cdepth);
         byte3 csize = byte3_single(length2);
@@ -52,7 +52,7 @@ void inside_block_system(iter* it) {
         // voxel
         spinlock* chunk_lock = zox_octree_lock(world, chunk);   // writers can run alongside (thread_safety.md)
         zox_octree_read_begin(chunk_lock);
-        ushort voxel = getv_VoxelNode(voctree, cdepth, positionl);
+        ushort voxel = chunk_voxel(voxels, cdepth, positionl);
         zox_octree_read_end(chunk_lock);
         // byte voxel = get_sub_node_voxel_locked(voctree, &positionl, cdepth);
         if (inside->value != voxel) {

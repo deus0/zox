@@ -166,7 +166,7 @@ static inline void chunk_gpu_grid_fill(iter* it, entity tag) {
             continue;
         }
         const LightOctree* nearby_lights[27];
-        const VoxelNode* nearby_voxels[27];
+        chunk_voxels nearby_voxels[27];
         spinlock* lights_locks[27];
         spinlock* voxels_locks[27];
         smooth_grid grid = { 0 };
@@ -203,10 +203,9 @@ static inline void chunk_gpu_grid_fill(iter* it, entity tag) {
             smooth_grid_borders(&grid, nearby_voxels, voxels_locks, depth->value, &materials, zox_getv(material, BlockMaterial));
             smooth_grid_keep_border(&grid, border_samples, lights_present->value);
             const int cells = gpu_mesh_grid_bytes(depth->value);
-            resize_GridVoxels(voxels, voxel_border_grid_bytes(cells, &grid.borders));
             resize_GridLights(lights, grid.block ? cells * 2 : cells);
-            if (voxels->value && lights->value) {
-                voxel_border_pack(voxels->value, grid.voxels, cells, &grid.borders);
+            voxel_grid_pack(voxels, grid.voxels, cells, &grid.borders);
+            if (lights->value) {
                 memcpy(lights->value, grid.lights, cells);
                 if (grid.block) {
                     memcpy(lights->value + cells, grid.block, cells);
@@ -217,7 +216,6 @@ static inline void chunk_gpu_grid_fill(iter* it, entity tag) {
                 present->value |= (uint) grid.voxels_present[j] << j;
                 lights_present->value |= (uint) grid.present[j] << j;
             }
-            if (grid.borders.length) present->value |= voxel_border_present;
             free(grid.borders.samples);
             zox_remove_id(e, tag);
             if (tag == zox_id(BuildMesh) && zox_has(e, BuildMeshColors)) {
@@ -246,10 +244,10 @@ void chunk_gpu_relight_system(iter* it) {
 } zoxd_system(chunk_gpu_relight_system);
 
 #ifdef zox_tests
-void (*test_gpu_chunk_dispatched)(ecs*, entity, entity, byte, const ushort*);   // set by tests (vodes)
+void (*test_gpu_chunk_dispatched)(ecs*, entity, entity, byte, const byte*);     // set by tests (vodes)
 
 // Snapshot the grid generation behind the command dispatched now; visible gpu meshes read that command this frame.
-static void capture_test_gpu_mesh_border(ecs* world, entity e, byte depth, const ushort* grid) {
+static void capture_test_gpu_mesh_border(ecs* world, entity e, byte depth, const byte* grid) {
     if (!zox_test_capture_mesh_border || !zox_has(e, TestMeshBorder)) {
         return;
     }
@@ -266,7 +264,8 @@ static void capture_test_gpu_mesh_border(ecs* world, entity e, byte depth, const
         for (int u = 0; u < size; u++) for (int v = 0; v < size; v++) {
             p[a] = u;
             p[b] = v;
-            border->value[(d * size + u) * size + v] = grid[voxel_grid_index(size + 2, p[0], p[1], p[2])];
+            border->value[(d * size + u) * size + v] =
+                voxel_grid_block(grid, voxel_grid_index(size + 2, p[0], p[1], p[2]));
         }
     }
 }
@@ -343,13 +342,8 @@ static void chunk_gpu_mesh_send(iter* it, byte near) {
             }
         }
         const entity terrain = zox_valid(chunk) ? zox_get_parent(world, chunk) : 0;
-        const uint cells = gpu_mesh_grid_bytes(depth->value);
-        uint expected_bytes = cells * sizeof(ushort);
-        if (present->value & voxel_border_present) {
-            if (grid_voxels->length < (int)(expected_bytes + 7 * sizeof(uint))) continue;
-            memcpy(&expected_bytes, grid_voxels->value + expected_bytes, sizeof(uint));
-        }
-        if (!zox_valid(terrain) || grid_voxels->length != (int)expected_bytes) {
+        // of the depth it's drawn at
+        if (!zox_valid(terrain) || !voxel_grid_holds(grid_voxels, gpu_mesh_grid_bytes(depth->value))) {
             continue;
         }
         if (terrain != terrain_cached) {
@@ -405,9 +399,9 @@ static void chunk_gpu_mesh_send(iter* it, byte near) {
             lights_present->value, lit ? &lighting : NULL);
         fence->value = mesher.fence;
 #ifdef zox_tests
-        capture_test_gpu_mesh_border(world, e, depth->value, (const ushort*) grid_voxels->value);
+        capture_test_gpu_mesh_border(world, e, depth->value, grid_voxels->value);
         if (test_gpu_chunk_dispatched) {
-            test_gpu_chunk_dispatched(world, chunk, e, depth->value, (const ushort*) grid_voxels->value);
+            test_gpu_chunk_dispatched(world, chunk, e, depth->value, grid_voxels->value);
         }
 #endif
         // its grids kept till its count's back (chunk_gpu_mesh_count_system)

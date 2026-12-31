@@ -70,6 +70,9 @@ static void zox_tst_tshoots_first(ecs* world, zox_tst_turret* t, entity turret) 
 
 static byte zox_tst_turret_shoots_ready(ecs* world) {
     zox_tst_step(zox_tst_tshoots_dt);
+    if (!zox_valid(main_app) || !zox_has(main_app, ShadersReady)) {
+        return 0;       // a shot is a cube, it has a shader
+    }
     const entity chunk = zox_tst_air_chunk(world);
     zox_tst_turret* t = chunk ? zox_tst_turret_state(world, zox_tst_world_realm) : NULL;
     if (!t) {

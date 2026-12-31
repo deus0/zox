@@ -148,7 +148,7 @@ byte zox_tst_portal_skill_ready(ecs* world) {
     }
     // the block behind its middle dug
     const entity chunk = int3_hashmap_get(zox_get(terrain, ChunkLinks)->value, int3_zero);
-    set_VoxelNode(zox_getm(chunk, VoxelNode), zox_tst_tc_depth, (byte3) { 5, 15, 8 }, 0);
+    set_chunk_voxel(chunk_voxels_of(world, chunk), zox_tst_tc_depth, (byte3) { 5, 15, 8 }, 0, 0);
     // a chunk still to be made has no blocks yet: that says nothing of its wall
     const quad3 on = portal_quad(world, second);
     zox_setv(chunk, ChunkLodDirty, zox_chunk_lod_dirty_start);

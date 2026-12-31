@@ -39,21 +39,21 @@ static inline byte zox_tst_unlit_under_sun(ecs* world, entity chunk) {
         return 0;
     }
     const LightOctree* above_lights = zox_get(above, LightOctree);
-    const VoxelNode* above_voxels = zox_get(above, VoxelNode);
+    const chunk_voxels above_voxels = chunk_voxels_of(world, above);
     const byte depth = zox_getv(above, NodeDepth);
     const int size = octree_size(depth);
-    const VoxelNode* voxels = zox_get(chunk, VoxelNode);
+    const chunk_voxels voxels = chunk_voxels_of(world, chunk);
     const byte my_depth = zox_getv(chunk, NodeDepth);
     const int my_size = octree_size(my_depth);
     for (int x = 0; x < size; x++) {
         for (int z = 0; z < size; z++) {
             const byte3 at = { x, 0, z };
-            if (getv_VoxelNode(above_voxels, depth, at) || getv_LightOctree(above_lights, depth, at) < sunlight) {
+            if (chunk_voxel(above_voxels, depth, at) || getv_LightOctree(above_lights, depth, at) < sunlight) {
                 continue;
             }
             const int mx = my_depth >= depth ? x << (my_depth - depth) : x >> (depth - my_depth);
             const int mz = my_depth >= depth ? z << (my_depth - depth) : z >> (depth - my_depth);
-            if (!getv_VoxelNode(voxels, my_depth, (byte3) { mx, my_size - 1, mz })) {
+            if (!chunk_voxel(voxels, my_depth, (byte3) { mx, my_size - 1, mz })) {
                 return 1;
             }
         }
@@ -61,7 +61,7 @@ static inline byte zox_tst_unlit_under_sun(ecs* world, entity chunk) {
     return 0;
 }
 
-// a hollow box of value into a chunk: generated (straight into its voxels as a town's walls are, set_clean_VoxelNode,
+// a hollow box of value into a chunk: generated (straight into its voxels as a town's walls are, set_chunk_voxel,
 //  no edit: nothing darkened or relit) or else an edit (its VoxelNodeQueue, as a player builds)
 static inline void zox_tst_box_write(ecs* world, entity chunk, byte3 min, byte3 max, byte value, byte generated) {
     const byte depth = zox_getv(chunk, NodeDepth);
@@ -69,14 +69,14 @@ static inline void zox_tst_box_write(ecs* world, entity chunk, byte3 min, byte3 
     if (lock) {
         zox_octree_lock_begin(lock);
     }
-    VoxelNode* voxels = generated ? zox_getm(chunk, VoxelNode) : NULL;
+    const chunk_voxels voxels = chunk_voxels_of(world, chunk);
     for (byte x = min.x; x <= max.x; x++) for (byte y = min.y; y <= max.y; y++) for (byte z = min.z; z <= max.z; z++) {
         const byte3 p = { x, y, z };
         if (!zox_tst_box_shell(min, max, p)) {
             continue;
         }
         if (generated) {
-            set_clean_VoxelNode(voxels, depth, p, value);
+            set_chunk_voxel(voxels, depth, p, value, 1);
         } else {
             zox_tst_room_set(world, chunk, p, value, 0);
         }

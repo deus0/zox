@@ -7,7 +7,7 @@ byte sunbeam(
     LightQueue* floodlight_queue,
     SunlightQueue* chunk_below_queue,
     LightOctree* root_lights,
-    const VoxelNode* root_vnode,
+    chunk_voxels root_vnode,
     const ActiveOctree* actives,
     byte depth, byte3 pos,
     byte light,
@@ -24,7 +24,7 @@ byte sunbeam(
     byte beam_stopped = 0;
     for (int y = pos.y; y >= 0; y--) {
         pos.y = y;
-        const ushort voxel = getv_VoxelNode(root_vnode, depth, pos);
+        const ushort voxel = chunk_voxel(root_vnode, depth, pos);
         if (light_stops(solidity, actives, depth, voxel, pos)) {
             beam_stopped = 1;
             break;
@@ -82,7 +82,7 @@ void light_beam_system(iter* it) {
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(ChunkNeighbors, neighbors);
-        zox_sys_i(VoxelNode, root_vnode);
+        zox_sys_voxels(root_vnode);
         zox_sys_o(LightLock, lightlock);
         zox_sys_o(SunlightQueue, sunlight_queue);
         zox_sys_o(LightQueue, floodlight_queue);

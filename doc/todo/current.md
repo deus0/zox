@@ -238,8 +238,26 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - the picture tool also draws a model smooth, as marching cubes would, beside its voxels: a shape is judged without their steps
       - her next round (2026-12-30): full round cheeks and no hollow under the cheekbone, an even layer of fat round the thighs, the gap under an arm up to its joint
         with no skin stretched across it, and her back as it is without strokes
-      - her silhouette comes before any refining (2026-12-30), measured over the reference in hundredths of her height, ours then the reference. Waist 12.6 and 9.4 wide,
-        11.7 and 7.8 deep. Neck 5.4 and 3.9 wide. Hips and thighs 1.5 to 2 too wide and too deep, the legs too far apart, the shoulders too high beside the neck, the head 1 too narrow
+      - her silhouette matches the reference within 1 in a hundred of her height (2026-12-30), but the ribs under the arm. Left inside it: the hip starts with a shelf, the chest
+        reads as one mass, a groove down the inner thigh, cheeks full and low
+      - the three hardest areas come first (2026-12-30), measured on the surface against the reference (view_model --spot, how much of each lies within 0.5 of a hundredth of her
+        height): pelvis and seat 64 to 75, the chest 35 to 42, the face 56 to 71. The goal is 85 each. Muscles, fat and skin shown next to each other
+      - the first two bodies are named Eve and Adam (eve.graph, adam.graph with their layers, today woman and man), renamed once her pelvis is in
+      - which way the surface faces counts before where it lies (view_model --spot draws both): a seat nearly in place still looks wrong when it goes into the thighs and hips
+        wrongly. Ways to get there sooner: a clay buildup stroke (fills up to a flat level along a muscle, where today's stroke only raises or presses), and a fit that nudges
+        every number, sees what it moves on the surface and solves for them. Only broad shapes, the reference itself is never copied
+      - what's still off on Eve (2026-12-30), after her pelvis: the neck's angle (it leans forward), the back (too full at its sides, hollow between the shoulder blades), breasts as
+        teardrops with their weight low, a rounder seat, a sharper straighter line down the hips, forearms and wrists with softer boundaries, rough places in the fat, the eyes'
+        shape, the side of the head and round the ears
+      - Eve's shape is to be as good as the reference's, and nothing else before it. Once it is, other proportions are tried on the same layers (short, tall, broad, heavy): the
+        shapes have to hold, as bones, muscles, fat and skin work the same way on every humanoid
+      - then the flesh nodes' pins by doc/patterns/nodes.md: they brought about 69 pin tags of their own where shared roles or PinA, PinB with a name would do
+      - body graphs for any living thing: today bones are a person's words (hips, thigh) from one skeleton node, and some pins are a person's alone (bust, fat_low, jaw, hips_at).
+        Bones as lines of a graph with names of their own, then a wolf, a jellyfish and a person are the same nodes with other lines. Once her shape is right, before more races
+      - muscles before fat (2026-12-30): groups that read apart, thighs too, and contours round them. A skin sinks where groups meet by itself (`crease`). The reference stays
+        beside every step, people are fussy about people: hers has few strong contours and hardly a line on the thighs
+      - before they go in the game, how long a body takes to make: 29 s on one thread at depth 8 (Block Res 5) without its crease, 34 with (2026-12-30). Most is each limb
+        settling by itself (`skin_limbs`, `skin_settle` in src/models/flesh/fun/skin.c). Measure depth 7 too, what the game starts at
       - muscle and fat are matched to the reference first, each layer from four sides with the reference under them in one sheet, then the skin only wraps them
         (2026-12-30). The fat has to reach everywhere: today there's none above the knees, on shins, shoulders, neck and the upper chest, and the skin's file makes up for it
       - a skin smooths only where it's told: a little all over, more by place. Smoothed all the same it wipes out what muscle and fat built up

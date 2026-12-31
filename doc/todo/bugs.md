@@ -21,6 +21,8 @@ Current nightly/release blockers; keep intermittent entries here until a full gi
 - doorway_wedged (2026-12-28, once on github in 60 runs): a body turned 45 degrees stuck in front of a doorway, at x 7.6 as if flat against the
   wall. It passes at every steady rate from 5 to 1000 fps, with 60 runs of uneven frames, and set down up to 0.4 blocks off the middle. Its
   frames have a set length now and it says where it stuck and how it's turned: look there if it's seen again
+- degreesToRadians is written without brackets (src/maths/dat/angles.c), so dividing by it gives a number some 32000 times too small: tst doorway.c does it twice, and its
+  measure of how far the body turns can never fail. Write it with brackets, then see what doorway_turned says (read in the code and seen in view_model, 2026-12-30)
 - doorway_turned and doorway_wedged (2026-12-29, every run, alone): the body gets square to the doorway and stops in it, at x 8.08 and 7.93.
   doorway, walked straight, passes. They fail the same without the arms by their muscles
 - balance_fall (manual, 2026-12-30, 2 runs of 14, seen before bodies got up by their limbs too): the villager is hit, never falls when shoved hard and ends
@@ -40,7 +42,8 @@ Current nightly/release blockers; keep intermittent entries here until a full gi
   By the real one it was 0.05 to 0.15, now and then under
 - walk_bob (2026-12-31): 1.45cm running every run, its most is 1.3. Older:
 - walk_bob (2026-12-25, busy machine): now and then the view bobs 1.31cm running, not 1.23. The same before balance
-- stream_seams_world (2026-12-22, debug build): ends at its 480s limit, still loading land; passes in release (vulkan, 2026-12-27)
+- stream_seams_world (2026-12-22, debug build): ends at its 480s limit, still loading land; passes in release (vulkan, 2026-12-27).
+  2026-12-30: a coarse chunk sometimes keeps a whole side of hidden faces, 3 of 5 finished runs, on 53f66051b too. Nothing wrong is seen, it draws faces it needn't
 - quest play test (scripted, 2026-12-16, unverified): no HUD in the world (no taskbar, stats or action bar); the control
   pipe's `aim right yaw pitch` pitch unreliable.
   The headset dropped off adb before the icon and 7th tab checks

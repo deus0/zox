@@ -53,20 +53,20 @@ static inline void zox_tst_sf_generate(ecs* world, entity chunk) {
     const int length = octree_size(depth), scale = 1 << (terrain_depth - depth);
     spinlock* lock = zox_octree_lock(world, chunk);
     zox_octree_lock_begin(lock);
-    VoxelNode* voxels = zox_getm(chunk, VoxelNode);
-    collapse_VoxelNode(voxels);
-    voxels->value = 0;
+    const chunk_voxels voxels = chunk_voxels_of(world, chunk);
+    collapse_VoxelNode(voxels.tree);
+    voxels.tree->value = 0;
     for (int x = 0; x < length; x++) for (int z = 0; z < length; z++) {
         const int height = zox_tst_sf_height(c.x * full + x * scale, c.z * full + z * scale);
         for (int y = 0; y < length; y++) {
             const int world_y = c.y * full + y * scale;
             if (world_y >= 0 && world_y <= height) {
-                set_clean_VoxelNode(voxels, depth, (byte3) { x, y, z }, zox_tst_sf_solid);
+                set_chunk_voxel(voxels, depth, (byte3) { x, y, z }, zox_tst_sf_solid, 1);
             }
         }
     }
     if (zox_tst_sf_glow && c.x == 0 && c.y == -1 && c.z == 0) {
-        set_clean_VoxelNode(voxels, depth, (byte3) { 8, 8, 8 }, zox_tst_sf_glow);
+        set_chunk_voxel(voxels, depth, (byte3) { 8, 8, 8 }, zox_tst_sf_glow, 1);
     }
     zox_octree_lock_end(lock);
     zox_add(chunk, ChunkUpdate);
@@ -168,7 +168,7 @@ static inline byte zox_tst_sf_settled(ecs* world) {
             return 0;
         }
         block_table(data, manager, block_material_of);
-        if (get_node_materials(zox_get(chunk, VoxelNode), &data) >> 1) {
+        if (get_node_materials(chunk_voxels_of(world, chunk), zox_get(chunk, VoxelNode), &data) >> 1) {
             return 0;
         }
     }

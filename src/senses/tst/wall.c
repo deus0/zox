@@ -8,7 +8,7 @@ entity zox_tst_wall_terrain(ecs* world) {
     const entity wall = zox_new();
     zox_setv(wall, NodeDepth, 1);
     zox_setv(wall, VoxelNode, 0);
-    set_VoxelNode(zox_getm(wall, VoxelNode), 1, byte3_zero, 1);
+    set_chunk_voxel(chunk_voxels_of(world, wall), 1, byte3_zero, 1, 0);
     int3_hashmap_add(zox_getm(terrain, ChunkLinks)->value, int3_zero, wall);
     return terrain;
 }

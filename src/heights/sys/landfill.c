@@ -63,7 +63,7 @@ void landfill_chunk_system(iter* it) {
         zox_sys_i(RenderDistance, distance);
         zox_sys_o(NodeDepth, depth);
         zox_sys_o(GenerateCounter, counter);
-        zox_sys_o(VoxelNode, voctree);
+        zox_sys_voxels(voxels);
         zox_sys_o(VoxelNodeLock, lock);
         if (distance->value > nearest) {   // the nearest first
             continue;
@@ -264,7 +264,7 @@ void landfill_chunk_system(iter* it) {
                     const ushort top_id = water_level >= snow_height && ice_id ? ice_id : water_id;
                     spin_lock(&lock->value);
                     for (int y = water_start; y <= water_end; y++) {
-                        set_clean_VoxelNode(voctree, build_depth, (byte3) { position.x, y, position.z }, y == water_top ? top_id : water_id);
+                        set_chunk_voxel(voxels, build_depth, (byte3) { position.x, y, position.z }, y == water_top ? top_id : water_id, 1);
                     }
                     spin_unlock(&lock->value);
                 }
@@ -291,12 +291,7 @@ void landfill_chunk_system(iter* it) {
                 // Bottom obsidian layer.
                 if (is_bottom_chunk) {
                     spin_lock(&lock->value);
-                    set_clean_VoxelNode(
-                        voctree,
-                        build_depth,
-                        position,
-                        obsidian_id ? obsidian_id : soil_id
-                    );
+                    set_chunk_voxel(voxels, build_depth, position, obsidian_id ? obsidian_id : soil_id, 1);
                     spin_unlock(&lock->value);
                     position.y = 1;
                 }
@@ -305,23 +300,13 @@ void landfill_chunk_system(iter* it) {
                     const int3 block = { chunk_block_position.x + (position.x << shift),
                         chunk_block_position.y + (position.y << shift), chunk_block_position.z + (position.z << shift) };
                     spin_lock(&lock->value);
-                    set_clean_VoxelNode(
-                        voctree,
-                        build_depth,
-                        position,
-                        landfill_ore(block, ore_seed, ore_ids, ore_rarities, ore_count, stone_id)
-                    );
+                    set_chunk_voxel(voxels, build_depth, position, landfill_ore(block, ore_seed, ore_ids, ore_rarities, ore_count, stone_id), 1);
                     spin_unlock(&lock->value);
                 }
                 // Fill top material.
                 for (; position.y <= local_height; position.y++) {
                     spin_lock(&lock->value);
-                    set_clean_VoxelNode(
-                        voctree,
-                        build_depth,
-                        position,
-                        top_material
-                    );
+                    set_chunk_voxel(voxels, build_depth, position, top_material, 1);
                     spin_unlock(&lock->value);
                 }
                 // We fill the ground up here

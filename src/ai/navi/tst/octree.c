@@ -22,10 +22,10 @@ static entity zox_tst_navi_chunk(ecs* world, int3 position, byte lower) {
     zox_set(e, VoxelNodeQueue, { 0 });
     zox_set(e, VoxelNode, { NULL });
     zox_set_parent(world, e, zox_tst_navi_terrain);
-    VoxelNode* voxels = zox_getm(e, VoxelNode);
+    const chunk_voxels voxels = chunk_voxels_of(world, e);
     for (byte i = 0; i < octree_length; i++) {
         const byte3 o = octree_positions[i];
-        set_VoxelNode(voxels, 1, o, o.y ? 0 : lower);
+        set_chunk_voxel(voxels, 1, o, o.y ? 0 : lower, 0);
     }
     int3_hashmap_add(zox_getm(zox_tst_navi_terrain, ChunkLinks)->value, position, e);
     zox_add_id(e, zox_id(NaviOctree));

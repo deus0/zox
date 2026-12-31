@@ -7,7 +7,7 @@
 
 // the ground of a town's middle, a block of this chunk's or the one on its top: 0 if it isn't in this chunk (the middle
 //  elsewhere, or something solid over it in the chunk above)
-static byte town_middle_ground(ecs* world, const VoxelNode* voxels, const VoxelNode* above, byte depth, int3 chunk_block,
+static byte town_middle_ground(ecs* world, chunk_voxels voxels, chunk_voxels above, byte depth, int3 chunk_block,
     entity* town, int3* ground)
 {
     const int length = octree_size(depth);
@@ -17,8 +17,8 @@ static byte town_middle_ground(ecs* world, const VoxelNode* voxels, const VoxelN
     }
     const int2 middle = zox_getv(here, BlockPosition2);
     const byte2 column = { middle.x - chunk_block.x, middle.y - chunk_block.z };
-    for (int y = 0; above && y < length; y++) {
-        if (getv_VoxelNode(above, depth, (byte3) { column.x, y, column.y })) {
+    for (int y = 0; above.tree && y < length; y++) {
+        if (chunk_voxel(above, depth, (byte3) { column.x, y, column.y })) {
             return 0;
         }
     }
@@ -54,8 +54,8 @@ static byte npc_spawn_placed(ecs* world, entity chunk, entity link, entity realm
 }
 
 // the elder of the town whose middle this chunk has, if it isn't here: 1 if it spawned
-static byte npc_spawn_elder(ecs* world, entity chunk, entity realm, entity terrain, const VoxelNode* voxels,
-    const VoxelNode* above, byte depth, int3 chunk_block, float scale, const entity* types, uint types_count,
+static byte npc_spawn_elder(ecs* world, entity chunk, entity realm, entity terrain, chunk_voxels voxels,
+    chunk_voxels above, byte depth, int3 chunk_block, float scale, const entity* types, uint types_count,
     byte distance, byte invisible)
 {
     entity type = 0, town;

@@ -14,8 +14,8 @@ static void zox_tst_player_spawn_gate_ground(ecs* world, entity realm) {
     zox_set_link(world, realm, TerrainLink, terrain);
     zox_tst_psg_chunk = spawn_chunk3_textured(world, prefab_chunk_textured, realm, terrain, tilemap, 666,
         int3_zero, 2, zox_tst_psg_scale, 0, 2);
-    VoxelNode* voxels = zox_getm(zox_tst_psg_chunk, VoxelNode);
-    set_VoxelNode(voxels, 2, byte3_zero, 1);
+    const chunk_voxels voxels = chunk_voxels_of(world, zox_tst_psg_chunk);
+    set_chunk_voxel(voxels, 2, byte3_zero, 1, 0);
     int3_hashmap_add(zox_getm(terrain, ChunkLinks)->value, int3_zero, zox_tst_psg_chunk);
 }
 
@@ -102,10 +102,10 @@ static void zox_tst_player_spawn_land(ecs* world, entity* realm, entity* game, e
     zox_tst_player_spawn_fixture(world, realm, game, player, camera);
     zox_tst_player_spawn_gate_ground(world, *realm);
     zox_set_link(world, zox_tst_psg_terrain, RealmLink, *realm);
-    VoxelNode* floor = zox_getm(zox_tst_psg_chunk, VoxelNode);
+    const chunk_voxels floor = chunk_voxels_of(world, zox_tst_psg_chunk);
     for (byte x = 0; x < 4; x++) {
         for (byte z = 0; z < 4; z++) {
-            set_VoxelNode(floor, 2, (byte3) { x, 0, z }, 1);
+            set_chunk_voxel(floor, 2, (byte3) { x, 0, z }, 1, 0);
         }
     }
     zox_remove(zox_tst_psg_terrain, Loading);

@@ -22,7 +22,7 @@ static int zox_tst_bs_voxels(ecs* world, entity e) {
     const int length = octree_size(depth);
     int count = 0;
     for (int x = 0; x < length; x++) for (int y = 0; y < length; y++) for (int z = 0; z < length; z++) {
-        count += getv_VoxelNode(zox_get(e, VoxelNode), depth, (byte3) { x, y, z }) != 0;
+        count += chunk_voxel(chunk_voxels_of(world, e), depth, (byte3) { x, y, z }) != 0;
     }
     return count;
 }

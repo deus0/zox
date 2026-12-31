@@ -11,7 +11,7 @@ void emitter_light_system(iter* it) {
     link_table emission = { 0 };
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_sys_i(VoxelNode, voxels);
+        zox_sys_voxels(voxels);
         zox_sys_i(NodeDepth, depth);
         zox_sys_i(ChunkNeighbors, neighbors);
         zox_sys_o(LightQueue, light_queue);

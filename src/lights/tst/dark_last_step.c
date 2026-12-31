@@ -24,7 +24,7 @@ static void zox_tst_dark_beside_stone(byte across) {
     set_LightOctree(&lights, depth, air, darklight);    // darkened, as the dark's start does
     zox_tst_link_table(solidity, 0, 1);
     zox_tst_link_table(glows, 0, glow);
-    const VoxelNode* n_voxels[6] = { [direction_right] = &beside };
+    const chunk_voxels n_voxels[6] = { [direction_right] = { &beside } };
     const ActiveOctree* n_actives[6] = { 0 };
     const LightOctree* n_lights[6] = { [direction_right] = &beside_lights };
     LightQueue* n_light_queues[6] = { 0 };
@@ -37,7 +37,7 @@ static void zox_tst_dark_beside_stone(byte across) {
     spinlock_init(&lock);
     spinlock* neighbor_locks[6] = { 0 };
     spinlock* neighbor_voxel_locks[6] = { 0 };
-    dark_flood_light(&lock, neighbor_locks, neighbor_voxel_locks, &voxels, NULL, &lights, n_voxels, n_actives, n_lights,
+    dark_flood_light(&lock, neighbor_locks, neighbor_voxel_locks, (chunk_voxels) { &voxels }, NULL, &lights, n_voxels, n_actives, n_lights,
         n_light_queues, &light_queue,
         n_dark_queues, &dark_queue, depth, air, sunlight, 0, darklight, &solidity, &glows, zox_light_block);
     byte relit = 0;

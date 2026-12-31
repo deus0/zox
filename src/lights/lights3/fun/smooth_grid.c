@@ -24,7 +24,7 @@ static inline byte smooth_grid_lit(const LightOctree* lights) {
 #define smooth_grid_depth_max 5
 
 static inline ushort smooth_surface_voxel(
-    const VoxelNode** voxels,
+    const chunk_voxels* voxels,
     spinlock** locks,
     sbyte3 chunk,
     byte3 position,
@@ -38,12 +38,12 @@ static inline ushort smooth_surface_voxel(
         return 0;
     }
     const byte index = OCTREE_INDEX3(chunk);
-    const VoxelNode* root = voxels[index];
-    if (!root || !locks[index]) {
+    const chunk_voxels root = voxels[index];
+    if (!root.tree || !locks[index]) {
         return 0;
     }
     spin_lock_read(locks[index]);
-    const ushort voxel = getv_VoxelNode(root, depth, local);
+    const ushort voxel = chunk_voxel(root, depth, local);
     spin_unlock_read(locks[index]);
     return voxel;
 }
@@ -58,7 +58,7 @@ static inline void smooth_surface_light_leaves(
     byte depth,
     byte3 position,
     sbyte3 chunk,
-    const VoxelNode** voxels,
+    const chunk_voxels* voxels,
     spinlock** voxels_locks,
     uint* sum,
     uint* weight)
@@ -92,7 +92,7 @@ static inline byte smooth_surface_light_node(
     byte depth,
     byte3 position,
     sbyte3 chunk,
-    const VoxelNode** voxels,
+    const chunk_voxels* voxels,
     spinlock** voxels_locks)
 {
     if (!octree_children(node, type_offset)) {
@@ -106,7 +106,7 @@ static inline byte smooth_surface_light_node(
 static inline byte getv_nearby_surface_LightOctree(
     const LightOctree** lights,
     spinlock** lights_locks,
-    const VoxelNode** voxels,
+    const chunk_voxels* voxels,
     spinlock** voxels_locks,
     byte3 position,
     byte depth,
@@ -140,7 +140,7 @@ static inline void smooth_grid_surface_fill(
     int3 origin,
     byte* grid,
     int length,
-    const VoxelNode** voxels,
+    const chunk_voxels* voxels,
     spinlock** voxels_locks)
 {
     const void* children = octree_children(node, type_offset);
@@ -170,7 +170,7 @@ static inline byte smooth_grid_fill(
     smooth_grid* grid,
     const LightOctree** lights,
     spinlock** lights_locks,
-    const VoxelNode** voxels,
+    const chunk_voxels* voxels,
     spinlock** voxels_locks,
     byte depth)
 {
@@ -304,7 +304,7 @@ static inline void smooth_grid_keep_border(smooth_grid* grid, GridBorderSamples*
 //  - materials: its realm's block_material_of, material: the mesh's
 static inline void smooth_grid_borders(
     smooth_grid* grid,
-    const VoxelNode** voxels,
+    const chunk_voxels* voxels,
     spinlock** voxels_locks,
     byte depth,
     link_table* materials,

@@ -56,12 +56,12 @@ static void zox_tst_perf_voxel_rays_check(ecs* world) {
         zox_setv(chunk, RenderDepth, zox_tst_vr_depth);
         zox_add(chunk, ChunkEntities);
         zox_add(chunk, VoxelNode);
-        VoxelNode* voxels = zox_getm(chunk, VoxelNode);
-        create_VoxelNode(voxels);
+        const chunk_voxels voxels = chunk_voxels_of(world, chunk);
+        create_VoxelNode(voxels.tree);
         for (int x = 0; x < length; x++) for (int y = 0; y < 4; y++) for (int z = 0; z < length; z++) {
-            set_VoxelNode(voxels, zox_tst_vr_depth, (byte3) { x, y, z }, 1);
+            set_chunk_voxel(voxels, zox_tst_vr_depth, (byte3) { x, y, z }, 1, 0);
         }
-        reduce_VoxelNode(voxels);
+        reduce_VoxelNode(voxels.tree);
         int3_hashmap_add(links.value, (int3) { c % zox_tst_vr_side, 0, c / zox_tst_vr_side }, chunk);
         chunks[c] = chunk;
     }

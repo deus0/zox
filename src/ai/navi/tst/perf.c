@@ -11,16 +11,16 @@ static int zox_tst_navi_faster(const void* a, const void* b) {
 
 static void zox_tst_navi_hills(ecs* world, entity chunk, byte flat) {
     const int3 p = int3_scale(zox_getv(chunk, ChunkPosition), 16);
-    VoxelNode* voxels = zox_getm(chunk, VoxelNode);
-    collapse_VoxelNode(voxels);
-    voxels->value = 0;
+    const chunk_voxels voxels = chunk_voxels_of(world, chunk);
+    collapse_VoxelNode(voxels.tree);
+    voxels.tree->value = 0;
     for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) {
         const int height = flat ? 8 : (int) (8 + sinf((p.x + x) * 0.3f) * 5 + cosf((p.z + z) * 0.4f) * 3);
         for (int y = 0; y < 16 && p.y + y < height; y++) {
-            set_VoxelNode(voxels, zox_tst_navi_depth, (byte3) { x, y, z }, (x + z) % 7 ? navi_stone : navi_road);
+            set_chunk_voxel(voxels, zox_tst_navi_depth, (byte3) { x, y, z }, (x + z) % 7 ? navi_stone : navi_road, 0);
         }
     }
-    reduce_VoxelNode(voxels);
+    reduce_VoxelNode(voxels.tree);
 }
 
 static byte zox_tst_perf_navi_ready(ecs* world) {

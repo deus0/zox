@@ -50,7 +50,7 @@ CharacterRaycast raycast_character(ecs *world, float3 ray_origin, float3 ray_nor
 byte update_chunk_for_raycast(
     ecs* world,
     entity* chunk,
-    const VoxelNode** root_voctree,
+    chunk_voxels* voxels,
     spinlock** held_lock,
     const ChunkLinks* chunk_links,
     int3 chunk_position,
@@ -84,8 +84,8 @@ byte update_chunk_for_raycast(
         zox_loge("Chunk has invalid components [%s]", zox_getn(*chunk));
         return 0;
     }
-    *root_voctree = zox_get(*chunk, VoxelNode);
-    if (!*root_voctree) {
+    *voxels = chunk_voxels_of(world, *chunk);
+    if (!voxels->tree) {
         return 0;
     }
     if (raycast_locks && !*held_lock) {
@@ -125,7 +125,7 @@ byte raycast_voxel_node(ecs *world, entity caster, const BlockLinks* voxels, con
     }
     // setup voxel data
     byte raycasting_terrain = voxels && voxels->length && chunk_links;
-    const VoxelNode* root_voctree = NULL;
+    chunk_voxels root_voctree = { NULL };
     spinlock* held_lock = NULL;  // this call's, nested calls (block voxes) hold their own
     VoxelNode* node_voxel = NULL;
     byte chunk_depth = 0;
@@ -237,8 +237,8 @@ byte raycast_voxel_node(ecs *world, entity caster, const BlockLinks* voxels, con
         byte is_in_bounds = byte3_in_bounds(positionl, chunk_size);
         // A step in an unloaded chunk is air: no octree read, no hit, the ray steps on
         if (is_in_bounds && is_loaded) {
-            VoxelNode* sub_octree = getm_VoxelNode((VoxelNode*) root_voctree, chunk_depth, positionl);
-            hit_voxel = sub_octree ? sub_octree->value : 0;
+            VoxelNode* sub_octree = getm_VoxelNode(root_voctree.tree, chunk_depth, positionl);
+            hit_voxel = chunk_block_of(root_voctree, sub_octree);
             node_voxel = sub_octree;
         }
         if (is_in_bounds && hit_voxel) {
@@ -275,8 +275,8 @@ byte raycast_voxel_node(ecs *world, entity caster, const BlockLinks* voxels, con
                 for (byte led = 0; base_block && zox_has(base_block, BlockFiller); led = 1) {
                     const byte leads = block_filler_step(get_block_data(datas, int3_to_byte3(base)), led, &base);
                     base_node = leads && int3_in_bounds(base, byte3_to_int3(chunk_size)) ?
-                        getm_VoxelNode((VoxelNode*) root_voctree, chunk_depth, int3_to_byte3(base)) : NULL;
-                    const ushort base_voxel = base_node ? base_node->value : 0;
+                        getm_VoxelNode(root_voctree.tree, chunk_depth, int3_to_byte3(base)) : NULL;
+                    const ushort base_voxel = chunk_block_of(root_voctree, base_node);
                     base_block = base_voxel && base_voxel <= voxels->length ? voxels->value[base_voxel - 1] : 0;
                 }
                 if (base_block && zox_has(base_block, BlockVox)) {
@@ -470,7 +470,7 @@ byte raycast_voxel_node(ecs *world, entity caster, const BlockLinks* voxels, con
         data->chunk_last = chunk_last;
         data->node = node_voxel;
         data->node_last = node_last;
-        data->voxel = node_voxel ? node_voxel->value : 0;
+        data->voxel = chunk_block_of(root_voctree, node_voxel);
     }
     // TODO: Remove this, make sure all users are checking result
     else if (result == rayhit_none) {

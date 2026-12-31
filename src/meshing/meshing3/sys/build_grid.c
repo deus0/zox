@@ -49,7 +49,7 @@ static inline int voxel_grid_index(int length, int x, int y, int z) {
 //  - drawn coarser: its nodes fill the cells (octree_fill_grid_stop)
 //  - drawn finer: sample the touching layer at its drawn depth and keep partial tiles
 //  - unsettled (255): air, every face into it shows
-static inline void voxel_grid_fill(voxel_grid* grid, ushort* buffer, const VoxelNode* voxels, const VoxelNode** neighbors,
+static inline void voxel_grid_fill(voxel_grid* grid, ushort* buffer, chunk_voxels voxels, const chunk_voxels* neighbors,
     const byte* neighbor_depths, byte depth, link_table* materials, byte material)
 {
     const int size = octree_size(depth);
@@ -58,11 +58,10 @@ static inline void voxel_grid_fill(voxel_grid* grid, ushort* buffer, const Voxel
     grid->borders = (voxel_borders){0};
     const size_t cells = voxel_grid_cells(depth);
     memset(grid->voxels, 0, cells * sizeof(ushort));
-    octree_fill_grid(voxels, sizeof(VoxelNode), octree_type_offset_VoxelNode, 0, depth, int3_zero,
-        (int3) { 1, 1, 1 }, grid->voxels, sizeof(ushort), grid->length, 0);
+    chunk_voxels_fill(voxels, depth, depth, (int3) { 1, 1, 1 }, grid->voxels, sizeof(ushort), grid->length);
     for (byte d = 0; d < 6; d++) {
-        grid->present[d] = neighbors[d] != NULL;
-        if (!neighbors[d]) {
+        grid->present[d] = neighbors[d].tree != NULL;
+        if (!neighbors[d].tree) {
             continue;
         }
         const int3 offset = move_position(int3_zero, d);
@@ -70,8 +69,7 @@ static inline void voxel_grid_fill(voxel_grid* grid, ushort* buffer, const Voxel
         const byte drawn = neighbor_depths[d];
         const byte open = drawn == 255;
         const byte stop = !open && drawn < depth ? drawn : depth;
-        octree_fill_grid_stop(neighbors[d], sizeof(VoxelNode), octree_type_offset_VoxelNode, 0, depth, int3_zero, origin,
-            grid->voxels, sizeof(ushort), grid->length, 0, stop);
+        chunk_voxels_fill(neighbors[d], depth, stop, origin, grid->voxels, sizeof(ushort), grid->length);
         if (drawn <= depth) {
             continue;
         }
@@ -143,25 +141,25 @@ static inline void chunk_voxel_grid(ecs* world, entity chunk, entity mesh, byte 
     ushort* buffer, voxel_grid* grid) {
     const ChunkNeighbors* neighbors = zox_get(chunk, ChunkNeighbors);
     const MeshBorderDepths* planned = zox_valid(mesh) && zox_has(mesh, MeshBorderDepths) ? zox_get(mesh, MeshBorderDepths) : NULL;
-    const VoxelNode* neighbor_voxels[6];
+    chunk_voxels neighbor_voxels[6];
     spinlock* neighbor_locks[6];
     byte neighbor_depths[6];
     for (byte j = 0; j < 6; j++) {
         const entity neighbor = neighbors->value[j];
-        neighbor_voxels[j] = NULL;
+        neighbor_voxels[j] = (chunk_voxels) { NULL };
         neighbor_locks[j] = NULL;
         neighbor_depths[j] = 0;
         if (!zox_valid(neighbor) || !zox_has(neighbor, VoxelNode) || !zox_has(neighbor, NodeDepth)) {
             continue;
         }
         neighbor_depths[j] = planned ? planned->value[j] : chunk_border_depth(world, neighbor);
-        neighbor_voxels[j] = zox_get(neighbor, VoxelNode);
+        neighbor_voxels[j] = chunk_voxels_of(world, neighbor);
         neighbor_locks[j] = &(zox_getm(neighbor, VoxelNodeLock)->value);
     }
     if (zox_valid(mesh) && zox_has(mesh, MeshBuiltBorder)) {
         MeshBuiltBorder* built = zox_getm(mesh, MeshBuiltBorder);
         for (byte j = 0; j < 6; j++) {
-            built->value[j] = neighbor_voxels[j] ? neighbor_depths[j] : chunk_side_open;
+            built->value[j] = neighbor_voxels[j].tree ? neighbor_depths[j] : chunk_side_open;
         }
     }
 #ifdef zox_tests
@@ -176,13 +174,13 @@ static inline void chunk_voxel_grid(ecs* world, entity chunk, entity mesh, byte 
 #endif
     spinlock* locked[7];
     const byte locked_count = zox_read_voxel_trees(&(zox_getm(chunk, VoxelNodeLock)->value), neighbor_locks, locked);
-    voxel_grid_fill(grid, buffer, zox_get(chunk, VoxelNode), neighbor_voxels, neighbor_depths, depth, materials, material);
+    voxel_grid_fill(grid, buffer, chunk_voxels_of(world, chunk), neighbor_voxels, neighbor_depths, depth, materials, material);
     zox_octree_locks_read_end(locked, locked_count);
     // voxels drawn by entities of their own (fun/drawn.c): its, and its neighbours' in its border
     const int size = octree_size(depth);
     voxel_grid_hide_drawn(world, chunk, (int3) { 1, 1, 1 }, depth, grid->voxels, grid->length);
     for (byte j = 0; j < 6; j++) {
-        if (neighbor_voxels[j]) {
+        if (neighbor_voxels[j].tree) {
             const int3 offset = move_position(int3_zero, j);
             voxel_grid_hide_drawn(world, neighbors->value[j], (int3) { offset.x * size + 1, offset.y * size + 1,
                 offset.z * size + 1 }, depth, grid->voxels, grid->length);

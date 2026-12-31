@@ -186,7 +186,7 @@ void zox_tst_sea_level_check(ecs* world) {
         }
         zox_tst_sea_chunks++;
         const int bottom = at.y * length;
-        const VoxelNode* voxels = zox_get(chunk, VoxelNode);
+        const chunk_voxels voxels = chunk_voxels_of(world, chunk);
         // a lake's water stands over the sea: a column's own water level (the sea's, or its lake's)
         TerrainHeights th;
         const byte has_th = terrain_heights_begin(world, terrain, &th);
@@ -197,7 +197,7 @@ void zox_tst_sea_level_check(ecs* world) {
             const int water_level = has_th ? terrain_water_level_at(&th, column, sea) : sea;
             for (int y = 0; y < length; y++) {
                 const int global = bottom + y;
-                const byte voxel = getv_VoxelNode(voxels, depth, (byte3) { x, y, z });
+                const byte voxel = chunk_voxel(voxels, depth, (byte3) { x, y, z });
                 if (global > sea) {
                     zox_tst_sea_above += voxel == water_id && global > water_level;
                 } else if (global > height) {
@@ -381,7 +381,7 @@ static inline int zox_tst_lake_voxel(ecs* world, entity terrain, int3 block) {
     {
         return -1;
     }
-    return getv_VoxelNode(zox_get(chunk, VoxelNode), depth, get_positionl_byte3(block, byte3_single(length)));
+    return chunk_voxel(chunk_voxels_of(world, chunk), depth, get_positionl_byte3(block, byte3_single(length)));
 }
 
 // a light at a block position, like zox_tst_lake_voxel, -1 if not there

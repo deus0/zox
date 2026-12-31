@@ -17,8 +17,8 @@ One line each, its next step named. One that stops with work left has it handed 
 | npcs' ways and brains: home at dusk through doors, going round each other on the way and as they wander are in. A brain that keeps a body upright was tried on a pendulum and lost to today's rule. The one view of what an npc is up to is in (the neurals worker) | 0.3 item 2 | rests (2026-12-30). Feet as physics are in to step 3 and getting up by its own limbs too ([feet.md](../plans/feet.md)). Next, step 4, legs that walk by themselves |
 | new blocks from graph files, one a task, by the local model | 0.3 item 12 | more of them |
 | the last systems off the main thread by the local model, fewer phases beside it (14, from 20) | 0.3 item 9 | poses in the update |
-| unlimited blocks ([unlimited_blocks.md](../plans/unlimited_blocks.md)): steps 1 to 5 are in | [next.md](next.md) | the graphics card sent less than a byte a voxel, by a list for each mesh (2026-12-30: it is to shrink, two bytes are not pushed). Then step 6, a list of its blocks on each chunk and a voxel a byte again |
-| an art pass on the people, a woman and a man as a base for the genes | 0.3 item 25 | her head and chest, then him, by meshes laid over them. Then the layers film, clothes, hair |
+| unlimited blocks ([unlimited_blocks.md](../plans/unlimited_blocks.md)): steps 1 to 5 of 11 are in, and the first half of 6: a chunk's blocks are read and written in one place (2026-12-30) | [next.md](next.md) | the list on its chunk and a voxel a byte, then it rests until the bodies are done |
+| an art pass on the people, a woman and a man as a base for the genes | 0.3 item 25 | Eve's pelvis is in (2026-12-30), a first bob for her hair too. Next her chest, then her face, then Adam. Then the layers film and clothes |
 | clothes that fit the body that wears them ([clothes_fit.md](../plans/clothes_fit.md)) | 0.3 item 0 | rests (2026-12-30): steps 1 and 2 are in, cloth that falls, folds and garments as files. Goes on when the new bodies are in the game |
 
 ## Paused

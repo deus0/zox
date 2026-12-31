@@ -5,7 +5,7 @@ What exists (a tested proof of concept with smooth lighting, 2026-11-14; neighbo
 measured, and the plan to put it in the game.
 
 Code: [src/lights/lights3/fun/smooth_grid.c](../../src/lights/lights3/fun/smooth_grid.c) (`smooth_grid`: a chunk and
-a voxel of border from its 26 neighbours, two bytes a voxel and one a light, shared with cpu smooth lighting),
+a voxel of border from its 26 neighbours, its blocks listed once and 4 bits a voxel for up to 16 kinds of them, a byte a light, shared with cpu smooth lighting),
 [src/lights/lights3/fun/gpu.c](../../src/lights/lights3/fun/gpu.c) (`gpu_mesh_smooth_grid`, `gpu_mesh_realm_blocks`),
 [src/meshing/meshing3/fun/gpu_mesh.c](../../src/meshing/meshing3/fun/gpu_mesh.c) (the compute and draw shaders, `GpuMesher`),
 [src/graphics/opengl/fun/compute.c](../../src/graphics/opengl/fun/compute.c) (`zox_gpu_*` storage buffers, programs,

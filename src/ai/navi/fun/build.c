@@ -38,7 +38,7 @@ static byte navi_block_kind(ecs* world, entity block) {
 
 // a node's kind to all it covers of the voxels asked for, those under it alone where it isn't all alike
 //  - at, size: where it is and how wide, from the chunk's corner, in its voxels: one of a coarser chunk covers more
-static void navi_node_read(const NaviGround* ground, const VoxelNode* node, link_table* kinds, int3 at, int size, int3 from, int3 to) {
+static void navi_node_read(const NaviGround* ground, chunk_voxels voxels, const VoxelNode* node, link_table* kinds, int3 at, int size, int3 from, int3 to) {
     from = (int3) { int_max(from.x, at.x), int_max(from.y, at.y), int_max(from.z, at.z) };
     to = (int3) { int_min(to.x, at.x + size), int_min(to.y, at.y + size), int_min(to.z, at.z + size) };
     if (from.x >= to.x || from.y >= to.y || from.z >= to.z) {
@@ -47,14 +47,14 @@ static void navi_node_read(const NaviGround* ground, const VoxelNode* node, link
     const VoxelNode* kids = size > 1 && node ? get_children_VoxelNode(node) : NULL;
     if (!kids) {
         for (int x = from.x; x < to.x; x++) for (int z = from.z; z < to.z; z++) {
-            memset(navi_kind(ground, x, from.y, z), node ? link_table_get(kinds, node->value) : navi_is_solid, to.y - from.y);
+            memset(navi_kind(ground, x, from.y, z), node ? link_table_get(kinds, chunk_block_of(voxels, node)) : navi_is_solid, to.y - from.y);
         }
         return;
     }
     const int half = size / 2;
     for (byte i = 0; i < octree_length; i++) {
         const byte3 o = octree_positions[i];
-        navi_node_read(ground, &kids[i], kinds, (int3) { at.x + o.x * half, at.y + o.y * half, at.z + o.z * half }, half, from, to);
+        navi_node_read(ground, voxels, &kids[i], kinds, (int3) { at.x + o.x * half, at.y + o.y * half, at.z + o.z * half }, half, from, to);
     }
 }
 
@@ -68,10 +68,11 @@ static void navi_ground_read(ecs* world, entity terrain, entity realm, int3 chun
     int3 o;
     for (o.x = -1; o.x <= 1; o.x++) for (o.y = -1; o.y <= 1; o.y++) for (o.z = -1; o.z <= 1; o.z++) {
         const entity chunk = int3_hashmap_get(chunks->value, int3_add(chunk_position, o));
-        const byte made = zox_valid(chunk) && zox_has(chunk, VoxelNode) && !zox_has(chunk, Generating);
+        const chunk_voxels voxels = chunk_voxels_of(world, chunk);
+        const byte made = voxels.tree && !zox_has(chunk, Generating);
         spinlock* lock = made ? zox_octree_lock(world, chunk) : NULL;
         zox_octree_read_begin(lock);
-        navi_node_read(ground, made ? zox_get(chunk, VoxelNode) : NULL, &kinds, int3_scale(o, length), length,
+        navi_node_read(ground, voxels, made ? voxels.tree : NULL, &kinds, int3_scale(o, length), length,
             (int3) { -navi_side, -navi_under, -navi_side }, (int3) { length + navi_side, length + 1, length + navi_side });
         zox_octree_read_end(lock);
     }

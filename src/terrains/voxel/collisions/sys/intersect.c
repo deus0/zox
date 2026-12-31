@@ -72,13 +72,13 @@ void terrain_collision_system(iter* it) {
                     if (!zox_valid(chunk)) {
                         continue;
                     }
-                    const VoxelNode* voxel_octree = zox_get(chunk, VoxelNode);
+                    const chunk_voxels voxels = chunk_voxels_of(world, chunk);
                     byte chunk_depth = zox_getv(chunk, NodeDepth);
                     byte3 local_position = block_position_to_local_position(block_position, terrain_depth, chunk_depth);
                     // octree reads locked, its writers can run alongside (thread_safety.md)
                     spinlock* chunk_lock = zox_octree_lock(world, chunk);
                     zox_octree_lock_begin(chunk_lock);
-                    ushort voxel = getv_VoxelNode(voxel_octree, chunk_depth, local_position);
+                    ushort voxel = chunk_voxel(voxels, chunk_depth, local_position);
                     zox_octree_lock_end(chunk_lock);
                     byte solid = voxel ?
                         zox_getv(blocks->value[voxel - 1], BlockCollider) != zox_block_air :
@@ -135,21 +135,13 @@ void terrain_collision_system(iter* it) {
 
                     // TODO: Check if direction adjacent node is solid
                     const ChunkNeighbors* neighbors = zox_get(chunk, ChunkNeighbors);
-                    const VoxelNode* neighbor_voxel_octrees[6];
-                    for (int a = 0; a < 6; a++) {
-                        entity neighbor = neighbors->value[a];
-                        if (!zox_valid(neighbor) || !zox_has(neighbor, VoxelNode)) {
-                            neighbor_voxel_octrees[a] = NULL;
-                        } else {
-                            neighbor_voxel_octrees[a] = zox_get(neighbor, VoxelNode);
-                        }
-                    }
+                    chunk_voxels beside[6];
+                    chunk_voxels_beside(world, neighbors, beside);
                     spinlock* neighbor_locks[6];
                     zox_octree_neighbor_locks(world, neighbors, neighbor_locks);
                     spinlock* locked[7];
                     const byte locked_count = zox_lock_voxel_trees(chunk_lock, neighbor_locks, locked);
-                    const VoxelNode* adjacent = get_neighbor_VoxelNode(voxel_octree, neighbor_voxel_octrees, face_direction, local_position, chunk_depth);
-                    const ushort adjacent_value = adjacent ? adjacent->value : 0;
+                    const ushort adjacent_value = chunk_voxel_beside(voxels, beside, face_direction, local_position, chunk_depth);
                     zox_unlock_voxel_trees(locked, locked_count);
                     byte adjacent_solid = 0;
                     if (adjacent_value) {

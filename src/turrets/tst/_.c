@@ -22,4 +22,6 @@ void zox_tsts_turrets(ecs* world) {
         zox_tst_set_setup(tests[i], NULL, 1);
         zox_tst_set_manual(tests[i]);   // new ones are by hand first (doc/engine/tests.md)
     }
+    zox_tst_set_app("turret_shoots");
+    zox_tst_set_setup("turret_shoots", zox_tst_renderer_setup_or(NULL), 1);
 }

@@ -56,7 +56,7 @@ void unstuck_system(iter* it) {
             zox_loge("chunk [%s:%lu] doesn't have a VoxelNode!", zox_get_name(chunk), chunk);
             continue;
         }
-        const VoxelNode* voctree = zox_get(chunk, VoxelNode);
+        const chunk_voxels voxels = chunk_voxels_of(world, chunk);
         byte cdepth = zox_getv(chunk, NodeDepth);
         // const byte3 chunk_size = byte3_single(powers_of_two[node_depth]);
         // positions
@@ -71,7 +71,7 @@ void unstuck_system(iter* it) {
         // voxel
         spinlock* chunk_lock = zox_octree_lock(world, chunk);   // writers can run alongside (thread_safety.md)
         zox_octree_read_begin(chunk_lock);
-        ushort voxel = getv_VoxelNode(voctree, cdepth, pointl);
+        ushort voxel = chunk_voxel(voxels, cdepth, pointl);
         zox_octree_read_end(chunk_lock);
         // If in air, we just cache inside position
         if (!voxel || !colliders[voxel]) {

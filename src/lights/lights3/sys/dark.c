@@ -21,10 +21,10 @@ static inline byte dark_flood_light(
     spinlock* lightlock,
     spinlock** neighbor_locks,
     spinlock** neighbor_voxel_locks,
-    const VoxelNode* root_vnode,          // (READ)
+    chunk_voxels root_vnode,          // (READ)
     const ActiveOctree* actives,
     LightOctree* root_lnode,                // (WRITE)
-    const VoxelNode* n_root_vnodes[6],    // (READ-ONLY)
+    const chunk_voxels n_root_vnodes[6],    // (READ-ONLY)
     const ActiveOctree* n_actives[6],
     const LightOctree* n_root_lnodes[6],    // (READ-ONLY)
     LightQueue* n_light_queues[6],
@@ -49,7 +49,7 @@ static inline byte dark_flood_light(
     //  into it), it only darkens no further: it returned at once, dark, so a room whose glow stone had one side in it
     //  stayed dark once a long dark (a door shut) reached that side on its last step (tst dark_last_step; in the game
     //  the tool home_door_glow)
-    if (!root_vnode || !root_lnode || old_light <= min_light) {
+    if (!root_vnode.tree || !root_lnode || old_light <= min_light) {
         return dirty;
     }
     const byte SIZE = (byte)((1u << depth) - 1u);
@@ -68,17 +68,17 @@ static inline byte dark_flood_light(
         }
         if (oob) {
             // --- neighbor chunk ---
-            const VoxelNode* n_root_vnode   = n_root_vnodes[dir];
+            const chunk_voxels n_root_vnode = n_root_vnodes[dir];
             const LightOctree* n_root_lnode = n_root_lnodes[dir];
             if (!n_root_lnode) {
                 continue;
             }
-            if (n_root_vnode) {
+            if (n_root_vnode.tree) {
                 spinlock* voxel_lock = neighbor_voxel_locks[dir];
                 if (voxel_lock) {
                     spin_lock_read(voxel_lock);
                 }
-                ushort voxel = getv_VoxelNode(n_root_vnode, depth, pos);
+                ushort voxel = chunk_voxel(n_root_vnode, depth, pos);
                 if (voxel_lock) {
                     spin_unlock_read(voxel_lock);
                 }
@@ -133,7 +133,7 @@ static inline byte dark_flood_light(
             continue;
         }
         // --- in-chunk ---
-        ushort voxel = getv_VoxelNode(root_vnode, depth, pos);
+        ushort voxel = chunk_voxel(root_vnode, depth, pos);
         if (light_stops(solidity, actives, depth, voxel, pos)) {
             dark_relight_emitter(light_queue, glows, voxel, positionl, depth);
             continue; // solid → stop (light passes water, so does its dark)
@@ -220,10 +220,10 @@ byte dark_sunbeam(
     spinlock** neighbor_locks,
     spinlock** neighbor_voxel_locks,
     DarkQueue* queued,
-    const VoxelNode* root_vnode,
+    chunk_voxels root_vnode,
     const ActiveOctree* actives,
     LightOctree* root_lnode,
-    const VoxelNode* n_root_vnodes[6],
+    const chunk_voxels n_root_vnodes[6],
     const ActiveOctree* n_actives[6],
     const LightOctree* n_root_lnodes[6],
     LightQueue* n_light_queues[6],
@@ -254,7 +254,7 @@ byte dark_sunbeam(
     for (int y = top; y >= 0; y--) {
         pos.y = y;
         if (!started || y != top) {
-            const ushort voxel = getv_VoxelNode(root_vnode, depth, pos);
+            const ushort voxel = chunk_voxel(root_vnode, depth, pos);
             if (light_stops(solidity, actives, depth, voxel, pos)) {
                 beam_stopped = 1;
                 break;
@@ -321,7 +321,7 @@ byte dark_sunbeam(
         byte relit = type == zox_light_type_dim_start ? light : light_dim(light, min_light);
         for (int y = top; y >= flood_start; y--) {
             pos.y = y;
-            const ushort voxel = getv_VoxelNode(root_vnode, depth, pos);
+            const ushort voxel = chunk_voxel(root_vnode, depth, pos);
             if (link_table_get(liquids, voxel)) {
                 relit = light_dim(relit, min_light);
             }
@@ -371,7 +371,7 @@ void dark_light_system(iter* it) {
     link_table glows = { 0 };
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_sys_i(VoxelNode, root_vnode);
+        zox_sys_voxels(root_vnode);
         zox_sys_i(ChunkNeighbors, neighbors);
         zox_sys_o(LightLock, lightlock);
         zox_sys_o(LightOctreeDepth, depthl);
@@ -386,8 +386,8 @@ void dark_light_system(iter* it) {
         block_table(solidity, realm, block_solidity_of);
         block_table(liquids, realm, block_liquid_of);
         block_table(glows, realm, block_own_light_of);
-        const VoxelNode* nnodesv[6];
-        fetch_neightbor_voxel_nodes(world, neighbors, nnodesv);
+        chunk_voxels nnodesv[6];
+        chunk_voxels_beside(world, neighbors, nnodesv);
         const ActiveOctree* actives = zox_has(e, ActiveOctree) ? zox_get(e, ActiveOctree) : NULL;
         const ActiveOctree* nactives[6];
         fetch_neighbor_actives(world, neighbors, nactives);

@@ -9,3 +9,8 @@ zoxc(VoxelNodeLock, spinlock);
 
 zox_node_add_link(VoxelNode);
 create_octree_optimizer(VoxelNode, 1);
+
+// a chunk's voxels as they're passed round (fun/chunk_voxels.c): tree NULL for a chunk that isn't there
+typedef struct {
+    VoxelNode* tree;
+} chunk_voxels;

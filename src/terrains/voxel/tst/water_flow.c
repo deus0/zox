@@ -21,7 +21,7 @@ static inline byte zox_tst_flow_edited(ecs* world) {
 
 // a voxel's water level in the flow chunk, 0 not water
 static inline byte zox_tst_flow_level(ecs* world, link_table* levels, byte3 p) {
-    const byte voxel = getv_VoxelNode(zox_get(zox_tst_flow_chunk, VoxelNode), zox_getv(zox_tst_flow_chunk, NodeDepth), p);
+    const byte voxel = chunk_voxel(chunk_voxels_of(world, zox_tst_flow_chunk), zox_getv(zox_tst_flow_chunk, NodeDepth), p);
     return voxel_water_level(levels, voxel);
 }
 

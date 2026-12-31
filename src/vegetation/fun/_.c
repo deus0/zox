@@ -56,7 +56,7 @@ static inline byte is_canopy(int dx, int dy, int dz) {
 
 // a tree's part inside one chunk (its bottom at chunk_y, global blocks): its trunk over the ground (height) and its
 //  canopy round the trunk's top, clipped to the chunk; the chunk above draws the rest (tst vegetation_across)
-static inline void vegetation_draw_tree(VoxelNode* voxels, byte depth, byte3 position, int chunk_y, byte hmultiplier,
+static inline void vegetation_draw_tree(chunk_voxels voxels, byte depth, byte3 position, int chunk_y, byte hmultiplier,
     int height, int trunk, ushort wood_id, ushort leaves_id)
 {
     const byte length = octree_size(depth);
@@ -68,7 +68,7 @@ static inline void vegetation_draw_tree(VoxelNode* voxels, byte depth, byte3 pos
         byte3 trunk_position = position;
         trunk_position.y = (global_y - chunk_y) / hmultiplier;
         if (trunk_position.y < length) {
-            set_VoxelNode(voxels, depth, trunk_position, wood_id);
+            set_chunk_voxel(voxels, depth, trunk_position, wood_id, 0);
         }
     }
     if (!leaves_id) {
@@ -91,8 +91,8 @@ static inline void vegetation_draw_tree(VoxelNode* voxels, byte depth, byte3 pos
             continue;
         }
         const byte3 leaf_position = (byte3) { lx, ly, lz };
-        if (!getv_VoxelNode(voxels, depth, leaf_position)) {
-            set_VoxelNode(voxels, depth, leaf_position, leaves_id);
+        if (!chunk_voxel(voxels, depth, leaf_position)) {
+            set_chunk_voxel(voxels, depth, leaf_position, leaves_id, 0);
         }
     }
 }

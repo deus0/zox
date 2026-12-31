@@ -256,8 +256,8 @@ static inline byte zox_tst_stream_npcs_spawn_ready(ecs* world, int* zones, int* 
             *spawned += zox_has(chunk, CharactersSpawned);
             *dirty += zox_tst_npc_zone_changing(world, chunk) || zox_tst_npc_zone_coming(world, chunk);
             if (values[i].value && zox_has(chunk, VoxelNode) && !zox_has(chunk, CharactersSpawned)) {
-                const VoxelNode* voxels = zox_get(chunk, VoxelNode);
-                *pending += has_children_VoxelNode(voxels) && voxels->value;
+                const chunk_voxels voxels = chunk_voxels_of(world, chunk);
+                *pending += has_children_VoxelNode(voxels.tree) && chunk_block_of(voxels, voxels.tree);
             }
         }
     }

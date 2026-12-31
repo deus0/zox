@@ -6,7 +6,7 @@
 #define zox_tst_pl_depth smooth_grid_depth_max
 #define zox_tst_pl_runs 20
 
-static void zox_tst_pl_time(const char* what, const VoxelNode** voxels, const LightOctree** lights,
+static void zox_tst_pl_time(const char* what, const chunk_voxels* voxels, const LightOctree** lights,
     const LightOctree** glows, spinlock** voxels_locks, spinlock** lights_locks, byte depth)
 {
     const int grids = 8;
@@ -52,7 +52,7 @@ static void zox_tst_pl_check(ecs* world) {
     LightOctree lights[27], glows[27];
     zox_tst_gpu_neighbour_chunks(voxels, lights, zox_tst_pl_depth);
     const int middle = octree_size(zox_tst_pl_depth) / 2;
-    const VoxelNode* voxels27[27];
+    chunk_voxels voxels27[27];
     const LightOctree* lights27[27];
     const LightOctree* glows27[27];
     spinlock locks[54];
@@ -64,7 +64,7 @@ static void zox_tst_pl_check(ecs* world) {
         zox_tst_pl_light(&lights[i], &voxels[i]);
         octree_create(&glows[i], sizeof(LightOctree), darklight);
         set_LightOctree(&glows[i], zox_tst_pl_depth, byte3_single(middle), 200);
-        voxels27[i] = &voxels[i];
+        voxels27[i].tree = &voxels[i];
         lights27[i] = &lights[i];
         glows27[i] = &glows[i];
     }

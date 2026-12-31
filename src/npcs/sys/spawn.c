@@ -117,8 +117,7 @@ static inline byte npc_chunk_is_surface(ecs* world, entity chunk) {
     if (!zox_valid(above)) {
         return 1;
     }
-    const VoxelNode* voxels = zox_get(above, VoxelNode);
-    return !voxels->value && is_closed_VoxelNode(voxels);
+    return chunk_is_air(chunk_voxels_of(world, above));
 }
 
 // the npcs a chunk spawns (fewer only if it runs out of ground), its dungeon monsters aside
@@ -162,7 +161,7 @@ void terrain_characters_spawn_system(iter* it) {
         zox_sys_e();
         zox_sys_i(NpcSpawnZone, active);
         zox_sys_i(Seed, seed);
-        zox_sys_i(VoxelNode, voctree);
+        zox_sys_voxels(voxels);
         zox_sys_i(NodeDepth, depth);
         zox_sys_i(ChunkNeighbors, neighbors);
         zox_sys_i(RenderDistance, render_distance);
@@ -193,7 +192,7 @@ void terrain_characters_spawn_system(iter* it) {
         }
 #endif
         // NOTE: If has No children or all air, we avoid
-        if (!has_children_VoxelNode(voctree) || !voctree->value) {
+        if (!has_children_VoxelNode(voxels.tree) || !chunk_block_of(voxels, voxels.tree)) {
             continue;
         }
         entity realm_characters[zox_realm_characters_max];
@@ -211,10 +210,7 @@ void terrain_characters_spawn_system(iter* it) {
         if (zox_valid(chunk_above) && zox_has(chunk_above, Generating)) {
             continue;
         }
-        const VoxelNode* voctree_above =
-            zox_valid(chunk_above) ?
-                zox_get(chunk_above, VoxelNode) :
-                NULL;
+        const chunk_voxels above = chunk_voxels_of(world, chunk_above);
         const entity tunk = zox_get_link(world, e, TunkLink);
         const int chunk_length = octree_size(depth->value);
         const int population = npc_chunk_population(world, e);
@@ -233,7 +229,7 @@ void terrain_characters_spawn_system(iter* it) {
             zox_valid(tunk) ? zox_get_link(world, tunk, RegionLink) : 0,
             int3_scale(chunk_position->value, chunk_length), chunk_length, cscale->value, seed->value,
             realm_characters, realm_characters_count, render_distance->value, zox_has(e, Invisible));
-        npcs_spawned_this_frame += npc_spawn_elder(world, e, realm, terrain, voctree, voctree_above, depth->value,
+        npcs_spawned_this_frame += npc_spawn_elder(world, e, realm, terrain, voxels, above, depth->value,
             int3_scale(chunk_position->value, chunk_length), cscale->value, realm_characters, realm_characters_count,
             render_distance->value, zox_has(e, Invisible));
         npcs_spawned_this_frame += npc_spawn_merchant(world, e, realm, terrain, depth->value,
@@ -257,7 +253,7 @@ void terrain_characters_spawn_system(iter* it) {
             zox_srand(seed->value + j * 7919);
             // Find Position First
             byte3 in_chunk_position;
-            if (!find_random_position_on_ground(voctree, voctree_above, depth->value, 32, &in_chunk_position)) {
+            if (!find_random_position_on_ground(voxels, above, depth->value, 32, &in_chunk_position)) {
                 if (dbg_log) {
                     zox_log("Failed find Position for NPC at [%ix%ix%i]:%i", chunk_position->value.x, chunk_position->value.y, chunk_position->value.z, j);
                 }

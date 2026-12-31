@@ -10,7 +10,7 @@ zoxc_uint(MeshFaceRoom);
 zoxc_ulong(MeshFence);
 // its chunk's grids to mesh (lights3/fun/smooth_grid.c's layout), filled on worker threads, kept till its count's back
 //  (meshed again from them if it didn't fit), then freed
-zoxc_arrayd(GridVoxels, byte);        // as uploaded: a chunk's two bytes a voxel (then its fine borders), a model's one
+zoxc_arrayd(GridVoxels, byte);        // as uploaded: a chunk's packed with its list of blocks (meshing3 fun/grid_pack.c), a model's a byte a voxel
 zoxc_arrayd(GridLights, byte);
 zoxc_arrayd(GridBorderSamples, uint);  // a border cell's voxel, light and blocks' light (smooth_grid_keep_border)
 zoxc_uint(GridPresent);         // nearby chunks with voxels, bit OCTREE_INDEX

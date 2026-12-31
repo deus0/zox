@@ -27,13 +27,13 @@ static void zox_tst_raycast_stability_check(ecs* world) {
     zox_setv(chunk, RenderDepth, depth);
     zox_add(chunk, ChunkEntities);
     zox_add(chunk, VoxelNode);
-    VoxelNode* voxels = zox_getm(chunk, VoxelNode);
-    create_VoxelNode(voxels);
+    const chunk_voxels voxels = chunk_voxels_of(world, chunk);
+    create_VoxelNode(voxels.tree);
     const int length = octree_size(depth);
     for (int x = 0; x < length; x++) for (int z = 0; z < length; z++) {
-        set_VoxelNode(voxels, depth, (byte3) { x, 7, z }, 1);
+        set_chunk_voxel(voxels, depth, (byte3) { x, 7, z }, 1, 0);
     }
-    reduce_VoxelNode(voxels);
+    reduce_VoxelNode(voxels.tree);
     zox_set_parent(world, chunk, terrain);
     int3_hashmap_add(links.value, int3_zero, chunk);
     int missed = 0, wrong = 0;

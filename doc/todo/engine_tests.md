@@ -22,7 +22,6 @@ How to remake one:
 - [ ] `body_sim`
 - [ ] `body_joints`
 - [ ] `body_stairs`
-- [ ] `chest_weights`
 - [ ] `ghost_body`
 - [ ] `dialogue_aim`
 - [ ] `parts`

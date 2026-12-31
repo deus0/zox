@@ -28,7 +28,7 @@ byte zox_tst_block_data_queue_ready(ecs* world) {
         }
         for (int y = 0; y < length; y++) {
             const byte3 at = { 5, y, 5 };
-            if (!getv_VoxelNode(zox_get(chunk, VoxelNode), depth, at)) {
+            if (!chunk_voxel(chunk_voxels_of(world, chunk), depth, at)) {
                 zox_tst_bdq_chunk = chunk;
                 zox_tst_bdq_at = at;
                 VoxelNodeQueue* queue = zox_getm(chunk, VoxelNodeQueue);

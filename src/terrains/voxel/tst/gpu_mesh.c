@@ -112,7 +112,7 @@ void zox_tst_gpu_terrain_check(ecs* world) {
         }
         entity nearby_chunks[27];
         const LightOctree* nearby_lights[27];
-        const VoxelNode* nearby_voxels[27];
+        chunk_voxels nearby_voxels[27];
         spinlock* lights_locks[27];
         spinlock* voxels_locks[27];
         fetch_nearby_chunks(world, chunk, zox_get(chunk, ChunkNeighbors)->value, nearby_chunks);

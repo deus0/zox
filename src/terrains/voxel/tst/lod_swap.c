@@ -60,10 +60,10 @@ static inline void zox_tst_ls_log_hole(ecs* world, entity chunk, entity old, byt
         return;
     }
     char text[512];
-    const VoxelNode* voxels = zox_get(chunk, VoxelNode);
+    const chunk_voxels voxels = chunk_voxels_of(world, chunk);
     int n = snprintf(text, sizeof(text), "hole [%i] why [%i] lod dirty [%i] depth [%i] node depth [%i] voxels [%s%i] meshes:",
         zox_tst_ls_holes, why, zox_has(chunk, ChunkLodDirty) ? zox_getv(chunk, ChunkLodDirty) : -1, zox_getv(chunk, RenderDepth),
-        zox_getv(chunk, NodeDepth), has_children_VoxelNode(voxels) ? "split " : "solid ", voxels->value);
+        zox_getv(chunk, NodeDepth), has_children_VoxelNode(voxels.tree) ? "split " : "solid ", chunk_block_of(voxels, voxels.tree));
     entity it_meshes[zox_chunk_meshes_max];
     const uint it_count = get_chunk_meshes(world, chunk, it_meshes);
     for (uint j = 0; j < it_count && n < 480; j++) {

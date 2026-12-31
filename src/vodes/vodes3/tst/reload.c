@@ -34,7 +34,7 @@ static entity zox_tst_grass_reload_spawn(ecs* world) {
         .render_disabled = 0,
     };
     spawn_vodes_dive(world, &data, zox_tst_reload_chunk, &vodes,
-        zox_getm(zox_tst_reload_chunk, VoxelNode), byte3_zero, 0, depth, int3_zero);
+        chunk_voxels_of(world, zox_tst_reload_chunk), zox_getm(zox_tst_reload_chunk, VoxelNode), byte3_zero, 0, depth, int3_zero);
     const VoxelNode* leaf = get_VoxelNode(zox_get(zox_tst_reload_chunk, VoxelNode), depth, (byte3) { 8, 8, 8 });
     if (!is_linked_VoxelNode(leaf)) {
         return 0;
@@ -62,7 +62,7 @@ static byte zox_tst_grass_reload_ready(ecs* world) {
         const byte depth = zox_getv(zox_tst_reload_terrain, NodeDepth);
         zox_tst_reload_block = zox_tst_vodes_fixture_block(world, depth);
         zox_tst_reload_chunk = spawn_chunk3_parent_chunk(world, prefab_chunk_lit, zox_tst_reload_terrain, int3_zero, depth);
-        set_VoxelNode(zox_getm(zox_tst_reload_chunk, VoxelNode), depth, (byte3) { 8, 8, 8 }, 1);
+        set_chunk_voxel(chunk_voxels_of(world, zox_tst_reload_chunk), depth, (byte3) { 8, 8, 8 }, 1, 0);
         zox_tst_reload_instance = zox_tst_grass_reload_spawn(world);
         zox_tst_reload_stage = 1;
         return 0;

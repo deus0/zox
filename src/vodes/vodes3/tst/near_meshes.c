@@ -10,7 +10,7 @@ static entity zox_tst_nmf_chunks[zox_tst_nmf_count], zox_tst_nmf_meshes[zox_tst_
 static uint zox_tst_nmf_sent[zox_tst_nmf_count];
 static int zox_tst_nmf_stage, zox_tst_nmf_early;
 
-static void zox_tst_nmf_dispatched(ecs* world, entity chunk, entity mesh, byte depth, const ushort* grid) {
+static void zox_tst_nmf_dispatched(ecs* world, entity chunk, entity mesh, byte depth, const byte* grid) {
     if (zox_tst_nmf_stage != 2) {
         return;
     }

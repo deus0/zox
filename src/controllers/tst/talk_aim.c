@@ -49,9 +49,9 @@ static entity zox_tst_ta_blocks(ecs* world, entity* realm) {
     zox_set_parent(world, chunk, terrain);
     zox_setv(chunk, ChunkPosition, int3_zero);
     zox_setv(chunk, NodeDepth, 2);
-    VoxelNode* voxels = zox_getm(chunk, VoxelNode);
-    set_VoxelNode(voxels, 2, byte3_zero, 1);
-    set_VoxelNode(voxels, 2, (byte3) { 1, 0, 0 }, 2);
+    const chunk_voxels voxels = chunk_voxels_of(world, chunk);
+    set_chunk_voxel(voxels, 2, byte3_zero, 1, 0);
+    set_chunk_voxel(voxels, 2, (byte3) { 1, 0, 0 }, 2, 0);
     int3_hashmap_add(zox_getm(terrain, ChunkLinks)->value, int3_zero, chunk);
     return chunk;
 }

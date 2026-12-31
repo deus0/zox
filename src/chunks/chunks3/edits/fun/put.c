@@ -15,7 +15,7 @@ void chunk_put_edit(ecs* world, entity chunk, const ChunkEdit* edit) {
     const ushort value = edit->block ? zox_getv(edit->block, BlockIndex) : 0;
     spinlock* lock = zox_octree_lock(world, chunk);
     zox_octree_read_begin(lock);
-    const ushort is = getv_VoxelNode(zox_get(chunk, VoxelNode), depth, edit->position);
+    const ushort is = chunk_voxel(chunk_voxels_of(world, chunk), depth, edit->position);
     const byte data = get_block_data(zox_get(chunk, BlockDatas), edit->position);
     const byte on = getv_ActiveOctree(zox_get(chunk, ActiveOctree), depth, edit->position);
     zox_octree_read_end(lock);

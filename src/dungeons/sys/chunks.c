@@ -23,7 +23,7 @@ void dungeon_chunk_system(iter* it) {
         zox_sys_i(NodeDepth, depth);
         zox_sys_i(ChunkPosition, cposition);
         zox_sys_o(GenerateCounter, counter);
-        zox_sys_o(VoxelNode, voctree);
+        zox_sys_voxels(voxels);
         BlockDatas* datas = BlockDatas_ ? &BlockDatas_[i] : NULL;
         const entity tunk = zox_get_link(world, e, TunkLink);
         const entity region = zox_valid(tunk) ? zox_get_link(world, tunk, RegionLink) : 0;
@@ -43,7 +43,7 @@ void dungeon_chunk_system(iter* it) {
                 // its octree locked while written, readers can run alongside (thread_safety.md)
                 spinlock* lock = zox_octree_lock(world, e);
                 zox_octree_lock_begin(lock);
-                dungeon_boxes_in_chunk(voctree, depth->value, low, octree_size(terrain_depth - depth->value),
+                dungeon_boxes_in_chunk(voxels, depth->value, low, octree_size(terrain_depth - depth->value),
                     octree_size(depth->value), boxes, count, blocks);
                 zox_octree_lock_end(lock);
             }
@@ -55,7 +55,7 @@ void dungeon_chunk_system(iter* it) {
             if (chests_count) {
                 spinlock* lock = zox_octree_lock(world, e);
                 zox_octree_lock_begin(lock);
-                dungeon_chests_in_chunk(voctree, datas, depth->value, low, chests, chests_count, zox_getv(chest, BlockIndex));
+                dungeon_chests_in_chunk(voxels, datas, depth->value, low, chests, chests_count, zox_getv(chest, BlockIndex));
                 zox_octree_lock_end(lock);
             }
         }

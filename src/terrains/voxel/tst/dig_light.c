@@ -33,12 +33,12 @@ static const int3 zox_tst_dig_sides[6] = { { 8, 8, 8 }, { 9, 8, 8 }, { 7, 8, 8 }
 static inline byte zox_tst_dig_find(ecs* world, entity chunk, byte3* at) {
     const byte depth = zox_getv(chunk, NodeDepth);
     const int length = octree_size(depth);
-    const VoxelNode* voxels = zox_get(chunk, VoxelNode);
+    const chunk_voxels voxels = chunk_voxels_of(world, chunk);
     const LightOctree* lights = zox_get(chunk, LightOctree);
     // zox_tst_dig_edge: on the chunk's edge (x 0), its neighbour's faces and light rebuild too
     const byte edge = getenv("zox_tst_dig_edge") != NULL;
     for (int x = edge ? 0 : 2; x < (edge ? 1 : length - 2); x++) for (int z = 2; z < length - 2; z++) for (int y = length - 3; y >= 2; y--) {
-        #define zox_tst_dig_v(dx, dy, dz) getv_VoxelNode(voxels, depth, (byte3) { x + dx, y + dy, z + dz })
+        #define zox_tst_dig_v(dx, dy, dz) chunk_voxel(voxels, depth, (byte3) { x + dx, y + dy, z + dz })
         if (!zox_tst_dig_v(0, 0, 0) || zox_tst_dig_v(0, 1, 0)) {
             continue;
         }

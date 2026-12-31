@@ -31,9 +31,9 @@ static void zox_tst_step_check(ecs* world) {
         { "a stone with a plant on it", 1, 2, 1 },  { "stairs", 3, 0, 0 },
     };
     for (byte i = 0; i < sizeof(cases) / sizeof(*cases); i++) {
-        VoxelNode* voxels = zox_getm(chunk, VoxelNode);
-        set_VoxelNode(voxels, depth, (byte3) { 1, 0, 2 }, cases[i].step);
-        set_VoxelNode(voxels, depth, (byte3) { 1, 1, 2 }, cases[i].above);
+        const chunk_voxels voxels = chunk_voxels_of(world, chunk);
+        set_chunk_voxel(voxels, depth, (byte3) { 1, 0, 2 }, cases[i].step, 0);
+        set_chunk_voxel(voxels, depth, (byte3) { 1, 1, 2 }, cases[i].above, 0);
         const byte hops = step_ahead(world, e, (float3) { 0, 0, 1 });
         zox_tst_check(hops == cases[i].hops, "before [%s] it hops [%i]", cases[i].name, hops);
     }

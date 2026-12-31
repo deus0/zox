@@ -10,16 +10,16 @@
 #define zox_tst_wvf_glow 85
 
 // a chunk's faces by direction, and how many of their corners have another block's uvs
-static int zox_tst_wvf_mesh(link_table* materials, const TilemapUVs* uvs, const VoxelNode* chunk, const VoxelNode* beside,
+static int zox_tst_wvf_mesh(link_table* materials, const TilemapUVs* uvs, VoxelNode* chunk, VoxelNode* beside,
     byte direction, byte material, int block, int* faces)
 {
     const byte depth = zox_tst_wvf_depth;
-    const VoxelNode* neighbors[6] = { NULL };
+    chunk_voxels neighbors[6] = { { NULL } };
     const byte depths[6] = { depth, depth, depth, depth, depth, depth };
-    neighbors[direction] = beside;
+    neighbors[direction].tree = beside;
     ushort* buffer = malloc(voxel_grid_bytes(depth, materials->length));
     voxel_grid grid;
-    voxel_grid_fill(&grid, buffer, chunk, neighbors, depths, depth, materials, material);
+    voxel_grid_fill(&grid, buffer, (chunk_voxels) { chunk }, neighbors, depths, depth, materials, material);
     const int size = octree_size(depth);
     for (int x = 0; x < size; x++) for (int y = 0; y < size; y++) for (int z = 0; z < size; z++) {
         const byte shows = voxel_grid_shows(&grid, size, voxel_grid_index(grid.length, x, y, z), x, y, z);
@@ -101,12 +101,12 @@ static void zox_tst_wide_voxel_faces_check(ecs* world) {
         set_LightOctree(&wet_light, zox_tst_wvf_depth, (byte3) { x, y, z }, 100 + y * 20 + z * 5);
     }
     const byte middle = OCTREE_INDEX(0, 0, 0), right = OCTREE_INDEX(1, 0, 0);
-    const VoxelNode* voxels[27] = { NULL };
+    chunk_voxels voxels[27] = { { NULL } };
     const LightOctree* lights[27] = { NULL };
     spinlock free_lock;
     spinlock_init(&free_lock);
     spinlock* locks[27] = { NULL };
-    voxels[middle] = &stone, voxels[right] = &water;
+    voxels[middle].tree = &stone, voxels[right].tree = &water;
     lights[middle] = &sky, lights[right] = &wet_light;
     locks[middle] = locks[right] = &free_lock;
     const int mismatches = zox_tst_smooth_grid_mismatches(lights, locks, voxels, locks, &solidity, zox_tst_wvf_depth);
@@ -143,10 +143,10 @@ static void zox_tst_wide_voxel_gpu_check(ecs* world) {
     const GpuMeshLighting lighting = { darklight, sunlight };
     for (byte wet = 0; wet < 2; wet++) {
         const byte middle = OCTREE_INDEX(0, 0, 0), beside = wet ? OCTREE_INDEX(-1, 0, 0) : OCTREE_INDEX(1, 0, 0);
-        const VoxelNode* voxels[27] = { NULL };
+        chunk_voxels voxels[27] = { { NULL } };
         const LightOctree* lights[27] = { NULL };
         spinlock* locks[27] = { NULL };
-        voxels[middle] = wet ? &water : &stone, voxels[beside] = wet ? &stone : &water;
+        voxels[middle].tree = wet ? &water : &stone, voxels[beside].tree = wet ? &stone : &water;
         lights[middle] = wet ? &dim : &sky, lights[beside] = wet ? &sky : &dim;
         locks[middle] = locks[beside] = &free_lock;
         smooth_grid grid = { 0 };

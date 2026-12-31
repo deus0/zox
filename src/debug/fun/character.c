@@ -185,7 +185,7 @@ uint zox_dbg_label_inside_chunk(
     int3 position = zox_getv(chunk, ChunkPosition);
     byte depth = zox_getv(chunk, NodeDepth);
     byte render_depth = zox_getv(chunk, RenderDepth);
-    const VoxelNode* voxels = zox_get(chunk, VoxelNode);
+    const chunk_voxels voxels = chunk_voxels_of(world, chunk);
     byte lod_dirty = zox_has(chunk, ChunkLodDirty) ?
         zox_getv(chunk, ChunkLodDirty) :
         0;
@@ -199,10 +199,10 @@ uint zox_dbg_label_inside_chunk(
         " - Depths: Octree [%i], Render [%i]\n",
             depth,
             render_depth);
-    if (voxels->value) {
+    if (chunk_block_of(voxels, voxels.tree)) {
         index += snprintf(buffer + index, size - index,
             " - Voxels [%i]\n",
-                voxels->value);
+                chunk_block_of(voxels, voxels.tree));
         index += snprintf(buffer + index, size - index,
             " - Sides [%i]\n",
                 get_chunk_sides(world, chunk, 0, byte3_zero));

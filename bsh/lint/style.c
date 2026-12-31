@@ -16,7 +16,8 @@
 //    (zox_on_add, zox_observer) in eve/. Not counted: samples, tests, dbg/, a link's own cleanup (zox_on_unlink), what a material's or shader's own file declares (mat/, shd/, sha/)
 //  - folders: a file in a folder that's no module (its _.c has no import_ function) and isn't one of a module's parts (folder_names,
 //    doc/howto/onboarding.md#inside-a-module). Not counted: samples
-//  - voxels: a voxel read, or a block's BlockIndex, kept in a byte or returned as one: it's a ushort (doc/plans/unlimited_blocks.md). Not counted: one
+//  - voxels: a chunk's voxel read or written by getv_VoxelNode or set_VoxelNode, past its own functions (chunk_voxel, set_chunk_voxel, chunks3's fun/chunk_voxels.c);
+//    a voxel read, or a block's BlockIndex, kept in a byte or returned as one: it's a ushort (doc/plans/unlimited_blocks.md). Not counted: one
 //    compared or looked up, tests, dbg/, models' own voxels (colours of a palette, 255 at most), a node's value read by a field
 //  - style <baseline> --list <rule> [word]: every place of a rule, in paths with word (src/chunks)
 //  - style <baseline> --list creates [word]: the main thread systems that create, not a rule
@@ -431,7 +432,7 @@ static void check_mainthreads(File* file, const char* text) {
 
 // a call that gives a voxel at c, its length up to its ), 0 for none: a tree of them read, a block's BlockIndex, a finder of one
 static int voxel_read(const char* c) {
-    static const char* const reads[] = { "getv_VoxelNode", "getv_nearby_VoxelNode", "getv_TileNode", "zox_getv" };
+    static const char* const reads[] = { "chunk_voxel", "chunk_block_of", "chunk_voxel_beside", "getv_TileNode", "zox_getv" };
     const int name = word_length(c);
     if (!name || c[name] != '(') return 0;
     const char* end = c + name;
@@ -466,11 +467,24 @@ static const char* voxel_kept(const char* c, const char* end) {
     return NULL;
 }
 
+// a call that reads or writes an octree's value as it is: a model's colour, but a chunk's place in its own blocks
+static int voxel_raw(const char* c) {
+    static const char* const calls[] = { "getv_VoxelNode(", "getv_nearby_VoxelNode(", "set_VoxelNode(", "set_clean_VoxelNode(" };
+    for (size_t i = 0; i < sizeof(calls) / sizeof(*calls); i++) {
+        if (!strncmp(c, calls[i], strlen(calls[i]))) return 1;
+    }
+    return 0;
+}
+
 static void check_voxels(File* file, const char* text) {
     int line = 1, depth = 0, gives_byte = 0;    // of the function it's in
     const char* start = text;                   // its statement's
     for (const char* c = text; *c; c++) {
         line += *c == '\n';
+        // a chunk's voxel read or written past its own functions
+        if ((c == text || !is_word(c[-1])) && (c[0] == 'g' || c[0] == 's') && voxel_raw(c)) {
+            problem(file, check_voxel, line, c, word_length(c));
+        }
         const int is_return = depth && gives_byte && !strncmp(c, "return ", 7) && (c == text || !is_word(c[-1]));
         if (is_return || (depth && !strncmp(c, "byte ", 5) && !is_word(c[-1]))) {
             const char* const end = c + strcspn(c, ";");
@@ -540,10 +554,10 @@ static int is_sample(const char* path) {
     return name && !strcmp(name, "/_.c");
 }
 
-// where voxels are a model's, colours of its palette, no more than 255
+// where voxels are a model's, colours of its palette, no more than 255, and the one file a chunk's are read and written in
 static int is_palette_file(const char* path) {
-    return !strncmp(path, "src/models/", 11) || !strncmp(path, "src/parts/", 10) || !strncmp(path, "src/bones/", 10) ||
-        !strcmp(path, "src/meshing/meshing3/fun/model_bake.c");
+    return !strcmp(path, "src/chunks/chunks3/fun/chunk_voxels.c") || !strncmp(path, "src/models/", 11) || !strncmp(path, "src/parts/", 10) || !strncmp(path, "src/bones/", 10) ||
+        !strcmp(path, "src/meshing/meshing3/fun/model_bake.c") || !strcmp(path, "src/vodes/vodes3/fun/smash.c");
 }
 
 static int read_file(File* file) {

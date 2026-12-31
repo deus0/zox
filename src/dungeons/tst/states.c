@@ -43,8 +43,8 @@ static entity zox_tst_dcs_spawn_chunk(ecs* world, int3 position, byte depth, byt
     }
     initialize_voxel_lock(world, e);   // unlocked (a lock added bare can hold old memory)
     zox_add(e, VoxelNode);
-    VoxelNode* node = zox_getm(e, VoxelNode);
-    octree_create(node, sizeof(VoxelNode), 1);
+    const chunk_voxels node = chunk_voxels_of(world, e);
+    octree_create(node.tree, sizeof(VoxelNode), 1);
     zox_set_link(world, e, TunkLink, zox_tst_dcs_tunk);
     return e;
 }
@@ -57,7 +57,7 @@ static int zox_tst_dcs_wrong(ecs* world, entity chunk, int* carved) {
     const byte length = octree_size(depth);
     const int blocks = octree_size(4 - depth);
     const int3 low = int3_scale(zox_getv(chunk, ChunkPosition), 16);
-    const VoxelNode* node = zox_get(chunk, VoxelNode);
+    const chunk_voxels node = chunk_voxels_of(world, chunk);
     int wrong = 0;
     *carved = 0;
     byte3 p;
@@ -65,7 +65,7 @@ static int zox_tst_dcs_wrong(ecs* world, entity chunk, int* carved) {
         const int3 v_low = int3_add(low, int3_scale(byte3_to_int3(p), blocks));
         const byte voxel = dungeon_voxel_at(boxes, count, v_low, int3_add(v_low, int3_single(blocks - 1)));
         const byte expected = voxel == dungeon_voxel_air ? 0 : voxel == dungeon_voxel_none ? 1 : zox_tst_dcs_wall;     // its realm has walls alone
-        const byte value = getv_VoxelNode(node, depth, p);
+        const byte value = chunk_voxel(node, depth, p);
         // a glow stone's place: its realm's glow stone, or its wall where the realm has none
         wrong += voxel == dungeon_voxel_light ? value == 0 || value == 1 : value != expected;
         *carved += !value;
@@ -163,7 +163,7 @@ byte zox_tst_dungeon_chunk_states_ready(ecs* world) {
         if (zox_tst_dcs_a2_wrong < 0) {
             // A again as carved, then the player's edit in its entrance room, saved as an edited chunk is
             zox_tst_dcs_a2_wrong = zox_tst_dcs_wrong(world, zox_tst_dcs_a2, &zox_tst_dcs_a2_carved);
-            set_VoxelNode(zox_getm(zox_tst_dcs_a2, VoxelNode), 4, int3_to_byte3(zox_tst_dcs_edit_at), zox_tst_dcs_edit);
+            set_chunk_voxel(chunk_voxels_of(world, zox_tst_dcs_a2), 4, int3_to_byte3(zox_tst_dcs_edit_at), zox_tst_dcs_edit, 0);
             zox_add(zox_tst_dcs_a2, BlockDatas);
             zox_add(zox_tst_dcs_a2, ActiveOctree);
             zox_add(zox_tst_dcs_a2, ChunkTextured);
@@ -212,14 +212,14 @@ void zox_tst_dungeon_chunk_states_check(ecs* world) {
         const DungeonChestSpot* chest = &zox_tst_dcs_layout.chests[0];
         const int3 chunk_block = int3_scale(zox_getv(zox_tst_dcs_c, ChunkPosition), 16);
         const byte3 local = int3_to_byte3(int3_sub(chest->at, chunk_block));
-        const byte voxel = getv_VoxelNode(zox_get(zox_tst_dcs_c, VoxelNode), 4, local);
+        const byte voxel = chunk_voxel(chunk_voxels_of(world, zox_tst_dcs_c), 4, local);
         const byte data = get_block_data(zox_get(zox_tst_dcs_c, BlockDatas), local);
         zox_tst_check(voxel == zox_tst_dcs_chest && data == 1 + chest->direction,
             "C's chest voxel [%i] data [%i], expected [%i] [%i]", voxel, data, zox_tst_dcs_chest, 1 + chest->direction);
         int lod_chests = 0;
         byte3 p;
         for (p.x = 0; p.x < 8; p.x++) for (p.y = 0; p.y < 8; p.y++) for (p.z = 0; p.z < 8; p.z++) {
-            lod_chests += getv_VoxelNode(zox_get(zox_tst_dcs_cl, VoxelNode), 3, p) == zox_tst_dcs_chest;
+            lod_chests += chunk_voxel(chunk_voxels_of(world, zox_tst_dcs_cl), 3, p) == zox_tst_dcs_chest;
         }
         zox_tst_check(!lod_chests, "CL, at a lod, has [%i] chest voxels", lod_chests);
     }
@@ -231,14 +231,14 @@ void zox_tst_dungeon_chunk_states_check(ecs* world) {
     zox_tst_check(zox_has(zox_tst_dcs_s, Loaded), "S wasn't loaded from its save");
     zox_tst_check(zox_has(zox_tst_dcs_s, Generating) && !zox_tst_dcs_carving(world, zox_tst_dcs_s),
         "S generating [%i], given its dungeons to carve [%i]", zox_has(zox_tst_dcs_s, Generating), zox_tst_dcs_carving(world, zox_tst_dcs_s));
-    const VoxelNode* saved = zox_get(zox_tst_dcs_a2, VoxelNode);
-    const VoxelNode* loaded = zox_get(zox_tst_dcs_s, VoxelNode);
+    const chunk_voxels saved = chunk_voxels_of(world, zox_tst_dcs_a2);
+    const chunk_voxels loaded = chunk_voxels_of(world, zox_tst_dcs_s);
     int differ = 0;
     byte3 p;
     for (p.x = 0; p.x < 16; p.x++) for (p.y = 0; p.y < 16; p.y++) for (p.z = 0; p.z < 16; p.z++) {
-        differ += getv_VoxelNode(saved, 4, p) != getv_VoxelNode(loaded, 4, p);
+        differ += chunk_voxel(saved, 4, p) != chunk_voxel(loaded, 4, p);
     }
-    const byte edit = getv_VoxelNode(loaded, 4, int3_to_byte3(zox_tst_dcs_edit_at));
+    const byte edit = chunk_voxel(loaded, 4, int3_to_byte3(zox_tst_dcs_edit_at));
     zox_tst_check(edit == zox_tst_dcs_edit && !differ, "S isn't as saved: its edit [%i], [%i] voxels differ", edit, differ);
     remove(zox_tst_dcs_file);
 }

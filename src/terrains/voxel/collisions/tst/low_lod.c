@@ -10,9 +10,9 @@ static void zox_tst_low_lod_coarsen(ecs* world, entity terrain) {
     if (!zox_valid(chunk)) {
         return;
     }
-    VoxelNode* node = zox_getm(chunk, VoxelNode);
-    close_VoxelNode(node);
-    create_VoxelNode(node);
+    const chunk_voxels node = chunk_voxels_of(world, chunk);
+    close_VoxelNode(node.tree);
+    create_VoxelNode(node.tree);
     const byte depth = 2;
     const byte length = octree_size(depth);
     const byte step = octree_size(zox_tst_tc_depth - depth);
@@ -20,13 +20,13 @@ static void zox_tst_low_lod_coarsen(ecs* world, entity terrain) {
     for (byte x = 0; x < length; x++) for (byte y = 0; y < length; y++) for (byte z = 0; z < length; z++) {
         const int3 block = { x * step, y * step, z * step };
         if (zox_tst_tc_is_solid(block)) {
-            set_VoxelNode(node, depth, (byte3) { x, y, z }, 1);
+            set_chunk_voxel(node, depth, (byte3) { x, y, z }, 1, 0);
         }
     }
-    reduce_VoxelNode(node);
-    zox_tst_check(getv_VoxelNode(node, depth, (byte3) { 2, 1, 2 }) == 0,
+    reduce_VoxelNode(node.tree);
+    zox_tst_check(chunk_voxel(node, depth, (byte3) { 2, 1, 2 }) == 0,
         "a coarse air cell became solid");
-    zox_tst_check(getv_VoxelNode(node, depth, (byte3) { 3, 1, 2 }) == 1,
+    zox_tst_check(chunk_voxel(node, depth, (byte3) { 3, 1, 2 }) == 1,
         "the coarse wall cell is empty");
 }
 

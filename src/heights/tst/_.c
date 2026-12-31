@@ -91,7 +91,7 @@ static inline void zox_tst_lr_check_chunk(ecs* world, entity terrain, entity chu
     }
     const BlockLinks* blocks = zox_get(zox_get_parent(world, terrain), BlockLinks);
     const int3 origin = chunk_position_to_block_position(zox_getv(chunk, ChunkPosition), full);
-    const VoxelNode* voxels = zox_get(chunk, VoxelNode);
+    const chunk_voxels voxels = chunk_voxels_of(world, chunk);
     zox_tst_lr_checked++;
     for (int x = 0; x < length; x++) for (int z = 0; z < length; z++) {
         const int height = getv_HeightMap(heights, depth, (byte2) { x, z });
@@ -99,7 +99,7 @@ static inline void zox_tst_lr_check_chunk(ecs* world, entity terrain, entity chu
             if (origin.y + (y << shift) <= height) {
                 continue;
             }
-            const byte voxel = getv_VoxelNode(voxels, depth, (byte3) { x, y, z });
+            const byte voxel = chunk_voxel(voxels, depth, (byte3) { x, y, z });
             if (voxel && voxel <= blocks->length && zox_tst_lr_landfilled(world, blocks->value[voxel - 1])) {
                 zox_tst_lr_stale++;
                 if (zox_tst_lr_stale <= 6) {

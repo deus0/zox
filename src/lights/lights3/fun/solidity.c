@@ -60,9 +60,9 @@ static inline byte light_flood_decay(byte light, ushort voxel, link_table* liqui
 //  - a beam is full sunlight in air, light_dim'd in each liquid under it; there's no marker, so it walks up the
 //    column (into the chunk above too) while each voxel's light is what the beam would give it, until full sunlight
 static inline byte light_beam_above(
-    const VoxelNode* vnode,
+    chunk_voxels vnode,
     const LightOctree* lnode,
-    const VoxelNode* up_vnode,
+    chunk_voxels up_vnode,
     const LightOctree* up_lnode,
     const ActiveOctree* actives,
     const ActiveOctree* up_actives,
@@ -78,13 +78,13 @@ static inline byte light_beam_above(
     byte below_liquid = 0;
     for (int y = pos.y + 1; y < 2 * length; y++) {
         const byte up = y >= length;
-        const VoxelNode* v = up ? up_vnode : vnode;
+        const chunk_voxels v = up ? up_vnode : vnode;
         const LightOctree* l = up ? up_lnode : lnode;
         if (!l) {
             return 0;
         }
         const byte3 p = { pos.x, up ? y - length : y, pos.z };
-        const ushort voxel = v ? getv_VoxelNode(v, depth, p) : 0;
+        const ushort voxel = chunk_voxel(v, depth, p);
         if (light_stops(solidity, up ? up_actives : actives, depth, voxel, p)) {
             return 0;
         }

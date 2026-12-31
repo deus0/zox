@@ -11,10 +11,10 @@ static inline byte flood_light(
     spinlock* lightlock,
     spinlock** neighbor_locks,
     spinlock** neighbor_voxel_locks,    // read under: a neighbour's voxels can be rebuilt while it floods
-    const VoxelNode* voxels,
+    chunk_voxels voxels,
     const ActiveOctree* actives,
     LightOctree* lights,
-    const VoxelNode* neighbor_voxels[6],
+    const chunk_voxels neighbor_voxels[6],
     const ActiveOctree* neighbor_actives[6],
     const LightOctree* neighbor_lights[6],
     LightQueue* n_queues[6],
@@ -29,7 +29,7 @@ static inline byte flood_light(
     byte channel)       // its light's: zox_light_sky or zox_light_block, the trees given are its
 {
     byte dirty = 0;
-    if (!voxels || !lights || distance == 0 || light <= min_light) {
+    if (!voxels.tree || !lights || distance == 0 || light <= min_light) {
         return dirty;
     }
     (*flooded)++;
@@ -48,11 +48,11 @@ static inline byte flood_light(
         }
         if (oob) {
             // Cross Chunk: READ neighbor if present, never write it
-            const VoxelNode* neighbor_voxels2 = neighbor_voxels[dir];
+            const chunk_voxels neighbor_voxels2 = neighbor_voxels[dir];
             const LightOctree* neighbor_lights2 = neighbor_lights[dir];
             spinlock* neighbor_lock = neighbor_locks[dir];
             LightQueue* nqueue = n_queues[dir];
-            if (!neighbor_voxels2 ||
+            if (!neighbor_voxels2.tree ||
                 !neighbor_lights2 ||
                 !neighbor_lock ||
                 !nqueue)
@@ -64,7 +64,7 @@ static inline byte flood_light(
             if (voxel_lock) {
                 spin_lock_read(voxel_lock);
             }
-            ushort neighbor_voxel = getv_VoxelNode(
+            ushort neighbor_voxel = chunk_voxel(
                 neighbor_voxels2,
                 depth,
                 pos);
@@ -104,7 +104,7 @@ static inline byte flood_light(
             continue;
         }
         // --- In-chunk: READ voxel, WRITE light in our own chunk only. ---
-        ushort voxel = getv_VoxelNode(voxels, depth, pos);
+        ushort voxel = chunk_voxel(voxels, depth, pos);
         if (light_stops(solidity, actives, depth, voxel, pos)) {
             continue;
         }
@@ -174,7 +174,7 @@ void light_flood_system(iter* it) {
             break;
         }
         zox_sys_e();
-        zox_sys_i(VoxelNode, root_vnode);
+        zox_sys_voxels(root_vnode);
         zox_sys_i(ChunkNeighbors, neighbors);
         zox_sys_o(LightLock, lightlock);
         zox_sys_o(LightQueue, light_queue);
@@ -189,12 +189,12 @@ void light_flood_system(iter* it) {
         const entity realm = zox_get_link(world, e, BlockManagerLink);
         block_table(solidity, realm, block_solidity_of);
         block_table(liquids, realm, block_liquid_of);
-        const VoxelNode* neighbor_voxels[6];
+        chunk_voxels neighbor_voxels[6];
         const LightOctree* neighbor_lights_of[2][6];     // each channel's
         spinlock* neighbor_locks[6];
         spinlock* neighbor_voxel_locks[6];
         fetch_neighbors_voxel_locks(world, neighbors->value, neighbor_voxel_locks);
-        fetch_neightbor_voxel_nodes(
+        chunk_voxels_beside(
             world,
             neighbors,
             neighbor_voxels);
@@ -241,7 +241,7 @@ void light_flood_system(iter* it) {
                 //  zox_loge("[r_LightQueue] position oob [%ix%ix%i]", pos.x, pos.y, pos.z);
                 continue;
             }
-            ushort voxel = getv_VoxelNode(root_vnode, update.depth, update.pos);
+            ushort voxel = chunk_voxel(root_vnode, update.depth, update.pos);
             if (light_stops(&solidity, actives, update.depth, voxel, update.pos)) {
                 if (dbg_log) {
                     zox_log("[%s]: Light Flood Canceled at [%ix%ix%i] l[%i] flooded [%i]",

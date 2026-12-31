@@ -15,7 +15,7 @@ void cave_chunk_system(iter* it) {
         zox_sys_i(NodeDepth, depth);
         zox_sys_i(ChunkPosition, cposition);
         zox_sys_o(GenerateCounter, counter);
-        zox_sys_o(VoxelNode, voctree);
+        zox_sys_voxels(voxels);
         const entity tunk = zox_get_link(world, e, TunkLink);
         const entity region = zox_valid(tunk) ? zox_get_link(world, tunk, RegionLink) : 0;
         if (zox_valid(region) && zox_has(region, Generating)) {
@@ -32,7 +32,7 @@ void cave_chunk_system(iter* it) {
                 // its octree locked while written, readers can run alongside (thread_safety.md)
                 spinlock* lock = zox_octree_lock(world, e);
                 zox_octree_lock_begin(lock);
-                cave_carve(voctree, depth->value, low, octree_size(terrain_depth - depth->value),
+                cave_carve(voxels, depth->value, low, octree_size(terrain_depth - depth->value),
                     cposition->value.y == -world_height(world, terrain), &segments);
                 zox_octree_lock_end(lock);
             }

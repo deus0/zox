@@ -62,7 +62,7 @@ byte zox_tst_door_sky_ready(ecs* world) {
         zox_tst_dsky_outside = zox_tst_room_light(world, chunk, (byte3) { a.x, a.y - 1, a.z });
         zox_tst_dsky_read(world, 0);
         // the hole over the room's end, from the sky (its surface, if sunlit there, else it's only the ceiling)
-        zox_tst_dsky_top = getv_VoxelNode(zox_get(chunk, VoxelNode), zox_getv(chunk, NodeDepth), (byte3) { a.x + zox_tst_dsky_hole, a.y + 2, a.z });
+        zox_tst_dsky_top = chunk_voxel(chunk_voxels_of(world, chunk), zox_getv(chunk, NodeDepth), (byte3) { a.x + zox_tst_dsky_hole, a.y + 2, a.z });
         zox_tst_room_set(world, chunk, (byte3) { a.x + zox_tst_dsky_hole, a.y + 2, a.z }, 0, 0);
         zox_tst_room_set(world, chunk, (byte3) { a.x + zox_tst_dsky_hole, a.y + 1, a.z }, 0, 0);
         zox_tst_dsky_stage = 2;

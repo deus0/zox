@@ -63,10 +63,10 @@ void terrain_intersect_debug_system(iter* it) {
                     if (!zox_valid(chunk)) {
                         continue;
                     }
-                    const VoxelNode* voxel_octree = zox_get(chunk, VoxelNode);
+                    const chunk_voxels voxels = chunk_voxels_of(world, chunk);
                     byte chunk_depth = zox_getv(chunk, NodeDepth);
                     byte3 local_position = block_position_to_local_position(block_position, terrain_depth, chunk_depth);
-                    ushort voxel = getv_VoxelNode(voxel_octree, chunk_depth, local_position);
+                    ushort voxel = chunk_voxel(voxels, chunk_depth, local_position);
                     byte solid = voxel ? zox_getv(blocks->value[voxel - 1], BlockCollider) != zox_block_air : 0;
                     color fill = solid ? dbg_color_solid : dbg_color_air;
                     // NOTE: Shows Voxel Info of Intersections
@@ -124,19 +124,12 @@ void terrain_intersect_debug_system(iter* it) {
                     // NOTE: Get Adjacent voxel, if solid we skip this collision
                     // face direction
                     const ChunkNeighbors* neighbors = zox_get(chunk, ChunkNeighbors);
-                    const VoxelNode* neighbor_voxel_octrees[6];
-                    for (int a = 0; a < 6; a++) {
-                        entity neighbor = neighbors->value[a];
-                        if (!neighbor) {
-                            neighbor_voxel_octrees[a] = NULL;
-                        } else {
-                            neighbor_voxel_octrees[a] = zox_get(neighbor, VoxelNode);
-                        }
-                    }
-                    const VoxelNode* adjacent = get_neighbor_VoxelNode(voxel_octree, neighbor_voxel_octrees, face_direction, local_position, chunk_depth);
+                    chunk_voxels beside[6];
+                    chunk_voxels_beside(world, neighbors, beside);
+                    const ushort adjacent_value = chunk_voxel_beside(voxels, beside, face_direction, local_position, chunk_depth);
                     byte adjacent_solid = 0;
-                    if (adjacent && adjacent->value) {
-                        entity block = blocks->value[adjacent->value - 1];
+                    if (adjacent_value) {
+                        entity block = blocks->value[adjacent_value - 1];
                         if (zox_valid(block)) {
                             adjacent_solid = !zox_has(block, BlockCollider) || zox_getv(block, BlockCollider) != zox_block_air;
                         }

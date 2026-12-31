@@ -90,12 +90,12 @@ static inline float zox_tst_flyby_ground(ecs* world, entity terrain, float x, fl
         if (!zox_valid(chunk) || !zox_has(chunk, VoxelNode)) {
             continue;
         }
-        const VoxelNode* voxels = zox_get(chunk, VoxelNode);
+        const chunk_voxels voxels = chunk_voxels_of(world, chunk);
         const byte depth = zox_getv(chunk, NodeDepth);
         const int size = octree_size(depth);
         const int step = length / size;
         for (int y = size - 1; y >= 0; y--) {
-            if (getv_VoxelNode(voxels, depth, (byte3) { local.x / step, y, local.z / step })) {
+            if (chunk_voxel(voxels, depth, (byte3) { local.x / step, y, local.z / step })) {
                 return ((cy * length) + (y + 1) * step) * scale;
             }
         }

@@ -119,17 +119,17 @@ static inline entity zox_tst_xs_spawn_chunk(ecs* world, int3_hashmap* chunks, co
     const entity chunk = zox_new();
     zox_set(chunk, NodeDepth, { zox_tst_xs_depth });
     zox_add(chunk, VoxelNode);
-    VoxelNode* node = zox_getm(chunk, VoxelNode);
-    create_VoxelNode(node);
+    const chunk_voxels node = chunk_voxels_of(world, chunk);
+    create_VoxelNode(node.tree);
     const int length = 1 << zox_tst_xs_depth;
     for (int x = 0; x < length; x++) for (int y = 0; y < length; y++) for (int z = 0; z < length; z++) {
         const int3 block = { position.x * length + x, position.y * length + y, position.z * length + z };
         const byte voxel = is_solid(block);
         if (voxel) {
-            set_VoxelNode(node, zox_tst_xs_depth, (byte3) { x, y, z }, voxel);
+            set_chunk_voxel(node, zox_tst_xs_depth, (byte3) { x, y, z }, voxel, 0);
         }
     }
-    reduce_VoxelNode(node);
+    reduce_VoxelNode(node.tree);
     zox_add(chunk, ChunkEntities);
     zox_add(chunk, RenderDistance);
     int3_hashmap_add(chunks, position, chunk);
@@ -146,7 +146,7 @@ static inline void zox_tst_xs_set_voxel(ecs* world, entity terrain, int3 block, 
         return;
     }
     const byte3 local = { block.x - chunk_position.x * length, block.y - chunk_position.y * length, block.z - chunk_position.z * length };
-    set_VoxelNode(zox_getm(chunk, VoxelNode), depth, local, value);
+    set_chunk_voxel(chunk_voxels_of(world, chunk), depth, local, value, 0);
 }
 
 static inline entity zox_tst_xs_spawn_terrain(ecs* world, const int3 chunks[4], zox_tst_xs_solid_fun is_solid) {

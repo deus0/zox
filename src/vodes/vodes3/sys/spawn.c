@@ -152,6 +152,7 @@ void spawn_vodes_dive(
     const UpdateBlockEntities* data,
     entity chunk,
     link_table* vodes,
+    chunk_voxels voxels,
     VoxelNode* octree,
     byte3 position,
     byte depth,
@@ -175,6 +176,7 @@ void spawn_vodes_dive(
                     data,
                     chunk,
                     vodes,
+                    voxels,
                     &kids[i],
                     child_position,
                     depth,
@@ -186,18 +188,19 @@ void spawn_vodes_dive(
         return;
     }
     // air returns!
-    if (!octree->value) {
+    const ushort voxel = chunk_block_of(voxels, octree);
+    if (!voxel) {
         return;
     }
     // check if out of bounds
-    const ushort block_index = octree->value - 1;
-    if (octree->value > vodes->length) {
+    const ushort block_index = voxel - 1;
+    if (voxel > vodes->length) {
         zox_loge("Vode Block ID OOB [%i of %i]",
             block_index,
             vodes->length);
         return;
     }
-    if (!link_table_get(vodes, octree->value)) {
+    if (!link_table_get(vodes, voxel)) {
         return;
     }
     // Remove and return if not a World Block
@@ -212,8 +215,8 @@ void spawn_vodes_dive(
     // if exists already, shouldn't we check if is the same block vox type?
     // if exists, and is same type, return!
     // read lock here?
-    // NOTE: If air or already spawned, return
-    if (!octree->value || is_linked_VoxelNode(octree)) {
+    // NOTE: If already spawned, return
+    if (is_linked_VoxelNode(octree)) {
         return;
     }
     // getters
@@ -306,7 +309,7 @@ void vodes_spawn_system(iter* it) {
         zox_sys_i(RenderDistance, render_distance);
         zox_sys_i(Position3D, position);
         zox_sys_i(ChunkPosition, chunk_position);
-        zox_sys_o(VoxelNode, octree);
+        zox_sys_voxels(voxels);
         byte is_dirty = zox_has(e, VoxelNodePostDirty);
         //byte is_lod_dirty = zox_has(e, ChunkLodDirty) &&
         //    zox_getv(e, ChunkLodDirty);
@@ -370,7 +373,8 @@ void vodes_spawn_system(iter* it) {
             &data,
             e,
             &vodes,
-            octree,
+            voxels,
+            voxels.tree,
             byte3_zero,
             0,
             depth->value,

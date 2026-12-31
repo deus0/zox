@@ -37,16 +37,16 @@ static inline void zox_tst_gpu_neighbour_chunks(VoxelNode* voxels27, LightOctree
     }
 }
 
-static inline void zox_tst_gpu_neighbour_faces(GpuMesher* mesher, const VoxelNode** voxels27, byte depth, const char* name) {
+static inline void zox_tst_gpu_neighbour_faces(GpuMesher* mesher, const chunk_voxels* voxels27, byte depth, const char* name) {
     const int length = octree_size(depth);
     // the reference: a solid voxel's face shows when its neighbour, maybe in the next chunk, is air
     byte* reference = calloc(length * length * length * 6, sizeof(byte));
     int count = 0;
-    const VoxelNode* middle = voxels27[OCTREE_INDEX(0, 0, 0)];
+    const chunk_voxels middle = voxels27[OCTREE_INDEX(0, 0, 0)];
     for (int x = 0; x < length; x++) {
         for (int y = 0; y < length; y++) {
             for (int z = 0; z < length; z++) {
-                byte p = getv_VoxelNode(middle, depth, (byte3) { x, y, z });
+                byte p = chunk_voxel(middle, depth, (byte3) { x, y, z });
                 if (p != 0) {
                     for (int d = 0; d < 6; d++) {
                         int3 n = get_direction_int3(d);
@@ -55,19 +55,19 @@ static inline void zox_tst_gpu_neighbour_faces(GpuMesher* mesher, const VoxelNod
                         n.z += z;
                         byte face = 0;
                         if (n.x >= 0 && n.x < length && n.y >= 0 && n.y < length && n.z >= 0 && n.z < length) {
-                            face = !getv_VoxelNode(middle, depth, (byte3) { n.x, n.y, n.z });
+                            face = !chunk_voxel(middle, depth, (byte3) { n.x, n.y, n.z });
                         } else {
                             int sx = n.x < 0 ? -1 : (n.x >= length ? 1 : 0);
                             int sy = n.y < 0 ? -1 : (n.y >= length ? 1 : 0);
                             int sz = n.z < 0 ? -1 : (n.z >= length ? 1 : 0);
                             const int chunk = OCTREE_INDEX(sx, sy, sz);
-                            if (!voxels27[chunk]) {
+                            if (!voxels27[chunk].tree) {
                                 face = d == direction_up;
                             } else {
                                 int nx = n.x < 0 ? n.x + length : (n.x >= length ? n.x - length : n.x);
                                 int ny = n.y < 0 ? n.y + length : (n.y >= length ? n.y - length : n.y);
                                 int nz = n.z < 0 ? n.z + length : (n.z >= length ? n.z - length : n.z);
-                                face = !getv_VoxelNode(voxels27[chunk], depth, (byte3) { nx, ny, nz });
+                                face = !chunk_voxel(voxels27[chunk], depth, (byte3) { nx, ny, nz });
                             }
                         }
                         if (face) {
@@ -144,21 +144,21 @@ void zox_tst_gpu_neighbours_check(ecs* world) {
     VoxelNode voxels[27];
     LightOctree lights[27];
     zox_tst_gpu_neighbour_chunks(voxels, lights, depth);
-    const VoxelNode* voxels27[27];
+    chunk_voxels voxels27[27];
     const LightOctree* lights27[27];
     for (int i = 0; i < 27; i++) {
-        voxels27[i] = &voxels[i];
+        voxels27[i] = (chunk_voxels) { &voxels[i] };
         lights27[i] = &lights[i];
     }
     // all 27 there
     zox_tst_gpu_light_compare(&mesher, voxels27, lights27, &solidity, depth, "neighbours");
     zox_tst_gpu_neighbour_faces(&mesher, voxels27, depth, "neighbours");
     // three missing: faces into them culled but the top, their lights past the world
-    voxels27[OCTREE_INDEX(1, 0, 0)] = NULL;
+    voxels27[OCTREE_INDEX(1, 0, 0)] = (chunk_voxels) { NULL };
     lights27[OCTREE_INDEX(1, 0, 0)] = NULL;
-    voxels27[OCTREE_INDEX(0, 1, 0)] = NULL;
+    voxels27[OCTREE_INDEX(0, 1, 0)] = (chunk_voxels) { NULL };
     lights27[OCTREE_INDEX(0, 1, 0)] = NULL;
-    voxels27[OCTREE_INDEX(0, 0, -1)] = NULL;
+    voxels27[OCTREE_INDEX(0, 0, -1)] = (chunk_voxels) { NULL };
     lights27[OCTREE_INDEX(0, 0, -1)] = NULL;
     zox_tst_gpu_light_compare(&mesher, voxels27, lights27, &solidity, depth, "missing");
     zox_tst_gpu_neighbour_faces(&mesher, voxels27, depth, "missing");

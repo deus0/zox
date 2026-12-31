@@ -83,7 +83,7 @@ byte grown_tree_height(ecs* world, entity tree, int3 place) {
 }
 
 // base: its lowest block in the world, chunk: the chunk's lowest corner
-static void grown_tree_draw(ecs* world, VoxelNode* voxels, BlockDatas* datas, byte depth, int3 chunk, int3 base,
+static void grown_tree_draw(ecs* world, chunk_voxels voxels, BlockDatas* datas, byte depth, int3 chunk, int3 base,
     const GrownTree* tree)
 {
     const int side = octree_size(depth);
@@ -95,7 +95,7 @@ static void grown_tree_draw(ecs* world, VoxelNode* voxels, BlockDatas* datas, by
         }
         if (at.y >= 0 && at.y < side) {
             const byte3 position = { at.x, at.y, at.z };
-            set_VoxelNode(voxels, depth, position, h ? tree->trunk : tree->tree);
+            set_chunk_voxel(voxels, depth, position, h ? tree->trunk : tree->tree, 0);
             set_block_data(datas, position, h ? block_offset_encode(int3_sub(under, off)) : 1 + grown_tree_direction(base));
         }
         under = off;

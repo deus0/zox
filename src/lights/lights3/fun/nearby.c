@@ -56,17 +56,17 @@ static inline void fetch_nearby_chunks(
 static inline void fetch_nearby_voxels(
     ecs* world,
     const entity* chunks,
-    const VoxelNode** voxels,
+    chunk_voxels* voxels,
     spinlock** locks)
 {
     for (byte i = 0; i < 27; i++) {
         entity chunk = chunks[i];
         if (!zox_valid(chunk)) {
-            voxels[i] = NULL;
+            voxels[i] = (chunk_voxels) { NULL };
             locks[i] = NULL;
             continue;
         }
-        voxels[i] = zox_get(chunk, VoxelNode);
+        voxels[i] = chunk_voxels_of(world, chunk);
         VoxelNodeLock* lock = zox_getm(chunk, VoxelNodeLock);
         locks[i] = &(lock->value);
     }

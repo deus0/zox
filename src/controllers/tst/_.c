@@ -88,9 +88,9 @@ void zox_tst_spawn_dump_column(ecs* world, entity terrain, int3 column) {
         int solid = 0;
         const byte depth = zox_getv(chunk, NodeDepth);
         const int length = octree_size(depth);
-        const VoxelNode* voxels = zox_get(chunk, VoxelNode);
+        const chunk_voxels voxels = chunk_voxels_of(world, chunk);
         for (int x = 0; x < length; x++) for (int yy = 0; yy < length; yy++) for (int z = 0; z < length; z++) {
-            solid += getv_VoxelNode(voxels, depth, (byte3) { x, yy, z }) != 0;
+            solid += chunk_voxel(voxels, depth, (byte3) { x, yy, z }) != 0;
         }
         zox_log("[tst]   chunk y [%i] [%s] depth [%i] solid [%i/%i] generate work left [%i]",
             y, zox_getn(chunk), depth, solid, length * length * length,
@@ -132,7 +132,7 @@ byte zox_tst_player_spawn_standing(ecs* world, entity character) {
         block.y - chunk_position.y * length,
         block.z - chunk_position.z * length
     };
-    if (getv_VoxelNode(zox_get(chunk, VoxelNode), depth, local)) {
+    if (chunk_voxel(chunk_voxels_of(world, chunk), depth, local)) {
         return 0;
     }
     for (int i = 1; i <= 4; i++) {
@@ -323,8 +323,8 @@ void zox_tst_player_spawn_check(ecs* world) {
         block.y - chunk_position.y * length,
         block.z - chunk_position.z * length
     };
-    const VoxelNode* voxels = zox_get(chunk, VoxelNode);
-    const byte voxel = getv_VoxelNode(voxels, depth, local);
+    const chunk_voxels voxels = chunk_voxels_of(world, chunk);
+    const byte voxel = chunk_voxel(voxels, depth, local);
     zox_tst_check(!voxel, "character is inside a solid block [%i] at [%ix%ix%i]", voxel, block.x, block.y, block.z);
     // standing on ground, not floating or mid fall: a solid block close under it
     const int ground_range = 4;

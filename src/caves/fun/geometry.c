@@ -37,7 +37,7 @@ static inline byte cave_segment_reaches(const CaveSegment* s, int3 low, int3 hig
 
 // opens the segments in a chunk's voxels: chunk_block its first block, length voxels a side of blocks each, from its
 //  floor row up (1 keeps the world's bottom closed); its caller holds its octree lock. Returns the voxels opened
-static inline int cave_carve(VoxelNode* voctree, byte depth, int3 chunk_block, byte blocks, byte floor,
+static inline int cave_carve(chunk_voxels voxels, byte depth, int3 chunk_block, byte blocks, byte floor,
     const CaveSegments* segments)
 {
     const int last = octree_size(depth) - 1;
@@ -53,8 +53,8 @@ static inline int cave_carve(VoxelNode* voctree, byte depth, int3 chunk_block, b
         for (int x = from.x; x <= to.x; x++) for (int y = from.y; y <= to.y; y++) for (int z = from.z; z <= to.z; z++) {
             const float3 middle = float3_add(origin, (float3) { (x + 0.5f) * blocks, (y + 0.5f) * blocks, (z + 0.5f) * blocks });
             const byte3 position = { x, y, z };
-            if (cave_segment_holds(s, middle) && getv_VoxelNode(voctree, depth, position)) {
-                set_VoxelNode(voctree, depth, position, 0);
+            if (cave_segment_holds(s, middle) && chunk_voxel(voxels, depth, position)) {
+                set_chunk_voxel(voxels, depth, position, 0, 0);
                 opened++;
             }
         }

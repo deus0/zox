@@ -22,7 +22,7 @@ static entity zox_tst_skirt_box(ecs* world, byte3 low, byte3 high, byte inside, 
     for (p.y = low.y; p.y <= high.y; p.y++)
     for (p.z = inside; p.z <= high.z; p.z++) {
         if (p.z >= low.z) {
-            set_VoxelNode(zox_getm(e, VoxelNode), zox_tst_skirt_depth, p, 1);
+            set_chunk_voxel(chunk_voxels_of(world, e), zox_tst_skirt_depth, p, 1, 0);
         }
         set_MaskOctree(zox_getm(e, MaskOctree), zox_tst_skirt_depth, p, 1);
     }

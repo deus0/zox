@@ -56,7 +56,7 @@ static inline void zox_tst_hs_check_home(ecs* world, entity region, entity home,
     zox_tst_check(found, "[%s] isn't found for the chunk of its sign", name);
     VoxelNode voxels = { 0 };
     BlockDatas datas = { 0 };
-    build_in_chunk(&voxels, &datas, depth, chunk, 1, length, &b);
+    build_in_chunk((chunk_voxels) { &voxels }, &datas, depth, chunk, 1, length, &b);
     const byte3 local = int3_to_byte3(int3_sub(at, chunk));
     char words[64];
     get_block_data_words(&datas, local, words, sizeof(words));

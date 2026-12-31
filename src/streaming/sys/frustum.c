@@ -170,9 +170,9 @@ void chunk_frustum_system(iter* it) {
         zox_sys_e();
         zox_sys_i(Position3D, position);
         zox_sys_i(Bounds3D, bounds3);
-        zox_sys_i(VoxelNode, voxels);
+        zox_sys_voxels(voxels);
         // NOTE: Some quick skips for largest voxels
-        if (ignore_low_lods == 2 && !voxels->value && is_closed_VoxelNode(voxels)) {
+        if (ignore_low_lods == 2 && chunk_is_air(voxels)) {
             continue;
         }
         // our bounds3D isn't centred, terrain chunks corner offset!
@@ -182,7 +182,7 @@ void chunk_frustum_system(iter* it) {
         };
         float3_scale_p(&chunk_bounds.extents, fudge_frustum_extents);
         byte is_viewed = disable_frustum_culling;
-        if (ignore_low_lods && voxels->value && is_closed_VoxelNode(voxels)) {
+        if (ignore_low_lods && chunk_block_of(voxels, voxels.tree) && is_closed_VoxelNode(voxels.tree)) {
             is_viewed = 1;
         }
         for (uint k = 0; k < cameras_count && !is_viewed; k++) {

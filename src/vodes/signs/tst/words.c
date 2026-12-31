@@ -69,7 +69,7 @@ byte zox_tst_sign_words_ready(ecs* world) {
         BlockDatas* datas = zox_getm(chunk, BlockDatas);
         for (byte i = 0; i < 2; i++) {
             set_block_data_words(datas, zox_tst_swords_at[i], 1 + zox_tst_swords_direction, i ? "" : zox_tst_swords_first);
-            set_VoxelNode(zox_getm(chunk, VoxelNode), zox_getv(chunk, NodeDepth), zox_tst_swords_at[i], zox_getv(block, BlockIndex));
+            set_chunk_voxel(chunk_voxels_of(world, chunk), zox_getv(chunk, NodeDepth), zox_tst_swords_at[i], zox_getv(block, BlockIndex), 0);
         }
         zox_add(chunk, VoxelNodeDirty);
         zox_tst_sign_next(s, 1);

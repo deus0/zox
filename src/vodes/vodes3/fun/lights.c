@@ -11,8 +11,8 @@ typedef struct {
     const LightOctree* neighbor_lights[6];
     const LightOctree* block_lights;            // blocks' light (glow stones), the brighter of the two lights it
     const LightOctree* neighbor_block_lights[6];
-    const VoxelNode* voxels;
-    const VoxelNode* neighbor_voxels[6];
+    chunk_voxels voxels;
+    chunk_voxels neighbor_voxels[6];
     const ActiveOctree* actives;
     const ActiveOctree* neighbor_actives[6];
     link_table solidity;
@@ -29,13 +29,13 @@ static inline byte block_vox_lighting_begin(ecs* world, entity chunk, block_vox_
     l->lights = zox_get(chunk, LightOctree);
     l->block_lights = chunk_lights(world, chunk, zox_light_block);
     l->depth = zox_getv(chunk, NodeDepth);
-    l->voxels = zox_has(chunk, VoxelNode) ? zox_get(chunk, VoxelNode) : NULL;
+    l->voxels = chunk_voxels_of(world, chunk);
     l->actives = zox_has(chunk, ActiveOctree) ? zox_get(chunk, ActiveOctree) : NULL;
     if (zox_has(chunk, ChunkNeighbors)) {
         const ChunkNeighbors* neighbors = zox_get(chunk, ChunkNeighbors);
         fetch_neightbor_light_nodes(world, neighbors, l->neighbor_lights, zox_light_sky);
         fetch_neightbor_light_nodes(world, neighbors, l->neighbor_block_lights, zox_light_block);
-        fetch_neightbor_voxel_nodes(world, neighbors, l->neighbor_voxels);
+        chunk_voxels_beside(world, neighbors, l->neighbor_voxels);
         fetch_neighbor_actives(world, neighbors, l->neighbor_actives);
     }
     // read under the trees' locks, the lights' writers rebuild them on other workers (tst combine_locks)
@@ -58,10 +58,10 @@ static inline byte block_vox_lighting_begin(ecs* world, entity chunk, block_vox_
 }
 
 // does the voxel at position in a tree stop light (a shut door, its filler), no voxels: it passes
-static inline byte block_vox_stops(block_vox_lighting* l, const VoxelNode* voxels, const ActiveOctree* actives,
+static inline byte block_vox_stops(block_vox_lighting* l, chunk_voxels voxels, const ActiveOctree* actives,
     byte3 position)
 {
-    return voxels && light_stops(&l->solidity, actives, l->depth, getv_VoxelNode(voxels, l->depth, position), position);
+    return voxels.tree && light_stops(&l->solidity, actives, l->depth, chunk_voxel(voxels, l->depth, position), position);
 }
 
 // a voxel's light in a tree, 0 without one (a chunk without blocks' light)
@@ -82,7 +82,7 @@ static inline byte get_block_vox_light(block_vox_lighting* l, byte3 position, by
     for (byte d = 0; d < 6; d++) {
         int3 p = move_position(byte3_to_int3(position), d);
         const LightOctree* tree = own;
-        const VoxelNode* voxels = l->voxels;
+        chunk_voxels voxels = l->voxels;
         const ActiveOctree* actives = l->actives;
         if (p.x < 0 || p.x >= length || p.y < 0 || p.y >= length || p.z < 0 || p.z >= length) {
             tree = block ? l->neighbor_block_lights[d] : l->neighbor_lights[d];
@@ -154,7 +154,7 @@ FaceLights block_crack_face_lights(ecs* world, entity chunk, byte3 position, flo
     fetch_nearby_chunks(world, chunk, zox_get(chunk, ChunkNeighbors)->value, nearby);
     const LightOctree* sky[27];
     const LightOctree* blocks[27];
-    const VoxelNode* voxels[27];
+    chunk_voxels voxels[27];
     spinlock* lights_locks[27];
     spinlock* voxels_locks[27];
     fetch_nearby_lights(world, nearby, sky, lights_locks);

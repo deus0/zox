@@ -61,9 +61,9 @@ void voxel_light_system(iter* it) {
         fetch_neightbor_light_nodes(world, neighbors, nnodesl, zox_light_sky);
         const LightOctree* nnodesl_block[6];
         fetch_neightbor_light_nodes(world, neighbors, nnodesl_block, zox_light_block);
-        const VoxelNode* nnodesv[6];
-        fetch_neightbor_voxel_nodes(world, neighbors, nnodesv);
-        const VoxelNode* root_vnode = zox_get(e, VoxelNode);
+        chunk_voxels nnodesv[6];
+        chunk_voxels_beside(world, neighbors, nnodesv);
+        const chunk_voxels root_vnode = chunk_voxels_of(world, e);
         const ActiveOctree* actives = zox_has(e, ActiveOctree) ? zox_get(e, ActiveOctree) : NULL;
         const ActiveOctree* nactives[6];
         fetch_neighbor_actives(world, neighbors, nactives);

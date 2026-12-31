@@ -32,7 +32,7 @@ static byte zox_tst_vc_at(ecs* world, int x, int y, int z) {
     if (y < 0 || y >= 2 * length) {
         return 0;
     }
-    return getv_VoxelNode(zox_get(zox_tst_vc_chunks[y / length], VoxelNode), depth, (byte3) { x, y % length, z });
+    return chunk_voxel(chunk_voxels_of(world, zox_tst_vc_chunks[y / length]), depth, (byte3) { x, y % length, z });
 }
 
 static void zox_tst_vc_spawn(ecs* world) {

@@ -88,7 +88,7 @@ static void zox_tst_stem_read(ecs* world, byte round) {
     for (int y = 0; y < length; y++) for (int x = 0; x < length; x++) for (int z = 0; z < length; z++) {
         const int index = ((k * length + y) * length + x) * length + z;
         const byte3 at = { x, y, z };
-        zox_tst_stem_voxels[round][index] = getv_VoxelNode(zox_get(zox_tst_stem_chunks[k], VoxelNode), depth, at);
+        zox_tst_stem_voxels[round][index] = chunk_voxel(chunk_voxels_of(world, zox_tst_stem_chunks[k]), depth, at);
         zox_tst_stem_datas[round][index] = get_block_data(zox_get(zox_tst_stem_chunks[k], BlockDatas), at);
     }
 }

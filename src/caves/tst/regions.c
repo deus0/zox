@@ -50,7 +50,7 @@ static byte zox_tst_cave_open(ecs* world, int3 block, byte count) {
                 cave_segments_in(world, zox_tst_cave_regions[i], low, int3_add(low, int3_single(15)), &segments);
             }
         }
-        cave_carve(&voxels, 4, low, 1, chunk.y == -world_height_default, &segments);
+        cave_carve((chunk_voxels) { &voxels }, 4, low, 1, chunk.y == -world_height_default, &segments);
         dispose_CaveSegments(&segments);
     }
     return !getv_VoxelNode(&voxels, 4, int3_to_byte3(int3_sub(block, low)));

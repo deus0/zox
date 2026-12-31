@@ -63,8 +63,8 @@ static inline byte zox_tst_npcs_spawn_settled(ecs* world, int* zones, int* spawn
                     zox_getv(chunk, RenderDepth) != depth || zox_getv(chunk, NodeDepth) != depth ||
                     (lod != zox_chunk_lod_dirty_end && lod < zox_chunk_lod_dirty_spawn);
                 if (zox_has(chunk, VoxelNode)) {
-                    const VoxelNode* voxels = zox_get(chunk, VoxelNode);
-                    if (has_children_VoxelNode(voxels) && voxels->value && !zox_has(chunk, CharactersSpawned)) {
+                    const chunk_voxels voxels = chunk_voxels_of(world, chunk);
+                    if (has_children_VoxelNode(voxels.tree) && chunk_block_of(voxels, voxels.tree) && !zox_has(chunk, CharactersSpawned)) {
                         pending++;
                     }
                 }

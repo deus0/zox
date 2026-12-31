@@ -141,7 +141,7 @@ static byte zox_tst_tree_broken(ecs* world) {
     const byte depth = zox_getv(zox_tst_tree.chunk, NodeDepth), length = octree_size(depth);
     int left = 0, wood = 0, drops = 0;
     for (int x = 0; x < length; x++) for (int y = 0; y < length; y++) for (int z = 0; z < length; z++) {
-        left += getv_VoxelNode(zox_get(zox_tst_tree.chunk, VoxelNode), depth, (byte3) { x, y, z }) != 0;
+        left += chunk_voxel(chunk_voxels_of(world, zox_tst_tree.chunk), depth, (byte3) { x, y, z }) != 0;
     }
     zox_each_begin(Pickup);
         if (zox_get_link(world, e, ItemLink) == zox_tst_tree.item) {

@@ -35,12 +35,12 @@ static entity zox_tst_cc_chunk(ecs* world, int x, byte depth, byte loaded) {
 static int zox_tst_cc_wrong(ecs* world, entity chunk, const CaveSegments* segments, int* open) {
     const byte depth = zox_getv(chunk, NodeDepth), length = octree_size(depth), blocks = octree_size(4 - depth);
     const int3 origin = int3_scale(zox_getv(chunk, ChunkPosition), 16);
-    const VoxelNode* node = zox_get(chunk, VoxelNode);
+    const chunk_voxels node = chunk_voxels_of(world, chunk);
     int wrong = 0;
     *open = 0;
     byte3 p;
     for (p.x = 0; p.x < length; p.x++) for (p.y = 0; p.y < length; p.y++) for (p.z = 0; p.z < length; p.z++) {
-        const byte air = !getv_VoxelNode(node, depth, p);
+        const byte air = !chunk_voxel(node, depth, p);
         const int3 low = int3_add(origin, int3_scale(byte3_to_int3(p), blocks));
         wrong += air != (p.y && cave_voxel_open(segments, low, blocks));
         *open += air;

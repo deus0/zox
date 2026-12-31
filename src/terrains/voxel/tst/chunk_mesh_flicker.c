@@ -260,12 +260,12 @@ static inline uint zox_tst_cmf_mesh_faces(ecs* world, entity mesh, byte* partial
 static inline void zox_tst_cmf_light_probe(ecs* world, entity chunk, char* text, int length) {
     const byte depth = zox_getv(chunk, NodeDepth);
     const int size = octree_size(depth);
-    const VoxelNode* voxels = zox_get(chunk, VoxelNode);
+    const chunk_voxels voxels = chunk_voxels_of(world, chunk);
     const LightOctree* lights = zox_get(chunk, LightOctree);
     const int x = size / 2, z = size / 2;
     int ground = -1;
     for (int y = size - 1; y >= 0 && ground < 0; y--) {
-        if (getv_VoxelNode(voxels, depth, (byte3) { x, y, z })) {
+        if (chunk_voxel(voxels, depth, (byte3) { x, y, z })) {
             ground = y;
         }
     }
@@ -277,11 +277,11 @@ static inline void zox_tst_cmf_light_probe(ecs* world, entity chunk, char* text,
         const byte above_depth = zox_getv(above, NodeDepth);
         const int above_size = octree_size(above_depth);
         int solid = 0, sunlit = 0, dark_air = 0;
-        const VoxelNode* above_voxels = zox_get(above, VoxelNode);
+        const chunk_voxels above_voxels = chunk_voxels_of(world, above);
         for (int ax = 0; ax < above_size; ax++) {
             for (int az = 0; az < above_size; az++) {
                 const byte3 at = { ax, 0, az };
-                if (getv_VoxelNode(above_voxels, above_depth, at)) {
+                if (chunk_voxel(above_voxels, above_depth, at)) {
                     solid++;
                 } else if (getv_LightOctree(above_lights, above_depth, at) >= sunlight) {
                     sunlit++;

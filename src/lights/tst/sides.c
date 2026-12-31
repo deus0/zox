@@ -65,14 +65,14 @@ static inline void zox_tst_sides_fill(VoxelNode* node, byte depth, byte shape, b
 
 // the faces showing in a chunk at render depth, with neighbors[6] (NULL for none) drawn at their depths, all blocks
 //  solid: a bit a direction for each voxel, x y z, into faces (octree_size(depth)^3 of them)
-static inline void zox_tst_sides_faces(byte* faces, const VoxelNode* chunk, byte depth, const VoxelNode** neighbors,
+static inline void zox_tst_sides_faces(byte* faces, VoxelNode* chunk, byte depth, const chunk_voxels* neighbors,
     const byte* neighbor_depths)
 {
     link_table materials = { 0 };
     link_table_of(materials, NULL, NULL, 0, block_material_of);     // no realm: all solid
     ushort* buffer = malloc(voxel_grid_bytes(depth, 0));
     voxel_grid grid;
-    voxel_grid_fill(&grid, buffer, chunk, neighbors, neighbor_depths, depth, &materials, zox_block_material_solid);
+    voxel_grid_fill(&grid, buffer, (chunk_voxels) { chunk }, neighbors, neighbor_depths, depth, &materials, zox_block_material_solid);
     const int length = octree_size(depth);
     for (int x = 0; x < length; x++) for (int y = 0; y < length; y++) for (int z = 0; z < length; z++) {
         faces[(x * length + y) * length + z] = voxel_grid_shows(&grid, length, voxel_grid_index(grid.length, x, y, z), x, y, z);
@@ -123,9 +123,9 @@ static inline void zox_tst_sides_case(
         zox_tst_sides_fill(&chunk, chunk_depth, zox_tst_sides_solid, direction);
         VoxelNode neighbor;
         zox_tst_sides_fill(&neighbor, neighbor_depth, shape, direction);
-        const VoxelNode* neighbors[6] = { 0 };
+        chunk_voxels neighbors[6] = { { NULL } };
         byte neighbor_depths[6] = { 0 };
-        neighbors[direction] = &neighbor;
+        neighbors[direction] = (chunk_voxels) { &neighbor };
         neighbor_depths[direction] = neighbor_depth;
         for (byte depth = 0; depth <= chunk_depth; depth++) {
             const int length = octree_size(depth);
@@ -153,10 +153,10 @@ static inline void zox_tst_sides_inside() {
     set_VoxelNode(&chunk, depth, (byte3) { middle, middle, middle }, 0);
     VoxelNode solid;
     zox_tst_sides_fill(&solid, depth, zox_tst_sides_solid, 0);
-    const VoxelNode* neighbors[6];
+    chunk_voxels neighbors[6];
     byte neighbor_depths[6];
     for (byte d = 0; d < 6; d++) {
-        neighbors[d] = &solid;
+        neighbors[d] = (chunk_voxels) { &solid };
         neighbor_depths[d] = depth;
     }
     const int length = octree_size(depth);
@@ -187,9 +187,9 @@ static inline void zox_tst_sides_interior() {
     link_table_of(materials, NULL, NULL, 0, block_material_of);     // no realm: all solid
     ushort* buffer = malloc(voxel_grid_bytes(depth, 0));
     voxel_grid grid;
-    const VoxelNode* neighbors[6] = { 0 };
+    chunk_voxels neighbors[6] = { { NULL } };
     byte neighbor_depths[6] = { 0 };
-    voxel_grid_fill(&grid, buffer, &chunk, neighbors, neighbor_depths, depth, &materials, zox_block_material_solid);
+    voxel_grid_fill(&grid, buffer, (chunk_voxels) { &chunk }, neighbors, neighbor_depths, depth, &materials, zox_block_material_solid);
     int wrong = 0;
     for (int x = 0; x < length; x++) for (int y = 0; y < length; y++) for (int z = 0; z < length; z++) {
         const byte voxel = getv_VoxelNode(&chunk, depth, (byte3) { x, y, z });
@@ -241,10 +241,10 @@ static inline void zox_tst_sides_mesh_case(byte shape) {
         }
     }
     optimize_reduce_VoxelNode(&chunk);
-    const VoxelNode* neighbors[6];
+    chunk_voxels neighbors[6];
     byte neighbor_depths[6];
     for (byte d = 0; d < 6; d++) {
-        neighbors[d] = &neighbour;
+        neighbors[d] = (chunk_voxels) { &neighbour };
         neighbor_depths[d] = depth;
     }
     link_table materials = { 0 }, levels = { 0 };
@@ -252,7 +252,7 @@ static inline void zox_tst_sides_mesh_case(byte shape) {
     link_table_of(materials, NULL, NULL, 0, block_material_of);     // no realm: all solid
     ushort* buffer = malloc(voxel_grid_bytes(depth, 0));
     voxel_grid grid;
-    voxel_grid_fill(&grid, buffer, &chunk, neighbors, neighbor_depths, depth, &materials, zox_block_material_solid);
+    voxel_grid_fill(&grid, buffer, (chunk_voxels) { &chunk }, neighbors, neighbor_depths, depth, &materials, zox_block_material_solid);
     mesh_uvs_build_data mesh = {
         .indicies = create_int_array_d(initial_dynamic_array_size),
         .vertices = create_float3_array_d(initial_dynamic_array_size),
@@ -341,9 +341,9 @@ static inline void zox_tst_sides_finer_patches() {
             set_VoxelNode(&neighbour, fine, (byte3) { x, y, z }, value);
         }
         optimize_reduce_VoxelNode(&neighbour);
-        const VoxelNode* neighbors[6] = { 0 };
+        chunk_voxels neighbors[6] = { { NULL } };
         byte neighbor_depths[6] = { 0 };
-        neighbors[d] = &neighbour;
+        neighbors[d] = (chunk_voxels) { &neighbour };
         neighbor_depths[d] = fine;
         byte* faces = malloc(size * size * size);
         zox_tst_sides_faces(faces, &chunk, coarse, neighbors, neighbor_depths);
@@ -443,13 +443,13 @@ void zox_tst_chunk_lod_faces_check(ecs* world) {
             (byte3) { parent_position[0], parent_position[1], parent_position[2] });
         zox_tst_check(mixed && has_children_VoxelNode(mixed) && mixed->value == 1,
             "[%s] reduced mixed parent lost its solid value or children", zox_tst_sides_direction_names[d]);
-        const VoxelNode* neighbors[6] = { &solid, &solid, &solid, &solid, &solid, &solid };
+        chunk_voxels neighbors[6] = { { &solid }, { &solid }, { &solid }, { &solid }, { &solid }, { &solid } };
         byte neighbor_depths[6] = { depth, depth, depth, depth, depth, depth };
-        neighbors[d] = &fine;
+        neighbors[d].tree = &fine;
         neighbor_depths[d] = fine_depth;
         ushort* buffer = malloc(voxel_grid_bytes(depth, 0));
         voxel_grid grid;
-        voxel_grid_fill(&grid, buffer, &chunk, neighbors, neighbor_depths, depth, &materials, zox_block_material_solid);
+        voxel_grid_fill(&grid, buffer, (chunk_voxels) { &chunk }, neighbors, neighbor_depths, depth, &materials, zox_block_material_solid);
         mesh_uvs_build_data mesh = {
             .indicies = create_int_array_d(initial_dynamic_array_size),
             .vertices = create_float3_array_d(initial_dynamic_array_size),
@@ -655,10 +655,10 @@ void zox_tst_lod_mesh_plan_check(ecs* world) {
 // Data-level acceptance for an atomic transition: a solid neighbour's old and prepared border revisions, with the
 // centre on its right. Explicit depths isolate the geometry a transition must commit; the ECS lifecycle remains covered
 // by chunk_lod_toggle_side and the temporal tests.
-static int zox_tst_lod_commit_border(const VoxelNode* solid, const VoxelNode* centre, byte depth, byte centre_depth) {
-    const VoxelNode* neighbors[6] = { 0 };
+static int zox_tst_lod_commit_border(VoxelNode* solid, VoxelNode* centre, byte depth, byte centre_depth) {
+    chunk_voxels neighbors[6] = { { NULL } };
     byte neighbor_depths[6] = { 0 };
-    neighbors[direction_right] = centre;
+    neighbors[direction_right].tree = centre;
     neighbor_depths[direction_right] = centre_depth;
     const int size = octree_size(depth);
     byte* faces = malloc(size * size * size);
@@ -987,16 +987,16 @@ void zox_tst_lod_invariant_check(ecs* world) {
         "an unchanged LOD was not invariant");
     zox_tst_check(!chunk_border_lod_invariant(world, zox_tst_invariant_chunk, direction_right, chunk_side_open, 3),
         "a first reveal was incorrectly treated as an unchanged border");
-    VoxelNode* voxels = zox_getm(zox_tst_invariant_chunk, VoxelNode);
+    const chunk_voxels voxels = chunk_voxels_of(world, zox_tst_invariant_chunk);
     // The odd tangent coordinates are between the old coarsening samples on both X faces.
-    set_VoxelNode(voxels, 3, (byte3) { 0, 3, 5 }, 0);
-    set_VoxelNode(voxels, 3, (byte3) { 7, 3, 5 }, 0);
-    optimize_reduce_VoxelNode(voxels);
+    set_chunk_voxel(voxels, 3, (byte3) { 0, 3, 5 }, 0, 0);
+    set_chunk_voxel(voxels, 3, (byte3) { 7, 3, 5 }, 0, 0);
+    optimize_reduce_VoxelNode(voxels.tree);
     for (byte d = 0; d < 6; d++) {
         zox_tst_check(chunk_border_lod_invariant(world, zox_tst_invariant_chunk, d, 3, 1) == (d == direction_up || d == direction_front),
             "direction [%i] wrongly classified a two-level coarsening", d);
     }
-    collapse_VoxelNode(voxels);
+    collapse_VoxelNode(voxels.tree);
     zox_delete(zox_tst_invariant_chunk);
     zox_tst_invariant_chunk = 0;
 }

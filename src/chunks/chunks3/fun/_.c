@@ -1,6 +1,7 @@
 #include "lods.c"
 #include "bounds.c"
 #include "voctree.c"
+#include "chunk_voxels.c"
 #include "positioning.c"
 #include "ground.c"
 #include "locks.c"

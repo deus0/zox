@@ -7,7 +7,7 @@ static const byte3 zox_tst_bde_at[2] = { { 5, 6, 5 }, { 9, 6, 9 } };    // the p
 
 static byte zox_tst_bde_value(ecs* world, byte i) {
     const entity chunk = zox_tst_chunk_at(world, (int3) { 0, 1, 0 });
-    return getv_VoxelNode(zox_get(chunk, VoxelNode), zox_getv(chunk, NodeDepth), zox_tst_bde_at[i]);
+    return chunk_voxel(chunk_voxels_of(world, chunk), zox_getv(chunk, NodeDepth), zox_tst_bde_at[i]);
 }
 
 static byte zox_tst_block_damage_elsewhere_ready(ecs* world) {

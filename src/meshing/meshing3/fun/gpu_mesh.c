@@ -1,6 +1,6 @@
 // GPU meshing, proof of concept (doc/features/gpu_meshing.md): a voxel octree to a mesh in a compute shader
 //  - the chunk's voxels at the meshed depth as a grid with a voxel of border from its 26 neighbours (smooth lighting's
-//      grid, lights3/fun/smooth_grid.c), a realm's two bytes each as the cpu has them, a model's palette places a byte,
+//      grid, lights3/fun/smooth_grid.c), a realm's packed (grid_pack.c), a model's palette places a byte,
 //      uploaded, one invocation per voxel reads it
 //  - a face into a neighbour chunk shows when its voxel there is air, into a missing chunk as edge_faces says
 //  - three stages (gpu_mesh_grid): every face counted (faces_wanted, its own buffer: one the draws read stalls a read
@@ -35,7 +35,7 @@
 
 typedef struct {
     uint program;
-    uint voxels;        // the voxels grid, a byte a voxel, 2 with wide (binding 0)
+    uint voxels;        // the voxels grid, a byte a voxel, wide as packed (grid_pack.c) (binding 0)
     uint command;       // DrawElementsIndirectCommand, its index count 6 a face (binding 1)
     uint count;         // the faces the mesh wanted, read back (binding 8), never drawn from
     uint vertices;      // 4 vec4 a face (binding 2)
@@ -45,7 +45,7 @@ typedef struct {
                         //  blocks' (terrain's)
     byte light_stride;  // uints a vertex in vertex_lights, 0 or 1 one
     byte blocks;        // the lights grid has blocks' light after the sky's (smooth_grid's block), its cells again
-    byte wide;          // a realm's: two bytes a voxel, what each block is from uvs, its glow in its vertices (gpu_mesher_set_blocks)
+    byte wide;          // a realm's: its grid packed, what each block is from uvs, its glow in its vertices (gpu_mesher_set_blocks)
     byte material;      // wide: the block material it draws
     uint uvs;           // what a realm's blocks are, then their uvs in the tilemap (gpu_mesh_blocks_buffer, binding 6), not its own
     uint vertex_uvs;    // a vec2 a vertex, written when uvs are given (binding 7)
@@ -136,7 +136,10 @@ static const char* zox_gpu_mesh_source =
 "uniform uint blocks_offset;\n"    // where blocks' light starts in lights (the grid's cells after the sky's), 0 none
 "uniform uint darklight;\n"
 "uniform uint sunlight;\n"
-"uniform int wide;\n"             // a realm's grid: two bytes a voxel, its blocks in uvs
+"uniform int wide;\n"             // a realm's grid, its blocks in uvs
+"uniform uint cell_bits;\n"       // a cell of the grid, 8 a model's, else as packed (grid_pack.c)
+"uniform uint cells_at;\n"        // where they start in voxels, after the list
+"uniform uint kinds;\n"           // in the list, 0 none: a cell is the voxel itself
 "uniform uint material;\n"        // wide: the block material it draws
 "uniform uint drawn[8];\n"
 "uniform uint hides[8];\n"
@@ -225,13 +228,14 @@ static const char* zox_gpu_mesh_source =
 "    return uint(((p.x + 1) * length + p.y + 1) * length + p.z + 1);\n"
 "}\n"
 "\n"
-"// the voxel at p, a missing chunk's air; two bytes of a uint by the same shift as byte_of's\n"
+"// the voxel at p, a missing chunk's air: its cell, a place in the list if there's one; shifted as byte_of's\n"
 "uint voxel_at(ivec3 p) {\n"
-"    uint i = cell(p);\n"
-"    if (wide != 0) {\n"
-"        return min((voxels[i >> 1] >> ((i << 4) & 31u)) & 65535u, blocks_count + 1u);\n"
+"    uint bit = cell(p) * cell_bits;\n"
+"    uint v = (voxels[cells_at + (bit >> 5)] >> (bit & 31u)) & ((1u << cell_bits) - 1u);\n"
+"    if (kinds != 0u) {\n"
+"        v = voxels[cells_at - kinds + v];\n"
 "    }\n"
-"    return byte_of(voxels[i >> 2], i);\n"
+"    return wide != 0 ? min(v, blocks_count + 1u) : v;\n"
 "}\n"
 "\n"
 "// is p in a chunk that isn't there\n"
@@ -744,13 +748,12 @@ static const char* zox_gpu_mesh_source =
 "// a side's faces along each of its edges, 1 but at a finer neighbour's border: its samples (tile) say which of them show\n"
 "int side_span(ivec3 p, int d, out uint tile) {\n"
 "    tile = 0u;\n"
-"    if ((present & 0x80000000u) != 0u && outside(p + directions[d])) {\n"
-"        int size = 1 << depth, length = size + 2;\n"
-"        uint header = uint((length * length * length + 3) & ~3) / 2u;\n"    // after its two bytes a cell
-"        uint plane = voxels[header + 1u + uint(d)];\n"
+"    if (wide != 0 && outside(p + directions[d])) {\n"
+"        int size = 1 << depth;\n"
+"        uint plane = voxels[4 + d];\n"      // voxel_grid_header's
 "        if (plane != 0u) {\n"
 "            int span = 1 << int(plane & 15u);\n"
-"            tile = (header + 7u) * 4u + (plane >> 4) - 1u\n"
+"            tile = (cells_at + ((voxels[1] * cell_bits + 31u) >> 5)) * 4u + (plane >> 4) - 1u\n"
 "                + uint((p[axis_a[d]] * size + p[axis_b[d]]) * span * span);\n"
 "            if (border_sample(tile) != 0u) return span;\n"
 "        }\n"
@@ -1107,7 +1110,7 @@ uint gpu_mesh_blocks_buffer(const uint* blocks, uint count, const float2* uvs, u
     return buffer;
 }
 
-// a realm's mesh: the voxels of block material, two bytes each, what they are from blocks (gpu_mesh_blocks_buffer), what
+// a realm's mesh: the voxels of block material, what they are from blocks (gpu_mesh_blocks_buffer), what
 //  hides their faces as cpu sides (block_material_hides), textured: each vertex its uv, 0 none
 static inline void gpu_mesher_set_blocks(GpuMesher* mesher, uint blocks, byte material, byte textured) {
     if (!zox_gpu_mesh_face_corners_made) {
@@ -1131,7 +1134,7 @@ static inline void gpu_mesher_set_whole_texture(GpuMesher* mesher) {
 
 // meshes a chunk's grid at depth, the mesh stays on the gpu
 //  - voxels: gpu_mesh_grid_bytes(depth) cells, x then y then z, a voxel of border from the neighbours (smooth_grid's
-//      layout, padded), a ushort each for a realm's (gpu_mesher_set_blocks), a byte for a model's
+//      layout, padded), a byte each for a model's, a realm's (gpu_mesher_set_blocks) as packed (voxel_grid_pack)
 //  - present: bit OCTREE_INDEX set for each nearby chunk that has voxels (the middle's), a missing one is air
 //  - lights (the same layout), lights_present and lighting light it, NULL leaves it unlit (full light)
 void gpu_mesh_grid(GpuMesher* mesher, const void* voxels, const byte* lights, byte depth, uint present, uint lights_present, const GpuMeshLighting* lighting) {
@@ -1140,9 +1143,8 @@ void gpu_mesh_grid(GpuMesher* mesher, const void* voxels, const byte* lights, by
     const size_t cells = gpu_mesh_grid_bytes(depth);
     // whole new bytes (gl's glBufferData): writing into the buffer an earlier dispatch still reads made vulkan copy its
     //  old bytes to new memory first (~0.18ms a mesh, two 39KB grids), only to overwrite them
-    uint upload = mesher->wide ? cells * sizeof(ushort) : cells;
-    if (present & voxel_border_present) memcpy(&upload, (const byte*) voxels + upload, sizeof(upload));
-    zox_gpu_storage_upload(mesher->voxels, upload, voxels);
+    const voxel_grid_header* packed = mesher->wide ? voxels : NULL;
+    zox_gpu_storage_upload(mesher->voxels, packed ? packed->bytes : cells, voxels);
     const byte lit = lights && lighting;
     if (lit || (mesher->sided && lights)) {
         // or a model's sides (sided), and its bones after them (skinned)
@@ -1158,6 +1160,9 @@ void gpu_mesh_grid(GpuMesher* mesher, const void* voxels, const byte* lights, by
     zox_gpu_compute_uniform_uint(mesher->program, "light_stride", (uint) gpu_mesher_light_stride(mesher));
     zox_gpu_compute_uniform_uint(mesher->program, "blocks_offset", lit && mesher->blocks ? (uint) cells : 0);
     zox_gpu_compute_uniform_int(mesher->program, "wide", mesher->wide);
+    zox_gpu_compute_uniform_uint(mesher->program, "cell_bits", packed ? packed->bits : 8);
+    zox_gpu_compute_uniform_uint(mesher->program, "cells_at", packed ? voxel_grid_cells_at(packed) : 0);
+    zox_gpu_compute_uniform_uint(mesher->program, "kinds", packed ? packed->kinds : 0);
     if (mesher->wide) {
         zox_gpu_compute_uniform_uint(mesher->program, "material", mesher->material);
     } else {
@@ -1238,15 +1243,22 @@ void gpu_mesh_grid(GpuMesher* mesher, const void* voxels, const byte* lights, by
 // meshes a voxel octree alone (no neighbours) at depth (its own, or lower for a lod), unlit, 1 on success
 byte gpu_mesh_VoxelNode(GpuMesher* mesher, const VoxelNode* voxels, byte depth) {
     const int length = octree_size(depth) + 2;
-    const size_t bytes = mesher->wide ? sizeof(ushort) : sizeof(byte);
-    void* grid = calloc(gpu_mesh_grid_bytes(depth), bytes);
+    const size_t cells = gpu_mesh_grid_bytes(depth), bytes = mesher->wide ? sizeof(ushort) : sizeof(byte);
+    void* grid = calloc(cells, bytes);
     if (!grid) {
         return 0;
     }
     octree_fill_grid(voxels, sizeof(VoxelNode), octree_type_offset_VoxelNode, 0, depth, int3_zero, (int3) { 1, 1, 1 },
         grid, bytes, length, 0);
-    gpu_mesh_grid(mesher, grid, NULL, depth, 1u << OCTREE_INDEX(0, 0, 0), 0, NULL);
+    GridVoxels packed = { 0 };
+    if (mesher->wide) {
+        voxel_grid_pack(&packed, grid, cells, &(voxel_borders) { 0 });
+    }
+    if (!mesher->wide || packed.value) {
+        gpu_mesh_grid(mesher, mesher->wide ? packed.value : grid, NULL, depth, 1u << OCTREE_INDEX(0, 0, 0), 0, NULL);
+    }
     free(grid);
+    resize_GridVoxels(&packed, 0);
     return 1;
 }
 

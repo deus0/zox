@@ -255,6 +255,13 @@ After the new bodies are in the game (current.md 0.3 item 25), whose layers they
 3. the same asked before a quest is offered
 4. the class, once a character has one
 
+## Eve and Adam ([mainstory.md](../design/mainstory.md#eve-and-adam))
+
+Small, once the new bodies are in the game:
+1. two characters of the game's data with the graphs' own bodies as they are, no genome of their own rolled
+2. two villages a world, at its far ends, Eve in one and Adam in the other. Always the same
+3. their dialogue, a piece each visit, by what's remembered of the player and whether the other one was met
+
 ## The first quests ([quests.md](../design/quests.md#the-first-quests))
 Rats, a town, flowers, wolves, a dungeon. For the first release:
 1. a new game starts by a village, not a town, and one there offers the first quest

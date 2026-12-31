@@ -23,7 +23,7 @@
 //  - a wall's face into a shut door: flat, the darkest open air round it (the room's), not the sunlit outside's
 //  - run: bash bsh/tst.sh smooth_lights
 // every face of every voxel at depth: the grid's vertex lights against the trees' (smooth_face_lights), mismatches
-static int zox_tst_smooth_grid_mismatches(const LightOctree** lights, spinlock** lights_locks, const VoxelNode** voxels,
+static int zox_tst_smooth_grid_mismatches(const LightOctree** lights, spinlock** lights_locks, const chunk_voxels* voxels,
     spinlock** voxels_locks, link_table* solidity, byte depth)
 {
     smooth_grid grid = { 0 };
@@ -58,14 +58,14 @@ void zox_tst_smooth_lights_check(ecs* world) {
     const byte depth = 2;
     VoxelNode voxel_trees[27];
     LightOctree light_trees[27];
-    const VoxelNode* voxels[27];
+    chunk_voxels voxels[27];
     const LightOctree* lights[27];
     spinlock lock_values[54];
     spinlock* voxels_locks[27];
     spinlock* lights_locks[27];
     const byte center = OCTREE_INDEX(0, 0, 0);
     for (byte i = 0; i < 27; i++) {
-        voxels[i] = NULL;
+        voxels[i].tree = NULL;
         lights[i] = NULL;
         spinlock_init(&lock_values[i]);
         spinlock_init(&lock_values[27 + i]);
@@ -74,7 +74,7 @@ void zox_tst_smooth_lights_check(ecs* world) {
     }
     octree_create(&voxel_trees[center], sizeof(VoxelNode), 0);
     octree_create(&light_trees[center], sizeof(LightOctree), darklight);
-    voxels[center] = &voxel_trees[center];
+    voxels[center].tree = &voxel_trees[center];
     lights[center] = &light_trees[center];
     zox_tst_link_table(solidity, 0, 1, 0);
     VoxelNode* v = &voxel_trees[center];
@@ -183,13 +183,13 @@ void zox_tst_lod_lights_check(ecs* world) {
     const byte detail = 2, coarse = 1;
     VoxelNode voxel_trees[27];
     LightOctree light_trees[27];
-    const VoxelNode* voxels[27];
+    chunk_voxels voxels[27];
     const LightOctree* lights[27];
     spinlock lock_values[54];
     spinlock* voxels_locks[27];
     spinlock* lights_locks[27];
     for (byte i = 0; i < 27; i++) {
-        voxels[i] = NULL;
+        voxels[i].tree = NULL;
         lights[i] = NULL;
         spinlock_init(&lock_values[i]);
         spinlock_init(&lock_values[27 + i]);
@@ -201,7 +201,7 @@ void zox_tst_lod_lights_check(ecs* world) {
     for (byte c = 0; c < 2; c++) {
         octree_create(&voxel_trees[chunks[c]], sizeof(VoxelNode), 0);
         octree_create(&light_trees[chunks[c]], sizeof(LightOctree), darklight);
-        voxels[chunks[c]] = &voxel_trees[chunks[c]];
+        voxels[chunks[c]].tree = &voxel_trees[chunks[c]];
         lights[chunks[c]] = &light_trees[chunks[c]];
     }
     zox_tst_link_table(solidity, 0, 1, 0);
@@ -251,7 +251,7 @@ void zox_tst_lod_lights_check(ecs* world) {
         (byte3) { 1, 0, 0 }, coarse, (sbyte3) { 1, 0, 0 }, darklight);
     zox_log("[tst] coarse surface light: whole-cell [%i/%i], touching air [%i/%i]", whole_up, whole_across,
         touching_up, touching_across);
-    const byte touching_solid = getv_VoxelNode(voxels[center], detail, (byte3) { 3, 0, 0 });
+    const byte touching_solid = chunk_voxel(voxels[center], detail, (byte3) { 3, 0, 0 });
     zox_tst_check(touching_solid == 1, "the cross-chunk fixture's touching solid is [%i], expected 1", touching_solid);
     zox_tst_check(whole_up == 240 && whole_across == 220, "the whole-cell antithesis changed [%i/%i]", whole_up,
         whole_across);
@@ -296,11 +296,10 @@ static inline uint zox_tst_gpu_lod_mesh(const smooth_grid* grid, byte depth, uin
     const uint stone = gpu_mesh_block(zox_block_material_solid, 0, 0, 1);
     const uint blocks = gpu_mesh_blocks_buffer(&stone, 0, NULL, 0);    // every voxel past its blocks
     gpu_mesher_set_blocks(&mesher, blocks, zox_block_material_solid, 0);
-    byte* packed = malloc(voxel_border_grid_bytes(cells, &grid->borders));
-    voxel_border_pack(packed, grid->voxels, cells, &grid->borders);
-    if (grid->borders.length) present |= voxel_border_present;
-    gpu_mesh_grid(&mesher, packed, NULL, depth, present, 0, NULL);
-    free(packed);
+    GridVoxels packed = { 0 };
+    voxel_grid_pack(&packed, grid->voxels, cells, &grid->borders);
+    gpu_mesh_grid(&mesher, packed.value, NULL, depth, present, 0, NULL);
+    resize_GridVoxels(&packed, 0);
     const uint faces = gpu_mesher_read_faces(&mesher);
     zox_gpu_dispose_buffer(blocks);
     float4* vertices = malloc(sizeof(float4) * 4 * (faces ? faces : 1));
@@ -413,14 +412,17 @@ void zox_tst_gpu_liquid_minimal_check(ecs* world) {
         const uint blocks = gpu_mesh_blocks_buffer(&kind, 0, NULL, 0);
         gpu_mesher_set_blocks(&mesher, blocks, zox_block_material_liquid, 1);
         gpu_mesher_set_whole_texture(&mesher);
-        ushort packed[28] = { 0 };
+        ushort voxels[28] = { 0 };
         byte light_grid[54] = { 0 };
-        packed[13] = 1;
+        voxels[13] = 1;
+        GridVoxels packed = { 0 };
+        voxel_grid_pack(&packed, voxels, 28, &(voxel_borders) { 0 });
         memset(light_grid, 255, 27);
         mesher.blocks = mode == 2;
         mesher.light_stride = mode == 2 ? 2 : 1;
         GpuMeshLighting lighting = { .darklight = darklight, .sunlight = sunlight };
-        gpu_mesh_grid(&mesher, packed, mode == 2 ? light_grid : NULL, 0, 1u << 13, 1u << 13, &lighting);
+        gpu_mesh_grid(&mesher, packed.value, mode == 2 ? light_grid : NULL, 0, 1u << 13, 1u << 13, &lighting);
+        resize_GridVoxels(&packed, 0);
         const uint faces = gpu_mesher_read_faces(&mesher);
         zox_tst_check(faces == 1, "liquid mode [%i] made [%u] faces, expected its top", mode, faces);
         float4 vertices[4];
@@ -472,7 +474,7 @@ void zox_tst_gpu_lod_borders_check(ecs* world) {
     }
     VoxelNode trees[27] = { 0 };
     LightOctree light_trees[27] = { 0 };
-    const VoxelNode* voxels[27] = { 0 };
+    chunk_voxels voxels[27] = { { NULL } };
     const LightOctree* lights[27] = { 0 };
     spinlock lock_values[54];
     spinlock* voxel_locks[27] = { 0 };
@@ -482,12 +484,12 @@ void zox_tst_gpu_lod_borders_check(ecs* world) {
     trees[beside] = right;
     memset(&middle, 0, sizeof(middle));
     memset(&right, 0, sizeof(right));
-    voxels[center] = &trees[center];
-    voxels[beside] = &trees[beside];
+    voxels[center].tree = &trees[center];
+    voxels[beside].tree = &trees[beside];
     for (byte i = 0; i < 27; i++) {
         spinlock_init(&lock_values[i]);
         spinlock_init(&lock_values[27 + i]);
-        if (voxels[i]) {
+        if (voxels[i].tree) {
             voxel_locks[i] = &lock_values[i];
             octree_create(&light_trees[i], sizeof(LightOctree), darklight);
             lights[i] = &light_trees[i];
@@ -560,7 +562,7 @@ void zox_tst_gpu_lod_depths_check(ecs* world) {
         const byte coarse = pairs[test][0], detail = pairs[test][1];
         const int size = octree_size(coarse), fine_size = octree_size(detail);
         VoxelNode trees[27] = { 0 };
-        const VoxelNode* voxels[27] = { 0 };
+        chunk_voxels voxels[27] = { { NULL } };
         const LightOctree* lights[27] = { 0 };
         spinlock lock_values[27];
         spinlock* locks[27] = { 0 };
@@ -569,8 +571,8 @@ void zox_tst_gpu_lod_depths_check(ecs* world) {
         for (byte i = 0; i < 27; i++) {
             spinlock_init(&lock_values[i]);
         }
-        voxels[center] = &trees[center];
-        voxels[beside] = &trees[beside];
+        voxels[center].tree = &trees[center];
+        voxels[beside].tree = &trees[beside];
         locks[center] = &lock_values[center];
         locks[beside] = &lock_values[beside];
         for (int y = 0; y < size; y++) for (int z = 0; z < size; z++) {

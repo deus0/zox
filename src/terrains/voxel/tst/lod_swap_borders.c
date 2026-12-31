@@ -112,15 +112,15 @@ static inline void zox_tst_lsb_generate(ecs* world, entity chunk, byte solid) {
     const int length = octree_size(depth), scale = 1 << (terrain_depth - depth);
     spinlock* lock = zox_octree_lock(world, chunk);
     zox_octree_lock_begin(lock);
-    VoxelNode* voxels = zox_getm(chunk, VoxelNode);
-    collapse_VoxelNode(voxels);
-    voxels->value = 0;
+    const chunk_voxels voxels = chunk_voxels_of(world, chunk);
+    collapse_VoxelNode(voxels.tree);
+    voxels.tree->value = 0;
     for (int x = 0; x < length; x++) for (int z = 0; z < length; z++) {
         const int height = zox_tst_lsb_height(c.x * side + x * scale, c.z * side + z * scale);
         for (int y = 0; y < length; y++) {
             const int world_y = c.y * side + y * scale;
             if (world_y >= 0 && world_y <= height) {
-                set_clean_VoxelNode(voxels, depth, (byte3) { x, y, z }, solid);
+                set_chunk_voxel(voxels, depth, (byte3) { x, y, z }, solid, 1);
             }
         }
     }

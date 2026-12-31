@@ -109,7 +109,7 @@ void zox_tst_chunk_uvs_check(ecs* world) {
         const TilemapUVs* tiles = zox_get(tilemap, TilemapUVs);
         const MeshUVs* uvs = zox_get(solid, MeshUVs);
         const MeshVertices* vertices = zox_get(solid, MeshVertices);
-        const VoxelNode* voxels = zox_get(zox_tst_cuvs_chunk, VoxelNode);
+        const chunk_voxels voxels = chunk_voxels_of(world, zox_tst_cuvs_chunk);
         const byte depth = zox_getv(zox_tst_cuvs_chunk, NodeDepth);
         const int length = octree_size(depth);
         const float scale = zox_getv(zox_tst_cuvs_chunk, BlockScale);
@@ -129,7 +129,7 @@ void zox_tst_chunk_uvs_check(ecs* world) {
                     const float3 expect = float3_scale(float3_add(int3_to_float3(v), voxel_face_vertices_n[d][k]), scale);
                     fits = float3_distance(expect, vertices->value[f + k]) < 0.001f;
                 }
-                const byte at = fits ? getv_VoxelNode(voxels, depth, (byte3) { v.x, v.y, v.z }) : 0;
+                const byte at = fits ? chunk_voxel(voxels, depth, (byte3) { v.x, v.y, v.z }) : 0;
                 const entity at_block = at ? zox_tst_cuvs_block(world, at) : 0;
                 if (at && (!zox_has(at_block, BlockMaterial) || zox_getv(at_block, BlockMaterial) == zox_block_material_solid)) {
                     direction = d;

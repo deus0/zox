@@ -52,7 +52,7 @@ static inline void zox_tst_pprev_set(ecs* world, entity terrain, int3 block, byt
     }
     spinlock* lock = zox_octree_lock(world, chunk);
     zox_octree_lock_begin(lock);
-    set_VoxelNode(zox_getm(chunk, VoxelNode), zox_getv(chunk, NodeDepth), local, value);
+    set_chunk_voxel(chunk_voxels_of(world, chunk), zox_getv(chunk, NodeDepth), local, value, 0);
     zox_octree_lock_end(lock);
     zox_add(chunk, VoxelNodeDirty);
 }

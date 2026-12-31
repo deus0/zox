@@ -58,7 +58,7 @@ static inline void zox_tst_hl_build(ecs* world, entity chunk, byte h) {
     build_home(&building, &home, &blocks, &glow);
     spinlock* lock = zox_octree_lock(world, chunk);
     zox_octree_lock_begin(lock);
-    build_in_chunk(zox_getm(chunk, VoxelNode), zox_getm(chunk, BlockDatas), depth, zox_tst_hl_origin(world, chunk), 1,
+    build_in_chunk(chunk_voxels_of(world, chunk), zox_getm(chunk, BlockDatas), depth, zox_tst_hl_origin(world, chunk), 1,
         octree_size(depth), &building);
     zox_octree_lock_end(lock);
 }
@@ -84,10 +84,10 @@ static inline char* zox_tst_hl_path(ecs* world, entity chunk) {
 static inline byte zox_tst_hl_reload(ecs* world, entity chunk) {
     spinlock* lock = zox_octree_lock(world, chunk);
     zox_octree_lock_begin(lock);
-    VoxelNode* voxels = zox_getm(chunk, VoxelNode);
-    collapse_VoxelNode(voxels);
-    voxels->value = 0;
-    const byte loaded = load_chunk(world, zox_tst_world_realm, zox_getv(chunk, ChunkPosition), zox_getv(chunk, NodeDepth), voxels,
+    const chunk_voxels voxels = chunk_voxels_of(world, chunk);
+    collapse_VoxelNode(voxels.tree);
+    voxels.tree->value = 0;
+    const byte loaded = load_chunk(world, zox_tst_world_realm, zox_getv(chunk, ChunkPosition), zox_getv(chunk, NodeDepth), voxels.tree,
         zox_getm(chunk, BlockDatas), zox_getm(chunk, ActiveOctree));
     zox_octree_lock_end(lock);
     chunk_lights_clear(world, chunk);

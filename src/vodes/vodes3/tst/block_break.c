@@ -90,17 +90,17 @@ static byte moving_break_test;
 static byte awaiting_first_dispatch;
 static int first_dispatch_checks;
 
-static void check_first_break_dispatch(ecs* world, entity chunk, entity mesh, byte depth, const ushort* grid) {
+static void check_first_break_dispatch(ecs* world, entity chunk, entity mesh, byte depth, const byte* grid) {
     if (!awaiting_first_dispatch || chunk != break_chunk || zox_has(mesh, Disabled) ||
-        depth != zox_getv(chunk, NodeDepth) || getv_VoxelNode(zox_get(chunk, VoxelNode), depth, break_pos)) return;
+        depth != zox_getv(chunk, NodeDepth) || chunk_voxel(chunk_voxels_of(world, chunk), depth, break_pos)) return;
     awaiting_first_dispatch = 0;
     first_dispatch_checks++;
     const int length = (1 << depth) + 2;
     const int cell = ((break_pos.x + 1) * length + break_pos.y + 1) * length + break_pos.z + 1;
     const int faces = punched_faces(world, chunk, break_pos);
-    zox_tst_check(!grid[cell] && faces == 0,
+    zox_tst_check(!voxel_grid_block(grid, cell) && faces == 0,
         "first dispatch after break [%i] uploaded voxel [%i], displayed faces [%i], local [%i %i %i]",
-        break_trial, grid[cell], faces, break_pos.x, break_pos.y, break_pos.z);
+        break_trial, voxel_grid_block(grid, cell), faces, break_pos.x, break_pos.y, break_pos.z);
 }
 static void moving_break_setup(void) {
     moving_break_test = 1;
@@ -133,8 +133,8 @@ static byte block_break_ready(ecs* world) {
             int y = side - 1 - column / side;
             for (; y >= 0; y--) {
                 break_pos.y = y;
-                const byte id = getv_VoxelNode(zox_get(break_chunk, VoxelNode), depth, break_pos);
-                const byte other = getv_VoxelNode(zox_get(right, VoxelNode), depth, (byte3){0,y,break_pos.z});
+                const byte id = chunk_voxel(chunk_voxels_of(world, break_chunk), depth, break_pos);
+                const byte other = chunk_voxel(chunk_voxels_of(world, right), depth, (byte3){0,y,break_pos.z});
                 if (other && other <= blocks->length && zox_has(blocks->value[other-1], BlockHealth) && !zox_has(blocks->value[other-1], BlockInvinsible) && id && id <= blocks->length && !zox_has(blocks->value[id-1], BlockInvinsible) &&
                     zox_has(blocks->value[id-1], BlockHealth)) break;
             }
@@ -160,9 +160,9 @@ static byte block_break_ready(ecs* world) {
         break_frames = 0;
         return 0;
     }
-    const VoxelNode* tree = zox_get(break_chunk, VoxelNode);
+    const chunk_voxels tree = chunk_voxels_of(world, break_chunk);
     if (break_stage == 1) {
-        const VoxelNode* leaf = get_VoxelNode(tree, depth, break_pos);
+        const VoxelNode* leaf = get_VoxelNode(tree.tree, depth, break_pos);
         const entity block = leaf && is_linked_VoxelNode(leaf) ? get_entity_VoxelNode(leaf) : 0;
         // its health a child stat (vodes3 block_health.c)
         const entity health = zox_valid(block) ? zox_get_child_by_id(world, block, zox_id(StatState)) : 0;
@@ -181,7 +181,7 @@ static byte block_break_ready(ecs* world) {
         break_frames = 0;
         return 0;
     }
-    if (getv_VoxelNode(tree, depth, break_pos)) {
+    if (chunk_voxel(tree, depth, break_pos)) {
         if (++break_frames < 30) return 0;
         zox_tst_check(0, "lethal hit left voxel solid on trial [%i] chunk x [%i] local [%i %i %i]",
             break_trial, break_trial % 2, break_pos.x, break_pos.y, break_pos.z);

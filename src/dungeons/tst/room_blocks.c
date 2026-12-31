@@ -18,7 +18,7 @@ void zox_tst_dungeon_room_blocks_check(ecs* world) {
         }
         VoxelNode node;
         octree_create(&node, sizeof(VoxelNode), 1);
-        dungeon_boxes_in_chunk(&node, 4, int3_zero, 1, 16, &room, 1, dungeon_blocks_of(world, realm));
+        dungeon_boxes_in_chunk((chunk_voxels) { &node }, 4, int3_zero, 1, 16, &room, 1, dungeon_blocks_of(world, realm));
         int wrong = 0;
         for (int x = 0; x < 16; x++) for (int y = 0; y < 16; y++) for (int z = 0; z < 16; z++) {
             const byte over = x >= 5 && x < 11 && z >= 5 && z < 11, round = x >= 3 && x < 13 && z >= 3 && z < 13 && y >= 3 && y < 11;

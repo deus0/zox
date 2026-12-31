@@ -4,7 +4,7 @@
 // todo: support for multiple terrains using hashmap
 
 #ifdef zox_tests
-static void capture_test_mesh_border(ecs* world, entity e, const VoxelNode* voxels, VoxelNodeLock* voxels_lock, byte depth) {
+static void capture_test_mesh_border(ecs* world, entity e, chunk_voxels voxels, VoxelNodeLock* voxels_lock, byte depth) {
     // Store the voxels used by this build. The live tree may change while its old mesh still draws.
     TestMeshBorder* border = zox_getm(e, TestMeshBorder);
     const int length = 1 << depth;
@@ -22,7 +22,7 @@ static void capture_test_mesh_border(ecs* world, entity e, const VoxelNode* voxe
             p[a] = u;
             p[b] = v;
             border->value[(d * length + u) * length + v] =
-                getv_VoxelNode(voxels, depth, (byte3) { p[0], p[1], p[2] });
+                chunk_voxel(voxels, depth, (byte3) { p[0], p[1], p[2] });
         }
     }
     spin_unlock_read(&voxels_lock->value);
@@ -183,7 +183,7 @@ void chunk_textured_build_system(iter* it) {
             }
             tilemap_cache = tilemap;
         }
-        const VoxelNode* voxels = zox_get(chunk, VoxelNode);
+        const chunk_voxels voxels = chunk_voxels_of(world, chunk);
         VoxelNodeLock* voxels_lock = zox_getm(chunk, VoxelNodeLock);
         float block_scale = get_chunk_scale(
             depth->value,

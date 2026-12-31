@@ -31,7 +31,7 @@ static void zox_tst_bp_edit(ecs* world, byte3 position, byte value, byte origin)
 }
 
 static byte zox_tst_bp_voxel(ecs* world, byte3 position) {
-    return getv_VoxelNode(zox_get(zox_tst_bp.chunk, VoxelNode), zox_getv(zox_tst_bp.chunk, NodeDepth), position);
+    return chunk_voxel(chunk_voxels_of(world, zox_tst_bp.chunk), zox_getv(zox_tst_bp.chunk, NodeDepth), position);
 }
 
 // the chunk's own drawn faces of a voxel

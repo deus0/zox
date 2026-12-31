@@ -107,14 +107,14 @@ static inline byte build_span(int min, int max, int chunk_start, byte hmultiplie
 }
 
 // a building's pieces in a chunk at full detail, with their block data (none at lods: their models don't show there)
-static inline void build_pieces_in_chunk(VoxelNode* voctree, BlockDatas* datas, byte depth, int3 chunk_block, byte length, const Building* b) {
+static inline void build_pieces_in_chunk(chunk_voxels voxels, BlockDatas* datas, byte depth, int3 chunk_block, byte length, const Building* b) {
     for (byte i = 0; i < b->pieces_count; i++) {
         const BuildPiece* piece = &b->pieces[i];
         const int3 p = int3_sub(piece->at, chunk_block);
         if (p.x < 0 || p.y < 0 || p.z < 0 || p.x >= length || p.y >= length || p.z >= length) {
             continue;
         }
-        set_clean_VoxelNode(voctree, depth, int3_to_byte3(p), piece->block);
+        set_chunk_voxel(voxels, depth, int3_to_byte3(p), piece->block, 1);
         if (piece->words) {
             set_block_data_words(datas, int3_to_byte3(p), piece->data, piece->words);
         } else {
@@ -124,7 +124,7 @@ static inline void build_pieces_in_chunk(VoxelNode* voctree, BlockDatas* datas, 
 }
 
 // fills a building's boxes into a chunk (its first block chunk_block), its pieces too at full detail
-static inline void build_in_chunk(VoxelNode* voctree, BlockDatas* datas, byte depth, int3 chunk_block, byte hmultiplier, byte length, const Building* b) {
+static inline void build_in_chunk(chunk_voxels voxels, BlockDatas* datas, byte depth, int3 chunk_block, byte hmultiplier, byte length, const Building* b) {
     for (byte i = 0; i < b->count; i++) {
         const BuildBox* box = &b->boxes[i];
         int3 from, to;
@@ -138,18 +138,18 @@ static inline void build_in_chunk(VoxelNode* voctree, BlockDatas* datas, byte de
             for (int y = from.y; y <= to.y; y++) {
                 for (int z = from.z; z <= to.z; z++) {
                     position = (byte3) { x, y, z };
-                    set_clean_VoxelNode(voctree, depth, position, box->block);
+                    set_chunk_voxel(voxels, depth, position, box->block, 1);
                 }
             }
         }
     }
     if (hmultiplier == 1 && datas) {
-        build_pieces_in_chunk(voctree, datas, depth, chunk_block, length, b);
+        build_pieces_in_chunk(voxels, datas, depth, chunk_block, length, b);
     }
 }
 
 // sets a block in a chunk at a world height, if it's in this chunk (a column at a time: town walls, roads)
-static inline byte town_set_block(VoxelNode* voctree, byte depth, byte3* position, int global_y, int chunk_y, byte hmultiplier, byte length, ushort value) {
+static inline byte town_set_block(chunk_voxels voxels, byte depth, byte3* position, int global_y, int chunk_y, byte hmultiplier, byte length, ushort value) {
     if (global_y < chunk_y) {
         return 0;
     }
@@ -158,6 +158,6 @@ static inline byte town_set_block(VoxelNode* voctree, byte depth, byte3* positio
         return 0;
     }
     position->y = y;
-    set_clean_VoxelNode(voctree, depth, *position, value);
+    set_chunk_voxel(voxels, depth, *position, value, 1);
     return 1;
 }

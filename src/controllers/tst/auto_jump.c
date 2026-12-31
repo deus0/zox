@@ -39,10 +39,10 @@ byte zox_tst_auto_jump_ready(ecs* world) {
             return 0;
         }
         // a step a block high two blocks along +x, the player at the near end of the floor in the middle of it
-        VoxelNode* voxels = zox_getm(zox_tst_psg_chunk, VoxelNode);
+        const chunk_voxels voxels = chunk_voxels_of(world, zox_tst_psg_chunk);
         for (byte x = zox_tst_aj_step_x; x < 4; x++) {
             for (byte z = 0; z < 4; z++) {
-                set_VoxelNode(voxels, 2, (byte3) { x, 1, z }, 1);
+                set_chunk_voxel(voxels, 2, (byte3) { x, 1, z }, 1, 0);
             }
         }
         float3 position = zox_getv(character, Position3D);

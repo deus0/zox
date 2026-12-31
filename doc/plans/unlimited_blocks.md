@@ -3,7 +3,7 @@
 A realm holds 255 blocks until step 8. A voxel was a byte, its block's place in the realm's `BlockLinks` plus one, 0 air. The game has about 200.
 
 **Now: a voxel in a chunk's tree is one byte, a place in a list on its chunk of the realm's blocks it holds. Everywhere outside a tree a block is the
-realm's own number, two bytes**: grids for the cpu and the graphics card, borders kept after a chunk went, edits, rays, generators. That
+realm's own number, two bytes**: grids for the cpu, the graphics card's with a list of their own (step 5), borders kept after a chunk went, edits, rays, generators. That
 half is built (steps 3 to 5) and stays.
 
 The list alone saves no memory: a node is 16 bytes with a byte or with two, and the list adds about 70 bytes a chunk. It's what makes the small nodes
@@ -20,7 +20,7 @@ typedef struct {
 } chunk_voxels;                     // what's passed round, so nobody has a tree without its list
 
 ushort chunk_voxel(chunk_voxels voxels, byte depth, byte3 position);
-byte set_chunk_voxel(chunk_voxels voxels, byte depth, byte3 position, ushort block);   // 0: no place left for its kind
+byte set_chunk_voxel(chunk_voxels voxels, byte depth, byte3 position, ushort block, byte clean);   // 0: no place left for its kind
 ```
 
 - **Numbers, not entities or plain bytes.** Readers want the number: tables, grids and uvs go by it. An entity is 8 bytes and one more lookup each. A list of
@@ -32,8 +32,8 @@ byte set_chunk_voxel(chunk_voxels voxels, byte depth, byte3 position, ushort blo
 
 ## Who goes through it
 
-`getv_VoxelNode` and `set_VoxelNode` stay for models. For chunks lint fails on them outside the one file (the rule `voxels`, turned round). Outside models and
-tests they're called on 76 lines in 42 files (grep), and more read a node's `value` as they walk.
+`getv_VoxelNode` and `set_VoxelNode` stay for models. For chunks lint fails on them outside [chunk_voxels.c](../../src/chunks/chunks3/fun/chunk_voxels.c) (its rule
+`voxels`; tests and the tools in `dbg/` it leaves alone). All of these go through it since the first half of step 6.
 
 | | Who | How often it asks |
 |---|---|---|
@@ -44,8 +44,8 @@ tests they're called on 76 lines in 42 files (grep), and more read a node's `val
 | | drops, damage, footsteps, portals, the map's colours | one at a time |
 | **Walk the tree** | grids (`octree_fill_grid`), borders, a chunk's materials, the heat map, block models' spawning | each node |
 
-- Whoever walks nodes asks `chunk_block(blocks, node->value)`, the same line `chunk_voxel` ends in: the list's number at that place, air past its end
-- **A grid's fill** is given the list and writes the realm's numbers. It asks once a node, not once a cell, and searches nothing. Two bytes a cell when it
+- Whoever walks nodes asks `chunk_block_of(voxels, node)`, the same line `chunk_voxel` ends in: the list's number at that place, air past its end
+- **A grid's fill** (`chunk_voxels_fill`) is given the list and writes the realm's numbers. It asks once a node, not once a cell, and searches nothing. Two bytes a cell when it
   has a list, one when it hasn't (light, models), so the size it's told now goes
 - Raw 0 is air and only air, so a check for air needs no list
 
@@ -53,11 +53,12 @@ To measure later, not planned: a generator asking for its block's place once and
 
 ## The 256th kind in one chunk
 
-A chunk is 4096 voxels, so a museum or a player's store could get there. How near a generator comes is counted in step 6.
+A chunk is 4096 voxels, so a museum or a player's store could get there. A generator comes
+nowhere near: over three loaded worlds, flown over, a chunk holds 1 or 2 kinds as a rule and 23 at the most.
 
 | | |
 |---|---|
-| **The block isn't placed (recommended)** | unused kinds are cleared first. Then the player keeps the item and is told why. The skill asks before it takes the item, the queue refuses what still comes. Every machine in a room refuses the same one, as it goes by the kinds in the chunk |
+| **The block isn't placed** (decided 2026-12-30) | unused kinds are cleared first. Then the player keeps the item and is told why. The skill asks before it takes the item, the queue refuses what still comes. Every machine in a room refuses the same one, as it goes by the kinds in the chunk |
 | two bytes in that chunk's tree | nothing refused, but a second kind of tree in every reader |
 | a list for each part of a chunk | only parts of 64 voxels or fewer are always safe, so 64 lists a chunk |
 
@@ -98,7 +99,7 @@ models' trees go the same way.
 - **A node of 8 bytes** (step 11), a pointer to its children or a value, never both. A full comment over the struct draws each kind of node, bit by bit
 - A chunk with nothing alike in it goes from 74.9 KB to 9.4 and then 4.7 (585 nodes of 16 and of 8 bytes, worked out)
 
-What makes it come easily: after step 6 nobody but `chunk_voxel`, `set_chunk_voxel`, `chunk_block`, the grid's fill and the octrees' own functions reads a chunk's
+What makes it come easily: after step 6 nobody but the functions of chunk_voxels.c and the octrees' own functions reads a chunk's
 node by its fields. Its bits stay known to those few, or it isn't done. So step 6 also has those who walk a tree (the heat map, materials, block models) ask
 the octrees for a node's value and children. To answer before step 10: where a voxel's link (`OctreeLink`, a door, a block model) goes, as an eighth of 8 bytes has no
 room for it. Before step 11: where a coarse lod's value goes, as an open node has none.
@@ -109,9 +110,19 @@ room for it. Before step 11: where a coarse lod's value goes, as an open node ha
 2. **Two bytes in a node**. Built, turned back by step 6. No difference measured
 3. **What carries a voxel**: edits, rays, places to build, generators. Built, the least within 4 in a hundred
 4. **The cpu's grid**. Built, the least within 5 in a hundred
-5. **The gpu's grid**. Built: half as many bytes again sent a frame (the middle one 14 to 21 KB, the most 385 to 576), a mesh on the card the same, 7 to 54 in
-   a hundred more where the cpu runs the shader
-6. **The list**, in two commits. First everyone goes through `chunk_voxel` and `set_chunk_voxel`, which do as today: a big change that changes nothing. Then
+5. **The gpu's grid, with a list of its own.** Built. It went up at two bytes a cell at first, twice what it was: not wanted (2026-12-30). Now the blocks met in
+   a mesh's cells, the chunk's and its border's, are listed once, air first, and a cell is a place in that list
+   ([grid_pack.c](../../src/meshing/meshing3/fun/grid_pack.c)): 4 bits up to 16 kinds, 8 up to 256, and past that 16 without a list, so nothing is ever refused.
+   One function packs it, one line of the shader reads every width
+   - **It fits**: over three loaded worlds flown over, 99.9 in a hundred of 378 thousand grids sent are in 4 bits (99 at full detail). A grid at full detail holds 5 kinds as a rule, 32 at the most (a town)
+   - **Bytes**: a full detail grid 2976 (middle; 95th 2996, most 6000) for 11664 before and 5832 as bytes, all depths together 30 in a hundred of before
+   - **A mesh** costs the same on the card, with memory of its own or shared (within 4 in a hundred). Packing one at full detail takes a
+     worker 3 to 5 us, the grid's fill takes about 90. A list of 256 takes 11
+   - **Opengl in software** stays 7 to 26 in a hundred dearer a mesh, by its depth. It isn't the bytes: it's looking up in a buffer what a block is, where a
+     table of 256 was in the program. Measured with that one lookup taken out, which is where these numbers come from. The card measured doesn't show it
+6. **The list**, in two commits. First everyone goes through `chunk_voxel` and `set_chunk_voxel`, which do as before: a big change that changes nothing.
+   Built: three seeds' loaded worlds are the same chunk for chunk, but for the few blocks of a town that differ run to run before it too. A mesh, its
+   smooth light, its materials and a light's step cost no more (least and middle, six turns). Then
    the list and the byte behind them, a small one. Tests: two chunks whose lists differ side by side, edits through the queue, a coarse lod, the 256th
    kind refused, then placed once another is gone
 7. **Files with their list**. Test: a chunk saved, the realm's blocks shuffled and one taken out, the chunk read
@@ -129,8 +140,6 @@ An optimised build in turns, least, middle and slowest. More than 5 in a hundred
 | a mesh, its smooth light, materials, a flood step | `perf_realm_blocks`, `perf_meshing`, `perf_lights` |
 | bodies, rays, the heat map, edits | `perf_voxel_bodies`, `perf_voxel_rays`, `perf_navi_octree`, `perf_vode_edits` |
 | generating and flying | `perf_terrain`. Landfill, which looks a block up at every voxel, by its own time in it |
-| kinds a chunk, and its list's bytes | counted over a loaded world |
+| its list's bytes | counted over a loaded world |
+| a mesh by opengl on a real card | `perf_gpu_mesh`, step 5 was measured on one by vulkan only |
 
-## To decide
-
-- The 256th kind: refused, as above?

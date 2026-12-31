@@ -12,19 +12,19 @@ static byte zox_tst_prb_ready(ecs* world) {
 static void zox_tst_prb_hills(ecs* world, entity chunk) {
     const byte depth = zox_getv(chunk, NodeDepth), length = octree_size(depth);
     const int3 p = int3_scale(zox_getv(chunk, ChunkPosition), length);
-    VoxelNode* voxels = zox_getm(chunk, VoxelNode);
-    collapse_VoxelNode(voxels);
-    voxels->value = 0;
+    const chunk_voxels voxels = chunk_voxels_of(world, chunk);
+    collapse_VoxelNode(voxels.tree);
+    voxels.tree->value = 0;
     for (byte x = 0; x < length; x++) for (byte z = 0; z < length; z++) {
         const int height = 8 + (int) (sinf((p.x + x) * 0.3f) * 5 + cosf((p.z + z) * 0.4f) * 3);
         for (byte y = 0; y < length; y++) {
             const byte water = p.y + y >= height && p.y + y < 6;
             if (p.y + y < height || water) {
-                set_VoxelNode(voxels, depth, (byte3) { x, y, z }, water ? 5 : 1 + (x / 4 + y / 4 + z / 4) % 3);
+                set_chunk_voxel(voxels, depth, (byte3) { x, y, z }, water ? 5 : 1 + (x / 4 + y / 4 + z / 4) % 3, 0);
             }
         }
     }
-    reduce_VoxelNode(voxels);
+    reduce_VoxelNode(voxels.tree);
 }
 
 static void zox_tst_prb_fill(ecs* world, int length) {

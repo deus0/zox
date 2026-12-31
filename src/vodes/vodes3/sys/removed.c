@@ -1,8 +1,8 @@
-void remove_vodes(ecs *world, VoxelNode *node) {
+void remove_vodes(ecs *world, chunk_voxels voxels, VoxelNode *node) {
     if (is_closed_VoxelNode(node)) {
         return;
     } else if (is_linked_VoxelNode(node)) {
-        if (!node->value) { // if air
+        if (!chunk_block_of(voxels, node)) { // if air
             if (is_linked_VoxelNode(node)) {
                 const entity vode = get_entity_VoxelNode(node);
                 const entity block = zox_valid(vode) ? zox_get_link(world, vode, BlockLink) : 0;
@@ -17,7 +17,7 @@ void remove_vodes(ecs *world, VoxelNode *node) {
     } else if (has_children_VoxelNode(node)) {
         VoxelNode* kids = get_children_VoxelNode(node);
         for (int i = 0; i < octree_length; i++) {
-            remove_vodes(world, &kids[i]);
+            remove_vodes(world, voxels, &kids[i]);
         }
     }
 }
@@ -30,11 +30,11 @@ void vodes_remove_system(iter* it) {
     zox_sys_out(VoxelNode);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_sys_o(VoxelNode, node);
+        zox_sys_voxels(voxels);
         // its octree locked while written, readers can run alongside (thread_safety.md)
         spinlock* write_lock = zox_octree_lock(world, e);
         zox_octree_lock_begin(write_lock);
-        remove_vodes(world, node);
+        remove_vodes(world, voxels, voxels.tree);
         zox_octree_lock_end(write_lock);
     }
     zox_sys_on_end();

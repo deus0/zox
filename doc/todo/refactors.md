@@ -583,6 +583,8 @@ it, an Update variant tag the update systems read as a [none] term)
 - The camera's Z flipped, the maps ui's flip hacks gone
 
 ### Rendering, Lights and Cameras
+- The light grid a mesh sends to the graphics card is two bytes a cell, 11664 at full detail, four times its blocks' (2976, `src/meshing/meshing3/fun/grid_pack.c`).
+  Count how many lights a grid holds over a loaded world first: few would go as places in a list, as the blocks do
 
 - Plain gl buffers still kept in globals, remade by gpu_restore hooks: the line instance buffers (lines3),
   the 2D textured square mesh (rendering2); could be mesh entities

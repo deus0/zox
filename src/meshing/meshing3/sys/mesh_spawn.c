@@ -38,7 +38,7 @@ static inline entity spawn_chunk_material_mesh(
 static inline byte spawn_chunk_meshes(
     ecs* world,
     entity e,
-    const VoxelNode* voxels,
+    chunk_voxels voxels,
     spinlock* lock,
     link_table* block_materials,
     byte depth,
@@ -47,7 +47,7 @@ static inline byte spawn_chunk_meshes(
     byte* swaps)
 {
     spin_lock_read(lock);
-    const byte mask = get_node_materials(voxels, block_materials);
+    const byte mask = get_node_materials(voxels, voxels.tree, block_materials);
     spin_unlock_read(lock);
     // air and vox models only: no faces
     if (!(mask >> 1)) {
@@ -103,7 +103,7 @@ void chunk_mesh_spawn_system(iter* it) {
         zox_sys_e();
         zox_sys_i(TransformMatrix, matrix);
         zox_sys_i(RenderDepth, depth);
-        zox_sys_i(VoxelNode, voxels);
+        zox_sys_voxels(voxels);
         zox_sys_o(VoxelNodeLock, lock);
         zox_sys_o(ChunkMeshTimer, timer);
         if (depth->value > zox_getv(e, NodeDepth)) {
@@ -156,7 +156,7 @@ void chunk_mesh_spawn2_system(iter* it) {
         zox_sys_e();
         zox_sys_i(TransformMatrix, matrix);
         zox_sys_i(RenderDepth, depth);
-        zox_sys_i(VoxelNode, voxels);
+        zox_sys_voxels(voxels);
         zox_sys_o(VoxelNodeLock, lock);
         zox_sys_o(ChunkLodDirty, dirty);
         zox_sys_o(ChunkMeshTimer, timer);

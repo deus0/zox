@@ -31,7 +31,7 @@ static inline float2 voxel_subface_corner(int tile, int span, byte corner) {
 
 // Called with the neighbour tree locked. Closed nodes and uniformly covered cells use the
 // ordinary padded grid. A partial tile stores 1 for hidden and 2 for visible.
-static inline void voxel_border_fill(ushort* grid, voxel_borders* borders, const VoxelNode* tree,
+static inline void voxel_border_fill(ushort* grid, voxel_borders* borders, chunk_voxels voxels,
     byte depth, byte drawn, byte d, link_table* materials, byte material)
 {
     const int size = 1 << depth, length = size + 2;
@@ -49,9 +49,9 @@ static inline void voxel_border_fill(ushort* grid, voxel_borders* borders, const
             continue;
         }
         p[axis] = positive ? 0 : size - 1;
-        const VoxelNode* node = get_VoxelNode(tree, depth, (byte3){p[0], p[1], p[2]});
+        const VoxelNode* node = get_VoxelNode(voxels.tree, depth, (byte3){p[0], p[1], p[2]});
         if (!node || !has_children_VoxelNode(node)) {
-            *cell = node ? node->value : 0;
+            *cell = chunk_block_of(voxels, node);
             continue;
         }
         p[axis] = positive ? 0 : k - 1;
@@ -61,7 +61,7 @@ static inline void voxel_border_fill(ushort* grid, voxel_borders* borders, const
         for (int i = 0; i < k * k; i++) {
             p[a] = i / k;
             p[b] = i % k;
-            value = getv_VoxelNode(node, drawn - depth, (byte3){p[0], p[1], p[2]});
+            value = chunk_block_of(voxels, get_VoxelNode(node, drawn - depth, (byte3){p[0], p[1], p[2]}));
             const byte hides = block_material_hides(link_table_get(materials, value), material);
             hidden += hides;
             samples[i] = hides ? 1 : 2;
@@ -79,23 +79,4 @@ static inline void voxel_border_fill(ushort* grid, voxel_borders* borders, const
         }
         memcpy(borders->samples + (borders->plane[d] >> 4) - 1 + (u * size + v) * k * k, samples, k * k);
     }
-}
-
-// Only uploads with fine planes carry this trailer. The 27 low presence bits retain their
-// usual meaning. The first word is the total upload size, then the six plane descriptors.
-#define voxel_border_present (1u << 31)
-static inline uint voxel_border_grid_bytes(uint cells, const voxel_borders* borders) {
-    const uint bytes = cells * sizeof(ushort);
-    return borders->length ? bytes + 7 * sizeof(uint) + borders->length : bytes;
-}
-
-// the grid as the gpu takes it, its voxels as they are
-static inline void voxel_border_pack(byte* destination, const ushort* grid, uint cells, const voxel_borders* borders) {
-    const uint voxels = cells * sizeof(ushort);
-    memcpy(destination, grid, voxels);
-    if (!borders->length) return;
-    const uint bytes = voxel_border_grid_bytes(cells, borders);
-    memcpy(destination + voxels, &bytes, sizeof(uint));
-    memcpy(destination + voxels + sizeof(uint), borders->plane, sizeof(borders->plane));
-    memcpy(destination + voxels + 7 * sizeof(uint), borders->samples, borders->length);
 }
