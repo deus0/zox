@@ -12,6 +12,7 @@
 #include "ins/_.c"
 #include "fun/_.c"
 #include "sys/_.c"
+#include "eve/_.c"
 #ifdef zox_tests
 #include "tst/_.c"
 #endif
@@ -20,6 +21,9 @@ void import_streaming(ecs* world) {
     zox_module(streaming);
     zox_components_streaming(world);
     zox_systems_streaming(world);
+    // Settings
+    // its settings: spawned under the settings entity, applied when one changes
+    zox_events_streaming(world);
     // initialize_settings_streaming(world);
     zox_define_prefabs_streaming(world);
 #ifdef zox_tests

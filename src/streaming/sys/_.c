@@ -3,8 +3,6 @@
 #include "frustum_trees.c"
 #include "stream_end.c"
 #include "settings.c"
-zoxc_system_dirty(Stream);
-zoxc_system_dirty(Stream2);
 
 void zox_systems_streaming(ecs* world) {
     zoxd_system_dirty(Stream);
@@ -59,7 +57,4 @@ void zox_systems_streaming(ecs* world) {
         [in] StreamEndEvent,
         [none] core.Loading,
     );
-    // Settings
-    // its settings: spawned under the settings entity, applied when one changes
-    streaming_settings_events(world);
 }

@@ -6,6 +6,8 @@ zoxc_int3(StreamPosition);
 zox_tag(StreamLink);          // links a streamer to the terrain it streams
 zoxc_dirty(Stream);     // a streamer moved a chunk, or its land streams again (a game start, a town placed)
 zoxc_dirty(Stream2);    // it moved a chunk column
+zoxc_system_dirty(Stream);
+zoxc_system_dirty(Stream2);
 zoxc_int(StreamRow);    // the next row of columns its terrain queues (centre first), -1 none (src/terrains/voxel/sys/stream.c)
 zoxc_int3(StreamSwept); // the StreamPosition its last sweep was from: a sweep starts when they differ
 zoxc_byte(StreamerFar);  // chunk columns it streams round it when fewer than terrain_lod_far, 0 all of those

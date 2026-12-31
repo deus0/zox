@@ -1047,8 +1047,6 @@ places src/sounds/sys/settings.c 2
 places src/sounds/tool/_.c 4
 places src/space/_.c 6
 places src/stats/_.c 1
-places src/streaming/sys/_.c 2
-places src/streaming/sys/settings.c 2
 places src/terrains/poly/_.c 2
 places src/terrains/voxel/_.c 1
 places src/terrains/voxel/gravity/_.c 4
