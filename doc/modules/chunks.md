@@ -7,6 +7,7 @@ react to its changes. The path from voxels to drawn meshes crosses them all, so 
 Detailed references:
 
 - [Meshing](meshing.md): what is of chunks3 and what of meshing3.
+- [Chunks2: 2D Worlds](chunks2.md): tiles, their meshes, streaming, water and backdrops.
 - [Chunks3: Voxel Meshes](chunks3.md): textured and colored mesh support, materials, ambient occlusion and greedy meshing.
 - [Voxel Meshing](../features/voxel_meshing.md): the face algorithm, neighbour-LOD rules, historical approaches and invariants.
 - [Octrees](octrees.md): the authoritative voxel representation.

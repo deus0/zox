@@ -8,7 +8,7 @@ entity spawn_tilemap2(ecs* world, entity realm) {
     iter children = zox_children(world, realm);
     while (zox_children_next(children)) {
         for (int i = 0; i < children.count; i++) {
-            if (!zox_has(children.entities[i], Block2)) {
+            if (!zox_has(children.entities[i], Block2) || zox_getv(children.entities[i], BlockMaterial) == zox_block_material_liquid) {
                 continue;
             }
             iter looks = zox_children(world, children.entities[i]);

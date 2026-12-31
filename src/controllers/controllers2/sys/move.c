@@ -29,7 +29,8 @@ void controller2_move_system(iter* it) {
         const byte running = devices_get_pressed(get_input_button(world, player, zox_id(ActionRun)));
         const entity terrain = zox_get_link(world, character, TerrainLink);
         const float tile = zox_valid(terrain) && zox_has(terrain, Scale1) ? zox_getv(terrain, Scale1) : 1;
-        const float speed = walk_tiles2 * tile * (running ? run_speed2 : 1);
+        const byte swims = zox_has(character, InWater);
+        const float speed = walk_tiles2 * tile * (running ? run_speed2 : 1) * (swims ? swim_speed : 1);
         const float2 velocity = zox_getv(character, Velocity2D);
         Acceleration2D* acceleration = zox_getm(character, Acceleration2D);
         if (!zox_has(character, Gravity2D)) {
@@ -44,7 +45,7 @@ void controller2_move_system(iter* it) {
         const float grip = zox_getv(character, Grounded) ? ground_grip2 : air_grip2;
         acceleration->value.x += (wants.x * speed - velocity.x) * float_min(grip, 1 / (float) delta_time);
         // a touch button's tap isn't held: its jump is whole
-        if (velocity.y > 0 && zox_getv(player, DeviceMode) != zox_device_mode_touchscreen &&
+        if (velocity.y > 0 && !swims && zox_getv(player, DeviceMode) != zox_device_mode_touchscreen &&
             !devices_get_pressed(get_input_button(world, player, zox_id(ActionJump)))) {
             acceleration->value.y += zox_getv(character, Gravity2D).y * jump_cut2;
         }

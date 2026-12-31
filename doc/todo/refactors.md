@@ -431,6 +431,10 @@ it, an Update variant tag the update systems read as a [none] term)
 
 ### Terrain and Chunks
 
+- What 2D does that 3D could ([chunks2.md](../modules/chunks2.md)), 2026-12-31:
+	- a liquid's chunk material links a material of its own, with its texture. In 3D it links the tilemap's, and `render_chunk_meshes` swaps in the
+	  texture each mesh links (`MeshTextureLink`), found through the realm's blocks as a mesh spawns
+	- `InWater` set by one observer and the splash another on `InWater`: 3D's `water_splash_event` does both
 - Vox model chunks and terrain chunks do the same jobs two ways (a code read 2026-12-21; face counting and the gpu grid
   fill are merged by doc/plans/model_grids.md). Why: coloured and textured chunks share one code path wherever they
   can, so a change can't fix one and leave the other stale (2026-12-21). Most code first:

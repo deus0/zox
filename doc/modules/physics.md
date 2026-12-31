@@ -68,7 +68,11 @@ A game's 2D world has no end: `set_terrain2_streamed(world, terrain, rows, tile_
 and the rows of chunks it has, `set_streamer2(world, character, terrain, reach)` has it made round a character, `reach` columns
 each way. `chunk2_stream_system` makes a chunk a frame, the nearest first, and deletes a column once it's 2 past everyone's reach.
 A chunk's tiles are its seed's, so it comes back the same; one written to does not, nothing saves it yet.
-Test: `zixel_stream` ([zixel](https://github.com/deus0/zixel)).
+Tests: `backdrop2`, `zixel_stream` ([zixel](https://github.com/deus0/zixel)).
+
+### Water and backdrops
+
+A body in a liquid's tile is `InWater`, and a backdrop is a terrain nothing touches: [chunks2.md](chunks2.md#water).
 
 ### Scenery
 

@@ -1,4 +1,5 @@
 #include "looks.c"
+#include "liquid.c"
 
 static byte tile_mesh2_ready(ecs* world) {
     (void) world;
@@ -102,6 +103,8 @@ static void tile_mesh2_check(ecs* world) {
 static void zox_tsts_meshing2(void) {
     zox_tst_add("tile_mesh2", tile_mesh2_ready, tile_mesh2_check, 15);
     zox_tst_set_setup("tile_mesh2", NULL, 1);
+    zox_tst_add("liquid_mesh2", tile_mesh2_ready, liquid_tst_check, 15);
+    zox_tst_set_setup("liquid_mesh2", NULL, 1);
     zox_tst_add("tile_looks", tile_looks_ready, tile_looks_check, 15);
     zox_tst_set_setup("tile_looks", NULL, 1);
     zox_tst_set_manual("tile_looks");

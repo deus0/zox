@@ -2,7 +2,7 @@
 //  - a chunk with a hole and a wall of another chunk's at its edge: a side open gives its look, round a hole's corners too,
 //    a tile past which there's no chunk stays plain
 //  - a tile taken from the other chunk's edge changes the look of the one beside it here
-static entity tile_looks_mesh, tile_looks_east, tile_looks_atlas;
+static entity tile_looks_chunk, tile_looks_mesh, tile_looks_east, tile_looks_atlas;
 
 static void tile_looks_setup(ecs* world) {
     const entity realm = zox_new();
@@ -13,12 +13,16 @@ static void tile_looks_setup(ecs* world) {
     byte tiles[chunk2_length * chunk2_length];
     memset(tiles, 1, sizeof(tiles));
     tiles[5 + 5 * chunk2_length] = 0;
-    const entity chunk = spawn_chunk2(world, parent, int2_zero, tiles);
+    tile_looks_chunk = spawn_chunk2(world, parent, int2_zero, tiles);
     memset(tiles, 1, sizeof(tiles));
     tiles[20 * chunk2_length] = 0;
     tile_looks_east = spawn_chunk2(world, parent, (int2) { 1, 0 }, tiles);
-    tile_looks_mesh = spawn_tile_mesh2(world, chunk, tile_looks_atlas, zox_new(), 1);   // never drawn, so it runs with no gpu
-    zox_add(tile_looks_mesh, Invisible);
+    zox_setv(parent, Scale1, 1);
+    const entity material = zox_ins(world, prefab_material);    // with no shader: it runs with no gpu, nothing's drawn
+    zox_setv(material, BlockMaterial, zox_block_material_solid);
+    zox_link(world, material, MeshTextureLink, tile_looks_atlas);
+    zox_set_parent(world, material, parent);
+    zox_add(parent, MeshChunk2Parent);
 }
 
 // the look drawn at a place in tiles, -1 for none
@@ -46,7 +50,8 @@ static byte tile_looks_ready(ecs* world) {
         return 0;
     }
     zox_tst_waiting = "the chunk's mesh";
-    if (zox_has(tile_looks_mesh, GenerateTileMesh2) || !zox_get(tile_looks_mesh, MeshVertices2D)->length) {
+    tile_looks_mesh = get_chunk2_mesh(world, tile_looks_chunk, zox_block_material_solid);
+    if (!tile_looks_mesh || zox_has(tile_looks_mesh, GenerateTileMesh2) || !zox_get(tile_looks_mesh, MeshVertices2D)->length) {
         return 0;
     }
     if (phase == 1) {

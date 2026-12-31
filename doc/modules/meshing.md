@@ -33,7 +33,7 @@ Two parts of meshing live in lights3 as they need the light octrees: terrain's g
 
 Textured meshes from Chunk2's tile quadtrees. Zixel supplies the chunk parent, a realm-owned Block2 atlas and a world-unit tile scale.
 
-Each chunk owns a mesh child. A TileNode set event queues GenerateTileMesh2 on that child when a tile changes. The worker counts visible leaves, then emits tightly sized vertex, UV and index arrays. Empty leaves emit zero geometry. A solid leaf emits one quad regardless of its dimensions. The shader repeats the atlas cell in integer tile space and clamps sampling inside the cell's outer texel centers.
+A chunk has a `ChunkMaterial` child for each of its terrain's materials, its meshes under it ([chunks2.md](chunks2.md#entities)). A TileNode set event queues GenerateTileMesh2 on them when a tile changes. The worker counts visible leaves, then emits tightly sized vertex, UV and index arrays. Empty leaves emit zero geometry. A solid leaf emits one quad regardless of its dimensions. The shader repeats the atlas cell in integer tile space and clamps sampling inside the cell's outer texel centers.
 
 Block2 uses the shared tilemap pixel packer. Its UV pass stores one atlas origin per tile index. The 3D UV pass retains its six-face layout. The mesh waits for atlas generation, then Rendering2 uploads the mesh buffers. The renderer uses the current atlas and material GPU handles, which the resource lifecycle recreates on restoration. Realm deletion removes the atlas, terrain, mesh children and their shader and material.
 

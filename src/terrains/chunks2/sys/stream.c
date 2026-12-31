@@ -46,11 +46,13 @@ void chunk2_stream_system(iter* it) {
     zox_sys_in(Tile2Rule);
     zox_sys_in(Chunk2Rows);
     zox_sys_in(Scale1);
+    zox_sys_in_up(Seed);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(Tile2Rule, rule);
         zox_sys_i(Chunk2Rows, rows);
         zox_sys_i(Scale1, scale);
+        const entity follows = zox_get_link(world, e, StreamLink), streamed = follows ? follows : e;     // a backdrop its terrain
         streamer2 streamers[stream2_most];
         int count = 0;
         zox_sys_query_begin();
@@ -61,14 +63,13 @@ void chunk2_stream_system(iter* it) {
             for (int j = 0; j < it2.count; j++) {
                 zox_sys_i_2(Position2, position);
                 zox_sys_i_2(StreamerFar, reach);
-                if (count < stream2_most && zox_get_link(world, it2.entities[j], StreamLink) == e) {
+                if (count < stream2_most && zox_get_link(world, it2.entities[j], StreamLink) == streamed) {
                     streamers[count++] = (streamer2) { chunk2_world_to_chunk(tile_at_position(position->value, scale->value)).x, reach->value };
                 }
             }
         }
         zox_sys_query_end();
-        const entity realm = zox_get_parent(world, e);
-        if (!count || !zox_valid(realm)) {
+        if (!count) {
             continue;       // no one's there: it stays as it is
         }
         entity_array_d* chunks = zox_children_collect(world, e, zox_id(Chunk2));
@@ -85,7 +86,7 @@ void chunk2_stream_system(iter* it) {
         dispose_entity_array_d(chunks);
         int2 place;
         if (stream2_missing(streamers, count, rows->value, have, have_count, &place)) {
-            spawn_chunk2_ruled(world, e, place, zox_getv(realm, Seed), rule->value);
+            spawn_chunk2_ruled(world, e, place, up_Seed->value, rule->value);
         }
     }
     zox_sys_on_end();

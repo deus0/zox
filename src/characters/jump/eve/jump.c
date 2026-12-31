@@ -1,4 +1,5 @@
 // a jump asked for (TriggerJump): from the ground it crouches first, then it's pushed off (sys/force.c, sys/force2.c)
+//  - a 2D one leaps out at the surface, shore or not
 //  - in water it's a stroke up, one a frame it's asked; on the bottom or by a shore it jumps too, at once (nothing to push off,
 //    it drifts), pushed on while it's asked, one Jumped for them all
 static void jump_event(iter* it) {
@@ -13,7 +14,11 @@ static void jump_event(iter* it) {
         if (swims && zox_has(e, Acceleration3D)) {
             swim_stroke(world, e);
         }
-        if (swims && !(zox_has(e, Grounded) && zox_getv(e, Grounded)) && !swim_at_shore(world, e)) {
+        const byte swims2 = swims && zox_has(e, Gravity2D);
+        if (swims2) {
+            swim2_stroke(world, e);
+        }
+        if (swims && !(zox_has(e, Grounded) && zox_getv(e, Grounded)) && !(swims2 ? swim2_at_surface(world, e) : swim_at_shore(world, e))) {
             continue;
         }
         const byte pushed = zox_has(e, Jump) && zox_getv(e, Jump) > 0;

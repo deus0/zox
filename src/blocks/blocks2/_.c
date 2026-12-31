@@ -87,6 +87,21 @@ entity spawn_block2_graph(ecs* world, entity realm, byte index, lint seed, const
     return e;
 }
 
+// one that's gone into and seen through, water: not on the tilemap, a mesh of its own draws it with its animated texture
+//  (meshing2's mesh_chunk2_liquid)
+entity spawn_block2_liquid(ecs* world, entity realm, byte index, lint seed, const char* name, entity kind) {
+    const entity e = spawn_block2_kind(world, realm, index, seed, name, color_white, kind);
+    if (!e) {
+        return 0;
+    }
+    zox_setv(e, BlockMaterial, zox_block_material_liquid);
+    zox_setv(e, BlockCollider, zox_block_air);
+    const entity texture = zox_ins(world, prefab_texture_water);
+    zox_setv(texture, Seed, seed);
+    set_block2_texture(world, e, texture, int2_single(16), block2_look_plain);
+    return e;
+}
+
 static entity spawn_prefab_block2(ecs* world) {
     zox_prefab();
     zox_prefab_name("block2");

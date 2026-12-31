@@ -10,6 +10,7 @@ zox_tag(SingleMaterial);
 zox_tag(RendererInstance);
 zox_tag(VoxMesh);
 zox_tag(ChunkMesh);
+zox_tag(ChunkMaterial);    // a chunk's child for one block material: its lod meshes (meshing3/fun/materials.c, meshing2/ins/_.c)
 zox_tag(TransparentMesh);
 zox_tag(TransparentMaterial);   // a see through material: the meshes linking it (MaterialLink) drawn blended at its Alpha   // drawn blended, after the solid ones (a water chunk mesh)
 zox_tag(MeshTextureLink);
@@ -127,6 +128,7 @@ void zox_components_rendering(ecs *world) {
     zoxd_tag(RendererInstance);
     zoxd_tag(VoxMesh);
     zoxd_tag(ChunkMesh);
+    zoxd_tag(ChunkMaterial);
     zoxd_tag(TransparentMesh);
     zoxd_tag(TransparentMaterial);
     zoxd_tag(RenderAtCamera);

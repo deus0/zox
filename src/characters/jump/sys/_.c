@@ -32,6 +32,15 @@ void zox_systems_jump(ecs* world) {
         [none] physics.InWater,
         [none] !physics.DisableMovement
     );
+    zox_system(
+        swim2_system,
+        zoxp_physics,
+        [in] physics2.Velocity2D,
+        [in] physics2.Gravity2D,
+        [out] physics2.Acceleration2D,
+        [none] physics.InWater,
+        [none] !physics.DisableMovement
+    );
     // before the physics steps, so its push lands this frame: a push is worked out by a frame's length, given over the
     //  next's a hitch multiplied it, and the jump went too high (tst jump_uneven)
     zox_system(

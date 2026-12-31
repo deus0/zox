@@ -104,6 +104,12 @@ How water works now: the block, how it's drawn, the sea and lakes, swimming, the
   with a solid block beside the air over it (`swim_at_shore`) it jumps out, onto the shore.
 - Walking in water is half speed (`swim_speed`, character3_move_system and the XR direct move).
 
+### In 2D
+
+A 2D jumper swims the same way ([chunks2.md](../modules/chunks2.md#water) says how it's `InWater`): `swim2_system` holds up and drags as much, a stroke is
+`swim2_power` of its gravity, walking is half speed. At the surface it can leap out anywhere, with no shore beside it (`swim2_at_surface`: air over
+its tile, and not still falling in fast). Tests: `swim2`, `tile_water`.
+
 ## Under water
 
 - `camera_underwater_system` (src/terrains/voxel/sys/water_view.c): a 3D camera in a water block (`terrain_water_at`) gets

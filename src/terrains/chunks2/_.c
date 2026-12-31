@@ -17,6 +17,7 @@
 #include "fun/sight.c"
 #include "ins/_.c"
 #include "sys/_.c"
+#include "eve/_.c"
 #include "scenery/_.c"
 #ifdef zox_tests
 #include "tst/_.c"
@@ -26,6 +27,7 @@ void import_tile_terrains(ecs* world) {
     zox_module(tile_terrains);
     zox_components_tile_terrains(world);
     zox_systems_tile_terrains(world);
+    zox_events_tile_terrains(world);
     zox_add_module(tile_scenery);
 #ifdef zox_tests
     zox_tsts_tile_terrains();

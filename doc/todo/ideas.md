@@ -42,6 +42,9 @@ Bigger ideas for later.
 - From the Unity version's list, not built yet: chests as storage (placed by a player, saved contents), shields, planets, merchant npcs, monsters
   respawning, a more animated main menu
 
+## Farlands
+- Land past the streamed chunks, in 3D: a second, coarse terrain that follows the real one, as 2D's backdrops are to
+
 ## Alien Languages
 - npcs speak their own languages, not english, for the alien world feeling (like Hyper Light Drifter)
 	- the dialogue box is a translator, what they say is translated, not spoken

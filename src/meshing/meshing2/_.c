@@ -1,9 +1,9 @@
-zox_tag(TileMesh2);
-zox_tag(TileMesh2Link);
-zox_tag(MeshChunk2Parent);
-zox_tag(GenerateTileMesh2);
+// Chunk2's tiles as textured meshes: chunk > a ChunkMaterial for each of its terrain's materials > its meshes (doc/modules/meshing.md)
 
+#include "com/_.c"
 #include "fun/build.c"
+#include "fun/liquid.c"
+#include "pre/_.c"
 #include "ins/_.c"
 #include "eve/_.c"
 #include "sys/_.c"
@@ -13,11 +13,8 @@ zox_tag(GenerateTileMesh2);
 
 void import_meshing2(ecs* world) {
     zox_module(meshing2);
-    zoxd_tag(TileMesh2);
-    zoxd_nf_link(TileMesh2Link);
-    zoxd_tag(MeshChunk2Parent);
-    zoxd_tag(GenerateTileMesh2);
-    spawn_prefabs_meshing2(world);
+    zox_components_meshing2(world);
+    zox_prefabs_meshing2(world);
     zox_events_meshing2(world);
     zox_systems_meshing2(world);
 #ifdef zox_tests

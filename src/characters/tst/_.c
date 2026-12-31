@@ -1,6 +1,7 @@
 #include "character.c"
 #include "footsteps.c"
 #include "swim.c"
+#include "swim2.c"
 #include "doorway.c"
 #include "character_light.c"
 #include "step_gap.c"
@@ -17,6 +18,8 @@
 void zox_tsts_characters(ecs* world) {
     zox_tsts_footsteps(world);
     zox_tsts_swim(world);
+    zox_tst_add("swim2", zox_tst_maths_ready, zox_tst_swim2_check, 10);
+    zox_tst_set_setup("swim2", NULL, 1);
     zox_tsts_doorway(world);
     zox_tsts_character_light(world);
     zox_tsts_step_gap(world);
