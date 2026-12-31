@@ -15,6 +15,10 @@
 // a body coming out against its gravity (out of a floor) clears the portal by this, metres, its slowest
 #define portal_exit_rise 0.15f
 
+// one that walks into a wall's steps up over its lower edge when that's no higher than this over its feet, metres: one shot
+//  at its own eyes' height
+#define portal_step_up 0.6f
+
 static const float2 portal_door_size = { 1, 2 };     // a doorway's, metres: what one is unless its opener says
 #define portal_open_time 0.3         // seconds it grows as it opens, shrinks as it closes (portal_open_in, portal_close)
 #define portal_close_time 0.2

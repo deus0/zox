@@ -1,5 +1,6 @@
 #include "link.c"
 #include "traverse.c"
+#include "step.c"
 #include "views.c"
 #include "split.c"
 #include "layered.c"
@@ -11,6 +12,8 @@ void zox_tsts_portals(ecs* world) {
     zox_tst_set_setup("portal_link", NULL, 1);
     zox_tst_add("portal_traverse", zox_tst_portal_traverse_ready, zox_tst_portal_traverse_check, 30);
     zox_tst_set_setup("portal_traverse", NULL, 1);
+    zox_tst_add("portal_step", zox_tst_maths_ready, zox_tst_portal_step_check, 10);
+    zox_tst_set_setup("portal_step", NULL, 1);
     zox_tst_add("portal_gone", zox_tst_portal_gone_ready, zox_tst_portal_gone_check, 20);
     zox_tst_set_setup("portal_gone", NULL, 1);
     zox_tst_add("portal_stream", zox_tst_portal_stream_ready, NULL, 10);

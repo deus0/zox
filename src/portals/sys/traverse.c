@@ -70,6 +70,14 @@ static inline float3 portal_exit_velocity(float3 velocity, float3 gravity, float
     return speed < least ? float3_add(velocity, float3_scale(normal, least - speed)) : velocity;
 }
 
+// how far one that means to walk into a wall's has to step up over its lower edge, 0 if it doesn't
+static float portal_step(ecs* world, entity e, const quad3* q, const obb* box) {
+    const float3 normal = quad3_normal(q), local = quad3_local(q, box->centre);
+    const float lip = -q->half.y - (local.y - obb_reach(box, float4_rotate_float3(q->rotation, float3_up)));
+    const byte walks = zox_has(e, MoveDirection) && float3_dot(zox_getv(e, MoveDirection), normal) < -0.3f;
+    return walks && fabsf(normal.y) < 0.3f && fabsf(local.x) < q->half.x && lip > 0 && lip <= portal_step_up ? lip : 0;
+}
+
 static inline int portal_doors_count(ecs* world, query* query) {
     int count = 0;
     zox_sys_query_begin();
@@ -235,6 +243,10 @@ void portal_traverse_system(iter* it) {
         if (hole && (hole->e == exit || portal_exit_clear(world, terrain, &hole->out, there))) {
             zox_setv(e, ColliderHole, portal_hole(&hole->in, &box, point, zox_valid(terrain) && zox_has(terrain, BlockScale) ? zox_getv(terrain, BlockScale) : 0,
                 size * 2 + ahead + 0.5f));
+            const float step = hole->e == exit ? 0 : portal_step(world, e, &hole->in, &box);
+            if (step > 0 && zox_has(e, Gravity3D)) {
+                velocity->value = portal_exit_velocity(velocity->value, zox_getv(e, Gravity3D), float3_up, step);    // no higher than that takes it
+            }
             const MeshSplit split = portal_body_split(&hole->in, &hole->out);
             mesh_split_set(world, e, &split);
         } else if (zox_has(e, ColliderHole)) {

@@ -237,6 +237,7 @@ If it's too much, the settings above are there to try: fewer views, less deep, h
 - XR: a hand's ray stops at a portal, and with OpenGL's multiview portals are only their colour
 - light and sound don't come through, nor does an npc's path or its sight
 - a portal's picture ends where the land streamed round its way out does (`portal_stream_far`)
+- One that walks steps up over the lower edge of a wall's, when that's no more than `portal_step_up` over its feet: one shot straight ahead, at its eyes' height
 - its settings but See Through Portals and Snap Portals are launch arguments, not in Options
 
 ## Tests
@@ -249,6 +250,7 @@ a change here. The rest are in the suite.
 - `portal_traverse`: walking in, falling in, out of a floor, in at a ceiling and out of one, round and round between a
   floor and a ceiling, 60 metres a second, a blocked way out, a shut portal, beside one, standing on the line, and in by a floor one's
   edge with its eye past it
+- `portal_step`: walking into one with its lower edge over the floor, up to how high
 - `town_portal_pairs`, `town_portal_house`, `town_portal_places` (towns): which towns are paired and from both ends, the
   building round its portal each way, room for it in towns of every size that has one
 - `map_portal_marker` (towns): a portal house on a map marked with a doorway, one off it not
