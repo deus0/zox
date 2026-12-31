@@ -217,6 +217,7 @@ The game films it by `--view-motion` ([view_motion.c](../../src/npcs/dbg/view_mo
 
 `ice` is two villagers and a guard side by side, from stone onto the realm's ice: one walks on, one stops and turns round, one runs, and the first is
 shoved near its end. `crossing` is the same on stone all the way. `--shove <m/s>` sets that shove and `shove`'s, `--grip` the ice's friction.
+`rise_back`, `rise_front` and `rise_side` knock it over that way and film it getting up. `--panel side` or `front` shows it closer.
 `--panel eyes` films from where a headset on it would see (`stand_place`).
 
 ```bash

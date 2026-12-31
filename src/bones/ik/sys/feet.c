@@ -334,7 +334,12 @@ void feet_plant_system(iter* it) {
             .front = float4_rotate_float3(now.now_rotation, (float3) { 0, 0, 1 }),
             .phase = phase->value, .crouch = crouch->value, .run = run->value };
         body.velocity = physics3_flatten(moving, body.up);
-        const byte fallen = zox_has(e, Balance) && zox_get(e, Balance)->value.state >= balance_falling;
+        const byte state = zox_has(e, Balance) ? zox_get(e, Balance)->value.state : balance_steady;
+        if (balance_rises(state)) {
+            drop->value = 0;
+            continue;       // its legs get it up (handling/sys/rise.c)
+        }
+        const byte fallen = state == balance_falling || state == balance_down;
         if (zox_has(e, Balance)) {
             body.reach = zox_get(e, Balance)->value.reach;
             body.catching = zox_get(e, Balance)->value.catching;

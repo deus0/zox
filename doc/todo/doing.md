@@ -14,12 +14,12 @@ Every task taken from a doc/todo file, its file named (decided 2026-12-22); done
 One line each, its next step named. One that stops with work left has it handed on the same day, or moves to Paused.
 | work | item | next |
 |---|---|---|
-| npcs' ways and brains: home at dusk through doors, going round each other on the way and as they wander are in. A brain that keeps a body upright was tried on a pendulum and lost to today's rule. The one view of what an npc is up to is in (the neurals worker) | 0.3 item 2 | feet as physics ([feet.md](../plans/feet.md)) steps 1 to 3 are made. Getting up by hands and knees is next, then legs that walk by themselves, then a brain that keeps a real body up, a reflex under it |
+| npcs' ways and brains: home at dusk through doors, going round each other on the way and as they wander are in. A brain that keeps a body upright was tried on a pendulum and lost to today's rule. The one view of what an npc is up to is in (the neurals worker) | 0.3 item 2 | rests (2026-12-30). Feet as physics are in to step 3 and getting up by its own limbs too ([feet.md](../plans/feet.md)). Next, step 4, legs that walk by themselves |
 | new blocks from graph files, one a task, by the local model | 0.3 item 12 | more of them |
 | the last systems off the main thread by the local model, fewer phases beside it (14, from 20) | 0.3 item 9 | poses in the update |
-| unlimited blocks ([unlimited_blocks.md](../plans/unlimited_blocks.md)): steps 1 to 4 of 8 are in. A voxel in a tree goes back to a byte, with a map on its chunk (2026-12-30) | [next.md](next.md) | the graphics card's grid, step 5, and the plan written again for the map |
+| unlimited blocks ([unlimited_blocks.md](../plans/unlimited_blocks.md)): steps 1 to 5 are in | [next.md](next.md) | the graphics card sent less than a byte a voxel, by a list for each mesh (2026-12-30: it is to shrink, two bytes are not pushed). Then step 6, a list of its blocks on each chunk and a voxel a byte again |
 | an art pass on the people, a woman and a man as a base for the genes | 0.3 item 25 | the shape right in grey clay, legs apart, fat all over, simple eyes, lips and ears. Then clothes on it, then hair |
-| clothes that fit the body that wears them ([clothes_fit.md](../plans/clothes_fit.md)), now that no two bodies are alike | 0.3 item 0 | step 1, merchants' suits, is made. Next villagers' shirts and shorts, cloth that hangs over a limb and garments as graph files |
+| clothes that fit the body that wears them ([clothes_fit.md](../plans/clothes_fit.md)), now that no two bodies are alike | 0.3 item 0 | step 1, suits, is in. Now villagers' shirts, shorts and coats that hang, with folds |
 
 ## Paused
 Begun, nobody on them now.

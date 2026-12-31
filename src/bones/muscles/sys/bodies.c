@@ -285,8 +285,8 @@ static byte muscle_bone_set(ecs* world, body_bone* bone, byte limp, float gravit
     }
     zox_setm(bone->e, Omega3D, bone->spin);
     zox_setm(bone->e, LocalRotation3D, bone->turned);
-    if (limp) {
-        bone_pose_set(world, bone->e, bone->turned);   // got up, it goes on from how it lay
+    if (limp && !zox_has(bone->e, WornBone)) {
+        bone_pose_set(world, bone->e, bone->turned);   // got up, it goes on from how it lay (gear goes back on as it was worn)
     }
     return float3_length(bone->spin) < limb_rests;
 }

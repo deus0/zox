@@ -57,14 +57,15 @@ static void leg_ik_solve(ecs* world, entity e, float return_t) {
         return;
     }
     const float3 ahead = float4_rotate_float3(now.now_rotation, (float3) { 0, 0, 1 });
-    const float3 up = float4_rotate_float3(now.now_rotation, float3_up);
-    const float3 facing = zox_has(e, FootFacing) ? zox_getv(e, FootFacing) : ahead;
-    const float turned = float3_length(facing) > 0.01f ? float3_angle_about(ahead, facing, up) : 0;
-    // the foot level: its world turn the body's, turned the way it points
+    const float3 faces = zox_has(e, FootFacing) ? zox_getv(e, FootFacing) : ahead;
+    const float3 facing = float3_length(faces) > 0.01f ? float3_normalize(faces) : ahead;
+    const float4 turned = quaternion_from_to(ahead, facing);
+    const float3 up = float4_rotate_float3(quaternion_rotate(turned, now.now_rotation), float3_up);
+    // the foot's sole down as its body has it, turned to the way it points: with its body tipped over it (getting up) that levels it
     const float step = zox_has(e, FootStep) ? fmaxf(0, zox_getv(e, FootStep)) : 0;
     const ik_leg_bend bend = { .hip = thigh_point, .hips = hips_rotation, .upper = a, .lower = b, .upper_rest = upper_rest, .lower_rest = lower_rest,
-        .pole = float3_turn_about(ahead, up, turned * 0.5f),    // the knee ahead
-        .foot = quaternion_rotate(quaternion_rotate(quaternion_from_axis_angle(up, turned), now.now_rotation),
+        .pole = float3_normalize(float3_add(ahead, facing)),    // the knee ahead, half way round to its toes
+        .foot = quaternion_rotate(quaternion_rotate(turned, now.now_rotation),
             quaternion_from_euler((float3) { ik_foot_roll * sinf(step * 2 * (float) M_PI), 0, 0 })) };
     ik_leg_turns turns = ik_leg_solve(world, &leg, &bend, target->value);
     // past its ankle's limit the foot rolls: the ankle moved over its toes or heel, the leg bent to there again

@@ -33,7 +33,9 @@ void head_steady_system(iter* it) {
         const float3 up = zox_valid(owner) && zox_has(owner, Gravity3D) ? physics3_up(zox_getv(owner, Gravity3D)) : float3_up;
         const float3 body_up = float4_rotate_float3(now.now_rotation, float3_up);
         const float upright = float3_dot(body_up, up);
-        const float share = head_level_share * float_smoothstep((upright - 0.3f) / 0.4f);
+        // (getting up it looks where it will)
+        const byte rises = body_rises(world, skeleton);
+        const float share = head_level_share * (rises ? 1 : float_smoothstep((upright - 0.3f) / 0.4f));
         const float4 level = share > 0 ? quaternion_rotate(quaternion_from_to(body_up, up), now.now_rotation) : chest;
         const float4 stand = share > 0 ? quaternion_normalize2(quaternion_slerp(chest, level, share)) : chest;
         HeadLook* looks = zox_getm(skeleton, HeadLook);

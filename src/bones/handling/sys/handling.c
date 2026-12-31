@@ -421,13 +421,14 @@ static void handling_body_run(ecs* world, const handling_body* b, body_handling*
     if (h->kind && (!able || (h->kind > handling_reach && !zox_valid(h->body)) || (h->body && !handling_box(world, h, &found)))) {
         body_let_go(world, b->owner);
     }
+    const byte rises = body_rises(world, b->skeleton);      // its hands get it up (rise.c)
     obb place = obb_aligned(h->point, float3_zero);
     const obb* box = h->kind && h->body && handling_box(world, h, &found) ? &found : NULL;
     int busy = 0;
     for (int i = 0; i < b->count; i++) {
         limb_hold* l = &zox_getm(b->limbs[i].root, LimbHold)->value;
         const byte its = l->state == limb_reaching || l->state == limb_on;
-        if (its && (!h->kind || l->body != h->body)) {
+        if (its && !rises && (!h->kind || l->body != h->body)) {
             handling_limb_let(world, b, l);
         } else {
             busy += its;
@@ -450,7 +451,7 @@ static void handling_body_run(ecs* world, const handling_body* b, body_handling*
     }
     handling_loaded(world, b, h, box, pulled);
     handling_bent(world, b, h, box, dip);
-    if (zox_has(b->skeleton, Balance)) {
+    if (zox_has(b->skeleton, Balance) && !rises) {
         handling_brace(world, b, h, &zox_get(b->skeleton, Balance)->value);
     }
 }

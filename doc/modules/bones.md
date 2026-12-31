@@ -132,7 +132,7 @@ bone bodies) and XR's; one further off has the walk's swing alone.
 
 ## Balance
 
-`bones/sys/balance.c` (`Balance` on a near body's skeleton), `ik/sys/head_steady.c` (its head). Steady, stumbling, falling,
+`bones/sys/balance.c` (`Balance` on a near body's skeleton), `ik/sys/head_steady.c` (its head), `handling/sys/rise.c` (getting up). Steady, stumbling, falling,
 down, getting up: one body goes through them by its own weight, nothing plays an animation.
 
 - Its shove is what changed its velocity that it didn't mean: a hit's kick, another body, a held push. Its own move says what it
@@ -151,12 +151,20 @@ down, getting up: one body goes through them by its own weight, nothing plays an
 - Seen from, it falls as any other. A first person view goes over with its head, its eyes kept over the ground it lies on
   (`head_camera_lift`). A headset's view stays the player's, its height and facing held (`xr_body_now`): they see their body
   lying there, and no ghost for so short a fall.
-- It gets up facing the way it did as it fell (`facing`). It rolls as it lies: a first person view came up 36 degrees off.
+- It gets up by its own hands, knees and feet (`body_rise_system`), each on its place on the ground: rolled over onto its front, pressed up onto
+  hands and knees, one foot ahead and a hand on that knee, up over it, then it steps round to the way it faced (`facing`).
+  - its limbs lead: `rise.c` says where they go and how its body lies on them (`turns`, `held`, its lean) and how much of a state is `done`.
+    `balance_fallen` turns its box there and goes on to the next. A palm or a foot off its place, or a box left behind, holds it where it is
+  - by its bones' lengths, so any two legs do it. Without arms its chest stays down till its knees are in. Another number of legs, or propped up
+    against something, it's turned upright as its legs unfold
+  - a palm can't lie flat under a chest that low: it counts as down within `rise_hand_high`, and flattens as the chest goes up
+  - 1.8 seconds from its front, 2.4 from its back or its side
+- Its gear goes back on as it was worn: a helmet kept the tilt it lay at.
 - Put somewhere else as it stumbles (a portal, a respawn) it goes on stumbling, turned as its body is; its feet still at the old
   place don't hold it. They did: it was metres off balance, and fell (a hang, 3 runs in 14).
 - A head not seen from is level by its body's heading (`head_level_share`) and holds its look (`LookTarget`) in the world while
   its body turns under it.
-- Tst, all manual, on bare skeletons (balance_body.c): `balance_shoved` (every side, six kinds of body), `balance_steady`
+- Tst, all manual, on bare skeletons (balance_body.c): `balance_shoved` (every side, six kinds of body), `balance_rises` (up again), `balance_steady`
   (moving as it means to, its head and look), `balance_held` (walls, pinned, killed or gone far as it lies, seen from).
   By the engine's own frames: `balance_fall` (a villager on real ground), `fall_view` (a first person view).
 - It costs a body 0.08 microseconds steady, 1.5 stumbling, its head 0.23 (release, 128 bodies, 2026-12-25, `perf_locomotion`).

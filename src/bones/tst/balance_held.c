@@ -52,14 +52,14 @@ static byte zox_tst_balance_held_run_into(ecs* world, float speed) {
 
 static void zox_tst_balance_held_pin(ecs* world) {
     const zox_tst_balance_body* b = zox_tst_balance_held_begin(world);
-    zox_tst_balance_held_shove(world, b, balance_rising);
+    zox_tst_balance_held_shove(world, b, balance_rolling);
     const float4 lying = zox_getv(b->body.owner, Rotation3D);
-    byte last = balance_rising;
+    byte last = balance_rolling;
     for (int f = 0; f < 480; f++) {
         zox_setv(b->body.owner, Rotation3D, lying);
         zox_tst_balance_run(world, 1, zox_tst_balance_held_dt);
         const byte state = zox_tst_balance_of(world, b)->state;
-        zox_tst_balance_held_tries += state == balance_down && last == balance_rising;
+        zox_tst_balance_held_tries += state == balance_down && last > balance_down;
         last = state;
     }
     for (int f = 0; f < 300; f++) {

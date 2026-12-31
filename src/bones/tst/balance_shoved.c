@@ -16,7 +16,7 @@
 #define zox_tst_balance_shoved_hard 14.0f
 #define zox_tst_balance_shoved_push 60.0f       // metres a second squared, for zox_tst_balance_shoved_push_time
 #define zox_tst_balance_shoved_push_time 0.15f
-#define zox_tst_balance_shoved_turn_most 30.0f  // radians a second
+#define zox_tst_balance_shoved_turn_most 36.0f  // radians a second: a hand turned right over as it reaches for the ground is at 34
 #define zox_tst_balance_shoved_legs_most 95.0f  // and a leg stepping to catch it (one that jumped to its place was over 100)
 
 enum { zox_tst_balance_shoved_a_hit, zox_tst_balance_shoved_a_hard, zox_tst_balance_shoved_a_push, zox_tst_balance_shoved_two_hits, zox_tst_balance_shoved_hit_30, zox_tst_balance_shoved_hit_15, zox_tst_balance_shoved_parts };
@@ -103,6 +103,7 @@ static void zox_tst_balance_shoved_run(ecs* world, int count, int part, int side
                 const byte steps = zox_getv(b->body.legs[k].thigh, FootStep) > 0;
                 m->steps += steps && !stepping[i][k];
                 stepping[i][k] = steps;
+                calm = steps ? 0 : calm;    // a foot on its way home yet
             }
         }
     }

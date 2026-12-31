@@ -13,8 +13,9 @@
 //  - its chest leans as it tips (skeleton_motion_lean), its knees bend (LandDip), its arms go out and to where it tips (brace,
 //    arm_swing.c), its head stays level (head_steady.c)
 //  - no step can reach it (balance_step_most past its hull): it falls. Its movement locked, no balance, its box tipped over by
-//    gravity, its arms out ahead of it (falling); on the ground limp (down); still a moment, it gets up at its own pace, knees
-//    bent (rising), and tries again if something's in its way
+//    gravity, its arms out ahead of it (falling); on the ground limp (down); still a moment, its limbs get it up (rolling to rising:
+//    handling/sys/rise.c), its body turned no further than they have it, and it steps round to the way it faced (turning). If
+//    something's in its way it lies down and tries again
 //  - never falls: one without legs. One seen from does: a first person view goes over with its head, a headset's stays the
 //    player's (xr/fun/body.c)
 //  - its movement held by something else (dead, asleep, talking, caught): its balance is let go, that has its body
@@ -48,8 +49,11 @@
 #define balance_down_tilt 0.45f         // its up along the sky's: less it's down
 #define balance_down_time 0.7f          // seconds it lies there
 #define balance_down_most 3.0f          // and at the most, still sliding
-#define balance_rise_spin 3.0f          // radians a second, getting up
+#define balance_rise_spin 3.0f          // radians a second, turning back once it stands
 #define balance_rise_time 2.5f          // seconds: it can't, it lies down again
+#define balance_led_rate 14.0f          // a second: how closely its body goes after its limbs, getting up
+#define balance_led_spin 5.0f           // radians a second at the most
+#define balance_led_time 1.6f           // seconds a part of it takes at the most: it can't, it lies down again
 #define balance_up_tilt 0.985f          // up again: 10 degrees off
 #define balance_up_turn 0.03f           // radians off the way it faced
 #define balance_rise_turn 8.0f          // of it turned back a second
@@ -186,8 +190,8 @@ static void balance_jumped(ecs* world, entity owner, body_balance* b, float dt) 
         return;
     }
     const float4 turn = balance_turned(world, owner, b);
-    float3* ways[] = { &b->shove, &b->tip, &b->tipping, &b->reach, &b->lean, &b->facing };
-    for (byte i = 0; i < 6; i++) {
+    float3* ways[] = { &b->shove, &b->tip, &b->tipping, &b->reach, &b->lean, &b->facing, &b->heading, &b->held };
+    for (byte i = 0; i < 8; i++) {
         *ways[i] = float4_rotate_float3(turn, *ways[i]);
     }
 }
@@ -298,39 +302,40 @@ static byte balance_tip(ecs* world, entity owner, body_balance* b, balance_suppo
     return lost;
 }
 
-// going over the way it tips, as gravity turns it, whatever its balance would do
-static void balance_fall(ecs* world, entity owner, const body_balance* b, const balance_support* s, float tilt, float dt) {
+// it turns this fast from now on (radians a second, the world's), whatever else would turn it
+static void balance_spin_set(ecs* world, entity owner, float3 spin, float dt) {
     if (!zox_has(owner, Alpha3D) || !zox_has(owner, Omega3D)) {
         return;
     }
+    const physics_step step = physics_step_new(zox_has(owner, Frictioned) ? omega_dissipation3 : 0, dt);
+    const float3 local = physics3_world_to_body(zox_getv(owner, Rotation3D), spin);
+    zox_setm(owner, Alpha3D, float3_scale(float3_sub(local, float3_scale(zox_getv(owner, Omega3D), step.keep)), 1 / step.g));
+}
+
+// going over the way it tips, as gravity turns it, whatever its balance would do
+static void balance_fall(ecs* world, entity owner, const body_balance* b, const balance_support* s, float tilt, float dt) {
     const float3 way = float3_length(b->tip) > 1e-4f ? float3_normalize(b->tip) : s->front;
     const float start = fmaxf(balance_fall_start, float3_length(b->tipping) / s->height);
     const float speed = fminf(balance_fall_spin, sqrtf(start * start + 2 * s->gravity / s->height * (1 - tilt)));
-    const float3 spin = physics3_world_to_body(zox_getv(owner, Rotation3D), float3_scale(float3_cross(s->up, way), speed));
-    const physics_step step = physics_step_new(zox_has(owner, Frictioned) ? omega_dissipation3 : 0, dt);
-    Alpha3D* alpha = zox_getm(owner, Alpha3D);
-    alpha->value = float3_scale(float3_sub(spin, float3_scale(zox_getv(owner, Omega3D), step.keep)), 1 / step.g);
+    balance_spin_set(world, owner, float3_scale(float3_cross(s->up, way), speed), dt);
 }
 
-// how far it would face off the way it did before it fell, stood up from here
-static float balance_turned_off(ecs* world, entity owner, const body_balance* b, const balance_support* s) {
+// stood up from how it's turned now
+static inline float4 balance_stood(ecs* world, entity owner, const balance_support* s) {
     const float4 rotation = zox_getv(owner, Rotation3D);
-    const float4 stood = quaternion_rotate(quaternion_from_to(float4_rotate_float3(rotation, float3_up), s->up), rotation);
-    return float3_length(b->facing) > 0 ? float3_angle_about(float4_rotate_float3(stood, float3_forward), b->facing, s->up) : 0;
+    return quaternion_rotate(quaternion_from_to(float4_rotate_float3(rotation, float3_up), s->up), rotation);
 }
 
-// up onto its feet, turning back to the way it faced (it rolled as it lay: a first person view came up looking elsewhere)
-static void balance_rise(ecs* world, entity owner, const body_balance* b, const balance_support* s, float dt) {
-    if (!zox_has(owner, Alpha3D) || !zox_has(owner, Omega3D)) {
-        return;
-    }
-    const physics_step step = physics_step_new(zox_has(owner, Frictioned) ? omega_dissipation3 : 0, dt);
-    Alpha3D* alpha = zox_getm(owner, Alpha3D);
-    alpha->value = float3_add(alpha->value, physics3_balance(zox_getv(owner, Rotation3D), zox_getv(owner, Omega3D), s->up, step, dt, balance_rise_spin));
-    const float turn = clampf(balance_turned_off(world, owner, b, s) * balance_rise_turn, -balance_rise_spin, balance_rise_spin);
-    float3 spin = physics3_world_to_body(zox_getv(owner, Rotation3D), float3_scale(s->up, turn));
-    spin.y -= zox_getv(owner, Omega3D).y * step.keep;
-    alpha->value = float3_add(alpha->value, float3_scale(spin, 1 / step.g));
+// how far it would face off the way it did before it fell
+static float balance_turned_off(ecs* world, entity owner, const body_balance* b, const balance_support* s) {
+    return float3_length(b->facing) > 0 ? float3_angle_about(float4_rotate_float3(balance_stood(world, owner, s), float3_forward), b->facing, s->up) : 0;
+}
+
+// turned to there, no quicker than most, slower the last of it
+static void balance_turn_to(ecs* world, entity owner, float4 turns, float rate, float most, float dt) {
+    const float3 gap = physics3_rotation_turn(quaternion_rotate(turns, quaternion_inverse(zox_getv(owner, Rotation3D))));
+    const float off = float3_length(gap);
+    balance_spin_set(world, owner, float3_scale(gap, off > 1e-5f ? fminf(most, off * fminf(rate, 1 / dt)) / off : 0), dt);
 }
 
 // a character's own move adds this to its velocity this frame: not a shove, however quick it is off the mark. After
@@ -376,8 +381,22 @@ void balance_release(ecs* world, entity skeleton) {
     *zox_getm(skeleton, Balance) = (Balance) { 0 };
 }
 
+// off the ground it lies on: a body with two legs over onto its front and up by its hands and knees, any other as it is
+static void balance_get_up(ecs* world, entity owner, body_balance* b, const balance_support* s, byte lies) {
+    const float4 rotation = zox_getv(owner, Rotation3D);
+    const float3 head = physics3_flatten(float4_rotate_float3(rotation, float3_up), s->up);
+    const byte crawls = lies && s->legs_all == 2 && float3_length(head) > 0.1f;
+    b->heading = crawls ? float3_normalize(head) : s->front;
+    // (the shorter way round to its front down)
+    b->side = !crawls ? 0 : float3_angle_about(float4_rotate_float3(rotation, float3_forward), float3_scale(s->up, -1), b->heading) < 0 ? -1 : 1;
+    b->turns = rotation;
+    b->done = 0;
+    balance_still(b);
+    balance_state_set(b, crawls ? balance_rolling : balance_rising);
+}
+
 // fallen: falling, down, getting up
-static void balance_fallen(ecs* world, entity owner, entity skeleton, body_balance* b, const balance_support* s, LandDip* dip, float dt) {
+static void balance_fallen(ecs* world, entity owner, entity skeleton, body_balance* b, const balance_support* s, float dt) {
     const float tilt = float3_dot(float4_rotate_float3(zox_getv(owner, Rotation3D), float3_up), s->up);
     b->time += dt;
     switch (b->state) {
@@ -388,7 +407,7 @@ static void balance_fallen(ecs* world, entity owner, entity skeleton, body_balan
                 zox_add(skeleton, Limp);
                 balance_state_set(b, balance_down);
             } else if (b->time > balance_fall_time) {
-                balance_state_set(b, balance_rising);
+                balance_get_up(world, owner, b, s, 0);
             } else {
                 balance_fall(world, owner, b, s, tilt, dt);
             }
@@ -397,24 +416,34 @@ static void balance_fallen(ecs* world, entity owner, entity skeleton, body_balan
             const byte still = float3_length(zox_getv(owner, Velocity3D)) < 0.2f;
             if (b->time > balance_down_most || (b->time > balance_down_time && still)) {
                 zox_remove(skeleton, Limp);
-                balance_still(b);
-                balance_state_set(b, balance_rising);
+                balance_get_up(world, owner, b, s, 1);
             }
             return;
         }
-        default:
-            // up off its knees and hands
-            dip->value = 1;
-            b->brace = float_lerp(b->brace, 0.5f, 1 - expf(-balance_calm_rate * dt));
-            if (tilt > balance_up_tilt && (fabsf(balance_turned_off(world, owner, b, s)) < balance_up_turn || b->time > balance_rise_time)) {
+        default: {
+            const byte turns = b->state == balance_turning;
+            const byte up = turns && tilt > balance_up_tilt;
+            b->brace *= expf(-balance_calm_rate * dt);
+            b->lean = turns ? float3_scale(b->lean, expf(-balance_calm_rate * dt)) : b->lean;
+            if (up && (fabsf(balance_turned_off(world, owner, b, s)) < balance_up_turn || b->time > balance_rise_time)) {
+                balance_spin_set(world, owner, float3_zero, dt);    // (its last turn carried it on past there)
                 movement_unlock(world, owner, movement_lock_fallen);
                 balance_state_set(b, balance_steady);
-            } else if (b->time > balance_rise_time) {
+            } else if (!turns && b->done >= 1) {
+                b->done = 0;
+                balance_state_set(b, b->state + 1);
+            } else if (b->time > (turns ? balance_rise_time : balance_led_time)) {
+                // something's in its way: it lies down, and tries again
                 zox_add(skeleton, Limp);
+                balance_still(b);
                 balance_state_set(b, balance_down);
+            } else if (turns) {
+                balance_turn_to(world, owner, quaternion_rotate(quaternion_from_axis_angle(s->up, balance_turned_off(world, owner, b, s)), balance_stood(world, owner, s)),
+                    balance_rise_turn, balance_rise_spin, dt);
             } else {
-                balance_rise(world, owner, b, s, dt);
+                balance_turn_to(world, owner, b->turns, balance_led_rate, balance_led_spin, dt);    // as its limbs have it (handling/sys/rise.c)
             }
+        }
     }
 }
 
@@ -509,7 +538,7 @@ void balance_system(iter* it) {
         s.right = float3_cross(s.up, s.front);
         balance_support_get(world, owner, e, bones, &s, stands && b->state < balance_falling);
         if (b->state >= balance_falling) {
-            balance_fallen(world, owner, e, b, &s, dip, dt);
+            balance_fallen(world, owner, e, b, &s, dt);
             continue;
         }
         if (stands && !s.legs_all) {

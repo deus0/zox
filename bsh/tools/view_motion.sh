@@ -4,7 +4,7 @@
 #     [--size <WxH>] [--panel <front|side|back|above|round|eyes>] [--game <name>] [--seed <n>] [--out <folder>] [--nobuild]
 #   - motions: death, shove (a light one, a hard one), walk, run, stop, stairs, slope, punch, reach, stand,
 #     punch_wall, reach_wall, death_stairs, death_edge, jump, crouch, drop (off a ledge), crossing (two villagers and a guard on
-#     stone), ice (the same three, from stone onto ice); or all. --shove <m/s>: a shove's, both of them, and those three's one; --grip:
+#     stone), ice (the same three, from stone onto ice), rise_back, rise_front, rise_side (knocked over that way and up again); or all. --shove <m/s>: a shove's, both of them, and those three's one; --grip:
 #     the floor's, the ice's
 #   - <folder>/<motion>_<kind>.gif and .mp4 (it needs ffmpeg), both unless one's asked for; _strip.png: eight moments from
 #     its left; .txt: how far a planted foot slid, a hand from what it reached for, how deep a bone went into its ground, how
@@ -19,7 +19,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/../.."
 source bsh/devops/pictures.sh
-all=death,shove,walk,run,stop,stairs,slope,punch,reach,stand,punch_wall,reach_wall,death_stairs,death_edge,jump,crouch,drop,crossing,ice
+all=death,shove,walk,run,stop,stairs,slope,punch,reach,stand,punch_wall,reach_wall,death_stairs,death_edge,jump,crouch,drop,crossing,ice,rise_back,rise_front,rise_side
 [[ $# -gt 0 && "$1" != --* ]] || { echo "!! which motions? ${all}"; exit 1; }
 command -v magick > /dev/null || { echo "!! needs imagemagick"; exit 1; }
 motions="$1"

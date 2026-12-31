@@ -87,9 +87,8 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
         body goes (`balance_carry`). Falls too often? The balancer is improved, the push doesn't come back ([feet.md](../plans/feet.md))
         The plan is agreed ([feet.md](../plans/feet.md)), its steps 1 to 3 begun as one piece, npcs first and the player tried by hand before it's kept. Counted
         beforehand: grip alone makes more people fall, as sliding feet are what saves them today, so quicker steps come with it
-        Steps 1 to 3 are built. Next is getting up, before the legs walk by themselves: today the whole body swings upright straight as a plank,
-        spinning to where it faced, in half a second. It should roll over, press up on its hands, get a knee and a foot under it and stand from there
-        ([step 5](../plans/feet.md#steps))
+        Steps 1 to 3 are built, and getting up by its own hands, knees and feet. Next the legs walk by themselves (step 4), and a hand or a foot slips on ice as
+        it gets up
         Grip first, by the block's friction. Shown on ice too: people slip over on it and slide, their feet going from under them (2026-12-30)
         After it: steering tried again with better eyes. The brain that lost had 3 senses for what's in its way (left, ahead, right),
         a person and a wall felt the same. A fan of 7 to 9 looks, how far each is clear, people apart from walls and whether they come nearer, and a turn as

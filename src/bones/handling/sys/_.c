@@ -1,4 +1,5 @@
 #include "handling.c"
+#include "rise.c"
 #include "hands.c"
 #include "probe.c"
 
@@ -26,6 +27,15 @@ void zox_systems_handling(ecs* world) {
         zoxp_follow,
         loose_ones,
         [out] SurfaceProbe
+    );
+    // a fallen body up by its own limbs, before its hands are placed
+    zox_system(
+        body_rise_system,
+        zoxp_follow,
+        [in] rendering3.BoneLinks,
+        [out] bones.Balance,
+        [none] bones.Skeleton,
+        [none] physics.SimulationNear
     );
     // after physics moved it all and the swings had the arms: the hands on what they touch, where it is now
     zox_system(

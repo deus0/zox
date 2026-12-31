@@ -2,6 +2,7 @@
 //  (bsh/tools/view_motion.sh, which makes its clips of what's written here)
 //  - death, shove (a hit, then one that floors it), walk, run, stop, stairs, slope, punch, reach, stand: it lands, stands a
 //    moment, and it's done to it as the game does it. A reach and a punch into a wall, a death on stairs and over an edge too
+//  - rise_back, rise_front, rise_side: knocked over that way, and up again
 //  - crossing, ice: two villagers and a guard side by side, one walks on, one stops and turns round, one runs, and near its end the
 //    first is shoved. Stone all the way, or the realm's ice from view_motion_ice_at (--view-motion-grip is then the ice's)
 //  - alone in a world of its own: a stone floor in chunks of air, a smooth terrain for a slope. By every system the game
@@ -44,12 +45,14 @@
 #define view_motion_cast 3              // who crosses it
 #define view_motion_cast_apart 1.0f     // metres
 #define view_motion_cast_room 1.7f      // of one's
+#define view_motion_floors 9.0f         // metres a second: a kick that knocks one over
 #define view_motion_there 9.0f          // metres ahead a crowd turns round at
 #define view_motion_lanes 1.4f         // metres between one counted and the next: none knocks another over
 
 enum { view_motion_death, view_motion_shove, view_motion_walk, view_motion_run, view_motion_stop, view_motion_upstairs,
     view_motion_upslope, view_motion_punch, view_motion_reach, view_motion_stand, view_motion_punch_wall, view_motion_reach_wall,
-    view_motion_death_stairs, view_motion_death_edge, view_motion_jump, view_motion_crouch, view_motion_drop, view_motion_crossing, view_motion_ice, view_motions };
+    view_motion_death_stairs, view_motion_death_edge, view_motion_jump, view_motion_crouch, view_motion_drop, view_motion_crossing, view_motion_ice,
+    view_motion_rise_back, view_motion_rise_front, view_motion_rise_side, view_motions };
 typedef struct {
     const char* name;
     float seconds;      // filmed, after it stood
@@ -58,7 +61,8 @@ typedef struct {
 static const view_motion_kind view_motion_kinds[view_motions] = { { "death", 4, 0 }, { "shove", 7, 0 }, { "walk", 4, 1 },
     { "run", 3, 1 }, { "stop", 3.5f, 1 }, { "stairs", 5, 1 }, { "slope", 4, 1 }, { "punch", 3, 0 }, { "reach", 3, 0 }, { "stand", 10, 0 },
     { "punch_wall", 3, 0 }, { "reach_wall", 3, 0 }, { "death_stairs", 5, 0 }, { "death_edge", 5, 0 },
-    { "jump", 4, 1 }, { "crouch", 5, 1 }, { "drop", 3, 1 }, { "crossing", 12, 1 }, { "ice", 12, 1 } };
+    { "jump", 4, 1 }, { "crouch", 5, 1 }, { "drop", 3, 1 }, { "crossing", 12, 1 }, { "ice", 12, 1 },
+    { "rise_back", 8, 0 }, { "rise_front", 8, 0 }, { "rise_side", 8, 0 } };
 static const char* view_motion_cast_kinds[view_motion_cast] = { "villager", "guard", "villager" };
 
 enum { view_motion_opens, view_motion_generates, view_motion_lays, view_motion_builds, view_motion_lands, view_motion_films, view_motion_ends };
@@ -309,6 +313,16 @@ static void view_motion_do(ecs* world, ViewMotion* view, float t) {
             if (view->step == 0 || (view->step == 1 && t > 2)) {
                 view_motion_hit(world, e, view->shove > 0 ? view->shove : view->step ? 13 : 3);
                 view->step++;
+            }
+            return;
+        case view_motion_rise_back:
+        case view_motion_rise_front:
+        case view_motion_rise_side:
+            if (!view->step) {
+                const float speed = view->shove > 0 ? view->shove : view_motion_floors;
+                physics3_kick(world, e, view->motion == view_motion_rise_side ? (float3) { speed, 0, 0 } :
+                    (float3) { 0, 0, view->motion == view_motion_rise_back ? -speed : speed });
+                view->step = 1;
             }
             return;
         case view_motion_punch:

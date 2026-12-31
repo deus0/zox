@@ -4,9 +4,11 @@
 
 typedef struct { float3 up, right, front; } handling_ways;
 
+// lying on its front it faces the way its head is
 static handling_ways handling_ways_get(float4 rotation, float3 up) {
     handling_ways w = { .up = up };
-    const float3 front = physics3_flatten(float4_rotate_float3(rotation, float3_forward), up);
+    const float3 ahead = float4_rotate_float3(rotation, float3_forward);
+    const float3 front = physics3_flatten(float3_sub(ahead, float3_scale(float4_rotate_float3(rotation, float3_up), float3_dot(ahead, up))), up);
     w.front = float3_length(front) > 0.05f ? float3_normalize(front) : float3_forward;
     w.right = float3_cross(w.up, w.front);      // +x
     return w;

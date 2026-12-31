@@ -217,10 +217,7 @@ Each is filmed beside today's from the same shoves (`view_motion`) and counted b
 | 4 | walking and running by the legs: the move only says how fast, feet land and press for it | `character3_move_system`, `feet_plant_system` | walk, run, stop, turn, stairs, slope |
 | 5 | falling by weight alone, upright by the hips' muscles, up again by hands and knees | `balance_fall`, `balance_rise`, `Balanced` off for these | falls, getting up |
 
-What can't go by muscles yet: getting up. A lying body needs its hands and knees to press as feet do, so its turn from outside goes last, and stays if step 5 can't do it.
-
-**Getting up comes before step 4** (2026-12-30): on the ice film it's what looks out of place, all else is natural. The first pass has the parts of it by
-the body's own limbs, its hands, knees and feet each held where they press, and the turn from outside no quicker than those get it up.
+What can't go by muscles yet: the turn of a body getting up. [Its limbs](#getting-up) lead it, built before step 4. The turn goes last, and stays if step 5 can't do it.
 
 **Good enough**, 30 frames a second: nobody unshoved falls on stone in 10 minutes. Shoved at 2.5, at most 1 in 10 falls, at 3.5 at most 1 in 3. The same within a few in a hundred at 60 and 15.
 
@@ -234,6 +231,55 @@ beside about 4900 for all the above. A guess till it's measured.
   end one is shoved
 - Nothing's acted: they're told where to go and the ground does the rest. If nobody slips the ice's number goes down (real ice is 0.05 to 0.1), no code
 - The same film on stone beside it, and today's on ice, where all of them stroll across
+
+## Getting up
+
+Before step 4 (2026-12-30): on the ice film it's what looks out of place, all else is natural. A lying body was turned upright as a plank, legs together,
+spinning to where it faced, in half a second. Now it's got up by its hands, knees and feet, each held where it presses.
+
+Each is a state of `Balance`, for a body with two legs:
+
+| State | What it does | Done when |
+|---|---|---|
+| `balance_down` | lies there, limp | it's still, 0.7 s at least |
+| `balance_rolling` | from its back or side over to its front, the shorter way: the upper arm reaches across, that side's knee is drawn up | it's nearly on its front. Skipped when it's on it already |
+| `balance_pressing` | palms flat beside its chest, elbows straighten, hips go back and up as the knees come in under them: on hands and knees | its shoulders are as high as its arms are long, its hips as high as its thighs |
+| `balance_kneeling` | one foot planted ahead, that hand to its knee, the other hand off last | the foot is down and its hips are over it halfway |
+| `balance_rising` | hips up over that foot, the other foot follows, its chest last | it stands |
+| `balance_turning` | round to the way it faced, by stepping | it faces there. Only now can it be moved |
+
+- **Where the limbs go** is one new system, `body_rise_system` (`handling/sys/rise.c`), by the lengths of its own bones, so any genes' body does it. Hands go by `LimbHold`, as they
+  do to a crate or a wall, feet and knees by `IKTarget` and `leg_ik_system`. Both are held where they press by `BoneBound`
+- **How high it is** comes from them: its shoulders no higher than its arms on the ground, its hips no higher than its thighs or its foot. The skeleton is put there, off
+  its box, as `FeetDrop` puts it lower now
+- **Its turn** is still from outside (`Alpha3D`, `balance_fallen`), but to where the limbs have its trunk, and it waits for them: a stage goes on only while its hands and knees are where
+  they press and its body has kept up. Its chest leans ahead of its hips by the balance's own lean, so the chest is last
+- **Pinned**, a stage takes too long: it goes limp, lies there and tries again, as today
+- **No arms**: the same, its chest on the ground till its knees are in. **Other legs than two**: turned upright as slowly as its legs fold under it and stretch
+- **The view**: a first person's eyes are on its head, so they go up as it does. A headset's isn't turned at all
+- No new store, phase or global, nothing in `src/_`. `Balance` gets where the limbs have its body
+
+What came of it (2026-12-30): up in 1.8 seconds from its front, 2.4 from its back or its side, at 60 and 30 frames a second alike (tst `balance_rises`).
+
+- a palm can't lie flat under a chest on the ground, so a hand counts as down a little over it, and one caught under its body presses from where it is
+- hands stay on the ground till the foot ahead is down. Sent to the knee sooner they went up past the face
+- on ice it gets up the same, it only lies there longer as it slides. A hand or a foot doesn't slip as it presses: they're held, not gripping yet (step 4)
+
+Settled with it: the resting centre of mass isn't kept for now, 0.3 ms over all threads is fine. It's still a choice for the headset. The slides over 1 cm go with
+step 4. A hit stays the same speed whatever a body weighs.
+
+### Where step 4 starts
+
+Not begun, it waits for a go (2026-12-30). What's there for it:
+
+- hands and knees getting up are still held to a place in the world (`LimbHold`, `BoneBound`). To slip on ice they need the grip a standing foot has
+  (`sys/stand.c`), and the state then falls back by itself: `rise_goes_on` already waits for a palm or foot that's off its place, too long and it lies down again
+- a planted foot still slides over 1 cm at times, walking and stepping
+- the bare fixture's floor stops limbs only where a test asks (`zox_tst_balance_floor`). On for `balance_shoved` too, short and crouched bodies' stepping legs
+  jump at 101 to 148 radians a second (95 allowed). Not looked into: a step may go through the ground there
+- a hand turned over as it reaches for the ground goes 34 radians a second, so `balance_shoved` allows 36 (it was 30)
+- what getting up costs isn't measured. A body that's up leaves `body_rise_system` at its first line
+- look at it with `bash bsh/tools/view_motion.sh rise_back` (`rise_front`, `rise_side`), `--panel side`, `--grip 0.15` for ice, `--kind guard`
 
 ## I'd stop and ask when
 

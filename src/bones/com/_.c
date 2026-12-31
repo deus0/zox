@@ -44,8 +44,9 @@ zoxc_float2(LeanStick);      // on a skeleton whose right hand leans on what it 
 zoxc_float(FeetDrop);       // metres its planted feet hold its hips down past its walk's bob, too far apart to stand up over (ik/sys/feet.c)
 zoxc_float(JumpCrouch);     // seconds till it leaves the ground, crouching for it (set by its jump: characters/jump)
 zoxc_byte(WalkSpeed);
-// its balance's states: standing or walking as it means to, tipped and catching itself, going over, on the ground, getting up
-enum { balance_steady, balance_unsteady, balance_falling, balance_down, balance_rising };
+// its balance's states: standing or walking as it means to, tipped and catching itself, going over, on the ground; getting up (handling/sys/rise.c):
+//  over onto its front, up on its hands and knees, a foot planted, up over it, round to the way it faced
+enum { balance_steady, balance_unsteady, balance_falling, balance_down, balance_rolling, balance_pressing, balance_kneeling, balance_rising, balance_turning };
 typedef struct {
     float3 velocity;        // its body's last frame, what it changes from
     float3 position;        // where it was and how it was turned
@@ -58,7 +59,12 @@ typedef struct {
     float3 tipping;         // metres a second it tips
     float3 reach;           // where its feet are asked to step to catch it, from their places
     float3 lean;            // its upper body's as it tips (1 is 45 degrees)
-    float3 facing;          // the way it faced as it fell, it gets up facing it
+    float3 facing;          // the way it faced as it fell, once up it turns back to it
+    float3 heading;         // the way its head lay: it gets up facing there
+    sbyte side;             // the way round it rolls about that, 1 its left arm under it, 0 it's not up by its hands and knees
+    float done;             // 0 .. 1 of its state, getting up: how far its limbs have got
+    float4 turns;           // and how they have its body turned, the world's
+    float3 held;            // metres they hold it off where its box lies
     float brace;            // 0 .. 1: its arms out for balance, to where it goes over
     float time;             // seconds in its state
     byte state;
@@ -69,6 +75,15 @@ typedef struct {
     float3 place;           // where it stands: stood straight over its feet, eased as they land (stand_place)
 } body_balance;
 zoxc(Balance, body_balance);    // on a near body's skeleton (sys/balance.c)
+
+// getting up by its limbs
+static inline byte balance_rises(byte state) {
+    return state > balance_down && state < balance_turning;
+}
+
+static inline byte body_rises(ecs* world, entity skeleton) {
+    return zox_has(skeleton, Balance) && balance_rises(zox_get(skeleton, Balance)->value.state);
+}
 zox_tag(StandsOnFeet);          // a character that near is held and moved by what its feet press on the ground alone (GroundPush3D, sys/stand.c): an npc
 zoxc_float4(HeadLook);          // on a skeleton: its head's own turn, over the level head its body carries (ik/sys/head_steady.c)
 zoxc_double(SwingStart);

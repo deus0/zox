@@ -68,6 +68,15 @@ that changes it, and the test that observes the result. [Patterns](../patterns/_
   deletion and deferred merges. A temporary ordered view for one pass is fine; another stored source of truth is not.
 - **Few components, one value each**, generic ones reused (onboarding, House Rules).
 
+### Voxel data only gets smaller
+
+- **What a voxel takes** in a tree, on the graphics card or in a file goes down, never up. A world is mostly voxels, so a byte more in each is the biggest
+  cost there is. What makes it bigger is agreed on first, with the bytes of a chunk before and after
+  ([story](../howto/mistakes.md#voxels-made-two-bytes-for-a-limit-of-255-blocks-2026-12-30)).
+- **Many kinds, few in one place: a list there.** A chunk lists the blocks it holds and a voxel is a place in that list, so a realm can have any number
+  of blocks and a voxel stays small ([plan](../plans/unlimited_blocks.md)).
+- **Trees stay trees**: an octree's nodes merge where voxels are alike. A flat grid is made for a job and let go after it.
+
 ### Prefer simple, reversible changes
 
 - **Start with the smallest correct change**: a direct calculation, an existing helper or one component before a new

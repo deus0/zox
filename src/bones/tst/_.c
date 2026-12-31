@@ -43,6 +43,7 @@ entity zox_tst_head_camera_pitch(ecs* world, entity skeleton, float pitch) {
 #include "balance_shoved.c"
 #include "balance_steady.c"
 #include "balance_held.c"
+#include "balance_rises.c"
 #include "stand.c"
 #include "body_far.c"
 #include "tentacle_trail.c"
@@ -82,6 +83,7 @@ void zox_tsts_bones(ecs* world) {
     zox_tsts_balance_shoved();
     zox_tsts_balance_steady();
     zox_tsts_balance_held();
+    zox_tsts_balance_rises();
     zox_tsts_stand();
     zox_tsts_body_far();
     zox_tsts_render_depth_mesh(world);

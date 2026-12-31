@@ -191,7 +191,8 @@ This allows characters to:
 - Catch themselves with their hands.
 - Fall with physically connected limbs.
 - Become limp when unconscious or dead.
-- Recover from a fall when physically capable.
+- Recover from a fall when physically capable: over onto the front, up on hands and knees, a foot ahead with a hand on that knee, then up over it.
+  The limbs carry the body up, it never swings upright by itself.
 
 The desired pose and the physical pose are not necessarily identical. The difference between them is part of the character's movement.
 

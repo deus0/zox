@@ -2,6 +2,7 @@
 //  - zox_tst_balance_begin: count bodies of kinds, settled; zox_tst_balance_run: one frame, the systems that balance a body in
 //    their phases' order, its owner moved and turned by physics3's (its drag, spin and balance), its box kept on the floor
 //    (a contact's push, not its friction: terrains' collision has that, npcs/tst/balance_fall.c)
+//  - zox_tst_balance_floored: its limbs touch the floor too
 //  - zox_tst_balance_boxes: loose boxes (physics3/loose3) on its floor too; zox_tst_balance_wall: a wall across z its arms can find;
 //    zox_tst_balance_arm_count: how many arms the next have
 //  - zox_tst_balance_kick: its velocity changed as a hit's kick does (physics3_kick)
@@ -27,6 +28,7 @@ typedef struct {
 } zox_tst_balance_body;
 static zox_tst_balance_body zox_tst_balance[zox_tst_balance_bodies_max];
 static byte zox_tst_balance_arm_count = 2;
+static byte zox_tst_balance_floored = 0;    // its limbs touch the floor too (BoneGround), as terrain's collision has them
 static entity zox_tst_balance_boxes[zox_tst_balance_bodies_max];
 static int zox_tst_balance_box_count = 0;
 static float zox_tst_balance_wall = 0;      // its z, 0 none
@@ -186,6 +188,21 @@ static void zox_tst_balance_walls(ecs* world, int count) {
     }
 }
 
+// the floor's cells round a body
+static void zox_tst_balance_floor(ecs* world, const zox_tst_balance_body* b, float3 at) {
+    const entity skeleton = b->body.skeleton;
+    if (!zox_tst_balance_floored || !zox_has(skeleton, BoneGround)) {
+        return;
+    }
+    const float scale = 0.5f;
+    const int side = collider_solids3_most, half = side / 2;
+    collider_solids3* cells = &zox_getm(skeleton, BoneGround)->value.cells;
+    *cells = (collider_solids3) { { floorf(at.x / scale) - half, -half, floorf(at.z / scale) - half }, { side, side, side }, scale, { 0 } };
+    for (int x = 0; x < side; x++) {
+        memset(&cells->solid[x * side], 0xff, half);
+    }
+}
+
 static void zox_tst_balance_run(ecs* world, int count, double dt) {
     const double delta = zox_delta_time;
     zox_delta_time = dt;
@@ -216,10 +233,11 @@ static void zox_tst_balance_run(ecs* world, int count, double dt) {
         const float3 up = float4_rotate_float3(quaternion_inverse(zox_getv(e, Rotation3D)), float3_up);
         const float3 half = zox_getv(e, Bounds3D);
         if (up.y < 0.03f) {
-            // flat on its side the floor stops it turning on over
-            zox_setm(e, Omega3D, float3_zero);
+            // flat on its side the floor stops it turning on over, not rolling
+            zox_setm(e, Omega3D, ((float3) { 0, zox_getv(e, Omega3D).y, 0 }));
         }
         zox_getm(e, Position3D)->value.y = fabsf(up.x) * half.x + fabsf(up.y) * half.y + fabsf(up.z) * half.z;
+        zox_tst_balance_floor(world, &zox_tst_balance[i], zox_getv(e, Position3D));
     }
     for (int i = 0; i < zox_tst_balance_box_count; i++) {
         zox_tst_loose_land(world, zox_tst_balance_boxes[i]);
@@ -228,6 +246,7 @@ static void zox_tst_balance_run(ecs* world, int count, double dt) {
     zox_tst_balance_walls(world, count);
     zox_run(world, zox_id(spine_lean_system));
     zox_run(world, zox_id(head_steady_system));
+    zox_run(world, zox_id(body_rise_system));
     zox_run(world, zox_id(handling_hands_system));
     zox_run(world, zox_id(feet_plant_system));
     zox_run(world, zox_id(arm_ik_system));

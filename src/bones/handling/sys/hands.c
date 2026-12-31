@@ -164,8 +164,9 @@ static void hands_limb(ecs* world, const handling_body* b, const body_handling* 
     zox_set(limb->root, IKTargetRotation, { turn });
     // its elbow down and out, further the wider it holds
     const float wide = fmaxf(0, float3_dot(float3_sub(palm, limb->rest), b->ways.right) * (limb->right ? -1 : 1)) / limb->length;
-    const float aside = 0.6f + 8 * wide;
-    zox_set(limb->root, IKPole, { float3_add(float3_scale(b->ways.up, -1), float3_scale(b->ways.right, limb->right ? -aside : aside)) });
+    const byte presses = float3_dot(out, b->ways.up) > 0.5f;     // (on the ground, on its knee: its elbow out over it)
+    const float aside = presses ? 1 : 0.6f + 8 * wide;
+    zox_set(limb->root, IKPole, { float3_add(float3_scale(b->ways.up, presses ? 0.3f : -1), float3_scale(b->ways.right, limb->right ? -aside : aside)) });
 }
 
 // what its hands held pushed it back by this frame: its own doing, not a shove (balance_meant); handling_loaded has what tips it

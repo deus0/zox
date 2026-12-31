@@ -23,8 +23,12 @@ Current nightly/release blockers; keep intermittent entries here until a full gi
   frames have a set length now and it says where it stuck and how it's turned: look there if it's seen again
 - doorway_turned and doorway_wedged (2026-12-29, every run, alone): the body gets square to the doorway and stops in it, at x 8.08 and 7.93.
   doorway, walked straight, passes. They fail the same without the arms by their muscles
+- balance_fall (manual, 2026-12-30, 2 runs of 14, seen before bodies got up by their limbs too): the villager is hit, never falls when shoved hard and ends
+  70 blocks under its floor, upright, as if it had left it before the shove. Six runs with its place written down each ten frames all passed: write it down
+  again (place, velocity, `Grounded`) till one fails
 - handling_world (manual) braces or not from run to run (2026-12-26): a shoved villager meets the wall at the edge of
   what makes it brace, 0 to 29 hand frames. To be redone on a bare body, from a set pose and speed
+  2026-12-30: it braces, a palm 6cm off the bricks (1cm asked), the same before bodies got up by their limbs. Its 60 seconds are hardly enough headless
 - npc_attacks (2026-12-22, seed 666): the npc picks Shoot, then 40 seconds pass with the player's health unchanged and it stalls.
   Another run of that seed passed when a late shot landed, so its shots mostly miss. 4 of 8 runs four at once (2026-12-25)
 - walk_views (2026-12-25): fails every run since planted legs keep to their joints (fc4d6a931), crouched its feet are 3cm off the

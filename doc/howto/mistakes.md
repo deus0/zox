@@ -1,5 +1,15 @@
 # Mistakes to avoid
 
+## Voxels made two bytes for a limit of 255 blocks, 2026-12-30
+A realm could hold 255 blocks as a voxel was a byte. The first plan made it two bytes everywhere. In a tree it cost nothing that showed, as a node was 16
+bytes with either, so it was measured as free. It wasn't: eight voxels of a byte fit where a node's pointer is and eight of two bytes don't, so it shut out
+the small nodes, a full chunk of 9.4 KB in place of 74.9, 8 times less. Then the grid sent to the graphics card doubled for each mesh, and that was taken as the price.
+The plan before it was right: the tree as it is, and a list on each chunk of the blocks it holds.
+- Voxel data only gets smaller, in trees, on the graphics card and in files. What makes it bigger is agreed on first, with its bytes for a chunk before and after
+- A limit on how many there are is lifted by a list where they're used, not by a wider number in every voxel. A chunk holds few kinds, a realm many
+- "It costs nothing" is asked of what comes next too: what does it rule out?
+- A plan that differs from what was said is shown as that, before it's built
+
 ## Chests never gave a block, 2026-12-29
 A chest's roll asked `zox_has(block, ItemLink)` before it took the block's item. A link is a pair, so that's always no, and every block rolled came
 out as food. Its tests rolled the kinds, never an item out of a realm.
