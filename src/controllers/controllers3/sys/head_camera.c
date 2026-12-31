@@ -74,6 +74,35 @@ static float3 head_camera_sway(ecs* world, entity skeleton, entity head) {
     return float3_scale(float4_rotate_float3(quaternion_inverse(zox_getv(head, Rotation3D)), sway), 1 / (zox_has(skeleton, Scale1) ? zox_getv(skeleton, Scale1) : 1));
 }
 
+#define head_camera_off 0.1f        // metres its eyes stop before a wall
+
+// how far its eyes have to come back into its body, a solid box right before them, in its head's space: they're past what's solid of it,
+//  and it'd see into the wall it's up against. Not by a portal: its eyes go in first
+static float3 head_camera_wall(ecs* world, entity skeleton, entity head, float3 eyes) {
+    const entity character = zox_get_parent(world, skeleton);
+    if (!zox_valid(character) || !zox_has(character, Bounds3D) || zox_has(character, ColliderHole)) {
+        return float3_zero;
+    }
+    const float scale = zox_has(skeleton, Scale1) ? zox_getv(skeleton, Scale1) : 1;
+    const float4 rotation = zox_getv(head, Rotation3D);
+    const float3 at = float3_add(zox_getv(head, Position3D), float4_rotate_float3(rotation, float3_scale(eyes, scale)));
+    const float3 up = character_up(world, character), middle = zox_getv(character, Position3D);
+    const float3 from = float3_add(middle, float3_scale(up, float3_dot(float3_sub(at, middle), up)));     // over its feet, as high
+    const float3 out = float3_sub(at, from);
+    const float length = float3_length(out);
+    if (length < 0.01f) {
+        return float3_zero;
+    }
+    const float3 to = float3_add(from, float3_scale(out, (length + head_camera_off) / length));
+    float along;
+    float3 normal;
+    collider_boxes3 boxes = collider_boxes3_gather(world);
+    const byte hit = collider_boxes3_ray(&boxes, from, to, &along, &normal) >= 0;
+    collider_boxes3_dispose(&boxes);
+    const float back = hit ? fminf(length, (1 - along) * (length + head_camera_off)) : 0;
+    return float3_scale(float4_rotate_float3(quaternion_inverse(rotation), out), -back / (length * scale));
+}
+
 void head_camera_bob_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
@@ -92,6 +121,7 @@ void head_camera_bob_system(iter* it) {
         eyes.y += bob->value * (1 - head_camera_bob);
         eyes = float3_sub(eyes, float3_scale(head_camera_sway(world, e, head), 1 - head_camera_bob));
         eyes = float3_add(eyes, head_camera_lift(world, e, head, eyes));
+        eyes = float3_add(eyes, head_camera_wall(world, e, head, eyes));
         zox_setm(camera, LocalPosition3D, eyes);
     }
     zox_sys_on_end();
