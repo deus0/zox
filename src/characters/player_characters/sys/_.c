@@ -42,9 +42,4 @@ void zox_systems_player_characters(ecs* world) {
         0
     );
     zox_disable(zox_id(character_journal_system));
-    // one that asks can be disabled (quit before its chunk is in)
-    zox_observe_disabled(character_journal_asked, EcsOnAdd, [none] player_characters.CharacterJournalLoad);
-    zox_observe_disabled(character_journal_asked, EcsOnAdd, [none] player_characters.CharacterJournalUnload);
-    zox_observe_disabled(character_journal_asked, EcsOnAdd, [none] player_characters.CharacterJournalBind);
-    zox_on_add(player3_respawn_event, [in] players.PlayerState, [none] players.Player3, [none] core.Dirty);
 }

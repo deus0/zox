@@ -3,8 +3,8 @@
 #include "fun/_.c"
 #include "ins/_.c"
 #include "ins/walker.c"
-#include "eve/_.c"
 #include "sys/_.c"
+#include "eve/_.c"
 
 void import_player_characters(ecs* world) {
     zox_module(player_characters);

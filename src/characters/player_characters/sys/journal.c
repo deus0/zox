@@ -159,8 +159,3 @@ void character_journal_system(iter* it) {
     }
     zox_sys_on_end();
 } zoxd_system(character_journal_system);
-
-static void character_journal_asked(iter* it) {
-    zox_sys_world();
-    zox_enable(zox_id(character_journal_system));
-}

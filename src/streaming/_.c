@@ -21,7 +21,6 @@ void import_streaming(ecs* world) {
     zox_module(streaming);
     zox_components_streaming(world);
     zox_systems_streaming(world);
-    // Settings
     // its settings: spawned under the settings entity, applied when one changes
     zox_events_streaming(world);
     // initialize_settings_streaming(world);

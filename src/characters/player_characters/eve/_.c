@@ -55,8 +55,59 @@ static void character_folder_begun_event(iter* it) {
     }
 }
 
+// the player's state changed (its core Dirty): at respawn its dead body saves and goes, the camera moves to its bed (it
+//  stays where it died without one) and it starts as any game does: its land streams in, then player_begin_system
+//  spawns its new character there
+void player3_respawn_event(iter* it) {
+    zox_sys_world();
+    zox_sys_begin();
+    zox_sys_in(PlayerState);
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_e();
+        zox_sys_i(PlayerState, state);
+        if (state->value != zox_player_state_respawn) {
+            continue;
+        }
+        const entity character = zox_get_link(world, e, CharacterLink);
+        if (zox_valid(character) && !zox_has(character, Dead)) {
+            continue;
+        }
+        const entity camera = player_streamer(world, e);
+        const entity realm = zox_get_link(world, zox_get_parent(world, e), RealmLink);
+        const entity terrain = zox_valid(realm) ? zox_get_link(world, realm, TerrainLink) : 0;
+        if (!zox_valid(camera) || !zox_valid(terrain)) {
+            zox_loge("[player3_respawn_event] [%s] has no camera or terrain", zox_getn(e));
+            continue;
+        }
+        if (camera != e) {
+            camera_detach(world, camera);
+        }
+        if (zox_valid(character)) {
+            zox_add(character, CharacterJournalUnload);
+            // a failed save keeps the body a while: not the player's now, nor has it a camera to take back
+            zox_set_link(world, e, CharacterLink, 0);
+            zox_set_link(world, character, CameraLink, 0);
+        }
+        if (zox_has(e, HomePosition)) {
+            game_start_camera_at(world, camera, terrain, zox_getv(e, HomePosition), float3_zero, quaternion_identity);
+        }
+        zox_add(e, Respawning);
+        zox_setv(e, PlayerStateTarget, zox_player_state_starting);  // in its Dirty observer: applied next frame
+    }
+}
+
+static void character_journal_asked(iter* it) {
+    zox_sys_world();
+    zox_enable(zox_id(character_journal_system));
+}
+
 void zox_events_player_characters(ecs* world) {
     zox_on_add(character_folder_begun_event, [none] realms.Realm, [none] saves.FolderBegun);
     zox_on_add(character_game_saving_event, [in] games.GameState, [none] games.Game, [none] core.Dirty);
     zox_on_add(player_character_state_event, [in] players.PlayerState, [none] players.Player, [none] core.Dirty);
+    // one that asks can be disabled (quit before its chunk is in)
+    zox_observe_disabled(character_journal_asked, EcsOnAdd, [none] player_characters.CharacterJournalLoad);
+    zox_observe_disabled(character_journal_asked, EcsOnAdd, [none] player_characters.CharacterJournalUnload);
+    zox_observe_disabled(character_journal_asked, EcsOnAdd, [none] player_characters.CharacterJournalBind);
+    zox_on_add(player3_respawn_event, [in] players.PlayerState, [none] players.Player3, [none] core.Dirty);
 }

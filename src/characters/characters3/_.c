@@ -9,12 +9,14 @@ byte disable_npc_positioner = 0;
 #include "ins/_.c"
 #include "fun/_.c"
 #include "sys/_.c"
+#include "eve/_.c"
 #include "dbg/_.c"
 
 void import_characters3(ecs* world) {
     zox_module(characters3);
     zox_components_characters3(world);
     zox_systems_characters3(world);
+    zox_events_characters3(world);
     set_character_settings();
     spawn_prefabs_characters3D(world);
 }

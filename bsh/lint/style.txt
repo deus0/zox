@@ -952,10 +952,6 @@ places src/cameras/cameras2/_.c 2
 places src/cameras/cameras3/sys/_.c 1
 places src/cameras/sys/_.c 1
 places src/caves/sys/_.c 2
-places src/characters/_.c 1
-places src/characters/characters3/sys/_.c 2
-places src/characters/jump/_.c 16
-places src/characters/player_characters/sys/_.c 4
 places src/chunks/chunks2/_.c 1
 places src/chunks/chunks3/animations/_.c 2
 places src/chunks/chunks3/sys/_.c 1
