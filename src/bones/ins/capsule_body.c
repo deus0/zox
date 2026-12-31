@@ -59,6 +59,13 @@ static const capsule_look capsule_looks[] = {
     { capsule_foot, 1, capsule_pale, 1, { 0.07f, 0.05f, 0.03f }, 0.05f, 0.17f },
 };
 
+// how a body of capsules looks: its capsules and what each tint is
+typedef struct {
+    const capsule_look* looks;
+    int count;
+    color_rgb tints[5];
+} capsule_design;
+
 static inline float3 capsule_side(float3 at, byte right, float height) {
     return float3_scale((float3) { right ? -at.x : at.x, at.y, at.z }, height);
 }
@@ -115,9 +122,11 @@ static void capsule_joint_set(ecs* world, entity e, const capsule_joint* j, floa
     zox_setv(e, JointCone, j->cone);
 }
 
-static void capsule_look_add(ecs* world, entity bone, const capsule_look* look, float3 joint, byte right, float height, color_rgb fur) {
-    const color_rgb tints[] = { fur, { 250, 232, 205 }, { 45, 35, 45 }, { 245, 150, 140 }, { 110, 185, 90 } };
-    const entity e = spawn_capsule_mesh(world, bone, look->radius * height, look->height * height, tints[look->tint]);
+static void capsule_look_add(ecs* world, entity bone, const capsule_look* look, float3 joint, byte right, float height, const capsule_design* design, entity eyes) {
+    const entity e = spawn_capsule_mesh(world, bone, look->radius * height, look->height * height, design->tints[look->tint]);
+    if (eyes) {
+        zox_link(world, e, CameraUnseen, eyes);
+    }
     zox_setv(e, LocalPosition3D, float3_sub(capsule_side(look->middle, right, height), joint));
     if (look->axis) {
         zox_setv(e, LocalRotation3D, quaternion_from_axis_angle((float3) { 1, 0, 0 }, (float) M_PI / 2));
@@ -125,8 +134,8 @@ static void capsule_look_add(ecs* world, entity bone, const capsule_look* look, 
 }
 
 // its skeleton, near (its bones bodies, its hands its own) from the start
-//  - faceless: its head isn't drawn, for one seen through its own eyes (its nose was in the way looking down)
-entity spawn_capsule_body(ecs* world, entity character, float height, float mass, color_rgb fur, byte faceless) {
+//  - faceless: its head isn't drawn. eyes: the camera its head isn't drawn for, its own eyes', others see it (0 none)
+entity spawn_capsule_body_design(ecs* world, entity character, float height, float mass, const capsule_design* design, byte faceless, entity eyes) {
     zox_add(character, SkeletonOwner);
     zox_setv(character, Mass, mass);
     const entity skeleton = spawn_skeleton(world, character);
@@ -146,14 +155,15 @@ entity spawn_capsule_body(ecs* world, entity character, float height, float mass
             add_to_BoneLinks(&links, e);
             capsule_bone_role(world, skeleton, e, k, right);
             capsule_joint_set(world, e, &b->joints, float3_sub(capsule_side(b->middle, right, height), joint));
-            for (uint i = 0; i < sizeof(capsule_looks) / sizeof(*capsule_looks); i++) {
-                const capsule_look* look = &capsule_looks[i];
+            const entity unseen = k == capsule_head ? eyes : 0;
+            for (int i = 0; i < design->count; i++) {
+                const capsule_look* look = &design->looks[i];
                 if (look->bone != k || (faceless && k == capsule_head)) {
                     continue;
                 }
-                capsule_look_add(world, e, look, joint, right, height, fur);
+                capsule_look_add(world, e, look, joint, right, height, design, unseen);
                 if (look->sided && !b->sided) {
-                    capsule_look_add(world, e, look, joint, 1, height, fur);
+                    capsule_look_add(world, e, look, joint, 1, height, design, unseen);
                 }
             }
         }
@@ -163,4 +173,11 @@ entity spawn_capsule_body(ecs* world, entity character, float height, float mass
     dispose_BoneLinks(&links);
     zox_add(character, SimulationNear);
     return skeleton;
+}
+
+// a bear, faceless for one seen through its own eyes (its nose was in the way looking down)
+entity spawn_capsule_body(ecs* world, entity character, float height, float mass, color_rgb fur, byte faceless) {
+    const capsule_design bear = { capsule_looks, sizeof(capsule_looks) / sizeof(*capsule_looks),
+        { fur, { 250, 232, 205 }, { 45, 35, 45 }, { 245, 150, 140 }, { 110, 185, 90 } } };
+    return spawn_capsule_body_design(world, character, height, mass, &bear, faceless, 0);
 }

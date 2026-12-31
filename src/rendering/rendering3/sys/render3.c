@@ -63,6 +63,9 @@ void basic3_render_system(iter* it) {
             continue;
         }
         camera_filtering_check();
+        if (renderer_camera && zox_get_link(world, e, CameraUnseen) == renderer_camera) {
+            continue;
+        }
         if (!zox_has(e, RenderAtCamera) && !basic3_in_view(world, e, &matrix->value, planes)) {
             continue;
         }
