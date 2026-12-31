@@ -5,8 +5,8 @@
 #include "../eve/quantity_zero.c"
 
 void zox_systems_items(ecs* world) {
-    // NOTE: Timing issues due to Queue Clearing
-    // main thread: it starts a swing with skeleton_swing_begin, which writes where swing_mark_system reads (the skeleton should answer an ask)
+    // NOTE: Timing issues due to Queue Clearing; main thread on purpose: item_activate_system also starts a swing with
+    //  skeleton_swing_begin, the same write the swing observer makes, so it stays where its writes are read on the main thread
     zox_system_1(
         item_activate_system,
         zoxp_spawn,
@@ -14,10 +14,10 @@ void zox_systems_items(ecs* world) {
         [in] items.Quantity,
         [none] ItemBlock
     );
-    // main thread: the same swing write as item_activate_system
-    zox_system_1(
+    // worker: asks for a swing with the ItemSwingAsked tag, one observer answers it at the merge (eve/swing.c)
+    zox_system(
         item_swing_system,
-        zoxp_spawn,
+        zoxp_update,
         [in] timers.Activate,
         [none] items.Sword
     );

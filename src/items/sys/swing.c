@@ -1,5 +1,5 @@
-// NOTE: A sword used (Activate, its press): its user's swing starts, a cut (bones/dat/swings.c zox_swing_cut: raised by
-//  the head, down across, the blade kept in view); only its animation, no hit of its own yet
+// NOTE: A sword used (Activate, its press): a swing is asked here on a worker with the ItemSwingAsked tag, one observer
+//  answers it at the merge (eve/swing.c), the only writer of the skeleton's swing fields
 void item_swing_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
@@ -11,10 +11,7 @@ void item_swing_system(iter* it) {
         if (activate->value != zox_dirty_active) {
             continue;
         }
-        const entity user = zox_get_parent(world, e);
-        if (zox_valid(user) && !zox_has(user, Dead)) {
-            skeleton_swing_begin(world, user, e, zox_current_time, zox_getv(e, SwingTime), zox_swing_cut, float3_zero);
-        }
+        zox_add(e, ItemSwingAsked);
     }
     zox_sys_on_end();
 } zoxd_system(item_swing_system);

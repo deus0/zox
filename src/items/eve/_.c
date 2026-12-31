@@ -1,4 +1,5 @@
 #include "place.c"
+#include "swing.c"
 
 // an item's count changed in place (its QuantityDirty): its journal hears of it (saves)
 void item_quantity_saved_event(iter* it) {
@@ -10,5 +11,6 @@ void item_quantity_saved_event(iter* it) {
 
 void zox_events_items(ecs* world) {
     zox_on_add(item_quantity_saved_event, [none] items.Quantity, [none] items.QuantityDirty);
+    zox_on_add(item_swing_asked_event, [in] bones.SwingTime, [none] items.ItemSwingAsked);
     zox_observer(on_place_hit, EcsOnSet, [in] bones.SwingMark, [none] bones.Skeleton);
 }
