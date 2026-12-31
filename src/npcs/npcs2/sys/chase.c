@@ -35,7 +35,7 @@ void npc2_chase_system(iter* it) {
                 }
             }
         }
-        zox_getm(body, Movement2)->value = way;     // its own body's, no other writes it
+        zox_setm(body, Movement2, way);    // its own body's, no other writes it
     }
     zox_sys_on_end();
 } zoxd_system(npc2_chase_system);

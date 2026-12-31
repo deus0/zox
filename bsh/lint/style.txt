@@ -114,6 +114,7 @@ globals src/cameras/fun/player.c 1
 globals src/caves/_.c 1
 globals src/characters/_.c 1
 globals src/characters/characters2/_.c 2
+globals src/characters/characters2/ins/character.c 1 a game with more than one look sets its own
 globals src/characters/characters3/_.c 3
 globals src/characters/characters3/pre/_.c 2
 globals src/characters/jump/sys/force.c 1
@@ -125,7 +126,6 @@ globals src/collections/hash/int_hashmap.c 1
 globals src/collections/octrees/dat/nodes.c 3
 globals src/colors/_.c 2
 globals src/continents/_.c 1
-globals src/controllers/controllers3/sys/orbit.c 11
 globals src/debug/fun/amd.c 1
 globals src/debug/fun/camera.c 1
 globals src/debug/fun/canvas.c 1
@@ -223,7 +223,7 @@ globals src/huds/_.c 2
 globals src/huds/com/taskbar.c 1
 globals src/huds/fun/huds3.c 5
 globals src/huds/fun/menu_main.c 1
-globals src/huds/fun/pause_canvas.c 3
+globals src/huds/fun/pause_canvas.c 4 a game brings its own pause menu
 globals src/huds/fun/split_screen.c 1
 globals src/huds/ins/main.c 3
 globals src/huds/ins/realm_new.c 1
@@ -247,6 +247,7 @@ globals src/lights/_.c 1
 globals src/lights/lights3/sys/build_smooth.c 1
 globals src/lights/lights3/sys/gpu_mesh.c 3
 globals src/lights/lights3/sys/gpu_restore.c 4
+globals src/logs/ui/_.c 1
 globals src/maps/_.c 9
 globals src/maths/fun/rand.c 1
 globals src/maths/noise/noise_2.c 2
@@ -330,6 +331,7 @@ globals src/saves/pathing/fun/path.c 2
 globals src/saves/pathing/fun/save_dir.c 2
 globals src/saves/settings/file.c 5
 globals src/settings/fun/launch_args.c 1
+globals src/skills/skills2/fun/_.c 1
 globals src/skills/sys/melee.c 4
 globals src/sky/sky2/ins/skybox.c 1
 globals src/sky/sky3/_.c 2
@@ -346,7 +348,7 @@ globals src/stats/_.c 2
 globals src/stats/sys/world_labels.c 4
 globals src/stats/ui/_.c 1
 globals src/stats/ui/eve/icon.c 1
-globals src/stats/ui/eve/panel.c 2
+globals src/stats/ui/eve/panel.c 4
 globals src/streaming/sys/stream_end.c 3
 globals src/terminals/_.c 2
 globals src/terrains/poly/dbg/_.c 2
@@ -549,7 +551,7 @@ waits src/xr/tst/menu.c 5
 waits src/xr/tst/ui_over.c 1
 reach src/actions/eve/give.c 1
 reach src/actions/eve/wield.c 5
-reach src/actions/sys/activate.c 7
+reach src/actions/sys/activate.c 1
 reach src/actions/sys/guard.c 1
 reach src/actions/sys/hold.c 5
 reach src/actions/sys/placement_gizmo.c 3
@@ -562,6 +564,7 @@ reach src/ai/sys/glance.c 3
 reach src/ai/sys/route.c 1
 reach src/ai/sys/sight.c 1
 reach src/animations/sys/lerp_to_entity.c 1
+reach src/animations/sys/lerp_to_entity2.c 1
 reach src/animations/sys/shake.c 1
 reach src/apps/_.c 1
 reach src/apps/sdl/fun/opengl.c 4
@@ -597,6 +600,8 @@ reach src/cameras/cameras2/sys/camera2_follow_system.c 2
 reach src/cameras/cameras3/sys/follow.c 2
 reach src/cameras/sys/viewport_resize_system.c 1
 reach src/caves/sys/chunks.c 1
+reach src/characters/characters2/sys/move.c 1
+reach src/characters/characters2/sys/slow.c 1
 reach src/characters/jump/eve/jump.c 1
 reach src/characters/jump/sys/footsteps.c 2
 reach src/characters/jump/sys/force2.c 1
@@ -614,6 +619,7 @@ reach src/chunks/chunks3/sys/entities_lod.c 3
 reach src/chunks/chunks3/sys/find_neighbor.c 2
 reach src/continents/sys/land.c 1
 reach src/continents/sys/plates.c 1
+reach src/controllers/controllers2/sys/game_start.c 1
 reach src/controllers/controllers2/sys/move.c 7
 reach src/controllers/controllers3/eve/actionbar.c 1
 reach src/controllers/controllers3/eve/crouch.c 2
@@ -625,7 +631,7 @@ reach src/controllers/controllers3/sys/flying.c 3
 reach src/controllers/controllers3/sys/freeroam.c 3
 reach src/controllers/controllers3/sys/head_camera.c 7
 reach src/controllers/controllers3/sys/movement.c 6
-reach src/controllers/controllers3/sys/orbit.c 12
+reach src/controllers/controllers3/sys/orbit.c 10
 reach src/controllers/controllers3/sys/primary.c 2
 reach src/controllers/controllers3/sys/raycaster.c 7
 reach src/controllers/controllers3/sys/rotation.c 6
@@ -695,17 +701,15 @@ reach src/lights/lights3/transitions/transition_queue.c 1
 reach src/logs/eve/_.c 1
 reach src/logs/ui/eve/list.c 1
 reach src/logs/ui/sys/show.c 1
-reach src/maps/sys/arrow.c 5
-reach src/maps/sys/marker.c 5
-reach src/maps/sys/npc_marker.c 1
-reach src/maps/sys/place_marker.c 7
+reach src/maps/sys/arrow.c 2
+reach src/maps/sys/marker.c 2
+reach src/maps/sys/place_marker.c 5
 reach src/maps/sys/spawn.c 19
 reach src/maps/sys/tunk_texture.c 1
 reach src/maps/sys/update.c 3
-reach src/maps/sys/view.c 5
-reach src/meshing/meshing2/eve/_.c 3
-reach src/meshing/meshing2/sys/build.c 1
-reach src/meshing/meshing2/sys/render.c 3
+reach src/maps/sys/view.c 2
+reach src/meshing/meshing2/sys/build.c 2
+reach src/meshing/meshing2/sys/render.c 4
 reach src/meshing/meshing3/sys/build_colored.c 7
 reach src/meshing/meshing3/sys/build_textured.c 7
 reach src/meshing/meshing3/sys/vox_texture.c 5
@@ -720,12 +724,16 @@ reach src/networking/sys/client.c 14
 reach src/networking/sys/connect.c 2
 reach src/networking/sys/packet_send.c 1
 reach src/networking/sys/room.c 21
+reach src/npcs/npcs2/sys/chase.c 5
+reach src/npcs/npcs2/sys/crowd.c 1
+reach src/npcs/npcs2/sys/target.c 2
 reach src/npcs/sys/can_spawn.c 1
 reach src/npcs/sys/despawn.c 1
 reach src/npcs/sys/ghost.c 1
 reach src/npcs/sys/items.c 1
 reach src/npcs/sys/population.c 3
 reach src/npcs/sys/spawn.c 5
+reach src/pals/pals2/sys/_.c 7
 reach src/pals/sys/catch.c 5
 reach src/pals/sys/collect.c 1
 reach src/pals/sys/follow.c 1
@@ -758,6 +766,7 @@ reach src/quests/sys/map_marker.c 1
 reach src/quests/ui/eve/icon.c 3
 reach src/quests/ui/sys/filter.c 1
 reach src/rendering/rendering2/sys/render_basic.c 1
+reach src/rendering/rendering2/sys/render_ui.c 1
 reach src/rendering/rendering3/eve/mesh_clone_sync.c 3
 reach src/rendering/rendering3/sys/render_chunks.c 4
 reach src/rendering/rendering3/sys/vox_instance_render_system.c 2
@@ -769,6 +778,7 @@ reach src/saves/fun/journal.c 1
 reach src/saves/settings/sys/_.c 1
 reach src/saves/sys/save_begin.c 1
 reach src/senses/sys/sensed.c 11
+reach src/senses/sys/sensed2.c 8
 reach src/settings/eve/arg.c 7
 reach src/skills/auras/sys/collide.c 2
 reach src/skills/auras/sys/dots_remove.c 4
@@ -776,11 +786,15 @@ reach src/skills/auras/sys/remove.c 3
 reach src/skills/eve/skill_hit.c 1
 reach src/skills/portals/sys/ball.c 1
 reach src/skills/portals/sys/cast.c 1
+reach src/skills/skills2/sys/_.c 2
+reach src/skills/skills2/sys/auto.c 2
 reach src/skills/sys/dots.c 1
-reach src/skills/sys/shoot.c 3
+reach src/skills/sys/projectile2_hit.c 2
+reach src/skills/sys/shoot.c 4
 reach src/skills/sys/tentacle.c 9
 reach src/skills/ui/sys/overlay.c 15
 reach src/sky/eve/_.c 3
+reach src/sky/sky2/sys/clouds.c 1
 reach src/sky/sky3/sys/drift.c 1
 reach src/sky/sky3/sys/spawn.c 4
 reach src/sounds/ins/file.c 1
@@ -796,6 +810,10 @@ reach src/stats/ui/sys/plus_buttons.c 10
 reach src/stats/ui/sys/statbar.c 4
 reach src/streaming/sys/stream_end.c 2
 reach src/streaming/sys/stream_point.c 2
+reach src/terrains/chunks2/eve/water.c 2
+reach src/terrains/chunks2/sys/inside.c 2
+reach src/terrains/chunks2/sys/linking.c 3
+reach src/terrains/chunks2/sys/stream.c 1
 reach src/terrains/poly/collisions/sys/box.c 1
 reach src/terrains/poly/collisions/sys/capsule.c 1
 reach src/terrains/poly/collisions/sys/probe.c 1
@@ -944,7 +962,7 @@ places src/chunks/chunks3/animations/_.c 2
 places src/chunks/chunks3/sys/_.c 1
 places src/classes/_.c 2
 places src/continents/sys/_.c 2
-places src/controllers/controllers2/_.c 4
+places src/controllers/controllers2/_.c 2
 places src/controllers/controllers2/sys/_.c 2
 places src/controllers/controllers3/game/_.c 1
 places src/controllers/net/_.c 11
@@ -977,7 +995,6 @@ places src/lights/_.c 2
 places src/lights/lights3/_.c 2
 places src/lights/lights3/sys/_.c 3
 places src/lights/lights3/transitions/_.c 4
-places src/meshing/meshing2/_.c 8
 places src/meshing/meshing3/_.c 2
 places src/meshing/meshing3/sys/_.c 2
 places src/meshing/meshing3/sys/settings.c 2
@@ -1004,7 +1021,7 @@ places src/pickups/sys/_.c 1
 places src/players/_.c 1
 places src/players/sys/_.c 1
 places src/plots/prof/_.c 6
-places src/projectiles/_.c 8
+places src/projectiles/_.c 12
 places src/raycasts/_.c 8
 places src/reload/eve/registers.c 2
 places src/rendering/_.c 4
@@ -1295,6 +1312,4 @@ voxels src/chunks/chunks2/fun/_.c 1 step 7
 voxels src/chunks/chunks3/fun/voxel_at.c 1 a model's bounds
 voxels src/chunks/chunks3/io/sys/block_table.c 1 step 7
 voxels src/chunks/chunks3/io/sys/save.c 1
-voxels src/terrains/tiles/scenery/sys/stand.c 1 step 7
-voxels src/chunks/chunks3/io/sys/block_table.c 1 step 6
 voxels src/terrains/chunks2/scenery/sys/stand.c 1 step 7

@@ -10,10 +10,10 @@ typedef struct {
     float2* uvs;
     int* indices;
     int quads;
-    byte liquid;
+    ushort liquid;
 } LiquidMesh2Build;
 
-static byte liquid_mesh2_tile(const LiquidMesh2Build* build, int x, int y) {
+static ushort liquid_mesh2_tile(const LiquidMesh2Build* build, int x, int y) {
     const int cx = floor_div(x, chunk2_length), cy = floor_div(y, chunk2_length);
     const TileNode* node = cx < -1 || cx > 1 || cy < -1 || cy > 1 ? NULL : build->around[(cy + 1) * 3 + cx + 1];
     return node ? getv_TileNode(node, chunk2_depth, (byte2) { x - cx * chunk2_length, y - cy * chunk2_length }) : 0;
@@ -36,7 +36,7 @@ static void liquid_mesh2_quad(LiquidMesh2Build* build, float2 from, float2 to, f
 }
 
 static byte liquid_mesh2_solid(const LiquidMesh2Build* build, int x, int y) {
-    const byte tile = liquid_mesh2_tile(build, x, y);
+    const ushort tile = liquid_mesh2_tile(build, x, y);
     return tile && tile != build->liquid;
 }
 
@@ -109,7 +109,7 @@ static void liquid_mesh2_emit(LiquidMesh2Build* build) {
 }
 
 // around: its tree in the middle of those beside it, NULL where there's none; liquid: its BlockIndex
-void build_liquid_mesh2(const TileNode* const around[9], byte liquid, MeshVertices2D* vertices, MeshUVs* uvs, MeshIndicies* indices) {
+void build_liquid_mesh2(const TileNode* const around[9], ushort liquid, MeshVertices2D* vertices, MeshUVs* uvs, MeshIndicies* indices) {
     LiquidMesh2Build build = { .around = around, .liquid = liquid };
     const byte any = around[4]->ptr || around[4]->value == liquid;     // all air or all rock has none
     if (any) {
