@@ -100,7 +100,7 @@ static inline void zox_tst_splace_check_file(ecs* world, entity chunk) {
     char* path = join_path(zox_get(zox_tst_world_realm, FolderPath)->value, filename);
     FILE* file = fopen(path, "wb");
     if (file) {
-        save_voxel_node(file, zox_get(chunk, VoxelNode));
+        save_voxel_node(file, chunk_voxels_of(world, chunk));
         save_block_datas(file, zox_get(chunk, BlockDatas));
         fclose(file);
     }
@@ -108,7 +108,7 @@ static inline void zox_tst_splace_check_file(ecs* world, entity chunk) {
     VoxelNode voxels = { 0 };
     BlockDatas datas = { 0 };
     ActiveOctree actives = { 0 };
-    zox_tst_check(load_chunk(world, zox_tst_world_realm, zox_getv(chunk, ChunkPosition), zox_getv(chunk, NodeDepth), &voxels, &datas, &actives), "no chunk file");
+    zox_tst_check(load_chunk(world, zox_tst_world_realm, zox_getv(chunk, ChunkPosition), zox_getv(chunk, NodeDepth), (chunk_voxels) { &voxels }, &datas, &actives), "no chunk file");
     zox_tst_splace_check_words(&datas, "loaded");
     collapse_ActiveOctree(&actives);
     close_VoxelNode(&voxels);

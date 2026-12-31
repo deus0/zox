@@ -1290,8 +1290,8 @@ static void combine_fit_place(ecs* world, combine_body* body, const combine_list
     const size_t volume = (size_t) length * length * length;
     byte* voxels = calloc(volume, 1);
     byte* bones = calloc(volume, 1);
-    octree_fill_grid(zox_get(fit, VoxelNode), sizeof(VoxelNode), octree_type_offset_VoxelNode, 0, depth, int3_zero, int3_zero, voxels, sizeof(byte), length, 0);
-    octree_fill_grid(zox_get(fit, BoneNode), sizeof(BoneNode), octree_type_offset_BoneNode, 0, depth, int3_zero, int3_zero, bones, sizeof(byte), length, 0);
+    octree_fill_grid(zox_get(fit, VoxelNode), sizeof(VoxelNode), octree_type_offset_VoxelNode, 0, depth, int3_zero, int3_zero, voxels, length, 0);
+    octree_fill_grid(zox_get(fit, BoneNode), sizeof(BoneNode), octree_type_offset_BoneNode, 0, depth, int3_zero, int3_zero, bones, length, 0);
     const int3 size = parts->size;
     int3 p;
     for (p.x = 0; p.x < length; p.x++)

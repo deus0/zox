@@ -1,7 +1,7 @@
 // used by physics and raycasting
 // i think const was the issue
 
-void fill_octree(VoxelNode* voctree, ushort voxel, byte depth) {
+void fill_octree(VoxelNode* voctree, byte voxel, byte depth) {
     if (!voctree) {
         return;
     }

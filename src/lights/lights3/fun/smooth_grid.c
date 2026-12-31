@@ -197,7 +197,7 @@ static inline byte smooth_grid_fill(
         if (grid->present[i]) {
             spin_lock_read(lights_locks[i]);
             octree_fill_grid(lights[i], sizeof(LightOctree), octree_type_offset_LightOctree, 0, depth, int3_zero, origin,
-                grid->lights, sizeof(byte), grid->length, 1);
+                grid->lights, grid->length, 1);
             smooth_grid_surface_fill(lights[i], sizeof(LightOctree), octree_type_offset_LightOctree, 0, depth,
                 byte3_zero, (sbyte3) { x, y, z }, origin, grid->lights, grid->length, voxels, voxels_locks);
             // blocks' light (only chunks with some): its own grid, or the brighter of it and the sky's
@@ -210,7 +210,7 @@ static inline byte smooth_grid_fill(
                 byte* block = *block_grid;
                 if (block) {
                     octree_fill_grid(glow, sizeof(LightOctree), octree_type_offset_LightOctree, 0, depth, int3_zero, origin,
-                        block, sizeof(byte), grid->length, 1);
+                        block, grid->length, 1);
                     smooth_grid_surface_fill(glow, sizeof(LightOctree), octree_type_offset_LightOctree, 0, depth,
                         byte3_zero, (sbyte3) { x, y, z }, origin, block, grid->length, voxels, voxels_locks);
                     if (!grid->block_apart) {
@@ -240,7 +240,7 @@ static inline byte smooth_grid_fill(
         stops[i] = grid->use_neighbor_depths && i != OCTREE_INDEX(0, 0, 0) && grid->voxel_depths[i] < depth ?
             grid->voxel_depths[i] : depth;
     }
-    const uint present = gpu_mesh_grid_fill(grid->voxels, sizeof(ushort), NULL, voxels, voxels_locks, depth, stops, NULL, 0, NULL);
+    const uint present = gpu_mesh_grid_fill(grid->voxels, NULL, voxels, voxels_locks, depth, stops, NULL, 0, NULL);
     for (byte i = 0; i < 27; i++) {
         grid->voxels_present[i] = (present >> i) & 1;
     }

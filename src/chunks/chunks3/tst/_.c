@@ -14,6 +14,7 @@
 #include "chunk_places.c"
 #include "edits_in_a_row.c"
 #include "edit_wide_values.c"
+#include "chunk_blocks.c"
 #include "chunk_distances.c"
 #include "active_octree_file.c"
 
@@ -26,6 +27,7 @@ void zox_tests_chunks3(ecs* world) {
     zox_tsts_edits_in_a_row(world);
     zox_tst_set_setup("edits_in_a_row", NULL, 1);
     zox_tsts_edit_wide_values(world);
+    zox_tsts_chunk_blocks(world);
     zox_tst_add("chunk_distances", zox_tst_chunk_distances_ready, zox_tst_chunk_distances_check, 10);
     zox_tst_set_setup("chunk_distances", NULL, 1);
     zox_tst_add("active_octree_file", zox_tst_active_octree_file_ready, zox_tst_active_octree_file_check, 10);

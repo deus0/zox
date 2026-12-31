@@ -36,6 +36,7 @@ void zox_systems_dungeons(ecs* world) {
         [in] chunks3.ChunkPosition,
         [out] core.GenerateCounter,
         [out] chunks3.VoxelNode,
+        [out] ?chunks3.ChunkBlocks,
         [out] ?chunks3.BlockDatas,
         [none] voxel_terrains.TerrainChunk,
         [none] dungeons.GenerateDungeons,

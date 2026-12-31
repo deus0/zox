@@ -1,8 +1,9 @@
-byte save_voxel_node(FILE* out, const VoxelNode* node) {
+byte save_voxel_node(FILE* out, chunk_voxels voxels) {
+    const VoxelNode* node = voxels.tree;
     if (!node) {
         return 1;
     }
-    const byte value = node->value; // a byte in the file
+    const byte value = chunk_block_of(voxels, node);    // its realm's number, a byte in the file
     if (fwrite(&value, sizeof(byte), 1, out) != 1) {
         zox_loge("[save_voxel_node:1] Failed to write node value.");
         return 1;
@@ -20,7 +21,7 @@ byte save_voxel_node(FILE* out, const VoxelNode* node) {
         }
         VoxelNode* children = get_children_VoxelNode(node);
         for (int i = 0; i < 8; i++) {
-            byte error = save_voxel_node(out, &children[i]);
+            byte error = save_voxel_node(out, (chunk_voxels) { &children[i], voxels.blocks });
             if (error) {
                 result = 1;
             }
@@ -34,13 +35,14 @@ void chunk3_save_system(iter* it) {
     zox_sys_world();
     zox_sys_begin();
     zox_sys_in(VoxelNode);
+    zox_sys_in(ChunkBlocks);
     zox_sys_in(ChunkPosition);
     zox_sys_out(VoxelNodeLock);
     zox_sys_in(BlockDatas);
     zox_sys_in(ActiveOctree);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_sys_i(VoxelNode, node);
+        zox_sys_voxels(voxels);
         zox_sys_i(ChunkPosition, position);
         zox_sys_o(VoxelNodeLock, lock);
         zox_sys_i(BlockDatas, datas);
@@ -75,7 +77,7 @@ void chunk3_save_system(iter* it) {
             continue;
         }
         spin_lock_read(&lock->value);
-        save_voxel_node(file, node);
+        save_voxel_node(file, voxels);
         save_chunk_sections(file, datas, actives);
         spin_unlock_read(&lock->value);
         zox_file_end(file, path);

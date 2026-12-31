@@ -100,7 +100,7 @@ static byte block_placer(ecs* world, entity realm, ushort value, entity user) {
 }
 
 // NOTE: A block item's place, at its swing's hit: where it was aimed at the swing's start (ItemPlaceAim), else now; refused
-//  unless it still fits there (multi_block_place) and some are left
+//  unless it still fits there (multi_block_place) and some are left, its player told if it's its chunk that's full of kinds
 void item_place(ecs* world, entity e, entity user) {
     BlockPlace place;
     if (zox_has(e, ItemPlaceAim)) {
@@ -116,6 +116,10 @@ void item_place(ecs* world, entity e, entity user) {
         block_placer(world, place.realm, place.value, user)))
     {
         spawn_sound_effect(world, sound_effect_out_of_range, user);
+        const entity player = zox_get_link(world, user, PlayerLink);
+        if (zox_valid(player) && multi_block_full(world, place.terrain, place.realm, place.base, place.value, place.direction)) {
+            zox_setv(player, CharacterNotice, character_notice_blocks_full);
+        }
         return;
     }
     zox_getm(e, Quantity)->value--;

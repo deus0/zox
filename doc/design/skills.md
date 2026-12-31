@@ -64,3 +64,10 @@ A necromancer's set, and what the undead and their masters use. Slow, cold and d
 - **Blight:** a dark ring on the ground, the heal zone's mirror. Grass dies in it
 - **Raise dead:** a body gets up and fights for you a while, as whichever of the undead is left of it. It gets up by its own fall turned round, wrongly ([physics.md](physics.md#the-fall-kept))
 - who uses it is seen to: people shy away, guards ask questions, and it shows on the skin over time
+
+## Hair growth
+
+- a trick more than a fight's skill: hair grows out as you watch, down the back and to the floor if it's held. On yourself, a friend, or a bald guard who didn't ask
+- it stays, so it's a way to change your look, and a barber cuts it back
+- on an enemy it falls over their eyes, and they see less till they've pushed it aside
+- hair is grown from its roots by a graph, each lock with a length, so the spell only makes that longer ([character_art.md](character_art.md))

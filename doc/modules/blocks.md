@@ -8,7 +8,7 @@ what's planned. Written 2026-11-19 with doors (src/vodes/doors). It's the state 
 
 | | what | per | saved | code |
 |---|---|---|---|---|
-| `VoxelNode` | the block id (two bytes, 1 + its index in the realm's `BlockLinks`, 0 air) | voxel, in an octree a chunk | yes, the chunk's octree | [octrees.md](octrees.md) |
+| `VoxelNode`, `ChunkBlocks` | the block: a byte, its place in the list `ChunkBlocks` of its chunk, which holds the block id (two bytes, 1 + its index in the realm's `BlockLinks`, 0 air) | voxel, in an octree a chunk | yes, the chunk's octree | [octrees.md](octrees.md) |
 | `BlockDatas` | bytes for the few voxels that need them | chunk, one packed array | yes, a section after the octree | [chunks3/fun/block_data.c](../../src/chunks/chunks3/fun/block_data.c) |
 | world block entity | a block vox model's entity (grass, a bed, a door), linked from its voxel's node | voxel with a model | **no** | [vodes/vodes3](../../src/vodes/vodes3) |
 

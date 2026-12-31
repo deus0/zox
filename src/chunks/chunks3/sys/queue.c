@@ -8,6 +8,7 @@ void voxel_update_queue_system(iter* it) {
     zox_sys_in(NodeDepth);
     zox_sys_out(VoxelNodeQueue);
     zox_sys_out(VoxelNode);
+    zox_sys_out(ChunkBlocks);
     zox_sys_out(VoxelNodeLock);
     zox_sys_out(BlockDatas);
     zox_sys_out(ActiveOctree);
@@ -36,34 +37,36 @@ void voxel_update_queue_system(iter* it) {
             // zox_voxel_queue_process
             spin_lock(&lock->value);
             update->old_value = chunk_voxel(voxels, depth->value, update->position);
-            // TODO: Grab the value when setting instead
-            if (set_chunk_voxel(voxels, depth->value, update->position, update->value, 0))
-            {
-                updated = 1;
-                // the sides it's on: their neighbours' faces against it change
-                if (sides) {
-                    const byte3 p = update->position;
-                    sides->value |= chunk_edit_sides_edited | (p.x == 0) | (p.x == last) << 1 | (p.y == 0) << 2 |
-                        (p.y == last) << 3 | (p.z == 0) << 4 | (p.z == last) << 5;
-                }
-                // its block data with it, 0 clears a removed or replaced block's
-                if (datas) {
-                    update->old_data = get_block_data(datas, update->position);
-                    const byte data[] = { update->data, update->placer };
-                    set_block_data_bytes(datas, update->position, data, update->placer ? 2 : update->data != 0);
-                }
-                // on as the update says (a block replaced or removed is off: a gravity cube dug out while on, old_active)
-                if (actives) {
-                    update->old_active = getv_ActiveOctree(actives, depth->value, update->position);
-                    if (update->old_active != update->active) {
-                        set_ActiveOctree(actives, depth->value, update->position, update->active);
-                    }
-                }
-                /*if (old_value) {
-                    a_VoxelDropQueue(drops, (VoxelDropElement) { .value = old_value, .pos = update.pos });
-                }*/
-                // zox_log("edited voxel: %ix%ix%i", update.positionl.x, update.positionl.y, update.positionl.z);
+            if (!set_chunk_voxel(voxels, depth->value, update->position, update->value, 0)) {
+                // no place left for its kind: as if it was never asked, nothing to light, drop or share
+                update->state = zox_voxel_queue_end;
+                spin_unlock(&lock->value);
+                continue;
             }
+            updated = 1;
+            // the sides it's on: their neighbours' faces against it change
+            if (sides) {
+                const byte3 p = update->position;
+                sides->value |= chunk_edit_sides_edited | (p.x == 0) | (p.x == last) << 1 | (p.y == 0) << 2 |
+                    (p.y == last) << 3 | (p.z == 0) << 4 | (p.z == last) << 5;
+            }
+            // its block data with it, 0 clears a removed or replaced block's
+            if (datas) {
+                update->old_data = get_block_data(datas, update->position);
+                const byte data[] = { update->data, update->placer };
+                set_block_data_bytes(datas, update->position, data, update->placer ? 2 : update->data != 0);
+            }
+            // on as the update says (a block replaced or removed is off: a gravity cube dug out while on, old_active)
+            if (actives) {
+                update->old_active = getv_ActiveOctree(actives, depth->value, update->position);
+                if (update->old_active != update->active) {
+                    set_ActiveOctree(actives, depth->value, update->position, update->active);
+                }
+            }
+            /*if (old_value) {
+                a_VoxelDropQueue(drops, (VoxelDropElement) { .value = old_value, .pos = update.pos });
+            }*/
+            // zox_log("edited voxel: %ix%ix%i", update.positionl.x, update.positionl.y, update.positionl.z);
             spin_unlock(&lock->value);
             update->state = zox_voxel_queue_post;
         }

@@ -154,7 +154,7 @@ static entity nodegraph_tool_read_model(ecs* world, const char* path) {
     ColorRGBs* stored = zox_getm(asset, ColorRGBs);
     resize_ColorRGBs(stored, colors);
     if (colors) memcpy(stored->value, palette, colors * sizeof(*palette));
-    const byte loaded = load_voxel_node(world, file, zox_getm(asset, VoxelNode), header[5]);
+    const byte loaded = load_voxel_node(world, file, (chunk_voxels) { zox_getm(asset, VoxelNode) }, header[5]);
     fclose(file);
     if (!loaded) {
         zox_delete(asset);

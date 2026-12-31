@@ -7,14 +7,14 @@
 // same layout as VoxelNode: children ptr first, value after it, then type
 typedef struct {
     void* ptr;
-    ushort value;
+    byte value;
     byte type;
 } TstNode;
 
 // same layout as LightOctree / SidesOctree: no type
 typedef struct {
     void* ptr;
-    ushort value;
+    byte value;
 } TstBasicNode;
 
 zox_octree_functions(TstNode, 0, offsetof(TstNode, type));
@@ -931,7 +931,7 @@ void zox_tst_octree_from_grid_check(ecs* world) {
         zox_tst_check(!zox_tst_octree_count_reducible(&root), "built from a grid with [%i] uniform branches open",
             zox_tst_octree_count_reducible(&root));
         octree_fill_grid(&root, sizeof(TstNode), octree_type_offset_TstNode, 0, zox_tst_octree_depth, int3_zero,
-            int3_zero, back, sizeof(byte), length, 0);
+            int3_zero, back, length, 0);
         zox_tst_check(!memcmp(grid, back, zox_tst_octree_volume), "from a grid and back [%i] differs", f);
         zox_tst_octree_free(&root);
     }
@@ -952,7 +952,6 @@ void zox_tst_octree_from_grid_check(ecs* world) {
 }
 
 #include "components.c"
-#include "wide_values.c"
 
 void zox_tsts_octrees(ecs* world) {
     const double timeout = 30;
@@ -970,6 +969,4 @@ void zox_tsts_octrees(ecs* world) {
     zox_tst_add("octree_leaks", zox_tst_octrees_ready, zox_tst_octree_leaks_check, timeout);
     zox_tst_add("octree_validate", zox_tst_octrees_ready, zox_tst_octree_validate_check, timeout);
     zox_tst_add("octree_components", zox_tst_octrees_ready, zox_tst_octree_components_check, timeout);
-    zox_tst_add("octree_wide_values", zox_tst_octrees_ready, zox_tst_octree_wide_values_check, timeout);
-    zox_tst_set_manual("octree_wide_values");
 }

@@ -6,7 +6,7 @@
 //    parent or child) never touch, a voxel's gap left between them, so each part's skin is closed as they move apart
 typedef struct {
     void* ptr;
-    ushort value;
+    byte value;
 } BoneNode;
 
 zoxc_octree_basic(BoneNode, 0);
@@ -14,7 +14,7 @@ create_octree_optimizer(BoneNode, 1);
 // an optional voxel volume, 1 inside and 0 outside; apparel uses it for its cloth shell and enclosed empty space
 typedef struct {
     void* ptr;
-    ushort value;
+    byte value;
 } MaskOctree;
 zoxc_octree_basic(MaskOctree, 0);
 create_octree_optimizer(MaskOctree, 1);

@@ -59,7 +59,7 @@ static inline byte* zox_tst_io_save(const VoxelNode* node, long* size_out) {
     if (!file) {
         return NULL;
     }
-    save_voxel_node(file, node);
+    save_voxel_node(file, (chunk_voxels) { (VoxelNode*) node });
     *size_out = ftell(file);
     rewind(file);
     byte* bytes = malloc(*size_out > 0 ? *size_out : 1);
@@ -78,7 +78,7 @@ static inline byte zox_tst_io_load(ecs* world, const byte* bytes, long size, Vox
     }
     fwrite(bytes, 1, size, file);
     rewind(file);
-    byte loaded = load_voxel_node(world, file, node, zox_tst_io_depth);
+    byte loaded = load_voxel_node(world, file, (chunk_voxels) { node }, zox_tst_io_depth);
     fclose(file);
     return loaded;
 }
@@ -157,7 +157,7 @@ void zox_tst_block_table_remap_check(ecs* world) {
     if (!out) {
         return;
     }
-    save_voxel_node(out, &original);
+    save_voxel_node(out, (chunk_voxels) { &original });
     // a block data, kept through the remap
     BlockDatas datas = zox_tst_datas_new();
     set_block_data(&datas, (byte3) { 3, 4, 5 }, 6);
@@ -175,7 +175,7 @@ void zox_tst_block_table_remap_check(ecs* world) {
     FILE* in = fopen(path, "rb");
     VoxelNode loaded;
     create_VoxelNode(&loaded);
-    load_voxel_node(world, in, &loaded, zox_tst_io_depth);
+    load_voxel_node(world, in, (chunk_voxels) { &loaded }, zox_tst_io_depth);
     BlockDatas loaded_datas = zox_tst_datas_new();
     load_block_datas(in, &loaded_datas);
     fclose(in);
@@ -221,7 +221,7 @@ void zox_tst_block_datas_io_check(ecs* world) {
     byte* octree_bytes = zox_tst_io_save(&node, &octree_size_bytes);
     // with block datas
     FILE* file = tmpfile();
-    save_voxel_node(file, &node);
+    save_voxel_node(file, (chunk_voxels) { &node });
     save_block_datas(file, &datas);
     const long size = ftell(file);
     zox_tst_check(size == octree_size_bytes + 3 + 2 * 5, "with two block datas it's [%li] bytes, its octree [%li]", size, octree_size_bytes);
@@ -229,7 +229,7 @@ void zox_tst_block_datas_io_check(ecs* world) {
     VoxelNode loaded;
     create_VoxelNode(&loaded);
     BlockDatas loaded_datas = zox_tst_datas_new();
-    const byte ok = load_voxel_node(world, file, &loaded, zox_tst_io_depth) && load_block_datas(file, &loaded_datas);
+    const byte ok = load_voxel_node(world, file, (chunk_voxels) { &loaded }, zox_tst_io_depth) && load_block_datas(file, &loaded_datas);
     fclose(file);
     zox_tst_check(ok, "loading a chunk with block datas failed");
     zox_tst_check(!zox_tst_io_differences(&node, &loaded), "its octree loaded back different");
@@ -238,7 +238,7 @@ void zox_tst_block_datas_io_check(ecs* world) {
     // with none: its octree only, as before
     BlockDatas none = zox_tst_datas_new();
     file = tmpfile();
-    save_voxel_node(file, &node);
+    save_voxel_node(file, (chunk_voxels) { &node });
     save_block_datas(file, &none);
     const long none_size = ftell(file);
     zox_tst_check(none_size == octree_size_bytes, "with no block datas it's [%li] bytes, not its octree's [%li]", none_size, octree_size_bytes);
@@ -250,7 +250,7 @@ void zox_tst_block_datas_io_check(ecs* world) {
     VoxelNode old;
     create_VoxelNode(&old);
     BlockDatas old_datas = zox_tst_datas_new();
-    zox_tst_check(load_voxel_node(world, file, &old, zox_tst_io_depth) && load_block_datas(file, &old_datas) && !old_datas.length,
+    zox_tst_check(load_voxel_node(world, file, (chunk_voxels) { &old }, zox_tst_io_depth) && load_block_datas(file, &old_datas) && !old_datas.length,
         "an older file loaded [%i] block datas", old_datas.length);
     fclose(file);
     // a buffer whose last entry's length byte reaches past its end is refused
@@ -294,7 +294,7 @@ void zox_tst_block_table_trunc_check(ecs* world) {
         collapse_VoxelNode(&original);
         return;
     }
-    save_voxel_node(out, &original);
+    save_voxel_node(out, (chunk_voxels) { &original });
     BlockDatas datas = zox_tst_datas_new();
     set_block_data(&datas, (byte3) { 3, 4, 5 }, 6);
     save_block_datas(out, &datas);
@@ -317,7 +317,7 @@ void zox_tst_block_table_trunc_check(ecs* world) {
     VoxelNode loaded;
     create_VoxelNode(&loaded);
     in = fopen(path, "rb");
-    const byte whole = load_voxel_node(world, in, &loaded, zox_tst_io_depth);
+    const byte whole = load_voxel_node(world, in, (chunk_voxels) { &loaded }, zox_tst_io_depth);
     fclose(in);
     zox_tst_check(whole, "the good file was refused");
     zox_tst_check(!zox_tst_io_differences(&original, &loaded), "the good file loaded [%i] voxels different",
@@ -343,7 +343,7 @@ void zox_tst_block_table_trunc_check(ecs* world) {
         // its octree: the 0, 1 byte and half cuts leave it short, refused; 1 byte short leaves it whole, loaded
         create_VoxelNode(&loaded);
         in = fopen(path, "rb");
-        const byte loaded_ok = load_voxel_node(world, in, &loaded, zox_tst_io_depth);
+        const byte loaded_ok = load_voxel_node(world, in, (chunk_voxels) { &loaded }, zox_tst_io_depth);
         fclose(in);
         if (cut == size - 1) {
             zox_tst_check(loaded_ok, "the 1 byte short cut's octree was refused");
@@ -361,7 +361,7 @@ void zox_tst_block_table_trunc_check(ecs* world) {
     fclose(out);
     in = fopen(path, "rb");
     create_VoxelNode(&loaded);
-    zox_tst_check(load_voxel_node(world, in, &loaded, zox_tst_io_depth), "a file with its first byte at 255 was refused");
+    zox_tst_check(load_voxel_node(world, in, (chunk_voxels) { &loaded }, zox_tst_io_depth), "a file with its first byte at 255 was refused");
     fclose(in);
     collapse_VoxelNode(&loaded);
     // a blocks.txt with more lines than block_table_max reads its first block_table_max, bounded
@@ -399,7 +399,7 @@ void zox_tst_load_voxel_depth_check(ecs* world) {
     rewind(file);
     VoxelNode node;
     create_VoxelNode(&node);
-    zox_tst_check(!load_voxel_node(world, file, &node, zox_tst_io_depth), "the all-1 file was loaded");
+    zox_tst_check(!load_voxel_node(world, file, (chunk_voxels) { &node }, zox_tst_io_depth), "the all-1 file was loaded");
     collapse_VoxelNode(&node);
     fclose(file);
     // a good node of depth 2 still loads, its voxels as they saved
@@ -414,11 +414,11 @@ void zox_tst_load_voxel_depth_check(ecs* world) {
         collapse_VoxelNode(&tree);
         return;
     }
-    save_voxel_node(file, &tree);
+    save_voxel_node(file, (chunk_voxels) { &tree });
     rewind(file);
     VoxelNode loaded;
     create_VoxelNode(&loaded);
-    zox_tst_check(load_voxel_node(world, file, &loaded, 2), "the good node was refused");
+    zox_tst_check(load_voxel_node(world, file, (chunk_voxels) { &loaded }, 2), "the good node was refused");
     for (byte x = 0; x < 4; x++) {
         zox_tst_check(getv_VoxelNode(&loaded, 2, (byte3) { x, 0, 0 }) == x + 1,
             "the voxel at [%i 0 0] is [%i], not [%i]", x, getv_VoxelNode(&loaded, 2, (byte3) { x, 0, 0 }), x + 1);

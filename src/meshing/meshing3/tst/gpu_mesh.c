@@ -209,7 +209,7 @@ static inline void zox_tst_gpu_time(GpuMesher* mesher, const VoxelNode* voxels, 
     const int length = octree_size(depth) + 2;
     byte* grid = calloc(gpu_mesh_grid_bytes(depth), 1);
     octree_fill_grid(voxels, sizeof(VoxelNode), octree_type_offset_VoxelNode, 0, depth, int3_zero, (int3) { 1, 1, 1 },
-        grid, sizeof(byte), length, 0);
+        grid, length, 0);
     start = get_time_ms();
     for (int r = 0; r < runs; r++) {
         gpu_mesh_grid(mesher, grid, NULL, depth, 1u << OCTREE_INDEX(0, 0, 0), 0, NULL);

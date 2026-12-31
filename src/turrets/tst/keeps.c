@@ -27,7 +27,7 @@ static byte zox_tst_tkeeps_file(ecs* world, entity chunk, byte* kept) {
     char* path = join_path(zox_get(zox_tst_world_realm, FolderPath)->value, filename);
     FILE* file = fopen(path, "wb");
     if (file) {
-        save_voxel_node(file, zox_get(chunk, VoxelNode));
+        save_voxel_node(file, chunk_voxels_of(world, chunk));
         save_block_datas(file, zox_get(chunk, BlockDatas));
         fclose(file);
     }
@@ -36,7 +36,7 @@ static byte zox_tst_tkeeps_file(ecs* world, entity chunk, byte* kept) {
     BlockDatas datas = { 0 };
     ActiveOctree actives = { 0 };
     byte length = 0;
-    if (load_chunk(world, zox_tst_world_realm, zox_getv(chunk, ChunkPosition), zox_getv(chunk, NodeDepth), &voxels, &datas, &actives)) {
+    if (load_chunk(world, zox_tst_world_realm, zox_getv(chunk, ChunkPosition), zox_getv(chunk, NodeDepth), (chunk_voxels) { &voxels }, &datas, &actives)) {
         const byte* data = get_block_data_bytes(&datas, zox_tst_tkeeps_at(), &length);
         if (length <= turret_data_length) {
             memcpy(kept, data, length);

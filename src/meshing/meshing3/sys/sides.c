@@ -143,7 +143,7 @@ static inline void gpu_mesh_grid_shape(const VoxelNode* node, const byte* materi
 // a mesh's grid at depth (gpu_mesh_grid's layout: a cell of border round it, x then y then z, zeroed by the caller) from
 //  its tree and the 26 round it (OCTREE_INDEX's order, NULL missing), its bit OCTREE_INDEX in the returned present
 //  for each there: terrain's chunks (smooth_grid_fill) and models (meshing3 sys/vox_gpu.c), the cpu's alone
-//  - voxels: cell bytes each, 2 a realm's blocks, 1 a model's colours
+//  - voxels: terrain's two bytes each, its realm's blocks (ushort*); a sided mesh's one, its colours (byte*)
 //  - locks: each tree's, held while it's read; NULL the caller holds them
 //  - stops: each tree's drawn depth (a neighbour drawn coarser, its nodes fill their cubes), NULL each at depth
 //  - sides (a sided mesh, a model's, NULL terrain's): each cell's sides that hide kind's faces (materials:
@@ -151,7 +151,7 @@ static inline void gpu_mesh_grid_shape(const VoxelNode* node, const byte* materi
 //      (ambient occlusion stops at the chunk, vox_lookup_solid)
 //  - shape (a sided mesh's, NULL none): its drawn cells' corners and faces, by node once its sides are all filled
 //      (gpu_mesh_grid_shape): its bounds and room without a pass over its cells
-static inline uint gpu_mesh_grid_fill(void* voxels, byte cell, byte* sides, const chunk_voxels* trees, spinlock** locks, byte depth,
+static inline uint gpu_mesh_grid_fill(void* voxels, byte* sides, const chunk_voxels* trees, spinlock** locks, byte depth,
     const byte* stops, const byte* materials, byte kind, gpu_mesh_shape* shape)
 {
     const int size = octree_size(depth);
@@ -169,8 +169,10 @@ static inline uint gpu_mesh_grid_fill(void* voxels, byte cell, byte* sides, cons
         if (locks) {
             spin_lock_read(locks[i]);
         }
-        if (!sides || i == OCTREE_INDEX(0, 0, 0)) {
-            chunk_voxels_fill(trees[i], depth, stops ? stops[i] : depth, origin, voxels, cell, length);
+        if (!sides) {
+            chunk_voxels_fill(trees[i], depth, stops ? stops[i] : depth, origin, voxels, length);
+        } else if (i == OCTREE_INDEX(0, 0, 0)) {
+            octree_fill_grid(trees[i].tree, sizeof(VoxelNode), octree_type_offset_VoxelNode, 0, depth, int3_zero, origin, voxels, length, 0);
         }
         if (sides) {
             gpu_mesh_grid_sides(trees[i].tree, materials, kind, 0, depth, int3_zero, origin, sides, length);

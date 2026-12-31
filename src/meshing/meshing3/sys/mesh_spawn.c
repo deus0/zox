@@ -97,6 +97,7 @@ void chunk_mesh_spawn_system(iter* it) {
     zox_sys_in(TransformMatrix);
     zox_sys_in(RenderDepth);
     zox_sys_in(VoxelNode);
+    zox_sys_in(ChunkBlocks);
     zox_sys_out(VoxelNodeLock);
     zox_sys_out(ChunkMeshTimer);
     for (int i = 0; i < it->count; i++) {
@@ -149,6 +150,7 @@ void chunk_mesh_spawn2_system(iter* it) {
     zox_sys_in(TransformMatrix);
     zox_sys_in(RenderDepth);
     zox_sys_in(VoxelNode);
+    zox_sys_in(ChunkBlocks);
     zox_sys_out(VoxelNodeLock);
     zox_sys_out(ChunkLodDirty);
     zox_sys_out(ChunkMeshTimer);

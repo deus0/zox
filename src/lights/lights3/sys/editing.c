@@ -64,6 +64,8 @@ void voxel_light_system(iter* it) {
         chunk_voxels nnodesv[6];
         chunk_voxels_beside(world, neighbors, nnodesv);
         const chunk_voxels root_vnode = chunk_voxels_of(world, e);
+        // another worker can be writing the chunk above, its own is this one's row
+        spinlock* above_lock = zox_octree_lock(world, neighbors->value[direction_up]);
         const ActiveOctree* actives = zox_has(e, ActiveOctree) ? zox_get(e, ActiveOctree) : NULL;
         const ActiveOctree* nactives[6];
         fetch_neighbor_actives(world, neighbors, nactives);
@@ -99,8 +101,10 @@ void voxel_light_system(iter* it) {
                 }
                 const LightOctree* above = get_neighbor_LightOctree(root_lnode, nnodesl, direction_up, update.position, depth->value);
                 byte light_above = above ? above->value : 0;
+                zox_octree_read_begin(above_lock);
                 const byte beam = light_beam_above(root_vnode, root_lnode, nnodesv[direction_up], nnodesl[direction_up],
                     actives, nactives[direction_up], depth->value, update.position, darklight, &solidity, &liquids);
+                zox_octree_read_end(above_lock);
                 if (beam) {
                     // the beam comes down through it (a dug block, or drained water: brighter now)
                     a_SunlightQueue(sun_queue, (SunlightUpdate) {
@@ -166,8 +170,10 @@ void voxel_light_system(iter* it) {
                     emitter_light_sides(light_queue, side_light_queues, update.position,
                         block_light_offset(world, link_table_entity(&emission, update.value)), update.data, length, depth->value, emitted);
                 }
+                zox_octree_read_begin(above_lock);
                 const byte beam = light_beam_above(root_vnode, root_lnode, nnodesv[direction_up], nnodesl[direction_up],
                     actives, nactives[direction_up], depth->value, update.position, darklight, &solidity, &liquids);
+                zox_octree_read_end(above_lock);
                 if (link_table_get(&liquids, update.value)) {
                     // water placed in a beam: the beam from it down is a liquid dimmer
                     if (beam && getv_LightOctree(root_lnode, depth->value, update.position) == beam) {

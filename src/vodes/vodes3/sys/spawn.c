@@ -302,6 +302,7 @@ void vodes_spawn_system(iter* it) {
     zox_sys_in(Position3D);
     zox_sys_in(ChunkPosition);
     zox_sys_out(VoxelNode);
+    zox_sys_out(ChunkBlocks);
     link_table vodes = { 0 };
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();

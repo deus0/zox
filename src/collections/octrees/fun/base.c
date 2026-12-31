@@ -1,5 +1,5 @@
 // Octree Node Basics
-//  - a node is { void* ptr; ushort value; [byte type;] }, ptr first, value right after it
+//  - a node is { void* ptr; byte value; [byte type;] }, ptr first, value right after it
 //  - type_offset: offsetof(T, type) for linked trees (VoxelNode), 0 for byte only trees
 //      - linked nodes (type == node_type_instance) use ptr for an OctreeLink, not children
 //      - every function that follows ptr goes through octree_children, so links are never walked into
@@ -8,12 +8,12 @@
 #define octree_value_offset sizeof(void*)
 
 // a node's value, at octree_value_offset in every node type
-static inline ushort octree_value(const void* node) {
-    return *(const ushort*)((const char*) node + octree_value_offset);
+static inline byte octree_value(const void* node) {
+    return *(const byte*)((const char*) node + octree_value_offset);
 }
 
-static inline void octree_set_value(void* node, ushort value) {
-    *(ushort*)((char*) node + octree_value_offset) = value;
+static inline void octree_set_value(void* node, byte value) {
+    *(byte*)((char*) node + octree_value_offset) = value;
 }
 
 // a child's position one depth down: its parent's doubled, plus its octree_positions offset
@@ -71,7 +71,7 @@ static inline byte octree_unlink(
 static inline void octree_create(
     void* node,
     size_t stride,
-    ushort value)
+    byte value)
 {
     memset(node, 0, stride);
     octree_set_value(node, value);
@@ -81,7 +81,7 @@ static inline void octree_create(
 static inline byte octree_open(
     void* node,
     size_t stride,
-    ushort value)
+    byte value)
 {
     void** ptr = (void**) node;
     if (*ptr) {
@@ -169,7 +169,7 @@ static inline void octree_move(
     void* dst,
     void* src,
     size_t stride,
-    ushort default_value)
+    byte default_value)
 {
     memcpy(dst, src, stride);
     octree_create(src, stride, default_value);

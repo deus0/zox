@@ -8,6 +8,7 @@ void block_damage_queue_system(iter* it) {
     zox_sys_begin();
     zox_sys_in(ChunkPosition);
     zox_sys_in(VoxelNode);
+    zox_sys_in(ChunkBlocks);
     zox_sys_in(NodeDepth);
     zox_sys_out(BlockDamageQueue);
     for (int i = 0; i < it->count; i++) {

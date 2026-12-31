@@ -7,6 +7,6 @@ static inline uint flatten_VoxelNode(const VoxelNode* root, uint** out) {
 }
 
 // the voxel at position, at depth, from flat nodes (air past the edge)
-static inline ushort flat_voxel_get(const uint* nodes, byte depth, int3 position) {
+static inline byte flat_voxel_get(const uint* nodes, byte depth, int3 position) {
     return flat_octree_get(nodes, depth, position, 0);
 }

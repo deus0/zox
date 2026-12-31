@@ -88,7 +88,7 @@ static byte zox_tst_grass_reload_ready(ecs* world) {
         FILE* file = fopen(path, "wb");
         zox_tst_check(file, "the fixture couldn't create its chunk file");
         if (file) {
-            save_voxel_node(file, zox_get(zox_tst_reload_chunk, VoxelNode));
+            save_voxel_node(file, chunk_voxels_of(world, zox_tst_reload_chunk));
             save_chunk_sections(file, NULL, NULL);
             fclose(file);
         }
@@ -96,7 +96,7 @@ static byte zox_tst_grass_reload_ready(ecs* world) {
         destroy_vodes(world, zox_getm(zox_tst_reload_chunk, VoxelNode));
         zox_tst_check(!zox_valid(zox_tst_reload_instance), "destroying the chunk's voxels left its instance alive");
         zox_tst_check(zox_tst_grass_reload_count(world) == 0, "the antithesis still has live renderer instances");
-        zox_tst_check(load_chunk(world, zox_tst_reload_realm, int3_zero, zox_getv(zox_tst_reload_chunk, NodeDepth), zox_getm(zox_tst_reload_chunk, VoxelNode), NULL, NULL),
+        zox_tst_check(load_chunk(world, zox_tst_reload_realm, int3_zero, zox_getv(zox_tst_reload_chunk, NodeDepth), chunk_voxels_of(world, zox_tst_reload_chunk), NULL, NULL),
             "the chunk didn't reload");
         zox_tst_reload_instance = zox_tst_grass_reload_spawn(world);
         zox_tst_reload_stage = 2;

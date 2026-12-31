@@ -29,6 +29,7 @@ entity spawn_prefab_chunk_textured(
     zox_setv(e, Bounds3D, float3_single(1));
     zox_setv(e, VoxelNodeQueue, 0);
     zox_setv(e, ChunkEditSides, 0);
+    zox_setv(e, ChunkBlocks, 0);
     zox_setv(e, BlockDatas, 0);
     zox_set(e, ActiveOctree, { .value = 0 });
     zox_setv(e, BlockDamageQueue, 0);

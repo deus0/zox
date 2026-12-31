@@ -93,6 +93,7 @@ void zox_systems_characters3_terrain(ecs* world) {
         [in] npcs.NpcSpawnZone,
         [in] core.Seed,
         [in] chunks3.VoxelNode,
+        [in] ?chunks3.ChunkBlocks,
         [in] chunks.NodeDepth,
         [in] chunks3.ChunkNeighbors,
         [in] rendering.RenderDistance,

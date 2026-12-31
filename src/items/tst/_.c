@@ -12,6 +12,7 @@
 #include "block_data_queue.c"
 #include "bite_hitch.c"
 #include "quantity_zero.c"
+#include "block_full.c"
 #include "drink_sips.c"
 #include "names.c"
 #include "all_given.c"
@@ -57,6 +58,9 @@ void zox_tsts_items(ecs* world) {
     zox_tsts_icon_tooltip(world);
     zox_tst_add("quantity_zero_swing", zox_tst_quantity_zero_ready, zox_tst_quantity_zero_check, 20);
     zox_tst_set_setup("quantity_zero_swing", NULL, 1);
+    zox_tst_add("block_full_kept", zox_tst_quantity_zero_ready, zox_tst_block_full_check, 10);
+    zox_tst_set_setup("block_full_kept", NULL, 1);
+    zox_tst_set_manual("block_full_kept");
     zox_tst_add("drink_sips", zox_tst_drink_sips_ready, zox_tst_drink_sips_check, 20);
     zox_tst_set_setup("drink_sips", NULL, 1);
 }

@@ -10,6 +10,8 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 
 ## 2026-12-30
 - 2026-12-30 [tests] turret_shoots waits for its shaders and chest_weights says it needs the game: both pass where they timed out
+- 2026-12-30 [chunks] a chunk lists the kinds of block it holds and its voxels are a byte, a place in that list. A 256th kind is refused once unused ones are cleared: the block stays in the hand and a toast says why (step 6 of
+  [unlimited_blocks.md](../plans/unlimited_blocks.md), tst chunk_blocks, chunk_blocks_workers, block_full_kept)
 - 2026-12-30 [meshing] a mesh's grid goes to the graphics card in 4 bits a voxel, its blocks listed once: 2976 bytes for a chunk at full detail, 11664 before, 5832 as bytes. 8 bits past 16 kinds, 16 past 256 (step 5 of
   [unlimited_blocks.md](../plans/unlimited_blocks.md), tst gpu_grid_kinds)
 - 2026-12-30 [chunks] a chunk's blocks are read and written by `chunk_voxel` and `set_chunk_voxel` alone, lint fails on any other way (half of step 6 of the same plan)

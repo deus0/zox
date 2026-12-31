@@ -151,6 +151,7 @@ void terrain_characters_spawn_system(iter* it) {
     zox_sys_in(NpcSpawnZone);
     zox_sys_in(Seed);
     zox_sys_in(VoxelNode);
+    zox_sys_in(ChunkBlocks);
     zox_sys_in(NodeDepth);
     zox_sys_in(ChunkNeighbors);
     zox_sys_in(RenderDistance);
@@ -192,7 +193,7 @@ void terrain_characters_spawn_system(iter* it) {
         }
 #endif
         // NOTE: If has No children or all air, we avoid
-        if (!has_children_VoxelNode(voxels.tree) || !chunk_block_of(voxels, voxels.tree)) {
+        if (!has_children_VoxelNode(voxels.tree) || chunk_node_is_air(voxels.tree)) {
             continue;
         }
         entity realm_characters[zox_realm_characters_max];

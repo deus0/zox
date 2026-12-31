@@ -166,6 +166,7 @@ void chunk_frustum_system(iter* it) {
     zox_sys_in(Position3D);
     zox_sys_in(Bounds3D);
     zox_sys_in(VoxelNode);
+    zox_sys_in(ChunkBlocks);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(Position3D, position);
@@ -182,7 +183,7 @@ void chunk_frustum_system(iter* it) {
         };
         float3_scale_p(&chunk_bounds.extents, fudge_frustum_extents);
         byte is_viewed = disable_frustum_culling;
-        if (ignore_low_lods && chunk_block_of(voxels, voxels.tree) && is_closed_VoxelNode(voxels.tree)) {
+        if (ignore_low_lods && !chunk_node_is_air(voxels.tree) && is_closed_VoxelNode(voxels.tree)) {
             is_viewed = 1;
         }
         for (uint k = 0; k < cameras_count && !is_viewed; k++) {

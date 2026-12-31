@@ -1,6 +1,6 @@
 // Octree Types
 //  - every octree type uses the same functions (typed.c), only its type offset differs
-//      - zoxc_octree_basic(T, default_value): nodes { ptr, value }, type offset 0
+//      - zoxc_octree_basic(T, default_value): byte only nodes { ptr, value }, type offset 0
 //      - zoxc_octree_linked(T, default_value): nodes { ptr, value, type }, ptr is an OctreeLink when type is
 //          node_type_instance
 //  - zoxd_octree(T) registers it with its hooks

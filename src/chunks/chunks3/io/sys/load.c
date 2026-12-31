@@ -1,12 +1,14 @@
 // depth is how much deeper the file may go: a damaged file whose has_children bytes are all 1 would recurse until the
 // stack runs out, at depth 0 it is refused
-byte load_voxel_node(ecs* world, FILE* in, VoxelNode* node, byte depth) {
-    byte value = 0;     // a byte in the file
+byte load_voxel_node(ecs* world, FILE* in, chunk_voxels voxels, byte depth) {
+    VoxelNode* node = voxels.tree;
+    byte value = 0;     // its realm's number, a byte in the file
     if (fread(&value, sizeof(byte), 1, in) != 1) {
         zox_log("[load_voxel_node:1] read error.");
         return 0;
     }
-    node->value = value;
+    const int place = chunk_block_place(voxels, value);
+    node->value = place < 0 ? 0 : place;
     // read has children
     byte has_children = 0;
     if (fread(&has_children, sizeof(byte), 1, in) != 1) {
@@ -23,7 +25,7 @@ byte load_voxel_node(ecs* world, FILE* in, VoxelNode* node, byte depth) {
         }
         VoxelNode* children = get_children_VoxelNode(node);
         for (int i = 0; i < 8; i++) {
-            if (!load_voxel_node(world, in, &children[i], depth - 1)) {
+            if (!load_voxel_node(world, in, (chunk_voxels) { &children[i], voxels.blocks }, depth - 1)) {
                 return 0;
             }
         }
@@ -42,7 +44,7 @@ byte load_chunk(
     entity savegame,
     int3 position,
     byte depth,
-    VoxelNode* node,
+    chunk_voxels voxels,
     BlockDatas* datas,
     ActiveOctree* actives)
 {
@@ -80,7 +82,10 @@ byte load_chunk(
     }
     // zox_log("Loading chunk from file: %s", path);
     // write_lock_VoxelNode(node);
-    byte success = load_voxel_node(world, file, node, depth) && load_chunk_sections(file, datas, actives);
+    if (voxels.blocks) {
+        resize_ChunkBlocks(voxels.blocks, 0);   // its tree is read whole
+    }
+    byte success = load_voxel_node(world, file, voxels, depth) && load_chunk_sections(file, datas, actives);
     // write_unlock_VoxelNode(node);
     if (fclose(file) != 0) {
         zox_loge("Failed to close file: %s", path);
@@ -103,13 +108,14 @@ void chunk3_load_system(iter* it) {
     zox_sys_in(ChunkSize);
     zox_sys_out(NodeDepth);
     zox_sys_out(VoxelNode);
+    zox_sys_out(ChunkBlocks);
     zox_sys_out(BlockDatas);
     zox_sys_out(ActiveOctree);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(ChunkPosition, position);
         zox_sys_i(ChunkSize, size);
-        zox_sys_o(VoxelNode, voxels);
+        zox_sys_voxels(voxels);
         zox_sys_o(NodeDepth, depth);
         zox_sys_o(BlockDatas, datas);
         zox_sys_o(ActiveOctree, actives);

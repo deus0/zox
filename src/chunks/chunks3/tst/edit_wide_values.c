@@ -14,6 +14,7 @@ static byte zox_tst_edit_wide_values_ready(ecs* world) {
         zox_add(zox_tst_ewv_chunk, Chunk3);
         zox_setv(zox_tst_ewv_chunk, NodeDepth, 2);
         zox_set(zox_tst_ewv_chunk, VoxelNode, { 0 });
+        zox_set(zox_tst_ewv_chunk, ChunkBlocks, { 0 });
         zox_set(zox_tst_ewv_chunk, VoxelNodeLock, { 0 });
         zox_set(zox_tst_ewv_chunk, VoxelNodeQueue, { 0 });
         return 0;

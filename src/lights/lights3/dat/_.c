@@ -11,7 +11,7 @@
 
 typedef struct {
     void* ptr;
-    ushort value;
+    byte value;
 } LightOctree;
 typedef LightOctree BlockLightOctree;   // the same tree, its own component
 

@@ -75,6 +75,7 @@ void zox_systems_vodes3(ecs* world) {
         vodes_remove_system,
         zoxp_update,
         [out] chunks3.VoxelNode,
+        [out] ?chunks3.ChunkBlocks,
         [none] chunks3.BlocksSpawned,
         [none] chunks3.VoxelNodePostDirty,
     );
@@ -116,6 +117,7 @@ void zox_systems_vodes3(ecs* world) {
         [in] transforms3.Position3D,
         [in] chunks3.ChunkPosition,
         [out] chunks3.VoxelNode,
+        [out] ?chunks3.ChunkBlocks,
         [none] vodes.CanVodes,
     );
     zox_system_1(
@@ -123,6 +125,7 @@ void zox_systems_vodes3(ecs* world) {
         zoxp_spawn,
         [in] chunks3.ChunkPosition,
         [in] chunks3.VoxelNode,
+        [in] ?chunks3.ChunkBlocks,
         [in] chunks.NodeDepth,
         [out] blocks.BlockDamageQueue,
         [none] chunks3.Chunk3

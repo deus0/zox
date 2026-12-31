@@ -225,6 +225,8 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
         ([art.md](../design/art.md#a-body-from-the-inside-out))
       - the shape comes right before hair (2026-12-30), with simple eyes, lips and ears on it to judge the head by: seen as plain grey clay with no suit on, smooth as a mannequin. Legs are apart from the crotch
         down, fat is a layer over all of it, thick and thin by place, its value plain to see from lean to heavy, and hips, shoulders and neck flow
+      - hair is thinner than the first four styles (2026-12-30): about twice the locks at half the width, close to the head, tips long and curved, gaps in the fringe. Then tails combed up to
+        their tie, a tie as an item, braids, his short hair, a small test. A lock is a bone each today, so one of 90 locks needs them grouped before the game (64 bones a body)
       - once the shape is right: clothes on it and their details, folds, seams and hems, and cloth that moves as they do ([clothes_fit.md](../plans/clothes_fit.md)), and its hair
       - its picture tool (`view_model`: soft shadows, a backdrop, a turn) is kept as a general one, for any block, item or creature, and for posts and the store page
       - he has broader shoulders and short hair, she carries more fat at the hips, thighs and chest and has longer hair. Fat and muscle are inputs of both
@@ -232,6 +234,8 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - proportions, then head, hands and hair, then a turnover at depth 9 on a gradient backdrop, for posting and to judge the shapes by, then how they read at Block Res 4 to 6
       - depth 9 is right for muscles and sculpting (2026-12-30). Depth 10 is tried once on the finished shape, the same picture beside it at 9, with its memory and time
       - she's about nine tenths there (2026-12-30): her head and chest are furthest off, the rest is touch ups. He needs more, slimmer and less of a wedge
+      - after her head (2026-12-30): her face is right and isn't touched, other eye styles come later as shapes to pick from. Softer calves that follow the leg and aren't blocky, feet shaped as feet, a rounder seat that hangs a little with a crease under it, forearms
+        a little thicker from the bone, a smoother arm line, breasts less full on top and at the outside so they hang as naturally as the reference's, and waist to hips as the reference has it from the side and three quarters (`view_model --silhouette --over`)
       - a film of the layers in one turn, bones, muscle, fat, then skin, each growing over the one before, made again after each change (`view_model`)
       - brush strokes on the finished skin (2026-12-30): a node that draws a soft or a sharp line on it, raised or pressed in, for a fold under the seat or the chest, a jaw line,
         an arm's own edge. The skin smooths over whatever is under it, so no strand or pad shows as a crease
@@ -246,6 +250,9 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - which way the surface faces counts before where it lies (view_model --spot draws both): a seat nearly in place still looks wrong when it goes into the thighs and hips
         wrongly. Ways to get there sooner: a clay buildup stroke (fills up to a flat level along a muscle, where today's stroke only raises or presses), and a fit that nudges
         every number, sees what it moves on the surface and solves for them. Only broad shapes, the reference itself is never copied
+      - better ways to build flesh, from how sculptors and film tools do it (2026-12-30): a band, where skin is tied down and fat is full on both sides (under a seat, a breast, a
+        belly: the fold isn't the muscle's edge, which runs across it at an angle), a fascia, one tight wrap round the muscles before fat goes on so their edges don't show through,
+        and big shapes compared before small ones, both smoothed a lot first. Later: blends that don't bulge where two forms meet. All of it is in [sculpting.md](../research/sculpting.md)
       - what's still off on Eve (2026-12-30), after her pelvis: the neck's angle (it leans forward), the back (too full at its sides, hollow between the shoulder blades), breasts as
         teardrops with their weight low, a rounder seat, a sharper straighter line down the hips, forearms and wrists with softer boundaries, rough places in the fat, the eyes'
         shape, the side of the head and round the ears
@@ -264,7 +271,9 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - checked against pictures and meshes found for it, ours laid over them, then a few races and monsters the same way
       - what sets one apart is chosen by genes and gear, a list of each that anything goes with: hair short, long, tied, in tails or braids, fringes,
         earrings and collars as gear. Ears aren't among them: their shape is what a race is known by, round for the main one
-      - after it, on its own word: into the game in place of today's parts, and clothes on them
+      - after it, on its own word: into the game, and clothes on them. The part system stays as it is ([parts.md](../modules/parts.md)), this only gives it new models: a body is made
+        whole and cut at its bones into the same 17 parts, as each voxel knows its bone (`BoneNode`). The neck goes with the head, the waist with chest or hips. Its slots' places are
+        set to the new shapes, and the parts put together are the whole again, voxel for voxel (the first test)
       - next, once the shapes are right (2026-12-30): the light on them in the game nearer to the picture tool's (soft shadows, dark where things meet, light bounced off what's near), and
         how they move: weight, a lean into a turn, hands and head that follow, on the new bodies' own muscles and joints ([animations.md](../design/animations.md))
 24. [ ] [genetics] everyone near you grown from their own genes, a byte a property, the body first ([genetics.md](../design/genetics.md), agreed 2026-12-30):

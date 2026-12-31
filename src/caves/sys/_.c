@@ -21,6 +21,7 @@ void zox_systems_caves(ecs* world) {
         [in] chunks3.ChunkPosition,
         [out] core.GenerateCounter,
         [out] chunks3.VoxelNode,
+        [out] ?chunks3.ChunkBlocks,
         [none] voxel_terrains.TerrainChunk,
         [none] caves.GenerateCaves,
         [none] !heights.GenerateLandfill

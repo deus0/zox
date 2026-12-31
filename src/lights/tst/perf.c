@@ -64,7 +64,7 @@ static void zox_tst_pl_check(ecs* world) {
         zox_tst_pl_light(&lights[i], &voxels[i]);
         octree_create(&glows[i], sizeof(LightOctree), darklight);
         set_LightOctree(&glows[i], zox_tst_pl_depth, byte3_single(middle), 200);
-        voxels27[i].tree = &voxels[i];
+        voxels27[i] = (chunk_voxels) { &voxels[i] };
         lights27[i] = &lights[i];
         glows27[i] = &glows[i];
     }

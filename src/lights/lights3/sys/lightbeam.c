@@ -72,6 +72,7 @@ void light_beam_system(iter* it) {
     zox_sys_world();
     zox_sys_begin();
     zox_sys_in(VoxelNode);
+    zox_sys_in(ChunkBlocks);
     zox_sys_in(ChunkNeighbors);
     zox_sys_out(LightLock);
     zox_sys_out(SunlightQueue);

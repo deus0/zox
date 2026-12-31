@@ -52,6 +52,7 @@ void landfill_chunk_system(iter* it) {
     zox_sys_out(NodeDepth);
     zox_sys_out(GenerateCounter);
     zox_sys_out(VoxelNode);
+    zox_sys_out(ChunkBlocks);
     zox_sys_out(VoxelNodeLock);
     byte nearest = 255;
     for (int i = 0; i < it->count; i++) {

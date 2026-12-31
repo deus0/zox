@@ -222,8 +222,8 @@ static void wear_octrees(ecs* world, wear_grid* g, entity model, byte read) {
     VoxelNode* tree = zox_getm(model, VoxelNode);
     BoneNode* bones = zox_getm(model, BoneNode);
     if (read) {
-        octree_fill_grid(tree, sizeof(VoxelNode), octree_type_offset_VoxelNode, 0, depth, int3_zero, int3_zero, voxels, sizeof(byte), length, 0);
-        octree_fill_grid(bones, sizeof(BoneNode), octree_type_offset_BoneNode, 0, depth, int3_zero, int3_zero, parts, sizeof(byte), length, 0);
+        octree_fill_grid(tree, sizeof(VoxelNode), octree_type_offset_VoxelNode, 0, depth, int3_zero, int3_zero, voxels, length, 0);
+        octree_fill_grid(bones, sizeof(BoneNode), octree_type_offset_BoneNode, 0, depth, int3_zero, int3_zero, parts, length, 0);
     }
     int3 p;
     for (p.x = 0; p.x < g->size.x && p.x < length; p.x++)

@@ -158,7 +158,7 @@ Previews are visual reports and marketing in one: screenshots and gifs of what t
 - natural towns: grass, stones, hedges (doc/design/towns.md)
 
 ## Unlimited blocks (needed about 2027-01-05 to 2027-01-12)
-- [ ] a realm has no limit of 255 blocks: 8 steps, 1 to 4 built, each chunk with a map of the blocks it holds, its voxels a byte ([the plan](../plans/unlimited_blocks.md))
+- [ ] a realm has no limit of 255 blocks: 11 steps, 1 to 6 built, each chunk with a list of the blocks it holds, its voxels a byte ([the plan](../plans/unlimited_blocks.md))
 - [ ] after it, **the smallest voxels by eight** (agreed 2026-12-30): a node over the smallest voxels holds their 8 block numbers itself, so a tree's last level goes, up to
   three quarters of a chunk's memory or more ([octrees.md](../modules/octrees.md), What's worth doing). First a page of plan: every walk that's given a node at the last
   level, where a door's or a torch's entity goes instead, light's and models' trees the same way. A value is a byte, so the eight fit in the

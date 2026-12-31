@@ -652,7 +652,7 @@ reach src/dialogues/sys/face.c 6
 reach src/dialogues/sys/player.c 2
 reach src/dialogues/sys/ui.c 5
 reach src/dungeons/sys/chunks.c 2
-reach src/dungeons/sys/expand.c 9
+reach src/dungeons/sys/expand.c 8
 reach src/dungeons/sys/in_dungeon.c 1
 reach src/dungeons/sys/spawn.c 1
 reach src/editor/eve/_.c 1
@@ -707,7 +707,7 @@ reach src/meshing/meshing2/eve/_.c 3
 reach src/meshing/meshing2/sys/build.c 1
 reach src/meshing/meshing2/sys/render.c 3
 reach src/meshing/meshing3/sys/build_colored.c 7
-reach src/meshing/meshing3/sys/build_textured.c 8
+reach src/meshing/meshing3/sys/build_textured.c 7
 reach src/meshing/meshing3/sys/vox_texture.c 5
 reach src/models/ins/files.c 1
 reach src/models/sys/crack.c 3
@@ -725,7 +725,7 @@ reach src/npcs/sys/despawn.c 1
 reach src/npcs/sys/ghost.c 1
 reach src/npcs/sys/items.c 1
 reach src/npcs/sys/population.c 3
-reach src/npcs/sys/spawn.c 6
+reach src/npcs/sys/spawn.c 5
 reach src/pals/sys/catch.c 5
 reach src/pals/sys/collect.c 1
 reach src/pals/sys/follow.c 1
@@ -802,11 +802,11 @@ reach src/terrains/poly/collisions/sys/probe.c 1
 reach src/terrains/poly/eve/_.c 1
 reach src/terrains/voxel/collisions/eve/water_splash.c 1
 reach src/terrains/voxel/collisions/fun/_.c 1
-reach src/terrains/voxel/collisions/sys/debug.c 10
-reach src/terrains/voxel/collisions/sys/inside.c 5
-reach src/terrains/voxel/collisions/sys/intersect.c 10
+reach src/terrains/voxel/collisions/sys/debug.c 8
+reach src/terrains/voxel/collisions/sys/inside.c 4
+reach src/terrains/voxel/collisions/sys/intersect.c 8
 reach src/terrains/voxel/collisions/sys/intersect2.c 3
-reach src/terrains/voxel/collisions/sys/unstuck.c 5
+reach src/terrains/voxel/collisions/sys/unstuck.c 4
 reach src/terrains/voxel/gravity/fun.c 3
 reach src/terrains/voxel/gravity/sys.c 5
 reach src/terrains/voxel/sys/linking.c 3
@@ -1297,6 +1297,7 @@ voxels src/blocks/fun/place.c 1 step 7
 voxels src/chunks/chunks2/fun/_.c 1 step 7
 voxels src/chunks/chunks3/fun/voxel_at.c 1 a model's bounds
 voxels src/chunks/chunks3/io/sys/block_table.c 1 step 7
+voxels src/chunks/chunks3/io/sys/save.c 1
 voxels src/terrains/tiles/scenery/sys/stand.c 1 step 7
 voxels src/chunks/chunks3/io/sys/block_table.c 1 step 6
 voxels src/terrains/chunks2/scenery/sys/stand.c 1 step 7

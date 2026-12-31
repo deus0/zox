@@ -1,12 +1,12 @@
 // a node's value the most of its children's, collapsed when they're closed and all of that one; returns it
-static inline ushort reduce_max_octree_node(void* node, size_t stride) {
+static inline byte reduce_max_octree_node(void* node, size_t stride) {
     void* kids = octree_children(node, 0);
     if (!kids) {
         return octree_value(node);
     }
-    ushort max = 0;
+    byte max = 0;
     for (byte i = 0; i < octree_length; i++) {
-        const ushort value = reduce_max_octree_node(octree_child(kids, i, stride), stride);
+        const byte value = reduce_max_octree_node(octree_child(kids, i, stride), stride);
         max = value > max ? value : max;
     }
     octree_set_value(node, max);

@@ -10,6 +10,7 @@ void vegetation_chunk3_system(iter* it) {
     zox_sys_in(ChunkPosition);
     zox_sys_out(GenerateCounter);
     zox_sys_out(VoxelNode);
+    zox_sys_out(ChunkBlocks);
     zox_sys_out(BlockDatas);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();

@@ -28,6 +28,7 @@ void vodes_remove_system(iter* it) {
     zox_sys_world();
     zox_sys_begin();
     zox_sys_out(VoxelNode);
+    zox_sys_out(ChunkBlocks);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_voxels(voxels);

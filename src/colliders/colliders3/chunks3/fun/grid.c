@@ -10,6 +10,8 @@ typedef struct {
     const void* root;       // an octree's (collections), NULL where there's none
     const void* actives;    // a second one of the same cells, what's on in it, NULL when nothing is
     byte depth;             // 1 << depth cells a side, each over several of the grid's when it's coarser
+    const ushort* values;   // what each of its nodes' values stands for (a chunk's blocks), NULL itself
+    int values_length;      // past it: 0
 } collider_tree3;
 
 // the solid cells round a point, copied to be asked later, its trees free again: a bit each, none where size is 0
@@ -81,11 +83,16 @@ static inline byte collider_solids3_flags(const collider_solids3* solids, int3 c
         solids->solid[x * collider_solids3_most + y] >> z & 1 ? collider_cell_solid : 0;
 }
 
+static inline ushort collider_tree3_value(const collider_grid3* grid, const collider_tree3* tree, byte3 local) {
+    const byte value = get_octree_value(tree->root, tree->depth, local, grid->stride, grid->type_offset);
+    return !tree->values ? value : value < tree->values_length ? tree->values[value] : 0;
+}
+
 // a cell's value, 0 where there's no tree
 static inline ushort collider_grid3_value(collider_grid3* grid, int3 cell) {
     byte3 local;
     const collider_tree3* tree = collider_grid3_tree(grid, cell, &local);
-    return tree ? get_octree_value(tree->root, tree->depth, local, grid->stride, grid->type_offset) : 0;
+    return tree ? collider_tree3_value(grid, tree, local) : 0;
 }
 
 // what a cell is to a body (collider_cell_*), 0 for air
@@ -95,8 +102,7 @@ static inline byte collider_grid3_flags(collider_grid3* grid, int3 cell) {
     }
     byte3 local;
     const collider_tree3* tree = collider_grid3_tree(grid, cell, &local);
-    const byte flags = tree ?
-        link_table_get(grid->cells, get_octree_value(tree->root, tree->depth, local, grid->stride, grid->type_offset)) : 0;
+    const byte flags = tree ? link_table_get(grid->cells, collider_tree3_value(grid, tree, local)) : 0;
     if (flags & grid->passes) {
         return 0;
     }

@@ -1,12 +1,12 @@
-# Unlimited blocks in a realm (2026-12-29, changed 2026-12-30, steps 1 to 5 built)
+# Unlimited blocks in a realm (2026-12-29, changed 2026-12-30, steps 1 to 6 built)
 
 A realm holds 255 blocks until step 8. A voxel was a byte, its block's place in the realm's `BlockLinks` plus one, 0 air. The game has about 200.
 
 **Now: a voxel in a chunk's tree is one byte, a place in a list on its chunk of the realm's blocks it holds. Everywhere outside a tree a block is the
 realm's own number, two bytes**: grids for the cpu, the graphics card's with a list of their own (step 5), borders kept after a chunk went, edits, rays, generators. That
-half is built (steps 3 to 5) and stays.
+half is built (steps 3 to 5) and stays, the list too (step 6).
 
-The list alone saves no memory: a node is 16 bytes with a byte or with two, and the list adds about 70 bytes a chunk. It's what makes the small nodes
+The list alone saves no memory: a node is 16 bytes with a byte or with two, and the list adds about 28 bytes a chunk (step 6). It's what makes the small nodes
 after it possible (below), and a chunk's file simpler.
 
 ## The list
@@ -27,7 +27,8 @@ byte set_chunk_voxel(chunk_voxels voxels, byte depth, byte3 position, ushort blo
   bytes (`zoxc_bytes`) is saved as any value is, but these numbers mean nothing in a file, where the IDs go. A number doesn't move while its realm is loaded (step 8)
 - **It grows** in `set_chunk_voxel` alone: the block is looked for from the first, added at the end if it isn't there. Generators and edits all write
   by it, on worker threads. A file brings its list with its tree
-- **Its lock is the tree's**, `VoxelNodeLock`. A writer holds it alone already, a reader shares it already. No second lock
+- **Its lock is the tree's**, `VoxelNodeLock`. A writer holds it alone already, a reader shares it already. No second lock (`chunk_blocks_workers`: 16 writers
+  on every thread, with the lock out it crashes)
 - **An entry stays** while its chunk is loaded, used or not. Only a full list is gone through: those no voxel has go, and the tree's places are written again
 
 ## Who goes through it
@@ -40,13 +41,13 @@ byte set_chunk_voxel(chunk_voxels voxels, byte depth, byte3 position, ushort blo
 | **Write** | landfill, caves, dungeons, towns, vegetation | each voxel they put down |
 | | `voxel_update_queue_system`: every edit, water and doors too | each edit |
 | **Read a voxel** | light's flood, dark and beams | **each step, the hottest** |
-| | a body's ground, inside a block, unstuck, gravity, rays | a few a body or ray |
+| | a body's ground, inside a block, unstuck, gravity, rays | a few a body or ray. A body's ground keeps its chunks' trees and lists while it moves (`collider_tree3`) |
 | | drops, damage, footsteps, portals, the map's colours | one at a time |
 | **Walk the tree** | grids (`octree_fill_grid`), borders, a chunk's materials, the heat map, block models' spawning | each node |
 
 - Whoever walks nodes asks `chunk_block_of(voxels, node)`, the same line `chunk_voxel` ends in: the list's number at that place, air past its end
-- **A grid's fill** (`chunk_voxels_fill`) is given the list and writes the realm's numbers. It asks once a node, not once a cell, and searches nothing. Two bytes a cell when it
-  has a list, one when it hasn't (light, models), so the size it's told now goes
+- **A grid's fill** (`chunk_voxels_fill`) is given the list and writes the realm's numbers, asked once a node, not once a cell, and searches nothing. Light and models have no list
+  and fill grids of bytes (`octree_fill_grid`)
 - Raw 0 is air and only air, so a check for air needs no list
 
 To measure later, not planned: a generator asking for its block's place once and not at each voxel, light's tables going by place.
@@ -54,7 +55,7 @@ To measure later, not planned: a generator asking for its block's place once and
 ## The 256th kind in one chunk
 
 A chunk is 4096 voxels, so a museum or a player's store could get there. A generator comes
-nowhere near: over three loaded worlds, flown over, a chunk holds 1 or 2 kinds as a rule and 23 at the most.
+nowhere near: over three loaded worlds, flown over, a chunk holds 1 or 2 kinds as a rule and 30 at the most.
 
 | | |
 |---|---|
@@ -83,12 +84,12 @@ The list and the tree are written as they are. Read, an ID is found in the realm
 are planned before release). A file from before, or a broken one, must only not crash: every length is checked against what's left of the file, and a chunk
 that can't be read is made again from the seed. `ChunkEdits` and packets name blocks by ID already.
 
-## What of step 2 turns back
+## What of step 2 turned back
 
 - `value` is a byte in octree nodes and their functions, the flat node's layout too. Quadtrees follow with 2D
-- **Go**: the `octree_*` checks with a value of 257
+- **Gone**: the `octree_*` checks with a value of 257
 - **Stay**: a node of 16 bytes, an edit of 300 then 44 over it, stone 1 beside water 257 in both meshers (`wide_voxel_faces`, `wide_voxel_gpu`), the tables' realm
-  of 300. They write through the list, and now show that it's read
+  of 300. The two chunks' trees are the same byte, only their lists tell stone from water
 
 ## The small nodes after it
 
@@ -123,9 +124,15 @@ room for it. Before step 11: where a coarse lod's value goes, as an open node ha
 6. **The list**, in two commits. First everyone goes through `chunk_voxel` and `set_chunk_voxel`, which do as before: a big change that changes nothing.
    Built: three seeds' loaded worlds are the same chunk for chunk, but for the few blocks of a town that differ run to run before it too. A mesh, its
    smooth light, its materials and a light's step cost no more (least and middle, six turns). Then
-   the list and the byte behind them, a small one. Tests: two chunks whose lists differ side by side, edits through the queue, a coarse lod, the 256th
-   kind refused, then placed once another is gone
+   the list and the byte behind them. Tests: `chunk_blocks`, `chunk_blocks_full`, `chunk_blocks_workers`, `block_full_kept`
+   - **Same worlds**: three seeds, chunk for chunk, but for the same few blocks of a town
+   - **Time**, 17 turns before the first half, between and after. The second half is within 5 in a hundred of the first by the least: bodies, rays, the heat map, edits,
+     loading. A step of streaming has the same middle, its least is 7 more. Both halves together cost a ray up to 6 more. A chunk's materials take 0.96 us, 0.89
+     and 0.83 before: a look in the list at each node
+   - **Bytes**: a chunk of the three worlds is 1155 in its tree (64 to 78 nodes of 16) and 28 more for its list, 24 of them the component. At full detail 5800 and 29
 7. **Files with their list**. Test: a chunk saved, the realm's blocks shuffled and one taken out, the chunk read
+   - `load_voxel_node` hands its child as `voxels.tree`, so `chunk_blocks_clear_unused` called from inside it would move only that child's places. It can't while a
+     file holds a byte, it can once that's wider: fill the list before the tree is read, and clear nothing on the way
 8. **`BlockIndex` two bytes**, a number kept once given, 2D's list. The light, edit, collision and ray tests run with 300 blocks before theirs
 9. **`ChunkEdits`** and a room, tested with a realm past 255
 10. **The smallest voxels by eight** in the node over them

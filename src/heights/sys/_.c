@@ -24,6 +24,7 @@ void zox_systems_heights(ecs* world) {
         [inout] chunks.NodeDepth,
         [out] core.GenerateCounter,
         [out] chunks3.VoxelNode,
+        [out] ?chunks3.ChunkBlocks,
         [out] chunks3.VoxelNodeLock,
         [none] voxel_terrains.TerrainChunk,
         [none] heights.GenerateLandfill,

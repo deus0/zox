@@ -65,7 +65,7 @@ void zox_tst_smooth_lights_check(ecs* world) {
     spinlock* lights_locks[27];
     const byte center = OCTREE_INDEX(0, 0, 0);
     for (byte i = 0; i < 27; i++) {
-        voxels[i].tree = NULL;
+        voxels[i] = (chunk_voxels) { NULL };
         lights[i] = NULL;
         spinlock_init(&lock_values[i]);
         spinlock_init(&lock_values[27 + i]);
@@ -189,7 +189,7 @@ void zox_tst_lod_lights_check(ecs* world) {
     spinlock* voxels_locks[27];
     spinlock* lights_locks[27];
     for (byte i = 0; i < 27; i++) {
-        voxels[i].tree = NULL;
+        voxels[i] = (chunk_voxels) { NULL };
         lights[i] = NULL;
         spinlock_init(&lock_values[i]);
         spinlock_init(&lock_values[27 + i]);

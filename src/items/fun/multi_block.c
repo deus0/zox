@@ -153,8 +153,32 @@ static inline byte block_is_solid_at(ecs* world, entity terrain, entity realm, i
     return collider != zox_block_air && (collider != zox_block_open || !terrain_active_at(world, terrain, block));
 }
 
+// is there no place left for a block's kind (or its fillers') in a chunk it would go in (chunk_takes_blocks)
+byte multi_block_full(ecs* world, entity terrain, entity realm, int3 base, ushort value, byte direction) {
+    const entity block = realm_voxel_block(world, realm, value);
+    const int3 size = block_size_of(world, block);
+    const byte multi = block_is_multi(size);
+    const ushort kinds[] = { value, multi ? block_filler_voxel(world, realm, block) : 0 };
+    for (int x = 0; x < size.x; x++)
+    for (int y = 0; y < size.y; y++)
+    for (int z = 0; z < size.z; z++) {
+        byte3 local;
+        const entity chunk = terrain_chunk_local(world, terrain,
+            int3_add(base, block_direction_offset(direction, (int3) { x, y, z })), &local);
+        spinlock* lock = zox_octree_lock(world, chunk);
+        zox_octree_read_begin(lock);
+        const byte takes = chunk_takes_blocks(chunk_voxels_of(world, chunk), kinds, 1 + multi);
+        zox_octree_read_end(lock);
+        if (!takes) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
 // does a block (value) fit at base turned to direction: every voxel of its box air (grass is never replaced: aimed at,
-//  the block goes before it, item_place_aim), and a sized one stood on ground, solid under each of its bottom cells
+//  the block goes before it, item_place_aim), a sized one stood on ground, solid under each of its bottom cells, and its
+//  chunks have a place for its kind (multi_block_full)
 //  - the rules of a place (multi_block_place) and of its preview (placement_gizmo_system)
 byte multi_block_fits(ecs* world, entity terrain, entity realm, int3 base, ushort value, byte direction) {
     const int3 size = block_size_of(world, realm_voxel_block(world, realm, value));
@@ -170,7 +194,7 @@ byte multi_block_fits(ecs* world, entity terrain, entity realm, int3 base, ushor
             return 0;
         }
     }
-    return 1;
+    return !multi_block_full(world, terrain, realm, base, value, direction);
 }
 
 // places a block at base, a sized one turned to direction with its fillers; 0 unless it fits (multi_block_fits)

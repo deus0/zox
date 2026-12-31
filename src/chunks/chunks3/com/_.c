@@ -59,7 +59,7 @@ zoxc_arrayd(BlockDatas, byte);
 //  it; later a wire's power level. Nothing on: one node, 0
 typedef struct {
     void* ptr;
-    ushort value;
+    byte value;
 } ActiveOctree;
 zoxc_octree_basic(ActiveOctree, 0);
 
@@ -99,6 +99,7 @@ void zox_components_chunks3(ecs* world) {
     // Pointers
     zoxd_octree(VoxelNode);
     zoxd(VoxelNodeLock);
+    zoxd_arrayd(ChunkBlocks);
     zoxd_octree(BoneNode);
     zoxd_octree(MaskOctree);
     zoxd_arrayd(CombineOver);

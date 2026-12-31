@@ -88,7 +88,7 @@ Built from three simple shapes, whoever it is:
   a big iris with one light in it, a thin brow over it. The nose is a small point, no nostrils and no hard bridge, the mouth one short line, both close together below. Ears from the eyes to the nose
 - from the side and three quarters: a round brow, a dip at the eyes, the cheek out again, then in to the chin. Under it a flat plane back to the neck. Most faces fail here, not from the front
 - a thin neck that runs into the shoulders in one curve
-- hair is a shell clearly bigger than the skull, from the crown in three groups: the fringe in points to the brow, locks before the ears, the back outside them. One band of light across it
+- hair lies close to the head, a little bigger than the skull and never a helmet: many narrow locks, each with a ridge along it and a long thin tip that flicks out or waves. From the crown in three groups: the fringe in points to the brow, locks before the ears, the back outside them. One band of light across it
 
 ## By kind
 
@@ -121,9 +121,11 @@ Decided 2026-12-30: a body is built as living ones are, a layer at a time, each 
 1. **Skeleton**: a skull, spine, ribs, shoulder blades, pelvis and long bones, joined as real ones are. Its proportions are held against anime's, not a real body's: a
    big round skull with large sockets, a small jaw, long legs, slim ribs. Everything over it is only as good as this
 2. **Muscle**: each from one bone to another over the joint it bends, firm, with an edge where two meet
-3. **Fat**: soft pads in the places bodies keep it. It hangs, and hides the edges under it. None over a collarbone, an elbow or a shin
+3. **Fat**: soft pads in the places bodies keep it, hiding the edges under them. Most of it clings and follows the body. Gravity shapes the rest, breasts, a seat, a heavy belly: a long slope above, full and low, a fold under it, and the more there is the more it hangs. None over a collarbone, an elbow or a shin
 4. **Skin**: one smooth cover, tight where bone is near
 5. **Face and hair**: eyes in their sockets, cheeks over cheekbones
+
+How it's done, step by step and with which tools: [character_art.md](character_art.md).
 
 It fits the rest of the game. Bones and muscles are what moves a body in the simulation ([animations.md](animations.md)), so what's seen and what pulls can be the same.
 Genes change a layer ([genetics.md](genetics.md)): longer bones, more muscle, where fat sits. Another race starts from another skeleton, and that goes for alien ones too:

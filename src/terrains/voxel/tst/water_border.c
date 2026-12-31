@@ -44,7 +44,7 @@ static inline void zox_tst_wborder_set(ecs* world, int3 p, byte value) {
     if (zox_tst_wborder_generated) {
         spinlock* lock = zox_octree_lock(world, chunk);
         zox_octree_lock_begin(lock);
-        set_clean_VoxelNode(zox_getm(chunk, VoxelNode), depth, local, value);
+        set_chunk_voxel(chunk_voxels_of(world, chunk), depth, local, value, 1);
         zox_octree_lock_end(lock);
         return;
     }

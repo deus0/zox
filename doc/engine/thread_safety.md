@@ -107,7 +107,7 @@ at the same time can follow a freed pointer, a segfault.
 - **Readers share, a writer is alone** (2026-12-24): `spin_lock_read` lets every reader in together, `spin_lock` waits for them
   all and keeps them out (src/_/flecs/fun/spinlock_inline.c, tst spinlock_threads). Reading under a read lock and writing under it
   is the race again: a function that opens, closes or sets a node takes `spin_lock`.
-- **Locks:** `VoxelNodeLock` (one per octree), helpers in src/chunks/chunks3/fun/locks.c, `zox_octree_lock(world, e)` finds it
+- **Locks:** `VoxelNodeLock` (one per octree, a chunk's `ChunkBlocks` with it: writing a voxel can move or renumber that list), helpers in src/chunks/chunks3/fun/locks.c, `zox_octree_lock(world, e)` finds it
   (NULL if none):
 
   | | Read | Write |

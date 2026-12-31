@@ -12,11 +12,12 @@ logic, and `octree_components` for the flecs hooks (ctor, copy, clone, table mov
 ## A node
 
 ```c
-{ void* ptr; ushort value; [byte type;] }   // 16 bytes with padding
+{ void* ptr; byte value; [byte type;] }   // 16 bytes with padding
 ```
 
-- `value` is two bytes in every type, asserted as each is declared. No voxel passes 255 yet: `BlockIndex`, files and 2D
-  hold a byte ([unlimited_blocks.md](../plans/unlimited_blocks.md)). Light, bones and heat stay under 256.
+- `value` is a byte in every type. In a chunk it is a place in the `ChunkBlocks` list beside its tree, of the blocks the
+  chunk holds ([chunk_voxels.c](../../src/chunks/chunks3/fun/chunk_voxels.c)): read by `chunk_voxel`, written by
+  `set_chunk_voxel`. A 2D `TileNode` still holds two bytes ([unlimited_blocks.md](../plans/unlimited_blocks.md)).
 - `ptr` first, `value` right after it: every function works on any node type through its size (`stride`) and its
   `type_offset`, there's one implementation ([base.c](../../src/collections/octrees/fun/base.c)).
 - Closed: `ptr` is NULL, the node is its `value` for its whole cube. Open: `ptr` is a block of 8 children (one
@@ -69,7 +70,7 @@ tree a node a line.
   lod reading a detailed tree gets its leaves' max.
 - After a batch of writes: `reduce` (8 equal closed children collapse into their parent), `optimize` (parents get lod
   values), or both in one pass (`optimize_reduce_octree_node`).
-- `octree_fill_grid` (root.c): a tree's voxels at a depth into a flat grid, a byte or two a cell, clipped to the grid (a
+- `octree_fill_grid` (root.c): a tree's voxels at a depth into a flat grid, a byte a cell, or two by a table of what each byte stands for, clipped to the grid (a
   neighbour's border slab costs only that slab), `leaf_max` for lights. For systems that read most of a tree.
 - `octree_from_grid` (root.c): the other way, a closed tree built from such a grid in one pass, fully reduced (a
   uniform cube a leaf); `high` bounds the data, cubes past it 0 leaves unread. For systems that write most of a tree:
@@ -127,7 +128,7 @@ so they're research notes, not plans; each would need its own doc/plans doc and 
    74.9 KB now, 17.6 KB so, 9.4 KB with a value of a byte (worked out, none measured, malloc's own not counted). To solve: a smallest node
    holds the entity of a block with one (a door, a torch) in that pointer, which goes elsewhere, and every walk that's given a node at the last level.
    **The same eight kept once**, after that. Eights that are alike, found by a hash of their values, are one that all their nodes point to, in place of a new
-   one each: ground, walls and water's edge repeat the same few. Values of two bytes then cost near what a byte does. To solve: a shared one is never written,
+   one each: ground, walls and water's edge repeat the same few. To solve: a shared one is never written,
    an edit makes its node one of its own or finds the one it now is. Many workers look them up at once, and one is freed only once nobody points to it.
    Count first how many eights of real chunks are alike.
    **An 8 byte node** (decided 2026-12-30), built with the eights. A closed node has no children and an open one is no single block, so a pointer or a value

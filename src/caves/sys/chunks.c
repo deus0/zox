@@ -10,6 +10,7 @@ void cave_chunk_system(iter* it) {
     zox_sys_in(ChunkPosition);
     zox_sys_out(GenerateCounter);
     zox_sys_out(VoxelNode);
+    zox_sys_out(ChunkBlocks);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(NodeDepth, depth);

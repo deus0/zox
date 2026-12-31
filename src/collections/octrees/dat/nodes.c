@@ -6,7 +6,7 @@ byte dbg_log_octree_errors = 1;
 
 typedef struct {
     void* ptr;
-    ushort value;
+    byte value;
 } OctreeBasic;
 
 typedef struct {

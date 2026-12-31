@@ -5,10 +5,11 @@ zox_tag(CharacterJournalLoad);      // on a player: load its saved character
 zox_tag(CharacterJournalFailed);    // on a player: its journal didn't load, the game ends, the menu says so
 zox_tag(CharacterJournalBind);      // on a character: start its journal (a new one)
 zox_tag(CharacterJournalUnload);    // on a character: save and remove it (the game ends, a respawn)
-// on a player, set as its journal has something to tell them (shown by huds)
+// on a player, set as there's something to tell them, by its journal or a block it can't place (shown by huds)
 enum {
     character_notice_not_loaded,
-    character_notice_lost
+    character_notice_lost,
+    character_notice_blocks_full
 };
 zoxc_byte(CharacterNotice);
 

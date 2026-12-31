@@ -1,4 +1,4 @@
-// tst: quadtree_wide_values, as octree_wide_values: 1 and 257 are alike in their low byte
+// tst: quadtree_wide_values, a node of 1 and one of 257 are alike in their low byte
 void zox_tst_quadtree_wide_values_check(ecs* world) {
     (void) world;
     TstQuad root, copy, moved = { 0 };

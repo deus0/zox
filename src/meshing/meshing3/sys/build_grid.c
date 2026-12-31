@@ -58,7 +58,7 @@ static inline void voxel_grid_fill(voxel_grid* grid, ushort* buffer, chunk_voxel
     grid->borders = (voxel_borders){0};
     const size_t cells = voxel_grid_cells(depth);
     memset(grid->voxels, 0, cells * sizeof(ushort));
-    chunk_voxels_fill(voxels, depth, depth, (int3) { 1, 1, 1 }, grid->voxels, sizeof(ushort), grid->length);
+    chunk_voxels_fill(voxels, depth, depth, (int3) { 1, 1, 1 }, grid->voxels, grid->length);
     for (byte d = 0; d < 6; d++) {
         grid->present[d] = neighbors[d].tree != NULL;
         if (!neighbors[d].tree) {
@@ -69,7 +69,7 @@ static inline void voxel_grid_fill(voxel_grid* grid, ushort* buffer, chunk_voxel
         const byte drawn = neighbor_depths[d];
         const byte open = drawn == 255;
         const byte stop = !open && drawn < depth ? drawn : depth;
-        chunk_voxels_fill(neighbors[d], depth, stop, origin, grid->voxels, sizeof(ushort), grid->length);
+        chunk_voxels_fill(neighbors[d], depth, stop, origin, grid->voxels, grid->length);
         if (drawn <= depth) {
             continue;
         }

@@ -34,6 +34,7 @@ void zox_systems_streaming(ecs* world) {
         [in] transforms3.Position3D,
         [in] transforms3.Bounds3D,
         [in] chunks3.VoxelNode,
+        [in] ?chunks3.ChunkBlocks,
         [none] streaming.StreamedChunk
     );
     zox_system_ctx(

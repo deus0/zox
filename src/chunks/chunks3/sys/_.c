@@ -96,6 +96,7 @@ void zox_systems_chunks3(ecs *world) {
         [in] chunks.NodeDepth,
         [out] chunks3.VoxelNodeQueue,
         [out] chunks3.VoxelNode,
+        [out] ?chunks3.ChunkBlocks,
         [out] chunks3.VoxelNodeLock,
         [out] ?chunks3.BlockDatas,
         [out] ?chunks3.ActiveOctree,

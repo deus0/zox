@@ -15,6 +15,8 @@ Failing and flaky tests. Each: what fails, solo or only under load, what's known
 ### Flaky broken tests
 Current nightly/release blockers; keep intermittent entries here until a full github run passes.
 
+- many blocks edited in one frame are slow: about 640 at once take `water_flow_edits_system` 7 to 9 ms (perf_vode_edits, 2026-12-30), as each edit looks through the terrain's whole
+  `WaterFlows` for its place (water_flow_add_around). One place looked up by a key, or edits with no water near left out
 - perf_place (2026-12-27, seed 666, busy machine): a block placed as a chunk's edge is crossed shows after 12, 16 and 9 frames, 5 when its
   mesh was let past the budget (`src/lights/lights3/sys/gpu_mesh.c`); the limit is 15. Unseen since the stream waits half a block past an
   edge, the test stopped a quarter past and crossed nothing. Find which of edit, mesh or light the frames go to
@@ -202,6 +204,8 @@ From playing the game: confirm, reproduce in a test, then fix. Fixed ones go to 
   peer packet is sent only with the welcome (`net_room_system`). To check: a host in `network_lan` that gets its `NetTransformLink` after the join
 
 ## Game bugs
+- [items] the game crashes as it starts when a hat's model file is not found: `equips_realm_spawn_system` (src/characters/sys/equipment.c) gives a tag and stats to an item that was not made. The
+  log line about the file is there, a check after each spawn is what is missing (2026-12-30, 13 starts of 13 without the game's files, the cause read not run)
 - [lights] an edit can leave a voxel a step too bright (2026-12-26): a roof put over a floor in lights' chunk fixture, about 2 in 5 runs the
   voxel at 10 0 10 keeps 239 where light made afresh gives 223. Always the same voxel, so an order of the darken and flood
   passes on workers (src/lights/lights3); tst settings_live lights it afresh first

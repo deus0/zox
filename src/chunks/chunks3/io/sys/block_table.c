@@ -50,13 +50,13 @@ static inline byte block_table_remap_chunk(ecs* world, const char* path, const b
     BlockDatas datas = { 0 };
     spinlock_init(&datas.lock);
     ActiveOctree actives = { 0 };
-    const byte loaded = load_voxel_node(world, in, &node, max_active_depth) && load_chunk_sections(in, &datas, &actives);
+    const byte loaded = load_voxel_node(world, in, (chunk_voxels) { &node }, max_active_depth) && load_chunk_sections(in, &datas, &actives);
     fclose(in);
     if (loaded) {
         remap_VoxelNode(&node, remap);
         FILE* out = zox_file_begin(path);
         if (out) {
-            save_voxel_node(out, &node);
+            save_voxel_node(out, (chunk_voxels) { &node });
             // its block datas and what's on kept (they stay with their voxel, its index moved or not)
             save_chunk_sections(out, &datas, &actives);
             zox_file_end(out, path);

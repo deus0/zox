@@ -28,12 +28,14 @@ collider_grid3 voxel_ground(ecs* world, entity terrain, link_table* cells) {
 int voxel_ground_trees(ecs* world, const ChunkLinks* chunks, collider_grid3* grid, collider_tree3* trees, spinlock** locks) {
     grid->trees = trees;
     int held = 0, locked = 0;
+    const ChunkBlocks* blocks[grid->size.x * grid->size.y * grid->size.z];
     for (int z = 0; z < grid->size.z; z++) for (int y = 0; y < grid->size.y; y++) for (int x = 0; x < grid->size.x; x++, held++) {
         const entity chunk = int3_hashmap_get(chunks->value, (int3) { grid->from.x + x, grid->from.y + y, grid->from.z + z });
-        const VoxelNode* voxels = zox_valid(chunk) ? zox_get(chunk, VoxelNode) : NULL;
+        const chunk_voxels voxels = chunk_voxels_of(world, chunk);
+        blocks[held] = voxels.blocks;
         trees[held] = (collider_tree3) { 0 };
-        if (voxels) {
-            trees[held] = (collider_tree3) { voxels, zox_get(chunk, ActiveOctree), zox_getv(chunk, NodeDepth) };
+        if (voxels.tree) {
+            trees[held] = (collider_tree3) { voxels.tree, zox_get(chunk, ActiveOctree), zox_getv(chunk, NodeDepth) };
             spinlock* lock = zox_octree_lock(world, chunk);
             if (lock) {
                 locks[locked++] = lock;
@@ -42,6 +44,10 @@ int voxel_ground_trees(ecs* world, const ChunkLinks* chunks, collider_grid3* gri
     }
     zox_octree_locks_read_begin(locks, locked);
     for (int i = 0; i < held; i++) {
+        if (blocks[i]) {        // its list moves as it grows: read under its lock
+            trees[i].values = blocks[i]->value;
+            trees[i].values_length = blocks[i]->length;
+        }
         if (!active_octree_any(trees[i].actives)) {
             trees[i].actives = NULL;
         }
