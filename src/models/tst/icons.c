@@ -1,6 +1,7 @@
 // tst: model_icons, real models' icons as their graph draws them (meshing3's pre/model_icon.c) beside their plain sides
 //  (prefab_vox_texture, as block faces are), to look at
 //  - a cookie, a coin, a potion, a sword: each icon the size of its model, 32, one of them with a glow too
+//  - a model of any depth there is has an icon of some size
 //  - each icon has its model's pixels in the middle of it, some lighter and some darker than its voxels' own colours
 //  - saves tst/models/model_icons/icons_plain.bmp and icons.bmp, all in a row
 //  - run: bash bsh/tst.sh model_icons, then look at them
@@ -59,6 +60,10 @@ static byte zox_tst_model_icons_ready(ecs* world) {
 }
 
 static void zox_tst_model_icons_check(ecs* world) {
+    for (byte depth = 0; depth < model_lods_max_length; depth++) {     // a fine one has pixels too: clothes at Character Res 7
+        const byte2 size = model_icon_size(depth);
+        zox_tst_check(size.x && size.x == size.y && size.x <= octree_size(depth), "a model [%i] deep has an icon of [%ix%i]", depth, size.x, size.y);
+    }
     const int side = octree_size(nodegraph_max_depth), kinds = zox_tst_icons_kinds + 1;
     TextureData sheets[2] = { { 0 }, { 0 } };
     for (int s = 0; s < 2; s++) {

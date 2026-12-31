@@ -827,6 +827,7 @@ bash bsh/tool.sh view_body adam.graph --over woman.obj --only quality   # how cl
 bash bsh/tool.sh view_body eve.graph --only turn --wear shirt.graph --wear hair_long.graph      # eve_turn.mp4: bones, muscles, fat, skin, shirt and hair as it turns, coarse to fine
 bash bsh/tool.sh view_body eve.graph --only turn --wear hair_long.graph --each --voxels --depth 5,6,7,8   # eve_turn_5.mp4 to eve_turn_8.mp4, a film a depth
 bash bsh/tool.sh view_body eve.graph --only turn --wear hair_long.graph --bust --depth 8    # eve_bust.mp4: her head, neck and the tops of her shoulders, as a sculpt is shown
+bash bsh/tool.sh view_body eve.graph --only turn --depth 9 --wear eve_turn.voxels      # her layers, then the body the game dressed
 ```
 
 The one to run after every change to a person, before and after. It draws with [view_model](#view_model-any-model-lit-turning-or-as-a-shape), each part at once, about half a minute for all of it.
@@ -848,7 +849,8 @@ The one to run after every change to a person, before and after. It draws with [
   - *arms*: they're left out of all that, so they have a line of their own: how thick the thinnest place over the hand is, beside the mesh's, and how thick each 4 hundredths up from the fingertips.
     `!! one of its is broken` is a wrist or a finger row worn right through. They're to be held away from the trunk (`--pose`), else it says they aren't apart
 - `--pose` sets pins of its bones for the picture, so both stand alike. The files stay as they are
-- **Turn**: a film of how a body is made. It turns as its muscles, fat and skin come over its bones, then what it wears, a layer a `--wear`, each named in a corner with its depth. Put clothes before hair.
+- **Turn**: a film of how a body is made. It turns as its muscles, fat and skin come over its bones, then what it wears, a layer a `--wear`, each named in a corner with its depth. Put clothes before hair. The clothes of the game are made round
+  the body that wears them, so a graph has none to add: `view_character eve --turn 2,30` writes the body the game dressed as `eve_turn.voxels`, and `--wear` takes that as the last layer.
   Each layer is finer than the one before (`--depth 6,7,8`, the last for those after). `--each` makes a film a depth instead, all layers at that one. `--voxels` shows it as the game has it. A turn at depth 8 takes some minutes, as every part of the film grows its own
 - `--skin e8ccbc` for the clay's colour, on both. `--depth`, `--angles`, `--size`, `--camera` and `--tall` as view_model has them
 

@@ -123,21 +123,18 @@ static inline byte octree_raise_to_max(octree_node* node, byte reduce) {
     return max;
 }
 
-static inline void get_octree_bounds_node(octree_node node, byte3 position, byte size, byte3* bounds) {
+static inline void get_octree_bounds_node(octree_node node, int3 position, int size, int3* bounds) {
     // Solid leaf fills entire region
     if (!octree_is_open(node)) {
         if (!octree_value(node)) {
             return;
         }
-        byte3 end = byte3_add(position, byte3_single(size));
-        if (end.x > bounds->x) bounds->x = end.x;
-        if (end.y > bounds->y) bounds->y = end.y;
-        if (end.z > bounds->z) bounds->z = end.z;
+        *bounds = int3_max_each(*bounds, int3_add(position, int3_single(size)));
         return;
     }
-    byte half = size >> 1;
+    const int half = size >> 1;
     for (byte i = 0; i < octree_length; i++) {
-        byte3 child_position = position;
+        int3 child_position = position;
         if (i & 1) child_position.x += half;
         if (i & 2) child_position.y += half;
         if (i & 4) child_position.z += half;
@@ -145,9 +142,9 @@ static inline void get_octree_bounds_node(octree_node node, byte3 position, byte
     }
 }
 
-static inline byte3 get_octree_bounds(octree_node node, byte depth) {
-    byte3 bounds = byte3_zero;
-    get_octree_bounds_node(node, byte3_zero, (byte) (1 << depth), &bounds);
+static inline int3 get_octree_bounds(octree_node node, byte depth) {
+    int3 bounds = int3_zero;
+    get_octree_bounds_node(node, int3_zero, octree_size(depth), &bounds);
     return bounds;
 }
 

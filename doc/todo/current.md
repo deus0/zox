@@ -68,6 +68,9 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - the cloth falls and settles on the body as a fit is made, a cloth simulation of some tens of steps, so a sleeve hangs in one line and isn't
         painted on each piece of an arm (2026-12-30). Later the same runs each frame for what hangs loose: tails, skirts, capes
       - a body that changes its shape (fatter, a new part, another kind) has its clothes fitted again
+      - the new bodies show how loose it still is (2026-12-31, Eve and Adam in the top and shorts at Character Res 5 to 7): the shorts reach up to the chest
+        and lie over the top, the top comes through them in drips, a piece stands loose by an arm, and all of it hangs too wide to see a shape.
+        Polish for later, with the eyes and hair ([characters.md](characters.md)). `bsh/tools/view_character.sh --turn` shows it
       - done when: every clothes item on the thinnest, roundest and tallest body has no skin through it, no gap and no stretched
         pattern, taken off and worn by another it fits them, and a town's bodies cost no more to make than now
       - a worker of its own once the rounder bellies of 10 are in, which change the bodies it fits. Shops go on beside it

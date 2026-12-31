@@ -9,6 +9,7 @@
 #include "body_genome.c"
 #include "feet_removed.c"
 #include "body_set.c"
+#include "body_full.c"
 #include "body_builds.c"
 #include "slot_types.c"
 #include "menu_tabs.c"
@@ -38,6 +39,7 @@ void zox_tsts_parts(ecs* world) {
     zox_tsts_joint_poses(world);
     zox_tst_add("body_set", zox_tst_body_set_ready, zox_tst_body_set_check, 60);
     zox_tst_set_setup("body_set", NULL, 1);
+    zox_tst_add("body_full", zox_tst_assume_ready, zox_tst_body_full_check, 10);
 #ifndef zox_module_universe
     zox_tst_add("body_character_res", zox_tst_body_character_res_ready, zox_tst_body_character_res_check, 60);
     zox_tst_set_setup("body_character_res", NULL, 1);

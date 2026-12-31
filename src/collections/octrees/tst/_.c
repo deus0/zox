@@ -476,7 +476,7 @@ void zox_tst_octree_queries_check(ecs* world) {
         }
         byte max = 0;
         byte has[256] = { 0 };
-        byte3 bounds = byte3_zero;
+        int3 bounds = int3_zero;
         for (int i = 0; i < zox_tst_octree_volume; i++) {
             byte v = reference[i];
             has[v] = 1;
@@ -496,8 +496,8 @@ void zox_tst_octree_queries_check(ecs* world) {
             byte is_in = is_in_TstNode(&root, v);
             zox_tst_check(is_in == has[v], "[%i] is_in_octree [%i] says [%i], expected [%i]", f, v, is_in, has[v]);
         }
-        byte3 tree_bounds = get_bounds_TstNode(&root, zox_tst_octree_depth);
-        zox_tst_check(byte3_equals(tree_bounds, bounds),
+        const int3 tree_bounds = get_bounds_TstNode(&root, zox_tst_octree_depth);
+        zox_tst_check(int3_equals(tree_bounds, bounds),
             "[%i] bounds [%ix%ix%i], expected [%ix%ix%i]", f,
             tree_bounds.x, tree_bounds.y, tree_bounds.z,
             bounds.x, bounds.y, bounds.z);
@@ -505,10 +505,19 @@ void zox_tst_octree_queries_check(ecs* world) {
     }
     // a solid closed root fills the whole volume
     zox_tst_octree_init(&root, 1);
-    byte3 full = get_bounds_TstNode(&root, zox_tst_octree_depth);
+    const int3 full = get_bounds_TstNode(&root, zox_tst_octree_depth);
     zox_tst_check(full.x == zox_tst_octree_size && full.y == zox_tst_octree_size && full.z == zox_tst_octree_size,
         "solid root bounds [%ix%ix%i]", full.x, full.y, full.z);
     zox_tst_octree_free(&root);
+    // a model as wide as 256 voxels and past it
+    const byte deep[2] = { 8, 9 };
+    for (byte i = 0; i < 2; i++) {
+        const int length = octree_size(deep[i]);
+        zox_tst_octree_init(&root, 1);
+        const int3 all = get_bounds_TstNode(&root, deep[i]);
+        zox_tst_check(int3_equals(all, int3_single(length)), "bounds at depth [%i] are [%ix%ix%i]", deep[i], all.x, all.y, all.z);
+        zox_tst_octree_free(&root);
+    }
     // face_same_at_depths: a face at a fine depth against a coarse one, as every face cell read both ways
     const byte depth_pairs[4][2] = { { 1, 3 }, { 2, 5 }, { 3, 5 }, { 4, 5 } };
     const int fills[3] = { 6, 60, 3000 };

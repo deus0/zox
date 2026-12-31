@@ -113,7 +113,7 @@ entity2 spawn_realm_body_part2(
     // Model Data
     short model_length = octree_size(model_depth);
     byte3 model_size = byte3_scale3f(byte3_single(model_length), blueprint_scale);
-    byte2 texture_size = byte2_single(model_length);
+    byte2 texture_size = model_icon_size(model_depth);
     entity2 e = spawn_realm_body_part(
         world,
         realm,

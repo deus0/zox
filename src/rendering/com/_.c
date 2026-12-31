@@ -73,7 +73,7 @@ zox_tag(MeshLink);         // the mesh something is drawn as (a particle): one m
 zox_tag(RendererLink);     // links to a child renderer, i.e. a characters instance renderer
 // Models
 zox_tag(ModelLink);          // links to a model, or a model group
-#define model_lods_max_length 9      // a body part at Character Res 7
+#define model_lods_max_length 10     // clothes at Character Res 7, a level deeper than the part they are on
 // a model's lod meshes by depth, as a spawn function returns them (its children are deferred in a system, not found
 //  yet); a model's meshes are its children, found by get_model_lod_mesh, no component
 typedef struct {

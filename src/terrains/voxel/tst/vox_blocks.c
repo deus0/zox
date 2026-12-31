@@ -45,7 +45,7 @@ static entity zox_tst_vox_model(ecs* world, entity realm, byte kind, int3 size) 
             set_VoxelNode(voxels, depth, (byte3) { x, y, z }, value);
         }
     }
-    zox_setv(model, ChunkSize, byte3_to_int3(get_bounds_VoxelNode(voxels, depth)));
+    zox_setv(model, ChunkSize, get_bounds_VoxelNode(voxels, depth));
     ColorRGBs* colors = zox_getm(model, ColorRGBs);
     resize_ColorRGBs(colors, 2);
     colors->value[0] = (color_rgb) { 90, 160, 70 };

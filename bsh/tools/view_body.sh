@@ -11,6 +11,7 @@
 #     dot where an outline changes the way it bends
 #   - turn, only when asked for: <out>/<body>_turn.mp4, it turns as its muscles, fat, skin and what it wears come over its bones, each finer than the one before
 #   - --wear hair_long.graph: over its skin, a layer each in a turn, all of them in a picture
+#   - --wear eve_turn.voxels: in a turn, the last of its layers: a body the game dressed, as view_character --turn writes it, named by its file. It is as fine as it was written
 #   - --bust: a turn of its head, neck and the tops of its shoulders alone, as a sculpt is shown, <out>/<body>_bust.mp4
 #   - --each: a turn a depth, all its layers at that one, <out>/<body>_turn_<depth>.mp4
 #   - --voxels: a turn shows its voxels, as its surface is without steps unless said. For a low one, --depth 5,6,7
@@ -39,7 +40,7 @@ while [[ $# -gt 0 ]]; do
         *) body="$1"; shift ;;
     esac
 done
-[[ -n "${body}" ]] || { sed -n '2,19s/^# \{0,1\}//p' "$0"; exit 1; }
+[[ -n "${body}" ]] || { sed -n '2,20s/^# \{0,1\}//p' "$0"; exit 1; }
 [[ -f "${body}" ]] || { echo "!! no file [${body}]"; exit 1; }
 [[ -z "${only}" || "${only}" =~ ^(layers|outline|edges|score|quality|turn)$ ]] || { echo "!! --only is layers, outline, edges, score, quality or turn"; exit 1; }
 [[ -n "${over}" || ! "${only}" =~ ^(outline|edges|score|quality)$ ]] || { echo "!! an outline, edges, a score and quality need --over a mesh"; exit 1; }
@@ -57,9 +58,10 @@ trap 'find "${work}" -mindepth 1 -delete; rmdir "${work}"' EXIT
 mkdir "${work}/graphs"
 cp -- "$(dirname "${body}")"/*.graph "${work}/graphs/"
 graphs="${work}/graphs"
-worn=()
+worn=() dressed=()
 for file in "${wear[@]}"; do
     [[ -f "${file}" ]] || { echo "!! no file [${file}]"; exit 1; }
+    [[ "${file}" != *.voxels ]] || { dressed+=("$(realpath -- "${file}")"); continue; }
     cp -- "${file}" "${graphs}/"
     worn+=("$(basename "${file%.graph}")")
 done
@@ -84,6 +86,12 @@ for kind in "${worn[@]}"; do
     echo "graph file=${kind}" >> "${graphs}/${name}.graph"
     cp -- "${graphs}/${name}.graph" "${graphs}/layer_${kind}.graph"
 done
+voxels_depth() {   # <a file of voxels>
+    local side depth=0
+    side="$(head -n 1 "$1" | tr -dc 0-9)"
+    while ((side > 1)); do side=$((side / 2)) depth=$((depth + 1)); done
+    echo "${depth}"
+}
 # each drawn by itself, at once
 draw() {   # <its folder> <what view_model is told>
     mkdir -p "${work}/$1"
@@ -100,6 +108,9 @@ if [[ "${only}" == turn ]]; then
         for kind in bones muscles fat skin "${worn[@]}"; do
             at="${depths[${#files[@]}]:-${at}}"
             files+=("${graphs}/layer_${kind}.graph") labels+=(--label "${kind//_/ }, depth ${at}")
+        done
+        for kind in "${dressed[@]}"; do
+            files+=("${kind}") labels+=(--label "$(basename "${kind//_/ }" .voxels), depth $(voxels_depth "${kind}")")
         done
         draw "$1" "${files[@]}" "${labels[@]}" --layers "${smooth[@]}" --look dark --depth "$2" --size "${size}" --camera "${camera}" --name "$1" || return 1
         mv -- "${work}/$1/$1.mp4" "${out}/"

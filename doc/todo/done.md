@@ -5,6 +5,9 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 
 ## 2026-12-31
 - 2026-12-31 [devops] `bash bsh/new.sh <game>` starts a game in a project of its own: the engine its submodule, a sample its first code, a boot test, its makefile and its builds ([game.md](../howto/game.md#in-one-go))
+- 2026-12-31 [parts] a body at Character Res 7 no longer crashes the game: a side of 256 was 0 in a byte, so its part's icon was drawn into nothing. Icons are 128 at most now, whatever
+  the detail (`model_icon_size`, tst model_icon, model_icons)
+- 2026-12-31 [octrees] clothes at Character Res 7 aren't cut flat at the front: a tree's bounds were counted in bytes too, so a cloth's size was 0 (tst octree_queries)
 - 2026-12-31 [chunks] unlimited blocks, all 11 steps ([unlimited_blocks.md](../plans/unlimited_blocks.md)): a chunk lists the block entities it holds and its file their IDs, its voxels are a byte and a node is 8. As fast as before: a chunk's mesh 41.9 us (42.4), the world meshed in 50.3 ms (51.7)
 - 2026-12-31 [networking] a room whose realms have 300 blocks, in another order each, shares edits right. They were sent by ID already (step 9 of [unlimited_blocks.md](../plans/unlimited_blocks.md), tst network_edits_long, by hand)
 - 2026-12-31 [chunks] a chunk's list holds the blocks themselves, so no number says which block one is. `BlockIndex` is `TilemapIndex` now, only where a block's pictures are on the tilemap (step 8 of

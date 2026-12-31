@@ -10,14 +10,20 @@ typedef struct {
     int2 size;                  // how much of the side, from its corner, in those voxels
 } VoxSide;
 
-// a pixel of a side's voxel, k in from it
-static inline byte vox_side_voxel(const VoxSide* v, int x, int y, int k) {
+// a pixel's voxel k in from its side, 0 none; past: how many further in the next can be, a whole empty leaf's
+static inline byte vox_side_voxel(const VoxSide* v, int x, int y, int k, int* past) {
     const int length = octree_size(v->depth);
     const byte high = v->side == direction_right || v->side == direction_up || v->side == direction_front;
-    const byte in = high ? length - 1 - k : k;
-    const byte3 position = v->side == direction_left || v->side == direction_right ? (byte3) { in, y, x } :
-        v->side == direction_down || v->side == direction_up ? (byte3) { x, in, y } : (byte3) { x, y, in };
-    return getv_VoxelNode(v->voxels, v->depth, position);
+    const int in = high ? length - 1 - k : k;
+    const int3 position = v->side == direction_left || v->side == direction_right ? (int3) { in, y, x } :
+        v->side == direction_down || v->side == direction_up ? (int3) { x, in, y } : (int3) { x, y, in };
+    octree_node node = *v->voxels;
+    int bit = v->depth;
+    while (bit > 0 && octree_is_open(node)) {
+        node = octree_child(node, octree_index_on_way(position, --bit));
+    }
+    *past = (1 << bit) - (k & ((1 << bit) - 1));
+    return octree_value(node);
 }
 
 // v's side drawn flat on data, its corner at offset: each pixel its first voxel in; a pixel with none left as it was.
@@ -26,10 +32,10 @@ void draw_vox_side(color* data, byte* depths, int2 size, int2 offset, const VoxS
     const int length = octree_size(v->depth);
     for (int y = 0; y < v->size.y; y++) {
         for (int x = 0; x < v->size.x; x++) {
-            int k = 0;
+            int k = 0, past = 0;
             byte voxel = 0;
-            while (k < length && !(voxel = vox_side_voxel(v, x, y, k))) {
-                k++;
+            while (k < length && !(voxel = vox_side_voxel(v, x, y, k, &past))) {
+                k += past;
             }
             if (!voxel) {
                 continue;
@@ -43,7 +49,7 @@ void draw_vox_side(color* data, byte* depths, int2 size, int2 offset, const VoxS
                 continue;
             }
             for (k++; k < length; k++) {
-                const byte behind = vox_side_voxel(v, x, y, k);
+                const byte behind = vox_side_voxel(v, x, y, k, &past);
                 if (behind && v->materials[behind] == zox_block_material_solid) {
                     data[index] = color_mix(data[index], color_rgb_to_color(v->colors[behind - 1]), v->alpha);
                     break;

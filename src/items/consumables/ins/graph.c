@@ -46,7 +46,7 @@ entity item_graph_run(ecs* world, entity graph, entity realm, const char* name, 
             item_graph_output(world, &s, zox_id(PinA), slots, model);
         } else if (zox_has(node, ItemBakeNode)) {
             const entity model = stack_input_link(&s, zox_id(PinA));
-            const byte2 size = byte2_single(octree_size(item_graph_byte(&s, zox_id(PinB))));
+            const byte2 size = model_icon_size(item_graph_byte(&s, zox_id(PinB)));
             const entity texture = spawn_texture_from_vox(world, model, size, direction_front);
             zox_set_parent(world, texture, realm);
             item_graph_output(world, &s, zox_id(PinA), slots, texture);

@@ -181,7 +181,7 @@ static byte nodegraph_capture_ready(ecs* world) {
         for (int i = 0; i < capture_icons_count; i++) {
             const entity source = i == count ? run->target : snapshots[i];
             const entity icon = model ? spawn_texture_from_vox(world, source,
-                byte2_single(octree_size(zox_getv(source, NodeDepth))), direction_front) :
+                model_icon_size(zox_getv(source, NodeDepth)), direction_front) :
                 capture_texture_icon(world, source);
             zox_set_parent_non_fragment(world, icon, source);
             zox_set_link(world, source, TextureLink, icon);

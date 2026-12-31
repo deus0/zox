@@ -51,7 +51,7 @@ static inline byte body_build_shift(ecs* world, body_build* b, int3* position) {
         }
         const int boost = -p[a];
         ushort* size = &b->size->x;
-        if (size[a] + boost >= max_model_length) {
+        if (size[a] + boost > max_model_length) {
             return 0;
         }
         p[a] = 0;
@@ -72,7 +72,7 @@ static inline void body_build_grow(body_build* b, int3 position, int3 size) {
     b->size->x = int_max(b->size->x, position.x + size.x);
     b->size->y = int_max(b->size->y, position.y + size.y);
     b->size->z = int_max(b->size->z, position.z + size.z);
-    if (int_max(b->size->x, int_max(b->size->y, b->size->z)) >= octree_size(*b->max_depth)) {
+    while (int_max(b->size->x, int_max(b->size->y, b->size->z)) > octree_size(*b->max_depth)) {
         *b->max_depth = *b->max_depth + 1;
     }
 }
@@ -82,7 +82,7 @@ static inline byte body_build_add(ecs* world, body_build* b, entity slot, entity
     int3 size)
 {
     const int3 upper = int3_add(*position, size);
-    if (upper.x >= max_model_length || upper.y >= max_model_length || upper.z >= max_model_length ||
+    if (upper.x > max_model_length || upper.y > max_model_length || upper.z > max_model_length ||
         !body_build_shift(world, b, position)) {
         zox_logw("Part [%s] past the body's bounds", zox_get_name(vox));
         return 0;

@@ -41,7 +41,7 @@ entity spawn_item_consumable(
         zox_loge("[spawn_item_consumable] Invalid Model");
         return 0;
     }
-    const byte2 texture_size = byte2_single(octree_size(depth));
+    const byte2 texture_size = model_icon_size(depth);
     const entity texture = spawn_texture_from_vox(world, texture_vox, texture_size, face);
     zox_set_parent(world, texture, parent);
     const entity e = spawn_item_of(world, parent, name, model, texture);

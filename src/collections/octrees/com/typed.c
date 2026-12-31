@@ -28,8 +28,8 @@ static inline byte reduce_##T(T* node) { return reduce_octree_node(node); }\
 static inline void optimize_by_max_##T(T* node) { octree_raise_to_max(node, 0); }\
 static inline byte get_max_value_##T(const T* node) { return node ? octree_max_value(*node) : 0; }\
 static inline byte is_in_##T(const T* node, byte value) { return node && is_in_octree(*node, value); }\
-static inline byte3 get_bounds_##T(const T* node, byte depth) {\
-    return node ? get_octree_bounds(*node, depth) : byte3_zero;\
+static inline int3 get_bounds_##T(const T* node, byte depth) {\
+    return node ? get_octree_bounds(*node, depth) : int3_zero;\
 }\
 \
 /* neighbours: the node beside pos in dir (0 -x, 1 +x, 2 -y, 3 +y, 4 -z, 5 +z), from neighbors[dir] past the edge, into\

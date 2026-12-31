@@ -46,7 +46,7 @@ entity spawn_body_set(ecs* world, entity realm, const char* name, entity graph, 
         const byte part_depth = int_max(0, depth - part->less);
         const entity model = spawn_vox_lods(world, set, part->name, part_depth, NULL);
         model_cut_from(world, model, whole, part->part);
-        const entity item = spawn_realm_model_item(world, set, model, part_depth, part->name, byte2_single(octree_size(part_depth)), part->slot);
+        const entity item = spawn_realm_model_item(world, set, model, part_depth, part->name, model_icon_size(part_depth), part->slot);
         zox_add(item, BodyPart);
         part_item_attachment(world, item, part->slot == zox_slot_core ? body_anchor_core : body_anchor_cut, int3_zero);
         items[i] = item;

@@ -5,7 +5,6 @@ Rendering, XR, cutscenes, sounds: features to do, by module. The near queue is i
 - [ ] a model's grids as big as the model, not its cube (2026-12-31): a body at Character Res 7 fills about 222 x 444 x 100 voxels of a 512 cube, so its grids are 400 MB where 30 would do.
   Till then one that fine is meshed on the cpu (`vox_gpu_depth_max`, src/meshing/meshing3/sys/vox_gpu.c)
 - [ ] a grown body's whole model goes once its parts are cut from it (`spawn_body_set`), and is grown again when Character Res changes: it's kept now for that alone
-- [ ] a body at Character Res 7 crashed the game as it was drawn, 25 minutes in with software drawing (2026-12-31). A crash in the body cutter is fixed since, whether it was that one is to be tried
 - Light as soft as MagicaVoxel's render (2026-12-27, [design](../design/lighting.md)): shade that's soft at its edge, corners
   that darken, colour that comes off what's beside it. In compute (2026-12-27): the spread and the bounce are steps over the
   voxels, not maths added to the shaders that draw. A plan first, as light is the cpu's octrees now ([gpu meshing](../features/gpu_meshing.md)):

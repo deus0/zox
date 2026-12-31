@@ -15,7 +15,7 @@ void model_end_step(ecs* world, const StackRun* s, entity vox) {
     const VoxelNode* voxels = zox_get(vox, VoxelNode);
     const byte depth = zox_getv(vox, NodeDepth);
     const int3 size = model_byte_input(s, zox_id(PinA)) ? int3_single(octree_size(depth)) :
-        byte3_to_int3(get_bounds_VoxelNode(voxels, depth));
+        get_bounds_VoxelNode(voxels, depth);
     zox_octree_lock_end(lock);
     zox_setv(vox, ChunkSize, size);
     model_finish_mask(world, vox);

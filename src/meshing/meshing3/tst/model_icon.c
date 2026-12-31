@@ -6,6 +6,7 @@
 //  - its icon waits while its model is Generating, then draws within a few frames; round it an outline, past that clear
 //  - an icon with a glow: the same picture, colour behind it; one without is the same as spawn_texture_from_vox's
 //  - a small model, the same in the corner of a grid twice as big (a coin, food, a potion), has the same picture, not none
+//  - a model past 256 a side has its far voxels where they are
 //  - the graph never written
 //  - zox_tst_shot=1 saves them: tst/meshing/model_icon/
 //  - run: bash bsh/tst.sh model_icon
@@ -87,9 +88,31 @@ static void zox_tst_model_icon_bake(ecs* world) {
     zox_tst_check(across.x == 3 && across.y == 2 && over.x == 1 && over.y == 3, "a side's size is wrong");
 }
 
+// a model past 256 a side (clothes at Character Res 7): one voxel, 300 along and at its front
+static void zox_tst_model_icon_far(void) {
+    const byte depth = 9;
+    const int2 size = { 301, 3 };
+    VoxelNode tree;
+    create_VoxelNode(&tree);
+    octree_put(&tree, depth, (int3) { 300, 2, 500 }, octree_leaf(1));
+    const color_rgb palette = { 100, 110, 120 };
+    color* data = calloc(size.x * size.y, sizeof(color));
+    byte* depths = calloc(size.x * size.y, 1);
+    draw_vox_side(data, depths, size, int2_zero, &(VoxSide) { .voxels = &tree, .colors = &palette, .depth = depth, .side = direction_front, .size = size });
+    int drawn = 0;
+    for (int i = 0; i < size.x * size.y; i++) {
+        drawn += depths[i] != 0;
+    }
+    zox_tst_check(drawn == 1 && depths[2 * size.x + 300] == 12, "a voxel 300 along is drawn [%i] times, [%i] in", drawn, depths[2 * size.x + 300]);
+    free(data);
+    free(depths);
+    collapse_VoxelNode(&tree);
+}
+
 void zox_tst_model_icon_check(ecs* world) {
     zox_tst_check(!zox_tst_mi_early, "[%i] icons drawn while their model was generating", zox_tst_mi_early);
     zox_tst_model_icon_bake(world);
+    zox_tst_model_icon_far();
     const TextureData* data[4];
     for (int i = 0; i < 4; i++) {
         data[i] = zox_get(zox_tst_mi_icons[i], TextureData);

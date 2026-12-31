@@ -35,9 +35,8 @@ entity2 spawn_realm_item_equip_blueprint(
     entity shape,
     entity* out_model)
 {
-    const short length = octree_size(model_depth);
     const entity2 e = spawn_realm_blueprint_item(world, realm, 1, model_depth, blueprint, name, seed,
-        byte2_single(length), slot_type, shape, out_model);
+        model_icon_size(model_depth), slot_type, shape, out_model);
     zox_add(e.x, EquipItem);
     part_item_attachment_type(world, e.x, slot_type);
     return e;

@@ -23,7 +23,7 @@
 #   - --parts: <kinds>_parts.png alone, the kind with its Parts window open beside it
 #   - --turn 6,30: <kinds>_turn.mp4, the kind turning once round, as the game draws it and beside it the same body, as the game put it together from its parts, in
 #     view_model's light. --beside eve.graph: the whole body that graph grows too, never cut, as fine. <kinds>_turn.png: from four sides. --smooth: the last two as marching
-#     cubes make a surface, else their voxels
+#     cubes make a surface, else their voxels. <kinds>_turn.voxels: that body, for view_body --wear
 #   - --character-res: the Character Res setting, 4 unless said, 7 at most: a body is finer with it
 #   - pictures compare with any other's of a kind as many blocks tall
 set -uo pipefail
@@ -156,6 +156,7 @@ if [[ -n "${turn}" ]]; then
         rows+=("${shots}/side_${eighth}.png")
     done
     magick montage "${rows[@]}" -tile 2x -geometry +0+0 "${name}.png"
+    mv -- "${shots}/parts.voxels" "${name}.voxels"
     find "${shots}" -mindepth 1 -delete
     rmdir "${shots}"
     ls "${name}".*

@@ -10,3 +10,11 @@ float default_color_range = 0.14f;
 static inline byte small_model_icon_depth(byte depth) {
     return depth ? depth - 1 : 0;
 }
+
+// how big the icon of a model so deep is, a pixel a voxel. A finer one's is read coarser to fit (meshing3's fun/model_bake.c), as it's seen
+//  at 16 pixels times ui_scale
+#define model_icon_size_max 128
+
+static inline byte2 model_icon_size(byte depth) {
+    return byte2_single(int_min(octree_size(depth), model_icon_size_max));
+}
