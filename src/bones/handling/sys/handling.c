@@ -194,6 +194,7 @@ static void handling_carry(ecs* world, const handling_body* b, body_handling* h,
         return;
     }
     const float4 rotation = zox_getv(h->body, Rotation3D);
+    h->had = 1;
     if (h->time <= 0) {
         h->place = handling_to_body(b, box->centre);
         h->turn = quaternion_rotate(quaternion_inverse(b->rotation), rotation);
@@ -443,6 +444,10 @@ static void handling_body_run(ecs* world, const handling_body* b, body_handling*
             if (l->state == limb_reaching) {
                 handling_limb_let(world, b, l);
             }
+        }
+        // it had it and it's gone from it: it isn't holding it any more
+        if (h->kind == handling_hold && h->had) {
+            body_let_go(world, b->owner);
         }
     }
     float3 pulled = float3_zero;

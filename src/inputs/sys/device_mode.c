@@ -35,7 +35,8 @@ void device_switch_system(iter* it) {
         if (dirty->value != 0) { // zox_dirty_trigger) {
             continue;
         }
-        if (device_switch_coop && !zox_has(e, DeviceLost)) {
+        // (one with none yet, --splitscreen into a game, takes the first it uses)
+        if (device_switch_coop && mode->value != zox_device_mode_none && !zox_has(e, DeviceLost)) {
             continue;
         }
         byte using_current = 0;

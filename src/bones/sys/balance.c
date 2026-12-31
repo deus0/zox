@@ -385,7 +385,7 @@ void balance_release(ecs* world, entity skeleton) {
 static void balance_get_up(ecs* world, entity owner, body_balance* b, const balance_support* s, byte lies) {
     const float4 rotation = zox_getv(owner, Rotation3D);
     const float3 head = physics3_flatten(float4_rotate_float3(rotation, float3_up), s->up);
-    const byte crawls = lies && s->legs_all == 2 && float3_length(head) > 0.1f;
+    const byte crawls = lies && !b->failed && s->legs_all == 2 && float3_length(head) > 0.1f;
     b->heading = crawls ? float3_normalize(head) : s->front;
     // (the shorter way round to its front down)
     b->side = !crawls ? 0 : float3_angle_about(float4_rotate_float3(rotation, float3_forward), float3_scale(s->up, -1), b->heading) < 0 ? -1 : 1;
@@ -428,12 +428,14 @@ static void balance_fallen(ecs* world, entity owner, entity skeleton, body_balan
             if (up && (fabsf(balance_turned_off(world, owner, b, s)) < balance_up_turn || b->time > balance_rise_time)) {
                 balance_spin_set(world, owner, float3_zero, dt);    // (its last turn carried it on past there)
                 movement_unlock(world, owner, movement_lock_fallen);
+                b->failed = 0;
                 balance_state_set(b, balance_steady);
             } else if (!turns && b->done >= 1) {
                 b->done = 0;
                 balance_state_set(b, b->state + 1);
             } else if (b->time > (turns ? balance_rise_time : balance_led_time)) {
-                // something's in its way: it lies down, and tries again
+                // something's in its way: it lies down, and tries again, the other way (the same one would end the same)
+                b->failed = !b->failed;
                 zox_add(skeleton, Limp);
                 balance_still(b);
                 balance_state_set(b, balance_down);

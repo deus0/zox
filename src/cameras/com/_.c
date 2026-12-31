@@ -25,6 +25,7 @@ zoxc_array(FrustumCorners, double3, 8);
 // Filters
 zox_tag(CameraFilter);
 zox_tag(CameraRenderer);   // entity -> the only camera allowed to render it
+zox_tag(CameraUnseen);     // entity -> the camera that doesn't draw it: a head, its own eyes'
 zox_tag(ViewportCamera);
 // Render Cameras
 zox_tag(RenderCamera);
@@ -104,6 +105,7 @@ void zox_components_cameras(ecs *world) {
     zoxd(CameraCarry);
     zoxd_tag(CameraFilter);
     zoxd_nf_link(CameraRenderer);
+    zoxd_nf_link(CameraUnseen);
     // temp properties
     zoxd_nf_tag(CanRoam);
     zoxd_tag(Roaming);

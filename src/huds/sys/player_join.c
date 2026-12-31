@@ -95,6 +95,7 @@ void spawn_player_join_ui(ecs* world, entity canvas, byte can_join) {
 
 // a gamepad plugged in (the app's) goes to a player without one: one that lost its gamepad (unplugged,
 //  on_gamepad_disconnected), the joined players first, then the first if it has no device (it has the keyboard too)
+//  - and the first's own it isn't using, to a joined player with none (--splitscreen: those there at boot are the first's)
 //  - on the menus as in a game: the first player's as one there at boot, its A still joins on the main menu
 void reclaim_gamepads(ecs* world) {
     entity gamepads[16];
@@ -104,6 +105,16 @@ void reclaim_gamepads(ecs* world) {
         for (int j = 0; j < it2.count && count < 16; j++) {
             if (zox_has(it2.entities[j], Gamepad)) {
                 gamepads[count++] = it2.entities[j];
+            }
+        }
+    }
+    const uint apps = count;
+    if (players_playing > 1) {
+        entity spare[16];
+        const uint spares = get_joinable_gamepads(world, zox_players[0], spare, 16);
+        for (uint j = 0; j < spares && count < 16; j++) {
+            if (zox_get_parent(world, spare[j]) == zox_players[0]) {
+                gamepads[count++] = spare[j];
             }
         }
     }
@@ -119,7 +130,7 @@ void reclaim_gamepads(ecs* world) {
         //  press on it switches it back, device_switch_system; it stayed the app's, out of its reach)
         const byte first_lost = players_playing && zox_getv(zox_players[0], DeviceMode) == zox_device_mode_none;
         const byte first_padless = players_playing == 1 && !zox_valid(zox_get_link(world, zox_players[0], GamepadLink));
-        if (index < 0 && !given[0] && (first_lost || first_padless)) {
+        if (index < 0 && g < apps && !given[0] && (first_lost || first_padless)) {
             index = 0;
         }
         if (index < 0) {

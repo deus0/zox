@@ -27,7 +27,11 @@ static inline obb portal_hole(const quad3* q, const obb* box, float3 point, floa
 // is there room for a body out in front of a portal: its chunk loaded, no block in the way
 static byte portal_exit_clear(ecs* world, entity terrain, const quad3* out, obb box) {
     if (!zox_valid(terrain) || !zox_has(terrain, ChunkLinks)) {
-        return 1;   // nothing there to be in
+        float3 local = quad3_local(out, portal_fit(out, &box, box.centre));
+        local.z = obb_reach(&box, quad3_normal(out)) + 0.1f;
+        box.centre = quad3_world(out, local);
+        box.half = float3_scale(box.half, 0.9f);
+        return portal_boxes_clear(world, &box);     // on a smooth terrain too: what stands on it
     }
     const entity realm = voxel_ground_realm(world, terrain);
     if (!realm) {

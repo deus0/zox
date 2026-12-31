@@ -1,0 +1,177 @@
+// Steps for how it's drawn
+static void builder_recalculate_normals_step(const builder_step* s) {
+    builder_geometry* g = builder_geometry_edit(s);
+    const builder_pick pick = builder_pick_of(s);
+    if (g) {
+        builder_normals(g, &pick, builder_float(s, zox_id(PinAmount), 45));
+    }
+}
+
+static void builder_set_normals_step(const builder_step* s) {
+    builder_geometry* g = builder_geometry_edit(s);
+    const builder_pick pick = builder_pick_of(s);
+    if (g) {
+        builder_normals_set(g, &pick, builder_float3(s, zox_id(PinA), float3_up), builder_byte(s, zox_id(PinB), 0));
+    }
+}
+
+// last of what's done to it: what's cut or moved after keeps the light it had
+static void builder_bake_light_step(const builder_step* s) {
+    builder_geometry* g = builder_geometry_edit(s);
+    const float3 sun = float4_rotate_float3(quaternion_inverse(s->run->at.rotation), float3_normalize(render_sun_direction));
+    const builder_lighting light = { builder_float(s, zox_id(PinSize), 0.5f), float_max(0.1f, builder_float(s, zox_id(PinWidth), 1.5f)), builder_float(s, zox_id(PinAmount), 1),
+        sun, builder_byte(s, zox_id(PinB), 1) };
+    if (g) {
+        builder_light(g, &light);
+    }
+}
+
+static void builder_uv_mapping_step(const builder_step* s) {
+    builder_geometry* g = builder_geometry_edit(s);
+    const builder_pick pick = builder_pick_of(s);
+    if (g) {
+        builder_uv_map(g, &pick, builder_byte(s, zox_id(PinA), builder_map_box), builder_float(s, zox_id(PinSize), 1));
+    }
+}
+
+static void builder_set_uv_step(const builder_step* s) {
+    StackInput inputs[builder_face_corners];
+    float2 uvs[builder_face_corners];
+    builder_geometry* g = builder_geometry_edit(s);
+    const builder_pick pick = builder_pick_of(s);
+    const int count = stack_inputs(s->stack, zox_id(PinPoints), inputs, builder_face_corners);
+    for (int i = 0; i < count; i++) {
+        const Float2Value* uv = stack_input_of(s->stack, &inputs[i], zox_id(Float2Value));
+        uvs[i] = uv ? uv->value : float2_zero;
+    }
+    if (g) {
+        builder_uv_set(g, &pick, uvs, count);
+    }
+}
+
+static void builder_texture_transform_step(const builder_step* s) {
+    builder_geometry* g = builder_geometry_edit(s);
+    const builder_pick pick = builder_pick_of(s);
+    if (g) {
+        builder_uv_transform(g, &pick, builder_float2(s, zox_id(PinScale), float2_single(1)), builder_float(s, zox_id(PinTurn), 0),
+            builder_float2(s, zox_id(PinOffset), float2_zero));
+    }
+}
+
+// a material there is, by its name
+static entity builder_material_find(ecs* world, const char* name) {
+    entity_array_d* materials = zox_each_collect(world, zox_id(Material));
+    entity found = 0;
+    for (size_t i = 0; i < materials->size; i++) {
+        const char* is = zox_get_name(materials->data[i]);
+        found = is && strstr(is, name) ? materials->data[i] : found;
+    }
+    dispose_entity_array_d(materials);
+    return found;
+}
+
+// what a material's node says of it, over what it is
+static void builder_material_read(const builder_step* s, builder_material* material) {
+    ecs* world = s->run->world;
+    const Byte3Value* fill = stack_input(s->stack, zox_id(PinColor), zox_id(Byte3Value));
+    const char* like = builder_name(s, zox_id(PinCalled));
+    material->fill = fill ? (color) { fill->value.x, fill->value.y, fill->value.z, 255 } : material->fill;
+    material->brightness = builder_float(s, zox_id(PinLight), material->brightness);
+    material->alpha = builder_float(s, zox_id(PinAmount), material->alpha);
+    material->glow = builder_float(s, zox_id(PinA), material->glow);
+    if (builder_has_input(s, zox_id(PinTexture))) {
+        const builder_value* texture = builder_in(s, zox_id(PinTexture), builder_is_texture);
+        material->texture = texture ? texture->texture : 0;
+    }
+    if (like[0]) {
+        material->like = builder_material_find(world, like);
+        if (!material->like) {
+            builder_refuse(s, "there's no material called that");
+        }
+    }
+}
+
+static const builder_material builder_material_none = { .fill = { 255, 255, 255, 255 }, .brightness = 1, .alpha = 1 };
+
+static void builder_material_step(const builder_step* s) {
+    builder_material material = builder_material_none;
+    builder_material_read(s, &material);
+    builder_value* out = builder_out(s);
+    if (out) {
+        *out = (builder_value) { .type = builder_is_material, .material = material };
+    }
+}
+
+static void builder_material_properties_step(const builder_step* s) {
+    const builder_value* in = builder_in(s, zox_id(PinIn), builder_is_material);
+    builder_value* out = builder_out(s);
+    if (in && out) {
+        builder_material material = in->material;
+        builder_material_read(s, &material);
+        *out = (builder_value) { .type = builder_is_material, .material = material };
+    }
+}
+
+static void builder_texture_step(const builder_step* s) {
+    ecs* world = s->run->world;
+    const entity graph = find_texture_graph(world, builder_name(s, zox_id(PinCalled)));
+    builder_value* out = builder_out(s);
+    if (!graph || !out) {
+        builder_refuse(s, "there's no texture graph called that");
+        return;
+    }
+    const entity e = s->run->build ? spawn_texture_frame(world, s->run->build, graph, builder_float(s, zox_id(PinSeed), 1), 0, 0) : graph;
+    const int size = builder_float(s, zox_id(PinSize), 0);
+    if (s->run->build) {
+        zox_set_parent(world, e, s->run->build);
+        if (size) {
+            zox_set(e, TextureSize, { int2_single(int_min(1024, size)) });
+        }
+    }
+    *out = (builder_value) { .type = builder_is_texture, .texture = e };
+}
+
+// a material on faces of a geometry, or on all of a mesh or a section of it
+static void builder_material_apply(const builder_step* s, const builder_material* material) {
+    byte type;
+    builder_in_type(s, zox_id(PinIn), &type);
+    const byte place = builder_material_add(s, material);
+    if (type != builder_is_mesh) {
+        builder_geometry* g = builder_geometry_edit(s);
+        const builder_pick pick = builder_pick_of(s);
+        if (g) {
+            builder_faces_material(g, &pick, place);
+        }
+        return;
+    }
+    builder_mesh* mesh = builder_mesh_edit(s);
+    const int section = builder_float(s, zox_id(PinCount), -1);
+    for (int i = 0; mesh && i < mesh->sections_count; i++) {
+        mesh->sections[i].material = section < 0 || section == i ? place : mesh->sections[i].material;
+    }
+}
+
+static void builder_apply_material_step(const builder_step* s) {
+    const builder_value* material = builder_in(s, zox_id(PinMaterial), builder_is_material);
+    if (material) {
+        builder_material_apply(s, &material->material);
+    }
+}
+
+// a texture on faces with no material made for it, laid on them size metres a tile
+static void builder_apply_texture_step(const builder_step* s) {
+    const builder_value* texture = builder_in(s, zox_id(PinTexture), builder_is_texture);
+    if (!texture) {
+        return;
+    }
+    builder_material material = builder_material_none;
+    material.texture = texture->texture;
+    builder_material_apply(s, &material);
+    byte type;
+    const builder_value* out = builder_out(s);
+    builder_in_type(s, zox_id(PinIn), &type);
+    if (type == builder_is_geometry && out && out->type == builder_is_geometry) {
+        const builder_pick pick = builder_pick_of(s);
+        builder_uv_map(out->geometry, &pick, builder_byte(s, zox_id(PinA), builder_map_box), builder_float(s, zox_id(PinSize), 1));
+    }
+}

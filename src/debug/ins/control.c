@@ -3,7 +3,8 @@
 //  - wheel n | key <name> (a press, released 2 frames on) | hold <name> | let <name> (a key held until let go)
 //    | type <text> | wait <frames> | shot <file.bmp> | gif <file.gif> [fps] | gif end | target
 //  - pad <button> [frames]: a gamepad's button (a b x y select guide start ls rs lb rb up down left right lt rt) held
-//    for frames (3), on XR's controllers (xr_script_buttons) | stick left|right x y (held until set again)
+//    for frames (3), on XR's controllers (xr_script_buttons), or the second player's gamepad (--splitscreen)
+//    | stick left|right x y, x right and y up (held until set again)
 //    | head yaw pitch [roll] (degrees: XR's head turned, a headset's in place of its tracking) | head off (tracked)
 //    | aim left|right yaw pitch (degrees: a hand pointed, at its side of the head) | aim left|right off
 //    | aim left|right ui (at the nearest shown 3D ui, wherever it opened: twice to land it)
@@ -337,6 +338,7 @@ static void control_run(ecs* world, entity e, char* line) {
         const int button = control_pad_button(name);
         if (button >= 0 && button <= zox_btn_rt) {
             xr_script_buttons[button] = 1;
+            control_pad_button_set(world, button, 1);
             control_pipe.pad = button + 1;
             control_pipe.release = frames > 0 ? frames : 3;
         } else {
@@ -347,6 +349,7 @@ static void control_run(ecs* world, entity e, char* line) {
         char side[8] = "";
         if (sscanf(rest, "%7s %f %f", side, &sx, &sy) == 3) {
             *(!strcmp(side, "left") ? &xr_sim_script_left_stick : &xr_sim_script_stick) = (float2) { sx, sy };
+            control_pad_stick_set(world, strcmp(side, "left") ? zox_device_stick_right : zox_device_stick_left, (float2) { sx, sy });
         } else {
             control_reply("stick left|right x y");
         }
@@ -476,8 +479,9 @@ static void control_run(ecs* world, entity e, char* line) {
     } else if (!strcmp(verb, "move")) {
         const entity character = zox_valid(player) ? zox_get_link(world, player, CharacterLink) : 0;
         float3 blocks;
-        if (sscanf(rest, "%f %f %f", &blocks.x, &blocks.y, &blocks.z) == 3 && zox_valid(character) && zox_valid(local_terrain)) {
-            const float3 off = float3_scale(blocks, zox_getv(local_terrain, BlockScale));
+        if (sscanf(rest, "%f %f %f", &blocks.x, &blocks.y, &blocks.z) == 3 && zox_valid(character)) {
+            // (metres in a level with no blocks)
+            const float3 off = float3_scale(blocks, zox_valid(local_terrain) ? zox_getv(local_terrain, BlockScale) : 1);
             const float3 at = float3_add(zox_getv(character, Position3D), off);
             place_character(world, character, at);
         } else {
@@ -509,6 +513,7 @@ static void control_pipe_step(ecs* world) {
     if (zox_valid(zox_players[0]) && zox_get_link(world, e, PlayerLink) != zox_players[0]) {
         zox_link(world, e, PlayerLink, zox_players[0]);
     }
+    control_pad_step(world);
     const char* went = control_goto_step(world, zox_players[0]);
     if (went) {
         control_reply(went);
@@ -522,6 +527,7 @@ static void control_pipe_step(ecs* world) {
         }
         if (control_pipe.pad) {
             xr_script_buttons[control_pipe.pad - 1] = 0;
+            control_pad_button_set(world, control_pipe.pad - 1, 0);
             control_pipe.pad = 0;
         }
     }

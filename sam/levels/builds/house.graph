@@ -1,0 +1,36 @@
+# a house of a graybox: walls on a metre grid, a band round their foot, a doorway, windows, an overhanging roof and steps up to it
+build house
+texture grid from=grid
+material plain texture=grid brightness=1.3
+material band texture=grid color=255,176,72 brightness=1.7
+material red color=168,92,74
+material wood color=140,100,66
+
+box walls at=0,0.4,0 size=6,2.8,5
+cut of=walls at=0,0.5,0 size=5.6,2.6,4.6                # its room
+cut of=walls at=0,0.5,-2.4 size=1.2,2.1,1               # the doorway
+cut of=walls at=-2,1.4,-2.4 size=1,0.9,1                # windows
+cut of=walls at=2,1.4,-2.4 size=1,0.9,1
+cut of=walls at=2.9,1.4,0 size=1,0.9,1.6
+slice of=walls faces=sides at=0,0.9,0
+apply material of=walls material=plain
+apply material of=walls faces=sides below=0.9 material=band
+
+box base size=6.6,0.4,5.6
+stairs steps at=0,0,-3.4 size=2,0.4,1.2 steps=2
+combine foot of=base,steps
+apply material of=foot material=plain
+
+prism roof at=0,3.2,0 size=7.2,1.8,6
+box beam at=-3.2,3.05,0 size=0.16,0.18,5.9
+mirror of=beam axis=x at=0
+box sill at=-2,1.3,-2.55 size=1.3,0.1,0.3
+mirror of=sill axis=x at=0
+apply material of=roof material=red
+combine timber of=beam,sill
+apply material of=timber material=wood
+
+combine all of=walls,foot,roof,timber
+bake light of=all size=0.25                             # dark corners, and the sun's shadows
+generate mesh whole of=all
+spawn mesh of=whole

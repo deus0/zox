@@ -1,13 +1,13 @@
 // the character a player plays, 0 while its inputs do nothing: not playing, it held still
 //  - playing dead it's held still but still plays: moving gets it up (skills/sys/play_dead.c), as play dead again does
-static entity player3_plays(ecs* world, entity player) {
+entity player3_plays(ecs* world, entity player) {
     const entity character = zox_get_link(world, player, CharacterLink);
     return zox_getv(player, PlayerState) == zox_player_state_playing && zox_valid(character) && zox_has(character, Character3) &&
         (!zox_has(character, DisableMovement) || zox_has(character, PlayingDead)) ? character : 0;
 }
 
 // the character a player acts with (attacks, uses): by its own eyes or the orbit camera's
-static entity player3_acts_with(ecs* world, entity player) {
+entity player3_acts_with(ecs* world, entity player) {
     const entity character = player3_plays(world, player);
     const entity camera = zox_get_link(world, player, CameraLink);
     const byte mode = zox_valid(camera) ? zox_getv(camera, CameraState) : zox_camera_state_free;

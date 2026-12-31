@@ -12,4 +12,5 @@ float2 dbg_ui_alignment = float2_top_right;
 #include "control_rays.c"
 #include "control_goto.c"
 #include "control_sees.c"
+#include "control_pad.c"
 #include "control.c"

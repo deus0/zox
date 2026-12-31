@@ -29,19 +29,37 @@ static byte portal_cast_fits(ecs* world, entity terrain, quad3 q, float scale, e
     return portal_surface_fit(world, terrain, &q, scale, except) && float3_distance(at, q.position) < scale * 0.1f;
 }
 
-// a wall's a block off the floor stands on it: shot at eye height it isn't jumped into
-static void portal_cast_settle(ecs* world, entity terrain, quad3* q, float scale, entity except) {
-    quad3 low = *q, lower = *q;
-    low.position.y -= scale;
-    lower.position.y -= scale * 2;
-    if (portal_cast_fits(world, terrain, low, scale, except) && !portal_cast_fits(world, terrain, lower, scale, except)) {
+// a wall's a block off the floor (or `most` steps of `scale`) stands on it: shot at eye height it isn't jumped into
+static void portal_cast_settle(ecs* world, entity terrain, quad3* q, float scale, byte most, entity except) {
+    quad3 low = *q;
+    byte steps = 0;
+    for (; steps <= most; steps++) {
+        quad3 lower = low;
+        lower.position.y -= scale;
+        if (!portal_cast_fits(world, terrain, lower, scale, except)) {
+            break;
+        }
+        low = lower;
+    }
+    if (steps <= most) {
+        *q = low;
+    }
+}
+
+// not snapped, it stays where it was shot, but for a lip off the floor too low to be meant
+static void portal_cast_settle_lip(ecs* world, entity terrain, quad3* q, float scale, entity except) {
+    quad3 low = *q;
+    low.position.y -= portal_cast_lip;
+    const float3 at = low.position;
+    if (portal_surface_fit(world, terrain, &low, scale, except) && low.position.y > at.y + 0.001f && low.position.y <= q->position.y &&
+        hypotf(low.position.x - at.x, low.position.z - at.z) < 0.01f) {
         *q = low;
     }
 }
 
 // opens a caster's portal in a slot where a ball going `way` landed, the one they had closes: 0 if there's no room, and
 //  whatever they had stays as it was
-//  - on the blocks' grid, its size (portal_cast_size) whole blocks
+//  - on the blocks' grid, its size (portal_cast_size) whole blocks. Snap Portals off: right where the ball landed
 //  - its up is the world's on a wall, on a floor or a ceiling the way the ball went, along the blocks
 entity portal_cast_open(ecs* world, entity caster, byte slot, entity terrain, float3 point, float3 normal, float3 way) {
     if (float3_length(normal) < 0.5f) {
@@ -50,21 +68,28 @@ entity portal_cast_open(ecs* world, entity caster, byte slot, entity terrain, fl
     const byte level = fabsf(normal.y) > 0.7f;
     const float3 up = !level ? (float3) { 0, 1, 0 } : fabsf(way.x) > fabsf(way.z) ? (float3) { way.x > 0 ? 1 : -1, 0, 0 } :
         (float3) { 0, 0, way.z < 0 ? -1 : 1 };
-    const float scale = zox_getv(terrain, BlockScale);
-    const float2 size = portal_cast_size(world, caster, scale);
+    const byte blocks = zox_valid(terrain) && zox_has(terrain, BlockScale);
+    const float block = blocks ? zox_getv(terrain, BlockScale) : 1, scale = blocks ? block : portal_cast_box_step;
+    const float2 size = portal_cast_size(world, caster, block);
     quad3 q = { point, quaternion_from_normal_up(normal, up), float2_multiply_float(size, 0.5f) };
-    q = quad3_snap(&q, scale);
+    if (portal_snap) {
+        q = quad3_snap(&q, scale);
+    }
     const entity old = portal_cast_of(world, caster, slot);
     if (!portal_surface_fit(world, terrain, &q, scale, old)) {
         return 0;
     }
-    if (!level) {
-        portal_cast_settle(world, terrain, &q, scale, old);
+    if (!level && portal_snap) {
+        portal_cast_settle(world, terrain, &q, scale, blocks ? 1 : 1 / scale, old);
+    } else if (!level) {
+        portal_cast_settle_lip(world, terrain, &q, scale, old);
     }
     const entity e = spawn_portal(world, prefab_portal_cast, 0, q.position, q.rotation, size, portal_cast_colors[slot], 0);
     portal_open_in(world, e);
     zox_setv(e, PortalSlot, slot);
-    zox_link(world, e, TerrainLink, terrain);
+    if (zox_valid(terrain)) {
+        zox_link(world, e, TerrainLink, terrain);
+    }
     zox_set_parent_non_fragment(world, e, caster);
     save_identify_child(world, e, caster);      // a saved character's portals are saved too
     const entity other = portal_cast_of(world, caster, !slot);
@@ -88,7 +113,9 @@ static void portal_cast_aim(ecs* world, entity user, float3* position, float4* r
     *position = body;
     *rotation = zox_getv(user, Rotation3D);
     if (zox_has(user, RaycastAim)) {
-        *rotation = quaternion_from_between_vectors((float3) { 0, 0, -1 }, float3_normalize(float3_sub(zox_getv(user, RaycastAim), body)));
+        // its -z that way: right behind it too, where there's no one turn between the two
+        const float3 back = float3_normalize(float3_sub(body, zox_getv(user, RaycastAim)));
+        *rotation = quaternion_from_normal_up(back, fabsf(back.y) > 0.99f ? (float3) { 0, 0, 1 } : (float3) { 0, 1, 0 });
     } else if (zox_valid(camera)) {
         *rotation = zox_getv(camera, Rotation3D);
         const float3 eye = zox_getv(camera, Position3D), way = float4_rotate_float3(*rotation, (float3) { 0, 0, -1 });

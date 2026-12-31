@@ -12,4 +12,5 @@ void import_physics3(ecs* world) {
     zox_add_module(loose3);     // its forces before the steps that take them (sys/_.c)
     zox_systems_physics3(world);
     zox_add_module(collisions3);
+    zox_systems_loose3_boxes(world);
 }

@@ -12,6 +12,7 @@ typedef struct {
     byte lifts;         // not too heavy: it's carried
     byte braces;        // a hand of it is on a wall
     byte leans;         // more than a hair
+    byte had;           // it's had it: out of reach from here on it's let go of
     byte limbed;        // its limbs are found: not till its bones are there, and again once they're new
     float time;         // seconds its hands have had it
     float3 place;       // where its middle's held, the body's space, on its way to where it's carried

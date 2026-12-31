@@ -5,8 +5,8 @@ static byte portal_outlines_bind(ecs* world, guint material, const MaterialPorta
         return 0;   // a shader without them (gles2)
     }
     const byte bound = post_outlines_bind(material, zox_getv(view, RenderBufferLink), focal, zox_getv(view, ProjectionMatrix));
-    if (zox_xr_active && zox_disable_post_processing) {
-        zox_gpu_float4(attributes->outline_data, float4_zero);  // the eyes' world has none then either
+    if (zox_disable_post_processing) {
+        zox_gpu_float4(attributes->outline_data, float4_zero);  // the world round it has none then either
     }
     return bound;
 }

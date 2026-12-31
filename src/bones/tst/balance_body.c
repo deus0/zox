@@ -2,6 +2,7 @@
 //  - zox_tst_balance_begin: count bodies of kinds, settled; zox_tst_balance_run: one frame, the systems that balance a body in
 //    their phases' order, its owner moved and turned by physics3's (its drag, spin and balance), its box kept on the floor
 //    (a contact's push, not its friction: terrains' collision has that, npcs/tst/balance_fall.c)
+//  - zox_tst_balance_capsule: the next are capsules to their world (spawn_capsule_collider), stood up however they lie, as a level's walkers
 //  - zox_tst_balance_floored: its limbs touch the floor too
 //  - zox_tst_balance_boxes: loose boxes (physics3/loose3) on its floor too; zox_tst_balance_wall: a wall across z its arms can find;
 //    zox_tst_balance_arm_count: how many arms the next have
@@ -28,6 +29,7 @@ typedef struct {
 } zox_tst_balance_body;
 static zox_tst_balance_body zox_tst_balance[zox_tst_balance_bodies_max];
 static byte zox_tst_balance_arm_count = 2;
+static byte zox_tst_balance_capsule = 0;
 static byte zox_tst_balance_floored = 0;    // its limbs touch the floor too (BoneGround), as terrain's collision has them
 static entity zox_tst_balance_boxes[zox_tst_balance_bodies_max];
 static int zox_tst_balance_box_count = 0;
@@ -82,6 +84,9 @@ static void zox_tst_balance_spawn(ecs* world, zox_tst_balance_body* b, int kind,
     zox_setv(e, Grounded, ground_state_grounded);
     zox_add(e, Frictioned);
     zox_add(e, Balanced);
+    if (zox_tst_balance_capsule) {
+        spawn_capsule_collider(world, e, 0.14f, half * 2, float3_zero);
+    }
 }
 
 static const body_balance* zox_tst_balance_of(ecs* world, const zox_tst_balance_body* b) {
@@ -232,11 +237,13 @@ static void zox_tst_balance_run(ecs* world, int count, double dt) {
         const entity e = zox_tst_balance[i].body.owner;
         const float3 up = float4_rotate_float3(quaternion_inverse(zox_getv(e, Rotation3D)), float3_up);
         const float3 half = zox_getv(e, Bounds3D);
+        physics3_capsule capsule;
+        const byte stands = physics3_capsule_of(world, e, &capsule);
         if (up.y < 0.03f) {
             // flat on its side the floor stops it turning on over, not rolling
             zox_setm(e, Omega3D, ((float3) { 0, zox_getv(e, Omega3D).y, 0 }));
         }
-        zox_getm(e, Position3D)->value.y = fabsf(up.x) * half.x + fabsf(up.y) * half.y + fabsf(up.z) * half.z;
+        zox_getm(e, Position3D)->value.y = stands ? capsule.height * 0.5f : fabsf(up.x) * half.x + fabsf(up.y) * half.y + fabsf(up.z) * half.z;
         zox_tst_balance_floor(world, &zox_tst_balance[i], zox_getv(e, Position3D));
     }
     for (int i = 0; i < zox_tst_balance_box_count; i++) {

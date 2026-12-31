@@ -5,6 +5,10 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 
 ## 2026-12-31
 - 2026-12-31 [ui] files_move is `mask_moves`: a canvas, a mask and a row and no editor. It was red on CI at 2.03 pixels of rounding over its 2, and a row always a frame behind passed it, its first place taken once it moved
+- 2026-12-31 [builder] walls, doorways and arches with textures and baked light, made by node graph files ([builder.md](../modules/builder.md)); a level puts one in by a `build` line
+- 2026-12-31 [levels] a level's own portals, shut till a switch opens them
+- 2026-12-31 [portals] a body could fall out of the map by a portal in the floor: its eye past the floor's edge counted as over it. One flung out of a wall faces out of it now
+- 2026-12-31 [bones] a fallen body that couldn't get up by its hands and knees tried the same for good, it's turned upright after a try that fails (tst capsule_rises)
 - 2026-12-31 [devops] `bash bsh/new.sh <game>` starts a game in a project of its own: the engine its submodule, a sample its first code, a boot test, its makefile and its builds ([game.md](../howto/game.md#in-one-go))
 - 2026-12-31 [parts] a body at Character Res 7 no longer crashes the game: a side of 256 was 0 in a byte, so its part's icon was drawn into nothing. Icons are 128 at most now, whatever
   the detail (`model_icon_size`, tst model_icon, model_icons)
