@@ -24,8 +24,7 @@ static uint zox_tst_vu_hash_of(ecs* world, entity model) {
 }
 
 static entity zox_tst_vu_vode(ecs* world, byte i) {
-    const VoxelNode* node = get_VoxelNode(zox_get(zox_tst_vu_chunk, VoxelNode), zox_getv(zox_tst_vu_chunk, NodeDepth), zox_tst_vu_at[i]);
-    return node && is_linked_VoxelNode(node) ? get_entity_VoxelNode(node) : 0;
+    return chunk_voxel_link(world, zox_tst_vu_chunk, zox_tst_vu_at[i]);
 }
 
 // both show models of their own (1), the shared one (0), or not yet either (2)

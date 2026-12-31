@@ -62,7 +62,7 @@ static inline void zox_tst_hs_check_home(ecs* world, entity region, entity home,
     get_block_data_words(&datas, local, words, sizeof(words));
     zox_tst_check(getv_VoxelNode(&voxels, depth, local) == zox_tst_hs_sign && !strcmp(words, name),
         "[%s]'s sign in its chunk holds [%i] and says [%s]", name, getv_VoxelNode(&voxels, depth, local), words);
-    close_VoxelNode(&voxels);
+    collapse_VoxelNode(&voxels);
     free(datas.value);
 }
 

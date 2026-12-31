@@ -2,8 +2,7 @@
 //  - a node is one uint: its value in bits 0-7, the index of its first child in bits 8-31 (0: no children)
 //  - node 0 is the root, a node's 8 children sit in a row, in octree order (x | y << 1 | z << 2, as
 //      byte3_octree_array_index), breadth first so a level's nodes are together
-//  - linked nodes are leaves with their value (octree_children skips links)
-//  - a node without children is its value for its whole cube, as walk_octree reads it
+//  - a node without children is its value for its whole cube, as get_octree reads it
 //  - max_values: an open node holds the max of its leaves, not its own value (light trees: a coarse read is the
 //      brightest light under it, as getv_nearby_max_LightOctree; an open light node's own value is stale)
 //  - tst octree_flatten (voxels), gpu_mesh_lights (lights)
@@ -19,34 +18,33 @@ static inline uint flat_node_children(uint node) {
 }
 
 // returns the node count, the nodes malloced into *out (free them), 0 on failure
-uint flatten_octree(const void* root, size_t stride, size_t type_offset, byte max_values, uint** out) {
+uint flatten_octree(const octree_node* root, byte max_values, uint** out) {
     *out = NULL;
     if (!root) {
         return 0;
     }
-    const uint count = octree_count_nodes(root, stride, type_offset);
+    const uint count = octree_count_nodes(*root);
     if (count > zox_flat_node_children_max) {
         zox_loge("[flatten_octree] [%u] nodes, more than a flat node can index", count);
         return 0;
     }
     uint* nodes = malloc(sizeof(uint) * count);
-    const void** order = malloc(sizeof(void*) * count);
+    octree_node* order = malloc(sizeof(octree_node) * count);
     if (!nodes || !order) {
         free(nodes);
         free(order);
         return 0;
     }
     // breadth first: order[i] is flat node i, its children get the next 8 free slots
-    order[0] = root;
+    order[0] = *root;
     uint next = 1;
     for (uint i = 0; i < count; i++) {
-        const void* node = order[i];
-        const void* kids = octree_children(node, type_offset);
+        const octree_node node = order[i];
         uint children = 0;
-        if (kids) {
+        if (octree_is_open(node)) {
             children = next;
             for (byte k = 0; k < octree_length; k++) {
-                order[next++] = octree_child((void*) kids, k, stride);
+                order[next++] = octree_child(node, k);
             }
         }
         const byte value = octree_value(node);
@@ -72,7 +70,7 @@ uint flatten_octree(const void* root, size_t stride, size_t type_offset, byte ma
     return count;
 }
 
-// the value at position, at depth (its cube's size), read from flat nodes like walk_octree reads the octree,
+// the value at position, at depth (its cube's size), read from flat nodes like get_octree reads the octree,
 //  outside: what's past the octree's edge
 //  - the gpu mesher's voxel_at does the same (meshing3/fun/gpu_mesh.c)
 static inline byte flat_octree_get(const uint* nodes, byte depth, int3 position, byte outside) {

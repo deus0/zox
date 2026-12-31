@@ -24,7 +24,7 @@ static void skeleton_gpu_bones_grid(ecs* world, entity vox, byte skinned, byte d
     const int size = octree_size(depth);
     const int length = size + 2;
     byte* bones = malloc(size * size * size);
-    bone_parts_fill(bones, size, zox_get(vox, CombineBones), zox_get(vox, BoneNode), 0, depth, int3_zero);
+    bone_parts_fill(bones, size, zox_get(vox, CombineBones), *zox_get(vox, BoneNode), 0, depth, int3_zero);
     for (int x = 0; x < size; x++)
     for (int y = 0; y < size; y++) {
         memcpy(grid + ((x + 1) * length + y + 1) * length + 1, bones + (x * size + y) * size, size);

@@ -19,8 +19,7 @@ entity voxel_ground_realm(ecs* world, entity terrain) {
 
 // a terrain's grid, holding nothing yet; cells: its realm's block_cell_of, once for a run of bodies on it
 collider_grid3 voxel_ground(ecs* world, entity terrain, link_table* cells) {
-    return (collider_grid3) { .cells = cells, .scale = zox_getv(terrain, BlockScale), .depth = zox_getv(terrain, NodeDepth),
-        .stride = sizeof(VoxelNode), .type_offset = octree_type_offset_VoxelNode, .active_stride = sizeof(ActiveOctree) };
+    return (collider_grid3) { .cells = cells, .scale = zox_getv(terrain, BlockScale), .depth = zox_getv(terrain, NodeDepth) };
 }
 
 // the trees of the chunks it holds (collider_grid3_hold), air where none is loaded, read locked until zox_octree_locks_read_end

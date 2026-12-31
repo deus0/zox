@@ -31,7 +31,7 @@ static inline byte zox_tst_box_shell(byte3 min, byte3 max, byte3 p) {
 // over air at its top): its lights cleared and never lit again
 static inline byte zox_tst_unlit_under_sun(ecs* world, entity chunk) {
     const LightOctree* lights = zox_get(chunk, LightOctree);
-    if (has_children_LightOctree(lights) || lights->value > darklight) {
+    if (octree_is_open(*lights) || octree_value(*lights) > darklight) {
         return 0;
     }
     const entity above = zox_get(chunk, ChunkNeighbors)->value[direction_up];

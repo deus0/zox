@@ -18,8 +18,8 @@ static void zox_tst_dark_beside_stone(byte across) {
     const byte glow = 230;
     const byte3 stone = across ? (byte3) { 0, 2, 2 } : (byte3) { 2, 3, 2 };
     const byte3 air = across ? (byte3) { 3, 2, 2 } : (byte3) { 2, 2, 2 };
-    VoxelNode voxels = { 0 }, beside = { 0 };
-    LightOctree lights = { .value = darklight }, beside_lights = { .value = darklight };
+    VoxelNode voxels = octree_leaf_init(0), beside = { 0 };
+    LightOctree lights = octree_leaf_init(darklight), beside_lights = octree_leaf_init(darklight);
     set_VoxelNode(across ? &beside : &voxels, depth, stone, 1);     // voxel 1: the glow stone
     set_LightOctree(&lights, depth, air, darklight);    // darkened, as the dark's start does
     zox_tst_link_table(solidity, 0, 1);

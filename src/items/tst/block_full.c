@@ -13,7 +13,7 @@ static void zox_tst_block_full_check(ecs* world) {
     int3_hashmap_add(zox_getm(terrain, ChunkLinks)->value, int3_zero, chunk);
     zox_setv(chunk, NodeDepth, zox_tst_bfk_depth);
     zox_setv(chunk, ChunkPosition, int3_zero);
-    zox_set(chunk, VoxelNode, { 0 });
+    zox_set(chunk, VoxelNode, octree_leaf_init(0));
     zox_set(chunk, ChunkBlocks, { 0 });
     zox_set(chunk, VoxelNodeQueue, { 0 });
     initialize_voxel_lock(world, chunk);

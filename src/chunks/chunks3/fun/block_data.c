@@ -97,7 +97,7 @@ byte save_block_datas(FILE* out, const BlockDatas* datas) {
         fwrite(datas->value, 1, size, out) == size;
 }
 
-byte load_active_octree(FILE* in, ActiveOctree* node, byte depth);
+byte load_active_octree(FILE* in, ActiveOctree* actives);
 
 // reads the sections after a chunk's octree: its block datas and what's switched on (fun/active.c), none if the file
 //  ends there; NULLs skip them
@@ -106,7 +106,7 @@ byte load_chunk_sections(FILE* in, BlockDatas* datas, ActiveOctree* actives) {
     while (fread(&section, 1, 1, in) == 1) {
         if (section == active_octree_section) {
             ActiveOctree skipped = { 0 };
-            const byte loaded = load_active_octree(in, actives ? actives : &skipped, 0);
+            const byte loaded = load_active_octree(in, actives ? actives : &skipped);
             collapse_ActiveOctree(&skipped);
             if (!loaded) {
                 return 0;

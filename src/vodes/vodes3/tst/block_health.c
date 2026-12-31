@@ -41,6 +41,21 @@ int zox_tst_bh_grid_healed = -1;
 int zox_tst_bh_faces_before = -1, zox_tst_bh_faces_drawn = -1, zox_tst_bh_faces_healed = -1;
 int3 zox_tst_bh_face_block;
 
+// a fixture's realm's health and the regen that heals it, as a game's realm has
+static void zox_tst_realm_health(ecs* world, entity realm) {
+    if (get_realm_stat_by_id(world, realm, zox_id(StatHealth))) {
+        return;
+    }
+    const entity health = zox_prefab_from_parent(world, prefab_stat_state);
+    zox_add(health, StatHealth);
+    zox_set_parent(world, health, realm);
+    zox_set_unique_name(health, "fixture health");
+    const entity regen = zox_prefab_from_parent(world, prefab_stat_regen);
+    zox_set_parent(world, regen, realm);
+    zox_link(world, regen, StatLink, health);
+    zox_set_unique_name(regen, "fixture health regen");
+}
+
 // a fixture's solid block with a model of its own, as a realm's have
 static inline void zox_tst_solid_model(ecs* world, entity realm, entity meta) {
     if (!zox_get_link(world, meta, ModelLink)) {
@@ -117,9 +132,7 @@ static inline int zox_tst_bh_grid(ecs* world) {
 }
 
 static inline entity zox_tst_bh_linked(ecs* world) {
-    const chunk_voxels tree = chunk_voxels_of(world, zox_tst_bh_chunk);
-    const VoxelNode* leaf = get_VoxelNode(tree.tree, zox_getv(zox_tst_bh_chunk, NodeDepth), zox_tst_bh_position);
-    return leaf && is_linked_VoxelNode(leaf) ? get_entity_VoxelNode(leaf) : 0;
+    return chunk_voxel_link(world, zox_tst_bh_chunk, zox_tst_bh_position);
 }
 
 byte zox_tst_block_health_ready(ecs* world) {
@@ -150,16 +163,7 @@ byte zox_tst_block_health_ready(ecs* world) {
                 return 1;
             }
             const entity realm = zox_tst_chunks_realm;
-            if (!get_realm_stat_by_id(world, realm, zox_id(StatHealth))) {
-                const entity health = zox_prefab_from_parent(world, prefab_stat_state);
-                zox_add(health, StatHealth);
-                zox_set_parent(world, health, realm);
-                zox_set_unique_name(health, "fixture health");
-                const entity regen = zox_prefab_from_parent(world, prefab_stat_regen);
-                zox_set_parent(world, regen, realm);
-                zox_link(world, regen, StatLink, health);
-                zox_set_unique_name(regen, "fixture health regen");
-            }
+            zox_tst_realm_health(world, realm);
             const BlockLinks* blocks = zox_get(realm, BlockLinks);
             const entity meta = blocks->value[solid - 1];
             zox_setv(meta, BlockHealth, ((float2) { 3, 3 }));

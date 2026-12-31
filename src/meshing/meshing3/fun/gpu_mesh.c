@@ -1252,7 +1252,7 @@ byte gpu_mesh_VoxelNode(GpuMesher* mesher, const VoxelNode* voxels, byte depth) 
     if (mesher->wide) {
         chunk_voxels_fill((chunk_voxels) { (VoxelNode*) voxels }, depth, depth, origin, grid, length);
     } else {
-        octree_fill_grid(voxels, sizeof(VoxelNode), octree_type_offset_VoxelNode, 0, depth, int3_zero, origin, grid, length, 0);
+        octree_fill_grid(*voxels, 0, depth, int3_zero, origin, grid, length, 0);
     }
     GridVoxels packed = { 0 };
     if (mesher->wide) {

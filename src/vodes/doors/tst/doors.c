@@ -132,10 +132,8 @@ byte zox_tst_doors_ready(ecs* world) {
             fclose(file);
         }
         // its block vox spawned again (as a chunk loading does): open from the start
-        spinlock* lock = zox_octree_lock(world, chunk);
-        zox_octree_lock_begin(lock);
-        destroy_node_link_VoxelNode(world, getm_VoxelNode(zox_getm(chunk, VoxelNode), zox_getv(chunk, NodeDepth), local));
-        zox_octree_lock_end(lock);
+        zox_delete(chunk_voxel_link(world, chunk, local));
+        chunk_voxel_unlink(world, chunk, local);
         zox_add(chunk, VoxelNodeDirty);
         zox_tst_doors_stage = 3;
         zox_tst_doors_frames = 0;

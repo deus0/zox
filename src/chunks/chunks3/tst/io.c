@@ -32,18 +32,6 @@ static inline void zox_tst_io_random_tree(VoxelNode* node, int count, byte value
     reduce_VoxelNode(node);
 }
 
-static inline int zox_tst_io_count_nodes(const VoxelNode* node) {
-    const VoxelNode* kids = get_children_VoxelNode(node);
-    if (!kids) {
-        return 1;
-    }
-    int count = 1;
-    for (int i = 0; i < octree_length; i++) {
-        count += zox_tst_io_count_nodes(&kids[i]);
-    }
-    return count;
-}
-
 static inline int zox_tst_io_differences(const VoxelNode* a, const VoxelNode* b) {
     int differences = 0;
     for (int i = 0; i < zox_tst_io_volume; i++) {
@@ -101,14 +89,14 @@ void zox_tst_chunk_io_check(ecs* world) {
             continue;
         }
         // a node saves as 2 bytes (value, has children)
-        const int nodes = zox_tst_io_count_nodes(&original);
+        const int nodes = count_nodes_VoxelNode(&original);
         zox_tst_check(size == nodes * 2, "[%i] saved [%li] bytes for [%i] nodes", fills[f], size, nodes);
         // load into a fresh node
         VoxelNode loaded;
         create_VoxelNode(&loaded);
         zox_tst_check(zox_tst_io_load(world, bytes, size, &loaded), "[%i] load failed", fills[f]);
         zox_tst_check(!zox_tst_io_differences(&original, &loaded), "[%i] fresh load differs in [%i] voxels", fills[f], zox_tst_io_differences(&original, &loaded));
-        zox_tst_check(zox_tst_io_count_nodes(&loaded) == nodes, "[%i] fresh load has [%i] nodes, saved [%i]", fills[f], zox_tst_io_count_nodes(&loaded), nodes);
+        zox_tst_check(count_nodes_VoxelNode(&loaded) == nodes, "[%i] fresh load has [%i] nodes, saved [%i]", fills[f], count_nodes_VoxelNode(&loaded), nodes);
         // save the loaded tree again, same bytes
         long size2 = 0;
         byte* bytes2 = zox_tst_io_save(&loaded, &size2);
@@ -119,7 +107,7 @@ void zox_tst_chunk_io_check(ecs* world) {
         zox_tst_io_random_tree(&existing, 6000, 7);
         zox_tst_check(zox_tst_io_load(world, bytes, size, &existing), "[%i] load over existing failed", fills[f]);
         zox_tst_check(!zox_tst_io_differences(&original, &existing), "[%i] load over an existing tree differs in [%i] voxels", fills[f], zox_tst_io_differences(&original, &existing));
-        zox_tst_check(zox_tst_io_count_nodes(&existing) == nodes, "[%i] load over existing has [%i] nodes, saved [%i] (old branches left open)", fills[f], zox_tst_io_count_nodes(&existing), nodes);
+        zox_tst_check(count_nodes_VoxelNode(&existing) == nodes, "[%i] load over existing has [%i] nodes, saved [%i] (old branches left open)", fills[f], count_nodes_VoxelNode(&existing), nodes);
         // truncated files fail cleanly
         if (size > 4) {
             VoxelNode truncated;

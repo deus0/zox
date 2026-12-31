@@ -12,7 +12,7 @@ byte zox_tst_grass_tufts_ready(ecs* world) {
 static inline int zox_tst_tufts_measure(uint seed, float* middle, float* edge, int* tallest, int* shortest, uint* hash) {
     const byte depth = 4, length = 16, max_height = 15;
     VoxelNode voxels;
-    octree_create(&voxels, sizeof(VoxelNode), 0);
+    voxels = octree_leaf(0);
     build_vox_tufts(&voxels, depth, (byte2) { 1, 3 }, max_height, 40, seed);
     int stalks = 0, middle_count = 0, edge_count = 0, middle_sum = 0, edge_sum = 0;
     *tallest = 0;
@@ -36,7 +36,7 @@ static inline int zox_tst_tufts_measure(uint seed, float* middle, float* edge, i
         edge_sum += in_middle ? 0 : height;
         edge_count += !in_middle;
     }
-    close_VoxelNode(&voxels);
+    collapse_VoxelNode(&voxels);
     *middle = middle_count ? (float) middle_sum / middle_count : 0;
     *edge = edge_count ? (float) edge_sum / edge_count : 0;
     return stalks;

@@ -1,17 +1,34 @@
 #define octree_length 8
-#define node_type_closed 0
-#define node_type_children 0
-#define node_type_instance 255
 byte dbg_log_octree_errors = 1;
 
+// A node of an octree, 8 bytes, every tree's (VoxelNode, LightOctree and the rest are names for it). Its lowest 2 bits say its
+//  kind. Read and written by the functions of fun/ alone: a reader gets a node by value and asks it for a child (octree_child)
+//
+//  bit     63 ............... 16 | 15 ..... 8 | 7 ... 2 | 1 0
+//  leaf    0                     | value      | 0       | 0 0    all of it is one value, all zeros is air
+//  open    address of its octree_nodes                  | 0 1    eight nodes
+//  voxels  address of its octree_voxels                 | 1 0    its last two levels, 4 x 4 x 4 voxels, a byte each
+//  eight   address of 8 of those bytes                  | 1 1    2 x 2 x 2 voxels: handed to a reader, never stored
+//
+//  - an address from malloc is a multiple of 8, so its lowest bits are free. One of 32 bits (web) leaves the upper half 0
+//  - 8 voxels fill all 8 bytes and can't say what they are, so the node over them says it for its eight eights
+//  - eights that are alike all through are handed out as a leaf
 typedef struct {
-    void* ptr;
+    uint64_t bits;
+} octree_node;
+
+enum { octree_kind_leaf, octree_kind_open, octree_kind_voxels, octree_kind_eight };
+
+// what an open node points to. value: a coarse lod's, the commonest or the brightest below
+typedef struct {
+    octree_node nodes[octree_length];
     byte value;
-} OctreeBasic;
+} octree_nodes;
 
 typedef struct {
-    entity value;
-} OctreeLink;
+    byte voxels[octree_length][octree_length];
+    byte value;
+} octree_voxels;
 
 typedef struct {
     byte opposite;

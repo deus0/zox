@@ -66,15 +66,15 @@ static byte zox_tst_skirt_row(ecs* world, const entity* parts, byte flags, byte*
     byte there = 0;
     for (byte x = 0; x < 7; x++) {
         const byte3 at = { x, 0, 4 };
-        const VoxelNode* voxel = get_VoxelNode(zox_get(e, VoxelNode), zox_tst_skirt_depth, at);
-        const BoneNode* part = get_BoneNode(zox_get(e, BoneNode), zox_tst_skirt_depth, at);
-        there += voxel && voxel->value;
+        const byte voxel = getv_VoxelNode(zox_get(e, VoxelNode), zox_tst_skirt_depth, at);
+        const byte part = getv_BoneNode(zox_get(e, BoneNode), zox_tst_skirt_depth, at);
+        there += voxel != 0;
         const byte3 under = { x, 0, 3 };
-        const VoxelNode* leg = get_VoxelNode(zox_get(e, VoxelNode), zox_tst_skirt_depth, under);
-        if (leg && leg->value && !(voxel && voxel->value)) {
-            *bare += !color_rgb_equals(zox_get(e, ColorRGBs)->value[leg->value - 1], zox_tst_skirt_cloth);
+        const byte leg = getv_VoxelNode(zox_get(e, VoxelNode), zox_tst_skirt_depth, under);
+        if (leg && !voxel) {
+            *bare += !color_rgb_equals(zox_get(e, ColorRGBs)->value[leg - 1], zox_tst_skirt_cloth);
         }
-        *hips += voxel && voxel->value && part && part->value == 1;
+        *hips += voxel && part == 1;
     }
     zox_delete(e);
     return there;

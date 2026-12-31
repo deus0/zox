@@ -111,11 +111,9 @@ void dungeon_block_system(iter* it) {
                     // read locked, its writers can run alongside (thread_safety.md)
                     spinlock* check_lock = zox_octree_lock(world, check_chunk);
                     zox_octree_read_begin(check_lock);
-                    const VoxelNode* check_subnode = get_VoxelNode(check_voxels.tree, check_node_depth, check_positionl);
-                    const byte check_exists = check_subnode != NULL;
-                    const ushort check_value = chunk_block_of(check_voxels, check_subnode);
+                    const ushort check_value = chunk_voxel(check_voxels, check_node_depth, check_positionl);
                     zox_octree_read_end(check_lock);
-                    if (!check_exists || check_value == place_id || (check_value && (check_value == blocks.floor || check_value == blocks.ceiling))) {
+                    if (!check_voxels.tree || check_value == place_id || (check_value && (check_value == blocks.floor || check_value == blocks.ceiling))) {
                         continue;
                     }
                     // can only place in air

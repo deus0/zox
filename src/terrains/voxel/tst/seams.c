@@ -83,11 +83,11 @@ static inline void zox_tst_seam_reset() {
 
 // the voxel at p (at resolution, the chunk's voxels a side 2^resolution) as a mesh at depth sees it
 static inline ushort zox_tst_seam_voxel(chunk_voxels voxels, byte resolution, byte depth, int3 p) {
-    const VoxelNode* node = voxels.tree;
-    for (byte d = 0; d < depth && has_children_VoxelNode(node); d++) {
+    VoxelNode node = *voxels.tree;
+    for (byte d = 0; d < depth && octree_is_open(node); d++) {
         const byte shift = resolution - 1 - d;
         const byte child = ((p.x >> shift) & 1) | (((p.y >> shift) & 1) << 1) | (((p.z >> shift) & 1) << 2);
-        node = &get_children_VoxelNode(node)[child];
+        node = octree_child(node, child);
     }
     return chunk_block_of(voxels, node);
 }
@@ -314,7 +314,7 @@ static inline zox_tst_seam_drawn* zox_tst_seam_fill(ecs* world, entity chunk, by
     const uint materials_count = get_chunk_materials(world, chunk, materials);
     const chunk_voxels voxels = chunk_voxels_of(world, chunk);
     // voxels and no materials yet: its meshes aren't spawned
-    if (!materials_count && (has_children_VoxelNode(voxels.tree) || chunk_block_of(voxels, voxels.tree))) {
+    if (!materials_count && (octree_is_open(*voxels.tree) || chunk_block_of(voxels, *voxels.tree))) {
         drawn->why = 2;
         return drawn;
     }

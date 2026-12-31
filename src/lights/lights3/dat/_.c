@@ -9,10 +9,7 @@
 #define zox_light_sky 0
 #define zox_light_block 1
 
-typedef struct {
-    void* ptr;
-    byte value;
-} LightOctree;
+typedef octree_node LightOctree;
 typedef LightOctree BlockLightOctree;   // the same tree, its own component
 
 // beams queued

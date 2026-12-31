@@ -79,7 +79,7 @@ static void zox_tst_wide_voxel_faces_check(ecs* world) {
     const entity realm = zox_tst_wvf_realm(world);
     TilemapUVs uvs = { 0 };
     zox_tst_wvf_uvs(&uvs);
-    VoxelNode place = { .value = 1 };
+    VoxelNode place = octree_leaf_init(1);
     ushort kinds[2][2] = { { 0, 1 }, { 0, zox_tst_wvf_wide } };
     ChunkBlocks lists[2] = { { .value = kinds[0], .length = 2 }, { .value = kinds[1], .length = 2 } };
     const chunk_voxels stone = { &place, &lists[0] }, water = { &place, &lists[1] };
@@ -98,7 +98,7 @@ static void zox_tst_wide_voxel_faces_check(ecs* world) {
     }
     zox_tst_check(!dry_wrong && !wet_wrong, "corners with another block's uvs: the stone's [%i], the water's [%i]", dry_wrong, wet_wrong);
     // the light beside it, brighter up through the water
-    LightOctree sky = { .value = sunlight }, wet_light = { .value = 0 };
+    LightOctree sky = octree_leaf_init(sunlight), wet_light = octree_leaf_init(0);
     create_LightOctree(&wet_light);
     for (byte x = 0; x < 4; x++) for (byte y = 0; y < 4; y++) for (byte z = 0; z < 4; z++) {
         set_LightOctree(&wet_light, zox_tst_wvf_depth, (byte3) { x, y, z }, 100 + y * 20 + z * 5);
@@ -139,11 +139,11 @@ static void zox_tst_wide_voxel_gpu_check(ecs* world) {
     const uint blocks = gpu_mesh_realm_blocks(world, realm, &uvs);
     link_table solidity = { 0 };
     block_table(solidity, realm, block_solidity_of);
-    VoxelNode place = { .value = 1 };
+    VoxelNode place = octree_leaf_init(1);
     ushort kinds[2][2] = { { 0, 1 }, { 0, zox_tst_wvf_wide } };
     ChunkBlocks lists[2] = { { .value = kinds[0], .length = 2 }, { .value = kinds[1], .length = 2 } };
     const chunk_voxels stone = { &place, &lists[0] }, water = { &place, &lists[1] };
-    LightOctree sky = { .value = sunlight }, dim = { .value = 100 };
+    LightOctree sky = octree_leaf_init(sunlight), dim = octree_leaf_init(100);
     spinlock free_lock;
     spinlock_init(&free_lock);
     const GpuMeshLighting lighting = { darklight, sunlight };

@@ -7,13 +7,12 @@ enum { zox_tst_head_faced, zox_tst_head_plain, zox_tst_head_far, zox_tst_head_fa
 static entity zox_tst_head_holder, zox_tst_head_shared, zox_tst_head_kind, zox_tst_head_characters[zox_tst_heads_count], zox_tst_head_parts[zox_tst_heads_count];
 
 // voxel for voxel: a node all of one value may still be split in one of them
-static byte zox_tst_same_voxels(const VoxelNode* a, const VoxelNode* b) {
-    const byte a_split = has_children_VoxelNode(a), b_split = has_children_VoxelNode(b);
-    if (!a_split && !b_split) {
-        return a->value == b->value;
+static byte zox_tst_same_voxels(VoxelNode a, VoxelNode b) {
+    if (!octree_is_open(a) && !octree_is_open(b)) {
+        return octree_value(a) == octree_value(b);
     }
     for (byte i = 0; i < octree_length; i++) {
-        if (!zox_tst_same_voxels(a_split ? (const VoxelNode*) a->ptr + i : a, b_split ? (const VoxelNode*) b->ptr + i : b)) {
+        if (!zox_tst_same_voxels(octree_part(a, i), octree_part(b, i))) {
             return 0;
         }
     }
@@ -99,8 +98,8 @@ static void zox_tst_head_own_check(ecs* world) {
         const ColorRGBs *a = zox_get(shared, ColorRGBs), *b = zox_get(faced, ColorRGBs), *c = zox_get(plain, ColorRGBs);
         zox_tst_check(a->length && a->length == b->length && memcmp(a->value, b->value, a->length * sizeof(color_rgb)), "its eyes are its realm's colour");
         zox_tst_check(a->length == c->length && !memcmp(a->value, c->value, a->length * sizeof(color_rgb)), "its realm's face has other colours");
-        zox_tst_check(zox_tst_same_voxels(zox_get(shared, VoxelNode), zox_get(plain, VoxelNode)), "its realm's face came out another shape");
-        zox_tst_check(!zox_tst_same_voxels(zox_get(shared, VoxelNode), zox_get(faced, VoxelNode)), "its own face came out its realm's");
+        zox_tst_check(zox_tst_same_voxels(*zox_get(shared, VoxelNode), *zox_get(plain, VoxelNode)), "its realm's face came out another shape");
+        zox_tst_check(!zox_tst_same_voxels(*zox_get(shared, VoxelNode), *zox_get(faced, VoxelNode)), "its own face came out its realm's");
     }
     zox_delete(zox_tst_head_holder);
 }

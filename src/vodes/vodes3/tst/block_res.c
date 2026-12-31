@@ -54,8 +54,7 @@ static void zox_tst_br_spawn(ecs* world) {
 }
 
 static entity zox_tst_br_linked(ecs* world) {
-    const VoxelNode* leaf = get_VoxelNode(zox_get(zox_tst_br_chunk, VoxelNode), zox_getv(zox_tst_br_chunk, NodeDepth), byte3_zero);
-    return leaf && is_linked_VoxelNode(leaf) ? get_entity_VoxelNode(leaf) : 0;
+    return chunk_voxel_link(world, zox_tst_br_chunk, byte3_zero);
 }
 
 // the depth the placed door's mesh is at, 255 till it has one

@@ -60,22 +60,22 @@ void zox_systems_vodes3(ecs* world) {
         [none] models.ModelAnimated,
         [none] rendering.RendererInstance,
     );
-    // NOTE: Writes to VoxelNode
     zox_system(
         vodes_despawn_system,
         zoxp_update,
         [in] rendering.RenderDepth,
-        [out] chunks3.VoxelNode,
+        [out] chunks3.VoxelLinks,
         [none] chunks3.BlocksSpawned,
         [none] vodes3.DespawnVodes,
         [none] !vodes.CanVodes,
     );
-    // NOTE: Writes to VoxelNode
     zox_system(
         vodes_remove_system,
         zoxp_update,
-        [out] chunks3.VoxelNode,
-        [out] ?chunks3.ChunkBlocks,
+        [in] chunks.NodeDepth,
+        [in] chunks3.VoxelNode,
+        [in] ?chunks3.ChunkBlocks,
+        [out] chunks3.VoxelLinks,
         [none] chunks3.BlocksSpawned,
         [none] chunks3.VoxelNodePostDirty,
     );
@@ -83,7 +83,7 @@ void zox_systems_vodes3(ecs* world) {
         vodes_lod_system,
         zoxp_update,
         [in] rendering.RenderDistance,
-        [in] chunks3.VoxelNode,
+        [in] chunks3.VoxelLinks,
         [none] chunks3.BlocksSpawned,
         [none] vodes3.UpdateVodesLod
     );
@@ -92,7 +92,7 @@ void zox_systems_vodes3(ecs* world) {
         vodes_unique_system,
         zoxp_spawn,
         [in] rendering.RenderDistance,
-        [in] chunks3.VoxelNode,
+        [in] chunks3.VoxelLinks,
         [none] chunks3.BlocksSpawned,
         [none] vodes3.UpdateVodesUnique
     );

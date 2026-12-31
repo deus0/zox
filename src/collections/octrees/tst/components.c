@@ -1,4 +1,4 @@
-// tst: octree_components, an octree as a flecs component (zoxc_octree_linked, com/octree.c): its hooks keep the
+// tst: octree_components, an octree as a flecs component (zoxc_octree, com/octree.c): its hooks keep the
 // tree whole through an entity's life, and free it after
 //  - ctor: a new component is a closed tree with the type's default value
 //  - copy: zox_set_ptr copies a tree in (the caller keeps and frees its own), setting it again frees the old one,
@@ -7,15 +7,11 @@
 //  - dtor: deleted entities free their trees; the heap is checked over rounds (glibc, no AddressSanitizer)
 //  - the pure tests in _.c cover the tree functions; this one is the flecs side every voxel component relies on
 //  - run: bash bsh/tst.sh octree_components
-typedef struct {
-    void* ptr;
-    byte value;
-    byte type;
-} TstOctree;
+typedef octree_node TstOctree;
 
 #define zox_tst_octree_component_default 7
 
-zoxc_octree_linked(TstOctree, zox_tst_octree_component_default);
+zoxc_octree(TstOctree, zox_tst_octree_component_default);
 zox_tag(TstOctreeA);
 zox_tag(TstOctreeB);
 
@@ -33,7 +29,7 @@ void zox_components_tst_octrees(ecs* world) {
 
 // a random tree and its dense reference, values in [1, 4) so every set voxel differs from the default
 static inline void zox_tst_octree_component_build(TstOctree* tree, byte* reference) {
-    octree_create(tree, sizeof(TstOctree), zox_tst_octree_component_default);
+    *tree = octree_leaf(zox_tst_octree_component_default);
     memset(reference, zox_tst_octree_component_default, zox_tst_octree_volume);
     for (int i = 0; i < zox_tst_octree_component_voxels; i++) {
         const byte3 p = zox_tst_octree_random_position();
@@ -62,8 +58,8 @@ static inline void zox_tst_octree_component_round(ecs* world) {
     const entity e = zox_new();
     zox_add(e, TstOctree);
     const TstOctree* fresh = zox_get(e, TstOctree);
-    zox_tst_check(fresh && !fresh->ptr && fresh->value == zox_tst_octree_component_default,
-        "a new octree component isn't a closed tree of the default [%i]", fresh ? fresh->value : -1);
+    zox_tst_check(fresh && !octree_is_open(*fresh) && octree_value(*fresh) == zox_tst_octree_component_default,
+        "a new octree component isn't a closed tree of the default [%i]", fresh ? octree_value(*fresh) : -1);
     // copy in, then free the caller's tree: the entity's must be its own
     TstOctree tree;
     zox_tst_octree_component_build(&tree, reference);

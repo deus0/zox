@@ -9,13 +9,12 @@ typedef struct {
     float3 positionf;
     float voxel_scale;
     entity chunk;
-    VoxelNode* node;
+    byte is_open;       // the voxel hit is a coarse lod's, others under it
     float3 hit;
     float3 normal;
     float distance;
     // last
     entity chunk_last;
-    VoxelNode *node_last;
     byte3 positionl_last;
     int3 positionv_last;
     float3 positionf_last;
@@ -36,6 +35,5 @@ void clear_raycast_data(RaycastVoxelData* data) {
     data->positionv_last = int3_zero;
     data->positionf_last = float3_zero;
     data->chunk_last = 0;
-    data->node = NULL;
-    data->node_last = NULL;
+    data->is_open = 0;
 }

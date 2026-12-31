@@ -77,13 +77,12 @@ static int zox_tst_vq_cells_today(collider_grid3* grid, int3 from, int3 to) {
 }
 
 // the solid blocks of a node in a range, both in its chunk's blocks
-static int zox_tst_vq_walk(const VoxelNode* node, link_table* solid, int size, int3 at, int3 from, int3 to) {
+static int zox_tst_vq_walk(VoxelNode node, link_table* solid, int size, int3 at, int3 from, int3 to) {
     if (at.x > to.x || at.y > to.y || at.z > to.z || at.x + size <= from.x || at.y + size <= from.y || at.z + size <= from.z) {
         return 0;
     }
-    const VoxelNode* children = size > 1 ? get_children_VoxelNode(node) : NULL;
-    if (!children) {
-        return !link_table_get(solid, node->value) ? 0 :
+    if (size == 1 || !octree_is_open(node)) {
+        return !link_table_get(solid, octree_value(node)) ? 0 :
             (int_min(at.x + size - 1, to.x) - int_max(at.x, from.x) + 1) *
             (int_min(at.y + size - 1, to.y) - int_max(at.y, from.y) + 1) *
             (int_min(at.z + size - 1, to.z) - int_max(at.z, from.z) + 1);
@@ -92,7 +91,7 @@ static int zox_tst_vq_walk(const VoxelNode* node, link_table* solid, int size, i
     int count = 0;
     for (byte i = 0; i < octree_length; i++) {
         const int3 child = { at.x + (i & 1 ? half : 0), at.y + (i & 2 ? half : 0), at.z + (i & 4 ? half : 0) };
-        count += zox_tst_vq_walk(&children[i], solid, half, child, from, to);
+        count += zox_tst_vq_walk(octree_child(node, i), solid, half, child, from, to);
     }
     return count;
 }
@@ -106,7 +105,7 @@ static int zox_tst_vq_cells_walk(collider_grid3* grid, int3 from, int3 to) {
             byte3 local;
             const int3 at = { c.x * length, c.y * length, c.z * length };
             const collider_tree3* tree = collider_grid3_tree(grid, at, &local);
-            count += tree ? zox_tst_vq_walk(tree->root, grid->cells, length, at, from, to) : 0;
+            count += tree ? zox_tst_vq_walk(*tree->root, grid->cells, length, at, from, to) : 0;
         }
     return count;
 }

@@ -365,7 +365,7 @@ byte skin_body_read(ecs* world, entity skeleton, skin_body* b) {
     b->cloths = calloc(count, 1);
     b->seen = calloc(count, 1);
     b->crossing = malloc(skin_picture * skin_picture * skin_picture / 8);
-    bone_parts_fill(b->bones_grid, b->length, zox_get(vox, CombineBones), zox_get(vox, BoneNode), 0, depth, int3_zero);
+    bone_parts_fill(b->bones_grid, b->length, zox_get(vox, CombineBones), *zox_get(vox, BoneNode), 0, depth, int3_zero);
     skin_body_cloths(world, b, vox);
     b->insides = skin_body_insides(world, b, vox);
     skin_body_corners(b);

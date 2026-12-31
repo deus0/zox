@@ -30,8 +30,9 @@ entity spawn_prefab_chunk_textured(
     zox_setv(e, VoxelNodeQueue, 0);
     zox_setv(e, ChunkEditSides, 0);
     zox_setv(e, ChunkBlocks, 0);
+    zox_setv(e, VoxelLinks, NULL);
     zox_setv(e, BlockDatas, 0);
-    zox_set(e, ActiveOctree, { .value = 0 });
+    zox_set(e, ActiveOctree, octree_leaf_init(0));
     zox_setv(e, BlockDamageQueue, 0);
     // Events
     zox_add(e, FindNeighbors);

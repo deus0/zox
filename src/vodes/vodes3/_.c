@@ -25,5 +25,6 @@ void import_vodes3(ecs* world) {
     zox_tsts_tree_vode(world);
     zox_tsts_block_fire(world);
     zox_tsts_vox_instances_stress();
+    zox_tsts_block_health_stress(world);
 #endif
 }

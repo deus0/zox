@@ -347,12 +347,7 @@ it, an Update variant tag the update systems read as a [none] term)
 	- ChunkEntities (reverse of ChunkLink, could become links)
 
 
-**Voxel Links Side Table**
-- VoxelNode reuses `ptr` for children or an OctreeLink (type 255), so every octree function must check the node type (`octree_children` helper)
-- Idea: move links out of the octree into a per chunk table keyed by position + depth, then `ptr` always means children and every octree function is generic
-- VoxelNode could drop its `type` byte (stays 16 bytes from alignment anyway)
-- Cost: a table lookup to get a voxel's entity, instead of the octree walk
-- History: links used a table before and were moved into the octree, as the table had speed issues. Benchmark (stress test) before trying again
+**Voxel Links Side Table**: built ([unlimited_blocks.md](../plans/unlimited_blocks.md#the-links-beside-the-tree))
 
 **Shared chunk data by hash (idea, 2026-12-14)**
 - chunks (and tunk maps) with the same contents share one copy, found by a hash of their data (a flat field, a sky

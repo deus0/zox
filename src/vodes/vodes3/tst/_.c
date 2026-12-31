@@ -1,5 +1,6 @@
 #include "block_health.c"
 #include "damage_elsewhere.c"
+#include "block_health_stress.c"
 #include "block_smash.c"
 #include "smash_chips.c"
 #include "block_chips.c"

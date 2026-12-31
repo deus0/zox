@@ -47,19 +47,7 @@ void block_damage_queue_system(iter* it) {
             // effect our terrain here
             byte3 position = update.position;
             entity chunk = e;
-            // First check Vode:
-            VoxelNode* root = zox_getm(chunk, VoxelNode);
-            VoxelNode* leaf = open_VoxelNode(root, depth->value, position); //  getm
-            // TODO: Subdivide Octree if not lowest level! we need it at lowest level for destruction
-            if (!leaf) {
-                zox_loge("Leaf is null in melee system");
-                continue;
-            }
-            byte linked = is_linked_VoxelNode(leaf);
-            entity world_block = 0;
-            if (linked) {
-                world_block = get_entity_VoxelNode(leaf);
-            }
+            entity world_block = chunk_voxel_link(world, chunk, position);
             // its centre: the popup and its cracks
             entity terrain = zox_get_parent(world, e);
             byte terrain_depth = zox_getv(terrain, NodeDepth);
@@ -117,7 +105,7 @@ void block_damage_queue_system(iter* it) {
                         block_crack_break(world, world_block);
                     }
                     zox_delete(world_block);
-                    dispose_node_link_VoxelNode(leaf);
+                    chunk_voxel_unlink(world, chunk, position);
                 }
                 // finally remove from chunk
                 VoxelNodeQueue* queue = zox_getm(chunk, VoxelNodeQueue);
@@ -132,7 +120,7 @@ void block_damage_queue_system(iter* it) {
                 world_block = spawn_block_health(world, chunk, meta, index, position, block_health, start_health,
                     positionf, terrain_block_scale, block_crack_local(update.hit, positionf, terrain_block_scale),
                     update.normal);
-                link_node_VoxelNode(leaf, world_block);
+                chunk_voxel_set_link(world, chunk, position, world_block);
                 if (dbg_log) {
                     zox_log("- New Block Health [%s]:%f", zox_get_name(world_block), block_health);
                 }

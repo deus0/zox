@@ -51,6 +51,30 @@ the shared child-order table used when reading the four children on one side of 
 Do not add a second persistent full-resolution representation merely to simplify a border fix. A proposed cache or
 larger upload layout needs memory bounds, invalidation rules and before/after measurements.
 
+## What a chunk takes
+
+A chunk's voxels are a tree that splits by 8 ([octrees.md](octrees.md#a-node), its nodes bit by bit). Three things in it keep a chunk small:
+
+- **What's alike is one node.** A cube of air or of stone is 8 bytes, however big it is
+- **A voxel is a byte**: a place in the chunk's own list of the blocks it holds (`ChunkBlocks`), so a realm can have any number of blocks
+- **The last two levels are 64 bytes in one piece**, 4 x 4 x 4 voxels, with no nodes of their own
+
+```text
+a chunk of 16 a side
+└── 8 cubes of 8 a side           a node of 8 bytes each
+    └── 64 cubes of 4 a side      64 bytes each, a byte a voxel
+```
+
+| A chunk's tree, over three worlds (2026-12-31) | Nodes of 16 bytes, one a voxel | Now |
+|---|---|---|
+| at full detail | 5125 to 6249 bytes | 799 to 896 |
+| all chunks loaded, every lod | 797 to 1221 | 134 to 193 |
+| nothing alike in it, the most there can be | 74.9 KB | 5.3 KB |
+
+The entity of a voxel (a plant, a door, a block's health) isn't in the tree. It's in a hash table on the chunk by the voxel's place, `VoxelLinks`
+(`chunk_voxel_link`, `chunk_voxel_set_link`, `chunk_voxel_unlink`), made with the chunk's first one. An edit or a coarser lod leaves it be.
+What the small nodes did for speed is in [fps_optimization.md](../engine/fps_optimization.md#small-nodes-a-chunk-in-a-sixth-of-the-memory-2026-12-31).
+
 ## Entity hierarchy and ownership
 
 For textured terrain, the usual hierarchy is:

@@ -162,8 +162,7 @@ static byte block_break_ready(ecs* world) {
     }
     const chunk_voxels tree = chunk_voxels_of(world, break_chunk);
     if (break_stage == 1) {
-        const VoxelNode* leaf = get_VoxelNode(tree.tree, depth, break_pos);
-        const entity block = leaf && is_linked_VoxelNode(leaf) ? get_entity_VoxelNode(leaf) : 0;
+        const entity block = chunk_voxel_link(world, break_chunk, break_pos);
         // its health a child stat (vodes3 block_health.c)
         const entity health = zox_valid(block) ? zox_get_child_by_id(world, block, zox_id(StatState)) : 0;
         if (!zox_valid(health) || !zox_has(health, StatValue)) {

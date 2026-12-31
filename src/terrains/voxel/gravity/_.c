@@ -26,7 +26,7 @@
 #include "dbg.c"
 
 void prefab_add_gravity(ecs* world) {
-    zox_set(prefab_chunk_terrain, GravityOctree, { .value = gravity_default });
+    zox_set(prefab_chunk_terrain, GravityOctree, octree_leaf_init(gravity_default));
 }
 
 void import_gravities(ecs* world) {

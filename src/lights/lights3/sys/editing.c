@@ -12,9 +12,9 @@ static inline byte edit_side_light(const LightOctree* lights, const LightOctree*
         if (skip_up && dir == direction_up) {
             continue;
         }
-        const LightOctree* side = get_neighbor_LightOctree(lights, neighbors, dir, position, depth);
-        if (side && side->value > brightest) {
-            brightest = (byte) side->value;
+        LightOctree side;
+        if (get_neighbor_LightOctree(lights, neighbors, dir, position, depth, &side) && octree_value(side) > brightest) {
+            brightest = octree_value(side);
         }
     }
     return brightest;
@@ -99,8 +99,9 @@ void voxel_light_system(iter* it) {
                         .channel = zox_light_block
                     });
                 }
-                const LightOctree* above = get_neighbor_LightOctree(root_lnode, nnodesl, direction_up, update.position, depth->value);
-                byte light_above = above ? above->value : 0;
+                LightOctree above;
+                const byte light_above = get_neighbor_LightOctree(root_lnode, nnodesl, direction_up, update.position, depth->value, &above) ?
+                    octree_value(above) : 0;
                 zox_octree_read_begin(above_lock);
                 const byte beam = light_beam_above(root_vnode, root_lnode, nnodesv[direction_up], nnodesl[direction_up],
                     actives, nactives[direction_up], depth->value, update.position, darklight, &solidity, &liquids);
@@ -193,8 +194,7 @@ void voxel_light_system(iter* it) {
                 //          - It needs to call dark floodfill on all points along
                 // NOTE: no matter what we need to dark flood surroundings - for example on corner parts
                 // Dark Flood
-                const LightOctree* removed_lnode = get_LightOctree(root_lnode, depth->value, update.position);
-                byte removed_light = removed_lnode ? removed_lnode->value : 0;
+                const byte removed_light = getv_LightOctree(root_lnode, depth->value, update.position);
                 // in full sunlight it was in a beam (floods and emitters are dimmer) though none was found over it: the
                 //  top of the world, no chunk over it to walk up (a roof on its top row stayed sunlit under, tst
                 //  sealed_dark_top)

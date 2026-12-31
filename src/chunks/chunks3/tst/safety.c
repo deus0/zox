@@ -59,15 +59,8 @@ static void zox_tst_chunks3_safety_read(iter* it) {
             if (zoxt_chunks3_safety_locks) {
                 spin_lock_read(&lock->value);
             }
-            const VoxelNode* result =
-            get_VoxelNode(
-                vnode,
-                depth,
-                position);
-            if (result) {
-                volatile byte value = result->value;
-                (void)value;
-            }
+            volatile byte value = getv_VoxelNode(vnode, depth, position);
+            (void)value;
             if (zoxt_chunks3_safety_locks) {
                 spin_unlock_read(&lock->value);
             }
@@ -144,22 +137,10 @@ static void zox_tst_chunks3_safety_cull(iter* it) {
         VoxelNodeLock* lock = zox_getm(e, VoxelNodeLock);
 #endif
         for (int j = 0; j < zoxt_chunks3_safety_culls; j++) {
-            byte depth = 1 + (byte)(j & 5);
-            byte size = 1 << depth;
-
-            byte3 position = {
-                (byte)(((j * 17) ^ (j >> 3)) & (size - 1)),
-                (byte)(((j * 31) ^ (j >> 5)) & (size - 1)),
-                (byte)(((j * 47) ^ (j >> 7)) & (size - 1))
-            };
             if (zoxt_chunks3_safety_locks) {
                 spin_lock(&lock->value);
             }
-            VoxelNode* branch = getm_VoxelNode(vnode, depth, position);
-
-            if (branch) {
-                collapse_VoxelNode(branch);
-            }
+            collapse_VoxelNode(vnode);
             if (zoxt_chunks3_safety_locks) {
                 spin_unlock(&lock->value);
             }

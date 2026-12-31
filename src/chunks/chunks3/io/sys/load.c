@@ -1,40 +1,41 @@
-// depth is how much deeper the file may go: a damaged file whose has_children bytes are all 1 would recurse until the
-// stack runs out, at depth 0 it is refused
+// a node and all below it out of a chunk's file, *read 0 if it ends too soon
+//  - depth is how much deeper the file may go: a damaged file whose has_children bytes are all 1 would recurse until the
+//    stack runs out, at depth 0 it is refused
+static VoxelNode read_voxel_node(FILE* in, chunk_voxels voxels, byte depth, byte* read) {
+    // its realm's number, a byte in the file, and if it has children
+    byte saved[2] = { 0, 0 };
+    if (fread(saved, sizeof(byte), 2, in) != 2) {
+        zox_log("[read_voxel_node] read error.");
+        *read = 0;
+        return octree_leaf(0);
+    }
+    if (saved[1] && !depth) {
+        zox_loge("[read_voxel_node] depth limit reached, the file is damaged.");
+        *read = 0;
+        return octree_leaf(0);
+    }
+    const int place = chunk_block_place(voxels, saved[0]);
+    const byte value = place < 0 ? 0 : place;
+    if (!saved[1]) {
+        return octree_leaf(value);
+    }
+    VoxelNode kids[octree_length];
+    for (byte i = 0; i < octree_length; i++) {
+        kids[i] = *read ? read_voxel_node(in, voxels, depth - 1, read) : octree_leaf(0);
+    }
+    return octree_join(kids, value);
+}
+
+// a chunk's tree from its file, left as it was if it can't be read
 byte load_voxel_node(ecs* world, FILE* in, chunk_voxels voxels, byte depth) {
-    VoxelNode* node = voxels.tree;
-    byte value = 0;     // its realm's number, a byte in the file
-    if (fread(&value, sizeof(byte), 1, in) != 1) {
-        zox_log("[load_voxel_node:1] read error.");
+    byte read = 1;
+    VoxelNode node = read_voxel_node(in, voxels, depth, &read);
+    if (!read) {
+        collapse_VoxelNode(&node);
         return 0;
     }
-    const int place = chunk_block_place(voxels, value);
-    node->value = place < 0 ? 0 : place;
-    // read has children
-    byte has_children = 0;
-    if (fread(&has_children, sizeof(byte), 1, in) != 1) {
-        zox_log("[load_voxel_node:2] read error.");
-        return 0;
-    }
-    if (has_children) {
-        if (depth == 0) {
-            zox_loge("[load_voxel_node:3] depth limit reached, the file is damaged.");
-            return 0;
-        }
-        if (!has_children_VoxelNode(node)) {
-            open_one_VoxelNode(node);
-        }
-        VoxelNode* children = get_children_VoxelNode(node);
-        for (int i = 0; i < 8; i++) {
-            if (!load_voxel_node(world, in, (chunk_voxels) { &children[i], voxels.blocks }, depth - 1)) {
-                return 0;
-            }
-        }
-    } else {
-        if (has_children_VoxelNode(node)) {
-            // close_VoxelNode(world, node);
-            collapse_VoxelNode(node);
-        }
-    }
+    collapse_VoxelNode(voxels.tree);
+    *voxels.tree = node;
     return 1;
 }
 

@@ -886,7 +886,7 @@ reach src/vodes/doors/fun/_.c 6
 reach src/vodes/vodes3/eve/fire.c 8
 reach src/vodes/vodes3/sys/animate.c 6
 reach src/vodes/vodes3/sys/block_crack.c 1
-reach src/vodes/vodes3/sys/block_damage.c 12
+reach src/vodes/vodes3/sys/block_damage.c 11
 reach src/vodes/vodes3/sys/block_placed.c 3
 reach src/vodes/vodes3/sys/can.c 1
 reach src/vodes/vodes3/sys/despawn.c 1
@@ -1021,7 +1021,6 @@ places src/saves/com/_.c 2
 places src/saves/fun/journal.c 1
 places src/saves/settings/sys/_.c 2
 places src/saves/sys/_.c 7
-places src/screens/_.c 4
 places src/settings/_.c 1
 places src/skills/_.c 1
 places src/sky/sky3/_.c 4

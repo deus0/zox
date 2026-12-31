@@ -1,30 +1,11 @@
-// NOTE: uses zox_set here for children setting
-// NOTE: I may need to thread lock/unlock ChunkEntities when reading
-// block spawn delve function
-void set_chunk_block_spawns_render_disabled(
-    ecs *world,
-    const VoxelNode *node,
-    byte state)
-{
-    if (is_closed_VoxelNode(node)) {
-        return;
-    } else if (is_linked_VoxelNode(node)) {
-        entity e = get_entity_VoxelNode(node);
-#ifdef zox_safety_checks
-        if (!zox_valid(e)) {
-            return;
-        }
-#endif
-        if (!zox_has(e, BlockTree)) {        // by its own bounds (tree_frustum_system)
-            zox_set_tag(e, Invisible, state);
-        }
-    } else if (has_children_VoxelNode(node)) {
-        VoxelNode* kids = get_children_VoxelNode(node);
-        for (int i = 0; i < octree_length; i++) {
-            set_chunk_block_spawns_render_disabled(
-                world,
-                &kids[i],
-                state);
+// a chunk's block voxes, NULL for none: hidden and shown with it
+static void vodes_set_hidden(ecs* world, const byte3_hashmap* links, byte hidden) {
+    for (uint b = 0; links && b < links->size; b++) {
+        for (const byte3_hashmap_pair* pair = links->data[b]; pair; pair = pair->next) {
+            // a tree by its own bounds (tree_frustum_system)
+            if (zox_valid(pair->value) && !zox_has(pair->value, BlockTree)) {
+                zox_set_tag(pair->value, Invisible, hidden);
+            }
         }
     }
 }
@@ -99,11 +80,11 @@ static inline void chunk_frustum_set(ecs* world, entity e, byte hidden) {
     for (uint j = 0; j < meshes_count; j++) {
         zox_set_tag(meshes[j], Invisible, hidden);
     }
-    if (zox_has(e, BlocksSpawned)) {
-        // its octree locked while walked, writers can run alongside (thread_safety.md)
+    if (zox_has(e, BlocksSpawned) && zox_has(e, VoxelLinks)) {
+        // locked while gone over, writers can run alongside (thread_safety.md)
         spinlock* lock = zox_octree_lock(world, e);
         zox_octree_read_begin(lock);
-        set_chunk_block_spawns_render_disabled(world, zox_get(e, VoxelNode), hidden);
+        vodes_set_hidden(world, zox_getv(e, VoxelLinks), hidden);
         zox_octree_read_end(lock);
     }
     const ChunkEntities* entities = zox_get(e, ChunkEntities);
@@ -183,7 +164,7 @@ void chunk_frustum_system(iter* it) {
         };
         float3_scale_p(&chunk_bounds.extents, fudge_frustum_extents);
         byte is_viewed = disable_frustum_culling;
-        if (ignore_low_lods && !chunk_node_is_air(voxels.tree) && is_closed_VoxelNode(voxels.tree)) {
+        if (ignore_low_lods && !chunk_node_is_air(*voxels.tree) && !octree_is_open(*voxels.tree)) {
             is_viewed = 1;
         }
         for (uint k = 0; k < cameras_count && !is_viewed; k++) {

@@ -30,8 +30,8 @@ void zox_tst_combine_write_system(iter* it) {
         spinlock* lock = zox_octree_lock(world, e);
         for (int j = 0; j < zox_tst_combine_locks_writes; j++) {
             zox_octree_lock_begin(lock);
-            node->value = 0;
             collapse_VoxelNode(node);
+            *node = octree_leaf(0);
             zox_tst_combine_locks_fill(node);
             zox_octree_lock_end(lock);
             zox_tst_combine_locks_written++;

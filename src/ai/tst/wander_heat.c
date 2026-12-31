@@ -22,7 +22,7 @@ static entity zox_tst_heat_terrain(ecs* world, byte roof) {
     zox_set_ptr(terrain, ChunkLinks, links);
     int3_hashmap_add(zox_getm(terrain, ChunkLinks)->value, int3_zero, chunk);
     zox_set(chunk, VoxelNodeQueue, { 0 });
-    zox_set(chunk, NaviOctree, { NULL, navi_none });
+    zox_set(chunk, NaviOctree, octree_leaf_init(navi_none));
     for (byte x = 0; x < 16; x++) for (byte z = 0; z < 16; z++) for (byte y = 1; y <= navi_drop; y++) {
         set_NaviOctree(zox_getm(chunk, NaviOctree), depth, (byte3) { x, y, z }, zox_tst_heat_strip(x, z, roof));
     }

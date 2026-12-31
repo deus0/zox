@@ -17,8 +17,7 @@ entity zox_tst_fplace_chunk = 0;
 byte3 zox_tst_fplace_at;
 
 static inline entity zox_tst_fplace_vode(ecs* world, entity chunk, byte3 position) {
-    const VoxelNode* node = get_VoxelNode(zox_get(chunk, VoxelNode), zox_getv(chunk, NodeDepth), position);
-    return node && is_linked_VoxelNode(node) ? get_entity_VoxelNode(node) : 0;
+    return chunk_voxel_link(world, chunk, position);
 }
 
 // the realm's first block with a tag (biome blocks aren't the realm's children, they're in its BlockLinks)

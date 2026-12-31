@@ -20,7 +20,7 @@ static entity zox_tst_navi_chunk(ecs* world, int3 position, byte lower) {
     zox_setv(e, NodeDepth, zox_tst_navi_depth);
     zox_setv(e, VoxelNodeLock, 0);
     zox_set(e, VoxelNodeQueue, { 0 });
-    zox_set(e, VoxelNode, { NULL });
+    zox_set(e, VoxelNode, octree_leaf_init(0));
     zox_set_parent(world, e, zox_tst_navi_terrain);
     const chunk_voxels voxels = chunk_voxels_of(world, e);
     for (byte i = 0; i < octree_length; i++) {

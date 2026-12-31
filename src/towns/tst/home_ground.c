@@ -60,8 +60,7 @@ static entity zox_tst_hg_door_vode(ecs* world) {
     if (!zox_valid(chunk) || !zox_has(chunk, VoxelNode)) {
         return 0;
     }
-    const VoxelNode* node = get_VoxelNode(zox_get(chunk, VoxelNode), zox_getv(chunk, NodeDepth), local);
-    return node && is_linked_VoxelNode(node) ? get_entity_VoxelNode(node) : 0;
+    return chunk_voxel_link(world, chunk, local);
 }
 
 static byte zox_tst_home_ground_ready(ecs* world) {

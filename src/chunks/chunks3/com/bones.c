@@ -4,19 +4,13 @@
 //  - CombineBones: an entry's bone (its BoneLinks index), set by parts when it spawns the bones (clothes: their parent's)
 //  - CombineParents: an entry's parent entry, set by parts with the list: voxels of parts not joined (not the same,
 //    parent or child) never touch, a voxel's gap left between them, so each part's skin is closed as they move apart
-typedef struct {
-    void* ptr;
-    byte value;
-} BoneNode;
+typedef octree_node BoneNode;
 
-zoxc_octree_basic(BoneNode, 0);
+zoxc_octree(BoneNode, 0);
 create_octree_optimizer(BoneNode, 1);
 // an optional voxel volume, 1 inside and 0 outside; apparel uses it for its cloth shell and enclosed empty space
-typedef struct {
-    void* ptr;
-    byte value;
-} MaskOctree;
-zoxc_octree_basic(MaskOctree, 0);
+typedef octree_node MaskOctree;
+zoxc_octree(MaskOctree, 0);
 create_octree_optimizer(MaskOctree, 1);
 // an entry's flags: combine_over (1) it covers what's under it (clothes, anchor over), combine_flipped (2) placed upside
 //  down (a sword hung on the back, hilt up), combine_fitted (4) not stretched across with the part it covers,

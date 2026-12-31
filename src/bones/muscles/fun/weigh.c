@@ -3,16 +3,16 @@
 
 // voxels each bone's part has: the body's BoneNode (each voxel's entry + 1) to its entries' bones (CombineBones), a
 //  closed node a whole cube of them
-static void bone_voxels_count(const BoneNode* node, const CombineBones* table, byte depth, byte max_depth, uint* counts) {
-    if (has_children_BoneNode(node)) {
-        const BoneNode* kids = get_children_BoneNode(node);
+static void bone_voxels_count(BoneNode node, const CombineBones* table, byte depth, byte max_depth, uint* counts) {
+    if (octree_is_open(node)) {
         for (byte i = 0; i < octree_length; i++) {
-            bone_voxels_count(&kids[i], table, depth + 1, max_depth, counts);
+            bone_voxels_count(octree_child(node, i), table, depth + 1, max_depth, counts);
         }
         return;
     }
-    if (node->value && node->value - 1 < table->length && table->value[node->value - 1] < zox_bones_max) {
-        counts[table->value[node->value - 1]] += 1u << (3 * (max_depth - depth));
+    const byte value = octree_value(node);
+    if (value && value - 1 < table->length && table->value[value - 1] < zox_bones_max) {
+        counts[table->value[value - 1]] += 1u << (3 * (max_depth - depth));
     }
 }
 
@@ -25,7 +25,7 @@ void body_weigh(ecs* world, entity skeleton, const BoneLinks* bones, Mass* total
         return;
     }
     uint counts[zox_bones_max] = { 0 };
-    bone_voxels_count(zox_get(vox, BoneNode), zox_get(vox, CombineBones), 0, zox_getv(vox, NodeDepth), counts);
+    bone_voxels_count(*zox_get(vox, BoneNode), zox_get(vox, CombineBones), 0, zox_getv(vox, NodeDepth), counts);
     const float side = zox_getv(owner, BlockScale) * (zox_has(owner, Scale1) ? zox_getv(owner, Scale1) : 1);
     const float voxel = side * side * side * bone_density;
     for (int i = 0; i < bones->length && i < zox_bones_max; i++) {

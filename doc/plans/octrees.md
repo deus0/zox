@@ -7,6 +7,9 @@ and tunk maps can sit on it. How the trees work and cost: [doc/modules/octrees.m
 Audited 2026-12-14. Steps 1 to 7 below are done (behaviour and data layout the same); the proposals at the end need
 a decision.
 
+What's below is as it was then. Since 2026-12-31 every tree's node is one `octree_node` of 8 bytes, read by value, with no links and no type
+([unlimited_blocks.md](unlimited_blocks.md#the-small-nodes-after-it)), so the layouts, `octree_clone_at_depth` and the linked types are gone.
+
 ## What there is
 
 ### Node types
@@ -105,12 +108,10 @@ Debug helpers were missing: no way to check a tree's shape or print one (the lin
 a linked node holds its link; the count of broken ones, the first 8 logged. `octree_dump` / `dump_T` logs a tree a
 node a line. The octree tests validate every tree they compare.
 
-### The ptr / type reuse (doc/todo/refactors.md, Voxel Links Side Table)
+### The ptr / type reuse
 
-VoxelNode's `ptr` is children, or an `OctreeLink` (an entity) when `type == 255`. So every function takes a
-`type_offset` and reads children through `octree_children`; the basic types pass 0 and the compiler drops the check.
-Links are made by `link_node_VoxelNode` (vodes3/sys/spawn.c, vodes3/sys/block_damage.c, skills/sys/melee.c) and read
-by `get_entity_VoxelNode` (13 uses). That's the only reason for the type byte and the type offset. Proposal 1.
+Gone since 2026-12-30, with the functions named here that knew of links and types: a chunk's links are in a table beside its
+tree ([unlimited_blocks.md](unlimited_blocks.md#the-links-beside-the-tree)).
 
 ## Steps
 
@@ -136,13 +137,8 @@ Next, safe (no layout change):
 
 ## Proposals
 
-1. **Links out of the tree** (refactors.md): a chunk's links in a table keyed by position and depth (a small
-   hashmap, links are rare: block voxes, doors). Then `ptr` is always children, VoxelNode drops `type`
-   (stays 16 bytes), `type_offset` and `octree_children`'s check vanish from every function. Touches the vodes
-   spawn and damage, melee, the clone (links are dropped there today), the components' hooks. Layout change: ask.
-2. **One node type** after 1: every tree is `{ ptr, value }`, stride always 16, so the generic functions take
-   `OctreeNode*` and the per type wrappers (typed.c) shrink to the component macro; `getv_VoxelNode` and friends
-   could stay as names for the 300+ call sites, or a sed renames them to `octree_getv`.
+1. **Links out of the tree**: built ([unlimited_blocks.md](unlimited_blocks.md#the-links-beside-the-tree)).
+2. **One node type**: built, `octree_node`, read by value and by its child ([octrees.md](../modules/octrees.md#a-node)).
 3. **Leaf visitor** for the cold walks (gravity sources, vodes spawn, emitters): `octree_visit(node, depth,
    target, fn, data)`; the hot ones (meshing, lights) keep their own loops.
 4. From doc/modules/octrees.md: blocks of 8 from a pool, 8 byte nodes (a child index): unchanged, still research.

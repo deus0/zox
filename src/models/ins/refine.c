@@ -23,12 +23,12 @@ void model_refine(ecs* world, entity model, byte depth) {
     zox_octree_lock_begin(lock);
     VoxelNode* voxels = zox_getm(model, VoxelNode);
     collapse_VoxelNode(voxels);
-    voxels->value = 0;
+    octree_set_value(voxels, 0);
     resize_ColorRGBs(zox_getm(model, ColorRGBs), 0);
     if (zox_has(model, MaskOctree)) {       // a hollow's, or its new run draws over the old one
         MaskOctree* mask = zox_getm(model, MaskOctree);
         collapse_MaskOctree(mask);
-        mask->value = 0;
+        octree_set_value(mask, 0);
     }
     zox_octree_lock_end(lock);
     if (zox_has(model, ColorGlows)) {

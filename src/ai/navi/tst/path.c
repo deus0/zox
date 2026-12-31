@@ -128,7 +128,7 @@ static entity zox_tst_path_terrain(ecs* world, const PathMap* map) {
     for (byte i = 0; i < 2; i++) {
         const entity chunk = zox_new();
         zox_set(chunk, VoxelNodeQueue, { 0 });
-        zox_set(chunk, NaviOctree, { NULL, navi_none });
+        zox_set(chunk, NaviOctree, octree_leaf_init(navi_none));
         NaviOctree* heat = zox_getm(chunk, NaviOctree);
         for (byte x = 0; x < 16; x++) for (byte z = 0; z < 16; z++) {
             const char c = zox_tst_path_at(map, i * 16 + x, z);

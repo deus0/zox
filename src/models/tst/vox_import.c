@@ -17,8 +17,7 @@ static inline int zox_tst_vox_import_filled(ecs* world, entity vox) {
     for (p.x = 0; p.x < size.x; p.x++) {
         for (p.y = 0; p.y < size.y; p.y++) {
             for (p.z = 0; p.z < size.z; p.z++) {
-                byte3 q = p;
-                filled += get_sub_node_voxel(node, &q, depth) != 0;
+                filled += getv_VoxelNode(node, depth, p) != 0;
             }
         }
     }

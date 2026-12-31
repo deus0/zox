@@ -42,7 +42,7 @@ static inline byte zox_tst_dc_terrain(int y) {
 }
 
 static inline void zox_tst_dc_fresh(VoxelNode* node, int3 c) {
-    octree_create(node, sizeof(VoxelNode), zox_tst_dc_terrain(c.y * 16));
+    *node = octree_leaf(zox_tst_dc_terrain(c.y * 16));
 }
 
 // carves a layout's boxes reaching a chunk, as dungeon_boxes_in gathers them
@@ -76,7 +76,7 @@ static inline void zox_tst_dc_make(zox_tst_dc_grid* g, int3 from, int3 to, byte 
 
 static inline void zox_tst_dc_free(zox_tst_dc_grid* g) {
     for (int i = 0; i < g->count; i++) {
-        close_VoxelNode(&g->chunks[i]);
+        collapse_VoxelNode(&g->chunks[i]);
     }
     free(g->chunks);
 }
@@ -160,7 +160,7 @@ void zox_tst_dungeon_chunks_check(ecs* world) {
     // unloaded (freed) and carved again
     const int again = zox_tst_dc_index(&forward, (int3) { floor_div(layout.rooms[0].min.x, 16), floor_div(layout.rooms[0].min.y, 16),
         floor_div(layout.rooms[0].min.z, 16) });
-    close_VoxelNode(&reverse.chunks[again]);
+    collapse_VoxelNode(&reverse.chunks[again]);
     zox_tst_dc_fresh(&reverse.chunks[again], zox_tst_dc_chunk(&reverse, again));
     zox_tst_check(zox_tst_dc_carve(&reverse, again, boxes, count) > 0, "the entrance's chunk carved nothing");
     zox_tst_check(!zox_tst_dc_different(&forward, &reverse), "a chunk unloaded and carved again differs");

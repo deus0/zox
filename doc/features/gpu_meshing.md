@@ -20,7 +20,7 @@ Before changing the shader: [the rules for compute shaders](../modules/rendering
 
 1. **Grid** (`smooth_grid_fill`, the same one cpu smooth lighting fills): the chunk's voxels and lights at the meshed
    depth, `(2^depth + 2)³` of them, its voxels packed as places in a list of its kinds (grid_pack.c), its lights as they are, a voxel of border read from its 26 neighbours (`chunk_voxels_fill`). A
-   node above the depth is its value for its whole cube, as `walk_octree` reads it, so meshing at a lower depth is a
+   node above the depth is its value for its whole cube, as `get_octree` reads it, so meshing at a lower depth is a
    LOD; lights take an open node's brightest leaf (`getv_nearby_max_LightOctree`). Which neighbours have voxels and
    lights goes in two 27 bit masks (`present`, `lights_present`). A 16³ chunk's voxels are about 3KB packed and its
    lights 5.8KB, a 32³'s about 20KB and 39KB.

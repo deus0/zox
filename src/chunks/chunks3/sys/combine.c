@@ -189,13 +189,12 @@ typedef struct {
     const int* high[2];
 } combine_volume;
 
-static inline void combine_volume_node(const combine_volume* volume, const void* node, byte depth, int3 position) {
+static inline void combine_volume_node(const combine_volume* volume, MaskOctree node, byte depth, int3 position) {
     const combine_parts* parts = volume->parts;
     const int span = 1 << (volume->depth - depth);
-    const void* kids = depth < volume->depth ? octree_children(node, octree_type_offset_MaskOctree) : NULL;
-    if (kids) {
+    if (depth < volume->depth && octree_is_open(node)) {
         for (byte i = 0; i < octree_length; i++) {
-            combine_volume_node(volume, octree_child((void*) kids, i, sizeof(MaskOctree)), depth + 1,
+            combine_volume_node(volume, octree_child(node, i), depth + 1,
                 octree_child_position_int3(position, i));
         }
         return;
@@ -281,7 +280,7 @@ static inline void combine_parts_sides(const combine_parts* parts, byte* sides, 
             .low = { low_x, low_z },
             .high = { high_x, high_z },
         };
-        combine_volume_node(&volume, mask, 0, int3_zero);
+        combine_volume_node(&volume, *mask, 0, int3_zero);
     }
 }
 
@@ -903,8 +902,8 @@ static inline void combine_parts_write(const combine_parts* parts, byte* voxels,
         byte* cell = voxels + ((size_t) p.x * length + p.y) * length + p.z;
         *cell = *cell ? combine_parts_get(parts, p) : 0;
     }
-    octree_from_grid(nodes, sizeof(BoneNode), octree_type_offset_BoneNode, 0, depth, int3_zero, voxels, length,
-        parts->size);
+    collapse_BoneNode(nodes);
+    *nodes = octree_from_grid(0, depth, int3_zero, voxels, length, parts->size);
 }
 
 // a part placed into the body from its octree, no grid of it: each closed node (or one at its depth) a block of its
@@ -978,7 +977,7 @@ static inline void combine_place_cell(const combine_place* place, int3 position,
 
 // a node of its voxels (and of its clothes' volume, mask, read alongside) placed: a block once both are closed or at
 //  its depth, else its 8 (a closed one stands for each of its 8); air with nothing inside skipped whole
-static inline void combine_place_node(const combine_place* place, const void* voxels, const void* mask, byte depth,
+static inline void combine_place_node(const combine_place* place, VoxelNode voxels, MaskOctree mask, byte depth,
     int3 position)
 {
     const int span = 1 << (place->depth - depth);
@@ -986,22 +985,18 @@ static inline void combine_place_node(const combine_place* place, const void* vo
     if (from.x >= place->own.x || from.y >= place->own.y || from.z >= place->own.z) {
         return;
     }
-    const void* voxel_kids = depth < place->depth ? octree_children(voxels, octree_type_offset_VoxelNode) : NULL;
-    const void* mask_kids = mask && depth < place->depth ? octree_children(mask, octree_type_offset_MaskOctree) : NULL;
-    if (!voxel_kids && !octree_value(voxels) && (!mask || (!mask_kids && !octree_value(mask)))) {
-        return;
-    }
-    if (voxel_kids || mask_kids) {
+    if (depth < place->depth && (octree_is_open(voxels) || octree_is_open(mask))) {
         for (byte i = 0; i < octree_length; i++) {
-            combine_place_node(place,
-                voxel_kids ? octree_child((void*) voxel_kids, i, sizeof(VoxelNode)) : voxels,
-                mask_kids ? octree_child((void*) mask_kids, i, sizeof(MaskOctree)) : mask,
-                depth + 1, octree_child_position_int3(position, i));
+            combine_place_node(place, octree_part(voxels, i), octree_part(mask, i), depth + 1,
+                octree_child_position_int3(position, i));
         }
         return;
     }
     const byte voxel = octree_value(voxels);
-    const byte inside = mask && octree_value(mask);
+    const byte inside = octree_value(mask);
+    if (!voxel && !inside) {
+        return;
+    }
     // its own cells' placed ones, each axis (contiguous: an own cell's placed ones are, in order)
     const int own[3] = { place->own.x, place->own.y, place->own.z };
     const int start[3] = { from.x, from.y, from.z };
@@ -1042,7 +1037,10 @@ static byte* combine_remaps(ecs* world, const CombineList* voxes, const CombineO
         const ColorRGBs* palette = zox_get(vox, ColorRGBs);
         // its values, one walk: only colours inside the vox, as imported ones hold more
         byte values_in[256] = { 0 };
-        octree_values_in(zox_get(vox, VoxelNode), sizeof(VoxelNode), octree_type_offset_VoxelNode, values_in);
+        const VoxelNode* tree = zox_get(vox, VoxelNode);
+        if (tree) {
+            octree_values_in(*tree, values_in);
+        }
         const byte shaded = shade != 1 && !(over && (over->value[j] & combine_worn));
         for (int k = 1; k < 256 && k <= palette->length; k++) {
             if (!values_in[k]) {
@@ -1221,7 +1219,7 @@ static void combine_entry_place(ecs* world, combine_body* body, const combine_li
         .flesh_low = &body->flesh_low,
         .flesh_high = &body->flesh_high,
     };
-    combine_place_node(&place, zox_get(vox, VoxelNode), parts ? cloth_volume : NULL, 0, int3_zero);
+    combine_place_node(&place, *zox_get(vox, VoxelNode), parts && cloth_volume ? *cloth_volume : octree_leaf(0), 0, int3_zero);
 }
 
 static inline byte entries_has(const byte* entries, byte part) {
@@ -1290,8 +1288,8 @@ static void combine_fit_place(ecs* world, combine_body* body, const combine_list
     const size_t volume = (size_t) length * length * length;
     byte* voxels = calloc(volume, 1);
     byte* bones = calloc(volume, 1);
-    octree_fill_grid(zox_get(fit, VoxelNode), sizeof(VoxelNode), octree_type_offset_VoxelNode, 0, depth, int3_zero, int3_zero, voxels, length, 0);
-    octree_fill_grid(zox_get(fit, BoneNode), sizeof(BoneNode), octree_type_offset_BoneNode, 0, depth, int3_zero, int3_zero, bones, length, 0);
+    octree_fill_grid(*zox_get(fit, VoxelNode), 0, depth, int3_zero, int3_zero, voxels, length, 0);
+    octree_fill_grid(*zox_get(fit, BoneNode), 0, depth, int3_zero, int3_zero, bones, length, 0);
     const int3 size = parts->size;
     int3 p;
     for (p.x = 0; p.x < length; p.x++)
@@ -1518,13 +1516,9 @@ void combine_vox_system(iter* it) {
         zox_octree_lock_begin(write_lock);
         dispose_ColorRGBs(colors);
         *colors = palette;
-        voctree->value = 0;
         collapse_VoxelNode(voctree);
-        octree_from_grid(voctree, sizeof(VoxelNode), octree_type_offset_VoxelNode, 0, ndepth->value, int3_zero, body,
-            body_length, int3_add(placed.size, int3_one));
+        *voctree = octree_from_grid(0, ndepth->value, int3_zero, body, body_length, int3_add(placed.size, int3_one));
         if (parts) {
-            bone_nodes->value = 0;
-            collapse_BoneNode(bone_nodes);
             combine_parts_write(parts, body, body_length, bone_nodes, ndepth->value);
             combine_parts_end(parts);
         }

@@ -1,23 +1,13 @@
-void set_vode_lods(ecs *world, const VoxelNode *node, byte render_depth) {
-    if (is_closed_VoxelNode(node)) {
+static void set_vode_lod(ecs* world, entity e, byte render_depth) {
+    if (!zox_valid(e) || !zox_has(e, RenderDepth)) {
         return;
-    } else if (is_linked_VoxelNode(node)) {
-        entity e = get_entity_VoxelNode(node);
-        if (zox_valid(e) && zox_has(e, RenderDepth)) {
-            byte current_render_depth = zox_getv(e, RenderDepth);
-            // a model bigger than a block keeps its extra depths (block_model_render_depth)
-            const byte depth = block_model_render_depth(world, zox_get_link(world, e, BlockLink), zox_get_link(world, e, ModelLink), render_depth);
-            if (current_render_depth != depth) {
-                zox_set(e, RenderDepth, { depth });
-                if (zox_has(e, Chunk3)) {
-                    zox_add(e, UpdateBlockScale);
-                }
-            }
-        }
-    } else if (has_children_VoxelNode(node)) {
-        VoxelNode* kids = get_children_VoxelNode(node);
-        for (byte i = 0; i < octree_length; i++) {
-            set_vode_lods(world, &kids[i], render_depth);
+    }
+    // a model bigger than a block keeps its extra depths (block_model_render_depth)
+    const byte depth = block_model_render_depth(world, zox_get_link(world, e, BlockLink), zox_get_link(world, e, ModelLink), render_depth);
+    if (zox_getv(e, RenderDepth) != depth) {
+        zox_set(e, RenderDepth, { depth });
+        if (zox_has(e, Chunk3)) {
+            zox_add(e, UpdateBlockScale);
         }
     }
 }
@@ -28,16 +18,20 @@ void vodes_lod_system(iter* it) {
     zox_sys_world();
     zox_sys_begin();
     zox_sys_in(RenderDistance);
-    zox_sys_in(VoxelNode);
+    zox_sys_in(VoxelLinks);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(RenderDistance, distance);
-        zox_sys_i(VoxelNode, node);
+        zox_sys_i(VoxelLinks, links);
         const byte render_depth = camera_distance_to_block_depth(distance->value);
-        // its octree locked while walked, writers can run alongside (thread_safety.md)
+        // locked while gone over, writers can run alongside (thread_safety.md)
         spinlock* lock = zox_octree_lock(world, e);
         zox_octree_read_begin(lock);
-        set_vode_lods(world, node, render_depth);
+        for (uint b = 0; links->value && b < links->value->size; b++) {
+            for (const byte3_hashmap_pair* pair = links->value->data[b]; pair; pair = pair->next) {
+                set_vode_lod(world, pair->value, render_depth);
+            }
+        }
         zox_octree_read_end(lock);
         zox_remove(e, UpdateVodesLod);
     }

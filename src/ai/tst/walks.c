@@ -328,7 +328,7 @@ static entity walk_ground_spawn(ecs* world, int wide, int length, zox_tst_tc_sol
         zox_add(chunk, ChunkEntities);
         zox_set(chunk, VoxelNodeQueue, { 0 });
         zox_setv(chunk, RenderDistance, 0);
-        NaviOctree heat = { NULL, navi_none };
+        NaviOctree heat = octree_leaf_init(navi_none);
         navi_build(world, terrain, realm, chunks[i], zox_tst_tc_depth, warm, &heat);
         zox_set_ptr(chunk, NaviOctree, heat);
         collapse_NaviOctree(&heat);

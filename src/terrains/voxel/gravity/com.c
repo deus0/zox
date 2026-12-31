@@ -1,10 +1,7 @@
 // a node of a chunk's gravity field: a byte a voxel (fun.c), byte only nodes as LightOctree's
-typedef struct {
-    void* ptr;
-    ushort value;
-} GravityOctree;
+typedef octree_node GravityOctree;
 
-zoxc_octree_basic(GravityOctree, 0);
+zoxc_octree(GravityOctree, 0);
 zox_tag(GravityDirty);      // its field to work out again (on_gravity_dirty), a non fragmenting event
 zox_tag(TerrainGravity);    // a body pulled by the field where it is (terrain_gravity_system), not its own Gravity3D
 

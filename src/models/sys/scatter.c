@@ -2,29 +2,16 @@
 //  stays as it was; its inputs ByteValues, their own or wired to variables (a run's own first)
 //  - seeded by its run's seed (its model's at first), moved on each time: a seed scatters the same voxels each run,
 //    a repeated scatter (a repeat node's target) other voxels each time
-//  - walks the octree, opening nodes down to the model's depth (a closed node's children take its value)
-static void voctree_scatter(VoxelNode* node, byte depth, byte voxel, byte chance, uint seed, uint* index) {
-    if (is_linked_VoxelNode(node)) {
-        return;
-    }
+//  - the tree's made again, open all the way down to the model's depth (a closed node's children are what it was)
+static VoxelNode voctree_scattered(VoxelNode node, byte depth, byte voxel, byte chance, uint seed, uint* index) {
     if (!depth) {
-        if (seed_rand(seed + (*index)++) % 100 < chance) {
-            node->value = voxel;
-        }
-        return;
+        return octree_leaf(seed_rand(seed + (*index)++) % 100 < chance ? voxel : octree_value(node));
     }
-    if (!has_children_VoxelNode(node)) {
-        const byte value = node->value;
-        open_one_VoxelNode(node);
-        VoxelNode* kids = get_children_VoxelNode(node);
-        for (byte i = 0; i < octree_length; i++) {
-            kids[i].value = value;
-        }
-    }
-    VoxelNode* kids = get_children_VoxelNode(node);
+    VoxelNode kids[octree_length];
     for (byte i = 0; i < octree_length; i++) {
-        voctree_scatter(&kids[i], depth - 1, voxel, chance, seed, index);
+        kids[i] = voctree_scattered(octree_part(node, i), depth - 1, voxel, chance, seed, index);
     }
+    return octree_join(kids, octree_value(node));
 }
 
 void model_scatter_step(ecs* world, ModelRun* run, const StackRun* s, entity vox) {
@@ -41,8 +28,10 @@ void model_scatter_step(ecs* world, ModelRun* run, const StackRun* s, entity vox
     uint index = 0;
     spinlock* write_lock = zox_octree_lock(world, vox);
     zox_octree_lock_begin(write_lock);
-    voctree_scatter(zox_getm(vox, VoxelNode), zox_getv(vox, NodeDepth), voxel, chance,
-        (uint) run->seed, &index);
+    VoxelNode* tree = zox_getm(vox, VoxelNode);
+    const VoxelNode scattered = voctree_scattered(*tree, zox_getv(vox, NodeDepth), voxel, chance, (uint) run->seed, &index);
+    collapse_VoxelNode(tree);
+    *tree = scattered;
     zox_octree_lock_end(write_lock);
     zox_add(vox, VoxelNodeDirty);
 }

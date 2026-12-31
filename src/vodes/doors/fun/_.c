@@ -96,16 +96,7 @@ void door_on_spawned(iter* it) {
 static inline entity terrain_vode_at(ecs* world, entity terrain, int3 block) {
     byte3 local;
     const entity chunk = terrain_chunk_local(world, terrain, block, &local);
-    if (!chunk) {
-        return 0;
-    }
-    // read under its lock: the queue writes it from other workers
-    spinlock* lock = zox_octree_lock(world, chunk);
-    zox_octree_read_begin(lock);
-    const VoxelNode* node = get_VoxelNode(zox_get(chunk, VoxelNode), zox_getv(chunk, NodeDepth), local);
-    const entity voxel = node && is_linked_VoxelNode(node) ? get_entity_VoxelNode(node) : 0;
-    zox_octree_read_end(lock);
-    return voxel;
+    return chunk_voxel_link(world, chunk, local);
 }
 
 // if there's a door with a part at block, and its base

@@ -49,8 +49,8 @@ static inline void voxel_border_fill(ushort* grid, voxel_borders* borders, chunk
             continue;
         }
         p[axis] = positive ? 0 : size - 1;
-        const VoxelNode* node = get_VoxelNode(voxels.tree, depth, (byte3){p[0], p[1], p[2]});
-        if (!node || !has_children_VoxelNode(node)) {
+        const VoxelNode node = get_VoxelNode(voxels.tree, depth, (byte3){p[0], p[1], p[2]});
+        if (!octree_is_open(node)) {
             *cell = chunk_block_of(voxels, node);
             continue;
         }
@@ -61,7 +61,7 @@ static inline void voxel_border_fill(ushort* grid, voxel_borders* borders, chunk
         for (int i = 0; i < k * k; i++) {
             p[a] = i / k;
             p[b] = i % k;
-            value = chunk_block_of(voxels, get_VoxelNode(node, drawn - depth, (byte3){p[0], p[1], p[2]}));
+            value = chunk_block_of(voxels, get_VoxelNode(&node, drawn - depth, (byte3){p[0], p[1], p[2]}));
             const byte hides = block_material_hides(link_table_get(materials, value), material);
             hidden += hides;
             samples[i] = hides ? 1 : 2;

@@ -32,20 +32,15 @@
 entity zox_tst_parts[zox_tst_parts_max];
 int zox_tst_parts_count = 0;
 
-int zox_tst_count_voxels(const VoxelNode* node) {
-    if (is_closed_VoxelNode(node)) {
-        return node->value != 0;
-    } else if (is_linked_VoxelNode(node)) {
-        return 1;
-    } else if (has_children_VoxelNode(node)) {
-        const VoxelNode* kids = (const VoxelNode*) node->ptr;
-        int count = 0;
-        for (int i = 0; i < octree_length; i++) {
-            count += zox_tst_count_voxels(&kids[i]);
-        }
-        return count;
+int zox_tst_count_voxels(VoxelNode node) {
+    if (!octree_is_open(node)) {
+        return octree_value(node) != 0;
     }
-    return 0;
+    int count = 0;
+    for (byte i = 0; i < octree_length; i++) {
+        count += zox_tst_count_voxels(octree_child(node, i));
+    }
+    return count;
 }
 
 // done: its model generated (not Generating) and its icon baked (pixels, not waiting to run)
@@ -115,7 +110,7 @@ void zox_tst_parts_check(ecs* world) {
                 zox_getn(item), zox_getn(model));
             if (zox_has(model, VoxelNode)) {
                 const VoxelNode* voxels = zox_get(model, VoxelNode);
-                const int count = zox_tst_count_voxels(voxels);
+                const int count = zox_tst_count_voxels(*voxels);
                 zox_log("[tst] part [%s] model [%s] voxels [%i] Generating [%i] seed [%lld]",
                     zox_getn(item), zox_getn(model), count, zox_has(model, Generating), (long long) seed);
                 zox_tst_check(count, "part [%s] model [%s] has no voxels", zox_getn(item), zox_getn(model));

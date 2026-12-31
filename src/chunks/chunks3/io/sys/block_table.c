@@ -29,31 +29,20 @@ static inline int block_table_read(const char* path, char ids[block_table_max][b
     return count;
 }
 
-static inline void remap_VoxelNode(VoxelNode* node, const byte* remap) {
-    node->value = remap[node->value];
-    if (has_children_VoxelNode(node)) {
-        VoxelNode* children = get_children_VoxelNode(node);
-        for (int i = 0; i < 8; i++) {
-            remap_VoxelNode(&children[i], remap);
-        }
-    }
-}
-
 // rewrites a saved chunk through the remap, 1 if it did
 static inline byte block_table_remap_chunk(ecs* world, const char* path, const byte* remap) {
     FILE* in = fopen(path, "rb");
     if (!in) {
         return 0;
     }
-    VoxelNode node;
-    octree_create(&node, sizeof(VoxelNode), 0);
+    VoxelNode node = octree_leaf(0);
     BlockDatas datas = { 0 };
     spinlock_init(&datas.lock);
     ActiveOctree actives = { 0 };
     const byte loaded = load_voxel_node(world, in, (chunk_voxels) { &node }, max_active_depth) && load_chunk_sections(in, &datas, &actives);
     fclose(in);
     if (loaded) {
-        remap_VoxelNode(&node, remap);
+        octree_map_values(&node, remap);
         FILE* out = zox_file_begin(path);
         if (out) {
             save_voxel_node(out, (chunk_voxels) { &node });
@@ -64,7 +53,7 @@ static inline byte block_table_remap_chunk(ecs* world, const char* path, const b
     }
     dispose_BlockDatas(&datas);
     collapse_ActiveOctree(&actives);
-    close_VoxelNode(&node);
+    collapse_VoxelNode(&node);
     return loaded;
 }
 

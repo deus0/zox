@@ -62,12 +62,12 @@ static int zox_tst_combine_colors_gone(ecs* world, entity body, entity vox, byte
     for (int i = 0; i < from->length; i++) {
         byte3 at = zox_tst_combine_colors_at(i);
         at.x += x;
-        const VoxelNode* node = get_VoxelNode(zox_get(body, VoxelNode), combine_colors_depth + 1, at);
-        if (!node || !node->value || node->value > colors->length) {
+        const byte voxel = getv_VoxelNode(zox_get(body, VoxelNode), combine_colors_depth + 1, at);
+        if (!voxel || voxel > colors->length) {
             gone++;
             continue;
         }
-        const color_rgb a = from->value[i], b = colors->value[node->value - 1];
+        const color_rgb a = from->value[i], b = colors->value[voxel - 1];
         *most = int_max(*most, int_max(abs(a.r - b.r), int_max(abs(a.g - b.g), abs(a.b - b.b))));
     }
     return gone;

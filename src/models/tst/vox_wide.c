@@ -24,11 +24,11 @@ void zox_tst_vox_wide_check(ecs* world) {
     zox_tst_check(node != NULL, "the wide vox has no VoxelNode");
     if (node != NULL) {
         byte3 p = { 0, 0, 0 };
-        zox_tst_check(get_sub_node_voxel(node, &p, depth) != 0, "the first voxel is air");
+        zox_tst_check(getv_VoxelNode(node, depth, p) != 0, "the first voxel is air");
         p.x = 129;
-        zox_tst_check(get_sub_node_voxel(node, &p, depth) != 0, "the last voxel is air");
+        zox_tst_check(getv_VoxelNode(node, depth, p) != 0, "the last voxel is air");
         p.x = 130;
-        zox_tst_check(get_sub_node_voxel(node, &p, depth) == 0, "the voxel past the end is solid");
+        zox_tst_check(getv_VoxelNode(node, depth, p) == 0, "the voxel past the end is solid");
     }
     zox_free(chunk.xyzi.voxels);
 }

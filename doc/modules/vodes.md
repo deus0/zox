@@ -53,7 +53,7 @@ What a block's prefab is decides what its entity is:
 | `prefab_block_vox` (`BlockVox`) | a clone of its model with a mesh of its own (`CloneVox`, `clone_vox_system`) | none today: a crack vox is made so (`spawn_block_vox`) |
 | `WorldBlock` | no model, only an entity at the voxel | a dungeon's core |
 
-- **Linked** from its voxel's node (`link_node_VoxelNode`), a child of its chunk (non fragmenting), its place in it
+- **Linked** from its voxel (its chunk's `VoxelLinks`, `chunk_voxel_link`), a child of its chunk (non fragmenting), its place in it
   `VoxelLocalPosition`, its block `BlockLink`
 - **Lit** like the terrain round it: `Brightness` (the sky's light) and `BlockBrightness` (blocks'), the brightest of
   its own voxel and its 6 sides (`set_block_vox_brightness`), again when its chunk's lights change

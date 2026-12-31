@@ -46,8 +46,8 @@ static int zox_tst_beside_arm(ecs* world, const entity* parts, byte cloth_first)
     const entity e = zox_tst_beside_body(world, parts, cloth_first);
     int count = 0;
     for (byte x = 4; x < 7; x++) for (byte y = 0; y < 6; y++) for (byte z = 0; z < 3; z++) {
-        const VoxelNode* voxel = get_VoxelNode(zox_get(e, VoxelNode), zox_tst_skirt_depth, (byte3) { x, y, z });
-        count += voxel && voxel->value && !color_rgb_equals(zox_get(e, ColorRGBs)->value[voxel->value - 1], zox_tst_skirt_cloth);
+        const byte voxel = getv_VoxelNode(zox_get(e, VoxelNode), zox_tst_skirt_depth, (byte3) { x, y, z });
+        count += voxel && !color_rgb_equals(zox_get(e, ColorRGBs)->value[voxel - 1], zox_tst_skirt_cloth);
     }
     zox_delete(e);
     return count;
@@ -57,8 +57,8 @@ static int zox_tst_beside_arm(ecs* world, const entity* parts, byte cloth_first)
 static int zox_tst_beside_cloth(ecs* world, entity e, byte x) {
     int count = 0;
     for (byte y = 0; y < 8; y++) for (byte z = 0; z < 3; z++) {
-        const VoxelNode* voxel = get_VoxelNode(zox_get(e, VoxelNode), zox_tst_skirt_depth, (byte3) { x, y, z });
-        count += voxel && voxel->value && color_rgb_equals(zox_get(e, ColorRGBs)->value[voxel->value - 1], zox_tst_skirt_cloth);
+        const byte voxel = getv_VoxelNode(zox_get(e, VoxelNode), zox_tst_skirt_depth, (byte3) { x, y, z });
+        count += voxel && color_rgb_equals(zox_get(e, ColorRGBs)->value[voxel - 1], zox_tst_skirt_cloth);
     }
     return count;
 }
@@ -97,21 +97,21 @@ static int zox_tst_beside_shared(ecs* world, byte arm_first, char* row) {
     zox_add(e, CombineVox);
     zox_run(world, zox_id(combine_vox_system));
     for (byte x = 0; x < 8; x++) {
-        const VoxelNode* voxel = get_VoxelNode(zox_get(e, VoxelNode), zox_tst_skirt_depth, (byte3) { x, 1, 1 });
-        const color_rgb colour = !voxel || !voxel->value ? hips : zox_get(e, ColorRGBs)->value[voxel->value - 1];
-        row[x] = !voxel || !voxel->value ? '.' : color_rgb_equals(colour, bone) ? 'b' : color_rgb_equals(colour, arm) ? 'a' : 'h';
+        const byte voxel = getv_VoxelNode(zox_get(e, VoxelNode), zox_tst_skirt_depth, (byte3) { x, 1, 1 });
+        const color_rgb colour = !voxel ? hips : zox_get(e, ColorRGBs)->value[voxel - 1];
+        row[x] = !voxel ? '.' : color_rgb_equals(colour, bone) ? 'b' : color_rgb_equals(colour, arm) ? 'a' : 'h';
     }
     row[8] = 0;
     int bare = 0;
     for (byte x = 0; x < 8; x++) for (byte y = 0; y < 5; y++) for (byte z = 0; z < 3; z++) {
-        const VoxelNode* voxel = get_VoxelNode(zox_get(e, VoxelNode), zox_tst_skirt_depth, (byte3) { x, y, z });
-        if (!voxel || !voxel->value || !color_rgb_equals(zox_get(e, ColorRGBs)->value[voxel->value - 1], bone)) {
+        const byte voxel = getv_VoxelNode(zox_get(e, VoxelNode), zox_tst_skirt_depth, (byte3) { x, y, z });
+        if (!voxel || !color_rgb_equals(zox_get(e, ColorRGBs)->value[voxel - 1], bone)) {
             continue;
         }
         for (byte d = 0; d < 6; d++) {
             const int3 q = int3_add((int3) { x, y, z }, get_direction_int3(d));
-            const VoxelNode* beside = get_VoxelNode(zox_get(e, VoxelNode), zox_tst_skirt_depth, int3_to_byte3(q));
-            if (!beside || !beside->value) {
+            const byte beside = getv_VoxelNode(zox_get(e, VoxelNode), zox_tst_skirt_depth, int3_to_byte3(q));
+            if (!beside) {
                 bare++;
                 break;
             }

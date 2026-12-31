@@ -9,17 +9,16 @@
 
 // is anything on in it
 static inline byte active_octree_any(const ActiveOctree* actives) {
-    return actives && (actives->value || has_children_ActiveOctree(actives));
+    return actives && (octree_value(*actives) || octree_is_open(*actives));
 }
 
-static byte save_active_node(FILE* out, const ActiveOctree* node) {
-    const ActiveOctree* kids = get_children_ActiveOctree(node);
-    const byte value = (byte) node->value, has_kids = kids != NULL;    // a byte in the file
-    if (fwrite(&value, 1, 1, out) != 1 || fwrite(&has_kids, 1, 1, out) != 1) {
+static byte save_active_node(FILE* out, ActiveOctree node) {
+    const byte saved[2] = { octree_value(node), octree_is_open(node) };
+    if (fwrite(saved, 1, 2, out) != 2) {
         return 0;
     }
-    for (byte i = 0; has_kids && i < octree_length; i++) {
-        if (!save_active_node(out, &kids[i])) {
+    for (byte i = 0; octree_is_open(node) && i < octree_length; i++) {
+        if (!save_active_node(out, octree_child(node, i))) {
             return 0;
         }
     }
@@ -31,31 +30,36 @@ byte save_active_octree(FILE* out, const ActiveOctree* actives) {
         return 1;
     }
     const byte section = active_octree_section;
-    return fwrite(&section, 1, 1, out) == 1 && save_active_node(out, actives);
+    return fwrite(&section, 1, 1, out) == 1 && save_active_node(out, *actives);
 }
 
-byte load_active_octree(FILE* in, ActiveOctree* node, byte depth) {
-    byte value = 0, has_kids = 0;
-    if (fread(&value, 1, 1, in) != 1 || fread(&has_kids, 1, 1, in) != 1) {
-        return 0;
+// *read 0 if it ends too soon or goes deeper than depth
+static ActiveOctree read_active_node(FILE* in, byte depth, byte* read) {
+    byte saved[2] = { 0, 0 };
+    if (fread(saved, 1, 2, in) != 2 || (saved[1] && !depth)) {
+        *read = 0;
+        return octree_leaf(0);
     }
-    node->value = value;
-    if (!has_kids) {
-        collapse_ActiveOctree(node);
-        return 1;
+    if (!saved[1]) {
+        return octree_leaf(saved[0]);
     }
-    if (depth >= max_active_depth) {
-        return 0;
-    }
-    if (!has_children_ActiveOctree(node)) {
-        open_one_ActiveOctree(node);
-    }
-    ActiveOctree* kids = get_children_ActiveOctree(node);
+    ActiveOctree kids[octree_length];
     for (byte i = 0; i < octree_length; i++) {
-        if (!load_active_octree(in, &kids[i], depth + 1)) {
-            return 0;
-        }
+        kids[i] = *read ? read_active_node(in, depth - 1, read) : octree_leaf(0);
     }
+    return octree_join(kids, saved[0]);
+}
+
+// left as it was if it can't be read
+byte load_active_octree(FILE* in, ActiveOctree* actives) {
+    byte read = 1;
+    ActiveOctree node = read_active_node(in, max_active_depth, &read);
+    if (!read) {
+        collapse_ActiveOctree(&node);
+        return 0;
+    }
+    collapse_ActiveOctree(actives);
+    *actives = node;
     return 1;
 }
 

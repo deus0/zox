@@ -13,7 +13,7 @@ static void zox_tst_navi_hills(ecs* world, entity chunk, byte flat) {
     const int3 p = int3_scale(zox_getv(chunk, ChunkPosition), 16);
     const chunk_voxels voxels = chunk_voxels_of(world, chunk);
     collapse_VoxelNode(voxels.tree);
-    voxels.tree->value = 0;
+    *voxels.tree = octree_leaf(0);
     for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) {
         const int height = flat ? 8 : (int) (8 + sinf((p.x + x) * 0.3f) * 5 + cosf((p.z + z) * 0.4f) * 3);
         for (int y = 0; y < 16 && p.y + y < height; y++) {
@@ -61,7 +61,7 @@ static void zox_tst_perf_navi_check(ecs* world) {
         double times[zox_tst_navi_times];
         uint nodes = 0;
         for (int i = 0; i < zox_tst_navi_times; i++) {
-            NaviOctree octree = { NULL, navi_none };
+            NaviOctree octree = octree_leaf_init(navi_none);
             const double began = current_time_in_seconds();
             navi_build(world, zox_tst_navi_terrain, zox_tst_navi_realm, int3_zero, zox_tst_navi_depth, warm, &octree);
             times[i] = current_time_in_seconds() - began;

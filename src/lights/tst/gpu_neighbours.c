@@ -15,8 +15,8 @@ static inline void zox_tst_gpu_neighbour_chunks(VoxelNode* voxels27, LightOctree
         for (int cy = -1; cy <= 1; cy++) {
             for (int cz = -1; cz <= 1; cz++) {
                 int i = OCTREE_INDEX(cx, cy, cz);
-                octree_create(&voxels27[i], sizeof(VoxelNode), 0);
-                octree_create(&lights27[i], sizeof(LightOctree), darklight);
+                voxels27[i] = octree_leaf(0);
+                lights27[i] = octree_leaf(darklight);
                 for (int x = 0; x < length; x++) {
                     for (int y = 0; y < length; y++) {
                         for (int z = 0; z < length; z++) {
@@ -163,8 +163,8 @@ void zox_tst_gpu_neighbours_check(ecs* world) {
     zox_tst_gpu_light_compare(&mesher, voxels27, lights27, &solidity, depth, "missing");
     zox_tst_gpu_neighbour_faces(&mesher, voxels27, depth, "missing");
     for (int i = 0; i < 27; i++) {
-        close_VoxelNode(&voxels[i]);
-        close_LightOctree(&lights[i]);
+        collapse_VoxelNode(&voxels[i]);
+        collapse_LightOctree(&lights[i]);
     }
     gpu_mesher_dispose(&mesher);
     zox_gpu_dispose_buffer(blocks);

@@ -11,7 +11,7 @@ static void zox_tst_low_lod_coarsen(ecs* world, entity terrain) {
         return;
     }
     const chunk_voxels node = chunk_voxels_of(world, chunk);
-    close_VoxelNode(node.tree);
+    collapse_VoxelNode(node.tree);
     create_VoxelNode(node.tree);
     const byte depth = 2;
     const byte length = octree_size(depth);

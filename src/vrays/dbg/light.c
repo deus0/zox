@@ -11,7 +11,7 @@ uint debug_ui_raycasted_light(ecs *world, entity raycaster, char *buffer, uint s
     index += snprintf(buffer + index, size - index, "Light Debugger\n");
     index += snprintf(buffer + index, size - index, " - Raycast Result [%i]\n", data->result);
     // node debugger
-    if (!data->node) {
+    if (!data->chunk) {
         index += snprintf(buffer + index, size - index, " - No Voxel Node\n");
         return index;
     }
@@ -47,8 +47,8 @@ uint debug_ui_raycasted_light(ecs *world, entity raycaster, char *buffer, uint s
             return index;
         }
         // later we can get all lights nearby
-        const LightOctree* adjacent_light = get_neighbor_LightOctree(hit_light_octree, neighbor_light_octrees, face, data->positionl, depth_hit);
-        byte adjacent_light_value = adjacent_light ? adjacent_light->value : 0;
+        LightOctree adjacent_light = octree_leaf(0);
+        const byte is_beside = get_neighbor_LightOctree(hit_light_octree, neighbor_light_octrees, face, data->positionl, depth_hit, &adjacent_light);
         // const LightOctree* adjacent_max_light = get_max_light_on_face_start(hit_light_octree, neighbor_light_octrees, data->positionl, depth_hit, face);
         // byte max_light = adjacent_max_light ? adjacent_max_light->value : 0;
         // Now print
@@ -56,16 +56,14 @@ uint debug_ui_raycasted_light(ecs *world, entity raycaster, char *buffer, uint s
         index += snprintf(buffer + index, size - index, " - Depth [%i]\n", depth_hit);
         index += snprintf(buffer + index, size - index, " - Position [%ix%ix%i]\n", data->positionl.x, data->positionl.y, data->positionl.z);
         index += snprintf(buffer + index, size - index, " - Face [%i]\n", face);
-        index += snprintf(buffer + index, size - index, " - Light [%i]\n", adjacent_light_value);
+        index += snprintf(buffer + index, size - index, " - Light [%i]\n", octree_value(adjacent_light));
         // index += snprintf(buffer + index, size - index, " - Max Light [%i]\n", max_light);
-        if (adjacent_light) {
+        if (is_beside) {
             // print children
-            if (has_children_LightOctree(adjacent_light)) {
-                const LightOctree* adjacent_light_children = get_children_LightOctree(adjacent_light);
+            if (octree_is_open(adjacent_light)) {
                 index += snprintf(buffer + index, size - index, " - Adjacent All\n");
                 for (byte i = 0; i < 8; i++) {
-                    const LightOctree* kid = &adjacent_light_children[i];
-                    index += snprintf(buffer + index, size - index, "  - Kid Light [%i] [%i]\n", i, kid->value);
+                    index += snprintf(buffer + index, size - index, "  - Kid Light [%i] [%i]\n", i, octree_value(octree_child(adjacent_light, i)));
                 }
                 index += snprintf(buffer + index, size - index, " - Adjacent Only\n");
                 /*const byte* indexes = octree_face_children[face];
@@ -92,7 +90,6 @@ uint debug_ui_raycasted_light(ecs *world, entity raycaster, char *buffer, uint s
     index += snprintf(buffer + index, size - index, "   + positionv[L] [%ix%ix%i]\n",
         data->positionv_last.x, data->positionv_last.y, data->positionv_last.z);*/
 
-    // index += snprintf(buffer + index, size - index, "   * sides: 0x%02X [", data->node->sides);
     /*bool first = true;
     for (int face = 0; face < 6; face++) {
         if (data->node->sides & (1 << face)) {

@@ -7,8 +7,8 @@
 #define collider_cell_step 4    // a body may be lifted a whole cell onto it (stairs)
 
 typedef struct {
-    const void* root;       // an octree's (collections), NULL where there's none
-    const void* actives;    // a second one of the same cells, what's on in it, NULL when nothing is
+    const octree_node* root;     // NULL where there's none
+    const octree_node* actives;  // a second one of the same cells, what's on in it, NULL when nothing is
     byte depth;             // 1 << depth cells a side, each over several of the grid's when it's coarser
     const ushort* values;   // what each of its nodes' values stands for (a chunk's blocks), NULL itself
     int values_length;      // past it: 0
@@ -29,7 +29,6 @@ typedef struct {
     byte passes;                    // of those, what is air to this body
     float scale;                    // a cell's size
     byte depth;                     // 1 << depth cells a side of a tree
-    byte stride, type_offset, active_stride;    // its trees' nodes (collections)
     byte missed;                    // it was asked for a cell it doesn't hold
     const collider_solids3* solids; // these cells in place of trees
     const obb* hole;                // open where a cell's middle is in it (a body's ColliderHole), NULL for none
@@ -83,8 +82,8 @@ static inline byte collider_solids3_flags(const collider_solids3* solids, int3 c
         solids->solid[x * collider_solids3_most + y] >> z & 1 ? collider_cell_solid : 0;
 }
 
-static inline ushort collider_tree3_value(const collider_grid3* grid, const collider_tree3* tree, byte3 local) {
-    const byte value = get_octree_value(tree->root, tree->depth, local, grid->stride, grid->type_offset);
+static inline ushort collider_tree3_value(const collider_tree3* tree, byte3 local) {
+    const byte value = get_octree_value(tree->root, tree->depth, local);
     return !tree->values ? value : value < tree->values_length ? tree->values[value] : 0;
 }
 
@@ -92,7 +91,7 @@ static inline ushort collider_tree3_value(const collider_grid3* grid, const coll
 static inline ushort collider_grid3_value(collider_grid3* grid, int3 cell) {
     byte3 local;
     const collider_tree3* tree = collider_grid3_tree(grid, cell, &local);
-    return tree ? collider_tree3_value(grid, tree, local) : 0;
+    return tree ? collider_tree3_value(tree, local) : 0;
 }
 
 // what a cell is to a body (collider_cell_*), 0 for air
@@ -102,11 +101,11 @@ static inline byte collider_grid3_flags(collider_grid3* grid, int3 cell) {
     }
     byte3 local;
     const collider_tree3* tree = collider_grid3_tree(grid, cell, &local);
-    const byte flags = tree ? link_table_get(grid->cells, collider_tree3_value(grid, tree, local)) : 0;
+    const byte flags = tree ? link_table_get(grid->cells, collider_tree3_value(tree, local)) : 0;
     if (flags & grid->passes) {
         return 0;
     }
-    if (flags & collider_cell_open && tree->actives && get_octree_value(tree->actives, tree->depth, local, grid->active_stride, 0)) {
+    if (flags & collider_cell_open && tree->actives && get_octree_value(tree->actives, tree->depth, local)) {
         return 0;
     }
     return flags && grid->hole && obb_contains(grid->hole, (float3) { (cell.x + 0.5f) * grid->scale, (cell.y + 0.5f) * grid->scale,

@@ -56,11 +56,11 @@ static byte model_limbs_begin(ecs* world, entity model, const GraphStack* stack)
     spinlock* lock = zox_octree_lock(world, model);
     zox_octree_lock_begin(lock);
     VoxelNode* voxels = zox_getm(model, VoxelNode);
-    close_VoxelNode(voxels);
-    voxels->value = 0;
+    collapse_VoxelNode(voxels);
+    octree_set_value(voxels, 0);
     BoneNode* bones = zox_getm(model, BoneNode);
-    close_BoneNode(bones);
-    bones->value = 0;
+    collapse_BoneNode(bones);
+    octree_set_value(bones, 0);
     zox_octree_lock_end(lock);
     return 0;
 }

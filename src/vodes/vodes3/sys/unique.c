@@ -70,34 +70,22 @@ static void vode_show_shared(ecs* world, entity vode) {
     instance_lod_link(world, vode, shared, zox_getv(vode, RenderDepth));
 }
 
-// a chunk's block voxes given their own models or the shared ones back; 1 once none are left to give, room: how many more
-//  can begin this frame
-static byte vodes_unique_dive(ecs* world, entity chunk, const VoxelNode* node, byte is_close, int* room) {
-    if (is_linked_VoxelNode(node)) {
-        const entity e = get_entity_VoxelNode(node);
-        const entity block = zox_valid(e) ? zox_get_link(world, e, BlockLink) : 0;
-        const entity graph = zox_valid(block) ? zox_get_link(world, block, BlockUniqueGraph) : 0;
-        const byte is_own = graph && zox_valid(zox_get_link(world, e, UniqueModelLink));
-        if (!graph || is_own == is_close) {
-            return 1;
-        } else if (is_own) {
-            vode_show_shared(world, e);
-        } else if (*room > 0) {
-            spawn_vode_own_model(world, e, chunk, graph);
-            (*room)--;
-        } else {
-            return 0;
-        }
+// a block vox given its own model or the shared one back, room: how many more can begin this frame; 0 if it has to wait
+static byte vode_unique(ecs* world, entity chunk, entity e, byte is_close, int* room) {
+    const entity block = zox_valid(e) ? zox_get_link(world, e, BlockLink) : 0;
+    const entity graph = zox_valid(block) ? zox_get_link(world, block, BlockUniqueGraph) : 0;
+    const byte is_own = graph && zox_valid(zox_get_link(world, e, UniqueModelLink));
+    if (!graph || is_own == is_close) {
         return 1;
+    } else if (is_own) {
+        vode_show_shared(world, e);
+    } else if (*room > 0) {
+        spawn_vode_own_model(world, e, chunk, graph);
+        (*room)--;
+    } else {
+        return 0;
     }
-    byte is_done = 1;
-    if (!is_closed_VoxelNode(node) && has_children_VoxelNode(node)) {
-        const VoxelNode* kids = get_children_VoxelNode(node);
-        for (byte i = 0; i < octree_length; i++) {
-            is_done &= vodes_unique_dive(world, chunk, &kids[i], is_close, room);
-        }
-    }
-    return is_done;
+    return 1;
 }
 
 void vodes_unique_system(iter* it) {
@@ -105,19 +93,24 @@ void vodes_unique_system(iter* it) {
     zox_sys_world();
     zox_sys_begin();
     zox_sys_in(RenderDistance);
-    zox_sys_in(VoxelNode);
+    zox_sys_in(VoxelLinks);
     int room = vodes_unique_a_frame;
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(RenderDistance, distance);
-        zox_sys_i(VoxelNode, node);
+        zox_sys_i(VoxelLinks, links);
         const byte is_close = distance->value < vodes_unique_distance;
         if (is_close && room <= 0) {
             continue;   // next frame
         }
+        byte is_done = 1;
         spinlock* lock = zox_octree_lock(world, e);
         zox_octree_read_begin(lock);
-        const byte is_done = vodes_unique_dive(world, e, node, is_close, &room);
+        for (uint b = 0; links->value && b < links->value->size; b++) {
+            for (const byte3_hashmap_pair* pair = links->value->data[b]; pair; pair = pair->next) {
+                is_done &= vode_unique(world, e, pair->value, is_close, &room);
+            }
+        }
         zox_octree_read_end(lock);
         if (is_done) {
             zox_remove(e, UpdateVodesUnique);

@@ -1,13 +1,13 @@
 // Applies sides to lighting colors to debug
 
 void zox_apply_debug_colors(const byte* solidity,
-    const VoxelNode* node,
+    VoxelNode node,
     const MeshColors* colors,
     int* color_index,
     byte target,
     byte depth
 ) {
-    if (!node || node->value == 0) return;
+    if (!octree_value(node)) return;
     static const color_rgb debug_colors[6] = {
         {255,   0,   0}, // +X red
         {  0, 255,   0}, // -X green
@@ -16,8 +16,8 @@ void zox_apply_debug_colors(const byte* solidity,
         {255,   0, 255}, // +Z magenta
         {  0, 255, 255}  // -Z cyan
     };
-    if (depth >= target || is_closed_VoxelNode(node)) {
-        if (node->value && solidity[node->value - 1]) {
+    if (depth >= target || !octree_is_open(node)) {
+        if (octree_value(node) && solidity[octree_value(node) - 1]) {
             for (byte face = 0; face < 6; face++) {
                 if (*color_index + 4 >= colors->length) break;
                 // skip hidden faces
@@ -33,9 +33,8 @@ void zox_apply_debug_colors(const byte* solidity,
             }
         }
     } else {
-        VoxelNode* kids = get_children_VoxelNode(node);
         for (byte i = 0; i < 8; i++) {
-            zox_apply_debug_colors(solidity, &kids[i], colors, color_index, target, depth + 1);
+            zox_apply_debug_colors(solidity, octree_child(node, i), colors, color_index, target, depth + 1);
         }
     }
 }
@@ -67,7 +66,7 @@ void light3_build_system(iter* it) {
             solidity[j] = zox_valid(block) && zox_has(block, BlockModel) ? ((zox_getv(block, BlockModel)) == zox_block_solid) : 1;
         }
         int color_index = 0;
-        zox_apply_debug_colors(solidity, nodev, colors, &color_index, depth->value, 0);
+        zox_apply_debug_colors(solidity, *nodev, colors, &color_index, depth->value, 0);
         // upload->value = 1;
     }
     zox_sys_on_end();

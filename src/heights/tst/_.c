@@ -1,12 +1,14 @@
 // tst: landfill_refine, a chunk generated coarse then refined as the stream comes keeps none of its coarse voxels above
 //  its land
-//  - landfill fills a refined chunk's voxels at its finer depth over its coarse ones, not cleared first (less work): a
-//    coarse cell solid past its column's height, left solid where finer it's air, would be land above the land
+//  - landfill starts a refined chunk from nothing: over its coarse voxels, a coarse cell solid past its column's
+//    height, left solid where finer it's air, would be land above the land
 //  - one real realm, biome, tunk and chunk, no world generation, streaming, cameras or players: the real landfill system
 //    generates at depth 2 from a coarse height map, then at depth 4 from a fine one whose lower columns expose leftovers
+//  - landfill_refine_step: from depth 3 to 4, a step at a time as a chunk streams nearer (a tree keeps its last two
+//    levels together, so a step and two aren't the same work)
 //  - no landfill block (soil, sand, stone, obsidian) may remain above its column's fine height
-//  - run: bash bsh/tst.sh landfill_refine
-#define zox_tst_lr_coarse_depth 2
+//  - run: bash bsh/tst.sh landfill_refine, bash bsh/tst.sh landfill_refine_step
+byte zox_tst_lr_coarse_depth = 2;
 #define zox_tst_lr_fine_depth 4
 byte zox_tst_lr_stage = 0;
 entity zox_tst_lr_terrain = 0;
@@ -141,6 +143,11 @@ byte zox_tst_landfill_refine_ready(ecs* world) {
     zox_tst_lr_refined = 1;
     zox_tst_lr_check_chunk(world, zox_tst_lr_terrain, zox_tst_lr_chunk);
     return 1;
+}
+
+void zox_tst_landfill_refine_step_setup() {
+    zox_tst_lr_coarse_depth = 3;
+    zox_tst_world_setup();
 }
 
 void zox_tst_landfill_refine_check(ecs* world) {
@@ -312,6 +319,8 @@ void zox_tsts_heights(ecs* world) {
     zox_tst_set_setup("land_heights", zox_tst_world_setup, 1);
     zox_tst_add("landfill_refine", zox_tst_landfill_refine_ready, zox_tst_landfill_refine_check, 30);
     zox_tst_set_setup("landfill_refine", zox_tst_world_setup, 1);
+    zox_tst_add("landfill_refine_step", zox_tst_landfill_refine_ready, zox_tst_landfill_refine_check, 30);
+    zox_tst_set_setup("landfill_refine_step", zox_tst_landfill_refine_step_setup, 1);
     zox_tst_add("landfill_priority", zox_tst_landfill_priority_ready, zox_tst_landfill_priority_check, 30);
     zox_tst_set_setup("landfill_priority", zox_tst_world_setup, 1);
     zox_tst_add("landfill_ores", zox_tst_landfill_ores_ready, zox_tst_landfill_ores_check, 10);

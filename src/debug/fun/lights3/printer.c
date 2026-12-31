@@ -3,8 +3,7 @@
 // Generic octree printer for ptr-first structs
 // =======================================
 
-static void print_octree_recursive(const void* node, byte depth, byte target_depth, byte3 pos, size_t stride, const char* prefix) {
-    if (!node) return;
+static void print_octree_recursive(octree_node node, byte depth, byte target_depth, byte3 pos, const char* prefix) {
 
     // At target depth, print value
     if (depth == target_depth) {
@@ -13,13 +12,12 @@ static void print_octree_recursive(const void* node, byte depth, byte target_dep
         return;
     }
 
-    const void* kids = *(const void* const*)node;
-    if (!kids) return; // stop if children missing
+    if (!octree_is_open(node)) return; // stop if children missing
 
     // Recurse into 8 children
     for (byte i = 0; i < 8; i++) {
         byte3 child_pos = { pos.x*2 + (i&1), pos.y*2 + ((i>>1)&1), pos.z*2 + ((i>>2)&1) };
-        print_octree_recursive((const char*)kids + i*stride, depth+1, target_depth, child_pos, stride, prefix);
+        print_octree_recursive(octree_child(node, i), depth+1, target_depth, child_pos, prefix);
     }
 }
 
@@ -27,5 +25,5 @@ static void print_octree_recursive(const void* node, byte depth, byte target_dep
 #define print_octree_layer(root, target_depth, TypeName) \
 do { \
     byte3 pos = {0,0,0}; \
-    print_octree_recursive((const void*)(root), 0, (target_depth), pos, sizeof(TypeName), #TypeName); \
+    print_octree_recursive(*(root), 0, (target_depth), pos, #TypeName); \
 } while(0)

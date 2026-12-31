@@ -55,7 +55,7 @@ static inline byte zox_tst_dsave_file_data(ecs* world, entity chunk) {
         data = getv_ActiveOctree(&actives, zox_getv(chunk, NodeDepth), (byte3) { zox_tst_dsave_door_x, 4, 9 }) != 0;
     }
     collapse_ActiveOctree(&actives);
-    close_VoxelNode(&voxels);
+    collapse_VoxelNode(&voxels);
     if (datas.value) {
         free(datas.value);
     }
@@ -172,7 +172,7 @@ byte zox_tst_door_save_ready(ecs* world) {
         }
         ActiveOctree* actives = zox_getm(chunk, ActiveOctree);
         collapse_ActiveOctree(actives);
-        actives->value = 1;     // all on: the load has to put it back
+        octree_set_value(actives, 1);     // all on: the load has to put it back
         const byte loaded = load_chunk(world, realm, zox_getv(chunk, ChunkPosition), zox_getv(chunk, NodeDepth), chunk_voxels_of(world, chunk), datas, actives);
         zox_octree_lock_end(lock);
         zox_tst_check(loaded, "the chunk didn't load from its file");
@@ -180,10 +180,10 @@ byte zox_tst_door_save_ready(ecs* world) {
         spin_lock(light_lock);
         LightOctree* lights = zox_getm(chunk, LightOctree);
         collapse_LightOctree(lights);
-        lights->value = darklight;
+        octree_set_value(lights, darklight);
         BlockLightOctree* block_lights = zox_getm(chunk, BlockLightOctree);    // blocks' light dark too
         collapse_BlockLightOctree(block_lights);
-        block_lights->value = darklight;
+        octree_set_value(block_lights, darklight);
         spin_unlock(light_lock);
         zox_add(chunk, Loaded);
         zox_tst_chunk_light_stage(world, chunk);

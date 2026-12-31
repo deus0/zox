@@ -106,7 +106,7 @@ static inline entity chunk_mesh_at_depth(ecs* world, entity material, byte depth
     return 0;
 }
 
-static inline byte get_node_materials(chunk_voxels voxels, const VoxelNode* node, link_table* table);
+static inline byte get_node_materials(chunk_voxels voxels, VoxelNode node, link_table* table);
 
 // the chunk's block materials that need a terrain mesh; air and model-only blocks don't
 static inline byte chunk_mesh_material_mask(ecs* world, entity chunk) {
@@ -114,7 +114,7 @@ static inline byte chunk_mesh_material_mask(ecs* world, entity chunk) {
     if (!voxels.tree) {
         return 255;
     }
-    if (!has_children_VoxelNode(voxels.tree) && !chunk_block_of(voxels, voxels.tree)) {
+    if (!octree_is_open(*voxels.tree) && !chunk_block_of(voxels, *voxels.tree)) {
         return 0;
     }
     link_table table = { 0 };
@@ -124,7 +124,7 @@ static inline byte chunk_mesh_material_mask(ecs* world, entity chunk) {
     if (lock) {
         spin_lock_read(lock);
     }
-    const byte mask = get_node_materials(voxels, voxels.tree, &table);
+    const byte mask = get_node_materials(voxels, *voxels.tree, &table);
     if (lock) {
         spin_unlock_read(lock);
     }
@@ -221,14 +221,14 @@ static inline byte get_chunk_sides(ecs* world, entity chunk, byte depth, byte3 p
 }
 
 // the block materials in a voxel octree, a bit each (1 << material)
-static inline byte get_node_materials(chunk_voxels voxels, const VoxelNode* node, link_table* table) {
-    if (!has_children_VoxelNode(node)) {
-        return 1 << link_table_get(table, chunk_block_of(voxels, node));
-    }
-    const VoxelNode* kids = get_children_VoxelNode(node);
+static inline byte get_node_materials(chunk_voxels voxels, VoxelNode node, link_table* table) {
+    byte used[chunk_places_max] = { 0 };
+    chunk_places_used(node, used);
     byte mask = 0;
-    for (byte i = 0; i < 8 && kids; i++) {
-        mask |= get_node_materials(voxels, &kids[i], table);
+    for (int place = 0; place < chunk_places_max; place++) {
+        if (used[place]) {
+            mask |= 1 << link_table_get(table, chunk_block_at(voxels, place));
+        }
     }
     return mask;
 }

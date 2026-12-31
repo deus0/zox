@@ -269,8 +269,9 @@ void light_flood_system(iter* it) {
                 if (source_lock) {
                     spin_lock_read(source_lock);
                 }
-                const LightOctree* source = get_neighbor_LightOctree(root_lnode, neighbor_lights, from, update.pos, update.depth);
-                const byte source_light = source ? source->value : darklight;
+                LightOctree source;
+                const byte source_light = get_neighbor_LightOctree(root_lnode, neighbor_lights, from, update.pos, update.depth, &source) ?
+                    octree_value(source) : darklight;
                 if (source_lock) {
                     spin_unlock_read(source_lock);
                 }

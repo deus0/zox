@@ -67,7 +67,7 @@ static byte zox_tst_stream_end_meshes_ready(ecs* world) {
         ChunkLinks links = { .value = create_int3_hashmap(1) };
         zox_set_ptr(terrain, ChunkLinks, links);
         chunk = zox_tst_stream_gate_chunk(world, terrain);
-        zox_set(chunk, VoxelNode, { .value = 1 });
+        zox_set(chunk, VoxelNode, octree_leaf_init(1));
         stage++;
         return 0;
     }
@@ -117,7 +117,7 @@ static byte zox_tst_stream_end_unseen_ready(ecs* world) {
         zox_setv(terrain, TerrainSpawnQueue, 0);
         ChunkLinks links = { .value = create_int3_hashmap(1) };
         zox_set_ptr(terrain, ChunkLinks, links);
-        zox_set(zox_tst_stream_gate_chunk(world, terrain), VoxelNode, { .value = 1 });
+        zox_set(zox_tst_stream_gate_chunk(world, terrain), VoxelNode, octree_leaf_init(1));
         streamer = zox_new();
         zox_add(streamer, Streamer);
         zox_set(streamer, CameraPlanes, { 0 });

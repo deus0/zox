@@ -72,8 +72,8 @@ void zox_tst_smooth_lights_check(ecs* world) {
         voxels_locks[i] = &lock_values[i];
         lights_locks[i] = &lock_values[27 + i];
     }
-    octree_create(&voxel_trees[center], sizeof(VoxelNode), 0);
-    octree_create(&light_trees[center], sizeof(LightOctree), darklight);
+    voxel_trees[center] = octree_leaf(0);
+    light_trees[center] = octree_leaf(darklight);
     voxels[center].tree = &voxel_trees[center];
     lights[center] = &light_trees[center];
     zox_tst_link_table(solidity, 0, 1, 0);
@@ -130,8 +130,8 @@ void zox_tst_smooth_lights_check(ecs* world) {
     // the flattened grid the meshes light from gives the same lights, every face
     const int mismatches = zox_tst_smooth_grid_mismatches(lights, lights_locks, voxels, voxels_locks, &solidity, depth);
     zox_tst_check(!mismatches, "[%i] faces light differently from the grid than from the trees", mismatches);
-    close_VoxelNode(v);
-    close_LightOctree(l);
+    collapse_VoxelNode(v);
+    collapse_LightOctree(l);
 }
 
 // tst: lod_lights, a coarse lod mesh reads lights from a detailed light tree (dark faces in the distance)
@@ -199,8 +199,8 @@ void zox_tst_lod_lights_check(ecs* world) {
     const byte center = OCTREE_INDEX(0, 0, 0), right = OCTREE_INDEX(1, 0, 0);
     const byte chunks[2] = { center, right };
     for (byte c = 0; c < 2; c++) {
-        octree_create(&voxel_trees[chunks[c]], sizeof(VoxelNode), 0);
-        octree_create(&light_trees[chunks[c]], sizeof(LightOctree), darklight);
+        voxel_trees[chunks[c]] = octree_leaf(0);
+        light_trees[chunks[c]] = octree_leaf(darklight);
         voxels[chunks[c]].tree = &voxel_trees[chunks[c]];
         lights[chunks[c]] = &light_trees[chunks[c]];
     }
@@ -215,7 +215,7 @@ void zox_tst_lod_lights_check(ecs* world) {
     for (byte y = 0; y < 2; y++) for (byte z = 0; z < 2; z++) {
         set_LightOctree(&light_trees[right], detail, (byte3) { 0, y, z }, 150);
     }
-    const byte stale = getv_nearby_LightOctree(lights, lights_locks, byte3_zero, coarse, (sbyte3) { 0, 1, 0 }, darklight);
+    const byte stale = octree_value(light_trees[center]);      // an open node of its own has the value it opened with
     const byte up = getv_nearby_max_LightOctree(lights, lights_locks, byte3_zero, coarse, (sbyte3) { 0, 1, 0 }, darklight);
     const byte across = getv_nearby_max_LightOctree(lights, lights_locks, (byte3) { 1, 0, 0 }, coarse, (sbyte3) { 1, 0, 0 }, darklight);
     zox_log("[tst] coarse read: stale [%i] leaf max [%i], across chunks [%i]", stale, up, across);
@@ -263,7 +263,7 @@ void zox_tst_lod_lights_check(ecs* world) {
         surface_mismatches);
     // A settled neighbour drawing its root can retain finer voxels. The GPU border must sample the drawn root.
     set_VoxelNode(&voxel_trees[right], detail, byte3_zero, 1);
-    voxel_trees[right].value = 2;
+    octree_set_value(&voxel_trees[right], 2);
     smooth_grid grid = { .use_neighbor_depths = 1 };
     if (smooth_grid_fill(&grid, lights, lights_locks, voxels, voxels_locks, detail)) {
         const byte across_root = smooth_grid_voxel(&grid, (byte3) { 3, 0, 0 }, (sbyte3) { 1, 0, 0 });
@@ -273,8 +273,8 @@ void zox_tst_lod_lights_check(ecs* world) {
         zox_tst_check(0, "could not build the depth-zero border grid");
     }
     for (byte c = 0; c < 2; c++) {
-        close_VoxelNode(&voxel_trees[chunks[c]]);
-        close_LightOctree(&light_trees[chunks[c]]);
+        collapse_VoxelNode(&voxel_trees[chunks[c]]);
+        collapse_LightOctree(&light_trees[chunks[c]]);
     }
 }
 
@@ -466,12 +466,15 @@ void zox_tst_gpu_lod_borders_check(ecs* world) {
     for (int y = 0; y < size; y++) for (int z = 0; z < size; z++) {
         set_VoxelNode(&middle, coarse, (byte3) { size - 1, y, z }, 1);
     }
-    for (int y = 0; y < fine_size; y++) for (int z = 0; z < fine_size; z++) {
-        set_VoxelNode(&right, detail, (byte3) { 0, y, z }, 1);
+    // each coarse node by the border: air, open, its 4 fine voxels by the border solid
+    VoxelNode kids[octree_length], fine[octree_length];
+    for (byte i = 0; i < octree_length; i++) {
+        for (byte j = 0; j < octree_length; j++) {
+            fine[j] = octree_leaf(!(j & 1));
+        }
+        kids[i] = i & 1 ? octree_leaf(0) : octree_join(fine, 0);
     }
-    for (int y = 0; y < size; y++) for (int z = 0; z < size; z++) {
-        ((VoxelNode*) get_VoxelNode(&right, coarse, (byte3) { 0, y, z }))->value = 0;
-    }
+    right = octree_join(kids, 0);
     VoxelNode trees[27] = { 0 };
     LightOctree light_trees[27] = { 0 };
     chunk_voxels voxels[27] = { { NULL } };
@@ -491,7 +494,7 @@ void zox_tst_gpu_lod_borders_check(ecs* world) {
         spinlock_init(&lock_values[27 + i]);
         if (voxels[i].tree) {
             voxel_locks[i] = &lock_values[i];
-            octree_create(&light_trees[i], sizeof(LightOctree), darklight);
+            light_trees[i] = octree_leaf(darklight);
             lights[i] = &light_trees[i];
             light_locks[i] = &lock_values[27 + i];
         }
@@ -525,8 +528,8 @@ void zox_tst_gpu_lod_borders_check(ecs* world) {
     // A real reduced mixed parent retains solid data and children. One air detail exposes one quarter of the coarse face.
     set_VoxelNode(&trees[beside], detail, byte3_zero, 0);
     optimize_reduce_VoxelNode(&trees[beside]);
-    const VoxelNode* mixed = get_VoxelNode(&trees[beside], coarse, byte3_zero);
-    zox_tst_check(mixed && has_children_VoxelNode(mixed) && mixed->value == 1,
+    const VoxelNode mixed = get_VoxelNode(&trees[beside], coarse, byte3_zero);
+    zox_tst_check(octree_is_open(mixed) && octree_value(mixed) == 1,
         "the reduced mixed gpu neighbour did not retain solid data and children");
     memset(&grid, 0, sizeof(grid));
     grid.use_neighbor_depths = 1;

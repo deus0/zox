@@ -18,6 +18,29 @@ frames drop well under that. This lists what's known (2026-11-25) and what to do
 
 ## What's known
 
+### Small nodes: a chunk in a sixth of the memory (2026-12-31)
+
+A win over the chips: all of a world's chunks in a sixth of their bytes, and no frame slower for it. A tree's node went from 16 bytes to 8, and its last two
+levels became 64 bytes in one piece ([what a chunk takes](../modules/chunks.md#what-a-chunk-takes)). A processor waits longest for memory, and
+64 voxels in a row are one read or two where they were up to 72 nodes all over it.
+
+Release, the middle of five turns, old and new one after the other on a quiet machine, vulkan on the 780M:
+
+| | Change |
+|---|---|
+| a chunk's grid at full detail filled | 60 in a hundred less time |
+| the grids light is made from | 25 to 70 less |
+| a chunk's materials found | 42 less |
+| block models spawned, removed | 13, 12 less |
+| 256 blocks hit for the first time | 10 less |
+| the game streaming, a step | 1.624 to 1.594 ms, the same |
+| the game standing still, its threads | 0.169 to 0.165 ms, the same |
+| a whole world meshed | 6 more, 55.4 to 59.0 ms |
+
+- **What it cost**: 8 voxels have no room for the value a coarser lod shows for them, so it's worked out at each read, 8 bytes counted at once. A grid one lod coarser
+  takes 4.1 us where it took 0.85. Keeping it would take memory on every chunk, and no frame of the game shows it
+- **What to take from it**: less memory made what reads every voxel much faster, and the frame no faster. The frame's time is elsewhere (below)
+
 ### Grid meshing cuts the drops (2026-11-25, fd2b0145e)
 
 perf_terrain, release, far 8, seed 666, 4 runs each alternated, unprofiled, cpu meshing:

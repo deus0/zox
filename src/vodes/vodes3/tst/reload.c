@@ -34,12 +34,8 @@ static entity zox_tst_grass_reload_spawn(ecs* world) {
         .render_disabled = 0,
     };
     spawn_vodes_dive(world, &data, zox_tst_reload_chunk, &vodes,
-        chunk_voxels_of(world, zox_tst_reload_chunk), zox_getm(zox_tst_reload_chunk, VoxelNode), byte3_zero, 0, depth, int3_zero);
-    const VoxelNode* leaf = get_VoxelNode(zox_get(zox_tst_reload_chunk, VoxelNode), depth, (byte3) { 8, 8, 8 });
-    if (!is_linked_VoxelNode(leaf)) {
-        return 0;
-    }
-    return get_entity_VoxelNode(leaf);
+        chunk_voxels_of(world, zox_tst_reload_chunk), *zox_getm(zox_tst_reload_chunk, VoxelNode), byte3_zero, 0, depth, int3_zero);
+    return chunk_voxel_link(world, zox_tst_reload_chunk, (byte3) { 8, 8, 8 });
 }
 
 static int zox_tst_grass_reload_count(ecs* world) {
@@ -93,7 +89,7 @@ static byte zox_tst_grass_reload_ready(ecs* world) {
             fclose(file);
         }
         free(path);
-        destroy_vodes(world, zox_getm(zox_tst_reload_chunk, VoxelNode));
+        destroy_vodes(world, zox_getm(zox_tst_reload_chunk, VoxelLinks));
         zox_tst_check(!zox_valid(zox_tst_reload_instance), "destroying the chunk's voxels left its instance alive");
         zox_tst_check(zox_tst_grass_reload_count(world) == 0, "the antithesis still has live renderer instances");
         zox_tst_check(load_chunk(world, zox_tst_reload_realm, int3_zero, zox_getv(zox_tst_reload_chunk, NodeDepth), chunk_voxels_of(world, zox_tst_reload_chunk), NULL, NULL),

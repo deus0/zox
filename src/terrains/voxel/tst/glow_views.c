@@ -133,11 +133,10 @@ byte zox_tst_gviews_ready(ecs* world, byte lamp) {
             // the lamp's model, spawned by the vodes spawner (vodes3/sys/spawn.c) and linked to its base voxel; its
             //  colours on the cpu, or a gpu mesh's on the gpu (its MeshColors stay empty)
             zox_tst_waiting = "the street lamp's model to spawn";
-            const VoxelNode* base = get_VoxelNode(zox_get(chunk, VoxelNode), zox_getv(chunk, NodeDepth), (byte3) { 7, 4, 7 });
-            if (!base || !is_linked_VoxelNode(base)) {
+            const entity vode = chunk_voxel_link(world, chunk, (byte3) { 7, 4, 7 });
+            if (!vode) {
                 return 0;
             }
-            const entity vode = get_entity_VoxelNode(base);
             const entity model = zox_get_link(world, vode, ModelLink);
             const entity mesh = zox_get_link(world, vode, InstanceLink);
             if (!zox_valid(model) || zox_has(model, Generating) ||

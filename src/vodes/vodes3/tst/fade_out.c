@@ -20,9 +20,7 @@ void zox_tst_vode_fade_out_setup() {
 }
 
 static inline entity zox_tst_vfo_linked(ecs* world) {
-    const VoxelNode* node = get_VoxelNode(zox_get(zox_tst_vfo_chunk, VoxelNode), zox_getv(zox_tst_vfo_chunk, NodeDepth),
-        zox_tst_vfo_at);
-    return node && is_linked_VoxelNode(node) ? get_entity_VoxelNode(node) : 0;
+    return chunk_voxel_link(world, zox_tst_vfo_chunk, zox_tst_vfo_at);
 }
 
 // its chunk a lod coarser (streamed out) or at full detail again, as stream_tunk_distance sets them

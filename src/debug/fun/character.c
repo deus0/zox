@@ -199,10 +199,10 @@ uint zox_dbg_label_inside_chunk(
         " - Depths: Octree [%i], Render [%i]\n",
             depth,
             render_depth);
-    if (chunk_block_of(voxels, voxels.tree)) {
+    if (chunk_voxel(voxels, 0, byte3_zero)) {
         index += snprintf(buffer + index, size - index,
             " - Voxels [%i]\n",
-                chunk_block_of(voxels, voxels.tree));
+                chunk_voxel(voxels, 0, byte3_zero));
         index += snprintf(buffer + index, size - index,
             " - Sides [%i]\n",
                 get_chunk_sides(world, chunk, 0, byte3_zero));

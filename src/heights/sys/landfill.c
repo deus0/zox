@@ -202,7 +202,11 @@ void landfill_chunk_system(iter* it) {
         ushort snow_id = 0;
         ushort ice_id = 0;
         ushort stone_id = 0;
-        // write_lock_VoxelNode(voctree);
+        // from nothing: a coarser lod's voxels aren't left where the land's now air (tst landfill_refine)
+        spin_lock(&lock->value);
+        collapse_VoxelNode(voxels.tree);
+        *voxels.tree = octree_leaf(0);
+        spin_unlock(&lock->value);
         for (position.z = 0; position.z < length; position.z++) {
             for (position.x = 0; position.x < length; position.x++) {
                 const byte2 column = { position.x, position.z };
@@ -343,7 +347,6 @@ void landfill_chunk_system(iter* it) {
                 }
             }
         }
-        // write_unlock_VoxelNode(voctree);
         // Completed
         generate_step_end(world, e, zox_id(GenerateLandfill), counter);
         pcount += build_depth;

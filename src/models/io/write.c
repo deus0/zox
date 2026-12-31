@@ -8,22 +8,22 @@ static byte vox_write_chunk(FILE* file, const char* name, uint32_t size, uint32_
 }
 
 // Visit solid leaves twice to size XYZI and then write it, without allocating a dense model.
-static uint32_t vox_write_cells(FILE* file, const VoxelNode* tree, int3 bounds, int3 start, int side) {
+static uint32_t vox_write_cells(FILE* file, VoxelNode tree, int3 bounds, int3 start, int side) {
     if (start.x >= bounds.x || start.y >= bounds.y || start.z >= bounds.z) {
         return 0;
     }
-    const VoxelNode* children = get_children_VoxelNode(tree);
-    if (children && side > 1) {
+    if (octree_is_open(tree) && side > 1) {
         uint32_t count = 0;
         const int half = side / 2;
         for (int i = 0; i < 8; i++) {
             const int3 child = { start.x + (i & 1) * half, start.y + ((i >> 1) & 1) * half,
                 start.z + (i >> 2) * half };
-            count += vox_write_cells(file, children + i, bounds, child, half);
+            count += vox_write_cells(file, octree_child(tree, i), bounds, child, half);
         }
         return count;
     }
-    if (!tree->value) {
+    const byte value = octree_value(tree);
+    if (!value) {
         return 0;
     }
     const int3 end = { int_min(start.x + side, bounds.x), int_min(start.y + side, bounds.y),
@@ -32,7 +32,7 @@ static uint32_t vox_write_cells(FILE* file, const VoxelNode* tree, int3 bounds, 
         for (int z = start.z; z < end.z; z++) {
             for (int y = start.y; y < end.y; y++) {
                 for (int x = start.x; x < end.x; x++) {
-                    const byte voxel[] = { x, bounds.z - 1 - z, y, tree->value };
+                    const byte voxel[] = { x, bounds.z - 1 - z, y, value };
                     if (fwrite(voxel, sizeof(voxel), 1, file) != 1) {
                         return 0;
                     }
@@ -52,7 +52,7 @@ byte write_vox(const char* path, const VoxelNode* tree, const ColorRGBs* palette
     if (bounds.x <= 0 || bounds.y <= 0 || bounds.z <= 0 || bounds.x > side || bounds.y > side || bounds.z > side) {
         return 0;
     }
-    const uint32_t count = vox_write_cells(NULL, tree, bounds, int3_zero, side);
+    const uint32_t count = vox_write_cells(NULL, *tree, bounds, int3_zero, side);
     const uint32_t xyzi_bytes = 4 + 4 * count;
     FILE* file = fopen(path, "wb");
     if (!file) {
@@ -63,7 +63,7 @@ byte write_vox(const char* path, const VoxelNode* tree, const ColorRGBs* palette
         vox_write_chunk(file, VOX_FILE_SIZE, 12, 0) &&
         vox_write_u32(file, bounds.x) && vox_write_u32(file, bounds.z) && vox_write_u32(file, bounds.y) &&
         vox_write_chunk(file, VOX_FILE_XYZI, xyzi_bytes, 0) && vox_write_u32(file, count) &&
-        vox_write_cells(file, tree, bounds, int3_zero, side) == count && !ferror(file) &&
+        vox_write_cells(file, *tree, bounds, int3_zero, side) == count && !ferror(file) &&
         vox_write_chunk(file, VOX_FILE_RGBA, 1024, 0);
     for (int i = 0; i < 256 && ok; i++) {
         const color_rgb rgb = i < palette->length ? palette->value[i] : (color_rgb) { 0, 0, 0 };

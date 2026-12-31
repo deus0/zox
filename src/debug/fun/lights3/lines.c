@@ -31,8 +31,7 @@ void light_octree_debug_system(iter* it) {
         // TODO: Limit to distance from camera
         float chunk_scale = scale->value * powers_of_two[depth->value];
         // zox_log("debugin chunk at scale [%f]", chunk_scale);
-        const debug_octree_style style = { sizeof(LightOctree), octree_type_offset_LightOctree, sizeof(VoxelNode),
-            octree_type_offset_VoxelNode, debug_depth, -1, debugger_is_ignore_voxel, octree_debug_grey };
+        const debug_octree_style style = { debug_depth, -1, debugger_is_ignore_voxel, octree_debug_grey };
         debug_octree(world, &style, lights, vnode, position->value, chunk_scale);
         /*if (!lights->value && !lights->ptr) {
             zox_loge("Lights Dark [%s]", zox_sys_e_name);

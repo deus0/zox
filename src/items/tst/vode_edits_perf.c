@@ -32,7 +32,7 @@ int zox_tst_pve_count = 0;
 double zox_tst_pve_begin = 0;
 double zox_tst_pve_ms[zox_tst_pve_phases][zox_tst_pve_rounds_max], zox_tst_pve_frame_counts[zox_tst_pve_phases][zox_tst_pve_rounds_max];
 const char* zox_tst_pve_names[zox_tst_pve_phases] = { "place", "spawn", "remove", "despawn" };
-uint zox_tst_pve_links = 0, zox_tst_pve_bytes = 0, zox_tst_pve_nodes = 0;
+uint zox_tst_pve_links = 0, zox_tst_pve_bytes = 0, zox_tst_pve_octree_bytes = 0;
 
 static inline void zox_tst_pve_add(int3 base, byte kind) {
     zox_tst_pve_bases[zox_tst_pve_count] = base;
@@ -137,10 +137,10 @@ static inline void zox_tst_pve_memory(ecs* world) {
     uint valid;
     zox_tst_pve_links = zox_tst_pve_bytes = 0;
     for (byte c = 0; c < zox_tst_pve_chunks_count; c++) {
-        zox_tst_pve_links += chunk_voxel_links_count(world, zox_tst_pve_chunks[c], &valid);
-        zox_tst_pve_bytes += chunk_voxel_links_bytes(world, zox_tst_pve_chunks[c]);
+        zox_tst_pve_links += zox_tst_voxel_links_count(world, zox_tst_pve_chunks[c], &valid);
+        zox_tst_pve_bytes += zox_tst_voxel_links_bytes(world, zox_tst_pve_chunks[c]);
     }
-    zox_tst_pve_nodes = count_nodes_VoxelNode(zox_get(zox_tst_pve_chunks[0], VoxelNode));
+    zox_tst_pve_octree_bytes = count_bytes_VoxelNode(zox_get(zox_tst_pve_chunks[0], VoxelNode));
 }
 
 static inline void zox_tst_pve_next(byte stage) {
@@ -201,7 +201,7 @@ static inline void zox_tst_pve_frame_time(void) {
 static inline void zox_tst_pve_links_left(ecs* world) {
     uint valid, count, left = 0, dangling = 0;
     for (byte c = 0; c < zox_tst_pve_chunks_count; c++) {
-        count = chunk_voxel_links_count(world, zox_tst_pve_chunks[c], &valid);
+        count = zox_tst_voxel_links_count(world, zox_tst_pve_chunks[c], &valid);
         left += count;
         dangling += count - valid;
     }
@@ -279,7 +279,7 @@ void zox_tst_perf_vode_edits_check(ecs* world) {
     }
     zox_tst_perf("links", zox_tst_pve_links, "links");
     zox_tst_perf("links_bytes", zox_tst_pve_bytes, "bytes");
-    zox_tst_perf("octree_bytes", zox_tst_pve_nodes * sizeof(VoxelNode), "bytes");
+    zox_tst_perf("octree_bytes", zox_tst_pve_octree_bytes, "bytes");
     zox_tst_perf("slowest_frame_ms", zox_tst_pve_slowest, "ms");
     if (zox_tst_pve_stress) {
         zox_tst_check(zox_tst_pve_slowest <= zox_tst_pve_frame_cap, "a frame took [%.0f]ms, over the cap [%.0f]ms",

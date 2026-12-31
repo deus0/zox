@@ -91,7 +91,7 @@ void zox_tst_model_nodes_ellipsoid(void) {
         pole += zox_tst_nodes_get(&tree, centre.x + 5, y, z) != 0;
     }
     zox_tst_check(pole > 1, "the ellipsoid's pole is a lone voxel ([%i]), it pokes out", pole);
-    close_VoxelNode(&tree);
+    collapse_VoxelNode(&tree);
 }
 
 // a cylinder and a cone (voctree_fill_round) in their box, centre ± size / 2: the cylinder the same at every height, its
@@ -108,7 +108,7 @@ void zox_tst_model_nodes_round(void) {
     for (int z = 0; z < 16; z++) {
         middle_layer += zox_tst_nodes_get(&middle, x, centre.y, z) != 0;
     }
-    close_VoxelNode(&middle);
+    collapse_VoxelNode(&middle);
     for (byte i = 0; i < 2; i++) {
         const byte kind = i ? shape3_cone : shape3_cylinder;
         const char* name = i ? "cone" : "cylinder";
@@ -134,7 +134,7 @@ void zox_tst_model_nodes_round(void) {
                 layers[i][y] += zox_tst_nodes_get(&tree, x, y, z) != 0;
             }
         }
-        close_VoxelNode(&tree);
+        collapse_VoxelNode(&tree);
     }
     int straight = 1, narrowing = 1;
     for (int y = 3; y <= 11; y++) {
@@ -171,7 +171,7 @@ void zox_tst_model_nodes_box_and_paint(void) {
     zox_tst_check(painted.solid == 0 || (painted.upper.x <= 5 && painted.upper.y <= 4 && painted.upper.z <= 5),
         "paint went past its 2x2x2 box, to [%ix%ix%i]", painted.upper.x, painted.upper.y, painted.upper.z);
     zox_tst_check(after.solid == 40, "painting changed the solid voxels [40] to [%i]", after.solid);
-    close_VoxelNode(&tree);
+    collapse_VoxelNode(&tree);
 }
 
 void zox_tst_model_nodes_sprinkle(void) {
@@ -213,9 +213,9 @@ void zox_tst_model_nodes_sprinkle(void) {
             off_surface += !touches;
         }
         zox_tst_check(!off_surface, "[%i] %s dots aren't on the surface", off_surface, name);
-        close_VoxelNode(&a);
-        close_VoxelNode(&b);
-        close_VoxelNode(&c);
+        collapse_VoxelNode(&a);
+        collapse_VoxelNode(&b);
+        collapse_VoxelNode(&c);
     }
     // dots of 2: whole 2x2x2 cells on the grid
     VoxelNode d;
@@ -238,7 +238,7 @@ void zox_tst_model_nodes_sprinkle(void) {
         }
     }
     zox_tst_check(!unaligned, "size 2 speckles left [%i] solid voxels unpainted in their cells", unaligned);
-    close_VoxelNode(&d);
+    collapse_VoxelNode(&d);
     // more dots than places: every place, within the box
     VoxelNode e;
     zox_tst_nodes_ball(&e);
@@ -246,7 +246,7 @@ void zox_tst_model_nodes_sprinkle(void) {
     const zox_tst_voxels in_box = zox_tst_nodes_scan(&e, 2);
     zox_tst_check(filled > 0 && filled < 250 && in_box.solid == filled, "250 sprinkles in a small box set [%i], [%i] voxels", filled, in_box.solid);
     zox_tst_check(in_box.solid == 0 || in_box.upper.x < 4, "sprinkles past their box, to x [%i]", in_box.upper.x);
-    close_VoxelNode(&e);
+    collapse_VoxelNode(&e);
 }
 
 // stripes on a block whose upper half steps 3 back: a voxel a height for each stripe, on the front of both halves
@@ -270,8 +270,8 @@ void zox_tst_model_nodes_stripes(void) {
     zox_tst_check(!off, "[%i] of the stripes' 24 voxels aren't on the front", off);
     zox_tst_check(painted == 24 && zox_tst_nodes_scan(&tree, 2).solid == 24, "two stripes 12 tall painted [%i]", painted);
     zox_tst_check(zox_tst_nodes_scan(&tree, 0).solid == zox_tst_nodes_scan(&before, 0).solid, "stripes changed what's solid");
-    close_VoxelNode(&tree);
-    close_VoxelNode(&before);
+    collapse_VoxelNode(&tree);
+    collapse_VoxelNode(&before);
 }
 
 // mutate: the same seed the same colour, a white tints to the model's tint but stays light, a black stays dark, a

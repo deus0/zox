@@ -30,12 +30,19 @@ blocks on top, water up to the sea or a lake. It uses tunks, biomes, continents,
 | `terrain_land_at` | a column's continent land value: towns (fun/highways.c) |
 | `terrain_lake_in_cell`, `terrain_lake_dip`, `terrain_lake_level` | a lake's maths: towns tests (tst/sea.c), vegetation sys |
 
+## Land made finer starts from nothing
+
+As a chunk comes nearer it's generated again at a finer depth, over its coarser self. `landfill_chunk_system` empties its tree first.
+Landfill only writes what's land or water, never air. A coarse voxel stands for many fine ones, so over a slope it is solid where the finer
+land is already air. Left in the tree, those stay as blocks up to two above the ground. A step from depth 3 to 4 leaves 386 in one chunk without the emptying
+(tst `landfill_refine_step`). Whoever else fills a chunk again at another depth needs the same, or has to write its air too.
+
 ## Tests
 - `lake_bowls`: the lake's maths alone, no world: a bowl deepest at its centre, none outside its rim, a seed's cells some
   with a lake and each lake inside its own cell (tst/lakes.c).
 - `land_heights`: the land lies as its continent says: open sea all under water, high land over the plains, the same height
   whether the continent is there to read or planned from the seed (tst/_.c).
-- `landfill_refine`: a chunk generated coarse then refined keeps none of its coarse voxels above its land (tst/_.c).
+- `landfill_refine` `landfill_refine_step`: a chunk generated coarse then refined, two depths or one, keeps none of its coarse voxels above its land (tst/_.c).
 - `landfill_priority`: the nearest chunk is landfilled before a farther one (tst/_.c).
 - `landfill_ores`: ores in the stone come in patches at their rarity, the same seed the same blocks (tst/_.c).
 - `land_lift`: `terrain_land_lift` alone: the sea's land lifts under the surface, the lift never goes down, a taller world

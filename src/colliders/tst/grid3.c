@@ -3,7 +3,6 @@
 //    (2 a side), has a wall of rock at x 1 and a door on the cell before it: solid until it's on in the second tree
 //  - contacts and sweeps over their seam, a tree that's missing, a cell past the trees it holds
 //  - run: bash bsh/tst.sh collider_grid3
-typedef struct { void* ptr; ushort value; } zox_tst_grid3_node;
 
 static byte zox_tst_grid3_ready(ecs* world) {
     (void) world;
@@ -13,20 +12,19 @@ static byte zox_tst_grid3_ready(ecs* world) {
 static void zox_tst_grid3_check(ecs* world) {
     (void) world;
     enum { rock = 7, water = 3, door = 9 };
-    const size_t stride = sizeof(zox_tst_grid3_node);
-    zox_tst_grid3_node roots[2] = { 0 }, on = { 0 };
+    octree_node roots[2] = { 0 }, on = { 0 };
     for (byte x = 0; x < 4; x++) for (byte z = 0; z < 4; z++) {
-        set_octree_value(&roots[0], 2, (byte3) { x, 0, z }, rock, 0, stride, 0);
+        set_octree_value(&roots[0], 2, (byte3) { x, 0, z }, rock, 0);
     }
     for (byte z = 0; z < 2; z++) {
-        set_octree_value(&roots[1], 1, (byte3) { 0, 0, z }, z ? rock : door, 0, stride, 0);
-        set_octree_value(&roots[1], 1, (byte3) { 1, 0, z }, rock, 0, stride, 0);
-        set_octree_value(&roots[1], 1, (byte3) { 1, 1, z }, rock, 0, stride, 0);
-        set_octree_value(&roots[1], 1, (byte3) { 0, 1, z }, water, 0, stride, 0);
+        set_octree_value(&roots[1], 1, (byte3) { 0, 0, z }, z ? rock : door, 0);
+        set_octree_value(&roots[1], 1, (byte3) { 1, 0, z }, rock, 0);
+        set_octree_value(&roots[1], 1, (byte3) { 1, 1, z }, rock, 0);
+        set_octree_value(&roots[1], 1, (byte3) { 0, 1, z }, water, 0);
     }
     zox_tst_link_table(cells, [rock] = collider_cell_solid, [door] = collider_cell_solid | collider_cell_open);
     collider_tree3 trees[2] = { { &roots[0], NULL, 2 }, { &roots[1], NULL, 1 } };
-    collider_grid3 grid = { .cells = &cells, .scale = 0.5f, .depth = 2, .stride = stride, .active_stride = stride };
+    collider_grid3 grid = { .cells = &cells, .scale = 0.5f, .depth = 2 };
     const int held = collider_grid3_hold(&grid, (int3) { -3, 1, 1 }, (int3) { 2, 2, 2 }, 1);
     grid.trees = trees;
     zox_tst_check(held == 2 && grid.from.x == -1 && grid.size.x == 2, "it holds [%i] trees from [%i]", held, grid.from.x);
@@ -48,7 +46,7 @@ static void zox_tst_grid3_check(ecs* world) {
     // the door, shut then on
     const float3 inside = { 0.5f, 0.75f, 0.5f };
     zox_tst_check(collider_grid3_solid_at(&grid, inside), "the shut door isn't solid");
-    set_octree_value(&on, 1, (byte3) { 0, 0, 0 }, 1, 0, stride, 0);
+    set_octree_value(&on, 1, (byte3) { 0, 0, 0 }, 1, 0);
     trees[1].actives = &on;
     zox_tst_check(!collider_grid3_overlaps(&grid, obb_aligned(inside, half), inside, collider_cell_solid), "the open door is solid");
     zox_tst_check(!grid.missed, "it was asked for a cell past its trees");
@@ -73,9 +71,9 @@ static void zox_tst_grid3_check(ecs* world) {
     trees[0].root = NULL;
     zox_tst_check(!collider_grid3_solid(&grid, (int3) { -2, 0, 2 }) && !grid.missed, "a missing tree is solid");
     zox_tst_check(!collider_grid3_solid(&grid, (int3) { 9, 0, 2 }) && grid.missed, "a cell past its trees wasn't missed");
-    octree_collapse(&roots[0], stride, 0);
-    octree_collapse(&roots[1], stride, 0);
-    octree_collapse(&on, stride, 0);
+    octree_collapse(&roots[0]);
+    octree_collapse(&roots[1]);
+    octree_collapse(&on);
 }
 
 static void zox_tsts_grid3(void) {

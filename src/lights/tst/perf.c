@@ -32,7 +32,7 @@ static void zox_tst_pl_time(const char* what, const chunk_voxels* voxels, const 
 static void zox_tst_pl_light(LightOctree* lights, const VoxelNode* voxels) {
     const byte depth = zox_tst_pl_depth;
     const int length = octree_size(depth);
-    octree_create(lights, sizeof(LightOctree), sunlight);
+    *lights = octree_leaf(sunlight);
     for (int x = 0; x < length; x++) {
         for (int z = 0; z < length; z++) {
             for (int y = 0, over = 2; y < length; y++) {
@@ -60,9 +60,9 @@ static void zox_tst_pl_check(ecs* world) {
     spinlock* lights_locks[27];
     zox_tst_gpu_locks27(locks, voxels_locks, lights_locks);
     for (int i = 0; i < 27; i++) {
-        close_LightOctree(&lights[i]);
+        collapse_LightOctree(&lights[i]);
         zox_tst_pl_light(&lights[i], &voxels[i]);
-        octree_create(&glows[i], sizeof(LightOctree), darklight);
+        glows[i] = octree_leaf(darklight);
         set_LightOctree(&glows[i], zox_tst_pl_depth, byte3_single(middle), 200);
         voxels27[i] = (chunk_voxels) { &voxels[i] };
         lights27[i] = &lights[i];
@@ -73,8 +73,8 @@ static void zox_tst_pl_check(ecs* world) {
         zox_tst_pl_time("grid_glow", voxels27, lights27, glows27, voxels_locks, lights_locks, depth);
     }
     for (int i = 0; i < 27; i++) {
-        close_VoxelNode(&voxels[i]);
-        close_LightOctree(&lights[i]);
-        close_LightOctree(&glows[i]);
+        collapse_VoxelNode(&voxels[i]);
+        collapse_LightOctree(&lights[i]);
+        collapse_LightOctree(&glows[i]);
     }
 }

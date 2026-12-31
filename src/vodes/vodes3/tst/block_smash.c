@@ -69,8 +69,7 @@ static void zox_tst_bs_block(ecs* world) {
 }
 
 static inline entity zox_tst_bs_linked(ecs* world) {
-    const VoxelNode* node = get_VoxelNode(zox_get(zox_tst_bs_chunk, VoxelNode), zox_getv(zox_tst_bs_chunk, NodeDepth), zox_tst_bs_at);
-    return node && is_linked_VoxelNode(node) ? get_entity_VoxelNode(node) : 0;
+    return chunk_voxel_link(world, zox_tst_bs_chunk, zox_tst_bs_at);
 }
 
 static void zox_tst_bs_hit(ecs* world, float damage) {

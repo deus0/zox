@@ -64,7 +64,7 @@ static inline byte zox_tst_npcs_spawn_settled(ecs* world, int* zones, int* spawn
                     (lod != zox_chunk_lod_dirty_end && lod < zox_chunk_lod_dirty_spawn);
                 if (zox_has(chunk, VoxelNode)) {
                     const chunk_voxels voxels = chunk_voxels_of(world, chunk);
-                    if (has_children_VoxelNode(voxels.tree) && chunk_block_of(voxels, voxels.tree) && !zox_has(chunk, CharactersSpawned)) {
+                    if (octree_is_open(*voxels.tree) && chunk_block_of(voxels, *voxels.tree) && !zox_has(chunk, CharactersSpawned)) {
                         pending++;
                     }
                 }

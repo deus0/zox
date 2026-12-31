@@ -1,48 +1,40 @@
-// A chunk's voxel links: the entity a voxel holds (a block vox, a block's health), found by its position
-//  - the one way tests find them (vode_links_unload, vode_links_stream, perf_vode_edits)
-//  - links live in the chunk's octree (a linked node, OctreeLink)
+// A chunk's voxel links (VoxelLinks): the entity a voxel holds (a block vox, a block's health), a hash table by its place
+//  - made with a chunk's first link, so one without any has a pointer only; its pairs gone, it stays till the chunk's vodes
+//    are let go (vodes3 despawn) or the chunk is
+//  - under the lock its tree has (VoxelNodeLock): these take it, those who hold it already use the table's own functions
+//  - a link lasts through edits, reduced trees and coarser lods, till it's let go: whoever deletes its entity does that
+//  - its table looks through 1024 pairs a bucket at the most (max_safety_checks_hashmap), about 16 thousand links a chunk:
+//    4 times the voxels of one 16 a side (tst voxel_links fills one), but only half those of one 32 a side
+#define voxel_links_buckets 16
 
 // the entity linked at a voxel (the chunk's NodeDepth), 0 if none
 entity chunk_voxel_link(ecs* world, entity chunk, byte3 position) {
-    if (!zox_valid(chunk) || !zox_has(chunk, VoxelNode)) {
+    if (!zox_valid(chunk) || !zox_has(chunk, VoxelLinks)) {
         return 0;
     }
     spinlock* lock = zox_octree_lock(world, chunk);
     zox_octree_read_begin(lock);
-    const VoxelNode* node = get_VoxelNode(zox_get(chunk, VoxelNode), zox_getv(chunk, NodeDepth), position);
-    const entity e = node && is_linked_VoxelNode(node) ? get_entity_VoxelNode(node) : 0;
+    const entity e = byte3_hashmap_get(zox_getv(chunk, VoxelLinks), position);
     zox_octree_read_end(lock);
     return e;
 }
 
-static inline uint voxel_links_count_node(ecs* world, const VoxelNode* node, uint* valid) {
-    if (is_linked_VoxelNode(node)) {
-        *valid += zox_valid(get_entity_VoxelNode(node));
-        return 1;
-    }
-    const VoxelNode* kids = get_children_VoxelNode(node);
-    uint count = 0;
-    for (byte i = 0; kids && i < octree_length; i++) {
-        count += voxel_links_count_node(world, &kids[i], valid);
-    }
-    return count;
-}
-
-// how many links a chunk holds, valid: how many of them are to valid entities
-uint chunk_voxel_links_count(ecs* world, entity chunk, uint* valid) {
-    *valid = 0;
-    if (!zox_valid(chunk) || !zox_has(chunk, VoxelNode)) {
-        return 0;
-    }
+// links an entity to a voxel, over the one it had
+void chunk_voxel_set_link(ecs* world, entity chunk, byte3 position, entity e) {
     spinlock* lock = zox_octree_lock(world, chunk);
-    zox_octree_read_begin(lock);
-    const uint count = voxel_links_count_node(world, zox_get(chunk, VoxelNode), valid);
-    zox_octree_read_end(lock);
-    return count;
+    zox_octree_lock_begin(lock);
+    VoxelLinks* links = zox_getm(chunk, VoxelLinks);
+    if (!links->value) {
+        links->value = create_byte3_hashmap(voxel_links_buckets);
+    }
+    byte3_hashmap_add(links->value, position, e);
+    zox_octree_lock_end(lock);
 }
 
-// the bytes a chunk's links take: an OctreeLink allocated for each
-uint chunk_voxel_links_bytes(ecs* world, entity chunk) {
-    uint valid;
-    return chunk_voxel_links_count(world, chunk, &valid) * sizeof(OctreeLink);
+// lets a voxel's entity go, it stays alive
+void chunk_voxel_unlink(ecs* world, entity chunk, byte3 position) {
+    spinlock* lock = zox_octree_lock(world, chunk);
+    zox_octree_lock_begin(lock);
+    byte3_hashmap_remove(zox_getm(chunk, VoxelLinks)->value, position);
+    zox_octree_lock_end(lock);
 }

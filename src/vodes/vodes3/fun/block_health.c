@@ -191,11 +191,10 @@ static inline void block_crack_break(ecs* world, entity block) {
 // a block healed to full: its health (and its cracks with it) let go, its voxel unlinked
 void remove_block_health(ecs* world, entity block) {
     const entity chunk = zox_get_parent(world, block);
-    if (!zox_valid(chunk) || !zox_has(chunk, VoxelNode)) {
+    if (!zox_valid(chunk) || !zox_has(chunk, VoxelLinks)) {
         zox_delete(block);
         return;
     }
-    const byte depth = zox_getv(chunk, NodeDepth);
     const byte3 position = zox_getv(block, VoxelLocalPosition);
     // its crack vox stays under the chunk till the chunk draws the block again (block_crack_handoff_system)
     const entity crack = block_health_crack(world, block);
@@ -205,13 +204,11 @@ void remove_block_health(ecs* world, entity block) {
     }
     spinlock* write_lock = zox_octree_lock(world, chunk);
     zox_octree_lock_begin(write_lock);
-    VoxelNode* root = zox_getm(chunk, VoxelNode);
-    VoxelNode* leaf = root ? open_VoxelNode(root, depth, position) : NULL;
-    if (leaf && get_node_entity_VoxelNode(leaf) == block) {
-        destroy_node_link_VoxelNode(world, leaf);
-    } else {
-        zox_delete(block);
+    byte3_hashmap* links = zox_getv(chunk, VoxelLinks);
+    if (byte3_hashmap_get(links, position) == block) {
+        byte3_hashmap_remove(links, position);
     }
     zox_octree_lock_end(write_lock);
+    zox_delete(block);
     // the chunk draws it again as it goes (VoxelDrawn's cleanup, chunks3 voxel_drawn_removed)
 }

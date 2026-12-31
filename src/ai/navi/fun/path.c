@@ -22,11 +22,12 @@ static byte navi_path_step(NaviReader* reader, int3 from, int2 way, int3* to) {
 
 // how wide the node of the heat at a block is
 static byte navi_path_node_size(NaviReader* reader, int3 block) {
-    const NaviOctree* node = navi_reader_chunk(reader, block);
-    byte size = node ? octree_size(reader->depth) : 1;
-    for (const NaviOctree* kids; size > 1 && (kids = get_children_NaviOctree(node));) {
+    const NaviOctree* heat = navi_reader_chunk(reader, block);
+    byte size = heat ? octree_size(reader->depth) : 1;
+    NaviOctree node = heat ? *heat : octree_leaf(navi_unknown);
+    while (size > 1 && octree_is_open(node)) {
         size /= 2;
-        node = &kids[byte3_octree_array_index((byte3) { !!(block.x & size), !!(block.y & size), !!(block.z & size) })];
+        node = octree_child(node, byte3_octree_array_index((byte3) { !!(block.x & size), !!(block.y & size), !!(block.z & size) }));
     }
     return size;
 }

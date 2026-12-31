@@ -11,21 +11,42 @@ logic, and `octree_components` for the flecs hooks (ctor, copy, clone, table mov
 
 ## A node
 
-```c
-{ void* ptr; byte value; [byte type;] }   // 16 bytes with padding
-```
+Every tree's is an `octree_node` of 8 bytes, `VoxelNode` is another name for it. It's one of these, and
+[nodes.c](../../src/collections/octrees/dat/nodes.c) draws them bit by bit:
 
+| Kind | What it is | Takes |
+|---|---|---|
+| leaf | one value for its whole cube. All zeros is air | nothing more |
+| open | points to 8 nodes and its own value | 72 bytes |
+| voxels | points to its last two levels, 4 x 4 x 4 voxels, a byte each, and its own value | 72 bytes |
+| eight | 2 x 2 x 2 of those voxels, handed to who asks for a child. Never stored | |
+
+So single voxels are no nodes. A chunk of 16 a side with nothing alike in it is about 5 KB (tst `octree_kinds`).
+
+- **Only the octrees' own functions know the kinds** (fun/). Everyone else gets a node by value and asks: `octree_value(node)`,
+  `octree_is_open(node)`, `octree_child(node, i)`. A walk:
+
+  ```c
+  static int count_solid(octree_node node) {
+      int count = !octree_is_open(node) && octree_value(node);
+      for (byte i = 0; octree_is_open(node) && i < octree_length; i++) {
+          count += count_solid(octree_child(node, i));
+      }
+      return count;
+  }
+  ```
+
+- A pointer to one is a tree's root, a component. What it holds is read under the tree's lock (Threads), and a node taken by value is good only as
+  long as the lock is held: its children aren't copied with it
 - `value` is a byte in every type. In a chunk it is a place in the `ChunkBlocks` list beside its tree, of the blocks the
   chunk holds ([chunk_voxels.c](../../src/chunks/chunks3/fun/chunk_voxels.c)): read by `chunk_voxel`, written by
   `set_chunk_voxel`. A 2D `TileNode` still holds two bytes ([unlimited_blocks.md](../plans/unlimited_blocks.md)).
-- `ptr` first, `value` right after it: every function works on any node type through its size (`stride`) and its
-  `type_offset`, there's one implementation ([base.c](../../src/collections/octrees/fun/base.c)).
-- Closed: `ptr` is NULL, the node is its `value` for its whole cube. Open: `ptr` is a block of 8 children (one
-  malloc of `8 * stride`), in x | y << 1 | z << 2 order (`byte3_octree_array_index`).
-- Linked (`type == node_type_instance`, VoxelNode only): `ptr` is an `OctreeLink` to an entity (a block vox, a door),
-  not children. Everything that follows `ptr` goes through `octree_children`, so links are never walked into; they
-  count as leaves with their value.
-- An open node's own `value` is what it had when it opened, unless a pass rewrote it:
+- A node's 8 children are in x | y << 1 | z << 2 order (`byte3_octree_array_index`). An edit makes one kind another by itself: a leaf opens, 8 leaves
+  become 64 voxels, and 64 voxels become nodes if something is set deeper than they are.
+- 8 voxels that are alike are handed out as a leaf, reduced or not.
+- An entity at a voxel (a block vox, a door) isn't in the tree: a chunk's `VoxelLinks` finds it by its place
+  ([voxel_links.c](../../src/chunks/chunks3/fun/voxel_links.c), [why a table](../plans/unlimited_blocks.md#the-links-beside-the-tree)).
+- An eight has no room for a value of its own: it's their commonest, air only when all are, worked out as it's read. Another open node's own `value` is what it had when it opened, unless a pass rewrote it:
   `optimize_octree_node` sets parents to their children's most common value (their lod value, air never wins for
   voxels so thin things stay visible), light trees read the max of the leaves instead (`octree_max_leaf_value`).
   **Never trust an open node's value without knowing which pass ran**: the bone weights read stale ones at lower lods
@@ -33,41 +54,41 @@ logic, and `octree_components` for the flecs hooks (ctor, copy, clone, table mov
 
 ## Types
 
-| Type | Kind | Holds | Default |
-|---|---|---|---|
-| `VoxelNode` | linked | a chunk's or model's block ids | 0 (air) |
-| `LightOctree` | basic | light levels | `darklight` |
-| `BoneNode` | basic | which body part a voxel came from (doc/features/skeletons.md) | 0 |
-| `ActiveOctree` | basic | what's switched on (a door open, a gravity cube on), saved, doc/modules/blocks.md | 0 (off) |
-| `GravityOctree` | basic | where gravity pulls (terrain/gravity, doc/modules/physics.md) | 0 (the realm's) |
-| `NaviOctree` | basic | how good it is to walk there, for npcs (ai/navi, doc/modules/navi.md) | 255 (not worked out) |
+| Type | Holds | Default |
+|---|---|---|
+| `VoxelNode` | a chunk's or model's block ids | 0 (air) |
+| `LightOctree` | light levels | `darklight` |
+| `BoneNode` | which body part a voxel came from (doc/features/skeletons.md) | 0 |
+| `ActiveOctree` | what's switched on (a door open, a gravity cube on), saved, doc/modules/blocks.md | 0 (off) |
+| `GravityOctree` | where gravity pulls (terrain/gravity, doc/modules/physics.md) | 0 (the realm's) |
+| `NaviOctree` | how good it is to walk there, for npcs (ai/navi, doc/modules/navi.md) | 255 (not worked out) |
 
-`zoxc_octree_basic(T, default)` or `zoxc_octree_linked(T, default)` ([com/octree.c](../../src/collections/octrees/com/octree.c))
+`zoxc_octree(T, default)` ([com/octree.c](../../src/collections/octrees/com/octree.c))
 makes the component with its hooks (the tree is freed on remove, cloned on copy, moved on move) and every type's
-typed functions ([com/typed.c](../../src/collections/octrees/com/typed.c), one line wrappers passing `sizeof(T)` and its
-type offset): `create_T`, `close_T`, `collapse_T`, `clone_T`, `get_children_T`, `has_children_T`, `get_T`, `getv_T`,
-`set_T`, `reduce_T`, neighbour reads, `validate_T`, `dump_T`, `count_nodes_T`. Two extras a type adds when it needs
-them: `create_octree_optimizer(T, skip_air)` and `zox_node_add_link(T)` (VoxelNode's links).
+typed functions ([com/typed.c](../../src/collections/octrees/com/typed.c), one line wrappers), which take a root:
+`create_T`, `collapse_T`, `clone_T`, `move_T`, `get_T`, `getv_T`, `set_T`, `reduce_T`, neighbour reads, `validate_T`, `dump_T`,
+`count_nodes_T`. One extra a type adds when it needs it: `create_octree_optimizer(T, skip_air)`.
 `zox_octree_functions` alone gives the functions without a component, for tests.
-Every typed function takes `(node, depth, position)` in that order (`get_T`, `getv_T`, `getm_T`, `set_T`).
+Every typed function takes `(root, depth, position)` in that order (`get_T`, `getv_T`, `set_T`).
 
 Debug: `debug_octree` ([geometry/lines/lines3/fun/octree.c](../../src/geometry/lines/lines3/fun/octree.c)) draws any type as line cubes,
-a plain function given the type's node size and type offset, a colour function, the value to leave out and, for
+a plain function given a root, a colour function, the value to leave out and, for
 lights, the chunk's voxels to skip solids (tst octree_debug). The lights' and gravity's gizmos use it.
 `octree_validate` ([fun/debug.c](../../src/collections/octrees/fun/debug.c), `validate_T(node, depth)`) counts a tree's broken
-invariants (children below its depth, a type neither closed nor linked, a link without its OctreeLink, unaligned
+invariants (children below its depth, unaligned
 children) and logs the first 8; the octree tests run it on every tree they compare. `octree_dump` / `dump_T` logs a
 tree a node a line.
 
 ## Reading and writing
 
-- `walk_octree(node, depth, position, ..., mode)` ([root.c](../../src/collections/octrees/fun/root.c)): `STOP` returns the deepest
-  node there is toward a position (a closed node above the depth answers for it), `OPEN` allocates down to the depth
-  (NULL if a link is in the way).
-- `get_octree_value` / `getv_T(node, depth, position)`: a walk and a read, up to `depth` pointer hops.
-- `set_octree_value` / the typed setters: open down, set, optionally collapse back up.
-- Neighbours: `octree_getv_nearby` reads across a chunk's edge from its neighbour's tree; with `leaf_max` a coarse
+- `get_T(root, depth, position)` ([root.c](../../src/collections/octrees/fun/root.c)): the node there by value, or the closed one over it, which
+  answers for it. Air without a tree or outside it. `getv_T`: its value. Up to `depth` pointer hops.
+- `set_T`: opens down to the depth and sets the value, 1 if it's set. What it opens takes its parent's value, `set_clean_T`'s is 0.
+- `get_neighbor_T(root, neighbors, dir, position, depth, &beside)`: the node beside one, past the edge from the neighbour's tree; 0 with no neighbour there.
+- `octree_getv_nearby` reads across a chunk's edge from its neighbour's tree; with `leaf_max` a coarse
   lod reading a detailed tree gets its leaves' max.
+- **Built from below**: `octree_leaf(value)`, `octree_join(kids, value)` (an open node of 8 made before, theirs from then on), `octree_filled(value, depth)`.
+  No node is opened first and then written into.
 - After a batch of writes: `reduce` (8 equal closed children collapse into their parent), `optimize` (parents get lod
   values), or both in one pass (`optimize_reduce_octree_node`).
 - `octree_fill_grid` (root.c): a tree's voxels at a depth into a flat grid, a byte a cell, or two by a table of what each byte stands for, clipped to the grid (a
@@ -96,7 +117,7 @@ doc/engine/commands.md):
   `flood_light` 1.6%. Nothing else from the octrees was in the top 30 functions.
 - About 25% is flecs walking queries on 16 workers, the frames over 25ms are the gpu swap and merges
   (doc/todo/refactors.md, Optimizations). So the octrees are not what limits flying today.
-- Memory: 16 bytes a node, 128 a block of 8. A full depth 5 chunk (32^3) is 37449 nodes, ~600kb before `reduce`;
+- Memory: 8 bytes a node, 72 (80 with malloc's share) for 8 of them or for 64 voxels;
   terrain reduces well (uniform stone and air collapse), a noisy surface chunk doesn't.
 - A read is `depth` dependent loads (a cache miss each when cold). Systems that read every voxel of a tree
   (meshing a model, the bone weights) flatten to a grid first: the bone weights went from 31-36ms a body to 6.4ms
@@ -123,24 +144,13 @@ so they're research notes, not plans; each would need its own doc/plans doc and 
 2. **Blocks of 8 from a pool.** One malloc per opened node today; a per thread pool of 128 byte blocks would cut
    allocator time in generation and remove fragmentation (the heap grows ~22mb a game, bugs.md). Measure
    malloc's share in generation first (`ZOX_SAMPLE_ALL`, look for `malloc` and `_int_malloc` leaves).
-   **The smallest voxels by eight.** A node over them holds their 8 values where it holds a pointer now, so the last level is no nodes: 16 bytes for 8
-   values of two, by a pointer, or in the pointer's own place if a value is a byte. The last level is seven eighths of a tree. A full chunk of 16 a side is
-   74.9 KB now, 17.6 KB so, 9.4 KB with a value of a byte (worked out, none measured, malloc's own not counted). To solve: a smallest node
-   holds the entity of a block with one (a door, a torch) in that pointer, which goes elsewhere, and every walk that's given a node at the last level.
-   **The same eight kept once**, after that. Eights that are alike, found by a hash of their values, are one that all their nodes point to, in place of a new
+   **The same eight kept once.** Eights that are alike, found by a hash of their values, are one that all their nodes point to, in place of a new
    one each: ground, walls and water's edge repeat the same few. To solve: a shared one is never written,
    an edit makes its node one of its own or finds the one it now is. Many workers look them up at once, and one is freed only once nobody points to it.
    Count first how many eights of real chunks are alike.
-   **An 8 byte node** (decided 2026-12-30), built with the eights. A closed node has no children and an open one is no single block, so a pointer or a value
-   shares the 8 bytes, and what it is goes in the pointer's lowest bits, always 0 as a block of nodes starts at a multiple of 8. A node just over the smallest
-   voxels is its 8 values and nothing else: all its bits are theirs, so a walk knows it by its depth, and closed is 8 alike. A full chunk of 16 a side is
-   about 5 KB with a value of a byte (585 nodes, worked out). To solve: an open node's value, what a far chunk is drawn from, goes in front of its
-   children or is worked out from them, and a linked one's in its `OctreeLink`. Then 3, below, isn't needed.
-   **Simple all the same.** The struct has a comment over it that draws each kind of node bit by bit, with why, and only its own few functions know how one is
-   kept: is it open, its children, its value, its link. No walk looks at bits itself. Eights in a plain node first, measured, then the 8 bytes on top.
-3. **8 byte nodes.** A 32 bit child index into a per tree array instead of a pointer halves the memory and makes a
+3. **A tree in one array.** A 32 bit child index into it instead of a pointer makes a
    tree one allocation (free is one call, a copy is a memcpy, the gpu layout for free: flatten.c is nearly this).
-   A big change: every `ptr` use goes through `octree_children`, which helps, but links and the locks need care.
+   Only the octrees' own functions would change, but the locks need care.
 4. **Sides without a tree.** Done (2026-11-25): `SidesOctree` is gone, faces come from a voxel grid
    (meshing3/sys/build_grid.c).
 

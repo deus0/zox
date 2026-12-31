@@ -43,7 +43,6 @@ static byte zox_tst_block_damage_elsewhere_ready(ecs* world) {
 
 static void zox_tst_block_damage_elsewhere_check(ecs* world) {
     const entity chunk = zox_tst_chunk_at(world, (int3) { 0, 1, 0 });
-    const VoxelNode* leaf = get_VoxelNode(zox_get(chunk, VoxelNode), zox_getv(chunk, NodeDepth), zox_tst_bde_at[1]);
     zox_tst_check(zox_tst_bde_value(world, 1), "an npc's hit broke a block here");
-    zox_tst_check(!leaf || !is_linked_VoxelNode(leaf), "an npc's hit cracked a block here");
+    zox_tst_check(!chunk_voxel_link(world, chunk, zox_tst_bde_at[1]), "an npc's hit cracked a block here");
 }

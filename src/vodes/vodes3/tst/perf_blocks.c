@@ -14,7 +14,7 @@ static void zox_tst_prb_hills(ecs* world, entity chunk) {
     const int3 p = int3_scale(zox_getv(chunk, ChunkPosition), length);
     const chunk_voxels voxels = chunk_voxels_of(world, chunk);
     collapse_VoxelNode(voxels.tree);
-    voxels.tree->value = 0;
+    *voxels.tree = octree_leaf(0);
     for (byte x = 0; x < length; x++) for (byte z = 0; z < length; z++) {
         const int height = 8 + (int) (sinf((p.x + x) * 0.3f) * 5 + cosf((p.z + z) * 0.4f) * 3);
         for (byte y = 0; y < length; y++) {

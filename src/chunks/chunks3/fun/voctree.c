@@ -1,18 +1,7 @@
-// used by physics and raycasting
-// i think const was the issue
-
+// a tree made one value, open all the way down to depth
 void fill_octree(VoxelNode* voctree, byte voxel, byte depth) {
-    if (!voctree) {
-        return;
-    }
-    voctree->value = voxel;
-    if (depth == 0) {
-        return;
-    }
-    depth--;
-    open_one_VoxelNode(voctree);
-    VoxelNode* kids = get_children_VoxelNode(voctree);
-    for (byte i = 0; i < octree_length; i++) {
-        fill_octree(&kids[i], voxel, depth);
+    if (voctree) {
+        collapse_VoxelNode(voctree);
+        *voctree = octree_filled(voxel, depth);
     }
 }

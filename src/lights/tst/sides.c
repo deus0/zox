@@ -225,8 +225,7 @@ static inline void zox_tst_sides_mesh_case(byte shape) {
     const byte neighbour_value = shape == zox_tst_sides_mesh_isolated || shape == zox_tst_sides_mesh_adjacent ? 0 : 1;
     VoxelNode chunk, neighbour;
     create_VoxelNode(&chunk);
-    create_VoxelNode(&neighbour);
-    neighbour.value = neighbour_value;
+    neighbour = octree_leaf(neighbour_value);
     if (shape == zox_tst_sides_mesh_isolated || shape == zox_tst_sides_mesh_adjacent) {
         set_VoxelNode(&chunk, depth, (byte3) { 2, 2, 2 }, 1);
         if (shape == zox_tst_sides_mesh_adjacent) {
@@ -412,8 +411,7 @@ void zox_tst_chunk_lod_faces_check(ecs* world) {
     (void) world;
     const byte depth_pairs[][2] = { { 3, 4 }, { 4, 5 }, { 0, 5 } };
     VoxelNode solid;
-    create_VoxelNode(&solid);
-    solid.value = 1;
+    solid = octree_leaf(1);
     for (byte test = 0; test < sizeof(depth_pairs) / sizeof(depth_pairs[0]); test++) {
     const byte depth = depth_pairs[test][0], fine_depth = depth_pairs[test][1];
     const int length = octree_size(depth), fine_length = octree_size(fine_depth);
@@ -439,9 +437,9 @@ void zox_tst_chunk_lod_faces_check(ecs* world) {
         optimize_reduce_VoxelNode(&fine);
         int parent_position[3] = { 0, 0, 0 };
         parent_position[axis] = positive ? 0 : length - 1;
-        const VoxelNode* mixed = get_VoxelNode(&fine, depth,
+        const VoxelNode mixed = get_VoxelNode(&fine, depth,
             (byte3) { parent_position[0], parent_position[1], parent_position[2] });
-        zox_tst_check(mixed && has_children_VoxelNode(mixed) && mixed->value == 1,
+        zox_tst_check(octree_is_open(mixed) && octree_value(mixed) == 1,
             "[%s] reduced mixed parent lost its solid value or children", zox_tst_sides_direction_names[d]);
         chunk_voxels neighbors[6] = { { &solid }, { &solid }, { &solid }, { &solid }, { &solid }, { &solid } };
         byte neighbor_depths[6] = { depth, depth, depth, depth, depth, depth };
@@ -605,8 +603,8 @@ byte zox_tst_lod_toggle_side_ready(ecs* world) {
     zox_set_parent(world, old, material);
     zox_setv(old, RenderDepth, depth - 1);
     zox_setv(chunk, RenderDepth, depth);
-    zox_set(chunk, VoxelNode, { .value = 1 });
-    zox_set(neighbor, VoxelNode, { .value = 1 });
+    zox_set(chunk, VoxelNode, octree_leaf_init(1));
+    zox_set(neighbor, VoxelNode, octree_leaf_init(1));
     zox_setv(chunk, NodeDepth, depth);
     zox_setv(neighbor, NodeDepth, depth);
     zox_setv(neighbor, RenderDepth, depth);
@@ -677,8 +675,7 @@ void zox_tst_lod_commit_oracle_check(ecs* world) {
     (void) world;
     const byte depth_pairs[][2] = { { 3, 4 }, { 4, 5 }, { 0, 5 } };
     VoxelNode solid;
-    create_VoxelNode(&solid);
-    solid.value = 1;
+    solid = octree_leaf(1);
     for (byte test = 0; test < sizeof(depth_pairs) / sizeof(depth_pairs[0]); test++) {
         const byte old_depth = depth_pairs[test][0], new_depth = depth_pairs[test][1];
         const int side = octree_size(old_depth) * octree_size(old_depth);
@@ -967,8 +964,7 @@ byte zox_tst_lod_invariant_ready(ecs* world) {
     zox_tst_invariant_chunk = zox_new();
     zox_setv(zox_tst_invariant_chunk, VoxelNodeLock, 0);
     VoxelNode voxels;
-    create_VoxelNode(&voxels);
-    voxels.value = 1;
+    voxels = octree_leaf(1);
     set_VoxelNode(&voxels, 3, (byte3) { 0, 0, 0 }, 0);
     optimize_reduce_VoxelNode(&voxels);
     zox_set_data(zox_tst_invariant_chunk, VoxelNode, voxels);

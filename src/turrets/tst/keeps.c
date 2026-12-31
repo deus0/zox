@@ -32,9 +32,9 @@ static byte zox_tst_tkeeps_file(ecs* world, entity chunk, byte* kept) {
         fclose(file);
     }
     free(path);
-    VoxelNode voxels = { 0 };
+    VoxelNode voxels = octree_leaf_init(0);
     BlockDatas datas = { 0 };
-    ActiveOctree actives = { 0 };
+    ActiveOctree actives = octree_leaf_init(0);
     byte length = 0;
     if (load_chunk(world, zox_tst_world_realm, zox_getv(chunk, ChunkPosition), zox_getv(chunk, NodeDepth), (chunk_voxels) { &voxels }, &datas, &actives)) {
         const byte* data = get_block_data_bytes(&datas, zox_tst_tkeeps_at(), &length);
@@ -43,7 +43,7 @@ static byte zox_tst_tkeeps_file(ecs* world, entity chunk, byte* kept) {
         }
     }
     collapse_ActiveOctree(&actives);
-    close_VoxelNode(&voxels);
+    collapse_VoxelNode(&voxels);
     free(datas.value);
     return length;
 }

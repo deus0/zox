@@ -193,7 +193,7 @@ void terrain_characters_spawn_system(iter* it) {
         }
 #endif
         // NOTE: If has No children or all air, we avoid
-        if (!has_children_VoxelNode(voxels.tree) || chunk_node_is_air(voxels.tree)) {
+        if (!octree_is_open(*voxels.tree) || chunk_node_is_air(*voxels.tree)) {
             continue;
         }
         entity realm_characters[zox_realm_characters_max];

@@ -32,17 +32,16 @@ typedef struct {
 } gravity_source_search;
 
 // the voxels on under a node (at node_depth, position in its units) that are gravity cubes
-static void gravity_sources_node(const gravity_source_search* search, const ActiveOctree* node, byte node_depth, byte3 position) {
+static void gravity_sources_node(const gravity_source_search* search, ActiveOctree node, byte node_depth, byte3 position) {
     ecs* world = search->world;
-    const ActiveOctree* kids = get_children_ActiveOctree(node);
-    if (kids) {
+    if (octree_is_open(node)) {
         for (byte i = 0; i < octree_length; i++) {
-            gravity_sources_node(search, &kids[i], node_depth + 1,
+            gravity_sources_node(search, octree_child(node, i), node_depth + 1,
                 octree_child_position(position, i));
         }
         return;
     }
-    if (!node->value) {
+    if (!octree_value(node)) {
         return;
     }
     const byte span = 1 << (search->depth - node_depth);
@@ -83,7 +82,7 @@ static inline void gravity_sources_near(ecs* world, entity terrain, entity realm
         // read under its lock: a writer can open or close (free) its nodes
         spinlock* node_lock = zox_octree_lock(world, chunk);
         zox_octree_read_begin(node_lock);
-        gravity_sources_node(&search, actives, 0, byte3_zero);
+        gravity_sources_node(&search, *actives, 0, byte3_zero);
         zox_octree_read_end(node_lock);
     }
 }
@@ -100,7 +99,7 @@ void gravity_rebuild(ecs* world, entity chunk) {
     const byte depth = zox_getv(terrain, NodeDepth);
     GravityOctree* field = zox_getm(chunk, GravityOctree);
     collapse_GravityOctree(field);
-    field->value = gravity_default;
+    octree_set_value(field, gravity_default);
     if (zox_getv(chunk, NodeDepth) != depth) {
         return;
     }
@@ -199,7 +198,7 @@ void on_gravity_voxels(iter* it) {
         gravity_sources sources;
         gravity_sources_near(world, terrain, realm, chunk_position, &sources);
         const GravityOctree* field = zox_get(e, GravityOctree);
-        if (sources.count || field->value != gravity_default || has_children_GravityOctree(field)) {
+        if (sources.count || octree_value(*field) != gravity_default || octree_is_open(*field)) {
             gravity_dirty(world, e);
         }
         for (int s = 0; s < sources.count; s++) {

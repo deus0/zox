@@ -1,33 +1,20 @@
-byte save_voxel_node(FILE* out, chunk_voxels voxels) {
-    const VoxelNode* node = voxels.tree;
-    if (!node) {
-        return 1;
-    }
-    const byte value = chunk_block_of(voxels, node);    // its realm's number, a byte in the file
-    if (fwrite(&value, sizeof(byte), 1, out) != 1) {
-        zox_loge("[save_voxel_node:1] Failed to write node value.");
-        return 1;
-    }
-    byte has_children = has_children_VoxelNode(node);
-    if (fwrite(&has_children, sizeof(byte), 1, out) != 1) {
-        zox_loge("[save_voxel_node:2] Failed to write has_children.");
+// a node and all below it, 0 if it's all written
+static byte write_voxel_node(FILE* out, chunk_voxels voxels, VoxelNode node) {
+    // its realm's number, a byte in the file, and if it has children
+    const byte saved[2] = { chunk_block_of(voxels, node), octree_is_open(node) };
+    if (fwrite(saved, sizeof(byte), 2, out) != 2) {
+        zox_loge("[write_voxel_node] Failed to write a node.");
         return 1;
     }
     byte result = 0;
-    if (has_children) {
-        if (!get_children_VoxelNode(node)) {
-            zox_loge("Node has children but ptr is null!");
-            return 1;
-        }
-        VoxelNode* children = get_children_VoxelNode(node);
-        for (int i = 0; i < 8; i++) {
-            byte error = save_voxel_node(out, (chunk_voxels) { &children[i], voxels.blocks });
-            if (error) {
-                result = 1;
-            }
-        }
+    for (byte i = 0; octree_is_open(node) && i < octree_length; i++) {
+        result |= write_voxel_node(out, voxels, octree_child(node, i));
     }
     return result;
+}
+
+byte save_voxel_node(FILE* out, chunk_voxels voxels) {
+    return !voxels.tree || write_voxel_node(out, voxels, *voxels.tree);
 }
 
 void chunk3_save_system(iter* it) {

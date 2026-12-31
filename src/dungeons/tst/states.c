@@ -44,7 +44,7 @@ static entity zox_tst_dcs_spawn_chunk(ecs* world, int3 position, byte depth, byt
     initialize_voxel_lock(world, e);   // unlocked (a lock added bare can hold old memory)
     zox_add(e, VoxelNode);
     const chunk_voxels node = chunk_voxels_of(world, e);
-    octree_create(node.tree, sizeof(VoxelNode), 1);
+    *node.tree = octree_leaf(1);
     zox_set_link(world, e, TunkLink, zox_tst_dcs_tunk);
     return e;
 }

@@ -1,7 +1,6 @@
 // Our main spawn function
 void spawned_block_vox(
     ecs* world,
-    VoxelNode* octree,
     entity chunk,
     ushort block_index,
     entity block,
@@ -14,10 +13,6 @@ void spawned_block_vox(
     float4 rotation)
 {
     if (!zox_is_linked_any(world, block, BlockPrefabLink)) {
-        return;
-    }
-    if (!octree) {
-        zox_loge("null octree in [spawned_block_vox]")
         return;
     }
     // gett block data
@@ -66,7 +61,7 @@ void spawned_block_vox(
         // failed spawning
         return;
     }
-    link_node_VoxelNode(octree, e2);
+    chunk_voxel_set_link(world, chunk, positionl, e2);
     // its model's frames played (vode_animate_system): a gravity cube's lights and rune
     if (zox_has(block, ModelAnimated)) {
         zox_add(e2, ModelAnimated);
@@ -120,7 +115,7 @@ static inline entity_array_d* vodes_leaving(ecs* world, entity chunk) {
 
 // one streamed back in before it faded out: linked to its voxel again, faded back in from where it was (no pop)
 //  - one with under a frame's life left (destroy_in_time_system steps at most 0.1) is let go, a new one spawns
-static inline byte vode_fade_back(ecs* world, const UpdateBlockEntities* data, VoxelNode* octree, entity block,
+static inline byte vode_fade_back(ecs* world, const UpdateBlockEntities* data, entity chunk, entity block,
     byte3 position)
 {
     for (size_t i = 0; i < data->leaving->size; i++) {
@@ -131,7 +126,7 @@ static inline byte vode_fade_back(ecs* world, const UpdateBlockEntities* data, V
             continue;
         }
         data->leaving->data[i] = 0;
-        link_node_VoxelNode(octree, e);
+        chunk_voxel_set_link(world, chunk, position, e);
         zox_setv(e, DestroyInTime, 0);
         mesh_fade_in(world, e);
         zox_set_tag(e, Invisible, data->render_disabled);
@@ -153,37 +148,22 @@ void spawn_vodes_dive(
     entity chunk,
     link_table* vodes,
     chunk_voxels voxels,
-    VoxelNode* octree,
+    VoxelNode octree,
     byte3 position,
     byte depth,
     byte max_depth,
     int3 chunk_block_position
 ) {
-    if (!octree) {
-        return;
-    }
-    // Dig more
+    // Dig more: a closed node of a model's block is one of them in each voxel, any other has none in it
     if (depth != max_depth) {
+        if (!octree_is_open(octree) && !link_table_get(vodes, chunk_block_of(voxels, octree))) {
+            return;
+        }
         depth++;
         position = byte3_mul1(position, 2);
-        // int3_multiply_int_p(&position, 2);
-        if (has_children_VoxelNode(octree)) {
-            VoxelNode* kids = get_children_VoxelNode(octree);
-            for (byte i = 0; i < octree_length; i++) {
-                byte3 child_position = byte3_add(position, octree_positions[i]);
-                spawn_vodes_dive(
-                    world,
-                    data,
-                    chunk,
-                    vodes,
-                    voxels,
-                    &kids[i],
-                    child_position,
-                    depth,
-                    max_depth,
-                    chunk_block_position
-                );
-            }
+        for (byte i = 0; i < octree_length; i++) {
+            spawn_vodes_dive(world, data, chunk, vodes, voxels, octree_part(octree, i), byte3_add(position, octree_positions[i]), depth, max_depth,
+                chunk_block_position);
         }
         return;
     }
@@ -214,9 +194,8 @@ void spawn_vodes_dive(
     // + spawn block vox
     // if exists already, shouldn't we check if is the same block vox type?
     // if exists, and is same type, return!
-    // read lock here?
     // NOTE: If already spawned, return
-    if (is_linked_VoxelNode(octree)) {
+    if (chunk_voxel_link(world, chunk, position)) {
         return;
     }
     // getters
@@ -236,7 +215,7 @@ void spawn_vodes_dive(
         byte3_to_int3(position),
         chunk_block_position);
     entity block = link_table_entity(vodes, block_index + 1);
-    if (data->leaving && vode_fade_back(world, data, octree, block, position)) {
+    if (data->leaving && vode_fade_back(world, data, chunk, block, position)) {
         return;
     }
     // a model bigger than a block grows from this voxel, its base: its cube's corner at the voxel's, not centred on it,
@@ -262,7 +241,6 @@ void spawn_vodes_dive(
     }
     spawned_block_vox(
         world,
-        octree,
         chunk,
         block_index,
         block,
@@ -375,7 +353,7 @@ void vodes_spawn_system(iter* it) {
             e,
             &vodes,
             voxels,
-            voxels.tree,
+            *voxels.tree,
             byte3_zero,
             0,
             depth->value,

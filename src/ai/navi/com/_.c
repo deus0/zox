@@ -7,12 +7,9 @@
 #define navi_hot 224        // roads, doorways
 #define navi_unknown 255    // not worked out: nothing's said of it
 
-typedef struct {
-    void* ptr;
-    byte value;
-} NaviOctree;
+typedef octree_node NaviOctree;
 
-zoxc_octree_basic(NaviOctree, navi_unknown);
+zoxc_octree(NaviOctree, navi_unknown);
 zoxc_dirty(NaviOctree);     // its voxels changed, or those round it
 zoxc_system_dirty(NaviOctree);
 zoxc_dirty(NaviBuilt);      // its heat was worked out anew: what's made from it is made again

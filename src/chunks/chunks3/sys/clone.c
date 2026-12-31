@@ -42,10 +42,8 @@ void clone_vox_system(iter* it) {
         spinlock* other_locks[6] = { zox_octree_lock(world, src), NULL, NULL, NULL, NULL, NULL };
         spinlock* locked[7];
         const byte locked_count = zox_lock_voxel_trees(zox_octree_lock(world, e), other_locks, locked);
-        // Each level allocates the branches the next level descends into.
-        for (byte depth = 0; depth <= ndepth->value; depth++) {
-            clone_at_depth_VoxelNode(voctree, soctree, depth, 0);
-        }
+        collapse_VoxelNode(voctree);
+        clone_VoxelNode(voctree, soctree);
         zox_unlock_voxel_trees(locked, locked_count);
         clone_ColorRGBs(colors, colors_source);
         if (zox_has(src, ColorGlows) && zox_has(e, ColorGlows)) {

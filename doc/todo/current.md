@@ -392,8 +392,7 @@ In work ones are in [doing.md](doing.md): far regions unloading then continents,
 ## 5. Features in work
 ## 5b. Content in work
 ## 6. Plans and audits
-8. [ ] [tests] stress tests on fixture blocks (no game data), a stress kind (tst.sh stress), perf_stream_game; then
-      the links table rerun quiet and merged if it holds (doc/plans/octrees.md). The kind is there already
+8. [ ] [tests] stress tests on fixture blocks (no game data), a stress kind (tst.sh stress), perf_stream_game. The kind is there already
       (zox_tst_set_stress), what is missing is a many chunks load on world_only and vox_blocks
 10. [ ] [profile] the fps pass at far 8, 16 (the game's setting) and 24 against 11-20, each profiled
       (doc/howto/profiling.md)

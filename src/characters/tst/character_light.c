@@ -16,8 +16,8 @@ void zox_tst_character_light_check(ecs* world) {
     zox_setv(chunk, BlockScale, 1);
     zox_setv(chunk, Position3D, float3_zero);
     zox_setv(chunk, LightLock, 0);
-    zox_set(chunk, LightOctree, { .value = darklight });
-    zox_set(chunk, BlockLightOctree, { .value = darklight });
+    zox_set(chunk, LightOctree, octree_leaf_init(darklight));
+    zox_set(chunk, BlockLightOctree, octree_leaf_init(darklight));
     set_LightOctree(zox_getm(chunk, LightOctree), depth, head, 255);
     set_LightOctree(zox_getm(chunk, BlockLightOctree), depth, head, 51);
     set_LightOctree(zox_getm(chunk, BlockLightOctree), depth, middle, 128);

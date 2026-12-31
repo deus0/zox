@@ -8,7 +8,7 @@ and blocks already cross chunks (trees). Not started; open questions at the end.
 
 - A chunk's voxel holds a block id. Blocks with a `BlockPrefabLink` are vodes (world blocks: grass, flowers,
   rubble): `spawn_vodes_dive` (vodes3/sys/spawn.c) walks the chunk's `VoxelNode`, and for each vode voxel spawns
-  one entity (`spawned_block_vox`), links the voxel's node to it (`link_node_VoxelNode`, a linked node, see
+  one entity (`spawned_block_vox`), links the voxel to it (`chunk_voxel_set_link`, see
   [octrees.md](../modules/octrees.md)) and parents it to the chunk (non fragmenting).
 - The entity is an instanced renderer (`spawn_block_vox_instanced`): a transform at the voxel and an
   `InstanceLink` to one of the block's model variants (`get_model_variant`), drawn by

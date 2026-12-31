@@ -165,7 +165,7 @@ static void process_node_model_wfc(ecs* world, entity node, entity source, entit
     if (made) {
         VoxelNode* tree = zox_getm(model, VoxelNode);
         if (detail || mask) {
-            close_VoxelNode(tree);
+            collapse_VoxelNode(tree);
             create_VoxelNode(tree);
         }
         for (int z = 0; z < size.z; z++)

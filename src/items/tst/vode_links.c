@@ -120,7 +120,7 @@ static inline byte zox_tst_vl_links_ok(ecs* world, byte log) {
             continue;
         }
         uint valid, fails = 0;
-        const uint count = chunk_voxel_links_count(world, chunk, &valid);
+        const uint count = zox_tst_voxel_links_count(world, chunk, &valid);
         const uint children = zox_tst_vl_children(world, chunk, &fails);
         const byte good = valid == count && !fails && children == count;
         ok &= good;
@@ -152,7 +152,7 @@ static inline void zox_tst_vl_check_saves(ecs* world) {
         byte3 local;
         const entity chunk = zox_tst_vl_local(world, block, &local);
         VoxelNode node;
-        octree_create(&node, sizeof(VoxelNode), 0);
+        node = octree_leaf(0);
         BlockDatas datas = { 0 };
         spinlock_init(&datas.lock);
         const byte loaded = load_chunk(world, zox_tst_world_realm, zox_getv(chunk, ChunkPosition), depth, (chunk_voxels) { &node }, &datas, NULL);

@@ -19,7 +19,7 @@ static entity zox_tst_path_field(ecs* world, byte hills) {
     for (byte i = 0; i < zox_tst_path_chunks; i++) for (byte j = 0; j < zox_tst_path_chunks; j++) {
         const entity chunk = zox_new();
         zox_set(chunk, VoxelNodeQueue, { 0 });
-        zox_set(chunk, NaviOctree, { NULL, navi_none });
+        zox_set(chunk, NaviOctree, octree_leaf_init(navi_none));
         NaviOctree* heat = zox_getm(chunk, NaviOctree);
         for (byte x = 0; x < 16; x++) for (byte z = 0; z < 16; z++) {
             const int2 at = { i * 16 + x, j * 16 + z };

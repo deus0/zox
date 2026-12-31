@@ -269,8 +269,8 @@ static inline void zox_tst_cmf_light_probe(ecs* world, entity chunk, char* text,
             ground = y;
         }
     }
-    int n = snprintf(text, length, "light tree root [%i] open [%i], ground at [%i], over it by depth:", lights->value,
-        has_children_LightOctree(lights), ground);
+    int n = snprintf(text, length, "light tree root [%i] open [%i], ground at [%i], over it by depth:", octree_value(*lights),
+        octree_is_open(*lights), ground);
     const entity above = zox_get(chunk, ChunkNeighbors)->value[direction_up];
     if (zox_valid(above) && zox_has(above, LightOctree)) {
         const LightOctree* above_lights = zox_get(above, LightOctree);
@@ -293,7 +293,7 @@ static inline void zox_tst_cmf_light_probe(ecs* world, entity chunk, char* text,
         n += snprintf(text + n, length - n, " above's bottom row: solid [%i] sunlit [%i] dark air [%i] of [%i];",
             solid, sunlit, dark_air, above_size * above_size);
         n += snprintf(text + n, length - n, " above: depth [%i] root [%i] open [%i] its bottom middle [%i] generate [%i] lod dirty [%i];",
-            above_depth, above_lights->value, has_children_LightOctree(above_lights),
+            above_depth, octree_value(*above_lights), octree_is_open(*above_lights),
             getv_LightOctree(above_lights, above_depth, (byte3) { above_size / 2, 0, above_size / 2 }),
             zox_has(above, Generating) ? zox_getv(above, GenerateCounter) : -1,
             zox_has(above, ChunkLodDirty) ? zox_getv(above, ChunkLodDirty) : -1);
@@ -321,7 +321,7 @@ static inline void zox_tst_cmf_log(ecs* world, const char* what, entity chunk, e
         zox_tst_cmf_frames, zox_tst_cmf_stage, what, p.x, p.y, p.z, zox_getv(material, BlockMaterial), zox_has(chunk, ChunkLodDirty) ? zox_getv(chunk, ChunkLodDirty) : -1,
         zox_getv(chunk, RenderDepth), before, zox_tst_cmf_last_read, zox_tst_cmf_last_indices, zox_tst_cmf_last_wanted, zox_tst_cmf_last_room,
         zox_has(chunk, Generating) ? zox_getv(chunk, GenerateCounter) : -1, zox_getv(chunk, NodeDepth),
-        has_children_VoxelNode(zox_get(chunk, VoxelNode)) ? "split " : "closed ", zox_get(chunk, VoxelNode)->value);
+        octree_is_open(*zox_get(chunk, VoxelNode)) ? "split " : "closed ", octree_value(*zox_get(chunk, VoxelNode)));
     entity meshes[zox_chunk_meshes_max];
     const uint count = zox_get_children_by_id(world, material, meshes, zox_chunk_meshes_max, zox_id(ChunkMesh));
     for (uint j = 0; j < count && n < 480; j++) {

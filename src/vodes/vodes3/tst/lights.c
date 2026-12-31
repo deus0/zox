@@ -24,7 +24,7 @@ int zox_tst_bvl_darkens = 0;        // times the chunk was darkened (the lights 
 static inline void zox_tst_bvl_darken(ecs* world, entity chunk) {
     LightOctree* lights = zox_getm(chunk, LightOctree);
     collapse_LightOctree(lights);
-    lights->value = darklight;
+    octree_set_value(lights, darklight);
     zox_add(chunk, LightOctreeDirty);
     zox_tst_bvl_darkens++;
 }
@@ -263,12 +263,8 @@ void zox_tst_bvl_sampling_check(ecs* world) {
     (void) world;
     const byte depth = 3;
     const byte length = octree_size(depth);
-    LightOctree chunk;
-    create_LightOctree(&chunk);
-    chunk.value = darklight;
-    LightOctree neighbor;
-    create_LightOctree(&neighbor);
-    neighbor.value = darklight;
+    LightOctree chunk = octree_leaf(darklight);
+    LightOctree neighbor = octree_leaf(darklight);
     const LightOctree* none[6] = { 0 };
     const LightOctree* neighbors[6] = { 0 };
     neighbors[direction_right] = &neighbor;

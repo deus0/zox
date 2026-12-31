@@ -20,32 +20,31 @@ static inline ushort chunk_block_at(chunk_voxels voxels, byte place) {
     return !voxels.blocks ? place : place < voxels.blocks->length ? voxels.blocks->value[place] : 0;
 }
 
-// the block a node of its tree is, an open one's its commonest child's (a coarse lod's), air for no node
-static inline ushort chunk_block_of(chunk_voxels voxels, const VoxelNode* node) {
-    return node ? chunk_block_at(voxels, node->value) : 0;
+// the block a node of its tree is, an open one's its commonest child's (a coarse lod's)
+static inline ushort chunk_block_of(chunk_voxels voxels, VoxelNode node) {
+    return chunk_block_at(voxels, octree_value(node));
 }
 
+// air outside it, or without a tree
 static inline ushort chunk_voxel(chunk_voxels voxels, byte depth, byte3 position) {
     return chunk_block_of(voxels, get_VoxelNode(voxels.tree, depth, position));
 }
 
 // marks the places its voxels have
-static void chunk_places_used(const VoxelNode* node, byte* used) {
-    const VoxelNode* kids = get_children_VoxelNode(node);
-    if (!kids) {
-        used[node->value] = 1;
+static inline void chunk_places_used(VoxelNode node, byte* used) {
+    if (!octree_is_open(node)) {
+        used[octree_value(node)] = 1;
+        return;
     }
-    for (byte i = 0; kids && i < octree_length; i++) {
-        chunk_places_used(&kids[i], used);
+    if (octree_has_voxels(node)) {
+        const byte* voxels = &octree_voxels_at(node)->voxels[0][0];
+        for (byte i = 0; i < octree_length * octree_length; i++) {
+            used[voxels[i]] = 1;
+        }
+        return;
     }
-}
-
-// each node's place to where it went
-static void chunk_places_move(VoxelNode* node, const byte* to) {
-    node->value = to[node->value];
-    VoxelNode* kids = get_children_VoxelNode(node);
-    for (byte i = 0; kids && i < octree_length; i++) {
-        chunk_places_move(&kids[i], to);
+    for (byte i = 0; i < octree_length; i++) {
+        chunk_places_used(octree_child(node, i), used);
     }
 }
 
@@ -53,7 +52,7 @@ static void chunk_places_move(VoxelNode* node, const byte* to) {
 void chunk_blocks_clear_unused(chunk_voxels voxels) {
     optimize_VoxelNode(voxels.tree);    // an open node's is one of its voxels', not one from before an edit
     byte to[chunk_places_max] = { 0 };
-    chunk_places_used(voxels.tree, to);
+    chunk_places_used(*voxels.tree, to);
     to[0] = 0;
     int kept = 1;
     for (int place = 1; place < voxels.blocks->length; place++) {
@@ -62,7 +61,7 @@ void chunk_blocks_clear_unused(chunk_voxels voxels) {
             to[place] = kept++;
         }
     }
-    chunk_places_move(voxels.tree, to);
+    octree_map_values(voxels.tree, to);
     resize_ChunkBlocks(voxels.blocks, kept);
 }
 
@@ -96,12 +95,12 @@ static inline int chunk_block_place(chunk_voxels voxels, ushort block) {
     return voxels.blocks->length - 1;
 }
 
-// 1 if it's set, 0 with no place left for its kind (or where a link is in the way)
+// 1 if it's set, 0 with no place left for its kind
 //  - clean: what's opened on the way to it is air (a generator going over a coarser lod's), else what it was
 static inline byte set_chunk_voxel(chunk_voxels voxels, byte depth, byte3 position, ushort block, byte clean) {
     const int place = chunk_block_place(voxels, block);
     return place >= 0 && (clean ? set_clean_VoxelNode(voxels.tree, depth, position, place) :
-        set_VoxelNode(voxels.tree, depth, position, place) != NULL);
+        set_VoxelNode(voxels.tree, depth, position, place));
 }
 
 // are there places for all of these kinds: asked before an item's taken to be placed (items/fun/multi_block.c)
@@ -110,7 +109,7 @@ byte chunk_takes_blocks(chunk_voxels voxels, const ushort* blocks, int count) {
         return 1;
     }
     byte used[chunk_places_max] = { 1 };
-    chunk_places_used(voxels.tree, used);
+    chunk_places_used(*voxels.tree, used);
     int left = chunk_places_max;
     for (int place = 0; place < voxels.blocks->length; place++) {
         left -= used[place];
@@ -148,18 +147,18 @@ static inline void chunk_voxels_fill(chunk_voxels voxels, byte depth, byte stop,
     for (int place = 0; !voxels.blocks && place < chunk_places_max; place++) {
         blocks[place] = place;
     }
-    octree_fill_grid_stop(voxels.tree, sizeof(VoxelNode), octree_type_offset_VoxelNode, 0, depth, int3_zero, origin,
+    octree_fill_grid_stop(*voxels.tree, 0, depth, int3_zero, origin,
         grid, blocks, length, 0, stop);
 }
 
 // is a node air: the first place is, so it asks no list (an unlocked look, a list moves as it grows)
-static inline byte chunk_node_is_air(const VoxelNode* node) {
-    return !node->value;
+static inline byte chunk_node_is_air(VoxelNode node) {
+    return !octree_value(node);
 }
 
 // is it one node of air, or not there
 static inline byte chunk_is_air(chunk_voxels voxels) {
-    return !voxels.tree || (chunk_node_is_air(voxels.tree) && is_closed_VoxelNode(voxels.tree));
+    return !voxels.tree || (chunk_node_is_air(*voxels.tree) && !octree_is_open(*voxels.tree));
 }
 
 // a system's row's, as zox_sys_i and zox_sys_o: after its zox_sys_in or zox_sys_out(VoxelNode) and (ChunkBlocks), that one an

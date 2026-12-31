@@ -38,11 +38,11 @@ static inline void chunk_lights_clear(ecs* world, entity chunk) {
     LightOctree* lights = zox_getm(chunk, LightOctree);
     LightLock* lock = zox_getm(chunk, LightLock);
     spin_lock(&lock->value);
-    lights->value = darklight;
+    octree_set_value(lights, darklight);
     collapse_LightOctree(lights);
     if (zox_has(chunk, BlockLightOctree)) {     // blocks' light too: its emitters light it again
         BlockLightOctree* block_lights = zox_getm(chunk, BlockLightOctree);
-        block_lights->value = darklight;
+        octree_set_value(block_lights, darklight);
         collapse_BlockLightOctree(block_lights);
     }
     spin_unlock(&lock->value);

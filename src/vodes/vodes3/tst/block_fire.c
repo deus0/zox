@@ -16,8 +16,7 @@ static inline void zox_tst_bf_set(ecs* world, entity chunk, byte i, byte value) 
 }
 
 static inline entity zox_tst_bf_vode(ecs* world, entity chunk, byte i) {
-    const VoxelNode* node = get_VoxelNode(zox_get(chunk, VoxelNode), zox_getv(chunk, NodeDepth), zox_tst_bf_at(i));
-    return node && is_linked_VoxelNode(node) ? get_entity_VoxelNode(node) : 0;
+    return chunk_voxel_link(world, chunk, zox_tst_bf_at(i));
 }
 
 // a particle within a block of a place

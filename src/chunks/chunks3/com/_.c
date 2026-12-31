@@ -57,11 +57,8 @@ zoxc_arrayd(MaterialIDs, byte);
 zoxc_arrayd(BlockDatas, byte);
 // blocks switched on in their chunk (a door open, a gravity cube on), a byte a voxel, 0 off (fun/active.c): saved with
 //  it; later a wire's power level. Nothing on: one node, 0
-typedef struct {
-    void* ptr;
-    byte value;
-} ActiveOctree;
-zoxc_octree_basic(ActiveOctree, 0);
+typedef octree_node ActiveOctree;
+zoxc_octree(ActiveOctree, 0);
 
 // ChunkLodDirty
 // - chunk_lod_system
@@ -100,6 +97,7 @@ void zox_components_chunks3(ecs* world) {
     zoxd_octree(VoxelNode);
     zoxd(VoxelNodeLock);
     zoxd_arrayd(ChunkBlocks);
+    zoxd_hashmap(VoxelLinks);
     zoxd_octree(BoneNode);
     zoxd_octree(MaskOctree);
     zoxd_arrayd(CombineOver);

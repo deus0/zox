@@ -105,13 +105,13 @@ static inline void zox_tst_splace_check_file(ecs* world, entity chunk) {
         fclose(file);
     }
     free(path);
-    VoxelNode voxels = { 0 };
+    VoxelNode voxels = octree_leaf_init(0);
     BlockDatas datas = { 0 };
-    ActiveOctree actives = { 0 };
+    ActiveOctree actives = octree_leaf_init(0);
     zox_tst_check(load_chunk(world, zox_tst_world_realm, zox_getv(chunk, ChunkPosition), zox_getv(chunk, NodeDepth), (chunk_voxels) { &voxels }, &datas, &actives), "no chunk file");
     zox_tst_splace_check_words(&datas, "loaded");
     collapse_ActiveOctree(&actives);
-    close_VoxelNode(&voxels);
+    collapse_VoxelNode(&voxels);
     free(datas.value);
 }
 

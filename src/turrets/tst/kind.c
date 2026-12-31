@@ -55,8 +55,7 @@ static entity zox_tst_turret_under(ecs* world, entity e, entity tag) {
 
 // the block vox at a voxel, 0 none
 static entity zox_tst_turret_vode(ecs* world, entity chunk, byte3 at) {
-    const VoxelNode* node = get_VoxelNode(zox_get(chunk, VoxelNode), zox_getv(chunk, NodeDepth), at);
-    return node && is_linked_VoxelNode(node) ? get_entity_VoxelNode(node) : 0;
+    return chunk_voxel_link(world, chunk, at);
 }
 
 static inline entity zox_tst_turret_head(ecs* world, entity turret) {

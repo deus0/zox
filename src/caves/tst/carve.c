@@ -21,7 +21,7 @@ static entity zox_tst_cc_chunk(ecs* world, int x, byte depth, byte loaded) {
     zox_setv(e, ChunkPosition, ((int3) { x, -world_height_default, 0 }));
     initialize_voxel_lock(world, e);
     zox_add(e, VoxelNode);
-    octree_create(zox_getm(e, VoxelNode), sizeof(VoxelNode), 1);
+    *zox_getm(e, VoxelNode) = octree_leaf(1);
     zox_set_link(world, e, TunkLink, zox_tst_cc_tunk);
     if (loaded) {
         zox_add(e, Loaded);

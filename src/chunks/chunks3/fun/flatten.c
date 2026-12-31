@@ -3,7 +3,7 @@
 
 // returns the node count, the nodes malloced into *out (free them), 0 on failure
 static inline uint flatten_VoxelNode(const VoxelNode* root, uint** out) {
-    return flatten_octree(root, sizeof(VoxelNode), octree_type_offset_VoxelNode, 0, out);
+    return flatten_octree(root, 0, out);
 }
 
 // the voxel at position, at depth, from flat nodes (air past the edge)

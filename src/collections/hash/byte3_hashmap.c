@@ -10,3 +10,8 @@ uint get_byte3_hash(byte3 input) {
         ((uint) input.y << 8) |
         (uint) input.z;
 }
+
+// back to the key, for those who go over a map's pairs
+static inline byte3 byte3_of_hash(uint hash) {
+    return (byte3) { hash >> 16, hash >> 8, hash };
+}

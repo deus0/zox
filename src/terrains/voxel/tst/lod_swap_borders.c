@@ -114,7 +114,7 @@ static inline void zox_tst_lsb_generate(ecs* world, entity chunk, byte solid) {
     zox_octree_lock_begin(lock);
     const chunk_voxels voxels = chunk_voxels_of(world, chunk);
     collapse_VoxelNode(voxels.tree);
-    voxels.tree->value = 0;
+    *voxels.tree = octree_leaf(0);
     for (int x = 0; x < length; x++) for (int z = 0; z < length; z++) {
         const int height = zox_tst_lsb_height(c.x * side + x * scale, c.z * side + z * scale);
         for (int y = 0; y < length; y++) {

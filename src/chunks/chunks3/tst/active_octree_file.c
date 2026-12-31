@@ -37,7 +37,7 @@ static void zox_tst_active_octree_file_check(ecs* world) {
     zox_tst_check(fread(&section, 1, 1, file) == 1 && section == active_octree_section, "the section byte read [%i], the tree's is [%i]", section, active_octree_section);
     ActiveOctree loaded;
     create_ActiveOctree(&loaded);
-    zox_tst_check(load_active_octree(file, &loaded, 0), "loading the two places failed");
+    zox_tst_check(load_active_octree(file, &loaded), "loading the two places failed");
     for (byte i = 0; i < 2; i++) {
         zox_tst_check(getv_ActiveOctree(&loaded, 1, places[i]) == 1, "place %i didn't come back", i);
     }
@@ -60,7 +60,7 @@ static void zox_tst_active_octree_file_check(ecs* world) {
     rewind(file);
     ActiveOctree after;
     create_ActiveOctree(&after);
-    zox_tst_check(!load_active_octree(file, &after, 0), "loading 0 bytes read [%i]", load_active_octree(file, &after, 0));
+    zox_tst_check(!load_active_octree(file, &after), "loading 0 bytes read [%i]", load_active_octree(file, &after));
     zox_tst_check(!active_octree_any(&after), "after loading 0 bytes the tree reads [%i] for anything on", active_octree_any(&after));
     fclose(file);
     collapse_ActiveOctree(&empty);

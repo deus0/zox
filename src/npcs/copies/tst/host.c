@@ -11,7 +11,7 @@ static byte zox_tst_lan_host_npcs_spawned(ecs* world) {
     int zones = 0, waits = 0;
     zox_each_begin(NpcSpawnZone);
         const VoxelNode* voxels = zox_has(e, VoxelNode) ? zox_get(e, VoxelNode) : NULL;
-        const byte on = zox_getv(e, NpcSpawnZone) && voxels && has_children_VoxelNode(voxels) && voxels->value;
+        const byte on = zox_getv(e, NpcSpawnZone) && voxels && octree_is_open(*voxels) && octree_value(*voxels);
         zones += on;
         waits += (on && !zox_has(e, CharactersSpawned)) || zox_has(e, NpcSpawnZoneDirty) || zox_has(e, NpcSpawnZoneUpdate);
     zox_each_end();

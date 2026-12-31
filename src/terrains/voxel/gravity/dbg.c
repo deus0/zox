@@ -26,7 +26,7 @@ void gravity_debug_system(iter* it) {
         if (distance->value > 1) {
             continue;
         }
-        const debug_octree_style style = { sizeof(GravityOctree), octree_type_offset_GravityOctree, 0, 0, depth->value,
+        const debug_octree_style style = { depth->value,
             gravity_default, 0, gravity_debug_color };
         debug_octree(world, &style, field, NULL, position->value, scale->value * octree_size(depth->value));
     }

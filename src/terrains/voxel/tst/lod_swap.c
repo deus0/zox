@@ -63,7 +63,7 @@ static inline void zox_tst_ls_log_hole(ecs* world, entity chunk, entity old, byt
     const chunk_voxels voxels = chunk_voxels_of(world, chunk);
     int n = snprintf(text, sizeof(text), "hole [%i] why [%i] lod dirty [%i] depth [%i] node depth [%i] voxels [%s%i] meshes:",
         zox_tst_ls_holes, why, zox_has(chunk, ChunkLodDirty) ? zox_getv(chunk, ChunkLodDirty) : -1, zox_getv(chunk, RenderDepth),
-        zox_getv(chunk, NodeDepth), has_children_VoxelNode(voxels.tree) ? "split " : "solid ", chunk_block_of(voxels, voxels.tree));
+        zox_getv(chunk, NodeDepth), octree_is_open(*voxels.tree) ? "split " : "solid ", chunk_block_of(voxels, *voxels.tree));
     entity it_meshes[zox_chunk_meshes_max];
     const uint it_count = get_chunk_meshes(world, chunk, it_meshes);
     for (uint j = 0; j < it_count && n < 480; j++) {
@@ -177,7 +177,7 @@ static byte zox_tst_lod_refine_border_ready(ecs* world) {
         zox_set(zox_tst_refining_chunk, ChunkNeighbors, { { zox_tst_border_neighbor } });
         zox_setv(zox_tst_refining_chunk, NodeDepth, 1);
         zox_setv(zox_tst_refining_chunk, RenderDepth, 2);
-        zox_set(zox_tst_refining_chunk, LightOctree, { .value = darklight });
+        zox_set(zox_tst_refining_chunk, LightOctree, octree_leaf_init(darklight));
         zox_setv(zox_tst_refining_chunk, LightLock, 0);
         zox_setv(zox_tst_refining_chunk, ChunkLodDirty, zox_chunk_lod_dirty_start);
         return 0;

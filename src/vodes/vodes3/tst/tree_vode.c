@@ -72,8 +72,7 @@ static byte zox_tst_tree_start(ecs* world) {
 }
 
 static byte zox_tst_tree_find(ecs* world) {
-    const VoxelNode* node = get_VoxelNode(zox_get(zox_tst_tree.chunk, VoxelNode), zox_getv(zox_tst_tree.chunk, NodeDepth), zox_tst_tree.base);
-    zox_tst_tree.vode = node && is_linked_VoxelNode(node) ? get_entity_VoxelNode(node) : 0;
+    zox_tst_tree.vode = chunk_voxel_link(world, zox_tst_tree.chunk, zox_tst_tree.base);
     return zox_valid(zox_tst_tree.vode) && zox_is_linked_any(world, zox_tst_tree.vode, ModelLink);
 }
 

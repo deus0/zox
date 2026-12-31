@@ -19,7 +19,7 @@ static void zox_tst_rf_generate(ecs* world, entity chunk) {
     zox_octree_lock_begin(lock);
     const chunk_voxels voxels = chunk_voxels_of(world, chunk);
     collapse_VoxelNode(voxels.tree);
-    voxels.tree->value = 0;
+    *voxels.tree = octree_leaf(0);
     for (int x = zox_tst_rf_wall(depth) ? 0 : length / 2; x < length; x++)
     for (int y = 0; y < length; y++) for (int z = 0; z < length; z++) {
         set_chunk_voxel(voxels, depth, (byte3) { x, y, z }, zox_tst_sf_solid, 1);

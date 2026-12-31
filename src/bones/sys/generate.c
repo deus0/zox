@@ -25,14 +25,14 @@ static inline byte bone_parts_at(const bone_parts* b, int3 g) {
 
 // the bone most of a node's solid children are (the lowest when equal), 255 if all air: a coarser lod's voxel takes
 //  it, an open node's own value is whatever it had before it opened (faces got another part's bone, tst chest_weights)
-static inline byte bone_parts_most(const CombineBones* table, const BoneNode* node) {
-    if (!has_children_BoneNode(node)) {
-        return !node->value ? 255 : node->value - 1 < table->length ? table->value[node->value - 1] : 0;
+static inline byte bone_parts_most(const CombineBones* table, BoneNode node) {
+    if (!octree_is_open(node)) {
+        const byte value = octree_value(node);
+        return !value ? 255 : value - 1 < table->length ? table->value[value - 1] : 0;
     }
-    const BoneNode* kids = get_children_BoneNode(node);
     byte bones[octree_length], counts[octree_length], count = 0, best = 255;
     for (byte i = 0; i < octree_length; i++) {
-        const byte bone = bone_parts_most(table, &kids[i]);
+        const byte bone = bone_parts_most(table, octree_child(node, i));
         if (bone == 255) {
             continue;
         }
@@ -53,13 +53,12 @@ static inline byte bone_parts_most(const CombineBones* table, const BoneNode* no
 }
 
 // BoneNode's bones into a grid at depth (an octree walk a lookup was 31ms a body, 8 a vertex)
-static inline void bone_parts_fill(byte* grid, int length, const CombineBones* table, const BoneNode* node, byte depth,
+static inline void bone_parts_fill(byte* grid, int length, const CombineBones* table, BoneNode node, byte depth,
     byte target, int3 position)
 {
-    if (depth < target && has_children_BoneNode(node)) {
-        const BoneNode* kids = get_children_BoneNode(node);
+    if (depth < target && octree_is_open(node)) {
         for (byte i = 0; i < octree_length; i++) {
-            bone_parts_fill(grid, length, table, &kids[i], depth + 1, target,
+            bone_parts_fill(grid, length, table, octree_child(node, i), depth + 1, target,
                 octree_child_position_int3(position, i));
         }
         return;
@@ -229,7 +228,7 @@ byte generate_weights_parts(ecs* world, entity vox, byte depth, const MeshIndici
     // the vox's octrees locked while read, the combine writes them (thread_safety.md)
     spinlock* lock = zox_octree_lock(world, vox);
     zox_octree_read_begin(lock);
-    bone_parts_fill(grid, length, table, zox_get(vox, BoneNode), 0, depth, int3_zero);
+    bone_parts_fill(grid, length, table, *zox_get(vox, BoneNode), 0, depth, int3_zero);
     zox_octree_read_end(lock);
     for (int i = 0; i < verts->length; i += 4) {
         const int* face = &indicies->value[i / 4 * 6];

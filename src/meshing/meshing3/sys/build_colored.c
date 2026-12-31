@@ -39,8 +39,8 @@ byte is_adjacent_all_solid(
     byte direction,
     byte depth)
 {
-    const VoxelNode* adjacent_node = get_neighbor_VoxelNode(node, neighbors, direction, int3_to_byte3(position), depth);
-    if (!adjacent_node) {
+    VoxelNode adjacent_node;
+    if (!get_neighbor_VoxelNode(node, neighbors, direction, int3_to_byte3(position), depth, &adjacent_node)) {
         return edge;
     }
     byte reversed = reverse_direction(direction);
@@ -61,35 +61,31 @@ byte is_adjacent_all_solid(
 
 typedef struct {
     byte max_depth;
-    const VoxelNode** levels[zox_vox_grid_max_depth + 1];
+    VoxelNode* levels[zox_vox_grid_max_depth + 1];  // zeroed: air, a border of it round each
 } vox_pyramid;
 
 static inline int vox_grid_index(int length, int x, int y, int z) {
     return ((x + 1) * (length + 2) + (y + 1)) * (length + 2) + (z + 1);
 }
 
-static inline const VoxelNode* vox_pyramid_get(const vox_pyramid* pyramid, byte depth, int x, int y, int z) {
+static inline VoxelNode vox_pyramid_get(const vox_pyramid* pyramid, byte depth, int x, int y, int z) {
     return pyramid->levels[depth][vox_grid_index(octree_size(depth), x, y, z)];
 }
 
-static void fill_vox_pyramid(vox_pyramid* pyramid, const VoxelNode* node, byte depth, int3 position) {
-    if (!node) {
-        return;
-    }
+static void fill_vox_pyramid(vox_pyramid* pyramid, VoxelNode node, byte depth, int3 position) {
     pyramid->levels[depth][vox_grid_index(octree_size(depth), position.x, position.y, position.z)] = node;
     if (depth == pyramid->max_depth) {
         return;
     }
-    if (has_children_VoxelNode(node)) {
-        const VoxelNode* kids = get_children_VoxelNode(node);
+    if (octree_is_open(node)) {
         for (byte i = 0; i < octree_length; i++) {
             const int3 child_position = octree_child_position_int3(position, i);
-            fill_vox_pyramid(pyramid, &kids[i], depth + 1, child_position);
+            fill_vox_pyramid(pyramid, octree_child(node, i), depth + 1, child_position);
         }
         return;
     }
-    // air below reads as no node, the same to faces and ao
-    if (!node->value) {
+    // its levels are air already
+    if (!octree_value(node)) {
         return;
     }
     // a leaf: it's the node all the way down
@@ -97,7 +93,7 @@ static void fill_vox_pyramid(vox_pyramid* pyramid, const VoxelNode* node, byte d
         const int size = octree_size(level - depth);
         const int length = octree_size(level);
         const int3 start = int3_scale(position, size);
-        const VoxelNode** grid = pyramid->levels[level];
+        VoxelNode* grid = pyramid->levels[level];
         for (int x = start.x; x < start.x + size; x++) {
             for (int y = start.y; y < start.y + size; y++) {
                 for (int z = start.z; z < start.z + size; z++) {
@@ -137,10 +133,7 @@ static inline byte vox_lookup_adjacent_solid(const vox_lookup* lookup, byte dept
     if (lookup->neighbors && !vox_lookup_inside(depth, adjacent)) {
         return is_adjacent_all_solid(lookup->materials, lookup->material, 0, lookup->noctrees, lookup->root, p, direction, depth);
     }
-    const VoxelNode* node = vox_pyramid_get(lookup->pyramid, depth, adjacent.x, adjacent.y, adjacent.z);
-    if (!node) {
-        return 0;
-    }
+    const VoxelNode node = vox_pyramid_get(lookup->pyramid, depth, adjacent.x, adjacent.y, adjacent.z);
     const byte reversed = reverse_direction(direction);
     return get_node_sides_all_hide(lookup->materials, lookup->material, node, reversed >> 1, reversed & 1, 8);
 }
@@ -150,10 +143,11 @@ static inline byte vox_lookup_solid(const vox_lookup* lookup, byte depth, int3 p
     if (!vox_lookup_inside(depth, p)) {
         return 0;
     }
-    const VoxelNode* node = lookup->pyramid ? vox_pyramid_get(lookup->pyramid, depth, p.x, p.y, p.z) :
+    const VoxelNode node = lookup->pyramid ? vox_pyramid_get(lookup->pyramid, depth, p.x, p.y, p.z) :
         get_VoxelNode(lookup->root, depth, int3_to_byte3(p));
     // see through voxels don't darken corners
-    return node && node->value > 0 && (!lookup->materials || lookup->materials[node->value] == zox_block_material_solid);
+    const byte value = octree_value(node);
+    return value && (!lookup->materials || lookup->materials[value] == zox_block_material_solid);
 }
 
 // a voxel's faces from the pyramid alone (a model with no neighbour chunks, most of them): its border is air, every
@@ -166,9 +160,9 @@ static inline void build_voxel_faces_pyramid(const vox_pyramid* pyramid, mesh_co
     byte hidden = 1;
     for (byte direction = 0; direction < 6; direction++) {
         const int3 adjacent = move_position(p, direction);
-        const VoxelNode* node = vox_pyramid_get(pyramid, depth, adjacent.x, adjacent.y, adjacent.z);
+        const VoxelNode node = vox_pyramid_get(pyramid, depth, adjacent.x, adjacent.y, adjacent.z);
         const byte reversed = reverse_direction(direction);
-        nsolids[direction] = node && get_node_sides_all_hide(NULL, zox_block_material_solid, node, reversed >> 1, reversed & 1, 8);
+        nsolids[direction] = get_node_sides_all_hide(NULL, zox_block_material_solid, node, reversed >> 1, reversed & 1, 8);
         hidden &= nsolids[direction];
     }
     if (hidden) {
@@ -177,8 +171,8 @@ static inline void build_voxel_faces_pyramid(const vox_pyramid* pyramid, mesh_co
     byte naos[27];
     byte i = 0;
     for (sbyte x = -1; x <= 1; x++) for (sbyte y = -1; y <= 1; y++) for (sbyte z = -1; z <= 1; z++) {
-        const VoxelNode* node = vox_pyramid_get(pyramid, depth, p.x + x, p.y + y, p.z + z);
-        naos[i++] = (x || y || z) && node && node->value > 0;
+        const VoxelNode node = vox_pyramid_get(pyramid, depth, p.x + x, p.y + y, p.z + z);
+        naos[i++] = (x || y || z) && octree_value(node);
     }
     const float3 positionf = byte3_to_float3(position);
     for (byte direction = 0; direction < 6; direction++) {
@@ -252,7 +246,7 @@ static void build_voxel_faces_colored(const vox_lookup* lookup, mesh_colored_bui
 //  the target depth; greedy meshing merges them after, fun/greedy.c)
 static void build_voxel_mesh_dig(
     const vox_lookup* lookup,
-    const VoxelNode* voxels,
+    VoxelNode voxels,
     const ColorRGBs* vcolors,
     mesh_colored_build_data* mesh,
     byte target_depth,
@@ -261,12 +255,8 @@ static void build_voxel_mesh_dig(
     float3 bounds_offset,
     float scale)
 {
-    if (!voxels) {
-        return;
-    }
-    const byte has_vkids = has_children_VoxelNode(voxels);
-    const VoxelNode* vkids = has_vkids ? get_children_VoxelNode(voxels): NULL;
-    if (!has_vkids && !voxels->value) {
+    const byte value = octree_value(voxels);
+    if (!octree_is_open(voxels) && !value) {
         return;
     }
     if (depth < target_depth) {
@@ -274,19 +264,18 @@ static void build_voxel_mesh_dig(
         scale *= 0.5f;
         byte3_multiply_byte(&position, 2);
         for (byte i = 0; i < octree_length; i++) {
-            const VoxelNode* child_voxels = has_vkids ? &vkids[i] : voxels;
-            build_voxel_mesh_dig(lookup, child_voxels, vcolors, mesh, target_depth, depth,
+            build_voxel_mesh_dig(lookup, octree_part(voxels, i), vcolors, mesh, target_depth, depth,
                 byte3_add(position, octree_positions[i]), bounds_offset, scale);
         }
         return;
     }
-    if (!voxels->value) {
+    if (!value) {
         return;
     }
-    if (lookup->materials && lookup->materials[voxels->value] != lookup->material) {
+    if (lookup->materials && lookup->materials[value] != lookup->material) {
         return;     // another mesh's (another kind)
     }
-    const byte voxel = voxels->value - 1;
+    const byte voxel = value - 1;
     if (voxel >= vcolors->length) {
         zox_logw("Voxel Index OOB: %i >= %i", voxel, vcolors->length);
         return;
@@ -330,15 +319,15 @@ void build_voxel_mesh_material(
     if (pyramid) {
         for (byte depth = 0; depth <= target_depth; depth++) {
             const int glength = octree_size(depth) + 2;
-            grid.levels[depth] = calloc(glength * glength * glength, sizeof(VoxelNode*));
+            grid.levels[depth] = calloc(glength * glength * glength, sizeof(VoxelNode));
         }
-        fill_vox_pyramid(&grid, root, 0, int3_zero);
+        fill_vox_pyramid(&grid, *root, 0, int3_zero);
         lookup.pyramid = &grid;
     }
-    build_voxel_mesh_dig(&lookup, root, vcolors, mesh, target_depth, 0, byte3_zero, bounds_offset, scale);
+    build_voxel_mesh_dig(&lookup, *root, vcolors, mesh, target_depth, 0, byte3_zero, bounds_offset, scale);
     if (pyramid) {
         for (byte depth = 0; depth <= target_depth; depth++) {
-            free((void*) grid.levels[depth]);
+            free(grid.levels[depth]);
         }
     }
 }

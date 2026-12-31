@@ -23,9 +23,7 @@ void zox_tst_octree_debug_check(ecs* world) {
     for (byte i = 0; i < 3; i++) {
         set_VoxelNode(&root, 2, set[i], 1);
     }
-    VoxelNode* linked = getm_VoxelNode(&root, 2, set[1]);
-    link_node_VoxelNode(linked, 123);
-    debug_octree_style style = { sizeof(VoxelNode), octree_type_offset_VoxelNode, 0, 0, 2, 0, 0, zox_tst_octree_debug_count };
+    debug_octree_style style = { 2, 0, 0, zox_tst_octree_debug_count };
     debug_octree(world, &style, &root, NULL, float3_zero, 1);
     zox_tst_check(zox_tst_octree_debug_drawn == 3, "drew [%i] cubes to depth 2, the voxels set are 3", zox_tst_octree_debug_drawn);
     zox_tst_octree_debug_drawn = 0;
@@ -33,8 +31,7 @@ void zox_tst_octree_debug_check(ecs* world) {
     style.ignore = -1;
     debug_octree(world, &style, &root, NULL, float3_zero, 1);
     zox_tst_check(zox_tst_octree_debug_drawn == 1, "drew [%i] cubes to depth 0, expected the root alone", zox_tst_octree_debug_drawn);
-    dispose_node_link_VoxelNode(linked);
-    close_VoxelNode(&root);
+    collapse_VoxelNode(&root);
 }
 
 void zox_tsts_chunks3_debug_octree() {

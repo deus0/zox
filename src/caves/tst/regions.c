@@ -38,11 +38,11 @@ static byte zox_tst_cave_open(ecs* world, int3 block, byte count) {
     const int3 low = int3_scale(chunk, 16);
     if (count != last_count || !int3_equals(chunk, last)) {
         if (last_count) {
-            close_VoxelNode(&voxels);
+            collapse_VoxelNode(&voxels);
         }
         last = chunk;
         last_count = count;
-        octree_create(&voxels, sizeof(VoxelNode), 1);
+        voxels = octree_leaf(1);
         CaveSegments segments = { 0 };
         for (byte i = 0; i < count; i++) {
             const int2 at = zox_getv(zox_tst_cave_regions[i], BlockPosition2), size = zox_getv(zox_tst_cave_regions[i], BlockSize2);

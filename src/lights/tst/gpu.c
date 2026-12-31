@@ -93,7 +93,7 @@ static inline void zox_tst_gpu_scene_lights(LightOctree* lights, byte depth, con
             }
         }
     }
-    octree_create(lights, sizeof(LightOctree), darklight);
+    *lights = octree_leaf(darklight);
     for (int x = 0; x < length; x++) for (int y = 0; y < length; y++) for (int z = 0; z < length; z++) {
         const byte l = light[zox_tst_gpu_cell(x, y, z)];
         if (l != darklight) {
@@ -119,8 +119,8 @@ static inline void zox_tst_gpu_light_scene(VoxelNode* voxels, LightOctree* light
 // smooth_lights' corner case, on a depth 2 chunk: a floor voxel, two solid edges, a bright corner between them
 static inline void zox_tst_gpu_light_corner(VoxelNode* voxels, LightOctree* lights) {
     const byte depth = 2;
-    octree_create(voxels, sizeof(VoxelNode), 0);
-    octree_create(lights, sizeof(LightOctree), darklight);
+    *voxels = octree_leaf(0);
+    *lights = octree_leaf(darklight);
     set_VoxelNode(voxels, depth, (byte3) { 1, 1, 1 }, 1);
     set_VoxelNode(voxels, depth, (byte3) { 0, 2, 1 }, 1);
     set_VoxelNode(voxels, depth, (byte3) { 1, 2, 0 }, 1);
@@ -269,8 +269,8 @@ void zox_tst_gpu_mesh_lights_check(ecs* world) {
     zox_tst_gpu_alone27(&voxels, &lights, voxels27, lights27);
     zox_tst_gpu_light_corner(&voxels, &lights);
     zox_tst_gpu_light_compare(&mesher, voxels27, lights27, &solidity, 2, "corner");
-    close_VoxelNode(&voxels);
-    close_LightOctree(&lights);
+    collapse_VoxelNode(&voxels);
+    collapse_LightOctree(&lights);
     zox_tst_gpu_light_scene(&voxels, &lights, depth);
     for (int d = depth; d >= depth - 2; d--) {
         zox_tst_gpu_light_compare(&mesher, voxels27, lights27, &solidity, d, "terrain");
@@ -294,8 +294,8 @@ void zox_tst_gpu_mesh_lights_check(ecs* world) {
     }
     const double lit_ms = (get_time_ms() - start) / runs;
     zox_log("[tst] [metric] gpu_mesh_lights terrain depth [%i]: gpu unlit [%.3fms], lit [%.3fms] (both with the grid's fill)", depth, unlit_ms, lit_ms);
-    close_VoxelNode(&voxels);
-    close_LightOctree(&lights);
+    collapse_VoxelNode(&voxels);
+    collapse_LightOctree(&lights);
     zox_gpu_dispose_buffer(blocks);
     gpu_mesher_dispose(&mesher);
 }
@@ -350,8 +350,8 @@ byte zox_tst_gpu_light_views_ready(ecs* world) {
         gpu_mesh_smooth_grid(&zox_tst_gpu_light_mesher, &grid, depth, &lighting);
         zox_gpu_dispose_buffer(blocks);
         free(grid.lights);
-        close_VoxelNode(&voxels);
-        close_LightOctree(&lights);
+        collapse_VoxelNode(&voxels);
+        collapse_LightOctree(&lights);
         // the same close up into each copy's cave mouth (the chunk is 2 units, the mouth at its front, low)
         for (int i = 0; i < 4; i++) {
             const float3 mouth = float3_add(zox_tst_gpu_light_position(i), (float3) { 1, 0.6f, 2 });
@@ -520,7 +520,7 @@ static void zox_tst_gpu_stress_update(ecs* world) {
         const byte voxels_change = zox_tst_gpu_stress_voxels || !zox_tst_gpu_stress_has_tree[i];
         if (voxels_change) {
             if (zox_tst_gpu_stress_has_tree[i]) {
-                close_VoxelNode(voxels);
+                collapse_VoxelNode(voxels);
             }
             zox_tst_gpu_scene_voxels(voxels, depth, (zox_tst_gpu_stress_voxels ? (float) time : 0) + i * 1.3f, zox_tst_gpu_stress_solid[i]);
             zox_tst_gpu_stress_has_tree[i] = 1;
@@ -552,12 +552,12 @@ static void zox_tst_gpu_stress_update(ecs* world) {
         // chunk 0's lights kept for the check
         if (i == 0) {
             if (zox_tst_gpu_stress_has_last) {
-                close_LightOctree(&zox_tst_gpu_stress_last_lights);
+                collapse_LightOctree(&zox_tst_gpu_stress_last_lights);
             }
             zox_tst_gpu_stress_last_lights = lights;
             zox_tst_gpu_stress_has_last = 1;
         } else {
-            close_LightOctree(&lights);
+            collapse_LightOctree(&lights);
         }
         zox_tst_gpu_stress_second_updates++;
     }
@@ -650,13 +650,13 @@ void zox_tst_gpu_light_stress_check(ecs* world) {
         const LightOctree* lights27[27];
         zox_tst_gpu_alone27(&zox_tst_gpu_stress_trees[0], &zox_tst_gpu_stress_last_lights, voxels27, lights27);
         zox_tst_gpu_light_compare(mesher, voxels27, lights27, &zox_tst_gpu_stress_solidity, zox_tst_gpu_light_depth, "stress last frame");
-        close_LightOctree(&zox_tst_gpu_stress_last_lights);
+        collapse_LightOctree(&zox_tst_gpu_stress_last_lights);
     }
     for (int i = 0; i < zox_tst_gpu_stress_count; i++) {
         gpu_mesher_dispose(&zox_tst_gpu_stress_meshers[i]);
         free(zox_tst_gpu_stress_solid[i]);
         if (zox_tst_gpu_stress_has_tree[i]) {
-            close_VoxelNode(&zox_tst_gpu_stress_trees[i]);
+            collapse_VoxelNode(&zox_tst_gpu_stress_trees[i]);
         }
     }
     zox_gpu_dispose_buffer(zox_tst_gpu_stress_blocks);

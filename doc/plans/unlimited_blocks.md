@@ -1,4 +1,4 @@
-# Unlimited blocks in a realm (2026-12-29, changed 2026-12-30, steps 1 to 6 built)
+# Unlimited blocks in a realm (2026-12-29, changed 2026-12-30, steps 1 to 6 built, 10 begun)
 
 A realm holds 255 blocks until step 8. A voxel was a byte, its block's place in the realm's `BlockLinks` plus one, 0 air. The game has about 200.
 
@@ -6,7 +6,7 @@ A realm holds 255 blocks until step 8. A voxel was a byte, its block's place in 
 realm's own number, two bytes**: grids for the cpu, the graphics card's with a list of their own (step 5), borders kept after a chunk went, edits, rays, generators. That
 half is built (steps 3 to 5) and stays, the list too (step 6).
 
-The list alone saves no memory: a node is 16 bytes with a byte or with two, and the list adds about 28 bytes a chunk (step 6). It's what makes the small nodes
+The list alone saves no memory: a node was 16 bytes with a byte or with two, and the list adds about 28 bytes a chunk (step 6). It's what makes the small nodes
 after it possible (below), and a chunk's file simpler.
 
 ## The list
@@ -93,17 +93,93 @@ that can't be read is made again from the seed. `ChunkEdits` and packets name bl
 
 ## The small nodes after it
 
-Decided 2026-12-30, in this order, a page of plan first ([next.md](../todo/next.md)). The one byte is for this: eight of two bytes don't fit. Light's and
-models' trees go the same way.
+Decided 2026-12-30, built 2026-12-31 as steps 10 and 11. Light's, bones' and models' trees go the same way: every tree's node is one `octree_node`.
 
-- **The smallest voxels by eight in the node over them** (step 10): its 8 bytes are the eight, a byte each, where its pointer was. No more nodes for single voxels
-- **A node of 8 bytes** (step 11), a pointer to its children or a value, never both. A full comment over the struct draws each kind of node, bit by bit
-- A chunk with nothing alike in it goes from 74.9 KB to 9.4 and then 4.7 (585 nodes of 16 and of 8 bytes, worked out)
+- **A node is 8 bytes**: a value, or the address of what's under it, never both. Its lowest 2 bits say which, as an address from malloc has them free.
+  [nodes.c](../../src/collections/octrees/dat/nodes.c) draws each kind bit by bit
+- **The last two levels are 64 bytes in one piece**, 4 x 4 x 4 voxels of a byte each. No nodes for single voxels, nor for the eights over them
+- **A reader gets a node by value** and asks it for a child. An eight of single voxels is handed out as a node that points to its bytes, one that's alike as a leaf
+- **A coarse lod's value** is kept beside a node's children. An eight has no room for its own: it's worked out as it's read, the commonest of the 8
+- **A chunk is generated from nothing.** Opening a coarse leaf keeps its value in all 64 voxels, where the old way left air in seven of its eight. So land made finer
+  over its coarser self kept blocks where it's now air (tst `landfill_refine_step`), and landfill clears its chunk first
 
-What makes it come easily: after step 6 nobody but the functions of chunk_voxels.c and the octrees' own functions reads a chunk's
-node by its fields. Its bits stay known to those few, or it isn't done. So step 6 also has those who walk a tree (the heat map, materials, block models) ask
-the octrees for a node's value and children. To answer before step 10: where a voxel's link (`OctreeLink`, a door, a block model) goes, as an eighth of 8 bytes has no
-room for it. Before step 11: where a coarse lod's value goes, as an open node has none.
+**Bytes**, the chunks of three worlds loaded and walked through, both counted from the same voxels (malloc's share left out):
+
+| A chunk's tree | Nodes of 16 | Of 8 |
+|---|---|---|
+| at full detail, 16 a side | 5125 to 6249 | 799 to 896 |
+| a lod coarser | 1045 to 1265 | 169 to 225 |
+| all of them, every lod | 797 to 1221 | 134 to 193 |
+| nothing alike in it | 74.9 KB | 5.3 KB |
+
+**Time**, five turns on the graphics card on a quiet machine, the middle, before all three commits and after:
+
+| | Before | After |
+|---|---|---|
+| a chunk's grid at full detail | | 60 in a hundred less |
+| light's grids | | 25 to 70 less |
+| a chunk's materials | | 42 less |
+| block models spawned, removed | | 13, 12 less |
+| 256 blocks hit first | | 10 less |
+| a voxel read | | 10 less |
+| a frame of the game streaming, a step | 1.624 ms | 1.594 |
+| its threads | 1.082 ms | 1.099 |
+| a frame standing still, its threads | 0.169 ms | 0.165 |
+| a world meshed | 55.4 ms | 59.0, 6 more |
+| a chunk's grid a lod coarser, two coarser | 0.85, 0.15 us | 4.1, 0.85 |
+
+- The last two are the eights' coarse value, worked out at each read. A coarse chunk's mesh pays it, a game's frame doesn't show it
+
+## The links beside the tree
+
+A voxel with an entity (a plant, a door, a torch, a block being broken) had it in its node, where the pointer to its children goes, and a type byte told the two
+apart. The small nodes have room for neither. So the first of their three commits takes the links out:
+
+```c
+zoxc_hashmap(VoxelLinks, byte3);    // on a chunk: the entity of each voxel that has one, by its place
+
+entity chunk_voxel_link(ecs* world, entity chunk, byte3 position);              // 0: none
+void chunk_voxel_set_link(ecs* world, entity chunk, byte3 position, entity e);
+void chunk_voxel_unlink(ecs* world, entity chunk, byte3 position);              // its entity stays alive
+```
+
+- **Made at a chunk's first link**, so a chunk without one has a pointer that is NULL. It goes when the chunk's block voxes do, as it's streamed out
+- **Its lock is the tree's**, `VoxelNodeLock`. The three functions take it, whoever holds it already uses the table's own functions
+- **The tree knows nothing of it**: an edit beside a link, a tree reduced or a coarser lod leave it. A node's pointer is its children and nothing else, so its type
+  byte is gone, and the type's place that every octree function was handed
+- **Who goes over all of them** (streaming out, lods, hiding, a voxel cleared) reads the table and not the chunk's whole tree
+- **A copy of a chunk** would get a table of its own with the same entities in it. Nothing copies one
+
+**A table was here before**, by place too (`BlockSpawns`, until 2024-08-09), and went for being slow and leaking. What was wrong was round it: spawning looked up
+every place of a chunk, air too, a walk read only the first of each bucket, it was never freed whole, nothing locked it and an edit left its links behind.
+Now a link is looked for only where a block has a model, and it goes with its block, its chunk or its entity's end.
+
+**How many**: over three worlds 93 in a hundred of 1519 chunks have no link. The rest hold 10 as a rule, 117 at the most. So it has 16 buckets.
+
+| With malloc's share | In the tree | In the table |
+|---|---|---|
+| no link | 0 | 8, the pointer |
+| 10 links | 320 | 552 |
+| 117 links | 3744 | 3976 |
+| the average chunk of those worlds | 36 | 61 |
+
+A plain list would be about 45 there: 24 bytes on every chunk and 16 a link, all of it looked through to find one.
+
+**Time**, six to ten turns against links in the tree, on the graphics card, least and middle:
+
+| | In the tree | In the table |
+|---|---|---|
+| a link found, 4 in the chunk | 35, 37 ns | 30, 31 |
+| 256 in it | 39, 40 | 43, 45 |
+| looked for, then linked, 256 in it | 71, 75 | 107, 114 |
+| all 256 gone over | 2.0, 2.2 us | 0.6, 0.6 |
+| 768 models placed and spawned | 20.5, 21.7 ms | 21.1, 22.2 |
+| the same removed | 31.5, 33.7 ms | 31.8, 33.3 |
+| a frame of the game streaming, average and slowest (middle) | 11.18, 69.8 ms | 11.16, 68.2 |
+
+- A plant's link costs 35 ns more to make, once as it spawns, where spawning one takes about 27 thousand
+- Without the type to look at, a chunk's grid at full detail is filled in 3 us and not 14, a lod coarser in 1.04 and not 0.89
+- The opengl build says 20 in a hundred more for spawning those 768. That is `water_flow_edits_system`, which reads no voxel and is the same instructions in both, at another address
 
 ## Steps
 
@@ -135,8 +211,9 @@ room for it. Before step 11: where a coarse lod's value goes, as an open node ha
      file holds a byte, it can once that's wider: fill the list before the tree is read, and clear nothing on the way
 8. **`BlockIndex` two bytes**, a number kept once given, 2D's list. The light, edit, collision and ray tests run with 300 blocks before theirs
 9. **`ChunkEdits`** and a room, tested with a realm past 255
-10. **The smallest voxels by eight** in the node over them
-11. **A node of 8 bytes**, a pointer or a value
+10. **The smallest voxels by eight**, and
+11. **a node of 8 bytes**, together in three commits: the links out of the tree, everyone reads a node by value, the node itself. Built ([above](#the-small-nodes-after-it)).
+   Tests: `voxel_links`, `voxel_links_workers`, `vode_links_unload`, `vode_links_stream`, `octree_kinds`, `landfill_refine_step`, `block_health_stress`. Timed by `perf_voxel_nodes`, `perf_block_health`
 
 ## To measure, before and after step 6
 

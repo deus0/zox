@@ -18,7 +18,7 @@ static void zox_tst_cb_free(chunk_voxels voxels) {
 }
 
 static void zox_tst_chunk_blocks_beside() {
-    VoxelNode trees[2] = { { NULL } };
+    VoxelNode trees[2] = { 0 };
     ChunkBlocks lists[2] = { { 0 } };
     const chunk_voxels left = { &trees[0], &lists[0] }, right = { &trees[1], &lists[1] };
     const byte3 end = { 7, 2, 3 }, start = { 0, 2, 3 };
@@ -45,7 +45,7 @@ static void zox_tst_chunk_blocks_beside() {
 }
 
 static void zox_tst_chunk_blocks_coarse() {
-    VoxelNode tree = { NULL };
+    VoxelNode tree = octree_leaf_init(0);
     ChunkBlocks list = { 0 };
     const chunk_voxels voxels = { &tree, &list };
     for (int i = 0; i < octree_length; i++) {
@@ -61,7 +61,7 @@ static void zox_tst_chunk_blocks_check(ecs* world) {
     (void) world;
     zox_tst_chunk_blocks_beside();
     zox_tst_chunk_blocks_coarse();
-    VoxelNode tree = { NULL };
+    VoxelNode tree = octree_leaf_init(0);
     ChunkBlocks list = { 0 };
     const chunk_voxels voxels = { &tree, &list };
     const ushort more = zox_tst_cb_block + 255;
@@ -102,7 +102,7 @@ static byte zox_tst_chunk_blocks_full_ready(ecs* world) {
         const entity e = zox_tst_cbf_chunk = zox_new();
         zox_add(e, Chunk3);
         zox_setv(e, NodeDepth, zox_tst_cb_depth);
-        zox_set(e, VoxelNode, { 0 });
+        zox_set(e, VoxelNode, octree_leaf_init(0));
         zox_set(e, ChunkBlocks, { 0 });
         zox_set(e, VoxelNodeLock, { 0 });
         zox_set(e, VoxelNodeQueue, { 0 });
@@ -177,7 +177,7 @@ static void zox_tst_chunk_writers_system(iter* it) {
 static byte zox_tst_chunk_blocks_workers_ready(ecs* world) {
     if (!zox_tst_cbw_chunk) {
         const entity chunk = zox_tst_cbw_chunk = zox_new();
-        zox_set(chunk, VoxelNode, { 0 });
+        zox_set(chunk, VoxelNode, octree_leaf_init(0));
         zox_set(chunk, ChunkBlocks, { 0 });
         initialize_voxel_lock(world, chunk);
         for (int i = 0; i < zox_tst_cbw_writers; i++) {

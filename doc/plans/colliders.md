@@ -53,7 +53,6 @@ typedef struct {
     const byte* cells;              // 256, what a cell is by its value (collider_cell_*)
     float scale;                    // a cell's size
     byte depth;                     // 1 << depth cells a side of a tree
-    byte stride, type_offset, active_stride;    // its trees' nodes (collections)
     byte missed;                    // it was asked for a cell it doesn't hold
 } collider_grid3;
 ```

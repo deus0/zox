@@ -115,8 +115,7 @@ static inline int zox_tst_bb_faces_at(ecs* world, entity chunk, int3 target) {
 }
 
 static inline entity zox_tst_bb_health_block(ecs* world, entity chunk, byte3 position) {
-    const VoxelNode* leaf = get_VoxelNode(zox_get(chunk, VoxelNode), zox_getv(chunk, NodeDepth), position);
-    return leaf && is_linked_VoxelNode(leaf) ? get_entity_VoxelNode(leaf) : 0;
+    return chunk_voxel_link(world, chunk, position);
 }
 
 // block_break_damage: a first hit makes health, a lethal hit removes its block and health

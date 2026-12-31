@@ -96,8 +96,8 @@ static byte zox_tst_pgm_make(void) {
             &(voxel_borders) { 0 });
     }
     for (int i = 0; i < 27; i++) {
-        close_VoxelNode(&voxels[i]);
-        close_LightOctree(&lights[i]);
+        collapse_VoxelNode(&voxels[i]);
+        collapse_LightOctree(&lights[i]);
     }
     for (int kinds = 0; kinds <= 256; kinds = kinds ? kinds * 4 : 4) {
         zox_tst_pgm_pack(kinds);
