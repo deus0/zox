@@ -68,6 +68,7 @@ typedef struct {
     float brace;            // 0 .. 1: its arms out for balance, to where it goes over
     float time;             // seconds in its state
     byte state;
+    byte failed;            // getting up by its limbs, something hindered it: it's turned upright next
     byte catching;          // its feet are to catch it now, not walk
     float3 means;           // one on its own feet (sys/stand.c): metres a second it means to go
     float3 expected;        // and what its last push leaves it at, all else is a shove

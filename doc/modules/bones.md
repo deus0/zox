@@ -159,12 +159,14 @@ down, getting up: one body goes through them by its own weight, nothing plays an
     against something, it's turned upright as its legs unfold
   - a palm can't lie flat under a chest that low: it counts as down within `rise_hand_high`, and flattens as the chest goes up
   - 1.8 seconds from its front, 2.4 from its back or its side
+  - hindered too long it lies down again, and the next try turns it upright as its legs unfold: the same try would end the same
+  - a capsule's middle stays as high as it stands, so its skeleton is let down onto the ground it lies on (`rise_drop`)
 - Its gear goes back on as it was worn: a helmet kept the tilt it lay at.
 - Put somewhere else as it stumbles (a portal, a respawn) it goes on stumbling, turned as its body is; its feet still at the old
   place don't hold it. They did: it was metres off balance, and fell (a hang, 3 runs in 14).
 - A head not seen from is level by its body's heading (`head_level_share`) and holds its look (`LookTarget`) in the world while
   its body turns under it.
-- Tst, all manual, on bare skeletons (balance_body.c): `balance_shoved` (every side, six kinds of body), `balance_rises` (up again), `balance_steady`
+- Tst, all manual, on bare skeletons (balance_body.c): `balance_shoved` (every side, six kinds of body), `balance_rises` and `capsule_rises` (up again), `balance_steady`
   (moving as it means to, its head and look), `balance_held` (walls, pinned, killed or gone far as it lies, seen from).
   By the engine's own frames: `balance_fall` (a villager on real ground), `fall_view` (a first person view).
 - It costs a body 0.08 microseconds steady, 1.5 stumbling, its head 0.23 (release, 128 bodies, 2026-12-25, `perf_locomotion`).

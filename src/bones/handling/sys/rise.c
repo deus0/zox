@@ -64,6 +64,13 @@ typedef struct {
     int count;
 } rise_body;
 
+// metres a body lying down is over the ground its box would lie on: a capsule stands up however it's turned, its middle stays as high
+static float rise_drop(ecs* world, const handling_body* b) {
+    physics3_capsule capsule;
+    const obb box = obb_new(b->at, b->rotation, b->half);
+    return physics3_capsule_of(world, b->owner, &capsule) ? fmaxf(0, capsule.height * 0.5f - float3_dot(capsule.offset, b->ways.up) - obb_reach(&box, b->ways.up)) : 0;
+}
+
 // how far through a part of its state it is
 static inline float rise_part(float t, float from, float to) {
     return float_smoothstep((t - from) / (to - from));
@@ -73,7 +80,7 @@ static void rise_body_get(ecs* world, const handling_body* b, const BoneLinks* b
     const float scale = zox_has(b->skeleton, Scale1) ? zox_getv(b->skeleton, Scale1) : 1;
     const obb box = obb_new(b->at, b->rotation, b->half);
     *r = (rise_body) { .b = b, .up = b->ways.up, .ahead = balance->heading, .left = float3_cross(b->ways.up, balance->heading),
-        .ground = float3_sub(b->at, float3_scale(b->ways.up, obb_reach(&box, b->ways.up))), .was = balance->done };
+        .ground = float3_sub(b->at, float3_scale(b->ways.up, obb_reach(&box, b->ways.up) + rise_drop(world, b))), .was = balance->done };
     for (int i = 0; i < bones->length && r->count < walk_legs_max; i++) {
         const entity thigh = bones->value[i];
         rise_leg* leg = &r->legs[r->count];
@@ -349,7 +356,8 @@ static void rise_held(ecs* world, const rise_body* r, body_balance* balance, con
         skeleton_now_bone(world, &r->b->now, r->b->skeleton, r->legs[i].leg.thigh, &hip, &rotation);
         hips = float3_add(hips, float3_scale(hip, 1.0f / r->count));
     }
-    balance->held = float3_scale(float3_sub(rise_point(r, 0, pose->ahead, pose->high), hips), share);
+    const float3 lies = float3_scale(r->up, -rise_drop(world, r->b));
+    balance->held = float3_lerp(lies, float3_sub(rise_point(r, 0, pose->ahead, pose->high), hips), share);
 }
 
 static void rise_run(ecs* world, const BoneLinks* bones, const handling_body* b, body_balance* balance) {
@@ -407,7 +415,8 @@ void body_rise_system(iter* it) {
         zox_sys_o(Balance, balances);
         body_balance* balance = &balances->value;
         const byte rises = balance_rises(balance->state);
-        if (!rises && float3_equals(balance->held, float3_zero)) {
+        const byte lies = balance->state >= balance_falling && balance->state < balance_turning;
+        if (!lies && float3_equals(balance->held, float3_zero)) {
             continue;
         }
         handling_body b = { 0 };
@@ -416,8 +425,9 @@ void body_rise_system(iter* it) {
             continue;
         }
         if (!rises || balance->state == balance_rolling || !balance->side) {
-            balance->held = float3_scale(balance->held, expf(-rise_held_rate * b.dt));
-            balance->held = float3_length(balance->held) < 0.0005f ? float3_zero : balance->held;
+            const float3 on = float3_scale(b.ways.up, lies ? -rise_drop(world, &b) : 0);
+            balance->held = float3_lerp(on, balance->held, expf(-rise_held_rate * b.dt));
+            balance->held = float3_distance(balance->held, on) < 0.0005f ? on : balance->held;
         }
         if (rises) {
             rise_run(world, bones, &b, balance);
