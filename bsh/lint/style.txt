@@ -331,7 +331,7 @@ globals src/saves/pathing/fun/save_dir.c 2
 globals src/saves/settings/file.c 5
 globals src/settings/fun/launch_args.c 1
 globals src/skills/sys/melee.c 4
-globals src/sky/sky2/_.c 1
+globals src/sky/sky2/ins/skybox.c 1
 globals src/sky/sky3/_.c 2
 globals src/sounds/bop/hits.c 1
 globals src/sounds/com/sound_data.c 2
@@ -1027,7 +1027,6 @@ places src/saves/sys/_.c 7
 places src/screens/_.c 4
 places src/settings/_.c 1
 places src/skills/_.c 1
-places src/sky/sky2/_.c 4
 places src/sky/sky3/_.c 4
 places src/sky/sys/_.c 1
 places src/sounds/_.c 2

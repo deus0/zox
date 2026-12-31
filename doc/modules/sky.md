@@ -17,7 +17,8 @@ their day by the realm's clock; each camera's sky light comes from its realm's s
 | `SkyColorFrom`, `SkyColorTarget`, `SkyMenuPalette`, `SkyGamePalette` | a `SkyPalette`: `color_rgb top, bottom` |
 | `MaterialSky` | `gint top, bottom, daylight`: a material's uniform locations |
 | `Cloud` | tag |
-| `CloudCentre` | float3: on a realm, where its clouds wrap round (the listening camera) |
+| `CloudCentre` | float3: on a realm, where its clouds wrap round (the listening camera, in 2D who its terrain is made round) |
+| `CloudField` | float: on a 2D realm, half as far as its clouds go across |
 | `Sun` | tag: a light source in the sky, a child of its realm |
 | `GenerateSuns` | tag: a realm's suns to make, its work |
 | `DayLength`, `DayStart` | float: seconds of its day; its time of day as its realm's clock starts, 0 midnight, 0.5 noon |
@@ -30,6 +31,8 @@ their day by the realm's clock; each camera's sky light comes from its realm's s
 | `camera_sky_system` | sys/camera_sky.c | writes each camera's (and the `SkyTint` of anyone who senses, by their terrain's realm) `SkyTint`, `SunDirection` and `SunColor` from its realm's suns |
 | `clouds_spawn_system` | sky3/sys/spawn.c | spawns a realm's cloud field once its generation ends, then keeps its `CloudCentre` on the listening camera |
 | `cloud_drift_system` | sky3/sys/drift.c | moves clouds with the wind, wrapping round their realm's `CloudCentre` |
+| `cloud2_centre_system` | sky2/sys/clouds.c | keeps a 2D realm's `CloudCentre` on who its terrain is made round |
+| `cloud2_drift_system` | sky2/sys/clouds.c | moves 2D clouds with the wind, wrapping round their realm's `CloudCentre` |
 | `skybox2_render_system` | sky2/sys/render.c | draws each visible `Skybox2` backdrop, a viewport-space quad |
 | `sky_blend_start_event` | eve/_.c | on `SkyBlendStart`: blends from the current colors to `SkyColorTarget`, by a tween or a lerp |
 | `sky_blend_event` | eve/_.c | on `SkyBlend` set: applies the palette lerped from `SkyColorFrom` to `SkyColorTarget` |
@@ -44,6 +47,7 @@ their day by the realm's clock; each camera's sky light comes from its realm's s
 | `set_skybox_colors` (fun/colors.c) | src/debug/ins/tests.c |
 | `request_sky_blend` (fun/colors.c) | src/biomes/sys/link.c |
 | `realm_sky_light` (fun/sun.c): a realm's light now | src/npcs/fun/homes.c, `camera_sky_system` |
+| `spawn_clouds2` (sky2/ins/clouds.c): a 2D realm's clouds, a graph's pictures far behind the ground | zixel |
 | `initialize_game_sky` (fun/colors.c) | zoxel, zixel, zwarm, zeland |
 
 ## Tests
@@ -54,6 +58,7 @@ their day by the realm's clock; each camera's sky light comes from its realm's s
 | `sky_colors_lost` | a palette set in the merge that ended the last one's Dirty still reaches the gpu |
 | `sky_game_palette` | a game's own sky is set while it loads and a biome's asked for after it stays as play begins |
 | `cloud_field` | a realm's clouds: their count, height, seed, wind drift and wrap, and drawn brighter than their sky |
+| `clouds2` | a 2D realm's clouds: count, place, size, the same by seed, wrapping round who plays |
 | `cloud_cleanup` | clouds' replacement mesh arrays are copied into their entities and temporaries freed |
 | `day_night` | a realm's sun lights its cameras by the realm's time, and holds while the clock is paused |
 | `sky_multiple_suns` | six noon suns sum to six units of light on a camera's `SkyTint` |
