@@ -2,6 +2,7 @@
 #include "land.c"
 #include "force.c"
 #include "force2.c"
+#include "weight.c"
 #include "footsteps.c"
 
 void zox_systems_jump(ecs* world) {
@@ -49,6 +50,17 @@ void zox_systems_jump(ecs* world) {
         [out] physics3.Acceleration3D,
         [out] jumps.Jump,
         [in] ?physics3.Gravity3D,
+        [none] !physics.DisableMovement
+    );
+    zox_system(
+        jump_weight_system,
+        zoxp_update,
+        [in] physics.Grounded,
+        [in] physics3.Velocity3D,
+        [in] physics3.Gravity3D,
+        [in] ?jumps.Jump,
+        [out] physics3.Acceleration3D,
+        [out] jumps.AirTime,
         [none] !physics.DisableMovement
     );
     zox_system(

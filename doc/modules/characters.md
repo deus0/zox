@@ -60,6 +60,8 @@ One way for every character, 3D or 2D ([jump](../../src/characters/jump/_.c)). I
 - **Its clock** is `Jump`, there from its first jump: seconds left of its crouch and push, 0 in the air, below 0 since it landed. The
   forces run it down (`jump_force_system`, `jump2_force_system`), then `jump_land_system`.
 - **Events**: `Jumped` and `Landed`. The sounds and the gamepad's rumble are their observers. Another module adds its own.
+- **Its arc** is a game's to set ([set](../../src/characters/jump/set/_.c)): its weight going up, once its key's let go (`JumpLetGo`: a tap is
+  a hop) and falling (`jump_weight_system`), and `zox_jump_late`, seconds after walking off an edge that it may still jump (`AirTime`).
 - **After a landing** a 2D character waits `zox_jump_land_time2` seconds before its next jump, a 3D one jumps at once.
 - In water an ask is a stroke up ([swimming](../features/water.md#swimming)).
 
@@ -130,6 +132,9 @@ an npc's ai ([npcs.md](npcs.md#how-they-move)).
 
 - turning closes at most a third of the gap in a frame, so it never swings past, at 10 frames a second either
 - top speeds, power and turning are in [set/move.c](../../src/characters/characters3/set/move.c), a game sets its own
+- **steered** (`move_quick` over 0): one top speed any way it goes, quick to it and quicker to a stop (`move_brake`), the push for it
+  worked out with its drag, so the same at any frame rate (tst `move_steer`). `move_climb` slows it up steep ground. 0, zoxel's, pushes
+  along each axis by `move_power`
 - it runs after the input, so a key moves its character the same frame: `zox_system_character3_move`, called by the last module
   to say how a character moves (controllers3)
 

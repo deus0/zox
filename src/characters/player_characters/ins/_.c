@@ -29,6 +29,7 @@ void attach_character3_player(
     zox_name("character3_player");
     // its bounds come from the body its parts make: a kind that makes none has its own already
     movement_lock(world, e, movement_lock_chunk | (zox_getv(prefab, GenerateCharacter) ? movement_lock_bounds : 0));
+    zox_setv(e, AirTime, 0);     // a late jump off an edge, a heavier fall (jump/sys/weight.c)
     // Player
     zox_link(world, e, PlayerLink, player);
     // its camera, none with no screen

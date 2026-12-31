@@ -20,6 +20,7 @@ entity spawn_prefab_skeleton(ecs *world) {
     zox_setv(e, JumpCrouch, 0);
     zox_setv(e, MotionVelocity, float3_zero);
     zox_setv(e, MotionLean, float3_zero);
+    zox_setv(e, MotionLeanSpeed, float3_zero);
     zox_setv(e, FeetDrop, 0);
     zox_set(e, Balance, { 0 });
     zox_setv(e, HeadLook, quaternion_identity);

@@ -40,6 +40,20 @@ zoxc_float3(SunDirection);  // towards its realm's brightest sun, normalized
 zoxc_float3(SunColor);      // that sun's colour now: its realm's sunset colour low down, its own high up
 zoxc_float(OrbitDistance);  // an orbit camera's distance from its CameraTarget, metres (controllers3/sys/orbit.c)
 zoxc_float(OrbitIdle);      // seconds since its last manual look; follow-behind resumes after a delay
+typedef struct {
+    float3 look;        // where its target's head was last frame
+    float3 focus;       // what it looks at: the same, eased
+    float3 ahead;       // of it, the way its target goes
+    float spin;         // radians a second it's turning by itself
+    float lift;         // radians it's raised over the land behind it
+    float tilt;         // and for the hill its target goes up or down
+    float tilts, lifts;     // what those go to, eased too: neither starts nor stops at once
+    float stretch;      // of its distance, further off a fast one
+    float reach;        // how far off it is now
+    byte known;         // not the first frame
+} orbit_view;
+zoxc(OrbitView, orbit_view);    // an orbit camera on its way (controllers3/sys/orbit.c, its one writer)
+zoxc_float3(CameraBlock);   // an upright column over its Position3D an orbit camera keeps out from behind: its radius x, from y up to z (a tree's leaves)
 // Properties
 zox_tag(CanRoam);
 zox_tag(Roaming);
@@ -80,6 +94,8 @@ void zox_components_cameras(ecs *world) {
     zoxd_nf_link(RenderTextureLink);
     zoxd_float(OrbitDistance);
     zoxd_float(OrbitIdle);
+    zoxd(OrbitView);
+    zoxd_float3(CameraBlock);
     // Filters
     zoxd_tag(CameraEarly);
     zoxd_byte(CameraEarlyOrder);

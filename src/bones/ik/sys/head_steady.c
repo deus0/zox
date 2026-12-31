@@ -6,6 +6,8 @@
 //  - its look (HeadLook) is on top: LookTarget's or a place's (head_place_point), eased. With one to look at it's held in the
 //    world while it eases, so its body turning or stepping never takes it off it; with none it goes with its body, turned as it
 //    looks around (LookAround)
+//  - a livelier one is a little loose on its neck (set/_.c): its body's turn leaves it behind a moment (head_trail), and it goes
+//    along with some of its body's lean (head_loll), as late
 //  - its neck's reach is its joint's (muscles/sys/bodies.c); behind it (head_look_reach) it looks ahead
 //  - last in zoxp_follow: after physics moved its body and the spine's writers leaned and turned its chest
 #define head_level_share 0.92f
@@ -58,6 +60,9 @@ void head_steady_system(iter* it) {
                 // held where it was asked to look: from where it is yet, it was eased twice over
                 own = quaternion_rotate(stand_inverse, bone_asked_rotation(world, e, skeleton));
             }
+        }
+        if (!has_point && (head_trail > 0 || head_loll > 0)) {
+            head_loose(world, skeleton, &now, body_up, &own, &look);
         }
         looks->value = quaternion_normalize2(quaternion_slerp(own, look, blend));
         bone_pose_set(world, e, quaternion_normalize2(quaternion_rotate(quaternion_inverse(chest), quaternion_rotate(stand, looks->value))));

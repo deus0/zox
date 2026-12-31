@@ -7,7 +7,10 @@ void poly_capsule_collision_system(iter* it) {
     zox_sys_out(Velocity3D);
     zox_sys_out(Grounded);
     const float dt = zox_delta_time > zox_physics_max_delta_time ? 0 : (float) zox_delta_time;
-    collider_ground3 ground = { .boxes = collider_boxes3_gather(world) };
+    collider_ground3 ground = { 0 };
+    if (it->count) {
+        ground.boxes = collider_boxes3_gather(world);
+    }
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         const entity terrain = zox_get_link(world, e, TerrainLink);

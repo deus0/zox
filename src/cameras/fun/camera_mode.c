@@ -100,6 +100,7 @@ void set_camera_mode(ecs *world, entity e, entity target, byte mode) {
         } else if (follow_mode == zox_camera_follow_mode_orbit) {
             zox_setv(e, OrbitDistance, orbit_distance);
             zox_setv(e, OrbitIdle, 0);
+            zox_set(e, OrbitView, { 0 });
         }
     }
     set_camera_transform(world, e, target, mode);

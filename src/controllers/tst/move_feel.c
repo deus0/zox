@@ -1,6 +1,6 @@
 // tst: move_feel, how a player's walking feels in numbers, kept through the movement refactor (doc/plans/movement.md)
 //  - one grounded PlayerCharacter with no terrain, player, menus or devices; MoveDirection and Running are driven
-//    directly through the same input-to-local mapping, at zoxel's speeds (zoxel's src/set)
+//    directly through the same input-to-local mapping, at zoxel's speeds, set here: the same in any game
 //  - each move from standing, held [zox_tst_mf_hold] seconds then let go: forward, back, right, left and running;
 //    crouching is tst crouch
 //  - each: its top speed (the flat speed averaged over its last second), how long it took to reach 90% of it, and how
@@ -61,6 +61,12 @@ byte zox_tst_move_feel_ready(ecs* world) {
         zox_set(e, Grounded, { 1 });
         zox_tst_mf_character = e;
     }
+    // what it was measured with, whatever the game's own
+    backwards_multiplier = 0.7f;
+    move_power = (float2) { 14, 14 };
+    max_velocity3D = (float2) { 1.08f, 1.28f };
+    run_speed = 1.67;
+    move_quick = 0;
     const double previous_dt = zox_delta_time;
     zox_delta_time = zox_tst_mf_dt;
     zox_delta_time_override_count = 0;

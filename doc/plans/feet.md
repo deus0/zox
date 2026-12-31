@@ -121,6 +121,22 @@ as they were. Bare (`stand_view`): stood a minute it goes 0.00 mm, shoved at 3 i
 
 **Where it stands by the marks set below.** Good enough is met. Two of the things to stop at are too: the cost, and feet sliding over 1 cm at times.
 
+## A quick player on its own feet
+
+Tried 2026-12-31 on zeland's player (a metre tall, 3.2 m/s walking, 5.4 running, steered by `move_quick`), 60 frames a second, by its feel tests. Not switched on:
+
+| | As it is | On its own feet |
+|---|---|---|
+| to 90% of its speed | 0.22 s | 0.48 to 0.68 s |
+| to a stop | 0.27 s | over 0.8 s |
+| running | 5.4 m/s | 3.2, no faster than it walks |
+| off the way it's asked, sideways and round a turn | 3 degrees | 15 to 35 |
+| shoved at 3.5 standing | goes 0.85 m, keeps its feet | falls |
+
+- Its legs push it by about 7 m/s² at most, as far as a foot is from under it. Its walk asks for 26, and 40 to stop. To get there: a lean into it before the
+  push (its middle ahead of its feet), quicker steps, and more than one foot's reach
+- Till then its feet follow its move, but a shove is its balance's: its legs go with it till it's gone (`balance_shove`), where its move used to brake it off at once
+
 ## Better grip alone makes more falls
 
 Tried 2026-12-30 by three numbers in today's rule, then put back: feet that hold, so all of a shove tips the body and none of it slides.

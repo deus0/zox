@@ -14,6 +14,7 @@
 #include "character2.c"
 #include "character2_flow.c"
 #include "player_start.c"
+#include "move_steer.c"
 
 void zox_tsts_characters(ecs* world) {
     zox_tsts_footsteps(world);
@@ -48,6 +49,8 @@ void zox_tsts_characters(ecs* world) {
     zox_tst_set_setup("hit_sound_links", NULL, 1);
     zox_tst_add("crouch_speed", zox_tst_crouch_speed_ready, NULL, 10);
     zox_tst_set_setup("crouch_speed", NULL, 1);
+    zox_tst_add("move_steer", zox_tst_maths_ready, zox_tst_move_steer_check, 10);
+    zox_tst_set_setup("move_steer", NULL, 1);
     zox_tst_add("character2_circle", zox_tst_character2_circle_ready, zox_tst_character2_circle_check, 10);
     zox_tst_set_setup("character2_circle", NULL, 1);
     zox_tst_add("character2_flow", zox_tst_character2_flow_ready, zox_tst_character2_flow_check, 10);

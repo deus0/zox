@@ -15,3 +15,6 @@ float turn_torque_max = 800; // the most angular acceleration, radians a second 
 // chunks (their RenderDistance): bodies in nearer ones are active ragdolls, their parts bodies (SimulationNear), further
 //  ones posed; a setting like the render distance's
 byte simulation_distance = 2;
+
+// the steepest ground one stands and walks on, its normal's y: 45 degrees. Steeper, it slides and has no footing
+float capsule_walkable_y = 0.70710677f;

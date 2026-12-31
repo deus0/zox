@@ -2,6 +2,7 @@
 #include "third_person.c"
 #include "talk.c"
 #include "act.c"
+#include "orbit_free.c"
 
 // returns success
 byte get_player_linked_things(

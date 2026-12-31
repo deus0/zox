@@ -347,7 +347,7 @@ void feet_plant_system(iter* it) {
         //  jump's top
         const entity head = zox_get_link(world, e, HeadBoneLink);
         const byte held = zox_valid(head) && zox_has(head, HeadHeld);
-        const byte planting = fabsf(float3_dot(moving, body.up)) < walk_air_speed && air->value < 0.5f && !zox_has(e, Limp) && !fallen &&
+        const byte planting = !walk_off_ground(world, owner, moving, body.up) && air->value < 0.5f && !zox_has(e, Limp) && !fallen &&
             !(held && body.speed >= feet_walk_speed);
         // (off balance it steps to catch itself, whichever foot's best, not the walk's next)
         const byte walking = walk->value && !held && !body.catching;

@@ -77,8 +77,9 @@ drawn and what is stood on read the same surface (`collider_height_at`, `collide
    push. The first of two as deep wins, so the order of the triangles is part of the answer.
 3. **Physics moves it**: `physics3_move_capsule` (`src/physics/physics3/collisions3/fun`) redoes a move longer than the
    radius in steps of it, pushes out up to 3 times a step and never leaves it under the surface, takes the speed into
-   each face away as it's met, and says if it stands: a face up to 45 degrees. `physics3_hold_slope` keeps it from
-   sliding down one. A push changes the next step, so finding and answering take turns here; the tiles' don't.
+   each face away as it's met, and says if it stands: a face up to 45 degrees, a game may set more (`capsule_walkable_y`). One that
+   walks (it has the ground's drag) is only lifted by ground it can stand on, so it goes its own way across a slope, its weight
+   never slides it down one, and over a crest it's kept down to the ground (`physics3_stay_down`). A push changes the next step, so finding and answering take turns here; the tiles' don't.
 
 ## Boxes
 A solid box is a `SolidBox` with a `Position3D`, `Rotation3D` and `Bounds3D` (half its size): a door that swings, a

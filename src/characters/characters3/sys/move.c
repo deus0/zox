@@ -7,6 +7,7 @@
 //  - each axis's push trimmed to what lands it on its top speed, its drag counted (exact at any frame rate), not dropped
 //    whole: dropped, at ~0.07s frames a push
 //    was most of the top speed, so it was held back till friction stopped it, strafing in pulses (tst move_feel_10fps)
+//  - a game can have it steered instead (move_quick, set/move.c): one top speed any way it goes, quick to it, quicker to a stop
 //  - kept as it was, for the same feel (tst move_feel): running scales only the side push (movement.x and .y):
 //    forward runs on its top speed alone
 
@@ -23,6 +24,35 @@ static inline float character3_axis_push(physics_step step, float velocity, floa
         return 0;       // at or past it already
     }
     return fabsf(room) < fabsf(push) ? room : push;
+}
+
+// steered (move_quick): its velocity across the ground brought to the one it wants, in a straight line, as hard as its legs can: more
+//  to stop and turn back than to speed up. A shove isn't its own, it goes with it (balance_shove)
+//  - the push for it this frame, its drag counted, so any frame rate goes the same way
+static inline float3 character3_steer_push(physics_step step, float dt, float3 velocity, float3 wanted, float share, byte grounded) {
+    const float speed = float3_length(velocity), top = float3_length(wanted);
+    if (step.g <= 0 || (!top && (!grounded || !speed))) {
+        return float3_zero;
+    }
+    const float3 off = float3_sub(wanted, velocity);
+    const float away = float3_length(off);
+    if (away < 1e-5f) {
+        return float3_scale(velocity, (1 - step.keep) / step.g);
+    }
+    // how much of it is slowing down or turning
+    const float against = top > 0 && speed > 0.01f ? (1 - float3_dot(velocity, wanted) / (speed * top)) * 0.5f : !top;
+    const float hard = float_lerp(move_quick, move_brake, against) * share * (grounded ? 1 : move_air);
+    // (its drag stops it too: never held back from that)
+    const float most = fmaxf(hard * dt, top > 0 ? 0 : speed * (1 - step.keep));
+    const float change = fminf(most, away * (1 - expf(-move_ease * dt)));
+    const float3 then = float3_add(velocity, float3_scale(off, change / away));
+    return float3_scale(float3_sub(then, float3_scale(velocity, step.keep)), 1 / step.g);
+}
+
+// of its top speed, going up this steep: a walker's speed up is its ground's (physics3_climb)
+static inline float character3_climb_share(float up, float across) {
+    const float steep = across > 0.1f ? up / across - 0.577f : 0;       // past 30 degrees
+    return steep > 0 ? 1 / (1 + move_climb * steep) : 1;
 }
 
 // its drag this frame, as physics3 steps it (its friction on the ground or in the air, none unfrictioned)
@@ -67,10 +97,28 @@ void character3_move_system(iter* it) {
         if (face->value.x || face->value.z) {
             physics3_face(rotation->value, alpha, omega->value, face->value, character_up(world, e));
         }
+        const byte flying = zox_has(e, FlyMode) && zox_getv(e, FlyMode);
+        if (move_quick > 0 && !asks && !flying) {
+            const float3 up = character_up(world, e);
+            const float3 way = physics3_flatten(move->value, up);
+            const float length = float3_length(way);
+            const physics_step step = character3_step(world, e);
+            const byte grounded = !zox_has(e, Grounded) || zox_getv(e, Grounded);
+            const float3 across = physics3_flatten(velocity->value, up);
+            const float top = character3_top_speed(world, e).y * (grounded ? character3_climb_share(float3_dot(velocity->value, up), float3_length(across)) : 1);
+            const float3 walks = length > 0 ? float3_scale(way, top * fminf(1, length) / length) : float3_zero;
+            const float3 wanted = float3_add(walks, balance_shove(world, e));
+            const float3 push = character3_steer_push(step, (float) zox_delta_time, across, wanted,
+                physics3_grip(world, e) * character3_speed_scale(world, e), grounded);
+            acceleration->value = float3_add(acceleration->value, push);
+            // (what's left of it past its drag: told of the push alone, at a steady walk its balance took the drag for a wall, and a
+            //  shove from its side with it)
+            balance_meant(world, e, float3_sub(float3_scale(push, step.g), float3_scale(across, 1 - step.keep)));
+            continue;
+        }
         if (!move->value.x && !move->value.z && !move->value.y) {
             continue;
         }
-        const byte flying = zox_has(e, FlyMode) && zox_getv(e, FlyMode);
         const byte crouching = character3_crouching(world, e);
         const byte running = zox_has(e, Running) && !crouching;
         const float speed = character3_speed_scale(world, e);

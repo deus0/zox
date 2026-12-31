@@ -66,7 +66,8 @@ Code: [src/bones](../../src/bones) (the skeleton, its animation state and system
   It eases off under a swing or a guard (tst lean_stick).
 - Speeding up, slowing and turning, the upper body leans against the change (`MotionLean`, from how far the trailing
   `MotionVelocity` is behind the body's), 9 degrees at most, and eases upright, never faster than
-  `motion_lean_fastest`: a first person view is on the head.
+  `motion_lean_fastest`: a first person view is on the head. A game can put it on a spring (`motion_lean_spring`, `motion_lean_damp`),
+  so it swings past and settles, and have the head trail the body (`head_trail`, `head_loll`): [set](../../src/bones/set/_.c).
 - Legs ±25 degrees (`SwingAngle` on the thigh), the one swinging ahead lifts its knee (`walk_knee_lift`, by the cosine
   of the phase), straight as it lands. Arms ±28 against them, elbows soft, more as the arm comes ahead. Standing, the
   legs are still and the arms sway 5 degrees.

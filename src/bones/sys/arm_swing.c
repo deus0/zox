@@ -16,6 +16,7 @@
 //    tips to meet the ground: ahead of it falling ahead, back behind it falling back
 //  - x turns a limb: less ahead, more back (a shin's more bends its knee, a forearm's less its elbow); z out to its
 //    side (the right's -z)
+#define walk_air_speed 1.5f          // metres a second up or down: in the air (the feet too, ik/sys/feet.c)
 #define walk_follow_rate 18.0f     // how fast an arm slerps to its swing
 #define walk_idle_arm_angle 5.0f    // degrees each way, standing
 #define walk_knee_lift 55.0f        // the knee's most bend, mid swing ahead
@@ -87,6 +88,13 @@ static inline void walk_bend(ecs* world, entity bone, float degrees, float t) {
         return;
     }
     bone_pose_ease(world, bone, euler_to_quaternion((float3) { degrees * degrees_to_radians, 0, 0 }), t);
+}
+
+// off the ground: up or down faster than walking a slope takes it (one that stands on 45 degrees climbs as fast as it goes)
+static inline byte walk_off_ground(ecs* world, entity owner, float3 velocity, float3 up) {
+    const float rises = float3_dot(velocity, up);
+    const byte stands = zox_has(owner, Grounded) && zox_getv(owner, Grounded) == ground_state_grounded;
+    return fabsf(rises) > walk_air_speed + (stands ? float3_length(float3_sub(velocity, float3_scale(up, rises))) : 0);
 }
 
 // which of its body's legs swing together, 1 or -1: a right against a left, and against the one ahead or behind it on

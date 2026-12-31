@@ -24,6 +24,20 @@ camera.
 
 So a tap just before landing still jumps, and holding it swims up. Tests: `jump_press`, `jump_tap`.
 
+## The third person camera
+`orbit_camera_system` ([sys/orbit.c](../../src/controllers/controllers3/sys/orbit.c), its numbers in [set/orbit.c](../../src/controllers/controllers3/set/orbit.c), a game sets its own) orbits its
+`CameraTarget`, what it's doing kept in its `OrbitView`.
+
+- **A look is at once.** What's eased is what it looks at: over the target's head, a little ahead of it. A jump goes up in the view
+  without it (`orbit_rise`)
+- **By itself** it swings behind the way its target means to go (`MoveDirection`, never what shoves it), after `orbit_auto_delay` with no look and no faster
+  than `orbit_auto_most`. Backing towards it doesn't turn it
+- **Further off** a fast target, looking down more downhill. Nothing it eases starts at once: a turn that did was seen as a jolt
+- **What's in the way** brings it closer ([orbit_free.c](../../src/controllers/controllers3/fun/orbit_free.c)): smooth land, blocks, solid boxes, loose bodies, and
+  anything with a `CameraBlock` (a tree: an upright column). It rises over smooth land behind it
+
+Tests: `third_person_moves`, `third_person_inputs`, `orbit_drag`.
+
 ## Talking
 A use (`TriggerActionB`) also asks to talk. `player_talk_system` finds who to, sets it as the character's `Target` and adds
 `TriggerTalk`, [dialogues](dialogues.md#talking-to-someone) does the rest.

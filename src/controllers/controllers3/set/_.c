@@ -1,3 +1,4 @@
+#include "orbit.c"
 byte auto_player = 0;
 // shit remove this atm, it doubles up for coop
 float backwards_multiplier = 0.8f;
@@ -23,4 +24,5 @@ byte player_physics_turn = 1;
 //  (radians this frame, as the right stick's), set each frame
 float2 player_script_stick = { 0, 0 };
 float player_script_turn = 0;
+byte third_person_faces_travel = 0;     // third person, it turns to where it walks (1) or always faces the camera's way, stepping sideways and back
 byte auto_jump = 0;             // jumps up a block walked into (setting "Auto Jump"), on by default with a touchscreen

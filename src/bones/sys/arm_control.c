@@ -24,27 +24,16 @@
 #define swing_idle_speed 0.1f   // half cycles per second
 #define swing_walk_speed 1.8f   // without legs to stride with
 #define swing_steps_min 1.2f    // steps a second walking, the most and least
-#define swing_steps_max 4.0f
 #define swing_blend_rate 5.0f   // how fast idle <-> walk eases
 #define crouch_blend_rate 10.0f // how fast standing <-> crouched eases
 #define swing_max_delta 0.1f
 #define walk_run_from 4.4f           // legs a second (its speed over its leg's length): faster it runs
 #define walk_run_full 6.0f
-#define walk_run_lean (14 * degrees_to_radians)  // running, the upper body ahead
 #define walk_run_flight 0.5f         // running, of the walk's drop as the legs spread: the feet off the ground
-#define walk_air_speed 1.5f          // metres a second up or down: in the air (the feet too, ik/sys/feet.c)
 #define walk_air_blend_rate 12.0f
-#define walk_land_dip_most 0.7f      // of a crouch, landing at walk_land_dip_speed or faster
-#define walk_land_dip_speed 9.0f     // metres a second down
-#define walk_land_dip_rate 2.2f      // how fast it eases off
-#define walk_takeoff_dip 0.45f       // of a crouch, about to jump: at its takeoff
 #define walk_takeoff_ramp 0.1f       // seconds before its takeoff it crouches from
-#define walk_steps_leg 0.55f         // metres: legs shorter than this step faster than swing_steps_max, as a small creature's
+#define walk_steps_leg 0.55f         // metres: legs shorter than this step faster than walk_steps_most, as a small creature's
 #define motion_trail_rate 10.0f      // a second: how closely MotionVelocity follows the body's
-#define motion_lean_share 0.35f      // of the lean that balances its change of speed against gravity
-#define motion_lean_most 0.15f       // 9 degrees
-#define motion_lean_rate 9.0f        // how fast it eases there and back
-#define motion_lean_fastest 0.3f    // radians a second: a view's on the head (a run's own lean comes and goes with it)
 
 // steps a second at a speed: as many as its legs' stride takes, crouched shorter, running longer (leg 0: none to stride with)
 static inline float walk_steps(float leg, float stride_angle, float speed, float crouch, float run) {
@@ -52,7 +41,7 @@ static inline float walk_steps(float leg, float stride_angle, float speed, float
     if (stride <= 0.01f) {
         return swing_walk_speed;
     }
-    const float most = swing_steps_max * sqrtf(fmaxf(1, walk_steps_leg / leg));
+    const float most = walk_steps_most * sqrtf(fmaxf(1, walk_steps_leg / leg));
     return clampf(speed / stride, swing_steps_min, most);
 }
 
@@ -97,13 +86,25 @@ static float walk_start_phase(ecs* world, entity skeleton, const entity* bones, 
 }
 
 // the upper body's lean by how its velocity changes: ahead speeding up, back slowing, into a turn; velocity across the ground
-static inline void motion_lean_step(MotionVelocity* trail, MotionLean* lean, float3 velocity, float still, float delta) {
+static inline void motion_lean_step(MotionVelocity* trail, MotionLean* lean, MotionLeanSpeed* swings, float3 velocity, float still, float delta) {
     // how fast it changes, from how far behind it the trailing one is
     trail->value = float3_add(trail->value, float3_scale(float3_sub(velocity, trail->value), 1 - expf(-motion_trail_rate * delta)));
     float3 wanted = float3_scale(float3_sub(velocity, trail->value), motion_trail_rate / 9.8f * motion_lean_share * still);
     const float length = float3_length(wanted);
     if (length > motion_lean_most) {
         wanted = float3_scale(wanted, motion_lean_most / length);
+    }
+    if (motion_lean_spring > 0) {
+        // (in steps short enough that any frame rate swings the same)
+        const int steps = int_max(1, (int) ceilf(delta * 120));
+        const float dt = delta / steps;
+        for (int i = 0; i < steps; i++) {
+            const float3 pull = float3_scale(float3_sub(wanted, lean->value), motion_lean_spring * motion_lean_spring);
+            const float3 drag = float3_scale(swings->value, 2 * motion_lean_damp * motion_lean_spring);
+            swings->value = float3_add(swings->value, float3_scale(float3_sub(pull, drag), dt));
+            lean->value = float3_add(lean->value, float3_scale(swings->value, dt));
+        }
+        return;
     }
     float3 change = float3_scale(float3_sub(wanted, lean->value), 1 - expf(-motion_lean_rate * delta));
     const float changed = float3_length(change);
@@ -195,6 +196,7 @@ void arm_control_system(iter* it) {
     zox_sys_out(WalkBob);
     zox_sys_out(MotionVelocity);
     zox_sys_out(MotionLean);
+    zox_sys_out(MotionLeanSpeed);
     zox_sys_in(FeetDrop);
     const float air_t = 1.0f - expf(-walk_air_blend_rate * delta);
     const float dip_t = 1.0f - expf(-walk_land_dip_rate * delta);
@@ -212,6 +214,7 @@ void arm_control_system(iter* it) {
         zox_sys_o(WalkBob, bob);
         zox_sys_o(MotionVelocity, trail);
         zox_sys_o(MotionLean, lean_by);
+        zox_sys_o(MotionLeanSpeed, lean_swings);
         zox_sys_i(FeetDrop, feet_drop);
         crouch->value += ((crouch_state->value ? 1.0f : 0.0f) - crouch->value) * crouch_t;
         if (crouch->value < 0.001f) {
@@ -261,7 +264,7 @@ void arm_control_system(iter* it) {
         // in the air: fast up or down, held till it's grounded (or, with no ground to know, slow again)
         const byte has_ground = zox_valid(owner) && zox_has(owner, Grounded);
         const byte grounded = has_ground && zox_getv(owner, Grounded) == ground_state_grounded;
-        const float air_target = fabsf(velocity.y) > walk_air_speed ? 1 : (grounded || !has_ground ? 0 : (air->value > 0.5f ? 1 : 0));
+        const float air_target = (zox_valid(owner) ? walk_off_ground(world, owner, velocity, float3_up) : fabsf(velocity.y) > walk_air_speed) ? 1 : (grounded || !has_ground ? 0 : (air->value > 0.5f ? 1 : 0));
         air->value += (air_target - air->value) * air_t;
         if (air_target) {
             dip->value = fmaxf(dip->value, walk_land_dip_most * float_smoothstep(-velocity.y / walk_land_dip_speed));
@@ -269,7 +272,7 @@ void arm_control_system(iter* it) {
             dip->value -= dip->value * dip_t;
         }
         const float3 across = { velocity.x, 0, velocity.z };
-        motion_lean_step(trail, lean_by, across, 1 - air->value, delta);
+        motion_lean_step(trail, lean_by, lean_swings, across, 1 - air->value, delta);
         if (starting && blend->value < 0.5f) {
             phase->value = walk_start_phase(world, e, bones, length, signs, speed > 0.001f ? float3_scale(across, 1 / speed) : float3_zero, phase->value);
         }

@@ -1,4 +1,19 @@
 const float bone_sway_bend = 0.005f;     // radians a bone a unit thick to its middle bends in the wind, a thin one more
+// how a body carries itself as it moves (sys/arm_control.c, ik/sys/head_steady.c): a game's own creatures livelier than these
+float walk_steps_most = 4.0f;           // steps a second, on legs of walk_steps_leg or longer
+float walk_run_lean = 14 * degrees_to_radians;      // running, the upper body ahead
+float walk_land_dip_most = 0.7f;        // of a crouch, landing at walk_land_dip_speed or faster
+float walk_land_dip_speed = 9.0f;       // metres a second down
+float walk_land_dip_rate = 2.2f;        // how fast it eases off
+float walk_takeoff_dip = 0.45f;         // of a crouch, about to jump: at its takeoff
+float motion_lean_share = 0.35f;        // of the lean that balances its change of speed against gravity
+float motion_lean_most = 0.15f;         // 9 degrees
+float motion_lean_rate = 9.0f;          // how fast it eases there and back
+float motion_lean_fastest = 0.3f;       // radians a second: a view's on the head (a run's own lean comes and goes with it)
+float motion_lean_spring = 0;           // over 0 it swings there on a spring instead, radians a second: past it and back as it stops
+float motion_lean_damp = 0.45f;         // of what would keep it from swinging past
+float head_trail = 0;                   // of its body's turn its head's left behind by, catching up (head_look_speed)
+float head_loll = 0;                    // of its body's lean its head goes with, a moment after: 0 level
 byte disable_bones = 0;
 byte render_bones = 0;
 byte is_paint_skeletons = 0;

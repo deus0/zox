@@ -17,6 +17,10 @@ void player3d_jump_system(iter* it) {
         if (jumps) {
             zox_add(character, TriggerJump);
         }
+        // its button let go of on the way up: it jumps no higher (zox_jump_let_go_weight)
+        if (!devices_get_pressed(button->value) && zox_valid(character) && zox_has(character, Jump) && !zox_has(character, JumpLetGo)) {
+            zox_add(character, JumpLetGo);
+        }
         // jumped, or too long ago
         if (JumpPressed_ && (jumps || !tapped)) {
             zox_remove(e, JumpPressed);

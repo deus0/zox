@@ -204,9 +204,11 @@ static float3 balance_shoved(ecs* world, entity owner, const body_balance* b, co
     if (against > 0) {
         // its drag has some of it; stopped, not thrown back, what did holds it up, however hard it pushes on into it
         const float drag = fminf(against, had * (1 - expf(-balance_shove_drag * dt)));
-        const byte stopped = -float3_dot(changed, b->velocity) / had <= had * 1.05f;
+        // (a wall adds no speed: what's faster after was shoved from its side)
+        const byte stopped = -float3_dot(changed, b->velocity) / had <= had * 1.05f &&
+            float3_length(physics3_flatten(velocity, s->up)) <= had * 1.02f;
         const float hard = clampf((had - balance_stopped_from) / (balance_stopped_full - balance_stopped_from), 0, 1);
-        shove = float3_scale(shove, (against - drag) / fmaxf(against, 1e-4f));
+        shove = float3_add(shove, float3_scale(physics3_flatten(b->velocity, s->up), drag / had));     // its drag's part alone, not what came from its side
         shove = float3_scale(shove, stopped ? balance_stopped_share * hard * fminf(1, had / against) : 1);
     }
     const float least = fmaxf(balance_shove_least, fminf(balance_own_push * dt, balance_own_most));
@@ -341,6 +343,13 @@ void balance_meant(ecs* world, entity character, float3 dv) {
     }
 }
 
+// metres a second it's pushed that it didn't mean, across the ground: its legs go with that till it's gone (its move braked a
+//  shove off at once, nobody saw it hit). 0 for one on its own feet, its feet catch it
+float3 balance_shove(ecs* world, entity character) {
+    const entity skeleton = zox_has(character, SkeletonOwner) && !zox_has(character, GroundPush3D) ? get_skeleton(world, character) : 0;
+    return zox_valid(skeleton) && zox_has(skeleton, Balance) ? zox_get(skeleton, Balance)->value.shove : float3_zero;
+}
+
 // its middle pushed this hard this frame, its feet not: what its hands hold pulling it over, a wall they're against holding
 //  it up (handling). Its next frame's balance has it
 void balance_push(ecs* world, entity skeleton, float3 push) {
@@ -459,7 +468,7 @@ void balance_system(iter* it) {
         }
         const ushort locks = zox_has(owner, MovementLocks) ? zox_getv(owner, MovementLocks) : 0;
         const byte held = locks & ~movement_lock_fallen || (!locks && zox_has(owner, DisableMovement));
-        const byte airborne = air->value > 0.5f || fabsf(float3_dot(velocity, s.up)) > walk_air_speed;
+        const byte airborne = air->value > 0.5f || walk_off_ground(world, owner, velocity, s.up);
         const byte stands = zox_has(owner, GroundPush3D);
         if (!stands && zox_has(owner, StandsOnFeet)) {
             stand_on(world, owner, bones);

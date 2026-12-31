@@ -144,6 +144,7 @@ void zox_systems_bones(ecs *world) {
         [out] bones.WalkBob,
         [out] bones.MotionVelocity,
         [out] bones.MotionLean,
+        [out] bones.MotionLeanSpeed,
         [in] bones.FeetDrop,
         [none] bones.Skeleton
     );

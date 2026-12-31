@@ -95,9 +95,12 @@ void player3d_move_system(iter* it) {
                 camera_euler.z = 0;
                 frame = euler_to_quaternion(camera_euler);
             }
-            zox_setv(character, FaceDirection, float4_rotate_float3(frame, (float3) { 0, 0, is_camera_positive_z ? 1 : -1 }));
         }
         move->value = float4_rotate_float3(frame, player3_move_local(left_stick));
+        if (camera_facing) {
+            const byte travels = third_person_faces_travel && camera_mode == zox_camera_state_third_person;
+            zox_setv(character, FaceDirection, travels ? move->value : float4_rotate_float3(frame, (float3) { 0, 0, is_camera_positive_z ? 1 : -1 }));
+        }
     }
     zox_sys_on_end();
 } zoxd_system(player3d_move_system);

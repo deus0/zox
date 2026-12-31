@@ -12,6 +12,7 @@ zox_tag(Footsteps);          // makes footstep sounds (sys/footsteps.c)
 zoxc_float(FootstepDistance);  // ground walked since its last step
 zoxc_byte(FlyMode);
 
+#include "com/_.c"
 #include "set/_.c"
 #include "fun/_.c"
 #include "sys/_.c"
@@ -25,6 +26,7 @@ void import_jumps(ecs* world) {
     zoxd_nf_tag(Jumped);
     zoxd_nf_tag(Landed);
     zoxd_double(Jump);
+    zox_components_jump_arc(world);
     zoxd_tag(SilentJumper);
     zoxd_tag(Footsteps);
     zoxd_float(FootstepDistance);

@@ -22,9 +22,16 @@ static void jump_event(iter* it) {
             continue;
         }
         const byte pushed = zox_has(e, Jump) && zox_getv(e, Jump) > 0;
-        zox_setv(e, Jump, zox_jump_time + (swims ? 0 : zox_jump_crouch_time));
+        // (off an edge there's nothing to crouch on, and what it fell so far is taken back)
+        const byte late = !swims && zox_has(e, Grounded) && !zox_getv(e, Grounded);
+        if (late && zox_has(e, Velocity3D) && zox_has(e, Gravity3D)) {
+            const float3 up = physics3_up(zox_getv(e, Gravity3D));
+            physics3_kick(world, e, float3_scale(up, fmaxf(0, -float3_dot(zox_getv(e, Velocity3D), up))));
+        }
+        zox_setv(e, Jump, zox_jump_time + (swims || late ? 0 : zox_jump_crouch_time));
+        zox_remove(e, JumpLetGo);
         const entity skeleton = zox_get_link(world, e, SkeletonLink);
-        if (!swims && zox_valid(skeleton) && zox_has(skeleton, JumpCrouch)) {
+        if (!swims && !late && zox_valid(skeleton) && zox_has(skeleton, JumpCrouch)) {
             // through the frame it springs on, a frame after the crouch's last
             zox_setv(skeleton, JumpCrouch, (float) (zox_jump_crouch_time + zox_delta_time));
         }
