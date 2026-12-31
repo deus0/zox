@@ -11,8 +11,12 @@ static byte zox_tst_grading_setting_ready(ecs* world) {
         (!get_settings(world) || find_setting(world, zox_id(SettingColorGrading)));
 }
 
+// a camera with a grade and rows of its own: the prefab has none unless a game turned post processing on before it was made
 static entity zox_tst_grading_camera(ecs* world) {
     zox_instance(prefab_camera3);
+    if (!zox_has(e, CameraGrading)) {
+        add_prefab_post_processing(world, e);
+    }
     return e;
 }
 

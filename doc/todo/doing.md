@@ -9,6 +9,7 @@ Every task taken from a doc/todo file, its file named (decided 2026-12-22); done
 |---|---|---|
 | about 100 small ones: test windows, first tests, duplicates, fixes, module pages | [refactors.md](refactors.md) | queued 2026-12-24 |
 | inputs, one action layer | [inputs.md](../plans/inputs.md) | steps 1 to 6.4 landed (2026-12-23), 7 and 10 agreed, their core change shown first |
+| globals, raw flecs calls and waits in tests, by the lint: 13 test audits, one file a task for the raw calls and plain settings, a report where a global is live state | [current.md](current.md) | queued 2026-12-31 |
 
 ## Workers
 One line each, its next step named. One that stops with work left has it handed on the same day, or moves to Paused.

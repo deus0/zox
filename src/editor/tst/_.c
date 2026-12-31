@@ -235,7 +235,6 @@ void zox_tst_editor_setup(void) {
 #include "realm.c"
 #include "hierarchy_spawned.c"
 #include "inspector_shrink.c"
-#include "files_move.c"
 #include "hierarchy_prefabs.c"
 #include "inspector_tooltip.c"
 #include "nodegraph_view.c"
@@ -256,7 +255,6 @@ void zox_tsts_editor() {
     zox_tst_add("hierarchy_spawned", zox_tst_hierarchy_spawned_ready, zox_tst_hierarchy_search_check, 20);
     zox_tst_add("hierarchy_slots_hidden", zox_tst_hierarchy_slots_hidden_ready, zox_tst_hierarchy_search_check, 20);
     zox_tst_add("inspector_shrink", zox_tst_inspector_shrink_ready, zox_tst_hierarchy_search_check, 20);
-    zox_tst_add("files_move", zox_tst_files_move_ready, zox_tst_hierarchy_search_check, 20);
     zox_tst_add("hierarchy_prefabs", zox_tst_hierarchy_prefabs_ready, zox_tst_hierarchy_search_check, 20);
     zox_tst_add("inspector_tooltip", zox_tst_inspector_tooltip_ready, zox_tst_ui_fixture_check, 15);
     zox_tst_add("nodegraph_capture", nodegraph_capture_ready, NULL, 120);
@@ -289,7 +287,7 @@ void zox_tsts_editor() {
     zox_tst_add("inspector_search", zox_tst_inspector_search_ready, zox_tst_hierarchy_search_check, 20);
     static const char* app_tests[] = {
         "editor_menubar", "hierarchy_big", "hierarchy_spawned", "hierarchy_slots_hidden",
-        "inspector_shrink", "files_move", "hierarchy_prefabs", "inspector_tooltip", "nodegraph_view", "nodegraph_edit", "nodegraph_values", "nodegraph_save", "nodegraph_sounds", "music_editor", "nodegraph_regeneration", "graph_files", "title_icon", "editor",
+        "inspector_shrink", "hierarchy_prefabs", "inspector_tooltip", "nodegraph_view", "nodegraph_edit", "nodegraph_values", "nodegraph_save", "nodegraph_sounds", "music_editor", "nodegraph_regeneration", "graph_files", "title_icon", "editor",
         "hierarchy_fold", "hierarchy_roots", "file_window", "file_window_resources", "hierarchy_search",
         "files_search", "inspector_search"
     };

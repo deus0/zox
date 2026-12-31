@@ -1,6 +1,8 @@
 #include "ui_mask.c"
+#include "moves.c"
 
 static void zox_tsts_masks(void) {
+    zox_tst_add("mask_moves", zox_tst_mask_moves_ready, NULL, 5);
     zox_tst_add("ui_mask", zox_tst_ui_mask_ready, zox_tst_ui_fixture_check, 20);
     zox_tst_set_setup("ui_mask", NULL, 1);
     zox_tst_ui_set_app("ui_mask");

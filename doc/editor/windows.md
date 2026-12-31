@@ -46,7 +46,7 @@ One folder at a time: `..` first, then folders, then files, by name. It opens on
 - search: name, or tag (its extension)
 - past the list's capacity, a `More entries...` row
 
-Tests: `file_window`, `file_window_resources`, `files_move`, `files_search`, `graph_files`.
+Tests: `file_window`, `file_window_resources`, `files_search`, `graph_files`.
 
 ## Fps, profiler and debug label
 

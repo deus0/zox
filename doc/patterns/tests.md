@@ -82,6 +82,10 @@ compare prepared borders with a deliberately incomplete center-only update.
 - Identify by data, not by look. Tell a shirt's cell from skin by the part or model that placed it, not by its
   colour: a generated colour near skin flips the check run to run. Check generated content only where its own
   data covers (a design's neck cut or pattern hole isn't a failure).
+- Measure before what's tested begins. A first place taken once the window moves already has the lag in it, so a row
+  always a frame behind passes. Inputs that don't round (even sizes, whole pixels) need no tolerance. If one stays, a
+  broken rule has to miss it by far. [mask_moves](../../src/ui/masks/tst/moves.c) is a whole editor's test made of three bare elements.
+- Wait for the state, not for a number of frames: `step < 20` is too short on a busy machine and too long on any other.
 - Keep fixture data local. Picking the first NPC can select a dead or unloading character. Check eligibility
   and supply a known dialogue unless the test specifically checks generated content.
 

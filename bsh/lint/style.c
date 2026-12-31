@@ -5,7 +5,7 @@
 //  - shaders: a compute shader storing its vertices in a loop, phones lose them, or shifting a byte out by (i & 3) * 8, NVIDIA
 //    takes another cell's (check_shader_text)
 //  - setm: a value set through zox_getm(e, T)->value = v, that is zox_setm(e, T, v)
-//  - waits: a test waiting for seconds or frames (t < 2, zox_current_time - start < 1.5, frames < 60), it waits for the thing itself
+//  - waits: a test waiting for seconds or frames (t < 2, zox_current_time - start < 1.5, frames < 60, step == 20), it waits for the thing itself
 //  - reach: a system or observer reading or writing a component of an entity that isn't its own row (zox_getv(parent, T)): its data comes
 //    by its query (doc/engine/architecture.md#a-system-fetches-its-data-by-its-query). Not counted: prefabs, materials, what a helper reaches
 //  - mainthread: a system registered on the main thread (zox_system_1, zox_system_immediate, zox_system_immediate_all) that creates nothing and draws nothing, itself or
@@ -333,18 +333,44 @@ static void check_declarations(File* file, const char* text) {
     }
 }
 
-// a clock or a count of frames under a number: t < 2, zox_current_time - start < 1.5, zox_tst_x_frames < 60
+// is a name a count of frames (frames, frame, ticks, step at its end) held to a number that's a wait. Not counted: a small one past
+//  frames < n, it's a stage of the test, and a big one it's over, that's where it gives up
+static int is_frame_wait(const char* name, int length, int under, int over, int number) {
+    static const char* const ends[] = { "frames", "frame", "ticks", "step", "steps" };
+    for (int i = 0; i < 5; i++) {
+        const int n = (int) strlen(ends[i]);
+        if (length >= n && !strncmp(name + length - n, ends[i], n) && (length == n || name[length - n - 1] == '_')) {
+            return (!i && under) || (number >= 10 && !(over && number >= 100));
+        }
+    }
+    return 0;
+}
+
+// is c in a for's brackets: a loop, it waits for nothing
+static int in_for(const char* text, const char* c) {
+    const char* start = c;
+    while (start > text && start[-1] != '\n') start--;
+    const char* loop = strstr(start, "for (");
+    return loop && loop < c && !memchr(loop, '{', c - loop);
+}
+
+// a clock or a count of frames against a number: t < 2, zox_current_time - start < 1.5, zox_tst_x_frames >= 60, step == 20
 static void check_test_waits(File* file, const char* text) {
     int line = 1;
     for (const char* c = text; *c; c++) {
         line += *c == '\n';
-        if (strncmp(c, " < ", 3) || !isdigit((unsigned char) c[3])) continue;
+        if (*c != ' ' || !strchr("<>=", c[1])) continue;
+        const int sign = c[2] == '=' ? 2 : 1;
+        const char* number = c + 1 + sign + 1;
+        if ((c[1] == '=' && sign == 1) || c[1 + sign] != ' ' || !isdigit((unsigned char) *number)) continue;
         const char* name = word_back(text, c);
         const int length = (int) (c - name);
         const char* clock = name - 3 > text ? word_back(text, name - 3) : name;
-        if ((length == 1 && *name == 't' && name[-1] != '.' && name[-1] != '>') || (length >= 6 && !strncmp(c - 6, "frames", 6)) ||
-            (!strncmp(clock, "zox_current_time - ", 19) && clock + 19 == name)) {
-            const char* end = c + 3;
+        const int under = c[1] == '<' && sign == 1;
+        if ((under && length == 1 && *name == 't' && name[-1] != '.' && name[-1] != '>') ||
+            (under && !strncmp(clock, "zox_current_time - ", 19) && clock + 19 == name) ||
+            (is_frame_wait(name, length, under, c[1] == '>', atoi(number)) && !in_for(text, c))) {
+            const char* end = number;
             while (is_word(*end) || *end == '.') end++;
             problem(file, check_waits, line, name, (int) (end - name));
         }
