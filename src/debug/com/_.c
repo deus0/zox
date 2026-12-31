@@ -21,12 +21,14 @@ typedef struct {
 
 #include "model_sheet.c"
 zox_tag(ViewGrid);              // on the debug module: its picture tools draw a grid round what they picture (--grid)
+zox_tag(ControlPad);             // the second player's scripted gamepad (ins/control_pad.c)
 zox_tag(ViewRealmBlocks);       // drawing its pictures (--blocks), until the last
 zoxc(RealmBlocksView, realm_blocks_view);
 zox_tag(SettingNpcGizmos);      // what npcs' ai is up to, drawn in the world (ai/dbg)
 
 void zox_components_debug(ecs* world) {
     zoxd_tag(ViewGrid);
+    zoxd_tag(ControlPad);
     zoxd_tag(ViewRealmBlocks);
     zoxd(RealmBlocksView);
     zoxd_nf_tag(SettingNpcGizmos);
