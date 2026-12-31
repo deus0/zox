@@ -17,7 +17,7 @@ results are the same bit for bit.
 | physics3/collisions3/fun/systems.c | 28 | block colliders and sounds of 8 voxels, why physics uses blocks | terrains/voxel/collisions, its only user |
 | physics3/collisions3/dat, sys/friction.c, sys/response.c | 117 | response | stays |
 | physics3/collisions3 debug lines | 132 | drawing | stays (needs geometry) |
-| terrains/tiles/sys/collision.c | 130 | tile lookup, sweep, response in one | split 3 ways (step 2) |
+| terrains/chunks2/sys/collision.c | 130 | tile lookup, sweep, response in one | split 3 ways (step 2) |
 | terrains/poly/collisions/fun | 148 | shape: capsule, segment and triangle, a height field | colliders3 (step 3) |
 | terrains/poly/collisions/sys | 121 | moves a capsule in steps, response | split (step 3) |
 | terrains/voxel/collisions/sys/intersect2.c | 1095 | voxel lookup, contacts, sweep, step up, slide, squeeze, parts, feet, doors, response | split (step 4) |

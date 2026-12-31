@@ -4,7 +4,7 @@ zoxc_float(Torque2D);        //! Rotational velocity of a 2D Entity (radians per
 zoxc_float(Alpha2D);         //! Rotational acceleration of a 2D Entity, cleared every frame
 zoxc_float2(Gravity2D);      //! Constant acceleration of a 2D Entity (opt in)
 zoxc_float2(Bounds2D);       //! How far a 2D Entity may go from the world's middle, each way
-zoxc_float2(LastPosition2);  //! Where a 2D body was before its frame's move (terrains/tiles)
+zoxc_float2(LastPosition2);  //! Where a 2D body was before its frame's move (terrains/chunks2)
 #include "fun/_.c"
 #include "sys/_.c"
 

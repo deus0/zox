@@ -9,7 +9,7 @@ How things move, spin, fall and hit the terrain, and the traps along the way.
 | `src/physics/physics3/` | 3D: `Velocity3D`, `Acceleration3D`, `Gravity3D`, `Omega3D` (spin), `Alpha3D`, `Rolling3D`, `InitializePhysics3D` |
 | `src/physics/physics3/collisions3/` | how a hit answers: a box in a world of cells (`physics3_box`), a capsule moved on heights and solid boxes, bounce and grip settings, drawing what was hit |
 | `src/colliders/` | what a body is to a collision and what touches what, see [colliders.md](colliders.md) |
-| `src/terrains/tiles/` | 2D bodies on solid tiles, see Tiles |
+| `src/terrains/chunks2/` | 2D bodies on solid tiles, see Tiles |
 | `src/terrains/poly/collisions/` | capsules and loose boxes on smooth terrain, see [colliders.md](colliders.md) Heights |
 | `src/terrains/voxel/collisions/` | turned boxes on voxel terrain: gathers the ground, runs the box's steps, its parts, feet and the ground's grip, see Terrain collision |
 | `src/maths/` | vectors, quaternions (tested in `src/maths/tst`) |
@@ -51,7 +51,7 @@ That's exact when `Alpha3D` is along `Omega3D` (or zero), and very close otherwi
 
 ## Tiles
 
-`src/terrains/tiles/`: 2D bodies on a world of tiles (`Chunk2Parent`). `set_tile_body` gives a body its box (`Size2`), its
+`src/terrains/chunks2/`: 2D bodies on a world of tiles (`Chunk2Parent`). `set_tile_body` gives a body its box (`Size2`), its
 place and its terrain; `tile_collision_system` then sweeps each frame's move from `LastPosition2` ([colliders](colliders.md),
 Cells) and `physics2_land` answers it. A block is solid by its `BlockCollider`: seen from above the
 ground walked on is `zox_block_air`. It sets `Grounded`, so [jumping](characters.md#jumping) works as in 3D:
@@ -64,7 +64,7 @@ each other apart in a crowd are mostly in one. Test: `chunk2_links`.
 
 ### Scenery
 
-`src/terrains/tiles/scenery/`: what stands on the ground behind it (trees, bushes), touched by nothing.
+`src/terrains/chunks2/scenery/`: what stands on the ground behind it (trees, bushes), touched by nothing.
 
 - `spawn_scenery2_kind(world, realm, name, block, chance, graph, looks)` adds a kind to a realm: the block it stands on, its
   chance of a hundred spots, its texture graph and how many seeds of it are drawn

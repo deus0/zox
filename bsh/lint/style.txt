@@ -1298,4 +1298,4 @@ folders src/xr/sim/_.c 1
 voxels src/blocks/fun/place.c 1 step 7
 voxels src/chunks/chunks2/fun/_.c 1 step 7
 voxels src/chunks/chunks3/io/sys/block_table.c 1 step 6
-voxels src/terrains/tiles/scenery/sys/stand.c 1 step 7
+voxels src/terrains/chunks2/scenery/sys/stand.c 1 step 7

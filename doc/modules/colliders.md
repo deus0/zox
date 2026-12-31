@@ -21,7 +21,7 @@ box tests, turned and not, are maths' (`src/maths/bounds`).
 | one that stands (`Balanced`), upright and round | others that stand | the same, `fun/crowd.c` |
 | a box, turned | blocks, doors | `src/colliders/colliders3/chunks3`, a door by `collider_moving_box`; `src/terrains/voxel/collisions` gathers the ground and physics3 answers |
 | a capsule (`CapsuleBody`) | solid boxes (`SolidBox`), and a smooth terrain's heights if it's on one | `src/colliders/colliders3/fun/boxes.c`; `src/terrains/poly/collisions` gathers for those on a terrain, physics3 (`capsule_box_collision_system`) for those with none |
-| a box, not turned | tiles | `src/colliders/colliders2/chunks2`; `src/terrains/tiles` gathers the ground and physics2 answers |
+| a box, not turned | tiles | `src/colliders/colliders2/chunks2`; `src/terrains/chunks2` gathers the ground and physics2 answers |
 
 ## Touches
 A body with an `OverlapEvent` hears who it touches, once a frame each, from whoever finds touches (`overlap_tell`). Add it when
@@ -34,7 +34,7 @@ there's something to hear and take it off after, as a pounce does in the air: wi
 A world of cells as a shape: `collider_grid2` is a list of quadtrees and where each is, a cell's size, and 256 bytes
 that say which values are solid. It doesn't know whose trees they are.
 
-1. **Its owner gathers it**, on the stack, once a run of a system for each world: `tile_ground` (`src/terrains/tiles/fun`)
+1. **Its owner gathers it**, on the stack, once a run of a system for each world: `tile_ground` (`src/terrains/chunks2/fun`)
    lists its chunks' trees and fills the table from its blocks. 226ns for 4 chunks and 1370ns for 64, and nothing to keep up to date.
 2. **Colliders asks it**: `collider_grid2_sweep` takes a box from one place to another, x then y, as far as the first
    solid cell, and says which axes were stopped; `collider_grid2_stands` if a solid cell is right under its feet.

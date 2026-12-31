@@ -3,7 +3,7 @@ zox_tag(Chunk2);
 zox_tag(Chunk2Parent);
 zox_tag(Chunk2NeighborLink);
 zoxc_int2(Chunk2Position);
-// who is in a chunk, not whose they are: a body links to the chunk it's in, which lists it (terrains/tiles/sys/linking.c)
+// who is in a chunk, not whose they are: a body links to the chunk it's in, which lists it (terrains/chunks2/sys/linking.c)
 //  - the lists change in zoxp_follow and zoxp_cleanup alone, so zoxp_update and zoxp_contacts read them without their lock
 zoxc_arrayd_with_remove(Chunk2Entities, entity)
 zox_tag(Chunk2Link);

@@ -9,7 +9,7 @@
 
 #include "voxel/_.c"
 #include "poly/_.c"
-#include "tiles/_.c"
+#include "chunks2/_.c"
 #ifdef zox_tests
 #include "tst/_.c"
 #endif
