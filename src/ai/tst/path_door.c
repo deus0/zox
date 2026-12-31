@@ -74,7 +74,7 @@ byte zox_tst_path_door_ready(ecs* world) {
             const int length = octree_size(zox_getv(terrain, NodeDepth));
             const int3 c = zox_getv(chunk, ChunkPosition);
             zox_tst_path_door_base = (int3) { c.x * length + 8, c.y * length + 4, c.z * length + 7 };
-            const byte door = zox_getv(zox_tst_fplace_block(world, realm, zox_id(BlockDoor)), BlockIndex);
+            const entity door = zox_tst_fplace_block(world, realm, zox_id(BlockDoor));
             zox_tst_check(zox_tst_place_supported(world, terrain, realm, zox_tst_path_door_base, door, 1), "the door wasn't placed");
             const entity e = zox_tst_path_door_npc = zox_tst_path_door_someone(world, zox_tst_path_door_at(world, 0, -4));
             zox_add(e, Npc);
@@ -102,7 +102,7 @@ byte zox_tst_path_door_ready(ecs* world) {
             if (open || zox_has(zox_tst_path_door_npc, DoorOpened)) {
                 return 0;
             }
-            zox_tst_check(door_toggle(world, terrain, realm, zox_tst_path_door_base), "the door didn't open");
+            zox_tst_check(door_toggle(world, terrain, zox_tst_path_door_base), "the door didn't open");
             zox_tst_path_door_go(world, 1);
             break;
         case 3:

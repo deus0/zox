@@ -27,7 +27,6 @@ entity spawn_prefab_chest_part(ecs* world, entity prefab) {
     // The lid animation writes world poses. Parenting only ties the parts' lifetime to the block vox.
     zox_add(e, DisableParentTransform);
     zox_setv(e, CloneVox, 0);
-    zox_setv(e, BlockIndex, 0);
     zox_setv(e, VoxelLocalPosition, byte3_zero);
     zox_setv(e, BlockBrightness, 0);
     zox_setv(e, ChestPart, 0);
@@ -45,7 +44,7 @@ static inline entity spawn_chest_part(ecs* world, entity vox, byte part) {
         return 0;
     }
     const byte depth = zox_getv(model, NodeDepth);
-    const entity e = spawn_block_vox(world, prefab_chest_part, block, model, zox_getv(vox, BlockIndex), depth, 1,
+    const entity e = spawn_block_vox(world, prefab_chest_part, block, model, depth, 1,
         zox_getv(vox, VoxelLocalPosition), zox_getv(vox, ChestRestPosition), zox_getv(vox, ChestScale) / octree_size(depth));
     zox_set_parent_non_fragment(world, e, vox);
     zox_setv(e, Rotation3D, zox_getv(vox, ChestRestRotation));

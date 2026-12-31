@@ -17,7 +17,7 @@ static inline RaycastVoxelData zox_tst_bvhits_ray_dir(ecs* world, entity terrain
     RaycastVoxelData data = { 0 };
     CharacterRaycast character_raycast = { 0 };
     const byte depth = zox_getv(terrain, NodeDepth);
-    data.result = raycast_voxel_node(world, 0, zox_get(realm, BlockLinks), zox_get(terrain, ChunkLinks), int3_zero, float3_zero,
+    data.result = raycast_voxel_node(world, 0, zox_get(terrain, ChunkLinks), int3_zero, float3_zero,
         depth, int3_single(octree_size(depth)), 0, origin, normal, int3_zero, zox_getv(terrain, BlockScale), range, &data, &character_raycast);
     return data;
 }
@@ -26,7 +26,7 @@ static inline RaycastVoxelData zox_tst_bvhits_ray(ecs* world, entity terrain, en
     RaycastVoxelData data = { 0 };
     CharacterRaycast character_raycast = { 0 };
     const byte depth = zox_getv(terrain, NodeDepth);
-    data.result = raycast_voxel_node(world, 0, zox_get(realm, BlockLinks), zox_get(terrain, ChunkLinks), int3_zero, float3_zero,
+    data.result = raycast_voxel_node(world, 0, zox_get(terrain, ChunkLinks), int3_zero, float3_zero,
         depth, int3_single(octree_size(depth)), 0, origin, (float3) { 0, -1, 0 }, int3_zero, zox_getv(terrain, BlockScale),
         range, &data, &character_raycast);
     return data;
@@ -64,8 +64,8 @@ byte zox_tst_block_vox_hits_ready(ecs* world) {
         zox_add(air, CharactersSpawned);
         const int3 bed = { origin.x + 3, origin.y, origin.z + 2 };
         const int3 door = { origin.x + 9, origin.y, origin.z + 2 };
-        const byte bed_voxel = zox_getv(zox_tst_fplace_block(world, realm, zox_id(BlockBed)), BlockIndex);
-        const byte door_voxel = zox_getv(zox_tst_fplace_block(world, realm, zox_id(BlockDoor)), BlockIndex);
+        const entity bed_voxel = zox_tst_fplace_block(world, realm, zox_id(BlockBed));
+        const entity door_voxel = zox_tst_fplace_block(world, realm, zox_id(BlockDoor));
         zox_tst_check(zox_tst_place_supported(world, terrain, realm, bed, bed_voxel, 0), "the bed wasn't placed");
         for (byte k = 0; k < 4; k++) {
             zox_tst_bvhits_doors[k] = (int3) { door.x, door.y, door.z + k * 3 };
@@ -93,13 +93,13 @@ byte zox_tst_block_vox_hits_ready(ecs* world) {
         const int3 b = zox_tst_bvhits_bed, d = zox_tst_bvhits_door;
         const int3 parts[3] = { { b.x + 1, b.y, b.z }, b, { d.x, d.y + 1, d.z } };
         const char* names[3] = { "the bed's filler", "the bed's base", "the door's top" };
-        const byte filler = realm_filler_voxel(world, realm);
+        const entity filler = realm_filler_voxel(world, realm);
         for (byte i = 0; i < 3; i++) {
             float3 from = i == 2 ? zox_tst_bvhits_panel(parts[i], 0, scale) : zox_tst_bvhits_middle(parts[i], scale);
             from.y += 3 * scale;
             const RaycastVoxelData ray = zox_tst_bvhits_ray(world, terrain, realm, from, 6 * scale);
             const float stop = from.y - ray.distance;
-            const byte voxel = ray.hit_block ? zox_getv(ray.hit_block, BlockIndex) : 0;
+            const entity voxel = ray.hit_block ? ray.hit_block : 0;
             zox_log("[tst] ray onto %s: result [%i] block [%s] stopped at [%.2f] blocks, its cell [%i to %i]", names[i], ray.result,
                 ray.hit_block ? zox_getn(ray.hit_block) : "none", stop / scale, parts[i].y, parts[i].y + 1);
             zox_tst_check(ray.result != rayhit_none, "the ray onto %s hit nothing", names[i]);
@@ -109,7 +109,7 @@ byte zox_tst_block_vox_hits_ready(ecs* world) {
                 "the ray onto %s stopped at [%.2f] blocks, not in its cell [%i to %i]", names[i], stop / scale, parts[i].y, parts[i].y + 1);
         }
         // the door's top half from the side, both ways along x and z (looking at a door)
-        const byte door_voxel = zox_getv(zox_tst_fplace_block(world, realm, zox_id(BlockDoor)), BlockIndex);
+        const entity door_voxel = zox_tst_fplace_block(world, realm, zox_id(BlockDoor));
         const float3 sides[4] = { { 1, 0, 0 }, { -1, 0, 0 }, { 0, 0, 1 }, { 0, 0, -1 } };
         for (byte k = 0; k < 4; k++)
         for (byte j = 0; j < 4; j++) {
@@ -122,7 +122,7 @@ byte zox_tst_block_vox_hits_ready(ecs* world) {
             const int3 cell = real_position_to_block_position(float3_add(hit, float3_scale(sides[j], 0.001f)), scale);
             zox_log("[tst] ray at door [%i]'s top from the side [%.0f %.0f]: result [%i] block [%s] cell [%i %i %i], its top [%i %i %i]", k, sides[j].x,
                 sides[j].z, ray.result, ray.hit_block ? zox_getn(ray.hit_block) : "none", cell.x, cell.y, cell.z, d.x, d.y + 1, d.z);
-            zox_tst_check(ray.hit_block && zox_getv(ray.hit_block, BlockIndex) == door_voxel && int3_equals(cell, (int3) { d.x, d.y + 1, d.z }),
+            zox_tst_check(ray.hit_block && ray.hit_block == door_voxel && int3_equals(cell, (int3) { d.x, d.y + 1, d.z }),
                 "a ray at door [%i]'s top from the side [%.0f %.0f] hit [%s] in [%i %i %i], not its top", k, sides[j].x, sides[j].z,
                 ray.hit_block ? zox_getn(ray.hit_block) : "none", cell.x, cell.y, cell.z);
         }
@@ -149,7 +149,7 @@ byte zox_tst_block_vox_hits_ready(ecs* world) {
             const float3 hit = float3_add(eye, float3_scale(to, ray.distance));
             const int3 cell = real_position_to_block_position(float3_add(hit, float3_scale(to, 0.001f)), scale);
             aimed++;
-            const byte ok = ray.hit_block && zox_getv(ray.hit_block, BlockIndex) == door_voxel && int3_equals(cell, (int3) { dd.x, dd.y + 1, dd.z });
+            const byte ok = ray.hit_block && ray.hit_block == door_voxel && int3_equals(cell, (int3) { dd.x, dd.y + 1, dd.z });
             if (!ok) {
                 through++;
                 if (through <= 6) {

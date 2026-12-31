@@ -38,14 +38,14 @@ static byte navi_block_kind(ecs* world, entity block) {
 
 // a node's kind to all it covers of the voxels asked for, those under it alone where it isn't all alike
 //  - at, size: where it is and how wide, from the chunk's corner, in its voxels: one of a coarser chunk covers more
-static void navi_node_read(const NaviGround* ground, chunk_voxels voxels, VoxelNode node, link_table* kinds, int3 at, int size, int3 from, int3 to) {
+static void navi_node_read(const NaviGround* ground, chunk_voxels voxels, VoxelNode node, entity_table* kinds, int3 at, int size, int3 from, int3 to) {
     from = (int3) { int_max(from.x, at.x), int_max(from.y, at.y), int_max(from.z, at.z) };
     to = (int3) { int_min(to.x, at.x + size), int_min(to.y, at.y + size), int_min(to.z, at.z + size) };
     if (from.x >= to.x || from.y >= to.y || from.z >= to.z) {
         return;
     }
     if (size == 1 || !octree_is_open(node)) {
-        const byte kind = link_table_get(kinds, chunk_block_of(voxels, node));
+        const byte kind = entity_table_get(kinds, chunk_block_of(voxels, node));
         for (int x = from.x; x < to.x; x++) for (int z = from.z; z < to.z; z++) {
             memset(navi_kind(ground, x, from.y, z), kind, to.y - from.y);
         }
@@ -60,9 +60,9 @@ static void navi_node_read(const NaviGround* ground, chunk_voxels voxels, VoxelN
 
 // its voxels' kinds, each octree read under its lock; those of a chunk not here or not made yet are solid: nothing is said of
 //  them, and it's worked out again once they are
-static void navi_ground_read(ecs* world, entity terrain, entity realm, int3 chunk_position, const NaviGround* ground) {
-    link_table kinds = { 0 };
-    block_table(kinds, realm, navi_block_kind);
+static void navi_ground_read(ecs* world, entity terrain, int3 chunk_position, const NaviGround* ground) {
+    entity_table kinds = { 0 };
+    entity_table_of(&kinds, world, navi_block_kind);
     const ChunkLinks* chunks = zox_get(terrain, ChunkLinks);
     const int length = ground->length;
     memset(ground->kinds, navi_is_solid, ground->wide * ground->wide * ground->tall);
@@ -159,11 +159,11 @@ static inline byte navi_warmth(float past) {
 }
 
 // a chunk's heat; warm: that of its ground, a value each navi_warm_cell of columns
-static void navi_build(ecs* world, entity terrain, entity realm, int3 chunk_position, byte depth, const byte* warm, NaviOctree* octree) {
+static void navi_build(ecs* world, entity terrain, int3 chunk_position, byte depth, const byte* warm, NaviOctree* octree) {
     const int length = octree_size(depth), wide = length + navi_side * 2, tall = length + navi_under + 1;
     byte kinds[wide * wide * tall], heats[length * length * length];
     const NaviGround ground = { length, wide, tall, kinds };
-    navi_ground_read(world, terrain, realm, chunk_position, &ground);
+    navi_ground_read(world, terrain, chunk_position, &ground);
     for (int x = 0; x < length; x++) for (int z = 0; z < length; z++) {
         navi_column(&ground, x, z, warm[x / navi_warm_cell * (length / navi_warm_cell) + z / navi_warm_cell], &heats[(x * length + z) * length]);
     }

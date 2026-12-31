@@ -49,9 +49,8 @@ entity realm_block_of_id(ecs* world, const BlockLinks* blocks, const char* id, i
     return 0;
 }
 
-// the ID of the block a realm has at a number, "" for none
-const char* block_id_at(ecs* world, const BlockLinks* blocks, ushort number) {
-    const entity block = blocks && number && number <= blocks->length ? blocks->value[number - 1] : 0;
+// a block's ID, "" for none
+const char* block_id(ecs* world, entity block) {
     const char* id = zox_valid(block) ? zox_get_name(block) : NULL;
     return id && strlen(id) < block_id_max ? id : "";
 }

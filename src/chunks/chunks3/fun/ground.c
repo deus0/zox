@@ -13,16 +13,16 @@ byte find_position_on_ground(
     // find ground from tallest point
     // NOTE: Special case for top of chunks
     if (above.tree) {
-        ushort voxel_up = chunk_voxel(above, depth, (byte3) { input.x, 0, input.y });
-        ushort voxel_down = chunk_voxel(chunk, depth, (byte3) { input.x, length - 1, input.y });
+        entity voxel_up = chunk_voxel(above, depth, (byte3) { input.x, 0, input.y });
+        entity voxel_down = chunk_voxel(chunk, depth, (byte3) { input.x, length - 1, input.y });
         if (!voxel_up && voxel_down) { // can stand on voxel
             return length;
         }
     }
     for (byte y = length - 1; y >= 1; y--)
     {
-        ushort voxel_up = chunk_voxel(chunk, depth, (byte3) { input.x, y, input.y });
-        ushort voxel_down = chunk_voxel(chunk, depth, (byte3) { input.x, y - 1, input.y });
+        entity voxel_up = chunk_voxel(chunk, depth, (byte3) { input.x, y, input.y });
+        entity voxel_down = chunk_voxel(chunk, depth, (byte3) { input.x, y - 1, input.y });
         if (!voxel_up && voxel_down) { // can stand on voxel
             return y;
         }

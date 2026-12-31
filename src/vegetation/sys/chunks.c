@@ -85,11 +85,11 @@ void vegetation_chunk3_system(iter* it) {
         }
 #endif
         entity biome = 0;
-        ushort soil_grass_id = 0;
-        ushort grass_id = 0;
-        ushort wood_id = 0;
-        ushort flower_id = 0;
-        ushort leaves_id = 0;
+        entity soil_grass_id = 0;
+        entity grass_id = 0;
+        entity wood_id = 0;
+        entity flower_id = 0;
+        entity leaves_id = 0;
         GrownTree grown = { 0 };
         // its octree locked while written, readers can run alongside (thread_safety.md)
         spinlock* write_lock = zox_octree_lock(world, e);
@@ -142,11 +142,11 @@ void vegetation_chunk3_system(iter* it) {
                 if (biome != target_biome) {
                     biome = target_biome;
                     // Get our biome vegetation blocks
-                    soil_grass_id = biome_block_index(world, biome, zox_id(BlockSoilGrass));
-                    grass_id = biome_block_index(world, biome, zox_id(BlockGrass));
-                    wood_id = biome_block_index(world, biome, zox_id(BlockWood));
-                    flower_id = biome_block_index(world, biome, zox_id(BlockFlower));
-                    leaves_id = biome_block_index(world, biome, zox_id(BlockLeaves));
+                    soil_grass_id = biome_block(world, biome, zox_id(BlockSoilGrass));
+                    grass_id = biome_block(world, biome, zox_id(BlockGrass));
+                    wood_id = biome_block(world, biome, zox_id(BlockWood));
+                    flower_id = biome_block(world, biome, zox_id(BlockFlower));
+                    leaves_id = biome_block(world, biome, zox_id(BlockLeaves));
                     grown = grown_tree_of(world, realm, biome);
                 }
                 // NOTE: All Vegetation has grass underneath except wood

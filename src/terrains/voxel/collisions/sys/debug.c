@@ -29,7 +29,6 @@ void terrain_intersect_debug_system(iter* it) {
         if (!zox_valid(realm) || !zox_has(realm, BlockLinks)) {
             continue;
         }
-        const BlockLinks* blocks = zox_get(realm, BlockLinks);
         byte terrain_depth = zox_getv(terrain, NodeDepth);
         float terrain_block_scale = zox_getv(terrain, BlockScale);
         float3 block_size = float3_single(terrain_block_scale * 0.5f);
@@ -66,8 +65,8 @@ void terrain_intersect_debug_system(iter* it) {
                     const chunk_voxels voxels = chunk_voxels_of(world, chunk);
                     byte chunk_depth = zox_getv(chunk, NodeDepth);
                     byte3 local_position = block_position_to_local_position(block_position, terrain_depth, chunk_depth);
-                    ushort voxel = chunk_voxel(voxels, chunk_depth, local_position);
-                    byte solid = voxel ? zox_getv(blocks->value[voxel - 1], BlockCollider) != zox_block_air : 0;
+                    entity voxel = chunk_voxel(voxels, chunk_depth, local_position);
+                    byte solid = zox_valid(voxel) ? zox_getv(voxel, BlockCollider) != zox_block_air : 0;
                     color fill = solid ? dbg_color_solid : dbg_color_air;
                     // NOTE: Shows Voxel Info of Intersections
                     spawn_cube_lines_rgba(world, block_positionf, block_size, 2, fill, 0.01);
@@ -126,14 +125,9 @@ void terrain_intersect_debug_system(iter* it) {
                     const ChunkNeighbors* neighbors = zox_get(chunk, ChunkNeighbors);
                     chunk_voxels beside[6];
                     chunk_voxels_beside(world, neighbors, beside);
-                    const ushort adjacent_value = chunk_voxel_beside(voxels, beside, face_direction, local_position, chunk_depth);
-                    byte adjacent_solid = 0;
-                    if (adjacent_value) {
-                        entity block = blocks->value[adjacent_value - 1];
-                        if (zox_valid(block)) {
-                            adjacent_solid = !zox_has(block, BlockCollider) || zox_getv(block, BlockCollider) != zox_block_air;
-                        }
-                    }
+                    const entity block = chunk_voxel_beside(voxels, beside, face_direction, local_position, chunk_depth);
+                    const byte adjacent_solid = zox_valid(block) && (!zox_has(block, BlockCollider) ||
+                        zox_getv(block, BlockCollider) != zox_block_air);
                     // NOTE: Shows Block Face with adjacent direction
                     color face_color = adjacent_solid ? color_red : color_green;
                     float3 face_end_point = float3_add(block_position_face, float3_scale(direction_to_normal(face_direction), terrain_block_scale / 3));

@@ -22,8 +22,8 @@ static void zox_tst_dark_beside_stone(byte across) {
     LightOctree lights = octree_leaf_init(darklight), beside_lights = octree_leaf_init(darklight);
     set_VoxelNode(across ? &beside : &voxels, depth, stone, 1);     // voxel 1: the glow stone
     set_LightOctree(&lights, depth, air, darklight);    // darkened, as the dark's start does
-    zox_tst_link_table(solidity, 0, 1);
-    zox_tst_link_table(glows, 0, glow);
+    zox_tst_entity_table(solidity, 0, 1);
+    zox_tst_entity_table(glows, 0, glow);
     const chunk_voxels n_voxels[6] = { [direction_right] = { &beside } };
     const ActiveOctree* n_actives[6] = { 0 };
     const LightOctree* n_lights[6] = { [direction_right] = &beside_lights };

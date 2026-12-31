@@ -2,7 +2,6 @@
 void spawned_block_vox(
     ecs* world,
     entity chunk,
-    ushort block_index,
     entity block,
     byte3 positionl,
     int3 positionv,
@@ -26,7 +25,6 @@ void spawned_block_vox(
             prefab,
             block,
             vox,
-            block_index,
             render_depth,
             render_disabled,
             positionl,
@@ -38,7 +36,6 @@ void spawned_block_vox(
             prefab,
             block,
             vox,
-            block_index,
             render_depth,
             render_disabled,
             positionl,
@@ -50,7 +47,6 @@ void spawned_block_vox(
         zox_instance(prefab);
         e2 = e;
         zox_name("world_block");
-        zox_setv(e2, BlockIndex, block_index);
         zox_setv(e2, VoxelLocalPosition, positionl);
         zox_setv(e2, Position3D, positionf);
         zox_setv(e2, BlockScale, scale);
@@ -146,7 +142,7 @@ void spawn_vodes_dive(
     ecs* world,
     const UpdateBlockEntities* data,
     entity chunk,
-    link_table* vodes,
+    entity_table* vodes,
     chunk_voxels voxels,
     VoxelNode octree,
     byte3 position,
@@ -156,7 +152,7 @@ void spawn_vodes_dive(
 ) {
     // Dig more: a closed node of a model's block is one of them in each voxel, any other has none in it
     if (depth != max_depth) {
-        if (!octree_is_open(octree) && !link_table_get(vodes, chunk_block_of(voxels, octree))) {
+        if (!octree_is_open(octree) && !entity_table_get(vodes, chunk_block_of(voxels, octree))) {
             return;
         }
         depth++;
@@ -168,19 +164,11 @@ void spawn_vodes_dive(
         return;
     }
     // air returns!
-    const ushort voxel = chunk_block_of(voxels, octree);
-    if (!voxel) {
+    const entity block = chunk_block_of(voxels, octree);
+    if (!block) {
         return;
     }
-    // check if out of bounds
-    const ushort block_index = voxel - 1;
-    if (voxel > vodes->length) {
-        zox_loge("Vode Block ID OOB [%i of %i]",
-            block_index,
-            vodes->length);
-        return;
-    }
-    if (!link_table_get(vodes, voxel)) {
+    if (!entity_table_get(vodes, block)) {
         return;
     }
     // Remove and return if not a World Block
@@ -214,7 +202,6 @@ void spawn_vodes_dive(
     int3 positionv = int3_add(
         byte3_to_int3(position),
         chunk_block_position);
-    entity block = link_table_entity(vodes, block_index + 1);
     if (data->leaving && vode_fade_back(world, data, chunk, block, position)) {
         return;
     }
@@ -242,7 +229,6 @@ void spawn_vodes_dive(
     spawned_block_vox(
         world,
         chunk,
-        block_index,
         block,
         position,
         positionv,
@@ -281,7 +267,7 @@ void vodes_spawn_system(iter* it) {
     zox_sys_in(ChunkPosition);
     zox_sys_out(VoxelNode);
     zox_sys_out(ChunkBlocks);
-    link_table vodes = { 0 };
+    entity_table vodes = { 0 };
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(NodeDepth, depth);
@@ -321,10 +307,7 @@ void vodes_spawn_system(iter* it) {
         }*/
         byte block_depth = camera_distance_to_block_depth(render_distance->value);
         // write_lock_VoxelNode(octree);
-        block_table(vodes, realm, block_is_vode);
-        if (!vodes.length) {
-            continue;
-        }
+        entity_table_of(&vodes, world, block_is_vode);
         float block_scale = get_chunk_scale(
             depth->value,
             terrain_depth,

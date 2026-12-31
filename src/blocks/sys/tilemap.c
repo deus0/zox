@@ -1,5 +1,6 @@
 // NOTE: Pushes Texture data into tilemap from realm
 // NOTE: Updates on dirty end state
+//  - a block with pictures on it gets its place there (TilemapIndex): past tilemap_looks_max it has none and draws the first's, said each time
 void realm_tilemap_system(iter* it) {
     zox_sys_on_begin();
     byte dbg_log = 0;
@@ -47,6 +48,7 @@ void realm_tilemap_system(iter* it) {
         zox_unlink_all(world, tilemap, TilemapTextureLinks);
         ecs_defer_resume(world);*/
         uint tilemap_textures_length = 0;
+        int looks = 0;
         for (int j = 0; j < blocks->length; j++) {
             entity block = blocks->value[j];
             // liquids aren't on the tilemap: their meshes draw their own texture (water: it animates alone)
@@ -56,6 +58,7 @@ void realm_tilemap_system(iter* it) {
             ) {
                 continue;
             }
+            const uint before = tilemap_textures_length;
             iter it2 = zox_children(world, block);
             while (zox_children_next(it2)) {
                 for (int k = 0; k < it2.count; k++) {
@@ -77,6 +80,14 @@ void realm_tilemap_system(iter* it) {
                     }
                 }
             }
+            if (tilemap_textures_length != before) {
+                looks++;
+                zox_setv(block, TilemapIndex, looks <= tilemap_looks_max ? looks : 0);
+            }
+        }
+        if (looks > tilemap_looks_max) {
+            zox_loge("[%s] has [%i] blocks with looks of their own, a tilemap holds [%i]: the rest draw the first's", zox_getn(e), looks,
+                tilemap_looks_max);
         }
         int length = next_power_of_two_root(tilemap_textures_length);
         zox_setv(tilemap, TilemapSize, int2_single(length));

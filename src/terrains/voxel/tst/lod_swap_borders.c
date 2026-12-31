@@ -32,7 +32,7 @@
 byte zox_tst_lsb_stage = 0;
 byte zox_tst_lsb_refine = 0;            // generated coarse, refined: voxels generated again finer
 byte zox_tst_lsb_overlap_first = 0;     // straight to the overlapping swaps
-byte zox_tst_lsb_solid = 0;             // the solid block it fills with
+entity zox_tst_lsb_solid = 0;           // the solid block it fills with
 byte zox_tst_lsb_stream = 0;            // lod_light_flash: its stream script after the first settle
 #define zox_tst_lsb_actions 6
 static const int zox_tst_lsb_action_frames[zox_tst_lsb_actions] = { 2, 1, 3, 1, 2, 5 };
@@ -105,7 +105,7 @@ static inline int zox_tst_lsb_height(int x, int z) {
 
 // generated: a chunk's voxels made again at its depth from the heights (as landfill: a voxel's column sampled at its
 //  corner), its tree emptied first, then its sunlight (as a generated chunk goes on to)
-static inline void zox_tst_lsb_generate(ecs* world, entity chunk, byte solid) {
+static inline void zox_tst_lsb_generate(ecs* world, entity chunk, entity solid) {
     const int side = octree_size(terrain_depth);
     const int3 c = zox_getv(chunk, ChunkPosition);
     const byte depth = zox_getv(chunk, NodeDepth);
@@ -332,7 +332,7 @@ void zox_tst_lod_refine_overlap_setup() {
 }
 
 // a block at a world voxel position, in its chunk at full depth
-static inline void zox_tst_lsb_set(ecs* world, int3 p, byte value) {
+static inline void zox_tst_lsb_set(ecs* world, int3 p, entity value) {
     const int side = octree_size(terrain_depth);
     const int3 c = { (int) floorf((float) p.x / side), (int) floorf((float) p.y / side), (int) floorf((float) p.z / side) };
     const entity chunk = zox_tst_chunk_at(world, c);
@@ -443,7 +443,7 @@ byte zox_tst_lod_swap_borders_ready(ecs* world) {
         if (!parent) {
             return 0;
         }
-        const byte solid = zox_tst_chunks_block(world, zox_block_material_solid, 0);
+        const entity solid = zox_tst_chunks_block(world, zox_block_material_solid, 0);
         zox_tst_lsb_solid = solid;
         zox_tst_check(solid, "the realm has no solid block");
         if (!solid) {

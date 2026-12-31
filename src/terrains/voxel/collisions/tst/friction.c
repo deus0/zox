@@ -7,7 +7,7 @@
 
 #define zox_tst_tf_seconds 3.0
 #define zox_tst_tf_grip 0.15f
-#define zox_tst_tf_slippery 3   // its voxel: after frame.c's solid (1) and stairs (2)
+#define zox_tst_tf_slippery 3   // frame.c's own (zox_tst_tc_own)
 
 zox_tst_clock zox_tst_tf_clock;
 byte zox_tst_tf_spawned = 0;
@@ -30,10 +30,9 @@ byte zox_tst_terrain_friction_ready(ecs* world) {
         zox_tst_tf_spawned = 1;
         const int3 chunks[] = { { 0, 0, 0 } };
         const entity terrain = zox_tst_tc_spawn_terrain(world, chunks, 1, zox_tst_tf_is_solid);
-        const entity slippery = zox_new();
+        const entity slippery = zox_tst_tc_own(world, terrain);
         zox_set(slippery, BlockCollider, { zox_block_solid });
         zox_set(slippery, BlockFriction, { zox_tst_tf_grip });
-        add_to_BlockLinks(zox_getm(zox_get_link(world, terrain, RealmLink), BlockLinks), slippery);
         for (int i = 0; i < 2; i++) {
             zox_tst_tf_entities[i] = zox_tst_tc_spawn_body(world, terrain, &zox_tst_tf_bodies[i]);
             zox_set(zox_tst_tf_entities[i], GroundFriction, { 1 });

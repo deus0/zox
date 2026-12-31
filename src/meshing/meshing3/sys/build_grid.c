@@ -5,25 +5,19 @@
 //  - which faces show is the gpu mesher's rule (fun/gpu_mesh.c face_shows): a voxel of the mesh's
 //    material, beside one that doesn't hide it (block_material_hides); into a missing chunk only its top
 //  - faces are written as build_textured.c writes them: the same corners, uvs and lowered tops (flowing water)
+//  - a cell is a place in the grid's own list of the blocks in it (kinds, chunk_voxels_fill)
 typedef struct {
     ushort* voxels;     // the caller's buffer (voxel_grid_bytes): a system keeps one for its run, not a mesh
+    ChunkBlocks kinds;  // its own, freed with it (voxel_grid_free)
     int length;         // the chunk's voxels a side at the depth, + 2
     voxel_borders borders;
     byte present[6];    // which neighbours there are, by direction
-    // of a voxel in it, by value: its mesh draws it, it hides its faces, each asked as it's met (voxel_grid_ask); after its
-    //  voxels in the buffer, as long as its realm's blocks (voxel_grid_known)
+    // of each of its kinds: its mesh draws it, it hides its faces. After its voxels in the buffer
     byte* drawn;
     byte* hides;
-    link_table* materials;  // its realm's block_material_of
-    byte material;          // the mesh's
 } voxel_grid;
-#define voxel_grid_unknown 2
 
-__attribute__((noinline, cold)) void voxel_grid_ask(voxel_grid* grid, ushort voxel) {
-    const byte material = link_table_get(grid->materials, voxel);
-    grid->drawn[voxel] = voxel && material == grid->material;
-    grid->hides[voxel] = voxel && block_material_hides(material, grid->material);
-}
+#define voxel_grid_kinds_most (7 * chunk_places_max)    // a chunk's and its 6 neighbours'
 
 // how many cells a grid at depth has
 static inline size_t voxel_grid_cells(byte depth) {
@@ -31,14 +25,14 @@ static inline size_t voxel_grid_cells(byte depth) {
     return length * length * length;
 }
 
-// how long its drawn and hides are for a realm of so many blocks: air, them and one past them, 256 at the least
-static inline int voxel_grid_known(int blocks) {
-    return int_max(256, blocks + 2);
+// the bytes a grid at depth needs
+static inline size_t voxel_grid_bytes(byte depth) {
+    return voxel_grid_cells(depth) * sizeof(ushort) + voxel_grid_kinds_most * 2;
 }
 
-// the bytes a grid at depth needs, for a realm of so many blocks
-static inline size_t voxel_grid_bytes(byte depth, int blocks) {
-    return voxel_grid_cells(depth) * sizeof(ushort) + voxel_grid_known(blocks) * 2;
+static inline void voxel_grid_free(voxel_grid* grid) {
+    free(grid->borders.samples);
+    dispose_ChunkBlocks(&grid->kinds);
 }
 
 static inline int voxel_grid_index(int length, int x, int y, int z) {
@@ -50,15 +44,16 @@ static inline int voxel_grid_index(int length, int x, int y, int z) {
 //  - drawn finer: sample the touching layer at its drawn depth and keep partial tiles
 //  - unsettled (255): air, every face into it shows
 static inline void voxel_grid_fill(voxel_grid* grid, ushort* buffer, chunk_voxels voxels, const chunk_voxels* neighbors,
-    const byte* neighbor_depths, byte depth, link_table* materials, byte material)
+    const byte* neighbor_depths, byte depth, entity_table* materials, byte material)
 {
     const int size = octree_size(depth);
     grid->length = size + 2;
     grid->voxels = buffer;
+    grid->kinds = (ChunkBlocks) { 0 };
     grid->borders = (voxel_borders){0};
     const size_t cells = voxel_grid_cells(depth);
     memset(grid->voxels, 0, cells * sizeof(ushort));
-    chunk_voxels_fill(voxels, depth, depth, (int3) { 1, 1, 1 }, grid->voxels, grid->length);
+    chunk_voxels_fill(voxels, depth, depth, (int3) { 1, 1, 1 }, grid->voxels, grid->length, &grid->kinds);
     for (byte d = 0; d < 6; d++) {
         grid->present[d] = neighbors[d].tree != NULL;
         if (!neighbors[d].tree) {
@@ -69,58 +64,35 @@ static inline void voxel_grid_fill(voxel_grid* grid, ushort* buffer, chunk_voxel
         const byte drawn = neighbor_depths[d];
         const byte open = drawn == 255;
         const byte stop = !open && drawn < depth ? drawn : depth;
-        chunk_voxels_fill(neighbors[d], depth, stop, origin, grid->voxels, grid->length);
+        chunk_voxels_fill(neighbors[d], depth, stop, origin, grid->voxels, grid->length, &grid->kinds);
         if (drawn <= depth) {
             continue;
         }
-        voxel_border_fill(buffer, &grid->borders, neighbors[d], depth, drawn, d, materials, material);
-    }
-    grid->materials = materials;
-    grid->material = material;
-    const int known = voxel_grid_known(materials->length);
-    // one past the realm's blocks (never one of its own) becomes the first past them here, in one pass, so no face looks
-    //  whether a voxel is in drawn and hides
-    const ushort last = int_min(known - 1, USHRT_MAX);
-    for (size_t i = 0; i < cells; i++) {
-        buffer[i] = buffer[i] < last ? buffer[i] : last;
+        voxel_border_fill(buffer, &grid->kinds, &grid->borders, neighbors[d], depth, drawn, d, materials, material);
     }
     grid->drawn = (byte*) (buffer + cells);
-    grid->hides = grid->drawn + known;
-    memset(grid->drawn, voxel_grid_unknown, known * 2);
+    grid->hides = grid->drawn + voxel_grid_kinds_most;
     grid->drawn[0] = grid->hides[0] = 0;
+    for (int kind = 1; kind < grid->kinds.length; kind++) {
+        const byte is = entity_table_get(materials, grid->kinds.value[kind]);
+        grid->drawn[kind] = is == material;
+        grid->hides[kind] = block_material_hides(is, material);
+    }
 }
 
 // the faces a grid voxel shows, a bit a direction, 0 if its mesh doesn't draw it: beside a voxel that doesn't hide
 //  it, into a missing chunk only its top; i its cell (voxel_grid_index)
-static inline byte voxel_grid_shows(voxel_grid* grid, int size, int i, int x, int y, int z) {
+static inline byte voxel_grid_shows(const voxel_grid* grid, int size, int i, int x, int y, int z) {
     const ushort* voxels = grid->voxels;
-    const ushort voxel = voxels[i];
-    if (!voxel) {       // air
+    if (!grid->drawn[voxels[i]]) {
         return 0;
-    }
-    if (grid->drawn[voxel] != 1) {
-        if (grid->drawn[voxel] == voxel_grid_unknown) {
-            voxel_grid_ask(grid, voxel);
-        }
-        if (!grid->drawn[voxel]) {
-            return 0;
-        }
     }
     // a neighbour's cell from a voxel's, by direction (left, right, down, up, back, front)
     const int length = grid->length;
     const int step[6] = { -length * length, length * length, -length, length, -1, 1 };
-    int hidden = 0, unknown = 0;
+    int hidden = 0;
     for (byte d = 0; d < 6; d++) {
-        const int hides = grid->hides[voxels[i + step[d]]];
-        unknown |= hides;
-        hidden |= hides << d;
-    }
-    if (__builtin_expect(unknown & voxel_grid_unknown, 0)) {
-        hidden = 0;
-        for (byte d = 0; d < 6; d++) {
-            voxel_grid_ask(grid, voxels[i + step[d]]);
-            hidden |= grid->hides[voxels[i + step[d]]] << d;
-        }
+        hidden |= grid->hides[voxels[i + step[d]]] << d;
     }
     byte shows = hidden ^ 63;
     if (x == 0 || y == 0 || z == 0 || x == size - 1 || y == size - 1 || z == size - 1) {
@@ -136,8 +108,8 @@ static inline byte voxel_grid_shows(voxel_grid* grid, int size, int i, int x, in
 
 // a chunk's grid at depth for a material's mesh (materials: its realm's block_material_of): its 6 neighbours at the depths
 //  they draw (chunk_border_depth: the depth each shows), every tree locked while it's read (zox_lock_voxel_trees); buffer is the
-//  system's (voxel_grid_buffer)
-static inline void chunk_voxel_grid(ecs* world, entity chunk, entity mesh, byte depth, link_table* materials, byte material,
+//  system's (voxel_grid_buffer), free the grid after (voxel_grid_free)
+static inline void chunk_voxel_grid(ecs* world, entity chunk, entity mesh, byte depth, entity_table* materials, byte material,
     ushort* buffer, voxel_grid* grid) {
     const ChunkNeighbors* neighbors = zox_get(chunk, ChunkNeighbors);
     const MeshBorderDepths* planned = zox_valid(mesh) && zox_has(mesh, MeshBorderDepths) ? zox_get(mesh, MeshBorderDepths) : NULL;
@@ -188,9 +160,9 @@ static inline void chunk_voxel_grid(ecs* world, entity chunk, entity mesh, byte 
     }
 }
 
-// a system's grid buffer grown to fit depth and a realm's blocks (it keeps one for its run, freed at its end)
-static inline ushort* voxel_grid_buffer(ushort* buffer, size_t* size, byte depth, int blocks) {
-    const size_t bytes = voxel_grid_bytes(depth, blocks);
+// a system's grid buffer grown to fit depth (it keeps one for its run, freed at its end)
+static inline ushort* voxel_grid_buffer(ushort* buffer, size_t* size, byte depth) {
+    const size_t bytes = voxel_grid_bytes(depth);
     if (*size < bytes) {
         free(buffer);
         buffer = malloc(bytes);
@@ -200,32 +172,32 @@ static inline ushort* voxel_grid_buffer(ushort* buffer, size_t* size, byte depth
 }
 
 // a voxel's height in eighths (flowing water's level), 0 full
-static inline byte voxel_grid_eighths(const terrain_build_data data, ushort voxel) {
-    return data.levels ? link_table_get(data.levels, voxel) % zox_water_level_source : 0;
+static inline byte voxel_grid_eighths(const terrain_build_data data, entity voxel) {
+    return data.levels ? entity_table_get(data.levels, voxel) % zox_water_level_source : 0;
 }
 
 // its top, 0 to 1
-static inline float voxel_grid_top(const terrain_build_data data, ushort voxel) {
+static inline float voxel_grid_top(const terrain_build_data data, entity voxel) {
     const byte eighths = voxel_grid_eighths(data, voxel);
     return eighths ? eighths / (float) zox_water_level_source : 1;
 }
 
 // steps: a side hidden by the material's own (water hides water) shows the part over a lower neighbour's top, from its
 //  top up to this one's (a source beside flowing water: its side over the flow was left open, you saw into it)
-static inline void build_textured_grid_steps(const voxel_grid* grid, terrain_build_data data, int i, ushort block,
+static inline void build_textured_grid_steps(const voxel_grid* grid, terrain_build_data data, int i, const float2* uvs,
     byte shows, float3 positionf, float voxel_scale)
 {
     const int length = grid->length;
     const int step[6] = { -length * length, length * length, -length, length, -1, 1 };
     const byte sides[4] = { direction_left, direction_right, direction_back, direction_front };
-    const float top = voxel_grid_top(data, grid->voxels[i]);
+    const float top = voxel_grid_top(data, grid->kinds.value[grid->voxels[i]]);
     for (byte s = 0; s < 4; s++) {
         const byte d = sides[s];
         const ushort neighbour = grid->voxels[i + step[d]];
         if (((shows >> d) & 1) || !grid->drawn[neighbour]) {
             continue;
         }
-        const float below = voxel_grid_top(data, neighbour);
+        const float below = voxel_grid_top(data, grid->kinds.value[neighbour]);
         if (below >= top) {
             continue;
         }
@@ -235,14 +207,14 @@ static inline void build_textured_grid_steps(const voxel_grid* grid, terrain_bui
             vertices[k].y = vertices[k].y > 0 ? top : below;
         }
         zox_build_voxel_face(data.mesh_data, voxel_face_indicies_n + d * voxel_face_indicies_length, vertices,
-            data.whole_texture ? voxel_face_uvs[d] : &data.tilemap_uvs->value[block * 24 + d * 4],
+            data.whole_texture ? voxel_face_uvs[d] : &uvs[d * 4],
             positionf, float3_single(voxel_scale));
     }
 }
 
 // the faces a filled grid shows, into data's mesh; scale is the chunk's size, as build_textured.c's chunk_scale
 //  - not inlined: in a system as long as its, gcc left each face a call (its disassembly, 2026-12-30)
-__attribute__((noinline)) void build_textured_grid(voxel_grid* grid, terrain_build_data data, byte depth, float scale) {
+__attribute__((noinline)) void build_textured_grid(const voxel_grid* grid, terrain_build_data data, byte depth, float scale) {
     const int size = octree_size(depth);
     const int length = grid->length;
     const float voxel_scale = scale / size;
@@ -253,9 +225,11 @@ __attribute__((noinline)) void build_textured_grid(voxel_grid* grid, terrain_bui
             if (!shows) {
                 continue;
             }
-            const ushort block = grid->voxels[i] - 1;
+            const entity voxel = grid->kinds.value[grid->voxels[i]];
+            const float2* uvs = data.whole_texture ? NULL :
+                data.tilemap_uvs->value + tilemap_uvs_at(data.tiles ? entity_table_get(data.tiles, voxel) : 0);
             const float3 positionf = (float3) { x * voxel_scale, y * voxel_scale, z * voxel_scale };
-            const byte eighths = voxel_grid_eighths(data, grid->voxels[i]);
+            const byte eighths = voxel_grid_eighths(data, voxel);
             const byte lowered = eighths && ((shows >> direction_up) & 1);
             float3 lowered_vertices[4];
             for (byte d = 0; d < 6; d++) {
@@ -272,7 +246,7 @@ __attribute__((noinline)) void build_textured_grid(voxel_grid* grid, terrain_bui
                     }
                     vertices = lowered_vertices;
                 }
-                const float2* uv = data.whole_texture ? voxel_face_uvs[d] : &data.tilemap_uvs->value[block * 24 + d * 4];
+                const float2* uv = data.whole_texture ? voxel_face_uvs[d] : &uvs[d * 4];
                 const int* indices = voxel_face_indicies_n + d * voxel_face_indicies_length;
                 int k;
                 const byte* tile = voxel_border_tile(&grid->borders, d, size, x, y, z, &k);
@@ -297,7 +271,7 @@ __attribute__((noinline)) void build_textured_grid(voxel_grid* grid, terrain_bui
                 }
             }
             if (data.levels) {
-                build_textured_grid_steps(grid, data, i, block, shows, positionf, voxel_scale);
+                build_textured_grid_steps(grid, data, i, uvs, shows, positionf, voxel_scale);
             }
         }
     }

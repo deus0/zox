@@ -4,7 +4,7 @@
 byte sign_reword(ecs* world, entity terrain, int3 block, const char* words) {
     byte3 local;
     const entity chunk = terrain_chunk_local(world, terrain, block, &local);
-    const entity kind = realm_voxel_block(world, zox_get_parent(world, terrain), terrain_voxel_at(world, terrain, block));
+    const entity kind = terrain_voxel_at(world, terrain, block);
     if (!chunk || !zox_has(chunk, BlockDatas) || !zox_valid(kind) || !zox_has(kind, SignBoardSize)) {
         return 0;
     }

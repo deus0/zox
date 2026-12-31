@@ -58,8 +58,8 @@ static inline byte zox_tst_gviews_mesh_ready(ecs* world, entity chunk) {
 
 // glow_views' room: bricks round it, a glow stone in the middle of its floor
 static inline void zox_tst_gviews_build_room(ecs* world, entity chunk) {
-    const byte bricks = zox_getv(zox_tst_air_block(world, zox_id(BlockBricks)), BlockIndex);
-    const byte glow = zox_getv(zox_tst_air_block(world, zox_id(BlockGlowStone)), BlockIndex);
+    const entity bricks = zox_tst_air_block(world, zox_id(BlockBricks));
+    const entity glow = zox_tst_air_block(world, zox_id(BlockGlowStone));
     for (byte x = 3; x <= 11; x++) for (byte y = 3; y <= 10; y++) for (byte z = 3; z <= 11; z++) {
         if (!(x >= 4 && x <= 10 && y >= 4 && y <= 9 && z >= 4 && z <= 10)) {
             zox_tst_room_set(world, chunk, (byte3) { x, y, z }, bricks, 0);
@@ -72,11 +72,11 @@ static inline void zox_tst_gviews_build_room(ecs* world, entity chunk) {
 //  of its floor, its base and two fillers as towns place them, the far walls ~10 blocks off
 static inline void zox_tst_gviews_build_cave(ecs* world, entity chunk) {
     // stone is a biome's (heights/sys/landfill.c), the first in the realm's blocks
-    byte stone = 0;
+    entity stone = 0;
     const BlockLinks* blocks = zox_get(zox_tst_world_realm, BlockLinks);
     for (int i = 0; i < blocks->length && !stone; i++) {
         if (zox_valid(blocks->value[i]) && zox_has(blocks->value[i], BlockStone)) {
-            stone = zox_getv(blocks->value[i], BlockIndex);
+            stone = blocks->value[i];
         }
     }
     zox_tst_check(stone, "the realm has no stone");
@@ -93,7 +93,7 @@ static inline void zox_tst_gviews_build_cave(ecs* world, entity chunk) {
     zox_tst_check(zox_valid(lamp) && zox_valid(filler), "the realm has no street lamp or filler");
     if (zox_valid(lamp) && zox_valid(filler)) {
         for (byte h = 0; h < 3; h++) {
-            zox_tst_room_set(world, chunk, (byte3) { 7, 4 + h, 7 }, zox_getv(h ? filler : lamp, BlockIndex),
+            zox_tst_room_set(world, chunk, (byte3) { 7, 4 + h, 7 }, h ? filler : lamp,
                 h ? block_offset_encode((int3) { 0, -h, 0 }) : 1);
         }
     }

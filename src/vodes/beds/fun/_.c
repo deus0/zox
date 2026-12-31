@@ -41,7 +41,7 @@ static inline void bed_stand_pose(ecs* world, entity terrain, entity realm, byte
         for (int side = -1; side <= 1 && !found; side += 2) {
             const int3 at = int3_add(base, block_direction_offset(direction, (int3) { 0, 0, side }));
             if (!terrain_voxel_at(world, terrain, at) && !terrain_voxel_at(world, terrain, (int3) { at.x, at.y + 1, at.z }) &&
-                (!grounded || block_is_solid_at(world, terrain, realm, (int3) { at.x, at.y - 1, at.z }))) {
+                (!grounded || block_is_solid_at(world, terrain, (int3) { at.x, at.y - 1, at.z }))) {
                 stand = at;
                 found = 1;
             }

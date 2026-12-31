@@ -118,13 +118,13 @@ byte update_chunk_for_raycast(
 // - Compares character raycast hit vs terrain voxel hit and returns closest
 // - Maintains chunk locking state for thread safety during voxel reads
 // - Returns rayhit_* constants for type of hit or none
-byte raycast_voxel_node(ecs *world, entity caster, const BlockLinks* voxels, const ChunkLinks* chunk_links, int3 chunk_position, float3 chunk_positionf, byte terrain_depth, int3 max_chunk_size, entity chunk, float3 ray_origin, float3 ray_normal, int3 hit_normal, float terrain_scalev, float ray_length, RaycastVoxelData* data, CharacterRaycast* character_raycast) {
+byte raycast_voxel_node(ecs *world, entity caster, const ChunkLinks* chunk_links, int3 chunk_position, float3 chunk_positionf, byte terrain_depth, int3 max_chunk_size, entity chunk, float3 ray_origin, float3 ray_normal, int3 hit_normal, float terrain_scalev, float ray_length, RaycastVoxelData* data, CharacterRaycast* character_raycast) {
     if (!terrain_scalev) {
         zox_logw("terrain_scalev is 0, cannot divide by this");
         return 0;
     }
     // setup voxel data
-    byte raycasting_terrain = voxels && voxels->length && chunk_links;
+    byte raycasting_terrain = chunk_links != NULL;
     chunk_voxels root_voctree = { NULL };
     spinlock* held_lock = NULL;  // this call's, nested calls (block voxes) hold their own
     VoxelNode node_voxel = octree_leaf(0);
@@ -232,7 +232,7 @@ byte raycast_voxel_node(ecs *world, entity caster, const BlockLinks* voxels, con
             }
             return rayhit_character;
         }
-        ushort hit_voxel = 0;
+        entity hit_voxel = 0;    // the block, in a model a colour of its palette
         byte cell_free = 1;
         byte is_in_bounds = byte3_in_bounds(positionl, chunk_size);
         // A step in an unloaded chunk is air: no octree read, no hit, the ray steps on
@@ -241,8 +241,8 @@ byte raycast_voxel_node(ecs *world, entity caster, const BlockLinks* voxels, con
             hit_voxel = chunk_block_of(root_voctree, node_voxel);
             model_at = positionl;
         }
-        if (is_in_bounds && hit_voxel) {
-            const ushort block_index = hit_voxel - 1;
+        // a block deleted since is air
+        if (is_in_bounds && hit_voxel && (!raycasting_terrain || zox_valid(hit_voxel))) {
             if (!raycasting_terrain) {
                 data->distance = ray_distancef;
                 data->normal = int3_to_float3(hit_normal);
@@ -252,16 +252,7 @@ byte raycast_voxel_node(ecs *world, entity caster, const BlockLinks* voxels, con
                 }
                 return rayhit_block_vox;
             }
-            // safety!
-            if (block_index >= voxels->length) {
-                zox_logw("voxel index out of bounds [%i]", hit_voxel);
-                if (held_lock) {
-                    zox_octree_read_end(held_lock);
-                    held_lock = NULL;
-                }
-                return rayhit_none;
-            }
-            entity hit_block = voxels->value[block_index];
+            entity hit_block = hit_voxel;
             if (raycasting_terrain) {
                 data->hit_block = hit_block;
             }
@@ -276,8 +267,8 @@ byte raycast_voxel_node(ecs *world, entity caster, const BlockLinks* voxels, con
                     const byte leads = block_filler_step(get_block_data(datas, int3_to_byte3(base)), led, &base);
                     base_node = leads && int3_in_bounds(base, byte3_to_int3(chunk_size)) ?
                         get_VoxelNode(root_voctree.tree, chunk_depth, int3_to_byte3(base)) : octree_leaf(0);
-                    const ushort base_voxel = chunk_block_of(root_voctree, base_node);
-                    base_block = base_voxel && base_voxel <= voxels->length ? voxels->value[base_voxel - 1] : 0;
+                    const entity base_voxel = chunk_block_of(root_voctree, base_node);
+                    base_block = zox_valid(base_voxel) ? base_voxel : 0;
                 }
                 if (base_block && zox_has(base_block, BlockVox)) {
                     node_voxel = base_node;
@@ -343,9 +334,9 @@ byte raycast_voxel_node(ecs *world, entity caster, const BlockLinks* voxels, con
                         // Could be spawning / invisible here
                         // zox_logw("Raycast Invalid Instance Vox [%s]  %i Block [%s]", zox_get_name(block_spawn), block_index, zox_get_name(hit_block));
                     } else if (block_type == 2) {
-                        zox_loge("Raycast Invalid Unique Vox [%s] %i", zox_get_name(hit_block), block_index);
+                        zox_loge("Raycast Invalid Unique Vox [%s]", zox_get_name(hit_block));
                     } else {
-                        zox_loge("Raycast Invalid Vox %i",  block_index);
+                        zox_loge("Raycast Invalid Vox [%s]", zox_get_name(hit_block));
                     }
                     if (held_lock) {
                         zox_octree_read_end(held_lock);
@@ -382,7 +373,7 @@ byte raycast_voxel_node(ecs *world, entity caster, const BlockLinks* voxels, con
                     model_point = float3_add(centre, float4_rotate_float3(unturn, float3_sub(ray_point, centre)));
                     model_normal = float4_rotate_float3(unturn, ray_normal);
                 }
-                result = raycast_voxel_node(world, caster, NULL, NULL, int3_zero, block_position, minivox_render_depth, minivox_chunk_size, vox, model_point, model_normal, hit_normal, minivox_scalev, minivox_ray_length, data, character_raycast);
+                result = raycast_voxel_node(world, caster, NULL, int3_zero, block_position, minivox_render_depth, minivox_chunk_size, vox, model_point, model_normal, hit_normal, minivox_scalev, minivox_ray_length, data, character_raycast);
                 // We hit Grass!
                 if (result == rayhit_block_vox) {
                     data->distance += ray_distancef;
@@ -470,7 +461,6 @@ byte raycast_voxel_node(ecs *world, entity caster, const BlockLinks* voxels, con
         data->positionf_last = positionf_last;
         data->chunk_last = chunk_last;
         data->is_open = octree_is_open(node_voxel);
-        data->voxel = chunk_block_of(root_voctree, node_voxel);
     }
     // TODO: Remove this, make sure all users are checking result
     else if (result == rayhit_none) {
@@ -498,13 +488,11 @@ byte raycast_terrain(ecs* world, entity caster, entity terrain, float3 ray_origi
         data->result = rayhit_none;
         return data->result;
     }
-    const BlockLinks* voxels = zox_get(realm, BlockLinks);
     const byte terrain_depth = zox_getv(terrain, NodeDepth);
     CharacterRaycast character_raycast = { 0 };
     data->result = raycast_voxel_node(
         world,
         caster,
-        voxels,
         zox_get(terrain, ChunkLinks),
         int3_zero,
         float3_zero,

@@ -78,7 +78,7 @@ void on_destroyed_GridGPULink(iter* it) {
     }
 }
 
-// a tilemap's uvs as a storage buffer for gpu meshing, its realm's blocks in front (gpu_mesh_blocks_buffer), uploaded
+// a tilemap's uvs as a storage buffer for gpu meshing, uploaded
 //  on its first gpu mesh: its own link, not
 //  UvsGPULink (the mesh initialize systems gave that a plain empty buffer, over the uploaded one, leaking it)
 zoxc_guint(TilemapUVsGPULink);

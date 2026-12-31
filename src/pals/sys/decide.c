@@ -37,8 +37,9 @@ static void zoxball_free(ecs* world, entity e, entity captive, float3 at) {
     if (zox_valid(captive)) {
         const entity terrain = zox_get_link(world, captive, TerrainLink);
         const float3 spot = zox_getv(captive, PalSpot);
+        entity in;
         if (zox_valid(terrain) && zox_has(terrain, ChunkLinks) && zox_has(terrain, BlockScale) &&
-            terrain_voxel_at(world, terrain, real_position_to_block_position(spot, zox_getv(terrain, BlockScale))) < 0) {
+            !terrain_voxel_known(world, terrain, real_position_to_block_position(spot, zox_getv(terrain, BlockScale)), &in)) {
             zox_delete(captive);
         } else {
             pal_bring_out(world, captive, at, spot);

@@ -13,15 +13,13 @@ static byte zox_tst_pgm_depth = 0;  // the next frame's, 2 once all are done
 static int zox_tst_pgm_frame = 0;
 static double zox_tst_pgm_sent[zox_tst_pgm_frames], zox_tst_pgm_done[zox_tst_pgm_frames];
 static GpuMesher zox_tst_pgm_mesher;
-static uint zox_tst_pgm_blocks = 0;
+static uint zox_tst_pgm_uvs = 0;
 static smooth_grid zox_tst_pgm_grids[smooth_grid_depth_max + 1];
 static GridVoxels zox_tst_pgm_packed[smooth_grid_depth_max + 1];
 
 static void zox_tst_pgm_set(const float2* uvs) {
-    const uint stone = gpu_mesh_block(zox_block_material_solid, 0, 0, 1);
-    const uint blocks[3] = { stone, stone, stone };
-    zox_tst_pgm_blocks = gpu_mesh_blocks_buffer(blocks, 2, uvs, 2 * 24);
-    gpu_mesher_set_blocks(&zox_tst_pgm_mesher, zox_tst_pgm_blocks, zox_block_material_solid, 1);
+    zox_tst_pgm_uvs = zox_gpu_storage_buffer(2 * 24 * sizeof(float2), uvs);
+    gpu_mesher_set_blocks(&zox_tst_pgm_mesher, zox_tst_pgm_uvs, zox_block_material_solid, 1);
 }
 
 static void zox_tst_pgm_mesh(byte depth) {
@@ -51,11 +49,15 @@ static void zox_tst_pgm_pack(int kinds) {
     for (uint i = 0, n = 0; i < cells && kinds; i += 10) {
         grid[i] = 3 + n++ % kinds;
     }
+    uint list[3 + kinds];
+    for (int i = 0; i < 3 + kinds; i++) {
+        list[i] = i ? gpu_mesh_block(zox_block_material_solid, 0, 0, 1, 1) : 0;
+    }
     double us[zox_tst_pgm_frames];
     GridVoxels packed = { 0 };
     for (int i = 0; i < zox_tst_pgm_frames; i++) {
         const double start = get_time_ms();
-        voxel_grid_pack(&packed, grid, cells, &(voxel_borders) { 0 });
+        voxel_grid_pack(&packed, grid, list, 3 + kinds, cells, &(voxel_borders) { 0 });
         us[i] = (get_time_ms() - start) * 1000;
         resize_GridVoxels(&packed, 0);
     }
@@ -92,7 +94,8 @@ static byte zox_tst_pgm_make(void) {
     }
     for (byte depth = most; depth >= 3; depth--) {
         zox_tst_gpu_grid27(&zox_tst_pgm_grids[depth], voxels27, lights27, depth);
-        voxel_grid_pack(&zox_tst_pgm_packed[depth], zox_tst_pgm_grids[depth].voxels, gpu_mesh_grid_bytes(depth),
+        const uint stones[3] = { 0, gpu_mesh_block(zox_block_material_solid, 0, 0, 1, 1), gpu_mesh_block(zox_block_material_solid, 0, 0, 1, 2) };
+        voxel_grid_pack(&zox_tst_pgm_packed[depth], zox_tst_pgm_grids[depth].voxels, stones, zox_tst_pgm_grids[depth].kinds.length, gpu_mesh_grid_bytes(depth),
             &(voxel_borders) { 0 });
     }
     for (int i = 0; i < 27; i++) {
@@ -138,9 +141,9 @@ static byte zox_tst_pgm_ready(ecs* world) {
 static void zox_tst_pgm_check(ecs* world) {
     (void) world;
     for (byte depth = 3; depth <= smooth_grid_depth_max; depth++) {
-        free(zox_tst_pgm_grids[depth].lights);
+        smooth_grid_free(&zox_tst_pgm_grids[depth]);
         resize_GridVoxels(&zox_tst_pgm_packed[depth], 0);
     }
-    zox_gpu_dispose_buffer(zox_tst_pgm_blocks);
+    zox_gpu_dispose_buffer(zox_tst_pgm_uvs);
     gpu_mesher_dispose(&zox_tst_pgm_mesher);
 }

@@ -46,7 +46,7 @@ static inline void zox_tst_gpu_neighbour_faces(GpuMesher* mesher, const chunk_vo
     for (int x = 0; x < length; x++) {
         for (int y = 0; y < length; y++) {
             for (int z = 0; z < length; z++) {
-                byte p = chunk_voxel(middle, depth, (byte3) { x, y, z });
+                entity p = chunk_voxel(middle, depth, (byte3) { x, y, z });
                 if (p != 0) {
                     for (int d = 0; d < 6; d++) {
                         int3 n = get_direction_int3(d);
@@ -138,9 +138,8 @@ void zox_tst_gpu_neighbours_check(ecs* world) {
         return;
     }
     mesher.edge_faces = 0;
-    zox_tst_link_table(solidity, 0, 1, 1);
-    const uint blocks = zox_tst_gpu_blocks(&solidity);
-    gpu_mesher_set_blocks(&mesher, blocks, zox_block_material_solid, 0);
+    zox_tst_entity_table(solidity, 0, 1, 1);
+    gpu_mesher_set_blocks(&mesher, 0, zox_block_material_solid, 0);
     VoxelNode voxels[27];
     LightOctree lights[27];
     zox_tst_gpu_neighbour_chunks(voxels, lights, depth);
@@ -167,7 +166,6 @@ void zox_tst_gpu_neighbours_check(ecs* world) {
         collapse_LightOctree(&lights[i]);
     }
     gpu_mesher_dispose(&mesher);
-    zox_gpu_dispose_buffer(blocks);
 }
 
 void zox_tsts_lights_gpu_neighbours(ecs* world) {

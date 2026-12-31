@@ -54,7 +54,7 @@ byte zox_tst_furniture_place_ready(ecs* world) {
             if (!i) {
                 zox_set_link(world, blocks[i], ModelLink, spawn_model_grass(world, 666, block_model_depth(), color_green));
             }
-            a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .value = zox_getv(blocks[i], BlockIndex), .position = { 2 + i * 4, 6, 8 } });
+            a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .value = blocks[i], .position = { 2 + i * 4, 6, 8 } });
         }
         zox_tst_fplace_chunk = chunk;
         zox_tst_fplace_stage = 1;

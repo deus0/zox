@@ -33,7 +33,7 @@ byte zox_tst_oil_flow_ready(ecs* world) {
         const entity bricks = zox_get_child_by_id(world, realm, zox_id(BlockBricks));
         VoxelNodeQueue* queue = zox_getm(zox_tst_oil_chunk, VoxelNodeQueue);
         for (int x = 1; x <= 13; x++) for (int z = 1; z <= 13; z++) {
-            a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .value = zox_getv(bricks, BlockIndex), .position = (byte3) { x, 3, z } });
+            a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .value = bricks, .position = (byte3) { x, 3, z } });
         }
         zox_tst_oil_stage = 1;
         zox_tst_oil_time = zox_current_time;
@@ -47,8 +47,8 @@ byte zox_tst_oil_flow_ready(ecs* world) {
             return zox_current_time - zox_tst_oil_time > 15;
         }
         VoxelNodeQueue* queue = zox_getm(zox_tst_oil_chunk, VoxelNodeQueue);
-        a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .value = zox_getv(oil, BlockIndex), .position = (byte3) { 3, 6, 7 } });
-        a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .value = zox_getv(water, BlockIndex), .position = (byte3) { 11, 6, 7 } });
+        a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .value = oil, .position = (byte3) { 3, 6, 7 } });
+        a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .value = water, .position = (byte3) { 11, 6, 7 } });
         zox_tst_oil_stage = 2;
         zox_tst_oil_time = zox_current_time;
         return 0;
@@ -58,21 +58,21 @@ byte zox_tst_oil_flow_ready(ecs* world) {
     zox_tst_waiting = "the oil and water to spread";
     WaterLevels levels;
     water_levels_get(world, realm, &levels);
-    link_table blocks = { 0 };
-    block_table(blocks, realm, block_level_of);
-    const byte oil_liquid = water_liquid_of(&levels, zox_getv(oil, BlockIndex), zox_water_level_source);
-    const byte water_liquid = water_liquid_of(&levels, zox_getv(water, BlockIndex), zox_water_level_source);
+    entity_table blocks = { 0 };
+    entity_table_of(&blocks, world, block_level_of);
+    const entity oil_liquid = water_liquid_of(&levels, oil, zox_water_level_source);
+    const entity water_liquid = water_liquid_of(&levels, water, zox_water_level_source);
     const chunk_voxels voxels = chunk_voxels_of(world, zox_tst_oil_chunk);
     const byte depth = zox_getv(zox_tst_oil_chunk, NodeDepth);
     zox_tst_oil_wrong = zox_tst_oil_mixed = 0;
     // the floor's blocks within 3 of each source (Manhattan), each its own liquid at its level
     for (int x = 1; x <= 13; x++) for (int z = 1; z <= 13; z++) {
         const int to_oil = abs(x - 3) + abs(z - 7), to_water = abs(x - 11) + abs(z - 7);
-        const byte voxel = chunk_voxel(voxels, depth, (byte3) { x, 4, z });
+        const entity voxel = chunk_voxel(voxels, depth, (byte3) { x, 4, z });
         if (to_oil <= 3 || to_water <= 3) {
-            const byte liquid = to_oil <= 3 ? oil_liquid : water_liquid;
+            const entity liquid = to_oil <= 3 ? oil_liquid : water_liquid;
             const byte level = zox_water_level_source - 1 - (to_oil <= 3 ? to_oil : to_water);
-            if (voxel_water_level(&blocks, voxel) != level) {
+            if (entity_table_get(&blocks, voxel) != level) {
                 zox_tst_oil_wrong++;
             } else if (water_liquid_of(&levels, voxel, level) != liquid) {
                 zox_tst_oil_mixed++;

@@ -1,6 +1,6 @@
-// A chunk's voxels as its realm's blocks (BlockIndex, 0 air): the one place they're read and written, so what a tree holds of a
+// A chunk's voxels as the blocks they are (0 air): the one place they're read and written, so what a tree holds of a
 //  block is known here alone (doc/plans/unlimited_blocks.md). Under its VoxelNodeLock (fun/locks.c), tree and list both
-//  - a node holds a place in its chunk's list (ChunkBlocks), a byte; the list has the realm's number of each kind, the first air
+//  - a node holds a place in its chunk's list (ChunkBlocks), a byte; the list has the block of each kind, the first air
 //  - no list (a bare tree, a model's): the node's value as it is
 //  - a voxel: chunk_voxel, set_chunk_voxel; the node of one walking the tree: chunk_block_of
 //  - a model's voxels are colours of its palette: getv_VoxelNode, set_VoxelNode (lint_style's rule `voxels` fails on them elsewhere)
@@ -16,17 +16,17 @@ static inline chunk_voxels chunk_voxels_of(ecs* world, entity chunk) {
 }
 
 // the block at a place of its list, air past its end
-static inline ushort chunk_block_at(chunk_voxels voxels, byte place) {
+static inline entity chunk_block_at(chunk_voxels voxels, byte place) {
     return !voxels.blocks ? place : place < voxels.blocks->length ? voxels.blocks->value[place] : 0;
 }
 
 // the block a node of its tree is, an open one's its commonest child's (a coarse lod's)
-static inline ushort chunk_block_of(chunk_voxels voxels, VoxelNode node) {
+static inline entity chunk_block_of(chunk_voxels voxels, VoxelNode node) {
     return chunk_block_at(voxels, octree_value(node));
 }
 
 // air outside it, or without a tree
-static inline ushort chunk_voxel(chunk_voxels voxels, byte depth, byte3 position) {
+static inline entity chunk_voxel(chunk_voxels voxels, byte depth, byte3 position) {
     return chunk_block_of(voxels, get_VoxelNode(voxels.tree, depth, position));
 }
 
@@ -66,7 +66,7 @@ void chunk_blocks_clear_unused(chunk_voxels voxels) {
 }
 
 // a block's place in its list, -1 if it isn't there
-static inline int chunk_block_find(chunk_voxels voxels, ushort block) {
+static inline int chunk_block_find(chunk_voxels voxels, entity block) {
     for (int place = 0; place < voxels.blocks->length; place++) {
         if (voxels.blocks->value[place] == block) {
             return place;
@@ -76,7 +76,7 @@ static inline int chunk_block_find(chunk_voxels voxels, ushort block) {
 }
 
 // the same, added at its end if it isn't there: -1 if there's no place left for its kind
-static inline int chunk_block_place(chunk_voxels voxels, ushort block) {
+static inline int chunk_block_place(chunk_voxels voxels, entity block) {
     if (!block || !voxels.blocks) {
         return block < chunk_places_max ? block : -1;
     }
@@ -97,14 +97,14 @@ static inline int chunk_block_place(chunk_voxels voxels, ushort block) {
 
 // 1 if it's set, 0 with no place left for its kind
 //  - clean: what's opened on the way to it is air (a generator going over a coarser lod's), else what it was
-static inline byte set_chunk_voxel(chunk_voxels voxels, byte depth, byte3 position, ushort block, byte clean) {
+static inline byte set_chunk_voxel(chunk_voxels voxels, byte depth, byte3 position, entity block, byte clean) {
     const int place = chunk_block_place(voxels, block);
     return place >= 0 && (clean ? set_clean_VoxelNode(voxels.tree, depth, position, place) :
         set_VoxelNode(voxels.tree, depth, position, place));
 }
 
 // are there places for all of these kinds: asked before an item's taken to be placed (items/fun/multi_block.c)
-byte chunk_takes_blocks(chunk_voxels voxels, const ushort* blocks, int count) {
+byte chunk_takes_blocks(chunk_voxels voxels, const entity* blocks, int count) {
     if (!voxels.tree || !voxels.blocks || voxels.blocks->length + count <= chunk_places_max) {
         return 1;
     }
@@ -129,7 +129,7 @@ static inline void chunk_voxels_beside(ecs* world, const ChunkNeighbors* neighbo
 }
 
 // the voxel next to position in a direction, across into its neighbour; air where there's none
-static inline ushort chunk_voxel_beside(chunk_voxels voxels, const chunk_voxels* beside, byte direction, byte3 position, byte depth) {
+static inline entity chunk_voxel_beside(chunk_voxels voxels, const chunk_voxels* beside, byte direction, byte3 position, byte depth) {
     const int length = octree_size(depth);
     const int3 p = move_position(byte3_to_int3(position), direction);
     const byte out = p.x < 0 || p.y < 0 || p.z < 0 || p.x >= length || p.y >= length || p.z >= length;
@@ -137,18 +137,46 @@ static inline ushort chunk_voxel_beside(chunk_voxels voxels, const chunk_voxels*
         (byte3) { (p.x + length) % length, (p.y + length) % length, (p.z + length) % length });
 }
 
+// A grid that mixes chunks has a list of its own (kinds, as a chunk's: air first), its cells places in it, two bytes each: 27 full
+//  chunks hold more than a byte's
+//  - a block's place there, added at its end if it isn't in it: air without memory
+static inline ushort grid_block_place(ChunkBlocks* kinds, entity block) {
+    for (int place = 0; place < kinds->length; place++) {
+        if (kinds->value[place] == block) {
+            return place;
+        }
+    }
+    return add_to_ChunkBlocks(kinds, block) ? kinds->length - 1 : 0;
+}
+
+// the grid's place of each of a chunk's, chunk_places_max of them
+static inline void grid_places_of(chunk_voxels voxels, ChunkBlocks* kinds, ushort* places) {
+    memset(places, 0, chunk_places_max * sizeof(ushort));
+    if (!voxels.blocks && !kinds->length) {     // a bare tree's: each its value, at once
+        resize_ChunkBlocks(kinds, chunk_places_max);
+        for (int place = 0; place < kinds->length; place++) {
+            kinds->value[place] = place;
+        }
+    }
+    if (!kinds->length && !add_to_ChunkBlocks(kinds, 0)) {
+        return;
+    }
+    const int length = voxels.blocks ? voxels.blocks->length : chunk_places_max;
+    for (int place = 1; place < length; place++) {
+        const entity block = chunk_block_at(voxels, place);
+        places[place] = place < kinds->length && kinds->value[place] == block ? place : grid_block_place(kinds, block);
+    }
+}
+
 // its voxels at depth into a grid, from origin in it, length cells a side (octree_fill_grid_stop: no deeper than stop, cells
 //  past the grid skipped)
-static inline void chunk_voxels_fill(chunk_voxels voxels, byte depth, byte stop, int3 origin, ushort* grid, int length) {
-    ushort blocks[chunk_places_max] = { 0 };
-    if (voxels.blocks && voxels.blocks->length) {
-        memcpy(blocks, voxels.blocks->value, voxels.blocks->length * sizeof(ushort));
-    }
-    for (int place = 0; !voxels.blocks && place < chunk_places_max; place++) {
-        blocks[place] = place;
-    }
+static inline void chunk_voxels_fill(chunk_voxels voxels, byte depth, byte stop, int3 origin, ushort* grid, int length,
+    ChunkBlocks* kinds)
+{
+    ushort places[chunk_places_max];
+    grid_places_of(voxels, kinds, places);
     octree_fill_grid_stop(*voxels.tree, 0, depth, int3_zero, origin,
-        grid, blocks, length, 0, stop);
+        grid, places, length, 0, stop);
 }
 
 // is a node air: the first place is, so it asks no list (an unlocked look, a list moves as it grows)

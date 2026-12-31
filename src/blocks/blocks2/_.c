@@ -13,7 +13,7 @@ entity find_block2(ecs* world, entity realm, byte index) {
     while (zox_children_next(children)) {
         for (int i = 0; i < children.count; i++) {
             const entity block = children.entities[i];
-            if (zox_has(block, Block2) && zox_getv(block, BlockIndex) == index) {
+            if (zox_has(block, Block2) && zox_getv(block, TilemapIndex) == index) {
                 zox_children_end(children);
                 return block;
             }
@@ -29,7 +29,7 @@ static entity spawn_block2_kind(ecs* world, entity realm, byte index, lint seed,
     zox_instance(prefab_block2);
     zox_set_unique_name(e, name);
     set_ZoxName(world, e, name);
-    zox_setv(e, BlockIndex, index);
+    zox_setv(e, TilemapIndex, index);
     zox_setv(e, Seed, seed);
     zox_setv(e, Color, fill);
     if (kind) {
@@ -56,7 +56,7 @@ entity spawn_block2(ecs* world, entity realm, byte index, lint seed, const char*
 }
 
 // one with a look for its open sides (looks.c), all of them graph's; odd and odd_level: how many in a hundred are its odd ones
-//  - a graph with a spill node lies over its neighbours of other kinds, the lower BlockIndex over the higher
+//  - a graph with a spill node lies over its neighbours of other kinds, the lower TilemapIndex over the higher
 entity spawn_block2_graph(ecs* world, entity realm, byte index, lint seed, const char* name, color fill, entity kind, entity graph,
     byte odd, byte odd_level)
 {
@@ -107,7 +107,7 @@ static entity spawn_prefab_block2(ecs* world) {
     zox_prefab_name("block2");
     zox_add(e, Block2);
     zox_setv(e, ZoxName, 0);
-    zox_setv(e, BlockIndex, 0);
+    zox_setv(e, TilemapIndex, 0);
     zox_setv(e, Seed, 0);
     zox_setv(e, Color, color_white);
     zox_setv(e, BlockCollider, zox_block_solid);

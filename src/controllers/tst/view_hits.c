@@ -31,7 +31,7 @@ static void zox_tst_viewhit_wall(ecs* world, entity character) {
     const entity terrain = local_terrain;
     const float scale = zox_getv(terrain, BlockScale);
     const int3 feet = zox_tst_auto_jump_feet(world, character, scale);
-    const int ground = terrain_voxel_at(world, terrain, int3_add(feet, int3_down));
+    const entity ground = terrain_voxel_at(world, terrain, int3_add(feet, int3_down));
     for (int d = -1; d <= 1; d++) for (int s = -1; s <= 1; s++) {
         terrain_queue_voxel(world, terrain, (int3) { feet.x + s, feet.y - 1, feet.z + d }, ground, 0);
         for (int y = 0; y <= 2; y++) {

@@ -21,7 +21,7 @@ static inline void zox_tst_hs_check_home(ecs* world, entity region, entity home,
     const HomeBlocks blocks = { .wall = zox_tst_hf_wall, .floor = zox_tst_hf_floor, .roof = 3, .bed = zox_tst_hf_bed,
         .filler = zox_tst_hf_filler, .door = 10, .door_filler = 11, .table = zox_tst_hf_table, .table_lamp = zox_tst_hf_lamp,
         .stairs = zox_tst_hf_stairs, .window = zox_tst_hf_window, .sign = zox_tst_hs_sign };
-    const byte wall = home_type(h.style)->wooden ? blocks.roof : blocks.wall;
+    const entity wall = home_type(h.style)->wooden ? blocks.roof : blocks.wall;
     Building b;
     int3 glow;
     build_home(&b, &h, &blocks, &glow);
@@ -41,7 +41,7 @@ static inline void zox_tst_hs_check_home(ecs* world, entity region, entity home,
     const int doors = (zox_tst_hf_at(&b, (int3) { behind.x + front.z, behind.y, behind.z + front.x }) == 11) +
         (zox_tst_hf_at(&b, (int3) { behind.x - front.z, behind.y, behind.z - front.x }) == 11);
     zox_tst_check(front.x == out.x && front.z == out.y, "[%s]'s sign faces [%i %i], its door [%i %i]", name, front.x, front.z, out.x, out.y);
-    zox_tst_check(at.y == h.floor + 3 && zox_tst_hf_at(&b, behind) == wall && doors == 1 && zox_tst_build_at(&b, at) <= 0,
+    zox_tst_check(at.y == h.floor + 3 && zox_tst_hf_at(&b, behind) == wall && doors == 1 && (!zox_tst_build_at(&b, at) || zox_tst_build_at(&b, at) == zox_tst_build_none),
         "[%s]'s sign at [%i %i %i] has [%i] behind it, [%i] doors beside it", name, at.x, at.y, at.z, zox_tst_hf_at(&b, behind), doors);
     // a chunk starting at its cell, past the home's walls
     const byte depth = 4, length = 16;

@@ -51,13 +51,13 @@ static byte zox_tst_street_lights_ready(ecs* world) {
 static void zox_tst_street_lights_check(ecs* world) {
     const entity terrain = zox_tst_world_terrain;
     const entity realm = zox_get_parent(world, terrain);
-    const int lamp = town_block_index(world, realm, zox_id(BlockLamp)), filler = town_block_index(world, realm, zox_id(BlockFiller));
-    const int torch = town_block_index(world, realm, zox_id(BlockTorch));
+    const entity lamp = town_block(world, realm, zox_id(BlockLamp)), filler = town_block(world, realm, zox_id(BlockFiller));
+    const entity torch = town_block(world, realm, zox_id(BlockTorch));
     zox_tst_check(lamp && filler && torch, "the realm lacks a lamp [%i], filler [%i] or torch [%i]", lamp, filler, torch);
-    const int expected[2][3] = { { lamp, filler, filler }, { torch, 0, 0 } };
+    const entity expected[2][3] = { { lamp, filler, filler }, { torch, 0, 0 } };
     for (byte i = 0; i < 2; i++) {
         const int2 c = zox_tst_sl_columns[i];
-        int at[3];
+        entity at[3];
         for (byte h = 0; h < 3; h++) {
             at[h] = terrain_voxel_at(world, terrain, (int3) { c.x, zox_tst_sl_ground + 1 + h, c.y });
         }

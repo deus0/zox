@@ -34,7 +34,7 @@ static inline byte zox_tst_vls_air(ecs* world, int3 a, int3 b) {
     const entity terrain = zox_tst_world_terrain;
     const int3 under = { a.x, a.y - 1, a.z };
     return !terrain_voxel_at(world, terrain, a) && !terrain_voxel_at(world, terrain, b) &&
-        terrain_voxel_at(world, terrain, under) >= 0;
+        terrain_voxel_known(world, terrain, under, &(entity) { 0 });
 }
 
 static inline void zox_tst_vls_add_chunk(int3 block, int length) {

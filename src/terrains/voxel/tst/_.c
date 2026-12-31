@@ -9,7 +9,7 @@
 #include "oil.c"
 #include "water_splash.c"
 #include "underwater.c"
-static inline void zox_tst_room_set(ecs* world, entity chunk, byte3 position, byte value, byte data);
+static inline void zox_tst_room_set(ecs* world, entity chunk, byte3 position, entity value, byte data);
 #include "light_helpers.c"
 #include "place_top.c"
 #include "dig_light.c"

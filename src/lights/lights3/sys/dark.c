@@ -1,7 +1,7 @@
 // an emitter the dark meets beside the voxel it darkened (position) lights it again: its light came from the
 //  emitter, the dark took it (a hole over it covered, the sun's dark flooding the room), and nothing else lit it back
-static inline void dark_relight_emitter(LightQueue* light_queue, link_table* glows, ushort voxel, byte3 position, byte depth) {
-    const byte emitted = zox_no_emitters || !light_queue || !glows ? 0 : link_table_get(glows, voxel);
+static inline void dark_relight_emitter(LightQueue* light_queue, entity_table* glows, entity voxel, byte3 position, byte depth) {
+    const byte emitted = zox_no_emitters || !light_queue || !glows ? 0 : entity_table_get(glows, voxel);
     if (!emitted) {
         return;
     }
@@ -36,8 +36,8 @@ static inline byte dark_flood_light(
     byte old_light,                       // the light we’re extinguishing
     byte distance,
     byte min_light,
-    link_table* solidity,
-    link_table* glows,
+    entity_table* solidity,
+    entity_table* glows,
     byte channel)       // the light going dark: zox_light_sky or zox_light_block, the trees given are its
 {
     byte dirty = 0;
@@ -78,7 +78,7 @@ static inline byte dark_flood_light(
                 if (voxel_lock) {
                     spin_lock_read(voxel_lock);
                 }
-                ushort voxel = chunk_voxel(n_root_vnode, depth, pos);
+                entity voxel = chunk_voxel(n_root_vnode, depth, pos);
                 if (voxel_lock) {
                     spin_unlock_read(voxel_lock);
                 }
@@ -133,7 +133,7 @@ static inline byte dark_flood_light(
             continue;
         }
         // --- in-chunk ---
-        ushort voxel = chunk_voxel(root_vnode, depth, pos);
+        entity voxel = chunk_voxel(root_vnode, depth, pos);
         if (light_stops(solidity, actives, depth, voxel, pos)) {
             dark_relight_emitter(light_queue, glows, voxel, positionl, depth);
             continue; // solid → stop (light passes water, so does its dark)
@@ -235,9 +235,9 @@ byte dark_sunbeam(
     byte light,
     byte min_light,
     byte type,
-    link_table* solidity,
-    link_table* liquids,
-    link_table* glows)
+    entity_table* solidity,
+    entity_table* liquids,
+    entity_table* glows)
 {
     byte dirty = 0;
     const int length = octree_size(depth);
@@ -254,12 +254,12 @@ byte dark_sunbeam(
     for (int y = top; y >= 0; y--) {
         pos.y = y;
         if (!started || y != top) {
-            const ushort voxel = chunk_voxel(root_vnode, depth, pos);
+            const entity voxel = chunk_voxel(root_vnode, depth, pos);
             if (light_stops(solidity, actives, depth, voxel, pos)) {
                 beam_stopped = 1;
                 break;
             }
-            if (link_table_get(liquids, voxel)) {
+            if (entity_table_get(liquids, voxel)) {
                 expected = light_dim(expected, min_light);
             }
         } else if (type == zox_light_type_beam_start) {
@@ -321,8 +321,8 @@ byte dark_sunbeam(
         byte relit = type == zox_light_type_dim_start ? light : light_dim(light, min_light);
         for (int y = top; y >= flood_start; y--) {
             pos.y = y;
-            const ushort voxel = chunk_voxel(root_vnode, depth, pos);
-            if (link_table_get(liquids, voxel)) {
+            const entity voxel = chunk_voxel(root_vnode, depth, pos);
+            if (entity_table_get(liquids, voxel)) {
                 relit = light_dim(relit, min_light);
             }
             spin_lock(&light_queue->lock);
@@ -366,10 +366,10 @@ void dark_light_system(iter* it) {
     zox_sys_out(BlockLightOctree);
     zox_sys_out(DarkQueue);
     zox_sys_out(LightQueue);
-    link_table solidity = { 0 };
-    link_table liquids = { 0 };
+    entity_table solidity = { 0 };
+    entity_table liquids = { 0 };
     // emitters the dark meets light again (dark_relight_emitter)
-    link_table glows = { 0 };
+    entity_table glows = { 0 };
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_voxels(root_vnode);
@@ -383,10 +383,9 @@ void dark_light_system(iter* it) {
         if (!dark_queue->count) {
             continue;
         }
-        const entity realm = zox_get_link(world, e, BlockManagerLink);
-        block_table(solidity, realm, block_solidity_of);
-        block_table(liquids, realm, block_liquid_of);
-        block_table(glows, realm, block_own_light_of);
+        entity_table_of(&solidity, world, block_solidity_of);
+        entity_table_of(&liquids, world, block_liquid_of);
+        entity_table_of(&glows, world, block_own_light_of);
         chunk_voxels nnodesv[6];
         chunk_voxels_beside(world, neighbors, nnodesv);
         const ActiveOctree* actives = zox_has(e, ActiveOctree) ? zox_get(e, ActiveOctree) : NULL;

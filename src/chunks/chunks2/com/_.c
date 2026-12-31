@@ -15,7 +15,7 @@ void on_unlink_Chunk2Link(ecs* world, entity e, entity chunk) {
     }
 }
 
-// The chunk owns the root and all of its descendants. Leaves store BlockIndex values.
+// The chunk owns the root and all of its descendants. Leaves store TilemapIndex values.
 typedef struct { void* ptr; ushort value; } TileNode;
 zoxc_quadtree(TileNode, 0);
 

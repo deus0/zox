@@ -4,7 +4,7 @@ static entity zox_tst_psg_chunk;
 static float zox_tst_psg_scale = 0.5f;     // a block's size, a test of a step bigger than the body climbs by itself sets it
 
 static void zox_tst_player_spawn_gate_ground(ecs* world, entity realm) {
-    zox_tst_blocks_add(world, realm, zox_block_material_solid, (color) { 120, 80, 48, 255 });
+    const entity earth = zox_tst_blocks_add(world, realm, zox_block_material_solid, (color) { 120, 80, 48, 255 });
     const entity tilemap = zox_tst_blocks_tilemap(world, realm);
     const entity terrain = zox_tst_psg_terrain;
     zox_setv(terrain, BlockScale, zox_tst_psg_scale);
@@ -15,7 +15,7 @@ static void zox_tst_player_spawn_gate_ground(ecs* world, entity realm) {
     zox_tst_psg_chunk = spawn_chunk3_textured(world, prefab_chunk_textured, realm, terrain, tilemap, 666,
         int3_zero, 2, zox_tst_psg_scale, 0, 2);
     const chunk_voxels voxels = chunk_voxels_of(world, zox_tst_psg_chunk);
-    set_chunk_voxel(voxels, 2, byte3_zero, 1, 0);
+    set_chunk_voxel(voxels, 2, byte3_zero, earth, 0);
     int3_hashmap_add(zox_getm(terrain, ChunkLinks)->value, int3_zero, zox_tst_psg_chunk);
 }
 
@@ -105,7 +105,7 @@ static void zox_tst_player_spawn_land(ecs* world, entity* realm, entity* game, e
     const chunk_voxels floor = chunk_voxels_of(world, zox_tst_psg_chunk);
     for (byte x = 0; x < 4; x++) {
         for (byte z = 0; z < 4; z++) {
-            set_chunk_voxel(floor, 2, (byte3) { x, 0, z }, 1, 0);
+            set_chunk_voxel(floor, 2, (byte3) { x, 0, z }, zox_get(*realm, BlockLinks)->value[0], 0);
         }
     }
     zox_remove(zox_tst_psg_terrain, Loading);

@@ -37,7 +37,6 @@ void terrain_collision_system(iter* it) {
                 zox_getn(terrain));
             continue;
         }
-        const BlockLinks* blocks = zox_get(realm, BlockLinks);
         byte terrain_depth = zox_getv(terrain, NodeDepth);
         float terrain_block_scale = zox_getv(terrain, BlockScale);
         const ChunkLinks* chunks = zox_get(terrain, ChunkLinks);
@@ -78,10 +77,10 @@ void terrain_collision_system(iter* it) {
                     // octree reads locked, its writers can run alongside (thread_safety.md)
                     spinlock* chunk_lock = zox_octree_lock(world, chunk);
                     zox_octree_lock_begin(chunk_lock);
-                    ushort voxel = chunk_voxel(voxels, chunk_depth, local_position);
+                    entity voxel = chunk_voxel(voxels, chunk_depth, local_position);
                     zox_octree_lock_end(chunk_lock);
-                    byte solid = voxel ?
-                        zox_getv(blocks->value[voxel - 1], BlockCollider) != zox_block_air :
+                    byte solid = zox_valid(voxel) ?
+                        zox_getv(voxel, BlockCollider) != zox_block_air :
                         0;
                     if (!solid) {
                         continue;
@@ -141,15 +140,10 @@ void terrain_collision_system(iter* it) {
                     zox_octree_neighbor_locks(world, neighbors, neighbor_locks);
                     spinlock* locked[7];
                     const byte locked_count = zox_lock_voxel_trees(chunk_lock, neighbor_locks, locked);
-                    const ushort adjacent_value = chunk_voxel_beside(voxels, beside, face_direction, local_position, chunk_depth);
+                    const entity block = chunk_voxel_beside(voxels, beside, face_direction, local_position, chunk_depth);
                     zox_unlock_voxel_trees(locked, locked_count);
-                    byte adjacent_solid = 0;
-                    if (adjacent_value) {
-                        entity block = blocks->value[adjacent_value - 1];
-                        if (zox_valid(block)) {
-                            adjacent_solid = !zox_has(block, BlockCollider) || zox_getv(block, BlockCollider) != zox_block_air;
-                        }
-                    }
+                    const byte adjacent_solid = zox_valid(block) && (!zox_has(block, BlockCollider) ||
+                        zox_getv(block, BlockCollider) != zox_block_air);
                     if (adjacent_solid) {
                         continue;
                     }

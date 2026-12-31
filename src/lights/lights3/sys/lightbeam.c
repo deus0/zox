@@ -12,8 +12,8 @@ byte sunbeam(
     byte depth, byte3 pos,
     byte light,
     byte min_light,
-    link_table* solidity,
-    link_table* liquids)
+    entity_table* solidity,
+    entity_table* liquids)
 {
     byte dirty = 0;
     const int length = octree_size(depth);
@@ -24,12 +24,12 @@ byte sunbeam(
     byte beam_stopped = 0;
     for (int y = pos.y; y >= 0; y--) {
         pos.y = y;
-        const ushort voxel = chunk_voxel(root_vnode, depth, pos);
+        const entity voxel = chunk_voxel(root_vnode, depth, pos);
         if (light_stops(solidity, actives, depth, voxel, pos)) {
             beam_stopped = 1;
             break;
         }
-        if (link_table_get(liquids, voxel)) {
+        if (entity_table_get(liquids, voxel)) {
             light = light_dim(light, min_light);
         }
         spin_lock(lightlock);
@@ -78,8 +78,8 @@ void light_beam_system(iter* it) {
     zox_sys_out(SunlightQueue);
     zox_sys_out(LightQueue);
     zox_sys_out(LightOctree);
-    link_table solidity = { 0 };
-    link_table liquids = { 0 };
+    entity_table solidity = { 0 };
+    entity_table liquids = { 0 };
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(ChunkNeighbors, neighbors);
@@ -105,9 +105,8 @@ void light_beam_system(iter* it) {
                 continue;
             }
         }
-        const entity realm = zox_get_link(world, e, BlockManagerLink);
-        block_table(solidity, realm, block_solidity_of);
-        block_table(liquids, realm, block_liquid_of);
+        entity_table_of(&solidity, world, block_solidity_of);
+        entity_table_of(&liquids, world, block_liquid_of);
         SunlightQueue* chunk_below_sunlight_queue =
             zox_valid(chunkd) ?
                 zox_getm(chunkd, SunlightQueue) :

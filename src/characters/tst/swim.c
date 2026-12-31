@@ -46,8 +46,8 @@ byte zox_tst_swim_ready(ecs* world) {
     const float scale = zox_getv(terrain, BlockScale);
     if (zox_tst_swim_stage == 0) {
         zox_tst_swim_chunk = chunk;
-        const byte bricks = zox_getv(zox_tst_air_block(world, zox_id(BlockBricks)), BlockIndex);
-        const byte water = zox_getv(zox_tst_air_block(world, zox_id(BlockWater)), BlockIndex);
+        const entity bricks = zox_tst_air_block(world, zox_id(BlockBricks));
+        const entity water = zox_tst_air_block(world, zox_id(BlockWater));
         VoxelNodeQueue* queue = zox_getm(chunk, VoxelNodeQueue);
         for (byte x = 0; x <= 12; x++) for (byte y = 2; y <= 11; y++) for (byte z = 3; z <= 12; z++) {
             const byte at = zox_tst_swim_at(x, y, z);
@@ -65,8 +65,8 @@ byte zox_tst_swim_ready(ecs* world) {
         if (zox_has(chunk, ChunkUpdate)) {
             return 0;
         }
-        const byte bricks = zox_getv(zox_tst_air_block(world, zox_id(BlockBricks)), BlockIndex);
-        const byte water = zox_getv(zox_tst_air_block(world, zox_id(BlockWater)), BlockIndex);
+        const entity bricks = zox_tst_air_block(world, zox_id(BlockBricks));
+        const entity water = zox_tst_air_block(world, zox_id(BlockWater));
         for (byte x = 0; x <= 12; x++) for (byte y = 2; y <= 11; y++) for (byte z = 3; z <= 12; z++) {
             const byte at = zox_tst_swim_at(x, y, z);
             if (at && zox_tst_chunk_voxel(world, chunk, (byte3) { x, y, z }) != (at == 1 ? bricks : water)) {

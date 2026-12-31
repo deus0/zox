@@ -50,7 +50,7 @@ static void zox_tst_br_spawn(ecs* world) {
     zox_tst_br_chunk = spawn_chunk3_parent_chunk(world, prefab_chunk_lit, terrain, int3_zero, depth);
     zox_setv(zox_tst_br_chunk, RenderDistance, 0);
     zox_add(zox_tst_br_chunk, CanVodes);
-    set_chunk_voxel(chunk_voxels_of(world, zox_tst_br_chunk), depth, byte3_zero, zox_getv(door, BlockIndex), 0);
+    set_chunk_voxel(chunk_voxels_of(world, zox_tst_br_chunk), depth, byte3_zero, door, 0);
 }
 
 static entity zox_tst_br_linked(ecs* world) {

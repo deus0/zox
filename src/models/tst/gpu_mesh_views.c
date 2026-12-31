@@ -115,7 +115,7 @@ static inline void zox_tst_gpu_update(ecs* world) {
             zox_gpu_finish();
         }
         const double gpu_start = get_time_ms();
-        gpu_mesh_VoxelNode(&zox_tst_gpu_meshers[i], &node, zox_tst_gpu_depth);
+        gpu_mesh_VoxelNode(&zox_tst_gpu_meshers[i], &node, NULL, zox_tst_gpu_depth);
         if (i == 0) {
             zox_gpu_finish();
             zox_tst_gpu_second_gpu_ms += get_time_ms() - gpu_start;

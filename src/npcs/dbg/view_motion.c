@@ -196,7 +196,7 @@ static void view_motion_open_land(ecs* world, const ViewMotion* view) {
 }
 
 // a chunk's stone: the floor, what rises from it
-static void view_motion_lay_chunk(const ViewMotion* view, VoxelNodeQueue* queue, int length, int x, int z, byte laid, byte stair, byte ice, int ice_at) {
+static void view_motion_lay_chunk(const ViewMotion* view, VoxelNodeQueue* queue, int length, int x, int z, entity laid, entity stair, entity ice, int ice_at) {
     for (int bx = 0; bx < length; bx++) for (int bz = 0; bz < length; bz++) {
         const int ahead = z * length + bz - length / 2;
         const int up = x && view->motion == view_motion_upstairs && !view->falls_for ? 0 : view_motion_rises(view, ahead);
@@ -213,7 +213,7 @@ static void view_motion_lay(ecs* world, ViewMotion* view) {
     const float scale = zox_getv(terrain, BlockScale);
     const entity stone = zox_get_child_by_id(world, view->realm, zox_id(BlockStone));
     const entity stairs = zox_get_child_by_id(world, view->realm, zox_id(BlockStairs));
-    const byte laid = zox_valid(stone) ? zox_getv(stone, BlockIndex) : 1;
+    const entity laid = zox_valid(stone) ? stone : 1;
     const entity ice = view->motion == view_motion_ice ? zox_get_child_by_id(world, view->realm, zox_id(BlockIce)) : 0;
     const entity gripped = ice ? ice : stone;
     if (view->grip > 0 && zox_valid(gripped)) {
@@ -227,7 +227,7 @@ static void view_motion_lay(ecs* world, ViewMotion* view) {
         const entity chunk = int3_hashmap_get(chunks, (int3) { x, height, z });
         if (zox_valid(chunk)) {
             view_motion_lay_chunk(view, zox_getm(chunk, VoxelNodeQueue), length, x, z, laid,
-                zox_valid(stairs) ? zox_getv(stairs, BlockIndex) : laid, zox_valid(ice) ? zox_getv(ice, BlockIndex) : laid, (int) (view_motion_ice_at / scale));
+                zox_valid(stairs) ? stairs : laid, zox_valid(ice) ? ice : laid, (int) (view_motion_ice_at / scale));
         }
     }
     const float middle = (length / 2 + 0.5f) * scale;

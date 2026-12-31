@@ -31,12 +31,16 @@ static inline float2 voxel_subface_corner(int tile, int span, byte corner) {
 
 // Called with the neighbour tree locked. Closed nodes and uniformly covered cells use the
 // ordinary padded grid. A partial tile stores 1 for hidden and 2 for visible.
-static inline void voxel_border_fill(ushort* grid, voxel_borders* borders, chunk_voxels voxels,
-    byte depth, byte drawn, byte d, link_table* materials, byte material)
+static inline void voxel_border_fill(ushort* grid, ChunkBlocks* kinds, voxel_borders* borders, chunk_voxels voxels,
+    byte depth, byte drawn, byte d, entity_table* materials, byte material)
 {
     const int size = 1 << depth, length = size + 2;
     const byte axis = d / 2, positive = d & 1, a = axis == 0 ? 1 : 0, b = axis == 2 ? 1 : 2;
     const int k = drawn == 255 ? 1 : 1 << (drawn - depth);
+    ushort places[chunk_places_max];     // its blocks' in the grid's list
+    if (drawn != 255) {
+        grid_places_of(voxels, kinds, places);
+    }
     const int inward = (positive ? -1 : 1) * (axis == 0 ? length * length : axis == 1 ? length : 1);
     for (int u = 0; u < size; u++) for (int v = 0; v < size; v++) {
         int p[3];
@@ -51,7 +55,7 @@ static inline void voxel_border_fill(ushort* grid, voxel_borders* borders, chunk
         p[axis] = positive ? 0 : size - 1;
         const VoxelNode node = get_VoxelNode(voxels.tree, depth, (byte3){p[0], p[1], p[2]});
         if (!octree_is_open(node)) {
-            *cell = chunk_block_of(voxels, node);
+            *cell = places[octree_value(node)];
             continue;
         }
         p[axis] = positive ? 0 : k - 1;
@@ -61,8 +65,8 @@ static inline void voxel_border_fill(ushort* grid, voxel_borders* borders, chunk
         for (int i = 0; i < k * k; i++) {
             p[a] = i / k;
             p[b] = i % k;
-            value = chunk_block_of(voxels, get_VoxelNode(&node, drawn - depth, (byte3){p[0], p[1], p[2]}));
-            const byte hides = block_material_hides(link_table_get(materials, value), material);
+            value = places[octree_value(get_VoxelNode(&node, drawn - depth, (byte3){p[0], p[1], p[2]}))];
+            const byte hides = block_material_hides(entity_table_get(materials, kinds->value[value]), material);
             hidden += hides;
             samples[i] = hides ? 1 : 2;
         }

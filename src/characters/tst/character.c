@@ -31,6 +31,6 @@ entity zox_tst_body_ready(ecs* world, entity terrain, float3 position) {
 }
 
 // a voxel of a chunk (its local position), as its octree holds it now: a test waits on its queued edits landing
-static inline byte zox_tst_chunk_voxel(ecs* world, entity chunk, byte3 at) {
+static inline entity zox_tst_chunk_voxel(ecs* world, entity chunk, byte3 at) {
     return chunk_voxel(chunk_voxels_of(world, chunk), zox_getv(chunk, NodeDepth), at);
 }

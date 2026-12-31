@@ -8,7 +8,7 @@ what's planned. Written 2026-11-19 with doors (src/vodes/doors). It's the state 
 
 | | what | per | saved | code |
 |---|---|---|---|---|
-| `VoxelNode`, `ChunkBlocks` | the block: a byte, its place in the list `ChunkBlocks` of its chunk, which holds the block id (two bytes, 1 + its index in the realm's `BlockLinks`, 0 air) | voxel, in an octree a chunk | yes, the chunk's octree | [octrees.md](octrees.md) |
+| `VoxelNode`, `ChunkBlocks` | the block: a byte, its place in the list `ChunkBlocks` of its chunk, which holds the block entity (0 air) | voxel, in an octree a chunk | yes, the chunk's octree | [octrees.md](octrees.md) |
 | `BlockDatas` | bytes for the few voxels that need them | chunk, one packed array | yes, a section after the octree | [chunks3/fun/block_data.c](../../src/chunks/chunks3/fun/block_data.c) |
 | world block entity | a block vox model's entity (grass, a bed, a door), linked from its voxel's node | voxel with a model | **no** | [vodes/vodes3](../../src/vodes/vodes3) |
 
@@ -17,7 +17,7 @@ what's planned. Written 2026-11-19 with doors (src/vodes/doors). It's the state 
 - What every reader asks of a kind (its material, its glow, is it solid) goes through a table, `block_table`
   ([blocks/fun/solids.c](../../src/blocks/fun/solids.c)): as long as the realm's blocks, on the stack of the function that reads
   voxels, a block asked once, when its first voxel is met. Nothing is kept after. A new question is one function of a block (`block_glow_of`).
-- A `BlockIndex` is a byte still, what holds a voxel two: a realm's blocks past `block_index_max` (255) get no `BlockIndex`, which is said in the log
+- **No number says which block it is**, so a realm has as many as it likes. `TilemapIndex` (src/textures) is only where its pictures are on the tilemap: a byte, given as the tilemap is put together to blocks with pictures on their faces, none for a model or a liquid. 255 have pictures of their own, those past them draw the first's, which is said in the log
   ([unlimited_blocks.md](../plans/unlimited_blocks.md)).
 - World block entities are spawned by `vodes_spawn_system` (while a game plays) and destroyed by
   `vodes_despawn_system` once their chunk drops below full detail. There's no io for them: anything only on them is

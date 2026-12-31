@@ -7,7 +7,6 @@
 
 // the shut door one's about to walk into, from its feet to a point: its base
 static byte npc_door_ahead(ecs* world, entity terrain, float3 feet, float3 to, int3* base) {
-    const entity realm = zox_get_parent(world, terrain);
     const float scale = zox_getv(terrain, BlockScale);
     float3 way = float3_sub(to, feet);
     way.y = 0;
@@ -16,7 +15,7 @@ static byte npc_door_ahead(ecs* world, entity terrain, float3 feet, float3 to, i
     for (float along = 0; along <= reach; along += 0.25f * scale) {
         int3 at = real_position_to_block_position(float3_add(feet, float3_scale(way, along)), scale);
         for (byte up = 0; up < 2; up++, at.y++) {    // from a step under it too
-            if (door_at(world, terrain, realm, at, base) && !terrain_active_at(world, terrain, *base)) {
+            if (door_at(world, terrain, at, base) && !terrain_active_at(world, terrain, *base)) {
                 return 1;
             }
         }
@@ -45,7 +44,7 @@ void npc_door_open_system(iter* it) {
         const float3 feet = { position->value.x, position->value.y - bounds->value.y + 0.05f, position->value.z };
         int3 base;
         if (npc_door_ahead(world, terrain, feet, way->value[0], &base)) {
-            door_switch(world, terrain, zox_get_parent(world, terrain), base, 1);
+            door_switch(world, terrain, base, 1);
             zox_setv(e, DoorOpened, base);
         }
     }
@@ -95,7 +94,7 @@ void npc_door_shut_system(iter* it) {
         }
         zox_sys_query_end();
         if (!by) {
-            door_switch(world, terrain, zox_get_parent(world, terrain), base->value, 0);
+            door_switch(world, terrain, base->value, 0);
             zox_remove(e, DoorOpened);
         }
     }

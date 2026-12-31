@@ -8,7 +8,6 @@ entity spawn_block(
     zox_instance(data.prefab);
     zox_set_unique_name(e, "block");
     set_ZoxName(world, e, data.name);
-    zox_setv(e, BlockIndex, data.index);
     zox_setv(e, Seed, data.seed);
     zox_setv(e, Color, data.color);
     if (data.model) {

@@ -28,7 +28,7 @@ static inline float tentacle_clear_length(ecs* world, entity terrain, float3 a, 
     const float step = 0.25f * scale;
     for (float d = step; d < length; d += step) {
         const float3 p = float3_add(a, float3_scale(direction, d));
-        if (terrain_voxel_at(world, terrain, real_position_to_block_position(p, scale)) > 0) {
+        if (terrain_voxel_at(world, terrain, real_position_to_block_position(p, scale))) {
             return float_max(0, d - step);
         }
     }

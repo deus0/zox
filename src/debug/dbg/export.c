@@ -7,8 +7,8 @@
 //  - parts, with commas between: a component's, tag's or link's name (rendering.RenderDepth), or
 //      all        every plain component, tag and link an entity has
 //      voxels     its voxels, two bytes each, x then y then z, at every depth from 1 voxel to its full detail; those drawn by
-//                 entities of their own are air
-//      materials  its blocks' materials by voxel, a byte each: air's, then every block's (block_material_of)
+//                 entities of their own are air. Each a place in its chunk's list
+//      materials  the materials of its chunk's list, a byte each: air's, then each block's (block_material_of)
 //      mesh       what its mesh is drawn with, from the gpu if it was meshed there: vertices, indices, uvs, colors, lights
 //    and with a colon only those with a component have it: mesh:rendering.ChunkMesh (a world's models are most of its size)
 //  - the file: export_magic, then an entity after its parent, each followed by its parts; ints of 4 bytes, ids of 8
@@ -116,14 +116,16 @@ static void export_voxels(ecs* world, FILE* file, entity e) {
         return;
     }
     ushort* at = voxels;
+    ChunkBlocks kinds = { 0 };
     spinlock* lock = zox_octree_lock(world, e);
     zox_octree_read_begin(lock);
     for (byte depth = 0; depth <= full; depth++) {
-        chunk_voxels_fill(chunk_voxels_of(world, e), depth, depth, int3_zero, at, octree_size(depth));
+        chunk_voxels_fill(chunk_voxels_of(world, e), depth, depth, int3_zero, at, octree_size(depth), &kinds);
         voxel_grid_hide_drawn(world, e, int3_zero, depth, at, octree_size(depth));
         at += 1 << (depth * 3);
     }
     zox_octree_read_end(lock);
+    dispose_ChunkBlocks(&kinds);
     export_write_part(file, "voxels", sizeof(ushort), count, voxels);
     free(voxels);
 }
@@ -158,19 +160,22 @@ static void export_every_component(ecs* world, FILE* file, entity e) {
 }
 
 static void export_materials(ecs* world, FILE* file, entity e) {
-    const entity manager = zox_get_link(world, e, BlockManagerLink);
-    if (zox_valid(manager)) {
-        link_table table = { 0 };
-        block_table(table, manager, block_material_of);
-        const int count = table.length + 1;     // by value: air, then each block
-        byte* materials = malloc(count);
-        if (!materials) {
-            return;
-        }
-        link_table_copy(&table, materials, count);
-        export_write_part(file, "materials", 1, count, materials);
-        free(materials);
+    if (!zox_has(e, VoxelNode)) {
+        return;
     }
+    ChunkBlocks kinds = { 0 };      // the list its voxels are written by (export_voxels)
+    ushort places[chunk_places_max];
+    spinlock* lock = zox_octree_lock(world, e);
+    zox_octree_read_begin(lock);
+    grid_places_of(chunk_voxels_of(world, e), &kinds, places);
+    zox_octree_read_end(lock);
+    byte materials[kinds.length + 1];
+    materials[0] = zox_block_material_none;
+    for (int place = 1; place < kinds.length; place++) {
+        materials[place] = block_material_of(world, kinds.value[place]);
+    }
+    export_write_part(file, "materials", 1, kinds.length, materials);
+    dispose_ChunkBlocks(&kinds);
 }
 
 // the next of the parts, and the component an entity needs to have it (empty any); what's after it, NULL past the last

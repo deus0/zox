@@ -56,7 +56,6 @@ void zox_systems_vodes3(ecs* world) {
         zoxp_update,
         [in] blocks.VoxelLocalPosition,
         [in] rendering.RenderDepth,
-        [in] blocks.BlockIndex,
         [none] models.ModelAnimated,
         [none] rendering.RendererInstance,
     );

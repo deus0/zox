@@ -10,14 +10,8 @@ void unstuck_system(iter* it) {
     zox_sys_in(Bounds3D);
     zox_sys_out(LastUnstuck3);
     zox_sys_out(Position3D);
-    // cache voxels and colliders for speed
-    const BlockLinks *voxels = get_first_terrain_voxels(it);
-    if (!voxels) {
-        zox_loge("unstuck_system: No BlockLinks on Realm");
-        return;
-    }
-    byte colliders[voxels->length + 1];
-    get_block_collisions(world, voxels, colliders);
+    entity_table colliders = { 0 };
+    entity_table_of(&colliders, world, block_collides);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(Bounds3D, bounds);
@@ -71,10 +65,10 @@ void unstuck_system(iter* it) {
         // voxel
         spinlock* chunk_lock = zox_octree_lock(world, chunk);   // writers can run alongside (thread_safety.md)
         zox_octree_read_begin(chunk_lock);
-        ushort voxel = chunk_voxel(voxels, cdepth, pointl);
+        entity voxel = chunk_voxel(voxels, cdepth, pointl);
         zox_octree_read_end(chunk_lock);
         // If in air, we just cache inside position
-        if (!voxel || !colliders[voxel]) {
+        if (!entity_table_get(&colliders, voxel)) {
             last->value = position->value;
             continue;
         }

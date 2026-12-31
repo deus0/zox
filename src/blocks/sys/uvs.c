@@ -1,4 +1,3 @@
-
 // uses terrain's texture links to generate a tilemap
 void tilemap_uv_system(iter* it) {
     zox_sys_on_begin();
@@ -22,6 +21,7 @@ void tilemap_uv_system(iter* it) {
         uint texture_index = 0;
         byte generating = 0;
         entity first_texture = 0;
+        byte looks = 0;     // how many places its blocks have on it
         while (1) {
             entity texture = zox_get_link_index(
                 world,
@@ -34,6 +34,10 @@ void tilemap_uv_system(iter* it) {
             }
             if (!first_texture) {
                 first_texture = texture;
+            }
+            const entity drawn = get_block_link(world, texture);
+            if (zox_valid(drawn) && zox_has(drawn, TilemapIndex) && zox_getv(drawn, TilemapIndex) > looks) {
+                looks = zox_getv(drawn, TilemapIndex);
             }
             if (texture_generating(world, texture)) {
                 // zox_logw("Block [%s:%i]'s Texture [%s] still generating...", zox_get_name(block), j, zox_get_name(texture));
@@ -54,8 +58,8 @@ void tilemap_uv_system(iter* it) {
             continue;
         }
         const BlockLinks* blocks = zox_get(realm, BlockLinks);
-        // TODO: Recalculate this based on blocks of Baked Type
-        uint uvs_length = blocks->length * 6 * 4;
+
+        const uint uvs_length = looks * faces_per_block * uvs_per_face;
         resize_TilemapUVs(uvs, uvs_length);
         float unit_sizef = 1.0f / ((float) map_size->value.x);
         texture_index = 0;
@@ -76,10 +80,10 @@ void tilemap_uv_system(iter* it) {
                     zox_get_name(texture));
                 continue;
             }
-            uint tilemap_index = texture_index - 1; // zox_getv(texture, TilemapIndex);
-            const ushort voxel = zox_getv(block, BlockIndex);
-            if (!voxel) {
-                continue;   // past block_index_max: no voxel draws it
+            uint tilemap_index = texture_index - 1;
+            const byte look = zox_has(block, TilemapIndex) ? zox_getv(block, TilemapIndex) : 0;
+            if (!look) {
+                continue;   // past tilemap_looks_max
             }
             // Now
             byte face_index =
@@ -92,7 +96,7 @@ void tilemap_uv_system(iter* it) {
                 single_texture ?
                     faces_per_block :
                     1;
-            int block_uv_index = (voxel - 1) * faces_per_block * uvs_per_face;
+            int block_uv_index = (look - 1) * faces_per_block * uvs_per_face;
             int uv_index =
                 block_uv_index +
                 (single_texture ? 0 : face_index * uvs_per_face);
@@ -134,9 +138,9 @@ void tilemap_uv_system(iter* it) {
                             unit_sizef));
                 uv_index += uvs_per_face;
             }
-            if (dbg_log >= 2) { // && voxel == 2) {
+            if (dbg_log >= 2) {
                 zox_log("   - Block [%i], Face [%i], UV Index [%i]",
-                    voxel - 1,
+                    look - 1,
                     face_index,
                     uv_index);
             }

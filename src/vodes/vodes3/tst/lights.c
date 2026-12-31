@@ -134,7 +134,7 @@ static inline void zox_tst_bvl_count_relit(ecs* world, entity chunk) {
     }
 }
 
-static inline byte zox_tst_bvl_block(ecs* world) {
+static inline entity zox_tst_bvl_block(ecs* world) {
     const BlockLinks* blocks = zox_get(zox_tst_chunks_realm, BlockLinks);
     for (int i = 0; i < blocks->length; i++) {
         const entity block = blocks->value[i];
@@ -143,7 +143,7 @@ static inline byte zox_tst_bvl_block(ecs* world) {
         }
         const entity prefab = zox_get_link(world, block, BlockPrefabLink);
         if (zox_valid(prefab) && zox_valid(zox_get_link(world, block, ModelLink))) {
-            return zox_getv(block, BlockIndex);
+            return block;
         }
     }
     return 0;
@@ -162,8 +162,8 @@ byte zox_tst_block_vox_lights_ready(ecs* world) {
             zox_link(world, block, ModelLink, model);
             zox_link(world, block, BlockPrefabLink, prefab_block_vox_instanced);
         }
-        const byte solid = zox_tst_chunks_block(world, zox_block_material_solid, 0);
-        const byte vox = zox_tst_bvl_block(world);
+        const entity solid = zox_tst_chunks_block(world, zox_block_material_solid, 0);
+        const entity vox = zox_tst_bvl_block(world);
         zox_tst_check(solid, "the fixture realm has no solid block");
         zox_tst_check(vox, "the fixture realm has no block vox");
         if (!solid || !vox) {

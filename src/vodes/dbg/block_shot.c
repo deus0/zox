@@ -18,24 +18,24 @@ zoxc_custom(BlockShot);
 // seconds before each picture, the first's once it's settled
 static const double block_shot_times[] = { block_shot_wait, 0.2, 2 };
 
-static byte block_shot_value(ecs* world, entity realm, const char* name) {
+static entity block_shot_value(ecs* world, entity realm, const char* name) {
     const BlockLinks* blocks = zox_get(realm, BlockLinks);
     for (int i = 0; i < blocks->length; i++) {
         const entity e = blocks->value[i];
         if (zox_valid(e) && zox_has(e, ZoxName) && !strcmp(zox_getv(e, ZoxName), name)) {
-            return zox_getv(e, BlockIndex);
+            return e;
         }
     }
     zox_loge("[block_shot] the realm has no [%s]", name);
     return 0;
 }
 
-static byte block_shot_values(ecs* world, const BlockShot* shot, entity realm, byte* values) {
+static byte block_shot_values(ecs* world, const BlockShot* shot, entity realm, entity* values) {
     byte count = 0;
     char names[200];
     snprintf(names, sizeof(names), "%s", shot->names);
     for (char* rest = names, *name; count < block_shot_kinds && (name = strtok_r(rest, ",", &rest));) {
-        const byte value = block_shot_value(world, realm, name);
+        const entity value = block_shot_value(world, realm, name);
         if (value) {
             values[count++] = value;
         }
@@ -49,12 +49,12 @@ static inline int3 block_shot_row(const BlockShot* shot, int i, int count) {
 
 static void block_shot_place(ecs* world, const BlockShot* shot, entity terrain) {
     const entity realm = zox_get_parent(world, terrain);
-    byte values[block_shot_kinds];
+    entity values[block_shot_kinds];
     const byte count = block_shot_values(world, shot, realm, values);
     for (int i = 0; count && i < (shot->use[0] ? count : 35); i++) {
         const int3 at = shot->use[0] ? block_shot_row(shot, i, count) : int3_add(shot->floor, (int3) { i % 7 - 3, 1, i / 7 - 2 });
-        const byte value = values[i % count];
-        const byte data = zox_has(realm_voxel_block(world, realm, value), BlockFacing) ? 1 : 0;   // its front the camera's side, +z
+        const entity value = values[i % count];
+        const byte data = zox_has(value, BlockFacing) ? 1 : 0;   // its front the camera's side, +z
         multi_block_place(world, terrain, realm, at, value, 0, data);
     }
 }
@@ -62,7 +62,7 @@ static void block_shot_place(ecs* world, const BlockShot* shot, entity terrain) 
 // its player stands behind the camera: a chest shuts out of reach
 static void block_shot_use(ecs* world, const BlockShot* shot, entity character, entity terrain) {
     const entity realm = zox_get_parent(world, terrain);
-    byte values[block_shot_kinds];
+    entity values[block_shot_kinds];
     const byte count = block_shot_values(world, shot, realm, values);
     const float3 at = float3_add(int3_to_float3(shot->floor), (float3) { 0.6f, 1, 3.4f });
     zox_setv(character, Position3D, float3_add(float3_scale(at, zox_getv(terrain, BlockScale)), (float3) { 0, zox_getv(character, Bounds3D).y, 0 }));

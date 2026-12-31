@@ -33,7 +33,7 @@ static inline byte3 zox_tst_splace_local(byte i) {
 }
 
 // a voxel set through its chunk's queue, as an edit is
-static inline void zox_tst_splace_queue(ecs* world, entity chunk, byte3 at, byte value) {
+static inline void zox_tst_splace_queue(ecs* world, entity chunk, byte3 at, entity value) {
     VoxelNodeQueue* queue = zox_getm(chunk, VoxelNodeQueue);
     a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .value = value, .position = at });
 }
@@ -47,7 +47,7 @@ static inline void zox_tst_splace_aim(ecs* world, zox_tst_sign* s, entity chunk)
 }
 
 static inline void zox_tst_splace_build(ecs* world, zox_tst_sign* s, entity chunk) {
-    const byte ground = zox_tst_ground_voxel(world, zox_tst_world_realm);
+    const entity ground = zox_tst_ground_voxel(world, zox_tst_world_realm);
     const byte3 blocks[] = { { 2, 3, 4 }, { 9, 4, 8 }, { 9, 4, 9 }, { 12, 7, 4 } };
     for (byte i = 0; i < 4; i++) {
         zox_tst_splace_queue(world, chunk, blocks[i], ground);
@@ -78,11 +78,11 @@ static inline void zox_tst_splace_check_words(const BlockDatas* datas, const cha
 
 // each placed as its aim should have it
 static inline void zox_tst_splace_check_placed(ecs* world, entity chunk) {
-    const byte signs[3] = { 0, zox_getv(zox_tst_air_block(world, zox_id(BlockSign)), BlockIndex),
-        zox_getv(zox_tst_air_block(world, zox_id(BlockSignMounted)), BlockIndex) };
+    const entity signs[3] = { 0, zox_tst_air_block(world, zox_id(BlockSign)),
+        zox_tst_air_block(world, zox_id(BlockSignMounted)) };
     for (byte i = 0; i < zox_tst_splace_count; i++) {
         const ZoxTstSignPlace* p = &zox_tst_splaces[i];
-        const byte value = chunk_voxel(chunk_voxels_of(world, chunk), zox_getv(chunk, NodeDepth), zox_tst_splace_local(i));
+        const entity value = chunk_voxel(chunk_voxels_of(world, chunk), zox_getv(chunk, NodeDepth), zox_tst_splace_local(i));
         zox_tst_check(value == signs[p->block], "[%s] holds [%i], not [%i]", p->name, value, signs[p->block]);
         if (p->block) {
             const byte data = get_block_data(zox_get(chunk, BlockDatas), zox_tst_splace_local(i));
@@ -100,7 +100,7 @@ static inline void zox_tst_splace_check_file(ecs* world, entity chunk) {
     char* path = join_path(zox_get(zox_tst_world_realm, FolderPath)->value, filename);
     FILE* file = fopen(path, "wb");
     if (file) {
-        save_chunk_voxels(world, file, chunk_voxels_of(world, chunk), zox_get(zox_tst_world_realm, BlockLinks));
+        save_chunk_voxels(world, file, chunk_voxels_of(world, chunk));
         save_block_datas(file, zox_get(chunk, BlockDatas));
         fclose(file);
     }

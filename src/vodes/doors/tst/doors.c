@@ -15,8 +15,8 @@ entity zox_tst_doors_vode = 0;
 
 // solid to terrain collisions (the same check physics makes, voxel_ground)
 static inline byte zox_tst_doors_solid(ecs* world, entity terrain, entity realm, int3 block) {
-    link_table cells = { 0 };
-    block_table(cells, realm, block_cell_of);
+    entity_table cells = { 0 };
+    entity_table_of(&cells, world, block_cell_of);
     collider_grid3 grid = voxel_ground(world, terrain, &cells);
     collider_tree3 tree[1];
     collider_grid3_hold(&grid, block, block, 0);
@@ -78,7 +78,7 @@ byte zox_tst_doors_ready(ecs* world) {
         const int length = octree_size(zox_getv(terrain, NodeDepth));
         const int3 c = zox_getv(chunk, ChunkPosition);
         const int3 base = { c.x * length + 6, c.y * length + 4, c.z * length + 8 };
-        const byte door = zox_getv(zox_tst_fplace_block(world, realm, zox_id(BlockDoor)), BlockIndex);
+        const entity door = zox_tst_fplace_block(world, realm, zox_id(BlockDoor));
         zox_tst_check(zox_tst_place_supported(world, terrain, realm, base, door, zox_tst_doors_direction), "the door wasn't placed");
         zox_tst_doors_base = base;
         zox_tst_doors_stage = 1;
@@ -97,7 +97,7 @@ byte zox_tst_doors_ready(ecs* world) {
         }
         zox_tst_doors_check_parts(world, terrain, realm, 0);
         zox_tst_doors_check_swing(world, zox_tst_doors_vode, block, 0);
-        zox_tst_check(door_toggle(world, terrain, realm, zox_tst_doors_top()), "toggling the door through its top did nothing");
+        zox_tst_check(door_toggle(world, terrain, zox_tst_doors_top()), "toggling the door through its top did nothing");
         zox_tst_doors_check_parts(world, terrain, realm, 1);
         zox_tst_doors_stage = 2;
         zox_tst_doors_time = zox_current_time;
@@ -147,7 +147,7 @@ byte zox_tst_doors_ready(ecs* world) {
         }
         zox_tst_doors_vode = vode;
         zox_tst_doors_check_swing(world, vode, block, 1);
-        zox_tst_check(door_toggle(world, terrain, realm, zox_tst_doors_base), "toggling the door through its base did nothing");
+        zox_tst_check(door_toggle(world, terrain, zox_tst_doors_base), "toggling the door through its base did nothing");
         zox_tst_doors_check_parts(world, terrain, realm, 0);
         zox_tst_doors_stage = 4;
         zox_tst_doors_time = zox_current_time;

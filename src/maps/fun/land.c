@@ -49,7 +49,7 @@ static void draw_map_tiles(ecs* world, entity terrain, int2 at, int2 texels, int
         colors[i] = color_black;
     }
     zox_each_child(world, realm, zox_id(Block2), block) {
-        colors[zox_getv(block, BlockIndex)] = zox_getv(block, Color);
+        colors[zox_getv(block, TilemapIndex)] = zox_getv(block, Color);
     }
     for (int i = 0; i < texels.x * texels.y; i++) {
         data->value[i] = color_black;

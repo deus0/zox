@@ -262,6 +262,7 @@ globals src/meshing/meshing3/sys/vox_texture.c 1
 globals src/models/_.c 2
 globals src/models/dat/default_palette.c 1
 globals src/models/fun/_.c 3
+globals src/models/fun/body_depth.c 1
 globals src/models/ins/block_graphs.c 21
 globals src/models/sys/stack.c 1
 globals src/models/tool/nodegraph.c 2
@@ -280,7 +281,6 @@ globals src/npcs/sys/items.c 2
 globals src/npcs/sys/spawn.c 3
 globals src/particles/particles3/dat/settings.c 1
 globals src/particles/sha/particle.c 2
-globals src/models/fun/body_depth.c 1
 globals src/parts/ins/menu.c 1
 globals src/parts/sys/character.c 1
 globals src/parts/sys/combine.c 1
@@ -577,9 +577,8 @@ reach src/biomes/sys/climate_maps.c 2
 reach src/biomes/sys/link.c 2
 reach src/biomes/sys/maps.c 3
 reach src/blocks/blocks2/tilemap.c 2
-reach src/blocks/sys/indexes.c 1
-reach src/blocks/sys/tilemap.c 3
-reach src/blocks/sys/uvs.c 3
+reach src/blocks/sys/tilemap.c 4
+reach src/blocks/sys/uvs.c 5
 reach src/bones/handling/sys/handling.c 1
 reach src/bones/handling/sys/hands.c 2
 reach src/bones/handling/sys/probe.c 4
@@ -604,14 +603,14 @@ reach src/caves/sys/chunks.c 1
 reach src/characters/characters2/sys/move.c 1
 reach src/characters/characters2/sys/slow.c 1
 reach src/characters/jump/eve/jump.c 1
-reach src/characters/jump/sys/footsteps.c 2
+reach src/characters/jump/sys/footsteps.c 1
 reach src/characters/jump/sys/force2.c 1
 reach src/characters/player_characters/sys/spawn.c 1
 reach src/characters/player_characters/sys/start.c 3
 reach src/characters/player_characters/sys/streamer.c 1
 reach src/chunks/chunks3/edits/eve/made.c 2
 reach src/chunks/chunks3/edits/sys/collect.c 2
-reach src/chunks/chunks3/io/sys/save.c 2
+reach src/chunks/chunks3/io/sys/save.c 1
 reach src/chunks/chunks3/net/sys/share.c 2
 reach src/chunks/chunks3/sys/block_scale.c 2
 reach src/chunks/chunks3/sys/clone.c 6
@@ -657,8 +656,8 @@ reach src/dialogues/eve/talk.c 1
 reach src/dialogues/sys/face.c 6
 reach src/dialogues/sys/player.c 2
 reach src/dialogues/sys/ui.c 5
-reach src/dungeons/sys/chunks.c 2
-reach src/dungeons/sys/expand.c 8
+reach src/dungeons/sys/chunks.c 1
+reach src/dungeons/sys/expand.c 7
 reach src/dungeons/sys/in_dungeon.c 1
 reach src/dungeons/sys/spawn.c 1
 reach src/editor/eve/_.c 1
@@ -672,7 +671,7 @@ reach src/editor/viewers/sys/scene.c 1
 reach src/games/net/_.c 5
 reach src/genetics/eve/_.c 1
 reach src/geometry/lines/lines3/sys/cubes.c 2
-reach src/heights/sys/landfill.c 9
+reach src/heights/sys/landfill.c 6
 reach src/heights/sys/maps.c 1
 reach src/huds/eve/disconnect.c 3
 reach src/huds/eve/hold.c 2
@@ -745,12 +744,13 @@ reach src/pals/ui/party.c 4
 reach src/particles/particles2/sys/emit.c 15
 reach src/particles/particles2/sys/noise.c 1
 reach src/particles/particles3/sys/stream.c 1
+reach src/parts/eve/character_res.c 1
 reach src/parts/eve/genome.c 1
 reach src/parts/ins/slots.c 1
 reach src/parts/sys/bones.c 16
 reach src/parts/sys/combine.c 11
 reach src/physics/physics3/loose3/sys/loose.c 2
-reach src/pickups/sys/drops.c 3
+reach src/pickups/sys/drops.c 2
 reach src/pickups/sys/sounds.c 1
 reach src/players/sys/game.c 6
 reach src/players/sys/state.c 2
@@ -819,13 +819,12 @@ reach src/terrains/poly/collisions/sys/capsule.c 1
 reach src/terrains/poly/collisions/sys/probe.c 1
 reach src/terrains/poly/eve/_.c 1
 reach src/terrains/voxel/collisions/eve/water_splash.c 1
-reach src/terrains/voxel/collisions/fun/_.c 1
-reach src/terrains/voxel/collisions/sys/debug.c 8
+reach src/terrains/voxel/collisions/sys/debug.c 7
 reach src/terrains/voxel/collisions/sys/inside.c 4
-reach src/terrains/voxel/collisions/sys/intersect.c 8
-reach src/terrains/voxel/collisions/sys/intersect2.c 3
+reach src/terrains/voxel/collisions/sys/intersect.c 7
+reach src/terrains/voxel/collisions/sys/intersect2.c 2
 reach src/terrains/voxel/collisions/sys/unstuck.c 4
-reach src/terrains/voxel/gravity/fun.c 3
+reach src/terrains/voxel/gravity/fun.c 2
 reach src/terrains/voxel/gravity/sys.c 5
 reach src/terrains/voxel/sys/linking.c 3
 reach src/terrains/voxel/sys/stream.c 2
@@ -838,7 +837,7 @@ reach src/towns/sys/maps.c 8
 reach src/towns/sys/portals.c 4
 reach src/towns/sys/spawn.c 1
 reach src/towns/sys/start.c 4
-reach src/towns/sys/walls.c 12
+reach src/towns/sys/walls.c 6
 reach src/transforms/layouts/containers/sys/grid.c 3
 reach src/transforms/layouts/containers/sys/list.c 3
 reach src/transforms/layouts/containers/sys/list_element.c 3
@@ -902,10 +901,10 @@ reach src/vodes/chests/fun/lid.c 4
 reach src/vodes/chests/sys/lid.c 6
 reach src/vodes/doors/fun/_.c 6
 reach src/vodes/vodes3/eve/fire.c 8
-reach src/vodes/vodes3/sys/animate.c 6
+reach src/vodes/vodes3/sys/animate.c 5
 reach src/vodes/vodes3/sys/block_crack.c 1
-reach src/vodes/vodes3/sys/block_damage.c 11
-reach src/vodes/vodes3/sys/block_placed.c 3
+reach src/vodes/vodes3/sys/block_damage.c 10
+reach src/vodes/vodes3/sys/block_placed.c 2
 reach src/vodes/vodes3/sys/can.c 1
 reach src/vodes/vodes3/sys/despawn.c 1
 reach src/vodes/vodes3/sys/lods.c 1
@@ -1307,10 +1306,4 @@ folders src/xr/openxr/swapchains.c 1
 folders src/xr/openxr/time.c 1
 folders src/xr/openxr/vulkan.c 1
 folders src/xr/sim/_.c 1
-voxels src/blocks/fun/place.c 1 step 7
-voxels src/chunks/chunks2/fun/_.c 1 step 7
 voxels src/chunks/chunks3/fun/voxel_at.c 1 a model's bounds
-voxels src/chunks/chunks3/io/sys/block_table.c 1 step 7
-voxels src/chunks/chunks3/io/sys/save.c 1
-voxels src/terrains/chunks2/scenery/sys/stand.c 1 step 7
-voxels src/terrains/tiles/scenery/sys/stand.c 1 step 7

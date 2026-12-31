@@ -5,7 +5,7 @@ entity zox_tst_bb_manager = 0;
 entity zox_tst_bb_tilemap = 0;
 entity zox_tst_bb_parent = 0;
 entity zox_tst_bb_chunk[zox_tst_bb_chunks];
-byte zox_tst_bb_solid = 1;
+entity zox_tst_bb_solid = 1;
 int zox_tst_bb_stage = 0;
 
 static inline entity zox_tst_bb_spawn_solid(ecs* world, int index) {
@@ -48,7 +48,7 @@ static inline entity zox_tst_bb_ready(ecs* world) {
             (color) { 120, 100, 80, 255 });
         const float2 health = { 2, 2 };
         zox_setv(block, BlockHealth, health);
-        zox_tst_bb_solid = zox_getv(block, BlockIndex);
+        zox_tst_bb_solid = block;
         zox_tst_bb_stage = 1;
         return 0;
     }
@@ -74,7 +74,7 @@ static inline entity zox_tst_bb_ready(ecs* world) {
     return zox_tst_bb_settled(world) ? zox_tst_bb_parent : 0;
 }
 
-static inline byte zox_tst_bb_voxel(ecs* world, entity chunk, byte3 position) {
+static inline entity zox_tst_bb_voxel(ecs* world, entity chunk, byte3 position) {
     return chunk_voxel(chunk_voxels_of(world, chunk), zox_getv(chunk, NodeDepth), position);
 }
 
@@ -235,7 +235,7 @@ byte zox_tst_block_break_dispatch_ready(ecs* world) {
         zox_tst_bbm_stage = 1;
         return 0;
     }
-    const byte voxel = zox_tst_bb_voxel(world, zox_tst_bbm_chunk, zox_tst_bbm_position);
+    const entity voxel = zox_tst_bb_voxel(world, zox_tst_bbm_chunk, zox_tst_bbm_position);
     const int after = zox_tst_bbm_trial == 2 ? zox_tst_bb_faces_at(world, zox_tst_bbm_chunk, zox_tst_bbm_target) :
         zox_tst_bb_faces_at(world, zox_tst_bbm_neighbor, zox_tst_bbm_target);
     const int expected = zox_tst_bbm_trial == 2 ? 6 : 1;
@@ -243,7 +243,7 @@ byte zox_tst_block_break_dispatch_ready(ecs* world) {
     const int busy = zox_tst_chunks_busy(world, zox_tst_bb_parent);
     static char waiting[256];
     snprintf(waiting, sizeof(waiting), "case [%i] voxel [%u] awaiting [%i] dispatches [%i] neighbour faces [%i] of [%i] remaining [%i] busy [%i] damage queue [%i]",
-        zox_tst_bbm_trial, voxel, zox_tst_bbm_awaiting, zox_tst_bbm_dispatches, after, zox_tst_bb_faces_read, remaining, busy,
+        zox_tst_bbm_trial, (uint) voxel, zox_tst_bbm_awaiting, zox_tst_bbm_dispatches, after, zox_tst_bb_faces_read, remaining, busy,
         (int) zox_get(zox_tst_bbm_chunk, BlockDamageQueue)->count);
     zox_tst_waiting = waiting;
     if (voxel || zox_tst_bbm_awaiting) {
@@ -342,7 +342,7 @@ byte zox_tst_block_break_streaming_ready(ecs* world) {
         zox_tst_bbs_stage = 1;
         return 0;
     }
-    const byte voxel = zox_tst_bb_voxel(world, zox_tst_bbs_chunk, zox_tst_bbs_position);
+    const entity voxel = zox_tst_bb_voxel(world, zox_tst_bbs_chunk, zox_tst_bbs_position);
     const int current_faces = zox_tst_bb_faces_at(world, zox_tst_bbs_neighbor, zox_tst_bbs_target);
     const int current_remaining = zox_chunks3_gpu_meshing ? punched_faces(world, zox_tst_bbs_chunk, zox_tst_bbs_position) : 0;
     const int busy = zox_tst_chunks_busy(world, zox_tst_bb_parent);

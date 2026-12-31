@@ -63,7 +63,7 @@ static inline byte zox_tst_unlit_under_sun(ecs* world, entity chunk) {
 
 // a hollow box of value into a chunk: generated (straight into its voxels as a town's walls are, set_chunk_voxel,
 //  no edit: nothing darkened or relit) or else an edit (its VoxelNodeQueue, as a player builds)
-static inline void zox_tst_box_write(ecs* world, entity chunk, byte3 min, byte3 max, byte value, byte generated) {
+static inline void zox_tst_box_write(ecs* world, entity chunk, byte3 min, byte3 max, entity value, byte generated) {
     const byte depth = zox_getv(chunk, NodeDepth);
     spinlock* lock = generated ? zox_octree_lock(world, chunk) : NULL;
     if (lock) {

@@ -8,21 +8,20 @@ byte chunk_takes_edits(ecs* world, entity terrain, entity chunk) {
 //  - a voxel by its queue, and what's switched a frame after that, by what switches it here (HeardSwitches): its light, its sound
 //  - main thread: it writes the chunk
 void chunk_put_edit(ecs* world, entity chunk, const ChunkEdit* edit) {
-    if (edit->block && (!zox_valid(edit->block) || !zox_has(edit->block, BlockIndex))) {
+    if (edit->block && (!zox_valid(edit->block) || !zox_has(edit->block, Block))) {
         return;
     }
     const byte depth = zox_getv(chunk, NodeDepth);
-    const ushort value = edit->block ? zox_getv(edit->block, BlockIndex) : 0;
     spinlock* lock = zox_octree_lock(world, chunk);
     zox_octree_read_begin(lock);
-    const ushort is = chunk_voxel(chunk_voxels_of(world, chunk), depth, edit->position);
+    const entity is = chunk_voxel(chunk_voxels_of(world, chunk), depth, edit->position);
     const byte data = get_block_data(zox_get(chunk, BlockDatas), edit->position);
     const byte on = getv_ActiveOctree(zox_get(chunk, ActiveOctree), depth, edit->position);
     zox_octree_read_end(lock);
-    if (is != value) {
-        a_VoxelNodeQueue(zox_getm(chunk, VoxelNodeQueue), (VoxelNodeUpdate) { .position = edit->position, .value = value,
+    if (is != edit->block) {
+        a_VoxelNodeQueue(zox_getm(chunk, VoxelNodeQueue), (VoxelNodeUpdate) { .position = edit->position, .value = edit->block,
             .data = edit->data, .placer = edit->placer, .active = edit->active, .origin = zox_voxel_origin_net });
-    } else if (value && data != edit->data) {   // the same kind, turned another way
+    } else if (edit->block && data != edit->data) {   // the same kind, turned another way
         const byte bytes[] = { edit->data, edit->placer };
         zox_octree_lock_begin(lock);
         set_block_data_bytes(zox_getm(chunk, BlockDatas), edit->position, bytes, edit->placer ? 2 : edit->data != 0);
@@ -31,7 +30,7 @@ void chunk_put_edit(ecs* world, entity chunk, const ChunkEdit* edit) {
         zox_add(chunk, SaveDirty);
     }
     // its other parts go with it: they're not switched by themselves
-    if (value && !zox_has(edit->block, BlockFiller) && (is != value ? edit->active != 0 : (on != 0) != (edit->active != 0))) {
+    if (edit->block && !zox_has(edit->block, BlockFiller) && (is != edit->block ? edit->active != 0 : (on != 0) != (edit->active != 0))) {
         add_to_HeardSwitches(zox_getm(chunk, HeardSwitches), (HeardSwitch) { edit->position, edit->active, 1 });
         zox_add(chunk, SwitchesHeard);
     }

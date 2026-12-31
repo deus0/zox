@@ -3,6 +3,7 @@
 //  - columns: one with a block low in the bottom chunk, one with a block under another higher in the top chunk, one empty
 //  - checks: each column is its top block's colour times (height / the stack's height + boost), empty is black;
 //      not made while the tunk generates; made once (a second call keeps them)
+//  - a block deleted since is seen through, the one under it is the column's
 static const color zox_tst_tunk_block_colors[2] = { { 200, 40, 40, 255 }, { 40, 40, 200, 255 } };
 #define zox_tst_tunk_depth 2
 #define zox_tst_tunk_side 4
@@ -10,11 +11,12 @@ static const color zox_tst_tunk_block_colors[2] = { { 200, 40, 40, 255 }, { 40, 
 static entity zox_tst_tunk_chunk(ecs* world) {
     const entity chunk = zox_new();
     zox_add(chunk, VoxelNode);
+    zox_set(chunk, ChunkBlocks, { 0 });
     zox_setv(chunk, NodeDepth, zox_tst_tunk_depth);
     return chunk;
 }
 
-static void zox_tst_tunk_voxel(ecs* world, entity chunk, byte3 position, byte value) {
+static void zox_tst_tunk_voxel(ecs* world, entity chunk, byte3 position, entity value) {
     const chunk_voxels node = chunk_voxels_of(world, chunk);
     set_chunk_voxel(node, zox_tst_tunk_depth, position, value, 0);
 }
@@ -32,13 +34,14 @@ static byte zox_tst_tunk_map_colors_ready(ecs* world) {
         zox_setv(blocks.value[k], Color, zox_tst_tunk_block_colors[k]);
     }
     zox_set_ptr(realm, BlockLinks, blocks);
+    const entity low = blocks.value[0], high = blocks.value[1];
     dispose_BlockLinks(&blocks);
     const entity terrain = zox_new();
     zox_set_parent(world, terrain, realm);
     const entity bottom = zox_tst_tunk_chunk(world), top = zox_tst_tunk_chunk(world);
-    zox_tst_tunk_voxel(world, bottom, (byte3) { 0, 0, 0 }, 1);  // column 0,0: block 1 at height 0
-    zox_tst_tunk_voxel(world, bottom, (byte3) { 1, 2, 1 }, 1);  // column 1,1: block 1 at 2, under block 2 at 7
-    zox_tst_tunk_voxel(world, top, (byte3) { 1, 3, 1 }, 2);
+    zox_tst_tunk_voxel(world, bottom, (byte3) { 0, 0, 0 }, low);  // column 0,0: block 1 at height 0
+    zox_tst_tunk_voxel(world, bottom, (byte3) { 1, 2, 1 }, low);  // column 1,1: block 1 at 2, under block 2 at 7
+    zox_tst_tunk_voxel(world, top, (byte3) { 1, 3, 1 }, high);
     const entity tunk = zox_new();
     zox_set_parent(world, tunk, terrain);
     zox_add(tunk, Tunk);
@@ -71,6 +74,11 @@ static byte zox_tst_tunk_map_colors_ready(ecs* world) {
     // made once: changed colours are kept, not made again
     zox_getm(tunk, TunkMapColors)->value[0] = color_white;
     zox_tst_check(tunk_map_colors(world, tunk) && zox_get(tunk, TunkMapColors)->value[0].r == 255, "its colours were made again");
+    // the higher block deleted: made again, it's the one under it
+    zox_delete(high);
+    resize_TunkMapColors(zox_getm(tunk, TunkMapColors), 0);
+    const color under = tunk_map_colors(world, tunk) ? zox_get(tunk, TunkMapColors)->value[1 + zox_tst_tunk_side] : color_black;
+    zox_tst_check(under.r == zox_tst_tunk_expected(1, 2).r, "over a deleted block it's [%i %i %i]", under.r, under.g, under.b);
     return 1;
 }
 

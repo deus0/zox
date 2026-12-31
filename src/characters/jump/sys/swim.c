@@ -20,19 +20,20 @@ static inline byte swim_at_shore(ecs* world, entity e) {
     }
     const int3 up = physics3_up_block(zox_has(e, Gravity3D) ? zox_getv(e, Gravity3D) : float3_zero);
     const int3 above = int3_add(zox_getv(e, InsideBlockPosition), up);
-    if (terrain_voxel_at(world, terrain, above) != 0) {
+    entity over;
+    if (!terrain_voxel_known(world, terrain, above, &over) || over) {
         return 0;
     }
-    link_table blocks = { 0 };
-    block_table(blocks, zox_get_parent(world, terrain), block_level_of);
+    entity_table blocks = { 0 };
+    entity_table_of(&blocks, world, block_level_of);
     // the 4 sides round up
     const int3 sides[6] = { int3_left, int3_right, int3_down, int3_up, int3_forward, int3_backward };
     for (byte i = 0; i < 6; i++) {
         if (int3_dot(sides[i], up) != 0) {
             continue;
         }
-        const int voxel = terrain_voxel_at(world, terrain, int3_add(above, sides[i]));
-        if (voxel > 0 && !voxel_water_level(&blocks, voxel)) {
+        const entity voxel = terrain_voxel_at(world, terrain, int3_add(above, sides[i]));
+        if (voxel && !entity_table_get(&blocks, voxel)) {
             return 1;
         }
     }

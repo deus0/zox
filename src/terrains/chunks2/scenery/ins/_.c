@@ -5,7 +5,7 @@ entity spawn_scenery2_kind(ecs* world, entity realm, const char* name, byte bloc
     const entity e = zox_new();
     zox_add(e, SceneryKind2);
     set_ZoxName(world, e, name);
-    zox_setv(e, BlockIndex, block);
+    zox_setv(e, TilemapIndex, block);
     zox_setv(e, SceneryChance, chance);
     for (byte i = 0; graph && i < looks; i++) {
         zox_link(world, e, SceneryPictureLink, spawn_texture_group(world, realm, graph, seed_of(zox_getv(realm, Seed), name, i)));

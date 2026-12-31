@@ -6,7 +6,7 @@
 // a tree's blocks, picked once a biome
 typedef struct {
     entity models;      // its ModelGroup, or its one model
-    ushort tree, trunk;  // their voxels, 0 it has none
+    entity tree, trunk;  // their voxels, 0 it has none
     byte cube;          // blocks a side of its model
 } GrownTree;
 
@@ -15,7 +15,7 @@ static GrownTree grown_tree_of(ecs* world, entity realm, entity biome) {
     if (!tree) {
         return (GrownTree) { 0 };
     }
-    return (GrownTree) { zox_get_link(world, tree, ModelLink), zox_getv(tree, BlockIndex), block_filler_voxel(world, realm, tree),
+    return (GrownTree) { zox_get_link(world, tree, ModelLink), tree, block_filler_voxel(world, realm, tree),
         block_cube_blocks(world, tree) };
 }
 

@@ -81,14 +81,14 @@ byte zox_tst_door_save_ready(ecs* world) {
         char* path = zox_tst_dsave_path(world, chunk);
         remove(path);
         free(path);
-        const byte bricks = zox_getv(zox_tst_air_block(world, zox_id(BlockBricks)), BlockIndex);
+        const entity bricks = zox_tst_air_block(world, zox_id(BlockBricks));
         const entity door = zox_tst_air_block(world, zox_id(BlockDoor));
         for (byte x = 1; x <= 8; x++) for (byte y = 3; y <= 7; y++) for (byte z = 5; z <= 9; z++) {
             if (zox_tst_dsave_interior(x, y, z)) {
                 continue;
             }
             if (x == zox_tst_dsave_door_x && z == 9 && y == 4) {
-                zox_tst_room_set(world, chunk, (byte3) { x, y, z }, zox_getv(door, BlockIndex), 1);
+                zox_tst_room_set(world, chunk, (byte3) { x, y, z }, door, 1);
             } else if (x == zox_tst_dsave_door_x && z == 9 && y == 5) {
                 zox_tst_room_set(world, chunk, (byte3) { x, y, z }, block_filler_voxel(world, realm, door),
                     block_offset_encode((int3) { 0, -1, 0 }));
@@ -118,7 +118,7 @@ byte zox_tst_door_save_ready(ecs* world) {
         const int3 c = zox_getv(chunk, ChunkPosition);
         const int length = octree_size(zox_getv(chunk, NodeDepth));
         zox_tst_dsave_base = (int3) { c.x * length + zox_tst_dsave_door_x, c.y * length + 4, c.z * length + 9 };
-        zox_tst_check(door_toggle(world, zox_tst_world_terrain, realm, zox_tst_dsave_base), "opening the door did nothing");
+        zox_tst_check(door_toggle(world, zox_tst_world_terrain, zox_tst_dsave_base), "opening the door did nothing");
         zox_tst_dsave_stage = 5;
         zox_tst_dsave_frames = 0;
         return 0;
@@ -135,7 +135,7 @@ byte zox_tst_door_save_ready(ecs* world) {
             return 0;
         }
         zox_tst_dsave_file_open = 1;
-        zox_tst_check(door_toggle(world, zox_tst_world_terrain, realm, zox_tst_dsave_base), "shutting the door did nothing");
+        zox_tst_check(door_toggle(world, zox_tst_world_terrain, zox_tst_dsave_base), "shutting the door did nothing");
         zox_tst_dsave_stage = 6;
         zox_tst_dsave_frames = 0;
         return 0;

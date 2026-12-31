@@ -16,9 +16,9 @@ enum { place_inside, place_border, place_lod, places };
 static const char* const place_names[places] = { "inside chunks", "between chunks", "between lods" };
 static const char* const side_names[6] = { "-x", "+x", "-y", "+y", "-z", "+z" };
 
-typedef struct { int depth; float block_scale; const unsigned char* materials; } Terrain;
+typedef struct { int depth; float block_scale; } Terrain;
 typedef struct { int material, depth, state, vertices_count, indices_count; float* vertices; int* indices; } Mesh;
-typedef struct { int terrain, depth, at[3], changing, meshes, meshes_count; const unsigned short* voxels[8]; int next; } Chunk;
+typedef struct { int terrain, depth, at[3], changing, meshes, meshes_count; const unsigned char* materials; const unsigned short* voxels[8]; int next; } Chunk;
 typedef struct { long owed, missing, extra; } Faces;
 typedef struct { int chunk, mesh; long wrong, missing, extra, turned, broken; int cell[3], side; } Worst;
 
@@ -79,14 +79,13 @@ static void load(const char* path) {
                 terrains = export_grown(terrains, terrains_count, sizeof(Terrain));
                 Terrain* t = &terrains[terrains_count++];
                 *t = (Terrain) { .depth = export_int_of(parent, "chunks.NodeDepth", 0), .block_scale = 1 };
-                t->materials = materials->data;
                 if (scale) {
                     memcpy(&t->block_scale, scale->data, sizeof(float));
                 }
             }
             chunks = export_grown(chunks, chunks_count, sizeof(Chunk));
             Chunk* c = &chunks[chunks_count++];
-            *c = (Chunk) { .terrain = terrains_count - 1, .depth = -1, .meshes = meshes_count, .next = -1 };
+            *c = (Chunk) { .terrain = terrains_count - 1, .depth = -1, .meshes = meshes_count, .materials = materials->data, .next = -1 };
             memcpy(c->at, at->data, sizeof(c->at));
             c->changing = export_part_of(e, "core.Generating") || export_part_of(e, "chunks3.VoxelNodeDirty")
                 || export_part_of(e, "chunks3.VoxelNodePostDirty") || export_part_of(e, "chunks3.ChunkUpdate")
@@ -149,7 +148,7 @@ static int is_liquid(int material) {
 static int neighbour_hides(const Chunk* c, const Terrain* t, const int* p, int material) {
     for (int i = c->meshes; i < c->meshes + c->meshes_count; i++) {
         if (meshes[i].state & state_drawn) {
-            const int beside = t->materials[voxel_at(c, t->depth, meshes[i].depth, p)];
+            const int beside = c->materials[voxel_at(c, t->depth, meshes[i].depth, p)];
             if (beside == meshes[i].material && hides(beside, material)) {
                 return 1;
             }
@@ -228,7 +227,7 @@ static int is_of(const Chunk* c, const Terrain* t, const Mesh* m, const int* p) 
             return 0;
         }
     }
-    return t->materials[voxel_at(c, t->depth, m->depth, p)] == m->material;
+    return c->materials[voxel_at(c, t->depth, m->depth, p)] == m->material;
 }
 
 // which way a face's triangles go round when it's seen from outside, along +: most faces' (1 or -1)
@@ -332,7 +331,7 @@ static void check_mesh(int chunk, int mesh, int turn, unsigned char* cover) {
                 q[axis] &= side - 1;
                 owed = !neighbour_hides(beside[d], t, q, m->material);
             } else if (own) {
-                owed = !hides(t->materials[voxel_at(c, t->depth, m->depth, q)], m->material);
+                owed = !hides(c->materials[voxel_at(c, t->depth, m->depth, q)], m->material);
             }
             const int place = !outside ? place_inside : lod[d] ? place_lod : place_border;
             const int unsettled = self_changing || (outside && beside_changing[d]);
@@ -372,11 +371,11 @@ static void check_no_mesh(const Chunk* c) {
     for (p[0] = 0; p[0] < side; p[0]++)
     for (p[1] = 0; p[1] < side; p[1]++)
     for (p[2] = 0; p[2] < side; p[2]++) {
-        const int material = t->materials[voxel_at(c, c->depth, c->depth, p)];
+        const int material = c->materials[voxel_at(c, c->depth, c->depth, p)];
         for (int d = 0; material && !drawn[material] && d < 6; d++) {
             int q[3] = { p[0], p[1], p[2] };
             q[d / 2] += d % 2 ? 1 : -1;
-            if (q[d / 2] >= 0 && q[d / 2] < side && !hides(t->materials[voxel_at(c, c->depth, c->depth, q)], material)) {
+            if (q[d / 2] >= 0 && q[d / 2] < side && !hides(c->materials[voxel_at(c, c->depth, c->depth, q)], material)) {
                 *(chunk_changing(c) ? &no_mesh_changing : &no_mesh) += 1;
             }
         }

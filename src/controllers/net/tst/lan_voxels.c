@@ -7,7 +7,7 @@ static entity zox_tst_lan_voxels_player = 0;
 static entity zox_tst_lan_voxels_link = 0;
 static entity zox_tst_lan_voxels_character = 0;    // what stands for it in the room, a bare entity
 static byte zox_tst_lan_voxels_placed = 0;
-static byte zox_tst_lan_voxels_value = 0;
+static entity zox_tst_lan_voxels_value = 0;
 
 static int3 zox_tst_lan_voxels_block(byte machine) {
     return (int3) { 4 + machine, 4, 4 };
@@ -30,7 +30,7 @@ byte zox_tst_network_lan_voxels_ready(ecs* world) {
             return 0;
         }
         const entity realm = zox_get_parent(world, terrain);
-        zox_tst_lan_voxels_value = zox_getv(zox_get(realm, BlockLinks)->value[0], BlockIndex);
+        zox_tst_lan_voxels_value = zox_get(realm, BlockLinks)->value[0];
         spawn_chunk3_parent_chunk(world, prefab_chunk_lit, terrain, int3_zero, zox_getv(terrain, NodeDepth));
         zox_tst_lan_voxels_player = zox_new();
         zox_tst_lan_voxels_character = zox_new();

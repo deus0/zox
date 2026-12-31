@@ -12,7 +12,7 @@ static inline byte3 zox_tst_spares_at(byte i) {
     return (byte3) { 4 + 6 * i, 4, 8 };
 }
 
-static byte zox_tst_spares_voxel(ecs* world, byte i) {
+static entity zox_tst_spares_voxel(ecs* world, byte i) {
     const entity chunk = zox_tst_air_chunk(world);
     return chunk_voxel(chunk_voxels_of(world, chunk), zox_getv(chunk, NodeDepth), zox_tst_spares_at(i));
 }
@@ -44,7 +44,7 @@ static byte zox_tst_shot_spares_blocks_ready(ecs* world) {
     if (!zox_has(zox_tst_world_realm, TstSpares)) {
         const entity block = zox_tst_blocks_add(world, zox_tst_world_realm, zox_block_material_solid, color_white);
         for (byte i = 0; i < 2; i++) {
-            a_VoxelNodeQueue(zox_getm(chunk, VoxelNodeQueue), (VoxelNodeUpdate) { .value = zox_getv(block, BlockIndex),
+            a_VoxelNodeQueue(zox_getm(chunk, VoxelNodeQueue), (VoxelNodeUpdate) { .value = block,
                 .position = zox_tst_spares_at(i) });
         }
         zox_setv(zox_tst_world_realm, TstSpares, ((zox_tst_spares) { 0 }));

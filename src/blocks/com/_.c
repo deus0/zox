@@ -86,8 +86,6 @@ zox_tag(GenerateBlocks);  // a realm's own blocks to make: its work
 zox_tag(BlocksTilemapUpdate);
 zox_tag(BlockFacesModel); // a model its block's faces are baked from: made before the realm's others (models sys/stack.c), all land waits on it
 zoxc_byte(BlockVoxOffset);
-zoxc_byte(BlockIndex);      // its voxel: its place in its realm's blocks from 1, 0 air or past block_index_max
-#define block_index_max 255
 zoxc_int3(BlockPosition);
 zox_tag(BlockPointed);     // placed pointing any of 6 ways, the way its placer looked: its block data (block_pointing)
 zox_tag(BlockClinging);    // lies on any of 6 sides, turned to it (vines): its block data chunks3 fun/block_joins.c
@@ -106,10 +104,10 @@ zox_tag(BlockUniqueGraph);  // a block of a kind of its own up close (a flower):
 zoxc_float(BlockUniqueColor);  // how much the colours of one vary from its shared shape's (vary_color), none without: vines join in one colour
 zoxc_entities(BlockLinks)
 zox_tag(BlockManagerLink);
-zoxc_ushort(InsideBlock);
+zoxc_entity(InsideBlock);
 zoxc_int3(InsideBlockPosition);
 zoxc_double(InsideBlockTime);
-zoxc_ushort(InsideBlockLast);
+zoxc_entity(InsideBlockLast);
 zox_tag(BlockSoundTrigger);
 zoxc_entity(BlockSound);        // Links Block to a Sound
 zoxc_float2(BlockHealth);
@@ -207,8 +205,7 @@ void zox_components_blocks(ecs *world) {
     zoxd_byte(BlockCollider);
     zoxd_byte(BlockMaterial);
     zoxd_byte(BlockVoxOffset);
-    zoxd_byte(BlockIndex);
-    zoxd_ushort(InsideBlock);
+    zoxd_entity(InsideBlock);
     zoxd_tag(BlocksDirty);
     zoxd_tag_event(GenerateBlocks);
     zoxd_tag(BlocksTilemapUpdate);
@@ -225,7 +222,7 @@ void zox_components_blocks(ecs *world) {
     zoxd_int3(InsideBlockPosition);
     zoxd_float(BlockScale);
     zoxd_double(InsideBlockTime);
-    zoxd_ushort(InsideBlockLast);
+    zoxd_entity(InsideBlockLast);
     zoxd_float2(BlockHealth);
     zoxd_byte(BlockCrumble);
     zoxd_tag(BlockDecor);

@@ -19,8 +19,8 @@ byte save_voxel_node(FILE* out, const VoxelNode* tree) {
 }
 
 // a chunk's list (io/fun/list.c) and its tree, 0 if they are all written
-byte save_chunk_voxels(ecs* world, FILE* out, chunk_voxels voxels, const BlockLinks* blocks) {
-    return !voxels.tree || !save_chunk_list(world, out, voxels.blocks, blocks) || write_voxel_node(out, *voxels.tree);
+byte save_chunk_voxels(ecs* world, FILE* out, chunk_voxels voxels) {
+    return !voxels.tree || !save_chunk_list(world, out, voxels.blocks) || write_voxel_node(out, *voxels.tree);
 }
 
 void chunk3_save_system(iter* it) {
@@ -70,7 +70,7 @@ void chunk3_save_system(iter* it) {
             continue;
         }
         spin_lock_read(&lock->value);
-        save_chunk_voxels(world, file, voxels, zox_get(realm, BlockLinks));
+        save_chunk_voxels(world, file, voxels);
         save_chunk_sections(file, datas, actives);
         spin_unlock_read(&lock->value);
         zox_file_end(file, path);

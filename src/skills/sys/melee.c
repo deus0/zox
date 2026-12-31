@@ -80,7 +80,7 @@ void melee_system(iter* it) {
 
 // the block its user aims at
 static void melee_hit_block(ecs* world, entity user, const RaycastVoxelData* raycast) {
-    if (raycast->voxel && raycast->hit_block && zox_has(raycast->chunk, TerrainChunk)) {
+    if (raycast->hit_block && zox_has(raycast->chunk, TerrainChunk)) {
         entity block = raycast->hit_block;
         if (!zox_valid(block)) {
             zox_loge("TerrainChunk is valid but block is not.");

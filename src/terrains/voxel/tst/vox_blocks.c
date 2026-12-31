@@ -12,12 +12,12 @@ entity zox_tst_vox_ground_block = 0;
 entity zox_tst_vox_models[3];
 
 // a fixture block's voxel value
-static inline byte zox_tst_vox_value(ecs* world, byte kind) {
-    return zox_getv(zox_tst_vox_blocks[kind], BlockIndex);
+static inline entity zox_tst_vox_value(ecs* world, byte kind) {
+    return zox_tst_vox_blocks[kind];
 }
 
-static inline byte zox_tst_vox_ground(ecs* world) {
-    return zox_getv(zox_tst_vox_ground_block, BlockIndex);
+static inline entity zox_tst_vox_ground(ecs* world) {
+    return zox_tst_vox_ground_block;
 }
 
 // a voxel of a kind's model, 0 air: stalks on every 4th column, a low slab, a thin panel

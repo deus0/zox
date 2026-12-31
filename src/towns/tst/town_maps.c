@@ -197,8 +197,9 @@ static inline int zox_tst_build_top(const Building* b, int2 g, byte block) {
     return top;
 }
 
-static inline int zox_tst_build_at(const Building* b, int3 g) {
-    int block = -1;
+#define zox_tst_build_none ((entity) -1)
+static inline entity zox_tst_build_at(const Building* b, int3 g) {
+    entity block = zox_tst_build_none;
     for (byte i = 0; i < b->count; i++) {
         const BuildBox* box = &b->boxes[i];
         if (g.x >= box->min.x && g.x <= box->max.x && g.y >= box->min.y && g.y <= box->max.y &&
@@ -266,7 +267,7 @@ byte zox_tst_glow_before[8];
 byte zox_tst_glow_lit[8];
 byte zox_tst_glow_dark[8];
 
-static inline void zox_tst_glow_set(ecs* world, entity chunk, byte3 position, byte value) {
+static inline void zox_tst_glow_set(ecs* world, entity chunk, byte3 position, entity value) {
     VoxelNodeQueue* queue = zox_getm(chunk, VoxelNodeQueue);
     a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .value = value, .position = position });
 }
@@ -286,7 +287,7 @@ byte zox_tst_glow_light_ready(ecs* world) {
     const entity chunk = zox_tst_chunk_at(world, (int3) { 0, 0, 0 });
     if (zox_tst_glow_stage == 0) {
         zox_tst_waiting = "a sealed tunnel in the middle chunk";
-        const byte solid = zox_tst_chunks_block(world, zox_block_material_solid, 0);
+        const entity solid = zox_tst_chunks_block(world, zox_block_material_solid, 0);
         VoxelNodeQueue* queue = zox_getm(chunk, VoxelNodeQueue);
         for (byte x = 3; x <= 12; x++) for (byte y = 7; y <= 9; y++) for (byte z = 7; z <= 9; z++) {
             if (x == 3 || x == 12 || y == 7 || y == 9 || z == 7 || z == 9) {
@@ -299,7 +300,7 @@ byte zox_tst_glow_light_ready(ecs* world) {
     if (zox_tst_glow_stage == 1) {
         zox_tst_glow_read(world, chunk, zox_tst_glow_before);
         const entity glow = zox_get_child_by_id(world, zox_tst_chunks_realm, zox_id(BlockGlowStone));
-        zox_tst_glow_set(world, chunk, (byte3) { 4, 8, 8 }, zox_getv(glow, BlockIndex));
+        zox_tst_glow_set(world, chunk, (byte3) { 4, 8, 8 }, glow);
         zox_tst_glow_stage = 2;
         return 0;
     }
@@ -343,15 +344,15 @@ void zox_tst_glow_light_check(ecs* world) {
 }
 
 // a realm's block with a tag, its voxel value, 0 if none
-static inline int zox_tst_block_id(ecs* world, entity realm, entity tag) {
+static inline entity zox_tst_block_id(ecs* world, entity realm, entity tag) {
     const entity block = zox_get_child_by_id(world, realm, tag);
-    return zox_valid(block) ? zox_getv(block, BlockIndex) : 0;
+    return zox_valid(block) ? block : 0;
 }
 
 static inline entity zox_tst_block_at(ecs* world, entity realm, byte id) {
     const BlockLinks* blocks = zox_get(realm, BlockLinks);
     for (int i = 0; blocks && i < blocks->length; i++) {
-        if (zox_getv(blocks->value[i], BlockIndex) == id) {
+        if (blocks->value[i] == id) {
             return blocks->value[i];
         }
     }

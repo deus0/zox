@@ -58,8 +58,7 @@ static inline byte zox_tst_xr_door_aimed(ecs* world, entity caster) {
         return 0;
     }
     int3 base;
-    const entity realm = zox_get_parent(world, local_terrain);
-    const entity kind = multi_block_base_at(world, local_terrain, realm, chunk_block_position(world, ray->chunk, ray->positionl), &base);
+    const entity kind = multi_block_base_at(world, local_terrain, chunk_block_position(world, ray->chunk, ray->positionl), &base);
     return kind && zox_has(kind, BlockDoor) && int3_equals(base, zox_tst_xr_door_at);
 }
 

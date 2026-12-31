@@ -7,8 +7,8 @@
 #define zox_voxel_origin_player 1
 #define zox_voxel_origin_net 2
 typedef struct {
-    ushort value;
-    ushort old_value;
+    entity value;       // the block to be there, 0 air
+    entity old_value;   // the one that was
     byte3 position;
     byte data;          // the voxel's block data (BlockDatas), 0 for none
     byte active;        // the voxel switched on (ActiveOctree: a door placed open), 0 for off

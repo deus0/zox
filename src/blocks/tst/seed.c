@@ -13,7 +13,7 @@ static void zox_tst_block_seed_check(ecs* world) {
     }
     zox_tst_check(!wrong, "[%i] block seed calls changed with the thread's random state", wrong);
     zox_tst_check(generate_voxel_seed(666, 3) != generate_voxel_seed(667, 3), "different realm seeds made the same block seed");
-    const SpawnBlock spawn = { .prefab = prefab_block, .index = 3, .seed = generate_voxel_seed(666, 3), .name = "seeded" };
+    const SpawnBlock spawn = { .prefab = prefab_block, .seed = generate_voxel_seed(666, 3), .name = "seeded" };
     const entity block = spawn_block(world, spawn);
     zox_add(block, BlockBaked);
     zox_add(block, SingleTextureBlock);

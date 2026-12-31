@@ -43,7 +43,7 @@ byte zox_tst_terrain_smoke_ready(ecs* world) {
     }
     if (zox_tst_terrain_smoke_stage == 0) {
         apply_post_processing_setting(world, main_app, 0);
-        const byte block = zox_tst_chunks_block(world, zox_tst_terrain_smoke_material, 0);
+        const entity block = zox_tst_chunks_block(world, zox_tst_terrain_smoke_material, 0);
         zox_tst_check(block, "the realm has no block for the terrain smoke");
         if (!block) {
             return 1;

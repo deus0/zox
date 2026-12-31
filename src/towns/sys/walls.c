@@ -5,20 +5,20 @@
 // NOTE: Uses Height Map + Town Map to spawn Town Walls in chunks: a terrain chunk's generate step (GenerateTowns, its
 //  work as it starts generating: the observer below), after its vegetation (its query's !GenerateVegetation)
 
-// a realm's block by its tag, its voxel (BlockIndex), 0 if it has none
-static inline ushort town_block_index(ecs* world, entity realm, entity tag) {
+// a realm's block by its tag, 0 if it has none
+static inline entity town_block(ecs* world, entity realm, entity tag) {
     const entity block = zox_get_child_by_id(world, realm, tag);
-    return zox_valid(block) ? zox_getv(block, BlockIndex) : 0;
+    return zox_valid(block) ? block : 0;
 }
 
 // a realm's blocks that smash (BlockSmash), their voxels put in smash (NULL to only count them); returns how many
-static inline ushort town_smash_blocks(ecs* world, entity realm, ushort* smash) {
+static inline ushort town_smash_blocks(ecs* world, entity realm, entity* smash) {
     const BlockLinks* blocks = zox_get(realm, BlockLinks);
     ushort count = 0;
-    for (int i = 0; i < blocks->length && i < block_index_max; i++) {
+    for (int i = 0; i < blocks->length; i++) {
         if (zox_valid(blocks->value[i]) && zox_has(blocks->value[i], BlockSmash)) {
             if (smash) {
-                smash[count] = zox_getv(blocks->value[i], BlockIndex);
+                smash[count] = blocks->value[i];
             }
             count++;
         }
@@ -89,7 +89,7 @@ void town_walls_system(iter* it) {
             continue;
         }
 #endif
-        ushort bricks_id = zox_getv(wall, BlockIndex);
+        entity bricks_id = wall;
 #ifdef zox_safety_checks
         if (!bricks_id) {
             zox_loge("Bricks ID Invalid");
@@ -98,14 +98,14 @@ void town_walls_system(iter* it) {
 #endif
         // a glow stone on each home, lit with the chunk's other emitters (lights3/sys/emitters.c)
         const entity glow = zox_get_child_by_id(world, realm, zox_id(BlockGlowStone));
-        const ushort glow_id = zox_valid(glow) ? zox_getv(glow, BlockIndex) : 0;
+        const entity glow_id = zox_valid(glow) ? glow : 0;
         // furniture and street lamps, sized blocks (items/fun/multi_block.c), only at full detail with block data
         const entity door = zox_get_child_by_id(world, realm, zox_id(BlockDoor));
         const entity bed = zox_get_child_by_id(world, realm, zox_id(BlockBed));
         const entity filler = zox_get_child_by_id(world, realm, zox_id(BlockFiller));
         const entity lamp = zox_get_child_by_id(world, realm, zox_id(BlockLamp));
-        ushort lamp_id = datas && zox_valid(lamp) ? zox_getv(lamp, BlockIndex) : 0;
-        const ushort torch_id = datas ? town_block_index(world, realm, zox_id(BlockTorch)) : 0;
+        entity lamp_id = datas && zox_valid(lamp) ? lamp : 0;
+        const entity torch_id = datas ? town_block(world, realm, zox_id(BlockTorch)) : 0;
         byte length = octree_size(build_depth);
         int3 chunk_block_position = chunk_position_to_block_position(cposition->value, terrain_depth);
         byte hmultiplier = octree_size(terrain_depth - build_depth);
@@ -131,29 +131,29 @@ void town_walls_system(iter* it) {
         spinlock* write_lock = zox_octree_lock(world, e);
         zox_octree_lock_begin(write_lock);
         entity biome = 0;
-        ushort road_id = 0;
-        ushort wood_id = bricks_id;
+        entity road_id = 0;
+        entity wood_id = bricks_id;
         const ushort smash_count = homes_count ? town_smash_blocks(world, realm, NULL) : 0;
-        ushort smash[smash_count + 1];
+        entity smash[smash_count + 1];
         if (smash_count) {
             town_smash_blocks(world, realm, smash);
         }
         HomeBlocks blocks = { .wall = bricks_id, .floor = bricks_id, .roof = wood_id, .glow = glow_id,
-            .door = zox_valid(door) ? zox_getv(door, BlockIndex) : 0, .bed = zox_valid(bed) ? zox_getv(bed, BlockIndex) : 0,
-            .filler = zox_valid(filler) ? zox_getv(filler, BlockIndex) : 0, .door_filler = block_filler_voxel(world, realm, door),
-            .table = town_block_index(world, realm, zox_id(BlockTable)), .table_lamp = town_block_index(world, realm, zox_id(BlockTableLamp)),
-            .pot_plant = town_block_index(world, realm, zox_id(BlockPotPlant)),
-            .stairs = town_block_index(world, realm, zox_id(BlockStairs)), .window = town_block_index(world, realm, zox_id(BlockWindow)),
-            .sign = town_block_index(world, realm, zox_id(BlockSignMounted)), .shelf = town_block_index(world, realm, zox_id(BlockBookshelf)),
+            .door = zox_valid(door) ? door : 0, .bed = zox_valid(bed) ? bed : 0,
+            .filler = zox_valid(filler) ? filler : 0, .door_filler = block_filler_voxel(world, realm, door),
+            .table = town_block(world, realm, zox_id(BlockTable)), .table_lamp = town_block(world, realm, zox_id(BlockTableLamp)),
+            .pot_plant = town_block(world, realm, zox_id(BlockPotPlant)),
+            .stairs = town_block(world, realm, zox_id(BlockStairs)), .window = town_block(world, realm, zox_id(BlockWindow)),
+            .sign = town_block(world, realm, zox_id(BlockSignMounted)), .shelf = town_block(world, realm, zox_id(BlockBookshelf)),
             .torch = torch_id,
-            .flowers = town_block_index(world, realm, zox_id(BlockFlowerBox)), .smash = smash, .smash_count = smash_count,
+            .flowers = town_block(world, realm, zox_id(BlockFlowerBox)), .smash = smash, .smash_count = smash_count,
             .smash_max = home_smash_max,
-            .shop_window = town_block_index(world, realm, zox_id(BlockShopWindow)), .awning = town_block_index(world, realm, zox_id(BlockAwning)),
-            .awning_edge = town_block_index(world, realm, zox_id(BlockAwningEdge)), .shop_sign = town_block_index(world, realm, zox_id(BlockShopSign)),
-            .lantern = town_block_index(world, realm, zox_id(BlockLanternMounted)), .stand = town_block_index(world, realm, zox_id(BlockDisplayStand)),
-            .display = town_block_index(world, realm, zox_id(BlockDisplayShelf)), .counter = town_block_index(world, realm, zox_id(BlockCounter)),
-            .till = town_block_index(world, realm, zox_id(BlockTill)), .stool = town_block_index(world, realm, zox_id(BlockStool)),
-            .crate = town_block_index(world, realm, zox_id(BlockCrate)), .barrel = town_block_index(world, realm, zox_id(BlockBarrel)) };
+            .shop_window = town_block(world, realm, zox_id(BlockShopWindow)), .awning = town_block(world, realm, zox_id(BlockAwning)),
+            .awning_edge = town_block(world, realm, zox_id(BlockAwningEdge)), .shop_sign = town_block(world, realm, zox_id(BlockShopSign)),
+            .lantern = town_block(world, realm, zox_id(BlockLanternMounted)), .stand = town_block(world, realm, zox_id(BlockDisplayStand)),
+            .display = town_block(world, realm, zox_id(BlockDisplayShelf)), .counter = town_block(world, realm, zox_id(BlockCounter)),
+            .till = town_block(world, realm, zox_id(BlockTill)), .stool = town_block(world, realm, zox_id(BlockStool)),
+            .crate = town_block(world, realm, zox_id(BlockCrate)), .barrel = town_block(world, realm, zox_id(BlockBarrel)) };
         if (!blocks.filler) {
             lamp_id = 0;
         }
@@ -179,11 +179,11 @@ void town_walls_system(iter* it) {
                 // NOTE: Updates our cache of our biome
                 if (biome != new_biome) {
                     biome = new_biome;
-                    road_id = biome_block_index(world, biome, zox_id(BlockRoad));
-                    wood_id = biome_block_index(world, biome, zox_id(BlockWood));
+                    road_id = biome_block(world, biome, zox_id(BlockRoad));
+                    wood_id = biome_block(world, biome, zox_id(BlockWood));
                     wood_id = wood_id ? wood_id : bricks_id;
                     blocks.roof = wood_id;
-                    blocks.stone = biome_block_index(world, biome, zox_id(BlockStone));
+                    blocks.stone = biome_block(world, biome, zox_id(BlockStone));
                 }
                 const byte height = getv_HeightMap(height_map, build_depth, column);
                 const byte town_value = getv_TownMap(town_map, build_depth, column);

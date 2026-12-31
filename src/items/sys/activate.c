@@ -16,7 +16,7 @@ byte item_place_plan(ecs* world, entity item, entity user, BlockPlace* place) {
     entity block = zox_valid(item) ? zox_get_link(world, item, BlockLink) : 0;
     entity chunk;
     byte3 local;
-    if (!zox_valid(block) || !zox_has(block, BlockIndex) || !zox_getv(item, Quantity) || !zox_valid(user) ||
+    if (!zox_valid(block) || !zox_has(block, Block) || !zox_getv(item, Quantity) || !zox_valid(user) ||
         !item_place_aim(world, user, &chunk, &local) || !zox_valid(chunk) ||
         !zox_has(chunk, VoxelNodeQueue)) {
         return 0;
@@ -40,7 +40,7 @@ byte item_place_plan(ecs* world, entity item, entity user, BlockPlace* place) {
     place->terrain = zox_get_parent(world, chunk);
     place->realm = zox_get_parent(world, place->terrain);
     place->size = block_size_of(world, block);
-    place->value = zox_getv(block, BlockIndex);
+    place->value = block;
     place->direction = block_direction_from_forward(forward, place->size);
     // a pointed block (a gravity cube) the way its placer looks, any of 6; a facing one (a chest) to its placer
     place->data = block_place_data(world, block, forward);
@@ -73,7 +73,7 @@ void item_activate_system(iter* it) {
         }
         entity block = zox_get_link(world, e, BlockLink);
         if (!zox_valid(block) ||
-            !zox_has(block, BlockIndex))
+            !zox_has(block, Block))
         {
             zox_loge("invalid block [%s]",
                 zox_getn(block));
@@ -94,9 +94,9 @@ void item_activate_system(iter* it) {
 } zoxd_system(item_activate_system);
 
 // who its block keeps as placing it (BlockPlacer): 1 + its player's index, 0 no one
-static byte block_placer(ecs* world, entity realm, ushort value, entity user) {
-    const entity block = realm_voxel_block(world, realm, value), player = zox_get_link(world, user, PlayerLink);
-    return zox_valid(player) && zox_valid(block) && zox_has(block, BlockPlacer) ? 1 + get_player_index(player) : 0;
+static byte block_placer(ecs* world, entity block, entity user) {
+    const entity player = zox_get_link(world, user, PlayerLink);
+    return zox_valid(player) && zox_has(block, BlockPlacer) ? 1 + get_player_index(player) : 0;
 }
 
 // NOTE: A block item's place, at its swing's hit: where it was aimed at the swing's start (ItemPlaceAim), else now; refused
@@ -113,7 +113,7 @@ void item_place(ecs* world, entity e, entity user) {
         return;
     }
     if (!multi_block_place_by(world, place.terrain, place.realm, place.base, place.value, place.direction, place.data,
-        block_placer(world, place.realm, place.value, user)))
+        block_placer(world, place.value, user)))
     {
         spawn_sound_effect(world, sound_effect_out_of_range, user);
         const entity player = zox_get_link(world, user, PlayerLink);

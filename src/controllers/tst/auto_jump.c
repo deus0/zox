@@ -42,7 +42,7 @@ byte zox_tst_auto_jump_ready(ecs* world) {
         const chunk_voxels voxels = chunk_voxels_of(world, zox_tst_psg_chunk);
         for (byte x = zox_tst_aj_step_x; x < 4; x++) {
             for (byte z = 0; z < 4; z++) {
-                set_chunk_voxel(voxels, 2, (byte3) { x, 1, z }, 1, 0);
+                set_chunk_voxel(voxels, 2, (byte3) { x, 1, z }, zox_get(zox_tst_aj_realm, BlockLinks)->value[0], 0);
             }
         }
         float3 position = zox_getv(character, Position3D);

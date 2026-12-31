@@ -21,14 +21,13 @@ void ghost_hover_system(iter* it) {
         if (!zox_valid(terrain) || !zox_has(terrain, BlockScale)) {
             continue;
         }
-        const entity realm = zox_get_link(world, terrain, RealmLink);
         const float scale = zox_getv(terrain, BlockScale);
         const float bottom = position->value.y - bounds->value.y;
         const int3 at = real_position_to_block_position((float3) { position->value.x, bottom, position->value.z }, scale);
         velocity->value.y = -ghost_hover_sink;
         for (int down = 0; down <= ghost_hover_reach; down++) {
             const int3 block = { at.x, at.y - down, at.z };
-            if (block_is_solid_at(world, terrain, realm, block)) {
+            if (block_is_solid_at(world, terrain, block)) {
                 const float top = (block.y + 1) * scale;
                 velocity->value.y = (top + ghost_hover - bottom) * ghost_hover_rate;
                 break;

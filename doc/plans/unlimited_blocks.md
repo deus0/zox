@@ -12,7 +12,7 @@ after it possible (below), and a chunk's file simpler.
 ## The list
 
 ```c
-zoxc_arrayd(ChunkBlocks, ushort);   // on a chunk: the realm's number of each kind it holds, by place. The first is air
+zoxc_arrayd(ChunkBlocks, entity);   // on a chunk: the block of each kind it holds, by place. The first is air
 
 typedef struct {
     VoxelNode* tree;
@@ -45,8 +45,8 @@ byte set_chunk_voxel(chunk_voxels voxels, byte depth, byte3 position, ushort blo
 | | drops, damage, footsteps, portals, the map's colours | one at a time |
 | **Walk the tree** | grids (`octree_fill_grid`), borders, a chunk's materials, the heat map, block models' spawning | each node |
 
-- Whoever walks nodes asks `chunk_block_of(voxels, node)`, the same line `chunk_voxel` ends in: the list's number at that place, air past its end
-- **A grid's fill** (`chunk_voxels_fill`) is given the list and writes the realm's numbers, asked once a node, not once a cell, and searches nothing. Light and models have no list
+- Whoever walks nodes asks `chunk_block_of(voxels, node)`, the same line `chunk_voxel` ends in: the list's block at that place, air past its end
+- **A grid's fill** (`chunk_voxels_fill`) is given the list and the grid's own and writes places in that one, asked once a node, not once a cell, and searches nothing. Light and models have no list
   and fill grids of bytes (`octree_fill_grid`)
 - Raw 0 is air and only air, so a check for air needs no list
 
@@ -184,7 +184,7 @@ A plain list would be about 45 there: 24 bytes on every chunk and 16 a link, all
 
 ## The list holds blocks
 
-Decided 2026-12-31, step 8. A chunk's list has the block entity of each kind it holds, not the realm's number for it:
+Built 2026-12-31, step 8. A chunk's list has the block entity of each kind it holds, not the realm's number for it:
 
 ```text
 voxel (a byte)  >  its chunk's list (ChunkBlocks)  >  the block  >  what it is, drops, glows, its tile, its ID
@@ -235,8 +235,8 @@ In this order, each its own commit, light and meshing timed before and after:
    - **Bytes**: a chunk of the three worlds is 1155 in its tree (64 to 78 nodes of 16) and 28 more for its list, 24 of them the component. At full detail 5800 and 29
 7. **Files with their list**. Built: a file says its blocks by ID, `blocks.txt` and the rewriting of saved chunks are gone. Tests: `block_shifts`, `block_gone`,
    `chunk_file_cut`
-8. **A chunk's list holds the blocks themselves**, and `BlockIndex` is only a place in the tilemap ([below](#the-list-holds-blocks))
-9. **`ChunkEdits`** and a room, tested with a realm past 255
+8. **A chunk's list holds the blocks themselves**, and `BlockIndex` is only a place in the tilemap, `TilemapIndex`. Built ([above](#the-list-holds-blocks)). Tests: `block_deleted`, `realm_blocks_long`, `entity_table`
+9. **`ChunkEdits`** and a room. They hold the block and are sent by its ID, so nothing had to change. Proven with realms of 300 blocks in another order each. Test: `network_edits_long`
 10. **The smallest voxels by eight**, and
 11. **a node of 8 bytes**, together in three commits: the links out of the tree, everyone reads a node by value, the node itself. Built ([above](#the-small-nodes-after-it)).
    Tests: `voxel_links`, `voxel_links_workers`, `vode_links_unload`, `vode_links_stream`, `octree_kinds`, `landfill_refine_step`, `block_health_stress`. Timed by `perf_voxel_nodes`, `perf_block_health`

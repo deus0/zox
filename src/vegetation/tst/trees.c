@@ -7,7 +7,8 @@
 #define zox_tst_stem_at 8
 #define zox_tst_stem_ground 12
 static entity zox_tst_stem_terrain, zox_tst_stem_tunk, zox_tst_stem_tree, zox_tst_stem_chunks[2];
-static byte zox_tst_stem_round, zox_tst_stem_voxels[2][32 * 32 * 32], zox_tst_stem_datas[2][32 * 32 * 32];
+static entity zox_tst_stem_voxels[2][32 * 32 * 32];
+static byte zox_tst_stem_round, zox_tst_stem_datas[2][32 * 32 * 32];
 
 // a tree's block of a realm, trees grown by a graph of limbs: a trunk that forks half way up, a clump on each branch
 entity zox_tst_tree_block(ecs* world, entity realm, entity biome) {
@@ -116,7 +117,8 @@ static byte zox_tst_tree_blocks_ready(ecs* world) {
 static void zox_tst_tree_blocks_check(ecs* world) {
     const int length = octree_size(zox_getv(zox_tst_stem_terrain, NodeDepth));
     const int3 base = { zox_tst_stem_at, zox_tst_stem_ground + 1, zox_tst_stem_at };
-    const byte tree = zox_getv(zox_tst_stem_tree, BlockIndex), *voxels = zox_tst_stem_voxels[0], *datas = zox_tst_stem_datas[0];
+    const entity tree = zox_tst_stem_tree, *voxels = zox_tst_stem_voxels[0];
+    const byte* datas = zox_tst_stem_datas[0];
     const int height = grown_tree_height(world, zox_tst_stem_tree, base);
     int blocks = 0, led = 0;
     for (int i = 0; i < 2 * length * length * length; i++) {
@@ -125,7 +127,8 @@ static void zox_tst_tree_blocks_check(ecs* world) {
             continue;
         }
         int3 at = { i / length % length, i / length / length, i % length };
-        byte steps = 0, voxel = voxels[i];
+        entity voxel = voxels[i];
+        byte steps = 0;
         while (voxel && voxel != tree && block_filler_step(datas[(at.y * length + at.x) * length + at.z], steps, &at)) {
             voxel = voxels[(at.y * length + at.x) * length + at.z];
             steps++;

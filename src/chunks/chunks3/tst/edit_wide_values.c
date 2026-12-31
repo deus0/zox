@@ -1,10 +1,11 @@
-// tst: edit_wide_values, a voxel past a byte goes through a chunk's edits whole (VoxelNodeQueue, sys/queue.c)
-//  - 300 put in, then 44 over it: alike in their low byte, so a byte anywhere on the way makes the second no edit at all
+// tst: edit_wide_values, a block's entity goes through a chunk's edits whole (VoxelNodeQueue, sys/queue.c)
+//  - two put in, one over the other: alike in their low 32 bits (an entity made again where one was), so less than the whole of
+//    it anywhere on the way makes the second no edit at all
 //  - run: bash bsh/tst.sh edit_wide_values
-#define zox_tst_ewv_wide 300
-#define zox_tst_ewv_low (zox_tst_ewv_wide & 255)
+#define zox_tst_ewv_low ((entity) 300)
+#define zox_tst_ewv_wide (zox_tst_ewv_low | (entity) 1 << 32)
 static entity zox_tst_ewv_chunk = 0;
-static ushort zox_tst_ewv_was[2], zox_tst_ewv_held[2];
+static entity zox_tst_ewv_was[2], zox_tst_ewv_held[2];
 static byte zox_tst_ewv_edits = 0;
 
 static byte zox_tst_edit_wide_values_ready(ecs* world) {
@@ -37,10 +38,10 @@ static byte zox_tst_edit_wide_values_ready(ecs* world) {
 }
 
 static void zox_tst_edit_wide_values_check(ecs* world) {
-    zox_tst_check(!zox_tst_ewv_was[0] && zox_tst_ewv_held[0] == zox_tst_ewv_wide, "[%i] put in air is [%i] there, over [%i]",
+    zox_tst_check(!zox_tst_ewv_was[0] && zox_tst_ewv_held[0] == zox_tst_ewv_wide, "[%lx] put in air is [%lx] there, over [%lx]",
         zox_tst_ewv_wide, zox_tst_ewv_held[0], zox_tst_ewv_was[0]);
     zox_tst_check(zox_tst_ewv_was[1] == zox_tst_ewv_wide && zox_tst_ewv_held[1] == zox_tst_ewv_low,
-        "[%i] put over it is [%i] there, over [%i]", zox_tst_ewv_low, zox_tst_ewv_held[1], zox_tst_ewv_was[1]);
+        "[%lx] put over it is [%lx] there, over [%lx]", zox_tst_ewv_low, zox_tst_ewv_held[1], zox_tst_ewv_was[1]);
     zox_delete(zox_tst_ewv_chunk);
 }
 

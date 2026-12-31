@@ -3,7 +3,7 @@
 
 // one of a prefab's in a voxel's place; 0 for a block with no model of its own (water, a textured block), the chunk
 //  draws it
-entity spawn_block_stand_in(ecs* world, entity prefab, entity meta, ushort block_index, byte3 position, float3 center,
+entity spawn_block_stand_in(ecs* world, entity prefab, entity meta, byte3 position, float3 center,
     float block_scale)
 {
     const entity model = zox_get_link(world, meta, ModelLink);
@@ -12,7 +12,7 @@ entity spawn_block_stand_in(ecs* world, entity prefab, entity meta, ushort block
     }
     const byte depth = zox_getv(model, NodeDepth);
     // its voxels the block's size over its model's (the model has no scale of its own)
-    return spawn_block_vox(world, prefab, meta, model, block_index, depth, 0, position, center,
+    return spawn_block_vox(world, prefab, meta, model, depth, 0, position, center,
         block_scale / octree_size(depth));
 }
 

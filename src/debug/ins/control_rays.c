@@ -55,7 +55,7 @@ static void control_ray_reply(ecs* world, const char* by, entity caster, char* o
     } else {
         const entity terrain = zox_get_parent(world, ray->chunk);
         int3 base;
-        const entity block = multi_block_base_at(world, terrain, zox_get_parent(world, terrain),
+        const entity block = multi_block_base_at(world, terrain,
             chunk_block_position(world, ray->chunk, ray->positionl), &base);
         snprintf(text, sizeof(text), "%s on %s [%i %i %i] at %.2f", by, control_block_name(world, block), base.x, base.y, base.z,
             ray->distance);
@@ -106,26 +106,25 @@ static void control_near_add(control_found* found, int* count, float3 eyes, floa
 
 // the blocks round the eyes named so (a sized one by its base), at their middles
 static void control_near_blocks(ecs* world, entity terrain, float3 eyes, const char* word, int radius, control_found* found, int* count) {
-    const entity realm = zox_get_parent(world, terrain);
     const float scale = zox_getv(terrain, BlockScale);
     const int3 middle = real_position_to_block_position(eyes, scale);
-    signed char matches[256];
-    memset(matches, -1, sizeof(matches));
+    entity last = 0;    // the block before it, most often the same
+    byte matches = 0;
     for (int x = -radius; x <= radius; x++)
     for (int y = -radius; y <= radius; y++)
     for (int z = -radius; z <= radius; z++) {
         const int3 p = int3_add(middle, (int3) { x, y, z });
-        const int voxel = terrain_voxel_at(world, terrain, p);
-        if (voxel <= 0 || voxel > 255) {
+        const entity block = terrain_voxel_at(world, terrain, p);
+        if (!block) {
             continue;
         }
-        if (matches[voxel] < 0) {
-            const entity block = realm_voxel_block(world, realm, voxel);
-            matches[voxel] = !zox_has(block, BlockFiller) && control_name_has(control_block_name(world, block), word);
+        if (block != last) {
+            last = block;
+            matches = !zox_has(block, BlockFiller) && control_name_has(control_block_name(world, block), word);
         }
-        if (matches[voxel]) {
+        if (matches) {
             char label[80];
-            snprintf(label, sizeof(label), "%s [%i %i %i]", control_block_name(world, realm_voxel_block(world, realm, voxel)), p.x, p.y, p.z);
+            snprintf(label, sizeof(label), "%s [%i %i %i]", control_block_name(world, block), p.x, p.y, p.z);
             control_near_add(found, count, eyes, float3_scale(float3_add(int3_to_float3(p), float3_single(0.5f)), scale), 0, label);
         }
     }

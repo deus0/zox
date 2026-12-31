@@ -25,7 +25,6 @@ typedef struct {
     ecs* world;
     chunk_voxels voxels;
     const BlockDatas* datas;
-    const BlockLinks* blocks;
     byte depth;
     int3 origin;    // the chunk's first block
     gravity_sources* sources;
@@ -47,9 +46,9 @@ static void gravity_sources_node(const gravity_source_search* search, ActiveOctr
     const byte span = 1 << (search->depth - node_depth);
     for (byte x = 0; x < span; x++) for (byte y = 0; y < span; y++) for (byte z = 0; z < span; z++) {
         const byte3 local = { position.x * span + x, position.y * span + y, position.z * span + z };
-        const ushort voxel = chunk_voxel(search->voxels, search->depth, local);
+        const entity block = chunk_voxel(search->voxels, search->depth, local);
         gravity_sources* sources = search->sources;
-        if (voxel && voxel <= search->blocks->length && zox_has(search->blocks->value[voxel - 1], BlockGravity) &&
+        if (zox_valid(block) && zox_has(block, BlockGravity) &&
             sources->count < gravity_sources_max) {
             const byte way = search->datas ? get_block_data(search->datas, local) : 0;
             sources->pull[sources->count] = way >= 1 && way <= 6 ? way : gravity_up;
@@ -60,7 +59,7 @@ static void gravity_sources_node(const gravity_source_search* search, ActiveOctr
 
 // the gravity cubes switched on in a chunk and the 26 round it (they reach one chunk at most, gravity_radius is less
 //  than a chunk), from their ActiveOctrees: a chunk with nothing on is its root, 0, skipped
-static inline void gravity_sources_near(ecs* world, entity terrain, entity realm, int3 chunk_position, gravity_sources* sources) {
+static inline void gravity_sources_near(ecs* world, entity terrain, int3 chunk_position, gravity_sources* sources) {
     sources->count = 0;
     const ChunkLinks* chunks = zox_get(terrain, ChunkLinks);
     const byte depth = zox_getv(terrain, NodeDepth);
@@ -77,7 +76,7 @@ static inline void gravity_sources_near(ecs* world, entity terrain, entity realm
             continue;
         }
         const gravity_source_search search = { world, chunk_voxels_of(world, chunk),
-            zox_has(chunk, BlockDatas) ? zox_get(chunk, BlockDatas) : NULL, zox_get(realm, BlockLinks), depth,
+            zox_has(chunk, BlockDatas) ? zox_get(chunk, BlockDatas) : NULL, depth,
             int3_scale(position, length), sources };
         // read under its lock: a writer can open or close (free) its nodes
         spinlock* node_lock = zox_octree_lock(world, chunk);
@@ -105,7 +104,7 @@ void gravity_rebuild(ecs* world, entity chunk) {
     }
     const int3 chunk_position = zox_getv(chunk, ChunkPosition);
     gravity_sources sources;
-    gravity_sources_near(world, terrain, realm, chunk_position, &sources);
+    gravity_sources_near(world, terrain, chunk_position, &sources);
     if (!sources.count) {
         return;
     }
@@ -183,12 +182,11 @@ void on_gravity_voxels(iter* it) {
         const int length = octree_size(zox_getv(terrain, NodeDepth));
         if (zox_has(e, VoxelNodeQueue)) {
             const VoxelNodeQueue* queue = zox_get(e, VoxelNodeQueue);
-            const BlockLinks* blocks = zox_get(realm, BlockLinks);
             for (int j = 0; j < queue->count; j++) {
                 const VoxelNodeUpdate* update = &queue->ptr[j];
-                const ushort old = update->old_value;
-                if (update->state != zox_voxel_queue_post || !update->old_active || !old ||
-                    old > blocks->length || !zox_has(blocks->value[old - 1], BlockGravity)) {
+                const entity old = update->old_value;
+                if (update->state != zox_voxel_queue_post || !update->old_active ||
+                    !zox_valid(old) || !zox_has(old, BlockGravity)) {
                     continue;
                 }
                 gravity_dirty_around(world, terrain, (int3) { chunk_position.x * length + update->position.x,
@@ -196,7 +194,7 @@ void on_gravity_voxels(iter* it) {
             }
         }
         gravity_sources sources;
-        gravity_sources_near(world, terrain, realm, chunk_position, &sources);
+        gravity_sources_near(world, terrain, chunk_position, &sources);
         const GravityOctree* field = zox_get(e, GravityOctree);
         if (sources.count || octree_value(*field) != gravity_default || octree_is_open(*field)) {
             gravity_dirty(world, e);

@@ -30,7 +30,7 @@ static void zox_tst_vr_cast(ecs* world, const BlockLinks* blocks, const ChunkLin
             const float3 normal = float3_normalize((float3) { way.x + (i % 7) * 0.003f, way.y, way.z + (i % 5) * 0.003f });
             RaycastVoxelData data = { 0 };
             CharacterRaycast character = { 0 };
-            wrong += raycast_voxel_node(world, 0, blocks, links, int3_zero, float3_zero, zox_tst_vr_depth,
+            wrong += raycast_voxel_node(world, 0, links, int3_zero, float3_zero, zox_tst_vr_depth,
                 int3_single(octree_size(zox_tst_vr_depth)), 0, origin, normal, int3_zero, zox_tst_vr_scale, length, &data,
                 &character) != expected;
         }
@@ -56,10 +56,11 @@ static void zox_tst_perf_voxel_rays_check(ecs* world) {
         zox_setv(chunk, RenderDepth, zox_tst_vr_depth);
         zox_add(chunk, ChunkEntities);
         zox_add(chunk, VoxelNode);
+        zox_set(chunk, ChunkBlocks, { 0 });
         const chunk_voxels voxels = chunk_voxels_of(world, chunk);
         create_VoxelNode(voxels.tree);
         for (int x = 0; x < length; x++) for (int y = 0; y < 4; y++) for (int z = 0; z < length; z++) {
-            set_chunk_voxel(voxels, zox_tst_vr_depth, (byte3) { x, y, z }, 1, 0);
+            set_chunk_voxel(voxels, zox_tst_vr_depth, (byte3) { x, y, z }, block, 0);
         }
         reduce_VoxelNode(voxels.tree);
         int3_hashmap_add(links.value, (int3) { c % zox_tst_vr_side, 0, c / zox_tst_vr_side }, chunk);

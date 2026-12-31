@@ -27,7 +27,7 @@ static byte zox_tst_tkeeps_file(ecs* world, entity chunk, byte* kept) {
     char* path = join_path(zox_get(zox_tst_world_realm, FolderPath)->value, filename);
     FILE* file = fopen(path, "wb");
     if (file) {
-        save_chunk_voxels(world, file, chunk_voxels_of(world, chunk), zox_get(zox_tst_world_realm, BlockLinks));
+        save_chunk_voxels(world, file, chunk_voxels_of(world, chunk));
         save_block_datas(file, zox_get(chunk, BlockDatas));
         fclose(file);
     }
@@ -103,7 +103,7 @@ static byte zox_tst_turret_keeps_ready(ecs* world) {
         zox_tst_waiting = "the turret gone";
         if (!zox_valid(t->head)) {
             zox_set_link(world, t->player, CharacterLink, 0);
-            a_VoxelNodeQueue(zox_getm(chunk, VoxelNodeQueue), (VoxelNodeUpdate) { .value = zox_getv(t->block, BlockIndex),
+            a_VoxelNodeQueue(zox_getm(chunk, VoxelNodeQueue), (VoxelNodeUpdate) { .value = t->block,
                 .position = zox_tst_tkeeps_at(), .data = t->data[0] });
             t->stage = 5;
         }

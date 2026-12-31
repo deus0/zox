@@ -21,7 +21,7 @@ byte zox_tst_home_furniture_ready(ecs* world) {
 }
 
 // the block built at a world block: its pieces over its boxes, -1 if nothing
-static inline int zox_tst_hf_at(const Building* b, int3 g) {
+static inline entity zox_tst_hf_at(const Building* b, int3 g) {
     for (int i = b->pieces_count - 1; i >= 0; i--) {
         if (int3_equals(b->pieces[i].at, g)) {
             return b->pieces[i].block;
@@ -46,7 +46,7 @@ static inline int3 zox_tst_hf_world(const TownHome* h, int x, int y, int z) {
     return (int3) { h->center.x + p.x, h->floor + y, h->center.y + p.y };
 }
 
-static inline int zox_tst_hf_local(const Building* b, const TownHome* h, int x, int y, int z) {
+static inline entity zox_tst_hf_local(const Building* b, const TownHome* h, int x, int y, int z) {
     return zox_tst_hf_at(b, zox_tst_hf_world(h, x, y, z));
 }
 

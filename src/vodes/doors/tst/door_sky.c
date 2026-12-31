@@ -12,7 +12,7 @@ byte zox_tst_dsky_stage = 0;
 int zox_tst_dsky_settled = 0;
 entity zox_tst_dsky_chunk = 0;
 byte3 zox_tst_dsky_at;
-byte zox_tst_dsky_top = 0;
+entity zox_tst_dsky_top = 0;
 byte zox_tst_dsky_lit[3][4];    // the room (x 3 to 6, lower row): through the door, sun in the hole, covered
 byte zox_tst_dsky_outside = 0;
 
@@ -36,7 +36,7 @@ byte zox_tst_door_sky_ready(ecs* world) {
         zox_tst_waiting = "a sealed tunnel under a solid surface in the all-air chunk";
         const byte3 at = { 1, 6, 7 };
         zox_tst_dsky_at = at;
-        const byte bricks = zox_getv(zox_tst_air_block(world, zox_id(BlockBricks)), BlockIndex);
+        const entity bricks = zox_tst_air_block(world, zox_id(BlockBricks));
         const entity door = zox_get_child_by_id(world, realm, zox_id(BlockDoor));
         for (byte x = 0; x <= 8; x++) for (byte y = 4; y <= 8; y++) for (byte z = 6; z <= 8; z++) {
             const byte inside = x >= at.x && x < at.x + zox_tst_dsky_width && y >= at.y - 1 && y <= at.y && z == at.z;
@@ -46,7 +46,7 @@ byte zox_tst_door_sky_ready(ecs* world) {
             }
         }
         VoxelNodeQueue* queue = zox_getm(chunk, VoxelNodeQueue);
-        a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .value = zox_getv(door, BlockIndex), .data = 1, .active = 1,
+        a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .value = door, .data = 1, .active = 1,
             .position = (byte3) { at.x + 2, at.y - 1, at.z } });
         a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .value = block_filler_voxel(world, realm, door),
             .data = block_offset_encode((int3) { 0, -1, 0 }), .active = 1, .position = (byte3) { at.x + 2, at.y, at.z } });

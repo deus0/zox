@@ -86,7 +86,7 @@ static inline byte zox_tst_xs_solid(const int3 block) {
     return 0;
 }
 
-// the floor, water over it (voxel 2: its collider air)
+// the floor, water over it (the second of its blocks: its collider air)
 static inline byte zox_tst_xs_water(const int3 block) {
     return zox_tst_xs_floor_solid(block) ? 1 : block.y < 12 ? 2 : 0;
 }
@@ -114,11 +114,12 @@ static inline void zox_tst_xs_reset_body(ecs* world, entity character) {
 typedef byte (*zox_tst_xs_solid_fun)(const int3 block);
 
 static inline entity zox_tst_xs_spawn_chunk(ecs* world, int3_hashmap* chunks, const int3 position,
-    zox_tst_xs_solid_fun is_solid)
+    zox_tst_xs_solid_fun is_solid, const entity* blocks)
 {
     const entity chunk = zox_new();
     zox_set(chunk, NodeDepth, { zox_tst_xs_depth });
     zox_add(chunk, VoxelNode);
+    zox_set(chunk, ChunkBlocks, { 0 });
     const chunk_voxels node = chunk_voxels_of(world, chunk);
     create_VoxelNode(node.tree);
     const int length = 1 << zox_tst_xs_depth;
@@ -126,7 +127,7 @@ static inline entity zox_tst_xs_spawn_chunk(ecs* world, int3_hashmap* chunks, co
         const int3 block = { position.x * length + x, position.y * length + y, position.z * length + z };
         const byte voxel = is_solid(block);
         if (voxel) {
-            set_chunk_voxel(node, zox_tst_xs_depth, (byte3) { x, y, z }, voxel, 0);
+            set_chunk_voxel(node, zox_tst_xs_depth, (byte3) { x, y, z }, blocks[voxel - 1], 0);
         }
     }
     reduce_VoxelNode(node.tree);
@@ -136,7 +137,7 @@ static inline entity zox_tst_xs_spawn_chunk(ecs* world, int3_hashmap* chunks, co
     return chunk;
 }
 
-// sets a block of one of the fixture's terrains (its chunks are bare octrees, read as they are)
+// its solid block (1) or air (0) at a place in one of the fixture's terrains
 static inline void zox_tst_xs_set_voxel(ecs* world, entity terrain, int3 block, byte value) {
     const byte depth = zox_getv(terrain, NodeDepth);
     const int length = octree_size(depth);
@@ -146,7 +147,8 @@ static inline void zox_tst_xs_set_voxel(ecs* world, entity terrain, int3 block, 
         return;
     }
     const byte3 local = { block.x - chunk_position.x * length, block.y - chunk_position.y * length, block.z - chunk_position.z * length };
-    set_chunk_voxel(chunk_voxels_of(world, chunk), depth, local, value, 0);
+    const entity solid = zox_get(zox_get_link(world, terrain, RealmLink), BlockLinks)->value[0];
+    set_chunk_voxel(chunk_voxels_of(world, chunk), depth, local, value ? solid : 0, 0);
 }
 
 static inline entity zox_tst_xs_spawn_terrain(ecs* world, const int3 chunks[4], zox_tst_xs_solid_fun is_solid) {
@@ -169,7 +171,7 @@ static inline entity zox_tst_xs_spawn_terrain(ecs* world, const int3 chunks[4], 
     zox_link(world, terrain, RealmLink, realm);
     int3_hashmap* owned_chunks = zox_getm(terrain, ChunkLinks)->value;
     for (int i = 0; i < 4; i++) {
-        zox_tst_xs_spawn_chunk(world, owned_chunks, chunks[i], is_solid);
+        zox_tst_xs_spawn_chunk(world, owned_chunks, chunks[i], is_solid, (entity[]) { block, water });
     }
     dispose_ChunkLinks(&chunk_links);
     return terrain;

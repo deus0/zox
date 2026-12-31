@@ -39,7 +39,8 @@ static byte zox_tst_net_pair_place(ecs* world, entity player, int3 offset, int3*
         return 0;
     }
     VoxelNodeQueue* queue = zox_getm(chunk, VoxelNodeQueue);
-    a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .position = local, .value = 1, .origin = zox_voxel_origin_player });
+    a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .position = local,
+        .value = zox_get(zox_get_parent(world, terrain), BlockLinks)->value[0], .origin = zox_voxel_origin_player });
     *placed = block;
     return 1;
 }

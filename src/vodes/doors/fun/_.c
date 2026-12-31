@@ -100,17 +100,17 @@ static inline entity terrain_vode_at(ecs* world, entity terrain, int3 block) {
 }
 
 // if there's a door with a part at block, and its base
-byte door_at(ecs* world, entity terrain, entity realm, int3 block, int3* base) {
-    const entity kind = multi_block_base_at(world, terrain, realm, block, base);
+byte door_at(ecs* world, entity terrain, int3 block, int3* base) {
+    const entity kind = multi_block_base_at(world, terrain, block, base);
     return kind && zox_has(kind, BlockDoor);
 }
 
 // opens or shuts a door by its base: every part's block data, its block vox swings and sounds
 //  - from a worker too (block_activate_system, npcs): data under its chunks' locks, the rest deferred. Two at once who both open it do
-void door_switch(ecs* world, entity terrain, entity realm, int3 base, byte open) {
-    block_switch(world, terrain, realm, base, open);
+void door_switch(ecs* world, entity terrain, int3 base, byte open) {
+    block_switch(world, terrain, base, open);
     const byte direction = block_data_direction(terrain_block_data_at(world, terrain, base));
-    const int3 size = block_size_of(world, realm_voxel_block(world, realm, terrain_voxel_at(world, terrain, base)));
+    const int3 size = block_size_of(world, terrain_voxel_at(world, terrain, base));
     // light through it only while it's open (block_light_pass_open), after every part's data is set
     for (int y = 0; y < size.y; y++)
     for (int x = 0; x < size.x; x++)
@@ -132,12 +132,12 @@ void door_switch(ecs* world, entity terrain, entity realm, int3 base, byte open)
 }
 
 // opens or shuts the door with a part at block, the other way from how it is; 0 if there's none
-byte door_toggle(ecs* world, entity terrain, entity realm, int3 block) {
+byte door_toggle(ecs* world, entity terrain, int3 block) {
     int3 base;
-    if (!door_at(world, terrain, realm, block, &base)) {
+    if (!door_at(world, terrain, block, &base)) {
         return 0;
     }
-    door_switch(world, terrain, realm, base, !terrain_active_at(world, terrain, base));
+    door_switch(world, terrain, base, !terrain_active_at(world, terrain, base));
     return 1;
 }
 

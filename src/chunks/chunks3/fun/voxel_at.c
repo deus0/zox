@@ -15,11 +15,13 @@ static inline entity terrain_chunk_local(ecs* world, entity terrain, int3 block,
     return chunk;
 }
 
-// the voxel at a world block position in a terrain, -1 if its chunk isn't loaded (its octree locked while read)
+// the block at a world block position in a terrain, 0 air (or one deleted since). 0 returned if its chunk isn't loaded (its octree
+//  locked while read)
 //  - footsteps (the block underfoot), tests (the ground under the player)
-static inline int terrain_voxel_at(ecs* world, entity terrain, int3 block) {
+static inline byte terrain_voxel_known(ecs* world, entity terrain, int3 block, entity* voxel) {
+    *voxel = 0;
     if (!zox_valid(terrain) || !zox_has(terrain, ChunkLinks)) {
-        return -1;
+        return 0;
     }
     const byte depth = zox_getv(terrain, NodeDepth);
     const int length = octree_size(depth);
@@ -27,7 +29,7 @@ static inline int terrain_voxel_at(ecs* world, entity terrain, int3 block) {
     const ChunkLinks* chunks = zox_get(terrain, ChunkLinks);
     const entity chunk = int3_hashmap_get(chunks->value, chunk_position);
     if (!zox_valid(chunk) || !zox_has(chunk, VoxelNode)) {
-        return -1;
+        return 0;
     }
     const byte3 local = {
         block.x - chunk_position.x * length,
@@ -36,8 +38,16 @@ static inline int terrain_voxel_at(ecs* world, entity terrain, int3 block) {
     };
     spinlock* lock = zox_octree_lock(world, chunk);
     zox_octree_read_begin(lock);
-    const ushort voxel = chunk_voxel(chunk_voxels_of(world, chunk), depth, local);
+    const entity is = chunk_voxel(chunk_voxels_of(world, chunk), depth, local);
     zox_octree_read_end(lock);
+    *voxel = zox_valid(is) ? is : 0;
+    return 1;
+}
+
+// the same, 0 too where there's no chunk
+static inline entity terrain_voxel_at(ecs* world, entity terrain, int3 block) {
+    entity voxel;
+    terrain_voxel_known(world, terrain, block, &voxel);
     return voxel;
 }
 

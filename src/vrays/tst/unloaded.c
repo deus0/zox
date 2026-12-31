@@ -27,11 +27,12 @@ static void zox_tst_ray_unloaded_check(ecs* world) {
     zox_setv(chunk, RenderDepth, depth);
     zox_add(chunk, ChunkEntities);
     zox_add(chunk, VoxelNode);
+    zox_set(chunk, ChunkBlocks, { 0 });
     const chunk_voxels voxels = chunk_voxels_of(world, chunk);
     create_VoxelNode(voxels.tree);
     const int length = octree_size(depth);
     for (int x = 0; x < length; x++) for (int z = 0; z < length; z++) {
-        set_chunk_voxel(voxels, depth, (byte3) { x, 7, z }, 1, 0);
+        set_chunk_voxel(voxels, depth, (byte3) { x, 7, z }, block, 0);
     }
     reduce_VoxelNode(voxels.tree);
     zox_set_parent(world, chunk, terrain);
@@ -39,13 +40,13 @@ static void zox_tst_ray_unloaded_check(ecs* world) {
     // a ray up, out of the chunk: the chunk above isn't loaded, its steps are air, nothing is hit
     RaycastVoxelData data = { 0 };
     CharacterRaycast characters = { 0 };
-    const byte up = raycast_voxel_node(world, 0, blocks, &links, int3_zero, float3_zero, depth, int3_single(length), 0,
+    const byte up = raycast_voxel_node(world, 0, &links, int3_zero, float3_zero, depth, int3_single(length), 0,
         (float3) { 4, 4.5f, 4 }, float3_normalize((float3) { 0.001f, 1, 0.002f }), int3_zero, scale, 8, &data, &characters);
     zox_tst_check(up == rayhit_none, "a ray up out of the chunk hit [%i], the unloaded chunk above is air", up);
     // a ray down, from the same spot: it hits the floor
     data = (RaycastVoxelData) { 0 };
     characters = (CharacterRaycast) { 0 };
-    const byte down = raycast_voxel_node(world, 0, blocks, &links, int3_zero, float3_zero, depth, int3_single(length), 0,
+    const byte down = raycast_voxel_node(world, 0, &links, int3_zero, float3_zero, depth, int3_single(length), 0,
         (float3) { 4, 4.5f, 4 }, float3_normalize((float3) { 0.001f, -1, 0.002f }), int3_zero, scale, 8, &data, &characters);
     zox_tst_check(down == rayhit_terrain, "a ray down hit [%i], it should hit the floor", down);
     zox_tst_check(data.hit_block == block, "a ray down hit a block that isn't the floor");

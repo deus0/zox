@@ -21,7 +21,8 @@ zox_tag(TextureOdd);             // the odd one of a tile's, its graph's "odd"
 zoxc_byte(TextureSpan);          // a tile's picture is of this many tiles each way, so what's on it repeats less
 zoxc_byte(TextureSpill);         // the sides a tile's kind lies over another's from (texture_open_*), its graph's "spill"
 zoxc_double(AnimateTexture);    // a time an animated texture last changed (cracks' last frame step)
-// zoxc_uint(TilemapIndex);
+zoxc_byte(TilemapIndex);         // a block's place in its realm's tilemap from 1, where its faces' uvs are (TilemapUVs). None for one that's a model or a liquid. In 2D it's the tile itself
+#define tilemap_looks_max 255
 zoxc_int2(TilemapSize);
 zox_tag(TextureLink);
 zox_tag(TextureGraph);       // a texture's graph (ins/graph.c): its processes' variables set from their texture (eve/_.c)
@@ -147,7 +148,7 @@ void zox_components_textures(ecs* world) {
     zoxd_tag(GenerateTilemapUVs);
     zoxd_tag(GenerateVoxTexture);
     // Data
-    // zoxd_uint(TilemapIndex);
+    zoxd_byte(TilemapIndex);
     zoxd_byte(OutlineThickness);
     zoxd_byte(FrameCorner);
     zoxd_byte(TextureOpen);

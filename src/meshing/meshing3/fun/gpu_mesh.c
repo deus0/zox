@@ -20,8 +20,8 @@
 //  - the vertex, light and index buffers are plain gl buffers, the command an indirect draw's: gpu_mesher_draw draws
 //      the mesh with no copy back to the cpu (tst gpu_mesh_views, gpu_light_views)
 //  - meshing at a lower depth than the octree's is a lod: the grid is filled at that depth (a node's value)
-//  - what a realm's blocks are (material, glow, height, solidity): a number each in a buffer as long as the realm
-//      (gpu_mesh_blocks_buffer), none in a uniform, so it has no 255 of them
+//  - what a realm's blocks are (material, glow, height, solidity, tile): a uint each in its grid's list (gpu_mesh_block, grid_pack.c),
+//      only those met in it, so the gpu knows no number of a block's and a realm can have as many as it likes
 //  - lower blocks (flowing water): a height in eighths (0 full), its top and its sides' tops at it when its top shows (as
 //      chunks3 build_textured.c)
 //  - a chunk material's mesh (gpu_mesher_set_blocks): only its block material's voxels, faces hidden as cpu sides
@@ -45,9 +45,9 @@ typedef struct {
                         //  blocks' (terrain's)
     byte light_stride;  // uints a vertex in vertex_lights, 0 or 1 one
     byte blocks;        // the lights grid has blocks' light after the sky's (smooth_grid's block), its cells again
-    byte wide;          // a realm's: its grid packed, what each block is from uvs, its glow in its vertices (gpu_mesher_set_blocks)
+    byte wide;          // a realm's: its grid packed, what each block is in its list, its glow in its vertices (gpu_mesher_set_blocks)
     byte material;      // wide: the block material it draws
-    uint uvs;           // what a realm's blocks are, then their uvs in the tilemap (gpu_mesh_blocks_buffer, binding 6), not its own
+    uint uvs;           // a realm's tilemap's (24 float2 a look, binding 6), not its own
     uint vertex_uvs;    // a vec2 a vertex, written when uvs are given (binding 7)
     uint vertex_colors; // a uint a vertex, rgb a byte each, written when colored (binding 9)
     byte colored;       // palette given (gpu_mesher_set_colors)
@@ -136,10 +136,10 @@ static const char* zox_gpu_mesh_source =
 "uniform uint blocks_offset;\n"    // where blocks' light starts in lights (the grid's cells after the sky's), 0 none
 "uniform uint darklight;\n"
 "uniform uint sunlight;\n"
-"uniform int wide;\n"             // a realm's grid, its blocks in uvs
+"uniform int wide;\n"             // a realm's grid, its blocks in its list
 "uniform uint cell_bits;\n"       // a cell of the grid, 8 a model's, else as packed (grid_pack.c)
 "uniform uint cells_at;\n"        // where they start in voxels, after the list
-"uniform uint kinds;\n"           // in the list, 0 none: a cell is the voxel itself
+"uniform uint kinds;\n"           // in the list, 0 a model's: a cell is the voxel itself
 "uniform uint material;\n"        // wide: the block material it draws
 "uniform uint drawn[8];\n"
 "uniform uint hides[8];\n"
@@ -165,10 +165,9 @@ static const char* zox_gpu_mesh_source =
 "    return (word >> ((i << 3) & 31u)) & 255u;\n"
 "}\n"
 "\n"
-"// what a realm's block is (gpu_mesh_block), in front of the uvs: air's is 0, a voxel past its blocks has the last (voxel_at)\n"
-"uint blocks_count;\n"     // set by main
+"// what a realm's voxel is (gpu_mesh_block), as voxel_at gives it: air's is 0\n"
 "uint block_of(uint v) {\n"
-"    return wide != 0 ? uint(uvs[v].x) : 0u;\n"
+"    return wide != 0 ? v : 0u;\n"
 "}\n"
 "\n"
 "// a lower block's height in eighths (flowing water), 0 full\n"
@@ -228,14 +227,14 @@ static const char* zox_gpu_mesh_source =
 "    return uint(((p.x + 1) * length + p.y + 1) * length + p.z + 1);\n"
 "}\n"
 "\n"
-"// the voxel at p, a missing chunk's air: its cell, a place in the list if there's one; shifted as byte_of's\n"
+"// the voxel at p, a missing chunk's air: a realm's what its block is, from its list; a model's the voxel itself; shifted as byte_of's\n"
 "uint voxel_at(ivec3 p) {\n"
 "    uint bit = cell(p) * cell_bits;\n"
 "    uint v = (voxels[cells_at + (bit >> 5)] >> (bit & 31u)) & ((1u << cell_bits) - 1u);\n"
 "    if (kinds != 0u) {\n"
 "        v = voxels[cells_at - kinds + v];\n"
 "    }\n"
-"    return wide != 0 ? min(v, blocks_count + 1u) : v;\n"
+"    return v;\n"
 "}\n"
 "\n"
 "// is p in a chunk that isn't there\n"
@@ -685,7 +684,7 @@ static const char* zox_gpu_mesh_source =
 "        for (uint j = 0u; j < 4u; j++) {\n"
 "            if (face_corners[uint(d) * 4u + j] == bits) uv_corner = j;\n"
 "        }\n"
-"        uint base = blocks_count + 2u + (voxel - 1u) * 24u + uint(d) * 4u;\n"
+"        uint base = (max(voxel >> 24, 1u) - 1u) * 24u + uint(d) * 4u;\n"
 "        uint face_base = uint(d) * 4u;\n"
 "        vec2 uv0 = whole_texture != 0 ? whole_uvs[face_base] : uvs[base];\n"
 "        if (k == 1) {\n"
@@ -788,7 +787,6 @@ static const char* zox_gpu_mesh_source =
 "    if (outside(p)) {\n"
 "        return;\n"
 "    }\n"
-"    blocks_count = wide != 0 ? uint(uvs[0].y) : 0u;\n"
 "    uint voxel = voxel_at(p);\n"
 "    if (!is_drawn(voxel)) {\n"
 "        return;\n"
@@ -973,10 +971,10 @@ static inline uint gpu_mesh_room(uint faces) {
     return faces + faces / 4;
 }
 
-// what a block is to the shader, a float's 24 whole bits: its material (block_material_of), glow (0-255), a lower one's
-//  height in eighths (0 full), and if it stops light (block_solidity_of)
-static inline uint gpu_mesh_block(byte material, byte glow, byte height, byte stops) {
-    return material | (glow << 8) | ((height & 15) << 16) | ((stops & 3) << 20);
+// what a block is to the shader: its material (block_material_of), glow (0-255), a lower one's
+//  height in eighths (0 full), if it stops light (block_solidity_of), and its tile (TilemapIndex, 0 none)
+static inline uint gpu_mesh_block(byte material, byte glow, byte height, byte stops, byte tile) {
+    return material | (glow << 8) | ((height & 15) << 16) | ((stops & 3) << 20) | ((uint) tile << 24);
 }
 
 #if (defined(zox_opengl) || defined(zox_vulkan)) && !defined(zox_disable_compute)
@@ -1087,32 +1085,9 @@ static inline void gpu_mesher_set_colors(GpuMesher* mesher, const color_rgb* col
 uint zox_gpu_mesh_face_corners[24];
 byte zox_gpu_mesh_face_corners_made = 0;
 
-// a realm's blocks as the shader reads them, a buffer of its own (binding 6), as long as the realm's
-//  - blocks: count + 1 of them (gpu_mesh_block), block 1's first, what a voxel past them is last
-//  - uvs: the tilemap's (TilemapUVs: 24 float2 a block), NULL none
-//  - in it float2s: first how many (y), then what each block is (x), then their uvs. One buffer: both
-//    are made again together
-uint gpu_mesh_blocks_buffer(const uint* blocks, uint count, const float2* uvs, uint uvs_length) {
-    const uint first = count + 2, length = first + (count + 1) * 24;
-    float2* data = calloc(length, sizeof(float2));
-    if (!data) {
-        return 0;
-    }
-    data[0].y = count;
-    for (uint i = 0; i <= count; i++) {
-        data[i + 1].x = blocks[i];
-    }
-    if (uvs) {
-        memcpy(data + first, uvs, (uvs_length < count * 24 ? uvs_length : count * 24) * sizeof(float2));
-    }
-    const uint buffer = zox_gpu_storage_buffer(length * sizeof(float2), data);
-    free(data);
-    return buffer;
-}
-
-// a realm's mesh: the voxels of block material, what they are from blocks (gpu_mesh_blocks_buffer), what
+// a realm's mesh: the voxels of block material, uvs the tilemap's (TilemapUVs in a buffer: 24 float2 a look), what
 //  hides their faces as cpu sides (block_material_hides), textured: each vertex its uv, 0 none
-static inline void gpu_mesher_set_blocks(GpuMesher* mesher, uint blocks, byte material, byte textured) {
+static inline void gpu_mesher_set_blocks(GpuMesher* mesher, uint uvs, byte material, byte textured) {
     if (!zox_gpu_mesh_face_corners_made) {
         for (byte i = 0; i < 24; i++) {
             const float3 c = voxel_face_vertices_n[i / 4][i % 4];
@@ -1121,7 +1096,7 @@ static inline void gpu_mesher_set_blocks(GpuMesher* mesher, uint blocks, byte ma
         zox_gpu_mesh_face_corners_made = 1;
     }
     mesher->wide = 1;
-    mesher->uvs = blocks;
+    mesher->uvs = uvs;
     mesher->material = material;
     mesher->textured = textured;
     mesher->whole_texture = 0;
@@ -1241,7 +1216,8 @@ void gpu_mesh_grid(GpuMesher* mesher, const void* voxels, const byte* lights, by
 }
 
 // meshes a voxel octree alone (no neighbours) at depth (its own, or lower for a lod), unlit, 1 on success
-byte gpu_mesh_VoxelNode(GpuMesher* mesher, const VoxelNode* voxels, byte depth) {
+//  - blocks: what each value is in one meshed as a realm's (gpu_mesh_block), NULL a model's
+byte gpu_mesh_VoxelNode(GpuMesher* mesher, const VoxelNode* voxels, const uint* blocks, byte depth) {
     const int length = octree_size(depth) + 2;
     const size_t cells = gpu_mesh_grid_bytes(depth), bytes = mesher->wide ? sizeof(ushort) : sizeof(byte);
     void* grid = calloc(cells, bytes);
@@ -1249,19 +1225,21 @@ byte gpu_mesh_VoxelNode(GpuMesher* mesher, const VoxelNode* voxels, byte depth) 
         return 0;
     }
     const int3 origin = { 1, 1, 1 };
+    ChunkBlocks kinds = { 0 };
     if (mesher->wide) {
-        chunk_voxels_fill((chunk_voxels) { (VoxelNode*) voxels }, depth, depth, origin, grid, length);
+        chunk_voxels_fill((chunk_voxels) { (VoxelNode*) voxels }, depth, depth, origin, grid, length, &kinds);
     } else {
         octree_fill_grid(*voxels, 0, depth, int3_zero, origin, grid, length, 0);
     }
     GridVoxels packed = { 0 };
     if (mesher->wide) {
-        voxel_grid_pack(&packed, grid, cells, &(voxel_borders) { 0 });
+        voxel_grid_pack(&packed, grid, blocks, kinds.length, cells, &(voxel_borders) { 0 });
     }
     if (!mesher->wide || packed.value) {
         gpu_mesh_grid(mesher, mesher->wide ? packed.value : grid, NULL, depth, 1u << OCTREE_INDEX(0, 0, 0), 0, NULL);
     }
     free(grid);
+    dispose_ChunkBlocks(&kinds);
     resize_GridVoxels(&packed, 0);
     return 1;
 }
@@ -1361,13 +1339,12 @@ byte gpu_mesher_create(GpuMesher* mesher, uint max_faces) {
 }
 void gpu_mesher_dispose(GpuMesher* mesher) { memset(mesher, 0, sizeof(GpuMesher)); }
 static inline void gpu_mesher_set_material(GpuMesher* mesher, const byte* materials, byte material) { }
-uint gpu_mesh_blocks_buffer(const uint* blocks, uint count, const float2* uvs, uint uvs_length) { return 0; }
-static inline void gpu_mesher_set_blocks(GpuMesher* mesher, uint blocks, byte material, byte textured) { }
+static inline void gpu_mesher_set_blocks(GpuMesher* mesher, uint uvs, byte material, byte textured) { }
 static inline void gpu_mesher_set_whole_texture(GpuMesher* mesher) { }
 static inline void gpu_mesher_set_colors(GpuMesher* mesher, const color_rgb* colors, int count, const byte* glows,
     int glows_count, const byte* materials) { }
 void gpu_mesh_grid(GpuMesher* mesher, const void* voxels, const byte* lights, byte depth, uint present, uint lights_present, const GpuMeshLighting* lighting) { }
-byte gpu_mesh_VoxelNode(GpuMesher* mesher, const VoxelNode* voxels, byte depth) { return 0; }
+byte gpu_mesh_VoxelNode(GpuMesher* mesher, const VoxelNode* voxels, const uint* blocks, byte depth) { return 0; }
 uint gpu_mesher_read_faces(GpuMesher* mesher) { return 0; }
 byte gpu_mesh_counted(ulong* fence, uint count, guint2* faces) { return 0; }
 byte gpu_mesher_counted(GpuMesher* mesher, uint* faces) { return 0; }

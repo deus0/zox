@@ -10,7 +10,7 @@
 #define zox_tst_vc_seed 666
 static entity zox_tst_vc_chunks[2], zox_tst_vc_terrain;
 static byte zox_tst_vc_work[2];    // each chunk's steps left as its vegetation began
-static byte zox_tst_vc_ids[5];  // soil grass, grass, wood, flower, leaves
+static entity zox_tst_vc_ids[5];  // soil grass, grass, wood, flower, leaves
 enum { vc_soil, vc_grass, vc_wood, vc_flower, vc_leaves };
 static const struct { int x, z; byte height, vegetation; } zox_tst_vc_columns[] = {
     { 8, 8, 14, zox_vegetation_trees }, { 2, 2, 10, zox_vegetation_weeds }, { 4, 12, 12, zox_vegetation_flowers },
@@ -19,15 +19,15 @@ static const struct { int x, z; byte height, vegetation; } zox_tst_vc_columns[] 
 };
 #define zox_tst_vc_columns_count (int) (sizeof(zox_tst_vc_columns) / sizeof(*zox_tst_vc_columns))
 
-static byte zox_tst_vc_block(ecs* world, entity realm, entity biome, entity id) {
+static entity zox_tst_vc_block(ecs* world, entity realm, entity biome, entity id) {
     const entity block = zox_tst_blocks_add(world, realm, zox_block_material_solid, color_white);
     zox_add_id(block, id);
     add_to_BlockLinks(zox_getm(biome, BlockLinks), block);
-    return zox_getv(block, BlockIndex);
+    return block;
 }
 
 // a voxel at a global height in the column, from the chunk holding it
-static byte zox_tst_vc_at(ecs* world, int x, int y, int z) {
+static entity zox_tst_vc_at(ecs* world, int x, int y, int z) {
     const byte depth = zox_getv(zox_tst_vc_terrain, NodeDepth), length = octree_size(depth);
     if (y < 0 || y >= 2 * length) {
         return 0;
@@ -104,7 +104,7 @@ static void zox_tst_vegetation_chunks_check(ecs* world) {
             "chunk [%i] didn't go on to its next step: its work left [%i], [%i] as it began", k,
                 zox_getv(zox_tst_vc_chunks[k], GenerateCounter), zox_tst_vc_work[k]);
     }
-    const byte* ids = zox_tst_vc_ids;
+    const entity* ids = zox_tst_vc_ids;
     const byte length = octree_size(zox_getv(zox_tst_vc_terrain, NodeDepth));
     // the tree
     const int tx = zox_tst_vc_columns[0].x, tz = zox_tst_vc_columns[0].z, ground = zox_tst_vc_columns[0].height;

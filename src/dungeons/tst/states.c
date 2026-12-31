@@ -8,15 +8,13 @@
 //  - once it's done: A and L carved as the layout says at their detail (dungeon_voxel_at), on to their light; F on
 //      to its light untouched
 //  - A unloaded (deleted) and generated again: the same voxels
-//  - C: a chest's chunk at full detail with block data: the realm's chest block there (BlockChest, 8), its direction
+//  - C: a chest's chunk at full detail with block data: the realm's chest block there (BlockChest), its direction
 //      its block data's; CL: the same at a lod, no chest (a model doesn't show at lods)
-//  - the player's edit kept through the save lifecycle: A's regenerated chunk edited (block 9 in its entrance room's
+//  - the player's edit kept through the save lifecycle: A's regenerated chunk edited (another block in its entrance room's
 //      air), saved by chunk3_save_system (Saver Edited ChunkUpdate) into the realm's folder; S, a new chunk at its
 //      position, loaded by chunk3_load_system (Saver Initialize): Loaded, no dungeons step (its observer skips Loaded),
 //      its voxels the saved ones, the edit kept (carved again, the edit would be air)
-#define zox_tst_dcs_wall 7
-#define zox_tst_dcs_edit 9
-#define zox_tst_dcs_chest 8
+static entity zox_tst_dcs_stone, zox_tst_dcs_wall, zox_tst_dcs_chest, zox_tst_dcs_edit;   // its realm's blocks
 static entity zox_tst_dcs_region, zox_tst_dcs_terrain, zox_tst_dcs_tunk;
 static entity zox_tst_dcs_c, zox_tst_dcs_cl;
 static entity zox_tst_dcs_realm, zox_tst_dcs_a, zox_tst_dcs_l, zox_tst_dcs_f, zox_tst_dcs_s, zox_tst_dcs_a2;
@@ -42,9 +40,10 @@ static entity zox_tst_dcs_spawn_chunk(ecs* world, int3 position, byte depth, byt
         zox_tst_generate_from(world, e, done, 3);
     }
     initialize_voxel_lock(world, e);   // unlocked (a lock added bare can hold old memory)
+    zox_set(e, ChunkBlocks, { 0 });
     zox_add(e, VoxelNode);
     const chunk_voxels node = chunk_voxels_of(world, e);
-    *node.tree = octree_leaf(1);
+    set_chunk_voxel(node, 0, byte3_zero, zox_tst_dcs_stone, 0);
     zox_set_link(world, e, TunkLink, zox_tst_dcs_tunk);
     return e;
 }
@@ -64,31 +63,39 @@ static int zox_tst_dcs_wrong(ecs* world, entity chunk, int* carved) {
     for (p.x = 0; p.x < length; p.x++) for (p.y = 0; p.y < length; p.y++) for (p.z = 0; p.z < length; p.z++) {
         const int3 v_low = int3_add(low, int3_scale(byte3_to_int3(p), blocks));
         const byte voxel = dungeon_voxel_at(boxes, count, v_low, int3_add(v_low, int3_single(blocks - 1)));
-        const byte expected = voxel == dungeon_voxel_air ? 0 : voxel == dungeon_voxel_none ? 1 : zox_tst_dcs_wall;     // its realm has walls alone
-        const byte value = chunk_voxel(node, depth, p);
+        const entity expected = voxel == dungeon_voxel_air ? 0 : voxel == dungeon_voxel_none ? zox_tst_dcs_stone : zox_tst_dcs_wall;     // its realm has walls alone
+        const entity value = chunk_voxel(node, depth, p);
         // a glow stone's place: its realm's glow stone, or its wall where the realm has none
-        wrong += voxel == dungeon_voxel_light ? value == 0 || value == 1 : value != expected;
+        wrong += voxel == dungeon_voxel_light ? value == 0 || value == zox_tst_dcs_stone : value != expected;
         *carved += !value;
     }
     return wrong;
 }
 
+// a block of its realm's, its ID what a chunk's file says it by
+static entity zox_tst_dcs_block(ecs* world, entity realm, const char* id) {
+    const entity e = zox_new();
+    zox_set_name(e, id);
+    zox_set_parent(world, e, realm);
+    add_to_BlockLinks(zox_getm(realm, BlockLinks), e);
+    return e;
+}
+
 byte zox_tst_dungeon_chunk_states_ready(ecs* world) {
     if (!zox_tst_dcs_region) {
         const entity realm = zox_tst_dcs_realm = zox_new();
+        zox_set(realm, BlockLinks, { 0 });
         // its saves' folder, no chunk file left from a run before
         char folder[256];
         snprintf(folder, sizeof(folder), "%s", zox_tst_path("dungeon_saves"));
         create_new_directory(folder);
         set_FolderPath(world, realm, folder);
-        const entity wall = zox_new();
+        zox_tst_dcs_stone = zox_tst_dcs_block(world, realm, "block_stone");
+        zox_tst_dcs_edit = zox_tst_dcs_block(world, realm, "block_edit");
+        const entity wall = zox_tst_dcs_wall = zox_tst_dcs_block(world, realm, "block_wall");
         zox_add(wall, BlockDungeonBricks);
-        zox_setv(wall, BlockIndex, zox_tst_dcs_wall);
-        zox_set_parent(world, wall, realm);
-        const entity chest = zox_new();
+        const entity chest = zox_tst_dcs_chest = zox_tst_dcs_block(world, realm, "block_chest");
         zox_add(chest, BlockChest);
-        zox_setv(chest, BlockIndex, zox_tst_dcs_chest);
-        zox_set_parent(world, chest, realm);
         zox_tst_dcs_terrain = zox_new();
         zox_set_parent(world, zox_tst_dcs_terrain, realm);
         zox_set_link(world, zox_tst_dcs_terrain, RealmLink, realm);     // the load's way to its folder (save's: parent)
@@ -212,7 +219,7 @@ void zox_tst_dungeon_chunk_states_check(ecs* world) {
         const DungeonChestSpot* chest = &zox_tst_dcs_layout.chests[0];
         const int3 chunk_block = int3_scale(zox_getv(zox_tst_dcs_c, ChunkPosition), 16);
         const byte3 local = int3_to_byte3(int3_sub(chest->at, chunk_block));
-        const byte voxel = chunk_voxel(chunk_voxels_of(world, zox_tst_dcs_c), 4, local);
+        const entity voxel = chunk_voxel(chunk_voxels_of(world, zox_tst_dcs_c), 4, local);
         const byte data = get_block_data(zox_get(zox_tst_dcs_c, BlockDatas), local);
         zox_tst_check(voxel == zox_tst_dcs_chest && data == 1 + chest->direction,
             "C's chest voxel [%i] data [%i], expected [%i] [%i]", voxel, data, zox_tst_dcs_chest, 1 + chest->direction);
@@ -238,7 +245,7 @@ void zox_tst_dungeon_chunk_states_check(ecs* world) {
     for (p.x = 0; p.x < 16; p.x++) for (p.y = 0; p.y < 16; p.y++) for (p.z = 0; p.z < 16; p.z++) {
         differ += chunk_voxel(saved, 4, p) != chunk_voxel(loaded, 4, p);
     }
-    const byte edit = chunk_voxel(loaded, 4, int3_to_byte3(zox_tst_dcs_edit_at));
+    const entity edit = chunk_voxel(loaded, 4, int3_to_byte3(zox_tst_dcs_edit_at));
     zox_tst_check(edit == zox_tst_dcs_edit && !differ, "S isn't as saved: its edit [%i], [%i] voxels differ", edit, differ);
     remove(zox_tst_dcs_file);
 }

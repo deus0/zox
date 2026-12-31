@@ -48,7 +48,7 @@ static entity zox_tst_perf_terrain(ecs* world, zox_tst_tc_solid_fun is_solid) {
 }
 
 // all of its chunks as a grid, gathered once: a query below costs what it asks alone (gather_body: what it costs a body)
-static collider_grid3 zox_tst_vq_grid(ecs* world, entity terrain, link_table* cells,
+static collider_grid3 zox_tst_vq_grid(ecs* world, entity terrain, entity_table* cells,
     collider_tree3 trees[zox_tst_vq_side * zox_tst_vq_side]) {
     collider_grid3 grid = voxel_ground(world, terrain, cells);
     const int side = octree_size(grid.depth), half = zox_tst_vq_side / 2 * side;
@@ -77,12 +77,12 @@ static int zox_tst_vq_cells_today(collider_grid3* grid, int3 from, int3 to) {
 }
 
 // the solid blocks of a node in a range, both in its chunk's blocks
-static int zox_tst_vq_walk(VoxelNode node, link_table* solid, int size, int3 at, int3 from, int3 to) {
+static int zox_tst_vq_walk(VoxelNode node, entity_table* solid, int size, int3 at, int3 from, int3 to) {
     if (at.x > to.x || at.y > to.y || at.z > to.z || at.x + size <= from.x || at.y + size <= from.y || at.z + size <= from.z) {
         return 0;
     }
     if (size == 1 || !octree_is_open(node)) {
-        return !link_table_get(solid, octree_value(node)) ? 0 :
+        return !entity_table_get(solid, octree_value(node)) ? 0 :
             (int_min(at.x + size - 1, to.x) - int_max(at.x, from.x) + 1) *
             (int_min(at.y + size - 1, to.y) - int_max(at.y, from.y) + 1) *
             (int_min(at.z + size - 1, to.z) - int_max(at.z, from.z) + 1);
@@ -180,9 +180,9 @@ static void zox_tst_perf_voxel_queries_check(ecs* world) {
     // both spawned before either is gathered: a new chunk moves the others' octrees
     const entity terrain = zox_tst_perf_terrain(world, zox_tst_perf_ground);
     const entity terrain_flat = zox_tst_perf_terrain(world, zox_tst_perf_flat);
-    link_table cells = { 0 }, flat_cells = { 0 };
-    block_table(cells, zox_get_link(world, terrain, RealmLink), block_cell_of);
-    block_table(flat_cells, zox_get_link(world, terrain_flat, RealmLink), block_cell_of);
+    entity_table cells = { 0 }, flat_cells = { 0 };
+    entity_table_of(&cells, world, block_cell_of);
+    entity_table_of(&flat_cells, world, block_cell_of);
     collider_tree3 trees[zox_tst_vq_side * zox_tst_vq_side], flat_trees[zox_tst_vq_side * zox_tst_vq_side];
     collider_grid3 ground = zox_tst_vq_grid(world, terrain, &cells, trees);
     zox_tst_vq_solids(&ground, "block_solid", (int3) { 1, 3, 1 }, (int3) { 6, 2, 1 });
@@ -229,16 +229,15 @@ static void zox_tst_perf_voxel_queries_check(ecs* world) {
     zox_tst_vq_push(&flat, across, "push_out_4_blocks");
     zox_tst_bench_log(&sweep, "sweep", "metre moved");
 
-    const entity realm = zox_get_link(world, terrain, RealmLink);
     const ChunkLinks* chunks = zox_get(terrain, ChunkLinks);
     zox_tst_bench table = { 0 }, gather = { 0 };
-    int gathered = 0, stone = 0;
+    int gathered = 0;
     for (int run = 0; run < zox_tst_vq_runs; run++) {
         double begin = get_time_ms();
         for (int i = 0; i < 1000; i++) {
             cells.ask = NULL;       // as a new one
-            block_table(cells, realm, block_cell_of);
-            stone += link_table_get(&cells, 1);
+            entity_table_of(&cells, world, block_cell_of);
+            entity_table_get(&cells, 1);
         }
         zox_tst_bench_add(&table, get_time_ms() - begin, 1000);
         gathered = 0;

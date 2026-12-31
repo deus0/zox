@@ -68,16 +68,15 @@ static inline void zox_tst_sides_fill(VoxelNode* node, byte depth, byte shape, b
 static inline void zox_tst_sides_faces(byte* faces, VoxelNode* chunk, byte depth, const chunk_voxels* neighbors,
     const byte* neighbor_depths)
 {
-    link_table materials = { 0 };
-    link_table_of(materials, NULL, NULL, 0, block_material_of);     // no realm: all solid
-    ushort* buffer = malloc(voxel_grid_bytes(depth, 0));
+    zox_tst_entity_table(materials, 0, zox_block_material_solid, zox_block_material_solid, zox_block_material_solid);
+    ushort* buffer = malloc(voxel_grid_bytes(depth));
     voxel_grid grid;
     voxel_grid_fill(&grid, buffer, (chunk_voxels) { chunk }, neighbors, neighbor_depths, depth, &materials, zox_block_material_solid);
     const int length = octree_size(depth);
     for (int x = 0; x < length; x++) for (int y = 0; y < length; y++) for (int z = 0; z < length; z++) {
         faces[(x * length + y) * length + z] = voxel_grid_shows(&grid, length, voxel_grid_index(grid.length, x, y, z), x, y, z);
     }
-    free(grid.borders.samples);
+    voxel_grid_free(&grid);
     free(buffer);
 }
 
@@ -183,9 +182,8 @@ static inline void zox_tst_sides_interior() {
         set_VoxelNode(&chunk, depth, (byte3) { x, y, z }, value);
     }
     optimize_reduce_VoxelNode(&chunk);
-    link_table materials = { 0 };
-    link_table_of(materials, NULL, NULL, 0, block_material_of);     // no realm: all solid
-    ushort* buffer = malloc(voxel_grid_bytes(depth, 0));
+    zox_tst_entity_table(materials, 0, zox_block_material_solid, zox_block_material_solid, zox_block_material_solid);
+    ushort* buffer = malloc(voxel_grid_bytes(depth));
     voxel_grid grid;
     chunk_voxels neighbors[6] = { { NULL } };
     byte neighbor_depths[6] = { 0 };
@@ -208,7 +206,7 @@ static inline void zox_tst_sides_interior() {
         wrong += actual != expected;
     }
     zox_tst_check(!wrong, "interior: [%i] voxels' faces differ from direct voxel reads", wrong);
-    free(grid.borders.samples);
+    voxel_grid_free(&grid);
     free(buffer);
     collapse_VoxelNode(&chunk);
 }
@@ -246,10 +244,9 @@ static inline void zox_tst_sides_mesh_case(byte shape) {
         neighbors[d] = (chunk_voxels) { &neighbour };
         neighbor_depths[d] = depth;
     }
-    link_table materials = { 0 }, levels = { 0 };
-    link_table_of(levels, NULL, NULL, 0, block_level_of);
-    link_table_of(materials, NULL, NULL, 0, block_material_of);     // no realm: all solid
-    ushort* buffer = malloc(voxel_grid_bytes(depth, 0));
+    zox_tst_entity_table(levels, 0);
+    zox_tst_entity_table(materials, 0, zox_block_material_solid, zox_block_material_solid, zox_block_material_solid);
+    ushort* buffer = malloc(voxel_grid_bytes(depth));
     voxel_grid grid;
     voxel_grid_fill(&grid, buffer, (chunk_voxels) { &chunk }, neighbors, neighbor_depths, depth, &materials, zox_block_material_solid);
     mesh_uvs_build_data mesh = {
@@ -321,7 +318,7 @@ static inline void zox_tst_sides_mesh_case(byte shape) {
     dispose_float3_array_d(mesh.vertices);
     dispose_float2_array_d(mesh.uvs);
     dispose_color_array_d(mesh.color_rgbs);
-    free(grid.borders.samples);
+    voxel_grid_free(&grid);
     free(buffer);
     collapse_VoxelNode(&neighbour);
     collapse_VoxelNode(&chunk);
@@ -415,9 +412,8 @@ void zox_tst_chunk_lod_faces_check(ecs* world) {
     for (byte test = 0; test < sizeof(depth_pairs) / sizeof(depth_pairs[0]); test++) {
     const byte depth = depth_pairs[test][0], fine_depth = depth_pairs[test][1];
     const int length = octree_size(depth), fine_length = octree_size(fine_depth);
-    link_table materials = { 0 }, levels = { 0 };
-    link_table_of(levels, NULL, NULL, 0, block_level_of);
-    link_table_of(materials, NULL, NULL, 0, block_material_of);     // no realm: all solid
+    zox_tst_entity_table(levels, 0);
+    zox_tst_entity_table(materials, 0, zox_block_material_solid, zox_block_material_solid, zox_block_material_solid);
     for (byte d = 0; d < 6; d++) {
         const byte axis = d / 2, positive = d & 1, a = axis == 0 ? 1 : 0, b = axis == 2 ? 1 : 2;
         VoxelNode chunk, fine;
@@ -445,7 +441,7 @@ void zox_tst_chunk_lod_faces_check(ecs* world) {
         byte neighbor_depths[6] = { depth, depth, depth, depth, depth, depth };
         neighbors[d].tree = &fine;
         neighbor_depths[d] = fine_depth;
-        ushort* buffer = malloc(voxel_grid_bytes(depth, 0));
+        ushort* buffer = malloc(voxel_grid_bytes(depth));
         voxel_grid grid;
         voxel_grid_fill(&grid, buffer, (chunk_voxels) { &chunk }, neighbors, neighbor_depths, depth, &materials, zox_block_material_solid);
         mesh_uvs_build_data mesh = {
@@ -477,7 +473,7 @@ void zox_tst_chunk_lod_faces_check(ecs* world) {
         dispose_float3_array_d(mesh.vertices);
         dispose_float2_array_d(mesh.uvs);
         dispose_color_array_d(mesh.color_rgbs);
-        free(grid.borders.samples);
+        voxel_grid_free(&grid);
         free(buffer);
         collapse_VoxelNode(&fine);
         collapse_VoxelNode(&chunk);
@@ -540,9 +536,8 @@ entity zox_tst_lod_side_mesh = 0, zox_tst_lod_old = 0, zox_tst_lod_neighbor_mate
 byte zox_tst_lod_stage = 0;
 
 static int zox_tst_lod_side_faces(ecs* world, entity chunk, entity mesh, byte depth) {
-    link_table materials = { 0 };
-    link_table_of(materials, NULL, NULL, 0, block_material_of);     // no realm: all solid
-    ushort* buffer = malloc(voxel_grid_bytes(depth, 0));
+    zox_tst_entity_table(materials, 0, zox_block_material_solid, zox_block_material_solid, zox_block_material_solid);
+    ushort* buffer = malloc(voxel_grid_bytes(depth));
     voxel_grid grid;
     chunk_voxel_grid(world, chunk, mesh, depth, &materials, zox_block_material_solid, buffer, &grid);
     const int length = octree_size(depth);
@@ -552,7 +547,7 @@ static int zox_tst_lod_side_faces(ecs* world, entity chunk, entity mesh, byte de
         faces += (voxel_grid_shows(&grid, length, voxel_grid_index(grid.length, x, y, z), x, y, z) >>
             direction_right) & 1;
     }
-    free(grid.borders.samples);
+    voxel_grid_free(&grid);
     free(buffer);
     return faces;
 }

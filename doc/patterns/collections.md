@@ -5,7 +5,7 @@ Choose by lifetime and by what can change during the walk.
 | Need | Use | Owner |
 |---|---|---|
 | Read matching entities | System fields, children, links or `zox_each_begin(T)` | ECS lends the rows for this pass |
-| Ask something about a list's entities by their place, thousands of times in a function (a voxel's block) | `link_table_of` ([link_table.c](../../src/collections/link_table.c)), for blocks `block_table` | The function's stack, each entity asked once when met |
+| Ask something about an entity thousands of times in a function (what a voxel's block is) | `entity_table_of` ([entity_table.c](../../src/collections/entity_table.c)) | The function's stack, each entity asked once when met |
 | Move or delete rows in an immediate pass | `zox_each_collect` or `zox_children_collect` | Caller disposes the growable array |
 | Keep a variable-length buffer on an entity | `zoxc_arrayd` with `zoxd_arrayd` | Component lifecycle owns the allocation |
 | Keep bytes that are saved or shared | `zoxc_bytes` with `zoxd_bytes` | The same array, and [trees](../engine/trees.md) can write it once it's marked `Saved` or `Shared` |

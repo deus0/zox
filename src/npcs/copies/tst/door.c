@@ -28,18 +28,18 @@ static entity zox_tst_lan_door_npc(ecs* world) {
 // a place for the door, with 4 level blocks before it and after: 0 till the land's there. The same on each machine, as the land is
 static byte zox_tst_lan_door_ground(ecs* world, entity terrain, entity realm, int3* base) {
     const int length = octree_size(zox_getv(terrain, NodeDepth));
-    const byte door = zox_getv(zox_tst_air_block(world, zox_id(BlockDoor)), BlockIndex);
+    const entity door = zox_tst_air_block(world, zox_id(BlockDoor));
     for (int x = 0; x < length; x++) {
         *base = (int3) { x, 3 * length, length / 2 };
-        while (base->y > -3 * length && !block_is_solid_at(world, terrain, realm, *base)) {
+        while (base->y > -3 * length && !block_is_solid_at(world, terrain, *base)) {
             base->y--;
         }
         base->y++;
         byte level = multi_block_fits(world, terrain, realm, *base, door, 0);
         for (int z = -4; z <= 4 && level; z++) {
             const int3 at = { x, base->y, base->z + z };
-            level = block_is_solid_at(world, terrain, realm, (int3) { at.x, at.y - 1, at.z }) && !block_is_solid_at(world, terrain, realm, at) &&
-                !block_is_solid_at(world, terrain, realm, (int3) { at.x, at.y + 1, at.z });
+            level = block_is_solid_at(world, terrain, (int3) { at.x, at.y - 1, at.z }) && !block_is_solid_at(world, terrain, at) &&
+                !block_is_solid_at(world, terrain, (int3) { at.x, at.y + 1, at.z });
         }
         if (level) {
             return 1;
@@ -119,9 +119,9 @@ static byte zox_tst_network_lan_door_ready(ecs* world) {
                     zox_delete(e);
                 }
             zox_each_end();
-            const byte door = zox_getv(zox_tst_air_block(world, zox_id(BlockDoor)), BlockIndex);
+            const entity door = zox_tst_air_block(world, zox_id(BlockDoor));
             zox_tst_check(multi_block_place(world, terrain, realm, zox_tst_lan_door.base, door, 0, 0), "the door wasn't placed");
-            const byte bricks = zox_getv(zox_tst_air_block(world, zox_id(BlockBricks)), BlockIndex);
+            const entity bricks = zox_tst_air_block(world, zox_id(BlockBricks));
             for (int x = -zox_tst_lan_door_wall; x <= zox_tst_lan_door_wall; x++) for (int y = 0; x && y < 3; y++) {
                 const int3 at = { zox_tst_lan_door.base.x + x, zox_tst_lan_door.base.y + y, zox_tst_lan_door.base.z };
                 terrain_queue_voxel_from(world, terrain, at, bricks, 0, zox_voxel_origin_player);
@@ -139,7 +139,7 @@ static byte zox_tst_network_lan_door_ready(ecs* world) {
         const byte there = zox_tst_lan_door.npc && float3_distance(zox_getv(zox_tst_lan_door.npc, Position3D),
             zox_tst_lan_door_at(world, -3, zox_getv(zox_tst_lan_door.npc, Bounds3D).y)) < 0.5f;
         int3 found;
-        if (!there || !door_at(world, terrain, realm, top, &found) || !int3_equals(found, base) || !zox_tst_meet("before")) {
+        if (!there || !door_at(world, terrain, top, &found) || !int3_equals(found, base) || !zox_tst_meet("before")) {
             return 0;
         }
         zox_tst_check(!terrain_active_at(world, terrain, base), "the door was open to begin with");

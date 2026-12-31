@@ -42,11 +42,11 @@ exact files, what to add, a test with the values it must see, and when it's done
 ## Facts you'll need
 
 - **The water block** is the realm child with the `BlockWater` tag (src/terrains/voxel/com/_.c). Find it with
-  `zox_get_child_by_id(world, realm, zox_id(BlockWater))`. Its voxel value is `zox_getv(water, BlockIndex)`.
+  `zox_get_child_by_id(world, realm, zox_id(BlockWater))`. A chunk's voxel of water is that entity.
 - **What block a character is in:** every character has `InsideBlock` (a byte: the voxel value where its body is,
   0 for air) and `InsideBlockPosition` (int3). `inside_block_system` (src/terrains/voxel/collisions/sys/inside.c) sets
   them each frame and adds the tag `InsideBlockDirty` when they change. So "the character is in water" is
-  `zox_getv(character, InsideBlock) == water_index`.
+  `zox_getv(character, InsideBlock) == water`.
 - **A voxel anywhere:** `terrain_voxel_at(world, terrain, block)` (src/chunks/chunks3/fun/voxel_at.c) returns the
   voxel value at a world block position, -1 if its chunk isn't loaded. A world position to a block position:
   `real_position_to_block_position(position, zox_getv(terrain, BlockScale))`.
@@ -107,7 +107,7 @@ sound. Climbing out makes a small one.
 2. In water_splash.c write an observer function `water_splash_event(iter* it)` copying the shape of
    `terrain_callback_inside_block` (src/terrains/voxel/collisions/eve/inside_block.c). For each entity:
    - get its terrain (`zox_get_link(world, e, TerrainLink)`), its realm (`zox_get_parent(world, terrain)`), the
-     water block and its index;
+     water block;
    - keep the last block it was in: add a component `zoxc_byte(InsideBlockLast);` in src/terrains/voxel/com/_.c (with
      `zoxd_byte(InsideBlockLast);` in that file's `zox_components_terrain`), and `zox_setv(e, InsideBlockLast, 0)`
      where characters get `InsideBlock` (src/characters/characters3/pre/character.c, next to
@@ -152,7 +152,7 @@ src/terrains/voxel/collisions/sys/_.c after `inside_block_system`.
 2. Write `water_physics_system`, reading `[in] blocks.InsideBlock`, `[in] physics3.Gravity3D`,
    `[out] physics3.Velocity3D`, `[out] physics3.Acceleration3D`. Register it with
    `zox_system_1(water_physics_system, zoxp_physics, ...)` (`zoxp_physics` so it runs with the physics).
-3. For each entity whose `InsideBlock` is the water index:
+3. For each entity whose `InsideBlock` is the water block:
    - take back most of gravity: `acceleration->value = float3_add(acceleration->value, float3_scale(gravity->value, zox_water_gravity_scale - 1));`
    - slow it down, the same at any frame rate: `const float keep = expf(-zox_water_drag * zox_delta_time);` then
      `velocity->value = float3_scale(velocity->value, keep);`
@@ -191,7 +191,7 @@ vignette. It goes back when the camera comes out.
    `zox_system_1(camera_underwater_system, zoxp_update, ...)`.
 3. For each camera: its terrain is `zox_get_link(world, e, StreamLink)` (skip if not valid). The voxel at the
    camera: `terrain_voxel_at(world, terrain, real_position_to_block_position(position->value, scale))`. It's under
-   water if that's the water index.
+   water if that's the water block.
 4. Going under (no `CameraUnderwater` tag yet, now under water):
    - remember the fog to go back to: add a `zoxc_color_rgb(FogColorAbove);` component next to the tag, and set it
      to the camera's `FogColor` now;

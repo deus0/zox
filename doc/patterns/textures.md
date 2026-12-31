@@ -43,7 +43,7 @@ bash bsh/tool.sh view_texture_graph grass
 - `fill`, then `specks`, `cells` (stones) or `ripples`. They go on from one tile to the next
 - `edge` is along the `sides` that have nothing past them, `corners` rounds them. The block says which are open ([looks by place](../design/blocks.md#looks-by-place))
 - `shown=odd`: only on the odd one now and then
-- `spill ragged=2.5`, last: bits of it lie over a neighbour of another kind. Of two that both do, the lower `BlockIndex` lies over the other
+- `spill ragged=2.5`, last: bits of it lie over a neighbour of another kind. Of two that both do, the lower `TilemapIndex` lies over the other
 - A game spawns it with `spawn_block2_graph`
 
 ## A character

@@ -3,7 +3,6 @@ entity spawn_block_vox(
     entity prefab,
     entity block,
     entity vox,
-    ushort block_index,
     byte render_depth,
     byte render_disabled,
     byte3 positionl,
@@ -15,7 +14,6 @@ entity spawn_block_vox(
     zox_setv(e, BlockScale, scale);
     zox_setv(e, RenderDepth, render_depth);
     zox_set_tag(e, Invisible, render_disabled);
-    zox_setv(e, BlockIndex, block_index);
     zox_setv(e, VoxelLocalPosition, positionl);
     zox_setv(e, CloneVox, 1);
     zox_set_link(world, e, CloneVoxLink, vox);

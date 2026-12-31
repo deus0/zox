@@ -57,7 +57,7 @@ byte zox_tst_place_mesh_ready(ecs* world) {
             return 1;
         }
         VoxelNodeQueue* queue = zox_getm(zox_tst_pmesh_chunk, VoxelNodeQueue);
-        const byte index = zox_getv(bricks, BlockIndex);
+        const entity index = bricks;
         a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .value = index, .position = (byte3) { length / 2, length / 2, length / 2 } });
         a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .value = index, .position = byte3_zero });
         zox_tst_pmesh_stage = 1;

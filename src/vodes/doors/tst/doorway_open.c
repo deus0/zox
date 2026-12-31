@@ -13,7 +13,7 @@ static byte zox_tst_doorway_open_door(ecs* world, entity chunk) {
     const int3 c = zox_getv(chunk, ChunkPosition);
     const int3 base = { c.x * length + 8, c.y * length + 4, c.z * length + 7 };
     if (zox_tst_doorway_open_stage == 0) {
-        const byte door = zox_getv(zox_tst_fplace_block(world, realm, zox_id(BlockDoor)), BlockIndex);
+        const entity door = zox_tst_fplace_block(world, realm, zox_id(BlockDoor));
         zox_tst_check(zox_tst_place_supported(world, terrain, realm, base, door, 1), "the door wasn't placed");
         zox_tst_doorway_open_stage = 1;
         return 0;
@@ -24,7 +24,7 @@ static byte zox_tst_doorway_open_door(ecs* world, entity chunk) {
         if (!zox_valid(vode) || !zox_has(vode, DoorOpen)) {
             return 0;
         }
-        zox_tst_check(door_toggle(world, terrain, realm, base), "the door didn't open");
+        zox_tst_check(door_toggle(world, terrain, base), "the door didn't open");
         zox_tst_doorway_open_vode = vode;
         zox_tst_doorway_open_stage = 2;
         return 0;

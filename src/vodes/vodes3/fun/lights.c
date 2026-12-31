@@ -5,7 +5,7 @@
 //  - brightness is light / 255, the same as terrain vertex colors (build_smooth_lights_system)
 
 // a chunk's lights, voxels and block actives, its neighbors' and the realm's solidity, read once for its block voxes
-//  - solidity: made by who begins it, once it has (block_table: its bytes are on their stack)
+//  - solidity: made by who begins it, once it has (entity_table)
 typedef struct {
     const LightOctree* lights;
     const LightOctree* neighbor_lights[6];
@@ -15,7 +15,7 @@ typedef struct {
     chunk_voxels neighbor_voxels[6];
     const ActiveOctree* actives;
     const ActiveOctree* neighbor_actives[6];
-    link_table solidity;
+    entity_table solidity;
     byte depth;
     spinlock* locks[14];                       // the chunk's and its neighbors' LightLock and VoxelNodeLock, each once
     byte lock_count;
@@ -121,7 +121,7 @@ float get_block_vox_brightness(ecs* world, entity chunk, byte3 position, byte ch
     if (!block_vox_lighting_begin(world, chunk, &l)) {
         return channel == zox_light_block ? 0 : 1;
     }
-    block_table(l.solidity, zox_get_link(world, chunk, BlockManagerLink), block_solidity_of);
+    entity_table_of(&l.solidity, world, block_solidity_of);
     const float brightness = block_vox_light_to_brightness(get_block_vox_light(&l, position, channel));
     zox_octree_locks_read_end(l.locks, l.lock_count);
     return brightness;
@@ -133,7 +133,7 @@ void set_block_vox_brightness(ecs* world, entity chunk, byte3 position, entity e
     block_vox_lighting l;
     const byte lit = block_vox_lighting_begin(world, chunk, &l);
     if (lit) {
-        block_table(l.solidity, zox_get_link(world, chunk, BlockManagerLink), block_solidity_of);
+        entity_table_of(&l.solidity, world, block_solidity_of);
     }
     zox_setv(e, Brightness, lit ? block_vox_light_to_brightness(get_block_vox_light(&l, position, zox_light_sky)) : 1);
     zox_setv(e, BlockBrightness, lit ? block_vox_light_to_brightness(get_block_vox_light(&l, position, zox_light_block)) : 0);
@@ -160,8 +160,8 @@ FaceLights block_crack_face_lights(ecs* world, entity chunk, byte3 position, flo
     fetch_nearby_lights(world, nearby, sky, lights_locks);
     fetch_nearby_block_lights(world, nearby, blocks);
     fetch_nearby_voxels(world, nearby, voxels, voxels_locks);
-    link_table solidity = { 0 };
-    block_table(solidity, zox_get_link(world, chunk, BlockManagerLink), block_solidity_of);
+    entity_table solidity = { 0 };
+    entity_table_of(&solidity, world, block_solidity_of);
     const byte depth = zox_getv(chunk, NodeDepth);
     byte has_blocks = 0;
     for (byte i = 0; i < 27; i++) {
@@ -193,7 +193,7 @@ void relight_block_voxes(ecs* world, entity chunk) {
     block_vox_lighting l;
     const byte lit = block_vox_lighting_begin(world, chunk, &l);
     if (lit) {
-        block_table(l.solidity, zox_get_link(world, chunk, BlockManagerLink), block_solidity_of);
+        entity_table_of(&l.solidity, world, block_solidity_of);
     }
     if (!zox_valid(chunk)) {
         return;

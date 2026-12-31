@@ -90,13 +90,15 @@ void maps_slice_write(ecs* world, entity terrain) {
             highest--;
         }
         const char* last = NULL;
-        int last_voxel = 0, from = -top;
+        int from = -top;
+        entity last_voxel = 0;
         for (int y = -top; y <= top; y++) {
-            const int voxel = y < top ? terrain_voxel_at(world, terrain, (int3) { at.x, y, at.y }) : 0;
-            const char* kind = y == top ? NULL : voxel < 0 ? "missing" : voxel ? "block" : y > highest ? "sky" :
+            entity voxel = 0;
+            const byte known = y == top || terrain_voxel_known(world, terrain, (int3) { at.x, y, at.y }, &voxel);
+            const char* kind = y == top ? NULL : !known ? "missing" : voxel ? "block" : y > highest ? "sky" :
                 cave_voxel_open(&caves, (int3) { at.x, y, at.y }, 1) ? "cave" : zone;
             if (last && (kind != last || voxel != last_voxel)) {
-                fprintf(runs, "%i\t%i\t%i\t%s\t%i\n", i, from, y - 1, last, last_voxel);
+                fprintf(runs, "%i\t%i\t%i\t%s\t%s\n", i, from, y - 1, last, last_voxel ? zox_get_name(last_voxel) : "");
                 from = y;
             }
             last = kind;

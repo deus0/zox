@@ -20,7 +20,7 @@ static inline byte zox_tst_eneigh_building(ecs* world, int3 position) {
 }
 
 static inline void zox_tst_eneigh_place(ecs* world, int3 chunk, byte3 position) {
-    const byte solid = zox_tst_chunks_block(world, zox_block_material_solid, 0);
+    const entity solid = zox_tst_chunks_block(world, zox_block_material_solid, 0);
     a_VoxelNodeQueue(zox_getm(zox_tst_chunk_at(world, chunk), VoxelNodeQueue), (VoxelNodeUpdate) { .value = solid, .position = position });
 }
 

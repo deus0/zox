@@ -1,5 +1,5 @@
 #ifdef zox_tests
-zoxc_arrayd(TestMeshBorder, ushort);
+zoxc_arrayd(TestMeshBorder, uint);     // what each voxel on its six sides is to a mesh (gpu_mesh_block: its material, height)
 byte zox_test_capture_mesh_border = 0;
 #endif
 zox_tag(ModelBakeNode);     // a texture graph's: one side of its "model" drawn, its depths kept (fun/model_bake.c)

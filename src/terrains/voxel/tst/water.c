@@ -116,7 +116,7 @@ byte zox_tst_water_block_ready(ecs* world) {
         VoxelNodeQueue* queue = zox_getm(zox_tst_water_chunk, VoxelNodeQueue);
         for (byte i = 0; i < zox_tst_water_pool_count; i++) {
             const byte is_water = zox_tst_water_pool[i].w;
-            a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .value = zox_getv(is_water ? water : bricks, BlockIndex),
+            a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .value = is_water ? water : bricks,
                 .position = (byte3) { zox_tst_water_pool[i].x, zox_tst_water_pool[i].y, zox_tst_water_pool[i].z } });
         }
         const entity texture = zox_get_child_by_id(world, water, zox_id(Texture));
@@ -235,7 +235,7 @@ void zox_tst_water_block_check(ecs* world) {
 }
 
 // the realm's water block's index, 0 if none
-static inline byte zox_tst_sea_water_id(ecs* world, entity terrain) {
+static inline entity zox_tst_sea_water_id(ecs* world, entity terrain) {
     const entity water = zox_get_child_by_id(world, zox_get_parent(world, terrain), zox_id(BlockWater));
-    return zox_valid(water) ? zox_getv(water, BlockIndex) : 0;
+    return zox_valid(water) ? water : 0;
 }

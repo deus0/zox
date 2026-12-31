@@ -2,7 +2,7 @@
 static void tile_mesh2_blocks(ecs* world, entity atlas, PlaceBlocks* blocks) {
     zox_each_link(world, atlas, TilemapTextureLinks, texture) {
         const entity block = get_block_link(world, texture);
-        if (block && !blocks->blocks[zox_getv(block, BlockIndex)]) {
+        if (block && !blocks->blocks[zox_getv(block, TilemapIndex)]) {
             place_blocks_add(world, blocks, block);
         }
     }
@@ -79,7 +79,7 @@ void liquid_mesh2_build_system(iter* it) {
         if (liquid) {
             const TileNode* around[9];
             tile_mesh2_around(world, up_TileNode_e, up_Chunk2Position->value, up_TileNode, around);
-            build_liquid_mesh2(around, zox_getv(liquid, BlockIndex), vertices, uvs, indices);
+            build_liquid_mesh2(around, zox_getv(liquid, TilemapIndex), vertices, uvs, indices);
             zox_add(e, MeshDirty);
         }
         generate_end(world, e, zox_id(GenerateTileMesh2));

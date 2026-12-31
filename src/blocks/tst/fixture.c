@@ -26,7 +26,7 @@ entity zox_tst_blocks_add(ecs* world, entity manager, byte material, color fill)
     zox_set_parent(world, block, manager);
     BlockLinks* blocks = zox_getm(manager, BlockLinks);
     add_to_BlockLinks(blocks, block);
-    zox_setv(block, BlockIndex, blocks->length);
+    zox_setv(block, TilemapIndex, blocks->length);
     char id[block_id_max];
     snprintf(id, sizeof(id), "block_fixture_%i", blocks->length);
     zox_set_name(block, id);

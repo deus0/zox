@@ -41,7 +41,7 @@ that say which values are solid. It doesn't know whose trees they are.
    Where there's no tree it's air.
 3. **Physics answers**: `physics2_land` takes away the speed into what was hit and sets `Grounded`.
 
-In 3D it's `collider_grid3`: a block of octrees along x, y and z, and a table (`link_table`) of what a value is to a body
+In 3D it's `collider_grid3`: a block of octrees along x, y and z, and a table (`entity_table`) of what a value is to a body
 (`collider_cell_solid`, `_open` a door, let through when it's on in the tree's second one, `_step` stairs). A tree may be
 coarser than the grid.
 

@@ -89,7 +89,7 @@ void heat_paint_system(iter* it) {
         const int length = octree_size(depth), wide = length + navi_side * 2, tall = length + navi_under + 1;
         byte kinds[wide * wide * tall];
         const NaviGround ground = { length, wide, tall, kinds };
-        navi_ground_read(world, terrain, realm, position->value, &ground);
+        navi_ground_read(world, terrain, position->value, &ground);
         HeatPlace places[length * length * length / 2];
         const int count = heat_places(&ground, octree, depth, places, length * length * length / 2);
         if (count) {

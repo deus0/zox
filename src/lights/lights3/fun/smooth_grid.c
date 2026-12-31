@@ -5,7 +5,8 @@
 typedef struct {
     voxel_borders borders;
     byte* lights;
-    ushort* voxels;
+    ushort* voxels;     // places in kinds, its own list (chunk_voxels_fill)
+    ChunkBlocks kinds;
     int length;         // the chunk's voxels a side at depth, + 2
     byte present[27];   // which of the 27 chunks have lights, a missing one reads as past the world
     byte voxels_present[27];    // which have voxels, a missing one is air (gpu meshing culls faces into it)
@@ -23,7 +24,7 @@ static inline byte smooth_grid_lit(const LightOctree* lights) {
 
 #define smooth_grid_depth_max 5
 
-static inline ushort smooth_surface_voxel(
+static inline entity smooth_surface_voxel(
     const chunk_voxels* voxels,
     spinlock** locks,
     sbyte3 chunk,
@@ -43,7 +44,7 @@ static inline ushort smooth_surface_voxel(
         return 0;
     }
     spin_lock_read(locks[index]);
-    const ushort voxel = chunk_voxel(root, depth, local);
+    const entity voxel = chunk_voxel(root, depth, local);
     spin_unlock_read(locks[index]);
     return voxel;
 }
@@ -157,6 +158,14 @@ static inline void smooth_grid_surface_fill(
         position, chunk, voxels, voxels_locks);
 }
 
+static inline void smooth_grid_free(smooth_grid* grid) {
+    free(grid->lights);
+    free(grid->block);
+    free(grid->borders.samples);
+    dispose_ChunkBlocks(&grid->kinds);
+}
+
+// free it after (smooth_grid_free), filled or not
 static inline byte smooth_grid_fill(
     smooth_grid* grid,
     const LightOctree** lights,
@@ -231,28 +240,31 @@ static inline byte smooth_grid_fill(
         stops[i] = grid->use_neighbor_depths && i != OCTREE_INDEX(0, 0, 0) && grid->voxel_depths[i] < depth ?
             grid->voxel_depths[i] : depth;
     }
-    const uint present = gpu_mesh_grid_fill(grid->voxels, NULL, voxels, voxels_locks, depth, stops, NULL, 0, NULL);
+    const uint present = gpu_mesh_grid_fill(grid->voxels, &grid->kinds, NULL, voxels, voxels_locks, depth, stops, NULL, 0, NULL);
     for (byte i = 0; i < 27; i++) {
         grid->voxels_present[i] = (present >> i) & 1;
     }
-    return 1;
+    return grid->kinds.length || add_to_ChunkBlocks(&grid->kinds, 0);     // no chunk there: air alone
 }
 
 // Unloading a neighbour removes its geometry from the stream, but does not remove the terrain that
 // shaded this face. Keep the one-cell lighting halo until the neighbour supplies fresh samples.
+//  - in the cache: how many slots, the slots, then its own list of blocks (an entity each, two uints). A slot is a place in
+//    that (bits 0-15), its light (16-23) and its blocks' light (24-31): a lamp's light at a chunk's edge kept too
 static inline void smooth_grid_keep_border(smooth_grid* grid, GridBorderSamples* cache, uint previous) {
     const int n = grid->length;
     const int size = n - 2;
     const int samples = n * n * n - size * size * size;
-    // each slot its voxel (bits 0-15), its light (16-23) and its blocks' light (24-31): a lamp's light at a chunk's edge kept
-    //  too
-    if (cache->length != samples) {
-        resize_GridBorderSamples(cache, samples);
+    if (!cache->value || cache->value[0] != (uint) samples) {
+        resize_GridBorderSamples(cache, 1 + samples);
         previous = 0;
     }
-    if (!cache->value || cache->length != samples) {
+    if (!cache->value || cache->length <= samples) {
         return;
     }
+    cache->value[0] = samples;
+    uint* slots = cache->value + 1;
+    const uint* list = slots + samples;
     int slot = 0;
     uint restored = 0;
     for (int x = 0; x < n; x++)
@@ -266,8 +278,10 @@ static inline void smooth_grid_keep_border(smooth_grid* grid, GridBorderSamples*
             const byte j = OCTREE_INDEX(dx, dy, dz);
             const int i = (x * n + y) * n + z;
             if (!grid->present[j] && (previous & (1u << j))) {
-                const uint sample = cache->value[slot];
-                grid->voxels[i] = sample & 65535;
+                const uint sample = slots[slot];
+                entity voxel;
+                memcpy(&voxel, list + (sample & 65535) * 2, sizeof(entity));
+                grid->voxels[i] = grid_block_place(&grid->kinds, voxel);
                 grid->lights[i] = (sample >> 16) & 255;
                 const byte block = sample >> 24;
                 if (block && grid->block_apart && !grid->block) {
@@ -277,15 +291,34 @@ static inline void smooth_grid_keep_border(smooth_grid* grid, GridBorderSamples*
                     grid->block[i] = block;
                 }
                 restored |= 1u << j;
-            } else {
-                cache->value[slot] = grid->voxels[i] | (grid->lights[i] << 16) | ((uint) (grid->block ? grid->block[i] : 0) << 24);
             }
+            slots[slot] = grid->voxels[i] | (grid->lights[i] << 16) | ((uint) (grid->block ? grid->block[i] : 0) << 24);
             slot++;
         }
     }
     for (byte j = 0; j < 27; j++) {
         grid->present[j] |= (restored >> j) & 1;
     }
+    // its own list, only the blocks met in its slots: the grid's holds the whole of 27 chunks'
+    ushort to[grid->kinds.length + 1];
+    memset(to, 0, sizeof(to));
+    entity met[grid->kinds.length + 1];
+    met[0] = 0;
+    int count = 1;
+    for (int i = 0; i < samples; i++) {
+        const ushort place = slots[i] & 65535;
+        if (place && !to[place]) {
+            met[count] = grid->kinds.value[place];
+            to[place] = count++;
+        }
+        slots[i] = (slots[i] & ~65535u) | to[place];
+    }
+    resize_GridBorderSamples(cache, 1 + samples + count * 2);
+    if (cache->length != 1 + samples + count * 2) {
+        resize_GridBorderSamples(cache, 0);
+        return;
+    }
+    memcpy(cache->value + 1 + samples, met, count * sizeof(entity));
 }
 
 // a mesh's borders with the 6 beside it, as cpu sides meet them (build_voxel_sides), after smooth_grid_fill (only its
@@ -298,7 +331,7 @@ static inline void smooth_grid_borders(
     const chunk_voxels* voxels,
     spinlock** voxels_locks,
     byte depth,
-    link_table* materials,
+    entity_table* materials,
     byte material)
 {
     for (byte direction = 0; direction < 6; direction++) {
@@ -311,7 +344,7 @@ static inline void smooth_grid_borders(
         }
         const byte open = drawn == chunk_side_open;
         if (!open) spin_lock_read(voxels_locks[j]);
-        voxel_border_fill(grid->voxels, &grid->borders, voxels[j], depth, drawn, direction, materials, material);
+        voxel_border_fill(grid->voxels, &grid->kinds, &grid->borders, voxels[j], depth, drawn, direction, materials, material);
         if (!open) {
             spin_unlock_read(voxels_locks[j]);
         }

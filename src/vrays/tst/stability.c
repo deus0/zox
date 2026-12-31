@@ -27,11 +27,12 @@ static void zox_tst_raycast_stability_check(ecs* world) {
     zox_setv(chunk, RenderDepth, depth);
     zox_add(chunk, ChunkEntities);
     zox_add(chunk, VoxelNode);
+    zox_set(chunk, ChunkBlocks, { 0 });
     const chunk_voxels voxels = chunk_voxels_of(world, chunk);
     create_VoxelNode(voxels.tree);
     const int length = octree_size(depth);
     for (int x = 0; x < length; x++) for (int z = 0; z < length; z++) {
-        set_chunk_voxel(voxels, depth, (byte3) { x, 7, z }, 1, 0);
+        set_chunk_voxel(voxels, depth, (byte3) { x, 7, z }, block, 0);
     }
     reduce_VoxelNode(voxels.tree);
     zox_set_parent(world, chunk, terrain);
@@ -45,7 +46,7 @@ static void zox_tst_raycast_stability_check(ecs* world) {
         const float3 normal = float3_normalize((float3) { dx, -1, dz });
         RaycastVoxelData data = { 0 };
         CharacterRaycast characters = { 0 };
-        const byte hit = raycast_voxel_node(world, 0, blocks, &links, int3_zero, float3_zero, depth, int3_single(length), 0,
+        const byte hit = raycast_voxel_node(world, 0, &links, int3_zero, float3_zero, depth, int3_single(length), 0,
             (float3) { x, 12, z }, normal, int3_zero, scale, 32, &data, &characters);
         missed += hit == rayhit_none;
         wrong += hit != rayhit_none && data.hit_block != block;

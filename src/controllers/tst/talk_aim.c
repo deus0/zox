@@ -38,8 +38,9 @@ static void zox_tst_ta_is(ecs* world, const char* name, entity caster, entity ex
 // a chunk of a terrain with a plain block at 0 and a door at 1, no meshes
 static entity zox_tst_ta_blocks(ecs* world, entity* realm) {
     *realm = zox_tst_blocks_manager(world);
-    zox_tst_blocks_add(world, *realm, zox_block_material_solid, color_white);
-    zox_add(zox_tst_blocks_add(world, *realm, zox_block_material_solid, color_white), BlockDoor);
+    const entity plain = zox_tst_blocks_add(world, *realm, zox_block_material_solid, color_white);
+    const entity door = zox_tst_blocks_add(world, *realm, zox_block_material_solid, color_white);
+    zox_add(door, BlockDoor);
     const entity terrain = zox_new(), chunk = zox_ins(world, prefab_chunk);
     zox_set_parent(world, terrain, *realm);
     zox_setv(terrain, BlockScale, 1);
@@ -49,9 +50,10 @@ static entity zox_tst_ta_blocks(ecs* world, entity* realm) {
     zox_set_parent(world, chunk, terrain);
     zox_setv(chunk, ChunkPosition, int3_zero);
     zox_setv(chunk, NodeDepth, 2);
+    zox_set(chunk, ChunkBlocks, { 0 });
     const chunk_voxels voxels = chunk_voxels_of(world, chunk);
-    set_chunk_voxel(voxels, 2, byte3_zero, 1, 0);
-    set_chunk_voxel(voxels, 2, (byte3) { 1, 0, 0 }, 2, 0);
+    set_chunk_voxel(voxels, 2, byte3_zero, plain, 0);
+    set_chunk_voxel(voxels, 2, (byte3) { 1, 0, 0 }, door, 0);
     int3_hashmap_add(zox_getm(terrain, ChunkLinks)->value, int3_zero, chunk);
     return chunk;
 }

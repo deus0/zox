@@ -43,7 +43,7 @@ static inline byte3 zox_tst_pturret_at(int i) {
 }
 
 static void zox_tst_pturret_place(ecs* world, entity air, int count) {
-    const byte value = zox_getv(zox_tst_pturret_block, BlockIndex);
+    const entity value = zox_tst_pturret_block;
     for (; zox_tst_pturret_placed < count; zox_tst_pturret_placed++) {
         const entity chunk = zox_tst_pturret_chunk(air, zox_tst_pturret_placed);
         a_VoxelNodeQueue(zox_getm(chunk, VoxelNodeQueue), (VoxelNodeUpdate) { .value = value,

@@ -14,7 +14,7 @@ typedef struct {
     double begun;
     int3 floor;             // its floor's middle
     int count;
-    byte values[smash_view_blocks];
+    entity values[smash_view_blocks];
     byte solid;             // its solid blocks, not its smashable ones
 } SmashView;
 zoxc_custom(SmashView);
@@ -60,7 +60,7 @@ static byte smash_view_build(ecs* world, SmashView* view, entity character, enti
     const BlockLinks* blocks = zox_get(zox_get_parent(world, terrain), BlockLinks);
     for (int i = 0; i < blocks->length && view->count < smash_view_blocks; i++) {
         if (smash_view_shows(world, view, blocks->value[i])) {
-            view->values[view->count++] = zox_getv(blocks->value[i], BlockIndex);
+            view->values[view->count++] = blocks->value[i];
         }
     }
     if (!view->solid) {
@@ -79,7 +79,7 @@ static void smash_view_hit(ecs* world, const SmashView* view, entity terrain, fl
             continue;
         }
         const entity stat = zox_valid(vode) ? block_health_stat(world, vode) : 0;
-        const entity block = zox_get(zox_get_parent(world, terrain), BlockLinks)->value[view->values[i] - 1];
+        const entity block = view->values[i];
         const float most = zox_valid(stat) ? zox_getv(stat, StatValueMax) : zox_has(block, BlockHealth) ? zox_getv(block, BlockHealth).x : 1;
         const float has = zox_valid(stat) ? zox_getv(stat, StatValue) : most;
         const float3 hit = { (at.x + 0.6f) * scale, (at.y + 0.6f) * scale, (at.z + 1) * scale };

@@ -15,9 +15,8 @@ or bones: the ground, how far the body came, its parts, its feet on steps and th
 // ---------------------------------------------------------------------------
 
 // The grip of the block at a point (its BlockFriction), 1 for air or a block without one
-static inline float collision_point_friction(ecs* world, const BlockLinks* blocks, collider_grid3* grid, float3 position) {
-    const ushort voxel = collider_grid3_value(grid, collider_grid3_cell(grid, position));
-    const entity block = voxel && voxel <= blocks->length ? blocks->value[voxel - 1] : 0;
+static inline float collision_point_friction(ecs* world, collider_grid3* grid, float3 position) {
+    const entity block = collider_grid3_value(grid, collider_grid3_cell(grid, position));
     return zox_valid(block) && zox_has(block, BlockFriction) ? zox_getv(block, BlockFriction) : 1;
 }
 
@@ -37,7 +36,7 @@ static void collision_step_ease(ecs* world, entity e, float4 rotation, float lif
 
 // Feet on steps: each planted foot's ground (PlantFeet: XR's) over the body's feet (FootLift), the top of the highest
 //  solid block under it up to a block over the feet, down to a block under (bones/ik/sys/feet.c stands it there), and that block's grip (FootGrip)
-static void collision_feet(ecs* world, const BlockLinks* blocks, const ChunkLinks* chunks, const collider_grid3* ground, entity e,
+static void collision_feet(ecs* world, const ChunkLinks* chunks, const collider_grid3* ground, entity e,
         float3 feet, byte up_axis, int up_sign) {
     const entity skeleton = get_skeleton(world, e);
     if (!zox_valid(skeleton) || !zox_has(skeleton, PlantFeet) || up_axis != 1 || up_sign != 1) {
@@ -60,7 +59,7 @@ static void collision_feet(ecs* world, const BlockLinks* blocks, const ChunkLink
         float lift = 0, grip = 1;
         for (int dy = 0; dy >= -2; dy--) {
             if (collider_grid3_solid(&column, (int3) { at.x, at.y + dy, at.z })) {
-                grip = collision_point_friction(world, blocks, &column, (float3) { plant.x, (at.y + dy + 0.5f) * scale, plant.z });
+                grip = collision_point_friction(world, &column, (float3) { plant.x, (at.y + dy + 0.5f) * scale, plant.z });
                 const float top = (at.y + dy + 1) * scale;
                 lift = dy == 0 && collider_grid3_solid(&column, (int3) { at.x, at.y + 1, at.z }) ? 0 : top - feet.y;
                 break;
@@ -219,7 +218,7 @@ void terrain_collision_system(iter* it) {
     const physics_step air_step = physics_step_new(air_friction3, sweep_dt);
     const float move_scale_ground = ground_step.keep > 0 ? ground_step.g / ground_step.keep : sweep_dt;
     const float move_scale_air = air_step.keep > 0 ? air_step.g / air_step.keep : sweep_dt;
-    link_table cells = { 0 };
+    entity_table cells = { 0 };
     collider_grid3 ground = { 0 };
     entity ground_terrain = 0;
     for (int i = 0; i < it->count; i++) {
@@ -242,13 +241,12 @@ void terrain_collision_system(iter* it) {
             zox_loge("Blocks Manager missing Terrain [%s]", zox_getn(terrain));
             continue;
         }
-        const BlockLinks* blocks = zox_get(realm, BlockLinks);
         const float block_scale = zox_getv(terrain, BlockScale);
         if (block_scale <= 0) {
             continue;
         }
         if (terrain != ground_terrain) {
-            block_table(cells, realm, block_cell_of);
+            entity_table_of(&cells, world, block_cell_of);
             ground = voxel_ground(world, terrain, &cells);
             ground_terrain = terrain;
         }
@@ -307,7 +305,7 @@ void terrain_collision_system(iter* it) {
             collision_limbs(world, &grid, e, body.position, limbs_go(body.velocity, body.omega));
             // its grip: the block just under its feet's middle
             if (body.hit_ground && GroundFriction_) {
-                grip = collision_point_friction(world, blocks, &grid, float3_sub(body.position,
+                grip = collision_point_friction(world, &grid, float3_sub(body.position,
                     float3_scale(body.up, float3_axis_value(body.reach, body.up_axis) + block_scale * 0.5f * 0.5f)));
             }
             zox_octree_locks_read_end(locks, locked);
@@ -327,7 +325,7 @@ void terrain_collision_system(iter* it) {
             if (GroundFriction_) {
                 GroundFriction_[i].value = grip;
             }
-            collision_feet(world, blocks, chunks, &ground, e, float3_sub(body.position, float3_scale(body.up,
+            collision_feet(world, chunks, &ground, e, float3_sub(body.position, float3_scale(body.up,
                 float3_axis_value(body.reach, body.up_axis))), body.up_axis, body.up_sign);
         }
     }

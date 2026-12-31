@@ -1,6 +1,6 @@
 void place_blocks_add(ecs* world, PlaceBlocks* blocks, entity block) {
-    const byte index = zox_getv(block, BlockIndex);
-    if (!index) {   // past what a voxel holds (block_index_max)
+    const byte index = zox_getv(block, TilemapIndex);
+    if (!index) {   // none on the tilemap
         return;
     }
     const PlaceRules* rules = zox_get(block, PlaceRules);

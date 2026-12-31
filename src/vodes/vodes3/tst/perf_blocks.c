@@ -1,5 +1,5 @@
 // tst: perf_realm_blocks, what a realm's blocks cost a chunk: what each is asked for its materials, its mesh, its lights and
-//  a block model's (collections link_table), the realm 210 blocks (a game's) then 255
+//  a block model's (collections entity_table), the realm 210 blocks (a game's) then 255
 //  - bare: the chunk3 parent fixture, its chunks made hills of 8 blocks, the realm filled up with others none of them has
 //  - its systems run by hand on this thread, each time over the 27 chunks or their meshes
 //  - run: bash bsh/tst.sh perf_realm_blocks --release
@@ -13,6 +13,7 @@ static void zox_tst_prb_hills(ecs* world, entity chunk) {
     const byte depth = zox_getv(chunk, NodeDepth), length = octree_size(depth);
     const int3 p = int3_scale(zox_getv(chunk, ChunkPosition), length);
     const chunk_voxels voxels = chunk_voxels_of(world, chunk);
+    const entity* blocks = zox_get(zox_tst_chunks_realm, BlockLinks)->value;
     collapse_VoxelNode(voxels.tree);
     *voxels.tree = octree_leaf(0);
     for (byte x = 0; x < length; x++) for (byte z = 0; z < length; z++) {
@@ -20,7 +21,7 @@ static void zox_tst_prb_hills(ecs* world, entity chunk) {
         for (byte y = 0; y < length; y++) {
             const byte water = p.y + y >= height && p.y + y < 6;
             if (p.y + y < height || water) {
-                set_chunk_voxel(voxels, depth, (byte3) { x, y, z }, water ? 5 : 1 + (x / 4 + y / 4 + z / 4) % 3, 0);
+                set_chunk_voxel(voxels, depth, (byte3) { x, y, z }, blocks[water ? 4 : (x / 4 + y / 4 + z / 4) % 3], 0);
             }
         }
     }

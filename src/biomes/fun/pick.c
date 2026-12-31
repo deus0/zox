@@ -1,5 +1,5 @@
 // The blocks a biome is made of: its realm's, linked (BlockLinks), one of each family (a tag: BlockSoil, BlockStone..)
-//  - its own of a tag: biome_block, biome_block_index (0 none), where its ground, trees and roads are drawn
+//  - its own of a tag: biome_block (0 none), where its ground, trees and roads are drawn
 //  - picked (biome_pick_blocks): the nearest to its climate, less so the more biomes have it, never far off (the seed
 //    between those as good). What goes with it (BlockFamilyLink: a soil's grass) comes too
 //  - no two biomes the same first two (a ground and a stone)
@@ -19,11 +19,6 @@ static inline entity biome_picked(ecs* world, const BlockLinks* blocks, entity t
 
 static inline entity biome_block(ecs* world, entity biome, entity tag) {
     return biome_picked(world, zox_get(biome, BlockLinks), tag);
-}
-
-static inline ushort biome_block_index(ecs* world, entity biome, entity tag) {
-    const entity block = biome_block(world, biome, tag);
-    return block ? zox_getv(block, BlockIndex) : 0;
 }
 
 // what a realm's biomes have picked so far: every block, one for each that has it, and each one's first two
@@ -61,7 +56,7 @@ static inline void biome_pick_blocks(ecs* world, const BlockLinks* blocks, Biome
     for (byte f = 0; f < count; f++) {
         int best = -1;
         float best_score = FLT_MAX;
-        for (int i = 0; i < blocks->length && i < block_index_max; i++) {
+        for (int i = 0; i < blocks->length; i++) {
             const entity block = blocks->value[i];
             if (!zox_has_id(block, families[f]) || !zox_has(block, BlockClimate)) {
                 continue;

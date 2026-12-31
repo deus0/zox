@@ -12,7 +12,7 @@ byte zox_tst_block_sides_ready(ecs* world) {
         return 0;
     }
     if (!zox_tst_bsides_stage) {
-        const byte solid = zox_tst_chunks_block(world, zox_block_material_solid, 0);
+        const entity solid = zox_tst_chunks_block(world, zox_block_material_solid, 0);
         VoxelNodeQueue* queue = zox_getm(zox_tst_chunk_at(world, (int3) { 0, 1, 0 }), VoxelNodeQueue);
         a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .value = solid, .position = (byte3) { 5, 6, 5 } });
         a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .value = solid, .position = (byte3) { 5, 7, 5 } });

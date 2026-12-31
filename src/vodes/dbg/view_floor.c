@@ -15,7 +15,7 @@ static byte view_floor_build(ecs* world, entity character, entity terrain, int3*
     }
     for (int x = -6; x <= 6; x++) for (int z = -5; z <= 5; z++) {
         const entity chunk = terrain_chunk_local(world, terrain, int3_add(*floor, (int3) { x, 0, z }), &local);
-        a_VoxelNodeQueue(zox_getm(chunk, VoxelNodeQueue), (VoxelNodeUpdate) { .value = zox_getv(bricks, BlockIndex), .position = local });
+        a_VoxelNodeQueue(zox_getm(chunk, VoxelNodeQueue), (VoxelNodeUpdate) { .value = bricks, .position = local });
     }
     return 1;
 }

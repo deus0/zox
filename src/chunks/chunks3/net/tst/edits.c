@@ -79,6 +79,7 @@ static void zox_tst_nedits_begun(ecs* world, byte last_has) {
         snprintf(id, sizeof(id), "block_edits_%i", i);
         zox_tst_nedits_blocks[i] = zox_new();
         zox_set_name(zox_tst_nedits_blocks[i], id);
+        zox_add(zox_tst_nedits_blocks[i], Block);
     }
     for (byte i = 0; i < 3; i++) {
         zox_tst_nedits_spawn(world, &zox_tst_nedits[i], i == 2 ? last_has : 3);

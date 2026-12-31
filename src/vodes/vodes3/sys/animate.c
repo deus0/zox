@@ -10,24 +10,15 @@ void vode_animate_system(iter* it) {
     zox_sys_begin();
     zox_sys_in(VoxelLocalPosition);
     zox_sys_in(RenderDepth);
-    zox_sys_in(BlockIndex);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(VoxelLocalPosition, local);
         zox_sys_i(RenderDepth, depth);
-        zox_sys_i(BlockIndex, block_index);
         const entity chunk = zox_get_parent(world, e);
-        const entity terrain = zox_valid(chunk) ? zox_get_parent(world, chunk) : 0;
-        const entity realm = zox_valid(terrain) ? zox_get_parent(world, terrain) : 0;
-        if (!zox_valid(realm) || !zox_has(realm, BlockLinks)) {
+        const entity block = zox_get_link(world, e, BlockLink);
+        if (!zox_valid(chunk) || !zox_valid(block)) {
             continue;
         }
-        const BlockLinks* blocks = zox_get(realm, BlockLinks);
-        // a block vox's BlockIndex is its block's place in the realm's list (its voxel - 1)
-        if (block_index->value >= blocks->length) {
-            continue;
-        }
-        const entity block = blocks->value[block_index->value];
         const byte on = zox_has(chunk, ActiveOctree) &&
             getv_ActiveOctree(zox_get(chunk, ActiveOctree), zox_getv(chunk, NodeDepth), local->value) != 0;
         entity animation = on ? zox_get_link(world, block, ActiveModelLink) : 0;

@@ -320,7 +320,6 @@ static entity walk_ground_spawn(ecs* world, int wide, int length, zox_tst_tc_sol
         chunks[count++] = (int3) { x, 0, z };
     }
     const entity terrain = zox_tst_tc_spawn_terrain(world, chunks, count, is_solid);
-    const entity realm = zox_get_link(world, terrain, RealmLink);
     byte warm[16];
     memset(warm, navi_mild, sizeof(warm));
     for (int i = 0; i < count; i++) {
@@ -329,7 +328,7 @@ static entity walk_ground_spawn(ecs* world, int wide, int length, zox_tst_tc_sol
         zox_set(chunk, VoxelNodeQueue, { 0 });
         zox_setv(chunk, RenderDistance, 0);
         NaviOctree heat = octree_leaf_init(navi_none);
-        navi_build(world, terrain, realm, chunks[i], zox_tst_tc_depth, warm, &heat);
+        navi_build(world, terrain, chunks[i], zox_tst_tc_depth, warm, &heat);
         zox_set_ptr(chunk, NaviOctree, heat);
         collapse_NaviOctree(&heat);
     }

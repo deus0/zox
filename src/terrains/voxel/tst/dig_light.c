@@ -124,7 +124,7 @@ byte zox_tst_dig_light_ready(ecs* world) {
         zox_tst_dig_chunk = chunk;
         zox_tst_dig_at = (byte3) { 8, 8, 8 };
         zox_tst_dig_scale = zox_getv(chunk, BlockScale);
-        const byte solid = zox_tst_chunks_block(world, zox_block_material_solid, 0);
+        const entity solid = zox_tst_chunks_block(world, zox_block_material_solid, 0);
         zox_tst_check(solid != 0, "no solid block in the fixture realm");
         if (!solid) {
             return 1;

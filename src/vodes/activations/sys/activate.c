@@ -15,13 +15,13 @@ static entity block_use_kind(ecs* world, entity kind) {
 //  - from a worker too (block_activate_system): block data under its chunks' locks, the rest deferred
 byte block_use(ecs* world, entity user, entity terrain, entity realm, int3 block) {
     int3 base;
-    const entity kind = multi_block_base_at(world, terrain, realm, block, &base);
+    const entity kind = multi_block_base_at(world, terrain, block, &base);
     const entity use = block_use_kind(world, kind);
     if (!use) {
         return 0;
     }
     if (use == zox_id(BlockDoor)) {
-        return door_toggle(world, terrain, realm, base);
+        return door_toggle(world, terrain, base);
     } else if (use == zox_id(BlockBed)) {
         character_sleep(world, user, base);
         return 1;
@@ -32,7 +32,7 @@ byte block_use(ecs* world, entity user, entity terrain, entity realm, int3 block
         sign_use(world, user, base);
         return 1;
     } else if (use == zox_id(BlockGravity)) {
-        block_toggle(world, terrain, realm, base);
+        block_toggle(world, terrain, base);
         gravity_dirty_around(world, terrain, base);
         return 1;
     }
@@ -60,7 +60,7 @@ byte block_use_aimed(ecs* world, entity e) {
     entity user, terrain;
     int3 block, base;
     return block_use_aim(world, e, &user, &terrain, &block) &&
-        block_use_kind(world, multi_block_base_at(world, terrain, zox_get_parent(world, terrain), block, &base)) != 0;
+        block_use_kind(world, multi_block_base_at(world, terrain, block, &base)) != 0;
 }
 
 // NOTE: Uses the block its ray is on, in reach, the frame it right clicks: by the block's kind

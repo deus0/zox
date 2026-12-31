@@ -46,7 +46,7 @@ static inline GpuMesher chunk_gpu_mesher(guint program, guint2 grid, guint2 mesh
     return mesher;
 }
 
-// a tilemap's uvs on the gpu, its realm's blocks in front (gpu_mesh_realm_blocks; its TilemapUVsGPULink, written in place), 0
+// a tilemap's uvs on the gpu (its TilemapUVsGPULink, written in place), 0
 //  while it generates
 static inline guint chunk_gpu_tilemap_uvs(ecs* world, entity tilemap) {
     if (!zox_valid(tilemap) || !zox_has(tilemap, TilemapUVs) || zox_has(tilemap, Generating)) {
@@ -62,7 +62,7 @@ static inline guint chunk_gpu_tilemap_uvs(ecs* world, entity tilemap) {
     if (!uvs->value || !uvs->length) {
         return 0;
     }
-    const guint buffer = gpu_mesh_realm_blocks(world, zox_get_link(world, tilemap, RealmLink), uvs);
+    const guint buffer = zox_gpu_storage_buffer(uvs->length * sizeof(float2), uvs->value);
     zox_setm(tilemap, TilemapUVsGPULink, buffer);
     return buffer;
 }
@@ -131,7 +131,7 @@ static inline void chunk_gpu_grid_fill(iter* it, entity tag) {
     zox_sys_out(GridLightsPresent);
     zox_sys_out(GridBorderSamples);
     // what hides a mesh's faces, for borders with finer lods
-    link_table materials = { 0 };
+    entity_table materials = { 0 };
     int order[it->count];
     chunk_render_distance_order(world, it->entities, it->count, order);
     for (int n = 0; n < it->count; n++) {
@@ -198,13 +198,12 @@ static inline void chunk_gpu_grid_fill(iter* it, entity tag) {
                 voxel_grid_hide_drawn(world, nearby_chunks[OCTREE_INDEX(x, y, z)], (int3) { x * size + 1, y * size + 1,
                     z * size + 1 }, depth->value, grid.voxels, grid.length);
             }
-            const entity manager = zox_get_link(world, chunk, BlockManagerLink);
-            block_table(materials, manager, block_material_of);
+            entity_table_of(&materials, world, block_material_of);
             smooth_grid_borders(&grid, nearby_voxels, voxels_locks, depth->value, &materials, zox_getv(material, BlockMaterial));
             smooth_grid_keep_border(&grid, border_samples, lights_present->value);
             const int cells = gpu_mesh_grid_bytes(depth->value);
             resize_GridLights(lights, grid.block ? cells * 2 : cells);
-            voxel_grid_pack(voxels, grid.voxels, cells, &grid.borders);
+            gpu_mesh_pack(world, voxels, &grid, cells);
             if (lights->value) {
                 memcpy(lights->value, grid.lights, cells);
                 if (grid.block) {
@@ -216,15 +215,13 @@ static inline void chunk_gpu_grid_fill(iter* it, entity tag) {
                 present->value |= (uint) grid.voxels_present[j] << j;
                 lights_present->value |= (uint) grid.present[j] << j;
             }
-            free(grid.borders.samples);
             zox_remove_id(e, tag);
             if (tag == zox_id(BuildMesh) && zox_has(e, BuildMeshColors)) {
                 zox_remove(e, BuildMeshColors);
             }
             zox_add(e, MeshDirty);
         }
-        free(grid.lights);
-        free(grid.block);
+        smooth_grid_free(&grid);
         zox_sys_budget_end(chunk_gpu_grid);
     }
 }

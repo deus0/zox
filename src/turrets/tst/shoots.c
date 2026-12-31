@@ -37,7 +37,7 @@ static void zox_tst_tshoots_build(ecs* world, zox_tst_turret* t, entity chunk) {
     zox_add(soul, StatSoul);
     add_to_ChunkEntities(zox_getm(chunk, ChunkEntities), foe);
     t->foes[0] = foe;
-    a_VoxelNodeQueue(zox_getm(chunk, VoxelNodeQueue), (VoxelNodeUpdate) { .value = zox_getv(t->block, BlockIndex),
+    a_VoxelNodeQueue(zox_getm(chunk, VoxelNodeQueue), (VoxelNodeUpdate) { .value = t->block,
         .position = zox_tst_tshoots_at, .data = block_pointing(float3_down) });
 }
 

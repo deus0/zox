@@ -1,4 +1,4 @@
-// tst: wide_voxel_faces, a chunk of block 1 beside a chunk of block 257 on a bare realm: each the first kind in its chunk's list,
+// tst: wide_voxel_faces, a chunk of a realm's block 1 beside a chunk of its block 257: each the first kind in its chunk's list,
 //  one stone one water, so a voxel read past its own list, or a byte in the cpu's grids, takes the water for stone
 //  - its faces (meshing3/sys/build_grid.c): stone shows its side to the water, water none to the stone, only its top where
 //    no chunk is
@@ -6,18 +6,19 @@
 //  - its light (fun/smooth_grid.c): the water doesn't stop it, each face's corners as the trees say (smooth_face_lights)
 //  - run: bash bsh/tst.sh wide_voxel_faces
 #define zox_tst_wvf_wide 257
+#define zox_tst_wvf_tiles 2      // only these two have one
 #define zox_tst_wvf_depth 2
 #define zox_tst_wvf_glow 85
 
 // a chunk's faces by direction, and how many of their corners have another block's uvs
-static int zox_tst_wvf_mesh(link_table* materials, const TilemapUVs* uvs, chunk_voxels chunk, chunk_voxels beside,
+static int zox_tst_wvf_mesh(entity_table* materials, const TilemapUVs* uvs, chunk_voxels chunk, chunk_voxels beside,
     byte direction, byte material, int block, int* faces)
 {
     const byte depth = zox_tst_wvf_depth;
     chunk_voxels neighbors[6] = { { NULL } };
     const byte depths[6] = { depth, depth, depth, depth, depth, depth };
     neighbors[direction] = beside;
-    ushort* buffer = malloc(voxel_grid_bytes(depth, materials->length));
+    ushort* buffer = malloc(voxel_grid_bytes(depth));
     voxel_grid grid;
     voxel_grid_fill(&grid, buffer, chunk, neighbors, depths, depth, materials, material);
     const int size = octree_size(depth);
@@ -33,7 +34,9 @@ static int zox_tst_wvf_mesh(link_table* materials, const TilemapUVs* uvs, chunk_
         .uvs = create_float2_array_d(initial_dynamic_array_size),
         .color_rgbs = create_color_array_d(initial_dynamic_array_size)
     };
-    build_textured_grid(&grid, (terrain_build_data) { .tilemap_uvs = uvs, .mesh_data = &mesh }, depth, 1);
+    entity_table tiles = { 0 };
+    entity_table_of(&tiles, materials->world, block_tile_of);
+    build_textured_grid(&grid, (terrain_build_data) { .tilemap_uvs = uvs, .tiles = &tiles, .mesh_data = &mesh }, depth, 1);
     int wrong = 0;
     for (size_t i = 0; i < mesh.uvs->size; i++) {
         wrong += mesh.uvs->data[i].x != block;
@@ -42,7 +45,7 @@ static int zox_tst_wvf_mesh(link_table* materials, const TilemapUVs* uvs, chunk_
     dispose_float3_array_d(mesh.vertices);
     dispose_float2_array_d(mesh.uvs);
     dispose_color_array_d(mesh.color_rgbs);
-    free(grid.borders.samples);
+    voxel_grid_free(&grid);
     free(buffer);
     return wrong;
 }
@@ -62,6 +65,9 @@ static entity zox_tst_wvf_realm(ecs* world) {
             zox_set(block, BlockGlow, { zox_tst_wvf_glow });
             zox_set(block, BlockWaterLevel, { zox_water_level_source / 2 });
         }
+        if (water || i == 1) {
+            zox_setv(block, TilemapIndex, 1 + water);
+        }
         add_to_BlockLinks(zox_getm(realm, BlockLinks), block);
     }
     return realm;
@@ -69,7 +75,7 @@ static entity zox_tst_wvf_realm(ecs* world) {
 
 // its tilemap's uvs, each corner whose it is
 static void zox_tst_wvf_uvs(TilemapUVs* uvs) {
-    initialize_TilemapUVs(uvs, zox_tst_wvf_wide * 24);
+    initialize_TilemapUVs(uvs, zox_tst_wvf_tiles * 24);
     for (int i = 0; i < uvs->length; i++) {
         uvs->value[i] = (float2) { i / 24 + 1, 0 };
     }
@@ -80,17 +86,18 @@ static void zox_tst_wide_voxel_faces_check(ecs* world) {
     TilemapUVs uvs = { 0 };
     zox_tst_wvf_uvs(&uvs);
     VoxelNode place = octree_leaf_init(1);
-    ushort kinds[2][2] = { { 0, 1 }, { 0, zox_tst_wvf_wide } };
+    const BlockLinks* all = zox_get(realm, BlockLinks);
+    entity kinds[2][2] = { { 0, all->value[0] }, { 0, all->value[zox_tst_wvf_wide - 1] } };
     ChunkBlocks lists[2] = { { .value = kinds[0], .length = 2 }, { .value = kinds[1], .length = 2 } };
     const chunk_voxels stone = { &place, &lists[0] }, water = { &place, &lists[1] };
-    link_table materials = { 0 }, solidity = { 0 };
-    block_table(materials, realm, block_material_of);
-    block_table(solidity, realm, block_solidity_of);
+    entity_table materials = { 0 }, solidity = { 0 };
+    entity_table_of(&materials, world, block_material_of);
+    entity_table_of(&solidity, world, block_solidity_of);
     const int side = octree_size(zox_tst_wvf_depth) * octree_size(zox_tst_wvf_depth);
     int dry[6] = { 0 }, wet[6] = { 0 };
     const int dry_wrong = zox_tst_wvf_mesh(&materials, &uvs, stone, water, direction_right, zox_block_material_solid, 1, dry);
     const int wet_wrong = zox_tst_wvf_mesh(&materials, &uvs, water, stone, direction_left, zox_block_material_liquid,
-        zox_tst_wvf_wide, wet);
+        2, wet);
     for (byte d = 0; d < 6; d++) {
         const int stone_shows = d == direction_right || d == direction_up ? side : 0, water_shows = d == direction_up ? side : 0;
         zox_tst_check(dry[d] == stone_shows && wet[d] == water_shows, "%s, the stone shows [%i] faces of [%i], the water [%i] of [%i]",
@@ -119,8 +126,8 @@ static void zox_tst_wide_voxel_faces_check(ecs* world) {
     zox_delete(realm);
 }
 
-// tst: wide_voxel_gpu, the same two chunks meshed on the gpu (meshing3/fun/gpu_mesh.c), its grid the kinds it holds by number and its
-//  realm's blocks a buffer: a byte anywhere in it draws the water as stone
+// tst: wide_voxel_gpu, the same two chunks meshed on the gpu (meshing3/fun/gpu_mesh.c), its grid's list what each
+//  kind is: a block taken for another draws the water as stone
 //  - stone shows its side to the water and its top, water its top, half a block high
 //  - each face its own block's uvs and glow, its corners lit as the trees say
 //  - run: bash bsh/tst.sh wide_voxel_gpu
@@ -136,17 +143,17 @@ static void zox_tst_wide_voxel_gpu_check(ecs* world) {
     const entity realm = zox_tst_wvf_realm(world);
     TilemapUVs uvs = { 0 };
     zox_tst_wvf_uvs(&uvs);
-    const uint blocks = gpu_mesh_realm_blocks(world, realm, &uvs);
-    link_table solidity = { 0 };
-    block_table(solidity, realm, block_solidity_of);
+    const uint tiles = zox_gpu_storage_buffer(uvs.length * sizeof(float2), uvs.value);
+    entity_table solidity = { 0 };
+    entity_table_of(&solidity, world, block_solidity_of);
     VoxelNode place = octree_leaf_init(1);
-    ushort kinds[2][2] = { { 0, 1 }, { 0, zox_tst_wvf_wide } };
+    const BlockLinks* all = zox_get(realm, BlockLinks);
+    entity kinds[2][2] = { { 0, all->value[0] }, { 0, all->value[zox_tst_wvf_wide - 1] } };
     ChunkBlocks lists[2] = { { .value = kinds[0], .length = 2 }, { .value = kinds[1], .length = 2 } };
     const chunk_voxels stone = { &place, &lists[0] }, water = { &place, &lists[1] };
     LightOctree sky = octree_leaf_init(sunlight), dim = octree_leaf_init(100);
     spinlock free_lock;
     spinlock_init(&free_lock);
-    const GpuMeshLighting lighting = { darklight, sunlight };
     for (byte wet = 0; wet < 2; wet++) {
         const byte middle = OCTREE_INDEX(0, 0, 0), beside = wet ? OCTREE_INDEX(-1, 0, 0) : OCTREE_INDEX(1, 0, 0);
         chunk_voxels voxels[27] = { { NULL } };
@@ -157,9 +164,12 @@ static void zox_tst_wide_voxel_gpu_check(ecs* world) {
         locks[middle] = locks[beside] = &free_lock;
         smooth_grid grid = { 0 };
         smooth_grid_fill(&grid, lights, locks, voxels, locks, depth);
-        gpu_mesher_set_blocks(&mesher, blocks, wet ? zox_block_material_liquid : zox_block_material_solid, 1);
-        gpu_mesh_smooth_grid(&mesher, &grid, depth, &lighting);
-        free(grid.lights);
+        gpu_mesher_set_blocks(&mesher, tiles, wet ? zox_block_material_liquid : zox_block_material_solid, 1);
+        GridVoxels packed = { 0 };
+        gpu_mesh_pack(world, &packed, &grid, gpu_mesh_grid_bytes(depth));
+        zox_tst_gpu_mesh_grid(&mesher, &grid, &packed, depth, sunlight);
+        resize_GridVoxels(&packed, 0);
+        smooth_grid_free(&grid);
         const uint made = gpu_mesher_read_faces(&mesher);
         float4 vertices[side * 6 * 4];
         float2 vertex_uvs[side * 6 * 4];
@@ -180,7 +190,7 @@ static void zox_tst_wide_voxel_gpu_check(ecs* world) {
             smooth_face_lights(lights, locks, voxels, locks, &solidity, p, depth, d, expected);
             for (byte c = 0; c < 4; c++) {
                 const int w = (int) v[c].w;
-                wrong_uvs += vertex_uvs[f * 4 + c].x != (wet ? zox_tst_wvf_wide : 1);
+                wrong_uvs += vertex_uvs[f * 4 + c].x != (wet ? 2 : 1);
                 wrong_glows += (w & 255) != (wet ? zox_tst_wvf_glow : 0);
                 wrong_lights += gpu_mesh_vertex_light(w) != expected[zox_tst_gpu_side_vertex[gpu_mesh_vertex_side(w)]];
                 wrong_tops += d == direction_up && v[c].y != p.y + top;
@@ -195,7 +205,7 @@ static void zox_tst_wide_voxel_gpu_check(ecs* world) {
             "the %s's corners with another block's uvs [%i], glow [%i], height [%i], light [%i]", name, wrong_uvs, wrong_glows,
             wrong_tops, wrong_lights);
     }
-    zox_gpu_dispose_buffer(blocks);
+    zox_gpu_dispose_buffer(tiles);
     gpu_mesher_dispose(&mesher);
     dispose_TilemapUVs(&uvs);
     zox_delete(realm);

@@ -38,18 +38,18 @@ static inline byte smooth_vertex_light(byte face, byte edge_a, byte edge_b, byte
 static inline byte smooth_is_solid(
     const chunk_voxels* voxels,
     spinlock** voxels_locks,
-    link_table* solidity,
+    entity_table* solidity,
     byte3 position,
     byte depth,
     sbyte3 offset)
 {
-    const ushort voxel = smooth_surface_voxel(voxels, voxels_locks, sbyte3_zero, position, depth, offset);
-    return voxel && link_table_get(solidity, voxel);
+    const entity voxel = smooth_surface_voxel(voxels, voxels_locks, sbyte3_zero, position, depth, offset);
+    return voxel && entity_table_get(solidity, voxel);
 }
 
 // a door's part: stops light only while shut, drawn as a block vox, not a cube
-static inline byte smooth_is_seal(link_table* solidity, ushort voxel) {
-    return voxel && link_table_get(solidity, voxel) == light_solidity_open;
+static inline byte smooth_is_seal(entity_table* solidity, entity voxel) {
+    return voxel && entity_table_get(solidity, voxel) == light_solidity_open;
 }
 
 // a face into a door's part: the darkest of the open air in the 3 x 3 across it (not solid, not a door's part), else
@@ -80,7 +80,7 @@ void smooth_face_lights(
     spinlock** lights_locks,
     const chunk_voxels* voxels,
     spinlock** voxels_locks,
-    link_table* solidity,
+    entity_table* solidity,
     byte3 position,
     byte depth,
     byte direction,
@@ -103,8 +103,8 @@ void smooth_face_lights(
         byte open[3][3];
         for (sbyte sa = -1; sa <= 1; sa++)
         for (sbyte sb = -1; sb <= 1; sb++) {
-            const ushort voxel = smooth_surface_voxel(voxels, voxels_locks, sbyte3_zero, position, depth, smooth_offset(face, a, sa, b, sb));
-            open[sa + 1][sb + 1] = !link_table_get(solidity, voxel);
+            const entity voxel = smooth_surface_voxel(voxels, voxels_locks, sbyte3_zero, position, depth, smooth_offset(face, a, sa, b, sb));
+            open[sa + 1][sb + 1] = !entity_table_get(solidity, voxel);
         }
         const byte sealed = smooth_seal_light(light, open);
         for (byte v = 0; v < 4; v++) {
@@ -134,14 +134,15 @@ static inline byte smooth_grid_light(const smooth_grid* grid, const byte* values
     return values[(x * grid->length + y) * grid->length + z];
 }
 
-static inline ushort smooth_grid_voxel(const smooth_grid* grid, byte3 position, sbyte3 offset) {
-    return grid->voxels[((position.x + offset.x + 1) * grid->length + position.y + offset.y + 1) * grid->length +
-        position.z + offset.z + 1];
+// its block
+static inline entity smooth_grid_voxel(const smooth_grid* grid, byte3 position, sbyte3 offset) {
+    return grid->kinds.value[grid->voxels[((position.x + offset.x + 1) * grid->length + position.y + offset.y + 1) * grid->length +
+        position.z + offset.z + 1]];
 }
 
-static inline byte smooth_grid_solid(const smooth_grid* grid, link_table* solidity, byte3 position, sbyte3 offset) {
-    const ushort voxel = smooth_grid_voxel(grid, position, offset);
-    return voxel && link_table_get(solidity, voxel);
+static inline byte smooth_grid_solid(const smooth_grid* grid, entity_table* solidity, byte3 position, sbyte3 offset) {
+    const entity voxel = smooth_grid_voxel(grid, position, offset);
+    return voxel && entity_table_get(solidity, voxel);
 }
 
 // smooth_face_lights from the grid, the same lights (tst smooth_lights compares them); values the grid's sky's
@@ -149,7 +150,7 @@ static inline byte smooth_grid_solid(const smooth_grid* grid, link_table* solidi
 static inline void smooth_face_lights_grid(
     const smooth_grid* grid,
     const byte* values,
-    link_table* solidity,
+    entity_table* solidity,
     byte3 position,
     byte direction,
     byte* vertex_lights)
@@ -167,8 +168,8 @@ static inline void smooth_face_lights_grid(
         byte open[3][3];
         for (sbyte sa = -1; sa <= 1; sa++)
         for (sbyte sb = -1; sb <= 1; sb++) {
-            const ushort voxel = smooth_grid_voxel(grid, position, smooth_offset(face, a, sa, b, sb));
-            open[sa + 1][sb + 1] = !link_table_get(solidity, voxel);
+            const entity voxel = smooth_grid_voxel(grid, position, smooth_offset(face, a, sa, b, sb));
+            open[sa + 1][sb + 1] = !entity_table_get(solidity, voxel);
         }
         const byte sealed = smooth_seal_light(light, open);
         for (byte v = 0; v < 4; v++) {
@@ -195,8 +196,8 @@ static inline byte smooth_subface_light(const byte* light, float a, float b) {
 // a mesh's vertices lit, from the faces its grid shows, in the order they were built: how many, one past what it has
 //  if the mesh is older than its voxels; the lights by the smooth grid, or by the trees without one
 //  - not inlined, as build_textured_grid isn't (perf_realm_blocks: its share of the samples a fifth less)
-__attribute__((noinline)) uint build_smooth_faces(voxel_grid* faces, const smooth_grid* grid, const LightOctree** lights,
-    spinlock** lights_locks, const chunk_voxels* voxels, spinlock** voxels_locks, link_table* solidity, link_table* glows, byte depth,
+__attribute__((noinline)) uint build_smooth_faces(const voxel_grid* faces, const smooth_grid* grid, const LightOctree** lights,
+    spinlock** lights_locks, const chunk_voxels* voxels, spinlock** voxels_locks, entity_table* solidity, entity_table* glows, byte depth,
     const MeshColors* colors)
 {
     const int size = octree_size(depth);
@@ -208,7 +209,7 @@ __attribute__((noinline)) uint build_smooth_faces(voxel_grid* faces, const smoot
             if (!shows) {
                 continue;
             }
-            const byte glow = link_table_get(glows, faces->voxels[c]);
+            const byte glow = entity_table_get(glows, faces->kinds.value[faces->voxels[c]]);
             for (byte d = 0; d < 6; d++) {
                 if (!((shows >> d) & 1)) {
                     continue;
@@ -269,7 +270,7 @@ void build_smooth_lights_system(iter* it) {
     zox_sys_world();
     zox_sys_begin();
     // its realm's blocks: which stop light, their materials, and their glow (their faces' colour alpha)
-    link_table solidity = { 0 }, materials = { 0 }, glows = { 0 };
+    entity_table solidity = { 0 }, materials = { 0 }, glows = { 0 };
     // grid meshing: the faces from the voxel grid the mesh was built from (build_grid.c), in its order
     ushort* grid_buffer = NULL;
     size_t grid_buffer_size = 0;
@@ -331,10 +332,9 @@ void build_smooth_lights_system(iter* it) {
             nearby_chunks,
             voxels,
             voxels_locks);
-        const entity realm = zox_get_link(world, chunk, BlockManagerLink);
-        block_table(solidity, realm, block_solidity_of);
-        block_table(materials, realm, block_material_of);
-        block_table(glows, realm, block_glow_of);
+        entity_table_of(&solidity, world, block_solidity_of);
+        entity_table_of(&materials, world, block_material_of);
+        entity_table_of(&glows, world, block_glow_of);
         uint ccount = 0;
         smooth_grid grid = { 0 };
         const LightOctree* block_lights[27];
@@ -343,16 +343,15 @@ void build_smooth_lights_system(iter* it) {
         grid.block_apart = 1;   // its vertices keep both: r the sky's, g blocks' (textured3D.vert)
         const byte has_grid = smooth_grid_fill(&grid, lights, lights_locks, voxels, voxels_locks, depth->value);
         const byte block_material = zox_has(material, BlockMaterial) ? zox_getv(material, BlockMaterial) : zox_block_material_solid;
-        grid_buffer = voxel_grid_buffer(grid_buffer, &grid_buffer_size, depth->value, materials.length);
+        grid_buffer = voxel_grid_buffer(grid_buffer, &grid_buffer_size, depth->value);
         if (grid_buffer) {
             voxel_grid faces;
             chunk_voxel_grid(world, chunk, e, depth->value, &materials, block_material, grid_buffer, &faces);
             ccount = build_smooth_faces(&faces, has_grid ? &grid : NULL, lights, lights_locks, voxels, voxels_locks, &solidity, &glows,
                 depth->value, colors);
-            free(faces.borders.samples);
+            voxel_grid_free(&faces);
         }
-        free(grid.lights);
-        free(grid.block);
+        smooth_grid_free(&grid);
         zox_remove(e, BuildMeshColors);
         if (ccount > colors->length) {
             // stale: rebuilt (it lights again after), the voxels changed since

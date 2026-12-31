@@ -108,7 +108,7 @@ static void liquid_mesh2_emit(LiquidMesh2Build* build) {
     }
 }
 
-// around: its tree in the middle of those beside it, NULL where there's none; liquid: its BlockIndex
+// around: its tree in the middle of those beside it, NULL where there's none; liquid: its TilemapIndex
 void build_liquid_mesh2(const TileNode* const around[9], ushort liquid, MeshVertices2D* vertices, MeshUVs* uvs, MeshIndicies* indices) {
     LiquidMesh2Build build = { .around = around, .liquid = liquid };
     const byte any = around[4]->ptr || around[4]->value == liquid;     // all air or all rock has none

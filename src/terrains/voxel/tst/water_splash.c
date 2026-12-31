@@ -29,8 +29,8 @@ static inline byte zox_tst_splash_built(ecs* world, entity realm) {
     if (zox_has(chunk, ChunkUpdate) || zox_get(chunk, VoxelNodeQueue)->count) {
         return 0;
     }
-    const byte water = zox_getv(zox_get_child_by_id(world, realm, zox_id(BlockWater)), BlockIndex);
-    const byte bricks = zox_getv(zox_get_child_by_id(world, realm, zox_id(BlockBricks)), BlockIndex);
+    const entity water = zox_get_child_by_id(world, realm, zox_id(BlockWater));
+    const entity bricks = zox_get_child_by_id(world, realm, zox_id(BlockBricks));
     const chunk_voxels voxels = chunk_voxels_of(world, chunk);
     const byte depth = zox_getv(chunk, NodeDepth);
     for (byte x = 5; x <= 9; x++) for (byte y = 4; y <= 7; y++) for (byte z = 5; z <= 9; z++) {
@@ -80,7 +80,7 @@ byte water_splash_ready(ecs* world) {
         VoxelNodeQueue* queue = zox_getm(zox_tst_splash_chunk, VoxelNodeQueue);
         for (byte x = 5; x <= 9; x++) for (byte y = 4; y <= 7; y++) for (byte z = 5; z <= 9; z++) {
             const byte at = zox_tst_splash_pool_at(x, y, z);
-            a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .value = zox_getv(at == 2 ? water : bricks, BlockIndex),
+            a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .value = at == 2 ? water : bricks,
                 .position = (byte3) { x, y, z } });
         }
         // 4 blocks over the water's middle (local 7, 7, 7)

@@ -53,7 +53,7 @@ byte zox_tst_lod_border_light_ready(ecs* world) {
     zox_tst_progress(zox_tst_lbl_stage);
     const entity wall = zox_tst_chunk_at(world, (int3) { 0, 1, 0 });
     if (zox_tst_lbl_stage == 0) {
-        const byte solid = zox_tst_chunks_block(world, zox_block_material_solid, 0);
+        const entity solid = zox_tst_chunks_block(world, zox_block_material_solid, 0);
         zox_tst_check(solid, "the realm has no solid block");
         if (!solid) {
             return 1;

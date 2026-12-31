@@ -61,7 +61,7 @@ byte zox_tst_xr_liquid_ready(ecs* world) {
             return 0;
         }
         case 2: {
-            const byte block = zox_tst_chunks_block(world, zox_block_material_liquid, 0);
+            const entity block = zox_tst_chunks_block(world, zox_block_material_liquid, 0);
             zox_tst_check(block, "the realm has no liquid block");
             if (!block) {
                 return 1;

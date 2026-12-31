@@ -9,12 +9,12 @@
 typedef struct {
     int3 min;
     int3 max;
-    ushort block;
+    entity block;
 } BuildBox;
 
 typedef struct {
     int3 at;
-    ushort block;
+    entity block;
     byte data;
     const char* words;  // after its data (a sign's, set_block_data_words), NULL for none
 } BuildPiece;
@@ -50,7 +50,7 @@ static inline int2 build_unturn(byte facing, int2 offset) {
 }
 
 // a box in its frame
-static inline void build_box(Building* b, int3 a, int3 c, ushort block) {
+static inline void build_box(Building* b, int3 a, int3 c, entity block) {
     if (b->count >= building_boxes_max) {
         return;
     }
@@ -75,7 +75,7 @@ static inline byte build_direction(int3 axis, int2 way) {
 
 // a sized block (a bed, a door: items/fun/multi_block.c) at base, world blocks, turned to direction: its base holds the
 //  block and its direction, the rest of its box the filler and its offset back to the base
-static inline void build_multi_at(Building* b, int3 base, int3 size, byte direction, ushort block, ushort filler) {
+static inline void build_multi_at(Building* b, int3 base, int3 size, byte direction, entity block, entity filler) {
     if (!block || !filler) {
         return;
     }
@@ -93,7 +93,7 @@ static inline void build_multi_at(Building* b, int3 base, int3 size, byte direct
 }
 
 // a sized block at a point in its frame, its model's axis turned to a way in its frame
-static inline void build_multi(Building* b, int3 at, int3 size, int3 axis, int2 way, ushort block, ushort filler) {
+static inline void build_multi(Building* b, int3 at, int3 size, int3 axis, int2 way, entity block, entity filler) {
     const int2 p = build_turn(b->facing, at.x, at.z);
     const int3 base = { b->center.x + p.x, b->floor + at.y, b->center.y + p.y };
     build_multi_at(b, base, size, build_direction(axis, build_turn(b->facing, way.x, way.y)), block, filler);
@@ -149,7 +149,7 @@ static inline void build_in_chunk(chunk_voxels voxels, BlockDatas* datas, byte d
 }
 
 // sets a block in a chunk at a world height, if it's in this chunk (a column at a time: town walls, roads)
-static inline byte town_set_block(chunk_voxels voxels, byte depth, byte3* position, int global_y, int chunk_y, byte hmultiplier, byte length, ushort value) {
+static inline byte town_set_block(chunk_voxels voxels, byte depth, byte3* position, int global_y, int chunk_y, byte hmultiplier, byte length, entity value) {
     if (global_y < chunk_y) {
         return 0;
     }

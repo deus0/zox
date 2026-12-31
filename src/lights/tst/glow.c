@@ -38,8 +38,8 @@ byte zox_tst_glow_view_ready(ecs* world) {
     }
     const byte3 local = zox_tst_gview_glow;
     if (zox_tst_gview_stage == 0) {
-        const byte glow = zox_tst_chunks_block(world, zox_block_material_solid, 255);
-        const byte plain = zox_tst_chunks_block(world, zox_block_material_solid, 0);
+        const entity glow = zox_tst_chunks_block(world, zox_block_material_solid, 255);
+        const entity plain = zox_tst_chunks_block(world, zox_block_material_solid, 0);
         zox_tst_check(glow && plain, "the realm has no glow stone (solid, light 255) or plain block [%i %i]", glow, plain);
         VoxelNodeQueue* queue = zox_getm(zox_tst_chunk_at(world, (int3) { 0, 1, 0 }), VoxelNodeQueue);
         a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .value = glow, .position = local });

@@ -1,10 +1,4 @@
-// a table of what a realm's blocks are (link_table), each asked as its voxel is met: block_table(solidity, realm, block_solidity_of)
-//  - every block the same (as a voxel past its blocks) if the realm has none
-#define block_table(table, realm, ask) { \
-    const entity realm_ = realm; \
-    const BlockLinks* blocks_ = zox_valid(realm_) ? zox_get(realm_, BlockLinks) : NULL; \
-    link_table_of(table, world, blocks_ ? blocks_->value : NULL, blocks_ ? blocks_->length : 0, ask); \
-}
+// what a block is to a mesh, a byte each: asked by the block through an entity_table (entity_table_of(&materials, world, block_material_of))
 
 // a block's material (zox_block_material_*), none for one without cube faces (vox models)
 byte block_material_of(ecs* world, entity block) {
@@ -27,14 +21,22 @@ byte block_level_of(ecs* world, entity block) {
     return zox_valid(block) && zox_has(block, BlockWaterLevel) ? zox_getv(block, BlockWaterLevel) : 0;
 }
 
-// each voxel value's material whole, 256 of them: for a tool
-static inline void get_block_materials(ecs* world, entity realm, byte* bytes) {
-    link_table materials = { 0 };
-    block_table(materials, realm, block_material_of);
-    link_table_copy(&materials, bytes, 256);
+// what it sounds like to be in (BlockSound), 0 nothing
+entity block_sound_of(ecs* world, entity block) {
+    return zox_valid(block) && zox_has(block, BlockSound) ? zox_getv(block, BlockSound) : 0;
 }
 
 // does a neighbor of this material hide a face of that material
 static inline byte block_material_hides(byte neighbor, byte material) {
     return neighbor == zox_block_material_solid || (neighbor && neighbor == material);
+}
+
+// its tile's place in the tilemap (TilemapIndex), 0 none
+byte block_tile_of(ecs* world, entity block) {
+    return zox_valid(block) && zox_has(block, TilemapIndex) ? zox_getv(block, TilemapIndex) : 0;
+}
+
+// where its 24 uvs begin in TilemapUVs: one without a tile has the first's
+static inline int tilemap_uvs_at(byte tile) {
+    return (tile ? tile - 1 : 0) * 24;
 }

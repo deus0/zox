@@ -7,7 +7,6 @@ entity spawn_block_vox_meta(
     entity e = zox_ins(world, data.prefab);
     set_ZoxName(world, e, data.name);
     zox_set_unique_name(e, data.name);
-    zox_setv(e, BlockIndex, data.index);
     zox_setv(e, Color, data.color);
     if (data.prefab_world_block) {
         zox_link(world, e, BlockPrefabLink, data.prefab_world_block);

@@ -56,7 +56,7 @@ void dungeon_chunk_system(iter* it) {
             if (chests_count) {
                 spinlock* lock = zox_octree_lock(world, e);
                 zox_octree_lock_begin(lock);
-                dungeon_chests_in_chunk(voxels, datas, depth->value, low, chests, chests_count, zox_getv(chest, BlockIndex));
+                dungeon_chests_in_chunk(voxels, datas, depth->value, low, chests, chests_count, chest);
                 zox_octree_lock_end(lock);
             }
         }

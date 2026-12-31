@@ -1,4 +1,4 @@
-// TilemapUVs stores an atlas origin for each look of each BlockIndex (block2_uv). Negative origins are unassigned.
+// TilemapUVs stores an atlas origin for each look of each TilemapIndex (block2_uv). Negative origins are unassigned.
 static inline int block2_uv(byte index, byte look) {
     return look * 256 + index;
 }
@@ -58,7 +58,7 @@ void tilemap2_uv_system(iter* it) {
                 break;
             }
             const entity block = get_block_link(world, texture);
-            const BlockIndex* index = block ? zox_get(block, BlockIndex) : NULL;
+            const TilemapIndex* index = block ? zox_get(block, TilemapIndex) : NULL;
             if (index && index->value) {
                 uvs->value[block2_uv(index->value, zox_getv(texture, ChildIndex))] = (float2) {
                     (float) (slot % size->value.x) / size->value.x,

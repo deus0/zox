@@ -17,7 +17,7 @@ byte zox_tst_sdark_ready(ecs* world, byte floor) {
     }
     if (zox_tst_sdark_stage == 0) {
         zox_tst_sdark_floor = floor;
-        const byte bricks = zox_getv(zox_tst_air_block(world, zox_id(BlockBricks)), BlockIndex);
+        const entity bricks = zox_tst_air_block(world, zox_id(BlockBricks));
         zox_tst_box_write(world, chunk, (byte3) { 4, floor, 4 }, (byte3) { 10, floor + 6, 10 }, bricks, 0);
         zox_tst_sdark_stage = 1;
         return 0;
@@ -90,7 +90,7 @@ byte zox_tst_generated_dark_ready(ecs* world) {
         if (!zox_tst_room_settled(world, chunk, &zox_tst_gdark_settled)) {
             return 0;
         }
-        const byte bricks = zox_getv(zox_tst_air_block(world, zox_id(BlockBricks)), BlockIndex);
+        const entity bricks = zox_tst_air_block(world, zox_id(BlockBricks));
         zox_tst_box_write(world, chunk, zox_tst_gdark_min, zox_tst_gdark_max, bricks, 1);
         zox_tst_chunk_light_stage(world, chunk);
         zox_tst_gdark_settled = 0;

@@ -22,7 +22,7 @@ static byte zox_tst_balance_fall_ready(ecs* world) {
         return 0;
     }
     if (!zox_tst_balance_fall_stage) {
-        const byte bricks = zox_getv(zox_tst_air_block(world, zox_id(BlockBricks)), BlockIndex);
+        const entity bricks = zox_tst_air_block(world, zox_id(BlockBricks));
         VoxelNodeQueue* queue = zox_getm(chunk, VoxelNodeQueue);
         for (byte x = 1; x <= 14; x++) for (byte z = 1; z <= 14; z++) {
             a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .value = bricks, .position = (byte3) { x, 3, z } });

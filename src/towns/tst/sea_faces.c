@@ -22,7 +22,6 @@ int zox_tst_seaf_total_faces = 0, zox_tst_seaf_total_wrong = 0, zox_tst_seaf_tot
 int zox_tst_seaf_total_walls = 0, zox_tst_seaf_total_walls_border = 0;
 
 typedef struct {
-    byte materials[256];
     int faces;
     int wrong;
     int wrong_border;
@@ -32,9 +31,9 @@ typedef struct {
     int walls_logged;
 } zox_tst_seaf_count;
 
-static inline byte zox_tst_seaf_water(ecs* world, entity terrain, const byte* materials, int3 block) {
-    const int v = terrain_voxel_at(world, terrain, block);
-    return v > 0 && block_material_liquid(materials[v]);
+static inline byte zox_tst_seaf_water(ecs* world, entity terrain, int3 block) {
+    const entity v = terrain_voxel_at(world, terrain, block);
+    return v && block_material_liquid(block_material_of(world, v));
 }
 
 static void zox_tst_seaf_face(ecs* world, entity terrain, const zox_tst_mesh_face* face, void* data) {
@@ -48,8 +47,8 @@ static void zox_tst_seaf_face(ecs* world, entity terrain, const zox_tst_mesh_fac
     if (axis == 3) {
         return;
     }
-    const byte water_a = zox_tst_seaf_water(world, terrain, count->materials, a);
-    const byte water_b = zox_tst_seaf_water(world, terrain, count->materials, b);
+    const byte water_a = zox_tst_seaf_water(world, terrain, a);
+    const byte water_b = zox_tst_seaf_water(world, terrain, b);
     const int side_length = octree_size(zox_getv(terrain, NodeDepth));
     // upright, water one side and air the other: a wall of water
     if (axis != 1 && water_a != water_b && terrain_voxel_at(world, terrain, water_a ? b : a) == 0) {
@@ -92,7 +91,6 @@ static void zox_tst_seaf_check_step(ecs* world, entity terrain) {
     const int3 centre = real_position_to_chunk_position(zox_getv(zox_tst_seaf_camera, Position3D), side, scale);
     zox_tst_seaf_count count = { 0 };
     count.logged = zox_tst_seaf_total_wrong ? 12 : 0;   // the first wrong step's logged
-    get_block_materials(world, zox_get_parent(world, terrain), count.materials);
     int chunks = 0;
     for (int x = -2; x <= 2; x++) for (int y = -3; y <= 0; y++) for (int z = -2; z <= 2; z++) {
         const entity chunk = int3_hashmap_get(zox_get(terrain, ChunkLinks)->value, int3_add(centre, (int3) { x, y, z }));

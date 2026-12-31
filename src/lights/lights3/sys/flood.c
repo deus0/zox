@@ -23,8 +23,8 @@ static inline byte flood_light(
     byte light,
     byte distance,
     byte min_light,
-    link_table* solidity,
-    link_table* liquids,
+    entity_table* solidity,
+    entity_table* liquids,
     uint* flooded,
     byte channel)       // its light's: zox_light_sky or zox_light_block, the trees given are its
 {
@@ -64,7 +64,7 @@ static inline byte flood_light(
             if (voxel_lock) {
                 spin_lock_read(voxel_lock);
             }
-            ushort neighbor_voxel = chunk_voxel(
+            entity neighbor_voxel = chunk_voxel(
                 neighbor_voxels2,
                 depth,
                 pos);
@@ -104,7 +104,7 @@ static inline byte flood_light(
             continue;
         }
         // --- In-chunk: READ voxel, WRITE light in our own chunk only. ---
-        ushort voxel = chunk_voxel(voxels, depth, pos);
+        entity voxel = chunk_voxel(voxels, depth, pos);
         if (light_stops(solidity, actives, depth, voxel, pos)) {
             continue;
         }
@@ -168,8 +168,8 @@ void light_flood_system(iter* it) {
     zox_sys_out(LightQueue);
     zox_sys_out(LightOctree);
     zox_sys_out(BlockLightOctree);
-    link_table solidity = { 0 };
-    link_table liquids = { 0 };
+    entity_table solidity = { 0 };
+    entity_table liquids = { 0 };
     for (int i = 0; i < it->count; i++) {
         if (zox_sys_budget_spent(light_flood)) {
             break;
@@ -187,9 +187,8 @@ void light_flood_system(iter* it) {
         if (!has_light) {
             continue;
         }
-        const entity realm = zox_get_link(world, e, BlockManagerLink);
-        block_table(solidity, realm, block_solidity_of);
-        block_table(liquids, realm, block_liquid_of);
+        entity_table_of(&solidity, world, block_solidity_of);
+        entity_table_of(&liquids, world, block_liquid_of);
         chunk_voxels neighbor_voxels[6];
         const LightOctree* neighbor_lights_of[2][6];     // each channel's
         spinlock* neighbor_locks[6];
@@ -242,7 +241,7 @@ void light_flood_system(iter* it) {
                 //  zox_loge("[r_LightQueue] position oob [%ix%ix%i]", pos.x, pos.y, pos.z);
                 continue;
             }
-            ushort voxel = chunk_voxel(root_vnode, update.depth, update.pos);
+            entity voxel = chunk_voxel(root_vnode, update.depth, update.pos);
             if (light_stops(&solidity, actives, update.depth, voxel, update.pos)) {
                 if (dbg_log) {
                     zox_log("[%s]: Light Flood Canceled at [%ix%ix%i] l[%i] flooded [%i]",

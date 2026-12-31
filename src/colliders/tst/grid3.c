@@ -22,7 +22,7 @@ static void zox_tst_grid3_check(ecs* world) {
         set_octree_value(&roots[1], 1, (byte3) { 1, 1, z }, rock, 0);
         set_octree_value(&roots[1], 1, (byte3) { 0, 1, z }, water, 0);
     }
-    zox_tst_link_table(cells, [rock] = collider_cell_solid, [door] = collider_cell_solid | collider_cell_open);
+    zox_tst_entity_table(cells, [rock] = collider_cell_solid, [door] = collider_cell_solid | collider_cell_open);
     collider_tree3 trees[2] = { { &roots[0], NULL, 2 }, { &roots[1], NULL, 1 } };
     collider_grid3 grid = { .cells = &cells, .scale = 0.5f, .depth = 2 };
     const int held = collider_grid3_hold(&grid, (int3) { -3, 1, 1 }, (int3) { 2, 2, 2 }, 1);

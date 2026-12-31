@@ -31,16 +31,6 @@ byte tunk_map_colors(ecs* world, entity tunk) {
         stackv[k] = chunk_voxels_of(world, chunk);
         chunk_depth = zox_getv(chunk, NodeDepth);
     }
-    const entity terrain = zox_get_parent(world, tunk);
-    const entity realm = zox_valid(terrain) ? zox_get_parent(world, terrain) : 0;
-    if (!zox_valid(realm) || !zox_has(realm, BlockLinks)) {
-        return 0;
-    }
-    const BlockLinks* blocks = zox_get(realm, BlockLinks);
-    color block_colors[blocks->length];
-    for (int k = 0; k < blocks->length; k++) {
-        block_colors[k] = zox_valid(blocks->value[k]) ? zox_getv(blocks->value[k], Color) : color_black;
-    }
     const int side = powers_of_two[chunk_depth];
     const float height_div = (stack->length - 1) * side;
     TunkMapColors* cache = zox_getm(tunk, TunkMapColors);
@@ -56,7 +46,7 @@ byte tunk_map_colors(ecs* world, entity tunk) {
     for (position.x = 0; position.x < side; position.x++) {
         for (position.z = 0; position.z < side; position.z++) {
             // from the top of the world, down to the first block
-            ushort top_voxel = 0;
+            entity top_voxel = 0;
             int top_height = 255;
             for (int k = stack->length - 1; k >= 0 && !top_voxel; k--) {
                 if (!stackv[k].tree) {
@@ -64,15 +54,15 @@ byte tunk_map_colors(ecs* world, entity tunk) {
                 }
                 for (sbyte y = side - 1; y >= 0; y--) {
                     position.y = y;
-                    const ushort voxel = chunk_voxel(stackv[k], chunk_depth, position);
-                    if (voxel) {
+                    const entity voxel = chunk_voxel(stackv[k], chunk_depth, position);
+                    if (zox_valid(voxel)) {
                         top_voxel = voxel;
                         top_height = k * side + y;
                         break;
                     }
                 }
             }
-            const color block_color = top_voxel && top_voxel <= blocks->length ? block_colors[top_voxel - 1] : color_black;
+            const color block_color = top_voxel ? zox_getv(top_voxel, Color) : color_black;
             cache->value[position.x + position.z * side] =
                 color_multiply_float(block_color, top_height / height_div + tunk_map_color_boost);
         }

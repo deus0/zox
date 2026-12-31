@@ -10,7 +10,7 @@ static inline byte3 zox_tst_bf_at(byte i) {
     return (byte3) { 2 + i * 3, 4, 4 };     // the four ways, then a table
 }
 
-static inline void zox_tst_bf_set(ecs* world, entity chunk, byte i, byte value) {
+static inline void zox_tst_bf_set(ecs* world, entity chunk, byte i, entity value) {
     a_VoxelNodeQueue(zox_getm(chunk, VoxelNodeQueue), (VoxelNodeUpdate) { .value = value, .data = value ? 1 + i % 4 : 0,
         .position = zox_tst_bf_at(i) });
 }
@@ -36,9 +36,9 @@ static byte zox_tst_block_fire_ready(ecs* world) {
     zox_tst_progress(zox_tst_bf_stage);
     const entity torch = zox_tst_air_block(world, zox_id(BlockTorchMounted));
     if (zox_tst_bf_stage == 0) {
-        const byte table = zox_getv(zox_tst_air_block(world, zox_id(BlockTable)), BlockIndex);
+        const entity table = zox_tst_air_block(world, zox_id(BlockTable));
         for (byte i = 0; i < 5; i++) {
-            zox_tst_bf_set(world, chunk, i, i < 4 ? zox_getv(torch, BlockIndex) : table);
+            zox_tst_bf_set(world, chunk, i, i < 4 ? torch : table);
         }
         zox_tst_bf_stage++;
         return 0;

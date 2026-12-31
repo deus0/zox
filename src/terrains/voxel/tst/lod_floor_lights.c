@@ -22,7 +22,7 @@ void zox_tst_lod_floor_lights_setup() {
 }
 
 // a block set at a world voxel position, in the chunk holding it at that chunk's depth (as tst water_border)
-static inline void zox_tst_lfl_set(ecs* world, int3 p, byte value) {
+static inline void zox_tst_lfl_set(ecs* world, int3 p, entity value) {
     const int side = octree_size(terrain_depth);
     const int3 c = { (int) floorf((float) p.x / side), (int) floorf((float) p.y / side), (int) floorf((float) p.z / side) };
     const entity chunk = zox_tst_chunk_at(world, c);
@@ -76,7 +76,7 @@ byte zox_tst_lod_floor_lights_ready(ecs* world) {
         return 0;
     }
     if (zox_tst_lfl_stage == 0) {
-        const byte solid = zox_tst_chunks_block(world, zox_block_material_solid, 0);
+        const entity solid = zox_tst_chunks_block(world, zox_block_material_solid, 0);
         zox_tst_check(solid, "the realm has no solid block");
         if (!solid) {
             return 1;

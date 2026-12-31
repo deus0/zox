@@ -38,7 +38,7 @@ void navi_build_system(iter* it) {
         }
         zox_sys_query_end();
         NaviOctree octree = octree_leaf_init(navi_none);
-        navi_build(world, terrain, realm, position->value, depth->value, warm, &octree);
+        navi_build(world, terrain, position->value, depth->value, warm, &octree);
         zox_set_ptr(e, NaviOctree, octree);
         zox_add(e, NaviBuiltDirty);
         collapse_NaviOctree(&octree);

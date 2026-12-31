@@ -4,26 +4,29 @@
 //  - a client that joins it is told all three
 //  - a chunk made from its seed gets its edit. One from its own file only what had waited: the file has the rest
 //  - run: bash bsh/tst.sh network_edits_saved
-static byte zox_tst_nsaved_stage = 0;
+static byte zox_tst_nsaved_stage = 0, zox_tst_nsaved_first = 0;
+
+#define zox_tst_nsaved_none ((entity) -1)
 
 static void zox_tst_nsaved_blocks(ecs* world, byte first) {
+    zox_tst_nsaved_first = first;
     for (byte i = 0; i < 3; i++) {
         char id[block_id_max];
         snprintf(id, sizeof(id), "block_edits_%i", i);
         const entity e = zox_new();
         zox_set_name(e, id);
-        zox_setv(e, BlockIndex, 1 + (i + first) % 3);
+        zox_add(e, Block);
         zox_tst_nedits_blocks[i] = e;
     }
 }
 
-// a realm with them in the order of their indexes, the host's in the test's folder
+// a realm with them in its order (zox_tst_nsaved_first), the host's in the test's folder
 static void zox_tst_nsaved_spawn(ecs* world, byte machine) {
     zox_tst_nedits_machine* m = &zox_tst_nedits[machine];
     entity named[3];
     memcpy(named, zox_tst_nedits_blocks, sizeof(named));
     for (byte i = 0; i < 3; i++) {
-        zox_tst_nedits_blocks[zox_getv(named[i], BlockIndex) - 1] = named[i];
+        zox_tst_nedits_blocks[(i + zox_tst_nsaved_first) % 3] = named[i];
     }
     zox_tst_nedits_spawn(world, m, 3);
     memcpy(zox_tst_nedits_blocks, named, sizeof(named));
@@ -35,8 +38,8 @@ static void zox_tst_nsaved_spawn(ecs* world, byte machine) {
     }
 }
 
-// what's queued in a chunk of the host's as it's made at a place: the voxel, -1 if nothing
-static int zox_tst_nsaved_chunk(ecs* world, int3 place, byte loaded) {
+// what's queued in a chunk of the host's as it's made at a place: the block, zox_tst_nsaved_none if nothing
+static entity zox_tst_nsaved_chunk(ecs* world, int3 place, byte loaded) {
     const entity e = zox_ins(world, prefab_chunk_textured);
     zox_set_parent(world, e, zox_tst_nedits[0].terrain);
     zox_setv(e, ChunkPosition, place);
@@ -47,7 +50,7 @@ static int zox_tst_nsaved_chunk(ecs* world, int3 place, byte loaded) {
     zox_add(e, Generating);
     zox_remove(e, Generating);
     const VoxelNodeQueue* queue = zox_get(e, VoxelNodeQueue);
-    const int value = queue->count ? queue->ptr[0].value : -1;
+    const entity value = queue->count ? queue->ptr[0].value : zox_tst_nsaved_none;
     zox_delete(e);
     return value;
 }
@@ -101,10 +104,10 @@ static byte zox_tst_network_edits_saved_ready(ecs* world) {
 
 static void zox_tst_network_edits_saved_check(ecs* world) {
     const int3 a = { 4, 0, -1 }, b = { 5, 0, 0 }, c = { 6, 0, 0 };
-    const int seeded = zox_tst_nsaved_chunk(world, a, 0), loaded = zox_tst_nsaved_chunk(world, b, 1);
-    const int waited = zox_tst_nsaved_chunk(world, c, 1), again = zox_tst_nsaved_chunk(world, c, 1);
-    zox_tst_check(seeded == 3, "a chunk from its seed got [%i], not its edit's block", seeded);
-    zox_tst_check(loaded == -1, "a chunk from its file got [%i], an edit it had", loaded);
-    zox_tst_check(waited == 2, "a chunk from its file got [%i], not the edit that waited for it", waited);
-    zox_tst_check(again == -1, "the edit that waited was put in twice");
+    const entity seeded = zox_tst_nsaved_chunk(world, a, 0), loaded = zox_tst_nsaved_chunk(world, b, 1);
+    const entity waited = zox_tst_nsaved_chunk(world, c, 1), again = zox_tst_nsaved_chunk(world, c, 1);
+    zox_tst_check(seeded == zox_tst_nedits_blocks[1], "a chunk from its seed got [%i], not its edit's block", seeded);
+    zox_tst_check(loaded == zox_tst_nsaved_none, "a chunk from its file got [%i], an edit it had", loaded);
+    zox_tst_check(waited == zox_tst_nedits_blocks[0], "a chunk from its file got [%i], not the edit that waited for it", waited);
+    zox_tst_check(again == zox_tst_nsaved_none, "the edit that waited was put in twice");
 }

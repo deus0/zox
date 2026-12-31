@@ -44,8 +44,8 @@ byte zox_tst_body_stairs_ready(ecs* world) {
         return 0;
     }
     if (zox_tst_body_stairs_stage == 0) {
-        const byte bricks = zox_getv(zox_tst_air_block(world, zox_id(BlockBricks)), BlockIndex);
-        const byte stairs = zox_getv(zox_tst_air_block(world, zox_id(BlockStairs)), BlockIndex);
+        const entity bricks = zox_tst_air_block(world, zox_id(BlockBricks));
+        const entity stairs = zox_tst_air_block(world, zox_id(BlockStairs));
         VoxelNodeQueue* queue = zox_getm(chunk, VoxelNodeQueue);
         for (byte x = 1; x <= 14; x++) for (byte y = 3; y <= 7; y++) for (byte z = 1; z <= 14; z++) {
             const byte at = zox_tst_body_stairs_at(x, y, z);

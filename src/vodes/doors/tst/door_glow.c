@@ -35,14 +35,14 @@ byte zox_tst_door_glow_ready(ecs* world) {
     if (zox_tst_dglow_stage == 0) {
         const int length = octree_size(zox_getv(chunk, NodeDepth));
         zox_tst_dglow_end = (length > zox_tst_dglow_max ? zox_tst_dglow_max : length) - 3;
-        const byte bricks = zox_getv(zox_tst_air_block(world, zox_id(BlockBricks)), BlockIndex);
+        const entity bricks = zox_tst_air_block(world, zox_id(BlockBricks));
         const entity door = zox_tst_air_block(world, zox_id(BlockDoor));
         for (int x = 1; x <= zox_tst_dglow_end + 1; x++) for (byte y = 3; y <= 7; y++) for (byte z = 5; z <= 9; z++) {
             if (zox_tst_dglow_interior(x, y, z)) {
                 continue;
             }
             if (x == zox_tst_dglow_door_x && z == 9 && y == 4) {
-                zox_tst_room_set(world, chunk, (byte3) { x, y, z }, zox_getv(door, BlockIndex), 1);
+                zox_tst_room_set(world, chunk, (byte3) { x, y, z }, door, 1);
             } else if (x == zox_tst_dglow_door_x && z == 9 && y == 5) {
                 zox_tst_room_set(world, chunk, (byte3) { x, y, z }, block_filler_voxel(world, realm, door),
                     block_offset_encode((int3) { 0, -1, 0 }));
@@ -50,7 +50,7 @@ byte zox_tst_door_glow_ready(ecs* world) {
                 zox_tst_room_set(world, chunk, (byte3) { x, y, z }, bricks, 0);
             }
         }
-        const byte glow = zox_getv(zox_tst_air_block(world, zox_id(BlockGlowStone)), BlockIndex);
+        const entity glow = zox_tst_air_block(world, zox_id(BlockGlowStone));
         zox_tst_room_set(world, chunk, (byte3) { zox_tst_dglow_end, 4, 7 }, glow, 0);
         const int3 c = zox_getv(chunk, ChunkPosition);
         zox_tst_dglow_base = (int3) { c.x * length + zox_tst_dglow_door_x, c.y * length + 4, c.z * length + 9 };
@@ -68,7 +68,7 @@ byte zox_tst_door_glow_ready(ecs* world) {
         zox_tst_dglow_stage = 4;
         return 1;
     }
-    zox_tst_check(door_toggle(world, zox_tst_world_terrain, realm, zox_tst_dglow_base), "toggling the door did nothing");
+    zox_tst_check(door_toggle(world, zox_tst_world_terrain, zox_tst_dglow_base), "toggling the door did nothing");
     zox_tst_dglow_stage++;
     return 0;
 }

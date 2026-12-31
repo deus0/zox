@@ -40,7 +40,7 @@ static inline byte spawn_chunk_meshes(
     entity e,
     chunk_voxels voxels,
     spinlock* lock,
-    link_table* block_materials,
+    entity_table* block_materials,
     byte depth,
     float4x4 matrix,
     byte render_disabled,
@@ -91,7 +91,7 @@ static inline byte spawn_chunk_meshes(
 void chunk_mesh_spawn_system(iter* it) {
     zox_sys_on_begin();
     byte dbg_log = 0;
-    link_table block_materials = { 0 };
+    entity_table block_materials = { 0 };
     zox_sys_world();
     zox_sys_begin();
     zox_sys_in(TransformMatrix);
@@ -111,8 +111,7 @@ void chunk_mesh_spawn_system(iter* it) {
             // Refinement waits for the adjacent borders; the LOD spawn pass retries after generation.
             continue;
         }
-        const entity realm = zox_get_link(world, e, BlockManagerLink);
-        block_table(block_materials, realm, block_material_of);
+        entity_table_of(&block_materials, world, block_material_of);
         byte swaps = 0;
         if (spawn_chunk_meshes(
             world,
@@ -144,7 +143,7 @@ void chunk_mesh_spawn_system(iter* it) {
 void chunk_mesh_spawn2_system(iter* it) {
     zox_sys_on_begin();
     byte dbg_log = 0;
-    link_table block_materials = { 0 };
+    entity_table block_materials = { 0 };
     zox_sys_world();
     zox_sys_begin();
     zox_sys_in(TransformMatrix);
@@ -165,8 +164,7 @@ void chunk_mesh_spawn2_system(iter* it) {
         if (dirty->value != zox_chunk_lod_dirty_spawn) {
             continue;
         }
-        const entity realm = zox_get_link(world, e, BlockManagerLink);
-        block_table(block_materials, realm, block_material_of);
+        entity_table_of(&block_materials, world, block_material_of);
         byte swaps = 0;
         if (spawn_chunk_meshes(
             world,

@@ -31,8 +31,8 @@ byte zox_tst_ground_removed_ready(ecs* world) {
             if (solid) {
                 continue;
             }
-            const byte values[3] = { zox_getv(zox_tst_fplace_block(world, realm, zox_id(BlockGrass)), BlockIndex),
-                zox_getv(zox_tst_fplace_block(world, realm, zox_id(BlockFlower)), BlockIndex), zox_tst_ground_voxel(world, realm) };
+            const entity values[3] = { zox_tst_fplace_block(world, realm, zox_id(BlockGrass)),
+                zox_tst_fplace_block(world, realm, zox_id(BlockFlower)), zox_tst_ground_voxel(world, realm) };
             for (int i = 0; i < 3; i++) {
                 zox_tst_ground_cells[i] = (int3) { origin.x + 4 + i * 3, origin.y + y, origin.z + 6 };
                 zox_tst_check(zox_tst_place_supported(world, terrain, realm, zox_tst_ground_cells[i], values[i], 0), "block [%i] wasn't placed", i);
@@ -66,7 +66,7 @@ byte zox_tst_ground_removed_ready(ecs* world) {
     byte settled = 1;
     for (int i = 0; i < 3; i++) {
         const int3 c = zox_tst_ground_cells[i];
-        const int voxel = terrain_voxel_at(world, terrain, c);
+        const entity voxel = terrain_voxel_at(world, terrain, c);
         settled &= !terrain_voxel_at(world, terrain, (int3) { c.x, c.y - 1, c.z }) && (i < 2 ? voxel == 0 : voxel > 0);
     }
     if (!settled && zox_tst_ground_frames < 120) {
@@ -74,7 +74,7 @@ byte zox_tst_ground_removed_ready(ecs* world) {
     }
     const char* names[3] = { "grass", "the flower", "the solid block" };
     for (int i = 0; i < 3; i++) {
-        const int voxel = terrain_voxel_at(world, terrain, zox_tst_ground_cells[i]);
+        const entity voxel = terrain_voxel_at(world, terrain, zox_tst_ground_cells[i]);
         zox_log("[tst] %s after its ground went: [%i]", names[i], voxel);
         zox_tst_check(i < 2 ? voxel == 0 : voxel > 0, "%s is [%i] after its ground went", names[i], voxel);
     }

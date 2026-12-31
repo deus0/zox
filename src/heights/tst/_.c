@@ -91,7 +91,6 @@ static inline void zox_tst_lr_check_chunk(ecs* world, entity terrain, entity chu
         zox_tst_lr_unmatched++;
         return;
     }
-    const BlockLinks* blocks = zox_get(zox_get_parent(world, terrain), BlockLinks);
     const int3 origin = chunk_position_to_block_position(zox_getv(chunk, ChunkPosition), full);
     const chunk_voxels voxels = chunk_voxels_of(world, chunk);
     zox_tst_lr_checked++;
@@ -101,8 +100,8 @@ static inline void zox_tst_lr_check_chunk(ecs* world, entity terrain, entity chu
             if (origin.y + (y << shift) <= height) {
                 continue;
             }
-            const byte voxel = chunk_voxel(voxels, depth, (byte3) { x, y, z });
-            if (voxel && voxel <= blocks->length && zox_tst_lr_landfilled(world, blocks->value[voxel - 1])) {
+            const entity voxel = chunk_voxel(voxels, depth, (byte3) { x, y, z });
+            if (voxel && zox_tst_lr_landfilled(world, voxel)) {
                 zox_tst_lr_stale++;
                 if (zox_tst_lr_stale <= 6) {
                     const int3 p = zox_getv(chunk, ChunkPosition);
@@ -210,13 +209,13 @@ static byte zox_tst_landfill_ores_ready(ecs* world) {
 
 static void zox_tst_landfill_ores_check(ecs* world) {
     (void) world;
-    const ushort ids[2] = { 7, 9 }, stone = 3;
+    const entity ids[2] = { 7, 9 }, stone = 3;
     const byte rarities[2] = { 0, 4 };
     const uint seed = 666;
     int counts[2] = { 0 }, beside = 0, total = 0, differ = 0, empty = 0;
     for (int x = 0; x < 128; x++) for (int y = -64; y < 64; y++) for (int z = 0; z < 128; z++) {
         const int3 b = { x, y, z };
-        const byte v = landfill_ore(b, seed, ids, rarities, 2, stone);
+        const entity v = landfill_ore(b, seed, ids, rarities, 2, stone);
         total++;
         differ += v != landfill_ore(b, seed, ids, rarities, 2, stone);
         empty += landfill_ore(b, seed, ids, rarities, 0, stone) != stone;

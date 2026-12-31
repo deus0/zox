@@ -10,7 +10,7 @@ float zox_tst_uwater_tint = -1, zox_tst_uwater_tint_out = -1;
 static inline void zox_tst_uwater_fill(ecs* world, entity terrain, byte value) {
     WaterLevels levels;
     water_levels_get(world, zox_get_parent(world, terrain), &levels);
-    const byte water = value ? levels.voxel[0][zox_water_level_source] : 0;
+    const entity water = value ? levels.voxel[0][zox_water_level_source] : 0;
     for (int x = -2; x <= 2; x++) for (int y = -2; y <= 2; y++) for (int z = -2; z <= 2; z++) {
         water_flow_set(world, terrain, int3_add(zox_tst_uwater_block, (int3) { x, y, z }), water);
     }

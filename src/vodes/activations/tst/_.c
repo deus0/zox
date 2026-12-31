@@ -65,11 +65,11 @@ byte zox_tst_block_activate_ready(ecs* world) {
         const int length = octree_size(zox_getv(terrain, NodeDepth));
         const int3 chunk = zox_getv(air, ChunkPosition);
         zox_tst_bact_base = (int3) { chunk.x * length + 6, chunk.y * length + 4, chunk.z * length + 8 };
-        const byte door = zox_getv(zox_tst_fplace_block(world, realm, zox_id(BlockDoor)), BlockIndex);
+        const entity door = zox_tst_fplace_block(world, realm, zox_id(BlockDoor));
         zox_tst_check(zox_tst_place_supported(world, terrain, realm, zox_tst_bact_base, door, 0), "the door wasn't placed");
         // a bed behind the clicker, at the door's top's height, its near face 1.5 blocks away
         zox_tst_bact_bed = (int3) { zox_tst_bact_base.x, zox_tst_bact_base.y + 1, zox_tst_bact_base.z - 4 };
-        const byte bed = zox_getv(zox_tst_fplace_block(world, realm, zox_id(BlockBed)), BlockIndex);
+        const entity bed = zox_tst_fplace_block(world, realm, zox_id(BlockBed));
         zox_tst_check(zox_tst_place_supported(world, terrain, realm, zox_tst_bact_bed, bed, 0), "the bed wasn't placed");
         // two blocks in front (-z) of its top's centre, at that height
         const float3 top = float3_scale(int3_to_float3((int3) { zox_tst_bact_base.x, zox_tst_bact_base.y + 1, zox_tst_bact_base.z }), block);

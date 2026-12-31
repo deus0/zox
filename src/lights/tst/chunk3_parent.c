@@ -11,7 +11,7 @@ entity zox_tst_chunks_realm = 0;
 //  deep too); NULL all terrain_depth
 byte (*zox_tst_chunks_depth)(int3 position) = NULL;
 entity zox_tst_chunks_parent = 0;
-byte zox_tst_chunks_gate = 0;    // the gate block's BlockIndex (BlockLightPass block_light_pass_open, light_pass)
+entity zox_tst_chunks_gate = 0;  // the gate block (BlockLightPass block_light_pass_open, light_pass)
 int zox_tst_chunks_frames = 0;
 int zox_tst_chunks_y_min = -1;
 int zox_tst_chunks_y_max = 1;
@@ -70,11 +70,11 @@ entity zox_tst_chunk_at(ecs* world, int3 position) {
     return int3_hashmap_get(zox_get(zox_tst_chunks_parent, ChunkLinks)->value, position);
 }
 
-// a realm cube block by what it is, its BlockIndex, 0 if none: the first of a material (zox_block_material_*, solid
+// a realm cube block by what it is, 0 if none: the first of a material (zox_block_material_*, solid
 //  if it has none) giving
 //  off light (BlockLight, 0 none); a solid one stopping light (leaves pass it), a liquid (water, oil) a source (BlockWaterLevel 8). Blocks are named by tags in terrain, after
 //  this module (BlockWater, BlockBricks)
-static inline byte zox_tst_chunks_block(ecs* world, byte material, byte light) {
+static inline entity zox_tst_chunks_block(ecs* world, byte material, byte light) {
     const BlockLinks* blocks = zox_get(zox_tst_chunks_realm, BlockLinks);
     for (int i = 0; i < blocks->length; i++) {
         const entity block = blocks->value[i];
@@ -86,7 +86,7 @@ static inline byte zox_tst_chunks_block(ecs* world, byte material, byte light) {
         {
             continue;
         }
-        return zox_getv(block, BlockIndex);
+        return block;
     }
     return 0;
 }
@@ -124,7 +124,7 @@ entity zox_tst_chunk3_parent_ready(ecs* world) {
         // a gate, as a door's parts: solid, its BlockLightPass switched on in its chunk's ActiveOctree (light_pass)
         const entity gate = zox_tst_blocks_add(world, zox_tst_chunks_realm, zox_block_material_solid, color_white);
         zox_setv(gate, BlockLightPass, block_light_pass_open);
-        zox_tst_chunks_gate = zox_getv(gate, BlockIndex);
+        zox_tst_chunks_gate = gate;
         zox_tst_blocks_tilemap(world, zox_tst_chunks_realm);
         return 0;
     }

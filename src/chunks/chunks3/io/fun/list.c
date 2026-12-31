@@ -4,11 +4,11 @@
 //  - a block its realm no longer has is air
 static const char chunk_file_mark[4] = { 'z', 'c', 'h', 1 };
 
-byte save_chunk_list(ecs* world, FILE* out, const ChunkBlocks* list, const BlockLinks* blocks) {
+byte save_chunk_list(ecs* world, FILE* out, const ChunkBlocks* list) {
     const byte kinds = list && list->length ? list->length - 1 : 0;
     byte ok = fwrite(chunk_file_mark, sizeof(chunk_file_mark), 1, out) == 1 && fwrite(&kinds, 1, 1, out) == 1;
     for (int place = 1; ok && place <= kinds; place++) {
-        const char* id = block_id_at(world, blocks, list->value[place]);
+        const char* id = block_id(world, list->value[place]);
         const byte length = strlen(id);
         ok = fwrite(&length, 1, 1, out) == 1 && fwrite(id, 1, length, out) == length;
     }
@@ -29,7 +29,7 @@ byte load_chunk_list(ecs* world, FILE* in, chunk_voxels voxels, const BlockLinks
             return 0;
         }
         const entity block = realm_block_of_id(world, blocks, id, length);
-        const int now = block ? chunk_block_place(voxels, zox_getv(block, BlockIndex)) : 0;
+        const int now = block ? chunk_block_place(voxels, block) : 0;
         to[place] = now < 0 ? 0 : now;
     }
     return 1;

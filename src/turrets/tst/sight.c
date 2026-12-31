@@ -49,7 +49,7 @@ static void zox_tst_tsight_build(ecs* world, zox_tst_turret* t, entity chunk) {
         zox_add(t->foes[i], Monster);
         add_to_ChunkEntities(entities, t->foes[i]);
     }
-    a_VoxelNodeQueue(zox_getm(chunk, VoxelNodeQueue), (VoxelNodeUpdate) { .value = zox_getv(t->block, BlockIndex),
+    a_VoxelNodeQueue(zox_getm(chunk, VoxelNodeQueue), (VoxelNodeUpdate) { .value = t->block,
         .position = zox_tst_tsight_at, .data = block_pointing(float3_down) });
     zox_tst_tsight_set(world, t, chunk);
 }

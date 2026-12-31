@@ -17,7 +17,7 @@ static void zox_tst_navi_hills(ecs* world, entity chunk, byte flat) {
     for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) {
         const int height = flat ? 8 : (int) (8 + sinf((p.x + x) * 0.3f) * 5 + cosf((p.z + z) * 0.4f) * 3);
         for (int y = 0; y < 16 && p.y + y < height; y++) {
-            set_chunk_voxel(voxels, zox_tst_navi_depth, (byte3) { x, y, z }, (x + z) % 7 ? navi_stone : navi_road, 0);
+            set_chunk_voxel(voxels, zox_tst_navi_depth, (byte3) { x, y, z }, zox_tst_navi_blocks[(x + z) % 7 ? navi_stone : navi_road], 0);
         }
     }
     reduce_VoxelNode(voxels.tree);
@@ -63,7 +63,7 @@ static void zox_tst_perf_navi_check(ecs* world) {
         for (int i = 0; i < zox_tst_navi_times; i++) {
             NaviOctree octree = octree_leaf_init(navi_none);
             const double began = current_time_in_seconds();
-            navi_build(world, zox_tst_navi_terrain, zox_tst_navi_realm, int3_zero, zox_tst_navi_depth, warm, &octree);
+            navi_build(world, zox_tst_navi_terrain, int3_zero, zox_tst_navi_depth, warm, &octree);
             times[i] = current_time_in_seconds() - began;
             nodes = count_nodes_NaviOctree(&octree);
             collapse_NaviOctree(&octree);

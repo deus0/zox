@@ -10,9 +10,8 @@ static void inside_water2_event(iter* it) {
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(InsideBlock, inside);
-        const entity terrain = zox_get_link(world, e, TerrainLink);
-        const entity block = zox_valid(terrain) ? find_block2(world, zox_get_parent(world, terrain), inside->value) : 0;
-        if (block && zox_getv(block, BlockMaterial) == zox_block_material_liquid) {
+        const entity block = inside->value;
+        if (zox_valid(block) && zox_getv(block, BlockMaterial) == zox_block_material_liquid) {
             zox_add(e, InWater);
         } else {
             zox_remove(e, InWater);

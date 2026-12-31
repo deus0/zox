@@ -3,8 +3,8 @@ typedef octree_node VoxelNode;
 
 zoxc_octree(VoxelNode, 0);
 zoxc(VoxelNodeLock, spinlock);
-// the realm's number (BlockIndex) of each kind of block a chunk's voxels are, by place, the first air (fun/chunk_voxels.c)
-zoxc_arrayd(ChunkBlocks, ushort);
+// the block of each kind a chunk's voxels are, by place, the first air (fun/chunk_voxels.c)
+zoxc_arrayd(ChunkBlocks, entity);
 // the entity of each of a chunk's voxels that has one, by its place (fun/voxel_links.c)
 zoxc_hashmap(VoxelLinks, byte3);
 

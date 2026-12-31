@@ -26,7 +26,7 @@ static inline void zox_tst_dr_measure(ecs* world, entity terrain, entity realm, 
         if ((ray->result == rayhit_terrain || ray->result == rayhit_block_vox) && zox_valid(ray->chunk) &&
             zox_has(ray->chunk, ChunkPosition))
         {
-            kind = multi_block_base_at(world, terrain, realm, chunk_block_position(world, ray->chunk, ray->positionl), &base);
+            kind = multi_block_base_at(world, terrain, chunk_block_position(world, ray->chunk, ray->positionl), &base);
         }
         const byte found = kind && zox_has(kind, BlockDoor) && int3_equals(base, zox_tst_dr_base);
         if (found) {
@@ -59,7 +59,7 @@ byte zox_tst_door_rays_ready(ecs* world) {
         const int length = octree_size(zox_getv(terrain, NodeDepth));
         const int3 chunk = zox_getv(air, ChunkPosition);
         zox_tst_dr_base = (int3) { chunk.x * length + 6, chunk.y * length + 4, chunk.z * length + 8 };
-        const byte door = zox_getv(zox_tst_fplace_block(world, realm, zox_id(BlockDoor)), BlockIndex);
+        const entity door = zox_tst_fplace_block(world, realm, zox_id(BlockDoor));
         zox_tst_check(zox_tst_place_supported(world, terrain, realm, zox_tst_dr_base, door, 0), "the first door wasn't placed");
         const int3 second = { zox_tst_dr_base.x + 1, zox_tst_dr_base.y, zox_tst_dr_base.z };
         zox_tst_check(zox_tst_place_supported(world, terrain, realm, second, door, 0), "the second door wasn't placed");
@@ -100,7 +100,7 @@ byte zox_tst_door_rays_ready(ecs* world) {
             return 0;
         }
         zox_tst_dr_measure(world, terrain, realm, 0);
-        door_toggle(world, terrain, realm, zox_tst_dr_base);
+        door_toggle(world, terrain, zox_tst_dr_base);
         // open, it lies along its cell's x side, door_hinge_z in (doors/fun, about its hinge, a block deep): the rays
         //  onto that line
         for (int i = 0; i < zox_tst_dr_rays; i++) {

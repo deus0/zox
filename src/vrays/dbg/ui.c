@@ -35,7 +35,7 @@ uint debug_ui_raycasting(ecs *world, entity raycaster, char *buffer, uint size, 
 
     if (data->chunk) {
         index += snprintf(buffer + index, size - index, "Hit Voxel:\n");
-        index += snprintf(buffer + index, size - index, "   - value [%i]\n", data->voxel);
+        index += snprintf(buffer + index, size - index, "   - block [%s]\n", zox_getn(data->hit_block));
         index += snprintf(buffer + index, size - index, "   - closed [%i]\n", !data->is_open);
     }
 

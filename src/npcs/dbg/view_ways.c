@@ -79,7 +79,7 @@ static void view_ways_land(ecs* world, ViewWays* view, byte lays) {
     const byte depth = zox_getv(view->terrain, NodeDepth);
     const float scale = zox_getv(view->terrain, BlockScale);
     const entity sand = zox_get_child_by_id(world, view->realm, zox_id(BlockSand)), wood = zox_get_child_by_id(world, view->realm, zox_id(BlockWood));
-    const byte laid = zox_valid(sand) ? zox_getv(sand, BlockIndex) : 1, wall = zox_valid(wood) ? zox_getv(wood, BlockIndex) : laid;
+    const entity laid = zox_valid(sand) ? sand : 1, wall = zox_valid(wood) ? wood : laid;
     const int height = view_motion_height;
     for (int x = -1; x <= view_ways_lanes; x++) for (int z = -1; z <= view_ways_long; z++) for (int y = -1; y <= 0; y++) {
         const int3 at = { x, height + y, z };

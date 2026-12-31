@@ -8,7 +8,7 @@
 typedef struct {
     int stage;
     entity chunk;
-    byte solid;
+    entity solid;
     byte seen_fading;       // its vox was there, hidden or part in
     float fade_most;
     float fade_last;
@@ -25,12 +25,12 @@ zox_tst_block_placed zox_tst_bp = { 0 };
 #define zox_tst_bp_second ((byte3) { 9, 6, 9 })
 #define zox_tst_bp_game ((byte3) { 12, 6, 3 })
 
-static void zox_tst_bp_edit(ecs* world, byte3 position, byte value, byte origin) {
+static void zox_tst_bp_edit(ecs* world, byte3 position, entity value, byte origin) {
     a_VoxelNodeQueue(zox_getm(zox_tst_bp.chunk, VoxelNodeQueue),
         (VoxelNodeUpdate) { .value = value, .position = position, .origin = origin });
 }
 
-static byte zox_tst_bp_voxel(ecs* world, byte3 position) {
+static entity zox_tst_bp_voxel(ecs* world, byte3 position) {
     return chunk_voxel(chunk_voxels_of(world, zox_tst_bp.chunk), zox_getv(zox_tst_bp.chunk, NodeDepth), position);
 }
 
@@ -70,13 +70,13 @@ byte zox_tst_block_placed_ready(ecs* world) {
                 return 1;
             }
             const entity realm = zox_tst_chunks_realm;
-            zox_tst_solid_model(world, realm, zox_get(realm, BlockLinks)->value[t->solid - 1]);
+            zox_tst_solid_model(world, realm, t->solid);
             t->stage = 1;
             return 0;
         }
         case 1: {
             zox_tst_waiting = "its solid block's model";
-            const entity meta = zox_get(zox_tst_chunks_realm, BlockLinks)->value[t->solid - 1];
+            const entity meta = t->solid;
             const entity model = zox_get_link(world, meta, ModelLink);
             if (!zox_valid(model) || !zox_has(model, ColorRGBs) || !zox_get(model, ColorRGBs)->length) {
                 return 0;

@@ -197,9 +197,9 @@ Do not copy a fixture or make a lower module call a higher module's helper.
   a light flash. A direct mesh check can use published `MeshRenderCount` (indices), falling back to CPU `MeshVertices`;
   do not require CPU vertices from a GPU-only mesh. Include `light_helpers.c` before the test that uses them rather than
   adding another mesh traversal.
-  For hidden-face oracles, use `get_block_materials` and `block_material_hides` for the drawn mesh's material. A nonzero
-  voxel is not necessarily a hiding solid: models and other materials differ, and `terrain_voxel_at` returns `-1` for a
-  missing chunk.
+  For hidden-face oracles, use `block_material_of` and `block_material_hides` for the drawn mesh's material. A nonzero
+  voxel is not necessarily a hiding solid: models and other materials differ. `terrain_voxel_at` is 0 for air and for a
+  missing chunk alike, `terrain_voxel_known` tells them apart. A fixture gives a chunk (`ChunkBlocks`) blocks of its own, never a number.
 - **Trim unused chunk layers**: the chunk-parent fixture defaults to 27 chunks (`zox_tst_chunks_y_min = -1`,
   `zox_tst_chunks_y_max = 1`). Set both bounds before the fixture spawns: `0` and `1` builds the middle and top 18;
   `0` and `0` builds only the middle 9. The top and bottom bounds get their sky and beam caps.

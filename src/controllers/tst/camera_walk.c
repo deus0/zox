@@ -85,7 +85,7 @@ static float zox_tst_cw_angle(float4 a, float4 b) {
 static void zox_tst_cw_ground(ecs* world, entity character) {
     const entity terrain = local_terrain;
     const int3 feet = zox_tst_auto_jump_feet(world, character, zox_getv(terrain, BlockScale));
-    const int ground = terrain_voxel_at(world, terrain, int3_add(feet, int3_down));
+    const entity ground = terrain_voxel_at(world, terrain, int3_add(feet, int3_down));
     const int reach = zox_tst_cw_reach + 6;
     for (int x = -reach; x <= reach; x++) for (int z = -reach; z <= reach; z++) {
         const char at = zox_tst_cw_map[(z + zox_tst_cw_map_size * 4) % zox_tst_cw_map_size][(x + zox_tst_cw_map_size * 4) % zox_tst_cw_map_size];

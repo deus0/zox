@@ -38,7 +38,7 @@ byte zox_tst_doorway_ready(ecs* world) {
     }
     const entity terrain = zox_tst_world_terrain;
     if (zox_tst_doorway_stage == 0) {
-        const byte bricks = zox_getv(zox_tst_air_block(world, zox_id(BlockBricks)), BlockIndex);
+        const entity bricks = zox_tst_air_block(world, zox_id(BlockBricks));
         VoxelNodeQueue* queue = zox_getm(chunk, VoxelNodeQueue);
         for (byte x = 1; x <= 14; x++) for (byte y = 3; y <= 7; y++) for (byte z = 1; z <= 14; z++) {
             if (zox_tst_doorway_at(x, y, z)) {
@@ -55,7 +55,7 @@ byte zox_tst_doorway_ready(ecs* world) {
         if (zox_has(chunk, ChunkUpdate)) {
             return 0;
         }
-        const byte bricks = zox_getv(zox_tst_air_block(world, zox_id(BlockBricks)), BlockIndex);
+        const entity bricks = zox_tst_air_block(world, zox_id(BlockBricks));
         for (byte x = 1; x <= 14; x++) for (byte y = 3; y <= 7; y++) for (byte z = 1; z <= 14; z++) {
             if (zox_tst_doorway_at(x, y, z) && zox_tst_chunk_voxel(world, chunk, (byte3) { x, y, z }) != bricks) {
                 return 0;

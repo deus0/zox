@@ -9,6 +9,7 @@ enum { navi_stone = 1, navi_road, navi_door, navi_water, navi_torch };
 #define zox_tst_navi_depth 4
 #define zox_tst_navi_top 8      // the first air over its ground
 #define zox_tst_navi_stairs 10  // steps, the last few in the chunk over it
+static entity zox_tst_navi_blocks[navi_torch + 1];     // by what they are, 0 air
 static entity zox_tst_navi_realm, zox_tst_navi_terrain, zox_tst_navi_chunks[3], zox_tst_navi_zone;
 static byte zox_tst_navi_step;
 
@@ -21,11 +22,12 @@ static entity zox_tst_navi_chunk(ecs* world, int3 position, byte lower) {
     zox_setv(e, VoxelNodeLock, 0);
     zox_set(e, VoxelNodeQueue, { 0 });
     zox_set(e, VoxelNode, octree_leaf_init(0));
+    zox_set(e, ChunkBlocks, { 0 });
     zox_set_parent(world, e, zox_tst_navi_terrain);
     const chunk_voxels voxels = chunk_voxels_of(world, e);
     for (byte i = 0; i < octree_length; i++) {
         const byte3 o = octree_positions[i];
-        set_chunk_voxel(voxels, 1, o, o.y ? 0 : lower, 0);
+        set_chunk_voxel(voxels, 1, o, zox_tst_navi_blocks[o.y ? 0 : lower], 0);
     }
     int3_hashmap_add(zox_getm(zox_tst_navi_terrain, ChunkLinks)->value, position, e);
     zox_add_id(e, zox_id(NaviOctree));
@@ -41,11 +43,12 @@ static void zox_tst_navi_world(ecs* world) {
         const byte solid = i == navi_stone || i == navi_road;
         zox_setv(block, BlockCollider, solid ? zox_block_solid : i == navi_door ? zox_block_open : zox_block_air);
         add_to_BlockLinks(&blocks, block);
+        zox_tst_navi_blocks[i] = block;
     }
-    zox_add(blocks.value[navi_road - 1], BlockRoad);
-    zox_add(blocks.value[navi_door - 1], BlockDoor);
-    zox_setv(blocks.value[navi_water - 1], BlockWaterLevel, 8);
-    zox_setv(blocks.value[navi_torch - 1], BlockFire, float3_zero);
+    zox_add(zox_tst_navi_blocks[navi_road], BlockRoad);
+    zox_add(zox_tst_navi_blocks[navi_door], BlockDoor);
+    zox_setv(zox_tst_navi_blocks[navi_water], BlockWaterLevel, 8);
+    zox_setv(zox_tst_navi_blocks[navi_torch], BlockFire, float3_zero);
     zox_set_ptr(zox_tst_navi_realm, BlockLinks, blocks);
     dispose_BlockLinks(&blocks);
     zox_setv(zox_tst_navi_terrain, BlockScale, 1);
@@ -63,7 +66,7 @@ static inline byte zox_tst_navi_heat(ecs* world, int x, int y, int z) {
 }
 
 static inline void zox_tst_navi_edit(ecs* world, int x, int y, int z, byte voxel) {
-    terrain_queue_voxel(world, zox_tst_navi_terrain, (int3) { x, y, z }, voxel, 0);
+    terrain_queue_voxel(world, zox_tst_navi_terrain, (int3) { x, y, z }, zox_tst_navi_blocks[voxel], 0);
 }
 
 static byte zox_tst_navi_octree_ready(ecs* world) {

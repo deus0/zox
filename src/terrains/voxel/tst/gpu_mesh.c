@@ -56,13 +56,13 @@ byte zox_tst_gpu_terrain_ready(ecs* world) {
 }
 
 // the faces of a material in a chunk's smooth grid, as the shader meshes them
-static inline uint zox_tst_gpu_terrain_reference(const smooth_grid* grid, byte depth, const byte* materials, byte material) {
+static inline uint zox_tst_gpu_terrain_reference(const smooth_grid* grid, byte depth, entity_table* materials, byte material) {
     const int size = octree_size(depth);
     const int length = grid->length;
     uint faces = 0;
     for (int x = 0; x < size; x++) for (int y = 0; y < size; y++) for (int z = 0; z < size; z++) {
-        const ushort voxel = grid->voxels[((x + 1) * length + y + 1) * length + z + 1];
-        if (!voxel || materials[voxel] != material) {
+        const entity voxel = grid->kinds.value[grid->voxels[((x + 1) * length + y + 1) * length + z + 1]];
+        if (!voxel || entity_table_get(materials, voxel) != material) {
             continue;
         }
         for (byte d = 0; d < 6; d++) {
@@ -72,8 +72,8 @@ static inline uint zox_tst_gpu_terrain_reference(const smooth_grid* grid, byte d
                 faces += d == direction_up;
                 continue;
             }
-            const ushort next = grid->voxels[((n.x + 1) * length + n.y + 1) * length + n.z + 1];
-            faces += !block_material_hides(materials[next], material);
+            const entity next = grid->kinds.value[grid->voxels[((n.x + 1) * length + n.y + 1) * length + n.z + 1]];
+            faces += !block_material_hides(entity_table_get(materials, next), material);
         }
     }
     return faces;
@@ -82,8 +82,8 @@ static inline uint zox_tst_gpu_terrain_reference(const smooth_grid* grid, byte d
 void zox_tst_gpu_terrain_check(ecs* world) {
     int meshes = 0, wrong = 0, cpu_built = 0, bad_count = 0, cached = 0;
     uint faces_total = 0, room_total = 0;
-    byte materials[256];
-    entity manager_cached = 0;
+    entity_table materials = { 0 };
+    entity_table_of(&materials, world, block_material_of);
     zox_each_begin(MeshFence);
         if (!zox_has(e, GpuMesh) || !zox_has(e, ChunkMesh)) {
             continue;   // terrain's, not a vox model's
@@ -105,11 +105,6 @@ void zox_tst_gpu_terrain_check(ecs* world) {
         room_total += zox_getv(e, MeshFaceRoom);
         cpu_built += zox_get(e, MeshVertices)->length != 0;
         bad_count += zox_getv(e, MeshRenderCount) != faces * 6;
-        const entity manager = zox_get_link(world, chunk, BlockManagerLink);
-        if (manager != manager_cached) {
-            manager_cached = manager;
-            get_block_materials(world, manager, materials);
-        }
         entity nearby_chunks[27];
         const LightOctree* nearby_lights[27];
         chunk_voxels nearby_voxels[27];
@@ -120,7 +115,7 @@ void zox_tst_gpu_terrain_check(ecs* world) {
         fetch_nearby_voxels(world, nearby_chunks, nearby_voxels, voxels_locks);
         smooth_grid grid = { 0 };
         if (smooth_grid_fill(&grid, nearby_lights, lights_locks, nearby_voxels, voxels_locks, depth)) {
-            const uint reference = zox_tst_gpu_terrain_reference(&grid, depth, materials, zox_getv(material, BlockMaterial));
+            const uint reference = zox_tst_gpu_terrain_reference(&grid, depth, &materials, zox_getv(material, BlockMaterial));
             if (reference != faces) {
                 if (!wrong) {
                     zox_tst_check(0, "chunk [%s] mesh depth [%i]: gpu [%u] faces, the reference [%u]",
@@ -129,7 +124,7 @@ void zox_tst_gpu_terrain_check(ecs* world) {
                 wrong++;
             }
         }
-        free(grid.lights);
+        smooth_grid_free(&grid);
     zox_each_end();
     zox_tst_check(meshes, "no gpu chunk meshes");
     zox_tst_check(!wrong, "[%i] of [%i] gpu meshes have other faces than their chunk's", wrong, meshes);
@@ -297,19 +292,13 @@ void zox_tst_meshing_underside_light(ecs* world, entity terrain, const zox_tst_m
     const int3 cell = { floorf(middle.x), floorf(middle.y), floorf(middle.z) };
     int3 plus = cell, minus = cell;
     if (axis == 0) { minus.x--; } else if (axis == 1) { minus.y--; } else { minus.z--; }
-    const int above = terrain_voxel_at(world, terrain, plus);
-    const int below = terrain_voxel_at(world, terrain, minus);
-    static entity materials_chunk = 0;
-    static byte materials[256];
-    if (materials_chunk != face->chunk) {
-        materials_chunk = face->chunk;
-        get_block_materials(world, zox_get_link(world, face->chunk, BlockManagerLink), materials);
-    }
+    const entity above = terrain_voxel_at(world, terrain, plus);
+    const entity below = terrain_voxel_at(world, terrain, minus);
     const entity mesh_material = zox_get_parent(world, face->mesh);
     const byte material = zox_valid(mesh_material) && zox_has(mesh_material, BlockMaterial) ?
         zox_getv(mesh_material, BlockMaterial) : zox_block_material_none;
-    if (above > 0 && below > 0 && material &&
-        block_material_hides(materials[above], material) && block_material_hides(materials[below], material))
+    if (above && below && material &&
+        block_material_hides(block_material_of(world, above), material) && block_material_hides(block_material_of(world, below), material))
     {
         zox_tst_meshing_underside_internal++;
         if (zox_tst_meshing_underside_internal <= 4) {

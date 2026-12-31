@@ -20,7 +20,7 @@ static byte scenery2_spot(lint seed, int x) {
 static entity scenery2_kind(ecs* world, const entity_array_d* kinds, byte block, uint roll) {
     int part = roll % 100;
     for (size_t i = 0; i < kinds->size; i++) {
-        if (zox_getv(kinds->data[i], BlockIndex) == block) {
+        if (zox_getv(kinds->data[i], TilemapIndex) == block) {
             part -= zox_getv(kinds->data[i], SceneryChance);
             if (part < 0) {
                 return kinds->data[i];

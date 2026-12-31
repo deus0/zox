@@ -9,28 +9,28 @@
 byte zox_tst_ffill_stage = 0;
 int zox_tst_ffill_frames = 0;
 int3 zox_tst_ffill_bed, zox_tst_ffill_door, zox_tst_ffill_edge;
-byte zox_tst_ffill_values[3];
+entity zox_tst_ffill_values[3];
 
-static inline int zox_tst_ffill_at(ecs* world, entity terrain, int3 p, int x, int y, int z) {
+static inline entity zox_tst_ffill_at(ecs* world, entity terrain, int3 p, int x, int y, int z) {
     return terrain_voxel_at(world, terrain, (int3) { p.x + x, p.y + y, p.z + z });
 }
 
 // a realm block that's solid ground (a cube with a collider, not a model or a filler)
-static inline byte zox_tst_ground_voxel(ecs* world, entity realm) {
+static inline entity zox_tst_ground_voxel(ecs* world, entity realm) {
     const BlockLinks* blocks = zox_get(realm, BlockLinks);
     for (int i = 0; i < blocks->length; i++) {
         const entity b = blocks->value[i];
         if (zox_valid(b) && !zox_has(b, BlockVox) && !zox_has(b, BlockFiller) &&
             zox_has(b, BlockCollider) && zox_getv(b, BlockCollider) == zox_block_solid) {
-            return i + 1;
+            return b;
         }
     }
     return 0;
 }
 
 // places a sized block with ground written under its bottom cells first (straight into the octree, so placing sees it)
-static inline byte zox_tst_place_on(ecs* world, entity terrain, entity realm, int3 base, byte value, byte direction, byte ground) {
-    const entity block = realm_voxel_block(world, realm, value);
+static inline byte zox_tst_place_on(ecs* world, entity terrain, entity realm, int3 base, entity value, byte direction, entity ground) {
+    const entity block = value;
     const int3 size = block_size_of(world, block);
     for (int x = 0; x < size.x; x++)
     for (int z = 0; z < size.z; z++) {
@@ -50,7 +50,7 @@ static inline byte zox_tst_place_on(ecs* world, entity terrain, entity realm, in
     return multi_block_place(world, terrain, realm, base, value, direction, data);
 }
 
-static inline byte zox_tst_place_supported(ecs* world, entity terrain, entity realm, int3 base, byte value, byte direction) {
+static inline byte zox_tst_place_supported(ecs* world, entity terrain, entity realm, int3 base, entity value, byte direction) {
     return zox_tst_place_on(world, terrain, realm, base, value, direction, zox_tst_ground_voxel(world, realm));
 }
 
@@ -80,8 +80,8 @@ byte zox_tst_furniture_fillers_ready(ecs* world) {
                 continue;
             }
             const entity blocks[2] = { zox_tst_fplace_block(world, realm, zox_id(BlockBed)), zox_tst_fplace_block(world, realm, zox_id(BlockDoor)) };
-            zox_tst_ffill_values[0] = zox_getv(blocks[0], BlockIndex);
-            zox_tst_ffill_values[1] = zox_getv(blocks[1], BlockIndex);
+            zox_tst_ffill_values[0] = blocks[0];
+            zox_tst_ffill_values[1] = blocks[1];
             zox_tst_ffill_values[2] = realm_filler_voxel(world, realm);
             zox_tst_check(zox_tst_ffill_values[2], "the realm has no filler block");
             zox_tst_check(zox_tst_place_supported(world, terrain, realm, bed, zox_tst_ffill_values[0], 0), "the bed wasn't placed");
@@ -98,7 +98,7 @@ byte zox_tst_furniture_fillers_ready(ecs* world) {
     }
     // waits on the placed and broken voxels (a 120 frame cap, for the checks to say which didn't)
     if (zox_tst_ffill_stage == 1) {
-        const byte bed = zox_tst_ffill_values[0], door = zox_tst_ffill_values[1], filler = zox_tst_ffill_values[2];
+        const entity bed = zox_tst_ffill_values[0], door = zox_tst_ffill_values[1], filler = zox_tst_ffill_values[2];
         const int3 b = zox_tst_ffill_bed, d = zox_tst_ffill_door, e = zox_tst_ffill_edge;
         zox_tst_waiting = "the bed, door and edge bed placed with their fillers";
         const byte placed = zox_tst_ffill_at(world, terrain, b, 0, 0, 0) == bed && zox_tst_ffill_at(world, terrain, b, 1, 0, 0) &&
@@ -113,11 +113,11 @@ byte zox_tst_furniture_fillers_ready(ecs* world) {
         zox_tst_check(zox_tst_ffill_at(world, terrain, b, 0, 0, 0) == bed && zox_tst_ffill_at(world, terrain, b, 1, 0, 0) == filler,
             "the bed's voxels aren't the bed and the filler");
         zox_tst_check(zox_tst_ffill_at(world, terrain, d, 0, 0, 0) == door && zox_tst_ffill_at(world, terrain, d, 0, 1, 0) ==
-            block_filler_voxel(world, realm, realm_voxel_block(world, realm, door)),
+            block_filler_voxel(world, realm, door),
             "the door's voxels aren't the door and the filler above");
         zox_tst_check(zox_tst_ffill_at(world, terrain, e, 0, 0, 0) == bed && zox_tst_ffill_at(world, terrain, e, 1, 0, 0) == filler,
             "the bed across the chunk edge isn't the bed and the filler in the next chunk");
-        const entity filler_block = realm_voxel_block(world, realm, filler);
+        const entity filler_block = filler;
         zox_tst_check(zox_getv(filler_block, BlockCollider) == zox_block_solid, "the filler isn't solid");
         zox_tst_check(!multi_block_place(world, terrain, realm, (int3) { b.x + 1, b.y, b.z }, bed, 0, 0), "placing into the bed's filler wasn't refused");
         // over air: a bed two blocks above the door's top, nothing under it

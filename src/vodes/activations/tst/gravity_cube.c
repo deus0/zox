@@ -91,8 +91,8 @@ byte zox_tst_gravity_cube_ready(ecs* world) {
     const int3 c = zox_getv(chunk, ChunkPosition);
     zox_tst_gc_frames++;
     if (zox_tst_gc_stage == 0) {
-        const byte bricks = zox_getv(zox_tst_air_block(world, zox_id(BlockBricks)), BlockIndex);
-        const byte cube = zox_getv(zox_tst_air_block(world, zox_id(BlockGravity)), BlockIndex);
+        const entity bricks = zox_tst_air_block(world, zox_id(BlockBricks));
+        const entity cube = zox_tst_air_block(world, zox_id(BlockGravity));
         VoxelNodeQueue* queue = zox_getm(chunk, VoxelNodeQueue);
         for (byte x = 1; x <= 14; x++) for (byte z = 1; z <= 14; z++) {
             a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .value = bricks, .position = (byte3) { x, 3, z } });

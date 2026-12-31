@@ -9,7 +9,7 @@
 
 void zox_tst_home_smash_check(ecs* world) {
     (void) world;
-    const ushort smash[2] = { zox_tst_hs_first, zox_tst_hs_first + 1 };
+    const entity smash[2] = { zox_tst_hs_first, zox_tst_hs_first + 1 };
     HomeBlocks blocks = { .wall = zox_tst_hf_wall, .floor = zox_tst_hf_floor, .roof = 3, .bed = zox_tst_hf_bed,
         .filler = zox_tst_hf_filler, .door = 10, .door_filler = 11, .table = zox_tst_hf_table, .table_lamp = zox_tst_hf_lamp,
         .stairs = zox_tst_hf_stairs, .window = zox_tst_hf_window, .smash = smash, .smash_count = 2 };
@@ -27,7 +27,7 @@ void zox_tst_home_smash_check(ecs* world) {
         build_home(&again, &h, &blocks, &glow);
         int count = 0;
         for (int x = -hx; x <= hx; x++) for (int y = 1; y < h.height; y++) for (int z = -hz; z <= hz; z++) {
-            const int at = zox_tst_hf_local(&b, &h, x, y, z), before = zox_tst_hf_local(&without, &h, x, y, z);
+            const entity at = zox_tst_hf_local(&b, &h, x, y, z), before = zox_tst_hf_local(&without, &h, x, y, z);
             unsteady += at != zox_tst_hf_local(&again, &h, x, y, z);
             unwanted += before >= zox_tst_hs_first;
             if (at == before) {

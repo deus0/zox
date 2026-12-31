@@ -20,15 +20,16 @@ static void zox_tst_step_check(ecs* world) {
     zox_set_ptr(terrain, ChunkLinks, links);
     zox_setv(chunk, NodeDepth, depth);
     zox_setv(chunk, VoxelNode, 0);
+    zox_set(chunk, ChunkBlocks, { 0 });
     int3_hashmap_add(zox_getm(terrain, ChunkLinks)->value, int3_zero, chunk);
     const entity e = zox_new();
     zox_link(world, e, TerrainLink, terrain);
     zox_setv(e, Position3D, ((float3) { 1.5f, 0.9f, 1.5f }));
     zox_setv(e, Bounds3D, ((float3) { 0.3f, 0.9f, 0.3f }));
     zox_setv(e, Velocity3D, float3_zero);
-    const struct { const char* name; byte step, above, hops; } cases[] = {
-        { "nothing", 0, 0, 0 }, { "a stone", 1, 0, 1 }, { "a plant", 2, 0, 0 }, { "two stones", 1, 1, 0 },
-        { "a stone with a plant on it", 1, 2, 1 },  { "stairs", 3, 0, 0 },
+    const struct { const char* name; entity step, above; byte hops; } cases[] = {
+        { "nothing", 0, 0, 0 }, { "a stone", stone, 0, 1 }, { "a plant", plant, 0, 0 }, { "two stones", stone, stone, 0 },
+        { "a stone with a plant on it", stone, plant, 1 }, { "stairs", stairs, 0, 0 },
     };
     for (byte i = 0; i < sizeof(cases) / sizeof(*cases); i++) {
         const chunk_voxels voxels = chunk_voxels_of(world, chunk);

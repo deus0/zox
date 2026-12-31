@@ -12,7 +12,7 @@ entity zox_tst_bricks_view_make(ecs* world) {
         return 0;
     }
     // a block of bricks in the air, the camera in front of it, the void its background
-    const byte bricks = zox_getv(zox_tst_air_block(world, zox_id(BlockBricks)), BlockIndex);
+    const entity bricks = zox_tst_air_block(world, zox_id(BlockBricks));
     for (byte x = 5; x <= 10; x++) for (byte y = 4; y <= 9; y++) for (byte z = 5; z <= 10; z++) {
         zox_tst_room_set(world, chunk, (byte3) { x, y, z }, bricks, 0);
     }

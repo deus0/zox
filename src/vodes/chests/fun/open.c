@@ -58,7 +58,7 @@ static inline entity chest_contents_make(ecs* world, entity terrain, entity real
         if (group) {
             chest_fill(world, e, slot_list, group, position_seed(zox_has(realm, Seed) ? zox_getv(realm, Seed) : 0, block));
         }
-        block_toggle(world, terrain, realm, block);     // looted: its active bit on, saved with its chunk
+        block_toggle(world, terrain, block);     // looted: its active bit on, saved with its chunk
     }
     return e;
 }
@@ -97,7 +97,7 @@ static inline void chest_use_open(ecs* world, entity e) {
     const int3 block = zox_getv(e, ChestUseBlock);
     byte3 local;
     const entity chunk = terrain_chunk_local(world, terrain, block, &local);
-    const entity kind = zox_valid(chunk) ? realm_voxel_block(world, realm, terrain_voxel_at(world, terrain, block)) : 0;
+    const entity kind = zox_valid(chunk) ? terrain_voxel_at(world, terrain, block) : 0;
     if (!zox_valid(kind) || !zox_has(kind, BlockChest)) {
         zox_remove(e, ChestUse);
         return;

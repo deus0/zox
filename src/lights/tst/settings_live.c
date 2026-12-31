@@ -43,7 +43,7 @@ static byte zox_tst_settings_live_ready(ecs* world) {
     const byte depth = zox_getv(chunk, NodeDepth);
     const byte3 under = { 8, 4, 8 };
     if (zox_tst_sv_stage == 0) {
-        const byte plain = zox_tst_chunks_block(world, zox_block_material_solid, 0);
+        const entity plain = zox_tst_chunks_block(world, zox_block_material_solid, 0);
         for (byte x = 5; x <= 11; x++) for (byte z = 5; z <= 11; z++) {
             a_VoxelNodeQueue(zox_getm(chunk, VoxelNodeQueue), (VoxelNodeUpdate) { .value = plain, .position = { x, 5, z } });
             a_VoxelNodeQueue(zox_getm(chunk, VoxelNodeQueue), (VoxelNodeUpdate) { .value = plain, .position = { x, 3, z } });

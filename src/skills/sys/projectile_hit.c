@@ -71,8 +71,7 @@ void projectile_hit_system(iter* it) {
         const entity hit = data.chunk;
         if (result == rayhit_character) {
             projectile_damage_character(world, e, hit, ray_normal);
-        } else if (data.voxel &&
-            zox_valid(data.hit_block) &&
+        } else if (zox_valid(data.hit_block) &&
             zox_valid(hit) &&
             zox_has(hit, TerrainChunk))
         {

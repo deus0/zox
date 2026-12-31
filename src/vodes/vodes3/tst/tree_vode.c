@@ -20,9 +20,9 @@ static void zox_tst_tree_plant(ecs* world) {
     const entity chunk = zox_tst_tree.chunk, models = zox_get_link(world, zox_tst_tree.tree, ModelLink);
     const int3 place = zox_tst_tree_place(world);
     VoxelNodeQueue* queue = zox_getm(chunk, VoxelNodeQueue);
-    const byte filler = block_filler_voxel(world, zox_tst_world_realm, zox_tst_tree.tree);
+    const entity filler = block_filler_voxel(world, zox_tst_world_realm, zox_tst_tree.tree);
     int3 under = int3_zero, off;
-    a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .value = zox_getv(zox_tst_tree.tree, BlockIndex), .data = 1, .position = zox_tst_tree.base });
+    a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .value = zox_tst_tree.tree, .data = 1, .position = zox_tst_tree.base });
     for (int h = 1; grown_tree_trunk(world, models, 16, place, h, &off); h++) {
         a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .value = filler, .data = block_offset_encode(int3_sub(under, off)),
             .position = int3_to_byte3(int3_add(byte3_to_int3(zox_tst_tree.base), off)) });

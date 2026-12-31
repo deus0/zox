@@ -30,20 +30,18 @@ void footsteps_system(iter* it) {
             continue;
         }
         distance->value -= stride;
-        // the block under its feet, in its realm's blocks: a smooth land has none
+        // the block under its feet: a smooth land has none
         const entity terrain = zox_get_link(world, e, TerrainLink);
-        const entity realm = zox_get_link(world, e, RealmLink);
-        if (!zox_valid(terrain) || !zox_has(terrain, BlockScale) || !zox_valid(realm) || !zox_has(realm, BlockLinks)) {
+        if (!zox_valid(terrain) || !zox_has(terrain, BlockScale)) {
             continue;
         }
         const float scale = zox_getv(terrain, BlockScale);
         const float3 feet = { position->value.x, position->value.y - bounds->value.y - scale * 0.5f, position->value.z };
-        const int voxel = terrain_voxel_at(world, terrain, real_position_to_block_position(feet, scale));
-        const BlockLinks* blocks = zox_get(realm, BlockLinks);
-        if (voxel <= 0 || voxel > blocks->length) {
+        const entity block = terrain_voxel_at(world, terrain, real_position_to_block_position(feet, scale));
+        if (!block) {
             continue;
         }
-        spawn_footstep_sound(world, blocks->value[voxel - 1], feet);
+        spawn_footstep_sound(world, block, feet);
     }
     zox_sys_on_end();
 } zoxd_system(footsteps_system);

@@ -7,7 +7,7 @@ byte tile_line_clear(ecs* world, entity terrain, float2 a, float2 b) {
     }
     zox_each_child(world, zox_get_parent(world, terrain), zox_id(Block2), block) {
         if (zox_getv(block, BlockMaterial) != zox_block_material_solid) {
-            ground.solid[zox_getv(block, BlockIndex)] = 0;
+            ground.solid[zox_getv(block, TilemapIndex)] = 0;
         }
     }
     const int steps = (int) (float2_distance(a, b) / (ground.scale * 0.5f));

@@ -1,6 +1,5 @@
 typedef struct {
     byte result;
-    ushort voxel;
     entity hit_block;
     byte depth;
     // current

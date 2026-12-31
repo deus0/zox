@@ -5,8 +5,8 @@ entity zox_tst_sf_tilemap = 0;
 entity zox_tst_sf_parent = 0;
 entity zox_tst_sf_chunks[zox_tst_sf_chunks_count];
 byte zox_tst_sf_solid = 1;
-byte zox_tst_sf_liquid = 2;
-byte zox_tst_sf_glow = 0;
+entity zox_tst_sf_liquid = 2;
+entity zox_tst_sf_glow = 0;
 byte zox_tst_sf_delayed = 0;
 int zox_tst_sf_first_right_faces = 0;
 
@@ -96,7 +96,7 @@ static inline entity zox_tst_sf_spawn_empty(ecs* world, int3 p, byte depth) {
     return chunk;
 }
 
-static inline void zox_tst_sf_edit(ecs* world, entity chunk, byte3 position, byte value) {
+static inline void zox_tst_sf_edit(ecs* world, entity chunk, byte3 position, entity value) {
     a_VoxelNodeQueue(zox_getm(chunk, VoxelNodeQueue), (VoxelNodeUpdate) { .value = value, .position = position });
 }
 
@@ -151,7 +151,7 @@ static inline byte zox_tst_sf_settled(ecs* world) {
     if (!zox_tst_sf_parent || zox_tst_chunks_busy(world, zox_tst_sf_parent)) {
         return 0;
     }
-    link_table data = { 0 };
+    entity_table data = { 0 };
     for (int i = 0; i < zox_tst_sf_chunks_count; i++) {
         const entity chunk = zox_tst_sf_chunks[i];
         if (!zox_valid(chunk) || !zox_has(chunk, VoxelNode) ||
@@ -167,7 +167,7 @@ static inline byte zox_tst_sf_settled(ecs* world) {
         if (!zox_valid(manager)) {
             return 0;
         }
-        block_table(data, manager, block_material_of);
+        entity_table_of(&data, world, block_material_of);
         if (get_node_materials(chunk_voxels_of(world, chunk), *zox_get(chunk, VoxelNode), &data) >> 1) {
             return 0;
         }
@@ -192,13 +192,13 @@ entity zox_tst_sf_ready(ecs* world) {
             (color) { 120, 100, 80, 255 });
         const entity liquid = zox_tst_blocks_add(world, zox_tst_sf_manager, zox_block_material_liquid,
             (color) { 40, 90, 160, zox_water_alpha });
-        zox_tst_sf_liquid = zox_getv(liquid, BlockIndex);
+        zox_tst_sf_liquid = liquid;
         if (zox_tst_sf_underside()) {
             const entity glow = zox_tst_blocks_add(world, zox_tst_sf_manager, zox_block_material_solid,
                 (color) { 220, 180, 90, 255 });
             zox_setv(glow, BlockGlow, 85);
             zox_setv(glow, BlockLight, 255);
-            zox_tst_sf_glow = zox_getv(glow, BlockIndex);
+            zox_tst_sf_glow = glow;
         }
         return 0;
     }

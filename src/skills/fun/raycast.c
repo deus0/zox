@@ -28,11 +28,10 @@ byte skill_raycast(ecs* world, entity caster, entity terrain, float3 origin, flo
     if (!zox_valid(realm)) {
         return rayhit_none;
     }
-    const BlockLinks* voxels = zox_get(realm, BlockLinks);
     const ChunkLinks* chunks = zox_get(terrain, ChunkLinks);
     const float block_scale = zox_getv(terrain, BlockScale);
     const byte terrain_depth = zox_getv(terrain, NodeDepth);
     const int3 size = int3_single(octree_size(terrain_depth));
-    return raycast_voxel_node(world, caster, voxels, chunks, int3_zero, float3_zero, terrain_depth, size, 0,
+    return raycast_voxel_node(world, caster, chunks, int3_zero, float3_zero, terrain_depth, size, 0,
         origin, normal, int3_zero, block_scale, length, data, character);
 }

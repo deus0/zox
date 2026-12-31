@@ -89,5 +89,5 @@ ending a counter of 0 (core, needs approval); 4. a start while generating (below
   today (guess, no test). The realms step is where a clear would go.
 - 32 frames become ~8: tools that wait frames after (realm_blocks.c:192) change. A read missed here runs too soon:
   the data test sees a missing child. Reads by name count too: gear finds the "slash" skill.
-- BlockIndex is the children order (src/blocks/sys/indexes.c:44) and biome blocks may land later: the test compares
+- A block's place in BlockLinks is the children order and biome blocks may land later: the test compares
   indexes before and after (block_table.c remaps saves).

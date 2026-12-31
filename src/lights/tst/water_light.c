@@ -22,7 +22,7 @@ static inline void zox_tst_wlight_read(ecs* world, byte* lights) {
 }
 
 // queues a layer of the pool's inside (6 to 8) at y as a block
-static inline void zox_tst_wlight_layer(ecs* world, byte y, byte value) {
+static inline void zox_tst_wlight_layer(ecs* world, byte y, entity value) {
     VoxelNodeQueue* queue = zox_getm(zox_tst_wlight_chunk, VoxelNodeQueue);
     for (byte x = 6; x <= 8; x++) for (byte z = 6; z <= 8; z++) {
         a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .value = value, .position = (byte3) { x, y, z } });
@@ -34,8 +34,8 @@ byte zox_tst_water_light_ready(ecs* world) {
         return 0;
     }
     zox_tst_progress(zox_tst_wlight_stage);
-    const byte water = zox_tst_chunks_block(world, zox_block_material_liquid, 0);
-    const byte bricks = zox_tst_chunks_block(world, zox_block_material_solid, 0);
+    const entity water = zox_tst_chunks_block(world, zox_block_material_liquid, 0);
+    const entity bricks = zox_tst_chunks_block(world, zox_block_material_solid, 0);
     switch (zox_tst_wlight_stage) {
         case 0: {
             zox_tst_wlight_chunk = zox_tst_chunk_at(world, (int3) { 0, 1, 0 });
@@ -89,7 +89,7 @@ void zox_tst_water_light_check(ecs* world) {
     zox_tst_check(d[2] == light_dim(sunlight, darklight) && d[3] == light_dim(d[2], darklight),
         "drained: the water left is lit [%i, %i], not [%i, %i]", d[2], d[3], light_dim(sunlight, darklight), light_dim(light_dim(sunlight, darklight), darklight));
     // covered: a flood step (light_flood_decay: more into water) from the beam beside it or the block over it, the brighter
-    zox_tst_link_table(liquids, 0, 1);
+    zox_tst_entity_table(liquids, 0, 1);
     const byte side[3] = { sunlight, light_dim(sunlight, darklight), light_dim(light_dim(sunlight, darklight), darklight) };
     for (byte i = 1; i < 4; i++) {
         const byte water = i == 1 ? 0 : 1;

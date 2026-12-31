@@ -7,7 +7,6 @@ entity spawn_block_texture(
 {
     SpawnBlock spawn_data = {
         .prefab = prefab_block,
-        .index = index,
         .seed = generate_voxel_seed(seed, index),
         .name = name,
         .color = color_black,

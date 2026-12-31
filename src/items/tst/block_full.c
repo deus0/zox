@@ -25,7 +25,8 @@ static void zox_tst_block_full_check(ecs* world) {
     const entity player = zox_new(), user = zox_new(), item = zox_new();
     zox_link(world, user, PlayerLink, player);
     zox_setv(item, Quantity, 2);
-    const BlockPlace place = { .terrain = terrain, .realm = realm, .base = { 1, 1, 7 }, .size = { 1, 1, 1 }, .value = 1 };
+    const BlockPlace place = { .terrain = terrain, .realm = realm, .base = { 1, 1, 7 }, .size = { 1, 1, 1 },
+        .value = zox_get(realm, BlockLinks)->value[0] };
     zox_set(item, ItemPlaceAim, { place });
     item_place(world, item, user);
     const byte told = zox_has(player, CharacterNotice) ? zox_getv(player, CharacterNotice) : 0;

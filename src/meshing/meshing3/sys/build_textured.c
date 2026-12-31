@@ -4,6 +4,10 @@
 // todo: support for multiple terrains using hashmap
 
 #ifdef zox_tests
+static inline uint test_mesh_border_of(ecs* world, entity block) {
+    return block ? gpu_mesh_block(block_material_of(world, block), 0, block_level_of(world, block) % zox_water_level_source, 0, 0) : 0;
+}
+
 static void capture_test_mesh_border(ecs* world, entity e, chunk_voxels voxels, VoxelNodeLock* voxels_lock, byte depth) {
     // Store the voxels used by this build. The live tree may change while its old mesh still draws.
     TestMeshBorder* border = zox_getm(e, TestMeshBorder);
@@ -22,7 +26,7 @@ static void capture_test_mesh_border(ecs* world, entity e, chunk_voxels voxels, 
             p[a] = u;
             p[b] = v;
             border->value[(d * length + u) * length + v] =
-                chunk_voxel(voxels, depth, (byte3) { p[0], p[1], p[2] });
+                test_mesh_border_of(world, chunk_voxel(voxels, depth, (byte3) { p[0], p[1], p[2] }));
         }
     }
     spin_unlock_read(&voxels_lock->value);
@@ -44,7 +48,8 @@ typedef struct {
 typedef struct {
     const mesh_uvs_build_data* mesh_data;
     const TilemapUVs* tilemap_uvs;
-    link_table* levels;     // a liquid's: its realm's block_level_of, what flows is lower; NULL for the rest, all full
+    entity_table* tiles;    // block_tile_of, NULL all the first
+    entity_table* levels;   // a liquid's: block_level_of, what flows is lower; NULL for the rest, all full
     byte whole_texture;     // a liquid's mesh: each face its own texture's whole, not a tilemap tile
 } terrain_build_data;
 
@@ -72,7 +77,7 @@ static inline void zox_build_voxel_face(
 void chunk_textured_build_system(iter* it) {
     byte dbg_log = 0;
     byte max_process = !zox_disable_process_skips ? 1 : 0;
-    link_table levels = { 0 }, materials = { 0 };
+    entity_table levels = { 0 }, materials = { 0 }, tiles = { 0 };
     entity tilemap_cache = 0;
     const TilemapUVs* tilemap_uvs = NULL;
     // grid meshing: the grid's buffer, this run's
@@ -155,12 +160,8 @@ void chunk_textured_build_system(iter* it) {
             continue;
         }
 #endif
-        block_table(materials, realm, block_material_of);
-#ifdef zox_safety_checks
-        if (!materials.length) {
-            continue; // if failed to find terrain parents
-        }
-#endif
+        entity_table_of(&materials, world, block_material_of);
+        entity_table_of(&tiles, world, block_tile_of);
         entity tilemap = zox_get_link(world, chunk, Tilemap);
         if (!zox_valid(tilemap)) {
             continue;
@@ -201,20 +202,21 @@ void chunk_textured_build_system(iter* it) {
         const byte block_material = zox_has(material, BlockMaterial) ? zox_getv(material, BlockMaterial) : zox_block_material_solid;
         const byte liquid = block_material_liquid(block_material);
         if (liquid) {
-            block_table(levels, realm, block_level_of);
+            entity_table_of(&levels, world, block_level_of);
         }
         terrain_build_data data = {
             .tilemap_uvs = tilemap_uvs,
+            .tiles = &tiles,
             .whole_texture = liquid,
             .levels = liquid ? &levels : NULL,
             .mesh_data = &mesh_data,
         };
-        grid_buffer = voxel_grid_buffer(grid_buffer, &grid_buffer_size, depth->value, materials.length);
+        grid_buffer = voxel_grid_buffer(grid_buffer, &grid_buffer_size, depth->value);
         if (grid_buffer) {
             voxel_grid grid;
             chunk_voxel_grid(world, chunk, e, depth->value, &materials, block_material, grid_buffer, &grid);
             build_textured_grid(&grid, data, depth->value, chunk_scale);
-            free(grid.borders.samples);
+            voxel_grid_free(&grid);
         }
 #ifdef zox_tests
         if (zox_test_capture_mesh_border && zox_has(e, TestMeshBorder)) {

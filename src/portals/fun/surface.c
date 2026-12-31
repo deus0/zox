@@ -57,8 +57,8 @@ byte portal_surface(ecs* world, entity terrain, const quad3* q) {
     if (!realm) {
         return portal_surface_unknown;
     }
-    link_table cells = { 0 };
-    block_table(cells, realm, block_cell_of);
+    entity_table cells = { 0 };
+    entity_table_of(&cells, world, block_cell_of);
     collider_grid3 grid = voxel_ground(world, terrain, &cells);
     const ChunkLinks* chunks = zox_get(terrain, ChunkLinks);
     const obb box = obb_new(q->position, q->rotation, (float3) { q->half.x, q->half.y, grid.scale });
@@ -102,8 +102,8 @@ byte portal_surface_fit(ecs* world, entity terrain, quad3* q, float step, entity
     if (!realm) {
         return 0;
     }
-    link_table cells = { 0 };
-    block_table(cells, realm, block_cell_of);
+    entity_table cells = { 0 };
+    entity_table_of(&cells, world, block_cell_of);
     collider_grid3 grid = voxel_ground(world, terrain, &cells);
     const ChunkLinks* chunks = zox_get(terrain, ChunkLinks);
     const float2 away_most = { float_max(q->half.x, grid.scale), float_max(q->half.y, grid.scale) };

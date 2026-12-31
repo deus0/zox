@@ -329,7 +329,7 @@ static inline byte zox_tst_tentacle_wall(ecs* world, byte build) {
     const float3 p = zox_getv(character, Position3D);
     const int3 base = real_position_to_block_position(float3_add(p, (float3) { 1.5f, 0, 0 }), scale);
     const int3 below = real_position_to_block_position(float3_add(p, (float3) { 0, -zox_getv(character, Bounds3D).y, 0 }), scale);
-    const int ground = terrain_voxel_at(world, terrain, (int3) { below.x, below.y - 1, below.z });
+    const entity ground = terrain_voxel_at(world, terrain, (int3) { below.x, below.y - 1, below.z });
     byte built = 1;
     for (int y = below.y; y <= base.y + 4; y++) {
         for (int z = base.z - 3; z <= base.z + 3; z++) {

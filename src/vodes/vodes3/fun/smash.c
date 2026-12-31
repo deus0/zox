@@ -68,7 +68,7 @@ static void spawn_smash_gaps(ecs* world, entity vode, entity meta, const BlockDa
     }
     const byte depth = zox_getv(model, NodeDepth);
     const float4 rotation = vode_rotation(world, vode);
-    const entity e = spawn_block_vox(world, prefab_smash_gaps, meta, model, zox_getv(vode, BlockIndex), depth, 1,
+    const entity e = spawn_block_vox(world, prefab_smash_gaps, meta, model, depth, 1,
         hit->position, center, size / octree_size(depth));
     zox_set_parent_non_fragment(world, e, vode);
     zox_setv(e, Rotation3D, rotation);

@@ -47,19 +47,15 @@ void dungeon_block_system(iter* it) {
         if (!zox_valid(place->value)) {
             continue;
         }
-        ushort place_id = zox_getv(place->value, BlockIndex);
-        if (!place_id) {
-            zox_loge("Dungeon Wall is Empty.");
-            continue;
-        }
+        entity block = place->value;     // 0 to dig
         if (dbg_log) {
-            zox_log("Dungeon Wall [%s]:[%i]", zox_get_name(place->value), place_id);
+            zox_log("Dungeon Wall [%s]", zox_get_name(place->value));
         }
         // a floor or ceiling of a dungeon it's in is built already, as its walls
         const DungeonBlocks blocks = dungeon_blocks_of(world, zox_get_parent(world, terrain));
         // Random chance to dissapear
         if (zox_rand() % 100 <= 2) {
-            place_id = 0;
+            block = 0;
         }
         // find next z position
         byte radius = 3;
@@ -111,14 +107,14 @@ void dungeon_block_system(iter* it) {
                     // read locked, its writers can run alongside (thread_safety.md)
                     spinlock* check_lock = zox_octree_lock(world, check_chunk);
                     zox_octree_read_begin(check_lock);
-                    const ushort check_value = chunk_voxel(check_voxels, check_node_depth, check_positionl);
+                    const entity check_value = chunk_voxel(check_voxels, check_node_depth, check_positionl);
                     zox_octree_read_end(check_lock);
-                    if (!check_voxels.tree || check_value == place_id || (check_value && (check_value == blocks.floor || check_value == blocks.ceiling))) {
+                    if (!check_voxels.tree || check_value == block || (check_value && (check_value == blocks.floor || check_value == blocks.ceiling))) {
                         continue;
                     }
                     // can only place in air
-                    if (place_id && check_value) {
-                        place_id = 0;
+                    if (block && check_value) {
+                        block = 0;
                         // continue;
                     }
                     // place_positionv = check_positionv;
@@ -140,7 +136,7 @@ void dungeon_block_system(iter* it) {
         VoxelNodeQueue* queue = zox_getm(place_chunk, VoxelNodeQueue);
         a_VoxelNodeQueue(queue,
             (VoxelNodeUpdate) {
-                .value = place_id,
+                .value = block,
                 .position = place_positionl
             });
         /*VoxelNode* place_node = zox_getm(place_chunk, VoxelNode); // get node function

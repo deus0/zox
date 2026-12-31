@@ -31,7 +31,7 @@ byte zox_tst_wborder_generated = 0;
 
 // a block set at a terrain position at its chunk's depth (a lower detail chunk's voxel holds 2 x 2 x 2 blocks): an edit
 //  (its VoxelNodeQueue), or generated (zox_tst_wborder_generated: set_clean_VoxelNode, as a chunk's generation)
-static inline void zox_tst_wborder_set(ecs* world, int3 p, byte value) {
+static inline void zox_tst_wborder_set(ecs* world, int3 p, entity value) {
     const int side = octree_size(terrain_depth);
     const int3 c = { (int) floorf((float) p.x / side), (int) floorf((float) p.y / side), (int) floorf((float) p.z / side) };
     const entity chunk = zox_tst_chunk_at(world, c);
@@ -52,28 +52,28 @@ static inline void zox_tst_wborder_set(ecs* world, int3 p, byte value) {
 }
 
 // a liquid block by its water level (a source 8, flowing 7 to 1), 0 if none
-static inline byte zox_tst_wborder_water(ecs* world, byte level) {
+static inline entity zox_tst_wborder_water(ecs* world, byte level) {
     const BlockLinks* blocks = zox_get(zox_tst_chunks_realm, BlockLinks);
     for (int i = 0; i < blocks->length; i++) {
         const entity b = blocks->value[i];
         if (zox_valid(b) && zox_has(b, BlockMaterial) && zox_getv(b, BlockMaterial) == zox_block_material_liquid &&
             zox_has(b, BlockWaterLevel) && zox_getv(b, BlockWaterLevel) == level && !zox_has(b, BlockVox)) {
-            return zox_getv(b, BlockIndex);
+            return b;
         }
     }
     return 0;
 }
 
 // the pool from x low to high (z low to 23), its water rows y to y + depth - 1, a rim thick round it, a floor under
-static inline void zox_tst_wborder_pool(ecs* world, int x_low, int x_high, int y, int depth, int thick, byte bricks,
-    byte source, byte flowing)
+static inline void zox_tst_wborder_pool(ecs* world, int x_low, int x_high, int y, int depth, int thick, entity bricks,
+    entity source, entity flowing)
 {
     for (int x = x_low - thick; x <= x_high + thick; x++) for (int z = zox_tst_wb_low - thick; z <= zox_tst_wb_high + thick; z++) {
         for (int f = 1; f <= thick; f++) {
             zox_tst_wborder_set(world, (int3) { x, y - f, z }, bricks);
         }
         const byte rim = x < x_low || x > x_high || z < zox_tst_wb_low || z > zox_tst_wb_high;
-        const byte water = flowing && x >= 16 ? flowing : source;
+        const entity water = flowing && x >= 16 ? flowing : source;
         for (int h = 0; h < depth; h++) {
             zox_tst_wborder_set(world, (int3) { x, y + h, z }, rim ? bricks : water);
         }
@@ -86,9 +86,9 @@ byte zox_tst_water_border_ready(ecs* world) {
     if (!zox_tst_chunk3_parent_ready(world)) {
         return 0;
     }
-    const byte source = zox_tst_wborder_water(world, zox_water_level_source);
-    const byte flowing = zox_tst_wborder_water(world, 4);
-    const byte bricks = zox_tst_chunks_block(world, zox_block_material_solid, 0);
+    const entity source = zox_tst_wborder_water(world, zox_water_level_source);
+    const entity flowing = zox_tst_wborder_water(world, 4);
+    const entity bricks = zox_tst_chunks_block(world, zox_block_material_solid, 0);
     if (zox_tst_wborder_stage == 0) {
         zox_tst_check(source && bricks && (zox_tst_wb_case != zox_tst_wb_flow || flowing),
             "the realm has no water source [%i], bricks [%i] or flowing water at level 4 [%i]", source, bricks, flowing);

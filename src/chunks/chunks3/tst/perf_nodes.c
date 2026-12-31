@@ -100,9 +100,11 @@ static void zox_tst_pvn_check(ecs* world) {
             sums[coarser] += zox_tst_pvn_reads(hills, coarser);
             zox_tst_bench_add(&benches[read + coarser], get_time_ms() - began, 4096);
             began = get_time_ms();
-            chunk_voxels_fill(hills, depth, depth, int3_zero, cells, zox_tst_pvn_side >> coarser);
+            ChunkBlocks kinds = { 0 };
+            chunk_voxels_fill(hills, depth, depth, int3_zero, cells, zox_tst_pvn_side >> coarser, &kinds);
             zox_tst_bench_add(&benches[grid + coarser], get_time_ms() - began, 1);
-            filled += cells[0] == 300;
+            filled += kinds.value[cells[0]] == 300;
+            dispose_ChunkBlocks(&kinds);
         }
         const chunk_voxels even = zox_tst_pvn_again(world, zox_tst_pvn_even, 0);
         for (byte beside = 0; beside < 2; beside++) {

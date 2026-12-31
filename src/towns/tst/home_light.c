@@ -34,14 +34,14 @@ static inline TownHome zox_tst_hl_home(byte h) {
 
 static inline HomeBlocks zox_tst_hl_blocks(ecs* world, byte windows) {
     const entity realm = zox_tst_world_realm;
-    const byte bricks = zox_getv(zox_tst_air_block(world, zox_id(BlockBricks)), BlockIndex);
+    const entity bricks = zox_tst_air_block(world, zox_id(BlockBricks));
     const entity door = zox_tst_air_block(world, zox_id(BlockDoor));
     return (HomeBlocks) { .wall = bricks, .floor = bricks, .roof = bricks,
-        .glow = town_block_index(world, realm, zox_id(BlockGlowStone)), .door = zox_getv(door, BlockIndex),
-        .bed = town_block_index(world, realm, zox_id(BlockBed)), .filler = town_block_index(world, realm, zox_id(BlockFiller)),
-        .door_filler = block_filler_voxel(world, realm, door), .table = town_block_index(world, realm, zox_id(BlockTable)),
-        .table_lamp = town_block_index(world, realm, zox_id(BlockTableLamp)),
-        .window = windows ? town_block_index(world, realm, zox_id(BlockWindow)) : 0 };
+        .glow = town_block(world, realm, zox_id(BlockGlowStone)), .door = door,
+        .bed = town_block(world, realm, zox_id(BlockBed)), .filler = town_block(world, realm, zox_id(BlockFiller)),
+        .door_filler = block_filler_voxel(world, realm, door), .table = town_block(world, realm, zox_id(BlockTable)),
+        .table_lamp = town_block(world, realm, zox_id(BlockTableLamp)),
+        .window = windows ? town_block(world, realm, zox_id(BlockWindow)) : 0 };
 }
 
 static inline int3 zox_tst_hl_origin(ecs* world, entity chunk) {

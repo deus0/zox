@@ -18,7 +18,7 @@ int zox_tst_vl_step = 0;
 int3 zox_tst_vl_chunk_at[zox_tst_vl_chunks_max];
 byte zox_tst_vl_chunks = 3;  // the chunks its parts are in
 int3 zox_tst_vl_base[zox_tst_vl_parts], zox_tst_vl_filler[zox_tst_vl_parts];
-byte zox_tst_vl_value[zox_tst_vl_parts], zox_tst_vl_filler_value[zox_tst_vl_parts];
+entity zox_tst_vl_value[zox_tst_vl_parts], zox_tst_vl_filler_value[zox_tst_vl_parts];
 entity zox_tst_vl_vode[zox_tst_vl_parts];
 // each step a chunk (0 A, 1 B, 2 C), unloaded (+0) or reloaded (+3)
 const byte zox_tst_vl_order[zox_tst_vl_steps] = { 0, 1, 2, 5, 4, 3, 2, 1, 0, 3, 4, 5 };
@@ -74,7 +74,7 @@ static inline uint zox_tst_vl_children(ecs* world, entity chunk, uint* fails) {
 
 // a part's state, as far as its chunks are loaded: 1 if all there
 static inline byte zox_tst_vl_part_ok(ecs* world, byte i, byte log) {
-    const entity terrain = zox_tst_world_terrain, realm = zox_tst_world_realm;
+    const entity terrain = zox_tst_world_terrain;
     byte3 local;
     const entity base_chunk = zox_tst_vl_local(world, zox_tst_vl_base[i], &local);
     const entity filler_chunk = zox_tst_vl_local(world, zox_tst_vl_filler[i], &local);
@@ -83,7 +83,7 @@ static inline byte zox_tst_vl_part_ok(ecs* world, byte i, byte log) {
     if (base_chunk) {
         const entity vode = zox_tst_vl_vode_at(world, zox_tst_vl_base[i]);
         ok &= terrain_voxel_at(world, terrain, zox_tst_vl_base[i]) == zox_tst_vl_value[i];
-        ok &= zox_valid(vode) && zox_get_link(world, vode, BlockLink) == realm_voxel_block(world, realm, zox_tst_vl_value[i]);
+        ok &= zox_valid(vode) && zox_get_link(world, vode, BlockLink) == zox_tst_vl_value[i];
         if (log) {
             zox_tst_check(ok, "the %s's base [%i] lost its voxel or block vox [%lu]", name,
                 terrain_voxel_at(world, terrain, zox_tst_vl_base[i]), (unsigned long) vode);
@@ -100,8 +100,8 @@ static inline byte zox_tst_vl_part_ok(ecs* world, byte i, byte log) {
         }
         if (base_chunk) {
             int3 base;
-            const entity block = multi_block_base_at(world, terrain, realm, zox_tst_vl_filler[i], &base);
-            const byte found = block == realm_voxel_block(world, realm, zox_tst_vl_value[i]) && int3_equals(base, zox_tst_vl_base[i]);
+            const entity block = multi_block_base_at(world, terrain, zox_tst_vl_filler[i], &base);
+            const byte found = block == zox_tst_vl_value[i] && int3_equals(base, zox_tst_vl_base[i]);
             ok &= found;
             if (log) {
                 zox_tst_check(found, "the %s's base wasn't found from its filler", name);
@@ -151,16 +151,19 @@ static inline void zox_tst_vl_check_saves(ecs* world) {
         const int3 block = i % 2 ? zox_tst_vl_filler[part] : zox_tst_vl_base[part];
         byte3 local;
         const entity chunk = zox_tst_vl_local(world, block, &local);
-        VoxelNode node;
-        node = octree_leaf(0);
+        VoxelNode node = octree_leaf(0);
+        ChunkBlocks blocks = { 0 };
+        const chunk_voxels voxels = { &node, &blocks };
         BlockDatas datas = { 0 };
         spinlock_init(&datas.lock);
-        const byte loaded = load_chunk(world, zox_tst_world_realm, zox_getv(chunk, ChunkPosition), depth, (chunk_voxels) { &node }, &datas, NULL);
-        const byte want = i % 2 ? zox_tst_vl_filler_value[part] : zox_tst_vl_value[part];
-        zox_tst_check(loaded && getv_VoxelNode(&node, depth, local) == want && get_block_data(&datas, local),
-            "part [%i]'s save: loaded [%i] voxel [%i] (not %i) data [%i]", i, loaded, getv_VoxelNode(&node, depth, local),
-            want, get_block_data(&datas, local));
+        const byte loaded = load_chunk(world, zox_tst_world_realm, zox_getv(chunk, ChunkPosition), depth, voxels, &datas, NULL);
+        const entity want = i % 2 ? zox_tst_vl_filler_value[part] : zox_tst_vl_value[part];
+        const entity block_there = chunk_voxel(voxels, depth, local);
+        zox_tst_check(loaded && block_there == want && get_block_data(&datas, local),
+            "part [%i]'s save: loaded [%i] voxel [%s] (not [%s]) data [%i]", i, loaded, zox_getn(block_there),
+            zox_getn(want), get_block_data(&datas, local));
         dispose_BlockDatas(&datas);
+        dispose_ChunkBlocks(&blocks);
         collapse_VoxelNode(&node);
     }
 }
@@ -169,7 +172,7 @@ static inline void zox_tst_vl_check_saves(ecs* world) {
 static inline void zox_tst_vl_place_one(ecs* world, byte i) {
     const entity terrain = zox_tst_world_terrain, realm = zox_tst_world_realm;
     zox_tst_vl_value[i] = zox_tst_vox_value(world, zox_tst_vox_wide + i);
-    zox_tst_vl_filler_value[i] = block_filler_voxel(world, realm, realm_voxel_block(world, realm, zox_tst_vl_value[i]));
+    zox_tst_vl_filler_value[i] = block_filler_voxel(world, realm, zox_tst_vl_value[i]);
     zox_tst_check(zox_tst_place_on(world, terrain, realm, zox_tst_vl_base[i], zox_tst_vl_value[i], 0, zox_tst_vox_ground(world)),
         "the %s wasn't placed", zox_tst_vl_names[i]);
 }

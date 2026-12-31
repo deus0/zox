@@ -1,5 +1,5 @@
 // the room helpers, glow_relight's (the game, zoxel's src/world/tst/terrains) and the doors' tests
-static inline void zox_tst_room_set(ecs* world, entity chunk, byte3 position, byte value, byte data) {
+static inline void zox_tst_room_set(ecs* world, entity chunk, byte3 position, entity value, byte data) {
     a_VoxelNodeQueue(zox_getm(chunk, VoxelNodeQueue), (VoxelNodeUpdate) { .value = value, .data = data, .position = position });
 }
 

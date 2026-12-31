@@ -5,8 +5,8 @@ byte voxel_ground_ray(ecs* world, entity terrain, float3 from, float3 to, float3
     if (!realm) {
         return 0;
     }
-    link_table cells = { 0 };
-    block_table(cells, realm, block_cell_of);
+    entity_table cells = { 0 };
+    entity_table_of(&cells, world, block_cell_of);
     collider_grid3 grid = voxel_ground(world, terrain, &cells);
     const float3 lower = { float_min(from.x, to.x), float_min(from.y, to.y), float_min(from.z, to.z) };
     const float3 upper = { float_max(from.x, to.x), float_max(from.y, to.y), float_max(from.z, to.z) };

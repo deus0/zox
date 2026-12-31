@@ -16,7 +16,6 @@ static entity zox_tst_block_shift_realm(ecs* world, const char* const names[bloc
         const entity e = zox_new();
         set_ZoxName(world, e, names[i]);
         zox_add(e, Block);
-        zox_setv(e, BlockIndex, 0);
         zox_set_parent(world, e, realm);
     }
     zox_add(realm, BlocksDirty);
@@ -24,8 +23,8 @@ static entity zox_tst_block_shift_realm(ecs* world, const char* const names[bloc
     return realm;
 }
 
-static const char* zox_tst_block_shift_id(ecs* world, const BlockLinks* blocks, chunk_voxels voxels, int i) {
-    return block_id_at(world, blocks, chunk_voxel(voxels, zox_tst_io_depth, zox_tst_io_position(i)));
+static const char* zox_tst_block_shift_id(ecs* world, chunk_voxels voxels, int i) {
+    return block_id(world, chunk_voxel(voxels, zox_tst_io_depth, zox_tst_io_position(i)));
 }
 
 void zox_tst_block_shifts_check(ecs* world) {
@@ -48,14 +47,15 @@ void zox_tst_block_shifts_check(ecs* world) {
         create_VoxelNode(&tree);
         const chunk_voxels voxels = { &tree, &list };
         if (!s) {
-            zox_tst_check(!strcmp(block_id_at(world, blocks, 1), "block_dirt") && !strcmp(block_id_at(world, blocks, 3), "block_dirt_2"),
+            zox_tst_check(!strcmp(block_id(world, blocks->value[0]), "block_dirt") && !strcmp(block_id(world, blocks->value[2]), "block_dirt_2"),
                 "the dirts aren't numbered");
             for (int i = 0; i < 60000; i++) {
+                const int kind = zox_tst_io_rand() % (blocks->length + 1);
                 set_chunk_voxel(voxels, zox_tst_io_depth, zox_tst_io_position(zox_tst_io_rand() % zox_tst_io_volume),
-                    zox_tst_io_rand() % (blocks->length + 1), 0);
+                    kind ? blocks->value[kind - 1] : 0, 0);
             }
             for (int i = 0; i < zox_tst_io_volume; i++) {
-                strcpy(was[i].id, zox_tst_block_shift_id(world, blocks, voxels, i));
+                strcpy(was[i].id, zox_tst_block_shift_id(world, voxels, i));
             }
         } else {
             rewind(file);
@@ -66,7 +66,7 @@ void zox_tst_block_shifts_check(ecs* world) {
             if (was[i].id[0] && !realm_block_of_id(world, blocks, was[i].id, strlen(was[i].id))) {
                 was[i].id[0] = 0;   // gone now is gone for good
             }
-            const char* id = zox_tst_block_shift_id(world, blocks, voxels, i);
+            const char* id = zox_tst_block_shift_id(world, voxels, i);
             wrong += strcmp(id, was[i].id) != 0;
             air += !id[0];
         }
@@ -75,7 +75,7 @@ void zox_tst_block_shifts_check(ecs* world) {
         last_air = air;
         fclose(file);
         file = tmpfile();
-        save_chunk_voxels(world, file, voxels, blocks);
+        save_chunk_voxels(world, file, voxels);
         collapse_VoxelNode(&tree);
         dispose_ChunkBlocks(&list);
         zox_delete(realm);
@@ -85,7 +85,7 @@ void zox_tst_block_shifts_check(ecs* world) {
 }
 
 // tst: block_gone, the smallest of these: a chunk of 3 blocks saved, the middle one gone, the chunk loaded
-//  - the first and last are still themselves (the last's number is another), the gone one's voxel is air
+//  - the first and last are still themselves (the last's place in the realm is another), the gone one's voxel is air
 //  - run: bash bsh/tst.sh block_gone
 void zox_tst_block_gone_check(ecs* world) {
     const char* const before[block_shift_blocks] = { "dirt", "stone", "sand" };
@@ -96,10 +96,10 @@ void zox_tst_block_gone_check(ecs* world) {
     create_VoxelNode(&tree);
     const chunk_voxels voxels = { &tree, &list };
     for (byte x = 0; x < 3; x++) {
-        set_chunk_voxel(voxels, zox_tst_io_depth, (byte3) { x, 0, 0 }, x + 1, 0);
+        set_chunk_voxel(voxels, zox_tst_io_depth, (byte3) { x, 0, 0 }, zox_get(first, BlockLinks)->value[x], 0);
     }
     FILE* file = tmpfile();
-    save_chunk_voxels(world, file, voxels, zox_get(first, BlockLinks));
+    save_chunk_voxels(world, file, voxels);
     zox_delete(first);
     const entity realm = zox_tst_block_shift_realm(world, after);
     rewind(file);
@@ -108,7 +108,7 @@ void zox_tst_block_gone_check(ecs* world) {
     fclose(file);
     const char* expected[3] = { "block_dirt", "", "block_sand" };
     for (byte x = 0; x < 3; x++) {
-        const char* now = zox_tst_block_shift_id(world, zox_get(realm, BlockLinks), voxels, x);
+        const char* now = zox_tst_block_shift_id(world, voxels, x);
         zox_tst_check(!strcmp(now, expected[x]), "the [%s] loads as [%s], not [%s]", before[x], now, expected[x]);
     }
     collapse_VoxelNode(&tree);
@@ -140,11 +140,12 @@ void zox_tst_chunk_file_cut_check(ecs* world) {
     VoxelNode original, loaded;
     ChunkBlocks list = { 0 };
     zox_tst_io_random_tree(&original, 3000, 4);
-    for (ushort number = 0; number < 4; number++) {
-        add_to_ChunkBlocks(&list, number);
+    add_to_ChunkBlocks(&list, 0);
+    for (int i = 0; i < 3; i++) {
+        add_to_ChunkBlocks(&list, blocks->value[i]);
     }
     FILE* file = tmpfile();
-    save_chunk_voxels(world, file, (chunk_voxels) { &original, &list }, blocks);
+    save_chunk_voxels(world, file, (chunk_voxels) { &original, &list });
     const long size = ftell(file);
     rewind(file);
     byte bytes[size];

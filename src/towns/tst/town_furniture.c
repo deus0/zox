@@ -26,7 +26,7 @@ static inline int zox_tst_ll_light(ecs* world, entity terrain, int3 block) {
     return chunk_light_brightest(world, chunk, depth, (byte3) { block.x - c.x * length, block.y - c.y * length, block.z - c.z * length });
 }
 
-static inline byte zox_tst_ll_set(ecs* world, entity terrain, int3 block, byte value, byte data) {
+static inline byte zox_tst_ll_set(ecs* world, entity terrain, int3 block, entity value, byte data) {
     const byte depth = zox_getv(terrain, NodeDepth);
     const int length = octree_size(depth);
     const int3 c = block_position_to_chunk_position(block, depth);
@@ -40,7 +40,7 @@ static inline byte zox_tst_ll_set(ecs* world, entity terrain, int3 block, byte v
 }
 
 // a lamp and its fillers at base (lamp 0 removes them)
-static inline void zox_tst_ll_place(ecs* world, entity terrain, int3 base, byte lamp, byte filler) {
+static inline void zox_tst_ll_place(ecs* world, entity terrain, int3 base, entity lamp, entity filler) {
     for (int h = 0; h < 3; h++) {
         zox_tst_ll_set(world, terrain, (int3) { base.x, base.y + h, base.z }, lamp ? (h ? filler : lamp) : 0,
             lamp ? (h ? block_offset_encode((int3) { 0, -h, 0 }) : 1) : 0);
@@ -54,15 +54,15 @@ byte zox_tst_lamp_light_ready(ecs* world) {
         zox_tst_chunk3_parent_ready(world);
         return 0;
     }
-    const byte lamp = zox_tst_block_id(world, realm, zox_id(BlockLamp));
-    const byte filler = zox_tst_block_id(world, realm, zox_id(BlockFiller));
+    const entity lamp = zox_tst_block_id(world, realm, zox_id(BlockLamp));
+    const entity filler = zox_tst_block_id(world, realm, zox_id(BlockFiller));
     zox_tst_progress(zox_tst_ll_stage * 1000 + zox_tst_ll_lit[0] + zox_tst_ll_lit[1] + zox_tst_ll_dark[0] + zox_tst_ll_dark[1]);
     if (zox_tst_ll_stage == 0) {
         zox_tst_waiting = "two hand-built sealed shafts";
         if (!zox_tst_chunk3_parent_ready(world)) {
             return 0;
         }
-        const byte solid = zox_tst_chunks_block(world, zox_block_material_solid, 0);
+        const entity solid = zox_tst_chunks_block(world, zox_block_material_solid, 0);
         zox_tst_check(lamp && filler && solid, "the realm has no lamp [%i], filler [%i] or solid [%i]", lamp, filler, solid);
         if (!lamp || !filler || !solid) {
             return 1;
@@ -184,7 +184,7 @@ int zox_tst_wl_frames = 0;
 int zox_tst_wl_cave[2] = { 0, 0 };     // the cave's light 4 and 16 blocks in
 
 // a cave: a tunnel along x from x -15 (open) to 8, 1 wide and 2 high (y 4, 5) at z -8, its shell solid
-static inline void zox_tst_wl_tunnel(ecs* world, entity terrain, byte solid) {
+static inline void zox_tst_wl_tunnel(ecs* world, entity terrain, entity solid) {
     for (int x = -15; x <= 8; x++) for (int y = 3; y <= 6; y++) for (int z = -9; z <= -7; z++) {
         const byte air = (y == 4 || y == 5) && z == -8 && x < 8;
         zox_tst_ll_set(world, terrain, (int3) { x, y, z }, air ? 0 : solid, 0);
@@ -192,7 +192,7 @@ static inline void zox_tst_wl_tunnel(ecs* world, entity terrain, byte solid) {
 }
 
 // a sealed room's shell under the sky, a window at eye height in its -x wall's middle (or not)
-static inline void zox_tst_wl_room(ecs* world, entity terrain, int3 c, byte solid, byte window) {
+static inline void zox_tst_wl_room(ecs* world, entity terrain, int3 c, entity solid, entity window) {
     for (int x = 0; x <= 4; x++) for (int y = 0; y <= 4; y++) for (int z = 0; z <= 4; z++) {
         const byte shell = !x || !y || !z || x == 4 || y == 4 || z == 4;
         const byte pane = window && !x && y == 2 && z == 2;
@@ -212,9 +212,9 @@ byte zox_tst_window_light_ready(ecs* world) {
         zox_tst_waiting = "the chunk fixture";
         return 0;
     }
-    const byte solid = zox_tst_chunks_block(world, zox_block_material_solid, 0);
-    const byte glow = zox_tst_chunks_block(world, zox_block_material_solid, 255);
-    const byte window = zox_tst_block_id(world, realm, zox_id(BlockWindow));
+    const entity solid = zox_tst_chunks_block(world, zox_block_material_solid, 0);
+    const entity glow = zox_tst_chunks_block(world, zox_block_material_solid, 255);
+    const entity window = zox_tst_block_id(world, realm, zox_id(BlockWindow));
     zox_tst_progress(zox_tst_wl_stage * 1000 + zox_tst_wl_lit[0]);
     if (zox_tst_wl_stage == 0) {
         zox_tst_check(solid && glow && window, "the realm has no solid [%i], glow stone [%i] or window [%i]", solid, glow, window);

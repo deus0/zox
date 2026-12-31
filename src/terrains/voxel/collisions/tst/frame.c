@@ -80,14 +80,16 @@ static inline int3 zox_tst_tc_world_chunk(const int3 local) {
     return world;
 }
 
+// which of its realm's blocks is there: 0 air, 1 solid, 2 stairs, 3 a test's own (zox_tst_tc_own)
 typedef byte (*zox_tst_tc_solid_fun)(const int3 block);
 
-// a chunk at a local chunk position, solid where is_solid says
-static inline entity zox_tst_tc_spawn_chunk(ecs* world, int3_hashmap* chunks, const int3 local_chunk, zox_tst_tc_solid_fun is_solid) {
+// a chunk at a local chunk position, its realm's blocks where is_solid says
+static inline entity zox_tst_tc_spawn_chunk(ecs* world, const BlockLinks* blocks, int3_hashmap* chunks, const int3 local_chunk, zox_tst_tc_solid_fun is_solid) {
     const int3 chunk_position = zox_tst_tc_world_chunk(local_chunk);
     const entity chunk = zox_new();
     zox_set(chunk, NodeDepth, { zox_tst_tc_depth });
     zox_add(chunk, VoxelNode);
+    zox_set(chunk, ChunkBlocks, { 0 });
     const chunk_voxels node = chunk_voxels_of(world, chunk);
     create_VoxelNode(node.tree);
     const int length = 1 << zox_tst_tc_depth;
@@ -98,12 +100,17 @@ static inline entity zox_tst_tc_spawn_chunk(ecs* world, int3_hashmap* chunks, co
             chunk_position.z * length + z };
         const byte voxel = is_solid(zox_tst_tc_local_block(block));
         if (voxel) {
-            set_chunk_voxel(node, zox_tst_tc_depth, (byte3) { x, y, z }, voxel, 0);
+            set_chunk_voxel(node, zox_tst_tc_depth, (byte3) { x, y, z }, blocks->value[voxel - 1], 0);
         }
     }
     reduce_VoxelNode(node.tree);
     int3_hashmap_add(chunks, chunk_position, chunk);
     return chunk;
+}
+
+// the third of its blocks, for a test to make its own
+static inline entity zox_tst_tc_own(ecs* world, entity terrain) {
+    return zox_get(zox_get_link(world, terrain, RealmLink), BlockLinks)->value[2];
 }
 
 // the terrain, its chunks at these local chunk positions
@@ -117,6 +124,7 @@ static inline entity zox_tst_tc_spawn_terrain(ecs* world, const int3* local_chun
     const entity stairs = zox_new();
     zox_set(stairs, BlockCollider, { zox_block_stairs });
     add_to_BlockLinks(blocks, stairs);
+    add_to_BlockLinks(blocks, zox_new());
     const entity terrain = zox_new();
     zox_set(terrain, BlockScale, { zox_tst_tc_scale });
     zox_set(terrain, NodeDepth, { zox_tst_tc_depth });
@@ -125,7 +133,7 @@ static inline entity zox_tst_tc_spawn_terrain(ecs* world, const int3* local_chun
     zox_link(world, terrain, RealmLink, realm);
     int3_hashmap* chunks = zox_getm(terrain, ChunkLinks)->value;
     for (int i = 0; i < count; i++) {
-        zox_tst_tc_spawn_chunk(world, chunks, local_chunks[i], is_solid);
+        zox_tst_tc_spawn_chunk(world, zox_get(realm, BlockLinks), chunks, local_chunks[i], is_solid);
     }
     dispose_ChunkLinks(&chunk_links);
     return terrain;

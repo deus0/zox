@@ -24,18 +24,18 @@ static inline void zox_tst_lpass_read(ecs* world, byte* lights) {
 }
 
 // queues the tested block at x 6, y 5, z 7 as value
-static inline void zox_tst_lpass_tested(ecs* world, byte value) {
+static inline void zox_tst_lpass_tested(ecs* world, entity value) {
     a_VoxelNodeQueue(zox_getm(zox_tst_lpass_chunk, VoxelNodeQueue),
         (VoxelNodeUpdate) { .value = value, .position = (byte3) { 6, 5, 7 } });
 }
 
-// the window block's BlockIndex (BlockLightPass 1, BlockWindow tag), 0 if none
-static inline byte zox_tst_lpass_window_index(ecs* world) {
+// the window block (BlockLightPass 1, BlockWindow tag), 0 if none
+static inline entity zox_tst_lpass_window_block(ecs* world) {
     const BlockLinks* blocks = zox_get(zox_tst_chunks_realm, BlockLinks);
     for (int i = 0; i < blocks->length; i++) {
         const entity block = blocks->value[i];
         if (zox_valid(block) && zox_has(block, BlockWindow)) {
-            return zox_getv(block, BlockIndex);
+            return block;
         }
     }
     return 0;
@@ -46,8 +46,8 @@ byte zox_tst_light_pass_ready(ecs* world) {
         return 0;
     }
     zox_tst_progress(zox_tst_lpass_stage);
-    const byte solids = zox_tst_chunks_block(world, zox_block_material_solid, 0);
-    const byte glow = zox_tst_chunks_block(world, zox_block_material_solid, 255);
+    const entity solids = zox_tst_chunks_block(world, zox_block_material_solid, 0);
+    const entity glow = zox_tst_chunks_block(world, zox_block_material_solid, 255);
     switch (zox_tst_lpass_stage) {
         case 0: {
             zox_tst_lpass_chunk = zox_tst_chunk_at(world, (int3) { 0, 0, 0 });
@@ -79,7 +79,7 @@ byte zox_tst_light_pass_ready(ecs* world) {
             zox_tst_lpass_tested(world, 0);     // broken first, as a player does
             break;
         case 3:
-            zox_tst_lpass_tested(world, zox_tst_lpass_window_index(world));
+            zox_tst_lpass_tested(world, zox_tst_lpass_window_block(world));
             break;
         case 4:
             zox_tst_lpass_read(world, zox_tst_lpass_window);

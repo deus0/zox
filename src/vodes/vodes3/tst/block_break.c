@@ -133,8 +133,8 @@ static byte block_break_ready(ecs* world) {
             int y = side - 1 - column / side;
             for (; y >= 0; y--) {
                 break_pos.y = y;
-                const byte id = chunk_voxel(chunk_voxels_of(world, break_chunk), depth, break_pos);
-                const byte other = chunk_voxel(chunk_voxels_of(world, right), depth, (byte3){0,y,break_pos.z});
+                const entity id = chunk_voxel(chunk_voxels_of(world, break_chunk), depth, break_pos);
+                const entity other = chunk_voxel(chunk_voxels_of(world, right), depth, (byte3){0,y,break_pos.z});
                 if (other && other <= blocks->length && zox_has(blocks->value[other-1], BlockHealth) && !zox_has(blocks->value[other-1], BlockInvinsible) && id && id <= blocks->length && !zox_has(blocks->value[id-1], BlockInvinsible) &&
                     zox_has(blocks->value[id-1], BlockHealth)) break;
             }

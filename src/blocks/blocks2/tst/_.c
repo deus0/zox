@@ -14,7 +14,7 @@ static void block2_metadata_check(ecs* world) {
     if (zox_alive(block) && zox_alive(separate)) {
         zox_tst_check(find_block2(world, realm, 255) == block && find_block2(world, other, 255) == separate,
             "indices were not scoped to their realm");
-        zox_tst_check(zox_getv(block, Seed) == seed && zox_getv(block, BlockIndex) == 255 &&
+        zox_tst_check(zox_getv(block, Seed) == seed && zox_getv(block, TilemapIndex) == 255 &&
             !memcmp(&zox_get(block, Color)->value, &fill, sizeof(fill)) && zox_has(block, BlockGrass),
             "the definition lost its seed, index, color or kind");
         zox_tst_check(zox_getv(block, BlockCollider) == zox_block_solid && zox_getv(block, BlockFriction) == 1,

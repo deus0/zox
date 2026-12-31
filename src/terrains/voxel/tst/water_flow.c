@@ -20,9 +20,9 @@ static inline byte zox_tst_flow_edited(ecs* world) {
 }
 
 // a voxel's water level in the flow chunk, 0 not water
-static inline byte zox_tst_flow_level(ecs* world, link_table* levels, byte3 p) {
-    const byte voxel = chunk_voxel(chunk_voxels_of(world, zox_tst_flow_chunk), zox_getv(zox_tst_flow_chunk, NodeDepth), p);
-    return voxel_water_level(levels, voxel);
+static inline byte zox_tst_flow_level(ecs* world, entity_table* levels, byte3 p) {
+    const entity voxel = chunk_voxel(chunk_voxels_of(world, zox_tst_flow_chunk), zox_getv(zox_tst_flow_chunk, NodeDepth), p);
+    return entity_table_get(levels, voxel);
 }
 
 // the flow chunk's edits applied and its meshes built: what its mesh check reads is its voxels'
@@ -64,7 +64,7 @@ byte zox_tst_water_flow_ready(ecs* world) {
         const entity bricks = zox_get_child_by_id(world, zox_tst_world_realm, zox_id(BlockBricks));
         VoxelNodeQueue* queue = zox_getm(zox_tst_flow_chunk, VoxelNodeQueue);
         for (int x = 1; x <= 13; x++) for (int z = 1; z <= 13; z++) {
-            a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .value = zox_getv(bricks, BlockIndex), .position = (byte3) { x, 3, z } });
+            a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .value = bricks, .position = (byte3) { x, 3, z } });
         }
         zox_tst_flow_stage = 1;
         return 0;
@@ -76,12 +76,12 @@ byte zox_tst_water_flow_ready(ecs* world) {
         }
         const entity water = zox_get_child_by_id(world, zox_tst_world_realm, zox_id(BlockWater));
         VoxelNodeQueue* queue = zox_getm(zox_tst_flow_chunk, VoxelNodeQueue);
-        a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .value = zox_getv(water, BlockIndex), .position = (byte3) { 7, 6, 7 } });
+        a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .value = water, .position = (byte3) { 7, 6, 7 } });
         zox_tst_flow_stage = 2;
         return 0;
     }
-    link_table levels = { 0 };
-    block_table(levels, zox_tst_world_realm, block_level_of);
+    entity_table levels = { 0 };
+    entity_table_of(&levels, world, block_level_of);
     if (zox_tst_flow_stage == 2) {
         // till it's spread as it should and its mesh rebuilt
         zox_tst_waiting = "the water to fall and spread, then its mesh";

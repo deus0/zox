@@ -10,7 +10,6 @@ static entity zox_tst_vodes_fixture_block(ecs* world, byte depth) {
     const entity realm = zox_tst_reload_realm;
     BlockLinks* blocks = zox_getm(realm, BlockLinks);
     const entity block = zox_new();
-    zox_setv(block, BlockIndex, 1);
     zox_set_parent(world, block, realm);
     zox_set_name(block, "block_fixture");    // a chunk's file says its blocks by ID
     zox_link(world, block, BlockPrefabLink, prefab_static_instance_mesh);
@@ -25,8 +24,8 @@ static entity zox_tst_grass_reload_spawn(ecs* world) {
     const entity terrain = zox_get_parent(world, zox_tst_reload_chunk);
     const byte depth = zox_getv(zox_tst_reload_chunk, NodeDepth);
     const float scale = zox_getv(terrain, BlockScale);
-    link_table vodes = { 0 };
-    block_table(vodes, zox_get_parent(world, terrain), block_is_vode);
+    entity_table vodes = { 0 };
+    entity_table_of(&vodes, world, block_is_vode);
     UpdateBlockEntities data = {
         .chunk_scalev = scale,
         .terrain_block_scale = scale,
@@ -59,7 +58,7 @@ static byte zox_tst_grass_reload_ready(ecs* world) {
         const byte depth = zox_getv(zox_tst_reload_terrain, NodeDepth);
         zox_tst_reload_block = zox_tst_vodes_fixture_block(world, depth);
         zox_tst_reload_chunk = spawn_chunk3_parent_chunk(world, prefab_chunk_lit, zox_tst_reload_terrain, int3_zero, depth);
-        set_chunk_voxel(chunk_voxels_of(world, zox_tst_reload_chunk), depth, (byte3) { 8, 8, 8 }, 1, 0);
+        set_chunk_voxel(chunk_voxels_of(world, zox_tst_reload_chunk), depth, (byte3) { 8, 8, 8 }, zox_tst_reload_block, 0);
         zox_tst_reload_instance = zox_tst_grass_reload_spawn(world);
         zox_tst_reload_stage = 1;
         return 0;
@@ -85,7 +84,7 @@ static byte zox_tst_grass_reload_ready(ecs* world) {
         FILE* file = fopen(path, "wb");
         zox_tst_check(file, "the fixture couldn't create its chunk file");
         if (file) {
-            save_chunk_voxels(world, file, chunk_voxels_of(world, zox_tst_reload_chunk), zox_get(zox_tst_reload_realm, BlockLinks));
+            save_chunk_voxels(world, file, chunk_voxels_of(world, zox_tst_reload_chunk));
             save_chunk_sections(file, NULL, NULL);
             fclose(file);
         }

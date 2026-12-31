@@ -53,10 +53,11 @@ static byte turret_view_put(ecs* world, const TurretView* view, entity terrain, 
     byte3 local;
     for (int x = -3; x <= 3; x++) for (int y = -2; y <= 3; y++) for (int z = -2; z <= 6; z++) {
         const int3 from = { x, y, z };
-        byte value = y < 3 && (z == -2 || (z < 2 && (y == -2 || (y == 2 && x < 1)))) ? zox_getv(stone, BlockIndex) : 0, data = 0;
+        entity value = y < 3 && (z == -2 || (z < 2 && (y == -2 || (y == 2 && x < 1)))) ? stone : 0;
+        byte data = 0;
         for (byte i = 0; is_turrets && i < 3; i++) {
             if (int3_equals(from, turret_view_places[i])) {
-                value = zox_getv(view->blocks[i], BlockIndex);
+                value = view->blocks[i];
                 data = block_pointing(turret_view_sides[i]);
             }
         }

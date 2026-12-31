@@ -22,18 +22,18 @@ void spawn_dungeon_blocks(ecs* world, entity e, entity wall) {
 
 // the block indexes a dungeon's made of
 typedef struct {
-    ushort wall, floor, ceiling, glow;
+    entity wall, floor, ceiling, glow;
 } DungeonBlocks;
 
-static inline ushort dungeon_block_index(ecs* world, entity realm, entity tag, ushort none) {
+static inline entity dungeon_block(ecs* world, entity realm, entity tag, entity none) {
     const entity block = zox_valid(realm) ? zox_get_child_by_id(world, realm, tag) : 0;
-    return zox_valid(block) ? zox_getv(block, BlockIndex) : none;
+    return zox_valid(block) ? block : none;
 }
 
 // a realm's: its walls' under and over a room where it has no floor or ceiling, no glow stones if it has none (0)
 static inline DungeonBlocks dungeon_blocks_of(ecs* world, entity realm) {
-    const ushort wall = dungeon_block_index(world, realm, zox_id(BlockDungeonBricks), 0);
-    return (DungeonBlocks) { wall, dungeon_block_index(world, realm, zox_id(BlockDungeonFloor), wall),
-        dungeon_block_index(world, realm, zox_id(BlockDungeonCeiling), wall),
-        dungeon_block_index(world, realm, zox_id(BlockGlowStone), 0) };
+    const entity wall = dungeon_block(world, realm, zox_id(BlockDungeonBricks), 0);
+    return (DungeonBlocks) { wall, dungeon_block(world, realm, zox_id(BlockDungeonFloor), wall),
+        dungeon_block(world, realm, zox_id(BlockDungeonCeiling), wall),
+        dungeon_block(world, realm, zox_id(BlockGlowStone), 0) };
 }

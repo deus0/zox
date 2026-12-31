@@ -56,7 +56,7 @@ larger upload layout needs memory bounds, invalidation rules and before/after me
 A chunk's voxels are a tree that splits by 8 ([octrees.md](octrees.md#a-node), its nodes bit by bit). Three things in it keep a chunk small:
 
 - **What's alike is one node.** A cube of air or of stone is 8 bytes, however big it is
-- **A voxel is a byte**: a place in the chunk's own list of the blocks it holds (`ChunkBlocks`), so a realm can have any number of blocks
+- **A voxel is a byte**: a place in the chunk's own list of the block entities it holds (`ChunkBlocks`), so a realm can have any number of blocks. `chunk_voxel` gives the block, `set_chunk_voxel` takes it, a block deleted since is air
 - **The last two levels are 64 bytes in one piece**, 4 x 4 x 4 voxels, with no nodes of their own
 
 ```text

@@ -10,7 +10,7 @@ typedef struct {
     const octree_node* root;     // NULL where there's none
     const octree_node* actives;  // a second one of the same cells, what's on in it, NULL when nothing is
     byte depth;             // 1 << depth cells a side, each over several of the grid's when it's coarser
-    const ushort* values;   // what each of its nodes' values stands for (a chunk's blocks), NULL itself
+    const entity* values;   // what each of its nodes' values stands for (a chunk's blocks), NULL itself
     int values_length;      // past it: 0
 } collider_tree3;
 
@@ -25,7 +25,7 @@ typedef struct {
 typedef struct {
     const collider_tree3* trees;    // along x, then y, then z
     int3 from, size;                // the block of them it holds, counted in trees
-    link_table* cells;              // what a cell is by its value (collider_cell_*)
+    entity_table* cells;              // what a cell is by its value (collider_cell_*)
     byte passes;                    // of those, what is air to this body
     float scale;                    // a cell's size
     byte depth;                     // 1 << depth cells a side of a tree
@@ -82,13 +82,13 @@ static inline byte collider_solids3_flags(const collider_solids3* solids, int3 c
         solids->solid[x * collider_solids3_most + y] >> z & 1 ? collider_cell_solid : 0;
 }
 
-static inline ushort collider_tree3_value(const collider_tree3* tree, byte3 local) {
+static inline entity collider_tree3_value(const collider_tree3* tree, byte3 local) {
     const byte value = get_octree_value(tree->root, tree->depth, local);
     return !tree->values ? value : value < tree->values_length ? tree->values[value] : 0;
 }
 
 // a cell's value, 0 where there's no tree
-static inline ushort collider_grid3_value(collider_grid3* grid, int3 cell) {
+static inline entity collider_grid3_value(collider_grid3* grid, int3 cell) {
     byte3 local;
     const collider_tree3* tree = collider_grid3_tree(grid, cell, &local);
     return tree ? collider_tree3_value(tree, local) : 0;
@@ -101,7 +101,7 @@ static inline byte collider_grid3_flags(collider_grid3* grid, int3 cell) {
     }
     byte3 local;
     const collider_tree3* tree = collider_grid3_tree(grid, cell, &local);
-    const byte flags = tree ? link_table_get(grid->cells, collider_tree3_value(tree, local)) : 0;
+    const byte flags = tree ? entity_table_get(grid->cells, collider_tree3_value(tree, local)) : 0;
     if (flags & grid->passes) {
         return 0;
     }

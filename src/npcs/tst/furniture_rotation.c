@@ -30,7 +30,7 @@ byte zox_tst_furniture_rotation_ready(ecs* world) {
         const int3 chunk = zox_getv(air, ChunkPosition);
         const int3 origin = { chunk.x * length, chunk.y * length + 4, chunk.z * length };
         const int2 spots[zox_tst_frot_beds] = { { 3, 3 }, { 9, 3 }, { 3, 10 }, { 9, 10 } };
-        const byte bed = zox_getv(zox_tst_fplace_block(world, realm, zox_id(BlockBed)), BlockIndex);
+        const entity bed = zox_tst_fplace_block(world, realm, zox_id(BlockBed));
         for (byte i = 0; i < zox_tst_frot_beds; i++) {
             zox_tst_frot_bases[i] = (int3) { origin.x + spots[i].x, origin.y, origin.z + spots[i].y };
             zox_tst_check(zox_tst_place_supported(world, terrain, realm, zox_tst_frot_bases[i], bed, i), "bed [%i] wasn't placed", i);
@@ -50,8 +50,8 @@ byte zox_tst_furniture_rotation_ready(ecs* world) {
                 return zox_tst_frot_frames > 3600;
             }
         }
-        const byte filler = realm_filler_voxel(world, realm);
-        const byte bed = zox_getv(zox_tst_fplace_block(world, realm, zox_id(BlockBed)), BlockIndex);
+        const entity filler = realm_filler_voxel(world, realm);
+        const entity bed = zox_tst_fplace_block(world, realm, zox_id(BlockBed));
         for (byte i = 0; i < zox_tst_frot_beds; i++) {
             const int3 base = zox_tst_frot_bases[i];
             const int3 part = zox_tst_frot_filler(i, base);
@@ -88,7 +88,7 @@ byte zox_tst_furniture_rotation_ready(ecs* world) {
             from.y += 3 * scale;
             const RaycastVoxelData ray = zox_tst_bvhits_ray(world, terrain, realm, from, 6 * scale);
             const float stop = from.y - ray.distance;
-            zox_tst_check(ray.result != rayhit_none && ray.hit_block && zox_getv(ray.hit_block, BlockIndex) == bed &&
+            zox_tst_check(ray.result != rayhit_none && ray.hit_block && ray.hit_block == bed &&
                 stop >= base.y * scale - 0.01f && stop <= (base.y + 1) * scale + 0.01f,
                 "a ray onto bed [%i]'s base hit [%s] at [%.2f] blocks", i, ray.hit_block ? zox_getn(ray.hit_block) : "none", stop / scale);
             // and onto its filler: into the bed's turned model, its mattress below the cell's top
@@ -97,7 +97,7 @@ byte zox_tst_furniture_rotation_ready(ecs* world) {
             const RaycastVoxelData ray2 = zox_tst_bvhits_ray(world, terrain, realm, over_part, 6 * scale);
             const float stop2 = over_part.y - ray2.distance;
             zox_log("[tst] ray onto bed [%i]'s filler hit [%s] at [%.2f] blocks", i, ray2.hit_block ? zox_getn(ray2.hit_block) : "none", stop2 / scale);
-            zox_tst_check(ray2.hit_block && zox_getv(ray2.hit_block, BlockIndex) == bed && stop2 >= part.y * scale - 0.01f &&
+            zox_tst_check(ray2.hit_block && ray2.hit_block == bed && stop2 >= part.y * scale - 0.01f &&
                 stop2 < (part.y + 1) * scale - 0.01f, "a ray onto bed [%i]'s filler hit [%s] at [%.2f] blocks, not the bed in its cell", i,
                 ray2.hit_block ? zox_getn(ray2.hit_block) : "none", stop2 / scale);
         }

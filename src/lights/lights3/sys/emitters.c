@@ -9,15 +9,14 @@ void emitter_light_system(iter* it) {
     zox_sys_in(NodeDepth);
     zox_sys_in(ChunkNeighbors);
     zox_sys_out(LightQueue);
-    link_table emission = { 0 };
+    entity_table emission = { 0 };
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_voxels(voxels);
         zox_sys_i(NodeDepth, depth);
         zox_sys_i(ChunkNeighbors, neighbors);
         zox_sys_o(LightQueue, light_queue);
-        const entity realm = zox_get_link(world, e, BlockManagerLink);
-        block_table(emission, realm, block_light_of);
+        entity_table_of(&emission, world, block_light_of);
         LightQueue* side_queues[6];
         fetch_neightbor_propogation_queues(world, neighbors, side_queues);
         const BlockDatas* datas = zox_has(e, BlockDatas) ? zox_get(e, BlockDatas) : NULL;

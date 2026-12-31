@@ -1,6 +1,6 @@
 #define light_solidity_open 2   // stops light unless it's on (its ActiveOctree, block_light_pass_open: a door's parts)
 
-// what a chunk's lights ask of its realm's blocks (block_table)
+// what a chunk's lights ask of its realm's blocks (entity_table)
 //  - does it stop light: 0 passes, 1 stops, light_solidity_open stops while shut
 byte block_solidity_of(ecs* world, entity block) {
     const byte pass = zox_valid(block) && zox_has(block, BlockLightPass) ? zox_getv(block, BlockLightPass) : 0;
@@ -31,8 +31,8 @@ byte block_own_light_of(ecs* world, entity block) {
 
 // does the voxel at position stop light: solid, or a door's part shut (not on in its chunk's ActiveOctree, vodes/doors)
 //  - actives: its chunk's ActiveOctree, NULL reads a door as shut
-static inline byte light_stops(link_table* solidity, const ActiveOctree* actives, byte depth, ushort voxel, byte3 position) {
-    const byte stops = link_table_get(solidity, voxel);
+static inline byte light_stops(entity_table* solidity, const ActiveOctree* actives, byte depth, entity voxel, byte3 position) {
+    const byte stops = entity_table_get(solidity, voxel);
     return stops && (stops != light_solidity_open || !actives || !getv_ActiveOctree(actives, depth, position));
 }
 
@@ -51,9 +51,9 @@ static inline byte light_step(byte light, byte channel) {
 }
 
 // light flooding into a voxel, a step from light (light_step), light_water_decay less into a liquid
-static inline byte light_flood_decay(byte light, ushort voxel, link_table* liquids, byte channel, byte min_light) {
+static inline byte light_flood_decay(byte light, entity voxel, entity_table* liquids, byte channel, byte min_light) {
     light = light_step(light, channel);
-    return link_table_get(liquids, voxel) ? light_dim(light, min_light) : light;
+    return entity_table_get(liquids, voxel) ? light_dim(light, min_light) : light;
 }
 
 // the light a sunbeam brings down into pos from above, 0 if none reaches it
@@ -69,8 +69,8 @@ static inline byte light_beam_above(
     byte depth,
     byte3 pos,
     byte min_light,
-    link_table* solidity,
-    link_table* liquids)
+    entity_table* solidity,
+    entity_table* liquids)
 {
     const int length = octree_size(depth);
     byte first = 0;
@@ -84,7 +84,7 @@ static inline byte light_beam_above(
             return 0;
         }
         const byte3 p = { pos.x, up ? y - length : y, pos.z };
-        const ushort voxel = chunk_voxel(v, depth, p);
+        const entity voxel = chunk_voxel(v, depth, p);
         if (light_stops(solidity, up ? up_actives : actives, depth, voxel, p)) {
             return 0;
         }
@@ -101,7 +101,7 @@ static inline byte light_beam_above(
             return first;
         }
         below_light = light;
-        below_liquid = link_table_get(liquids, voxel);
+        below_liquid = entity_table_get(liquids, voxel);
     }
     return 0;
 }

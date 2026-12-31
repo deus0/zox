@@ -52,7 +52,7 @@ static inline byte3 zox_tst_bhs_at(int i) {
     return (byte3) { v % 8 * 2, 2 + v / 64 * 2, v / 8 % 8 * 2 };
 }
 
-static inline ushort zox_tst_bhs_block(ecs* world, int i) {
+static inline entity zox_tst_bhs_block(ecs* world, int i) {
     const entity chunk = zox_tst_bhs_chunk(world, i);
     return chunk_voxel(chunk_voxels_of(world, chunk), zox_getv(chunk, NodeDepth), zox_tst_bhs_at(i));
 }
@@ -74,11 +74,10 @@ static void zox_tst_bhs_damage(ecs* world, int i, float damage) {
 }
 
 static void zox_tst_bhs_start(ecs* world) {
-    const byte solid = zox_tst_chunks_block(world, zox_block_material_solid, 0);
+    const entity solid = zox_tst_chunks_block(world, zox_block_material_solid, 0);
     if (!zox_tst_bhs_round && zox_tst_bhs_phase == zox_tst_bhs_place) {
-        const entity meta = zox_get(zox_tst_chunks_realm, BlockLinks)->value[solid - 1];
-        zox_setv(meta, BlockHealth, ((float2) { zox_tst_bhs_full, zox_tst_bhs_full }));
-        zox_tst_solid_model(world, zox_tst_chunks_realm, meta);
+        zox_setv(solid, BlockHealth, ((float2) { zox_tst_bhs_full, zox_tst_bhs_full }));
+        zox_tst_solid_model(world, zox_tst_chunks_realm, solid);
         zox_tst_realm_health(world, zox_tst_chunks_realm);
     }
     for (int i = 0; i < zox_tst_bhs_count(); i++) {

@@ -30,7 +30,7 @@ byte zox_tst_gravity_cube_vode_ready(ecs* world) {
         const int length = octree_size(zox_getv(terrain, NodeDepth));
         const int3 c = zox_getv(chunk, ChunkPosition);
         zox_tst_gcv_cube = (int3) { c.x * length + 8, c.y * length + 6, c.z * length + 8 };
-        const byte cube = zox_getv(zox_tst_air_block(world, zox_id(BlockGravity)), BlockIndex);
+        const entity cube = zox_tst_air_block(world, zox_id(BlockGravity));
         a_VoxelNodeQueue(zox_getm(chunk, VoxelNodeQueue), (VoxelNodeUpdate) { .value = cube, .position = { 8, 6, 8 } });
         zox_tst_gcv_stage = 1;
         zox_tst_gcv_time = zox_current_time;
@@ -46,7 +46,7 @@ byte zox_tst_gravity_cube_vode_ready(ecs* world) {
     if (zox_tst_gcv_stage == 1) {
         static char waiting[256];
         snprintf(waiting, sizeof(waiting), "the cube's block vox to play its off frames (voxel [%i] vox [%i] frame [%i] chunk update [%i] vodes spawned [%i])",
-            terrain_voxel_at(world, terrain, zox_tst_gcv_cube), zox_valid(vode), zox_valid(frame),
+            (int) terrain_voxel_at(world, terrain, zox_tst_gcv_cube), zox_valid(vode), zox_valid(frame),
             zox_has(chunk, ChunkUpdate), zox_has(chunk, BlocksSpawned));
         zox_tst_waiting = waiting;
         if (!zox_valid(frame) || !zox_has(frame, ModelFrame)) {

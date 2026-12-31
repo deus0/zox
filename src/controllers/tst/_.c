@@ -31,7 +31,7 @@ void zox_tst_spawn_mesh_work_event(iter* it) {
 }
 
 // the voxel at a world block position, -1 if its chunk isn't loaded
-static inline int zox_tst_terrain_voxel(ecs* world, entity terrain, int3 block) {
+static inline entity zox_tst_terrain_voxel(ecs* world, entity terrain, int3 block) {
     return terrain_voxel_at(world, terrain, block);
 }
 
@@ -324,13 +324,13 @@ void zox_tst_player_spawn_check(ecs* world) {
         block.z - chunk_position.z * length
     };
     const chunk_voxels voxels = chunk_voxels_of(world, chunk);
-    const byte voxel = chunk_voxel(voxels, depth, local);
+    const entity voxel = chunk_voxel(voxels, depth, local);
     zox_tst_check(!voxel, "character is inside a solid block [%i] at [%ix%ix%i]", voxel, block.x, block.y, block.z);
     // standing on ground, not floating or mid fall: a solid block close under it
     const int ground_range = 4;
     int ground = 0;
     for (int i = 1; i <= ground_range && !ground; i++) {
-        const int under = zox_tst_terrain_voxel(world, terrain, (int3) { block.x, block.y - i, block.z });
+        const entity under = zox_tst_terrain_voxel(world, terrain, (int3) { block.x, block.y - i, block.z });
         if (under > 0) {
             ground = i;
         }

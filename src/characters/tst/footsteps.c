@@ -20,14 +20,14 @@ byte zox_tst_footsteps_ready(ecs* world) {
         link_hit_sound(world, bricks, zox_tst_world_realm, &hit_sound_stone);
         VoxelNodeQueue* queue = zox_getm(chunk, VoxelNodeQueue);
         for (int x = 1; x <= 14; x++) for (int z = 1; z <= 14; z++) {
-            a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .value = zox_getv(bricks, BlockIndex), .position = (byte3) { x, 3, z } });
+            a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .value = bricks, .position = (byte3) { x, 3, z } });
         }
         zox_tst_footsteps_floor = 1;
         return 0;
     }
     // the floor in the chunk's voxels, its update done
     zox_tst_waiting = "the brick floor to be built";
-    const byte brick = zox_getv(zox_tst_air_block(world, zox_id(BlockBricks)), BlockIndex);
+    const entity brick = zox_tst_air_block(world, zox_id(BlockBricks));
     if (zox_has(chunk, ChunkUpdate)) {
         return 0;
     }

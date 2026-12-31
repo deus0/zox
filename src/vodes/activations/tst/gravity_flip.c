@@ -28,8 +28,8 @@ byte zox_tst_gravity_flip_ready(ecs* world) {
     const int length = octree_size(zox_getv(terrain, NodeDepth));
     const int3 c = zox_getv(chunk, ChunkPosition);
     if (zox_tst_gflip_stage == 0) {
-        const byte bricks = zox_getv(zox_tst_air_block(world, zox_id(BlockBricks)), BlockIndex);
-        const byte cube = zox_getv(zox_tst_air_block(world, zox_id(BlockGravity)), BlockIndex);
+        const entity bricks = zox_tst_air_block(world, zox_id(BlockBricks));
+        const entity cube = zox_tst_air_block(world, zox_id(BlockGravity));
         VoxelNodeQueue* queue = zox_getm(chunk, VoxelNodeQueue);
         for (byte x = 2; x <= 13; x++) for (byte y = 3; y <= 8; y++) for (byte z = 2; z <= 13; z++) {
             if (zox_tst_gflip_at(x, y, z)) {

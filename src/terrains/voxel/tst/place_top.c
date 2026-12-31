@@ -29,7 +29,7 @@ byte zox_tst_place_mesh_top_ready(ecs* world) {
         }
         zox_tst_ptop_chunk = chunk;
         const entity bricks = zox_tst_air_block(world, zox_id(BlockBricks));
-        a_VoxelNodeQueue(zox_getm(chunk, VoxelNodeQueue), (VoxelNodeUpdate) { .value = zox_getv(bricks, BlockIndex),
+        a_VoxelNodeQueue(zox_getm(chunk, VoxelNodeQueue), (VoxelNodeUpdate) { .value = bricks,
             .position = { length / 2, length - 1, length / 2 } });
         zox_tst_ptop_target = world_height(world, terrain) * length + length - 1;
         zox_tst_ptop_stage = 1;

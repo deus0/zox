@@ -11,8 +11,8 @@
 //  - run: bash bsh/tst.sh chunk_uvs
 byte zox_tst_cuvs_stage = 0;
 entity zox_tst_cuvs_chunk = 0;
-byte zox_tst_cuvs_blocks[3];    // bricks, water, oil
-byte zox_tst_cuvs_regular[64];  // every regular block, placed at zox_tst_cuvs_place(i)
+entity zox_tst_cuvs_blocks[3];    // bricks, water, oil
+entity zox_tst_cuvs_regular[64];  // every regular block, placed at zox_tst_cuvs_place(i)
 byte zox_tst_cuvs_regular_count = 0;
 
 // where regular block i goes: a grid a block apart, local y 8 and 11, clear of the cups
@@ -22,7 +22,7 @@ static inline byte3 zox_tst_cuvs_place(byte i) {
 const byte zox_tst_cuvs_materials[3] = { zox_block_material_solid, zox_block_material_liquid, zox_block_material_oil };
 
 // a cup of bricks, a block of liquid in it at local (x, 4, z)
-static inline void zox_tst_cuvs_cup(VoxelNodeQueue* queue, byte x, byte z, byte bricks, byte liquid) {
+static inline void zox_tst_cuvs_cup(VoxelNodeQueue* queue, byte x, byte z, entity bricks, entity liquid) {
     const byte3 sides[5] = { { x, 3, z }, { x - 1, 4, z }, { x + 1, 4, z }, { x, 4, z - 1 }, { x, 4, z + 1 } };
     for (byte i = 0; i < 5; i++) {
         a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .value = bricks, .position = sides[i] });
@@ -73,7 +73,7 @@ byte zox_tst_chunk_uvs_ready(ecs* world) {
             {
                 continue;
             }
-            const byte index = zox_getv(block, BlockIndex);
+            const entity index = block;
             a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .value = index, .position = zox_tst_cuvs_place(zox_tst_cuvs_regular_count) });
             zox_tst_cuvs_regular[zox_tst_cuvs_regular_count++] = index;
         }
@@ -89,11 +89,6 @@ byte zox_tst_chunk_uvs_ready(ecs* world) {
         }
     }
     return !zox_tst_chunks_busy(world, zox_tst_chunks_parent);
-}
-
-// the realm block of a BlockIndex
-static inline entity zox_tst_cuvs_block(ecs* world, byte index) {
-    return zox_get(zox_tst_chunks_realm, BlockLinks)->value[index - 1];
 }
 
 void zox_tst_chunk_uvs_check(ecs* world) {
@@ -120,7 +115,7 @@ void zox_tst_chunk_uvs_check(ecs* world) {
             //  fits its voxel and the one it faces (the other way round), the solid one is its
             int direction = -1;
             int3 voxel = int3_zero;
-            byte block = 0;
+            entity block = 0;
             for (byte d = 0; d < 6 && !block; d++) {
                 const float3 corner = float3_scale(float3_sub(vertices->value[f], float3_scale(voxel_face_vertices_n[d][0], scale)), 1 / scale);
                 const int3 v = (int3) { (int) roundf(corner.x), (int) roundf(corner.y), (int) roundf(corner.z) };
@@ -129,9 +124,8 @@ void zox_tst_chunk_uvs_check(ecs* world) {
                     const float3 expect = float3_scale(float3_add(int3_to_float3(v), voxel_face_vertices_n[d][k]), scale);
                     fits = float3_distance(expect, vertices->value[f + k]) < 0.001f;
                 }
-                const byte at = fits ? chunk_voxel(voxels, depth, (byte3) { v.x, v.y, v.z }) : 0;
-                const entity at_block = at ? zox_tst_cuvs_block(world, at) : 0;
-                if (at && (!zox_has(at_block, BlockMaterial) || zox_getv(at_block, BlockMaterial) == zox_block_material_solid)) {
+                const entity at = fits ? chunk_voxel(voxels, depth, (byte3) { v.x, v.y, v.z }) : 0;
+                if (at && (!zox_has(at, BlockMaterial) || zox_getv(at, BlockMaterial) == zox_block_material_solid)) {
                     direction = d;
                     voxel = v;
                     block = at;
@@ -141,7 +135,7 @@ void zox_tst_chunk_uvs_check(ecs* world) {
                 unplaced++;
                 continue;
             }
-            const float2* expected = &tiles->value[(block - 1) * 24 + direction * 4];
+            const float2* expected = &tiles->value[tilemap_uvs_at(block_tile_of(world, block)) + direction * 4];
             byte same = 1;
             for (byte k = 0; k < 4; k++) {
                 same &= fabsf(uvs->value[f + k].x - expected[k].x) < 0.0001f && fabsf(uvs->value[f + k].y - expected[k].y) < 0.0001f;
@@ -149,7 +143,7 @@ void zox_tst_chunk_uvs_check(ecs* world) {
             if (!same) {
                 if (wrong < 4) {
                     zox_log("[tst] chunk_uvs: block [%s] at [%ix%ix%i] direction [%i]: uv [%.3f %.3f], expected [%.3f %.3f]",
-                        zox_getn(zox_tst_cuvs_block(world, block)), voxel.x, voxel.y, voxel.z, direction,
+                        zox_getn(block), voxel.x, voxel.y, voxel.z, direction,
                         uvs->value[f].x, uvs->value[f].y, expected[0].x, expected[0].y);
                 }
                 wrong++;
@@ -162,7 +156,7 @@ void zox_tst_chunk_uvs_check(ecs* world) {
         int missing = 0;
         for (byte i = 0; i < zox_tst_cuvs_regular_count; i++) {
             if (!drew[i]) {
-                zox_log("[tst] chunk_uvs: block [%s] drew no face", zox_getn(zox_tst_cuvs_block(world, zox_tst_cuvs_regular[i])));
+                zox_log("[tst] chunk_uvs: block [%s] drew no face", zox_getn(zox_tst_cuvs_regular[i]));
                 missing++;
             }
         }
@@ -176,7 +170,7 @@ void zox_tst_chunk_uvs_check(ecs* world) {
     // liquids: their own see through mesh and texture, uvs within it
     for (byte i = 1; i < 3; i++) {
         const entity mesh = zox_tst_cuvs_mesh(world, zox_tst_cuvs_materials[i]);
-        const entity texture = zox_get_child_by_id(world, zox_tst_cuvs_block(world, zox_tst_cuvs_blocks[i]), zox_id(Texture));
+        const entity texture = zox_get_child_by_id(world, zox_tst_cuvs_blocks[i], zox_id(Texture));
         const MeshUVs* uvs = zox_get(mesh, MeshUVs);
         int outside = 0;
         for (int v = 0; v < uvs->length; v++) {

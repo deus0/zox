@@ -24,7 +24,6 @@ void block_damage_queue_system(iter* it) {
         if (!zox_valid(manager)) {
             continue;
         }
-        const BlockLinks* blocks = zox_get(manager, BlockLinks);
         const byte elsewhere = zox_has(manager, RunElsewhere);
         while (queue->count) {
             BlockDamageUpdate update = remove_BlockDamageQueue(queue);
@@ -32,11 +31,10 @@ void block_damage_queue_system(iter* it) {
             if (elsewhere && !(zox_valid(update.user) && zox_valid(zox_get_link(world, update.user, PlayerLink)))) {
                 continue;
             }
-            const ushort index = chunk_voxel(voxels, depth->value, update.position);
-            if (!index || index - 1 >= blocks->length) {
+            const entity meta = chunk_voxel(voxels, depth->value, update.position);
+            if (!zox_valid(meta)) {
                 continue;
             }
-            entity meta = blocks->value[index - 1];
             // TODO: Check the depth matches MaxDepth
             // TODO: Grab meta again here using lookup table, reduce cache
             if (zox_has(meta, BlockInvinsible)) {
@@ -117,7 +115,7 @@ void block_damage_queue_system(iter* it) {
                 did_destroy_block = 1;
             } else if (!zox_valid(world_block)) {
                 // its health, its regen and its cracks
-                world_block = spawn_block_health(world, chunk, meta, index, position, block_health, start_health,
+                world_block = spawn_block_health(world, chunk, meta, position, block_health, start_health,
                     positionf, terrain_block_scale, block_crack_local(update.hit, positionf, terrain_block_scale),
                     update.normal);
                 chunk_voxel_set_link(world, chunk, position, world_block);

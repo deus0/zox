@@ -124,11 +124,10 @@ static float4 zox_tst_tr_turn(float3 axis, float angle) {
     return quaternion_from_axis_angle(zox_tst_tc_world(axis), angle * mirror);
 }
 
-// two doors' blocks (voxel 3), the open one's switched on in its chunk
+// two doors' blocks (frame.c's own), the open one's switched on in its chunk
 static void zox_tst_tr_doors(ecs* world, entity terrain) {
-    const entity door = zox_new();
+    const entity door = zox_tst_tc_own(world, terrain);
     zox_setv(door, BlockCollider, zox_block_open);
-    add_to_BlockLinks(zox_getm(zox_get_link(world, terrain, RealmLink), BlockLinks), door);
     const int length = octree_size(zox_tst_tc_depth);
     const int3 chunk_position = zox_tst_tc_world_chunk(int3_zero);
     const entity chunk = int3_hashmap_get(zox_get(terrain, ChunkLinks)->value, chunk_position);
@@ -240,10 +239,9 @@ static int zox_tst_tr_run(ecs* world, int s, int frame, int fps, zox_tst_tr_reco
         zox_tst_tr_doors(world, terrain);
     }
     if (s == zox_tst_tr_scene_friction) {
-        const entity slippery = zox_new();
+        const entity slippery = zox_tst_tc_own(world, terrain);
         zox_setv(slippery, BlockCollider, zox_block_solid);
         zox_setv(slippery, BlockFriction, zox_tst_tf_grip);
-        add_to_BlockLinks(zox_getm(zox_get_link(world, terrain, RealmLink), BlockLinks), slippery);
     }
     if (scene.coarse && frame == zox_tst_tc_frame_down) {
         zox_tst_low_lod_coarsen(world, terrain);

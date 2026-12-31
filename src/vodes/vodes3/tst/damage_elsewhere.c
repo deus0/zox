@@ -5,7 +5,7 @@
 static byte zox_tst_bde_stage = 0;
 static const byte3 zox_tst_bde_at[2] = { { 5, 6, 5 }, { 9, 6, 9 } };    // the player's, the npc's
 
-static byte zox_tst_bde_value(ecs* world, byte i) {
+static entity zox_tst_bde_value(ecs* world, byte i) {
     const entity chunk = zox_tst_chunk_at(world, (int3) { 0, 1, 0 });
     return chunk_voxel(chunk_voxels_of(world, chunk), zox_getv(chunk, NodeDepth), zox_tst_bde_at[i]);
 }
@@ -16,7 +16,7 @@ static byte zox_tst_block_damage_elsewhere_ready(ecs* world) {
     }
     const entity chunk = zox_tst_chunk_at(world, (int3) { 0, 1, 0 });
     if (zox_tst_bde_stage == 0) {
-        const byte solid = zox_tst_chunks_block(world, zox_block_material_solid, 0);
+        const entity solid = zox_tst_chunks_block(world, zox_block_material_solid, 0);
         for (byte i = 0; i < 2; i++) {
             a_VoxelNodeQueue(zox_getm(chunk, VoxelNodeQueue), (VoxelNodeUpdate) { .value = solid, .position = zox_tst_bde_at[i] });
         }

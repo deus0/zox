@@ -18,7 +18,7 @@ entity voxel_ground_realm(ecs* world, entity terrain) {
 }
 
 // a terrain's grid, holding nothing yet; cells: its realm's block_cell_of, once for a run of bodies on it
-collider_grid3 voxel_ground(ecs* world, entity terrain, link_table* cells) {
+collider_grid3 voxel_ground(ecs* world, entity terrain, entity_table* cells) {
     return (collider_grid3) { .cells = cells, .scale = zox_getv(terrain, BlockScale), .depth = zox_getv(terrain, NodeDepth) };
 }
 

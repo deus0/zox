@@ -57,7 +57,7 @@ echo "30 chunks3.ChunkLinks blocks.BlockScale,chunks3.ChunkPosition,voxels:chunk
 | `rendering.RenderDepth` | a component's bytes, a tag, or a link's targets, by its module and name |
 | `all` | every plain component, tag and link an entity has, not those holding arrays or that don't fragment |
 | `voxels` | its voxels at every depth, those drawn by entities of their own as air |
-| `materials` | its blocks' materials by voxel |
+| `materials` | the materials of its chunk's list, by voxel |
 | `mesh` | what's drawn: `vertices`, `indices`, `uvs`, `colors`, `lights`, read back from the gpu if they were made there |
 | `mesh:rendering.ChunkMesh` | any part, only for entities with that component. A world's furniture is most of its size |
 

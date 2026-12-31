@@ -488,7 +488,7 @@ it, an Update variant tag the update systems read as a [none] term)
 ### Blocks
 
 - Blocks onto the realm, biomes picking theirs (decided 2026-12-23, each realm to feel completely different):
-	- [x] the blocks biomes make today are the realm's, a biome links those it uses. 255 blocks a realm (BlockIndex is a byte),
+	- [x] the blocks biomes make today are the realm's, a biome links those it uses. 255 blocks a realm then,
 	  25 a biome leaves no room for more biomes
 	- [x] families made from the realm's seed: grounds (a soil and its grass), stones, sands, trees (wood and leaves), about 8 to
 	  14 each, their colours and the climates they suit seeded

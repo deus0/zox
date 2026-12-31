@@ -87,7 +87,7 @@ static byte xr_body_in_wall(ecs* world, entity character, entity terrain, float3
             return 0;
         }
     }
-    return block_is_solid_at(world, terrain, zox_get_link(world, terrain, RealmLink), block);
+    return block_is_solid_at(world, terrain, block);
 }
 
 // of the stick's move (0 to 1) a lead can take: up to xr_stick_lead_max from the body (a body stopped by a wall stops the

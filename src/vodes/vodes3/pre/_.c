@@ -18,7 +18,6 @@ entity spawn_prefab_block_stand_in(ecs* world, entity prefab) {
     // a hair bigger than its block: the frame or two both draw it as they hand over (sys/block_crack.c), no z fighting
     zox_setv(e, Scale1, 1.004f);
     zox_setv(e, CloneVox, 0);
-    zox_setv(e, BlockIndex, 0);
     zox_setv(e, VoxelLocalPosition, byte3_zero);
     zox_setv(e, BlockBrightness, 0);
     return e;

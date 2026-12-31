@@ -2,7 +2,6 @@ typedef struct {
     entity prefab;
     entity prefab_world_block;
     const char *name;
-    byte index;
     byte model_type;
     byte textures;
     char *texture_filename;

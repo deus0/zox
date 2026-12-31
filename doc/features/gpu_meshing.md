@@ -34,8 +34,8 @@ Before changing the shader: [the rules for compute shaders](../modules/rendering
    - **Lit** (the lights grid and a `GpuMeshLighting` given): each corner by smooth lighting's rule (`smooth_face_lights`):
      the face's, its two edges' and its corner's lights averaged, a corner behind two solid edges is darklight, in a
      chunk without lights sunlight above and darklight elsewhere, solids by what each block is.
-   - **What a block is** (`gpu_mesh_block`): its material, glow, height and if it stops light, one number a block in front of
-     the tilemap's uvs, a buffer as long as the realm (`gpu_mesh_blocks_buffer`, `gpu_mesher_set_blocks`).
+   - **What a block is** (`gpu_mesh_block`): its material, glow, height, tile and if it stops light, one number for each kind in the grid,
+     sent with it (src/lights/lights3/fun/gpu.c). The tilemap's uvs are the buffer `gpu_mesher_set_blocks` takes.
    - Each vertex also holds its face's 4 corner lights in one `uint`, so a fragment can blend them across the face.
    - `edge_faces` (default 1): a face into a missing chunk; 0 culls it except the top, as cpu sides do.
    - **Materials**: a chunk material's mesh draws only its block material's voxels, a face

@@ -44,7 +44,7 @@ static inline int3 zox_tst_pprev_block(int x, int y, int z) {
 }
 
 // a voxel straight into its chunk's octree (ground, a block in the way): the ray and placing see it at once
-static inline void zox_tst_pprev_set(ecs* world, entity terrain, int3 block, byte value) {
+static inline void zox_tst_pprev_set(ecs* world, entity terrain, int3 block, entity value) {
     byte3 local;
     const entity chunk = terrain_chunk_local(world, terrain, block, &local);
     if (!chunk) {
@@ -68,21 +68,21 @@ static inline entity zox_tst_pprev_item(ecs* world, entity block) {
 static inline void zox_tst_pprev_build(ecs* world, entity chunk, entity terrain, entity realm) {
     const int length = octree_size(zox_getv(chunk, NodeDepth));
     zox_tst_pprev_origin = int3_scale(zox_getv(chunk, ChunkPosition), length);
-    const byte ground = zox_tst_ground_voxel(world, realm);
+    const entity ground = zox_tst_ground_voxel(world, realm);
     const entity bed = zox_tst_fplace_block(world, realm, zox_id(BlockBed));
     const entity grass = zox_tst_fplace_block(world, realm, zox_id(BlockFlower));
-    zox_tst_check(ground && zox_valid(bed) && zox_valid(grass), "the realm has no ground [%i], bed or flower block", ground);
+    zox_tst_check(ground && zox_valid(bed) && zox_valid(grass), "the realm has no ground, bed or flower block");
     const int grounds[][3] = { { 2, 3, 4 }, { 11, 3, 4 }, { 11, 3, 5 }, { 5, 3, 4 }, { 5, 3, 5 }, { 8, 3, 4 }, { 8, 3, 10 },
         { 5, 4, 5 } };  // the last in the bed's way
     for (byte i = 0; i < 8; i++) {
         zox_tst_pprev_set(world, terrain, zox_tst_pprev_block(grounds[i][0], grounds[i][1], grounds[i][2]), ground);
     }
-    zox_tst_check(zox_tst_place_supported(world, terrain, realm, zox_tst_pprev_block(2, 4, 10), zox_getv(bed, BlockIndex), 0),
+    zox_tst_check(zox_tst_place_supported(world, terrain, realm, zox_tst_pprev_block(2, 4, 10), bed, 0),
         "the bed to aim at wasn't placed");
     zox_set_link(world, grass, ModelLink, spawn_model_grass(world, 666, block_model_depth(), color_green));
     VoxelNodeQueue* queue = zox_getm(chunk, VoxelNodeQueue);
-    a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .value = zox_getv(grass, BlockIndex), .position = { 8, 4, 10 } });
-    zox_tst_pprev_items[0] = zox_tst_pprev_item(world, realm_voxel_block(world, realm, ground));
+    a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .value = grass, .position = { 8, 4, 10 } });
+    zox_tst_pprev_items[0] = zox_tst_pprev_item(world, ground);
     zox_tst_pprev_items[1] = zox_tst_pprev_item(world, bed);
     const entity user = zox_new();
     zox_add(user, Character);
@@ -197,8 +197,8 @@ void zox_tst_placement_preview_check(ecs* world) {
     }
     // grass is never replaced
     const entity grass = zox_tst_fplace_block(world, zox_tst_world_realm, zox_id(BlockFlower));
-    const int at = terrain_voxel_at(world, zox_tst_world_terrain, zox_tst_pprev_block(8, 4, 10));
-    zox_tst_check(zox_valid(grass) && at == zox_getv(grass, BlockIndex), "the grass's voxel is [%i]", at);
+    const entity at = terrain_voxel_at(world, zox_tst_world_terrain, zox_tst_pprev_block(8, 4, 10));
+    zox_tst_check(zox_valid(grass) && at == grass, "the grass's voxel is [%i]", at);
 }
 
 void zox_tsts_placement_preview(ecs* world) {

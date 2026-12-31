@@ -33,8 +33,8 @@ static byte portal_exit_clear(ecs* world, entity terrain, const quad3* out, obb 
     if (!realm) {
         return 0;
     }
-    link_table cells = { 0 };
-    block_table(cells, realm, block_cell_of);
+    entity_table cells = { 0 };
+    entity_table_of(&cells, world, block_cell_of);
     collider_grid3 grid = voxel_ground(world, terrain, &cells);
     const ChunkLinks* chunks = zox_get(terrain, ChunkLinks);
     const float reach = obb_reach(&box, quad3_normal(out));

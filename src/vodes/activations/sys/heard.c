@@ -1,14 +1,14 @@
 // switches the block with its base at base on or off, by its kind (block_use's): a door swings, a gravity cube's field is worked out again
-static void block_switch_as(ecs* world, entity terrain, entity realm, int3 base, byte on) {
-    const entity kind = realm_voxel_block(world, realm, terrain_voxel_at(world, terrain, base));
+static void block_switch_as(ecs* world, entity terrain, int3 base, byte on) {
+    const entity kind = terrain_voxel_at(world, terrain, base);
     if (!zox_valid(kind) || zox_has(kind, BlockFiller) || (terrain_active_at(world, terrain, base) != 0) == (on != 0)) {
         return;
     }
     if (zox_has(kind, BlockDoor)) {
-        door_switch(world, terrain, realm, base, on);
+        door_switch(world, terrain, base, on);
         return;
     }
-    block_switch(world, terrain, realm, base, on);
+    block_switch(world, terrain, base, on);
     if (zox_has(kind, BlockGravity)) {
         gravity_dirty_around(world, terrain, base);
     }
@@ -32,7 +32,7 @@ void heard_switches_system(iter* it) {
                 continue;
             }
             if (realm) {
-                block_switch_as(world, terrain, realm, chunk_block_position(world, e, heard.position), heard.on);
+                block_switch_as(world, terrain, chunk_block_position(world, e, heard.position), heard.on);
             }
             remove_at_HeardSwitches(switches, j);
         }

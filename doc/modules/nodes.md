@@ -171,7 +171,7 @@ A block with animations (`ModelAnimated`, zoxel/src/blocks/ins/gravity_cube.c) l
 off, its `ActiveModelLink` while on in its chunk's `ActiveOctree`. It's a block vox; each placed one gets the tag
 (vodes3 spawn) and `vode_animate_system` (vodes3/sys/animate.c) swaps its model and its mesh at its depth to its
 state's animation's frame by the time (every one the same frame at once, one of each drawn at a time: the instance
-renderer holds 64 meshes). A block vox's `BlockIndex` is its block's place in the realm's list (its voxel - 1).
+renderer holds 64 meshes). A block vox's block is its `BlockLink`.
 To look at a frame: `zox_tst_model="gravity cube on" zox_tst_model_variant=<i> bash bsh/tst.sh model_views` (or
 `off`). tst gravity_cube_model (the animations' frames), gravity_cube_vode (a placed one playing them).
 

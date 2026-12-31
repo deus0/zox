@@ -119,14 +119,13 @@ static inline int zox_tst_bh_mesh_count(ecs* world, entity chunk) {
 // the chunk's mesh grid (as its meshes are built, build_grid.c) at the block's voxel
 static inline int zox_tst_bh_grid(ecs* world) {
     const byte depth = zox_getv(zox_tst_bh_chunk, NodeDepth);
-    ushort* buffer = malloc(voxel_grid_bytes(depth, 0));
-    link_table materials = { 0 };
-    link_table_of(materials, world, NULL, 0, block_material_of);     // no realm: all solid
+    ushort* buffer = malloc(voxel_grid_bytes(depth));
+    zox_tst_entity_table(materials, 0, zox_block_material_solid, zox_block_material_solid, zox_block_material_solid);
     voxel_grid grid;
     chunk_voxel_grid(world, zox_tst_bh_chunk, 0, depth, &materials, zox_block_material_solid, buffer, &grid);
     const byte3 p = zox_tst_bh_position;
     const int value = buffer ? grid.voxels[voxel_grid_index(grid.length, p.x, p.y, p.z)] : -1;
-    free(grid.borders.samples);
+    voxel_grid_free(&grid);
     free(buffer);
     return value;
 }
@@ -157,15 +156,14 @@ byte zox_tst_block_health_ready(ecs* world) {
             return 0;
         }
         if (!zox_valid(zox_tst_bh_chunk)) {
-            const byte solid = zox_tst_chunks_block(world, zox_block_material_solid, 0);
+            const entity solid = zox_tst_chunks_block(world, zox_block_material_solid, 0);
             zox_tst_check(solid, "the fixture realm has no solid block");
             if (!solid) {
                 return 1;
             }
             const entity realm = zox_tst_chunks_realm;
             zox_tst_realm_health(world, realm);
-            const BlockLinks* blocks = zox_get(realm, BlockLinks);
-            const entity meta = blocks->value[solid - 1];
+            const entity meta = solid;
             zox_setv(meta, BlockHealth, ((float2) { 3, 3 }));
             zox_tst_solid_model(world, realm, meta);
             zox_tst_bh_chunk = zox_tst_chunk_at(world, (int3) { 0, 1, 0 });
@@ -179,10 +177,9 @@ byte zox_tst_block_health_ready(ecs* world) {
         if (zox_tst_bh_mesh_before < 0 || !zox_tst_bh_faces_before) {
             return 0;
         }
-        const byte solid = chunk_voxel(chunk_voxels_of(world, zox_tst_bh_chunk), zox_getv(zox_tst_bh_chunk, NodeDepth),
+        const entity solid = chunk_voxel(chunk_voxels_of(world, zox_tst_bh_chunk), zox_getv(zox_tst_bh_chunk, NodeDepth),
             zox_tst_bh_position);
-        const BlockLinks* blocks = zox_get(zox_tst_chunks_realm, BlockLinks);
-        const entity meta = solid && solid <= blocks->length ? blocks->value[solid - 1] : 0;
+        const entity meta = solid;
         const float least = zox_valid(meta) && zox_has(meta, BlockHealth) ? zox_getv(meta, BlockHealth).x : 1;
         const float scale = zox_getv(zox_tst_chunks_parent, BlockScale);
         const float3 center = local_block_position_to_real_position(zox_tst_bh_position, (int3) { 0, 1, 0 },

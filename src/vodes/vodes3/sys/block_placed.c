@@ -44,12 +44,10 @@ void block_placed_system(iter* it) {
             if (was) {
                 zox_delete(was);
             }
-            const entity manager = zox_get_link(world, e, BlockManagerLink);
-            if (!mesh_fades || !update->value || update->origin != zox_voxel_origin_player || !zox_valid(manager)) {
+            if (!mesh_fades || !update->value || update->origin != zox_voxel_origin_player) {
                 continue;
             }
-            const BlockLinks* blocks = zox_get(manager, BlockLinks);
-            const entity meta = update->value <= blocks->length ? blocks->value[update->value - 1] : 0;
+            const entity meta = update->value;
             if (!block_fades_placed(world, meta)) {
                 continue;
             }
@@ -57,7 +55,7 @@ void block_placed_system(iter* it) {
             const float scale = zox_getv(terrain, BlockScale);
             const float3 center = local_block_position_to_real_position(update->position, chunk_position->value,
                 zox_getv(terrain, NodeDepth), scale);
-            const entity placed = spawn_block_stand_in(world, prefab_block_placed, meta, update->value, update->position,
+            const entity placed = spawn_block_stand_in(world, prefab_block_placed, meta, update->position,
                 center, scale);
             if (!placed) {
                 continue;

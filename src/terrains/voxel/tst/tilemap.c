@@ -56,7 +56,7 @@ byte zox_tst_tilemap_ready(ecs* world) {
             return 0;
         }
         const entity bricks = zox_tst_air_block(world, zox_id(BlockBricks));
-        a_VoxelNodeQueue(zox_getm(chunk, VoxelNodeQueue), (VoxelNodeUpdate) { .value = zox_getv(bricks, BlockIndex),
+        a_VoxelNodeQueue(zox_getm(chunk, VoxelNodeQueue), (VoxelNodeUpdate) { .value = bricks,
             .position = (byte3) { 8, 8, 8 } });
         zox_tst_tilemap_placed = 1;
         return 0;
@@ -95,7 +95,7 @@ void zox_tst_tilemap_check_tilemap(ecs* world, entity tilemap) {
     }
     // expected textures, gathered the same way realm_tilemap_system does
     const BlockLinks* blocks = zox_get(realm, BlockLinks);
-    int expected = 0;
+    int expected = 0, looks = 0;
     for (int j = 0; j < blocks->length; j++) {
         entity block = blocks->value[j];
         // liquids draw their own texture, off the tilemap (blocks/sys/tilemap.c)
@@ -103,6 +103,7 @@ void zox_tst_tilemap_check_tilemap(ecs* world, entity tilemap) {
             (zox_has(block, BlockMaterial) && block_material_liquid(zox_getv(block, BlockMaterial)))) {
             continue;
         }
+        looks += zox_has(block, TilemapIndex) && zox_getv(block, TilemapIndex);
         iter it2 = zox_children(world, block);
         while (zox_children_next(it2)) {
             for (int k = 0; k < it2.count; k++) {
@@ -132,8 +133,8 @@ void zox_tst_tilemap_check_tilemap(ecs* world, entity tilemap) {
         "TilemapSize [%i] too small for [%i] textures", map_size, count);
     zox_tst_check(data->value && data->length == size.x * size.y,
         "TextureData length [%i] != TextureSize [%ix%i]", data->length, size.x, size.y);
-    zox_tst_check(tilemap_uvs->length == blocks->length * 6 * 4,
-        "TilemapUVs length [%i], expected [%i]", tilemap_uvs->length, blocks->length * 6 * 4);
+    zox_tst_check(looks && tilemap_uvs->length == looks * 6 * 4,
+        "TilemapUVs length [%i], expected [%i]", tilemap_uvs->length, looks * 6 * 4);
     if (!count || map_size * map_size < count || !data->value || data->length != size.x * size.y) {
         return;
     }
@@ -178,7 +179,7 @@ void zox_tst_tilemap_check_tilemap(ecs* world, entity tilemap) {
         if (!zox_valid(block)) {
             continue;
         }
-        const int block_index = zox_getv(block, BlockIndex) - 1;
+        const int block_index = block_tile_of(world, block) - 1;
         const byte single = zox_has(block, SingleTextureBlock);
         const byte face = zox_has(texture, ChildIndex) ? zox_getv(texture, ChildIndex) : 0;
         for (byte f = 0; f < 6; f++) {

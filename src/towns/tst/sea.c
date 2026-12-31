@@ -162,7 +162,7 @@ byte zox_tst_sea_level_ready(ecs* world) {
 
 void zox_tst_sea_level_check(ecs* world) {
     const entity terrain = zox_tst_world_terrain;
-    const byte water_id = zox_valid(terrain) ? zox_tst_sea_water_id(world, terrain) : 0;
+    const entity water_id = zox_valid(terrain) ? zox_tst_sea_water_id(world, terrain) : 0;
     zox_tst_check(water_id, "the realm has no water block");
     if (!water_id) {
         return;
@@ -197,7 +197,7 @@ void zox_tst_sea_level_check(ecs* world) {
             const int water_level = has_th ? terrain_water_level_at(&th, column, sea) : sea;
             for (int y = 0; y < length; y++) {
                 const int global = bottom + y;
-                const byte voxel = chunk_voxel(voxels, depth, (byte3) { x, y, z });
+                const entity voxel = chunk_voxel(voxels, depth, (byte3) { x, y, z });
                 if (global > sea) {
                     zox_tst_sea_above += voxel == water_id && global > water_level;
                 } else if (global > height) {
@@ -370,8 +370,9 @@ byte zox_tst_lakes_ready(ecs* world) {
     return 1;
 }
 
-// a voxel at a block position from full detail generated chunks, -1 if not there
-static inline int zox_tst_lake_voxel(ecs* world, entity terrain, int3 block) {
+#define zox_tst_lake_missing ((entity) -1)
+// a voxel at a block position from full detail generated chunks, zox_tst_lake_missing if not there
+static inline entity zox_tst_lake_voxel(ecs* world, entity terrain, int3 block) {
     const byte depth = zox_getv(terrain, NodeDepth);
     const byte length = octree_size(depth);
     const int3 chunk_position = block_position_to_positionc(block, byte3_single(length));
@@ -379,14 +380,14 @@ static inline int zox_tst_lake_voxel(ecs* world, entity terrain, int3 block) {
     if (!zox_valid(chunk) || !zox_has(chunk, NodeDepth) || zox_getv(chunk, NodeDepth) != depth ||
         zox_has(chunk, Generating) || zox_has(chunk, Edited))
     {
-        return -1;
+        return zox_tst_lake_missing;
     }
     return chunk_voxel(chunk_voxels_of(world, chunk), depth, get_positionl_byte3(block, byte3_single(length)));
 }
 
 // a light at a block position, like zox_tst_lake_voxel, -1 if not there
 static inline int zox_tst_lake_light(ecs* world, entity terrain, int3 block) {
-    if (zox_tst_lake_voxel(world, terrain, block) < 0) {
+    if (zox_tst_lake_voxel(world, terrain, block) == zox_tst_lake_missing) {
         return -1;
     }
     const byte depth = zox_getv(terrain, NodeDepth);
@@ -405,7 +406,7 @@ void zox_tst_lakes_check(ecs* world) {
     if (!zox_tst_lake_found || !zox_valid(terrain)) {
         return;
     }
-    const int water_id = zox_tst_sea_water_id(world, terrain);
+    const entity water_id = zox_tst_sea_water_id(world, terrain);
     TerrainHeights th;
     terrain_heights_begin(world, terrain, &th);
     const TerrainLake* lake = &zox_tst_lake;
@@ -422,8 +423,8 @@ void zox_tst_lakes_check(ecs* world) {
             continue;
         }
         const int ground = terrain_height_at(&th, column);
-        const int over = zox_tst_lake_voxel(world, terrain, (int3) { column.x, level + 1, column.y });
-        if (over < 0) {
+        const entity over = zox_tst_lake_voxel(world, terrain, (int3) { column.x, level + 1, column.y });
+        if (over == zox_tst_lake_missing) {
             unchecked++;
             continue;
         }
@@ -433,14 +434,12 @@ void zox_tst_lakes_check(ecs* world) {
         }
         columns++;
         for (int y = ground + 1; y <= level; y++) {
-            const int v = zox_tst_lake_voxel(world, terrain, (int3) { column.x, y, column.y });
-            if (v >= 0 && v != water_id && !wrong) {
-                const entity block = v ? zox_get_parent(world, terrain) : 0;
-                const BlockLinks* blocks = zox_valid(block) ? zox_get(block, BlockLinks) : NULL;
-                zox_log("[tst] lakes: block [%ix%ix%i] is [%s] (voxel %i) not water, the ground there [%i]", column.x, y, column.y,
-                    blocks && v - 1 < blocks->length ? zox_getn(blocks->value[v - 1]) : "air", v, ground);
+            const entity v = zox_tst_lake_voxel(world, terrain, (int3) { column.x, y, column.y });
+            if (v != zox_tst_lake_missing && v != water_id && !wrong) {
+                zox_log("[tst] lakes: block [%ix%ix%i] is [%s] not water, the ground there [%i]", column.x, y, column.y,
+                    v ? zox_getn(v) : "air", ground);
             }
-            wrong += v >= 0 && v != water_id;
+            wrong += v != zox_tst_lake_missing && v != water_id;
         }
         // its surface held in: water or ground on all 4 sides
         const int2 sides[4] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };

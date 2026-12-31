@@ -22,8 +22,12 @@ void inside_block2_system(iter* it) {
         }
         iposition->value = (int3) { tile.x, tile.y, 0 };
         const byte index = zox_valid(chunk) ? chunk2_read_tile(world, chunk, chunk2_world_to_local(tile)) : 0;
-        if (inside->value != index) {
-            inside->value = index;
+        if (block_tile_of(world, inside->value) != index) {
+            const entity block = find_block2(world, zox_get_parent(world, terrain), index);
+            if (block == inside->value) {
+                continue;
+            }
+            inside->value = block;
             zox_add(e, InsideBlockDirty);
         }
     }

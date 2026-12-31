@@ -153,27 +153,20 @@ void terrain_item_drop_system(iter* it) {
             continue;
         }
 #endif
-        const BlockLinks* blocks = zox_get(realm, BlockLinks);
         for (int j = drops->count - 1; j >= 0; j--) {
             VoxelNodeUpdate update = drops->ptr[j];
             // flowing water's own edits (filling, draining) drop nothing
             if (update.state != zox_voxel_queue_post || update.flowed) {
                 continue;
             }
-            const ushort voxel = update.old_value;
-            if (!voxel) {
+            const entity block = update.old_value;
+            if (!zox_valid(block)) {    // air, or a kind deleted since
                 // zox_loge("Voxel Dropped is Air at [%ix%ix%i]", update.position.x, update.position.y, update.position.z);
-                continue;
-            }
-            entity block = blocks->value[voxel - 1];
-            if (!zox_valid(block)) {
-                zox_loge("TerrainDrop: Block Invalid [%i]",
-                    voxel - 1);
                 continue;
             }
             // a part of a bed or door: the rest goes too, only its base drops it
             if (!update.value) {
-                multi_block_removed(world, terrain, realm, chunk_block_position(world, e, update.position), voxel, update.old_data,
+                multi_block_removed(world, terrain, realm, chunk_block_position(world, e, update.position), block, update.old_data,
                     update.origin == zox_voxel_origin_net ? zox_voxel_origin_net : zox_voxel_origin_game);
             }
             // nor do its room's, or what goes with those: who broke it got the drop, on its own machine

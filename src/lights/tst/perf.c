@@ -17,8 +17,7 @@ static void zox_tst_pl_time(const char* what, const chunk_voxels* voxels, const 
         for (int i = 0; i < grids; i++) {
             smooth_grid grid = { .block_lights = glows, .block_apart = 1 };
             filled += smooth_grid_fill(&grid, lights, lights_locks, voxels, voxels_locks, depth) && !glows == !grid.block;
-            free(grid.lights);
-            free(grid.block);
+            smooth_grid_free(&grid);
         }
         zox_tst_bench_add(&bench, get_time_ms() - begin, grids);
         zox_tst_check(filled == grids, "[%s] depth [%i] filled [%i] of [%i] grids", what, depth, filled, grids);

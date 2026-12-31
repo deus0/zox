@@ -160,9 +160,9 @@ static void zox_tst_home_ground_check(ecs* world) {
     const int2 half = home_half_local(&home);
     const int2 door = int2_add(home.center, build_turn(home.facing, 0, half.y));
     const int2 outside = int2_add(home.center, build_turn(home.facing, 0, half.y + 1));
-    const int floor = terrain_voxel_at(world, zox_tst_hg_terrain, (int3) { home.center.x, zox_tst_hg_ground, home.center.y });
-    const int ground = terrain_voxel_at(world, zox_tst_hg_terrain, (int3) { outside.x, zox_tst_hg_ground, outside.y });
-    const int door_bottom = terrain_voxel_at(world, zox_tst_hg_terrain, (int3) { door.x, zox_tst_hg_ground + 1, door.y });
+    const entity floor = terrain_voxel_at(world, zox_tst_hg_terrain, (int3) { home.center.x, zox_tst_hg_ground, home.center.y });
+    const entity ground = terrain_voxel_at(world, zox_tst_hg_terrain, (int3) { outside.x, zox_tst_hg_ground, outside.y });
+    const entity door_bottom = terrain_voxel_at(world, zox_tst_hg_terrain, (int3) { door.x, zox_tst_hg_ground + 1, door.y });
     zox_log("[tst] home_ground: base [%i], floor [%i] outside ground [%i], door bottom [%i], expected block [%i]",
         home.floor, floor, ground, door_bottom, zox_tst_hg_ground);
     zox_tst_check(home.floor == zox_tst_hg_ground - 1, "the home's base is [%i], expected ground less one", home.floor);

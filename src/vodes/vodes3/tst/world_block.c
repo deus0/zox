@@ -28,7 +28,7 @@ static byte zox_tst_world_kind_ready(ecs* world) {
         return 0;
     }
     if (!zox_tst_world_spawned) {
-        spawned_block_vox(world, zox_tst_world_chunk, 0, zox_tst_world_kind, byte3_zero, int3_zero,
+        spawned_block_vox(world, zox_tst_world_chunk, zox_tst_world_kind, byte3_zero, int3_zero,
             float3_zero, 1, 0, 0, quaternion_identity);
         zox_tst_world_spawned = chunk_voxel_link(world, zox_tst_world_chunk, byte3_zero);
         zox_tst_check(zox_tst_world_spawned != 0, "the WorldBlock prefab spawned no entity");

@@ -26,7 +26,7 @@ static inline void zox_tst_door_light_read(ecs* world, byte stage) {
 static inline void zox_tst_door_light_toggle(ecs* world) {
     const byte3 a = zox_tst_door_light_at;
     const int3 base = chunk_block_position(world, zox_tst_door_light_chunk, (byte3) { a.x + zox_tst_door_light_x, a.y - 1, a.z });
-    zox_tst_check(door_toggle(world, zox_tst_world_terrain, zox_tst_world_realm, base), "toggling the door did nothing");
+    zox_tst_check(door_toggle(world, zox_tst_world_terrain, base), "toggling the door did nothing");
 }
 
 byte zox_tst_door_light_ready(ecs* world) {
@@ -39,7 +39,7 @@ byte zox_tst_door_light_ready(ecs* world) {
     if (zox_tst_door_light_stage == 0) {
         zox_tst_waiting = "a sealed tunnel in the all-air chunk";
         const entity realm = zox_tst_world_realm;
-        const byte bricks = zox_getv(zox_tst_air_block(world, zox_id(BlockBricks)), BlockIndex);
+        const entity bricks = zox_tst_air_block(world, zox_id(BlockBricks));
         const entity glow = zox_get_child_by_id(world, realm, zox_id(BlockGlowStone));
         const entity door = zox_get_child_by_id(world, realm, zox_id(BlockDoor));
         const byte3 a = { 1, 6, 7 };
@@ -50,8 +50,8 @@ byte zox_tst_door_light_ready(ecs* world) {
                 zox_tst_room_set(world, chunk, (byte3) { x, y, z }, bricks, 0);
             }
         }
-        zox_tst_room_set(world, chunk, (byte3) { a.x + 5, a.y, a.z }, zox_getv(glow, BlockIndex), 0);
-        zox_tst_room_set(world, chunk, (byte3) { a.x + zox_tst_door_light_x, a.y - 1, a.z }, zox_getv(door, BlockIndex), 1);
+        zox_tst_room_set(world, chunk, (byte3) { a.x + 5, a.y, a.z }, glow, 0);
+        zox_tst_room_set(world, chunk, (byte3) { a.x + zox_tst_door_light_x, a.y - 1, a.z }, door, 1);
         zox_tst_room_set(world, chunk, (byte3) { a.x + zox_tst_door_light_x, a.y, a.z }, block_filler_voxel(world, realm, door),
             block_offset_encode((int3) { 0, -1, 0 }));
         zox_tst_door_light_stage = 1;

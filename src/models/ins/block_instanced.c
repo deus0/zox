@@ -30,7 +30,6 @@ entity spawn_block_vox_instanced(
     entity prefab,
     entity block,
     entity vox,
-    ushort block_index,
     byte render_depth,
     byte render_disabled,
     byte3 positionl,
@@ -40,19 +39,17 @@ entity spawn_block_vox_instanced(
     float4 rotation)
 {
     if (!zox_valid(vox)) {
-        zox_loge("Invalid Block [vox] at [%s] - block [%s] at [%i] Vox for [spawn_block_vox_instanced]",
+        zox_loge("Invalid Block [vox] at [%s] - block [%s] Vox for [spawn_block_vox_instanced]",
             zox_getn(prefab),
-            zox_getn(block),
-            block_index);
+            zox_getn(block));
         return 0;
     }
     const entity model = block_vox_model(world, vox, positionv);
     if (!zox_valid(model)) {
-        zox_loge("Spawned BlockVoxInstance [%s::%lu] with Invalid Model [%lu] - block index [%i]",
+        zox_loge("Spawned BlockVoxInstance [%s::%lu] with Invalid Model [%lu]",
             zox_get_name(prefab),
             prefab,
-            vox,
-            block_index);
+            vox);
         return 0;
     }
     if (!zox_has(model, MaxRenderDepth)) {
@@ -65,7 +62,6 @@ entity spawn_block_vox_instanced(
     // Spawn part
     zox_instance(prefab);
     zox_name("block_vox_instanced");
-    zox_setv(e, BlockIndex, block_index);
     zox_setv(e, VoxelLocalPosition, positionl);
     zox_setv(e, BlockScale, scale);
     zox_set_link(world, e, ModelLink, model);
