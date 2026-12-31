@@ -47,7 +47,7 @@ static void builder_poly_push(builder_poly* poly, const builder_poly_corner* cor
 static builder_poly_corner builder_poly_between(const builder_poly_corner* a, const builder_poly_corner* b, float t) {
     return (builder_poly_corner) { { 0, { a->corner.uv.x + (b->corner.uv.x - a->corner.uv.x) * t, a->corner.uv.y + (b->corner.uv.y - a->corner.uv.y) * t },
         float3_normalize(float3_lerp(a->corner.normal, b->corner.normal, t)), a->corner.dark + (b->corner.dark - a->corner.dark) * t,
-        a->corner.shadow + (b->corner.shadow - a->corner.shadow) * t }, float3_lerp(a->at, b->at, t) };
+        a->corner.shadow + (b->corner.shadow - a->corner.shadow) * t, float3_lerp(a->corner.fade, b->corner.fade, t) }, float3_lerp(a->at, b->at, t) };
 }
 
 // what's of poly before the plane (the way it looks) and behind it, either with no corners if there's none. One in the plane is behind it
@@ -239,35 +239,47 @@ builder_hole builder_hole_of(float3 at, float3 size, float4 rotation, byte shape
     return hole;
 }
 
-// whether a face is by a piece at all, one that isn't doesn't cut it
-static byte builder_poly_near(const builder_poly* poly, const builder_geometry* g, const builder_face* f) {
-    float3 low = float3_single(FLT_MAX), high = float3_single(-FLT_MAX), from = low, to = high;
+typedef struct {
+    float3 low, high;
+} builder_bound;
+
+static builder_bound builder_poly_bound(const builder_poly* poly) {
+    builder_bound bound = { float3_single(FLT_MAX), float3_single(-FLT_MAX) };
     for (int i = 0; i < poly->count; i++) {
-        low = float3_min(low, poly->corners[i].at);
-        high = float3_max(high, poly->corners[i].at);
+        bound.low = float3_min(bound.low, poly->corners[i].at);
+        bound.high = float3_max(bound.high, poly->corners[i].at);
     }
-    for (int i = 0; i < f->count; i++) {
-        from = float3_min(from, builder_corner_at(g, f, i));
-        to = float3_max(to, builder_corner_at(g, f, i));
-    }
-    const float reach = builder_split_reach;
-    return low.x <= to.x + reach && from.x <= high.x + reach && low.y <= to.y + reach && from.y <= high.y + reach && low.z <= to.z + reach && from.z <= high.z + reach;
+    return bound;
 }
 
-// the parts of a side of the hole that are in what's cut, added to cut
+static byte builder_bounds_meet(const builder_bound* a, const builder_bound* b) {
+    const float reach = builder_split_reach;
+    return a->low.x <= b->high.x + reach && b->low.x <= a->high.x + reach && a->low.y <= b->high.y + reach && b->low.y <= a->high.y + reach &&
+        a->low.z <= b->high.z + reach && b->low.z <= a->high.z + reach;
+}
+
+static float3 builder_poly_centre(const builder_poly* poly) {
+    float3 sum = float3_zero;
+    for (int i = 0; i < poly->count; i++) {
+        sum = float3_add(sum, float3_scale(poly->corners[i].at, 1.0f / poly->count));
+    }
+    return sum;
+}
+
+// pieces (builder_pieces_most of them, the first there) cut by each face of g that's by them: how many there are. None goes through g's surface after
 #define builder_pieces_most 256
-static int builder_hole_side_cut(const builder_geometry* g, builder_geometry* cut, const builder_poly* side, float3 out) {
-    builder_poly* pieces = zox_malloc(builder_pieces_most * sizeof(builder_poly));
-    int count = 1, added = 0;
-    pieces[0] = *side;
+static int builder_pieces_cut(const builder_geometry* g, builder_poly* pieces) {
+    int count = 1;
     for (int i = 0; i < g->faces_count; i++) {
-        const builder_face* f = &g->faces[i];
-        const float3 normal = builder_face_normal(g, f);
-        const builder_plane3 plane = { normal, float3_dot(normal, builder_corner_at(g, f, 0)) };
+        const builder_poly face = builder_poly_of(g, &g->faces[i]);
+        const builder_bound by = builder_poly_bound(&face);
+        const float3 normal = builder_face_normal(g, &g->faces[i]);
+        const builder_plane3 plane = { normal, float3_dot(normal, face.corners[0].at) };
         const int was = count;
         for (int j = 0; j < was && count < builder_pieces_most; j++) {
+            const builder_bound bound = builder_poly_bound(&pieces[j]);
             builder_poly before, behind;
-            if (!builder_poly_near(&pieces[j], g, f)) {
+            if (!builder_bounds_meet(&bound, &by)) {
                 continue;
             }
             builder_poly_split(&pieces[j], &plane, &before, &behind);
@@ -277,12 +289,17 @@ static int builder_hole_side_cut(const builder_geometry* g, builder_geometry* cu
             }
         }
     }
+    return count;
+}
+
+// the parts of a side of the hole that are in what's cut, added to cut
+static int builder_hole_side_cut(const builder_geometry* g, builder_geometry* cut, const builder_poly* side, float3 out) {
+    builder_poly* pieces = zox_malloc(builder_pieces_most * sizeof(builder_poly));
+    pieces[0] = *side;
+    const int count = builder_pieces_cut(g, pieces);
+    int added = 0;
     for (int i = 0; i < count; i++) {
-        float3 middle = float3_zero;
-        for (int j = 0; j < pieces[i].count; j++) {
-            middle = float3_add(middle, float3_scale(pieces[i].corners[j].at, 1.0f / pieces[i].count));
-        }
-        if (builder_contains(g, float3_add(middle, float3_scale(out, builder_split_reach * 4)))) {
+        if (builder_contains(g, float3_add(builder_poly_centre(&pieces[i]), float3_scale(out, builder_split_reach * 4)))) {
             builder_poly_add(cut, &pieces[i]);
             added++;
         }

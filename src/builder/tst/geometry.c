@@ -1,5 +1,6 @@
 // tst: what's built of faces, by its volume, its area and its edges: closed, every one has another face's on it
 //  - builder_shapes: a box, a plane in cells, a column, a cone, stairs, a roof, a ramp, an arch, a pipe, an L of a room, each looking out
+//  - builder_round: outlines turned round, a ball, soft edges, tubes, a ring of eight and none
 //  - builder_extrude: out by a normal, along a way, in, several faces as one; what's solid goes with them
 //  - builder_edit: inset, subdivide, transform, mirror, flip, delete, roughen, combine and join
 //  - builder_cut: a doorway, a window, a corner, through two shapes, turned; and a slice for a band
@@ -15,7 +16,7 @@ static void builder_shapes_check(ecs* world) {
     zox_tst_check(g.points_count == 8 && g.faces_count == 6, "a box has [%i] points and [%i] faces", g.points_count, g.faces_count);
     builder_geometry_free(&g);
     builder_plane(&g, at, (float2) { 4, 2 }, (int2) { 4, 3 });
-    const builder_pick top = { builder_faces_top, -FLT_MAX, FLT_MAX };
+    const builder_pick top = { .faces = builder_faces_top, .above = -FLT_MAX, .below = FLT_MAX };
     zox_tst_check(g.faces_count == 12 && g.points_count == 20, "a plane of 4 by 3 has [%i] faces, [%i] points", g.faces_count, g.points_count);
     builder_tst_is(builder_tst_area(&g, &top), 8, "what of a plane looks up");
     builder_geometry_free(&g);
@@ -57,9 +58,60 @@ static void builder_shapes_check(ecs* world) {
     builder_geometry_free(&g);
 }
 
+// a row, a ring; round shapes near what they'd be with no sides, soft edges, a tube through a corner
+static void builder_round_check(ecs* world) {
+    (void) world;
+    const float3 at = { 3, 1, -2 };
+    const float pi = (float) M_PI, sided = 32 * 0.5f * sinf(2 * pi / 32);
+    builder_geometry g = { 0 };
+    const float2 column[] = { { 0, 0 }, { 1, 0 }, { 1, 3 }, { 0, 3 } }, down[] = { { 0, 3 }, { 1, 3 }, { 1, 0 }, { 0, 0 } }, open[] = { { 1, 0 }, { 1, 3 } };
+    const struct { const float2* points; int count; } outlines[] = { { column, 4 }, { down, 4 }, { open, 2 } };
+    for (int i = 0; i < 3; i++) {
+        zox_tst_check(builder_revolve(&g, at, outlines[i].points, outlines[i].count, 32), "outline [%i] is refused", i);
+        builder_tst_is(builder_tst_volume(&g), sided * 3, "an outline turned round");
+        builder_tst_closed(&g, "an outline turned round");
+        builder_geometry_free(&g);
+    }
+    const float2 left[] = { { 0, 0 }, { -1, 0 }, { 0, 3 } };
+    zox_tst_check(!builder_revolve(&g, at, left, 3, 8), "an outline left of its middle is turned round");
+    builder_geometry_free(&g);
+    builder_ball(&g, at, (float3) { 2, 4, 2 }, 32);
+    const float ball = builder_tst_volume(&g), whole = 4 / 3.0f * pi * 2;
+    zox_tst_check(ball < whole && ball > whole * 0.97f, "a ball has [%f] in it, not near [%f]", ball, whole);
+    builder_tst_closed(&g, "a ball");
+    builder_geometry_free(&g);
+    builder_box_bevelled(&g, at, (float3) { 2, 3, 4 }, 0.1f);
+    // 12 edges off, their corners counted three times over and put back once
+    builder_tst_is(builder_tst_volume(&g), 24 - 0.005f * 4 * (2 + 3 + 4) + 8 * 0.001f / 3, "a box with soft edges");
+    builder_tst_closed(&g, "a box with soft edges");
+    zox_tst_check(g.faces_count == 26, "it has [%i] faces, not 26", g.faces_count);
+    builder_geometry_free(&g);
+    const float3 way[] = { { 0, 0, 0 }, { 3, 0, 0 }, { 3, 2, 0 } };
+    zox_tst_check(builder_tube(&g, at, way, 3, 0.2f, 32, 1, 1, 0), "a tube is refused");
+    builder_tst_is(builder_tst_volume(&g), sided * 0.01f * 5, "a tube with a corner");
+    builder_tst_closed(&g, "a tube");
+    builder_geometry_free(&g);
+    builder_tube(&g, at, way, 3, 0.2f, 12, 8, 1, 0);
+    builder_tst_closed(&g, "a tube that bends");
+    zox_tst_check(builder_tst_volume(&g) > 0.1f, "a tube that bends has [%f] in it", builder_tst_volume(&g));
+    builder_geometry_free(&g);
+    builder_box(&g, (float3) { 5, 0, 0 }, float3_one);
+    builder_repeat(&g, 8, &(builder_place) { float3_zero, builder_rotation((float3) { 0, 45, 0 }), float3_one });
+    builder_tst_is(builder_tst_volume(&g), 8, "a ring of 8");
+    builder_tst_is(builder_tst_solid(&g), 8, "what's solid of a ring of 8");
+    float3 sum = float3_zero;
+    for (int i = 0; i < g.points_count; i++) {
+        sum = float3_add(sum, g.points[i]);
+    }
+    zox_tst_check(fabsf(sum.x) < 0.01f && fabsf(sum.z) < 0.01f, "a ring's middle is [%f %f]", sum.x, sum.z);
+    builder_repeat(&g, 0, &builder_place_none);
+    zox_tst_check(!g.faces_count && !g.solids_count, "none of it is [%i] faces", g.faces_count);
+    builder_geometry_free(&g);
+}
+
 static void builder_extrude_check(ecs* world) {
     (void) world;
-    const builder_pick top = { builder_faces_top, -FLT_MAX, FLT_MAX }, sides = { builder_faces_sides, -FLT_MAX, FLT_MAX }, last = { builder_faces_last, -FLT_MAX, FLT_MAX };
+    const builder_pick top = { .faces = builder_faces_top, .above = -FLT_MAX, .below = FLT_MAX }, sides = { .faces = builder_faces_sides, .above = -FLT_MAX, .below = FLT_MAX }, last = { .faces = builder_faces_last, .above = -FLT_MAX, .below = FLT_MAX };
     builder_geometry g = { 0 };
     builder_box(&g, float3_zero, (float3) { 2, 1, 2 });
     zox_tst_check(builder_extrude(&g, &top, float3_zero, 2) == 1, "a box has more than one top");
@@ -121,7 +173,7 @@ static void builder_edit_check(ecs* world) {
     builder_tst_is(builder_tst_solid(&g), 24, "what's solid of both");
     builder_flip(&g, &builder_pick_all);
     builder_tst_is(builder_tst_volume(&g), -24, "turned inside out");
-    const builder_pick top = { builder_faces_bottom, -FLT_MAX, FLT_MAX };
+    const builder_pick top = { .faces = builder_faces_bottom, .above = -FLT_MAX, .below = FLT_MAX };
     zox_tst_check(builder_delete(&g, &top) == 2 && g.faces_count == 10, "without its 2 ends it has [%i] faces", g.faces_count);
     builder_geometry_free(&g);
     // two boxes side by side: combined they have the walls between them, joined they don't
@@ -144,7 +196,7 @@ static builder_hole builder_tst_hole(float3 at, float3 size, float turn) {
 
 static void builder_cut_check(ecs* world) {
     (void) world;
-    const builder_pick last = { builder_faces_last, -FLT_MAX, FLT_MAX }, south = { builder_faces_south, -FLT_MAX, FLT_MAX };
+    const builder_pick last = { .faces = builder_faces_last, .above = -FLT_MAX, .below = FLT_MAX }, south = { .faces = builder_faces_south, .above = -FLT_MAX, .below = FLT_MAX };
     builder_geometry g = { 0 };
     builder_box(&g, float3_zero, (float3) { 6, 3, 0.2f });
     // a doorway down to the floor: the hole's bottom is with the wall's
@@ -185,11 +237,11 @@ static void builder_cut_check(ecs* world) {
     builder_geometry_free(&g);
     // a band round a wall: only edges are made
     builder_box(&g, float3_zero, (float3) { 4, 3, 1 });
-    const builder_pick sides = { builder_faces_sides, -FLT_MAX, FLT_MAX };
+    const builder_pick sides = { .faces = builder_faces_sides, .above = -FLT_MAX, .below = FLT_MAX };
     zox_tst_check(builder_slice(&g, &sides, (float3) { 0, 1, 0 }, float3_up) == 4, "a slice doesn't go through its 4 sides");
     builder_tst_is(builder_tst_volume(&g), 12, "a wall sliced");
     builder_tst_closed(&g, "a wall sliced");
-    const builder_pick band = { builder_faces_sides, -FLT_MAX, 1 };
+    const builder_pick band = { .faces = builder_faces_sides, .above = -FLT_MAX, .below = 1 };
     builder_tst_is(builder_tst_area(&g, &band), 10, "the band under it");
     builder_geometry_free(&g);
 }

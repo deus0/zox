@@ -20,6 +20,7 @@ typedef struct {
     int parent;                     // a piece, -1 the build
     int source;                     // the piece it's another of, -1 its own
     byte solid;
+    entity kind;                    // its line's, had by what's spawned: one that keeps another file's together (builder_group_step), else 0
     char name[64];
 } builder_piece;
 
@@ -34,6 +35,7 @@ typedef struct {
     builder_material* materials;      // those given to faces
     builder_piece* pieces;
     int geometries_count, geometries_held, meshes_count, meshes_held, materials_count, materials_held, pieces_count, pieces_held;
+    int parts;                      // graphs being run as a part of another: their meshes keep their shapes
     int errors;
 } builder_run;
 

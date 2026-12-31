@@ -21,6 +21,12 @@ static const char builder_tst_every[] =
     "face own points=0,0,0,1,0,0,1,1,0\n"
     "face of=own points=0,0,0,1,1,0,0,1,0\n"
     "mesh cube from=cube\n"
+    "value wide=0.4 half=$wide/2\n"
+    "revolve cup points=0,0,$half,0,$wide,1 sides=8\n"
+    "ball round size=$wide,$wide,1-$wide sides=8\n"
+    "tube cord points=0,0,0,1,0,0,1,1,0 thick=0.1 steps=3\n"
+    "box soft size=1,1,1 bevel=0.1\n"
+    "repeat of=soft count=3 at=2,0,0\n"
     "extrude taller of=wall faces=top distance=0.5 along=0,1,0\n"
     "inset of=taller faces=south amount=0.2\n"
     "subdivide of=floor times=1\n"
@@ -33,8 +39,37 @@ static const char builder_tst_every[] =
     "mirror of=way axis=z at=0.5\n"
     "flip of=duct\n"
     "delete of=roof faces=bottom\n"
-    "roughen of=floor amount=0.05 seed=4\n"
-    "combine shapes of=column,up,roof,way,vault,duct,plan,own,cube,moved,tilted\n"
+    "roughen of=floor amount=0.05 seed=4 chance=0.5 roll=3\n"
+    "number thick is=0.1\n"
+    "add half_more a=thick b=0.5\n"
+    "vector big x=half_more y=1 z=1\n"
+    "box lump size=big\n"
+    "sweep mould points=0,0,0.2,0,0,0.2 path=0,0,0,0,0,2,2,0,2 twist=20 end=0.5\n"
+    "sweep shell points=-1,0,1,0,1,1,-1,1 to=-1,0,1,0,0.5,1,-0.5,1 path=0,0,0,0,0,1,0,0,2 sizes=0.5,0.5,1,1,0.8,0.8 round=0.1 steps=2\n"
+    "tube elbow points=0,0,0,0,1,0,1,1,0 thick=0.1 bend=0.3\n"
+    "ring collar points=1,0,1.2,0,1.2,0.2,1,0.2 from=10 turn=90 sides=6 round=0.05\n"
+    "coil spring size=0.4,1,0.4 turns=5 thick=0.04\n"
+    "plane leaf size=2,2 cells=2,2\n"
+    "thicken of=leaf amount=0.1\n"
+    "vector slim x=thick y=1 z=0.1\n"
+    "box post size=slim\n"
+    "follow posts of=post path=0,0,0,4,0,0 count=3 upright=yes\n"
+    "twist lumps of=lump turn=30\n"
+    "taper of=lumps to=0.5\n"
+    "bend of=lumps turn=20 toward=z\n"
+    "bulge of=lumps amount=0.1\n"
+    "carve carved of=lump with=round\n"
+    "overlap shared of=lump with=round\n"
+    "unite united of=lump with=round\n"
+    "bevel of=lump amount=0.05\n"
+    "smooth of=lump times=1\n"
+    "scatter strewn of=post onto=floor count=4 seed=2 scale=0.5,1 up=world\n"
+    "jitter of=strewn move=0.1,0,0.1 turn=0,10,0 size=0.1\n"
+    "paint of=mould color=200,100,50 to=20,20,20\n"
+    "vary of=posts amount=0.3 every=2\n"
+    "part other file=part size=1,2,1\n"
+    "graph file=part size=1,1,2\n"
+    "combine shapes of=column,up,roof,way,vault,duct,plan,own,cube,cup,round,cord,soft,moved,tilted,mould,posts,lumps,carved,shared,united,lump,strewn,other,shell,elbow,collar,spring,leaf\n"
     "join both of=wall,sign\n"
     "recalculate normals of=shapes angle=30\n"
     "set normals of=floor to=0,1,0\n"
@@ -57,7 +92,7 @@ static const char builder_tst_every[] =
     "spawn mesh b of=things by=further\n"
     "spawn mesh c of=ground solid=no\n"
     "spawn mesh d of=painted\n"
-    "spawn mesh of=papered\n"
+    "spawn mesh sheet of=papered\n"
     "instance mesh e of=b at=0,5,0\n"
     "array f of=pane count=2,1,1 spacing=5,0,0\n"
     "set transform of=e at=0,6,0 turn=0,45,0\n"
@@ -68,7 +103,8 @@ static int builder_tst_every_frames;
 static byte builder_every_ready(ecs* world) {
     if (!builder_tst_every_frames++) {
         const byte texture = builder_tst_file(world, "stone.graph", "texture tst_stone size=16 tile=1\nfill color=120,120,120\nvary amount=9\n");
-        zox_tst_check(texture && builder_tst_file(world, "every.graph", builder_tst_every), "a file isn't read");
+        const byte part = builder_tst_file(world, "part.graph", "build tst_part\nbox crate\ngenerate mesh crates of=crate\nspawn mesh of=crates at=0,0,1\n");
+        zox_tst_check(texture && part && builder_tst_file(world, "every.graph", builder_tst_every), "a file isn't read");
         builder_tst_every_build = spawn_build(world, 0, "every", float3_zero, quaternion_identity);
         return 0;
     }
@@ -102,22 +138,17 @@ static entity builder_tst_section(ecs* world, entity piece, int most) {
 
 static void builder_every_check(ecs* world) {
     const entity graph = builder_graph_find(world, "every");
-    byte seen[64] = { 0 };
-    for (entity node = zox_get_link(world, graph, NodeLink); zox_valid(node); node = zox_get_link(world, node, NodeLink)) {
-        const builder_kind* kind = builder_kind_of(world, node);
-        if (kind) {
-            seen[kind - builder_kinds] = 1;
-        }
+    entity_array_d* kinds = zox_each_collect(world, zox_id(BuilderKind));
+    for (size_t i = 0; i < kinds->size; i++) {
+        zox_tst_check(node_graph_has(world, graph, kinds->data[i]), "[%s] isn't in it", zox_get_name(kinds->data[i]));
     }
-    for (size_t i = 0; i < builder_kinds_count; i++) {
-        zox_tst_check(seen[i], "[%s] isn't in it", zox_get_name(*builder_kinds[i].node));
-    }
+    dispose_entity_array_d(kinds);
     int errors = 0;
     const entity again = builder_tst_build(world, graph, float3_zero, &errors);
     zox_tst_check(!errors, "[%i] of its nodes went wrong", errors);
     zox_delete(again);
     const entity a = builder_tst_piece(world, builder_tst_every_build, " a"), b = builder_tst_piece(world, builder_tst_every_build, " b"),
-        d = builder_tst_piece(world, builder_tst_every_build, " d"), papered = builder_tst_piece(world, builder_tst_every_build, "spawn mesh"),
+        d = builder_tst_piece(world, builder_tst_every_build, " d"), papered = builder_tst_piece(world, builder_tst_every_build, " sheet"),
         f = builder_tst_piece(world, builder_tst_every_build, " f");
     zox_tst_check(a && b && d && papered && f, "a piece isn't there");
     if (!a || !b || !d || !papered || !f) {

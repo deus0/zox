@@ -4,6 +4,7 @@ typedef struct {
     float3* normals;
     float2* uvs;
     float2* lost;                   // of the sky's light and the sun's, 0 to 1
+    float3* fades;                  // of its colour
     int* indices;
     int vertices_count, indices_count;
     byte material;                  // its run's, one on: 0 none
@@ -15,6 +16,7 @@ typedef struct {
     builder_solid* solids;
     int sections_count, solids_count;
     byte used;                      // something's placed with it: an edit is on a copy
+    builder_geometry* shape;        // what it's of, kept for a graph that's a part of another, else NULL
 } builder_mesh;
 
 // how a section is drawn, by the materials there are (ins/section.c)

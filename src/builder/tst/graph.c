@@ -18,7 +18,7 @@ static entity builder_tst_load(ecs* world, const char* text, int* wrong) {
 }
 
 // a file read as a game's are, there after
-static byte builder_tst_file(ecs* world, const char* name, const char* text) {
+byte builder_tst_file(ecs* world, const char* name, const char* text) {
     const char* path = zox_tst_path(name);
     FILE* file = fopen(path, "w");
     if (!file) {
@@ -30,9 +30,11 @@ static byte builder_tst_file(ecs* world, const char* name, const char* text) {
 }
 
 static void builder_kinds_check(ecs* world) {
-    for (size_t i = 0; i < builder_kinds_count; i++) {
-        zox_tst_check(zox_has(*builder_kinds[i].node, NodeLine) && builder_kinds[i].step, "[%s] has no line or step", zox_get_name(*builder_kinds[i].node));
+    entity_array_d* kinds = zox_each_collect(world, zox_id(BuilderKind));
+    for (size_t i = 0; i < kinds->size; i++) {
+        zox_tst_check(zox_has(kinds->data[i], NodeLine) && zox_get(kinds->data[i], BuilderKind)->step, "[%s] has no line or step", zox_get_name(kinds->data[i]));
     }
+    dispose_entity_array_d(kinds);
     const struct { const char* text; int wrong; } files[] = {
         { "build a\nbox\n", 2 },                                            // no name for what it makes
         { "build a\nbox b\nextrude of=c distance=1\n", 3 },                 // nothing's called that
@@ -43,6 +45,9 @@ static void builder_kinds_check(ecs* world) {
         { "build a\nbox b\ngenerate mesh m of=b\nparent of=m to=m\n", 4 },  // a mesh isn't placed
         { "build a\npolygon p points=0,0,1\n", 2 },                         // half a corner
         { "build a\nbox b\nextrude of=b faces=up\n", 3 },                   // not one of its words
+        { "build a\nvalue w=2\nbox b size=$w,1,$h\n", 3 },                 // no value's called that
+        { "build a\nvalue w=2 w=3\nbox b\n", 2 },                          // named twice
+        { "build a\nvalue w=2\nbox b size=$w,($w+1,1\n", 3 },              // a bracket left open
     };
     for (size_t i = 0; i < sizeof(files) / sizeof(*files); i++) {
         int wrong = 0;
@@ -90,6 +95,8 @@ static entity builder_tst_build(ecs* world, entity graph, float3 position, int* 
     zox_add(graph, GraphStack);
     const entity build = zox_new();
     set_ZoxName(world, build, "tst");
+    const char* missing = "";
+    builder_graph_ready(world, graph, &missing);
     *errors = spawn_builder_graph_pieces(world, build, graph, position, builder_rotation((float3) { 0, 90, 0 }), 0);
     return build;
 }
@@ -159,15 +166,15 @@ static entity builder_tst_node(ecs* world, entity last, entity kind) {
 
 static void builder_code_check(ecs* world) {
     const entity graph = spawn_builder_graph(world, "tst code");
-    const entity box = spawn_builder_variable(world, graph, "box", builder_is_geometry), mesh = spawn_builder_variable(world, graph, "mesh", builder_is_mesh);
+    const entity box = spawn_builder_variable(world, graph, "box", zox_id(GeometryValue)), mesh = spawn_builder_variable(world, graph, "mesh", zox_id(MeshValue));
     const entity shape = builder_tst_node(world, graph, zox_id(BuilderBoxNode)), up = builder_tst_node(world, shape, zox_id(BuilderExtrudeNode));
     const entity made = builder_tst_node(world, up, zox_id(BuilderGenerateMeshNode)), put = builder_tst_node(world, made, zox_id(BuilderSpawnMeshNode));
     const entity distance = spawn_node_input(world, up, zox_id(PinAmount), 0, 0);
     zox_setv(distance, FloatValue, 2);
-    const byte wired = builder_wire_out(world, shape, box) && builder_wire(world, box, up, zox_id(PinIn)) && builder_wire_out(world, up, box) &&
-        builder_wire(world, box, made, zox_id(PinIn)) && builder_wire_out(world, made, mesh) && builder_wire(world, mesh, put, zox_id(PinIn));
+    const byte wired = node_wire(world, box, shape, zox_id(PinOut)) && node_wire(world, box, up, zox_id(PinIn)) && node_wire(world, box, up, zox_id(PinOut)) &&
+        node_wire(world, box, made, zox_id(PinIn)) && node_wire(world, mesh, made, zox_id(PinOut)) && node_wire(world, mesh, put, zox_id(PinIn));
     zox_tst_check(wired, "what fits wasn't wired");
-    zox_tst_check(!builder_connects(world, box, put, zox_id(PinIn)) && !builder_connects(world, mesh, up, zox_id(PinIn)) && !builder_connects(world, box, shape, zox_id(PinIn)),
+    zox_tst_check(!node_connects(world, box, put, zox_id(PinIn)) && !node_connects(world, mesh, up, zox_id(PinIn)) && !node_connects(world, box, shape, zox_id(PinIn)),
         "what doesn't fit would be wired");
     int errors = 0;
     const entity build = builder_tst_build(world, graph, float3_zero, &errors);
@@ -180,8 +187,6 @@ static void builder_files_check(ecs* world) {
     const byte row = builder_tst_file(world, "tst_row.graph", "build tst_row\ngraph file=tst_bay\ngraph file=tst_bay at=5,0,0\n");
     zox_tst_check(bay && row, "a file isn't read");
     const entity graph = builder_graph_find(world, "tst_row");
-    const char* missing = "";
-    builder_graph_ready(world, graph, &missing);
     int errors = 0;
     const entity build = builder_tst_build(world, graph, float3_zero, &errors);
     entity pieces[4];

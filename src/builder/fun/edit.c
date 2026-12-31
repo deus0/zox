@@ -117,6 +117,14 @@ int builder_extrude(builder_geometry* g, const builder_pick* pick, float3 along,
     return picked;
 }
 
+// a corner of a face amount metres in from both its edges
+static float3 builder_corner_in(const builder_geometry* g, const builder_face* f, int j, float amount) {
+    const float3 normal = builder_face_normal(g, f), at = builder_corner_at(g, f, j);
+    const float3 in = float3_cross(normal, float3_normalize(float3_sub(at, builder_corner_at(g, f, j + f->count - 1))));
+    const float3 out = float3_cross(normal, float3_normalize(float3_sub(builder_corner_at(g, f, j + 1), at)));
+    return float3_add(at, float3_scale(float3_add(in, out), amount / float_max(0.1f, 1 + float3_dot(in, out))));
+}
+
 // each picked face made smaller by amount metres from its edges, a border round it: a panel's frame, a window's
 int builder_inset(builder_geometry* g, const builder_pick* pick, float amount) {
     const int picked = builder_faces_pick(g, pick), faces = g->faces_count;
@@ -126,14 +134,9 @@ int builder_inset(builder_geometry* g, const builder_pick* pick, float amount) {
         if (!(f.flags & builder_picked)) {
             continue;
         }
-        const float3 normal = builder_face_normal(g, &f);
         int inner[builder_face_corners];
         for (int j = 0; j < f.count; j++) {
-            const float3 at = builder_corner_at(g, &f, j);
-            const float3 in = float3_cross(normal, float3_normalize(float3_sub(at, builder_corner_at(g, &f, j + f.count - 1))));
-            const float3 out = float3_cross(normal, float3_normalize(float3_sub(builder_corner_at(g, &f, j + 1), at)));
-            const float3 by = float3_scale(float3_add(in, out), amount / float_max(0.1f, 1 + float3_dot(in, out)));
-            inner[j] = builder_point_add(g, float3_add(at, by));
+            inner[j] = builder_point_add(g, builder_corner_in(g, &f, j, amount));
         }
         for (int j = 0; j < f.count; j++) {
             const int next = (j + 1) % f.count;
@@ -170,7 +173,22 @@ static int builder_edge_middle(builder_geometry* g, builder_edge* edges, int* co
 
 static builder_corner builder_corner_mid(const builder_corner* a, const builder_corner* b, int point) {
     return (builder_corner) { point, { (a->uv.x + b->uv.x) * 0.5f, (a->uv.y + b->uv.y) * 0.5f }, float3_normalize(float3_add(a->normal, b->normal)),
-        (a->dark + b->dark) * 0.5f, (a->shadow + b->shadow) * 0.5f };
+        (a->dark + b->dark) * 0.5f, (a->shadow + b->shadow) * 0.5f, float3_mid(a->fade, b->fade) };
+}
+
+// what's in the middle of a face's corners, on a point
+static builder_corner builder_corner_centre(const builder_corner* corners, int count, int point) {
+    builder_corner centre = { .point = point };
+    for (int i = 0; i < count; i++) {
+        const builder_corner* corner = &corners[i];
+        centre.uv = (float2) { centre.uv.x + corner->uv.x / count, centre.uv.y + corner->uv.y / count };
+        centre.normal = float3_add(centre.normal, corner->normal);
+        centre.dark += corner->dark / count;
+        centre.shadow += corner->shadow / count;
+        centre.fade = float3_add(centre.fade, float3_scale(corner->fade, 1.0f / count));
+    }
+    centre.normal = float3_normalize(centre.normal);
+    return centre;
 }
 
 // each picked face in as many of 4 corners as it has: picked faces share the points between them, a face beside them that isn't picked keeps its edge
@@ -185,17 +203,12 @@ static int builder_subdivide_once(builder_geometry* g, const builder_pick* pick)
             continue;
         }
         builder_corner corners[builder_face_corners], middles[builder_face_corners];
-        builder_corner centre = { .point = builder_point_add(g, builder_face_centre(g, &f)) };
         for (int j = 0; j < f.count; j++) {
             corners[j] = g->corners[f.first + j];
             const builder_corner next = g->corners[f.first + (j + 1) % f.count];
             middles[j] = builder_corner_mid(&corners[j], &next, builder_edge_middle(g, edges, &count, corners[j].point, next.point));
-            centre.uv = (float2) { centre.uv.x + corners[j].uv.x / f.count, centre.uv.y + corners[j].uv.y / f.count };
-            centre.normal = float3_add(centre.normal, corners[j].normal);
-            centre.dark += corners[j].dark / f.count;
-            centre.shadow += corners[j].shadow / f.count;
         }
-        centre.normal = float3_normalize(centre.normal);
+        const builder_corner centre = builder_corner_centre(corners, f.count, builder_point_add(g, builder_face_centre(g, &f)));
         for (int j = 0; j < f.count; j++) {
             builder_face_add(g, f.material, (f.flags & (builder_mapped | builder_smooth)) | builder_last);
             builder_corner_add(g, corners[j]);

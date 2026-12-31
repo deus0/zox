@@ -4,10 +4,15 @@ void builder_mesh_free(builder_mesh* mesh) {
         zox_free(mesh->sections[i].normals);
         zox_free(mesh->sections[i].uvs);
         zox_free(mesh->sections[i].lost);
+        zox_free(mesh->sections[i].fades);
         zox_free(mesh->sections[i].indices);
     }
     zox_free(mesh->sections);
     zox_free(mesh->solids);
+    if (mesh->shape) {
+        builder_geometry_free(mesh->shape);
+        zox_free(mesh->shape);
+    }
     *mesh = (builder_mesh) { 0 };
 }
 
@@ -18,6 +23,7 @@ static void builder_section_size(builder_section* section, int vertices, int ind
     section->normals = zox_malloc(vertices * sizeof(float3));
     section->uvs = zox_malloc(vertices * sizeof(float2));
     section->lost = zox_malloc(vertices * sizeof(float2));
+    section->fades = zox_malloc(vertices * sizeof(float3));
     section->indices = zox_malloc(indices * sizeof(int));
 }
 
@@ -33,6 +39,7 @@ static void builder_section_fill(builder_section* section, const builder_geometr
         for (int j = 0; j < f->count; j++) {
             const builder_corner* corner = &g->corners[f->first + j];
             section->vertices[vertex + j] = g->points[corner->point];
+            section->fades[vertex + j] = corner->fade;
             section->lost[vertex + j] = (float2) { corner->dark, corner->shadow };
             section->normals[vertex + j] = f->flags & builder_smooth ? corner->normal : normal;
             section->uvs[vertex + j] = f->flags & builder_mapped ? corner->uv : builder_uv_box(g->points[corner->point], normal);
@@ -72,9 +79,16 @@ builder_mesh builder_mesh_of(const builder_geometry* g) {
     return mesh;
 }
 
+static builder_geometry* builder_geometry_copy(const builder_geometry* from) {
+    builder_geometry* g = builder_new(1, sizeof(builder_geometry));
+    builder_geometry_add(g, from);
+    return g;
+}
+
 builder_mesh builder_mesh_copy(const builder_mesh* from) {
     builder_mesh mesh = { .sections = builder_new(from->sections_count, sizeof(builder_section)), .sections_count = from->sections_count,
         .solids = zox_malloc((from->solids_count + 1) * sizeof(builder_solid)), .solids_count = from->solids_count };
+    mesh.shape = from->shape ? builder_geometry_copy(from->shape) : NULL;
     memcpy(mesh.solids, from->solids, from->solids_count * sizeof(builder_solid));
     for (int i = 0; i < from->sections_count; i++) {
         const builder_section* was = &from->sections[i];
@@ -86,6 +100,7 @@ builder_mesh builder_mesh_copy(const builder_mesh* from) {
         memcpy(section->normals, was->normals, was->vertices_count * sizeof(float3));
         memcpy(section->uvs, was->uvs, was->vertices_count * sizeof(float2));
         memcpy(section->lost, was->lost, was->vertices_count * sizeof(float2));
+        memcpy(section->fades, was->fades, was->vertices_count * sizeof(float3));
         memcpy(section->indices, was->indices, was->indices_count * sizeof(int));
     }
     return mesh;

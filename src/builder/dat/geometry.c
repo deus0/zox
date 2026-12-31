@@ -11,6 +11,7 @@ typedef struct {
     float2 uv;
     float3 normal;
     float dark, shadow;             // how much of the sky and the sun it doesn't get (fun/light.c), 0 to 1
+    float3 fade;                    // of its material's red, green and blue it hasn't, 0 to 1 (paint, vary)
 } builder_corner;
 
 typedef struct {

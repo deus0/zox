@@ -1,5 +1,5 @@
 // a build's graph by its name, not one that's in another
-static entity builder_graph_find(ecs* world, const char* name) {
+entity builder_graph_find(ecs* world, const char* name) {
     entity_array_d* graphs = zox_each_collect(world, zox_id(BuilderGraph));
     entity found = 0;
     for (size_t i = 0; i < graphs->size; i++) {
@@ -11,34 +11,62 @@ static entity builder_graph_find(ecs* world, const char* name) {
     return found;
 }
 
-// whether all it needs is there, a graph with no stack to run given it for the next frame. missing: the name of a texture's that isn't
+// a node's from= linked to what it names (ValueLink), to be read from the next frame: 0 if it isn't yet, there or linked. missing: a name of nothing there
+static byte builder_called_ready(ecs* world, entity node, const char** missing) {
+    const entity kind = node_kind(world, node), pin = find_node_pin(world, node, zox_id(NodeInput), zox_id(PinCalled));
+    if (!pin || !zox_has(kind, BuilderKind) || !zox_get(kind, BuilderKind)->find || zox_valid(zox_get_link(world, pin, ValueLink))) {
+        return 1;
+    }
+    const char* name = zox_get(pin, TextValue)->value;
+    const entity found = zox_get(kind, BuilderKind)->find(world, name);
+    if (found) {
+        zox_link(world, pin, ValueLink, found);
+        if (zox_has(node, BuilderTextureNode) && !zox_has(found, BuilderTextures)) {
+            zox_set(found, BuilderTextures, { .count = 0 });
+        }
+    } else {
+        *missing = name;
+    }
+    return 0;
+}
+
+// whether all it needs is there, a graph with no stack to run given it for the next frame. missing: a name in it of nothing there is
 static byte builder_graph_ready(ecs* world, entity graph, const char** missing) {
     byte ready = zox_has(graph, GraphStack);
     if (!ready) {
         zox_add(graph, GraphStack);
     }
     for (entity node = zox_get_link(world, graph, NodeLink); zox_valid(node); node = zox_get_link(world, node, NodeLink)) {
-        if (zox_has(node, BuilderGraphNode)) {
-            ready &= builder_graph_ready(world, zox_get_link(world, node, NodeGraphLink), missing);
-        } else if (zox_has(node, BuilderTextureNode)) {
-            const entity pin = find_node_pin(world, node, zox_id(NodeInput), zox_id(PinCalled));
-            const char* name = pin ? zox_get(pin, ZoxName)->value : "";
-            if (!find_texture_graph(world, name)) {
-                *missing = name;
-                ready = 0;
-            }
-        }
+        const entity inner = zox_get_link(world, node, NodeGraphLink);
+        ready &= !zox_valid(inner) || builder_graph_ready(world, inner, missing);
+        ready &= builder_called_ready(world, node, missing);
     }
     return ready;
+}
+
+// a name with values after it ("cake layers=3"): another of the first word's graph, read for who once that is there
+static void builder_graph_vary(ecs* world, entity who, const char* name) {
+    char called[64];
+    const char* words = strchr(name, ' ');
+    snprintf(called, sizeof(called), "%.*s", words ? (int) (words - name) : 0, name);
+    const entity graph = words ? builder_graph_find(world, called) : 0;
+    if (graph && !zox_has(who, BuilderWaits)) {
+        load_nodegraph_given(world, graph, words + 1, name);
+        zox_add(who, BuilderWaits);     // once: a wrong one is said and not tried again
+    }
 }
 
 // whether a build of a name can be made: its graph's file is read and every graph in it, a texture's too. who waits says so once
 byte builder_ready(ecs* world, entity who, const char* name) {
     const entity graph = builder_graph_find(world, name);
+    if (!graph && strchr(name, ' ')) {
+        builder_graph_vary(world, who, name);
+        return 0;
+    }
     const char* missing = graph ? "" : name;
     const byte ready = graph && builder_graph_ready(world, graph, &missing);
     if (missing[0] && !zox_has(who, BuilderWaits)) {
-        zox_logw("[build] [%s] waits for a graph called [%s]", name, missing);
+        zox_logw("[build] [%s] waits for [%s], there's nothing called that", name, missing);
         zox_add(who, BuilderWaits);
     }
     return ready;

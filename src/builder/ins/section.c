@@ -1,9 +1,14 @@
 // A section spawned as what's drawn already: a lit mesh (spawn_lit_mesh), or a textured one with a texture (spawn_cube_textured_with_shader)
 
-// the sun's light on a surface, as colored3D_lit works it out: textured3D has none, and neither has normals of a corner's own
+// the sun's light on a surface, as the lit shaders work it out for a flat face: soft normals have it in their corners, and so has what's seen through
 static float builder_lit(float3 normal, float2 lost) {
     const float sun = float_max(0, float3_dot(normal, float3_normalize(render_sun_direction)));
     return float_min(1, render_ambient_light.x * (1 - lost.x) + render_sun_light.x * sun * (1 - lost.y));
+}
+
+// whether its faces are lit as they're drawn, wherever they're turned: flat ones, not seen through
+static inline byte builder_section_lit(const builder_section* section, const builder_material* material) {
+    return !section->smooth && material->alpha >= 1;
 }
 
 static byte builder_shade(float value) {
@@ -17,12 +22,18 @@ static color builder_vertex_color(const builder_section* section, const builder_
     const float glows = material->glow, lit = builder_lit(normal, section->lost[vertex]), bare = builder_lit(normal, float2_zero);
     const float light = lit + (1 - lit) * glows, open = bare + (1 - bare) * glows;
     const byte glow = builder_shade(material->glow * 255);
-    if (material->texture) {        // its light: the sky's (textured3D.vert), its colour is its pixels'
-        return (color) { builder_shade(255 * light * material->brightness), 0, 0, glow };
+    const float3 fade = section->fades[vertex];
+    if (material->texture && builder_section_lit(section, material)) {     // its pixels are lit as they're drawn: half of what's left of them, so a bright one fits
+        const float by = 127.5f * light / float_max(0.01f, open) * material->brightness;
+        return (color) { builder_shade(by * (1 - fade.x)), builder_shade(by * (1 - fade.y)), builder_shade(by * (1 - fade.z)), glow };
+    }
+    if (material->texture) {        // its light: the sky's (textured3D.vert), its colour is its pixels': painted, it's only as dark
+        const float keeps = 1 - (fade.x + fade.y + fade.z) / 3;
+        return (color) { builder_shade(255 * light * material->brightness * keeps), 0, 0, glow };
     }
     // a flat one is lit as it's drawn: only what it lost of that
     const float by = (section->smooth ? light : light / float_max(0.01f, open)) * material->brightness;
-    return (color) { builder_shade(material->fill.r * by), builder_shade(material->fill.g * by), builder_shade(material->fill.b * by), glow };
+    return (color) { builder_shade(material->fill.r * by * (1 - fade.x)), builder_shade(material->fill.g * by * (1 - fade.y)), builder_shade(material->fill.b * by * (1 - fade.z)), glow };
 }
 
 static MeshColors builder_colors(const builder_section* section, const builder_material* material, float4 turn) {
@@ -36,7 +47,8 @@ static MeshColors builder_colors(const builder_section* section, const builder_m
 
 static entity spawn_builder_section_textured(ecs* world, const builder_section* section, const builder_material* material, float4 turn) {
     const byte see_through = material->alpha < 1;
-    const entity e = spawn_cube_textured_with_shader(world, prefab_cube_textured, 0, float3_zero, 1, see_through ? shader_textured3_overlay : shader_textured3D);
+    const entity e = spawn_cube_textured_with_shader(world, prefab_cube_textured, 0, float3_zero, 1, see_through ? shader_textured3_overlay :
+        builder_section_lit(section, material) && shader_textured3D ? zox_get_link(world, shader_textured3D, ShaderLitLink) : shader_textured3D);
     MeshVertices vertices = { 0 };
     MeshIndicies indices = { 0 };
     MeshUVs uvs = { 0 };
@@ -58,6 +70,7 @@ static entity spawn_builder_section_textured(ecs* world, const builder_section* 
     zox_setv(e, FillColor, material->fill);
     zox_link(world, e, TextureLink, material->texture);
     zox_add(e, BuilderTextureWaits);
+    zox_add(e, Invisible);          // black till it has pixels
     zox_add(e, MeshDirty);
     if (see_through) {
         zox_add(e, TransparentMesh);
@@ -101,6 +114,10 @@ static entity spawn_builder_section(ecs* world, entity build, entity piece, cons
     zox_setv(e, Rotation3D, at->rotation);
     zox_setv(e, Scale3, at->scale);
     zox_set_parent(world, e, piece);
+    const entity eyes = zox_get_link(world, build, CameraUnseen);
+    if (eyes) {
+        zox_link(world, e, CameraUnseen, eyes);
+    }
     return e;
 }
 

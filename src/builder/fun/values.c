@@ -23,13 +23,6 @@ static byte builder_has_input(const builder_step* s, entity role) {
     return stack_input_source(s->stack, role) != 0;
 }
 
-// the name an input says, "" if it has none
-static const char* builder_name(const builder_step* s, entity role) {
-    ecs* world = s->run->world;
-    const entity pin = stack_input_find(s->stack, role).pin;
-    return pin ? zox_get(pin, ZoxName)->value : "";
-}
-
 static void builder_refuse(const builder_step* s, const char* why) {
     ecs* world = s->run->world;
     s->run->errors++;
@@ -115,7 +108,8 @@ static builder_mesh* builder_mesh_edit(const builder_step* s) {
 }
 
 static builder_pick builder_pick_of(const builder_step* s) {
-    return (builder_pick) { builder_byte(s, zox_id(PinFaces), builder_faces_all), builder_float(s, zox_id(PinAbove), -FLT_MAX), builder_float(s, zox_id(PinBelow), FLT_MAX) };
+    return (builder_pick) { builder_byte(s, zox_id(PinFaces), builder_faces_all), builder_float(s, zox_id(PinAbove), -FLT_MAX), builder_float(s, zox_id(PinBelow), FLT_MAX),
+        builder_float(s, zox_id(PinEvery), 0), builder_float(s, zox_id(PinChance), 0), builder_float(s, zox_id(PinRoll), 1), builder_float3(s, zox_id(PinLooking), float3_zero) };
 }
 
 // a node's place: its "by" transform if it has one, then its own at, turn and scale in it

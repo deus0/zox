@@ -78,6 +78,16 @@ float3 builder_face_centre(const builder_geometry* g, const builder_face* f) {
     return float3_scale(sum, 1.0f / f->count);
 }
 
+// the box round it, 0,0,0 of nothing
+static void builder_bounds(const builder_geometry* g, float3* low, float3* high) {
+    *low = float3_single(g->points_count ? FLT_MAX : 0);
+    *high = float3_single(g->points_count ? -FLT_MAX : 0);
+    for (int i = 0; i < g->points_count; i++) {
+        *low = float3_min(*low, g->points[i]);
+        *high = float3_max(*high, g->points[i]);
+    }
+}
+
 // out of a face, as long as twice its area
 static float3 builder_face_area(const builder_geometry* g, const builder_face* f) {
     const float3 from = builder_corner_at(g, f, 0);

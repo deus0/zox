@@ -4,238 +4,23 @@
 static const char* const builder_line_axes[] = { "x", "y", "z", NULL };
 static const char* const builder_line_yes[] = { "no", "yes", NULL };
 static const char* const builder_line_spaces[] = { "local", "world", NULL };
+static const char* const builder_line_ups[] = { "face", "world", NULL };
+static const char* const builder_line_eaches[] = { "piece", "face", NULL };
 
-// the output of the line's node onto the name it's given
-static byte builder_line_out(ecs* world, const NodeLineAt* at, entity variable) {
-    const entity pin = spawn_node_output(world, at->on, zox_id(PinOut));
-    zox_link(world, pin, VariableLink, variable);
-    return 1;
-}
-
-static byte builder_line_makes(ecs* world, const NodeLineAt* at, byte type, char* expected, int size) {
-    const entity variable = at->label[0] && !strchr(at->label, ' ') ? node_line_variable(world, at, at->label, builder_type_component(type)) : 0;
-    snprintf(expected, size, "a name of one word after its kind, not one of something else: what it makes is %s", builder_type_words[type]);
-    return variable && builder_line_out(world, at, variable);
-}
-
-// names with commas between, each of type: input pins wired to them. The first of them, 0 if one's wrong
-static entity builder_line_wires(ecs* world, const NodeLineAt* at, entity role, byte type, int most, const char* text, char* expected, int size) {
-    char names[256];
-    entity first = 0;
-    int count = 0;
-    const int length = snprintf(expected, size, "%s%s a line before made: ", builder_type_words[type], most > 1 ? ", or more with commas between," : "");
-    snprintf(names, sizeof(names), "%s", text);
-    for (char* name = strtok(names, ","); name; name = strtok(NULL, ",")) {
-        const entity variable = find_node_line_variable(at, name, builder_type_component(type), expected + length, size - length);
-        if (!variable || ++count > most) {
-            return 0;
-        }
-        spawn_node_input(world, at->on, role, variable, 0);
-        first = first ? first : variable;
-    }
-    return first;
-}
-
-// what a line works on, in place if it has no name of its own
-static byte builder_line_edits(ecs* world, const NodeLineAt* at, byte type, int most, const char* text, char* expected, int size) {
-    const entity variable = builder_line_wires(world, at, zox_id(PinIn), type, most, text, expected, size);
-    return variable && (at->label[0] ? builder_line_makes(world, at, type, expected, size) : builder_line_out(world, at, variable));
-}
-
-static byte builder_line_new_geometry(ecs* world, const NodeLineAt* at, const char* text, char* expected, int size) {
-    (void) text;
-    return builder_line_makes(world, at, builder_is_geometry, expected, size);
-}
-
-static byte builder_line_new_material(ecs* world, const NodeLineAt* at, const char* text, char* expected, int size) {
-    (void) text;
-    return builder_line_makes(world, at, builder_is_material, expected, size);
-}
-
-static byte builder_line_new_texture(ecs* world, const NodeLineAt* at, const char* text, char* expected, int size) {
-    (void) text;
-    return builder_line_makes(world, at, builder_is_texture, expected, size);
-}
-
-static byte builder_line_new_transform(ecs* world, const NodeLineAt* at, const char* text, char* expected, int size) {
-    (void) text;
-    return builder_line_makes(world, at, builder_is_transform, expected, size);
-}
-
-static byte builder_line_geometry(ecs* world, const NodeLineAt* at, const char* text, char* expected, int size) {
-    return builder_line_edits(world, at, builder_is_geometry, 1, text, expected, size);
-}
-
-static byte builder_line_geometries(ecs* world, const NodeLineAt* at, const char* text, char* expected, int size) {
-    return builder_line_edits(world, at, builder_is_geometry, 32, text, expected, size);
-}
-
-static byte builder_line_material_of(ecs* world, const NodeLineAt* at, const char* text, char* expected, int size) {
-    return builder_line_edits(world, at, builder_is_material, 1, text, expected, size);
-}
-
-static byte builder_line_placed(ecs* world, const NodeLineAt* at, const char* text, char* expected, int size) {
-    return builder_line_edits(world, at, builder_is_placed, 1, text, expected, size);
-}
-
-static byte builder_line_drawn(ecs* world, const NodeLineAt* at, const char* text, char* expected, int size) {
-    const byte is_mesh = find_node_line_variable(at, text, zox_id(MeshValue), NULL, 0) != 0;
-    const byte done = builder_line_edits(world, at, is_mesh ? builder_is_mesh : builder_is_geometry, 1, text, expected, size);
-    if (!done) {
-        const int length = snprintf(expected, size, "a geometry or a mesh a line before made: ");
-        find_node_line_variable(at, "", zox_id(GeometryValue), expected + length, size - length);
-        const int more = strlen(expected);
-        snprintf(expected + more, size - more, "%s", more > length ? ", " : "");
-        find_node_line_variable(at, "", zox_id(MeshValue), expected + strlen(expected), size - strlen(expected));
-    }
-    return done;
-}
-
-// a face on one there is, or with no of= on a new one
-static byte builder_line_face_of(ecs* world, const NodeLineAt* at, const char* text, char* expected, int size) {
-    return text[0] ? builder_line_edits(world, at, builder_is_geometry, 1, text, expected, size) : builder_line_makes(world, at, builder_is_geometry, expected, size);
-}
-
-// a mesh of a geometry
-static byte builder_line_meshed(ecs* world, const NodeLineAt* at, const char* text, char* expected, int size) {
-    return builder_line_wires(world, at, zox_id(PinIn), builder_is_geometry, 1, text, expected, size) && builder_line_makes(world, at, builder_is_mesh, expected, size);
-}
-
-// something placed of a mesh, named only if another line needs it
-static byte builder_line_spawned(ecs* world, const NodeLineAt* at, const char* text, char* expected, int size) {
-    return builder_line_wires(world, at, zox_id(PinIn), builder_is_mesh, 1, text, expected, size) &&
-        (!at->label[0] || builder_line_makes(world, at, builder_is_placed, expected, size));
-}
-
-static byte builder_line_instanced(ecs* world, const NodeLineAt* at, const char* text, char* expected, int size) {
-    return builder_line_wires(world, at, zox_id(PinIn), builder_is_placed, 1, text, expected, size) &&
-        (!at->label[0] || builder_line_makes(world, at, builder_is_placed, expected, size));
-}
-
-static byte builder_line_material(ecs* world, const NodeLineAt* at, const char* text, char* expected, int size) {
-    return builder_line_wires(world, at, zox_id(PinMaterial), builder_is_material, 1, text, expected, size) != 0;
-}
-
-static byte builder_line_texture(ecs* world, const NodeLineAt* at, const char* text, char* expected, int size) {
-    return builder_line_wires(world, at, zox_id(PinTexture), builder_is_texture, 1, text, expected, size) != 0;
-}
-
-static byte builder_line_by(ecs* world, const NodeLineAt* at, const char* text, char* expected, int size) {
-    return builder_line_wires(world, at, zox_id(PinBy), builder_is_transform, 1, text, expected, size) != 0;
-}
-
-static byte builder_line_owner(ecs* world, const NodeLineAt* at, const char* text, char* expected, int size) {
-    return builder_line_wires(world, at, zox_id(PinOwner), builder_is_placed, 1, text, expected, size) != 0;
-}
-
-static byte builder_line_surface(ecs* world, const NodeLineAt* at, const char* text, char* expected, int size) {
-    return builder_line_wires(world, at, zox_id(PinSurface), builder_is_geometry, 1, text, expected, size) != 0;
-}
-
-static byte builder_line_called(ecs* world, const NodeLineAt* at, const char* text, char* expected, int size) {
-    const entity pin = spawn_node_input(world, at->on, zox_id(PinCalled), 0, 0);
-    set_ZoxName(world, pin, text);
-    snprintf(expected, size, "a name");
-    return 1;
-}
-
-// numbers in groups of each, a pin a group
-#define builder_line_points_most 32
-static byte builder_line_groups(ecs* world, const NodeLineAt* at, int each, const char* text, char* expected, int size) {
-    double numbers[builder_line_points_most * 3];
-    int count = 1;
-    for (const char* c = text; *c; c++) {
-        count += *c == ',';
-    }
-    snprintf(expected, size, "numbers with commas between, %i a corner, 1 to %i corners", each, builder_line_points_most);
-    if (count % each || count > builder_line_points_most * each || !nodegraph_parse_values(text, numbers, count, -FLT_MAX, FLT_MAX, 0)) {
-        return 0;
-    }
-    for (int i = 0; i < count; i += each) {
-        const entity pin = spawn_node_input(world, at->on, zox_id(PinPoints), 0, 0);
-        if (each == 2) {
-            zox_setv(pin, Float2Value, ((float2) { numbers[i], numbers[i + 1] }));
-        } else {
-            zox_setv(pin, Float3Value, ((float3) { numbers[i], numbers[i + 1], numbers[i + 2] }));
-        }
-    }
-    return 1;
-}
-
-static byte builder_line_points2(ecs* world, const NodeLineAt* at, const char* text, char* expected, int size) {
-    return builder_line_groups(world, at, 2, text, expected, size);
-}
-
-static byte builder_line_points3(ecs* world, const NodeLineAt* at, const char* text, char* expected, int size) {
-    return builder_line_groups(world, at, 3, text, expected, size);
-}
-
-// written back: what a role's pins are wired to, a name or their numbers. 0 if it has none
-static byte builder_line_text(ecs* world, entity on, entity role, char* text, int size) {
-    entity pins[node_variables_max];
-    const uint count = zox_get_children_by_id(world, on, pins, node_variables_max, role);
-    int length = 0;
-    for (uint i = 0; i < count && length < size; i++) {
-        if (!zox_has(pins[i], NodeInput)) {
-            continue;
-        }
-        const entity variable = zox_get_link(world, pins[i], VariableLink);
-        const char* comma = length ? "," : "";
-        if (zox_has(pins[i], Float2Value)) {
-            const float2 v = zox_getv(pins[i], Float2Value);
-            length += snprintf(text + length, size - length, "%s%g,%g", comma, v.x, v.y);
-        } else if (zox_has(pins[i], Float3Value)) {
-            const float3 v = zox_getv(pins[i], Float3Value);
-            length += snprintf(text + length, size - length, "%s%g,%g,%g", comma, v.x, v.y, v.z);
-        } else {
-            length += snprintf(text + length, size - length, "%s%s", comma, zox_get(variable ? variable : pins[i], ZoxName)->value);
-        }
-    }
-    return length > 0 && length < size;
-}
-
-static byte builder_line_in_text(ecs* world, entity on, char* text, int size) {
-    return builder_line_text(world, on, zox_id(PinIn), text, size);
-}
-
-static byte builder_line_material_text(ecs* world, entity on, char* text, int size) {
-    return builder_line_text(world, on, zox_id(PinMaterial), text, size);
-}
-
-static byte builder_line_texture_text(ecs* world, entity on, char* text, int size) {
-    return builder_line_text(world, on, zox_id(PinTexture), text, size);
-}
-
-static byte builder_line_by_text(ecs* world, entity on, char* text, int size) {
-    return builder_line_text(world, on, zox_id(PinBy), text, size);
-}
-
-static byte builder_line_owner_text(ecs* world, entity on, char* text, int size) {
-    return builder_line_text(world, on, zox_id(PinOwner), text, size);
-}
-
-static byte builder_line_surface_text(ecs* world, entity on, char* text, int size) {
-    return builder_line_text(world, on, zox_id(PinSurface), text, size);
-}
-
-static byte builder_line_called_text(ecs* world, entity on, char* text, int size) {
-    return builder_line_text(world, on, zox_id(PinCalled), text, size);
-}
-
-static byte builder_line_points_text(ecs* world, entity on, char* text, int size) {
-    return builder_line_text(world, on, zox_id(PinPoints), text, size);
-}
-
-static byte builder_line_new_text(ecs* world, entity on, char* text, int size) {
-    (void) world, (void) on, (void) text, (void) size;
-    return 0;       // it's the line's own name
-}
-
-#define builder_pin_new(set) { "name", &zox_id(PinOut), tool_byte, "", 0, NULL, set, builder_line_new_text }
-#define builder_pin_of(set) { "of", &zox_id(PinIn), tool_byte, NULL, node_line_needed, NULL, set, builder_line_in_text }
-#define builder_pin_wire(name, role, flags, set, text) { name, &zox_id(role), tool_byte, NULL, flags, NULL, set, text }
-#define builder_pin_called(needed) { "from", &zox_id(PinCalled), tool_byte, NULL, needed, NULL, builder_line_called, builder_line_called_text }
-#define builder_pin_points(name, set) { name, &zox_id(PinPoints), tool_byte, NULL, node_line_needed, NULL, set, builder_line_points_text }
+// a node's pins: what each carries is what may be wired to it (nodes/fun/kind.c: node_connects)
+#define builder_points_most 32
+#define builder_pin_out(type) { "name", &zox_id(PinOut), .value = "", .flags = node_line_output, .carries = &zox_id(type) }
+#define builder_pin_out_unnamed(type) { "name", &zox_id(PinOut), .value = "", .flags = node_line_output | node_line_unnamed, .carries = &zox_id(type) }
+#define builder_pin_new builder_pin_out(GeometryValue)
+#define builder_pin_of(type) { "of", &zox_id(PinIn), .flags = node_line_needed, .carries = &zox_id(type) }
+#define builder_pin_changed { "name", &zox_id(PinOut), .value = "", .flags = node_line_output }
+// a geometry, and it changed: the same one, or another with a name
+#define builder_pin_shape builder_pin_of(GeometryValue), builder_pin_changed
+#define builder_pin_drawn { "of", &zox_id(PinIn), .flags = node_line_needed, .carries = &zox_id(GeometryValue), .other = &zox_id(MeshValue) }, builder_pin_changed
+#define builder_pin_wire(name, role, wanted, type) { name, &zox_id(role), .flags = wanted, .carries = &zox_id(type) }
+#define builder_pin_wires(name, role, type) { name, &zox_id(role), .flags = node_line_needed, .carries = &zox_id(type), .most = 32 }
+#define builder_pin_called(needed) { "from", &zox_id(PinCalled), tool_text, NULL, needed }
+#define builder_pin_points(name, type) { name, &zox_id(PinPoints), type, NULL, node_line_needed, .most = builder_points_most }
 #define builder_pin_float(name, role) { name, &zox_id(role), tool_float }
 #define builder_pin_float2(name, role) { name, &zox_id(role), tool_float2 }
 #define builder_pin_float3(name, role) { name, &zox_id(role), tool_float3 }
@@ -243,54 +28,88 @@ static byte builder_line_new_text(ecs* world, entity on, char* text, int size) {
 #define builder_pin_color { "color", &zox_id(PinColor), tool_byte3 }
 #define builder_pin_at builder_pin_float3("at", PinPosition)
 #define builder_pin_size builder_pin_float3("size", PinSize)
-#define builder_pin_faces builder_pin_words("faces", PinFaces, builder_faces_words), builder_pin_float("above", PinAbove), builder_pin_float("below", PinBelow)
-#define builder_pin_place builder_pin_at, builder_pin_float3("turn", PinTurn), builder_pin_float3("scale", PinScale), builder_pin_wire("by", PinBy, 0, builder_line_by, builder_line_by_text)
+#define builder_pin_faces builder_pin_words("faces", PinFaces, builder_faces_words), builder_pin_float("above", PinAbove), builder_pin_float("below", PinBelow), \
+    builder_pin_float("every", PinEvery), builder_pin_float("chance", PinChance), builder_pin_float("roll", PinRoll), builder_pin_float3("looking", PinLooking)
+#define builder_pin_path { "path", &zox_id(PinPath), tool_float3, NULL, node_line_needed, .most = builder_points_most }
+#define builder_pin_round builder_pin_float("round", PinRounded)
+#define builder_pin_bend builder_pin_float("bend", PinCornered)
+#define builder_pin_loop builder_pin_words("loop", PinD, builder_line_yes)
+#define builder_pin_axis builder_pin_words("axis", PinA, builder_line_axes)
+#define builder_pin_place builder_pin_at, builder_pin_float3("turn", PinTurn), builder_pin_float3("scale", PinScale), builder_pin_wire("by", PinBy, 0, TransformValue)
 #define builder_pin_space builder_pin_words("space", PinD, builder_line_spaces)
 #define builder_pin_solid builder_pin_words("solid", PinB, builder_line_yes)
-#define builder_pin_look builder_pin_wire("texture", PinTexture, 0, builder_line_texture, builder_line_texture_text), builder_pin_float("brightness", PinLight), builder_pin_float("alpha", PinAmount), builder_pin_float("glow", PinA), builder_pin_called(0)
+#define builder_pin_look builder_pin_wire("texture", PinTexture, 0, TextureValue), builder_pin_float("brightness", PinLight), builder_pin_float("alpha", PinAmount), builder_pin_float("glow", PinA), builder_pin_called(0)
 
-static const NodeLineInput builder_line_box_in[] = { builder_pin_new(builder_line_new_geometry), builder_pin_at, builder_pin_size };
-static const NodeLineInput builder_line_plane_in[] = { builder_pin_new(builder_line_new_geometry), builder_pin_at, builder_pin_float2("size", PinSize), builder_pin_float2("cells", PinCount) };
-static const NodeLineInput builder_line_cylinder_in[] = { builder_pin_new(builder_line_new_geometry), builder_pin_at, builder_pin_size, builder_pin_float("sides", PinCount), builder_pin_float("top", PinAmount) };
-static const NodeLineInput builder_line_stairs_in[] = { builder_pin_new(builder_line_new_geometry), builder_pin_at, builder_pin_size, builder_pin_float("steps", PinCount) };
-static const NodeLineInput builder_line_ring_in[] = { builder_pin_new(builder_line_new_geometry), builder_pin_at, builder_pin_size, builder_pin_float("thick", PinWidth), builder_pin_float("sides", PinCount) };
-static const NodeLineInput builder_line_polygon_in[] = { builder_pin_new(builder_line_new_geometry), builder_pin_at, builder_pin_points("points", builder_line_points2), builder_pin_float("height", PinAmount) };
-static const NodeLineInput builder_line_face_in[] = { { "of", &zox_id(PinIn), tool_byte, "", 0, NULL, builder_line_face_of, builder_line_in_text }, builder_pin_points("points", builder_line_points3) };
-static const NodeLineInput builder_line_mesh_in[] = { builder_pin_new(builder_line_new_geometry), builder_pin_called(node_line_needed) };
-static const NodeLineInput builder_line_extrude_in[] = { builder_pin_of(builder_line_geometry), builder_pin_faces, builder_pin_float("distance", PinAmount), builder_pin_float3("along", PinA) };
-static const NodeLineInput builder_line_inset_in[] = { builder_pin_of(builder_line_geometry), builder_pin_faces, builder_pin_float("amount", PinAmount) };
-static const NodeLineInput builder_line_subdivide_in[] = { builder_pin_of(builder_line_geometry), builder_pin_faces, builder_pin_float("times", PinCount) };
-static const NodeLineInput builder_line_slice_in[] = { builder_pin_of(builder_line_geometry), builder_pin_faces, builder_pin_at, builder_pin_float3("along", PinA) };
-static const NodeLineInput builder_line_cut_in[] = { builder_pin_of(builder_line_geometry), builder_pin_at, builder_pin_size, builder_pin_float3("turn", PinTurn),
+static const NodeLineInput builder_line_box_in[] = { builder_pin_new, builder_pin_at, builder_pin_size };
+static const NodeLineInput builder_line_bevel_in[] = { builder_pin_new, builder_pin_at, builder_pin_size, builder_pin_float("bevel", PinWidth) };
+static const NodeLineInput builder_line_ball_in[] = { builder_pin_new, builder_pin_at, builder_pin_size, builder_pin_float("sides", PinCount) };
+static const NodeLineInput builder_line_revolve_in[] = { builder_pin_new, builder_pin_at, builder_pin_points("points", tool_float2), builder_pin_float("sides", PinCount) };
+static const NodeLineInput builder_line_tube_in[] = { builder_pin_new, builder_pin_at, builder_pin_points("points", tool_float3), builder_pin_float("thick", PinWidth),
+    builder_pin_float("sides", PinCount), builder_pin_float("steps", PinAmount), builder_pin_float("end", PinScale), builder_pin_loop, builder_pin_bend };
+static const NodeLineInput builder_line_round_ring_in[] = { builder_pin_new, builder_pin_at, builder_pin_points("points", tool_float2), builder_pin_round, builder_pin_float("sides", PinCount),
+    builder_pin_float("from", PinA), builder_pin_float("turn", PinTurn) };
+static const NodeLineInput builder_line_coil_in[] = { builder_pin_new, builder_pin_at, builder_pin_size, builder_pin_float("turns", PinTurn), builder_pin_float("thick", PinWidth),
+    builder_pin_float("sides", PinCount) };
+static const NodeLineInput builder_line_sweep_in[] = { builder_pin_new, builder_pin_at, builder_pin_points("points", tool_float2), builder_pin_path, builder_pin_float("steps", PinAmount),
+    builder_pin_float("end", PinScale), builder_pin_float("twist", PinTurn), builder_pin_loop, builder_pin_round, builder_pin_bend,
+    { "sizes", &zox_id(PinSize), tool_float2, .most = builder_points_most }, { "to", &zox_id(PinA), tool_float2, .most = builder_points_most } };
+static const NodeLineInput builder_line_plane_in[] = { builder_pin_new, builder_pin_at, builder_pin_float2("size", PinSize), builder_pin_float2("cells", PinCount) };
+static const NodeLineInput builder_line_cylinder_in[] = { builder_pin_new, builder_pin_at, builder_pin_size, builder_pin_float("sides", PinCount), builder_pin_float("top", PinAmount) };
+static const NodeLineInput builder_line_stairs_in[] = { builder_pin_new, builder_pin_at, builder_pin_size, builder_pin_float("steps", PinCount) };
+static const NodeLineInput builder_line_ring_in[] = { builder_pin_new, builder_pin_at, builder_pin_size, builder_pin_float("thick", PinWidth), builder_pin_float("sides", PinCount) };
+static const NodeLineInput builder_line_polygon_in[] = { builder_pin_new, builder_pin_at, builder_pin_points("points", tool_float2), builder_pin_round, builder_pin_float("height", PinAmount) };
+static const NodeLineInput builder_line_face_in[] = { builder_pin_wire("of", PinIn, 0, GeometryValue), builder_pin_new, builder_pin_points("points", tool_float3) };
+static const NodeLineInput builder_line_mesh_in[] = { builder_pin_new, builder_pin_called(node_line_needed) };
+static const NodeLineInput builder_line_extrude_in[] = { builder_pin_shape, builder_pin_faces, builder_pin_float("distance", PinAmount), builder_pin_float3("along", PinA) };
+static const NodeLineInput builder_line_inset_in[] = { builder_pin_shape, builder_pin_faces, builder_pin_float("amount", PinAmount) };
+static const NodeLineInput builder_line_subdivide_in[] = { builder_pin_shape, builder_pin_faces, builder_pin_float("times", PinCount) };
+static const NodeLineInput builder_line_slice_in[] = { builder_pin_shape, builder_pin_faces, builder_pin_at, builder_pin_float3("along", PinA) };
+static const NodeLineInput builder_line_cut_in[] = { builder_pin_shape, builder_pin_at, builder_pin_size, builder_pin_float3("turn", PinTurn),
     builder_pin_words("shape", PinB, builder_hole_words) };
-static const NodeLineInput builder_line_transform_in[] = { builder_pin_of(builder_line_geometry), builder_pin_faces, builder_pin_place };
-static const NodeLineInput builder_line_align_in[] = { builder_pin_of(builder_line_geometry), builder_pin_faces, builder_pin_at, builder_pin_float3("to", PinA), { "onto", &zox_id(PinSurface), tool_byte, NULL, 0, NULL,
-    builder_line_surface, builder_line_surface_text } };
-static const NodeLineInput builder_line_mirror_in[] = { builder_pin_of(builder_line_geometry), builder_pin_words("axis", PinA, builder_line_axes), builder_pin_float("at", PinAmount) };
-static const NodeLineInput builder_line_faces_in[] = { builder_pin_of(builder_line_geometry), builder_pin_faces };
-static const NodeLineInput builder_line_roughen_in[] = { builder_pin_of(builder_line_geometry), builder_pin_faces, builder_pin_float("amount", PinAmount), builder_pin_float("seed", PinSeed) };
-static const NodeLineInput builder_line_all_in[] = { builder_pin_of(builder_line_geometries) };
-static const NodeLineInput builder_line_normals_in[] = { builder_pin_of(builder_line_geometry), builder_pin_faces, builder_pin_float("angle", PinAmount) };
-static const NodeLineInput builder_line_set_normals_in[] = { builder_pin_of(builder_line_geometry), builder_pin_faces, builder_pin_float3("to", PinA), builder_pin_words("away", PinB, builder_line_yes) };
-static const NodeLineInput builder_line_bake_light_in[] = { builder_pin_of(builder_line_geometry), builder_pin_float("size", PinSize), builder_pin_float("reach", PinWidth),
+static const NodeLineInput builder_line_transform_in[] = { builder_pin_shape, builder_pin_faces, builder_pin_place };
+static const NodeLineInput builder_line_align_in[] = { builder_pin_shape, builder_pin_faces, builder_pin_at, builder_pin_float3("to", PinA), builder_pin_wire("onto", PinSurface, 0, GeometryValue) };
+static const NodeLineInput builder_line_mirror_in[] = { builder_pin_shape, builder_pin_words("axis", PinA, builder_line_axes), builder_pin_float("at", PinAmount) };
+static const NodeLineInput builder_line_repeat_in[] = { builder_pin_shape, builder_pin_float("count", PinCount), builder_pin_place };
+static const NodeLineInput builder_line_follow_in[] = { builder_pin_shape, builder_pin_path, builder_pin_float("count", PinCount), builder_pin_float("steps", PinAmount), builder_pin_loop, builder_pin_bend,
+    builder_pin_words("upright", PinB, builder_line_yes) };
+static const NodeLineInput builder_line_twist_in[] = { builder_pin_shape, builder_pin_float("turn", PinTurn), builder_pin_axis };
+static const NodeLineInput builder_line_bend_in[] = { builder_pin_shape, builder_pin_float("turn", PinTurn), builder_pin_axis, builder_pin_words("toward", PinB, builder_line_axes) };
+static const NodeLineInput builder_line_taper_in[] = { builder_pin_shape, builder_pin_float("to", PinAmount), builder_pin_axis };
+static const NodeLineInput builder_line_bulge_in[] = { builder_pin_shape, builder_pin_float("amount", PinAmount), builder_pin_axis };
+static const NodeLineInput builder_line_boolean_in[] = { builder_pin_shape, builder_pin_wires("with", PinSurface, GeometryValue) };
+static const NodeLineInput builder_line_edges_in[] = { builder_pin_shape, builder_pin_float("amount", PinAmount) };
+static const NodeLineInput builder_line_smooth_in[] = { builder_pin_shape, builder_pin_float("times", PinCount) };
+static const NodeLineInput builder_line_scatter_in[] = { builder_pin_shape, builder_pin_wire("onto", PinSurface, node_line_needed, GeometryValue), builder_pin_faces,
+    builder_pin_float("count", PinCount), builder_pin_float("seed", PinSeed), builder_pin_float2("scale", PinScale), builder_pin_float("apart", PinWidth), builder_pin_words("up", PinD, builder_line_ups) };
+static const NodeLineInput builder_line_jitter_in[] = { builder_pin_shape, builder_pin_float3("move", PinPosition), builder_pin_float3("turn", PinTurn), builder_pin_float("size", PinScale), builder_pin_float("seed", PinSeed) };
+static const NodeLineInput builder_line_paint_in[] = { builder_pin_shape, builder_pin_faces, builder_pin_color, { "to", &zox_id(PinA), tool_byte3 }, builder_pin_words("axis", PinB, builder_line_axes) };
+static const NodeLineInput builder_line_vary_in[] = { builder_pin_shape, builder_pin_faces, builder_pin_float("amount", PinAmount), builder_pin_float("seed", PinSeed), builder_pin_words("each", PinB, builder_line_eaches) };
+static const NodeLineInput builder_line_part_in[] = { builder_pin_new, node_line_file };
+static const NodeLineInput builder_line_graph_in[] = { node_line_file, builder_pin_place };
+static const NodeLineInput builder_line_faces_in[] = { builder_pin_shape, builder_pin_faces };
+static const NodeLineInput builder_line_roughen_in[] = { builder_pin_shape, builder_pin_faces, builder_pin_float("amount", PinAmount), builder_pin_float("seed", PinSeed) };
+static const NodeLineInput builder_line_all_in[] = { builder_pin_wires("of", PinIn, GeometryValue), builder_pin_changed };
+static const NodeLineInput builder_line_normals_in[] = { builder_pin_shape, builder_pin_faces, builder_pin_float("angle", PinAmount) };
+static const NodeLineInput builder_line_set_normals_in[] = { builder_pin_shape, builder_pin_faces, builder_pin_float3("to", PinA), builder_pin_words("away", PinB, builder_line_yes) };
+static const NodeLineInput builder_line_bake_light_in[] = { builder_pin_shape, builder_pin_float("size", PinSize), builder_pin_float("reach", PinWidth),
     builder_pin_float("amount", PinAmount), builder_pin_words("ground", PinB, builder_line_yes) };
-static const NodeLineInput builder_line_uv_mapping_in[] = { builder_pin_of(builder_line_geometry), builder_pin_faces, builder_pin_words("as", PinA, builder_map_words), builder_pin_float("size", PinSize) };
-static const NodeLineInput builder_line_set_uv_in[] = { builder_pin_of(builder_line_geometry), builder_pin_faces, builder_pin_points("uvs", builder_line_points2) };
-static const NodeLineInput builder_line_texture_transform_in[] = { builder_pin_of(builder_line_geometry), builder_pin_faces, builder_pin_float2("scale", PinScale), builder_pin_float("turn", PinTurn),
+static const NodeLineInput builder_line_uv_mapping_in[] = { builder_pin_shape, builder_pin_faces, builder_pin_words("as", PinA, builder_map_words), builder_pin_float("size", PinSize) };
+static const NodeLineInput builder_line_set_uv_in[] = { builder_pin_shape, builder_pin_faces, builder_pin_points("uvs", tool_float2) };
+static const NodeLineInput builder_line_texture_transform_in[] = { builder_pin_shape, builder_pin_faces, builder_pin_float2("scale", PinScale), builder_pin_float("turn", PinTurn),
     builder_pin_float2("offset", PinOffset) };
-static const NodeLineInput builder_line_material_in[] = { builder_pin_new(builder_line_new_material), builder_pin_color, builder_pin_look };
-static const NodeLineInput builder_line_properties_in[] = { builder_pin_of(builder_line_material_of), builder_pin_color, builder_pin_look };
-static const NodeLineInput builder_line_texture_in[] = { builder_pin_new(builder_line_new_texture), builder_pin_called(node_line_needed), builder_pin_float("size", PinSize), builder_pin_float("seed", PinSeed) };
-static const NodeLineInput builder_line_apply_material_in[] = { builder_pin_of(builder_line_drawn), builder_pin_faces, builder_pin_wire("material", PinMaterial, node_line_needed, builder_line_material, builder_line_material_text), builder_pin_float("section", PinCount) };
-static const NodeLineInput builder_line_apply_texture_in[] = { builder_pin_of(builder_line_drawn), builder_pin_faces, builder_pin_wire("texture", PinTexture, node_line_needed, builder_line_texture, builder_line_texture_text),
+static const NodeLineInput builder_line_material_in[] = { builder_pin_out(MaterialValue), builder_pin_color, builder_pin_look };
+static const NodeLineInput builder_line_properties_in[] = { builder_pin_of(MaterialValue), builder_pin_changed, builder_pin_color, builder_pin_look };
+static const NodeLineInput builder_line_texture_in[] = { builder_pin_out(TextureValue), builder_pin_called(node_line_needed), builder_pin_float("size", PinSize), builder_pin_float("seed", PinSeed) };
+static const NodeLineInput builder_line_apply_material_in[] = { builder_pin_drawn, builder_pin_faces, builder_pin_wire("material", PinMaterial, node_line_needed, MaterialValue), builder_pin_float("section", PinCount) };
+static const NodeLineInput builder_line_apply_texture_in[] = { builder_pin_drawn, builder_pin_faces, builder_pin_wire("texture", PinTexture, node_line_needed, TextureValue),
     builder_pin_words("as", PinA, builder_map_words), builder_pin_float("size", PinSize), builder_pin_float("section", PinCount) };
-static const NodeLineInput builder_line_generate_mesh_in[] = { builder_pin_of(builder_line_meshed) };
-static const NodeLineInput builder_line_place_in[] = { builder_pin_new(builder_line_new_transform), builder_pin_place };
-static const NodeLineInput builder_line_spawn_mesh_in[] = { builder_pin_of(builder_line_spawned), builder_pin_place, builder_pin_space, builder_pin_solid };
-static const NodeLineInput builder_line_instance_mesh_in[] = { builder_pin_of(builder_line_instanced), builder_pin_place, builder_pin_space, builder_pin_solid };
-static const NodeLineInput builder_line_array_in[] = { builder_pin_of(builder_line_spawned), builder_pin_place, builder_pin_space, builder_pin_solid, builder_pin_float3("count", PinCount), builder_pin_float3("spacing", PinA) };
-static const NodeLineInput builder_line_set_transform_in[] = { builder_pin_of(builder_line_placed), builder_pin_place, builder_pin_space };
-static const NodeLineInput builder_line_parent_in[] = { builder_pin_of(builder_line_placed), { "to", &zox_id(PinOwner), tool_byte, NULL, node_line_needed, NULL, builder_line_owner, builder_line_owner_text },
+static const NodeLineInput builder_line_generate_mesh_in[] = { builder_pin_of(GeometryValue), builder_pin_out(MeshValue) };
+static const NodeLineInput builder_line_place_in[] = { builder_pin_out(TransformValue), builder_pin_place };
+static const NodeLineInput builder_line_spawn_mesh_in[] = { builder_pin_of(MeshValue), builder_pin_out_unnamed(PlacedValue), builder_pin_place, builder_pin_space, builder_pin_solid };
+static const NodeLineInput builder_line_instance_mesh_in[] = { builder_pin_of(PlacedValue), builder_pin_out_unnamed(PlacedValue), builder_pin_place, builder_pin_space, builder_pin_solid };
+static const NodeLineInput builder_line_array_in[] = { builder_pin_of(MeshValue), builder_pin_out_unnamed(PlacedValue), builder_pin_place, builder_pin_space, builder_pin_solid, builder_pin_float3("count", PinCount), builder_pin_float3("spacing", PinA) };
+static const NodeLineInput builder_line_set_transform_in[] = { builder_pin_of(PlacedValue), builder_pin_changed, builder_pin_place, builder_pin_space };
+static const NodeLineInput builder_line_parent_in[] = { builder_pin_of(PlacedValue), builder_pin_changed, builder_pin_wire("to", PinOwner, node_line_needed, PlacedValue),
     builder_pin_words("keep", PinD, builder_line_yes) };
 static const NodeLineInput builder_line_origin_in[] = { builder_pin_place };
 
@@ -311,44 +130,116 @@ entity spawn_builder_node(ecs* world, entity kind) {
     return e;
 }
 
-// what a wire of code's carries: a graph's variable of a type (builder_is_*)
-entity spawn_builder_variable(ecs* world, entity graph, const char* name, byte type) {
+// what a wire of code's carries: a graph's variable of a type (GeometryValue)
+entity spawn_builder_variable(ecs* world, entity graph, const char* name, entity type) {
     const entity e = spawn_node_variable(world, graph, name);
     const byte nothing = 0;
-    zox_set_id_bytes(e, builder_type_component(type), 1, &nothing);
+    zox_set_id_bytes(e, type, 1, &nothing);
     return e;
 }
 
-#define builder_line(kind, list) { &zox_id(kind), { &zox_id(BuilderGraph), list, sizeof(list) / sizeof(*list) } }
+// a kind of node: its step and its pins. All there is of it to say but its tag
+#define builder_node(kind, does, list) \
+    builder_node_named(kind, does, list, NULL)
+// one whose from= is the name of something
+#define builder_node_named(kind, does, list, finds) \
+    zox_set(zox_id(kind), BuilderKind, { does, finds }); \
+    zox_set(zox_id(kind), NodeLine, { &zox_id(BuilderGraph), list, sizeof(list) / sizeof(*list) })
 
-static void set_builder_lines(ecs* world) {
-    const struct { entity* kind; NodeLine line; } kinds[] = {
-        { &zox_id(BuilderGraph), { &zox_id(BuilderGraph), .word = "build", .begin = spawn_builder_graph, .node = spawn_builder_node } },
-        { &zox_id(BuilderGraphNode), { &zox_id(BuilderGraph), .another = 1 } },
-        builder_line(BuilderBoxNode, builder_line_box_in), builder_line(BuilderPlaneNode, builder_line_plane_in),
-        builder_line(BuilderCylinderNode, builder_line_cylinder_in), builder_line(BuilderStairsNode, builder_line_stairs_in),
-        builder_line(BuilderPrismNode, builder_line_box_in), builder_line(BuilderRampNode, builder_line_box_in),
-        builder_line(BuilderArchNode, builder_line_ring_in), builder_line(BuilderPipeNode, builder_line_ring_in),
-        builder_line(BuilderPolygonNode, builder_line_polygon_in), builder_line(BuilderFaceNode, builder_line_face_in),
-        builder_line(BuilderMeshNode, builder_line_mesh_in), builder_line(BuilderExtrudeNode, builder_line_extrude_in),
-        builder_line(BuilderInsetNode, builder_line_inset_in), builder_line(BuilderSubdivideNode, builder_line_subdivide_in),
-        builder_line(BuilderSliceNode, builder_line_slice_in), builder_line(BuilderCutNode, builder_line_cut_in),
-        builder_line(BuilderTransformNode, builder_line_transform_in), builder_line(BuilderAlignNode, builder_line_align_in),
-        builder_line(BuilderMirrorNode, builder_line_mirror_in), builder_line(BuilderFlipNode, builder_line_faces_in),
-        builder_line(BuilderDeleteNode, builder_line_faces_in), builder_line(BuilderRoughenNode, builder_line_roughen_in),
-        builder_line(BuilderCombineNode, builder_line_all_in), builder_line(BuilderJoinNode, builder_line_all_in),
-        builder_line(BuilderRecalculateNormalsNode, builder_line_normals_in), builder_line(BuilderSetNormalsNode, builder_line_set_normals_in),
-        builder_line(BuilderBakeLightNode, builder_line_bake_light_in),
-        builder_line(BuilderUvMappingNode, builder_line_uv_mapping_in), builder_line(BuilderSetUvNode, builder_line_set_uv_in),
-        builder_line(BuilderTextureTransformNode, builder_line_texture_transform_in), builder_line(BuilderMaterialNode, builder_line_material_in),
-        builder_line(BuilderMaterialPropertiesNode, builder_line_properties_in), builder_line(BuilderTextureNode, builder_line_texture_in),
-        builder_line(BuilderApplyMaterialNode, builder_line_apply_material_in), builder_line(BuilderApplyTextureNode, builder_line_apply_texture_in),
-        builder_line(BuilderGenerateMeshNode, builder_line_generate_mesh_in), builder_line(BuilderPlaceNode, builder_line_place_in),
-        builder_line(BuilderSpawnMeshNode, builder_line_spawn_mesh_in), builder_line(BuilderInstanceMeshNode, builder_line_instance_mesh_in),
-        builder_line(BuilderArrayNode, builder_line_array_in), builder_line(BuilderSetTransformNode, builder_line_set_transform_in),
-        builder_line(BuilderParentNode, builder_line_parent_in), builder_line(BuilderOriginNode, builder_line_origin_in),
-    };
-    for (size_t i = 0; i < sizeof(kinds) / sizeof(*kinds); i++) {
-        zox_set_ptr(*kinds[i].kind, NodeLine, kinds[i].line);
-    }
+// a geometry from nothing
+static void set_builder_shapes(ecs* world) {
+    builder_node(BuilderBoxNode, builder_box_step, builder_line_bevel_in);
+    builder_node(BuilderPlaneNode, builder_plane_step, builder_line_plane_in);
+    builder_node(BuilderCylinderNode, builder_cylinder_step, builder_line_cylinder_in);
+    builder_node(BuilderStairsNode, builder_stairs_step, builder_line_stairs_in);
+    builder_node(BuilderPrismNode, builder_prism_step, builder_line_box_in);
+    builder_node(BuilderRampNode, builder_ramp_step, builder_line_box_in);
+    builder_node(BuilderArchNode, builder_arch_step, builder_line_ring_in);
+    builder_node(BuilderPipeNode, builder_pipe_step, builder_line_ring_in);
+    builder_node(BuilderPolygonNode, builder_polygon_step, builder_line_polygon_in);
+    builder_node_named(BuilderMeshNode, builder_mesh_step, builder_line_mesh_in, builder_source_find);
+    builder_node(BuilderRevolveNode, builder_revolve_step, builder_line_revolve_in);
+    builder_node(BuilderBallNode, builder_ball_step, builder_line_ball_in);
+    builder_node(BuilderTubeNode, builder_tube_step, builder_line_tube_in);
+    builder_node(BuilderRingNode, builder_ring_round_step, builder_line_round_ring_in);
+    builder_node(BuilderCoilNode, builder_coil_step, builder_line_coil_in);
+    builder_node(BuilderSweepNode, builder_sweep_step, builder_line_sweep_in);
+    builder_node(BuilderPartNode, builder_part_step, builder_line_part_in);
+    zox_getm(zox_id(BuilderPartNode), NodeLine)->another = 1;
+}
+
+// one changed
+static void set_builder_edits(ecs* world) {
+    builder_node(BuilderFaceNode, builder_face_step, builder_line_face_in);
+    builder_node(BuilderExtrudeNode, builder_extrude_step, builder_line_extrude_in);
+    builder_node(BuilderInsetNode, builder_inset_step, builder_line_inset_in);
+    builder_node(BuilderSubdivideNode, builder_subdivide_step, builder_line_subdivide_in);
+    builder_node(BuilderSliceNode, builder_slice_step, builder_line_slice_in);
+    builder_node(BuilderCutNode, builder_cut_step, builder_line_cut_in);
+    builder_node(BuilderMirrorNode, builder_mirror_step, builder_line_mirror_in);
+    builder_node(BuilderFlipNode, builder_flip_step, builder_line_faces_in);
+    builder_node(BuilderDeleteNode, builder_delete_step, builder_line_faces_in);
+    builder_node(BuilderRoughenNode, builder_roughen_step, builder_line_roughen_in);
+    builder_node(BuilderCombineNode, builder_combine_step, builder_line_all_in);
+    builder_node(BuilderJoinNode, builder_join_step, builder_line_all_in);
+    builder_node(BuilderFollowNode, builder_follow_step, builder_line_follow_in);
+    builder_node(BuilderTwistNode, builder_twist_step, builder_line_twist_in);
+    builder_node(BuilderTaperNode, builder_taper_step, builder_line_taper_in);
+    builder_node(BuilderBendNode, builder_bend_step, builder_line_bend_in);
+    builder_node(BuilderBulgeNode, builder_bulge_step, builder_line_bulge_in);
+    builder_node(BuilderBevelNode, builder_bevel_step, builder_line_edges_in);
+    builder_node(BuilderSmoothNode, builder_smooth_step, builder_line_smooth_in);
+    builder_node(BuilderThickenNode, builder_thicken_step, builder_line_edges_in);
+    builder_node(BuilderJitterNode, builder_jitter_step, builder_line_jitter_in);
+    builder_node(BuilderPaintNode, builder_paint_step, builder_line_paint_in);
+    builder_node(BuilderVaryNode, builder_vary_step, builder_line_vary_in);
+    builder_node(BuilderRecalculateNormalsNode, builder_recalculate_normals_step, builder_line_normals_in);
+    builder_node(BuilderSetNormalsNode, builder_set_normals_step, builder_line_set_normals_in);
+    builder_node(BuilderBakeLightNode, builder_bake_light_step, builder_line_bake_light_in);
+    builder_node(BuilderUvMappingNode, builder_uv_mapping_step, builder_line_uv_mapping_in);
+    builder_node(BuilderSetUvNode, builder_set_uv_step, builder_line_set_uv_in);
+    builder_node(BuilderTextureTransformNode, builder_texture_transform_step, builder_line_texture_transform_in);
+    builder_node(BuilderRepeatNode, builder_repeat_step, builder_line_repeat_in);
+    builder_node(BuilderCarveNode, builder_carve_step, builder_line_boolean_in);
+    builder_node(BuilderOverlapNode, builder_overlap_step, builder_line_boolean_in);
+    builder_node(BuilderUniteNode, builder_unite_step, builder_line_boolean_in);
+    builder_node(BuilderScatterNode, builder_scatter_step, builder_line_scatter_in);
+    builder_node(BuilderTransformNode, builder_transform_step, builder_line_transform_in);
+    builder_node(BuilderAlignNode, builder_align_step, builder_line_align_in);
+}
+
+static void set_builder_looks(ecs* world) {
+    builder_node_named(BuilderMaterialNode, builder_material_step, builder_line_material_in, builder_material_find);
+    builder_node_named(BuilderMaterialPropertiesNode, builder_material_properties_step, builder_line_properties_in, builder_material_find);
+    builder_node_named(BuilderTextureNode, builder_texture_step, builder_line_texture_in, find_texture_graph);
+    builder_node(BuilderApplyMaterialNode, builder_apply_material_step, builder_line_apply_material_in);
+    builder_node(BuilderApplyTextureNode, builder_apply_texture_step, builder_line_apply_texture_in);
+}
+
+// what's in the world
+static void set_builder_places(ecs* world) {
+    builder_node(BuilderGenerateMeshNode, builder_generate_mesh_step, builder_line_generate_mesh_in);
+    builder_node(BuilderPlaceNode, builder_place_step, builder_line_place_in);
+    builder_node(BuilderSpawnMeshNode, builder_spawn_mesh_step, builder_line_spawn_mesh_in);
+    builder_node(BuilderInstanceMeshNode, builder_instance_mesh_step, builder_line_instance_mesh_in);
+    builder_node(BuilderArrayNode, builder_array_step, builder_line_array_in);
+    builder_node(BuilderSetTransformNode, builder_set_transform_step, builder_line_set_transform_in);
+    builder_node(BuilderParentNode, builder_parent_step, builder_line_parent_in);
+    builder_node(BuilderGraphNode, builder_graph_step, builder_line_graph_in);
+    zox_getm(zox_id(BuilderGraphNode), NodeLine)->another = 1;
+    builder_node(BuilderOriginNode, builder_origin_step, builder_line_origin_in);
+}
+
+// another module's kind of line: what a file places kept together, had by kind there (builder_group_step)
+void set_builder_group(ecs* world, entity kind) {
+    zox_set(kind, BuilderKind, { builder_group_step });
+    zox_set(kind, NodeLine, { &zox_id(BuilderGraph), builder_line_graph_in, sizeof(builder_line_graph_in) / sizeof(*builder_line_graph_in), .another = 1 });
+}
+
+static void set_builder_nodes(ecs* world) {
+    zox_set(zox_id(BuilderGraph), NodeLine, { &zox_id(BuilderGraph), .word = "build", .begin = spawn_builder_graph, .node = spawn_builder_node, .numbers = 1 });
+    set_builder_shapes(world);
+    set_builder_edits(world);
+    set_builder_looks(world);
+    set_builder_places(world);
 }

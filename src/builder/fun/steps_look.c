@@ -72,9 +72,7 @@ static entity builder_material_find(ecs* world, const char* name) {
 
 // what a material's node says of it, over what it is
 static void builder_material_read(const builder_step* s, builder_material* material) {
-    ecs* world = s->run->world;
     const Byte3Value* fill = stack_input(s->stack, zox_id(PinColor), zox_id(Byte3Value));
-    const char* like = builder_name(s, zox_id(PinCalled));
     material->fill = fill ? (color) { fill->value.x, fill->value.y, fill->value.z, 255 } : material->fill;
     material->brightness = builder_float(s, zox_id(PinLight), material->brightness);
     material->alpha = builder_float(s, zox_id(PinAmount), material->alpha);
@@ -83,8 +81,8 @@ static void builder_material_read(const builder_step* s, builder_material* mater
         const builder_value* texture = builder_in(s, zox_id(PinTexture), builder_is_texture);
         material->texture = texture ? texture->texture : 0;
     }
-    if (like[0]) {
-        material->like = builder_material_find(world, like);
+    if (builder_has_input(s, zox_id(PinCalled))) {
+        material->like = stack_input_link(s->stack, zox_id(PinCalled));
         if (!material->like) {
             builder_refuse(s, "there's no material called that");
         }
@@ -112,22 +110,39 @@ static void builder_material_properties_step(const builder_step* s) {
     }
 }
 
+// a texture's graph drawn, size 0 its own: the one there is for that seed and size, else another
+static entity builder_texture_drawn(ecs* world, entity build, entity graph, int seed, int size) {
+    BuilderTextures* all = zox_has(graph, BuilderTextures) ? zox_getm(graph, BuilderTextures) : NULL;
+    for (int i = 0; all && i < all->count; i++) {
+        if (all->made[i].seed == seed && all->made[i].size == size && zox_valid(all->made[i].e)) {
+            return all->made[i].e;
+        }
+    }
+    const byte shared = all && all->count < builder_textures_most;
+    const entity owner = shared ? graph : build;
+    const entity e = spawn_texture_frame(world, owner, graph, seed, 0, 0);
+    zox_set_parent(world, e, owner);
+    if (size) {
+        zox_set(e, TextureSize, { int2_single(int_min(1024, size)) });
+    }
+    if (shared) {
+        all->made[all->count].seed = seed;
+        all->made[all->count].size = size;
+        all->made[all->count++].e = e;
+    }
+    return e;
+}
+
 static void builder_texture_step(const builder_step* s) {
     ecs* world = s->run->world;
-    const entity graph = find_texture_graph(world, builder_name(s, zox_id(PinCalled)));
+    const entity graph = stack_input_link(s->stack, zox_id(PinCalled));
     builder_value* out = builder_out(s);
     if (!graph || !out) {
         builder_refuse(s, "there's no texture graph called that");
         return;
     }
-    const entity e = s->run->build ? spawn_texture_frame(world, s->run->build, graph, builder_float(s, zox_id(PinSeed), 1), 0, 0) : graph;
-    const int size = builder_float(s, zox_id(PinSize), 0);
-    if (s->run->build) {
-        zox_set_parent(world, e, s->run->build);
-        if (size) {
-            zox_set(e, TextureSize, { int2_single(int_min(1024, size)) });
-        }
-    }
+    const entity build = s->run->build;
+    const entity e = build ? builder_texture_drawn(world, build, graph, builder_float(s, zox_id(PinSeed), 1), builder_float(s, zox_id(PinSize), 0)) : graph;
     *out = (builder_value) { .type = builder_is_texture, .texture = e };
 }
 
@@ -147,7 +162,12 @@ static void builder_material_apply(const builder_step* s, const builder_material
     builder_mesh* mesh = builder_mesh_edit(s);
     const int section = builder_float(s, zox_id(PinCount), -1);
     for (int i = 0; mesh && i < mesh->sections_count; i++) {
-        mesh->sections[i].material = section < 0 || section == i ? place : mesh->sections[i].material;
+        const byte is = section < 0 || section == i, was = mesh->sections[i].material;
+        for (int j = 0; is && mesh->shape && j < mesh->shape->faces_count; j++) {
+            byte* own = &mesh->shape->faces[j].material;
+            *own = *own == was ? place : *own;
+        }
+        mesh->sections[i].material = is ? place : was;
     }
 }
 

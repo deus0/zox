@@ -27,6 +27,7 @@ void builder_texture_system(iter* it) {
         zox_sys_o(TextureSize, size);
         if (builder_texture_take(world, zox_get_link(world, e, TextureLink), fill->value, data, &size->value)) {
             zox_remove(e, BuilderTextureWaits);
+            zox_remove(e, Invisible);
             zox_add(e, TextureDirty);
         }
     }

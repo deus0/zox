@@ -12,8 +12,8 @@
  *  - spawn_build(world, parent, name, position, rotation) makes one, once its file's read
  *  - doc/modules/builder.md
  */
-#include "com/_.c"
 #include "dat/_.c"
+#include "com/_.c"
 #include "fun/_.c"
 #include "io/lines.c"
 #include "ins/_.c"
@@ -25,7 +25,7 @@
 void import_builder(ecs* world) {
     zox_module(builder);
     zox_components_builder(world);
-    set_builder_lines(world);
+    set_builder_nodes(world);
     spawn_builder_source(world, "cube", cube2_vertices, cube2_vertices_length, cube2_uvs, cube2_indicies, cube2_indicies_length);
     zox_systems_builder(world);
 #ifdef zox_tests

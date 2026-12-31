@@ -12,6 +12,9 @@ static void builder_pieces_spawn(const builder_run* run) {
         const builder_place in = builder_piece_place(run, i), at = builder_place_in(&run->at, &in);
         set_ZoxName(world, e, piece->name);
         zox_add(e, BuilderPiece);
+        if (piece->kind) {
+            zox_add_id(e, piece->kind);
+        }
         zox_setv(e, LocalPosition3D, piece->place.at);
         zox_setv(e, LocalRotation3D, piece->place.rotation);
         zox_setv(e, LocalScale3, piece->place.scale);
@@ -52,44 +55,100 @@ static void builder_run_free(builder_run* run) {
     zox_free(run->pieces);
 }
 
-// graph's nodes in order, from origin: values (node_stack_variables of them) is what its variables have after
-static void builder_graph_steps(builder_run* run, entity graph, builder_place origin, builder_value* values) {
-    ecs* world = run->world;
-    const GraphStack* stack = graph_stack(world, graph);
-    for (int i = 0; i < stack->count; i++) {
-        const StackRun turn = { world, &stack->steps[i], NULL, 0, 0, stack };
-        const entity node = turn.step->node;
-        if (zox_has(node, BuilderGraphNode)) {     // another file's, its names its own
-            builder_value* own = builder_new(node_stack_variables, sizeof(builder_value));
-            builder_graph_steps(run, zox_get_link(world, node, NodeGraphLink), origin, own);
-            zox_free(own);
-            continue;
-        }
-        const builder_kind* kind = builder_kind_of(world, node);
-        const builder_step step = { run, &turn, values, &origin };
-        if (kind) {
-            kind->step(&step);
-        } else {
-            builder_refuse(&step, "a build has no such node");
-        }
-    }
-}
-
 // graph run and what it makes spawned under build, which is at a place: how many of its nodes went wrong
 //  - solid_tag: what's solid of it has it too, 0 none
 int spawn_builder_graph_pieces(ecs* world, entity build, entity graph, float3 position, float4 rotation, entity solid_tag) {
     builder_run run = { .world = world, .name = zox_get(graph, ZoxName)->value, .build = build, .at = { position, rotation, float3_one }, .solid_tag = solid_tag };
-    builder_value* values = builder_new(node_stack_variables, sizeof(builder_value));
-    builder_graph_steps(&run, graph, builder_place_none, values);
+    builder_graph_steps(&run, graph, builder_place_none, NULL);
     builder_pieces_spawn(&run);
     zox_logv("[build] [%s] has [%i] pieces, [%i] errors", run.name, run.pieces_count, run.errors);
-    zox_free(values);
     builder_run_free(&run);
     return run.errors;
 }
 
+// faces of two materials that lie on each other in what a run made of all, each of least square metres said with where: how many (of the largest builder_overlaps_most)
+#define builder_overlaps_most 60
+static int builder_overlaps_say(const builder_run* run, const builder_geometry* all, float least) {
+    builder_overlap_at found[builder_overlaps_most];
+    const int all_of = int_min(builder_overlaps(all, 0, found, builder_overlaps_most), builder_overlaps_most);
+    int count = 0;
+    for (; count < all_of && found[count].area >= least; count++) {
+        const builder_overlap_at* o = &found[count];
+        const color a = o->a ? run->materials[o->a - 1].fill : color_white, b = o->b ? run->materials[o->b - 1].fill : color_white;
+        zox_logw("[build] [%s] has faces on each other at [%.3f %.3f %.3f], looking [%.2f %.2f %.2f], [%.4f] square metres: colours [%i,%i,%i] and [%i,%i,%i]", run->name,
+            o->at.x, o->at.y, o->at.z, o->way.x, o->way.y, o->way.z, o->area, a.r, a.g, a.b, b.r, b.g, b.b);
+    }
+    return count;
+}
+
+// a graph's own. It's there and ready (builder_ready)
+int builder_overlaps_said(ecs* world, entity graph) {
+    builder_run run = { .world = world, .name = zox_get(graph, ZoxName)->value, .at = builder_place_none };
+    builder_geometry all = builder_graph_shape(&run, graph, NULL);
+    const int count = builder_overlaps_say(&run, &all, 0);
+    builder_geometry_free(&all);
+    builder_run_free(&run);
+    return count;
+}
+
+// those of all the builds that are there and the solid boxes drawn (of no material: white), each where it is: a level's, one's walls on another's too
+//  - least: square metres. A level's thin coverings end in cracks beside its walls, nobody sees those lie on each other
+int builder_overlaps_there(ecs* world, const char* name, float least) {
+    builder_run run = { .world = world, .name = name, .at = builder_place_none };
+    builder_geometry all = { 0 };
+    zox_each_begin(BuilderDone);
+        builder_geometry shape = builder_graph_shape(&run, builder_graph_find(world, zox_get(e, ZoxName)->value), NULL);
+        const builder_place at = { zox_getv(e, Position3D), zox_getv(e, Rotation3D), float3_one };
+        builder_geometry_add_at(&all, &shape, &at);
+        builder_geometry_free(&shape);
+    zox_each_end();
+    zox_each_begin(SolidBox);
+        if (zox_has(e, MeshVertices)) {
+            builder_geometry shape = { 0 };
+            const float3 size = float3_scale(zox_getv(e, Bounds3D), 2);
+            builder_box(&shape, (float3) { 0, -0.5f * size.y, 0 }, size);
+            const builder_place at = { zox_getv(e, Position3D), zox_getv(e, Rotation3D), float3_one };
+            builder_geometry_add_at(&all, &shape, &at);
+            builder_geometry_free(&shape);
+        }
+    zox_each_end();
+    const int count = builder_overlaps_say(&run, &all, least);
+    builder_geometry_free(&all);
+    builder_run_free(&run);
+    return count;
+}
+
+// the corners of all that's drawn under e, a build or a piece of one at a place
+static byte builder_bounds_add(ecs* world, entity e, const builder_place* at, float3* low, float3* high) {
+    byte any = 0;
+    zox_each_child(world, e, zox_id(BuilderSection), section) {
+        const MeshVertices* vertices = zox_get(section, MeshVertices);
+        for (int i = 0; i < vertices->length; i++) {
+            const float3 point = builder_place_point(at, vertices->value[i]);
+            *low = float3_min(*low, point);
+            *high = float3_max(*high, point);
+            any = 1;
+        }
+    }
+    zox_each_child(world, e, zox_id(BuilderPiece), piece) {
+        const builder_place in = { zox_getv(piece, LocalPosition3D), zox_getv(piece, LocalRotation3D), zox_getv(piece, LocalScale3) }, place = builder_place_in(at, &in);
+        any |= builder_bounds_add(world, piece, &place, low, high);
+    }
+    return any;
+}
+
+// the room what's drawn of a build, or of a piece, takes from where that is: 0 while there's nothing
+byte builder_drawn_bounds(ecs* world, entity e, float3* low, float3* high) {
+    *low = float3_single(FLT_MAX);
+    *high = float3_single(-FLT_MAX);
+    return builder_bounds_add(world, e, &builder_place_none, low, high);
+}
+
 // a build of a graph by its name (res/graphs/<name>.graph), under parent where it's put. Its pieces are there once it's read (sys/build.c): BuilderDone then
 entity spawn_build(ecs* world, entity parent, const char* name, float3 position, float4 rotation) {
+    if (strlen(name) >= ZoxName_length) {
+        zox_loge("[build] [%s] is too long a name, [%i] letters are kept: its last values are lost", name, (int) ZoxName_length - 1);
+    }
     const entity e = zox_new();
     set_ZoxName(world, e, name);
     zox_add(e, Build);
@@ -105,6 +164,9 @@ entity spawn_build(ecs* world, entity parent, const char* name, float3 position,
 entity spawn_build_now(ecs* world, entity parent, const char* name, float3 position, float4 rotation, entity solid_tag) {
     const entity e = spawn_build(world, parent, name, position, rotation);
     spawn_builder_graph_pieces(world, e, builder_graph_find(world, name), position, rotation, solid_tag);
+    if (solid_tag) {
+        zox_link(world, e, BuilderSolidLink, solid_tag);
+    }
     zox_add(e, BuilderDone);
     return e;
 }

@@ -88,6 +88,19 @@ static void builder_mirror_step(const builder_step* s) {
     }
 }
 
+static void builder_repeat_step(const builder_step* s) {
+    const float count = builder_float(s, zox_id(PinCount), 2);
+    const builder_place place = builder_place_of(s);
+    if (count > builder_repeat_most) {
+        builder_refuse(s, "it repeats 1024 times at most");
+        return;
+    }
+    builder_geometry* g = builder_geometry_edit(s);
+    if (g) {
+        builder_repeat(g, (int) (count + 0.001f), &place);      // a count is worked out, 7.9999 is 8
+    }
+}
+
 static void builder_flip_step(const builder_step* s) {
     builder_geometry* g = builder_geometry_edit(s);
     const builder_pick pick = builder_pick_of(s);

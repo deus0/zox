@@ -2,7 +2,9 @@
 static void builder_generate_mesh_step(const builder_step* s) {
     const builder_value* in = builder_in(s, zox_id(PinIn), builder_is_geometry);
     if (in) {
-        builder_mesh_out(s, builder_mesh_of(in->geometry));
+        builder_mesh mesh = builder_mesh_of(in->geometry);
+        mesh.shape = s->run->parts ? builder_geometry_copy(in->geometry) : NULL;
+        builder_mesh_out(s, mesh);
     }
 }
 
@@ -37,7 +39,7 @@ static int builder_piece_add(const builder_step* s, const builder_mesh* mesh, bu
     builder_run* run = s->run;
     run->pieces = builder_room(run->pieces, run->pieces_count, &run->pieces_held, sizeof(builder_piece));
     builder_piece* piece = &run->pieces[run->pieces_count];
-    *piece = (builder_piece) { mesh, place, parent, source, solid, "" };
+    *piece = (builder_piece) { .mesh = mesh, .place = place, .parent = parent, .source = source, .solid = solid };
     snprintf(piece->name, sizeof(piece->name), "%s", zox_get(s->stack->step->node, ZoxName)->value);
     return run->pieces_count++;
 }

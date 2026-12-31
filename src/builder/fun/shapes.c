@@ -248,10 +248,30 @@ static byte builder_is_ear(const float2* points, const int* left, int count, int
     return 1;
 }
 
+// an outline in triangles, left the order it goes round in, anticlockwise: how many, -1 if it goes over itself
+static int builder_ears(const float2* outline, int* left, int count, int (*ears)[3]) {
+    int made = 0;
+    while (count >= 3) {
+        int ear = 0;
+        while (ear < count && !builder_is_ear(outline, left, count, ear)) {
+            ear++;
+        }
+        if (ear == count) {
+            return -1;
+        }
+        ears[made][0] = left[(ear + count - 1) % count];
+        ears[made][1] = left[ear];
+        ears[made++][2] = left[(ear + 1) % count];
+        memmove(&left[ear], &left[ear + 1], (count - ear - 1) * sizeof(int));
+        count--;
+    }
+    return made;
+}
+
 // a floor plan of any outline (x east, y north), in triangles looking up: 0 if it crosses itself. Extruded up it's a room's shape
 byte builder_polygon(builder_geometry* g, float3 at, const float2* outline, int count) {
     float area = 0;
-    int left[builder_sides_most], points[builder_sides_most];
+    int left[builder_sides_most], points[builder_sides_most], ears[builder_sides_most][3];
     count = int_min(count, builder_sides_most);
     for (int i = 0; i < count; i++) {
         area += outline[i].x * outline[(i + 1) % count].y - outline[(i + 1) % count].x * outline[i].y;
@@ -261,18 +281,28 @@ byte builder_polygon(builder_geometry* g, float3 at, const float2* outline, int 
         points[i] = builder_point_add(g, (float3) { at.x + outline[i].x, at.y, at.z + outline[i].y });
     }
     const float3 under = { at.x, at.y - 1000, at.z };
-    while (count >= 3) {
-        int ear = 0;
-        while (ear < count && !builder_is_ear(outline, left, count, ear)) {
-            ear++;
-        }
-        if (ear == count) {
-            return 0;
-        }
-        const int triangle[] = { points[left[(ear + count - 1) % count]], points[left[ear]], points[left[(ear + 1) % count]] };
+    const int triangles = builder_ears(outline, left, count, ears);
+    for (int i = 0; i < triangles; i++) {
+        const int triangle[] = { points[ears[i][0]], points[ears[i][1]], points[ears[i][2]] };
         builder_face_out(g, triangle, 3, under);
-        memmove(&left[ear], &left[ear + 1], (count - ear - 1) * sizeof(int));
-        count--;
     }
-    return 1;
+    return triangles >= 0;
+}
+
+// an end closed: one face if nothing in its outline goes in
+static void builder_sweep_end(builder_geometry* g, const float2* outline, int count, int ring, byte back) {
+    int ears[builder_sides_most][3], order[builder_sides_most];
+    byte round = count <= builder_face_corners;
+    for (int i = 0; i < count; i++) {
+        order[i] = i;
+        round &= builder_turn(outline[i], outline[(i + 1) % count], outline[(i + 2) % count]) >= 0;
+    }
+    const int triangles = round ? 1 : int_max(0, builder_ears(outline, order, count, ears)), corners = round ? count : 3;
+    for (int i = 0; i < triangles; i++) {
+        builder_face_add(g, 0, builder_last);
+        for (int j = 0; j < corners; j++) {
+            const int k = back ? corners - 1 - j : j;
+            builder_corner_add(g, (builder_corner) { .point = ring + (round ? k : ears[i][k]) });
+        }
+    }
 }

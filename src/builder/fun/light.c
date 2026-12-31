@@ -6,52 +6,22 @@
 
 // what's in the way of light
 typedef struct {
-    const builder_geometry* g;
-    float3* normals;
-    float3* centres;
-    float* sizes;                   // metres from a face's centre to its furthest corner
-    int* close;                     // the faces something is within reach of (builder_shades_close)
-    int* all;
+    builder_balls all;
+    int* close;                     // the faces something is within reach of
+    int* along;                     // the faces a line passes
     int close_count;
 } builder_shades;
 
-static builder_shades builder_shades_of(const builder_geometry* g) {
-    const int count = g->faces_count;
-    builder_shades shades = { g, builder_new(count, sizeof(float3)), builder_new(count, sizeof(float3)), builder_new(count, sizeof(float)), builder_new(count, sizeof(int)),
-        builder_new(count, sizeof(int)), 0 };
-    for (int i = 0; i < count; i++) {
-        const builder_face* f = &g->faces[i];
-        shades.all[i] = i;
-        shades.normals[i] = builder_face_normal(g, f);
-        shades.centres[i] = builder_face_centre(g, f);
-        for (int j = 0; j < f->count; j++) {
-            shades.sizes[i] = float_max(shades.sizes[i], float3_distance(shades.centres[i], builder_corner_at(g, f, j)));
-        }
-    }
-    return shades;
-}
-
-static void builder_shades_free(builder_shades* shades) {
-    zox_free(shades->normals);
-    zox_free(shades->centres);
-    zox_free(shades->sizes);
-    zox_free(shades->close);
-    zox_free(shades->all);
-}
-
-static void builder_shades_close(builder_shades* shades, float3 at, float reach) {
-    shades->close_count = 0;
-    for (int i = 0; i < shades->g->faces_count; i++) {
-        if (float3_distance(shades->centres[i], at) < reach + shades->sizes[i]) {
-            shades->close[shades->close_count++] = i;
-        }
-    }
+// the faces a line from at could meet: how many. wide: metres it's wider for each it goes
+static int builder_shades_along(builder_shades* shades, float3 at, float3 way, float wide) {
+    const builder_balls_look look = { .at = at, .way = way, .wide = wide };
+    return builder_balls_find(&shades->all, &look, builder_balls_by, shades->along);
 }
 
 // metres to the first face looking at where a line is from, most if there's none
 static float builder_ray(const builder_shades* shades, const int* faces, int count, float3 from, float3 way, float most) {
-    const builder_geometry* g = shades->g;
-    const float3* normals = shades->normals;
+    const builder_geometry* g = shades->all.g;
+    const float3* normals = shades->all.normals;
     for (int k = 0; k < count; k++) {
         const int i = faces[k];
         const builder_face* f = &g->faces[i];
@@ -84,10 +54,11 @@ typedef struct {
 
 static float2 builder_light_at(builder_shades* shades, const builder_lighting* light, float ground, float3 at, float3 normal) {
     float dark = 0, shadow = 0;
-    if (builder_contains(shades->g, at)) {      // under something: or it'd be light along its foot
+    if (builder_balls_contain(&shades->all, at, shades->along)) {      // under something: or it'd be light along its foot
         return (float2) { builder_light_most, 1 };
     }
-    builder_shades_close(shades, at, light->reach);
+    const builder_balls_look look = { .at = at, .reach = light->reach };
+    shades->close_count = builder_balls_find(&shades->all, &look, builder_balls_within, shades->close);
     for (int i = 0; i < builder_light_rays; i++) {
         const float3 way = builder_light_way(normal, i);
         float distance = builder_ray(shades, shades->close, shades->close_count, at, way, light->reach);
@@ -95,9 +66,11 @@ static float2 builder_light_at(builder_shades* shades, const builder_lighting* l
         dark += (1 - float_min(1, distance / light->reach)) / builder_light_rays;
     }
     // its edge soft, as wide as four suns
-    for (int i = 0; i < 4 && float3_dot(normal, light->sun) > 0; i++) {
+    const byte lit = float3_dot(normal, light->sun) > 0;
+    const int count = lit ? builder_shades_along(shades, at, light->sun, 0.06f) : 0;
+    for (int i = 0; i < 4 && lit; i++) {
         const float3 off = { i & 1 ? 0.03f : -0.03f, 0, i & 2 ? 0.03f : -0.03f };
-        shadow += builder_ray(shades, shades->all, shades->g->faces_count, at, float3_normalize(float3_add(light->sun, off)), 1000) < 1000 ? 0.25f : 0;
+        shadow += builder_ray(shades, shades->along, count, at, float3_normalize(float3_add(light->sun, off)), 1000) < 1000 ? 0.25f : 0;
     }
     return (float2) { float_min(builder_light_most, dark * light->amount), shadow };
 }
@@ -106,11 +79,8 @@ static float2 builder_light_at(builder_shades* shades, const builder_lighting* l
 void builder_light(builder_geometry* g, const builder_lighting* light) {
     builder_geometry was = { 0 };
     builder_geometry_add(&was, g);
-    float3 low = float3_single(FLT_MAX), high = float3_single(-FLT_MAX);
-    for (int i = 0; i < g->points_count; i++) {
-        low = float3_min(low, g->points[i]);
-        high = float3_max(high, g->points[i]);
-    }
+    float3 low, high;
+    builder_bounds(g, &low, &high);
     const float3 ways[] = { { 1, 0, 0 }, { 0, 1, 0 }, { 0, 0, 1 } };
     const float size = float_max(0.1f, light->size);
     for (int i = 0; i < 3 && g->points_count; i++) {
@@ -120,7 +90,7 @@ void builder_light(builder_geometry* g, const builder_lighting* light) {
             builder_slice(g, &builder_pick_all, float3_scale(ways[i], from + (to - from) * j / cells), ways[i]);
         }
     }
-    builder_shades shades = builder_shades_of(&was);
+    builder_shades shades = { builder_balls_of(&was), builder_new(was.faces_count, sizeof(int)), builder_new(was.faces_count, sizeof(int)), 0 };
     for (int i = 0; i < g->faces_count; i++) {
         const builder_face* f = &g->faces[i];
         const float3 normal = builder_face_normal(g, f), centre = builder_face_centre(g, f);
@@ -134,6 +104,8 @@ void builder_light(builder_geometry* g, const builder_lighting* light) {
             corner->shadow = lost.y;
         }
     }
-    builder_shades_free(&shades);
+    builder_balls_free(&shades.all);
+    zox_free(shades.close);
+    zox_free(shades.along);
     builder_geometry_free(&was);
 }

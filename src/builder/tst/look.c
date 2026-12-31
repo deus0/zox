@@ -3,7 +3,7 @@
 //  - run: bash bsh/tst.sh builder_look --module builder
 static void builder_look_check(ecs* world) {
     (void) world;
-    const builder_pick top = { builder_faces_top, -FLT_MAX, FLT_MAX }, south = { builder_faces_south, -FLT_MAX, FLT_MAX };
+    const builder_pick top = { .faces = builder_faces_top, .above = -FLT_MAX, .below = FLT_MAX }, south = { .faces = builder_faces_south, .above = -FLT_MAX, .below = FLT_MAX };
     builder_geometry g = { 0 };
     builder_cylinder(&g, float3_zero, (float3) { 2, 1, 2 }, 16, 1);
     builder_normals(&g, &builder_pick_all, 30);
@@ -69,7 +69,7 @@ static void builder_look_check(ecs* world) {
     builder_geometry_free(&g);
     // round a column, the seam's face too: no face goes more than its part of the way round
     builder_cylinder(&g, float3_zero, (float3) { 2, 1, 2 }, 12, 1);
-    const builder_pick sides = { builder_faces_sides, -FLT_MAX, FLT_MAX };
+    const builder_pick sides = { .faces = builder_faces_sides, .above = -FLT_MAX, .below = FLT_MAX };
     builder_uv_map(&g, &sides, builder_map_round, 1);
     float widest = 0;
     for (int i = 0; i < g.faces_count; i++) {

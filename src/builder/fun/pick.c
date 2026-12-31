@@ -7,14 +7,19 @@ static const char* const builder_faces_words[] = { "all", "top", "bottom", "side
 typedef struct {
     byte faces;                     // builder_faces_*
     float above, below;             // metres its middle is between
+    int every;                      // only each so many'th of those, 0 all
+    float chance;                   // only as many of those, 0 to 1 and by its roll; 0 all
+    uint roll;
+    float3 looking;                 // only what faces this way, 0,0,0 any
 } builder_pick;
 
-static const builder_pick builder_pick_all = { builder_faces_all, -FLT_MAX, FLT_MAX };
+static const builder_pick builder_pick_all = { .below = FLT_MAX, .above = -FLT_MAX };
 
 static byte builder_is_picked(const builder_geometry* g, const builder_face* f, const builder_pick* pick) {
     const float3 normal = builder_face_normal(g, f);
     const float y = builder_face_centre(g, f).y;
-    if (y < pick->above || y > pick->below) {
+    const byte away = float3_length(pick->looking) > 0 && float3_dot(normal, float3_normalize(pick->looking)) < builder_faces_facing;
+    if (y < pick->above || y > pick->below || away) {
         return 0;
     }
     switch (pick->faces) {
@@ -32,10 +37,15 @@ static byte builder_is_picked(const builder_geometry* g, const builder_face* f, 
 
 // marks them: how many
 int builder_faces_pick(builder_geometry* g, const builder_pick* pick) {
-    int count = 0;
+    int count = 0, met = 0;
     for (int i = 0; i < g->faces_count; i++) {
         builder_face* f = &g->faces[i];
-        const byte is = builder_is_picked(g, f, pick);
+        byte is = builder_is_picked(g, f, pick);
+        if (is) {
+            const byte in = pick->every < 2 || met % pick->every == 0;
+            is = in && (pick->chance <= 0 || (position_seed(pick->roll, (int3) { met, 3, 5 }) % 10000) < pick->chance * 10000);
+            met++;
+        }
         f->flags = is ? f->flags | builder_picked : f->flags & ~builder_picked;
         count += is;
     }
