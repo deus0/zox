@@ -15,10 +15,19 @@
 #include "skeleton_gpu.c"
 #include "sway.c"
 #include "simulation.c"
+#include "body_model.c"
 zoxc_system_dirty(Skeleton);
 
 void zox_systems_bones(ecs *world) {
     zoxd_system_dirty(Skeleton);
+    // main thread: it spawns
+    zox_system_1(
+        body_model_system,
+        zoxp_spawn,
+        [in] transforms3.LocalPosition3D,
+        [none] bones.BodyOfModel,
+        [none] builder.BuilderDone
+    );
     // NOTE: timing specific, fucks up if changes position: before every zoxp_update system that reads Bounds3D
     zox_system(
         bounds3_grow_system,

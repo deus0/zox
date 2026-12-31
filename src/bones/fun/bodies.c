@@ -1,35 +1,6 @@
 // a body's bones made bodies on their joints (Jointed, muscles/sys/bodies.c), its skeleton weighed again (Mass 0: by the
 //  bodies system, once its voxels are combined), its feet planted (ik/sys/feet.c)
-//  - bone_bodies_make: for one being spawned, its links not to be read yet (its spawner hands them over)
-void bone_bodies_make(ecs* world, entity owner, entity skeleton, const BoneLinks* bones) {
-    zox_add(skeleton, SimulationNear);
-    zox_add(skeleton, PlantFeet);
-    zox_setv(skeleton, Mass, 0);
-    zox_setv(skeleton, MuscleTone, 1);
-    zox_set(skeleton, BoneGround, { { .reach = 0 } });
-    // (a body just built has its bones' tags next frame: its limbs are found then, sys/handling.c)
-    if (!zox_has(skeleton, Handling)) {
-        zox_set(skeleton, Handling, { { 0 } });
-    } else {
-        zox_getm(skeleton, Handling)->value.limbed = 0;
-    }
-    if (zox_valid(owner) && !zox_has(owner, Grips3D)) {
-        zox_add(owner, Grips3D);
-    }
-    for (int i = 0; i < bones->length; i++) {
-        const entity bone = bones->value[i];
-        if (zox_valid(bone)) {
-            zox_add(bone, Jointed);
-            zox_setv(bone, Mass, 0);
-            zox_setv(bone, Omega3D, float3_zero);
-            zox_setv(bone, JointPose, ((float4) { 0, 0, 0, 0 }));   // as it is, till it's asked for another
-            zox_set(bone, JointDrive, { { .pose = { 0, 0, 0, 0 } } });
-            zox_set(bone, JointLoad, { { 0 } });
-            zox_set(bone, BoneBound, { { .holds = 0 } });
-        }
-    }
-}
-
+//  - one being spawned has them from its spawner: bone_bodies_make (ins/body_bones.c)
 void bone_bodies_add(ecs* world, entity skeleton) {
     if (zox_valid(skeleton) && zox_has(skeleton, BoneLinks)) {
         const BoneLinks bones = *zox_get(skeleton, BoneLinks);     // the skeleton's tags move it, called with no commands waiting (a test's)

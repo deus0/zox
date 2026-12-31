@@ -86,6 +86,9 @@ static byte zox_tst_arm_guard_ready(ecs* world) {
     zox_delete(zox_tst_arm_camera);
     pose = zox_tst_arm_guard_run(world, 3);
     zox_tst_check(pose.down > 0.7f, "seen from outside the arm holding an item doesn't hang, [%.2f] down", pose.down);
+    zox_add(skeleton, HoldsAhead);
+    pose = zox_tst_arm_guard_run(world, 3);
+    zox_tst_check(pose.down < 0.5f, "what it always holds ahead isn't up, [%.2f] down", pose.down);
 
     zox_delete(character);
     zox_current_time = time;

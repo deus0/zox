@@ -3,6 +3,7 @@
 //    shot comes from its hand: up by the end of its cast)
 //  - in battle, an action picked: a player's InBattle, an npc's CombatState
 //  - what it holds or carries (CarryLink), in its own first person view: kept in sight, from outside the arm hangs with it
+//  - always, for what it holds ahead (HoldsAhead: a game's gun)
 //  - tracked hands (IKHeld, XR's) as they were: up while an action's picked
 #define guard_linger 2.0    // seconds up after a swing
 
@@ -15,6 +16,9 @@ static byte guard_in_battle(ecs* world, entity e) {
 }
 
 static byte guard_wanted(ecs* world, entity e, entity skeleton, entity action) {
+    if (zox_has(skeleton, HoldsAhead)) {
+        return 1;
+    }
     if (zox_is_linked_any(world, e, CarryLink)) {
         float4 look;
         return first_person_look(world, skeleton, zox_get_link(world, skeleton, HeadBoneLink), &look);

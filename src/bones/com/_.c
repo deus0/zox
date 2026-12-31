@@ -97,6 +97,7 @@ zoxc_float3(SwingTarget);   // the point in the world a swing is at (a place's b
 zoxc_float(SpineTwist);     // the upper body turned about its up, radians (a punch turning into its strike)
 zoxc_float(SpineTwistHead); // the twist the head was turned back by, last set (its look holds, ik/sys/spine.c)
 zoxc_float4(SpineLeanHead);  // the lean its head is turned back by now, taken off again as it changes (sys/head_look.c)
+zox_tag(HoldsAhead);       // on a skeleton: its right hand always holds something out ahead (a game's gun), whatever its action: at the guard as HoldingItem's
 zox_tag(HoldingItem);      // on a skeleton: its hand holds an item (actions/sys/hold.c), its guard further out (dat/swings.c)
 zoxc_float4(LookHeld);     // on a skeleton: its first person look held while its camera roams (free roam), the body keeps its pose
 zoxc_float3(LookHeldEye);  // on a skeleton: its camera's place on its head, held with LookHeld (the eyes it posed from)
@@ -114,7 +115,10 @@ zox_tag(SettingBoneGizmos);
 zox_tag(SettingPaintWeights);
 zox_tag(SettingSimDistance);
 
+#include "body_bone.c"
+
 void zox_components_bones(ecs* world) {
+    zoxd_tag(HoldsAhead);
     zoxd_tag(HoldingItem);
     zoxd_tag_event(SimulateChunkBodies);
     zoxd_float4(LookHeld);
@@ -187,4 +191,5 @@ void zox_components_bones(ecs* world) {
     zoxd_tag(StandsOnFeet);
     zoxd_float4(HeadLook);
     zoxd_dirty(Skeleton);
+    set_body_bones(world);
 }

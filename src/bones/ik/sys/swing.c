@@ -133,6 +133,18 @@ static inline void swing_reach_body(ecs* world, const skeleton_now* now, entity 
     zox_set(shoulder, IKPole, { float3_lerp(pole, up_out, f) });
 }
 
+// the turn, in the right hand's own space, of something in it that points ahead (its +z, its up +y) where its body looks, the hand held at its
+//  guard (HoldsAhead): a gun. The hand's along its arm, which comes from the side
+float4 hand_turn_ahead(void) {
+    const swing_pose* pose = &swing_guard_held;
+    // the view's: -z ahead, right +x
+    const float3 line = float3_normalize((float3) { -pose->in, pose->up, -pose->out });
+    const float4 fist = ik_turn_to((float3) { 0, 0, -1 }, float3_up, line, float3_up);
+    const float4 rolled = quaternion_rotate(fist, quaternion_from_axis_angle((float3) { 0, 0, 1 }, pose->roll));
+    const float4 hand = quaternion_rotate(rolled, ik_hand_rest_to_target(1));
+    return quaternion_rotate(quaternion_inverse(hand), quaternion_from_axis_angle(float3_up, (float) M_PI));
+}
+
 void swing_ik_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
@@ -218,7 +230,7 @@ void swing_ik_system(iter* it) {
         }
         const float p = (float) (passed / speed->value);
         // its guard: further out holding an item (HoldingItem, actions/sys/hold.c)
-        const swing_pose guard = zox_has(e, HoldingItem) ? swing_guard_held : swing_guard;
+        const swing_pose guard = zox_has(e, HoldingItem) || zox_has(e, HoldsAhead) ? swing_guard_held : swing_guard;
         // a reach to the body from the guard, else the swing's pose
         const byte reach = swinging && kind->value == zox_swing_draw && !float3_equals(zox_getv(e, SwingTarget), float3_zero);
         const swing_pose pose = swinging && !reach ? swing_pose_at(&swings[kind->value], p, guard) : guard;

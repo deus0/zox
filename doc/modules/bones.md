@@ -222,6 +222,28 @@ player's body, a copy over the network, one far off and one without legs go by t
 bones, one for how it looks. It walks, balances and handles things as any skeleton. Zeland's placeholder. Tst: `capsule_carry`, it picks up and
 puts down a pebble and a boulder on flat ground.
 
+## A body of a model
+
+`spawn_model_body(world, character, "robot tall=1.6", height, mass, eyes)` (ins/body_model.c) makes a skeleton of a [build](builder.md): the bones are the model's own,
+so any file that has their lines is worn, however tall or long in the leg. `eyes` is a camera that doesn't see its head: its own.
+
+```
+build robot
+value tall=1.6
+chest file=robot_chest at=0,$tall*0.6,0 tall=$tall
+thigh file=robot_thigh at=$tall*0.055,$tall*0.49,0 side=1 tall=$tall
+thigh file=robot_thigh at=$tall*-0.055,$tall*0.49,0 side=-1 tall=$tall
+```
+
+- A line a bone: `chest hips head shoulder`, `upper arm`, `forearm hand thigh calf foot`. `at=` is its joint, from between the soles, and `file=` what's drawn on it, its
+  joint at 0. West of the middle (under 0) is its right side's. How long and thick a bone is, is what's drawn of it
+- Each kind is a tag (`BodyThighNode`) that has what all of its bones share, a `BodyBone`: which one it turns on, what the walk and the balance find it by, how far its
+  joint goes ([body_bone.c](../../src/bones/com/body_bone.c)). A new kind of bone is a tag more. What a line places has its tag, and becomes that bone's child
+- `body_model_system` does it the frame its build is done (`BuilderDone`, `BodyOfModel`): until then the skeleton has no bones
+- What moves is lit as it's drawn: `recalculate normals angle=0`. The sun on soft normals is worked out once and would turn with it
+
+Tst: `body_model`.
+
 ## Swaying in the wind
 
 `bone_sway_system` ([sway.c](../../src/bones/sys/sway.c)) turns every bone tagged `BoneSway` that's seen, by how thin it is (`BoneSize`):
@@ -264,6 +286,7 @@ Tst: `tentacle_trail`.
   arm, the palm in and the elbow a little bent so a blade points up ahead. Tracked hands (XR's) stay as they were.
 - The guard (raised, `swing_guard`): out 0.7, the elbow bent, the fist turned a little in. At 0.95 the arm was held
   up straight, a salute from outside. It's still in the first person view (tst punch_motion).
+- What a game has a body always hold out ahead (a gun: `HoldsAhead` on the skeleton) is at that guard whatever its action, its turn in the hand `hand_turn_ahead()`
 - Holding an item (`HoldingItem` on the skeleton, set by actions/sys/hold.c) the guard is `swing_guard_held`: further
   out, to the side and lower, the view kept clear of the held block. A swing goes from and back to
   whichever guard it has.

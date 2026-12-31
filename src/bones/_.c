@@ -19,9 +19,11 @@
 #include "set/_.c"
 #include "pre/_.c"
 #include "ins/_.c"
+#include "ins/body_bones.c"
+#include "ins/body_model.c"
 #include "sys/_.c"
 #include "fun/_.c"
-#include "ins/capsule_body.c"     // its bones bodies (fun/bodies.c)
+#include "ins/capsule_body.c"
 #include "ins/solid_box.c"
 #include "eve/_.c"
 #include "ik/_.c"
