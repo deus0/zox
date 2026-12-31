@@ -63,6 +63,24 @@ byte body_holds(ecs* world, entity character, entity body) {
     return h && h->body == body && h->time > 0;
 }
 
+// what's in its hands now, 0 for nothing
+entity body_held(ecs* world, entity character) {
+    const body_handling* h = handling_of(world, character);
+    return h && h->kind == handling_hold && h->time > 0 && zox_valid(h->body) ? h->body : 0;
+}
+
+// whose hands a loose body's in, 0 for none
+entity body_holder(ecs* world, entity body) {
+    entity holder = 0;
+    zox_each_begin(Handling);
+        const body_handling* h = &zox_get(e, Handling)->value;
+        if (h->kind == handling_hold && h->body == body && h->time > 0) {
+            holder = zox_get_parent(world, e);
+        }
+    zox_each_end();
+    return holder;
+}
+
 // picks up what's ahead within reach, or lets go of what it has in hand
 void body_pick_or_put(ecs* world, entity character, float reach) {
     const body_handling* h = handling_of(world, character);

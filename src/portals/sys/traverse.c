@@ -11,6 +11,9 @@ portal_lead early, back only twice that far behind: standing in a portal it does
 
 An eye moves without its body: a head settling as it stops, or turned round. Behind the portal it came out of like that, it
 isn't taken back: its body's moved out by as much instead, unless it's going back itself.
+
+What a body holds (bones' handling) goes when it goes, in its hands as it was: until then it's in the portal's way ahead of
+it, as far as it's held. Let go of there, it goes through by itself.
 */
 
 // an open portal and the one it leads to
@@ -25,6 +28,22 @@ void portal_traversed_event(iter* it) {
     for (int i = 0; i < it->count; i++) {
         zox_remove(it->entities[i], PortalTraversed);
     }
+}
+
+// what it holds comes with it, where it had it, now: its hands look for it this frame yet
+static void portal_carry_held(ecs* world, entity holder, entity exit, float3 from, float4 rotation_from, float3 to, float4 rotation_to) {
+    const entity held = body_held(world, holder);
+    if (!held || !zox_has(held, Velocity3D)) {
+        return;
+    }
+    const float4 turn = quaternion_rotate(rotation_to, quaternion_inverse(rotation_from));
+    const float3 at = float3_add(to, float4_rotate_float3(turn, float3_sub(zox_getv(held, Position3D), from)));
+    zox_setm(held, Position3D, at);
+    zox_setm(held, Rotation3D, quaternion_rotate(turn, zox_getv(held, Rotation3D)));
+    zox_setm(held, Velocity3D, float4_rotate_float3(turn, zox_getv(held, Velocity3D)));
+    zox_setv(held, PortalPoint, at);
+    zox_link(world, held, PortalExit, exit);
+    zox_add(held, PortalTraversed);
 }
 
 // a velocity out of a portal: against its gravity (out of a floor), at least enough to clear it
@@ -118,6 +137,7 @@ void portal_traverse_system(iter* it) {
                 box.centre = position->value;
             }
         }
+        const byte held = zox_has(e, Loose3D) && zox_valid(body_holder(world, e));
         // the first it crosses
         const portal_door* through = NULL;
         float soonest = 2;
@@ -134,7 +154,7 @@ void portal_traverse_system(iter* it) {
                 through = &doors[d];
             }
         }
-        if (through) {
+        if (through && !held) {
             const quad3* in = &through->in;
             const quad3* out = &through->out;
             const float4 turn = quad3_turn(in, out);
@@ -159,9 +179,12 @@ void portal_traverse_system(iter* it) {
                 exit = through->other;
                 zox_link(world, e, PortalExit, exit);
                 zox_add(e, PortalTraversed);
+                portal_carry_held(world, e, exit, from, rotation_from, position->value, rotation->value);
             }
         }
-        zox_setv(e, PortalPoint, point);
+        if (!held || !through) {
+            zox_setv(e, PortalPoint, point);    // (held past one, it's yet to go through it)
+        }
         // its hole: the portal it's coming out of, else the nearest it could go in
         const portal_door* hole = NULL;
         float nearest = FLT_MAX;
@@ -180,7 +203,7 @@ void portal_traverse_system(iter* it) {
                 }
                 exit = 0;
                 zox_set_link(world, e, PortalExit, 0);
-            } else if (across && quad3_local(q, point).z >= 0 && local.z < reach + ahead + 0.25f && local.z < nearest) {
+            } else if (across && (quad3_local(q, point).z >= 0 || (held && local.z > -size - 0.5f)) && local.z < reach + ahead + 0.25f && local.z < nearest) {
                 nearest = local.z;
                 hole = &doors[d];
             }
