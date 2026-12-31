@@ -50,7 +50,7 @@ static byte body_pose_turn(body_pose* pose, byte from, float2 joint, float degre
 static void body_pose_slot(ecs* world, body_pose* pose, entity slot, byte turn, int down) {
     const entity part = zox_get_link(world, slot, DataLink);
     if (zox_valid(part) && zox_has(slot, PartIndex) && zox_getv(slot, PartIndex)) {
-        const byte3 at = zox_getv(slot, PartPosition), size = zox_getv(slot, PartSize);
+        const ushort3 at = zox_getv(slot, PartPosition), size = zox_getv(slot, PartSize);
         const float2 joint = { at.x + size.x / 2.0f, at.y + size.y };
         const byte wave = joint.x < pose->middle;
         if (zox_has(part, Shoulder)) {

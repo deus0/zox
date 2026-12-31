@@ -57,9 +57,9 @@ static inline float3 wield_grip(ecs* world, entity character, entity back, entit
         return float3_zero;
     }
     const float scale = zox_getv(character, BlockScale);
-    const float3 half = float3_scale(byte3_to_float3(zox_getv(character, BodySize)), scale * 0.5f);
-    const float3 corner = byte3_to_float3(zox_getv(back, PartPosition));
-    const float3 size = byte3_to_float3(zox_getv(back, PartSize));
+    const float3 half = float3_scale(ushort3_to_float3(zox_getv(character, BodySize)), scale * 0.5f);
+    const float3 corner = ushort3_to_float3(zox_getv(back, PartPosition));
+    const float3 size = ushort3_to_float3(zox_getv(back, PartSize));
     const entity kind = zox_get_prefab(world, weapon);
     const int3 own = zox_has(weapon, ItemOffset) ? zox_getv(weapon, ItemOffset) :
         (zox_valid(kind) && zox_has(kind, ItemOffset) ? zox_getv(kind, ItemOffset) : int3_zero);

@@ -12,7 +12,7 @@ static float zox_tst_body_height_fit(ecs* world, float metres) {
     CombineHeights heights = { 0 };
     entity_array_d* slots = create_entity_array_d(3);
     for (byte i = 0; i < 3; i++) {
-        add_to_CombinePositions(&positions, (byte3) { 0, 30 * i, 0 });
+        add_to_CombinePositions(&positions, (ushort3) { 0, 30 * i, 0 });
         add_to_CombineHeights(&heights, heights_of[i]);
         const entity slot = zox_new();
         if (i == 2) {

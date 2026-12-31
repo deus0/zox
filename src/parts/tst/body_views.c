@@ -1,6 +1,6 @@
 #ifndef zox_module_universe
 // tst: body_views, a whole character (body, clothes, hat) in the void from 4 viewports, to look at
-//  - bash bsh/tools/body.sh (your settings, i.e. Block Res 5), then look at tst/body_views.png
+//  - bash bsh/tools/body.sh (your settings, i.e. Character Res 5), then look at tst/body_views.png
 //      (top left +z, top right +x, bottom left -z, bottom right above at an angle)
 //  - zox_tst_body_wear=helm,cuirass,sword bash bsh/tools/body.sh: the realm's items named so worn too (a dev tool)
 //  - on the main menu: its own realm (seed zox_tst_seed, else 666), a character of the player's kind (it wears
@@ -231,7 +231,7 @@ byte zox_tst_body_views_ready(ecs* world) {
                 const entity overlay = zox_get_child_by_id(world, icon, zox_id(IconOverlay));
                 cooldown_overlays += zox_valid(overlay) && !zox_has(overlay, Invisible) && zox_getv(overlay, LocalScale1) != 0;
                 const int2 at = zox_getv(frames.entities[i], LayoutPosition);
-                const byte3 point = zox_getv(slot, PartPosition);
+                const ushort3 point = zox_getv(slot, PartPosition);
                 const entity parent = zox_get_parent(world, slot);
                 const entity data = zox_get_link(world, slot, DataLink);
                 zox_log("[tst] Parts slot [%i] body [%i %i %i], layout [%i %i], parent slot [%i], data [%i], skill [%i], gear [%i]",
@@ -514,13 +514,13 @@ void zox_tst_body_views_check(ecs* world) {
         zox_tst_clothes_find(world, chest_slot, clothes, &count);
         for (int i = 0; i < count; i++) {
             if (zox_valid(clothes[i].item)) {
-                const byte3 p = zox_getv(clothes[i].slot, PartPosition), sz = zox_getv(clothes[i].slot, PartSize);
+                const ushort3 p = zox_getv(clothes[i].slot, PartPosition), sz = zox_getv(clothes[i].slot, PartSize);
                 zox_log("[tst] cloth [%s] at [%ix%ix%i] size [%ix%ix%i]", zox_getn(clothes[i].item), p.x, p.y, p.z, sz.x, sz.y, sz.z);
                 // centred over what it covers on x and z (the slot's parent holds the part)
                 //  (a shirt sized before its model finished came out 64 deep, flush with the chest's back)
                 const entity over = zox_get_parent(world, clothes[i].slot);
                 if (zox_valid(over) && zox_has(over, PartPosition) && zox_valid(zox_get_link(world, over, DataLink))) {
-                    const byte3 op = zox_getv(over, PartPosition), os = zox_getv(over, PartSize);
+                    const ushort3 op = zox_getv(over, PartPosition), os = zox_getv(over, PartSize);
                     const int dx = abs((2 * p.x + sz.x) - (2 * op.x + os.x));
                     const int dz = abs((2 * p.z + sz.z) - (2 * op.z + os.z));
                     zox_tst_check(dx <= 2 && dz <= 2, "[%s] isn't centred over its part: off by [%.1f] x, [%.1f] z",

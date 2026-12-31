@@ -47,8 +47,8 @@ static entity zox_tst_combine_colors_body(ecs* world, entity a, entity b) {
     voxes->value[1] = b;
     CombinePositions* positions = zox_getm(e, CombinePositions);
     resize_CombinePositions(positions, 2);
-    positions->value[0] = byte3_zero;
-    positions->value[1] = (byte3) { combine_colors_length, 0, 0 };
+    positions->value[0] = ushort3_zero;
+    positions->value[1] = (ushort3) { combine_colors_length, 0, 0 };
     zox_add(e, CombineVox);
     zox_run(world, zox_id(combine_vox_system));
     return e;

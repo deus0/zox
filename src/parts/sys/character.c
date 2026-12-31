@@ -3,6 +3,58 @@ byte zox_dbg_extraheads = 0; // 16;
 
 // TODO: Spawn location of head: Half chest + half head sizes, minus half head size (cornered spawn location)
 
+// what a part is, by its slot: its bone's (sys/bones.c)
+static void body_part_tags(ecs* world, entity part, byte slot) {
+    const byte side = part_slot_side(slot), arm = (slot >= zox_slot_lshoulder && slot <= zox_slot_lhand) || (slot >= zox_slot_rshoulder && slot <= zox_slot_rhand);
+    if (slot == zox_slot_head) {
+        zox_add(part, Head);
+    } else if (slot == zox_slot_hips) {
+        zox_add(part, Hips);
+    } else if (side && arm) {
+        zox_add(part, ArmPart);
+    }
+    if (slot == zox_slot_lshoulder || slot == zox_slot_rshoulder) {
+        zox_add(part, Shoulder);
+    } else if (slot == zox_slot_lhand || slot == zox_slot_rhand) {
+        zox_add(part, Hand);
+    } else if (slot == zox_slot_lthigh || slot == zox_slot_rthigh) {
+        zox_add(part, Thigh);
+    }
+}
+
+// an item of a kind's own body into a slot, then those that go on it, as their definitions say: whatever body it is
+static void body_set_attach(ecs* world, entity character, entity slot, entity item, byte type) {
+    const entity part = spawn_user_item_body(world, character, item, type);
+    zox_set_link(world, slot, DataLink, part);
+    body_part_tags(world, part, type);
+    part_slot_spawn_gear(world, slot, item, part_slot_side(type));
+    iter it = zox_children(world, item);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            const entity definition = it.entities[i], on = zox_has(definition, PartSlot) ? zox_get_link(world, definition, PartDefinitionLink) : 0;
+            if (zox_valid(on) && zox_has(definition, BodySlot)) {
+                body_set_attach(world, character, spawn_part_slot(world, slot, definition), on, zox_getv(definition, SlotType));
+            }
+        }
+    }
+}
+
+// a character's body of its kind's own (BodySetLink); 0 it has none, its realm's
+static byte body_set_spawn(ecs* world, entity character) {
+    const entity kind = zox_get_prefab(world, character), set = zox_valid(kind) ? zox_get_link(world, kind, BodySetLink) : 0;
+    const entity slot = zox_valid(set) ? zox_get_child_by_id(world, character, zox_id(Body)) : 0;
+    if (!zox_valid(slot)) {
+        return 0;
+    }
+    entity_array_d* items = zox_children_collect(world, set, zox_id(Item));
+    const entity core = find_slot_type(world, items->data, items->size, zox_slot_core);
+    dispose_entity_array_d(items);
+    if (zox_valid(core)) {
+        body_set_attach(world, character, slot, core, zox_slot_core);
+    }
+    return zox_valid(core);
+}
+
 // NOTE: Spawns in body parts from Realm
 void character_body_spawn_system(iter* it) {
     zox_sys_on_begin();
@@ -20,6 +72,10 @@ void character_body_spawn_system(iter* it) {
         }
         if (zox_valid(zox_get_link(world, e, ModelLink))) {
             continue;       // its body is its model's limbs, it has no parts
+        }
+        if (body_set_spawn(world, e)) {
+            body_dirty->value = zox_generate_body_start;
+            continue;
         }
         // flatten children items into array
         entity realm = zox_get_link(world, e, RealmLink);

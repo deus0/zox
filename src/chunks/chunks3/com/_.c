@@ -45,7 +45,7 @@ zox_tag(VoxLink);          // links to a child vox that holds voxel data, i.e. a
 zox_tag(VoxOwner);         // has a child vox, linked with VoxLink
 zox_tag(CombineVox);
 zoxc_entitiesw(CombineList);
-zoxc_arrayd(CombinePositions, byte3);
+zoxc_arrayd(CombinePositions, ushort3);
 zoxc_arrayd(CombineDepths, byte);   // depth to sample each CombineList vox at
 zoxc_arrayd(CombineHeights, byte);  // each CombineList vox's height placed (its rows repeated or skipped), 0 its own
 zoxc_float(CombineShade);              // its parts' colours times this as they're combined (a darker skin), not its gear's (combine_worn)

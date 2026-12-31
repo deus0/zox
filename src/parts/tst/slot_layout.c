@@ -49,12 +49,12 @@ static void zox_tst_parts_slot_layout_check(ecs* world) {
         "an empty left slot was not explicitly left of its parent");
 
     entity angle_slots[2];
-    const byte3 angle_points[2] = { { 0, 0, 1 }, { 1, 0, 0 } };
+    const ushort3 angle_points[2] = { { 0, 0, 1 }, { 1, 0, 0 } };
     for (byte i = 0; i < 2; i++) {
         angle_slots[i] = zox_new();
         zox_add(angle_slots[i], Slot);
         zox_setv(angle_slots[i], PartPosition, angle_points[i]);
-        zox_setv(angle_slots[i], PartSize, byte3_single(1));
+        zox_setv(angle_slots[i], PartSize, ushort3_single(1));
         zox_set_parent_non_fragment(world, angle_slots[i], character);
     }
     int2 front_view[2], angled_view[2];
@@ -64,12 +64,12 @@ static void zox_tst_parts_slot_layout_check(ecs* world) {
         "the view angle did not rotate the body's projected part positions");
 
     entity mirrored_slots[3];
-    const byte3 mirrored_points[3] = { { 0, 0, 0 }, { 2, 0, 0 }, { 4, 0, 0 } };
+    const ushort3 mirrored_points[3] = { { 0, 0, 0 }, { 2, 0, 0 }, { 4, 0, 0 } };
     for (byte i = 0; i < 3; i++) {
         mirrored_slots[i] = zox_new();
         zox_add(mirrored_slots[i], Slot);
         zox_setv(mirrored_slots[i], PartPosition, mirrored_points[i]);
-        zox_setv(mirrored_slots[i], PartSize, byte3_single(1));
+        zox_setv(mirrored_slots[i], PartSize, ushort3_single(1));
         zox_set_parent_non_fragment(world, mirrored_slots[i], character);
     }
     int2 mirrored[3];

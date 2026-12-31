@@ -120,7 +120,7 @@ static entity zox_tst_jp_vox(ecs* world, const entity* models) {
     for (byte i = 0; i < zox_tst_jp_entries; i++) {
         const zox_tst_jp_part* part = &zox_tst_jp_parts[i];
         zox_getm(e, CombineList)->value[i] = models[i];
-        zox_getm(e, CombinePositions)->value[i] = zox_tst_jp_whole(part).low;
+        zox_getm(e, CombinePositions)->value[i] = byte3_to_ushort3(zox_tst_jp_whole(part).low);
         zox_getm(e, CombineParents)->value[i] = part->parent;
         zox_getm(e, CombineOver)->value[i] = part->cloth ? combine_over | combine_fitted | combine_worn : 0;
         zox_getm(e, CombineDepths)->value[i] = zox_tst_jp_depth;

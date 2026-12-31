@@ -10,7 +10,7 @@ the folders. Only the first model in a file is read (`src/models/io/files.c`).
 
 - **Size** sets its depth: the smallest octree that holds its longest side (16 voxels is depth 4, 32 is depth 5).
 - **Depth it was made at**: a hat or body part is sampled into a body at its own depth, so one made at depth 4 is half
-  the size of a depth 5 one on a Block Res 5 body. A `.txt` with the same name beside the `.vox` says the depth it
+  the size of a depth 5 one on a Character Res 5 body. A `.txt` with the same name beside the `.vox` says the depth it
   was made at, and it's scaled up to depth 5 (each voxel a 2x2x2 cube), so it fits at every Block Res:
 
   ```

@@ -130,9 +130,9 @@ Each step sets the next by the character's `BodyDirty` and `GenerateCharacter`.
   - Each box covers a part's bounds, `margin` more each side. For now one model fits every character (later, one a
     character from the blueprint, fitted to its chest). Body parts are ellipsoids, so a box their size already
     hides them: shoes use margin 0 (1 in all, so they centre on the foot).
-  - Sizes are in blueprint voxels, a body voxel each at Block Res 4 (a finer Block Res doubles the body, and the gear's
+  - Sizes are in blueprint voxels, a body voxel each at Character Res 4 (a finer one doubles the body, and the gear's
     model with it). Places on a body (`PartOffset`, `ItemOffset`) are in them too, turned into the body's voxels as it's
-    combined (`gear_blueprint_to_body`), so a Block Res changed later moves them with it.
+    combined (`gear_blueprint_to_body`), so a Character Res changed later moves them with it.
   - Sizes are worked out from the parts' blueprint scales (`body_part_voxels`). The limbs' are half
     their blueprint, and the rounding can be a voxel off.
   - At the chest's depth, so the voxels line up. Their colours come from the realm's seed (a cloth and a trim colour).

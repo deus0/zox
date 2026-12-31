@@ -51,7 +51,7 @@ static inline char zox_tst_clothes_letter(ecs* world, color_rgb c, const zox_tst
 static inline void zox_tst_clothes_log_parts(ecs* world, entity slot) {
     const entity part = zox_get_link(world, slot, DataLink);
     if (zox_valid(part) && zox_getv(slot, SlotAnchor) != body_anchor_over) {
-        const byte3 position = zox_getv(slot, PartPosition), size = zox_getv(slot, PartSize);
+        const ushort3 position = zox_getv(slot, PartPosition), size = zox_getv(slot, PartSize);
         zox_log("[tst]   part [%s] at [%ix%ix%i] size [%ix%ix%i]", zox_get_name(part),
             position.x, position.y, position.z, size.x, size.y, size.z);
     }
@@ -65,7 +65,7 @@ static inline void zox_tst_clothes_log_parts(ecs* world, entity slot) {
 // the body seen from the front (+z, nearest voxel) and the side (-x), top row first
 void zox_tst_clothes_log_body(ecs* world, entity character, const zox_tst_cloth* clothes, int count) {
     const entity body = zox_get_link(world, character, VoxLink);
-    const byte3 size = zox_getv(character, BodySize);
+    const ushort3 size = zox_getv(character, BodySize);
     const byte depth = zox_getv(body, NodeDepth);
     const VoxelNode* voxels = zox_get(body, VoxelNode);
     const ColorRGBs* colors = zox_get(body, ColorRGBs);

@@ -125,7 +125,7 @@ static byte zox_tst_parts_tabs_ready(ecs* world) {
             set_TooltipText(world, gear, slot_type_name(i ? zox_slot_shirt : zox_slot_hat));
             zox_set_parent_non_fragment(world, gear, root);
         }
-        const byte3 body_points[] = {
+        const ushort3 body_points[] = {
             { 0, 5, 0 }, { 0, 9, 0 }, { 0, 3, 0 },
             { -2, 7, 0 }, { -3, 6, 0 }, { -3, 5, 0 }, { -3, 4, 0 },
             { 2, 7, 0 }, { 3, 6, 0 }, { 3, 5, 0 }, { 3, 4, 0 },

@@ -13,7 +13,7 @@ static byte wear_body_same(ecs* world, entity fit, const wear_body* worn) {
         slots->length == worn->count;
     for (int i = 0; i < worn->count && same; i++) {
         same = voxes->value[i] == worn->voxes[i] && slots->value[i] == worn->slots[i] && heights->value[i] == worn->heights[i] &&
-            int3_equals(byte3_to_int3(positions->value[i]), worn->at[i]);
+            int3_equals(ushort3_to_int3(positions->value[i]), worn->at[i]);
     }
     return same;
 }

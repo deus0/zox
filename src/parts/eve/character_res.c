@@ -18,8 +18,8 @@ static void item_models_refine(ecs* world, entity item, byte coarser) {
     }
 }
 
-// Block Res changed (its setting's Dirty): every part and body to be made at it (sys/refine.c)
-void parts_block_res_changed(iter* it) {
+// Character Res changed (its setting's Dirty): every part and body to be made at it (sys/refine.c)
+void parts_character_res_changed(iter* it) {
     zox_sys_world();
     // (a realm's items are prefabs, a character's own head's isn't)
     iter each_it = zox_each(world, PartCoarser);
@@ -29,6 +29,13 @@ void parts_block_res_changed(iter* it) {
             item_models_refine(world, each_it.entities[each_i], coarser->value);
         }
     }
+    // a body grown whole, its parts cut from it again
+    zox_each_begin(BodySet);
+        const entity whole = zox_get_child_by_id(world, e, zox_id(ModelLimbs));
+        if (whole) {
+            zox_set(whole, RefinePart, { 0 });
+        }
+    zox_each_end();
     int bodies = 0;
     zox_each_begin(BodyDirty);
         if (zox_has(e, SkeletonOwner)) {
@@ -52,7 +59,7 @@ static void wear_model_refine(ecs* world, entity model, byte depth) {
     model_refine(world, model, depth);
 }
 
-// then each model made again at it, once every observer of the setting is done (models' sets block_depth)
+// then each model made again at it, once every observer of the setting is done (settings.c's sets character_res)
 void part_refine_event(iter* it) {
     zox_sys_world();
     zox_sys_begin();
@@ -63,8 +70,9 @@ void part_refine_event(iter* it) {
         zox_sys_i(RefinePart, coarser);
         zox_sys_i(NodeDepth, node_depth);
         zox_remove(e, RefinePart);
-        const byte wear = zox_has(e, WearModel), depth = part_depth_now(coarser->value) + wear;
-        if (node_depth->value == depth || !zox_valid(zox_get_link(world, e, NodeGraphLink))) {
+        // (clothes and a whole body are one finer than a chest)
+        const byte wear = zox_has(e, WearModel), depth = part_depth_now(coarser->value) + (wear || zox_has(e, ModelLimbs));
+        if (node_depth->value == depth || (!zox_valid(zox_get_link(world, e, NodeGraphLink)) && !zox_valid(zox_get_link(world, e, ModelWholeLink)))) {
             continue;
         }
         if (wear) {

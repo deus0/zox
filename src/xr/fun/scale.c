@@ -8,9 +8,12 @@ float xr_view_scale = 1;            // the eyes' tracked positions scaled by it 
 
 #define xr_terrain_far 10           // a headset's far terrain (terrain_lod_far), chunks: perf_xr
 
-// VR's detail: blocks and bodies at the finest depth (block_depth_limits.y, 6: the hands close to the eyes)
+#define xr_block_depth 6            // blocks and bodies: the hands are close to the eyes
+
+// VR's detail
 void xr_depth_defaults(ecs* world) {
-    block_depth_set(world, block_depth_limits.y);
+    block_depth_set(world, xr_block_depth);
+    character_res = xr_block_depth;
 }
 
 // the tracked onto the world: a metre a block

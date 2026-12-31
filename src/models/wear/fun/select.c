@@ -26,7 +26,7 @@ static wear_look wear_look_read(const StackRun* s) {
 
 // how far out it stands in a body's voxels: loose is in blueprint ones, as gear's sizes
 static int wear_reach(float loose) {
-    return (int) lroundf(ldexpf(loose, (int) block_model_depth() - (int) nodegraph_max_depth));
+    return (int) lroundf(ldexpf(loose, (int) body_parts_depth() - (int) nodegraph_max_depth));
 }
 
 // and the room it takes, its folds too

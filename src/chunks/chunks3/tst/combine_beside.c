@@ -32,7 +32,7 @@ static entity zox_tst_beside_body(ecs* world, const entity* parts, byte cloth_fi
     const byte cloth = cloth_first ? 2 : 3;
     for (byte i = 0; i < 4; i++) {
         voxes->value[i] = parts[i < 2 ? i : i == cloth ? 2 : 3];
-        positions->value[i] = byte3_zero;
+        positions->value[i] = ushort3_zero;
         joined->value[i] = !i ? 0 : i == cloth ? 2 : 1;
         over->value[i] = i == cloth ? combine_over | combine_fitted : 0;
     }
@@ -91,7 +91,7 @@ static int zox_tst_beside_shared(ecs* world, byte arm_first, char* row) {
             set_chunk_voxel(chunk_voxels_of(world, parts[i]), zox_tst_skirt_depth, (byte3) { x, y, 1 }, 2, 0);
         }
         zox_getm(e, CombineList)->value[i] = parts[i];
-        zox_getm(e, CombinePositions)->value[i] = i && (i == 1) == arm_first ? (byte3) { 4, 0, 0 } : byte3_zero;
+        zox_getm(e, CombinePositions)->value[i] = i && (i == 1) == arm_first ? (ushort3) { 4, 0, 0 } : ushort3_zero;
         zox_getm(e, CombineParents)->value[i] = i ? 1 : 0;
     }
     zox_add(e, CombineVox);

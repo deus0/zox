@@ -2,6 +2,7 @@
 #include "menu.c"
 #include "realm.c"
 #include "user.c"
+#include "body_set.c"
 // specific parts
 #include "chest.c"
 #include "head.c"

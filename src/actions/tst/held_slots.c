@@ -98,8 +98,8 @@ static byte zox_tst_held_slots_ready(ecs* world) {
         if (!zox_tst_hs_on_body(world, 0) || !zox_tst_hs_on_body(world, 1)) {
             return 0;
         }
-        const byte3 a = zox_getv(zox_tst_hs_slots[0], PartPosition), b = zox_getv(zox_tst_hs_slots[1], PartPosition);
-        const byte3 size = zox_getv(zox_tst_hs_slots[0], PartSize);
+        const ushort3 a = zox_getv(zox_tst_hs_slots[0], PartPosition), b = zox_getv(zox_tst_hs_slots[1], PartPosition);
+        const ushort3 size = zox_getv(zox_tst_hs_slots[0], PartSize);
         zox_log("[tst] held_slots: on the back at [%i %i %i] and [%i %i %i], [%i] deep", a.x, a.y, a.z, b.x, b.y, b.z, size.z);
         zox_tst_check(abs(a.z - b.z) >= size.z, "on the back the two are inside each other");
         zox_tst_hs_worn = zox_getv(zox_tst_hs_strength, StatValue);

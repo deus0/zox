@@ -1,4 +1,3 @@
-#include "depth.c"
 #include "gear.c"
 #include "slot_layout.c"
 #include "hand.c"

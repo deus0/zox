@@ -9,8 +9,8 @@ A part or gear item is the authoritative attachment definition:
 
 - `BodyPart` or `EquipItem` says whether the item is a body part or gear. `BodyItem` was a duplicate UI filter and is gone;
   `BodyModel` remains on a model group, not an item.
-- `SlotType`, `SlotAnchor`, and `PartOffset` describe how that item attaches. Offsets are in blueprint voxels (fun/gear.c), the same at any Block Res.
-- `PartCoarser` is how many depths coarser than a body it's used at, 0 for a chest or clothes, 1 for a limb. Its depth is worked out from Block Res each time
+- `SlotType`, `SlotAnchor`, and `PartOffset` describe how that item attaches. Offsets are in blueprint voxels (fun/gear.c), the same at any Character Res.
+- `PartCoarser` is how many depths coarser than a body it's used at, 0 for a chest or clothes, 1 for a limb. Its depth is worked out from Character Res each time
   (`get_item_model_depth`), never kept.
 - Item children tagged `PartSlot` define slots the item provides. Each has its accepted `PartDefinitionLink`, anchor,
   offset, body/gear slot tag, and optional `PartSide` (`part_side_left`, `part_side_right`, or `part_side_any`).
@@ -35,6 +35,19 @@ without requiring separate models. Empty gear slots retain their definition and 
 
 A hand's `HeldSlot` tagged `SlotOnBack` is its hand's child, but its item is placed by the chest and moves with its bone
 (combine.c, bones.c); each more on the back goes over the last (`body_build` back). `SlotDrawn` takes it off the body.
+
+## A body grown whole
+
+A kind can have a body of its own in place of its realm's parts: one model graph grows all of it, and it's cut at its joints into part items (`spawn_body_set`, ins/body_set.c;
+the cut is [models'](models.md)). The kind links it (`BodySetLink`), and `character_body_spawn_system` builds its characters from it (`body_set_attach`): each item's slot
+definitions say what goes on it, so another anatomy is another list of parts. From there it's a body as any other: its slots, combine, bones, Parts window and despawn.
+
+- Its parts attach by `body_anchor_cut`: as far from their parent as they were on that body (`body_cut_place`), and turn at its own joints, in place of typed offsets and box pivots
+- Left and right are items of their own
+- As fine as a realm's parts: grown at `body_whole_depth()`, two depths past Character Res (6 at 4, 9 at 7). Parts are placed in `ushort3`, a
+  body at 9 is over the 255 a byte holds. Its parts' models are one or two depths less, whichever each fits in: one that is too big for its own says so in the log
+- A person is a graph file and a name: a game grows its bodies with its realm's parts (zoxel's `spawn_people_bodies`) and makes a kind for each `BodySet` by its name
+- It has no gear slots yet, so the game doesn't dress it
 
 ## Builds
 
@@ -148,18 +161,19 @@ edge cuffs voxel=trim of=arms
 - `fill` and each `colors` line are picks of the realm's theme. Code can give its own by their labels: a realm's clothes get its colours for gear as `fill` and `trim`
 - `x` is across, `y` up, `z` ahead, so a front is `z` from 0.5 to 2
 
-## Block Res changed
+## Character Res changed
 
-Bodies there follow it (eve/block_res.c, sys/refine.c), as blocks do ([models.md](models.md#block-res-changed)):
+Bodies there follow it (eve/character_res.c, sys/refine.c), as blocks do ([models.md](models.md#block-res-changed)):
 
-1. `parts_block_res_changed` (eve/block_res.c) tags every part's and gear's models `RefinePart` and gives each body a `BodyAgain`, the frames it waits, so only a few
+1. `parts_character_res_changed` (eve/character_res.c) tags every part's and gear's models `RefinePart` and gives each body a `BodyAgain`, the frames it waits, so only a few
    are combined a frame
 2. `part_refine_event` has the models (a finger's is a prefab, under its hand's item) made again at it by their graphs, on the same entities, all of a part's builds and a head of one's own too. A garment in
    another's shape takes it again (`ShapeModelLink`). A cloth made round bodies lists the average one again and its other fits go, made again as bodies ask (`wear_model_refine`).
-3. `body_again_system` sets `BodyDirty` once its parts are made. From there it's as when a hat is put on: the old mesh draws till the new one's ready, and bones keep
+3. A body grown whole is grown again and its parts cut from it once that is done (`CutModel`).
+4. `body_again_system` sets `BodyDirty` once its parts are made. From there it's as when a hat is put on: the old mesh draws till the new one's ready, and bones keep
    their pose
 
-A body changed to a Block Res is the one built at it. It's its character's height at any. Gear from a `.vox` file has no graph and keeps its voxels. Test: `body_block_res`.
+A body changed to a Character Res is the one built at it. It's its character's height at any. Gear from a `.vox` file has no graph and keeps its voxels. Test: `body_character_res`.
 
 ## Parts UI
 

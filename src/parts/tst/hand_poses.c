@@ -1,7 +1,7 @@
 #ifndef zox_module_universe
 // tst: hand_poses, a dev tool: the right hand close up in poses, its fingers curled (bones/eve/finger.c), to look at
 //  - bash bsh/tst.sh hand_poses, then tst/hand_poses/<n>_<pose>.bmp (the left hand is the right's mirror)
-//  - at XR's Block Res (block_depth_limits.y: its body at depth 6), the body_views setup (a character of the player's
+//  - at XR's Character Res (6: its body at depth 7), the body_views setup (a character of the player's
 //    kind in the void), its views swapped for two cameras on the right hand (HandBoneLink): its palm's side on the left, its
 //    outside on the right; each pose's curls on its fingers (hand_bone_curl)
 //  - logs the hand's finger segments (FingerBone) by finger
@@ -122,7 +122,7 @@ void zox_tst_hand_poses_check(ecs* world) {
 
 // its body at the finest depth (parts/fun/depth.c), XR's
 void zox_tst_hand_poses_setup() {
-    block_depth_set(local_world, block_depth_limits.y);
+    character_res = 6;
 }
 
 void zox_tsts_hand_poses(ecs* world) {

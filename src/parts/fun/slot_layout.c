@@ -26,14 +26,14 @@ static float3 parts_slot_body_point(ecs* world, entity skeleton, entity slot, by
     if (zox_has(slot, BodySlot) && zox_has(slot, SlotAnchor) && zox_has(slot, PartSize) &&
         !zox_valid(zox_get_link(world, slot, DataLink))) {
         const entity parent = zox_get_parent(world, slot);
-        const byte3 last_size = zox_getv(slot, PartSize);
+        const ushort3 last_size = zox_getv(slot, PartSize);
         if (zox_valid(parent) && zox_has(parent, PartPosition) && zox_has(parent, PartSize) &&
             (last_size.x || last_size.y || last_size.z)) {
-            const float3 parent_size = byte3_to_float3(zox_getv(parent, PartSize));
-            const float3 size = byte3_to_float3(last_size);
+            const float3 parent_size = ushort3_to_float3(zox_getv(parent, PartSize));
+            const float3 size = ushort3_to_float3(last_size);
             const float3 offset = zox_has(slot, PartOffset) ? int3_to_float3(gear_offset_to_body(zox_getv(slot, PartOffset))) : float3_zero;
             const float3 reach = float3_scale(float3_add(parent_size, size), 0.5f);
-            const float3 centre = float3_add(byte3_to_float3(zox_getv(parent, PartPosition)), float3_scale(parent_size, 0.5f));
+            const float3 centre = float3_add(ushort3_to_float3(zox_getv(parent, PartPosition)), float3_scale(parent_size, 0.5f));
             *found = 1;
             return float3_add(float3_add(centre, offset), parts_anchor_offset(zox_getv(slot, SlotAnchor), reach));
         }
@@ -41,13 +41,13 @@ static float3 parts_slot_body_point(ecs* world, entity skeleton, entity slot, by
     // (one seen on the back is by its own part)
     for (entity at = zox_has(slot, SlotOnBack) ? zox_get_parent(world, slot) : slot; zox_valid(at) && zox_has(at, Slot); at = zox_get_parent(world, at)) {
         if (zox_has(at, PartPosition)) {
-            const byte3 position = zox_getv(at, PartPosition);
-            const byte3 size = zox_has(at, PartSize) ? zox_getv(at, PartSize) : byte3_zero;
+            const ushort3 position = zox_getv(at, PartPosition);
+            const ushort3 size = zox_has(at, PartSize) ? zox_getv(at, PartSize) : ushort3_zero;
             if (position.x || position.y || position.z || size.x || size.y || size.z) {
-                float3 centre = byte3_to_float3(position);
-                centre = float3_add(centre, float3_scale(byte3_to_float3(size), 0.5f));
+                float3 centre = ushort3_to_float3(position);
+                centre = float3_add(centre, float3_scale(ushort3_to_float3(size), 0.5f));
                 if (at != slot && zox_has(slot, SlotAnchor)) {
-                    centre = float3_add(centre, parts_anchor_offset(zox_getv(slot, SlotAnchor), byte3_to_float3(size)));
+                    centre = float3_add(centre, parts_anchor_offset(zox_getv(slot, SlotAnchor), ushort3_to_float3(size)));
                 }
                 *found = 1;
                 return centre;

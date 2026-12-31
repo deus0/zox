@@ -68,16 +68,16 @@ typedef struct {
 } part_bones;
 
 // a bone for a box of the body's voxels (its corner and size), jointed to its parent's (the skeleton's root: none),
-//  for the body's entry (+ 1, 0 none)
-static part_bone part_bone_spawn(ecs* world, part_bones* b, const part_bone* parent, int3 corner, int3 vsize, entity slot,
-    byte entry)
+//  for the body's entry (+ 1, 0 none); joint: where it turns, in the body's voxels (NULL worked out from the two boxes)
+static part_bone part_bone_spawn_at(ecs* world, part_bones* b, const part_bone* parent, int3 corner, int3 vsize, entity slot,
+    byte entry, const float3* joint)
 {
     const float3 size = float3_add(float3_scale(int3_to_float3(vsize), b->bscale * 0.5f), float3_single(b->bscale * 0.5f));
     const int3 middle = int3_add(corner, (int3) { vsize.x / 2, vsize.y / 2, vsize.z / 2 });
     const float3 centre = float3_add(float3_sub(float3_scale(int3_to_float3(middle), b->bscale), b->half_bounds),
         float3_single(b->bscale * 0.5f));
     // the root (the chest) turns about its middle
-    const float3 position = parent ? part_bone_pivot(centre, size, parent->centre, parent->size) : centre;
+    const float3 position = !parent ? centre : joint ? float3_sub(float3_scale(*joint, b->bscale), b->half_bounds) : part_bone_pivot(centre, size, parent->centre, parent->size);
     const float3 local_position = float3_sub(position, parent ? parent->position : float3_zero);
     const entity e = spawn_body_bone(world, prefab_bone, b->skeleton, parent ? parent->e : b->skeleton, position,
         local_position, size);
@@ -94,6 +94,10 @@ static part_bone part_bone_spawn(ecs* world, part_bones* b, const part_bone* par
         b->table->value[entry - 1] = index;
     }
     return (part_bone) { e, index, position, centre, size };
+}
+
+static part_bone part_bone_spawn(ecs* world, part_bones* b, const part_bone* parent, int3 corner, int3 vsize, entity slot, byte entry) {
+    return part_bone_spawn_at(world, b, parent, corner, vsize, slot, entry, NULL);
 }
 
 // a part's joint with its parent's, from what it is (its slot): a hinge (one axis, a bend's range) or a ball (a cone
@@ -167,7 +171,7 @@ static void spawn_finger_bones(ecs* world, part_bones* b, const part_bone* hand,
     part_bone above = *hand;
     for (byte i = 0; i < hand_segments && palm + i < entries->length && entries->value[palm + i] == vox; i++) {
         const part_bone* parent = hand_segment_index(i) ? &above : hand;
-        above = part_bone_spawn(world, b, parent, byte3_to_int3(positions->value[palm + i]), vsize, slot, palm + i + 1);
+        above = part_bone_spawn(world, b, parent, ushort3_to_int3(positions->value[palm + i]), vsize, slot, palm + i + 1);
         zox_add(above.e, FingerBone);
         part_joint_set(world, &above, &part_joint_finger);
         zox_setv(above.e, ByteValue, hand_segment_finger(i));
@@ -201,8 +205,13 @@ static void spawn_part_bones(ecs* world, part_bones* b, const part_bone* parent,
         return;
     }
     // its size as placed (PartSize: an arm built to its wearer's longer than its model)
-    const part_bone bone = part_bone_spawn(world, b, parent, byte3_to_int3(zox_getv(slot, PartPosition)),
-        byte3_to_int3(zox_getv(slot, PartSize)), slot, zox_has(slot, PartIndex) ? zox_getv(slot, PartIndex) : 0);
+    // a cut one's joint is where the body it came from had it
+    const int3 corner = ushort3_to_int3(zox_getv(slot, PartPosition));
+    const byte cut = zox_getv(slot, SlotAnchor) == body_anchor_cut && zox_has(vox, ModelCut);
+    const ModelCut* from = cut ? zox_get(vox, ModelCut) : NULL;
+    const float3 joint = cut ? float3_add(int3_to_float3(int3_sub(corner, ushort3_to_int3(from->low))), from->joint) : float3_zero;
+    const part_bone bone = part_bone_spawn_at(world, b, parent, corner,
+        ushort3_to_int3(zox_getv(slot, PartSize)), slot, zox_has(slot, PartIndex) ? zox_getv(slot, PartIndex) : 0, cut ? &joint : NULL);
     if (!parent) {
         b->chest = bone;
     }
@@ -377,7 +386,7 @@ void character_bone_spawn_system(iter* it) {
             zox_delete(root_bone);
         }
         resize_BoneLinks(bones, 0);
-        float3 half_bounds = float3_scale(byte3_to_float3(bsize->value), bscale->value * 0.5f);
+        float3 half_bounds = float3_scale(ushort3_to_float3(bsize->value), bscale->value * 0.5f);
         if (dbg_log) {
             zox_log("+ [%s] is Spawning Bones", zox_get_name(e));
             zox_log("   - Size [%ix%ix%i]", bsize->value.x, bsize->value.y, bsize->value.z);

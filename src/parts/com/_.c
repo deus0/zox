@@ -21,9 +21,10 @@ zox_tag(Thigh);
 zoxc_byte(BodyDirty);
 zox_tag(PartsWindowLink);    // a player's currently open Parts window
 zox_tag(PartsDirty);         // the body's slot structure changed; its open Parts pages reconcile
-zoxc_byte3(BodySize);
-zoxc_byte3(PartPosition);
-zoxc_byte3(PartSize);
+zox_tag(SettingCharacterRes);
+zoxc_ushort3(BodySize);
+zoxc_ushort3(PartPosition);
+zoxc_ushort3(PartSize);
 zoxc_byte(PartIndex);  // its CombineList entry + 1 on the body's vox (0 none), for its bone (CombineBones)
 zoxc_int3(PartOffset);     // in blueprint voxels (fun/gear.c)
 zoxc_byte(PartCoarser);     // a part item's: how many depths coarser than a body's (body_parts_depth), 0 the chest's, 1 a limb's
@@ -81,6 +82,8 @@ zox_tag(HeldSlot);          // on a hand: what it holds (a sword), worn all the 
 zox_tag(SlotOnBack);        // what it holds is seen on its body's back, not by the part the slot's on
 zox_tag(LeansOnHeld);       // a character kind that leans on what its right hand's held slot has (an old one, on a cane, a sword)
 zox_tag(WearLinks);         // a character kind to the realm's items its characters are made wearing (equip_worn_items)
+zox_tag(BodySet);           // a body of a realm grown whole, its part items its children (ins/body_set.c)
+zox_tag(BodySetLink);       // a character kind to the one its characters have, not their realm's parts
 zox_tag(Plate);             // a plate armour piece (ins/plate.c), a set of them worn together (a guard's)
 zox_tag(SlotDrawn);          // its item is out in the hand (a sword drawn), the slot still its own: not drawn on the body
 zox_tag(SlotFlipped);       // what it holds hangs upside down, its own offset turned with it (a sword on the back, hilt up)
@@ -110,6 +113,7 @@ void zox_components_parts(ecs* world) {
     zoxd_tag(BodyFrame);
     zoxd_tag(Body);
     zoxd_tag(BodyPart);
+    zoxd_tag(SettingCharacterRes);
     zoxd_tag_event(GenerateBodies);
     zoxd_tag(BodyModel);
     zoxd_tag(BodyUnique);
@@ -126,9 +130,9 @@ void zox_components_parts(ecs* world) {
     zoxd_byte(BodyDirty);
     zoxd_nf_link(PartsWindowLink);
     zoxd_tag_event(PartsDirty);
-    zoxd_byte3(BodySize);
-    zoxd_byte3(PartPosition);
-    zoxd_byte3(PartSize);
+    zoxd_ushort3(BodySize);
+    zoxd_ushort3(PartPosition);
+    zoxd_ushort3(PartSize);
     zoxd_byte(PartIndex);
     zoxd_int3(PartOffset);
     zoxd_byte(PartCoarser);
@@ -173,6 +177,8 @@ void zox_components_parts(ecs* world) {
     zoxd_tag(SlotOnBack);
     zoxd_tag(LeansOnHeld);
     zoxd_nf_links(WearLinks);
+    zoxd_tag(BodySet);
+    zoxd_nf_link(BodySetLink);
     zoxd_tag(SlotFlipped);
     zoxd_tag(SlotDrawn);
     zoxd_tag(Plate);

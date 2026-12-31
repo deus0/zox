@@ -45,7 +45,7 @@ byte wear_body_read(ecs* world, entity vox, wear_body* body) {
     }
     for (int i = 0; i < count; i++) {
         body->voxes[i] = voxes->value[i];
-        body->at[i] = byte3_to_int3(positions->value[i]);
+        body->at[i] = ushort3_to_int3(positions->value[i]);
         body->depths[i] = depths->value[i];
         body->heights[i] = heights->value[i];
         body->parents[i] = parents->value[i];
@@ -65,7 +65,7 @@ void wear_body_write(ecs* world, entity model, const wear_body* body) {
     CombineSlots slots = { 0 };
     for (int i = 0; i < body->count; i++) {
         add_to_CombineList(&voxes, body->voxes[i]);
-        add_to_CombinePositions(&positions, int3_to_byte3(body->at[i]));
+        add_to_CombinePositions(&positions, int3_to_ushort3(body->at[i]));
         add_to_CombineDepths(&depths, body->depths[i]);
         add_to_CombineHeights(&heights, body->heights[i]);
         add_to_CombineParents(&parents, body->parents[i]);

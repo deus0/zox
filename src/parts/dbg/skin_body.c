@@ -100,7 +100,7 @@ static void skin_cloth_name(ecs* world, entity vox, char* name) {
 static void skin_body_fit(ecs* world, skin_body* b, entity vox, entity cloth, int j, const byte* its, const byte* flesh) {
     const byte depth = zox_getv(vox, NodeDepth), own_depth = zox_getv(cloth, NodeDepth);
     const int length = b->length, own = octree_size(own_depth);
-    const byte3 from = zox_get(vox, CombinePositions)->value[j];
+    const ushort3 from = zox_get(vox, CombinePositions)->value[j];
     byte* covered = calloc(256 * length, 1);
     combine_fit_covers(world, vox, j, covered, length);
     for (int i = 0; i < length * length * length; i++) {
@@ -163,7 +163,7 @@ static void skin_body_cloths(ecs* world, skin_body* b, entity vox) {
         const int3 own = get_vox_size_at_depth(zox_getv(cloth, ChunkSize), own_depth, at_depth);
         int3 placed = over->value[j] & combine_fitted ? own : combine_over_size(world, combine_over_part(list, over, parents, j), own);
         placed.y = heights->value[j] ? heights->value[j] : own.y;
-        const byte3 from = positions->value[j];
+        const ushort3 from = positions->value[j];
         for (int i = 0; i < length * length * length; i++) {
             const int3 at = { i / (length * length), (i / length) % length, i % length };
             const int3 p = { at.x - from.x, at.y - from.y, at.z - from.z };

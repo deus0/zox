@@ -27,7 +27,7 @@ entity spawn_realm_block_baked_model(
     zox_set_parent(world, e, parent);
     // if not bake
     // TODO: Just spawn these onto prefab of BlockVoxBaked
-    byte length = octree_size(depth);
+    ushort length = octree_size(depth);
     int2 vox_texture_size = int2_single(length);
     //TextureLinks textures = (TextureLinks) { 0 };
     //initialize_TextureLinks(&textures, 6);

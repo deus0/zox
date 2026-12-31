@@ -57,7 +57,7 @@ static byte zox_tst_skirt_row(ecs* world, const entity* parts, byte flags, byte*
     resize_CombineOver(over, 4);
     for (byte i = 0; i < 4; i++) {
         voxes->value[i] = parts[i];
-        positions->value[i] = byte3_zero;
+        positions->value[i] = ushort3_zero;
         joined->value[i] = parents[i];
         over->value[i] = i == 3 ? combine_over | combine_fitted | flags : 0;
     }

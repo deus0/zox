@@ -1,7 +1,7 @@
-// Block Res changed while there are bodies: parts and gear are made again at it by their graphs on the same entities
+// Character Res changed while there are bodies: parts and gear are made again at it by their graphs on the same entities
 //  (models' model_refine), and each body is combined again
 //  - lower too: read coarser, a finer model came out fat, bones showing in its skin
-//  - their models are made again as the setting changes (eve/block_res.c), here each body waits for its own
+//  - their models are made again as the setting changes (eve/character_res.c), here each body waits for its own
 //  - a body's old mesh draws till its new one's ready and its bones keep their pose, as when it puts a hat on
 
 void body_again_system(iter* it) {

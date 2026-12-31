@@ -15,6 +15,18 @@ entity spawn_item_vox(
     return e;
 }
 
+// an item a body wears or is made of, from its model: its icon baked from its front, in parent
+static entity spawn_realm_model_item(ecs* world, entity parent, entity model, byte depth, const char* name, byte2 texture_size, byte slot_type) {
+    const entity texture = spawn_texture_from_vox(world, model, texture_size, direction_front);
+    zox_set_parent(world, texture, parent);
+    const entity item = spawn_item_vox(world, model, texture, name);
+    zox_set_parent(world, item, parent);
+    zox_set_persistent_name(world, item, name);   // saved inventories name it by its path (saves)
+    zox_setv(item, SlotType, slot_type);
+    zox_setv(item, PartCoarser, body_parts_depth() > depth ? body_parts_depth() - depth : 0);
+    return item;
+}
+
 // NOTE: Spawns model group, texture and item, the item from blueprint: a model the blueprint generates
 //  - shape (0 none): its first model takes that one's voxels, its blueprint its colours alone (model_graph_run_shape)
 //  - out_model (NULL none): its first model
@@ -61,25 +73,8 @@ entity2 spawn_realm_blueprint_item(
     if (out_model) {
         *out_model = max_depth_vox;
     }
-    // NOTE: Uses first model and highest depth one
-    entity model = max_depth_vox;
-    entity texture = spawn_texture_from_vox(
-        world,
-        max_depth_vox,
-        texture_size,
-        direction_front);
-    zox_set_parent(world, texture, parent);
-    // # # # Spawn Item from model and texture # # #
-    entity item = spawn_item_vox(
-        world,
-        model,
-        texture,
-        name);
-    zox_set_parent(world, item, parent);
-    zox_set_persistent_name(world, item, name);   // saved inventories name it by its path (saves)
-    // zox_make_prefab(e2);
-    zox_setv(item, SlotType, slot_type);
-    zox_setv(item, PartCoarser, body_parts_depth() > max_depth ? body_parts_depth() - max_depth : 0);
+    // its first model, the deepest
+    const entity item = spawn_realm_model_item(world, parent, max_depth_vox, max_depth, name, texture_size, slot_type);
     return (entity2) {
         item,
         e

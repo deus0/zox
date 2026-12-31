@@ -1122,7 +1122,7 @@ static combine_parts combine_parts_begin(ecs* world, const combine_lists* l, int
     for (int j = 0; j < l->voxes->length; j++) {
         const entity vox = l->voxes->value[j];
         if (zox_valid(vox) && zox_has(vox, ChunkSize) && zox_has(vox, NodeDepth)) {
-            parts.size = int3_max_each(parts.size, int3_add(byte3_to_int3(l->positions->value[j]), combine_list_size(world, l, j)));
+            parts.size = int3_max_each(parts.size, int3_add(ushort3_to_int3(l->positions->value[j]), combine_list_size(world, l, j)));
         }
     }
     parts.size = int3_min_each(int3_add(parts.size, room), (int3) { length, length, length });
@@ -1169,7 +1169,7 @@ static void combine_entry_place(ecs* world, combine_body* body, const combine_li
     const byte flipped = l->over && (l->over->value[j] & combine_flipped);
     const MaskOctree* cloth_volume = is_over && zox_has(vox, MaskOctree) ? zox_get(vox, MaskOctree) : NULL;
     const byte own_depth = zox_getv(vox, NodeDepth), vox_depth = l->depths ? byte_min(l->depths->value[j], own_depth) : own_depth;
-    const int3 vox_size = combine_entry_size(world, vox, vox_depth, 0), origin = byte3_to_int3(l->positions->value[j]);
+    const int3 vox_size = combine_entry_size(world, vox, vox_depth, 0), origin = ushort3_to_int3(l->positions->value[j]);
     // its height placed: its rows repeated (or skipped) to it, an arm generated longer (parts/sys/combine.c); its width and
     //  depth too (clothes over a part of another build)
     const int3 placed = combine_list_size(world, l, j);
@@ -1228,12 +1228,12 @@ static inline byte entries_has(const byte* entries, byte part) {
 
 // the body's entry (+ 1, 0 none) of each part (+ 1) a fit, its entry j, was made round
 static void combine_fit_entries(const combine_lists* l, int j, const CombineList* made, const CombinePositions* places, byte* entries) {
-    const int3 origin = byte3_to_int3(l->positions->value[j]);
+    const int3 origin = ushort3_to_int3(l->positions->value[j]);
     memset(entries, 0, 256);
     for (int k = 0; k < made->length && k < 255; k++) {
         for (int i = 0; i < l->voxes->length && !entries[k + 1]; i++) {
             entries[k + 1] = l->voxes->value[i] == made->value[k] && !(l->over && (l->over->value[i] & combine_over)) &&
-                int3_equals(byte3_to_int3(l->positions->value[i]), int3_add(origin, byte3_to_int3(places->value[k]))) ? i + 1 : 0;
+                int3_equals(ushort3_to_int3(l->positions->value[i]), int3_add(origin, ushort3_to_int3(places->value[k]))) ? i + 1 : 0;
         }
     }
 }
@@ -1280,7 +1280,7 @@ static void combine_fit_place(ecs* world, combine_body* body, const combine_list
     }
     const CombineList* made = zox_get(fit, CombineList);
     const CombinePositions* places = zox_get(fit, CombinePositions);
-    const int3 origin = byte3_to_int3(l->positions->value[j]);
+    const int3 origin = ushort3_to_int3(l->positions->value[j]);
     byte entries[256];
     combine_fit_entries(l, j, made, places, entries);
     const byte depth = zox_getv(fit, NodeDepth);
@@ -1337,7 +1337,7 @@ byte* combine_flesh(ecs* world, entity e, int3 room, int3* size) {
     }
     zox_octree_locks_read_begin(locks, locks_count);
     combine_parts parts = combine_parts_begin(world, &l, length, room);
-    combine_body body = { calloc((size_t) length * length * length, 1), length, &parts, int3_zero, int3_single(255), int3_single(-1) };
+    combine_body body = { calloc((size_t) length * length * length, 1), length, &parts, int3_zero, int3_single(INT_MAX), int3_single(-1) };
     byte solid[256];
     memset(solid, 1, sizeof(solid));
     for (int j = 0; j < l.voxes->length; j++) {
@@ -1484,7 +1484,7 @@ void combine_vox_system(iter* it) {
             parts_grid = combine_parts_begin(world, &l, body_length, int3_zero);
             parts = &parts_grid;
         }
-        combine_body placed = { body, body_length, parts, int3_zero, int3_single(255), int3_single(-1) };
+        combine_body placed = { body, body_length, parts, int3_zero, int3_single(INT_MAX), int3_single(-1) };
         for (int j = 0; j < voxes->length; j++) {
             if (!l.over || !(l.over->value[j] & combine_fit)) {
                 combine_entry_place(world, &placed, &l, j, remaps + j * 256);

@@ -8,6 +8,7 @@
 #include "debug_octree.c"
 #include "combine_colors.c"
 #include "combine_many_parts.c"
+#include "combine_far.c"
 #include "combine_skirt.c"
 #include "combine_beside.c"
 #include "combine_locks.c"

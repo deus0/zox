@@ -5,7 +5,7 @@ const float grass_blend_dark_multiplier = 0.8f; // 0.13f
 byte disable_block_voxes = 0;
 byte disable_block_vox_generation = 0;
 
-static inline bool in_bounds(byte3 p, byte size) {
+static inline bool in_bounds(byte3 p, ushort size) {
     return p.x < size && p.y < size && p.z < size;
 }
 
@@ -76,6 +76,7 @@ static inline void shift_node_transform(byte model_depth, byte3* position, byte3
 }
 
 // Models
+#include "body_depth.c"
 #include "vox.c"
 #include "bounds.c"
 #include "outlines.c"

@@ -82,7 +82,7 @@ static entity zox_tst_wf_cloth(ecs* world, entity group) {
 static void zox_tst_wf_look(ecs* world, byte shape, entity body, entity fit, int3 corner) {
     const int parts = zox_get(body, CombineList)->length;
     add_to_CombineList(zox_getm(body, CombineList), fit);
-    add_to_CombinePositions(zox_getm(body, CombinePositions), int3_to_byte3(corner));
+    add_to_CombinePositions(zox_getm(body, CombinePositions), int3_to_ushort3(corner));
     add_to_CombineDepths(zox_getm(body, CombineDepths), zox_getv(fit, NodeDepth));
     add_to_CombineHeights(zox_getm(body, CombineHeights), zox_getv(fit, ChunkSize).y);
     add_to_CombineParents(zox_getm(body, CombineParents), 1);

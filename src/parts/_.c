@@ -25,6 +25,7 @@
 #define body_anchor_back 5
 #define body_anchor_forward 6
 #define body_anchor_over 7      // covers its parent (clothes): centred on x and z, bottoms aligned, can be bigger
+#define body_anchor_cut 8       // where it was in the body it was cut from (ModelCut), its parent cut from one too
 
 #include "com/_.c"
 #include "sta/_.c"
@@ -40,12 +41,16 @@
 
 void import_parts(ecs* world) {
     zox_module(parts);
+    zox_launch_help("Game",
+        "        --character-res <n> how fine bodies are (the Character Res setting)\n");
     zox_components_parts(world);
     zox_events_parts(world);
     zox_systems_parts(world);
 #ifdef zox_tests
     zox_tsts_parts(world);
 #endif
+    static const char* launch_args[] = { "--character-res" };
+    spawn_launch_args(world, zox_lookup(world, "parts"), launch_args, 1);
     spawn_prefabs_parts(world);
     add_taskbar_button(world, (TaskbarData) {
         .index = 6,

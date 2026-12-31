@@ -20,6 +20,7 @@
 //  - a main thread budget a frame shared by lods, chunks and skeleton meshes (a realm's models spawned at once), the rest
 //      next frame; each kind its turn, one a frame at least whatever's spent (vox_gpu_budget_turn), and a lod something
 //      shows (cloned: a dropped or held item) dispatched at once
+#define vox_gpu_depth_max 8     // a body at 9 is meshed on the cpu: its grids are its whole cube, 400 MB, and a buffer is 256 at most (vulkan/fun/slabs.c)
 GpuMesher zox_vox_gpu_mesher;
 double zox_vox_gpu_budget_ms = 2.0;
 uint zox_vox_gpu_budget_frame = UINT32_MAX;

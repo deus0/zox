@@ -13,7 +13,7 @@ static void zox_tst_combine_many_parts_check(ecs* world) {
     for (int i = 0; i < zox_tst_combine_many; i++) {
         const byte is_last = i == zox_tst_combine_many - 1;
         voxes->value[i] = is_last ? last : none;
-        positions->value[i] = (byte3) { is_last * combine_colors_length, 0, 0 };
+        positions->value[i] = (ushort3) { is_last * combine_colors_length, 0, 0 };
     }
     zox_add(e, CombineVox);
     zox_run(world, zox_id(combine_vox_system));

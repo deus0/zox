@@ -74,7 +74,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-30 [rendering] a body's part the eyes are in isn't drawn for them, so nobody sees into their own hat or into a head a camera goes through ([bone.c](../../src/rendering/rendering3/fun/bone.c), tst bone_round_eyes, xr_lean)
 - 2026-12-30 [genetics] everyone has genes, a byte each from their seed: height, build, arms, skin and a face of their own ([genetics.md](../modules/genetics.md), tst genome_seed,
   genome_born, head_own). Bodies at both ends of every gene walk and stand up to a hit (tst genes_walk)
-- 2026-12-30 [parts] Block Res changes the bodies already there, clothes and gear too, a few a frame ([how](../modules/parts.md#block-res-changed), tst body_block_res)
+- 2026-12-30 [parts] Block Res changes the bodies already there, clothes and gear too, a few a frame ([how](../modules/parts.md#character-res-changed), tst body_character_res)
 - 2026-12-30 [turrets] the rarest metals' turrets shoot a laser, a skill anyone could have ([skills.md](../modules/skills.md#where-one-fires-from), `laser_system`): there at once,
   it hurts the first in its way and leaves blocks whole, seen as a beam with sparks at its end (tst laser_hit)
 - 2026-12-30 [neurals] a brain that keeps a body upright, tried on a bare pendulum: it learns to, but today's balance rule catches harder pushes at every lateness, so it

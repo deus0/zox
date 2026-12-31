@@ -1,4 +1,4 @@
-ushort max_model_length = 256;
+ushort max_model_length = 512;
 
 // Returns the vox of a part model, voxels are always at max depth
 entity item_get_max_depth_vox(ecs* world, entity part) {
@@ -35,7 +35,7 @@ typedef struct {
     CombineHeights* heights;    // each entry's height placed (its arms' longer or shorter: arm)
     CombineOver* overs;
     entity_array_d* slots;
-    byte3* size;
+    ushort3* size;
     byte* max_depth;
     float arm;                  // its upper arms' and forearms' heights by it (its wearer's arm, body_arm_scale)
     float3 build;               // its parts' models nearest it (its character's BodyBuild, fun/build.c), x below 0 none
@@ -50,7 +50,7 @@ static inline byte body_build_shift(ecs* world, body_build* b, int3* position) {
             continue;
         }
         const int boost = -p[a];
-        byte* size = &b->size->x;
+        ushort* size = &b->size->x;
         if (size[a] + boost >= max_model_length) {
             return 0;
         }
@@ -90,7 +90,7 @@ static inline byte body_build_add(ecs* world, body_build* b, entity slot, entity
     body_build_grow(b, *position, size);
     add_to_CombineOver(b->overs, over);
     add_to_CombineList(b->voxes, vox);
-    add_to_CombinePositions(b->positions, int3_to_byte3(*position));
+    add_to_CombinePositions(b->positions, int3_to_ushort3(*position));
     add_to_CombineDepths(b->depths, depth);
     add_to_CombineHeights(b->heights, size.y);
     entity_array_d_add(b->slots, slot);
@@ -108,10 +108,10 @@ static void body_build_fingers(ecs* world, body_build* b, entity slot, entity ha
         return;
     }
     const int3 s = get_item_model_size(world, finger, vox);
-    const int3 palm_size = byte3_to_int3(zox_getv(slot, PartSize));
+    const int3 palm_size = ushort3_to_int3(zox_getv(slot, PartSize));
     const byte outside_low = zox_getv(slot, SlotType) == zox_slot_lhand;    // anchored left, down from the chest's low x
     for (byte i = 0; i < hand_segments; i++) {
-        const int3 palm = byte3_to_int3(b->positions->value[palm_entry]);
+        const int3 palm = ushort3_to_int3(b->positions->value[palm_entry]);
         int3 p = hand_segment_place(i, palm, palm_size, s, outside_low);
         body_build_add(world, b, slot, vox, get_item_model_depth(world, finger, vox), 0, &p, s);
     }
@@ -147,6 +147,16 @@ int3 body_anchor_place(byte anchor, int3 parent_position, int3 parent_size, int3
     }
 }
 
+// where a part cut from a body goes, from its parent's corner: as far from it as it was on that body
+static byte body_cut_place(ecs* world, entity parent_slot, entity vox, int3* offset) {
+    const entity parent = zox_valid(parent_slot) ? item_get_max_depth_vox(world, zox_get_link(world, parent_slot, DataLink)) : 0;
+    if (!zox_valid(parent) || !zox_has(parent, ModelCut) || !zox_has(vox, ModelCut)) {
+        return 0;
+    }
+    *offset = int3_sub(ushort3_to_int3(zox_get(vox, ModelCut)->low), ushort3_to_int3(zox_get(parent, ModelCut)->low));
+    return 1;
+}
+
 // NOTE: Recursively add parts to the body
 void build_body_parts(ecs *world, entity slot, body_build* b, byte dbg_log) {
     entity part = zox_get_link(world, slot, DataLink);
@@ -173,7 +183,7 @@ void build_body_parts(ecs *world, entity slot, body_build* b, byte dbg_log) {
     // clothes made round the body: which model and where once all it's on is placed (body_fits_place)
     if (zox_has(vox, WearModel)) {
         const entity on = zox_get_parent(world, slot);
-        int3 place = zox_valid(on) && zox_has(on, PartPosition) ? byte3_to_int3(zox_getv(on, PartPosition)) : int3_zero;
+        int3 place = zox_valid(on) && zox_has(on, PartPosition) ? ushort3_to_int3(zox_getv(on, PartPosition)) : int3_zero;
         if (body_build_add(world, b, slot, vox, zox_getv(vox, NodeDepth), combine_over | combine_fitted | combine_worn | combine_fit, &place, int3_zero)) {
             zox_setm(slot, PartIndex, b->positions->length);
         }
@@ -194,8 +204,8 @@ void build_body_parts(ecs *world, entity slot, body_build* b, byte dbg_log) {
     }
     // Get Parent Data
     entity parent_slot = zox_has(slot, SlotOnBack) ? b->slots->data[0] : zox_get_parent(world, slot);    // (the chest first)
-    byte3 parent_position = parent_slot > 0 && zox_has(parent_slot, PartPosition) ? zox_getv(parent_slot, PartPosition) : byte3_zero;
-    int3 parent_size = parent_slot > 0 && zox_has(parent_slot, PartSize) ? byte3_to_int3(zox_getv(parent_slot, PartSize)) : int3_zero;
+    ushort3 parent_position = parent_slot > 0 && zox_has(parent_slot, PartPosition) ? zox_getv(parent_slot, PartPosition) : ushort3_zero;
+    int3 parent_size = parent_slot > 0 && zox_has(parent_slot, PartSize) ? ushort3_to_int3(zox_getv(parent_slot, PartSize)) : int3_zero;
     // Calculate Placement Position
     // set part position to parent
     int3 offset = zox_has(slot, PartOffset) ? gear_offset_to_body(zox_getv(slot, PartOffset)) : int3_zero;
@@ -240,9 +250,11 @@ void build_body_parts(ecs *world, entity slot, body_build* b, byte dbg_log) {
         part_size = int3_add(int3_sub(high, low), int3_single(1));
     }
     if (anchor == body_anchor_core) {
-        *b->size = int3_to_byte3(part_size);
+        *b->size = int3_to_ushort3(part_size);
     }
-    int3 part_position = body_anchor_place(anchor, byte3_to_int3(parent_position), parent_size, part_size, offset, b->back);
+    int3 cut_from;
+    int3 part_position = anchor == body_anchor_cut && body_cut_place(world, parent_slot, vox, &cut_from) ? int3_add(ushort3_to_int3(parent_position), cut_from) :
+        body_anchor_place(anchor == body_anchor_cut ? body_anchor_bottom : anchor, ushort3_to_int3(parent_position), parent_size, part_size, offset, b->back);
     if (anchor == body_anchor_back) {
         b->back += part_size.z;
     }
@@ -254,8 +266,8 @@ void build_body_parts(ecs *world, entity slot, body_build* b, byte dbg_log) {
     }
     part_position = int3_add(grid_position, grid_low);   // shifted to fit with the rest
     // the slot keeps its entry (its bone maps to it, CombineBones)
-    zox_setm(slot, PartPosition, int3_to_byte3(part_position));
-    zox_setm(slot, PartSize, int3_to_byte3(part_size));
+    zox_setm(slot, PartPosition, int3_to_ushort3(part_position));
+    zox_setm(slot, PartSize, int3_to_ushort3(part_size));
     zox_setm(slot, PartIndex, b->positions->length);
     body_build_fingers(world, b, slot, part);
     if (dbg_log) {
@@ -332,7 +344,7 @@ float body_parts_fit_scale(ecs* world, const CombinePositions* positions, const 
 
 // a slot's part's middle as placed (PartPosition, PartSize: the body's voxels)
 static inline float3 body_slot_middle(ecs* world, entity slot) {
-    return float3_add(byte3_to_float3(zox_getv(slot, PartPosition)), float3_scale(byte3_to_float3(zox_getv(slot, PartSize)), 0.5f));
+    return float3_add(ushort3_to_float3(zox_getv(slot, PartPosition)), float3_scale(ushort3_to_float3(zox_getv(slot, PartSize)), 0.5f));
 }
 
 // the scale its upper arms and forearms take for an arm metres long, its shoulder's middle to its palm's (the grip, as
@@ -367,7 +379,7 @@ float body_arm_scale(ecs* world, const body_build* b, float fit, float metres) {
 // the body's lists built again from its chest
 static void body_build_run(ecs* world, body_build* b, entity chest_slot, byte dbg_log) {
     *b->max_depth = 0;
-    *b->size = byte3_zero;
+    *b->size = ushort3_zero;
     resize_CombineList(b->voxes, 0);
     resize_CombinePositions(b->positions, 0);
     resize_CombineDepths(b->depths, 0);
@@ -401,12 +413,12 @@ static byte body_fits_place(ecs* world, entity vox, body_build* b) {
         moved = int3_add(moved, int3_sub(at, from));
         body_build_grow(b, at, size);
         b->voxes->value[k] = fits[k];
-        b->positions->value[k] = int3_to_byte3(at);
+        b->positions->value[k] = int3_to_ushort3(at);
         b->depths->value[k] = zox_getv(fits[k], NodeDepth);
         b->heights->value[k] = size.y;
         const entity slot = b->slots->data[k];
-        zox_setm(slot, PartPosition, int3_to_byte3(at));
-        zox_setm(slot, PartSize, int3_to_byte3(size));
+        zox_setm(slot, PartPosition, int3_to_ushort3(at));
+        zox_setm(slot, PartSize, int3_to_ushort3(size));
     }
     return made;
 }
@@ -455,7 +467,7 @@ void body_combine_system(iter* it) {
             continue;
         }
         byte max_depth = 0;
-        byte3 size = byte3_zero;
+        ushort3 size = ushort3_zero;
         entity_array_d* slots_used = create_entity_array_d(1);
         body_build build = { zox_getm(vox, CombineList), zox_getm(vox, CombinePositions), zox_getm(vox, CombineDepths),
             zox_getm(vox, CombineHeights), zox_getm(vox, CombineOver), slots_used, &size, &max_depth, 1,

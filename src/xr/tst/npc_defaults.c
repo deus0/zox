@@ -13,7 +13,7 @@ static inline float zox_tst_xr_wild_npcs() {
 }
 
 byte zox_tst_xr_npc_defaults_ready(ecs* world) {
-    const byte depth = block_depth, rate = character_spawn_rate_max, distance = character_spawn_distance;
+    const byte depth = block_depth, res = character_res, rate = character_spawn_rate_max, distance = character_spawn_distance;
     const byte lod_near = terrain_lod_near, lod_far = terrain_lod_far, vertical = world_height_default, grass = zox_grass_animation;
     const byte no_post = zox_disable_post_processing;
     zox_tst_xr_npcs_desktop = zox_tst_xr_wild_npcs();
@@ -27,6 +27,7 @@ byte zox_tst_xr_npc_defaults_ready(ecs* world) {
     zox_grass_animation = grass;
     zox_disable_post_processing = no_post;
     block_depth_set(world, depth);
+    character_res = res;
     return 1;
 }
 
