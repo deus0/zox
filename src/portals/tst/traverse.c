@@ -13,6 +13,8 @@
 //  - beside: next to the portal the wall is still wall
 //  - dither: pushed just into it and back out, over and over, it's never on neither side
 //  - sway: stopped as its eye comes out, its body still in, its head swaying back behind the portal doesn't take it back
+//  - edge: dropped in beside a floor one's edge, its eye out past it, it goes through all the same, not under the floor,
+//    and comes out of the wall facing the way it goes whichever way it faced
 //  - run: bash bsh/tst.sh portal_traverse
 #define zox_tst_pt_seconds 2.5
 
@@ -40,10 +42,12 @@ const zox_tst_pt_case zox_tst_pt_cases[] = {
     { "endless", { 4, 6, 4 }, { 0, 0, 0 }, { 0, 0, 0 }, { 4, 2, 4 }, { 0, 1, 0 }, { 4, 7, 4 }, { 0, -1, 0 }, zox_tst_pt_ceiling, 6 },
     { "dither", { 5.6f, 2.5f, 2 }, { 0, 0, 0 }, { 0, 0, 0 }, zox_tst_pt_xwall, zox_tst_pt_zwall, 0, 1 },
     { "sway", { 4, 2.5f, 2 }, { 0, 0, 0 }, { 12, 0, 0 }, zox_tst_pt_xwall, zox_tst_pt_zwall, 0, 1 },
+    { "edge", { 4.28f, 4, 4 }, { 0, 0, 0 }, { 0, 0, 0 }, { 4, 2, 4 }, { 0, 1, 0 }, zox_tst_pt_zwall, 0, 1 },
 };
 #define zox_tst_pt_count (sizeof(zox_tst_pt_cases) / sizeof(zox_tst_pt_cases[0]))
 #define zox_tst_pt_dither 10
 #define zox_tst_pt_sway 11
+#define zox_tst_pt_edge 12
 
 typedef struct {
     entity e;
@@ -78,6 +82,17 @@ static entity zox_tst_pt_portal(ecs* world, entity terrain, float3 at, float3 no
         level ? (float2) { 1, 1 } : (float2) { 1, 2 }, color_white, 0);
 }
 
+// a first person eye on a body, ahead of its middle
+static entity zox_tst_pt_spawn_eye(ecs* world, entity body, float3 position) {
+    const entity e = zox_new();
+    zox_set_parent(world, e, body);
+    zox_setv(e, LocalPosition3D, position);
+    zox_setv(e, LocalRotation3D, quaternion_identity);
+    zox_setv(e, CameraState, zox_camera_state_first_person);
+    zox_link(world, body, CameraLink, e);
+    return e;
+}
+
 byte zox_tst_portal_traverse_ready(ecs* world) {
     zox_tst_waiting = "the bodies to go through";
     if (!zox_tst_pt_spawned) {
@@ -97,13 +112,9 @@ byte zox_tst_portal_traverse_ready(ecs* world) {
             const zox_tst_tc_body body = { c->label, c->position, c->velocity, c->force.x != 0, { 0 }, { 0.2f, 0.49f, 0.2f } };
             zox_tst_pt_bodies[i] = (zox_tst_pt_body) { .e = zox_tst_tc_spawn_body(world, terrain, &body), .last = c->position };
         }
-        const entity swaying = zox_tst_pt_bodies[zox_tst_pt_sway].e;
-        zox_tst_pt_eye = zox_new();
-        zox_set_parent(world, zox_tst_pt_eye, swaying);
-        zox_setv(zox_tst_pt_eye, LocalPosition3D, ((float3) { 0.2f, 0.3f, 0 }));
-        zox_setv(zox_tst_pt_eye, LocalRotation3D, quaternion_identity);
-        zox_setv(zox_tst_pt_eye, CameraState, zox_camera_state_first_person);
-        zox_link(world, swaying, CameraLink, zox_tst_pt_eye);
+        zox_tst_pt_eye = zox_tst_pt_spawn_eye(world, zox_tst_pt_bodies[zox_tst_pt_sway].e, (float3) { 0.2f, 0.3f, 0 });
+        zox_tst_pt_spawn_eye(world, zox_tst_pt_bodies[zox_tst_pt_edge].e, (float3) { 0.3f, 0.3f, 0 });
+        zox_add(zox_tst_pt_bodies[zox_tst_pt_edge].e, Balanced);
         return 0;
     }
     zox_tst_clock_tick(&zox_tst_pt_clock);
@@ -167,6 +178,8 @@ void zox_tst_portal_traverse_check(ecs* world) {
     zox_tst_check(b[3].out_velocity.z < -50, "fast: it lost its speed");
     zox_tst_check(b[7].out_velocity.y < -0.5f && b[7].out.y > 6, "out of a ceiling: it didn't drop out of it");
     zox_tst_check(b[8].in_speed > 3 && -b[8].out_velocity.z > b[8].in_speed - 0.5f, "into a ceiling: its throw didn't become its way out");
+    const float3 faces = float4_rotate_float3(zox_getv(b[zox_tst_pt_edge].e, Rotation3D), float3_forward);
+    zox_tst_check(faces.z < 0, "edge: it came out of the wall facing back at it, [%.2f %.2f %.2f]", faces.x, faces.y, faces.z);
     zox_tst_check(zox_getv(b[9].e, Velocity3D).y < -15, "endless: it isn't falling faster and faster, [%.1f]", zox_getv(b[9].e, Velocity3D).y);
 }
 

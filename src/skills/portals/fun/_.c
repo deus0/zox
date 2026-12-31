@@ -113,7 +113,9 @@ static void portal_cast_aim(ecs* world, entity user, float3* position, float4* r
     *position = body;
     *rotation = zox_getv(user, Rotation3D);
     if (zox_has(user, RaycastAim)) {
-        *rotation = quaternion_from_between_vectors((float3) { 0, 0, -1 }, float3_normalize(float3_sub(zox_getv(user, RaycastAim), body)));
+        // its -z that way: right behind it too, where there's no one turn between the two
+        const float3 back = float3_normalize(float3_sub(body, zox_getv(user, RaycastAim)));
+        *rotation = quaternion_from_normal_up(back, fabsf(back.y) > 0.99f ? (float3) { 0, 0, 1 } : (float3) { 0, 1, 0 });
     } else if (zox_valid(camera)) {
         *rotation = zox_getv(camera, Rotation3D);
         const float3 eye = zox_getv(camera, Position3D), way = float4_rotate_float3(*rotation, (float3) { 0, 0, -1 });

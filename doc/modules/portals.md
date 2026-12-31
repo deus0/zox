@@ -174,6 +174,7 @@ Each eye sees through a portal from where that eye is (2026-12-25), so the other
 - **Multiview** (both eyes in one pass): on Vulkan the views are drawn an eye at a time and the portal picks its picture by the
   view's index. OpenGL's multiview programs can't draw one eye alone, so there portals are their colour
 - Its outlines follow the headset's: none while Post Processing is off, as in the eyes
+- **Out of a wall from a floor or a ceiling**: one that stands comes out facing the way it goes, never back at the wall
 - **Going through**: the eyes are what goes through, by the stick or by leaning in. They come out where they went in, turned with
   the pair, at the same speed (`xr_body_traversed_event`, src/xr/fun/body.c). The head's never pushed, so leaning back past
   twice `portal_lead` goes back through
@@ -246,7 +247,8 @@ a change here. The rest are in the suite.
 - `maths_quad3`: facing on any surface, through a pair and back, what counts as a crossing
 - `portal_link`: pairs, relinking, destroying, lifetimes, closing, opening in
 - `portal_traverse`: walking in, falling in, out of a floor, in at a ceiling and out of one, round and round between a
-  floor and a ceiling, 60 metres a second, a blocked way out, a shut portal, beside one, and standing on the line
+  floor and a ceiling, 60 metres a second, a blocked way out, a shut portal, beside one, standing on the line, and in by a floor one's
+  edge with its eye past it
 - `town_portal_pairs`, `town_portal_house`, `town_portal_places` (towns): which towns are paired and from both ends, the
   building round its portal each way, room for it in towns of every size that has one
 - `map_portal_marker` (towns): a portal house on a map marked with a doorway, one off it not

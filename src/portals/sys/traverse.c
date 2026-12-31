@@ -12,6 +12,9 @@ portal_lead early, back only twice that far behind: standing in a portal it does
 An eye moves without its body: a head settling as it stops, or turned round. Behind the portal it came out of like that, it
 isn't taken back: its body's moved out by as much instead, unless it's going back itself.
 
+Its eye's ahead of it, so one that steps in a floor's can be all in it with its eye past its edge: there its middle in it is
+it gone through too. It'd slip out under the floor otherwise, where that's thin.
+
 What a body holds (bones' handling) goes when it goes, in its hands as it was: until then it's in the portal's way ahead of
 it, as far as it's held. Let go of there, it goes through by itself.
 */
@@ -28,6 +31,19 @@ void portal_traversed_event(iter* it) {
     for (int i = 0; i < it->count; i++) {
         zox_remove(it->entities[i], PortalTraversed);
     }
+}
+
+// is a body's middle in a portal on a floor or a ceiling, past it: all of it past the one it's coming out of
+static byte portal_sunk(const quad3* q, const obb* box, byte exit) {
+    const float3 normal = quad3_normal(q), local = quad3_local(q, box->centre);
+    const float reach = obb_reach(box, normal);
+    return fabsf(normal.y) > 0.7f && fabsf(local.x) < q->half.x && fabsf(local.y) < q->half.y && local.z < (exit ? -reach : 0) && local.z > -reach * 2 - 0.5f;
+}
+
+// is one that stands, fallen in at a floor's or a ceiling's, coming out of a wall's facing back at it: it'd walk against its own flight.
+//  Which way round it comes out is only by how it was shot there
+static byte portal_faces_back(ecs* world, entity e, float3 in, float3 out, float4 rotation) {
+    return zox_has(e, Balanced) && fabsf(in.y) > 0.7f && fabsf(out.y) < 0.3f && float3_dot(float4_rotate_float3(rotation, float3_forward), out) < 0;
 }
 
 // what it holds comes with it, where it had it, now: its hands look for it this frame yet
@@ -154,6 +170,9 @@ void portal_traverse_system(iter* it) {
                 through = &doors[d];
             }
         }
+        for (int d = 0; d < count && !through; d++) {
+            through = doors[d].terrain == terrain && portal_sunk(&doors[d].in, &box, doors[d].e == exit) ? &doors[d] : NULL;
+        }
         if (through && !held) {
             const quad3* in = &through->in;
             const quad3* out = &through->out;
@@ -165,6 +184,9 @@ void portal_traverse_system(iter* it) {
                 const float3 from = position->value;
                 const float4 rotation_from = rotation->value;
                 rotation->value = portal_body_turn(world, e, &eye, turn, rotation->value, physics3_up(gravity));
+                if (portal_faces_back(world, e, quad3_normal(in), normal, rotation->value)) {
+                    rotation->value = quaternion_rotate(quaternion_from_axis_angle(float3_up, 180 * degreesToRadians), rotation->value);
+                }
                 there = obb_new(position->value, rotation->value, bounds->value);
                 position->value = float3_sub(quad3_carry(in, out, point), float4_rotate_float3(rotation->value, eye.offset));
                 position->value = portal_fit(out, &there, position->value);
