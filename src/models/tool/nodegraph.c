@@ -54,7 +54,7 @@ static byte model_tool_export(ecs* world, NodegraphToolRun* run, entity model, i
     const byte header[] = { 'Z', 'V', 'O', 'X', 1, depth, bounds.x, bounds.y, bounds.z, palette->length };
     const byte written = fwrite(header, 1, sizeof(header), out) == sizeof(header) &&
         fwrite(palette->value, sizeof(color_rgb), palette->length, out) == (size_t) palette->length &&
-        !save_voxel_node(out, (chunk_voxels) { (VoxelNode*) tree });
+        !save_voxel_node(out, tree);
     const int closed = fclose(out);
     if (!written || closed) {
         return 0;

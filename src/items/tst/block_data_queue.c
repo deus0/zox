@@ -54,7 +54,7 @@ byte zox_tst_block_data_queue_ready(ecs* world) {
         char* path = join_path(zox_get(realm, FolderPath)->value, filename);
         FILE* file = fopen(path, "wb");
         if (file) {
-            save_voxel_node(file, chunk_voxels_of(world, chunk));
+            save_chunk_voxels(world, file, chunk_voxels_of(world, chunk), zox_get(realm, BlockLinks));
             save_block_datas(file, zox_get(chunk, BlockDatas));
             fclose(file);
         }

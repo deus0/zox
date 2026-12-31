@@ -78,17 +78,6 @@ int chunk_edits_write(ecs* world, trees_buffer* to, int3 place, const ChunkEdit*
     return ok ? went : 0;
 }
 
-// a realm's block by its ID, 0 if it has none of it
-static entity chunk_edits_block(ecs* world, const BlockLinks* blocks, const byte* id, int length) {
-    for (int i = 0; blocks && length && i < blocks->length; i++) {
-        const char* name = zox_valid(blocks->value[i]) ? zox_get_name(blocks->value[i]) : NULL;
-        if (name && strlen(name) == (size_t) length && !memcmp(name, id, length)) {
-            return blocks->value[i];
-        }
-    }
-    return 0;
-}
-
 static byte chunk_edits_take_one(trees_cursor* from, int length, ChunkEdit* edit, byte* kind) {
     const byte* fixed = trees_take(from, 5);
     if (!fixed || fixed[0] >= length || fixed[1] >= length || fixed[2] >= length || fixed[4] & ~chunk_edit_has_known) {
@@ -124,7 +113,7 @@ byte chunk_edits_read(ecs* world, trees_cursor* from, const BlockLinks* blocks, 
         if (!id) {
             return 0;
         }
-        kinds[i] = chunk_edits_block(world, blocks, id, *size);
+        kinds[i] = realm_block_of_id(world, blocks, (const char*) id, *size);
     }
     ulong many;
     if (!trees_take_number(from, &many) || many > chunk_edits_most) {

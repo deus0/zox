@@ -33,7 +33,7 @@ One query, `[none] realms.Realm` and `[none] realms.RealmGeneratePending`, on `z
 ## Functions others use
 
 - `realm_generating(world, realm)` (fun/_.c): whether a realm generates or is held to start again. Used by
-  src/chunks/chunks3/io/sys/block_table.c, src/sky/sky3/sys/spawn.c, src/stats/sys/character.c,
+  src/sky/sky3/sys/spawn.c, src/stats/sys/character.c,
   src/games/sys/state.c, src/debug/dbg/realm_blocks.c, src/debug/tol/block_views.c, src/towns/dbg/maps_dump.c
   and by tests (zeland's, src/parts/tst, src/models/tst, src/terrains/voxel/tst)
 - `realm_generate_start(world, realm)` (fun/_.c): starts generating, or holds it pending when one already

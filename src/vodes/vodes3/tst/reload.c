@@ -12,6 +12,7 @@ static entity zox_tst_vodes_fixture_block(ecs* world, byte depth) {
     const entity block = zox_new();
     zox_setv(block, BlockIndex, 1);
     zox_set_parent(world, block, realm);
+    zox_set_name(block, "block_fixture");    // a chunk's file says its blocks by ID
     zox_link(world, block, BlockPrefabLink, prefab_static_instance_mesh);
     const entity model = spawn_vox_lods(world, realm, "fixture reload", depth, NULL);
     zox_link(world, block, ModelLink, model);
@@ -84,7 +85,7 @@ static byte zox_tst_grass_reload_ready(ecs* world) {
         FILE* file = fopen(path, "wb");
         zox_tst_check(file, "the fixture couldn't create its chunk file");
         if (file) {
-            save_voxel_node(file, chunk_voxels_of(world, zox_tst_reload_chunk));
+            save_chunk_voxels(world, file, chunk_voxels_of(world, zox_tst_reload_chunk), zox_get(zox_tst_reload_realm, BlockLinks));
             save_chunk_sections(file, NULL, NULL);
             fclose(file);
         }

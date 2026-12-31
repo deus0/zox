@@ -1,15 +1,7 @@
 #include "save.c"
 #include "load.c"
-#include "block_table.c"
 
 void zox_systems_chunksio(ecs* world) {
-    zox_system(
-        block_table_system,
-        zoxp_update,
-        [in] blocks.BlockLinks,
-        [none] realms.Realm,
-        [none] blocks.BlockTableDirty
-    );
     zox_system(
         chunk3_load_system,
         zoxp_load,

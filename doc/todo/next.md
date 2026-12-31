@@ -164,7 +164,7 @@ Previews are visual reports and marketing in one: screenshots and gifs of what t
 - natural towns: grass, stones, hedges (doc/design/towns.md)
 
 ## Unlimited blocks (needed about 2027-01-05 to 2027-01-12)
-- [ ] a realm has no limit of 255 blocks: 11 steps, 1 to 6 and the small nodes (10, 11) built, each chunk with a list of the blocks it holds, its voxels a byte ([the plan](../plans/unlimited_blocks.md))
+- [ ] a realm has no limit of 255 blocks: 11 steps, 1 to 7 and the small nodes (10, 11) built, each chunk with a list of the blocks it holds, its voxels a byte ([the plan](../plans/unlimited_blocks.md))
 - [ ] later, eights that are alike kept once and shared, found by their hash (2026-12-30, the same place in octrees.md). Counted on real chunks first
 
 ## Realm variety (tool: view_realm_blocks)

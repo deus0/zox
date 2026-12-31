@@ -23,7 +23,7 @@ ushort chunk_voxel(chunk_voxels voxels, byte depth, byte3 position);
 byte set_chunk_voxel(chunk_voxels voxels, byte depth, byte3 position, ushort block, byte clean);   // 0: no place left for its kind
 ```
 
-- **Numbers, not entities or plain bytes.** Readers want the number: tables, grids and uvs go by it. An entity is 8 bytes and one more lookup each. A list of
+- **Numbers, not entities or plain bytes**, until step 8 puts the blocks there. Readers want the number: tables, grids and uvs go by it. An entity is 8 bytes and one more lookup each. A list of
   bytes (`zoxc_bytes`) is saved as any value is, but these numbers mean nothing in a file, where the IDs go. A number doesn't move while its realm is loaded (step 8)
 - **It grows** in `set_chunk_voxel` alone: the block is looked for from the first, added at the end if it isn't there. Generators and edits all write
   by it, on worker threads. A file brings its list with its tree
@@ -69,12 +69,13 @@ nowhere near: over three loaded worlds, flown over, a chunk holds 1 or 2 kinds a
   a border whose chunk went are realm numbers already
 - **Coarse lods**: an open node's value is its children's commonest, a place in the same list. It picks the same child as before
 - **Models** hold colours of their palette: no list, nothing changes
-- **2D** gets the same list and two functions for `TileNode`, in its own step (8). Until then its node keeps two bytes, and numbers under 256
+- **2D** keeps its node of two bytes and its numbers under 256: they are places in its tilemap (2026-12-31)
 
 ## The file
 
 ```text
-list      how many, then each block's ID (its length, 1 byte, and its text), empty for air
+mark      4 bytes, so a file from before is told apart
+list      how many past air, then each block's ID (its length, 1 byte, and its text)
 tree      each node: its place (1 byte), has children (1 byte), as now
 sections  as now
 ```
@@ -181,6 +182,32 @@ A plain list would be about 45 there: 24 bytes on every chunk and 16 a link, all
 - Without the type to look at, a chunk's grid at full detail is filled in 3 us and not 14, a lod coarser in 1.04 and not 0.89
 - The opengl build says 20 in a hundred more for spawning those 768. That is `water_flow_edits_system`, which reads no voxel and is the same instructions in both, at another address
 
+## The list holds blocks
+
+Decided 2026-12-31, step 8. A chunk's list has the block entity of each kind it holds, not the realm's number for it:
+
+```text
+voxel (a byte)  >  its chunk's list (ChunkBlocks)  >  the block  >  what it is, drops, glows, its tile, its ID
+```
+
+- **No number says which block it is.** So a realm has no limit, none is given out again as blocks change, and `block_index_max` goes
+- **`chunk_voxel` gives a block, `set_chunk_voxel` takes one**, 0 is air. An edit in the queue, a ray's hit and a generator's block are the same
+- **A list and not a hash table**: a voxel is already a place in it, so it's one read
+- **`BlockIndex` becomes `TilemapIndex`**, with the tilemap in textures: where its tiles are, given to blocks with cube faces alone. A byte, so 255 looks,
+  as many blocks as you like. A block that is a model needs none. 2D's tiles keep theirs, theirs is a tilemap's too
+- **What was looked up by number** (`link_table`: does it stop light, is it a liquid) is asked by block. A block asked twice in a job is remembered, as now
+- **A mesh's grid** mixes 27 chunks, so it has a list of its own: each chunk's places are turned into the grid's as they're filled in. It's what the graphics card's
+  grid does already ([step 5](#steps)), so that one takes the list as it is and looks for nothing
+- **What it takes**: 6 bytes more a kind in a chunk's list. 1 or 2 kinds as a rule, 5 at full detail: 6 to 30 bytes a chunk
+- **A block that's deleted** while a chunk holds it reads as air
+
+In this order, each its own commit, light and meshing timed before and after:
+
+1. **The file with its list** (step 7), so a saved chunk knows IDs and no numbers
+2. **The grid's own list**, still of numbers. Nothing changes in what's drawn
+3. **Blocks in the list**: readers, writers, edits, tables
+4. **The name**: `TilemapIndex`, moved to where the tilemap is
+
 ## Steps
 
 1. **Tables by the realm's length**, asked as a block is met. Built: a chunk's materials 2.8 to 1.0 us, no cost goes up with the realm
@@ -206,10 +233,9 @@ A plain list would be about 45 there: 24 bytes on every chunk and 16 a link, all
      loading. A step of streaming has the same middle, its least is 7 more. Both halves together cost a ray up to 6 more. A chunk's materials take 0.96 us, 0.89
      and 0.83 before: a look in the list at each node
    - **Bytes**: a chunk of the three worlds is 1155 in its tree (64 to 78 nodes of 16) and 28 more for its list, 24 of them the component. At full detail 5800 and 29
-7. **Files with their list**. Test: a chunk saved, the realm's blocks shuffled and one taken out, the chunk read
-   - `load_voxel_node` hands its child as `voxels.tree`, so `chunk_blocks_clear_unused` called from inside it would move only that child's places. It can't while a
-     file holds a byte, it can once that's wider: fill the list before the tree is read, and clear nothing on the way
-8. **`BlockIndex` two bytes**, a number kept once given, 2D's list. The light, edit, collision and ray tests run with 300 blocks before theirs
+7. **Files with their list**. Built: a file says its blocks by ID, `blocks.txt` and the rewriting of saved chunks are gone. Tests: `block_shifts`, `block_gone`,
+   `chunk_file_cut`
+8. **A chunk's list holds the blocks themselves**, and `BlockIndex` is only a place in the tilemap ([below](#the-list-holds-blocks))
 9. **`ChunkEdits`** and a room, tested with a realm past 255
 10. **The smallest voxels by eight**, and
 11. **a node of 8 bytes**, together in three commits: the links out of the tree, everyone reads a node by value, the node itself. Built ([above](#the-small-nodes-after-it)).

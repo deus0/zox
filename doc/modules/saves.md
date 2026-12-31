@@ -34,7 +34,6 @@ publication lets HUDs emit `ScreenReady`; render-texture creation still uses its
 | File | What | Written | Read |
 |---|---|---|---|
 | `realm.txt` | seed, name, seconds played, last played, time of day, height, trees of blocks or not, taken over in a room or not | a new realm, loading it, ending a game | the load menu, loading |
-| `blocks.txt` | each block index's persistent ID, a line each | after the realm's blocks generate | the same, to remap chunks |
 | `chunk_<x>_<y>_<z>.dat` | a chunk's voxels and block data | edited chunks, on save | the chunk streaming in |
 | `edits_<x>_<y>_<z>.dat` | what was done to a chunk's blocks, the last of each ([below](#edits-files)) | as it's done, added at its end | all as the realm's terrain is made |
 | `player.journal` | the player's character tree: place, seed, bed, stats, skills, quests, items, slots, portals | its changes, each save phase | a continued game |
@@ -48,9 +47,8 @@ Each but the journals is written beside itself first (`<file>.new`) and takes th
 
 A client's realm has none, till it takes its room over (2026-12-30). Its `FolderPath` is set then and `FolderBegun` put on it, and each module that saves begins there by an observer of that:
 
-1. chunks3 writes `blocks.txt`, the order of its blocks, and puts chunks from before in that order
-2. once that's done every edit is written, each file whole, and so are the chunks that were edited and are there. An edit of a chunk that isn't there waits for it, as its file is older or none. What the folder had of a block nobody edited since is put in the world
-3. each player's character begins its journal, and so do their pals
+1. every edit is written, each file whole, and so are the chunks that were edited and are there. An edit of a chunk that isn't there waits for it, as its file is older or none. What the folder had of a block nobody edited since is put in the world
+2. each player's character begins its journal, and so do their pals
 
 tst: network_edits_kept, character_folder_begun
 
@@ -74,27 +72,23 @@ taken 0
   tooltip.
 - tst: realm_info, menu_flow (the typed name saved).
 
-### blocks.txt
-
-A line an index, the block's persistent ID: `block_dirt`, a second dirt `block_dirt_2` (`block_id_of`, src/blocks/fun/_.c).
-It is the block's entity name under its realm, the same each load whatever its seed or look. Voxels store their block's index in the realm's `BlockLinks`; when blocks are
-added or reordered the indices move, so a realm compares its saved table with its blocks and rewrites its saved
-chunks through a remap (src/chunks/chunks3/io/sys/block_table.c). A block gone from the realm loads as air.
-A table from before IDs (`<name> <seed>` a line) reads as the first block of each name.
-tst: block_gone (3 blocks, one gone), block_shifts (a world saved and loaded as blocks are added, shuffled and removed), block_table_older,
-block_table_remap.
-
 ### chunk files
 
-Binary (src/chunks/chunks3/io): the octree, then sections.
+Binary (src/chunks/chunks3/io): a mark, the blocks it holds, the octree, then sections.
 
 ```
-octree    each node, depth first: value (1 byte), has children (1 byte), then its 8 children if it has
+mark      4 bytes, "zch" and 1: a file without it is from before the list and is refused
+list      how many kinds of block (1 byte), then each one's ID: its length (1 byte), its letters
+octree    each node, depth first: its place in the list (1 byte, 0 air), has children (1 byte), then its 8 children if it has
 sections  zero or more, until the file ends:
           1: id (1 byte), size (2 bytes), then size bytes
-          2: id (1 byte), then an octree as above
+          2: id (1 byte), then an octree as above, its values as they are
 ```
 
+- **The list** is the chunk's own (`ChunkBlocks`), so the file doesn't know its realm's numbers and blocks can be added or reordered freely. A block's ID is its
+  entity's name under its realm: `block_dirt`, a second dirt `block_dirt_2` (`block_id_of`, src/blocks/fun/_.c), the same each load whatever its seed or look.
+  One the realm no longer has loads as air. tst: block_gone (3 blocks, one gone), block_shifts (saved and loaded as blocks are added, shuffled and removed)
+- **A file that can't be read** (cut, damaged, from before the list) is left alone and its chunk made again from the seed. tst: chunk_file_cut
 - Section 1, block data: the chunk's `BlockDatas` buffer as it is in memory: entries of position (3 bytes), length
   (1 byte), data (1 to 255 bytes). For the few voxels that need data: a bed's or door's direction (its base), a
   filler's offset back to its base, later a door's state or a sign's text. A larger thing (a chest's items) would
@@ -102,7 +96,7 @@ sections  zero or more, until the file ends:
   A block with `BlockPlacer` (a turret) has who placed it after its first byte: 1 + the player's index, as their journal goes by
   (`multi_block_place_by`), 0 no one.
 - Section 2, what's switched on: the chunk's `ActiveOctree` (a door open, a gravity cube on), as the voxels' octree.
-- A chunk with no block data, or nothing on, writes no section for it: its file is its octree only.
+- A chunk with no block data, or nothing on, writes no section for it: its file ends with its octree.
 - An unknown section id stops the read (a warning), so new sections can follow.
 - Only edited chunks save (`Edited`, chunk3_save_system); unedited ones regenerate from the realm's seed.
 - An edited chunk is written when a voxel changes (`ChunkUpdate`), or when only its block data changes (a door
@@ -484,6 +478,6 @@ final run.
 
 ## Sizes
 
-- realm.txt: a few dozen bytes. blocks.txt: a line a block (~50 blocks).
+- realm.txt: a few dozen bytes.
 - A chunk: 2 bytes a node; a flat or empty chunk is a few bytes, a busy one a few kb. Block data adds 3 bytes and
   4 + length an entry, only for chunks that have any.

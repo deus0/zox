@@ -78,7 +78,6 @@ zoxc_byte(BlockLight);      // light a block gives off, 0 none (glow stone), it 
 zoxc_byte3(BlockLightOffset); // where from, blocks from its base (a street lamp's head), turned with it; none: its base
 zoxc_float3(BlockFire);     // flames rise from here, blocks from its middle, turned with it (vodes3/eve/fire.c)
 zoxc_color(BlockFireColor); // theirs
-zox_tag(BlockTableDirty);   // a realm's block indices changed, its saved chunks remap (chunks3/io/sys/block_table.c)
 zoxc_byte(BlockModel);
 zoxc_byte(BlockCollider); // zox_block_air | zox_block_solid | zox_block_open (solid unless switched on) | zox_block_stairs
 zoxc_byte(BlockMaterial);  // zox_block_material_*: what a cube block's faces draw with, and a ChunkMaterial's blocks
@@ -204,7 +203,6 @@ void zox_components_blocks(ecs *world) {
     zoxd_byte3(BlockLightOffset);
     zoxd_float3(BlockFire);
     zoxd_color(BlockFireColor);
-    zoxd_tag(BlockTableDirty);
     zoxd_byte(BlockModel);
     zoxd_byte(BlockCollider);
     zoxd_byte(BlockMaterial);

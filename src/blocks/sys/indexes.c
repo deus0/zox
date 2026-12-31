@@ -61,7 +61,6 @@ void realm_blocks_dirty_system(iter* it) {
         }
         zox_remove(e, BlocksDirty);
         zox_add(e, BlocksTilemapUpdate);
-        zox_add(e, BlockTableDirty);
     }
     zox_sys_on_end();
 } zoxd_system(realm_blocks_dirty_system);

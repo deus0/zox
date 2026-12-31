@@ -18,7 +18,7 @@ One line each, its next step named. One that stops with work left has it handed 
 | new blocks from graph files, one a task, by the local model | 0.3 item 12 | more of them |
 | the last systems off the main thread by the local model, fewer phases beside it (14, from 20) | 0.3 item 9 | poses in the update |
 | an art pass on the people, a woman and a man as a base for the genes | 0.3 item 25 | Eve to the peak first, 95 in a hundred and more of the reference at each spot, then genes change proportions (2026-12-30). Her face is at its peak and stays as it is, abs and shoulders too. Next pelvis and seat again, a lower waist and hips, breasts that hang, calves, feet, then Adam. Then the layers film and clothes |
-| unlimited blocks ([unlimited_blocks.md](../plans/unlimited_blocks.md)): steps 1 to 6, 10 and 11 of 11 are in: a chunk lists the blocks it holds, its voxels are a byte and a node is 8 (2026-12-31) | [next.md](next.md) | files with their list (step 7) |
+| unlimited blocks ([unlimited_blocks.md](../plans/unlimited_blocks.md)): steps 1 to 7, 10 and 11 of 11 are in: a chunk and its file list the blocks it holds, its voxels are a byte and a node is 8 (2026-12-31) | [next.md](next.md) | the list holds the blocks themselves (step 8), then rooms (9) |
 | clothes that fit the body that wears them ([clothes_fit.md](../plans/clothes_fit.md)) | 0.3 item 0 | rests (2026-12-30): steps 1 and 2 are in, cloth that falls, folds and garments as files. Goes on when the new bodies are in the game |
 
 ## Paused

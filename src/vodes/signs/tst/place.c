@@ -100,7 +100,7 @@ static inline void zox_tst_splace_check_file(ecs* world, entity chunk) {
     char* path = join_path(zox_get(zox_tst_world_realm, FolderPath)->value, filename);
     FILE* file = fopen(path, "wb");
     if (file) {
-        save_voxel_node(file, chunk_voxels_of(world, chunk));
+        save_chunk_voxels(world, file, chunk_voxels_of(world, chunk), zox_get(zox_tst_world_realm, BlockLinks));
         save_block_datas(file, zox_get(chunk, BlockDatas));
         fclose(file);
     }

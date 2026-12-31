@@ -6,3 +6,4 @@ byte file_exists(const char *path) {
 void get_chunk_filename(char* out, const int3 position) {
     sprintf(out, "chunk_%i_%i_%i.dat", position.x, position.y, position.z);
 }
+#include "list.c"

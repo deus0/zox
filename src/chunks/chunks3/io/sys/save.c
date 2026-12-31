@@ -1,20 +1,26 @@
 // a node and all below it, 0 if it's all written
-static byte write_voxel_node(FILE* out, chunk_voxels voxels, VoxelNode node) {
-    // its realm's number, a byte in the file, and if it has children
-    const byte saved[2] = { chunk_block_of(voxels, node), octree_is_open(node) };
+static byte write_voxel_node(FILE* out, VoxelNode node) {
+    // its place in the chunk's list, and if it has children
+    const byte saved[2] = { octree_value(node), octree_is_open(node) };
     if (fwrite(saved, sizeof(byte), 2, out) != 2) {
         zox_loge("[write_voxel_node] Failed to write a node.");
         return 1;
     }
     byte result = 0;
     for (byte i = 0; octree_is_open(node) && i < octree_length; i++) {
-        result |= write_voxel_node(out, voxels, octree_child(node, i));
+        result |= write_voxel_node(out, octree_child(node, i));
     }
     return result;
 }
 
-byte save_voxel_node(FILE* out, chunk_voxels voxels) {
-    return !voxels.tree || write_voxel_node(out, voxels, *voxels.tree);
+// a tree alone, a model's: 0 if it's all written
+byte save_voxel_node(FILE* out, const VoxelNode* tree) {
+    return !tree || write_voxel_node(out, *tree);
+}
+
+// a chunk's list (io/fun/list.c) and its tree, 0 if they are all written
+byte save_chunk_voxels(ecs* world, FILE* out, chunk_voxels voxels, const BlockLinks* blocks) {
+    return !voxels.tree || !save_chunk_list(world, out, voxels.blocks, blocks) || write_voxel_node(out, *voxels.tree);
 }
 
 void chunk3_save_system(iter* it) {
@@ -64,7 +70,7 @@ void chunk3_save_system(iter* it) {
             continue;
         }
         spin_lock_read(&lock->value);
-        save_voxel_node(file, voxels);
+        save_chunk_voxels(world, file, voxels, zox_get(realm, BlockLinks));
         save_chunk_sections(file, datas, actives);
         spin_unlock_read(&lock->value);
         zox_file_end(file, path);

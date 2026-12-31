@@ -88,7 +88,6 @@ static byte zox_tst_network_edits_kept_ready(ecs* world) {
         RealmInfo info;
         zox_tst_check(load_realm_info(zox_tst_nkept_folder, &info) && info.taken && info.seed == zox_tst_nkept_seed,
             "its info says seed [%u] taken [%i]", info.seed, info.taken);
-        zox_tst_check(zox_tst_nkept_has_file(zox_tst_nkept_folder, "blocks.txt"), "its blocks' order isn't saved");
         const byte news = zox_getv(zox_tst_nkept_player, NetNews);
         zox_tst_check(news == net_news_kept, "its player was told [%i], not that it's saved", news);
         // closed, and opened again from its folder

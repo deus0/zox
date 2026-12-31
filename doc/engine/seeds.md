@@ -31,4 +31,4 @@ With `seed_of` each generator's seed depends only on the realm's seed and its ow
 - A system's own randomness inside a generator (a dungeon's rooms) draws a stream from its seed: `seed_stream`,
   `seed_next` (same file)
 
-Saves name blocks by their persistent ID, not their seed (doc/modules/saves.md, blocks.txt).
+Saves name blocks by their persistent ID, not their seed (doc/modules/saves.md, chunk files).
