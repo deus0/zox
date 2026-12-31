@@ -194,6 +194,13 @@ Design and examples are in [Engine arguments and terminal commands](../engine/ar
 - 2D rendering tests
 
 ## Gizmos, Debug and Tools
+- [ ] a graph in another is one way for every module (2026-12-31): a texture's names a graph and runs its steps (src/nodes/fun/sub.c), a model's names a file, takes values for what's in it and
+  has a copy of its own (src/nodes/io/lines.c). The values are what textures lack, the names what models lack
+- Voxelize polygon models (2026-12-31): a tool that makes a mesh (`.obj`) into voxels at a depth, written as a `.vox` (`write_vox`, src/models/io/write.c)
+	- first Eve's reference, kept in the project to compare her with later. It's CC BY 4.0 (David Onizaki), so its credit is kept beside it and in the credits, and it isn't in the
+	  game itself
+	- then a density check, ours against it at the same depth: how full each slice and each part is, where one has voxels and the other has none
+	- later for bringing in other models
 - `--export` as an .obj for Blender, its uvs and colours too, when it is needed ([export](../howto/export.md))
 - A skeletons gizmo in the "gizmos" ui: toggle the bones, their transparency, a face view to debug the meshes; F6
   toggles the bone debugs

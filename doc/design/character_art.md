@@ -62,10 +62,64 @@ An eye says that something is off and seldom what. So a body is held against a r
 - **By spots.** A camera looks at one place, a hip or a cheek, and each point of the surface gets two answers: how far in front of the reference's it is, and whether it faces the same way.
   Two pictures (blue sticks out, orange falls short; red faces wrongly) and two scores in a hundred
 
+- **By its edges.** Up the height, how far each edge is from the middle on both, in numbers (`view_body --only edges`). It's the one that says what to change
+
 Facing matters more than it sounds. A seat with four fifths of its surface in place could still look wrong, because light shows which way a surface turns. The places where one form runs into the
 next, seat into thigh or neck into shoulder, are where people see it first.
 
 A reference is only compared with. Its broad shapes are learnt from, none of it is copied, and it's never in the game or its repository.
+
+### Edges that flow
+
+A clean body has few, long curves: hip to knee, knee to heel, neck to shoulder. One that's nearly right and still looks lumpy has curves that turn too soon, and a score of the whole hides it. Read the
+edges down a column instead:
+
+| What the numbers do | What it is |
+|---|---|
+| + then - along one edge | a curve that turns too soon: a form ends at once where it should taper |
+| + on one side and - on the other, all along | a bone in the wrong place, no muscle will mend it |
+| the same width, but higher or lower | a form that sits at the wrong height, its size is right |
+| - on both sides | too thin there |
+
+Then find what makes that edge: take out one line of a graph at a time and read it again. Mostly a single line moves it and the rest do nothing, so there's no need to guess. Two from Eve:
+
+- The gap between her legs closed too low. Of twelve things one closed it, a thin layer of fat all round each thigh. It lies on the outside now
+- Her thigh went straight down and then in at once over the knee. Of thirteen muscles one made that edge, and its widths fell from 0.118 to 0.027 over its last half. Ending at 0.066 it runs into the
+  knee, within a voxel of the reference from hip to calf
+
+Smoothing the skin a lot isn't a way there. It takes the bumps and the form with them, and she got thinner and worse with each step of it. A little of it once the forms are right does help, see below.
+
+### A calm surface
+
+How near a body is to a reference and how clean it is are two questions. The second is asked of any body (`view_body --only quality`), and a good sculpt says what the answer should be: how far each place turns
+away from what's on both sides of it, and how far the outlines bend in all. A plain round limb is 0.
+
+- The reference looked cleaner than Eve long after she was near it. The picture showed why: thin lines down her thighs and calves, where one muscle meets the next, and one across the knee
+- Look at the finer grain (`--depth 9`). A coarse one hides seams that a light finds later
+- Smoothing wide takes seams away and wears the body thin with them: her outline fell from 93 to 79 in a hundred the same. Smoothing that gives back the volume it takes (`keep=1` on the skin) leaves only the
+  seams gone: with `soft` at 0.25 her outline stayed, and she came nearer to the reference too
+- The lines that were left were ridges of muscle, which the skin was never let under. Free to settle over them too, her surface came close to the reference's: 27 in a hundred lumps at depth 9 where it was 30, the reference has 22
+- A valley that's part of the form (down a chest, a seat) and small forms (a foot) are as narrow as a seam, so they're told to settle less. So is a wrist: the numbers leave arms out and said all was well, the picture showed hands with no wrists. Always look at the whole figure
+- Do it last. On forms that are wrong it only hides them
+
+### Eyes
+
+An eye that's only painted on looks flat from three quarters and from the side. An anime eye needs a little anatomy, four things, and they have to read with no paint on them:
+
+- **The socket** is cut into the head, wider than the eye and open at the bottom, where it runs into the cheek with no rim
+- **The eye is a piece of its own, set back in there and nearly flat.** Anime eyes are too tall and wide for a ball: a round one big enough bulges out of the face. Models either use a flat or slightly hollow
+  piece, or have no eyeball at all and paint the white on the back of the socket. It has to be smaller than its socket, one that's wider comes out at the side of the face
+- **The upper lid is a ledge** out over the eye, highest over the iris and running past the outer corner. The shadow under it does more for the eye than any colour
+- **The lashes** are the ledge's edge, one thick dark arch and a flick at its outer end. The lower lid is a short soft line
+
+Then the paint: the white, darker under the lid, an iris with a dark rim, dark above and light below, a pupil and one light. White shows below the iris as well, or it looks like it drips.
+
+A slightly hollow eye has a use of its own: from the side the iris stays in sight, and it seems to look at whoever looks at it. Many models get the same with a second shell turned inside out, which voxels have no need of.
+
+- Look at the form alone first, all its `mark` lines taken out. No eyes there means no eyes later
+- In a graph: `strand hole=1` the socket, a `strand` with `flat=0.3` the eye, a `strand` with a `bow` forward the lid, then the marks. A mark goes round under a ledge too
+- Read on it: [flat and solid eyes](https://cgpaws.substack.com/p/customizing-3d-eyes-for-vrm), [eyes from the side](https://80.lv/articles/here-s-how-you-make-3d-characters-eyes-look-prettier-from-the-sides),
+  [the inside out shell](https://80.lv/articles/tutorial-achieve-3d-anime-eye-effect-from-side-view)
 
 ### Nudging
 
@@ -83,6 +137,8 @@ It can't invent a shape. Where a muscle is missing it bends its neighbours to co
 - **Round forms are mostly fat.** A seat's round shape is its pads and the fold under them, not the muscle's outline
 - **Fat is of two kinds.** What clings follows the muscle under it, what hangs has the shape gravity gives it. A hanging form drawn as a dome looks like a ball stuck on
 - **Forms need an end.** Full muscles with valleys between them read as a body. Even ones that melt together read as a tube
+- **A muscle's last width is the curve.** What a strand is at its thin end decides if it runs into the next form or stops above it
+- **When both scores stand still, change the measure.** Eight tries at sizes gave nothing, the edges gave the next five points
 - **One part is never right alone.** A fixed hip looks off until the thigh and waist by it are fixed too
 - **Turn it.** The front is the easiest side, most mistakes are at the side, at the back or three quarters round
 - **Anime isn't loose anatomy.** It has fewer forms, and they have to be in the right place all the more
@@ -96,6 +152,7 @@ All but the last are one tool, `view_model` ([tools.md](../engine/tools.md)), wh
 | silhouette, grey, smooth, groups | the looks to judge by: black, one colour, no steps, each muscle group in a colour of its own |
 | sheet | many angles or values in one picture |
 | silhouette with over | two silhouettes on each other, scored and measured |
+| `view_body` | the one to run after each change: the layers beside the mesh, the outline, the edges, the score, and how clean its form is |
 | over, spot | held against a mesh, whole or a place at a time |
 | layers | one film: bones, then muscle, fat and skin grow over each other as she turns |
 | post | a slow turn and large stills, to show |

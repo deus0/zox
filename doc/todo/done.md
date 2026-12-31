@@ -10,6 +10,8 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-31 [2D] water in tile worlds: drawn by a material of its own, swum in, leapt out of, splashed into (tst liquid_mesh2 tile_water swim2)
 - 2026-12-31 [2D] backdrops: a terrain far behind another, hazed, made round who the other's made round (tst backdrop2)
 - 2026-12-31 [sky] clouds behind a 2D world, a graph's pictures (tst clouds2)
+- 2026-12-31 [parts] Character Res, a slider under Block Res: how fine bodies are, 1 to 7, whatever the blocks are at ([settings.md](../modules/settings.md))
+- 2026-12-31 [parts] a body one graph grows whole is cut into the game's parts, put together at their joints and played as any other: Eve and Adam are kinds of character in zoxel ([parts.md](../modules/parts.md), tst flesh_part, combine_far)
 
 ## 2026-12-30
 - 2026-12-30 [chunks] a voxel's entity (a plant, a door) is in a table on its chunk and not in the chunk's tree, so a node is its children or a value and every octree function lost its type. First of the small nodes'

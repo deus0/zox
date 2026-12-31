@@ -6,6 +6,13 @@ Characters, bodies, physics, combat: features to do, by module. The near queue i
   (src/pals/fun/icon.c, ui/portrait.c), so any character has one and pals just use it
 - Npcs in towns wear random hats (a third none), hats generated per realm with node graphs
 - More variation in town humanoids; female humanoids
+- Eve's eyes, a polish pass of their own (2026-12-31, for later), Adam's after hers. How an anime eye is built is in [character_art.md](../design/character_art.md)
+	- the inner side of the eyelids has a colour of its own: white shows there now and looks unnatural
+	- the eyes are still a little flat: more of a curve, gently out, without popping as the round ones did
+	- how they read at each Character Res, her head is about 10 voxels tall at 4 and 40 at 6
+- The npc spawn settings into the realm itself (2026-12-31), as what people cost is decided there most now. `Npc Spawn` (how many) and `Npc Range` (how far)
+  are the app's, in the settings' World tab (src/npcs/sys/settings.c, `character_spawn_rate_max`, `character_spawn_distance`): a component each on the realm, saved
+  with it, as its `WorldHeight` is
 - Age as part of how everyone is generated: hunch, skin and pace by their years (2026-12-28, an elder's kind sets its own now)
 - Shirts and shorts look too samey: an art pass, more distinct silhouettes, trims and patterns, adding blueprint
   model nodes if the current boxes, bevels and paint can't make them
@@ -65,6 +72,12 @@ Characters, bodies, physics, combat: features to do, by module. The near queue i
   as it turns or runs, and settles. It lies on the head, neck and shoulders and never goes through them, and wind and water move it. The same thing carries a scarf, a coat's hem,
   a tail, long ears. By forces on the points, as bodies are ([physics.md](../design/physics.md)). Close up only, further off it's still. zixel's hair trails in its poses already, the look to
   match. First one long lock on a bare head that turns
+- [ ] war paint (2026-12-31), once the new people are in the game: stripes, a band over the eyes, a handprint, painted on the skin by the same `mark` lines that paint eyes. A file each, worn over the skin
+  as hair is, so it goes on anyone and shows where clothes don't. Its colours and shapes by a tribe, a guard's town or a player's own pick, and it washes off in water
+- [ ] Eve's hair, parked 2026-12-31 until she's in the game. It sits close to her head now and its locks can be told apart, but it doesn't look good: pits, ragged edges, small holes. More numbers
+  won't fix that. Each lock is stamped into the voxels over the ones before it. Next try: lay all locks out first and make one smooth shape of them, as her skin is made, so two locks meet in a clean crease
+- [ ] hair that grows by itself (2026-12-31), after today's locks look good: from roots over the scalp, each strand by its length, its weight, how curly it is and what it lies on, and strands near each other
+  gather into locks. Then a haircut is a cut, the growing spell only adds length ([skills.md](../design/skills.md#hair-growth)), and genes set the rest
 - Crouch polish (doc/modules/bones.md, tst crouch, bash bsh/tools/walk.sh)
 	- the upper body leans a little ahead crouched (the spine's lean is XR's now and owns the root's place: share it)
 	- a smaller collision body crouched (Bounds3D lower, stand up only with room above), to fit under low gaps
