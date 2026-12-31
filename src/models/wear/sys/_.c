@@ -6,7 +6,7 @@ static void zox_systems_wear(ecs* world) {
     zox_system(
         model_wear_system,
         zoxp_update,
-        [in] models.ModelRun,
+        [out] models.ModelRun,
         [none] models.GenerateWear,
         [none] !models.WearAverage,
         [none] ?Prefab,

@@ -30,7 +30,8 @@ block box voxel=wood position=2,8,2 size=12,2,12
 - A module says what can be written with a `NodeLine` on each kind's tag and on the tag of what a file is, tables of its own:
   [models' are here](../../src/models/io/lines.c), [textures' here](../../src/textures/io/lines.c). There's no list in the reader.
 - Files in `res/graphs`, the engine's and its game's, are loaded as the app starts ([graph_file.c](../../src/models/eve/graph_file.c)).
-  A `block` is spawned in each realm ([blocks.md](../patterns/blocks.md)).
+  A `block` is spawned in each realm ([blocks.md](../patterns/blocks.md)), an `item` with a `slot` too, a cloth
+  ([parts.md](../modules/parts.md#a-cloth-as-a-file)).
 
 ## Full form
 

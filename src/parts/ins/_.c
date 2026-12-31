@@ -17,3 +17,4 @@
 // gear and the Parts window
 #include "parts_window.c"
 #include "realm_equip.c"
+#include "graph_clothes.c"

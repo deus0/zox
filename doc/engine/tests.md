@@ -1,5 +1,6 @@
 # Tests
-| `wear_fit` | four bodies of boxes (thin, wide with an arm against its side, long in the leg, wide over small hips) and a cloth whose graph is a wear node | no voxel of skin out in the air under it, none of it joins two parts that aren't, a cloth a body and one body like another gets the same | `bash bsh/tst.sh wear_fit` |
+| `wear_fit` | four bodies of boxes (thin, wide with an arm against its side, long in the leg, wide over small hips) and a cloth whose graph is a wear node and an edge | its cuffs are the ends of each arm's own cloth, no voxel of skin out in the air under it, none of it joins two parts that aren't, a cloth a body and one body like another gets the same | `bash bsh/tst.sh wear_fit` |
+| `cloth_drape` | a wide box over a narrow one and a tube of cloth let fall on them, a grid set by hand | it hangs straight from the wide one, is in neither, and the same again is the same | `bash bsh/tst.sh cloth_drape` |
 
 A test runs the real program: it boots a game or a sample, waits for the world to be ready, checks it, and exits.
 

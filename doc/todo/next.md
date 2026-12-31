@@ -137,6 +137,8 @@ Previews are visual reports and marketing in one: screenshots and gifs of what t
 - [ ] Block Res 7 (128 voxels a side of a block, a body is depth 10 there), the usual one on a strong card some day. The slider ends at 6 and 4 is the default.
   Four times the faces and up to eight times the voxels a step, so the small nodes come first ([plan](../plans/unlimited_blocks.md)). Then measured at 5, 6 and 7:
   memory, a mesh and a body's combine in time, and which lods show it. Bodies, clothes and blocks are made from graphs, so they need no new art
+- [ ] voxels drawn smooth by marching cubes, a way to draw a mesh beside today's blocks (2026-12-30), chosen by the game or the model: its memory, its time to build and how it
+  meets its neighbours at another lod come first. `view_model --smooth` shows how a model would look
 
 ## Settings (doc/design/settings.md)
 - [ ] the main menu turns settings down if it lags, a step at a time and told with an Undo ([settings.md](../design/settings.md#lag)).

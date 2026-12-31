@@ -1,4 +1,4 @@
-// a hood, worn over a head in its hat slot: its cloth's own (a robe's, spawn_blueprint_shirt's cowl), round over the head,
+// a hood, worn over a head in its hat slot: its cloth's own (a robe's, spawn_blueprint_robe's cowl), round over the head,
 //  hanging full behind the neck, down round the throat into the cowl; open at the face
 //  - size: its own, its front +z, its bottom hood_under under the head's (in the cowl, round there: it turns in it)
 //  - face: its opening, wide and high, from bottom up; its edge in its trim

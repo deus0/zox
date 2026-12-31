@@ -76,10 +76,9 @@ static byte model_step(ecs* world, ModelRun* run, const StackRun* s, entity vox)
         model_surface_step(world, run, s, vox);
     } else if (limb_node(world, node)) {
         model_limbs_step(world, run, s, vox);
-    } else if (zox_has(node, ModelPartNode)) {
-        model_part_step(world, s, vox);
-    } else if (zox_has(node, ModelWearNode)) {
-        return model_wear_start(world, vox);
+    } else if (wear_node(world, node)) {
+        // (in the shape of another it has its cloth already, only its colours are its own)
+        return zox_get_link(world, vox, ShapeModelLink) ? 0 : model_wear_start(world, vox);
     } else if (zox_has(node, ModelEndNode)) {
         model_end_step(world, s, vox);
     } else {

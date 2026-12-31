@@ -1,8 +1,8 @@
 // what a cloth's graph is made round of a body: the parts its wear nodes cover
 typedef struct {
     float down[wear_parts_count];   // how much of each: the chest from its bottom up, the rest from their top down, 1 all of it
-    float loose, fall;
-    byte voxel, joined;
+    float loose, fall, stiff, folds;
+    byte voxel, shade, joined;
 } wear_look;
 
 static float wear_number(const StackRun* s, entity role) {
@@ -16,7 +16,10 @@ static wear_look wear_look_read(const StackRun* s) {
             wear_number(s, zox_id(PinWearArms)), wear_number(s, zox_id(PinWearLegs)) },
         .loose = wear_number(s, zox_id(PinWearLoose)),
         .fall = wear_number(s, zox_id(PinWearFall)),
+        .stiff = wear_number(s, zox_id(PinWearStiff)),
+        .folds = wear_number(s, zox_id(PinWearFolds)),
         .voxel = model_byte_input(s, zox_id(PinA)),
+        .shade = model_byte_input(s, zox_id(PinWearShade)),
         .joined = model_byte_input(s, zox_id(PinWearJoined)),
     };
 }
@@ -24,6 +27,17 @@ static wear_look wear_look_read(const StackRun* s) {
 // how far out it stands in a body's voxels: loose is in blueprint ones, as gear's sizes
 static int wear_reach(float loose) {
     return (int) lroundf(ldexpf(loose, (int) block_model_depth() - (int) nodegraph_max_depth));
+}
+
+// and the room it takes, its folds too
+static inline int wear_look_room(const wear_look* look) {
+    return wear_reach(look->loose) + (wear_reach(look->loose) ? wear_reach(look->folds) : 0);
+}
+
+// the rows over a body a cloth can stand up to (a collar), blueprint ones as loose is
+#define wear_over 3
+static inline int wear_room_over(void) {
+    return int_max(1, wear_reach(wear_over));
 }
 
 // an entry's limb: its first part of its kind (an arm's shoulder), up from it
@@ -86,7 +100,7 @@ void wear_select(ecs* world, entity graph, entity model, const wear_body* body, 
         for (int j = 0; j < body->count; j++) {
             covered[j] |= low[j] <= high[j];
         }
-        reach = int_max(reach, wear_reach(look.loose));
+        reach = int_max(reach, wear_look_room(&look));
     }
     byte places[wear_entries_max + 1] = { 0 };
     int3 from = int3_single(wear_no_end);
@@ -121,7 +135,7 @@ byte wear_body_depth(ecs* world, const wear_body* worn) {
     int most = 1;
     for (int i = 0; i < worn->count; i++) {
         const int3 high = int3_add(worn->at[i], combine_entry_size(world, worn->voxes[i], worn->depths[i], worn->heights[i]));
-        most = int_max(most, int_max(high.x + worn->reach, int_max(high.y + 1, high.z + worn->reach)));
+        most = int_max(most, int_max(high.x + worn->reach, int_max(high.y + wear_room_over(), high.z + worn->reach)));
     }
     byte depth = 0;
     while (octree_size(depth) < most) {

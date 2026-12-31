@@ -233,6 +233,16 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - depth 9 is right for muscles and sculpting (2026-12-30). Depth 10 is tried once on the finished shape, the same picture beside it at 9, with its memory and time
       - she's about nine tenths there (2026-12-30): her head and chest are furthest off, the rest is touch ups. He needs more, slimmer and less of a wedge
       - a film of the layers in one turn, bones, muscle, fat, then skin, each growing over the one before, made again after each change (`view_model`)
+      - brush strokes on the finished skin (2026-12-30): a node that draws a soft or a sharp line on it, raised or pressed in, for a fold under the seat or the chest, a jaw line,
+        an arm's own edge. The skin smooths over whatever is under it, so no strand or pad shows as a crease
+      - the picture tool also draws a model smooth, as marching cubes would, beside its voxels: a shape is judged without their steps
+      - her next round (2026-12-30): full round cheeks and no hollow under the cheekbone, an even layer of fat round the thighs, the gap under an arm up to its joint
+        with no skin stretched across it, and her back as it is without strokes
+      - her silhouette comes before any refining (2026-12-30), measured over the reference in hundredths of her height, ours then the reference. Waist 12.6 and 9.4 wide,
+        11.7 and 7.8 deep. Neck 5.4 and 3.9 wide. Hips and thighs 1.5 to 2 too wide and too deep, the legs too far apart, the shoulders too high beside the neck, the head 1 too narrow
+      - muscle and fat are matched to the reference first, each layer from four sides with the reference under them in one sheet, then the skin only wraps them
+        (2026-12-30). The fat has to reach everywhere: today there's none above the knees, on shins, shoulders, neck and the upper chest, and the skin's file makes up for it
+      - a skin smooths only where it's told: a little all over, more by place. Smoothed all the same it wipes out what muscle and fat built up
       - checked against pictures and meshes found for it, ours laid over them, then a few races and monsters the same way
       - what sets one apart is chosen by genes and gear, a list of each that anything goes with: hair short, long, tied, in tails or braids, fringes,
         earrings and collars as gear. Ears aren't among them: their shape is what a race is known by, round for the main one

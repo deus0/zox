@@ -75,7 +75,6 @@ zox_tag(ModelStemsNode);        // stems up from the bottom in the shades' lower
 typedef struct {
     entity pin;                 // a create shape node's output
     byte3 position, size;
-    byte own;                   // in its model's own voxels, not a blueprint's (a part node's)
 } ModelRunShape;
 zoxc_arrayd(ModelRunShapes, ModelRunShape);    // a model's run's create shape nodes' boxes (made and read in its run:
                                                 //  not entities), with its ModelRun

@@ -6,6 +6,8 @@ static const char* const model_surface_words[] = {
     [surface_straw] = "straw", [surface_clay] = "clay", [surface_end] = NULL
 };
 static const char* const model_switch_words[] = { "0", "1", NULL };
+static const char* const wear_part_words[] = { "nothing", "chest", "hips", "arms", "legs", NULL };       // wear/fun/parts.c's
+static const char* const wear_end_words[] = { "low", "high", NULL };
 
 // the pick called text; a build with no game has none (a module's tool or test): any word is one there, its colour white
 static byte model_line_pick(ecs* world, const char* text, entity* pick, char* expected, int size) {
@@ -97,6 +99,28 @@ static byte model_line_decor(ecs* world, const NodeLineAt* at, const char* text,
     return is || !strcmp(text, "0");
 }
 
+// where a cloth is worn, for a realm to make an item of it: a gear slot's name, its spaces _
+static void model_line_slot_name(byte slot, char* text, int size) {
+    snprintf(text, size, "%s", slot_type_name(slot));
+    for (char* c = text; *c; c++) {
+        *c = *c == ' ' ? '_' : tolower((unsigned char) *c);
+    }
+}
+
+static byte model_line_slot(ecs* world, const NodeLineAt* at, const char* text, char* expected, int size) {
+    int length = 0;
+    for (byte slot = zox_slot_hat; slot <= zox_slot_face; slot++) {
+        char name[32];
+        model_line_slot_name(slot, name, sizeof(name));
+        if (!strcmp(name, text)) {
+            zox_setv(at->graph, SlotType, slot);
+            return 1;
+        }
+        length += snprintf(expected + length, length < size ? size - length : 0, "%s%s", length ? ", " : "", name);
+    }
+    return 0;
+}
+
 // the same written back
 static byte model_line_link_name(ecs* world, entity to, char* text, int size) {
     return zox_valid(to) && snprintf(text, size, "%s", zox_get(to, ZoxName)->value) > 0;
@@ -130,6 +154,14 @@ static byte model_line_tag_text(ecs* world, entity graph, char* text, int size) 
 
 static byte model_line_decor_text(ecs* world, entity graph, char* text, int size) {
     return zox_has(graph, BlockDecor) && snprintf(text, size, "1") > 0;
+}
+
+static byte model_line_slot_text(ecs* world, entity graph, char* text, int size) {
+    if (!zox_has(graph, SlotType)) {
+        return 0;
+    }
+    model_line_slot_name(zox_getv(graph, SlotType), text, size);
+    return 1;
 }
 
 #define model_line_shade { "voxel", &zox_id(PinA), tool_byte, NULL, node_line_needed | node_line_shade }
@@ -172,12 +204,25 @@ static const NodeLineInput model_line_counted[] = { model_line_byte("count", "3"
 static const NodeLineInput model_line_cells[] = { { "grid", &zox_id(CellGrid), tool_byte3, NULL, node_line_needed } };
 static const NodeLineInput model_line_decay[] = { model_line_byte("decay", "50") };
 
+// a cloth's (wear/ins/node.c)
+#define model_line_number(name, pin, value) { name, &zox_id(pin), tool_float, value }
+#define model_line_of { "of", &zox_id(PinWearPart), tool_byte, NULL, node_line_needed, wear_part_words }
+static const NodeLineInput model_line_wear[] = { model_line_shade, model_line_number("chest", PinWearChest, "0"), model_line_number("hips", PinWearHips, "0"),
+    model_line_number("arms", PinWearArms, "0"), model_line_number("legs", PinWearLegs, "0"), model_line_number("loose", PinWearLoose, "1"),
+    model_line_number("fall", PinWearFall, "1"), model_line_number("stiff", PinWearStiff, "0.2"), model_line_number("folds", PinWearFolds, "1"),
+    { "shade", &zox_id(PinWearShade), tool_byte, "0", node_line_shade }, model_line_switch("joined", PinWearJoined) };
+static const NodeLineInput model_line_part[] = { model_line_shade, model_line_of, { "from", &zox_id(PinWearFrom), tool_float3, NULL, node_line_needed },
+    { "to", &zox_id(PinWearTo), tool_float3, NULL, node_line_needed }, model_line_number("taper", PinWearTaper, "0"), model_line_switch("fill", PinWearFill) };
+static const NodeLineInput model_line_edge[] = { model_line_shade, model_line_of, { "end", &zox_id(PinWearEnd), tool_byte, "low", 0, wear_end_words },
+    model_line_number("tall", PinWearTall, "1"), model_line_switch("hold", PinWearHold) };
+
 // what the model is for
 static const NodeLineInput model_line_block[] = { { "fill", NULL, tool_color, NULL, node_line_needed, NULL, model_line_fill, model_line_fill_text },
     { "sound", NULL, tool_byte, "wood", 0, NULL, model_line_hit, model_line_hit_text }, { "smash", NULL, tool_byte, NULL, 0, NULL, model_line_smash, model_line_smash_text },
     { "health", &zox_id(BlockHealth), tool_float2 }, { "light", &zox_id(BlockLight), tool_byte }, { "tag", NULL, tool_byte, NULL, 0, NULL, model_line_tag, model_line_tag_text },
     { "decor", NULL, tool_byte, NULL, 0, NULL, model_line_decor, model_line_decor_text } };
-static const NodeLineInput model_line_item[] = { { "fill", NULL, tool_color, NULL, 0, NULL, model_line_fill, model_line_fill_text } };
+static const NodeLineInput model_line_item[] = { { "fill", NULL, tool_color, NULL, 0, NULL, model_line_fill, model_line_fill_text },
+    { "slot", NULL, tool_byte, NULL, 0, NULL, model_line_slot, model_line_slot_text } };
 
 static entity model_line_node(ecs* world, entity kind) {
     const entity boxes[] = { zox_id(ModelFillNode), zox_id(ModelBoxNode), zox_id(ModelHollowNode), zox_id(ModelPaintNode),
@@ -222,10 +267,10 @@ void set_model_lines(ecs* world) {
         model_line(ModelSpeckleNode, 0, model_line_dots), model_line(ModelStripesNode, 0, model_line_stripes),
         model_line(ModelMutateNode, 0, model_line_mutate), model_line(ModelTracesNode, 0, model_line_traces),
         model_line(ModelLedsNode, 0, model_line_leds), model_line(ModelRuneNode, 0, model_line_rune), model_line(ModelEndNode, 0, model_line_end),
+        model_line(ModelWearNode, 0, model_line_wear), model_line(ModelPartNode, 0, model_line_part), model_line(ModelEdgeNode, 0, model_line_edge),
         // their settings aren't a line's: a shape or a model of another entity, a struct
         model_line_whole(ModelShapeNode), model_line_whole(ModelFillShapeNode), model_line_whole(ModelWfcNode), model_line_whole(ModelWfc2Node),
         model_line_whole(ModelMotifNode), model_line_whole(ModelCreepersNode), model_line_whole(ModelBonesNode),
-        model_line_whole(ModelWearNode), model_line_whole(ModelPartNode),
     };
     for (size_t i = 0; i < sizeof(kinds) / sizeof(*kinds); i++) {
         zox_set_ptr(*kinds[i].kind, NodeLine, kinds[i].line);

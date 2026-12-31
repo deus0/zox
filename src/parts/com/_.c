@@ -69,7 +69,6 @@ zox_tag(Shorts);
 zox_tag(Skirt);          // round both legs at once (combine_skirt), in the shorts' slot
 zox_tag(ShoeSlot);       // over a foot, one a foot
 zox_tag(Shoes);          // a shoe, worn in each ShoeSlot
-zox_tag(RippedCloth);       // intentional holes/tears: skip the ordinary shirt front-coverage check
 zox_tag(ArmourSlot);        // over the chest, over its shirt
 zox_tag(ShoulderGuardSlot); // over a shoulder
 zox_tag(GloveSlot);         // over a hand
@@ -162,7 +161,6 @@ void zox_components_parts(ecs* world) {
     zoxd_tag(Skirt);
     zoxd_tag(ShoeSlot);
     zoxd_tag(Shoes);
-    zoxd_tag(RippedCloth);
     zoxd_tag(ArmourSlot);
     zoxd_tag(ShoulderGuardSlot);
     zoxd_tag(GloveSlot);

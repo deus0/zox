@@ -79,9 +79,9 @@ bone in it (tst `combine_beside`). Tests: `kind_wears`, `body_builds` (the hump)
 
 ## Clothes that fit
 
-A cloth whose graph has a **wear** node is made round the body that wears it (`src/models/wear`; a merchant's coat, waistcoat and trousers,
-zoxel/src/characters/sys/suits.c). Its model for one body's shape is a **fit**. The rest of the clothes are on the old way above till their step of
-[the plan](../plans/clothes_fit.md).
+A cloth whose graph has a **wear** node is made round the body that wears it (`src/models/wear`). Its model for one body's shape is a **fit**. The game's are
+files, a cloth each ([below](#a-cloth-as-a-file)): everyone's shirts, vests and shorts, and a merchant's coat, waistcoat and trousers. The elder's robe, shoes, gloves and plate
+are on the old way above till their step of [the plan](../plans/clothes_fit.md).
 
 - `spawn_realm_item_wear` (ins/realm_equip.c) makes the item. Its own model is the fit on the average body, for its icon and on the ground:
   `wear_average_system` lists the realm's own parts as they'd be placed. `WearModel` marks it. Fits are its siblings in its model group
@@ -91,13 +91,27 @@ zoxel/src/characters/sys/suits.c). Its model for one body's shape is a **fit**. 
 
 Nodes:
 
-- **wear**: how much of each it covers (`chest` from its bottom up, `hips`, `arms`, `legs` from their tops down), `loose` in blueprint voxels, `fall` from 0 (follows
-  every curve) to 1 (straight down from what sticks out), `joined` for one piece round both legs. A second one goes over the first, and gives way to it where their
-  parts aren't joined, so a coat's sleeves come after its body
-- **part**: a box from and to a share of a part's own, out of its "shape", for a paint or a box (voxel 0 cuts). Both arms are one box, so what's cut by the legs cuts a sleeve
-  beside them: sleeves go after it
-- Rules in the wear step (sys/worker.c, a worker): the cloth is filled to the skin, the skin under it takes its colour two voxels deep, cloth beside
-  a part its own isn't joined to is left out. There a voxel of no part is kept, which only colours clothes under it
+- **wear**: how much of each it covers (`chest` from its bottom up, `hips`, `arms`, `legs` from their tops down), `loose` in blueprint voxels, `fall` from 0 (cut in
+  to every curve) to 1 (one width down from what sticks out), `stiff` from 0 (linen) to 1 (felt), `folds` how far it stands out where it gathers, `shade` the colour under those,
+  `joined` for one piece round both legs. A second one goes over the first, and gives way to it where their parts aren't joined, so a coat's sleeves come after its body
+- **part**: a box from and to a share of a part's own (0 its low side, 1 its high one, past either too) painted, or cut out with voxel 0. `taper` 1 is a v down to a point, -1 one
+  up to it. `fill` puts cloth there too: a collar. Both arms are one box, so what's cut by the legs cuts a sleeve beside them: sleeves go after it
+- **edge**: the last rows of the cloth on a part painted, or cut off: a hem, a cuff (each arm's at its own end), a waistband (`end=high`). With `hold` the wear node before it hung with
+  that end tight on the body, so a wide sleeve gathers over its cuff
+
+How a wear step hangs its cloth (sys/tube.c, sys/worker.c, on a worker):
+
+1. A sheet of points goes round the trunk, and one round each limb it covers, a row every two voxels. It's as long round as the body in it and its looseness, by `fall` as long as the widest above
+2. It falls for 30 steps (fun/drape.c): pulled down, its links kept their length, pushed out of the body. Its top is held. The same body gives the same cloth, there's no clock and nothing random in it
+3. Folds stand out at the elbows, the knees, over the shoe and under the arms, a short slanting ridge each, two at a joint
+4. What's inside the sheet is cloth, each voxel its nearest part's, and the points are gone. Two legs share the room between them evenly, a straight gap down it
+
+A run of these nodes in a row is one step of the model's run, on one grid.
+
+The rules it keeps:
+
+- The cloth is filled to the skin, the skin under it takes its colour two voxels deep, cloth beside
+  a part its own isn't joined to is left out. Beside its own cloth a voxel of no part is kept there, which only colours clothes under it
 
 On a body:
 
@@ -108,8 +122,31 @@ On a body:
 
 Skin the cloth could not tell was bare (by an arm, or where parts parted) takes its colour as the body is placed, by row (chunks3's `combine_skin_dye`).
 What of a fit hangs out from under the edge of the one over it (each falls its own way) takes that one's colour (`combine_fit_over`).
-Another dye has the first's shape (`ShapeModelLink`): its fit takes the voxels and parts of the first's for that body. Test: `wear_fit`. `view_character merchant --builds --joints` says
+Another dye has the first's shape (`ShapeModelLink`): its fit takes the voxels and parts of the first's for that body, and runs only
+the same graph's colours. Tests: `wear_fit`, `cloth_drape`. `view_character merchant --builds --joints` says
 what shows through in any pose.
+
+### A cloth as a file
+
+A `.graph` file in the game's `res/graphs/clothes/`, no build needed ([the short form](../io/nodes.md#short-form)):
+
+```
+# a shirt: short sleeves, buttons down its front, a hem and cuffs
+item shirt slot=shirt fill=cloth
+tint cloth
+tint fold brightness=0.75
+colors trim color=leather
+wear voxel=cloth shade=fold chest=1 hips=0.6 arms=0.45
+part buttons voxel=trim of=chest from=0.48,0,0.5 to=0.52,0.95,2
+part collar voxel=trim of=chest from=0.34,0.98,0.2 to=0.66,1.06,0.8 fill=1
+edge hem voxel=trim of=hips
+edge cuffs voxel=trim of=arms
+```
+
+- `slot` makes every realm an item of it, for anyone to wear. The one called as its slot (`shirt`, `shorts`) is what players start in. Without it, only code that asks for the file by its
+  name makes one (`find_item_graph`, `spawn_realm_cloth`): a merchant's suit, one a dye
+- `fill` and each `colors` line are picks of the realm's theme. Code can give its own by their labels: a realm's clothes get its colours for gear as `fill` and `trim`
+- `x` is across, `y` up, `z` ahead, so a front is `z` from 0.5 to 2
 
 ## Block Res changed
 

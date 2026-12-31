@@ -32,6 +32,7 @@ void wear_fit_spawn_system(iter* it) {
         zox_setv(fit, Seed, seed->value);
         zox_setv(fit, Color, tint->value);
         wear_body_write(world, fit, &worn);
+        model_run_copy_colors(world, e, fit, graph);
         model_graph_run_shape(world, graph, fit, shape);
     }
     zox_sys_on_end();

@@ -5,7 +5,7 @@ body and today's clothes (Joints and layers), and the fit is held to the same ch
 ([current.md](../todo/current.md) 0.3). Decided the same day: the shape is read from the body's own voxels,
 clothes are fitted again when it changes, and it may grow towards a cloth simulation.
 
-Step 1 is done (2026-12-30): merchants' coats, waistcoats and trousers. How it works is in [parts.md](../modules/parts.md#clothes-that-fit).
+Steps 1 and 2 are done (2026-12-30): merchants' coats, waistcoats and trousers, then everyone's shirts, vests and shorts, all of them let fall on the body and written as files. How it works is in [parts.md](../modules/parts.md#clothes-that-fit).
 
 ## Today (before step 1, and the clothes whose step hasn't come)
 - A shirt is boxes worked out from the chest's numbers, a model for each of the 6 builds. A body between two wears the nearest
@@ -36,21 +36,22 @@ be seen or tuned as a graph, and alike bodies share nothing.
 
 ## What a cloth is
 Its graph, tuned in the editor as any other. New nodes, beside today's colours, paint, stripes and box:
-- **wear**: how much it covers of the chest, hips, arms and legs (a short sleeve is a third of an arm), how loose it is in voxels, how
-  straight it falls: tight follows every curve, loose drops straight from what sticks out, a belly or the shoulders. And if it's one piece round both legs.
-  It has no thickness of its own: it's solid down to the skin
-- **part**: a box on a part of this body, its corner and size as shares of the part's, for the nodes after it. A button line, a pocket or a neck is put by the chest, not at a number
-- **edge**: paints or cuts along its ends: hem, cuff, collar
+- **wear**: how much it covers of the chest, hips, arms and legs (a short sleeve is a third of an arm), how loose it is in voxels, how wide it stays under
+  what sticks out, how stiff it is and how far its folds stand out. And if it's one piece round both legs. It has no thickness of its own: it's solid down to the skin
+- **part**: a box on a part of this body, its corner and size as shares of the part's, painted, cut out or filled. A button line, a pocket, a lapel or a collar is put by the chest, not at a number
+- **edge**: paints or cuts along its ends: hem, cuff, waistband. It can hold that end tight, so the cloth gathers over it
 - **hang**: cloth past where the body holds it: from which edge, how long, behind or all round. A slit is a box cut out
 
 ## How a fit is made
 1. `body_combine_system` (a worker) lists the body's parts as now. For a cloth it looks in the item's models for one made round the same parts at the same
    places. A fit keeps what it was made round in the lists a body has already (`CombineList`, `CombinePositions`, `CombineHeights`), and one new one, what each part is (`CombineSlots`)
 2. None there: the item's model gets a `WearFit`, which body wants one, and a short system on the main thread spawns it. One is made at a time for an item, so two alike bodies get one
-3. Its graph runs as any model's. The wear and hang steps go to a worker and the run waits for them, as it does for wfc. The rest keeps the
+3. Its graph runs as any model's. The wear, part and edge steps go to a worker in one go and the run waits for them, as it does for wfc. The rest keeps the
    4 ms a frame graphs have
-4. The body stays dirty till all its fits are made. One already standing keeps its old look till then. A changed Block Res makes the parts again, then the fits
-5. The combine places the fit as it is. Each of its voxels knows its body part already, so the search for that is gone
+4. On the worker the cloth is let fall: a sheet of points round the trunk and each limb, some tens of steps of a small cloth simulation (pulled down, its links
+   keep their length, the body pushes it out), then what's in it is filled and the points are thrown away. Folds are put where it gathers. How: [parts.md](../modules/parts.md#clothes-that-fit)
+5. The body stays dirty till all its fits are made. One already standing keeps its old look till then. A changed Block Res makes the parts again, then the fits
+6. The combine places the fit as it is. Each of its voxels knows its body part already, so the search for that is gone
 
 What's exactly alike shares a fit: the same part models at the same places. Another dye takes the voxels of the fit and its own colours, as suits do now. An item on its own (its icon, on the ground) is its fit on the average body.
 
@@ -82,8 +83,8 @@ No face is torn on any of the twenty now. Left for the fit, which knows the part
 
 ## Loose cloth
 A coat's tails, a skirt or a cape drop from the outline of what holds them and rest on what's under them. They move with the hips, or the chest for a cape.
-Then each hanging piece gets a bone at its edge, pushed by the legs and lagging behind a turn. Later a row of such bones down it is the start of a cloth
-simulation, with the same fit and the same graph. That isn't built here.
+Then they move: the points a fit is let fall with (fun/drape.c: points, links, a push out of the body, one step at a time)
+are stepped each frame for what hangs loose on the few bodies nearest, and pose a row of bones down each hanging piece. The fit and its graph are the same. That's step 4.
 
 ## When the body changes
 A changed build, part or kind marks the body dirty, as gear does. A cloth whose parts are the same finds the fit it had, only the others are made. The body
@@ -94,21 +95,26 @@ itself is still placed as a whole. A fit nobody wears goes after a while.
   - placing a body with all it wears, 12.7 to 13.4 ms before, 7.0 to 7.5 ms now: the search for each cloth voxel's part is gone
   - a wear step 3.2 to 4.1 ms, at most 8.9, on a worker. A coat has two. 25 steps for the 20, all dressed 0.7 to 0.8 s after the first began
   - 16 fits made: 12 coats, 2 waistcoats, 2 trousers. The suits' voxels went from 9 models of 1.05 MB to 25 of 1.95 MB
+- Measured at step 2, release on the PC, the same 20 merchants on one thread, each fit's best of five runs. All of a garment's steps are one now:
+  - a garment 5.9 ms on average, a coat with its sleeves up to 10.7. Before, a wear step was 3.1 on average and 4.0 at most, and a coat had two
+  - of a trunk's 3 ms, 2.3 are the cloth falling (300 points, 30 steps), the rest the distances round the body and filling it
 - Bodies share a fit when they have the same part models at the same places and heights, no less: nearly alike would bare skin or leave gaps. 20 people of one
   shape make one fit an item. With nobody alike it's a fit each, about 0.2 MB of voxels a suit, 4 MB for 20
 - Not measured: the Quest, a whole town, and the parts beside the voxels (a byte each, more nodes)
 
 ## What goes
-The boxes of `spawn_blueprint_shirt` and `spawn_blueprint_shorts`, `gear_builds_spawn`, `chest_fit_boxes`, stretching (`combine_over_size`), the part search
+The boxes of shirts and shorts are gone (step 2). Still to go: `gear_builds_spawn`, `chest_fit_boxes`, stretching (`combine_over_size`), the part search
 (`combine_parts_resolve`), and the hollow's `MaskOctree`: about 600 lines. An item is on the old way till its step, and the last step removes it.
 
 ## Steps
 Each lands alone, with its picture of the five builds and a bare test in the engine: a body of a few boxes, no realm.
 1. The fit, the wear and part nodes (the viewer and its check are done, 2026-12-29). Coats, waistcoats and trousers of merchants. Test: no skin seen on a
    thin, a wide and a long body, arms down and against the side, and none of the faults above in any pose of `joint_poses`. Picture: merchants before and after
-2. Shirts, vests and shorts, with the edge node: hems, cuffs, collars, buttons. Test: a hem and a cuff at the end of each body's own part
+2. (done) Shirts, vests and shorts, with the edge node: hems, cuffs, collars, buttons. Cloth let fall on the body when a fit is made, folds where it gathers, each cloth a file.
+   Tests: a cuff at the end of each body's own arm, and a tube of cloth on two boxes hangs straight from the wide one
 3. The body changes. Test: a wider chest makes a new shirt, keeps the trousers' fit, and wears the old till it's ready
-4. The hang node: tails, the robe, skirts, then their bone. Test: it hangs clear of what's under it, and a leg forward pushes it
+4. The hang node: tails, the robe, skirts, then a row of bones down each, posed each frame by step 2's points on the few bodies nearest. Test: it hangs clear of what's
+   under it, and a leg forward pushes it
 5. Shoes, gloves and plate by the part node. Test: a guard's plate over a shirt on each body
 6. The old way removed, fits nobody wears dropped. Test: bodies alike share one, the last gone takes it along
 

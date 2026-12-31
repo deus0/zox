@@ -1,7 +1,8 @@
 // what of a body cloth can be on, the one place a part's slot is turned into it: a new kind of body adds its slots here
+//  (their names as a graph's file has them: wear_part_words, io/lines.c)
 enum { wear_nothing, wear_chest, wear_hips, wear_arm, wear_leg, wear_parts_count };
 
-static byte wear_part(byte slot) {
+static inline byte wear_part(byte slot) {
     switch (slot) {
         case zox_slot_core: return wear_chest;
         case zox_slot_hips: return wear_hips;

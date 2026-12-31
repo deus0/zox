@@ -9,7 +9,7 @@
 //  - flatter front to back than across, its depth is the realm's scale (zoxel's src/characters/sys/body_parts.c)
 //  - its build (fun/build.c): muscle broadens the yoke (its shoulders) and ribs, fat rounds and widens the belly (out
 //    front) and waist; across and front to back only, their heights kept
-//  - clothes are fitted round the same blobs at every build (chest_fit_boxes, spawn_blueprint_shirt), stretched
+//  - clothes are fitted round the same blobs at every build (chest_fit_boxes, spawn_blueprint_robe), stretched
 //    across with the body's (parts' sys/combine.c)
 #define chest_blobs_count 5
 typedef struct {

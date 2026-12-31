@@ -1,10 +1,12 @@
 // what a wear node makes: how much of the chest (from its bottom up), of the hips, of the arms and of the legs it covers (from their
-//  top down; 0 none, 1 all), how far out it stands (blueprint voxels, 0 its colour on the skin alone), how straight it falls from
-//  what sticks out over it (0 follows every curve, 1 straight down), joined 1: round both legs at once, open under (tails)
+//  top down; 0 none, 1 all), how far out it stands (blueprint voxels, 0 its colour on the skin alone), how wide it still is under
+//  what sticks out over it (fall: 0 cut in to every curve, 1 one width all the way down), how little it bends (stiff: 0 linen, 1 felt),
+//  how far its folds stand out where it gathers (blueprint voxels: elbows, knees, over a shoe, under the arms; 0 none), the voxel under
+//  them (shade: its cloth's colour darker, 0 the same), joined 1: round both legs at once, open under (tails)
 typedef struct {
     float chest, hips, arms, legs;
-    float loose, fall;
-    byte joined;
+    float loose, fall, stiff, folds;
+    byte shade, joined;
 } WearLook;
 
 entity spawn_node_model_wear(ecs* world, byte voxel, WearLook look) {
@@ -17,6 +19,9 @@ entity spawn_node_model_wear(ecs* world, byte voxel, WearLook look) {
     spawn_node_model_input(world, e, zox_id(PinWearLegs), "legs", number, &look.legs);
     spawn_node_model_input(world, e, zox_id(PinWearLoose), "loose", number, &look.loose);
     spawn_node_model_input(world, e, zox_id(PinWearFall), "fall", number, &look.fall);
+    spawn_node_model_input(world, e, zox_id(PinWearStiff), "stiff", number, &look.stiff);
+    spawn_node_model_input(world, e, zox_id(PinWearFolds), "folds", number, &look.folds);
+    spawn_node_model_input_byte(world, e, zox_id(PinWearShade), "shade", look.shade);
     spawn_node_model_input_byte(world, e, zox_id(PinWearJoined), "joined", look.joined);
     return e;
 }
@@ -25,29 +30,38 @@ static entity spawn_node_model_wear_default(ecs* world) {
     return spawn_node_model_wear(world, 1, (WearLook) { .chest = 1, .hips = 0.5f, .arms = 0.5f, .loose = 1, .fall = 0.5f });
 }
 
-// a box from and to so far across, up and along a part (0 its low side, 1 its high one, past either too), a voxel at least; both of
-//  an arm's or leg's together. shape: its output, for a node after it (spawn_node_model_part_mark)
-entity spawn_node_model_part(ecs* world, byte part, float3 from, float3 to, entity* shape) {
+// the cloth in a box painted voxel, 0 cut out: from and to so far across, up and along a part of the body (0 its low side, 1 its high
+//  one, past either too), both of an arm's or leg's together, a voxel at least
+//  - taper: how much narrower it is at its bottom than at its top, 1 a v down to a point; under 0 the other way up
+//  - fill 1: cloth where there's none too, the part's (a collar)
+entity spawn_node_model_part(ecs* world, byte part, byte voxel, float3 from, float3 to, float taper, byte fill) {
     const entity e = spawn_node_model(world, prefab_node_model, zox_id(ModelPartNode));
-    spawn_node_model_input_byte(world, e, zox_id(PinWearPart), "part", part);
+    spawn_node_model_input_byte(world, e, zox_id(PinA), "voxel", voxel);
+    spawn_node_model_input_byte(world, e, zox_id(PinWearPart), "of", part);
     spawn_node_model_input(world, e, zox_id(PinWearFrom), "from", zox_id(Float3Value), &from);
     spawn_node_model_input(world, e, zox_id(PinWearTo), "to", zox_id(Float3Value), &to);
-    const entity output = spawn_node_output(world, e, zox_id(PinShape));
-    if (shape) {
-        *shape = output;
-    }
+    spawn_node_model_input(world, e, zox_id(PinWearTaper), "taper", zox_id(FloatValue), &taper);
+    spawn_node_model_input_byte(world, e, zox_id(PinWearFill), "fill", fill);
     return e;
 }
 
 static entity spawn_node_model_part_default(ecs* world) {
-    return spawn_node_model_part(world, wear_chest, float3_zero, float3_one, NULL);
+    return spawn_node_model_part(world, wear_chest, 1, (float3) { 0.45f, 0, 0.5f }, (float3) { 0.55f, 1, 2 }, 0, 0);
 }
 
-// what's in a part node's box painted voxel, 0 cut out
-entity spawn_node_model_part_mark(ecs* world, entity shape, byte voxel) {
-    const entity e = spawn_node_model(world, prefab_node_model, voxel ? zox_id(ModelPaintNode) : zox_id(ModelBoxNode));
+// where the cloth ends on a part painted voxel, 0 cut off, tall blueprint voxels of it: each arm or leg at its own end, the chest and
+//  hips at the trunk's. high 0: its low end (a hem, a cuff), 1: its high one (a waistband). hold 1: it's tight on the body there, the
+//  wear node before it hung with that end held
+entity spawn_node_model_edge(ecs* world, byte part, byte voxel, byte high, float tall, byte hold) {
+    const entity e = spawn_node_model(world, prefab_node_model, zox_id(ModelEdgeNode));
     spawn_node_model_input_byte(world, e, zox_id(PinA), "voxel", voxel);
-    zox_setv(e, NodeDepth, nodegraph_max_depth);
-    spawn_node_input(world, e, zox_id(PinShape), shape, 0);
+    spawn_node_model_input_byte(world, e, zox_id(PinWearPart), "of", part);
+    spawn_node_model_input_byte(world, e, zox_id(PinWearEnd), "end", high);
+    spawn_node_model_input(world, e, zox_id(PinWearTall), "tall", zox_id(FloatValue), &tall);
+    spawn_node_model_input_byte(world, e, zox_id(PinWearHold), "hold", hold);
     return e;
+}
+
+static entity spawn_node_model_edge_default(ecs* world) {
+    return spawn_node_model_edge(world, wear_arm, 1, 0, 1, 0);
 }

@@ -1,11 +1,6 @@
 // a realm's blocks made whole by a model graph, a block a side, stood facing their placer: a game's from its code, and one for each
 //  block file of res/graphs (models' io/lines.c)
 
-typedef struct {
-    entity graph;
-    const char* name;
-} NamedGraph;
-
 // a block of graph's model, its colours its model's own (model_run_set), light passing it
 entity spawn_realm_block_graph(ecs* world, entity realm, lint seed, const char* name, color fill, entity model) {
     const byte depth = block_model_depth();
@@ -15,15 +10,26 @@ entity spawn_realm_block_graph(ecs* world, entity realm, lint seed, const char* 
     return e;
 }
 
-// realm's colours for graph's picks (its variables' ValueLink) set on model
-void set_model_graph_picks(ecs* world, entity realm, entity graph, entity model) {
+// a colour of a graph by its label, in place of its pick of the realm's
+typedef struct {
+    const char* label;
+    color value;
+} GraphColor;
+
+// realm's colours for graph's picks (its variables' ValueLink) set on model, but for those given
+void set_model_graph_picks(ecs* world, entity realm, entity graph, entity model, const GraphColor* given, byte count_given) {
     entity variables[node_variables_max];
     const uint count = zox_get_children_by_id(world, graph, variables, node_variables_max, zox_id(NodeVariable));
     for (uint i = 0; i < count; i++) {
         const entity pick = zox_get_link(world, variables[i], ValueLink);
-        if (pick && zox_has(pick, ColorPick)) {
-            model_run_set(world, model, graph, zox_get(variables[i], ZoxName)->value, zox_id(ColorValue),
-                (StackData) { .c = find_color_like(world, realm, pick, color_white) });
+        const char* name = zox_get(variables[i], ZoxName)->value;
+        const GraphColor* own = NULL;
+        for (byte j = 0; j < count_given; j++) {
+            own = strcmp(given[j].label, name) ? own : &given[j];
+        }
+        if (own || (pick && zox_has(pick, ColorPick))) {
+            model_run_set(world, model, graph, name, zox_id(ColorValue),
+                (StackData) { .c = own ? own->value : find_color_like(world, realm, pick, color_white) });
         }
     }
 }
@@ -45,7 +51,7 @@ entity spawn_realm_graph_block(ecs* world, entity realm, lint realm_seed, entity
     const entity pick = zox_get_link(world, graph, ValueLink), kind = zox_get_link(world, graph, BlockKindLink);
     const color fill = pick ? vary_color(find_color_like(world, realm, pick, color_white), seed, 0.5f) : color_white;
     const entity model = spawn_model_lods_generated(world, realm, name, graph, fill, block_model_depth(), seed);
-    set_model_graph_picks(world, realm, graph, model);
+    set_model_graph_picks(world, realm, graph, model, NULL, 0);
     const entity e = spawn_realm_block_graph(world, realm, seed, name, fill, model);
     if (kind) {
         zox_add_id(e, kind);
@@ -71,25 +77,12 @@ entity spawn_realm_graph_block(ecs* world, entity realm, lint realm_seed, entity
     return e;
 }
 
-static int graph_block_order(const void* a, const void* b) {
-    return strcmp(((const NamedGraph*) a)->name, ((const NamedGraph*) b)->name);
-}
-
 // a block for each block file, by name: a block's index is its place, the same whatever order a folder is read in
 void spawn_realm_graph_blocks(ecs* world, entity realm, lint realm_seed) {
-    entity_array_d* files = zox_each_collect(world, zox_id(GraphFile));
-    NamedGraph* graphs = malloc(int_max(1, files->size) * sizeof(NamedGraph));
-    int count = 0;
-    for (size_t i = 0; i < files->size; i++) {
-        const entity graph = zox_get_link(world, files->data[i], AssetLink);
-        if (zox_valid(graph) && zox_has(graph, BlockGraph)) {
-            graphs[count++] = (NamedGraph) { graph, zox_get(graph, ZoxName)->value };
-        }
-    }
-    qsort(graphs, count, sizeof(NamedGraph), graph_block_order);
+    int count;
+    NamedGraph* graphs = collect_graph_files(world, zox_id(BlockGraph), &count);
     for (int i = 0; i < count; i++) {
         spawn_realm_graph_block(world, realm, realm_seed, graphs[i].graph);
     }
     free(graphs);
-    dispose_entity_array_d(files);
 }

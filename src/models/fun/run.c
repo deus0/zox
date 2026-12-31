@@ -31,6 +31,17 @@ void model_run_set(ecs* world, entity model, entity graph, const char* name, ent
     zox_set_id_bytes(node_variable_own(world, model, graph, name), type, size, &value);
 }
 
+// from's own colours of graph's variables, to's too
+void model_run_copy_colors(ecs* world, entity from, entity to, entity graph) {
+    entity values[node_variables_max];
+    const uint count = zox_get_children_by_id(world, from, values, node_variables_max, zox_id(NodeVariable));
+    for (uint i = 0; i < count; i++) {
+        if (zox_has(values[i], ColorValue)) {
+            model_run_set(world, to, graph, zox_get(values[i], ZoxName)->value, zox_id(ColorValue), (StackData) { .c = zox_getv(values[i], ColorValue) });
+        }
+    }
+}
+
 // model's own values set before its graph's variables could be found (both made in one merge: a realm's items) linked to
 //  them by their names, once as its run begins; 1 if any was: it reads them from the next merge
 static byte model_run_link(ecs* world, entity model, entity graph) {
@@ -82,17 +93,14 @@ static const ModelRunShape* model_run_shape(ecs* world, entity model, entity sou
     return NULL;
 }
 
-// the box of a step's "shape" input (its bounds, a union's all of them) in the voxels of a model depth deep, scaled to
-//  the run's size as a paint's or sprinkle's: 0 if it has none
-byte model_node_box(ecs* world, const ModelRun* run, const StackRun* s, byte depth, byte3* position, byte3* size) {
+// the box of a step's "shape" input (its bounds, a union's all of them), scaled to the run's size as a paint's or
+//  sprinkle's: 0 if it has none
+byte model_node_box(ecs* world, const ModelRun* run, const StackRun* s, byte3* position, byte3* size) {
     const entity source = stack_input_source(s, zox_id(PinShape));
     const ModelRunShape* local = model_run_shape(world, s->own, source);
     if (local) {
         *position = local->position;
         *size = local->size;
-        if (local->own) {
-            return size->x != 0;
-        }
     } else {
         const entity shape = source ? zox_get_link(world, source, ValueLink) : 0;
         if (!zox_valid(shape)) {
@@ -109,6 +117,5 @@ byte model_node_box(ecs* world, const ModelRun* run, const StackRun* s, byte dep
     if (!byte3_equals(scale, byte3_zero)) {
         scale_node_transform(scale, position, size);
     }
-    shift_node_transform(depth, position, size);
     return 1;
 }

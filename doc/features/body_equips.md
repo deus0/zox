@@ -124,29 +124,18 @@ Each step sets the next by the character's `BodyDirty` and `GenerateCharacter`.
   - Dropping an item there only checks it is an `EquipItem`.
   - A change sets `BodyDirty`, and the body rebuilds.
 - **Hats** are vox files (`hatty`, `cavalier_hat`, `top_hat`), cloned into the realm (`spawn_realm_model_item_filename`).
-- **Clothes** are the cubey gear, made from blueprints of box nodes (`src/parts/ins/clothes.c`), realm items in
+- **Shirts, vests, shorts and suits** are files, made round each body that wears them: [parts.md](../modules/parts.md#clothes-that-fit).
+- **The other clothes** are the cubey gear, made from blueprints of box nodes (`src/parts/ins/clothes.c`), realm items in
   `zoxel/src/characters/sys/equipment.c`:
   - Each box covers a part's bounds, `margin` more each side. For now one model fits every character (later, one a
     character from the blueprint, fitted to its chest). Body parts are ellipsoids, so a box their size already
-    hides them: the shirt, shorts and shoes use margin 0 (1 in all for shoes, so they centre on the foot).
+    hides them: shoes use margin 0 (1 in all, so they centre on the foot).
   - Sizes are in blueprint voxels, a body voxel each at Block Res 4 (a finer Block Res doubles the body, and the gear's
     model with it). Places on a body (`PartOffset`, `ItemOffset`) are in them too, turned into the body's voxels as it's
     combined (`gear_blueprint_to_body`), so a Block Res changed later moves them with it.
   - Sizes are worked out from the parts' blueprint scales (`body_part_voxels`). The limbs' are half
     their blueprint, and the rounding can be a voxel off.
   - At the chest's depth, so the voxels line up. Their colours come from the realm's seed (a cloth and a trim colour).
-  - **Shirt** (`spawn_blueprint_shirt`), cubey but shaped like the chest: a box round each of the chest's blobs
-    (`get_chest_blobs`), so it steps out from the belly to the ribs to the shoulders, a neck hole. Each sleeve is a
-    cap over the shoulder, from its tip in to the ribs, and a tube hanging from it round the top of the upper arm, its
-    cuff facing down (a sleeve straight out read as a t-pose). Edges are bevelled (`spawn_blueprint_bevel`, voxel 0
-    cuts). Trim: hem, collar, cuffs, and marks (`cloth_buttons`, `cloth_stripes`, `cloth_pocket`), each a node or two
-    added to its graph: stripes are a model node of their own (`ModelStripesNode`). The realm has fitted and loose **Shirts** and sleeveless **Vests**;
-    players wear the first shirt and keep the first vest as an inventory spare.
-    One for a build past average is round: ellipsoids over the belly and waist, tubes for the rest and the sleeves.
-  - **Shorts** (`spawn_blueprint_shorts`): a waist box over the hips, a leg over each thigh, `zox_shorts_leg` long.
-    Their slot's `PartOffset` drops them that far, so the waist lines up with the hips. Trim: waistband, hems,
-    and marks: a drawstring, a stripe down each side, or a seam and pockets. Three fitted or loose variants share
-    these proportions, with different realm-seeded colours.
   - **Shoes** (`spawn_blueprint_shoe`): one shoe, worn in both feet's slots, up all but the foot's top voxel. Its
     upright, toe and heel edges are bevelled.
     Trim: sole, collar, laces.
@@ -154,15 +143,8 @@ Each step sets the next by the character's `BodyDirty` and `GenerateCharacter`.
     monocle on a chain, two are glasses with a bridge and arms. Each piece lies on the head's own face there (`head_face`): the rim round
     the eye's socket, the chain down the cheek.
   - One shape serves a garment's tiers and dyes: the first is made whole, the others copy its voxels and mask and only colour them
-    (`ModelRun.shape`, `spawn_blueprint_recolour`).
+    (`ShapeModelLink`).
   - They sit over their part (anchor over). Clothes merge after their sibling slots, so they cover them.
-  - The shirt fills one `Shape3Union` through a Fill Shape node. Its Hollow node writes that outer union to `MaskOctree`
-    and cuts a centred scaled output, preserving the visible shell on bodies and world-item drops without independent
-    overlapping cuts. Shorts and shoes retain the legacy single-box hollow path. The mask includes shell and enclosed
-    empty space; it is not rendered. See [Shapes](../modules/shapes.md).
-  - Ordinary shirts check that their front has no exposed skin; models with intentional tears or holes
-    opt out with the `RippedCloth` tag. The fifth villager shirt variant, Ripped Shirt, adds three small cutout tears
-    through its blueprint.
   - A cloth voxel past a body part follows the closest part reachable through cells inside its mask. The hollow inside
     therefore guides the torso and sleeves, while a forearm outside the shirt cannot claim its hem by touching it.
     Empty fitting cells never receive final `BoneNode` weights. Hats use their own top-anchor placement, not this path.
@@ -170,13 +152,13 @@ Each step sets the next by the character's `BodyDirty` and `GenerateCharacter`.
 ## Adding gear
 
 1. Make its model.
-   - A blueprint like `spawn_blueprint_shirt`, then `spawn_realm_gear` (`spawn_realm_item_equip_blueprint`).
+   - A shirt or shorts are [a file](../modules/parts.md#a-cloth-as-a-file), no code. Anything else is a blueprint like `spawn_blueprint_shoe`, then `spawn_realm_gear` (`spawn_realm_item_equip_blueprint`).
    - Or a vox file, then `spawn_realm_model_item_filename`.
 2. Tag what it is (`Shirt`).
 3. Add its slot definition to the part item that provides it, with its accepted item, anchor, offset and slot tag.
    - Clothes use `body_anchor_over`.
 4. To give it to players, call `equip_realm_item` with the slot and item tags. Town villagers use `equip_item` with
-   their seeded variant; add to `zoxel_shirt_variants` or `zoxel_shorts_variants` when adding one of those.
+   one of the realm's shirts and shorts by their seed, every file with that `slot`.
 5. Name its `SlotType` in `slot_names` (tooltips).
 6. Look at it in every way the body moves: `bash bsh/tool.sh view_character <a kind wearing it> --joints --builds`.
 

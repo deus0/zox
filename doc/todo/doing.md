@@ -18,8 +18,8 @@ One line each, its next step named. One that stops with work left has it handed 
 | new blocks from graph files, one a task, by the local model | 0.3 item 12 | more of them |
 | the last systems off the main thread by the local model, fewer phases beside it (14, from 20) | 0.3 item 9 | poses in the update |
 | unlimited blocks ([unlimited_blocks.md](../plans/unlimited_blocks.md)): steps 1 to 5 are in | [next.md](next.md) | the graphics card sent less than a byte a voxel, by a list for each mesh (2026-12-30: it is to shrink, two bytes are not pushed). Then step 6, a list of its blocks on each chunk and a voxel a byte again |
-| an art pass on the people, a woman and a man as a base for the genes | 0.3 item 25 | the shape right in grey clay, legs apart, fat all over, simple eyes, lips and ears. Then clothes on it, then hair |
-| clothes that fit the body that wears them ([clothes_fit.md](../plans/clothes_fit.md)), now that no two bodies are alike | 0.3 item 0 | step 1, suits, is in. Now villagers' shirts, shorts and coats that hang, with folds |
+| an art pass on the people, a woman and a man as a base for the genes | 0.3 item 25 | her head and chest, then him, by meshes laid over them. Then the layers film, clothes, hair |
+| clothes that fit the body that wears them ([clothes_fit.md](../plans/clothes_fit.md)) | 0.3 item 0 | rests (2026-12-30): steps 1 and 2 are in, cloth that falls, folds and garments as files. Goes on when the new bodies are in the game |
 
 ## Paused
 Begun, nobody on them now.
@@ -28,7 +28,7 @@ Begun, nobody on them now.
 - arms and legs by their muscles ([current.md](current.md) 0.3 item 13): both are in. Next what they cost, feet on smooth ground, balance by the muscles, then
   first person and VR bodies a little ahead of the hands, the pose phase out, fingers that curl
 - playing together ([net_sync.md](../plans/net_sync.md)): the sharing plan is in, and who takes a room over saves it. Next an arm that lifts beside another player, then a server of our own
-- the next worker free takes the towns and houses, how a town is laid out first, in drawings: the smithy, farmhouse and guard tower, the houses' polish and a more natural town layout. Shops ([current.md](current.md) 0.3 item 10): buying is in. Next selling, the stop at the door, then the smithy, farmhouse and guard tower, the houses' polish
+- once the look of the people is right (2026-12-30), a worker takes the towns and houses, how a town is laid out first, in drawings: the smithy, farmhouse and guard tower, the houses' polish and a more natural town layout. Shops ([current.md](current.md) 0.3 item 10): buying is in. Next selling, the stop at the door, then the smithy, farmhouse and guard tower, the houses' polish
 - saves: a game that ends without the saving state ([bugs.md](bugs.md)), ending the whole game first, then a coop player leaving and the program quitting
 - texture graphs from files ([current.md](current.md) 0.3 item 14): zixel's tiles, trees and character are in, zwarm's tiles and character next
 - the frame's merges: places and matrices in one phase, billboards after the one wait

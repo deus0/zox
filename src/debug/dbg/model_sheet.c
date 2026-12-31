@@ -352,7 +352,7 @@ static entity model_sheet_spawn(ecs* world, const model_sheet* view, entity* thi
     const color fill = pick ? find_color_like(world, view->realm, pick, color_white) : color_white;
     const char* name = zox_get(view->graph, ZoxName)->value;
     const entity model = spawn_model_lods_generated(world, 0, name, view->graph, fill, realm_blocks_view_depth, seed_of(view->seed, name, 0));
-    set_model_graph_picks(world, view->realm, view->graph, model);
+    set_model_graph_picks(world, view->realm, view->graph, model, NULL, 0);
     return model;
 }
 

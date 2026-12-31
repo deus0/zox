@@ -51,6 +51,31 @@ static void vox_file_register_event(iter* it) {
     }
 }
 
+typedef struct {
+    entity graph;
+    const char* name;
+} NamedGraph;
+
+static int graph_file_order(const void* a, const void* b) {
+    return strcmp(((const NamedGraph*) a)->name, ((const NamedGraph*) b)->name);
+}
+
+// the graphs of res/graphs of a kind (BlockGraph, ItemGraph), by name: the same order whatever a folder is read in. The caller frees them
+NamedGraph* collect_graph_files(ecs* world, entity kind, int* count) {
+    entity_array_d* files = zox_each_collect(world, zox_id(GraphFile));
+    NamedGraph* graphs = malloc(int_max(1, files->size) * sizeof(NamedGraph));
+    *count = 0;
+    for (size_t i = 0; i < files->size; i++) {
+        const entity graph = zox_get_link(world, files->data[i], AssetLink);
+        if (zox_valid(graph) && zox_has_id(graph, kind)) {
+            graphs[(*count)++] = (NamedGraph) { graph, zox_get(graph, ZoxName)->value };
+        }
+    }
+    dispose_entity_array_d(files);
+    qsort(graphs, *count, sizeof(NamedGraph), graph_file_order);
+    return graphs;
+}
+
 void spawn_file_type_graphs(ecs* world) {
     zox_add(spawn_file_type(world, "graphs", ".graph", 0), GraphFile);
 }

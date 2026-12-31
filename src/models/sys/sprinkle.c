@@ -10,6 +10,7 @@ void process_node_model_sprinkle(ecs* world, entity node, entity vox, byte value
         zox_loge("[sprinkle] node [%s] voxel [%i] isn't one of [%i] colors", zox_getn(node), value, colors->length);
         return;
     }
+    shift_node_transform(model_depth, &position, &size);
     int count = most;
     const int shift = (int) model_depth - (int) nodegraph_max_depth;
     if (shift > 0) {

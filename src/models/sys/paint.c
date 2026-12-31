@@ -23,6 +23,8 @@ void process_node_model_paint(
         zox_loge("Cannot paint air type.");
         return;
     }
+    // NOTE: Scales node sizing to the Vox Size
+    shift_node_transform(model_depth, &position, &size);
     byte color_index = paint_type - 1;
     if (color_index >= colors->length) {
         zox_loge("Paint Index OOB [%i] colors [%i]", paint_type, colors->length);
@@ -39,13 +41,13 @@ void process_node_model_paint(
 // a paint node: its "shape" input's box painted (sys/paint.c), a sprinkle or speckle node's dots or a stripes node's lines in it
 void model_paint_step(ecs* world, ModelRun* run, const StackRun* s, entity vox) {
     const entity node = s->step->node;
-    if (!zox_has(vox, NodeDepth) || !zox_has(vox, ColorRGBs) || !zox_has(vox, VoxelNode)) {
-        zox_loge("[paint] model [%s] has invalid components", zox_getn(vox));
+    byte3 position, size;
+    if (!model_node_box(world, run, s, &position, &size)) {
+        zox_loge("[paint] node [%s] has no shape input", zox_getn(node));
         return;
     }
-    byte3 position, size;
-    if (!model_node_box(world, run, s, zox_getv(vox, NodeDepth), &position, &size)) {
-        zox_loge("[paint] node [%s] has no shape input", zox_getn(node));
+    if (!zox_has(vox, NodeDepth) || !zox_has(vox, ColorRGBs) || !zox_has(vox, VoxelNode)) {
+        zox_loge("[paint] model [%s] has invalid components", zox_getn(vox));
         return;
     }
     const lint seed = zox_has(vox, Seed) ? zox_getv(vox, Seed) : 0;

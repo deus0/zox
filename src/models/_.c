@@ -115,6 +115,7 @@ void import_models(ecs* world) {
     add_graph_node_kind("bell", zox_id(ModelGraph), spawn_node_model_bell_default);
     add_graph_node_kind("wear", zox_id(ModelGraph), spawn_node_model_wear_default);
     add_graph_node_kind("part", zox_id(ModelGraph), spawn_node_model_part_default);
+    add_graph_node_kind("edge", zox_id(ModelGraph), spawn_node_model_edge_default);
     add_graph_node_kind("end", zox_id(ModelGraph), spawn_node_model_end);
     add_node_preview(spawn_model_preview);                      // and its previews (eve/snapshot.c)
     node_graph_spawn_new = spawn_model_graph_new;               // and its New > Graph
