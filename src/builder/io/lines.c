@@ -42,7 +42,8 @@ static const char* const builder_line_eaches[] = { "piece", "face", NULL };
 #define builder_pin_place builder_pin_at, builder_pin_float3("turn", PinTurn), builder_pin_float3("scale", PinScale), builder_pin_wire("by", PinBy, 0, TransformValue)
 #define builder_pin_space builder_pin_words("space", PinD, builder_line_spaces)
 #define builder_pin_solid builder_pin_words("solid", PinB, builder_line_yes)
-#define builder_pin_look builder_pin_wire("texture", PinTexture, 0, TextureValue), builder_pin_float("brightness", PinLight), builder_pin_float("alpha", PinAmount), builder_pin_float("glow", PinA), builder_pin_called(0)
+#define builder_pin_look builder_pin_wire("texture", PinTexture, 0, TextureValue), builder_pin_float("brightness", PinLight), builder_pin_float("alpha", PinAmount), builder_pin_float("glow", PinA), \
+    builder_pin_float("metal", PinMetal), builder_pin_float("rough", PinDull), builder_pin_called(0)
 
 static byte builder_color_read(ecs* world, const NodeLineAt* at, const char* text, char* expected, int size) {
     const char* numbers = strchr(text, ':');

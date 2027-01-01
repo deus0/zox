@@ -8,7 +8,7 @@ material mug_look color=$mug
 texture painted_skin from=shell:painted seed=$scuffs
 texture brushed_skin from=metal:brushed
 material lamp_look texture=painted_skin color=$lampshade
-material brass_look texture=brushed_skin color=176,146,88
+material brass_look texture=brushed_skin color=176,146,88 metal=1 rough=0.35
 material bulb_look color=lamp:255,226,160 glow=0.3
 graph file=desk width=$width height=$height
 graph file=monitor at=0.02+0.27*($screens-1),$height,0.12 turn=0,-10*($screens-1),0 text=$text wide=$screen

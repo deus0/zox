@@ -1,8 +1,35 @@
 // tst: builder_look, how a mesh is lit and a texture lies on it
 //  - normals flat, round under an angle, set; uvs a metre a tile whatever a wall's size, made larger, turned and moved; a section a material
+//  - what shines: a metal's soft normals in its colours, glass none
 //  - run: bash bsh/tst.sh builder_look --module builder
+// what shines: its normals are in its colours, opened again as textured3D_lit.vert does
+static void builder_look_shines(void) {
+    builder_geometry g = { 0 };
+    builder_cylinder(&g, float3_zero, (float3) { 2, 1, 2 }, 16, 1);
+    builder_normals(&g, &builder_pick_all, 30);
+    builder_mesh mesh = builder_mesh_of(&g);
+    const builder_section* section = &mesh.sections[0];
+    builder_material metal = builder_material_none;
+    zox_tst_check(!builder_shines(&metal) && !builder_section_lit(section, &metal), "nothing said, a soft one shines");
+    metal.metal = 1;
+    zox_tst_check(builder_shines(&metal) && builder_section_lit(section, &metal), "a soft metal isn't lit as it's drawn");
+    float worst = 1;
+    for (int i = 0; i < section->vertices_count; i++) {
+        const color c = builder_shine_color(section, &metal, i);
+        const float x = (c.r - 128) / 127.0f, y = (c.g - 128) / 127.0f, z = 1 - fabsf(x) - fabsf(y), under = float_max(-z, 0);
+        const float3 normal = float3_normalize((float3) { x + (x >= 0 ? -under : under), y + (y >= 0 ? -under : under), z });
+        worst = float_min(worst, float3_dot(normal, section->normals[i]));
+    }
+    zox_tst_check(worst > 0.999f, "a normal in a colour comes back off by [%f]", worst);
+    metal.alpha = 0.5f;
+    zox_tst_check(!builder_section_lit(section, &metal), "glass shines");
+    builder_mesh_free(&mesh);
+    builder_geometry_free(&g);
+}
+
 static void builder_look_check(ecs* world) {
     (void) world;
+    builder_look_shines();
     const builder_pick top = { .faces = builder_faces_top, .above = -FLT_MAX, .below = FLT_MAX }, south = { .faces = builder_faces_south, .above = -FLT_MAX, .below = FLT_MAX };
     builder_geometry g = { 0 };
     builder_cylinder(&g, float3_zero, (float3) { 2, 1, 2 }, 16, 1);

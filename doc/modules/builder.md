@@ -96,7 +96,7 @@ What it's drawn with, and what's put in the world:
 | Line | Makes |
 | :--- | :--- |
 | `texture from= size= seed=` | a texture's graph drawn |
-| `material color= texture= brightness= alpha= glow= from=` | `alpha` under 1 is see through, `from` a material there is |
+| `material color= texture= brightness= alpha= glow= metal= rough= from=` | `alpha` under 1 is see through, `metal` and `rough` how it [shines](#what-shines), `from` a material there is |
 | `material properties of=` | another of one, changed |
 | `apply material material= faces=`, `apply texture texture= as= size=` | on faces of a geometry, or on a mesh or its `section=` |
 | `generate mesh of=` | a mesh to draw, a section a material |
@@ -187,6 +187,21 @@ of another bare plate, and a thing's own seed is only its wear. With no theme, o
 
 - keep what has to be known in every realm out of it: a wall that takes portals has one look
 - a texture takes its colour from its material, so what's for `shell` has to be light and grey
+
+## What shines
+
+```
+material steel_look texture=steel_skin color=226,230,234 metal=1 rough=0.35
+material cup_look texture=enamel_skin color=196,90,110 rough=0.25
+```
+
+`rough` is 1 for what's dull, as all is with nothing said, and near 0 a mirror. `metal` is 1 for bare metal: what it reflects is of its colour and it has little light of its own. Paint,
+enamel, glaze and icing are no metal and only have a `rough`. A metal with no `rough` has 0.4.
+
+- it reflects a made up room, not the one it's in: dark under, light over, a band of light as lamps are, and the sun. It moves as you walk past, which is what says metal
+- it needs a texture: dark spots of it are duller, so scratches and grime show in the light. A material without one that's to shine is refused
+- soft normals are kept, and lit as it's drawn: what shines can be carried and turned. Glass (`alpha`) doesn't shine
+- 0.25 to 0.5 reads as metal at the size things are here. Under 0.1 the made up room shows
 
 ## How unlike its seeds are
 

@@ -52,6 +52,7 @@ zoxc_int2(TextureSize);
 zoxc_float(Brightness);
 zoxc_float(BlockBrightness);    // blocks' light on it (glow stones, lamps), 0 to 1: Brightness is the sky's (doc/features/day_night.md)
 zoxc_float(Alpha);
+zoxc_float3(MeshShine);     // how a lit textured mesh shines: metal (x) and rough (y), 0 to 1. Over 0 z: its colours are its normals (builder_shine_color)
 // a mesh or instance appearing or leaving, dithered (doc/design/blocks.md): its hidden part, 0 drawn whole, 1 hidden;
 //  MeshFading while it changes (mesh_fade_system), MeshFadeOut leaving (the other pixels dropped: a lod swap's two
 //  meshes cross fade, no holes)
@@ -174,6 +175,7 @@ void zox_components_rendering(ecs *world) {
     zoxd_float(Brightness);
     zoxd_float(BlockBrightness);
     zoxd_float(Alpha);
+    zoxd_float3(MeshShine);
     zoxd_float(MeshFade);
     zoxd_tag(MeshFading);
     zoxd_tag(MeshFadeOut);

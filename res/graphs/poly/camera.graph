@@ -9,7 +9,7 @@ texture brushed_skin from=metal:brushed
 material shell_look texture=painted_skin color=$shell
 material dark_look texture=rubber_skin color=$dark
 material black_look texture=rubber_skin color=22,23,26
-material steel_look texture=brushed_skin color=$steel
+material steel_look texture=brushed_skin color=$steel metal=1 rough=0.35
 material eye_look color=$eye glow=0.25
 
 # the bracket: a plate with four screws, and an arm out of it that steps up

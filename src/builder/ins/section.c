@@ -1,16 +1,31 @@
 // A section spawned as what's drawn already: a lit mesh (spawn_lit_mesh), or a textured one with a texture (spawn_cube_textured_with_shader)
 
-// whether its faces are lit as they're drawn, wherever they're turned: flat ones, not seen through
+// whether its faces are lit as they're drawn, wherever they're turned: flat ones and those that shine, not seen through
 static inline byte builder_section_lit(const builder_section* section, const builder_material* material) {
-    return !section->smooth && material->alpha >= 1;
+    return (!section->smooth || builder_shines(material)) && material->alpha >= 1;
 }
 
 static byte builder_shade(float value) {
     return (byte) float_max(0, float_min(255, value));
 }
 
+// what shines is lit by its own normals where they're soft: one in two bytes, folded on an octahedron (textured3D_lit.vert opens it), what's left of
+//  its light in the third, its glow in the last
+static color builder_shine_color(const builder_section* section, const builder_material* material, int vertex) {
+    const float3 n = section->normals[vertex];
+    const float all = float_max(0.0001f, fabsf(n.x) + fabsf(n.y) + fabsf(n.z)), x = n.x / all, y = n.y / all;
+    const float u = n.z >= 0 ? x : (1 - fabsf(y)) * (x < 0 ? -1 : 1), v = n.z >= 0 ? y : (1 - fabsf(x)) * (y < 0 ? -1 : 1);
+    const float3 fade = section->fades[vertex];
+    const float2 lost = section->lost[vertex];
+    const float keeps = (1 - (fade.x + fade.y + fade.z) / 3) * (1 - (lost.x + lost.y) / 2) * material->brightness;
+    return (color) { builder_shade(u * 127 + 128), builder_shade(v * 127 + 128), builder_shade(127.5f * keeps), builder_shade(material->glow * 255) };
+}
+
 // turn: its own in the world, as the sun's is
 static color builder_vertex_color(const builder_section* section, const builder_material* material, int vertex, float4 turn) {
+    if (section->smooth && material->texture && builder_shines(material) && material->alpha >= 1) {
+        return builder_shine_color(section, material, vertex);
+    }
     const float3 normal = float4_rotate_float3(turn, section->normals[vertex]);
     // what glows is as light wherever it is
     const float glows = material->glow, lit = builder_lit(normal, section->lost[vertex]), bare = builder_lit(normal, float2_zero);
@@ -64,6 +79,9 @@ static entity spawn_builder_section_textured(ecs* world, const builder_section* 
     zox_setv(e, FillColor, material->fill);
     zox_link(world, e, TextureLink, material->texture);
     zox_add(e, BuilderTextureWaits);
+    if (builder_shines(material)) {
+        zox_setv(e, MeshShine, ((float3) { material->metal, material->rough, section->smooth }));
+    }
     zox_add(e, Invisible);          // black till it has pixels
     zox_add(e, MeshDirty);
     if (see_through) {

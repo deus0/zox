@@ -6,7 +6,7 @@ value wide=1.8 high=2.4 deep=1.3 metal=metal:92,98,110 pale=primary:196,200,206 
 value half=$wide/2 face=$deep/2
 texture painted_skin from=shell:painted seed=$scuffs
 texture metal_skin from=metal:forged seed=$scuffs
-material metal_look texture=metal_skin color=$metal
+material metal_look texture=metal_skin color=$metal metal=0.7 rough=0.6
 material pale_look texture=painted_skin color=$pale
 material light_look color=$light glow=0.3
 

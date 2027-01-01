@@ -9,7 +9,7 @@ texture rubber_skin from=dark:rubber
 texture brushed_skin from=metal:brushed
 material shell_look texture=painted_skin color=$shell
 material dark_look texture=rubber_skin color=$dark
-material steel_look texture=brushed_skin color=$steel
+material steel_look texture=brushed_skin color=$steel metal=1 rough=0.35
 material light_look color=$light glow=0.25
 material beam_look color=$light alpha=0.35 glow=0.05
 

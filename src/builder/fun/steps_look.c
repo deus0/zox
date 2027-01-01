@@ -79,6 +79,9 @@ static void builder_material_read(const builder_step* s, builder_material* mater
     material->brightness = builder_float(s, zox_id(PinLight), material->brightness);
     material->alpha = builder_float(s, zox_id(PinAmount), material->alpha);
     material->glow = builder_float(s, zox_id(PinA), material->glow);
+    material->metal = float_max(0, float_min(1, builder_float(s, zox_id(PinMetal), material->metal)));
+    const float rough = material->metal > 0 && material->rough >= 1 ? 0.4f : material->rough;       // a metal shines unless it's said not to
+    material->rough = float_max(0, float_min(1, builder_float(s, zox_id(PinDull), rough)));
     if (builder_has_input(s, zox_id(PinTexture))) {
         const builder_value* texture = builder_in(s, zox_id(PinTexture), builder_is_texture);
         material->texture = texture ? texture->texture : 0;
@@ -91,7 +94,7 @@ static void builder_material_read(const builder_step* s, builder_material* mater
     }
 }
 
-static const builder_material builder_material_none = { .fill = { 255, 255, 255, 255 }, .brightness = 1, .alpha = 1 };
+static const builder_material builder_material_none = { .fill = { 255, 255, 255, 255 }, .brightness = 1, .alpha = 1, .rough = 1 };
 
 static void builder_material_step(const builder_step* s) {
     builder_material material = builder_material_none;

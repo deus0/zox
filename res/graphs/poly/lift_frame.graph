@@ -7,7 +7,7 @@ texture rubber_skin from=dark:rubber
 texture brushed_skin from=metal:brushed
 texture painted_skin from=shell:painted
 material dark_look texture=rubber_skin color=$dark
-material steel_look texture=brushed_skin color=$steel brightness=1.1
+material steel_look texture=brushed_skin color=$steel brightness=1.1 metal=1 rough=0.35
 material light_look color=$light glow=0.3
 material shell_look texture=painted_skin color=$shell
 revolve collar points=0.105,0,0.3,0,0.29,0.012,0.2,0.016,0.12,0.016,0.105,0.01 sides=28

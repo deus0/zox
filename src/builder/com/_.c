@@ -88,6 +88,8 @@ zox_tag(PinBelow);
 zox_tag(PinScale);
 zox_tag(PinMaterial);
 zox_tag(PinColorRole);           // what its colour's for (ColorRole), by name: the theme's, where there is one
+zox_tag(PinMetal);               // how much of a metal a material is, and how rough
+zox_tag(PinDull);
 zox_tag(PinBy);                  // a transform
 zox_tag(PinOwner);                  // what's parented to
 zox_tag(PinSurface);                // a geometry it's put on
@@ -202,6 +204,8 @@ void zox_components_builder(ecs* world) {
     zoxd_tag(PinScale);
     zoxd_tag(PinMaterial);
     zoxd_tag(PinColorRole);
+    zoxd_tag(PinMetal);
+    zoxd_tag(PinDull);
     zoxd_tag(PinBy);
     zoxd_tag(PinOwner);
     zoxd_tag(PinSurface);

@@ -8,7 +8,7 @@ texture brushed_skin from=metal:brushed
 material shell_look texture=painted_skin color=$shell
 material band_look texture=painted_skin color=$band
 material dark_look texture=rubber_skin color=$dark
-material steel_look texture=brushed_skin color=$steel
+material steel_look texture=brushed_skin color=$steel metal=1 rough=0.35
 material light_look color=$light glow=0.25
 box palm at=0,-0.055,0 size=0.042,0.05,0.064 bevel=0.01
 box back at=0.02*$side,-0.054,0 size=0.014,0.044,0.056 bevel=0.005

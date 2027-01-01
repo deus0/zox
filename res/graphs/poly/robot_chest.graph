@@ -8,7 +8,7 @@ texture brushed_skin from=metal:brushed
 material shell_look texture=painted_skin color=$shell
 material band_look texture=painted_skin color=$band
 material dark_look texture=rubber_skin color=$dark
-material steel_look texture=brushed_skin color=$steel
+material steel_look texture=brushed_skin color=$steel metal=1 rough=0.35
 material light_look color=$light glow=0.25
 sweep trunk points=-0.5,-0.3,-0.3,-0.5,0.3,-0.5,0.5,-0.3,0.5,0.3,0.3,0.5,-0.3,0.5,-0.5,0.3 round=0.13 path=0,-0.028,0,0,-0.016,0,0,0.045,0,0,0.125,0,0,0.176,0,0,0.194,0 sizes=0.112,0.104,0.132,0.12,0.17,0.146,0.2,0.16,0.165,0.13,0.1,0.092 steps=3
 # a bib over its front, thinner to its foot, with a seam round it and a round lamp

@@ -20,6 +20,7 @@ typedef struct {
     gint sun_direction;
     gint sun_light;
     gint ambient_light;
+    gint shine;
 } MaterialTextured3D;
 zoxc_custom(MaterialTextured3D);
 
@@ -42,7 +43,8 @@ MaterialTextured3D create_MaterialTextured3D(guint material) {
         .model_matrix = zox_gpu_get_material_property(material, "model_matrix"),
         .sun_direction = zox_gpu_get_material_property(material, "lit_sun_direction"),
         .sun_light = zox_gpu_get_material_property(material, "sun_light"),
-        .ambient_light = zox_gpu_get_material_property(material, "ambient_light")
+        .ambient_light = zox_gpu_get_material_property(material, "ambient_light"),
+        .shine = zox_gpu_get_material_property(material, "shine")
     };
 }
 

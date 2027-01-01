@@ -27,6 +27,8 @@ typedef struct {
     float brightness;
     float alpha;                    // under 1: seen through
     float glow;                     // 0 to 1
+    float metal;                    // 0 to 1: what it reflects is of its colour, and it has less of its own
+    float rough;                    // 1 dull, 0 a mirror
 } builder_material;
 
 typedef struct {

@@ -69,6 +69,8 @@ vary amount=4
 - `for=` is a word of the game's own or one there is: `shell` (`painted`, `plastic`, `enamel`, `bare`), `metal` (`brushed`, `galvanised`, `forged`), `dark` (`rubber`, `ribbed`,
   `woven`), `stone` (`hewn`, `marble`, `sandstone`). One more file for it is one more that realms can have
 
+- how much it shines is its material's ([what shines](../modules/builder.md#what-shines)), not painted on: a texture with lights drawn in it has them twice
+
 ## A character
 
 Points first, then shapes on them, the furthest away first. [zixel's](https://github.com/deus0/zixel/blob/master/src/res/graphs/textures/character2.graph) is one.

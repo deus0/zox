@@ -1,6 +1,6 @@
 // draws a textured mesh with its material: alpha its see through ones' (MaterialTextured3D's alpha, -1 none)
 static inline void textured3_draw(float4x4 matrix, guint2 mesh, guint uvs, guint colors, int indicies, guint material,
-    guint texture, const MaterialTextured3D* attributes, float alpha, const MeshSplit* split)
+    guint texture, const MaterialTextured3D* attributes, float alpha, const MeshSplit* split, const MeshShine* shine)
 {
     zox_gpu_material(material);
     zox_gpu_bind_texture(texture);
@@ -13,6 +13,7 @@ static inline void textured3_draw(float4x4 matrix, guint2 mesh, guint uvs, guint
         zox_gpu_float3(attributes->sun_direction, float3_normalize(render_sun_direction));
         zox_gpu_float3(attributes->sun_light, render_sun_light);
         zox_gpu_float3(attributes->ambient_light, render_ambient_light);
+        zox_gpu_float3(attributes->shine, shine ? shine->value : (float3) { 0, 1, 0 });
     }
     zox_gpu_bind_buffer_element(mesh.x);
     opengl_enable_vertex_buffer(attributes->vertex_position, mesh.y);
@@ -80,7 +81,7 @@ void textured_render_system(iter* it) {
         }
         camera_filtering_check();
         textured3_draw(matrix->value, mesh->value, uvs->value, colors->value, indicies->length, material->value,
-            texture->value, attributes, 1, zox_has(e, MeshSplit) ? zox_get(e, MeshSplit) : NULL);
+            texture->value, attributes, 1, zox_has(e, MeshSplit) ? zox_get(e, MeshSplit) : NULL, zox_has(e, MeshShine) ? zox_get(e, MeshShine) : NULL);
         if (dbg_gl) {
             if (check_opengl_error_unlogged()) {
                 zox_loge("textured_render_system");
@@ -148,7 +149,7 @@ void textured_transparent_render_system(iter* it) {
             blending = 1;
         }
         textured3_draw(matrix->value, mesh->value, uvs->value, colors->value, indicies->length, material->value,
-            texture->value, attributes, alpha->value, zox_has(e, MeshSplit) ? zox_get(e, MeshSplit) : NULL);
+            texture->value, attributes, alpha->value, zox_has(e, MeshSplit) ? zox_get(e, MeshSplit) : NULL, NULL);
     }
     if (blending) {
         zox_gpu_disable_blend();

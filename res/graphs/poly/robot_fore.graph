@@ -8,7 +8,7 @@ texture brushed_skin from=metal:brushed
 material shell_look texture=painted_skin color=$shell
 material band_look texture=painted_skin color=$band
 material dark_look texture=rubber_skin color=$dark
-material steel_look texture=brushed_skin color=$steel
+material steel_look texture=brushed_skin color=$steel metal=1 rough=0.35
 material light_look color=$light glow=0.25
 sweep shell points=-0.5,-0.25,-0.25,-0.5,0.25,-0.5,0.5,-0.25,0.5,0.25,0.25,0.5,-0.25,0.5,-0.5,0.25 round=0.12 path=0,-0.024,0,0,-0.034,0,0,-0.08,0,0,-0.124,0,0,-0.133,0 sizes=0.04,0.042,0.054,0.056,0.066,0.07,0.058,0.062,0.048,0.052 steps=2
 ring band points=0.028,0,0.0385,0,0.0385,0.015,0.028,0.015 sides=24 at=0,-0.12,0

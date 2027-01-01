@@ -25,6 +25,7 @@ Sorted by duration, longest first. A test run by itself updates its own row (bsh
 
 | Test | Seconds | Result | Measured | On |
 | --- | ---: | --- | --- | --- |
+| `poly_graphs` | 65.52 | Pass | 2027-01-01 | windows |
 | `walk_views` | 42.67 | Pass | 2026-12-25 | windows |
 | `player_game_saves` | 38.10 | Pass | 2026-12-25 | windows |
 | `journal_failed` | 37.71 | Pass | 2026-12-25 | windows |
@@ -41,6 +42,7 @@ Sorted by duration, longest first. A test run by itself updates its own row (bsh
 | `underwater` | 23.74 | Pass | 2026-12-05 | linux |
 | `town_maps_empty` | 23.72 | Pass | 2026-12-05 | linux |
 | `sky_clouds` | 23.68 | Pass | 2026-12-05 | linux |
+| `lint_style` | 23.22 | Pass | 2027-01-01 | windows |
 | `game_states` | 22.51 | Pass | 2026-12-05 | linux |
 | `region_zones` | 22.42 | Pass | 2026-12-05 | linux |
 | `navigator_grid` | 21.73 | Pass | 2026-12-05 | linux |
@@ -205,6 +207,7 @@ Sorted by duration, longest first. A test run by itself updates its own row (bsh
 | `lod_floor_lights` | 7.35 | Pass | 2026-12-05 | linux |
 | `chunk_uvs` | 7.34 | Pass | 2026-12-05 | linux |
 | `dig_light` | 7.32 | Pass | 2026-12-05 | linux |
+| `builder_every` | 7.21 | Pass | 2027-01-01 | windows |
 | `hdr_viewport_bloom` | 6.98 | Pass | 2026-12-05 | linux |
 | `ui_layout` | 6.93 | Pass | 2026-12-05 | linux |
 | `block_sides` | 6.81 | Pass | 2026-12-05 | linux |
@@ -216,20 +219,28 @@ Sorted by duration, longest first. A test run by itself updates its own row (bsh
 | `slime_view` | 6.75 | Pass | 2026-12-05 | linux |
 | `xr_stick` | 6.73 | Pass | 2026-12-05 | linux |
 | `body_death` | 6.67 | Pass | 2026-12-25 | windows |
+| `builder_sample` | 6.43 | Pass | 2027-01-01 | windows |
 | `gpu_restore` | 6.42 | Pass | 2026-12-05 | linux |
 | `tooltip_blink` | 6.39 | Pass | 2026-12-05 | linux |
+| `builder_extrude` | 6.39 | Pass | 2027-01-01 | windows |
 | `xr_body` | 6.37 | Pass | 2026-12-25 | windows |
-| `lint_style` | 6.35 | Pass | 2026-12-27 | linux |
 | `glow_light` | 6.28 | Pass | 2026-12-05 | linux |
 | `model_shapes` | 6.27 | Pass | 2026-12-05 | linux |
+| `builder_files` | 6.27 | Pass | 2027-01-01 | windows |
 | `skeleton_render` | 6.24 | Pass | 2026-12-05 | linux |
 | `lamp_light` | 6.22 | Pass | 2026-12-05 | linux |
+| `builder_graph` | 6.18 | Pass | 2027-01-01 | windows |
+| `builder_edit` | 6.17 | Pass | 2027-01-01 | windows |
+| `builder_edges` | 6.03 | Pass | 2027-01-01 | windows |
+| `builder_baked` | 6.02 | Pass | 2027-01-01 | windows |
+| `builder_reload` | 6.02 | Pass | 2027-01-01 | windows |
 | `particle_glow` | 5.87 | Pass | 2026-12-05 | linux |
 | `poly_slope` | 5.86 | Pass | 2026-12-05 | linux |
 | `editor` | 5.82 | Pass | 2026-12-05 | linux |
 | `options_tabs` | 5.81 | Pass | 2026-12-05 | linux |
 | `physics3_gravity` | 5.79 | Pass | 2026-12-05 | linux |
 | `zoxel_solar` | 5.75 | Pass | 2026-12-05 | linux |
+| `builder_strewn` | 5.75 | Pass | 2027-01-01 | windows |
 | `npc_speed` | 5.73 | Pass | 2026-12-05 | linux |
 | `terrain_smoke` | 5.73 | Pass | 2026-12-05 | linux |
 | `block_frames` | 5.72 | Pass | 2026-12-05 | linux |
@@ -238,9 +249,23 @@ Sorted by duration, longest first. A test run by itself updates its own row (bsh
 | `water_tile` | 5.71 | Pass | 2026-12-05 | linux |
 | `body_drops` | 5.69 | Pass | 2026-12-05 | linux |
 | `editor_realm` | 5.67 | Pass | 2026-12-05 | linux |
+| `builder_part` | 5.59 | Pass | 2027-01-01 | windows |
+| `builder_along` | 5.55 | Pass | 2027-01-01 | windows |
+| `builder_loft` | 5.55 | Pass | 2027-01-01 | windows |
+| `builder_overlap` | 5.42 | Pass | 2027-01-01 | windows |
+| `builder_code` | 5.41 | Pass | 2027-01-01 | windows |
+| `builder_cut` | 5.40 | Pass | 2027-01-01 | windows |
+| `builder_shapes` | 5.34 | Pass | 2027-01-01 | windows |
+| `builder_kinds` | 5.31 | Pass | 2027-01-01 | windows |
 | `terrain_collisions_30fps` | 5.30 | Pass | 2026-12-05 | linux |
+| `builder_boolean` | 5.29 | Pass | 2027-01-01 | windows |
+| `builder_deform` | 5.27 | Pass | 2027-01-01 | windows |
 | `poly_views` | 5.26 | Pass | 2026-12-05 | linux |
+| `builder_look` | 5.17 | Pass | 2027-01-01 | windows |
 | `xr_lean` | 5.11 | Pass | 2026-12-25 | windows |
+| `builder_seeds` | 5.03 | Pass | 2027-01-01 | windows |
+| `builder_shell` | 5.01 | Pass | 2027-01-01 | windows |
+| `builder_round` | 4.86 | Pass | 2027-01-01 | windows |
 | `gravity_cube_model` | 4.81 | Pass | 2026-12-05 | linux |
 | `mouse_click` | 4.81 | Pass | 2026-12-05 | linux |
 | `block_smash` | 4.80 | Pass | 2026-12-30 | linux |
@@ -283,6 +308,7 @@ Sorted by duration, longest first. A test run by itself updates its own row (bsh
 | `physics3_motion_30fps` | 3.21 | Pass | 2026-12-05 | linux |
 | `physics3_rolling_gravity_30fps` | 3.21 | Pass | 2026-12-05 | linux |
 | `save_tree_former_name` | 3.21 | Pass | 2026-12-25 | windows |
+| `lint_links` | 3.21 | Pass | 2027-01-01 | windows |
 | `exit_menu` | 3.20 | Pass | 2026-12-05 | linux |
 | `physics3_gravity_30fps` | 3.20 | Pass | 2026-12-05 | linux |
 | `physics3_rotation_30fps` | 3.20 | Pass | 2026-12-05 | linux |
@@ -300,6 +326,7 @@ Sorted by duration, longest first. A test run by itself updates its own row (bsh
 | `music_compose` | 3.10 | Pass | 2026-12-05 | linux |
 | `save_prefab_removals` | 3.05 | Pass | 2026-12-25 | windows |
 | `music_battle` | 2.91 | Pass | 2026-12-27 | linux |
+| `lint_systems` | 2.82 | Pass | 2027-01-01 | windows |
 | `tables_stream` | 2.74 | Pass | 2026-12-25 | windows |
 | `day_night` | 2.70 | Pass | 2026-12-05 | linux |
 | `eyelids` | 2.68 | Pass | 2026-12-05 | linux |
@@ -309,6 +336,7 @@ Sorted by duration, longest first. A test run by itself updates its own row (bsh
 | `hdr_target` | 2.65 | Pass | 2026-12-05 | linux |
 | `window_resize_layout` | 2.61 | Pass | 2026-12-05 | linux |
 | `locomotion` | 2.59 | Pass | 2026-12-25 | windows |
+| `lint_maps` | 2.51 | Pass | 2027-01-01 | windows |
 | `skeleton_run_stop` | 2.32 | Pass | 2026-12-25 | windows |
 | `music_timing` | 2.13 | Pass | 2026-12-05 | linux |
 | `terrain_collisions_10fps` | 2.13 | Pass | 2026-12-05 | linux |
@@ -385,7 +413,6 @@ Sorted by duration, longest first. A test run by itself updates its own row (bsh
 | `bone_pose` | 1.29 | Pass | 2026-12-25 | windows |
 | `punch_motion` | 1.28 | Pass | 2026-12-25 | windows |
 | `door_save` | 1.24 | Pass | 2026-12-30 | linux |
-| `lint_maps` | 1.17 | Pass | 2026-12-27 | linux |
 | `euler_limits` | 1.07 | Pass | 2026-12-05 | linux |
 | `network_packet_filter` | 1.07 | Pass | 2026-12-05 | linux |
 | `network_room_reconnect` | 1.07 | Pass | 2026-12-05 | linux |
@@ -631,5 +658,3 @@ Sorted by duration, longest first. A test run by itself updates its own row (bsh
 | `gpu_lod_borders` | 0.42 | Pass | 2026-12-30 | linux |
 | `vox_import` | 0.41 | Pass | 2026-12-30 | linux |
 | `gpu_mesh_neighbours` | 0.37 | Pass | 2026-12-30 | linux |
-| `lint_systems` | 0.25 | Pass | 2026-12-27 | linux |
-| `lint_links` | 0.12 | Pass | 2026-12-27 | linux |

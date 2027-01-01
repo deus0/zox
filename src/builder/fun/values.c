@@ -120,13 +120,22 @@ static builder_place builder_place_of(const builder_step* s) {
     return by ? builder_place_in(&by->place, &own) : own;
 }
 
+// whether it's metal, or has a gloss
+static inline byte builder_shines(const builder_material* material) {
+    return material->metal > 0 || material->rough < 1;
+}
+
 // a face's material: one of its run's, one on
 static byte builder_material_add(const builder_step* s, const builder_material* material) {
     builder_run* run = s->run;
+    if (builder_shines(material) && !material->texture) {
+        builder_refuse(s, "what shines needs a texture");
+    }
     for (int i = 0; i < run->materials_count; i++) {
         const builder_material* m = &run->materials[i];
         if (!memcmp(&m->fill, &material->fill, sizeof(color)) && m->texture == material->texture && m->like == material->like &&
-            m->brightness == material->brightness && m->alpha == material->alpha && m->glow == material->glow) {
+            m->brightness == material->brightness && m->alpha == material->alpha && m->glow == material->glow &&
+            m->metal == material->metal && m->rough == material->rough) {
             return i + 1;
         }
     }
