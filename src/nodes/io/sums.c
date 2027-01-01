@@ -124,10 +124,10 @@ static double node_sum_all(NodeSum* s) {
     return number;
 }
 
-// a part ends at a comma, a space or an =, none of them in its brackets
+// a part ends at a comma, a space, an = or a quote, none of them in its brackets
 static size_t node_sum_part(const char* words) {
     size_t length = 0;
-    for (int in = 0; words[length] && (in > 0 || !strchr(", =", words[length])); length++) {
+    for (int in = 0; words[length] && (in > 0 || !strchr(", =\"", words[length])); length++) {
         in += words[length] == '(' ? 1 : words[length] == ')' ? -1 : 0;
     }
     return length;

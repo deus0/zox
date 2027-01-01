@@ -11,7 +11,7 @@ void builder_build_system(iter* it) {
         zox_sys_i(Position3D, position);
         zox_sys_i(Rotation3D, rotation);
         if (builder_ready(world, e, name->value)) {
-            spawn_builder_graph_pieces(world, e, builder_graph_find(world, name->value), position->value, rotation->value, zox_get_link(world, e, BuilderSolidLink));
+            spawn_builder_graph_pieces(world, e, builder_graph_find(world, name->value), position->value, rotation->value, zox_get_link(world, e, BuilderSolidLink), find_color_theme_over(world, e));
             zox_remove(e, BuilderWaits);
             zox_add(e, BuilderDone);
         }

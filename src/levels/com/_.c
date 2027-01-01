@@ -16,6 +16,7 @@ zox_tag(LevelGraphNode);        // another file's nodes: its NodeGraphLink
 
 // a level: its NodeGraphLink its graph, what's built its children
 zox_tag(Level);
+zox_tag(LevelWrong);            // its name has values its graph can't take
 zox_tag(LevelBuilt);            // all of it is there
 zox_tag(LevelAlone);            // for one on their own
 // what's in one. LevelSection: which of its files it's from, in the order they're run
@@ -53,6 +54,7 @@ void zox_components_levels(ecs* world) {
     zoxd_tag(LevelPortalNode);
     zoxd_tag(LevelGraphNode);
     zoxd_tag(Level);
+    zoxd_tag(LevelWrong);
     zoxd_tag(LevelBuilt);
     zoxd_tag(LevelAlone);
     zoxd_byte(LevelSection);

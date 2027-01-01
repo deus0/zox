@@ -3,6 +3,7 @@
 #include "look.c"
 #include "graph.c"
 #include "form.c"
+#include "seeds.c"
 #include "sample.c"
 #include "every.c"
 #include "reload.c"
@@ -19,7 +20,7 @@ void zox_tsts_builder(void) {
         { "builder_overlap", builder_overlap_check }, { "builder_deform", builder_deform_check },
         { "builder_boolean", builder_boolean_check }, { "builder_edges", builder_edges_check }, { "builder_strewn", builder_strewn_check }, { "builder_part", builder_part_check },
         { "builder_look", builder_look_check }, { "builder_baked", builder_baked_check }, { "builder_kinds", builder_kinds_check },
-        { "builder_graph", builder_graph_check }, { "builder_code", builder_code_check }, { "builder_files", builder_files_check },
+        { "builder_graph", builder_graph_check }, { "builder_code", builder_code_check }, { "builder_files", builder_files_check }, { "builder_seeds", builder_seeds_check },
     };
     for (size_t i = 0; i < sizeof(checks) / sizeof(*checks); i++) {
         zox_tst_add(checks[i].name, builder_tst_ready, checks[i].check, 10);

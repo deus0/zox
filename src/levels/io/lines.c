@@ -50,7 +50,7 @@ static entity spawn_level_node(ecs* world, entity kind) {
 
 static void set_level_lines(ecs* world) {
     const struct { entity* kind; NodeLine line; } kinds[] = {
-        { &zox_id(LevelGraph), { &zox_id(LevelGraph), .word = "level", .begin = spawn_level_graph, .node = spawn_level_node } },
+        { &zox_id(LevelGraph), { &zox_id(LevelGraph), .word = "level", .seeds = 1, .begin = spawn_level_graph, .node = spawn_level_node } },
         level_line(LevelPlaceNode, level_line_place), level_line(LevelRoomNode, level_line_room), level_line(LevelBoxNode, level_line_box),
         level_line(LevelBuildNode, level_line_build), level_line(LevelDoorwayNode, level_line_doorway), level_line(LevelDoorNode, level_line_door), level_line(LevelLiftNode, level_line_lift),
         level_line(LevelSwitchNode, level_line_switch), level_line(LevelCrateNode, level_line_crate), level_line(LevelSpawnNode, level_line_spot),

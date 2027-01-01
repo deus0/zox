@@ -21,6 +21,7 @@ typedef struct {
 #define node_line_needed 1  // it has to be written
 #define node_line_output 4 // what it makes, onto the name after its kind: with none, what's on its PinIn changed
 #define node_line_unnamed 8 // it can go without that name
+#define node_line_seeded 16 // it's a seed: with one of its thing's own, another (io/seeds.c)
 #define node_line_shade 2   // a colour of the palette: its number, or the label of the line that added it
 typedef struct {
     const char* name;
@@ -54,6 +55,7 @@ typedef struct {
     entity (*node)(ecs*, entity kind);
     const char* end;                // its last line, added when it isn't written
     byte numbers;                   // it runs number nodes (fun/numbers.c), and its numbers can be wired to them
+    byte seeds;                     // any of it takes seed=, a thing's own, and so do the files in it (io/seeds.c): none, it's as it was designed
 } NodeLine;
 zoxc_custom(NodeLine);
 // on a number node's kind: what it works out of its inputs, NULL they're a vector

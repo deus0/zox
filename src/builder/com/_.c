@@ -87,6 +87,7 @@ zox_tag(PinAbove);               // and metres their middle is over
 zox_tag(PinBelow);
 zox_tag(PinScale);
 zox_tag(PinMaterial);
+zox_tag(PinColorRole);           // what its colour's for (ColorRole), by name: the theme's, where there is one
 zox_tag(PinBy);                  // a transform
 zox_tag(PinOwner);                  // what's parented to
 zox_tag(PinSurface);                // a geometry it's put on
@@ -103,6 +104,7 @@ zox_tag(Build);                 // a graph's name (ZoxName), what it makes its c
 zox_tag(BuilderSolidLink);      // a tag what's solid of a build is given
 zox_tag(BuilderDone);             // all of it's there
 zox_tag(BuilderWaits);            // a graph it needs isn't read yet
+zox_tag(BuilderWrong);            // a name it asked for has values its graph can't take
 zox_tag(BuilderPiece);            // something a graph placed: its sections and what's solid of it its children
 zox_tag(BuilderSection);          // a mesh of one material
 zox_tag(BuilderSolid);            // a SolidBox of one
@@ -199,6 +201,7 @@ void zox_components_builder(ecs* world) {
     zoxd_tag(PinBelow);
     zoxd_tag(PinScale);
     zoxd_tag(PinMaterial);
+    zoxd_tag(PinColorRole);
     zoxd_tag(PinBy);
     zoxd_tag(PinOwner);
     zoxd_tag(PinSurface);
@@ -214,6 +217,7 @@ void zox_components_builder(ecs* world) {
     zoxd_nf_link(BuilderSolidLink);
     zoxd_tag(BuilderDone);
     zoxd_tag(BuilderWaits);
+    zoxd_tag(BuilderWrong);
     zoxd_tag(BuilderPiece);
     zoxd_tag(BuilderSection);
     zoxd_tag(BuilderSolid);

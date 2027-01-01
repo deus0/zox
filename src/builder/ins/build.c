@@ -57,8 +57,10 @@ static void builder_run_free(builder_run* run) {
 
 // graph run and what it makes spawned under build, which is at a place: how many of its nodes went wrong
 //  - solid_tag: what's solid of it has it too, 0 none
-int spawn_builder_graph_pieces(ecs* world, entity build, entity graph, float3 position, float4 rotation, entity solid_tag) {
-    builder_run run = { .world = world, .name = zox_get(graph, ZoxName)->value, .build = build, .at = { position, rotation, float3_one }, .solid_tag = solid_tag };
+//  - theme: what its colours are of, its realm's, 0 as designed. Asked for, as what was spawned this frame has no parent to find it by yet
+int spawn_builder_graph_pieces(ecs* world, entity build, entity graph, float3 position, float4 rotation, entity solid_tag, entity theme) {
+    builder_run run = { .world = world, .name = zox_get(graph, ZoxName)->value, .build = build, .at = { position, rotation, float3_one }, .solid_tag = solid_tag,
+        .theme = theme, .seed = zox_has(graph, Seed) ? zox_getv(graph, Seed) : 0 };
     builder_graph_steps(&run, graph, builder_place_none, NULL);
     builder_pieces_spawn(&run);
     zox_logv("[build] [%s] has [%i] pieces, [%i] errors", run.name, run.pieces_count, run.errors);
@@ -161,9 +163,9 @@ entity spawn_build(ecs* world, entity parent, const char* name, float3 position,
 }
 
 // one whose graph is there already (builder_ready), all of it spawned now
-entity spawn_build_now(ecs* world, entity parent, const char* name, float3 position, float4 rotation, entity solid_tag) {
+entity spawn_build_now(ecs* world, entity parent, const char* name, float3 position, float4 rotation, entity solid_tag, entity theme) {
     const entity e = spawn_build(world, parent, name, position, rotation);
-    spawn_builder_graph_pieces(world, e, builder_graph_find(world, name), position, rotation, solid_tag);
+    spawn_builder_graph_pieces(world, e, builder_graph_find(world, name), position, rotation, solid_tag, theme);
     if (solid_tag) {
         zox_link(world, e, BuilderSolidLink, solid_tag);
     }

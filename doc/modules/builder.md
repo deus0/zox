@@ -138,6 +138,61 @@ next
 - a build's name with its values is 63 letters at most. For more, a file of its own with a `graph file=` line
 - a `$` is worked out as the file is read: a graph written back has the numbers
 
+## Seeds
+
+One file is as many models as it has seeds: `spawn_build(world, parent, "crate seed=5", ..)`, or `graph file=crate seed=5`. What a seed changes is a `roll`, a value
+with what else it can be:
+
+```
+build stool
+roll legs=3,3,6,1 height=0.45,0.35,0.7 seat=round|round|square
+value wood=natural:170,120,70
+```
+
+- `name=is,low,high`: a number from low to high. With a fourth, in steps of that from low: 1 is whole numbers
+- `name=this|that|that`: one of them, and one written twice comes twice as often. Sums can be in either: `high=$wide,$wide*0.5,$wide*2`
+- with no seed, or 0, it's the first: the model as it was designed. Who builds it can give it as any value, and it's that whatever the seed
+- each is drawn by its name and its file's, not by its place: a roll added, moved or taken out changes no other's. In an `each`, each turn has its own
+- a file in it has its seed too, unless its line gives another. So the two arms of a robot, of one file, are alike. For two that
+  aren't: `value seed=0` in the file, and `seed=$seed*2` on one of its lines
+- the `seed=` and `roll=` of a line (`jitter`, `scatter`, `roughen`, `vary`, `faces= chance=`) are mixed with it, each line's another. Only a `texture`'s isn't: every other one is drawn
+  and kept, so a file rolls a few, `roll scuffs=1|2|3|4` and `texture skin from=painted seed=$scuffs`
+
+What a good roll changes, most seen first: how long parts are to each other, how many there are, which of a few there is, what sticks out. All of it larger is the same model again.
+What has to fit stays a value: a door's outline, a prop's size where a level says it.
+
+## Colours of a realm
+
+A material's colour can say what it's for, before what it was designed as:
+
+```
+value shell=primary:206,210,214 band=secondary:214,140,70 light=glow:255,170,70
+material shell_look color=$shell
+```
+
+Built in something with a colour theme (a realm), it's the theme's for that, by the build's seed, and its textures are tinted by it. With no theme it's the colour written. Given by who
+builds it as a plain colour it's that. The roles there are, and a game's own: [colors](colors.md#what-a-colour-is-for).
+
+## How unlike its seeds are
+
+`bash bsh/tool.sh model_variety crate robot --themes 1,2,3` makes sixteen of each, each read, run and meshed by itself, and measures them. Its report is numbers, nobody has to look:
+
+| Number | |
+| :--- | :--- |
+| made | of 16: built, with no point that's no number |
+| unlike | how many aren't another again: an outline 0.01 or a surface 0.02 apart from all before it |
+| shape | of each two, the part of their outlines that isn't shared (1 - IoU), the mean of front, side, corner and top, each drawn as large. 0.1 is strong, under 0.04 weak |
+| structure | the same with each as wide, high and deep too. What's left is no stretch: another part, another number of them |
+| size | how much larger one is, by its diagonal. Large here and 0 in shape: only scaled |
+| surface | where both are, how much lies nearer, further or turned another way |
+| seeds apart | of each two, how far their colours are, OKLab, by how much of each is seen. 0.02 can just be told |
+| off its theme | how far its colours are from any of its theme's. Near 0.05 is of that realm |
+| themes, seeds | the same seed in two themes, and two seeds in one: the first is the larger where a realm is a place of its own |
+| faces | on each other in any of them: a roll can bring two faces together that weren't |
+
+The first seed is made twice, and has to be the same to the last point. `--against` an earlier run's folder says before and now. A graph that's weak by these has rolls that
+don't show, or none.
+
 ## Numbers on wires
 
 A number can be worked out as the graph runs, by nodes that an editor shows as any other: `number`, `add`, `subtract`, `multiply`, `divide`, `rest`, `least`, `most`,
@@ -202,5 +257,5 @@ values of their own too: [sys/watch.c](../../src/builder/sys/watch.c). A wrong f
 ## Tests
 
 `bash bsh/tst.sh all --module builder`: shapes, round ones, extrudes, edits and cuts by their volume, area and open edges, how it looks, its light, what's refused, builds from
-files and from code, every node once, and the sample. Swept, bent, carved, rounded and strewn shapes are in
+files and from code, every node once, and the sample. Seeds, rolls and roles are `builder_seeds`. Swept, bent, carved, rounded and strewn shapes are in
 [form.c](../../src/builder/tst/form.c). `bash bsh/tst.sh poly_graphs --module models`: every model of `res/graphs/poly`.

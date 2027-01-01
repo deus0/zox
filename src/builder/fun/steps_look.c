@@ -74,6 +74,8 @@ static entity builder_material_find(ecs* world, const char* name) {
 static void builder_material_read(const builder_step* s, builder_material* material) {
     const Byte3Value* fill = stack_input(s->stack, zox_id(PinColor), zox_id(Byte3Value));
     material->fill = fill ? (color) { fill->value.x, fill->value.y, fill->value.z, 255 } : material->fill;
+    const entity role = s->run->theme ? stack_input_link(s->stack, zox_id(PinColorRole)) : 0;
+    material->fill = role ? color_of_role(s->run->world, s->run->theme, role, material->fill, s->run->seed) : material->fill;
     material->brightness = builder_float(s, zox_id(PinLight), material->brightness);
     material->alpha = builder_float(s, zox_id(PinAmount), material->alpha);
     material->glow = builder_float(s, zox_id(PinA), material->glow);

@@ -17,16 +17,19 @@ static entity builder_tst_load(ecs* world, const char* text, int* wrong) {
     return graph;
 }
 
-// a file read as a game's are, there after
-byte builder_tst_file(ecs* world, const char* name, const char* text) {
-    const char* path = zox_tst_path(name);
-    FILE* file = fopen(path, "w");
+static byte builder_tst_rewrite(const char* name, const char* text) {
+    FILE* file = fopen(zox_tst_path(name), "w");
     if (!file) {
         return 0;
     }
     fputs(text, file);
     fclose(file);
-    return load_nodegraph(world, 0, path) != 0;
+    return 1;
+}
+
+// a file read as a game's are, there after
+byte builder_tst_file(ecs* world, const char* name, const char* text) {
+    return builder_tst_rewrite(name, text) && load_nodegraph(world, 0, zox_tst_path(name)) != 0;
 }
 
 static void builder_kinds_check(ecs* world) {
@@ -97,7 +100,7 @@ static entity builder_tst_build(ecs* world, entity graph, float3 position, int* 
     set_ZoxName(world, build, "tst");
     const char* missing = "";
     builder_graph_ready(world, graph, &missing);
-    *errors = spawn_builder_graph_pieces(world, build, graph, position, builder_rotation((float3) { 0, 90, 0 }), 0);
+    *errors = spawn_builder_graph_pieces(world, build, graph, position, builder_rotation((float3) { 0, 90, 0 }), 0, 0);
     return build;
 }
 

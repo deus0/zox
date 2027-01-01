@@ -30,6 +30,8 @@ typedef struct {
     entity build;                   // what's spawned is its, 0 to only work it out
     builder_place at;                 // the build's, in the world
     entity solid_tag;               // what's solid of it is given, 0 none
+    entity theme;                   // its colours' (ColorTheme), 0 none: they're as they were designed
+    lint seed;                      // the build's own, its parts' too: one thing's colours are of one seed
     builder_geometry** geometries;    // all there were, freed at its end
     builder_mesh** meshes;
     builder_material* materials;      // those given to faces

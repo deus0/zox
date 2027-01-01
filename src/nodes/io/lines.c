@@ -2,6 +2,7 @@
 //  has one, then its inputs by name; # starts a comment
 //  - what can be written is on each kind's tag (NodeLine, com/lines.c), a module's own; the first line says what the file is (block, item, model)
 //  - value name=text names a value, for sums in the lines after it (io/sums.c): what runs the file can give it another
+//  - roll name=is,low,high names one that's another by its thing's seed (io/seeds.c)
 //  - if=<number> on a line: at 0 it isn't there. each name=from,to, its lines, then next: those lines again for every whole number of them
 //  - an input of a number takes the name of a number node before it (io/numbers.c) or of a value, in a graph that has them: a wire to it. $value is
 //    what the file says, worked out as it's read; what's wired can be another as the graph runs
@@ -49,6 +50,7 @@ typedef struct NodeLines {
     struct NodeLines* outer;    // the file whose line runs this one's graph, NULL for a graph of its own
     NodeLineGiven* given;
     int given_count;
+    int seed;                   // its thing's own (io/seeds.c), 0 none
     NodeSumValues values;
     NodeLineLoop loops[node_line_loops];
     int loops_count;
@@ -351,6 +353,11 @@ static void node_lines_input(ecs* world, NodeLines* lines, entity on, const Node
     zox_set_id_bytes(pin, type, zox_id_size(type), &value);
 }
 
+// is a name that of a thing's own seed in this file: for its value of that name and its streams, not for the first input called so
+static inline byte node_lines_is_seed(const NodeLines* lines, const char* name) {
+    return lines->thing && lines->thing->seeds && !strcmp(name, "seed");
+}
+
 // what the line that runs this file gives for an input called name of the line labelled label, NULL if nothing or an earlier line had it
 static NodeLineGiven* node_lines_given(NodeLines* lines, const char* name, const char* label) {
     const size_t length = strlen(label);
@@ -378,6 +385,8 @@ static char* node_lines_word(char** rest) {
     *to = 0;
     return at > word ? word : NULL;
 }
+
+#include "seeds.c"
 
 // words: a line's "name=value"s, split in place; each of line's inputs set, by what's written or its default
 static void node_lines_inputs(ecs* world, NodeLines* lines, entity on, const NodeLine* line, const char* kind, const char* label, char* words) {
@@ -408,7 +417,7 @@ static void node_lines_inputs(ecs* world, NodeLines* lines, entity on, const Nod
         }
     }
     for (byte i = 0; i < line->count; i++) {
-        const NodeLineGiven* given = node_lines_given(lines, line->inputs[i].name, label);
+        const NodeLineGiven* given = node_lines_is_seed(lines, line->inputs[i].name) ? NULL : node_lines_given(lines, line->inputs[i].name, label);
         values[i] = given ? given->value : values[i];
         if (given && given->type) {
             node_lines_refuse(lines, "[%s] can't be wired from another file, only what a value line names", given->name);
@@ -417,8 +426,10 @@ static void node_lines_inputs(ecs* world, NodeLines* lines, entity on, const Nod
     lines->changes = lines->changes_type = 0;
     for (byte i = 0; i < line->count; i++) {
         const NodeLineInput* input = &line->inputs[i];
-        if (values[i] || input->value) {
-            node_lines_input(world, lines, on, input, label, values[i] ? values[i] : input->value);
+        char seed[16];
+        const char* value = input->flags & node_line_seeded ? node_lines_seeded(lines, line, kind, label, values, values[i], seed, sizeof(seed)) : values[i];
+        if (value || input->value) {
+            node_lines_input(world, lines, on, input, label, value ? value : input->value);
         } else if (input->flags & node_line_needed) {
             node_lines_refuse(lines, "[%s] needs [%s]", kind, input->name);
         }
@@ -560,7 +571,7 @@ static void node_lines_another(ecs* world, NodeLines* lines, entity on, const No
             node_lines_number(world, lines, given[i].value, zox_id(Float3Value)) ? zox_id(Float3Value) : 0;
     }
     for (int i = 0; i < lines->given_count && count < node_line_values * 2; i++) {
-        byte said = lines->given[i].used || lines->given[i].type;
+        byte said = lines->given[i].used || lines->given[i].type || node_lines_is_seed(lines, lines->given[i].name);
         for (int j = 0; j < own && !said; j++) {
             if (!strcmp(given[j].name, lines->given[i].name)) {
                 given[j].value = lines->given[i].value;
@@ -571,6 +582,16 @@ static void node_lines_another(ecs* world, NodeLines* lines, entity on, const No
         if (!said) {
             given[count++] = lines->given[i];
         }
+    }
+    // a thing's seed is that of all in it that's given none of its own
+    char seed[16];
+    byte seeded = !lines->seed || count == node_line_values * 2;
+    for (int i = 0; i < own; i++) {
+        seeded |= node_lines_is_seed(lines, given[i].name);
+    }
+    if (!seeded) {
+        snprintf(seed, sizeof(seed), "%i", lines->seed);
+        given[count++] = (NodeLineGiven) { .name = "seed", .value = seed };
     }
     entity pins[node_line_values];
     for (int i = 0; i < own; i++) {
@@ -616,7 +637,7 @@ static void node_lines_another(ecs* world, NodeLines* lines, entity on, const No
     }
     nodegraph_file_set(world, graph, path);
     for (int i = 0; i < own; i++) {
-        if (!given[i].used) {
+        if (!given[i].used && !node_lines_is_seed(lines, given[i].name)) {
             node_lines_refuse(lines, "[file=%s] has no line with an input [%s]", name, given[i].name);
         }
     }
@@ -631,8 +652,8 @@ static void node_lines_another(ecs* world, NodeLines* lines, entity on, const No
 }
 
 #define node_line_no_sum "[%s] can't be worked out, a sum is of numbers and values named before ($name), with + - * / %%, brackets and number nodes as functions. One that's wired is read by its name alone"
-// value name=text ..: named for the lines after, by what this file's given or else as it's written
-static void node_lines_name_values(NodeLines* lines, char* words) {
+// value name=text ..: named for the lines after, by what this file's given or else as it's written. rolls: what's written is what it can be
+static void node_lines_name_values(NodeLines* lines, char* words, byte rolls) {
     NodeSumValues* values = &lines->values;
     for (char* word = strtok(words, " "); word; word = strtok(NULL, " ")) {
         char* value = strchr(word, '=');
@@ -650,6 +671,10 @@ static void node_lines_name_values(NodeLines* lines, char* words) {
         char worked[node_line_size], wrong[128];
         if (!given && !node_sums(lines->world, lines->kinds, values, value, worked, sizeof(worked), wrong, sizeof(wrong))) {
             node_lines_refuse(lines, node_line_no_sum, wrong);
+            continue;
+        }
+        if (!given && rolls && !node_lines_rolled(lines, word, worked, sizeof(worked))) {
+            node_lines_refuse(lines, "[%s] has to be what it is with no seed, its lowest, its highest and a step if it has one, commas between, or words with | between", word);
             continue;
         }
         snprintf(worked, given ? sizeof(worked) : 0, "%s", given && !given->type ? given->value : "");
@@ -732,7 +757,11 @@ static byte node_lines_if(NodeLines* lines, char* text) {
 static void node_lines_read(ecs* world, NodeLines* lines, char* text) {
     char worked[node_line_size * 2], wrong[128];
     if (lines->thing && !strncmp(text, "value ", 6)) {
-        node_lines_name_values(lines, text + 6);
+        node_lines_name_values(lines, text + 6, 0);
+        return;
+    }
+    if (lines->thing && lines->thing->seeds && !strncmp(text, "roll ", 5)) {
+        node_lines_name_values(lines, text + 5, 1);
         return;
     }
     if (lines->thing && !strcmp(text, "next")) {
@@ -785,6 +814,7 @@ static void node_lines_read(ecs* world, NodeLines* lines, char* text) {
         }
         lines->thing = line;
         lines->graph = lines->last = on = line->begin(world, label);
+        node_lines_seed_read(world, lines);
         if (lines->outer) {
             return;     // what the outer one is, it is
         }
@@ -887,7 +917,7 @@ entity load_nodegraph_lines_given(ecs* world, FILE* file, const char* path, cons
     entity graph = node_lines_load(world, &lines, file);
     dispose_entity_array_d(lines.kinds);
     for (int i = 0; graph && i < count; i++) {
-        if (!given[i].used) {
+        if (!given[i].used && !node_lines_is_seed(&lines, given[i].name)) {
             node_lines_refuse(&lines, "nothing in it takes [%s=%s]", given[i].name, given[i].value);
         }
     }

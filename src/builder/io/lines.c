@@ -22,14 +22,18 @@ static const char* const builder_line_eaches[] = { "piece", "face", NULL };
 #define builder_pin_called(needed) { "from", &zox_id(PinCalled), tool_text, NULL, needed }
 #define builder_pin_points(name, type) { name, &zox_id(PinPoints), type, NULL, node_line_needed, .most = builder_points_most }
 #define builder_pin_float(name, role) { name, &zox_id(role), tool_float }
+#define builder_pin_seed(name, role) { name, &zox_id(role), tool_float, NULL, node_line_seeded }
 #define builder_pin_float2(name, role) { name, &zox_id(role), tool_float2 }
 #define builder_pin_float3(name, role) { name, &zox_id(role), tool_float3 }
 #define builder_pin_words(name, role, list) { name, &zox_id(role), tool_byte, NULL, 0, list }
 #define builder_pin_color { "color", &zox_id(PinColor), tool_byte3 }
+// one that can be what it's for before that: primary:206,210,214
+#define builder_pin_color_for { "color", &zox_id(PinColor), tool_byte3, .set = builder_color_read, .text = builder_color_text }, \
+    { "role", &zox_id(PinColorRole), tool_text, .text = builder_color_role_text }
 #define builder_pin_at builder_pin_float3("at", PinPosition)
 #define builder_pin_size builder_pin_float3("size", PinSize)
 #define builder_pin_faces builder_pin_words("faces", PinFaces, builder_faces_words), builder_pin_float("above", PinAbove), builder_pin_float("below", PinBelow), \
-    builder_pin_float("every", PinEvery), builder_pin_float("chance", PinChance), builder_pin_float("roll", PinRoll), builder_pin_float3("looking", PinLooking)
+    builder_pin_float("every", PinEvery), builder_pin_float("chance", PinChance), builder_pin_seed("roll", PinRoll), builder_pin_float3("looking", PinLooking)
 #define builder_pin_path { "path", &zox_id(PinPath), tool_float3, NULL, node_line_needed, .most = builder_points_most }
 #define builder_pin_round builder_pin_float("round", PinRounded)
 #define builder_pin_bend builder_pin_float("bend", PinCornered)
@@ -39,6 +43,37 @@ static const char* const builder_line_eaches[] = { "piece", "face", NULL };
 #define builder_pin_space builder_pin_words("space", PinD, builder_line_spaces)
 #define builder_pin_solid builder_pin_words("solid", PinB, builder_line_yes)
 #define builder_pin_look builder_pin_wire("texture", PinTexture, 0, TextureValue), builder_pin_float("brightness", PinLight), builder_pin_float("alpha", PinAmount), builder_pin_float("glow", PinA), builder_pin_called(0)
+
+static byte builder_color_read(ecs* world, const NodeLineAt* at, const char* text, char* expected, int size) {
+    const char* numbers = strchr(text, ':');
+    double v[3];
+    TextValue role = { 0 };
+    snprintf(expected, size, "red,green,blue, each 0 to 255, or what it's for before them: primary:206,210,214");
+    if (!nodegraph_parse_values(numbers ? numbers + 1 : text, v, 3, 0, UINT8_MAX, 1) || (numbers && (numbers == text || numbers - text >= (int) sizeof(role.value)))) {
+        return 0;
+    }
+    const entity pin = spawn_node_input_named(world, at->on, zox_id(PinColor), "color", 0, 0);
+    zox_setv(pin, Byte3Value, ((byte3) { v[0], v[1], v[2] }));
+    if (numbers) {
+        snprintf(role.value, sizeof(role.value), "%.*s", (int) (numbers - text), text);
+        const entity called = spawn_node_input_named(world, at->on, zox_id(PinColorRole), "role", 0, 0);
+        zox_set_ptr(called, TextValue, role);
+    }
+    return 1;
+}
+
+static byte builder_color_text(ecs* world, entity on, char* text, int size) {
+    const entity pin = find_node_pin(world, on, zox_id(NodeInput), zox_id(PinColor)), role = find_node_pin(world, on, zox_id(NodeInput), zox_id(PinColorRole));
+    const byte3 is = pin ? zox_getv(pin, Byte3Value) : (byte3) { 0 };
+    snprintf(text, size, "%s%s%i,%i,%i", role ? zox_get(role, TextValue)->value : "", role ? ":" : "", is.x, is.y, is.z);
+    return pin != 0;
+}
+
+// its colour says it
+static byte builder_color_role_text(ecs* world, entity on, char* text, int size) {
+    (void) world, (void) on, (void) text, (void) size;
+    return 0;
+}
 
 static const NodeLineInput builder_line_box_in[] = { builder_pin_new, builder_pin_at, builder_pin_size };
 static const NodeLineInput builder_line_bevel_in[] = { builder_pin_new, builder_pin_at, builder_pin_size, builder_pin_float("bevel", PinWidth) };
@@ -80,14 +115,14 @@ static const NodeLineInput builder_line_boolean_in[] = { builder_pin_shape, buil
 static const NodeLineInput builder_line_edges_in[] = { builder_pin_shape, builder_pin_float("amount", PinAmount) };
 static const NodeLineInput builder_line_smooth_in[] = { builder_pin_shape, builder_pin_float("times", PinCount) };
 static const NodeLineInput builder_line_scatter_in[] = { builder_pin_shape, builder_pin_wire("onto", PinSurface, node_line_needed, GeometryValue), builder_pin_faces,
-    builder_pin_float("count", PinCount), builder_pin_float("seed", PinSeed), builder_pin_float2("scale", PinScale), builder_pin_float("apart", PinWidth), builder_pin_words("up", PinD, builder_line_ups) };
-static const NodeLineInput builder_line_jitter_in[] = { builder_pin_shape, builder_pin_float3("move", PinPosition), builder_pin_float3("turn", PinTurn), builder_pin_float("size", PinScale), builder_pin_float("seed", PinSeed) };
+    builder_pin_float("count", PinCount), builder_pin_seed("seed", PinSeed), builder_pin_float2("scale", PinScale), builder_pin_float("apart", PinWidth), builder_pin_words("up", PinD, builder_line_ups) };
+static const NodeLineInput builder_line_jitter_in[] = { builder_pin_shape, builder_pin_float3("move", PinPosition), builder_pin_float3("turn", PinTurn), builder_pin_float("size", PinScale), builder_pin_seed("seed", PinSeed) };
 static const NodeLineInput builder_line_paint_in[] = { builder_pin_shape, builder_pin_faces, builder_pin_color, { "to", &zox_id(PinA), tool_byte3 }, builder_pin_words("axis", PinB, builder_line_axes) };
-static const NodeLineInput builder_line_vary_in[] = { builder_pin_shape, builder_pin_faces, builder_pin_float("amount", PinAmount), builder_pin_float("seed", PinSeed), builder_pin_words("each", PinB, builder_line_eaches) };
+static const NodeLineInput builder_line_vary_in[] = { builder_pin_shape, builder_pin_faces, builder_pin_float("amount", PinAmount), builder_pin_seed("seed", PinSeed), builder_pin_words("each", PinB, builder_line_eaches) };
 static const NodeLineInput builder_line_part_in[] = { builder_pin_new, node_line_file };
 static const NodeLineInput builder_line_graph_in[] = { node_line_file, builder_pin_place };
 static const NodeLineInput builder_line_faces_in[] = { builder_pin_shape, builder_pin_faces };
-static const NodeLineInput builder_line_roughen_in[] = { builder_pin_shape, builder_pin_faces, builder_pin_float("amount", PinAmount), builder_pin_float("seed", PinSeed) };
+static const NodeLineInput builder_line_roughen_in[] = { builder_pin_shape, builder_pin_faces, builder_pin_float("amount", PinAmount), builder_pin_seed("seed", PinSeed) };
 static const NodeLineInput builder_line_all_in[] = { builder_pin_wires("of", PinIn, GeometryValue), builder_pin_changed };
 static const NodeLineInput builder_line_normals_in[] = { builder_pin_shape, builder_pin_faces, builder_pin_float("angle", PinAmount) };
 static const NodeLineInput builder_line_set_normals_in[] = { builder_pin_shape, builder_pin_faces, builder_pin_float3("to", PinA), builder_pin_words("away", PinB, builder_line_yes) };
@@ -97,9 +132,9 @@ static const NodeLineInput builder_line_uv_mapping_in[] = { builder_pin_shape, b
 static const NodeLineInput builder_line_set_uv_in[] = { builder_pin_shape, builder_pin_faces, builder_pin_points("uvs", tool_float2) };
 static const NodeLineInput builder_line_texture_transform_in[] = { builder_pin_shape, builder_pin_faces, builder_pin_float2("scale", PinScale), builder_pin_float("turn", PinTurn),
     builder_pin_float2("offset", PinOffset) };
-static const NodeLineInput builder_line_material_in[] = { builder_pin_out(MaterialValue), builder_pin_color, builder_pin_look };
-static const NodeLineInput builder_line_properties_in[] = { builder_pin_of(MaterialValue), builder_pin_changed, builder_pin_color, builder_pin_look };
-static const NodeLineInput builder_line_texture_in[] = { builder_pin_out(TextureValue), builder_pin_called(node_line_needed), builder_pin_float("size", PinSize), builder_pin_float("seed", PinSeed) };
+static const NodeLineInput builder_line_material_in[] = { builder_pin_out(MaterialValue), builder_pin_color_for, builder_pin_look };
+static const NodeLineInput builder_line_properties_in[] = { builder_pin_of(MaterialValue), builder_pin_changed, builder_pin_color_for, builder_pin_look };
+static const NodeLineInput builder_line_texture_in[] = { builder_pin_out(TextureValue), builder_pin_called(node_line_needed), builder_pin_float("size", PinSize), builder_pin_float("seed", PinSeed) };      // one more to draw for each: its file says how many
 static const NodeLineInput builder_line_apply_material_in[] = { builder_pin_drawn, builder_pin_faces, builder_pin_wire("material", PinMaterial, node_line_needed, MaterialValue), builder_pin_float("section", PinCount) };
 static const NodeLineInput builder_line_apply_texture_in[] = { builder_pin_drawn, builder_pin_faces, builder_pin_wire("texture", PinTexture, node_line_needed, TextureValue),
     builder_pin_words("as", PinA, builder_map_words), builder_pin_float("size", PinSize), builder_pin_float("section", PinCount) };
@@ -237,7 +272,7 @@ void set_builder_group(ecs* world, entity kind) {
 }
 
 static void set_builder_nodes(ecs* world) {
-    zox_set(zox_id(BuilderGraph), NodeLine, { &zox_id(BuilderGraph), .word = "build", .begin = spawn_builder_graph, .node = spawn_builder_node, .numbers = 1 });
+    zox_set(zox_id(BuilderGraph), NodeLine, { &zox_id(BuilderGraph), .word = "build", .begin = spawn_builder_graph, .node = spawn_builder_node, .numbers = 1, .seeds = 1 });
     set_builder_shapes(world);
     set_builder_edits(world);
     set_builder_looks(world);

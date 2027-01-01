@@ -27,6 +27,10 @@ void import_levels(ecs* world) {
     zox_module(levels);
     zox_components_levels(world);
     set_level_lines(world);
+    // who presses a plate is told by its light: a third of the wheel between them, and off a realm's own two
+    spawn_color_light(world, "press_any", 60);
+    spawn_color_light(world, "press_crate", -60);
+    spawn_color_light(world, "press_all", 120);
     zox_systems_levels(world);
     zox_events_levels(world);
 #ifdef zox_tests

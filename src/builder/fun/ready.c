@@ -30,6 +30,22 @@ static byte builder_called_ready(ecs* world, entity node, const char** missing) 
     return 0;
 }
 
+// what a node's colour is for linked to its role (ValueLink), to be read from the next frame: 0 if it's linked now. None called that: its own colour stays, and it's said
+static byte builder_role_ready(ecs* world, entity node) {
+    const entity pin = find_node_pin(world, node, zox_id(NodeInput), zox_id(PinColorRole));
+    if (!pin || zox_valid(zox_get_link(world, pin, ValueLink))) {
+        return 1;
+    }
+    const char* name = zox_get(pin, TextValue)->value;
+    const entity role = find_color_role(world, name);
+    if (role) {
+        zox_link(world, pin, ValueLink, role);
+    } else {
+        zox_logw("[build] no colour is for [%s]: there's no role nor pick called that", name);
+    }
+    return !role;
+}
+
 // whether all it needs is there, a graph with no stack to run given it for the next frame. missing: a name in it of nothing there is
 static byte builder_graph_ready(ecs* world, entity graph, const char** missing) {
     byte ready = zox_has(graph, GraphStack);
@@ -40,6 +56,7 @@ static byte builder_graph_ready(ecs* world, entity graph, const char** missing) 
         const entity inner = zox_get_link(world, node, NodeGraphLink);
         ready &= !zox_valid(inner) || builder_graph_ready(world, inner, missing);
         ready &= builder_called_ready(world, node, missing);
+        ready &= builder_role_ready(world, node);
     }
     return ready;
 }
@@ -50,9 +67,16 @@ static void builder_graph_vary(ecs* world, entity who, const char* name) {
     const char* words = strchr(name, ' ');
     snprintf(called, sizeof(called), "%.*s", words ? (int) (words - name) : 0, name);
     const entity graph = words ? builder_graph_find(world, called) : 0;
-    if (graph && !zox_has(who, BuilderWaits)) {
-        load_nodegraph_given(world, graph, words + 1, name);
-        zox_add(who, BuilderWaits);     // once: a wrong one is said and not tried again
+    if (!graph || zox_has(who, BuilderWrong)) {
+        return;
+    }
+    const byte fits = strlen(name) < ZoxName_length;    // cut short it would never be found
+    if (!fits) {
+        zox_loge("[build] [%s] is too long a name, [%i] letters at most", name, (int) ZoxName_length - 1);
+    }
+    if (!fits || !load_nodegraph_given(world, graph, words + 1, name)) {
+        zox_add(who, BuilderWaits);
+        zox_add(who, BuilderWrong);     // said once, and not tried again
     }
 }
 

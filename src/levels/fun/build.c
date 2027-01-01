@@ -21,6 +21,8 @@ typedef struct {
 typedef struct {
     ecs* world;
     entity level;
+    entity graph;           // the one that's run now
+    entity theme;           // its realm's colours, 0 none
     byte alone;
     byte sections;          // files run so far
     level_box* boxes;
@@ -111,11 +113,27 @@ static void level_doorway(level_build* b, const StackRun* s, float3 at) {
 }
 
 #define level_look_letters 128
-// a plate's colour by who presses it (level_press_words)
-static const color_rgb level_press_colors[] = { { 235, 170, 50 }, { 200, 80, 60 }, { 80, 200, 130 } };
+// a plate's light by who presses it (level_press_words): a realm's own (levels/_.c), or these where it has no theme
+static const struct { const char* role; color light; } level_presses[] = { { "press_any", { 235, 170, 50, 255 } }, { "press_crate", { 200, 80, 60, 255 } }, { "press_all", { 80, 200, 130, 255 } } };
 
-// the build a node's pin asks for with what it's given of the node, false for none: how far across it is, a plate's light, a lift's rise and thickness, a crate's size
-static byte level_look_name(const StackRun* s, entity role, char* name, int size) {
+static color_rgb level_press_color(ecs* world, entity level, byte by) {
+    return color_to_color_rgb(color_of_role(world, find_color_theme_over(world, level), find_color_role(world, level_presses[by].role), level_presses[by].light, 0));
+}
+
+// the seed of what a node's file builds, by what it's called with its values: of a level with a seed, two lamps of one chamber are alike and another chamber's are
+//  others, as are two desks given another mug each. 0 none
+static int level_look_seed(ecs* world, entity graph, const char* called) {
+    if (!zox_has(graph, Seed) || strstr(called, " seed=")) {
+        return 0;
+    }
+    char key[node_line_size];
+    snprintf(key, sizeof(key), "%s %s", zox_get(graph, ZoxName)->value, called);
+    return 1 + (uint) seed_of(zox_getv(graph, Seed), key, 0) % 998;
+}
+
+// the build a node of a graph's pin asks for with what it's given of the node, false for none: how far across it is, a plate's light, a lift's rise and thickness, a crate's size,
+//  a door's doorway
+static byte level_look_name(const StackRun* s, entity level, entity graph, entity role, char* name, int size) {
     ecs* world = s->world;
     const entity node = s->step->node;
     const char* called = node_pin_text(world, node, role);
@@ -124,15 +142,20 @@ static byte level_look_name(const StackRun* s, entity role, char* name, int size
         return 0;
     }
     if (zox_has(node, LevelSwitchNode)) {
-        const color_rgb light = level_press_colors[level_byte(s, zox_id(PinA))];
+        const color_rgb light = level_press_color(world, level, level_byte(s, zox_id(PinA)));
         snprintf(name, size, "%s size=%g light=%i,%i,%i", called, is.x, light.r, light.g, light.b);
     } else if (zox_has(node, LevelLiftNode)) {
         snprintf(name, size, "%s size=%g high=%g thick=%g", called, is.x, level_float(s, zox_id(PinA)), is.y);
     } else if (zox_has(node, LevelCrateNode)) {
         snprintf(name, size, "%s size=%g high=%g deep=%g", called, is.x, is.y, is.z);
+    } else if (zox_has(node, LevelDoorNode)) {
+        snprintf(name, size, "%s wide=%g high=%g", called, is.x, is.y);
     } else {
         snprintf(name, size, "%s", called);
     }
+    const int seed = level_look_seed(world, graph, called);
+    const size_t length = strlen(name);
+    snprintf(name + length, seed ? size - length : 0, " seed=%i", seed);
     return 1;
 }
 
@@ -140,13 +163,13 @@ static byte level_look_name(const StackRun* s, entity role, char* name, int size
 static void level_looks(level_build* b, const StackRun* s, entity e, float3 at, float high) {
     ecs* world = b->world;
     char name[level_look_letters];
-    if (level_look_name(s, zox_id(PinCalled), name, sizeof(name))) {
-        const entity drawn = spawn_build_now(world, e, name, at, quaternion_identity, 0);
+    if (level_look_name(s, b->level, b->graph, zox_id(PinCalled), name, sizeof(name))) {
+        const entity drawn = spawn_build_now(world, e, name, at, quaternion_identity, 0, b->theme);
         zox_setv(drawn, LocalPosition3D, ((float3) { 0, -0.5f * high, 0 }));
         zox_setv(drawn, LocalRotation3D, quaternion_identity);
     }
-    if (level_look_name(s, zox_id(PinC), name, sizeof(name))) {
-        spawn_build_now(world, b->level, name, at, quaternion_identity, 0);
+    if (level_look_name(s, b->level, b->graph, zox_id(PinC), name, sizeof(name))) {
+        spawn_build_now(world, b->level, name, at, quaternion_identity, 0, b->theme);
     }
 }
 
@@ -177,14 +200,14 @@ static entity level_mover(level_build* b, const StackRun* s, float3 at, float3 s
 }
 
 // a door: up in one, or with slide= in two halves, each that far to its side
-//  - look: its build, of a door with its middle at 0. Of two halves it's the one to the west, the other is it turned over: so they fit
+//  - look: its build, of a door with its middle at 0, told how wide= and high= its doorway is. Of two halves it's the one to the west, the other is it turned over: so they fit
 static void level_door(level_build* b, const StackRun* s, float3 at, byte section) {
     ecs* world = b->world;
     const color fill = { 90, 130, 200, 0 };
     const float3 size = level_float3(s, zox_id(PinSize));
     const float slide = level_float(s, zox_id(PinC));
     char look[level_look_letters] = "";
-    level_look_name(s, zox_id(PinCalled), look, sizeof(look));
+    level_look_name(s, b->level, b->graph, zox_id(PinCalled), look, sizeof(look));
     const int halves = slide > 0 ? 2 : 1;
     for (int i = 0; i < halves; i++) {
         const float side = halves == 1 ? 0 : i ? 1 : -1, off = side * size.x * 0.25f;
@@ -193,7 +216,7 @@ static void level_door(level_build* b, const StackRun* s, float3 at, byte sectio
         const entity e = level_mover(b, s, middle, (float3) { size.x / halves, size.y, size.z }, rise, section, fill, !look[0]);
         if (look[0]) {
             const float4 turn = i ? quaternion_from_axis_angle((float3) { 0, 0, 1 }, (float) M_PI) : quaternion_identity;
-            const entity drawn = spawn_build_now(world, e, look, (float3) { at.x, at.y + (i ? size.y : 0), at.z }, turn, 0);
+            const entity drawn = spawn_build_now(world, e, look, (float3) { at.x, at.y + (i ? size.y : 0), at.z }, turn, 0, b->theme);
             zox_setv(drawn, LocalPosition3D, ((float3) { -off, (i ? 0.5f : -0.5f) * size.y, 0 }));
             zox_setv(drawn, LocalRotation3D, turn);
         }
@@ -218,7 +241,7 @@ static void level_switch(level_build* b, const StackRun* s, float3 at, byte sect
     ecs* world = b->world;
     const float3 size = level_float3(s, zox_id(PinSize));
     const byte by = level_byte(s, zox_id(PinA));       // level_press_words
-    const color_rgb fill = level_press_colors[by];
+    const color_rgb fill = level_press_color(world, b->level, by);
     const float3 middle = { at.x, at.y + size.y * 0.5f, at.z };
     const entity e = level_thing(b, s, at, middle, size, (color) { fill.r, fill.g, fill.b, 0 });
     zox_setv(e, Bounds3D, float3_scale(size, 0.5f));
@@ -252,7 +275,11 @@ static void level_crate(level_build* b, const StackRun* s, float3 at, byte secti
 static void level_building(level_build* b, const StackRun* s, float3 at) {
     ecs* world = b->world;
     const float4 turn = quaternion_from_axis_angle(float3_up, level_float(s, zox_id(PinC)) * degreesToRadians);
-    spawn_build_now(world, b->level, node_pin_text(world, s->step->node, zox_id(PinCalled)), at, turn, level_byte(s, zox_id(PinB)) ? 0 : zox_id(PortalProof));
+    char name[level_look_letters];
+    if (!level_look_name(s, b->level, b->graph, zox_id(PinCalled), name, sizeof(name))) {
+        return;
+    }
+    spawn_build_now(world, b->level, name, at, turn, level_byte(s, zox_id(PinB)) ? 0 : zox_id(PortalProof), b->theme);
 }
 
 // one there from the start, facing north by its turn: it leads to the other of its pair (fun/portal.c)
@@ -288,6 +315,7 @@ static void level_graph_run(level_build* b, entity graph, float3 place) {
     for (int i = 0; i < stack->count; i++) {
         const StackRun s = { world, &stack->steps[i], NULL, 0, 0, stack };
         const entity node = s.step->node;
+        b->graph = graph;
         if (zox_has(node, LevelGraphNode)) {
             level_graph_run(b, zox_get_link(world, node, NodeGraphLink), place);
             continue;
@@ -348,7 +376,7 @@ static byte level_graph_ready(ecs* world, entity level, entity graph) {
         const byte frames = zox_has(node, LevelSwitchNode) || zox_has(node, LevelLiftNode);     // another's is a turn
         for (int j = 0; j < 1 + frames; j++) {
             char name[level_look_letters];
-            ready &= !level_look_name(&s, roles[j], name, sizeof(name)) || builder_ready(world, level, name);
+            ready &= !level_look_name(&s, level, graph, roles[j], name, sizeof(name)) || builder_ready(world, level, name);
         }
     }
     return ready;
