@@ -78,6 +78,14 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - the one that gives the most goes in the game first, its look and its cost in frames (average and the lowest low) measured
       - a choice in the settings: the light there is now stays as an option
       - beside it: [plans/lighting.md](../plans/lighting.md), and studio pictures (33 under 0.3)
+5. [ ] [debug] the control pipe's words are terminal commands, so a playtester types them in the game too, or gives them as launch arguments
+      (2027-01-01): `/goto town`, `/move 8 0 0`, `/time off`, `/near door`, `/setting Tonemap 2`. Now a line with a `/` goes to the
+      terminal, and the rest are words of the pipe's own, in a list beside it (src/debug/ins/control.c)
+      - each is an argument of the module it's about, with its line of help, by the one way there is for both (`spawn_launch_args`, its
+        ArgInvoke event); the pipe only reads lines and passes them on, its old words the same with no `/`
+      - what it answers goes to whoever asked: the terminal's log, or the pipe's replies
+      - what only stands in for hands (mouse, click, key, hold, pad, stick, aim) is last, and may stay the pipe's
+      - [playtest.md](../howto/playtest.md)'s table and [terminal.md](../howto/terminal.md) become one list
 
 ## 0.3 Asked for 2026-12-29
 0. [ ] [parts] gear fits its wearer: a cloth item adjusts to the body's shape as it's equipped, one item for a thin, a round or a tall
