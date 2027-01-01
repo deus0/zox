@@ -19,4 +19,7 @@ void dungeon_chest_event(iter* it) {
 void zox_events_dungeons(ecs* world) {
     zox_on_add(dungeon_chest_event, [none] chests.ChestOpen);
     zox_on_add(dungeon_entered_toast, [none] dungeons.InDungeon, [none] players.PlayerCharacter);
+    zox_on_add(region_dungeons_generate_event, [out] core.GenerateCounter, [none] regions.Region, [none] core.Generating);
+    zox_on_add(chunk_dungeons_generate_event, [out] core.GenerateCounter, [none] voxel_terrains.TerrainChunk,
+        [none] !saves.Loaded, [none] core.Generating);
 }

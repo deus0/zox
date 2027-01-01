@@ -21,9 +21,30 @@ static void death_log_event(iter* it) {
     }
 }
 
+static void process_arguments_stats(ecs* world, char* args[], int count) {
+    for (int i = 1; i < count; i++) {
+        if (!strcmp(args[i], "--nouis")) {
+            zox_disable(zox_id(character_name_labels_system));
+            zox_disable(zox_id(healthbar_spawner_system));
+            zox_log("+ [nouis] disabled character labels and healthbars");
+        }
+    }
+}
+
+static void process_launch_stats(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        char* argv[3];
+        if (launch_argument(world, it->entities[i], zox_lookup(world, "stats"), argv)) {
+            process_arguments_stats(world, argv, 3);
+        }
+    }
+}
+
 void zox_events_stats(ecs* world) {
     zox_on_add(stat_saved_event, [none] stats.Stat, [none] slots.DataDirty);
     zox_on_add(death_log_event, [none] characters.Character, [none] core.DeathDirty);
+    zox_on_add(process_launch_stats, [none] args.ArgInvoke);
     // attributes boost their linked stats
     zox_on_add(
         attribute_bonus_event,

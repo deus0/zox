@@ -10,7 +10,6 @@ void zox_systems_continents(ecs* world) {
         [none] continents.Continent,
         [none] continents.GeneratePlates
     );
-    zox_on_add(continent_plates_generate_event, [out] core.GenerateCounter, [none] continents.Continent, [none] core.Generating);
     zox_system(
         continent_land_system,
         zoxp_update,
@@ -23,5 +22,4 @@ void zox_systems_continents(ecs* world) {
         [none] continents.Continent,
         [none] continents.GenerateLand
     );
-    zox_on_add(continent_land_generate_event, [out] core.GenerateCounter, [none] continents.Continent, [none] core.Generating);
 }

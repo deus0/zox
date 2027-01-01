@@ -1,4 +1,4 @@
-// A graph's variables in a panel over the corner of its window (ins/nodegraph/), there wherever the view is panned to
+// A graph's variables in a panel over the corner of its window (ins/nodegraph.c), there wherever the view is panned to
 //  - its title opens and closes it, its search is over a list that scrolls (the wheel, its bar): the graph's variables, or while
 //    its + is open the types there are to add. Each word typed is in a name, a type or a value; Enter picks the first
 //  - a variable's row: an arrow that unfolds it (Unfolded, the window's), its type's colour, its name and value. Clicked: inspected,

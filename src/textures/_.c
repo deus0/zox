@@ -11,9 +11,8 @@ byte texture_upload_rate = 0; // 8;
 // TODO: Move font texture functions into textures
 #include "dat/_.c"
 #include "com/_.c"
-#include "gen/_.c"
-#include "pre/_.c"
 #include "fun/_.c"
+#include "pre/_.c"
 #include "ins/_.c"
 #include "io/_.c"
 #include "sys/_.c"

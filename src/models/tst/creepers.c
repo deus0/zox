@@ -1,5 +1,5 @@
 // tst: creepers, vines over what a block holds join block to block and leave most of it bare (build_vox_creepers,
-//  models/gen/creepers.c)
+//  models/fun/creepers.c)
 //  - 16 shared models of one edges' seed: each one's stems cross its sides at the same cells, its left as its right, its
 //    top as its bottom; no two the same between; on the back, no more than a cell out, most of a wall bare
 //  - another edges' seed crosses elsewhere

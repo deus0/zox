@@ -22,7 +22,7 @@ Today each module spawns its args and one observer funnels them into a single pr
 | post_processing | 8 | src/rendering/cameras/post_processing/_.c:45 | process_arguments_post_processing src/rendering/cameras/post_processing/fun/terminal.c:1 | batch |
 | rendering | 6 | src/rendering/_.c:81 | process_arguments_rendering src/rendering/fun/terminal.c:1 | batch |
 | saves | 1 | src/saves/_.c:105 | process_arguments_saves src/saves/fun/terminal.c:5 | batch |
-| skills | 1 | src/skills/_.c:39 | process_arguments_skills src/skills/tst/plague.c:7 | batch |
+| skills | 1 | src/skills/_.c:39 | process_arguments_skills src/skills/dbg/plague.c:7 | batch |
 | sounds | 2 | src/sounds/_.c:45 | process_arguments_sounds src/sounds/fun/terminal.c:1 | batch |
 | stats | 1 | src/stats/_.c:51 | process_arguments_stats src/stats/_.c:27 (static) | batch |
 | poly_terrains | 3 | src/terrains/poly/_.c:43 | process_arguments_poly_terrains src/terrains/poly/dbg/_.c:6 | batch |

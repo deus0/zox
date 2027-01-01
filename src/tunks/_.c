@@ -32,6 +32,7 @@ byte zox_flatlands = 0;
 #include "ins/_.c"
 #include "fun/_.c"
 #include "sys/_.c"
+#include "eve/_.c"
 #ifdef zox_tests
 #include "tst/_.c"
 #endif
@@ -40,7 +41,7 @@ void import_tunks(ecs* world) {
     zox_module(tunks);
     zox_components_tunks(world);
     zox_systems_tunks(world);
-    zox_on_add(tunk_map_colors_dirty, [none] chunks3.VoxelNodeDirty, [none] chunks3.ChunkPosition);
+    zox_events_tunks(world);
     spawn_prefabs_tunks(world);
 #ifdef zox_tests
     zox_tsts_tunks();

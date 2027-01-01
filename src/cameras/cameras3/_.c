@@ -9,9 +9,11 @@ float pause_vignette = 2.2f;
 #include "pre/_.c"
 #include "ins/_.c"
 #include "sys/_.c"
+#include "eve/_.c"
 
 void import_cameras3(ecs* world) {
     zox_module(cameras3);
     spawn_prefabs_cameras3(world);
     zox_systems_cameras3(world);
+    zox_events_cameras3(world);
 }

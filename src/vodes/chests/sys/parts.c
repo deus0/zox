@@ -15,7 +15,7 @@ void chest_parts_system(iter* it) {
     zox_sys_on_end();
 } zoxd_system(chest_parts_system);
 
-// NOTE: A chest's part cloned: its lid's mask cut from its voxels once (models/gen/furniture.c chest_mask_part), remeshed
+// NOTE: A chest's part cloned: its lid's mask cut from its voxels once (models/fun/furniture.c chest_mask_part), remeshed
 void chest_part_mask_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();

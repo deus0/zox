@@ -1,0 +1,7 @@
+#include "chunks3_label.c"
+#include "chunks3_memory.c"
+#include "noise_graph.c"
+#include "chunk3.c"
+#include "chunk3_mass.c"
+#include "chunk3_textured.c"
+#include "chunks3_refresh.c"

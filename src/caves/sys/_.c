@@ -13,7 +13,6 @@ void zox_systems_caves(ecs* world) {
         [none] regions.Region,
         [none] caves.GenerateCaves
     );
-    zox_on_add(region_caves_generate_event, [out] core.GenerateCounter, [none] regions.Region, [none] core.Generating);
     zox_system(
         cave_chunk_system,
         zoxp_update,
@@ -26,6 +25,4 @@ void zox_systems_caves(ecs* world) {
         [none] caves.GenerateCaves,
         [none] !heights.GenerateLandfill
     );
-    zox_on_add(chunk_caves_generate_event, [out] core.GenerateCounter, [none] voxel_terrains.TerrainChunk,
-        [none] !saves.Loaded, [none] core.Generating);
 }

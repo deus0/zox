@@ -6,10 +6,9 @@
  * |                                                                  |
  * +------------------------------------------------------------------+
  */
-// zoxc_userdata(Class);
-zox_tag(Class);
+#include "com/_.c"
 
 void import_classes(ecs* world) {
     zox_module(classes);
-    zoxd_tag(Class);
+    zox_components_classes(world);
 }

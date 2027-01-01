@@ -15,7 +15,6 @@ void zox_systems_vegetation(ecs* world) {
         [none] vegetation.GenerateVegetation,
         [none] !biomes.GenerateBiomes
     );
-    zox_on_add(tunk_vegetation_generate_event, [out] core.GenerateCounter, [none] tunks.Tunk, [none] core.Generating);
     zox_system(
         vegetation_chunk3_system,
         zoxp_update,
@@ -30,7 +29,5 @@ void zox_systems_vegetation(ecs* world) {
         [none] !heights.GenerateLandfill,
         [none] !caves.GenerateCaves
     );
-    zox_on_add(chunk_vegetation_generate_event, [out] core.GenerateCounter, [none] voxel_terrains.TerrainChunk,
-        [none] !saves.Loaded, [none] core.Generating);
     add_system_process_counter(world, zox_id(vegetation_chunk3_system));
 }

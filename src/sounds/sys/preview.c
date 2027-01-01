@@ -1,6 +1,6 @@
 // a sound graph's preview (add_node_preview: the editor's graph view, the nodegraph tool): a second of it at a3, each
 //  step's signal a snapshot (its SoundData), the last the sound; 0 for another graph, or one that doesn't run
-//  - the editor draws and plays them (editor/ins/nodegraph/wave.c), the tool saves them (tool/_.c)
+//  - the editor draws and plays them (editor/ins/nodegraph_wave.c), the tool saves them (tool/_.c)
 //  - one past full scale (an envelope for a cutoff) is brought down to it, so it plays and saves uncut
 #define sound_preview_frequency 220.0f
 #define sound_preview_fade 0.01f    // seconds, in and out: a base sound has no envelope of its own

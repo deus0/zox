@@ -1,4 +1,4 @@
-// A chest's lid: one model, placed whole; opened, two copies of it cut by its lid's mask (models/gen/furniture.c
+// A chest's lid: one model, placed whole; opened, two copies of it cut by its lid's mask (models/fun/furniture.c
 //  chest_mask_part, at chest_lid_y) stand in for it, its lid popping up a little and swinging back about its back edge
 //  (its hinge)
 #define chest_swing_time 0.45f                          // seconds to open or shut

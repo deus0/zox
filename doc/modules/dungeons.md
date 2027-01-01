@@ -64,7 +64,7 @@ chunk    Generating: landfill → caves → vegetation → towns → dungeons �
 - A treasure room's chest stands on its floor against a wall, facing in, away from the corners. It and the block in
   front of it keep clear of corridors and the surface exit. Its direction is block data's (quarter turns of the
   model's +z front).
-- The chest block (`BlockChest`, `block_graph_chest`, `models/gen/furniture.c`) is the realm's last block
+- The chest block (`BlockChest`, `block_graph_chest`, `models/fun/furniture.c`) is the realm's last block
   (`zoxel/src/blocks/ins/chest.c`): 1 x 1 x 1, wood, dark bands, a gold latch. It opens, its lid swinging ([vodes.md](vodes.md),
   Chests).
 - Its loot is its dungeon's. As a dungeon spawns its `LootLink` is the realm's `DungeonLoot` group, one a game makes

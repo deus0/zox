@@ -6,7 +6,7 @@ zox_tag(EditorMenubarDirty);
 zox_tag(EditorThemeDirty);   // the editor's look on a window or the menubar, once (fun/theme.c)
 zox_tag(EditorWindowMenu);
 zox_tag(InspectorUI);
-zox_tag(NodegraphUI);       // the nodegraph window (ins/nodegraph/)
+zox_tag(NodegraphUI);       // the nodegraph window (ins/nodegraph.c)
 zox_tag(NodegraphView);     // its pan view: a right click there its menu (eve/_.c)
 zox_tag(NodegraphSourceLink);   // the pin or variable it's wiring from, until an input is clicked
 zox_tag(NodegraphMoveLink);     // the node awaiting a placement click
@@ -14,7 +14,7 @@ zox_tag(NodegraphSocketLink);   // a socket -> its pin, variable or node
 zox_tag(NodegraphExecOutput);   // a socket an execution wire leaves from
 zox_tag(NodegraphPreviewLink);  // what the preview runs on, its steps under it
 zox_tag(NodegraphPreviewGraphLink); // the copy of the graph it runs
-zoxc_byte(NodegraphPreviewPending); // a run waiting to start (ins/nodegraph/preview.c)
+zoxc_byte(NodegraphPreviewPending); // a run waiting to start (ins/nodegraph_preview.c)
 zox_tag(NodegraphSelectedLink); // the node clicked last, its step drawn bigger, or the variable, its uses lit up
 zoxc_lint(NodegraphPreviewSeed);    // its preview's seed (the menu's "next seed")
 zox_tag(NodegraphVariables);    // the variables' panel over the view (ins/variables.c)
@@ -36,7 +36,7 @@ zox_tag(NodegraphValueField);   // a variable's value typed in, set on Enter (it
 zox_tag(NodegraphPropertyLink); // a field -> its component, a properties header -> its node
 zox_tag(NodegraphCollapsedLink);    // a window -> the nodes with their properties folded
 zox_tag(NodegraphStepIcon);     // a step drawn on its card
-zox_tag(NodegraphPlay);         // a sound node's wave, clicked it plays (ins/nodegraph/wave.c)
+zox_tag(NodegraphPlay);         // a sound node's wave, clicked it plays (ins/nodegraph_wave.c)
 zox_tag(NodegraphWave);         // its picture
 zox_tag(NodegraphPlaySymbol);   // the play or pause over it
 zox_tag(NodegraphSoundLink);    // a window -> the sound it plays; that sound, a wave -> its node

@@ -12,7 +12,6 @@ void zox_systems_mountains(ecs* world) {
         [none] regions.Region,
         [none] mountains.GenerateMountains
     );
-    zox_on_add(region_mountains_generate_event, [out] core.GenerateCounter, [none] regions.Region, [none] core.Generating);
     zox_system(
         mountain_map_system,
         zoxp_update,
@@ -26,5 +25,4 @@ void zox_systems_mountains(ecs* world) {
         [none] !heights.GenerateHeights,
         [none] !vegetation.GenerateVegetation
     );
-    zox_on_add(tunk_mountains_generate_event, [out] core.GenerateCounter, [none] tunks.Tunk, [none] core.Generating);
 }

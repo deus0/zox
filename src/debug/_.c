@@ -13,7 +13,7 @@
 #include "ins/control_tst.c"
 #include "ins/name_labels_tst.c"
 #include "dbg/export_tst.c"
-#include "tol/_.c"
+#include "dbg/block_views.c"    // captures to look at, not checks (bsh/tools): run by name (zox_tst_set_tool)
 #endif
 
 void dispose_debug(ecs* world, void* ctx) {

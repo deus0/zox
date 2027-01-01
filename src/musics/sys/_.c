@@ -28,7 +28,6 @@ void zox_systems_music(ecs* world) {
         [none] realms.Realm,
         [none] sounds.GenerateInstruments
     );
-    zox_on_add(realm_instruments_generate_event, [out] core.GenerateCounter, [none] realms.Realm, [none] core.Generating);
     zox_system(
         music_fade_system,
         zoxp_update,

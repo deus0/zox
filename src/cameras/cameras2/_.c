@@ -1,4 +1,4 @@
-zox_tag(CameraFollower2);
+#include "com/_.c"
 #include "pre/camera2.c"
 #include "sys/_.c"
 
@@ -8,7 +8,7 @@ void spawn_prefabs_cameras2(ecs* world) {
 
 void import_cameras2(ecs* world) {
     zox_module(cameras2);
-    zoxd_tag(CameraFollower2);
+    zox_components_cameras2(world);
     zoxd_systems_cameras2(world);
     spawn_prefabs_cameras2(world);
 }

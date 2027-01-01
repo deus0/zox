@@ -39,7 +39,6 @@ byte zox_block_outlines = 2;
 #include "pre/_.c"
 #include "ins/_.c"
 #include "fun/_.c"
-#include "gen/_.c"
 #include "io/_.c"
 #include "ins/files.c"
 #include "ins/potion.c"     // runs its graph (fun/run.c)
@@ -50,7 +49,6 @@ byte zox_block_outlines = 2;
 #include "flesh/_.c"
 #include "poly/_.c"
 #include "sys/_.c"
-#include "tool/_.c"
 #include "dbg/_.c"
 #include "eve/events.c"
 #ifdef zox_tests

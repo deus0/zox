@@ -2,6 +2,12 @@
 
 void zox_events_items_ui(ecs* world) {
     zox_on_add(
+        data_ui_right_click_event,
+        [none] interactions.RightClick,
+        [none] slots.SlotUser,
+        [none] ui_containers.DataUI,
+    );
+    zox_on_add(
         item_icon_label_event,
         [out] texts.TextData,
         [none] slots.SlotUser,

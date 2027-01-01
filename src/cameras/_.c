@@ -13,6 +13,7 @@ byte render_outlines = 0;
 #include "pre/_.c"
 #include "ins/_.c"
 #include "sys/_.c"
+#include "eve/_.c"
 #include "cameras2/_.c"
 #include "cameras3/_.c"
 #include "fun/player.c"
@@ -25,6 +26,7 @@ void import_cameras(ecs* world) {
     zox_module(cameras);
     zox_components_cameras(world);
     zox_systems_cameras(world);
+    zox_events_cameras(world);
     spawn_prefabs_cameras(world);
     zox_add_module(cameras2);
     zox_add_module(cameras3);

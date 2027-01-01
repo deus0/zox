@@ -1,5 +1,5 @@
 // The sound player: a sound's wave, played, paused and stopped from its header, a line where it is
-//  - it plays a copy, as the node graph's waves do (ins/nodegraph/wave.c), so the sound itself isn't triggered
+//  - it plays a copy, as the node graph's waves do (ins/nodegraph_wave.c), so the sound itself isn't triggered
 #define sound_view_symbol 16        // pixels
 #define sound_view_line 0.002f      // its width, of the wave's
 

@@ -12,6 +12,7 @@ byte zox_disable_vegetation = 0;
 #include "fun/_.c"
 #include "fun/trees.c"
 #include "sys/_.c"
+#include "eve/_.c"
 #ifdef zox_tests
 #include "tst/_.c"
 #endif
@@ -27,6 +28,7 @@ void import_vegetation(ecs* world) {
     zox_module(vegetation);
     zox_components_vegetation(world);
     zox_systems_vegetation(world);
+    zox_events_vegetation(world);
 #ifdef zox_tests
     zox_tsts_vegetation(world);
 #endif

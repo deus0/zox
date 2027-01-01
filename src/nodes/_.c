@@ -19,7 +19,7 @@
 #include "sys/_.c"
 #include "eve/_.c"
 #include "io/_.c"
-#include "tool/_.c"
+#include "dbg/_.c"
 #ifdef zox_tests
 #include "tst/_.c"
 #endif

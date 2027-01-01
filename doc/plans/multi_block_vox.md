@@ -53,7 +53,7 @@ Nothing in drawing ties the model to its block's cube: the instance is a transfo
 2. Filler block: collides, no faces, no entity; a character can't walk through the top, the mesh has no faces
    for it (tst like terrain_collisions).
 3. Break and place rules, with the filler in the chunk above (a base at the top row of a chunk).
-4. The lamp: done 2026-11-21 (BlockLamp, 1 x 3 x 1, models/gen/furniture.c build_vox_lamp), towns place them
+4. The lamp: done 2026-11-21 (BlockLamp, 1 x 3 x 1, models/fun/furniture.c build_vox_lamp), towns place them
    beside roads, their head's light seeded at generation (towns/sys/walls.c). Its model cube is 4 blocks a side.
 5. Fireflies (particles, B's lane).
 
@@ -84,7 +84,7 @@ lamp comes after, on the same support. What the code looks like today, read for 
 - A block is 32 model voxels a side at depth 5 (`vox_model_scale` 1/64, a block 0.5 units). A model at depth 6 is
   two blocks a side: the bed fills 64 x 32 x 32 of it, the door 32 x 64 x 32, the rest air.
 - Generated models: a `VoxType` and a system that writes the `VoxelNode` (models/generation/flowers.c with
-  models/gen/flowers.c is the pattern), spawned with `spawn_model_lods_generated`, made a block with
+  models/fun/flowers.c is the pattern), spawned with `spawn_model_lods_generated`, made a block with
   `spawn_realm_block_model` (terrain/ins/blocks_decor.c), an item a block by `items_realm_spawn_system`.
 - Placing: `item_activate_system` (items/sys/activate.c) adds a `VoxelNodeUpdate { position, value }` to the hit
   chunk's `VoxelNodeQueue`; `voxel_update_queue_system` writes it. The vode then spawns from the voxel

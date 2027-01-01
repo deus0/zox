@@ -3,12 +3,6 @@
 #include "right_click.c"
 
 void zox_systems_items_ui(ecs *world) {
-    zox_on_add(
-        data_ui_right_click_event,
-        [none] interactions.RightClick,
-        [none] slots.SlotUser,
-        [none] ui_containers.DataUI,
-    );
     /*zox_system(
         item_icon_tooltip_system,
         zoxp_update,

@@ -9,7 +9,7 @@
  * |                                                      |
  * +------------------------------------------------------+
  */
-#include "sha/_.c"
+#include "shd/_.c"
 #include "dat/_.c"
 #include "com/_.c"
 #include "ik/com/_.c"
@@ -33,16 +33,6 @@
 #include "tst/_.c"
 #endif
 
-static void process_launch_bones(iter* it) {
-    zox_sys_world();
-    for (int i = 0; i < it->count; i++) {
-        char* argv[3];
-        if (launch_argument(world, it->entities[i], zox_lookup(world, "bones"), argv)) {
-            process_arguments_bones(world, argv, 3);
-        }
-    }
-}
-
 void import_bones(ecs* world) {
     zox_module(bones);
     zox_components_bones(world);
@@ -51,9 +41,8 @@ void import_bones(ecs* world) {
     zox_add_module(handling);
     zox_add_module(muscles);
     spawn_prefabs_bones(world);
-    zox_events_bones(world);
     spawn_launch_arg(world, zox_lookup(world, "bones"), "--bones");
-    zox_on_add(process_launch_bones, [none] args.ArgInvoke);
+    zox_events_bones(world);
 #ifdef zox_tests
     zox_tsts_bones(world);
 #endif

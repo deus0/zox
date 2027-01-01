@@ -1,5 +1,5 @@
 // Realm-owned tile definitions with byte indices and procedural textures.
-zox_tag(Block2);
+#include "com/_.c"
 
 entity prefab_block2;
 
@@ -117,6 +117,7 @@ static entity spawn_prefab_block2(ecs* world) {
 }
 
 #include "tilemap.c"
+#include "sys/_.c"
 
 #ifdef zox_tests
 #include "tst/_.c"
@@ -124,12 +125,8 @@ static entity spawn_prefab_block2(ecs* world) {
 
 void import_blocks2(ecs* world) {
     zox_module(blocks2);
-    zoxd_tag(Block2);
-    zox_system(tilemap2_uv_system, zoxp_update,
-        [in] textures.TilemapSize,
-        [out] textures.TilemapUVs,
-        [none] textures.Tilemap2,
-        [none] textures.GenerateTilemapUVs);
+    zox_components_blocks2(world);
+    zox_systems_blocks2(world);
     prefab_block2 = spawn_prefab_block2(world);
 #ifdef zox_tests
     zox_tsts_blocks2();

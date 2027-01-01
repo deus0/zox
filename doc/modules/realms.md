@@ -34,11 +34,11 @@ One query, `[none] realms.Realm` and `[none] realms.RealmGeneratePending`, on `z
 
 - `realm_generating(world, realm)` (fun/_.c): whether a realm generates or is held to start again. Used by
   src/sky/sky3/sys/spawn.c, src/stats/sys/character.c,
-  src/games/sys/state.c, src/debug/dbg/realm_blocks.c, src/debug/tol/block_views.c, src/towns/dbg/maps_dump.c
+  src/games/sys/state.c, src/debug/dbg/realm_blocks.c, src/debug/dbg/block_views.c, src/towns/dbg/maps_dump.c
   and by tests (zeland's, src/parts/tst, src/models/tst, src/terrains/voxel/tst)
 - `realm_generate_start(world, realm)` (fun/_.c): starts generating, or holds it pending when one already
   generates. Used by src/debug/fun/realm.c, src/editor/eve/menubar.c, src/games/sys/state.c,
-  src/debug/dbg/realm_blocks.c, src/debug/tol/block_views.c, src/towns/dbg/maps_dump.c and by tests
+  src/debug/dbg/realm_blocks.c, src/debug/dbg/block_views.c, src/towns/dbg/maps_dump.c and by tests
 - `world_height(world, terrain)` (fun/_.c): a terrain's height, its realm's `WorldHeight` (`realm_world_height` from the realm). A
   terrain with no realm, as in tests, has a new realm's
 - `terrain_world_scale(height)`: how much the land grows with it, 1 at 4. A terrain's climate keeps it as it begins (biomes)

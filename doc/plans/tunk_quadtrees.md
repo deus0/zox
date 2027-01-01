@@ -75,7 +75,7 @@ All index the map by a chunk's local column at the tunk's LOD, and all assume ch
 | vegetation/sys/maps.c | Biome |
 | biomes/sys/average.c `biome_map_link` | Biome |
 | maps/sys/tunk_texture.c `tunk_texture_system` | only `zox_has(HeightMap)`; colours come from chunks (tunks/fun/map_colors.c) |
-| debug/fun/tunks/heights.c, debug/fun/tunks/regions.c, debug/fun/character.c | Height, `TunkLod` (debug) |
+| debug/fun/heights.c, debug/fun/regions.c, debug/fun/character.c | Height, `TunkLod` (debug) |
 | towns/dbg/maps.c, towns/dbg/maps_dump.c | all four (debug) |
 | tests: heights/tst (landfill_refine, landfill_priority), vegetation/tst/vegetation_chunks.c, towns/tst/town_maps.c, towns/tst/sea.c, biomes/tst, tunks/tst | build or read maps by hand |
 

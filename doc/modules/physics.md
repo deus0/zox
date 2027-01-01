@@ -350,7 +350,7 @@ A terrain chunk has a `GravityOctree` beside its voxels, as its `LightOctree`: w
   spike or overridden, so it isn't what moved the bodies. The terrain sweep used it once, and reconstructed
   the wrong start.
 - **Physics skips frames over `zox_physics_max_delta_time` (0.2s)**, but `max_zox_delta_time` already clamps
-  dt to 0.1s, so it only happens with a `zox_delta_time_override` (see `src/debug/fun/physics/big_frame.c`).
+  dt to 0.1s, so it only happens with a `zox_delta_time_override` (see `src/debug/fun/big_frame.c`).
 - **Forces added during `zoxp_physics` by a later module land next frame**, i.e. `swim_system`. Add forces
   before `zoxp_physics` (`zoxp_update`) to have them this frame. One worked out by its frame's length has to be: the
   jump's push was given over the next frame's, and a hitch there multiplied it (tst jump_uneven).

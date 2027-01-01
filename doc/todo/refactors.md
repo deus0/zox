@@ -105,7 +105,7 @@ is next, 50 at a time). Smallest first, an item is open only while live code sti
 - The pickup collider a child entity of the player
 
 - The nodegraph window names other modules' nodes: step labels and ends from texture and model tags, which graphs preview,
-  pin types, model properties called directly (editor/ins/nodegraph/collect.c, value.c, preview.c). Each module registers
+  pin types, model properties called directly (editor/ins/nodegraph_collect.c, value.c, preview.c). Each module registers
   its own, as add_graph_node_kind and add_node_preview do (from the review of the window, 2026-12-22).
 - The old capture tools leave the test runner for their module's `dbg/`, each behind a launch argument as `--blocks` is
   (src/debug/dbg), its script in bsh/tools the same name (2026-12-23). `grep -rn "zox_tst_set_tool(" src gam` lists them (color_themes is the example, src/colors/dbg/themes_view.c):
@@ -116,7 +116,7 @@ is next, 50 at a time). Smallest first, an item is open only while live code sti
   - Then `zox_tst_set_tool` goes
 - Folders named as the parts of a module (doc/howto/onboarding.md, `bash bsh/lint/style.sh --list folders` finds the others): each folder
   that's neither a module nor a part gets the part's name or becomes a submodule, and its lines go from bsh/lint/style.txt. Debug tools first
-  (`dbg/`): src/nodes/tool, src/models/tool, src/textures/tool, src/sounds/tool and src/debug/tol
+  (`dbg/`): src/textures/tool and src/sounds/tool
 - Components in `com/`, systems in `sys/`, observers in `eve/`, a module at a time (`bash bsh/lint/style.sh --list places src/<module>`)
 
 ### Medium (a day or two)

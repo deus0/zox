@@ -27,36 +27,10 @@ float gamepad_stick_deadzone = 0.2f;
 #include "pre/_.c"
 #include "ins/_.c"
 #include "sys/_.c"
+#include "eve/_.c"
 #ifdef zox_tests
 #include "tst/_.c"
 #endif
-
-// a test run (--tst) reads no real keyboard (zox_keyboard_fake)
-void process_arguments_inputs(ecs* world, char* args[], int count) {
-    (void) world;
-    for (int i = 1; i < count; i++) {
-        if (strcmp(args[i], "--tst") == 0) {
-            zox_keyboard_fake = 1;
-        }
-    }
-}
-
-static void inputs_settings_event(iter* it) {
-    zox_sys_world();
-    for (int i = 0; i < it->count; i++) {
-        inputs_settings(world, it->entities[i]);
-    }
-}
-
-void process_launch_inputs(iter* it) {
-    zox_sys_world();
-    for (int i = 0; i < it->count; i++) {
-        char* argv[3];
-        if (launch_argument(world, it->entities[i], zox_lookup(world, "inputs"), argv)) {
-            process_arguments_inputs(world, argv, 3);
-        }
-    }
-}
 
 void import_inputs(ecs* world) {
     zox_module(inputs);
@@ -64,10 +38,8 @@ void import_inputs(ecs* world) {
     zox_systems_input(world);
     spawn_prefabs_inputs(world);
     spawn_input_defaults(world);
-    inputs_settings_events(world);
-    zox_on_add(inputs_settings_event, [none] settings.Settings, [none] core.Initialize);
     spawn_launch_arg(world, zox_lookup(world, "inputs"), "--tst");
-    zox_on_add(process_launch_inputs, [none] args.ArgInvoke);
+    zox_events_inputs(world);
 #ifdef zox_tests
     zox_tsts_inputs(world);
 #endif

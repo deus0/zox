@@ -9,7 +9,6 @@
 #include "stack_trigger.c"
 
 void zox_systems_tunks(ecs* world) {
-    zox_observer(tunk_generated_event, EcsOnRemove, [in] tunks.Chunk3Stack, [none] tunks.Tunk, [none] core.Generating);
     zox_system(
         tunk_lod_pending_system,
         zoxp_update,

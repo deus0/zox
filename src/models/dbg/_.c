@@ -1,3 +1,6 @@
+#include "edit.c"
+#include "features.c"
+#include "nodegraph.c"
 #include "slices.c"
 #include "picture.c"
 #include "variety_shape.c"

@@ -15,7 +15,6 @@ void zox_systems_heights(ecs* world) {
         [none] heights.GenerateHeights,
         [none] !biomes.GenerateBiomes
     );
-    zox_on_add(tunk_heights_generate_event, [out] core.GenerateCounter, [none] tunks.Tunk, [none] core.Generating);
     zox_system(
         landfill_chunk_system,
         zoxp_update,
@@ -31,7 +30,5 @@ void zox_systems_heights(ecs* world) {
         [none] !core.PreInitialize,
         [none] !core.Initialize
     );
-    zox_on_add(chunk_landfill_generate_event, [out] core.GenerateCounter, [none] voxel_terrains.TerrainChunk,
-        [none] !saves.Loaded, [none] core.Generating);
     add_system_process_counter(world, zox_id(landfill_chunk_system));
 }

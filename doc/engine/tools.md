@@ -319,7 +319,7 @@ bash bsh/tool.sh view_graph sound_organ            # the graph every realm's org
 ```
 
 A zoxel realm generated on the menus, one of its graphs opened in the editor's nodegraph window
-([editor/ins/nodegraph/](../../src/editor/ins/nodegraph/_.c)), saved to `out/graph_view/1_graph_view.png`: the
+([editor/ins/nodegraph.c](../../src/editor/ins/nodegraph.c)), saved to `out/graph_view/1_graph_view.png`: the
 game's `--graph-view` (src/editor/dbg/graph_view.c). In the game itself: the inspector's "open graph" row.
 
 ## Brain
@@ -757,7 +757,7 @@ made by its node graph (models/ins/block_graphs.c), drawn by the game. A screens
 `tst/debug/block_views/<kind>.png`, and all of them on one sheet, `blocks.png`. A shot is a grid of 12 views: a row a
 depth (4, 5, 6: 16, 32, 64 voxels a side), a column an angle (4 corners, from above), a label in each view's bottom
 right naming its kind and depth. `--grid` draws a grid round each, a cell a block, its size in blocks beside its depth. The kinds are tst block_vox_graphs'. Tool `block_views`
-([src/debug/tol](../../src/debug/tol/block_views.c)), the graphs: [block_vox_nodes.md](../plans/block_vox_nodes.md).
+([src/debug/dbg](../../src/debug/dbg/block_views.c)), the graphs: [block_vox_nodes.md](../plans/block_vox_nodes.md).
 
 ## play_clip: the same play every time, as a clip
 

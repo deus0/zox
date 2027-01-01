@@ -27,6 +27,7 @@ byte zox_disable_mountains = 0;
 #include "ins/_.c"
 #include "fun/_.c"
 #include "sys/_.c"
+#include "eve/_.c"
 
 #ifdef zox_tests
 #include "tst/_.c"
@@ -40,6 +41,7 @@ void import_mountains(ecs* world) {
     zox_module(mountains);
     zox_components_mountains(world);
     zox_systems_mountains(world);
+    zox_events_mountains(world);
     zox_define_prefabs_mountains(world);
 #ifdef zox_tests
     zox_tst_add_level(zox_tst_level_mountains);

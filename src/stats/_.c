@@ -24,32 +24,11 @@ float  sleep_regen_mul = 4;     // asleep in a bed (vodes/beds) it regenerates t
 #include "tst/_.c"
 #endif
 
-static void process_arguments_stats(ecs* world, char* args[], int count) {
-    for (int i = 1; i < count; i++) {
-        if (!strcmp(args[i], "--nouis")) {
-            zox_disable(zox_id(character_name_labels_system));
-            zox_disable(zox_id(healthbar_spawner_system));
-            zox_log("+ [nouis] disabled character labels and healthbars");
-        }
-    }
-}
-
-static void process_launch_stats(iter* it) {
-    zox_sys_world();
-    for (int i = 0; i < it->count; i++) {
-        char* argv[3];
-        if (launch_argument(world, it->entities[i], zox_lookup(world, "stats"), argv)) {
-            process_arguments_stats(world, argv, 3);
-        }
-    }
-}
-
 void import_stats(ecs* world) {
     zox_module(stats);
     zox_components_stats(world);
     zox_systems_stats(world);
     spawn_launch_arg(world, zox_lookup(world, "stats"), "--nouis");
-    zox_on_add(process_launch_stats, [none] args.ArgInvoke);
     spawn_prefabs_stats(world);
     zox_events_stats(world);
     zox_add_module(statsui);

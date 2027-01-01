@@ -3,7 +3,7 @@
 #define sleep_lids_open 0.8f        // and to open
 #define sleep_climb_time 1.2f       // seconds to climb on and lie down, or to get up and off: half each
 #define sleep_climb_hop 0.3f        // of a block, the hop up onto the mattress
-#define bed_mattress_height 0.5f    // of a block: the mattress's top (models/gen/furniture.c, 8 of 16)
+#define bed_mattress_height 0.5f    // of a block: the mattress's top (models/fun/furniture.c, 8 of 16)
 const char* sleep_ui_header = "Asleep";
 const char* sleep_ui_wake = "Wake";
 const char* sleep_respawn_set = "Respawn point set";

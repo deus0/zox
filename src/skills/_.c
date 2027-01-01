@@ -12,22 +12,13 @@
 #include "ins/_.c"
 #include "fun/_.c"
 #include "sys/_.c"
+#include "dbg/_.c"
 #include "eve/_.c"
 #include "ui/_.c"
 #include "auras/_.c"
 #include "skills2/_.c"
 #include "tst/_.c"
 #include "portals/_.c"      // its tests use the fixtures above
-
-static void process_launch_skills(iter* it) {
-    zox_sys_world();
-    for (int i = 0; i < it->count; i++) {
-        char* argv[3];
-        if (launch_argument(world, it->entities[i], zox_lookup(world, "skills"), argv)) {
-            process_arguments_skills(world, argv, 3);
-        }
-    }
-}
 
 void import_skills(ecs* world) {
     zox_module(skills);
@@ -38,7 +29,6 @@ void import_skills(ecs* world) {
     spawn_prefabs_skills(world);
     zox_systems_blackplague(world);
     spawn_launch_arg(world, zox_lookup(world, "skills"), "--blackplague");
-    zox_on_add(process_launch_skills, [none] args.ArgInvoke);
     zox_events_skills(world);
     zox_add_module(skills_ui);
     zox_add_module(auras);

@@ -1,5 +1,5 @@
 // /graph: a node graph edited by lines, in the terminal or through the control pipe (debug/ins/control.c), with no window needed
-//  - by the same functions as the nodegraph window's clicks (ins/nodegraph/edit.c): what they refuse it refuses, and a window
+//  - by the same functions as the nodegraph window's clicks (ins/nodegraph_edit.c): what they refuse it refuses, and a window
 //    open on the graph is drawn again
 //  - /graph <what> <graph> [..]; a graph by its name, its number or . for the one in the window; a node, a variable or a placed
 //    one by its name or the number show gives it, its pin after a dot (box.size). _ for a space in a name

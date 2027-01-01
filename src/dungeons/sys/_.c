@@ -27,7 +27,6 @@ void zox_systems_dungeons(ecs* world) {
         [none] dungeons.GenerateDungeons,
         [none] !towns.GenerateTowns     // apart from its towns (and mountains, placed before them)
     );
-    zox_on_add(region_dungeons_generate_event, [out] core.GenerateCounter, [none] regions.Region, [none] core.Generating);
     // Carves them into chunks as they generate, after towns (towns/sys/walls.c), before their light
     zox_system(
         dungeon_chunk_system,
@@ -42,8 +41,6 @@ void zox_systems_dungeons(ecs* world) {
         [none] dungeons.GenerateDungeons,
         [none] !towns.GenerateTowns
     );
-    zox_on_add(chunk_dungeons_generate_event, [out] core.GenerateCounter, [none] voxel_terrains.TerrainChunk,
-        [none] !saves.Loaded, [none] core.Generating);
     // a chest's loot is its dungeon's, once its region is done
     zox_system(
         dungeon_chest_system,

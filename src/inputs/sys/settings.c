@@ -24,7 +24,3 @@ void inputs_settings_on_dirty(iter* it) {
         }
     }
 }
-
-void inputs_settings_events(ecs* world) {
-    zox_on_add(inputs_settings_on_dirty, [none] settings.Setting, [none] core.Dirty);
-}

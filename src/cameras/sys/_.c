@@ -4,12 +4,6 @@
 #include "view_projection.c"
 
 void zox_systems_cameras(ecs *world) {
-    zox_on_add(
-        viewport_resize_event,
-        [in] apps.WindowSize,
-        [none] apps.App,
-        [none] apps.WindowSizeDirty,
-    );
     // View Matrixes
     zox_system(
         projection_matrix_system,

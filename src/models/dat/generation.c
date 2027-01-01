@@ -1,5 +1,5 @@
 const float fracture_dark_multiplier = 0.6f; // a palette's dark: its colour times this (0.13f)
-// furniture's palette voxels (models/gen/furniture.c, ins/block_graphs.c)
+// furniture's palette voxels (models/fun/furniture.c, ins/block_graphs.c)
 #define furniture_wood 1
 #define furniture_wood_dark 2
 #define furniture_sheet 3

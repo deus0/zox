@@ -1,4 +1,4 @@
-// tst: chest_mask, a chest's body and lid are copies of its one model cut by its lid's mask (models/gen/furniture.c
+// tst: chest_mask, a chest's body and lid are copies of its one model cut by its lid's mask (models/fun/furniture.c
 //  chest_mask_part, at chest_lid_y), as an opened chest's parts are (vodes/chests), pure
 //  - a chest's shape built at depth 5 (2 voxels a u), copied twice (as clone_vox_system), each cut:
 //    every voxel of the whole is in exactly one of body and lid, neither holds one

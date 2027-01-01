@@ -31,17 +31,4 @@ void zox_systems_dialogues(ecs* world) {
         [none] dialogues.DialogueProcess,
         [none] core.Exit,
     );
-    zox_on_add(
-        animate_text_end_event,
-        [none] dialogues.DialogueLabel,
-        [none] texts.AnimateTextEnded
-    );
-    zox_on_add(
-        dialogue_sound_event,
-        [in] texts.TargetText,
-        [in] texts.TextData,
-        [out] dialogues.VoiceIndex,
-        [none] dialogues.DialogueLabel,
-        [none] texts.GlyphSpawnedDirty
-    );
 }

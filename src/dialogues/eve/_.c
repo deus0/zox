@@ -25,4 +25,17 @@ void zox_events_dialogues(ecs* world) {
     zox_observe(on_removed_dialogue_process, EcsOnRemove, [none] dialogues.DialogueProcess);
     // a window's body sized (window_layout adds it after it sets the size)
     zox_on_add(dialogue_ui_layout_event, [none] windows.WindowBody, [none] layouts.LayoutSizeDirty);
+    zox_on_add(
+        animate_text_end_event,
+        [none] dialogues.DialogueLabel,
+        [none] texts.AnimateTextEnded
+    );
+    zox_on_add(
+        dialogue_sound_event,
+        [in] texts.TargetText,
+        [in] texts.TextData,
+        [out] dialogues.VoiceIndex,
+        [none] dialogues.DialogueLabel,
+        [none] texts.GlyphSpawnedDirty
+    );
 }

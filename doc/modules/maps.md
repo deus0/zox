@@ -55,7 +55,7 @@ There is no fun folder; the spawn functions and flip flags in `_.c`, ins/ and pr
 | `spawn_map_npc_marker` | ins/npc_marker.c | src/quests/tst/map_marker.c |
 | `spawn_map_place_style` | ins/place_marker.c | src/dungeons/sys/map_marker.c, src/towns/sys/map_marker.c |
 | `minimap_size` | _.c | src/quests/ui/ins/tracker.c |
-| `zox_maps_flip_x`, `zox_maps_flip_z` | _.c | src/debug/fun/tunks/heights.c, src/towns/tst/map_markers.c |
+| `zox_maps_flip_x`, `zox_maps_flip_z` | _.c | src/debug/fun/heights.c, src/towns/tst/map_markers.c |
 
 ## Tests
 

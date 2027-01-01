@@ -9,9 +9,4 @@ void zox_systems_cameras3(ecs *world) {
         [out] transforms3.Position3D,
         [none] cameras.Camera
     );
-    zox_on_add(
-        camera_attach_event,
-        [in] core.Target,
-        [none] cameras.AttachDirty,
-    );
 }

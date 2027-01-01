@@ -1,7 +1,7 @@
 // Limb nodes share the models ECS scope and graph runner (doc/modules/models.md#limbs)
 #include "set/_.c"
-#include "gen/limb.c"
-#include "gen/clump.c"
+#include "fun/limb.c"
+#include "fun/clump.c"
 #include "fun/bell.c"
 #include "fun/trunk.c"
 #include "ins/node.c"

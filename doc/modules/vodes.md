@@ -8,7 +8,7 @@ a hit block's health and its cracks.
   [signs](../../src/vodes/signs) ([signs.md](../features/signs.md)), [wares](../../src/vodes/wares),
   [activations](../../src/vodes/activations) (using a block), its settings in [set/_.c](../../src/vodes/set/_.c)
 - Where a placed block's data lives (its voxel, `BlockDatas`, its entity): [blocks.md](blocks.md)
-- The cracks' data and textures: [textures/gen/crack.c](../../src/textures/gen/crack.c); a crack vox's frames:
+- The cracks' data and textures: [textures/fun/crack.c](../../src/textures/fun/crack.c); a crack vox's frames:
   [models/fun/crack.c](../../src/models/fun/crack.c)
 
 ## The parts
@@ -170,7 +170,7 @@ Buying one, from looking to paid ([shops.md](../design/shops.md)):
 
 A chest (`BlockChest`) opens: its lid swings up about its back edge and a "Chest" window shows its items beside the
 inventory's. The block's `ModelLink` points to the complete chest model (`block_graph_chest`, in
-`models/gen/furniture.c`). Its inventory item uses the same model.
+`models/fun/furniture.c`). Its inventory item uses the same model.
 
 - A placed chest is empty: it goes in with its active bit on, as a looted one. It faces its placer. `BlockFacing` makes placement write the direction to the voxel's block data.
   When the block vox spawns, `chest_on_spawned` records its position, direction and scale for the lid animation.

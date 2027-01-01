@@ -85,7 +85,7 @@ then too. Terrain blocks take a hue of the theme by their seed (`realm_seeded_co
 ## A solid ground
 
 It has no boxes: [spawn_model_motif](../../src/models/ins/block_motif.c) gives it a graph of its own, a
-`motif` node, its child, deleted with it. The node's `NodeMotif` holds the pattern ([motifs.c](../../src/models/gen/motifs.c)),
+`motif` node, its child, deleted with it. The node's `NodeMotif` holds the pattern ([motifs.c](../../src/models/fun/motifs.c)),
 its size, its gaps and how much its second and third colours take. Those colours come from its first, by the theme's links
 ([colors.md](../modules/colors.md)). A game gives each kind a `BlockMotifs`, the motifs it comes in and how it feels, as in
 [motifs.c](https://github.com/deus0/zoxel/blob/master/src/blocks/fun/motifs.c): a family's blocks take a motif each (`block_motif_turn`), a named ground its

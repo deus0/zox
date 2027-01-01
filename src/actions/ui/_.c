@@ -4,6 +4,7 @@
 #include "fun/_.c"
 #include "ins/_.c"
 #include "sys/_.c"
+#include "eve/_.c"
 
 // void zox_actions_ui_taskbar(ecs* world) { }
 
@@ -12,10 +13,7 @@ void import_actions_ui(ecs* world) {
     zox_components_actions_ui(world);
     zox_systems_actions_ui(world);
     add_player_actionbar(world, prefab_character3_player);
-    zox_on_add(
-        on_action_swapped,
-        [none] actions_ui.ActionSwapped,
-    );
+    zox_events_actions_ui(world);
     add_taskbar_button(world, (TaskbarData) {
         .index = 1,
         .spawn = &spawn_menu_actions,

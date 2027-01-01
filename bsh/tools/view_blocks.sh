@@ -2,7 +2,7 @@
 # Each block kind's vox drawn by the game at depths 4, 5 and 6 from 4 angles, labelled, to tst/debug/block_views/
 #   bash bsh/tool.sh view_blocks [bsh/tst.sh args]   (zox_tst_block=<kind> for one, i.e. dirt; --nobuild for the last build)
 #   - --grid: a grid round each, a cell a block, its size in blocks written on
-#   - src/debug/tol/block_views.c; the kinds are tst block_vox_graphs'
+#   - src/debug/dbg/block_views.c; the kinds are tst block_vox_graphs'
 #   - blocks.png: every kind's screenshot in one sheet
 set -euo pipefail
 cd "$(dirname "$0")/../.."

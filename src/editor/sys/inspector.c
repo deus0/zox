@@ -193,7 +193,7 @@ void inspector_spawn_event(iter* it) {
         byte search_type;
         const byte searching = window_search_get(world, e, search, sizeof(search), &search_type) && search[0];
         int shown = 0;
-        // a nodegraph or a music, or a node or a note in one: a row first to open it (ins/nodegraph/, ins/music.c)
+        // a nodegraph or a music, or a node or a note in one: a row first to open it (ins/nodegraph.c, ins/music.c)
         const byte valid = !searching && zox_valid(target->value);
         const byte graph = valid && (zox_has(target->value, NodeGraph) || zox_has(target->value, Node));
         const entity brain = valid ? inspector_brain(world, target->value) : 0;

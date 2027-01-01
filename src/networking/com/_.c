@@ -72,7 +72,7 @@ typedef struct {
     NetEndpoint at;
 } NetHosted;
 
-void zoxd_components_networking(ecs* world) {
+void zox_components_networking(ecs* world) {
     zoxd_tag(Packet);
     zoxd_tag(NetConnection);
     zoxd_tag(NetRoom);

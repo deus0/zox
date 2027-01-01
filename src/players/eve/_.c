@@ -14,6 +14,23 @@ void player_input_map_event(iter* it) {
     }
 }
 
+static void players_boot_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        const entity app = it->entities[i];
+        on_boot_players(world, app);
+        zox_add(app, PlayersReady);
+    }
+}
+
 void zox_events_players(ecs* world) {
+    zox_on_add(players_boot_event, [none] core.Booted);
+    zox_on_add(
+        player_game_state_event,
+        [in] games.GameState,
+        [in] games.LastGameState,
+        [none] games.Game,
+        [none] core.Dirty
+    );
     zox_on_add(player_input_map_event, [in] players.PlayerState, [none] players.Player, [none] core.Dirty);
 }

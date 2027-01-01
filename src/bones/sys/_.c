@@ -199,5 +199,4 @@ void zox_systems_bones(ecs *world) {
         [none] chunks3.Chunk3,
         [none] bones.SimulateChunkBodies
     );
-    zox_observer(chunk_bodies_distance_event, EcsOnSet, [in] rendering.RenderDistance);
 }

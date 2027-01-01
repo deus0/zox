@@ -1,4 +1,4 @@
-// the models' events, after the systems and the tools they call (tool, dbg). Their graph's steps are before the systems (_.c)
+// the models' events, after the systems and the tools they call (dbg). Their graph's steps are before the systems (_.c)
 static void process_launch_models(iter* it) {
     zox_sys_world();
     for (int i = 0; i < it->count; i++) {

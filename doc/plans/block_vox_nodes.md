@@ -93,7 +93,7 @@ furniture, its boxes fixed), and some have a look checked (road's cobbles, flowe
 block's layers, more ore on a legendary than a common). Each kind first matched its old system's voxel for voxel (furniture's palettes and glows too) before
 the old went (git history).
 
-To look at them: `bash bsh/tool.sh view_blocks` (src/debug/tol/block_views.c), each kind drawn by the game at depths
+To look at them: `bash bsh/tool.sh view_blocks` (src/debug/dbg/block_views.c), each kind drawn by the game at depths
 4, 5 and 6 from 4 angles, labelled, to tst/debug/block_views/.
 
 ## Found on the way

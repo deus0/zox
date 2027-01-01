@@ -1,7 +1,7 @@
 #include "menubar.c"
 #include "window.c"
 #include "inspector.c"
-#include "nodegraph/_.c"
+#include "nodegraph.c"
 #include "variables.c"
 #include "hierarchy.c"
 #include "files.c"

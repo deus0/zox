@@ -20,6 +20,7 @@ byte zox_disable_caves = 0;
 #include "ins/_.c"
 #include "fun/_.c"
 #include "sys/_.c"
+#include "eve/_.c"
 #ifdef zox_tests
 #include "tst/_.c"
 // the test level (games/tst/level.c): solid ground
@@ -32,6 +33,7 @@ void import_caves(ecs* world) {
     zox_module(caves);
     zox_components_caves(world);
     zox_systems_caves(world);
+    zox_events_caves(world);
     zox_prefabs_caves(world);
 #ifdef zox_tests
     zox_tsts_caves();
