@@ -51,6 +51,7 @@ void zox_systems_game_ui(ecs *world) {
         navigator_shift_system,
         zoxp_spawn,
         [in] players.PlayerState,
+        [in] inputs.DeviceMode,
         [none] players.Player
     );
     zox_system(

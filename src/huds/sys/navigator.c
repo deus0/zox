@@ -192,10 +192,12 @@ void navigator_shift_system(iter* it) {
     zox_sys_world();
     zox_sys_begin();
     zox_sys_in(PlayerState);
+    zox_sys_in(DeviceMode);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(PlayerState, state);
-        if (state->value != zox_player_state_paused || zox_getv(e, DeviceMode) != zox_device_mode_gamepad) {
+        zox_sys_i(DeviceMode, mode);
+        if (state->value != zox_player_state_paused || mode->value != zox_device_mode_gamepad) {
             continue;
         }
         // a pointer's triggers (an XR hand's ray, its navigator off, or on a ui) click, they don't step

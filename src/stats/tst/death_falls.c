@@ -6,7 +6,7 @@ static byte zox_tst_death_falls_ready(ecs* world) {
         dead[i] = zox_new();
         zox_setv(dead[i], AnimationState, zox_animation_none);
         zox_setv(dead[i], AnimationStart, 0);
-        zox_add(dead[i], DeathDirty);
+        zox_add(dead[i], Dead);
     }
     zox_add(dead[0], SkeletonOwner);
     zox_run(world, zox_id(death_animation_system));
