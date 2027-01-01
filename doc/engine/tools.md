@@ -1108,7 +1108,9 @@ These look at the game through the test harness (they run a `*_views` test): [ne
 | `bsh/tools/sample_report.sh` | (a ZOX_SAMPLE file) | where slow frames go |
 | `bsh/stats/code.sh` | (src) | each module's size |
 | `bsh/stats/module.sh` | `_`, `rendering`, `collections` | one module's files, lines, functions, macros, ECS declarations and manual externs |
-| `bsh/lint/deps.sh` | (src) | modules that depend on more than 8 others, `--list <module>` what one uses of each, `--save` [the page](../lint/dependencies.md) |
+| `bsh/lint/deps.sh` | `lint_deps` | fails on a new loop of modules that use each other, flags modules that depend on more than 8 others, `--list <module>` what one uses of each, `--save` [the page](../lint/dependencies.md) |
+| `bsh/lint/shape.sh` | (src) | long functions, components many modules write, dead code, children in fixed lists: `--list <long, writers, dead, children> [word]`, `--save` [their pages](../lint/_.md) |
+| `bsh/lint/summary.sh` | (src) | every list of `doc/lint` written again, and [the page](../lint/_.md) of how many there are of each |
 | `bsh/stats/zox.sh` | none | the whole C/H codebase, with per-module rows and totals |
 | `bsh/tools/flyby.sh` | tst lod_flyby | a camera flying the terrain (`flyby.gif`) over a magenta background, its frames' blinks, holes and light pops, the worst as pngs. Frames are read back late, not stalling the game (`--release` for its real speed). Holes: `zox_tst_flyby_pitch=40 zox_tst_flyby_altitude=48 zox_tst_flyby_speed=1 bash bsh/tools/flyby.sh --vulkan --gpu --release`. A tool (`zox_tst_set_tool`), in no suite |
 | `bsh/tools/holes.sh` | (a flyby's gif, or a video) | holes counted by a script, not looked at: one-frame magenta away from the background (a chunk blinking out), and magenta not joined to the background past the land (a chunk missing for long); the worst frame as a png. It found the fades' chunk blinks (`--nofades` to compare) |

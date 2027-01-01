@@ -335,11 +335,11 @@ static void check_declarations(File* file, const char* text) {
     }
 }
 
-// is a name a count of frames (frames, frame, ticks, step at its end) held to a number that's a wait. Not counted: a small one past
+// is a name a count of frames (frames, frame, ticks, step, wait at its end) held to a number that's a wait. Not counted: a small one past
 //  frames < n, it's a stage of the test, and a big one it's over, that's where it gives up
 static int is_frame_wait(const char* name, int length, int under, int over, int number) {
-    static const char* const ends[] = { "frames", "frame", "ticks", "step", "steps" };
-    for (int i = 0; i < 5; i++) {
+    static const char* const ends[] = { "frames", "frame", "ticks", "step", "steps", "wait", "waited" };
+    for (size_t i = 0; i < sizeof(ends) / sizeof(*ends); i++) {
         const int n = (int) strlen(ends[i]);
         if (length >= n && !strncmp(name + length - n, ends[i], n) && (length == n || name[length - n - 1] == '_')) {
             return (!i && under) || (number >= 10 && !(over && number >= 100));

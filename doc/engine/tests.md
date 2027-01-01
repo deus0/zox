@@ -81,7 +81,7 @@ A test that passes alone and fails in a full run waits on time, not on what it n
 - **Wait on the condition, not frames or seconds**: the mesh drawn, the chunk loaded, the click taken, the clock's time.
   A frame count or a timer that's enough alone runs out on a loaded machine (a camera's blur eased back, not 1s;
   a block's health, not 1.5s a break).
-  `bash bsh/tst.sh lint_style` fails on a new one (`t < 2`, `frames < 60`, `step == 20`), today's are counted in doc/lint/style.md.
+  `bash bsh/tst.sh lint_style` fails on a new one (`t < 2`, `frames < 60`, `step == 20`), the ones there today are on [a page](../lint/waits.md).
 - **Progress on the condition too**: `zox_tst_progress(value)` with what the test is waiting for (chunks loaded,
   a life counting down, calls made). Its stall check fails a test whose value hasn't changed for
   `zox_tst_stall_seconds` and says what it waited on (`zox_tst_waiting`); a frame count as progress never stalls,
@@ -518,7 +518,7 @@ Add a test that would have caught it, small: when the bug is in one function, ca
 
 | Area | Tests |
 |---|---|
-| Lints (scripts, no game) | `lint_systems`: system names, signatures, timers (bsh/lint/systems.sh) `lint_maps`: the maps tool on dumps made by hand (bsh/lint/maps.c) `lint_style`: no new raw `ecs_` calls outside src/_ and no new globals outside tests, no new system on the main thread that neither creates nor draws, no voxel kept in a byte (bsh/lint/style.sh, what is there today allowed by its count a file) `lint_links`: no exclusive link unlinked then linked in one go (bsh/lint/links.sh) |
+| Lints (scripts, no game) | `lint_systems`: system names, signatures, timers (bsh/lint/systems.sh) `lint_maps`: the maps tool on dumps made by hand (bsh/lint/maps.c) `lint_style`: no new raw `ecs_` calls outside src/_ and no new globals outside tests, no new system on the main thread that neither creates nor draws, no voxel kept in a byte (bsh/lint/style.sh, what is there today allowed by its count a file) `lint_links`: no exclusive link unlinked then linked in one go (bsh/lint/links.sh) `lint_deps`: no new loop of modules that use each other (bsh/lint/deps.sh) |
 | Core | `hashmaps` `arrayd` `arrayd_moves` `queue_moves` (allocated components through ecs table moves) `links_api` `links_cleanup` `flecs_wildcard_remove` (a flecs bug worked round, fails once flecs fixes it) `flecs_link_pages` (what a link takes doesn't grow with the world) `children` `node_graphs` `spawn_queue` |
 | Maths | `maths_vectors` `maths_quaternions` |
 | Neurals | `neuron_flow` (a signal goes one neuron a frame, a new one enters each) `neuron_edits` (neurons and links added, cut and deleted as it runs, the rest undisturbed) `neuron_workers` (they think and learn the same on every worker as on one thread) `brain_text` (a brain written as text and read back is the same one, a wrong line refused) |

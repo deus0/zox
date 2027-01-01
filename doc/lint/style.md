@@ -419,6 +419,7 @@ goes down. It is here so that `lint_style` can fail on a new one while the old o
 | waits | src/apps/sdl/tst/alt_tab.c | 2 | |
 | waits | src/apps/sdl/tst/core.c | 2 | |
 | waits | src/apps/sdl/tst/touch.c | 2 | |
+| waits | src/apps/sdl/tst/vulkan_surface.c | 2 | |
 | waits | src/bones/tst/locomotion.c | 1 | |
 | waits | src/bones/tst/locomotion_shoved.c | 1 | |
 | waits | src/bones/tst/skeleton_arms_step.c | 3 | |
@@ -450,6 +451,7 @@ goes down. It is here so that `lint_style` can fail on a new one while the old o
 | waits | src/editor/tst/music_editor.c | 1 | |
 | waits | src/editor/tst/nodegraph_sounds.c | 2 | |
 | waits | src/editor/tst/nodegraph_view.c | 12 | |
+| waits | src/editor/tst/title_icon.c | 1 | |
 | waits | src/geometry/lines/lines2/tst/render.c | 1 | |
 | waits | src/geometry/lines/lines3/tst/_.c | 1 | |
 | waits | src/geometry/tst/filter.c | 2 | |
