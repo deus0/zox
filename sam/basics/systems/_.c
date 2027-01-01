@@ -41,7 +41,7 @@ void finished_event(iter* it) {
     }
 }
 
-static void spawn_walker(ecs* world, const char* name, float speed) {
+static void spawn_runner(ecs* world, const char* name, float speed) {
     const entity e = zox_new();
     zox_set_name(e, name);
     zox_setv(e, Position3D, float3_zero);
@@ -61,9 +61,9 @@ void import_zoxgame(ecs* world) {
         [out] transforms3.Position3D,
         [none] zoxgame.Walking);
     zox_on_add(finished_event, [in] zoxgame.Pace, [none] zoxgame.Finished);
-    spawn_walker(world, "tortoise", 1);
-    spawn_walker(world, "hare", 5);
-    spawn_walker(world, "fox", 2.5f);
+    spawn_runner(world, "tortoise", 1);
+    spawn_runner(world, "hare", 5);
+    spawn_runner(world, "fox", 2.5f);
 }
 
 // It logs, over five seconds:

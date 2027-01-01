@@ -9,7 +9,7 @@ zoxc_float(Beat);           // seconds a stone has been going, started a little 
 zox_tag(Stone);
 
 // the floor, and stones in a line along z
-static void spawn_level(ecs* world, entity realm) {
+static void spawn_stones(ecs* world, entity realm) {
     spawn_solid_box(world, realm, (float3) { 0, -0.5f, 0 }, (float3) { 24, 1, 24 }, quaternion_identity, (color) { 150, 150, 150, 0 });
     for (int i = 0; i < stone_count; i++) {
         const entity stone = spawn_solid_box(world, realm, (float3) { 0, 0.1f, -3 + 2.2f * i }, (float3) { 2, 0.2f, 2 }, quaternion_identity,
@@ -43,7 +43,7 @@ void stones_realm_event(iter* it) {
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         spawn_day_sky(world, e, (color_rgb) { 230, 230, 230 }, day);
-        spawn_level(world, e);
+        spawn_stones(world, e);
     }
 }
 
