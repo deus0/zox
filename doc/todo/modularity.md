@@ -30,7 +30,7 @@ jump, talk, use), the owner of the subject answers it. Still to move out:
 
 Once the ownership moves are done (2026-12-28), so that a new tangle is flagged as it's written. Source lints, in seconds like the
 others, on `module_deps.sh --kinds` (each link's kind and place):
-- a module that uses a new one by a call or a variable fails, the links of today in a text file (as doc/stats/lint_style.txt), one more is
+- a module that uses a new one by a call or a variable fails, the links of today in a text file (as doc/lint/style.md), one more is
   added there by hand and seen in review. Components and tags in a query are free
 - an extern or a hand written declaration of another module's name fails
 - a player's module (controllers) calling what another owns: input becomes a request there, the owner answers

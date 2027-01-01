@@ -115,7 +115,7 @@ is next, 50 at a time). Smallest first, an item is open only while live code sti
   - Any that checks something (xr_wrist_stats and sky_clouds do) stays a test and only loses its tool mark
   - Then `zox_tst_set_tool` goes
 - Folders named as the parts of a module (doc/howto/onboarding.md, `bash bsh/lint/style.sh --list folders` finds the others): each folder
-  that's neither a module nor a part gets the part's name or becomes a submodule, and its lines go from doc/stats/lint_style.txt. Debug tools first
+  that's neither a module nor a part gets the part's name or becomes a submodule, and its lines go from doc/lint/style.md. Debug tools first
   (`dbg/`): src/textures/tool and src/sounds/tool
 - Components in `com/`, systems in `sys/`, observers in `eve/`, a module at a time (`bash bsh/lint/style.sh --list places src/<module>`)
 

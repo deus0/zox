@@ -642,10 +642,22 @@ static int read_file(File* file) {
     return 1;
 }
 
+// the baseline's text above its rows, kept as it is
+static void write_head(FILE* out, const char* baseline) {
+    const char* rows = baseline ? strstr(baseline, "|---|") : NULL;
+    if (!rows) return;
+    rows += strcspn(rows, "\n");
+    for (const char* c = baseline; c < rows; c++) {
+        if (*c != '\r') fputc(*c, out);
+    }
+    fputc('\n', out);
+}
+
 // a file's count in the baseline's text, 0 for none, and what's noted after it (up to the line's end), kept by --save
 static int allowed(const char* baseline, Check check, const char* path, const char** note, int* note_length) {
     char key[512];
-    const int length = snprintf(key, sizeof(key), "%s %s ", check_names[check], path);
+    const int length = snprintf(key, sizeof(key), "| %s | %s | ", check_names[check], path);
+    *note = NULL;
     *note_length = 0;
     for (const char* line = baseline; line && *line; line = strchr(line, '\n'), line += line != NULL) {
         if (strncmp(line, key, length)) continue;
@@ -718,6 +730,7 @@ int main(int argc, char** argv) {
     if (list && !creates) return 0;
     char* const baseline = read_text(argv[1]);
     FILE* out = save ? fopen(argv[1], "w") : NULL;
+    if (out) write_head(out, baseline);
     int totals[checks_count] = { 0 }, over = 0, under = 0;
     for (int check = 0; !creates && check < checks_count; check++) {
         for (int i = 0; i < files_count; i++) {
@@ -728,10 +741,11 @@ int main(int argc, char** argv) {
             }
             const int count = file.counts[check];
             totals[check] += count;
-            const char* note = "";
+            const char* note;
             int note_length;
             const int most = allowed(baseline, (Check) check, files[i], &note, &note_length);
-            if (out && count) fprintf(out, "%s %s %d%.*s\n", check_names[check], files[i], count, note_length, note);
+            if (!note) note = " | |", note_length = 4;
+            if (out && count) fprintf(out, "| %s | %s | %d%.*s\n", check_names[check], files[i], count, note_length, note);
             if (save) continue;
             under += count < most;
             if (count > most) {
