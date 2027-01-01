@@ -14,7 +14,7 @@ void firstperson_smooth_realm_event(iter* it) {
 }
 
 // a body in the middle of the land, made of capsules
-static void spawn_walker(ecs* world, entity player, entity realm, entity terrain) {
+static void spawn_player_body(ecs* world, entity player, entity realm, entity terrain) {
     const float2 size = zox_getv(terrain, Size2);
     const float ground = collider_height_at(zox_get(terrain, PolyHeights)->value, zox_getv(terrain, PolyCells), size, size.x / 2, size.y / 2);
     spawn_capsule_walker(world, player, realm, terrain, (float3) { 0, ground + body_height, 0 }, body_radius, body_height,
@@ -31,7 +31,7 @@ void firstperson_smooth_player_event(iter* it) {
         zox_sys_i(PlayerState, state);
         if (state->value == zox_player_state_loading) {
             const entity realm = zox_get_link(world, zox_get_parent(world, e), RealmLink);
-            spawn_walker(world, e, realm, zox_get_child_by_id(world, realm, zox_id(PolyTerrain)));
+            spawn_player_body(world, e, realm, zox_get_child_by_id(world, realm, zox_id(PolyTerrain)));
             zox_setv(e, PlayerStateTarget, zox_player_state_play_trigger);
         }
     }

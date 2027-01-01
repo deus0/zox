@@ -1,6 +1,5 @@
 #include "camera_sky.c"
 #include "colors.c"
-zoxc_system_dirty(SkyColors);
 
 void zox_systems_sky(ecs* world) {
     zoxd_system_dirty(SkyColors);

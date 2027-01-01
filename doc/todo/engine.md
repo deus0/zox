@@ -70,6 +70,8 @@ Design and examples are in [Engine arguments and terminal commands](../engine/ar
   release when a v* tag is pushed
 - nightly without a rebuild: the latest master run where every job passed, its artifacts released (it builds
   everything again now)
+- monthly backups, automatic, later (2027-01-01): the two hosts are the long term copy, a dated copy a month kept beside them. To decide: where
+  it is kept (not on the one PC), how many months stay
 - the pages repo mirrored on GitHub (deus0.github.io, GitHub pages), a backup if one forge dies:
 	- each copy updates from its own forge's releases (play/ from its nightly, tests/ from its results), so neither
 	  needs the other; Codeberg's tests/ comes from GitHub's results until Codeberg runs its own tests

@@ -36,3 +36,7 @@ static void chunk2_position_event(iter* it) {
         }
     }
 }
+
+void zox_events_chunks2(ecs* world) {
+    zox_observer(chunk2_position_event, EcsOnSet, [in] chunks2.Chunk2Position, [none] chunks2.Chunk2);
+}

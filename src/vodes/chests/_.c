@@ -22,6 +22,7 @@
 #include "com/_.c"
 #include "fun/_.c"
 #include "sys/_.c"
+#include "eve/_.c"
 #ifdef zox_tests
 #include "tst/_.c"
 #endif
@@ -31,8 +32,7 @@ void import_chests(ecs* world) {
     zox_components_chests(world);
     prefab_chest_part = spawn_prefab_chest_part(world, prefab_vox);
     zox_systems_chests(world);
-    zox_on_add(chest_on_spawned, [in] blocks.VoxelLocalPosition, [none] vodes3.BlockSpawned,
-        (blocks.BlockLink, *), (chunks3.ChunkLink, *));
+    zox_events_chests(world);
 #if defined(zox_tests) && !defined(zox_module_universe)
     zox_tsts_chests(world);
 #endif

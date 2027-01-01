@@ -19,6 +19,8 @@
  */
 #include "com/_.c"
 #include "fun/_.c"
+#include "sys/_.c"
+#include "eve/_.c"
 #ifdef zox_tests
 #include "tst/_.c"
 #endif
@@ -26,17 +28,8 @@
 void import_beds(ecs* world) {
     zox_module(beds);
     zox_components_beds(world);
-    zox_on_add(on_sleeping, [none] characters.Sleeping);
-    zox_on_add(on_waking, [none] beds.Waking);
-    zox_on_add(on_sleeper_died, [none] core.Dead, [none] characters.Sleeping);
-    zox_system(
-        sleep_motion_system,
-        zoxp_physics,
-        [in] beds.SleepMotion,
-        [out] transforms3.Position3D,
-        [out] transforms3.Rotation3D,
-        [out] ?physics3.Velocity3D,
-    );
+    zox_systems_beds(world);
+    zox_events_beds(world);
 #if defined(zox_tests) && !defined(zox_module_universe)
     zox_tsts_beds(world);
 #endif

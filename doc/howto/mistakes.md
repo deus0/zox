@@ -479,3 +479,8 @@ When a shared function's arguments change, grep every use before the first build
 ## A stash dropped blind, 2026-12-31
 To see if a test failed without its change, a task ran `git stash`, a failed `git stash pop` and then `git stash drop`. It dropped its own only
 by luck: every worktree shares one list of stashes, and the top one can be anyone's. Commit on the branch first, then compare with master.
+
+## An engine function named as a sample's own, 2026-12-31
+The engine got `spawn_walker`, `spawn_level` and `level_box`, and seven samples had a function or type of that name. The engine and the cube
+built and every module's tests passed; the samples were red in CI only. A game's names and the engine's are in one program: before a new
+engine name, `grep -rnw <name> sam`, and after a change to what the samples use `zox_tst_game=<sample> bash bsh/tst.sh boots`.

@@ -9,9 +9,9 @@ zox_tag(Lift);
 typedef struct {
     float3 middle, size;    // metres
     byte shade, lift;       // a lift is moved by lift_system
-} level_box;
+} sample_box;
 
-static const level_box level[] = {
+static const sample_box level[] = {
     { { 0, -0.5f, 0 }, { 24, 1, 24 }, 150, 0 },     // the floor, its top at 0
     { { 0, 1.25f, 7 }, { 8, 2.5f, 6 }, 130, 0 },    // a ledge, its top 2.5 up
     { { 0, 0.1f, 1 }, { 3, 0.2f, 3 }, 210, 1 },     // the lift
@@ -47,7 +47,7 @@ void lift_realm_event(iter* it) {
         zox_sys_e();
         spawn_day_sky(world, e, (color_rgb) { 230, 230, 230 }, day);
         for (uint j = 0; j < sizeof(level) / sizeof(*level); j++) {
-            const level_box* box = &level[j];
+            const sample_box* box = &level[j];
             const entity solid = spawn_solid_box(world, e, box->middle, box->size, quaternion_identity, (color) { box->shade, box->shade, box->shade, 0 });
             if (box->lift) {
                 add_lift(world, solid);

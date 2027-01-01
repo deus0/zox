@@ -7,16 +7,12 @@
  * +------------------------------------------------------------------+
  */
 // one day we will actually make this abuot space
-zox_tag(Planet);
-zox_tag(Asteroid);
-zox_tag(Star);
+#include "com/_.c"
 #include "fun/_.c"
 
 void import_space(ecs* world) {
     zox_module(space);
-    zoxd_tag(Planet);
-    zoxd_tag(Asteroid);
-    zoxd_tag(Star);
+    zox_components_space(world);
 }
 
 // todo: when selecting pickaxe, you can destroy voxels, or with your fists

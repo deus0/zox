@@ -61,7 +61,6 @@ void zox_systems_chunks3(ecs *world) {
         [none] chunks3.Chunk3,
         [none] chunks3.UpdateEntitiesLod
     );
-    zox_observer(chunk_entities_distance_event, EcsOnSet, [in] rendering.RenderDistance);
     zox_system(
         voxel_octree_optimize_system,
         zoxp_update,

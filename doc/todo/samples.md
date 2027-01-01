@@ -6,7 +6,9 @@ Done items move to [done.md](done.md).
 **Contents:** [To write](#to-write) · [Awkward in the engine](#awkward-in-the-engine)
 
 ## To write
-Nothing is open. A singleton (state on one entity of its own, read by a query) is not shown on its own, it is the same as a tag and a query (basics/queries, basics/states).
+- more samples (2027-01-01): a poly model made by a node graph first, the rest to be picked
+
+A singleton (state on one entity of its own, read by a query) is not shown on its own, it is the same as a tag and a query (basics/queries, basics/states).
 
 ## Awkward in the engine
 Found by writing samples, one line each. Nothing here was changed to make a sample work.

@@ -7,9 +7,9 @@ typedef struct {
     float3 middle, size;    // metres
     float tilt;             // degrees up along x: a ramp
     byte shade;
-} level_box;
+} sample_box;
 
-static const level_box level[] = {
+static const sample_box level[] = {
     { { 0, -0.5f, 0 }, { 24, 1, 24 }, 0, 150 },         // the floor, its top at 0
     { { 0, 1.5f, -12 }, { 24, 3, 0.5f }, 0, 110 }, { { 0, 1.5f, 12 }, { 24, 3, 0.5f }, 0, 110 },      // walls
     { { -12, 1.5f, 0 }, { 0.5f, 3, 24 }, 0, 95 }, { { 12, 1.5f, 0 }, { 0.5f, 3, 24 }, 0, 95 },
@@ -27,7 +27,7 @@ void graybox_realm_event(iter* it) {
         zox_sys_e();
         spawn_day_sky(world, e, (color_rgb) { 230, 230, 230 }, day);
         for (uint j = 0; j < sizeof(level) / sizeof(*level); j++) {
-            const level_box* box = &level[j];
+            const sample_box* box = &level[j];
             spawn_solid_box(world, e, box->middle, box->size,
                 quaternion_from_axis_angle((float3) { 0, 0, 1 }, box->tilt * degreesToRadians), (color) { box->shade, box->shade, box->shade, 0 });
         }

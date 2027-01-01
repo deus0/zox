@@ -59,6 +59,26 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - the gpu depth trial built (branch trial-gpu-occlusion 7d62a7f19): no holes, it hides 83% of the house's
         indices, none over open land; 2-5% slower on the PC (cpu bound). Next: the Quest's gpu time first (towns and
         mountains are common), then each eye's own depth pyramid (xr draws each eye in its own pass)
+## 0.2 Tonight, 2027-01-01
+1. [ ] [docs] the zox wiki is started, on GitHub and Codeberg both, and the doc folder shrinks by what moves to it (326 pages now)
+      - a wiki is a git repo of its own at each host (`zox.wiki.git`), so it can be pushed to both as the engine is, and be a submodule here
+      - the split (decided 2027-01-01): what the engine is goes to the wiki, its code and which module owns what (modules, engine, features,
+        editor, io, flecs). How it's worked on stays here, kept small (howto and its standards, patterns, todo, plans)
+      - to settle: design, research, ideas, blogs and the generated stats; how a module's page is kept true when its code changes, as the
+        wiki has commits of its own
+      - links between the docs are checked and mended as pages move
+2. [ ] [samples] more samples ([samples.md](samples.md)), a poly model by its node graph first
+3. [ ] [towns] now, or after the style of the people: to decide
+4. [ ] [lights] an experiment: can the game's light make the voxel models look as good as their turntables (2027-01-01)
+      - the turntables are `bash bsh/tool.sh view_model <model> --turn 8,60`, drawn from the voxels on the cpu with nothing on the gpu
+        (src/models/dbg/picture_lit.c): a key light, a fill and the sky. Each voxel has a normal smoothed over those round it, how much of the
+        sky it sees (48 rays) and a soft shadow of the key light (6 rays)
+      - the same models side by side, in the game's light and in the turntable's, and then those three tried one at a time. The first two
+        don't change as a model turns, so they can be made once with its mesh
+      - the one that gives the most goes in the game first, its look and its cost in frames (average and the lowest low) measured
+      - a choice in the settings: the light there is now stays as an option
+      - beside it: [plans/lighting.md](../plans/lighting.md), and studio pictures (33 under 0.3)
+
 ## 0.3 Asked for 2026-12-29
 0. [ ] [parts] gear fits its wearer: a cloth item adjusts to the body's shape as it's equipped, one item for a thin, a round or a tall
       body, any person kind, player and npc ([clothes_fit.md](../plans/clothes_fit.md)). Very important with all the new clothes: each

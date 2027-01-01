@@ -1,7 +1,6 @@
 #include "list.c"
 #include "grid.c"
 #include "list_element.c"
-zoxc_system_dirty(ListPosition);
 
 void zox_systems_containers(ecs* world) {
     zoxd_system_dirty(ListPosition);

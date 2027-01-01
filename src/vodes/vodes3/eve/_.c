@@ -22,6 +22,13 @@ static void vodes_settings_event(iter* it) {
 }
 
 void zox_events_vodes3(ecs* world) {
+    zox_observer(vodes_distance_event, EcsOnSet, [in] rendering.RenderDistance);
+    zox_on_add(
+        vodes_settings_on_dirty,
+        [in] core.ZoxName,
+        [none] settings.Setting,
+        [none] core.Dirty,
+    );
     zox_on_add(vodes_settings_event, [none] settings.Settings, [none] core.Initialize);
     zox_on_add(block_fire_spawned_event, [in] blocks.VoxelLocalPosition, [none] vodes3.BlockSpawned,
         (blocks.BlockLink, *), (chunks3.ChunkLink, *));

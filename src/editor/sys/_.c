@@ -33,30 +33,10 @@ void zox_systems_editor(ecs *world) {
         [none] editor.InspectorLabel,
         [none] !core.Invisible,
     );
-    zox_on_add(
-        file_window_spawn_event,
-        [in] saves.FolderPath,
-        [none] core.Dirty
-    );
-    zox_on_add(
-        hierarchy_spawn_event,
-        [none] widgets.VirtualList,
-        [none] core.Dirty
-    );
-    zox_on_add(hierarchy_child_event, (ChildOf, *));
-    zox_observer(hierarchy_child_event, EcsOnRemove, (ChildOf, *));
     zox_system(
         hierarchy_refresh_system,
         zoxp_update,
         [none] widgets.VirtualList
-    );
-    zox_on_add(hierarchy_slot_event, [none] editor.HierarchySlot, [none] core.Dirty);
-    zox_on_add(inspector_search_event, [none] containers.ListVisible, [none] core.Dirty);
-    zox_on_add(
-        inspector_spawn_event,
-        [in] core.Target,
-        [in] ui.FontSize,
-        [none] editor.InspectorDirty
     );
     zox_system_1(
         music_editor_system,

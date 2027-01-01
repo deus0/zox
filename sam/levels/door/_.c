@@ -8,10 +8,10 @@ zox_tag(Door);
 typedef struct {
     float3 middle, size;    // metres
     byte shade, door;
-} level_box;
+} sample_box;
 
 static const float3 pad = { 0, 0.03f, 2 };      // a thin box to step onto, out of both sides of the doorway
-static const level_box level[] = {
+static const sample_box level[] = {
     { { 0, -0.5f, 0 }, { 24, 1, 24 }, 150, 0 },     // the floor, its top at 0
     { { -3.5f, 1.5f, 2 }, { 4, 3, 0.5f }, 110, 0 }, { { 3.5f, 1.5f, 2 }, { 4, 3, 0.5f }, 110, 0 },    // a wall with a gap
     { { 0, 1.5f, 2 }, { 3, 3, 0.5f }, 200, 1 },     // the door in the gap
@@ -47,7 +47,7 @@ void door_realm_event(iter* it) {
         zox_sys_e();
         spawn_day_sky(world, e, (color_rgb) { 230, 230, 230 }, day);
         for (uint j = 0; j < sizeof(level) / sizeof(*level); j++) {
-            const level_box* box = &level[j];
+            const sample_box* box = &level[j];
             const entity solid = spawn_solid_box(world, e, box->middle, box->size, quaternion_identity, (color) { box->shade, box->shade, box->shade, 0 });
             if (box->door) {
                 zox_add(solid, Door);
