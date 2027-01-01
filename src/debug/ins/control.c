@@ -604,6 +604,7 @@ void control_pipe_open(ecs* world, const char* path) {
     zox_enable(zox_id(control_pipe_system));   // registered off at import: not in an observer (a staged world)
     control_pipe.e = zox_new();
     zox_add(control_pipe.e, ControlPipe);
+    setvbuf(stdout, NULL, _IONBF, 0);      // its log is read as it plays (windows has no line buffering)
     zox_log("+ [control] reading [%s], replies [%s]", path, out);
     control_reply("ready");
 }

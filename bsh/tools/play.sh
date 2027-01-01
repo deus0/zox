@@ -12,7 +12,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 source bsh/devops/host.sh
 source bsh/shared/game.sh
-dir="${PWD}/tst/play"
+dir="${zox_play_dir:-${PWD}/tst/play}"     # another folder, and two can be played at once
 mkdir -p "${dir}"
 case "${1:-}" in
     start)

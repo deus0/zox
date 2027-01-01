@@ -44,6 +44,7 @@ void level_build_system(iter* it) {
         zox_logv("[level] [%s] built, [%i] boxes", name->value, b.boxes_count);
         zox_free(b.boxes);
         zox_free(b.wires);
+        zox_free(b.lights);
         zox_remove(e, BuilderWaits);
         zox_add(e, LevelBuilt);     // its portals open (eve/_.c)
     }

@@ -252,6 +252,25 @@ touched. The game films it by `--view-ways` ([view_ways.c](../../src/npcs/dbg/vi
 played through its control pipe (`--control`), a screenshot after each batch in `tst/play/`. It keeps running until
 `play stop`. See [playtest.md](../howto/playtest.md).
 
+## level: one puzzle on its own
+
+`bash bsh/tool.sh level [<game>] <level>` starts a game right in `res/graphs/<level>.graph`, in a window to play by hand, seconds after it's asked. A puzzle that's a file of
+its own needs no walk through those before it. It's the binary that was built last; `--build` builds first.
+
+```
+bash bsh/tool.sh level zoles lab_4                            # played by hand
+bash bsh/tool.sh level zoles lab_4 --plays                    # both robots play it by res/plays/lab_4.play, with no window
+bash bsh/tool.sh level zoles lab_4 --plays --shots 2 --task chambers
+```
+
+`--plays` takes a picture each `--shots` seconds (3) and exits 1 unless it's solved. Its pictures, `play.log` and `state.txt`, where everything was at the end, are in the game's
+[output folder](#where-output-goes), under the level's name.
+
+## Where output goes
+
+What a tool or a task makes to be looked at, pictures, sheets and logs, goes in `out/<date>/<task>/` of the game's repository: `out/2027-01-01/chambers/`. Git leaves `out/`
+alone. Scratch that nobody looks at stays in `tst/`.
+
 ## bsh/reload.sh: a program kept open
 A headless program stays open, a change is built alone and loaded into it, and `bsh/tst.sh` runs its tests there: about a second
 from an edited line to its test's result ([how](modules.md#loaded-again-while-it-runs), linux x64).

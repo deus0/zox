@@ -24,6 +24,78 @@ typedef struct {
     byte done, through;     // it's got to by the portal it's from
 } level_path_place;
 
+// has a door or a lift power, by its switches, this one being so
+static byte level_switches_on(ecs* world, entity mover, entity sw, byte pressed) {
+    byte all = 1, any = 0;
+    zox_each_linked(world, SwitchLinks, mover, e) {
+        const byte on = e == sw ? pressed : zox_has(e, SwitchOn);
+        all &= on;
+        any |= on;
+    }
+    return (zox_has(mover, PowerStays) && zox_has(mover, LevelPowered)) || (zox_has(mover, PowerAny) ? any : all);
+}
+
+// where e is among some, -1 if it isn't
+static int entity_index_of(const entity* some, int count, entity e) {
+    for (int i = 0; i < count; i++) {
+        if (some[i] == e) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+// the level's solid boxes and how far each reaches, lows then highs: a walk asks only those along it, of hundreds
+typedef struct {
+    collider_boxes3 all, along;
+    float3* lows;
+    float3* highs;
+} level_path_boxes;
+
+static level_path_boxes level_path_gather(ecs* world, entity sw, byte on) {
+    level_path_boxes b = { .all = collider_boxes3_gather(world) };
+    if (sw) {
+        // what it powers, where that would be with it so
+        zox_each_link(world, sw, SwitchLinks, mover) {
+            const int at = entity_index_of(b.all.entities, b.all.count, mover);
+            if (at >= 0) {
+                const float3 rest = zox_getv(mover, LevelRest);
+                b.all.boxes[at].centre = level_switches_on(world, mover, sw, on) ? float3_add(rest, zox_getv(mover, LevelRise)) : rest;
+            }
+        }
+    }
+    const int count = b.all.count + 1;
+    b.along.boxes = zox_realloc(NULL, count * sizeof(obb));
+    b.along.entities = zox_realloc(NULL, count * sizeof(entity));
+    b.lows = zox_realloc(NULL, count * sizeof(float3));
+    b.highs = zox_realloc(NULL, count * sizeof(float3));
+    for (int i = 0; i < b.all.count; i++) {
+        const obb* box = &b.all.boxes[i];
+        const float3 reach = { obb_reach(box, float3_right), obb_reach(box, float3_up), obb_reach(box, float3_forward) };
+        b.lows[i] = float3_sub(box->centre, reach);
+        b.highs[i] = float3_add(box->centre, reach);
+    }
+    return b;
+}
+
+static void level_path_dispose(level_path_boxes* b) {
+    collider_boxes3_dispose(&b->all);
+    collider_boxes3_dispose(&b->along);
+    zox_free(b->lows);
+    zox_free(b->highs);
+}
+
+// those a walk from one place to another could meet, however low it gets
+static void level_path_along(level_path_boxes* b, float3 from, float3 to) {
+    b->along.count = 0;
+    for (int i = 0; i < b->all.count; i++) {
+        const float3 low = b->lows[i], high = b->highs[i];
+        if (low.x < fmaxf(from.x, to.x) + 1 && high.x > fminf(from.x, to.x) - 1 && low.z < fmaxf(from.z, to.z) + 1 && high.z > fminf(from.z, to.z) - 1) {
+            b->along.boxes[b->along.count++] = b->all.boxes[i];
+        }
+    }
+}
+
 // the ground under a point, no further up or down than these
 static byte level_path_ground(const collider_boxes3* boxes, float3 at, float up, float down, float* y) {
     float along;
@@ -37,12 +109,14 @@ static byte level_path_ground(const collider_boxes3* boxes, float3 at, float up,
 }
 
 // can one walk straight from a place on the ground to another
-static byte level_path_walks(const collider_boxes3* boxes, float3 from, float3 to) {
+static byte level_path_walks(level_path_boxes* all, float3 from, float3 to) {
     const float3 flat = { to.x - from.x, 0, to.z - from.z };
     const float length = float3_length(flat);
     if (length > level_path_far) {
         return 0;
     }
+    level_path_along(all, from, to);
+    const collider_boxes3* boxes = &all->along;
     const float3 way = length > 0.01f ? float3_scale(flat, 1 / length) : float3_right;
     const float3 side = float3_scale((float3) { way.z, 0, -way.x }, level_path_side);
     const int strides = ceilf(length / level_path_stride);
@@ -106,9 +180,9 @@ static int level_path_places(ecs* world, const collider_boxes3* boxes, level_pat
     return count;
 }
 
-// the way from a place on the ground to another
-level_path level_path_find(ecs* world, float3 from, float3 to) {
-    collider_boxes3 boxes = collider_boxes3_gather(world);
+// the way from a place on the ground to another, as it would be with a switch on or off (0: with all as they are)
+level_path level_path_find_with(ecs* world, float3 from, float3 to, entity sw, byte on) {
+    level_path_boxes boxes = level_path_gather(world, sw, on);
     int most = 2;
     zox_each_begin(LevelWay);
         most += zox_valid(e);
@@ -117,11 +191,11 @@ level_path level_path_find(ecs* world, float3 from, float3 to) {
         most += zox_valid(e);
     zox_each_end();
     level_path_place places[most];
-    const int count = level_path_places(world, &boxes, places, most - 2) + 2;
+    const int count = level_path_places(world, &boxes.all, places, most - 2) + 2;
     const int start = count - 2, end = count - 1;
     level_path path = { 0 };
-    level_path_ground(&boxes, from, 0.5f, 1.5f, &from.y);
-    level_path_ground(&boxes, to, 0.5f, 1.5f, &to.y);
+    level_path_ground(&boxes.all, from, 0.5f, 1.5f, &from.y);
+    level_path_ground(&boxes.all, to, 0.5f, 1.5f, &to.y);
     places[start] = (level_path_place) { .at = from, .pair = -1 };
     places[end] = (level_path_place) { .at = to, .pair = -1 };
     for (int i = 0; i < count; i++) {
@@ -149,7 +223,7 @@ level_path level_path_find(ecs* world, float3 from, float3 to) {
             }
         }
     }
-    collider_boxes3_dispose(&boxes);
+    level_path_dispose(&boxes);
     if (places[end].from < 0) {
         return path;
     }
@@ -168,4 +242,9 @@ level_path level_path_find(ecs* world, float3 from, float3 to) {
         path.into = places[step].into;
     }
     return path;
+}
+
+// the way from a place on the ground to another
+level_path level_path_find(ecs* world, float3 from, float3 to) {
+    return level_path_find_with(world, from, to, 0, 0);
 }
