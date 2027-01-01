@@ -128,4 +128,24 @@ void zox_events_editor(ecs* world) {
         [none] settings.Setting,
         [none] core.Dirty,
     );
+    zox_on_add(
+        file_window_spawn_event,
+        [in] saves.FolderPath,
+        [none] core.Dirty
+    );
+    zox_on_add(
+        hierarchy_spawn_event,
+        [none] widgets.VirtualList,
+        [none] core.Dirty
+    );
+    zox_on_add(hierarchy_child_event, (ChildOf, *));
+    zox_observer(hierarchy_child_event, EcsOnRemove, (ChildOf, *));
+    zox_on_add(hierarchy_slot_event, [none] editor.HierarchySlot, [none] core.Dirty);
+    zox_on_add(inspector_search_event, [none] containers.ListVisible, [none] core.Dirty);
+    zox_on_add(
+        inspector_spawn_event,
+        [in] core.Target,
+        [in] ui.FontSize,
+        [none] editor.InspectorDirty
+    );
 }

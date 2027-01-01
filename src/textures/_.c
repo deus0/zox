@@ -21,21 +21,17 @@ byte texture_upload_rate = 0; // 8;
 #include "ins/group.c"
 #include "dbg/_.c"
 #include "tool/_.c"
+#include "eve/_.c"
 #ifdef zox_tests
 #include "tst/_.c"
 #endif
 
 // todo: rename Textures as TextureLinks, and Textures to Textures again
-static void gpu_restore_textures_event(iter* it) {
-    zox_sys_world();
-    gpu_restore_textures(world);
-}
-
 void import_textures(ecs* world) {
-    zox_on_add(gpu_restore_textures_event, [none] rendering.RenderingRestored);
     zox_module(textures);
     zox_components_textures(world);
     zox_systems_textures(world);
+    zox_events_textures(world);
 #ifdef zox_tests
     zox_tsts_textures();
 #endif

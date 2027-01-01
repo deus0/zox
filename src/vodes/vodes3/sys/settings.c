@@ -37,13 +37,3 @@ void vodes_settings_on_dirty(iter* it) {
         }
     }
 }
-
-// spawned under the settings entity (Settings Initialize), applied when one changes (an observer on Dirty)
-void vodes_settings_events(ecs* world) {
-    zox_on_add(
-        vodes_settings_on_dirty,
-        [in] core.ZoxName,
-        [none] settings.Setting,
-        [none] core.Dirty,
-    );
-}

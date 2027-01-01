@@ -49,14 +49,6 @@ void pickup_ending(
     pickup_give_item(world, user, pickup);
 }
 
-// PickupTaken lasts until the merge its observers run at
-void pickup_taken_event(iter* it) {
-    zox_sys_world();
-    for (int i = 0; i < it->count; i++) {
-        zox_remove(it->entities[i], PickupTaken);
-    }
-}
-
 // TODO: Use System instead of Hook!
 byte on_overlap_pickup(
     ecs *world,

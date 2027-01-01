@@ -17,6 +17,7 @@
 #include "com/_.c"
 #include "fun/_.c"
 #include "sys/_.c"
+#include "eve/_.c"
 #ifdef zox_tests
 #include "tst/_.c"
 #endif
@@ -25,9 +26,7 @@ void import_doors(ecs* world) {
     zox_module(doors);
     zox_components_doors(world);
     zox_systems_doors(world);
-    zox_on_add(door_on_spawned, [in] blocks.VoxelLocalPosition, [none] vodes3.BlockSpawned,
-        (blocks.BlockLink, *), (chunks3.ChunkLink, *));
-    zox_on_add(on_door_sound, [none] doors.DoorSound);
+    zox_events_doors(world);
 #ifdef zox_tests
     zox_tsts_doors(world);
 #endif

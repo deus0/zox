@@ -52,38 +52,13 @@ byte zox_block_outlines = 2;
 #include "sys/_.c"
 #include "tool/_.c"
 #include "dbg/_.c"
+#include "eve/events.c"
 #ifdef zox_tests
 #include "tst/_.c"
 #endif
 
 void dispose_models(ecs *world, void *ctx) {
     dispose_files_voxes(world);
-}
-
-static void process_launch_models(iter* it) {
-    zox_sys_world();
-    for (int i = 0; i < it->count; i++) {
-        char* argv[3];
-        if (launch_argument(world, it->entities[i], zox_lookup(world, "models"), argv)) {
-            if (!strcmp(argv[1], "--nodegraph-tool") || !strcmp(argv[1], "--models-nodegraph-tool")) {
-                nodegraph_tool_launch(world, &nodegraph_tool, zox_id(NodegraphTool), argv[2]);
-                zox_enable(zox_id(nodegraph_tool_system));
-            } else if (!strcmp(argv[1], "--model-slices")) {
-                model_slices_launch(world, argv[2]);
-            } else if (!strcmp(argv[1], "--model-picture")) {
-                model_picture_launch(world, argv[2]);
-            } else if (!strcmp(argv[1], "--block-res")) {
-                const int depth = argv[2] ? atoi(argv[2]) : 0;
-                if (depth >= block_depth_limits.x && depth <= block_depth_limits.y) {
-                    block_depth_set(world, depth);
-                } else {
-                    zox_logw("--block-res expects %i to %i", block_depth_limits.x, block_depth_limits.y);
-                }
-            } else {
-                process_arguments_voxes(world, argv, 3);
-            }
-        }
-    }
 }
 
 void import_models(ecs* world) {
@@ -127,12 +102,9 @@ void import_models(ecs* world) {
     set_model_lines(world);
     spawn_file_type_graphs(world);
     zox_events_models(world);
-    zox_on_add(vox_file_initialize_event, [none] models.VoxFile, [none] core.Initialize);
-    zox_on_add(vox_file_register_event, [none] models.VoxFile, [none] saves.Loaded);
     static const char* launch_args[] = { "--noblockvoxes", "--nominivoxes", "--nodegraph-tool", "--models-nodegraph-tool", "--block-res",
         "--model-slices", "--model-picture" };
     spawn_launch_args(world, zox_lookup(world, "models"), launch_args, 7);
-    zox_on_add(process_launch_models, [none] args.ArgInvoke);
 #ifdef zox_tests
     zox_tsts_models();
     zox_tsts_models_gpu(world);

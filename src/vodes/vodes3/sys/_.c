@@ -86,7 +86,6 @@ void zox_systems_vodes3(ecs* world) {
         [none] chunks3.BlocksSpawned,
         [none] vodes3.UpdateVodesLod
     );
-    zox_observer(vodes_distance_event, EcsOnSet, [in] rendering.RenderDistance);
     zox_system_1(
         vodes_unique_system,
         zoxp_spawn,
@@ -170,5 +169,4 @@ void zox_systems_vodes3(ecs* world) {
         [none] vodes3.SmashPiece,
     );
     // its settings: spawned under the settings entity, applied when one changes
-    vodes_settings_events(world);
 }

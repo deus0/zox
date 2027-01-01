@@ -18,6 +18,7 @@ zoxc_byte2(GridPadding);
 // Events
 zox_tag(ListDirty);
 zoxc_dirty(ListPosition);
+zoxc_system_dirty(ListPosition);
 
 void zox_components_containers(ecs* world) {
     // Lists

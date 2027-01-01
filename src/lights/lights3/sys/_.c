@@ -60,9 +60,6 @@ void zox_systems_lights3(ecs* world) {
         [none] lights3.LightOctree,
         [none] !lights3.SunnyChunk
     );
-    zox_on_add(chunk_light_generate_event, [out] core.GenerateCounter, [none] lights3.LightOctree, [none] core.Generating);
-    zox_on_add(chunk_sunlit_generate_event, [out] core.GenerateCounter, [none] lights3.LightOctree,
-        [none] lights3.SunnyChunk, [none] core.Generating);
     zox_system(
         sunlight_system,
         zoxp_update,

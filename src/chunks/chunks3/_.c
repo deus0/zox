@@ -18,6 +18,7 @@
 #include "pre/_.c"
 #include "ins/_.c"
 #include "sys/_.c"
+#include "eve/_.c"
 #include "io/_.c"
 #ifdef zox_tests
 #include "tst/_.c"
@@ -32,6 +33,7 @@ void import_chunks3(ecs* world) {
     zox_components_chunks3(world);
     zox_systems_chunks3(world);
     zox_systems_chunksio(world);
+    zox_events_chunks3(world);
     spawn_prefabs_chunks(world);
 #ifdef zox_tests
     zox_tests_chunks3(world);

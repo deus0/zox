@@ -14,7 +14,7 @@ void import_chunks2(ecs* world) {
     zox_module(chunks2);
     zox_components_chunks2(world);
     spawn_prefabs_chunks2(world);
-    zox_observer(chunk2_position_event, EcsOnSet, [in] chunks2.Chunk2Position, [none] chunks2.Chunk2);
+    zox_events_chunks2(world);
 #ifdef zox_tests
     zox_tsts_chunks2();
 #endif

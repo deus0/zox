@@ -25,6 +25,7 @@
 #include "com/_.c"
 #include "settings/file.c"
 #include "settings/sys/_.c"
+#include "settings/eve/_.c"
 #include "tst/files.c"
 #include "ins/files.c"
 #ifdef zox_tests
@@ -60,22 +61,14 @@
 #include "tst/journal_waits.c"
 #include "tst/file_whole.c"
 #endif
-
-static void process_launch_saves(iter* it) {
-    zox_sys_world();
-    for (int i = 0; i < it->count; i++) {
-        char* argv[3];
-        if (launch_argument(world, it->entities[i], zox_lookup(world, "saves"), argv)) {
-            process_arguments_saves(world, argv, 3);
-        }
-    }
-}
+#include "eve/_.c"
 
 void import_saves(ecs* world) {
     zox_module(saves);
     zox_launch_help("Game",
         "        --nosaves           saves go to a temp folder, real saves untouched\n");
     zox_systems_settings(world);
+    zox_events_saves_settings(world);
 #ifdef zox_tests
     zox_tst_add("file_names", zox_tst_file_names_ready, zox_tst_file_names_check, 30);
     zox_tst_add("binary_size", zox_tst_binary_size_ready, zox_tst_binary_size_check, 30);
@@ -125,5 +118,5 @@ void import_saves(ecs* world) {
     zox_tsts_identify_frame(world);
 #endif
     spawn_launch_arg(world, zox_lookup(world, "saves"), "--nosaves");
-    zox_on_add(process_launch_saves, [none] args.ArgInvoke);
+    zox_events_saves(world);
 }

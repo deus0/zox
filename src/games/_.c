@@ -22,8 +22,8 @@
 #endif
 #include "pre/_.c"
 #include "fun/_.c"
-#include "eve/_.c"
 #include "sys/_.c"
+#include "eve/_.c"
 #ifdef zox_tests
 #include "tst/state.c"
 #include "tst/boot.c"
@@ -33,16 +33,6 @@
 #ifndef zox_disable_net
     #include "net/_.c"
 #endif
-
-static void process_launch_games(iter* it) {
-    zox_sys_world();
-    for (int i = 0; i < it->count; i++) {
-        char* argv[3];
-        if (launch_argument(world, it->entities[i], zox_lookup(world, "games"), argv)) {
-            process_arguments_games(world, argv, 3);
-        }
-    }
-}
 
 void import_games(ecs* world) {
     zox_module(games);
@@ -56,7 +46,6 @@ void import_games(ecs* world) {
     zox_systems_games(world);
     zox_events_games(world);
     spawn_launch_arg(world, zox_lookup(world, "games"), "--freeroam");
-    zox_on_add(process_launch_games, [none] args.ArgInvoke);
     spawn_prefabs_games(world);
 #ifndef zox_disable_net
     zox_add_module(gamesnet);

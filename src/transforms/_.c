@@ -15,7 +15,7 @@
 
 void import_transforms(ecs* world) {
     zox_module(transforms);
-    zoxd_components_transforms(world);
+    zox_components_transforms(world);
     zox_add_module(hierarchys);
     zox_add_module(transforms3);
     zox_add_module(transforms2);     // leaves what has a 3D place to transforms3

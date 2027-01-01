@@ -15,6 +15,16 @@ void game_play_at_boot_event(iter* it) {
     }
 }
 
+static void process_launch_games(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        char* argv[3];
+        if (launch_argument(world, it->entities[i], zox_lookup(world, "games"), argv)) {
+            process_arguments_games(world, argv, 3);
+        }
+    }
+}
+
 // others go by a realm's time, or no more: a game paused in it already runs on, or stops
 static void realm_keeps_time_event(iter* it) {
     zox_sys_world();
@@ -31,4 +41,7 @@ static void realm_keeps_time_event(iter* it) {
 void zox_events_games(ecs* world) {
     zox_on_add(realm_keeps_time_event, [none] timing.KeepsTime, [none] realms.Realm);
     zox_observer(realm_keeps_time_event, EcsOnRemove, [none] timing.KeepsTime, [none] realms.Realm);
+    zox_on_add(process_launch_games, [none] args.ArgInvoke);
+    zox_on_add(game_state_realm_clock, [in] games.GameState, [none] games.Game, [none] core.Dirty);
+    zox_on_add(game_state_empty_tables, [in] games.GameState, [none] games.Game, [none] core.Dirty);
 }
