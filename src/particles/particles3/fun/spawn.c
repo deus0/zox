@@ -4,7 +4,7 @@ static Particle3Emission get_particle3_emission(ecs* world, entity emitter, uint
     const entity prefab = get_particle3_prefab(world, emitter);
     return (Particle3Emission) {
         .prefab = prefab,
-        .seed = get_particle3_seed(ecs_run_count, number),
+        .seed = get_particle3_seed(zox_run_count, number),
         .velocity = zox_getv(prefab, Velocity3D),
         .gravity = zox_getv(prefab, Gravity3D),
         .size = zox_getv(prefab, Scale1),

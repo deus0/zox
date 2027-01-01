@@ -55,7 +55,7 @@
     }
 
     if (spawned_chunks > 0) {
-        zox_log_streaming(" + [%i] spawned [%i]", ecs_run_count, spawned_chunks);
+        zox_log_streaming(" + [%i] spawned [%i]", zox_run_count, spawned_chunks);
     }
 
     zox_sys_on_end();

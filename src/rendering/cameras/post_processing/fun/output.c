@@ -110,10 +110,10 @@ static inline void hdr_output_sync_setting(ecs* world) {
 // once a frame, before the first camera or canvas draws
 void hdr_output_begin(ecs* world) {
     static uint done_frame = UINT32_MAX;
-    if (done_frame == ecs_run_count) {
+    if (done_frame == zox_run_count) {
         return;
     }
-    done_frame = ecs_run_count;
+    done_frame = zox_run_count;
     hdr_output_sync_setting(world);
     // the swapchain's hdr changed (the setting, a screen): render cameras' targets to half floats or back (fun/hdr.c)
     if (zox_hdr_output != zox_hdr_output_was) {

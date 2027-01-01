@@ -89,11 +89,11 @@ void tst_icon_bake_probe_system(iter* it) {
             continue;
         }
         if (!generating && icon->done_frame < 0) {
-            icon->done_frame = (int) ecs_run_count;
+            icon->done_frame = (int) zox_run_count;
         }
         if (data->length && !texture_generating(world, e)) {
             icon->baked = 1;
-            icon->baked_frame = (int) ecs_run_count;
+            icon->baked_frame = (int) zox_run_count;
             icon->baked_early = generating;
         }
     }

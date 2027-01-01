@@ -494,7 +494,7 @@ static inline void zox_tst_seam_side(ecs* world, entity cx, entity cy, const zox
                         if (zox_has(built_mesh, TestMeshBuiltRevisions) && zox_has(built_mesh, MeshBuiltBorder)) {
                             zox_log("[tst]    built frame [%u] (now %u) planned [%i]: read the neighbour at depth [%i] revision [%u]; "
                                 "it now draws depth [%i] revision [%u], lod dirty [%i]",
-                                zox_getv(built_mesh, TestMeshBuiltFrame), ecs_run_count, zox_getv(built_mesh, TestMeshBuiltPlanned),
+                                zox_getv(built_mesh, TestMeshBuiltFrame), zox_run_count, zox_getv(built_mesh, TestMeshBuiltPlanned),
                                 zox_get(built_mesh, MeshBuiltBorder)->value[direction],
                                 zox_get(built_mesh, TestMeshBuiltRevisions)->value[direction],
                                 zox_has(cy, ActiveDepth) ? zox_getv(cy, ActiveDepth) : -1, chunk_draw_revision(world, cy),

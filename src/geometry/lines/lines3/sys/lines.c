@@ -13,8 +13,8 @@ Color* line3D_filtered_colors = NULL;
 int line3D_filtered_capacity = 0;
 
 static inline void line3D_count(uint lines, uint draws) {
-    if (line3D_counted_frame != ecs_run_count) {
-        line3D_counted_frame = ecs_run_count;
+    if (line3D_counted_frame != zox_run_count) {
+        line3D_counted_frame = zox_run_count;
         line3D_drawn = 0;
         line3D_draw_calls = 0;
     }

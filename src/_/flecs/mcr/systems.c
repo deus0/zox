@@ -9,7 +9,7 @@ extern double get_time_ms();
 #define zox_max_systems 1024
 extern entity zox_systems[zox_max_systems];
 extern int zox_systems_count;
-extern uint ecs_run_count;
+extern uint zox_run_count;
 extern int zox_statistics_systems;
 extern int zox_statistics_components;
 
@@ -28,8 +28,8 @@ void zox_system_on_new(ecs* world, entity system);
 #define zox_sys_budget(name, ms) \
     static __thread uint name##_budget_frame = UINT32_MAX; \
     static __thread double name##_budget_spent = 0; \
-    if (name##_budget_frame != ecs_run_count) { \
-        name##_budget_frame = ecs_run_count; \
+    if (name##_budget_frame != zox_run_count) { \
+        name##_budget_frame = zox_run_count; \
         name##_budget_spent = 0; \
     } \
     const double name##_budget_ms = (ms); \
@@ -46,7 +46,7 @@ void zox_system_on_new(ecs* world, entity system);
 
 // An entity's turn, one frame in so many: slow work spread over the frames, each entity on its own
 #define zox_sys_turn(e, frames) \
-    (!((ecs_run_count + (uint) (e)) % (frames)))
+    (!((zox_run_count + (uint) (e)) % (frames)))
 
 static inline entity zox_system_entity(ecs* world, entity id, const char* name, entity phase) {
     ecs_entity_desc_t edesc = {0};

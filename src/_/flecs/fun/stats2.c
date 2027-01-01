@@ -173,7 +173,7 @@ void log_system_stats(ecs *world)
 
     printf(
         "Frame %u\n",
-        ecs_run_count);
+        zox_run_count);
 
     printf(
         "------------------------------------------------------------\n");

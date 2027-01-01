@@ -29,7 +29,7 @@ static void zox_sample_handler(int sig) {
 #ifdef zox_linux
     zox_sample_depths[i] = backtrace(zox_samples[i], zox_sample_depth);
 #endif
-    zox_sample_frames[i] = ecs_run_count;
+    zox_sample_frames[i] = zox_run_count;
 }
 
 static void zox_sample_write() {

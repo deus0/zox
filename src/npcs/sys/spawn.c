@@ -142,8 +142,8 @@ void terrain_characters_spawn_system(iter* it) {
         return;
     }
     uint spawned_count = 0;
-    if (npcs_spawned_frame != ecs_run_count) {
-        npcs_spawned_frame = ecs_run_count;
+    if (npcs_spawned_frame != zox_run_count) {
+        npcs_spawned_frame = zox_run_count;
         npcs_spawned_this_frame = 0;
     }
     zox_sys_world();

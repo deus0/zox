@@ -70,7 +70,7 @@ void vulkan_frame_wait() {
     const double frame_ms = get_time_ms() - fence_begin;
     if (frame_ms > zox_tst_vulkan_fence_stats.frame_max_ms) {
         zox_tst_vulkan_fence_stats.frame_max_ms = frame_ms;
-        zox_tst_vulkan_fence_stats.frame_max = ecs_run_count;
+        zox_tst_vulkan_fence_stats.frame_max = zox_run_count;
     }
 #endif
     vk_ring_epoch++;

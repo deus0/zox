@@ -38,7 +38,7 @@ void update_ecs(ecs *world) {
         log_pipelines(world, zox_log_pipelines);
     }
 #endif
-    ecs_run_count++;
+    zox_run_count++;
 }
 
 void update_ecs_local() {

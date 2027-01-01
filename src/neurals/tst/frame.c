@@ -13,5 +13,5 @@ void neural_frame(ecs* world) {
     for (int i = 0; i < (int) (sizeof(systems) / sizeof(systems[0])); i++) {
         zox_run(world, systems[i]);
     }
-    ecs_run_count++;
+    zox_run_count++;
 }

@@ -601,10 +601,10 @@ double zox_tst_profile_frame_start = 0;
 
 void zox_tst_profile_frame(ecs* world) {
     static uint profiled_run = UINT32_MAX;    // once a frame: a test's call and --profile's (zox_profile_update)
-    if (profiled_run == ecs_run_count) {
+    if (profiled_run == zox_run_count) {
         return;
     }
-    profiled_run = ecs_run_count;
+    profiled_run = zox_run_count;
     if (!zox_tst_profile_frame_index && !zox_tst_profile_systems_count) {
         zox_measure_system_times(world);
     }

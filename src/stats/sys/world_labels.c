@@ -22,8 +22,8 @@ void character_name_labels_system(iter* it) {
     if (disable_npc_uis) {
         return;
     }
-    if (name_labels_frame != ecs_run_count) {
-        name_labels_frame = ecs_run_count;
+    if (name_labels_frame != zox_run_count) {
+        name_labels_frame = zox_run_count;
         name_labels_this_frame = 0;
     }
     byte dbg_log = 0;

@@ -112,7 +112,7 @@ void log_system_stats(ecs* world) {
     }
     qsort(entries, entry_count, sizeof(profile_entry_t), compare_profile);
     printf("\n============================================================\n");
-    printf("Frame %u\n", ecs_run_count);
+    printf("Frame %u\n", zox_run_count);
     printf("------------------------------------------------------------\n");
     //printf("Pre Update : %7.3f ms\n", pre_ms);
     //printf("ECS        : %7.3f ms\n", ecs_ms);

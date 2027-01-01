@@ -6,7 +6,7 @@ double zox_module_start_ms = 0;
 int zox_exit_code = 0; // returned by main, i.e. tests set 1 on fail
 byte cores_count = 1;
 byte target_fps = 0;
-uint ecs_run_count = 0;
+uint zox_run_count = 0;
 ecs* local_world;
 //  - Testing
 byte profiler = 1;

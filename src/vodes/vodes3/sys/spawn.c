@@ -255,8 +255,8 @@ void vodes_spawn_system(iter* it) {
     if (zox_disable_vodes) {
         return;
     }
-    if (vodes_spawn_frame != ecs_run_count) {
-        vodes_spawn_frame = ecs_run_count;
+    if (vodes_spawn_frame != zox_run_count) {
+        vodes_spawn_frame = zox_run_count;
         vodes_new_chunks_this_frame = 0;
     }
     zox_sys_world();

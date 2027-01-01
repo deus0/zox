@@ -80,7 +80,7 @@ static byte neuron_workers_ready(ecs* world) {
 }
 
 static void neuron_workers_check(ecs* world) {
-    ecs_run_count++;        // to read what was said in the frame it's in
+    zox_run_count++;        // to read what was said in the frame it's in
     neural_workers_sum(world, &neural_workers.signals, &neural_workers.weights);
     for (int b = 0; b < neural_workers_brains; b++) {
         zox_delete(neural_workers.brains[b]);

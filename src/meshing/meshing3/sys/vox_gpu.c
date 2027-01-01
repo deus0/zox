@@ -30,8 +30,8 @@ byte zox_vox_gpu_rush = 0;      // after a gpu restore: every mesh in the next f
 
 // this frame's budget spent: leave the rest for the next
 static inline byte vox_gpu_budget_spent() {
-    if (zox_vox_gpu_budget_frame != ecs_run_count) {
-        zox_vox_gpu_budget_frame = ecs_run_count;
+    if (zox_vox_gpu_budget_frame != zox_run_count) {
+        zox_vox_gpu_budget_frame = zox_run_count;
         zox_vox_gpu_budget_used = 0;
         zox_vox_gpu_rush = zox_vox_gpu_rush == 1 ? 2 : 0;   // the frame after it was asked for
     }
@@ -42,10 +42,10 @@ static inline byte vox_gpu_budget_spent() {
 //  meshed none yet this frame; whichever kind ran first used it all and the others starved (a realm's item models
 //  starved bodies, tst body_views; bodies then a dropped item's model, tst dropped_vox_item)
 static inline byte vox_gpu_budget_turn(uint* turn) {
-    if (vox_gpu_budget_spent() && *turn == ecs_run_count) {
+    if (vox_gpu_budget_spent() && *turn == zox_run_count) {
         return 0;
     }
-    *turn = ecs_run_count;
+    *turn = zox_run_count;
     return 1;
 }
 
