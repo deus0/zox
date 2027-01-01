@@ -15,6 +15,9 @@ Failing and flaky tests. Each: what fails, solo or only under load, what's known
 ### Flaky broken tests
 Current nightly/release blockers; keep intermittent entries here until a full github run passes.
 
+- portal_views (2027-01-02, windows, 5 of 6 runs by itself): the pictures are taken while the screen is still dark, so neither cube is bright enough to be counted (`neither cube shows`).
+  The portals are right, no pixel differs. It should wait for the screen to have faded in
+- outline_views (2027-01-02, windows, the cube): hangs on `the realm's body parts and the slime's mesh` before it draws anything, every run
 - many blocks edited in one frame are slow: about 640 at once take `water_flow_edits_system` 7 to 9 ms (perf_vode_edits, 2026-12-30), as each edit looks through the terrain's whole
   `WaterFlows` for its place (water_flow_add_around). One place looked up by a key, or edits with no water near left out
 - perf_place (2026-12-27, seed 666, busy machine): a block placed as a chunk's edge is crossed shows after 12, 16 and 9 frames, 5 when its

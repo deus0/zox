@@ -86,12 +86,10 @@ void zox_shaders_lines3(ecs *world) {
     if (material_line3D) {
         zox_add(material_line3D, MaterialLine3D);
     }
-#if !defined(zox_disable_instancing)
     material_line3D_instanced = spawn_material_request(world, "material_line3D_instanced", "line3D_instanced.vert", "line3D_instanced.frag");
     if (material_line3D_instanced) {
         zox_add(material_line3D_instanced, MaterialLine3DInstanced);
     }
-#endif
 }
 
 static void material_line3D_ready_event(iter* it) {

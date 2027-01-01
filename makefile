@@ -194,13 +194,6 @@ runfp: devfp
 runv: dev
 	./$(target_dev) --verbose
 
-# we can test using software rendering
-run-gles2: build-gles2
-	@LIBGL_ALWAYS_SOFTWARE=1 \
-	MESA_LOADER_DRIVER_OVERRIDE=llvmpipe \
-	MESA_SOFTWARE_DEVICE=llvmpipe \
-	make run
-
 gdb: dev
 	gdb -ex "set debuginfod enabled off" -ex run --args ./$(target_dev)
 

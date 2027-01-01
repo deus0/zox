@@ -81,7 +81,6 @@ static inline void render_vox_instance_command(
 void vox_instance_render_system(iter* it) {
     zox_sys_on_begin();
     const double render_begin = get_time_ms();
-#ifndef zox_disable_ubos
     if (!material_vox_instance) {
         return;
     }
@@ -240,6 +239,5 @@ void vox_instance_render_system(iter* it) {
     zox_disable_material();
     catch_basic3D_errors("vox_instance_render_system");
     zox_vox_instance_render_ms += get_time_ms() - render_begin;
-#endif
     zox_sys_on_end();
 } zoxd_system(vox_instance_render_system);

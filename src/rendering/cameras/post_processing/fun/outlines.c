@@ -10,7 +10,7 @@ float zox_outline_width = 0.5f / 16.0f;
 byte post_outlines_bind(guint material, guint depth, float focal, float4x4 projection) {
     const gint data = zox_gpu_get_material_property(material, "outline_data");
     if (data < 0) {
-        return 0;   // a shader without the pass (gles2)
+        return 0;   // a shader without the pass
     }
     // the samplers on their own units even when nothing's bound there: left on unit 0, the integer mask shares
     //  zexture's unit, and webgl refuses the draw (two textures of different types on one unit)

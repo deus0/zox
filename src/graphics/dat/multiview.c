@@ -30,7 +30,7 @@ static inline const char* zox_gpu_multiview_vertex() {
 #endif
 }
 
-#if defined(zox_opengl) && !defined(zox_gles2) && !defined(zox_web)
+#if defined(zox_opengl) && !defined(zox_web)
     #define zox_multiview_gl    // its gl (graphics/opengl/fun/multiview.c): gles 3 and gl 3.3 up, not webgl
 #endif
 // a 2 layer offscreen target both views draw into and its arrays read (zox_gpu_views_offscreen: xr's eyes' post

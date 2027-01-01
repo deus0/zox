@@ -164,7 +164,7 @@ in the last column is kept. The rules: [style.c](../../bsh/lint/style.c), every 
 | globals | src/graphics/dat/gpu_counts.c | 7 | |
 | globals | src/graphics/dat/hdr_output.c | 7 | |
 | globals | src/graphics/dat/multiview.c | 3 | |
-| globals | src/graphics/dat/opengl_mode.c | 12 | |
+| globals | src/graphics/dat/opengl_mode.c | 9 | |
 | globals | src/graphics/dat/render_backend.c | 4 | |
 | globals | src/graphics/dat/shared_blocks.c | 2 | |
 | globals | src/graphics/fun/frames.c | 1 | |

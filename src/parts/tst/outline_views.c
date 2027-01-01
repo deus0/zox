@@ -5,7 +5,7 @@
 //    no depth: the mask finds it), in the void on a plain background (no skybox), the menu's camera moved to them
 //  - saves tst/outline_views/on.bmp, then the setting off (Camera Outlines) and off.bmp, to look at
 //  - checks: the Camera Outlines setting is on the video tab, unsupported (greyed) only where the backend can't
-//    (vulkan, gles2); where it can:
+//    (web, a vulkan gpu without independentBlend); where it can:
 //      - lines: pixels darker with outlines on, round the models
 //      - the slime's ring: darker pixels round its edge (a see through shell)
 //      - the background away from the models is the same on and off

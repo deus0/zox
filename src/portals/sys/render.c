@@ -2,7 +2,7 @@
 //  camera's (post_outlines_bind). Returns whether it bound them
 static byte portal_outlines_bind(ecs* world, guint material, const MaterialPortal* attributes, entity view, float focal) {
     if (attributes->outline_plane[0] < 0) {
-        return 0;   // a shader without them (gles2)
+        return 0;   // a shader without them
     }
     const byte bound = post_outlines_bind(material, zox_getv(view, RenderBufferLink), focal, zox_getv(view, ProjectionMatrix));
     if (zox_disable_post_processing) {

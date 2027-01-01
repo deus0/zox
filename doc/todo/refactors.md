@@ -80,10 +80,6 @@ is next, 50 at a time). Smallest first, an item is open only while live code sti
 - Lit meshes' sun is three globals (`render_sun_direction`, `render_sun_light`, `render_ambient_light`,
   src/rendering/set/light.c) set as uniforms in vox_render.c for colored3D_lit: make it a light source entity (the
   realm's `Sun`, day and night), read through the camera's view block, and the globals go; tst lit sets its own sun
-- The gles2 build (`zox_gles2` 18 uses, `zox_disable_ubos` 6, opengl/_.c): nothing builds it (the makefile's
-  run-gles2 needs a build-gles2 that's gone), and it has no uniform blocks, so every 3D shader's view block
-  (res/shaders/view.glsl) breaks it. Remove it and its `zox_disable_ubos` / `zox_disable_instancing` branches, or
-  bring it back with a fallback
 - Events: StreamEndEvent (8 uses, and other function events) to observers
 - Block model spawning out of the block_vox_meta functions (`spawn_block_vox_meta` still takes a SpawnBlock struct,
   models/ins/block_meta.c)

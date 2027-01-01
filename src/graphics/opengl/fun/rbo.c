@@ -41,11 +41,10 @@ static inline void check_opengl_rbo(guint rbo) {
     );
 }
 
-// a render camera's depth target: a renderbuffer on gles2; else a depth texture (the outline pass reads it) and an
+// a render camera's depth target: a depth texture (the outline pass reads it) and an
 //  outline mask texture beside it (rg32ui, colour attachment 1: a model's outline id and its window depth's bits,
 //  integer so blending never touches it), the mask kept
 //  here by the depth texture's id so every path that makes, sizes, links or frees one does both
-#ifndef zox_gles2
 guint* zox_gl_rbo_masks = NULL;
 uint zox_gl_rbo_masks_length = 0;
 
@@ -60,15 +59,9 @@ static inline void zox_gl_texture_target(guint id) {
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 }
-#else
-static inline guint zox_gpu_rbo_mask(guint rbo) {
-    return 0;
-}
-#endif
 
 static inline guint zox_gpu_create_rbo() {
     guint id;
-#ifndef zox_gles2
     glGenTextures(1, &id);
     guint mask;
     glGenTextures(1, &mask);
@@ -79,9 +72,6 @@ static inline guint zox_gpu_create_rbo() {
         zox_gl_rbo_masks_length = length;
     }
     zox_gl_rbo_masks[id] = mask;
-#else
-    glGenRenderbuffers(1, &id);
-#endif
     zox_gpu_rbos_live++;
     if (dbg_log_rbo) {
         zox_log("Generated RBO [%i]", id);
@@ -96,16 +86,12 @@ static inline void zox_gpu_dispose_rbo(guint id) {
     if (dbg_log_rbo) {
         zox_log("Disposing RBO [%i]", id);
     }
-#ifndef zox_gles2
     guint mask = zox_gpu_rbo_mask(id);
     if (mask) {
         glDeleteTextures(1, &mask);
         zox_gl_rbo_masks[id] = 0;
     }
     glDeleteTextures(1, &id);
-#else
-    glDeleteRenderbuffers(1, &id);
-#endif
     zox_gpu_rbos_live--;
 }
 
@@ -114,7 +100,6 @@ static inline void zox_gpu_set_rbo_size(guint id, int2 size) {
         zox_loge("[zox_gpu_set_rbo_size] Invalid RBO");
         return;
     }
-#ifndef zox_gles2
     zox_gl_texture_target(id);
     glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT24, size.x, size.y, 0, GL_DEPTH_COMPONENT, GL_UNSIGNED_INT, NULL);
     const guint mask = zox_gpu_rbo_mask(id);
@@ -126,9 +111,6 @@ static inline void zox_gpu_set_rbo_size(guint id, int2 size) {
     if (dbg_log_rbo) {
         zox_log("Set RBO Size [%i]: [%ix%i]", id, size.x, size.y);
     }
-#else
-    zox_loge("RBO is disabled in gles2");
-#endif
 }
 
 static inline void zox_gpu_link_fbo_rbo(guint fbo, guint rbo) {
@@ -141,7 +123,6 @@ static inline void zox_gpu_link_fbo_rbo(guint fbo, guint rbo) {
         return;
     }
     zox_gpu_bind_fbo(fbo);
-#ifndef zox_gles2
     glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, rbo, 0);
     const guint mask = zox_gpu_rbo_mask(rbo);
     if (mask) {
@@ -150,9 +131,6 @@ static inline void zox_gpu_link_fbo_rbo(guint fbo, guint rbo) {
     // the mask only drawn to while outlined models draw (zox_gpu_outline_mask)
     const GLenum buffers[2] = { GL_COLOR_ATTACHMENT0, GL_NONE };
     glDrawBuffers(2, buffers);
-#else
-    glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, rbo);
-#endif
     if (dbg_log_rbo) {
         zox_log("Binded FBO [%i] to RBO [%i]", fbo, rbo);
     }
@@ -160,10 +138,10 @@ static inline void zox_gpu_link_fbo_rbo(guint fbo, guint rbo) {
     zox_gpu_reset_fbo();
 }
 
-// outlines (doc/features/outlines.md): not on gles2 (no depth textures, one colour output), nor web (webgl in software,
+// outlines (doc/features/outlines.md): not on web (webgl in software,
 //  as tests and ci run it, drew the menu at a fifth of its speed with the pass)
 static inline byte zox_gpu_outlines_supported() {
-#if !defined(zox_gles2) && !defined(zox_web)
+#if !defined(zox_web)
     return 1;
 #else
     return 0;
@@ -172,20 +150,16 @@ static inline byte zox_gpu_outlines_supported() {
 
 // the bound render camera's mask drawn to (outlined models' draws) or not (everything else)
 static inline void zox_gpu_outline_mask(byte on) {
-#ifndef zox_gles2
     const GLenum buffers[2] = { GL_COLOR_ATTACHMENT0, on ? GL_COLOR_ATTACHMENT1 : GL_NONE };
     glDrawBuffers(2, buffers);
-#endif
 }
 
 // the bound render camera's mask cleared: no models
 static inline void zox_gpu_clear_outline_mask() {
-#ifndef zox_gles2
     zox_gpu_outline_mask(1);
     const GLuint zero[4] = { 0, 0, 0, 0 };
     glClearBufferuiv(GL_COLOR, 1, zero);
     zox_gpu_outline_mask(0);
-#endif
 }
 
 // a texture on a unit past 0 (the outline pass' depth and mask), unit 0 left active

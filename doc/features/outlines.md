@@ -2,15 +2,15 @@
 
 Dark (or coloured) outlines on vox models: characters, npcs, items, slimes. next.md: "Outline Rendering on Vox
 Models, dark outline", design overview: "Outlines on models". Built on gl and vulkan (2026-11-26): the screen space pass (A),
-the Camera Outlines setting (unsupported, greyed: gles2, web (webgl in software, as tests and ci run it, drew the menu at a fifth of its speed with the pass), a vulkan gpu without independentBlend). tst outline_views.
+the Camera Outlines setting (unsupported, greyed: web (webgl in software, as tests and ci run it, drew the menu at a fifth of its speed with the pass), a vulkan gpu without independentBlend). tst outline_views.
 
 ## How it works (built)
 
 - **Targets** (graphics/opengl/fun/rbo.c): a render camera's depth "render buffer" is a depth texture now, with an
   outline mask texture beside it (RG32UI, colour attachment 1), kept by the depth texture's id so every path that
-  makes, sizes, links or frees one does both. gles2 keeps its renderbuffer, no outlines.
+  makes, sizes, links or frees one does both.
 - **Mask** (colored3D.frag, vox_instance.frag, bone.frag, under `#ifdef zox_outlines`, which the gl shader loader
-  defines for glsl 300 and up): an outlined draw writes its outline id and its window depth's bits
+  defines): an outlined draw writes its outline id and its window depth's bits
   (`floatBitsToUint(gl_FragCoord.z)`). Integer: blending never touches it, so see through shells write it exactly.
   Only outlined draws turn it on (`outline_mask_begin` / `_end`, rendering3/fun/outlines.c, `zox_gpu_outline_mask`):
   vox meshes, vox instances including swaying grass, skeleton meshes. The camera clears it (`zox_gpu_clear_outline_mask`).

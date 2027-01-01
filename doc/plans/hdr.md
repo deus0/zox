@@ -6,7 +6,7 @@ A technical plan, for review before code. todo: "hdr support", extra colours in 
 
 - **Float target**: while a tonemap is on, a render camera's colour is RGBA16F on gl, gles 3 with
   `EXT_color_buffer_(half_)float` and vulkan (`zox_camera_hdr`, `zox_gpu_set_texture_color_hdr`;
-  `set_render_texture_gpu` picks it). Clamp (the default) and gles2 keep bytes: half the memory, and clamp drops
+  `set_render_texture_gpu` picks it). Clamp (the default) keeps bytes: half the memory, and clamp drops
   what's past 1 anyway. Turning a tonemap on or off remakes the render textures (`zox_set_tonemap`, their
   RenderTextureDirty). Vulkan has a texture pass pair per format (`vk_pass_texture_begin[2]`, the pipeline key's
   target 1 bytes, 2 half floats).
@@ -60,7 +60,7 @@ B builds on A: without values past 1 there's nothing for an HDR screen to show. 
   do (a 1/64 step from 0.5 to 1), and vulkan doesn't promise blending on it. RGBA16F is a colour attachment,
   blended and sampled on every vulkan gpu, and the same on both keeps the gl / vulkan screenshots alike.
 - Only while a tonemap is on (2026-11-27): it doubles the target's memory, and clamp has no use for it.
-- Supported: gl 3.3 always; gles3/webgl2 with `EXT_color_buffer_float` (or `_half_float`); gles2 never. Greyed out
+- Supported: gl 3.3 always; gles3/webgl2 with `EXT_color_buffer_float` (or `_half_float`). Greyed out
   when unsupported, like Camera Outlines (`zox_camera_outlines` / `zox_gpu_outlines_supported`).
 - Screenshots and readback (vulkan read.c only knows rgba/bgra unorm) read the canvas, after the tonemap: check
   they stay 8 bit.

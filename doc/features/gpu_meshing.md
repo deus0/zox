@@ -57,7 +57,7 @@ Before changing the shader: [the rules for compute shaders](../modules/rendering
   always fits and draws the frame it's meshed. Chosen over counting first (two passes and a frame before every mesh
   shows). `cells × 3` faces can't overflow (checkers: half its voxels showing all 6), the tests size for it.
 - Needs compute: OpenGL ES 3.1+ or OpenGL 4.3+. The game asks for ES 3.0, but drivers give their newest (llvmpipe
-  gives ES 3.2, the Khadas' Mali too). `zox_gpu_compute_supported()` checks at runtime, and `zox_gles2`/web builds
+  gives ES 3.2, the Khadas' Mali too). `zox_gpu_compute_supported()` checks at runtime, and web builds
   compile it out (`zox_disable_compute`): `gpu_mesher_create` returns 0 and cpu meshing stays.
 
 ## In the game (vulkan's default, opengl's with `--gpu_meshing`)

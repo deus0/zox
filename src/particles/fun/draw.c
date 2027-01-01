@@ -1,4 +1,4 @@
-#if defined(zox_disable_particles_gpu_instancing) || defined(zox_disable_instancing)
+#if defined(zox_disable_particles_gpu_instancing)
 #define particles_instanced 0    // points in one draw still, their meshes not drawn
 #else
 #define particles_instanced 1

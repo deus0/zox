@@ -9,12 +9,8 @@ static inline void zox_gpu_set_clear_color(float4 clear) {
 //  1, rbo.c) is cleared on its own, and webgl refused a glClear with that attachment there, even while it wasn't
 //  drawn to (a camera's first clear failed, its fbo just made)
 static inline void zox_gpu_clear_buffers() {
-#ifndef zox_gles2
     glClearBufferfv(GL_COLOR, 0, (const GLfloat*) &zox_gl_clear_color);
     glClearBufferfi(GL_DEPTH_STENCIL, 0, 1.0f, 0);
-#else
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
-#endif
 }
 
 static inline void zox_gpu_clear_viewport() {
@@ -38,12 +34,8 @@ static inline void zox_gpu_clear_depth_rect(float2 position, float2 size) {
     glEnable(GL_SCISSOR_TEST);
     glScissor(position.x, position.y, size.x, size.y);
     glDepthMask(GL_TRUE);
-#ifndef zox_gles2
     const GLfloat cleared = 1.0f;
     glClearBufferfv(GL_DEPTH, 0, &cleared);
-#else
-    glClear(GL_DEPTH_BUFFER_BIT);
-#endif
     glDisable(GL_SCISSOR_TEST);
 }
 

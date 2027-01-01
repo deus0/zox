@@ -20,11 +20,7 @@ MaterialVoxInstance create_MaterialVoxInstance(const uint material) {
     return (MaterialVoxInstance) {
         zox_gpu_get_material_attribute(material, "vertex_position"),
         zox_gpu_get_material_attribute(material, "vertex_color"),
-#ifndef zox_disable_ubos
         zox_gpu_get_material_uniform(material, "InstanceMatrices"),
-#else
-        0,
-#endif
         zox_gpu_get_material_property(material, "brightness"),
         zox_gpu_get_material_property(material, "camera_matrix"),
         zox_gpu_get_material_property(material, "alpha"),
@@ -34,8 +30,6 @@ MaterialVoxInstance create_MaterialVoxInstance(const uint material) {
 }
 
 uint generate_ubo(gint binding_point) {
-#ifndef zox_disable_ubos
-
     guint ubo = zox_gpu_create_buffer();
     zox_gpu_ubo_initialize_matricies(ubo, binding_point, zox_get_safe_ubo_size());
     zox_gpu_ubo_reset();
@@ -48,9 +42,6 @@ uint generate_ubo(gint binding_point) {
 
     zox_logv(" + spawned ubo: %i bound at [%i]", ubo, binding_point);
     return ubo;
-#else
-    return 0;
-#endif
 }
 
 /*uint spawn_ubo(ecs *world, const entity material) {

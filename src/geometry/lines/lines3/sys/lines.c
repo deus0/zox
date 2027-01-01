@@ -3,7 +3,7 @@
 //    uploaded as they are in the table (copied first only when a camera filters lines)
 //  - one width a draw (gl line width isn't per line): the average of thickness / distance, i.e. gizmos
 //    sharing a thickness look the same as before
-//  - falls back to a draw a line without instancing (zox_disable_instancing) or if its shader failed
+//  - falls back to a draw a line if the instanced shader failed
 //  - line3D_drawn and line3D_draw_calls count this frame's, for tests (tst lines_render)
 uint line3D_drawn = 0;
 uint line3D_draw_calls = 0;
@@ -48,7 +48,6 @@ void line3d_render_system(iter* it) {
     zox_sys_in(Color);
     camera_filtering_begin();
     zox_gpu_enable_blend();
-#if !defined(zox_disable_instancing)
     const MaterialLine3DInstanced* instanced = zox_valid(material_line3D_instanced) ? zox_get(material_line3D_instanced, MaterialLine3DInstanced) : NULL;
     if (instanced && line3D_instanced_t_buffer) {
         // the lines this camera draws: all, or copied when it filters them
@@ -122,7 +121,6 @@ void line3d_render_system(iter* it) {
         zox_sys_on_end();
         return;
     }
-#endif
     // a draw a line
     const MaterialLine3D* line3D = line3D_material_begin(world);
     if (!line3D) {

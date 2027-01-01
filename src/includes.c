@@ -68,9 +68,6 @@
     #include <emscripten.h>
 #endif
 // Graphics Libraries
-#ifdef zox_gles2
-    #include <GLES2/gl2.h>
-#endif
 #if defined(zox_android) && defined(zox_opengl)
     #include <EGL/egl.h>    // eglGetProcAddress (graphics/opengl/fun/multiview.c)
 #endif

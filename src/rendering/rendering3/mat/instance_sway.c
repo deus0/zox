@@ -18,11 +18,7 @@ MaterialVoxInstanceSway create_MaterialVoxInstanceSway(const uint material) {
     return (MaterialVoxInstanceSway) {
         zox_gpu_get_material_attribute(material, "vertex_position"),
         zox_gpu_get_material_attribute(material, "vertex_color"),
-#ifndef zox_disable_ubos
         zox_gpu_get_material_uniform(material, "InstanceMatrices"),
-#else
-        0,
-#endif
         zox_gpu_get_material_property(material, "brightness"),
         zox_gpu_get_material_property(material, "camera_matrix"),
         zox_gpu_get_material_property(material, "sway_data"),

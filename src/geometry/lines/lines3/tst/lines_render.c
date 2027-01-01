@@ -3,7 +3,7 @@
 //    zox_tst_lines_render_count lines in front of it in one zox_bulk_spawn (it tests drawing them, not spawning), waits a few frames
 //  - this frame drew at least them (line3D_drawn), in a draw a camera, not a draw a line (line3D_draw_calls)
 //  - saves a screenshot to tst/lines_render.bmp, to look at them
-//  - logs the lines drawn and draws (builds with zox_disable_instancing draw a line at a time)
+//  - logs the lines drawn and draws
 //  - run: bash bsh/tst.sh lines_render
 extern char zox_screenshot_request[256];
 #define zox_tst_lines_render_count 2000
@@ -60,11 +60,9 @@ void zox_tst_lines_render_check(ecs* world) {
     zox_log("[tst] [metric] lines_render drew [%i] lines in [%i] draws this frame", line3D_drawn, line3D_draw_calls);
     zox_tst_check(line3D_drawn >= zox_tst_lines_render_count, "drew [%i] lines, spawned [%i]",
         line3D_drawn, zox_tst_lines_render_count);
-#if !defined(zox_disable_instancing)
     // a draw a camera that renders lines, not one a line
     zox_tst_check(line3D_draw_calls > 0 && line3D_draw_calls <= 4, "[%i] draws for [%i] lines, expected instanced (a draw a camera)",
         line3D_draw_calls, line3D_drawn);
-#endif
 }
 
 void zox_tsts_lines_render(ecs* world) {
