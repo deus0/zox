@@ -1,9 +1,13 @@
-# Lint style
+# Lint style, to fix
 
-What `lint_style` still allows, a count a file: one more in a file fails it. Written by `bash bsh/lint/style.sh --save`, what is noted
-in the last column is kept. The rules: [style.c](../../bsh/lint/style.c), every place of one: `bash bsh/lint/style.sh --list <rule>`.
+Work in progress: every row is a break of a rule that is still to be fixed, not an exception that is fine to keep. The count only
+goes down. It is here so that `lint_style` can fail on a new one while the old ones are worked off, and a row goes once its file is clean.
 
-| Rule | File | Allowed | Note |
+- Fixed some: `bash bsh/lint/style.sh --save` writes the counts again. Never to let a new one in
+- Every place of a rule: `bash bsh/lint/style.sh --list <rule> [folder]`, the rules are in [style.c](../../bsh/lint/style.c)
+- The few with a note have a reason to stay
+
+| Rule | File | To fix | Note |
 |---|---|---|---|
 | ecs | src/chunks/chunks3/tst/safety.c | 8 | |
 | ecs | src/collections/arrays/entities.c | 2 | |
