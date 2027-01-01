@@ -1,9 +1,10 @@
 # a street lamp: an iron post, an arm that curls and a lantern hung from it
 #  tall can be wired: number nodes stretch its post and lift what's on it
 build street_lamp
-roll tall=3,2.5,3.7 reach=0.6,0.4,0.95 arms=1|1|2 panes=6|4|8 twist=180,-360,360,90 slim=1,0.8,1.7 wide_foot=1,0.8,1.6 droop=0.24,0.16,0.42
+roll tall=3,2.5,3.7 reach=0.6,0.4,0.95 arms=1|1|2 panes=6|4|8 twist=180,-360,360,90 slim=1,0.8,1.7 wide_foot=1,0.8,1.6 droop=0.24,0.16,0.42 scuffs=1|2|3|4
 value iron=secondary:44,50,54 light=glow:255,222,160
-material iron_look color=$iron
+texture iron_skin from=metal:forged seed=$scuffs
+material iron_look texture=iron_skin color=$iron
 material light_look color=$light glow=0.35
 
 # a post a metre high, of a square turned as it goes up
@@ -35,6 +36,7 @@ transform of=head at=lift
 combine stand of=post,foot
 apply material of=stand material=iron_look
 combine all of=stand,head
+uv mapping of=all as=box size=0.5
 recalculate normals of=all angle=40
 generate mesh street_lamp of=all
 spawn mesh of=street_lamp

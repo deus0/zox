@@ -135,9 +135,27 @@ static entity builder_texture_drawn(ecs* world, entity build, entity graph, int 
     return e;
 }
 
+// what a texture's node is for (shell of shell:painted), 0 letters if it says nothing of it
+static TextureFor builder_texture_purpose(ecs* world, entity node) {
+    TextureFor is = { 0 };
+    const char* name = node_pin_text(world, node, zox_id(PinCalled));
+    const char* ends = strchr(name, ':');
+    snprintf(is.value, sizeof(is.value), "%.*s", ends ? (int) (ends - name) : 0, name);
+    return is;
+}
+
+// which graph a texture's node is drawn by: what it was designed as, or its theme's for that purpose
+static entity builder_texture_graph(const builder_step* s) {
+    ecs* world = s->run->world;
+    const entity designed = stack_input_link(s->stack, zox_id(PinCalled)), theme = s->run->theme;
+    const TextureFor purpose = builder_texture_purpose(world, s->stack->step->node);
+    const entity own = theme && purpose.value[0] ? find_texture_for(world, purpose.value, zox_getv(theme, Seed)) : 0;
+    return own ? own : designed;
+}
+
 static void builder_texture_step(const builder_step* s) {
     ecs* world = s->run->world;
-    const entity graph = stack_input_link(s->stack, zox_id(PinCalled));
+    const entity graph = builder_texture_graph(s);
     builder_value* out = builder_out(s);
     if (!graph || !out) {
         builder_refuse(s, "there's no texture graph called that");

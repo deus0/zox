@@ -3,7 +3,7 @@ build chair
 roll seat=0.46,0.41,0.52 wide=0.46,0.42,0.56 back=0.42,0.28,0.72 feet=5|5|4|6 arms=0|1 soft=0.07,0.045,0.11 narrow=0.06,0,0.16 spread=0.28,0.24,0.34 gap=0.14,0.06,0.2 scuffs=1|2|3|4
 value cloth=primary:178,84,40 frame=dark:40,40,44
 texture cloth_skin from=cloth
-texture painted_skin from=painted seed=$scuffs
+texture painted_skin from=shell:painted seed=$scuffs
 material cloth_look texture=cloth_skin color=$cloth
 material frame_look texture=painted_skin color=$frame
 box cushion at=0,$seat-$soft,0 size=$wide,$soft,$wide bevel=$soft*0.35

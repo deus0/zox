@@ -4,8 +4,8 @@ build observation_window
 roll panes=3,2,6,1 blinds=0.35,0,0.9 deep=0.45,0.28,0.6 lip=0.16,0.1,0.34 post=0.05,0.03,0.14 bolts=6,4,10,1 lamp=0.5,0.2,0.85 tilted=35,10,60 corner=0.12,0.02,0.4 scuffs=1|2|3|4
 value wide=3.2 high=1.4 shell=primary:204,208,212 dark=dark:42,46,54 glass=natural:150,200,210 light=glow:130,230,250 slat=secondary:170,176,180
 value half=$wide/2 up=$high/2 pane=$wide/$panes slats=floor($high*$blinds/0.07)
-texture painted_skin from=painted seed=$scuffs
-texture rubber_skin from=rubber
+texture painted_skin from=shell:painted seed=$scuffs
+texture rubber_skin from=dark:rubber
 material shell_look texture=painted_skin color=$shell
 material dark_look texture=rubber_skin color=$dark
 material glass_look color=$glass alpha=0.3

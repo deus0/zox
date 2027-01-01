@@ -2,7 +2,9 @@
 //  - with no seed it's as it was designed; with one, in its range and in its steps, the same each time, and given by who builds it it's that
 //  - a roll more changes no other; a file in it has its seed; a seed of a line is another for each
 //  - a role's colour is its theme's, another's in another theme and by another seed, and what was designed with no theme; written back, it says so
+//  - a texture for a purpose is one of those for it, the same for all of a theme and each had by some theme, and as designed with no theme or for what none is for
 //  - run: bash bsh/tst.sh builder_seeds --module builder
+#define builder_tst_textured "material look texture=skin\nbox b\napply material of=b material=look\ngenerate mesh m of=b\nspawn mesh of=m\n"
 #define builder_tst_rolled "box b size=$wide,$high,$deep\ngenerate mesh m of=b\nspawn mesh of=m\n"
 
 typedef struct {
@@ -106,12 +108,58 @@ static void builder_seeds_colors(ecs* world) {
     zox_delete(owners[1]);
 }
 
+// the texture graph a build of file is drawn by, of a theme of its own seed, 0 none
+static entity builder_tst_skin(ecs* world, const char* file, lint seed) {
+    const entity graph = builder_graph_find(world, file), owner = zox_new(), build = zox_new();
+    const char* missing = "";
+    for (int i = 0; i < 3; i++) {
+        builder_graph_ready(world, graph, &missing);
+    }
+    if (seed) {
+        spawn_color_theme(world, owner, seed);
+    }
+    zox_set_parent(world, build, owner);
+    spawn_builder_graph_pieces(world, build, graph, float3_zero, quaternion_identity, 0, find_color_theme_over(world, build));
+    const entity section = zox_get_child_by_id(world, zox_get_child_by_id(world, build, zox_id(BuilderPiece)), zox_id(BuilderSection));
+    const entity skin = zox_get_parent(world, zox_get_link(world, section, TextureLink));
+    zox_delete(owner);
+    return skin;
+}
+
+static void builder_seeds_textures(ecs* world) {
+    const char* const names[] = { "tst_skin_a", "tst_skin_b", "tst_skin_c" };
+    int had[3] = { 0 }, out = 0, unlike = 0;
+    for (lint seed = 1; seed <= 24; seed++) {
+        const entity is = builder_tst_skin(world, "tst_skinned", seed);
+        unlike += is != builder_tst_skin(world, "tst_skinned", seed);
+        byte found = 0;
+        for (int i = 0; i < 3; i++) {
+            const byte one = is == find_texture_graph(world, names[i]);
+            had[i] += one;
+            found |= one;
+        }
+        out += !found;
+    }
+    zox_tst_check(!out && !unlike && had[0] && had[1] && !had[2], "of 24 themes [%i] [%i] have each for it, [%i] one that isn't, [%i] another, [%i] not the same twice", had[0], had[1], had[2], out, unlike);
+    const entity designed = find_texture_graph(world, "tst_skin_a");
+    zox_tst_check(builder_tst_skin(world, "tst_skinned", 0) == designed, "with no theme it isn't as designed");
+    zox_tst_check(builder_tst_skin(world, "tst_skinned_none", 3) == designed, "for what no texture is it isn't as designed");
+    zox_tst_check(builder_tst_skin(world, "tst_skinned_plain", 3) == designed && builder_tst_skin(world, "tst_skinned_plain", 5) == designed, "with no purpose it isn't as designed");
+}
+
 static void builder_seeds_check(ecs* world) {
     const byte read = builder_tst_file(world, "tst_roll.graph", "build tst_roll\nroll wide=2,1,3 high=4,3,6,1 deep=1,0.5,2\n" builder_tst_rolled) &&
         builder_tst_file(world, "tst_roll_in.graph", "build tst_roll_in\ngraph file=tst_roll\n") &&
         builder_tst_file(world, "tst_strewn.graph", "build tst_strewn\nbox b size=1,1,1\nrepeat of=b count=4 at=3,0,0\njitter of=b move=1,0,0\ngenerate mesh m of=b\nspawn mesh of=m\n") &&
-        builder_tst_file(world, "tst_role.graph", "build tst_role\nmaterial look color=primary:200,120,60\nbox b\napply material of=b material=look\ngenerate mesh m of=b\nspawn mesh of=m\n");
+        builder_tst_file(world, "tst_role.graph", "build tst_role\nmaterial look color=primary:200,120,60\nbox b\napply material of=b material=look\ngenerate mesh m of=b\nspawn mesh of=m\n") &&
+        builder_tst_file(world, "tst_skin_a.graph", "texture tst_skin_a size=16 tile=1 for=tst_shell\nfill color=200,0,0\n") &&
+        builder_tst_file(world, "tst_skin_b.graph", "texture tst_skin_b size=16 tile=1 for=tst_shell\nfill color=0,200,0\n") &&
+        builder_tst_file(world, "tst_skin_c.graph", "texture tst_skin_c size=16 tile=1 for=tst_other\nfill color=0,0,200\n") &&
+        builder_tst_file(world, "tst_skinned.graph", "build tst_skinned\ntexture skin from=tst_shell:tst_skin_a\n" builder_tst_textured) &&
+        builder_tst_file(world, "tst_skinned_none.graph", "build tst_skinned_none\ntexture skin from=nothing:tst_skin_a\n" builder_tst_textured) &&
+        builder_tst_file(world, "tst_skinned_plain.graph", "build tst_skinned_plain\ntexture skin from=tst_skin_a\n" builder_tst_textured);
     zox_tst_check(read, "a file isn't read");
     builder_seeds_rolls(world);
     builder_seeds_colors(world);
+    builder_seeds_textures(world);
 }

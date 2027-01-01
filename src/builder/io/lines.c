@@ -246,7 +246,7 @@ static void set_builder_edits(ecs* world) {
 static void set_builder_looks(ecs* world) {
     builder_node_named(BuilderMaterialNode, builder_material_step, builder_line_material_in, builder_material_find);
     builder_node_named(BuilderMaterialPropertiesNode, builder_material_properties_step, builder_line_properties_in, builder_material_find);
-    builder_node_named(BuilderTextureNode, builder_texture_step, builder_line_texture_in, find_texture_graph);
+    builder_node_named(BuilderTextureNode, builder_texture_step, builder_line_texture_in, builder_texture_find);
     builder_node(BuilderApplyMaterialNode, builder_apply_material_step, builder_line_apply_material_in);
     builder_node(BuilderApplyTextureNode, builder_apply_texture_step, builder_line_apply_texture_in);
 }

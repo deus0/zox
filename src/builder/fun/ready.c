@@ -11,6 +11,34 @@ entity builder_graph_find(ecs* world, const char* name) {
     return found;
 }
 
+// a texture by what a build calls it, with what it's for before that or not: shell:painted
+entity builder_texture_find(ecs* world, const char* name) {
+    const char* designed = strchr(name, ':');
+    return find_texture_graph(world, designed ? designed + 1 : name);
+}
+
+// a texture's graph, and all a realm may have in its place, with room for what's drawn of them
+static void builder_textures_ready(ecs* world, entity node, entity designed) {
+    const TextureFor purpose = builder_texture_purpose(world, node);
+    entity_array_d* graphs = zox_each_collect(world, zox_id(TextureFor));
+    int others = 0;
+    for (size_t i = 0; i < graphs->size; i++) {
+        const entity graph = graphs->data[i];
+        const byte is = purpose.value[0] && !strcmp(zox_get(graph, TextureFor)->value, purpose.value);
+        others += is;
+        if (is && graph != designed && !zox_has(graph, BuilderTextures)) {
+            zox_set(graph, BuilderTextures, { .count = 0 });
+        }
+    }
+    dispose_entity_array_d(graphs);
+    if (purpose.value[0] && !others) {
+        zox_logw("[build] no texture is for [%s]: there's no file with for=%s", purpose.value, purpose.value);
+    }
+    if (!zox_has(designed, BuilderTextures)) {
+        zox_set(designed, BuilderTextures, { .count = 0 });
+    }
+}
+
 // a node's from= linked to what it names (ValueLink), to be read from the next frame: 0 if it isn't yet, there or linked. missing: a name of nothing there
 static byte builder_called_ready(ecs* world, entity node, const char** missing) {
     const entity kind = node_kind(world, node), pin = find_node_pin(world, node, zox_id(NodeInput), zox_id(PinCalled));
@@ -21,8 +49,8 @@ static byte builder_called_ready(ecs* world, entity node, const char** missing) 
     const entity found = zox_get(kind, BuilderKind)->find(world, name);
     if (found) {
         zox_link(world, pin, ValueLink, found);
-        if (zox_has(node, BuilderTextureNode) && !zox_has(found, BuilderTextures)) {
-            zox_set(found, BuilderTextures, { .count = 0 });
+        if (zox_has(node, BuilderTextureNode)) {
+            builder_textures_ready(world, node, found);
         }
     } else {
         *missing = name;

@@ -29,7 +29,8 @@ static entity zox_tst_poly_made[zox_tst_poly_count + 1];
 
 byte zox_tst_poly_graphs_ready(ecs* world) {
     if (!zox_tst_poly_made[0]) {
-        const char* const files[] = { "textures/flakes", "textures/cast", "textures/painted", "textures/brushed", "textures/rubber", "textures/wood", "textures/cloth", "poly/cake", "poly/telephone", "poly/desk", "poly/keyboard",
+        const char* const files[] = { "textures/flakes", "textures/cast", "textures/painted", "textures/brushed", "textures/rubber", "textures/wood", "textures/cloth", "textures/forged", "textures/plastic",
+            "textures/hewn", "textures/bark", "textures/foliage", "poly/cake", "poly/telephone", "poly/desk", "poly/keyboard",
             "poly/portal_gun", "poly/gate_leaf", "poly/gate_frame", "poly/monitor", "poly/chair",
             "poly/column", "poly/tree", "poly/street_lamp", "poly/fountain", "poly/courtyard",
             "poly/pressure_plate", "poly/plate_pad", "poly/plate_frame", "poly/lift_platform", "poly/lift_frame", "poly/ceiling_light", "poly/camera",

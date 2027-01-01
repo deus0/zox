@@ -2,7 +2,7 @@
 build monitor
 roll wide=0.5,0.42,0.68 high=0.31,0.29,0.4 raised=0.12,0.07,0.19 lines=6,2,8,2 foot=0.24,0.16,0.34 neck=0.05,0.03,0.12 deep=0.035,0.02,0.09 long=0.5,0.3,0.66 short=0.34,0.15,0.5 round=0|0|1 scuffs=1|2|3|4
 value shell=primary:42,42,44 glass=dark:20,34,40 text=glow:120,230,170
-texture painted_skin from=painted seed=$scuffs
+texture painted_skin from=shell:painted seed=$scuffs
 material shell_look texture=painted_skin color=$shell
 material glass_look color=$glass glow=0.05
 material text_look color=$text glow=0.2

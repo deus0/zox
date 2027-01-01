@@ -4,8 +4,9 @@ build courtyard
 value size=14 bays=5 high=3.2 seed=1 stone=204,196,180 turn=60
 value half=$size/2 gap=$size/$bays slab=1
 value rows=floor($size/$slab)
-material stone_look color=$stone
-material path_look color=176,170,158
+texture stone_skin from=stone:hewn
+material stone_look texture=stone_skin color=$stone
+material path_look texture=stone_skin color=176,170,158
 material roof_look color=172,92,64
 material soil_look color=92,70,52
 material grass_look color=112,150,70

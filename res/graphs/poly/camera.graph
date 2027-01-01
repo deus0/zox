@@ -3,9 +3,9 @@
 build camera
 roll turn=25,-45,45 down=18,4,42 long=1,0.72,1.4 girth=1,0.94,1.08 hood=1,0.75,1.25 vents=5,3,8,1 plate=0.15,0.13,0.22 scuffs=1|2|3|4
 value shell=primary:222,224,226 dark=dark:48,52,60 steel=metal:140,146,154 eye=glow:255,70,45
-texture painted_skin from=painted seed=$scuffs
-texture rubber_skin from=rubber
-texture brushed_skin from=brushed
+texture painted_skin from=shell:painted seed=$scuffs
+texture rubber_skin from=dark:rubber
+texture brushed_skin from=metal:brushed
 material shell_look texture=painted_skin color=$shell
 material dark_look texture=rubber_skin color=$dark
 material black_look texture=rubber_skin color=22,23,26

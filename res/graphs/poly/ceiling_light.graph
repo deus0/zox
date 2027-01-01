@@ -3,8 +3,8 @@ build ceiling_light
 roll long=1.6,1.1,2.2 wide=0.5,0.34,0.72 drop=0.12,0.05,0.4 deep=0.13,0.09,0.2 tubes=3|3|2|4 bars=0.24,0.15,0.4 held=0.32,0.2,0.4 scuffs=1|2|3|4
 value light=lamp:255,246,228 shell=primary:214,216,218 dark=dark:52,56,62
 value low=-$drop-$deep
-texture painted_skin from=painted seed=$scuffs
-texture rubber_skin from=rubber
+texture painted_skin from=shell:painted seed=$scuffs
+texture rubber_skin from=dark:rubber
 material shell_look texture=painted_skin color=$shell
 material dark_look texture=rubber_skin color=$dark
 material light_look color=$light glow=0.35

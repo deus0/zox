@@ -3,9 +3,9 @@
 build lift_frame
 value size=2 high=3.5 light=signal:90,190,255 dark=dark:46,50,58 steel=metal:168,174,182 shell=primary:206,210,214 thick=0.2 deck=0.03
 value half=$size/2 rails=$size*0.33 rungs=floor($high/0.5)
-texture rubber_skin from=rubber
-texture brushed_skin from=brushed
-texture painted_skin from=painted
+texture rubber_skin from=dark:rubber
+texture brushed_skin from=metal:brushed
+texture painted_skin from=shell:painted
 material dark_look texture=rubber_skin color=$dark
 material steel_look texture=brushed_skin color=$steel brightness=1.1
 material light_look color=$light glow=0.3

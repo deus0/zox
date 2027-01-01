@@ -2,9 +2,9 @@
 build robot_foot
 roll long=1,0.9,1.2 broad=0.86,0.78,1.02 scuffs=1|2|3|4
 value shell=primary:226,228,230 band=secondary:235,130,70 dark=dark:40,43,50 steel=metal:138,144,152 light=glow:130,240,250 tall=1.6 smooth=35 stout=1 eyes=2 side=1
-texture painted_skin from=painted seed=$scuffs
-texture rubber_skin from=rubber
-texture brushed_skin from=brushed
+texture painted_skin from=shell:painted seed=$scuffs
+texture rubber_skin from=dark:rubber
+texture brushed_skin from=metal:brushed
 material shell_look texture=painted_skin color=$shell
 material band_look texture=painted_skin color=$band
 material dark_look texture=rubber_skin color=$dark

@@ -5,8 +5,8 @@ roll width=1.6,1.5,1.9 screens=2|2|1 screen=0.5,0.44,0.56 away=0.55,0.46,0.85 tu
 value height=0.74 seed=4 text=glow:120,230,170 cloth=primary:178,84,40 mug=accent:196,60,50 lampshade=secondary:60,96,84
 material paper_look color=236,232,220
 material mug_look color=$mug
-texture painted_skin from=painted seed=$scuffs
-texture brushed_skin from=brushed
+texture painted_skin from=shell:painted seed=$scuffs
+texture brushed_skin from=metal:brushed
 material lamp_look texture=painted_skin color=$lampshade
 material brass_look texture=brushed_skin color=176,146,88
 material bulb_look color=lamp:255,226,160 glow=0.3

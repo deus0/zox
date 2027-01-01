@@ -4,9 +4,9 @@ build lift_platform
 roll cut=0.14,0.06,0.42 pitch=0.16,0.11,0.26 ram=0.2,0.14,0.34 rings=1,1,1.5 bolts=6,4,10,2 beams=0.16,0.1,0.36 lit=0.6,0.25,0.72 sides=24|24|8|6 clamp=0.2,0.15,0.26 scuffs=1|2|3|4
 value size=2 high=3.5 thick=0.2 light=signal:90,190,255 shell=primary:206,210,214 dark=dark:46,50,58 steel=metal:168,174,182 warn=accent:240,170,40
 value half=$size/2 bars=floor($size/$pitch)
-texture painted_skin from=painted seed=$scuffs
-texture rubber_skin from=rubber
-texture brushed_skin from=brushed
+texture painted_skin from=shell:painted seed=$scuffs
+texture rubber_skin from=dark:rubber
+texture brushed_skin from=metal:brushed
 material shell_look texture=painted_skin color=$shell
 material dark_look texture=rubber_skin color=$dark
 material steel_look texture=brushed_skin color=$steel brightness=1.15

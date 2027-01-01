@@ -3,8 +3,8 @@ build portal_gun
 roll claws=3|3|2|4|5 girth=1,0.84,1.25 snout=1,0.8,1.35 hook=1,0.7,1.35 fins=0|0|2|3 stock=0|0|0.08|0.13 rail=0.14,0.1,0.18 scuffs=1|2|3|4
 value shell=primary:232,234,238 dark=dark:44,47,56 light=glow:90,200,255 band=accent:235,130,70
 value rise=0.066*($girth-1)
-texture painted_skin from=painted seed=$scuffs
-texture rubber_skin from=rubber
+texture painted_skin from=shell:painted seed=$scuffs
+texture rubber_skin from=dark:rubber
 material shell_look texture=painted_skin color=$shell
 material dark_look texture=rubber_skin color=$dark
 material light_look color=$light glow=0.35

@@ -173,6 +173,21 @@ material shell_look color=$shell
 Built in something with a colour theme (a realm), it's the theme's for that, by the build's seed, and its textures are tinted by it. With no theme it's the colour written. Given by who
 builds it as a plain colour it's that. The roles there are, and a game's own: [colors](colors.md#what-a-colour-is-for).
 
+## What a realm's things are made of
+
+A texture can say what it's for too, before the one it was designed with:
+
+```
+texture shell_skin from=shell:painted seed=$scuffs
+texture grip_skin from=dark:rubber
+```
+
+Built in something with a colour theme it's one of the textures for that ([a skin](../patterns/textures.md#a-skin)), by the theme's seed: all shells of a realm are enamel, those
+of another bare plate, and a thing's own seed is only its wear. With no theme, or where no texture is for that, it's the one written. `from=painted` alone is always that.
+
+- keep what has to be known in every realm out of it: a wall that takes portals has one look
+- a texture takes its colour from its material, so what's for `shell` has to be light and grey
+
 ## How unlike its seeds are
 
 `bash bsh/tool.sh model_variety crate robot --themes 1,2,3` makes sixteen of each, each read, run and meshed by itself, and measures them. Its report is numbers, nobody has to look:
@@ -248,7 +263,7 @@ values of their own too: [sys/watch.c](../../src/builder/sys/watch.c). A wrong f
 - a flat face, plain or textured, is lit as it's drawn and can turn. Soft normals (`recalculate normals angle=35`), glass, and what `bake light` works out have the sun of when they're made: they don't change with a day.
   A baked shadow is only of its own geometry, and an instance or a turned `spawn mesh` has the first one's
 - `bake light` is CPU time on the frame it's built: a smaller `size` is sharper and slower
-- a texture is tinted by its material's `color`: a light grey one serves any. `res/graphs/textures` has `painted`, `brushed`, `rubber`, `wood`, `cloth` and `cast`
+- a texture is tinted by its material's `color`: a light grey one serves any. `res/graphs/textures` has skins for what most things are of
 - a texture is drawn once for each `seed=` and `size=` and shared by all builds that ask for that (`BuilderTextures`, on its graph)
 - a textured section isn't drawn till it has its pixels
 - every textured section has pixels of its own, so an array of many is dear: make one mesh of them with `combine` where you can

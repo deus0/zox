@@ -1,6 +1,7 @@
 // turntable: a model of a graph on the floor, the view going round it
 //  bash bsh/build.sh turntable --run
 //  another: --model "fountain spouts=12", any of res/graphs/poly and its values. Its file saved, it's made again as it turns
+//  in a realm's colours and materials: --theme 3
 //  pictures of them: bash bsh/tool.sh view_poly
 
 #define turntable_speed 12      // degrees a second
@@ -22,6 +23,8 @@ static void turntable_launch(iter* it) {
                 Turntable table = *zox_get(e, Turntable);
                 if (!strcmp(argv[1], "--model")) {
                     set_ZoxName(world, e, argv[2]);
+                } else if (!strcmp(argv[1], "--theme")) {
+                    spawn_color_theme(world, e, atoi(argv[2]));
                 } else {
                     *(!strcmp(argv[1], "--down") ? &table.down : &table.from) = atof(argv[2]);
                     zox_set_ptr(e, Turntable, table);
@@ -119,9 +122,9 @@ void import_zoxgame(ecs* world) {
     const entity table = zox_new();
     set_ZoxName(world, table, "courtyard");
     zox_set(table, Turntable, { .down = 23, .from = 215 });
-    zox_launch_help("Game", "        --model <name>      a model of res/graphs/poly, its values after its name\n        --down <degrees>    how far down on it the view looks, -20 up at it\n        --from <degrees>    where round it the view begins, 0 north of it\n");
-    static const char* launch_args[] = { "--model", "--down", "--from" };
-    spawn_launch_args(world, zox_lookup(world, "zoxgame"), launch_args, 3);
+    zox_launch_help("Game", "        --model <name>      a model of res/graphs/poly, its values after its name\n        --down <degrees>    how far down on it the view looks, -20 up at it\n        --from <degrees>    where round it the view begins, 0 north of it\n        --theme <seed>      the colour theme of a realm it's made in, none as it was designed\n");
+    static const char* launch_args[] = { "--model", "--down", "--from", "--theme" };
+    spawn_launch_args(world, zox_lookup(world, "zoxgame"), launch_args, 4);
     zox_on_add(turntable_launch, [none] args.ArgInvoke);
     zox_game_camera_mode = zox_camera_state_free;
     render_sun_light = float3_single(0.6f);

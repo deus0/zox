@@ -4,8 +4,8 @@ roll size=0.4,0.34,0.52 high=0.4,0.3,0.52 deep=0.4,0.34,0.52
 roll corner=0.26,0.22,0.36 disc=0.17,0.11,0.2 soft=0.012,0.004,0.024 strap=0.04,0.028,0.054 sunk=0.006,0.003,0.008 hubs=8|8|6|24|4 slats=0|0|2|3 scuffs=1|2|3|4
 value light=glow:255,170,70 shell=primary:206,210,214 band=secondary:214,140,70 dark=dark:44,48,56
 value least_side=least($size,least($high,$deep)) edge=$least_side*$corner ring=$least_side*$disc in=$strap+$sunk*2
-texture painted_skin from=painted seed=$scuffs
-texture rubber_skin from=rubber
+texture painted_skin from=shell:painted seed=$scuffs
+texture rubber_skin from=dark:rubber
 material shell_look texture=painted_skin color=$shell
 material band_look texture=painted_skin color=$band
 material dark_look texture=rubber_skin color=$dark

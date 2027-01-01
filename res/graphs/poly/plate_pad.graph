@@ -3,8 +3,8 @@ build plate_pad
 roll disc=0.17,0.09,0.24 ribs=4,2,5,1 rib=0.3,0.15,0.5 band=0.02,0.012,0.045 gap=0.014,0.008,0.05 scuffs=1|2|3|4
 value size=1.2 high=0.075 light=glow:255,150,40 shell=primary:150,156,164 dark=dark:44,48,56
 value half=$size/2 wide=$half/cos(22.5) ring=$size*$disc
-texture painted_skin from=painted seed=$scuffs
-texture rubber_skin from=rubber
+texture painted_skin from=shell:painted seed=$scuffs
+texture rubber_skin from=dark:rubber
 material shell_look texture=painted_skin color=$shell
 material dark_look texture=rubber_skin color=$dark
 material light_look color=$light glow=0.15

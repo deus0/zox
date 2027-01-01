@@ -1,12 +1,13 @@
 # a stone column: a base, a shaft with flutes cut out of it, a capital
 #  turn twists its shaft, by degrees. It can be wired: a number node's name in place of a number
 build column
-roll height=3,2.4,3.8 wide=0.5,0.38,0.7 flutes=12,8,18,2 turn=0|0|0|60|120|-90 narrow=0.86,0.7,0.98 low=0.4,0.28,0.75 crown=0.44,0.34,0.8 broad=1.5,1.42,1.8
+roll height=3,2.4,3.8 wide=0.5,0.38,0.7 flutes=12,8,18,2 turn=0|0|0|60|120|-90 narrow=0.86,0.7,0.98 low=0.4,0.28,0.75 crown=0.44,0.34,0.8 broad=1.5,1.42,1.8 marks=1|2|3|4
 value stone=primary:200,192,176 trim=secondary:200,192,176
 value foot=$wide*$low cap=$wide*$crown
 value shaft=$height-$foot-$cap round=$wide/2
-material stone_look color=$stone
-material trim_look color=$trim
+texture stone_skin from=stone:hewn seed=$marks
+material stone_look texture=stone_skin color=$stone
+material trim_look texture=stone_skin color=$trim
 
 cylinder shaft size=$wide,$shaft,$wide sides=$flutes*2
 cylinder flute at=$round,$wide*0.15,0 size=$wide*0.17,$shaft-$wide*0.3,$wide*0.17 sides=8

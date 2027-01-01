@@ -9,11 +9,12 @@ value width=$main+$across+$split+$border*2 depth=($rows+2)*$pitch+$split/2+$bord
 value left=$width/2-$border-$pitch/2 first=$depth/2-$border-$pitch/2 second=$first-$pitch-$split/2 last=$second-$rows*$pitch
 value mods=($columns-$space)/2
 
-texture painted_skin from=painted seed=$scuffs
+texture painted_skin from=shell:painted seed=$scuffs
 material body_look texture=painted_skin color=$body
-material keys_look color=$keys
-material others_look color=$others
-material marks_look color=$marks
+texture keys_skin from=plastic
+material keys_look texture=keys_skin color=$keys
+material others_look texture=keys_skin color=$others
+material marks_look texture=keys_skin color=$marks
 
 box body size=$width,$thick,$depth bevel=0.005
 apply material of=body material=body_look

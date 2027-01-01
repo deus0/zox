@@ -4,9 +4,9 @@ build bridge_emitter
 roll prong=1,0.7,1.5 hump=0.2,0.15,0.3 pitch=0.06,0.045,0.14 fin=0.13,0.08,0.18 snout=0.24,0.22,0.34 coils=4,2,6,1 plate=0.24,0.12,0.5 scuffs=1|2|3|4
 value wide=1.6 reach=1.5 shell=primary:208,212,216 dark=dark:42,46,54 steel=metal:150,156,164 light=glow:110,220,255
 value half=$wide/2 on=less(0.01,$reach)
-texture painted_skin from=painted seed=$scuffs
-texture rubber_skin from=rubber
-texture brushed_skin from=brushed
+texture painted_skin from=shell:painted seed=$scuffs
+texture rubber_skin from=dark:rubber
+texture brushed_skin from=metal:brushed
 material shell_look texture=painted_skin color=$shell
 material dark_look texture=rubber_skin color=$dark
 material steel_look texture=brushed_skin color=$steel

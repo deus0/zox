@@ -5,9 +5,9 @@ roll foot=1,0.8,1.25 coils=6,4,9,1 trail=0.3,0.2,0.55 lit=29,14,36 cable=0.026,0
 value size=1.2 light=glow:255,150,40 shell=primary:212,214,216 dark=dark:44,48,56 steel=metal:150,156,164
 # (an outline is as far out as its corners: this much more than its sides)
 value half=$size/2 in=($half+0.018)/cos(22.5) out=($half+0.17)/cos(22.5)
-texture painted_skin from=painted seed=$scuffs
-texture rubber_skin from=rubber
-texture brushed_skin from=brushed
+texture painted_skin from=shell:painted seed=$scuffs
+texture rubber_skin from=dark:rubber
+texture brushed_skin from=metal:brushed
 material shell_look texture=painted_skin color=$shell
 material dark_look texture=rubber_skin color=$dark
 material steel_look texture=brushed_skin color=$steel

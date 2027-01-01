@@ -5,8 +5,8 @@ value shell=primary:196,26,22 dark=dark:40,36,36 face=secondary:232,222,196
 value gap=0.005 lean=$height*$sunk pitch=$button+$gap back=0.012
 value held=$height+0.042
 
-texture painted_skin from=painted seed=$scuffs
-texture rubber_skin from=rubber
+texture painted_skin from=shell:painted seed=$scuffs
+texture rubber_skin from=dark:rubber
 material shell_look texture=painted_skin color=$shell brightness=1.1
 material dark_look texture=rubber_skin color=$dark
 material face_look color=$face

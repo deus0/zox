@@ -4,8 +4,8 @@ build gate_leaf
 roll seam=0.14,-0.24,0.24 eye=1,0.7,1.3 facets=24|24|8|6|12 chamfer=0.2,0.05,0.34 proud=0.05,0.03,0.13 lamp=0.26,0.12,0.4 raised=0.18,0.06,0.3 rows=1|1|2|3 scuffs=1|2|3|4
 value wide=1.8 high=2.4 gap=0.006 thick=0.2 metal=primary:206,210,214 dark=dark:44,48,56 light=counter:255,140,30
 value half=$wide/2 mid=$high/2 edge=0.08-$half from=$high*0.3 to=$high*0.7 low=0-$seam-0.07 top=$seam-0.07 lid=$high-0.08
-texture painted_skin from=painted seed=$scuffs
-texture rubber_skin from=rubber
+texture painted_skin from=shell:painted seed=$scuffs
+texture rubber_skin from=dark:rubber
 material metal_look texture=painted_skin color=$metal
 material dark_look texture=rubber_skin color=$dark
 material light_look color=$light glow=0.3
