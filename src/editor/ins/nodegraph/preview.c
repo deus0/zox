@@ -1,10 +1,10 @@
-// its window redrawn with its preview, but not under a menu open or opening, or a value typed: they would be gone
+// its window redrawn with its preview, but not under a menu open or opening, a drag, or a value typed: they would be gone
 static void nodegraph_preview_redraw(ecs* world, entity window) {
     const entity list = zox_valid(window) ? get_editor_window_list(world, window) : 0;
     if (!list) {
         return;
     }
-    if (zox_getv(window, NodegraphRedraw) || zox_get_child_by_id(world, list, zox_id(NodegraphMenuKind)) ||
+    if (zox_getv(window, NodegraphRedraw) || zox_get_link(world, window, NodegraphDragLink) || zox_get_child_by_id(world, list, zox_id(NodegraphMenuKind)) ||
         (zox_valid(input_field_focus) && is_ui_within(world, input_field_focus, window))) {
         delay_event(world, &nodegraph_preview_redraw, window, 0.1);
         return;
@@ -31,7 +31,8 @@ void nodegraph_preview_wait(ecs* world, entity window) {
         nodegraph_sound_renew(world, window);
         const entity graph = zox_get_link(world, window, NodegraphPreviewGraphLink);
         const GraphStack* stack = zox_valid(graph) ? zox_get(graph, GraphStack) : NULL;
-        if (stack && stack->count) {
+        // the last step's, if it has none of its own (a build's is of all it places)
+        if (stack && stack->count && !zox_get_link(world, preview, TextureLink)) {
             const entity step = stack->steps[stack->count - 1].node;
             const entity original = zox_get_link(world, step, NodePreviewOriginalLink);
             const entity last = find_node_snapshot(world, preview, original ? original : step);
@@ -88,8 +89,7 @@ static void nodegraph_prepare_preview_delayed(ecs* world, entity window) {
     zox_delete_safe(zox_get_link(world, window, NodegraphPreviewGraphLink));
     zox_setm(window, NodegraphPreviewPending, nodegraph_preview_prepared);
     const entity edited = zox_getv(window, Target);
-    if (zox_valid(edited) && zox_get_link(world, edited, NodeLink) &&
-        (zox_has(edited, ModelGraph) || zox_has(edited, TextureGraph) || zox_has(edited, SoundGraph))) {
+    if (zox_valid(edited) && zox_get_link(world, edited, NodeLink)) {
         const entity copy = clone_nodegraph_for_preview(world, edited, window);
         zox_add(copy, GraphStack);      // there as it's run, a frame on
         zox_set_link(world, window, NodegraphPreviewGraphLink, copy);

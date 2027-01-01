@@ -1,3 +1,33 @@
+static int3 nodegraph_window_looks(ecs* world, entity list) {
+    return (int3) { zox_getv(list, ListScrollX), zox_getv(list, ListScrollY), (int) roundf(zox_getv(list, ListZoom) * 100) };
+}
+
+// what a fit set, read a frame on: in a system its sets wait
+static void nodegraph_window_fitted_delayed(ecs* world, entity window) {
+    const entity list = zox_valid(window) ? get_editor_window_list(world, window) : 0;
+    if (list && zox_has(window, NodegraphFitted)) {
+        zox_setv(window, NodegraphFitted, nodegraph_window_looks(world, list));
+    }
+}
+
+// where a part is at zoom 1: one just spawned is there, one that's kept is at the view's zoom
+static byte nodegraph_window_base(ecs* world, entity e, int4* at) {
+    const PanBase* base = zox_get(e, PanBase);
+    const LayoutLinePoints* line = zox_get(e, LayoutLinePoints);
+    const LayoutPosition* position = zox_get(e, LayoutPosition);
+    const LayoutSize* size = zox_get(e, LayoutSize);
+    if (base) {
+        *at = base->value;
+    } else if (line) {
+        *at = (int4) { line->start.x, line->start.y, line->end.x, line->end.y };
+    } else if (position && size) {
+        *at = (int4) { position->value.x, position->value.y, size->value.x, size->value.y };
+    } else {
+        return 0;
+    }
+    return 1;
+}
+
 // zoomed out to fit it all (to half at least), a frame after its panels spawned (their zoom 1 places readable)
 void nodegraph_window_fit_delayed(ecs* world, entity window) {
     const entity list = zox_valid(window) ? get_editor_window_list(world, window) : 0;
@@ -12,34 +42,35 @@ void nodegraph_window_fit_delayed(ecs* world, entity window) {
             if (zox_has(child, PanGridPeriod)) {
                 continue;
             }
-            const LayoutLinePoints* line = zox_get(child, LayoutLinePoints);
-            if (line) {
-                low = (int2) { int_min(low.x, int_min(line->start.x, line->end.x) - 12),
-                    int_min(low.y, int_min(line->start.y, line->end.y) - 12) };
-                high = (int2) { int_max(high.x, int_max(line->start.x, line->end.x) + 12),
-                    int_max(high.y, int_max(line->start.y, line->end.y) + 12) };
+            int4 base;
+            if (!nodegraph_window_base(world, child, &base)) {
                 continue;
             }
-            const LayoutPosition* position = zox_get(child, LayoutPosition);
-            const LayoutSize* bounds = zox_get(child, LayoutSize);
-            if (!position || !bounds) {
+            if (zox_has(child, LayoutLinePoints)) {
+                low = (int2) { int_min(low.x, int_min(base.x, base.z) - 12), int_min(low.y, int_min(base.y, base.w) - 12) };
+                high = (int2) { int_max(high.x, int_max(base.x, base.z) + 12), int_max(high.y, int_max(base.y, base.w) + 12) };
                 continue;
             }
-            const int2 p = position->value;
-            const int2 pad = { bounds->value.x / 2 + 12, bounds->value.y / 2 + 12 };
+            const int2 p = { base.x, base.y };
+            const int2 pad = { base.z / 2 + 12, base.w / 2 + 12 };
             low = (int2) { int_min(low.x, p.x - pad.x), int_min(low.y, p.y - pad.y) };
             high = (int2) { int_max(high.x, p.x + pad.x), int_max(high.y, p.y + pad.y) };
         }
     }
-    const int2 size = zox_getv(list, LayoutSize);
+    // beside the variables' panel
+    int2 size = zox_getv(list, LayoutSize);
+    const int panel = zox_has(window, NodegraphCapture) || zox_has(window, NodegraphVariablesHidden) ||
+        !zox_has(zox_getv(window, Target), NodeGraph) ? 0 : nodegraph_variables_width + 2 * nodegraph_variables_margin;
+    size.x = int_max(1, size.x - panel);
     const int2 extent = { int_max(1, high.x - low.x), int_max(1, high.y - low.y) };
     // no smaller than half: smaller is unreadable, pan to the rest
     const float zoom = fmaxf(0.5f, fminf(1, fminf(size.x / (float) extent.x, size.y / (float) extent.y)));
     pan_view_set_zoom(world, list, zoom);
     // centred on it all (after the zoom: its scroll is set last)
     const int2 middle = { (low.x + high.x) / 2, (low.y + high.y) / 2 };
-    zox_setv(list, ListScrollX, (int) roundf(middle.x * zoom));
+    zox_setv(list, ListScrollX, (int) roundf(middle.x * zoom) - panel / 2);
     zox_setv(list, ListScrollY, (int) roundf(-middle.y * zoom));
+    delay_event(world, &nodegraph_window_fitted_delayed, window, 0);
     zox_add(list, ListPositionDirty);
 }
 
@@ -89,10 +120,15 @@ enum {
 static void nodegraph_window_placed_delayed(ecs* world, entity window) {
     if (zox_valid(window) && zox_getv(window, NodegraphRedraw) == nodegraph_redraw_placing) {
         zox_setm(window, NodegraphRedraw, 0);
+        // what was dragged may still be there: pressed next it's a click again. Not as it's let go, its click comes after
+        const entity dragged = zox_get_link(world, window, NodegraphDragLink);
+        if (zox_valid(dragged) && !zox_getv(dragged, DraggableState)) {
+            zox_unlink(world, window, NodegraphDragLink, dragged);
+        }
     }
 }
 
-void nodegraph_window_apply_delayed(ecs* world, entity window) {
+static void nodegraph_window_zoomed_delayed(ecs* world, entity window) {
     const entity list = zox_valid(window) ? get_editor_window_list(world, window) : 0;
     if (list) {
         pan_view_apply(world, list);
@@ -100,20 +136,61 @@ void nodegraph_window_apply_delayed(ecs* world, entity window) {
     }
 }
 
-// the graph drawn again, its pan and zoom kept
+void nodegraph_window_apply_delayed(ecs* world, entity window) {
+    const entity list = zox_valid(window) ? get_editor_window_list(world, window) : 0;
+    if (list) {
+        // edited by lines, and looked at as it was fitted: fitted again, while its new panels are at zoom 1
+        if (zox_has(window, NodegraphFollow) && !zox_get_child_by_id(world, list, zox_id(NodegraphMenuKind))) {
+            if (int3_equals(zox_getv(window, NodegraphFitted), nodegraph_window_looks(world, list))) {
+                nodegraph_window_fit_delayed(world, window);
+                delay_event(world, &nodegraph_window_zoomed_delayed, window, 0);    // at the zoom it chose, read then
+                return;
+            }
+            zox_remove(window, NodegraphFollow);
+        }
+        pan_view_apply(world, list);
+        delay_event(world, &nodegraph_window_placed_delayed, window, 0);
+    }
+}
+
+// the graph drawn again, its pan and zoom kept, and what of it is the same. A brain's is all made again
 void nodegraph_window_redraw(ecs* world, entity window) {
     const entity list = zox_valid(window) ? get_editor_window_list(world, window) : 0;
     if (!list) {
         return;
     }
-    clear_editor_list(world, list);
+    if (zox_has(zox_getv(window, Target), Brain)) {
+        clear_editor_list(world, list);
+    }
     fill_nodegraph_view(world, list, zox_getv(window, Target));
     zox_setm(window, NodegraphRedraw, nodegraph_redraw_placing);
     delay_event(world, &nodegraph_window_apply_delayed, window, 0);
 }
 
+// something of its view held by a pointer: a redraw would take it out of the hand, a press's click or drag lost
+static byte nodegraph_window_held(ecs* world, entity window) {
+    const entity list = get_editor_window_list(world, window);
+    byte held = 0;
+    for (int of = 0; of < 2 && list && !held; of++) {   // the view's own, then the variables' panel's
+        const entity holder = of ? nodegraph_variables_list(world, zox_get_parent(world, list)) : list;
+        if (!holder) {
+            continue;
+        }
+        entity_array_d* children = zox_children_collect(world, holder, zox_id(NodegraphDrag));
+        for (size_t i = 0; i < children->size && !held; i++) {
+            held = zox_getv(children->data[i], DraggableState) != 0;
+        }
+        dispose_entity_array_d(children);
+    }
+    return held;
+}
+
 static void nodegraph_window_redraw_pending(ecs* world, entity window) {
     if (!zox_valid(window) || zox_getv(window, NodegraphRedraw) != nodegraph_redraw_pending) {
+        return;
+    }
+    if (nodegraph_window_held(world, window)) {
+        delay_event(world, &nodegraph_window_redraw_pending, window, 0);
         return;
     }
     zox_setm(window, NodegraphRedraw, 0);
@@ -161,6 +238,9 @@ static entity spawn_nodegraph_window_mode(ecs* world, entity canvas, entity grap
     zox_setv(e4.x, NodegraphPreviewPending, 0);
     make_list_pannable(world, e4.w);
     zox_add(e4.w, NodegraphView);
+    if (canvas_size.x * 3 / 5 < 3 * nodegraph_variables_width) {
+        zox_add(e4.x, NodegraphVariablesHidden);    // no room for it and a graph beside it till it's opened
+    }
     if (capture) {
         zox_add(e4.x, NodegraphCapture);
         // its body is as big as its graph, 200 million pixels of a long one: a small flat colour stretched, not a frame drawn that size

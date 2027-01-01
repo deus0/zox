@@ -1,5 +1,7 @@
 #include "menubar.c"
 #include "input.c"
+#include "nodegraph_drag.c"
+#include "graph_command.c"
 
 static void editor_menubar_spawn_event(iter* it) {
     zox_sys_world();
@@ -116,6 +118,12 @@ void zox_events_editor(ecs* world) {
     zox_on_add(editor_theme_event, [none] editor.EditorThemeDirty);
     zox_on_add(hierarchy_right_click_event, [none] interactions.RightClick, [none] editor.HierarchySlot);
     zox_on_add(nodegraph_view_right_click_event, [none] interactions.RightClick, [none] editor.NodegraphView);
+    zox_on_add(graph_command_app_event, [none] apps.App, [none] core.Initialize);
+    zox_on_add(graph_command_event, [none] args.ArgInvoke);
+    zox_on_add(nodegraph_drag_event, [none] editor.NodegraphDrag, [none] core.Dirty);
+    zox_on_add(nodegraph_variables_fold_event, [none] editor.NodegraphUI, [none] core.Dirty);
+    zox_on_add(nodegraph_search_event, [none] editor.NodegraphSearch, [none] core.Dirty);
+    zox_on_add(nodegraph_search_submit_event, [none] texts.TextInputSubmitted, [none] editor.NodegraphSearch);
     zox_on_add(nodegraph_value_submit_event, [none] texts.TextInputSubmitted, [none] editor.NodegraphValueField);
     zox_on_add(editor_window_menu_hover_event, [none] editor.EditorWindowMenu, [none] interactions.TriggerSelect);
     zox_on_add(nodegraph_play_select_event, [none] editor.NodegraphPlay, [none] interactions.TriggerSelect);

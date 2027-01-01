@@ -3,24 +3,20 @@ typedef struct {
     ecs* world;
     entity list, canvas, root;
     entity source, preview, selected;   // the window's
+    entity chosen;                      // the variable wired from or clicked last
     byte layer, steps_shown;
+    byte open;                          // in a window to edit it in, not a capture
     size_t linked;                      // nodes reached from the starts: the first of nodes
     NodegraphViewNode_array_d* nodes;
     entity_array_d* variables;
-    NodegraphViewPlace_array_d* pins;   // each pin's and variable's socket, for the wires
+    NodegraphViewPlace_array_d* pins;   // each pin's socket, for the wires
+    NodegraphBlock_array_d* blocks;     // what the wires go round
+    NodegraphWire_array_d* wires;       // drawn last, once it's all placed
     NodegraphViewLayout layout;
 } NodegraphFill;
 
 void brain_view_fill(NodegraphFill* fill, entity window);
-
-static byte nodegraph_snapshot_visible(const TextureData* pixels) {
-    for (size_t i = 0; pixels && i < pixels->length; i++) {
-        if (pixels->value[i].a) {
-            return 1;
-        }
-    }
-    return 0;
-}
+void fill_nodegraph_variables(ecs* world, entity window, entity graph, entity chosen);
 
 static byte nodegraph_view_find(const NodegraphViewPlace_array_d* places, entity e, int2* at) {
     for (size_t i = 0; i < places->size; i++) {
@@ -31,6 +27,37 @@ static byte nodegraph_view_find(const NodegraphViewPlace_array_d* places, entity
     }
     return 0;
 }
+
+static void nodegraph_fill_wire(NodegraphFill* fill, int2 from, int2 to, entity source, entity target, color tint) {
+    NodegraphWire_array_d_add(fill->wires, ((NodegraphWire) { from, to, source, target, tint }));
+}
+
+static void nodegraph_fill_block(NodegraphFill* fill, int2 at, int2 size) {
+    NodegraphBlock_array_d_add(fill->blocks, ((NodegraphBlock) { { at.x - size.x / 2, at.y - size.y / 2 },
+        { at.x + size.x / 2, at.y + size.y / 2 } }));
+}
+
+static entity nodegraph_fill_surface(NodegraphFill* fill, byte kind, entity of, int2 at, int2 size, entity role, byte corner, byte above) {
+    ecs* world = fill->world;
+    const lint key = nodegraph_key(kind, of, 0, 0);
+    const entity kept = nodegraph_keep(world, key);
+    if (kept) {
+        nodegraph_keep_place(world, kept, at, size);
+        return kept;
+    }
+    const entity e = spawn_styled_panel(world, fill->list, at, size, role, corner);
+    nodegraph_keyed(world, e, key);
+    nodegraph_view_layer(world, fill->list, e, above);
+    return e;
+}
+
+// a card's surface, wires going round it
+static entity nodegraph_fill_card(NodegraphFill* fill, entity of, int2 at, int2 size) {
+    nodegraph_fill_block(fill, at, size);
+    return nodegraph_fill_surface(fill, nodegraph_kind_card, of, at, size, zox_id(PanelSurface), 6, 2);
+}
+
+static color nodegraph_variable_outline(const NodegraphFill* fill, entity variable);
 
 // a node's pins, inputs left and outputs right in rows under its execution sockets; returns the rows
 static int nodegraph_fill_pins(NodegraphFill* fill, NodegraphViewNode node, int2 center) {
@@ -46,23 +73,32 @@ static int nodegraph_fill_pins(NodegraphFill* fill, NodegraphViewNode node, int2
             const NodegraphPinInfo info = nodegraph_pin_info(world, pin);
             const int2 at = { center.x + (side ? 1 : -1) * ((node.width - size.x) / 2 - 8),
                 center.y - nodegraph_pin_step * ((int) p + 1) };
-            if (info.editable) {
+            const entity variable = nodegraph_pin_variable(world, pin, info);
+            if (info.editable || variable) {
                 nodegraph_pin_caption(world, pin, info, label, sizeof(label));
                 const int caption = nodegraph_label_width(label, nodegraph_pin_font);
                 const int left = at.x - size.x / 2;
                 const int field = size.x - caption - 4;
                 spawn_nodegraph_pin_button(world, fill->list, label, (int2) { left + caption / 2, at.y },
-                    (int2) { caption, size.y }, pin, 0);
-                nodegraph_variable_value(world, pin, label, sizeof(label));
-                nodegraph_spawn_pin_value(world, fill->list, fill->canvas, pin, label,
-                    (int2) { left + caption + 4 + field / 2, at.y }, (int2) { field, size.y }, nodegraph_pin_font);
+                    (int2) { caption, size.y }, pin, pin == fill->source);
+                const int2 field_at = { left + caption + 4 + field / 2, at.y }, field_size = { field, size.y };
+                if (variable) {
+                    get_editor_entity_label(world, variable, label, sizeof(label));
+                    const entity tag = spawn_nodegraph_view_button(world, fill->list, label, field_at, field_size,
+                        nodegraph_pin_font, nodegraph_variable_outline(fill, variable), pin, 4);
+                    zox_setv(tag, ClickEvent, &button_event_nodegraph_reference);
+                    nodegraph_tooltip(world, tag);
+                } else {
+                    nodegraph_variable_value(world, pin, label, sizeof(label));
+                    nodegraph_spawn_pin_value(world, fill->list, fill->canvas, pin, label, field_at, field_size, nodegraph_pin_font);
+                }
             } else {
                 nodegraph_pin_label(world, pin, info, label, sizeof(label));
                 spawn_nodegraph_pin_button(world, fill->list, label, at, size, pin, pin == fill->source);
             }
             const int2 socket = nodegraph_pin_socket(node, center, side, p);
-            nodegraph_action_socket(world, fill->list, socket, pin == fill->source ? color_white : info.tint, pin,
-                (ClickEvent) { button_event_nodegraph_pin });
+            nodegraph_draggable(world, nodegraph_action_socket(world, fill->list, socket,
+                pin == fill->source ? color_white : info.tint, pin, 0, (ClickEvent) { button_event_nodegraph_pin }), 1);
             NodegraphViewPlace_array_d_add(fill->pins, ((NodegraphViewPlace) { pin, socket }));
         }
         dispose_entity_array_d(children);
@@ -71,30 +107,53 @@ static int nodegraph_fill_pins(NodegraphFill* fill, NodegraphViewNode node, int2
 }
 
 // a panel's image in its sunk well
-static entity nodegraph_fill_image(NodegraphFill* fill, int2 at, int width, int size, byte above, entity texture) {
+static entity nodegraph_fill_image(NodegraphFill* fill, entity of, int2 at, int width, int size, entity texture) {
     ecs* world = fill->world;
-    const entity well = spawn_styled_panel(world, fill->list, at, (int2) { width, size + 8 }, zox_id(PanelInset), 5);
-    nodegraph_view_layer(world, fill->list, well, 3);
+    nodegraph_fill_surface(fill, nodegraph_kind_well, of, at, (int2) { width, size + 8 }, zox_id(PanelInset), 5, 3);
+    const lint key = nodegraph_key(nodegraph_kind_image, of, 0, 0);
+    const entity kept = nodegraph_keep(world, key);
+    if (kept) {
+        nodegraph_keep_place(world, kept, at, int2_single(size));
+        nodegraph_keep_pixels(world, kept, zox_getv(texture, TextureSize), zox_get(texture, TextureData));
+        return kept;
+    }
     const entity image = spawn_image(world, prefab_element, fill->list, fill->canvas, at, int2_single(size), float2_half,
-        zox_getv(fill->list, Layer) + above, 0, texture);
-    nodegraph_view_layer(world, fill->list, image, above);
+        zox_getv(fill->list, Layer) + 4, 0, texture);
+    nodegraph_keyed(world, image, key);
+    nodegraph_view_layer(world, fill->list, image, 4);
     return image;
+}
+
+// what a graph makes, at a place: says so while that's nothing
+static void nodegraph_fill_output(NodegraphFill* fill, entity of, int2 at, int width) {
+    ecs* world = fill->world;
+    const entity result = fill->preview ? zox_get_link(world, fill->preview, TextureLink) : 0;
+    if (nodegraph_snapshot_visible(result ? zox_get(result, TextureData) : NULL)) {
+        nodegraph_fill_image(fill, of, at, width, nodegraph_result_icon, result);
+        return;
+    }
+    nodegraph_fill_surface(fill, nodegraph_kind_well, of, at, (int2) { width, nodegraph_result_icon + 8 }, zox_id(PanelInset), 5, 3);
+    spawn_nodegraph_role_button(world, fill->list, "empty", at, (int2) { nodegraph_label_width("empty", nodegraph_pin_font), nodegraph_view_pin.y },
+        nodegraph_pin_font, zox_alignment_centre, zox_id(PanelCaption), 0);
 }
 
 // a node's card: its title, execution sockets, pins, properties and its step's icon
 static void nodegraph_fill_node(NodegraphFill* fill, NodegraphViewNode node) {
     ecs* world = fill->world;
     const entity list = fill->list;
-    const int2 center = nodegraph_node_position(world, fill->layout, node);
+    const int2 center = node.at;
     const int width = node.width - 20;
     char label[256];
     nodegraph_step_label(world, node.node, label, sizeof(label));
-    spawn_nodegraph_role_button(world, list, label, (int2) { center.x, center.y + nodegraph_title_offset },
-        (int2) { node.width - 4, fill->layout.panel.y }, nodegraph_view_font, zox_alignment_left,
-        nodegraph_terminal(world, node.node) ? zox_id(PanelExit) : zox_id(PanelHeader), node.node);
+    nodegraph_draggable(world, spawn_nodegraph_role_button(world, list, label,
+        (int2) { center.x, center.y + nodegraph_title_offset }, (int2) { node.width - 4, fill->layout.panel.y },
+        nodegraph_view_font, zox_alignment_left,
+        nodegraph_terminal(world, node.node) ? zox_id(PanelExit) : zox_id(PanelHeader), node.node), 0);
     nodegraph_exec_socket(world, list, (int2) { center.x - node.width / 2, center.y }, node.node, 0, 0);
-    nodegraph_exec_socket(world, list, (int2) { center.x + node.width / 2, center.y }, node.node, 1,
-        fill->source == node.node);
+    if (!fill->open || !nodegraph_pictured(world, node.node)) {     // nothing's after an output
+        nodegraph_exec_socket(world, list, (int2) { center.x + node.width / 2, center.y }, node.node, 1,
+            fill->source == node.node);
+    }
     const int rows = nodegraph_fill_pins(fill, node, center);
     NodegraphPropertyMeasure measure = { 0 };
     model_nodegraph_property_rows(world, node.node, nodegraph_measure_property, &measure);
@@ -103,7 +162,8 @@ static void nodegraph_fill_node(NodegraphFill* fill, NodegraphViewNode node) {
     if (measure.count) {
         const entity header = spawn_nodegraph_role_button(world, list, node.properties_open ? "Properties -" : "Properties +",
             properties.at, (int2) { width, fill->layout.pin.y }, nodegraph_pin_font, zox_alignment_left,
-            zox_id(PanelCaption), 0);
+            zox_id(PanelCaption), node.node);
+        zox_setv(header, Target, 0);
         zox_set_link(world, header, NodegraphPropertyLink, node.node);
         zox_setv(header, ClickEvent, &button_event_nodegraph_properties);
         properties.at.y -= nodegraph_pin_step;
@@ -121,40 +181,42 @@ static void nodegraph_fill_node(NodegraphFill* fill, NodegraphViewNode node) {
     }
     const entity icon = snapshot ? zox_get_link(world, snapshot, TextureLink) : 0;
     // a step that drew nothing has none
-    if (nodegraph_snapshot_visible(icon ? zox_get(icon, TextureData) : NULL)) {
+    if (fill->open && nodegraph_pictured(world, node.node)) {
+        nodegraph_fill_output(fill, node.node, (int2) { center.x, center.y - below - nodegraph_result_icon / 2 - 8 }, width);
+        below += nodegraph_result_icon + 16;
+    } else if (nodegraph_snapshot_visible(icon ? zox_get(icon, TextureData) : NULL)) {
         const byte selected = node.node == fill->selected;
-        const int size = nodegraph_view_icon * (1 + selected);
-        const entity image = nodegraph_fill_image(fill, (int2) { center.x, center.y - below - size / 2 - 8 }, width, size,
-            4 + selected * 2, icon);
+        const int least = nodegraph_step_size(world, icon), size = selected ? int_max(least, int_min(2 * least, width - 8)) : least;
+        const entity image = nodegraph_fill_image(fill, node.node, (int2) { center.x, center.y - below - size / 2 - 8 }, width, size, icon);
         zox_add(image, NodegraphStepIcon);
         below += size + 16;
     }
     const int upper = nodegraph_title_offset + fill->layout.panel.y / 2;
-    const entity card = spawn_styled_panel(world, list, (int2) { center.x, center.y + (upper - below) / 2 },
-        (int2) { node.width, upper + below }, zox_id(PanelSurface), 6);
+    const entity card = nodegraph_fill_card(fill, node.node, (int2) { center.x, center.y + (upper - below) / 2 },
+        (int2) { node.width, upper + below });
     zox_add(card, NodegraphCard);
-    nodegraph_view_layer(world, list, card, 2);
+    zox_set_link(world, card, NodegraphSocketLink, node.node);
 }
 
-// the graph's start button, wired to the nodes it starts at
+// the graph's start button level with the first node it starts at, wired to each
 static void nodegraph_fill_start(NodegraphFill* fill) {
     ecs* world = fill->world;
     const entity root = fill->root;
-    const int2 at = nodegraph_start_position(fill->layout, fill->variables->size);
-    const entity button = spawn_nodegraph_role_button(world, fill->list, "Start", at, fill->layout.variables,
+    const int2 at = { fill->layout.start, fill->linked ?
+        fill->nodes->data[0].at.y : nodegraph_layout_top(fill->layout) };
+    nodegraph_fill_block(fill, at, nodegraph_view_panel);
+    const entity button = spawn_nodegraph_role_button(world, fill->list, "Start", at, nodegraph_view_panel,
         nodegraph_view_font, zox_alignment_centre, zox_id(PanelEntry), root);
     zox_setv(button, ClickEvent, &button_event_nodegraph_start);
-    const int2 socket = { at.x + fill->layout.variables.x / 2, at.y };
+    const int2 socket = { at.x + nodegraph_view_panel.x / 2, at.y };
     nodegraph_exec_socket(world, fill->list, socket, root, 1, fill->source == root);
     zox_each_link(world, root, NodeLink, next) {
         const size_t i = nodegraph_view_index(fill->nodes, next);
         if (i < fill->linked) {
             const NodegraphViewNode node = fill->nodes->data[i];
-            const int2 center = nodegraph_node_position(world, fill->layout, node);
+            const int2 center = node.at;
             const int2 end = { center.x - node.width / 2, center.y };
-            const int gutter = socket.x + 20;
-            const int2 points[] = { socket, { gutter, socket.y }, { gutter, end.y }, end };
-            spawn_panel_wire(world, fill->list, points, 4, nodegraph_socket_color, panel_wire_thickness, fill->layer, NULL);
+            nodegraph_fill_wire(fill, socket, end, root, next, nodegraph_socket_color);
         }
     }
 }
@@ -164,53 +226,95 @@ static void nodegraph_fill_execution(NodegraphFill* fill) {
     ecs* world = fill->world;
     for (size_t i = 0; i < fill->nodes->size; i++) {
         const NodegraphViewNode node = fill->nodes->data[i];
+        const int2 from = node.at;
         zox_each_link(world, node.node, NodeLink, next) {
             const size_t j = nodegraph_view_index(fill->nodes, next);
             if (j < fill->nodes->size) {
-                int2 points[6];
-                nodegraph_execution_route(world, fill->layout, node, fill->nodes->data[j], points);
+                const NodegraphViewNode other = fill->nodes->data[j];
+                const int2 to = other.at;
                 const color tint = zox_has(next, NodeTrue) ? color_green : zox_has(next, NodeFalse) ? color_red :
                     nodegraph_execution_color;
-                spawn_panel_wire(world, fill->list, points, 6, tint, panel_wire_thickness, fill->layer, NULL);
+                nodegraph_fill_wire(fill, (int2) { from.x + node.width / 2, from.y }, (int2) { to.x - other.width / 2, to.y },
+                    node.node, next, tint);
             }
         }
     }
 }
 
-// the graph's variables down the left, the chosen one's value in a field under it
+// a variable's row or tag: the one clicked stands out wherever it's used, the one being wired from before it
+static color nodegraph_variable_outline(const NodegraphFill* fill, entity variable) {
+    return variable == fill->chosen ? color_white : nodegraph_variable_color;
+}
+
+// a place clear of the blocks there: under those it would be over
+static int2 nodegraph_clear_place(const NodegraphBlock_array_d* blocks, int2 at, int2 size) {
+    const int gap = nodegraph_route_clearance;
+    for (size_t i = 0; i < blocks->size; i++) {
+        const NodegraphBlock block = blocks->data[i];
+        if (at.x - size.x / 2 < block.high.x + gap && at.x + size.x / 2 > block.low.x - gap &&
+            at.y - size.y / 2 < block.high.y && at.y + size.y / 2 > block.low.y) {
+            at.y = block.low.y - gap - size.y / 2;
+            i = (size_t) -1;    // against them all again, it only goes down
+        }
+    }
+    return at;
+}
+
+// the variables placed among the nodes, each a name with a pin to wire from
+static void nodegraph_fill_references(NodegraphFill* fill) {
+    ecs* world = fill->world;
+    entity_array_d* places = zox_children_collect(world, fill->root, zox_id(VariableReference));
+    char label[80];
+    for (size_t i = 0; i < places->size; i++) {
+        const entity e = places->data[i];
+        const entity variable = zox_get_link(world, e, VariableLink);
+        if (!variable || !zox_has(e, NodegraphPlace)) {
+            continue;
+        }
+        get_editor_entity_label(world, variable, label, sizeof(label));
+        const int2 size = { nodegraph_label_width(label, nodegraph_view_font) + nodegraph_view_panel.y, nodegraph_view_panel.y };
+        const int2 at = nodegraph_clear_place(fill->blocks, zox_getv(e, NodegraphPlace), size);
+        const entity name = spawn_nodegraph_view_button(world, fill->list, label, at, size, nodegraph_view_font,
+            e == fill->source ? color_white : nodegraph_variable_outline(fill, variable), e, 4);
+        zox_setv(name, FrameCorner, size.y / 2);
+        zox_setv(name, ClickEvent, &button_event_nodegraph_variable);
+        nodegraph_draggable(world, name, 0);
+        const int2 socket = { at.x + size.x / 2, at.y };
+        nodegraph_draggable(world, nodegraph_action_socket(world, fill->list, socket,
+            e == fill->source ? color_white : nodegraph_variable_tint(world, variable), e, 0,
+            (ClickEvent) { button_event_nodegraph_variable }), 1);
+        nodegraph_fill_block(fill, at, size);
+        NodegraphViewPlace_array_d_add(fill->pins, ((NodegraphViewPlace) { e, socket }));
+    }
+    dispose_entity_array_d(places);
+}
+
+// a picture's variables in a list of their own left of Start; a window has them in its panel (ins/variables.c)
 static void nodegraph_fill_variables(NodegraphFill* fill) {
+    if (!fill->variables->size) {
+        return;
+    }
     ecs* world = fill->world;
     const int2 size = fill->layout.variables;
+    const int top = nodegraph_layout_top(fill->layout) + nodegraph_title_offset;
+    spawn_nodegraph_role_button(world, fill->list, "Variables", (int2) { fill->layout.left, top },
+        (int2) { size.x + 20, fill->layout.panel.y }, nodegraph_view_font, zox_alignment_left, zox_id(PanelHeader), fill->root);
     char label[256];
+    int2 at = { fill->layout.left, top };
     for (size_t i = 0; i < fill->variables->size; i++) {
         const entity variable = fill->variables->data[i];
-        const byte chosen = variable == fill->source;
         nodegraph_variable_label(world, variable, label, sizeof(label));
-        const int2 at = { fill->layout.left, ((int) fill->variables->size - 1) * 36 - (int) i * 72 };
+        at.y -= nodegraph_variable_step;
         const entity panel = spawn_nodegraph_view_button(world, fill->list, label, at, size, nodegraph_view_font,
-            chosen ? color_white : nodegraph_variable_color, variable, 4);
+            nodegraph_variable_outline(fill, variable), variable, 4);
         zox_setv(panel, ClickEvent, &button_event_nodegraph_variable);
-        const int2 socket = { at.x + size.x / 2, at.y };
-        // a reference's type is what it's wired to
-        NodegraphPinInfo info = nodegraph_pin_info(world, variable);
-        for (size_t p = 0; !info.type && p < fill->pins->size; p++) {
-            const entity pin = fill->pins->data[p].e;
-            if (zox_has(pin, NodeInput) && zox_get_link(world, pin, VariableLink) == variable) {
-                info = nodegraph_pin_info(world, pin);
-            }
-        }
-        nodegraph_action_socket(world, fill->list, socket, info.tint, variable,
-            (ClickEvent) { button_event_nodegraph_variable });
-        NodegraphViewPlace_array_d_add(fill->pins, ((NodegraphViewPlace) { variable, socket }));
-        nodegraph_variable_value(world, variable, label, sizeof(label));
-        if (chosen && label[0]) {
-            nodegraph_spawn_pin_value(world, fill->list, fill->canvas, variable, label,
-                (int2) { at.x, at.y - fill->layout.panel.y - 6 }, size, nodegraph_view_font);
-        }
+        nodegraph_view_socket(world, fill->list, (int2) { at.x + size.x / 2, at.y }, nodegraph_variable_tint(world, variable), variable);
     }
+    const int high = top + fill->layout.panel.y / 2, low = at.y - size.y / 2 - 8;
+    nodegraph_fill_card(fill, fill->root, (int2) { at.x, (high + low) / 2 }, (int2) { size.x + 24, high - low });
 }
 
-// the preview's result right of the graph, wired from the node that made it
+// a graph with no output node (a build's): one only drawn, right of it, after its last node
 static void nodegraph_fill_result(NodegraphFill* fill) {
     ecs* world = fill->world;
     const NodegraphViewLayout layout = fill->layout;
@@ -232,72 +336,33 @@ static void nodegraph_fill_result(NodegraphFill* fill) {
         output = last < fill->linked ? last : output;
     }
     const NodegraphViewNode node = fill->nodes->data[output];
-    const int2 from = nodegraph_node_position(world, layout, node);
+    if (fill->open && nodegraph_pictured(world, node.node)) {
+        return;     // it's in that
+    }
+    const int2 from = node.at;
     const int2 at = { layout.right, from.y };
     const int2 start = { from.x + node.width / 2, from.y };
     const int2 end = { at.x - layout.result.x / 2, at.y };
-    if (node.column % nodegraph_view_wrap == int_min(layout.columns, nodegraph_view_wrap) - 1) {
-        spawn_panel_wire(world, fill->list, (int2[]) { start, end }, 2, nodegraph_execution_color, panel_wire_thickness, fill->layer, NULL);
-    } else {
-        const int gutter = start.x + 18;
-        const int lane = from.y - (layout.rows - 1 - node.row) * layout.stride.y - layout.below - 24;
-        const int2 points[] = { start, { gutter, from.y }, { gutter, lane }, { end.x - 16, lane }, { end.x - 16, end.y }, end };
-        spawn_panel_wire(world, fill->list, points, 6, nodegraph_execution_color, panel_wire_thickness, fill->layer, NULL);
-    }
-    nodegraph_view_socket(world, fill->list, end, nodegraph_execution_color);
+    nodegraph_fill_wire(fill, start, end, node.node, result, nodegraph_execution_color);
+    nodegraph_view_socket(world, fill->list, end, nodegraph_execution_color, fill->root);
     const int body = nodegraph_result_icon + 20;
-    const entity card = spawn_styled_panel(world, fill->list, (int2) { at.x, at.y - body / 2 },
-        (int2) { layout.result.x, layout.result.y + body }, zox_id(PanelSurface), 6);
-    nodegraph_view_layer(world, fill->list, card, 2);
-    spawn_nodegraph_role_button(world, fill->list, "Result", at, (int2) { layout.result.x - 4, layout.result.y },
-        nodegraph_view_font, zox_alignment_centre, zox_id(PanelHeader), 0);
-    nodegraph_fill_image(fill, (int2) { at.x, at.y - layout.result.y / 2 - body / 2 }, layout.result.x - 16,
-        nodegraph_result_icon, 4, result);
+    nodegraph_fill_card(fill, zox_id(TextureLink), (int2) { at.x, at.y - body / 2 }, (int2) { layout.result.x, layout.result.y + body });
+    spawn_nodegraph_role_button(world, fill->list, "output", at, (int2) { layout.result.x - 4, layout.result.y },
+        nodegraph_view_font, zox_alignment_left, zox_id(PanelExit), 0);
+    nodegraph_fill_output(fill, fill->root, (int2) { at.x, at.y - layout.result.y / 2 - body / 2 }, layout.result.x - 16);
 }
 
-// a value's wire to each wired input: straight across to the next column, else round under the rows
+// a value's wire to each input that takes a node's output, or a variable from where it's placed
 static void nodegraph_fill_wires(NodegraphFill* fill) {
     ecs* world = fill->world;
-    const NodegraphViewLayout layout = fill->layout;
-    const int top = (layout.bands - 1) * layout.rows * layout.stride.y / 2;
-    int wire = 0;
     for (size_t i = 0; i < fill->pins->size; i++) {
         const NodegraphViewPlace pin = fill->pins->data[i];
-        const entity wired = zox_has(pin.e, NodeInput) ? zox_get_link(world, pin.e, VariableLink) : 0;
+        const entity placed = zox_has(pin.e, NodeInput) ? nodegraph_pin_reference(world, pin.e) : 0;
+        const entity wired = placed ? placed : zox_has(pin.e, NodeInput) ? zox_get_link(world, pin.e, VariableLink) : 0;
         int2 from;
-        if (!wired || !nodegraph_view_find(fill->pins, wired, &from)) {
-            continue;
+        if (wired && nodegraph_view_find(fill->pins, wired, &from)) {
+            nodegraph_fill_wire(fill, from, pin.position, wired, pin.e, nodegraph_pin_info(world, pin.e).tint);
         }
-        const int2 to = pin.position;
-        const color tint = nodegraph_pin_info(world, pin.e).tint;
-        const int offset = 10 + wire++ * 3;
-        const int incoming = to.x - offset, outgoing = from.x + offset;
-        // a variable's: before the first column
-        const size_t source = nodegraph_view_index(fill->nodes, zox_get_parent(world, wired));
-        const size_t target = nodegraph_view_index(fill->nodes, zox_get_parent(world, pin.e));
-        const int first = source < fill->nodes->size ? fill->nodes->data[source].column : -1;
-        const int last = target < fill->nodes->size ? fill->nodes->data[target].column : 0;
-        const int first_band = first < 0 ? -1 : first / nodegraph_view_wrap, last_band = last / nodegraph_view_wrap;
-        if (first_band == last_band && last == first + 1 && outgoing < incoming) {
-            const int2 points[] = { from, { outgoing, from.y }, { outgoing, to.y }, to };
-            spawn_panel_wire(world, fill->list, points, 4, tint, panel_wire_thickness, fill->layer, NULL);
-            continue;
-        }
-        const int source_lane = top - (int_max(0, first_band) * layout.rows + layout.rows - 1) * layout.stride.y -
-            layout.below - 12 - offset;
-        const int target_lane = top - (last_band * layout.rows + layout.rows - 1) * layout.stride.y -
-            layout.below - 12 - offset;
-        if (source_lane == target_lane) {
-            const int2 points[] = { from, { outgoing, from.y }, { outgoing, source_lane }, { incoming, source_lane },
-                { incoming, to.y }, to };
-            spawn_panel_wire(world, fill->list, points, 6, tint, panel_wire_thickness, fill->layer, NULL);
-            continue;
-        }
-        // between bands: round their left
-        const int corridor = layout.left + layout.variables.x / 2 + offset;
-        const int2 points[] = { from, { outgoing, from.y }, { outgoing, source_lane }, { corridor, source_lane },
-            { corridor, target_lane }, { incoming, target_lane }, { incoming, to.y }, to };
-        spawn_panel_wire(world, fill->list, points, 8, tint, panel_wire_thickness, fill->layer, NULL);
     }
 }
 
@@ -309,19 +374,21 @@ static void nodegraph_fill_title(NodegraphFill* fill, lint seed) {
     get_editor_entity_label(world, fill->root, name, sizeof(name));
     snprintf(label, sizeof(label), "%s  /  seed %lld", name, (long long) seed);
     const int2 at = { (layout.left + layout.right) / 2,
-        int_max((layout.bands - 1) * layout.rows * layout.stride.y / 2 + 120, (int) fill->variables->size * 36 + 32) };
+        nodegraph_layout_top(layout) + 120 };
     spawn_nodegraph_view_button(world, fill->list, label, at, (int2) { nodegraph_label_width(label, 18), 32 }, 18,
         editor_button_outline, fill->root, 4);
 }
 
 static void nodegraph_fill_end(NodegraphFill* fill) {
+    dispose_NodegraphWire_array_d(fill->wires);
+    dispose_NodegraphBlock_array_d(fill->blocks);
     dispose_NodegraphViewPlace_array_d(fill->pins);
     dispose_entity_array_d(fill->variables);
     dispose_NodegraphViewNode_array_d(fill->nodes);
 }
 
 // fills the window's pan view with the graph: its nodes and their pins, links, wires and variables, its created nodes
-//  not linked yet in a column before the starts
+//  not linked yet in a column before the starts. Drawn again what's the same stays (fun/nodegraph_keep.c)
 void fill_nodegraph_view(ecs* world, entity list, entity root) {
     const entity window = zox_get_parent_by_id(world, list, zox_id(NodegraphUI));
     NodegraphFill fill = {
@@ -330,17 +397,33 @@ void fill_nodegraph_view(ecs* world, entity list, entity root) {
         .preview = window ? zox_get_link(world, window, NodegraphPreviewLink) : 0,
         .selected = window ? zox_get_link(world, window, NodegraphSelectedLink) : 0,
         .layer = zox_getv(list, Layer) + 3, .steps_shown = window && !zox_has(window, NodegraphStepsHidden),
+        .open = window && !zox_has(window, NodegraphCapture),
         .nodes = nodegraph_view_collect(world, root), .variables = zox_children_collect(world, root, zox_id(NodeVariable)),
         .pins = create_NodegraphViewPlace_array_d(initial_dynamic_array_size),
+        .blocks = create_NodegraphBlock_array_d(initial_dynamic_array_size),
+        .wires = create_NodegraphWire_array_d(initial_dynamic_array_size),
     };
+    fill.chosen = fill.source && !zox_has(fill.source, VariableReference) ? fill.source :
+        fill.source ? zox_get_link(world, fill.source, VariableLink) : fill.selected;
     fill.linked = fill.nodes->size;
     nodegraph_view_collect_loose(world, root, fill.nodes);
-    const int preview_room = fill.steps_shown && fill.preview ? nodegraph_preview_room(world, root, fill.selected != 0) : 0;
+    const int preview_room = fill.steps_shown && fill.preview ? nodegraph_preview_room(world, root,
+        fill.selected && !zox_has(fill.selected, NodeVariable)) : 0;
     fill.layout = nodegraph_view_measure(world, fill.nodes, fill.variables, preview_room, window);
     if (zox_has(root, Brain)) {
         brain_view_fill(&fill, window);
         nodegraph_fill_end(&fill);
         return;
+    }
+    // a value typed on a card stops being typed as it's drawn again, a variable's doesn't (ins/variables.c)
+    if (zox_valid(input_field_focus) && zox_has(input_field_focus, NodegraphValueField) &&
+        zox_get_parent(world, input_field_focus) == list) {
+        input_field_unfocus(world);
+    }
+    nodegraph_keep_begin();
+    nodegraph_keep_from(world, list, 0);
+    if (window && zox_get_link(world, window, ScrollviewLink)) {
+        nodegraph_keep_from(world, zox_get_link(world, window, ScrollviewLink), zox_id(NodegraphVariables));
     }
     if (window && zox_has(window, NodegraphCapture)) {
         nodegraph_fill_title(&fill, zox_getv(window, NodegraphPreviewSeed));
@@ -352,8 +435,15 @@ void fill_nodegraph_view(ecs* world, entity list, entity root) {
         nodegraph_fill_start(&fill);
     }
     nodegraph_fill_execution(&fill);
-    nodegraph_fill_variables(&fill);
+    nodegraph_fill_references(&fill);
+    if (window && zox_has(window, NodegraphCapture)) {
+        nodegraph_fill_variables(&fill);
+    } else if (window && zox_has(root, NodeGraph)) {
+        fill_nodegraph_variables(world, window, root, fill.chosen);
+    }
     nodegraph_fill_result(&fill);
     nodegraph_fill_wires(&fill);
+    nodegraph_route_all(world, list, fill.layer, fill.blocks, fill.wires);
+    nodegraph_keep_end(world);
     nodegraph_fill_end(&fill);
 }

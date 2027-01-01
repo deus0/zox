@@ -28,6 +28,7 @@ zoxc_int2(DraggingDelta);
 zox_tag(DraggerLink);
 zox_tag(DraggedLink);   // link to what the dragging moves
 zoxc_byte(DraggableState);
+zox_tag(DragStays);     // dragged, it stays where it is: who owns it shows the drag (a pin, a wire to the pointer)
 // Active
 zoxc_byte(ActiveState);
 zox_tag(ActiveStateDirty);
@@ -100,6 +101,7 @@ void zox_components_interaction(ecs* world) {
     zoxd_nf_link(DraggerLink);
     zoxd_nf_link(DraggedLink);
     zoxd_byte(DraggableState);
+    zoxd_tag(DragStays);
     // Slides
     zoxd(ClickEvent);
     zoxd(SlideEvent);

@@ -102,6 +102,8 @@ static void model_write_shape(ecs* world, entity node, ModelFillInput input, Mod
     shape3_visit_occupied(world, shape, transform, int3_single(length), model_shape_write_voxel, write);
 }
 
+static const color_rgb model_plain_color = { 160, 160, 160 };
+
 // a fill, box, fill shape or hollow node on its run's model: each box of its "shape" input, scaled to the run's size
 void model_fill_step(ecs* world, ModelRun* run, const StackRun* s, entity vox) {
     const entity node = s->step->node;
@@ -117,11 +119,10 @@ void model_fill_step(ecs* world, ModelRun* run, const StackRun* s, entity vox) {
     const byte hollow = zox_has(node, ModelHollowNode);
     byte fill_type = hollow ? 0 : model_byte_input(s, zox_id(PinA));
     const byte model_depth = zox_getv(vox, NodeDepth);
-    const ColorRGBs* colors = zox_get(vox, ColorRGBs);
-    if (!colors->length) {
-        zox_loge("vox [%s] has no colors", zox_getn(vox));
-        return;
+    if (!zox_get(vox, ColorRGBs)->length) {     // no colors node before it: plain, a shape just made is seen
+        add_to_ColorRGBs(zox_getm(vox, ColorRGBs), model_plain_color);
     }
+    const ColorRGBs* colors = zox_get(vox, ColorRGBs);
     if (fill_type > colors->length) {
         zox_loge("fill type is out of bounds [%i]", fill_type, colors->length);
         fill_type = 0;

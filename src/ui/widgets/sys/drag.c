@@ -25,7 +25,7 @@ void element_drag_system(iter* it) {
             }
             continue;
         }
-        if (!delta->value.x && !delta->value.y) {
+        if ((!delta->value.x && !delta->value.y) || zox_has(e, DragStays)) {
             continue;
         }
         entity dragged = zox_get_link(world, e, DraggedLink);

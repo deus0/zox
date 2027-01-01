@@ -24,6 +24,7 @@ Commands start with `/`:
 - `/summon <kind> [count]` spawns up to 8 of a realm character (`villager`, `slime`) in a row ahead of the player.
 - `/pal` lists the player's pals, `/pal <number>` summons one or calls it in, `/pal all` all of them
   ([pals.md](../modules/pals.md)).
+- `/graph <what> <graph> ...` makes, shows and edits node graphs ([graphs.md](../editor/graphs.md#by-commands)).
 
 ## Developer panels
 

@@ -109,3 +109,9 @@ void builder_light(builder_geometry* g, const builder_lighting* light) {
     zox_free(shades.along);
     builder_geometry_free(&was);
 }
+
+// the sun's light on a surface, as the lit shaders work it out for a flat face: soft normals have it in their corners, and so has what's seen through
+static float builder_lit(float3 normal, float2 lost) {
+    const float sun = float_max(0, float3_dot(normal, float3_normalize(render_sun_direction)));
+    return float_min(1, render_ambient_light.x * (1 - lost.x) + render_sun_light.x * sun * (1 - lost.y));
+}

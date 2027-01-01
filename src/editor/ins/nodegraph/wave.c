@@ -209,15 +209,26 @@ static void button_event_nodegraph_play(ecs* world, ClickEventData event) {
 // a node's wave at at, size with its well's edge
 static void spawn_nodegraph_wave(ecs* world, entity list, entity node, const SoundData* sound, int2 at, int2 size) {
     const entity role = zox_id(PanelInset);
+    const int2 picture = { size.x - 8, size.y - 8 };
+    const lint key = nodegraph_key(nodegraph_kind_wave, node, 0, size.x);
+    const entity kept = nodegraph_keep(world, key);
+    if (kept) {
+        nodegraph_keep_place(world, kept, at, size);
+        TextureData now = nodegraph_wave_pixels(sound, picture);
+        nodegraph_keep_pixels(world, zox_get_child_by_id(world, kept, zox_id(NodegraphWave)), picture, &now);
+        dispose_TextureData(&now);
+        return;
+    }
     const entity button = spawn_uic(world, prefab_nodegraph_wave, list, float2_half, at, size, size, style_fill(world, role),
         style_outline(world, role));
+    nodegraph_keyed(world, button, key);
     link_element_style(world, button, role);
     nodegraph_view_layer(world, list, button, 3);
     zox_link(world, button, NodegraphSoundLink, node);
     zox_setv(button, ClickEvent, &button_event_nodegraph_play);
     const byte layer = zox_getv(list, Layer);
-    TextureData pixels = nodegraph_wave_pixels(sound, (int2) { size.x - 8, size.y - 8 });
-    spawn_nodegraph_pixels(world, button, (int2) { size.x - 8, size.y - 8 }, layer + 4, &pixels);
+    TextureData pixels = nodegraph_wave_pixels(sound, picture);
+    zox_add(spawn_nodegraph_pixels(world, button, picture, layer + 4, &pixels), NodegraphWave);
     dispose_TextureData(&pixels);
     const byte playing = nodegraph_playing(world, zox_get_parent_by_id(world, list, zox_id(NodegraphUI)), node);
     pixels = nodegraph_play_pixels(nodegraph_play_size, playing);

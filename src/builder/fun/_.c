@@ -24,5 +24,6 @@
 #include "steps_form.c"
 #include "steps_look.c"
 #include "steps_place.c"
+#include "preview.c"
 #include "steps_graph.c"
 #include "ready.c"

@@ -48,7 +48,7 @@ static void brain_row_value(brain_rows* rows, int x, int width, brain_field fiel
     const int2 at = { rows->at.x + x, rows->at.y + brain_row_step };
     brain_field_text(world, rows->target, field, text, sizeof(text));
     if (editable) {
-        const entity2 e = nodegraph_spawn_value_field(world, rows->list, rows->target, text, at, (int2) { width, brain_row_step - 4 }, brain_font);
+        const entity2 e = nodegraph_spawn_value_field(world, rows->list, rows->target, 0, text, at, (int2) { width, brain_row_step - 4 }, brain_font);
         brain_shows(world, e.x, rows->target, field);
         brain_shows(world, e.y, rows->target, field);
     } else {

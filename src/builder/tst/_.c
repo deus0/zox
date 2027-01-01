@@ -7,6 +7,7 @@
 #include "sample.c"
 #include "every.c"
 #include "reload.c"
+#include "preview.c"
 
 static byte builder_tst_ready(ecs* world) {
     (void) world;
@@ -28,6 +29,8 @@ void zox_tsts_builder(void) {
     }
     zox_tst_add("builder_sample", builder_sample_ready, builder_sample_check, 20);
     zox_tst_set_setup("builder_sample", NULL, 1);
+    zox_tst_add("builder_preview", builder_preview_ready, builder_preview_check, 10);
+    zox_tst_set_setup("builder_preview", NULL, 1);
     zox_tst_add("builder_every", builder_every_ready, builder_every_check, 20);
     zox_tst_set_setup("builder_every", NULL, 1);
     zox_tst_add("builder_reload", builder_reload_ready, builder_reload_check, 20);

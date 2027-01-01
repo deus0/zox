@@ -1,3 +1,8 @@
+// let go after a drag, it isn't clicked (eve/nodegraph_drag.c)
+static byte nodegraph_was_dragged(ecs* world, entity window, entity e) {
+    return window && zox_get_link(world, window, NodegraphDragLink) == e;
+}
+
 static void button_event_nodegraph_start(ecs* world, ClickEventData event) {
     const entity window = zox_get_parent_by_id(world, event.clicked, zox_id(NodegraphUI));
     if (window) {
@@ -16,6 +21,9 @@ void button_event_nodegraph_node(ecs* world, ClickEventData event) {
     const entity node = zox_getv(event.clicked, Target);
     const entity window = zox_get_parent_by_id(world, event.clicked, zox_id(NodegraphUI));
     const entity graph = window ? zox_getv(window, Target) : 0;
+    if (nodegraph_was_dragged(world, window, event.clicked)) {
+        return;
+    }
     if (graph && zox_get_link(world, window, NodegraphSourceLink) == graph && zox_has(node, Node)) {
         if (nodegraph_change_entry(world, graph, node)) {
             zox_unlink(world, window, NodegraphSourceLink, graph);
@@ -34,7 +42,7 @@ void button_event_nodegraph_node(ecs* world, ClickEventData event) {
 static void button_event_nodegraph_execution(ecs* world, ClickEventData event) {
     const entity window = zox_get_parent_by_id(world, event.clicked, zox_id(NodegraphUI));
     const entity node = zox_get_link(world, event.clicked, NodegraphSocketLink);
-    if (!window || !zox_valid(node)) {
+    if (!window || !zox_valid(node) || nodegraph_was_dragged(world, window, event.clicked)) {
         return;
     }
     const entity source = zox_get_link(world, window, NodegraphSourceLink);
@@ -61,11 +69,7 @@ static void nodegraph_commit_value(ecs* world, entity window, entity target, ent
         }
         node_graph_edited(world, target);
     } else {
-        byte count;
-        nodegraph_value_options(world, target, &count);
-        double selection;
-        if ((count && !nodegraph_parse_values(text, &selection, 1, 0, count - 1, 1)) ||
-            !nodegraph_edit_value(world, target, text)) {
+        if (!nodegraph_set_value(world, target, text)) {
             return;
         }
     }
@@ -108,23 +112,32 @@ static void button_event_nodegraph_properties(ecs* world, ClickEventData event) 
     }
 }
 
+// an input wired in a window, as it's clicked or a wire's dropped on it: 0 if it doesn't take it
+byte nodegraph_window_wire(ecs* world, entity window, entity input, entity source) {
+    if (!nodegraph_wire(world, input, source)) {
+        return 0;
+    }
+    zox_set_link(world, window, NodegraphSourceLink, 0);
+    const entity graph = zox_getv(window, Target);
+    if (nodegraph_affects_preview(world, graph, input)) {
+        nodegraph_window_preview(world, window, graph, zox_getv(window, NodegraphPreviewSeed));
+    }
+    return 1;
+}
+
 // a pin clicked: an input wires to the window's chosen source, an output becomes the source
 void button_event_nodegraph_pin(ecs* world, ClickEventData event) {
     const entity window = zox_get_parent_by_id(world, event.clicked, zox_id(NodegraphUI));
     const entity socket = zox_get_link(world, event.clicked, NodegraphSocketLink);
     const entity pin = socket ? socket : zox_getv(event.clicked, Target);
-    if (!window || !zox_valid(pin)) {
+    if (!window || !zox_valid(pin) || nodegraph_was_dragged(world, window, event.clicked)) {
         return;
     }
     const entity source = zox_get_link(world, window, NodegraphSourceLink);
-    if (zox_has(pin, NodeInput) && zox_valid(source)) {
-        if (!nodegraph_wire(world, pin, source)) {
+    if (zox_has(pin, NodeInput)) {
+        // with nothing to wire it's only pressed, a drag from it starts
+        if (!zox_valid(source) || !nodegraph_window_wire(world, window, pin, source)) {
             return;
-        }
-        zox_unlink(world, window, NodegraphSourceLink, source);
-        const entity graph = zox_getv(window, Target);
-        if (nodegraph_affects_preview(world, graph, pin)) {
-            nodegraph_window_preview(world, window, graph, zox_getv(window, NodegraphPreviewSeed));
         }
     } else if (zox_has(pin, NodeOutput)) {
         zox_set_link(world, window, NodegraphSourceLink, pin);
@@ -132,14 +145,30 @@ void button_event_nodegraph_pin(ecs* world, ClickEventData event) {
     nodegraph_window_refresh(world, window);
 }
 
-// a variable clicked: inspected, and the source for the next input clicked
+// a variable clicked, or where it's placed: inspected, and the source for the next input clicked
 void button_event_nodegraph_variable(ecs* world, ClickEventData event) {
     const entity window = zox_get_parent_by_id(world, event.clicked, zox_id(NodegraphUI));
     const entity socket = zox_get_link(world, event.clicked, NodegraphSocketLink);
-    const entity variable = socket ? socket : zox_getv(event.clicked, Target);
-    inspector_select_target(world, event.clicker, variable);
+    const entity source = socket ? socket : zox_getv(event.clicked, Target);
+    if (!zox_valid(source) || nodegraph_was_dragged(world, window, event.clicked)) {
+        return;
+    }
+    inspector_select_target(world, event.clicker, zox_has(source, VariableReference) ?
+        zox_get_link(world, source, VariableLink) : source);
     if (window) {
-        zox_set_link(world, window, NodegraphSourceLink, variable);
+        zox_set_link(world, window, NodegraphSourceLink, source);
+        nodegraph_window_refresh(world, window);
+    }
+}
+
+// a variable's tag on a pin clicked: inspected, and it lit up wherever it's used. It never wires, the pin's name does
+static void button_event_nodegraph_reference(ecs* world, ClickEventData event) {
+    const entity window = zox_get_parent_by_id(world, event.clicked, zox_id(NodegraphUI));
+    const entity pin = zox_getv(event.clicked, Target);
+    const entity variable = zox_valid(pin) ? zox_get_link(world, pin, VariableLink) : 0;
+    if (window && variable) {
+        inspector_select_target(world, event.clicker, variable);
+        zox_set_link(world, window, NodegraphSelectedLink, variable);
         nodegraph_window_refresh(world, window);
     }
 }
@@ -155,8 +184,16 @@ void nodegraph_value_submit_event(iter* it) {
         if (zox_has(field, BrainField)) {
             brain_field_submit(world, window, field, text);
         } else {
-            nodegraph_commit_value(world, window, zox_getv(field, Target),
-                zox_get_link(world, field, NodegraphPropertyLink), text);
+            const entity target = zox_getv(field, Target);
+            if (!zox_has(field, NodegraphVariableName)) {
+                nodegraph_commit_value(world, window, target, zox_get_link(world, field, NodegraphPropertyLink), text);
+                if (zox_valid(target) && zox_has(target, NodeVariable) && field == input_field_focus) {
+                    input_field_unfocus(world);     // done: kept as it's drawn again otherwise (ins/variables.c)
+                }
+            } else if (window && nodegraph_rename_variable(world, target, text)) {
+                input_field_unfocus(world);
+                nodegraph_window_refresh(world, window);
+            }
         }
         free(text);
     }

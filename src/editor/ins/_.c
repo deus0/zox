@@ -2,6 +2,7 @@
 #include "window.c"
 #include "inspector.c"
 #include "nodegraph/_.c"
+#include "variables.c"
 #include "hierarchy.c"
 #include "files.c"
 #include "music.c"

@@ -35,7 +35,7 @@ static void brain_fill_neuron(NodegraphFill* fill, NodegraphViewNode node) {
         zox_id(PanelHeader)), e, says);
     for (int side = 0; side < 2; side++) {
         const entity socket = nodegraph_action_socket(world, list, (int2) { at.x + (side ? 1 : -1) * brain_card.x / 2, at.y },
-            side && fill->source == e ? nodegraph_chosen_color : nodegraph_socket_color, e, (ClickEvent) { button_event_brain_socket });
+            side && fill->source == e ? nodegraph_chosen_color : nodegraph_socket_color, e, side, (ClickEvent) { button_event_brain_socket });
         if (side) {
             zox_add(socket, NodegraphExecOutput);
         }

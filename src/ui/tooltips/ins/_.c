@@ -7,8 +7,8 @@ entity spawn_tooltip(
     entity zevice)
 {
     // Sizing
-    byte font_size = 5 * ui_scale;
-    byte2 padding = (byte2) { 3 * ui_scale, 2  * ui_scale };
+    byte font_size = tooltip_font();
+    byte2 padding = tooltip_padding();
     int2 position = (int2) { -2 * ui_scale, -2 * ui_scale };
     // Misc
     entity parent = canvas;

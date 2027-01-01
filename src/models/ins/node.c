@@ -12,9 +12,16 @@ entity spawn_model_graph(ecs* world, entity parent, const char* name, entity fir
     return graph;
 }
 
-// an empty model graph, no parent (node_graph_spawn_new: an editor's New > Graph), its size variable
+// an empty model graph, no parent, its size variable: a file's is read into it (io/lines.c)
 entity spawn_model_graph_new(ecs* world, const char* name) {
     return spawn_model_graph(world, 0, name, 0);
+}
+
+entity spawn_node_model_end(ecs* world);
+
+// one to edit (node_graph_spawn_new, an editor's New > Graph): its output's there, what's linked after Start goes before it
+entity spawn_model_graph_edited(ecs* world, const char* name) {
+    return spawn_model_graph(world, 0, name, spawn_node_model_end(world));
 }
 
 // a model node's kind (its tag, ModelFillNode) and name (ZoxName) for the editor's graph view, from the tag's:

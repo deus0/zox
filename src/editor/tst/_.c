@@ -238,6 +238,8 @@ void zox_tst_editor_setup(void) {
 #include "hierarchy_prefabs.c"
 #include "inspector_tooltip.c"
 #include "nodegraph_view.c"
+#include "nodegraph_wires.c"
+#include "nodegraph_variables.c"
 #include "nodegraph_sounds.c"
 #include "nodegraph_capture.c"
 #include "music_editor.c"
@@ -267,6 +269,16 @@ void zox_tsts_editor() {
     zox_tst_add("nodegraph_format", zox_tst_nodegraph_layout_ready, zox_tst_nodegraph_format_check, 20);
     zox_tst_add("nodegraph_pins", zox_tst_nodegraph_layout_ready, zox_tst_nodegraph_pins_check, 20);
     zox_tst_add("nodegraph_entries", zox_tst_nodegraph_layout_ready, zox_tst_nodegraph_entries_check, 20);
+    zox_tst_add("nodegraph_routes", zox_tst_nodegraph_layout_ready, zox_tst_nodegraph_routes_check, 20);
+    zox_tst_add("nodegraph_references", zox_tst_nodegraph_references_ready, zox_tst_nodegraph_references_check, 40);
+    zox_tst_add("nodegraph_variables", zox_tst_nodegraph_variables_ready, zox_tst_nodegraph_variables_check, 60);
+    zox_tst_set_args("nodegraph_variables", "--window 1920x1080");   // room for the panel beside the nodes
+    zox_tst_add("nodegraph_spread", zox_tst_nodegraph_spread_ready, NULL, 20);
+    zox_tst_add("nodegraph_follow", zox_tst_nodegraph_follow_ready, NULL, 40);
+    zox_tst_set_args("nodegraph_follow", "--window 1920x1080");
+    zox_tst_add("nodegraph_variables_list", zox_tst_nodegraph_variables_list_ready, zox_tst_nodegraph_variables_list_check, 60);
+    zox_tst_set_args("nodegraph_variables_list", "--window 1280x720");
+    zox_tst_add("graph_command", zox_tst_graph_command_ready, NULL, 40);
     zox_tst_add("nodegraph_regeneration", zox_tst_nodegraph_regeneration_ready, NULL, 40);
     zox_tst_add("nodegraph_edit", zox_tst_nodegraph_edit_ready, zox_tst_nodegraph_edit_check, 40);
     zox_tst_add("nodegraph_values", zox_tst_nodegraph_values_ready, zox_tst_nodegraph_values_check, 40);
@@ -287,7 +299,7 @@ void zox_tsts_editor() {
     zox_tst_add("inspector_search", zox_tst_inspector_search_ready, zox_tst_hierarchy_search_check, 20);
     static const char* app_tests[] = {
         "editor_menubar", "hierarchy_big", "hierarchy_spawned", "hierarchy_slots_hidden",
-        "inspector_shrink", "hierarchy_prefabs", "inspector_tooltip", "nodegraph_view", "nodegraph_edit", "nodegraph_values", "nodegraph_save", "nodegraph_sounds", "music_editor", "nodegraph_regeneration", "graph_files", "title_icon", "editor",
+        "inspector_shrink", "hierarchy_prefabs", "inspector_tooltip", "nodegraph_view", "nodegraph_references", "nodegraph_follow", "nodegraph_variables", "nodegraph_variables_list", "nodegraph_edit", "nodegraph_values", "nodegraph_save", "nodegraph_sounds", "music_editor", "nodegraph_regeneration", "graph_files", "title_icon", "editor",
         "hierarchy_fold", "hierarchy_roots", "file_window", "file_window_resources", "hierarchy_search",
         "files_search", "inspector_search"
     };

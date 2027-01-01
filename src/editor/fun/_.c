@@ -43,3 +43,5 @@ entity canvas_toggle_ui(
 #include "inspector.c"
 #include "theme.c"
 #include "icons.c"
+#include "nodegraph_keep.c"
+#include "nodegraph_route.c"

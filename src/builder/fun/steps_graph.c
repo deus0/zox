@@ -12,8 +12,12 @@ static void builder_graph_steps(builder_run* run, entity graph, builder_place or
         const StackRun turn = { world, &stack->steps[i], numbers, stack->variables_count, 0, stack, by };
         const entity kind = node_kind(world, turn.step->node);
         const builder_step step = { run, &turn, values, &origin };
+        const int pieces = run->pieces_count;
         if (kind && zox_has(kind, BuilderKind)) {
             zox_get(kind, BuilderKind)->step(&step);
+            if (run->preview && !by) {
+                builder_step_picture(&step, pieces);
+            }
         } else if (!node_number_step(&turn, numbers)) {
             builder_refuse(&step, "a build has no such node");
         }

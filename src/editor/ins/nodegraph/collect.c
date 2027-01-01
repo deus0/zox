@@ -50,6 +50,8 @@ typedef struct {
     int width;
     int pin_width[2];
     byte properties_open;
+    int2 at;        // where it's drawn: its place, clear of the others' cards (nodegraph_spread)
+    int below;      // its card's, under at
 } NodegraphViewNode;
 
 zoxel_dynamic_array(NodegraphViewNode)
@@ -192,4 +194,9 @@ static byte nodegraph_has_stack_room(ecs* world, entity graph) {
 // a graph's end: nothing follows it
 static byte nodegraph_terminal(ecs* world, entity node) {
     return zox_has(node, ModelEndNode) || zox_has(node, TextureOutputNode) || zox_has(node, SoundOutputNode);
+}
+
+// one that shows what its graph makes, a picture
+static byte nodegraph_pictured(ecs* world, entity node) {
+    return nodegraph_terminal(world, node) && !zox_has(node, SoundOutputNode);
 }

@@ -42,7 +42,7 @@ entity find_node_kind(ecs* world, const entity_array_d* kinds, const char* word,
 }
 
 // the pin of a node's kind that has role, as its lines have it: NULL if it has none
-static const NodeLineInput* node_kind_pin(ecs* world, entity node, entity role) {
+const NodeLineInput* node_kind_pin(ecs* world, entity node, entity role) {
     const entity kind = node_kind(world, node);
     const NodeLine* line = kind ? zox_get(kind, NodeLine) : NULL;
     for (byte i = 0; line && i < line->count; i++) {

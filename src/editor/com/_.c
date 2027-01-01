@@ -15,19 +15,37 @@ zox_tag(NodegraphExecOutput);   // a socket an execution wire leaves from
 zox_tag(NodegraphPreviewLink);  // what the preview runs on, its steps under it
 zox_tag(NodegraphPreviewGraphLink); // the copy of the graph it runs
 zoxc_byte(NodegraphPreviewPending); // a run waiting to start (ins/nodegraph/preview.c)
-zox_tag(NodegraphSelectedLink); // the node clicked last: its step drawn bigger
+zox_tag(NodegraphSelectedLink); // the node clicked last, its step drawn bigger, or the variable, its uses lit up
 zoxc_lint(NodegraphPreviewSeed);    // its preview's seed (the menu's "next seed")
+zox_tag(NodegraphVariables);    // the variables' panel over the view (ins/variables.c)
+zox_tag(NodegraphVariablesRow); // a part of it that changes with its search
+zox_tag(NodegraphVariablesList);    // the area its list scrolls in
+zox_tag(NodegraphVariablesHidden);  // a window's is closed to its title
+zox_tag(NodegraphVariablesAdding);  // its + is open: the types to add
+zox_tag(NodegraphSearchFirst);  // what Enter in the variables' search picks
+zox_tag(NodegraphNamedLink);    // a window's variable just added, its name typed in next
+zox_tag(NodegraphDragCopy);     // a variable's row dragged, with the pointer
+zox_tag(NodegraphVariableName); // a field of a variable's name
+zox_tag(NodegraphSearch);       // a search field: the variables' or the create menu's
+zox_tag(NodegraphDrag);         // dragged on the view: a variable, a pin, a node (eve/nodegraph_drag.c)
+zox_tag(NodegraphDragLink);     // a window -> what's dragged on it, past a click's shake, till it's redrawn
+zox_tag(NodegraphDragWire);     // the wire from a dragged pin to the pointer
+zox_tag(NodegraphDropLink);     // a create menu's item, and the node it made -> the pin it was dropped from
 zox_tag(NodegraphStepsHidden);  // its steps' icons folded away (the menu's "hide steps")
 zox_tag(NodegraphValueField);   // a variable's value typed in, set on Enter (its Target the variable)
 zox_tag(NodegraphPropertyLink); // a field -> its component, a properties header -> its node
 zox_tag(NodegraphCollapsedLink);    // a window -> the nodes with their properties folded
 zox_tag(NodegraphStepIcon);     // a step drawn on its card
 zox_tag(NodegraphPlay);         // a sound node's wave, clicked it plays (ins/nodegraph/wave.c)
+zox_tag(NodegraphWave);         // its picture
 zox_tag(NodegraphPlaySymbol);   // the play or pause over it
 zox_tag(NodegraphSoundLink);    // a window -> the sound it plays; that sound, a wave -> its node
 zox_tag(NodegraphCard);         // a node's panel
 zox_tag(NodegraphCapture);      // a window drawn once for a picture: no preview of its own
+zox_tag(NodegraphFollow);       // a window edited by lines (/graph): it stays fitted to its graph till it's panned, zoomed or dragged on
+zoxc_int3(NodegraphFitted);     // a window's view as it was last fitted: its scroll, its zoom in hundredths
 zoxc_byte(NodegraphMenuKind);     // a menu item: 0 a variable, else a registered node kind (add_graph_node_kind) + 1, or an action
+zoxc_lint(NodegraphKey);     // what a part of the view is, and of what: drawn again it's kept (fun/nodegraph_keep.c)
 zoxc_byte(NodegraphRedraw);     // a redraw pending or its panels being placed (written in place): requests in one frame draw it once
 // the music editor, a tab showing its Target's notes (ins/music.c)
 #define music_editor_instruments 12
@@ -83,17 +101,35 @@ void zox_components_editor(ecs* world) {
     zoxd_byte(NodegraphPreviewPending);
     zoxd_nf_link(NodegraphSelectedLink);
     zoxd_lint(NodegraphPreviewSeed);
+    zoxd_tag(NodegraphVariables);
+    zoxd_tag(NodegraphVariablesRow);
+    zoxd_tag(NodegraphVariablesList);
+    zoxd_tag(NodegraphSearchFirst);
+    zoxd_nf_link(NodegraphNamedLink);
+    zoxd_tag(NodegraphDragCopy);
+    zoxd_tag(NodegraphVariablesHidden);
+    zoxd_tag(NodegraphVariablesAdding);
+    zoxd_tag(NodegraphVariableName);
+    zoxd_tag(NodegraphSearch);
+    zoxd_tag(NodegraphDrag);
+    zoxd_nf_link(NodegraphDragLink);
+    zoxd_tag(NodegraphDragWire);
+    zoxd_nf_link(NodegraphDropLink);
     zoxd_tag(NodegraphStepsHidden);
     zoxd_tag(NodegraphValueField);
     zoxd_nf_link(NodegraphPropertyLink);
     zoxd_nf_links(NodegraphCollapsedLink);
     zoxd_tag(NodegraphStepIcon);
     zoxd_tag(NodegraphPlay);
+    zoxd_tag(NodegraphWave);
     zoxd_tag(NodegraphPlaySymbol);
     zoxd_nf_link(NodegraphSoundLink);
     zoxd_tag(NodegraphCard);
     zoxd_tag(NodegraphCapture);
+    zoxd_tag(NodegraphFollow);
+    zoxd_int3(NodegraphFitted);
     zoxd_byte(NodegraphMenuKind);
+    zoxd_lint(NodegraphKey);
     zoxd_byte(NodegraphRedraw);
     zoxd(MusicEditorView);
     zoxd_tag(MusicEditor);

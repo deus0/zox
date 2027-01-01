@@ -13,5 +13,6 @@ entity spawn_prefab_nodegraph_window(ecs *world, entity p) {
     zox_add(e, NodegraphUI);
     zox_setv(e, ElementFontSize, 16);
     zox_setv(e, NodegraphRedraw, 0);
+    zox_setv(e, NodegraphFitted, int3_zero);
     return e;
 }

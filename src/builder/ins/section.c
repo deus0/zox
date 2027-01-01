@@ -1,11 +1,5 @@
 // A section spawned as what's drawn already: a lit mesh (spawn_lit_mesh), or a textured one with a texture (spawn_cube_textured_with_shader)
 
-// the sun's light on a surface, as the lit shaders work it out for a flat face: soft normals have it in their corners, and so has what's seen through
-static float builder_lit(float3 normal, float2 lost) {
-    const float sun = float_max(0, float3_dot(normal, float3_normalize(render_sun_direction)));
-    return float_min(1, render_ambient_light.x * (1 - lost.x) + render_sun_light.x * sun * (1 - lost.y));
-}
-
 // whether its faces are lit as they're drawn, wherever they're turned: flat ones, not seen through
 static inline byte builder_section_lit(const builder_section* section, const builder_material* material) {
     return !section->smooth && material->alpha >= 1;

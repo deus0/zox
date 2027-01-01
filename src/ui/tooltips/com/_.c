@@ -5,6 +5,16 @@ typedef struct  {
     entity data;
 } TooltipEventData;
 
+// its letters at the uis' scale, never too small to read: a small scale's were 5 pixels
+#define tooltip_font_least 14
+static inline byte tooltip_font() {
+    return int_max(5 * ui_scale, tooltip_font_least);
+}
+
+static inline byte2 tooltip_padding() {
+    return (byte2) { tooltip_font() * 3 / 5, tooltip_font() * 2 / 5 };
+}
+
 zox_tag(Tooltip);
 zox_tag(Tooltipper);
 zox_tag(TooltipLink);

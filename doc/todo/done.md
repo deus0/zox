@@ -1,7 +1,24 @@
 # Done
 Finished work, newest first: what was done, the cause and the fix. Technical writeups are in [features/](../features/_.md).
 
-**Contents:** [12-31](#2026-12-31) · [12-30](#2026-12-30) · [12-29](#2026-12-29) · [12-28](#2026-12-28) · [12-27](#2026-12-27) · [12-26](#2026-12-26) · [12-25](#2026-12-25) · [12-24](#2026-12-24) · [12-23](#2026-12-23) · [12-22](#2026-12-22) · [12-21](#2026-12-21) · [12-19](#2026-12-19) · [12-15](#2026-12-15) · [12-14](#2026-12-14) · [12-12](#2026-12-12) · [12-11](#2026-12-11) · [12-10](#2026-12-10) · [12-09](#2026-12-09) · [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
+**Contents:** [01-01](#2027-01-01) · [12-31](#2026-12-31) · [12-30](#2026-12-30) · [12-29](#2026-12-29) · [12-28](#2026-12-28) · [12-27](#2026-12-27) · [12-26](#2026-12-26) · [12-25](#2026-12-25) · [12-24](#2026-12-24) · [12-23](#2026-12-23) · [12-22](#2026-12-22) · [12-21](#2026-12-21) · [12-19](#2026-12-19) · [12-15](#2026-12-15) · [12-14](#2026-12-14) · [12-12](#2026-12-12) · [12-11](#2026-12-11) · [12-10](#2026-12-10) · [12-09](#2026-12-09) · [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
+
+## 2027-01-01
+- 2027-01-01 [editor] a pin's or a variable's dot pointed at in the nodegraph says its type and what's on it, and a build's types have names and colours (geometry, mesh, material, place): all its
+  variables' dots were the same grey. Tooltips' letters are 14 pixels at least, at a small UI scale they were 5 and couldn't be read ([graphs.md](../editor/graphs.md), tst nodegraph_view)
+- 2027-01-01 [editor] a click in the nodegraph blinked all of it: a redraw deleted every part and spawned it again, blank till its texture was drawn. Each part has a key now: what's the same stays, what differs is
+  moved, sized, coloured or worded in place, and only what came or went spawns or goes (`fun/nodegraph_keep.c`, tst nodegraph_variables_list). A brain's graph is still made again whole
+- 2027-01-01 [editor] a new model graph has its output node, and that shows what the graph makes (**empty** till it does): a Result box used to come up by itself, blank for a fill with no colors before it, which is
+  grey now ([graphs.md](../editor/graphs.md#a-new-graph), tst nodegraph_entries)
+- 2027-01-01 [builder] a build's graph shows its steps in the nodegraph: a picture under each node of the shape as it is after it, nothing spawned in the world for it
+  ([graphs.md](../editor/graphs.md#looking-around), tst builder_preview)
+- 2027-01-01 [editor] the nodegraph's variables are named in tags on the pins that read and write them, no wires across the graph to their list, and a tag clicked lights up each use. What a
+  node writes read as what it read. The other wires go round the cards, moved ones too, by where they are and no longer by column (tst nodegraph_references, nodegraph_routes)
+- 2027-01-01 [editor] the nodegraph's variables in a list that scrolls, each unfolded by its arrow, searched by name, type or value; + searches the types
+  ([graphs.md](../editor/graphs.md#variables), tst nodegraph_variables_list). Nodes put over each other are drawn apart (tst nodegraph_spread)
+- 2027-01-01 [editor] the nodegraph's variables are in a panel that folds away: new ones, a search, their names and values, dragged onto a pin or onto the graph. Nodes and wires are dragged too, a wire let go over nothing
+  searches what it could go to ([graphs.md](../editor/graphs.md#variables), tst nodegraph_variables)
+- 2027-01-01 [editor] `/graph` edits a graph by lines while the game runs, headless too, by the functions the window's clicks use ([graphs.md](../editor/graphs.md#by-commands), tst graph_command)
 
 ## 2026-12-31
 - 2026-12-31 [ui] files_move is `mask_moves`: a canvas, a mask and a row and no editor. It was red on CI at 2.03 pixels of rounding over its 2, and a row always a frame behind passed it, its first place taken once it moved

@@ -98,7 +98,7 @@ bash bsh/tool.sh play stop
 | `cubes` | a red cube above the view's middle, a blue one below: which way up the view is drawn (gone in 60s) |
 | `options` | opens the options window, as the main menu's Options button does |
 | `mode hands\|controllers` | XR virtual hands (hand tracking: the aim, a pinch `pad rt`/`pad lt`, a grasp `pad rb`/`pad lb`; sticks and face buttons dropped) or virtual controllers (the default) |
-| `/<command>` | a terminal command ([terminal.md](terminal.md)), its reply too |
+| `/<command>` | a terminal command ([terminal.md](terminal.md)), its reply too: `/graph show desk` ([graphs.md](../editor/graphs.md#by-commands)) |
 
 XR: `bash bsh/tool.sh play start --xr-sim` plays the simulator. On a headset (a `--tests` build), set
 `adb shell setprop debug.zoxel.control /data/user/0/org.zoxel.xr.debug/files/control` (and `debug.zoxel.autostart continue`:

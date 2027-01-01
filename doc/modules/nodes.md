@@ -70,15 +70,19 @@ zox_setv(own, IntValue, n + 1);
 - Names are found by a scan of the children: graphs have a few
 
 To look at a graph: select it (or any node in it) in the editor's hierarchy, then the inspector's "open graph" row:
-its nodes as panels with their pins, links and wires as lines, variables down the left, a pan view (right drag,
+its nodes as panels with their pins, links and wires as lines, variables in a panel of their own and named on the pins that use them, a pan view (right drag,
 wheel). To edit it: right click (without dragging) for the create menu (a variable, or a kind a module registered with
-`add_node_kind`, models' "shape3"), then click an output pin or a variable and an input pin to wire them; a created
+`add_node_kind`, models' "shape3"), then drag from an output pin or a variable to an input pin to wire them; a created
 node goes into the chain before the node it feeds (`insert_node_before`). A model graph shows each node's step as
 an icon over it (a preview run, `node_preview_spawn`). Its menu saves the graph to res/graphs/<name>.graph and opens
 the saved one (`save_nodegraph`, `load_nodegraph`: any module's nodes, their plain data components saved as bytes). A
 graph's hierarchy row (or a node's in one) right clicked: open graph, save graph; a .graph clicked in Files loads and
 opens it; New > Graph in the menubar makes an empty one (`tst graph_files`). A realm's graphs: `bash bsh/tool.sh
 view_graph`.
+
+A variable placed on the graph is a `VariableReference` child of it: its `VariableLink` the variable, its `NodegraphPlace` where. Only
+a view: an input wired from it has its own `VariableLink` straight to the variable, as ever, and a `ReferenceLink` to where its wire is
+drawn from. So running a graph never looks at one. Edits from a shell: [/graph](../editor/graphs.md#by-commands).
 
 `NodeLink` **must** be many. When it was exclusive, every branch kept only the last node linked to it,
 so has quest always took its true path (`tst node_graphs` checks this).

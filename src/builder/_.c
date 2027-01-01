@@ -27,6 +27,7 @@ void import_builder(ecs* world) {
     zox_components_builder(world);
     set_builder_nodes(world);
     spawn_builder_source(world, "cube", cube2_vertices, cube2_vertices_length, cube2_uvs, cube2_indicies, cube2_indicies_length);
+    add_node_preview(spawn_builder_preview);
     zox_systems_builder(world);
 #ifdef zox_tests
     zox_tsts_builder();
