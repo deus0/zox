@@ -23,7 +23,6 @@ static byte zox_tst_stream_end_gate_ready(ecs* world) {
         world_height_default = 0;
         terrain = zox_new();
         zox_add(terrain, Loading);
-        zox_setv(terrain, StreamEndEvent, NULL);
         zox_setv(terrain, TerrainSpawnQueue, 0);
         ChunkLinks links = { .value = create_int3_hashmap(1) };
         zox_set_ptr(terrain, ChunkLinks, links);
@@ -62,7 +61,6 @@ static byte zox_tst_stream_end_meshes_ready(ecs* world) {
         world_height_default = 0;
         terrain = zox_new();
         zox_add(terrain, Loading);
-        zox_setv(terrain, StreamEndEvent, NULL);
         zox_setv(terrain, TerrainSpawnQueue, 0);
         ChunkLinks links = { .value = create_int3_hashmap(1) };
         zox_set_ptr(terrain, ChunkLinks, links);
@@ -113,7 +111,6 @@ static byte zox_tst_stream_end_unseen_ready(ecs* world) {
         world_height_default = 0;
         terrain = zox_new();
         zox_add(terrain, Loading);
-        zox_setv(terrain, StreamEndEvent, NULL);
         zox_setv(terrain, TerrainSpawnQueue, 0);
         ChunkLinks links = { .value = create_int3_hashmap(1) };
         zox_set_ptr(terrain, ChunkLinks, links);

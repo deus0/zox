@@ -43,12 +43,10 @@ void stream_end_system(iter* it) {
     zox_sys_begin();
     zox_sys_in(ChunkLinks);
     zox_sys_in(TerrainSpawnQueue);
-    zox_sys_in(StreamEndEvent);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(ChunkLinks, chunks);
         zox_sys_i(TerrainSpawnQueue, queue);
-        zox_sys_i(StreamEndEvent, event);
         if (!chunks->value || !chunks->value->size) {
             continue;
         }
@@ -131,10 +129,6 @@ void stream_end_system(iter* it) {
             continue;
         }
         zox_remove(e, Loading);
-        // we should check if all chunks have finished here
-        if (event->value) {
-            (*event->value)(world, e);
-        }
         if (dbg_log) {
             zox_log("Terrain Loaded: chunks: [%i]", chunks_loaded);
         }

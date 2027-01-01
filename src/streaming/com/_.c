@@ -12,7 +12,6 @@ zoxc_int(StreamRow);    // the next row of columns its terrain queues (centre fi
 zoxc_int3(StreamSwept); // the StreamPosition its last sweep was from: a sweep starts when they differ
 zoxc_byte(StreamerFar);  // chunk columns it streams round it when fewer than terrain_lod_far, 0 all of those
 #define stream_swept_none ((int3) { INT32_MIN, INT32_MIN, INT32_MIN })
-zoxc_function(StreamEndEvent, void, ecs*, const entity);
 #include "queue.c"
 
 // its settings, each its own tag (a setting's observer finds it by it, not its name)
@@ -38,7 +37,6 @@ void zox_components_streaming(ecs *world) {
     zoxd_int(StreamRow);
     zoxd_int3(StreamSwept);
     zoxd_byte(StreamerFar);
-    zoxd(StreamEndEvent);
     // Queue
     define_terrain_spawn_queue(world);
 }

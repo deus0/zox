@@ -1,5 +1,3 @@
-#include "load.c"
-
 static void process_launch_voxel_terrains(iter* it) {
     zox_sys_world();
     for (int i = 0; i < it->count; i++) {

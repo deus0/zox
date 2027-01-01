@@ -26,7 +26,7 @@ Code to restructure, cleanup and optimizations. New features are in [next.md](ne
     gizmo, pan view, journal prepare, character save (it adds `PlaceMoved`, `character_save_event` tells the journal at the merge), wrist stats
   - Wait for a call through a pointer that may create: `timed_event_system` (`delay_spawn_menu_realm`), `sphere_collide_system` (the pickup's
     overlap makes a delay entity), `navigation_slider_system` (SlideEvent), `navigation_tabs_system` (a tab's ClickEvent), `stream_end_system`
-    (StreamEndEvent, and three globals the load bar reads: they should be components of the terrain)
+    (three globals the load bar reads: they should be components of the terrain)
   - Wait for a shared write: `dungeon_block_system` (a chunk's `VoxelNodeQueue`, tst queue_threads crashed unlocked), `map_view_system` (a
     tunk's `TunkMapColors`, the tunk should make its own), `item_activate_system` and `item_swing_system` (`skeleton_swing_begin` writes where
     `swing_mark_system` reads, an ask the skeleton answers), `chunk_edits_collect_system` (many chunks append to one terrain's new edits),
@@ -80,7 +80,7 @@ is next, 50 at a time). Smallest first, an item is open only while live code sti
 - Lit meshes' sun is three globals (`render_sun_direction`, `render_sun_light`, `render_ambient_light`,
   src/rendering/set/light.c) set as uniforms in vox_render.c for colored3D_lit: make it a light source entity (the
   realm's `Sun`, day and night), read through the camera's view block, and the globals go; tst lit sets its own sun
-- Events: StreamEndEvent (8 uses, and other function events) to observers
+- Events: the function events left (ClickEvent, SlideEvent, `zoxc_function`) to observers
 - Block model spawning out of the block_vox_meta functions (`spawn_block_vox_meta` still takes a SpawnBlock struct,
   models/ins/block_meta.c)
 - Tooltip systems: a deselect closes by an observer (Deselect), none yet (tooltip_deselect_system is a system); the
@@ -535,7 +535,7 @@ it, an Update variant tag the update systems read as a [none] term)
 
 ### Bodies and Animations
 
-- Tweens: an AnimationEndEvent (a function, like StreamEndEvent) called when one ends, AnimationDeletesTarget becomes
+- Tweens: an AnimationEndEvent (a function) called when one ends, AnimationDeletesTarget becomes
   one handler of it (ui_pop_out passes a delete), anything can react to an animation finishing
 - ChunkSize as a byte3
 
