@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Modules that depend on many others, flagged to be looked at: it never fails (doc/lint/dependencies.md, written by --save)
+# How modules depend on each other, run by bash bsh/tst.sh lint_deps
+#  - a loop fails: a module that uses another which uses it back, straight or through others. The one from before is in known_loops
+#  - those that depend on many are flagged to be looked at, that never fails (doc/lint/dependencies.md, written by --save)
 #   bash bsh/lint/deps.sh                 the modules over the limit
 #   bash bsh/lint/deps.sh --list vodes    what a module uses of each other one: how many names, the names, a place
 #   bash bsh/lint/deps.sh --save          the page written again
@@ -13,13 +15,14 @@ set -euo pipefail
 export LC_ALL=C
 cd "$(dirname "$0")/../.."
 basics="_ maths collections transforms timing"
+known_loops="cameras rendering"     # user provider, the link to cut
 limit=8 save=0 module=
 while (( $# )); do
     case $1 in
         --save) save=1 ;;
         --limit) limit=${2:?--limit <n>}; shift ;;
         --list) module=${2:?--list <module>}; shift ;;
-        *) sed -n '2,12p' "$0" >&2; exit 2 ;;
+        *) sed -n '2,15p' "$0" >&2; exit 2 ;;
     esac
     shift
 done
@@ -27,9 +30,8 @@ done
 [[ -z ${module} || -f src/${module}/_.c ]] || { echo "!! no module [${module}]" >&2; exit 2; }
 
 # user, provider, name, place, kind: a name once, where it's first used
-found=$(bash bsh/devops/module_deps.sh --kinds | awk -F'\t' -v basics="${basics}" '
-    BEGIN { count = split(basics, list, " "); for (i = 1; i <= count; i++) basic[list[i]] = 1 }
-    $3 != "ecs" && $1 != "debug" && !($2 in basic) && $5 !~ /\/(tst|dbg)\// && $4 !~ /^zox_tst_/ && !seen[$1, $2, $4]++ { print $1 "\t" $2 "\t" $4 "\t" $5 "\t" $3 }' | sort)
+found=$(bash bsh/devops/module_deps.sh --kinds | awk -F'\t' '
+    $3 != "ecs" && $1 != "debug" && $2 != "_" && $5 !~ /\/(tst|dbg)\// && $4 !~ /^zox_tst_/ && !seen[$1, $2, $4]++ { print $1 "\t" $2 "\t" $4 "\t" $5 "\t" $3 }' | sort)
 # those the module truly uses: called, or named somewhere and not a local of its own
 mapfile -t sources < <(find src -name '*.c' | grep -vE '/(tst|dbg)/')
 links=$(awk -F'\t' '
@@ -54,11 +56,12 @@ links=$(awk -F'\t' '
     }
     END { for (i = 1; i <= rows; i++) if (key[i] in called || (key[i] in named && !(key[i] in own))) print row[i] }' <(echo "${found}") "${sources[@]}")
 # user, provider, how many names, the names, the first one's place
-pairs=$(awk -F'\t' '
+all_pairs=$(awk -F'\t' '
     function done() { if (names) print user "\t" provider "\t" names "\t" all "\t" place }
     $1 != user || $2 != provider { done(); user = $1; provider = $2; names = 0; all = ""; place = $4 }
     { names++; all = all (names > 1 ? " " : "") $3 }
     END { done() }' <<< "${links}")
+pairs=$(awk -F'\t' -v basics="${basics}" 'BEGIN { count = split(basics, list, " "); for (i = 1; i <= count; i++) basic[list[i]] = 1 } !($2 in basic)' <<< "${all_pairs}")
 
 if [[ -n ${module} ]]; then
     awk -F'\t' -v module="${module}" '$1 == module' <<< "${pairs}" | sort -t$'\t' -k3,3n -k2,2 |
@@ -71,8 +74,26 @@ flagged=$(awk -F'\t' -v limit="${limit}" '
     { uses[$1]++; single[$1] += $3 == 1 }
     END { for (user in uses) if (uses[user] > limit) print user "\t" uses[user] "\t" single[user] }' <<< "${pairs}" | sort -t$'\t' -k2,2nr -k1,1)
 if [[ ${save} == 0 ]]; then
+    # links that are in a loop: what nothing uses, or uses nothing, is taken off till none is left to take
+    loops=$(awk -F'\t' -v known="${known_loops}" '
+        $1 " " $2 != known { link[$1 FS $2] = $1 " uses " $2 ": " $4 "  " $5 }
+        END {
+            do {
+                taken = 0; delete uses; delete used
+                for (key in link) { split(key, ends, FS); uses[ends[1]] = 1; used[ends[2]] = 1 }
+                for (key in link) { split(key, ends, FS); if (!(ends[2] in uses) || !(ends[1] in used)) { delete link[key]; taken = 1 } }
+            } while (taken)
+            for (key in link) print link[key]
+        }' <<< "${all_pairs}" | sort)
+    result=PASSED
+    if [[ -n ${loops} ]]; then
+        result=FAILED
+        echo "modules that use each other in a loop, one of these links is to go:"
+        echo "${loops}"
+    fi
     awk -F'\t' '{ printf "%-14s %3d  (%d by one name)\n", $1, $2, $3 }' <<< "${flagged}"
-    echo "[lint_deps] [$(grep -c . <<< "${flagged}" || true)] modules depend on more than [${limit}] others"
+    echo "[tst] [lint_deps] ${result} [$(grep -c . <<< "${loops}" || true)] links in a loop, [$(grep -c . <<< "${flagged}" || true)] modules depend on more than [${limit}] others"
+    [[ ${result} == PASSED ]]
     exit
 fi
 {
