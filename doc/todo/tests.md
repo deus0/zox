@@ -7,6 +7,8 @@
 - [ ] waits for seconds or frames, 331 in tests, a step or a frame count held to a number with them (2026-12-31, `grep ^waits bsh/lint/style.txt`): each waits for the thing itself
   instead, a file at a time, its count saved down (`bash bsh/lint/style.sh --save`)
 - [ ] `continue_game` and `coop_join_continue` wait for a main menu that cube has none of, so they always time out (2026-12-31). A bare test in huds: `--continue` given, the newest save is the one opened
+- [ ] `npc_attacks` waits for a player to spawn in a world that cube has none of, so it always times out (2027-01-01). A bare test in npcs: a bare character with a collider hits the npc, and it hits back
+- [ ] `lod_flyby` only logs its blinks, pops and holes, so it passes on a blank screen (2027-01-01): a tool, for dbg/, or given limits it can fail by
 - go through each module, by module, and look at tests
     - do they test design or engine mechanics?
     - are they minimal and asserting useful things?

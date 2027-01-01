@@ -140,6 +140,9 @@ From playing the game: confirm, reproduce in a test, then fix. Fixed ones go to 
   the minimap crashed; a crash switching windows (tests coop_map_markers, navigator_inventory pass)
 
 ## Engine bugs
+- [ ] `bash bsh/tool.sh view_model <a clothes graph>` never ends (2027-01-01), every core busy and nothing said: seen with loose_shirt.graph,
+  before and after the models' events moved. A block draws in a second. Likely the worn thing waits for a body it isn't given. It should say so
+  and quit
 - [ ] a game that ends without the saving state can lose a character's save (2026-12-29): a coop player leaving, a network client leaving
   and a game ended by a journal that fails to load go to the end at once, and quitting the program goes as before (save_journal_shutdown). A
   character whose save fails there is let go with a toast, its journal as it last saved; only a leave from the pause menu waits and asks
