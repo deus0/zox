@@ -72,6 +72,8 @@ static void process_launch_models(iter* it) {
                 model_slices_launch(world, argv[2]);
             } else if (!strcmp(argv[1], "--model-picture")) {
                 model_picture_launch(world, argv[2]);
+            } else if (!strcmp(argv[1], "--model-variety")) {
+                model_variety_launch(world, argv[2]);
             } else if (!strcmp(argv[1], "--block-res")) {
                 const int depth = argv[2] ? atoi(argv[2]) : 0;
                 if (depth >= block_depth_limits.x && depth <= block_depth_limits.y) {
@@ -130,8 +132,8 @@ void import_models(ecs* world) {
     zox_on_add(vox_file_initialize_event, [none] models.VoxFile, [none] core.Initialize);
     zox_on_add(vox_file_register_event, [none] models.VoxFile, [none] saves.Loaded);
     static const char* launch_args[] = { "--noblockvoxes", "--nominivoxes", "--nodegraph-tool", "--models-nodegraph-tool", "--block-res",
-        "--model-slices", "--model-picture" };
-    spawn_launch_args(world, zox_lookup(world, "models"), launch_args, 7);
+        "--model-slices", "--model-picture", "--model-variety" };
+    spawn_launch_args(world, zox_lookup(world, "models"), launch_args, 8);
     zox_on_add(process_launch_models, [none] args.ArgInvoke);
 #ifdef zox_tests
     zox_tsts_models();

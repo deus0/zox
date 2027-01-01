@@ -372,6 +372,16 @@ bash bsh/tool.sh view_poly fountain --turn --graph      # a gif all the way roun
 
 It says what's wrong in the file, and which faces lie on each other. To work on one with it open: `bash bsh/build.sh turntable --run --model robot`, then save its file.
 
+How unlike a model's seeds are, in numbers and sheets: sixteen of each, each built by itself, from four sides, no gpu. 22 models in 5 themes are 15 minutes, one is seconds:
+
+```bash
+bash bsh/tool.sh model_variety crate robot                              # out/<date>/model_variety: report.md, a sheet each
+bash bsh/tool.sh model_variety robot --themes 1,2,3 --first 17          # in three realms' colours, seeds 17 to 32
+bash bsh/tool.sh model_variety robot --name after --against out/<date>/before    # and what changed
+```
+
+It ends with 1 if one isn't made, or the same seed isn't the same again. What its numbers say: [builder](../modules/builder.md#how-unlike-its-seeds-are).
+
 ## Nodegraph
 
 Run a saved model or texture graph through its content module. The first run

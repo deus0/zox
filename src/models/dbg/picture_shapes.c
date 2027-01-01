@@ -74,6 +74,16 @@ static float3 picture_shape_sides(const byte* line, int width, int middle) {
     return edges.y > edges.x ? (float3) { middle - edges.x, edges.y - middle, (gap.y - gap.x) * 0.5f } : float3_zero;
 }
 
+// how much of what two masks fill both do: 1 the same, 0 none of it
+static float picture_same(const byte* a, const byte* b, size_t pixels) {
+    size_t both = 0, any = 0;
+    for (size_t i = 0; i < pixels; i++) {
+        both += a[i] && b[i];
+        any += a[i] || b[i];
+    }
+    return any ? (float) both / any : 1;
+}
+
 static void picture_shape_draw(const ModelPicture* p, const PictureVoxels* two, const PictureShape* s, float angle, const char* name) {
     const int2 size = p->size;
     const size_t pixels = (size_t) size.x * size.y;
@@ -81,14 +91,11 @@ static void picture_shape_draw(const ModelPicture* p, const PictureVoxels* two, 
     const int side = two[0].side;
     const float unit = (float) size.y / side, feet = size.y - s->low * unit, tall = (s->high - s->low) * unit, each = 100 / tall, a = angle * degreesToRadians;
     const int middle = size.x * 0.5f + ((s->x - side * 0.5f) * cosf(a) + (s->z - side * 0.5f) * sinf(a)) * unit;
-    size_t both = 0, any = 0;
     for (byte j = 0; j < 2; j++) {
         picture_mask(&two[j], angle, size, masks[j]);
     }
     for (size_t i = 0; i < pixels; i++) {
         const byte ours = masks[0][i], other = masks[1][i];
-        both += ours && other;
-        any += ours || other;
         memcpy(rgb + i * 3, ours && other ? (byte[]) { 18, 18, 18 } : ours ? (byte[]) { 40, 90, 235 } : other ? (byte[]) { 255, 125, 20 } : (byte[]) { 236, 236, 236 }, 3);
     }
     float sum = 0;
@@ -102,7 +109,7 @@ static void picture_shape_draw(const ModelPicture* p, const PictureVoxels* two, 
             edges += 2;
         }
     }
-    zox_log("[picture] %s: from %i, %.1f in a hundred the same, its edges %.2f apart, %i in a hundred of them within %.1f", name, (int) angle, 100.0 * both / (any ? any : 1),
+    zox_log("[picture] %s: from %i, %.1f in a hundred the same, its edges %.2f apart, %i in a hundred of them within %.1f", name, (int) angle, 100.0 * picture_same(masks[0], masks[1], pixels),
         sum / int_max(1, edges), 100 * right / int_max(1, edges), picture_shape_edge);
     for (int high = picture_shape_step; high < 100; high += picture_shape_step) {
         const size_t line = (size_t) (feet - high / each) * size.x;
