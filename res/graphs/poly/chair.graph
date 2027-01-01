@@ -1,22 +1,28 @@
 # an office chair on five feet, its back to the south: who sits in it looks north
 build chair
-value seat=0.46 wide=0.46 back=0.42 feet=5
-value cloth=178,84,40 frame=40,40,44
+roll seat=0.46,0.41,0.52 wide=0.46,0.42,0.56 back=0.42,0.28,0.72 feet=5|5|4|6 arms=0|1 soft=0.07,0.045,0.11 narrow=0.06,0,0.16 spread=0.28,0.24,0.34 gap=0.14,0.06,0.2 scuffs=1|2|3|4
+value cloth=primary:178,84,40 frame=dark:40,40,44
 texture cloth_skin from=cloth
-texture painted_skin from=painted
+texture painted_skin from=painted seed=$scuffs
 material cloth_look texture=cloth_skin color=$cloth
 material frame_look texture=painted_skin color=$frame
-box cushion at=0,$seat-0.07,0 size=$wide,0.07,$wide bevel=0.025
-box rest at=0,$seat+0.14,0-$wide/2-0.03 size=$wide-0.06,$back,0.06 bevel=0.025
+box cushion at=0,$seat-$soft,0 size=$wide,$soft,$wide bevel=$soft*0.35
+box rest at=0,$seat+$gap,0-$wide/2-0.03 size=$wide-$narrow,$back,0.06 bevel=0.025
 combine soft of=cushion,rest
 apply material of=soft material=cloth_look
-cylinder post at=0,0.08,0 size=0.05,$seat-0.15,0.05 sides=10
-tube arm points=0,$seat-0.08,0-$wide/3,0,$seat-0.03,0-$wide/2-0.07,0,$seat+0.25,0-$wide/2-0.07 thick=0.035 sides=8 steps=4
-tube foot points=0,0.1,0,0.28,0.06,0 thick=0.035 sides=6
-ball wheel at=0.28,0,0 size=0.05,0.05,0.05 sides=8
+cylinder post at=0,0.08,0 size=0.05,$seat-0.08-$soft,0.05 sides=10
+tube arm points=0,$seat-$soft-0.01,0-$wide/3,0,$seat-0.03,0-$wide/2-0.07,0,$seat+0.25,0-$wide/2-0.07 thick=0.035 sides=8 steps=4
+tube foot points=0,0.1,0,$spread,0.06,0 thick=0.035 sides=6
+ball wheel at=$spread,0,0 size=0.05,0.05,0.05 sides=8
 combine leg of=foot,wheel
 repeat of=leg count=$feet turn=0,360/$feet,0
 combine metal of=post,arm,leg
+# arms to lean on
+tube side points=$wide/2-0.04,$seat-$soft+0.005,0.02,$wide/2+0.04,$seat-$soft,0.02,$wide/2+0.04,$seat+0.165,0.02 thick=0.026 sides=8 bend=0.03 if=less(0,$arms)
+box pad at=$wide/2+0.04,$seat+0.16,-0.01 size=0.05,0.022,0.24 bevel=0.008 if=less(0,$arms)
+mirror of=side axis=x if=less(0,$arms)
+mirror of=pad axis=x if=less(0,$arms)
+combine metal of=metal,side,pad if=less(0,$arms)
 apply material of=metal material=frame_look
 combine all of=soft,metal
 uv mapping of=all as=box size=0.5

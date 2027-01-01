@@ -1,9 +1,9 @@
 # a wall's panel that a machine holds: a cast slab on four rams and a frame behind it, its face to the south. The wall's hole is at 0, its middle
 #  out is how far it's pushed out of the wall, lean how many degrees its foot is further out than its head: at 0 and 0 it's a wall
 build wall_panel
-value size=2 out=0.45 lean=9 thick=0.12 seed=2
-value dark=44,48,56 steel=158,164,172 light=255,170,60 slab=255,255,255
-value half=$size/2 gap=$size*0.3 further=$gap*2*sin($lean)
+roll out=0.45,0.12,0.8 lean=9,0,16 thick=0.12,0.08,0.2 spread=0.3,0.22,0.36 rod=0.075,0.05,0.1 lamp=0.3,0.12,0.5 soft=0.02,0.006,0.04
+value size=2 seed=2 dark=dark:44,48,56 steel=metal:158,164,172 light=glow:255,170,60 slab=pale:255,255,255
+value half=$size/2 gap=$size*$spread further=$gap*2*sin($lean)
 texture cast from=cast seed=$seed
 material slab_look texture=cast color=$slab brightness=1.05
 material dark_look color=$dark
@@ -11,7 +11,7 @@ material steel_look color=$steel
 material light_look color=$light glow=0.2
 
 # the slab: one tile of its texture over the whole face
-box slab at=0,-$half+0.01,0 size=$size-0.02,$size-0.02,$thick bevel=0.02
+box slab at=0,-$half+0.01,0 size=$size-0.02,$size-0.02,$thick bevel=$soft
 uv mapping of=slab as=box size=$size
 texture transform of=slab offset=0.5,0.5
 apply material of=slab material=slab_look
@@ -19,7 +19,7 @@ apply material of=slab material=slab_look
 box rib at=$gap,-$half*0.85,$thick/2+0.03 size=0.1,$size*0.85,0.06 bevel=0.01
 mirror of=rib axis=x
 box cross at=0,-0.05,$thick/2+0.03 size=$size*0.7,0.1,0.05 bevel=0.01
-box lamp at=0,$half*0.55,$thick/2+0.022 size=$size*0.3,0.03,0.05
+box lamp at=0,$half*0.55,$thick/2+0.022 size=$size*$lamp,0.03,0.05
 combine held of=rib,cross
 transform of=slab turn=-$lean,0,0 at=0,0,-$out-$further/2-$thick/2
 transform of=held turn=-$lean,0,0 at=0,0,-$out-$further/2-$thick/2
@@ -28,8 +28,8 @@ transform of=lamp turn=-$lean,0,0 at=0,0,-$out-$further/2-$thick/2
 # a ram: a sleeve in the wall, a rod from it to the slab, as long as it takes. The two at the foot go further
 cylinder sleeve size=0.13,0.3,0.13 sides=18
 cylinder ring size=0.16,0.035,0.16 sides=18
-cylinder rod size=0.075,$out+0.26,0.075 sides=16
-cylinder rod_low size=0.075,$out+0.26+$further,0.075 sides=16
+cylinder rod size=$rod,$out+0.26,$rod sides=16
+cylinder rod_low size=$rod,$out+0.26+$further,$rod sides=16
 transform of=sleeve turn=-90,0,0
 transform of=ring turn=-90,0,0
 transform of=rod turn=-90,0,0

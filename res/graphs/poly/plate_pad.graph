@@ -1,8 +1,9 @@
 # what's stood on in a plate_frame: an eight sided lid in four treads, a lit ring in the middle, on a sleeve and a spring. It goes down as one
 build plate_pad
-value size=1.2 high=0.075 light=255,150,40 shell=150,156,164 dark=44,48,56
-value half=$size/2 wide=$half/cos(22.5) ring=$size*0.17
-texture painted_skin from=painted
+roll disc=0.17,0.09,0.24 ribs=4,2,5,1 rib=0.3,0.15,0.5 band=0.02,0.012,0.045 gap=0.014,0.008,0.05 scuffs=1|2|3|4
+value size=1.2 high=0.075 light=glow:255,150,40 shell=primary:150,156,164 dark=dark:44,48,56
+value half=$size/2 wide=$half/cos(22.5) ring=$size*$disc
+texture painted_skin from=painted seed=$scuffs
 texture rubber_skin from=rubber
 material shell_look texture=painted_skin color=$shell
 material dark_look texture=rubber_skin color=$dark
@@ -11,15 +12,15 @@ material light_look color=$light glow=0.15
 revolve lid points=0,$high-0.05,$wide-0.03,$high-0.05,$wide,$high-0.034,$wide,$high-0.014,$wide-0.01,$high-0.008,0,$high-0.008 sides=8
 # a tread: a quarter, two of its sides and a half of the ones beside them
 ring tread points=$ring+0.02,$high-0.02,$wide-0.022,$high-0.02,$wide-0.022,$high-0.004,$wide-0.034,$high,$ring+0.026,$high,$ring+0.02,$high-0.004 from=22.5 turn=90 sides=2
-box gap_end at=0,$high-0.05,0 size=0.014,0.2,$size*1.2
-box gap_side at=0,$high-0.05,0 size=$size*1.2,0.2,0.014
+box gap_end at=0,$high-0.05,0 size=$gap,0.2,$size*1.2
+box gap_side at=0,$high-0.05,0 size=$size*1.2,0.2,$gap
 repeat of=tread count=4 turn=0,90,0
 carve of=tread with=gap_end,gap_side
-ring glow points=$ring-0.02,$high-0.03,$ring+0.006,$high-0.03,$ring+0.006,$high-0.004,$ring-0.02,$high-0.004 sides=32
-revolve hub points=0,$high-0.03,$ring-0.03,$high-0.03,$ring-0.03,$high-0.006,$ring-0.036,$high,0,$high sides=32
+ring glow points=$ring-$band,$high-0.03,$ring+0.006,$high-0.03,$ring+0.006,$high-0.004,$ring-$band,$high-0.004 sides=32
+revolve hub points=0,$high-0.03,$ring-$band-0.01,$high-0.03,$ring-$band-0.01,$high-0.006,$ring-$band-0.016,$high,0,$high sides=32
 # grip: ribs across each tread
-box rib at=$half*0.6,$high-0.002,0 size=0.012,0.007,$half*0.3 bevel=0.002
-repeat of=rib count=4 at=0.035,0,0
+box rib at=$half*0.6,$high-0.002,0 size=0.012,0.007,$half*$rib bevel=0.002
+repeat of=rib count=$ribs at=0.035,0,0
 transform of=rib turn=0,45,0
 repeat of=rib count=4 turn=0,90,0
 apply material of=lid material=dark_look

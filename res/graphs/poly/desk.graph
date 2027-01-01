@@ -1,12 +1,11 @@
 # a desk, sat at from the south: its top, four legs, a panel along its back and drawers under its east side (drawers=0: none)
 build desk
-value width=1.6 depth=0.75 height=0.74 top=0.035 leg=0.05 inset=0.04 soft=0.006
-value drawers=3 drawer=0.16 drawer_wide=0.4 panel=0.32
-value board=196,164,116 frame=70,72,78 front=206,196,176
+roll width=1.6,1.2,2 depth=0.75,0.64,0.9 height=0.74,0.7,0.78 top=0.035,0.022,0.07 leg=0.05,0.03,0.11 inset=0.04,0.01,0.09 drawers=3|3|2|1|0 drawer=0.16,0.13,0.18 drawer_wide=0.4,0.32,0.5 panel=0.32,0.12,0.6 hand=1|1|-1 knob=0.06,0.03,0.1 grain=1|2|3|4 scuffs=1|2|3|4
+value soft=0.006 board=natural:196,164,116 frame=primary:70,72,78 front=secondary:206,196,176
 value under=$height-$top side=$width/2-$inset-$leg/2 end=$depth/2-$inset-$leg/2
 
-texture wood_skin from=wood
-texture painted_skin from=painted
+texture wood_skin from=wood seed=$grain
+texture painted_skin from=painted seed=$scuffs
 material board_look texture=wood_skin color=$board
 material frame_look texture=painted_skin color=$frame
 material front_look texture=painted_skin color=$front
@@ -27,10 +26,10 @@ box unit size=$drawer_wide,$drawer,$depth-$inset*4
 apply material of=unit material=frame_look
 box front at=0,0.005,0-($depth/2-$inset*2+0.008) size=$drawer_wide-0.01,$drawer-0.01,0.018 bevel=0.004
 apply material of=front material=front_look
-tube handle at=0,$drawer*0.6,0-($depth/2-$inset*2+0.035) points=-0.06,0,0.02,-0.055,0,0,0.055,0,0,0.06,0,0.02 thick=0.009 sides=8 steps=3
+tube handle at=0,$drawer*0.6,0-($depth/2-$inset*2+0.035) points=-$knob,0,0.02,0.005-$knob,0,0,$knob-0.005,0,0,$knob,0,0.02 thick=0.009 sides=8 steps=3
 apply material of=handle material=frame_look
 combine chest of=unit,front,handle
-transform of=chest at=$side-$leg/2-$drawer_wide/2-0.01,$under-0.062-$drawer,0
+transform of=chest at=$hand*($side-$leg/2-$drawer_wide/2-0.01),$under-0.062-$drawer,0
 repeat of=chest count=$drawers at=0,0-$drawer,0
 
 combine all of=board,frame,chest

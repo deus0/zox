@@ -1,7 +1,8 @@
 # a robot's chest, its joint is at 0 and all of it in a robot's heights (its feet 0, its head's top 1): tall is that in metres. It looks north: a shell that stops short of its waist, a bib with a lamp, a battery on its back
 build robot_chest
-value shell=226,228,230 band=235,130,70 dark=40,43,50 steel=138,144,152 light=130,240,250 tall=1.6 smooth=35 eyes=2
-texture painted_skin from=painted
+roll bib=1,0.7,1.25 pack=0.125,0.1,0.17 cells=2|2|1 masts=0|0|1|2 mast=0.14,0.08,0.26 vents=4,2,5,1 chest_lamp=1,0.75,1.4 scuffs=1|2|3|4
+value shell=primary:226,228,230 band=secondary:235,130,70 dark=dark:40,43,50 steel=metal:138,144,152 light=glow:130,240,250 tall=1.6 smooth=35 broad=1 deep=1 eyes=2
+texture painted_skin from=painted seed=$scuffs
 texture rubber_skin from=rubber
 texture brushed_skin from=brushed
 material shell_look texture=painted_skin color=$shell
@@ -12,16 +13,19 @@ material light_look color=$light glow=0.25
 sweep trunk points=-0.5,-0.3,-0.3,-0.5,0.3,-0.5,0.5,-0.3,0.5,0.3,0.3,0.5,-0.3,0.5,-0.5,0.3 round=0.13 path=0,-0.028,0,0,-0.016,0,0,0.045,0,0,0.125,0,0,0.176,0,0,0.194,0 sizes=0.112,0.104,0.132,0.12,0.17,0.146,0.2,0.16,0.165,0.13,0.1,0.092 steps=3
 # a bib over its front, thinner to its foot, with a seam round it and a round lamp
 sweep bib points=-0.056,-0.01,0.056,-0.01,0.045,0.01,-0.045,0.01 path=0,0.166,0.064,0,0.12,0.083,0,0.045,0.077,0,-0.004,0.064 sizes=1.05,1,1.1,1,0.85,1,0.55,0.8 steps=3
+transform of=bib scale=$bib,1,1
 revolve lamp_rim points=0,0,0.025,0,0.023,0.01,0.018,0.01,0.016,0.005,0,0.005 sides=22
 revolve lamp points=0,0.004,0.016,0.004,0.012,0.01,0,0.012 sides=18
 combine lamps of=lamp_rim
 transform of=lamps turn=90,0,0
 transform of=lamp turn=90,0,0
+transform of=lamps scale=$chest_lamp,$chest_lamp,1
+transform of=lamp scale=$chest_lamp,$chest_lamp,1
 transform of=lamps at=0,0.1,0.088
 transform of=lamp at=0,0.1,0.088
 # vents down each side
 box vent at=0.063,0.01,0.062 size=0.024,0.005,0.02
-repeat of=vent count=4 at=0,0.013,0
+repeat of=vent count=$vents at=0,0.013,0
 mirror of=vent axis=x
 # what its arms turn in: a motor at each shoulder
 cylinder socket at=0,-0.095,0 size=0.066,0.19,0.066 sides=22
@@ -29,10 +33,15 @@ transform of=socket turn=0,0,90
 transform of=socket at=0,0.155,0
 ring collar points=0.026,0,0.047,0,0.042,0.018,0.026,0.018 sides=24 at=0,0.186,0
 # its battery: two cells in a frame, a gauge on one
-box pack at=0,0.03,-0.092 size=0.11,0.125,0.045 bevel=0.01
-cylinder cell at=0.027,0.038,-0.112 size=0.04,0.108,0.04 sides=16
-repeat of=cell count=2 at=-0.054,0,0
-box gauge at=0.027,0.062,-0.133 size=0.009,0.055,0.006
+box pack at=0,0.03,-0.092 size=0.11,$pack,0.045 bevel=0.01
+cylinder cell at=0.027*($cells-1),0.038,-0.112 size=0.04,$pack-0.017,0.04 sides=16
+repeat of=cell count=$cells at=-0.054,0,0
+box gauge at=0.027*($cells-1),0.062,-0.133 size=0.009,0.055,0.006
+# a mast or two up from it
+cylinder mast at=0.046,0.05,-0.104 size=0.009,0.1+$mast,0.009 sides=8 if=less(0,$masts)
+ball mast_end at=0.046,0.145+$mast,-0.104 size=0.018,0.018,0.018 sides=10 if=less(0,$masts)
+mirror of=mast axis=x if=less(1,$masts)
+mirror of=mast_end axis=x if=less(1,$masts)
 box handle at=0,0.166,-0.1 size=0.06,0.01,0.01 bevel=0.004
 box handle_end at=0.026,0.15,-0.1 size=0.008,0.02,0.01
 mirror of=handle_end axis=x
@@ -40,6 +49,9 @@ mirror of=handle_end axis=x
 cylinder waist at=0,-0.08,0 size=0.062,0.07,0.062 sides=18
 ring waist_ring points=0.026,0,0.04,0,0.04,0.008,0.026,0.008 sides=22 at=0,-0.077,0
 repeat of=waist_ring count=4 at=0,0.0135,0
+# as wide however broad it is: what it turns in is
+transform of=waist scale=1/$broad,1,1/$deep
+transform of=waist_ring scale=1/$broad,1,1/$deep
 combine pale of=trunk,cell
 apply material of=pale material=shell_look
 combine tinted of=bib
@@ -47,12 +59,14 @@ apply material of=tinted material=band_look
 combine black of=pack,socket,waist,vent,lamps
 apply material of=black material=dark_look
 combine metal of=collar,waist_ring,handle,handle_end
+combine metal of=metal,mast if=less(0,$masts)
 apply material of=metal material=steel_look
 combine lit of=lamp,gauge
+combine lit of=lit,mast_end if=less(0,$masts)
 apply material of=lit material=light_look
 combine all of=pale,tinted,black,metal,lit
 uv mapping of=all as=box size=0.3
 recalculate normals of=all angle=$smooth
-transform of=all scale=$tall,$tall,$tall
+transform of=all scale=$tall*$broad,$tall,$tall*$deep
 generate mesh robot_chest of=all
 spawn mesh of=robot_chest solid=no

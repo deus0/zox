@@ -5,8 +5,8 @@ In `src/models/poly`, on top of [the builder](../modules/builder.md).
 ## What there is
 - **Zeland**: a character is a table of capsules, each on a bone, some on both sides, each a tint (`capsule_look`, bones/ins/capsule_body.c). Rocks and
   trees are made from a seed (models/poly)
-- **The builder**: shapes, cuts, mirrors, joins, soft normals, textures, materials and baked light from a file. It has no
-  seeds, and what it makes stands still
+- **The builder**: shapes, cuts, mirrors, joins, soft normals, textures, materials and baked light from a file, and a range by a seed.
+  What it makes stands still
 
 ## What's added
 | Where | What |
@@ -31,6 +31,8 @@ In `src/models/poly`, on top of [the builder](../modules/builder.md).
 5. [ ] A model made once and shared by all who look the same: each robot's sixteen graphs are run for it alone
 5. [ ] Soft normals lit as they're drawn, so what moves can have them: a lit material with a normal a corner
 5. [ ] Drawn textures shared by builds as the realm's children, linked to their nodegraph (`TextureGroup` is so): now they're under their graph (`BuilderTextures`)
-5. [ ] A seed of its own for each robot, crate and desk, so no two have the same scuffs: all have the default now
+5. [x] Seeds: a `roll` in a file, every model of `res/graphs/poly` unlike in shape, surface and colour by its seed, its colours by what they're for from its realm's
+   theme, and a tool that measures it (2027-01-01)
+5. [x] A seed of its own for each robot, crate and desk in zoles, by its realm's, and a theme a game. Its doorways are of many sizes, the gates made to fit
 5. [ ] `poly_graphs` takes 65 seconds, over what a test may: each model is worked out three times, its baked light with it
 6. [ ] Seeds, then rocks and trees by graph, and Zeland's character

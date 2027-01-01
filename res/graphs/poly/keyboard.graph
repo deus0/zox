@@ -1,14 +1,15 @@
 # a keyboard, typed at from the south, so its left is east: rows of keys, a row of others over them, a space bar and a number pad (pad=0: none)
 #  its body is as wide and deep as its keys take
 build keyboard
-value rows=4 columns=14 pad=4 tops=12 space=6 key=0.016 gap=0.003 tall=0.009 thick=0.018 border=0.012 split=0.014 tilt=4
-value body=226,214,180 keys=62,58,54 others=214,110,48 marks=232,222,196
+roll rows=4|4|3|5 columns=14|14|12|16 pad=4|4|0|3 space=6|6|4|8 key=0.016,0.015,0.019 tall=0.009,0.006,0.014 thick=0.018,0.01,0.03 border=0.012,0.005,0.026 split=0.014,0.006,0.02 tilt=4,2,9 cap=0.8,0.68,0.94 scuffs=1|2|3|4
+value body=primary:226,214,180 keys=dark:62,58,54 others=accent:214,110,48 marks=secondary:232,222,196
+value gap=0.003 tops=$columns-2
 value pitch=$key+$gap main=$columns*$pitch across=$pad*$pitch
 value width=$main+$across+$split+$border*2 depth=($rows+2)*$pitch+$split/2+$border*2
 value left=$width/2-$border-$pitch/2 first=$depth/2-$border-$pitch/2 second=$first-$pitch-$split/2 last=$second-$rows*$pitch
 value mods=($columns-$space)/2
 
-texture painted_skin from=painted
+texture painted_skin from=painted seed=$scuffs
 material body_look texture=painted_skin color=$body
 material keys_look color=$keys
 material others_look color=$others
@@ -18,7 +19,7 @@ box body size=$width,$thick,$depth bevel=0.005
 apply material of=body material=body_look
 
 box cap size=$key,$tall,$key bevel=0.0015
-transform of=cap faces=top scale=0.8,1,0.8
+transform of=cap faces=top scale=$cap,1,$cap
 apply material of=cap material=keys_look
 
 transform main of=cap at=$left,$thick-0.003,$second

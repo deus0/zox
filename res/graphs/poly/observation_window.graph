@@ -1,10 +1,10 @@
 # a window into the room behind a chamber: a deep frame in the wall, tilted glass in panes, a sill with lamps, and slats that are down blinds of it
 #  its middle at the wall's face, 0, looking south. panes across, blinds 0 (none) to 1 (shut)
 build observation_window
-value wide=3.2 high=1.4 deep=0.45 panes=3 blinds=0.35
-value shell=204,208,212 dark=42,46,54 glass=150,200,210 light=130,230,250 slat=170,176,180
+roll panes=3,2,6,1 blinds=0.35,0,0.9 deep=0.45,0.28,0.6 lip=0.16,0.1,0.34 post=0.05,0.03,0.14 bolts=6,4,10,1 lamp=0.5,0.2,0.85 tilted=35,10,60 corner=0.12,0.02,0.4 scuffs=1|2|3|4
+value wide=3.2 high=1.4 shell=primary:204,208,212 dark=dark:42,46,54 glass=natural:150,200,210 light=glow:130,230,250 slat=secondary:170,176,180
 value half=$wide/2 up=$high/2 pane=$wide/$panes slats=floor($high*$blinds/0.07)
-texture painted_skin from=painted
+texture painted_skin from=painted seed=$scuffs
 texture rubber_skin from=rubber
 material shell_look texture=painted_skin color=$shell
 material dark_look texture=rubber_skin color=$dark
@@ -13,14 +13,14 @@ material light_look color=$light glow=0.25
 material slat_look texture=painted_skin color=$slat
 
 # the frame round it: a profile swept round the hole, its lip on the wall's face (its x goes into the wall, its y to the hole's middle)
-sweep frame points=-0.05,-0.02,-0.05,-0.14,-0.03,-0.16,0.01,-0.16,0.01,-0.02,$deep,0,$deep,0.03,0.05,0.03 path=-$half,-$up,0,-$half,$up,0,$half,$up,0,$half,-$up,0 loop=yes bend=0.12
+sweep frame points=-0.05,-0.02,-0.05,0.02-$lip,-0.03,-$lip,0.01,-$lip,0.01,-0.02,$deep,0,$deep,0.03,0.05,0.03 path=-$half,-$up,0,-$half,$up,0,$half,$up,0,$half,-$up,0 loop=yes bend=$corner
 cylinder bolt size=0.036,0.016,0.036 sides=6
 transform of=bolt turn=-90,0,0
-transform of=bolt at=-$half+0.1,$up+0.08,-0.047
-repeat of=bolt count=6 at=($wide-0.2)/5,0,0
+transform of=bolt at=-$half+0.1,$up+$lip/2,-0.047
+repeat of=bolt count=$bolts at=($wide-0.2)/($bolts-1),0,0
 mirror of=bolt axis=y
 # bars between the panes, and glass that leans in at its head, so no lamp shines back off it
-box bar at=-$half+$pane,-$up,$deep*0.45 size=0.05,$high,0.08 bevel=0.01
+box bar at=-$half+$pane,-$up,$deep*0.45 size=$post,$high,0.08 bevel=0.01
 repeat of=bar count=$panes-1 at=$pane,0,0
 box pane at=0,-$up-0.01,$deep*0.45 size=$wide,$high+0.02,0.012
 combine leaning of=bar
@@ -28,10 +28,10 @@ transform of=leaning turn=-4,0,0
 transform of=pane turn=-4,0,0
 # the sill, a light along its foot
 box sill at=0,-$up-0.006,$deep*0.2 size=$wide-0.04,0.05,$deep*0.5 bevel=0.01
-box lamp at=0,-$up-0.095,-0.056 size=$wide*0.5,0.026,0.03
+box lamp at=0,-$up-0.015-$lip/2,-0.056 size=$wide*$lamp,0.026,0.03
 # blinds behind the glass, each slat turned a little
 box slat at=0,0,0 size=$wide-0.06,0.006,0.055
-transform of=slat turn=35,0,0
+transform of=slat turn=$tilted,0,0
 transform of=slat at=0,$up-0.06,$deep*0.82
 repeat of=slat count=$slats at=0,-0.07,0
 combine dark of=leaning,sill

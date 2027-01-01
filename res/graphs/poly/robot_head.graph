@@ -1,7 +1,8 @@
 # a robot's head on its neck, its joint is at 0 and all of it in a robot's heights (its feet 0, its head's top 1): tall is that in metres. It looks north. eyes: one large or two
 build robot_head
-value shell=226,228,230 band=235,130,70 dark=40,43,50 steel=138,144,152 light=130,240,250 tall=1.6 smooth=35
-texture painted_skin from=painted
+roll skull=1,0.86,1.16 deep=1,0.9,1.14 ears=1,0.7,1.4 aerials=1|1|2|0 aerial=0.15,0.06,0.3 crests=1|1|0 brow=0.018,0.012,0.034 chin=0.12,0.08,0.2 scuffs=1|2|3|4
+value shell=primary:226,228,230 band=secondary:235,130,70 dark=dark:40,43,50 steel=metal:138,144,152 light=glow:130,240,250 tall=1.6 smooth=35
+texture painted_skin from=painted seed=$scuffs
 texture rubber_skin from=rubber
 texture brushed_skin from=brushed
 material shell_look texture=painted_skin color=$shell
@@ -9,13 +10,13 @@ material band_look texture=painted_skin color=$band
 material dark_look texture=rubber_skin color=$dark
 material steel_look texture=brushed_skin color=$steel
 material light_look color=$light glow=0.25
-value eyes=2 mid=0.215
+value eyes=2 mid=0.215 fins=less($aerials,1)
 # the helmet: an outline whose size changes from the back of it to the visor, a lighter jaw under it, a crest along its top
 sweep helmet points=-0.5,-0.32,-0.3,-0.5,0.3,-0.5,0.5,-0.32,0.5,0.22,0.27,0.5,-0.27,0.5,-0.5,0.22 round=0.12 path=0,$mid,-0.15,0,$mid,-0.135,0,$mid,-0.08,0,$mid,0,0,$mid,0.08,0,$mid,0.118 sizes=0.13,0.14,0.2,0.215,0.268,0.285,0.282,0.3,0.262,0.278,0.24,0.25 steps=3
 sweep visor points=-0.5,-0.34,-0.32,-0.5,0.32,-0.5,0.5,-0.34,0.5,0.24,0.3,0.42,-0.3,0.42,-0.5,0.24 round=0.12 path=0,$mid,0.1,0,$mid,0.124,0,$mid,0.142,0,$mid,0.15 sizes=0.212,0.2,0.212,0.2,0.19,0.176,0.15,0.13
 sweep crest points=-0.026,-0.01,0.026,-0.01,0.02,0.008,-0.02,0.008 path=0,$mid+0.06,-0.142,0,$mid+0.122,-0.098,0,$mid+0.15,-0.03,0,$mid+0.151,0.03,0,$mid+0.134,0.09,0,$mid+0.112,0.121 steps=4
-box brow at=0,$mid+0.088,0.121 size=0.19,0.018,0.026 bevel=0.005
-box jaw at=0,$mid-0.147,0.07 size=0.12,0.032,0.1 bevel=0.012
+box brow at=0,$mid+0.088,0.121 size=0.19,$brow,0.026 bevel=0.005
+box jaw at=0,$mid-0.147,0.07 size=$chin,0.032,0.1 bevel=0.012
 box grille at=-0.03,$mid-0.138,0.1185 size=0.008,0.016,0.006
 repeat of=grille count=5 at=0.015,0,0
 
@@ -36,14 +37,24 @@ ring ear_ring points=0.018,0.018,0.027,0.018,0.027,0.025,0.018,0.025 sides=20
 cylinder ear_bolt at=0.043,0.022,0 size=0.007,0.008,0.007 sides=6
 repeat of=ear_bolt count=6 turn=0,60,0
 combine ear_metal of=ear_ring,ear_bolt
+transform of=ear scale=$ears,1,$ears
+transform of=ear_metal scale=$ears,1,$ears
 transform of=ear turn=0,0,-90
 transform of=ear_metal turn=0,0,-90
 transform of=ear at=0.134,$mid+0.005,-0.005
 transform of=ear_metal at=0.134,$mid+0.005,-0.005
 mirror of=ear axis=x
 mirror of=ear_metal axis=x
-tube aerial points=0.15,$mid+0.05,-0.02,0.152,$mid+0.13,-0.035,0.155,$mid+0.2,-0.055 thick=0.009 sides=6 steps=3 end=0.5
-ball tip at=0.155,$mid+0.195,-0.055 size=0.018,0.018,0.018 sides=10
+tube aerial points=0.15,$mid+0.05,-0.02,0.152,$mid+0.05+$aerial*0.53,-0.035,0.155,$mid+0.05+$aerial,-0.055 thick=0.009 sides=6 steps=3 end=0.5
+ball tip at=0.155,$mid+0.045+$aerial,-0.055 size=0.018,0.018,0.018 sides=10
+mirror of=aerial axis=x if=less(1,$aerials)
+mirror of=tip axis=x if=less(1,$aerials)
+# a fin up from each ear instead
+polygon fin points=-0.05,0,0.03,0,-0.02,0.15,-0.07,0.17 height=0.012 if=less(0,$fins)
+transform of=fin turn=-90,0,0 if=less(0,$fins)
+transform of=fin turn=0,-90,0 if=less(0,$fins)
+transform of=fin at=0.15,$mid+0.02,0 if=less(0,$fins)
+mirror of=fin axis=x if=less(0,$fins)
 
 # its neck: a post in rings, two pistons that nod it, cables behind
 cylinder post at=0,-0.03,0 size=0.05,0.14,0.05 sides=14
@@ -57,18 +68,22 @@ tube cable points=0.02,0.09,-0.05,0.03,0.035,-0.075,0.022,-0.03,-0.055 thick=0.0
 mirror of=cable axis=x
 combine pale of=helmet,jaw
 apply material of=pale material=shell_look
-combine tinted of=crest,brow
+combine tinted of=brow
+combine tinted of=tinted,crest if=less(0,$crests)
+combine tinted of=tinted,fin if=less(0,$fins)
 apply material of=tinted material=band_look
 combine black of=visor,ear,post,cable,grille
 apply material of=black material=dark_look
-combine metal of=ear_metal,aerial,rings,piston,rod
+combine metal of=ear_metal,rings,piston,rod
+combine metal of=metal,aerial if=less(0,$aerials)
 apply material of=metal material=steel_look
-combine lit of=eye,tip
+combine lit of=eye
+combine lit of=lit,tip if=less(0,$aerials)
 apply material of=lit material=light_look
 combine all of=pale,tinted,black,metal,lit
 uv mapping of=all as=box size=0.3
 recalculate normals of=all angle=$smooth
 # drawn larger, as large as a person's here
-transform of=all scale=$tall*0.56,$tall*0.56,$tall*0.56
+transform of=all scale=$tall*0.56*$skull,$tall*0.56,$tall*0.56*$deep
 generate mesh robot_head of=all
 spawn mesh of=robot_head solid=no

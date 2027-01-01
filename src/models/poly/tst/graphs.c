@@ -22,6 +22,7 @@ static const struct {
     { "bridge_emitter", { 0, 0, 0 } }, { "bridge_emitter reach=0 wide=2", { 0, 0, 0 } }, { "workstation", { 0, 0, 0 } }, { "workstation screens=1", { 0, 0, 0 } },
     { "crate", { 0.4f, 0.4f, 0.4f } }, { "crate size=0.8 high=0.5 deep=0.6", { 0.8f, 0.5f, 0.6f } },
     { "robot", { 0, 0, 0 } }, { "robot eyes=1 tall=2", { 0, 0, 0 } }, { "robot_head smooth=0", { 0, 0, 0 } },
+    { "gate_leaf wide=1.5 high=2.2", { 0.884f, 2.2f, 0.34f } }
 };
 #define zox_tst_poly_count ((int) (sizeof(zox_tst_poly_models) / sizeof(*zox_tst_poly_models)))
 static entity zox_tst_poly_made[zox_tst_poly_count + 1];
@@ -79,7 +80,7 @@ void zox_tst_poly_graphs_check(ecs* world) {
         zox_tst_check(!is.x || float3_distance(is, sizes[i]) < 0.03f, "[%s] is [%f %f %f]", name, sizes[i].x, sizes[i].y, sizes[i].z);
         int errors = 0;
         const entity again = zox_new();
-        errors = spawn_builder_graph_pieces(world, again, builder_graph_find(world, name), float3_zero, quaternion_identity, 0);
+        errors = spawn_builder_graph_pieces(world, again, builder_graph_find(world, name), float3_zero, quaternion_identity, 0, 0);
         zox_tst_check(!errors, "[%i] nodes of [%s] went wrong", errors, name);
         zox_delete(again);
         const int flickers = builder_overlaps_said(world, builder_graph_find(world, name));

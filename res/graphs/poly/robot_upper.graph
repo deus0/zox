@@ -1,7 +1,8 @@
 # a robot's upper arm, its joint is at 0 and all of it in a robot's heights (its feet 0, its head's top 1): tall is that in metres. It looks north: a dark rod in a shell open behind, a piston down its back, the elbow's drum
 build robot_upper
-value shell=226,228,230 band=235,130,70 dark=40,43,50 steel=138,144,152 light=130,240,250 tall=1.6 smooth=35 eyes=2 side=1
-texture painted_skin from=painted
+roll scuffs=1|2|3|4
+value shell=primary:226,228,230 band=secondary:235,130,70 dark=dark:40,43,50 steel=metal:138,144,152 light=glow:130,240,250 tall=1.6 smooth=35 stout=1 eyes=2 side=1
+texture painted_skin from=painted seed=$scuffs
 texture rubber_skin from=rubber
 texture brushed_skin from=brushed
 material shell_look texture=painted_skin color=$shell
@@ -28,6 +29,6 @@ apply material of=metal material=steel_look
 combine all of=pale,black,metal
 uv mapping of=all as=box size=0.3
 recalculate normals of=all angle=$smooth
-transform of=all scale=$tall,$tall,$tall
+transform of=all scale=$tall*$stout,$tall,$tall*$stout
 generate mesh robot_upper of=all
 spawn mesh of=robot_upper solid=no

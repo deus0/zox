@@ -1,10 +1,11 @@
 # round a plate that's stood on: an eight sided ring of shells with a lit gauge in each, held down by four sprung clamps, and the cable that takes its
 #  signal away. The pad in it is plate_pad, of the same size: how far that is across. light says what presses it
 build plate_frame
-value size=1.2 light=255,150,40 shell=212,214,216 dark=44,48,56 steel=150,156,164
+roll foot=1,0.8,1.25 coils=6,4,9,1 trail=0.3,0.2,0.55 lit=29,14,36 cable=0.026,0.018,0.04 scuffs=1|2|3|4
+value size=1.2 light=glow:255,150,40 shell=primary:212,214,216 dark=dark:44,48,56 steel=metal:150,156,164
 # (an outline is as far out as its corners: this much more than its sides)
 value half=$size/2 in=($half+0.018)/cos(22.5) out=($half+0.17)/cos(22.5)
-texture painted_skin from=painted
+texture painted_skin from=painted seed=$scuffs
 texture rubber_skin from=rubber
 texture brushed_skin from=brushed
 material shell_look texture=painted_skin color=$shell
@@ -19,7 +20,7 @@ repeat of=shell count=4 turn=0,90,0
 ring corner points=$in+0.006,0.018,$out+0.004,0.018,$out-0.012,0.044,$out-0.05,0.054,$in+0.006,0.054 from=-21.5 turn=43 sides=1
 repeat of=corner count=4 turn=0,90,0
 # a gauge along each shell, sunk a little
-ring gauge points=$in+0.075,0.04,$in+0.098,0.04,$in+0.098,0.0635,$in+0.075,0.0635 from=30.5 turn=29 sides=1
+ring gauge points=$in+0.075,0.04,$in+0.098,0.04,$in+0.098,0.0635,$in+0.075,0.0635 from=45-$lit/2 turn=$lit sides=1
 repeat of=gauge count=4 turn=0,90,0
 
 # a clamp, to the east: a foot bolted to the floor, two cheeks, a spring round its rod between them
@@ -30,7 +31,7 @@ bevel of=cheek amount=0.003
 transform cheek_other of=cheek at=0,0,0.062
 transform of=cheek at=0,0,-0.062
 cylinder rod size=0.018,0.17,0.018 sides=10
-coil spring size=0.062,0.15,0.062 turns=6 thick=0.012 at=0,0.01,0
+coil spring size=0.062,0.15,0.062 turns=$coils thick=0.012 at=0,0.01,0
 combine sprung of=rod,spring
 transform of=sprung turn=0,0,90 at=$half+0.29,0.075,0
 cylinder pin at=0,-0.09,0 size=0.034,0.18,0.034 sides=12
@@ -42,10 +43,13 @@ cylinder bolt at=$half+0.37,0.024,0.035 size=0.026,0.012,0.026 sides=6
 transform bolt_other of=bolt at=0,0,-0.07
 combine clamp_dark of=foot,cheek,cheek_other,block,block_other
 combine clamp_steel of=sprung,pin,bolt,bolt_other
+# wider or narrower across
+transform of=clamp_dark scale=1,1,$foot
+transform of=clamp_steel scale=1,1,$foot
 repeat of=clamp_dark count=4 turn=0,90,0
 repeat of=clamp_steel count=4 turn=0,90,0
 
-tube cable points=$half*0.6,0.014,$half+0.16,$half*0.62,0.014,$half+0.3,$half*0.9,0.014,$half+0.34,$half*0.95,0.012,$half+0.6 thick=0.026 sides=8 bend=0.08
+tube cable points=$half*0.6,0.014,$half+0.16,$half*0.62,0.014,$half+0.3,$half*0.9,0.014,$half+0.34,$half*0.95,0.012,$half+0.3+$trail thick=$cable sides=8 bend=0.08
 combine dark of=base,corner,clamp_dark,cable
 recalculate normals of=dark angle=30
 recalculate normals of=clamp_steel angle=40

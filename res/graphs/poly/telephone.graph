@@ -1,12 +1,11 @@
 # a desk telephone, its front to the south: a body that leans back, buttons on its front, a handset in its cradle and its cord
 build telephone
-value width=0.17 depth=0.19 height=0.085 soft=0.012 handset=0.23 grip=0.028
-value rows=4 columns=3 button=0.013 gap=0.005
-value shell=196,26,22 dark=40,36,36 face=232,222,196
-value lean=$height*0.7 pitch=$button+$gap back=0.012 squeeze=0.8
+roll width=0.17,0.145,0.23 depth=0.19,0.17,0.24 height=0.085,0.06,0.115 soft=0.012,0.004,0.02 handset=0.23,0.19,0.27 grip=0.028,0.02,0.036 rows=4|4|5 columns=3|3|4 button=0.013,0.01,0.014 sunk=0.7,0.45,0.85 squeeze=0.8,0.66,0.94 loop=0.05,0.02,0.1 scuffs=1|2|3|4
+value shell=primary:196,26,22 dark=dark:40,36,36 face=secondary:232,222,196
+value gap=0.005 lean=$height*$sunk pitch=$button+$gap back=0.012
 value held=$height+0.042
 
-texture painted_skin from=painted
+texture painted_skin from=painted seed=$scuffs
 texture rubber_skin from=rubber
 material shell_look texture=painted_skin color=$shell brightness=1.1
 material dark_look texture=rubber_skin color=$dark
@@ -37,7 +36,7 @@ combine handset of=bar,cup
 recalculate normals of=handset angle=60
 apply material of=handset material=shell_look
 
-tube cord points=0-$handset/2,$held-0.03,$lean*0.4,0-$handset/2-0.03,$height*0.4,0.02,0-$handset/2-0.05,0.004,0.03,0-$handset/2-0.02,0.004,$depth*0.45,0-$width*0.3,0.012,$depth*0.45 thick=0.006 sides=8 steps=8
+tube cord points=0-$handset/2,$held-0.03,$lean*0.4,0-$handset/2-$loop*0.6,$height*0.4,0.02,0-$handset/2-$loop,0.004,0.03,0-$handset/2-0.02,0.004,$depth*0.45,0-$width*0.3,0.012,$depth*0.45 thick=0.006 sides=8 steps=8
 recalculate normals of=cord angle=60
 apply material of=cord material=dark_look
 

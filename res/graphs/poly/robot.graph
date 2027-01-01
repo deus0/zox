@@ -1,21 +1,22 @@
 # a robot, whole, as it stands: a line a bone, each at its joint, what's drawn on it a file. Worn, its skeleton is made of these (doc/modules/bones.md)
 #  a person's build: its legs half of it. band and light are its own colours, eyes 1 or 2, tall its height in metres, smooth=0 for one that moves
 build robot
-value tall=1.6 band=235,130,70 light=130,240,250 eyes=2 smooth=35
-chest file=robot_chest at=0,$tall*0.6,0 tall=$tall band=$band light=$light smooth=$smooth
-hips file=robot_hips at=0,$tall*0.545,0 tall=$tall band=$band light=$light smooth=$smooth
+roll tall=1.6,1.45,1.75 eyes=2|2|1 broad=1,0.86,1.2 deep=1,0.88,1.2 thick_arms=1,0.85,1.4 thick_legs=1,0.85,1.28
+value band=secondary:235,130,70 light=glow:130,240,250 smooth=35 stance=pick(less($thick_legs,1),1,$thick_legs)
+chest file=robot_chest at=0,$tall*0.6,0 tall=$tall band=$band light=$light smooth=$smooth broad=$broad deep=$deep
+hips file=robot_hips at=0,$tall*0.545,0 tall=$tall band=$band light=$light smooth=$smooth broad=$stance
 head file=robot_head at=0,$tall*0.8,0 tall=$tall band=$band light=$light smooth=$smooth eyes=$eyes
-shoulder file=robot_shoulder at=$tall*0.075,$tall*0.755,0 side=1 tall=$tall band=$band light=$light smooth=$smooth
-shoulder file=robot_shoulder at=$tall*-0.075,$tall*0.755,0 side=-1 tall=$tall band=$band light=$light smooth=$smooth
-upper arm file=robot_upper at=$tall*0.135,$tall*0.755,0 side=1 tall=$tall band=$band light=$light smooth=$smooth
-upper arm file=robot_upper at=$tall*-0.135,$tall*0.755,0 side=-1 tall=$tall band=$band light=$light smooth=$smooth
-forearm file=robot_fore at=$tall*0.14,$tall*0.59,0 side=1 tall=$tall band=$band light=$light smooth=$smooth
-forearm file=robot_fore at=$tall*-0.14,$tall*0.59,0 side=-1 tall=$tall band=$band light=$light smooth=$smooth
-hand file=robot_hand at=$tall*0.142,$tall*0.44,0 side=1 tall=$tall band=$band light=$light smooth=$smooth
-hand file=robot_hand at=$tall*-0.142,$tall*0.44,0 side=-1 tall=$tall band=$band light=$light smooth=$smooth
-thigh file=robot_thigh at=$tall*0.055,$tall*0.49,0 side=1 tall=$tall band=$band light=$light smooth=$smooth
-thigh file=robot_thigh at=$tall*-0.055,$tall*0.49,0 side=-1 tall=$tall band=$band light=$light smooth=$smooth
-calf file=robot_calf at=$tall*0.055,$tall*0.27,0 side=1 tall=$tall band=$band light=$light smooth=$smooth
-calf file=robot_calf at=$tall*-0.055,$tall*0.27,0 side=-1 tall=$tall band=$band light=$light smooth=$smooth
-foot file=robot_foot at=$tall*0.055,$tall*0.055,0 side=1 tall=$tall band=$band light=$light smooth=$smooth
-foot file=robot_foot at=$tall*-0.055,$tall*0.055,0 side=-1 tall=$tall band=$band light=$light smooth=$smooth
+shoulder file=robot_shoulder at=$tall*0.075*$broad,$tall*0.755,0 side=1 tall=$tall band=$band light=$light smooth=$smooth
+shoulder file=robot_shoulder at=$tall*-0.075*$broad,$tall*0.755,0 side=-1 tall=$tall band=$band light=$light smooth=$smooth
+upper arm file=robot_upper at=$tall*0.135*$broad,$tall*0.755,0 side=1 tall=$tall band=$band light=$light smooth=$smooth stout=$thick_arms
+upper arm file=robot_upper at=$tall*-0.135*$broad,$tall*0.755,0 side=-1 tall=$tall band=$band light=$light smooth=$smooth stout=$thick_arms
+forearm file=robot_fore at=$tall*0.14*$broad,$tall*0.59,0 side=1 tall=$tall band=$band light=$light smooth=$smooth stout=$thick_arms
+forearm file=robot_fore at=$tall*-0.14*$broad,$tall*0.59,0 side=-1 tall=$tall band=$band light=$light smooth=$smooth stout=$thick_arms
+hand file=robot_hand at=$tall*0.142*$broad,$tall*0.44,0 side=1 tall=$tall band=$band light=$light smooth=$smooth
+hand file=robot_hand at=$tall*-0.142*$broad,$tall*0.44,0 side=-1 tall=$tall band=$band light=$light smooth=$smooth
+thigh file=robot_thigh at=$tall*0.055*$stance,$tall*0.49,0 side=1 tall=$tall band=$band light=$light smooth=$smooth stout=$thick_legs
+thigh file=robot_thigh at=$tall*-0.055*$stance,$tall*0.49,0 side=-1 tall=$tall band=$band light=$light smooth=$smooth stout=$thick_legs
+calf file=robot_calf at=$tall*0.055*$stance,$tall*0.27,0 side=1 tall=$tall band=$band light=$light smooth=$smooth stout=$thick_legs
+calf file=robot_calf at=$tall*-0.055*$stance,$tall*0.27,0 side=-1 tall=$tall band=$band light=$light smooth=$smooth stout=$thick_legs
+foot file=robot_foot at=$tall*0.055*$stance,$tall*0.055,0 side=1 tall=$tall band=$band light=$light smooth=$smooth stout=$thick_legs
+foot file=robot_foot at=$tall*-0.055*$stance,$tall*0.055,0 side=-1 tall=$tall band=$band light=$light smooth=$smooth stout=$thick_legs

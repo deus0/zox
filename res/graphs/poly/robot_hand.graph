@@ -1,7 +1,8 @@
 # a robot's hand, its joint is at 0 and all of it in a robot's heights (its feet 0, its head's top 1): tall is that in metres. It looks north: a palm, a plate on its back, three fingers of two parts and a thumb, rubber at their ends
 build robot_hand
-value shell=226,228,230 band=235,130,70 dark=40,43,50 steel=138,144,152 light=130,240,250 tall=1.6 smooth=35 eyes=2 side=1
-texture painted_skin from=painted
+roll scuffs=1|2|3|4
+value shell=primary:226,228,230 band=secondary:235,130,70 dark=dark:40,43,50 steel=metal:138,144,152 light=glow:130,240,250 tall=1.6 smooth=35 eyes=2 side=1
+texture painted_skin from=painted seed=$scuffs
 texture rubber_skin from=rubber
 texture brushed_skin from=brushed
 material shell_look texture=painted_skin color=$shell

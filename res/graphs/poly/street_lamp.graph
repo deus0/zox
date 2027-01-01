@@ -1,30 +1,34 @@
 # a street lamp: an iron post, an arm that curls and a lantern hung from it
 #  tall can be wired: number nodes stretch its post and lift what's on it
 build street_lamp
-value tall=3 reach=0.6 iron=44,50,54 light=255,222,160
+roll tall=3,2.5,3.7 reach=0.6,0.4,0.95 arms=1|1|2 panes=6|4|8 twist=180,-360,360,90 slim=1,0.8,1.7 wide_foot=1,0.8,1.6 droop=0.24,0.16,0.42
+value iron=secondary:44,50,54 light=glow:255,222,160
 material iron_look color=$iron
-material light_look color=$light glow=0.8
+material light_look color=$light glow=0.35
 
 # a post a metre high, of a square turned as it goes up
-sweep post points=-0.04,-0.04,0.04,-0.04,0.04,0.04,-0.04,0.04 path=0,0,0,0,1,0 steps=10 twist=180
-vector stretch x=1 y=tall z=1
+sweep post points=-0.04,-0.04,0.04,-0.04,0.04,0.04,-0.04,0.04 path=0,0,0,0,1,0 steps=10 twist=$twist
+vector stretch x=slim y=tall z=slim
 transform of=post scale=stretch
 revolve foot points=0,0,0.17,0,0.17,0.05,0.12,0.1,0.13,0.16,0.07,0.24,0.06,0.42,0.075,0.45,0.06,0.48,0,0.48 sides=14
+transform of=foot scale=$wide_foot,1,$wide_foot
 
-tube arm points=0,-0.35,0,0.02,0.1,0,$reach*0.45,0.24,0,$reach,0.12,0,$reach,0,0 thick=0.045 sides=8 steps=5
+tube arm points=0,-0.35,0,0.02,0.1,0,$reach*0.45,$droop,0,$reach,0.12,0,$reach,0,0 thick=0.045 sides=8 steps=5
 tube curl points=0.03,-0.12,0,0.2,-0.05,0,0.26,0.08,0,0.17,0.13,0,0.13,0.06,0 thick=0.025 sides=6 steps=5
 ball knob at=0,-0.04,0 size=0.11,0.11,0.11 sides=10
-revolve hood at=$reach,-0.12,0 points=0,0.13,0.03,0.12,0.05,0.07,0.17,0,0.15,-0.01,0,-0.01 sides=6
-revolve cage at=$reach,-0.42,0 points=0,0,0.08,0,0.09,0.03,0,0.03 sides=6
+revolve hood at=$reach,-0.12,0 points=0,0.13,0.03,0.12,0.05,0.07,0.17,0,0.15,-0.01,0,-0.01 sides=$panes
+revolve cage at=$reach,-0.42,0 points=0,0,0.08,0,0.09,0.03,0,0.03 sides=$panes
 tube bar points=$reach+0.075,-0.4,0,$reach+0.14,-0.13,0 thick=0.012 sides=4
 transform bars of=bar at=-$reach,0,0
-repeat of=bars count=6 turn=0,60,0
+repeat of=bars count=$panes turn=0,360/$panes,0
 transform of=bars at=$reach,0,0
 combine head of=arm,curl,knob,hood,cage,bars
 apply material of=head material=iron_look
 revolve bulb at=$reach,-0.38,0 points=0,0,0.05,0.02,0.085,0.2,0.05,0.25,0,0.25 sides=10
 apply material of=bulb material=light_look
 combine head of=head,bulb
+# a second one the other way
+mirror of=head axis=x if=less(1,$arms)
 vector lift y=tall
 transform of=head at=lift
 

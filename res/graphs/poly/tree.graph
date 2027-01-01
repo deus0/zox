@@ -1,14 +1,14 @@
 # a tree: a trunk that leans, roots, branches each its own by seed, and leaves strewn on clumps at their ends
 build tree
-value tall=3.2 thick=0.3 branches=6 crown=1.3 leaves=260 seed=1
-value bark=112,84,62 leaf=104,140,62
+roll tall=3.2,2.5,4.4 thick=0.3,0.22,0.46 branches=6,4,9,1 crown=1.3,0.95,1.7 leaves=260,180,340,20 roots=5,3,7,1
+value seed=1 bark=natural:112,84,62 leaf=natural:104,140,62
 material bark_look color=$bark
 material leaf_look color=$leaf brightness=1.1
 value lean=random($seed,-0.25,0.25) top=$tall*0.72
 
 tube trunk points=0,-0.05,0,$lean*0.3,$top*0.35,0.05,$lean,$top*0.7,-0.04,$lean*0.8,$top,0 thick=$thick sides=10 steps=4 end=0.5
 tube root points=0,$thick*1.1,0,$thick*0.8,$thick*0.4,0,$thick*2.1,-0.04,0 thick=$thick*0.62 sides=7 steps=4 end=0.25
-repeat of=root count=5 turn=0,72,0
+repeat of=root count=$roots turn=0,360/$roots,0
 jitter of=root turn=0,14,0 size=0.2 seed=$seed
 
 each i=1,$branches

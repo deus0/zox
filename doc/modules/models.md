@@ -366,8 +366,8 @@ turn)` puts one in the world, its values after its name, each file's own at its 
 | `desk` | `width depth height top leg inset`, `drawers drawer drawer_wide`, `panel` at its back, colours `board frame front` |
 | `keyboard` | `rows columns pad tops space`, `key gap tall thick border tilt`, colours `body keys others marks`. As large as its keys take |
 | `portal_gun` | `claws`, colours `shell dark light band`. Held at 0,0,0 by its grip, it points north |
-| `gate_leaf` | `seam gap thick`, colours `metal dark light`: half of a door 1.8 by 2.4, for a level's `door slide= look=` ([levels](levels.md)) |
-| `gate_frame` | `deep`, colours `metal pale light`: a frame through a wall that thick round the same doorway |
+| `gate_leaf` | `wide high gap thick`, colours `metal dark light`: half of a door that fills a doorway so wide and high (1.5 by 2.2 or more), for a level's `door slide= look=` ([levels](levels.md)) |
+| `gate_frame` | `wide high deep heavy`, colours `metal pale light`: a frame round that doorway through a wall so thick |
 | `monitor` | `wide high raised lines`, colours `shell glass text` |
 | `chair` | `seat wide back feet`, colours `cloth frame` |
 | `column`, `tree`, `street_lamp`, `fountain`, `courtyard` | at the top of each: a town square and what's in it |

@@ -1,8 +1,9 @@
 # a camera that watches a room, on a wall behind it (its back at 0, it looks south): a bracket, a motor under it that turns it, an arm down one side to a
 #  second motor, and there a barrel in two shells with a hooded eye. turn and down aim it, each by its motor
 build camera
-value turn=25 down=18 shell=222,224,226 dark=48,52,60 steel=140,146,154 eye=255,70,45
-texture painted_skin from=painted
+roll turn=25,-45,45 down=18,4,42 long=1,0.72,1.4 girth=1,0.94,1.08 hood=1,0.75,1.25 vents=5,3,8,1 plate=0.15,0.13,0.22 scuffs=1|2|3|4
+value shell=primary:222,224,226 dark=dark:48,52,60 steel=metal:140,146,154 eye=glow:255,70,45
+texture painted_skin from=painted seed=$scuffs
 texture rubber_skin from=rubber
 texture brushed_skin from=brushed
 material shell_look texture=painted_skin color=$shell
@@ -12,7 +13,7 @@ material steel_look texture=brushed_skin color=$steel
 material eye_look color=$eye glow=0.25
 
 # the bracket: a plate with four screws, and an arm out of it that steps up
-box plate at=0,-0.09,-0.01 size=0.15,0.18,0.02 bevel=0.006
+box plate at=0,-0.09,-0.01 size=$plate,0.18,0.02 bevel=0.006
 cylinder screw at=0.055,0,0 size=0.018,0.028,0.018 sides=6
 repeat of=screw count=2 at=-0.11,0,0
 transform of=screw turn=-90,0,0
@@ -51,9 +52,10 @@ combine black of=lens,seam,rim,pupil
 transform of=black turn=-90,0,0
 transform of=iris turn=-90,0,0
 transform of=hood turn=-90,0,0
+transform of=hood scale=1,1,$hood
 box side at=0.1,-0.02,0.01 size=0.03,0.04,0.09 bevel=0.006
 box vent at=-0.095,-0.03,0.03 size=0.012,0.05,0.007
-repeat of=vent count=5 at=0,0,-0.014
+repeat of=vent count=$vents at=0,0,-0.014
 combine black of=black,vent
 combine pale of=barrel,hood
 apply material of=pale material=shell_look
@@ -61,6 +63,7 @@ apply material of=black material=black_look
 apply material of=iris material=eye_look
 apply material of=side material=dark_look
 combine head of=pale,black,iris,side
+transform of=head scale=$girth,$girth,$long
 transform of=head turn=-$down,0,0
 transform of=head at=0,-0.23,0
 

@@ -1,8 +1,10 @@
 # a storage crate as a chamber has it: a dark core held by eight corners and a strap along each edge, a plate in every side with a lit ring. As large as its size, which is what's solid of it
 build crate
-value size=0.4 high=0.4 deep=0.4 light=255,170,70 shell=206,210,214 band=214,140,70 dark=44,48,56
-value least_side=least($size,least($high,$deep)) edge=$least_side*0.26 ring=$least_side*0.17
-texture painted_skin from=painted
+roll size=0.4,0.34,0.52 high=0.4,0.3,0.52 deep=0.4,0.34,0.52
+roll corner=0.26,0.22,0.36 disc=0.17,0.11,0.2 soft=0.012,0.004,0.024 strap=0.04,0.028,0.054 sunk=0.006,0.003,0.008 hubs=8|8|6|24|4 slats=0|0|2|3 scuffs=1|2|3|4
+value light=glow:255,170,70 shell=primary:206,210,214 band=secondary:214,140,70 dark=dark:44,48,56
+value least_side=least($size,least($high,$deep)) edge=$least_side*$corner ring=$least_side*$disc in=$strap+$sunk*2
+texture painted_skin from=painted seed=$scuffs
 texture rubber_skin from=rubber
 material shell_look texture=painted_skin color=$shell
 material band_look texture=painted_skin color=$band
@@ -13,7 +15,7 @@ box core at=0,0.018,0 size=$size-0.036,$high-0.036,$deep-0.036
 each x=0,1
 each y=0,1
 each z=0,1
-box corner at=($x-0.5)*($size-$edge),$y*($high-$edge),($z-0.5)*($deep-$edge) size=$edge,$edge,$edge bevel=0.012
+box corner at=($x-0.5)*($size-$edge),$y*($high-$edge),($z-0.5)*($deep-$edge) size=$edge,$edge,$edge bevel=$soft
 combine corners of=corner if=less($x+$y+$z,1)
 combine corners of=corners,corner if=less(0,$x+$y+$z)
 next
@@ -21,17 +23,21 @@ next
 next
 each x=0,1
 each y=0,1
-box strap at=0,0.006+$y*($high-0.052),($x-0.5)*($deep-0.052) size=$size-$edge*2,0.04,0.04
-box upright at=($x-0.5)*($size-0.052),$edge,($y-0.5)*($deep-0.052) size=0.04,$high-$edge*2,0.04
-box side at=($x-0.5)*($size-0.052),0.006+$y*($high-0.052),0 size=0.04,0.04,$deep-$edge*2
+box strap at=0,$sunk+$y*($high-$in),($x-0.5)*($deep-$in) size=$size-$edge*2,$strap,$strap
+box upright at=($x-0.5)*($size-$in),$edge,($y-0.5)*($deep-$in) size=$strap,$high-$edge*2,$strap
+box side at=($x-0.5)*($size-$in),$sunk+$y*($high-$in),0 size=$strap,$strap,$deep-$edge*2
 combine straps of=strap,upright,side if=less($x+$y,1)
 combine straps of=straps,strap,upright,side if=less(0,$x+$y)
 next
 next
+# some have slats round them too, lower than what's over them
+box slat at=0,$high*0.5/$slats-0.012,0 size=$size-0.024,0.024,$deep-0.024 if=less(0,$slats)
+repeat of=slat count=$slats at=0,$high/$slats,0 if=less(0,$slats)
+combine straps of=straps,slat if=less(0,$slats)
 # a side's plate and its ring, made on top at 0 and turned to each of the six
 each i=0,5
-revolve hub points=0,-0.02,$ring*1.5,-0.02,$ring*1.5,-0.011,$ring*1.4,-0.006,0,-0.006 sides=8
-transform of=hub turn=0,22.5,0
+revolve hub points=0,-0.02,$ring*1.5,-0.02,$ring*1.5,-0.011,$ring*1.4,-0.006,0,-0.006 sides=$hubs
+transform of=hub turn=0,180/$hubs,0
 ring glow points=$ring*0.75,-0.012,$ring,-0.012,$ring,-0.002,$ring*0.75,-0.002 sides=24
 apply material of=hub material=shell_look
 apply material of=glow material=light_look

@@ -1,12 +1,13 @@
 # a light for a ceiling: a housing hung on two brackets, a deep reflector in it and three tubes behind bars. It hangs from 0, down
 build ceiling_light
-value long=1.6 wide=0.5 drop=0.12 light=255,246,228 shell=214,216,218 dark=52,56,62
-value deep=0.13 low=-$drop-$deep
-texture painted_skin from=painted
+roll long=1.6,1.1,2.2 wide=0.5,0.34,0.72 drop=0.12,0.05,0.4 deep=0.13,0.09,0.2 tubes=3|3|2|4 bars=0.24,0.15,0.4 held=0.32,0.2,0.4 scuffs=1|2|3|4
+value light=lamp:255,246,228 shell=primary:214,216,218 dark=dark:52,56,62
+value low=-$drop-$deep
+texture painted_skin from=painted seed=$scuffs
 texture rubber_skin from=rubber
 material shell_look texture=painted_skin color=$shell
 material dark_look texture=rubber_skin color=$dark
-material light_look color=$light glow=0.9
+material light_look color=$light glow=0.35
 box housing at=0,$low,0 size=$long,$deep,$wide bevel=0.018
 prism slope at=0,$low-0.001,0 size=$long-0.09,$deep*0.85,$wide-0.09
 box room at=0,$low-0.05,0 size=$long-0.09,0.1,$wide-0.09
@@ -14,16 +15,16 @@ unite of=room with=slope
 carve of=housing with=room
 box fin at=-$long/2+0.1,-$drop-0.004,0 size=0.012,0.022,$wide-0.08
 repeat of=fin count=floor(($long-0.2)/0.05)+1 at=0.05,0,0
-box bracket at=$long*0.32,-$drop-0.01,0 size=0.05,$drop+0.01,0.12 bevel=0.006
-box mount at=$long*0.32,-0.02,0 size=0.12,0.02,0.2 bevel=0.004
+box bracket at=$long*$held,-$drop-0.01,0 size=0.05,$drop+0.01,0.12 bevel=0.006
+box mount at=$long*$held,-0.02,0 size=0.12,0.02,0.2 bevel=0.004
 combine hang of=bracket,mount
 mirror half of=hang axis=x
 combine hang of=hang,half
 tube tube_light points=-$long/2+0.1,$low+0.03,0,$long/2-0.1,$low+0.03,0 thick=0.034 sides=10
 transform of=tube_light at=0,0,-$wide*0.24
-repeat of=tube_light count=3 at=0,0,$wide*0.24
+repeat of=tube_light count=$tubes at=0,0,$wide*0.48/($tubes-1)
 box guard at=-$long/2+0.045+0.12,$low+0.002,0 size=0.01,0.012,$wide-0.09
-repeat of=guard count=floor(($long-0.1)/0.24) at=0.24,0,0
+repeat of=guard count=floor(($long-0.3)/$bars)+1 at=$bars,0,0
 tube cord points=$long*0.4,-$drop,0,$long*0.42,-$drop*0.4,0.05,$long*0.44,0,0.05 thick=0.018 sides=6 steps=4
 apply material of=housing material=shell_look
 combine dark of=fin,hang,guard,cord

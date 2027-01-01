@@ -1,7 +1,7 @@
 # what stays of a lift: the collar its ram comes up through, and two rails to the north that its clamps run on, up to the floor it goes to
 #  thick is the platform's, deck how far over the floor it's down at: it's sunk in it, the collar under it
 build lift_frame
-value size=2 high=3.5 light=90,190,255 dark=46,50,58 steel=168,174,182 shell=206,210,214 thick=0.2 deck=0.03
+value size=2 high=3.5 light=signal:90,190,255 dark=dark:46,50,58 steel=metal:168,174,182 shell=primary:206,210,214 thick=0.2 deck=0.03
 value half=$size/2 rails=$size*0.33 rungs=floor($high/0.5)
 texture rubber_skin from=rubber
 texture brushed_skin from=brushed
