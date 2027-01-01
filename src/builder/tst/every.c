@@ -140,6 +140,9 @@ static void builder_every_check(ecs* world) {
     const entity graph = builder_graph_find(world, "every");
     entity_array_d* kinds = zox_each_collect(world, zox_id(BuilderKind));
     for (size_t i = 0; i < kinds->size; i++) {
+        if (zox_get(kinds->data[i], BuilderKind)->step == builder_group_step) {
+            continue;       // another module's, its own tests have it
+        }
         zox_tst_check(node_graph_has(world, graph, kinds->data[i]), "[%s] isn't in it", zox_get_name(kinds->data[i]));
     }
     dispose_entity_array_d(kinds);
