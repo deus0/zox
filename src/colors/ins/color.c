@@ -171,6 +171,8 @@ static void link_theme_matches(ecs* world, entity made[color_harmonies][color_li
     }
 }
 
+static void link_theme_scheme(ecs* world, entity theme, lint seed, entity made[color_harmonies][color_lightnesses][color_chromas]);     // ins/role.c
+
 // owner's theme (its child), made now from seed, its old one gone
 entity spawn_color_theme(ecs* world, entity owner, lint seed) {
     const entity old = zox_get_child_by_id(world, owner, zox_id(ColorTheme));
@@ -217,6 +219,7 @@ entity spawn_color_theme(ecs* world, entity owner, lint seed) {
         zox_link(world, e2, ColorBaseLink, made[0][l][c]);
     }
     link_theme_matches(world, made, lchs);
+    link_theme_scheme(world, e, seed, made);
     spawn_theme_rarity_colors(world, e, &random);
     return e;
 }
@@ -230,6 +233,15 @@ static inline entity find_color_theme(ecs* world, entity owner) {
     }
     const entity theme = zox_has(owner, ColorTheme) ? owner : zox_get_child_by_id(world, owner, zox_id(ColorTheme));
     return zox_valid(theme) ? theme : 0;
+}
+
+// the theme of e, or of the nearest it's in: what's in a realm has the realm's
+entity find_color_theme_over(ecs* world, entity e) {
+    entity theme = 0;
+    for (entity in = e; zox_valid(in) && !theme; in = zox_get_parent(world, in)) {
+        theme = find_color_theme(world, in);
+    }
+    return theme;
 }
 
 // its rarity's colour (0 Common to 4 Legendary), else fallback
@@ -343,8 +355,8 @@ color find_warmest_color(ecs* world, entity owner, entity lightness, entity chro
     return find_color_by_temperature(world, owner, lightness, chroma, 1, fallback);
 }
 
-// the owner's theme colour with the same colour tags as tagged (a harmony, a lightness, a chroma: a ui style's pick)
-color find_color_like(ecs* world, entity owner, entity tagged, color fallback) {
+// the owner's theme colour with the same colour tags as tagged (a harmony, a lightness, a chroma: a ui style's pick), 0 none
+entity find_color_entity_like(ecs* world, entity owner, entity tagged) {
     entity harmony = 0, lightness = 0, chroma = 0;
     for (byte i = 0; i < color_harmonies; i++) {
         if (zox_has_id(tagged, color_harmony_tag(world, i))) {
@@ -361,7 +373,13 @@ color find_color_like(ecs* world, entity owner, entity tagged, color fallback) {
             chroma = color_chroma_tag(world, i);
         }
     }
-    return harmony && lightness && chroma ? find_color(world, owner, harmony, lightness, chroma, fallback) : fallback;
+    return harmony && lightness && chroma ? find_color_entity(world, owner, harmony, lightness, chroma) : 0;
+}
+
+// its colour, else fallback
+color find_color_like(ecs* world, entity owner, entity tagged, color fallback) {
+    const entity e = find_color_entity_like(world, owner, tagged);
+    return e ? zox_getv(e, Color) : fallback;
 }
 
 // as hues_apart, two colours'

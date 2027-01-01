@@ -1,4 +1,12 @@
 zox_tag(ColorPick);     // a material's place in any theme (wood: its harmony, lightness and chroma tags), by its name for what's read from a file
+zox_tag(ColorRole);     // what a colour's for on a thing (primary, glow), by its name for what's read from a file (ins/role.c)
+zox_tag(ColorFirst);    // a role that's the thing's own first colour of its theme's scheme, or its second, or its third
+zox_tag(ColorSecond);
+zox_tag(ColorThird);
+zox_tag(ColorGlowing);  // a light: bright, as vivid as its hue can be, and clear of what its realm's things are mostly of
+zoxc_float(ColorTurn);  // a realm's light: how far round the wheel from the realm's own hue, in degrees
+zoxc_float(ColorPull);  // how far a role's goes from what it was designed to its theme's, 1 all the way
+zoxc_float(ColorVary);  // how much each thing's own is off that
 zox_tag(Dye);           // a realm's colour for cloth, one a rarity (ins/dye.c)
 zox_tag(GenerateDyes);  // a realm's dyes to make, from its theme: its work
 zoxc_color(Color);
@@ -23,6 +31,10 @@ zox_tag(ColorLighterLink);      // a lightness up (none from light)
 zox_tag(ColorChromaLink);       // its muted or vivid twin
 zox_tag(ColorBaseLink);         // the base's of its lightness and chroma (a base's itself)
 zox_tag(ColorMatchLinks);       // the colours it goes with: vivid, across the wheel, another lightness (link_theme_matches)
+// a theme's scheme (link_theme_scheme): what its things are mostly of, what goes beside that, and what stands out
+zox_tag(ColorFirstLinks);
+zox_tag(ColorSecondLinks);
+zox_tag(ColorThirdLinks);
 // harmony: its hue from the theme's base hue
 zox_tag(ColorBase);
 zox_tag(ColorAnalogous);        // near it (30)
@@ -40,6 +52,14 @@ zox_tag(ColorVivid);
 
 static void zox_components_colors_com(ecs* world) {
     zoxd_tag(ColorPick);
+    zoxd_tag(ColorRole);
+    zoxd_tag(ColorFirst);
+    zoxd_tag(ColorSecond);
+    zoxd_tag(ColorThird);
+    zoxd_tag(ColorGlowing);
+    zoxd_float(ColorTurn);
+    zoxd_float(ColorPull);
+    zoxd_float(ColorVary);
     zoxd_tag(Dye);
     zoxd_tag_event(GenerateDyes);
     zoxd_color(Color);
@@ -61,6 +81,9 @@ static void zox_components_colors_com(ecs* world) {
     zoxd_nf_link(ColorChromaLink);
     zoxd_nf_link(ColorBaseLink);
     zoxd_nf_links(ColorMatchLinks);
+    zoxd_nf_links(ColorFirstLinks);
+    zoxd_nf_links(ColorSecondLinks);
+    zoxd_nf_links(ColorThirdLinks);
     zoxd_tag(ColorBase);
     zoxd_tag(ColorAnalogous);
     zoxd_tag(ColorComplement);

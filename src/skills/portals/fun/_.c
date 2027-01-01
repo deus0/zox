@@ -57,6 +57,11 @@ static void portal_cast_settle_lip(ecs* world, entity terrain, quad3* q, float s
     }
 }
 
+// a caster's portal's colour: its realm's, where a game has roles called portal_a and portal_b (colors/ins/role.c), else its own
+static color portal_cast_tint(ecs* world, entity caster, byte slot) {
+    return color_of_role(world, find_color_theme_over(world, caster), find_color_role(world, slot ? "portal_b" : "portal_a"), portal_cast_colors[slot], 0);
+}
+
 // opens a caster's portal in a slot where a ball going `way` landed, the one they had closes: 0 if there's no room, and
 //  whatever they had stays as it was
 //  - on the blocks' grid, its size (portal_cast_size) whole blocks. Snap Portals off: right where the ball landed
@@ -84,7 +89,7 @@ entity portal_cast_open(ecs* world, entity caster, byte slot, entity terrain, fl
     } else if (!level) {
         portal_cast_settle_lip(world, terrain, &q, scale, old);
     }
-    const entity e = spawn_portal(world, prefab_portal_cast, 0, q.position, q.rotation, size, portal_cast_colors[slot], 0);
+    const entity e = spawn_portal(world, prefab_portal_cast, 0, q.position, q.rotation, size, portal_cast_tint(world, caster, slot), 0);
     portal_open_in(world, e);
     zox_setv(e, PortalSlot, slot);
     if (zox_valid(terrain)) {

@@ -20,7 +20,7 @@ void portal_cast_system(iter* it) {
         float4 rotation;
         portal_cast_aim(world, user, &position, &rotation);
         const entity ball = spawn_projectile(world, prefab_portal_ball, user, e, position, rotation, portal_ball_size, portal_ball_speed, 0,
-            portal_cast_colors[slot->value]);
+            portal_cast_tint(world, user, slot->value));
         if (ball) {
             zox_setv(ball, PortalSlot, slot->value);
             slot->value = !slot->value;
