@@ -359,7 +359,8 @@ void zox_tst_xr_body_check(ecs* world) {
         entity devices[zox_children_capacity];
         const uint length = zox_get_children_by_id(world, zox_players[0], devices, zox_children_capacity, zox_id(Device));
         for (uint j = 0; j < length; j++) {
-            zox_tst_check(zox_has(devices[j], XrController) || zox_has(devices[j], DeviceFeeder),
+            // the controllers are gamepads: one plugged in is of their mode, it switches to none other
+            zox_tst_check(zox_has(devices[j], Gamepad) || zox_has(devices[j], DeviceFeeder),
                 "the device [%s] can switch the device mode off the xr controllers", zox_getn(devices[j]));
         }
     }
