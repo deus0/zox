@@ -25,6 +25,7 @@
 #include "sys/_.c"
 #include "eve/_.c"
 #ifdef zox_tests
+#include "tst/realm_paused.c"
 #include "tst/state.c"
 #include "tst/boot.c"
 #endif

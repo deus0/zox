@@ -15,6 +15,7 @@
 #include "character2_flow.c"
 #include "player_start.c"
 #include "move_steer.c"
+#include "player_respawn_bare.c"
 
 void zox_tsts_characters(ecs* world) {
     zox_tsts_footsteps(world);
@@ -56,4 +57,7 @@ void zox_tsts_characters(ecs* world) {
     zox_tst_add("character2_flow", zox_tst_character2_flow_ready, zox_tst_character2_flow_check, 10);
     zox_tst_set_setup("character2_flow", NULL, 1);
     zox_tst_set_manual("character2_flow");
+    zox_tst_add("player_respawn_bare", zox_tst_maths_ready, zox_tst_player_respawn_bare_check, 10);
+    zox_tst_set_setup("player_respawn_bare", NULL, 1);
+    zox_tst_set_manual("player_respawn_bare");
 }

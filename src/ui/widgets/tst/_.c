@@ -153,6 +153,7 @@ static entity zox_tst_ui_color_button(ecs* world, entity parent, int2 position, 
 #include "hidden_row.c"
 #include "glyph_map.c"
 #include "shine_end.c"
+#include "icon_overlay_reopen.c"
 static byte zox_tst_ui_ready_now(ecs* world) {
     (void) world;
     return 1;
@@ -162,6 +163,9 @@ void zox_tsts_widgets() {
     zox_tst_add("shine_end", zox_tst_shine_end_ready, zox_tst_shine_end_check, 10);
     zox_tst_set_setup("shine_end", NULL, 1);
     zox_tst_set_manual("shine_end");
+    zox_tst_add("icon_overlay_reopen", zox_tst_assume_ready, zox_tst_icon_overlay_reopen_check, 10);
+    zox_tst_set_setup("icon_overlay_reopen", NULL, 1);
+    zox_tst_set_manual("icon_overlay_reopen");
     zox_tst_add("hold_animation", zox_tst_hold_animation_ready, zox_tst_hold_animation_check, 30);
     zox_tst_set_setup("hold_animation", zox_tst_ui_setup_or(NULL), 1);
     zox_tst_ui_set_app("hold_animation");

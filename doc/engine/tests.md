@@ -354,6 +354,9 @@ broad for every run: it goes through many cases to find where something breaks. 
 | `trail_stack` | uis of 4 heights over one head, one gone, one resized, then its owner dead | none overlap, in their order, the rest close up; the dead's stay put | `bash bsh/tst.sh trail_stack` |
 | `dialogue_choices` | a dialogue's line with two choices, a gamepad on Next | the pad's on the first choice, back on Next once they go | `bash bsh/tst.sh dialogue_choices` |
 | `bed_pad` | a player asleep in a bed of a bare terrain, a gamepad | the pad is on Wake, B wakes it | `bash bsh/tst.sh bed_pad` |
+| `bed_home` | two players, each asleep in its own bed of a bare terrain | the sleeper's player gets a HomePosition by its bed, the other's none; the second bed leaves the first's alone | `bash bsh/tst.sh bed_home` |
+| `bed_lie` | a character asleep in a bed of a bare terrain, no player | asleep it lies on the mattress, awake it stands one block beside the bed, not in one of its blocks | `bash bsh/tst.sh bed_lie` |
+| `bones_rebuilt` | a bare skeleton on an owner with a small vox, its voxels changed | the old mesh stays the drawn one until the new one is swapped in | `bash bsh/tst.sh bones_rebuilt` |
 | `chest_taken` | a chest's item taken into a saved slot, then one without an ID | the character saves and comes back with it; one it can't name is left out, the rest saved | `bash bsh/tst.sh chest_taken` |
 | `burn_death` | a character burnt to death, killed by a hit, by its first, and deleted in its fight | its health bar and other uis fade out, none come after | `bash bsh/tst.sh burn_death` |
 | `debuff_stat` | a bare kind with a debuff halving its speed and one on another stat, a character of it, a level, the debuffs off | its speed is the half, the half of the more, then the whole, its stat untouched | `bash bsh/tst.sh debuff_stat` |
@@ -403,6 +406,7 @@ broad for every run: it goes through many cases to find where something breaks. 
 | `network_lan_voxels` | the same three, an air chunk each | a block each one places is in every terrain | `bash bsh/tst.sh network_lan_voxels` |
 | `network_pair` | zoxel twice, one hosts and one joins from the menus, drawn | bodies that follow, a block from each. `network_lan` and the two under it test the same with nothing drawn, so it's in no suite | `bash bsh/tst.sh --game zoxel network_pair` |
 | `shine_end` | an icon off and one on, each with a shine block under it | the off icon's block goes, the on icon's stays | `bash bsh/tst.sh shine_end` |
+| `icon_overlay_reopen` | a bare window with an overlay child, the overlay off then on, the window hidden and shown between | the off overlay stays unseen by its Alpha, the on one shows and has no Invisible. By hand | `bash bsh/tst.sh icon_overlay_reopen` |
 | `zoxball_pose` | a bare ball with a base and a lid, shut and level, then open | the glow fades by the step, the halves' brightness follows it, the lid turns by the lid angle and the base stays | `bash bsh/tst.sh zoxball_pose` |
 | `pal_slot_once` | an action bar with two slots of one pal and a third of another, then a plain bar | the slot the pal left is emptied and asked to draw, the others stay, a plain bar is left alone | `bash bsh/tst.sh pal_slot_once` |
 | `death_falls` | two bare entities that just died, one with a skeleton | the one with a skeleton keeps its size to fall as it is, the other shrinks away | `bash bsh/tst.sh death_falls` |
@@ -430,6 +434,8 @@ broad for every run: it goes through many cases to find where something breaks. 
 | `float_height` | one that floats over flat ground, then shoved, at 10, 30 and 60 fps | round its height by its beats and never still, knocked off and back | `bash bsh/tst.sh float_height` |
 | `outline_steps` | a small block of one colour, its Outlines at 0, 1 and 2 | its edges as they were, one darker shade added once, the black | `bash bsh/tst.sh outline_steps` |
 | `ui_scale_kept` | the menus, their UI Scale set to half and back | the mouse, what it holds and the tooltip are at it too, though made once | `bash bsh/tst.sh ui_scale_kept` |
+| `coop_pause_one` | two players on one screen, both playing | one shared canvas however many times it's spawned, both players linked to it, none left when it's gone | `bash bsh/tst.sh coop_pause_one` |
+| `held_rotation` | a held item's turn, by itself | its up is along the thumb and its front along the fingers | `bash bsh/tst.sh held_rotation` |
 | `quest_tracker_back` | a tracker made with no quest, one given, a picture over all the canvas at layer 0 | its back is as big as its words, and seen over the picture | `bash bsh/tst.sh quest_tracker_back` |
 | `healthbar_once` | a bare character into battle three times with no leaving between, then out | it has one health bar, the first, then none | `bash bsh/tst.sh healthbar_once` |
 | `healthbar_bounds` | 24 fighters in and out of fights, their health up and down, for 320 frames | no part of a health bar is placed or as wide as past its canvas | `bash bsh/tst.sh healthbar_bounds` |
@@ -463,6 +469,9 @@ broad for every run: it goes through many cases to find where something breaks. 
 | `shot_spares_blocks` | two shots on two blocks, one's skill sparing them | that block stands, the other breaks | `bash bsh/tst.sh shot_spares_blocks` |
 | `laser_hit` | a laser used once, one ahead of it, one past its range and one behind | the one ahead is hurt, the others not | `bash bsh/tst.sh laser_hit` |
 | `bone_round_eyes` | two bones, the eyes in one's box, then out of it | the one they are in is drawn with no size, the other whole | `bash bsh/tst.sh bone_round_eyes` |
+| `mesh_clones_moved` | a bare mesh with a clone, swapped for another mesh | the clone is the new one's, with its vertices | `bash bsh/tst.sh mesh_clones_moved` |
+| `player_respawn_bare` | a bare player playing, its character alive then dead | it plays on, then its respawn begins, marked as changed | `bash bsh/tst.sh player_respawn_bare` |
+| `realm_paused` | a bare game and realm, a body on its terrain's clock, played, paused and resumed | its time stands still only while paused | `bash bsh/tst.sh realm_paused` |
 | `instance_lod_again` | 256 instances, the depth of each set again as its last is linked, by every worker | each draws its model at the last depth set. It needs `--module`, the open program has one thread | `bash bsh/tst.sh instance_lod_again --module rendering` |
 | `round_lean` | a round box of a block graph that leans, and a wide band of one | it goes over its box with its lean, its corners cut, its ends square to it and as thick all over | `bash bsh/tst.sh round_lean` |
 | `graph_in_graph` | a model graph of files, one inside another | its voxels and colours are those of one file with all their lines, a value on the line is set in it, and one that leads back to itself is refused | `bash bsh/tst.sh graph_in_graph` |

@@ -112,7 +112,7 @@ byte zox_tst_editor_ready(ecs* world) {
             int wrong;
             const int rows = zox_tst_editor_rows(world, list, zox_tst_editor_target, &wrong);
             const int expected = 3 + zox_get_ids_count(world, zox_tst_editor_target);
-            if (rows != expected && zox_tst_editor_frames < 30) {
+            if (rows != expected) {
                 return 0;
             }
             zox_log("[tst] inspector of [%s] has [%i] rows", zox_getn(zox_tst_editor_target), rows);

@@ -24,6 +24,7 @@
 #include "layout.c"
 #include "ui_scale_slider.c"
 #include "ui_scale_kept.c"
+#include "coop_pause_one.c"
 #include "setting_release.c"
 #include "character_notice.c"
 #include "pause_settings.c"
@@ -161,6 +162,9 @@ void zox_tsts_huds(ecs* world) {
     zox_tst_add("ui_scale_kept", zox_tst_ui_scale_kept_ready, zox_tst_ui_scale_kept_check, 30);
     zox_tst_set_manual("ui_scale_kept");
     zox_tst_huds_set_app("ui_scale_kept");
+    zox_tst_add("coop_pause_one", zox_tst_coop_pause_one_ready, zox_tst_coop_pause_one_check, 30);
+    zox_tst_set_manual("coop_pause_one");
+    zox_tst_huds_set_app("coop_pause_one");
     zox_tst_add("character_notice", zox_tst_maths_ready, zox_tst_character_notice_check, 10);
     zox_tst_set_setup("character_notice", NULL, 1);
     zox_tst_add("setting_release", zox_tst_maths_ready, zox_tst_setting_release_check, 10);

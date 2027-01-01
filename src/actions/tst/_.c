@@ -11,6 +11,7 @@
 #include "castbar_fill.c"
 #include "arm_guard.c"
 #include "hold_waits.c"
+#include "held_rotation.c"
 #include "actionbar_window.c"
 
 void zox_tsts_actions(ecs* world) {
@@ -28,6 +29,7 @@ void zox_tsts_actions(ecs* world) {
     zox_tst_add("castbar_fill", zox_tst_castbar_fill_ready, NULL, 10);
     zox_tst_set_setup("castbar_fill", NULL, 1);
     zox_tst_add("hold_waits", zox_tst_maths_ready, zox_tst_hold_waits_check, 10);
+    zox_tst_add("held_rotation", zox_tst_maths_ready, zox_tst_held_rotation_check, 10);
     zox_tst_add("actionbar_window", zox_tst_maths_ready, zox_tst_actionbar_window_check, 10);
     zox_tst_set_setup("actionbar_window", NULL, 1);
     zox_tst_set_manual("actionbar_window");

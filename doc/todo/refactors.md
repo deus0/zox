@@ -151,23 +151,21 @@ is next, 50 at a time). Smallest first, an item is open only while live code sti
   - perf_terrain has the same culling problem: its viewport camera isn't a streamer, so the menu's camera culls chunks
 - Rules the game's removed tests asked, no engine test of them yet (2026-12-29, zoxel keeps no tests: an engine rule is tested bare in
   the engine, game data isn't asserted); each to a bare engine test, the old one failing with the code broken to prove it
-  - a bed (`character_sleep`): the character climbs on and lies still on the mattress with its eyes shut, wakes onto a free place
-    beside it, and the bed is where it respawns
   - a chest and a sign opened by use: the window and inventory come up, an item taken is the character's, shut it plays again;
     a sign's window takes its words and Enter
-  - a skeleton rebuilt (a hat off then on): every bone keeps its index, the drawn mesh is never unlinked, every visible skeleton
-    has an enabled drawable `ActiveMesh`, and the mirror's copy follows the swapped mesh (`mesh_clones_move`)
+  - a skeleton rebuilt (a hat off then on): every bone keeps its index, the drawn mesh is never unlinked, and every visible skeleton
+    has an enabled drawable `ActiveMesh`
   - eating and placing: the swing starts at the press and the effect lands at its hit mark, not before (`eat_swing`, `place_hit`)
   - a held block from first person: on the hand's inner side, clear of the view's middle, upright; a held item centred in the hand
-  - a paused realm holds a body and the npcs still (`game_states` checks only the clock), and a camera's mode changes once a press
+  - a body whose `ClockDelta` is 0 (its realm paused) stays where it is, its velocity kept; a camera's mode changes once a press
   - a dead player respawns alive at full health, far from where it died too, in split screen and in XR
-  - stat bars hide when full and show on change, a status icon's overlays stay inactive when its window opens again, the id window
+  - stat bars hide when full and show on change, the id window
     opens with no flash
   - a load closes the camera's lids and opens them once playing (`load_lids_system`)
   - walking into a town greets and plays its song, leaving plays the overworld's
   - a 3D ui behind the world is hidden by it, near and far (`ui3_occlusion`)
   - a realm's generation steps each run after the data they read (`realm_generate`, [plan](../plans/realm_generate.md))
-  - split screen: a block's cracks seen by the player who hit it, one pause menu over both, 3D uis facing each camera, a journal each
+  - split screen: a block's cracks seen by the player who hit it, 3D uis facing each camera, a journal each
   - a pal used from the action bar (ball thrown, pal beamed in and stored), and the pals window's grid keeping its cells
   - a tunk in a region with no towns still finishes; a town's wall joins across tunk edges; roads go round homes (`town_maps`)
   - XR: a trigger punches again after a talk, a player's ghost stays within its leash of the body, a respawn

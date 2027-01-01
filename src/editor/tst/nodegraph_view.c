@@ -101,13 +101,18 @@ static byte zox_tst_nodegraph_view_ready(ecs* world) {
             }
             zox_tst_mouse(point, 1);
             break;
-        case 3:
+        case 3: {
             zox_tst_waiting = "the nodegraph window";
             zox_tst_mouse(point, 0);
             window = get_canvas_nodegraph_window(world, canvas);
             list = window ? get_editor_window_list(world, window) : 0;
+            static int misses;
             if (!list && frames > 30) {
                 // the click missed (its row moved as the inspector settled): find it and click again
+                if (++misses >= 3) {
+                    zox_tst_check(0, "the open graph row never opened its window after [%i] clicks", misses);
+                    return 1;
+                }
                 step = 1;
                 frames = 0;
                 return 0;
@@ -115,7 +120,9 @@ static byte zox_tst_nodegraph_view_ready(ecs* world) {
             if (!list || frames < 4) {
                 return 0;
             }
+            misses = 0;
             break;
+        }
         case 4: {
             zox_tst_waiting = "the graph's panels laid out";
             // b: the middle column, in view

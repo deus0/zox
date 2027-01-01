@@ -8,6 +8,13 @@
   instead, a file at a time, its count saved down (`bash bsh/lint/style.sh --save`)
 - [ ] `continue_game` and `coop_join_continue` wait for a main menu that cube has none of, so they always time out (2026-12-31). A bare test in huds: `--continue` given, the newest save is the one opened
 - [ ] `npc_attacks` waits for a player to spawn in a world that cube has none of, so it always times out (2027-01-01). A bare test in npcs: a bare character with a collider hits the npc, and it hits back
+- [ ] in cube `coop_map_markers`, `coop_map_markers_flight`, `split_screen_huds` and `name_labels` wait for a character or a camera it has none of, and
+  `block_views` is a slow tool a run by name cuts off at 200s (2027-01-01). Bare tests for the first four
+- [ ] `ui_scale_kept` fails in cube (2027-01-01): half the UI Scale it began with gives a held item 10 across, the scale it began with 5,
+  after 16 at boot. `ui_scale` at boot isn't what the setting gives back, by the window's size or a real fault of the setting. Find which
+- [ ] these wait for a game's menu, character or view that cube has none of (2027-01-01): `end_game_cleanup`, `exit_game`, `saving_screen`,
+  `menu_flow`, `split_screen`, `split_screen_game`, `ui_leaks_long`, `view_hits`, `xr_list_scroll`, `xr_door`, `xr_door_down`, and
+  `camera_walk` with its `_hitch` and `_third` end with no result. A bare test for each rule no other test asks
 - [ ] `lod_flyby` only logs its blinks, pops and holes, so it passes on a blank screen (2027-01-01): a tool, for dbg/, or given limits it can fail by
 - go through each module, by module, and look at tests
     - do they test design or engine mechanics?

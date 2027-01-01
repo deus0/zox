@@ -51,6 +51,7 @@ entity zox_tst_head_camera_pitch(ecs* world, entity skeleton, float pitch) {
 #include "perf_locomotion.c"
 #include "../handling/tst/_.c"
 #include "render_depth_mesh.c"
+#include "bones_rebuilt.c"
 #include "bounds_unlock.c"
 #include "corner_between.c"
 
@@ -89,6 +90,7 @@ void zox_tsts_bones(ecs* world) {
     zox_tsts_stand();
     zox_tsts_body_far();
     zox_tsts_render_depth_mesh(world);
+    zox_tsts_bones_rebuilt(world);
     zox_tsts_bounds_unlock();
     zox_tsts_corner_between();
 }

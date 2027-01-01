@@ -29,6 +29,8 @@ static byte zox_tst_hierarchy_spawned_ready(ecs* world) {
         const int count = get_list_children_ordered(world, list, slots, UINT8_MAX + 1);
         for (int i = 0; i < count; i++) {
             if (zox_get_link(world, slots[i], RowTargetLink) == child) {
+                const int shown = zox_tst_hierarchy_count(world, window);
+                zox_tst_check(shown == 3, "the list shows [%i] rows, expected the root, its child and the spawned one", shown);
                 return 1;
             }
         }

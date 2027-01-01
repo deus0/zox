@@ -2,7 +2,7 @@
 //  - playing, its navigator's off. Asleep it's on, with "Wake" selected
 //  - B wakes it, as "Wake" does
 //  - run: bash bsh/tst.sh bed_pad
-static entity zox_tst_bed_sleeper(ecs* world) {
+static entity zox_tst_bed_sleeper(ecs* world, entity player) {
     const entity terrain = zox_new();
     zox_setv(terrain, BlockScale, 1);
     zox_setv(terrain, NodeDepth, 4);
@@ -12,8 +12,10 @@ static entity zox_tst_bed_sleeper(ecs* world) {
     zox_setv(e, Position3D, float3_zero);
     zox_setv(e, Rotation3D, quaternion_identity);
     zox_link(world, e, TerrainLink, terrain);
-    zox_link(world, e, PlayerLink, dbg_player);
-    zox_link(world, dbg_player, CharacterLink, e);
+    if (player) {
+        zox_link(world, e, PlayerLink, player);
+        zox_link(world, player, CharacterLink, e);
+    }
     return e;
 }
 
@@ -32,7 +34,7 @@ static byte zox_tst_bed_pad_ready(ecs* world) {
             zox_remove(zox_tst_pad, Navigator);
             zox_setv(dbg_player, DeviceMode, zox_device_mode_gamepad);
             zox_setv(dbg_player, PlayerState, zox_player_state_playing);
-            sleeper = zox_tst_bed_sleeper(world);
+            sleeper = zox_tst_bed_sleeper(world, dbg_player);
             break;
         case 1:
             character_sleep(world, sleeper, int3_zero);
