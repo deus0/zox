@@ -122,6 +122,9 @@ void zox_each_add_id(ecs* world, ecs_entity_t with, ecs_entity_t tag);
 #define zox_each_id(world, id) ecs_each_id(world, id)
 #define zox_each_next(it) ecs_each_next(&it)
 
+// before a return or break out of a zox_each_next loop
+#define zox_each_leave(it) ecs_iter_fini(&it)
+
 // Iterate every entity with T outside a system, including disabled entities but excluding prefabs.
 #define zox_each_begin(T) \
     { iter each_it = zox_each(world, T); \

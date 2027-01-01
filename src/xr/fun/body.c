@@ -715,7 +715,7 @@ void zox_systems_xr_body(ecs* world) {
     zox_system(xr_head_bone_system, zoxp_update, [none] cameras.XrCamera);
     zox_system_1(xr_ghost_body_system, zoxp_spawn, [none] cameras.XrCamera);
     // off without a headset (xr_systems_boot)
-    zox_set_enabled_id(ecs_id(xr_room_walk_system), 0);
-    zox_set_enabled_id(ecs_id(xr_head_bone_system), 0);
-    zox_set_enabled_id(ecs_id(xr_ghost_body_system), 0);
+    zox_set_enabled_id(zox_id(xr_room_walk_system), 0);
+    zox_set_enabled_id(zox_id(xr_head_bone_system), 0);
+    zox_set_enabled_id(zox_id(xr_ghost_body_system), 0);
 }

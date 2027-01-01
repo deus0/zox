@@ -23,7 +23,7 @@ static byte character_knows(ecs* world, entity character, entity rskill) {
 }
 
 // the character's first empty slot of a slot manager (its actionbar, its skillbook)
-static entity give_slot(ecs* world, entity character, ecs_id_t manager) {
+static entity give_slot(ecs* world, entity character, entity manager) {
     const entity slots = zox_get_child_by_id(world, character, manager);
     return zox_valid(slots) ? zox_get_empty_slot(world, slots) : 0;
 }

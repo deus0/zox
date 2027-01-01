@@ -103,7 +103,7 @@ static void button_event_nodegraph_properties(ecs* world, ClickEventData event) 
     const entity window = zox_get_parent_by_id(world, event.clicked, zox_id(NodegraphUI));
     const entity node = zox_get_link(world, event.clicked, NodegraphPropertyLink);
     if (window && node) {
-        if (ecs_has_pair(world, window, zox_id(NodegraphCollapsedLink), node)) {
+        if (zox_is_linked(world, window, NodegraphCollapsedLink, node)) {
             zox_unlink(world, window, NodegraphCollapsedLink, node);
         } else {
             zox_link(world, window, NodegraphCollapsedLink, node);

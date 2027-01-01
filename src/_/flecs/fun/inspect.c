@@ -41,6 +41,10 @@ static inline entity zox_id_component(entity id) {
     return id & ECS_COMPONENT_MASK;
 }
 
+static inline byte zox_is_pair(entity id) {
+    return ecs_id_is_pair(id);
+}
+
 static inline entity zox_pair_first(
     ecs* world,
     entity pair)
@@ -62,6 +66,15 @@ static inline uint zox_component_size(
 {
     const EcsComponent* data = (const EcsComponent*) ecs_get(world, component, EcsComponent);
     return data ? data->size : 0;
+}
+
+// a component whose bytes are all of it, no hooks (no pointers it owns): copied and saved as they are. 0 for a tag
+static inline byte zox_id_is_plain(
+    ecs* world,
+    entity component)
+{
+    const ecs_type_info_t* info = ecs_get_type_info(world, component);
+    return info && !info->hooks.ctor && !info->hooks.copy && !info->hooks.dtor;
 }
 
 // how many tables (archetypes) the world has, fewer means faster queries

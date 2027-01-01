@@ -46,7 +46,7 @@ void camera_render_ui_system(iter* it) {
         clear_ui_layers();
         for (size_t j = 0; j < render2D_systems->size; j++) {
             entity system = render2D_systems->data[j];
-            ecs_run(world, system, 0, NULL);
+            zox_run(world, system);
         }
         render_uis(world, zox_ui_render_queue, screen_position->value, screen_size->value);
     }

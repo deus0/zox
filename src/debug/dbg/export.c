@@ -141,7 +141,7 @@ static void export_component(ecs* world, FILE* file, entity e, const char* name,
         free(targets);
     } else if (zox_has_id(e, id)) {
         const uint size = zox_component_size(world, id);
-        if (!size || component_plain_data(world, id)) {
+        if (!size || zox_id_is_plain(world, id)) {
             export_write_part(file, name, size, 1, size ? zox_get_id(e, id) : NULL);
         }
     }

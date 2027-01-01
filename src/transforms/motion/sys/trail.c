@@ -9,7 +9,7 @@ void trail_system(iter* it) {
         zox_sys_e();
         zox_sys_o(UITrail, trail);
         zox_sys_o(Position3D, position);
-        entity holder = ecs_get_target(world, e, FollowTargetLink, 0);
+        entity holder = zox_get_link(world, e, FollowTargetLink);
         if (!zox_valid(holder)) {
             continue;
         }

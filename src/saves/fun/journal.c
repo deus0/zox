@@ -4,7 +4,7 @@
 byte save_journal_trace = 0;
 
 static inline const char* save_journal_name(ecs* world, entity e) {
-    const char* name = zox_valid(e) && zox_alive(e) ? ecs_get_name(world, e) : NULL;
+    const char* name = zox_valid(e) && zox_alive(e) ? zox_get_name(e) : NULL;
     return name ? name : "-";
 }
 

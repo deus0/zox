@@ -3,7 +3,7 @@
 // forward declarations
 
 int GetBobCount(ecs *world) {
-    return ecs_count(world, Position2);
+    return zox_count_types(Position2);
 }
 
 void PrintBobSpawnSystem(ecs *world) {

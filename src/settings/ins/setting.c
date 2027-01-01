@@ -4,7 +4,7 @@ entity spawn_setting(ecs *world, entity prefab, entity parent, const char* name)
     zox_instance(prefab);
     zox_name("setting");
     zox_set_parent(world, e, parent);
-    const entity configured_prefab = ecs_get_target(world, parent, EcsIsA, 0);
+    const entity configured_prefab = zox_get_prefab(world, parent);
     if (configured_prefab) {
         zox_link(world, e, SettingPrefabLink, configured_prefab);
     }

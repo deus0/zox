@@ -19,7 +19,7 @@ entity find_skeleton_mesh(
                 !zox_has(mesh, SkeletonMeshStale) &&
                 zox_getv(mesh, RenderDepth) == depth)
             {
-                ecs_iter_fini(&it2);
+                zox_children_end(it2);
                 return mesh;
             }
         }

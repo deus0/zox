@@ -84,7 +84,7 @@ static void xr_eye_uis(ecs* world, entity system, float2 viewport_position, floa
     byte count, float closure, byte flip_y)
 {
     canvas3_pass = 1;
-    ecs_run(world, system, 0, NULL);
+    zox_run(world, system);
     // the lids over the world's uis (a label behind a wall showed on them, tst xr_ui_over), under the player's
     for (byte i = 0; i < count && closure > 0; i++) {
         xr_eye_layer(count, i);     // multiview: the eye's layer alone, else nothing
@@ -93,7 +93,7 @@ static void xr_eye_uis(ecs* world, entity system, float2 viewport_position, floa
     xr_eye_layer(count, 2);
     zox_gpu_clear_depth_rect(viewport_position, viewport_size);
     canvas3_pass = 2;
-    ecs_run(world, system, 0, NULL);
+    zox_run(world, system);
     canvas3_pass = 0;
     for (byte i = 0; i < 2; i++) {
         if (xr_hand_rays_over[i] && zox_valid(xr_hand_rays[i])) {
@@ -159,7 +159,7 @@ static void xr_eye_systems(ecs* world, byte ui, float2 viewport_position, float2
             if (ui) {
                 xr_eye_uis(world, system, viewport_position, viewport_size, fovs, count, closure, flip_y);
             } else {
-                ecs_run(world, system, 0, NULL);
+                zox_run(world, system);
             }
         }
     }

@@ -41,7 +41,7 @@ void zox_tst_toggle_low_fps(
         target_fps = 0;
     }
     // NOTE: Had to use real_world
-    ecs* real_world = (ecs*) ecs_get_world(world);
+    ecs* real_world = zox_world_of(world);
     ecs_set_target_fps(real_world, target_fps);
     zox_log("Set Target FPS to [%i]", target_fps);
 }

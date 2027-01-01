@@ -10,7 +10,7 @@ void follow_pose_system(iter* it) {
     zox_sys_begin();
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        const entity target = ecs_get_target(world, e, FollowTargetLink, 0);
+        const entity target = zox_get_link(world, e, FollowTargetLink);
         if (!zox_valid(target) || !zox_has(target, Position3D) || !zox_has(target, Rotation3D)) {
             continue;
         }

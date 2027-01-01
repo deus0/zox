@@ -170,7 +170,7 @@ static entity nodegraph_pin_variable(ecs* world, entity pin, NodegraphPinInfo in
 
 // the pins that read or write a variable, disposed by the caller
 static entity_array_d* nodegraph_variable_pins(ecs* world, entity variable) {
-    return zox_each_collect(world, ecs_pair(zox_id(VariableLink), variable));
+    return zox_linked_collect(world, VariableLink, variable);
 }
 
 // a variable's type and its colour; one that only references something is what it's wired to, or from

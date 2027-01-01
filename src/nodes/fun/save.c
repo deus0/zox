@@ -27,30 +27,19 @@ static size_t nodegraph_prefab_stem(const char* name) {
 
 // the prefab named stem (as saved), its id whatever this run gave it
 static entity nodegraph_prefab_find(ecs* world, const char* stem) {
-    ecs_iter_t it = ecs_each_id(world, EcsPrefab);
-    while (ecs_each_next(&it)) {
+    iter it = zox_each_id(world, EcsPrefab);
+    while (zox_each_next(it)) {
         for (int i = 0; i < it.count; i++) {
-            const char* name = ecs_get_name(world, it.entities[i]);
+            const char* name = zox_get_name(it.entities[i]);
             const size_t length = name ? nodegraph_prefab_stem(name) : 0;
             if (length && strlen(stem) == length && !strncmp(name, stem, length)) {
                 const entity prefab = it.entities[i];
-                ecs_iter_fini(&it);
+                zox_each_leave(it);
                 return prefab;
             }
         }
     }
     return 0;
-}
-
-// a component whose bytes are all of it: copied and saved as they are
-static byte nodegraph_plain_data(const ecs_type_info_t* info) {
-    return !info->hooks.ctor && !info->hooks.copy && !info->hooks.dtor;
-}
-
-// a component by its id whose bytes are all of it, no pointers
-byte component_plain_data(ecs* world, entity id) {
-    const ecs_type_info_t* info = ecs_get_type_info(world, id);
-    return info && nodegraph_plain_data(info);
 }
 
 static byte nodegraph_transient_id(entity id) {
@@ -76,35 +65,34 @@ entity clone_nodegraph_for_preview(ecs* world, entity graph, entity holder) {
         const entity source = originals->data[i], copy = copies->data[i];
         const int parent = i ? entity_array_d_index(originals, zox_get_parent(world, source)) : -1;
         zox_set_parent_non_fragment(world, copy, parent >= 0 ? copies->data[parent] : holder);
-        const entity prefab = ecs_get_target(world, source, EcsIsA, 0);
+        const entity prefab = zox_get_prefab(world, source);
         if (prefab) {
-            ecs_add_pair(world, copy, EcsIsA, prefab);
+            zox_apply_prefab(copy, prefab);
         }
-        const ecs_type_t* type = ecs_get_type(world, source);
-        for (int j = 0; type && j < type->count; j++) {
-            const ecs_id_t id = type->array[j];
-            if (ecs_id_is_pair(id) || id == ecs_id(EcsParent) || id == EcsPrefab || nodegraph_transient_id(id)) {
+        for (int j = 0; j < zox_get_ids_count(world, source); j++) {
+            const entity id = zox_get_id_at(world, source, j);
+            if (zox_is_pair(id) || id == zox_id(EcsParent) || id == EcsPrefab || nodegraph_transient_id(id)) {
                 continue;
             }
             const uint size = zox_component_size(world, id);
             if (!size) {
-                ecs_add_id(world, copy, id);
-            } else if (component_plain_data(world, id)) {
-                ecs_set_id(world, copy, id, size, ecs_get_id(world, source, id));
+                zox_add_id(copy, id);
+            } else if (zox_id_is_plain(world, id)) {
+                zox_set_id_bytes(copy, id, size, zox_get_id(source, id));
             } else {
-                zox_logw("[clone_nodegraph_for_preview] [%s] isn't plain data, not in the preview", ecs_get_name(world, id));
+                zox_logw("[clone_nodegraph_for_preview] [%s] isn't plain data, not in the preview", zox_get_name(id));
             }
         }
         for (size_t j = 0; j < links->size; j++) {
             const entity relation = links->data[j];
             if (!nodegraph_transient_id(relation)) {
                 for (int k = 0; ; k++) {
-                    const entity target = ecs_get_target(world, source, relation, k);
+                    const entity target = zox_get_link_index_internal(world, source, relation, k);
                     if (!target) {
                         break;
                     }
                     const int place = entity_array_d_index(originals, target);
-                    ecs_add_pair(world, copy, relation, place >= 0 ? copies->data[place] : target);
+                    zox_add_id(copy, zox_pair_id(relation, place >= 0 ? copies->data[place] : target));
                 }
             }
         }
@@ -154,45 +142,45 @@ byte save_nodegraph(ecs* world, entity graph, const char* path) {
         // its own ids, then what it inherits (its prefab's: a prefab's name has a spawn number, another session's
         //  lookup can miss it, so a loaded one's whole without it)
         entity_array_d* ids = create_entity_array_d(initial_dynamic_array_size);
-        for (entity from = e; from; from = ecs_get_target(world, from, EcsIsA, 0)) {
-            const ecs_type_t* type = ecs_get_type(world, from);
-            for (int j = 0; type && j < type->count; j++) {
-                const ecs_id_t id = type->array[j];
-                if ((from == e || (!ecs_id_is_pair(id) && id != EcsPrefab)) && !entity_array_d_has(ids, id)) {
+        for (entity from = e; from; from = zox_get_prefab(world, from)) {
+            for (int j = 0; j < zox_get_ids_count(world, from); j++) {
+                const entity id = zox_get_id_at(world, from, j);
+                if ((from == e || (!zox_is_pair(id) && id != EcsPrefab)) && !entity_array_d_has(ids, id)) {
                     entity_array_d_add(ids, id);
                 }
             }
         }
         for (size_t j = 0; j < ids->size; j++) {
-            const ecs_id_t id = ids->data[j];
-            if (ecs_id_is_pair(id)) {
-                if (ECS_PAIR_FIRST(id) == EcsIsA) {
-                    const char* prefab = ecs_get_name(world, ecs_pair_second(world, id));
-                    if (prefab) {
-                        fprintf(file, "is %.*s\n", (int) nodegraph_prefab_stem(prefab), prefab);
+            const entity id = ids->data[j];
+            if (zox_is_pair(id)) {
+                if (zox_pair_first(world, id) == EcsIsA) {
+                    const entity prefab = zox_pair_second(world, id);
+                    const char* name = zox_get_name(prefab);
+                    if (name) {
+                        fprintf(file, "is %.*s\n", (int) nodegraph_prefab_stem(name), name);
                     }
                 }
                 continue;   // ChildOf (its parent), names
             }
             // its stack a cache of its nodes (fun/stack.c), compiled again as it runs
-            if (id == zox_id(ZoxName) || id == ecs_id(EcsParent) || id == EcsPrefab || nodegraph_transient_id(id)) {
+            if (id == zox_id(ZoxName) || id == zox_id(EcsParent) || id == EcsPrefab || nodegraph_transient_id(id)) {
                 continue;
             }
-            char* name = ecs_get_path(world, id);
-            const ecs_type_info_t* info = ecs_get_type_info(world, id);
-            if (!info || !info->size) {
+            char* name = zox_get_namespace(id);
+            const uint size = zox_id_size(id);
+            if (!size) {
                 fprintf(file, "add %s\n", name);
-            } else if (nodegraph_plain_data(info)) {
-                const byte* data = ecs_get_id(world, e, id);
+            } else if (zox_id_is_plain(world, id)) {
+                const byte* data = zox_get_id(e, id);
                 fprintf(file, "set %s ", name);
-                for (int b = 0; b < info->size; b++) {
+                for (uint b = 0; b < size; b++) {
                     fprintf(file, "%02x", data[b]);
                 }
                 fprintf(file, "\n");
             } else {
                 zox_logw("[save_nodegraph] [%s]'s [%s] isn't plain data, not saved", zox_getn(e), name);
             }
-            ecs_os_free(name);
+            zox_free(name);
         }
         dispose_entity_array_d(ids);
         for (size_t l = 0; l < links->size; l++) {
@@ -200,15 +188,15 @@ byte save_nodegraph(ecs* world, entity graph, const char* path) {
                 continue;
             }
             for (int k = 0; ; k++) {
-                const entity target = ecs_get_target(world, e, links->data[l], k);
+                const entity target = zox_get_link_index_internal(world, e, links->data[l], k);
                 const int place = target ? entity_array_d_index(list, target) : -1;
                 if (!target) {
                     break;
                 }
                 if (place >= 0) {
-                    char* name = ecs_get_path(world, links->data[l]);
+                    char* name = zox_get_namespace(links->data[l]);
                     fprintf(file, "link %s %i\n", name, place);
-                    ecs_os_free(name);
+                    zox_free(name);
                 }
             }
         }
@@ -300,23 +288,23 @@ entity load_nodegraph_records(ecs* world, entity parent, FILE* file, const char*
         } else if (!strcmp(line, "is")) {
             const entity prefab = nodegraph_prefab_find(world, rest);
             if (prefab) {
-                ecs_add_pair(world, e, EcsIsA, prefab);
+                zox_apply_prefab(e, prefab);
             }
         } else if (!strcmp(line, "add")) {
-            const entity id = ecs_lookup(world, rest);
+            const entity id = zox_lookup(world, rest);
             if (id && !nodegraph_transient_id(id)) {
-                ecs_add_id(world, e, id);
+                zox_add_id(e, id);
             }
         } else if (!strcmp(line, "link")) {
             char* target = strrchr(rest, ' ');
             if (target) {
                 *target++ = 0;
-                const entity relation = ecs_lookup(world, rest);
+                const entity relation = zox_lookup(world, rest);
                 const int t = nodegraph_read_index(target);
                 if (t < 0 || (size_t) t >= list->size) {
                     read = -1;
                 } else if (relation && !nodegraph_transient_id(relation)) {
-                    ecs_add_pair(world, e, relation, list->data[t]);
+                    zox_add_id(e, zox_pair_id(relation, list->data[t]));
                 }
             }
         } else if (!strcmp(line, "set")) {
@@ -325,15 +313,14 @@ entity load_nodegraph_records(ecs* world, entity parent, FILE* file, const char*
                 continue;
             }
             *value++ = 0;
-            const entity id = !strcmp(rest, "editor.NodegraphPlace") ? zox_id(NodegraphPlace) : ecs_lookup(world, rest);
-            const ecs_type_info_t* info = id ? ecs_get_type_info(world, id) : NULL;
-            if (!info || !info->size || !nodegraph_plain_data(info) ||
-                nodegraph_transient_id(id)) {
+            const entity id = !strcmp(rest, "editor.NodegraphPlace") ? zox_id(NodegraphPlace) : zox_lookup(world, rest);
+            const uint size = id ? zox_id_size(id) : 0;
+            if (!size || !zox_id_is_plain(world, id) || nodegraph_transient_id(id)) {
                 continue;
             }
-            byte* data = calloc(1, info->size);
-            byte decoded = data && strlen(value) == (size_t) info->size * 2;
-            for (int b = 0; decoded && b < info->size; b++) {
+            byte* data = calloc(1, size);
+            byte decoded = data && strlen(value) == (size_t) size * 2;
+            for (uint b = 0; decoded && b < size; b++) {
                 unsigned int v;
                 decoded = isxdigit((unsigned char) value[b * 2]) && isxdigit((unsigned char) value[b * 2 + 1]) &&
                     sscanf(value + b * 2, "%2x", &v) == 1;
@@ -342,7 +329,7 @@ entity load_nodegraph_records(ecs* world, entity parent, FILE* file, const char*
                 }
             }
             if (decoded) {
-                zox_set_id_bytes(e, id, info->size, data);
+                zox_set_id_bytes(e, id, size, data);
             } else {
                 read = -1;
             }

@@ -83,7 +83,7 @@ static byte nodegraph_change_execution(ecs* world, entity graph, entity from, en
     if (!zox_has(from, Node) || nodegraph_terminal(world, from)) {
         return 0;
     }
-    if (ecs_has_pair(world, from, zox_id(NodeLink), to)) {
+    if (zox_is_linked(world, from, NodeLink, to)) {
         zox_unlink(world, from, NodeLink, to);
         if (zox_get_parent(world, to) == from) {
             zox_set_parent_non_fragment(world, to, graph);
@@ -92,7 +92,7 @@ static byte nodegraph_change_execution(ecs* world, entity graph, entity from, en
         return 1;
     }
     if (nodegraph_reaches(world, to, from) || zox_get_parent(world, to) != graph ||
-        ecs_has_pair(world, graph, zox_id(NodeLink), to)) {
+        zox_is_linked(world, graph, NodeLink, to)) {
         return 0;
     }
     if (nodegraph_stacked(world, graph)) {
@@ -219,7 +219,7 @@ static byte nodegraph_affects_preview(ecs* world, entity graph, entity target) {
         if (name && zox_has(graph, ModelGraph) && !strcmp(name->value, "size")) {
             return 1;
         }
-        entity_array_d* inputs = zox_each_collect(world, ecs_pair(zox_id(VariableLink), target));
+        entity_array_d* inputs = zox_linked_collect(world, VariableLink, target);
         byte used = 0;
         for (size_t i = 0; i < inputs->size && !used; i++) {
             used = nodegraph_reaches(world, graph, zox_get_parent(world, inputs->data[i]));

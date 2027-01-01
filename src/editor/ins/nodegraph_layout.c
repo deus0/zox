@@ -144,7 +144,7 @@ static NodegraphViewLayout nodegraph_view_measure(ecs* world, NodegraphViewNode_
         node->width = int_max(nodegraph_view_panel.x, nodegraph_label_width(label, nodegraph_view_font));
         NodegraphPropertyMeasure measure = { 0 };
         model_nodegraph_property_rows(world, node->node, nodegraph_measure_property, &measure);
-        node->properties_open = !window || !ecs_has_pair(world, window, zox_id(NodegraphCollapsedLink), node->node);
+        node->properties_open = !window || !zox_is_linked(world, window, NodegraphCollapsedLink, node->node);
         if (measure.count) {
             node->width = int_max(node->width, nodegraph_label_width("Properties +", nodegraph_pin_font));
             if (node->properties_open) {
