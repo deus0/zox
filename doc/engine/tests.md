@@ -81,7 +81,7 @@ A test that passes alone and fails in a full run waits on time, not on what it n
 - **Wait on the condition, not frames or seconds**: the mesh drawn, the chunk loaded, the click taken, the clock's time.
   A frame count or a timer that's enough alone runs out on a loaded machine (a camera's blur eased back, not 1s;
   a block's health, not 1.5s a break).
-  `bash bsh/tst.sh lint_style` fails on a new one (`t < 2`, `frames < 60`, `step == 20`), today's are counted in bsh/lint/style.txt.
+  `bash bsh/tst.sh lint_style` fails on a new one (`t < 2`, `frames < 60`, `step == 20`), today's are counted in doc/stats/lint_style.txt.
 - **Progress on the condition too**: `zox_tst_progress(value)` with what the test is waiting for (chunks loaded,
   a life counting down, calls made). Its stall check fails a test whose value hasn't changed for
   `zox_tst_stall_seconds` and says what it waited on (`zox_tst_waiting`); a frame count as progress never stalls,

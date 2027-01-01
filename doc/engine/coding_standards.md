@@ -6,6 +6,8 @@ behind the conventions. Check [deprecated patterns](depreciated.md) before copyi
 ## Aggregation Files
 
 Each `_.c` gathers its directory's sources in declaration order. Include a subdirectory's `_.c` once.
+A file in a folder is included by that folder's `_.c` and by nothing else: a module has `#include "fun/_.c"`, not `#include "fun/skin.c"`.
+`lint_style` fails on a new one (`bash bsh/lint/style.sh --list includes src/<module>` lists them).
 These are compilation inputs. Only add include guards when repeated inclusion is actually required.
 The `src/_/` module owns foundations shared across the engine. Keep feature-specific helpers with the feature.
 

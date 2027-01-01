@@ -138,7 +138,7 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
 8. [ ] [all] every folder a module or named as a module's parts are (`--list folders`, 223 files): tool/ and tol/ are dbg/, gen/ goes in fun/,
       fun/ has no folders by subject (queued). To decide after: platform folders (windows, android's, openxr), the wrappers of
       sdl, the maths and sounds ones
-      - a rule whose list is empty loses its saved counts (bsh/lint/style.txt), so a single one fails ci, a rule at a time: places and folders
+      - a rule whose list is empty loses its saved counts (doc/stats/lint_style.txt), so a single one fails ci, a rule at a time: places and folders
         first, then the others (ecs 61 files, waits 118, mainthread 29, reach 348, globals 371 on 2026-12-29)
 9. [ ] [flecs] systems off the main thread that neither spawn nor draw: 22 moved on 2026-12-29, 25 left with their reasons
       - then the ones that spawn and also think (audited 2026-12-29): first the auras' search for who is near, what's sensed, a projectile's ray.

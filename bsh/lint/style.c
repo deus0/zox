@@ -1,4 +1,4 @@
-// Eleven rules read from the source (doc/engine/architecture.md), each problem counted per file against a baseline
+// Twelve rules read from the source (doc/engine/architecture.md), each problem counted per file against a baseline
 //  - ecs: a raw ecs_ name outside the flecs layer (src/_), zox_ wrappers are for that
 //  - globals: a variable outside a function, or a static one inside it. State is in ECS. Not counted: tests, const tables,
 //    module settings (set/) and prefabs (prefab_*)
@@ -19,6 +19,8 @@
 //  - voxels: a chunk's voxel read or written by getv_VoxelNode or set_VoxelNode, past its own functions (chunk_voxel, set_chunk_voxel, chunks3's fun/chunk_voxels.c);
 //    a voxel read, kept in a byte or a ushort or returned as one: it's a block, an entity (doc/modules/chunks.md). Not counted: one
 //    compared or looked up, tests, dbg/, models' own voxels (colours of a palette, 255 at most), a node's value read by a field
+//  - includes: a file of another folder included past that folder's _.c (#include "fun/skin.c"), which gathers them: #include "fun/_.c"
+//    (doc/engine/coding_standards.md#aggregation-files). Not counted: samples
 //  - style <baseline> --list <rule> [word]: every place of a rule, in paths with word (src/chunks)
 //  - style <baseline> --list creates [word]: the main thread systems that create, not a rule
 //  - style <baseline> [--save] < files, a path a line (they are too many for a windows command line): fails for a file over its count, --save writes today's counts and
@@ -28,8 +30,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-typedef enum { check_ecs, check_globals, check_shaders, check_setm, check_waits, check_reach, check_mainthread, check_haslink, check_places, check_folders, check_voxel, checks_count } Check;
-static const char* const check_names[checks_count] = { "ecs", "globals", "shaders", "setm", "waits", "reach", "mainthread", "haslink", "places", "folders", "voxels" };
+typedef enum { check_ecs, check_globals, check_shaders, check_setm, check_waits, check_reach, check_mainthread, check_haslink, check_places, check_folders, check_voxel, check_includes, checks_count } Check;
+static const char* const check_names[checks_count] = { "ecs", "globals", "shaders", "setm", "waits", "reach", "mainthread", "haslink", "places", "folders", "voxels", "includes" };
 
 typedef struct {
     const char* path;
@@ -574,6 +576,23 @@ static void check_folder(File* file) {
     if (!is_module_folder(file->path, (int) (end - file->path))) problem(file, check_folders, 1, start, (int) (end - start));
 }
 
+// includes that reach into a folder: "fun/skin.c", "../eve/drop.c", not "skin.c" nor "fun/_.c"
+static void check_folder_includes(File* file, const char* text) {
+    int line = 1;
+    for (const char* c = text; *c; c += strcspn(c, "\n"), line += *c == '\n', c += *c == '\n') {
+        const char* at = c + strspn(c, " \t");
+        if (*at++ != '#') continue;
+        at += strspn(at, " \t");
+        if (strncmp(at, "include", 7)) continue;
+        at += 7 + strspn(at + 7, " \t");
+        if (*at++ != '"') continue;
+        const int length = (int) strcspn(at, "\"\n");
+        const int is_source = length > 2 && !strncmp(at + length - 2, ".c", 2);
+        const int is_gathered = length > 4 && !strncmp(at + length - 4, "/_.c", 4);
+        if (is_source && !is_gathered && memchr(at, '/', length)) problem(file, check_includes, line, at, length);
+    }
+}
+
 // a sample linked to build it: gam/<name>/_.c, all in one file
 static int is_sample(const char* path) {
     const char* const name = strncmp(path, "gam/", 4) ? NULL : strchr(path + 4, '/');
@@ -590,6 +609,12 @@ static int read_file(File* file) {
     memset(file->counts, 0, sizeof(file->counts));
     for (int i = 0; i < checks_count; i++) {
         const int in_tests = strstr(file->path, "/tst/") != NULL;
+        if (i == check_includes) {
+            char* text = strncmp(file->path, "sam/", 4) && !is_sample(file->path) ? read_text(file->path) : NULL;
+            if (text) check_folder_includes(file, text);
+            free(text);
+            continue;
+        }
         if (i == check_waits ? !in_tests : i == check_ecs || i == check_setm || i == check_reach || i == check_mainthread || i == check_haslink || i == check_places || i == check_folders || i == check_voxel ? !strncmp(file->path, "src/_/", 6) :
             in_tests || strstr(file->path, "/set/")) continue;
         if ((i == check_reach || i == check_mainthread) && (in_tests || strstr(file->path, "/dbg/"))) continue;
@@ -740,7 +765,7 @@ int main(int argc, char** argv) {
     if (under) printf("[%d] files have fewer than their baseline: bash bsh/lint/style.sh --save\n", under);
     printf("[tst] [lint_style] systems: [%d] on the workers, on the main thread [%d] create, [%d] draw, place or play sounds, [%d] do neither\n",
         kinds[system_worker], kinds[system_creates], kinds[system_draws], kinds[system_idle]);
-    printf("[tst] [lint_style] %s [%d] raw ecs names, [%d] globals, [%d] shader faults, [%d] values set by getm, [%d] timed waits, [%d] reaches past a row, [%d] idle on the main thread, [%d] links asked by zox_has, [%d] declarations out of place, [%d] files in folders of other names, [%d] voxels in bytes, [%d] files over their baseline\n",
-        over ? "FAILED" : "PASSED", totals[check_ecs], totals[check_globals], totals[check_shaders], totals[check_setm], totals[check_waits], totals[check_reach], totals[check_mainthread], totals[check_haslink], totals[check_places], totals[check_folders], totals[check_voxel], over);
+    printf("[tst] [lint_style] %s [%d] raw ecs names, [%d] globals, [%d] shader faults, [%d] values set by getm, [%d] timed waits, [%d] reaches past a row, [%d] idle on the main thread, [%d] links asked by zox_has, [%d] declarations out of place, [%d] files in folders of other names, [%d] voxels in bytes, [%d] includes past a folder's _.c, [%d] files over their baseline\n",
+        over ? "FAILED" : "PASSED", totals[check_ecs], totals[check_globals], totals[check_shaders], totals[check_setm], totals[check_waits], totals[check_reach], totals[check_mainthread], totals[check_haslink], totals[check_places], totals[check_folders], totals[check_voxel], totals[check_includes], over);
     return over != 0;
 }

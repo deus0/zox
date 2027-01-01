@@ -113,7 +113,7 @@ to flecs, which orders by it.
 - Reaching from the loop into other entities (`zox_getv` or `zox_setm` on a parent, a child, a link) hides that. Look for a term or
   a second system first; keep it for the few where there's no other way, and say why there
   - `bash bsh/lint/style.sh --list reach src/<module>` lists them. `lint_style` fails on a new one, today's are counted
-    (bsh/lint/style.txt); one with no other way is saved there with its reason in the code
+    (doc/stats/lint_style.txt); one with no other way is saved there with its reason in the code
 - No system leans on another's: not on which worker it runs on, not on how it loops, not on what it does inside. A new one has to be
   right without knowing of them
 - That comes before a merge spared, and before a little speed

@@ -4,7 +4,7 @@
 - [ ] a test over 10 seconds fails the run: `bsh/tests/all.sh` only prints them till these are shorter or manual (CI 2026-12-26):
   coop_join_continue 35, gpu_restore_game 28, touch_actions 16, xr_multiview 13, taskbar_lifecycle 12, network_join_game 12,
   xr_icons 11, player_camera 11 (2026-12-27 here: taskbar_lifecycle 6, player_camera 13, its void player takes 7 of them)
-- [ ] waits for seconds or frames, 331 in tests, a step or a frame count held to a number with them (2026-12-31, `grep ^waits bsh/lint/style.txt`): each waits for the thing itself
+- [ ] waits for seconds or frames, 331 in tests, a step or a frame count held to a number with them (2026-12-31, `grep ^waits doc/stats/lint_style.txt`): each waits for the thing itself
   instead, a file at a time, its count saved down (`bash bsh/lint/style.sh --save`)
 - [ ] `continue_game` and `coop_join_continue` wait for a main menu that cube has none of, so they always time out (2026-12-31). A bare test in huds: `--continue` given, the newest save is the one opened
 - [ ] `npc_attacks` waits for a player to spawn in a world that cube has none of, so it always times out (2027-01-01). A bare test in npcs: a bare character with a collider hits the npc, and it hits back
