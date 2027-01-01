@@ -1,9 +1,9 @@
-# a board's grain, along it: long lines, close and far, a knot. Light, its colour its material's
+# a board's grain, along it: long soft bands, fine dark pores, a few knots. Light, its colour its material's
 texture wood size=128 tile=1
-fill color=232,232,232
-each i=1,22
-box color=floor(random($i,180,222)),floor(random($i,176,216)),floor(random($i,168,206)) position=floor(random($i+30,0,80)),floor(random($i+60,0,127)) size=floor(random($i+90,50,180)),floor(random($i+150,1,3))
-next
-specks color=205,198,188 light=-0.16 count=16 width=2
-ripples count=2 amount=0.05
-vary amount=6
+fill color=226,222,216
+clouds color=255,250,240 count=1 stretch=7 amount=0.6 cover=0.6
+clouds color=150,132,112 count=1 stretch=16 amount=0.55 cover=0.6 soft=0.7
+clouds color=160,142,124 count=2 stretch=34 amount=0.5 cover=0.5
+scratches color=112,92,74 count=110 length=34 width=0.6 fan=2 amount=0.45
+scratches color=255,250,240 count=30 length=50 width=0.8 fan=2 amount=0.35
+vary amount=4

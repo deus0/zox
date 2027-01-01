@@ -1,0 +1,8 @@
+# iron from a mould: dimpled all over, scale on it in patches, rust where it begins. Light, its colour its material's
+texture forged size=128 tile=1 for=metal
+fill color=206,205,204
+clouds color=255,255,255 count=22 amount=0.5 cover=0.5 soft=0.5
+clouds color=110,108,108 count=22 amount=0.45 cover=0.45 soft=0.5
+clouds color=128,122,118 count=3 amount=0.35 cover=0.6
+clouds color=168,112,78 count=7 amount=0.4 cover=0.22 soft=0.25
+vary amount=8

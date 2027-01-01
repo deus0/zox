@@ -1,0 +1,7 @@
+# moulded plastic: even, a fine grain of its mould, hardly used. Light, its colour its material's
+texture plastic size=128 tile=1 for=shell
+fill color=240,240,240
+clouds color=206,208,214 count=2 amount=0.3
+clouds color=255,255,255 count=40 amount=0.35 cover=0.5 soft=0.4
+clouds color=190,190,194 count=40 amount=0.25 cover=0.4 soft=0.4
+scratches color=255,255,255 count=7 length=16 width=0.6 amount=0.4

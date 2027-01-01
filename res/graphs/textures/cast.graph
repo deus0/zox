@@ -1,14 +1,16 @@
 # a slab cast for a machine: smoother than a wall's concrete, a chamfer round its edge, stains that ran down it and a fixing in each corner
 texture cast size=128 tile=1
-fill color=196,196,190
-cells color=196,196,190 light=-0.04 count=5 width=22 amount=0.04
-specks color=196,196,190 light=0.05 count=12 width=4
-specks color=196,196,190 light=-0.08 count=22 width=2
+fill color=198,198,192
+clouds color=232,232,226 count=3 amount=0.5 cover=0.55
+clouds color=142,140,134 count=4 amount=0.35 cover=0.5
+clouds color=128,122,112 count=10 stretch=1 amount=0.3 cover=0.3 soft=0.2
+scratches color=150,144,132 count=12 length=70 width=5 turn=90 fan=2 amount=0.25
+specks color=150,150,146 count=16 width=1
 vary amount=6
-box edge color=150,150,146 position=0,0 size=256,5
-box edge side color=150,150,146 position=0,0 size=5,256
-box stain color=172,170,162 position=40,30 size=5,70 round=2
-box stain other color=176,174,166 position=86,24 size=8,44 round=3
+box edge color=148,148,144 position=0,0 size=256,4
+box edge side color=148,148,144 position=0,0 size=4,256
+box lit color=226,226,220 position=0,4 size=256,1
+box lit side color=226,226,220 position=4,0 size=1,256
 box hole color=88,88,88 position=20,20 size=9,9 round=4
 box hole color=88,88,88 position=108,20 size=9,9 round=4
 box hole color=88,88,88 position=20,108 size=9,9 round=4

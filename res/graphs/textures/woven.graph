@@ -1,0 +1,10 @@
+# carbon cloth in resin: a weave two over and two under, light sliding on it. Light, its colour its material's
+texture woven size=64 tile=1 for=dark
+fill color=176,176,180
+each i=0,7
+each j=0,4
+box strand color=236,238,242 position=$j*16+($i%4)*4-16,$i*8 size=8,7 amount=0.12 if=less(2,$j*4+$i%4)
+next
+next
+clouds color=255,255,255 count=2 amount=0.35 cover=0.5
+clouds color=110,110,116 count=2 amount=0.35 cover=0.5

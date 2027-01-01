@@ -1,0 +1,8 @@
+# sand pressed to stone: thin beds one on another, grains all through. Light, its colour its material's
+texture sandstone size=128 tile=1 for=stone
+fill color=226,222,212
+clouds color=255,250,238 count=1 stretch=9 amount=0.6 cover=0.55
+clouds color=172,158,138 count=1 stretch=16 amount=0.5 cover=0.5
+clouds color=150,140,126 count=50 amount=0.4 cover=0.42 soft=0.3
+clouds color=255,252,244 count=50 amount=0.4 cover=0.42 soft=0.3
+vary amount=7

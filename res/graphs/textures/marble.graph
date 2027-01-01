@@ -1,0 +1,8 @@
+# marble: long veins through a clear pale ground, clouded beside them. Light, its colour its material's
+texture marble size=128 tile=1 for=stone
+fill color=238,238,238
+clouds color=255,255,255 count=3 amount=0.6 cover=0.5
+clouds color=176,178,188 count=2 stretch=2 amount=0.5 cover=0.45 soft=0.6
+scratches color=168,170,182 count=9 length=110 width=5 turn=35 fan=14 amount=0.35
+scratches color=120,122,136 count=14 length=100 width=1 turn=35 fan=20 amount=0.6
+scratches color=140,142,154 count=18 length=34 width=0.7 turn=80 fan=40 amount=0.45

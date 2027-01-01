@@ -1,4 +1,5 @@
 zox_tag(Texture);
+typedef struct { char value[16]; } TextureFor;
 zox_tag(Tilemap);
 zox_tag(Tilemap2); // one atlas origin per tile index
 zox_tag(FixToLayout);   // snap texture to layout size
@@ -27,6 +28,7 @@ zoxc_int2(TilemapSize);
 zox_tag(TextureLink);
 zox_tag(TextureGraph);       // a texture's graph (ins/graph.c): its processes' variables set from their texture (eve/_.c)
 zox_tag(TextureGraphPreview);
+zoxc_custom(TextureFor);     // what a texture's graph can be the skin of (shell), by name: a realm has one of those there are for it (find_texture_for)
 // texture graphs' nodes (ins/graph.c): each draws on its "texture" input, out its "texture" output to the next
 zox_tag(FillNode);           // its "color" over the whole texture, made its size
 zox_tag(FillShape2Node);     // its "color" over its region: its "shape" (shapes2), "inset", "width", "corner"
@@ -42,6 +44,8 @@ zox_tag(WaterNode);          // ripple frames over its "color", by its "seed", a
 // a ground's (fun/ground.c, sys/parts.c): their sides that are open "open" (texture_open_*, the texture's TextureOpen)
 zox_tag(TextureCellsNode);          // stones, "count" across, gaps "width" wide in its "color", each its own shade by "amount"
 zox_tag(TextureSpecksNode);         // "count" bits of its "color", up to "width" wide
+zox_tag(TextureCloudsNode);         // soft patches of its "color", "count" across, as strong as "amount", over a "cover" of it, each begun as slowly as it's "soft"
+zox_tag(TextureScratchesNode);      // "count" thin lines of its "color", up to "length" long, "turn" their way and "fan" either side of it
 zox_tag(TextureRipplesNode);        // "count" soft bands lighter and darker by "amount"
 zox_tag(TextureEdgeNode);           // its "color" along its open "sides", "width" deep and "ragged" more
 zox_tag(TextureCornersNode);        // its corners between two open sides cut "round"
@@ -73,6 +77,9 @@ zox_tag(PinGradient);
 zox_tag(PinLight);
 zox_tag(PinDark);
 zox_tag(PinAmount);
+zox_tag(PinCover);           // the share of a texture a node's on
+zox_tag(PinSoft);
+zox_tag(PinStretch);         // how many times as long as they're high
 zox_tag(PinFill);
 zox_tag(PinThickness);
 zox_tag(PinRim);
@@ -160,6 +167,7 @@ void zox_components_textures(ecs* world) {
     zoxd_nf_link(TextureLink);
     zoxd_tag(TextureGraph);
     zoxd_tag(TextureGraphPreview);
+    zoxd(TextureFor);
     zoxd_tag(FillNode);
     zoxd_tag(FillShape2Node);
     zoxd_tag(GradientNode);
@@ -173,6 +181,8 @@ void zox_components_textures(ecs* world) {
     zoxd_tag(WaterNode);
     zoxd_tag(TextureCellsNode);
     zoxd_tag(TextureSpecksNode);
+    zoxd_tag(TextureCloudsNode);
+    zoxd_tag(TextureScratchesNode);
     zoxd_tag(TextureRipplesNode);
     zoxd_tag(TextureEdgeNode);
     zoxd_tag(TextureCornersNode);
@@ -199,6 +209,9 @@ void zox_components_textures(ecs* world) {
     zoxd_tag(PinLight);
     zoxd_tag(PinDark);
     zoxd_tag(PinAmount);
+    zoxd_tag(PinCover);
+    zoxd_tag(PinSoft);
+    zoxd_tag(PinStretch);
     zoxd_tag(PinFill);
     zoxd_tag(PinThickness);
     zoxd_tag(PinRim);

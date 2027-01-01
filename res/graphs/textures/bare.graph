@@ -1,0 +1,9 @@
+# bare plate never painted: rolled one way, heat and oil in stains, tool marks across it. Light, its colour its material's
+texture bare size=128 tile=1 for=shell
+fill color=214,214,212
+clouds color=255,255,255 count=3 stretch=14 amount=0.45 cover=0.65
+clouds color=130,126,122 count=3 stretch=10 amount=0.4 cover=0.55
+clouds color=150,128,108 count=3 amount=0.4 cover=0.45 soft=0.5
+scratches color=255,255,255 count=40 length=30 width=0.7 fan=12 amount=0.55
+scratches color=92,90,90 count=24 length=14 width=0.7 turn=70 fan=20 amount=0.45
+vary amount=5

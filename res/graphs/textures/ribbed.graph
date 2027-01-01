@@ -1,0 +1,10 @@
+# rubber with ribs to hold it by, dust between them. Light, its colour its material's
+texture ribbed size=128 tile=1 for=dark
+fill color=214,214,214
+each i=0,15
+box rib color=250,250,250 position=0,$i*8+5 size=256,2
+box groove color=132,132,134 position=0,$i*8 size=256,2
+next
+clouds color=255,250,240 count=4 amount=0.3 cover=0.5
+clouds color=150,150,150 count=36 amount=0.3 cover=0.5 soft=0.4
+vary amount=6

@@ -1,0 +1,9 @@
+# stone cut by hand: soft beds in it, pits, a chisel's strokes. Light, its colour its material's
+texture hewn size=128 tile=1 for=stone
+fill color=222,220,214
+clouds color=255,253,246 count=2 stretch=3 amount=0.5 cover=0.55
+clouds color=168,162,150 count=2 stretch=4 amount=0.4 cover=0.5
+clouds color=150,145,136 count=26 amount=0.4 cover=0.3 soft=0.35
+scratches color=255,252,244 count=46 length=12 width=1.2 turn=60 fan=14 amount=0.45
+scratches color=140,134,124 count=46 length=12 width=1 turn=60 fan=14 amount=0.4
+vary amount=6

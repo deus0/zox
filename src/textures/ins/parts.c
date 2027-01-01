@@ -35,6 +35,16 @@ static entity spawn_texture_specks_default(ecs* world) {
         { zox_id(PinColor), 'c' }, { zox_id(PinSeed), 'i' } }, 4);
 }
 
+static entity spawn_texture_clouds_default(ecs* world) {
+    return spawn_texture_pins(world, zox_id(TextureCloudsNode), (TexturePin[]) { { zox_id(PinCount), 'b', { 4 } }, { zox_id(PinColor), 'c' },
+        { zox_id(PinAmount), 'f', { 0.3f } }, { zox_id(PinCover), 'f', { 1 } }, { zox_id(PinSoft), 'f', { 1 } }, { zox_id(PinSeed), 'i' } }, 6);
+}
+
+static entity spawn_texture_scratches_default(ecs* world) {
+    return spawn_texture_pins(world, zox_id(TextureScratchesNode), (TexturePin[]) { { zox_id(PinCount), 'b', { 8 } }, { zox_id(PinHang), 'f', { 12 } },
+        { zox_id(PinWidth), 'f', { 1 } }, { zox_id(PinColor), 'c' }, { zox_id(PinAmount), 'f', { 0.5f } }, { zox_id(PinSeed), 'i' } }, 6);
+}
+
 static entity spawn_texture_ripples_default(ecs* world) {
     return spawn_texture_pins(world, zox_id(TextureRipplesNode), (TexturePin[]) { { zox_id(PinCount), 'b', { 2 } }, { zox_id(PinAmount), 'f', { 0.07f } },
         { zox_id(PinSeed), 'i' } }, 3);
@@ -83,6 +93,8 @@ void add_texture_part_kinds(ecs* world) {
     const struct { const char* name; entity tag; node_kind_spawn spawn; texture_step_draw draw; } kinds[] = {
         { "cells", zox_id(TextureCellsNode), spawn_texture_cells_default, texture_cells_step },
         { "specks", zox_id(TextureSpecksNode), spawn_texture_specks_default, texture_specks_step },
+        { "clouds", zox_id(TextureCloudsNode), spawn_texture_clouds_default, texture_clouds_step },
+        { "scratches", zox_id(TextureScratchesNode), spawn_texture_scratches_default, texture_scratches_step },
         { "ripples", zox_id(TextureRipplesNode), spawn_texture_ripples_default, texture_ripples_step },
         { "edge", zox_id(TextureEdgeNode), spawn_texture_edge_default, texture_edge_step },
         { "corners", zox_id(TextureCornersNode), spawn_texture_corners_default, texture_corners_step },

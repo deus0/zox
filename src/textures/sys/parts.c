@@ -49,6 +49,23 @@ static void texture_specks_step(const StackRun* run, entity e, TextureData* data
         int_max(1, texture_input_pixels(run, e, zox_id(PinWidth), 4, tile)), texture_input_tone(run), texture_input_seed(run));
 }
 
+static void texture_clouds_step(const StackRun* run, entity e, TextureData* data, int2 size) {
+    const byte span = texture_span(run->world, e);
+    const int count = span * int_max(1, texture_input_byte(run, zox_id(PinCount), 4));
+    const float stretch = float_max(1, texture_input_float(run, zox_id(PinStretch), 1));
+    const TextureCloud cloud = { texture_input_tone(run), texture_input_float(run, zox_id(PinCover), 1), texture_input_float(run, zox_id(PinSoft), 1),
+        texture_input_float(run, zox_id(PinAmount), 0.3f) };
+    draw_texture_clouds(data->value, size, (int2) { count, (int) (count * stretch) }, &cloud, texture_input_seed(run));
+}
+
+static void texture_scratches_step(const StackRun* run, entity e, TextureData* data, int2 size) {
+    const byte span = texture_span(run->world, e);
+    const int2 tile = int2_divide1(size, span);
+    const TextureScratch scratch = { texture_input_tone(run), texture_input_pixels(run, e, zox_id(PinHang), 12, tile), texture_input_pixels(run, e, zox_id(PinWidth), 1, tile),
+        texture_input_float(run, zox_id(PinTurn), 0), texture_input_float(run, zox_id(PinFan), 90), texture_input_float(run, zox_id(PinAmount), 0.5f) };
+    draw_texture_scratches(data->value, size, span * span * texture_input_byte(run, zox_id(PinCount), 8), &scratch, texture_input_seed(run));
+}
+
 static void texture_ripples_step(const StackRun* run, entity e, TextureData* data, int2 size) {
     draw_texture_ripples(data->value, size, texture_span(run->world, e) * texture_input_byte(run, zox_id(PinCount), 2),
         texture_input_float(run, zox_id(PinAmount), 0.07f), texture_input_seed(run));

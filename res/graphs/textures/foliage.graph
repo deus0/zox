@@ -1,0 +1,8 @@
+# a mass of leaves: small ones over each other, light on some, dark between. Light, its colour its material's
+texture foliage size=128 tile=1
+fill color=176,178,172
+scratches color=96,104,92 count=150 length=9 width=4 amount=0.7
+scratches color=226,228,214 count=200 length=10 width=3.4 amount=0.75
+scratches color=255,255,236 count=90 length=8 width=2 amount=0.7
+clouds color=120,128,112 count=4 amount=0.35 cover=0.5
+vary amount=8

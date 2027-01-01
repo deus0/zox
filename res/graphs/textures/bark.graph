@@ -1,0 +1,8 @@
+# bark: ridges up it and the dark between them, lichen here and there. Light, its colour its material's
+texture bark size=128 tile=1
+fill color=200,194,186
+scratches color=250,244,234 count=90 length=46 width=5 turn=90 fan=8 amount=0.5
+scratches color=84,74,66 count=110 length=44 width=3 turn=90 fan=9 amount=0.75
+clouds color=130,120,110 count=14 amount=0.4 cover=0.5 soft=0.4
+clouds color=206,216,186 count=5 amount=0.5 cover=0.25 soft=0.1
+vary amount=8

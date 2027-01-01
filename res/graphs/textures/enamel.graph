@@ -1,0 +1,7 @@
+# baked enamel: glossy, the room in it as soft slanted light, a few chips with a dark rim. Light, its colour its material's
+texture enamel size=128 tile=1 for=shell
+fill color=228,229,232
+clouds color=255,255,255 count=2 amount=0.45 cover=0.55 soft=0.5
+clouds color=176,182,194 count=2 amount=0.18 cover=0.5 soft=0.6
+specks color=90,86,84 count=3 width=4
+specks color=250,250,250 count=5 width=2

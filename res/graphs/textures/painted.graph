@@ -1,12 +1,9 @@
-# paint on a machine's shell: grime in patches, scuffs, chips down to its primer, scratches. Light, its colour its material's
-texture painted size=128 tile=1
-fill color=238,238,236
-cells color=238,238,236 light=-0.07 count=5 width=22 amount=0.07
-specks color=238,238,236 light=-0.08 count=26 width=5
-specks color=238,238,236 light=0.06 count=20 width=4
-specks color=150,146,140 light=-0.1 count=9 width=2
-each i=1,7
-box color=200-$i*6,198-$i*6,194-$i*6 position=floor(random($i,4,100)),floor(random($i+20,4,124)) size=6+$i*3,1
-box color=252,252,252 position=floor(random($i,4,100)),floor(random($i+20,4,124))-1 size=6+$i*3,1
-next
-vary amount=5
+# paint on a machine's shell: grime in soft patches, hairline scuffs, chips through to its primer. Light, its colour its material's
+texture painted size=128 tile=1 for=shell
+fill color=236,236,234
+clouds color=150,146,138 count=3 amount=0.22 cover=0.7
+clouds color=255,255,255 count=5 amount=0.3 cover=0.5
+scratches color=255,255,255 count=26 length=26 width=0.7 fan=35 amount=0.5
+scratches color=120,116,110 count=14 length=20 width=0.7 fan=50 amount=0.45
+clouds color=132,126,118 count=18 cover=0.15 soft=0.08 amount=0.5
+vary amount=4

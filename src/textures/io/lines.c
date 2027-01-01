@@ -320,8 +320,8 @@ static byte texture_line_like(ecs* world, const NodeLineAt* at, const char* text
 
 static byte texture_line_size(ecs* world, const NodeLineAt* at, const char* text, char* expected, int size) {
     double pixels;
-    snprintf(expected, size, "its pixels a side, 8 to 128");
-    const byte is = nodegraph_parse_values(text, &pixels, 1, 8, 128, 1);
+    snprintf(expected, size, "its pixels a side, 8 to 256");
+    const byte is = nodegraph_parse_values(text, &pixels, 1, 8, 256, 1);
     if (is) {
         const entity e = at->graph;
         zox_setv(e, TextureSize, int2_single(pixels));
@@ -337,6 +337,17 @@ static byte texture_line_tile(ecs* world, const NodeLineAt* at, const char* text
     return !strcmp(text, "1") || !strcmp(text, "0");
 }
 
+static byte texture_line_for(ecs* world, const NodeLineAt* at, const char* text, char* expected, int size) {
+    TextureFor is = { 0 };
+    snprintf(expected, size, "a word of at most %i letters, what it's a skin for", (int) sizeof(is.value) - 1);
+    if (!text[0] || strlen(text) >= sizeof(is.value)) {
+        return 0;
+    }
+    snprintf(is.value, sizeof(is.value), "%s", text);
+    zox_set_ptr(at->graph, TextureFor, is);
+    return 1;
+}
+
 // what's read by a function of its own
 #define texture_line_set(name, value, flags, set) { name, NULL, tool_byte, value, flags, NULL, set }
 #define texture_line_colored texture_line_set("color", NULL, node_line_needed, texture_line_color), { "light", &zox_id(PinLight), tool_float }
@@ -346,12 +357,18 @@ static byte texture_line_tile(ecs* world, const NodeLineAt* at, const char* text
 #define texture_line_float(name, pin, value) { name, &zox_id(pin), tool_float, value }
 #define texture_line_place(name, pin) { name, &zox_id(pin), tool_float2, NULL, node_line_needed }
 
-static const NodeLineInput texture_line_first[] = { texture_line_set("size", "16", 0, texture_line_size), texture_line_set("tile", "0", 0, texture_line_tile) };
+static const NodeLineInput texture_line_first[] = { texture_line_set("size", "16", 0, texture_line_size), texture_line_set("tile", "0", 0, texture_line_tile),
+    texture_line_set("for", NULL, 0, texture_line_for) };
 static const NodeLineInput texture_line_fill[] = { texture_line_set("color", NULL, node_line_needed, texture_line_color) };
 static const NodeLineInput texture_line_vary[] = { { "amount", &zox_id(PinAmount), tool_byte, "12" }, texture_line_seeded };
 static const NodeLineInput texture_line_cells[] = { texture_line_colored, texture_line_count("3"), texture_line_float("width", PinWidth, "2"),
     texture_line_float("amount", PinAmount, "0.1"), texture_line_seeded, texture_line_if };
 static const NodeLineInput texture_line_specks[] = { texture_line_colored, texture_line_count("4"), texture_line_float("width", PinWidth, "4"),
+    texture_line_seeded, texture_line_if };
+static const NodeLineInput texture_line_clouds[] = { texture_line_colored, texture_line_count("4"), texture_line_float("amount", PinAmount, "0.3"),
+    texture_line_float("cover", PinCover, "1"), texture_line_float("soft", PinSoft, "1"), texture_line_float("stretch", PinStretch, "1"), texture_line_seeded, texture_line_if };
+static const NodeLineInput texture_line_scratches[] = { texture_line_colored, texture_line_count("8"), texture_line_float("length", PinHang, "12"),
+    texture_line_float("width", PinWidth, "1"), { "turn", &zox_id(PinTurn), tool_float, "0" }, texture_line_float("fan", PinFan, "90"), texture_line_float("amount", PinAmount, "0.5"),
     texture_line_seeded, texture_line_if };
 static const NodeLineInput texture_line_ripples[] = { texture_line_count("2"), texture_line_float("amount", PinAmount, "0.07"), texture_line_seeded };
 static const NodeLineInput texture_line_edge[] = { texture_line_colored, texture_line_set("sides", "all", 0, texture_line_sides),
@@ -414,11 +431,12 @@ static entity texture_line_node(ecs* world, entity kind) {
 
 void set_texture_lines(ecs* world) {
     const struct { entity* kind; NodeLine line; } kinds[] = {
-        { &zox_id(TextureGraph), { &zox_id(TextureGraph), texture_line_first, 2, .word = "texture", .begin = texture_graph, .node = texture_line_node,
+        { &zox_id(TextureGraph), { &zox_id(TextureGraph), texture_line_first, sizeof(texture_line_first) / sizeof(*texture_line_first), .word = "texture", .begin = texture_graph, .node = texture_line_node,
             .end = "output" } },
         { &zox_id(TextureOutputNode), { &zox_id(TextureGraph) } },
         texture_line(FillNode, texture_line_fill), texture_line(VaryNode, texture_line_vary), texture_line(OutlineNode, texture_line_outline),
         texture_line(TextureCellsNode, texture_line_cells), texture_line(TextureSpecksNode, texture_line_specks),
+        texture_line(TextureCloudsNode, texture_line_clouds), texture_line(TextureScratchesNode, texture_line_scratches),
         texture_line(TextureRipplesNode, texture_line_ripples), texture_line(TextureEdgeNode, texture_line_edge),
         texture_line(TextureSpillNode, texture_line_spill),
         texture_line(TextureCornersNode, texture_line_corners), texture_line(TextureBoxNode, texture_line_box),
@@ -442,6 +460,23 @@ entity find_texture_graph(ecs* world, const char* name) {
     for (size_t i = 0; i < graphs->size; i++) {
         const char* named = zox_get(graphs->data[i], ZoxName)->value;
         found = !strcmp(named, name) || name_is(name, named) ? graphs->data[i] : found;
+    }
+    dispose_entity_array_d(graphs);
+    return found;
+}
+
+// of the textures for a purpose the one a theme's things have: by its seed and their names, so one more file moves only the themes that take it. 0 if none is for that
+entity find_texture_for(ecs* world, const char* purpose, lint seed) {
+    entity_array_d* graphs = zox_each_collect(world, zox_id(TextureFor));
+    entity found = 0;
+    uint highest = 0;
+    for (size_t i = 0; i < graphs->size; i++) {
+        const entity graph = graphs->data[i];
+        const uint rank = (uint) seed_of(seed, zox_get(graph, ZoxName)->value, 0);
+        if (!strcmp(zox_get(graph, TextureFor)->value, purpose) && (!found || rank > highest)) {
+            found = graph;
+            highest = rank;
+        }
     }
     dispose_entity_array_d(graphs);
     return found;

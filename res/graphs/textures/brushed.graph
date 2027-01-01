@@ -1,7 +1,8 @@
-# metal brushed one way: long thin lines, lighter and darker. Light, its colour its material's
-texture brushed size=128 tile=1
-fill color=225,225,225
-each i=1,30
-box color=floor(random($i,196,250)),floor(random($i,196,250)),floor(random($i,196,250)) position=floor(random($i+40,0,90)),floor(random($i+80,0,127)) size=floor(random($i+120,40,150)),1
-next
-vary amount=6
+# metal brushed one way: long thin lines, lighter and darker, over soft bands of light. Light, its colour its material's
+texture brushed size=128 tile=1 for=metal
+fill color=222,222,224
+clouds color=255,255,255 count=1 stretch=5 amount=0.6 cover=0.6
+clouds color=150,152,158 count=2 stretch=28 amount=0.5 cover=0.6
+scratches color=255,255,255 count=90 length=90 width=0.6 fan=1 amount=0.55
+scratches color=120,122,128 count=70 length=70 width=0.6 fan=1 amount=0.4
+vary amount=4

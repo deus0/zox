@@ -5,6 +5,16 @@
 #define texture_open_top 8
 #define texture_open_corners 16
 
+typedef struct {
+    color c;
+    float cover, soft, amount;
+} TextureCloud;
+
+typedef struct {
+    color c;
+    float length, width, turn, fan, amount;     // pixels, degrees up from across and how far either side of that
+} TextureScratch;
+
 static float texture_random(uint seed, int x, int y) {
     return (position_seed2(seed, (int2) { x, y }) & 0xFFFF) / 65535.0f;
 }
@@ -63,6 +73,63 @@ void draw_texture_specks(color* data, int2 size, int count, int most, color c, u
                     continue;   // its upper corners off
                 }
                 data[texture_wrap(at.y + y, size.y) * size.x + texture_wrap(at.x + x, size.x)] = texture_tone(c, height > 1 && y == height - 1 ? 0.15f : 0);
+            }
+        }
+    }
+}
+
+// to by t over c, c's alpha kept
+static color texture_blend(color c, color to, float t) {
+    return (color) { c.r + (to.r - c.r) * t, c.g + (to.g - c.g) * t, c.b + (to.b - c.b) * t, c.a };
+}
+
+// smooth noise, 0 to 1, that meets itself after cells of it
+static float texture_smooth(float2 p, int2 cells, uint seed) {
+    const int2 at = { (int) floorf(p.x), (int) floorf(p.y) };
+    const float u = p.x - at.x, v = p.y - at.y, x = u * u * (3 - 2 * u), y = v * v * (3 - 2 * v);
+    const int left = texture_wrap(at.x, cells.x), right = texture_wrap(at.x + 1, cells.x), low = texture_wrap(at.y, cells.y), high = texture_wrap(at.y + 1, cells.y);
+    const float under = texture_random(seed, left, low) * (1 - x) + texture_random(seed, right, low) * x;
+    const float over = texture_random(seed, left, high) * (1 - x) + texture_random(seed, right, high) * x;
+    return under * (1 - y) + over * y;
+}
+
+// patches of cloud's colour, cells of them across and up, each finer within the last. cover: the share of it that has any. soft: how slowly one begins, 0 at once
+void draw_texture_clouds(color* data, int2 size, int2 cells, const TextureCloud* cloud, uint seed) {
+    const float soft = float_max(0.01f, cloud->soft);
+    for (int y = 0; y < size.y; y++) {
+        for (int x = 0; x < size.x; x++) {
+            float sum = 0, whole = 0, weight = 1;
+            for (int fine = 1; fine <= 8; fine *= 2) {
+                const int2 finer = { cells.x * fine, cells.y * fine };
+                sum += weight * texture_smooth((float2) { (x + 0.5f) * finer.x / size.x, (y + 0.5f) * finer.y / size.y }, finer, seed + fine);
+                whole += weight;
+                weight *= 0.5f;
+            }
+            // a sum of many keeps to its middle: spread out again
+            const float is = clampf((sum / whole - 0.5f) * 1.8f + 0.5f, 0, 1);
+            const float t = clampf((is - (1 - cloud->cover)) / soft, 0, 1) * cloud->amount;
+            data[y * size.x + x] = texture_blend(data[y * size.x + x], cloud->c, t);
+        }
+    }
+}
+
+// count thin lines of scratch's colour, each its own length, way and strength, gone at its ends
+void draw_texture_scratches(color* data, int2 size, int count, const TextureScratch* scratch, uint seed) {
+    for (int i = 0; i < count; i++) {
+        const float2 from = { texture_random(seed, i, 0) * size.x, texture_random(seed, i, 1) * size.y };
+        const float length = float_max(1, scratch->length * (0.35f + 0.65f * texture_random(seed, i, 2)));
+        const float way = (scratch->turn + scratch->fan * 2 * (texture_random(seed, i, 3) - 0.5f)) * degreesToRadians;
+        const float amount = scratch->amount * (0.4f + 0.6f * texture_random(seed, i, 4)), half = scratch->width / 2;
+        const float2 along = { cosf(way), sinf(way) };
+        const int2 low = { (int) floorf(float_min(from.x, from.x + along.x * length) - half - 1), (int) floorf(float_min(from.y, from.y + along.y * length) - half - 1) };
+        const int2 high = { (int) ceilf(float_max(from.x, from.x + along.x * length) + half + 1), (int) ceilf(float_max(from.y, from.y + along.y * length) + half + 1) };
+        for (int y = low.y; y <= high.y; y++) {
+            for (int x = low.x; x <= high.x; x++) {
+                const float2 to = { x + 0.5f - from.x, y + 0.5f - from.y };
+                const float on = to.x * along.x + to.y * along.y, off = fabsf(to.y * along.x - to.x * along.y);
+                const float ends = clampf(4 * float_min(on, length - on) / length, 0, 1), t = clampf(half + 0.5f - off, 0, 1) * ends * amount;
+                color* c = &data[texture_wrap(y, size.y) * size.x + texture_wrap(x, size.x)];
+                *c = t > 0 ? texture_blend(*c, scratch->c, t) : *c;
             }
         }
     }
