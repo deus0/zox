@@ -9,8 +9,8 @@ A node's pin needs no component to say which one it is. Its type is a tag, an in
 function's arguments. The value on it is its default and says its type. A stack has the links as indices, a name is what the editor and a file show
 (decided 2027-01-02).
 
-- [203] tags, [94] of them used in two places or fewer: where its file's word is read and its node's step
-- By module: models/flesh 71, textures 38, models/limbs 21, builder 19, models/wear 18, nodes 14, sounds 12, models/wfc 5, levels 4, models 1
+- [206] tags, [91] of them used in two places or fewer: where its file's word is read and its node's step
+- By module: models/flesh 71, textures 38, models/limbs 21, models/wear 21, builder 19, nodes 14, sounds 12, models/wfc 5, levels 4, models 1
 - `PinA` to `PinD` go too
 - Which ones: the last list here
 
@@ -26,7 +26,6 @@ has its function on its tag instead, in its module's `nod` folder, as a block's 
 | `texture_step` | 13 | src/textures/sys/draw.c |
 | `flesh_node` | 11 | src/models/flesh/sys/run.c |
 | `model_flesh_node_step` | 10 | src/models/flesh/sys/run.c |
-| `sound_step` | 10 | src/sounds/sys/graph_nodes.c |
 | `texture_value_step` | 8 | src/textures/sys/values.c |
 | `level_graph_ready` | 5 | src/levels/fun/build.c |
 | `level_look_name` | 5 | src/levels/fun/build.c |
@@ -65,7 +64,7 @@ Components the code reads off a node. What a user may change is an input pin: it
 ## Pins and words that don't meet
 
 - [0] pins a file's line can set and no code reads
-- [46] pins the code has and no line has a word for: only a graph's full form can hold them
+- [34] pins the code has and no line has a word for: only a graph's full form can hold them
 
 | Pin | Place |
 |---|---|
@@ -97,18 +96,6 @@ Components the code reads off a node. What a user may change is an input pin: it
 | `PinWfcContain` | src/models/wfc/ins/node.c |
 | `PinWfcFill` | src/models/wfc/ins/node.c |
 | `PinWfcMode` | src/models/wfc/ins/node.c |
-| `PinAmplitude` | src/sounds/ins/graph.c |
-| `PinCutoff` | src/sounds/ins/graph.c |
-| `PinDelay` | src/sounds/ins/graph.c |
-| `PinFrom` | src/sounds/ins/graph.c |
-| `PinHarmonic` | src/sounds/ins/graph.c |
-| `PinHertz` | src/sounds/ins/graph.c |
-| `PinPhase` | src/sounds/ins/graph.c |
-| `PinPulseWidth` | src/sounds/ins/graph.c |
-| `PinResonance` | src/sounds/ins/graph.c |
-| `PinSound` | src/sounds/ins/graph.c |
-| `PinTime` | src/sounds/ins/graph.c |
-| `PinTo` | src/sounds/ins/graph.c |
 | `PinDark` | src/textures/ins/graph.c |
 | `PinFill` | src/textures/ins/graph.c |
 | `PinGradient` | src/textures/ins/graph.c |
@@ -252,8 +239,11 @@ Components the code reads off a node. What a user may change is an input pin: it
 | `PinWearShade` | 3 | src/models/wear/com/_.c |
 | `PinWearStiff` | 3 | src/models/wear/com/_.c |
 | `PinWearTaper` | 3 | src/models/wear/com/_.c |
+| `PinWearThread` | 3 | src/models/wear/com/_.c |
 | `PinWearTo` | 3 | src/models/wear/com/_.c |
+| `PinWearWeave` | 3 | src/models/wear/com/_.c |
 | `PinWearEnd` | 4 | src/models/wear/com/_.c |
+| `PinWearStitch` | 4 | src/models/wear/com/_.c |
 | `PinWearTall` | 4 | src/models/wear/com/_.c |
 | `PinWearPart` | 6 | src/models/wear/com/_.c |
 | `PinWfcContain` | 4 | src/models/wfc/com/_.c |
@@ -273,20 +263,20 @@ Components the code reads off a node. What a user may change is an input pin: it
 | `PinColor` | 16 | src/nodes/com/_.c |
 | `PinShape` | 17 | src/nodes/com/_.c |
 | `PinC` | 27 | src/nodes/com/_.c |
-| `PinB` | 47 | src/nodes/com/_.c |
-| `PinA` | 82 | src/nodes/com/_.c |
-| `PinDelay` | 2 | src/sounds/com/_.c |
-| `PinHertz` | 2 | src/sounds/com/_.c |
-| `PinTime` | 2 | src/sounds/com/_.c |
+| `PinB` | 46 | src/nodes/com/_.c |
+| `PinA` | 81 | src/nodes/com/_.c |
+| `PinCutoff` | 3 | src/sounds/com/_.c |
+| `PinDelay` | 3 | src/sounds/com/_.c |
+| `PinFrom` | 3 | src/sounds/com/_.c |
+| `PinHertz` | 3 | src/sounds/com/_.c |
 | `PinPulseWidth` | 3 | src/sounds/com/_.c |
 | `PinResonance` | 3 | src/sounds/com/_.c |
-| `PinTo` | 4 | src/sounds/com/_.c |
-| `PinFrom` | 5 | src/sounds/com/_.c |
-| `PinCutoff` | 6 | src/sounds/com/_.c |
+| `PinTime` | 3 | src/sounds/com/_.c |
+| `PinTo` | 3 | src/sounds/com/_.c |
+| `PinHarmonic` | 4 | src/sounds/com/_.c |
 | `PinPhase` | 6 | src/sounds/com/_.c |
-| `PinHarmonic` | 7 | src/sounds/com/_.c |
-| `PinSound` | 8 | src/sounds/com/_.c |
-| `PinAmplitude` | 14 | src/sounds/com/_.c |
+| `PinAmplitude` | 12 | src/sounds/com/_.c |
+| `PinSound` | 13 | src/sounds/com/_.c |
 | `PinCurl` | 2 | src/textures/com/_.c |
 | `PinGradient` | 2 | src/textures/com/_.c |
 | `PinLag` | 2 | src/textures/com/_.c |

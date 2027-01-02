@@ -8,20 +8,20 @@ How much of a module others can get at, and what isn't where it's used. Fewer wa
 
 ## Functions that could be private
 
-[3641] functions only their own module names, and aren't `static`. A private one is `static`, what's left is what the module is for
+[3634] functions only their own module names, and aren't `static`. A private one is `static`, what's left is what the module is for
 ([modules](../patterns/modules.md)). Not counted: one a macro names, and one there is for each graphics backend. Which ones:
 `bash bsh/lint/modules.sh --list private ui`.
 
 | Module | Open functions | Only it uses |
 |---|---|---|
 | ui | 473 | 302 |
-| models | 249 | 152 |
-| rendering | 194 | 146 |
-| huds | 186 | 133 |
+| models | 250 | 154 |
+| rendering | 195 | 146 |
+| huds | 185 | 132 |
 | vodes | 146 | 131 |
-| graphics | 183 | 121 |
+| graphics | 186 | 121 |
 | editor | 123 | 114 |
-| sounds | 150 | 111 |
+| sounds | 148 | 103 |
 | pals | 113 | 101 |
 | apps | 108 | 94 |
 | builder | 99 | 87 |
@@ -31,40 +31,40 @@ How much of a module others can get at, and what isn't where it's used. Fewer wa
 | controllers | 83 | 73 |
 | skills | 91 | 73 |
 | xr | 76 | 70 |
-| parts | 108 | 66 |
 | terrains | 99 | 66 |
 | _ | 185 | 64 |
-| characters | 89 | 58 |
-| meshing | 74 | 56 |
+| parts | 108 | 63 |
+| characters | 89 | 59 |
+| lights | 76 | 59 |
+| meshing | 79 | 58 |
 | saves | 111 | 56 |
 | transforms | 70 | 56 |
 | items | 95 | 55 |
-| lights | 66 | 53 |
 | quests | 59 | 53 |
 | stats | 69 | 49 |
 | neurals | 48 | 45 |
 | ai | 52 | 44 |
+| geometry | 61 | 42 |
 | inputs | 73 | 42 |
-| geometry | 61 | 41 |
-| networking | 55 | 37 |
 | towns | 39 | 37 |
+| networking | 54 | 36 |
 | musics | 55 | 35 |
 | physics | 56 | 35 |
-| nodes | 99 | 34 |
-| cameras | 52 | 33 |
+| nodes | 104 | 34 |
 | npcs | 42 | 33 |
 | actions | 35 | 32 |
+| cameras | 51 | 32 |
 | sharing | 39 | 27 |
 | dialogues | 36 | 25 |
-| games | 31 | 25 |
 | logs | 28 | 24 |
 | dungeons | 28 | 23 |
 | particles | 27 | 23 |
-| pickups | 25 | 22 |
+| pickups | 26 | 23 |
+| games | 27 | 21 |
 | maps | 27 | 21 |
-| plots | 23 | 21 |
 | sky | 30 | 21 |
 | portals | 29 | 20 |
+| plots | 21 | 19 |
 | maths | 38 | 18 |
 | turrets | 22 | 18 |
 | blocks | 38 | 16 |
@@ -124,9 +124,9 @@ up, and what only its owner should know how to do. Left out: the basics all use 
 | `TertiaryColor` | component | colors | models | src/colors/com/_.c |
 | `SecondaryColorRGB` | component | colors | sky | src/colors/com/_.c |
 | `CubeLineExtrude` | component | geometry | vrays | src/geometry/lines/lines3/com/_.c |
-| `DebugLabelData` | component | huds | editor | src/huds/com/debug_label_data.c |
 | `BrainNumbers` | component | neurals | editor | src/neurals/com/script.c |
 | `Pendulum` | component | neurals | editor | src/neurals/com/pendulum.c |
+| `PlotPaused` | component | plots | editor | src/plots/com/_.c |
 | `ScreenOrientation` | component | screens | apps | src/screens/com/_.c |
 | `FontSize` | component | ui | editor | src/ui/com/_.c |
 | `player_action_ui_move` | function | actions | controllers | src/actions/ui/fun/_.c |
@@ -170,7 +170,6 @@ up, and what only its owner should know how to do. Left out: the basics all use 
 | `spawn_capsule_mesh` | function | geometry | bones | src/geometry/capsules/ins/_.c |
 | `spawn_ground_grid` | function | geometry | editor | src/geometry/lines/lines3/pre/ground.c |
 | `spawn_ui_line2_v2` | function | geometry | plots | src/geometry/lines/lines2/ins/ui_line.c |
-| `spawn_line3_thickness_alpha` | function | geometry | vrays | src/geometry/lines/lines3/pre/line.c |
 | `spawn_quad_lines` | function | geometry | vrays | src/geometry/lines/lines3/pre/quad.c |
 | `vulkan_frame_end` | function | graphics | apps | src/graphics/vulkan/fun/frame.c |
 | `vulkan_resize` | function | graphics | apps | src/graphics/vulkan/fun/target.c |
@@ -238,6 +237,10 @@ up, and what only its owner should know how to do. Left out: the basics all use 
 | `nodegraph_reread` | function | nodes | builder | src/nodes/io/load.c |
 | `insert_node_before` | function | nodes | editor | src/nodes/fun/graph.c |
 | `remove_node` | function | nodes | editor | src/nodes/fun/graph.c |
+| `node_graph_runs` | function | nodes | sounds | src/nodes/fun/run.c |
+| `node_run_end` | function | nodes | sounds | src/nodes/fun/run.c |
+| `node_run_making` | function | nodes | sounds | src/nodes/fun/run.c |
+| `spawn_node_run` | function | nodes | sounds | src/nodes/fun/run.c |
 | `node_sub_graph` | function | nodes | textures | src/nodes/fun/sub.c |
 | `spawn_node_output_in_place` | function | nodes | textures | src/nodes/fun/graph.c |
 | `npc_keep` | function | npcs | pals | src/npcs/fun/kept.c |
@@ -257,6 +260,7 @@ up, and what only its owner should know how to do. Left out: the basics all use 
 | `user_aim_way` | function | projectiles | skills | src/projectiles/fun/shoot_point.c |
 | `user_shoot_point2` | function | projectiles | skills | src/projectiles/fun/shoot_point2.c |
 | `region_zones_place_circle` | function | regions | mountains | src/regions/fun/zones.c |
+| `tunk_position_to_region_position` | function | regions | terrains | src/regions/fun/_.c |
 | `block_position_to_region_position` | function | regions | towns | src/regions/fun/_.c |
 | `mesh_clones_move` | function | rendering | bones | src/rendering/rendering3/fun/clones.c |
 | `mesh_clone_follow` | function | rendering | items | src/rendering/rendering3/fun/clones.c |

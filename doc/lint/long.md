@@ -32,11 +32,11 @@ Not counted: tests, `dbg/`, the debug module, and functions that only register (
 | `element_raycast_system` | 167 | src/ui/interaction/sys/raycast.c |
 | `mesh_greedy` | 166 | src/meshing/meshing3/fun/greedy.c |
 | `vox_texture_system` | 166 | src/meshing/meshing3/sys/vox_texture.c |
+| `vox_instance_render_system` | 163 | src/rendering/rendering3/sys/vox_instance_render_system.c |
 | `feet_plant_system` | 161 | src/bones/ik/sys/feet.c |
 | `block_damage_queue_system` | 160 | src/vodes/vodes3/sys/block_damage.c |
 | `terrain_stream_queue_system` | 158 | src/terrains/voxel/sys/stream.c |
 | `dark_light_system` | 154 | src/lights/lights3/sys/dark.c |
-| `vox_instance_render_system` | 152 | src/rendering/rendering3/sys/vox_instance_render_system.c |
 | `tilemap_uv_system` | 151 | src/blocks/sys/uvs.c |
 | `portal_traverse_system` | 150 | src/portals/sys/traverse.c |
 | `element_navigation_system` | 147 | src/ui/navigation/sys/navigation.c |
@@ -49,6 +49,7 @@ Not counted: tests, `dbg/`, the debug module, and functions that only register (
 | `flood_light` | 137 | src/lights/lights3/sys/flood.c |
 | `canvas_stack_system` | 136 | src/ui/windows/sys/stack.c |
 | `load_wav_data` | 135 | src/sounds/io/wav.c |
+| `skeleton3_render` | 135 | src/rendering/rendering3/sys/weights_render.c |
 | `player_state_system` | 134 | src/players/sys/state.c |
 | `spawn_menu_main` | 134 | src/huds/ins/main.c |
 | `active_action_hold_system` | 132 | src/actions/sys/hold.c |
@@ -57,17 +58,16 @@ Not counted: tests, `dbg/`, the debug module, and functions that only register (
 | `load_texture_from_bmp` | 130 | src/textures/io/fun/bmp.c |
 | `game_state_system` | 129 | src/games/sys/state.c |
 | `raycast_gizmo_system` | 129 | src/vrays/sys/raycast_gizmo.c |
+| `vulkan_reflect` | 129 | src/graphics/vulkan/fun/shaders.c |
 | `dark_sunbeam` | 127 | src/lights/lights3/sys/dark.c |
 | `glyph_spawn_system` | 126 | src/ui/texts/sys/spawn.c |
-| `vulkan_reflect` | 126 | src/graphics/vulkan/fun/shaders.c |
 | `basic3_render_system` | 124 | src/rendering/rendering3/sys/render3.c |
 | `town_roads_build` | 124 | src/towns/fun/town.c |
 | `light_beam_system` | 121 | src/lights/lights3/sys/lightbeam.c |
 | `path_find` | 121 | src/towns/fun/astar.c |
 | `wfc_generate_configured` | 120 | src/models/wfc/fun/generate.c |
 | `chunk_gpu_mesh_send` | 119 | src/lights/lights3/sys/gpu_mesh.c |
-| `skeleton3_render` | 117 | src/rendering/rendering3/sys/weights_render.c |
-| `dungeon_block_system` | 116 | src/dungeons/sys/expand.c |
+| `dungeon_block_system` | 118 | src/dungeons/sys/expand.c |
 | `process_node_model_wfc` | 116 | src/models/wfc/sys/worker.c |
 | `render_uis` | 116 | src/rendering/rendering2/sys/render_ui.c |
 | `nodegraph_view_measure` | 115 | src/editor/ins/nodegraph_layout.c |
@@ -106,7 +106,6 @@ Not counted: tests, `dbg/`, the debug module, and functions that only register (
 | `main` | 97 | src/main.c |
 | `combine_parts_resolve` | 96 | src/chunks/chunks3/sys/combine.c |
 | `find_position_in_terrain` | 95 | src/characters/player_characters/sys/spawn.c |
-| `gpu_mesh_grid` | 95 | src/meshing/meshing3/fun/gpu_mesh.c |
 | `line3d_render_system` | 95 | src/geometry/lines/lines3/sys/lines.c |
 | `save_nodegraph` | 95 | src/nodes/fun/save.c |
 | `vnoise3_spray_side` | 95 | src/models/fun/noisey.c |
@@ -117,6 +116,7 @@ Not counted: tests, `dbg/`, the debug module, and functions that only register (
 | `spawn_part_bones` | 92 | src/parts/sys/bones.c |
 | `stat_text_system` | 92 | src/stats/ui/sys/labels.c |
 | `balance_stand` | 91 | src/bones/sys/stand.c |
+| `gpu_mesh_grid` | 91 | src/meshing/meshing3/fun/gpu_mesh.c |
 | `line2D_render_iteration` | 91 | src/geometry/lines/lines2/sys/render.c |
 | `realm_tilemap_system` | 91 | src/blocks/sys/tilemap.c |
 | `texture_fill_shapes` | 91 | src/ui/glyphs/fun/draw.c |

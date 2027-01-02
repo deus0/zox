@@ -10,6 +10,7 @@ are left out, with only a warning (`Exceeded Capacity`, [warnings](../todo/warni
 
 | Use | Place | Size |
 |---|---|---|
+| loop | src/nodes/fun/run.c | `node_stack_max` |
 | list | src/actions/sys/select.c | `layouts2_children_capacity` |
 | list | src/actions/ui/fun/_.c | `layouts2_children_capacity` |
 | list | src/apps/sdl/inputs/sys/touchscreen.c | `children_capacity` |
@@ -24,6 +25,7 @@ are left out, with only a warning (`Exceeded Capacity`, [warnings](../todo/warni
 | list | src/mountains/sys/maps.c | `zox_children_capacity` |
 | list | src/musics/fun/playlist.c | `64` |
 | list | src/networking/fun/peers.c | `max` |
+| list | src/nodes/fun/run.c | `node_stack_max` |
 | list | src/nodes/fun/stack.c | `node_variables_max` |
 | list | src/nodes/fun/stack.c | `node_variables_max` |
 | list | src/nodes/fun/stack.c | `node_stack_variables` |

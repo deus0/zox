@@ -29,7 +29,7 @@ Modules that call into more than 8 others, to look at: nothing fails. Written by
 | quests | 17 | 10 |
 | actions | 15 | 3 |
 | models | 15 | 2 |
-| ui | 15 | 4 |
+| ui | 14 | 3 |
 | bones | 13 | 3 |
 | dialogues | 12 | 5 |
 | pickups | 12 | 6 |
@@ -144,7 +144,6 @@ The links of those modules that hang on one name or two, the first to look at: c
 | logs | names | `generate_name`, `name_text` | src/logs/net/fun/say.c |
 | logs | players | `prefab_player`, `zox_player_state_respawn` | src/logs/net/_.c |
 | models | graphics | `zox_gpu_compute_supported` | src/models/ins/vox_lods.c |
-| models | meshing | `spawn_texture_from_vox`, `zox_vox_gpu_meshing` | src/models/eve/snapshot.c |
 | models | saves | `file_loaded`, `spawn_file_type` | src/models/eve/graph_file.c |
 | models | settings | `setting_tags`, `spawn_setting_byte_slider` | src/models/sys/settings.c |
 | models | ui | `curve` | src/models/flesh/com/mark.c |
@@ -184,7 +183,7 @@ The links of those modules that hang on one name or two, the first to look at: c
 | parts | stats | `add_source_stats` | src/parts/eve/stats.c |
 | parts | terrains | `GraphColor`, `set_model_graph_picks` | src/parts/ins/graph_clothes.c |
 | pickups | characters | `prefab_character3_player` | src/pickups/pre/_.c |
-| pickups | events | `delay_event2` | src/pickups/fun/collision.c |
+| pickups | events | `delay_event2` | src/pickups/eve/taker.c |
 | pickups | logs | `game_log_add_name` | src/pickups/fun/collision.c |
 | pickups | physics | `zox_default_gravity` | src/pickups/fun/body.c |
 | pickups | stats | `experience_add` | src/pickups/fun/collision.c |
@@ -272,7 +271,6 @@ The links of those modules that hang on one name or two, the first to look at: c
 | ui | events | `delay_event` | src/ui/docks/sys/docks.c |
 | ui | geometry | `spawn_ui_line2` | src/ui/widgets/ins/panel.c |
 | ui | graphics | `zox_gpu_float`, `zox_gpu_set_rbo_size` | src/ui/canvas3/sys/render.c |
-| ui | nodes | `StackRun` | src/ui/glyphs/pre/graph.c |
 | ui | slots | `can_place_in_slot`, `prefab_slot` | src/ui/containers/fun/transfer.c |
 | ui | sounds | `spawn_sound_effect` | src/ui/fun/toggle.c |
 | vegetation | biomes | `biome_block`, `zox_disable_biomes` | src/vegetation/fun/trees.c |

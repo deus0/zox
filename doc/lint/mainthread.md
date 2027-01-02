@@ -9,15 +9,11 @@ Systems of the main thread that create no entity and draw nothing, themselves or
 
 | System | Registered by | Phase | Place |
 |---|---|---|---|
-| `chunk_edits_collect_system` | `zox_system_1` | zoxp_spawn | src/chunks/chunks3/edits/sys/_.c |
 | `edits_share_system` | `zox_system_1` | zoxp_spawn | src/chunks/chunks3/net/sys/_.c |
-| `sphere_collide_system` | `zox_system_ctx_1` | zoxp_spawn | src/colliders/colliders3/sys/_.c |
-| `dungeon_block_system` | `zox_system_1` | zoxp_spawn | src/dungeons/sys/_.c |
 | `timed_event_system` | `zox_system_1` | zoxp_spawn | src/events/sys/_.c |
 | `game_state_system` | `zox_system_1` | zoxp_spawn | src/games/sys/_.c |
 | `input_actions_system` | `zox_system_1` | zoxp_inputs_extract | src/inputs/sys/actions.c |
 | `npc_kinds_share_system` | `zox_system_immediate` | zoxp_writable | src/npcs/copies/sys/_.c |
-| `frame_samples_system` | `zox_system_1` | zoxp_time | src/plots/prof/sys/_.c |
 | `system_time_add_system` | `zox_system_1` | zoxp_dbg_begin | src/plots/prof/sys/_.c |
 | `system_delta_log_system` | `zox_system_1` | zoxp_dbg_begin | src/plots/prof/sys/_.c |
 | `save_identify_system` | `zox_system_immediate` | zoxp_writable | src/saves/sys/_.c |
@@ -25,11 +21,9 @@ Systems of the main thread that create no entity and draw nothing, themselves or
 | `tunk_unload_system` | `zox_system_1` | zoxp_spawn | src/terrains/voxel/sys/_.c |
 | `root_lines2_system` | `zox_system_1` | zoxp_hierarchy | src/transforms/transforms2/sys/_.c |
 | `ui3_raycast_system` | `zox_system_ctx_1` | zoxp_hierarchy | src/ui/canvas3/sys/_.c |
-| `navigation_slider_system` | `zox_system_1` | zoxp_spawn | src/ui/navigation/sys/_.c |
 | `navigation_tabs_system` | `zox_system_1` | zoxp_spawn | src/ui/navigation/sys/_.c |
 | `text_fit_system` | `zox_system_1` | zoxp_spawn | src/ui/texts/sys/_.c |
 | `input_field_system` | `zox_system_1` | zoxp_spawn | src/ui/widgets/sys/_.c |
-| `xr_frame_begin_system` | `zox_system_1` | zoxp_begin | src/xr/fun/runtime.c |
 
 ## Spawn only in what they call, to look at
 
@@ -57,6 +51,7 @@ workers, with a tag for what to spawn. Not a rule, nothing fails.
 | `item_consume_system` | `zox_system_1` | zoxp_spawn | src/items/consumables/sys/_.c |
 | `level_build_system` | `zox_system_1` | zoxp_spawn | src/levels/sys/_.c |
 | `chunk_mesh_transition_system` | `zox_system_1` | zoxp_spawn | src/lights/lights3/transitions/sys/_.c |
+| `light_volume_upload_system` | `zox_system_1` | zoxp_spawn | src/lights/studio/sys/_.c |
 | `chat_receive_system` | `zox_system_1` | zoxp_spawn | src/logs/net/sys/_.c |
 | `map_npc_marker_system` | `zox_system_ctx_1` | zoxp_spawn | src/maps/sys/_.c |
 | `nodegraph_tool_system` | `zox_system_immediate` | zoxp_update | src/models/_.c |
@@ -76,7 +71,6 @@ workers, with a tag for what to spawn. Not a rule, nothing fails.
 | `pals_call_system` | `zox_system_1` | zoxp_spawn | src/pals/ui/_.c |
 | `parts_window_refresh` | `zox_system_1` | zoxp_spawn | src/parts/sys/_.c |
 | `collision_debug_system` | `zox_system_1` | zoxp_spawn | src/physics/physics3/collisions3/sys/_.c |
-| `pickup2_touch_system` | `zox_system_ctx_1` | zoxp_spawn | src/pickups/sys/_.c |
 | `portal_surface_system` | `zox_system_1` | zoxp_spawn | src/portals/sys/_.c |
 | `portal_views_system` | `zox_system_ctx_1` | zoxp_hierarchy | src/portals/sys/_.c |
 | `quest_handin_system` | `zox_system_immediate` | zoxp_writable | src/quests/sys/_.c |

@@ -3,8 +3,8 @@
 A component is one value, different meanings never go in one struct ([coding standards](../engine/coding_standards.md#generic-components-and-tags)).
 A struct of several is for edge cases. Written by `bash bsh/lint/fields.sh --save`, do not edit.
 
-- [101] components: [63] the engine's, [19] a shader's, [19] of debug tools
-- The engine's by module: bones 9, sounds 9, models 6, neurals 6, editor 4, networking 3, transforms 3, ai 2, builder 2, huds 2, nodes 2, sharing 2, cameras 1, geometry 1, inputs 1, items 1, levels 1, parts 1, physics 1, portals 1, rendering 1, shapes 1, streaming 1, vodes 1, vrays 1
+- [103] components: [64] the engine's, [20] a shader's, [19] of debug tools
+- The engine's by module: bones 9, sounds 9, models 6, neurals 6, editor 4, networking 3, transforms 3, ai 2, builder 2, huds 2, nodes 2, sharing 2, cameras 1, geometry 1, inputs 1, items 1, levels 1, parts 1, physics 1, portals 1, rendering 1, shapes 1, slots 1, streaming 1, vodes 1, vrays 1
 - One value: `float3`, a colour, a list. A union is one variable, and so is an array
 - Right as they are, maybe: what's always read and written together, by one system
 
@@ -19,7 +19,7 @@ A struct of several is for edge cases. Written by `bash bsh/lint/fields.sh --sav
 | `RaycastVoxelData` | 16 | src/vrays/com/_.c | result, hit_block, depth, positionl, positionv, positionf, voxel_scale, chunk, is_open, hit, normal, distance, chunk_last, positionl_last, positionv_last, positionf_last |
 | `BrainScript` | 15 | src/neurals/com/script.c | lines, inputs, before, folder, brain, line, run, frame, times, played, show, watched, asked, right, wanted |
 | `ModelRun` | 13 | src/models/com/run.c | graph, shape, seed, step, begun, ran, part, waiting, palette, range, dark, sized, size |
-| `NodeLine` | 12 | src/nodes/com/lines.c | graph, inputs, count, colours, whole, another, word, begin, node, end, numbers, seeds |
+| `NodeLine` | 13 | src/nodes/com/lines.c | graph, inputs, count, colours, whole, another, word, begin, node, end, numbers, values, seeds |
 | `LimbHold` | 11 | src/bones/handling/com/_.c | state, body, at, out, fingers, palm, going, blend, stretched, braced, down |
 | `OrbitView` | 11 | src/cameras/com/_.c | look, focus, ahead, spin, lift, tilt, tilts, lifts, stretch, reach, known |
 | `MusicEditorView` | 10 | src/editor/com/_.c | first, count, low, high, seconds, instruments, size, scroll, zoom, playing |
@@ -59,6 +59,7 @@ A struct of several is for edge cases. Written by `bash bsh/lint/fields.sh --sav
 | `Rumble` | 3 | src/inputs/com/_.c | low, high, seconds |
 | `Shape3Volume` | 3 | src/shapes/shapes3/com/_.c | position, size, kind |
 | `SleepMotion` | 3 | src/vodes/beds/com/_.c | positions, rotations, start |
+| `SlotGiven` | 3 | src/slots/com/_.c | item, kind, count |
 | `SoundNote` | 3 | src/sounds/com/mixer.c | length, keep, step |
 | `ViewOrbit` | 3 | src/editor/viewers/com/_.c | centre, distance, fitted |
 | `WayRound` | 3 | src/ai/com/_.c | turn, slowed, waited |
@@ -87,6 +88,7 @@ Where a shader has its inputs, set once as it compiles.
 | `MaterialPortal` | 10 | src/portals/mat/portal.c | vertex_position, mvp_matrix, view_matrix, across, size, tint, open, time, outline_plane, outline_data |
 | `MaterialTextured2D` | 10 | src/rendering/rendering2/com/textured.c | vertex_position, vertex_uv, position, angle, scale, camera_matrix, texture, brightness, alpha, flip |
 | `attributes_matrixui` | 10 | src/rendering/rendering2/com/matrix.c | vertex_position, vertex_uv, matrix, camera_matrix, texture, brightness, alpha, mask, fill_color, outline_color |
+| `MaterialVoxStudio` | 9 | src/rendering/rendering3/mat/vox_studio.c | vertex_position, vertex_color, camera_matrix, outline, volume, volume_place, shadows, model_matrix, is_smooth |
 | `MaterialColored3D` | 8 | src/rendering/rendering3/mat/colored.c | vertex_position, vertex_color, mvp_matrix, brightness, block_brightness, alpha, outline, split_plane |
 | `MaterialParticle` | 8 | src/particles/sha/particle.c | columns, vertex_position, vertex_color, camera_matrix, unit, depth, opacity, lit |
 | `MaterialVoxInstance` | 8 | src/rendering/rendering3/mat/instance.c | vertex_position, vertex_color, matrices, brightness, camera_matrix, alpha, outline, batch |
@@ -108,8 +110,8 @@ The state of a view or a report in `dbg/`.
 
 | Component | Variables | Place | Their names |
 |---|---|---|---|
+| `ModelPicture` | 34 | src/models/dbg/picture.c | out, frames, figures, count, over, depth, look, seed, color, size, angles, angles_count, first, last, turn, top, bottom, look_at, colored, shapes, quality, smooth, light, part, spots, spots_count, lines, index, stage, waited, began, graph, model, outline |
 | `ViewMotion` | 34 | src/npcs/dbg/view_motion.c | kind, out, seed, fps, motion, panel, stage, step, frames, shots, start, middle, tall, realm, terrain, npc, cameras, numbers, crowd, others, costs, cost_frames, falls_for, shove, grip, shoved, was, back, kicked, falls, down_frames, off_frames, fall_frames, went |
-| `ModelPicture` | 33 | src/models/dbg/picture.c | out, frames, figures, count, over, depth, look, seed, color, size, angles, angles_count, first, last, turn, top, bottom, look_at, colored, shapes, quality, smooth, part, spots, spots_count, lines, index, stage, waited, began, graph, model, outline |
 | `ViewCharacter` | 30 | src/npcs/dbg/view_character.c | kinds, out, holds, seed, crowd, faces, res, res_at, rested, builds, bare, undressed, joints, parts, turn, clip, panel, across, stage, frames, shots, count, moment, cycles, phase, cycle_shot, cycle_time, realm, npcs, cameras |
 | `ViewStructure` | 23 | src/towns/dbg/view_structure.c | kinds, out, panels, seed, town, turn, hour, day, live, stage, frames, settled, shots, count, views, views_count, shown, camera, realm, terrain, homes, streamers, cameras |
 | `ModelSheet` | 19 | src/debug/com/model_sheet.c | names, out, write, items, graphs, seed, stage, index, frames, realm, thing, graph, floor, models, cameras, clones, labels, clones_count, labels_count |

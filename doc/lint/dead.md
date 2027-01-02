@@ -61,7 +61,6 @@ there to ask). Written by `bash bsh/lint/shape.sh --save`, do not edit.
 | function | `get_label_camera_planes` | src/cameras/fun/debug.c | pasted |
 | function | `get_label_camera_frustum` | src/cameras/fun/debug.c | pasted |
 | function | `spawn_free_camera` | src/cameras/ins/free.c | |
-| function | `frustum_draw_system` | src/cameras/sys/camera_draw_frustum_system.c | |
 | function | `spawn_many_characters2D` | src/characters/characters2/fun/spawn_many.c | |
 | function | `block_direction_of_placer` | src/chunks/chunks3/fun/block_data.c | |
 | function | `local_to_real_position_character` | src/chunks/chunks3/fun/positioning.c | |
@@ -155,11 +154,13 @@ there to ask). Written by `bash bsh/lint/shape.sh --save`, do not edit.
 | function | `float3_half` | src/maths/fun/float3.c | |
 | function | `float3_sign2` | src/maths/fun/float3.c | |
 | function | `float3_halve` | src/maths/fun/float3.c | |
+| function | `float3_print` | src/maths/fun/float3.c | |
 | function | `float3_divide_float_p` | src/maths/fun/float3.c | |
 | function | `float3_flip` | src/maths/fun/float3.c | |
 | function | `quaternion_to_float3x3` | src/maths/fun/float3x3.c | |
 | function | `float3x3_to_float4` | src/maths/fun/float3x3.c | |
 | function | `float4_divide_float_safe` | src/maths/fun/float4.c | |
+| function | `print_float4` | src/maths/fun/float4.c | |
 | function | `float3_to_float4` | src/maths/fun/float4.c | |
 | function | `float4x4_forward` | src/maths/fun/float4x4.c | |
 | function | `float6_scale_p` | src/maths/fun/float6.c | |
@@ -231,7 +232,6 @@ there to ask). Written by `bash bsh/lint/shape.sh --save`, do not edit.
 | function | `build_vox_tiles` | src/models/fun/tiles.c | |
 | function | `spawn_realm_block_blueprint` | src/models/ins/block_blueprint.c | |
 | function | `spawn_model_ore` | src/models/ins/blocks_solids.c | |
-| function | `find_graph_file` | src/models/ins/files.c | |
 | function | `spawn_vox_generated` | src/models/ins/vox_generated.c | |
 | function | `spawn_prefab_process_model` | src/models/pre/process.c | |
 | function | `debug_midi_file` | src/musics/cnv/midi.c | |
@@ -254,10 +254,6 @@ there to ask). Written by `bash bsh/lint/shape.sh --save`, do not edit.
 | function | `add_tag_equip_slot` | src/parts/com/_.c | |
 | function | `add_tag_shirt_slot` | src/parts/com/_.c | |
 | function | `add_tag_shorts_slot` | src/parts/com/_.c | |
-| function | `spawn_blueprint_skirt` | src/parts/ins/clothes.c | |
-| function | `spawn_blueprint_robe` | src/parts/ins/clothes.c | |
-| function | `spawn_realm_cloth` | src/parts/ins/graph_clothes.c | |
-| function | `find_item_graph` | src/parts/ins/graph_clothes.c | |
 | function | `is_frame_body_part` | src/parts/ins/menu.c | |
 | function | `is_data_body_part` | src/parts/ins/menu.c | |
 | function | `spawn_player_menu_equipment` | src/parts/ins/parts_window.c | |
@@ -295,6 +291,7 @@ there to ask). Written by `bash bsh/lint/shape.sh --save`, do not edit.
 | function | `restore_material` | src/rendering/pre/material.c | |
 | component | `BasicMesh2` | src/rendering/rendering2/com/_.c | |
 | function | `on_destroyed_BoneIndexGPULink` | src/rendering/rendering3/com/bone_index.c | pasted |
+| function | `on_destroyed_LightVolumeGPULink` | src/rendering/rendering3/com/light_volume.c | pasted |
 | function | `has_mesh` | src/rendering/rendering3/dat/instance_render_command.c | pasted |
 | function | `shader_uniform` | src/rendering/shd/fun/errors.c | |
 | function | `shader_attribute` | src/rendering/shd/fun/errors.c | |
@@ -316,6 +313,7 @@ there to ask). Written by `bash bsh/lint/shape.sh --save`, do not edit.
 | function | `on_destroyed_MixerMuffle` | src/sounds/com/mixer.c | pasted |
 | function | `on_destroyed_MixerOutput` | src/sounds/com/mixer.c | pasted |
 | function | `on_destroyed_SoundData` | src/sounds/com/sound_data.c | pasted |
+| function | `sound_graph_variable` | src/sounds/ins/graph.c | |
 | function | `spawn_prefab_sound_file_instance` | src/sounds/pre/sound_file_instance.c | |
 | function | `get_volume_label` | src/sounds/set/volume.c | |
 | component | `Planet` | src/space/com/_.c | |
