@@ -14,10 +14,11 @@ void zox_systems_navigation(ecs* world) {
         [none] !core.Disabled,
         [none] ui.Navigator
     );
-    // main thread: its SlideEvent is called through a pointer, it sets settings and texts
-    zox_system_1(
+    // after zoxp_update's barrier: its Target is picked there, and the handle it steps and the text its SlideEvent writes are read there.
+    //  A drag's SlideEvent is called on the workers too (slide_event_system)
+    zox_system(
         navigation_slider_system,
-        zoxp_spawn,
+        zoxp_contacts,
         [in] core.Target,
         [out] ui.SlideTimer,
         [none] inputs.DeviceNavigator,
