@@ -43,6 +43,13 @@ zoxc_byte(SimulationLod);    // how closely a thing is simulated: 0 in full, eac
 zoxc_double(DiedTime);
 // identitys
 zoxc_ulong(ID); // Persistent entity identity; zero is unassigned.
+typedef struct {
+    zox_map entities;       // by ID
+    zox_map ids;            // by entity
+    ulong random;
+    spinlock lock;
+} id_map;
+zoxc_dest(IDMap, id_map*);  // the world's IDs, who has each (fun/identity.c), one a world
 zoxc_entity2(ParentChanged);
 zoxc_lint(Seed);
 zox_tag(FixedString);
@@ -143,6 +150,7 @@ void zox_components_core(ecs* world) {
     zoxd_ulong(ID);
     zoxd_entity2(ParentChanged);
     zoxd_not_inherited(ID);
+    zoxd(IDMap);
     zoxd_lint(Seed);
     zoxd_tag(FixedString);
     zoxd_tag(ByteList);

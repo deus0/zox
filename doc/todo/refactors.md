@@ -123,6 +123,14 @@ is next, 50 at a time). Smallest first, an item is open only while live code sti
 - A window's title as data, its header spawned by a system: spawning only sets data, the header code apart
 - No restore or dispose systems: queries in the gpu restore and dispose functions (systems cache their results a
   frame), i.e. active_action_restore_system, lights3/sys/gpu_restore.c
+- Our hashmaps (collections/macros/hashmap.c: string, int, int2, int3, byte3) over `zox_map` (flecs' hashmap, `_/flecs/mcr/map.c`), if it ticks
+  all of these, less code to maintain. Else the persistent IDs' map (`_/fun/identity.c`) goes on ours:
+  - keys: ours keep a 32 bit hash, two that hash alike are one. An int, int2 and byte3 fit whole in 64 bits, an int3 only packed
+    (21 bits an axis), a string only as a 64 bit hash
+  - size: ours have a set number of buckets and look through 1024 in one at the most, it grows by itself
+  - locks: ours lock inside each call, it has none: a lock beside it, in the wrapper
+  - a copy (`clone_`), a count and a walk through it all: not wrapped yet
+  - speed: measured first, find and put at a streaming terrain's counts (`int3_hashmap` is read by every chunk lookup)
 - Fewer VoxLink uses (20) where the chunk, tunk or region is a parent
 - Keyboard key helpers currently walk sibling zevices for each key read. Measure input-heavy and movement profiles, then use
   direct entity links or a cached ECS query if that cost matters; do not add a shadow array or callback map

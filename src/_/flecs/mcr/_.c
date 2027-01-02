@@ -21,6 +21,7 @@
 #include "disable.c"
 #include "pair.c"
 #include "dirty.c"
+#include "map.c"
 
 entity zox_ins_named(ecs* world, entity prefab) {
     entity e = zox_ins(world, prefab);

@@ -4,6 +4,7 @@
 #include "links.c"
 #include "dest.c"
 #include "children.c"
+#include "map.c"
 #include "non_fragment.c"
 #include "mass_spawn.c"
 #include "mass_delete.c"
@@ -44,6 +45,7 @@ void zox_tsts_flecs(ecs* world) {
     zox_tst_add("links_api", zox_tst_links_api_ready, zox_tst_links_api_check, 30);
     zox_tst_add("dest_cleanup", zox_tst_dest_cleanup_ready, zox_tst_dest_cleanup_check, 10);
     zox_tst_add("children", zox_tst_children_ready, zox_tst_children_check, 30);
+    zox_tst_add("map", zox_tst_children_ready, zox_tst_map_check, 10);
     zox_tst_add("nf_cascade", zox_tst_nf_ready, zox_tst_nf_cascade_check, 30);
     zox_tst_add("nf_cascade_deferred", zox_tst_nf_ready, zox_tst_nf_cascade_deferred_check, 30);
     zox_tst_add("nf_mixed_deferred", zox_tst_nf_ready, zox_tst_nf_mixed_deferred_check, 30);

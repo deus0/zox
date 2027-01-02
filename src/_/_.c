@@ -70,6 +70,7 @@ void import_core(ecs* world) {
     initialize_zox(world);
     initialize_zox_profile(world);
     zox_components_core(world);
+    initialize_identities(world);
     zox_systems_core(world);
     initialize_tst(world);
     initialize_time_core(world);
