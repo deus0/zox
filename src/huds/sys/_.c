@@ -69,14 +69,17 @@ void zox_systems_game_ui(ecs *world) {
         [in] interactions.HoldEffectLink,
         [none] interactions.Holding
     );
-    zox_system(
+    zox_filter(load_ui_terrains, [in] streaming.StreamLoaded);
+    zox_system_ctx(
         load_ui_chunks_system,
         zoxp_update,
+        load_ui_terrains,
         [none] huds.LoadUIChunks
     );
-    zox_system(
+    zox_system_ctx(
         load_ui_bar_system,
         zoxp_update,
+        load_ui_terrains,
         [out] ui.BarLevel,
         [none] huds.LoadUIBar
     );

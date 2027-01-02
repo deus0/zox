@@ -168,6 +168,8 @@ byte zox_tst_player_spawn_ready(ecs* world) {
             const int length = octree_size(zox_getv(local_terrain, NodeDepth));
             const int3 camera_chunk = real_position_to_chunk_position(zox_getv(camera, Position3D), length, scale);
             const int3 stream = zox_getv(camera, StreamPosition);
+            char status[160];
+            zox_tst_stream_status(world, local_terrain, status, sizeof(status));
             snprintf(waiting, sizeof(waiting),
                 "the player's character to spawn (camera chunk [%ix%ix%i] stream [%ix%ix%i] dirty [%i] level [%i] player state [%i] blocked [%s] lod far [%i] y [%i] stream [%s])",
                 camera_chunk.x, camera_chunk.y, camera_chunk.z,
@@ -175,7 +177,7 @@ byte zox_tst_player_spawn_ready(ecs* world) {
                 zox_tst_stream_dirty(world, camera),
                 zox_getv(camera, StreamerLevel),
                 zox_getv(dbg_player, PlayerState),
-                zox_player_spawn_blocked, terrain_lod_far, world_height_default, zox_stream_end_status);
+                zox_player_spawn_blocked, terrain_lod_far, world_height_default, status);
             zox_tst_waiting = waiting;
             // once, when streaming stopped: why the camera's column has no spawn position
             //  - once per test, 15s in (a stall fails the test 20s after its last progress)
@@ -191,8 +193,9 @@ byte zox_tst_player_spawn_ready(ecs* world) {
         //  Far land can take a minute to load, tst aesthetic_town.
         if (zox_valid(local_terrain) && zox_has(local_terrain, ChunkLinks)) {
             static uint loaded_most = 0;
-            if (zox_stream_end_loaded > loaded_most) {
-                loaded_most = zox_stream_end_loaded;
+            const uint loaded = zox_getv(local_terrain, StreamLoaded);
+            if (loaded > loaded_most) {
+                loaded_most = loaded;
             }
             const ChunkLinks* chunks = zox_get(local_terrain, ChunkLinks);
             const int count = count_int3_hashmap(chunks->value);
@@ -205,9 +208,9 @@ byte zox_tst_player_spawn_ready(ecs* world) {
     if (!zox_tst_spawn_seen) {
         zox_tst_spawn_seen = zox_current_time;
         zox_tst_spawn_terrain_loading = zox_valid(local_terrain) && zox_has(local_terrain, Loading);
-        zox_tst_spawn_visible = zox_stream_end_loaded;
-        zox_tst_spawn_near = zox_stream_end_near;
         if (zox_valid(local_terrain)) {
+            zox_tst_spawn_visible = zox_getv(local_terrain, StreamLoaded);
+            zox_tst_spawn_near = stream_near_chunks(world_height(world, local_terrain));
             iter chunks = zox_children(world, local_terrain);
             while (zox_children_next(chunks)) {
                 for (int i = 0; i < chunks.count; i++) {

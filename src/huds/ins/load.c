@@ -5,7 +5,7 @@
 //  - 3D: a canvas3 ahead of the head (huds3_follow_system), its texts the 3D twins (spawn_text, ui_prefab_for)
 
 // the texts in it, the same in 2D and 3D: size is the parent's, to fit them
-static inline void spawn_load_ui_texts(ecs* world, entity parent, byte font_size, byte chunks_font_size, byte is3D) {
+static inline void spawn_load_ui_texts(ecs* world, entity parent, entity realm, byte font_size, byte chunks_font_size, byte is3D) {
     const color fill = (color) { 44, 222, 222, 222 };
     const color outline = (color) { 0, 255, 255, 244 };
     const byte2 padding = byte2_single(1 * ui_scale);
@@ -14,16 +14,21 @@ static inline void spawn_load_ui_texts(ecs* world, entity parent, byte font_size
     const entity chunks = spawn_text(world, prefab_text, parent, (int2) { 0, -(font_size + chunks_font_size) },
         float2_half, chunks_font_size, zox_alignment_centre, padding, "Chunks [0/0]", fill, outline);
     zox_add(chunks, LoadUIChunks);
+    if (zox_valid(realm)) {
+        zox_link(world, chunks, RealmLink, realm);
+    }
     if (!is3D) {
         zox_setv(label, Layer, get_game_overlay_layer());
         zox_setv(chunks, Layer, get_game_overlay_layer());
     }
 }
 
+// realm: whose land it waits for, its terrain spawns later (zox_game_terrain_spawn)
 entity spawn_load_ui(
     ecs* world,
     entity player,
-    entity canvas)
+    entity canvas,
+    entity realm)
 {
     if (!zox_valid(canvas)) {
         return 0;
@@ -41,11 +46,14 @@ entity spawn_load_ui(
     } else {
         e = spawn_layout2(world, prefab_layout2, canvas, int2_zero, size, float2_half, get_game_overlay_layer());
     }
-    spawn_load_ui_texts(world, e, font_size, chunks_font_size, zox_huds3D);
+    spawn_load_ui_texts(world, e, realm, font_size, chunks_font_size, zox_huds3D);
     const entity2 bar = spawn_ui_bar(world, prefab_bar2, e,
         (int2) { 0, bar_y }, bar_size, float2_half, 1, byte2_zero,
         style_fill(world, zox_id(Elementbar)), style_fill(world, zox_id(BarFront)));
     zox_add(bar.x, LoadUIBar);
+    if (zox_valid(realm)) {
+        zox_link(world, bar.x, RealmLink, realm);
+    }
     zox_setv(bar.x, OutlineColor, style_outline(world, zox_id(Elementbar)));
     zox_setv(bar.x, OutlineThickness, ui_scale);
     if (!zox_huds3D) {
@@ -59,8 +67,6 @@ entity spawn_load_ui(
             }
         }
     }
-    zox_stream_end_loaded = 0;  // not the last load's, till stream_end_system counts this one
-    zox_stream_end_near = 0;
     zox_set_unique_name(e, "load_ui");
     zox_add(e, LoadUI);
     return e;

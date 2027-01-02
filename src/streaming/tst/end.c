@@ -1,4 +1,4 @@
-// tst: stream_end_gate, the player-facing loading gate waits for every near chunk, not a percentage of them
+// tst: stream_end_gate, the player-facing loading gate waits for every near chunk, not a percentage of them, one just spawned too
 static byte zox_tst_stream_gate_old_near;
 static byte zox_tst_stream_gate_old_y;
 
@@ -15,6 +15,7 @@ static entity zox_tst_stream_gate_chunk(ecs* world, entity terrain) {
 static byte zox_tst_stream_end_gate_ready(ecs* world) {
     static int stage;
     static entity terrain;
+    entity last;
     zox_tst_progress(stage);
     if (stage == 0) {
         zox_tst_stream_gate_old_near = terrain_lod_near;
@@ -24,6 +25,7 @@ static byte zox_tst_stream_end_gate_ready(ecs* world) {
         terrain = zox_new();
         zox_add(terrain, Loading);
         zox_setv(terrain, TerrainSpawnQueue, 0);
+        zox_setv(terrain, StreamLoaded, 0);
         ChunkLinks links = { .value = create_int3_hashmap(1) };
         zox_set_ptr(terrain, ChunkLinks, links);
         for (int i = 0; i < 23; i++) {
@@ -35,8 +37,18 @@ static byte zox_tst_stream_end_gate_ready(ecs* world) {
     zox_run(world, zox_id(stream_end_system));
     if (stage == 1) {
         zox_tst_check(zox_has(terrain, Loading), "the loading gate ended with only 23 of 25 near chunks visible");
+        zox_tst_check(zox_getv(terrain, StreamLoaded) == 23, "[%u] near chunks counted loaded, not 23", zox_getv(terrain, StreamLoaded));
         zox_tst_stream_gate_chunk(world, terrain);
-        zox_tst_stream_gate_chunk(world, terrain);
+        // the last just spawned: empty and not generating yet, as air that is done
+        last = zox_tst_stream_gate_chunk(world, terrain);
+        zox_add(last, PreInitialize);
+        zox_run(world, zox_id(stream_end_system));
+        zox_tst_check(zox_has(terrain, Loading), "a chunk just spawned (PreInitialize) was taken for loaded");
+        zox_remove(last, PreInitialize);
+        zox_add(last, Initialize);
+        zox_run(world, zox_id(stream_end_system));
+        zox_tst_check(zox_has(terrain, Loading), "a chunk just spawned (Initialize) was taken for loaded");
+        zox_remove(last, Initialize);
         stage++;
         return 0;
     }
@@ -62,6 +74,7 @@ static byte zox_tst_stream_end_meshes_ready(ecs* world) {
         terrain = zox_new();
         zox_add(terrain, Loading);
         zox_setv(terrain, TerrainSpawnQueue, 0);
+        zox_setv(terrain, StreamLoaded, 0);
         ChunkLinks links = { .value = create_int3_hashmap(1) };
         zox_set_ptr(terrain, ChunkLinks, links);
         chunk = zox_tst_stream_gate_chunk(world, terrain);
@@ -72,7 +85,7 @@ static byte zox_tst_stream_end_meshes_ready(ecs* world) {
     zox_run(world, zox_id(stream_end_system));
     if (stage == 1) {
         zox_tst_check(zox_has(terrain, Loading), "a solid chunk with no mesh counted as visible");
-        zox_tst_check(zox_stream_end_loaded == 0, "a solid chunk with no mesh increased the visible count");
+        zox_tst_check(zox_getv(terrain, StreamLoaded) == 0, "a solid chunk with no mesh increased the visible count");
         const entity material = zox_new();
         zox_add(material, ChunkMaterial);
         zox_setv(material, BlockMaterial, zox_block_material_solid);
@@ -93,7 +106,7 @@ static byte zox_tst_stream_end_meshes_ready(ecs* world) {
         return 0;
     }
     zox_tst_check(!zox_has(terrain, Loading), "an enabled built mesh didn't open the loading gate");
-    zox_tst_check(zox_stream_end_loaded == 1, "the enabled built mesh wasn't counted visible");
+    zox_tst_check(zox_getv(terrain, StreamLoaded) == 1, "the enabled built mesh wasn't counted visible");
     zox_delete(terrain);
     terrain_lod_near = zox_tst_stream_gate_old_near;
     world_height_default = zox_tst_stream_gate_old_y;
@@ -112,6 +125,7 @@ static byte zox_tst_stream_end_unseen_ready(ecs* world) {
         terrain = zox_new();
         zox_add(terrain, Loading);
         zox_setv(terrain, TerrainSpawnQueue, 0);
+        zox_setv(terrain, StreamLoaded, 0);
         ChunkLinks links = { .value = create_int3_hashmap(1) };
         zox_set_ptr(terrain, ChunkLinks, links);
         zox_set(zox_tst_stream_gate_chunk(world, terrain), VoxelNode, octree_leaf_init(1));

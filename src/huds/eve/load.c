@@ -18,6 +18,7 @@ void game_state_load(ecs* world, entity game, byte state) {
     if (is_spawn && zox_game_type != zox_game_mode_3D) {
         return;
     }
+    const entity realm = zox_get_link(world, game, RealmLink);
     iter it2 = zox_children(world, game);
     while (zox_children_next(it2)) {
         for (int j = 0; j < it2.count; j++) {
@@ -37,7 +38,8 @@ void game_state_load(ecs* world, entity game, byte state) {
                 spawn_load_ui(
                     world,
                     player,
-                    canvas);
+                    canvas,
+                    realm);
             } else if (is_destroy && zox_valid(load_ui)) {
                 zox_delete(load_ui);
             }

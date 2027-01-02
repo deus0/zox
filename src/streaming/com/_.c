@@ -11,6 +11,7 @@ zoxc_system_dirty(Stream2);
 zoxc_int(StreamRow);    // the next row of columns its terrain queues (centre first), -1 none (src/terrains/voxel/sys/stream.c)
 zoxc_int3(StreamSwept); // the StreamPosition its last sweep was from: a sweep starts when they differ
 zoxc_byte(StreamerFar);  // chunk columns it streams round it when fewer than terrain_lod_far, 0 all of those
+zoxc_uint(StreamLoaded);  // a terrain's near chunks loaded, counted while it's Loading, of stream_near_chunks (fun/near.c)
 #define stream_swept_none ((int3) { INT32_MIN, INT32_MIN, INT32_MIN })
 #include "queue.c"
 
@@ -37,6 +38,7 @@ void zox_components_streaming(ecs *world) {
     zoxd_int(StreamRow);
     zoxd_int3(StreamSwept);
     zoxd_byte(StreamerFar);
+    zoxd_uint(StreamLoaded);
     // Queue
     define_terrain_spawn_queue(world);
 }

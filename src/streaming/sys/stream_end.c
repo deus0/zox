@@ -1,20 +1,3 @@
-// why terrain is still Loading, for tests/debugging
-char zox_stream_end_status[160] = "";
-uint zox_stream_end_loaded = 0;   // near chunks loaded (meshed, lit), last count: a test's progress while it waits
-uint zox_stream_end_near = 0;       // of these near chunks (the load ui's Chunks [loaded/near])
-
-// chunks streaming keeps within terrain_lod_near, a circle of columns (int2_distance, like terrain_stream_system)
-//  - used to be the full square, its 4 corners never spawn, so Loading never ended for some positions
-static inline uint get_stream_near_chunks_count(byte height) {
-    uint columns = 0;
-    for (int x = -terrain_lod_near; x <= terrain_lod_near; x++) {
-        for (int z = -terrain_lod_near; z <= terrain_lod_near; z++) {
-            columns += int2_distance(int2_zero, (int2) { x, z }) <= terrain_lod_near;
-        }
-    }
-    return columns * (2 * height + 1);
-}
-
 // whether a terrain is streamed by no camera: a player with no screen, whose land has no meshes to wait for
 static byte terrain_unseen(ecs* world, query* query, entity terrain) {
     byte streamed = 0, seen = 0;
@@ -36,101 +19,28 @@ static byte terrain_unseen(ecs* world, query* query, entity terrain) {
 // the far ones keep streaming in after (spawn queue is sorted by distance, closest first)
 void stream_end_system(iter* it) {
     zox_sys_on_begin();
-    byte dbg_log = 0;
-    byte zox_disable = 0;
     zox_sys_query();
     zox_sys_world();
     zox_sys_begin();
     zox_sys_in(ChunkLinks);
     zox_sys_in(TerrainSpawnQueue);
+    zox_sys_out(StreamLoaded);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(ChunkLinks, chunks);
         zox_sys_i(TerrainSpawnQueue, queue);
+        zox_sys_o(StreamLoaded, loaded);
         if (!chunks->value || !chunks->value->size) {
             continue;
         }
-        const byte unseen = terrain_unseen(world, query, e);
-        uint chunks_loaded = 0;
-        uint chunks_loading = 0;
-        uint chunks_generating = 0;
-        uint chunks_busy = 0;
-        uint meshes_loading = 0;
-        byte most_work_left = 0;     // the most generate steps a near chunk has left (GenerateCounter)
-        byte running = 0;
-        iter it2 = zox_children(world, e);
-        while (zox_children_next(it2)) {
-            for (int j = 0; j < it2.count; j++) {
-                entity e2 = it2.entities[j];
-                if (!zox_has(e2, Chunk3)) {
-                    continue;
-                }
-                if (!zox_has(e2, RenderDistance) || zox_getv(e2, RenderDistance) > terrain_lod_near) {
-                    continue;
-                }
-                if (zox_has(e2, Generating)) {
-                    const byte work_left = zox_getv(e2, GenerateCounter);
-                    if (work_left > most_work_left) {
-                        most_work_left = work_left;
-                    }
-                    chunks_loading++;
-                    chunks_generating++;
-                    continue;
-                }
-                if (zox_has(e2, Initialize))
-                {
-                    chunks_loading++;
-                    chunks_busy++;
-                    continue;
-                }
-                byte chunk_mesh_loading = !unseen && chunk_meshes_loading(world, e2);
-                if (chunk_mesh_loading) {
-                    meshes_loading++;
-                    chunks_loading++;
-                    continue;
-                }
-                chunks_loaded++;
-            }
-        }
-        if (dbg_log) {
-            zox_log("[Loading Screen]\n - Queued [%i]\n - Loading [%i] of [%i] - Work left [%i]\n - Generating [%i]\n - Busy [%i]\n - Meshes [%i]",
-                queue->count,
-                chunks_loading,
-                chunks_loading + chunks_loaded,
-                most_work_left,
-                chunks_generating,
-                chunks_busy,
-                meshes_loading);
-        }
-        zox_stream_end_loaded = chunks_loaded;
-        const uint near_count = get_stream_near_chunks_count(world_height(world, e));
-        zox_stream_end_loaded = chunks_loaded;
-        zox_stream_end_near = near_count;
-        snprintf(zox_stream_end_status, sizeof(zox_stream_end_status),
-            "near loaded [%u/%u] loading [%u] generating [%u] (work left [%i]) busy [%u] meshes [%u] closest queued [%i]",
-            chunks_loaded,
-            near_count,
-            chunks_loading, chunks_generating, most_work_left, chunks_busy, meshes_loading,
-            get_closest_TerrainSpawnQueue_distance((TerrainSpawnQueue*) queue));
-        if (chunks_loading > 0) {
-            running = 1;
-        }
+        const StreamNearCounts counts = stream_near_counts(world, e, terrain_unseen(world, query, e));
+        loaded->value = counts.loaded;
         // near columns still waiting in the spawn queue
-        if (get_closest_TerrainSpawnQueue_distance((TerrainSpawnQueue*) queue) <= terrain_lod_near) {
-            running = 1;
-        }
-        if (running && !zox_disable) {
-            continue;
-        }
-        if (chunks_loaded < near_count && !zox_disable) {
-            if (dbg_log) {
-                zox_log("Chunks Didnt load enough: [%i] < [%i]", chunks_loaded, near_count);
-            }
-            continue;
-        }
-        zox_remove(e, Loading);
-        if (dbg_log) {
-            zox_log("Terrain Loaded: chunks: [%i]", chunks_loaded);
+        const byte queued = get_closest_TerrainSpawnQueue_distance((TerrainSpawnQueue*) queue) <= terrain_lod_near;
+        if (!queued && !counts.generating && !counts.busy && !counts.meshes &&
+            counts.loaded >= stream_near_chunks(world_height(world, e)))
+        {
+            zox_remove(e, Loading);
         }
     }
     zox_sys_on_end();

@@ -15,6 +15,8 @@ Failing and flaky tests. Each: what fails, solo or only under load, what's known
 ### Flaky broken tests
 Current nightly/release blockers; keep intermittent entries here until a full github run passes.
 
+- terminal_resize (2027-01-02, windows, every run): dragging the bottom grip changes more than the height, and shrinking the panel keeps rows that no longer fit
+- options_resize (2027-01-02, windows, every run in huds' own build): the options window stays 822 wide where it should get narrower
 - portal_views (2027-01-02, windows, 5 of 6 runs by itself): the pictures are taken while the screen is still dark, so neither cube is bright enough to be counted (`neither cube shows`).
   The portals are right, no pixel differs. It should wait for the screen to have faded in
 - outline_views (2027-01-02, windows, the cube): hangs on `the realm's body parts and the slime's mesh` before it draws anything, every run

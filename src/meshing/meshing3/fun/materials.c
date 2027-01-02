@@ -114,16 +114,14 @@ static inline byte chunk_mesh_material_mask(ecs* world, entity chunk) {
     if (!voxels.tree) {
         return 255;
     }
-    if (!octree_is_open(*voxels.tree) && !chunk_block_of(voxels, *voxels.tree)) {
-        return 0;
-    }
     entity_table table = { 0 };
     entity_table_of(&table, world, block_material_of);
     spinlock* lock = zox_has(chunk, VoxelNodeLock) ? &zox_getm(chunk, VoxelNodeLock)->value : NULL;
     if (lock) {
         spin_lock_read(lock);
     }
-    const byte mask = get_node_materials(voxels, *voxels.tree, &table);
+    const byte air = !octree_is_open(*voxels.tree) && !chunk_block_of(voxels, *voxels.tree);
+    const byte mask = air ? 0 : get_node_materials(voxels, *voxels.tree, &table);
     if (lock) {
         spin_unlock_read(lock);
     }

@@ -6,6 +6,8 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 ## 2027-01-02
 - 2027-01-02 [streaming] `StreamEndEvent`, a function pointer on a terrain, is gone: only ever set to NULL, its one handler a log no one hooked up. Loading ends as `Loading` is
   removed from the terrain, what has to react observes that
+- 2027-01-02 [streaming] the land loading is counted on the terrain (`StreamLoaded`), not in three globals the load bar and tests read, so two realms each have their own. The load ui links its realm and
+  reads the count by its query. `stream_end_system` is on the workers, in the update: a chunk in its first frame (`PreInitialize`) is waited for, or it was taken for air that is done, and a chunk's tree and block list are read under its lock now (`chunk_mesh_material_mask` looked before taking it)
 - 2027-01-02 [graphics] the gles2 build is gone: nothing built it (`run-gles2` asked for a target that no longer was) and it had no uniform blocks, which every 3D shader reads its view from.
   Its branches, its shader converter and `zox_disable_ubos` and `zox_disable_instancing` went with it. Gles 3 is the least now, as android and web already asked for
 

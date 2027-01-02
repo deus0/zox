@@ -15,5 +15,6 @@ entity spawn_prefab_terrain(ecs *world, entity prefab) {
     zox_add(e, TunkLinks);
     zox_setv(e, WaterFlows, 0);
     zox_setv(e, TerrainSpawnQueue, 0);
+    zox_setv(e, StreamLoaded, 0);
     return e;
 }
