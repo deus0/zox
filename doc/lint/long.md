@@ -34,7 +34,6 @@ Not counted: tests, `dbg/`, the debug module, and functions that only register (
 | `vox_texture_system` | 166 | src/meshing/meshing3/sys/vox_texture.c |
 | `feet_plant_system` | 161 | src/bones/ik/sys/feet.c |
 | `block_damage_queue_system` | 160 | src/vodes/vodes3/sys/block_damage.c |
-| `pick_biome` | 158 | src/biomes/fun/presets.c |
 | `terrain_stream_queue_system` | 158 | src/terrains/voxel/sys/stream.c |
 | `dark_light_system` | 154 | src/lights/lights3/sys/dark.c |
 | `vox_instance_render_system` | 152 | src/rendering/rendering3/sys/vox_instance_render_system.c |

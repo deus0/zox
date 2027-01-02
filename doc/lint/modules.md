@@ -8,7 +8,7 @@ How much of a module others can get at, and what isn't where it's used. Fewer wa
 
 ## Functions that could be private
 
-[3644] functions only their own module names, and aren't `static`. A private one is `static`, what's left is what the module is for
+[3641] functions only their own module names, and aren't `static`. A private one is `static`, what's left is what the module is for
 ([modules](../patterns/modules.md)). Not counted: one a macro names, and one there is for each graphics backend. Which ones:
 `bash bsh/lint/modules.sh --list private ui`.
 
@@ -34,10 +34,10 @@ How much of a module others can get at, and what isn't where it's used. Fewer wa
 | parts | 108 | 66 |
 | terrains | 99 | 66 |
 | _ | 185 | 64 |
-| transforms | 74 | 60 |
 | characters | 89 | 58 |
 | meshing | 74 | 56 |
 | saves | 111 | 56 |
+| transforms | 70 | 56 |
 | items | 95 | 55 |
 | lights | 66 | 53 |
 | quests | 59 | 53 |
@@ -71,7 +71,7 @@ How much of a module others can get at, and what isn't where it's used. Fewer wa
 | animations | 27 | 15 |
 | streaming | 19 | 15 |
 | timing | 20 | 15 |
-| colors | 38 | 13 |
+| colors | 38 | 14 |
 | combat | 15 | 13 |
 | levels | 18 | 13 |
 | players | 17 | 13 |
@@ -159,7 +159,6 @@ up, and what only its owner should know how to do. Left out: the basics all use 
 | `chunk_voxel_set_link` | function | chunks | vodes | src/chunks/chunks3/fun/voxel_links.c |
 | `chunk_voxel_unlink` | function | chunks | vodes | src/chunks/chunks3/fun/voxel_links.c |
 | `local_block_position_to_real_position` | function | chunks | vodes | src/chunks/chunks3/fun/positioning.c |
-| `generate_hsv_v_s` | function | colors | biomes | src/colors/fun/hsv.c |
 | `color_rgbs_merge` | function | colors | chunks | src/colors/fun/color_rgb.c |
 | `find_color_match` | function | colors | models | src/colors/ins/color.c |
 | `find_nearest_color_entity` | function | colors | models | src/colors/ins/color.c |

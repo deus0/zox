@@ -47,7 +47,6 @@ there to ask). Written by `bash bsh/lint/shape.sh --save`, do not edit.
 | function | `zox_sdl_print_supported_renderers` | src/apps/sdl/wrp/sdl2.c | |
 | function | `debug_sdl_display_event` | src/apps/sdl/wrp/sdl3.c | |
 | function | `resize_canvas` | src/apps/sdl/wrp/webasm.c | pasted |
-| function | `pick_biome` | src/biomes/fun/presets.c | |
 | component | `BlockWeaponRack` | src/blocks/com/_.c | |
 | component | `BlockCanGroup` | src/blocks/com/_.c | |
 | function | `byte3_on_edge_axis` | src/blocks/dat/block_sides.c | |
@@ -365,8 +364,6 @@ there to ask). Written by `bash bsh/lint/shape.sh --save`, do not edit.
 | component | `Transform3Dirty` | src/transforms/transforms3/com/_.c | |
 | component | `CameraTransform` | src/transforms/transforms3/com/_.c | |
 | component | `Matrix` | src/transforms/transforms3/com/_.c | |
-| function | `set_rotation_from_parents` | src/transforms/transforms3/fun/_.c | |
-| function | `set_position_from_parents` | src/transforms/transforms3/fun/_.c | |
 | function | `trigger_canvas_fade_out` | src/ui/canvas2/fun/fading.c | |
 | function | `spawn_zigel3` | src/ui/canvas3/ins/zigel3.c | |
 | component | `Element2D` | src/ui/com/_.c | |
