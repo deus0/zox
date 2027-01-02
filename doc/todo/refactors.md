@@ -18,16 +18,16 @@ Code to restructure, cleanup and optimizations. New features are in [next.md](ne
 
 ## Systems idle on the main thread
 
-- 24 systems of the engine run on the main thread and neither create nor draw (2026-12-29, `bash bsh/lint/style.sh --list mainthread src`, 11 off the
+- 23 systems of the engine run on the main thread and neither create nor draw (2026-12-29, `bash bsh/lint/style.sh --list mainthread src`, 11 off the
   list since 36: ten moved, one the lint now knows creates, `zox_ins`). A reason is written beside each in its `zox_system_1`. Each goes to
   `zoxp_update` on the workers once its reason is answered ([rules](../engine/systems.md))
   - Moved (2026-12-29, 22): load bar and chunks text, icon shine end, follow pose, zoxball pose, pal slot once, levels raise, quantity zero,
     map position, load lids, data mouse corner, pal guard, action shortcuts, primary use, free roam toggle, talk aim, block table, placement
-    gizmo, pan view, journal prepare, character save (it adds `PlaceMoved`, `character_save_event` tells the journal at the merge), wrist stats
+    gizmo, pan view, journal prepare, character save (it adds `PlaceMoved`, `character_save_event` tells the journal at the merge), wrist stats.
+    2027-01-02: map view
   - Wait for a call through a pointer that may create: `timed_event_system` (`delay_spawn_menu_realm`), `sphere_collide_system` (the pickup's
     overlap makes a delay entity), `navigation_slider_system` (SlideEvent), `navigation_tabs_system` (a tab's ClickEvent)
-  - Wait for a shared write: `dungeon_block_system` (a chunk's `VoxelNodeQueue`, tst queue_threads crashed unlocked), `map_view_system` (a
-    tunk's `TunkMapColors`, the tunk should make its own), `item_activate_system` and `item_swing_system` (`skeleton_swing_begin` writes where
+  - Wait for a shared write: `dungeon_block_system` (a chunk's `VoxelNodeQueue`, tst queue_threads crashed unlocked), `item_activate_system` and `item_swing_system` (`skeleton_swing_begin` writes where
     `swing_mark_system` reads, an ask the skeleton answers), `chunk_edits_collect_system` (many chunks append to one terrain's new edits),
     `chunk_edits_keep_system` (other entities' queues, and it spawns), `tunk_unload_system` (its terrain's `TunkLinks` from many tunks)
   - Wait for a state read by value on its one frame (the increment runs in `zoxp_update` before a worker reader): `character_restored_equips_system`

@@ -37,7 +37,7 @@ static inline byte maps_dump_ready(ecs* world, entity terrain, int* done, int* t
     for (int x = -rb; x < rb * 2; x += length) {
         const entity tunk = int2_hashmap_get(tunks->value, (int2) { floor_div(x, length), floor_div(z, length) });
         (*total)++;
-        *done += zox_valid(tunk) && !zox_has(tunk, Generating) && (!maps_dump_chunks || tunk_map_colors(world, tunk));
+        *done += zox_valid(tunk) && !zox_has(tunk, Generating) && (!maps_dump_chunks || tunk_map_colors_ask(world, tunk));
     }
     const RegionLinks* regions = zox_get(terrain, RegionLinks);
     for (int y = -1; y <= 1; y++)

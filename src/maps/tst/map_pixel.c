@@ -169,8 +169,59 @@ void zox_tst_map_pixel_check(ecs* world) {
     zox_tst_check(zox_tst_mp_redrawn, "the minimap didn't redraw after a tunk's colours changed");
 }
 
+// tst: map_asks, a map shows a tunk with no colours yet: it asks, the tunk makes its own, the map redraws at once
+//  - map_pixel's fixture, one tunk's colours taken off and a chunk of a block under one of air given it
+//  - whole within 4 frames of its first drawing, not map_view_retry later; the texels there the block's colour
+static entity zox_tst_ma_tunk;
+static int zox_tst_ma_frames = 0, zox_tst_ma_first = 0;
+
+byte zox_tst_map_asks_ready(ecs* world) {
+    if (!zox_tst_ma_tunk) {
+        zox_tst_mp_spawn(world);
+        const entity block = zox_new();
+        zox_setv(block, Color, ((color) { 200, 0, 0, 255 }));
+        zox_tst_ma_tunk = int2_hashmap_get(zox_get(zox_tst_mp_terrain, TunkLinks)->value, int2_zero);
+        resize_TunkMapColors(zox_getm(zox_tst_ma_tunk, TunkMapColors), 0);
+        Chunk3Stack stack = { 0 };
+        initialize_Chunk3Stack(&stack, 2);
+        for (byte i = 0; i < 2; i++) {      // all the block, air over it
+            const entity chunk = stack.value[i] = zox_new();
+            zox_add(chunk, VoxelNode);
+            zox_set(chunk, ChunkBlocks, { 0 });
+            zox_setv(chunk, NodeDepth, zox_tst_mp_depth);
+            set_chunk_voxel(chunk_voxels_of(world, chunk), 0, byte3_zero, i ? 0 : block, 0);
+        }
+        zox_set_ptr(zox_tst_ma_tunk, Chunk3Stack, stack);
+        dispose_Chunk3Stack(&stack);
+        zox_add(zox_tst_ma_tunk, Tunk);
+        return 0;
+    }
+    zox_tst_waiting = "the map whole";
+    zox_tst_ma_frames++;
+    if (!zox_tst_ma_first && zox_get(zox_tst_mp_view, TextureData)->length) {
+        zox_tst_ma_first = zox_tst_ma_frames;
+    }
+    return zox_getv(zox_tst_mp_view, MapDrawnWhole);
+}
+
+void zox_tst_map_asks_check(ecs* world) {
+    const TextureData* data = zox_get(zox_tst_mp_view, TextureData);
+    int reds = 0;
+    for (int i = 0; i < data->length; i++) {
+        reds += data->value[i].r && !data->value[i].g && !data->value[i].b;
+    }
+    const int took = zox_tst_ma_frames - zox_tst_ma_first;
+    zox_log("[tst] [metric] map_asks whole [%i] frames after its first drawing", took);
+    zox_tst_check(took <= 4, "its tunk's colours made, the map took [%i] frames to show them", took);
+    // the texels round the block at 0, 0 that are at or past it both ways: half a side, one more where it's flipped
+    const int expected = (zox_tst_mp_side / 2 + zox_maps_flip_x) * (zox_tst_mp_side / 2 + zox_maps_flip_z);
+    zox_tst_check(reds == expected, "[%i] texels are the tunk's block's, not [%i]", reds, expected);
+}
+
 void zox_tsts_map_pixel(ecs* world) {
     (void) world;
     zox_tst_add("map_pixel", zox_tst_map_pixel_ready, zox_tst_map_pixel_check, 30);
     zox_tst_set_setup("map_pixel", NULL, 1);
+    zox_tst_add("map_asks", zox_tst_map_asks_ready, zox_tst_map_asks_check, 10);
+    zox_tst_set_setup("map_asks", NULL, 1);
 }

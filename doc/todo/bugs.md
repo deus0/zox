@@ -62,6 +62,7 @@ Current nightly/release blockers; keep intermittent entries here until a full gi
 ### Test fixes
 Failing tests from full runs, worked through slowly; making tests smaller and faster is ongoing too (onboarding
 section 7, doc/engine/tests.md). Each: what fails, solo or only under load, what's known.
+- bsh/tools/maps.sh can't run on Windows (2027-01-02): it looks for `<game>-dev.bin`, the build there is `<game>-dev.exe`. The game run by hand with `--maps-slice` works
 - bsh/tests/core.sh doesn't build (run_hook_terminal_command isn't in Core alone, 2026-12-27). `bash bsh/tst.sh all --module _` runs the same
   tests: take core.sh and core.c out, doc/howto/tests.md and doc/engine/tests.md name them
 - window_resize_frames in the full app (`--unity`): its far edge wobbles 1-5px, the game's ui (maybe a real bug)

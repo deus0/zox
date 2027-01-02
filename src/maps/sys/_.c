@@ -33,10 +33,11 @@ void zox_systems_maps(ecs* world) {
         [none] maps.Map,
         // [none] maps.Minimap
     );
-    // main thread: it makes a tunk's TunkMapColors in place (tunk_map_colors), the tunk should make its own
-    zox_system_1(
+    // where its player was placed this frame, the tunks' colours merged. Its MapDrawnAt is read by the markers and arrow in zoxp_update,
+    //  a 2D land's tiles change in zoxp_follow
+    zox_system(
         map_view_system,
-        zoxp_spawn,
+        zoxp_matrices,
         [in] maps.MapBlocksPerTexel,
         [out] maps.MapDrawnAt,
         [out] maps.MapDrawnVersion,

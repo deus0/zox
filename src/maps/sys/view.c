@@ -1,5 +1,5 @@
 // a map's view (MapView): the land round the player, a texel blocks_per_texel blocks, from its tunks' top down
-//  colours (tunk_map_colors), flipped as maps are (zox_maps_flip_x, zox_maps_flip_z)
+//  colours (tunk_map_colors_ask), flipped as maps are (zox_maps_flip_x, zox_maps_flip_z)
 //  - redrawn when the player moves a texel (per texel, it moved a whole tunk at a time), when a tunk's colours
 //    change (TunkMapsVersion), and every map_view_retry seconds while a tunk it shows isn't there or made yet
 //  - no texture made per tunk, no tunk's colours made twice: moving across a tunk only makes the newly seen ones'
@@ -67,7 +67,7 @@ byte draw_map_view(ecs* world, entity terrain, int2 at, int2 texels, int blocks_
             if (!int2_equals(tunk_position, last_tunk)) {
                 last_tunk = tunk_position;
                 const entity tunk = int2_hashmap_get(tunks->value, tunk_position);
-                colors = tunk_map_colors(world, tunk) ? zox_get(tunk, TunkMapColors) : NULL;
+                colors = tunk_map_colors_ask(world, tunk) ? zox_get(tunk, TunkMapColors) : NULL;
                 side = colors ? (int) sqrtf((float) colors->length) : 0;
                 whole &= colors != NULL;
             }

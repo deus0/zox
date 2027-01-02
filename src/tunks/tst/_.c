@@ -2,7 +2,8 @@
 //  - bare: a realm with 2 coloured blocks, its terrain, a tunk with a stack of 2 chunks (depth 2, 4 a side)
 //  - columns: one with a block low in the bottom chunk, one with a block under another higher in the top chunk, one empty
 //  - checks: each column is its top block's colour times (height / the stack's height + boost), empty is black;
-//      not made while the tunk generates; made once (a second call keeps them)
+//      asked for while the tunk generates they're made after (tunk_map_colors_system), not read before; made once (asked
+//      again they're kept); its terrain's maps told (TunkMapsVersion)
 //  - a block deleted since is seen through, the one under it is the column's
 static const color zox_tst_tunk_block_colors[2] = { { 200, 40, 40, 255 }, { 40, 40, 200, 255 } };
 #define zox_tst_tunk_depth 2
@@ -23,6 +24,13 @@ static void zox_tst_tunk_voxel(ecs* world, entity chunk, byte3 position, entity 
 
 static color zox_tst_tunk_expected(byte block, int height) {
     return color_multiply_float(zox_tst_tunk_block_colors[block - 1], height / (float) zox_tst_tunk_side + tunk_map_color_boost);
+}
+
+// asked for, its system run: 1 if they're there to read
+static byte zox_tst_tunk_colors(ecs* world, entity tunk) {
+    tunk_map_colors_ask(world, tunk);
+    zox_run(world, zox_id(tunk_map_colors_system));
+    return tunk_map_colors_ask(world, tunk);
 }
 
 static byte zox_tst_tunk_map_colors_ready(ecs* world) {
@@ -53,9 +61,13 @@ static byte zox_tst_tunk_map_colors_ready(ecs* world) {
     zox_set_ptr(tunk, Chunk3Stack, stack);
     dispose_Chunk3Stack(&stack);
     zox_add(tunk, Generating);
-    zox_tst_check(!tunk_map_colors(world, tunk) && !zox_get(tunk, TunkMapColors)->length, "made colours while it generates");
+    zox_tst_check(!zox_tst_tunk_colors(world, tunk) && !zox_get(tunk, TunkMapColors)->length, "made colours while it generates");
     zox_remove(tunk, Generating);
-    zox_tst_check(tunk_map_colors(world, tunk), "made no colours");
+    zox_add(top, Generating);
+    zox_tst_check(!zox_tst_tunk_colors(world, tunk) && !zox_has(terrain, TunkMapsVersion), "made colours while its chunk generates");
+    zox_remove(top, Generating);
+    zox_tst_check(zox_tst_tunk_colors(world, tunk), "made no colours");
+    zox_tst_check(zox_has(terrain, TunkMapsVersion) && zox_getv(terrain, TunkMapsVersion) == 1, "its terrain's maps weren't told once");
     const TunkMapColors* colors = zox_get(tunk, TunkMapColors);
     zox_tst_check(colors->length == zox_tst_tunk_side * zox_tst_tunk_side, "[%i] colours, not a side squared", colors->length);
     if (colors->length != zox_tst_tunk_side * zox_tst_tunk_side) {
@@ -73,11 +85,11 @@ static byte zox_tst_tunk_map_colors_ready(ecs* world) {
     }
     // made once: changed colours are kept, not made again
     zox_getm(tunk, TunkMapColors)->value[0] = color_white;
-    zox_tst_check(tunk_map_colors(world, tunk) && zox_get(tunk, TunkMapColors)->value[0].r == 255, "its colours were made again");
+    zox_tst_check(zox_tst_tunk_colors(world, tunk) && zox_get(tunk, TunkMapColors)->value[0].r == 255, "its colours were made again");
     // the higher block deleted: made again, it's the one under it
     zox_delete(high);
     resize_TunkMapColors(zox_getm(tunk, TunkMapColors), 0);
-    const color under = tunk_map_colors(world, tunk) ? zox_get(tunk, TunkMapColors)->value[1 + zox_tst_tunk_side] : color_black;
+    const color under = zox_tst_tunk_colors(world, tunk) ? zox_get(tunk, TunkMapColors)->value[1 + zox_tst_tunk_side] : color_black;
     zox_tst_check(under.r == zox_tst_tunk_expected(1, 2).r, "over a deleted block it's [%i %i %i]", under.r, under.g, under.b);
     return 1;
 }

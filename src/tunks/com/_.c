@@ -18,9 +18,10 @@ zoxc_hashmap(TunkLinks, int2);
 zoxc_arrayd(Chunk3Stack, entity);
 zoxc_byte(Chunk3Stacked);
 // a tunk's top down colours (the first block from the top in each column, shaded by height), a side a power of two
-//  (its chunks' depth), made when a map needs them (tunk_map_colors), cleared when its chunks change
+//  (its chunks' depth), made when a map asks for them (tunk_map_colors_ask), cleared when its chunks change
 zoxc_arrayd(TunkMapColors, color);
-// a terrain's maps redraw when this changes (a tunk's colours were cleared)
+zox_tag(TunkMapColorsAsked);     // its colours to make (sys/map_colors.c), not read till it's off
+// a terrain's maps redraw when this changes (a tunk's colours were made or cleared)
 zoxc_int(TunkMapsVersion);
 // Links
 zox_tag(TunkLink);
@@ -41,6 +42,7 @@ void zox_components_tunks(ecs *world) {
     zoxd_arrayd(Chunk3Stack);
     zoxd_byte(Chunk3Stacked);
     zoxd_arrayd(TunkMapColors);
+    zoxd_tag_event(TunkMapColorsAsked);
     zoxd_int(TunkMapsVersion);
     zoxd_hashmap(TunkLinks);
     // Links

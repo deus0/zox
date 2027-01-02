@@ -1,4 +1,4 @@
-// a map piece's texture: its tunk's top down colours (tunk_map_colors), flipped as maps are
+// a map piece's texture: its tunk's top down colours (tunk_map_colors_ask), flipped as maps are
 void tunk_texture_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
@@ -17,7 +17,7 @@ void tunk_texture_system(iter* it) {
             continue;
         }
         // waits while it or its chunks generate
-        if (!tunk_map_colors(world, tunk)) {
+        if (!tunk_map_colors_ask(world, tunk)) {
             continue;
         }
         const TunkMapColors* colors = zox_get(tunk, TunkMapColors);

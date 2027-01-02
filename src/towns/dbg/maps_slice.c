@@ -37,7 +37,7 @@ static inline byte maps_slice_ready(ecs* world, entity terrain, int* done, int* 
         const int2 at = maps_slice_at(i);
         const entity region = int2_hashmap_get(zox_get(terrain, RegionLinks)->value,
             block_position_to_region_position(at, zox_getv(terrain, NodeDepth)));
-        *done += zox_valid(region) && maps_dump_region_done(world, region) && tunk_map_colors(world,
+        *done += zox_valid(region) && maps_dump_region_done(world, region) && tunk_map_colors_ask(world,
             int2_hashmap_get(zox_get(terrain, TunkLinks)->value, (int2) { floor_div(at.x, length), floor_div(at.y, length) }));
     }
     return *done == *total;

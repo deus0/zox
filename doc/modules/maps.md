@@ -35,7 +35,7 @@ The maps module draws the world on a map: a minimap on the player's canvas, the 
 | `tunk_texture_system` | sys/tunk_texture.c | a map piece's texture: its tunk's top down colours, flipped as maps are |
 | `map_initialize_system` | sys/spawn.c | spawns a map's pieces, its view, arrow and compass; adds or removes the Minimap to the Game UI |
 | `map_position_system` | sys/update.c | updates the MapPosition from the player's camera StreamPosition2 |
-| `map_view_system` | sys/view.c | redraws a MapView when the player moves a texel, a tunk's colours change, or a tunk it shows isn't there yet |
+| `map_view_system` | sys/view.c | redraws a MapView when the player moves a texel, a tunk's colours change, or a tunk it shows isn't there yet. In `zoxp_matrices`, on the workers: a tunk with no colours is asked for them (`tunk_map_colors_ask`), the map redrawn once they're made |
 | `map_arrow_system` | sys/arrow.c | turns the player's arrow as they face and puts it on the view, on its edge when off it |
 | `map_marker_system` | sys/marker.c | places markers (MapMarker) on their map view from world positions, off-map ones on its edge |
 | `map_npc_marker_system` | sys/npc_marker.c | spawns an npc's marker as it comes into view, deletes it as it leaves or dies |
@@ -60,6 +60,7 @@ There is no fun folder; the spawn functions and flip flags in `_.c`, ins/ and pr
 ## Tests
 
 - `map_pixel` (tst/map_pixel.c): a map moves per texel, keeps its land aligned, and redraws when a chunk changes
+- `map_asks` (tst/map_pixel.c): a tunk with no colours yet is asked for them, makes its own, and the map shows them frames later
 - `map2` (tst/map2.c): a 2D land's tiles on its map
 - `map_marker_edge` (tst/marker_edge.c): a place off the map put on its edge, the way it is (map_marker_fit)
 - `map_markers` (tst/markers.c): the other players on a map: where they are from its player, a block as the view draws it

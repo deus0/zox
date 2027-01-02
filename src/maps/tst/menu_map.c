@@ -9,7 +9,7 @@
 //  - run: bash bsh/tst.sh menu_map
 static entity zox_tst_mm_window, zox_tst_mm_view, zox_tst_mm_arrow, zox_tst_mm_handle;
 static int2 zox_tst_mm_at, zox_tst_mm_texels;
-static int zox_tst_mm_blocks, zox_tst_mm_width, zox_tst_mm_arrow_x;
+static int zox_tst_mm_blocks, zox_tst_mm_width;
 static float zox_tst_mm_pixels;
 
 static byte zox_tst_menu_map_ready(ecs* world) {
@@ -40,7 +40,6 @@ static byte zox_tst_menu_map_ready(ecs* world) {
             zox_tst_check(zox_has(zox_tst_mm_view, ListPannable), "the big map's view isn't a pan view");
             zox_tst_mm_at = zox_getv(zox_tst_mm_view, MapDrawnAt);
             zox_tst_mm_blocks = zox_getv(zox_tst_mm_view, MapDrawnBlocks);
-            zox_tst_mm_arrow_x = zox_getv(zox_tst_mm_arrow, LayoutPosition).x;
             pan_view_pan(world, zox_tst_mm_view, (int2) { -40, 0 });     // dragged left: shows what's right
             // its header's - then + then - (spawned in that order): a step out in all
             const entity header = zox_get_child_by_id(world, zox_tst_mm_window, zox_id(Header));
@@ -57,10 +56,10 @@ static byte zox_tst_menu_map_ready(ecs* world) {
             break;
         }
         case 2: {
-            zox_tst_waiting = "the big map redrawn panned and zoomed, its arrow moved";
+            zox_tst_waiting = "the big map redrawn panned and zoomed, its arrow left of the middle";
             const int blocks = zox_getv(zox_tst_mm_view, MapDrawnBlocks);
             const int arrow_x = zox_getv(zox_tst_mm_arrow, LayoutPosition).x;
-            if (blocks == zox_tst_mm_blocks || (arrow_x == zox_tst_mm_arrow_x && frames < 60)) {
+            if (blocks == zox_tst_mm_blocks || (arrow_x >= 0 && frames < 60)) {
                 return 0;
             }
             zox_tst_check(blocks > zox_tst_mm_blocks, "zoomed out it's [%i] blocks a texel, not more than [%i]",

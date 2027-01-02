@@ -1,19 +1,23 @@
-// a tunk's top down colours (TunkMapColors), made once its chunks are generated: in each column the first block from
-//  the top, its colour shaded by its height, unflipped (x + z * side)
-//  - returns 1 when it has them (made now or before), 0 while it or its chunks are still generating
+// whether a tunk has its top down colours (TunkMapColors) to read, asks it for them if not (any thread: a tag, the tunk makes its own)
 //  - the maps (maps/sys/view.c) and map pieces (tunk_texture_system) read them, cleared when its chunks change
-#define tunk_map_color_boost 0.5f
-byte tunk_map_colors(ecs* world, entity tunk) {
-    if (!zox_valid(tunk) || !zox_has(tunk, TunkMapColors) || !zox_has(tunk, Chunk3Stack)) {
+//  - being made (TunkMapColorsAsked on) they aren't read: another worker can be writing them
+byte tunk_map_colors_ask(ecs* world, entity tunk) {
+    if (!zox_valid(tunk) || !zox_has(tunk, TunkMapColors) || zox_has(tunk, TunkMapColorsAsked)) {
         return 0;
     }
     if (zox_get(tunk, TunkMapColors)->length) {
         return 1;
     }
-    if (!zox_has(tunk, Tunk) || zox_has(tunk, Generating)) {
-        return 0;
+    if (zox_has(tunk, Tunk) && zox_has(tunk, Chunk3Stack)) {
+        zox_add(tunk, TunkMapColorsAsked);
     }
-    const Chunk3Stack* stack = zox_get(tunk, Chunk3Stack);
+    return 0;
+}
+
+// makes a tunk's colours from its chunks: in each column the first block from the top, its colour shaded by its height,
+//  unflipped (x + z * side). Returns 0 while a chunk of it still generates
+#define tunk_map_color_boost 0.5f
+static byte tunk_map_colors_make(ecs* world, const Chunk3Stack* stack, TunkMapColors* cache) {
     if (!stack->length) {
         return 0;
     }
@@ -33,7 +37,6 @@ byte tunk_map_colors(ecs* world, entity tunk) {
     }
     const int side = powers_of_two[chunk_depth];
     const float height_div = (stack->length - 1) * side;
-    TunkMapColors* cache = zox_getm(tunk, TunkMapColors);
     resize_TunkMapColors(cache, side * side);
     // the chunk octrees read locked: a combine frees their nodes while walked (thread_safety.md)
     spinlock* locks[stack->length];
@@ -71,6 +74,22 @@ byte tunk_map_colors(ecs* world, entity tunk) {
     return 1;
 }
 
+// a terrain's maps redraw
+static void tunk_maps_changed(ecs* world, entity terrain) {
+    zox_setv(terrain, TunkMapsVersion, (zox_has(terrain, TunkMapsVersion) ? zox_getv(terrain, TunkMapsVersion) : 0) + 1);
+}
+
+// a tunk's colours made (TunkMapColorsAsked off): its terrain's maps redraw
+void tunk_map_colors_made(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        const entity terrain = zox_get_parent(world, it->entities[i]);
+        if (zox_valid(terrain)) {
+            tunk_maps_changed(world, terrain);
+        }
+    }
+}
+
 // a chunk's voxels changed (VoxelNodeDirty): its tunk's colours are made again, its terrain's maps redraw
 void tunk_map_colors_dirty(iter* it) {
     zox_sys_world();
@@ -87,7 +106,6 @@ void tunk_map_colors_dirty(iter* it) {
         }
         TunkMapColors* cache = zox_getm(tunk, TunkMapColors);
         resize_TunkMapColors(cache, 0);
-        const int version = zox_has(terrain, TunkMapsVersion) ? zox_getv(terrain, TunkMapsVersion) : 0;
-        zox_setv(terrain, TunkMapsVersion, version + 1);
+        tunk_maps_changed(world, terrain);
     }
 }
