@@ -57,33 +57,13 @@ static inline byte vox_filled_bounds(ecs* world, entity vox, int3* low, int3* hi
     if (!zox_valid(vox) || !zox_has(vox, VoxelNode) || !zox_has(vox, NodeDepth) || !zox_has(vox, ChunkSize)) {
         return 0;
     }
-    const byte depth = zox_getv(vox, NodeDepth);
     // its whole octree, voxels can sit past its ChunkSize
-    const int length = octree_size(depth);
-    const VoxelNode* voxels = zox_get(vox, VoxelNode);
-    byte found = 0;
+    const byte depth = zox_getv(vox, NodeDepth);
+    *low = int3_single(octree_size(depth));
+    *high = int3_single(-1);
     spinlock* lock = zox_octree_lock(world, vox);
     zox_octree_read_begin(lock);
-    byte3 p;
-    for (p.x = 0; p.x < length; p.x++) {
-        for (p.y = 0; p.y < length; p.y++) {
-            for (p.z = 0; p.z < length; p.z++) {
-                if (!getv_VoxelNode(voxels, depth, p)) {
-                    continue;
-                }
-                if (!found) {
-                    *low = *high = byte3_to_int3(p);
-                    found = 1;
-                }
-                low->x = int_min(low->x, p.x);
-                low->y = int_min(low->y, p.y);
-                low->z = int_min(low->z, p.z);
-                high->x = int_max(high->x, p.x);
-                high->y = int_max(high->y, p.y);
-                high->z = int_max(high->z, p.z);
-            }
-        }
-    }
+    const byte found = octree_filled_bounds(*zox_get(vox, VoxelNode), 0, depth, int3_zero, low, high);
     zox_octree_read_end(lock);
     return found;
 }

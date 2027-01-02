@@ -1,6 +1,7 @@
 #include "node.c"
 #include "safety.c"
 #include "positions.c"
+#include "vox_bounds.c"
 #include "io.c"
 #include "block_shifts.c"
 #include "block_data.c"
@@ -34,6 +35,8 @@ void zox_tests_chunks3(ecs* world) {
     zox_tsts_edit_wide_values(world);
     zox_tsts_chunk_blocks(world);
     zox_tsts_voxel_links(world);
+    zox_tst_add("vox_bounds", tst_vox_bounds_ready, tst_vox_bounds_check, 10);
+    zox_tst_set_setup("vox_bounds", NULL, 1);
     zox_tsts_perf_nodes();
     zox_tst_add("chunk_distances", zox_tst_chunk_distances_ready, zox_tst_chunk_distances_check, 10);
     zox_tst_set_setup("chunk_distances", NULL, 1);
