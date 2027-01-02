@@ -1,12 +1,19 @@
 // The cloth a wear node hangs on a body: a tube round the trunk and one round each limb it covers, let fall and settle (fun/drape.c),
 //  then what's in it filled. A limb hangs down at rest, so a tube's rows are level
-#define tube_row 2              // cells from a row of points to the next
+//  - it falls as a coarse sheet first, as coarse on the body at any Character Res. Then a finer one from where that lies, and so on down to the voxels: the coarse one
+//    hangs it, the finer ones lay it on the body and fold what's too long
+#define tube_row 2              // cells from a row of points to the next, its finest
 #define tube_gap 2.6f           // and from a point to the next round it, about
 #define tube_steps 30
+#define tube_finer_steps 12     // of each sheet after the first
+#define tube_finer_most 2       // so many of them
 #define tube_rounds 2
-#define tube_fall 0.12f         // how far a step pulls it down, cells
+#define tube_fall 0.06f         // how far a step pulls it down, of a row
 #define tube_keep 0.85f
-#define tube_most 72            // points round it
+#define tube_push 0.25f         // how much of a squeeze round it a round puts right: a coarse sheet only bunches
+#define tube_finer_push 0.7f    // a finer one folds
+#define tube_most 72            // points round its first
+#define tube_finest (tube_most << tube_finer_most)
 #define tube_folds 4            // the most of them on one
 #define tube_fold_round 1.7f    // how far a fold runs each way round it (radians), and falls as it goes (blueprint voxels a radian)
 #define tube_fold_down 1.7f
@@ -24,16 +31,17 @@ typedef struct {
     int held;                           // so many of its lowest rows are held tight (an edge node's hold)
     int beside;                         // its twin limb's side starts at this x, times 4 (wear_drape): none of it there. 0 no twin
     int hollow;                         // under this row it's only a shell: nothing of its own is in it
-    int around, rows;
+    int around, rows, row;              // its sheet's points round it, its rows, cells from one to the next
     tube_fold folds[tube_folds];
     int folds_count;
+    byte threads;                       // its threads are told (wear_grid's): it's woven, or has stitches
 } wear_tube;
 
 // how wide a row of flesh is each way from c, 0 none of it
 static byte tube_outline(const wear_grid* g, const wear_tube* t, int y, const float2* ways, float2* middle, float* wide) {
     float2 sum = { 0, 0 };
     int count = 0;
-    for (byte i = 0; i < t->around; i++) {
+    for (int i = 0; i < t->around; i++) {
         wide[i] = -1000;
     }
     for (int x = t->low.x; x <= t->high.x; x++)
@@ -50,7 +58,7 @@ static byte tube_outline(const wear_grid* g, const wear_tube* t, int y, const fl
     for (int x = t->low.x; x <= t->high.x; x++)
     for (int z = t->low.z; z <= t->high.z; z++) {
         if (t->parts[g->flesh[wear_at(g, (int3) { x, y, z })]]) {
-            for (byte i = 0; i < t->around; i++) {
+            for (int i = 0; i < t->around; i++) {
                 wide[i] = float_max(wide[i], (x - middle->x) * ways[i].x + (z - middle->y) * ways[i].y);
             }
         }
@@ -70,47 +78,106 @@ static void tube_ways(int around, float2* ways) {
     }
 }
 
-// its points: each row as wide as the flesh in it, as long round as the widest over it by fall (a sleeve is cut as one tube)
-static void tube_sheet(const wear_grid* g, const wear_tube* t, const wear_look* look, float off, drape_sheet* s) {
+static inline int tube_row_at(const wear_tube* t, int r) {
+    return int_max(t->bottom, t->top - r * t->row);
+}
+
+static inline int tube_rows(const wear_tube* t) {
+    return (t->top - t->bottom + t->row - 1) / t->row + 1;
+}
+
+// what holds its points together, rounds how long each row is round
+static void tube_links(const wear_tube* t, const wear_look* look, const float* rounds, float push, drape_sheet* s) {
     const int n = t->around;
-    s->points = calloc(t->rows * n + 1, sizeof(drape_point));
     s->links = calloc(t->rows * n * 5 + 1, sizeof(drape_link));
-    float2 ways[tube_most];
-    float wide[tube_most], round = 0;
+    for (int r = 0; r < t->rows; r++)
+    for (int i = 0; i < n; i++) {
+        const int p = r * n + i;
+        tube_link(s, p, r * n + (i + 1) % n, rounds[r] / n, 1, push);
+        if (r) {
+            tube_link(s, p, p - n, tube_row_at(t, r - 1) - tube_row_at(t, r), 1, 0.5f);
+        }
+        if (r > 1 && look->stiff > 0) {
+            tube_link(s, p, p - 2 * n, tube_row_at(t, r - 2) - tube_row_at(t, r), look->stiff, look->stiff);
+        }
+        if (look->stiff > 0) {
+            tube_link(s, p, r * n + (i + 2) % n, 2 * rounds[r] / n * cosf((float) M_PI / n), look->stiff, look->stiff);
+        }
+    }
+}
+
+// its points: each row as wide as the flesh in it, as long round as the widest over it by fall (a sleeve is cut as one tube)
+static void tube_sheet(const wear_grid* g, const wear_tube* t, const wear_look* look, float off, float* rounds, drape_sheet* s) {
+    const int n = t->around;
+    s->points_count = t->rows * n;
+    s->points = calloc(s->points_count + 1, sizeof(drape_point));
+    float2 ways[tube_finest];
+    float wide[tube_finest], round = 0;
     const int loose = t->bottom + t->held;
     float2 middle = { (t->low.x + t->high.x) * 0.5f, (t->low.z + t->high.z) * 0.5f };
     tube_ways(n, ways);
     memset(wide, 0, sizeof(wide));
     for (int r = 0; r < t->rows; r++) {
-        const int y = int_max(t->bottom, t->top - r * tube_row);
+        const int y = tube_row_at(t, r);
         // (gathered where it's held, a voxel off the skin)
         const byte held = !r || y < loose;
         const float out = y < loose ? float_min(off, wear_reach(1) + 0.45f) : off;
-        float own[tube_most], around = 0;
+        float own[tube_finest], around = 0;
         if (y >= 0 && y < g->size.y && tube_outline(g, t, y, ways, &middle, own)) {
-            memcpy(wide, own, sizeof(own));
+            memcpy(wide, own, n * sizeof(float));
         }
-        for (byte i = 0; i < n; i++) {
+        for (int i = 0; i < n; i++) {
             around += (wide[i] + out) * 2 * (float) M_PI / n;     // (Cauchy: as long round as its widths' mean)
         }
         round = y < loose ? around : float_max(around, float_lerp(around, round, look->fall));
-        for (byte i = 0; i < n; i++) {
+        rounds[r] = round;
+        for (int i = 0; i < n; i++) {
             const float3 at = { middle.x + ways[i].x * (wide[i] + out), y, middle.y + ways[i].y * (wide[i] + out) };
-            const int p = r * n + i;
-            s->points[p] = (drape_point) { at, at, held };
-            tube_link(s, p, r * n + (i + 1) % n, round / n, 1, 0.25f);
-            if (r) {
-                tube_link(s, p, p - n, tube_row, 1, 0.5f);
-            }
-            if (r > 1 && look->stiff > 0) {
-                tube_link(s, p, p - 2 * n, 2 * tube_row, look->stiff, look->stiff);
-            }
-            if (look->stiff > 0) {
-                tube_link(s, p, r * n + (i + 2) % n, 2 * round / n * cosf((float) M_PI / n), look->stiff, look->stiff);
-            }
+            s->points[r * n + i] = (drape_point) { at, at, held };
         }
     }
-    s->points_count = t->rows * n;
+    tube_links(t, look, rounds, tube_push, s);
+}
+
+// twice as many points round it and rows, between those it has, none of them in the body
+static void tube_finer(wear_tube* t, const wear_look* look, const drape_field* body, float off, float* rounds, drape_sheet* s) {
+    const wear_tube from = *t;
+    drape_sheet fine = { 0 };
+    t->around *= 2;
+    t->row /= 2;
+    t->rows = tube_rows(t);
+    fine.points_count = t->rows * t->around;
+    fine.points = calloc(fine.points_count + 1, sizeof(drape_point));
+    float* before = malloc(from.rows * sizeof(float));
+    memcpy(before, rounds, from.rows * sizeof(float));
+    const int n = from.around;
+    for (int r = 0; r < t->rows; r++) {
+        const int over = int_min(r / 2, from.rows - 1), under = int_min(over + 1, from.rows - 1), y = tube_row_at(t, r);
+        const int high = tube_row_at(&from, over), low = tube_row_at(&from, under);
+        const float share = high > low ? (high - y) / (float) (high - low) : 0;
+        rounds[r] = float_lerp(before[over], before[under], share);
+        const byte held = !r || y < t->bottom + t->held;
+        const float out = y < t->bottom + t->held ? float_min(off, wear_reach(1) + 0.45f) : off;
+        for (int i = 0; i < t->around; i++) {
+            float3 at[2];
+            for (byte k = 0; k < 2; k++) {
+                const drape_point* row = &s->points[(k ? under : over) * n];
+                const int j = i / 2;
+                at[k] = row[j].at;
+                if (i & 1) {        // (on the curve through the two by it and the two past those)
+                    const float3 near = float3_add(row[j].at, row[(j + 1) % n].at), past = float3_add(row[(j + n - 1) % n].at, row[(j + 2) % n].at);
+                    at[k] = float3_sub(float3_scale(near, 0.5625f), float3_scale(past, 0.0625f));
+                }
+            }
+            const float3 p = drape_out(body, float3_lerp(at[0], at[1], share), out);
+            fine.points[r * t->around + i] = (drape_point) { p, p, held };
+        }
+    }
+    free(before);
+    free(s->points);
+    free(s->links);
+    *s = fine;
+    tube_links(t, look, rounds, tube_finer_push, s);
 }
 
 // where column i of it is at row y
@@ -140,29 +207,63 @@ static float tube_folded(const wear_tube* t, float angle, float y) {
     return float_min(1, out);
 }
 
-// the cells of a level in a ring, 1 each, by x then z
+// which thread is nearest a cell, 1 to 4 and round again: as many fours as fit, so the last meets the first. Its points were set out evenly by angle, so it's near its own
+static byte tube_thread(const float2* ring, int n, int fours, float2 middle, float2 p) {
+    const int from = (int) lroundf(atan2f(p.y - middle.y, p.x - middle.x) * n / (2 * (float) M_PI)) + n;
+    int near = 0;
+    float least = FLT_MAX;
+    for (int k = from - n / 8; k <= from + n / 8; k++) {
+        const int i = k % n;
+        const float x = ring[i].x - p.x, z = ring[i].y - p.y, away = x * x + z * z;
+        if (away < least) {
+            least = away;
+            near = i;
+        }
+    }
+    // (how far on to the next point, or back to the one before)
+    const float2 a = ring[(near + n - 1) % n], b = ring[(near + 1) % n];
+    const float x = b.x - a.x, z = b.y - a.y, long2 = x * x + z * z;
+    const float on = long2 > 0 ? clampf(((p.x - ring[near].x) * x + (p.y - ring[near].y) * z) / long2 * 2, -0.5f, 0.5f) : 0;
+    return 1 + (int) ((near + on + n) * fours * 4 / n) % 4;
+}
+
+// a thread of it shows there: twill's slant up it, knit's stand in columns of v's, a rib's go straight down
+static byte tube_woven(byte weave, int thread, int row) {
+    switch (weave) {
+        case wear_twill: return (thread + row) % 4 == 0;
+        case wear_knit: return (row + int_min(thread, 3 - thread)) % 3 == 0;
+        case wear_rib: return thread == 0;
+        default: return 0;
+    }
+}
+
+// the cells of a level in a ring, 1 each, by x then z. Cloth that folds back over itself goes round some of them twice: still in it
 static void tube_level(const wear_grid* g, const float2* ring, int n, byte* level) {
     const int wide = g->size.x, deep = g->size.z;
     memset(level, 0, (size_t) wide * deep);
     for (int i = 0, j = n - 1; i < n; j = i++) {
-        // (each side of it turns the cells on its low x in or out)
+        // (each side of it goes round the cells on its low x, one way or the other)
+        const signed char round = ring[i].y < ring[j].y ? 1 : -1;
         const float low = float_min(ring[i].y, ring[j].y), high = float_max(ring[i].y, ring[j].y);
         for (int z = int_max(0, (int) ceilf(low)); z < deep && z < high; z++) {
             const int x = (int) ceilf((ring[j].x - ring[i].x) * (z - ring[i].y) / (ring[j].y - ring[i].y) + ring[i].x) - 1;
             if (x >= 0) {
-                level[int_min(x, wide - 1) * deep + z] ^= 1;
+                level[int_min(x, wide - 1) * deep + z] += round;
             }
         }
     }
     for (int i = (wide - 1) * deep - 1; i >= 0; i--) {
-        level[i] ^= level[i + deep];
+        level[i] += level[i + deep];
     }
 }
 
 // each cell in it is marked, but flesh and cloth there already
-static void tube_fill(wear_grid* g, const wear_tube* t, const drape_sheet* s, int folds) {
-    float2 ring[tube_most], ways[tube_most];
+static void tube_fill(wear_grid* g, const wear_tube* t, const drape_sheet* s, int folds, byte weave) {
+    float2 ring[tube_finest], ways[tube_finest];
     byte* level = malloc((size_t) g->size.x * g->size.z);
+    byte* over = calloc((size_t) g->size.x * g->size.z, 1);      // the row over it
+    const int wide = wear_thread_wide();
+    const int fours = int_max(1, (int) lroundf((t->high.x - t->low.x + t->high.z - t->low.z + 4) * (float) M_PI * 0.5f / (4 * wide)));
     tube_ways(t->around, ways);
     const float unit = float_max(1, wear_reach(1));
     const int side = 2 * (t->low.x + t->high.x) - t->beside;
@@ -179,16 +280,24 @@ static void tube_fill(wear_grid* g, const wear_tube* t, const drape_sheet* s, in
         for (int x = 0; x < g->size.x; x++)
         for (int z = 0; z < deep; z++) {
             const int at = wear_at(g, (int3) { x, y, z }), i = x * deep + z;
-            if (!level[i] || g->flesh[at] || g->cloth[at] || (t->beside && (4 * x - t->beside) * side <= 0)) {
+            if (!level[i] || g->flesh[at] || (t->beside && (4 * x - t->beside) * side <= 0)) {
                 continue;
             }
             const byte edge = !x || !z || x == g->size.x - 1 || z == deep - 1 || !level[i - deep] || !level[i + deep] || !level[i - 1] || !level[i + 1];
-            if (y >= t->hollow || edge) {
+            g->threads[at] = t->threads && (edge || !over[i]) ? tube_thread(ring, t->around, fours, middle, (float2) { x, z }) : 0;
+            g->shaded[at] = g->threads[at] && tube_woven(weave, g->threads[at] - 1, y / wide) ? 2 : 0;
+            if (!g->cloth[at] && (y >= t->hollow || edge)) {
                 g->cloth[at] = tube_pending;
-                g->shaded[at] = edge && folds && tube_folded(t, atan2f(z - middle.y, x - middle.x), y + 1.5f * unit) > 0.5f;
+                if (edge && folds && tube_folded(t, atan2f(z - middle.y, x - middle.x), y + 1.5f * unit) > 0.5f) {
+                    g->shaded[at] = 1;
+                }
             }
         }
+        byte* last = over;
+        over = level;
+        level = last;
     }
+    free(over);
     free(level);
 }
 
@@ -254,8 +363,13 @@ static void tube_hang(wear_grid* g, wear_tube* t, const wear_look* look) {
     }
     const float off = wear_reach(look->loose) + 0.45f;
     const int across = t->high.x - t->low.x + t->high.z - t->low.z + 4;
-    t->around = int_clamp((int) (across * (float) M_PI * 0.5f / tube_gap), 12, tube_most);
-    t->rows = (t->top - t->bottom + tube_row - 1) / tube_row + 1;
+    byte finer = 0;
+    while (finer < tube_finer_most && (2 << finer) <= wear_reach(1)) {
+        finer++;
+    }
+    t->row = tube_row << finer;
+    t->around = int_clamp((int) (across * (float) M_PI * 0.5f / (tube_gap * (1 << finer))), 12, tube_most);
+    t->rows = tube_rows(t);
     // what's in its way: its own parts' flesh, all of it
     const int room = (int) ceilf(off) + 2;
     drape_field field = { .from = { t->low.x - room, t->bottom - room, t->low.z - room } };
@@ -270,11 +384,18 @@ static void tube_hang(wear_grid* g, wear_tube* t, const wear_look* look) {
     drape_field_make(&field, in);
     free(in);
     drape_sheet sheet = { 0 };
-    tube_sheet(g, t, look, off, &sheet);
-    for (byte i = 0; i < tube_steps; i++) {
-        drape_step(&sheet, &field, off, (float3) { 0, -tube_fall, 0 }, tube_keep, tube_rounds);
+    float* rounds = malloc(((t->top - t->bottom) / tube_row + 2) * sizeof(float));
+    tube_sheet(g, t, look, off, rounds, &sheet);
+    for (byte level = 0; level <= finer; level++) {
+        if (level) {
+            tube_finer(t, look, &field, off, rounds, &sheet);
+        }
+        for (byte i = 0; i < (level ? tube_finer_steps : tube_steps); i++) {
+            drape_step(&sheet, &field, off, (float3) { 0, -tube_fall * t->row, 0 }, tube_keep, tube_rounds);
+        }
     }
-    tube_fill(g, t, &sheet, wear_reach(look->folds));
+    free(rounds);
+    tube_fill(g, t, &sheet, wear_reach(look->folds), look->weave);
     tube_share(g, t);
     free(field.apart);
     free(sheet.points);
@@ -327,7 +448,8 @@ static wear_tube wear_limb_tube(const wear_grid* g, int limb) {
 // round the trunk (and both legs, joined), then each limb it covers
 static void wear_drape(wear_grid* g, const StackRun* s, const wear_look* look, byte hips) {
     const wear_body* body = g->body;
-    wear_tube trunk = { .hollow = hips ? body->at[hips - 1].y : 0, .held = wear_held(s, wear_chest) };
+    const byte threads = look->weave || wear_stitched(s);
+    wear_tube trunk = { .threads = threads, .hollow = hips ? body->at[hips - 1].y : 0, .held = wear_held(s, wear_chest) };
     byte trunk_any = 0;
     for (int i = 0; i < body->count; i++) {
         const byte part = wear_part(body->slots[i]);
@@ -352,6 +474,7 @@ static void wear_drape(wear_grid* g, const StackRun* s, const wear_look* look, b
         }
         wear_tube limb = wear_limb_tube(g, i);
         limb.held = wear_held(s, part);
+        limb.threads = threads;
         if (!tube_box(g, &limb)) {
             continue;
         }

@@ -60,9 +60,14 @@ static inline int wear_tall(float tall) {
     return int_max(1, wear_reach(tall));
 }
 
+// a thread's width
+static inline int wear_thread_wide(void) {
+    return wear_tall(0.5f);
+}
+
 static void wear_mark_edge(wear_grid* g, const StackRun* s) {
     const wear_body* body = g->body;
-    const byte part = model_byte_input(s, zox_id(PinWearPart)), voxel = model_byte_input(s, zox_id(PinA)), high = model_byte_input(s, zox_id(PinWearEnd));
+    const byte part = model_byte_input(s, zox_id(PinWearPart)), voxel = model_byte_input(s, zox_id(PinA)), high = model_byte_input(s, zox_id(PinWearEnd)), stitch = model_byte_input(s, zox_id(PinWearStitch));
     const int tall = wear_tall(wear_number(s, zox_id(PinWearTall)));
     const byte trunk = part == wear_chest || part == wear_hips;
     int limbs[wear_entries_max + 1], ends[wear_entries_max + 1];       // each entry's limb (the trunk one of them), -1 not of it
@@ -86,9 +91,22 @@ static void wear_mark_edge(wear_grid* g, const StackRun* s) {
             } else if (high ? p.y > ends[limb] - tall : p.y < ends[limb] + tall) {
                 g->voxels[i] = voxel;
                 g->parts[i] = voxel ? g->parts[i] : 0;
+            } else if (stitch && g->threads[i] > 1 && (high ? p.y > ends[limb] - tall - wear_thread_wide() : p.y < ends[limb] + tall + wear_thread_wide())) {
+                g->voxels[i] = stitch;      // (three threads over, one under)
             }
         }
     }
+}
+
+// an edge node after a wear step has stitches
+static byte wear_stitched(const StackRun* s) {
+    ecs* world = s->world;
+    byte stitched = 0;
+    for (int i = (int) (s->step - s->stack->steps) + 1; i < s->stack->count && !stitched; i++) {
+        const StackRun edge = { world, &s->stack->steps[i], NULL, 0, s->own, s->stack };
+        stitched = zox_has(edge.step->node, ModelEdgeNode) && model_byte_input(&edge, zox_id(PinWearStitch));
+    }
+    return stitched;
 }
 
 // how many rows of the low end of part the edge nodes after a wear step hold tight, 0 none

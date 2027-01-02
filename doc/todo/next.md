@@ -136,10 +136,9 @@ Previews are visual reports and marketing in one: screenshots and gifs of what t
 	2. a light from a side, a weaker one opposite and the sky's from above, in place of one even light
 	3. how much of the sky it sees, over some voxels and soft. Today's darkens each step's edge by itself, so a fine body is covered in lines
 	4. its shadow, on itself and on the ground
-- [ ] smooth models, what's left (2027-01-02). Done on the branch lighting, off by default: models drawn without their steps, made on the gpu or by marching cubes on the cpu
+- [ ] smooth models, what's left (2027-01-02). Done on the branch lighting, off by default: models and bodies drawn without their steps, made on the gpu or by marching cubes on the cpu
   (doc/modules/rendering.md there). Left
-  - a town with it on: how long its slowest frame is as many models are made at once, and its memory
-  - bodies in the game: the gpu's has the same faces as blocks, so their bone weights should fit as they are
+  - the edge between two colours, a shirt's at the arm and neck, is still a saw where the voxels are. Smoother there with the eyes left sharp
   - only the part of the cube a model fills looked at by the gpu: at depth 8 most of its time goes on empty voxels, in blocks too
   - with GPU Meshing off, if the needs change
 

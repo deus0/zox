@@ -2,7 +2,7 @@
 typedef struct {
     float down[wear_parts_count];   // how much of each: the chest from its bottom up, the rest from their top down, 1 all of it
     float loose, fall, stiff, folds;
-    byte voxel, shade, joined;
+    byte voxel, shade, joined, weave, thread;
 } wear_look;
 
 static float wear_number(const StackRun* s, entity role) {
@@ -21,6 +21,8 @@ static wear_look wear_look_read(const StackRun* s) {
         .voxel = model_byte_input(s, zox_id(PinA)),
         .shade = model_byte_input(s, zox_id(PinWearShade)),
         .joined = model_byte_input(s, zox_id(PinWearJoined)),
+        .weave = model_byte_input(s, zox_id(PinWearWeave)),
+        .thread = model_byte_input(s, zox_id(PinWearThread)),
     };
 }
 

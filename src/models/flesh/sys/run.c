@@ -14,6 +14,7 @@ static byte model_flesh_begin(ecs* world, entity model, entity graph) {
     zox_add(model, ModelStrands);
     zox_add(model, ModelStrokes);
     zox_add(model, ModelSmooths);
+    zox_add(model, ModelLocks);
     return 1;
 }
 
@@ -26,6 +27,7 @@ static void model_flesh_end(ecs* world, entity model) {
     zox_remove(model, ModelStrands);
     zox_remove(model, ModelStrokes);
     zox_remove(model, ModelSmooths);
+    zox_remove(model, ModelLocks);
 }
 
 static void model_skeleton_step(ecs* world, const StackRun* s, entity vox) {
@@ -410,15 +412,15 @@ static void model_mark_step(ecs* world, const StackRun* s, entity vox) {
     }
 }
 
-// whether a skin comes after this one, in its graph or one that it's in: that one draws all this would and what's on it since
-static byte skin_later(ecs* world, const ModelRun* run, entity vox) {
+// whether another node of its kind comes after this one, in its graph or one that it's in: that one draws all this would and what's on it since
+static byte node_later(ecs* world, const ModelRun* run, entity vox, entity kind) {
     const ModelRunLevels* levels = zox_get(vox, ModelRunLevels);
     ModelRunLevel level = { run->graph, run->step };
     for (int i = levels->length; i >= 0; i--) {
         const GraphStack* stack = graph_stack(world, level.graph);
         for (byte j = level.step; j < stack->count; j++) {
             const entity node = stack->steps[j].node;
-            if (zox_has(node, ModelSkinNode) || node_graph_has(world, zox_get_link(world, node, NodeGraphLink), zox_id(ModelSkinNode))) {
+            if (zox_has_id(node, kind) || node_graph_has(world, zox_get_link(world, node, NodeGraphLink), kind)) {
                 return 1;
             }
         }
@@ -429,7 +431,7 @@ static byte skin_later(ecs* world, const ModelRun* run, entity vox) {
 
 // the next cube with something in it (run's part: 1 + where it looks from)
 static void model_skin_step(ecs* world, ModelRun* run, const StackRun* s, entity vox) {
-    if (!run->part && skin_later(world, run, vox)) {
+    if (!run->part && node_later(world, run, vox, zox_id(ModelSkinNode))) {
         return;
     }
     const LimbDraw draw = limb_draw_begin(world, run, vox);
@@ -477,59 +479,92 @@ static void model_skin_step(ecs* world, ModelRun* run, const StackRun* s, entity
     run->part = i < last ? i + 2 : 0;
 }
 
-// a row's next lock (run's part: which), a piece of its own so it can hang
+// how far each place from a row's crown down past its ends is from what's drawn so far
+static drape_field hair_field(const LimbDraw* draw, float3 centre, float head, float length) {
+    const int side = head * (2.2f + length);
+    drape_field f = { .from = { centre.x - side / 2, centre.y + head - side, centre.z - side / 2 }, .size = int3_single(side) };
+    byte* in = calloc((size_t) side * side * side, 1);
+    octree_fill_grid(*draw->voxels, 0, draw->depth, int3_zero, int3_scale(f.from, -1), in, side, 0);
+    drape_field_make(&f, in);
+    free(in);
+    return f;
+}
+
+// a row of locks laid out, one piece together so it can hang: a body has few bones
+static void hair_row_grow(ecs* world, const StackRun* s, entity vox, const LimbDraw* draw, int bone, int count) {
+    ModelLimbs* limbs = zox_getm(vox, ModelLimbs);
+    ModelLocks* locks = zox_getm(vox, ModelLocks);
+    const ModelLimb root = limbs->value[bone];
+    const float head = zox_get(vox, ModelBody)->head, high = limb_pin(s, zox_id(PinHigh)), fan = limb_pin(s, zox_id(PinFan)), vary = limb_pin(s, zox_id(PinVary));
+    const float3 up = float3_normalize(float3_sub(root.to, root.from)), across = float3_normalize(float3_cross(up, (float3) { 0, 0, 1 })), front = float3_cross(across, up);
+    const float3 centre = float3_add(root.from, float3_add(float3_scale(up, 0.56f * head), float3_scale(front, -0.05f * head)));
+    HairLook look = { .apart = hair_field(draw, centre, head, limb_pin(s, zox_id(PinHang))), .centre = centre, .up = up, .front = front, .across = across, .head = head,
+        .length = limb_pin(s, zox_id(PinHang)), .width = limb_pin(s, zox_id(PinWidth)), .thick = limb_pin(s, zox_id(PinRadius)), .curl = limb_pin(s, zox_id(PinCurl)),
+        .lift = limb_pin(s, zox_id(PinLift)), .part = limb_pin(s, zox_id(PinPart)), .air = limb_pin(s, zox_id(PinAir)), .sweep = limb_pin(s, zox_id(PinSweep)), .spread = clampf(fan / 90, 0, 1) };
+    float3 from = float3_zero, to = float3_zero;
+    for (int i = 0; i < count; i++) {
+        // across its fan, a little off its place, its length and way its own
+        uint random = seed_stream((uint) zox_getv(vox, Seed) + (uint) model_byte_input(s, zox_id(PinSeed)) * 7919 + i * 104729, 0);     // the same on anyone, whatever ran before it
+        const float t = count == 1 ? 0 : 2.0f * i / (count - 1) - 1, off = limb_vary(&random, 0, 0.35f / count);
+        const float round = (model_byte_input(s, zox_id(PinOver)) ? 0 : 180) + limb_pin(s, zox_id(PinTurn)) + (t + off) * fan * 0.5f;
+        const float own = clampf(1.6f * (t - limb_pin(s, zox_id(PinSide))), -1, 1) + limb_vary(&random, 0, 0.3f), size = limb_vary(&random, 1, 0.5f * vary);
+        look.over = look.spread * (hair_over * high + hair_over_next * (i & 1));       // a tail is tied to its head, not laid over the rest
+        ModelLock lock = hair_grow(&look, round, high, size, look.curl + limb_vary(&random, 0, 70 * vary), own);
+        from = float3_add(from, float3_scale(lock.points[0], 1.0f / count));
+        to = float3_add(to, float3_scale(lock.points[hair_points - 1], 1.0f / count));
+        lock.tones = (byte3) { model_byte_input(s, zox_id(PinLight)), model_byte_input(s, zox_id(PinA)), model_byte_input(s, zox_id(PinShade)) };
+        add_to_ModelLocks(locks, lock);
+    }
+    add_to_ModelLimbs(limbs, ((ModelLimb) { .pin = s->step->node, .parent = bone, .count = 1, .hangs = 1, .part = body_hair, .from = from, .to = to,
+        .radius = { look.width * head * 0.5f, 0 }, .width = look.width * head * 0.5f }));
+    for (int i = locks->length - count; i < locks->length; i++) {
+        locks->value[i].bone = limb_bone_value(limbs, limbs->length - 1);
+    }
+    free(look.apart.apart);
+}
+
+// its row laid out first. The last row's node then draws them all, a cube with hair in it a step (run's part: 1 + the next)
 static void model_hair_step(ecs* world, ModelRun* run, const StackRun* s, entity vox) {
     const LimbDraw draw = limb_draw_begin(world, run, vox);
-    const ModelFleshes* fleshes = zox_get(vox, ModelFleshes);
-    ModelLimbs* limbs = zox_getm(vox, ModelLimbs);
+    const ModelLimbs* limbs = zox_get(vox, ModelLimbs);
     const byte on = model_byte_input(s, zox_id(PinBone));
     int bone = 0;
     while (bone < limbs->length && limbs->value[bone].part != on) {
         bone++;
     }
-    const int locks = model_byte_input(s, zox_id(PinCount));
-    if (bone == limbs->length || !locks) {
-        zox_loge("[hair] there's no bone [%i] for its [%i] locks", on, locks);
+    const int count = model_byte_input(s, zox_id(PinCount));
+    if (bone == limbs->length || !count) {
+        zox_loge("[hair] there's no bone [%i] for its [%i] locks", on, count);
         return;
     }
-    const ModelLimb root = limbs->value[bone];
+    if (!run->part) {
+        hair_row_grow(world, s, vox, &draw, bone, count);
+        run->part = !node_later(world, run, vox, zox_id(ModelHairNode));
+        return;
+    }
+    const ModelLimb root = zox_get(vox, ModelLimbs)->value[bone];
     const float head = zox_get(vox, ModelBody)->head;
-    FleshNear* nearby = malloc(int_max(1, fleshes->length) * sizeof(FleshNear));
+    const float3 up = float3_normalize(float3_sub(root.to, root.from)), centre = float3_add(root.from, float3_scale(up, 0.56f * head));
+    const ModelLocks* locks = zox_get(vox, ModelLocks);
+    HairNear* nearby = malloc((locks->length * (hair_points - 1) + 1) * sizeof(HairNear));
+    const int side = int_max(1, draw.length / hair_cube), last = side * side * side;
+    spinlock* lock = zox_octree_lock(world, vox);
+    zox_octree_lock_begin(lock);
+    int i = run->part - 1;
     byte any = 0;
-    const byte3 tones = { model_byte_input(s, zox_id(PinLight)), model_byte_input(s, zox_id(PinA)), model_byte_input(s, zox_id(PinShade)) };
-    HairLook look = { .draw = &draw, .tones = tones, .fleshes = fleshes, .nearby = nearby, .near_count = flesh_find(fleshes, NULL, 0, root.from, 1e6f, nearby, &any), .head = head,
-        .up = float3_normalize(float3_sub(root.to, root.from)), .length = limb_pin(s, zox_id(PinHang)), .width = limb_pin(s, zox_id(PinWidth)),
-        .thick = limb_pin(s, zox_id(PinRadius)), .curl = limb_pin(s, zox_id(PinCurl)), .lift = limb_pin(s, zox_id(PinLift)), .part = limb_pin(s, zox_id(PinPart)),
-        .air = limb_pin(s, zox_id(PinAir)), .sweep = limb_pin(s, zox_id(PinSweep)) };
-    look.across = float3_normalize(float3_cross(look.up, (float3) { 0, 0, 1 }));
-    look.front = float3_cross(look.across, look.up);
-    look.centre = float3_add(root.from, float3_add(float3_scale(look.up, 0.56f * head), float3_scale(look.front, -0.05f * head)));
-    // the rows before it lie under it
-    entity last = 0;
-    for (int i = 0; i < limbs->length; i++) {
-        if (limbs->value[i].part == body_hair && limbs->value[i].pin != last && limbs->value[i].pin != s->step->node) {
-            last = limbs->value[i].pin;
-            look.over += 0.1f;
+    for (; i < last && !any; i++) {
+        const int3 corner = { i % side * hair_cube, i / side % side * hair_cube, i / side / side * hair_cube };
+        if (!hair_find(locks, float3_add(int3_to_float3(corner), float3_single(hair_cube * 0.5f)), hair_cube * 0.87f, nearby)) {
+            continue;
+        }
+        for (int j = 0; j < hair_cube_blocks * hair_cube_blocks * hair_cube_blocks; j++) {
+            const int3 block = { j % hair_cube_blocks, j / hair_cube_blocks % hair_cube_blocks, j / hair_cube_blocks / hair_cube_blocks };
+            any |= hair_block_draw(&draw, locks, centre, up, head, int3_add(corner, int3_scale(block, hair_block)), nearby);
         }
     }
-    // across its fan, a little off its place, its length and way its own
-    uint random = seed_stream((uint) zox_getv(vox, Seed) + (uint) model_byte_input(s, zox_id(PinSeed)) * 7919 + run->part * 104729, 0);     // the same on anyone, whatever ran before it
-    const float fan = limb_pin(s, zox_id(PinFan)), t = locks == 1 ? 0 : 2.0f * run->part / (locks - 1) - 1, off = limb_vary(&random, 0, 0.35f / locks);
-    look.spread = clampf(fan / 90, 0, 1);
-    look.over = look.over * look.spread + 0.2f * (run->part & 1);       // a tail is tied to its head, not laid over the rest
-    const float round = (model_byte_input(s, zox_id(PinOver)) ? 0 : 180) + limb_pin(s, zox_id(PinTurn)) + (t + off) * fan * 0.5f;
-    const float own = clampf(1.6f * (t - limb_pin(s, zox_id(PinSide))), -1, 1) + limb_vary(&random, 0, 0.3f);
-    const float vary = limb_pin(s, zox_id(PinVary)), size = limb_vary(&random, 1, 0.5f * vary);
-    spinlock* octree = zox_octree_lock(world, vox);
-    zox_octree_lock_begin(octree);
-    const HairLock lock = hair_grow(&look, round, limb_pin(s, zox_id(PinHigh)), size, look.curl + limb_vary(&random, 0, 70 * vary), own);
+    zox_octree_lock_end(lock);
     free(nearby);
-    add_to_ModelLimbs(limbs, ((ModelLimb) { .pin = s->step->node, .parent = bone, .count = 1, .hangs = 1, .part = body_hair, .from = lock.points[0],
-        .to = lock.points[hair_points - 1], .radius = { lock.width, 0 }, .width = lock.width }));
-    hair_draw(&look, &lock, limb_bone_value(limbs, limbs->length - 1), 0);
-    hair_draw(&look, &lock, limb_bone_value(limbs, limbs->length - 1), 1);
-    zox_octree_lock_end(octree);
-    run->part = run->part + 1 < locks ? run->part + 1 : 0;
+    run->part = i < last ? i + 1 : 0;
 }
 
 static byte flesh_node(ecs* world, entity node) {

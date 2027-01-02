@@ -22,6 +22,13 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
   reads the count by its query. `stream_end_system` is on the workers, in the update: a chunk in its first frame (`PreInitialize`) is waited for, or it was taken for air that is done, and a chunk's tree and block list are read under its lock now (`chunk_mesh_material_mask` looked before taking it)
 - 2027-01-02 [graphics] the gles2 build is gone: nothing built it (`run-gles2` asked for a target that no longer was) and it had no uniform blocks, which every 3D shader reads its view from.
   Its branches, its shader converter and `zox_disable_ubos` and `zox_disable_instancing` went with it. Gles 3 is the least now, as android and web already asked for
+- 2027-01-02 [models] hair is laid out first and drawn as one surface: each lock was stamped over the ones before it, which left pits, holes and ragged edges. It goes by how far it is from the body that's drawn, so it keeps off
+  the face and lies over the shoulders. Eve's falls down her back, Adam's is a short cut, and both wear it in the game ([models.md](../modules/models.md#flesh), tst flesh_hair)
+- 2027-01-02 [models] cloth falls as a coarse sheet first, then finer ones from where it lies, so it hangs alike at any Character Res. It costs what the one fine sheet did (a merchant's on the PC, 16 ms a cloth at 5, 100 at 6, on a worker). It's woven (twill, knit, rib) and its
+  hems are stitched, all of it in the graphs ([parts.md](../modules/parts.md#clothes-that-fit), tst cloth_drape, wear_fit)
+- 2027-01-02 [parts] shirts, vests and shorts are cut closer and the shorts start at the waist. What of the shorts stands out past the shirt over them is tucked in: they came through it as each falls its own way
+  ([parts.md](../modules/parts.md#clothes-that-fit), tst combine_tuck)
+- 2027-01-02 [characters] Adam has a chest of two plates, broader shoulders over narrower hips and lighter legs (`chest_man.graph`): his chest was one flat bar under his collarbones
 
 ## 2027-01-01
 - 2027-01-01 [editor] a pin's or a variable's dot pointed at in the nodegraph says its type and what's on it, and a build's types have names and colours (geometry, mesh, material, place): all its

@@ -1,5 +1,6 @@
 // what of a body cloth can be on, the one place a part's slot is turned into it: a new kind of body adds its slots here
 //  (their names as a graph's file has them: wear_part_words, io/lines.c)
+enum { wear_plain, wear_twill, wear_knit, wear_rib };       // how a cloth is woven (wear_weave_words)
 enum { wear_nothing, wear_chest, wear_hips, wear_arm, wear_leg, wear_parts_count };
 
 static inline byte wear_part(byte slot) {

@@ -2,11 +2,12 @@
 //  top down; 0 none, 1 all), how far out it stands (blueprint voxels, 0 its colour on the skin alone), how wide it still is under
 //  what sticks out over it (fall: 0 cut in to every curve, 1 one width all the way down), how little it bends (stiff: 0 linen, 1 felt),
 //  how far its folds stand out where it gathers (blueprint voxels: elbows, knees, over a shoe, under the arms; 0 none), the voxel under
-//  them (shade: its cloth's colour darker, 0 the same), joined 1: round both legs at once, open under (tails)
+//  them (shade: its cloth's colour darker, 0 the same), joined 1: round both legs at once, open under (tails), how it's woven (weave: twill,
+//  knit or rib, 0 plain) and the voxel its threads show in
 typedef struct {
     float chest, hips, arms, legs;
     float loose, fall, stiff, folds;
-    byte shade, joined;
+    byte shade, joined, weave, thread;
 } WearLook;
 
 entity spawn_node_model_wear(ecs* world, byte voxel, WearLook look) {
@@ -23,6 +24,8 @@ entity spawn_node_model_wear(ecs* world, byte voxel, WearLook look) {
     spawn_node_model_input(world, e, zox_id(PinWearFolds), "folds", number, &look.folds);
     spawn_node_model_input_byte(world, e, zox_id(PinWearShade), "shade", look.shade);
     spawn_node_model_input_byte(world, e, zox_id(PinWearJoined), "joined", look.joined);
+    spawn_node_model_input_byte(world, e, zox_id(PinWearWeave), "weave", look.weave);
+    spawn_node_model_input_byte(world, e, zox_id(PinWearThread), "thread", look.thread);
     return e;
 }
 
@@ -51,17 +54,18 @@ static entity spawn_node_model_part_default(ecs* world) {
 
 // where the cloth ends on a part painted voxel, 0 cut off, tall blueprint voxels of it: each arm or leg at its own end, the chest and
 //  hips at the trunk's. high 0: its low end (a hem, a cuff), 1: its high one (a waistband). hold 1: it's tight on the body there, the
-//  wear node before it hung with that end held
-entity spawn_node_model_edge(ecs* world, byte part, byte voxel, byte high, float tall, byte hold) {
+//  wear node before it hung with that end held. stitch: the voxel of a row of stitches beside it, 0 none
+entity spawn_node_model_edge(ecs* world, byte part, byte voxel, byte high, float tall, byte hold, byte stitch) {
     const entity e = spawn_node_model(world, prefab_node_model, zox_id(ModelEdgeNode));
     spawn_node_model_input_byte(world, e, zox_id(PinA), "voxel", voxel);
     spawn_node_model_input_byte(world, e, zox_id(PinWearPart), "of", part);
     spawn_node_model_input_byte(world, e, zox_id(PinWearEnd), "end", high);
     spawn_node_model_input(world, e, zox_id(PinWearTall), "tall", zox_id(FloatValue), &tall);
     spawn_node_model_input_byte(world, e, zox_id(PinWearHold), "hold", hold);
+    spawn_node_model_input_byte(world, e, zox_id(PinWearStitch), "stitch", stitch);
     return e;
 }
 
 static entity spawn_node_model_edge_default(ecs* world) {
-    return spawn_node_model_edge(world, wear_arm, 1, 0, 1, 0);
+    return spawn_node_model_edge(world, wear_arm, 1, 0, 1, 0, 0);
 }

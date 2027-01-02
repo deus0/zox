@@ -74,10 +74,7 @@ Characters, bodies, physics, combat: features to do, by module. The near queue i
   match. First one long lock on a bare head that turns
 - [ ] war paint (2026-12-31), once the new people are in the game: stripes, a band over the eyes, a handprint, painted on the skin by the same `mark` lines that paint eyes. A file each, worn over the skin
   as hair is, so it goes on anyone and shows where clothes don't. Its colours and shapes by a tribe, a guard's town or a player's own pick, and it washes off in water
-- [ ] Eve's hair, parked 2026-12-31 until she's in the game. It sits close to her head now and its locks can be told apart, but it doesn't look good: pits, ragged edges, small holes. More numbers
-  won't fix that. Each lock is stamped into the voxels over the ones before it. Next try: lay all locks out first and make one smooth shape of them, as her skin is made, so two locks meet in a clean crease
-- [ ] Adam's polish (2026-12-31, for later, with her eyes, hair and the clothes): his short hair hangs to his shoulders, over his face, its locks thick as ropes. The backs of his
-  thighs are too straight
+- [ ] Adam's polish (2026-12-31, for later): the backs of his thighs are too straight
 - [ ] hair that grows by itself (2026-12-31), after today's locks look good: from roots over the scalp, each strand by its length, its weight, how curly it is and what it lies on, and strands near each other
   gather into locks. Then a haircut is a cut, the growing spell only adds length ([skills.md](../design/skills.md#hair-growth)), and genes set the rest
 - Crouch polish (doc/modules/bones.md, tst crouch, bash bsh/tools/walk.sh)

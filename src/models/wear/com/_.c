@@ -19,6 +19,8 @@ zox_tag(PinWearStiff);
 zox_tag(PinWearFolds);
 zox_tag(PinWearShade);
 zox_tag(PinWearJoined);
+zox_tag(PinWearWeave);
+zox_tag(PinWearThread);
 zox_tag(PinWearPart);
 zox_tag(PinWearFrom);
 zox_tag(PinWearTo);
@@ -27,6 +29,7 @@ zox_tag(PinWearFill);
 zox_tag(PinWearEnd);
 zox_tag(PinWearTall);
 zox_tag(PinWearHold);
+zox_tag(PinWearStitch);
 
 static void zox_components_wear(ecs* world) {
     zoxd_tag(ModelWearNode);
@@ -46,6 +49,8 @@ static void zox_components_wear(ecs* world) {
     zoxd_tag(PinWearFolds);
     zoxd_tag(PinWearShade);
     zoxd_tag(PinWearJoined);
+    zoxd_tag(PinWearWeave);
+    zoxd_tag(PinWearThread);
     zoxd_tag(PinWearPart);
     zoxd_tag(PinWearFrom);
     zoxd_tag(PinWearTo);
@@ -54,4 +59,5 @@ static void zox_components_wear(ecs* world) {
     zoxd_tag(PinWearEnd);
     zoxd_tag(PinWearTall);
     zoxd_tag(PinWearHold);
+    zoxd_tag(PinWearStitch);
 }

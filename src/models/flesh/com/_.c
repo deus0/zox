@@ -103,6 +103,7 @@ zox_tag(ModelWholeLink);        // a model that is cut out of this whole body on
 #include "cover.c"
 #include "mark.c"
 #include "strand.c"
+#include "lock.c"
 #include "feature.c"
 #include "body.c"
 
@@ -201,5 +202,6 @@ static void zox_components_flesh(ecs* world) {
     zoxd_arrayd(ModelStrands);
     zoxd_arrayd(ModelStrokes);
     zoxd_arrayd(ModelSmooths);
+    zoxd_arrayd(ModelLocks);
     zoxd(ModelBody);
 }
