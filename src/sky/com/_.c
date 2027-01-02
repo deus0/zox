@@ -21,10 +21,12 @@ zoxc_custom(MaterialSky);
 
 zox_tag(Cloud);
 zoxc_float3(CloudCentre);    // on a realm: where its clouds wrap round (the listening camera), set once it has clouds
-zox_tag(Sun);                // a light source in the sky, a child of its realm (pre/sun.c)
+zox_tag(Sun);                // a light source in the sky, a child of its realm, at its Position3D (pre/sun.c)
 zox_tag(GenerateSuns);  // a realm's suns to make: its work
 zoxc_float(DayLength);       // seconds of its day, by its realm's clock
 zoxc_float(DayStart);        // its time of day as its realm's clock starts: 0 midnight, 0.5 noon
+zoxc_float(OrbitRadius);     // how far it is from the middle of its realm's terrain, blocks
+zoxc_float(OrbitTilt);       // radians its path leans from straight overhead
 
 void zox_components_sky(ecs* world) {
     zoxd_nf_link(Skybox);
@@ -44,4 +46,6 @@ void zox_components_sky(ecs* world) {
     zoxd_tag_event(GenerateSuns);
     zoxd_float(DayLength);
     zoxd_float(DayStart);
+    zoxd_float(OrbitRadius);
+    zoxd_float(OrbitTilt);
 }

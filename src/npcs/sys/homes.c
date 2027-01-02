@@ -59,7 +59,7 @@ void npc_day_system(iter* it) {
         }
         const float scale = navi_reader(world, terrain).scale;
         const TownHome h = town_home(world, house);
-        const byte night = npc_is_night(world, e, zox_get_link(world, terrain, RealmLink));
+        const byte night = npc_is_night(world, e, terrain);
         const int3 bed = home_bed_stand_at(&h, npc_bed(world, e, house));
         const int3 feet = navi_feet(position->value, bounds->value, scale);
         const int3 to = night ? bed : real_position_to_block_position(spot->value, scale);

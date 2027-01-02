@@ -7,7 +7,7 @@ static int npc_says_day(ecs* world, entity npc, char* text, int size) {
     if (zox_getv(npc, Behaviour) != zox_behaviour_path || !zox_valid(zox_get_link(world, npc, HomeLink)) || !zox_valid(terrain)) {
         return 0;
     }
-    return snprintf(text, size, npc_is_night(world, npc, zox_get_link(world, terrain, RealmLink)) ? "home for the night" : "out for the day");
+    return snprintf(text, size, npc_is_night(world, npc, terrain) ? "home for the night" : "out for the day");
 }
 
 static int npc_says_home(ecs* world, entity npc, char* text, int size) {

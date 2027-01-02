@@ -19,6 +19,8 @@
 //  - --view-character-parts: parts.bmp alone, the first kind from its front and its Parts window open beside it
 //  - --view-character-turn <frames>: in place of its pictures the camera once round the first kind, as if it turned, frame_<n>.bmp, seen as view_model sees a model (picture.c), and
 //    <kind>.voxels, its body as it was put together, for that to draw
+//  - --view-character-day <frames>: in place of its pictures a day of its realm's sun gone by from every side, frame_<n>.bmp from midnight, what's behind as light as
+//    the sky
 //  - --view-character-bare: each body without its clothes, then itself in them under it
 //  - --view-character-painted: its skin painted by the bones that move it (paint_weights)
 //  - --view-character-joints: in place of its pictures each body in every way its joints go (parts/dbg/joint_poses.c): what
@@ -35,6 +37,7 @@
 #define view_character_turn_at 0.45f
 #define view_character_turn_tall 1.04f
 #define view_character_turn_down 0.0524f
+#define view_character_day_wait 4       // frames at an hour, till every panel is lit by it
 #define view_character_fill 0.85f      // of a panel's height, one as tall as its blocks
 #define view_character_wide 0.62f       // of its blocks' height, the most it is wide (its arms, a step)
 #define view_character_ground 20        // lines ahead
@@ -45,7 +48,7 @@ static const color view_character_behind = { 118, 126, 136, 255 };
 static const color view_character_line = { 92, 99, 108, 255 };
 
 enum { view_character_opens, view_character_generates, view_character_builds, view_character_stands, view_character_moves,
-    view_character_rests, view_character_steps, view_character_changes, view_character_parts, view_character_turns, view_character_ends };
+    view_character_rests, view_character_steps, view_character_changes, view_character_parts, view_character_turns, view_character_days, view_character_ends };
 
 typedef struct {
     char kinds[200], out[200], holds[64];
@@ -61,6 +64,7 @@ typedef struct {
     byte joints;            // its joints' poses, not its pictures
     byte parts;             // parts.png too: the first kind with its Parts window open beside it
     int turn;               // how many frames it turns in, not its pictures
+    int day;                // how many frames a day goes by in, not its pictures
     byte clip;              // its frames wanted, not its pictures
     byte panel;             // one of view_character_panel_names alone, from 1
     byte across;            // a kind's panels, 0 a row of them in its pictures, what makes them biggest in a clip
@@ -338,6 +342,9 @@ static void view_character_open_row(ecs* world, ViewCharacter* view, byte row) {
             viewport_grid_cell(row * angles + i, across, view->count * angles / across));
         zox_setv(camera, Color, view_character_behind);
         view->cameras[row * angles + i] = camera;
+        if (view->day) {
+            zox_link(world, camera, RealmLink, view->realm);
+        }
         for (int j = -2; j <= view_character_ground; j++) {
             const entity line = spawn_line3_alpha(world, (float3) { at.x - view_character_ground_wide * block, ground, at.z + j * block },
                 (float3) { at.x + view_character_ground_wide * block, ground, at.z + j * block }, 3, 0, view_character_line);
@@ -417,6 +424,17 @@ static void view_character_open_parts(ecs* world, const ViewCharacter* view) {
     zox_unlink(world, dbg_player, CharacterLink, view->npcs[0]);
 }
 
+// its realm's hour by how many frames there are, and what's behind it as light
+static void view_character_hour(ecs* world, const ViewCharacter* view) {
+    realm_hour_set(world, view->realm, view->shots * 24.0 / view->day);
+    for (byte i = 0; i < view->count * view_character_angles(view); i++) {
+        const float3 light = zox_getv(view->cameras[i], SkyTint);
+        const color behind = view_character_behind;
+        zox_setv(view->cameras[i], Color, ((color) { (byte) (behind.r * fminf(light.x, 1)), (byte) (behind.g * fminf(light.y, 1)),
+            (byte) (behind.b * fminf(light.z, 1)), 255 }));
+    }
+}
+
 // a frame of it: the stage it's at next
 static byte view_character_stage(ecs* world, ViewCharacter* view) {
     byte built = 1;
@@ -471,6 +489,13 @@ static byte view_character_stage(ecs* world, ViewCharacter* view) {
             if (view->clip) {
                 return view_character_moves;
             }
+            if (view->day) {
+                for (byte i = 0; i < view->count; i++) {
+                    zox_remove(view->npcs[i], Npc);     // no looking around
+                    zox_setv(get_skeleton(world, view->npcs[i]), LookAround, float2_zero);
+                }
+                return view_character_days;
+            }
             view_shoot(view->out, "idle");
             return view->crowd ? (view->res[0] ? view_character_changes : view_character_ends) : view_character_steps;
         case view_character_changes:
@@ -490,6 +515,15 @@ static byte view_character_stage(ecs* world, ViewCharacter* view) {
             }
             view_shoot_frame(view->out, &view->shots);
             return view->shots >= view->turn ? view_character_ends : view_character_turns;
+        case view_character_days:
+            if (view->frames % view_character_day_wait) {
+                return view_character_days;
+            }
+            if (view->frames) {
+                view_shoot_frame(view->out, &view->shots);
+            }
+            view_character_hour(world, view);
+            return view->shots >= view->day ? view_character_ends : view_character_days;
         case view_character_moves:
             view_shoot_frame(view->out, &view->shots);
             view->phase = view_character_phase(world, view);
@@ -583,6 +617,8 @@ static void process_launch_view_character(iter* it) {
         } else if (!strcmp(argv[1], "--view-character-turn")) {
             view->turn = int_max(1, atoi(argv[2]));
             view->panel = 1;
+        } else if (!strcmp(argv[1], "--view-character-day")) {
+            view->day = int_max(1, atoi(argv[2]));
         } else if (!strcmp(argv[1], "--view-character-joints")) {
             view->joints = 1;
         } else if (!strcmp(argv[1], "--view-character-crowd")) {
@@ -614,7 +650,7 @@ static void spawn_view_character(ecs* world) {
     static const char* launch_args[] = { "--view-character", "--view-character-out", "--view-character-seed", "--view-character-builds",
         "--view-character-panel", "--view-character-frames", "--view-character-holds",
         "--view-character-layout", "--view-character-bare", "--view-character-painted", "--view-character-joints",
-        "--view-character-crowd", "--view-character-faces", "--view-character-res", "--view-character-parts", "--view-character-turn" };
+        "--view-character-crowd", "--view-character-faces", "--view-character-res", "--view-character-parts", "--view-character-turn", "--view-character-day" };
     spawn_launch_args(world, zox_lookup(world, "npcs"), launch_args, sizeof(launch_args) / sizeof(*launch_args));
     zox_on_add(process_launch_view_character, [none] args.ArgInvoke);
     const entity e = zox_new();

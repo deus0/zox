@@ -25,6 +25,11 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
   monitor and rotation code never finished. Kept: the arrow and particles at a player's spawn (`player_characters/sys/spawn.c`), to check a new device at a glance
 - 2027-01-02 [parts] a restored character puts its worn gear back on the workers (`character_restored_equips_system`, `zoxp_contacts`), in the frame its state gets there: it was the
   frame after, when its first bones could already be up without the gear (tst `restored_equips`)
+- 2027-01-02 [sky] a sun is a body with a place: it goes round the land on a tilted orbit (`sun_orbit_system`), and its light comes from where it is to where the terrain is, so models and people are lit from the
+  east at dawn, low and warm, and from the west at dusk. `/hour 18` sets the time of day, in the terminal or the control pipe ([sky.md](../modules/sky.md), tst `sun_orbit`)
+- 2027-01-02 [chunks] a game at Character Res 6 stood still once a shop was stocked: a model's box was found by asking each of its voxels, by a byte that never gets to 256, a coat's size there. It's read
+  by the tree's own nodes now (`octree_filled_bounds`, tst `vox_bounds`)
+- 2027-01-02 [lights] cloth a voxel thick has no dark dots in the studio light: a sheet is looked at from further off, and what faces another way than all round it is turned (tst `light_sheet`)
 - 2027-01-02 [lights] models and people are lit as their turntables are: a sun and a fill by how the whole surface curves, and how much of the sky each place sees, from a box of each
   model's voxels on the gpu. On by default on a PC: a town stood at 101 fps with it and 94 without, its slowest frame 12 ms and 13. `--nostudiolight` is the light from before. Its
   code is lights' sub module `studio` ([rendering.md](../modules/rendering.md#studio-light), tst light_volume, light_sheet)

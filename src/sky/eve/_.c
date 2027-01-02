@@ -77,7 +77,11 @@ static void game_sky_state_event(iter* it) {
     }
 }
 
+#include "hour.c"
+
 static void zox_events_sky(ecs* world) {
+    zox_on_add(hour_app_event, [none] apps.App, [none] core.Initialize);
+    zox_on_add(hour_arg_event, [none] args.ArgInvoke);
     zox_on_add(sky_blend_start_event, [none] sky.SkyBlendStart);
     zox_observer(sky_blend_event, EcsOnSet, [in] sky.SkyBlend);
     zox_on_add(material_sky_ready_event, [none] rendering.MaterialReady, [none] sky.MaterialSky);

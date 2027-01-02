@@ -18,6 +18,7 @@ Commands start with `/`:
 
 - `/help` lists the commands available in the current build.
 - `/set <setting> <value>` changes a named setting, with its normal bounds checked.
+- `/hour <0 to 24>` sets the time of day: 6 dawn, 12 noon, 18 dusk.
 - `/toggle <setting>` switches a boolean setting.
 - `/give skill me <skill>`, `/give item me <item> [count]` give the player's character a realm skill or item
   (`play_dead`: `_` for a space), as play gives them ([skills.md](../modules/skills.md)).

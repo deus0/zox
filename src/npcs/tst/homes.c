@@ -62,7 +62,7 @@ static void zox_tst_homes_clock(ecs* world, float time_of_day) {
 
 static float zox_tst_homes_light(ecs* world) {
     float3 light = float3_zero, towards, color;
-    realm_sky_light(world, zox_tst_homes_realm, &light, &towards, &color);
+    realm_sky_light(world, zox_tst_homes_realm, zox_tst_homes_terrain, &light, &towards, &color);
     return float_max(light.x, float_max(light.y, light.z));
 }
 
@@ -194,7 +194,7 @@ static byte zox_tst_homes_ready(ecs* world) {
             if (light < 0.55f && zox_tst_homes_nights < 0) {
                 zox_tst_homes_nights = 0;
                 for (entity e = 1; e <= 100; e++) {
-                    zox_tst_homes_nights += npc_is_night(world, e, zox_tst_homes_realm);
+                    zox_tst_homes_nights += npc_is_night(world, e, zox_tst_homes_terrain);
                 }
                 zox_tst_check(zox_tst_homes_nights > 25 && zox_tst_homes_nights < 75, "half way into dusk it's night to [%i] of 100, not about half",
                     zox_tst_homes_nights);

@@ -22,8 +22,10 @@ Done (2026-11-27):
 - Its time of day is the realm's `ClockTime` over its day length from its start: 0 midnight, 0.5 noon. Nothing
   stores it, and it holds while the realm's paused.
 - `camera_sky_system` (src/sky/sys/camera_sky.c): each camera's realm (its streamer's terrain's) sums its suns into
-  the camera's `SkyTint` (at least `sky_night_tint`, a dark blue) and `SunDirection` (the brightest's). Warm and low
+  the camera's `SkyTint` (at least `sky_night_tint`, a dark blue) and `SunDirection` (from the terrain to the brightest). Warm and low
   at sunrise and sunset, none under the horizon.
+- A sun is a body with a place (2027-01-02): it goes round the land on a tilted orbit (`OrbitRadius`, `OrbitTilt`, `sun_orbit_system`), and
+  the light comes from where it is to where the terrain is. `/hour 18` in the terminal sets the time of day.
 - The camera's view block (doc/howto/shaders.md) carries them: terrain (cpu and gpu meshes), vox models, minivoxes,
   skeletons, clouds, lit meshes and the sky take it; the fog colour is darkened by it. Glowing colours keep their
   light, the 3D uis are unlit (`textured3D_unlit.vert`).

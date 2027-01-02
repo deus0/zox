@@ -70,7 +70,7 @@ byte zox_tst_sky_day_ready(ecs* world) {
     zox_tst_progress(i * 10 + zox_tst_sky_day_settled);
     zox_tst_waiting = "the camera and sky at each time of day";
     const float time_of_day = zox_tst_sky_day_of[i];
-    const float3 sun = sun_direction_at(time_of_day);
+    const float3 sun = float3_normalize(orbit_position_at(time_of_day, sun_orbit, sun_tilt));
     const float3 look = sun.y > 0 ? sun : float3_up;
     zox_setv(zox_tst_sky_day_realm, ClockTime, (time_of_day - sun_day_start + 1) * sun_day_length);
     const float4 rotation = camera_look_at(float3_zero, look);
