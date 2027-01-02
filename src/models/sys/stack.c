@@ -50,6 +50,9 @@ static byte model_step(ecs* world, ModelRun* run, const StackRun* s, entity vox)
     if (zox_has(node, NodeRepeat)) {
         return model_repeat_step(world, run, s, vox);
     }
+    if (model_kind_step(world, run, s, vox)) {
+        return 0;
+    }
     if (model_fill_node(world, node)) {
         model_fill_step(world, run, s, vox);
     } else if (zox_has(node, ModelPaintNode) || zox_has(node, ModelSprinkleNode) || zox_has(node, ModelSpeckleNode) ||
@@ -72,8 +75,6 @@ static byte model_step(ecs* world, ModelRun* run, const StackRun* s, entity vox)
         model_leds_step(world, s, vox);
     } else if (zox_has(node, ModelRuneNode)) {
         model_rune_step(world, s, vox);
-    } else if (block_node(world, node)) {
-        model_block_step(world, run, s, vox);
     } else if (block_pattern_node(world, node)) {
         model_block_pattern_step(world, run, s, vox);
     } else if (zox_has(node, ModelSurfaceNode)) {

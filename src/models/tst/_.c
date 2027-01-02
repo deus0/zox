@@ -17,6 +17,7 @@
 #include "creepers.c"
 #include "decay.c"
 #include "block_vox_graphs.c"
+#include "block_kinds.c"
 #include "surfaces.c"
 #include "block_motif.c"
 #include "gravity_cube_model.c"
@@ -96,6 +97,7 @@ void zox_tsts_models() {
     zox_tst_add("model_decay", zox_tst_maths_ready, zox_tst_model_decay_check, 10);
     zox_tst_add("block_vox_graphs", zox_tst_block_vox_graphs_ready, zox_tst_block_vox_graphs_check, 30);
     zox_tst_set_args("block_vox_graphs", "--window 128x128");
+    zox_tst_add("block_kinds", zox_tst_block_kinds_ready, zox_tst_block_kinds_check, 30);
     zox_tst_add("block_motif", zox_tst_block_motif_ready, zox_tst_block_motif_check, 30);
     zox_tst_add("furniture_surfaces", zox_tst_furniture_surfaces_ready, zox_tst_furniture_surfaces_check, 30);
     zox_tst_add("vox_see_through", zox_tst_vox_see_through_ready, zox_tst_vox_see_through_check, 30);

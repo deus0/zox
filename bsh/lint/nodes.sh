@@ -94,7 +94,8 @@ What the nodegraphs' code does that it shouldn't. Written by \`bash bsh/lint/nod
 ## Pins with a tag of their own
 
 A node's pin needs no component to say which one it is. Its type is a tag, an input or an output (\`NodeInput\`, \`NodeOutput\` now, to be
-\`InputPin\`, \`OutputPin\`), an input links to a graph variable or an output, and its name (\`ZoxName\`) tells it from the node's others
+\`InputPin\`, \`OutputPin\`), an input links to a graph variable or an output, and its place among its node's inputs tells which it is, as a
+function's arguments. The value on it is its default and says its type. A stack has the links as indices, a name is what the editor and a file show
 (decided 2027-01-02).
 
 - [${count}] tags, [${few}] of them used in two places or fewer: where its file's word is read and its node's step

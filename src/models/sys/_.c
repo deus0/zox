@@ -8,6 +8,7 @@
 #include "size.c"
 #include "end.c"
 #include "block.c"
+#include "block_kinds.c"
 #include "block_patterns.c"
 #include "surface.c"
 #include "settings.c"

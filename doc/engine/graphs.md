@@ -5,6 +5,8 @@ The feature: [design/graphs.md](../design/graphs.md). Modules: [nodes.md](../mod
 
 ## Running
 
+- a graph runs node by node (a process), or by its stack: the graph compressed for speed, made from it. Both stay (decided 2027-01-02): [the two
+  ways](../modules/nodes.md#how-a-graph-runs)
 - texture and vox graphs run as stacks: a graph compiled once into a list of steps (GraphStack on the graph, rebuilt
   when it's marked Dirty by an edit), run on a texture's or model's data with its variables read into a local array;
   pending generations drained within a frame budget (textures 2 ms, models 4 ms: a realm's 232 models about 1 ms each),

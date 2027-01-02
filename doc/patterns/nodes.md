@@ -7,8 +7,10 @@ A node is a function with:
 - a kind tag (`ModelFillNode`) saying which function
 - an output: `NodeLink` to its next node
 
-Model and texture graphs run as stacks: the chain compiles to steps and the module's runner calls each kind's step
-function (models/sys/stack.c, textures/sys/draw.c), nothing added per run. Dialogue and quests run as processes (below).
+Model and texture graphs run by their stacks, the graph compressed for speed: the chain compiles to steps and the module's runner calls
+each kind's step function (models/sys/stack.c, textures/sys/draw.c), nothing added per run. Dialogue and quests run as processes
+(below). That function is on the kind's tag ([how a graph runs](../modules/nodes.md#how-a-graph-runs)), never found by asking a node for
+each kind by turns.
 
 ## A node's settings are input pins
 

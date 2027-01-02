@@ -1,6 +1,6 @@
 # Nodes
 
-Node graphs: a process walks from node to node. Dialogue and quests use them, and models are built with them.
+Node graphs: dialogue and quests, textures, models and sounds are made with them. What a node is: [design/nodes.md](../design/nodes.md).
 
 [src/nodes](../../src/nodes)
 
@@ -12,7 +12,7 @@ A rough map of the content built from graphs, to see what a change to nodes touc
 |---|---|---|---|
 | Quest giver dialogue | speech, has quest branches, Accept and Decline options, give and hand in actions | [quests/ins/dialogue.c](../../src/quests/ins/dialogue.c), [quests/ins/nodes.c](../../src/quests/ins/nodes.c), its lines in [zoxel/src/story/sys/quests.c](https://github.com/deus0/zoxel/blob/master/src/story/sys/quests.c) | a dialogue process, talking to an npc ([controllers3/sys/dialogue_begin.c](../../src/controllers/controllers3/sys/dialogue_begin.c)) |
 | Plain dialogue | a line of speech per node | [dialogues/ins/tree.c](../../src/dialogues/ins/tree.c) | the same |
-| Body parts | head, chest, hips, limbs: size, colours, boxes, eyes | [parts/ins](../../src/parts/ins) (head.c, chest.c, hips.c, limb.c), from [zoxel/src/characters/sys/body_parts.c](https://github.com/deus0/zoxel/blob/master/src/characters/sys/body_parts.c) | a model process per part ([parts/ins/realm.c](../../src/parts/ins/realm.c)) |
+| Body parts | head, chest, hips, limbs: size, colours, boxes, eyes | [parts/ins](../../src/parts/ins) (head.c, chest.c, hips.c, limb.c), from [zoxel/src/characters/sys/body_parts.c](https://github.com/deus0/zoxel/blob/master/src/characters/sys/body_parts.c) | its stack, a model per part ([parts/ins/realm.c](../../src/parts/ins/realm.c)) |
 | Clothes | shirt and gear: shapes filled, hollowed, bevelled, painted | [parts/ins/clothes.c](../../src/parts/ins/clothes.c) | the same |
 | Slimes | a coloured blob | [models/ins/slime.c](../../src/models/ins/slime.c), from [zoxel/src/characters/sys/characters.c](https://github.com/deus0/zoxel/blob/master/src/characters/sys/characters.c) | `spawn_blueprint_models_materials`, a variant each |
 | Critters (chooks, pengus) | size, wfc, mutate | [models/wfc/ins/node.c](../../src/models/wfc/ins/node.c), from zoxel/src/characters/sys/characters.c | `spawn_blueprint_models`, 4 variants each |
@@ -22,10 +22,30 @@ A rough map of the content built from graphs, to see what a change to nodes touc
 | Items (cookies) | spawn vox (its blueprint to a model variable), bake texture (the model to a texture variable, at its icon depth), spawn item (PinA model, PinB texture), consumable (its stat and value) | [items/consumables/ins/graph.c](../../src/items/consumables/ins/graph.c), from [zoxel/src/items/sys/food.c](https://github.com/deus0/zoxel/blob/master/src/items/sys/food.c) | `item_graph_run`, its stack all at once as the realm's items step calls it (the item there that frame) |
 | Models' icons (cookies, potions, coins, swords, body parts, gear) | clear, glow, model bake, shade, outline ([below](#model-icons)) | [meshing3/pre/model_icon.c](../../src/meshing/meshing3/pre/model_icon.c) | each icon's texture its stack, once its model is made ([textures/sys/draw.c](../../src/textures/sys/draw.c)) |
 | The organ's base sound | oscillators and a mix ([audio.md](audio.md#sound-graphs)) | [sounds/ins/graph.c](../../src/sounds/ins/graph.c) | its stack, once a realm ([sounds/sys/graph.c](../../src/sounds/sys/graph.c)) |
-| Generic models | a type's graph | [models/fun/nodegraph.c](../../src/models/fun/nodegraph.c) | a model process |
+| Generic models | a type's graph | [models/fun/nodegraph.c](../../src/models/fun/nodegraph.c) | its stack, on each model ([models/sys/stack.c](../../src/models/sys/stack.c)) |
 
 Icons of blueprint models (item icons) wait on their graphs: an icon is drawn once its model's `Generating` is gone. Each is a `NodeGraph` entity (models: `spawn_model_graph`, dialogues: `spawn_dialogue_tree_texts` and the quest
 giver's, their graph tagged `Dialogue`).
+
+## How a graph runs
+
+The graph is the thing itself: nodes, their pins and the links between them. It's what is made, edited, saved and looked at.
+There are two ways to run one, and both stay (decided 2027-01-02):
+
+| | Node by node | By its stack |
+|---|---|---|
+| What it is | a process at one node at a time, `Begin` as it gets to each | the same graph compressed for speed: its steps in a list (`GraphStack`), its pins' sources found once |
+| For | what takes time or waits: talk, quests | many small steps at once: textures, models, sounds |
+| Costs | commands and frames for each node | nothing added for each step |
+| Code | [sys/next.c](../../src/nodes/sys/next.c) | [fun/stack.c](../../src/nodes/fun/stack.c), run by each module's system |
+
+- A stack is made from its graph and made again after an edit. It's never saved, and nothing is only in it
+- **What a kind does is on its kind's tag**, as how it's written is (`NodeLine`), so either way finds the same function there:
+  a number node's sum (`NodeNumber`), a model node's step (`ModelNodeStep`), and what it draws, if that's voxels (`ModelNodeDraw`)
+- So far that's the number nodes and the block nodes ([models/sys/block_kinds.c](../../src/models/sys/block_kinds.c)). The other
+  model nodes and the textures' are still found by asking a node for each kind by turns
+- Still to come: model and texture graphs node by node (nothing of theirs hears `Begin`, so they need their stack today), and
+  the heavy kinds on worker threads, as wfc and wear are ([todo/nodes.md](../todo/nodes.md))
 
 ## Pieces
 
@@ -90,18 +110,18 @@ so has quest always took its true path (`tst node_graphs` checks this).
 ## A process's life
 
 ```text
-spawned (PreInitialize) → Initialize → node_start_system: current = its first node, Begin
+spawned (NodeStart) → node_start_system: current = its first node, Begin
 → the node does its thing
-→ TriggerEnd → next_node_system: current = NextNodeLink, or the node's first NodeLink, Begin
+→ delayed_node_end (NodeEnd) → next_node_system: current = NextNodeLink, or the node's first NodeLink, Begin
 → ...
-→ no next node: TriggerExit → the process is deleted
+→ no next node: Exit → the process is deleted
 ```
 
 - `Begin` is added each time a process moves to a node, with that node current. **Hook node events on
   `Begin`**, i.e. `zox_on_add(my_event, [none] nodes.NodeRun, [none] core.Begin)`.
 - Don't hook them on `Update`. An add event only fires when the tag wasn't already there, and a process
   dirtied again keeps its `Update`, so the event is missed.
-- Something ends a node by adding `TriggerEnd` to the **process** (not the node, nodes are shared by every process).
+- A node is ended on its **process** (not the node, nodes are shared by every process): `delayed_node_end(world, process)`.
   Speech waits for the player's next press. Checks and actions end themselves:
   `delay_event(world, &delayed_node_end, process, 0.05)`.
 
@@ -121,20 +141,30 @@ should always choose.
 
 ## Adding a node type
 
+One that waits or acts (dialogue, quests):
+
 1. A tag for it, and a spawn function that instances `prefab_node` (or a prefab child of it) with the tag.
 2. An event on `Begin` that checks the process's current node has your tag, does its work, and ends the
    node (or picks a branch with `NextNodeLink`).
 3. A test: build a small graph in a test and walk it, like `tst node_graphs` or `tst quest_dialogue`.
 
+One that draws in a block's voxels:
+
+1. A tag for it (models/com), and its line in a graph's file (`set_model_lines`, [models/io/lines.c](../../src/models/io/lines.c)).
+2. What it draws, a function of a `ModelDraw` (the voxels, their colours, its palette's range, the run's random state), and its
+   place in `set_block_steps` ([models/sys/block_kinds.c](../../src/models/sys/block_kinds.c)). One that makes a palette instead
+   has a step there.
+3. A test: a graph with it, the same voxels from the same seed, like `tst block_vox_graphs`.
+
 ## Model nodes
 
 A model blueprint is a node graph run on a model: `spawn_blueprint_models(world, parent, graph, seed, name, depth,
-variants)` makes a model group and runs one process per variant, each with its own seed, so every node runs on every
+variants)` makes a model group and runs the graph on each variant (`ModelRun`, by its stack), each with its own seed, so every node runs on every
 variant. Nodes go between the first (size) and the last (end): more nodes there are modifiers (colours, eyes).
 
 | Node | Does |
 |---|---|
-| size | the variant's box, a seeded ratio of the blueprint's length from its "min" (`PinSize`) to its "max" (PinA), its process's "size" variable; "same xz" and "same xy" (PinB, PinC) 1 for those two sides alike |
+| size | the variant's box, a seeded ratio of the blueprint's length from its "min" (`PinSize`) to its "max" (PinA), its run's "size" variable; "same xz" and "same xy" (PinB, PinC) 1 for those two sides alike |
 | colors | adds "count" (`PinCount`) shades of a colour: its "color" (`PinColor`), one seeded from "low" to "high" (PinB, PinC: hue, saturation, value; dark metal, neon), or with neither any seeded one; "complement" (PinA) 1 the contrast of the model's first |
 | fill / box / paint | an ellipsoid or box of its "voxel" (PinA), or paints solid voxels |
 | fill shape | fills every box from its "shape" input with its "voxel" (PinA), including unions and scaled outputs |

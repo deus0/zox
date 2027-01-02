@@ -98,6 +98,29 @@ typedef struct {
 } ModelRun;                 // a model's graph run by its stack (sys/stack.c), on the model till it's done; its own
                             //  values its model's variables (model_run_set)
 zoxc_custom(ModelRun);
+// on a model node's kind: what its step does on a run's vox (sys/block_kinds.c)
+typedef void ModelStepWork(ecs* world, ModelRun* run, const StackRun* s, entity vox);
+typedef struct {
+    ModelStepWork* step;
+} ModelNodeStep;
+zoxc_custom(ModelNodeStep);
+// what a kind that draws voxels is given: its vox's, its palette's range and dark (voxels), its run's random state
+typedef struct {
+    ecs* world;
+    const StackRun* s;
+    entity vox;
+    VoxelNode* voxels;
+    ColorRGBs* colors;
+    byte depth, dark;
+    byte2 range;
+    uint random;
+} ModelDraw;
+typedef void ModelDrawWork(ModelDraw* draw);
+// on such a kind: what it draws
+typedef struct {
+    ModelDrawWork* draw;
+} ModelNodeDraw;
+zoxc_custom(ModelNodeDraw);
 typedef struct {
     entity graph;
     byte step;                  // its next, once the graph in it is done
@@ -267,6 +290,8 @@ void zox_components_models(ecs* world) {
     zoxd_tag(ModelHueNode);
     zoxd_tag(ModelStemsNode);
     zoxd(ModelRun);
+    zoxd(ModelNodeStep);
+    zoxd(ModelNodeDraw);
     zoxd_arrayd(ModelRunShapes);
     zoxd_arrayd(ModelRunLevels);
     zoxd(ModelRunReport);

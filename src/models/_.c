@@ -98,6 +98,7 @@ void import_models(ecs* world) {
     node_graph_spawn_new = spawn_model_graph_edited;              // and its New > Graph
     spawn_file_type_voxes(world);
     set_model_lines(world);
+    set_block_steps(world);
     spawn_file_type_graphs(world);
     zox_events_models(world);
     static const char* launch_args[] = { "--noblockvoxes", "--nominivoxes", "--nodegraph-tool", "--models-nodegraph-tool", "--block-res",
