@@ -125,8 +125,8 @@ by `bash bsh/devops/module_deps_doc.sh`, a picture of it by `bash bsh/docs/modul
 | Folder | Holds |
 |---|---|
 | `_.c` | the module header comment, includes, and `import_<module>(world)` |
-| `com/` | components and tags (`zoxc_*` declares, `zoxd_*` defines) |
-| `dat/` | plain C structs and data |
+| `com/` | components and tags (`zoxc_*` declares, `zoxd_*` defines), of types there are already. A struct a component is made of has a file of its own, so `com/_.c` shows what the module has |
+| `dat/` | plain C structs that are no component, and constants and tables |
 | `set/` | module defaults and configuration |
 | `pre/` | prefabs (templates for new entities) |
 | `ins/` | instancing: `spawn_*` functions that create entities from prefabs |

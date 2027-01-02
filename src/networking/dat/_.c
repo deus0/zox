@@ -101,3 +101,5 @@ typedef struct {
     int at;
     byte ok;
 } PacketReader;
+#include "endpoint.c"
+#include "hosted.c"

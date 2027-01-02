@@ -26,13 +26,14 @@ The example the others follow, made right before they start:
 - [ ] a kind told in one place: its function, its pins and their defaults. Today voronoi's are in three files (nod/noise.c, its line in io/lines.c, its pin's
   name again in ins/block_graphs.c)
 - [ ] its [pins](#pins) the new way: held (2027-01-02), the 8 tags the blocks use are read in 12 modules, so a pass of its own and not a part of this
-- [ ] `ModelDraw` gone: nine values about a model handed to what draws as one struct, kept among the components (com) though it isn't one. Left as it is for now
-  (2027-01-02). One way: every kind a step (`ModelNodeStep`) that gets its own voxels, lock and random state from helpers in fun/block.c, so `ModelNodeDraw`
-  goes too
+- [ ] `ModelDraw` gone (com/node_draw.c): a second copy of what the model has as components (`VoxelNode`, `ColorRGBs`, `NodeDepth`) and its run. A system gets
+  them by its fields (`zox_sys_in`, `zox_sys_i`) and hands plain values on. `ModelNodeDraw` goes too, every kind a step (`ModelNodeStep`)
+- [ ] `ModelRun`'s 13 values components of their own, of types there are already (`Seed`, links)
 
 ## Then the other modules
 In this order, each kind's function on its tag, in the module's `nod` folder:
-- [ ] sounds (`sound_step`, 10 kinds)
+- [ ] sounds (`sound_step`, 10 kinds), next, as the cleaner example (2027-01-02): its `nod` folder, a kind's function given plain values from its system's fields
+  (`SoundStep` is a plain struct, in dat), its samples compared exactly. Only the editor reads its pins besides
 - [ ] textures (`texture_step`, 13, `texture_value_step`, 8): the list other modules add their kinds to (`add_texture_step`, 32 at most, kept outside the ECS)
   goes too
 - [ ] the other model nodes (`model_step`, 15: fill, paint, size, colours...)

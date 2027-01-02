@@ -32,76 +32,13 @@ zox_tag(ModelShapeNode);        // makes a box shape (its "position" and "size" 
 zox_tag(ModelGraphNode);     // another file's nodes in place of it, then on: its NodeGraphLink, a copy of its own (nodes' io/lines.c)
 zox_tag(ModelSurfaceNode);      // the voxels seen of a colour ("voxel") drawn as a material (NodeSurface), in shades of it
 zoxc_byte(NodeSurface);         // a surface node's material (surface_type)
-typedef struct {
-    int3 place;                 // its block in the world
-    uint joins;                 // the sides it holds and the edges it crosses (chunks3 fun/block_joins.c), 0 its side alone
-    byte side;                  // the side its back is turned to
-} ModelJoins;                   // a model of its own for one place (a clinging block up close), its creepers grown to fit
-zoxc_custom(ModelJoins);
-typedef struct {
-    entity pin;                 // a create shape node's output
-    byte3 position, size;
-} ModelRunShape;
-zoxc_arrayd(ModelRunShapes, ModelRunShape);    // a model's run's create shape nodes' boxes (made and read in its run:
-                                                //  not entities), with its ModelRun
-typedef struct {
-    entity graph;
-    entity shape;               // another model whose voxels it takes first, once made: its graph its colours alone, 0 none
-    lint seed;                  // its random state, 0 till a node seeds it from its model's
-    byte step;                  // its next step: it goes on from it after a wfc (GenerateWfc) or past a frame's budget
-    byte begun;                 // its size and own values found, its first step may be next again after
-    uint ran;                   // nodes run before its next, those of graphs in its graph too: what nodes seed by, so a graph in files is as one
-    int part;                   // more of its step to do (a limbs node's: limbs/sys/run.c), 0 when it's all done
-    byte waiting;               // its step before a wfc, its snapshot (a preview's) taken once it's done
-    byte palette;               // its palette nodes set: range, dark (model_run_has_range, model_run_has_dark: fun/block.c)
-    byte2 range;
-    byte dark;
-    byte sized;                 // its size set (a size node's box, its "size" variable's), nodes after scale to it
-    byte3 size;
-} ModelRun;                 // a model's graph run by its stack (sys/stack.c), on the model till it's done; its own
-                            //  values its model's variables (model_run_set)
-zoxc_custom(ModelRun);
-// on a model node's kind: what its step does on a run's vox (nod/_.c)
-typedef void ModelStepWork(ecs* world, ModelRun* run, const StackRun* s, entity vox);
-typedef struct {
-    ModelStepWork* step;
-} ModelNodeStep;
-zoxc_custom(ModelNodeStep);
-// what a kind that draws voxels is given: its vox's, its palette's range and dark (voxels), its run's random state
-typedef struct {
-    ecs* world;
-    const StackRun* s;
-    entity vox;
-    VoxelNode* voxels;
-    ColorRGBs* colors;
-    byte depth, dark;
-    byte2 range;
-    uint random;
-} ModelDraw;
-typedef void ModelDrawWork(ModelDraw* draw);
-// on such a kind: what it draws
-typedef struct {
-    ModelDrawWork* draw;
-} ModelNodeDraw;
-zoxc_custom(ModelNodeDraw);
-typedef struct {
-    entity graph;
-    byte step;                  // its next, once the graph in it is done
-} ModelRunLevel;
-zoxc_arrayd(ModelRunLevels, ModelRunLevel);    // the graphs a model's run is inside of, its own first: with its ModelRun, whose graph and step
-                                                //  are the innermost's
-typedef struct {
-    uint attempts, fallbacks, failures;
-    uint hierarchy_solved, hierarchy_skipped;
-    size_t peak_wave_bytes;
-    double wfc_ms;
-    uint feature_sites, feature_matches, feature_on_site, solid, largest_piece;
-    uint structure_overlap, structure_union;
-    uint64_t occupancy_hash;
-    const char* stage_folder;   // borrowed from the CLI request for the lifetime of its run
-    byte stage_export_failed;
-} ModelRunReport;
-zoxc_custom(ModelRunReport);
+#include "joins.c"
+#include "run_shape.c"
+#include "run.c"
+#include "node_step.c"
+#include "node_draw.c"
+#include "run_level.c"
+#include "run_report.c"
 zox_tag(ModelGraph);        // a model graph (spawn_model_graph): it can be previewed (eve/snapshot.c)
 zox_tag(BlockGraph);        // one that is a block (its file's first line, io/lines.c): what the block is, on it, a block each realm (terrains/voxel/ins/graph_blocks.c)
 zox_tag(BlockKindLink);     // a block graph to the tag its blocks get (BlockClayPot), for the code that looks for their kind
@@ -110,53 +47,8 @@ zox_tag(GraphFile);         // a graph's file of res/graphs, its AssetLink the g
 zoxc_byte(EyeRidge);
 zoxc_byte3(EyeSize);
 zoxc_byte3(CellGrid);         // a cells node's cells across the block on each axis (bricks 4, 8, 4)
-// a motif node's patterns
-typedef enum {
-    motif_cobbles,      // rounded stones fitted together
-    motif_columns,      // tall posts, broken here and there
-    motif_slabs,        // staggered courses
-    motif_flakes,       // thin flat plates
-    motif_crystals,     // big facets, a light and a dark side each
-    motif_ripples,      // wavy layers
-    motif_swirls,       // contours, as marble's
-    motif_zigzags,      // chevrons
-    motif_scales,       // rows of round scales, each over the row under it
-    motif_spots,        // round spots with a rim, on a plain ground
-    motif_web,          // threads round big cells
-    motif_weave,        // strips over and under
-    motif_mosaic,       // square tiles, big and small
-    // set in a stone's plates
-    motif_gems,         // cut diamonds
-    motif_cubes,        // square crystals
-    motif_seams,        // a slanted seam of shards
-    motif_drifts,       // soft mounds, glinting here and there
-    motif_fractures,    // straight cracks right through, as glass
-    motif_end
-} motif_type;
-// a motif node's look: which pattern, and how it's drawn
-typedef struct {
-    byte motif;     // motif_type
-    byte size;      // percent of its usual
-    byte gap;       // hundredths of a u: the dark between its features
-    byte dark;      // percent: the gaps' colour of the block's, sand's soft, stone's deep
-    byte contrast;  // percent: how far its shades spread from the block's colour
-    byte second;    // percent of its features in the vox's SecondaryColor (they glow: its node's "glow")
-    byte third;     // in its TertiaryColor
-    byte grain;     // percent of its voxels a shade off, its features' edges as ragged if not hard: soil's crumbs
-    byte hard;      // its features' edges lit from above, stone's
-} BlockMotif;
-zoxc(NodeMotif, BlockMotif);
-// what a surface node draws a box as (gen/surfaces.c)
-typedef enum {
-    surface_wood,       // planks across a wide side, a grain along them, a knot here and there
-    surface_staves,     // wood, its planks upright (a barrel)
-    surface_rings,      // a log's cut end: rings, a dark rim
-    surface_metal,      // a lit rim, a few dents and scratches, rivets along a hoop
-    surface_cloth,      // a weave, a stitched hem
-    surface_straw,      // short strands
-    surface_clay,       // rings from its wheel round it, a speck here and there
-    surface_end
-} surface_type;
+#include "motif.c"
+#include "surface.c"
 zoxc_byte(PlaceType);
 // animations: a VoxAnimation (a model group) whose children are its frames (spawn_blueprint_animation)
 zox_tag(VoxAnimation);        // a model group of an animation's frames, played in ModelFrame order

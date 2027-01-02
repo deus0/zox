@@ -1,22 +1,8 @@
 // what each kind of sound node does (com/_.c), a function each: its samples from its inputs' (sys/graph.c runs them)
 
-// what a node's input reads: another node's signal, or one number for every sample
-typedef struct {
-    const float* samples;
-    float value;
-} SoundSignal;
-
 static inline float sound_signal_at(const SoundSignal* signal, uint j) {
     return signal->samples ? signal->samples[j] : signal->value;
 }
-
-// a node as it runs
-typedef struct {
-    const StackRun* run;
-    const float* signals;   // each step's, length samples each; only steps before its own are made
-    float frequency;        // the base's pitch
-    uint length;
-} SoundStep;
 
 static SoundSignal sound_input(const SoundStep* step, entity role, float fallback) {
     const StackRun* run = step->run;

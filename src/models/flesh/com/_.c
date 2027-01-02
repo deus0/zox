@@ -96,79 +96,15 @@ zox_tag(ModelGroupLook);        // a model whose skin shows its groups, each in 
 zoxc_byte2(ModelPart);           // a model of one part of its body alone: a bone of it (body_upper_arm) and 1 its left, 0 its right (fun/part.c). None, all of it
 zox_tag(CutModel);              // a model to cut out of its whole body (ModelWholeLink): its work
 zox_tag(ModelWholeLink);        // a model that is cut out of this whole body once it is grown, its part ModelPart (sys/cut.c)
-typedef struct {
-    ushort3 low;                // where its own corner is in the whole
-    float3 joint;               // where it starts, in the whole: the joint with the part it goes on
-} ModelCut;                     // a cut model, in voxels
-zoxc_custom(ModelCut);
-// the groups of a body: what's under a place of its skin
-enum {
-    group_none, group_face, group_neck, group_chest, group_bust, group_shoulder, group_arm_front, group_arm_back, group_forearm, group_hand, group_back,
-    group_side, group_belly, group_seat, group_hip, group_thigh_front, group_thigh_inner, group_thigh_back, group_calf_front, group_calf_back, group_foot, group_end
-};
-typedef struct {
-    int bone;                   // its piece in ModelLimbs
-    float3 from, along, across, front;      // its bone's start and its ways, across is out to its side
-    float length;
-    float start, finish;        // of its bone's length
-    float width[flesh_rings], depth[flesh_rings], push[flesh_rings], aside[flesh_rings];
-    float blend, round, square;
-    byte both;                  // aside on both sides: a middle bone's
-    float widest;               // no part of it is further from its line than this
-    float joint;                // how far from its start its softness into other bones reaches
-} ModelFlesh;                   // a mass of flesh on a bone, in voxels
-typedef struct {
-    int bone;
-    float3 middle, along, across;       // of its bone, across out to its side
-    float aside;                // how far across from its middle it is
-    float2 size;                // half as wide and as long as it is
-    float thick;                // under 0 a hollow
-    float hang, firm;           // how much it hangs, how much of an edge it has
-    byte both;                  // on both sides: a middle bone's
-    byte group;
-} ModelPad;                     // a soft place, in voxels
-typedef struct {
-    int bone;
-    float start, finish, dip;   // of its bone's length
-    byte voxel, shade, hem;
-} ModelCover;
-typedef struct {
-    int bone;
-    float at, aside, width, height, curve, tilt;    // of its bone's length, its width and height half of them
-    byte voxel, both;
-} ModelMark;
-typedef struct {
-    int strand, bone;           // which it's of, and the piece in ModelLimbs its voxels are of
-    float3 from, to, out;       // out is the way its depth is measured
-    float2 width, depth;        // at both ends
-    byte hole;                  // cut out of what was before it
-    byte group;
-    byte voxel, shade;          // its colours, 0 the skin's
-    float over;                 // how far under another it may be and still be what is seen, voxels
-    float blend;
-    float2 high;                // a stroke's: how far it raises the skin at both ends, under 0 presses it in
-    float firm;                 // 0 it's round, 1 it comes to an edge
-} ModelStrand;                  // a piece of a strand, in voxels
-zoxc_arrayd(ModelFleshes, ModelFlesh);      // what a run's flesh nodes add up to for its skin node, gone with the run: as ModelRunShapes,
-zoxc_arrayd(ModelPads, ModelPad);
-zoxc_arrayd(ModelCovers, ModelCover);       //  made and read in it, not entities
-zoxc_arrayd(ModelMarks, ModelMark);
-zoxc_arrayd(ModelStrands, ModelStrand);
-zoxc_arrayd(ModelStrokes, ModelStrand);     // on the skin, not under it
-zoxc_arrayd(ModelSmooths, ModelPad);        // as thick as it settles more
-typedef struct {
-    byte part;                  // its bone, 0 none: what's after it goes as it says itself
-    float at, aside, push;      // its middle
-    float size, wide, high;
-    float tilt;                 // how far up it goes to its outside
-    float lean;                 // how far back it goes to its top
-} ModelFeature;                 // what a strand's and a mark's places are measured from
-typedef struct {
-    float head;                 // its height, voxels
-    float shoulders, hips, waist, frame, muscle, muscle_high, fat, fat_low, jaw, ribs, arm_frame, leg_frame, hips_tall, bust;     // its skeleton's pins
-    ModelFeature feature;       // the last one, till another
-} ModelBody;                    // what the nodes after a run's skeleton node measure by, gone with the run
-zoxc_custom(ModelBody);
+#include "cut.c"
+#include "groups.c"
+#include "flesh.c"
+#include "pad.c"
+#include "cover.c"
+#include "mark.c"
+#include "strand.c"
+#include "feature.c"
+#include "body.c"
 
 static void zox_components_flesh(ecs* world) {
     zoxd_tag(ModelSkeletonNode);

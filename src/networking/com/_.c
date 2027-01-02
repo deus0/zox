@@ -57,20 +57,8 @@ enum {
     net_news_gone = 5           // the room is gone before anything came of it: its player looks for others
 };
 
-typedef struct {
-    byte4 ip;
-    int port;
-} NetEndpoint;
 zoxc_arrayd(NetMissing, NetEndpoint);       // on a room that was taken over: who was in it and isn't heard
 
-// what a zox_packet_hosted says
-typedef struct {
-    uint room;
-    uint turn;
-    byte sent_on;       // another says it for that host
-    byte ok;
-    NetEndpoint at;
-} NetHosted;
 
 void zox_components_networking(ecs* world) {
     zoxd_tag(Packet);
