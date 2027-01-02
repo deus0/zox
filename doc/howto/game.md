@@ -58,9 +58,13 @@ game := <game>
 .DEFAULT_GOAL := run
 .PHONY: link test
 
-# src is linked where the engine looks for a game
+# the engine this commit is made for: brought when it isn't there, or is from before a pull. One on a branch, or further on, is being worked on
+engine := $(shell git rev-parse --verify --quiet :zox)
+
+# src is where the engine looks for a game
 link:
-	@ $(if $(wildcard zox/makefile),,git submodule update --init zox)
+	@ if [ -n "$(engine)" ] && ! { [ -e zox/.git ] && { git -C zox symbolic-ref --quiet HEAD || git -C zox merge-base --is-ancestor $(engine) HEAD; }; } > /dev/null 2>&1; then \
+		echo "-> The engine at [$(engine)]"; git submodule update --init zox; fi
 	@ $(MAKE) -C zox game=$(game) link
 
 test: link
@@ -157,7 +161,7 @@ bash zox/bsh/git/version.sh master      # moved to the newest, a tag or a commit
 
 - It stops and says why at uncommitted changes, or an engine commit that isn't on its master online
 - Tests fail with the new engine: mend the game and commit both, or go back with `git submodule update zox`
-- After a `git pull` that moved the engine: `git submodule update zox`
+- After a `git pull` that moved the engine, the next `make` brings it. An engine on a branch, or further on than the game's commit, is left as it is
 
 ## 8. Changing the engine too
 

@@ -60,11 +60,9 @@ cflags_devmem	:= $(cflags_dever) -Wpedantic -fsanitize=address -fno-omit-frame-p
 ### Choose your Game!
 LAST_GAME_FILE := .game
 ifeq ($(origin game), undefined)
-    ifeq ($(shell test -f $(LAST_GAME_FILE) && echo yes),)
-        GAME := $(shell bash -c 'source bsh/shared/game.sh; echo $$zox_game_name')
-    else
-        GAME := $(shell cat $(LAST_GAME_FILE))
-    endif
+    # the one picked last, if it's still here: a game that moved to a project of its own isn't
+    LAST_GAME := $(shell cat $(LAST_GAME_FILE) 2> /dev/null)
+    GAME := $(if $(and $(LAST_GAME),$(wildcard gam/$(LAST_GAME) sam/*/$(LAST_GAME))),$(LAST_GAME),$(shell bash -c 'source bsh/shared/game.sh; echo $$zox_game_name'))
 else
     GAME := $(game)
 endif
