@@ -6,7 +6,6 @@
 // generation
 #include "render_depth.c"
 // Streaming
-// #include "stream_death.c"
 #include "area_stream.c"
 #include "stream.c"
 #include "stream_unload.c"

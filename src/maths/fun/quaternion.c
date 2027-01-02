@@ -17,13 +17,6 @@ static inline float quaternion_magnitude(float4 quaternion) {
     return sqrt(quaternion.x * quaternion.x + quaternion.y * quaternion.y + quaternion.z * quaternion.z);
 }
 
-static inline float4 quaternion_normalized(float4 q, float magnitude) {
-    if (!magnitude) {
-        return q;
-    }
-    return (float4) { q.x / magnitude, q.y / magnitude, q.z / magnitude, 0.0f };
-}
-
 static inline float quaternion_to_euler_y(float4 q) {
     double sinp = 2 * (q.w * q.y - q.z * q.x);
     if (double_abs(sinp) >= 1) {
@@ -181,11 +174,6 @@ void print_quadrant(float4 q) {
     }
 }
 
-/*void float4_print_euler(float4 input) {
-    float3 euler = float3_divide_float(quaternion_to_euler(input), degreesToRadians);
-    zox_log("-> Euler [x:%f y:%f z:%f]\n", euler.x, euler.y, euler.z);
-}*/
-
 static inline byte quaternion_equal(float4 a, float4 b) {
     return ((a.x == b.x && a.y == b.y && a.z == b.z && a.w == b.w) ||
         (a.x == -b.x && a.y == -b.y && a.z == -b.z && a.w == -b.w));
@@ -196,14 +184,8 @@ byte test_quaternion_math(float4 input) {
     float4 output = quaternion_from_euler(input_e);
     zox_log("     - in e [%fx%fx%f]\n", input_e.x, input_e.y, input_e.z);
     if (quaternion_equal(input, output)) {
-        // zox_log(" - quaternion test success\n");
         return 1;
     } else {
-        // float3 euler2 = quaternion_to_euler(output);
-        // zox_log(" - quaternion test failed:\n");
-        // zox_log("     - out e [%fx%fx%f]\n", euler2.x, euler2.y, euler2.z);
-        // zox_log("     - in q [%fx%fx%fx%f]\n", input.x, input.y, input.z, input.w);
-        // zox_log("     - out q [%fx%fx%fx%f]\n", output.x, output.y, output.z, output.w);
         return 0;
     }
 }
@@ -230,12 +212,9 @@ static inline float4 quaternion_without_roll(float4 q) {
 
 // is there a way to do this with just quaternions without messing up the magnitude??
 static inline float4 get_delta_rotation(float4 quaternion, float magnitude) {
-    //float4 normalized = quaternion_normalized(quaternion, magnitude);
-    //return quaternion_from_axis_angle(magnitude * delta_time, normalized.x, normalized.y, normalized.z);
     float3 euler = quaternion_to_euler(quaternion);
     float3_scale_p(&euler, magnitude);
     return quaternion_from_euler(euler);
-    // return (float4) { magnitude * quaternion.x, magnitude * quaternion.y, magnitude * quaternion.z, magnitude * quaternion.w };
 }
 
 static inline float float3_length_squared(const float3 v) {
@@ -265,7 +244,6 @@ static inline float4 quaternion_from_to(float3 from, float3 to) {
         s * 0.5f
     });
 }
-
 
 // +z along a normal and +y as near to up as that leaves it (up along the normal: any way round it)
 static inline float4 quaternion_from_normal_up(float3 normal, float3 up) {

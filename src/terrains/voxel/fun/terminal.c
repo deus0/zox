@@ -1,12 +1,3 @@
-/*void print_terrain_settings() {
-    zox_logv(" > terrain settings set")
-    // zox_log("     + terrain seed is [%i]\n", (int) terrain_seed)
-    zox_logv("     + terrain_depth is [%i]", terrain_depth)
-    // zox_log("     + render distance is [%i]", terrain_spawn_distance)
-    zox_logv("     + terrain vertical is [%i]", terrain_vertical)
-    zox_logv("     + height noise frequency is [%f]", terrain_frequency)
-    zox_logv("     + lowest low is [%i]", lowest_voxel_height)
-}*/
 
 // args win over the settings file (see zox_settings_set_by_args)
 // --tiny, tst.sh's default size: the test level (zox_tst_level_terrain) shrinks it further, a size of the user's wins

@@ -90,7 +90,7 @@ the control pipe's reports (`debug/ins/control.c`).
    commented out) and `spawn_gamepad_new`.
 8. **Orphaned debug keys.** `key_down_toggle_streaming` (F3), `test_fall_through_terrain` (P),
    `key_down_toggle_npc_movement` (F7), `key_down_toggle_keyboard_navigation` (TAB), `toggle_inspector_player` (I, O),
-   `toggle_sound` (M), `test_spawn_chunk_terrain` (H), `test_key_element_front2D` (O) and others take a keycode from a
+   `toggle_sound` (M), `test_key_element_front2D` (O) and others take a keycode from a
    key-down hook list that's gone; nothing calls them.
 9. **Touch buttons skip the input.** The attack and speak buttons set the character's state from a click event,
    not through the readers, so the rules (movement locks, the camera mode) differ by device.

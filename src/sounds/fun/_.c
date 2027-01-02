@@ -4,7 +4,6 @@
 #include "../mix/doppler.c"
 #include "spawn.c"
 #include "effects.c"
-#include "setting.c"
 #include "terminal.c"
 #include "wave.c"
 

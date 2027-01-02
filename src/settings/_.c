@@ -1,5 +1,3 @@
-//#define max_settings 256
-#include "dat/_.c"
 #include "com/_.c"
 #include "fun/_.c"
 #include "pre/_.c"

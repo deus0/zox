@@ -179,25 +179,6 @@ static inline float4x4 float4x4_view_matrix(float3 position, float3 forward, flo
     return matrix;
 }
 
-/*static inline void float4x4_rotate(float4x4 *matrix, float4 rotation) {
-    matrix->x.x *= rotation.x;
-    matrix->y.x *= rotation.x;
-    matrix->z.x *= rotation.x;
-    matrix->w.x *= rotation.x;
-    matrix->x.y *= rotation.y;
-    matrix->y.y *= rotation.y;
-    matrix->z.y *= rotation.y;
-    matrix->w.y *= rotation.y;
-    matrix->x.z *= rotation.z;
-    matrix->y.z *= rotation.z;
-    matrix->z.z *= rotation.z;
-    matrix->w.z *= rotation.z;
-    matrix->x.w *= rotation.w;
-    matrix->y.w *= rotation.w;
-    matrix->z.w *= rotation.w;
-    matrix->w.w *= rotation.w;
-}*/
-
 static inline void float4_divide(float4 *input, float division) {
     input->x /= division;
     input->y /= division;
@@ -229,7 +210,6 @@ static inline float3 float4x4_multiply_float3_without_translation(float4x4 mat, 
     result.z = mat.x.z * point.x + mat.y.z * point.y + mat.z.z * point.z;
     return result;
 }
-
 
 static inline float4x4 float4x4_transform_scale2(float3 position, float4 rotation, float2 scale) {
     float4x4 position_m = float4x4_position(position);

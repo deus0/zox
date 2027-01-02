@@ -11,14 +11,6 @@ void game_state_terrain(ecs* world, entity game, byte state) {
         zox_loge("[game_state_terrain] Invalid [realm]");
         return;
     }
-    /*entity realm = zox_get_child_by_id(
-        world,
-        game,
-        zox_id(Realm));*/
-    /*if (!zox_valid(realm)) {
-        zox_loge("[game_state_terrain] Invalid [realm]");
-        return;
-    }*/
     lint realm_seed = zox_getv(realm, Seed);
     lint terrain_seed = realm_seed;
     // for now just do this

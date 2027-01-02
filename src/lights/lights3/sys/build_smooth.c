@@ -361,9 +361,6 @@ void build_smooth_lights_system(iter* it) {
             continue;
         }
         zox_add(e, MeshColorsDirty);
-        /*if (ccount > colors->length) {
-            zox_logw("Color Verts Missmatch: [%s] Found [%i] Colors [%i]", zox_get_name(e), ccount, colors->length);
-        }*/
         zox_sys_increment();
     }
     free(grid_buffer);

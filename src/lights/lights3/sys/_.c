@@ -304,13 +304,3 @@ void zox_systems_lights3(ecs* world) {
         [none] !core.Invisible,
     );
 }
-
-/*zox_system(
-    refresh_lights_system,
-    zoxp_update,
-    [in] chunks3.VoxelNode,
-    [in] chunks3.ChunkNeighbors,
-    [out] lights3.RefreshLights,
-    [out] lights3.LightOctree,
-    [none] chunks.Chunk,
-);*/

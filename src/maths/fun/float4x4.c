@@ -1,6 +1,3 @@
-/*static inline float4x4 float4x4_identity {
-    return float4x4_identity_;
-}*/
 
 // NOTE: This is actually B x A
 // TODO: Change all use with matrix_multiply and change inputs
@@ -21,17 +18,6 @@ static inline float4x4 float4x4_multiply(float4x4 a, float4x4 b) {
 static inline float3 float4x4_forward(const float4x4 matrix) {
     return (float3) { matrix.z.x, matrix.z.y, matrix.z.z };
 }
-
-/*void log_float4x4(char *label, const float4x4 matrix) {
-    const float* matrix2 = (float*) &matrix;
-    zox_log(" [%s];\n\t[%f\t%f\t%f\t%f]\n\t[%f\t%f\t%f\t%f]\n\t[%f\t%f\t%f\t%f]\n\t[%f\t%f\t%f\t%f]\n",
-        label,
-        matrix2[0], matrix2[1], matrix2[2], matrix2[3],
-        matrix2[4], matrix2[5], matrix2[6], matrix2[7],
-        matrix2[8], matrix2[9], matrix2[10], matrix2[11],
-        matrix2[12], matrix2[13], matrix2[14], matrix2[15]);
-}*/
-
 
 float4x4 float4x4_inverse_safe(const float4x4 m) {
     float4x4 inv_out = float4x4_identity;

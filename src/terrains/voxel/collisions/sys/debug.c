@@ -147,18 +147,6 @@ void terrain_intersect_debug_system(iter* it) {
                     if (block_axis == 2 && float_abs(penetration.z) > float_abs(correction.z)) {
                         correction.z = penetration.z;
                     }
-                    /*if (block_axis == 1 && position->value.y > block_position_face.y) {
-                        hit_ground = 1;
-                    }
-                    if (block_axis == 0) {
-                        hit_axis_x = 1;
-                    }
-                    if (block_axis == 1) {
-                        hit_axis_y = 1;
-                    }
-                    if (block_axis == 2) {
-                        hit_axis_z = 1;
-                    }*/
                     // NOTE: Shows Bounds Pointi to the Block Face that it intersects
                     spawn_cube_lines_rgba(world, point, float3_single(0.03f), 2, color_white, 0.01);
                     spawn_line3_alpha(world, point, block_position_face, 4, 0.01, color_gray);

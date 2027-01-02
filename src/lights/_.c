@@ -1,6 +1,5 @@
 // TODO: Refactor chunk3 lights here
 #define zox_generate_lights_sunlight 1
-#define zox_refresh_lights 1
 byte zox_smooth_lighting = 1;
 #include "com/_.c"
 #include "lights3/_.c"

@@ -205,7 +205,6 @@ static inline byte dark_flood_light(
     return dirty;
 }
 
-
 // removes a sunbeam down from pos (light: the beam's light at pos, or for a beam continued from the chunk above, the
 //  light coming into its top): each voxel lit as the beam would light it (light_dim'd in liquids) goes dark, then the
 //  light around floods back in
@@ -503,12 +502,8 @@ void dark_light_system(iter* it) {
         }
         if (dirty) {
             zox_add(e, LightOctreeDirty);
-            /*zox_sys_world();
-             *            zox_sys_e();
-             *            zox_log("DarkSystem %s - %i", zox_get_name(e), count);*/
         }
     }
     __atomic_add_fetch(&light_dark_steps, darkened, __ATOMIC_RELAXED);
     zox_sys_on_end();
 } zoxd_system(dark_light_system);
-

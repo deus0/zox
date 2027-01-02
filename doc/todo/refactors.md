@@ -360,7 +360,6 @@ it, an Update variant tag the update systems read as a [none] term)
 - The import modules in a module of their own, built only for the engine's workflow (another define)
 - No flecs hooks: everything in flecs pipelines, observers for reactions, so it's consistent and easier to debug
 - Cameras: a child stream point attached to them, not extended cameras
-- Maths: quaternion_normalized sets w to 0 (unused, remove it)
 
 **Modules and names**
 - SDL a module again, adding onto the App prefab and its events, so glut or others are easier (sdl, glut, glfw and
@@ -419,6 +418,10 @@ it, an Update variant tag the update systems read as a [none] term)
 
 ### Terrain and Chunks
 
+- Nothing catches a body that falls below the map (found 2027-01-02): `unstuck_system`, never registered and now removed, put a character with no chunk
+  under it and y below 0 back at y 100. If one is seen falling for good, bring that back at the last place it stood
+- `LastUnstuck3` on the character prefab is only read by `debug_label_collisions`, which nothing calls, and `CollisionDistance` only by a debug
+  system that is off: both can go with them ([colliders.md](../plans/colliders.md))
 - What 2D does that 3D could ([chunks2.md](../modules/chunks2.md)), 2026-12-31:
 	- a liquid's chunk material links a material of its own, with its texture. In 3D it links the tilemap's, and `render_chunk_meshes` swaps in the
 	  texture each mesh links (`MeshTextureLink`), found through the realm's blocks as a mesh spawns

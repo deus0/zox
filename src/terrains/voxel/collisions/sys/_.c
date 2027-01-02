@@ -1,4 +1,3 @@
-#include "unstuck.c"
 #include "inside.c"
 #include "intersect2.c"
 #include "probe.c"
@@ -32,14 +31,6 @@ void zox_systems_terrain_collisions(ecs* world) {
         zoxp_follow,
         [out] handling.SurfaceProbe
     );
-    /*zox_system(
-        unstuck_system,
-        zoxp_physics + 1,
-        [in] transforms3.Bounds3D,
-        [out] physics3.LastUnstuck3,
-        [out] transforms3.Position3D,
-        [none] !colliders.NoClip
-    );*/
     zox_system_1(
         terrain_intersect_debug_system,
         zoxp_spawn,
@@ -48,29 +39,4 @@ void zox_systems_terrain_collisions(ecs* world) {
         [in] transforms3.Bounds3D,
     );
     zox_set_enabled(terrain_intersect_debug_system, zox_dbg_intersect);
-    /*byte use_old_collisions = 0;
-    if (use_old_collisions) {
-        zox_system(
-            collision_detect_system,
-            zoxp_physics,
-            [in] transforms3.Bounds3D,
-            [in] transforms3.Position3D,
-            [in] physics3.LastPosition3D,
-            [out] colliders3.Collision,
-            [out] colliders3.CollisionDistance,
-            [none] !colliders.NoClip
-        );
-        // TODO: Find a better way to modulate this system
-        zox_system(
-            collision_response_system,
-            zoxp_physics,
-            [in] colliders3.CollisionDistance,
-            [out] transforms3.Position3D,
-            [out] physics3.Velocity3D,
-            [out] physics3.LastPosition3D,
-            [out] colliders3.Collision,
-            [out] physics.Grounded
-        );
-    } else {*/
-    //}
 }
