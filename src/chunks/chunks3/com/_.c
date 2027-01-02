@@ -33,7 +33,6 @@ zoxc_float(RaycastRange);
 #include "voxels.c"
 #include "bones.c"
 #include "queue.c"
-#include "damage.c"
 // Voxes
 zox_tag(Vox);
 // zoxc_byte(ChunkLod);    // we using this??!?!

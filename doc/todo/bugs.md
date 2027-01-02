@@ -29,6 +29,10 @@ Current nightly/release blockers; keep intermittent entries here until a full gi
 - entity_export (2027-01-02, windows, the debug module build): `nothing is [11475]`, it can't find the entity it made, without the day's cleanup too. Likely its id printed with `%lu`, 32 bits on
   windows, so cut (src/debug/dbg/export_tst.c, read not tried)
 - texture_update, texture_update_stress (2027-01-02, windows opengl, the ui module build): crash, a segfault with no backtrace, every run by itself. Both pass in the full app (`--unity`), texture_update crashes on 3ce2e5492 too
+- texture_graphs, texture_noise_graph (2027-01-02, windows, the textures module build): every run. The first can't open its reference pictures (`src/textures/tst/ref`, looked for beside the test
+  program), the second's pixels differ from the old generator's
+- inspector_tooltip (2027-01-02, windows, the editor module build): every run, times out waiting for the row's tooltip
+- gpu_mesh_grow (2027-01-02, windows, the meshing module build): 1 run in 3 stalls 20s waiting for a compute capable gl context
 - window_contents_resize, scroll_corner (2027-01-02, windows opengl, the ui module build): time out every run, on the contents at 3/4 resized and the rows at the wider list's left
 - many blocks edited in one frame are slow: about 640 at once take `water_flow_edits_system` 7 to 9 ms (perf_vode_edits, 2026-12-30), as each edit looks through the terrain's whole
   `WaterFlows` for its place (water_flow_add_around). One place looked up by a key, or edits with no water near left out
@@ -175,8 +179,8 @@ From playing the game: confirm, reproduce in a test, then fix. Fixed ones go to 
   (zoxel and the voxels sample, 2026-12-27): ten at once, then its limit hides the rest, so whether it goes on isn't known
 - [ ] outline_views (2026-12-28): with Camera Outlines on, no ring is drawn round the slime or the grass. Fails on master too, in parts' module build
 - [ ] **Terrain Res changed while a world is open** (2026-12-28, read in the code, not tried): the setting writes the global `terrain_depth`
-  at once. The open terrain keeps its own `NodeDepth`, but its lods (chunks3/fun/lods.c, voxel/sys/stream.c), region streaming
-  (regions/sys/stream.c) and a saved character's bounds (character_io.c) read the global, so the two disagree till a new world. They
+  at once. The open terrain keeps its own `NodeDepth`, but its lods (chunks3/fun/lods.c, voxel/sys/stream.c)
+  and a saved character's bounds (character_io.c) read the global, so the two disagree till a new world. They
   should read the terrain's own. A saved world opened at another Terrain Res has the same trouble: its depth isn't saved with the realm
 - the tooltip is 5 pixels tall at `ui_scale` 1 (`spawn_tooltip`, font 5 against a button's 16): unreadable in a small window (the tooltip sample, 2026-12-28)
 - `prefab_set_mesh_indicies` does nothing, and says nothing, on an entity spawned in the same system or observer: its mesh has no

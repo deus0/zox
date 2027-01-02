@@ -14,10 +14,6 @@ void free_camera_move_system(iter* it) {
         ) {
             continue;
         }
-        /*byte camera_state = zox_getv(camera->value, CameraState);
-        if (camera_state != zox_camera_state_free) {
-            continue;
-        }*/
         float3 movement = { 0, 0, 0 };
         zox_each_child(world, e, zox_id(Device), e2) {
             if (zox_has(e2, Disabled)) {

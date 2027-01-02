@@ -1,6 +1,5 @@
 #include "camera.c"
 #include "camera_mode.c"
-#include "position.c"
 #include "viewport.c"
 #include "eyes.c"
 #include "debug.c"

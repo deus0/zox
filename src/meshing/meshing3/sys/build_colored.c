@@ -410,15 +410,6 @@ void chunk_colors_build_system(iter* it) {
             scale->value);
         float3 position = float3_scale(bounds, -1);
         float cscale = scale->value * vlength;
-        /*zox_log("Colored Chunk [%s] Size [%ix%ix%i] Offset [%fx%fx%f] - Scale [%f]",
-            zox_sys_e_name,
-            csize->value.x,
-            csize->value.y,
-            csize->value.z,
-            position.x,
-            position.y,
-            position.z,
-            scale->value);*/
         // initialize our mesh data
         mesh_colored_build_data mesh = {
             .indicies = create_int_array_d(initial_dynamic_array_size),

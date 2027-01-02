@@ -43,7 +43,6 @@ typedef struct {
     color_array_d* color_rgbs;
 } mesh_uvs_build_data;
 
-
 // static data
 typedef struct {
     const mesh_uvs_build_data* mesh_data;
@@ -68,7 +67,6 @@ static inline void zox_build_voxel_face(
         color_array_d_add(mesh->color_rgbs, (color) { 255, 0, 0, 0 });    // the sky's full light, no blocks', till lit
     }
 }
-
 
 #include "build_grid.c"
 
@@ -242,9 +240,7 @@ void chunk_textured_build_system(iter* it) {
         zox_add(e, MeshDirty);
         if (zox_lighting) {
             zox_add(e, BuildMeshColors);
-        } /*else {
-            zox_add(e, MeshDirty);
-        }*/
+        }
         if (dbg_log) {
             zox_log("Built Mesh [%s]:[%s] Verts [%i] Scale [%f] Depth [%i]",
                 zox_getn(e),

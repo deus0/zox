@@ -39,18 +39,5 @@ uint debug_ui_raycasting(ecs *world, entity raycaster, char *buffer, uint size, 
         index += snprintf(buffer + index, size - index, "   - closed [%i]\n", !data->is_open);
     }
 
-    /*if (data->node_last) {
-        index += snprintf(buffer + index, size - index, "   anode [%i] sides [%i]\n", data->node_last->value, data->node_last->sides);
-    }*/
-
-    /*const VoxelNode* anode = get_adjacentn_VoxelNode(
-        NULL,
-        root_voctree,
-        position,
-        depth,
-        direction
-    );*/
-
-
     return index;
 }

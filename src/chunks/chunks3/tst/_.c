@@ -1,4 +1,3 @@
-#include "node.c"
 #include "safety.c"
 #include "positions.c"
 #include "io.c"

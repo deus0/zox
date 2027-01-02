@@ -63,9 +63,6 @@ void voxel_update_queue_system(iter* it) {
                     set_ActiveOctree(actives, depth->value, update->position, update->active);
                 }
             }
-            /*if (old_value) {
-                a_VoxelDropQueue(drops, (VoxelDropElement) { .value = old_value, .pos = update.pos });
-            }*/
             // zox_log("edited voxel: %ix%ix%i", update.positionl.x, update.positionl.y, update.positionl.z);
             spin_unlock(&lock->value);
             update->state = zox_voxel_queue_post;

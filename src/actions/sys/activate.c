@@ -42,22 +42,3 @@ void action_activate_system(iter* it) {
     }
     zox_sys_on_end();
 } zoxd_system(action_activate_system);
-
-/*entity actionbar = zox_get_child_by_id(world, e, zox_id(Actionbar));
-if (!zox_valid(actionbar)) {
-    continue;
-}
-entity actions[layouts2_children_capacity];
-uint actions_length = zox_get_children_by_id(world, actionbar, actions, layouts2_children_capacity, zox_id(Slot));
-if (index->value >= actions_length) {
-    zox_loge("Action selected is out of bounds [%i of %i]", index->value, actions_length);
-    continue;
-}
-entity action = actions[index->value];
-// no action assigned
-if (!zox_valid(action->value)) {
-    if (dbg_log) {
-        zox_log("Action Empty at [%i]", index->value);
-    }
-    continue;
-}*/

@@ -3,7 +3,6 @@
 #include "pre/_.c"
 #include "sys/_.c"
 #include "prof/_.c"
-#include "fun/time.c"
 #ifdef zox_tests
 #include "tst/_.c"
 #endif

@@ -1,4 +1,3 @@
-#include "prefabs.c"
 #include "request.c"
 
 static inline entity get_player_character(ecs *world, entity player) {

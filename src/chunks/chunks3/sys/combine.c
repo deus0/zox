@@ -1563,30 +1563,6 @@ void combine_vox_system(iter* it) {
         // NOTE: Vox data is always at max depth, its owners RenderDepth picks the mesh
         rdepth->value = ndepth->value;
         zox_add(e, VoxelNodeDirty);
-        /*zox_log(" - colors [%i]", colors->length);
-        zox_log(" - vdepth [%i] - grid max [%i]", ndepth->value, powers_of_two_byte[ndepth->value]);
-        zox_log(" - csize [%ix%ix%i]", csize->value.x, csize->value.y, csize->value.z);
-        zox_log(" - bscale [%f]", bscale->value);*/
     }
     zox_sys_on_end();
 } zoxd_system(combine_vox_system);
-
-        /*byte new_depth = 0;
-        // float new_scale = 0;
-        for (int j = 0; j < voxes->length; j++) {
-            entity vox = voxes->value[j];
-            if (!zox_valid(vox)) {
-                continue;
-            }
-            byte vdepth = zox_getv(vox, NodeDepth);
-            if (vdepth > new_depth) {
-                new_depth = vdepth;
-            }
-            if (vdepth == new_depth) {
-                int3 vox_size = zox_getv(vox, ChunkSize);
-                if (vox_size.x > new_csize.x) new_csize.x = vox_size.x;
-                if (vox_size.y > new_csize.y) new_csize.y = vox_size.y;
-                if (vox_size.z > new_csize.z) new_csize.z = vox_size.z;
-            }
-        }
-        ndepth->value = new_depth;*/

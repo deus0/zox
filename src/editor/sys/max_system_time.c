@@ -3,12 +3,6 @@ void max_system_time_label_system(iter* it) {
     zox_sys_on_begin();
     // Get the output
     zox_sys_world();
-    /*entity maxe = max_systems_data;
-    if (!zox_valid(maxe)) {
-        zox_loge("Timing Module not valid.");
-        return;
-    }
-    // entity max_system = zox_getv(maxe, SystemLink);*/
     if (!zox_valid(max_system)) {
         zox_loge("No Max System linked to Timing Module");
         return;
@@ -26,12 +20,6 @@ void max_system_time_label_system(iter* it) {
         zox_getn(max_system),
         max_delta,
         processes);
-    /*sprintf(output, "Current Delta [%0.01fms]\nMax Frame Delta [%0.01fms]\n   - [%s]\n    - at [%0.01fms] x%i",
-        (zox_delta_time * 1000),
-        (max_delta_per_curve * 1000),
-        zox_getn(max_system),
-        max_delta,
-        processes);*/
     uint text_length = strlen(output);
     zox_sys_begin();
     zox_sys_out(TextData);

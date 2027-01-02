@@ -68,10 +68,6 @@ uint debug_ui_system_times(ecs *world, entity player, char *buffer, uint size, u
             zox_get_name(e)
         );
         // Add process data
-        /*if (zox_has(e, SystemProcessedCache)) {
-            int process_count = zox_getv(e, SystemProcessedCache);
-            index += snprintf(buffer + index, size - index,"  p [%i]", process_count);
-        }*/
         index += snprintf(buffer + index, size - index, "\n");
     }
     free(entries);

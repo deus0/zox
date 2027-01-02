@@ -5,7 +5,6 @@ byte zox_no_humanoids = 0;
 #include "fun/_.c"
 #include "eve/_.c"
 #include "pre/_.c"
-#include "dbg/_.c"
 #include "jump/_.c"
 #include "floats/_.c"
 #include "characters2/_.c"

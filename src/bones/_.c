@@ -9,7 +9,6 @@
  * |                                                      |
  * +------------------------------------------------------+
  */
-#include "shd/_.c"
 #include "dat/_.c"
 #include "com/_.c"
 #include "ik/com/_.c"

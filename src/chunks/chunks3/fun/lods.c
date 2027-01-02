@@ -53,7 +53,6 @@ static inline byte get_camera_chunk2_distance(int2 a, int2 b) {
     return (byte) int2_max2(b, a);
 }
 
-
 // Used for Lodding the Terrain Chunks
 static inline byte camera_distance_to_terrain_render_depth(byte distance) {
     if (disable_terrain_lods) {
@@ -78,10 +77,6 @@ static inline byte camera_distance_to_npc_render_depth(byte distance, byte max_d
     if (zox_dbg_npc_all_max_depth) {
         return max_depth;
     }
-    /*if (block_depth < max_depth) {
-        byte ddepth = (block_depth_limits.y - block_depth);
-        max_depth = max_depth - ddepth < 0 ? 0 : max_depth - ddepth;
-    }*/
     return camera_distance_to_render_depth(
         distance,
         max_depth,

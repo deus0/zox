@@ -11,10 +11,6 @@ void add_double_to_samples(ecs *world, entity e, double value) {
     if (!zox_valid(e) || !zox_has(e, DoubleData)) {
         return;
     }
-    /*if (zox_has(e, PlotPaused) && zox_getv(e, PlotPaused)) {
-        zox_log("plot [%lu] is paused.", e);
-        return;
-    }*/
     DoubleData* data = zox_getm(e, DoubleData);
     if (!data || !data->length || !data->value) {
         return;

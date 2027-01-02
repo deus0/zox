@@ -17,8 +17,8 @@ map draws the parts that fall in it. The same seed places the same.
 | `ZoneSettled` | a tag, people live in this zone: the ground round it is warm to npcs ([navi](navi.md)) |
 
 ## Systems and events
-None registered: `zox_systems_regions` (sys/_.c) is empty and the module's one system, `region_spawn_system`
-(sys/stream.c), is commented out. There is no eve/ folder.
+None registered: `zox_systems_regions` (sys/_.c) is empty. The land streaming spawns the regions
+(src/terrains/voxel/sys/area_stream.c). There is no eve/ folder.
 
 ## Functions others use
 | Function | What | Used by |

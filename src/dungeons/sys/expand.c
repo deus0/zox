@@ -142,16 +142,6 @@ void dungeon_block_system(iter* it) {
                 .position = place_positionl
             });
         spin_unlock(&queue->lock);
-        /*VoxelNode* place_node = zox_getm(place_chunk, VoxelNode); // get node function
-        // float3 positionf = positionv_to_real_position(voxel_position, int3_to_byte3(chunk_bounds), default_vox_scale);
-        place_block(world,
-            place_chunk,
-            place_node,
-            place_positionl,
-            place_positionv,
-            place_type
-        );
-        */
         // zox_log("+ Dungeon Block Placing: %s [%ix%ix%i]: %i", zox_get_name(e), position.x, position.y, position.z, place_type)
     }
     zox_sys_on_end();

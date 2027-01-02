@@ -128,13 +128,3 @@ zox_remove(e, GenerateTilemap);     // its uvs next (blocks), still Generating
     }
     zox_sys_on_end();
 } zoxd_system(tilemap_generation_system);
-
-
-/*iter it3 = zox_links(e, TextureLink);
- w hile (zox_query_next(it3)) {                             *
- for (int j = 0; j < it3.count; j++) {
-     entity texture = zox_pair_target(it3, j);*/
-/*for (texture_position.y = 0; texture_position.y < map_size->value.y && texture_index < textures->length; texture_position.y++) {
- f or (texture_position.x = 0; texture_position.x < map_*size->value.x && texture_index < textures->length; texture_position.x++) {
- entity texture = textures->value[texture_index];*/
-

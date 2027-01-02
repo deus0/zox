@@ -101,7 +101,6 @@ extern zox_thread_span zox_thread_spans[zox_threads_max];
             SystemProcessed* system_processed = ecs_get_mut(\
                 it->world, it->system, SystemProcessed); \
             system_processed->value = process_count; \
-            /* ecs_set(it->world, it->system, SystemProcessed, { process_count }); */ \
         }\
     }
 

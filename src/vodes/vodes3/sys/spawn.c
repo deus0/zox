@@ -172,13 +172,6 @@ void spawn_vodes_dive(
         return;
     }
     // Remove and return if not a World Block
-    /*entity block_prefab = block_prefabs[block_index];
-    if (!block_prefab) {
-        return;
-    }*/
-    /*if (!zox_is_linked_any(world, block, BlockPrefabLink)) {
-        return;
-    }*/
     // + spawn block vox
     // if exists already, shouldn't we check if is the same block vox type?
     // if exists, and is same type, return!
@@ -301,10 +294,6 @@ void vodes_spawn_system(iter* it) {
         //  base off render distance
         byte terrain_depth = zox_getv(terrain, NodeDepth);
         float terrain_scale = zox_getv(terrain, BlockScale);
-        /*byte can_spawn_vodes = render_depth->value == terrain_depth;
-        if (!can_spawn_vodes) {
-            continue;
-        }*/
         byte block_depth = camera_distance_to_block_depth(render_distance->value);
         // write_lock_VoxelNode(octree);
         entity_table_of(&vodes, world, block_is_vode);

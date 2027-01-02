@@ -122,17 +122,3 @@ void vegetation_map_system(iter* it) {
 void tunk_vegetation_generate_event(iter* it) {
     generate_steps_begin(it, zox_id(GenerateVegetation));
 }
-
-/*byte value;
-if (perlin_value >= flower_chance) {
-    value = 4;  // Flowers
-} else if (perlin_value >= tree_chance) {
-    value = 3;  // Trees
-} else if (perlin_value >= weeds_chance) {
-    value = 2;  // Weeds
-} else if (perlin_value >= grass_chance) {
-    value = 1;  // Grass
-} else {
-    value = 0;  // dirt
-}
-vegetation_map->value[index] = value;*/

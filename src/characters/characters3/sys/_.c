@@ -2,7 +2,6 @@
 #include "steer.c"
 #include "saving.c"
 #include "children.c"
-#include "realm.c"
 #include "light.c"
 
 // after what says how a character moves (its player's input, its ai), so that moves it the same frame: the last to say it

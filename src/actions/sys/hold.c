@@ -163,21 +163,6 @@ void active_action_hold_system(iter* it) {
         }
         // entity texture = zox_get_link(world, aaction->value, TextureLink);
         entity mesh = spawn_item_mesh(world, bone_parent, meta, size);
-        /*if (zox_valid(texture)) {
-            e2 = spawn_cube_textured(
-                world,
-                prefab_cube_textured,
-                texture,
-                float3_zero,
-                scale);
-        } else {
-            e2 = spawn_cube(
-                world,
-                prefab_cube,
-                float3_zero,
-                scale);
-        }
-        zox_set_parent(world, e2, bone_parent);*/
         if (mesh) {
             if (leans) {
                 hold_lean(world, skeleton, meta, size);

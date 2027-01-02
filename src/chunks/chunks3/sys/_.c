@@ -2,13 +2,11 @@
 #include "optimize.c"
 #include "queue.c"
 // voxes
-#include "grow_bounds3.c"
 #include "clone.c"
 #include "combine.c"
 #include "find_neighbor.c"
 #include "block_scale.c"
 #include "entities_lod.c"
-#include "move_bounds.c"
 
 void zox_systems_chunks3(ecs *world) {
     // NOTE: Writes to VoxelNode

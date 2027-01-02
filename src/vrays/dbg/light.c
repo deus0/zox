@@ -24,10 +24,6 @@ uint debug_ui_raycasted_light(ecs *world, entity raycaster, char *buffer, uint s
         index += snprintf(buffer + index, size - index, " - Depth [%i]\n", depth_last);
         index += snprintf(buffer + index, size - index, " - Position [%ix%ix%i]\n", data->positionl_last.x, data->positionl_last.y, data->positionl_last.z);
         index += snprintf(buffer + index, size - index, " - Light Air [%i]\n", light_last);
-        /*if (depth_last) {
-            byte light_air_upper = getv_LightOctree(light_node_last, depth_last - 1, data->positionl_last);
-            index += snprintf(buffer + index, size - index, " - Light Air (+1 depth) [%i]\n", light_air_upper);
-        }*/
     } else {
         index += snprintf(buffer + index, size - index, "Chunk Last Invalid\n");
         // return index;
@@ -66,42 +62,15 @@ uint debug_ui_raycasted_light(ecs *world, entity raycaster, char *buffer, uint s
                     index += snprintf(buffer + index, size - index, "  - Kid Light [%i] [%i]\n", i, octree_value(octree_child(adjacent_light, i)));
                 }
                 index += snprintf(buffer + index, size - index, " - Adjacent Only\n");
-                /*const byte* indexes = octree_face_children[face];
-                for (byte i = 0; i < 4; i++) {
-                    const LightOctree* kid = &adjacent_light_children[indexes[i]];
-                    index += snprintf(buffer + index, size - index, "  - Kid Light [%i] [%i]\n", indexes[i], kid->value);
-                }*/
+                // the four against the hit voxel: on its side of theirs
+                for (byte i = 0; i < 8; i++) {
+                    if (((i >> (face / 2)) & 1) != (face & 1)) {
+                        index += snprintf(buffer + index, size - index, "  - Kid Light [%i] [%i]\n", i, octree_value(octree_child(adjacent_light, i)));
+                    }
+                }
             }
         }
     }
-    /*entity chunk_hit = data->chunk;
-    byte depth_hit = zox_getv(chunk_hit, RenderDepth);
-    const LightOctree* light_node_hit = zox_get(chunk_hit, LightOctree);
-    byte light_hit = getv_LightOctree(light_node_hit, depth_hit, data->positionl);
-    index += snprintf(buffer + index, size - index, "   + Light Inside [%i]\n", light_hit);
-    if (depth_hit) {
-        byte light_hit_upper = getv_LightOctree(light_node_hit, depth_hit - 1, data->positionl);
-        index += snprintf(buffer + index, size - index, "   + Light Inside (+1 depth) [%i]\n", light_hit_upper);
-    }
-    index += snprintf(buffer + index, size - index, "   + positionl[L] [%ix%ix%i]\n",
-        data->positionl_last.x,
-        data->positionl_last.y,
-        data->positionl_last.z);
-    index += snprintf(buffer + index, size - index, "   + positionv[L] [%ix%ix%i]\n",
-        data->positionv_last.x, data->positionv_last.y, data->positionv_last.z);*/
 
-    /*bool first = true;
-    for (int face = 0; face < 6; face++) {
-        if (data->node->sides & (1 << face)) {
-            if (!first) {
-                index += snprintf(buffer + index, size - index, ", ");
-            }
-            index += snprintf(buffer + index, size - index, "%s", direction_names[face]);
-            first = false;
-        }
-    }
-    index += snprintf(buffer + index, size - index, "]\n");
-    byte light = getv_LightOctree(light_node_hit, depth_hit, data->positionl);
-    index += snprintf(buffer + index, size - index, "   + inside light [%i]\n", light);*/
     return index;
 }

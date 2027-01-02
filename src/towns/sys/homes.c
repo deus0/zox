@@ -74,14 +74,6 @@ void homes_spawn_system(iter* it) {
             continue;
         }
         // byte spawn_count = seed_range(seed->value, towns_count.x, towns_count.y);
-        /*entity region = zox_get_parent(world, e);
-        if (!zox_valid(region)) {
-            continue;
-        }*/
-        /*entity terrain = zox_get_parent(world, region);
-        if (!zox_valid(terrain)) {
-            continue;
-        }*/
         if (dbg_log) {
             zox_log("   - Town Position [%ix%i]", position->value.x, position->value.y);
         };

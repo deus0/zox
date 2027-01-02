@@ -24,8 +24,6 @@ uint debug_ui_character_position(
     const int3 positionc = block_position_to_positionc(positionv, max_chunk_size);
     index += snprintf(buffer + index, size - index, "Position Voxel [%ix%ix%i]\n", positionv.x, positionv.y, positionv.z);
     index += snprintf(buffer + index, size - index, "Position Chunk [%ix%ix%i]\n", positionc.x, positionc.y, positionc.z);
-    /*entity chunk = zox_getv(character, ChunkLink);
-    index += snprintf(buffer + index, size - index, "NPC [%s]\n", zox_get_name(character));*/
     return index;
 }
 

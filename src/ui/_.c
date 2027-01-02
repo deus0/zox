@@ -52,7 +52,6 @@ void zox_tst_ui_screen_setup(void);
 #include "touch/_.c"
 #include "render_textures/_.c"
 #include "containers/_.c"
-#include "dbg/_.c"
 #include "canvas2/tst/_.c"
 #include "tst/_.c"
 

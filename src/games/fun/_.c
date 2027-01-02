@@ -1,15 +1,8 @@
-#include "game_events.c"
 #include "realm.c"
 
 static inline entity get_player_game(ecs* world, const entity player) {
     return zox_get_link(world, player, GameLink);
 }
-
-/*void dispose_games(ecs* world, void *ctx) {
-    (void) world;
-    (void) ctx;
-    dispose_events_games();
-}*/
 
 // paused or saving, the realm's clock stops (its ClockScale 0), all under it with it (timing/sys/clock.c); playing it runs again
 //  - not one others go by (keeps: its KeepsTime, in a room): the pause menu is over a world that goes on, its player's character in it

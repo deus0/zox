@@ -1,12 +1,3 @@
-/*ECS_DTOR(SocketLink, ptr, {
-    if (ptr->value != -1) {
-        if (close(ptr->value) < 0) {
-            perror(" ! [SocketLink] failed to close");
-        }
-        ptr->value = -1;
-    }
-})*/
-
 // closes a socket with the platform's call: on windows a socket isn't a file, close() leaves it open
 static inline int close_socket(int sock) {
 #ifdef zox_windows

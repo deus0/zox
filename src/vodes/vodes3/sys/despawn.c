@@ -40,12 +40,6 @@ void vodes_despawn_system(iter* it) {
         zox_sys_i(RenderDepth, depth);
         zox_sys_o(VoxelLinks, links);
         // zox_sys_o(BlocksSpawned, spawned);
-        /*if (!spawned->value) {
-            continue;
-        }*/
-        /*if (voxels_dirty->value) {
-            continue;
-        }*/
         // only destroy if outside range
         entity terrain = zox_get_parent(world, e);
         byte terrain_depth = zox_getv(terrain, NodeDepth);

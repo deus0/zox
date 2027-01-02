@@ -1,15 +1,5 @@
 // TODO: Just use generic event for TooltipText and add static texts on these buttons
 
-/*byte tooltip_event_main_menu(ecs *world, const TooltipEventData *data) {
-    set_tooltip_text(world, data->ui, data->tooltip, "hello world");
-    return 1;
-}
-
-byte tooltip_event_zoxel_header(ecs* world, const TooltipEventData *data) {
-    set_tooltip_text(world, data->ui, data->tooltip, "v0.0.1");
-    return 1;
-}*/
-
 // extern from events
 extern void button_event_new_game(ecs*, ClickEventData);
 

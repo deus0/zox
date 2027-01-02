@@ -11,6 +11,9 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2027-01-02 [chunks] edits are collected on the workers (`chunk_edits_collect_system`, `zoxp_contacts`), right after the voxels are written. Many chunks add to one terrain's list, which locks itself
 - 2027-01-02 [items] items given to one in the same frame all go in: each saw its slots as the last merge left them, so the last one given took the slot and the rest were lost. A stack's count is
   written in place, and an empty slot says what it was given till its link is there (`SlotGiven`, `add_item_to_slot_manager`), tst `items_given_together`: of seven stone and two tools, one stone was held
+- 2027-01-02 [cleanup] the last dead code out: old blocks in 32 modules and 55 files that were empty, all comments or included by nothing. Regions' first streaming, the first ground friction,
+  noise animation, a fade in, game event list, packet test and frame plots all have a live version or nothing that asks for them. `can_render_ui`, kept before, went too: far npc labels are deleted by distance
+  (`character_name_labels_system`). The light debug ui lists the four lights against the hit voxel again. Kept: `xr/tst/test_cubes.c`, the standalone app's, and the voxel lock stress test
 - 2027-01-02 [ui] a gamepad's stick and dpad step a slider on the workers (`navigation_slider_system`, `zoxp_contacts`), after the selection is picked in `zoxp_update`
 - 2027-01-02 [colliders] spheres' touches, and 2D pickups', are found on the workers (`sphere_collide_system`, `pickup2_touch_system`, `zoxp_follow`). A touched pickup only links who takes it
   (`PickupTaker`), and `pickup_taker_event` starts it off at the merge: its wait is an entity, which a worker can't make

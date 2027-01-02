@@ -27,19 +27,6 @@ void controller_player_state_event(iter* it) {
             } else {
                 zox_logv("No Mouse Found on player.");     // none with no screen
             }
-            /*if (!zox_valid(character->value)) {
-                continue;
-            }
-            // do i need this here?
-            if (can_move &&
-                zox_has(character->value, DisableMovement))
-            {
-                zox_remove(character->value, DisableMovement);
-            } else if (!can_move &&
-                !zox_has(character->value, DisableMovement))
-            {
-                zox_add(character->value, DisableMovement);
-            }*/
         }
     }
 }

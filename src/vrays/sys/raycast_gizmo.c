@@ -107,7 +107,6 @@ void raycast_gizmo_system(iter* it) {
         else if (ray_hit == rayhit_character) {
             // draw a cube above its head instead
             // float3 b = float3_add(data->hit, float3_scale(float3_up, hit_character_line_up));
-            /*spawn_line3_thickness_alpha(world, data->hit, b, hit_character_color, raycast_thickness);*/
             // zox_log("hit character alpha %i", hit_character_color.a);
         } else if (ray_hit == rayhit_block_vox) {
             float3 hit_out = float3_add(data->hit, float3_scale(data->normal, hit_block_vox_line_up));

@@ -12,11 +12,8 @@ extern uint zox_stats_arrayds_mallocs, zox_stats_arrayds_exists;
     void dispose2_##T(ecs *world, const T* component) { \
         \
         if (!component->value || !component->length) {\
-            /*zox_log("Cannot dispose, component empty %s", #T);*/\
             return;\
         }\
-        \
-        /*zox_log("Disposing of entities [%i] %s", component->length, #T);*/\
         for (int j = 0; j < component->length; j++) {\
             zox_delete_safe(component->value[j]);\
         }\

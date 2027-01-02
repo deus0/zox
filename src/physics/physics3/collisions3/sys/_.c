@@ -1,5 +1,4 @@
 #include "spheres_debug.c"
-#include "friction.c"
 #include "collision_debug.c"
 #include "capsule.c"
 

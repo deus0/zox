@@ -28,8 +28,7 @@ linked to and records what it hit in `RaycastVoxelData`, and draws debug gizmos 
 
 ## Functions others use
 
-fun/raycaster.c has four `static inline` helpers, visible to the whole build (one translation unit); fun/raycast.c and
-fun/place.c are empty.
+fun/raycaster.c has four `static inline` helpers, visible to the whole build (one translation unit).
 
 | Function | Used outside src/vrays |
 |---|---|

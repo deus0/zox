@@ -9,13 +9,6 @@ void free_camera_toggle_system(iter* it) {
         {
             continue;
         }
-        /*if (state->value != zox_player_state_playing || !zox_valid(camera->value)) {
-            continue;
-        }
-        byte camera_state = zox_getv(camera->value, CameraState);
-        if (camera_state != zox_camera_state_free) {
-            continue;
-        }*/
         byte is_triggered = 0;
         entity mouse = 0;
         zox_each_child(world, e, zox_id(Device), e2) {

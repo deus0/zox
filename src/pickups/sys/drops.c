@@ -199,11 +199,6 @@ void terrain_item_drop_system(iter* it) {
                 block_item,
                 positionf,
                 item_pickup_scale);
-            /*entity pickup = spawn_pickup_block(
-                world,
-                block,
-                positionf,
-                item_pickup_scale).x;*/
             if (pickup) {
                 // a tree the wood of its whole trunk, as one of blocks would be
                 zox_setv(pickup, Quantity, !zox_has(block, BlockTree) ? 1 :
@@ -221,4 +216,3 @@ void terrain_item_drop_system(iter* it) {
     }
     zox_sys_on_end();
 } zoxd_system(terrain_item_drop_system);
-

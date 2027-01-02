@@ -44,9 +44,6 @@ void realm_tilemap_system(iter* it) {
         }
         // UNlink all old links
         // NOTE: This must be done immediately due to the unlink vs link race conditinos
-        /*ecs_defer_suspend(world);
-        zox_unlink_all(world, tilemap, TilemapTextureLinks);
-        ecs_defer_resume(world);*/
         uint tilemap_textures_length = 0;
         int looks = 0;
         for (int j = 0; j < blocks->length; j++) {

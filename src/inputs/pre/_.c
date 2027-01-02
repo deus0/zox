@@ -22,14 +22,6 @@ entity local_mouse;
 #include "finger.c"
 #include "actions.c"
 // int prefabs_count_devices = 0;
-/*entity prefabs_devices[32];
-
-// setters for higher modules to add to characters
-#define zox_prefab_set_device(T, ...) {\
-    for (int i = 0; i < prefabs_count_devices; i++) {\
-        zox_set(prefabs_devices[i], T, __VA_ARGS__)\
-    }\
-}*/
 
 entity prefab_touchscreen;
 entity prefab_finger;
@@ -61,9 +53,4 @@ void spawn_prefabs_inputs(ecs *world) {
         prefab_device);
     prefab_input_actions = spawn_prefab_input_actions(world);
     // references?
-    /*prefabs_devices[prefabs_count_devices++] = prefab_device;
-    prefabs_devices[prefabs_count_devices++] = prefab_keyboard;
-    prefabs_devices[prefabs_count_devices++] = prefab_mouse;
-    prefabs_devices[prefabs_count_devices++] = prefab_gamepad;
-    prefabs_devices[prefabs_count_devices++] = prefab_touchscreen;*/
 }

@@ -315,27 +315,6 @@ void landfill_chunk_system(iter* it) {
                     spin_unlock(&lock->value);
                 }
                 // We fill the ground up here
-                /*int terrain_position_y = chunk_block_position.y;
-                for (position.y = 0; position.y <= local_height; position.y++) {
-                    terrain_position_y += hmultiplier;
-                    // top blocks
-                    byte value;
-                    if (is_bottom_chunk && position.y == 0) {
-                        value = obsidian_id > 0 ? obsidian_id : soil_id;
-                    } else if (terrain_position_y <= height - stone_dig) {
-                        value = stone_id;
-                    } else {
-                        // NOTE: Top blocks in fill map
-                        if (height >= stone_height) {
-                            value = stone_id;
-                        } else if (height >= sand_height) {
-                            value = soil_id;
-                        } else {
-                            value = sand_id;
-                        }
-                    }
-                    set_clean_VoxelNode(voctree, depth->value, position, value);
-                }*/
                 if (dbg_log) {
                     zox_log("[%s]:Landfill [%ix%i] -> H [%i] : GH [%i] L [%i]",
                         zox_getn(e),

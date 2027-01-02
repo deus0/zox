@@ -1,7 +1,4 @@
 void toggle_autoroam(ecs *world) {
-    /*if (keycode != zox_key_g) {
-        return;
-    }*/
     entity player = dbg_player;
     if (!zox_valid(player)) {
         return;

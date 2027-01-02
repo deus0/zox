@@ -11,9 +11,4 @@
 #include "hold.c"
 #include "split_screen.c"
 
-/*void dispose_gameui(ecs *world, void *ctx) {
-    (void) world;
-    (void) ctx;
-    dispose_TaskbarData();
-}*/
 #include "terminal.c"

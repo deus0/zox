@@ -15,7 +15,7 @@ results are the same bit for bit.
 | physics3/collisions3/sys/spheres.c | 58 | sphere pairs: query and event | colliders3 |
 | physics3/collisions3/sys/bounds.c | 76 | a body's box from its vox: neither, and why physics uses chunks | bones (uses both already) |
 | physics3/collisions3/fun/systems.c | 28 | block colliders and sounds of 8 voxels, why physics uses blocks | terrains/voxel/collisions, its only user |
-| physics3/collisions3/dat, sys/friction.c, sys/response.c | 117 | response | stays |
+| physics3/collisions3/dat | 30 | response settings | stays |
 | physics3/collisions3 debug lines | 132 | drawing | stays (needs geometry) |
 | terrains/chunks2/sys/collision.c | 130 | tile lookup, sweep, response in one | split 3 ways (step 2) |
 | terrains/poly/collisions/fun | 148 | shape: capsule, segment and triangle, a height field | colliders3 (step 3) |

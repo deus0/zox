@@ -41,14 +41,6 @@ void zox_systems_input(ecs* world) {
         [none] !inputs.Finger,
         [none] core.Disabled,
     );
-    /*zox_system(
-        zevice_finger_reset_system,
-        zoxp_inputs_reset,
-        [in] ZevicePointerOld,
-        [out] ZevicePointerPosition,
-        [out] ZevicePointerDelta,
-        [none] Finger
-    );*/
     zox_system(
         zevice_pointer_right_reset_system,
         zoxp_inputs_reset,
@@ -78,11 +70,4 @@ void zox_systems_input(ecs* world) {
         [out] inputs.DeviceMode,
         [out] inputs.LastDeviceMode
     );
-    /*zox_system(
-        DeviceModeDirtySystem,
-        zoxp_inputs_update,
-        [out] DeviceModeDirty
-        [out] DeviceMode,
-        [out] LastDeviceMode
-    );*/
 }

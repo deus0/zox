@@ -39,22 +39,6 @@ int debug_ip4(struct sockaddr_in send_addr) {
     return 0;
 }
 
-/*static char ip_str[INET_ADDRSTRLEN]; // buffer to hold the string representation of the IP address
-if (inet_ntop(AF_INET, &send_addr.sin_addr, ip_str, sizeof(ip_str)) == NULL)
-{
-    // an error occurred, print the error and exit
-    perror("inet_ntop");
-    return NULL;
-}
-snprintf(str, size, "%s:%u", ip, port);
-return ip_str;*/
-
-/*uint16_t ntohs2(uint16_t netshort) {
-    uint8_t *p = (uint8_t *)&netshort;
-    return (uint16_t)(p[0] << 8 | p[1]);
-}*/
-
-
 static inline byte4 sockaddr_to_byte4(
     struct sockaddr_in input,
     ushort *port)

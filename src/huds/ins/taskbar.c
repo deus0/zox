@@ -187,7 +187,6 @@ static void taskbar_spawn_frames(
     }
 }
 
-
 static int taskbar_width(int frame_count, int frame, byte hints) {
     const int gap = 4 * ui_scale;
     const int margin = (hints ? 28 : 8) * ui_scale;
@@ -295,15 +294,3 @@ entity spawn_taskbar(
 
 // hook data
 //int hook_index = -1;
-/*for (int j = 0; j < taskbar_count; j++) {
- T askbarData new_hook = TaskbarDatas->data[j];   *
- if (new_hook.index == i) {
-     hook_index = j;
-     break;
-     }
-     }
-     if (hook_index == -1) {
-         zox_loge("hook_index [%i] not found.", i);
-         continue;
-         }
-         TaskbarData hook = TaskbarDatas->data[hook_index];*/

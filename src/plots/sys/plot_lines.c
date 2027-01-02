@@ -60,14 +60,3 @@ void plot_line_system(iter* it) {
     }
     zox_sys_on_end();
 } zoxd_system(plot_line_system);
-
-
-/*double line_max = max;
-if (max - min <= graph_plot_height) {
-    // reset max bounds of our ms
-    line_max = min + graph_plot_height;
-}
-double value = data->value[index->value];
-value /= line_max;
-position->end.y = (int) (value * parent_size.y);
-// dirty->value = zox_dirty_trigger;*/

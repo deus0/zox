@@ -13,15 +13,7 @@ void zox_tst_player_character_death(
     zox_log("- killing player character [%s]",
             zox_getn(character));
     zox_add(character, PreDeath);
-    /*zox_add(character->value, Dead);
-    zox_add(character->value, DeathDirty);
-    zox_setv(character->value, DiedTime, zox_current_time);*/
     // needs this so camera is removed
     // zox_set(character->value, Dead, { zox_dirty_trigger });
     // zox_delete(character->value);
-    /* else {
-        zox_log("+ spawning player character");
-        float3 spawned;
-        game_start_player_new(world, player, &spawned);
-    }*/
 }

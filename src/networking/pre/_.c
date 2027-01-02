@@ -1,4 +1,3 @@
-#include "packet.c"
 #include "connection.c"
 #include "net_player.c"
 #include "net_room.c"

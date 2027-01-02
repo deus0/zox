@@ -20,8 +20,6 @@ if (did_collide##_##d) {\
     \
     if (zox_debug_collision_response.d) {\
         \
-        /*zox_log("hit dim [%s] p[%f] v[%f] direction [%i]", #d, pointf_last.y, voxel_point, did_collide_##d); */\
-        \
         float3 voxel_normal = float3_zero;\
         color_rgb c = c1; \
         voxel_normal.d = 1;\
