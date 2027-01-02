@@ -114,8 +114,7 @@ void navigation_slider_system(iter* it) {
     zox_sys_on_end();
 } zoxd_system(navigation_slider_system);
 
-// LB and RB pick the tab before and after the shown one in the selection's tab window (wrapping), the selection moved
-//  to the new tab's button (the old tab's elements hide)
+// LB and RB ask for the tab before and after the shown one in the selection's tab window (wrapping)
 void navigation_tabs_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
@@ -148,9 +147,7 @@ void navigation_tabs_system(iter* it) {
                 active = k;
             }
         }
-        const entity next = tabs[(active + direction + (int) count) % (int) count];
-        on_click_window_tab(world, (ClickEventData) { .clicker = player, .clicked = next });
-        raycaster_select_element(world, e, next);
+        zox_link(world, e, TabAsked, tabs[(active + direction + (int) count) % (int) count]);
     }
     zox_sys_on_end();
 } zoxd_system(navigation_tabs_system);

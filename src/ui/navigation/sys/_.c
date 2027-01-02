@@ -25,10 +25,10 @@ void zox_systems_navigation(ecs* world) {
         [none] !core.Disabled,
         [none] ui.Navigator
     );
-    // main thread: a tab's ClickEvent is called through a pointer, it spawns windows
-    zox_system_1(
+    // after zoxp_update's barrier, its Target picked. It only says which tab: showing it may spawn windows
+    zox_system(
         navigation_tabs_system,
-        zoxp_spawn,
+        zoxp_contacts,
         [in] core.Target,
         [none] inputs.DeviceNavigator,
         [none] !core.Disabled,

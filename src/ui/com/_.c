@@ -18,6 +18,7 @@ zox_tag(NavigationAside);         // a window opened beside another (the actionb
 zox_tag(NavigationPending);       // a new window awaiting initial navigator selection
 zoxc_byte(NavigatorState);
 zoxc_double(NavigatorTimer);
+zox_tag(TabAsked);           // link: the tab a navigator's LB or RB asks for, shown at the merge (navigation_tab_asked_event)
 zoxc_double(SlideTimer);          // a navigator's slider steps again at this time while its stick is held, 0 none
 zox_tag(Navigator);             // actively navigating a ui, rather than pointer casting
 // Bars
@@ -59,6 +60,7 @@ void zox_components_elements(ecs *world) {
     zoxd_nf_tag(NavigationPending);
     zoxd_double(NavigatorTimer);
     zoxd_double(SlideTimer);
+    zoxd_nf_link(TabAsked);
     zoxd_byte(NavigatorState);
     zoxd_tag(Navigator);
     // Misc
