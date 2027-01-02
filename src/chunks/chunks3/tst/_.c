@@ -12,6 +12,7 @@
 #include "combine_skirt.c"
 #include "combine_beside.c"
 #include "combine_tuck.c"
+#include "combine_hang.c"
 #include "combine_locks.c"
 #include "chunk_places.c"
 #include "edits_in_a_row.c"

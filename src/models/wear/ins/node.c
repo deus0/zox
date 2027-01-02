@@ -1,12 +1,13 @@
 // what a wear node makes: how much of the chest (from its bottom up), of the hips, of the arms and of the legs it covers (from their
 //  top down; 0 none, 1 all), how far out it stands (blueprint voxels, 0 its colour on the skin alone), how wide it still is under
 //  what sticks out over it (fall: 0 cut in to every curve, 1 one width all the way down), how little it bends (stiff: 0 linen, 1 felt),
+//  how much further out it's cut at its bottom than it would hang (flare: blueprint voxels, a full skirt),
 //  how far its folds stand out where it gathers (blueprint voxels: elbows, knees, over a shoe, under the arms; 0 none), the voxel under
 //  them (shade: its cloth's colour darker, 0 the same), joined 1: round both legs at once, open under (tails), how it's woven (weave: twill,
 //  knit or rib, 0 plain) and the voxel its threads show in
 typedef struct {
     float chest, hips, arms, legs;
-    float loose, fall, stiff, folds;
+    float loose, fall, stiff, folds, flare;
     byte shade, joined, weave, thread;
 } WearLook;
 
@@ -22,6 +23,7 @@ entity spawn_node_model_wear(ecs* world, byte voxel, WearLook look) {
     spawn_node_model_input(world, e, zox_id(PinWearFall), "fall", number, &look.fall);
     spawn_node_model_input(world, e, zox_id(PinWearStiff), "stiff", number, &look.stiff);
     spawn_node_model_input(world, e, zox_id(PinWearFolds), "folds", number, &look.folds);
+    spawn_node_model_input(world, e, zox_id(PinWearFlare), "flare", number, &look.flare);
     spawn_node_model_input_byte(world, e, zox_id(PinWearShade), "shade", look.shade);
     spawn_node_model_input_byte(world, e, zox_id(PinWearJoined), "joined", look.joined);
     spawn_node_model_input_byte(world, e, zox_id(PinWearWeave), "weave", look.weave);
@@ -68,4 +70,17 @@ entity spawn_node_model_edge(ecs* world, byte part, byte voxel, byte high, float
 
 static entity spawn_node_model_edge_default(ecs* world) {
     return spawn_node_model_edge(world, wear_arm, 1, 0, 1, 0, 0);
+}
+
+// what of the cloth is under the hips hangs loose there in so many pieces side by side round them, each a chain of so many bones: it swings as
+//  its wearer goes and the legs push it. 2 a coat's tails, 8 a skirt. After what cuts it
+entity spawn_node_model_hang(ecs* world, byte pieces, byte bones) {
+    const entity e = spawn_node_model(world, prefab_node_model, zox_id(ModelHangNode));
+    spawn_node_model_input_byte(world, e, zox_id(PinWearPieces), "pieces", pieces);
+    spawn_node_model_input_byte(world, e, zox_id(PinWearBones), "bones", bones);
+    return e;
+}
+
+static entity spawn_node_model_hang_default(ecs* world) {
+    return spawn_node_model_hang(world, 2, 3);
 }

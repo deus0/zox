@@ -64,6 +64,7 @@ typedef struct {
     entity* slots;          // each bone's slot, by index
     byte* parents;          // each bone's parent's index
     float3* locals;         // each bone's place on its parent at rest, by index
+    part_bone* made;        // each bone
     part_bone chest;        // its root, once spawned
 } part_bones;
 
@@ -93,7 +94,7 @@ static part_bone part_bone_spawn_at(ecs* world, part_bones* b, const part_bone* 
     if (b->table && entry && entry <= b->table->length) {
         b->table->value[entry - 1] = index;
     }
-    return (part_bone) { e, index, position, centre, size };
+    return b->made[index] = (part_bone) { e, index, position, centre, size };
 }
 
 static part_bone part_bone_spawn(ecs* world, part_bones* b, const part_bone* parent, int3 corner, int3 vsize, entity slot, byte entry) {
@@ -130,6 +131,7 @@ static const part_joint part_joints[] = {
     { zox_slot_lfoot, 1, -1.0f, 1.0f, 0.6f },         // the ankles
     { zox_slot_rfoot, 1, -1.0f, 1.0f, 0.6f },
 };
+static const part_joint part_joint_hang = { 0, 0, -0.3f, 0.3f, 1.3f };      // cloth's
 static const part_joint part_joint_finger = { 0, 1, -2.0f, 0.4f, 0.8f };   // a finger's knuckles, the thumb's cross
 
 // its joint by its part's slot: a hinge about x (the body's sideways: the walk's bends), a ball about its line (its
@@ -176,6 +178,36 @@ static void spawn_finger_bones(ecs* world, part_bones* b, const part_bone* hand,
         part_joint_set(world, &above, &part_joint_finger);
         zox_setv(above.e, ByteValue, hand_segment_finger(i));
         zox_setv(above.e, FloatValue, 0);
+    }
+}
+
+// the bones of what hangs from clothes (sys/combine.c's body_hangs_add), once all the body's own are: each turns at its top. One with no voxels
+//  is the one above's
+static void spawn_hang_bones(ecs* world, part_bones* b) {
+    const CombineOver* overs = zox_get(b->vox, CombineOver);
+    const CombineList* entries = zox_get(b->vox, CombineList);
+    const CombineParents* parents = zox_get(b->vox, CombineParents);
+    for (int k = 0, i = 0; k < overs->length; k++) {
+        if (!(overs->value[k] & combine_hang)) {
+            continue;
+        }
+        i = (overs->value[k - 1] & combine_hang) && entries->value[k - 1] == entries->value[k] ? i + 1 : 0;
+        const WearHangs* hangs = zox_get(entries->value[k], WearHangs);
+        const part_bone* parent = &b->made[b->table->value[parents->value[k] - 1]];
+        b->table->value[k] = parent->index;
+        if (i >= hangs->length || !hangs->value[i].high.x) {
+            continue;
+        }
+        const int3 corner = int3_add(ushort3_to_int3(zox_get(b->vox, CombinePositions)->value[k]), hangs->value[i].low);
+        const int3 size = int3_sub(hangs->value[i].high, hangs->value[i].low);
+        const float3 joint = { corner.x + size.x * 0.5f, corner.y + size.y, corner.z + size.z * 0.5f };
+        const part_bone bone = part_bone_spawn_at(world, b, parent, corner, size, b->slots[parent->index], k + 1, &joint);
+        zox_add(bone.e, HangBone);
+        zox_add(bone.e, WornBone);
+        if (!hangs->value[i].on) {
+            zox_add(bone.e, TentacleBone);
+        }
+        part_joint_set(world, &bone, &part_joint_hang);
     }
 }
 
@@ -407,8 +439,12 @@ void character_bone_spawn_system(iter* it) {
         entity new_slots[256];
         byte new_parents[256];
         float3 new_locals[256];
-        part_bones spawning = { skeleton, bones, zox_has(e, WalkStride) ? zox_getv(e, WalkStride) : 1, half_bounds, bscale->value, vox, table, new_slots, new_parents, new_locals };
+        part_bone new_made[256];
+        part_bones spawning = { skeleton, bones, zox_has(e, WalkStride) ? zox_getv(e, WalkStride) : 1, half_bounds, bscale->value, vox, table, new_slots, new_parents, new_locals, new_made };
         spawn_part_bones(world, &spawning, NULL, chest_slot, chest_part);
+        if (table) {
+            spawn_hang_bones(world, &spawning);
+        }
         // the spawned bones (in spawn order) placed at their old indexes
         const int new_length = bones->length;
         entity spawned[256];

@@ -354,7 +354,7 @@ static const NodeLineInput model_line_tone[] = { { "of", &zox_id(PinA), tool_byt
 #define model_line_of { "of", &zox_id(PinWearPart), tool_byte, NULL, node_line_needed, wear_part_words }
 static const NodeLineInput model_line_wear[] = { model_line_shade, model_line_number("chest", PinWearChest, "0"), model_line_number("hips", PinWearHips, "0"),
     model_line_number("arms", PinWearArms, "0"), model_line_number("legs", PinWearLegs, "0"), model_line_number("loose", PinWearLoose, "1"),
-    model_line_number("fall", PinWearFall, "1"), model_line_number("stiff", PinWearStiff, "0.2"), model_line_number("folds", PinWearFolds, "1"),
+    model_line_number("fall", PinWearFall, "1"), model_line_number("stiff", PinWearStiff, "0.2"), model_line_number("folds", PinWearFolds, "1"), model_line_number("flare", PinWearFlare, "0"),
     { "shade", &zox_id(PinWearShade), tool_byte, "0", node_line_shade }, model_line_switch("joined", PinWearJoined),
     { "weave", &zox_id(PinWearWeave), tool_byte, "plain", 0, wear_weave_words }, { "thread", &zox_id(PinWearThread), tool_byte, "0", node_line_shade } };
 static const NodeLineInput model_line_part[] = { model_line_shade, model_line_of, { "from", &zox_id(PinWearFrom), tool_float3, NULL, node_line_needed },
@@ -362,6 +362,7 @@ static const NodeLineInput model_line_part[] = { model_line_shade, model_line_of
 static const NodeLineInput model_line_edge[] = { model_line_shade, model_line_of, { "end", &zox_id(PinWearEnd), tool_byte, "low", 0, wear_end_words },
     model_line_number("tall", PinWearTall, "1"), model_line_switch("hold", PinWearHold),
     { "stitch", &zox_id(PinWearStitch), tool_byte, "0", node_line_shade } };
+static const NodeLineInput model_line_hang[] = { { "pieces", &zox_id(PinWearPieces), tool_byte, "2" }, { "bones", &zox_id(PinWearBones), tool_byte, "3" } };
 
 // what the model is for
 static const NodeLineInput model_line_block[] = { { "fill", NULL, tool_color, NULL, node_line_needed, NULL, model_line_fill, model_line_fill_text },
@@ -414,7 +415,7 @@ void set_model_lines(ecs* world) {
         model_line(ModelSpeckleNode, 0, model_line_dots), model_line(ModelStripesNode, 0, model_line_stripes),
         model_line(ModelMutateNode, 0, model_line_mutate), model_line(ModelTracesNode, 0, model_line_traces),
         model_line(ModelLedsNode, 0, model_line_leds), model_line(ModelRuneNode, 0, model_line_rune), model_line(ModelEndNode, 0, model_line_end),
-        model_line(ModelWearNode, 0, model_line_wear), model_line(ModelPartNode, 0, model_line_part), model_line(ModelEdgeNode, 0, model_line_edge),
+        model_line(ModelWearNode, 0, model_line_wear), model_line(ModelPartNode, 0, model_line_part), model_line(ModelEdgeNode, 0, model_line_edge), model_line(ModelHangNode, 0, model_line_hang),
         { &zox_id(ModelGraphNode), { &zox_id(ModelGraph), node_line_another_in, 1, .another = 1 } },
         // a body's
         model_line(ModelToneNode, 1, model_line_tone), model_line(ModelSkeletonNode, 0, model_line_skeleton), model_line(ModelFleshNode, 0, model_line_flesh), model_line(ModelPadNode, 0, model_line_pad), model_line(ModelStrandNode, 0, model_line_strand),

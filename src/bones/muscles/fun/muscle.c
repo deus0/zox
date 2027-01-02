@@ -12,6 +12,7 @@
 #define muscle_fastest 25.0f         // radians a second, no muscle turns a joint faster
 #define limp_drag 7.0f              // of its spin, a second
 #define trail_fall 0.06f            // seconds of its gravity a tentacle's falls at, in the air: what it weighs against its drag
+#define hang_fall 0.25f             // and cloth that hangs, heavier
 #define trail_pull 0.5f             // of its gap a second its weak muscles close
 #define trail_fastest 4.0f          // metres a second it feels itself carried
 #define trail_step 0.02f            // seconds, a longer frame is more of them

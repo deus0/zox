@@ -182,9 +182,3 @@ static void zox_tst_wear_fit_check(ecs* world) {
     zox_delete(zox_tst_wf_group);
     zox_tst_wf_group = 0;
 }
-
-static void zox_tsts_wear(void) {
-    zox_tst_add("wear_fit", zox_tst_wear_fit_ready, zox_tst_wear_fit_check, 20);
-    zox_tst_set_setup("wear_fit", NULL, 1);
-    zox_tst_set_manual("wear_fit");
-}

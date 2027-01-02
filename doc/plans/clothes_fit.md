@@ -83,8 +83,7 @@ No face is torn on any of the twenty now. Left for the fit, which knows the part
 
 ## Loose cloth
 A coat's tails, a skirt or a cape drop from the outline of what holds them and rest on what's under them. They move with the hips, or the chest for a cape.
-Then they move: the points a fit is let fall with (fun/drape.c: points, links, a push out of the body, one step at a time)
-are stepped each frame for what hangs loose on the few bodies nearest, and pose a row of bones down each hanging piece. The fit and its graph are the same. That's step 4.
+Each hanging piece is a row of bones, which trail and are pushed by the legs on the bodies near. The fit and its graph are the same. How: [parts.md](../modules/parts.md#clothes-that-fit).
 
 ## When the body changes
 A changed build, part or kind marks the body dirty, as gear does. A cloth whose parts are the same finds the fit it had, only the others are made. The body
@@ -113,8 +112,8 @@ Each lands alone, with its picture of the five builds and a bare test in the eng
 2. (done) Shirts, vests and shorts, with the edge node: hems, cuffs, collars, buttons. Cloth let fall on the body when a fit is made, folds where it gathers, each cloth a file.
    Tests: a cuff at the end of each body's own arm, and a tube of cloth on two boxes hangs straight from the wide one
 3. The body changes. Test: a wider chest makes a new shirt, keeps the trousers' fit, and wears the old till it's ready
-4. The hang node: tails, the robe, skirts, then a row of bones down each, posed each frame by step 2's points on the few bodies nearest. Test: it hangs clear of what's
-   under it, and a leg forward pushes it
+4. (done) The hang node: a coat's tails and an elder's skirt, a few bones down each piece. They swing as a tentacle's do, by the near body's own muscles, in place of step 2's points stepped each frame:
+   the joints, the ground and the limits are there already. Tests: it hangs clear of what's under it, and a leg that goes into it pushes it
 5. Shoes, gloves and plate by the part node. Test: a guard's plate over a shirt on each body
 6. The old way removed, fits nobody wears dropped. Test: bodies alike share one, the last gone takes it along
 

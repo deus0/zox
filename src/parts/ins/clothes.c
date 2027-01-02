@@ -137,32 +137,6 @@ entity spawn_blueprint_robe(ecs* world, byte3 chest_nsize, byte3 shoulder_size, 
     return link_blueprint_nodes(world, cloth_color, nodes, count);
 }
 
-// a robe's skirt, over the hips: one box round both legs, leg voxels down from them, belted, its hem higher where it opens
-//  - no wider than the hips: cloth by a hanging arm is left out (chunks3's combine), and where one dents it its cloth shows, not the hip
-entity spawn_blueprint_skirt(ecs* world, byte3 hips_size, byte depth, color cloth_color, color trim_color, byte margin, byte leg) {
-    const byte3 waist = { hips_size.x, hips_size.y, hips_size.z + 2 * margin }, skirt = { waist.x, leg, waist.z };
-    const byte thick = 2;
-    entity nodes[32];
-    byte count = 0;
-    nodes[count++] = spawn_blueprint_box(world, (byte3) { 0, leg, 0 }, waist, 1, depth);
-    nodes[count++] = spawn_blueprint_box(world, byte3_zero, skirt, 1, depth);
-    count = spawn_blueprint_bevel(world, nodes, count, byte3_zero, skirt, 1, 1, depth);
-    nodes[count++] = spawn_node_model_hollow(world, (byte3) { 0, leg, 0 }, waist, thick, depth);
-    nodes[count++] = spawn_node_model_hollow(world, byte3_zero, skirt, thick, depth);
-    nodes[count++] = spawn_node_model_colors(world, trim_color, 1);
-    nodes[count++] = spawn_blueprint_paint(world, (byte3) { 0, leg + waist.y - 1, 0 }, (byte3) { waist.x - 1, 0, waist.z - 1 });
-    nodes[count++] = spawn_blueprint_paint(world, byte3_zero, (byte3) { waist.x - 1, 0, waist.z - 1 });
-    // its folds down its front and back, its hem higher at one side
-    for (byte x = waist.x / 5; x < waist.x - 1; x += waist.x / 4) {
-        nodes[count++] = spawn_blueprint_paint(world, (byte3) { x, 0, 0 }, (byte3) { 0, leg + waist.y / 2, waist.z });
-    }
-    for (byte i = 0; i < 3; i++) {
-        nodes[count++] = spawn_blueprint_box(world, (byte3) { waist.x / 2 + i * 3, 0, 0 },
-            (byte3) { waist.x / 2 + 1 - i * 3, i + 1, waist.z }, 0, depth);
-    }
-    return link_blueprint_nodes(world, cloth_color, nodes, count);
-}
-
 // a shoe, worn over a foot (one a foot), shaped like one: low at the toe, up round the ankle at the back
 //  - a margin wider and longer than the foot, its heel height tall, its toe a voxel lower (the foot under it)
 //  - rounded: its sides' upright edges, its toe's edges, its heel's back edges, the step between

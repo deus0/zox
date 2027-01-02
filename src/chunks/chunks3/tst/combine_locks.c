@@ -95,4 +95,6 @@ void zox_tsts_combine_locks(ecs* world) {
     zox_tst_set_manual("combine_beside");
     zox_tst_add("combine_tuck", zox_tst_chunk_io_ready, zox_tst_combine_tuck_check, 10);
     zox_tst_set_manual("combine_tuck");
+    zox_tst_add("combine_hang", zox_tst_chunk_io_ready, zox_tst_combine_hang_check, 10);
+    zox_tst_set_manual("combine_hang");
 }

@@ -282,8 +282,7 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - what's still off on Eve (2026-12-30), after her pelvis: the neck's angle (it leans forward), the back (too full at its sides, hollow between the shoulder blades), breasts as
         teardrops with their weight low, a rounder seat, a sharper straighter line down the hips, forearms and wrists with softer boundaries, rough places in the fat, the eyes'
         shape, the side of the head and round the ears
-      - the merchant's clothes feel deformed (2027-01-02): the coat's sleeves and belly bulge, its back has a dark slit from the waist down, the collar stands off the neck. Their
-        boots and hands are still the old body's boxes, a body grown whole as Eve's and Adam's (BodySetLink in the game) comes after
+      - the merchant's body grown whole, as Eve's and Adam's are (BodySetLink in the game): boots and hands are still the old body's boxes
       - Eve's shape is to be as good as the reference's, and nothing else before it. Once it is, other proportions are tried on the same layers (short, tall, broad, heavy): the
         shapes have to hold, as bones, muscles, fat and skin work the same way on every humanoid
       - then the flesh nodes' pins by doc/patterns/nodes.md: they brought about 69 pin tags of their own where shared roles or PinA, PinB with a name would do

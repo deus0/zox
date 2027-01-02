@@ -3,12 +3,13 @@
 //  - run: bash bsh/tst.sh cloth_drape
 #define zox_tst_cd_size 32
 
-static byte* zox_tst_cd_cloth(const wear_body* body, const byte* flesh) {
+// hollow: only a shell under that row
+static byte* zox_tst_cd_cloth(const wear_body* body, const byte* flesh, int hollow) {
     const int cells = zox_tst_cd_size * zox_tst_cd_size * zox_tst_cd_size;
     wear_grid g = { .body = body, .flesh = flesh, .cloth = calloc(cells, 1), .shaded = calloc(cells, 1), .threads = calloc(cells, 1), .size = int3_single(zox_tst_cd_size),
-        .high = { zox_tst_cd_size, zox_tst_cd_size } };
+        .high = { zox_tst_cd_size, zox_tst_cd_size, zox_tst_cd_size } };
     const wear_look look = { .loose = 1, .fall = 1, .voxel = 1 };
-    wear_tube tube = { .parts = { 0, 1, 1 } };
+    wear_tube tube = { .parts = { 0, 1, 1 }, .hollow = hollow };
     tube_hang(&g, &tube, &look);
     free(g.shaded);
     free(g.threads);
@@ -44,8 +45,8 @@ static void zox_tst_cloth_drape_check(ecs* world) {
         const int x = abs(i / size / size - 16), y = i / size % size, z = abs(i % size - 16);
         flesh[i] = y >= 16 && y < 28 && x <= 8 && z <= 5 ? 1 : y >= 4 && y < 16 && x <= 3 && z <= 3 ? 2 : 0;
     }
-    byte* cloth = zox_tst_cd_cloth(&body, flesh);
-    byte* again = zox_tst_cd_cloth(&body, flesh);
+    byte* cloth = zox_tst_cd_cloth(&body, flesh, 0);
+    byte* again = zox_tst_cd_cloth(&body, flesh, 0);
     int in = 0, least = size, most = 0;
     for (int y = 6; y < 27; y++) {
         int low = size, high = 0;
@@ -70,10 +71,4 @@ static void zox_tst_cloth_drape_check(ecs* world) {
     free(flesh);
     free(cloth);
     free(again);
-}
-
-static void zox_tsts_drape(void) {
-    zox_tst_add("cloth_drape", zox_tst_cloth_drape_ready, zox_tst_cloth_drape_check, 5);
-    zox_tst_set_setup("cloth_drape", NULL, 1);
-    zox_tst_set_manual("cloth_drape");
 }
