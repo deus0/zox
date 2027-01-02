@@ -435,6 +435,7 @@ broad for every run: it goes through many cases to find where something breaks. 
 | `turn_about` | a vector turned about an axis, the angle back, a number wrapped | `float3_turn_about`, `float3_angle_about` and `float_wrap` agree | `bash bsh/tst.sh turn_about` |
 | `locomotion_shoved` | the same shoved, thrown up, limp, near to far and back, a foot on a step, one with no legs | the feet let go and held as they should, back on the ground under it after | `bash bsh/tst.sh locomotion_shoved` |
 | `hang_pushed` | a tail of three bones behind a leg under hips, still, the leg swung back into it, then carried ahead. One ahead of a leg lifted with its knee bent | it hangs as it was made, is pushed clear of the leg, comes back, trails. The one ahead lies along the thigh, no higher | `bash bsh/tst.sh hang_pushed` |
+| `leg_signs` | two legs and four, their body's middle between them or off to a side | each swings against the one beside it and the one behind it | `bash bsh/tst.sh leg_signs` |
 | `tentacle_trail` | a tentacle of five bones under a body carried along, then stopped, at 10, 30 and 60 fps | hangs down still, trails as far behind at each, comes to rest | `bash bsh/tst.sh tentacle_trail` |
 | `float_height` | one that floats over flat ground, then shoved, at 10, 30 and 60 fps | round its height by its beats and never still, knocked off and back | `bash bsh/tst.sh float_height` |
 | `outline_steps` | a small block of one colour, its Outlines at 0, 1 and 2 | its edges as they were, one darker shade added once, the black | `bash bsh/tst.sh outline_steps` |

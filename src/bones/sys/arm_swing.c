@@ -97,14 +97,18 @@ static inline byte walk_off_ground(ecs* world, entity owner, float3 velocity, fl
     return fabsf(rises) > walk_air_speed + (stands ? float3_length(float3_sub(velocity, float3_scale(up, rises))) : 0);
 }
 
-// which of its body's legs swing together, 1 or -1: a right against a left, and against the one ahead or behind it on
+// which of its body's legs swing together, 1 or -1: a right against a left (of the legs' middle, what it wears can put its body to a side), and against the one ahead or behind it on
 //  its own side (four legs trot, six step three and three); places the legs' at rest, the body's space
 #define walk_legs_max 8
 static inline float walk_leg_sign(const float3* places, byte count, byte leg) {
-    const byte right = places[leg].x < 0;
+    float middle = 0;
+    for (byte i = 0; i < count; i++) {
+        middle += places[i].x / count;
+    }
+    const byte right = places[leg].x < middle;
     byte ahead = 0;     // legs ahead of it on its side
     for (byte i = 0; i < count; i++) {
-        ahead += i != leg && (places[i].x < 0) == right && places[i].z > places[leg].z + 0.001f;
+        ahead += i != leg && (places[i].x < middle) == right && places[i].z > places[leg].z + 0.001f;
     }
     return (right ? 1 : -1) * (ahead & 1 ? -1 : 1);
 }

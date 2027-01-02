@@ -30,6 +30,8 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
   code is lights' sub module `studio` ([rendering.md](../modules/rendering.md#studio-light), tst light_volume, light_sheet)
 - 2027-01-02 [meshing] Smooth Models, under GPU Meshing and off by default: models and bodies drawn without their steps, made on the gpu (a body at depth 8 in 32 ms, the cpu's 52),
   by marching cubes on the cpu where it can't ([rendering.md](../modules/rendering.md#smooth-models), tst gpu_smooth, marching_surface, smooth_models)
+- 2027-01-02 [bones] a body swings its legs against each other whatever it wears: which is left and right is by the legs' middle, and clothes take as much room on both sides of it
+  (Eve's skirt put her to a side, both her legs were left ones, tst leg_signs, wear_fit)
 - 2027-01-02 [parts] a coat's tails and skirts swing as people walk: a cloth file's `hang` cuts what's under the hips into pieces of a few bones, which trail and are pushed by the legs. They go round a hand beside them
   and stay closed. An elder's skirt is a cloth file now, and Eve wears one of her own ([parts.md](../modules/parts.md#clothes-that-fit), tst wear_hang, cloth_shell, combine_hang, hang_pushed)
 - 2027-01-02 [characters] a merchant's coat sits as it should: its slit didn't reach the cloth of a coat that stands off the legs, its collar was as deep as the whole chest, belly too, and its sleeves were cut too wide

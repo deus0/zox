@@ -429,7 +429,7 @@ static byte body_fits_place(ecs* world, entity vox, body_build* b) {
         }
         const int3 from = int3_add(corners[k], moved);
         int3 at = from;
-        const int3 size = zox_getv(fits[k], ChunkSize);
+        const int3 size = combine_fit_size(world, fits[k]);
         body_build_shift(world, b, &at);
         moved = int3_add(moved, int3_sub(at, from));
         body_build_grow(b, at, size);

@@ -1115,8 +1115,29 @@ int3 combine_entry_size(ecs* world, entity vox, byte depth, byte height) {
     return size;
 }
 
+// a fit's as it's placed: as much room past the parts it was made round as before them, so its body stays in the middle
+int3 combine_fit_size(ecs* world, entity fit) {
+    int3 size = zox_getv(fit, ChunkSize), low = int3_single(INT_MAX), high = int3_zero;
+    const CombineList* made = zox_get(fit, CombineList);
+    const CombinePositions* places = zox_get(fit, CombinePositions);
+    for (int i = 0; i < made->length; i++) {
+        const byte depth = zox_has(fit, CombineDepths) ? zox_get(fit, CombineDepths)->value[i] : 255;
+        const int3 at = ushort3_to_int3(places->value[i]);
+        low = int3_min_each(low, at);
+        high = int3_max_each(high, int3_add(at, combine_entry_size(world, made->value[i], depth, 0)));
+    }
+    if (made->length) {
+        size.x = int_max(size.x, high.x + low.x);
+        size.z = int_max(size.z, high.z + low.z);
+    }
+    return size;
+}
+
 static inline int3 combine_list_size(ecs* world, const combine_lists* l, int j) {
     const entity vox = l->voxes->value[j];
+    if (l->over && (l->over->value[j] & combine_fit) && zox_has(vox, CombineList) && zox_has(vox, CombinePositions)) {
+        return combine_fit_size(world, vox);
+    }
     const int3 size = combine_entry_size(world, vox, l->depths ? l->depths->value[j] : 255, l->heights ? l->heights->value[j] : 0);
     return l->over && (l->over->value[j] & combine_fitted) ? size :
         combine_over_size(world, combine_over_part(l->voxes, l->over, l->parents, j), size);
@@ -1343,6 +1364,7 @@ static void combine_fit_place(ecs* world, combine_body* body, const combine_list
     const int3 origin = ushort3_to_int3(l->positions->value[j]);
     byte entries[256];
     combine_fit_entries(l, j, made, places, entries);
+    body->size = int3_max_each(body->size, int3_sub(int3_min_each(int3_add(origin, combine_fit_size(world, fit)), parts->size), int3_one));
     const byte depth = zox_getv(fit, NodeDepth);
     const int length = octree_size(depth);
     const size_t volume = (size_t) length * length * length;

@@ -253,7 +253,7 @@ static void spawn_part_bones(ecs* world, part_bones* b, const part_bone* parent,
     }
     part_joint_set(world, &bone, parent ? part_joint_find(zox_getv(part, SlotType)) : NULL);
     // TODO: FLip models around
-    byte is_right_side = bone.centre.x < 0;
+    byte is_right_side = bone.centre.x < b->chest.centre.x;
     if (zox_has(part, Head)) {
         zox_add(e, HeadBone);
         zox_link(world, b->skeleton, HeadBoneLink, e);
