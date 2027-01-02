@@ -49,6 +49,25 @@ There are two ways to run one, and both stay (decided 2027-01-02):
 - Still to come: model and texture graphs node by node (nothing of theirs hears `Begin`, so they need their stack today), and
   the heavy kinds on worker threads, as wfc and wear are ([todo/nodes.md](../todo/nodes.md))
 
+## Who has the data
+Entities do, and nothing else keeps a copy of it (decided 2027-01-02). A stack knows where a value is, never the value:
+
+| Data | On |
+|---|---|
+| a default | the pin, in the graph |
+| a graph's variable | the variable, in the graph |
+| a run's own value of a variable | what runs it (a process, a model): a variable entity of its own, linked to the graph's (`VariableLink`) |
+| what a node worked out, for the nodes after it | the same, linked to that node's output pin (`node_output_write`) |
+| what is being made | its own components (a model's `VoxelNode`, `ColorRGBs`, `Seed`) |
+| how far a run is | the run (`CurrentNodeLink`, `ModelRun`) |
+
+- Never on the graph's own output pin: many runs share a graph, they'd write over each other
+- A node that needs something of another's has a link to it. What's being made is the exception: every node draws on the same model, so the order
+  is what says it
+- Processes do this already. Model runs don't yet: a palette's range and dark, a size node's size and the random state are only in `ModelRun`, and
+  the nodes after take the latest ([todo](../todo/nodes.md#blocks-first))
+- A sound node's samples go to the next one in memory freed at the end of the run, thousands a node: only the sound made is on an entity
+
 ## Pieces
 
 | Entity | What it is |

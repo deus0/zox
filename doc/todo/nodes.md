@@ -26,12 +26,23 @@ The example the others follow, made right before they start:
 - [ ] a kind told in one place: its function, its pins and their defaults. Today voronoi's are in three files (nod/noise.c, its line in io/lines.c, its pin's
   name again in ins/block_graphs.c)
 - [ ] its [pins](#pins) the new way: held (2027-01-02), the 8 tags the blocks use are read in 12 modules, so a pass of its own and not a part of this
-- [ ] `ModelRun`'s 13 values components of their own, of types there are already (`Seed`, links)
+- [ ] what nodes work out kept by entities, not in `ModelRun` ([who has the data](../modules/nodes.md#who-has-the-data), 2027-01-02): splitting it into smaller
+  components wouldn't help, the links are what's missing. It keeps its graph, its shape and how far it is. With the [pins](#pins), as it needs new ones:
+  - a palette node's range and dark, a size node's size: an output pin each, linked to the nodes that use it, a run's value of it on its model
+  - the stack reads a run's own value of an output, as it does of a variable (`stack_input_own`, only variables today)
+  - a run's steps go on in one system, where an entity made isn't there till the merge after: its values are made as it begins, and only written by steps
+  - the seed last: each node's from its model's and its place makes other voxels than today, so agreed on first
+  - one kind first, and its time and memory measured with many blocks made at once, before the 35
 
 ## Then the other modules
 In this order, each kind's function on its tag, in the module's `nod` folder:
-- [ ] sounds (`sound_step`, 10 kinds), next, as the cleaner example (2027-01-02): its `nod` folder, a kind's function given plain values from its system's fields
-  (`SoundStep` is a plain struct, in dat), its samples compared exactly. Only the editor reads its pins besides
+- [ ] sounds (`sound_step`, 10 kinds), next, as the cleaner example (2027-01-02). A commit each, every graph's samples the same as before:
+  - [ ] a test that runs all 10 kinds and fails for a new one without a case, its samples' hashes from the code as it is now
+  - [ ] each kind's function on its tag, a hook (`zoxc_function`, as `ModelNodeStep`), `sound_step`'s chain gone
+  - [ ] a `nod` folder: oscillator and wobble, saw and pulse, noise, envelope, the two filters, mix, output. `nod/_.c` lists them. Their shared input
+    reading in `fun`. `SoundStep` stays, a plain struct in dat
+  - [ ] a graph run both ways, node by node and by its stack, the same samples
+  - [ ] its 12 pin tags gone, the new way: `src/nodes` and the editor first, only the editor reads them besides
 - [ ] textures (`texture_step`, 13, `texture_value_step`, 8): the list other modules add their kinds to (`add_texture_step`, 32 at most, kept outside the ECS)
   goes too
 - [ ] the other model nodes (`model_step`, 15: fill, paint, size, colours...)
