@@ -86,6 +86,7 @@ out from the item each time, nothing keeps it.
 | Name | What it checks |
 |---|---|
 | `all_items`, `item_names` (tst/all_given.c) | the All Items cheat gives every realm item a slot; each held item is named as its realm item, not its entity's name with its id |
+| `items_given_together` (tst/given_together.c) | items given in one frame all go in: a stack counted up, a slot each, refused when they're full |
 | `give_item` (tst/give_item.c) | an item given goes on the actionbar first, stacks there, then in the inventory, refused when both are full |
 | `bite_hitch` (tst/bite_hitch.c) | a long frame doesn't skip a swing's marks: each fires once, in order |
 | `block_data_queue` (tst/block_data_queue.c) | a voxel's block data goes in with it, is saved and read back, and is gone when air is queued there |

@@ -4,6 +4,7 @@ void zox_spawn_prefabs_slots(ecs* world) {
     {
         prefab_slot = zox_new();
         zox_add(prefab_slot, Slot);
+        zox_setv(prefab_slot, SlotGiven, ((slot_given) { 0 }));
         zox_make_prefab(prefab_slot);
     }
 }

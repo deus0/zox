@@ -19,6 +19,7 @@
 #include "names.c"
 #include "all_given.c"
 #include "give_item.c"
+#include "given_together.c"
 #include "item_graph.c"
 #include "icon_tooltip.c"
 #include "worth.c"
@@ -53,6 +54,7 @@ void zox_tsts_items(ecs* world) {
     zox_tsts_all_given(world);
     zox_tst_add("give_item", zox_tst_give_item_ready, zox_tst_give_item_check, 10);
     zox_tst_set_setup("give_item", NULL, 1);
+    zox_tsts_items_given_together(world);
     zox_tst_add("item_worth", zox_tst_item_worth_ready, zox_tst_item_worth_check, 10);
     zox_tst_set_setup("item_worth", NULL, 1);
     zox_tst_set_manual("item_worth");

@@ -12,6 +12,7 @@ slots is decided by others (parts, actions, items, ui, xr), it only holds the sh
 | `Slot` | a tag: this entity is a slot |
 | `SlotUser` | a tag: no data |
 | `SlotLink` | a non fragmenting link |
+| `SlotGiven` | what an empty slot was given since the last merge, its `DataLink` not there yet: written in place, so what's given next sees it |
 | `SlotType` | a byte: which kind of data fits, the kinds in sta/_.c (body parts and gear) |
 | `SlotAnchor` | a byte |
 | `DataDirty` | a tag, added on unlink of `DataLink`: the UI must refresh |

@@ -7,6 +7,13 @@ zoxc_byte(SlotAnchor);
 zox_tag(DataDirty);
 zox_tag(DataLink);         // links a slot, or a UI, to its data, i.e. an item
 zox_tag(DataUpdate);
+// what a slot was given since the last merge, its DataLink not there yet: written in place, so what's given next sees it (slot_given_waiting)
+typedef struct {
+    entity item;
+    entity kind;        // its realm item, what it stacks by
+    byte count;
+} slot_given;
+zoxc(SlotGiven, slot_given);
 zox_tag(PickupDisabled);    // its data can activate or be viewed, but cannot leave through the UI
 
 // When data is unlinked, replaced or deleted, refresh its UI
@@ -26,6 +33,7 @@ void zox_components_slots(ecs* world) {
     zoxd_byte(SlotAnchor);
     zoxd_tag_event(DataDirty);
     zoxd_tag_event(DataUpdate);
+    zoxd(SlotGiven);
     zoxd_tag(PickupDisabled);
     zoxd_nf_link(DataLink);
     zox_on_unlink(on_unlink_DataLink, DataLink);
