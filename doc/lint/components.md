@@ -1,6 +1,6 @@
 # Modules with many components, to look at
 
-Modules and sub modules that declare more than 40, of the engine's [3276]. Some could be one in a lower module that many use: a generic
+Modules and sub modules that declare more than 40, of the engine's [3275]. Some could be one in a lower module that many use: a generic
 value, with a tag for what it means ([coding standards](../engine/coding_standards.md#generic-components-and-tags)). Written by
 `bash bsh/lint/components.sh --save`, do not edit.
 

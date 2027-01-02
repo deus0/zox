@@ -322,14 +322,8 @@ there to ask). Written by `bash bsh/lint/shape.sh --save`, do not edit.
 | component | `Planet` | src/space/com/_.c | |
 | component | `Asteroid` | src/space/com/_.c | |
 | component | `Star` | src/space/com/_.c | |
-| function | `debug_can_jump` | src/stats/fun/label.c | |
-| function | `add_label_stat_state` | src/stats/fun/label.c | |
-| function | `add_label_stat_value` | src/stats/fun/label.c | |
-| function | `get_label_player_stats` | src/stats/fun/label.c | |
 | function | `get_label_player_element_links` | src/stats/fun/label.c | |
-| function | `get_statbars_count` | src/stats/ui/fun/debug.c | |
-| function | `spawn_prefab_frame_stat` | src/stats/ui/pre/frame.c | |
-| function | `spawn_prefab_menu_stats` | src/stats/ui/pre/menu.c | |
+| function | `debug_can_jump` | src/stats/fun/label.c | |
 | component | `Stream2` | src/streaming/com/_.c | |
 | function | `aabb_in_frustum_fast` | src/streaming/sys/frustum.c | |
 | function | `block_collides` | src/terrains/voxel/collisions/fun/blocks.c | |
@@ -394,6 +388,7 @@ there to ask). Written by `bash bsh/lint/shape.sh --save`, do not edit.
 | function | `get_zexts_count` | src/ui/texts/fun/text.c | |
 | function | `print_entity_zext` | src/ui/texts/fun/text.c | |
 | function | `handle_touch_down` | src/ui/touch/sys/joysticks.c | |
+| component | `LabelPrefabLink` | src/ui/widgets/com/_.c | |
 | function | `test_key_element_front2D` | src/ui/widgets/fun/debug.c | |
 | function | `spawn_prefab_button_icon` | src/ui/widgets/pre/button_icon.c | |
 | function | `spawn_prefab_scrollbar_handle` | src/ui/widgets/pre/scrollbar_handle.c | |

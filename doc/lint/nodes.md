@@ -306,13 +306,13 @@ Components the code reads off a node. What a user may change is an input pin: it
 | `PinTexture` | 3 | src/textures/com/_.c |
 | `PinThickness` | 3 | src/textures/com/_.c |
 | `PinFan` | 4 | src/textures/com/_.c |
+| `PinFill` | 4 | src/textures/com/_.c |
 | `PinOver` | 4 | src/textures/com/_.c |
 | `PinTip` | 4 | src/textures/com/_.c |
 | `PinBend` | 5 | src/textures/com/_.c |
 | `PinInk` | 5 | src/textures/com/_.c |
 | `PinOf` | 5 | src/textures/com/_.c |
 | `PinRadius` | 5 | src/textures/com/_.c |
-| `PinFill` | 6 | src/textures/com/_.c |
 | `PinInset` | 6 | src/textures/com/_.c |
 | `PinLight` | 6 | src/textures/com/_.c |
 | `PinRagged` | 6 | src/textures/com/_.c |
