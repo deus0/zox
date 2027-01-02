@@ -52,14 +52,6 @@ void set_vox_file(
     size = int3_single(length);
     // REMEMBER: Offset is broken atm, i think build mesh still checks the bounds
     //      And we are just offsetting from the corner anyway
-    /*zox_log("Setting VoxFile:");
-    zox_log("   - reducer [%i]", reducer);
-    zox_log("   - node_depth [%i]", node_depth);
-    zox_log("   - length [%i]", length);
-    zox_log("   - scale [%f]", scale);
-    zox_log("   - size(og) [%ix%ix%i]", ogsize.x, ogsize.y, ogsize.z);
-    zox_log("   - size(reduced) [%ix%ix%i]", rsize.x, rsize.y, rsize.z);
-    zox_log("   - offset [%ix%ix%i]", offset.x, offset.y, offset.z);*/
     zox_setv(e, BlockScale, bscale);
     zox_setv(e, NodeDepth, node_depth);
     zox_setv(e, ChunkSize, rsize);

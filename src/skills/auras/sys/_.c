@@ -1,5 +1,4 @@
 #include "collide.c"
-// #include "remove.c"
 #include "dots_remove.c"
 #include "particles.c"
 #include "sounds.c"

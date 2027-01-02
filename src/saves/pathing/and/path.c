@@ -78,22 +78,3 @@ char** get_assets_dirs(
     *out_count = idx;
     return dirs;
 }
-
-/*char* get_terminal_path_with_raw() {
-    char* cwd = getcwd(NULL, 0);  // malloc'd by glibc
-    if (!cwd) {
-        return NULL;
-    }
-    const char* suffix = "/raw/";
-    size_t cwd_len = strlen(cwd);
-    size_t suffix_len = strlen(suffix);
-    char* result = malloc(cwd_len + suffix_len + 1);
-    if (!result) {
-        free(cwd);
-        return NULL;
-    }
-    strcpy(result, cwd);
-    strcat(result, suffix);
-    free(cwd);
-    return result;
-}*/

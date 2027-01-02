@@ -1,6 +1,5 @@
 #include "dots.c"
 #include "born_debuffs.c"
-#include "activate.c"
 #include "toggle.c"
 #include "character.c"
 #include "melee.c"

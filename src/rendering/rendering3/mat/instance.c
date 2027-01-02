@@ -44,15 +44,6 @@ uint generate_ubo(gint binding_point) {
     return ubo;
 }
 
-/*uint spawn_ubo(ecs *world, const entity material) {
-    const MaterialVoxInstance* materialVoxInstance = zox_get(material, MaterialVoxInstance);
-    const gint binding_point = materialVoxInstance->matrices;
-    if (binding_point == GL_INVALID_INDEX) {
-        zox_loge("InstanceMatrices block index not found in shader")
-    }
-    return generate_ubo(binding_point);
-}*/
-
 entity spawn_material_vox_instance(ecs* world) {
     material_vox_instance = spawn_material_request(world, "material_vox_instance", "vox_instance.vert", "vox_instance.frag");
     if (material_vox_instance) {

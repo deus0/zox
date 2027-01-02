@@ -20,10 +20,11 @@ Current nightly/release blockers; keep intermittent entries here until a full gi
 - portal_views (2027-01-02, windows, 5 of 6 runs by itself): the pictures are taken while the screen is still dark, so neither cube is bright enough to be counted (`neither cube shows`).
   The portals are right, no pixel differs. It should wait for the screen to have faded in
 - outline_views (2027-01-02, windows, the cube): hangs on `the realm's body parts and the slime's mesh` before it draws anything, every run
-- gpu_light_stress, water_block, water_splash, water_flow (2027-01-02, windows opengl): they stall as the app starts, on `the app and its shaders` or `the all air chunks to initialize`.
+- gpu_light_stress, gpu_mesh_views, water_block, water_splash, water_flow (2027-01-02, windows opengl): they stall as the app starts, on `the app and its shaders` or `the all air chunks to initialize`.
   One wait seen in the log is 35s inside a few frames, past the 20s allowed (shaders compiling, a guess). Comes and goes: also on the version pushed before that day's work
 - split_screen (2027-01-02, windows, sam/games/menu): fails 3 of 3 with `a player's body has no mesh`, also on the version pushed before that day's work
 - builder_sample (2027-01-02, windows, sam/levels/builds): `timed out waiting for: the builds and their textures`, also on the version pushed before that day's work
+- file_names (2027-01-02, windows): expects paths joined and split by `/`, the engine uses `\` there (`join_paths`, `get_filename`), so 5 of its checks fail
 - many blocks edited in one frame are slow: about 640 at once take `water_flow_edits_system` 7 to 9 ms (perf_vode_edits, 2026-12-30), as each edit looks through the terrain's whole
   `WaterFlows` for its place (water_flow_add_around). One place looked up by a key, or edits with no water near left out
 - perf_place (2026-12-27, seed 666, busy machine): a block placed as a chunk's edge is crossed shows after 12, 16 and 9 frames, 5 when its

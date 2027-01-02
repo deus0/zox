@@ -101,9 +101,6 @@ static inline uint render_chunk_meshes(iter* it, byte transparent) {
             }
             zox_gpu_material(material_id);
             zox_gpu_bind_texture(texture_id);
-            /*zox_gpu_float4x4(
-                attributes->camera_matrix,
-                render_camera_matrix);*/
             zox_gpu_float(
                 attributes->brightness,
                 1);
@@ -134,9 +131,6 @@ static inline uint render_chunk_meshes(iter* it, byte transparent) {
         opengl_enable_color_buffer(
             attributes->vertex_color,
             gpu_colors->value);
-        /*zox_gpu_float4x4(
-            attributes->transform_matrix,
-            matrix->value);*/
         // Rendering!
         zox_gpu_render3(count->value);
         __atomic_add_fetch(&zox_drawn_chunks, 1, __ATOMIC_RELAXED);    // its parts can run on threads
@@ -195,4 +189,3 @@ void chunk3_transparent_render_system(iter* it) {
     process_count += render_chunk_meshes(it, 1);
     zox_sys_on_end();
 } zoxd_system(chunk3_transparent_render_system);
-

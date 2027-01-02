@@ -5,6 +5,8 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 
 ## 2027-01-02
 - 2027-01-02 [dungeons] a dungeon core beside land not loaded stopped every other core from building that turn: `dungeon_block_system` returned out of its loop. It waits alone now (tst `dungeon_core_builds`)
+- 2027-01-02 [cleanup] dead code out of skills, models, saves and rendering: old copies of what runs now (an aura's dots removed, melee's damage to a block,
+  voronoi, a model's clone, the paths to res, the ui's drawing). The commented-out `--disableoutlines` and `--enableoutlines` went too, the outlines themselves are still drawn
 - 2027-01-02 [cleanup] dead code out of terrains, maths, lights, settings and sounds, and files nothing included in cameras, physics, rendering and tunks:
   the old collision detectors and their response, the first settings (`zoxs_set_*`), the float frustum, commented-out blocks. Each was read first: the
   live code already sweeps a move, skips buried faces, settles a body out of a solid cell and relights a chunk from its neighbours

@@ -14,13 +14,6 @@ void mesh_colors_gpu_system(iter* it) {
         if (!link->value) {
             continue;
         }
-        // Skip if invalid buffer or missing data
-        /*if (!verts->length || !colors->value) {
-            if (dbg_log) {
-                zox_log("Mesh had no verts colors %s", zox_getn(e));
-            }
-            // continue;
-        }*/
         // Upload only the color data
         zox_gpu_array_buffer(
             link->value,

@@ -26,29 +26,3 @@ void mesh2_update_system(iter* it) {
     }
     zox_sys_on_end();
 } zoxd_system(mesh2_update_system);
-
-/*void mesh2d_instanced_update_system(iter* it) {
-    zox_sys_on_begin();
-    // if (!ecs_query_changed(NULL, it)) return;
-    zox_sys_begin();
-    zox_sys_in(MeshDirty);
-    zox_sys_in(MeshIndicies);
-    zox_sys_in(MeshVertices2D);
-    zox_sys_in(MeshGPULink);
-    for (int i = 0; i < it->count; i++) {
-        zox_sys_i(MeshDirty, meshDirty);
-        zox_sys_i(MeshGPULink, meshGPULink);
-        zox_sys_i(MeshIndicies, meshIndicies);
-        zox_sys_i(MeshVertices2D, meshVertices);
-        if (meshDirty->value != mesh_state_upload) {
-            continue;
-        }
-        set_gpu_mesh2D(
-            meshGPULink->value,
-            meshIndicies->value,
-            meshIndicies->length,
-            meshVertices->value,
-            meshVertices->length);
-    }
-    zox_sys_on_end();
-} zoxd_system(mesh2d_instanced_update_system);*/

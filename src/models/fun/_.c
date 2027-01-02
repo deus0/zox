@@ -77,7 +77,6 @@ static inline void shift_node_transform(byte model_depth, byte3* position, byte3
 
 // Models
 #include "body_depth.c"
-#include "vox.c"
 #include "bounds.c"
 #include "outlines.c"
 #include "io.c"
@@ -94,16 +93,9 @@ static inline void shift_node_transform(byte model_depth, byte3* position, byte3
 #include "cylinder.c"
 #include "mutate.c"
 
-
 void process_arguments_voxes(ecs *world, char* args[], int count) {
     (void) world;
     for (int i = 1; i < count; i++) {
-        /*if (strcmp(args[i], "--disableoutlines") == 0) {
-            zox_block_outlines = 0;
-        } else if (strcmp(args[i], "--enableoutlines") == 0) {
-            zox_log("Enabling Block Outlines");
-            zox_block_outlines = 1;
-        } else */
         if (strcmp(args[i], "--noblockvoxes") == 0 || strcmp(args[i], "--nominivoxes") == 0) {
             zox_log("Disabling Block Voxes");
             disable_block_voxes = 1;
