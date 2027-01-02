@@ -941,7 +941,6 @@ goes down. It is here so that `lint_style` can fail on a new one while the old o
 | mainthread | src/events/sys/_.c | 1 | |
 | mainthread | src/games/sys/_.c | 1 | |
 | mainthread | src/inputs/sys/actions.c | 1 | |
-| mainthread | src/items/sys/_.c | 1 | |
 | mainthread | src/npcs/copies/sys/_.c | 1 | |
 | mainthread | src/parts/sys/_.c | 1 | |
 | mainthread | src/plots/prof/sys/_.c | 3 | |

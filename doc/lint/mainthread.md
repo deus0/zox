@@ -16,7 +16,6 @@ Systems of the main thread that create no entity and draw nothing, themselves or
 | `timed_event_system` | `zox_system_1` | zoxp_spawn | src/events/sys/_.c |
 | `game_state_system` | `zox_system_1` | zoxp_spawn | src/games/sys/_.c |
 | `input_actions_system` | `zox_system_1` | zoxp_inputs_extract | src/inputs/sys/actions.c |
-| `item_activate_system` | `zox_system_1` | zoxp_spawn | src/items/sys/_.c |
 | `npc_kinds_share_system` | `zox_system_immediate` | zoxp_writable | src/npcs/copies/sys/_.c |
 | `character_restored_equips_system` | `zox_system_1` | zoxp_spawn | src/parts/sys/_.c |
 | `frame_samples_system` | `zox_system_1` | zoxp_time | src/plots/prof/sys/_.c |

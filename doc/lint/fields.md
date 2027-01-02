@@ -13,18 +13,18 @@ A struct of several is for edge cases. Written by `bash bsh/lint/fields.sh --sav
 | Component | Variables | Place | Their names |
 |---|---|---|---|
 | `Balance` | 26 | src/bones/com/_.c | velocity, position, rotation, known, meant, pushed, shove, tip, tipping, reach, lean, facing, heading, side, done, turns, held, brace, time, state, failed, catching, means, expected, flight, place |
-| `ModelRunReport` | 17 | src/models/com/_.c | attempts, fallbacks, failures, hierarchy_solved, hierarchy_skipped, peak_wave_bytes, wfc_ms, feature_sites, feature_matches, feature_on_site, solid, largest_piece, structure_overlap, structure_union, occupancy_hash, stage_folder, stage_export_failed |
+| `ModelRunReport` | 17 | src/models/com/run_report.c | attempts, fallbacks, failures, hierarchy_solved, hierarchy_skipped, peak_wave_bytes, wfc_ms, feature_sites, feature_matches, feature_on_site, solid, largest_piece, structure_overlap, structure_union, occupancy_hash, stage_folder, stage_export_failed |
 | `Handling` | 16 | src/bones/handling/com/_.c | body, point, kind, hands, lifts, braces, leans, had, limbed, time, place, turn, level, load, lean, bend |
-| `ModelBody` | 16 | src/models/flesh/com/_.c | head, shoulders, hips, waist, frame, muscle, muscle_high, fat, fat_low, jaw, ribs, arm_frame, leg_frame, hips_tall, bust, feature |
+| `ModelBody` | 16 | src/models/flesh/com/body.c | head, shoulders, hips, waist, frame, muscle, muscle_high, fat, fat_low, jaw, ribs, arm_frame, leg_frame, hips_tall, bust, feature |
 | `RaycastVoxelData` | 16 | src/vrays/com/_.c | result, hit_block, depth, positionl, positionv, positionf, voxel_scale, chunk, is_open, hit, normal, distance, chunk_last, positionl_last, positionv_last, positionf_last |
 | `BrainScript` | 15 | src/neurals/com/script.c | lines, inputs, before, folder, brain, line, run, frame, times, played, show, watched, asked, right, wanted |
-| `ModelRun` | 13 | src/models/com/_.c | graph, shape, seed, step, begun, ran, part, waiting, palette, range, dark, sized, size |
+| `ModelRun` | 13 | src/models/com/run.c | graph, shape, seed, step, begun, ran, part, waiting, palette, range, dark, sized, size |
 | `NodeLine` | 12 | src/nodes/com/lines.c | graph, inputs, count, colours, whole, another, word, begin, node, end, numbers, seeds |
 | `LimbHold` | 11 | src/bones/handling/com/_.c | state, body, at, out, fingers, palm, going, blend, stretched, braced, down |
 | `OrbitView` | 11 | src/cameras/com/_.c | look, focus, ahead, spin, lift, tilt, tilts, lifts, stretch, reach, known |
 | `MusicEditorView` | 10 | src/editor/com/_.c | first, count, low, high, seconds, instruments, size, scroll, zoom, playing |
 | `Pendulum` | 10 | src/neurals/com/pendulum.c | height, pushes, wait, seed, tip, tipping, press, pushed, lost, by |
-| `NodeMotif` | 9 | src/models/com/_.c | motif, size, gap, dark, contrast, second, third, grain, hard |
+| `NodeMotif` | 9 | src/models/com/motif.c | motif, size, gap, dark, contrast, second, third, grain, hard |
 | `SoundRead` | 9 | src/sounds/com/mixer.c | pass, started, located, ending, offset, left, now, next, value |
 | `TerrainSpawnQueue` | 9 | src/streaming/com/queue.c | ptr, count, capacity, hash_keys, hash_state, hash_capacity, hash_count, hash_tombstones, lock |
 | `SoundEffectData` | 8 | src/sounds/com/_.c | name, instrument, note_min, note_max, seconds_min, seconds_max, volume_min, volume_max |
@@ -54,7 +54,7 @@ A struct of several is for edge cases. Written by `bash bsh/lint/fields.sh --sav
 | `GroundPush3D` | 3 | src/physics/physics3/com/_.c | push, means, holds |
 | `JointLoad` | 3 | src/bones/muscles/com/_.c | mass, inertia, centre |
 | `MeshSplit` | 3 | src/rendering/rendering3/com/split.c | carry, here, there |
-| `ModelJoins` | 3 | src/models/com/_.c | place, joins, side |
+| `ModelJoins` | 3 | src/models/com/joins.c | place, joins, side |
 | `NetJournalSent` | 3 | src/networking/com/journal.c | acked, sent, next |
 | `Rumble` | 3 | src/inputs/com/_.c | low, high, seconds |
 | `Shape3Volume` | 3 | src/shapes/shapes3/com/_.c | position, size, kind |
@@ -70,7 +70,7 @@ A struct of several is for edge cases. Written by `bash bsh/lint/fields.sh --sav
 | `LayoutLinePoints` | 2 | src/transforms/layouts/com/_.c | start, end |
 | `LinePoints2` | 2 | src/transforms/transforms2/com/_.c | start, end |
 | `LocalLinePoints2` | 2 | src/transforms/transforms2/com/_.c | start, end |
-| `ModelCut` | 2 | src/models/flesh/com/_.c | low, joint |
+| `ModelCut` | 2 | src/models/flesh/com/cut.c | low, joint |
 | `NetJournalHeard` | 2 | src/networking/com/journal.c | heard, ready |
 | `SoundData` | 2 | src/sounds/com/sound_data.c | length, value |
 | `SoundDataRef` | 2 | src/sounds/com/sound_data_ref.c | value, length |

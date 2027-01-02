@@ -147,7 +147,7 @@ The links of those modules that hang on one name or two, the first to look at: c
 | models | meshing | `spawn_texture_from_vox`, `zox_vox_gpu_meshing` | src/models/eve/snapshot.c |
 | models | saves | `file_loaded`, `spawn_file_type` | src/models/eve/graph_file.c |
 | models | settings | `setting_tags`, `spawn_setting_byte_slider` | src/models/sys/settings.c |
-| models | ui | `curve` | src/models/flesh/com/_.c |
+| models | ui | `curve` | src/models/flesh/com/mark.c |
 | npcs | geometry | `spawn_arrow3D` | src/npcs/sys/spawn.c |
 | npcs | items | `spawn_user_item` | src/npcs/sys/items.c |
 | npcs | models | `spawn_vox_material_see_through` | src/npcs/fun/ghost.c |
