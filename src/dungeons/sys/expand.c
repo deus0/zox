@@ -67,7 +67,7 @@ void dungeon_block_system(iter* it) {
         entity place_chunk = 0;
         byte3 place_positionl;
         // placing
-        byte find = 0;
+        byte find = 0;      // 1 a place found, 2 none till the land it looks at is loaded
         int3 check_positionv;
         for (int y = 0; y <= height && !find; y++) {
             check_positionv.y = positionv.y + y;
@@ -95,7 +95,8 @@ void dungeon_block_system(iter* it) {
                     );
                     entity check_chunk = int3_hashmap_get(chunks->value, check_positionc);
                     if (!check_chunk) {
-                        return;
+                        find = 2;
+                        break;
                     }
                     int3 check_sizec = zox_getv(check_chunk, ChunkSize);
                     byte check_node_depth = zox_getv(check_chunk, NodeDepth);
@@ -125,7 +126,7 @@ void dungeon_block_system(iter* it) {
                 }
             }
         }
-        if (!find) {
+        if (find != 1) {
             continue;
         }
         if (!place_chunk || !zox_has(place_chunk, VoxelNodeQueue)) {
