@@ -8,7 +8,7 @@ How much of a module others can get at, and what isn't where it's used. Fewer wa
 
 ## Functions that could be private
 
-[3665] functions only their own module names, and aren't `static`. A private one is `static`, what's left is what the module is for
+[3653] functions only their own module names, and aren't `static`. A private one is `static`, what's left is what the module is for
 ([modules](../patterns/modules.md)). Not counted: one a macro names, and one there is for each graphics backend. Which ones:
 `bash bsh/lint/modules.sh --list private ui`.
 
@@ -23,7 +23,7 @@ How much of a module others can get at, and what isn't where it's used. Fewer wa
 | editor | 123 | 114 |
 | sounds | 150 | 111 |
 | pals | 113 | 101 |
-| apps | 113 | 99 |
+| apps | 108 | 94 |
 | builder | 99 | 87 |
 | bones | 125 | 76 |
 | textures | 116 | 75 |
@@ -35,17 +35,17 @@ How much of a module others can get at, and what isn't where it's used. Fewer wa
 | terrains | 99 | 66 |
 | _ | 185 | 64 |
 | transforms | 74 | 60 |
-| characters | 90 | 59 |
+| characters | 89 | 58 |
 | stats | 77 | 57 |
 | items | 96 | 56 |
 | meshing | 74 | 56 |
 | saves | 111 | 56 |
 | lights | 66 | 53 |
 | quests | 59 | 53 |
-| geometry | 67 | 47 |
 | neurals | 48 | 45 |
 | ai | 52 | 44 |
 | inputs | 73 | 42 |
+| geometry | 61 | 41 |
 | networking | 55 | 37 |
 | towns | 39 | 37 |
 | musics | 55 | 35 |
@@ -123,6 +123,7 @@ up, and what only its owner should know how to do. Left out: the basics all use 
 | `BlockVoxOffset` | component | blocks | models | src/blocks/com/_.c |
 | `TertiaryColor` | component | colors | models | src/colors/com/_.c |
 | `SecondaryColorRGB` | component | colors | sky | src/colors/com/_.c |
+| `CubeLineExtrude` | component | geometry | vrays | src/geometry/lines/lines3/com/_.c |
 | `DebugLabelData` | component | huds | editor | src/huds/com/debug_label_data.c |
 | `BrainNumbers` | component | neurals | editor | src/neurals/com/script.c |
 | `Pendulum` | component | neurals | editor | src/neurals/com/pendulum.c |
@@ -166,6 +167,7 @@ up, and what only its owner should know how to do. Left out: the basics all use 
 | `combat_present_hit` | function | combat | skills | src/combat/fun/_.c |
 | `continent_area_read` | function | continents | towns | src/continents/fun/read.c |
 | `game_saving_cancel` | function | games | huds | src/games/sys/state.c |
+| `debug_linec` | function | geometry | ai | src/geometry/lines/lines3/fun/line.c |
 | `spawn_capsule_mesh` | function | geometry | bones | src/geometry/capsules/ins/_.c |
 | `spawn_ground_grid` | function | geometry | editor | src/geometry/lines/lines3/pre/ground.c |
 | `spawn_ui_line2_v2` | function | geometry | plots | src/geometry/lines/lines2/ins/ui_line.c |

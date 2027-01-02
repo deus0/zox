@@ -41,10 +41,10 @@ there to ask). Written by `bash bsh/lint/shape.sh --save`, do not edit.
 | function | `get_window_size_without_header` | src/apps/sdl/fun/app.c | |
 | function | `on_destroyed_SdlGameController` | src/apps/sdl/inputs/com/gamecontroller.c | pasted |
 | function | `gamepad_is_any_input` | src/apps/sdl/inputs/sys/controller.c | |
-| function | `zox_sdl_print_supported_renderers` | src/apps/sdl/wrp/sdl2.c | |
 | function | `zox_sdl_set_window_display_mode` | src/apps/sdl/wrp/sdl2.c | |
 | function | `zox_sdl_get_version` | src/apps/sdl/wrp/sdl2.c | |
 | function | `zox_sdl_opengl_es_supported` | src/apps/sdl/wrp/sdl2.c | |
+| function | `zox_sdl_print_supported_renderers` | src/apps/sdl/wrp/sdl2.c | |
 | function | `debug_sdl_display_event` | src/apps/sdl/wrp/sdl3.c | |
 | function | `resize_canvas` | src/apps/sdl/wrp/webasm.c | pasted |
 | function | `pick_biome` | src/biomes/fun/presets.c | |
@@ -64,7 +64,6 @@ there to ask). Written by `bash bsh/lint/shape.sh --save`, do not edit.
 | function | `spawn_free_camera` | src/cameras/ins/free.c | |
 | function | `frustum_draw_system` | src/cameras/sys/camera_draw_frustum_system.c | |
 | function | `spawn_many_characters2D` | src/characters/characters2/fun/spawn_many.c | |
-| function | `PrintBobSpawnSystem` | src/characters/characters2/sys/bob_spawn_system.c | |
 | function | `block_direction_of_placer` | src/chunks/chunks3/fun/block_data.c | |
 | function | `local_to_real_position_character` | src/chunks/chunks3/fun/positioning.c | |
 | function | `get_positionl_byte3_2` | src/chunks/chunks3/fun/positioning.c | |
@@ -93,14 +92,10 @@ there to ask). Written by `bash bsh/lint/shape.sh --save`, do not edit.
 | component | `Plane` | src/geometry/com/_.c | |
 | component | `Cylinder` | src/geometry/com/_.c | |
 | component | `LineData2D` | src/geometry/lines/lines2/com/_.c | |
-| function | `spawn_canvas_edge_lines` | src/geometry/lines/lines2/fun/canvas_lines.c | |
 | function | `spawn_grid2D` | src/geometry/lines/lines2/fun/grid2D.c | |
-| function | `get_new_line_position` | src/geometry/lines/lines2/fun/line.c | |
-| function | `set_line_element_real_position2` | src/geometry/lines/lines2/fun/line.c | |
 | function | `get_line_element_mid_point` | src/geometry/lines/lines2/fun/line.c | |
 | function | `spawn_line2D_square` | src/geometry/lines/lines2/fun/square.c | |
 | function | `offset_line_points` | src/geometry/lines/lines2/ins/ui_line.c | |
-| function | `line2d_element_system` | src/geometry/lines/lines2/sys/element.c | |
 | function | `draw_frustum` | src/geometry/lines/lines3/fun/frustrum.c | |
 | function | `debug_line` | src/geometry/lines/lines3/fun/line.c | |
 | function | `prefab_add_cube_lines_shrink` | src/geometry/lines/lines3/pre/cube.c | |
@@ -197,6 +192,7 @@ there to ask). Written by `bash bsh/lint/shape.sh --save`, do not edit.
 | function | `int3_reverse_left` | src/maths/fun/int3.c | |
 | function | `int3_reverse_right` | src/maths/fun/int3.c | |
 | function | `int3_reverse_down` | src/maths/fun/int3.c | |
+| function | `int4_add_int2` | src/maths/fun/int4.c | |
 | function | `int4_xy` | src/maths/fun/int4.c | |
 | function | `int4_zw` | src/maths/fun/int4.c | |
 | function | `float4x4_inverse_position` | src/maths/fun/math.c | |
