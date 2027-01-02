@@ -51,10 +51,11 @@ void zox_systems_parts(ecs* world) {
         [none] players.PlayerCharacter,
         [none] !saves.Loaded     // a character its journal restored has its starting gifts
     );
-    // main thread: it reads GenerateCharacter's state by value on the one frame it is zox_dirty_end, its increment runs in zoxp_update before a worker reader would
-    zox_system_1(
+    // after zoxp_update's barrier: GenerateCharacter steps there, on the one frame it's zox_dirty_end, and body_combine_system
+    //  steps BodyDirty. The body's slots were spawned in that frame's zoxp_spawn
+    zox_system(
         character_restored_equips_system,
-        zoxp_spawn,
+        zoxp_contacts,
         [in] characters.GenerateCharacter,
         [out] parts.BodyDirty,
         [none] saves.Loaded

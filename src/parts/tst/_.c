@@ -27,6 +27,7 @@
 #include "gear_slots.c"
 #include "kind_wears.c"
 #include "spare_clothes.c"
+#include "restored_equips.c"
 
 void zox_tsts_parts(ecs* world) {
     zox_tsts_parts_slot_layout(world);
@@ -58,6 +59,7 @@ void zox_tsts_parts(ecs* world) {
     zox_tsts_gear_slots(world);
     zox_tsts_kind_wears(world);
     zox_tsts_spare_clothes(world);
+    zox_tsts_restored_equips(world);
 #ifndef zox_module_universe
     zox_tsts_body_views(world);
     zox_tsts_hand_poses(world);

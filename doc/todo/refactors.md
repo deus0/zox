@@ -18,19 +18,20 @@ Code to restructure, cleanup and optimizations. New features are in [next.md](ne
 
 ## Systems idle on the main thread
 
-- 22 systems of the engine run on the main thread and neither create nor draw (2026-12-29, `bash bsh/lint/style.sh --list mainthread src`, 11 off the
+- 21 systems of the engine run on the main thread and neither create nor draw (2026-12-29, `bash bsh/lint/style.sh --list mainthread src`, 11 off the
   list since 36: ten moved, one the lint now knows creates, `zox_ins`). A reason is written beside each in its `zox_system_1`. Each goes to
   `zoxp_update` on the workers once its reason is answered ([rules](../engine/systems.md))
   - Moved (2026-12-29, 22): load bar and chunks text, icon shine end, follow pose, zoxball pose, pal slot once, levels raise, quantity zero,
     map position, load lids, data mouse corner, pal guard, action shortcuts, primary use, free roam toggle, talk aim, block table, placement
     gizmo, pan view, journal prepare, character save (it adds `PlaceMoved`, `character_save_event` tells the journal at the merge), wrist stats.
-    2027-01-02: map view, block items used (after `zoxp_update`'s barrier, in `zoxp_contacts`, as the placement gizmo is now: both read the camera's ray, written in `zoxp_update`)
+    2027-01-02: map view, block items used (after `zoxp_update`'s barrier, in `zoxp_contacts`, as the placement gizmo is now: both read the camera's ray, written in `zoxp_update`), restored gear (there too, after its state steps)
   - Wait for a call through a pointer that may create: `timed_event_system` (`delay_spawn_menu_realm`), `sphere_collide_system` (the pickup's
-    overlap makes a delay entity), `navigation_slider_system` (SlideEvent), `navigation_tabs_system` (a tab's ClickEvent)
+    overlap makes a delay entity, though `loose3` already tells the same overlaps from a worker: one rule for both. It checks every sphere
+    against every other, so it's worth moving), `navigation_slider_system` (SlideEvent, which `slide_event_system` already calls on a worker), `navigation_tabs_system` (a tab's ClickEvent)
   - Wait for a shared write: `dungeon_block_system` (a chunk's `VoxelNodeQueue`, tst queue_threads crashed unlocked), `chunk_edits_collect_system` (many chunks append to one terrain's new edits),
     `chunk_edits_keep_system` (other entities' queues, and it spawns), `tunk_unload_system` (its terrain's `TunkLinks` from many tunks)
-  - Wait for a state read by value on its one frame (the increment runs in `zoxp_update` before a worker reader): `character_restored_equips_system`
-    (`GenerateCharacter` at `zox_dirty_end`), `game_state_system`. A work tag each answers it. `menu_flow` and `end_game_cleanup` hang here for
+  - Wait for a state read by value on its one frame (the increment runs in `zoxp_update` before a worker reader): `game_state_system`, one entity a frame, so little to
+    gain. A work tag answers it. `menu_flow` and `end_game_cleanup` hang here for
     another reason, the cube game has no main menu they wait for
   - Wait for this frame's data in the main thread runs (phase analysis, not changed here): `ui3_raycast_system`, `root_lines2_system` (placed
     parents and matrices), `text_fit_system` (before its glyphs spawn, or a text spawns at the unfit size and again), `input_field_system` (takes
