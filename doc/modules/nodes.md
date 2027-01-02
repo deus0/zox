@@ -44,7 +44,7 @@ There are two ways to run one, and both stay (decided 2027-01-02):
   a number node's sum (`NodeNumber`), a model node's step (`ModelNodeStep`), and what it draws, if that's voxels (`ModelNodeDraw`)
 - A module's kinds are in its `nod` folder, a file each: its tag and what it does. `nod/_.c` lists them, each with its function, as
   `eve/_.c` does events
-- So far that's the 35 block kinds ([models/nod](../../src/models/nod/_.c)), and the number nodes by the same way in nodes. The other
+- So far that's the 35 block kinds ([models/nod](../../src/models/nod/_.c)), sounds ([sounds/nod](../../src/sounds/nod/_.c)) and the number nodes. The other
   model nodes and the textures' are still found by asking a node for each kind by turns
 - Still to come: model and texture graphs node by node (nothing of theirs hears `Begin`, so they need their stack today), and
   the heavy kinds on worker threads, as wfc and wear are ([todo/nodes.md](../todo/nodes.md))

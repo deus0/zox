@@ -128,7 +128,8 @@ generated sound → InstrumentLink → its instrument
 
 ### Sound graphs
 
-[src/sounds/ins/graph.c](../../src/sounds/ins/graph.c), [src/sounds/sys/graph.c](../../src/sounds/sys/graph.c)
+[src/sounds/ins/graph.c](../../src/sounds/ins/graph.c), [src/sounds/sys/graph.c](../../src/sounds/sys/graph.c), its kinds of node
+[src/sounds/nod](../../src/sounds/nod/_.c)
 
 A base sound can be made by a node graph in place of its instrument's function: the organ's and the five
 [synths](#synths)'. One graph is shared by every realm's instrument and never written.
@@ -312,6 +313,7 @@ its own seed (`realm_song_seed`), which picks the rest from the style: key, mode
 | `smash_takes` | smashes of one note use more than one take, each take's samples differ, none silent or clipped; logs what a smash costs and the takes hold |
 | `sound_graph_organ` | the organ's base sound by its graph is its function's, sample by sample, its notes too |
 | `sound_graph_nodes` | each sound node by samples worked out by hand: a saw and a pulse's cycle, the same noise twice, an envelope, filters around their cutoff, a moving pitch's cycles |
+| `sound_kinds` | every kind of sound node has its function, makes a sound, the same one again. A new kind without a case fails it |
 | `sound_pause` | a tone paused and let go: silent, held at its sample, then the rest of it with no click |
 | `voice_sounds` | syllables, voices from seeds, pitch, vowels, consonants |
 | `music_compose` | 20 seeds in each style: form, key, chords, performance |

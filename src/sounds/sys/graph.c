@@ -1,5 +1,16 @@
-// sound graphs run by their stacks (nodes/fun/stack.c): every node's signal in order (sys/graph_nodes.c), the last one's
+// sound graphs run by their stacks (nodes/fun/stack.c): every node's signal in order (its kind's function: nod/), the last one's
 //  the sound
+
+// one node's signal by its kind's function; 0 if it isn't a sound node
+static byte sound_step(const SoundStep* step, float* samples) {
+    ecs* world = step->run->world;
+    const entity kind = zox_get_id_with(world, step->run->step->node, zox_id(SoundNodeStep));
+    if (!kind) {
+        return 0;
+    }
+    zox_get(kind, SoundNodeStep)->value(step, samples);
+    return 1;
+}
 
 // every step's signal of a graph at a frequency, one after the other, the last the sound (freed by the caller); NULL if it
 //  isn't compiled (graph_stack, on the main thread) or a node isn't a sound's

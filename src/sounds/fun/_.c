@@ -6,6 +6,8 @@
 #include "effects.c"
 #include "terminal.c"
 #include "wave.c"
+#include "synth_waves.c"
+#include "signal.c"
 
 void dispose_sounds(ecs *world, void *ctx) {
     (void) world;

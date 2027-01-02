@@ -1,4 +1,4 @@
-// tst: sound_graph_nodes, each sound node's samples against numbers worked out by hand (sys/graph_nodes.c)
+// tst: sound_graph_nodes, each sound node's samples against numbers worked out by hand (nod/)
 //  - a graph a node, run a second at 441hz: a cycle is 100 samples
 //  - saw: a line from -1 to 1 a cycle, its jump smoothed, its phase in radians; pulse: high for its width, centred on 0
 //  - noise: the same each run, another by another seed; envelope: 1/e of the way left after its time, waits its delay

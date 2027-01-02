@@ -14,11 +14,13 @@
 #include "mix/output.c"
 #include "pre/_.c"
 #include "ins/file.c"
-#include "ins/graph.c"
-#include "ins/synth_graphs.c"
 #include "io/_.c"
 #include "wav/_.c"
 #include "fun/_.c"
+#include "nod/_.c"
+// made of the nodes
+#include "ins/graph.c"
+#include "ins/synth_graphs.c"
 #include "bop/_.c"
 #include "sys/_.c"
 #include "dbg/_.c"
@@ -43,6 +45,7 @@ void import_sounds(ecs* world) {
         "        --nosounds          no sound effects (--nosound)\n");
     spinlock_init(&mixer_lock);
     zox_components_sounds(world);
+    zox_nodes_sounds(world);
     zox_systems_sounds(world);
     zox_module_dispose(dispose_sounds)
     static const char* launch_args[] = { "--nosound", "--nosounds", "--sounds-nodegraph-tool" };

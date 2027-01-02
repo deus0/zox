@@ -3,12 +3,6 @@
 //  - bowed and sung ones sustain, with a slow attack and vibrato (see instrument_envelopes)
 //  - they're normalized when generated, so they play at the same loudness
 
-// deterministic noise from time, so a note sounds the same every time (rand isn't thread safe)
-static inline float ambient_noise_seeded(float time, float seed) {
-    const float x = sinf(time * 12989.8f + seed * 78.233f) * 43758.547f;
-    return (x - floorf(x)) * 2.0f - 1.0f;
-}
-
 static inline float ambient_noise(float time) {
     return ambient_noise_seeded(time, 0);
 }
