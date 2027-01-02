@@ -98,9 +98,6 @@ is next, 50 at a time). Smallest first, an item is open only while live code sti
 - Queue delays by time, not frames
 - The pickup collider a child entity of the player
 
-- The nodegraph window names other modules' nodes: step labels and ends from texture and model tags, which graphs preview,
-  pin types, model properties called directly (editor/ins/nodegraph_collect.c, value.c, preview.c). Each module registers
-  its own, as add_graph_node_kind and add_node_preview do (from the review of the window, 2026-12-22).
 - The old capture tools leave the test runner for their module's `dbg/`, each behind a launch argument as `--blocks` is
   (src/debug/dbg), its script in bsh/tools the same name (2026-12-23). `grep -rn "zox_tst_set_tool(" src gam` lists them (color_themes is the example, src/colors/dbg/themes_view.c):
   - src: screenshot, block_views, nodegraph_capture, face_views, hand_poses, lod_flyby, xr_wrist_stats
@@ -185,10 +182,6 @@ is next, 50 at a time). Smallest first, an item is open only while live code sti
 - An import call for the import workflow
 - More component checks (zox_has, safety checks), caught while testing
 - A features.md listing every feature by module, and what's missing against other game engines
-- Node pins generic, later (decided 2026-12-22, not now): generic `PinA`, `PinB`, `PinC` (a node has a set number of
-  pins and knows what each means) in place of the 25 role tags (~220 uses); the scatter and repeat nodes use them first
-- The last model nodes' settings read as components to input pins ([pattern](../patterns/nodes.md#a-nodes-settings-are-input-pins)):
-  `NodeSurface`, `NodeMotif`, `CellGrid`, `NodeDepth` and the wfc nodes'
 
 ### Large (a week or more)
 
@@ -239,11 +232,6 @@ is next, 50 at a time). Smallest first, an item is open only while live code sti
   fract, or a texture array), then lights (bake a face's 4 corner lights into its key, or relight by position), both
   meshers (cpu grid, gpu); measure perf_terrain, dig_light, lod_light_flash
 - The shaders and element render system reworked
-- Refactor generation to use nodegraphs
-	- textures
-	- block vox models
-	- flesh out node processes to have more functions, using observers and nodes
-	- write more tests to maintain this
 - Clean up the module organization: features in the module that owns them (doc/engine/architecture.md "Code goes
   where it belongs"), folders as the coding standards lay out (com, pre, ins, fun, eve, sys, tst), no reaching into
   another module's includes for load order
@@ -391,7 +379,6 @@ it, an Update variant tag the update systems read as a [none] term)
 - Raycasts compared by priority: solid blocks, characters, then non solid blocks (grass)
 - Shape type and centring part of painting: the fill system with a different byte for checks
 - Model lods as one model, a mesh per lod
-- Nodegraphs linked from the realm (NodegraphLinks); soil and blocks' models and textures from nodegraphs
 - Docker libraries apart from the regular ones (a docker flag in build.sh for docker.sh, its own libs folder)
 
 **transforms2**
@@ -494,15 +481,11 @@ it, an Update variant tag the update systems read as a [none] term)
 	- tests by data: every biome a full set, no two alike, none far from its climate, under 255 blocks
 - Block spawning split into biomes and modules
 - BlockLinks from the realm, not global voxel indexes
-- The block graphs' file level variables (36 `entity block_graph_*`, models/ins/block_graphs.c, blocks/ins) into ECS: children of
-  the realm found by their block
 - spawn_block_vox_meta without structs, then the last spawn_block_vox calls gone
 - Base blocks (stone, bricks, soil, sand) as blueprints (models/ins/block_blueprint.c, as the gravity cube)
 
 ### Models and Vox
 
-- Block vox generation systems (i.e. bricks_model_generation_system) and models (soil, stone) as node graphs, so
-  functions are reused
 - One vox model with several renders under it: now 5 models spawn and regenerate every time; a model's meshes
   as children (the vox colour builder using the parent), all its chunk meshes generated from it
 - The Big one: vox and terrain share the ChunkSides code: vox meshes built outside the vox, uvs apart from faces so
@@ -510,22 +493,6 @@ it, an Update variant tag the update systems read as a [none] term)
 - MeshDirty as a bitfield per data (mesh, uvs, colours..), kept by the systems uploading each, centralized in
   rendering so the work isn't repeated
 - Multi chunk characters, their updates lag (see next.md Future, Multi Chunk Models): max depth 4-5 for build times
-- Model nodes: their kinds are tags now (`ModelFillNode`...), but each system or observer still takes every model
-  process's Begin and checks its node's tag (sys/fill.c, colors.c, size.c, eve/mutate.c, traces.c)
-
-**Nodes**
-- Nodes split up, one small task each (approved 2026-12-24):
-	- [ ] models: the first solid voxel in from a face found once, for rune and traces (each has its own)
-	- [ ] models: a box's 12 edges a shape of shapes3, the gravity cube's neon edges one fill node
-	- [ ] models: rune's glyph apart from its stamp on a face (after the first)
-	- [ ] models: leds light every Nth voxel, moved on by the frame, of the shape they're given (after the second)
-	- [ ] textures: the gradient a node of its own, out of fill shape2
-	- [ ] textures: a region node (shape, inset, width, corner) read by fill shape2, gradient, bevel, noise and border, the
-	  frame graph's shared (after the gradient)
-	- the same output each time: gravity_cube_model logs its voxels' hash, texture_graphs compares pixels
-	- traces and wfc stay whole, each does one job
-- The colour node: hsv limits (like the size node's), and a reference name the fill node uses instead of set
-  values
 
 ### Characters and Npcs
 
@@ -583,7 +550,6 @@ it, an Update variant tag the update systems read as a [none] term)
   quads (to decide first: it changes the grass's look); greedy meshing plan: doc/modules/chunks3.md
 - Cube lines (cube_line_render_system) and quad lines still draw an entity at a time: instance them too (gizmos)
 - MeshColorsDirty checked as MeshReady is (a MeshColorsReady), fixed in light3_build_system
-- Texture generation by node graph and node process
 - The camera's transform worked out before it's uploaded, not in the vertex shader
 - Line instancing (easier light tests too)
 - Mega chunks again: 4x4 chunks culled first by the frustum and bounds (a quicker sweep)
@@ -618,7 +584,6 @@ it, an Update variant tag the update systems read as a [none] term)
 - Game states: one state machine for games, controlling all players centrally; GameStateTarget gone; modules
   hooked in by a listener event
 - Realm macros gone, systems by state instead (RealmItemsSpawnSystem..; clear can stay a macro)
-- Realms by node graph
 - Files loaded on boot, not per realm
 - Realm links components gone, children instead
 
@@ -647,6 +612,7 @@ it, an Update variant tag the update systems read as a [none] term)
 - UI consolidation (2D and 3D from the same code, doc/modules/uis.md), each removing a 3D-only copy:
 	3. one "under the selected ui" tooltip rule: tooltip3_follow_system (3D) and tooltip_position_system (2D)
 	- check the size after each: bash bsh/tst.sh code_stats (baseline doc/stats/code_stats.txt)
+
 ### Tests
 
 - Vulkan (the flagship) for the gpu and restore tests, after the module test pass: a test declares its backends
@@ -752,9 +718,5 @@ Performance work: measured first, compared after.
 
 ### Ideas
 
-- Nodegraph shape groups: let a group own related fill, cutout, paint, and hollow-mask nodes and their shared fitting
-  data, instead of apparel functions managing long parallel lists of individual fill nodes. Connect the group's data
-  into its nodes so garments and other models can describe regions and volumes more directly. Follow-up from the
-  apparel `MaskOctree` and `ModelHollowNode` work; not part of the initial bone-fitting fix.
 - 3D uis: canvas3_render_system gathers and sorts each canvas's elements every frame; keep the order on the canvas,
   rebuilt when its children or layers change (doc/modules/uis.md)
