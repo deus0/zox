@@ -5,16 +5,16 @@
 #include "../eve/quantity_zero.c"
 
 void zox_systems_items(ecs* world) {
-    // NOTE: Timing issues due to Queue Clearing; main thread on purpose: item_activate_system also starts a swing with
-    //  skeleton_swing_begin, the same write the swing observer makes, so it stays where its writes are read on the main thread
-    zox_system_1(
+    // worker: plans its block's place and asks for the swing (ItemSwingAsked). After zoxp_update's barrier: which way its user
+    //  looks is written there, its camera's ray (camera_ray_system)
+    zox_system(
         item_activate_system,
-        zoxp_spawn,
+        zoxp_contacts,
         [in] timers.Activate,
         [in] items.Quantity,
         [none] ItemBlock
     );
-    // worker: asks for a swing with the ItemSwingAsked tag, one observer answers it at the merge (eve/swing.c)
+    // worker: asks for a swing with the ItemSwingAsked tag too, one observer answers it at the merge (eve/swing.c)
     zox_system(
         item_swing_system,
         zoxp_update,

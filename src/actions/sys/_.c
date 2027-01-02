@@ -16,9 +16,10 @@ void zox_systems_actions(ecs* world) {
         [none] pickups.ActionDrop
     );
     // a frame after raycast_gizmo_system spawned the gizmo at most: it resizes the gizmo (a set, its one writer)
+    //  after zoxp_update's barrier, as item_activate_system: its player's view and picked action are written there
     zox_system(
         placement_gizmo_system,
-        zoxp_update,
+        zoxp_contacts,
         [in] actions.ActiveAction,
         [none] vrays.GizmoOwner
     );

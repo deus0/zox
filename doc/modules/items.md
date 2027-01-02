@@ -62,8 +62,9 @@ out from the item each time, nothing keeps it.
 ## Systems and events
 | Name | File | What it does |
 |---|---|---|
-| `item_activate_system` | sys/activate.c | an item used (Activate, its press): plans its block's place (aimed cell, turned to where its user looks, a clinging one to the side aimed at) into `ItemPlaceAim` |
-| `item_swing_system` | sys/swing.c | a `Sword` used: its user's swing starts (its animation, no hit of its own yet) |
+| `item_activate_system` | sys/activate.c | a block item used (Activate, its press), on the workers in `zoxp_contacts`, its user's view settled: asks for its swing (`ItemSwingAsked`) and plans its block's place (aimed cell, turned to where its user looks, a clinging one to the side aimed at) into `ItemPlaceAim` |
+| `item_swing_system` | sys/swing.c | a `Sword` used: asks for its user's swing (its animation, no hit of its own yet) |
+| `item_swing_asked_event` | eve/swing.c | `ItemSwingAsked`, at the merge: the user's skeleton swings, a block item's to what its ray hits |
 | `quantity_zero_system` | eve/quantity_zero.c | an item with no quantity goes, unless the current swing is still using it |
 | `quantity_dirty_system` | sys/state.c | takes `QuantityDirty` off |
 | `item_quantity_saved_event` | eve/_.c | on a quantity's add: marks it modified so its journal hears (saves) |

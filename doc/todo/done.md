@@ -6,6 +6,8 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 ## 2027-01-02
 - 2027-01-02 [cleanup] dead code out of ui and the core: old copies of what runs now (3D element bars, glyphs, toggles, the first ecs stats, names and logs). Kept: the built-in
   font's list (`font_style.c`), for if a font file fails to load, and `can_render_ui`, 3D ui hidden by its holder's render depth
+- 2027-01-02 [items] a block item is used on the workers (`item_activate_system`, `zoxp_contacts`): it asks for its swing as a sword does (`ItemSwingAsked`), tst `item_place_asked`. The placement gizmo went to the
+  same phase: it read the camera's ray in `zoxp_update`, where another worker writes it, so the preview could be a mix of two frames' views
 - 2027-01-02 [maps] the map view is drawn on the workers (`map_view_system`, `zoxp_matrices`): a tunk with no colours is asked for them (`TunkMapColorsAsked`), makes its own and the map redraws, where the map made each
   tunk's in place. A map piece's texture did that from a worker, two at once could write one tunk's (tst `map_asks`)
 - 2027-01-02 [dungeons] a dungeon core beside land not loaded stopped every other core from building that turn: `dungeon_block_system` returned out of its loop. It waits alone now (tst `dungeon_core_builds`)

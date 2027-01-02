@@ -55,7 +55,7 @@ byte item_place_fits(ecs* world, entity item, entity user, BlockPlace* place) {
 }
 
 // NOTE: A block item used (Activate, its press): aimed at a block in range (item_place_aim) its user's place swing
-//  starts, the block placed at the swing's hit (item_place, eve/place.c)
+//  is asked for (ItemSwingAsked, eve/swing.c), the block placed at the swing's hit (item_place, eve/place.c)
 void item_activate_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
@@ -79,16 +79,14 @@ void item_activate_system(iter* it) {
                 zox_getn(block));
             continue;
         }
-        entity user = zox_get_parent(world, e);
         BlockPlace place;
-        if (!item_place_plan(world, e, user, &place)) {
+        if (!item_place_plan(world, e, zox_get_parent(world, e), &place)) {
             continue;
         }
         // the swing: the block goes in at its hit (item_place, eve/place.c), where it was aimed now (what the preview
         //  showed): the ray at the hit can graze something else (a bed's edge) frame to frame
         zox_set(e, ItemPlaceAim, { place });
-        skeleton_swing_begin(world, user, e, zox_current_time, zox_getv(e, SwingTime), zox_swing_place,
-            raycast_of(world, user)->hit);
+        zox_add(e, ItemSwingAsked);
     }
     zox_sys_on_end();
 } zoxd_system(item_activate_system);

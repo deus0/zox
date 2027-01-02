@@ -14,7 +14,7 @@ the one before:
 | `zoxp_spawn` | spawning: characters, ui, chunks' npcs, stats (`zoxp_inputs_extract` too), includes threaded work |
 | `zoxp_gpu_upload` | meshes and textures to the gpu, main thread |
 | `zoxp_update` | state and update (`zoxp_state`, `zoxp_initialize`, `zoxp_files`, inputs) |
-| `zoxp_contacts` | after a barrier: what bodies do to each other, every push of the frame in |
+| `zoxp_contacts` | after a barrier: what bodies do to each other, every push of the frame in; and workers that read what `zoxp_update` settled (the camera's ray) |
 | `zoxp_physics` | after a barrier: movement (`zoxp_load`), see [physics.md](../modules/physics.md) |
 | `zoxp_follow` | what follows moved bodies: trails, ik targets, orbit cameras, after a barrier |
 | `zoxp_locals` | after a barrier: local transforms placed, ui layouts, ik solves, then bones turned to their poses by the worker that posed them (bones/muscles/sys/bodies.c) |
