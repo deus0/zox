@@ -2,7 +2,6 @@
 // TODO: Layout can just effect local position
 //          - Then we can modify transform easier of ui
 #include "com/_.c"
-#include "fun/_.c"
 #include "sys/_.c"
 #ifdef zox_tests
 #include "tst/_.c"

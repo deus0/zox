@@ -13,18 +13,3 @@ void process_arguments_musics(ecs *world, char* args[], int count) {
         }
     }
 }
-
-/*void on_boot_musics(ecs* world, entity app) {
-    if (nosounds) {
-        zox_logv("Sounds are disabled: no music.");
-        return;
-    }
-    entity game = zox_getv(app, GameLink);
-    entity realm = zox_get_link(world, gamee, RealmLink);
-    if (!zox_valid(realm)) {
-        zox_logw("No realm for musics.");
-        return;
-    }
-
-    spawn_realm_playlist(world, realm);
-}*/

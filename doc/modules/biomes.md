@@ -2,7 +2,7 @@
 
 What a place is: which biome a column belongs to, and what comes from it — blocks, colors, monsters, the sky. Biomes
 spreads climates over regions, decides each column's biome by its nearest climate center, and blends terrain heights
-across biome edges. The biomes themselves are data: a realm's `BiomeData` presets, never hard coded.
+across biome edges. The biomes themselves are entities of the realm, never hard coded.
 
 ## Components
 | What | Kind | Says |
@@ -31,7 +31,7 @@ A tunk's biome map is `BiomeMap`, a packed quadtree owned by tunks, filled here 
 - `biome_climate_distance`, `climate_unit`: how far two climates are; 0–1 climate as degrees and percent
 - `get_biome_climates`: a realm's biomes' climates, one per biome
 - `made_BiomeMap`, `from_array_BiomeMap`, `getv_BiomeMap`: the tunk's map, made and read (heights, towns)
-- `zox_disable_biomes` skips all of it, `zox_biome_override` forces one biome, `zox_biome_blend` is how far a column's
+- `zox_disable_biomes` skips all of it, `zox_biome_blend` is how far a column's
   height blends across an edge, `zox_biomes_max` caps a realm's biomes
 
 ## Tests

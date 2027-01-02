@@ -50,12 +50,6 @@ typedef struct {
 } SoundData;
 zoxc_custom(SoundData);
 
-/*ECS_DTOR(SoundData, ptr, {
-    if (ptr->value) {
-        soundpool_free(ptr->value);
-    }
-})*/
-
 void on_destroyed_SoundData(iter* it) {
     byte dbg_log = 0;
     zox_sys_begin();
@@ -72,4 +66,3 @@ void on_destroyed_SoundData(iter* it) {
         component->value = 0;
     }
 }
-

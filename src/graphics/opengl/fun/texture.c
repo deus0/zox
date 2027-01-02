@@ -103,18 +103,6 @@ static inline void zox_gpu_clear_texture_rgba(guint id) {
     // NOTE: This is required for clearing properly
     byte clear[4] = { 0, 0, 0, 0 }; // RGBA
     zox_gpu_set_texture_color_rgba(id, int2_one, clear);
-    /*zox_gpu_bind_texture(id);
-    glTexImage2D(
-        GL_TEXTURE_2D,
-        0,
-        GL_RGBA,
-        0,
-        0,
-        0,
-        GL_RGBA,
-        GL_UNSIGNED_BYTE,
-        NULL);
-    zox_gpu_bind_texture(0);*/
 }
 
 static inline void zox_gpu_clear_texture_rgb(guint id) {

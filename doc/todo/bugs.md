@@ -25,6 +25,8 @@ Current nightly/release blockers; keep intermittent entries here until a full gi
 - split_screen (2027-01-02, windows, sam/games/menu): fails 3 of 3 with `a player's body has no mesh`, also on the version pushed before that day's work
 - builder_sample (2027-01-02, windows, sam/levels/builds): `timed out waiting for: the builds and their textures`, also on the version pushed before that day's work
 - file_names (2027-01-02, windows): expects paths joined and split by `/`, the engine uses `\` there (`join_paths`, `get_filename`), so 5 of its checks fail
+- entity_export (2027-01-02, windows, the debug module build): `nothing is [11475]`, it can't find the entity it made, without the day's cleanup too. Likely its id printed with `%lu`, 32 bits on
+  windows, so cut (src/debug/dbg/export_tst.c, read not tried)
 - texture_update, texture_update_stress (2027-01-02, windows opengl, the ui module build): crash, a segfault with no backtrace, every run by itself. Both pass in the full app (`--unity`), texture_update crashes on 3ce2e5492 too
 - window_contents_resize, scroll_corner (2027-01-02, windows opengl, the ui module build): time out every run, on the contents at 3/4 resized and the rows at the wider list's left
 - many blocks edited in one frame are slow: about 640 at once take `water_flow_edits_system` 7 to 9 ms (perf_vode_edits, 2026-12-30), as each edit looks through the terrain's whole

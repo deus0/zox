@@ -1,7 +1,5 @@
-#include "presets.c"
 #include "climate.c"
 #include "blend.c"
 #include "pick.c"
 #include "generate.c"
 #include "map.c"
-#include "colors.c"

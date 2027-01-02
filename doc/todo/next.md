@@ -226,7 +226,7 @@ A realm of its own kind, after caverns as big as valleys and two suns ([renderin
 
 1. glowing mushrooms as blocks, small and tall, in a few colours, by the light of the block graphs (candles are one)
 2. they grow in damp caves, more of them deeper, so a cavern has its own light
-3. the biome Underground Mushroom is there already with its colours (src/biomes/fun/presets.c) and nothing underground to be in
+3. a biome of its own underground, its colours generated from its seed (no set palettes, decided 2027-01-02)
 
 ## Skeletons and zombies ([undead.md](../design/undead.md))
 After the new bodies are in the game (current.md 0.3 item 25), whose layers they are:

@@ -325,24 +325,6 @@ static byte add_TerrainSpawnQueue(
     return 1;
 }
 
-/*static TerrainSpawnUpdate remove_TerrainSpawnQueue(
-    TerrainSpawnQueue* q)
-{
-    if (q->count == 0) {
-        TerrainSpawnUpdate empty = {0};
-        return empty;
-    }
-
-    TerrainSpawnUpdate item =
-    q->ptr[--q->count];
-
-    remove_TerrainSpawnQueueHash(
-        q,
-        terrain_spawn_key(item.position, item.level));
-
-    return item;
-}*/
-
 ECS_CTOR(
     TerrainSpawnQueue,
     ptr,

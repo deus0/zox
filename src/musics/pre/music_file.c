@@ -12,9 +12,6 @@ entity load_music_file(ecs *world, entity prefab, entity prefab_note, char* file
     zox_logv("Loading Music: %s", music_filepath);
     MidiNote loaded_notes[MAX_NOTES];
     int loaded_note_count = load_notes_from_file(loaded_notes, music_filepath);
-    /*zox_logv("Loaded %s :: %i:", music_filepath, loaded_note_count);
-    zox_logv(" - Notes %s:", music_filepath);
-    zox_logv(" - Length: %f", music_length);*/
     free(music_filepath);
 
     if (loaded_note_count <= 0) {

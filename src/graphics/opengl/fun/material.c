@@ -42,7 +42,3 @@ static inline guint2 spawn_gpu_mesh_buffers() {
 #endif
     return result;
 }
-
-/*static inline guint2 spawn_gpu_mesh_buffers() {
-    return (guint2) { zox_gpu_create_buffer(), zox_gpu_create_buffer() };
-}*/

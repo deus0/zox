@@ -12,34 +12,6 @@ void camera_planes_draw_system(iter* it) {
     zox_sys_on_end();
 } zoxd_system(camera_planes_draw_system);
 
-/*void debug_transform(ecs *world, const float4x4 mat) {
-    // Draw lines to represent the view matrix
-    const float line_length = 12;
-    const double spawn_life_time = 0.05;
-    const color_rgb camera_color = (color_rgb) { 55, 55, 55 };
-    const color_rgb camera_color2 = (color_rgb) { 0, 0, 255 };
-    const float3 camera_position = float4x4_get_position(mat);
-    float3 forward = { mat.z.x, mat.z.y, mat.z.z };
-    float3 right = { mat.x.x, mat.x.y, mat.x.z };
-    float3 up = { mat.y.x, mat.y.y, mat.y.z };
-    spawn_line3c(world, camera_position, float3_add(camera_position, float3_scale(forward, line_length)), 2, spawn_life_time, camera_color2);
-    spawn_line3c(world, camera_position, float3_add(camera_position, float3_scale(right, line_length)), 2, spawn_life_time, camera_color);
-    spawn_line3c(world, camera_position, float3_add(camera_position, float3_scale(up, line_length)), 2, spawn_life_time, camera_color);
-}
-
-void visualize_frustum(const float4x4 mat, const plane *planes) {
-    // Iterate over each plane in the frustum
-    for (int i = 0; i < 6; ++i) {
-        // Calculate two points on the plane
-        float3 point_on_plane = calculate_point_on_plane(planes[i].normal, planes[i].distance * 6);
-        float3 opposite_point_on_plane = calculate_point_on_plane(planes[i].normal, -planes[i].distance * 6);
-        // point_on_plane = float4x4_multiply_float3(mat, point_on_plane);
-        // opposite_point_on_plane = float4x4_multiply_float3(mat, opposite_point_on_plane);
-        // Draw a line between these two points to visualize the plane
-        spawn_line3(point_on_plane, opposite_point_on_plane, (color_rgb) { 255, 255, 0 });
-    }
-}*/
-
 void camera_debug_system(iter* it) {
     zox_sys_on_begin();
     // const float line_length = 1024;
@@ -87,14 +59,3 @@ void camera_debug_system(iter* it) {
     }
     zox_sys_on_end();
 } zoxd_system(camera_debug_system);
-
-// spawn_line3c(world, float3_add(test_bounds.center, (float3) { 0, -line_length, 0 }), float3_add(test_bounds.center, (float3) { 0, line_length, 0 }), 0.5f, 0.03, cube_color);
-// spawn_line3c(world, float3_add(test_bounds.center, (float3) { -line_length, 0, 0 }), float3_add(test_bounds.center, (float3) { line_length, 0, 0 }), 0.5f, 0.03, cube_color);
-// spawn_line3c(world, float3_add(test_bounds.center, (float3) { 0, 0, -line_length }), float3_add(test_bounds.center, (float3) { 0, 0, line_length }), 0.5f, 0.03, cube_color);
-// debug_transform(world, transformMatrix->value);
-// visualize_frustum(transformMatrix->value, cameraPlanes->value);
-
-/*for (int j = 0; j < 6; j++) {
-    const plane planer = cameraPlanes->value[j];
-    spawn_line3(float3_zero, float3_scale(planer.normal, planer.distance), (color_rgb) { 255, 255, j * 32 });
-}*/

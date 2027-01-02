@@ -43,12 +43,3 @@ void test_notes_from_file(const char *filename) {
     }
 }
 
-// notes = (MidiNote*) malloc(sizeof(MidiNote) * note_count);
-/*for (int i = 0; i < note_count; i++) {
- * MidiNote note;
- * fread(&note.time, sizeof(double), 1, file);
- * fread(&note.length, sizeof(double), 1, file);
- * fread(&note.frequency, sizeof(double), 1, file);
- * notes[i] = note;
- } */
-

@@ -1,4 +1,3 @@
-// #include "menu.c"
 // entity prefab_menu_map;
 
 void spawn_prefabs_maps(ecs* world) {

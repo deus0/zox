@@ -18,7 +18,6 @@ void canvas_bounds_system(iter* it) {
             zox_loge("Invalid Canvas for Window %s", zox_get_name(e));
             continue;
         }
-        // set_window_bounds_to_canvas(world, e, zox_getv(canvas, LayoutSize), size, anchor->value);
         constraints->value = bound_to_parent(zox_getv(canvas, LayoutSize), size->value, anchor->value);
     }
     zox_sys_on_end();

@@ -3,9 +3,6 @@ byte debugger_is_ignore_voxel = 0;  // only air voxels' lights
 // NOTE: This compares voxel nodes to make sure it only renders cubes for air blocks
 void light_octree_debug_system(iter* it) {
     zox_sys_on_begin();
-    /*if (!zox_debug_lights) {
-        return;
-    }*/
     byte debug_depth = int_min(zox_debug_lights - 1, terrain_depth);
     zox_sys_world();
     zox_sys_begin();
@@ -33,9 +30,6 @@ void light_octree_debug_system(iter* it) {
         // zox_log("debugin chunk at scale [%f]", chunk_scale);
         const debug_octree_style style = { debug_depth, -1, debugger_is_ignore_voxel, octree_debug_grey };
         debug_octree(world, &style, lights, vnode, position->value, chunk_scale);
-        /*if (!lights->value && !lights->ptr) {
-            zox_loge("Lights Dark [%s]", zox_sys_e_name);
-        }*/
     }
     zox_sys_on_end();
 } zoxd_system(light_octree_debug_system);

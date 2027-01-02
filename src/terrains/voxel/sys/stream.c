@@ -330,7 +330,6 @@ void terrain_stream_queue_system(iter* it) {
         while (queue->count && processed < max_process && (!attempted || get_time_ms() - budget_start < stream_update_ms)) {
             attempted = 1;
 
-            // TerrainSpawnUpdate update = remove_TerrainSpawnQueue(queue);
             TerrainSpawnUpdate update = remove_next_TerrainSpawnQueue(queue, zox_current_time, stream_update_aging);
             if (update.level == stream_level_region && stream_area_gone(update.distance)) {
                 stream_area_unload(world, regions->value, tunks->value, stream_level_region, update.position);

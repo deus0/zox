@@ -30,15 +30,6 @@ void zox_tst_spawn_tilemap(ecs *world, entity player) {
         zox_loge("[zox_tst_spawn_tilemap] Invalid [realm]");
         return;
     }
-    /*entity realm = zox_get_child_by_id(
-        world,
-        game,
-        zox_id(Realm));
-    if (!zox_valid(realm)) {
-        zox_loge("[Tilemap] Invalid Realm on (%s)",
-            zox_getn(player));
-        return;
-    }*/
     entity tilemap = zox_get_child_by_id(
         world,
         realm,
@@ -48,10 +39,6 @@ void zox_tst_spawn_tilemap(ecs *world, entity player) {
             zox_getn(realm));
         return;
     }
-    /*entity terrain = local_terrain;
-    if (!zox_valid(terrain)) {
-        return;
-    }*/
     entity canvas = get_linked_canvas(world, player);
     int2 size = int2_single(512);
     int2 position = int2_single(0);

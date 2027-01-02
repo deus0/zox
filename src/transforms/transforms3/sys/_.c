@@ -3,7 +3,6 @@
 #include "euler_limit_z.c"
 #include "transform_matrix.c"
 #include "transform_matrix_scale.c"
-#include "shadow.c"
 #include "root_place.c"
 
 void zox_systems_transforms3(ecs *world) {

@@ -56,10 +56,6 @@ void zox_dbg_spawn_element3_corners(ecs *world, ClickEventData data) {
         zox_setv(e2, MeshAlignment, zox_alignment_bottom_left);
         zox_set_unique_name(e2, "dbg_bottom_left");
     }
-    /*{
-        entity e2 = spawn_uic(world, prefab_element3, e, float2_centre, int2_zero, element_size, element_size, color_green, color_black);
-        zox_setv(e2, Layer, 2);
-    }*/
     // Testing Positioning
     {
         entity e2 = spawn_uic(world, prefab_element3, e, float2_centre, (int2) { - canvas_size.x / 2 + element_size.x / 2, 0 }, element_size, element_size, color_green, color_black);
