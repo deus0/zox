@@ -80,45 +80,62 @@ static void picture_floor_rays(const PictureLight* l, float3 way, int rays, floa
 }
 
 // each normal with those round it: a slope of voxels a step at a time looks as one
-static void picture_normals_soften(PictureLight* l, int reach) {
-    const PictureVoxels* v = l->v;
-    int* at = calloc((size_t) v->side * v->side * v->side, sizeof(int));
-    float3* soft = malloc(v->count * sizeof(float3));
-    for (int i = 0; i < v->count; i++) {
-        at[((size_t) v->places[i].x * v->side + v->places[i].y) * v->side + v->places[i].z] = i + 1;
-    }
+typedef struct {
+    int3 low, size;                 // what its voxels seen fill, a place past each side not needed
+    int* at;                        // there, 1 + which voxel
+    float3* normals;                // the softened ones
+} PictureSoften;
+
+static PictureSoften create_picture_soften(const PictureVoxels* v) {
+    PictureSoften s = { .low = int3_single(v->side) };
+    int3 high = int3_zero;
     for (int i = 0; i < v->count; i++) {
         const int3 p = v->places[i];
-        soft[i] = float3_zero;
-        for (int x = int_max(0, p.x - reach); x <= int_min(v->side - 1, p.x + reach); x++) for (int y = int_max(0, p.y - reach); y <= int_min(v->side - 1, p.y + reach); y++) {
-            for (int z = int_max(0, p.z - reach); z <= int_min(v->side - 1, p.z + reach); z++) {
-                const int j = at[((size_t) x * v->side + y) * v->side + z];
+        s.low = (int3) { int_min(s.low.x, p.x), int_min(s.low.y, p.y), int_min(s.low.z, p.z) };
+        high = (int3) { int_max(high.x, p.x), int_max(high.y, p.y), int_max(high.z, p.z) };
+    }
+    s.size = (int3) { high.x - s.low.x + 1, high.y - s.low.y + 1, high.z - s.low.z + 1 };
+    s.at = calloc((size_t) s.size.x * s.size.y * s.size.z, sizeof(int));
+    s.normals = malloc(int_max(1, v->count) * sizeof(float3));
+    for (int i = 0; i < v->count; i++) {
+        const int3 p = int3_sub(v->places[i], s.low);
+        s.at[((size_t) p.x * s.size.y + p.y) * s.size.z + p.z] = i + 1;
+    }
+    return s;
+}
+
+static void dispose_picture_soften(PictureSoften* s) {
+    free(s->at);
+    free(s->normals);
+    *s = (PictureSoften) { 0 };
+}
+
+static inline int picture_light_reach(const PictureVoxels* v) {
+    return int_max(2, v->side / 52);
+}
+
+static void picture_normals_soften(const PictureLight* l, PictureSoften* s, int from, int to) {
+    const int reach = int_max(2, picture_light_reach(l->v) * 2 / 3);
+    for (int i = from; i < to; i++) {
+        const int3 p = int3_sub(l->v->places[i], s->low);
+        float3 soft = float3_zero;
+        for (int x = int_max(0, p.x - reach); x <= int_min(s->size.x - 1, p.x + reach); x++) for (int y = int_max(0, p.y - reach); y <= int_min(s->size.y - 1, p.y + reach); y++) {
+            for (int z = int_max(0, p.z - reach); z <= int_min(s->size.z - 1, p.z + reach); z++) {
+                const int j = s->at[((size_t) x * s->size.y + y) * s->size.z + z];
                 if (j && float3_dot(l->normals[j - 1], l->normals[i]) > 0.5f) {
-                    soft[i] = float3_add(soft[i], l->normals[j - 1]);
+                    soft = float3_add(soft, l->normals[j - 1]);
                 }
             }
         }
+        s->normals[i] = float3_normalize(soft);
     }
-    for (int i = 0; i < v->count; i++) {
-        l->normals[i] = float3_normalize(soft[i]);
-    }
-    free(at);
-    free(soft);
 }
 
-static PictureLight create_picture_light(const PictureVoxels* v, byte smooth) {
-    PictureLight l = { .v = v, .cell = int_max(1, v->side / picture_coarse) };
-    l.side = v->side / l.cell;
-    l.solid = calloc((size_t) l.side * l.side * l.side, 1);
-    l.normals = malloc(v->count * sizeof(float3));
-    l.open = malloc(v->count * sizeof(float));
-    l.lights = malloc(v->count * sizeof(float3));
-    for (int i = 0; i < v->count; i++) {
-        const int3 p = v->places[i];
-        l.solid[((p.x / l.cell) * l.side + p.y / l.cell) * l.side + p.z / l.cell] = 1;
-    }
-    const int reach = int_max(2, v->side / 52);
-    for (int i = 0; i < v->count; i++) {
+// how each of its voxels faces: away from what's solid round it
+static void picture_normals(PictureLight* l, int from, int to) {
+    const PictureVoxels* v = l->v;
+    const int reach = picture_light_reach(v);
+    for (int i = from; i < to; i++) {
         const int3 p = v->places[i];
         float3 out = float3_zero;
         for (int x = -reach; x <= reach; x++) for (int y = -reach; y <= reach; y++) for (int z = -reach; z <= reach; z++) {
@@ -126,18 +143,52 @@ static PictureLight create_picture_light(const PictureVoxels* v, byte smooth) {
                 out = float3_add(out, (float3) { x, y, z });
             }
         }
-        l.normals[i] = float3_length(out) > 0.01f ? float3_normalize(out) : (float3) { 0, 1, 0 };
+        l->normals[i] = float3_length(out) > 0.01f ? float3_normalize(out) : (float3) { 0, 1, 0 };
     }
-    picture_normals_soften(&l, int_max(2, reach * 2 / 3));
-    for (int i = 0; i < v->count; i++) {
-        const int3 p = v->places[i];
-        const float3 from = float3_add(float3_scale((float3) { p.x + 0.5f, p.y + 0.5f, p.z + 0.5f }, 1.0f / l.cell), float3_scale(l.normals[i], 1.8f));
+}
+
+// and how much of the sky it sees
+static void picture_opens(PictureLight* l, int from, int to) {
+    for (int i = from; i < to; i++) {
+        const int3 p = l->v->places[i];
+        const float3 at = float3_add(float3_scale((float3) { p.x + 0.5f, p.y + 0.5f, p.z + 0.5f }, 1.0f / l->cell), float3_scale(l->normals[i], 1.8f));
         int blocked = 0;
         for (int j = 0; j < picture_open_rays; j++) {
-            blocked += picture_blocked(&l, from, picture_round(l.normals[i], picture_ray(j, picture_open_rays, 0.15f)), l.side * 0.14f);
+            blocked += picture_blocked(l, at, picture_round(l->normals[i], picture_ray(j, picture_open_rays, 0.15f)), l->side * 0.14f);
         }
-        l.open[i] = 1 - (float) blocked / picture_open_rays;
+        l->open[i] = 1 - (float) blocked / picture_open_rays;
     }
+}
+
+// its voxels' light to be worked out, in the order of the functions over: all at once, or a few voxels a frame (light_volume.c)
+static PictureLight start_picture_light(const PictureVoxels* v) {
+    PictureLight l = { .v = v, .cell = int_max(1, v->side / picture_coarse) };
+    l.side = v->side / l.cell;
+    l.solid = calloc((size_t) l.side * l.side * l.side, 1);
+    l.normals = malloc(v->count * sizeof(float3));
+    l.open = malloc(v->count * sizeof(float));
+    for (int i = 0; i < v->count; i++) {
+        const int3 p = v->places[i];
+        l.solid[((p.x / l.cell) * l.side + p.y / l.cell) * l.side + p.z / l.cell] = 1;
+    }
+    return l;
+}
+
+// what no turn changes of its voxels' light: how each faces and how much sky it sees
+static PictureLight create_picture_light_voxels(const PictureVoxels* v) {
+    PictureLight l = start_picture_light(v);
+    l.lights = malloc(v->count * sizeof(float3));
+    picture_normals(&l, 0, v->count);
+    PictureSoften s = create_picture_soften(v);
+    picture_normals_soften(&l, &s, 0, v->count);
+    memcpy(l.normals, s.normals, v->count * sizeof(float3));
+    dispose_picture_soften(&s);
+    picture_opens(&l, 0, v->count);
+    return l;
+}
+
+static PictureLight create_picture_light(const PictureVoxels* v, byte smooth) {
+    PictureLight l = create_picture_light_voxels(v);
     if (smooth) {
         l.smooth = create_picture_smooth(v, l.open);
     }
@@ -243,7 +294,16 @@ static void picture_triangle(PictureView* view, const float3* corners, const flo
     }
 }
 
-static void picture_faces(PictureView* view, const PictureLight* l, const ColorRGBs* colors, byte look, float turn) {
+// a face's corner as the game's mesh darkens it (meshing3/fun/ao27.c): by what's beside it, over the face
+static inline float picture_corner_dark(const PictureVoxels* v, int3 over, float3 side, float3 other) {
+    const byte a = picture_voxel(v, over.x + side.x, over.y + side.y, over.z + side.z) > 0;
+    const byte b = picture_voxel(v, over.x + other.x, over.y + other.y, over.z + other.z) > 0;
+    const byte c = picture_voxel(v, over.x + side.x + other.x, over.y + side.y + other.y, over.z + side.z + other.z) > 0;
+    const byte solid = a && b ? 3 : a + b + c;
+    return solid == 3 ? ao_corner_darkness : solid == 2 ? ao_edge_darkness : solid ? ao_small_darkness : ao_no_neighbors;
+}
+
+static void picture_faces(PictureView* view, const PictureLight* l, const ColorRGBs* colors, byte look, byte light_by, float turn) {
     const PictureVoxels* v = l->v;
     const float unit = 1.0f / v->side;
     const float3 key = picture_turned(picture_key, -turn), fill = picture_turned(picture_fill, -turn);
@@ -300,8 +360,18 @@ static void picture_faces(PictureView* view, const PictureLight* l, const ColorR
                 corners[k] = picture_turned(float3_add(middle, float3_add(float3_scale(side, a), float3_scale(other, b))), turn);
             }
             const float3 normal = float3_normalize(float3_add(float3_scale(l->normals[i], 0.92f), float3_scale(way, 0.08f)));
-            const float3 light = picture_lit_by(normal, key, fill, l->open[i], l->lights[i].x);
-            picture_quad(view, corners, (float3) { c.r / 255.0f * light.x, c.g / 255.0f * light.y, c.b / 255.0f * light.z });
+            const float3 by = picture_lit_by(normal, key, fill, light_by == model_light_slopes ? 1 : l->open[i], light_by ? 1 : l->lights[i].x);
+            if (light_by == model_light_game || light_by == model_light_slopes) {
+                float3 lit[4];
+                for (byte k = 0; k < 4; k++) {
+                    const float dark = picture_corner_dark(v, int3_add(p, ways[j]), float3_scale(side, k == 0 || k == 3 ? -1 : 1), float3_scale(other, k < 2 ? -1 : 1));
+                    lit[k] = light_by == model_light_game ? float3_single(dark) : float3_scale(by, dark);
+                }
+                picture_triangle(view, corners, lit, c);
+                picture_triangle(view, (float3[]) { corners[0], corners[2], corners[3] }, (float3[]) { lit[0], lit[2], lit[3] }, c);
+                continue;
+            }
+            picture_quad(view, corners, (float3) { c.r / 255.0f * by.x, c.g / 255.0f * by.y, c.b / 255.0f * by.z });
         }
     }
     free(points);
@@ -354,7 +424,7 @@ static void picture_lit_draw(const ModelPicture* p, PictureLight* l, const Color
     for (int i = 0; i < picture_floor * picture_floor; i++) {
         dark[i] = 0.42f * dark[i] + 0.5f * l->closed[i];
     }
-    picture_faces(&view, l, colors, p->look, turn);
+    picture_faces(&view, l, colors, p->look, p->light, turn);
     for (int y = 0; y < p->size.y; y++) for (int x = 0; x < p->size.x; x++) {
         const size_t i = (size_t) y * p->size.x + x;
         if (there) {

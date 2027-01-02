@@ -12,6 +12,7 @@
 #include "programs.c"
 #include "buffers.c"
 #include "textures.c"
+#include "texture3.c"
 #include "ubo.c"
 #include "state.c"
 #include "draw.c"

@@ -52,7 +52,7 @@ typedef struct {
     uint vertex_colors; // a uint a vertex, rgb a byte each, written when colored (binding 9)
     byte colored;       // palette given (gpu_mesher_set_colors)
     uint palette[256];  // voxel v's colour, rgb a byte each
-    byte ambient;       // ambient occlusion (zox_ambient_occlusion), else each direction a shade (add_voxel_face_colors)
+    byte ambient;       // ambient occlusion (zox_ambient_occlusion), else each direction a shade (add_voxel_face_colors); 2: its own colour (zox_studio_light)
     uint occludes[8];   // voxels that darken corners, bit v - 1 (solid ones)
     byte sided;         // a model's lod: the lights grid holds each cell's sides that hide (bit d: its side facing d
                         //  all hides at full detail, get_node_sides_all_hide), a face hides by its neighbour's side
@@ -335,6 +335,9 @@ static const char* zox_gpu_mesh_source =
 "const float unlit_shades[6] = float[6](0.55, 0.76, 0.33, 1.0, 0.66, 0.44);\n"
 "\n"
 "uint corner_color(uint color, ivec3 p, int d, int s) {\n"
+"    if (ambient == 2) {\n"
+"        return color;\n"
+"    }\n"
 "    if (ambient == 0) {\n"
 "        uint shaded = color & 0xFF000000u;\n"
 "        for (int k = 0; k < 3; k++) {\n"
@@ -1077,7 +1080,7 @@ static inline void gpu_mesher_set_colors(GpuMesher* mesher, const color_rgb* col
         }
     }
     mesher->colored = 1;
-    mesher->ambient = zox_ambient_occlusion;
+    mesher->ambient = zox_studio_light ? 2 : zox_ambient_occlusion;
 }
 
 // the cpu's face corners (voxel_face_vertices_n, blocks/dat/mesh.c), bit 0 x, 1 y, 2 z: a corner's uv is the

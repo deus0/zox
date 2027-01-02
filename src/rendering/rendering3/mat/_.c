@@ -7,4 +7,5 @@
     #include "instance_commands.c"
     #include "instance.c"
     #include "instance_sway.c"
+    #include "vox_studio.c"
 #endif

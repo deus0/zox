@@ -139,6 +139,17 @@ capsule.
 - Tests: ui/render_textures/tst lit_mesh (gl and `--vulkan`, the same numbers), capsule_mesh, capsule_rebuild, zeland_walk,
   poly_views.
 
+### Studio light
+
+Models and bodies lit by how their whole surface curves, as the picture tool lights them. Off by default: Studio Light and Studio Shadows
+in the video settings, or `--studio-light` and `--studio-shadows`.
+
+- Off, a face's light is baked in its mesh's colours by which of 6 ways it faces. On, the colours are its own and `vox_studio.frag`
+  lights each pixel from the model's light box, a 3D texture as big as the model (4 bytes a voxel: how the surface faces there, how much sky it sees).
+- A box is made only once its model is drawn (`light_volume_ask`, the renderers'), on the workers, `zox_light_volume_ms` a frame each, then put on the gpu and kept.
+  Voxels that change drop `LightVolumeAsked`: the old box stays till the new one is there. Test: `light_volume`.
+- What's flat (a door, a sign) has none and keeps its wall's light.
+
 ## Sky, day and night, fog
 
 The camera's view, one uniform block every 3D shader gets as it loads ([view.glsl](../../res/shaders/view.glsl),

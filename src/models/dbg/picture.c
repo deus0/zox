@@ -8,6 +8,8 @@
 #define model_picture_fov 20.0f
 
 enum { model_picture_silhouette, model_picture_plain, model_picture_grey, model_picture_groups, model_picture_over, model_picture_looks };
+// lit by: all of the studio's light, or as the game does (one brightness, its corners darker), then that with a part of the studio's each more
+enum { model_light_studio, model_light_game, model_light_slopes, model_light_sky, model_lights };
 
 typedef struct {
     char name[32];
@@ -32,6 +34,7 @@ typedef struct {
     byte shapes;                    // over: silhouettes on each other
     byte quality;                   // over: how clean each one's form is
     byte smooth;                    // lit: its surface goes through its voxels as marching cubes would, not round each
+    byte light;                     // lit: model_light_studio..
     byte2 part;                     // of a body: this part of it alone (ModelPart), 0 all of it
     PictureSpot spots[model_picture_spots];     // over: measured there, not all of it
     byte spots_count;
@@ -56,20 +59,26 @@ static inline byte picture_voxel(const PictureVoxels* v, int x, int y, int z) {
     return x < 0 || y < 0 || z < 0 || x >= v->side || y >= v->side || z >= v->side ? 0 : v->grid[((size_t) x * v->side + y) * v->side + z];
 }
 
-// its voxels with a side open
-static void picture_voxels_seen(PictureVoxels* v) {
-    int room = 0;
-    for (int x = 0; x < v->side; x++) for (int y = 0; y < v->side; y++) for (int z = 0; z < v->side; z++) {
+// its voxels with a side open, a slice of it (an x) at a time; room: how many places there's memory for
+static void picture_voxels_seen_slice(PictureVoxels* v, int x, int* room) {
+    for (int y = 0; y < v->side; y++) for (int z = 0; z < v->side; z++) {
         if (!picture_voxel(v, x, y, z) || (picture_voxel(v, x - 1, y, z) && picture_voxel(v, x + 1, y, z) && picture_voxel(v, x, y - 1, z) &&
             picture_voxel(v, x, y + 1, z) && picture_voxel(v, x, y, z - 1) && picture_voxel(v, x, y, z + 1)))
         {
             continue;
         }
-        if (v->count == room) {
-            room = int_max(4096, room * 2);
-            v->places = realloc(v->places, room * sizeof(int3));
+        if (v->count == *room) {
+            *room = int_max(4096, *room * 2);
+            v->places = realloc(v->places, *room * sizeof(int3));
         }
         v->places[v->count++] = (int3) { x, y, z };
+    }
+}
+
+static void picture_voxels_seen(PictureVoxels* v) {
+    int room = 0;
+    for (int x = 0; x < v->side; x++) {
+        picture_voxels_seen_slice(v, x, &room);
     }
 }
 
@@ -345,7 +354,7 @@ static void model_picture_setting(ModelPicture* p, const char* line) {
     } else if (sscanf(line, "out %511[^\n]", p->out) != 1 && sscanf(line, "frames %511[^\n]", p->frames) != 1 &&
         sscanf(line, "size %i %i", &p->size.x, &p->size.y) != 2 && sscanf(line, "turn %i %i %i", &p->first, &p->last, &p->turn) != 3 &&
         sscanf(line, "look_at %f %f %f", &p->look_at.x, &p->look_at.y, &p->look_at.z) != 3 && sscanf(line, "lines %f", &p->lines) != 1 &&
-        sscanf(line, "smooth %hhu", &p->smooth) != 1 && sscanf(line, "shapes %hhu", &p->shapes) != 1 && sscanf(line, "quality %hhu", &p->quality) != 1)
+        sscanf(line, "smooth %hhu", &p->smooth) != 1 && sscanf(line, "light %hhu", &p->light) != 1 && sscanf(line, "shapes %hhu", &p->shapes) != 1 && sscanf(line, "quality %hhu", &p->quality) != 1)
     {
         zox_loge("[picture] a setting it doesn't know: %s", line);
     }

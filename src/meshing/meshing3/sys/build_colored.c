@@ -181,7 +181,9 @@ static inline void build_voxel_faces_pyramid(const vox_pyramid* pyramid, mesh_co
         }
         add_voxel_face(mesh, positionf, bounds_offset, scale, voxel_face_indicies_n + direction * voxel_face_indicies_length,
             voxel_face_vertices_n[direction]);
-        if (zox_ambient_occlusion) {
+        if (zox_studio_light) {
+            add_voxel_face_colors_plain(mesh->colors, voxel_color, glow);
+        } else if (zox_ambient_occlusion) {
             add_voxel_face_colors_ao_27(mesh->colors, voxel_color, glow, direction, naos);
         } else {
             add_voxel_face_colors(mesh->colors, voxel_color, glow, direction);
@@ -230,7 +232,9 @@ static void build_voxel_faces_colored(const vox_lookup* lookup, mesh_colored_bui
         }
         add_voxel_face(mesh, positionf, bounds_offset, scale, voxel_face_indicies_n + direction * voxel_face_indicies_length,
             voxel_face_vertices_n[direction]);
-        if (zox_ambient_occlusion) {
+        if (zox_studio_light) {
+            add_voxel_face_colors_plain(mesh->colors, voxel_color, glow);
+        } else if (zox_ambient_occlusion) {
 #ifdef zox_ambient_occlusion27
             add_voxel_face_colors_ao_27(mesh->colors, voxel_color, glow, direction, naos);
 #else

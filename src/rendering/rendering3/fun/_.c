@@ -1,3 +1,4 @@
+#include "vox_studio.c"
 #include "bone.c"
 #include "split.c"
 #include "bind_mesh.c"
@@ -33,4 +34,5 @@ void zox_shaders_rendering3(ecs *world) {
 #endif
     material_bone = spawn_material_bone(world, 0);
     material_bonet = spawn_material_bone(world, 1);
+    studio_light_set(world, zox_studio_light);
 }

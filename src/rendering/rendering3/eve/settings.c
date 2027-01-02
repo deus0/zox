@@ -1,5 +1,7 @@
 void rendering3_settings_spawn(ecs* world, entity settings) {
     setting_tags(world, spawn_setting_byte(world, settings, "Grass Animation", zox_grass_animation), zox_id(SettingTabVideo), zox_id(SettingGrassAnimation));
+    setting_tags(world, spawn_setting_byte(world, settings, "Studio Light", zox_studio_light), zox_id(SettingTabVideo), zox_id(SettingStudioLight));
+    setting_tags(world, spawn_setting_byte(world, settings, "Studio Shadows", zox_studio_shadows), zox_id(SettingTabVideo), zox_id(SettingStudioShadows));
 }
 
 void rendering3_settings_observer_callback(iter* it) {
@@ -21,6 +23,10 @@ void rendering3_settings_observer_callback(iter* it) {
         }
         if (zox_has(e, SettingGrassAnimation)) {
             zox_grass_animation = value;
+        } else if (zox_has(e, SettingStudioLight)) {
+            studio_light_set(world, value);
+        } else if (zox_has(e, SettingStudioShadows)) {
+            zox_studio_shadows = value;
         }
     }
 }

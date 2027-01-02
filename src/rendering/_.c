@@ -35,7 +35,8 @@ void import_rendering(ecs* world) {
     zox_module(rendering);
     zox_launch_help("Game",
         "        --fog <n>           the Fog setting, 0 to 1 (i.e. 0.03 to see far)\n"
-        "        --fades, --nofades  the Fades setting: chunks dithered in and out, or shown at once\n");
+        "        --fades, --nofades  the Fades setting: chunks dithered in and out, or shown at once\n"
+        "        --studio-light      the Studio Light setting: models and people lit as the picture tool lights them, --studio-shadows their own shadows too\n");
     zox_gpu_share_block("RenderView", zox_render_view_binding);
     zox_gpu_share_block("RenderEyes", zox_render_eyes_binding);
     initialize_render_loop();
@@ -44,8 +45,8 @@ void import_rendering(ecs* world) {
     zox_systems_rendering(world);
     zox_events_rendering(world);
     spawn_prefabs_rendering(world);
-    static const char* launch_args[] = { "-e", "--opengles", "--nopost", "--fog", "--fades", "--nofades" };
-    spawn_launch_args(world, zox_lookup(world, "rendering"), launch_args, 6);
+    static const char* launch_args[] = { "-e", "--opengles", "--nopost", "--fog", "--fades", "--nofades", "--studio-light", "--studio-shadows" };
+    spawn_launch_args(world, zox_lookup(world, "rendering"), launch_args, 8);
     zox_module_dispose(on_module_dispose_rendering);
     // prefab spawning
     zox_add_module(shaders);

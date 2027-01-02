@@ -51,6 +51,10 @@ entity spawn_skeleton_mesh(
     zox_setv(mesh, RenderDepth, depth);
     zox_set_tag(mesh, Invisible, render_disabled);
     zox_set_parent_non_fragment(world, mesh, e);
+    const entity vox = get_skeleton_vox(world, e);
+    if (zox_valid(vox) && zox_has(vox, LightVolumeGPULink)) {
+        zox_set_link(world, mesh, LightVolumeLink, vox);
+    }
     return mesh;
 }
 

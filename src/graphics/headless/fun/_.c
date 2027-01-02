@@ -2,6 +2,7 @@
 #include "buffers.c"
 #include "material.c"
 #include "texture.c"
+#include "texture3.c"
 #include "settings.c"
 #include "viewport.c"
 #include "ubo.c"
