@@ -19,6 +19,11 @@
 #define zox_children_end(it) \
     ecs_iter_fini(&it)
 
+// a parent's children, none if it's 0 (zox_children's are then the world's roots) or gone
+static inline ecs_iter_t zox_children_alive(ecs_world_t* world, ecs_entity_t parent) {
+    return parent && ecs_is_alive(world, parent) ? zox_children(world, parent) : (ecs_iter_t) { 0 };
+}
+
 /*
  * Iterates a parent's children of a kind (a component or tag's id), however many, i.e. a region's towns
  *
@@ -26,12 +31,15 @@
  *         ...
  *     }
  *
- * NOTE: continue works as normal, don't break or return out of it (loop zox_children, and zox_children_end it)
+ *  - id 0: every child. A parent that's 0 or gone has none
+ *  - continue works as normal, a break is only a continue, and don't return out of it: keep what's found in a variable, or loop
+ *    zox_children, and zox_children_end it
+ *  - what adds to, takes from, moves or deletes the children while it isn't deferred: zox_children_collect
  */
 #define zox_each_child(world, parent, id, child) \
-    for (iter children_it_##child = zox_children(world, parent); zox_children_next(children_it_##child);) \
+    for (iter children_it_##child = zox_children_alive(world, parent); zox_children_next(children_it_##child);) \
     for (int child_i_##child = 0; child_i_##child < children_it_##child.count; child_i_##child++) \
-    for (entity child = children_it_##child.entities[child_i_##child]; child && zox_has_id(child, id); child = 0)
+    for (entity child = children_it_##child.entities[child_i_##child]; child && (!(id) || zox_has_id(child, id)); child = 0)
 
 #define zox_make_prefab(e)\
     ecs_add_id(world, e, EcsPrefab);

@@ -139,14 +139,13 @@ static entity spawn_node_pin(ecs* world, entity node, entity kind, entity role) 
 
 // node's pin of kind (NodeInput, NodeOutput) and role (PinShape), 0 if none
 entity find_node_pin(ecs* world, entity node, entity kind, entity role) {
-    entity pins[node_variables_max];
-    const uint count = zox_get_children_by_id(world, node, pins, node_variables_max, role);
-    for (uint i = 0; i < count; i++) {
-        if (zox_has_id(pins[i], kind)) {
-            return pins[i];
+    entity found = 0;
+    zox_each_child(world, node, role, pin) {
+        if (!found && zox_has_id(pin, kind)) {
+            found = pin;
         }
     }
-    return 0;
+    return found;
 }
 
 entity spawn_node_input(ecs* world, entity node, entity role, entity variable, entity value) {
@@ -196,14 +195,13 @@ void wire_node_input(ecs* world, entity node, entity role, entity source) {
 
 // a process's own value of source (a graph variable or a node's output), 0 if it has none
 entity find_process_value(ecs* world, entity process, entity source) {
-    entity values[node_variables_max];
-    const uint count = zox_get_children_by_id(world, process, values, node_variables_max, zox_id(NodeVariable));
-    for (uint i = 0; i < count; i++) {
-        if (zox_get_link(world, values[i], VariableLink) == source) {
-            return values[i];
+    entity found = 0;
+    zox_each_child(world, process, zox_id(NodeVariable), value) {
+        if (!found && zox_get_link(world, value, VariableLink) == source) {
+            found = value;
         }
     }
-    return 0;
+    return found;
 }
 
 // the entity holding node's input role for process: its own value of what the input's wired to, else the graph's

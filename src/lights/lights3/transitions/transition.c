@@ -316,12 +316,9 @@ static inline entity chunk_mesh_prepare(ecs* world, entity chunk, entity materia
         target = 0;
     }
     if (!target && zox_valid(active) && zox_getv(active, RenderDepth) == depth) {
-        entity meshes[zox_chunk_meshes_max];
-        const uint count = zox_get_children_by_id(world, material, meshes, zox_chunk_meshes_max, zox_id(ChunkMesh));
-        for (uint i = 0; i < count; i++) {
-            if (meshes[i] != active && zox_has(meshes[i], Disabled) && zox_getv(meshes[i], RenderDepth) == depth) {
-                target = meshes[i];
-                break;
+        zox_each_child(world, material, zox_id(ChunkMesh), mesh) {
+            if (!target && mesh != active && zox_has(mesh, Disabled) && zox_getv(mesh, RenderDepth) == depth) {
+                target = mesh;
             }
         }
     } else if (!target) {

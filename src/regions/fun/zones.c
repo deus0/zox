@@ -18,10 +18,7 @@ typedef struct {
 void region_zones_find(ecs* world, entity region, RegionZones* zones) {
     zones->circles = 0;
     zones->rects = 0;
-    entity children[zox_children_capacity];
-    const uint count = zox_get_children_by_id(world, region, children, zox_children_capacity, zox_id(PlacementZone));
-    for (uint i = 0; i < count; i++) {
-        const entity e = children[i];
+    zox_each_child(world, region, zox_id(PlacementZone), e) {
         const int2 position = zox_getv(e, BlockPosition2);
         if (zox_has(e, Radius) && zones->circles < region_zones_max) {
             zones->circle_positions[zones->circles] = position;

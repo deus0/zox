@@ -59,7 +59,25 @@ them. Values that differ per character (rolled from a level) are set after, a se
 
 ## Getting children
 
-Children are copied into a buffer you pass in. If there are more than `capacity`, the extras are skipped with a warning.
+Loop them, however many there are:
+
+```c
+// children with a component or tag, 0 for every child
+zox_each_child(world, model_group, zox_id(Model), model) {
+    // ...
+}
+```
+
+- A parent that's 0 or gone has none
+- `continue` works. Don't `break` or `return` out of it: keep what's found in a variable, or loop `zox_children`
+- What adds to, takes from, moves or deletes the children while it isn't deferred goes over `zox_children_collect`'s list
+  ([collections](../patterns/collections.md))
+
+### Into a list
+
+Only where a list is needed, counted, indexed or handed on, and there's a most there can be (a tentacle's particles). Children are copied
+into a buffer you pass in. If there are more than `capacity`, the extras are skipped with a warning. `bash bsh/lint/shape.sh --list children`
+shows the ones only looped.
 
 ```c
 // all children

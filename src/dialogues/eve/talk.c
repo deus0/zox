@@ -20,11 +20,11 @@ static entity talk_answered_by(ecs* world, entity character) {
 // a player's character talks: its other windows hide, the dialogue's opens on its screen, the player is talking
 static void talk_begin(ecs* world, entity player, entity character, entity target) {
     const entity canvas = zox_get_link(world, player, CanvasLink);
-    entity windows[zox_children_capacity];
-    const uint length = zox_get_children_by_id(world, canvas, windows, zox_children_capacity, zox_id(Window));
-    for (uint i = 0; i < length; i++) {
-        set_children_render_disabled(world, windows[i], 1);
+    entity_array_d* windows = zox_children_collect(world, canvas, zox_id(Window));      // Invisible moves them
+    for (size_t i = 0; i < windows->size; i++) {
+        set_children_render_disabled(world, windows->data[i], 1);
     }
+    dispose_entity_array_d(windows);
     const entity process = spawn_process_dialogue(world, prefab_process_dialogue, zox_get_link(world, target, Dialogue),
         character, target);
     zox_link(world, character, DialogueProcess, process);

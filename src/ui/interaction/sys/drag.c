@@ -17,15 +17,7 @@ void dragger_end_system(iter* it) {
         }
         const entity pointer = zox_get_link(world, e, ZeviceLink);
         byte did_drag_end = 0;
-        entity devices[zox_children_capacity];
-        uint length = zox_get_children_by_id(
-            world,
-            dragger,
-            devices,
-            zox_children_capacity,
-            zox_id(Device));
-        for (uint j = 0; j < length; j++) {
-            entity e2 = devices[j];
+        zox_each_child(world, dragger, zox_id(Device), e2) {
             if (!zox_valid(e2) ||
                 zox_has(e2, Disabled))
             {

@@ -1,6 +1,7 @@
 // tst: children, the claims in doc/children.md
 //  - set / get / is / remove parent, zox_set_parent(.., 0) removes it
 //  - get children into a buffer (extras skipped at capacity), by id, first by id, by index, counts
+//  - zox_each_child: as many as there are, of an id or all, none of a parent that's 0 or gone
 //  - recursive: first match and all matches below a parent
 //  - walking up: nearest ancestor by id, and the root
 //  - children are deleted with their parent (and their children)
@@ -89,6 +90,34 @@ void zox_tst_children_check(ecs* world) {
     zox_tst_check(collected->size == 304 && !untagged, "children_collect gave [%zu] of 304, [%i] without the tag",
         collected->size, untagged);
     dispose_entity_array_d(collected);
+    // the loop: however many, those of an id or all (0), continue only passes one; none of a parent that's 0 (not the world's roots) or gone
+    uint looped = 0, all = 0, passed = 0;
+    zox_each_child(world, parent, zox_id(TstChildTag), e) {
+        looped++;
+        if (looped % 2) {
+            continue;
+        }
+        passed++;
+    }
+    zox_each_child(world, parent, 0, e) {
+        all += zox_get_parent(world, e) == parent;
+    }
+    zox_tst_check(looped == 304 && passed == 152, "each_child went through [%u] of 304 tagged, [%u] of 152 past a continue", looped, passed);
+    zox_tst_check(all == 312, "each_child of any id went through [%u] of 312", all);
+    collected = zox_children_collect(world, parent, 0);
+    zox_tst_check(collected->size == 312, "children_collect of any id gave [%zu] of 312", collected->size);
+    dispose_entity_array_d(collected);
+    const entity gone = zox_new(), orphan = zox_new();
+    zox_delete(gone);
+    uint none = 0;
+    zox_each_child(world, 0, 0, e) {
+        none++;
+    }
+    zox_each_child(world, gone, 0, e) {
+        none++;
+    }
+    zox_tst_check(!none, "each_child of no parent went through [%u]", none);
+    zox_delete(orphan);
     // walking up
     zox_add(parent, TstChildTag);
     zox_tst_check(zox_get_parent_by_id(world, grandchild, zox_id(TstChildTag)) == parent, "parent_by_id didn't find the tagged ancestor");

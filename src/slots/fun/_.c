@@ -9,19 +9,12 @@ byte can_place_in_slot(ecs* world, entity slot, entity data) {
 }
 
 byte is_slot_children_empty(ecs* world, entity e) {
-    entity children[layouts2_children_capacity];
-    uint length = zox_get_children_by_id(world, e, children, layouts2_children_capacity, zox_id(Slot));
-    for (uint k = 0; k < length; k++) {
-        entity slot = children[k];
-        if (!zox_valid(slot)) {
-            continue;
-        }
-        entity data = zox_get_link(world, slot, DataLink);
-        if (zox_valid(data)) {
-            return 0;
-        }
+    byte empty = 1;
+    zox_each_child(world, e, zox_id(Slot), slot) {
+        const entity data = zox_get_link(world, slot, DataLink);
+        empty &= !zox_valid(data);
     }
-    return 1;
+    return empty;
 }
 
 byte is_slot_parent_empty(ecs* world, entity e) {
@@ -69,11 +62,10 @@ entity find_slot_type_index(ecs* world, const entity* items, uint length, byte s
     return 0;
 }
 void zox_print_slots(ecs* world, entity slots_manager) {
-    entity slots[layouts2_children_capacity];
-    uint slots_length = zox_get_children_by_id(world, slots_manager, slots, layouts2_children_capacity, zox_id(Slot));
-    for (uint k = 0; k < slots_length; k++) {
-        entity slot_data = zox_get_link(world, slots[k], DataLink);
-        zox_log("Slot [%i] Data: %s", k, zox_get_name(slot_data));
+    uint k = 0;
+    zox_each_child(world, slots_manager, zox_id(Slot), slot) {
+        entity slot_data = zox_get_link(world, slot, DataLink);
+        zox_log("Slot [%i] Data: %s", k++, zox_get_name(slot_data));
     }
 }
 
@@ -109,16 +101,13 @@ entity zox_get_empty_slot(ecs* world, entity e) {
 }
 
 entity zox_get_slot_by_data(ecs* world, entity slots_manager, entity data) {
-    entity slots[layouts2_children_capacity];
-    uint slots_length = zox_get_children_by_id(world, slots_manager, slots, layouts2_children_capacity, zox_id(Slot));
-    for (uint k = 0; k < slots_length; k++) {
-        entity slot = slots[k];
-        entity slot_data = zox_get_link(world, slot, DataLink);
-        if (slot_data == data) {
-            return slot;
+    entity found = 0;
+    zox_each_child(world, slots_manager, zox_id(Slot), slot) {
+        if (!found && zox_get_link(world, slot, DataLink) == data) {
+            found = slot;
         }
     }
-    return 0;
+    return found;
 }
 
 // Fills the buffer with all empty slots, in slot order

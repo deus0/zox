@@ -48,15 +48,7 @@ void mouse_constrain_system(iter* it) {
             window->value,
             lock_position.x,
             lock_position.y);
-        uint children_capacity = zox_children_capacity;
-        entity children[children_capacity];
-        uint children_length = zox_get_children(
-            world,
-            e,
-            children,
-            children_capacity);
-        for (uint j = 0; j < children_length; j++) {
-            entity e2 = children[j];
+        zox_each_child(world, e, 0, e2) {
             if (zox_has(e2, ZevicePointerPosition)) {
                 ZevicePointerPosition* position = zox_getm(e2, ZevicePointerPosition);
                 position->value = lock_position;

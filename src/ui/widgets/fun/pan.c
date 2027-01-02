@@ -77,25 +77,19 @@ static void pan_view_place(ecs* world, entity e, float zoom) {
         zox_setv(e, TextFitFontSize, int_max(1, pan_scale(font.x, zoom)));
         zox_setv(e, TextFitWidth, pan_scale(font.y, zoom));
     }
-    entity children[64];
-    const uint count = zox_get_children(world, e, children, 64);
-    for (uint i = 0; i < count; i++) {
-        if (!zox_has(children[i], Glyph)) {
-            pan_view_place(world, children[i], zoom);
+    entity_array_d* children = zox_children_collect(world, e, 0);       // PanBase moves them
+    for (size_t i = 0; i < children->size; i++) {
+        if (!zox_has(children->data[i], Glyph)) {
+            pan_view_place(world, children->data[i], zoom);
         }
     }
+    dispose_entity_array_d(children);
 }
 
 // places e's contents at zoom from their zoom 1 places (a pan view's zoom, a ScaleToFit's size)
 //  - collected first: placing adds PanBase, which can't happen inside a children iteration
 void pan_view_place_children(ecs* world, entity e, float zoom) {
-    entity_array_d* children = create_entity_array_d(initial_dynamic_array_size);
-    iter it = zox_children(world, e);
-    while (zox_children_next(it)) {
-        for (int i = 0; i < it.count; i++) {
-            entity_array_d_add(children, it.entities[i]);
-        }
-    }
+    entity_array_d* children = zox_children_collect(world, e, 0);
     for (size_t i = 0; i < children->size; i++) {
         pan_view_place(world, children->data[i], zoom);
     }

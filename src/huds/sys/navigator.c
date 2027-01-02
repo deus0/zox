@@ -213,10 +213,7 @@ void navigator_shift_system(iter* it) {
             }
             const byte clicks_only = navigator_ray_on_ui(world, devices[j]) ||
                 (zox_has(devices[j], ElementRaycaster) && !pointer_on);
-            entity zevices[zox_children_capacity];
-            const uint zevices_length = zox_get_children(world, devices[j], zevices, zox_children_capacity);
-            for (uint k = 0; k < zevices_length; k++) {
-                const entity e3 = zevices[k];
+            zox_each_child(world, devices[j], 0, e3) {
                 if (zox_has(e3, Disabled) || !zox_has(e3, ZeviceButton) || !devices_get_pressed_this_frame(zox_getv(e3, ZeviceButton))) {
                     continue;
                 }

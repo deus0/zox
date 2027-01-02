@@ -275,12 +275,9 @@ void build_body_parts(ecs *world, entity slot, body_build* b, byte dbg_log) {
             part_position.x, part_position.y, part_position.z, part_size.x, part_size.y, part_size.z);
     }
     // Recursive add
-    entity slots[zox_children_capacity];
-    uint length = zox_get_children_by_id(world, slot, slots, zox_children_capacity, zox_id(Slot));
     // clothes (anchor over) last: later parts are drawn over earlier ones, so a shirt's sleeves cover the shoulders
     for (byte clothes = 0; clothes < 2; clothes++) {
-        for (uint k = 0; k < length; k++) {
-            entity child_slot = slots[k];
+        zox_each_child(world, slot, zox_id(Slot), child_slot) {
             if ((zox_getv(child_slot, SlotAnchor) == body_anchor_over) != clothes) {
                 continue;
             }
@@ -313,14 +310,11 @@ byte body_parts_generating(ecs* world, entity slot) {
     if (item_model_generating(world, part) || item_model_generating(world, hand_finger_item(world, part))) {
         return 1;
     }
-    entity slots[zox_children_capacity];
-    const uint length = zox_get_children_by_id(world, slot, slots, zox_children_capacity, zox_id(Slot));
-    for (uint k = 0; k < length; k++) {
-        if (body_parts_generating(world, slots[k])) {
-            return 1;
-        }
+    byte generating = 0;
+    zox_each_child(world, slot, zox_id(Slot), child) {
+        generating = generating || body_parts_generating(world, child);
     }
-    return 0;
+    return generating;
 }
 
 // a body's height without one of its own (a character's HeightFloat, metres): an average person's, xr_player_height's

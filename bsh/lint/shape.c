@@ -228,6 +228,7 @@ static void read_fetch(const char* text, const char* word, const char* open, con
     int loops = count && list && open - word < 32, uses = 0;     // 32: the recursive one
     const char* index = NULL;
     size_t index_length = 0;
+    int body = 0;                   // the loop's depth, in it its index is only for the list
     depth = 0;
     for (const char* c = end; *c && depth >= 0 && loops; c++) {
         depth += (*c == '{') - (*c == '}');
@@ -236,14 +237,20 @@ static void read_fetch(const char* text, const char* word, const char* open, con
             const char* start = c;              // for (uint i = 0; i < count; i++)
             while (start > text && start[-1] != '\n') start--;
             loops = ++uses == 1 && starts(skip_spaces(start), "for (") && c[-2] == '<' && c[count] == ';';
+            index = c - 3;
+            while (index > text && is_word(index[-1])) index--;
+            index_length = (size_t) (c - 3 - index);
+            c += strcspn(c, "\n") - 1;          // past the for's own, its {
+            body = ++depth;
         } else if (is_name(c, parts[0], list)) {
             const char* at = c + list + 1;
             size_t length = 0;
             while (c[list] == '[' && is_word(at[length])) length++;
             loops = length && at[length] == ']' && !isdigit((unsigned char) *at) &&
-                (!index || (length == index_length && !strncmp(at, index, length)));
-            index = at;
-            index_length = length;
+                index && length == index_length && !strncmp(at, index, length);
+            c = at + length;
+        } else if (body && depth >= body && is_name(c, index, index_length)) {
+            loops = 0;
         }
     }
     printf("children\t%s\t%.*s\t%s:%d\n", loops && uses == 1 && index ? "loop" : "list", size, parts[1], path, line);

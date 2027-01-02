@@ -9,12 +9,12 @@ void on_removed_dialogue_ui(iter* it) {
             continue;
         }
         zox_setv(player, PlayerState, zox_player_state_dialogue_end);
-        entity windows[zox_children_capacity];
-        const uint length = zox_get_children_by_id(world, canvas, windows, zox_children_capacity, zox_id(Window));
-        for (uint j = 0; j < length; j++) {
-            if (windows[j] != it->entities[i]) {
-                set_children_render_disabled(world, windows[j], 0);
+        entity_array_d* windows = zox_children_collect(world, canvas, zox_id(Window));      // Invisible moves them
+        for (size_t j = 0; j < windows->size; j++) {
+            if (windows->data[j] != it->entities[i]) {
+                set_children_render_disabled(world, windows->data[j], 0);
             }
         }
+        dispose_entity_array_d(windows);
     }
 }

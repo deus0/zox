@@ -37,11 +37,11 @@ Not counted: tests, `dbg/`, the debug module, and functions that only register (
 | `pick_biome` | 158 | src/biomes/fun/presets.c |
 | `terrain_collision_system` | 158 | src/terrains/voxel/collisions/sys/intersect.c |
 | `terrain_stream_queue_system` | 158 | src/terrains/voxel/sys/stream.c |
-| `element_navigation_system` | 155 | src/ui/navigation/sys/navigation.c |
 | `dark_light_system` | 154 | src/lights/lights3/sys/dark.c |
 | `vox_instance_render_system` | 152 | src/rendering/rendering3/sys/vox_instance_render_system.c |
 | `tilemap_uv_system` | 151 | src/blocks/sys/uvs.c |
 | `portal_traverse_system` | 150 | src/portals/sys/traverse.c |
+| `element_navigation_system` | 147 | src/ui/navigation/sys/navigation.c |
 | `render_chunk_meshes` | 145 | src/rendering/rendering3/sys/render_chunks.c |
 | `spawn_stats_panel` | 144 | src/stats/ui/eve/panel.c |
 | `terrain_intersect_debug_system` | 144 | src/terrains/voxel/collisions/sys/debug.c |
@@ -66,7 +66,6 @@ Not counted: tests, `dbg/`, the debug module, and functions that only register (
 | `town_roads_build` | 124 | src/towns/fun/town.c |
 | `light_beam_system` | 121 | src/lights/lights3/sys/lightbeam.c |
 | `path_find` | 121 | src/towns/fun/astar.c |
-| `mouse_input_system` | 120 | src/apps/sdl/inputs/sys/mouse.c |
 | `wfc_generate_configured` | 120 | src/models/wfc/fun/generate.c |
 | `chunk_gpu_mesh_send` | 119 | src/lights/lights3/sys/gpu_mesh.c |
 | `skeleton3_render` | 117 | src/rendering/rendering3/sys/weights_render.c |
@@ -80,12 +79,13 @@ Not counted: tests, `dbg/`, the debug module, and functions that only register (
 | `graph_command_edit` | 113 | src/editor/eve/graph_command.c |
 | `node_lines_another` | 113 | src/nodes/io/lines.c |
 | `spawn_list` | 113 | src/ui/widgets/ins/list.c |
-| `build_body_parts` | 110 | src/parts/sys/combine.c |
+| `mouse_input_system` | 112 | src/apps/sdl/inputs/sys/mouse.c |
 | `swing_ik_system` | 110 | src/bones/ik/sys/swing.c |
 | `tilemap_generation_system` | 109 | src/textures/sys/tilemap.c |
 | `load_nodegraph_records` | 108 | src/nodes/fun/save.c |
 | `vegetation_map_system` | 108 | src/vegetation/sys/maps.c |
 | `xr_room_walk_system` | 108 | src/xr/fun/body.c |
+| `build_body_parts` | 107 | src/parts/sys/combine.c |
 | `chunk_colors_build_system` | 107 | src/meshing/meshing3/sys/build_colored.c |
 | `vulkan_texture_data` | 107 | src/graphics/vulkan/fun/textures.c |
 | `compose_song` | 104 | src/musics/fun/compose.c |
@@ -116,7 +116,6 @@ Not counted: tests, `dbg/`, the debug module, and functions that only register (
 | `vox_render_meshes` | 95 | src/rendering/rendering3/sys/vox_render.c |
 | `generate_voice_syllable` | 93 | src/sounds/bop/voice.c |
 | `terrain_item_drop_system` | 93 | src/pickups/sys/drops.c |
-| `aura_dot_system` | 92 | src/skills/auras/sys/collide.c |
 | `collider_grid3_sweep_axis` | 92 | src/colliders/colliders3/chunks3/fun/sweep.c |
 | `spawn_part_bones` | 92 | src/parts/sys/bones.c |
 | `stat_text_system` | 92 | src/stats/ui/sys/labels.c |

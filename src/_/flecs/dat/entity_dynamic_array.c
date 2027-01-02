@@ -16,7 +16,7 @@ entity_array_d* zox_each_collect(ecs* world, entity id) {
     return collected;
 }
 
-// a parent's children with an id, as many as it has (a realm's items: hundreds, more as its realm grows)
+// a parent's children with an id, 0 all of them, as many as it has (a realm's items: hundreds, more as its realm grows)
 //  - the caller disposes it (dispose_entity_array_d)
 entity_array_d* zox_children_collect(ecs* world, entity parent, entity id) {
     entity_array_d* collected = create_entity_array_d(initial_dynamic_array_size);
@@ -26,7 +26,7 @@ entity_array_d* zox_children_collect(ecs* world, entity parent, entity id) {
     iter it = zox_children(world, parent);
     while (zox_children_next(it)) {
         for (int i = 0; i < it.count; i++) {
-            if (ecs_has_id(world, it.entities[i], id)) {
+            if (!id || ecs_has_id(world, it.entities[i], id)) {
                 entity_array_d_add(collected, it.entities[i]);
             }
         }

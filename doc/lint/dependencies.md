@@ -20,7 +20,7 @@ Modules that call into more than 8 others, to look at: nothing fails. Written by
 | huds | 25 | 7 |
 | editor | 23 | 5 |
 | items | 22 | 7 |
-| terrains | 22 | 0 |
+| terrains | 22 | 1 |
 | npcs | 20 | 10 |
 | stats | 20 | 11 |
 | towns | 18 | 6 |
@@ -178,6 +178,7 @@ The links of those modules that hang on a single name, the first to look at.
 | stats | rendering | `spawn_mesh3_clone` | src/stats/ui/ins/mugshot.c |
 | stats | saves | `save_identify_child` | src/stats/ins/user.c |
 | stats | sharing | `share_is_copy` | src/stats/fun/state.c |
+| terrains | nodes | `StackData` | src/terrains/voxel/ins/graph_blocks.c |
 | textures | apps | `zox_sdl_dispose_surface` | src/textures/io/fun/png.c |
 | textures | colors | `find_color_pick` | src/textures/io/lines.c |
 | textures | names | `name_is` | src/textures/io/lines.c |

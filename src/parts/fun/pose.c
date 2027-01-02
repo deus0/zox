@@ -63,10 +63,8 @@ static void body_pose_slot(ecs* world, body_pose* pose, entity slot, byte turn, 
         }
         pose->part_turns[zox_getv(slot, PartIndex)] = turn;
     }
-    entity slots[zox_children_capacity];
-    const uint count = zox_get_children_by_id(world, slot, slots, zox_children_capacity, zox_id(Slot));
-    for (uint i = 0; i < count; i++) {
-        body_pose_slot(world, pose, slots[i], turn, down);
+    zox_each_child(world, slot, zox_id(Slot), child) {
+        body_pose_slot(world, pose, child, turn, down);
     }
 }
 

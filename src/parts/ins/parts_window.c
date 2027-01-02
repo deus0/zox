@@ -2,10 +2,7 @@ void fetch_equip_slots_parts(ecs *world, entity_array_d* entities, entity e) {
     if (zox_has(e, EquipSlot)) {
         entity_array_d_add(entities, e);
     }
-    entity slots[zox_children_capacity];
-    uint length = zox_get_children_by_id(world, e, slots, zox_children_capacity, zox_id(Slot));
-    for (uint k = 0; k < length; k++) {
-        entity slot = slots[k];
+    zox_each_child(world, e, zox_id(Slot), slot) {
         fetch_equip_slots_parts(world, entities, slot);
     }
 }

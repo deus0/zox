@@ -18,11 +18,9 @@ typedef struct {
 
 // realm's colours for graph's picks (its variables' ValueLink) set on model, but for those given
 void set_model_graph_picks(ecs* world, entity realm, entity graph, entity model, const GraphColor* given, byte count_given) {
-    entity variables[node_variables_max];
-    const uint count = zox_get_children_by_id(world, graph, variables, node_variables_max, zox_id(NodeVariable));
-    for (uint i = 0; i < count; i++) {
-        const entity pick = zox_get_link(world, variables[i], ValueLink);
-        const char* name = zox_get(variables[i], ZoxName)->value;
+    zox_each_child(world, graph, zox_id(NodeVariable), variable) {
+        const entity pick = zox_get_link(world, variable, ValueLink);
+        const char* name = zox_get(variable, ZoxName)->value;
         const GraphColor* own = NULL;
         for (byte j = 0; j < count_given; j++) {
             own = strcmp(given[j].label, name) ? own : &given[j];

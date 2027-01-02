@@ -12,7 +12,6 @@ static inline byte npc_threat_position(ecs* world, entity e, float3* position) {
 //  - in reach, affordable and ready: its average damage, its current a little more (it doesn't flick between equals)
 //  - cooling down (a slime's tentacle, 5s): below any ready one, so a long cooldown's skill is a now and then
 //  - none in reach: the nearest reach, it moves into it (attack_system)
-#define npc_skills_max 16
 #define npc_skill_keep 0.25f           // the current's score added, to keep it on a near tie
 #define npc_pounce_reach 2.5f          // a boneless npc's melee (a slime's pounce, skills/sys/pounce.c), it leaps
 
@@ -41,12 +40,9 @@ static inline byte npc_skill_ready(ecs* world, entity skill) {
 }
 
 entity npc_choose_skill(ecs* world, entity e, entity current, float distance) {
-    entity skills[npc_skills_max];
-    const uint count = zox_get_children_by_id(world, e, skills, npc_skills_max, zox_id(Skill));
     entity best = 0;
     float best_score = -FLT_MAX;
-    for (uint i = 0; i < count; i++) {
-        const entity skill = skills[i];
+    zox_each_child(world, e, zox_id(Skill), skill) {
         if (!zox_has(skill, SkillReach)) {
             continue;
         }

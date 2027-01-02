@@ -141,28 +141,27 @@ static inline void chest_item_taken(ecs* world, entity item, entity character) {
 //  - its slot managers are Dirty: what they hold is counted again (quests)
 static inline void chest_items_owned(ecs* world, entity character, entity contents) {
     const entity chest_slots = zox_get_link(world, contents, ChestSlotsLink);
-    entity slots[zox_children_capacity];
-    uint count = zox_valid(chest_slots) ? zox_get_children_by_id(world, chest_slots, slots, zox_children_capacity, zox_id(Slot)) : 0;
-    for (uint i = 0; i < count; i++) {
-        const entity item = zox_get_link(world, slots[i], DataLink);
+    zox_each_child(world, chest_slots, zox_id(Slot), slot) {
+        const entity item = zox_get_link(world, slot, DataLink);
         if (zox_valid(item) && zox_get_parent(world, item) == character) {
             zox_set_parent_non_fragment(world, item, contents);
         }
     }
-    entity managers[zox_children_capacity];
-    const uint managers_count = zox_get_children(world, character, managers, zox_children_capacity);
-    for (uint m = 0; m < managers_count; m++) {
-        count = zox_get_children_by_id(world, managers[m], slots, zox_children_capacity, zox_id(Slot));
-        for (uint i = 0; i < count; i++) {
-            const entity item = zox_get_link(world, slots[i], DataLink);
+    entity_array_d* managers = zox_children_collect(world, character, 0);       // an item taken becomes one more
+    for (size_t m = 0; m < managers->size; m++) {
+        byte has_slots = 0;
+        zox_each_child(world, managers->data[m], zox_id(Slot), slot) {
+            has_slots = 1;
+            const entity item = zox_get_link(world, slot, DataLink);
             if (zox_valid(item) && zox_get_parent(world, item) == contents) {
                 chest_item_taken(world, item, character);
             }
         }
-        if (count) {
-            zox_add(managers[m], Dirty);
+        if (has_slots) {
+            zox_add(managers->data[m], Dirty);
         }
     }
+    dispose_entity_array_d(managers);
 }
 
 // shuts a player's open chest: its windows popped out, its lid swung shut, its items owned, its controls back

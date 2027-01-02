@@ -23,22 +23,15 @@ void player_terminal_system(iter* it) {
         byte toggle = 0;
         byte escape = 0;
         int scroll = 0;
-        entity keyboards[zox_children_capacity];
-        uint length = zox_get_children_by_id(world, e, keyboards, zox_children_capacity, zox_id(Keyboard));
-        for (uint j = 0; j < length; j++) {
+        zox_each_child(world, e, zox_id(Keyboard), e2) {
             // a Disabled one's too: XR's controllers keep the keyboard Disabled (device_switch_system)
-            const entity e2 = keyboards[j];
             toggle |= keyboard_key_pressed(world, e2, zox_key_back_quote);
             escape |= keyboard_key_pressed(world, e2, zox_key_escape);
             scroll += keyboard_key_pressed(world, e2, zox_key_up) - keyboard_key_pressed(world, e2, zox_key_down);
         }
-        entity mice[zox_children_capacity];
-        const uint mice_length = zox_get_children_by_id(world, e, mice, zox_children_capacity, zox_id(Mouse));
-        for (uint j = 0; j < mice_length; j++) {
-            entity zevices[zox_children_capacity];
-            const uint count = zox_get_children_by_id(world, mice[j], zevices, zox_children_capacity, zox_id(ZeviceWheel));
-            for (uint k = 0; k < count; k++) {
-                scroll += zox_getv(zevices[k], ZeviceWheel).y;
+        zox_each_child(world, e, zox_id(Mouse), mouse) {
+            zox_each_child(world, mouse, zox_id(ZeviceWheel), wheel) {
+                scroll += zox_getv(wheel, ZeviceWheel).y;
             }
         }
         if (menu) {

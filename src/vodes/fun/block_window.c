@@ -30,11 +30,9 @@ void block_window_ends(ecs* world, entity player) {
 
 // a player's Escape this frame, from any of its keyboards
 static inline byte player_escaped(ecs* world, entity player) {
-    entity keyboards[zox_children_capacity];
-    const uint count = zox_get_children_by_id(world, player, keyboards, zox_children_capacity, zox_id(Keyboard));
     byte escape = 0;
-    for (uint i = 0; i < count; i++) {
-        escape |= !zox_has(keyboards[i], Disabled) && keyboard_key_pressed(world, keyboards[i], zox_key_escape);
+    zox_each_child(world, player, zox_id(Keyboard), keyboard) {
+        escape |= !zox_has(keyboard, Disabled) && keyboard_key_pressed(world, keyboard, zox_key_escape);
     }
     return escape;
 }

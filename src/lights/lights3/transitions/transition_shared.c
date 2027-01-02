@@ -31,21 +31,16 @@ static inline byte chunk_lod_changing(ecs* world, entity chunk, byte depth) {
     }
     entity materials[zox_block_materials];
     const uint count = get_chunk_materials(world, chunk, materials);
-    byte shown = 0;
-    for (uint j = 0; j < count; j++) {
-        entity meshes[zox_chunk_meshes_max];
-        const uint n = zox_get_children_by_id(world, materials[j], meshes, zox_chunk_meshes_max, zox_id(ChunkMesh));
-        for (uint i = 0; i < n; i++) {
-            if (zox_has(meshes[i], Disabled)) {
-                continue;
+    byte shown = 0, other = 0;
+    for (uint j = 0; j < count && !other; j++) {
+        zox_each_child(world, materials[j], zox_id(ChunkMesh), mesh) {
+            if (!zox_has(mesh, Disabled)) {
+                shown = 1;
+                other |= zox_getv(mesh, RenderDepth) != depth;
             }
-            if (zox_getv(meshes[i], RenderDepth) != depth) {
-                return 1;
-            }
-            shown = 1;
         }
     }
-    return !shown;
+    return other || !shown;
 }
 
 // shows only this mesh: enables it, disables its material's others, links it as the ActiveMesh. Border plans are
@@ -72,17 +67,18 @@ static inline void chunk_mesh_show(ecs* world, entity material, entity target) {
     if (zox_has(target, MeshBorderRevisions)) {
         zox_remove(target, MeshBorderRevisions);
     }
-    entity meshes[zox_chunk_meshes_max];
-    const uint count = zox_get_children_by_id(world, material, meshes, zox_chunk_meshes_max, zox_id(ChunkMesh));
-    for (uint i = 0; i < count; i++) {
-        if (meshes[i] != target && !zox_has(meshes[i], Disabled)) {
+    entity_array_d* meshes = zox_children_collect(world, material, zox_id(ChunkMesh));      // Disabled moves them
+    for (size_t i = 0; i < meshes->size; i++) {
+        const entity mesh = meshes->data[i];
+        if (mesh != target && !zox_has(mesh, Disabled)) {
             changed = 1;
-            zox_add(meshes[i], Disabled);
+            zox_add(mesh, Disabled);
             if (appearing) {
-                mesh_fade_out(world, meshes[i]);
+                mesh_fade_out(world, mesh);
             }
         }
     }
+    dispose_entity_array_d(meshes);
     if (changed) {
         if (zox_valid(chunk)) {
 #ifdef zox_tests

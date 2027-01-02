@@ -6,15 +6,13 @@
 // the stick's x across a navigator's zevices, right positive (a stick's x as SDL has it, right is -x)
 static inline float navigator_stick_right(ecs* world, entity navigator) {
     float x = 0;
-    entity zevices[zox_children_capacity];
-    const uint count = zox_get_children(world, navigator, zevices, zox_children_capacity);
-    for (uint k = 0; k < count; k++) {
-        if (zox_has(zevices[k], ZeviceStick) && !zox_has(zevices[k], Disabled)) {
-            x += zox_getv(zevices[k], ZeviceStick).x;
+    zox_each_child(world, navigator, 0, zevice) {
+        if (zox_has(zevice, ZeviceStick) && !zox_has(zevice, Disabled)) {
+            x += zox_getv(zevice, ZeviceStick).x;
         }
-        if (zox_has(zevices[k], ZeviceButton) && zox_has(zevices[k], DeviceButtonType) && !zox_has(zevices[k], Disabled) &&
-            devices_get_pressed(zox_getv(zevices[k], ZeviceButton))) {
-            const byte type = zox_getv(zevices[k], DeviceButtonType);
+        if (zox_has(zevice, ZeviceButton) && zox_has(zevice, DeviceButtonType) && !zox_has(zevice, Disabled) &&
+            devices_get_pressed(zox_getv(zevice, ZeviceButton))) {
+            const byte type = zox_getv(zevice, DeviceButtonType);
             x += (type == zox_btn_dpad_left) - (type == zox_btn_dpad_right);
         }
     }
@@ -170,12 +168,10 @@ void navigation_pan_view_system(iter* it) {
             continue;
         }
         float2 stick = float2_zero;
-        entity zevices[zox_children_capacity];
-        const uint count = zox_get_children(world, e, zevices, zox_children_capacity);
-        for (uint k = 0; k < count; k++) {
-            if (zox_has(zevices[k], ZeviceStick) && !zox_has(zevices[k], Disabled) && zox_has(zevices[k], DeviceButtonType) &&
-                zox_getv(zevices[k], DeviceButtonType) == zox_device_stick_right) {
-                stick = float2_add(stick, zox_getv(zevices[k], ZeviceStick));
+        zox_each_child(world, e, 0, zevice) {
+            if (zox_has(zevice, ZeviceStick) && !zox_has(zevice, Disabled) && zox_has(zevice, DeviceButtonType) &&
+                zox_getv(zevice, DeviceButtonType) == zox_device_stick_right) {
+                stick = float2_add(stick, zox_getv(zevice, ZeviceStick));
             }
         }
         if (float_abs(stick.x) <= ui_navigation_joystick_cutoff) {

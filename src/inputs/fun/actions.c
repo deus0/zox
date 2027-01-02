@@ -121,10 +121,7 @@ void fill_input_actions(ecs* world, entity actions) {
         }
     }
     const entity player = zox_get_parent(world, actions);
-    entity devices[zox_children_capacity];
-    const uint count = zox_get_children_by_id(world, player, devices, zox_children_capacity, zox_id(Device));
-    for (uint i = 0; i < count; i++) {
-        const entity device = devices[i];
+    zox_each_child(world, player, zox_id(Device), device) {
         if (zox_has(device, Disabled)) {
             continue;
         }

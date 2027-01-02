@@ -18,18 +18,11 @@ void free_camera_toggle_system(iter* it) {
         }*/
         byte is_triggered = 0;
         entity mouse = 0;
-        entity devices[zox_children_capacity];
-        uint length = zox_get_children_by_id(world, e, devices, zox_children_capacity, zox_id(Device));
-        for (uint j = 0; j < length; j++) {
-            entity e2 = devices[j];
+        zox_each_child(world, e, zox_id(Device), e2) {
             if (zox_has(e2, Disabled)) {
                 continue;
             }
-            uint children_capacity = zox_children_capacity;
-            entity children[children_capacity];
-            uint children_length = zox_get_children(world, e2, children, children_capacity);
-            for (uint k = 0; k < children_length; k++) {
-                entity e3 = children[k];
+            zox_each_child(world, e2, 0, e3) {
                 if (zox_has(e3, Disabled)) {
                     continue;
                 }

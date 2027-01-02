@@ -99,15 +99,15 @@ void unjoin_player(
         return;
     }
     const entity first = zox_players[0];
-    entity devices[zox_children_capacity];
-    const uint length = zox_get_children_by_id(world, e, devices, zox_children_capacity, zox_id(Device));
-    for (uint j = 0; j < length; j++) {
-        zox_set_parent(world, devices[j], first);
+    entity_array_d* devices = zox_children_collect(world, e, zox_id(Device));
+    for (size_t j = 0; j < devices->size; j++) {
+        zox_set_parent(world, devices->data[j], first);
         // enabled again when the first player switches to it
         if (zox_getv(first, DeviceMode) != zox_device_mode_gamepad) {
-            zox_add(devices[j], Disabled);
+            zox_add(devices->data[j], Disabled);
         }
     }
+    dispose_entity_array_d(devices);
     for (int i = index; i < players_playing - 1; i++) {
         zox_players[i] = zox_players[i + 1];
     }

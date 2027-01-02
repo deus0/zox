@@ -29,7 +29,7 @@ dispose_entity_array_d(children);
 
 The array holds handles. Disposing it frees the list only. Release it on every exit path. For a deferred
 system that queues structural changes, direct iteration usually suffices. A local `entity found[16]` can
-silently drop the seventeenth match. A frame budget should leave pending work discoverable.
+silently drop the seventeenth match. `zox_each_child` has no such end. A frame budget should leave pending work discoverable.
 
 See [collection helpers](../../src/_/flecs/dat/entity_dynamic_array.c),
 [the immediate identity pass](../../src/saves/sys/identify.c) and [its batch test](../../src/saves/tst/identify_batch.c).

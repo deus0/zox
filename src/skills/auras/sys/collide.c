@@ -42,21 +42,9 @@ void aura_dot_system(iter* it) {
                     position,
                     position2->value);
                 // NOTE: Checks if dot was already added to character!
-                entity dots[zox_children_capacity];
-                uint dots_length = zox_get_children_by_id(
-                    world,
-                    e2,
-                    dots,
-                    zox_children_capacity,
-                    zox_id(Dot));
                 byte was_poisoned = 0;
-                for (uint k = 0; k < dots_length; k++) {
-                    entity dot = dots[k];
-                    entity skill = zox_get_link(world, dot, Skill);
-                    if (skill == e) {
-                        was_poisoned = 1;
-                        break;
-                    }
+                zox_each_child(world, e2, zox_id(Dot), dot) {
+                    was_poisoned |= zox_get_link(world, dot, Skill) == e;
                 }
                 if (was_poisoned) {
                     continue;

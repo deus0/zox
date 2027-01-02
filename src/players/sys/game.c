@@ -9,15 +9,7 @@ void player_game_state_event(iter* it) {
         zox_sys_e();
         zox_sys_i(GameState, state);
         zox_sys_i(LastGameState, last);
-        entity players[zox_children_capacity];
-        uint players_length = zox_get_children_by_id(
-            world,
-            e,
-            players,
-            zox_children_capacity,
-            zox_id(Player));
-        for (uint j = 0; j < players_length; j++) {
-            entity e2 = players[j];
+        zox_each_child(world, e, zox_id(Player), e2) {
             if (state->value == zox_game_state_the_end) {
                 if (dbg_log) {
                     zox_log("Game Setting player [%s] to [The End]", zox_getn(e2));

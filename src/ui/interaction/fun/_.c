@@ -159,14 +159,7 @@ void set_raycast_target_children(
             zox_add(target, TriggerSelect);
         }
     }
-    entity children[layouts2_children_capacity];
-    uint count = zox_get_children(
-        world,
-        e,
-        children,
-        layouts2_children_capacity);
-    for (uint i = 0; i < count; i++) {
-        entity child = children[i];
+    zox_each_child(world, e, 0, child) {
         set_raycast_target_children(
             world,
             child,

@@ -138,15 +138,7 @@ void element_navigation_system(iter* it) {
         }
         // Get Input for Navigation
         float2 left_stick = float2_zero;
-        uint children_capacity = zox_children_capacity;
-        entity zevices[children_capacity];
-        uint zevices_length = zox_get_children(
-            world,
-            e,
-            zevices,
-            children_capacity);
-        for (uint k = 0; k < zevices_length; k++) {
-            entity e3 = zevices[k];
+        zox_each_child(world, e, 0, e3) {
             if (zox_has(e3, Disabled)) {
                 continue;
             }

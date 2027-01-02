@@ -1,12 +1,11 @@
 // A build's file saved while it's there: it's read again and the build made of it, in the open game. A wrong one is said, and what was there stays
-#define builder_watch_pieces 1024
 
 static void builder_build_again(ecs* world, entity build) {
-    entity pieces[builder_watch_pieces];
-    const int count = zox_get_children_by_id(world, build, pieces, builder_watch_pieces, zox_id(BuilderPiece));
-    for (int i = 0; i < count; i++) {
-        zox_delete(pieces[i]);
+    entity_array_d* pieces = zox_children_collect(world, build, zox_id(BuilderPiece));
+    for (size_t i = 0; i < pieces->size; i++) {
+        zox_delete(pieces->data[i]);
     }
+    dispose_entity_array_d(pieces);
     zox_remove(build, BuilderDone);     // builder_build_system's again
 }
 

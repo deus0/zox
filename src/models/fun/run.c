@@ -33,11 +33,9 @@ void model_run_set(ecs* world, entity model, entity graph, const char* name, ent
 
 // from's own colours of graph's variables, to's too
 void model_run_copy_colors(ecs* world, entity from, entity to, entity graph) {
-    entity values[node_variables_max];
-    const uint count = zox_get_children_by_id(world, from, values, node_variables_max, zox_id(NodeVariable));
-    for (uint i = 0; i < count; i++) {
-        if (zox_has(values[i], ColorValue)) {
-            model_run_set(world, to, graph, zox_get(values[i], ZoxName)->value, zox_id(ColorValue), (StackData) { .c = zox_getv(values[i], ColorValue) });
+    zox_each_child(world, from, zox_id(NodeVariable), value) {
+        if (zox_has(value, ColorValue)) {
+            model_run_set(world, to, graph, zox_get(value, ZoxName)->value, zox_id(ColorValue), (StackData) { .c = zox_getv(value, ColorValue) });
         }
     }
 }
@@ -45,18 +43,19 @@ void model_run_copy_colors(ecs* world, entity from, entity to, entity graph) {
 // model's own values set before its graph's variables could be found (both made in one merge: a realm's items) linked to
 //  them by their names, once as its run begins; 1 if any was: it reads them from the next merge
 static byte model_run_link(ecs* world, entity model, entity graph) {
-    entity values[node_variables_max];
-    const uint count = zox_get_children_by_id(world, model, values, node_variables_max, zox_id(NodeVariable));
+    entity_array_d* values = zox_children_collect(world, model, zox_id(NodeVariable));      // linking moves them
     byte linked = 0;
-    for (uint i = 0; i < count; i++) {
-        const ZoxName* name = zox_get(values[i], ZoxName);
-        const entity variable = name && !zox_get_link(world, values[i], VariableLink) ?
+    for (size_t i = 0; i < values->size; i++) {
+        const entity value = values->data[i];
+        const ZoxName* name = zox_get(value, ZoxName);
+        const entity variable = name && !zox_get_link(world, value, VariableLink) ?
             find_node_variable(world, graph, name->value) : 0;
         if (variable) {
-            zox_link(world, values[i], VariableLink, variable);
+            zox_link(world, value, VariableLink, variable);
             linked = 1;
         }
     }
+    dispose_entity_array_d(values);
     return linked;
 }
 

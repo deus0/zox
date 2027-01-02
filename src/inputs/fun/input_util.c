@@ -37,30 +37,17 @@ void disable_inputs_until_release(
     if (!zox_valid(player)) {
         return;
     }
-    entity devices[zox_children_capacity];
-    uint length = zox_get_children_by_id(
-        world,
-        player,
-        devices,
-        zox_children_capacity,
-        zox_id(Device));
-    for (uint j = 0; j < length; j++) {
-        entity e2 = devices[j];
+    zox_each_child(world, player, zox_id(Device), e2) {
         if (!zox_valid(e2)) {
             continue;
         }
         if (!zox_has(e2, Gamepad)) {
             continue;
         }
-        uint children_capacity = zox_children_capacity;
-        entity children[children_capacity];
-        uint children_length = zox_get_children(
-            world,
-            e2,
-            children,
-            children_capacity);
-        for (uint i = 0; i < children_length; i++) {
-            entity e3 = children[i];
+        // collected: Disabled moves them
+        entity_array_d* children = zox_children_collect(world, e2, 0);
+        for (size_t i = 0; i < children->size; i++) {
+            entity e3 = children->data[i];
             if (zox_has(e3, Disabled)) {
                 continue;
             }
@@ -81,5 +68,6 @@ void disable_inputs_until_release(
                     zox_current_time);
             }
         }
+        dispose_entity_array_d(children);
     }
 }

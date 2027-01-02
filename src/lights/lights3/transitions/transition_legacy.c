@@ -59,10 +59,7 @@ static inline byte chunk_material_transition(ecs* world, entity chunk, entity ma
     // what's shown stops building while its chunk relights or generates (relit at their old depth they flickered
     //  dark), chunk_mesh_hold_system lets it build again after
     if (chunk_mesh_held(world, chunk)) {
-        entity meshes[zox_chunk_meshes_max];
-        const uint count = zox_get_children_by_id(world, material, meshes, zox_chunk_meshes_max, zox_id(ChunkMesh));
-        for (uint i = 0; i < count; i++) {
-            const entity mesh = meshes[i];
+        zox_each_child(world, material, zox_id(ChunkMesh), mesh) {
             if (mesh != target && !zox_has(mesh, Disabled) && !zox_has(mesh, BuildDisabled)) {
                 zox_add(mesh, BuildDisabled);
             }

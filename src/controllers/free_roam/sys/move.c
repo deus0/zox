@@ -19,10 +19,7 @@ void free_camera_move_system(iter* it) {
             continue;
         }*/
         float3 movement = { 0, 0, 0 };
-        entity devices[zox_children_capacity];
-        uint length = zox_get_children_by_id(world, e, devices, zox_children_capacity, zox_id(Device));
-        for (uint j = 0; j < length; j++) {
-            entity e2 = devices[j];
+        zox_each_child(world, e, zox_id(Device), e2) {
             if (zox_has(e2, Disabled)) {
                 continue;
             }

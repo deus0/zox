@@ -2,22 +2,18 @@ entity find_child_with_mtag_rec(ecs* world, entity e, entity tag, entity mtag, e
     if (!zox_valid(e)) {
         return 0;
     }
-    entity children[layouts2_children_capacity];
-    uint count = zox_get_children(world, e, children, layouts2_children_capacity);
-    for (uint i = 0; i < count; i++) {
-        entity e2 = children[i];
-        if (!zox_valid(e2)) {
+    entity found = 0;
+    zox_each_child(world, e, 0, e2) {
+        if (found || !zox_valid(e2)) {
             continue;
         }
         if (zox_has_id(e2, tag) && !zox_has_id(e2, mtag) && !zox_has_id(e2, mtag2)) {
-            return e2;
-        }
-        entity e3 = find_child_with_mtag_rec(world, e2, tag, mtag, mtag2);
-        if (e3) {
-            return e3;
+            found = e2;
+        } else {
+            found = find_child_with_mtag_rec(world, e2, tag, mtag, mtag2);
         }
     }
-    return 0;
+    return found;
 }
 
 void raycaster_select_first_button(ecs *world, entity e, entity window) {

@@ -28,13 +28,13 @@ void clear_editor_list(
     entity list)
 {
     // gathered, then deleted: deleting while iterating its children broke the iteration outside a deferred system
-    entity children[zox_children_capacity];
-    const uint count = zox_get_children(world, list, children, zox_children_capacity);
-    for (uint i = 0; i < count; i++) {
-        if (!zox_has(children[i], PanGridPeriod)) {
-            zox_delete(children[i]);
+    entity_array_d* children = zox_children_collect(world, list, 0);
+    for (size_t i = 0; i < children->size; i++) {
+        if (!zox_has(children->data[i], PanGridPeriod)) {
+            zox_delete(children->data[i]);
         }
     }
+    dispose_entity_array_d(children);
 }
 
 // spawns a row button, the first ListVisible rows show until it's scrolled

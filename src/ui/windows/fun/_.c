@@ -29,15 +29,7 @@ void raycaster_select_window_children(ecs *world, entity e, entity window) {
                 window);
         }
     }
-    entity devices[zox_children_capacity];
-    uint length = zox_get_children_by_id(
-        world,
-        e,
-        devices,
-        zox_children_capacity,
-        zox_id(Device));
-    for (uint j = 0; j < length; j++) {
-        entity e2 = devices[j];
+    zox_each_child(world, e, zox_id(Device), e2) {
         if (!e2) {
             continue;
         }

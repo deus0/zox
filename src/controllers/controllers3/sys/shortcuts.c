@@ -6,13 +6,10 @@ void qol_shortcuts_system(iter* it) {
     // zox_sys_begin();
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        entity devices[zox_children_capacity];
         if (player_terminal_open(world, e)) {
             continue;
         }
-        uint length = zox_get_children_by_id(world, e, devices, zox_children_capacity, zox_id(Keyboard));
-        for (uint j = 0; j < length; j++) {
-            entity e2 = devices[j];
+        zox_each_child(world, e, zox_id(Keyboard), e2) {
             if (keyboard_key_pressed(world, e2, zox_key_F11)) {
                 toggle_fullscreen = 1;
             } else if (keyboard_key_pressed(world, e2, zox_key_F10)) {

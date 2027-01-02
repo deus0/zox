@@ -6,14 +6,13 @@ entity pal_bar_slot(ecs* world, entity character, byte index) {
     if (!zox_valid(bar)) {
         return 0;
     }
-    entity slots[layouts2_children_capacity];
-    const uint count = zox_get_children_by_id(world, bar, slots, layouts2_children_capacity, zox_id(Slot));
-    for (uint i = 0; i < count; i++) {
-        if (zox_getv(slots[i], ChildIndex) == index) {
-            return slots[i];
+    entity found = 0;
+    zox_each_child(world, bar, zox_id(Slot), slot) {
+        if (!found && zox_getv(slot, ChildIndex) == index) {
+            found = slot;
         }
     }
-    return 0;
+    return found;
 }
 
 // its slot's number, from 1, 0 for none

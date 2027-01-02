@@ -1003,27 +1003,26 @@ static byte node_lines_pins_text(ecs* world, entity on, entity role, char* text,
 
 // a pin of node a line can't hold: one its kind doesn't name, wired but to a colour, or a shape that isn't node's own; 0 if there's none
 static entity node_lines_unheld(ecs* world, entity node, const NodeLine* line) {
-    entity pins[node_variables_max];
     const byte numbers = !line->graph || zox_get(*line->graph, NodeLine)->numbers;
-    const uint count = zox_get_children_by_id(world, node, pins, node_variables_max, zox_id(NodeInput));
-    for (uint i = 0; i < count; i++) {
-        if (zox_get_link(world, pins[i], ValueLink) == node) {
+    entity unheld = 0;
+    zox_each_child(world, node, zox_id(NodeInput), pin) {
+        if (unheld || zox_get_link(world, pin, ValueLink) == node) {
             continue;
         }
         const NodeLineInput* held = NULL;
-        if (line->another && zox_has(pins[i], PinValue)) {
+        if (line->another && zox_has(pin, PinValue)) {
             continue;
         }
         for (byte j = 0; j < line->count && !held; j++) {
-            held = zox_has_id(pins[i], *line->inputs[j].at) ? &line->inputs[j] : NULL;
+            held = zox_has_id(pin, *line->inputs[j].at) ? &line->inputs[j] : NULL;
         }
         // a number on a wire is its name
         const byte wired = numbers && held && (held->type == tool_float || held->type == tool_float3);
-        if (!held || (zox_get_link(world, pins[i], VariableLink) && !held->set && !held->carries && !wired)) {
-            return pins[i];
+        if (!held || (zox_get_link(world, pin, VariableLink) && !held->set && !held->carries && !wired)) {
+            unheld = pin;
         }
     }
-    return 0;
+    return unheld;
 }
 
 // on's inputs that aren't their defaults, " name=value" each, its colours counted and called by label
@@ -1074,19 +1073,17 @@ static void node_lines_write_values(ecs* world, entity node, char* text, int siz
 
 // a graph's numbers that none of its nodes makes: values of its file that are wired
 static void node_lines_write_named(ecs* world, FILE* file, entity graph, const entity* nodes, int nodes_count) {
-    entity variables[node_stack_variables];
-    const uint count = zox_get_children_by_id(world, graph, variables, node_stack_variables, zox_id(NodeVariable));
-    for (uint i = 0; i < count; i++) {
+    zox_each_child(world, graph, zox_id(NodeVariable), variable) {
         NodegraphProperty property;
-        byte made = !nodegraph_value_property(world, variables[i], &property) || (property.type != tool_float && property.type != tool_float3);
+        byte made = !nodegraph_value_property(world, variable, &property) || (property.type != tool_float && property.type != tool_float3);
         for (int j = 0; j < nodes_count && !made; j++) {
             const entity pin = find_node_pin(world, nodes[j], zox_id(NodeOutput), zox_id(PinOut));
-            made = pin && zox_get_link(world, pin, VariableLink) == variables[i];
+            made = pin && zox_get_link(world, pin, VariableLink) == variable;
         }
         if (!made) {
             char value[128];
-            node_lines_value_text(world, variables[i], value, sizeof(value));
-            fprintf(file, "value %s=%s\n", zox_get(variables[i], ZoxName)->value, value);
+            node_lines_value_text(world, variable, value, sizeof(value));
+            fprintf(file, "value %s=%s\n", zox_get(variable, ZoxName)->value, value);
         }
     }
 }
