@@ -10,9 +10,10 @@ void zox_systems_pickups(ecs* world) {
         [in] colliders3.SphereRadius,
         [none] pickups.PickUpperer
     );
-    zox_system_ctx_1(
+    // after the bodies moved, as the spheres (colliders3). Each pickup is told by the one worker that has it
+    zox_system_ctx(
         pickup2_touch_system,
-        zoxp_spawn,
+        zoxp_follow,
         pickuppers2,
         [in] transforms2.Position2,
         [in] colliders3.SphereRadius,

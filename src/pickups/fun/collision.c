@@ -25,6 +25,7 @@ static void pickup_give_item(ecs* world, entity user, entity pickup) {
         zox_getn(base_item));
     zox_setv(pickup, PickedUp, 0);
     zox_setv(pickup, CollisionDisabled, 0);
+    zox_unlink_all(world, pickup, PickupTaker);
 }
 
 // what flew to its picker is its: experience, or an item for its slots (pickup_give_item)
@@ -49,7 +50,7 @@ void pickup_ending(
     pickup_give_item(world, user, pickup);
 }
 
-// TODO: Use System instead of Hook!
+// someone touches it: it's theirs if they can have it. On a worker, so it only says who (PickupTaker), and eve/taker.c starts it off
 byte on_overlap_pickup(
     ecs *world,
     entity pickup,
@@ -78,13 +79,6 @@ byte on_overlap_pickup(
     // in place: another that touches it in this frame sees it's taken
     zox_setm(pickup, PickedUp, pickup_state_trigger);
     zox_setv(pickup, CollisionDisabled, 1);
-    pickup_body_stop(world, pickup);
-    lerp_to_entity(world, pickup, user, 0.1f, 0.6f);
-    delay_event2(
-        world,
-        pickup_ending,
-        user,
-        pickup,
-        0.6f);
+    zox_link(world, pickup, PickupTaker, user);
     return 0;
 }

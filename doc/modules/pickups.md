@@ -7,8 +7,8 @@ body (pop out, fall, turn, settle by physics) and how they pass to whoever takes
 colliders and the chunk/block data of what dropped.
 
 A pickup prefab is a sphere collider whose `OverlapEvent` is `on_overlap_pickup` (`src/pickups/pre`): a `PickUpperer`
-that overlaps one past its `PickupTime` starts the take — the pickup stops being a body (`pickup_body_stop`), lerps to
-the picker and `pickup_ending` adds it to their actionbar or inventory, then tags the picker `PickupTaken`.
+that overlaps one past its `PickupTime` is linked as its taker (`PickupTaker`), on a worker. At the merge `pickup_taker_event`
+(`eve/taker.c`) starts the take — the pickup stops being a body (`pickup_body_stop`), lerps to the picker and `pickup_ending` adds it to their actionbar or inventory, then tags the picker `PickupTaken`.
 
 One with an `ExperienceValue` is experience, not an item: `pickup_ending` gives it to its taker's level (`experience_add`).
 
@@ -34,6 +34,7 @@ only `pickup_dropper_delay` (3 s) after that, so it is not drawn straight back. 
 |---|---|
 | `Pickup` | tag: a dropped item in the world, on the pickup prefab |
 | `PickUpperer` | tag: on whoever can take pickups |
+| `PickupTaker` | link: who touched it first, on the pickup: it flies to them |
 | `PickupTaken` | tag: an event, added to the taker when a pickup is taken, removed at the merge by `pickup_taken_event` |
 | `PickupItemLink` | link: the item just taken, on its taker |
 | `PickedUp` | state: the pickup's state, `pickup_state_none/trigger/pickup/end` (`dat/pickup_states.c`) |
