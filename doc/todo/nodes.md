@@ -41,6 +41,9 @@ In this order, each kind's function on its tag, in the module's `nod` folder:
   - [ ] each kind's function on its tag, a hook (`zoxc_function`, as `ModelNodeStep`), `sound_step`'s chain gone
   - [ ] a `nod` folder: oscillator and wobble, saw and pulse, noise, envelope, the two filters, mix, output. `nod/_.c` lists them. Their shared input
     reading in `fun`. `SoundStep` stays, a plain struct in dat
+  - [ ] no wave for each node: one is written over by the node that reads it last (a mix over its first input), by places found from the links as
+    the run begins. The synths need 2 or 3 at once, not 6 to 13 (counted 2027-01-02: the pad 4 MB, not 15). A sine reads its pitch after it writes its sample: the other way round
+    first. The preview still keeps each node's
   - [ ] a graph run both ways, node by node and by its stack, the same samples
   - [ ] its 12 pin tags gone, the new way: `src/nodes` and the editor first, only the editor reads them besides
 - [ ] textures (`texture_step`, 13, `texture_value_step`, 8): the list other modules add their kinds to (`add_texture_step`, 32 at most, kept outside the ECS)

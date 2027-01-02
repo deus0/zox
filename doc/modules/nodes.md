@@ -66,7 +66,11 @@ Entities do, and nothing else keeps a copy of it (decided 2027-01-02). A stack k
   is what says it
 - Processes do this already. Model runs don't yet: a palette's range and dark, a size node's size and the random state are only in `ModelRun`, and
   the nodes after take the latest ([todo](../todo/nodes.md#blocks-first))
-- A sound node's samples go to the next one in memory freed at the end of the run, thousands a node: only the sound made is on an entity
+- What lasts longer than the call it's made in is on an entity. Memory used within one call and freed by it is no copy: a sound's waves
+  between its nodes, all made in one run, only the sound made kept
+- No copy for each pin: a node changes what it reads in place when nothing after it reads that, as textures' do (`InPlaceLink`). One that's read by
+  more than one node is kept till the last of them has
+- An editor's preview keeps them all, a snapshot entity for each node (`StackSnapshots`), so each can be seen and played
 
 ## Pieces
 
