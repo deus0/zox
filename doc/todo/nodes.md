@@ -92,7 +92,7 @@ beside it, then a module at a time, flesh the first (71 of its 95 components), a
   value of it on what runs it, and who made the run reads the ones it wants. An item's graph does it so (its model, texture and item:
   items/consumables/ins/graph.c). To settle: what a stack takes as the sound or texture when there are two (the last step's today), one nobody reads not made,
   and the next two lines
-  - a tag for them, `NodeGraphOutput` or a better name: on each entity under the runner that the run produced, told apart from its own inputs and from what nodes
+  - a tag for them, `NodeGraphOutput`: on each entity under the runner that the run produced, told apart from its own inputs and from what nodes
     only pass on. On the graph's variable too, as `NodeVariable` is on both, so a run knows which it makes. As it ends those stay, what was passed on goes
 - [nodes] typed outputs (under consideration, no design approved): a model's output node takes what the step before it left. A pin of its own for each thing a graph makes
   (a model's voxels, a part's joints), so only what fits is wired to it, as a build's "spawn mesh" and a texture's output
