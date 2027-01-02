@@ -68,9 +68,9 @@ Not counted: tests, `dbg/`, the debug module, and functions that only register (
 | `wfc_generate_configured` | 120 | src/models/wfc/fun/generate.c |
 | `chunk_gpu_mesh_send` | 119 | src/lights/lights3/sys/gpu_mesh.c |
 | `skeleton3_render` | 117 | src/rendering/rendering3/sys/weights_render.c |
+| `dungeon_block_system` | 116 | src/dungeons/sys/expand.c |
 | `process_node_model_wfc` | 116 | src/models/wfc/sys/worker.c |
 | `render_uis` | 116 | src/rendering/rendering2/sys/render_ui.c |
-| `dungeon_block_system` | 115 | src/dungeons/sys/expand.c |
 | `nodegraph_view_measure` | 115 | src/editor/ins/nodegraph_layout.c |
 | `terrain_collision_system` | 115 | src/terrains/voxel/collisions/sys/intersect2.c |
 | `xr_setup_swapchains` | 115 | src/xr/openxr/init.c |

@@ -312,7 +312,6 @@ there to ask). Written by `bash bsh/lint/shape.sh --save`, do not edit.
 | function | `delete_save_directory` | src/saves/pathing/fun/save_dir.c | |
 | function | `sensed_from` | src/senses/fun/sense.c | |
 | component | `SettingBit` | src/settings/com/_.c | |
-| function | `aura_remove_system` | src/skills/auras/sys/remove.c | |
 | function | `get_label_player_skills` | src/skills/fun/label.c | |
 | function | `can_place_icon_in_skill_frame` | src/skills/ui/fun/icon.c | |
 | function | `voice_is_vowel` | src/sounds/bop/voice.c | |

@@ -28,8 +28,8 @@ How much of a module others can get at, and what isn't where it's used. Fewer wa
 | bones | 125 | 76 |
 | textures | 116 | 75 |
 | chunks | 128 | 74 |
-| skills | 92 | 74 |
 | controllers | 83 | 73 |
+| skills | 91 | 73 |
 | xr | 76 | 70 |
 | parts | 108 | 66 |
 | terrains | 99 | 66 |
@@ -42,7 +42,7 @@ How much of a module others can get at, and what isn't where it's used. Fewer wa
 | saves | 111 | 56 |
 | lights | 66 | 53 |
 | quests | 59 | 53 |
-| geometry | 67 | 46 |
+| geometry | 67 | 47 |
 | neurals | 48 | 45 |
 | ai | 52 | 44 |
 | inputs | 73 | 42 |

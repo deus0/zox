@@ -10,7 +10,6 @@ are left out, with only a warning (`Exceeded Capacity`, [warnings](../todo/warni
 
 | Use | Place | Size |
 |---|---|---|
-| loop | src/skills/auras/sys/remove.c | `zox_children_capacity` |
 | list | src/actions/sys/select.c | `layouts2_children_capacity` |
 | list | src/actions/ui/fun/_.c | `layouts2_children_capacity` |
 | list | src/apps/sdl/inputs/sys/touchscreen.c | `children_capacity` |
