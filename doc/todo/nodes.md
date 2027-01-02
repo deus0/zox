@@ -46,6 +46,10 @@ In this order, each kind's function on its tag, in the module's `nod` folder:
     first. The preview still keeps each node's
   - [ ] a graph run both ways, node by node and by its stack, the same samples
   - [ ] its 12 pin tags gone, the new way: `src/nodes` and the editor first, only the editor reads them besides
+  - [ ] the old recipes as graphs (2027-01-02): the commented ones in sounds/bop/unsorted.c (a breathy mix of saw, triangle and noise, sine and square
+    harmonics with fm, a stacked sine with tremolo and vibrato), each listened to, its comment gone once it's a graph. A square is a pulse of half width and
+    fm an oscillator's phase wired to another. There's no triangle yet: a kind of its own. Tremolo and vibrato are the note's, not the base sound's
+    ([plan](../plans/sounds.md), 3)
 - [ ] textures (`texture_step`, 13, `texture_value_step`, 8): the list other modules add their kinds to (`add_texture_step`, 32 at most, kept outside the ECS)
   goes too
 - [ ] the other model nodes (`model_step`, 15: fill, paint, size, colours...)
