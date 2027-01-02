@@ -115,14 +115,14 @@ PAGE
     awk -F'\t' '{ print "| " $1 " | " $2 " | " $3 " |" }' <<< "${flagged}"
     cat <<PAGE
 
-## By one name
+## By one name or two
 
-The links of those modules that hang on a single name, the first to look at.
+The links of those modules that hang on one name or two, the first to look at: cut, a module depends on one less.
 
-| Module | Uses | Name | Place |
+| Module | Uses | Names | Place of the first |
 |---|---|---|---|
 PAGE
-    awk -F'\t' 'NR == FNR { over[$1] = 1; next } ($1 in over) && $3 == 1 { sub(/:[0-9]+$/, "", $5); print "| " $1 " | " $2 " | `" $4 "` | " $5 " |" }' \
+    awk -F'\t' 'NR == FNR { over[$1] = 1; next } ($1 in over) && $3 <= 2 { sub(/:[0-9]+$/, "", $5); gsub(/ /, "`, `", $4); print "| " $1 " | " $2 " | `" $4 "` | " $5 " |" }' \
         <(echo "${flagged}") <(echo "${pairs}")
 } > doc/lint/dependencies.md
 echo "wrote doc/lint/dependencies.md"

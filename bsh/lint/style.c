@@ -22,7 +22,7 @@
 //  - includes: a file of another folder included past that folder's _.c (#include "fun/skin.c"), which gathers them: #include "fun/_.c"
 //    (doc/engine/coding_standards.md#aggregation-files). Not counted: samples
 //  - style <baseline> --list <rule> [word]: every place of a rule, in paths with word (src/chunks)
-//  - style <baseline> --list creates [word]: the main thread systems that create, not a rule
+//  - style <baseline> --list creates [word]: the main thread systems that create, not a rule. "below": only something it calls does
 //  - style <baseline> [--save] < files, a path a line (they are too many for a windows command line): fails for a file over its count, --save writes today's counts and
 //    keeps what is noted after one (when it goes)
 #include <ctype.h>
@@ -449,6 +449,19 @@ static int system_kind(const char* text, const char* c, const char** name, int* 
     return -1;
 }
 
+// whether the system creates in its own body, not only in what it calls
+static int creates_itself(const char* name, int length) {
+    for (int i = next_function(0, name, length); i; i = next_function(i, name, length)) {
+        for (const char* c = functions[i - 1].body; c < functions[i - 1].end; c++) {
+            if (!is_word(*c)) continue;
+            const int word = word_length(c);
+            if (is_main_thread_call(c, word) == call_creates) return 1;
+            c += word - 1;
+        }
+    }
+    return 0;
+}
+
 static void check_mainthreads(File* file, const char* text) {
     int line = 1, length;
     const char* name;
@@ -769,7 +782,7 @@ int main(int argc, char** argv) {
             line += *c == '\n';
             const int kind = system_kind(text, c, &name, &length);
             if (kind >= 0) kinds[kind]++;
-            if (creates && kind == system_creates && (argc < 5 || strstr(files[i], argv[4]))) printf("  %s:%d %.*s\n", files[i], line, length, name);
+            if (creates && kind == system_creates && (argc < 5 || strstr(files[i], argv[4]))) printf("  %s:%d %.*s%s\n", files[i], line, length, name, creates_itself(name, length) ? "" : " below");
         }
         free(text);
     }
