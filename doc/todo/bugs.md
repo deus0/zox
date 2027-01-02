@@ -97,6 +97,10 @@ doc/howto/tests.md), then the bug fixed there; the game test stays a tool, or go
   camera's turn from a drag set by hand, its sign and size, no level or player spawn
 
 ### Other test failures
+- a full path in `zox_tst_dir` on windows (`C:/...`) makes a folder named `C:` in the repo, and tests that write files fail for it (body_set, `invalid model graph`, 3 of 3; it passes with
+  `tst/<name>`). Give a folder under `tst/`, tst.sh should refuse or handle the other (2027-01-02)
+- tests that wait on chunks (placement_preview, place_mesh) stall on `the all air chunks to initialize` while several builds run beside them (2027-01-02, windows). placement_preview passes
+  alone, place_mesh wasn't run again
 
 - Block voxes never spawn on the test level (zox_tst_level_setup: BlocksSpawned stays off, even in the player's
   chunk), so tests of them use a no-player world of their own (doors, door_rays, gravity_cube_vode: the air chunk)
@@ -220,6 +224,9 @@ From playing the game: confirm, reproduce in a test, then fix. Fixed ones go to 
   peer packet is sent only with the welcome (`net_room_system`). To check: a host in `network_lan` that gets its `NetTransformLink` after the join
 
 ## Game bugs
+- [pickups] two players touching one pickup in the same frame may both be given it (2027-01-02, read not run): `on_overlap_pickup` (src/pickups/fun/collision.c) checks `PickedUp`,
+  but sets it with `zox_setv`, which waits for the merge, so the second touch passes too and makes its own `pickup_ending` event. A test with two pickers on one pickup first.
+  Loose bodies tell of a touch from a worker (`loose3`, `overlap_tell`), so writing it in place is a race there unless one worker alone tells
 - [items] the game crashes as it starts when a hat's model file is not found: `equips_realm_spawn_system` (src/characters/sys/equipment.c) gives a tag and stats to an item that was not made. The
   log line about the file is there, a check after each spawn is what is missing (2026-12-30, 13 starts of 13 without the game's files, the cause read not run)
 - [lights] an edit can leave a voxel a step too bright (2026-12-26): a roof put over a floor in lights' chunk fixture, about 2 in 5 runs the
