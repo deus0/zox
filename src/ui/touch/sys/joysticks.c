@@ -50,9 +50,6 @@ void handle_touch_drag(
         - pointer_position->value.x / (float) size_limits.x,
         pointer_position->value.y / (float) size_limits.y
     };
-    /*zox_log("size_limits: %ix%i", size_limits.x, size_limits.y);
-        *       zox_log("   pointer_position: %ix%i", pointer_position->value.x, pointer_position->value.x);
-        *       zox_log("   virtual_joystick_position: %ix%i", virtual_joystick_position->value.x, virtual_joystick_position->value.x);*/
 }
 
 // Destroy the UI when released

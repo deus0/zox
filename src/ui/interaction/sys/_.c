@@ -9,7 +9,6 @@
 #include "drag.c"
 #include "active.c"
 #include "link.c"
-#include "resulter.c"
 #include "state.c"
 
 zox_increment_system_with_reset_extra(ClickState, zox_click_state_trigger_clicked, zox_click_state_clicked_idle, zox_click_state_trigger_released, zox_click_state_idle);

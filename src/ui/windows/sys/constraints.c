@@ -13,9 +13,6 @@ void canvas_bounds_system(iter* it) {
         zox_sys_i(LayoutSize, size);
         zox_sys_i(Anchor, anchor);
         zox_sys_o(LayoutConstraints, constraints);
-        /*if (initialize->value != zox_dirty_active) {
-            continue;
-        }*/
         entity canvas = zox_get_parent_by_id(world, e, zox_id(Canvas));
         if (!zox_valid(canvas)) {
             zox_loge("Invalid Canvas for Window %s", zox_get_name(e));

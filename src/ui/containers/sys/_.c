@@ -1,5 +1,4 @@
 #include "icon.c"
-#include "label.c"
 #include "state.c"
 #include "click.c"
 #include "frame.c"

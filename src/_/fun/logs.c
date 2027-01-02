@@ -61,13 +61,6 @@ void zox_log_prefix(
     ...)
 {
     // build timestamp
-    /*char timestamp[32];
-    if (is_time_log_prefixes) {
-        time_t now = time(NULL);
-        struct tm t;
-        localtime_r(&now, &t);
-        strftime(timestamp, sizeof(timestamp), "[%H:%M:%S]", &t);
-    }*/
     char timestamp[32];
     if (is_time_log_prefixes) {
         struct timespec ts;
@@ -115,61 +108,3 @@ void zox_log_prefix(
 #endif
 }
 
-// older ways, off
-/*void zox_log_android(const char* format, ...) {
-    char log[zox_log_lengths] = { 0 };
-    va_list args;
-    va_start(args, format);
-    vsprintf(log, format, args); // less safe, can lead to buffer overflows
-    vsnprintf(log, sizeof(log), format, args);
-    va_end(args);
-    __android_log_print(ANDROID_LOG_INFO, "SDL", log);
-}
-void zox_log__(const char* log) {
-    __android_log_print(ANDROID_LOG_INFO, "SDL", log);
-}*/
-// #define zox_log_android(...) ((void)__android_log_print(ANDROID_LOG_INFO, "SDL", __VA_ARGS__))
-
-/*
- * // Helper macro to count the number of arguments
-const char *reset = "\x1b[0m";
-const char *red = "\x1b[31m";
-const char *green = "\x1b[32m";
-const char *yellow = "\x1b[33m";
-const char *blue = "\x1b[34m";
-const char *magenta = "\x1b[35m";
-const char *cyan = "\x1b[36m";
-
-void zox_log_android(const char* msg, ...) {
-    va_list a;
-    va_start(a, msg);
-    char msg2[zox_log_lengths] = { 0 };
-    vsnprintf(msg2, sizeof(msg2), msg, a);
-#ifdef log_to_file
-    FILE* f = fopen("log.txt", "a");
-    if (f) {
-        fputs(msg2, f);
-        fclose(f);
-    }
-#else
-    fputs(green, stdout);
-    fputs(msg2, stderr);
-    fputs(reset, stderr);
-#endif
-    va_end(a);
-}
-
-void zox_log__(const char* msg) {
-#ifdef log_to_file
-    FILE* f = fopen("log.txt", "a");
-    if (f) {
-        fputs(msg, f);
-        fclose(f);
-    }
-#else
-    fputs(red, stderr);
-    fputs(msg, stderr);
-    fputs(reset, stderr);
-#endif
-}
-*/

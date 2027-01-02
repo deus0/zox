@@ -12,11 +12,6 @@ void skip_time_to_current() {
 // extern void add_plot_data_time(ecs *world, double value);
 // extern void add_plot_data_time_system(ecs*, double);
 
-/*void iterate_time_system(ecs *world) {
-    // add_double_to_samples(world, frame_times_samples, zox_delta_time_system * 1000);
-    // add_plot_data_time_system(world, zox_delta_time_system);
-}*/
-
 void iterate_time_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();

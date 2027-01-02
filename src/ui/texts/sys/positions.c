@@ -61,9 +61,6 @@ void texts_position_system(iter* it) {
         zox_sys_i(TextFontSize, size);
         zox_sys_i(TextAlignment, alignment);
         zox_sys_i(TextPadding, padding);
-        /*if (dirty->value != zox_dirty_end) {
-            continue;
-        }*/
         uint glyphs = 0;
         for (uint k = 0; k < text_data->length; k++) {
             glyphs += !is_skip_zigel(text_data->value[k]);

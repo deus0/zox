@@ -113,10 +113,6 @@ void keyboard_cancel_menu_system(iter* it) {
         }
         entity player = zox_get_parent(world, e);
         entity target = 0;
-        /*entity target = zox_has(player, Target) ? zox_getv(player, Target) : 0;
-        if (!target) {
-            target = zox_has(e, Target) ? zox_getv(e, Target) : 0;
-        }*/
         // NOTE: Should be on the mouse pointer
         target = player_target(world, player);
         if (!zox_valid(target)) {
@@ -129,4 +125,3 @@ void keyboard_cancel_menu_system(iter* it) {
     }
     zox_sys_on_end();
 } zoxd_system(keyboard_cancel_menu_system);
-

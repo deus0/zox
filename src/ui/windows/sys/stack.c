@@ -1,22 +1,4 @@
 // #define zox_debug_canvas_stack
-/*static inline void set_recursively_layer(ecs* world, entity e, byte value) {
-    if (!zox_has(e, Layer)) {
-        return;
-    }
-    Layer* layer2 = zox_getm(e, Layer);
-    layer2->value = value;
-    value++;
-    iter it2 = zox_children(world, e);
-    while (zox_children_next(it2)) {
-        for (int j = 0; j < it2.count; j++) {
-            entity e2 = it2.entities[j];
-            if (!zox_valid(e2)) {
-                continue;
-            }
-            set_recursively_layer(world, e2, value);
-        }
-    }
-}*/
 
 // todo: implement localLayer's here for elements'
 byte get_highest_layer(
@@ -44,7 +26,6 @@ byte get_highest_layer(
     }
     return highest_layer;
 }
-
 
 byte get_highest_window_layer(ecs* world, entity e) {
     byte layer = 0;

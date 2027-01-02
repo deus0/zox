@@ -1,11 +1,9 @@
 #include "drag.c"
 #include "bar.c"
-#include "elementbar3.c"
 #include "scrolling.c"
 #include "pan.c"
 #include "slide_event.c"
 #include "toggle_event.c"
-#include "toggle_state.c"
 #include "scrollbar_handle.c"
 #include "list_render_dirty.c"
 #include "input.c"
@@ -156,14 +154,4 @@ void zox_systems_widgets(ecs *world) {
         [none] interactions.Click,
         [none] widgets.Toggle
     );
-    /*zox_system(
-        toggle_state_system,
-        zoxp_update,
-        [in] widgets.ToggleState,
-        [in] widgets.ToggleStateDirty,
-        [in] ui.ElementOutlineColor,
-        [out] rendering.OutlineColor,
-        // [out] rendering.Brightness,
-        [none] Toggle
-    );*/
 }

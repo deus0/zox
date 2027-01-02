@@ -18,17 +18,6 @@ void element_raycast_system(iter* it) {
         zox_sys_e();
         zox_sys_i(ZevicePointerPosition, ray_position);
         zox_sys_o(Target, target);
-        /*if (disabled->value) {
-            raycaster_select_element(
-                world,
-                e,
-                0);
-            if (dbg_log >= 3) {
-                zox_log("(element_raycast_system) Zevice Disabled [%s]",
-                    zox_getn(e));
-            }
-            continue;
-        }*/
         entity device = zox_get_parent(world, e);
         if (!zox_valid(device)) {
             zox_loge("No Device owning Zevice [%s]",

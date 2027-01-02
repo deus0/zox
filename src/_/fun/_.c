@@ -32,7 +32,6 @@ void zero_memory(void* pointer, size_t size) {
     memset(pointer, 0, size);
 }
 
-#include "entity_names.c"
 #include "identity.c"
 #include "parent_change.c"
 #include "generate.c"

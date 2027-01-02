@@ -66,9 +66,6 @@ void data_icon_update_system(iter* it) {
         zox_sys_e();
         //zox_sys_i(DataDirty, state);
         entity data = zox_get_link(world, e, DataLink);
-        /*if (state->value != zox_dirty_active) {
-            continue;
-        }*/
         // set texture of dirty
         entity texture = zox_valid(data) ?
             zox_get_link(world, data, TextureLink) :
@@ -85,13 +82,6 @@ void data_icon_update_system(iter* it) {
         data_icon_tooltip_update(world, e, data);
         // zox_log("Set Icon [%s] to texture [%s]", zox_get_name(e), zox_get_name(texture));if (!clicked_data_empty) {
         // For now lets do this
-        /*entity canvas = zox_get_parent_by_id(world, e, zox_id(Canvas));
-        if (zox_valid(canvas)) {
-            entity tooltip = zox_get_child_by_id(world, canvas, zox_id(Tooltip));
-            if (zox_valid(tooltip)) {
-                set_entity_text(world, tooltip, "");
-            }
-        }*/
         if (dbg_log) {
             zox_log("Data Icon Updated [%s]",
                 zox_sys_e_name);

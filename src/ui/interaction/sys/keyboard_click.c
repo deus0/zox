@@ -34,10 +34,6 @@ void keyboard_click_system(iter* it) {
             continue;
         }
         if (input_type == 1) {
-            /*if (swindow->value != twindow->value) {
-                twindow->value = swindow->value;
-                zox_set(canvas, WindowToTop, { twindow->value })
-            }*/
             element_press(
                 world,
                 player,

@@ -1,4 +1,3 @@
-
 entity spawn_tooltip(
     ecs *world,
     entity prefab,
@@ -41,19 +40,5 @@ entity spawn_tooltip(
     if (zox_valid(zevice)) {
         zox_set_link(world, e, ZeviceLink, zevice);
     }
-    /*
-    if (zox_valid(local_mouse)) {
-        entity pointer = zox_get_child_by_id(
-            world,
-            local_mouse,
-            zox_id(ZevicePointer));
-        if (zox_valid(pointer)) {
-            zox_set_link(world, e, ZeviceLink, pointer);
-        } else {
-            zox_loge("Mouse has no Pointer child");
-        }
-    } else {
-        zox_loge("[local_mouse] invalid in tooltip");
-    }*/
     return e;
 }

@@ -139,17 +139,3 @@ else if (i >= 58 && i <= 64) j = convert_ascii(i); // special characters*/
 // print_glyph(get_glyph(face, '.'));
 // print_glyph(get_glyph(face, '^'));
 // print_glyph(get_glyph(face, 'D'));
-
-/*int start_point_index = 0;
-for (int c = 0; c < glyph->outline.n_contours; c++) {
-    int contour_end = glyph->outline.contours[c];
-    zox_log("   - shape index [%i] to [%i]\n", start_point_index, contour_end)
-    for (int i = start_point_index; i <= contour_end; i++) {
-        FT_Vector point_a = glyph->outline.points[i];
-        FT_Vector point_b;
-        if (i == contour_end) point_b = glyph->outline.points[start_point_index];
-        else point_b = glyph->outline.points[i + 1];
-        zox_log("       - line [%ix%i] to [%ix%i]\n", point_a.x, point_a.y, point_b.x, point_b.y)
-    }
-    start_point_index = contour_end + 1;
-}*/

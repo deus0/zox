@@ -1,8 +1,6 @@
 #include "element3.c"
 #include "frame.c"
-#include "glyph.c"
 #include "canvas3.c"
-#include "canvas3_textured.c"
 #include "text3_mapped.c"
 entity prefab_element3;
 entity prefab_frame3;

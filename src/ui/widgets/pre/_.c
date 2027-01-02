@@ -14,7 +14,6 @@
 #include "button3.c"
 #include "label3D.c"
 #include "popup3D.c"
-#include "elementbar3D_front.c"
 #include "widgets3.c"
 // Has a child text entity
 entity prefab_label2;

@@ -10,9 +10,6 @@ void text_parent_background_system(iter* it) {
         zox_sys_i(TextData, text);
         zox_sys_i(TextFontSize, size);
         zox_sys_i(TextPadding, textPadding);
-        /*if (dirty->value != zox_dirty_active) {
-            continue;
-        }*/
         entity parent = zox_get_parent(world, e);
         if (!zox_valid(parent) ||
             !zox_has(parent, LayoutSize) ||
