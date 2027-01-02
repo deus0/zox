@@ -99,7 +99,6 @@ Not counted: tests, `dbg/`, the debug module, and functions that only register (
 | `chunk_gpu_grid_fill` | 101 | src/lights/lights3/sys/gpu_mesh.c |
 | `physics3_box_move` | 101 | src/physics/physics3/collisions3/fun/box.c |
 | `biome_link_system` | 100 | src/biomes/sys/link.c |
-| `stream_end_system` | 100 | src/streaming/sys/stream_end.c |
 | `character3_move_system` | 99 | src/characters/characters3/sys/move.c |
 | `chunk_mesh_transition_group` | 99 | src/lights/lights3/transitions/transition.c |
 | `combine_vox_system` | 99 | src/chunks/chunks3/sys/combine.c |

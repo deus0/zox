@@ -17,7 +17,7 @@ Modules that call into more than 8 others, to look at: nothing fails. Written by
 | controllers | 27 | 10 |
 | characters | 26 | 8 |
 | skills | 26 | 9 |
-| huds | 25 | 7 |
+| huds | 25 | 8 |
 | editor | 23 | 5 |
 | items | 22 | 7 |
 | terrains | 22 | 1 |
@@ -99,6 +99,7 @@ The links of those modules that hang on a single name, the first to look at.
 | huds | musics | `play_menu_music` | src/huds/eve/end.c |
 | huds | particles | `spawn_particle2D_emitter` | src/huds/fun/hold.c |
 | huds | rendering | `max_layers2D` | src/huds/fun/game_ui.c |
+| huds | streaming | `stream_near_chunks` | src/huds/sys/load_chunks.c |
 | huds | terrains | `end_game_delay_fade` | src/huds/eve/end.c |
 | items | characters | `prefab_character3_player` | src/items/ui/_.c |
 | items | meshing | `spawn_texture_from_vox` | src/items/consumables/ins/consumable.c |
