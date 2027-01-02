@@ -156,6 +156,8 @@ One that draws in a block's voxels:
 2. What it draws, a function of a `ModelDraw` in the same file (the voxels, their colours, its palette's range, the run's random state), and
    its line in `nod/_.c`: `zox_model_node_draw(ModelSunNode, block_draw_sun)`. One that makes a palette instead is a step:
    `zox_model_node(ModelRampNode, block_node_ramp)`. What more than one file uses goes in fun/block.c.
+   A kind that draws has the same step as the others that do, `model_draw_step`: it locks the voxels, fills in the `ModelDraw`, runs what the
+   kind draws (`ModelNodeDraw`) and keeps the random state for the next node. So a kind's function only draws.
 3. A test: its case in `tst block_kinds` ([block_kinds.c](../../src/models/tst/block_kinds.c)), which fails till it has one.
 
 ## Model nodes

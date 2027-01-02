@@ -26,8 +26,8 @@ The example the others follow, made right before they start:
 - [ ] a kind told in one place: its function, its pins and their defaults. Today voronoi's are in three files (nod/noise.c, its line in io/lines.c, its pin's
   name again in ins/block_graphs.c)
 - [ ] its [pins](#pins) the new way: held (2027-01-02), the 8 tags the blocks use are read in 12 modules, so a pass of its own and not a part of this
-- [ ] `ModelDraw` gone (com/node_draw.c): a second copy of what the model has as components (`VoxelNode`, `ColorRGBs`, `NodeDepth`) and its run. A system gets
-  them by its fields (`zox_sys_in`, `zox_sys_i`) and hands plain values on. `ModelNodeDraw` goes too, every kind a step (`ModelNodeStep`)
+- [ ] `ModelNodeStep` a function hook: `zoxc_function(ModelNodeStep, void, ecs*, ModelRun*, const StackRun*, entity)`, as `ClickEvent` is, in place of a typedef and
+  a struct by hand (com/node_step.c). `ModelNodeDraw` the same. `ModelDraw` and `model_draw_step` stay, they're fine for now (2027-01-02)
 - [ ] `ModelRun`'s 13 values components of their own, of types there are already (`Seed`, links)
 
 ## Then the other modules
