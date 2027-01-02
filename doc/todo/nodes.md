@@ -87,6 +87,11 @@ beside it, then a module at a time, flesh the first (71 of its 95 components), a
 	- traces and wfc stay whole, each does one job
 - The colour node: hsv limits (like the size node's), and a reference name the fill node uses instead of set
   values
+- [nodes] more than one output from a graph (2027-01-02, for later, seems useful): a sound's tone and its noise apart, a texture with its mask, a model with
+  its joints. With [who has the data](../modules/nodes.md#who-has-the-data) most of it is there: an output is a graph variable a node writes, the run's own
+  value of it on what runs it, and who made the run reads the ones it wants. An item's graph does it so (its model, texture and item:
+  items/consumables/ins/graph.c). To settle: what a stack takes as the sound or texture when there are two (the last step's today), one nobody reads not made,
+  and the next two lines
 - [nodes] typed outputs (under consideration, no design approved): a model's output node takes what the step before it left. A pin of its own for each thing a graph makes
   (a model's voxels, a part's joints), so only what fits is wired to it, as a build's "spawn mesh" and a texture's output
   are. What a design has to settle (2027-01-01): a model's steps all work on one model, wires would have to pass an entity along. Who owns
