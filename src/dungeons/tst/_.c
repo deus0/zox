@@ -13,6 +13,7 @@
 #include "inside.c"
 #include "chest_loot.c"
 #include "core_builds.c"
+#include "cores_together.c"
 
 // pure tests: ready on their first frame
 byte zox_tst_dungeons_pure_ready(ecs* world) {
@@ -40,6 +41,7 @@ void zox_tsts_dungeons() {
     zox_tst_add("dungeon_chest_loot", zox_tst_dungeon_chest_loot_ready, zox_tst_dungeon_chest_loot_check, 10);
     zox_tst_set_setup("dungeon_chest_loot", NULL, 1);
     zox_tst_set_manual("dungeon_chest_loot");
+    zox_tsts_dungeon_cores_together();
     zox_tst_add("dungeon_core_builds", zox_tst_dungeons_pure_ready, zox_tst_dungeon_core_builds_check, 10);
     zox_tst_set_setup("dungeon_core_builds", NULL, 1);
 }

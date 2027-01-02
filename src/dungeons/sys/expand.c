@@ -135,11 +135,13 @@ void dungeon_block_system(iter* it) {
         }
         // add to queue
         VoxelNodeQueue* queue = zox_getm(place_chunk, VoxelNodeQueue);
+        spin_lock(&queue->lock);
         a_VoxelNodeQueue(queue,
             (VoxelNodeUpdate) {
                 .value = block,
                 .position = place_positionl
             });
+        spin_unlock(&queue->lock);
         /*VoxelNode* place_node = zox_getm(place_chunk, VoxelNode); // get node function
         // float3 positionf = positionv_to_real_position(voxel_position, int3_to_byte3(chunk_bounds), default_vox_scale);
         place_block(world,

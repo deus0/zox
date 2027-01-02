@@ -18,7 +18,7 @@ Code to restructure, cleanup and optimizations. New features are in [next.md](ne
 
 ## Systems idle on the main thread
 
-- 17 systems of the engine run on the main thread and neither create nor draw (2026-12-29, `bash bsh/lint/style.sh --list mainthread src`, 11 off the
+- 16 systems of the engine run on the main thread and neither create nor draw (2026-12-29, `bash bsh/lint/style.sh --list mainthread src`, 11 off the
   list since 36: ten moved, one the lint now knows creates, `zox_ins`). A reason is written beside each in its `zox_system_1`. Each goes to
   `zoxp_update` on the workers once its reason is answered ([rules](../engine/systems.md))
   - Moved (2026-12-29, 22): load bar and chunks text, icon shine end, follow pose, zoxball pose, pal slot once, levels raise, quantity zero,
@@ -27,10 +27,9 @@ Code to restructure, cleanup and optimizations. New features are in [next.md](ne
     2027-01-02: map view, block items used (after `zoxp_update`'s barrier, in `zoxp_contacts`, as the placement gizmo is now: both read the camera's ray, written in `zoxp_update`), restored gear (there too, after its state steps),
     sphere touches (and 2D pickups' touches, `zoxp_follow`: a pickup links its taker, its wait is made at the merge), a gamepad's slider steps
     (`zoxp_contacts`, its `Target` picked in `zoxp_update`), a terrain's new edits collected (`zoxp_contacts`,
-    its list locks itself)
+    its list locks itself), dungeon cores' blocks (`zoxp_follow`, the chunk's queue locked)
   - Wait for a call through a pointer that may create: `timed_event_system` (`delay_spawn_menu_realm`), `navigation_tabs_system` (a tab's ClickEvent)
-  - Wait for a shared write: `dungeon_block_system` (a chunk's `VoxelNodeQueue`, tst queue_threads crashed unlocked),
-    `chunk_edits_keep_system` (other entities' queues, and it spawns), `tunk_unload_system` (its terrain's `TunkLinks` from many tunks)
+  - Wait for a shared write: `chunk_edits_keep_system` (other entities' queues, and it spawns), `tunk_unload_system` (its terrain's `TunkLinks` from many tunks)
   - Wait for a state read by value on its one frame (the increment runs in `zoxp_update` before a worker reader): `game_state_system`, one entity a frame, so little to
     gain. A work tag answers it. `menu_flow` and `end_game_cleanup` hang here for
     another reason, the cube game has no main menu they wait for

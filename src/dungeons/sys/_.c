@@ -7,10 +7,11 @@
 
 void zox_systems_dungeons(ecs* world) {
     // Spawns new blocks
-    // main thread: it adds to a chunk's VoxelNodeQueue, which that chunk's own system walks and adds to (tst queue_threads crashed unlocked)
-    zox_system_1(
+    // it adds to a chunk's VoxelNodeQueue, locked from other cores, in a phase where nothing else walks or adds to one: voxel_update_queue_system
+    //  walks it in zoxp_update, chunk_edits_collect_system in zoxp_contacts
+    zox_system(
         dungeon_block_system,
-        zoxp_spawn, // zoxp_queue_add,
+        zoxp_follow,
         [in] timing.TimerState,
         [in] DungeonWallType,
         [none] blocks.BlockDungeon
