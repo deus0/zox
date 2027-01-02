@@ -150,7 +150,8 @@ and the web, where it is still to be tried (`--nostudiolight`, `--studio-light`)
   Voxels that change drop `LightVolumeAsked`: the old box stays till the new one is there. Code: [src/lights/studio](../../src/lights/studio/sys/light_volume.c). Test: `light_volume`.
 - What's flat (a door, a sign) has none and keeps its wall's light.
 - Cloth a voxel thick has air on both its sides, so it faces across its sheet, out from the body, and its inside is lit the other way round. A thin lock of
-  hair spreads one way alone and faces out from its own middle. Test: `light_sheet`.
+  hair spreads one way alone and faces out from its own middle. Just off a body (a skirt under a waist) the narrow air behind it counts as solid, or it
+  would face along the gap. Test: `light_sheet`.
 - A bend opens gaps that saw no sky as the body stood, so a body's voxels see at least 0.35 of it (`least`).
 
 ### Smooth models

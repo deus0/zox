@@ -22,3 +22,9 @@ typedef struct {
     int* at;                        // there, 1 + which voxel
     float3* normals;                // the softened ones
 } PictureSoften;
+
+// what's solid round a voxel, as far as reach each way: a cube, its middle the voxel
+typedef struct {
+    byte* at;
+    int reach, wide;
+} PictureNear;
