@@ -41,6 +41,7 @@ subject at a time, and those to play are in games. One is named by its last fold
 | [file](nodes/file/_.c) | a graph saved to a file, deleted and loaded back, drawing the same texture |
 | [turntable](nodes/turntable/_.c) | a model of the builder's lines on a floor, the view going round it. Its file saved, it's made again. `--model "fountain spouts=12"` |
 | [sound](nodes/sound/_.c) | a ping made by a sound graph, played on an input action of its own, a key bound to it |
+| [synth](nodes/synth/_.c) | a synth's sound graph built a part at a time in code, each press plays it with one part more |
 | **levels** | |
 | [graybox](levels/graybox/_.c) | a level of plain boxes with no terrain: walls, a ramp, a step, crates |
 | [lift](levels/lift/_.c) | a level with a ledge and a solid box that rises and falls, a walker rides it up |
