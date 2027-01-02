@@ -151,6 +151,8 @@ void zox_tst_gpu_vox_colors_check(ecs* world) {
     const char* names[2] = { "solid", "see through" };
     // with ambient occlusion, then without (the "No AO" setting: each direction a shade)
     const byte ambient = zox_ambient_occlusion;
+    const byte studio = zox_studio_light;
+    zox_studio_light = 0;           // the light in their colours is what's compared
     for (zox_tst_gvc_greedy = 0; zox_tst_gvc_greedy <= 1; zox_tst_gvc_greedy++)
     for (byte ao = 1; ao <= 1; ao--)
     for (zox_tst_gvc_lod = zox_tst_vm_depth; zox_tst_gvc_lod >= 2; zox_tst_gvc_lod--)
@@ -194,6 +196,7 @@ void zox_tst_gpu_vox_colors_check(ecs* world) {
         free(gpu);
     }
     zox_ambient_occlusion = ambient;
+    zox_studio_light = studio;
     collapse_VoxelNode(&model);
     gpu_mesher_dispose(&mesher);
 }

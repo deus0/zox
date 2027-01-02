@@ -5,8 +5,9 @@ zox_tag(SkeletonMesh);
 zox_tag(SkeletonMeshStale);    // built from old voxels: drawn until its replacement is uploaded, then deleted
 zox_tag(MeshCloneLink);     // links a mesh clone to its source mesh
 zox_tag(MeshCloned);        // source mesh has clones linked to it
+zox_tag(MaterialStudioLink);    // on a material: the one that draws as it does, lit as in a studio (fun/vox_studio.c)
 zox_tag(LightVolumeLink);   // links a body's mesh to what has its light box (LightVolumeGPULink)
-zox_tag(LightVolumeAsked);    // its light box was asked for since its voxels last changed (models/dbg/light_volume.c)
+zox_tag(LightVolumeAsked);    // its light box was asked for since its voxels last changed (lights/studio/sys/light_volume.c)
 zox_tag(SwayMesh);          // instance mesh renders with the sway shader (grass)
 zoxc_float2(SwayBounds);    // mesh bottom y, mesh height - for sway top verts
 #include "bone_index.c"
@@ -38,6 +39,7 @@ void zox_components_rendering3(ecs* world) {
     // Links
     zoxd_nf_link(MeshCloneLink);
     zoxd_tag(MeshCloned);
+    zoxd_nf_link(MaterialStudioLink);
     zoxd_nf_link(LightVolumeLink);
     zoxd_tag(LightVolumeAsked);
     zoxd_tag(SwayMesh);

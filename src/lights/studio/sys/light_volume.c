@@ -1,47 +1,9 @@
-// A model's light box (zox_studio_light, vox_studio.frag): how each of its voxels faces and how much sky it sees, by the picture tool's light
+// A model's light box (zox_studio_light, vox_studio.frag): how each of its voxels faces and how much sky it sees, as the picture tool lights them (fun/light.c)
 //  - asked for the first time it's drawn since its voxels changed (LightVolumeAsked, light_volume_ask), so what's never seen costs nothing
 //  - worked out on the workers a bit each frame (LightVolumeJob), then put on the gpu (LightVolumeMade) and kept till its voxels change
 //  - while it's made a box from before stays; with none it's drawn as with the light off
-float zox_light_volume_ms = 2;          // a worker, a frame
+#define light_volume_ms 2              // a worker, a frame
 #define light_volume_batch 32           // voxels between looks at the time
-
-typedef struct {
-    byte stage;                         // light_volume_step's
-    int next;                           // the next slice or voxel of it
-    int room;                           // places'
-    PictureVoxels voxels;
-    PictureLight light;
-    PictureSoften soften;
-    int3 low, size;                     // the box, no bigger than it is
-    byte4* box;
-    double ms;
-} LightVolumeWork;
-
-typedef struct {
-    LightVolumeWork* value;
-} LightVolumeJob;
-zoxc_custom(LightVolumeJob);
-zox_tag(LightVolumeMade);
-
-static void dispose_LightVolumeJob(LightVolumeJob* job) {
-    if (job->value) {
-        dispose_picture_light(&job->value->light);
-        dispose_picture_soften(&job->value->soften);
-        dispose_picture_voxels(&job->value->voxels);
-        free(job->value->box);
-        free(job->value);
-    }
-    job->value = NULL;
-}
-
-zox_ctor(LightVolumeJob, ptr, { ptr->value = NULL; })
-zox_dtor(LightVolumeJob, ptr, { dispose_LightVolumeJob(ptr); })
-zox_copy(LightVolumeJob, dst, src, { (void) src; dispose_LightVolumeJob(dst); })
-zox_move(LightVolumeJob, dst, src, {
-    dispose_LightVolumeJob(dst);
-    dst->value = src->value;
-    src->value = NULL;
-})
 
 // what's much thinner than it's wide and tall is set in a wall (a door, a sign): it keeps the light the wall has
 static byte light_volume_flat(int3 size) {
@@ -91,7 +53,7 @@ static byte light_volume_step(LightVolumeWork* w) {
         if (!v->count || light_volume_flat(w->size)) {
             return 1;                   // no box
         }
-        w->light = start_picture_light(v);
+        w->light = start_voxels_light(v);
     } else {
         const int from = w->next, to = int_min(v->count, from + light_volume_batch);
         w->next = to;
@@ -142,17 +104,9 @@ void light_volume_stale_system(iter* it) {
     zox_sys_on_end();
 } zoxd_system(light_volume_stale_system);
 
-void light_volume_asked_event(iter* it) {
-    zox_sys_world();
-    for (int i = 0; i < it->count; i++) {
-        zox_sys_e();
-        zox_add(e, LightVolumeJob);
-    }
-}
-
 void light_volume_make_system(iter* it) {
     zox_sys_on_begin();
-    zox_sys_budget(light_volume, zox_light_volume_ms);
+    zox_sys_budget(light_volume, light_volume_ms);
     zox_sys_world();
     zox_sys_begin();
     zox_sys_out(LightVolumeJob);
@@ -200,13 +154,3 @@ void light_volume_upload_system(iter* it) {
     }
     zox_sys_on_end();
 } zoxd_system(light_volume_upload_system);
-
-// Studio Light switched: the models there are meshed again, their colours without the old light in them or with it
-void studio_light_setting_event(iter* it) {
-    zox_sys_world();
-    zox_each_begin(LightVolumeGPULink);
-        if (!zox_is_prefab(e) && zox_get(e, ColorRGBs)->length) {
-            zox_add(e, VoxelNodeDirty);
-        }
-    zox_each_end();
-}

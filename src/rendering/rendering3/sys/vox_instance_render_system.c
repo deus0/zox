@@ -41,8 +41,8 @@ static inline int instance_command_of(ecs* world, InstanceCommands* commands, en
     command->alpha = alpha;
     command->see_through = mesh_see_through_of(world, mesh);
     command->radius = instance_mesh_radius(world, mesh);
-    const entity model = zox_studio_light && material_vox_studio && !command->sway && alpha >= 1 ? zox_get_parent(world, mesh) : 0;
-    const byte is_lit = zox_valid(model) && zox_has(model, LightVolumeGPULink) && zox_getv(material_vox_studio, MaterialGPULink);
+    const entity model = !command->sway && alpha >= 1 && studio_material(world, material_vox_instance) ? zox_get_parent(world, mesh) : 0;
+    const byte is_lit = zox_valid(model) && zox_has(model, LightVolumeGPULink);
     command->model = is_lit ? model : 0;
     command->volume = is_lit ? zox_getv(model, LightVolumeGPULink) : 0;
     command->volume_place = is_lit ? zox_getv(model, LightVolumePlace) : float4_zero;
@@ -80,6 +80,29 @@ static inline void render_vox_instance_command(
     zox_drawn_vox_instances += count;
     zox_gpu_ubo_reset();
     unbind_colored_mesh(vertex_position, vertex_color);
+}
+
+// those with a light box, lit by it
+static void render_studio_commands(ecs* world, const InstanceCommands* commands, guint ubo, int most) {
+    const entity material = studio_material(world, material_vox_instance);
+    if (!material) {
+        return;
+    }
+    const MaterialVoxStudio* studio = zox_get(material, MaterialVoxStudio);
+    zox_gpu_material(zox_getv(material, MaterialGPULink));
+    zox_gpu_float4x4(studio->camera_matrix, render_camera_matrix);
+    studio_light_begin(studio);
+    outline_mask_begin(studio->outline);
+    for (int i = 0; i < commands->length; i++) {
+        const InstanceRenderCommand command = commands->value[i];
+        if (!command.volume) {
+            continue;
+        }
+        studio_light_bind(studio, command.volume, command.volume_place, zox_has(command.mesh, SmoothMesh));
+        render_vox_instance_command(world, command, studio->vertex_position, studio->vertex_color, ubo, most);
+    }
+    zox_gpu_bind_texture3(0);
+    outline_mask_end();
 }
 
 // Renders Characters and Mimuvoxes
@@ -187,26 +210,8 @@ void vox_instance_render_system(iter* it) {
             ubo->value, material_attributes->batch);
     }
     outline_mask_end();
-    // lit by their models' cubes
-    const guint studio_link = has_studio ? zox_getv(material_vox_studio, MaterialGPULink) : 0;
-    if (studio_link) {
-        const MaterialVoxStudio* studio = zox_get(material_vox_studio, MaterialVoxStudio);
-        zox_gpu_material(studio_link);
-        zox_gpu_float4x4(studio->camera_matrix, render_camera_matrix);
-        zox_gpu_int(studio->volume, 0);
-        zox_gpu_float(studio->shadows, zox_studio_shadows);
-        outline_mask_begin(studio->outline);
-        for (int i = 0; i < commands->length; i++) {
-            const InstanceRenderCommand command = commands->value[i];
-            if (!command.volume) {
-                continue;
-            }
-            studio_light_bind(studio, command.volume, command.volume_place);
-            zox_gpu_float(studio->is_smooth, zox_has(command.mesh, SmoothMesh));
-            render_vox_instance_command(world, command, studio->vertex_position, studio->vertex_color, ubo->value, material_attributes->batch);
-        }
-        zox_gpu_bind_texture3(0);
-        outline_mask_end();
+    if (has_studio) {
+        render_studio_commands(world, commands, ubo->value, material_attributes->batch);
     }
     // Swaying vox instances (grass)
     guint sway_material_link = has_sway ?

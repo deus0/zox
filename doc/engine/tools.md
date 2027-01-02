@@ -142,7 +142,7 @@ bash bsh/tool.sh view_character merchant --builds --joints   # every joint throu
 bash bsh/tool.sh view_character villager --parts              # one picture: it stands beside its open Parts window
 pictures_game=zoxel bash bsh/tool.sh view_character eve --character-res 5    # another game's kind, at a Character Res
 pictures_game=zoxel bash bsh/tool.sh view_character eve --character-res 6 --turn 6,30 --beside gam/zoxel/res/graphs/people/eve.graph   # eve_turn.mp4: in the game, its parts, never cut
-pictures_game=zoxel bash bsh/tool.sh view_character eve --character-res 6 --turn 6,30 --studio-light   # in the studio light (--studio-shadows too)
+pictures_game=zoxel bash bsh/tool.sh view_character eve --character-res 6 --turn 6,30 --nostudiolight   # without the studio light (--studio-shadows adds its shadows)
 pictures_game=zoxel bash bsh/tool.sh view_character eve --character-res 6 --turn 6,30 --smooth-models  # without its steps
 ```
 

@@ -6,7 +6,20 @@ static inline entity skeleton3_see_through(ecs* world, entity owner) {
 
 // is the light on, its shader there and its bodies not seen through
 static inline byte studio_bodies_lit(ecs* world) {
-    return zox_studio_light && !transparent_meshes && zox_valid(material_bone_studio) && zox_getv(material_bone_studio, MaterialGPULink);
+    return !transparent_meshes && studio_material(world, material_bone);
+}
+
+static inline void studio_body_light_begin(ecs* world, entity material) {
+    studio_light_begin(zox_get(material, MaterialVoxStudio));
+}
+
+// the body's mesh drawn next, lit by its model's box
+static inline void studio_body_light_bind(ecs* world, entity material, entity model, entity mesh) {
+    studio_light_bind(zox_get(material, MaterialVoxStudio), zox_getv(model, LightVolumeGPULink), zox_getv(model, LightVolumePlace), zox_has(mesh, SmoothMesh));
+}
+
+static inline gint studio_model_matrix(ecs* world, entity material) {
+    return zox_get(material, MaterialVoxStudio)->model_matrix;
 }
 
 // draws skinned bodies: solid ones, or see through ones (a ghost's: blended at its material's Alpha, after the solid
@@ -14,7 +27,7 @@ static inline byte studio_bodies_lit(ecs* world) {
 //  - those with a light box apart, lit by it (studio, mat/vox_studio.c)
 static void skeleton3_render(iter* it, byte see_through, byte studio) {
     zox_sys_world();
-    entity rmaterial = studio ? material_bone_studio : (transparent_meshes || see_through ? material_bonet : material_bone);
+    entity rmaterial = studio ? studio_material(world, material_bone) : (transparent_meshes || see_through ? material_bonet : material_bone);
     if (!zox_valid(rmaterial)) {
 #ifndef zox_headless
         zox_loge("(skeleton3_render_system) Bone Material Invalid");
@@ -25,7 +38,6 @@ static void skeleton3_render(iter* it, byte see_through, byte studio) {
     const byte is_studio = studio_bodies_lit(world);
     guint material_link = zox_getv(rmaterial, MaterialGPULink);
     const MaterialBone* material_attributes = zox_get(rmaterial, MaterialBone);
-    const MaterialVoxStudio* lit = studio ? zox_get(rmaterial, MaterialVoxStudio) : NULL;
     zox_sys_begin();
     zox_sys_in(MeshGPULink);
     zox_sys_in(ColorsGPULink);
@@ -82,8 +94,7 @@ static void skeleton3_render(iter* it, byte see_through, byte studio) {
             }
             zox_gpu_material(material_link);
             if (studio) {
-                zox_gpu_int(lit->volume, 0);
-                zox_gpu_float(lit->shadows, zox_studio_shadows);
+                studio_body_light_begin(world, rmaterial);
             }
             // zox_gpu_float4x4(material_attributes->camera_matrix, render_camera_matrix);
             zox_gpu_float(material_attributes->paint_weights, paint_weights);
@@ -92,8 +103,7 @@ static void skeleton3_render(iter* it, byte see_through, byte studio) {
             }
         }
         if (studio) {
-            studio_light_bind(lit, volume, zox_getv(vox, LightVolumePlace));
-            zox_gpu_float(lit->is_smooth, zox_has(e, SmoothMesh));
+            studio_body_light_bind(world, rmaterial, vox, e);
         }
         if (material_attributes->alpha >= 0) {
             zox_gpu_float(material_attributes->alpha, glass && zox_has(glass, Alpha) ? zox_getv(glass, Alpha) : bonet_debug_alpha);
@@ -138,7 +148,7 @@ static void skeleton3_render(iter* it, byte see_through, byte studio) {
             const float4x4 model = mesh_split_begin(split, half, matrix->value, material_attributes->split_plane);
             zox_gpu_float4x4(material_attributes->mvp_matrix, float4x4_multiply(model, render_camera_matrix));
             if (studio) {
-                zox_gpu_float4x4(lit->model_matrix, model);
+                zox_gpu_float4x4(studio_model_matrix(world, rmaterial), model);
             }
             zox_gpu_render3(count);
             zox_drawn_skeleton_meshes++;

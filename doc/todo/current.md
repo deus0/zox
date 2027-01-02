@@ -69,14 +69,10 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - links between the docs are checked and mended as pages move
 2. [ ] [samples] more samples ([samples.md](samples.md)), a poly model by its node graph first
 3. [ ] [towns] now, or after the style of the people: to decide
-4. [ ] [lights] an experiment: can the game's light make the voxel models look as good as their turntables (2027-01-01)
-      - the turntables are `bash bsh/tool.sh view_model <model> --turn 8,60`, drawn from the voxels on the cpu with nothing on the gpu
-        (src/models/dbg/picture_lit.c): a key light, a fill and the sky. Each voxel has a normal smoothed over those round it, how much of the
-        sky it sees (48 rays) and a soft shadow of the key light (6 rays)
-      - the same models side by side, in the game's light and in the turntable's, and then those three tried one at a time. The first two
-        don't change as a model turns, so they can be made once with its mesh
-      - the one that gives the most goes in the game first, its look and its cost in frames (average and the lowest low) measured
-      - a choice in the settings: the light there is now stays as an option
+4. [ ] [lights] what's left of the studio light (2027-01-02). The game lights models and people as their turntables are, on by default on a PC
+      ([rendering.md](../modules/rendering.md#studio-light))
+      - a headset, a phone and the web tried with it: it's off there till it has been looked at and timed
+      - its memory: about 110 MB more in a town, and 70 on the gpu
       - beside it: [plans/lighting.md](../plans/lighting.md), and studio pictures (33 under 0.3)
       - the sun goes lower and further round in a day, so the shading of people and models moves as it does (2027-01-02). The new light follows
         the realm's sun each frame already, its height held between 20 and 34 degrees: that range is what to widen, looked at from behind too

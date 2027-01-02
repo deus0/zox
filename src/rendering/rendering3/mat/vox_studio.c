@@ -1,7 +1,5 @@
 // models lit as in a studio (zox_studio_light), by their box of voxels (LightVolumeGPULink): instances, which share vox_instance's matrices,
 //  and bodies, each of their bones turning the light the other way
-entity material_vox_studio = 0;
-entity material_bone_studio = 0;
 
 typedef struct {
     gint vertex_position;
@@ -30,9 +28,16 @@ MaterialVoxStudio create_MaterialVoxStudio(const uint material) {
     };
 }
 
-// the model drawn next is lit by this box
-static inline void studio_light_bind(const MaterialVoxStudio* studio, guint volume, float4 place) {
+// its material bound, what's the same for all it draws
+static inline void studio_light_begin(const MaterialVoxStudio* studio) {
+    zox_gpu_int(studio->volume, 0);
+    zox_gpu_float(studio->shadows, zox_studio_shadows);
+}
+
+// the model drawn next is lit by this box; is its mesh a smooth one
+static inline void studio_light_bind(const MaterialVoxStudio* studio, guint volume, float4 place, byte is_smooth) {
     zox_gpu_float4(studio->volume_place, place);
+    zox_gpu_float(studio->is_smooth, is_smooth);
     zox_gpu_bind_texture3(volume);
 }
 

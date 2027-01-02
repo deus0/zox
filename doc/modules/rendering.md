@@ -141,14 +141,17 @@ capsule.
 
 ### Studio light
 
-Models and bodies lit by how their whole surface curves, as the picture tool lights them. Off by default: Studio Light and Studio Shadows
-in the video settings, or `--studio-light` and `--studio-shadows`.
+Models and bodies lit by how their whole surface curves, as the picture tool lights them. Studio Light in the video settings, on by default but on a headset, a phone
+and the web, where it is still to be tried (`--nostudiolight`, `--studio-light`). Studio Shadows is off by default (`--studio-shadows`).
 
 - Off, a face's light is baked in its mesh's colours by which of 6 ways it faces. On, the colours are its own and `vox_studio.frag`
   lights each pixel from the model's light box, a 3D texture as big as the model (4 bytes a voxel: how the surface faces there, how much sky it sees).
-- A box is made only once its model is drawn (`light_volume_ask`, the renderers'), on the workers, `zox_light_volume_ms` a frame each, then put on the gpu and kept.
-  Voxels that change drop `LightVolumeAsked`: the old box stays till the new one is there. Test: `light_volume`.
+- A box is made only once its model is drawn (`light_volume_ask`, the renderers'), on the workers, `light_volume_ms` a frame each, then put on the gpu and kept.
+  Voxels that change drop `LightVolumeAsked`: the old box stays till the new one is there. Code: [src/lights/studio](../../src/lights/studio/sys/light_volume.c). Test: `light_volume`.
 - What's flat (a door, a sign) has none and keeps its wall's light.
+- Cloth a voxel thick has air on both its sides, so it faces across its sheet, out from the body, and its inside is lit the other way round. A thin lock of
+  hair spreads one way alone and faces out from its own middle. Test: `light_sheet`.
+- A bend opens gaps that saw no sky as the body stood, so a body's voxels see at least 0.35 of it (`least`).
 
 ### Smooth models
 

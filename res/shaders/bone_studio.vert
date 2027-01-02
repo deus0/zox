@@ -18,7 +18,9 @@ out vec3 key;
 out vec3 fill;
 out vec3 above;
 out float against;              // seen with the sun behind it
+out vec3 eye;                   // the way to who sees it, as the model is turned
 flat out float faded;
+flat out float least;            // of the sky it sees at least
 out float split_side;
 
 void main() {
@@ -31,8 +33,11 @@ void main() {
     gl_Position = zox_eye(mvp_matrix * p);
     split_side = dot(split_plane, p);
     faded = fade;
+    least = 0.35;               // a body bends: what was a gap in it opens
     place = (vertex_position + volume_place.xyz) / volume_place.w;
     base = vertex_color.rgb * (1.0 + vertex_color.a * GLOW) * zox_lit(brightness, block_brightness, vertex_color.a);
-    zox_studio(mat3(x.xyz, y.xyz, z.xyz) * transpose(mat3(model_matrix)), key, fill, above);
+    mat3 back = mat3(x.xyz, y.xyz, z.xyz) * transpose(mat3(model_matrix));
+    zox_studio(back, key, fill, above);
+    eye = back * (camera_position.xyz - (model_matrix * p).xyz);
     against = zox_against_sun((model_matrix * p).xyz);
 }

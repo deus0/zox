@@ -66,7 +66,7 @@ while [[ $# -gt 0 ]]; do
         --builds) views+=(--view-character-builds); rows=$((rows * 5)); shift ;;
         --bare) views+=(--view-character-bare); bodies=2; shift ;;
         --painted) views+=(--view-character-painted); shift ;;
-        --studio-light|--studio-shadows|--smooth-models) views+=("$1"); shift ;;
+        --studio-light|--nostudiolight|--studio-shadows|--smooth-models) views+=("$1"); shift ;;
         --joints) joints=1; shift ;;
         --parts) parts=1; shift ;;
         --turn) turn="${2:-}"; shift 2 || exit 1 ;;

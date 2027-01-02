@@ -29,9 +29,9 @@ entity material_basic3D;
 void import_rendering3(ecs* world) {
     zox_module(rendering3);
     zox_launch_help("Game",
-        "        --studio-light      the Studio Light setting: models and people lit as the picture tool lights them, --studio-shadows their own shadows too\n");
-    static const char* launch_args[] = { "--studio-light", "--studio-shadows" };
-    spawn_launch_args(world, zox_lookup(world, "rendering3"), launch_args, 2);
+        "        --nostudiolight     the Studio Light setting off: models and people without it (--studio-light where it is off at first), --studio-shadows their own shadows too\n");
+    static const char* launch_args[] = { "--studio-light", "--nostudiolight", "--studio-shadows" };
+    spawn_launch_args(world, zox_lookup(world, "rendering3"), launch_args, 3);
     zox_gpu_share_block("InstanceMatrices", zox_instance_matrices_binding);
     zox_components_rendering3(world);
     zox_systems_basics3(world);

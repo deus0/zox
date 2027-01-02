@@ -159,6 +159,49 @@ static void studio_time_meshes(ecs* world, entity vox, byte depth) {
     fflush(stdout);
 }
 
+static void studio_spawn_model(ecs* world, Studio* studio) {
+    studio->model = spawn_vox_lods(world, 0, "studio_model", studio->depth, NULL);
+    zox_setv(studio->model, Color, ((color) { 196, 150, 104, 255 }));
+    zox_setv(studio->model, Seed, 1);
+    set_block_vox_graph(world, studio->model, studio->graph);
+}
+
+// instances of its mesh, in a square, and how far to look from to see them
+static void studio_spawn_copies(ecs* world, Studio* studio, entity mesh) {
+    float3 low, high;
+    mesh_box(world, mesh, &low, &high);
+    const float wide = fmaxf(fmaxf(-low.x, high.x), fmaxf(-low.z, high.z)) * 1.4142f;
+    const int2 window = zox_getv(main_app, WindowSize);
+    studio->look = (float2) { (low.y + high.y) * 0.5f, fmaxf(high.y - low.y, 2 * wide * window.y / window.x) * 1.3f };
+    for (int j = 0; j < studio->across * studio->across; j++) {
+        const entity copy = zox_ins(world, prefab_renderer_instance);
+        zox_set_link(world, copy, InstanceLink, mesh);
+        zox_setv(copy, Position3D, ((float3) { (j % studio->across - studio->across / 2) * wide * 2, (j / studio->across - studio->across / 2) * wide * 2, 0 }));
+        studio->shown = j == studio->across * studio->across / 2 ? copy : studio->shown;
+    }
+    studio->look.y *= studio->across;
+    if (studio->turn) {
+        const float cube = zox_getv(studio->model, BlockScale) * octree_size(zox_getv(studio->model, NodeDepth));
+        const float3 size = float3_scale(int3_to_float3(zox_getv(studio->model, ChunkSize)), zox_getv(studio->model, BlockScale));
+        studio->middle = (float3) { (cube - size.x) * 0.5f, 0, (cube - size.z) * 0.5f };
+        studio->look = (float2) { studio_turn_at * cube - size.y * 0.5f, studio_turn_tall * cube };
+        zox_log("[studio] its cube [%f], the mesh of it [%f %f %f]", cube, size.x, size.y, size.z);
+    }
+}
+
+// drawn, it has its light box made: nothing is timed nor pictured till it is there
+static byte studio_is_lit(ecs* world, const Studio* studio) {
+    return !zox_studio_light || zox_getv(studio->model, LightVolumeGPULink);
+}
+
+static void studio_pose(ecs* world, const Studio* studio) {
+    const float4 turned = quaternion_from_axis_angle((float3) { 0, 1, 0 }, studio->angle * degreesToRadians);
+    zox_setv(studio->shown, Rotation3D, turned);
+    if (studio->turn) {
+        zox_setv(studio->shown, Position3D, float3_scale(float4_rotate_float3(turned, studio->middle), -1));
+    }
+}
+
 // its graph read, then its model made, then an instance of its mesh, then turned
 void studio_system(iter* it) {
     zox_sys_on_begin();
@@ -172,10 +215,7 @@ void studio_system(iter* it) {
             continue;
         }
         if (!studio->model) {
-            studio->model = spawn_vox_lods(world, 0, "studio_model", studio->depth, NULL);
-            zox_setv(studio->model, Color, ((color) { 196, 150, 104, 255 }));
-            zox_setv(studio->model, Seed, 1);
-            set_block_vox_graph(world, studio->model, studio->graph);
+            studio_spawn_model(world, studio);
             continue;
         }
         if (!zox_valid(studio->model) || zox_has(studio->model, Generating)) {
@@ -186,30 +226,11 @@ void studio_system(iter* it) {
             if (!zox_valid(mesh) || zox_has(mesh, BuildMesh) || !mesh_index_count(world, mesh)) {
                 continue;
             }
-            float3 low, high;
-            mesh_box(world, mesh, &low, &high);
-            const float wide = fmaxf(fmaxf(-low.x, high.x), fmaxf(-low.z, high.z)) * 1.4142f;
-            const int2 window = zox_getv(main_app, WindowSize);
-            studio->look = (float2) { (low.y + high.y) * 0.5f, fmaxf(high.y - low.y, 2 * wide * window.y / window.x) * 1.3f };
-            for (int j = 0; j < studio->across * studio->across; j++) {
-                const entity copy = zox_ins(world, prefab_renderer_instance);
-                zox_set_link(world, copy, InstanceLink, mesh);
-                zox_setv(copy, Position3D, ((float3) { (j % studio->across - studio->across / 2) * wide * 2, (j / studio->across - studio->across / 2) * wide * 2, 0 }));
-                studio->shown = j == studio->across * studio->across / 2 ? copy : studio->shown;
-            }
-            studio->look.y *= studio->across;
-            if (studio->turn) {
-                const float cube = zox_getv(studio->model, BlockScale) * octree_size(zox_getv(studio->model, NodeDepth));
-                const float3 size = float3_scale(int3_to_float3(zox_getv(studio->model, ChunkSize)), zox_getv(studio->model, BlockScale));
-                studio->middle = (float3) { (cube - size.x) * 0.5f, 0, (cube - size.z) * 0.5f };
-                studio->look = (float2) { studio_turn_at * cube - size.y * 0.5f, studio_turn_tall * cube };
-                zox_log("[studio] its cube [%f], the mesh of it [%f %f %f]", cube, size.x, size.y, size.z);
-            }
+            studio_spawn_copies(world, studio, mesh);
             zox_log("[studio] it is there, [%i] triangles", mesh_index_count(world, mesh) / 3);
             fflush(stdout);
         }
-        // drawn, it has its light box made: nothing is timed nor pictured till it is there
-        if (zox_studio_light && !zox_getv(studio->model, LightVolumeGPULink)) {
+        if (!studio_is_lit(world, studio)) {
             continue;
         }
         if (studio->times) {
@@ -233,11 +254,7 @@ void studio_system(iter* it) {
             studio_turn(studio);
         }
         studio->angle += studio->spin * fminf((float) delta_time, 0.05f);
-        const float4 turned = quaternion_from_axis_angle((float3) { 0, 1, 0 }, studio->angle * degreesToRadians);
-        zox_setv(studio->shown, Rotation3D, turned);
-        if (studio->turn) {
-            zox_setv(studio->shown, Position3D, float3_scale(float4_rotate_float3(turned, studio->middle), -1));
-        }
+        studio_pose(world, studio);
     }
     zox_sys_on_end();
 } zoxd_system(studio_system);

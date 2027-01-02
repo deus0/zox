@@ -14,7 +14,7 @@ void on_destroyed_LightVolumeGPULink(iter* it) {
     }
 }
 
-// what's drawn asks for its model's box, once since its voxels changed (models/dbg/light_volume.c makes it); what it has of it now
+// what's drawn asks for its model's box, once since its voxels changed (lights/studio/sys/light_volume.c makes it); what it has of it now
 static inline guint light_volume_ask(ecs* world, entity model) {
     if (!zox_valid(model) || !zox_has(model, LightVolumeGPULink)) {
         return 0;

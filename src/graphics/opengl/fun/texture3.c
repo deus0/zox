@@ -1,10 +1,5 @@
-// a box of bytes the shaders read by place, rgba, no filter: 0 where there are none (gles2)
+// a box of bytes the shaders read by place, rgba, no filter
 static inline guint zox_gpu_texture3_make(int3 size, const void* rgba) {
-#ifdef zox_gles2
-    (void) size;
-    (void) rgba;
-    return 0;
-#else
     guint id = 0;
     glGenTextures(1, &id);
     glBindTexture(GL_TEXTURE_3D, id);
@@ -17,14 +12,11 @@ static inline guint zox_gpu_texture3_make(int3 size, const void* rgba) {
     glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
     glBindTexture(GL_TEXTURE_3D, 0);
     return id;
-#endif
 }
 
 static inline void zox_gpu_bind_texture3(guint id) {
-#ifndef zox_gles2
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_3D, id);
-#endif
 }
 
 static inline void zox_gpu_dispose_texture3(guint id) {

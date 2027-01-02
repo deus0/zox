@@ -13,7 +13,9 @@ in vec3 key;
 in vec3 fill;
 in vec3 above;
 in float against;
+in vec3 eye;
 flat in float faded;
+flat in float least;
 in float split_side;        // behind the plane it is cut at (MeshSplit): under 0
 uniform float shadows;      // 1: its own soft shadows too
 uniform float is_smooth;     // 1: its surface runs between the voxels (meshing/marching3), its light too
@@ -69,26 +71,32 @@ void main() {
     if (split_side < 0.0 || zox_faded(faded)) {
         discard;
     }
-    // the face's own way: across its slopes on the screen, out of what's solid
-    vec3 face = cross(dFdx(place), dFdy(place));
-    vec3 most = abs(face);
-    face = most.x > most.y && most.x > most.z ? vec3(1.0, 0.0, 0.0) : most.y > most.z ? vec3(0.0, 1.0, 0.0) : vec3(0.0, 0.0, 1.0);
+    // the face's own way: across its slopes on the screen, to the side it's seen from
+    vec3 slant = cross(dFdx(place), dFdy(place));
+    slant *= dot(slant, eye) < 0.0 ? -1.0 : 1.0;
+    vec3 most = abs(slant);
+    vec3 face = most.x > most.y && most.x > most.z ? vec3(sign(slant.x), 0.0, 0.0) : most.y > most.z ? vec3(0.0, sign(slant.y), 0.0) : vec3(0.0, 0.0, sign(slant.z));
     vec4 here = is_smooth > 0.5 ? voxels_round(place) : vec4(0.0);
     bool between = here.a >= SURFACE;
+    // solid on both its sides where its body isn't bent: a bend opened it, so what was worked out there is another's
+    bool opened = !between && voxel(place - face * 0.5).a > 0.0 && voxel(place + face * 0.5).a > 0.0;
     // the voxel it's the face of: a far mesh is coarser than the box, its is a few voxels in or out
-    vec3 way = face, at = place;
+    vec3 at = place - face * 0.5;
     for (int i = 0; i < 8 && here.a < SURFACE; i++) {
-        face = (i & 1) == 0 ? way : -way;
-        at = place - face * (float(i / 2) + 0.5);
+        at = place - face * ((i & 1) == 0 ? float(i / 2) + 0.5 : -float(i / 2) - 0.5);
         here = voxel(at);
-        here.a = i < 2 && voxel(at + face).a > 0.0 ? 0.0 : here.a;
     }
     if (here.a < SURFACE) {
         here = vec4(face * 0.5 + 0.5, 0.8);
     }
     vec3 slope = here.rgb * 2.0 - 1.0;
+    float open = max(least, (here.a * 255.0 - 2.0) / 253.0);
+    if (opened) {
+        slope = dot(slope, face) < 0.0 ? face : slope;
+    } else if (dot(normalize(slope), normalize(slant)) < -0.75) {
+        slope = -slope;         // a sheet's other side, seen straight on
+    }
     vec3 normal = normalize(between ? slope : slope * 0.92 + face * 0.08);
-    float open = max(0.0, (here.a * 255.0 - 2.0) / 253.0);
     vec3 sun = normalize(key);
     float toward = dot(normal, sun);
     float shadow = shadows < 0.5 ? 1.0 : dot(slope, sun) > -0.1 ? sun_seen((between ? place : floor(at) + 0.5) + slope * 2.2, sun) : 0.0;
