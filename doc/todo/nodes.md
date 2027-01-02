@@ -26,6 +26,9 @@ The example the others follow, made right before they start:
 - [ ] a kind told in one place: its function, its pins and their defaults. Today voronoi's are in three files (nod/noise.c, its line in io/lines.c, its pin's
   name again in ins/block_graphs.c)
 - [ ] its [pins](#pins) the new way: held (2027-01-02), the 8 tags the blocks use are read in 12 modules, so a pass of its own and not a part of this
+- [ ] `ModelDraw` gone: nine values about a model handed to what draws as one struct, kept among the components (com) though it isn't one. Left as it is for now
+  (2027-01-02). One way: every kind a step (`ModelNodeStep`) that gets its own voxels, lock and random state from helpers in fun/block.c, so `ModelNodeDraw`
+  goes too
 
 ## Then the other modules
 In this order, each kind's function on its tag, in the module's `nod` folder:
