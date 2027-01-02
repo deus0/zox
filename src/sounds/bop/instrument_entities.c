@@ -22,7 +22,7 @@ void spawn_instrument_graphs(ecs* world) {
     sound_graph_organ = instrument_graph(world, instrument_organ);
 }
 
-// its base sound, generated next (instrument_generate_system, or by its graph: instrument_graph_system)
+// its base sound, generated next (instrument_generate_system, or by its graph: sound_graph_system)
 entity spawn_instrument_sound(ecs* world, entity instrument, byte type, byte take) {
     const uint length = instrument_base_length(type);
     SoundData data = { length, soundpool_alloc(length) };
@@ -36,9 +36,8 @@ entity spawn_instrument_sound(ecs* world, entity instrument, byte type, byte tak
     zox_set_ptr(e, SoundData, data);
     const entity graph = instrument_graph(world, type);
     if (graph) {
-        graph_stack(world, graph);  // compiled here, on the main thread: its runs on workers only read it
-        zox_set_link(world, e, NodeGraphLink, graph);
-        zox_add(e, GenerateInstrumentGraph);
+        spawn_node_run(world, e, graph, prefab_sound_passed, 0);
+        zox_add(e, GenerateSoundGraph);
     } else {
         zox_add(e, GenerateInstrument);
     }

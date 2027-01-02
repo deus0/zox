@@ -24,7 +24,7 @@ typedef struct {
     byte set;
 } StackSlot;                // a run's own value of a graph variable, at the variable's place (GraphStack variables)
 
-typedef struct StackRun {
+struct StackRun {
     ecs* world;
     const StackStep* step;
     const StackSlot* values;    // by its stack's variables' places, count of them (0: none of its own)
@@ -32,7 +32,8 @@ typedef struct StackRun {
     entity own;             // its holder (a model): its own variables (node_variable_own) in place of its graph's
     const GraphStack* stack;    // its steps' (an off chain target compiled by it: node_repeat_target)
     const struct StackRun* outer;   // the run of the graph this one's is in (fun/sub.c), 0 if it's in none
-} StackRun;
+    const entity* made;     // the entity each of its stack's steps makes (fun/run.c), NULL for a module's own runner
+};
 
 // variable's place in stack's variables, one on: 0 if it isn't one (or there's no stack)
 byte graph_stack_variable(const GraphStack* stack, entity variable) {
@@ -188,13 +189,19 @@ const void* stack_input(const StackRun* run, entity role, entity type) {
     return stack_input_of(run, &input, type);
 }
 
-// the entity run's step's input role references (ValueLink: a shape), 0 if none: the run's own (.e), its holder's
+static entity node_run_made(const StackRun* run, entity node);      // run.c
+
+// the entity run's step's input role references: what the node it's wired to made (run.c), else a variable's or its own
+//  (ValueLink: a shape), 0 if none: the run's own (.e), its holder's
 //  own, else its source's, as stack_input
 entity stack_input_link(const StackRun* run, entity role) {
     ecs* world = run->world;
     const StackInput input = stack_input_find(run, role);
     if (!input.source) {
         return 0;
+    }
+    if (run->made && zox_has(input.source, NodeOutput)) {
+        return node_run_made(run, zox_get_parent(world, input.source));
     }
     const StackData* slot = stack_input_slot(run, &input);
     if (slot) {

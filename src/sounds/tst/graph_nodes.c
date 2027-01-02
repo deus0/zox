@@ -8,7 +8,7 @@
 #define zox_tst_nodes_frequency 441.0f
 enum { tst_saw, tst_saw_half, tst_pulse, tst_noise, tst_noise_seed, tst_envelope, tst_low_under, tst_low_over, tst_band_at,
     tst_band_over, tst_wobble, tst_sweep, tst_sweep_saw, tst_nodes_end };
-static entity zox_tst_node_graphs[tst_nodes_end];
+static entity zox_tst_node_graphs[tst_nodes_end], zox_tst_node_runs[tst_nodes_end];
 
 static entity zox_tst_node_graph(ecs* world, int kind) {
     const entity graph = spawn_sound_graph(world, "tst_sound_node");
@@ -44,19 +44,27 @@ static entity zox_tst_node_graph(ecs* world, int kind) {
 }
 
 byte zox_tst_sound_graph_nodes_ready(ecs* world) {
-    if (!zox_tst_node_graphs[0]) {
-        for (int i = 0; i < tst_nodes_end; i++) {
+    if (zox_tst_node_runs[0]) {
+        return 1;
+    }
+    const byte made = zox_tst_node_graphs[0] != 0;      // the graphs first, their runs the frame after
+    for (int i = 0; i < tst_nodes_end; i++) {
+        if (made) {
+            zox_tst_node_runs[i] = spawn_sound_run(world, zox_tst_node_graphs[i], zox_tst_nodes_frequency, sound_sample_rate, 0);
+        } else {
             zox_tst_node_graphs[i] = zox_tst_node_graph(world, i);
         }
-        return 0;
     }
-    return 1;
+    return 0;
 }
 
 static void zox_tst_node_samples(ecs* world, int kind, float frequency, float* samples) {
-    graph_stack(world, zox_tst_node_graphs[kind]);
-    zox_tst_check(sound_graph_samples(world, zox_tst_node_graphs[kind], frequency, samples, sound_sample_rate),
-        "graph [%i] didn't run", kind);
+    zox_setm(zox_tst_node_runs[kind], SoundFrequency, frequency);
+    const SoundData* made = zox_tst_sound_run(world, zox_tst_node_runs[kind]);
+    zox_tst_check(made != NULL, "graph [%i] didn't run", kind);
+    if (made) {
+        memcpy(samples, made->value, sound_sample_rate * sizeof(float));
+    }
 }
 
 static void zox_tst_sample(const char* name, const float* samples, uint j, float expected) {

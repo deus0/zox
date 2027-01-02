@@ -38,11 +38,10 @@ The example the others follow, made right before they start:
 In this order, each kind's function on its tag, in the module's `nod` folder:
 - [ ] sounds (`sound_step`, 10 kinds), next, as the cleaner example (2027-01-02). A commit each, every graph's samples the same as before:
   - [x] a test that runs all 10 kinds and fails for a new one without a case (tst sound_kinds, 2027-01-02)
-  - [x] each kind's function on its tag, a hook (`SoundNodeStep`), in a `nod` folder ([sounds/nod](../../src/sounds/nod/_.c)). Their shared input reading is
-    in fun/signal.c. `SoundStep` goes with the one runner, below (2027-01-02)
-  - [ ] no wave for each node: one is written over by the node that reads it last (a mix over its first input), by places found from the links as
-    the run begins. The synths need 2 or 3 at once, not 6 to 13 (counted 2027-01-02: the pad 4 MB, not 15). A sine reads its pitch after it writes its sample: the other way round
-    first. The preview still keeps each node's
+  - [x] each kind's function on its tag, a hook, in a `nod` folder ([sounds/nod](../../src/sounds/nod/_.c)). Their shared input reading is
+    in fun/signal.c (2027-01-02)
+  - [x] run by nodes' runner, `SoundNodeStep` and `SoundStep` gone (2027-01-02, [how](../modules/nodes.md#the-runner)). No wave for each node: an entity is
+    written over by the node that reads it last, the synths' 6 to 13 nodes have 2 or 3. The preview still keeps each node's, made on a worker now
   - [ ] a graph run both ways, node by node and by its stack, the same samples
   - [ ] its 12 pin tags gone, the new way: `src/nodes` and the editor first, only the editor reads them besides
   - [ ] the old recipes as graphs (2027-01-02): the commented ones in sounds/bop/unsorted.c (a breathy mix of saw, triangle and noise, sine and square
@@ -61,9 +60,9 @@ Then, as they change when things run, agreed on first:
   runs one: models (sys/stack.c), textures (sys/draw.c, sys/sub.c, ins/group.c), sounds (sys/graph.c), items (consumables/ins/graph.c), levels (fun/build.c,
   twice) and the builder (fun/steps_graph.c). A graph in a graph is done
   three ways (`ModelGraphNode`, `LevelGraphNode`, `NodeGraphNode`). A frame's budget and a repeat are shared already, asked for by each. Nodes runs the steps and
-  calls a kind's function, a module has only its kinds and what starts a run. Sounds first
-  - one hook for every module's kinds, `NodeStep`, given only the run: no struct a module (decided 2027-01-02). `SoundStep`, `ModelDraw` and the
-    builder's `builder_step` go, `SoundNodeStep` and `ModelNodeStep` become it
+  calls a kind's function, a module has only its kinds and what starts a run. Sounds are on it ([how](../modules/nodes.md#the-runner)), the others to come
+  - one hook for every module's kinds, `NodeStep`, given only the run: no struct a module (decided 2027-01-02). `ModelDraw` and the
+    builder's `builder_step` go, `ModelNodeStep` becomes it
   - a kind's function gets its data through its node's links: the runner's own value of what a pin is linked to, else the graph's default, else the pin's.
     `stack_input` does this for variables, outputs are to be the same
   - what's being made is an entity of its own, passed along the links (decided 2027-01-02), not components on the runner: it has its variables and
@@ -73,6 +72,8 @@ Then, as they change when things run, agreed on first:
     entity changes its components, and can't be kept a frame, saved or shown
   - a node that makes one is the same for every module, "new entity": its "prefab" input is what it's made of, a variable or its own (`ValueLink`), its output
     the entity. Or a variable has one that's there already, as an instrument's sound is. The prefab says what's on it, so what it may be wired to
+  - so far the prefab is given by what starts the run, and what nodes pass along isn't drawn as nodes of its own. The variable and the "new entity" node
+    come with the first graph that has to choose
   - one made in a system isn't there till the merge after: what a run needs is made as it begins, as many as its links say, those nothing keeps
     deleted as it ends. Kept ones get `NodeGraphOutput`
   - a number a node works out is on the runner, or only in the run's slots when nothing needs it past the call (a number node's are)

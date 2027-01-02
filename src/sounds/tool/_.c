@@ -12,7 +12,7 @@ static entity sound_tool_start(ecs* world, NodegraphToolRun* run) {
 }
 
 static byte sound_tool_ready(ecs* world, entity preview) {
-    return zox_has(preview, StackSnapshots);
+    return zox_has(preview, StackSnapshots) && !zox_has(preview, Generating);
 }
 
 static byte sound_tool_collect(ecs* world, NodegraphToolRun* run) {

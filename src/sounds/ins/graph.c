@@ -220,3 +220,13 @@ void spawn_sound_graphs(ecs* world) {
     add_graph_node_kind("mix", zox_id(SoundGraph), spawn_sound_mix_default);
     add_graph_node_kind("output", zox_id(SoundGraph), spawn_sound_output_default);
 }
+
+// a sound to be made by graph at a frequency, length samples: run by node_run, or sound_graph_system (GenerateSoundGraph)
+entity spawn_sound_run(ecs* world, entity graph, float frequency, uint length, byte snapshots) {
+    const entity e = zox_new();
+    SoundData data = { length, soundpool_alloc(length) };
+    zox_set_ptr(e, SoundData, data);
+    zox_set(e, SoundFrequency, { frequency });
+    spawn_node_run(world, e, graph, prefab_sound_passed, snapshots);
+    return e;
+}

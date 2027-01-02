@@ -1,7 +1,8 @@
 // tst: sound_graph_synths, each synth's base sound made by its graph (ins/synth_graphs.c) sounds as its function's
-//  - the synths spawned alone, their base sounds made by instrument_graph_system
+//  - the synths spawned alone, their base sounds made by sound_graph_system
 //  - bass, glass, pad and wind: every sample the function's; lead: its vibrato fades in along another curve, so each
 //    half second's pitch and level are compared
+//  - each the same made with an entity a node as with the few it needs, and those gone once it is made
 //  - no graph written by its run
 //  - to listen to (listen.c): <name>_graph.wav and <name>_c.wav, 3 seconds of its base's note
 //  - tst: perf_sound_graphs, a base sound's cost by its function and by its graph, and what the graph holds as it runs
@@ -10,7 +11,7 @@
 static const byte zox_tst_synths[] = { instrument_synth_bass, instrument_synth_glass, instrument_synth_pad,
     instrument_synth_lead, instrument_synth_wind };
 #define zox_tst_synths_count ((int) (sizeof(zox_tst_synths) / sizeof(zox_tst_synths[0])))
-static entity zox_tst_synth_entities[zox_tst_synths_count];
+static entity zox_tst_synth_entities[zox_tst_synths_count], zox_tst_synth_kept[zox_tst_synths_count];
 static char* zox_tst_synth_texts[zox_tst_synths_count];
 
 byte zox_tst_sound_graph_synths_ready(ecs* world) {
@@ -19,6 +20,8 @@ byte zox_tst_sound_graph_synths_ready(ecs* world) {
         for (int i = 0; i < zox_tst_synths_count; i++) {
             zox_tst_synth_texts[i] = zox_tst_graph_text(world, instrument_graph(world, zox_tst_synths[i]), "graph_before.txt");
             zox_tst_synth_entities[i] = spawn_instrument(world, holder, zox_tst_synths[i], 0);
+            zox_tst_synth_kept[i] = spawn_sound_run(world, instrument_graph(world, zox_tst_synths[i]),
+                instrument_base_frequency(zox_tst_synths[i]), instrument_base_length(zox_tst_synths[i]), 1);
         }
         return 0;
     }
@@ -71,6 +74,11 @@ void zox_tst_sound_graph_synths_check(ecs* world) {
         } else {
             zox_tst_check(differ < 0.001f * peak, "[%s]'s base sound is up to [%.4f] from its function's", name, differ);
         }
+        const SoundData* kept = zox_tst_sound_run(world, zox_tst_synth_kept[i]);
+        zox_tst_check(kept && kept->length == base->length && !memcmp(kept->value, base->value, base->length * sizeof(float)),
+            "[%s] differs with an entity a node", name);
+        zox_tst_check(!zox_get_child_by_id(world, instrument_base_entity(world, zox_tst_synth_entities[i]), zox_id(NodePassed)),
+            "[%s] still has what its nodes passed along", name);
         zox_tst_graph_unchanged(world, graph, zox_tst_synth_texts[i]);
         // the same note by each
         char file[64];
@@ -85,13 +93,26 @@ void zox_tst_sound_graph_synths_check(ecs* world) {
     }
 }
 
+static entity zox_tst_perf_runs[instrument_end];
+
+static byte zox_tst_perf_sound_graphs_ready(ecs* world) {
+    if (zox_tst_perf_runs[instrument_organ]) {
+        return 1;
+    }
+    for (byte type = instrument_none + 1; type < instrument_end; type++) {
+        const entity graph = instrument_graph(world, type);
+        zox_tst_perf_runs[type] = graph ? spawn_sound_run(world, graph, instrument_base_frequency(type), instrument_base_length(type), 0) : 0;
+    }
+    return 0;
+}
+
 // the quickest of a few runs, ms
-static double zox_tst_sound_graph_ms(ecs* world, byte type, entity graph, float* samples, uint length) {
+static double zox_tst_sound_graph_ms(ecs* world, byte type, entity run, float* samples, uint length) {
     double best = 1e6;
     for (int i = 0; i < 5; i++) {
         const double start = get_time_ms();
-        if (graph) {
-            sound_graph_samples(world, graph, instrument_base_frequency(type), samples, length);
+        if (run) {
+            node_run(world, run);
         } else {
             instrument_base_samples(type, instrument_base_frequency(type), samples, length);
         }
@@ -109,14 +130,15 @@ void zox_tst_perf_sound_graphs_check(ecs* world) {
         const uint length = instrument_base_length(type);
         float* samples = malloc(length * sizeof(float));
         const byte nodes = graph_stack(world, graph)->count;
+        const int sounds = zox_get_children_count_by_id(world, zox_tst_perf_runs[type], zox_id(NodePassed)) + 1;
         char what[64];
         snprintf(what, sizeof(what), "%s_function", instruments[type].name);
         zox_tst_perf(what, zox_tst_sound_graph_ms(world, type, 0, samples, length), "ms");
         snprintf(what, sizeof(what), "%s_graph", instruments[type].name);
-        zox_tst_perf(what, zox_tst_sound_graph_ms(world, type, graph, samples, length), "ms");
+        zox_tst_perf(what, zox_tst_sound_graph_ms(world, type, zox_tst_perf_runs[type], samples, length), "ms");
         snprintf(what, sizeof(what), "%s_memory", instruments[type].name);
-        zox_tst_perf(what, nodes * length * sizeof(float) / (1024.0 * 1024.0), "mb");
-        zox_log("[tst] [%s] [%i] nodes, [%.2fs]", instruments[type].name, nodes, length / sample_rate_f);
+        zox_tst_perf(what, sounds * length * sizeof(float) / (1024.0 * 1024.0), "mb");
+        zox_log("[tst] [%s] [%i] nodes, [%i] sounds at once, [%.2fs]", instruments[type].name, nodes, sounds, length / sample_rate_f);
         free(samples);
     }
 }
@@ -124,7 +146,7 @@ void zox_tst_perf_sound_graphs_check(ecs* world) {
 void zox_tsts_sound_graph_synths() {
     zox_tst_add("sound_graph_synths", zox_tst_sound_graph_synths_ready, zox_tst_sound_graph_synths_check, 30);
     zox_tst_set_setup("sound_graph_synths", NULL, 1);
-    zox_tst_add("perf_sound_graphs", zox_tst_sound_instruments_ready, zox_tst_perf_sound_graphs_check, 60);
+    zox_tst_add("perf_sound_graphs", zox_tst_perf_sound_graphs_ready, zox_tst_perf_sound_graphs_check, 60);
     zox_tst_set_setup("perf_sound_graphs", NULL, 1);
     zox_tst_set_perf("perf_sound_graphs");
 }

@@ -21,7 +21,7 @@ A rough map of the content built from graphs, to see what a change to nodes touc
 | Blocks from blueprints | a block's model, its faces baked | models/ins/block_blueprint.c | `spawn_realm_block_blueprint` |
 | Items (cookies) | spawn vox (its blueprint to a model variable), bake texture (the model to a texture variable, at its icon depth), spawn item (PinA model, PinB texture), consumable (its stat and value) | [items/consumables/ins/graph.c](../../src/items/consumables/ins/graph.c), from [zoxel/src/items/sys/food.c](https://github.com/deus0/zoxel/blob/master/src/items/sys/food.c) | `item_graph_run`, its stack all at once as the realm's items step calls it (the item there that frame) |
 | Models' icons (cookies, potions, coins, swords, body parts, gear) | clear, glow, model bake, shade, outline ([below](#model-icons)) | [meshing3/pre/model_icon.c](../../src/meshing/meshing3/pre/model_icon.c) | each icon's texture its stack, once its model is made ([textures/sys/draw.c](../../src/textures/sys/draw.c)) |
-| The organ's base sound | oscillators and a mix ([audio.md](audio.md#sound-graphs)) | [sounds/ins/graph.c](../../src/sounds/ins/graph.c) | its stack, once a realm ([sounds/sys/graph.c](../../src/sounds/sys/graph.c)) |
+| Instruments' base sounds (the organ, the synths) | oscillators, filters and mixes ([audio.md](audio.md#sound-graphs)) | [sounds/ins/graph.c](../../src/sounds/ins/graph.c), synth_graphs.c | nodes' runner ([fun/run.c](../../src/nodes/fun/run.c)), once a realm ([sounds/sys/graph.c](../../src/sounds/sys/graph.c)) |
 | Generic models | a type's graph | [models/fun/nodegraph.c](../../src/models/fun/nodegraph.c) | its stack, on each model ([models/sys/stack.c](../../src/models/sys/stack.c)) |
 
 Icons of blueprint models (item icons) wait on their graphs: an icon is drawn once its model's `Generating` is gone. Each is a `NodeGraph` entity (models: `spawn_model_graph`, dialogues: `spawn_dialogue_tree_texts` and the quest
@@ -37,17 +37,30 @@ There are two ways to run one, and both stay (decided 2027-01-02):
 | What it is | a process at one node at a time, `Begin` as it gets to each | the same graph compressed for speed: its steps in a list (`GraphStack`), its pins' sources found once |
 | For | what takes time or waits: talk, quests | many small steps at once: textures, models, sounds |
 | Costs | commands and frames for each node | nothing added for each step |
-| Code | [sys/next.c](../../src/nodes/sys/next.c) | [fun/stack.c](../../src/nodes/fun/stack.c), run by each module's system |
+| Code | [sys/next.c](../../src/nodes/sys/next.c) | [fun/stack.c](../../src/nodes/fun/stack.c), run by [fun/run.c](../../src/nodes/fun/run.c) for sounds, by each other module's own system till it's moved there |
 
 - A stack is made from its graph and made again after an edit. It's never saved, and nothing is only in it
 - **What a kind does is on its kind's tag**, as how it's written is (`NodeLine`), so either way finds the same function there:
-  a number node's sum (`NodeNumber`), a model node's step (`ModelNodeStep`), and what it draws, if that's voxels (`ModelNodeDraw`)
+  any module's (`NodeStep`, sounds the first to use it), a number node's sum (`NodeNumber`), a model node's step (`ModelNodeStep`) and what it draws
+  (`ModelNodeDraw`), both to become `NodeStep`
 - A module's kinds are in its `nod` folder, a file each: its tag and what it does. `nod/_.c` lists them, each with its function, as
   `eve/_.c` does events
 - So far that's the 35 block kinds ([models/nod](../../src/models/nod/_.c)), sounds ([sounds/nod](../../src/sounds/nod/_.c)) and the number nodes. The other
   model nodes and the textures' are still found by asking a node for each kind by turns
 - Still to come: model and texture graphs node by node (nothing of theirs hears `Begin`, so they need their stack today), and
   the heavy kinds on worker threads, as wfc and wear are ([todo/nodes.md](../todo/nodes.md))
+
+### The runner
+
+[fun/run.c](../../src/nodes/fun/run.c) (2027-01-02): one for every module, sounds the first on it ([todo](../todo/nodes.md#then-the-other-modules)).
+
+- **The runner** is the entity the graph runs on (`NodeGraphLink`), an instrument's sound. What the graph makes is made on it
+- **A node's function** (`NodeStep`) is given only the run. It follows its input's link (`stack_input_link`) to the entity a node before it made, or reads a
+  number (`stack_input`): the runner's own, else the graph's, else the pin's. It makes the entity it's given (`node_run_making`)
+- **What nodes pass along** are entities under the runner (`NodePassed`), of a prefab that what starts the run gives. Only as many as are read at once: the synths'
+  6 to 13 nodes need 2 or 3, the runner's own among them. So a kind may be writing over what it reads
+- `spawn_node_run` makes them, a frame before `node_run`, as one made in a system isn't there till the merge after. `node_run_end` deletes them
+- A preview has one for each node, its snapshot
 
 ## Who has the data
 Entities do, and nothing else keeps a copy of it (decided 2027-01-02). A stack knows where a value is, never the value:
@@ -66,9 +79,9 @@ Entities do, and nothing else keeps a copy of it (decided 2027-01-02). A stack k
   is what says it
 - Processes do this already. Model runs don't yet: a palette's range and dark, a size node's size and the random state are only in `ModelRun`, and
   the nodes after take the latest ([todo](../todo/nodes.md#blocks-first))
-- What lasts longer than the call it's made in is on an entity. Memory used within one call and freed by it is no copy: a sound's waves
-  between its nodes, all made in one run, only the sound made kept
-- No copy for each pin: a node changes what it reads in place when nothing after it reads that, as textures' do (`InPlaceLink`). One that's read by
+- What lasts longer than the call it's made in is on an entity. Memory used within one call and freed by it is no copy. A sound's waves between its
+  nodes are entities all the same, so that they're passed by links as all else is
+- No copy for each pin: a node changes what it reads in place when nothing after it reads that, as textures' do (`InPlaceLink`) and the runner does. One that's read by
   more than one node is kept till the last of them has
 - An editor's preview keeps them all, a snapshot entity for each node (`StackSnapshots`), so each can be seen and played
 

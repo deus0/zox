@@ -10,7 +10,7 @@
 //  - songs as they play now, 60 frames a second: each note read from its base sound a stretch a frame (mix/note.c),
 //      against copied whole as it starts, then the copy read a stretch a frame
 //  - run: bash bsh/tst.sh sound_costs (--release for release numbers)
-static entity zox_tst_costs_instruments;
+static entity zox_tst_costs_instruments, zox_tst_costs_organ;
 static int zox_tst_costs_fallbacks;
 
 // ms to generate a note, from its instrument in holder (0: by its function)
@@ -131,7 +131,7 @@ static inline void zox_tst_costs(ecs* world, entity holder, const char* prefix, 
         instrument_base_samples(instrument_organ, frequency, samples, length);
         zox_tst_perf("base_organ_function", get_time_ms() - t, "ms");
         t = get_time_ms();
-        sound_graph_samples(world, sound_graph_organ, frequency, samples, length);
+        node_run(world, zox_tst_costs_organ);
         zox_tst_perf("base_organ_graph", get_time_ms() - t, "ms");
         zox_tst_perf("base_sounds_slowest", slowest, "ms");
         zox_tst_perf("base_sounds_total", total, "ms");
@@ -304,6 +304,8 @@ static inline void zox_tst_costs_notes(ecs* world, entity holder, float* samples
 byte zox_tst_sound_costs_ready(ecs* world) {
     if (!zox_tst_costs_instruments) {
         zox_tst_costs_instruments = spawn_instruments(world, 0);
+        zox_tst_costs_organ = spawn_sound_run(world, sound_graph_organ, instrument_base_frequency(instrument_organ),
+            instrument_base_length(instrument_organ), 0);
         return 0;
     }
     return zox_tst_instruments_generated(world, zox_tst_costs_instruments);

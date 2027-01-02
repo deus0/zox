@@ -1,5 +1,5 @@
 // Instruments as entities: a holder (Instruments) with an Instrument child a type, each with its base sound, a Sound
-//  child generated once (instrument_generate_system, or its graph: instrument_graph_system), never played itself; a generated sound links its instrument
+//  child generated once (instrument_generate_system, or its graph: sound_graph_system), never played itself; a generated sound links its instrument
 //  (InstrumentLink) and is read from that base sound (mix/note.c)
 //  - a realm's, spawned at its music step (musics), sound_instruments points to the playing realm's holder; without
 //      one (the main menu) sounds generate by their instrument's functions
@@ -80,7 +80,7 @@ entity instrument_base_entity(ecs* world, entity instrument) {
         return 0;
     }
     const entity sound = zox_get_child_by_id(world, instrument, zox_id(Sound));
-    if (!zox_valid(sound) || zox_has(sound, GenerateInstrument) || zox_has(sound, GenerateInstrumentGraph)) {
+    if (!zox_valid(sound) || zox_has(sound, GenerateInstrument) || zox_has(sound, GenerateSoundGraph)) {
         return 0;
     }
     const SoundData* data = zox_get(sound, SoundData);

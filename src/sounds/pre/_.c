@@ -11,6 +11,7 @@ entity prefab_instrument_sound;
 #include "instrument.c"
 #include "sound_generated.c"
 #include "realm_sound.c"
+#include "sound_passed.c"
 entity prefab_sound_filepath;
 
 void spawn_prefabs_sounds(ecs *world) {
@@ -20,6 +21,7 @@ void spawn_prefabs_sounds(ecs *world) {
     prefab_sound = spawn_prefab_sound(world);
     prefab_sound_generated = spawn_prefab_generated_sound(world, prefab_sound);
     prefab_realm_sound = spawn_prefab_realm_sound(world);
+    prefab_sound_passed = spawn_prefab_sound_passed(world);
     prefab_instruments = spawn_prefab_instruments(world);
     prefab_instrument = spawn_prefab_instrument(world);
     prefab_instrument_sound = spawn_prefab_instrument_sound(world);

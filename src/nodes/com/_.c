@@ -61,6 +61,13 @@ typedef struct {
     entity variables[node_stack_variables];   // its graph's variables in order: a run's own values by their place
 } GraphStack;               // a stacked graph's nodes in order
 zoxc_custom(GraphStack);
+// what a node's kind does, on its tag: given only the run it's in, it gets all it needs by its node's links (fun/run.c)
+typedef struct StackRun StackRun;    // fun/stack.c
+zoxc_function(NodeStep, void, const StackRun*);
+#define zox_node_step(kind, does) \
+    zoxd_tag(kind); \
+    zox_set(zox_id(kind), NodeStep, { does })
+zox_tag(NodePassed);        // under a runner: an entity its nodes pass along, gone as its run ends
 // Pin roles: a pin's tag, its node finds it by (find_node_pin); common ones, a module adds its own (textures: PinTexture)
 zox_tag(PinIn);
 zox_tag(PinOut);
@@ -111,6 +118,8 @@ void zox_components_nodes(ecs* world) {
     zoxd_tag(NodeSnapshot);
     zoxd_nf_link(NodePreviewOriginalLink);
     zoxd_tag(StackSnapshots);
+    zoxd(NodeStep);
+    zoxd_tag(NodePassed);
     zoxd_nf_link(SnapshotOfLink);
     zoxd_tag(NodeOutput);
     zoxd_tag(NodeRun);

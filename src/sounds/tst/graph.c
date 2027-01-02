@@ -1,16 +1,30 @@
 // tst: sound_graph_organ, the organ's base sound made by its graph (ins/graph.c) is its function's (organ_sound)
-//  - an organ spawned alone, its base sound made by instrument_graph_system from the shared graph
-//  - every sample the function's at the base's pitch
+//  - an organ spawned alone, its base sound made by sound_graph_system from the shared graph
+//  - every sample the function's at the base's pitch, and the same with an entity a node as with the few it needs
 //  - a second of it at notes 27, 45 and 63: its pitch within 2% and its level within a quarter of the old note's
 //  - the graph unchanged by its run
 //  - run: bash bsh/tst.sh sound_graph_organ
-static entity zox_tst_organ;
+// e's graph run on it (spawn_sound_run): the sound it makes, NULL if it didn't run
+const SoundData* zox_tst_sound_run(ecs* world, entity e) {
+    if (!node_run(world, e)) {
+        return NULL;
+    }
+    if (!zox_has(e, StackSnapshots)) {
+        return zox_get(e, SoundData);
+    }
+    const GraphStack* stack = zox_get(zox_get_link(world, e, NodeGraphLink), GraphStack);
+    return zox_get(find_node_snapshot(world, e, stack->steps[stack->count - 1].node), SoundData);
+}
+
+static entity zox_tst_organ, zox_tst_organ_run;
 static char* zox_tst_organ_graph_text;
 
 byte zox_tst_sound_graph_organ_ready(ecs* world) {
     if (!zox_tst_organ) {
         zox_tst_organ_graph_text = zox_tst_graph_text(world, sound_graph_organ, "graph_before.txt");
         zox_tst_organ = spawn_instrument(world, zox_new(), instrument_organ, 0);
+        zox_tst_organ_run = spawn_sound_run(world, sound_graph_organ, instrument_base_frequency(instrument_organ),
+            instrument_base_length(instrument_organ), 1);
         return 0;
     }
     zox_tst_waiting = "the organ's base sound";
@@ -23,13 +37,13 @@ void zox_tst_sound_graph_organ_check(ecs* world) {
     const SoundData* base = instrument_base_sound(world, zox_tst_organ);
     float* old = malloc(sound_sample_rate * sizeof(float));
     float* made = malloc(sound_sample_rate * sizeof(float));
-    zox_tst_check(sound_graph_samples(world, sound_graph_organ, instrument_base_frequency(instrument_organ), made,
-        base->length), "the graph didn't run");
+    const SoundData* kept = zox_tst_sound_run(world, zox_tst_organ_run);      // an entity a node
+    zox_tst_check(kept && kept->length == base->length, "the graph didn't run");
     instrument_base_samples(instrument_organ, instrument_base_frequency(instrument_organ), old, base->length);
     float differ = 0, unmade = 0;
     for (uint j = 0; j < base->length; j++) {
         differ = fmaxf(differ, fabsf(base->value[j] - old[j]));
-        unmade = fmaxf(unmade, fabsf(base->value[j] - made[j]));
+        unmade = fmaxf(unmade, fabsf(base->value[j] - kept->value[j]));
     }
     zox_log("[tst] the base sound is at most [%g] from its function's", differ);
     zox_tst_check(differ < 0.0001f, "the base sound is up to [%.4f] from its function's", differ);

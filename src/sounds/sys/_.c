@@ -1,7 +1,7 @@
 #include "process.c"
 #include "generate.c"
-#include "graph.c"
 #include "preview.c"
+#include "graph.c"
 #include "settings.c"
 #include "mix.c"
 #include "play.c"
@@ -49,14 +49,13 @@ void zox_systems_sounds(ecs *world) {
         [none] GenerateInstrument
     );
     zox_system(
-        instrument_graph_system,
+        sound_graph_system,
         zoxp_update,
-        [in] InstrumentType,
         [in] SoundFrequency,
         [in] SoundData,
-        [out] SoundPeaks,
-        [none] Sound,
-        [none] GenerateInstrumentGraph
+        [in] ?InstrumentType,
+        [out] ?SoundPeaks,
+        [none] GenerateSoundGraph
     );
     zox_on_add(
         sound_play_event,
