@@ -18,7 +18,7 @@ Code to restructure, cleanup and optimizations. New features are in [next.md](ne
 
 ## Systems idle on the main thread
 
-- 15 systems of the engine run on the main thread and neither create nor draw (2026-12-29, `bash bsh/lint/style.sh --list mainthread src`, 11 off the
+- 13 systems of the engine run on the main thread and neither create nor draw (2027-01-02, `bash bsh/lint/style.sh --list mainthread src`, 11 off the
   list since 36: ten moved, one the lint now knows creates, `zox_ins`). A reason is written beside each in its `zox_system_1`. Each goes to
   `zoxp_update` on the workers once its reason is answered ([rules](../engine/systems.md))
   - Moved (2026-12-29, 22): load bar and chunks text, icon shine end, follow pose, zoxball pose, pal slot once, levels raise, quantity zero,
@@ -30,15 +30,17 @@ Code to restructure, cleanup and optimizations. New features are in [next.md](ne
     its list locks itself), dungeon cores' blocks (`zoxp_follow`, the chunk's queue locked), the profiler's frame samples (`zoxp_update`,
     its plots read them in `zoxp_contacts`), timed events (`zoxp_cleanup`, the call made by an observer at the merge),
     a gamepad's tabs (`zoxp_contacts`, it links the tab asked for, an observer shows it)
-  - Wait for a shared write: `chunk_edits_keep_system` (other entities' queues, and it spawns), `tunk_unload_system` (its terrain's `TunkLinks` from many tunks)
-  - Wait for a state read by value on its one frame (the increment runs in `zoxp_update` before a worker reader): `game_state_system`, one entity a frame, so little to
-    gain. A work tag answers it. `menu_flow` and `end_game_cleanup` hang here for
-    another reason, the cube game has no main menu they wait for
-  - Wait for this frame's data in the main thread runs (phase analysis, not changed here): `ui3_raycast_system`, `root_lines2_system` (placed
-    parents and matrices), `text_fit_system` (before its glyphs spawn, or a text spawns at the unfit size and again), `input_field_system` (takes
-    the keys before the shortcuts, and globals), `input_actions_system` (fills actions from the devices extracted the same phase)
-  - Truly the main thread: `headless_rest_system` (a sleep),
-    `save_identify_system` (immediate, an ID needs the writable world)
+  - Left, in the order to take them:
+    - `save_identify_system`: an ordinary one on the workers in `zoxp_cleanup`, never off. An ID is known from the moment it's given now (`IDMap`),
+      so `assign_entity_id` can lose its stage checks. Not an observer: a body part has its `SaveIdentify` taken off again as it's made.
+      Its IDs are there before `zoxp_writable` (the player's character journal; tst save_identify_frame, which says it's off while nobody asks)
+    - `share_identify_system`, `npc_kinds_share_system`: after it, the same IDs. Immediate now
+    - `game_state_system`: what to do next worked out on a worker, then the save, the realm's making and its deletion in observers
+    - `tunk_unload_system` (its terrain's `TunkLinks` from many tunks, 64 chunks a frame), `edits_share_system`: marked on a worker, done at the merge
+    - by their order in the frame: `text_fit_system` (before its glyphs spawn), `input_actions_system`, `input_field_system` (before what reads the
+      keys, and globals), `root_lines2_system`, `ui3_raycast_system` (after parents are placed in `zoxp_hierarchy`)
+    - `chunk_edits_keep_system`: other entities' queues, and it spawns
+  - Truly the main thread: `headless_rest_system` (a sleep)
   - `system_time_add_system`, `system_delta_log_system`: built only with `zox_time_systems`, no test builds it, so a move is unproved
 - A shot's flight and what it hits (`projectile_hit_system`) and a swing's mark (`melee_hit`) find and hurt in one go: finding on the workers,
   the hurt by `on_skill_hit` as the pounce and the tentacle ([parts](../modules/skills.md#its-three-parts)). `aura_dot_system` too, its debuffs
