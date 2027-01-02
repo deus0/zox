@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Every list of doc/lint on one page (doc/lint/_.md): how many there are, and the modules with the most
-#   bash bsh/lint/summary.sh           the lists of deps.sh, shape.sh, nodes.sh and the waits written again, then the page
+#   bash bsh/lint/summary.sh           the lists of deps.sh, shape.sh, nodes.sh, fields.sh, components.sh and the waits written again, then the page
 #   bash bsh/lint/summary.sh --page    only the page, from the lists as they are
 #  - style.md is only read: its counts are what lint_style allows, so they're written by who fixed some (style.sh --save)
 set -euo pipefail
@@ -8,12 +8,11 @@ export LC_ALL=C
 cd "$(dirname "$0")/../.."
 [[ $# == 0 || $* == --page ]] || { sed -n '2,5p' "$0" >&2; exit 2; }
 if [[ $# == 0 ]]; then
-    bash bsh/lint/deps.sh --save &
-    deps=$!
+    pages=()
+    for page in deps nodes fields components; do bash "bsh/lint/${page}.sh" --save & pages+=($!); done
     bash bsh/lint/shape.sh --save
     bash bsh/lint/style.sh --waits
-    bash bsh/lint/nodes.sh --save
-    wait "${deps}"
+    for page in "${pages[@]}"; do wait "${page}"; done
 fi
 
 # lines of "module count" to "total | the five with the most"
@@ -22,10 +21,11 @@ most() {
         sort -k2,2nr -k1,1 | awk '$1 == "total" && !found { total = $2; found = 1; next } shown < 5 { all = all (shown++ ? ", " : "") "`" $1 "` " $2 } END { print total " | " all }'
 }
 # a page's rows, its cells by tabs without the `
-rows() { tr -d '\r`' < "doc/lint/$1.md" | sed -nE 's/^\| (.*) \|$/\1/p' | sed 's/ *| */\t/g' | grep -vE '^(Rule|Function|Component|Kind|Module|Test|Use|Pin[[:space:]]|---)' || true; }
+rows() { tr -d '\r`' < "doc/lint/$1.md" | sed -nE 's/^\| (.*) \|$/\1/p' | sed 's/ *| */\t/g' | grep -vE '^(Rule|Function|Component|Kind|Module|Test|Use|Word|Pin[[:space:]]|---)' || true; }
 of_path='function module(path, at) { split(path, at, "/"); return at[1] == "src" ? at[2] : at[1] }'
 style() { rows style | awk -F'\t' -v rule="$1" "${of_path}"' $1 == rule { print module($2), $3 }' | most; }
 flagged=$(tr -d '\r`' < doc/lint/dependencies.md | sed -nE 's/^\| ([a-z_0-9]+) \| ([0-9]+) \| [0-9]+ \|$/\1 \2/p')
+engine_fields() { rows fields | awk -F'\t' '$3 !~ /\/(dbg|mat|sha)\/|^src\/debug\// && $1 !~ /^(Material|attributes_)/'; }
 loops=$(sed -nE 's/^known_loops="([^"]*)".*/\1/p' bsh/lint/deps.sh)
 
 {
@@ -55,6 +55,8 @@ to keep. Written by \`bash bsh/lint/summary.sh\`, do not edit.
 | Functions and components nothing uses ([dead](dead.md)) | $(rows dead | awk -F'\t' "${of_path}"' { print module($3), 1 }' | most) | |
 | Lists of children of a fixed size that are only looped ([children](children.md)) | $(rows children | awk -F'\t' "${of_path}"' $1 == "loop" { print module($2), 1 }' | most) | |
 | Node pins with a tag of their own ([nodes](nodes.md)) | $(rows nodes | awk -F'\t' "${of_path}"' { print module($3), 1 }' | most) | |
+| Components with more than one variable, the engine's ([fields](fields.md)) | $(engine_fields | awk -F'\t' "${of_path}"' { print module($3), 1 }' | most) | |
+| Modules that declare more than 40 components ([components](components.md)) | $(rows components | awk -F'\t' 'NF == 5' | grep -c . || true) | $(rows components | awk -F'\t' 'NF == 5 && shown < 5 { printf "%s`%s` %d", (shown++ ? ", " : ""), $1, $2 }') | |
 PAGE
 } > doc/lint/.summary
 mv doc/lint/.summary doc/lint/_.md

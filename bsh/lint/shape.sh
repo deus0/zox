@@ -67,12 +67,12 @@ PAGE
     } > doc/lint/writers.md
     {
         cat <<PAGE
-# Dead code, to remove
+# Dead code, to look at
 
 Functions and components named nowhere but where they are declared, in the engine, its tests, the samples and the games ([${#games[@]}] were
 there to ask). Written by \`bash bsh/lint/shape.sh --save\`, do not edit.
 
-- Look before removing one: it can be for what comes next, or there so that every backend or type has the same functions
+- What may be of use later stays, if it is worth it. Some are there so that every backend or type has the same functions
 - **pasted**: a macro could put its name together from pieces, so it may be used
 - A system here is registered nowhere, it never runs
 

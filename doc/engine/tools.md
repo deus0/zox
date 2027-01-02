@@ -1111,6 +1111,8 @@ These look at the game through the test harness (they run a `*_views` test): [ne
 | `bsh/lint/deps.sh` | `lint_deps` | fails on a new loop of modules that use each other, flags modules that depend on more than 8 others, `--list <module>` what one uses of each, `--save` [the page](../lint/dependencies.md) |
 | `bsh/lint/shape.sh` | (src) | long functions, components many modules write, dead code, children in fixed lists: `--list <long, writers, dead, children> [word]`, `--save` [their pages](../lint/_.md) |
 | `bsh/lint/nodes.sh` | (src) | nodegraph pins with a tag of their own: `--list [word]`, `--save` [the page](../lint/nodes.md) |
+| `bsh/lint/fields.sh` | (src) | components with more than one variable: `--list [word]`, `--save` [the page](../lint/fields.md) |
+| `bsh/lint/components.sh` | (src) | modules that declare many components, words their values share: `--list [word]`, `--save` [the page](../lint/components.md) |
 | `bsh/lint/summary.sh` | (src) | every list of `doc/lint` written again, and [the page](../lint/_.md) of how many there are of each |
 | `bsh/stats/zox.sh` | none | the whole C/H codebase, with per-module rows and totals |
 | `bsh/tools/flyby.sh` | tst lod_flyby | a camera flying the terrain (`flyby.gif`) over a magenta background, its frames' blinks, holes and light pops, the worst as pngs. Frames are read back late, not stalling the game (`--release` for its real speed). Holes: `zox_tst_flyby_pitch=40 zox_tst_flyby_altitude=48 zox_tst_flyby_speed=1 bash bsh/tools/flyby.sh --vulkan --gpu --release`. A tool (`zox_tst_set_tool`), in no suite |
