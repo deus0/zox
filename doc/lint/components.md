@@ -1,6 +1,6 @@
 # Modules with many components, to look at
 
-Modules and sub modules that declare more than 40, of the engine's [3274]. Some could be one in a lower module that many use: a generic
+Modules and sub modules that declare more than 40, of the engine's [3273]. Some could be one in a lower module that many use: a generic
 value, with a tag for what it means ([coding standards](../engine/coding_standards.md#generic-components-and-tags)). Written by
 `bash bsh/lint/components.sh --save`, do not edit.
 
@@ -55,8 +55,8 @@ The last word of values' names, in 5 modules or more and 8 times or more. The sa
 | Type | 13 | 12 | ComponentType, DungeonWallType, HitType, DeviceButtonType, PlaceType, MountainType, NetSaidType .. |
 | Links | 11 | 10 | AnimationLinks, BiomeLinks, BlockLinks, ChunkLinks, VoxelLinks, EditsLinks, ContinentLinks .. |
 | At | 10 | 7 | AttackAt, MapDrawnAt, PalUsedAt, PalStoredAt, SeenAt, HeardAt, SkillUsedAt, WarmupAt, CooldownAt .. |
-| Queue | 10 | 7 | BlockDamageQueue, VoxelNodeQueue, SunlightQueue, LightQueue, DarkQueue, ChunkTransitionQueue .. |
 | Map | 9 | 5 | LandMap, UpliftMap, TemperatureMap, HumidityMap, PopulationMap, TownMap, BiomeMap, HeightMap .. |
+| Queue | 9 | 6 | BlockDamageQueue, VoxelNodeQueue, SunlightQueue, LightQueue, DarkQueue, ChunkTransitionQueue .. |
 | Rotation | 9 | 7 | EternalRotation, IKTargetRotation, NetRotation, Rotation2, LocalRotation2, Rotation3D, LocalRotation3D .. |
 | View | 9 | 6 | FieldOfView, OrbitView, ThemesView, RealmBlocksView, MusicEditorView, GraphView, MusicView .. |
 | Dirty | 8 | 8 | EntityDirty, ActiveActionDirty, ChunkLodDirty, DeviceModeDirty, BodyDirty, PlayerStateDirty .. |

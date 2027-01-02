@@ -211,7 +211,6 @@ there to ask). Written by `bash bsh/lint/shape.sh --save`, do not edit.
 | function | `quaternion_magnitude` | src/maths/fun/quaternion.c | |
 | function | `print_quadrant` | src/maths/fun/quaternion.c | |
 | function | `test_quaternion_math` | src/maths/fun/quaternion.c | |
-| function | `quaternion_normalized` | src/maths/fun/quaternion.c | |
 | function | `get_delta_rotation` | src/maths/fun/quaternion.c | |
 | function | `float6_rand_range` | src/maths/fun/randf.c | |
 | function | `sbyte3_to_byte3` | src/maths/fun/sbyte3.c | |
@@ -224,17 +223,6 @@ there to ask). Written by `bash bsh/lint/shape.sh --save`, do not edit.
 | function | `is_entire_bounds_in_frustum` | src/maths/planes/bounds.c | |
 | function | `print_plane` | src/maths/planes/debug.c | |
 | function | `calculate_planes_from_frustum_d3_outwards` | src/maths/planes/frustum_d3.c | |
-| function | `calculate_plane_from_points_f3` | src/maths/planes/frustum_f3.c | |
-| function | `fake_plane_data` | src/maths/planes/tests.c | |
-| function | `test_plane_checks` | src/maths/planes/tests.c | |
-| function | `test_float4x4_inverse` | src/maths/planes/tests.c | |
-| function | `print_planes` | src/maths/planes/tests.c | |
-| function | `test_calculate_plane_from_points` | src/maths/planes/tests.c | |
-| function | `create_test_planes_position` | src/maths/planes/tests.c | |
-| function | `test_calculate_planes_from_frustum` | src/maths/planes/tests.c | |
-| function | `test_planes_again` | src/maths/planes/tests.c | |
-| function | `create_test_planes` | src/maths/planes/tests.c | |
-| function | `fake_plane_data_old` | src/maths/planes/tests.c | |
 | function | `get_voxel_indices` | src/meshing/meshing3/dat/mesh.c | |
 | function | `get_chunk_mesh_chunk` | src/meshing/meshing3/fun/materials.c | |
 | function | `prefab_add_mesh_basic` | src/meshing/meshing3/pre/_.c | |
@@ -282,7 +270,6 @@ there to ask). Written by `bash bsh/lint/shape.sh --save`, do not edit.
 | function | `is_data_equip_item` | src/parts/ins/parts_window.c | |
 | function | `int3_set_d` | src/physics/physics3/collisions3/dat/axis.c | |
 | function | `float3_set_d` | src/physics/physics3/collisions3/dat/axis.c | |
-| function | `collision_response_system` | src/physics/physics3/collisions3/sys/response.c | |
 | component | `Flying` | src/physics/physics3/com/_.c | |
 | function | `physics3_add_alpha_world` | src/physics/physics3/fun/_.c | |
 | function | `spawn_pickup_basic` | src/pickups/ins/pickup.c | |
@@ -325,9 +312,6 @@ there to ask). Written by `bash bsh/lint/shape.sh --save`, do not edit.
 | function | `delete_save_directory` | src/saves/pathing/fun/save_dir.c | |
 | function | `sensed_from` | src/senses/fun/sense.c | |
 | component | `SettingBit` | src/settings/com/_.c | |
-| function | `zoxs_get_byte` | src/settings/fun/byte.c | |
-| function | `zoxs_set_byte_silently` | src/settings/fun/byte.c | |
-| function | `zoxs_limit_byte` | src/settings/fun/byte.c | |
 | function | `aura_remove_system` | src/skills/auras/sys/remove.c | |
 | function | `get_label_player_skills` | src/skills/fun/label.c | |
 | function | `can_place_icon_in_skill_frame` | src/skills/ui/fun/icon.c | |
@@ -353,7 +337,7 @@ there to ask). Written by `bash bsh/lint/shape.sh --save`, do not edit.
 | function | `spawn_prefab_menu_stats` | src/stats/ui/pre/menu.c | |
 | component | `Stream2` | src/streaming/com/_.c | |
 | function | `aabb_in_frustum_fast` | src/streaming/sys/frustum.c | |
-| function | `unstuck_system` | src/terrains/voxel/collisions/sys/unstuck.c | |
+| function | `block_collides` | src/terrains/voxel/collisions/fun/blocks.c | |
 | function | `get_linked_terrain` | src/terrains/voxel/com/_.c | |
 | component | `FlatlandChunk` | src/terrains/voxel/com/_.c | |
 | component | `ChunkTerrain` | src/terrains/voxel/com/_.c | |
@@ -391,6 +375,7 @@ there to ask). Written by `bash bsh/lint/shape.sh --save`, do not edit.
 | function | `get_layout_local_position3` | src/transforms/layouts/sys/layout3.c | |
 | component | `Transform3Dirty` | src/transforms/transforms3/com/_.c | |
 | component | `CameraTransform` | src/transforms/transforms3/com/_.c | |
+| component | `Matrix` | src/transforms/transforms3/com/_.c | |
 | function | `set_rotation_from_parents` | src/transforms/transforms3/fun/_.c | |
 | function | `set_position_from_parents` | src/transforms/transforms3/fun/_.c | |
 | function | `trigger_canvas_fade_out` | src/ui/canvas2/fun/fading.c | |

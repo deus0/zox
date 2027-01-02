@@ -333,13 +333,11 @@ goes down. It is here so that `lint_style` can fail on a new one while the old o
 | globals | src/stats/ui/_.c | 1 | |
 | globals | src/stats/ui/eve/icon.c | 1 | |
 | globals | src/stats/ui/eve/panel.c | 4 | |
-| globals | src/streaming/sys/stream_end.c | 3 | |
 | globals | src/terminals/_.c | 2 | |
 | globals | src/terrains/poly/dbg/_.c | 2 | |
 | globals | src/terrains/voxel/_.c | 7 | |
 | globals | src/terrains/voxel/collisions/eve/water_splash.c | 3 | |
 | globals | src/terrains/voxel/collisions/sys/debug.c | 1 | |
-| globals | src/terrains/voxel/collisions/sys/unstuck.c | 1 | |
 | globals | src/terrains/voxel/dat/terrain_statistics.c | 6 | |
 | globals | src/terrains/voxel/dbg/_.c | 1 | |
 | globals | src/terrains/voxel/dbg/terrain.c | 1 | |
@@ -830,7 +828,6 @@ goes down. It is here so that `lint_style` can fail on a new one while the old o
 | reach | src/stats/ui/sys/labels.c | 5 | |
 | reach | src/stats/ui/sys/plus_buttons.c | 10 | |
 | reach | src/stats/ui/sys/statbar.c | 4 | |
-| reach | src/streaming/sys/stream_end.c | 2 | |
 | reach | src/streaming/sys/stream_point.c | 2 | |
 | reach | src/terrains/chunks2/eve/water.c | 2 | |
 | reach | src/terrains/chunks2/sys/inside.c | 2 | |
@@ -843,9 +840,7 @@ goes down. It is here so that `lint_style` can fail on a new one while the old o
 | reach | src/terrains/voxel/collisions/eve/water_splash.c | 1 | |
 | reach | src/terrains/voxel/collisions/sys/debug.c | 7 | |
 | reach | src/terrains/voxel/collisions/sys/inside.c | 4 | |
-| reach | src/terrains/voxel/collisions/sys/intersect.c | 7 | |
 | reach | src/terrains/voxel/collisions/sys/intersect2.c | 2 | |
-| reach | src/terrains/voxel/collisions/sys/unstuck.c | 4 | |
 | reach | src/terrains/voxel/gravity/fun.c | 2 | |
 | reach | src/terrains/voxel/gravity/sys.c | 5 | |
 | reach | src/terrains/voxel/sys/linking.c | 3 | |
@@ -954,7 +949,6 @@ goes down. It is here so that `lint_style` can fail on a new one while the old o
 | mainthread | src/plots/prof/sys/_.c | 3 | |
 | mainthread | src/saves/sys/_.c | 1 | |
 | mainthread | src/sharing/sys/_.c | 1 | |
-| mainthread | src/streaming/sys/_.c | 1 | |
 | mainthread | src/terrains/voxel/sys/_.c | 1 | |
 | mainthread | src/transforms/transforms2/sys/_.c | 1 | |
 | mainthread | src/ui/canvas3/sys/_.c | 1 | |
@@ -1083,10 +1077,8 @@ goes down. It is here so that `lint_style` can fail on a new one while the old o
 | folders | src/maths/planes/debug.c | 1 | |
 | folders | src/maths/planes/frustum.c | 1 | |
 | folders | src/maths/planes/frustum_d3.c | 1 | |
-| folders | src/maths/planes/frustum_f3.c | 1 | |
 | folders | src/maths/planes/fun.c | 1 | |
 | folders | src/maths/planes/plane.c | 1 | |
-| folders | src/maths/planes/tests.c | 1 | |
 | folders | src/models/limbs/_.c | 1 | |
 | folders | src/models/wear/_.c | 1 | |
 | folders | src/models/wfc/_.c | 1 | |
