@@ -28,8 +28,8 @@ Code to restructure, cleanup and optimizations. New features are in [next.md](ne
     sphere touches (and 2D pickups' touches, `zoxp_follow`: a pickup links its taker, its wait is made at the merge), a gamepad's slider steps
     (`zoxp_contacts`, its `Target` picked in `zoxp_update`), a terrain's new edits collected (`zoxp_contacts`,
     its list locks itself), dungeon cores' blocks (`zoxp_follow`, the chunk's queue locked), the profiler's frame samples (`zoxp_update`,
-    its plots read them in `zoxp_contacts`)
-  - Wait for a call through a pointer that may create: `timed_event_system` (`delay_spawn_menu_realm`), `navigation_tabs_system` (a tab's ClickEvent)
+    its plots read them in `zoxp_contacts`), timed events (`zoxp_cleanup`, the call made by an observer at the merge)
+  - Wait for a call through a pointer that may create: `navigation_tabs_system` (a tab's ClickEvent)
   - Wait for a shared write: `chunk_edits_keep_system` (other entities' queues, and it spawns), `tunk_unload_system` (its terrain's `TunkLinks` from many tunks)
   - Wait for a state read by value on its one frame (the increment runs in `zoxp_update` before a worker reader): `game_state_system`, one entity a frame, so little to
     gain. A work tag answers it. `menu_flow` and `end_game_cleanup` hang here for

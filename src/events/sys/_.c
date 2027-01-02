@@ -1,12 +1,12 @@
 #include "timed.c"
 
 void zox_systems_events(ecs* world) {
-    // main thread: it calls the function it is given through a pointer, and some create (delay_spawn_menu_realm)
-    zox_system_1(
+    // at the frame's end: one of no time (0) waits for what the frame it was asked in places and lays out
+    zox_system(
         timed_event_system,
-        zoxp_spawn,
-        [in] events.TimedEvent,
-        [in] events.EventInput,
+        zoxp_cleanup,
         [out] events.EventTime,
+        [none] events.TimedEvent,
+        [none] !events.EventDue
     );
 }
