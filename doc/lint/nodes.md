@@ -11,7 +11,118 @@ A node's pin needs no component to say which one it is. Its type is a tag, an in
 - [203] tags, [94] of them used in two places or fewer: where its file's word is read and its node's step
 - By module: models/flesh 71, textures 38, models/limbs 21, builder 19, models/wear 18, nodes 14, sounds 12, models/wfc 5, levels 4, models 1
 - `PinA` to `PinD` go too
-- **Uses**: where it's named besides its declaration, tests left out
+- Which ones: the last list here
+
+## Functions that ask for one kind after another
+
+More than 4 kinds asked of a node in one function. A new kind is then an edit there too, and the last is found after all the others. A kind
+has its function on its tag instead, as number nodes do ([numbers](../../src/nodes/fun/numbers.c): `NodeNumber`).
+
+| Function | Kinds | Place |
+|---|---|---|
+| `block_node` | 28 | src/models/sys/block.c |
+| `block_node_voxels` | 21 | src/models/sys/block.c |
+| `level_graph_run` | 18 | src/levels/fun/build.c |
+| `model_step` | 15 | src/models/sys/stack.c |
+| `texture_step` | 13 | src/textures/sys/draw.c |
+| `flesh_node` | 11 | src/models/flesh/sys/run.c |
+| `model_flesh_node_step` | 10 | src/models/flesh/sys/run.c |
+| `sound_step` | 10 | src/sounds/sys/graph_nodes.c |
+| `texture_value_step` | 8 | src/textures/sys/values.c |
+| `block_pattern_node` | 7 | src/models/sys/block_patterns.c |
+| `model_block_pattern_step` | 7 | src/models/sys/block_patterns.c |
+| `model_block_step` | 7 | src/models/sys/block.c |
+| `level_graph_ready` | 5 | src/levels/fun/build.c |
+| `level_look_name` | 5 | src/levels/fun/build.c |
+
+## Settings kept on the node, to be pins
+
+Components the code reads off a node. What a user may change is an input pin: it can be wired to a variable, and the editor shows it
+([patterns](../patterns/nodes.md#a-nodes-settings-are-input-pins)). **Word**: what a graph's file calls it, if it can.
+
+| Setting | Word | Read in |
+|---|---|---|
+| `CellGrid` | grid | src/models/sys/block_patterns.c |
+| `CooldownTime` | - | src/items/consumables/ins/graph.c |
+| `DialogueText` | - | src/dialogues/eve/layout.c, src/dialogues/sys/ui.c, src/stories/eve/speech.c |
+| `NodeDepth` | depth | src/models/sys/sprinkle.c |
+| `NodeMotif` | - | src/models/sys/block_patterns.c |
+| `NodeSurface` | of | src/models/sys/surface.c |
+| `QuestLink` | - | src/quests/eve/action.c, src/quests/eve/has.c |
+| `Shape3InputLink` | - | src/models/sys/fill.c |
+| `Shape3Position` | position | src/models/sys/block.c, src/models/sys/fill.c, src/models/wfc/sys/worker.c |
+| `Shape3Size` | size | src/models/sys/block.c, src/models/sys/fill.c, src/models/wfc/sys/worker.c |
+| `SwingTime` | - | src/items/consumables/ins/graph.c |
+| `WarmupTime` | - | src/items/consumables/ins/graph.c |
+| `WfcAnchorStrength` | - | src/models/wfc/sys/worker.c |
+| `WfcAutoFeatures` | - | src/models/wfc/sys/worker.c |
+| `WfcFeatureScale` | - | src/models/wfc/sys/worker.c |
+| `WfcFeatureSensitivity` | - | src/models/wfc/sys/worker.c |
+| `WfcFeatureStrength` | - | src/models/wfc/sys/worker.c |
+| `WfcHierarchy` | - | src/models/wfc/sys/worker.c |
+| `WfcHierarchyLevels` | - | src/models/wfc/sys/worker.c |
+| `WfcPatternScale` | - | src/models/wfc/sys/worker.c |
+| `WfcRules` | - | src/models/wfc/sys/worker.c |
+| `WfcStructureStrength` | - | src/models/wfc/sys/worker.c |
+| `WfcVariationStrength` | - | src/models/wfc/sys/worker.c |
+
+## Pins and words that don't meet
+
+- [0] pins a file's line can set and no code reads
+- [46] pins the code has and no line has a word for: only a graph's full form can hold them
+
+| Pin | Place |
+|---|---|
+| `PinShape` | src/models/eve/shape.c |
+| `PinCutout` | src/models/ins/node.c |
+| `PinBellSkirt` | src/models/limbs/ins/node.c |
+| `PinBellWall` | src/models/limbs/ins/node.c |
+| `PinClumpHeight` | src/models/limbs/ins/node.c |
+| `PinCountVary` | src/models/limbs/ins/node.c |
+| `PinLength` | src/models/limbs/ins/node.c |
+| `PinLengthVary` | src/models/limbs/ins/node.c |
+| `PinLimbBark` | src/models/limbs/ins/node.c |
+| `PinLimbBones` | src/models/limbs/ins/node.c |
+| `PinLimbFlare` | src/models/limbs/ins/node.c |
+| `PinLimbFrom` | src/models/limbs/ins/node.c |
+| `PinLimbPieces` | src/models/limbs/ins/node.c |
+| `PinLimbRadius` | src/models/limbs/ins/node.c |
+| `PinLimbRing` | src/models/limbs/ins/node.c |
+| `PinLimbRise` | src/models/limbs/ins/node.c |
+| `PinLimbTip` | src/models/limbs/ins/node.c |
+| `PinLimbWander` | src/models/limbs/ins/node.c |
+| `PinLimbs` | src/models/limbs/ins/node.c |
+| `PinRough` | src/models/limbs/ins/node.c |
+| `PinShorter` | src/models/limbs/ins/node.c |
+| `PinSource` | src/models/limbs/ins/node.c |
+| `PinSpread` | src/models/limbs/ins/node.c |
+| `PinSpreadVary` | src/models/limbs/ins/node.c |
+| `PinDetail` | src/models/wfc/ins/node.c |
+| `PinWfcContain` | src/models/wfc/ins/node.c |
+| `PinWfcFill` | src/models/wfc/ins/node.c |
+| `PinWfcMode` | src/models/wfc/ins/node.c |
+| `PinAmplitude` | src/sounds/ins/graph.c |
+| `PinCutoff` | src/sounds/ins/graph.c |
+| `PinDelay` | src/sounds/ins/graph.c |
+| `PinFrom` | src/sounds/ins/graph.c |
+| `PinHarmonic` | src/sounds/ins/graph.c |
+| `PinHertz` | src/sounds/ins/graph.c |
+| `PinPhase` | src/sounds/ins/graph.c |
+| `PinPulseWidth` | src/sounds/ins/graph.c |
+| `PinResonance` | src/sounds/ins/graph.c |
+| `PinSound` | src/sounds/ins/graph.c |
+| `PinTime` | src/sounds/ins/graph.c |
+| `PinTo` | src/sounds/ins/graph.c |
+| `PinDark` | src/textures/ins/graph.c |
+| `PinFill` | src/textures/ins/graph.c |
+| `PinGradient` | src/textures/ins/graph.c |
+| `PinInset` | src/textures/ins/graph.c |
+| `PinRim` | src/textures/ins/graph.c |
+| `PinThickness` | src/textures/ins/graph.c |
+
+## Every pin with a tag of its own
+
+**Uses**: where it's named besides its declaration, tests left out.
 
 | Pin | Uses | Place |
 |---|---|---|

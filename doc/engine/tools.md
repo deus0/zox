@@ -1110,7 +1110,7 @@ These look at the game through the test harness (they run a `*_views` test): [ne
 | `bsh/stats/module.sh` | `_`, `rendering`, `collections` | one module's files, lines, functions, macros, ECS declarations and manual externs |
 | `bsh/lint/deps.sh` | `lint_deps` | fails on a new loop of modules that use each other, flags modules that depend on more than 8 others, `--list <module>` what one uses of each, `--save` [the page](../lint/dependencies.md) |
 | `bsh/lint/shape.sh` | (src) | long functions, components many modules write, dead code, children in fixed lists: `--list <long, writers, dead, children> [word]`, `--save` [their pages](../lint/_.md) |
-| `bsh/lint/nodes.sh` | (src) | nodegraph pins with a tag of their own: `--list [word]`, `--save` [the page](../lint/nodes.md) |
+| `bsh/lint/nodes.sh` | (src) | nodegraph code: pins with a tag of their own, chains of kinds, settings not in pins, words that do not fit: `--list [word]`, `--save` [the page](../lint/nodes.md) |
 | `bsh/lint/fields.sh` | (src) | components with more than one variable: `--list [word]`, `--save` [the page](../lint/fields.md) |
 | `bsh/lint/components.sh` | (src) | modules that declare many components, words their values share: `--list [word]`, `--save` [the page](../lint/components.md) |
 | `bsh/lint/modules.sh` | (src) | functions that could be private, names only another module uses, systems that ask for many components: `--list <private, moved, wide> [word]`, `--save` [the page](../lint/modules.md) |

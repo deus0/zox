@@ -22,7 +22,7 @@ most() {
         sort -k2,2nr -k1,1 | awk '$1 == "total" && !found { total = $2; found = 1; next } shown < 5 { all = all (shown++ ? ", " : "") "`" $1 "` " $2 } END { print total " | " all }'
 }
 # a page's rows, its cells by tabs without the `
-rows() { tr -d '\r`' < "doc/lint/$1.md" | sed -nE 's/^\| (.*) \|$/\1/p' | sed 's/ *| */\t/g' | grep -vE '^(Rule|Function|Component|Kind|Module|Test|Use|Word|Name|System|Pin[[:space:]]|---)' || true; }
+rows() { tr -d '\r`' < "doc/lint/$1.md" | sed -nE 's/^\| (.*) \|$/\1/p' | sed 's/ *| */\t/g' | grep -vE '^(Rule|Function|Component|Kind|Module|Test|Use|Word|Name|System|Setting|Pin[[:space:]]|---)' || true; }
 of_path='function module(path, at) { split(path, at, "/"); return at[1] == "src" ? at[2] : at[1] }'
 style() { rows style | awk -F'\t' -v rule="$1" "${of_path}"' $1 == rule { print module($2), $3 }' | most; }
 flagged=$(tr -d '\r`' < doc/lint/dependencies.md | sed -nE 's/^\| ([a-z_0-9]+) \| ([0-9]+) \| [0-9]+ \|$/\1 \2/p')
@@ -55,7 +55,9 @@ to keep. Written by \`bash bsh/lint/summary.sh\`, do not edit.
 | Functions over 80 lines ([long](long.md)) | $(rows long | awk -F'\t' "${of_path}"' { print module($3), 1 }' | most) | |
 | Functions and components nothing uses ([dead](dead.md)) | $(rows dead | awk -F'\t' "${of_path}"' { print module($3), 1 }' | most) | |
 | Lists of children of a fixed size that are only looped ([children](children.md)) | $(rows children | awk -F'\t' "${of_path}"' $1 == "loop" { print module($2), 1 }' | most) | |
-| Node pins with a tag of their own ([nodes](nodes.md)) | $(rows nodes | awk -F'\t' "${of_path}"' { print module($3), 1 }' | most) | |
+| Node pins with a tag of their own ([nodes](nodes.md)) | $(rows nodes | awk -F'\t' "${of_path}"' $1 ~ /^Pin/ && NF == 3 { print module($3), 1 }' | most) | |
+| Functions that ask a node for more than 4 kinds ([nodes](nodes.md)) | $(rows nodes | awk -F'\t' "${of_path}"' $1 !~ /^Pin/ && $2 ~ /^[0-9]+$/ { print module($3), 1 }' | most) | |
+| Settings kept on a node, not in a pin ([nodes](nodes.md)) | $(rows nodes | awk -F'\t' "${of_path}"' $1 !~ /^Pin/ && $2 !~ /^[0-9]+$/ { print module($3), 1 }' | most) | |
 | Components with more than one variable, the engine's ([fields](fields.md)) | $(engine_fields | awk -F'\t' "${of_path}"' { print module($3), 1 }' | most) | |
 | Modules that declare more than 40 components ([components](components.md)) | $(rows components | awk -F'\t' 'NF == 5' | grep -c . || true) | $(rows components | awk -F'\t' 'NF == 5 && shown < 5 { printf "%s`%s` %d", (shown++ ? ", " : ""), $1, $2 }') | |
 | Functions only their own module uses that aren't static ([modules](modules.md)) | $(rows modules | awk -F'\t' 'NF == 3 && $2 ~ /^[0-9]+$/ && $3 ~ /^[0-9]+$/ { print $1, $3 }' | most) | |
