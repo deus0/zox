@@ -236,6 +236,29 @@ static inline void octree_fill_grid(octree_node node, byte depth, byte target,
     octree_fill_grid_stop(node, depth, target, position, origin, grid, NULL, length, leaf_max, target);
 }
 
+// the box of a tree's voxels that are any, at target depth, low and high inclusive: 1 if it has some (from low over high: none yet)
+//  - by its nodes, what's within the box found so far is passed by
+static inline byte octree_filled_bounds(octree_node node, byte depth, byte target, int3 position, int3* low, int3* high) {
+    const int span = 1 << (target - depth);
+    const int3 from = int3_scale(position, span), to = int3_add(from, int3_single(span - 1));
+    if (from.x >= low->x && from.y >= low->y && from.z >= low->z && to.x <= high->x && to.y <= high->y && to.z <= high->z) {
+        return 1;
+    }
+    if (depth < target && octree_is_open(node)) {
+        byte any = 0;
+        for (byte i = 0; i < octree_length; i++) {
+            any |= octree_filled_bounds(octree_child(node, i), depth + 1, target, octree_child_position_int3(position, i), low, high);
+        }
+        return any;
+    }
+    if (!octree_value(node)) {
+        return 0;
+    }
+    *low = int3_min_each(*low, from);
+    *high = int3_max_each(*high, to);
+    return 1;
+}
+
 // a tree from a grid (octree_fill_grid's layout: x, then y, then z, length each), the other way round: a uniform cube
 //  a leaf of its value, else its 8 built and joined (its own value 0). One pass, no walk a cell: a body's combine
 //  wrote 400k voxels one walk each (doc/modules/octrees.md). high: the grid's 0 from it on (its data's bounds), a cube

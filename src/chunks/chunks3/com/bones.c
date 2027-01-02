@@ -14,7 +14,7 @@ zoxc_octree(MaskOctree, 0);
 create_octree_optimizer(MaskOctree, 1);
 // an entry's flags: combine_over (1) it covers what's under it (clothes, anchor over), combine_flipped (2) placed upside
 //  down (a sword hung on the back, hilt up), combine_fitted (4) not stretched across with the part it covers,
-//  combine_worn (8) gear, combine_skirt (16) round both legs, combine_fit (32) made round these parts
+//  combine_worn (8) gear, combine_skirt (16) round both legs, combine_fit (32) made round these parts, combine_hang (64) a piece of one
 zoxc_arrayd(CombineOver, byte);
 #define combine_over 1
 #define combine_flipped 2
@@ -22,6 +22,8 @@ zoxc_arrayd(CombineOver, byte);
 #define combine_worn 8          // gear, not a part of the body: its colours its own (CombineShade)
 #define combine_skirt 16        // clothes round two parts at once (both legs): closed between them, moved there by the part that holds them
 #define combine_fit 32          // clothes made round this body's own parts (models/wear), each voxel knows its part: placed as they are
+#define combine_hang 64         // a piece that hangs loose from a fit, its vox the fit's: that has its voxels, their parts past those it was made round in the order these are in. Side by side
+                                //  they're joined, a skirt is closed
 zoxc_arrayd(CombineBones, byte);    // an entry's bone index
 zoxc_int3(FleshSize);               // the size of its parts without the clothes over them (bounds, collisions)
 zoxc_arrayd(CombineParents, byte);  // an entry's parent entry + 1 (0 none): parts joined to each other, the rest kept apart

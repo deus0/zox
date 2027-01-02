@@ -148,9 +148,12 @@ and the web, where it is still to be tried (`--nostudiolight`, `--studio-light`)
   lights each pixel from the model's light box, a 3D texture as big as the model (4 bytes a voxel: how the surface faces there, how much sky it sees).
 - A box is made only once its model is drawn (`light_volume_ask`, the renderers'), on the workers, `light_volume_ms` a frame each, then put on the gpu and kept.
   Voxels that change drop `LightVolumeAsked`: the old box stays till the new one is there. Code: [src/lights/studio](../../src/lights/studio/sys/light_volume.c). Test: `light_volume`.
+- Its sun is the realm's ([sky.md](sky.md)): it comes round and sinks with it, and the moon stands over from it at night. Its height is held between 9 and 40 degrees, as a sun
+  overhead leaves faces in the shade of their hair. To see a day: `--view-character eve --view-character-day 288` ([view_character.c](../../src/npcs/dbg/view_character.c)).
 - What's flat (a door, a sign) has none and keeps its wall's light.
 - Cloth a voxel thick has air on both its sides, so it faces across its sheet, out from the body, and its inside is lit the other way round. A thin lock of
-  hair spreads one way alone and faces out from its own middle. Test: `light_sheet`.
+  hair spreads one way alone and faces out from its own middle. Just off a body (a skirt under a waist) the narrow air behind it counts as solid, or it
+  would face along the gap. Test: `light_sheet`.
 - A bend opens gaps that saw no sky as the body stood, so a body's voxels see at least 0.35 of it (`least`).
 
 ### Smooth models

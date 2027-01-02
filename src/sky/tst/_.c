@@ -4,6 +4,7 @@
 #include "clouds.c"
 #include "clouds2.c"
 #include "day_night.c"
+#include "sun_orbit.c"
 #include "sky_day.c"
 #include "sky2.c"
 
@@ -15,6 +16,7 @@ void zox_tsts_sky(ecs* world) {
     zox_tsts_clouds2();
     zox_tsts_day_night(world);
     zox_tsts_multiple_suns();
+    zox_tst_add("sun_orbit", tst_sun_orbit_ready, tst_sun_orbit_check, 10);
     zox_tsts_sky_day(world);
     zox_tsts_sky2();
 }

@@ -93,7 +93,7 @@ bone in it (tst `combine_beside`). Tests: `kind_wears`, `body_builds` (the hump)
 ## Clothes that fit
 
 A cloth whose graph has a **wear** node is made round the body that wears it (`src/models/wear`). Its model for one body's shape is a **fit**. The game's are
-files, a cloth each ([below](#a-cloth-as-a-file)): everyone's shirts, vests and shorts, and a merchant's coat, waistcoat and trousers. The elder's robe, shoes, gloves and plate
+files, a cloth each ([below](#a-cloth-as-a-file)): everyone's shirts, vests and shorts, a merchant's coat, waistcoat and trousers, Eve's skirt and an elder's. The top of the elder's robe, shoes, gloves and plate
 are on the old way above till their step of [the plan](../plans/clothes_fit.md).
 
 - `spawn_realm_item_wear` (ins/realm_equip.c) makes the item. Its own model is the fit on the average body, for its icon and on the ground:
@@ -105,12 +105,20 @@ are on the old way above till their step of [the plan](../plans/clothes_fit.md).
 Nodes:
 
 - **wear**: how much of each it covers (`chest` from its bottom up, `hips`, `arms`, `legs` from their tops down), `loose` in blueprint voxels, `fall` from 0 (cut in
-  to every curve) to 1 (one width down from what sticks out), `stiff` from 0 (linen) to 1 (felt), `folds` how far it stands out where it gathers, `shade` the colour under those,
+  to every curve) to 1 (one width down from what sticks out), `stiff` from 0 (linen) to 1 (felt), `flare` how much further out its hem is cut than it would hang (a `joined` one, under the hips), `folds` how far it stands out where it gathers, `shade` the colour under those,
   `joined` for one piece round both legs. `weave` is how it's woven (`twill`, `knit`, `rib`, else `plain`), its threads showing in `thread`'s colour. A second one goes over the first, and gives way to it where their parts aren't joined, so a coat's sleeves come after its body
 - **part**: a box from and to a share of a part's own (0 its low side, 1 its high one, past either too) painted, or cut out with voxel 0. `taper` 1 is a v down to a point, -1 one
   up to it. `fill` puts cloth there too: a collar. Both arms are one box, so what's cut by the legs cuts a sleeve beside them: sleeves go after it
 - **edge**: the last rows of the cloth on a part painted, or cut off: a hem, a cuff (each arm's at its own end), a waistband (`end=high`). With `hold` the wear node before it hung with
   that end tight on the body, so a wide sleeve gathers over its cuff. `stitch` is the colour of a row of stitches beside it
+- **hang**: what's under the middle of the hips hangs loose, in `pieces` side by side round them (2 a coat's tails, 8 a skirt), each `bones` one under the other. The last of a graph
+
+What hangs:
+
+- `wear_hang` (sys/hang.c) gives each voxel its bone, as a part past those the cloth was made round, and keeps each one's box (`WearHangs`). The body has them as parts of its own
+  (`body_hangs_add`, a `combine_hang` entry each) and a bone each (`spawn_hang_bones`), if that's no more than `zox_bones_max`. Else it moves with the hips
+- It's a shell, closed all round, that goes past an arm beside it on its inside (`tube_arms`, tst `cloth_shell`). With no room between them the leg there takes its colour (`wear_hang_dye`). Pieces side by side are joined. Between what hangs and a leg there's a voxel of room: a cloth under it there gives way, and the leg behind takes its colour
+- Near ones swing (`HangBone`, [bones.md](bones.md#tentacles)). Further off they're still on the hips, as the rest of a far body is on its poses
 
 How a wear step hangs its cloth (sys/tube.c, sys/worker.c, on a worker):
 
@@ -140,7 +148,7 @@ Skin the cloth could not tell was bare (by an arm, or where parts parted) takes 
 What of a fit hangs out from under the edge of the one over it (each falls its own way) takes that one's colour, and what stands out past it is tucked in: shorts under a shirt (`combine_fit_over`, tst `combine_tuck`).
 Long hair leaves room for cloth under it, so it lies over a shirt.
 Another dye has the first's shape (`ShapeModelLink`): its fit takes the voxels and parts of the first's for that body, and runs only
-the same graph's colours. Tests: `wear_fit`, `cloth_drape`. `view_character merchant --builds --joints` says
+the same graph's colours. Tests: `wear_fit`, `cloth_drape`, `wear_hang`, `combine_hang`. `view_character merchant --builds --joints` says
 what shows through in any pose.
 
 ### A cloth as a file

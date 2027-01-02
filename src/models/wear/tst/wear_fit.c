@@ -4,11 +4,13 @@
 //    a cloth whose graph covers the chest, the hips, half the arms and the legs, asked for as a body asks (wear_fit), made by its
 //    systems and combined onto each
 //  - an edge node finds the end of each arm's own cloth, whatever its length, and marks no other part
+//  - a cloth's room is as wide on both sides, its body stays in the middle
 //  - no voxel of skin out in the air where it covers a part, none of its cloth by a part its own isn't joined to, and one body like
 //    another wears the same one
 //  - run: bash bsh/tst.sh wear_fit
 #define zox_tst_wf_bodies 6
 #define zox_tst_wf_parts 8
+#define zox_tst_wf_middle 30    // the column they're the same on both sides of
 #define zox_tst_wf_depth 5
 #define zox_tst_wf_skin ((color_rgb) { 200, 150, 120 })
 
@@ -43,7 +45,7 @@ static void zox_tst_wf_add(ecs* world, wear_body* b, byte slot, byte parent, int
 
 static entity zox_tst_wf_body(ecs* world, const zox_tst_wf_shape* s) {
     wear_body b = { 0 };
-    const int x = 30, z = 16, hips = s->leg + 4, chest = hips + 4, arm = s->tall + 2;
+    const int x = zox_tst_wf_middle, z = 16, hips = s->leg + 4, chest = hips + 4, arm = s->tall + 2;
     zox_tst_wf_add(world, &b, zox_slot_core, 0, (int3) { x - s->chest, chest, z - 3 }, (int3) { 2 * s->chest + 1, s->tall, 6 });
     zox_tst_wf_add(world, &b, zox_slot_hips, 1, (int3) { x - s->hips, hips, z - 2 }, (int3) { 2 * s->hips + 1, 4, 5 });
     for (byte i = 0; i < 2; i++) {      // (the first's arm by its side, touching it where there's no gap)
@@ -176,15 +178,11 @@ static void zox_tst_wear_fit_check(ecs* world) {
     for (byte i = 0; i < zox_tst_wf_bodies; i++) {
         const int cuffs = zox_tst_wf_cuffs(world, zox_tst_wf_fits[i]);
         zox_tst_check(!cuffs, "body [%i]'s edge isn't at its sleeves' ends in [%i] voxels", i, cuffs);
+        const int off = 2 * zox_tst_wf_corners[i].x + combine_fit_size(world, zox_tst_wf_fits[i]).x - (2 * zox_tst_wf_middle + 1);
+        zox_tst_check(!off, "body [%i]'s cloth takes [%i] more room on one side", i, off);
         zox_tst_wf_look(world, i, zox_tst_wf_worn[i], zox_tst_wf_fits[i], zox_tst_wf_corners[i]);
         zox_delete(zox_tst_wf_worn[i]);
     }
     zox_delete(zox_tst_wf_group);
     zox_tst_wf_group = 0;
-}
-
-static void zox_tsts_wear(void) {
-    zox_tst_add("wear_fit", zox_tst_wear_fit_ready, zox_tst_wear_fit_check, 20);
-    zox_tst_set_setup("wear_fit", NULL, 1);
-    zox_tst_set_manual("wear_fit");
 }

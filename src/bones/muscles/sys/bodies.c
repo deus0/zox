@@ -9,6 +9,7 @@
 //  - its limbs are stopped by what they touch, the terrain's cells round it (BoneGround) as they're turned (fun/touch.c)
 //  - its spin is what it turned by, so what stopped it (a limit, the ground) leaves it none to go on with
 //  - a tentacle (TentacleBone) trails: its weight, the air and weak muscles, all of its bones' turns out of how it's carried
+//  - cloth that hangs (HangBone) as a tentacle does, heavier, straight down when its body's upright. Its wearer's legs push it
 //  - limp (Limp: dead, playing dead): no muscles, its limbs' weight swings them; its trunk is held by the body's box
 //  - zoxp_locals, last of the bones' there: after every pose writer, before the hierarchy places them. No merge before it: its limbs are posed by the same
 //    worker (zoxp_locals' ik walks skeletons, tst pose_frame)
@@ -187,8 +188,11 @@ static void bone_trail_turn(ecs* world, muscle_body* b, body_bone* bone, float d
     const float4 parent = muscle_parent_rotation(b, bone);
     muscle_place(b, bone);
     const float3 carried = float3_scale(float3_sub(bone->point, zox_getv(bone->e, Position3D)), 1 / dt);
-    const float4 turned = trail_turned(zox_getv(bone->e, Rotation3D), quaternion_rotate(parent, bone->pose), &zox_get(bone->e, JointLoad)->value,
-        float3_scale(b->up, -b->gravity * trail_fall), carried, dt);
+    const byte hangs = zox_has(bone->e, HangBone);
+    joint_load load = zox_get(bone->e, JointLoad)->value;
+    load.centre = hangs ? (float3) { 0, -float3_length(load.centre), 0 } : load.centre;     // (it's cut to hang as it does at rest)
+    const float4 turned = trail_turned(zox_getv(bone->e, Rotation3D), quaternion_rotate(parent, bone->pose), &load,
+        float3_scale(b->up, -b->gravity * (hangs ? hang_fall : trail_fall)), carried, dt);
     bone->spin = float3_scale(physics3_rotation_turn(quaternion_rotate(quaternion_inverse(quaternion_rotate(parent, bone->was)), turned)), 1 / dt);
 }
 

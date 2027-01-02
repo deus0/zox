@@ -241,6 +241,66 @@ static float bone_ground_out(ecs* world, muscle_body* b, int k, collider_grid3* 
     return in;
 }
 
+// how far a point is in a leg from one joint to the next, thick round, by how far along normal it has to go. 0 past it
+static float hang_in(float3 point, float3 from, float3 to, float thick, float3 normal) {
+    const float3 along = float3_sub(to, from), off = float3_sub(point, from);
+    const float share = clampf(float3_dot(off, along) / fmaxf(float3_dot(along, along), 1e-9f), 0, 1);
+    const float3 away = float3_sub(off, float3_scale(along, share));
+    const float out = float3_dot(away, normal), beside = float3_dot(away, away) - out * out;
+    return beside < thick * thick ? fmaxf(0, sqrtf(thick * thick - beside) - out) : 0;
+}
+
+// a bone of cloth that hangs out of its wearer's legs, each round as it's thick: pushed the way it lies from that leg at rest (a tail straight back), never through to its
+//  other side. No further out than it is at rest, where it lies on one
+#define hang_points 3       // down it, its end the last
+static float bone_hang_out(ecs* world, muscle_body* b, int k) {
+    body_bone* bone = &b->bones[k];
+    const float3 rest = zox_getv(bone->e, BonePosition), middle = zox_getv(bone->e, BoneCentre);
+    float most = touch_slop;
+    float3 turn = float3_zero;
+    for (int i = 0; i < b->count; i++) {
+        const body_bone* end = &b->bones[b->order[i]];
+        const body_bone* leg = end->parent < 0 ? NULL : &b->bones[end->parent];
+        if (!leg || !zox_valid(leg->root) || !zox_has(leg->root, ThighBone)) {
+            continue;
+        }
+        const float thick = fminf(leg->to.x - leg->from.x, leg->to.z - leg->from.z) * 0.5f;
+        const float3 leg_rest = zox_getv(leg->e, BonePosition), end_rest = zox_getv(end->e, BonePosition);
+        float3 out = float3_sub(middle, leg_rest);
+        out.y = 0;
+        if (float3_length(out) < 1e-5f) {
+            continue;
+        }
+        out = float3_normalize(out);
+        const float3 normal = float4_rotate_float3(leg->rotation, out);      // (off it as it's turned: up too over a thigh that's lifted)
+        for (byte n = 1; n <= hang_points; n++) {
+            const float3 point = { (bone->from.x + bone->to.x) * 0.5f, bone->from.y * n / hang_points, (bone->from.z + bone->to.z) * 0.5f };
+            const float3 at = float3_add(bone->point, float4_rotate_float3(bone->rotation, point));
+            const float lay = hang_in(float3_add(rest, float3_scale(point, 1 / b->scale)), leg_rest, end_rest, thick / b->scale, out) * b->scale;
+            const float in = hang_in(at, leg->point, end->point, thick, normal) - fmaxf(lay, 0);
+            if (in > most) {
+                const float3 way = touch_way(world, b, bone, at, normal);
+                const float much = float3_dot(way, way);
+                most = in;
+                turn = much < 1e-9f ? float3_zero : float3_scale(way, in / much);
+            }
+        }
+    }
+    if (most <= touch_slop) {
+        return 0;
+    }
+    // (itself alone: those above it are out by their own, and the next still hangs the way it did)
+    touch_turn(world, b, bone, turn);
+    muscle_place(b, bone);
+    for (int i = 0; i < b->count; i++) {
+        body_bone* next = &b->bones[i];
+        if (next->parent == k && zox_has(next->e, HangBone)) {
+            next->turned = bone_joint_limit(world, next->e, quaternion_rotate(quaternion_inverse(muscle_parent_rotation(b, next)), next->rotation));
+        }
+    }
+    return most;
+}
+
 // its limbs that give way out of what they touch (an arm of a living body, any limp one) and to what they hold; its
 //  fingers go by their hand
 static void body_touches_out(ecs* world, muscle_body* b, collider_grid3* grid) {
@@ -260,6 +320,7 @@ static void body_touches_out(ecs* world, muscle_body* b, collider_grid3* grid) {
             }
             float off = held->holds ? touch_hold(world, b, k, held) : 0;
             off = fmaxf(off, grid->solids ? bone_ground_out(world, b, k, grid) : 0);
+            off = fmaxf(off, zox_has(e, HangBone) ? bone_hang_out(world, b, k) : 0);
             if (off > 0) {
                 muscle_place_all(b);
             }

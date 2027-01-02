@@ -2,9 +2,12 @@
 //  light boxes (sys/light_volume.c) and the picture tool (models/dbg/picture_lit.c)
 #define picture_coarse 128          // what shadows go through is this fine at most
 #define picture_open_rays 48
+#define picture_soft_most 0.5f      // how alike those round a voxel face, to turn it their way
 
 #define picture_sheet 0.5f            // under so much of a flat wall's pull outwards and
 #define picture_sheet_solid 0.6f      //  of what's solid round it there, a voxel is a sheet's: as much air on both its sides
+#define picture_sheet_steep_solid 0.8f    // of what's solid round a steep sheet, a voxel thick, and
+#define picture_sheet_aside 0.8f       //  of a flat wall's pull along it, a lock's corner more
 #define picture_sheet_wide 0.2f        // and its narrower way spreads so much of how far is looked, squared, past a lock three voxels thick (a round sheet 0.25)
 #define picture_sheet_steps 24
 
@@ -68,27 +71,75 @@ static void picture_normals_soften(const VoxelsLight* l, PictureSoften* s, int f
     const int reach = int_max(2, picture_light_reach(l->v) * 2 / 3);
     for (int i = from; i < to; i++) {
         const int3 p = int3_sub(l->v->places[i], s->low);
-        float3 soft = float3_zero;
+        float3 soft = float3_zero, all = float3_zero;
+        int count = 0;
         for (int x = int_max(0, p.x - reach); x <= int_min(s->size.x - 1, p.x + reach); x++) for (int y = int_max(0, p.y - reach); y <= int_min(s->size.y - 1, p.y + reach); y++) {
             for (int z = int_max(0, p.z - reach); z <= int_min(s->size.z - 1, p.z + reach); z++) {
                 const int j = s->at[((size_t) x * s->size.y + y) * s->size.z + z];
-                if (j && float3_dot(l->normals[j - 1], l->normals[i]) > 0.5f) {
+                if (!j) {
+                    continue;
+                }
+                all = float3_add(all, l->normals[j - 1]);
+                count++;
+                if (float3_dot(l->normals[j - 1], l->normals[i]) > 0.5f) {
                     soft = float3_add(soft, l->normals[j - 1]);
                 }
             }
         }
-        s->normals[i] = float3_normalize(soft);
+        // one that faces away from most of those round it is wrong, a dot on cloth close to skin
+        const byte alone = float3_dot(all, l->normals[i]) < 0 && float3_length(all) > count * picture_soft_most;
+        s->normals[i] = float3_normalize(alone ? all : soft);
+    }
+}
+
+static inline byte picture_near(const PictureNear* n, int x, int y, int z) {
+    return n->at[((x + n->reach) * n->wide + y + n->reach) * n->wide + z + n->reach];
+}
+
+// air between solid and solid along an axis taken as solid, for what may be cloth (air on both its sides along one): a skirt just off the hips is their
+//  outside, no wall of its own
+static void picture_near_fill(PictureNear* n) {
+    enum { filled = 2 };
+    const int w = n->wide, steps[3] = { w * w, w, 1 };
+    for (int axis = 0; axis < 3; axis++) {
+        const int step = steps[axis], across = steps[(axis + 1) % 3], other = steps[(axis + 2) % 3];
+        for (int i = 0; i < w; i++) for (int j = 0; j < w; j++) {
+            byte* line = n->at + i * across + j * other;
+            int first = 0, last = w - 1;
+            while (first < w && line[first * step] != 1) {
+                first++;
+            }
+            while (last > first && line[last * step] != 1) {
+                last--;
+            }
+            for (int k = first + 1; k < last; k++) {
+                line[k * step] = line[k * step] ? line[k * step] : filled;
+            }
+        }
+    }
+}
+
+static void picture_near_read(const PictureVoxels* v, int3 p, PictureNear* n) {
+    const int r = n->reach;
+    byte* at = n->at;
+    for (int x = -r; x <= r; x++) for (int y = -r; y <= r; y++) for (int z = -r; z <= r; z++) {
+        *at++ = picture_voxel(v, p.x + x, p.y + y, p.z + z) != 0;
+    }
+    if ((!picture_near(n, 1, 0, 0) && !picture_near(n, -1, 0, 0)) || (!picture_near(n, 0, 1, 0) && !picture_near(n, 0, -1, 0)) ||
+        (!picture_near(n, 0, 0, 1) && !picture_near(n, 0, 0, -1))) {
+        picture_near_fill(n);
     }
 }
 
 // is a voxel in a sheet, and the way across it, out from the middle of it all
 //  - what's solid round it spreads two ways in a sheet, along its length alone in a lock of hair
 //  - from the way out, again and again less of what runs along the solid, till only what's across is left
-static byte picture_sheet_normal(const VoxelsLight* l, int3 p, int reach, float3* normal) {
+static byte picture_sheet_normal(const VoxelsLight* l, int3 p, const PictureNear* n, float3* normal) {
+    const int reach = n->reach;
     float xx = 0, yy = 0, zz = 0, xy = 0, xz = 0, yz = 0;
     int solid = 0;
     for (int x = -reach; x <= reach; x++) for (int y = -reach; y <= reach; y++) for (int z = -reach; z <= reach; z++) {
-        if (x * x + y * y + z * z <= reach * reach && picture_voxel(l->v, p.x + x, p.y + y, p.z + z)) {
+        if (x * x + y * y + z * z <= reach * reach && picture_near(n, x, y, z)) {
             xx += x * x, yy += y * y, zz += z * z, xy += x * y, xz += x * z, yz += y * z;
             solid++;
         }
@@ -108,10 +159,20 @@ static byte picture_sheet_normal(const VoxelsLight* l, int3 p, int reach, float3
     return all - longest - thick > solid * (reach * reach - 3) * picture_sheet_wide;
 }
 
+// is a voxel in a steep sheet: air on both its sides, two voxels along way and back, and what pulls it pulls along way (a lock's corner is pulled aside)
+static inline byte picture_sheet_steep(const PictureNear* n, float3 way, float3 out, float aside) {
+    const int3 by = { roundf(way.x * 2), roundf(way.y * 2), roundf(way.z * 2) };
+    return !picture_near(n, by.x, by.y, by.z) && !picture_near(n, -by.x, -by.y, -by.z) &&
+        float3_length(float3_sub(out, float3_scale(way, float3_dot(out, way)))) < aside;
+}
+
 // how each of its voxels faces: away from what's solid round it
 static void picture_normals(VoxelsLight* l, int from, int to) {
     const PictureVoxels* v = l->v;
     const int reach = picture_light_reach(v);
+    PictureNear beside = { .reach = int_max(3, reach) };
+    beside.wide = beside.reach * 2 + 1;
+    beside.at = malloc(beside.wide * beside.wide * beside.wide);
     float flat = 0, half = 0;           // a flat wall's: how far out it pulls, what's solid
     for (int x = 0; x <= reach; x++) for (int y = -reach; y <= reach; y++) for (int z = -reach; z <= reach; z++) {
         const byte within = x * x + y * y + z * z <= reach * reach;
@@ -120,23 +181,30 @@ static void picture_normals(VoxelsLight* l, int from, int to) {
     }
     for (int i = from; i < to; i++) {
         const int3 p = v->places[i];
+        picture_near_read(v, p, &beside);
         float3 out = float3_zero;
         int solid = 0;
         for (int x = -reach; x <= reach; x++) for (int y = -reach; y <= reach; y++) for (int z = -reach; z <= reach; z++) {
             if (x * x + y * y + z * z > reach * reach) {
                 continue;
             }
-            if (picture_voxel(v, p.x + x, p.y + y, p.z + z)) {
+            if (picture_near(&beside, x, y, z)) {
                 solid++;
             } else {
                 out = float3_add(out, (float3) { x, y, z });
             }
         }
+        // the steps of a slope pull a sheet a voxel thick to one side or the other, and fill more round it
         const byte thin = float3_length(out) < flat * picture_sheet && solid < half * picture_sheet_solid;
-        if (!thin || !picture_sheet_normal(l, p, reach, &l->normals[i])) {
+        float3 across;
+        if (solid < half * picture_sheet_steep_solid && picture_sheet_normal(l, p, &beside, &across) &&
+            (thin || picture_sheet_steep(&beside, across, out, flat * picture_sheet_aside))) {
+            l->normals[i] = across;
+        } else {
             l->normals[i] = float3_length(out) > 0.01f ? float3_normalize(out) : (float3) { 0, 1, 0 };
         }
     }
+    free(beside.at);
 }
 
 // and how much of the sky it sees
@@ -167,7 +235,6 @@ static VoxelsLight start_voxels_light(const PictureVoxels* v) {
     return l;
 }
 
-// what no turn changes of its voxels' light: how each faces and how much sky it sees
 // what no turn changes of its voxels' light: how each faces and how much sky it sees
 VoxelsLight create_voxels_light(const PictureVoxels* v) {
     VoxelsLight l = start_voxels_light(v);

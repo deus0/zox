@@ -15,6 +15,7 @@ zox_tag(FingerBone);     // a finger's segment (parts/sys/bones.c): its finger B
 zox_tag(ShoulderBone);
 zox_tag(ThighBone);
 zox_tag(TentacleBone);     // a tentacle's first: a limb that trails (muscles/sys/bodies.c)
+zox_tag(HangBone);         // of cloth that hangs, a coat's tail, a skirt (parts/sys/bones.c): it trails as a tentacle does, heavier, and its wearer's legs push it
 zox_tag(BellBone);         // a bell: narrower and taller as its body beats (characters/floats)
 zox_tag(SkeletonLink);     // links to a skeleton, from its owner or its bones
 zox_tag(SkeletonOwner);    // has a skeleton child, linked with SkeletonLink
@@ -136,6 +137,7 @@ void zox_components_bones(ecs* world) {
     zoxd_tag(BoneSway);
     zoxd_tag(HeadBone);
     zoxd_tag(TentacleBone);
+    zoxd_tag(HangBone);
     zoxd_tag(BellBone);
     zoxd_tag(WornBone);
     zoxd_tag(Limp);

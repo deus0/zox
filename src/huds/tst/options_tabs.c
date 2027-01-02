@@ -226,18 +226,19 @@ static int zox_tst_otabs_changed(ecs* world, entity app_settings) {
     return changed;
 }
 
-// the video tab's toggle group (Post Processing): its toggle, and how many of its panel's rows are hidden (ListHidden,
-//  Invisible) and shown, and the first row after the group's y (INT_MIN if none)
+// the video tab's Post Processing, a toggle group (others before it have a row or two): its toggle, and how many of its
+//  panel's rows are hidden (ListHidden, Invisible) and shown, and the first row after the group's y (INT_MIN if none)
 static entity zox_tst_otabs_group(ecs* world, entity menu, int* hidden, int* shown, int* after_y) {
     const entity view = zox_get_link(world, menu, ScrollviewLink);
     const entity list = zox_valid(view) ? zox_get_link(world, view, ListUILink) : 0;
     entity rows[128];
     const uint count = zox_valid(list) ? get_list_children_ordered(world, list, rows, 128) : 0;
+    const entity post = find_setting(world, zox_id(SettingPostProcessing));
     entity group = 0;
     *hidden = *shown = 0;
     *after_y = INT_MIN;
     for (uint r = 0; r < count; r++) {
-        if (!group && zox_has(rows[r], ToggleGroup)) {
+        if (!group && zox_has(rows[r], ToggleGroup) && zox_get_link(world, rows[r], SettingLink) == post) {
             group = rows[r];
             continue;
         }

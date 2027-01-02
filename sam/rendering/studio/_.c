@@ -79,6 +79,9 @@ void studio_start_event(iter* it) {
     zox_each_end();
     zox_each_begin(Studio);
         Studio studio = *zox_get(e, Studio);
+        if (!studio.file[0]) {
+            snprintf(studio.file, sizeof(studio.file), "%s/graphs/models/coin.graph", zox_repo_raw());
+        }
         studio.graph = load_nodegraph(world, 0, studio.file);
         zox_set_ptr(e, Studio, studio);
     zox_each_end();
@@ -290,7 +293,7 @@ void import_zoxgame(ecs* world) {
     zox_studio_light = 1;
     zoxd(Studio);
     const entity studio = zox_new();
-    zox_set(studio, Studio, { .file = "raw/graphs/models/coin.graph", .depth = 7, .angle = 35, .across = 1 });
+    zox_set(studio, Studio, { .depth = 7, .angle = 35, .across = 1 });
     static const char* launch_args[] = { "--model", "--depth", "--angle", "--spin", "--game", "--smooth", "--cpu", "--times", "--shadows", "--across", "--seconds", "--turn", "--out" };
     spawn_launch_args(world, zox_lookup(world, "zoxgame"), launch_args, 13);
     zox_on_add(studio_launch, [none] args.ArgInvoke);

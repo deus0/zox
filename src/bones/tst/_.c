@@ -48,6 +48,8 @@ entity zox_tst_head_camera_pitch(ecs* world, entity skeleton, float pitch) {
 #include "stand.c"
 #include "body_far.c"
 #include "tentacle_trail.c"
+#include "hang_pushed.c"
+#include "leg_signs.c"
 #include "perf_locomotion.c"
 #include "../handling/tst/_.c"
 #include "render_depth_mesh.c"
@@ -78,6 +80,12 @@ void zox_tsts_bones(ecs* world) {
     zox_tst_add("tentacle_trail", zox_tst_maths_ready, zox_tst_tentacle_trail_check, 10);
     zox_tst_set_setup("tentacle_trail", NULL, 1);
     zox_tst_set_manual("tentacle_trail");
+    zox_tst_add("hang_pushed", zox_tst_maths_ready, zox_tst_hang_pushed_check, 10);
+    zox_tst_set_setup("hang_pushed", NULL, 1);
+    zox_tst_set_manual("hang_pushed");
+    zox_tst_add("leg_signs", zox_tst_maths_ready, zox_tst_leg_signs_check, 10);
+    zox_tst_set_setup("leg_signs", NULL, 1);
+    zox_tst_set_manual("leg_signs");
     zox_tsts_locomotion_shoved(world);
     zox_tsts_hunched_walk(world);
     zox_tsts_lean_stick(world);

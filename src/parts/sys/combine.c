@@ -384,6 +384,33 @@ static void body_build_run(ecs* world, body_build* b, entity chest_slot, byte db
     build_body_parts(world, chest_slot, b, dbg_log);
 }
 
+// what hangs from a fit, its entry k (a coat's tails): a part of the body a bone, after all the others. None of a body with too many bones then: it moves with the hips
+static void body_hangs_add(ecs* world, entity vox, body_build* b, int k) {
+    const entity fit = b->voxes->value[k];
+    CombineParents* parents = zox_getm(vox, CombineParents);
+    CombineSlots* kinds = zox_getm(vox, CombineSlots);
+    byte hips = 0;
+    int bones = 0;
+    for (int i = 0; i < b->overs->length; i++) {
+        hips = !hips && wear_part(kinds->value[i]) == wear_hips && !(b->overs->value[i] & combine_over) ? i + 1 : hips;
+        bones += !(b->overs->value[i] & combine_over) || (b->overs->value[i] & combine_hang);
+    }
+    const int count = zox_has(fit, WearHangs) ? zox_get(fit, WearHangs)->length : 0;
+    if (!hips || bones + count > zox_bones_max) {
+        return;
+    }
+    for (int i = 0; i < count; i++) {
+        add_to_CombineList(b->voxes, fit);
+        add_to_CombinePositions(b->positions, b->positions->value[k]);
+        add_to_CombineDepths(b->depths, b->depths->value[k]);
+        add_to_CombineHeights(b->heights, b->heights->value[k]);
+        add_to_CombineOver(b->overs, combine_over | combine_fitted | combine_worn | combine_hang);
+        add_to_CombineParents(parents, zox_get(fit, WearHangs)->value[i].on ? b->voxes->length - 1 : hips);
+        add_to_CombineSlots(kinds, 0);
+        entity_array_d_add(b->slots, b->slots->data[k]);
+    }
+}
+
 // each cloth that's made round a body in the one made round this (models/wear's wear_fit), put where that was: 0 if one's yet to be
 //  made, asked for
 static byte body_fits_place(ecs* world, entity vox, body_build* b) {
@@ -402,7 +429,7 @@ static byte body_fits_place(ecs* world, entity vox, body_build* b) {
         }
         const int3 from = int3_add(corners[k], moved);
         int3 at = from;
-        const int3 size = zox_getv(fits[k], ChunkSize);
+        const int3 size = combine_fit_size(world, fits[k]);
         body_build_shift(world, b, &at);
         moved = int3_add(moved, int3_sub(at, from));
         body_build_grow(b, at, size);
@@ -413,6 +440,11 @@ static byte body_fits_place(ecs* world, entity vox, body_build* b) {
         const entity slot = b->slots->data[k];
         zox_setm(slot, PartPosition, int3_to_ushort3(at));
         zox_setm(slot, PartSize, int3_to_ushort3(size));
+    }
+    for (int k = 0; k < count && made; k++) {
+        if (fits[k]) {
+            body_hangs_add(world, vox, b, k);
+        }
     }
     return made;
 }

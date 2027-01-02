@@ -1,5 +1,7 @@
 # Tests
+| `wear_hang` | a box of cloth round hips and under them, a grid set by hand, cut into four pieces of three bones | each voxel under the middle of the hips is of a bone and in its box, the boxes of a piece meet | `bash bsh/tst.sh wear_hang` |
 | `wear_fit` | four bodies of boxes (thin, wide with an arm against its side, long in the leg, wide over small hips) and a cloth whose graph is a wear node and an edge | the edge is at the end of each arm's own cloth and on no other part, no voxel of skin out in the air under it, none of it joins two parts that aren't, a cloth a body and one body like another gets the same | `bash bsh/tst.sh wear_fit` |
+| `cloth_shell` | cloth let fall on hips and a leg with an arm hanging where it would be, a grid set by hand | it goes round the arm on its inside with room between, and is closed in every row | `bash bsh/tst.sh cloth_shell` |
 | `cloth_drape` | a wide box over a narrow one and a tube of cloth let fall on them, a grid set by hand | it hangs straight from the wide one, is in neither, the same again is the same, and the threads round it meet | `bash bsh/tst.sh cloth_drape` |
 
 A test runs the real program: it boots a game or a sample, waits for the world to be ready, checks it, and exits.
@@ -341,6 +343,7 @@ broad for every run: it goes through many cases to find where something breaks. 
 | `pickup_dropper` | a dropper, another and a dropper that goes, items dropped by hand | another takes it after the short wait, the dropper after the long one | `bash bsh/tst.sh pickup_dropper` |
 | `music_crossfade_game` | a whole game started and ended from the menus | the menu music fades out as the realm's fades in, and back (the rules alone are `music_crossfade`) | `bash bsh/tst.sh music_crossfade_game` |
 | `combine_beside` | an arm and a cloth in the same cells, either placed first | none of the arm's voxels are missing; hips and an arm that overlap each keep their middles; no bone shows where they gave way; cloth cut off past an arm goes | `bash bsh/tst.sh combine_beside` |
+| `combine_hang` | two pieces of cloth hanging side by side behind a leg in a cloth of its own | each has its own voxels, none of the leg or its cloth is by them, the leg behind has its cloth's colour | `bash bsh/tst.sh combine_hang` |
 | `combine_tuck` | shorts two thick round a chest and a leg, a shirt one thick over them | none of the shorts past the shirt, on any side or corner, under it they are whole, and where the shirt is open they show | `bash bsh/tst.sh combine_tuck` |
 | `combine_far` | two parts, one placed 300 voxels along a body | its voxels are where it was placed, none 256 short of it | `bash bsh/tst.sh combine_far` |
 | `joint_poses` | a body of twelve boxes in trousers and a coat, combined, meshed and weighted, each joint through all it can do, alone then together, 394 poses | no face torn between parts not joined, no corner pulled open, no skin through the cloth, no piece of the coat on a leg or of the body loose | `bash bsh/tst.sh joint_poses` |
@@ -431,6 +434,8 @@ broad for every run: it goes through many cases to find where something breaks. 
 | `flecs_shared_adds` | 4096 entities on every worker adding to one value of another entity, and to their own | none of their own lost, how many of the shared logged (one in seven) | `bash bsh/tst.sh flecs_shared_adds` |
 | `turn_about` | a vector turned about an axis, the angle back, a number wrapped | `float3_turn_about`, `float3_angle_about` and `float_wrap` agree | `bash bsh/tst.sh turn_about` |
 | `locomotion_shoved` | the same shoved, thrown up, limp, near to far and back, a foot on a step, one with no legs | the feet let go and held as they should, back on the ground under it after | `bash bsh/tst.sh locomotion_shoved` |
+| `hang_pushed` | a tail of three bones behind a leg under hips, still, the leg swung back into it, then carried ahead. One ahead of a leg lifted with its knee bent | it hangs as it was made, is pushed clear of the leg, comes back, trails. The one ahead lies along the thigh, no higher | `bash bsh/tst.sh hang_pushed` |
+| `leg_signs` | two legs and four, their body's middle between them or off to a side | each swings against the one beside it and the one behind it | `bash bsh/tst.sh leg_signs` |
 | `tentacle_trail` | a tentacle of five bones under a body carried along, then stopped, at 10, 30 and 60 fps | hangs down still, trails as far behind at each, comes to rest | `bash bsh/tst.sh tentacle_trail` |
 | `float_height` | one that floats over flat ground, then shoved, at 10, 30 and 60 fps | round its height by its beats and never still, knocked off and back | `bash bsh/tst.sh float_height` |
 | `outline_steps` | a small block of one colour, its Outlines at 0, 1 and 2 | its edges as they were, one darker shade added once, the black | `bash bsh/tst.sh outline_steps` |

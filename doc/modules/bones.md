@@ -262,7 +262,11 @@ and length, no animation writes them. A model's limbs that hang are made so ([li
 - Its joints' limits and the terrain stop it as any limb that gives way, and limp (`Limp`) it swings as one
 - A body further than `simulation_distance` has it as it was built, turning with its body
 
-Tst: `tentacle_trail`.
+Cloth that hangs (a coat's tail, a skirt's panels: every bone a `HangBone`, its first a `TentacleBone`) goes the same way, heavier (`hang_fall`), and straight down as it was cut when its body's upright.
+Its wearer's legs push it (`bone_hang_out`): each leg is round, and a bone in one is turned out of it, the way it lies from that leg at rest, so a tail goes straight back and never ends up in front of the leg it hangs behind. What's under that bone still hangs as it did. It gets
+no push for lying as near as it does at rest. [Where its bones come from](parts.md#clothes-that-fit).
+
+Tst: `tentacle_trail`, `hang_pushed`.
 
 ## Crouching
 

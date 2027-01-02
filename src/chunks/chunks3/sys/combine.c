@@ -100,9 +100,15 @@ static inline void combine_part_set(combine_parts* parts, int3 position, byte en
     combine_parts_set(parts, position, combine_part_unset);
 }
 
-// two parts (entries + 1) joined: the same, or one the other's parent (CombineParents); any if there are no parents
-static inline byte combine_parts_joined(const CombineParents* parents, byte a, byte b) {
-    if (a == b || !parents) {
+// a part (entry + 1) hangs loose from a fit
+static inline byte combine_part_hangs(const combine_parts* parts, byte part) {
+    return parts->over && part - 1 < parts->over->length && (parts->over->value[part - 1] & combine_hang);
+}
+
+// two parts (entries + 1) joined: the same, or one the other's parent (CombineParents), or both hanging side by side; any if there are no parents
+static inline byte combine_parts_joined(const combine_parts* parts, byte a, byte b) {
+    const CombineParents* parents = parts->parents;
+    if (a == b || !parents || (combine_part_hangs(parts, a) && combine_part_hangs(parts, b))) {
         return 1;
     }
     const byte parent_a = a - 1 < parents->length ? parents->value[a - 1] : 0;
@@ -130,7 +136,7 @@ static inline byte combine_part_yields(const combine_parts* parts, int3 p, byte 
 static inline byte combine_part_touches(const combine_parts* parts, int3 p, byte part) {
     for (byte d = 0; d < 7; d++) {
         const byte other = combine_parts_get(parts, d == 6 ? p : int3_add(p, get_direction_int3(d)));
-        if (other && other != combine_part_unset && !combine_parts_joined(parts->parents, part, other)) {
+        if (other && other != combine_part_unset && !combine_parts_joined(parts, part, other)) {
             return 1;
         }
     }
@@ -152,7 +158,7 @@ static inline byte combine_cloth_gives(const combine_parts* parts, int3 p, byte 
     for (byte d = 0; d < 6; d++) {
         const int3 q = int3_add(p, get_direction_int3(d));
         const byte other = combine_parts_get(parts, q);
-        if (!other || other == combine_part_unset || combine_parts_joined(parts->parents, part, other)) {
+        if (!other || other == combine_part_unset || combine_parts_joined(parts, part, other)) {
             continue;
         }
         const byte level = combine_part_level(parts->parents, part), other_level = combine_part_level(parts->parents, other);
@@ -169,7 +175,7 @@ static inline byte combine_part_shared(const combine_parts* parts, int3 p, byte 
     const byte shared = parts->parents->value[part - 1];
     for (byte d = 0; d < 6; d++) {
         const byte other = combine_parts_get(parts, int3_add(p, get_direction_int3(d)));
-        if (other && other != combine_part_unset && !combine_parts_joined(parts->parents, part, other) &&
+        if (other && other != combine_part_unset && !combine_parts_joined(parts, part, other) &&
             parts->parents->value[other - 1] != shared) {
             return 0;
         }
@@ -332,7 +338,7 @@ static inline byte* combine_covers(const CombineParents* parents, int entries) {
 static void combine_skirt_give(combine_parts* parts, byte* voxels, int length, int3 position, byte part, byte value) {
     for (byte d = 0; d < 6; d++) {
         const byte other = combine_parts_get(parts, int3_add(position, get_direction_int3(d)));
-        if (!other || other == combine_part_unset || combine_parts_joined(parts->parents, part, other)) {
+        if (!other || other == combine_part_unset || combine_parts_joined(parts, part, other)) {
             continue;
         }
         int3 in = position;
@@ -370,7 +376,7 @@ static inline void combine_flesh_colour(const combine_parts* parts, byte* voxels
                 continue;
             }
             const int at = (q.x * parts->size.y + q.y) * parts->size.z + q.z;
-            const byte its = part == combine_part_unset ? other != part && parts->covers[(worn - 1) * 256 + other] : combine_parts_joined(parts->parents, part, other);
+            const byte its = part == combine_part_unset ? other != part && parts->covers[(worn - 1) * 256 + other] : combine_parts_joined(parts, part, other);
             if (its && !parts->entries[at] && !parts->worn[at]) {
                 *cell = value;
                 parts->worn[at] = worn;
@@ -387,7 +393,7 @@ static byte combine_place_room(const combine_parts* parts, byte* voxels, int len
     for (byte d = 0; d < 7; d++) {
         const int3 q = d == 6 ? position : int3_add(position, get_direction_int3(d));
         const byte other = combine_parts_get(parts, q);
-        if (other && other != combine_part_unset && !combine_parts_joined(parts->parents, part, other)) {
+        if (other && other != combine_part_unset && !combine_parts_joined(parts, part, other)) {
             if (!combine_part_yields(parts, q, other, position, part)) {
                 parts->cuts[(position.x * parts->size.y + position.y) * parts->size.z + position.z] = combine_cut_flesh;
                 return 0;
@@ -473,8 +479,8 @@ static void combine_over_give(const combine_parts* parts, byte* voxels, int leng
     for (int n = 0; n < count; n++) {
         const int i = over[n];
         const byte on = parts->parents ? parts->parents->value[parts->worn[i] - 1] : 0;
-        if (about[i] && parts->cells[i] && !combine_parts_joined(parts->parents, about[i], parts->cells[i]) &&
-            !(on && combine_parts_joined(parts->parents, on, parts->cells[i]))) {
+        if (about[i] && parts->cells[i] && !combine_parts_joined(parts, about[i], parts->cells[i]) &&
+            !(on && combine_parts_joined(parts, on, parts->cells[i]))) {
             const int3 q = combine_parts_position(parts, i);
             voxels[((size_t) q.x * length + q.y) * length + q.z] = parts->under[i];
         } else {
@@ -661,17 +667,17 @@ static byte combine_parts_apart(const combine_parts* parts, int i, byte* beside)
     }
     byte apart = 0;
     for (byte a = 0; a < count; a++) {
-        const byte joined = combine_parts_joined(parts->parents, part, kinds[a]);
+        const byte joined = combine_parts_joined(parts, part, kinds[a]);
         for (byte n = 0; n < 27 && !joined; n++) {
             beside[n] = beside[n] == kinds[a] ? 0 : beside[n];
         }
         for (byte b = 0; b < a && joined; b++) {
-            apart |= combine_parts_joined(parts->parents, part, kinds[b]) && !combine_parts_joined(parts->parents, kinds[a], kinds[b]);
+            apart |= combine_parts_joined(parts, part, kinds[b]) && !combine_parts_joined(parts, kinds[a], kinds[b]);
         }
     }
     for (int n = 0; n < 27 * 27 && apart == 1; n++) {
         const byte a = beside[n / 27], b = beside[n % 27];
-        if (a && b && a != b && !combine_parts_joined(parts->parents, a, b)) {
+        if (a && b && a != b && !combine_parts_joined(parts, a, b)) {
             const byte x = n / 27, y = n % 27;
             apart += y / 9 - x / 9 == 2 || y / 3 % 3 - x / 3 % 3 == 2 || y % 3 - x % 3 == 2;
         }
@@ -687,7 +693,7 @@ static byte combine_part_holds(const combine_parts* parts, int i) {
     for (byte d = 0; d < 6; d++) {
         const int3 q = int3_add(p, get_direction_int3(d));
         const byte other = combine_parts_get(parts, q);
-        if (!other || other == part || !combine_parts_joined(parts->parents, part, other)) {
+        if (!other || other == part || !combine_parts_joined(parts, part, other)) {
             continue;
         }
         byte held = 0;
@@ -799,7 +805,7 @@ static void combine_loose_give(const combine_parts* parts, byte* voxels, int len
             const byte other = combine_parts_get(parts, q);
             const int j = (q.x * parts->size.y + q.y) * parts->size.z + q.z;
             if (other && !held[j] && voxels[((size_t) q.x * length + q.y) * length + q.z] &&
-                combine_parts_joined(parts->parents, parts->cells[i], other)) {
+                combine_parts_joined(parts, parts->cells[i], other)) {
                 held[j] = worn[parts->entries[j]] = 1;
                 queue[tail++] = j;
             }
@@ -1109,8 +1115,29 @@ int3 combine_entry_size(ecs* world, entity vox, byte depth, byte height) {
     return size;
 }
 
+// a fit's as it's placed: as much room past the parts it was made round as before them, so its body stays in the middle
+int3 combine_fit_size(ecs* world, entity fit) {
+    int3 size = zox_getv(fit, ChunkSize), low = int3_single(INT_MAX), high = int3_zero;
+    const CombineList* made = zox_get(fit, CombineList);
+    const CombinePositions* places = zox_get(fit, CombinePositions);
+    for (int i = 0; i < made->length; i++) {
+        const byte depth = zox_has(fit, CombineDepths) ? zox_get(fit, CombineDepths)->value[i] : 255;
+        const int3 at = ushort3_to_int3(places->value[i]);
+        low = int3_min_each(low, at);
+        high = int3_max_each(high, int3_add(at, combine_entry_size(world, made->value[i], depth, 0)));
+    }
+    if (made->length) {
+        size.x = int_max(size.x, high.x + low.x);
+        size.z = int_max(size.z, high.z + low.z);
+    }
+    return size;
+}
+
 static inline int3 combine_list_size(ecs* world, const combine_lists* l, int j) {
     const entity vox = l->voxes->value[j];
+    if (l->over && (l->over->value[j] & combine_fit) && zox_has(vox, CombineList) && zox_has(vox, CombinePositions)) {
+        return combine_fit_size(world, vox);
+    }
     const int3 size = combine_entry_size(world, vox, l->depths ? l->depths->value[j] : 255, l->heights ? l->heights->value[j] : 0);
     return l->over && (l->over->value[j] & combine_fitted) ? size :
         combine_over_size(world, combine_over_part(l->voxes, l->over, l->parents, j), size);
@@ -1226,7 +1253,7 @@ static inline byte entries_has(const byte* entries, byte part) {
     return memchr(entries + 1, part, 255) != NULL;
 }
 
-// the body's entry (+ 1, 0 none) of each part (+ 1) a fit, its entry j, was made round
+// the body's entry (+ 1, 0 none) of each part (+ 1) a fit, its entry j, was made round, then of each piece that hangs from it
 static void combine_fit_entries(const combine_lists* l, int j, const CombineList* made, const CombinePositions* places, byte* entries) {
     const int3 origin = ushort3_to_int3(l->positions->value[j]);
     memset(entries, 0, 256);
@@ -1234,6 +1261,11 @@ static void combine_fit_entries(const combine_lists* l, int j, const CombineList
         for (int i = 0; i < l->voxes->length && !entries[k + 1]; i++) {
             entries[k + 1] = l->voxes->value[i] == made->value[k] && !(l->over && (l->over->value[i] & combine_over)) &&
                 int3_equals(ushort3_to_int3(l->positions->value[i]), int3_add(origin, ushort3_to_int3(places->value[k]))) ? i + 1 : 0;
+        }
+    }
+    for (int i = j + 1, k = made->length + 1; l->over && i < l->voxes->length && k < 256; i++) {
+        if (l->voxes->value[i] == l->voxes->value[j] && (l->over->value[i] & combine_hang)) {
+            entries[k++] = i + 1;
         }
     }
 }
@@ -1297,6 +1329,25 @@ static void combine_fit_over(const combine_parts* parts, byte* voxels, int lengt
     free(past);
 }
 
+// what hangs loose there has room: a cloth under it beside it (trousers by a coat's tail) is taken out, and the flesh behind that takes its colour
+static void combine_hang_room(const combine_parts* parts, byte* voxels, int length, int3 position, byte part) {
+    for (byte d = 0; d < 7; d++) {
+        const int3 q = d == 6 ? position : int3_add(position, get_direction_int3(d));
+        const byte other = combine_parts_get(parts, q);
+        const int at = (q.x * parts->size.y + q.y) * parts->size.z + q.z;
+        if (!other || !parts->entries[at] || combine_parts_joined(parts, part, other)) {
+            continue;
+        }
+        byte* cell = &voxels[((size_t) q.x * length + q.y) * length + q.z];
+        const byte value = *cell, worn = parts->worn[at];
+        *cell = 0;
+        parts->cells[at] = parts->entries[at] = parts->worn[at] = 0;
+        if (value && worn) {
+            combine_flesh_colour(parts, voxels, length, q, other, value, worn);
+        }
+    }
+}
+
 // clothes made round this body's own parts (combine_fit), each of its voxels' parts known (its BoneNode, of the parts it lists as
 //  it was made: those of the body with the same voxes, as far from each other)
 //  - on the skin it's that skin's colour, out in the air a voxel of that part. None on a part it wasn't made round, nor by one its own
@@ -1313,6 +1364,7 @@ static void combine_fit_place(ecs* world, combine_body* body, const combine_list
     const int3 origin = ushort3_to_int3(l->positions->value[j]);
     byte entries[256];
     combine_fit_entries(l, j, made, places, entries);
+    body->size = int3_max_each(body->size, int3_sub(int3_min_each(int3_add(origin, combine_fit_size(world, fit)), parts->size), int3_one));
     const byte depth = zox_getv(fit, NodeDepth);
     const int length = octree_size(depth);
     const size_t volume = (size_t) length * length * length;
@@ -1334,6 +1386,9 @@ static void combine_fit_place(ecs* world, combine_body* body, const combine_list
         const int at = (q.x * size.y + q.y) * size.z + q.z;
         byte* cell = &body->voxels[((size_t) q.x * body->length + q.y) * body->length + q.z];
         const byte flesh = parts->cells[at] && !parts->entries[at];
+        if (!flesh && part && combine_part_hangs(parts, part)) {
+            combine_hang_room(parts, body->voxels, body->length, q, part);
+        }
         const byte apart = !flesh && part && combine_part_touches(parts, q, part);
         if ((!bones[from] || apart) && parts->entries[at] && parts->worn[at] && parts->worn[at] <= j) {
             *cell = value;      // (no room for it: what's under it in its colour, moved as it was)
@@ -1418,7 +1473,7 @@ static inline byte combine_skin_part(const combine_parts* parts, int3 p, byte ap
     for (byte d = 0; d < 6; d++) {
         const int3 q = int3_add(p, get_direction_int3(d));
         const byte other = q.x < 0 || q.y < 0 || q.z < 0 || q.x >= size.x || q.y >= size.y || q.z >= size.z ? 0 : parts->cells[(q.x * size.y + q.y) * size.z + q.z];
-        if (!other || (apart && !combine_parts_joined(parts->parents, other, parts->cells[at]))) {
+        if (!other || (apart && !combine_parts_joined(parts, other, parts->cells[at]))) {
             return parts->cells[at];
         }
     }
@@ -1517,7 +1572,7 @@ void combine_vox_system(iter* it) {
         }
         combine_body placed = { body, body_length, parts, int3_zero, int3_single(INT_MAX), int3_single(-1) };
         for (int j = 0; j < voxes->length; j++) {
-            if (!l.over || !(l.over->value[j] & combine_fit)) {
+            if (!l.over || !(l.over->value[j] & (combine_fit | combine_hang))) {
                 combine_entry_place(world, &placed, &l, j, remaps + j * 256);
             }
         }

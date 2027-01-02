@@ -290,7 +290,7 @@ For a UI, rendering, input or complex gameplay bug, a passing ECS check does not
 4. Inspect the actual image, including close crops for small effects. A queued entity, valid texture link or correct component value can still be invisible.
 5. Delete old captures before a rerun so a stale image cannot pass as new evidence. Keep only the final reviewed images and useful logs.
 
-Do not mark the work done from tests alone: inspect screenshots for visual states and the resulting behavior for input and gameplay. If ordinary startup or input is broken, fix or report that limitation instead of claiming the result was verified.
+Do not mark the work done from tests alone: inspect screenshots for visual states and the resulting behavior for input and gameplay. Look at the whole of a picture, not only what was worked on: a skirt that hung right was landed while both legs under it swung together. If ordinary startup or input is broken, fix or report that limitation instead of claiming the result was verified.
 
 ## 8. Doing a Task
 

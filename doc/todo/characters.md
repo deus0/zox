@@ -14,6 +14,7 @@ Characters, bodies, physics, combat: features to do, by module. The near queue i
   are the app's, in the settings' World tab (src/npcs/sys/settings.c, `character_spawn_rate_max`, `character_spawn_distance`): a component each on the realm, saved
   with it, as its `WorldHeight` is
 - Age as part of how everyone is generated: hunch, skin and pace by their years (2026-12-28, an elder's kind sets its own now)
+- [ ] the elder made again on the new humanoid body, as Eve is (2027-01-02): what it has now is from before them
 - Shirts and shorts look too samey: an art pass, more distinct silhouettes, trims and patterns, adding blueprint
   model nodes if the current boxes, bevels and paint can't make them
 - Patrol paths and routines for npcs (by the time of day)

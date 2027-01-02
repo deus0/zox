@@ -147,7 +147,7 @@ static void skin_body_cloths(ecs* world, skin_body* b, entity vox) {
     }
     for (int j = 0; j < list->length; j++) {
         const entity cloth = list->value[j];
-        if (!(over->value[j] & combine_over) || !zox_valid(cloth) || !zox_has(cloth, VoxelNode)) {
+        if (!(over->value[j] & combine_over) || (over->value[j] & combine_hang) || !zox_valid(cloth) || !zox_has(cloth, VoxelNode)) {
             continue;
         }
         skin_cloth_name(world, cloth, b->cloth_names[j + 1]);

@@ -1,7 +1,7 @@
 // what a cloth's graph is made round of a body: the parts its wear nodes cover
 typedef struct {
     float down[wear_parts_count];   // how much of each: the chest from its bottom up, the rest from their top down, 1 all of it
-    float loose, fall, stiff, folds;
+    float loose, fall, stiff, folds, flare;
     byte voxel, shade, joined, weave, thread;
 } wear_look;
 
@@ -18,6 +18,7 @@ static wear_look wear_look_read(const StackRun* s) {
         .fall = wear_number(s, zox_id(PinWearFall)),
         .stiff = wear_number(s, zox_id(PinWearStiff)),
         .folds = wear_number(s, zox_id(PinWearFolds)),
+        .flare = wear_number(s, zox_id(PinWearFlare)),
         .voxel = model_byte_input(s, zox_id(PinA)),
         .shade = model_byte_input(s, zox_id(PinWearShade)),
         .joined = model_byte_input(s, zox_id(PinWearJoined)),
@@ -31,9 +32,9 @@ static int wear_reach(float loose) {
     return (int) lroundf(ldexpf(loose, (int) body_parts_depth() - (int) nodegraph_max_depth));
 }
 
-// and the room it takes, its folds too
+// and the room it takes, its folds and flare too
 static inline int wear_look_room(const wear_look* look) {
-    return wear_reach(look->loose) + (wear_reach(look->loose) ? wear_reach(look->folds) : 0);
+    return wear_reach(look->loose) + (wear_reach(look->loose) ? wear_reach(look->folds) + wear_reach(look->flare) : 0);
 }
 
 // the rows over a body a cloth can stand up to (a collar), blueprint ones as loose is
@@ -49,6 +50,14 @@ static int wear_limb(const wear_body* body, int i) {
         i = body->parents[i] - 1;
     }
     return i;
+}
+
+// an entry is an arm's or hangs from one (a hand)
+static byte wear_by_arm(const wear_body* body, int i) {
+    for (int n = 0; n < body->count && body->parents[i] && wear_part(body->slots[i]) != wear_arm; n++) {
+        i = body->parents[i] - 1;
+    }
+    return wear_part(body->slots[i]) == wear_arm;
 }
 
 // the rows of each entry a look covers, none with low over high. Where it isn't cut it has no end: over a shoulder's top
@@ -84,7 +93,7 @@ static void wear_rows(const wear_body* body, const wear_look* look, int* low, in
     }
 }
 
-// the parts of a body that graph's wear nodes cover, in the order they're in, their places from a corner that leaves
+// the parts of a body that graph's wear nodes cover (and its arms, where some of it hangs beside them), in the order they're in, their places from a corner that leaves
 //  room for the cloth. None if it has no wear node. corner: where that is on the body
 void wear_select(ecs* world, entity graph, entity model, const wear_body* body, wear_body* worn, int3* corner) {
     worn->count = worn->reach = 0;
@@ -92,6 +101,9 @@ void wear_select(ecs* world, entity graph, entity model, const wear_body* body, 
     byte covered[wear_entries_max] = { 0 };
     int reach = 0;
     for (int i = 0; stack && i < stack->count; i++) {
+        for (int j = 0; j < body->count && zox_has(stack->steps[i].node, ModelHangNode); j++) {
+            covered[j] |= wear_by_arm(body, j);
+        }
         if (!zox_has(stack->steps[i].node, ModelWearNode)) {
             continue;
         }

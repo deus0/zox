@@ -59,7 +59,7 @@ typedef struct {
     byte skinned;       // a sided model's bones too: the lights grid's second half each cell's bone (255 air), each
                         //  vertex's two bones and weight into vertex_lights, as the cpu's (bones/sys/generate.c)
     uint bones_count;
-    uint parents[64];   // each bone's parent's index, a byte each (255 none)
+    uint parents[64];   // each bone's parent's index, a byte each (255 none), 128 more one that hangs (bones' bone_parent_hangs)
     byte greedy;        // a colored mesh's faces merged (fun/greedy.c's rule and order): its faces' keys, each row's runs,
                         //  then quads, three dispatches; its count read back after
     uint scratch;       // greedy: each face's key, bones and run (binding 10)
@@ -380,7 +380,8 @@ static const char* zox_gpu_mesh_source =
 "}\n"
 "\n"
 "bool bones_joined(uint x, uint y) {\n"
-"    return x < bones_count && y < bones_count && (parent_of(x) == y || parent_of(y) == x);\n"
+"    uint a = parent_of(x), b = parent_of(y);\n"
+"    return x < bones_count && y < bones_count && ((a & 127u) == y || (b & 127u) == x || ((a & b & 128u) != 0u && a != 255u && b != 255u));\n"
 "}\n"
 "\n"
 "// a vertex's bones (bone_parts_vertex): of its corner's 8 cells' bones joined to its face's (through each other too),\n"

@@ -35,11 +35,21 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
   monitor and rotation code never finished. Kept: the arrow and particles at a player's spawn (`player_characters/sys/spawn.c`), to check a new device at a glance
 - 2027-01-02 [parts] a restored character puts its worn gear back on the workers (`character_restored_equips_system`, `zoxp_contacts`), in the frame its state gets there: it was the
   frame after, when its first bones could already be up without the gear (tst `restored_equips`)
+- 2027-01-02 [sky] a sun is a body with a place: it goes round the land on a tilted orbit (`sun_orbit_system`), and its light comes from where it is to where the terrain is, so models and people are lit from the
+  east at dawn, low and warm, and from the west at dusk. `/hour 18` sets the time of day, in the terminal or the control pipe ([sky.md](../modules/sky.md), tst `sun_orbit`)
+- 2027-01-02 [chunks] a game at Character Res 6 stood still once a shop was stocked: a model's box was found by asking each of its voxels, by a byte that never gets to 256, a coat's size there. It's read
+  by the tree's own nodes now (`octree_filled_bounds`, tst `vox_bounds`)
+- 2027-01-02 [lights] cloth a voxel thick has no dark dots in the studio light: a sheet is looked at from further off, and what faces another way than all round it is turned (tst `light_sheet`)
 - 2027-01-02 [lights] models and people are lit as their turntables are: a sun and a fill by how the whole surface curves, and how much of the sky each place sees, from a box of each
   model's voxels on the gpu. On by default on a PC: a town stood at 101 fps with it and 94 without, its slowest frame 12 ms and 13. `--nostudiolight` is the light from before. Its
   code is lights' sub module `studio` ([rendering.md](../modules/rendering.md#studio-light), tst light_volume, light_sheet)
 - 2027-01-02 [meshing] Smooth Models, under GPU Meshing and off by default: models and bodies drawn without their steps, made on the gpu (a body at depth 8 in 32 ms, the cpu's 52),
   by marching cubes on the cpu where it can't ([rendering.md](../modules/rendering.md#smooth-models), tst gpu_smooth, marching_surface, smooth_models)
+- 2027-01-02 [bones] a body swings its legs against each other whatever it wears: which is left and right is by the legs' middle, and clothes take as much room on both sides of it
+  (Eve's skirt put her to a side, both her legs were left ones, tst leg_signs, wear_fit)
+- 2027-01-02 [parts] a coat's tails and skirts swing as people walk: a cloth file's `hang` cuts what's under the hips into pieces of a few bones, which trail and are pushed by the legs. They go round a hand beside them
+  and stay closed. An elder's skirt is a cloth file now, and Eve wears one of her own ([parts.md](../modules/parts.md#clothes-that-fit), tst wear_hang, cloth_shell, combine_hang, hang_pushed)
+- 2027-01-02 [characters] a merchant's coat sits as it should: its slit didn't reach the cloth of a coat that stands off the legs, its collar was as deep as the whole chest, belly too, and its sleeves were cut too wide
 - 2027-01-02 [cleanup] dead code out of ui and the core: old copies of what runs now (3D element bars, glyphs, toggles, the first ecs stats, names and logs). Kept: the built-in
   font's list (`font_style.c`), for if a font file fails to load, and `can_render_ui`, 3D ui hidden by its holder's render depth
 - 2027-01-02 [items] a block item is used on the workers (`item_activate_system`, `zoxp_contacts`): it asks for its swing as a sword does (`ItemSwingAsked`), tst `item_place_asked`. The placement gizmo went to the

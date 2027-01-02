@@ -4,6 +4,7 @@
 //    (parent or child, through each other too), weighted by their counts: the same for every face at the corner, so
 //    the skin stays closed; an arm resting on the chest isn't joined to it and stays its own
 //  - out: { bone, other bone, its weight 0-255, 0 }
+#define bone_parent_hangs 128      // on a parent's index: its bone is one of what hangs (HangBone)
 typedef struct {
     const byte* grid;   // each voxel's bone at depth (255 air), flattened from BoneNode once a mesh
     const CombineBones* table;
@@ -11,9 +12,14 @@ typedef struct {
     int length;         // voxels a side at depth
     float size;         // a voxel at depth
     float3 bounds;
-    const byte* parents;
+    const byte* parents;    // (bone_parents_fill)
     int bones;
 } bone_parts;
+
+// two parents' indexes with bone_parent_hangs, not none's (255)
+static inline byte bone_parents_hang(byte a, byte b) {
+    return (a & b & bone_parent_hangs) && a != 255 && b != 255;
+}
 
 // the bone of the voxel at a grid position, 255 if air or outside
 static inline byte bone_parts_at(const bone_parts* b, int3 g) {
@@ -77,8 +83,9 @@ static inline int3 bone_parts_grid(const bone_parts* b, float3 p) {
         (int) floorf((p.z + b->bounds.z) / b->size) };
 }
 
+// parent and child, or both hanging side by side
 static inline byte bone_parts_joined(const bone_parts* b, byte x, byte y) {
-    return x < b->bones && y < b->bones && (b->parents[x] == y || b->parents[y] == x);
+    return x < b->bones && y < b->bones && ((b->parents[x] & 127) == y || (b->parents[y] & 127) == x || bone_parents_hang(b->parents[x], b->parents[y]));
 }
 
 // a face's bone: its voxel, behind its middle on whichever side is solid
@@ -184,14 +191,14 @@ static inline byte4 bone_parts_vertex(const bone_parts* b, float3 p, byte bone) 
 }
 
 // each bone's parent's index (255 none): the first index a bone is at, its others (one gone, now its parent's) come
-//  after it (parts/sys/bones.c)
+//  after it (parts/sys/bones.c). bone_parent_hangs more for one that hangs
 static inline void bone_parents_fill(ecs* world, const BoneLinks* bones, byte* parents) {
     for (int k = 0; k < bones->length; k++) {
         const entity parent = zox_get_parent(world, bones->value[k]);
         parents[k] = 255;
         for (int j = 0; j < bones->length; j++) {
             if (bones->value[j] == parent) {
-                parents[k] = j;
+                parents[k] = j + (zox_has(bones->value[k], HangBone) ? bone_parent_hangs : 0);
                 break;
             }
         }

@@ -17,6 +17,7 @@ typedef struct {
     int3 size;
     int low[wear_entries_max], high[wear_entries_max];
     byte levels[wear_entries_max];      // how many parts each hangs from
+    byte hang_pieces, hang_bones;       // what hangs of it (hang.c), 0 none
 } wear_grid;
 
 static inline int wear_at(const wear_grid* g, int3 p) {
@@ -98,6 +99,11 @@ static byte wear_hips_entry(const wear_body* body) {
     return hips;
 }
 
+// what's under this row hangs: half way down the hips, so a leg that's lifted has its joint under it
+static inline int wear_hang_top(const wear_body* body, byte hips) {
+    return body->at[hips - 1].y + body->heights[hips - 1] / 2;
+}
+
 // legs of their own no more: what was theirs beside the hips is the hips'
 static void wear_join_legs(wear_grid* g, byte hips) {
     const int bottom = g->body->at[hips - 1].y;
@@ -114,6 +120,7 @@ static void wear_join_legs(wear_grid* g, byte hips) {
 
 #include "marks.c"
 #include "tube.c"
+#include "hang.c"
 
 static inline byte wear_at_part(const wear_grid* g, int3 p) {
     const int i = wear_inside(g, p) ? wear_at(g, p) : -1;
@@ -234,7 +241,7 @@ static void wear_octrees(ecs* world, wear_grid* g, entity model, byte read) {
         const size_t at = ((size_t) p.x * length + p.y) * length + p.z;
         if (read) {
             g->voxels[i] = voxels[at];
-            g->parts[i] = parts[at];
+            g->parts[i] = parts[at] > g->body->count ? wear_hips_entry(g->body) : parts[at];      // (not hung yet)
         } else {
             voxels[at] = g->voxels[i];
             parts[at] = g->parts[i];
@@ -290,10 +297,14 @@ static int wear_steps(ecs* world, entity model, const GraphStack* stack, int fro
             wear_make(&g, &s);
         } else if (zox_has(s.step->node, ModelPartNode)) {
             wear_mark_part(world, &g, &s);
-        } else {
+        } else if (zox_has(s.step->node, ModelEdgeNode)) {
             wear_mark_edge(&g, &s);
+        } else {
+            g.hang_pieces = model_byte_input(&s, zox_id(PinWearPieces));
+            g.hang_bones = model_byte_input(&s, zox_id(PinWearBones));
         }
     }
+    wear_hang(world, &g, model);
     wear_octrees(world, &g, model, 0);
     free(g.cloth);
     free(g.shaded);

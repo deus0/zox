@@ -45,9 +45,9 @@ static entity npc_find_home(ecs* world, entity e, float3 position, float scale) 
 
 // if it's night to it: by how dark its realm's sky is, some call it that sooner than others so a town doesn't turn home all at once
 //  (about 20 seconds from first to last)
-static byte npc_is_night(ecs* world, entity e, entity realm) {
+static byte npc_is_night(ecs* world, entity e, entity terrain) {
     float3 light, towards, color;
-    if (!realm_sky_light(world, realm, &light, &towards, &color)) {
+    if (!realm_sky_light(world, zox_get_link(world, terrain, RealmLink), terrain, &light, &towards, &color)) {
         return 0;
     }
     const uint rolled = (uint) position_seed((uint) e, int3_zero) % 1000;
