@@ -12,8 +12,8 @@ Not counted: tests, `dbg/`, the debug module, and functions that only register (
 | `net_client_system` | 250 | src/networking/sys/client.c |
 | `read_vox` | 249 | src/models/io/read.c |
 | `xr_input_init` | 236 | src/xr/openxr/input.c |
+| `character_bone_spawn_system` | 214 | src/parts/sys/bones.c |
 | `net_room_system` | 213 | src/networking/sys/room.c |
-| `character_bone_spawn_system` | 210 | src/parts/sys/bones.c |
 | `town_map_system` | 209 | src/towns/sys/maps.c |
 | `voxel_light_system` | 208 | src/lights/lights3/sys/editing.c |
 | `zox_profile_phase_report` | 206 | src/_/profile/fun/report.c |

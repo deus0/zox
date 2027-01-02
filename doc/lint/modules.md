@@ -8,14 +8,14 @@ How much of a module others can get at, and what isn't where it's used. Fewer wa
 
 ## Functions that could be private
 
-[3634] functions only their own module names, and aren't `static`. A private one is `static`, what's left is what the module is for
+[3642] functions only their own module names, and aren't `static`. A private one is `static`, what's left is what the module is for
 ([modules](../patterns/modules.md)). Not counted: one a macro names, and one there is for each graphics backend. Which ones:
 `bash bsh/lint/modules.sh --list private ui`.
 
 | Module | Open functions | Only it uses |
 |---|---|---|
-| ui | 473 | 302 |
-| models | 250 | 154 |
+| ui | 475 | 304 |
+| models | 251 | 155 |
 | rendering | 195 | 146 |
 | huds | 185 | 132 |
 | vodes | 146 | 131 |
@@ -27,13 +27,13 @@ How much of a module others can get at, and what isn't where it's used. Fewer wa
 | builder | 99 | 87 |
 | bones | 125 | 76 |
 | textures | 116 | 75 |
-| chunks | 128 | 74 |
+| chunks | 129 | 74 |
 | controllers | 83 | 73 |
 | skills | 91 | 73 |
 | xr | 76 | 70 |
 | terrains | 99 | 66 |
-| _ | 185 | 64 |
-| parts | 108 | 63 |
+| _ | 186 | 65 |
+| parts | 107 | 63 |
 | characters | 89 | 59 |
 | lights | 76 | 59 |
 | meshing | 79 | 58 |
@@ -60,9 +60,9 @@ How much of a module others can get at, and what isn't where it's used. Fewer wa
 | dungeons | 28 | 23 |
 | particles | 27 | 23 |
 | pickups | 26 | 23 |
+| sky | 33 | 23 |
 | games | 27 | 21 |
 | maps | 27 | 21 |
-| sky | 30 | 21 |
 | portals | 29 | 20 |
 | plots | 21 | 19 |
 | maths | 38 | 18 |
@@ -91,12 +91,12 @@ How much of a module others can get at, and what isn't where it's used. Fewer wa
 | settings | 18 | 8 |
 | colliders | 9 | 7 |
 | crafting | 6 | 6 |
+| events | 8 | 6 |
 | raycasts | 7 | 6 |
 | realms | 10 | 6 |
 | genetics | 11 | 5 |
 | names | 11 | 5 |
 | terminals | 13 | 5 |
-| events | 6 | 4 |
 | markers | 5 | 4 |
 | projectiles | 12 | 4 |
 | reload | 6 | 4 |

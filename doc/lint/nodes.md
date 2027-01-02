@@ -9,8 +9,8 @@ A node's pin needs no component to say which one it is. Its type is a tag, an in
 function's arguments. The value on it is its default and says its type. A stack has the links as indices, a name is what the editor and a file show
 (decided 2027-01-02).
 
-- [206] tags, [91] of them used in two places or fewer: where its file's word is read and its node's step
-- By module: models/flesh 71, textures 38, models/limbs 21, models/wear 21, builder 19, nodes 14, sounds 12, models/wfc 5, levels 4, models 1
+- [209] tags, [91] of them used in two places or fewer: where its file's word is read and its node's step
+- By module: models/flesh 71, textures 38, models/wear 24, models/limbs 21, builder 19, nodes 14, sounds 12, models/wfc 5, levels 4, models 1
 - `PinA` to `PinD` go too
 - Which ones: the last list here
 
@@ -226,9 +226,11 @@ Components the code reads off a node. What a user may change is an input pin: it
 | `PinRough` | 4 | src/models/limbs/com/_.c |
 | `PinLimbTip` | 5 | src/models/limbs/com/_.c |
 | `PinWearArms` | 3 | src/models/wear/com/_.c |
+| `PinWearBones` | 3 | src/models/wear/com/_.c |
 | `PinWearChest` | 3 | src/models/wear/com/_.c |
 | `PinWearFall` | 3 | src/models/wear/com/_.c |
 | `PinWearFill` | 3 | src/models/wear/com/_.c |
+| `PinWearFlare` | 3 | src/models/wear/com/_.c |
 | `PinWearFolds` | 3 | src/models/wear/com/_.c |
 | `PinWearFrom` | 3 | src/models/wear/com/_.c |
 | `PinWearHips` | 3 | src/models/wear/com/_.c |
@@ -236,6 +238,7 @@ Components the code reads off a node. What a user may change is an input pin: it
 | `PinWearJoined` | 3 | src/models/wear/com/_.c |
 | `PinWearLegs` | 3 | src/models/wear/com/_.c |
 | `PinWearLoose` | 3 | src/models/wear/com/_.c |
+| `PinWearPieces` | 3 | src/models/wear/com/_.c |
 | `PinWearShade` | 3 | src/models/wear/com/_.c |
 | `PinWearStiff` | 3 | src/models/wear/com/_.c |
 | `PinWearTaper` | 3 | src/models/wear/com/_.c |

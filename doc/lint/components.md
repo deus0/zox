@@ -1,6 +1,6 @@
 # Modules with many components, to look at
 
-Modules and sub modules that declare more than 40, of the engine's [3294]. Some could be one in a lower module that many use: a generic
+Modules and sub modules that declare more than 40, of the engine's [3305]. Some could be one in a lower module that many use: a generic
 value, with a tag for what it means ([coding standards](../engine/coding_standards.md#generic-components-and-tags)). Written by
 `bash bsh/lint/components.sh --save`, do not edit.
 
@@ -16,11 +16,11 @@ value, with a tag for what it means ([coding standards](../engine/coding_standar
 | models | 100 | 23 | 76 | 1 |
 | models/flesh | 96 | 11 | 14 | 71 |
 | rendering | 94 | 39 | 55 | 0 |
-| bones | 84 | 41 | 43 | 0 |
+| bones | 85 | 41 | 44 | 0 |
 | editor | 75 | 11 | 64 | 0 |
 | nodes | 73 | 12 | 47 | 14 |
 | parts | 71 | 16 | 55 | 0 |
-| _ | 68 | 33 | 35 | 0 |
+| _ | 69 | 34 | 35 | 0 |
 | levels | 68 | 13 | 51 | 4 |
 | sounds | 66 | 21 | 33 | 12 |
 | ui/widgets | 65 | 15 | 50 | 0 |
@@ -34,6 +34,7 @@ value, with a tag for what it means ([coding standards](../engine/coding_standar
 | chunks/chunks3 | 43 | 28 | 15 | 0 |
 | ui/interaction | 42 | 17 | 25 | 0 |
 | skills | 41 | 14 | 27 | 0 |
+| ui | 41 | 12 | 29 | 0 |
 
 ## Words many modules name a value by
 
@@ -55,7 +56,7 @@ The last word of values' names, in 5 modules or more and 8 times or more. The sa
 | Data | 12 | 11 | DebugLabelData, LineData2D, LineData3D, TaskbarData, PacketData, DoubleData, SoundEffectData .. |
 | Links | 11 | 10 | AnimationLinks, BiomeLinks, BlockLinks, ChunkLinks, VoxelLinks, EditsLinks, ContinentLinks .. |
 | At | 10 | 7 | AttackAt, MapDrawnAt, PalUsedAt, PalStoredAt, SeenAt, HeardAt, SkillUsedAt, WarmupAt, CooldownAt .. |
-| Map | 9 | 5 | LandMap, UpliftMap, TemperatureMap, HumidityMap, PopulationMap, TownMap, BiomeMap, HeightMap .. |
+| Map | 10 | 6 | IDMap, LandMap, UpliftMap, TemperatureMap, HumidityMap, PopulationMap, TownMap, BiomeMap, HeightMap .. |
 | Queue | 9 | 6 | BlockDamageQueue, VoxelNodeQueue, SunlightQueue, LightQueue, DarkQueue, ChunkTransitionQueue .. |
 | Rotation | 9 | 7 | EternalRotation, IKTargetRotation, NetRotation, Rotation2, LocalRotation2, Rotation3D, LocalRotation3D .. |
 | View | 9 | 6 | FieldOfView, OrbitView, ThemesView, RealmBlocksView, MusicEditorView, GraphView, MusicView .. |

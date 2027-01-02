@@ -10,7 +10,6 @@ Systems of the main thread that create no entity and draw nothing, themselves or
 | System | Registered by | Phase | Place |
 |---|---|---|---|
 | `edits_share_system` | `zox_system_1` | zoxp_spawn | src/chunks/chunks3/net/sys/_.c |
-| `timed_event_system` | `zox_system_1` | zoxp_spawn | src/events/sys/_.c |
 | `game_state_system` | `zox_system_1` | zoxp_spawn | src/games/sys/_.c |
 | `input_actions_system` | `zox_system_1` | zoxp_inputs_extract | src/inputs/sys/actions.c |
 | `npc_kinds_share_system` | `zox_system_immediate` | zoxp_writable | src/npcs/copies/sys/_.c |
@@ -21,7 +20,6 @@ Systems of the main thread that create no entity and draw nothing, themselves or
 | `tunk_unload_system` | `zox_system_1` | zoxp_spawn | src/terrains/voxel/sys/_.c |
 | `root_lines2_system` | `zox_system_1` | zoxp_hierarchy | src/transforms/transforms2/sys/_.c |
 | `ui3_raycast_system` | `zox_system_ctx_1` | zoxp_hierarchy | src/ui/canvas3/sys/_.c |
-| `navigation_tabs_system` | `zox_system_1` | zoxp_spawn | src/ui/navigation/sys/_.c |
 | `text_fit_system` | `zox_system_1` | zoxp_spawn | src/ui/texts/sys/_.c |
 | `input_field_system` | `zox_system_1` | zoxp_spawn | src/ui/widgets/sys/_.c |
 
