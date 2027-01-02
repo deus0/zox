@@ -24,6 +24,7 @@ Current nightly/release blockers; keep intermittent entries here until a full gi
   One wait seen in the log is 35s inside a few frames, past the 20s allowed (shaders compiling, a guess). Comes and goes: also on the version pushed before that day's work
 - split_screen (2027-01-02, windows, sam/games/menu): fails 3 of 3 with `a player's body has no mesh`, also on the version pushed before that day's work
 - builder_sample (2027-01-02, windows, sam/levels/builds): `timed out waiting for: the builds and their textures`, also on the version pushed before that day's work
+- network_edits_kept (2027-01-02, windows): 1 of its 7 checks fails, a save's path said with `\` where it expects `/`. The path is the same one
 - file_names (2027-01-02, windows): expects paths joined and split by `/`, the engine uses `\` there (`join_paths`, `get_filename`), so 5 of its checks fail
 - entity_export (2027-01-02, windows, the debug module build): `nothing is [11475]`, it can't find the entity it made, without the day's cleanup too. Likely its id printed with `%lu`, 32 bits on
   windows, so cut (src/debug/dbg/export_tst.c, read not tried)

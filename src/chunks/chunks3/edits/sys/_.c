@@ -6,11 +6,11 @@ void zox_systems_chunks3net(ecs* world);
 #endif
 
 void zox_systems_chunks3edits(ecs* world) {
-    // main thread, in zoxp_spawn: before the voxels are written (zoxp_update), so each update is seen once in post (as drops read them).
-    //  It writes its terrain's
-    zox_system_1(
+    // after zoxp_update's barrier, where the voxels are written: each update is seen once in post. Shared and kept in the next zoxp_spawn.
+    //  Many chunks add to one terrain's: that list locks itself (add_to_EditsNew), a chunk's own stay in order
+    zox_system(
         chunk_edits_collect_system,
-        zoxp_spawn,
+        zoxp_contacts,
         [in] chunks3.VoxelNodeQueue,
         [out] chunks3edits.BlockSwitches,
         [in] chunks3.ChunkPosition,
