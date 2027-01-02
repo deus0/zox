@@ -35,8 +35,10 @@ zoxc_byte(NodeSurface);         // a surface node's material (surface_type)
 #include "joins.c"
 #include "run_shape.c"
 #include "run.c"
-#include "node_step.c"
 #include "node_draw.c"
+// what a model node's kind does, on its tag (nod/_.c): its step on a run's vox, and what it draws if that's voxels
+zoxc_function(ModelNodeStep, void, ecs*, ModelRun*, const StackRun*, entity);
+zoxc_function(ModelNodeDraw, void, ModelDraw*);
 #include "run_level.c"
 #include "run_report.c"
 zox_tag(ModelGraph);        // a model graph (spawn_model_graph): it can be previewed (eve/snapshot.c)

@@ -58,6 +58,14 @@ In this order, each kind's function on its tag, in the module's `nod` folder:
 - dialogue and quests run by `Begin` already: nothing to do
 
 Then, as they change when things run, agreed on first:
+- [ ] one runner in `src/nodes`. It has the graphs, their stacks and reading an input, but the loop over the steps is written again by each module that
+  runs one: models (sys/stack.c), textures (sys/draw.c, sys/sub.c, ins/group.c), sounds (sys/graph.c), items (consumables/ins/graph.c), levels (fun/build.c,
+  twice) and the builder (fun/steps_graph.c). A graph in a graph is done
+  three ways (`ModelGraphNode`, `LevelGraphNode`, `NodeGraphNode`). A frame's budget and a repeat are shared already, asked for by each. Nodes runs the steps and
+  calls a kind's function, a module has only its kinds and what starts a run. Sounds first
+- [ ] what a run needs before its first node and lets go after its last, by the kinds in it: `model_limbs_begin` and `model_flesh_begin` are called by name
+  in the models' runner, and `model_flesh_end` takes flesh's 8 components off every model. An entity under the runner made by the kind that needs it, gone
+  with the run ([who has the data](../modules/nodes.md#who-has-the-data)), so the runner knows neither. With flesh and limbs above
 - [ ] one `Begin` event that calls the same functions, so any model, texture or sound graph runs without its stack
 - [ ] heavy kinds on worker threads, as wfc and wear are
 
