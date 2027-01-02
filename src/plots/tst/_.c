@@ -1,3 +1,5 @@
+#include "frame_samples.c"
+
 // tst: plot_lines, a plot's samples to its lines' heights (add_double_to_samples, plot_limit_system, plot_line_system)
 //  - bare entities: samples (DoubleData, 4), a plot linked to them (100 high), a line per sample
 //  - 4 falling samples pushed (oldest first): they shift along, the newest last
@@ -58,4 +60,5 @@ static void zox_tst_plot_lines_check(ecs* world) {
 void zox_tsts_plots() {
     zox_tst_add("plot_lines", zox_tst_plot_lines_ready, zox_tst_plot_lines_check, 10);
     zox_tst_set_setup("plot_lines", NULL, 1);
+    zox_tsts_frame_samples();
 }

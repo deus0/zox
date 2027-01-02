@@ -25,11 +25,13 @@ void add_double_to_samples(ecs *world, entity e, double value) {
     data->value[data->length - 1] = value;
 }
 
-// the frame's time, uncapped, onto the frame samples
+// the last frame's time, uncapped, onto the frame samples
 void frame_samples_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
-    add_double_to_samples(world, frame_times_samples, zox_frame_delta * 1000);
+    for (int i = 0; i < it->count; i++) {
+        add_double_to_samples(world, it->entities[i], zox_frame_delta * 1000);
+    }
     zox_sys_on_end();
 } zoxd_system(frame_samples_system);
 
@@ -47,6 +49,7 @@ void zox_systems_profiler(ecs* world) {
     initialize_DoubleData(&data, record_frames_count);
     memset(data.value, 0, data.length * sizeof(double));    // unrecorded frames are none, not malloc's garbage
     zox_set_ptr(frame_times_samples, DoubleData, data);
+    zox_add(frame_times_samples, FrameSamples);
     dispose_DoubleData(&data);
 #ifdef zox_time_systems
     add_system_log_components(world);

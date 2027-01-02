@@ -3,9 +3,10 @@
 #include "plot_limits.c"
 
 void zox_systems_plots(ecs* world) {
+    // the lines and limits after zoxp_update's barrier: its samples are added there (frame_samples_system)
     zox_system(
         plot_line_system,
-        zoxp_update,
+        zoxp_contacts,
         [in] plots.PlotLineIndex,
         [out] layouts.LayoutLinePoints,
         [none] plots.PlotLine,
@@ -19,7 +20,7 @@ void zox_systems_plots(ecs* world) {
     );
     zox_system(
         plot_limit_system,
-        zoxp_update,
+        zoxp_contacts,
         [out] plots.PlotMin,
         [out] plots.PlotMax,
         [none] plots.Plot

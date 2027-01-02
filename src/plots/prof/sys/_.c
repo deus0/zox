@@ -1,9 +1,10 @@
 void zox_systems_prof(ecs* world) {
-    // main thread: it samples the frame's own end (zox_frame_delta) in the main thread run of zoxp_time
-    zox_system_1(
+    // the plots read it after zoxp_update's barrier (plots/sys)
+    zox_system(
         frame_samples_system,
-        zoxp_time,
-        0
+        zoxp_update,
+        [out] plots.DoubleData,
+        [none] plots.FrameSamples
     );
     zox_system(
         fps_curve_system,

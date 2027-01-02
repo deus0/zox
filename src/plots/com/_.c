@@ -8,6 +8,7 @@ zoxc_double(PlotMin);
 zoxc_double(PlotMax);
 zox_tag(PlotDataLink);
 zoxc_int(PlotLineIndex);
+zox_tag(FrameSamples);      // the samples each frame's time goes onto
 
 void zox_components_plots(ecs* world) {
     zoxd_double(DoubleDataMax);
@@ -20,4 +21,5 @@ void zox_components_plots(ecs* world) {
     zoxd_double(PlotMax);
     zoxd_nf_link(PlotDataLink);
     zoxd_int(PlotLineIndex);
+    zoxd_tag(FrameSamples);
 }
