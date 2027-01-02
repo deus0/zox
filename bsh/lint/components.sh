@@ -19,7 +19,7 @@ rows=$(find src -name '*.c' -not -path '*/tst/*' | sort | tr '\n' '\0' | xargs -
         if (macro ~ /_remove|_dirty$/) next         # systems, not components
         name = $0; sub(/^[^(]*\(/, "", name); sub(/[^A-Za-z_0-9].*/, "", name)
         module = FILENAME; sub(/^src\//, "", module); sub(/\/[^\/]*$/, "", module)
-        sub(/\/(com|comm|dbg|mat|sha|sys|fun|ins|eve|dat|pre|mcr|io)(\/.*)?$/, "", module)
+        sub(/\/(com|comm|dbg|mat|sha|nod|sys|fun|ins|eve|dat|pre|mcr|io)(\/.*)?$/, "", module)
         print name, macro, module, macro !~ /^zox_tag/ ? "value" : name ~ /^Pin[A-Z]/ ? "pin" : "tag"
     }')
 if [[ ${mode} == --list ]]; then

@@ -273,7 +273,7 @@ static byte model_tool_ready(ecs* world, entity model) {
 
 entity model_tool_start(ecs* world, NodegraphToolRun* run) {
     const entity model = zox_ins(world, prefab_vox_data);
-    // a block's: its nodes shade it (sys/block.c), its graph's own if it came with one, its cracks and soil the second
+    // a block's: its nodes shade it (nod/), its graph's own if it came with one, its cracks and soil the second
     zox_setv(model, Color, zox_has(run->graph, Color) ? zox_getv(run->graph, Color) : color_white);
     zox_setv(model, SecondaryColor, color_gray);
     zox_set(model, ModelRunReport, { .stage_folder = run->snapshots && run->output[0] ? run->output : NULL });

@@ -117,7 +117,7 @@ The owner is a theme or has one as a child (a realm, the game's own).
 - The models of `res/graphs/poly`, by their roles.
 - The ui style ([uis.md](uis.md) Styles): its element styles' colours, picked from a theme, open ui restyled.
 - Solid blocks' second and third colours (above).
-- Block shades (src/models/sys/block.c `block_shade`): painters' ramps in OKLCH.
+- Block shades (src/models/fun/outlines.c `block_shade`): painters' ramps in OKLCH.
 
 ## Tests and tools
 

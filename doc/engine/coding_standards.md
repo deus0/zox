@@ -80,7 +80,8 @@ Register in `sys/_.c`. Choose a phase by the data that must be ready. For repeat
 Verify hidden reads through other queries against [thread safety](thread_safety.md).
 
 Each kind of declaration has one folder, so it's found without a search: components and tags in `com/`, systems in `sys/`,
-observers in `eve/`. A material's or a shader's own file declares what only it uses. `bash bsh/lint/style.sh --list places src/<module>`
+observers in `eve/`. A material's or a shader's own file declares what only it uses, and a node kind's (`nod/`) its tag.
+`bash bsh/lint/style.sh --list places src/<module>`
 lists what's elsewhere, and a new one fails `lint_style`. So does a new folder that's neither a module nor named as
 [the parts of a module](../howto/onboarding.md#inside-a-module) (`--list folders`).
 

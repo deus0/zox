@@ -132,6 +132,7 @@ by `bash bsh/devops/module_deps_doc.sh`, a picture of it by `bash bsh/docs/modul
 | `ins/` | instancing: `spawn_*` functions that create entities from prefabs |
 | `fun/` | plain helper functions |
 | `eve/` | events (one-shot reactions) |
+| `nod/` | a node graph's kinds: a file each, its tag and what it does. `nod/_.c` lists them, each with its function |
 | `sys/` | systems, and `sys/_.c` registers them with `zox_system(...)` |
 | `mat/`, `shd/` | a material each, a shader each |
 | `sta/` | setting a character or body to a state |

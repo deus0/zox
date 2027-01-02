@@ -40,6 +40,20 @@ static byte model_repeat_step(ecs* world, ModelRun* run, const StackRun* s, enti
     return 0;
 }
 
+// node's kind's step on its run's vox, 1 if it's one that has it on its tag (0: its module's own steps, sys/stack.c)
+static byte model_kind_step(ecs* world, ModelRun* run, const StackRun* s, entity vox) {
+    const entity kind = node_kind(world, s->step->node);
+    if (!kind || !zox_has(kind, ModelNodeStep)) {
+        return 0;
+    }
+    if (zox_has(vox, VoxelNode) && zox_has(vox, ColorRGBs)) {
+        zox_get(kind, ModelNodeStep)->step(world, run, s, vox);
+    } else {
+        zox_loge("[model_kind_step] model [%s] has no vox", zox_getn(vox));
+    }
+    return 1;
+}
+
 // one step on run's model; 1 if it waits (a wfc, a wear)
 static byte model_step(ecs* world, ModelRun* run, const StackRun* s, entity vox) {
     const entity node = s->step->node;
@@ -75,8 +89,6 @@ static byte model_step(ecs* world, ModelRun* run, const StackRun* s, entity vox)
         model_leds_step(world, s, vox);
     } else if (zox_has(node, ModelRuneNode)) {
         model_rune_step(world, s, vox);
-    } else if (block_pattern_node(world, node)) {
-        model_block_pattern_step(world, run, s, vox);
     } else if (zox_has(node, ModelSurfaceNode)) {
         model_surface_step(world, run, s, vox);
     } else if (limb_node(world, node)) {

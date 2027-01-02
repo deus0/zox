@@ -25,7 +25,7 @@ bed, door, lamp, chest), then an art pass on the soil kinds.
   `1 +- VoxColorRange`, `zox_srand(seed)`), then the fracture dark, then the outline black.
 - No nodes core changes (lifecycle, Begin/End timing): [node_lifecycle.md](node_lifecycle.md) was rejected.
 
-## Nodes (models/com, models/sys/block.c)
+## Nodes (models/nod, models/fun/block.c)
 
 A palette node adds colours and keeps their range on its run (`ModelRun` range and dark); the nodes after it
 work on the latest range. Every random draw is from the process's state.

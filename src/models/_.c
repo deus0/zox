@@ -39,9 +39,9 @@ byte zox_block_outlines = 2;
 #include "pre/_.c"
 #include "ins/_.c"
 #include "fun/_.c"
+#include "nod/_.c"
 #include "io/_.c"
-#include "ins/files.c"
-#include "ins/potion.c"     // runs its graph (fun/run.c)
+#include "ins/graphs.c"
 #include "eve/_.c"
 #include "wfc/_.c"
 #include "limbs/_.c"
@@ -68,6 +68,7 @@ void import_models(ecs* world) {
     zox_add_module(poly_models);
     zox_add_module(flesh_models);
     zox_components_models(world);
+    zox_nodes_models(world);
     zox_on_add(model_wfc_feature_properties_event, [none] models.ModelWfcNode || models.ModelWfc2Node);
     zoxd_tag(NodegraphTool);
     // off until a tool run is asked for (its launch argument): an immediate system is a merge a frame (tst pipeline_syncs)
@@ -98,7 +99,6 @@ void import_models(ecs* world) {
     node_graph_spawn_new = spawn_model_graph_edited;              // and its New > Graph
     spawn_file_type_voxes(world);
     set_model_lines(world);
-    set_block_steps(world);
     spawn_file_type_graphs(world);
     zox_events_models(world);
     static const char* launch_args[] = { "--noblockvoxes", "--nominivoxes", "--nodegraph-tool", "--models-nodegraph-tool", "--block-res",

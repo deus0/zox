@@ -42,7 +42,9 @@ There are two ways to run one, and both stay (decided 2027-01-02):
 - A stack is made from its graph and made again after an edit. It's never saved, and nothing is only in it
 - **What a kind does is on its kind's tag**, as how it's written is (`NodeLine`), so either way finds the same function there:
   a number node's sum (`NodeNumber`), a model node's step (`ModelNodeStep`), and what it draws, if that's voxels (`ModelNodeDraw`)
-- So far that's the number nodes and the block nodes ([models/sys/block_kinds.c](../../src/models/sys/block_kinds.c)). The other
+- A module's kinds are in its `nod` folder, a file each: its tag and what it does. `nod/_.c` lists them, each with its function, as
+  `eve/_.c` does events
+- So far that's the 35 block kinds ([models/nod](../../src/models/nod/_.c)), and the number nodes by the same way in nodes. The other
   model nodes and the textures' are still found by asking a node for each kind by turns
 - Still to come: model and texture graphs node by node (nothing of theirs hears `Begin`, so they need their stack today), and
   the heavy kinds on worker threads, as wfc and wear are ([todo/nodes.md](../todo/nodes.md))
@@ -150,11 +152,11 @@ One that waits or acts (dialogue, quests):
 
 One that draws in a block's voxels:
 
-1. A tag for it (models/com), and its line in a graph's file (`set_model_lines`, [models/io/lines.c](../../src/models/io/lines.c)).
-2. What it draws, a function of a `ModelDraw` (the voxels, their colours, its palette's range, the run's random state), and its
-   place in `set_block_steps` ([models/sys/block_kinds.c](../../src/models/sys/block_kinds.c)). One that makes a palette instead
-   has a step there.
-3. A test: a graph with it, the same voxels from the same seed, like `tst block_vox_graphs`.
+1. A file in [models/nod](../../src/models/nod/_.c) with its tag, and its line in a graph's file (`set_model_lines`, [models/io/lines.c](../../src/models/io/lines.c)).
+2. What it draws, a function of a `ModelDraw` in the same file (the voxels, their colours, its palette's range, the run's random state), and
+   its line in `nod/_.c`: `zox_model_node_draw(ModelSunNode, block_draw_sun)`. One that makes a palette instead is a step:
+   `zox_model_node(ModelRampNode, block_node_ramp)`. What more than one file uses goes in fun/block.c.
+3. A test: its case in `tst block_kinds` ([block_kinds.c](../../src/models/tst/block_kinds.c)), which fails till it has one.
 
 ## Model nodes
 

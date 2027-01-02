@@ -3,7 +3,7 @@
 #define model_run_has_range 1
 #define model_run_has_dark 2
 
-// a palette node's range and dark (sys/block.c), for the nodes after
+// a palette node's range and dark (fun/block.c), for the nodes after
 static inline void model_run_range(ModelRun* run, byte2 range) {
     run->range = range;
     run->palette |= model_run_has_range;
@@ -77,6 +77,12 @@ byte3 model_run_size(const ModelRun* run) {
 // a step's byte input, 0 without one
 byte model_byte_input(const StackRun* s, entity role) {
     const byte* value = stack_input(s, role, zox_id(ByteValue));
+    return value ? *value : 0;
+}
+
+// a step's number, 0 without one
+static inline float limb_pin(const StackRun* s, entity role) {
+    const float* value = stack_input(s, role, zox_id(FloatValue));
     return value ? *value : 0;
 }
 

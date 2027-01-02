@@ -6,11 +6,6 @@
 #define model_limb_voxels_max 254       // BoneNode's a byte: pieces past it are their parent's voxels
 #define model_limb_thinnest 0.87f       // half a voxel's diagonal: a limb thinner had gaps
 
-static float limb_pin(const StackRun* s, entity role) {
-    const float* value = stack_input(s, role, zox_id(FloatValue));
-    return value ? *value : 0;
-}
-
 static float2 limb_range(const StackRun* s, entity role) {
     const float2* value = stack_input(s, role, zox_id(Float2Value));
     return value ? *value : float2_zero;

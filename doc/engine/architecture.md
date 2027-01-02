@@ -177,6 +177,8 @@ Asking in this order finds the simplest that is right:
 - **A feature lives in the module that owns that kind of thing, with its tests there**: docking in `src/ui/docks`, the search bar
   in `src/ui/windows`, masks in `src/ui/masks`, the dropdown and virtual list in `src/ui/widgets`; the editor only
   uses them. Don't add code to whichever module happens to need it first.
+- **A node graph's kind is a file in its module's `nod` folder**: its tag and what it does. `nod/_.c` defines each with its function, as
+  `eve/_.c` does events ([how](../modules/nodes.md#how-a-graph-runs)). A new kind is a new file there, not another branch in a runner.
 - **Load order is the module order** (`src/modules.h`, worked out from what each module uses): don't reach into another module's includes to
   get at something early. Move the code to the module that owns it.
 - **`zox_` wrappers, not `ecs_*`**, core (`src/_`) included: raw `ecs_*` calls only inside the wrappers themselves

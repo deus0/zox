@@ -233,19 +233,3 @@ entity spawn_node_model_byte(ecs* world, entity kind, const char* name, byte val
 entity spawn_node_model_end(ecs* world) {
     return spawn_node_model_byte(world, zox_id(ModelEndNode), "cube", 0);
 }
-
-// the graph editor's create menu
-entity spawn_node_model_bones_default(ecs* world) {
-    const entity e = spawn_node_model(world, prefab_node_model, zox_id(ModelBonesNode));
-    const entity input = spawn_node_input(world, e, zox_id(PinColor), 0, 0);
-    zox_setv(input, ColorValue, ((color) { 224, 214, 184, 255 }));
-    return e;
-}
-
-entity spawn_node_model_decay_default(ecs* world) {
-    return spawn_node_model_byte(world, zox_id(ModelDecayNode), "decay", 50);
-}
-
-entity spawn_node_model_toss_default(ecs* world) {
-    return spawn_node_model_byte(world, zox_id(ModelTossNode), "count", 1);
-}

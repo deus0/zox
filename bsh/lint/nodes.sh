@@ -108,7 +108,7 @@ PAGE
 ## Functions that ask for one kind after another
 
 More than ${most_kinds} kinds asked of a node in one function. A new kind is then an edit there too, and the last is found after all the others. A kind
-has its function on its tag instead, as number nodes do ([numbers](../../src/nodes/fun/numbers.c): \`NodeNumber\`).
+has its function on its tag instead, in its module's \`nod\` folder, as a block's do ([models/nod](../../src/models/nod/_.c)).
 
 | Function | Kinds | Place |
 |---|---|---|

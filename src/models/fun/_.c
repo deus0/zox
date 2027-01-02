@@ -200,6 +200,8 @@ entity get_max_model_mesh(
 #include "gaps.c"
 
 #include "run.c"
+#include "block.c"
+#include "block_box.c"
 
 #include "noisey.c"
 #include "rubble.c"

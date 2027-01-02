@@ -325,12 +325,13 @@ static int declaration(const char* c, int* place) {
 static void check_declarations(File* file, const char* text) {
     static const char* const folders[] = { "/com/", "/sys/", "/eve/" };
     const int material = strstr(file->path, "/mat/") || strstr(file->path, "/shd/") || strstr(file->path, "/sha/");
+    const int kind = !!strstr(file->path, "/nod/");     // a node kind: its tag beside what it does
     int line = 1, place = 0;
     for (const char* c = text; *c; c++) {
         line += *c == '\n';
         if (*c != 'z' || (c != text && is_word(c[-1]))) continue;
         const int length = declaration(c, &place);
-        if (!length || strstr(file->path, folders[place]) || (!place && material)) continue;
+        if (!length || strstr(file->path, folders[place]) || (!place && (material || kind))) continue;
         problem(file, check_places, line, c, (int) (length + strcspn(c + length, ",)\n")));
     }
 }
@@ -562,7 +563,7 @@ static char* read_text(const char* path) {
 }
 
 // the parts of a module, a folder each
-static const char* const folder_names[] = { "com", "dat", "set", "pre", "ins", "fun", "eve", "sys", "io", "dbg", "tst", "mat", "shd", "sta" };
+static const char* const folder_names[] = { "com", "dat", "set", "pre", "ins", "fun", "eve", "nod", "sys", "io", "dbg", "tst", "mat", "shd", "sta" };
 
 // a module's folder: its _.c has its import_ function
 static int is_module_folder(const char* folder, int length) {

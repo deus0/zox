@@ -28,3 +28,10 @@ void model_graph_run_shape(ecs* world, entity graph, entity model, entity shape)
 void model_graph_run(ecs* world, entity graph, entity model) {
     model_graph_run_shape(world, graph, model, 0);
 }
+
+// vox made by its kind's graph (its process adds Generating, its end node removes it)
+void set_block_vox_graph(ecs* world, entity vox, entity graph) {
+    if (graph) {
+        model_graph_run(world, graph, vox);
+    }
+}

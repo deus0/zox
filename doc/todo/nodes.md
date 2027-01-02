@@ -12,20 +12,23 @@ Decided 2027-01-02:
 - its stack is the same graph compressed for the runtime ([the two ways](../modules/nodes.md#how-a-graph-runs)). Both stay
 - what a kind does is a function on its tag, the same one either way. Nothing asks a node for each kind by turns
 - few components: a pin is an input or an output, and no tag says which
+- a kind is in its module's `nod` folder: a file with its tag and what it does, small ones that belong together in one, what several files use in
+  `fun`. `nod/_.c` is where they are defined, each with its function, as events are in `eve/_.c`
 
 Small steps, a commit each, later and not all at once. A step that only moves code makes the same: each step's voxels, pixels or samples compared before and after.
 
 ## Blocks first
 The example the others follow, made right before they start:
-- [x] what each kind does on its tag (models/sys/block_kinds.c), 28 kinds, each the same as before (2027-01-02)
-- [ ] the 7 pattern kinds too (`block_pattern_node`, `model_block_pattern_step`: bricks, rings, motif...), so every block kind works one way
+- [x] what each kind does on its tag, 35 kinds, each the same as before (2027-01-02)
+- [x] a file a kind in models/nod, its tag in it (2027-01-02)
+- [x] a test that tries every kind, and fails for a new one without a case (tst block_kinds, 2027-01-02)
 - [ ] a block's graph run both ways, node by node and by its stack, a test that both make the same voxels
-- [ ] a kind told in one place: its function, its pins and their defaults. Today voronoi's are in four files (its tag, its step, its line in io/lines.c, its pin's
+- [ ] a kind told in one place: its function, its pins and their defaults. Today voronoi's are in three files (nod/noise.c, its line in io/lines.c, its pin's
   name again in ins/block_graphs.c)
-- [ ] its [pins](#pins) the new way
+- [ ] its [pins](#pins) the new way: held (2027-01-02), the 8 tags the blocks use are read in 12 modules, so a pass of its own and not a part of this
 
 ## Then the other modules
-In this order, each kind's function on its tag:
+In this order, each kind's function on its tag, in the module's `nod` folder:
 - [ ] sounds (`sound_step`, 10 kinds)
 - [ ] textures (`texture_step`, 13, `texture_value_step`, 8): the list other modules add their kinds to (`add_texture_step`, 32 at most, kept outside the ECS)
   goes too
@@ -48,7 +51,9 @@ beside it, then a module at a time, flesh the first (71 of its 95 components), a
 - the editor lays them out in their order, no `PinA` for it
 - defaults are in two places today, the kind's list and its step's code (`texture_input_byte(run, role, default)`): graphs made in code that go without a pin
   are found first and keep what they get now
-- to settle: some defaults are worked out (a texture's whole width, more veins for a rarer ore), and need a way to say so
+- what's worked out isn't a default (decided 2027-01-02): the code that spawns the model or texture works it out and sets it on what the graph runs on, as its
+  own value of a graph variable (`model_run_set`, as its colours are), and the pin links to that variable. The kind's function only reads its pins.
+  So a rarer ore's veins and glow (`rarity_level` in nod/veins.c, fun/block.c) and a texture's whole width (textures/sys/draw.c) move to their spawners
 
 - [ ] settings kept on nodes made pins, with its module's ([pattern](../patterns/nodes.md#a-nodes-settings-are-input-pins)): `NodeSurface`, `NodeMotif`,
   `CellGrid`, `NodeDepth`, the wfc nodes'

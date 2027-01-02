@@ -368,7 +368,7 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       week of January, and only if it needs polish then, a fade that starts as the brim comes near, by the same dots a body streams in with
 7. [ ] [models] outlines follow the settings (2026-12-30), both parts looked at together, as one run of a model's graph draws its lines:
       - Outlines changed only shows on what's made after: the lines are baked into a block's model as its graph runs (`block_draw_outline`,
-        src/models/sys/block_kinds.c). The models already there run their graphs again, as Block Res has them do (src/models/ins/refine.c)
+        src/models/nod/outline.c). The models already there run their graphs again, as Block Res has them do (src/models/ins/refine.c)
       - Block Res changed, the models made again have no outlines. The cause isn't known: the graph runs its outline step again there, so look at
         what's drawn after it first (a lod's mesh, a solid block's baked faces) with a picture before and after, at each Outlines step
 9. [ ] [rendering] the outline pass and see through drawing don't fit together (the jelly over a vine's lines, 2026-12-30): not the jelly's model, nor the lines baked

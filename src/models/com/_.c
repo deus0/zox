@@ -28,43 +28,8 @@ zox_tag(ModelRuneNode);         // a seeded rune on its core through each face's
 zox_tag(ModelHollowNode);       // a box in MaskOctree, its visible inside cut away leaving its "thickness"
 zox_tag(ModelFillShapeNode);    // fill boxes from its "shape" input, a Shape3Union or scaled shape output
 zox_tag(ModelShapeNode);        // makes a box shape (its "position" and "size" inputs) for its "shape" output (eve/shape.c)
-// a block's (sys/block.c, doc/plans/block_vox_nodes.md): its vox's settings, its palette's layout
-zox_tag(ModelShadesNode);       // the palette: VoxUniqueColors shades of Color (VoxColorRange), the fracture dark
-zox_tag(ModelVoronoiNode);      // "regions" seeded regions (0 none), their borders the dark (voronoi3)
-zox_tag(ModelNoiseNode);        // a random shade per voxel, not the dark (vnoise3)
-zox_tag(ModelOutlineNode);      // the cube's 12 edges black (vox_outlines)
-zox_tag(ModelRampNode);         // the palette: Count brightening steps of Color (sand)
-zox_tag(ModelErodeNode);        // air eaten 1 to 5 deep into every side but the bottom (vnoise3_spray_side)
-zox_tag(ModelDarkNode);         // the palette's dark the vox's SecondaryColor (bricks' mortar)
-zox_tag(ModelCellsNode);        // a grid of cells (CellGrid), gaps and chipped edges the dark, rows staggered (bricks)
-zox_tag(ModelMotifNode);        // a bold pattern over the cube, its palette its own (NodeMotif, gen/motifs.c: cobbles, columns, scales..)
-zox_tag(ModelRingsNode);        // rings about the y axis in the shades' lower half, brighter and darker by turns (wood)
-zox_tag(ModelBandNode);         // a shell on the 4 sides in the shades' upper half, darkened, streaked (wood's bark)
-zox_tag(ModelFieldNode);        // waves through the cube, a voxel's height on the palette (sand)
-zox_tag(ModelLayerNode);        // a band of random shades over the top (a grass top)
-zox_tag(ModelBorderNode);       // the latest shades' voxels next to another layer above or below: their dark (a seam)
-zox_tag(ModelTuftsNode);        // RubbleCount seeded stalks up to RubbleHeight (grass: build_vox_tufts)
-zox_tag(ModelFallNode);         // its voxels fall: dropped, then slid off heaps' edges till they settle (debris)
-zox_tag(ModelRubbleNode);       // piles of small stones on the floor, chips around them (rubble, debris)
-zox_tag(ModelCreepersNode);     // vines on the back, or all it holds (ModelJoins): its "edges" where they cross its sides (gen/creepers.c)
-zox_tag(ModelBonesNode);        // bones grown inside a body part, in shades of its PinColor, none the vox's Color (gen/decay.c)
-zox_tag(ModelDecayNode);        // a body part's flesh rotted off its bones, its PinA "decay" percent of it (gen/decay.c)
-zox_tag(ModelTossNode);         // what's made dropped on the floor its PinA "count" times, each turned its own way (gen/toss.c)
-zox_tag(ModelGrowthRingsNode);  // rings about the y axis, light wood and a dark line by turns, wavering (wood's ends)
-zox_tag(ModelBarkNode);         // bark shades added, a shell on the 4 sides of plates and vertical grooves (wood)
-zox_tag(ModelStrataNode);       // bands across the cube a shade lighter or darker (rock, earth)
-zox_tag(ModelPebblesNode);      // "count" stones, a greyed lighter colour added, darker rims ("secondary": of SecondaryColor)
-zox_tag(ModelRootsNode);        // Count thin dark roots down from the top (dirt under grass)
-zox_tag(ModelSunNode);          // lit from above: the top lighter, the bottom darker, under air lighter
-zox_tag(ModelGrainNode);        // each voxel a shade up or down at random (fine grain)
-zox_tag(ModelVeinsNode);        // veins of the latest shades wandering over the faces ("count", 0: 6), more, longer, glinting for a rarer
-                                //  vox (rarity_level: an ore's)
-// furniture's (a bed, a door, a lamp, a chest): a palette colour a node, a box a node
-zox_tag(ModelTintNode);         // a colour: the vox's Color times its "brightness", or that one's "complement"
-zox_tag(ModelSwatchNode);       // a colour: its input (PinColor), a graph variable its model sets its own of
+// a block's nodes (shades, voronoi, bark, box...) have their tags in nod, a file a kind
 zox_tag(ModelGraphNode);     // another file's nodes in place of it, then on: its NodeGraphLink, a copy of its own (nodes' io/lines.c)
-zox_tag(ModelToneNode);         // a colour: an earlier one of the palette's, lighter or darker, its hue turned
-zox_tag(ModelBlockBoxNode);     // a box of its "voxel", Shape3Position and Shape3Size in u (a 16th of a block)
 zox_tag(ModelSurfaceNode);      // the voxels seen of a colour ("voxel") drawn as a material (NodeSurface), in shades of it
 zoxc_byte(NodeSurface);         // a surface node's material (surface_type)
 typedef struct {
@@ -73,8 +38,6 @@ typedef struct {
     byte side;                  // the side its back is turned to
 } ModelJoins;                   // a model of its own for one place (a clinging block up close), its creepers grown to fit
 zoxc_custom(ModelJoins);
-zox_tag(ModelHueNode);          // the shades' upper half a hue of its own, each shade near it (flowers' petals)
-zox_tag(ModelStemsNode);        // stems up from the bottom in the shades' lower half, tops in the upper (flowers)
 typedef struct {
     entity pin;                 // a create shape node's output
     byte3 position, size;
@@ -90,7 +53,7 @@ typedef struct {
     uint ran;                   // nodes run before its next, those of graphs in its graph too: what nodes seed by, so a graph in files is as one
     int part;                   // more of its step to do (a limbs node's: limbs/sys/run.c), 0 when it's all done
     byte waiting;               // its step before a wfc, its snapshot (a preview's) taken once it's done
-    byte palette;               // its palette nodes set: range, dark (model_run_has_range, model_run_has_dark: sys/block.c)
+    byte palette;               // its palette nodes set: range, dark (model_run_has_range, model_run_has_dark: fun/block.c)
     byte2 range;
     byte dark;
     byte sized;                 // its size set (a size node's box, its "size" variable's), nodes after scale to it
@@ -98,7 +61,7 @@ typedef struct {
 } ModelRun;                 // a model's graph run by its stack (sys/stack.c), on the model till it's done; its own
                             //  values its model's variables (model_run_set)
 zoxc_custom(ModelRun);
-// on a model node's kind: what its step does on a run's vox (sys/block_kinds.c)
+// on a model node's kind: what its step does on a run's vox (nod/_.c)
 typedef void ModelStepWork(ecs* world, ModelRun* run, const StackRun* s, entity vox);
 typedef struct {
     ModelStepWork* step;
@@ -250,45 +213,10 @@ void zox_components_models(ecs* world) {
     zoxd_tag(ModelHollowNode);
     zoxd_tag(ModelFillShapeNode);
     zoxd_tag(ModelShapeNode);
-    zoxd_tag(ModelShadesNode);
-    zoxd_tag(ModelVoronoiNode);
-    zoxd_tag(ModelNoiseNode);
-    zoxd_tag(ModelOutlineNode);
-    zoxd_tag(ModelRampNode);
-    zoxd_tag(ModelErodeNode);
-    zoxd_tag(ModelFieldNode);
-    zoxd_tag(ModelDarkNode);
-    zoxd_tag(ModelCellsNode);
-    zoxd_tag(ModelMotifNode);
-    zoxd_tag(ModelRingsNode);
-    zoxd_tag(ModelBandNode);
-    zoxd_tag(ModelLayerNode);
-    zoxd_tag(ModelBorderNode);
-    zoxd_tag(ModelTuftsNode);
-    zoxd_tag(ModelFallNode);
-    zoxd_tag(ModelCreepersNode);
-    zoxd_tag(ModelBonesNode);
-    zoxd_tag(ModelDecayNode);
-    zoxd_tag(ModelTossNode);
-    zoxd_tag(ModelRubbleNode);
-    zoxd_tag(ModelGrowthRingsNode);
-    zoxd_tag(ModelBarkNode);
-    zoxd_tag(ModelStrataNode);
-    zoxd_tag(ModelPebblesNode);
-    zoxd_tag(ModelRootsNode);
-    zoxd_tag(ModelSunNode);
-    zoxd_tag(ModelGrainNode);
-    zoxd_tag(ModelVeinsNode);
-    zoxd_tag(ModelTintNode);
-    zoxd_tag(ModelSwatchNode);
     zoxd_tag(ModelGraphNode);
-    zoxd_tag(ModelToneNode);
-    zoxd_tag(ModelBlockBoxNode);
     zoxd_tag(ModelSurfaceNode);
     zoxd_byte(NodeSurface);
     zoxd(ModelJoins);
-    zoxd_tag(ModelHueNode);
-    zoxd_tag(ModelStemsNode);
     zoxd(ModelRun);
     zoxd(ModelNodeStep);
     zoxd(ModelNodeDraw);
