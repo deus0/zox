@@ -78,6 +78,8 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - the one that gives the most goes in the game first, its look and its cost in frames (average and the lowest low) measured
       - a choice in the settings: the light there is now stays as an option
       - beside it: [plans/lighting.md](../plans/lighting.md), and studio pictures (33 under 0.3)
+      - the sun goes lower and further round in a day, so the shading of people and models moves as it does (2027-01-02). The new light follows
+        the realm's sun each frame already, its height held between 20 and 34 degrees: that range is what to widen, looked at from behind too
 5. [ ] [debug] the control pipe's words are terminal commands, so a playtester types them in the game too, or gives them as launch arguments
       (2027-01-01): `/goto town`, `/move 8 0 0`, `/time off`, `/near door`, `/setting Tonemap 2`. Now a line with a `/` goes to the
       terminal, and the rest are words of the pipe's own, in a list beside it (src/debug/ins/control.c)

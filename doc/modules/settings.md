@@ -48,7 +48,7 @@ A setting shows in the world as it's changed, nothing to restart:
   Ambient Occlusion and Greedy Meshing build models' meshes again (`voxel_meshes_refresh`).
 - Block Res draws the blocks already there at it, their models made finer when they're too coarse
   ([models](models.md#block-res-changed)).
-- Character Res is how fine bodies are, whatever Block Res is (`body_parts_depth`, src/parts/fun/depth.c). Those a realm has keep the depth they were made at, a realm made or loaded
+- Character Res (5, 6 in VR) is how fine bodies are, whatever Block Res is (`body_parts_depth`, src/parts/fun/depth.c). Those a realm has keep the depth they were made at, a realm made or loaded
   after has the new one.
 - GPU Meshing waits: a chunk mesh takes it as it spawns.
 

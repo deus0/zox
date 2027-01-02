@@ -136,8 +136,12 @@ Previews are visual reports and marketing in one: screenshots and gifs of what t
 	2. a light from a side, a weaker one opposite and the sky's from above, in place of one even light
 	3. how much of the sky it sees, over some voxels and soft. Today's darkens each step's edge by itself, so a fine body is covered in lines
 	4. its shadow, on itself and on the ground
-- [ ] voxels drawn smooth by marching cubes, a way to draw a mesh beside today's blocks (2026-12-30), chosen by the game or the model: its memory, its time to build and how it
-  meets its neighbours at another lod come first. `view_model --smooth` shows how a model would look
+- [ ] smooth models, what's left (2027-01-02). Done on the branch lighting, off by default: models drawn without their steps, made on the gpu or by marching cubes on the cpu
+  (doc/modules/rendering.md there). Left
+  - a town with it on: how long its slowest frame is as many models are made at once, and its memory
+  - bodies in the game: the gpu's has the same faces as blocks, so their bone weights should fit as they are
+  - only the part of the cube a model fills looked at by the gpu: at depth 8 most of its time goes on empty voxels, in blocks too
+  - with GPU Meshing off, if the needs change
 
 ## Settings (doc/design/settings.md)
 - [ ] the main menu turns settings down if it lags, a step at a time and told with an Undo ([settings.md](../design/settings.md#lag)).
