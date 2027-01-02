@@ -8,14 +8,14 @@ How much of a module others can get at, and what isn't where it's used. Fewer wa
 
 ## Functions that could be private
 
-[3666] functions only their own module names, and aren't `static`. A private one is `static`, what's left is what the module is for
+[3665] functions only their own module names, and aren't `static`. A private one is `static`, what's left is what the module is for
 ([modules](../patterns/modules.md)). Not counted: one a macro names, and one there is for each graphics backend. Which ones:
 `bash bsh/lint/modules.sh --list private ui`.
 
 | Module | Open functions | Only it uses |
 |---|---|---|
 | ui | 473 | 302 |
-| models | 252 | 155 |
+| models | 249 | 152 |
 | rendering | 194 | 146 |
 | huds | 186 | 133 |
 | vodes | 146 | 131 |
@@ -79,11 +79,11 @@ How much of a module others can get at, and what isn't where it's used. Fewer wa
 | collections | 20 | 12 |
 | continents | 14 | 12 |
 | mountains | 12 | 12 |
+| tunks | 14 | 12 |
 | vrays | 15 | 12 |
 | caves | 12 | 11 |
 | platforms | 11 | 11 |
 | senses | 11 | 10 |
-| tunks | 12 | 10 |
 | vegetation | 12 | 10 |
 | regions | 17 | 9 |
 | shapes | 31 | 9 |

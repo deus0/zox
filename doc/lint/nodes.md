@@ -5,7 +5,8 @@ What the nodegraphs' code does that it shouldn't. Written by `bash bsh/lint/node
 ## Pins with a tag of their own
 
 A node's pin needs no component to say which one it is. Its type is a tag, an input or an output (`NodeInput`, `NodeOutput` now, to be
-`InputPin`, `OutputPin`), an input links to a graph variable or an output, and its name (`ZoxName`) tells it from the node's others
+`InputPin`, `OutputPin`), an input links to a graph variable or an output, and its place among its node's inputs tells which it is, as a
+function's arguments. The value on it is its default and says its type. A stack has the links as indices, a name is what the editor and a file show
 (decided 2027-01-02).
 
 - [203] tags, [94] of them used in two places or fewer: where its file's word is read and its node's step
@@ -16,12 +17,10 @@ A node's pin needs no component to say which one it is. Its type is a tag, an in
 ## Functions that ask for one kind after another
 
 More than 4 kinds asked of a node in one function. A new kind is then an edit there too, and the last is found after all the others. A kind
-has its function on its tag instead, as number nodes do ([numbers](../../src/nodes/fun/numbers.c): `NodeNumber`).
+has its function on its tag instead, in its module's `nod` folder, as a block's do ([models/nod](../../src/models/nod/_.c)).
 
 | Function | Kinds | Place |
 |---|---|---|
-| `block_node` | 28 | src/models/sys/block.c |
-| `block_node_voxels` | 21 | src/models/sys/block.c |
 | `level_graph_run` | 18 | src/levels/fun/build.c |
 | `model_step` | 15 | src/models/sys/stack.c |
 | `texture_step` | 13 | src/textures/sys/draw.c |
@@ -29,9 +28,6 @@ has its function on its tag instead, as number nodes do ([numbers](../../src/nod
 | `model_flesh_node_step` | 10 | src/models/flesh/sys/run.c |
 | `sound_step` | 10 | src/sounds/sys/graph_nodes.c |
 | `texture_value_step` | 8 | src/textures/sys/values.c |
-| `block_pattern_node` | 7 | src/models/sys/block_patterns.c |
-| `model_block_pattern_step` | 7 | src/models/sys/block_patterns.c |
-| `model_block_step` | 7 | src/models/sys/block.c |
 | `level_graph_ready` | 5 | src/levels/fun/build.c |
 | `level_look_name` | 5 | src/levels/fun/build.c |
 
@@ -42,16 +38,16 @@ Components the code reads off a node. What a user may change is an input pin: it
 
 | Setting | Word | Read in |
 |---|---|---|
-| `CellGrid` | grid | src/models/sys/block_patterns.c |
+| `CellGrid` | grid | src/models/nod/cells.c |
 | `CooldownTime` | - | src/items/consumables/ins/graph.c |
 | `DialogueText` | - | src/dialogues/eve/layout.c, src/dialogues/sys/ui.c, src/stories/eve/speech.c |
 | `NodeDepth` | depth | src/models/sys/sprinkle.c |
-| `NodeMotif` | - | src/models/sys/block_patterns.c |
+| `NodeMotif` | - | src/models/nod/motif.c |
 | `NodeSurface` | of | src/models/sys/surface.c |
 | `QuestLink` | - | src/quests/eve/action.c, src/quests/eve/has.c |
 | `Shape3InputLink` | - | src/models/sys/fill.c |
-| `Shape3Position` | position | src/models/sys/block.c, src/models/sys/fill.c, src/models/wfc/sys/worker.c |
-| `Shape3Size` | size | src/models/sys/block.c, src/models/sys/fill.c, src/models/wfc/sys/worker.c |
+| `Shape3Position` | position | src/models/fun/block_box.c, src/models/sys/fill.c, src/models/wfc/sys/worker.c |
+| `Shape3Size` | size | src/models/fun/block_box.c, src/models/sys/fill.c, src/models/wfc/sys/worker.c |
 | `SwingTime` | - | src/items/consumables/ins/graph.c |
 | `WarmupTime` | - | src/items/consumables/ins/graph.c |
 | `WfcAnchorStrength` | - | src/models/wfc/sys/worker.c |

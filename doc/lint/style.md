@@ -802,7 +802,6 @@ goes down. It is here so that `lint_style` can fail on a new one while the old o
 | reach | src/settings/eve/arg.c | 7 | |
 | reach | src/skills/auras/sys/collide.c | 2 | |
 | reach | src/skills/auras/sys/dots_remove.c | 4 | |
-| reach | src/skills/auras/sys/remove.c | 3 | |
 | reach | src/skills/eve/skill_hit.c | 1 | |
 | reach | src/skills/portals/sys/ball.c | 1 | |
 | reach | src/skills/portals/sys/cast.c | 1 | |
@@ -861,7 +860,7 @@ goes down. It is here so that `lint_style` can fail on a new one while the old o
 | reach | src/transforms/layouts/sys/anchor_size.c | 4 | |
 | reach | src/transforms/motion/sys/follow.c | 2 | |
 | reach | src/transforms/motion/sys/trail.c | 2 | |
-| reach | src/tunks/fun/map_colors.c | 5 | |
+| reach | src/tunks/fun/map_colors.c | 3 | |
 | reach | src/tunks/sys/stack_trigger.c | 1 | |
 | reach | src/tunks/sys/stream_shrink.c | 2 | |
 | reach | src/ui/canvas2/sys/mesh.c | 1 | |
@@ -943,7 +942,6 @@ goes down. It is here so that `lint_style` can fail on a new one while the old o
 | mainthread | src/games/sys/_.c | 1 | |
 | mainthread | src/inputs/sys/actions.c | 1 | |
 | mainthread | src/items/sys/_.c | 1 | |
-| mainthread | src/maps/sys/_.c | 1 | |
 | mainthread | src/npcs/copies/sys/_.c | 1 | |
 | mainthread | src/parts/sys/_.c | 1 | |
 | mainthread | src/plots/prof/sys/_.c | 3 | |
@@ -1190,7 +1188,7 @@ goes down. It is here so that `lint_style` can fail on a new one while the old o
 | includes | src/levels/_.c | 1 | |
 | includes | src/maths/fun/quaternion.c | 1 | |
 | includes | src/meshing/meshing2/_.c | 2 | |
-| includes | src/models/_.c | 3 | |
+| includes | src/models/_.c | 2 | |
 | includes | src/models/flesh/_.c | 12 | |
 | includes | src/models/limbs/_.c | 8 | |
 | includes | src/models/poly/_.c | 4 | |

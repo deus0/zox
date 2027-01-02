@@ -1,6 +1,6 @@
 # Modules with many components, to look at
 
-Modules and sub modules that declare more than 40, of the engine's [3273]. Some could be one in a lower module that many use: a generic
+Modules and sub modules that declare more than 40, of the engine's [3276]. Some could be one in a lower module that many use: a generic
 value, with a tag for what it means ([coding standards](../engine/coding_standards.md#generic-components-and-tags)). Written by
 `bash bsh/lint/components.sh --save`, do not edit.
 
@@ -13,7 +13,7 @@ value, with a tag for what it means ([coding standards](../engine/coding_standar
 | textures | 120 | 20 | 62 | 38 |
 | blocks | 114 | 30 | 84 | 0 |
 | builder | 105 | 8 | 78 | 19 |
-| models | 98 | 21 | 76 | 1 |
+| models | 100 | 23 | 76 | 1 |
 | models/flesh | 95 | 10 | 14 | 71 |
 | rendering | 93 | 39 | 54 | 0 |
 | bones | 84 | 41 | 43 | 0 |
