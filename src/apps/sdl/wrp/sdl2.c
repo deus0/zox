@@ -25,30 +25,6 @@ SDL_Window *zox_sdl_create_window(
     return SDL_CreateWindow(name, x, y, w, h, flags);
 }
 
-/*SDL_WindowFlags zox_sdl_window_flags(byte fullscreen, byte maximized) {
-    SDL_WindowFlags flags =
-        SDL_WINDOW_OPENGL |
-        SDL_WINDOW_SHOWN |
-        SDL_WINDOW_RESIZABLE;
-    if (fullscreen) {
-        if (is_on_phosh()) {
-            flags = flags | SDL_WINDOW_MAXIMIZED;
-        } else {
-            flags = flags | SDL_WINDOW_FULLSCREEN_DESKTOP;
-        }
-#if zox_windows
-        // SDL_SetHint(SDL_HINT_WINDOWS_DPI_SCALING, "1");
-        // SDL_SetHint(SDL_HINT_VIDEO_HIGHDPI_DISABLED, "0");
-#endif
-    } else if (maximized) {
-        flags |= SDL_WINDOW_MAXIMIZED;
-    }
-    if (fullscreen && maximized) {
-        // flags = flags | SDL_WINDOW_MAXIMIZED;
-    }
-    return flags;
-}*/
-
 void zox_sdl_gl_delete_context(SDL_GLContext context)
 {
     SDL_GL_DeleteContext(context);
@@ -153,28 +129,7 @@ void zox_app_set_fullscreen(
     byte fullscreen)
 {
     if (fullscreen) {
-        /*int max_monitors = zox_sdl_get_num_displays();
-        if (monitor >= max_monitors) {
-            zox_loge("Invalid monitor index %i, using primary (0)", monitor);
-            monitor = 0;
-        }
-        int monitor_current = zox_sdl_get_window_display(window);
-        if (!(monitor_current >= 0 && monitor_current < max_monitors)) {
-            zox_loge("monitor_current is oob [%i] of [%i]", monitor_current, max_monitors);
-        } else if (monitor != monitor_current) {
-            zox_log("Window moved monitors [%i] => [%i]", monitor, monitor_current);
-            monitor = monitor_current;
-        }
-        SDL_DisplayMode display_mode;
-        if (zox_sdl_get_current_display_mode(monitor, &display_mode)) {
-            zox_loge("Failed getting display mode in [zox_app_set_fullscreen]");
-        } else {
-            zox_sdl_set_window_display_mode(window, &display_mode);
-        }*/
     }
-    /*byte flag = fullscreen ?
-        SDL_WINDOW_FULLSCREEN :
-        0;*/
     Uint32 flags = fullscreen
         ? SDL_WINDOW_FULLSCREEN_DESKTOP
         : 0;
@@ -185,10 +140,6 @@ void zox_app_set_fullscreen(
     if (!fullscreen) {
         SDL_SetWindowBordered(window, 1);
     }
-    /*if (!SDL_SyncWindow(window)) {
-        zox_loge("SDL Sync error: %s",
-            SDL_GetError());
-    }*/
 }
 
 byte sdl_window_is_minimized(SDL_Window* window) {

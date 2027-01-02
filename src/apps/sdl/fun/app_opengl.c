@@ -45,10 +45,6 @@ entity spawn_app_sdl_opengl(
     return e;
 }
 
-
-/*#ifdef zox_game
-extern const char* game_name;
-#endif*/
 #endif
 
 // uses modules: App, SDL, Rendering

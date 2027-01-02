@@ -1,5 +1,4 @@
 #include "mouse.c"
 #include "input.c"
-#include "cursor.c"
 #include "touchscreen.c"
 #include "gamepad.c"

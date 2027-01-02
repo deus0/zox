@@ -108,38 +108,7 @@ void cube_line_render_system(iter* it) {
             float4_rotate_float3_p(q, &bottom_left);
             float4_rotate_float3_p(q, &bottom_right2);
             float4_rotate_float3_p(q, &bottom_left2);
-            /*float depth_bias = zox_has(e, CubeLineExtrude) ?
-                zox_getv(e, CubeLineExtrude) :
-                0;*/
             float extrude = 0;
-            /*if (depth_bias) {
-                zox_gpu_polyoffset(
-                    -50000 * depth_bias,
-                    -50000 * depth_bias);
-            }*/
-            /*float3_add_float3_p(&top_right, p);
-            float3_add_float3_p(&top_left, p);
-            float3_add_float3_p(&top_right2, p);
-            float3_add_float3_p(&top_left2, p);
-            float3_add_float3_p(&bottom_right, p);
-            float3_add_float3_p(&bottom_left, p);
-            float3_add_float3_p(&bottom_right2, p);
-            float3_add_float3_p(&bottom_left2, p);
-            // top
-            zox_gpu_line(line3D->position, top_left, top_right);
-            zox_gpu_line(line3D->position, top_left2, top_right2);
-            zox_gpu_line(line3D->position, top_left, top_left2);
-            zox_gpu_line(line3D->position, top_right, top_right2);
-            // bottom
-            zox_gpu_line(line3D->position, bottom_left, bottom_right);
-            zox_gpu_line(line3D->position, bottom_left2, bottom_right2);
-            zox_gpu_line(line3D->position, bottom_left, bottom_left2);
-            zox_gpu_line(line3D->position, bottom_right, bottom_right2);
-            // vertical
-            zox_gpu_line(line3D->position, bottom_right, top_right);
-            zox_gpu_line(line3D->position, bottom_left, top_left);
-            zox_gpu_line(line3D->position, bottom_right2, top_right2);
-            zox_gpu_line(line3D->position, bottom_left2, top_left2);*/
 
             float shrink = zox_has(e, CubeLineShrink) ? zox_getv(e, CubeLineShrink) : 1;
             byte sides = zox_has(e, CubeLineSides) ? zox_getv(e, CubeLineSides) : 255;
@@ -167,9 +136,6 @@ void cube_line_render_system(iter* it) {
             if (sides & (1 << (direction_right + 1))) {
                 zox_gpu_quad_lines(line3D->position, p, top_right, bottom_right, top_right2, bottom_right2, (float3) { 1, shrink, shrink }, (float3) { extrude, 0, 0 });
             }
-            /*if (depth_bias) {
-                zox_gpu_polyoffset(0, 0);
-            }*/
         }
         if (tint.a != 255) {
             zox_gpu_disable_blend();
@@ -184,4 +150,3 @@ void cube_line_render_system(iter* it) {
     zox_disable_material();
     zox_sys_on_end();
 } zoxd_system(cube_line_render_system);
-

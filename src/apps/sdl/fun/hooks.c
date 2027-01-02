@@ -10,7 +10,6 @@ void sdl_on_window_moved(ecs *world, entity e, int2 position) {
     if (old_monitor_index != monitor_index) {
         zox_set(e, WindowMonitor, { monitor_index });
         zox_log("TODO: Set monitor setting here");
-        // zox_set_monitor_silently(world, e, monitor_index);
         if (is_log_monitors) {
             zox_log("+ window moved to monitor [%i]", monitor_index);
         }
@@ -24,12 +23,6 @@ void on_window_resized(ecs *world, entity e, int2 size, byte dbg_log) {
         zox_set(e, WindowSizeRestore, { size });
         // zox_log("WindowSizeRestore Set [%ix%i]", size.x, size.y);
     }
-    /*if (fullscreen  && override_system_scaling) {
-        zox_log("Overriding shitty SDL Size from [%ix%i]", size.x, size.y);
-        byte monitor = zox_getv(e, WindowMonitor);
-        size = get_screen_size_monitor(monitor);
-        zox_log("Overrid shitty SDL Size to [%ix%i] on monitor [%i]", size.x, size.y, monitor);
-    }*/
     // Only work if resizing our entity
     if (int2_equals(size, zox_getv(e, WindowSize))) {
         return;
@@ -44,17 +37,3 @@ void on_window_resized(ecs *world, entity e, int2 size, byte dbg_log) {
         zox_logv("+ WindowSizeDirty [%ix%i]", size.x, size.y);
     }
 }
-
-/*void on_window_rotated(ecs* world, const entity e, byte orientation) {
-    byte old_orientation = zox_getv(e, ScreenOrientation);
-    if (orientation == old_orientation) {
-        return;
-    }
-    if ((orientation <= 1 && old_orientation <= 1) ||
-        (orientation >= && old_orientation  >= 2)) {
-        zox_log("Orientation ratio still the same.");
-        return;
-    }
-    // change window dimensions
-}*/
-

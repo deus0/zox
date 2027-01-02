@@ -7,9 +7,6 @@ byte get_controller_button(
     byte dbg_log)
 {
     byte value = sdl_get_gamepad_button(controller, btn);
-    /*if (value && dbg_log) {
-        zox_log("SDL GameController Button [%i]: %i", btn, value);
-    }*/
     return process_input_button(old_value, value);
 }
 
@@ -219,20 +216,3 @@ void gamepad_extract_system(iter* it) {
 } zoxd_system(gamepad_extract_system);
 
 // TODO: This later
-/*void gamepad_button_extract_system(iter* it) {
-    byte dbg_log = 0;
-    zox_sys_on_begin();
-    zox_sys_world();
-    zox_sys_begin();
-    for (int i = 0; i < it->count; i++) {
-        zox_sys_e();
-        entity parent = zox_get_parent(world, e);
-        const SdlGameController* controller = zox_get(parent, SdlGameController);
-        sdl_controller_extract_button(
-            world,
-            e,
-            controller->value,
-            dbg_log);
-    }
-    zox_sys_on_end();
-} zoxd_system(gamepad_button_extract_system);*/

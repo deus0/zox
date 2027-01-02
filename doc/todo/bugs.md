@@ -25,7 +25,7 @@ Current nightly/release blockers; keep intermittent entries here until a full gi
 - split_screen (2027-01-02, windows, sam/games/menu): fails 3 of 3 with `a player's body has no mesh`, also on the version pushed before that day's work
 - builder_sample (2027-01-02, windows, sam/levels/builds): `timed out waiting for: the builds and their textures`, also on the version pushed before that day's work
 - file_names (2027-01-02, windows): expects paths joined and split by `/`, the engine uses `\` there (`join_paths`, `get_filename`), so 5 of its checks fail
-- texture_update, texture_update_stress (2027-01-02, windows opengl, the ui module build): crash, a segfault with no backtrace, every run by itself
+- texture_update, texture_update_stress (2027-01-02, windows opengl, the ui module build): crash, a segfault with no backtrace, every run by itself. Both pass in the full app (`--unity`), texture_update crashes on 3ce2e5492 too
 - window_contents_resize, scroll_corner (2027-01-02, windows opengl, the ui module build): time out every run, on the contents at 3/4 resized and the rows at the wider list's left
 - many blocks edited in one frame are slow: about 640 at once take `water_flow_edits_system` 7 to 9 ms (perf_vode_edits, 2026-12-30), as each edit looks through the terrain's whole
   `WaterFlows` for its place (water_flow_add_around). One place looked up by a key, or edits with no water near left out
@@ -100,7 +100,7 @@ doc/howto/tests.md), then the bug fixed there; the game test stays a tool, or go
 - a full path in `zox_tst_dir` on windows (`C:/...`) makes a folder named `C:` in the repo, and tests that write files fail for it (body_set, `invalid model graph`, 3 of 3; it passes with
   `tst/<name>`). Give a folder under `tst/`, tst.sh should refuse or handle the other (2027-01-02)
 - tests that wait on chunks (placement_preview, place_mesh) stall on `the all air chunks to initialize` while several builds run beside them (2027-01-02, windows). placement_preview passes
-  alone, place_mesh wasn't run again
+  alone, place_mesh stalls the same on 3ce2e5492
 
 - Block voxes never spawn on the test level (zox_tst_level_setup: BlocksSpawned stays off, even in the player's
   chunk), so tests of them use a no-player world of their own (doors, door_rays, gravity_cube_vode: the air chunk)

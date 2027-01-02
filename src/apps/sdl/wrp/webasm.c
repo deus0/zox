@@ -24,21 +24,6 @@ int2 get_webasm_screen_size() {
     return canvas_size;
 }
 
-/*byte update_web_canvas(ecs *world) {
-    int2 size = get_canvas_size();
-    //if (!int2_equals(screen_dimensions, size)) {
-        //zox_log(" > update_web_canvas: Canvas size has changed [%i x %i]\n", size.x, size.y)
-        // set_viewport_size(world, (int2) { canvas_size.x, canvas_size.y });
-    if (!int2_equals(size, zox_getv(main_app, WindowSize)) {
-        zox_set(main_app, WindowSize, { size });
-        zox_add(main_app, WindowSizeDirty);
-        return 1;
-    } else {
-        return 0;
-    }
-    //}
-}*/
-
 #include <emscripten/html5.h>
 
 // is the browser's pointer locked to the canvas: it drops the lock on alt tab or escape, and sdl asks again on the

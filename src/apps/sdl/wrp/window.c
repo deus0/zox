@@ -26,15 +26,3 @@ SDL_Window* create_sdl_window(
 #endif
     return window;
 }
-
-/*if (screen_index == 1) {
-    SDL_Rect displayBounds;
-    SDL_GetDisplayBounds(1, &displayBounds);
-    int xPos, yPos;
-    SDL_GetWindowPosition(window, &xPos, &yPos);
-    int borderWidth, borderHeight;
-    SDL_GetWindowBordersSize(window, &borderWidth, NULL, &borderHeight, NULL);
-    xPos += borderWidth;
-    yPos += borderHeight;
-    SDL_SetWindowPosition(window, displayBounds.x + xPos, displayBounds.y + yPos);
-}*/

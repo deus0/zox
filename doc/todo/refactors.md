@@ -409,6 +409,8 @@ it, an Update variant tag the update systems read as a [none] term)
   under it and y below 0 back at y 100. If one is seen falling for good, bring that back at the last place it stood
 - `LastUnstuck3` on the character prefab is only read by `debug_label_collisions`, which nothing calls, and `CollisionDistance` only by a debug
   system that is off: both can go with them ([colliders.md](../plans/colliders.md))
+- `CubeLineExtrude` is set by the raycast gizmo and read by nothing (found 2027-01-02): `cube_line_render_system` draws with an extrude of 0. Use it there, or take it out
+- The monitor the window was moved to isn't remembered (found 2027-01-02): `sdl_on_window_moved` only logs a todo, each start is on `monitor` 0
 - What 2D does that 3D could ([chunks2.md](../modules/chunks2.md)), 2026-12-31:
 	- a liquid's chunk material links a material of its own, with its texture. In 3D it links the tilemap's, and `render_chunk_meshes` swaps in the
 	  texture each mesh links (`MeshTextureLink`), found through the realm's blocks as a mesh spawns

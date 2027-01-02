@@ -76,15 +76,6 @@ void line2D_render_iteration(iter *it, byte is_element_line) {
         // zox_gpu_set_attribute_float2(line2D->position, &line);
         float values[] = { line->start.x, line->start.y, line->end.x, line->end.y };
         zox_gpu_set_attribute_float2(line2D->position, values);
-        /*float values[] = {
-            line->value.x,
-            line->value.y,
-            depth,
-            line->value.z,
-            line->value.w,
-            depth
-        };
-        zox_gpu_set_attribute_float3(line2D->position, values);*/
         float4 color_f4 = color_to_float4(line_color->value);
         zox_gpu_float4(line2D->color, color_f4);
         zox_gpu_render_lines(2);

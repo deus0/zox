@@ -2,7 +2,6 @@
 #include "steer.c"
 #include "saving.c"
 #include "children.c"
-#include "debug_types.c"
 #include "realm.c"
 #include "light.c"
 
@@ -63,12 +62,3 @@ void zox_systems_characters3(ecs *world) {
         [none] saves.SaveJournal
     );
 }
-
-/*zox_system(
-    character3_type_debug_system,
-    zoxp_update,
-    [in] lines3.DebugCubeLines,
-    [in] characters3.Character3Type,
-    [out] colorz.Color,
-    [none] Character3
-);*/

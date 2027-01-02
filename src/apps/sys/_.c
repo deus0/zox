@@ -11,11 +11,4 @@ void zox_systems_apps(ecs* world) {
         [none] apps.App
     );
     zox_disable(zox_id(headless_rest_system));
-    // NOTE: Needs mainthread for GPU settings
-    /*zox_system_1(
-        app_boot_system,
-        zoxp_spawn,
-        [none] apps.App,
-        [none] core.Initialize,
-    );*/
 }

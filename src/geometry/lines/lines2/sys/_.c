@@ -1,6 +1,4 @@
-#include "element.c"
 #include "render.c"
-#include "position.c"
 #include "new.c"
 
 void zox_systems_line2(ecs* world) {
