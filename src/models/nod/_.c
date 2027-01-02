@@ -50,7 +50,7 @@ static void model_draw_step(ecs* world, ModelRun* run, const StackRun* s, entity
     };
     spinlock* write_lock = zox_octree_lock(world, vox);
     zox_octree_lock_begin(write_lock);
-    zox_get(kind, ModelNodeDraw)->draw(&draw);
+    zox_get(kind, ModelNodeDraw)->value(&draw);
     zox_octree_lock_end(write_lock);
     run->seed = draw.random;
 }

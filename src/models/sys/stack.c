@@ -47,7 +47,7 @@ static byte model_kind_step(ecs* world, ModelRun* run, const StackRun* s, entity
         return 0;
     }
     if (zox_has(vox, VoxelNode) && zox_has(vox, ColorRGBs)) {
-        zox_get(kind, ModelNodeStep)->step(world, run, s, vox);
+        zox_get(kind, ModelNodeStep)->value(world, run, s, vox);
     } else {
         zox_loge("[model_kind_step] model [%s] has no vox", zox_getn(vox));
     }

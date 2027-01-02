@@ -9,9 +9,5 @@ typedef struct {
     byte2 range;
     uint random;
 } ModelDraw;
-typedef void ModelDrawWork(ModelDraw* draw);
-// on such a kind: what it draws
-typedef struct {
-    ModelDrawWork* draw;
-} ModelNodeDraw;
-zoxc_custom(ModelNodeDraw);
+// on a kind that draws: what it draws
+zoxc_function(ModelNodeDraw, void, ModelDraw*);
