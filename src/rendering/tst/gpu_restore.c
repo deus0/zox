@@ -376,7 +376,8 @@ void zox_tst_gpu_restore_check(ecs* world) {
         zox_tst_gr_light, zox_tst_gr_moves, zox_tst_gr_changed);
     zox_tst_check(zox_tst_gr_changed <= zox_tst_gr_moves + 5, "restored, the picture's average colour changed [%.1f] (on its own [%.1f])",
         zox_tst_gr_changed, zox_tst_gr_moves);
-    zox_tst_check(zox_tst_gr_light > 20, "restored, the picture is nearly black [%.1f]", zox_tst_gr_light);
+    // the cube sample turns as it is drawn: 16 with its dark sides to the camera and 46 with its lit one, a black screen is 0
+    zox_tst_check(zox_tst_gr_light > 5, "restored, the picture is nearly black [%.1f]", zox_tst_gr_light);
     const char* names[3] = { "gpu_restore_a", "gpu_restore_b", "gpu_restore_c" };
     zox_tst_gr_release(names, 3);
 }
