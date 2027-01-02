@@ -93,6 +93,7 @@ static void skeleton3_render(iter* it, byte see_through, byte studio) {
         }
         if (studio) {
             studio_light_bind(lit, volume, zox_getv(vox, LightVolumePlace));
+            zox_gpu_float(lit->is_smooth, zox_has(e, SmoothMesh));
         }
         if (material_attributes->alpha >= 0) {
             zox_gpu_float(material_attributes->alpha, glass && zox_has(glass, Alpha) ? zox_getv(glass, Alpha) : bonet_debug_alpha);

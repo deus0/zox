@@ -202,6 +202,7 @@ void vox_instance_render_system(iter* it) {
                 continue;
             }
             studio_light_bind(studio, command.volume, command.volume_place);
+            zox_gpu_float(studio->is_smooth, zox_has(command.mesh, SmoothMesh));
             render_vox_instance_command(world, command, studio->vertex_position, studio->vertex_color, ubo->value, material_attributes->batch);
         }
         zox_gpu_bind_texture3(0);

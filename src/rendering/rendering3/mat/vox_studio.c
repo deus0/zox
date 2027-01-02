@@ -12,6 +12,7 @@ typedef struct {
     gint volume_place;
     gint shadows;
     gint model_matrix;      // a body's, its mesh's to the world
+    gint is_smooth;         // its mesh runs between its voxels (SmoothMesh)
 } MaterialVoxStudio;
 zoxc_custom(MaterialVoxStudio);
 
@@ -24,7 +25,8 @@ MaterialVoxStudio create_MaterialVoxStudio(const uint material) {
         zox_gpu_get_material_property(material, "volume"),
         zox_gpu_get_material_property(material, "volume_place"),
         zox_gpu_get_material_property(material, "shadows"),
-        zox_gpu_get_material_property(material, "model_matrix")
+        zox_gpu_get_material_property(material, "model_matrix"),
+        zox_gpu_get_material_property(material, "is_smooth")
     };
 }
 

@@ -1,6 +1,6 @@
 // studio: a voxel model of a graph lit as in a studio, by the game's renderer, seen as bsh/tool.sh view_model sees it
 //  bash bsh/build.sh studio --run --model <a .graph file>
-//  --game: in the light the game had before. --shadows: its soft shadows too. --angle 35: turned so far. --spin 20: turning, degrees a second
+//  --game: in the light the game had before. --shadows: its soft shadows too. --smooth: its mesh smooth. --cpu: its mesh made on the cpu. --times: how long each way takes. --angle 35: turned so far. --spin 20: turning, degrees a second
 //  --across 9 --seconds 10 --novsync: 81 of it filling the same view, their frames timed
 //  --turn 120 --out <folder>: once round in so many pictures, frame_<n>.bmp, its cube seen as view_character --turn sees it, on a plain grey
 
@@ -10,6 +10,7 @@ typedef struct {
     float angle, spin;
     int across;             // copies across and up, an odd number
     float seconds;          // its frames timed for so long, then said; 0 none
+    byte times;             // its meshes made each way, timed, then said
     int frames;
     double time, slowest, gpu;
     entity graph, model, shown;
@@ -34,6 +35,12 @@ static void studio_launch(iter* it) {
                 Studio studio = *zox_get(e, Studio);
                 if (!strcmp(argv[1], "--game")) {
                     zox_studio_light = 0;
+                } else if (!strcmp(argv[1], "--smooth")) {
+                    zox_marching_models = 1;
+                } else if (!strcmp(argv[1], "--times")) {
+                    studio.times = 1;
+                } else if (!strcmp(argv[1], "--cpu")) {
+                    zox_vox_gpu_meshing = 0;
                 } else if (!strcmp(argv[1], "--shadows")) {
                     zox_studio_shadows = 1;
                 } else if (!strcmp(argv[1], "--model")) {
@@ -94,6 +101,64 @@ static void studio_turn(Studio* studio) {
     }
 }
 
+#define studio_times 5
+// how long a mesh of its model takes to make, each way, the quickest of a few: on the cpu a worker's time. On the gpu a worker filling its
+//  grid, the main thread sending it, and the gpu till its faces are counted
+static void studio_time_meshes(ecs* world, entity vox, byte depth) {
+    vox_gpu_source source;
+    if (!vox_gpu_source_set(world, &source, vox, vox, zox_block_material_solid, depth)) {
+        return;
+    }
+    double cpu = 1e9;
+    int triangles = 0;
+    for (byte i = 0; i < studio_times; i++) {
+        MeshIndicies indicies = { 0 };
+        MeshVertices vertices = { 0 };
+        MeshColors colors = { 0 };
+        const double began = get_time_ms();
+        build_marching_mesh(world, vox, depth, zox_block_material_solid, &indicies, &vertices, &colors);
+        cpu = fmin(cpu, get_time_ms() - began);
+        triangles = indicies.length / 3;
+        resize_MeshIndicies(&indicies, 0);
+        resize_MeshVertices(&vertices, 0);
+        resize_MeshColors(&colors, 0);
+    }
+    zox_log("[studio] times, smooth on the cpu: [%.2f] ms, [%i] triangles", cpu, triangles);
+    if (depth > vox_gpu_depth_max) {
+        return;
+    }
+    byte* grid = malloc(gpu_mesh_grid_bytes(depth) * 2);
+    GpuMesher mesher = { 0 };
+    for (byte smooth = 0; smooth < 2; smooth++) {
+        double fill = 1e9, sent = 1e9, done = 1e9;
+        uint faces = 0;
+        for (byte i = 0; i < studio_times; i++) {
+            uint present;
+            gpu_mesh_shape shape;
+            const double began = get_time_ms();
+            memset(grid, 0, gpu_mesh_grid_bytes(depth) * 2);
+            vox_gpu_fill(grid, zox_get(vox, VoxelNode), NULL, source.materials, source.kind, depth, &present, &shape);
+            const double filled = get_time_ms();
+            if (!mesher.program && !gpu_mesher_create(&mesher, shape.faces + 1)) {
+                free(grid);
+                return;
+            }
+            mesher.smooth = smooth;
+            const double begins = get_time_ms();
+            vox_gpu_mesh_grid(&mesher, grid, depth, present, source.materials, source.kind, zox_get(vox, ColorRGBs), NULL);
+            const double sends = get_time_ms();
+            faces = gpu_mesher_read_faces(&mesher);
+            fill = fmin(fill, filled - began);
+            sent = fmin(sent, sends - begins);
+            done = fmin(done, get_time_ms() - sends);
+        }
+        zox_log("[studio] times, %s on the gpu: fill [%.2f] ms, send [%.2f] ms, the gpu [%.2f] ms, [%u] triangles", smooth ? "smooth" : "blocks", fill, sent, done, faces * 2);
+    }
+    gpu_mesher_dispose(&mesher);
+    free(grid);
+    fflush(stdout);
+}
+
 // its graph read, then its model made, then an instance of its mesh, then turned
 void studio_system(iter* it) {
     zox_sys_on_begin();
@@ -146,6 +211,10 @@ void studio_system(iter* it) {
         // drawn, it has its light box made: nothing is timed nor pictured till it is there
         if (zox_studio_light && !zox_getv(studio->model, LightVolumeGPULink)) {
             continue;
+        }
+        if (studio->times) {
+            studio_time_meshes(world, studio->model, studio->depth);
+            studio->times = 0;
         }
         // the first second isn't counted, its uploads are
         studio->time += delta_time;
@@ -205,8 +274,8 @@ void import_zoxgame(ecs* world) {
     zoxd(Studio);
     const entity studio = zox_new();
     zox_set(studio, Studio, { .file = "raw/graphs/models/coin.graph", .depth = 7, .angle = 35, .across = 1 });
-    static const char* launch_args[] = { "--model", "--depth", "--angle", "--spin", "--game", "--shadows", "--across", "--seconds", "--turn", "--out" };
-    spawn_launch_args(world, zox_lookup(world, "zoxgame"), launch_args, 10);
+    static const char* launch_args[] = { "--model", "--depth", "--angle", "--spin", "--game", "--smooth", "--cpu", "--times", "--shadows", "--across", "--seconds", "--turn", "--out" };
+    spawn_launch_args(world, zox_lookup(world, "zoxgame"), launch_args, 13);
     zox_on_add(studio_launch, [none] args.ArgInvoke);
     zox_game_camera_mode = zox_camera_state_free;
     render_sun_direction = (float3) { 0.46f, 0.56f, 0.69f };

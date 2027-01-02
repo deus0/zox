@@ -32,6 +32,7 @@ void zox_events_rendering3(ecs* world) {
     zox_on_add(material_vox_instance_sway_ready_event, [none] rendering.MaterialReady, [none] rendering3.MaterialVoxInstanceSway);
     zox_on_add(material_vox_studio_ready_event, [none] rendering.MaterialReady, [none] rendering3.MaterialVoxStudio);
 #endif
+    zox_on_add(studio_launch_event, [none] args.ArgInvoke);
     zox_on_add(rendering3_settings_event, [none] settings.Settings, [none] core.Initialize);
     zox_on_add(
         rendering3_settings_observer_callback,

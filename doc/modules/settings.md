@@ -50,7 +50,7 @@ A setting shows in the world as it's changed, nothing to restart:
   ([models](models.md#block-res-changed)).
 - Character Res (5, 6 in VR) is how fine bodies are, whatever Block Res is (`body_parts_depth`, src/parts/fun/depth.c). Those a realm has keep the depth they were made at, a realm made or loaded
   after has the new one.
-- GPU Meshing waits: a chunk mesh takes it as it spawns.
+- GPU Meshing waits: a chunk mesh takes it as it spawns. Smooth Models under it waits too: a model takes it as it is made ([rendering](rendering.md#smooth-models)).
 
 ## Save and load
 

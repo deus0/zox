@@ -5,6 +5,7 @@
 //      it wanted, then those written (its own buffer: reading one the draws use stalls till they're done)
 //  - MeshFence: after its last mesh, 0 once its count was read (then it grows if it didn't fit, or it's built)
 zox_tag(GpuMesh);
+zox_tag(SmoothMesh);                 // a model's lod or a body drawn smooth: made by the shader with GpuMesh (gpu_mesh.c smooth_stage), else marching cubes on the cpu (meshing/marching3)
 zoxc_guint2(MeshCommandGPULink);
 zoxc_uint(MeshFaceRoom);
 zoxc_ulong(MeshFence);

@@ -97,6 +97,7 @@ void zox_systems_meshing3(ecs *world) {
         [none] meshing3.VoxLodMesh,
         [none] rendering.BuildMesh,
         [none] !rendering.GpuMesh,
+        [none] !rendering.SmoothMesh,
     );
     // fills gpu vox meshes' grids (lods, colored chunks and their see through children) from their trees, worker
     //  threads (sys/vox_gpu.c)

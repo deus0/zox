@@ -53,7 +53,7 @@ typedef struct {
 } vk_member;
 
 #define vk_slots_max 16
-#define vk_members_max 32
+#define vk_members_max 64         // a stage's loose uniforms, one past them an error (shaders.c)
 
 // a stage compiled to spir-v and what reflection found in it
 typedef struct {

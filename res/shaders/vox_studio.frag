@@ -16,6 +16,7 @@ in float against;
 flat in float faded;
 in float split_side;        // behind the plane it is cut at (MeshSplit): under 0
 uniform float shadows;      // 1: its own soft shadows too
+uniform float is_smooth;     // 1: its surface runs between the voxels (meshing/marching3), its light too
 uniform sampler3D volume;       // a voxel: how the surface faces there (rgb), how much sky it sees (a, 0 air)
 
 const int SHADOW_RAYS = 6;
@@ -49,6 +50,21 @@ float sun_seen(vec3 from, vec3 sun) {
     return seen / float(SHADOW_RAYS);
 }
 
+// the voxels round a place between them, the nearer the more: what of them the surface is of
+vec4 voxels_round(vec3 at) {
+    vec3 low = floor(at - 0.5) + 0.5, part = at - low;
+    vec4 sum = vec4(0.0);
+    float all = 0.0;
+    for (int i = 0; i < 8; i++) {
+        vec3 corner = vec3(i & 1, (i >> 1) & 1, i >> 2), near = mix(1.0 - part, part, corner);
+        vec4 here = voxel(low + corner);
+        float much = here.a < SURFACE ? 0.0 : near.x * near.y * near.z + 0.001;
+        sum += here * much;
+        all += much;
+    }
+    return all > 0.0 ? sum / all : vec4(0.0);
+}
+
 void main() {
     if (split_side < 0.0 || zox_faded(faded)) {
         discard;
@@ -57,9 +73,10 @@ void main() {
     vec3 face = cross(dFdx(place), dFdy(place));
     vec3 most = abs(face);
     face = most.x > most.y && most.x > most.z ? vec3(1.0, 0.0, 0.0) : most.y > most.z ? vec3(0.0, 1.0, 0.0) : vec3(0.0, 0.0, 1.0);
+    vec4 here = is_smooth > 0.5 ? voxels_round(place) : vec4(0.0);
+    bool between = here.a >= SURFACE;
     // the voxel it's the face of: a far mesh is coarser than the box, its is a few voxels in or out
     vec3 way = face, at = place;
-    vec4 here = vec4(0.0);
     for (int i = 0; i < 8 && here.a < SURFACE; i++) {
         face = (i & 1) == 0 ? way : -way;
         at = place - face * (float(i / 2) + 0.5);
@@ -70,11 +87,11 @@ void main() {
         here = vec4(face * 0.5 + 0.5, 0.8);
     }
     vec3 slope = here.rgb * 2.0 - 1.0;
-    vec3 normal = normalize(slope * 0.92 + face * 0.08);
+    vec3 normal = normalize(between ? slope : slope * 0.92 + face * 0.08);
     float open = max(0.0, (here.a * 255.0 - 2.0) / 253.0);
     vec3 sun = normalize(key);
     float toward = dot(normal, sun);
-    float shadow = shadows < 0.5 ? 1.0 : dot(slope, sun) > -0.1 ? sun_seen(floor(at) + 0.5 + slope * 2.2, sun) : 0.0;
+    float shadow = shadows < 0.5 ? 1.0 : dot(slope, sun) > -0.1 ? sun_seen((between ? place : floor(at) + 0.5) + slope * 2.2, sun) : 0.0;
     float k = max(0.0, toward) * (0.3 + 0.7 * shadow);
     float f = max(0.0, 0.25 + 0.75 * dot(normal, normalize(fill)));
     float s = (0.7 + 0.3 * dot(normal, normalize(above))) * (0.3 + 0.7 * open);

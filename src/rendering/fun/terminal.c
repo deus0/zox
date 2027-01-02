@@ -10,12 +10,6 @@ void process_arguments_rendering(ecs *world, char* args[], int count) {
         } else if (strcmp(args[i], "--fades") == 0 || strcmp(args[i], "--nofades") == 0) {
             mesh_fades = args[i][2] == 'f';
             zox_settings_set_by_args("Fades");
-        } else if (!strcmp(args[i], "--studio-light")) {
-            zox_studio_light = 1;
-            zox_settings_set_by_args("Studio Light");
-        } else if (!strcmp(args[i], "--studio-shadows")) {
-            zox_studio_shadows = 1;
-            zox_settings_set_by_args("Studio Shadows");
         } else if (!strncmp(args[i], "--", 2) && !strcmp(args[i] + 2, fog_arg_name)) {
             double value;
             if (i + 1 < count && parse_arg_number(args[i + 1], &value)

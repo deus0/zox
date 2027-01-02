@@ -260,6 +260,17 @@ static byte view_character_built(ecs* world, entity e) {
         (headless || (zox_valid(mesh) && !zox_has(mesh, SkeletonMeshStale) && is_skeleton_mesh_ready(world, mesh)));
 }
 
+// its light box is there, in the studio light: made once it's drawn, it's flat till then
+static byte view_character_lit(ecs* world, const ViewCharacter* view) {
+    byte lit = 1;
+    for (byte i = 0; i < view->count && zox_studio_light && !headless; i++) {
+        const entity mesh = zox_get_link(world, get_skeleton(world, view->npcs[i]), ActiveMesh);
+        const entity vox = zox_valid(mesh) ? zox_get_link(world, mesh, LightVolumeLink) : 0;
+        lit &= !zox_valid(vox) || zox_getv(vox, LightVolumeGPULink) != 0;
+    }
+    return lit;
+}
+
 static inline float view_character_block() {
     return 32 * vox_model_scale;
 }
@@ -454,7 +465,7 @@ static byte view_character_stage(ecs* world, ViewCharacter* view) {
             }
             return view_character_stands;
         case view_character_stands:
-            if (view->frames < view_character_settle) {
+            if (view->frames < view_character_settle || !view_character_lit(world, view)) {
                 return view_character_stands;
             }
             if (view->clip) {
@@ -474,7 +485,7 @@ static byte view_character_stage(ecs* world, ViewCharacter* view) {
             view_shoot(view->out, "parts");
             return view_character_ends;
         case view_character_turns:
-            if (view->frames < view_character_settle) {
+            if (view->frames < view_character_settle || !view_character_lit(world, view)) {
                 return view_character_turns;
             }
             view_shoot_frame(view->out, &view->shots);

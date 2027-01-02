@@ -30,3 +30,21 @@ void rendering3_settings_observer_callback(iter* it) {
         }
     }
 }
+
+// --studio-light, --studio-shadows: as their settings do, its shaders asked for too (these are read after the others are made)
+static void studio_launch_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        char* argv[3];
+        if (!launch_argument(world, it->entities[i], zox_lookup(world, "rendering3"), argv)) {
+            continue;
+        }
+        if (!strcmp(argv[1], "--studio-light")) {
+            studio_light_set(world, 1);
+            zox_settings_set_by_args("Studio Light");
+        } else {
+            zox_studio_shadows = 1;
+            zox_settings_set_by_args("Studio Shadows");
+        }
+    }
+}

@@ -150,6 +150,33 @@ in the video settings, or `--studio-light` and `--studio-shadows`.
   Voxels that change drop `LightVolumeAsked`: the old box stays till the new one is there. Test: `light_volume`.
 - What's flat (a door, a sign) has none and keeps its wall's light.
 
+### Smooth models
+
+Models and bodies drawn without their steps. Off by default: Smooth Models, under GPU Meshing in the video settings, shown while that is on, or
+`--smooth-models`. What's made while it's on has a `SmoothMesh`. The gpu makes it, or the cpu where the gpu can't: no compute, or finer than its grids (`vox_gpu_depth_max`).
+
+On the gpu (`smooth_stage` in [gpu_mesh.c](../../src/meshing/meshing3/fun/gpu_mesh.c)), after its faces are written as blocks:
+
+- Each corner of the surface goes once into a table in the scratch buffer. The table is as big as the surface, not the cube it's in.
+- A corner settles between those it's joined to, over 8 steps. That shrinks a round thing, so what it took settles as well and is given back: a ball
+  ends 0.08 voxels off its true surface, 0.34 as blocks.
+- None goes over half a voxel, or 0.15 where it's a voxel thick, so fingers and thin gaps stay.
+- It's the same faces as blocks, 4 corners each with a colour, so an eye or a brow keeps its edges. They aren't merged (`zox_greedy_mesh`).
+
+On the cpu ([marching3](../../src/meshing/marching3/_.c)), marching cubes on the workers:
+
+- On the voxels' own grid: a cube's corners are 8 voxels' middles, and a point starts on the face between a solid voxel and air. A flat wall is where it was.
+- Each point then settles between its neighbours along its own side of the grid, never past a voxel's middle.
+- A triangle where colours meet is cut half way between them, so an eye isn't smeared nor a brow a saw.
+
+A body's faces are the same ones as in blocks, so they keep the bones and weights they have and bend as before. One too fine for the gpu stays in blocks:
+the cpu's triangles have no faces to weigh.
+
+In the studio light each pixel blends the 8 voxels round it.
+
+Tests: `gpu_smooth` (on both backends, a body's bones too), `marching_surface`, `smooth_models`. To see one: `bash bsh/build.sh studio --run --model <a .graph file> --smooth`, with
+`--cpu` for the cpu's and `--times` for how long each takes (in a `--release --logs` build).
+
 ## Sky, day and night, fog
 
 The camera's view, one uniform block every 3D shader gets as it loads ([view.glsl](../../res/shaders/view.glsl),
