@@ -420,6 +420,7 @@ void zox_tst_jingles_check(ecs* world) {
 #include "instruments.c"
 #include "smash.c"
 #include "graph.c"
+#include "graph_files.c"
 #include "graph_nodes.c"
 #include "kinds.c"
 #include "graph_synths.c"
@@ -449,6 +450,7 @@ void zox_tsts_sounds() {
     zox_tsts_sound_graph_nodes();
     zox_tsts_sound_kinds();
     zox_tsts_sound_graph_synths();
+    zox_tsts_sound_graph_files();
     zox_tsts_mixer_costs();
     zox_tsts_mixing();
     zox_tst_add("sound_file_processing", zox_tst_sound_file_ready, zox_tst_sound_file_processing_check, 30);

@@ -303,8 +303,9 @@ static inline void zox_tst_costs_notes(ecs* world, entity holder, float* samples
 
 byte zox_tst_sound_costs_ready(ecs* world) {
     if (!zox_tst_costs_instruments) {
+        zox_tst_sound_files_load(world);
         zox_tst_costs_instruments = spawn_instruments(world, 0);
-        zox_tst_costs_organ = spawn_sound_run(world, sound_graph_organ, instrument_base_frequency(instrument_organ),
+        zox_tst_costs_organ = spawn_sound_run(world, find_sound_graph(world, "organ"), instrument_base_frequency(instrument_organ),
             instrument_base_length(instrument_organ), 0);
         return 0;
     }

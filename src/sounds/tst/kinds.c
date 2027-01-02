@@ -19,8 +19,8 @@ static const zox_tst_sound_kind* zox_tst_sound_kinds_cases(int* count) {
         { &zox_id(PulseNode), spawn_pulse_default },
         { &zox_id(SoundNoiseNode), spawn_noise_default },
         { &zox_id(EnvelopeNode), spawn_envelope_default },
-        { &zox_id(LowPassNode), spawn_low_pass_default, &zox_id(PinSound) },
-        { &zox_id(BandPassNode), spawn_band_pass_default, &zox_id(PinSound) },
+        { &zox_id(SoundLowPassNode), spawn_low_pass_default, &zox_id(PinSound) },
+        { &zox_id(SoundBandPassNode), spawn_band_pass_default, &zox_id(PinSound) },
         { &zox_id(SoundMixNode), spawn_sound_mix_default, &zox_id(PinA) },
         { &zox_id(SoundOutputNode), spawn_sound_output_default, &zox_id(PinSound) },
     };

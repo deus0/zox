@@ -1,7 +1,7 @@
 // --graph-view <name|biggest>: a look at one of zoxel's realm graphs in the editor's nodegraph window, then quits
 //   (bsh/tools/view_graph.sh)
 //  - --graph-view-out <folder>: the picture, graph_view.bmp; the graph: the biggest in the realm (seed 666), or
-//    the named one (a model graph's name, i.e. "head", "clothes", "gravity cube", or the shared "sound_organ")
+//    the named one (a model graph's name, i.e. "head", "clothes", "gravity cube", or a sound's, "organ")
 #define graph_view_settle 10        // frames past the realm's generation
 #define graph_view_laid_out 90      // frames for the window to be laid out, its preview drawn
 
@@ -18,8 +18,9 @@ zox_tag(ViewGraph);         // drawing its picture (--graph-view): its system ru
 
 // the realm's graph roots: nodes whose parent isn't a node, the biggest (or the named one)
 static entity graph_view_pick(ecs* world, entity realm, const char* wanted) {
-    if (sound_graph_organ && !strcmp(wanted, "sound_organ")) {
-        return sound_graph_organ;
+    const entity sound = find_sound_graph(world, wanted);
+    if (sound) {
+        return sound;
     }
     entity nodes[4096];
     const uint count = zox_get_children_by_id_recursive(world, realm, nodes, 4096, zox_id(Node), 0);

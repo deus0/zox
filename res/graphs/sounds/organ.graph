@@ -1,0 +1,10 @@
+# an organ: three sines mixed, bending the phase of a fourth an octave up
+#  brightness is how far they bend it, its overtones
+sound organ
+value brightness=1
+oscillator first
+oscillator second amplitude=0.5 phase=0.25
+oscillator third amplitude=0.25 phase=0.5
+mix bend a=first b=second c=third amplitude=brightness
+oscillator carrier harmonic=2 amplitude=0.94 phase=bend
+output sound=carrier

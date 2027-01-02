@@ -1,0 +1,10 @@
+# wind: noise whistling through a narrow band at its note, the band drifting
+#  whistle is how narrow it is, a clearer note the higher
+sound synth_wind
+value whistle=7
+noise air
+wobble slow hertz=0.23 amplitude=0.12
+wobble quick hertz=0.61 amplitude=0.05
+mix drift a=slow b=quick c=1
+band pass whistling sound=air cutoff=drift resonance=whistle
+output sound=whistling

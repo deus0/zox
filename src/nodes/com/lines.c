@@ -36,6 +36,7 @@ typedef struct {
     entity* carries;                // a wire's: what a graph's variable has to have to be on it (GeometryValue). An output's NULL: as its PinIn's
     entity* other;                  // or this
     byte most;                      // pins it can be, commas between: wires, or numbers of its type (an outline's points); 0 one
+    entity* from;                   // it also takes the name of a node before: wired to that one's output of this role (PinSound). On an output: the line's name is that node's
 } NodeLineInput;
 
 #define node_line_counted 255       // its "count" of colours
@@ -55,6 +56,7 @@ typedef struct {
     entity (*node)(ecs*, entity kind);
     const char* end;                // its last line, added when it isn't written
     byte numbers;                   // it runs number nodes (fun/numbers.c), and its numbers can be wired to them
+    byte values;                    // it runs none, but its numbers can be wired to its values (value name=)
     byte seeds;                     // any of it takes seed=, a thing's own, and so do the files in it (io/seeds.c): none, it's as it was designed
 } NodeLine;
 zoxc_custom(NodeLine);

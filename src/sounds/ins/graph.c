@@ -1,10 +1,9 @@
-// sound graphs (doc/plans/sounds.md): an instrument's base sound made by nodes, shared by every realm's instruments and
-//  never written: each run by its stack (sys/graph.c), all at once
+// sound graphs made in code (doc/patterns/sounds.md: most are files, res/graphs/sounds), run by their stack all at once
+//  (sys/graph.c). One an instrument's base sound is made by is shared by every realm's and never written
 //  - every node makes a signal, a number a sample; an input holds one number, or is wired to a graph variable or to
 //    another node's "sound" output
 //  - nodes run in their chain's order, a node after those it reads; its output node, the last, has the sound
 entity spawn_sound_preview(ecs* world, entity graph, entity holder, lint seed);
-entity sound_graph_organ;
 
 entity spawn_sound_graph(ecs* world, const char* name) {
     const entity graph = spawn_nodegraph(world, 0, name);
@@ -15,7 +14,7 @@ entity spawn_sound_graph(ecs* world, const char* name) {
 }
 
 // a number a realm could set, its default
-static entity sound_graph_variable(ecs* world, entity graph, const char* name, float value) {
+entity sound_graph_variable(ecs* world, entity graph, const char* name, float value) {
     const entity e = spawn_node_variable(world, graph, name);
     zox_setv(e, FloatValue, value);
     return e;
@@ -49,7 +48,7 @@ static void sound_node_float(ecs* world, entity node, entity role, float value) 
 }
 
 // a node's input wired to another node's sound, 0: left as it is
-static void sound_node_wire(ecs* world, entity node, entity role, entity source) {
+void sound_node_wire(ecs* world, entity node, entity role, entity source) {
     if (source) {
         wire_node_input(world, node, role, find_node_pin(world, source, zox_id(NodeOutput), zox_id(PinSound)));
     }
@@ -112,11 +111,11 @@ static entity sound_graph_filter(ecs* world, entity graph, entity* last, entity 
 }
 
 entity sound_graph_low_pass(ecs* world, entity graph, entity* last, entity sound, float cutoff, float resonance) {
-    return sound_graph_filter(world, graph, last, zox_id(LowPassNode), "low pass", sound, cutoff, resonance);
+    return sound_graph_filter(world, graph, last, zox_id(SoundLowPassNode), "low pass", sound, cutoff, resonance);
 }
 
 entity sound_graph_band_pass(ecs* world, entity graph, entity* last, entity sound, float cutoff, float resonance) {
-    return sound_graph_filter(world, graph, last, zox_id(BandPassNode), "band pass", sound, cutoff, resonance);
+    return sound_graph_filter(world, graph, last, zox_id(SoundBandPassNode), "band pass", sound, cutoff, resonance);
 }
 
 // a slow sine, in hertz
@@ -189,24 +188,6 @@ static entity spawn_sound_output_default(ecs* world) {
     return sound_graph_output(world, 0, NULL, 0);
 }
 
-// organ_sound (bop/organ.c): three sines mixed, bending the phase of a fourth an octave up
-//  - "brightness": how far they bend it, its overtones
-entity spawn_sound_graph_organ(ecs* world) {
-    const entity graph = spawn_sound_graph(world, "sound_organ");
-    const entity brightness = sound_graph_variable(world, graph, "brightness", 1);
-    entity last = 0;
-    const entity a = sound_graph_oscillator(world, graph, &last, 1, 1, 0);
-    const entity b = sound_graph_oscillator(world, graph, &last, 1, 0.5f, 0.25f);
-    const entity c = sound_graph_oscillator(world, graph, &last, 1, 0.25f, 0.5f);
-    const entity mix = sound_graph_mix(world, graph, &last, a, b, 0, 1);
-    sound_node_wire(world, mix, zox_id(PinC), c);
-    wire_node_input(world, mix, zox_id(PinAmplitude), brightness);
-    const entity carrier = sound_graph_oscillator(world, graph, &last, 2, 0.94f, 0);
-    sound_node_wire(world, carrier, zox_id(PinPhase), mix);
-    sound_graph_output(world, graph, &last, carrier);
-    return graph;
-}
-
 void spawn_sound_graphs(ecs* world) {
     add_node_preview(spawn_sound_preview);
     add_graph_node_kind("oscillator", zox_id(SoundGraph), spawn_oscillator_default);
@@ -228,5 +209,22 @@ entity spawn_sound_run(ecs* world, entity graph, float frequency, uint length, b
     zox_set_ptr(e, SoundData, data);
     zox_set(e, SoundFrequency, { frequency });
     spawn_node_run(world, e, graph, prefab_sound_passed, snapshots);
+    return e;
+}
+
+// a sound made by graph at a frequency, seconds long, and played once it is (sound_graph_system)
+entity play_sound_graph(ecs* world, entity graph, float frequency, float seconds) {
+    const uint length = seconds * sound_sample_rate;
+    SoundData data = { length, soundpool_alloc(length) };
+    if (!data.value) {
+        zox_loge("[play_sound_graph] no room for [%.1f] seconds", seconds);
+        return 0;
+    }
+    zox_instance(prefab_sound);
+    zox_set(e, SoundFrequency, { frequency });
+    zox_set(e, SoundLength, { seconds });
+    zox_set_ptr(e, SoundData, data);
+    spawn_node_run(world, e, graph, prefab_sound_passed, 0);
+    zox_add(e, GenerateSoundGraph);
     return e;
 }

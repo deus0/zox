@@ -7,7 +7,8 @@ usage() {
     cat <<'HELP'
 Usage: bash bsh/tool.sh nodegraph (--input FILE | --template NAME | --schema) [options]
   --template NAME Start from coin, wfc, wfc2, shape-box, gravity-cube,
-                  texture-frame, texture-noise or sound-organ
+                  texture-frame, texture-noise, or any graph of
+                  res/graphs by its name: organ, synth_pad, bark
   --output DIR    Destination directory (default: out/<nodegraph_name>)
   --seed N        Starting seed (default: 666)
   --seeds N       Number of consecutive seeds (default: 1)
@@ -83,8 +84,14 @@ if ((layout_only)) && [[ -z "$input" || -n "$template" || ${#edits[@]} -ne 0 ]];
 fi
 if ((schema)); then
     input=-
-elif [[ -n "$template" && -z "$input" && "$template" =~ ^(coin|wfc|wfc2|shape-box|gravity-cube|texture-frame|texture-noise|sound-organ)$ ]]; then
+elif [[ -n "$template" && -z "$input" && "$template" =~ ^(coin|wfc|wfc2|shape-box|gravity-cube|texture-frame|texture-noise)$ ]]; then
     input="template:$template"
+elif [[ -n "$template" && -z "$input" && "$template" =~ ^[A-Za-z0-9_-]+$ ]]; then
+    # a file's, the engine's or a game's
+    root="$(dirname -- "${BASH_SOURCE[0]}")/../.."
+    input=$(find "$root/res/graphs" "$root"/gam/*/res/graphs -name "$template.graph" 2>/dev/null | head -1) || true     # a game with none
+    if [[ -z "$input" ]]; then printf 'No graph called %s in res/graphs\n' "$template" >&2; exit 2; fi
+    input=$(host_path "$input")
 elif [[ -z "$template" && -f "$input" ]]; then
     input=$(host_path "$input")
 else
@@ -116,14 +123,14 @@ if ! lock_file "$output/.nodegraph.lock" --try; then
     exit 2
 fi
 module=models
-if [[ "$template" == sound-* ]]; then
-    module=sounds
-elif [[ "$template" == texture-* ]]; then
+if [[ "$template" == texture-* ]]; then
     module=textures
 elif [[ "$input" != - && -f "$input" ]]; then
     # The saved root's content tag names its module, as in textures.TextureGraph.
+    #  One written by hand says what it is on its first line
     while IFS= read -r line; do
         if [[ "$line" == 'entity '* && "$line" != 'entity 0' ]]; then break; fi
+        if [[ "$line" =~ ^(sound|texture)\  ]]; then module=${BASH_REMATCH[1]}s; break; fi
         if [[ "$line" =~ ^add\ ([a-z_][a-z_0-9]*)\.([A-Z][A-Za-z0-9]*Graph)$ ]]; then
             owner=${BASH_REMATCH[1]}
             kind=${BASH_REMATCH[2]}

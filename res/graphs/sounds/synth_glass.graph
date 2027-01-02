@@ -1,0 +1,11 @@
+# glass: a sine bent by one an octave up, hard as it's struck then a pure ring, a faint shimmer above
+#  brightness is how hard it's struck
+sound synth_glass
+value brightness=2.45
+envelope strike from=brightness to=0.25 time=0.14285715
+oscillator octave harmonic=2 amplitude=strike
+oscillator shimmer harmonic=3.51 amplitude=0.08
+mix bend a=octave b=shimmer
+envelope ring from=1 to=0 time=0.41666666
+oscillator tone amplitude=ring phase=bend
+output sound=tone

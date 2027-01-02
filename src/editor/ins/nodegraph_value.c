@@ -73,7 +73,8 @@ static const NodeLineInput* nodegraph_pin_line(ecs* world, entity pin) {
     const entity kind = zox_valid(node) ? node_kind(world, node) : 0;
     const NodeLine* line = kind ? zox_get(kind, NodeLine) : NULL;
     for (byte i = 0; line && i < line->count; i++) {
-        if (zox_has_id(pin, *line->inputs[i].at)) {
+        // an input and an output can have one role (a sound's)
+        if (zox_has_id(pin, *line->inputs[i].at) && !(line->inputs[i].flags & node_line_output) == !zox_has(pin, NodeOutput)) {
             return &line->inputs[i];
         }
     }

@@ -1,0 +1,15 @@
+# a pad: three saws a little apart, its filter opening as it swells, breathing with a slow wobble
+#  brightness is where the filter opens to, in times the note's pitch. detune_up and detune_down are the outer saws' pitch
+sound synth_pad
+value brightness=4.7 detune_up=1.0059 detune_down=0.9943
+saw middle
+saw above harmonic=detune_up phase=2.073451
+saw below harmonic=detune_down phase=4.209734
+mix saws a=middle b=above c=below
+envelope swell from=1.2 to=brightness time=0.9
+wobble breath hertz=0.35 amplitude=0.15
+mix opening a=swell b=breath
+low pass soft sound=saws cutoff=opening resonance=1.1
+noise air amplitude=0.01
+mix all a=soft b=air
+output sound=all

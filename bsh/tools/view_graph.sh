@@ -2,7 +2,7 @@
 # A look at one of a realm's graphs in the editor's nodegraph window (the game's --graph-view,
 #   src/editor/dbg/graph_view.c)
 #   zox_game_name=<game> bash bsh/tool.sh view_graph [<graph>] [--out <folder>] [--nobuild]
-#   - a realm of seed 666, its biggest graph or the named one (head, clothes, gravity cube, sound_organ):
+#   - a realm of seed 666, its biggest graph or the named one (head, clothes, gravity cube, organ):
 #     out/graph_view/1_graph_view.png
 set -uo pipefail
 cd "$(dirname "$0")/../.."

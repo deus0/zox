@@ -1,25 +1,8 @@
 // Spawns instrument entities (pre/instrument.c), each with its base sound to generate
 
-// the graph that makes an instrument's base sound, 0 if its functions do
+// the graph that makes an instrument's base sound, 0 if its functions do: it has none, or its file isn't there
 entity instrument_graph(ecs* world, byte type) {
-    zox_each_link(world, prefab_instruments, InstrumentGraphLinks, graph) {
-        if (zox_getv(graph, InstrumentType) == type) {
-            return graph;
-        }
-    }
-    return 0;
-}
-
-// every instrument's graph, one for all realms, linked by the instruments' prefab
-void spawn_instrument_graphs(ecs* world) {
-    for (byte type = instrument_none + 1; type < instrument_end; type++) {
-        if (instruments[type].graph) {
-            const entity graph = instruments[type].graph(world);
-            zox_set(graph, InstrumentType, { type });
-            zox_link(world, prefab_instruments, InstrumentGraphLinks, graph);
-        }
-    }
-    sound_graph_organ = instrument_graph(world, instrument_organ);
+    return instruments[type].graph ? find_sound_graph(world, instruments[type].graph) : 0;
 }
 
 // its base sound, generated next (instrument_generate_system, or by its graph: sound_graph_system)

@@ -315,7 +315,7 @@ bash bsh/tst.sh npc2_drives --wsl --game zeland
 ```bash
 zox_game_name=zoxel bash bsh/tool.sh view_graph                        # the biggest graph in a generated realm (seed 666)
 bash bsh/tool.sh view_graph head                   # the first graph named "head"
-bash bsh/tool.sh view_graph sound_organ            # the graph every realm's organ is made by
+bash bsh/tool.sh view_graph organ                  # the graph every realm's organ is made by
 ```
 
 A zoxel realm generated on the menus, one of its graphs opened in the editor's nodegraph window
@@ -492,7 +492,7 @@ WFC2 also loads the checked-in Shape3 guide. The branching texture graph
 uses `--layout-only` to capture both branches and their shared variables.
 Executable texture and model stacks run a single chain.
 
-A sound graph (raw/graphs/sounds: organ, chord, square, tremolo, vibrato, bell) exports a second of its sound at a3 as
+A sound graph (`--template` and its name in `res/graphs/sounds`, or a file of raw/graphs/sounds) exports a second of its sound at a3 as
 `seed-<n>.wav`, and each step's signal as `seed-<n>-step-<k>.wav`. `bsh/tools/wav_check.c` checks the sound (clipping,
 holes, clicks) and draws each wav's waveform beside it, whole above and a hundredth of a second below. A slow oscillator
 (a harmonic of 0.0227 is 5hz) wired to an amplitude or a phase makes a tremolo, a vibrato or a fade.

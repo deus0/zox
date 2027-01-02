@@ -22,9 +22,8 @@ zox_tag(GenerateInstrument);    // a base sound to generate (instrument_generate
 zox_tag(GenerateSoundGraph);    // a sound its graph makes, all at once (NodeGraphLink: sound_graph_system)
 zox_tag(GenerateInstruments);  // a realm's instruments to make: its work
 zox_tag(InstrumentLink);        // a generated sound to its instrument, made from its base sound
-// sound graphs (ins/graph.c): each node makes a signal, out its "sound" output
+// sound graphs (res/graphs/sounds, ins/graph.c): each node makes a signal, out its "sound" output
 zox_tag(SoundGraph);
-zox_tag(InstrumentGraphLinks);  // the instruments' prefab to every graph an instrument has, each with its InstrumentType
 // its inputs
 zox_tag(PinSound);
 zox_tag(PinHarmonic);
@@ -72,7 +71,6 @@ void zox_components_sounds(ecs* world) {
     zoxd_tag_event(GenerateInstruments);
     zoxd_nf_link(InstrumentLink);
     zoxd_tag(SoundGraph);
-    zoxd_nf_links(InstrumentGraphLinks);
     zoxd_tag(PinSound);
     zoxd_tag(PinHarmonic);
     zoxd_tag(PinAmplitude);

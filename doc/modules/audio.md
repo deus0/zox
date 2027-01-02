@@ -128,14 +128,15 @@ generated sound → InstrumentLink → its instrument
 
 ### Sound graphs
 
-[src/sounds/ins/graph.c](../../src/sounds/ins/graph.c), [src/sounds/sys/graph.c](../../src/sounds/sys/graph.c), its kinds of node
-[src/sounds/nod](../../src/sounds/nod/_.c)
+The files [res/graphs/sounds](../../res/graphs/sounds) ([how to write one](../patterns/sounds.md)), read by
+[src/sounds/io/lines.c](../../src/sounds/io/lines.c), run by [src/sounds/sys/graph.c](../../src/sounds/sys/graph.c), its kinds of node
+[src/sounds/nod](../../src/sounds/nod/_.c). In code: [src/sounds/ins/graph.c](../../src/sounds/ins/graph.c)
 
 A base sound can be made by a node graph in place of its instrument's function: the organ's and the five
 [synths](#synths)'. One graph is shared by every realm's instrument and never written.
 
-- An instrument's row names what spawns its graph (`.graph`). Each is spawned once at boot, and the instruments' prefab
-  links them all (`InstrumentGraphLinks`, `instrument_graph` finds one). Its base sound links it (`NodeGraphLink`) and gets
+- An instrument's row has its graph's name (`.graph`, `instrument_graph` finds it). Without the file its functions make it.
+  Its base sound links it (`NodeGraphLink`) and gets
   `GenerateSoundGraph` in place of `GenerateInstrument`. `sound_graph_system` runs it whole on a worker, under
   the same frame budget.
 - Each node makes a sound, an entity (`SoundData`) passed along its links ([the runner](nodes.md#the-runner)). An input holds one number, or is wired to a graph variable or to another
@@ -149,8 +150,8 @@ A base sound can be made by a node graph in place of its instrument's function: 
 | `SoundNoiseNode` | noise of "amplitude", by its "seed" |
 | `WobbleNode` | a slow sine of "amplitude" at "hertz", its "phase" in radians: vibrato, drift |
 | `EnvelopeNode` | "from" one number "to" another: 63% of the way after "time" seconds, 95% after three times that. It waits "delay" first |
-| `LowPassNode` | its "sound" below its "cutoff", in times the base's pitch. "Resonance" is how loud it is at the cutoff (0.7 flat) |
-| `BandPassNode` | its "sound" around its "cutoff", "resonance" times as loud there and as narrow |
+| `SoundLowPassNode` | its "sound" below its "cutoff", in times the base's pitch. "Resonance" is how loud it is at the cutoff (0.7 flat) |
+| `SoundBandPassNode` | its "sound" around its "cutoff", "resonance" times as loud there and as narrow |
 | `SoundMixNode` | its a, b and c summed, times "amplitude" |
 | `SoundOutputNode` | its "sound", as it is: the graph's end |
 
@@ -159,11 +160,12 @@ A base sound can be made by a node graph in place of its instrument's function: 
 - Saws, pulses and filters are the synths' own functions ([synths](#synths)). Noise comes from its seed and the sample's
   index, so a graph always makes the same sound.
 - To multiply two sounds wire one to a mix's "amplitude".
+- `play_sound_graph` plays a graph on its own, at a frequency for some seconds: a sound made on a worker, then played.
 - The organ: three sines mixed, bending the phase of a fourth an octave up. Its "brightness" variable is how far they
   bend it (1, as `organ_sound` does).
 - In the editor each node shows its wave, a button that plays the sound as far as that node
   ([graphs](../editor/graphs.md#sound-graphs)). The samples are a second at 220hz (`spawn_sound_preview`,
-  [src/sounds/sys/preview.c](../../src/sounds/sys/preview.c)). Examples are in `raw/graphs/sounds`.
+  [src/sounds/sys/preview.c](../../src/sounds/sys/preview.c)). Small examples are in `raw/graphs/sounds`.
 - `organ_sound` stays: without a realm (the main menu) it makes the notes, and the test compares with it.
 
 ## Synths
@@ -181,7 +183,7 @@ filter's state through the note.
 | `instrument_synth_lead` | a hollow pulse, its width moving, scooping into its note, vibrato fading in |
 | `instrument_synth_wind` | noise whistling through a narrow band at its note |
 
-- A realm's are made by graphs ([src/sounds/ins/synth_graphs.c](../../src/sounds/ins/synth_graphs.c)). The main menu has no
+- A realm's are made by graphs ([res/graphs/sounds](../../res/graphs/sounds)). The main menu has no
   realm, so it plays the functions. The lead's vibrato fades in along a curve in its graph, a straight line in its
   function: its samples differ, its pitch and loudness don't.
 - What a realm could set, each a variable of its graph, its default today's sound:
@@ -314,6 +316,8 @@ its own seed (`realm_song_seed`), which picks the rest from the style: key, mode
 | `sound_graph_organ` | the organ's base sound by its graph is its function's, sample by sample, its notes too |
 | `sound_graph_nodes` | each sound node by samples worked out by hand: a saw and a pulse's cycle, the same noise twice, an envelope, filters around their cutoff, a moving pitch's cycles |
 | `sound_kinds` | every kind of sound node has its function, makes a sound, the same one again and when written over what it reads. A new kind without a case fails it |
+| `sound_graph_files` | every file in `res/graphs/sounds` is read, written and read back with the same sound. Wrong lines are refused |
+| `sound_graph_played` | a graph played on its own is made, plays, and leaves nothing its nodes passed along |
 | `sound_pause` | a tone paused and let go: silent, held at its sample, then the rest of it with no click |
 | `voice_sounds` | syllables, voices from seeds, pitch, vowels, consonants |
 | `music_compose` | 20 seeds in each style: form, key, chords, performance |

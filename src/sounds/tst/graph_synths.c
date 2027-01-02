@@ -1,4 +1,4 @@
-// tst: sound_graph_synths, each synth's base sound made by its graph (ins/synth_graphs.c) sounds as its function's
+// tst: sound_graph_synths, each synth's base sound made by its graph (res/graphs/sounds) sounds as its function's
 //  - the synths spawned alone, their base sounds made by sound_graph_system
 //  - bass, glass, pad and wind: every sample the function's; lead: its vibrato fades in along another curve, so each
 //    half second's pitch and level are compared
@@ -16,6 +16,7 @@ static char* zox_tst_synth_texts[zox_tst_synths_count];
 
 byte zox_tst_sound_graph_synths_ready(ecs* world) {
     if (!zox_tst_synth_entities[0]) {
+        zox_tst_sound_files_load(world);
         const entity holder = zox_new();
         for (int i = 0; i < zox_tst_synths_count; i++) {
             zox_tst_synth_texts[i] = zox_tst_graph_text(world, instrument_graph(world, zox_tst_synths[i]), "graph_before.txt");
@@ -99,6 +100,7 @@ static byte zox_tst_perf_sound_graphs_ready(ecs* world) {
     if (zox_tst_perf_runs[instrument_organ]) {
         return 1;
     }
+    zox_tst_sound_files_load(world);
     for (byte type = instrument_none + 1; type < instrument_end; type++) {
         const entity graph = instrument_graph(world, type);
         zox_tst_perf_runs[type] = graph ? spawn_sound_run(world, graph, instrument_base_frequency(type), instrument_base_length(type), 0) : 0;

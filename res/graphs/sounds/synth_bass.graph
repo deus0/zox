@@ -1,0 +1,11 @@
+# a bass: a saw and a sine under it, its filter plucked open then closing to a dark hum
+#  brightness is how far it's plucked open, in times the note's pitch
+sound synth_bass
+value brightness=11.5
+saw buzz
+envelope pluck from=brightness to=2.5 time=0.14285715
+low pass plucked sound=buzz cutoff=pluck resonance=1.6
+oscillator under amplitude=0.6
+envelope fall from=1 to=0.75 time=0.33333334
+mix all a=plucked b=under amplitude=fall
+output sound=all

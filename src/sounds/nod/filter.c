@@ -1,5 +1,5 @@
-zox_tag(LowPassNode);           // its "sound" below its "cutoff" (times the base's pitch), louder there by its "resonance"
-zox_tag(BandPassNode);          // its "sound" around its "cutoff", a narrower band the higher its "resonance"
+zox_tag(SoundLowPassNode);           // its "sound" below its "cutoff" (times the base's pitch), louder there by its "resonance"
+zox_tag(SoundBandPassNode);          // its "sound" around its "cutoff", a narrower band the higher its "resonance"
 
 static void sound_filter(const StackRun* run, byte is_band) {
     const SoundSignal sound = sound_input(run, zox_id(PinSound), 0);

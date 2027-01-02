@@ -1,0 +1,17 @@
+# a lead: a hollow pulse, its width slowly moving, scooping up into its note, a vibrato fading in, a sine an octave up
+#  brightness is where the filter starts, in times the note's pitch. vibrato is its depth
+sound synth_lead
+value brightness=6 vibrato=0.006
+envelope fade from=0 to=vibrato time=0.2 delay=0.25
+wobble shake hertz=5.3 amplitude=fade
+envelope scoop from=0.985 to=1 time=0.04
+mix pitch a=shake c=1 amplitude=scoop
+wobble sway hertz=0.6 amplitude=0.18
+mix width a=sway c=0.5
+pulse hollow harmonic=pitch width=width
+mix octave_pitch a=pitch amplitude=2
+oscillator octave harmonic=octave_pitch amplitude=0.25
+mix both a=hollow b=octave
+envelope closing from=brightness to=3 time=0.25
+low pass soft sound=both cutoff=closing resonance=0.9
+output sound=soft

@@ -46,8 +46,7 @@ void sound_nodegraph_tool_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world2();
     NodegraphToolRun* run = &sound_tool;
-    const entity built_in = !strcmp(run->input, "template:sound-organ") ? sound_graph_organ : 0;
-    if (run->graph || nodegraph_tool_open_stack(world, run, built_in, zox_id(SoundGraph), sound_tool_set, NULL)) {
+    if (run->graph || nodegraph_tool_open_stack(world, run, 0, zox_id(SoundGraph), sound_tool_set, NULL)) {
         nodegraph_tool_generate(world, run, sound_tool_start, sound_tool_ready, sound_tool_collect);
     }
     zox_sys_on_end();

@@ -1,5 +1,5 @@
 // Makes the sounds that have a graph (NodeGraphLink) by it, all at once on a worker (nodes/fun/run.c, each kind's function in nod/): an
-//  instrument's base sound, the others' are instrument_generate_system's, and a graph's preview (preview.c)
+//  instrument's base sound, the others' are instrument_generate_system's, a graph's preview (preview.c) and one to play (play_sound_graph)
 void sound_graph_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_budget(sound_graph, zox_disable_process_skips ? 1000000 : zox_instrument_budget_ms);
@@ -28,6 +28,9 @@ void sound_graph_system(iter* it) {
             zox_remove(e, Generating);
         } else {
             node_run_end(world, e);
+            if (ran && !instrumentType) {
+                zox_add(e, Dirty);      // played (sound_play_event): play_sound_graph's
+            }
         }
         if (instrumentType && !ran) {       // made by its function
             instrument_base_samples(instrumentType->value, frequency->value, soundData->value, soundData->length);

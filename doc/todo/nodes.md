@@ -42,6 +42,16 @@ In this order, each kind's function on its tag, in the module's `nod` folder:
     in fun/signal.c (2027-01-02)
   - [x] run by nodes' runner, `SoundNodeStep` and `SoundStep` gone (2027-01-02, [how](../modules/nodes.md#the-runner)). No wave for each node: an entity is
     written over by the node that reads it last, the synths' 6 to 13 nodes have 2 or 3. The preview still keeps each node's, made on a worker now
+  - [x] the 6 in code (the organ, 5 synths) moved into files in `res/graphs/sounds` ([how to write one](../patterns/sounds.md)), the same samples (2027-01-02). The
+    old recipes below are written as files from the start
+  - [x] the graph tool opens any graph that's a file by its name, `--template synth_pad` (2027-01-02). Those in code it has are still a list kept by hand (coin, wfc,
+    texture-frame), till they're files too
+  - [ ] no links from node to node (`NodeLink`), only the wires (2027-01-02, for later, looked at again with the pictures of the graphs): a sound's order is worked out from its output back through what each input
+    reads, when its stack is made, so a node the output doesn't need isn't run. Their graph holds the nodes, its output node is where it starts. Needs: the
+    stack's order in fun/stack.c, the editor drawing and adding a node without a chain, saving, and a loop of wires refused. Talk and quests keep the links, they
+    are which way it goes. Textures and models keep them till what they draw on is passed along a pin: their order is only in the links now
+  - [ ] sounds wired to number nodes (add, pick): a sound's runner has no function for them, so its files have only named values
+  - [x] samples of one built in code: [sound](../../sam/nodes/sound/_.c), a ping, and [synth](../../sam/nodes/synth/_.c), a part at a time (2027-01-02)
   - [ ] a graph run both ways, node by node and by its stack, the same samples
   - [ ] its 12 pin tags gone, the new way: `src/nodes` and the editor first, only the editor reads them besides
   - [ ] the old recipes as graphs (2027-01-02): the commented ones in sounds/bop/unsorted.c (a breathy mix of saw, triangle and noise, sine and square

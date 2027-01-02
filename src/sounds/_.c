@@ -20,7 +20,7 @@
 #include "nod/_.c"
 // made of the nodes
 #include "ins/graph.c"
-#include "ins/synth_graphs.c"
+#include "io/lines.c"
 #include "bop/_.c"
 #include "sys/_.c"
 #include "dbg/_.c"
@@ -57,7 +57,7 @@ void import_sounds(ecs* world) {
 #endif
     spawn_prefabs_sounds(world);
     spawn_sound_graphs(world);
-    spawn_instrument_graphs(world);
+    set_sound_lines(world);
     spawn_file_type_sounds(world);
     zox_on_add(sound_file_register_event, [none] sounds.SoundFile, [none] saves.Loaded);
 }

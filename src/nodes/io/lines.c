@@ -4,6 +4,7 @@
 //  - value name=text names a value, for sums in the lines after it (io/sums.c): what runs the file can give it another
 //  - roll name=is,low,high names one that's another by its thing's seed (io/seeds.c)
 //  - if=<number> on a line: at 0 it isn't there. each name=from,to, its lines, then next: those lines again for every whole number of them
+//  - in a graph whose nodes pass what they make right to each other (a sound) it takes the name of a line before (NodeLineInput from)
 //  - an input of a number takes the name of a number node before it (io/numbers.c) or of a value, in a graph that has them: a wire to it. $value is
 //    what the file says, worked out as it's read; what's wired can be another as the graph runs
 //  - all wrong lines are said, with their file, their number and what was expected, then the file is refused whole
@@ -57,6 +58,11 @@ typedef struct NodeLines {
     const char* at;             // where in the file's text it is
     entity changes, changes_type;       // what's on the first wire to its line's PinIn
 } NodeLines;
+
+// whether the numbers of a graph can be wired: to its values, or to number nodes
+static inline byte node_line_wires(const NodeLine* thing) {
+    return thing->numbers || thing->values;
+}
 
 // whether a kind's line can be in the graph a first line is of
 static byte node_line_fits(const NodeLine* thing, const NodeLine* line) {
@@ -216,8 +222,8 @@ static entity node_lines_number(ecs* world, NodeLines* lines, const char* name, 
     const NodeLineAt at = { lines->graph, 0, "", &lines->names };
     const NodeSumValues* values = &lines->values;
     const int count = lines->loops_count ? lines->loops[0].values - 1 : values->count;       // an each's are other ones every turn
-    entity variable = lines->thing->numbers ? find_node_line_variable(&at, name, type, NULL, 0) : 0;
-    for (int i = 0; lines->thing->numbers && i < count && !variable; i++) {
+    entity variable = node_line_wires(lines->thing) ? find_node_line_variable(&at, name, type, NULL, 0) : 0;
+    for (int i = 0; node_line_wires(lines->thing) && i < count && !variable; i++) {
         double numbers[3] = { 0 };
         const byte is = !strcmp(values->names[i], name) && (values->types[i] ? values->types[i] == type :
             nodegraph_parse_values(values->texts[i], numbers, type == zox_id(Float3Value) ? 3 : 1, -FLT_MAX, FLT_MAX, 0));
@@ -255,6 +261,40 @@ static void node_lines_wires(ecs* world, NodeLines* lines, entity on, const Node
             lines->changes_type = type;
         }
     }
+}
+
+// a node's output by its line's name, for the lines after to be wired to
+static void node_lines_output_named(ecs* world, NodeLines* lines, entity on, const NodeLineInput* input, const char* label) {
+    const entity pin = spawn_node_output(world, on, *input->at);
+    NodeLineNames* names = &lines->names;
+    const NodeLineAt at = { lines->graph, on, label, names };
+    if (!label[0]) {
+        return;         // none reads it
+    }
+    if (strchr(label, ' ') || names->count == node_line_names || find_node_line_variable(&at, label, *input->from, NULL, 0)) {
+        node_lines_refuse(lines, "[%s] can't be its name: it's one word that no line before has, and a file has at most %i", label, node_line_names);
+        return;
+    }
+    names->variables[names->count] = pin;
+    names->types[names->count] = *input->from;
+    snprintf(names->names[names->count++], sizeof(names->names[0]), "%s", label);
+}
+
+// an input wired to the node of the line before called text, its default still on it: 0 if there's none
+static byte node_lines_wired(ecs* world, NodeLines* lines, entity on, const NodeLineInput* input, const char* text) {
+    const NodeLineAt at = { lines->graph, on, "", &lines->names };
+    const entity output = find_node_line_variable(&at, text, *input->from, NULL, 0);
+    if (!output) {
+        return 0;
+    }
+    const entity pin = spawn_node_input_named(world, on, *input->at, input->name, output, 0);
+    const entity type = nodegraph_type_component(input->type);
+    NodegraphEntries value = { 0 };
+    char expected[256];
+    if (input->value && node_lines_value(lines, input, input->value, &value, expected, sizeof(expected))) {
+        zox_set_id_bytes(pin, type, zox_id_size(type), &value);
+    }
+    return 1;
 }
 
 // what a line's node makes, onto its label: with none it's what it works on, changed
@@ -319,7 +359,10 @@ static void node_lines_input(ecs* world, NodeLines* lines, entity on, const Node
         return;
     }
     if (input->flags & node_line_output) {
-        node_lines_output(world, lines, on, input, label);
+        (input->from ? node_lines_output_named : node_lines_output)(world, lines, on, input, label);
+        return;
+    }
+    if (input->from && node_lines_wired(world, lines, on, input, text)) {
         return;
     }
     if (input->carries) {
@@ -342,6 +385,11 @@ static void node_lines_input(ecs* world, NodeLines* lines, entity on, const Node
         return;
     }
     if (!node_lines_value(lines, input, text, &value, expected, sizeof(expected))) {
+        if (input->from) {
+            const NodeLineAt at = { lines->graph, on, "", &lines->names };
+            const int length = snprintf(expected, sizeof(expected), "a number or the name of a line before it: ");
+            find_node_line_variable(&at, "", *input->from, expected + length, sizeof(expected) - length);
+        }
         node_lines_refuse(lines, "[%s=%s] takes %s", input->name, text, expected);
         return;
     }
@@ -935,9 +983,26 @@ entity load_nodegraph_lines(ecs* world, FILE* file, const char* path, int* wrong
 
 // what's written of a graph's node
 
+// the name a node's line has after its kind, 0 if it has none
+static byte node_lines_name_of(ecs* world, entity node, char* text, int size) {
+    const entity kind = node_kind(world, node);
+    char word[32] = "";
+    if (kind) {
+        node_kind_word(world, kind, word, sizeof(word));
+    }
+    const char* name = zox_get(node, ZoxName)->value;
+    const size_t length = strlen(word);
+    const byte has = length && !strncmp(name, word, length) && name[length] == ' ';
+    snprintf(text, size, "%s", has ? name + length + 1 : "");
+    return has;
+}
+
 // pin's or on's value of input as text, 0 if it has none
 static byte node_lines_text(ecs* world, const NodeLineInput* input, entity on, entity pin, const char labels[][32], char* text, int size) {
     const entity source = pin ? zox_get_link(world, pin, VariableLink) : 0;
+    if (source && zox_has(source, NodeOutput)) {
+        return node_lines_name_of(world, zox_get_parent(world, source), text, size);
+    }
     if (source) {
         // a colour from the theme: its pick's name (its variable's own when it's from code, for whoever tidies the file)
         const entity pick = zox_get_link(world, source, ValueLink);
@@ -1001,9 +1066,9 @@ static byte node_lines_pins_text(ecs* world, entity on, entity role, char* text,
     return length > 0 && length < size;
 }
 
-// a pin of node a line can't hold: one its kind doesn't name, wired but to a colour, or a shape that isn't node's own; 0 if there's none
+// a pin of node a line can't hold: one its kind doesn't name, wired but to a colour, wired to a node with no name, or a shape that isn't node's own; 0 if there's none
 static entity node_lines_unheld(ecs* world, entity node, const NodeLine* line) {
-    const byte numbers = !line->graph || zox_get(*line->graph, NodeLine)->numbers;
+    const byte numbers = !line->graph || node_line_wires(zox_get(*line->graph, NodeLine));
     entity unheld = 0;
     zox_each_child(world, node, zox_id(NodeInput), pin) {
         if (unheld || zox_get_link(world, pin, ValueLink) == node) {
@@ -1014,11 +1079,14 @@ static entity node_lines_unheld(ecs* world, entity node, const NodeLine* line) {
             continue;
         }
         for (byte j = 0; j < line->count && !held; j++) {
-            held = zox_has_id(pin, *line->inputs[j].at) ? &line->inputs[j] : NULL;
+            held = !(line->inputs[j].flags & node_line_output) && zox_has_id(pin, *line->inputs[j].at) ? &line->inputs[j] : NULL;
         }
         // a number on a wire is its name
         const byte wired = numbers && held && (held->type == tool_float || held->type == tool_float3);
-        if (!held || (zox_get_link(world, pin, VariableLink) && !held->set && !held->carries && !wired)) {
+        const entity source = zox_get_link(world, pin, VariableLink);
+        char name[64];
+        const byte unnamed = source && zox_has(source, NodeOutput) && !node_lines_name_of(world, zox_get_parent(world, source), name, sizeof(name));
+        if (!held || unnamed || (source && !held->set && !held->carries && !wired)) {
             unheld = pin;
         }
     }
@@ -1027,7 +1095,7 @@ static entity node_lines_unheld(ecs* world, entity node, const NodeLine* line) {
 
 // on's inputs that aren't their defaults, " name=value" each, its colours counted and called by label
 static void node_lines_write_inputs(ecs* world, const NodeLine* line, entity on, char* label, int label_size, byte* colours, char labels[][32], char* text, int size) {
-    const byte numbers = !line->graph || zox_get(*line->graph, NodeLine)->numbers;     // a wire is a number's, not a colour
+    const byte numbers = !line->graph || node_line_wires(zox_get(*line->graph, NodeLine));     // a wire is a number's, not a colour
     int length = 0, added = line->colours;
     text[0] = 0;
     for (byte i = 0; i < line->count; i++) {
@@ -1132,7 +1200,7 @@ byte save_nodegraph_lines(ecs* world, entity graph, entity thing, const char* na
     snprintf(label, sizeof(label), "%s", name);
     node_lines_write_inputs(world, first, graph, label, sizeof(label), &colours, labels, text, sizeof(text));
     byte written = fprintf(file, "%s %s%s\n", first->word, name, text) > 0;
-    if (first->numbers) {
+    if (node_line_wires(first)) {
         node_lines_write_named(world, file, graph, nodes, count);
     }
     for (int i = 0; i < count && written; i++) {

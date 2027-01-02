@@ -150,8 +150,6 @@ static byte nodegraph_capture_ready(ecs* world) {
     const byte model = zox_has(run->graph, ModelGraph), sound = zox_has(run->graph, SoundGraph);
     if (phase == 1) {
         zox_tst_mouse_end();
-        const entity tooltip = zox_get_child_by_id(world, canvas, zox_id(Tooltip));
-        zox_delete_safe(tooltip);
         if (capture_layout_only) {
             opened = get_time_ms();
             capture_window = spawn_nodegraph_window_mode(world, canvas, run->graph, 0, run->seed, 1);
@@ -217,6 +215,7 @@ static byte nodegraph_capture_ready(ecs* world) {
             return 0;
         }
         if (!settled) {
+            zox_delete_safe(zox_get_child_by_id(world, canvas, zox_id(Tooltip)));     // not in the picture: each element is linked to it as it's made
             stable_since = get_time_ms();
         }
         if (++settled < 4) {
