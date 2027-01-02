@@ -314,7 +314,7 @@ fat, face, skin. A node only adds to what the skin node draws at the end, so it'
 | `stroke` | a brush's line on the skin itself, after it has settled: a fold, a collarbone, the edge of an arm |
 | `smooth` | a place where the skin smooths over more (`much`), as wide and long as it says, or less with `much` under 0. A place gets 1 at most, so where `even` is 1 a line can only take away |
 | `skin` | all of it as voxels, smoothed over by `soft` as far as `even` says |
-| `hair` | a row of locks from the scalp, each a leaf with a dark edge that lies over the rows before it: from the nape up, so upper rows end over lower ones |
+| `hair` | a row of locks from the scalp, combed down over what's drawn before it: from the nape up, so upper rows lie over lower ones. The last one draws them all as one surface |
 
 - A skin settles over what's under it, so a groove between two strands or pads is filled. All over it wipes out what muscle and fat built up, so `even` is low (0.3) and
   `smooth` lines say where a groove shouldn't show. `face` is the same for a head and hands. A limb goes into the trunk as softly as it's smooth there: under an arm it isn't.
@@ -332,11 +332,11 @@ fat, face, skin. A node only adds to what the skin node draws at the end, so it'
 - Seen as clay without the steps of its voxels: `view_model --grey --smooth` ([tools.md](../engine/tools.md#view_model-any-model-lit-turning-or-as-a-shape))
 - `crease` on a skin sinks it where two groups of muscle meet, and where a group's two sides do, so nobody draws each line. It goes by the `group` of a strand's line, fades the
   deeper the muscles lie under fat and where they thin into tendons. In heads: 0.04 is soft, past 0.06 it cuts into flat muscles
-- Hair goes in a file of its own over the skin, with its colour and a `cover` of the scalp in the same one, so a gap shows no skin. Rows in this order: a thin closed one from the nape (`width=0.46`, `radius=0.06`,
-  `vary` near 0), one over it to the ears, then the locks that are seen: many, narrow (`width` 0.14 to 0.2) and thick (`radius` 0.16 to 0.2), so each has a ridge. A lock before each ear (`over=1 locks=2`) and
-  the fringe (`over=1`) last. The closed rows are what lets thin locks part without skin between them. A lock comes to a point over its last 0.6 heads, so a fringe that ends at the brows is
-  made longer than the way there (1.15). `vary` turns locks apart too, so a row that hangs down the back has slits over 0.3.
-  `shade` and `light` the same as `color` leave the lines to the locks' own shape, which few voxels show better than specks of another colour
+- Hair goes in a file of its own over the skin, with its colour and a `cover` of the scalp in the same one, so a gap shows no skin. Each `hair` line only lays its locks out, by how far they are from the body
+  that's drawn: down the head, off the face, over the shoulders, behind them for what grows behind the ears. The last line draws them all at once, solid down to the skin where they lie on it, and two locks
+  meet in a clean crease. Few and broad locks show best (`width` 0.2 to 0.3, `radius` 0.15 to 0.25, some 50 in all). Rows from the nape up, then a lock before each ear (`over=1 locks=2`) and the fringe (`over=1`)
+  last. `lift` under 0 clings to the head, for a short cut. A lock comes to a point, so a fringe that ends at the brows is made longer than the way there (1). `vary` turns locks apart too: a short row shows slits over 0.35.
+  A row is one piece that hangs, as a body has 64 bones at most. Past a neck hair is still its head's part, so clothes aren't made round it. From there on a long lock lies a little off the skin, where clothes go
 - Judged by a sheet of four layers from four sides and what it's compared with under them: a graph that ends in a skin after the bones, the muscles, the fat, then all of it, and
   the mesh, one `view_model` with one `--camera`
 - A model with `ModelPart` is one part of its body alone: a bone it starts at and its side. All of the graph runs, only the skin leaves the rest out, so its voxels are the ones the whole has

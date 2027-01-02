@@ -130,14 +130,13 @@ Previews are visual reports and marketing in one: screenshots and gifs of what t
 - [ ] Block Res 7 (128 voxels a side of a block), the usual one on a strong card some day. The slider goes there since 2026-12-31 and 4 is the default, but a block's models
   stop at 64 voxels a side (`block_model_finest`): at 128 loading a realm went past 19 GB. The small nodes come first ([plan](../plans/unlimited_blocks.md)), then it's
   measured at 5, 6 and 7: memory, a mesh and which lods show it. Bodies have their own, Character Res, and go to 7
-- [ ] people lit as our picture tool lights them (2026-12-31): the same body in the game and in the tool's light, side by side (`view_character --turn`), is flat in the game and
-  round in the tool, voxel for voxel the same. What the tool does (src/models/dbg/picture_lit.c), cheapest first, each looked at by itself:
-	1. a voxel's light is by how the skin faces round it, worked out as its mesh is made, not by which of 6 ways its side faces
-	2. a light from a side, a weaker one opposite and the sky's from above, in place of one even light
-	3. how much of the sky it sees, over some voxels and soft. Today's darkens each step's edge by itself, so a fine body is covered in lines
-	4. its shadow, on itself and on the ground
-- [ ] voxels drawn smooth by marching cubes, a way to draw a mesh beside today's blocks (2026-12-30), chosen by the game or the model: its memory, its time to build and how it
-  meets its neighbours at another lod come first. `view_model --smooth` shows how a model would look
+- [ ] people's and models' own shadows on the ground and on each other, the last of what the picture tool's light has and the game's doesn't (2027-01-02). Studio Shadows, off by default,
+  has a model's shadow on itself
+- [ ] smooth models, what's left (2027-01-02). Done, off by default: models and bodies drawn without their steps, made on the gpu or by marching cubes on the cpu
+  (doc/modules/rendering.md there). Left
+  - the edge between two colours, a shirt's at the arm and neck, is still a saw where the voxels are. Smoother there with the eyes left sharp
+  - only the part of the cube a model fills looked at by the gpu: at depth 8 most of its time goes on empty voxels, in blocks too
+  - with GPU Meshing off, if the needs change
 
 ## Settings (doc/design/settings.md)
 - [ ] the main menu turns settings down if it lags, a step at a time and told with an Undo ([settings.md](../design/settings.md#lag)).

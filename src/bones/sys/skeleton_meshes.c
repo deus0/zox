@@ -45,12 +45,18 @@ entity spawn_skeleton_mesh(
     byte depth,
     byte render_disabled)
 {
-    entity mesh = zox_ins(world, zox_vox_gpu_meshing && depth <= vox_gpu_depth_max && zox_gpu_compute_supported() ? prefab_skeleton_mesh_gpu :
-        prefab_skeleton_mesh);
+    const byte is_gpu = zox_vox_gpu_meshing && depth <= vox_gpu_depth_max && zox_gpu_compute_supported();
+    entity mesh = zox_ins(world, is_gpu ? prefab_skeleton_mesh_gpu : prefab_skeleton_mesh);
+    // smooth on the gpu only: its faces are the blocks', weighted as they are (the cpu's marching cubes have no faces to weigh)
+    zox_set_tag(mesh, SmoothMesh, is_gpu && models_smooth());
     zox_set_unique_name(mesh, "skeleton_mesh");
     zox_setv(mesh, RenderDepth, depth);
     zox_set_tag(mesh, Invisible, render_disabled);
     zox_set_parent_non_fragment(world, mesh, e);
+    const entity vox = get_skeleton_vox(world, e);
+    if (zox_valid(vox) && zox_has(vox, LightVolumeGPULink)) {
+        zox_set_link(world, mesh, LightVolumeLink, vox);
+    }
     return mesh;
 }
 

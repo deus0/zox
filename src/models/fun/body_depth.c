@@ -1,6 +1,6 @@
 // Character Res: how fine bodies are, whatever Block Res blocks are at. Their own, as a person is looked at closer than a wall and there are fewer of them. They follow it as
 //  it's changed (parts' sys/refine.c)
-byte character_res = 4;
+byte character_res = 5;
 #define character_res_limits (byte2) { 1, 7 }
 
 // a body's depth, its chest's (its limbs and hands one less)

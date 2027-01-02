@@ -25,6 +25,11 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
   monitor and rotation code never finished. Kept: the arrow and particles at a player's spawn (`player_characters/sys/spawn.c`), to check a new device at a glance
 - 2027-01-02 [parts] a restored character puts its worn gear back on the workers (`character_restored_equips_system`, `zoxp_contacts`), in the frame its state gets there: it was the
   frame after, when its first bones could already be up without the gear (tst `restored_equips`)
+- 2027-01-02 [lights] models and people are lit as their turntables are: a sun and a fill by how the whole surface curves, and how much of the sky each place sees, from a box of each
+  model's voxels on the gpu. On by default on a PC: a town stood at 101 fps with it and 94 without, its slowest frame 12 ms and 13. `--nostudiolight` is the light from before. Its
+  code is lights' sub module `studio` ([rendering.md](../modules/rendering.md#studio-light), tst light_volume, light_sheet)
+- 2027-01-02 [meshing] Smooth Models, under GPU Meshing and off by default: models and bodies drawn without their steps, made on the gpu (a body at depth 8 in 32 ms, the cpu's 52),
+  by marching cubes on the cpu where it can't ([rendering.md](../modules/rendering.md#smooth-models), tst gpu_smooth, marching_surface, smooth_models)
 - 2027-01-02 [cleanup] dead code out of ui and the core: old copies of what runs now (3D element bars, glyphs, toggles, the first ecs stats, names and logs). Kept: the built-in
   font's list (`font_style.c`), for if a font file fails to load, and `can_render_ui`, 3D ui hidden by its holder's render depth
 - 2027-01-02 [items] a block item is used on the workers (`item_activate_system`, `zoxp_contacts`): it asks for its swing as a sword does (`ItemSwingAsked`), tst `item_place_asked`. The placement gizmo went to the
@@ -43,6 +48,13 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
   reads the count by its query. `stream_end_system` is on the workers, in the update: a chunk in its first frame (`PreInitialize`) is waited for, or it was taken for air that is done, and a chunk's tree and block list are read under its lock now (`chunk_mesh_material_mask` looked before taking it)
 - 2027-01-02 [graphics] the gles2 build is gone: nothing built it (`run-gles2` asked for a target that no longer was) and it had no uniform blocks, which every 3D shader reads its view from.
   Its branches, its shader converter and `zox_disable_ubos` and `zox_disable_instancing` went with it. Gles 3 is the least now, as android and web already asked for
+- 2027-01-02 [models] hair is laid out first and drawn as one surface: each lock was stamped over the ones before it, which left pits, holes and ragged edges. It goes by how far it is from the body that's drawn, so it keeps off
+  the face and lies over the shoulders. Eve's falls down her back, Adam's is a short cut, and both wear it in the game ([models.md](../modules/models.md#flesh), tst flesh_hair)
+- 2027-01-02 [models] cloth falls as a coarse sheet first, then finer ones from where it lies, so it hangs alike at any Character Res. It costs what the one fine sheet did (a merchant's on the PC, 16 ms a cloth at 5, 100 at 6, on a worker). It's woven (twill, knit, rib) and its
+  hems are stitched, all of it in the graphs ([parts.md](../modules/parts.md#clothes-that-fit), tst cloth_drape, wear_fit)
+- 2027-01-02 [parts] shirts, vests and shorts are cut closer and the shorts start at the waist. What of the shorts stands out past the shirt over them is tucked in: they came through it as each falls its own way
+  ([parts.md](../modules/parts.md#clothes-that-fit), tst combine_tuck)
+- 2027-01-02 [characters] Adam has a chest of two plates, broader shoulders over narrower hips and lighter legs (`chest_man.graph`): his chest was one flat bar under his collarbones
 
 ## 2027-01-01
 - 2027-01-01 [editor] a pin's or a variable's dot pointed at in the nodegraph says its type and what's on it, and a build's types have names and colours (geometry, mesh, material, place): all its

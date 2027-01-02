@@ -106,18 +106,21 @@ Nodes:
 
 - **wear**: how much of each it covers (`chest` from its bottom up, `hips`, `arms`, `legs` from their tops down), `loose` in blueprint voxels, `fall` from 0 (cut in
   to every curve) to 1 (one width down from what sticks out), `stiff` from 0 (linen) to 1 (felt), `folds` how far it stands out where it gathers, `shade` the colour under those,
-  `joined` for one piece round both legs. A second one goes over the first, and gives way to it where their parts aren't joined, so a coat's sleeves come after its body
+  `joined` for one piece round both legs. `weave` is how it's woven (`twill`, `knit`, `rib`, else `plain`), its threads showing in `thread`'s colour. A second one goes over the first, and gives way to it where their parts aren't joined, so a coat's sleeves come after its body
 - **part**: a box from and to a share of a part's own (0 its low side, 1 its high one, past either too) painted, or cut out with voxel 0. `taper` 1 is a v down to a point, -1 one
   up to it. `fill` puts cloth there too: a collar. Both arms are one box, so what's cut by the legs cuts a sleeve beside them: sleeves go after it
 - **edge**: the last rows of the cloth on a part painted, or cut off: a hem, a cuff (each arm's at its own end), a waistband (`end=high`). With `hold` the wear node before it hung with
-  that end tight on the body, so a wide sleeve gathers over its cuff
+  that end tight on the body, so a wide sleeve gathers over its cuff. `stitch` is the colour of a row of stitches beside it
 
 How a wear step hangs its cloth (sys/tube.c, sys/worker.c, on a worker):
 
-1. A sheet of points goes round the trunk, and one round each limb it covers, a row every two voxels. It's as long round as the body in it and its looseness, by `fall` as long as the widest above
+1. A sheet of points goes round the trunk, and one round each limb it covers, a row every two blueprint voxels. It's as long round as the body in it and its looseness, by `fall` as long as the widest above
 2. It falls for 30 steps (fun/drape.c): pulled down, its links kept their length, pushed out of the body. Its top is held. The same body gives the same cloth, there's no clock and nothing random in it
-3. Folds stand out at the elbows, the knees, over the shoe and under the arms, a short slanting ridge each, two at a joint
-4. What's inside the sheet is cloth, each voxel its nearest part's, and the points are gone. Two legs share the room between them evenly, a straight gap down it
+3. At a finer Character Res it's then made into a sheet of twice the points each way, from where it lies, and falls 12 steps more, twice at most. The coarse one hangs it, so a cloth hangs
+   alike at any, the finer ones lay it on the body and fold what's too long
+4. Folds stand out at the elbows, the knees, over the shoe and under the arms, a short slanting ridge each, two at a joint
+5. What's inside the sheet is cloth, each voxel its nearest part's, and the points are gone. Two legs share the room between them evenly, a straight gap down it
+6. Each voxel on its outside knows which thread round it it is, half a blueprint voxel wide and as many as meet all the way round. The weave and the stitches go by those, so they follow the cloth
 
 A run of these nodes in a row is one step of the model's run, on one grid.
 
@@ -134,7 +137,8 @@ On a body:
 3. `combine_fit_place` (chunks3) places it as it is, no search for whose each voxel is
 
 Skin the cloth could not tell was bare (by an arm, or where parts parted) takes its colour as the body is placed, by row (chunks3's `combine_skin_dye`).
-What of a fit hangs out from under the edge of the one over it (each falls its own way) takes that one's colour (`combine_fit_over`).
+What of a fit hangs out from under the edge of the one over it (each falls its own way) takes that one's colour, and what stands out past it is tucked in: shorts under a shirt (`combine_fit_over`, tst `combine_tuck`).
+Long hair leaves room for cloth under it, so it lies over a shirt.
 Another dye has the first's shape (`ShapeModelLink`): its fit takes the voxels and parts of the first's for that body, and runs only
 the same graph's colours. Tests: `wear_fit`, `cloth_drape`. `view_character merchant --builds --joints` says
 what shows through in any pose.
@@ -149,7 +153,7 @@ item shirt slot=shirt fill=cloth
 tint cloth
 tint fold brightness=0.75
 colors trim color=leather
-wear voxel=cloth shade=fold chest=1 hips=0.6 arms=0.45
+wear voxel=cloth shade=fold chest=1 hips=0.6 arms=0.45 loose=0.5 fall=0.3
 part buttons voxel=trim of=chest from=0.48,0,0.5 to=0.52,0.95,2
 part collar voxel=trim of=chest from=0.34,0.98,0.2 to=0.66,1.06,0.8 fill=1
 edge hem voxel=trim of=hips

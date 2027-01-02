@@ -268,6 +268,9 @@ void vulkan_reflect(vk_shader* shader) {
             if (strcmp(block_name, "zox_uniforms") == 0) {
                 shader->block_word = bindings[id];
                 shader->block_size = size;
+                if (members > vk_members_max) {
+                    zox_loge("[vulkan] a stage has [%i] uniforms, those past [%i] are never set", members, vk_members_max);
+                }
                 shader->members_count = members < vk_members_max ? members : vk_members_max;
                 memcpy(shader->members, list, sizeof(vk_member) * shader->members_count);
             } else if (shader->blocks_count < vk_slots_max) {

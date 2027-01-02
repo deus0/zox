@@ -46,3 +46,11 @@ entity spawn_prefab_vox_mesh_gpu(ecs *world, entity prefab) {
     zox_setv(e, GridFaces, 0);
     return e;
 }
+
+// a lod mesh drawn smooth (zox_marching_models): of the gpu's prefab made there, of the cpu's by marching cubes (meshing/marching3)
+entity spawn_prefab_vox_mesh_smooth(ecs *world, entity prefab, const char* name) {
+    entity e = zox_prefab_from_parent(world, prefab);
+    zox_set_unique_name(e, name);
+    zox_add(e, SmoothMesh);
+    return e;
+}

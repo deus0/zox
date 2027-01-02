@@ -3,6 +3,7 @@
 byte zox_smooth_lighting = 1;
 #include "com/_.c"
 #include "lights3/_.c"
+#include "studio/_.c"
 
 // --noemitters: glow stones and lamps don't light, to measure what their light costs (doc/features/day_night.md)
 void process_arguments_lights(ecs *world, char* args[], int count) {
@@ -31,6 +32,7 @@ void import_lights(ecs* world) {
     spawn_launch_args(world, zox_lookup(world, "lights"), launch_args, 2);
     zoxd_components_lights(world);
     zox_add_module(lights3);
+    zox_add_module(studio_lights);
 #ifdef zox_tests
     zox_tsts_chunks3_sides();
     zox_tsts_lights();

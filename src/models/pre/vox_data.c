@@ -20,5 +20,7 @@ entity spawn_prefab_vox_data(ecs *world) {
     zox_setv(e, VoxelNodeLock, 0);
     zox_setv(e, ColorRGBs, 0);
     zox_setv(e, ColorGlows, 0);
+    zox_setv(e, LightVolumeGPULink, 0);     // made while zox_studio_light
+    zox_setv(e, LightVolumePlace, float4_zero);
     return e;
 }

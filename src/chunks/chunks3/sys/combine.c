@@ -1238,33 +1238,63 @@ static void combine_fit_entries(const combine_lists* l, int j, const CombineList
     }
 }
 
-// what of another fit under fit j hangs out from under its edge (each falls its own way) takes its colour, a row at a time down: from
-//  its cells out through theirs to air, under a row that's its own
-static void combine_fit_over(const combine_parts* parts, byte* voxels, int length, int j) {
-    static const byte ways[4] = { 0, 1, 4, 5 };     // (get_direction_int3's across)
-    const int3 size = parts->size;
-    int3 p;
-    for (p.y = size.y - 2; p.y >= 0; p.y--)
-    for (p.x = 0; p.x < size.x; p.x++)
-    for (p.z = 0; p.z < size.z; p.z++)
-    for (byte w = 0; w < 4 && parts->entries[(p.x * size.y + p.y) * size.z + p.z] == j + 1; w++) {
-        const int3 way = get_direction_int3(ways[w]);
-        int count = 0;
-        int3 q = int3_add(p, way);
-        for (; combine_parts_get(parts, q); q = int3_add(q, way), count++) {
-            const int at = (q.x * size.y + q.y) * size.z + q.z;
-            if (!parts->entries[at] || !parts->worn[at] || parts->worn[at] > j || !(parts->over->value[parts->worn[at] - 1] & combine_fit) ||
-                parts->worn[at + size.z] != j + 1) {
-                count = 0;
-                break;
-            }
-        }
-        for (; count; count--) {
-            q = int3_sub(q, way);
-            voxels[((size_t) q.x * length + q.y) * length + q.z] = voxels[((size_t) p.x * length + p.y) * length + p.z];
-            parts->worn[(q.x * size.y + q.y) * size.z + q.z] = j + 1;
+// the first cell that way across from one of a fit under fit j that isn't such a one's: fit j's own, -1 air, else 0
+static int combine_fit_next(const combine_parts* parts, int3 p, int3 way, int j) {
+    for (p = int3_add(p, way); combine_parts_get(parts, p); p = int3_add(p, way)) {
+        const int at = (p.x * parts->size.y + p.y) * parts->size.z + p.z;
+        const byte entry = parts->entries[at];
+        if (!entry || entry > j || !(parts->over->value[entry - 1] & combine_fit)) {
+            return entry == j + 1 ? at : 0;
         }
     }
+    return -1;
+}
+
+// the cell of fit j it stands out past, 0 if none: on a line from air through it, then fit j, in to the body (beside the open front of a coat there's air past that)
+static int combine_fit_past(const combine_parts* parts, int3 p, int j) {
+    for (byte w = 0; w < 9; w++) {
+        const int3 way = { w / 3 - 1, 0, w % 3 - 1 };
+        const int at = w == 4 ? 0 : combine_fit_next(parts, p, way, j);
+        if (at <= 0 || combine_fit_next(parts, p, (int3) { -way.x, 0, -way.z }, j) >= 0) {
+            continue;
+        }
+        int3 q = combine_parts_position(parts, at);
+        while (combine_parts_get(parts, q) && parts->entries[(q.x * parts->size.y + q.y) * parts->size.z + q.z]) {
+            q = int3_add(q, way);
+        }
+        if (combine_parts_get(parts, q)) {
+            return at;
+        }
+    }
+    return 0;
+}
+
+// what of another fit under fit j stands out past it (each falls its own way), a row at a time down, the row found whole and then done:
+//  under a cell that's its own it hangs out from under its edge and takes its colour, else it's tucked in, shorts under a shirt
+static void combine_fit_over(const combine_parts* parts, byte* voxels, int length, int j) {
+    const int3 size = parts->size;
+    int* past = malloc((size.x * size.z + 1) * sizeof(int));
+    for (int y = size.y - 2; y >= 0; y--) {
+        for (int i = 0; i < size.x * size.z; i++) {
+            const int3 p = { i / size.z, y, i % size.z };
+            const byte entry = parts->entries[(p.x * size.y + y) * size.z + p.z];
+            past[i] = entry && entry <= j && (parts->over->value[entry - 1] & combine_fit) ? combine_fit_past(parts, p, j) : 0;
+        }
+        for (int i = 0; i < size.x * size.z; i++) {
+            if (!past[i]) {
+                continue;
+            }
+            const int at = (i / size.z * size.y + y) * size.z + i % size.z;
+            const int3 by = combine_parts_position(parts, past[i]);
+            const byte hangs = parts->worn[at + size.z] == j + 1;
+            voxels[((size_t) (i / size.z) * length + y) * length + i % size.z] = hangs ? voxels[((size_t) by.x * length + by.y) * length + by.z] : 0;
+            parts->worn[at] = hangs ? j + 1 : 0;
+            if (!hangs) {
+                parts->cells[at] = parts->entries[at] = 0;
+            }
+        }
+    }
+    free(past);
 }
 
 // clothes made round this body's own parts (combine_fit), each of its voxels' parts known (its BoneNode, of the parts it lists as
@@ -1304,11 +1334,12 @@ static void combine_fit_place(ecs* world, combine_body* body, const combine_list
         const int at = (q.x * size.y + q.y) * size.z + q.z;
         byte* cell = &body->voxels[((size_t) q.x * body->length + q.y) * body->length + q.z];
         const byte flesh = parts->cells[at] && !parts->entries[at];
-        if (!bones[from] && parts->entries[at] && parts->worn[at] && parts->worn[at] <= j) {
-            *cell = value;      // (no room for it: what's under it in its colour)
-            parts->worn[at] = j + 1;
+        const byte apart = !flesh && part && combine_part_touches(parts, q, part);
+        if ((!bones[from] || apart) && parts->entries[at] && parts->worn[at] && parts->worn[at] <= j) {
+            *cell = value;      // (no room for it: what's under it in its colour, moved as it was)
+            parts->entries[at] = parts->worn[at] = j + 1;
         }
-        if (!part || parts->worn[at] > j + 1 || (flesh ? !entries_has(entries, parts->cells[at]) : combine_part_touches(parts, q, part))) {
+        if (!part || apart || parts->worn[at] > j + 1 || (flesh && !entries_has(entries, parts->cells[at]))) {
             continue;
         }
         *cell = value;

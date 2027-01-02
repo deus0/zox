@@ -39,7 +39,7 @@ Its graph, tuned in the editor as any other. New nodes, beside today's colours, 
 - **wear**: how much it covers of the chest, hips, arms and legs (a short sleeve is a third of an arm), how loose it is in voxels, how wide it stays under
   what sticks out, how stiff it is and how far its folds stand out. And if it's one piece round both legs. It has no thickness of its own: it's solid down to the skin
 - **part**: a box on a part of this body, its corner and size as shares of the part's, painted, cut out or filled. A button line, a pocket, a lapel or a collar is put by the chest, not at a number
-- **edge**: paints or cuts along its ends: hem, cuff, waistband. It can hold that end tight, so the cloth gathers over it
+- **edge**: paints or cuts along its ends: hem, cuff, waistband. It can hold that end tight, so the cloth gathers over it, and has a row of stitches beside it
 - **hang**: cloth past where the body holds it: from which edge, how long, behind or all round. A slit is a box cut out
 
 ## How a fit is made

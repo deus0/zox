@@ -10,6 +10,8 @@
 #include "furniture.c"
 #include "chest_mask.c"
 #include "vox_import.c"
+#include "light_volume.c"
+#include "smooth_models.c"
 #include "vox_wide.c"
 #include "vox_export.c"
 #include "vox_torn.c"
@@ -92,6 +94,10 @@ void zox_tsts_models() {
     zox_tst_set_setup("vox_import", zox_tst_renderer_setup_or(NULL), 1);
     zox_tst_set_app("vox_import");
     zox_tst_add("vox_wide", zox_tst_vox_wide_ready, zox_tst_vox_wide_check, 30);
+    zox_tst_add("smooth_models", tst_smooth_models_ready, tst_smooth_models_check, 10);
+    zox_tst_set_setup("smooth_models", NULL, 1);
+    zox_tst_add("light_volume", tst_light_volume_ready, tst_light_volume_check, 30);
+    zox_tst_set_setup("light_volume", NULL, 1);
     zox_tst_add("grass_tufts", zox_tst_grass_tufts_ready, zox_tst_grass_tufts_check, 30);
     zox_tst_add("creepers", zox_tst_maths_ready, zox_tst_creepers_check, 10);
     zox_tst_add("model_decay", zox_tst_maths_ready, zox_tst_model_decay_check, 10);

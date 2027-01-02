@@ -148,11 +148,12 @@ typedef struct {
 //  - wanted: the faces its grid wants (GridFaces, read back), 0 not known: its buffers as they are
 //  - size, scale: its ChunkSize and BlockScale (its space centred, as the cpu's), node_depth its tree's
 //  - skin: a skeleton mesh's, its grid's bones after its sides; NULL unskinned
+//  - smooth: its corners slid onto the surface through its voxels (SmoothMesh), its faces not merged
 //  - command, fence: its count buffers (MeshCommandGPULink, made here) and MeshFence; greedy meshing on, its faces
 //      merge first (up to zox_greedy_depth_max)
 byte vox_gpu_dispatch(const byte* grid, uint wanted, uint present, const ColorRGBs* palette, const ColorGlows* glows,
     const byte* materials, byte node_depth, byte depth, byte kind, int3 size, float scale, guint2 mesh, guint colors,
-    uint* room, const vox_gpu_skin* skin, guint2* command, ulong* fence)
+    uint* room, const vox_gpu_skin* skin, byte smooth, guint2* command, ulong* fence)
 {
     GpuMesher* shared = vox_gpu_mesher();
     if (!shared || !palette->length || !command || !fence) {
@@ -180,7 +181,8 @@ byte vox_gpu_dispatch(const byte* grid, uint wanted, uint present, const ColorRG
         memcpy(mesher.parents, skin->parents, sizeof(mesher.parents));
     }
     // merged on the gpu up to 64³ (its scratch, a key a face: 12MB there, 100MB at 128³)
-    mesher.greedy = zox_greedy_mesh && depth <= zox_greedy_depth_max;
+    mesher.greedy = zox_greedy_mesh && !smooth && depth <= zox_greedy_depth_max;
+    mesher.smooth = smooth;
     const byte grown = vox_gpu_room(&mesher, wanted, mesh, colors, skin ? skin->weights : 0, room);
     vox_gpu_mesh_grid(&mesher, grid, depth, present, materials, kind, palette, glows);
     shared->scratch_bytes = mesher.scratch_bytes;   // grown in place
@@ -349,7 +351,7 @@ byte vox_gpu_dispatch_grid(ecs* world, entity e, const vox_gpu_source* source, b
         dispatched = vox_gpu_dispatch(grid->value, wanted, vox_gpu_neighbors(world, vox, neighbors),
             zox_get(owner, ColorRGBs), zox_has(owner, ColorGlows) ? zox_get(owner, ColorGlows) : NULL,
             source->materials, zox_getv(vox, NodeDepth), source->depth, source->kind, zox_getv(vox, ChunkSize),
-            zox_getv(vox, BlockScale), mesh, colors, room, skin, vox_gpu_command_of(world, e),
+            zox_getv(vox, BlockScale), mesh, colors, room, skin, zox_has(e, SmoothMesh), vox_gpu_command_of(world, e),
             vox_gpu_fence_of(world, e));
     }
     vox_gpu_meshed(world, e, dispatched, count);

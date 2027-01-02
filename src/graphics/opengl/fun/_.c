@@ -36,6 +36,7 @@ static inline void zox_gpu_render_triangles_instanced(gsizei indicies, gsizei le
 
 #include "buffers.c"
 #include "texture.c"
+#include "texture3.c"
 #include "settings.c"
 #include "viewport.c"
 #include "material.c"

@@ -1,7 +1,7 @@
 // one part of a grown body: the bones from one joint to the next, whatever body they're of, so a tail or four legs are parts as arms are
 //  (doc/plans/bodies_cut.md). Made by itself it's what the whole has there, voxel for voxel: only which voxels are its own changes
 //  - a head is one with its neck, hair with what it's on, a waist's lower half with its hips and its upper with its chest
-//  - a part ends flat: what's before its joint is of the part it goes on
+//  - a part ends flat: what's before its joint is of the part it goes on, but hair: it hangs past a neck
 typedef struct {
     int on;                     // the part it goes on, by its first bone too, -1 the chest
     float3 at, way;             // its joint, and down its bone from there
@@ -50,7 +50,8 @@ static void dispose_body_parts(BodyParts* parts) {
 static int body_part_at(const BodyParts* parts, int bone, float3 p) {
     const int part = parts->starts[bone];
     const BodyJoint* joint = &parts->joints[part];
-    return joint->on >= 0 && float3_dot(float3_sub(p, joint->at), joint->way) < 0 ? joint->on : part;
+    const byte hair = parts->limbs->value[bone].part == body_hair;
+    return !hair && joint->on >= 0 && float3_dot(float3_sub(p, joint->at), joint->way) < 0 ? joint->on : part;
 }
 
 // whether a voxel of a bone may be of a part: its own, or one on it, before its joint

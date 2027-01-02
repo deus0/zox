@@ -4,9 +4,14 @@ static inline float vox_scale_at(byte depth) {
     return default_vox_scale / octree_size(depth);
 }
 
-// a lod mesh's prefab: meshed on the gpu with vox gpu meshing on and compute there
-static inline entity vox_lod_mesh_prefab() {
-    return zox_vox_gpu_meshing && zox_gpu_compute_supported() ? prefab_vox_mesh_gpu : prefab_vox_mesh;
+// a lod mesh's prefab at depth: made on the gpu with vox gpu meshing on and compute there; smooth with Smooth Models on
+//  (under GPU Meshing), on the cpu one finer than the gpu's grids (vox_gpu_depth_max)
+static inline entity vox_lod_mesh_prefab(byte depth) {
+    const byte is_gpu = zox_vox_gpu_meshing && zox_gpu_compute_supported();
+    if (models_smooth()) {
+        return is_gpu && depth <= vox_gpu_depth_max ? prefab_vox_mesh_gpu_smooth : prefab_vox_mesh_smooth;
+    }
+    return is_gpu ? prefab_vox_mesh_gpu : prefab_vox_mesh;
 }
 
 // a model without meshes, its voxels max_depth deep: a skeleton's (it meshes them with its bones), or lods added to it
@@ -52,7 +57,7 @@ entity spawn_vox_lods_from(
     const entity e = spawn_vox_unmeshed(world, parent, name, max_depth);
     ModelLods lods = { 0 };
     for (byte depth = byte_min(min_depth, max_depth); depth <= max_depth; depth++) {
-        entity mesh = zox_ins(world, vox_lod_mesh_prefab());
+        entity mesh = zox_ins(world, vox_lod_mesh_prefab(depth));
         zox_set_unique_name(mesh, "vox_mesh");
         zox_setv(mesh, RenderDepth, depth);
         zox_set_parent_non_fragment(world, mesh, e);
@@ -101,7 +106,7 @@ entity spawn_vox_material_see_through(ecs* world, float alpha) {
 //  for models with more than solid (others need no ids, no second meshes)
 // a see through lod mesh of a vox at depth, linking its material
 static inline entity spawn_vox_lod_see_through(ecs* world, entity vox, byte depth, entity see_through_material) {
-    const entity mesh = zox_ins(world, vox_lod_mesh_prefab());
+    const entity mesh = zox_ins(world, vox_lod_mesh_prefab(depth));
     zox_set_unique_name(mesh, "vox_mesh_see_through");
     zox_add(mesh, TransparentMesh);
     zox_add(mesh, BuildMesh);

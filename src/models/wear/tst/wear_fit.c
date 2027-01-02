@@ -3,7 +3,7 @@
 //    then the third with longer legs and with its shoulders further out, the rest of it the same;
 //    a cloth whose graph covers the chest, the hips, half the arms and the legs, asked for as a body asks (wear_fit), made by its
 //    systems and combined onto each
-//  - its cuffs, an edge node's: the lowest rows of each arm's own cloth, whatever its length, and nothing else
+//  - an edge node finds the end of each arm's own cloth, whatever its length, and marks no other part
 //  - no voxel of skin out in the air where it covers a part, none of its cloth by a part its own isn't joined to, and one body like
 //    another wears the same one
 //  - run: bash bsh/tst.sh wear_fit
@@ -70,7 +70,7 @@ static entity zox_tst_wf_cloth(ecs* world, entity group) {
     const entity first = spawn_node_model_colors(world, (color) { 40, 60, 200, 255 }, 1);
     const entity wear = spawn_node_model_wear(world, 1, (WearLook) { .chest = 1, .hips = 1, .arms = 0.5f, .legs = 1, .loose = 1, .fall = 0.7f });
     const entity trim = spawn_node_model_colors(world, (color) { 200, 40, 60, 255 }, 1);
-    const entity edge = spawn_node_model_edge(world, wear_arm, 2, 0, 1, 0);
+    const entity edge = spawn_node_model_edge(world, wear_arm, 2, 0, 1, 0, 0);
     const entity graph = spawn_model_graph(world, group, "tst cloth", first);
     node_chain(world, node_chain(world, node_chain(world, node_chain(world, first, trim), wear), edge), spawn_node_model_end(world));
     const wear_body none = { 0 };       // (its own is round no body: there's no realm with an average one)
@@ -117,7 +117,7 @@ static void zox_tst_wf_look(ecs* world, byte shape, entity body, entity fit, int
     zox_tst_check(!joined, "body [%i]'s cloth joins parts that aren't in [%i] places", shape, joined);
 }
 
-// cells of the cuffs' colour that aren't in an arm's lowest row of cloth, and those of it that aren't in that colour
+// cells of an arm's lowest row of cloth that aren't the edge's colour, and those of it on another part
 static int zox_tst_wf_cuffs(ecs* world, entity fit) {
     const CombineSlots* slots = zox_get(fit, CombineSlots);
     const byte depth = zox_getv(fit, NodeDepth), size = octree_size(depth);
@@ -133,7 +133,7 @@ static int zox_tst_wf_cuffs(ecs* world, entity fit) {
             if (find) {
                 ends[right] = arm ? int_min(ends[right], p.y) : ends[right];
             } else {
-                wrong += (value == 2) != (arm && p.y == ends[right]);
+                wrong += arm ? p.y == ends[right] && value != 2 : value == 2;
             }
         }
     }
@@ -175,7 +175,7 @@ static void zox_tst_wear_fit_check(ecs* world) {
     zox_delete(alike);
     for (byte i = 0; i < zox_tst_wf_bodies; i++) {
         const int cuffs = zox_tst_wf_cuffs(world, zox_tst_wf_fits[i]);
-        zox_tst_check(!cuffs, "body [%i]'s cuffs aren't its sleeves' ends in [%i] voxels", i, cuffs);
+        zox_tst_check(!cuffs, "body [%i]'s edge isn't at its sleeves' ends in [%i] voxels", i, cuffs);
         zox_tst_wf_look(world, i, zox_tst_wf_worn[i], zox_tst_wf_fits[i], zox_tst_wf_corners[i]);
         zox_delete(zox_tst_wf_worn[i]);
     }

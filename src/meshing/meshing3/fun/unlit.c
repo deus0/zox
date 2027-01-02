@@ -16,3 +16,9 @@ void add_voxel_face_colors(color_array_d* colors, color_rgb voxel_color, byte gl
         color_array_d_add(colors, color_glow(vertex_color, glow));
     }
 }
+// its own colour at each corner: what lights it is elsewhere (zox_studio_light)
+static inline void add_voxel_face_colors_plain(color_array_d* colors, color_rgb voxel_color, byte glow) {
+    for (byte a = 0; a < voxel_face_vertices_length; a++) {
+        color_array_d_add(colors, color_glow(voxel_color, glow));
+    }
+}

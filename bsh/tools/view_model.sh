@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Any model as pictures, still or turning: lit with soft shadows on a backdrop, or flat black to judge its shape by
-#   bash bsh/tool.sh view_model <.graph, .vox, .obj or a block's or item's name>.. [--look <studio|dark|groups>] [--grey] [--smooth] [--silhouette] [--post]
+#   bash bsh/tool.sh view_model <.graph, .vox, .obj or a block's or item's name>.. [--look <studio|dark|groups>] [--light <studio|game|slopes|sky>] [--grey] [--smooth] [--silhouette] [--post]
 #        [--sheet] [--label <text>].. [--lines <n>[,<each>,<unit>]] [--try "<pin> <value> <value>.."].. [--over <graph or .obj file> [--spot <name>,<at>,<tall>,<angle>].. [--quality]] [--color <rrggbb>]
 #        [--depth <n>] [--angles <a,b,..>] [--size <w>x<h>] [--camera <middle>,<high>,<down>] [--backdrop <top>,<bottom>]
 #        [--turn <seconds>,<fps>] [--layers] [--jobs <n>] [--scale <n>] [--tall <n>] [--seed <n>] [--part <bone>[:left]] [--out <folder>] [--name <name>]
@@ -8,6 +8,8 @@
 #   - --look groups: a body's muscles, fat and bones each in a colour of its own, by the group its graph's lines say, on the dark backdrop
 #   - --part upper_arm:left: a grown body's one part, made alone as the game makes it, where it is on the body. :right or none its right, chest and head have no side
 #   - --look dark: a dark backdrop, seen level. --grey: no colours, to judge its form
+#   - --light game: as the game lights a model, one brightness and its inner corners darker. --light slopes: that and a sun and a fill by how its
+#     surface faces. --light sky: those and how much sky each place sees, in place of the corners. studio: all of it with soft shadows
 #   - --smooth: a surface through its voxels, as marching cubes make one, with no steps
 #   - --silhouette: flat black, 0 45 90 180 degrees in a row, a model a row at one scale, <out>/<name>.png. --over: another's outline on each
 #   - --post: to show it: a turn of 8 seconds at 60 frames, 1080x1350, and stills 2160 high from four sides, its finest
@@ -34,7 +36,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 files=() depths=() spots=() tries=() labels=() texts=() over="" look=plain depth="" angles="0,45,90,180" size="" backdrop="" turn="" scale=1 seed=1 out=out/view_model name=models
-part="" camera="" lines="" jobs=6 color="" sheet=0 tall=0.868 smooth=0 shapes=0 quality=0 post=0 layers=0 all=("$@")
+part="" light=0 camera="" lines="" jobs=6 color="" sheet=0 tall=0.868 smooth=0 shapes=0 quality=0 post=0 layers=0 all=("$@")
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --look)
@@ -47,6 +49,15 @@ while [[ $# -gt 0 ]]; do
             shift 2 ;;
         --silhouette) look=silhouette; shift ;;
         --grey) look=grey; shift ;;
+        --light)
+            case "$2" in
+                studio) light=0 ;;
+                game) light=1 ;;
+                slopes) light=2 ;;
+                sky) light=3 ;;
+                *) echo "!! a light is studio, game, slopes or sky"; exit 1 ;;
+            esac
+            shift 2 ;;
         --smooth) smooth=1; shift ;;
         --quality) quality=1 smooth=1; shift ;;
         --post) post=1; shift ;;
@@ -75,7 +86,7 @@ while [[ $# -gt 0 ]]; do
         *) files+=("$1"); shift ;;
     esac
 done
-[[ ${#files[@]} -gt 0 ]] || { sed -n '2,37s/^# \{0,1\}//p' "$0"; exit 1; }
+[[ ${#files[@]} -gt 0 ]] || { sed -n '2,39s/^# \{0,1\}//p' "$0"; exit 1; }
 if ((post)); then
     rest=()
     for word in "${all[@]}"; do [[ "${word}" == --post ]] || rest+=("${word}"); done
@@ -190,6 +201,7 @@ request="${work}/request"
     [[ -z "${color}" ]] || printf 'color %d %d %d\n' "0x${color:0:2}" "0x${color:2:2}" "0x${color:4:2}"
     [[ -z "${lines}" ]] || echo "lines ${lines}"
     ((!smooth)) || echo "smooth 1"
+    ((!light)) || echo "light ${light}"
     [[ -z "${part}" ]] || echo "part ${part%%:*} $([[ "${part}" == *:left ]] && echo 1 || echo 0)"
     ((!shapes)) || echo "shapes 1"
     ((!quality)) || echo "quality 1"

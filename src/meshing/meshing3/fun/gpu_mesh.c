@@ -52,7 +52,7 @@ typedef struct {
     uint vertex_colors; // a uint a vertex, rgb a byte each, written when colored (binding 9)
     byte colored;       // palette given (gpu_mesher_set_colors)
     uint palette[256];  // voxel v's colour, rgb a byte each
-    byte ambient;       // ambient occlusion (zox_ambient_occlusion), else each direction a shade (add_voxel_face_colors)
+    byte ambient;       // ambient occlusion (zox_ambient_occlusion), else each direction a shade (add_voxel_face_colors); 2: its own colour (zox_studio_light)
     uint occludes[8];   // voxels that darken corners, bit v - 1 (solid ones)
     byte sided;         // a model's lod: the lights grid holds each cell's sides that hide (bit d: its side facing d
                         //  all hides at full detail, get_node_sides_all_hide), a face hides by its neighbour's side
@@ -64,6 +64,7 @@ typedef struct {
                         //  then quads, three dispatches; its count read back after
     uint scratch;       // greedy: each face's key, bones and run (binding 10)
     size_t scratch_bytes;
+    byte smooth;        // a model's corners slid onto the surface through the voxels round them (Smooth Models), not merged
     float4 place;       // colored: its vertices at xyz + voxel * w (a model's space), not lit (no face lights)
     byte textured;      // its blocks' uvs given
     byte whole_texture; // a liquid: each face spans its own texture, not a tilemap tile
@@ -117,17 +118,17 @@ static const char* zox_gpu_mesh_source =
 "layout(std430, binding = 0) readonly buffer Voxels { uint voxels[]; };\n"
 "layout(std430, binding = 1) buffer Command { uint index_count; uint instance_count; uint first_index; uint base_vertex; uint base_instance; };\n"
 "layout(std430, binding = 8) buffer Count { uint faces_wanted; uint faces_written; };\n"
-"layout(std430, binding = 2) writeonly buffer Vertices { vec4 vertices[]; };\n"
+"layout(std430, binding = 2) buffer Vertices { vec4 vertices[]; };\n"
 "layout(std430, binding = 3) writeonly buffer Indices { uint indices[]; };\n"
 "layout(std430, binding = 4) readonly buffer Lights { uint lights[]; };\n"
 "layout(std430, binding = 5) writeonly buffer VertexLights { uint vertex_lights[]; };\n"
 "layout(std430, binding = 6) readonly buffer Uvs { vec2 uvs[]; };\n"
 "layout(std430, binding = 7) writeonly buffer VertexUvs { vec2 vertex_uvs[]; };\n"
-"layout(std430, binding = 9) writeonly buffer VertexColors { uint vertex_colors[]; };\n"
+"layout(std430, binding = 9) buffer VertexColors { uint vertex_colors[]; };\n"
 "layout(std430, binding = 10) buffer Scratch { uint scratch[]; };\n"
 "uniform int depth;\n"
 "uniform uint max_faces;\n"
-"uniform int stage;\n"         // 0 counts its faces, 1 writes them if they all fit, 2 sets the draw (gpu_mesh_grid)
+"uniform int stage;\n"         // 0 counts its faces, 1 writes them if they all fit, 3 to 8 settle a smooth one's corners (smooth_stage), 2 sets the draw (gpu_mesh_grid)
 "uniform int lit;\n"
 "uniform int edge_faces;\n"
 "uniform uint present;\n"
@@ -154,6 +155,10 @@ static const char* zox_gpu_mesh_source =
 "uniform int ambient;\n"
 "uniform int sided;\n"
 "uniform int greedy;\n"
+"uniform int is_smooth;\n"
+"uniform uint smooth_slots;\n"     // its table's, a power of two
+"uniform int smooth_step;\n"
+"uniform vec4 smooth_settling;\n"     // x how far a step goes, y the pull back to the voxels' own corners, z 1 the second time
 "uniform int skinned;\n"
 "uniform uint bones_count;\n"
 "uniform uint parents[64];\n"
@@ -335,6 +340,9 @@ static const char* zox_gpu_mesh_source =
 "const float unlit_shades[6] = float[6](0.55, 0.76, 0.33, 1.0, 0.66, 0.44);\n"
 "\n"
 "uint corner_color(uint color, ivec3 p, int d, int s) {\n"
+"    if (ambient == 2) {\n"
+"        return color;\n"
+"    }\n"
 "    if (ambient == 0) {\n"
 "        uint shaded = color & 0xFF000000u;\n"
 "        for (int k = 0; k < 3; k++) {\n"
@@ -673,6 +681,184 @@ static const char* zox_gpu_mesh_source =
 "    }\n"
 "    return packed_light;\n"
 "}\n"
+"// A smooth model: its corners settle between those they're joined to, as the cpu's marching points do (marching3/fun/surface.c)\n"
+"//  - each corner once, in a table in scratch (its place a hash): the surface's own, whatever the cube it's in\n"
+"//  - settling shrinks it (a ball by a quarter of a voxel), so it settles twice: what the first took settles too, and is given back\n"
+"//  - a few steps, each looking a step back too (Chebyshev's), get as far as many plain ones. Every step reads the last one's, so it's the\n"
+"//     same each time\n"
+"//  - none goes over half a voxel, less where it is thin, so a finger or a gap a voxel wide stays, and none along a wall it is in\n"
+"const uint smooth_words = 14u;      // a corner's: its place, the 6 beside it, how far it may go, where it is and was (2 each), its first settling\n"
+"const uint smooth_none = 0xFFFFFFFFu;\n"
+"\n"
+"uint smooth_invocation() {\n"
+"    return gl_WorkGroupID.x * 64u + gl_LocalInvocationIndex;\n"
+"}\n"
+"\n"
+"// a place's slot, its own or the empty one it'd take\n"
+"uint smooth_slot(ivec3 k, bool adds) {\n"
+"    uint key = uint(k.x) | (uint(k.y) << 9) | (uint(k.z) << 18);\n"
+"    uint slot = (key * 2654435761u) >> 7;\n"
+"    for (uint i = 0u; i < smooth_slots; i++) {\n"
+"        uint at = (slot + i) & (smooth_slots - 1u);\n"
+"        uint there = scratch[at * smooth_words];\n"
+"        if (there == smooth_none && adds) {\n"
+"            there = atomicCompSwap(scratch[at * smooth_words], smooth_none, key);\n"
+"            there = there == smooth_none ? key : there;\n"
+"        }\n"
+"        if (there == key) {\n"
+"            return at;\n"
+"        }\n"
+"        if (there == smooth_none) {\n"
+"            break;\n"
+"        }\n"
+"    }\n"
+"    return smooth_none;\n"
+"}\n"
+"\n"
+"ivec3 smooth_corner_of(uint v) {\n"
+"    return ivec3(round((vertices[v].xyz - place.xyz) / place.w));\n"
+"}\n"
+"\n"
+"bool smooth_full(ivec3 p) {\n"
+"    return !outside(p) && voxel_at(p) != 0u;\n"
+"}\n"
+"\n"
+"// an offset, up to two voxels each way, and what it was\n"
+"vec3 smooth_read(uint at) {\n"
+"    return vec3(unpackSnorm2x16(scratch[at]), unpackSnorm2x16(scratch[at + 1u]).x) * 2.0;\n"
+"}\n"
+"\n"
+"void smooth_write(uint at, vec3 off) {\n"
+"    scratch[at] = packSnorm2x16(off.xy * 0.5);\n"
+"    scratch[at + 1u] = packSnorm2x16(vec2(off.z * 0.5, 0.0));\n"
+"}\n"
+"\n"
+"// how far each way, up to half a voxel\n"
+"uint smooth_pack(vec3 off) {\n"
+"    uvec3 o = uvec3(round((off + 0.5) * 1022.0));\n"
+"    return o.x | (o.y << 10) | (o.z << 20);\n"
+"}\n"
+"\n"
+"vec3 smooth_unpack(uint o) {\n"
+"    return vec3(uvec3(o, o >> 10, o >> 20) & 1023u) / 1022.0 - 0.5;\n"
+"}\n"
+"\n"
+"// is the side from a corner to the next on the surface: the 4 voxels round it aren't alike\n"
+"bool smooth_joined(ivec3 k, int d) {\n"
+"    ivec3 a = unit(axis_a[d]), b = unit(axis_b[d]), p = k + min(directions[d], ivec3(0));\n"
+"    bool first = smooth_full(p);\n"
+"    return smooth_full(p - a) != first || smooth_full(p - b) != first || smooth_full(p - a - b) != first;\n"
+"}\n"
+"\n"
+"// how far a corner may go along an axis: what's solid or empty there, on either side, a voxel or two thick\n"
+"float smooth_far(ivec3 k, int axis) {\n"
+"    ivec3 along = unit(axis), a = unit((axis + 1) % 3), b = unit((axis + 2) % 3);\n"
+"    float far = 0.0;\n"
+"    for (int i = 0; i < 4; i++) {\n"
+"        ivec3 p = k - a * (i & 1) - b * (i >> 1);\n"
+"        bool over = smooth_full(p), under = smooth_full(p - along);\n"
+"        if (over == under) {\n"
+"            continue;\n"
+"        }\n"
+"        if (smooth_full(p + along) != over || smooth_full(p - along * 2) != under) {\n"
+"            return 0.15;\n"
+"        }\n"
+"        bool two = smooth_full(p + along * 2) != over || smooth_full(p - along * 3) != under;\n"
+"        far = min(far > 0.0 ? far : 1.0, two ? 0.35 : 0.5);\n"
+"    }\n"
+"    return far;\n"
+"}\n"
+"\n"
+"void smooth_joins() {\n"
+"    uint slot = smooth_invocation() * smooth_words;\n"
+"    uint key = slot < smooth_slots * smooth_words ? scratch[slot] : smooth_none;\n"
+"    if (key == smooth_none) {\n"
+"        return;\n"
+"    }\n"
+"    ivec3 k = ivec3(key & 511u, (key >> 9) & 511u, key >> 18);\n"
+"    for (int d = 0; d < 6; d++) {\n"
+"        scratch[slot + 1u + uint(d)] = smooth_joined(k, d) ? smooth_slot(k + directions[d], false) : smooth_none;\n"
+"    }\n"
+"    scratch[slot + 7u] = smooth_pack(vec3(smooth_far(k, 0), smooth_far(k, 1), smooth_far(k, 2)));\n"
+"    for (uint i = 8u; i < smooth_words; i++) {\n"
+"        scratch[slot + i] = 0u;\n"
+"    }\n"
+"}\n"
+"\n"
+"// a step: a corner goes to the middle of those beside it, pulled back a little to its voxels' own. The second time (smooth_settling.z)\n"
+"//  it's what the first took that settles, and the two together go no further than it may. keeps: the first's kept, all at 0 again\n"
+"void smooth_settle(bool keeps) {\n"
+"    uint slot = smooth_invocation() * smooth_words;\n"
+"    if (slot >= smooth_slots * smooth_words || scratch[slot] == smooth_none) {\n"
+"        return;\n"
+"    }\n"
+"    vec3 far = smooth_unpack(scratch[slot + 7u]);\n"
+"    if (keeps) {\n"
+"        smooth_write(slot + 12u, smooth_read(slot + 8u));\n"
+"        smooth_write(slot + 8u, vec3(0.0));\n"
+"        smooth_write(slot + 10u, vec3(0.0));\n"
+"        return;\n"
+"    }\n"
+"    uint from = 8u + uint(smooth_step & 1) * 2u, to = 18u - from;\n"
+"    bool again = smooth_settling.z > 0.5;\n"
+"    vec3 sum = vec3(0.0);\n"
+"    float count = 0.0;\n"
+"    for (int d = 0; d < 6; d++) {\n"
+"        uint beside = scratch[slot + 1u + uint(d)];\n"
+"        if (beside != smooth_none) {\n"
+"            sum += smooth_read(beside * smooth_words + from) + (again ? vec3(0.0) : vec3(directions[d]));\n"
+"            count += 1.0;\n"
+"        }\n"
+"    }\n"
+"    vec3 first = smooth_read(slot + 12u), middle = count > 0.0 ? sum / count * (1.0 - smooth_settling.y) : vec3(0.0);\n"
+"    vec3 off = mix(smooth_read(slot + to), middle - first * smooth_settling.y, smooth_settling.x);\n"
+"    off = again ? clamp(first + off, -far, far) - first : off * step(vec3(0.01), far);\n"
+"    smooth_write(slot + to, off);\n"
+"}\n"
+"\n"
+"// its colour with no light else (ambient not 2): by the way it faces, softer than a voxel's faces' (marching_shade)\n"
+"uint smooth_color(uint color, ivec3 k) {\n"
+"    if (ambient == 2) {\n"
+"        return color;\n"
+"    }\n"
+"    vec3 way = vec3(0.0);\n"
+"    for (int i = 0; i < 64; i++) {\n"
+"        ivec3 off = ivec3(i & 3, (i >> 2) & 3, i >> 4) - 2;\n"
+"        way -= smooth_full(k + off) ? normalize(vec3(off) + 0.5) : vec3(0.0);\n"
+"    }\n"
+"    way = dot(way, way) > 0.0001 ? normalize(way) : vec3(0.0, 1.0, 0.0);\n"
+"    vec3 part = way * way;\n"
+"    float shade = 0.6 + 0.4 * (part.x * (way.x > 0.0 ? 0.76 : 0.55) + part.y * (way.y > 0.0 ? 1.0 : 0.33) + part.z * (way.z > 0.0 ? 0.44 : 0.66));\n"
+"    uint result = color & 0xFF000000u;\n"
+"    for (int i = 0; i < 3; i++) {\n"
+"        result |= uint(float((color >> (8 * i)) & 255u) * shade) << (8 * i);\n"
+"    }\n"
+"    return result;\n"
+"}\n"
+"\n"
+"// a smooth model's stages, once its faces are written: 3 its table emptied, 4 its corners put in, 5 joined, 6 a step settled, 8 its first\n"
+"//  settling kept for the second, 7 its\n"
+"//  faces' corners put where they settled. A corner an invocation, not a voxel: most have none\n"
+"void smooth_stage() {\n"
+"    uint v = smooth_invocation();\n"
+"    if (stage == 3) {\n"
+"        if (v < smooth_slots) scratch[v * smooth_words] = smooth_none;\n"
+"    } else if (stage == 5) {\n"
+"        smooth_joins();\n"
+"    } else if (stage == 6) {\n"
+"        smooth_settle(false);\n"
+"    } else if (stage == 8) {\n"
+"        smooth_settle(true);\n"
+"    } else if (v < faces_written * 4u) {\n"
+"        ivec3 k = smooth_corner_of(v);\n"
+"        uint slot = smooth_slot(k, stage == 4);\n"
+"        if (stage == 7 && slot != smooth_none) {\n"
+"            vertices[v].xyz = place.xyz + (vec3(k) + smooth_read(slot * smooth_words + 8u) + smooth_read(slot * smooth_words + 12u)) * place.w;\n"
+"            vertex_colors[v] = smooth_color(vertex_colors[v], k);\n"
+"        }\n"
+"    }\n"
+"}\n"
+"\n"
 "// mark: its w's low byte (gpu_mesh_vertex_voxel), a model's voxel, a realm's block's glow\n"
 "void emit_vertex(uint v, int c, ivec3 p, int d, uint voxel, uint mark, int k, ivec2 sub, bool step, bool lowered,\n"
 "    float top, float below, uint sky, uint block, uint face_bone)\n"
@@ -710,7 +896,7 @@ static const char* zox_gpu_mesh_source =
 "    float w = float(mark) + float(d) * 256.0 + float(light) * 2048.0 + float(s) * 524288.0;\n"
 "    if (colored != 0) {\n"
 "        vertices[v + uint(c)] = vec4(place.xyz + (vec3(p) + corner) * place.w, w);\n"
-"        vertex_colors[v + uint(c)] = corner_color(palette[voxel], p, d, s);\n"
+"        vertex_colors[v + uint(c)] = is_smooth != 0 ? palette[voxel] : corner_color(palette[voxel], p, d, s);\n"
 "        if (skinned != 0) {\n"
 "            vertex_lights[v + uint(c)] = corner_bones(p + ivec3(corner), face_bone);\n"
 "        }\n"
@@ -768,7 +954,11 @@ static const char* zox_gpu_mesh_source =
 "        }\n"
 "        return;\n"
 "    }\n"
-"    if (stage == 1 && faces_wanted > max_faces) {\n"
+"    if (stage != 0 && faces_wanted > max_faces) {\n"
+"        return;\n"
+"    }\n"
+"    if (stage >= 3) {\n"
+"        smooth_stage();\n"
 "        return;\n"
 "    }\n"
 "    if (greedy == 1) {\n"
@@ -1043,6 +1233,57 @@ void gpu_mesher_dispose(GpuMesher* mesher) {
 }
 
 
+// room in the scratch buffer, grown in place
+static void gpu_mesher_scratch(GpuMesher* mesher, size_t bytes) {
+    if (!mesher->scratch) {
+        mesher->scratch = zox_gpu_storage_buffer(bytes, NULL);
+        mesher->scratch_bytes = bytes;
+    } else if (mesher->scratch_bytes < bytes) {
+        zox_gpu_storage_upload(mesher->scratch, bytes, NULL);
+        mesher->scratch_bytes = bytes;
+    }
+    zox_gpu_storage_bind(10, mesher->scratch);
+}
+
+#define gpu_mesh_settle_steps 8     // each time, even: the last step's is the one read
+#define gpu_mesh_settle_back 0.07f  // the pull back to the voxels' own corners: more keeps more of their steps, less wears thin arms
+#define gpu_mesh_settle_words 14    // a corner's in the table (the shader's smooth_words)
+
+// a stage of the shader's, groups of 64 of it
+static inline void gpu_mesh_stage(const GpuMesher* mesher, int stage, uint groups) {
+    zox_gpu_compute_uniform_int(mesher->program, "stage", stage);
+    zox_gpu_compute_dispatch(groups, 1, 1);
+}
+
+// a smooth model's corners settled once its faces are written (the shader's smooth_stage): a table of them in scratch, twice as many
+//  slots as its faces at least (a surface has about a corner a face)
+static void gpu_mesh_settle(GpuMesher* mesher) {
+    uint slots = 64;
+    while (slots < mesher->max_faces * 2) {
+        slots *= 2;
+    }
+    gpu_mesher_scratch(mesher, (size_t) slots * gpu_mesh_settle_words * sizeof(uint));
+    zox_gpu_compute_uniform_uint(mesher->program, "smooth_slots", slots);
+    const uint table = slots / 64, corners = (mesher->max_faces * 4 + 63) / 64;
+    gpu_mesh_stage(mesher, 3, table);
+    gpu_mesh_stage(mesher, 4, corners);
+    gpu_mesh_stage(mesher, 5, table);
+    const float slow = (1 - gpu_mesh_settle_back) * (1 - gpu_mesh_settle_back);
+    for (byte again = 0; again < 2; again++) {
+        float push = 1;
+        for (int i = 0; i < gpu_mesh_settle_steps; i++) {
+            zox_gpu_compute_uniform_int(mesher->program, "smooth_step", i);
+            zox_gpu_program_float4(mesher->program, "smooth_settling", (float4) { push, gpu_mesh_settle_back, again, 0 });
+            gpu_mesh_stage(mesher, 6, table);
+            push = i ? 4 / (4 - slow * push) : 2 / (2 - slow);
+        }
+        if (!again) {
+            gpu_mesh_stage(mesher, 8, table);
+        }
+    }
+    gpu_mesh_stage(mesher, 7, corners);
+}
+
 // a model's mesh: the voxels of block material (materials: each voxel value's, 256) and what hides
 //  their faces (block_material_hides)
 static inline void gpu_mesher_set_material(GpuMesher* mesher, const byte* materials, byte material) {
@@ -1077,7 +1318,7 @@ static inline void gpu_mesher_set_colors(GpuMesher* mesher, const color_rgb* col
         }
     }
     mesher->colored = 1;
-    mesher->ambient = zox_ambient_occlusion;
+    mesher->ambient = zox_studio_light ? 2 : zox_ambient_occlusion;
 }
 
 // the cpu's face corners (voxel_face_vertices_n, blocks/dat/mesh.c), bit 0 x, 1 y, 2 z: a corner's uv is the
@@ -1152,6 +1393,7 @@ void gpu_mesh_grid(GpuMesher* mesher, const void* voxels, const byte* lights, by
     zox_gpu_compute_uniform_int(mesher->program, "colored", mesher->colored);
     zox_gpu_compute_uniform_int(mesher->program, "sided", mesher->sided);
     zox_gpu_compute_uniform_int(mesher->program, "greedy", mesher->greedy ? 1 : 0);
+    zox_gpu_compute_uniform_int(mesher->program, "is_smooth", mesher->smooth);
     zox_gpu_compute_uniform_int(mesher->program, "skinned", mesher->skinned);
     if (mesher->skinned) {
         zox_gpu_compute_uniform_uint(mesher->program, "bones_count", mesher->bones_count);
@@ -1186,15 +1428,7 @@ void gpu_mesh_grid(GpuMesher* mesher, const void* voxels, const byte* lights, by
     zox_gpu_compute_uniform_int(mesher->program, "stage", 0);
     if (mesher->greedy) {
         // each face's key (2 uints), then a bit a cell for each direction's slices
-        const size_t bytes = gpu_mesh_greedy_bytes(depth);
-        if (!mesher->scratch) {
-            mesher->scratch = zox_gpu_storage_buffer(bytes, NULL);
-            mesher->scratch_bytes = bytes;
-        } else if (mesher->scratch_bytes < bytes) {
-            zox_gpu_storage_upload(mesher->scratch, bytes, NULL);     // the same buffer, bigger
-            mesher->scratch_bytes = bytes;
-        }
-        zox_gpu_storage_bind(10, mesher->scratch);
+        gpu_mesher_scratch(mesher, gpu_mesh_greedy_bytes(depth));
         zox_gpu_compute_dispatch(groups, groups, groups);   // its faces' keys, a voxel an invocation
         zox_gpu_compute_uniform_int(mesher->program, "greedy", 2);
         zox_gpu_compute_dispatch(groups, groups, 2);        // each row's runs: a row x, a slice y, a direction z
@@ -1207,6 +1441,9 @@ void gpu_mesh_grid(GpuMesher* mesher, const void* voxels, const byte* lights, by
         zox_gpu_compute_dispatch(groups, groups, groups);
         zox_gpu_compute_uniform_int(mesher->program, "stage", 1);
         zox_gpu_compute_dispatch(groups, groups, groups);
+    }
+    if (mesher->smooth) {
+        gpu_mesh_settle(mesher);
     }
     zox_gpu_compute_uniform_int(mesher->program, "stage", 2);
     zox_gpu_compute_dispatch(1, 1, 1);

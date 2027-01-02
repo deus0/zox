@@ -4,6 +4,9 @@ typedef struct {
     entity see_through; // its model's see through mesh at the same lod (TransparentMesh), drawn after, blended; 0 none
     float alpha;    // under 1 its instances are faint (their Alpha: a ghost hand), drawn after, blended
     float radius;   // its mesh's, its instances culled by it
+    entity model;   // whose light box it is, asked for while an instance is in view; 0 drawn as ever
+    guint volume;   // its model's light box, drawn lit by it (vox_studio.c); 0 none
+    float4 volume_place;
     float4x4_array_d* transforms;
 } InstanceRenderCommand;
 zoxel_dynamic_array(InstanceRenderCommand)

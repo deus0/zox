@@ -19,6 +19,8 @@ entity prefab_vox_lods;
 entity prefab_vox_combined;
 entity prefab_vox_mesh;
 entity prefab_vox_mesh_gpu;
+entity prefab_vox_mesh_smooth;
+entity prefab_vox_mesh_gpu_smooth;
 
 // Model Entities
 #include "vox.c"
@@ -45,6 +47,8 @@ void spawn_prefabs_models(ecs *world) {
     prefab_vox_combined = spawn_prefab_vox_combined(world, prefab_vox_data);
     prefab_vox_mesh = spawn_prefab_vox_mesh(world);
     prefab_vox_mesh_gpu = spawn_prefab_vox_mesh_gpu(world, prefab_vox_mesh);
+    prefab_vox_mesh_smooth = spawn_prefab_vox_mesh_smooth(world, prefab_vox_mesh, "vox_mesh_smooth");
+    prefab_vox_mesh_gpu_smooth = spawn_prefab_vox_mesh_smooth(world, prefab_vox_mesh_gpu, "vox_mesh_gpu_smooth");
     // Level 1
     prefab_block_base = spawn_prefab_block_base(
         world,

@@ -18,6 +18,7 @@ static const char* const model_group_words[] = {
 };
 static const char* const model_switch_words[] = { "0", "1", NULL };
 static const char* const wear_part_words[] = { "nothing", "chest", "hips", "arms", "legs", NULL };       // wear/fun/parts.c's
+static const char* const wear_weave_words[] = { "plain", "twill", "knit", "rib", NULL };
 static const char* const wear_end_words[] = { "low", "high", NULL };
 
 // the pick called text; a build with no game has none (a module's tool or test): any word is one there, its colour white
@@ -354,11 +355,13 @@ static const NodeLineInput model_line_tone[] = { { "of", &zox_id(PinA), tool_byt
 static const NodeLineInput model_line_wear[] = { model_line_shade, model_line_number("chest", PinWearChest, "0"), model_line_number("hips", PinWearHips, "0"),
     model_line_number("arms", PinWearArms, "0"), model_line_number("legs", PinWearLegs, "0"), model_line_number("loose", PinWearLoose, "1"),
     model_line_number("fall", PinWearFall, "1"), model_line_number("stiff", PinWearStiff, "0.2"), model_line_number("folds", PinWearFolds, "1"),
-    { "shade", &zox_id(PinWearShade), tool_byte, "0", node_line_shade }, model_line_switch("joined", PinWearJoined) };
+    { "shade", &zox_id(PinWearShade), tool_byte, "0", node_line_shade }, model_line_switch("joined", PinWearJoined),
+    { "weave", &zox_id(PinWearWeave), tool_byte, "plain", 0, wear_weave_words }, { "thread", &zox_id(PinWearThread), tool_byte, "0", node_line_shade } };
 static const NodeLineInput model_line_part[] = { model_line_shade, model_line_of, { "from", &zox_id(PinWearFrom), tool_float3, NULL, node_line_needed },
     { "to", &zox_id(PinWearTo), tool_float3, NULL, node_line_needed }, model_line_number("taper", PinWearTaper, "0"), model_line_switch("fill", PinWearFill) };
 static const NodeLineInput model_line_edge[] = { model_line_shade, model_line_of, { "end", &zox_id(PinWearEnd), tool_byte, "low", 0, wear_end_words },
-    model_line_number("tall", PinWearTall, "1"), model_line_switch("hold", PinWearHold) };
+    model_line_number("tall", PinWearTall, "1"), model_line_switch("hold", PinWearHold),
+    { "stitch", &zox_id(PinWearStitch), tool_byte, "0", node_line_shade } };
 
 // what the model is for
 static const NodeLineInput model_line_block[] = { { "fill", NULL, tool_color, NULL, node_line_needed, NULL, model_line_fill, model_line_fill_text },

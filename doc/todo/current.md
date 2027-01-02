@@ -69,15 +69,13 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - links between the docs are checked and mended as pages move
 2. [ ] [samples] more samples ([samples.md](samples.md)), a poly model by its node graph first
 3. [ ] [towns] now, or after the style of the people: to decide
-4. [ ] [lights] an experiment: can the game's light make the voxel models look as good as their turntables (2027-01-01)
-      - the turntables are `bash bsh/tool.sh view_model <model> --turn 8,60`, drawn from the voxels on the cpu with nothing on the gpu
-        (src/models/dbg/picture_lit.c): a key light, a fill and the sky. Each voxel has a normal smoothed over those round it, how much of the
-        sky it sees (48 rays) and a soft shadow of the key light (6 rays)
-      - the same models side by side, in the game's light and in the turntable's, and then those three tried one at a time. The first two
-        don't change as a model turns, so they can be made once with its mesh
-      - the one that gives the most goes in the game first, its look and its cost in frames (average and the lowest low) measured
-      - a choice in the settings: the light there is now stays as an option
+4. [ ] [lights] what's left of the studio light (2027-01-02). The game lights models and people as their turntables are, on by default on a PC
+      ([rendering.md](../modules/rendering.md#studio-light))
+      - a headset, a phone and the web tried with it: it's off there till it has been looked at and timed
+      - its memory: about 110 MB more in a town, and 70 on the gpu
       - beside it: [plans/lighting.md](../plans/lighting.md), and studio pictures (33 under 0.3)
+      - the sun goes lower and further round in a day, so the shading of people and models moves as it does (2027-01-02). The new light follows
+        the realm's sun each frame already, its height held between 20 and 34 degrees: that range is what to widen, looked at from behind too
 5. [ ] [debug] the control pipe's words are terminal commands, so a playtester types them in the game too, or gives them as launch arguments
       (2027-01-01): `/goto town`, `/move 8 0 0`, `/time off`, `/near door`, `/setting Tonemap 2`. Now a line with a `/` goes to the
       terminal, and the rest are words of the pipe's own, in a list beside it (src/debug/ins/control.c)
@@ -96,9 +94,6 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - the cloth falls and settles on the body as a fit is made, a cloth simulation of some tens of steps, so a sleeve hangs in one line and isn't
         painted on each piece of an arm (2026-12-30). Later the same runs each frame for what hangs loose: tails, skirts, capes
       - a body that changes its shape (fatter, a new part, another kind) has its clothes fitted again
-      - the new bodies show how loose it still is (2026-12-31, Eve and Adam in the top and shorts at Character Res 5 to 7): the shorts reach up to the chest
-        and lie over the top, the top comes through them in drips, a piece stands loose by an arm, and all of it hangs too wide to see a shape.
-        Polish for later, with the eyes and hair ([characters.md](characters.md)). `bsh/tools/view_character.sh --turn` shows it
       - done when: every clothes item on the thinnest, roundest and tallest body has no skin through it, no gap and no stretched
         pattern, taken off and worn by another it fits them, and a town's bodies cost no more to make than now
       - a worker of its own once the rounder bellies of 10 are in, which change the bodies it fits. Shops go on beside it
@@ -257,7 +252,7 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - the shape comes right before hair (2026-12-30), with simple eyes, lips and ears on it to judge the head by: seen as plain grey clay with no suit on, smooth as a mannequin. Legs are apart from the crotch
         down, fat is a layer over all of it, thick and thin by place, its value plain to see from lean to heavy, and hips, shoulders and neck flow
       - hair is thinner than the first four styles (2026-12-30): about twice the locks at half the width, close to the head, tips long and curved, gaps in the fringe. Then tails combed up to
-        their tie, a tie as an item, braids, his short hair, a small test. A lock is a bone each today, so one of 90 locks needs them grouped before the game (64 bones a body)
+        their tie, a tie as an item, braids, his short hair, a small test. Eve and Adam have theirs in the game (2027-01-02), a row of locks a bone
       - once the shape is right: clothes on it and their details, folds, seams and hems, and cloth that moves as they do ([clothes_fit.md](../plans/clothes_fit.md)), and its hair
       - its picture tool (`view_model`: soft shadows, a backdrop, a turn) is kept as a general one, for any block, item or creature, and for posts and the store page
       - he has broader shoulders and short hair, she carries more fat at the hips, thighs and chest and has longer hair. Fat and muscle are inputs of both
@@ -287,6 +282,8 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - what's still off on Eve (2026-12-30), after her pelvis: the neck's angle (it leans forward), the back (too full at its sides, hollow between the shoulder blades), breasts as
         teardrops with their weight low, a rounder seat, a sharper straighter line down the hips, forearms and wrists with softer boundaries, rough places in the fat, the eyes'
         shape, the side of the head and round the ears
+      - the merchant's clothes feel deformed (2027-01-02): the coat's sleeves and belly bulge, its back has a dark slit from the waist down, the collar stands off the neck. Their
+        boots and hands are still the old body's boxes, a body grown whole as Eve's and Adam's (BodySetLink in the game) comes after
       - Eve's shape is to be as good as the reference's, and nothing else before it. Once it is, other proportions are tried on the same layers (short, tall, broad, heavy): the
         shapes have to hold, as bones, muscles, fat and skin work the same way on every humanoid
       - then the flesh nodes' pins by doc/patterns/nodes.md: they brought about 69 pin tags of their own where shared roles or PinA, PinB with a name would do

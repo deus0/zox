@@ -38,7 +38,7 @@ bash bsh/tools/compare_backends.sh                                         # eve
 | `table.c` `garbage.c` | gl style ids; serials: a resource the gpu still reads is freed when that submission's done |
 | `slabs.c` | buffers carved from 4MB blocks (no allocation per mesh); gpu only blocks where memory isn't host visible |
 | `ring.c` | per frame: uniforms and client arrays copied in, descriptor pools, upload commands |
-| `shaders.c` | gl source to spir-v (shaderc): `#version 450`, loose uniforms gathered (`zox_uniforms`), vertex depth remapped, rgb outputs written with alpha 1; reflection |
+| `shaders.c` | gl source to spir-v (shaderc): `#version 450`, loose uniforms gathered (`zox_uniforms`), vertex depth remapped, rgb outputs written with alpha 1; reflection (64 loose uniforms a stage, more is an error) |
 | `programs.c` | linking: varyings and bindings patched by name; uniforms written per context |
 | `buffers.c` `textures.c` `ubo.c` `state.c` | gl's buffer, attribute, texture, uniform buffer and switch calls. A buffer written while a frame still reads it gets new memory, as big as what's written (2026-12-30) |
 | `draw.c` | a draw: pipeline from the state (cached per program), descriptor sets, the draw |

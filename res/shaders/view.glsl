@@ -260,3 +260,19 @@ vec3 zox_outline(sampler2D picture, sampler2D depths, highp usampler2D masks, ve
 }
 #endif
 #endif
+
+// a studio's lights as a model is turned (back: the world to the model): the sun's, or the moon's across from it once it's down, never so
+//  high the sides are all dark, a fill a quarter round from it, and the sky above (vox_studio.frag)
+void zox_studio(mat3 back, out vec3 key, out vec3 fill, out vec3 above) {
+    vec2 from = normalize(sun_direction.xz + vec2(0.33, 0.5));
+    float up = clamp(abs(sun_direction.y), 0.35, 0.56);
+    key = normalize(back * vec3(from * sqrt(1.0 - up * up), up).xzy);
+    fill = normalize(back * vec3(-from.y * 0.98, 0.2, from.x * 0.98));
+    above = normalize(back * vec3(0.0, 1.0, 0.0));
+}
+
+// how much a place is seen with the sun behind it, 0 to 1: the side seen is then the dark one (vox_studio.frag)
+float zox_against_sun(highp vec3 at) {
+    highp vec2 look = at.xz - camera_position.xz;
+    return smoothstep(-0.3, 0.7, dot(look / max(length(look), 0.001), normalize(sun_direction.xz + vec2(0.33, 0.5))));
+}

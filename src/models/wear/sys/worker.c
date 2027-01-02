@@ -12,7 +12,8 @@ typedef struct {
     byte* voxels;           // the model's, each cell's colour
     byte* parts;            // and part, 0 none
     byte* cloth;            // the step's own cloth, each cell's part, till it's laid on those
-    byte* shaded;           // 1 under a fold of it
+    byte* shaded;           // 1 under a fold of it, 2 a thread of its weave
+    byte* threads;          // which thread round it each cell on its outside is, 1 to 4, 0 none told
     int3 size;
     int low[wear_entries_max], high[wear_entries_max];
     byte levels[wear_entries_max];      // how many parts each hangs from
@@ -172,7 +173,7 @@ static void wear_part_ways(wear_grid* g) {
 }
 
 // the step's cloth onto the model's, with the skin under it
-static void wear_lay(wear_grid* g, byte voxel, byte shade) {
+static void wear_lay(wear_grid* g, const wear_look* look) {
     int3 p;
     for (p.x = 0; p.x < g->size.x; p.x++)
     for (p.y = 0; p.y < g->size.y; p.y++)
@@ -180,7 +181,7 @@ static void wear_lay(wear_grid* g, byte voxel, byte shade) {
         const int i = wear_at(g, p);
         const byte part = g->cloth[i] ? g->cloth[i] : wear_skin(g, p, wear_dye);
         if (part) {
-            g->voxels[i] = shade && g->cloth[i] && g->shaded[i] ? shade : voxel;
+            g->voxels[i] = g->cloth[i] && g->shaded[i] == 1 && look->shade ? look->shade : g->cloth[i] && g->shaded[i] == 2 && look->thread ? look->thread : look->voxel;
             g->parts[i] = part == wear_given ? 0 : part;
         }
     }
@@ -207,7 +208,7 @@ static void wear_make(wear_grid* g, const StackRun* s) {
             g->high[i] = g->low[i] - 1;       // (nor their skin)
         }
     }
-    wear_lay(g, look.voxel, look.shade);
+    wear_lay(g, &look);
 }
 
 // the grid's cells from the model's octrees (read), or onto them
@@ -272,6 +273,7 @@ static int wear_steps(ecs* world, entity model, const GraphStack* stack, int fro
     g.flesh = flesh;
     g.cloth = calloc(cells, 1);
     g.shaded = calloc(cells, 1);
+    g.threads = calloc(cells, 1);
     g.voxels = calloc(cells, 1);
     g.parts = calloc(cells, 1);
     for (int i = 0; i < body->count; i++) {
@@ -295,6 +297,7 @@ static int wear_steps(ecs* world, entity model, const GraphStack* stack, int fro
     wear_octrees(world, &g, model, 0);
     free(g.cloth);
     free(g.shaded);
+    free(g.threads);
     free(g.voxels);
     free(g.parts);
     free(flesh);
