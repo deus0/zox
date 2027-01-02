@@ -224,9 +224,9 @@ From playing the game: confirm, reproduce in a test, then fix. Fixed ones go to 
   peer packet is sent only with the welcome (`net_room_system`). To check: a host in `network_lan` that gets its `NetTransformLink` after the join
 
 ## Game bugs
-- [pickups] two players touching one pickup in the same frame may both be given it (2027-01-02, read not run): `on_overlap_pickup` (src/pickups/fun/collision.c) checks `PickedUp`,
-  but sets it with `zox_setv`, which waits for the merge, so the second touch passes too and makes its own `pickup_ending` event. A test with two pickers on one pickup first.
-  Loose bodies tell of a touch from a worker (`loose3`, `overlap_tell`), so writing it in place is a race there unless one worker alone tells
+- [items] two of the same item given to a character in one frame count as one (2027-01-02, seen in the first pickup_two_pickers: of four given, two were held): `add_item_to_slot_manager`
+  (src/items/fun/slot_manager.c) reads a stack's `Quantity` and sets it at the merge, so the second starts from the old count, and both take the same empty slot. One player over a dropped pile
+  can do it. The stack's can be written in place (`zox_setm`), a new item's isn't there till the merge: the second waits a frame
 - [items] the game crashes as it starts when a hat's model file is not found: `equips_realm_spawn_system` (src/characters/sys/equipment.c) gives a tag and stats to an item that was not made. The
   log line about the file is there, a check after each spawn is what is missing (2026-12-30, 13 starts of 13 without the game's files, the cause read not run)
 - [lights] an edit can leave a voxel a step too bright (2026-12-26): a roof put over a floor in lights' chunk fixture, about 2 in 5 runs the

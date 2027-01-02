@@ -65,6 +65,7 @@ and `drop_slot_item` (`ins/drop.c`) drops by hand, used by src/actions.
   up it lands in the inventory and clinks by its metal's pitch
 - `pickup_count_timing` (`tst/timing.c`): the inventory quantity changes only after the world item reaches the player
 - `pickup_delay` (`tst/timing.c`): a freshly spawned world item is not pickable until its `PickupTime` passes
+- `pickup_two_pickers` (`tst/two_pickers.c`): two touch a pickup in the same frame, one is given it, in 3D and 2D
 - `pickup_taken` (`tst/pickup_taken.c`): a taken pickup tells its taker — one `PickupTaken` edge per pickup, the
   taker's `PickupItemLink` reads the item, the tag is removed at the merge so taking again fires again
 - `dropped_vox_item` (`tst/vox_item.c`): a dropped vox item's mesh is its model's cloned (`MeshCloneLink`), the same

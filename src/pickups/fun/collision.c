@@ -73,11 +73,10 @@ byte on_overlap_pickup(
         return 0;
     }
     if (zox_has(user, Dead)) {
-        zox_setv(pickup, PickedUp, pickup_state_none);
         return 0;
     }
-    // animate + picked up state
-    zox_setv(pickup, PickedUp, pickup_state_trigger);
+    // in place: another that touches it in this frame sees it's taken
+    zox_setm(pickup, PickedUp, pickup_state_trigger);
     zox_setv(pickup, CollisionDisabled, 1);
     pickup_body_stop(world, pickup);
     lerp_to_entity(world, pickup, user, 0.1f, 0.6f);
