@@ -149,34 +149,21 @@ alone. Its prototype is on the `terrain-shapes` branch.
   switches doors, lamps and gravity cubes; a coarse lod reads its children's max
 
 ## Textures from node graphs (doc/plans/texture_nodes.md: fill, frame, icon, arrow, plus, water done)
-- Speed: a node costs about two frames (a frame graph ~14, a hovered button's colour shows that late): later flatten a
-  texture graph into one gpu compute pass (its nodes a shader's steps); a cpu time budget running nodes within a frame
-  works but can be slow
-- End says whose work it was: a texture regenerated mid run, the old step's End can end the new process's step
+- Their tasks are in [nodes.md](nodes.md)
 - the removed ui3_occlusion test (2026-12-29) only passed by taking its shot before its frame was drawn: waiting for it (as it does now), a 3D ui
   under the ground shows through (the old code fails the same with 30 frames' wait): a real depth bug to find
-- Texture graph cpu: pins looked up by name each draw, ~9 process variables made per run (3.4x the old cpu,
-  texture_nodes.md "Performance"): cache a node's pins, set only the variables that differ from the graph's
-- An icon's radius per texture (IconRadius went, every icon had the default): a "radius" pin, as "corner"
-- Graphs of more than one texture (layers, masks): scratch textures the process owns, the output node copying in
 
 ## Models and Vox
-- Node graph variables, set per process: i.e. a head blueprint's l_eye_size and r_eye_size feeding its paint
-  sphere's fill node through an input node
 - Slimes by wave function collapse, like pengus and chooks: one blueprint for all three slimes, each its own inputs
-  to the wfc node (needs node graph variables, above), the original slime one of the variants; keep it within the
+  to the wfc node (needs node graph variables, [nodes.md](nodes.md#from-before-the-stack)), the original slime one of the variants; keep it within the
   architecture's rules
 - Hats by wave function collapse, made to fit the heads (magic equipment in the story)
 	- import the flower, make 8 variations from it by its seed and wfc
 	- see how flowers use variant models (model groups)
 - A chicken man head: like the human one, red and white or similar hue contrast, a mohawk or feather, a beak.
   Iterate its blueprint with tst model_views
-- A node process entity shifts its seed as it runs, so each node gets a different random
-- A size node with min and max, shifted to the model's depth: one blueprint for every slime size, no float3 ratio
-  when spawning models; blueprints vary their size by seed with it
 - Paint detail: clamp options for tiny details
 - Then npcs (ai) spawning chickens and cookies
-- A spawn spots node, for some variation
 - Vox frames: a model swaps between several voxes (animation)
 - Voxel item textures 2 pixels larger: one pixel of outline, one of air
 - Decay animation: an instanced vox turns unique so parts come off it a piece at a time; reversed, it turns back to

@@ -216,7 +216,7 @@ model generation:
    replace code-authored graphs safely.
 
 Shape groups are a related later simplification: group related fill, cutout, paint, and hollow operations around shared
-shape inputs instead of repeating many independent fill nodes. See `doc/todo/refactors.md`.
+shape inputs instead of repeating many independent fill nodes. See [todo/nodes.md](../todo/nodes.md#kinds).
 
 ## Adding and testing a node
 

@@ -1,0 +1,130 @@
+# Nodes
+The node graphs themselves: how they run, their kinds and pins, the editor's window of them. What's made with them (a block, a body, land, a structure) is in
+its own area's list. How they work now: [modules/nodes.md](../modules/nodes.md). What the lint finds: [lint/nodes.md](../lint/nodes.md). Done items
+move to [done.md](done.md).
+
+**Contents:** [Where it's going](#where-its-going) · [Blocks first](#blocks-first) · [Then the other modules](#then-the-other-modules) · [Pins](#pins) ·
+[Kinds](#kinds) · [Made by graphs](#made-by-graphs) · [The editor](#the-editor) · [From before the stack](#from-before-the-stack) · [Elsewhere](#elsewhere)
+
+## Where it's going
+Decided 2027-01-02:
+- a graph is nodes, their pins and the links between them, and it can run as that, node by node
+- its stack is the same graph compressed for the runtime ([the two ways](../modules/nodes.md#how-a-graph-runs)). Both stay
+- what a kind does is a function on its tag, the same one either way. Nothing asks a node for each kind by turns
+- few components: a pin is an input or an output, and no tag says which
+
+Small steps, a commit each, later and not all at once. A step that only moves code makes the same: each step's voxels, pixels or samples compared before and after.
+
+## Blocks first
+The example the others follow, made right before they start:
+- [x] what each kind does on its tag (models/sys/block_kinds.c), 28 kinds, each the same as before (2027-01-02)
+- [ ] the 7 pattern kinds too (`block_pattern_node`, `model_block_pattern_step`: bricks, rings, motif...), so every block kind works one way
+- [ ] a block's graph run both ways, node by node and by its stack, a test that both make the same voxels
+- [ ] a kind told in one place: its function, its pins and their defaults. Today voronoi's are in four files (its tag, its step, its line in io/lines.c, its pin's
+  name again in ins/block_graphs.c)
+- [ ] its [pins](#pins) the new way
+
+## Then the other modules
+In this order, each kind's function on its tag:
+- [ ] sounds (`sound_step`, 10 kinds)
+- [ ] textures (`texture_step`, 13, `texture_value_step`, 8): the list other modules add their kinds to (`add_texture_step`, 32 at most, kept outside the ECS)
+  goes too
+- [ ] the other model nodes (`model_step`, 15: fill, paint, size, colours...)
+- [ ] flesh and limbs (`flesh_node`, `model_flesh_node_step`, `limb_node`)
+- [ ] levels (`level_graph_run`, 18): last, as its steps share the place they're at
+- dialogue and quests run by `Begin` already: nothing to do
+
+Then, as they change when things run, agreed on first:
+- [ ] one `Begin` event that calls the same functions, so any model, texture or sound graph runs without its stack
+- [ ] heavy kinds on worker threads, as wfc and wear are
+
+## Pins
+No tag of their own (decided 2027-01-02, in place of the generic `PinA`, `PinB`, `PinC` of 2026-12-22). 203 tags go, in `src/nodes` first with the old way
+beside it, then a module at a time, flesh the first (71 of its 95 components), and the old way last:
+- in the graph: an input or an output by its tag, linked to what it reads, its place among its node's as a function's argument
+- in the stack: those links as indices, a step's input by its place, read with no search. A name is only the editor's and a file's
+- **the value on a pin is its default**: what it reads with no link, and its type is that value's (`ByteValue`, `ColorValue`). A node is made with its
+  kind's pins, each with its default on it, from the kind's list (`NodeLine` has it)
+- the editor lays them out in their order, no `PinA` for it
+- defaults are in two places today, the kind's list and its step's code (`texture_input_byte(run, role, default)`): graphs made in code that go without a pin
+  are found first and keep what they get now
+- to settle: some defaults are worked out (a texture's whole width, more veins for a rarer ore), and need a way to say so
+
+- [ ] settings kept on nodes made pins, with its module's ([pattern](../patterns/nodes.md#a-nodes-settings-are-input-pins)): `NodeSurface`, `NodeMotif`,
+  `CellGrid`, `NodeDepth`, the wfc nodes'
+
+## Kinds
+- Nodes split up, one small task each (approved 2026-12-24):
+	- [ ] models: the first solid voxel in from a face found once, for rune and traces (each has its own)
+	- [ ] models: a box's 12 edges a shape of shapes3, the gravity cube's neon edges one fill node
+	- [ ] models: rune's glyph apart from its stamp on a face (after the first)
+	- [ ] models: leds light every Nth voxel, moved on by the frame, of the shape they're given (after the second)
+	- [ ] textures: the gradient a node of its own, out of fill shape2
+	- [ ] textures: a region node (shape, inset, width, corner) read by fill shape2, gradient, bevel, noise and border, the
+	  frame graph's shared (after the gradient)
+	- the same output each time: gravity_cube_model logs its voxels' hash, texture_graphs compares pixels
+	- traces and wfc stay whole, each does one job
+- The colour node: hsv limits (like the size node's), and a reference name the fill node uses instead of set
+  values
+- [nodes] typed outputs (under consideration, no design approved): a model's output node takes what the step before it left. A pin of its own for each thing a graph makes
+  (a model's voxels, a part's joints), so only what fits is wired to it, as a build's "spawn mesh" and a texture's output
+  are. What a design has to settle (2027-01-01): a model's steps all work on one model, wires would have to pass an entity along. Who owns
+  what's between two steps, when it's copied (two wires from one pin) and when it goes. Builds do it already: each run keeps
+  its own shapes by its variables' places, all freed at its end (src/builder/dat/run.c)
+- [nodes] set nodes (2027-01-01): a node that writes a graph's variable, dropped from the variables' panel as a get or a set. For
+  dialogues most: what was said or chosen remembered, and branched on later. Writes go to the process's own value
+  (`node_variable_write`), the graph's stays as it was
+- after the graph stack: a multi wfc node (wave function collapse over several input models: a head model and a chicken
+  makes chicken heads, a wearable); a chicken drops one 10% of the time
+  - new section on pages
+- Nodegraph shape groups: let a group own related fill, cutout, paint, and hollow-mask nodes and their shared fitting
+  data, instead of apparel functions managing long parallel lists of individual fill nodes. Connect the group's data
+  into its nodes so garments and other models can describe regions and volumes more directly. Follow-up from the
+  apparel `MaskOctree` and `ModelHollowNode` work; not part of the initial bone-fitting fix.
+- An icon's radius per texture (IconRadius went, every icon had the default): a "radius" pin, as "corner"
+- Graphs of more than one texture (layers, masks): scratch textures the process owns, the output node copying in
+- A spawn spots node, for some variation
+
+## Made by graphs
+- Refactor generation to use nodegraphs
+	- textures
+	- block vox models
+	- flesh out node processes to have more functions, using observers and nodes
+	- write more tests to maintain this
+- all textures generated by graphs: textures/fun crack, noise, water, graybox, draw, then the glyphs (masks); each
+  identical to the old output by a compare test, the old generator then removed; the glyphs one shared graph (a
+  blueprint) by the letter's shape and size
+- all vox block models by graphs: models/fun furniture, rubble, tiles, noisey, the same way
+- Block vox generation systems (i.e. bricks_model_generation_system) and models (soil, stone) as node graphs, so
+  functions are reused
+- Nodegraphs linked from the realm (NodegraphLinks); soil and blocks' models and textures from nodegraphs
+- The block graphs' file level variables (36 `entity block_graph_*`, models/ins/block_graphs.c, blocks/ins) into ECS: children of
+  the realm found by their block
+- Texture generation by node graph and node process
+- Realms by node graph
+
+## The editor
+- The nodegraph window names other modules' nodes: step labels and ends from texture and model tags, which graphs preview,
+  pin types, model properties called directly (editor/ins/nodegraph_collect.c, value.c, preview.c). Each module registers
+  its own, as add_graph_node_kind and add_node_preview do (from the review of the window, 2026-12-22).
+
+## From before the stack
+Written when textures and models ran as processes (before 2026-12-14): to check, some are likely done by it.
+- Speed: a node costs about two frames (a frame graph ~14, a hovered button's colour shows that late): later flatten a
+  texture graph into one gpu compute pass (its nodes a shader's steps); a cpu time budget running nodes within a frame
+  works but can be slow
+- End says whose work it was: a texture regenerated mid run, the old step's End can end the new process's step
+- Texture graph cpu: pins looked up by name each draw, ~9 process variables made per run (3.4x the old cpu,
+  texture_nodes.md "Performance"): cache a node's pins, set only the variables that differ from the graph's
+- Node graph variables, set per process: i.e. a head blueprint's l_eye_size and r_eye_size feeding its paint
+  sphere's fill node through an input node
+- A node process entity shifts its seed as it runs, so each node gets a different random
+- A size node with min and max, shifted to the model's depth: one blueprint for every slime size, no float3 ratio
+  when spawning models; blueprints vary their size by seed with it
+
+## Elsewhere
+Left where they are, as they're that list's or are in its order:
+- this week's: a check of every graph file ([current.md](current.md), 32), new blocks from files (12), textures from files (14), trees and rocks (31)
+- bugs of graphs and their window: [bugs.md](bugs.md)
+- structures and land from graphs, dialogue's condition node, sounds by graphs: [next.md](next.md). Icons as graphs: [ui.md](ui.md#icons-as-node-graphs)
+- what was awkward writing samples with nodes: [samples.md](samples.md#awkward-in-the-engine)
