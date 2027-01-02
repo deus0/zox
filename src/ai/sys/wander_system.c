@@ -100,54 +100,7 @@ void wander_system(iter* it) {
     zox_sys_on_end();
 } zoxd_system(wander_system);
 
-
-
-
 // simple wander, adds acceleration to entity's with wander tag
 // similar to player, make move forward, make rotate randomly
 
 // todo: make similar to flee, just set target position randomly
-/*void wander_system(iter* it) {
-    const float2 movement_power = (float2) { 0, 4 };
-    const float2 max_velocity = { 60 * 60, 160 * 60 };
-    const double max_rotate_speed = 0.2; //  0.23;
-    const float rotate_power = 0.8f;
-    const float pivot_power = 0.4f;
-    init_delta_time()
-    zox_sys_begin()
-    zox_sys_in(Behaviour)
-    zox_sys_in(DisableMovement)
-    zox_sys_in(Rotation3D)
-    zox_sys_in(Velocity3D)
-    zox_sys_in(Omega3D)
-    zox_sys_out(Acceleration3D)
-    zox_sys_out(Alpha3D)
-    for (int i = 0; i < it->count; i++) {
-        zox_sys_e();
-        zox_sys_i(Behaviour, behaviour)
-        zox_sys_i(DisableMovement, disableMovement)
-        zox_sys_i(Rotation3D, rotation3D)
-        zox_sys_i(Velocity3D, velocity3D)
-        zox_sys_i(Omega3D, omega3D)
-        zox_sys_o(Acceleration3D, acceleration3D)
-        zox_sys_o(Alpha3D, alpha3D)
-        if (disableMovement->value || behaviour->value != zox_behaviour_wander) {
-            continue;
-        }
-        // float2 movement = { (zox_rand() % 100) * 0.01f, (zox_rand() % 100) * 0.01f };
-        float2 movement = { (zox_rand() % 100) * 0.01f * pivot_power - pivot_power * 0.5f, (zox_rand() % 100) * 0.01f };
-        float2 euler = { 0, (zox_rand() % 100) * 0.01f * rotate_power - rotate_power * 0.5f };
-        float3 move_vector = float4_rotate_float3(rotation3D->value, (float3) { movement.x, 0, movement.y });
-        float3 rotated_velocity = float4_rotate_float3(float4_inverse(rotation3D->value), velocity3D->value);
-        if (float_abs(rotated_velocity.x) < max_velocity.x * delta_time) {
-            acceleration3D->value.x += move_vector.x * movement_power.x;
-        }
-        if (float_abs(rotated_velocity.z) < max_velocity.y * delta_time) {
-            acceleration3D->value.z += move_vector.z * movement_power.y;
-        }
-        // rotate
-        if ((euler.y > 0 && quaternion_to_euler_y(omega3D->value) < max_rotate_speed) || (euler.y < 0 && quaternion_to_euler_y(omega3D->value) > -max_rotate_speed)) {
-            quaternion_rotate_quaternion_p(&alpha3D->value, float2_to_rotation(euler));
-        }
-    }
-} zoxd_system(wander_system)*/

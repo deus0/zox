@@ -28,29 +28,12 @@ void zox_event_has_quest(iter* it) {
         // go through all characters quests
         entity user_quest = get_user_quest(world, quest_taker, quest);
 
-        /*iter it2 = zox_children(world, quest_taker);
-        while (zox_children_next(it2)) {
-            for (int j = 0; j < it2.count; j++) {
-                entity child = it2.entities[j];
-                if (!zox_has(child, Quest)) {
-                    continue;
-                }
-                entity prefab = zox_get_prefab(world, child);
-                if (prefab == quest) {
-                    user_quest = child;
-                    break;
-                }
-            }
-        }*/
         byte condition_met = 0;
         if (zox_has(node, NodeHasQuestStarted)) {
             condition_met = zox_valid(user_quest);
         } else if (zox_has(node, NodeHasQuestDone)) {
             condition_met = zox_valid(user_quest) &&
                 zox_has(user_quest, QuestDone);
-            /*zox_log("   + T [%i/%i]",
-             *           zox_getv(user_quest, QuestValue),
-             *           zox_getv(user_quest, QuestTarget));*/
         } else if (zox_has(node, NodeHasQuestHandedin)) {
             condition_met = zox_valid(user_quest) &&
                 zox_has(user_quest, QuestHandedin);

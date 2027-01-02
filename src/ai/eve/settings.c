@@ -22,13 +22,9 @@ void ai_settings_on_dirty(iter* it) {
                     name->value,
                     value);
             }
-            /*if (!strcmp(name->value, "No Npcs")) {
-                disable_npcs = value;
-            } else */
             if (zox_has(e, SettingNoHumans)) {
                 zox_no_humanoids = value;
             }
         }
     }
 }
-

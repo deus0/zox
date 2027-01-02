@@ -1,8 +1,6 @@
 #include "statbar.c"
 #include "labels.c"
 #include "healthbars.c"
-#include "tooltip.c"
-#include "players.c"
 #include "plus_buttons.c"
 
 void zox_systems_stats_ui(ecs *world) {

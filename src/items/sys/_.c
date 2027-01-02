@@ -1,6 +1,5 @@
 #include "activate.c"
 #include "swing.c"
-#include "death.c"
 #include "state.c"
 #include "../eve/quantity_zero.c"
 

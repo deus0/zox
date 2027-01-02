@@ -16,7 +16,6 @@ byte is_debug_attack = 0;
 #include "move.c"
 #include "attack.c"
 #include "attack_trigger.c"
-#include "stay_upright_system.c"
 #include "random_jumping.c"
 #include "sight.c"
 
@@ -97,12 +96,6 @@ void zox_systems_npcs(ecs *world) {
         [none] ai.Npc,
         [none] !physics.DisableMovement,
     );
-    /*zox_system(stay_upright_system,
-        zoxp_update,
-        [in] transforms3.Rotation3D,
-        [in] physics3.Omega3D,
-        [out] physics3.Alpha3D,
-        [none] ai.Npc)*/
     zox_system(
         random_jump3d_system,
         zoxp_physics,

@@ -37,15 +37,6 @@ void flee_system(iter* it) {
             debug_linec(world, start, threat, color_rgb_white);
             // Target line
             debug_linec(world, start, target->value, color_rgb_red);
-
-            // 3) World‑space axes for reference
-            // X axis in red
-            /*debug_linec(world, start, float3_add(start, (float3){debug_length,0,0}), color_rgb_red);
-            // Z axis in blue
-            debug_linec(world, start, float3_add(start, (float3){0,0,debug_length}), color_rgb_blue);
-
-            // 4) Y‑up check (green)
-            debug_linec(world, start, float3_add(start, (float3){0,debug_length,0}), color_rgb_green);*/
         }
     }
     zox_sys_on_end();

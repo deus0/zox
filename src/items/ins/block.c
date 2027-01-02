@@ -48,15 +48,6 @@ entity spawn_block_item(
         world,
         block,
         zox_id(Texture));
-    /*if (zox_has(block, TextureLinks)) {
-        const TextureLinks* textures = zox_get(block, TextureLinks);
-        if (textures->length > 0) {
-            texture = textures->value[0];
-        }
-    }
-    if (!texture && zox_has(block, TextureLink)) {
-        texture = zox_getv(block, TextureLink);
-    }*/
     if (!zox_valid(first_texture)) {
         zox_logw("Block Missing Texture [%s]",
             zox_getn(block));

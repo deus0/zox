@@ -14,8 +14,5 @@ entity spawn_prefab_character3_npc(ecs *world, entity prefab) {
     zox_set(e, WayRound, { 0 });  // on a way it goes round who is in it (sys/round.c)
     zox_add(e, Invisible);
     // Spawn Actionbar slots
-    /*entity actionbar = spawn_slots(world, e, 4);
-    zox_set_unique_name(actionbar, "actionbar");
-    zox_add(actionbar, Actionbar);*/
     return e;
 }

@@ -46,14 +46,6 @@ void level_up_system(iter* it) {
                 zox_add(currency, DataDirty);
             }
         }
-        /*entity stats[stats_children_capacity];
-        uint stats_length = zox_get_children_by_id(world, parent, stats, stats_children_capacity, zox_id(Stat));
-        if (!stats_length) {
-            zox_logw("[%s] has no stats", zox_get_name(parent));
-            continue;
-        }
-        for (uint j = 0; j < stats_length; j++) {
-            entity stat = stats[j];*/
         // level up sound
         // the player's level up is a moment, a jingle, others ring from where they are
         if (zox_valid(zox_get_link(world, parent, PlayerLink))) {

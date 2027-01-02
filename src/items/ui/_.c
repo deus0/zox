@@ -14,7 +14,6 @@
 void import_items_ui(ecs* world) {
     zox_module(items_ui);
     zox_components_items_ui(world);
-    zox_systems_items_ui(world);
     add_player_inventory(world, prefab_character3_player);
     spawn_data_frame_style(world, zox_id(ItemFrame), zox_id(Item), (color) { 200, 150, 60, 255 });
     zox_events_items_ui(world);

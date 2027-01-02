@@ -99,16 +99,6 @@ void quest_icon_tooltip_event(iter* it) {
                 zox_getn(quest),
                 text);
         }
-        /*byte quantity =
-            zox_has(quest, Quantity) ?
-                zox_getv(quest, Quantity) :
-                1;
-        char result[128];
-        sprintf(
-            result,
-            "[%s] x%i\n",
-            name,
-            quantity);*/
     }
 }
 

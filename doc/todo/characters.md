@@ -50,7 +50,7 @@ Characters, bodies, physics, combat: features to do, by module. The near queue i
 	  asleep
 	- later: time goes faster while a player sleeps, so a night isn't sat through. Not decided for several players in one world
 - Boneless npcs (slimes, critters) turn their body to a player they notice (`FaceDirection`, modules/characters.md);
-  a tumble or hop fights stay_upright_system
+  check what rights them after a tumble or hop (`stay_upright_system` was off, it went 2027-01-02)
 - Npcs remember where they were and walk back home: a despawned npc returns at its home now (NpcHome, its seed),
   it should come back where it was and path home. Needs pathfinding (doc/plans/pathfinding.md):
 	- a NaviOctree a chunk, one for every npc: a heat map of how good it is to walk there, coarse nodes for long paths

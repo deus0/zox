@@ -1,4 +1,3 @@
-#include "label.c"
 
 entity get_user_quest(
     ecs* world,
